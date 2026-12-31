@@ -1,0 +1,24 @@
+# Coop
+
+A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs/plan.md. Tick off what you finish there.
+
+- Godot 4.8, GDScript, GL Compatibility. No `class_name`: `const X := preload("res://...")`. Static typing. Keep `.tscn` files minimal, build nodes in code.
+- If Godot is missing: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+- `sim/` is all game state at a fixed 20 ticks a second (`TICK` in `sim/defs.gd`): plain `RefCounted`, no Node, input or clock, only the sim's seeded `rng`. The same commands on the same ticks must give the same game, since two machines will play in lockstep.
+- The sim is one object in floors, each extending the one below: `state` (map, units, sight), `move`, `combat`, `casts` (abilities), `economy`, `powers` (top bar), `world` (tick and commands). A function a lower floor needs from a higher one is a stub there.
+- `view/` only reads the sim. Everything a player or an AI does goes through `World.command(owner, {...})`, which returns why it cannot be, or "". What happened in a tick is in `world.events`.
+- Owners: 0 and 1 are allies (team 0), 2 is the enemy (team 1), 3 is neutral.
+- Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). `src` names the StarCraft II original: docs only, never show it to a player. Never use Blizzard's names, art, text or maps in the game.
+- A unit's other form is a kind of its own (`howitzer_set`, with `like`).
+- `data/maps/` and `art/maps/` are written by `tools/maps.py`: change it and run it, never the files. Art is copied from the screep repo by `tools/import_art.py`. `art/` has a `.gdignore` and is read as bytes (`view/art.gd`).
+- After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture with `tools/shot.gd` and read it.
+- Comments: only where a dev would otherwise break something, one short plain line.
+
+## Working side by side
+
+Several agents work on this repo at once, each in its own cloud session. One coordinating session hands out the work and merges.
+
+- Work on a branch `claude/<topic>` from the newest `main` and push that; never push to `main`. No pull request unless asked.
+- Keep to your topic. Put new things in files of their own (`sim/missions/<name>.gd`, `view/<part>.gd`, `tests/<topic>_check.gd`), so that merges stay easy.
+- Before the last push: merge `origin/main` into your branch, run every check in `tests/`.
+- Report the branch, what works, what was checked and how, and what is not done.

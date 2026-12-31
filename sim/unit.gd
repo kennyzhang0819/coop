@@ -1,0 +1,92 @@
+extends RefCounted
+## A unit, a building or a resource.
+
+var id := 0
+var kind := ""
+var d: Dictionary
+var owner := 0
+var team := 0
+var pos := Vector2.ZERO
+var was := Vector2.ZERO # a tick ago, for drawing between ticks
+var face := 0.0
+var r := 0.5
+var air := false
+var structure := false
+var hp := 1.0
+var hp_max := 1.0
+var shield := 0.0
+var shield_max := 0.0
+var extra := 0.0 # shield on top that never comes back
+var energy := 0.0
+var energy_max := 0.0
+var speed := 0.0
+
+var orders: Array = [] # dictionaries; the first is what it does
+var path := PackedVector2Array()
+var path_i := 0
+var path_to := Vector2.INF
+var moving := false
+var stuck := 0
+var stuck_at := Vector2.ZERO
+var home := Vector2.ZERO # where it stands when idle
+
+var tgt := 0
+var cds := PackedFloat32Array() # seconds until each weapon is ready
+var ab_cd := {} # ability -> tick it is ready again
+var buffs := {} # name -> {until, v}
+var channel := {} # what it is casting: {a, end, p, u}
+var hit_tick := -999 # when it last lost health
+var fire_tick := -999
+var cast_tick := -999
+var born := 0
+var dies := 0 # tick its time is up, or 0
+var heat := 0 # shots in a row
+var kills := 0
+var level := 0
+
+# what buffs come to, renewed each tick
+var stunned := false
+var rooted := false
+var disarmed := false
+var cloaked := false
+var seen := true # by the other side, when cloaked
+var m_speed := 1.0
+var m_attack := 1.0
+var m_armor := 0.0
+var lifted := false
+
+var built := 1.0 # share of a building that is done
+var queue: Array = []
+var rally := Vector2.INF
+var rally_u := 0
+var larvae := 0
+var larva_t := 0.0
+var warp_t := 0.0
+var powered := true
+var amount := 0
+var busy := 0 # tick until which a resource is taken
+var carry := 0
+var carry_gas := false
+var cargo: Array = []
+var inside := 0
+var hidden := 0.0 # seconds left inside a gas building
+var zone := Vector2.INF # circle a bomber is set on
+var mirage := false
+var camp := false # guards a place for the enemy
+var last_node := 0 # what it gathered last
+var stray := false # a fight led it off its place
+var tag := "" # what a mission calls it
+var barrier_t := 0
+var guard_t := 0
+
+
+func attr(a: String) -> bool:
+	return a in d.attrs
+
+
+func dead() -> bool:
+	return hp <= 0.0
+
+
+func buff(name: String) -> bool:
+	return buffs.has(name)

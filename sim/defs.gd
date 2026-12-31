@@ -1,0 +1,68 @@
+extends RefCounted
+## All numbers of the game, read once from data/. Seconds everywhere; the sim turns them into ticks.
+
+const TICK := 20
+const DT := 1.0 / TICK
+const DIFF := { # what a difficulty changes on the enemy's side
+	"casual": {"name": "Casual", "budget": 0.35, "hp": 0.8, "dmg": 0.6, "tier": 0.6, "camp": 0.4},
+	"normal": {"name": "Normal", "budget": 0.6, "hp": 1.0, "dmg": 0.85, "tier": 0.8, "camp": 0.65},
+	"hard": {"name": "Hard", "budget": 0.95, "hp": 1.0, "dmg": 1.0, "tier": 1.0, "camp": 0.9},
+	"brutal": {"name": "Brutal", "budget": 1.5, "hp": 1.0, "dmg": 1.1, "tier": 1.25, "camp": 1.3},
+}
+const MUTATORS := {
+	"none": {"name": "None", "text": "The mission as it is."},
+	"cloaked": {"name": "We Move Unseen", "text": "All enemy units are cloaked."},
+	"boom": {"name": "Self Destruction", "text": "Enemies burst when they die."},
+	"fast": {"name": "Speed Freaks", "text": "Enemies move twice as fast."},
+	"tough": {"name": "Barrier", "text": "Enemies gain a shield when first damaged."},
+	"storms": {"name": "Storm Front", "text": "Spore storms roam the map after your units."},
+}
+
+static var UNITS := {}
+static var ABILITIES := {}
+static var UPGRADES := {}
+static var COMMANDERS := {}
+static var POWERS := {}
+
+
+static func load_all() -> void:
+	if not UNITS.is_empty():
+		return
+	ABILITIES = read("res://data/abilities.json")
+	UPGRADES = read("res://data/upgrades.json")
+	COMMANDERS = read("res://data/commanders.json")
+	POWERS = read("res://data/powers.json")
+	var raw := read("res://data/units.json")
+	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "amount": 1800, "src": "Mineral Field"}
+	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "amount": 2250, "src": "Vespene Geyser"}
+	for k: String in raw:
+		var d: Dictionary = raw[k]
+		if d.has("like"):
+			var base: Dictionary = raw[d.like].duplicate(true)
+			for drop: String in ["abilities", "w", "cloaked"]:
+				base.erase(drop)
+			base.merge(d, true)
+			base["base"] = d.like
+			d = base
+		var full := {"art": k, "pre": "", "scale": 1.0, "armor": 0, "shield": 0, "attrs": [], "speed": 0.0, "sight": 9, "cost": [0, 0], "supply": 0,
+			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": "", "gives": 0}
+		full.merge(d, true)
+		if full.has("b"):
+			full["structure"] = true
+			full["r"] = float(full.b) / 2.0
+			if not full.attrs.has("structure"):
+				full.attrs = full.attrs + ["armored", "structure"]
+		for w: Dictionary in full.w:
+			w.merge({"b": {}, "n": 1, "t": "g", "fx": "", "min": 0.0})
+		full["armed"] = not full.w.is_empty()
+		UNITS[k] = full
+
+
+static func read(path: String) -> Dictionary:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert(v is Dictionary, "cannot read " + path)
+	return v
+
+
+static func ticks(seconds: float) -> int:
+	return roundi(seconds * TICK)

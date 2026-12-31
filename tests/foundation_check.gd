@@ -1,0 +1,93 @@
+extends SceneTree
+## godot --headless --path . -s tests/foundation_check.gd
+## The data hangs together, every map opens, workers earn, units train, fight and walk, and the same game comes out the same.
+
+const World := preload("res://sim/world.gd")
+const Defs := preload("res://sim/defs.gd")
+var bad := 0
+
+
+func ok(yes: bool, what: String) -> void:
+	print("ok    " if yes else "FAIL  ", what)
+	bad += 0 if yes else 1
+
+
+func game(mission: String, them: Array) -> World:
+	var w := World.new()
+	w.begin({"mission": mission, "commanders": them, "seed": 7})
+	return w
+
+
+func run(w: World, seconds: float) -> void:
+	for i in Defs.ticks(seconds):
+		w.step()
+
+
+func _init() -> void:
+	Defs.load_all()
+	var art: Dictionary = Defs.read("res://art/kinds.json")
+	var gone: Array = []
+	for k: String in Defs.UNITS:
+		var d: Dictionary = Defs.UNITS[k]
+		if not d.has("resource") and not art.has(d.art):
+			gone.append(k)
+		for x: String in d.makes + d.req:
+			if not Defs.UNITS.has(x) and not Defs.UPGRADES.has(x):
+				gone.append(x)
+		for x: String in d.abilities:
+			if not Defs.ABILITIES.has(x):
+				gone.append(x)
+	ok(gone.is_empty(), "data hangs together %s" % [gone])
+	for m: String in ["trains", "nights", "bell"]:
+		ok(game(m, ["marshal", "shepherd"]).units.size() > 40, "map opens: " + m)
+	for who: String in Defs.COMMANDERS:
+		var w := game("trains", [who, "gardener"])
+		run(w, 60)
+		ok(w.players[0].mined > 500, "%s earns: %d ore in a minute" % [who, w.players[0].mined])
+
+	var w := game("trains", ["marshal", "gardener"])
+	var hall: RefCounted = w.nearest_hall(Vector2.ZERO, 0)
+	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "", "a hall takes an order")
+	run(w, 13)
+	ok(w.units.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic").size() == 13, "a worker is trained")
+	w.players[0].ore = 1000.0
+	var at := Vector2.INF
+	for i in 400:
+		var p: Vector2 = (hall.pos + Vector2.from_angle(i * 2.4) * (4.0 + i * 0.03)).floor()
+		if w.place_error(0, "cellar", p) == "":
+			at = p
+			break
+	var workers: Array = w.units.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic").map(func(u: RefCounted) -> int: return u.id)
+	ok(w.command(0, {"c": "build", "units": workers, "k": "cellar", "p": at}) == "", "a building is ordered")
+	run(w, 35)
+	ok(w.has_built(0, "cellar"), "and stands")
+
+	w = game("trains", ["marshal", "gardener"])
+	var us: Array = []
+	for i in 8:
+		us.append(w.spawn("archer", 0, Vector2(30 + i % 4, 74 + i / 4)))
+	var foe := w.spawn("brute", 2, Vector2(33, 68))
+	run(w, 12)
+	ok(foe.hp <= 0.0, "archers kill what comes near")
+	us = us.filter(func(u: RefCounted) -> bool: return u.hp > 0.0)
+	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "move", "p": Vector2(70, 57)}})
+	run(w, 25)
+	ok(not us.is_empty() and us.all(func(u: RefCounted) -> bool: return u.pos.distance_to(Vector2(70, 57)) < 5.0), "and find their way down the ramp")
+
+	# every unit fights both kinds of target without a script error
+	w = game("bell", ["shepherd", "gardener"])
+	var n := 0
+	for k: String in Defs.UNITS:
+		if not Defs.UNITS[k].has("structure") and not Defs.UNITS[k].has("resource") and not Defs.UNITS[k].has("rail"):
+			w.spawn(k, 2 if Defs.UNITS[k].race == "blight" else n % 2, Vector2(50 + n % 12 * 2, 52 + n / 12 * 2))
+			n += 1
+	run(w, 20)
+	ok(w.tick == 400, "%d kinds of unit share a field" % n)
+
+	var a := game("nights", ["shepherd", "marshal"])
+	var b := game("nights", ["shepherd", "marshal"])
+	run(a, 30)
+	run(b, 30)
+	ok(a.print_of() == b.print_of(), "the same game twice")
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)

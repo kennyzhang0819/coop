@@ -1,0 +1,56 @@
+# Plan
+
+Goal: as close to StarCraft II co-op as agents can get, with our own names and look. Each stage ends in something to play or check. What can go on side by side is marked so.
+
+## Stage 0: Foundation (done)
+
+- [x] Data: 49 units and their other forms, buildings, abilities, upgrades, 3 commanders, top bar powers
+- [x] Sim: walking, fighting, sight, economy, production, commands; deterministic
+- [x] Three maps with a check that everything can be reached
+- [x] Art import, a bare viewer, a test
+
+Written but only run, not checked one by one: each ability's effect, the powers, cloaking, cargo, upgrades. Stage 2 does that.
+
+## Stage 1: Playable sandbox
+
+Milestone: one person builds a base and an army and gives orders, with mouse and keys as in StarCraft II.
+
+- [ ] Selecting: click, box, double click, control groups, Shift to queue
+- [ ] HUD: minimap, selection, command card, resources, errors, top bar
+- [ ] Placing buildings and aiming abilities
+- [ ] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground
+
+## Stage 2: Every unit right
+
+Milestone: a test per ability. Side by side, one agent per faction.
+
+- [ ] Humans (16), [ ] Beasts (15), [ ] Plants (18): abilities, forms, upgrades, and numbers held against the originals
+- [ ] The three commanders' rules, powers and the hero
+- [ ] Speed: 300 units within a tick's budget
+
+## Stage 3: The first mission, alone
+
+Milestone: Night Freight won and lost, start to finish.
+
+- [ ] The enemy: attack waves on a clock, camps, bases, casters that cast
+- [ ] Mission frame: objectives, bonus, timers, win and lose, score
+- [ ] Night Freight: stop the trains
+- [ ] Menu: commander, mission, difficulty
+
+## Stage 4: An ally
+
+Milestone: a scripted ally who builds, fights and helps with the objective. He also takes over when a person leaves.
+
+## Stage 5: Two people
+
+Milestone: a full mission between two machines.
+
+- [ ] Lockstep: commands sent for a later tick, `print_of` compared
+- [ ] Lobby, leaving and coming back
+
+## Stage 6: More of it
+
+- [ ] The Long Night (day and night, blighted houses) and The Old Bell (hold the line)
+- [ ] Four difficulties balanced, mutators
+- [ ] Sound and music
+- [ ] Levels, masteries, prestige; more commanders and missions
