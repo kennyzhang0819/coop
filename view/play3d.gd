@@ -63,6 +63,17 @@ func begin() -> void:
 	select.put([hall.id])
 
 
+## Another style draws what is marked on the ground in its own way.
+func restyle(m: Marks) -> void:
+	var on := marks.visible
+	marks.free()
+	marks = m
+	add_child(marks)
+	marks.visible = on
+	marks.begin()
+	hud.in_texels(marks.get("paper") != null)
+
+
 func show_all(on: bool) -> void:
 	hud.visible = on
 	marks.visible = on

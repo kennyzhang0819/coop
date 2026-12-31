@@ -13,7 +13,7 @@
 ## How it works
 
 - **Films** hold heat, cover and light in red, green and blue. The shader colours the heat by a palette (`P_FIRE` and so on) and the smoke by the instance's colour, so one film is fire, green light or dust.
-- **A wind-up** is the clip's `hit` time: the shot is held until the clip lets go, then flies faster, so that it arrives when the sim says. The sim is not touched.
+- **A wind-up** is the clip's `hit` time: the shot is held until the clip lets go, then flies faster, so that it arrives when the sim says. A blow waits up to 0.7 s for its clip, though the sim has long done the damage. The sim is not touched.
 - **Trails** are pieces between where a thing was and is, each with the times it was passed, so they lie on the way it really took. `ribbons.trails` tells the pool that its columns are times.
 - **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
@@ -45,5 +45,6 @@
 - Splashes are the same film for every body, so many small hits on one target look alike.
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
 - The Dew Lens's hit is a glow more than heat eating into something.
+- The rush of air behind a club has fine notches where its pieces meet.
 - Bodies fall as their clips do; they are not torn apart by a shell.
 - `tip` of the dug-in Howitzer stays where it is while the barrel jumps back; `_siege` makes up for it with a fixed step.

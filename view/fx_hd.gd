@@ -202,9 +202,9 @@ func facts_of(u: RefCounted) -> Dictionary:
 
 
 ## Seconds from the order to fire until the clip lets go.
-func delay(u: RefCounted) -> float:
+func delay(u: RefCounted, most := 0.3) -> float:
 	var clips: Dictionary = facts_of(u).get("clips", {})
-	return minf(float(clips.get(u.d.pre + "attack", clips.get("attack", {})).get("hit", 0.0)), 0.3)
+	return minf(float(clips.get(u.d.pre + "attack", clips.get("attack", {})).get("hit", 0.0)), most)
 
 
 func _note(t: RefCounted, how: String, way: Vector3) -> void:
@@ -807,7 +807,7 @@ func _show_sweeps() -> void:
 # --- blows ---
 
 func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
-	var h := delay(u)
+	var h := delay(u, 0.7) # a blow lands when the clip says
 	var a := body_of(u, 0.5)
 	var way := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
 	var g := land_at(Vector2(b.x, b.z))
@@ -817,14 +817,14 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	match u.kind:
 		"thornblade", "nightthorn":
 			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.62, 0.42, 1.0))
-			_swing(u, 0.42, c, 0.26)
+			_swing(u, 0.42, c, 0.2, true)
 			for i in 2:
 				later(h + i * 0.17, func() -> void:
 					if t != null:
 						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_ROT) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
 		"rhino", "pack_alpha":
-			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.3)
+			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
 			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
 			later(h, func() -> void:
 				scar(GOUGES, g2, 1.0, 10.0, turn + 0.25, Color.WHITE, 1.35)
@@ -844,7 +844,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 		_:
 			if u.d.race == "blight" and heavy: # clubs and fists
 				var big: bool = u.r > 1.2
-				_swing(u, h + 0.18, Color(0.66, 0.58, 0.72, 0.5), 0.4)
+				_swing(u, h + 0.18, Color(0.60, 0.55, 0.58, 0.3), 0.24)
 				later(h, func() -> void:
 					scar(SLAB if big else CRACKED, g, 1.45 if big else 0.95, 14.0, luck() * TAU)
 					thump(g, 2.0 if big else 1.3)
@@ -863,15 +863,24 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 
 
 ## The air behind the real tip of what swings, while the clip swings it.
-func _swing(u: RefCounted, seconds: float, tint: Color, wide: float) -> void:
+func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := false) -> void:
 	if units.tip_of(u.id) != Vector3.INF and _swings.size() < 48:
-		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck()})
+		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
+
+
+static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
+	var p := Vector2(a.x - mid.x, a.z - mid.z)
+	var q := Vector2(b.x - mid.x, b.z - mid.z)
+	if p.length() < 0.3 or q.length() < 0.3 or absf(p.angle_to(q)) > 2.6:
+		return a.lerp(b, k)
+	var o := p.rotated(p.angle_to(q) * k).normalized() * lerpf(p.length(), q.length(), k)
+	return Vector3(mid.x + o.x, lerpf(a.y, b.y, k), mid.z + o.y)
 
 
 func _show_swings() -> void:
 	var keep: Array = []
 	for s: Dictionary in _swings:
-		var tip := units.tip_of(s.id)
+		var tip: Vector3 = units.tip_of(s.id)
 		if now >= s.until or tip == Vector3.INF:
 			continue
 		keep.append(s)
@@ -879,7 +888,15 @@ func _show_swings() -> void:
 			var far: float = tip.distance_to(s.last)
 			var fast := far / maxf(now - s.then, 0.005)
 			if fast > 2.5 and far < 3.0:
-				ribbon(LIGHT, s.last, tip, s.wide * 0.5, s.then, now, 0.17, Color(s.tint, clampf(fast / 9.0, 0.25, 1.0)), 0.0, s.u, s.u + far)
+				var c := Color(s.tint, s.tint.a * clampf(fast / 9.0, 0.25, 1.0))
+				var mid := body_of(world.unit(s.id), 0.5) if world.unit(s.id) != null else tip
+				var was: Vector3 = s.last
+				var n := clampi(int(far * 7.0), 3, 14)
+				for i in range(1, n + 1): # round the body, for it swings
+					var k := i / float(n)
+					var p := _round(s.last, tip, mid, k)
+					ribbon(LIGHT if s.glows else SWOOSH, was, p, s.wide * (0.5 if s.glows else 1.0), lerpf(s.then, now, k - 1.0 / n), lerpf(s.then, now, k), 0.17, c, 0.0, s.u + far * (k - 1.0 / n), s.u + far * k)
+					was = p
 			s.u += far
 		s.last = tip
 		s.then = now
@@ -1102,7 +1119,7 @@ func _show_ripples() -> void:
 			continue
 		keep.append(o)
 		if k >= 0.0:
-			var tall := units.tall(u)
+			var tall: float = units.tall(u)
 			var wide: float = u.r * 1.25 + 0.17
 			shells.put(Transform3D(Basis.from_scale(Vector3(wide, tall * 0.66 + 0.05, wide)), units.by_id[o.id].n.position + Vector3(0, tall * 0.45, 0)), Color(k, 6, o.turn, 1), o.tint)
 	_ripples = keep

@@ -453,7 +453,7 @@ func _key_down(e: InputEventKey) -> void:
 		if not e.echo:
 			_group(digit - KEY_0, cmd, e.shift_pressed, e.alt_pressed)
 		return
-	if cmd and e.shift_pressed and code >= KEY_F1 and code <= KEY_F5:
+	if cmd and e.shift_pressed and code >= KEY_F1 and code <= KEY_F6:
 		if not e.echo:
 			play.board.debug_key(code)
 		return
