@@ -41,6 +41,12 @@ def arms():
         S_, E, W = J["arm." + side], J["fore." + side], J["hand." + side]
         out.append(limb([S_ + (0, -0.02 * q, 0.01), (S_ + E) / 2, E + (E - S_) * 0.06], [0.088, 0.084, 0.074], (8, 4), (56, 48), cloth(CLOTH), bump=lambda u, v: 0.004 * np.sin(v * 13 + 3 * np.sin(TAU * u) + 2 * np.sin(TAU * 2 * u)) * smooth(v * 2)).on("arm." + side).set(name="sleeve", dens=0.8))
         f = norm((W - E)[None])[0]
+        g = norm((E - S_)[None])[0]
+        n1 = norm(np.cross(g, V(0, 1, 0))[None])[0]
+        n2 = np.cross(g, n1)
+        ang = TAU * np.arange(12) / 12
+        ring_ = np.cos(ang)[:, None] * n1 + np.sin(ang)[:, None] * n2
+        out.append(strap(E - g * 0.012 + ring_ * 0.079, ring_, 0.05, 0.014, cloth("#77727f"), closed=True, lo=10, hi=70, bevel=0.45).on("arm." + side).set(name="rolled sleeve", dens=0.8))
         if side == "R":      # bare, with a strapped bracer
             fore = limb([E - f * 0.01, E + f * 0.07, W - f * 0.03, W + f * 0.01], [0.062, 0.07, 0.05, 0.046], (8, 4), (56, 48), lay_skin()).on("fore.R").set(name="forearm")
             cuff = limb([E + f * 0.085, E + f * 0.13, W - f * 0.012], [0.075, 0.07, 0.06], (9, 3), (56, 40), leather("#6b4026", rough=0.6)).on("fore.R").set(name="bracer")
@@ -334,10 +340,10 @@ def clips(m, man, cut):
         man.feet(p, {"L": (0.17, 0.17, 0, 0, 6), "R": (-0.14, -0.17, 0.03, 14, -20)})
         p.put("wrench", p.point("chest", Vector((0.12, -0.30, 0.60))).lerp(Vector((0.30, -0.22, 0.86)), max(lift, 0)) + Vector((0.12, 0.05, -0.10)) * max(-lift, 0) * 4, turn(x=4, y=52 - 92 * lift - 4 * hit, z=8))
         hold(p)
-        j = 0.008 * wave(s, 9) * cutting
-        at = Vector((0.42 + j, 0.10 + 0.03 * wave(s, 1.25), 0.36 + j)).lerp(p.point("chest", Vector((0.25, 0.30, 0.55))), 1 - cutting)
+        j = 0.008 * wave(t, 14) * cutting
+        at = Vector((0.42 + j, 0.10 + 0.03 * wave(t, 2), 0.36 + j)).lerp(p.point("chest", Vector((0.25, 0.30, 0.55))), 1 - cutting)
         point(p, at, Vector((0.75, -0.2, -0.65)), (0.5, 0, 0.8))
-        jaws(p, 22 * cutting + 3 * wave(s, 10) * cutting, 0, 0.25 + 1.1 * cutting * (1 + 0.25 * wave(s, 13)))
+        jaws(p, 22 * cutting + 3 * wave(t, 16) * cutting, 0, 0.25 + 1.1 * cutting * (1 + 0.25 * wave(t, 21)))
 
     def attack(p, t):
         """One swing of the wrench from above, the whole man behind it."""

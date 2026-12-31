@@ -2,6 +2,8 @@ extends RefCounted
 ## Meshes of the land, by chunks: the tops of the layers of a Ground, and cliffs where a layer ends.
 
 const Ground := preload("res://view/ground.gd")
+const Cache := preload("res://view/cache3d.gd")
+const Lod := preload("res://view/lod3d.gd")
 const CHUNK := 16 # cells
 const NEVER := -1
 
@@ -15,6 +17,7 @@ var cliffs := 0.0 # metres
 
 var _f: Array[PackedFloat32Array] = []
 var _w := 0
+var _kept := {}
 var _walls := {} # chunk -> arrays
 
 
@@ -30,7 +33,10 @@ func _init(g: Ground, l: Dictionary) -> void:
 
 
 func build(skin: Texture2DArray, bump: Texture2DArray, wall: Texture2D, wall_bump: Texture2D) -> void:
-	_paint()
+	_kept = Cache.keep("land", [ground.key, look.pads, look.worn, look.wall, look.seed, "res://view/terrain3d.gd", "res://view/lod3d.gd"], _shape)
+	splat = _kept.splat
+	tris = _kept.tris
+	cliffs = _kept.cliffs
 	var over := ShaderMaterial.new()
 	over.shader = load("res://view/shaders3d/ground.gdshader")
 	over.set_shader_parameter("skin", skin)
@@ -54,25 +60,41 @@ func build(skin: Texture2DArray, bump: Texture2DArray, wall: Texture2D, wall_bum
 	face.set_shader_parameter("deep", ground.deep)
 	face.set_shader_parameter("sinks", 0.0 if look.has("water") else 1.0)
 	materials = [over, face]
+	for name: String in _kept.meshes:
+		var m: ArrayMesh = _kept.meshes[name][0]
+		for i in m.get_surface_count():
+			m.surface_set_material(i, materials[_kept.meshes[name][1][i]])
+		var n := MeshInstance3D.new()
+		n.mesh = m
+		n.name = name
+		node.add_child(n)
+	_kept = {}
+
+
+## The land without its materials: a mesh for each chunk, and which material each of its surfaces takes.
+func _shape() -> Dictionary:
+	_paint()
+	var meshes := {}
 	for l in Ground.LAYERS:
 		_cliff(l)
 	var span := CHUNK * 2
 	for cy in range(0, ground.h - 1, span):
 		for cx in range(0, ground.w - 1, span):
 			var m := ArrayMesh.new()
-			_caps(m, cx, cy, over)
+			_caps(m, cx, cy, null)
+			var wears: Array[int] = []
+			if m.get_surface_count() > 0:
+				wears.append(0)
 			var key := Vector2i(cx / span, cy / span)
 			if _walls.has(key):
 				var a: Array = _walls[key]
 				tris += a[Mesh.ARRAY_INDEX].size() / 3
 				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-				m.surface_set_material(m.get_surface_count() - 1, face)
+				wears.append(1)
 			if m.get_surface_count() > 0:
-				var i := MeshInstance3D.new()
-				i.mesh = m
-				i.name = "land_%d_%d" % [key.x, key.y]
-				node.add_child(i)
+				meshes["land_%d_%d" % [key.x, key.y]] = [Lod.bare(m), wears]
 	_walls.clear()
+	return {"splat": splat, "tris": tris, "cliffs": cliffs, "meshes": meshes}
 
 
 func _covered(l: int, i: int) -> bool:

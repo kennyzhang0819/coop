@@ -57,6 +57,23 @@ CLEAN = {
 }
 
 
+def target(name):
+    """From now on everything is written to art3d/hd/<name>/: a tileset of its own."""
+    global OUT
+    OUT = os.path.join(ROOT, "art3d", "hd", name)
+    os.makedirs(OUT, exist_ok=True)
+
+
+def material(name, spec):
+    """One more material: (colour, other tone, metal, roughness, worn edge, how worn, how rusty, how dirty, glow)."""
+    MATERIALS[name] = spec
+    if name not in NAMES:
+        NAMES.append(name)
+
+
+STAIN = ["#6b3a22", "#94582f"]  # what the seventh number of a material lays on: rust here, moss or lichen elsewhere
+
+
 class Piece:
     """Parts in one mesh. `at` moves, `turn` (degrees about x, y, z) turns what is added."""
 
@@ -337,7 +354,7 @@ def paint(mat, spec, what, image):
         rusty = k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n3, 0.75), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, near), 0.42)), 0.45, 0.62), rust)
         if what == "colour":
             c = k.mix(lin(a), lin(b), k.range(n1, 0.35, 0.65))
-            c = k.mix(c, k.mix(lin("#6b3a22"), lin("#94582f"), k.range(n2, 0.4, 0.6)), rusty)
+            c = k.mix(c, k.mix(lin(STAIN[0]), lin(STAIN[1]), k.range(n2, 0.4, 0.6)), rusty)
             speck = k.noise(42.0, 3)
             if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain
                 v = k.n("TexVoronoi", feature="DISTANCE_TO_EDGE")

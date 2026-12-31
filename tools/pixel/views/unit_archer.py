@@ -53,20 +53,20 @@ BODY = {
     "back": [(4, 6), [
         "..bbccd.",
         ".abbccdd",
-        ".abbbccd",
-        "abAbbAcd",
-        "abAbbAcc",
-        "aabAbbAb",
-        "A.aA.bA.",
+        ".abbcccd",
+        ".abbccAd",
+        "abbAccAc",
+        "aabAbcbb",
+        "a.ab.ab.",
     ]],
     "up": [(4, 6), [
         "..bbccd.",
         ".abbbccd",
-        ".abbbccd",
-        ".abAbAcd",
-        "abbAbAcc",
-        "abAbbAbc",
-        "a.Ab.Ab.",
+        ".abbcccd",
+        ".abAccAd",
+        "abbAccAc",
+        "aabbbccb",
+        "a.ab.ab.",
     ]],
     "front": [(3, 6), [
         ".bcdde.",
@@ -152,7 +152,7 @@ def draw(view, feet=((-0.4, 0), (0.6, 0)), bob=0, lean=0.0, head=(0, 0), right=N
         sc.add(9, lambda f: f.g(q[0], q[1], ["abbb", "abbbb", "a.abab"], *RAMPS_))
     grip, rows = BODY[view]
     if behind:  # the hem swings
-        rows = rows[:-1] + [".aA.bbA." if sw > 0.5 else "aA.aA.b." if sw < -0.5 else rows[-1]]
+        rows = rows[:-1] + [".ab.abb." if sw > 0.5 else "ab.ab.b." if sw < -0.5 else rows[-1]]
     px, py = way.at(lean, 0, 2 + bob)
     corner = (math.floor(px + 0.5) - grip[0], math.floor(py + 0.5) - grip[1])
     sc.add(-8 if behind else 0, lambda f: f.g(*corner, rows, *RAMPS_, rim=True))
@@ -184,11 +184,14 @@ def draw(view, feet=((-0.4, 0), (0.6, 0)), bob=0, lean=0.0, head=(0, 0), right=N
     else:
         k = 1.2 * math.sin(2 * math.pi * t)
         r, l = b(1.2 - k, 3.4 if behind else 3.0, 4.2), b(2.8 + k * 0.6, -2.0, 5.0)
-        bow(sc, b(4.2 + k * 0.6, {"up": 5.4, "back": 4.2}.get(view, -0.4), 5.0), way.deg, 24 if not behind else 36, 0.0, False, near=0 if behind else 6)
-        sc.limb([b(0, -2.6, 7.4), l], "cloth", 2, 1, near=0 if behind else 5)
-        hand(sc, l, near=0 if behind else 6.5, dark=1)
-        sc.limb([b(0, 2.8, 7.4), b(-0.4, 3.4, 5.6), r], "cloth", 2, near=9 if behind else 6)
-        hand(sc, r, near=9.5 if behind else 7)
+        bow(sc, b(4.2 + k * 0.6, {"up": 5.4, "back": 4.2}.get(view, -0.4), 5.0 if not behind else 5.6), way.deg, 24 if not behind else 30, 0.0, False, near=20 if behind else 6)
+        if not behind:
+            sc.limb([b(0, -2.6, 7.4), l], "cloth", 2, 1, near=5)
+            hand(sc, l, near=6.5, dark=1)
+        if behind:  # the bow hangs in his right hand
+            r = b(4.2 + k * 0.6, {"up": 5.4, "back": 4.2}[view], 5.2)
+        sc.limb([b(0, 2.8, 7.4), b(-0.4 if not behind else 1.4, 3.6, 5.6), r], "cloth", 2, near=9 if behind else 6)
+        hand(sc, r, near=21 if behind else 7)
     fig = sc.fig()
     fig.tip = getattr(sc, "tip", None)
     return fig

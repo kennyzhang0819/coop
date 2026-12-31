@@ -299,15 +299,15 @@ def clips(m):
 
     def banners(p, t, much=1.0):
         for b, ph in (("banA", 0.0), ("banB", 0.3)):
-            p.turn(b, x=(2.5 * wave(t, 2, ph) + 1.2 * wave(t, 5, ph)) * much - 1.5, z=2 * wave(t, 1, ph) * much)
-            p.turn(b + "2", x=(4 * wave(t, 2, ph - 0.12) + 2 * wave(t, 5, ph - 0.1)) * much)
+            p.turn(b, x=(2.5 * wave(t, 4, ph) + 1.2 * wave(t, 9, ph)) * much - 1.5, z=2 * wave(t, 1, ph) * much)
+            p.turn(b + "2", x=(4 * wave(t, 4, ph - 0.12) + 2 * wave(t, 9, ph - 0.1)) * much)
 
     def idle(p, t):
-        p.move("crystal", 0, 0, 0.055 * wave(t, 2)).turn("crystal", x=1.5 * wave(t, 1, 0.2), z=60 * t)
-        p.move("shards", 0, 0, 0.07 * wave(t, 2, -0.18)).turn("shards", z=-360 * t)
+        p.move("crystal", 0, 0, 0.055 * wave(t, 4)).turn("crystal", x=1.5 * wave(t, 1, 0.2), z=360 * t)
+        p.move("shards", 0, 0, 0.07 * wave(t, 4, -0.18)).turn("shards", z=-360 * t)
         for k in range(4):
             a = math.radians(45 + 90 * k)
-            s = 1.2 * wave(t, 2, -0.1)
+            s = 1.2 * wave(t, 4, -0.1)
             p.turn(f"claw{k}", x=math.sin(a) * s, y=-math.cos(a) * s)
         banners(p, t)
 
@@ -333,5 +333,5 @@ def clips(m):
         shake = 0.012 * wave(s, 9) * ease(s, (0.4, 0), (0.6, 1), (1.8, 1), (2.3, 0))
         p.move("root", shake, 0, -0.18 * ease(s, (0.9, 0), (2.1, 1)))
         banners(p, t, 2.5)
-    m.clip("idle", 6.0, idle, True)
+    m.clip("idle", 12.0, idle, True)
     m.clip("death", 2.4, death)

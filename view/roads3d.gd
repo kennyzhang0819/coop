@@ -6,13 +6,14 @@ extends RefCounted
 static func of(world: RefCounted) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var m: Dictionary = world.map
-	var ends: Array = [[m.starts[0], m.starts[1]]]
+	var ends: Array = [[m.starts[0], m.starts[1]]] if m.starts.size() > 1 else []
 	for s: Array in m.starts:
 		var near: Array = m.expands.duplicate()
 		near.sort_custom(func(a: Array, b: Array) -> bool: return Vector2(a[0] - s[0], a[1] - s[1]).length() < Vector2(b[0] - s[0], b[1] - s[1]).length())
-		ends.append([s, near[0]])
-	for w: Dictionary in m.waves:
-		ends.append([m.starts[clampi(int(w.to), 0, 1)], w.from])
+		if not near.is_empty():
+			ends.append([s, near[0]])
+	for w: Dictionary in m.get("waves", []):
+		ends.append([m.starts[clampi(int(w.to), 0, m.starts.size() - 1)], w.from])
 	for e: Array in ends:
 		var a: Vector2 = world.near_free(Vector2(e[0][0], e[0][1]))
 		var b: Vector2 = world.near_free(Vector2(e[1][0], e[1][1]))

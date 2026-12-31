@@ -158,15 +158,20 @@ ALL = [lambda: crack(3), lambda: crack(5), lambda: stain("#141012", 0.8), lambda
        treads, scorch, grate, hazard,
        sigil, arrow, lambda: dust("#7f6a59", 0.55), lambda: dust("#77706f", 0.5),
        rubble, rust, contact, lambda: crack(2)]
-if __name__ == "__main__":
+def sheet(name, all_):
+    """16 marks on one sheet. Kinds are places on it, so keep the order: other files ask for a mark by its number."""
     a, b = np.zeros((2048, 2048, 4)), np.full((2048, 2048, 4), 0.5)
-    for i, f in enumerate(ALL):
+    for i, f in enumerate(all_):
         c, n = f()
         q = np.s_[i // 4 * M:(i // 4 + 1) * M, i % 4 * M:(i % 4 + 1) * M]
         a[q], b[q][..., :2] = c, n
     b[..., 3] = 1
-    T.put("smooth/decals" if SMOOTH else "decals", a, 88)
-    T.put("smooth/decals_n" if SMOOTH else "decals_n", b, 85)
+    T.put(name, a, 88)
+    T.put(name + "_n", b, 85)
+
+
+if __name__ == "__main__":
+    sheet("smooth/decals" if SMOOTH else "decals", ALL)
     if SMOOTH:
         raise SystemExit
     # a soft puff for smoke, mist and gas: four on a sheet
