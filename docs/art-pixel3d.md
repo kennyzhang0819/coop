@@ -77,6 +77,6 @@ Panning, two frames of plain ground laid on each other differ by 0.0 levels in B
 
 ## To make the whole game so
 
-All sprites exist. Missing: a second view (from behind) for the kinds that matter, which is the only real answer to facing and roughly doubles the frames of each; aims for more shooters; zones, buffs and beams of abilities as pixel effects (now only events and shots are drawn); bridges and mission objects; a HUD in the same texel; selection. The look stands on `board3d.gd` for the comparison and would need a board of its own, without building C's land first.
+All sprites exist. Missing: a second view (from behind) for the kinds that matter, which is the only real answer to facing and roughly doubles the frames of each; aims for more shooters; zones, buffs and beams of abilities as pixel effects (now only events and shots are drawn); bridges and mission objects; a HUD in the same texel; selection. The scene has its own bare board (`base.gd`), not the sandbox's, so it has neither its controls nor its HUD; the way in is to give `board3d.gd` look A's land and sprites in place of its own.
 
 `tests/pixel3d_check.gd` checks pictures, clips, heights and a battle in all three looks. `tools/pixel3d/shot.gd` takes pictures and clips.

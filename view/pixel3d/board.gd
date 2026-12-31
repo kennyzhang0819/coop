@@ -1,4 +1,4 @@
-extends "res://view/board3d.gd"
+extends "res://view/pixel3d/base.gd"
 ## Three looks of one battle: A pixel sprites in a lit 3D world, B 3D models turned into pixel art, C the usual 3D.
 ## godot --path . res://scenes/pixel3d.tscn -- map=nights look=a stress=200    Keys: docs/art-pixel3d.md.
 
