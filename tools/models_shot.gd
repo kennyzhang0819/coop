@@ -38,13 +38,16 @@ static func load_model(name: String) -> Node3D:
 	var state := GLTFState.new()
 	if doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".glb"), "", state) != OK:
 		return null
-	return doc.generate_scene(state)
+	var model: Node3D = doc.generate_scene(state)
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			(m.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_is_srgb = true
+	return model
 
 static func paint(model: Node, color: Color) -> void:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
-			mat.vertex_color_is_srgb = true
 			if mat.resource_name == "team":
 				mat = mat.duplicate()
 				mat.albedo_color = color

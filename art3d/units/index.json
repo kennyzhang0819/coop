@@ -1,10 +1,10 @@
 {
  "archer": {
   "faction": "humans",
-  "height": 1.29,
-  "wide": 1.25,
-  "tris": 2096,
-  "stride": 1.26,
+  "height": 1.43,
+  "wide": 1.42,
+  "tris": 2018,
+  "stride": 1.436,
   "clips": {
    "idle": {
     "seconds": 2.6,
@@ -79,6 +79,32 @@
    },
    "death": {
     "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "flamer": {
+  "faction": "humans",
+  "height": 1.59,
+  "wide": 1.92,
+  "tris": 2196,
+  "stride": 1.462,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
     "loop": false
    }
   }
@@ -163,6 +189,62 @@
    }
   }
  },
+ "marksman": {
+  "faction": "humans",
+  "height": 1.39,
+  "wide": 1.53,
+  "tris": 1794,
+  "stride": 1.361,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.05,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "mechanic": {
+  "faction": "humans",
+  "height": 1.61,
+  "wide": 1.27,
+  "tris": 2264,
+  "stride": 1.26,
+  "clips": {
+   "work": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.14
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "quillback": {
   "faction": "beasts",
   "height": 1.16,
@@ -182,6 +264,33 @@
     "seconds": 0.6,
     "loop": false,
     "hit": 0.05
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "raider": {
+  "faction": "humans",
+  "height": 1.38,
+  "wide": 1.3,
+  "tris": 2256,
+  "stride": 1.235,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.3,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.16
    },
    "death": {
     "seconds": 0.9,
@@ -211,6 +320,32 @@
    },
    "death": {
     "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
+ "sapper": {
+  "faction": "humans",
+  "height": 1.66,
+  "wide": 1.47,
+  "tris": 2324,
+  "stride": 1.613,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.05,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
     "loop": false
    }
   }
