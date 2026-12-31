@@ -486,7 +486,7 @@ def archer(textures=True, build=True):
     m.bone("limbB", in_hand(0.05, -0.016, -0.12), "bow")
     m.bone("string", in_hand(-0.08, -0.016, 0), "bow")
     m.bone("arrow", in_hand(-0.08, -0.016, 0), "string")
-    m.bone("tip", (0.75, 0.0, 0.8), "chest")
+    m.bone("tip", in_hand(0.25, -0.016, 0), "bow")      # where the arrow's head is when he lets go
 
     pads = pauldron()
     right = [p.mirror() for p in pads]
