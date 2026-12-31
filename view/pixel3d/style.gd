@@ -25,6 +25,7 @@ static func dress(board: Node3D, look: Dictionary) -> void:
 	var heights := ImageTexture.create_from_image(Image.create_from_data(g.w, g.h, false, Image.FORMAT_RF, g.walk.to_byte_array()))
 	var units := Units.new(g, heights)
 	board.units = units
+	units.covered = land.covered
 	board.land.add_child(units)
 	var cam := _camera(board, func() -> Cam3: return Cam.new(), true)
 	board.fx = Fx.new(g, units, cam)

@@ -2,18 +2,21 @@ extends Node
 ## Draws the tops of the land once, from above, a pixel a texel, so that land.gdshader only has to look them up. Until that is
 ## done, without a screen, and at another angle of the camera it works them out itself.
 
+const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Ground := preload("res://view/ground.gd")
 const T := 1.0 / 24.0
 
 var _face: ShaderMaterial
 var _meshes: Array
 var _size: Vector2 # metres
+var _marks: Array # what lies on the ground: {f: place in the picture, at: its middle, turned}
 
 
-func _init(face: ShaderMaterial, meshes: Array, size: Vector2) -> void:
+func _init(face: ShaderMaterial, meshes: Array, size: Vector2, marks: Array) -> void:
 	_face = face
 	_meshes = meshes
 	_size = size
+	_marks = marks
 
 
 func _ready() -> void:
@@ -65,6 +68,7 @@ func _ready() -> void:
 			i.scale.z = texel.x / texel.y
 			i.position.z = mid.y * (1.0 - texel.x / texel.y)
 	cam.current = true
+	_lay(v, texel, mid.y)
 	await RenderingServer.frame_post_draw
 	var img := v.get_texture().get_image()
 	v.queue_free()
@@ -74,3 +78,30 @@ func _ready() -> void:
 	_face.set_shader_parameter("baked", ImageTexture.create_from_image(img))
 	_face.set_shader_parameter("baked_from", from)
 	_face.set_shader_parameter("baked_sin", pix_sin)
+
+
+## The marks, over the land, each on whole texels.
+func _lay(v: SubViewport, texel: Vector2, mid: float) -> void:
+	if _marks.is_empty():
+		return
+	var img := Atlas.image("marks")
+	var pic := ImageTexture.create_from_image(img)
+	for i in _marks.size():
+		var k: Dictionary = _marks[i]
+		var f: Array = k.f
+		var m := ShaderMaterial.new()
+		m.shader = load("res://view/pixel3d/lying.gdshader")
+		m.render_priority = clampi(i - 120, -128, 127)
+		m.set_shader_parameter("pic", pic)
+		m.set_shader_parameter("part", Vector4(f[0], f[1], f[2], f[3]))
+		m.set_shader_parameter("turned", 1.0 if k.turned else 0.0)
+		var p := PlaneMesh.new()
+		p.size = Vector2(f[2], f[3]) * T
+		var o := MeshInstance3D.new()
+		o.mesh = p
+		o.material_override = m
+		var corner: Vector2 = (k.at / texel - Vector2(f[2], f[3]) / 2.0).round()
+		var at := (corner + Vector2(f[2], f[3]) / 2.0) * texel
+		var squeeze := texel.x / texel.y
+		o.position = Vector3(at.x, 30.0, at.y * squeeze + mid * (1.0 - squeeze))
+		v.add_child(o)

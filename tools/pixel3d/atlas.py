@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """All sprites of the pixel look in one texture: python3 tools/pixel3d/atlas.py  (about a minute; needs numpy and Pillow)
-Writes art3d/pixel3d/index.webp, bump.webp, palette.webp and atlas.json from art/kinds, art/views, art/fx and props.py. Never edit those.
+Writes art3d/pixel3d/index.webp, bump.webp, palette.webp and atlas.json from art/kinds, art/views, art/fx, props.py, landmarks.py and
+scenes.py, and marks.webp and marks.json, what lies on the ground. Never edit those.
 Three bytes a texel, see sprite.gdshaderinc: 11 bits say which entry of the palette it is, 5 and 5 its normal. The palette has the colours
 in its upper half (alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour) and in the lower half, as
 alpha, 255 where it glows or 102 where it is dyed in the owner's colour. Only what view/pixel3d/ plays is in it; frames of anything
@@ -13,7 +14,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
-import landmarks, props
+import landmarks, props, scenes
 
 WIDE = 4096
 FX = {"boom_s", "boom_m", "boom_l"}  # and of those the rows of DRAWN in view/pixel3d/fx.gd
@@ -144,6 +145,22 @@ def trimmed(a, n, lit, cx, cy):
     return c[y0:y1, x0:x1], out[y0:y1, x0:x1], float(x0 - 2 - cx), float(y0 - 2 - cy)
 
 
+def marks():
+    """What lies on the ground, in a picture of its own: it is only read while a map opens."""
+    out, x, y, tall = {}, 0, 0, 0
+    sheet = np.zeros((1400, 1024, 4), np.uint8)
+    for name, frames in scenes.lying().items():
+        for c in frames:
+            h, w = c.shape[:2]
+            if x + w > 1024:
+                x, y, tall = 0, y + tall, 0
+            sheet[y:y + h, x:x + w] = c
+            out.setdefault(name, []).append([x, y, w, h])
+            x, tall = x + w, max(tall, h)
+    Image.fromarray(sheet[:y + tall]).save(f"{ROOT}/art3d/pixel3d/marks.webp", lossless=True, method=4)
+    json.dump(out, open(f"{ROOT}/art3d/pixel3d/marks.json", "w"), separators=(",", ":"))
+
+
 def played(info, pres, view):
     """The frames of a sheet that clips() of view/pixel3d/views.gd can ask for."""
     a, out = info["anims"], set()
@@ -214,7 +231,7 @@ def main():
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx", {r * n + i for r, t in enumerate(fx[f]["names"]) if t in TONES for i in range(n)}))
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
-    big = landmarks.landmarks()
+    big = landmarks.landmarks() | scenes.standing()
     for name, frames in (props.all_props() | big).items():
         made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom") or name in big, c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
 
@@ -263,6 +280,7 @@ def main():
     save(np.repeat(normal[..., 1:2], 3, -1), "bump")
     save(palette, "palette")
     json.dump(out, open(f"{ROOT}/art3d/pixel3d/atlas.json", "w"), separators=(",", ":"))
+    marks()
     print(f"{len(made)} sheets, {len(order)} frames, {len(entries)} colours, {WIDE}x{high}, {WIDE * high * 3 / 1e6:.0f} MB, {sum(k[0][0] * k[0][1] for k, _ in order) / WIDE / high:.0%} full")
 
 
