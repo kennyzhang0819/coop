@@ -2,7 +2,7 @@ extends SceneTree
 ## Shots, hits and deaths of the HD look on the HD map, as strips of frames at the game's camera. Software Vulkan:
 ## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 400x260 --fixed-fps 40 -s tools/shots_shot.gd -- look=detailed pack=0 out=<folder> <scene> ...
 ## A scene is a row of `rows()`, or `battle`, `calm`. `step=0.05` seconds between frames, `frames=12`, `dist=`; the window is cut out of a screen `high=900` lines high.
-## `plain=1` shows the plain effects instead. `film=1` writes every frame of 20 a second as <scene>_000.png for a clip.
+## `plain=1` shows the plain effects instead.
 
 const Units := preload("res://view/units3d.gd")
 const World := preload("res://sim/world.gd")
@@ -14,7 +14,7 @@ var w: World
 var units: Units
 var fx: Node3D
 var out := "."
-var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "film": "0", "from": "0", "on": ""}
+var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "from": "0", "on": ""}
 var turn := 0
 
 
@@ -27,7 +27,7 @@ func rows() -> Dictionary:
 		"dew_lens": ["dew_lens", 1, "brute", 1, 4.5, 0], "sun_reed": ["sun_reed", 1, "shambler", 4, 5.5, 0], "basic": ["shambler", 2, "archer", 1, 0.0, 0], "brute": ["brute", 1, "archer", 2, 0.0, 0], "hulk": ["hulk", 1, "howitzer", 1, 0.0, 0],
 		"charge": ["thornblade", 2, "howitzer", 1, 5.0, 0], "bile": ["toad", 1, "archer", 1, 5.0, 2],
 		"on_metal": ["archer", 2, "howitzer", 1, 5.0, 2], "on_flesh": ["archer", 2, "rhino", 1, 5.0, 2], "on_wood": ["archer", 2, "ironbark", 1, 5.0, 2],
-		"dies_archer": ["howitzer", 1, "archer", 3, 5.0, 1], "dies_howitzer": ["ironbark", 1, "howitzer", 1, 5.0, 1], "dies_wolf": ["thornblade", 1, "wolf", 2, 0.0, 1], "dies_rhino": ["howitzer_set", 1, "rhino", 1, 7.0, 1],
+		"shield": ["archer", 2, "ironbark", 1, 5.0, 3], "dies_archer": ["howitzer", 1, "archer", 3, 5.0, 1], "dies_howitzer": ["ironbark", 1, "howitzer", 1, 5.0, 1], "dies_wolf": ["thornblade", 1, "wolf", 2, 0.0, 1], "dies_rhino": ["howitzer_set", 1, "rhino", 1, 7.0, 1],
 		"dies_thornblade": ["archer", 2, "thornblade", 1, 4.0, 1], "dies_ironbark": ["howitzer", 1, "ironbark", 1, 5.0, 1], "dies_skyhawk": ["archer", 2, "skyhawk", 1, 4.0, 1], "dies_brute": ["archer", 2, "brute", 1, 4.5, 1], "dies_hulk": ["rhino", 1, "hulk", 1, 0.0, 1], "dies_burnt": ["sun_reed", 1, "shambler", 4, 5.0, 1],
 	}
 
@@ -54,7 +54,9 @@ func _init() -> void:
 	map.cam.set_process(false)
 	for scene: String in todo:
 		fresh()
-		if scene in ["battle", "calm"]:
+		if scene == "marks":
+			await marks()
+		elif scene in ["battle", "calm"]:
 			await battle(scene)
 		elif rows().has(scene):
 			await strip(scene)
@@ -138,7 +140,10 @@ func strip(scene: String) -> void:
 		if r[5] != 1:
 			t.hp_max = 90000.0
 		t.hp = 3.0 if r[5] == 1 else t.hp_max
-		t.shield = 0.0
+		t.shield = 90.0 if r[5] == 3 else 0.0
+		if r[5] == 1:
+			t.d = t.d.duplicate()
+			t.d.erase("barrier")
 	for i in us.size():
 		var u: RefCounted = us[i]
 		var t: RefCounted = them[i % them.size()]
@@ -200,3 +205,15 @@ func battle(scene: String) -> void:
 			await frame()
 		shot().save_png("%s/%s_%03d.png" % [out, scene, f])
 	print("  ", scene, ": ", map.load_draws(root.get_viewport_rid()), " draws")
+
+
+## Every mark once, on the open ground.
+func marks() -> void:
+	for i in 16:
+		fx.scar(i, fx.land_at(SPOT + Vector2(i % 4 * 3.0 - 3.0, i / 4 * 3.0 - 3.6)), 1.35, 60.0)
+	map.cam.dist = float(opt.dist) if float(opt.dist) > 0.0 else 34.0
+	map.cam.fov = 27.8
+	map.cam.look_at_place(SPOT + Vector2(1.5, 1.0))
+	for i in 60:
+		await frame()
+	shot().save_png("%s/marks.png" % out)

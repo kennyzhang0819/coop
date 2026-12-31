@@ -78,6 +78,9 @@ void fragment() {
 		uv.x = 1.0 - uv.x; // twice as many films
 	}
 	float f = p * 62.99;
+	if (kind.x == 9.0 || kind.x == 10.0) { // at first it is only a ball
+		f = 5.0 + p * 57.99;
+	}
 	if (kind.x == 6.0) { // the flame goes on
 		f = mod(kind.w * 30.0 + kind.z * 64.0, 63.0);
 	}
