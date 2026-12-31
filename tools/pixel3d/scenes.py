@@ -139,6 +139,16 @@ def deadcar(s):
 
 # --- moor ---
 
+def damp(p, high):
+    """Dark and green from the ground up, with a ragged rim: stone that drinks."""
+    rim = high + 6 * np.sin(p.x * 0.4) + 4 * np.sin(p.x * 1.1)
+    on = (p.mat == NAMES.index("wall")) & (p.y < rim)
+    p.add[on] -= 0.5 + 0.9 * (1 - p.y[on] / high)
+    low = (p.mat == NAMES.index("wall")) & (p.y < rim * 0.5) & (np.sin(p.x * 0.7 + p.y * 0.3) > -0.2)
+    p.mat[low] = NAMES.index("leaf")
+    p.add[low] -= 0.5
+
+
 def dolmen(s):
     p = Pen(94, 66, 221)
     p.rock(18, 11, 42, "wall", k=10)
@@ -167,7 +177,8 @@ def mourner(s):
         p.limb(x, 76, 31, 56, 5, 4, "wall", z=16)
     p.limb(31, 58, 31, 18, 2, 1.6, "steel", z=24)
     p.box(25, 37, 55, 57, 25, "steel")
-    moss(p, 0.36)
+    moss(p, 0.42)
+    damp(p, 44)
     return p.done()
 
 
@@ -214,7 +225,8 @@ def gate(s):
     p.box(83, 115, 60, 65, 8, "wall", (0, 0.7, 0.7), 0.6)
     p.put((p.y > 90 + 7 * np.sin(p.x * 0.4)) & (p.x < 31) & (p.mat >= 0) & False, p.z, np.array((0, 0, 1.0)), "wall")
     p.box(12, 22, 74, 88, 6, "soot", (0, 0, 1), -2)
-    moss(p, 0.4)
+    moss(p, 0.5)
+    damp(p, 40)
     for x, r, h in ((78, 12, 11), (62, 8, 6), (38, 7, 5)):
         p.rock(x, r, h, "wall", cz=16)
     return p.done()
@@ -419,6 +431,48 @@ def standing():
         "obelisk": [obelisk(0), obelisk(1)], "skull": [skull(0)], "greatgate": [greatgate(0)], "dwelling": [dwelling(0), dwelling(1)], "cart": [cart(0)], "urns": [urns(0), urns(1)],
         "pebbles": [pebbles(i, "slate") for i in range(3)], "wetpebbles": [pebbles(i, "wetrock") for i in range(3)], "redpebbles": [pebbles(i, "sand") for i in range(3)],
         "scrap": [scrap(i) for i in range(3)], "heather": [heather(i) for i in range(3)], "shards": [shards(i) for i in range(2)]}
+
+
+def mirrored(frame, cut):
+    """What water shows of a thing that stands in it, without its lowest `cut` texels: upside down, dark, in ripples."""
+    c, _ = frame
+    c = c[: c.shape[0] - cut][::-1][::1]
+    c = c[: int(c.shape[0] * 0.8)]
+    h, w = c.shape[:2]
+    out = np.zeros((h, w + 8, 4), np.uint8)
+    for y in range(h):
+        k = y / h
+        if (y % 5 == 4 and y > 6) or (k > 0.45 and y % 3 == 1) or (k > 0.75 and y % 2):
+            continue
+        dx = 4 + int(round(math.sin(y * 0.55) * (0.6 + 2.6 * k)))
+        lum = c[y, :, :3].astype(float) @ (0.35, 0.5, 0.15)
+        tone = np.clip((lum // 40).astype(int), 0, 4)
+        col = np.array([(6, 20, 34), (9, 30, 48), (14, 44, 66), (24, 64, 88), (44, 96, 120)], np.uint8)[tone]
+        lamp = (c[y, :, 0] > 200) & (c[y, :, 2] < 130) & (c[y, :, 3] > 0)
+        col[lamp] = (190, 130, 50)
+        out[y, dx:dx + w, :3] = col
+        out[y, dx:dx + w, 3] = c[y, :, 3]
+    out[out[..., 3] == 0] = 0
+    return out, np.zeros(out.shape[:2] + (3,))
+
+
+def foam(s):
+    """The line where water meets stone: narrow, wide, a wall's."""
+    w = [44, 72, 140][s]
+    c = np.zeros((12, w, 4), np.uint8)
+    y, x = np.mgrid[0:12, 0:w].astype(float)
+    e = np.hypot((x - w / 2 + 0.5) / (w / 2 - 1), (y - 4) / 6.5)
+    n = np.sin(x * 0.9 + y) + np.sin(x * 0.37)
+    c[(e < 1) & (e > 0.80) & (n > -0.9)] = (96, 156, 168, 255)
+    c[(e < 0.80) & (e > 0.62) & (n > 0.6)] = (44, 96, 120, 255)
+    return c, np.zeros((12, w, 3))
+
+
+WET = {"mourner": (mourner, 14), "gate": (gate, 9), "sunken": (lm.sunken, 2), "boat": (boat, 3), "pier": (pier, 1), "oldtree": (lm.oldtree, 6)}  # what stands in water, and how deep
+
+
+def water():
+    return {f"{k}_mirror": [mirrored(f(0), cut)] for k, (f, cut) in WET.items()} | {"arch_mirror": [mirrored(lm.arch(0), 22), mirrored(lm.arch(1), 22)], "foam": [foam(i) for i in range(3)]}
 
 
 # --- marks on the ground: a pixel a texel, a round thing is wider than high; alpha says how much of the ground is left ---
@@ -687,10 +741,144 @@ def tracks(s):
     return m.done()
 
 
+def bridge(s):
+    """The whole deck of a wide bridge: one cared for, with rails and a painted lane; one patched, with grates over the fire."""
+    w = [336, 360][s]
+    m = Mark(w, 392, 351 + s)
+    x, y = m.x.astype(int), m.y.astype(int)
+    mid = (w - 1) / 2
+    if s == 0:
+        m.put((y % 56 < 2), "17161f", 0.7)  # beams, with rivets along them
+        for q in (5, 50):
+            m.put((np.abs(y % 56 - q) < 1.2) & (x % 9 < 2), "7d7c8c", 0.8)
+            m.put((y % 56 == q + 1) & (x % 9 < 3), "17161f", 0.6)
+        for c in (mid - 74, mid + 74):  # rails let into the deck
+            m.put(np.abs(m.x - c) < 25, "1d1b25", 0.42)
+            m.put((np.abs(m.x - c) < 23) & (y % 13 < 5), "2e2422", 0.75)
+            for q in (-14, 14):
+                m.put(np.abs(m.x - c - q) < 3.2, "14131b", 0.85)
+                m.put(np.abs(m.x - c - q) < 1.6, "8f92a4", 0.95)
+        lane = np.abs(np.abs(m.x - mid) - 30) < 2.4
+        m.put(lane & (m.n > 0.3), "c9a040", 0.75)
+        for q in (70, 320):  # arrows, one each way
+            v = (m.y - q) * (1 if q < 200 else -1)
+            u = np.abs(m.x - mid)
+            m.put(((u < 5) & (v > -26) & (v < 6) | (v >= 6) & (v < 26) & (u < (26 - v) * 0.9)) & (m.n > 0.28), "c9c2b4", 0.55)
+        for c in (12, w - 13):
+            m.put(np.abs(m.x - c) < 5, "b98524", 0.6)
+            m.put((np.abs(m.x - c) < 5) & ((x + y) % 16 < 8), "121018", 0.75)
+        return m.done()
+    r = np.random.default_rng(12)
+    for i in range(34):  # plates over plates
+        pw, ph = int(r.integers(34, 92)), int(r.integers(24, 66))
+        px, py = int(r.integers(0, w - pw)), int(r.integers(0, 392 - ph))
+        on = (x >= px) & (x < px + pw) & (y >= py) & (y < py + ph)
+        m.put(on, ["3c3340", "4a3530", "2f3340", "573a30"][i % 4], 0.8)
+        m.put(on & (m.n > 0.66), ["4d4250", "6b4430", "3d4250", "7a4c34"][i % 4], 0.8)
+        m.put(on & ((y == py) | (x == px)), "857a80", 0.75)
+        m.put(on & ((y >= py + ph - 2) | (x >= px + pw - 1)), "0f0d14", 0.9)
+        for cx in (px + 4, px + pw - 6):
+            for cy in range(py + 4, py + ph - 3, 14):
+                m.put((np.abs(m.x - cx) < 1.5) & (np.abs(m.y - cy) < 1.2), "a39a98", 0.9)
+    for gx, gy, gw, gh in ((58, 58, 56, 40), (236, 120, 66, 34), (96, 214, 44, 46), (222, 286, 72, 38), (150, 340, 40, 28)):  # one sees through these
+        on = (x >= gx) & (x < gx + gw) & (y >= gy) & (y < gy + gh)
+        m.put((x >= gx - 4) & (x < gx + gw + 4) & (y >= gy - 3) & (y < gy + gh + 3), "17151d", 0.95)
+        m.put(on, "b0481a", 1.0)
+        m.put(on & (m.n > 0.42), "e88a2a", 1.0)
+        m.put(on & (m.n > 0.62), "ffc860", 1.0)
+        m.put(on & ((x % 7 < 3) | (y % 16 < 2)), "17151d", 1.0)
+        halo = np.maximum(np.maximum(gx - m.x, m.x - gx - gw), np.maximum(gy - m.y, m.y - gy - gh) / SQ)
+        for k in range(3):
+            m.put((halo > 4 + k * 5) & (halo <= 9 + k * 5) & ((x + y * 2) % (2 + k) == 0), "c8642a", 0.5 - k * 0.1)
+    # its edge is torn: bites out of both sides, down to the glow
+    for side, at, deep, long in ((0, 150, 46, 34), (1, 62, 38, 26), (1, 236, 58, 44), (0, 318, 30, 24)):
+        d = (m.x if side == 0 else w - 1 - m.x) + 7 * np.sin(m.y * 0.31) + 4 * np.sin(m.y * 0.83)
+        e = d / deep + ((m.y - at) / long) ** 2
+        m.put(e < 1.16, "6e5a58", 0.9)
+        m.put(e < 1.06, "17131a", 1.0)
+        m.put(e < 0.9, "0b090f", 1.0)
+        m.put((e < 0.62) & (m.n > 0.5), "4a1c10", 1.0)
+        m.put((e < 0.42) & (m.n > 0.5), "a8421a", 1.0)
+    return m.done()
+
+
+def cables(s):
+    """From the pad to whatever needs power, with a box on the way."""
+    w, h = [(210, 60), (74, 160)][s]
+    m = Mark(w, h, 361 + s)
+    a, b = (m.x, m.y) if s == 0 else (m.y, m.x)
+    c = (h if s == 0 else w) / 2
+    for i, col in enumerate(("5a2a22", "1a1922", "6d5524")):
+        t = np.abs(b - c - (i - 1) * 7 - 6 * np.sin(a * 0.032 + i * 1.3) - 2 * np.sin(a * 0.11 + i))
+        m.put(t < 2.6, "0d0b11", 0.55)
+        m.put(t < 1.5, col, 0.95)
+    l = w if s == 0 else h
+    for q in (0.12, 0.62):
+        on = (np.abs(a - l * q) < 9) & (np.abs(b - c) < 13)
+        m.put(on, "22202b", 0.95)
+        m.put(on & (np.abs(a - l * q) < 7) & (np.abs(b - c) < 11), "41424f", 0.95)
+        m.put(on & (np.abs(a - l * q) < 3) & (np.abs(b - c) < 3), "c9a040", 0.95)
+    return m.done()
+
+
+def path(s):
+    """Trodden by everybody: side to side, or down; the last two for sand."""
+    w, h = [(220, 66), (84, 170)][s % 2]
+    m = Mark(w, h, 364 + s)
+    a, b = (m.x, m.y / SQ) if s % 2 == 0 else (m.y / SQ, m.x)
+    c = (h / SQ if s % 2 == 0 else w) / 2
+    l = w if s % 2 == 0 else h / SQ
+    t = np.abs(b - c - 9 * np.sin(a * 0.024 + s) - 4 * np.sin(a * 0.07))
+    far = np.abs(a / l - 0.5) * 2
+    e = t / 27 + (m.n - 0.5) * 0.8 + np.maximum(0, far - 0.7) * 1.6
+    dark, mid, lit = [("131a1c", "2b3334", "4a5250"), ("3e1b14", "8a4628", "cf8a52")][s // 2]
+    m.put(e < 1.0, dark, 0.35)
+    m.put(e < 0.72, mid, 0.6)
+    m.put((e < 0.6) & (m.n > 0.62), lit, 0.5)
+    for i in range(int(l // 17)):  # footprints
+        x0, y0 = i * 17 + 9, c + 9 * math.sin((i * 17 + 9) * 0.024 + s) + 4 * math.sin((i * 17 + 9) * 0.07) + (7 if i % 2 else -7)
+        m.put(np.hypot((a - x0) / 4, (b - y0) / 2.4) < 1, dark, 0.7)
+    return m.done()
+
+
+def court(s):
+    """A border round the pad: painted corners, set stones, coloured tiles."""
+    m = Mark(262, 196, 371 + s)
+    u, v = np.abs(m.u), np.abs(m.v)
+    if s == 0:
+        e = np.maximum(u, v)
+        on = (np.abs(e - 122) < 6) & (np.minimum(u, v) > 66)
+        m.put(on, "b98524", 0.6)
+        m.put(on & ((m.x + m.y).astype(int) % 16 < 8), "121018", 0.65)
+        return m.worn(0.26)
+    if s == 1:
+        for i in range(44):
+            t = i * math.tau / 44
+            x, y = 120 * math.cos(t), 120 * math.sin(t)
+            if m.rng.random() < 0.16:
+                continue
+            e = np.hypot(m.u - x, m.v - y) / m.rng.uniform(5.5, 8)
+            m.put(e < 1.2, "0c1418", 0.6)
+            m.put(e < 0.95, ["4a5f69", "3c505c", "566c72"][i % 3], 0.9)
+            m.put((e < 0.7) & (m.v - y < -1), ["6b8690", "58707c", "7a9096"][i % 3], 0.9)
+            if i % 11 == 0:
+                m.put(e < 0.34, "5cc0d0", 0.95)
+        return m.done()
+    e = np.maximum(u, v)
+    on = (e < 126) & (e > 112)
+    m.put(on, "8c5a38", 0.8)
+    k = ((m.u + m.v) // 9).astype(int)
+    m.put(on & (np.abs(e - 119) < 5) & (k % 3 == 0), "5a7a78", 0.85)
+    m.put(on & (np.abs(e - 119) < 5) & (k % 3 == 1), "c08a3c", 0.85)
+    m.put(on & ((m.u + m.v).astype(int) % 9 == 0), "4a2418", 0.7)
+    return m.worn(0.3)
+
+
 def lying():
     return {"scorch": [scorch(0), scorch(1)], "ruts": [ruts(0)], "stripes": [stripes(0)], "sign": [sign(0), sign(1)], "plates": [plates(0), plates(1), slabs(0), slabs(1)], "oil": [oil(0)],
         "runes": [runes(0)], "puddle": [puddle(0), puddle(1)], "roots": [roots(0)], "sun": [sun(0)], "beast": [beast(0), beast(1), beast(2)], "ripples": [ripples(0), ripples(1)], "gravel": [gravel(0), gravel(1)],
-        "bones": [bones(0)], "tracks": [tracks(0)]}
+        "bones": [bones(0)], "tracks": [tracks(0)],
+        "bridge": [bridge(0), bridge(1)], "cables": [cables(0), cables(1)], "path": [path(i) for i in range(4)], "court": [court(i) for i in range(3)]}
 
 
 if __name__ == "__main__":

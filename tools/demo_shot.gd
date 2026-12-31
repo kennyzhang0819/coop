@@ -1,5 +1,5 @@
 extends SceneTree
-## Pictures of the demo: godot --path . --resolution 1600x900 -s tools/demo_shot.gd -- pack=0 map=foundry one=humans two=beasts <scene>,<style>,<seconds>[,near|bare|units|eye|place]:<out.png> ...
+## Pictures of the demo: godot --path . --resolution 1600x900 -s tools/demo_shot.gd -- pack=0 map=foundry one=humans two=beasts <scene>,<style>,<seconds>[,near|bare|units|eye][,one=plants][,many=200][,place=The temple]:<out.png> ...
 ## Without a graphics card always pack=0. Under xvfb-run, with a screen as big as the resolution.
 
 func _init() -> void:
@@ -16,6 +16,9 @@ func _init() -> void:
 		board.set_process(false)
 		if board.style != q[1]:
 			board.show_style(q[1])
+		for o in q:
+			if "=" in o: # one=plants, two=blight, many=200, place=The temple
+				board.stage.set(o.get_slice("=", 0), int(o.get_slice("=", 1)) if o.begins_with("many") else o.get_slice("=", 1))
 		if board.stage.scene != q[0]:
 			board.set_scene(q[0])
 		else:

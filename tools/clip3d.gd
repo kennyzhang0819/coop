@@ -37,6 +37,9 @@ func _init() -> void:
 		var from := Vector2(float(q[0]), float(q[1]))
 		var to := Vector2(float(q[2]), float(q[3])) if q.size() > 3 else from
 		DirAccess.make_dir_recursive_absolute(a.get_slice(":", 0))
+		board.cam.look_at_place(from)
+		for i in 6: # the fog lifts
+			await process_frame
 		for i in frames:
 			air.held = held + i / 12.0 # cranes and ladles go by the frame, not by the clock
 			RenderingServer.render_loop_enabled = i >= share[0] and i < share[1] # an undrawn frame still moves smoke and mist on

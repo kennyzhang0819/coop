@@ -26,9 +26,9 @@ func rows() -> Dictionary:
 		"rhino": ["rhino", 1, "brute", 2, 0.0, 0], "moth": ["moth", 1, "brute", 1, 5.0, 0], "thornblade": ["thornblade", 1, "brute", 1, 0.0, 0], "ironbark": ["ironbark", 1, "brute", 1, 5.5, 0],
 		"dew_lens": ["dew_lens", 1, "brute", 1, 4.5, 0], "sun_reed": ["sun_reed", 1, "shambler", 4, 5.5, 0], "basic": ["shambler", 2, "archer", 1, 0.0, 0], "brute": ["brute", 1, "archer", 2, 0.0, 0], "hulk": ["hulk", 1, "howitzer", 1, 0.0, 0],
 		"charge": ["thornblade", 2, "howitzer", 1, 5.0, 0], "bile": ["toad", 1, "archer", 1, 5.0, 2],
-		"on_metal": ["archer", 2, "howitzer", 1, 5.0, 2], "on_flesh": ["archer", 2, "rhino", 1, 5.0, 2], "on_wood": ["archer", 2, "ironbark", 1, 5.0, 2],
+		"on_metal": ["archer", 2, "howitzer", 1, 5.0, 2], "on_flesh": ["archer", 2, "rhino", 1, 5.0, 2], "on_wood": ["archer", 2, "thornblade", 1, 5.0, 2], "big_metal": ["howitzer", 1, "howitzer", 1, 5.0, 2], "big_flesh": ["howitzer", 1, "rhino", 1, 5.0, 2], "big_wood": ["howitzer", 1, "sun_reed", 1, 5.0, 2],
 		"shield": ["archer", 2, "ironbark", 1, 5.0, 3], "dies_archer": ["howitzer", 1, "archer", 3, 5.0, 1], "dies_howitzer": ["ironbark", 1, "howitzer", 1, 5.0, 1], "dies_wolf": ["thornblade", 1, "wolf", 2, 0.0, 1], "dies_rhino": ["howitzer_set", 1, "rhino", 1, 7.0, 1],
-		"dies_thornblade": ["archer", 2, "thornblade", 1, 4.0, 1], "dies_ironbark": ["howitzer", 1, "ironbark", 1, 5.0, 1], "dies_skyhawk": ["archer", 2, "skyhawk", 1, 4.0, 1], "dies_brute": ["archer", 2, "brute", 1, 4.5, 1], "dies_hulk": ["rhino", 1, "hulk", 1, 0.0, 1], "brute_burnt": ["sun_reed", 1, "brute", 2, 5.0, 1], "brute_blown": ["howitzer", 1, "brute", 1, 5.0, 1], "dies_burnt": ["sun_reed", 1, "shambler", 4, 5.0, 1],
+		"dies_thornblade": ["archer", 2, "thornblade", 1, 4.0, 1], "dies_ironbark": ["howitzer", 1, "ironbark", 1, 5.0, 1], "dies_skyhawk": ["archer", 2, "skyhawk", 1, 4.0, 1], "dies_brute": ["archer", 2, "brute", 1, 4.5, 1], "dies_hulk": ["rhino", 1, "hulk", 1, 0.0, 1], "brute_burnt": ["sun_reed", 1, "brute", 2, 5.0, 1], "brute_blown": ["howitzer", 1, "brute", 1, 5.0, 1], "blown_archer": ["howitzer", 1, "archer", 3, 5.0, 1], "blown_basic": ["howitzer_set", 1, "shambler", 5, 6.5, 1], "blown_thorn": ["howitzer", 1, "thornblade", 1, 5.0, 1], "blown_wolf": ["howitzer", 1, "wolf", 2, 5.0, 1], "dies_burnt": ["sun_reed", 1, "shambler", 4, 5.0, 1],
 	}
 
 

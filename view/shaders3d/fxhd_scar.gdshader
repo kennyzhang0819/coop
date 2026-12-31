@@ -44,6 +44,9 @@ void fragment() {
 	n = mat2(vec2(cos(kind.z), sin(kind.z)), vec2(-sin(kind.z), cos(kind.z))) * n;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(n.x, 1.0, n.y)), 0.0)).xyz);
 	float left = smoothstep(1.0, 0.55, p + (1.0 - c.a) * 0.25);
+	if (tint.b > 1.3) { // the blood of the Blight
+		c.rgb = vec3(0.50, 0.16, 0.72) * max(c.r, max(c.g, c.b)) * 0.45;
+	}
 	ALBEDO = fogged(c.rgb * tint.rgb * tint.rgb, at);
 	ALPHA = c.a * tint.a * left;
 	ROUGHNESS = mix(0.95, 0.22, kind.y);
