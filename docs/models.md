@@ -26,6 +26,8 @@ Every unit and house is made by a script in Blender. All the Humans are done; `*
 - `tests/models_check.gd` reads from `data/units.json` which clips a model needs.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
 - `index.json`: `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
+- Trains (`battle_bus`, `freighter`) have `idle`, `walk` and `death`, no `attack`. They look along +X and stand on the rails, not on the ground: the rails' heads are 0.35 up and 0.72 from the middle (`RAIL`, `GAUGE` in `blight_town.py`, as in `view/scenery.gd`). `long` in `index.json` is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
+- The Hex Warlord has `cast` too, the Old Bell `ring` (three strokes, a wave of light with each).
 - A bone named `tip` is where shots leave; the Thornblade's is the end of its blade, the Rhino's the end of its horn. The Wolf and the halls have none.
 
 ## The kit (`tools/models/kit.py`)
@@ -47,6 +49,16 @@ A `Part` is one shape in one ramp of five tones on one bone. A `Model` gathers p
 A clip is a function of t from 0 to 1 giving each bone a turn in degrees, a move and a scale. All bones have the model's own axes: turning about y by a negative angle swings a leg forward or lifts a gun. `step` is a leg in a walk, `curve` a value through keys, `mix` adds poses.
 
 What makes it look painted is done for every part in `Model._mesh`: the tone comes from how far a face looks up, from soft shadow measured with rays (28 a corner), and cut edges take the ramp's lightest tone. So there are no textures.
+
+## The Blight and the missions' things
+
+`blight_units.py` and `blight_town.py`. What makes all of it one side: rotten yellow-green skin, violet growth on every back and roof with a violet light in it, broken bone, eyes as red slits, the team's colour in torn cloth over the shoulders. From above it is the growth and the cloth that tell it from the three player factions, on grass too. The Bloater alone glows amber: it bursts. Acid green is for what it throws and for lit windows.
+
+Shambler and Slinger come by the hundred: 1000 and 1200 triangles, 8 and 10 bones, no elbows or knees.
+
+Pictures: `blight-beside-2d`, `blight-line`, `blight-walk`, `blight-attack`, `blight-death`, `blight-crowd`, `blight-town`, `blight-train` in [images/3d-units](images/3d-units).
+
+`models_shot.gd` has softer light than the game: pale things (the bell's marble) burn out on a real map, so look at them there too.
 
 ## What was learnt
 
