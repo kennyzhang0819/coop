@@ -83,6 +83,8 @@ def vent():  # a mound of slate round a hole
 def main():
     sculpt.begin()
     made = [(f"step_{n}", beds(s, 3.0, 2.0, 1.0, lean=0.30, out=0.10, thin=(0.2, 0.55)), 520, slate) for n, s in zip("abcdef", (3, 8, 14, 23, 31, 47))]
+    # they step down over all of a gap: their top edge at y = 0, their foot 1.6 m before it
+    made += [(f"ledge_{n}", beds(s, 3.0, 1.97, 1.5, low=-0.15, lean=1.6, out=1.6, thin=(0.2, 0.42), top_even=0.02), 620, slate) for n, s in zip("abcde", (71, 72, 73, 74, 75))]
     made += [("cliff_a", beds(5, 3.8, 3.0, 1.8), 800, slate), ("cliff_b", beds(6, 3.6, 3.6, 1.8), 850, slate), ("cliff_c", beds(7, 4.2, 2.5, 1.9), 760, slate), ("cliff_d", beds(12, 3.2, 4.2, 1.8, thin=(0.3, 0.9)), 900, slate),
              ("cliff_tall", beds(33, 4.6, 5.8, 2.2, thin=(0.35, 1.0), lean=0.6), 1200, slate, 0.045)]
     made += [(f"bank_{n}", beds(s, 2.8, 1.75, 1.0, low=-0.2, lean=0.45, out=0.05, thin=(0.22, 0.5)), 420, slate) for n, s in zip("abc", (61, 62, 63))]

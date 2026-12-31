@@ -60,6 +60,8 @@ func flush() -> void:
 	_mirror()
 	super()
 	for m: Node in node.get_children():
+		if m is MultiMeshInstance3D:
+			m.layers = 4 # lamps and moon shine on it, the rim behind units does not
 		if m is MultiMeshInstance3D and GROWTH.any(func(g: String) -> bool: return String(m.name).contains("leaves_" + g)):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -245,6 +247,11 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 					put("moor/rocks/boulder_c", b, _slate())
 			next = gone + 0.9
 			continue
+		if not wet and _ledge(p, out, y, turn):
+			next = gone + 1.75
+			_dress(p, out, y, wet)
+			_fallen(p, out, y)
+			continue
 		var basis_ := basis_of(out.rotated(_rng.randf_range(-0.10, 0.10)))
 		var done := false
 		for step in 7:
@@ -260,6 +267,26 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			_dress(p, out, y, wet)
 			if not wet:
 				_fallen(p, out, y)
+
+
+## A cliff that steps down over all of the gap between high ground and low.
+func _ledge(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
+	if y < 1.2:
+		return false
+	var g := _land.real
+	var gap := 0.0
+	while gap < 2.6 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
+		gap += 0.1
+	if gap < 0.55:
+		return false
+	var piece: String = "moor/rocks/ledge_" + ["a", "b", "c", "d", "e"][turn % 5]
+	var b := basis_of(out.rotated(_rng.randf_range(-0.07, 0.07)))
+	for shrink: float in [1.0, 0.85, 0.7, 0.55, 0.4]:
+		var at := Transform3D(Basis(b.x * _rng.randf_range(0.86, 1.0), b.y * (y / 2.0), b.z * minf(1.35, gap * shrink / 1.6)), Vector3(p.x, 0.0, p.y))
+		if _off(piece, at):
+			put(piece, at, _slate())
+			return true
+	return false
 
 
 ## Slabs that lie on the edge, and what broke off at the foot.
@@ -484,9 +511,9 @@ func _boulders() -> void:
 			var roll := _rng.randf()
 			var top := g.sample(_land.heap, p) if d > 0.0 else _land.top_at(p)
 			var cap := g.sample(_land.cap, p) - top
-			var wood := g._noise.get_noise_2d(p.x * 0.55 + 30.0, p.y * 0.55)
+			var wood := g._noise.get_noise_2d(p.x * 0.42 + 30.0, p.y * 0.42)
 			var dead := _region(p) == "the dead forest"
-			if d > 1.3 and cap > 4.0 and roll < (0.14 if wood > -0.05 or dead else 0.03):
+			if d > 1.3 and cap > 4.0 and roll < (0.18 if wood > 0.08 or dead else (0.02 if wood > -0.06 else 0.0)):
 				var fits: Array = TREES.keys().filter(func(k: String) -> bool: return TREES[k][1] * 0.86 < cap and (k.begins_with("dead") or not dead))
 				if fits.is_empty() or stood.any(func(q: Vector2) -> bool: return q.distance_squared_to(p) < (7.0 if dead else 13.0)):
 					continue
@@ -495,7 +522,7 @@ func _boulders() -> void:
 				if fits.is_empty():
 					continue
 				var kind: String = fits[_rng.randi() % fits.size()]
-				var size := minf(_rng.randf_range(0.82, 1.15), cap / float(TREES[kind][1]) / 0.86)
+				var size := minf(_rng.randf_range(0.72, 1.12) if _rng.randf() > 0.12 else _rng.randf_range(1.35, 1.75), cap / float(TREES[kind][1]) / 0.86)
 				var turn := _rng.randf() * TAU
 				var stands := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, top, p.y))
 				if room("moor/trees/" + kind, stands.scaled_local(Vector3.ONE * 0.8)) > 0.0 and _lifts(TREES[kind][0], stands):
@@ -680,14 +707,41 @@ func ruts() -> void:
 				i += 3
 
 
+const FORMS := {"lane": 0, "ditch": 1, "furrows": 2, "ring": 3}
+
+
+## The large forms, under all other marks: [which, x, y, half its width, half its length, turn, strength].
+func forms(all: Array) -> void:
+	var marks := _decals
+	_decals = []
+	for d: Array in all:
+		decal(FORMS[d[0]], Vector2(d[1], d[2]), Vector2(d[3], d[4]), deg_to_rad(d[5]), d[6])
+	var from := node.get_child_count()
+	super.decals()
+	var mat := _lying("forms")
+	mat.set_shader_parameter("across", 2.0)
+	mat.set_shader_parameter("tone", Vector3(0.72, 0.62, 0.50))
+	mat.render_priority = -1
+	materials[-1] = mat
+	(node.get_child(from) as MultiMeshInstance3D).material_override = mat
+	node.get_child(from).name = "forms"
+	_decals = marks
+
+
+func _lying(sheet: String) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://view/shaders3d/moor_decal.gdshader")
+	mat.set_shader_parameter("skin", Kit.texture("moor/" + sheet))
+	mat.set_shader_parameter("bump", Kit.texture("moor/" + sheet + "_n"))
+	mat.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	return mat
+
+
 func decals() -> void:
 	var from := node.get_child_count()
 	super()
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://view/shaders3d/moor_decal.gdshader")
-	mat.set_shader_parameter("skin", Kit.texture("moor/decals"))
-	mat.set_shader_parameter("bump", Kit.texture("moor/decals_n"))
-	mat.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	var mat := _lying("decals")
+	mat.set_shader_parameter("tone", Vector3(0.88, 0.81, 0.68))
 	materials[-1] = mat
 	(node.get_child(from) as MultiMeshInstance3D).material_override = mat
 
