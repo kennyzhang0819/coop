@@ -471,7 +471,7 @@ def seed(axis, wide, deep, front=(1, 0, 0), slit=(0.0, 0.0), lip=0.012, heat=1.0
     return loft(fn, lo, (128, 90), skin, bump=bump).set(soft=70, reach=0.05)
 
 
-def cushion(at, r, h, n=60, rim=13, leaf_=0.17, skin=None, skins=None, seed_=1, tilt=(0, 0, 1), lo=(14, 5)):
+def cushion(at, r, h, n=60, rim=13, leaf_=0.17, skin=None, skins=None, seed_=1, tilt=(0, 0, 1), lo=(14, 5), under="#0f2e27"):
     """A tier of foliage as gardeners cut it: a dome shingled with leaves (baked), and a ring of real ones for its outline."""
     rng = np.random.default_rng(seed_)
     calm = dict(rim=0.12, rough=0.62)
@@ -486,7 +486,7 @@ def cushion(at, r, h, n=60, rim=13, leaf_=0.17, skin=None, skins=None, seed_=1, 
         z = np.where(c < math.pi / 2, np.cos(c) * h, np.cos(c) * h * 0.35)
         lump = 1 + 0.07 * np.sin(3 * TAU * u + seed_) + 0.04 * np.sin(5 * TAU * u + 2 * seed_)
         return np.asarray(at, float) + X * (np.cos(TAU * u) * np.sin(c) * r * lump)[..., None] + Y * (np.sin(TAU * u) * np.sin(c) * r * lump)[..., None] + up * z[..., None]
-    base = loft(fn, lo, (48, 32), lambda c: plain(c, "#0f2e27", 0.8, edgy=0.1)).set(soft=80, reach=0.09, name="cushion", dens=1.25)
+    base = loft(fn, lo, (48, 32), lambda c: plain(c, under, 0.8, edgy=0.1)).set(soft=80, reach=0.09, name="cushion", dens=1.25)
     base.hi.v = np.asarray(at) + (base.hi.v - at) * 0.88
     base.lo.v = np.asarray(at) + (base.lo.v - at) * 1.03
     for k in range(n):

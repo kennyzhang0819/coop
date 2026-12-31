@@ -57,9 +57,9 @@ def dew(c):
     a = np.arctan2(n[:, 1], n[:, 0])
     z = n[:, 2]
     swirl = noise(np.column_stack([np.cos(a + 2.2 * z) * 0.5, np.sin(a + 2.2 * z) * 0.5, z * 0.6]), 0.34, 3, 21)
-    k = 0.60 - 0.34 * z + 0.60 * (swirl - 0.5)
-    col = mix(np.tile(rgb("#0f4aa0"), (c.n, 1)), np.tile(rgb("#1c93dc"), (c.n, 1)), step(0.05, 0.45, k))
-    col = mix(col, np.tile(rgb("#5fdcf4"), (c.n, 1)), step(0.42, 0.72, k))
+    k = 0.50 - 0.36 * z + 0.60 * (swirl - 0.5)
+    col = mix(np.tile(rgb("#0c3f97"), (c.n, 1)), np.tile(rgb("#1583d4"), (c.n, 1)), step(0.05, 0.45, k))
+    col = mix(col, np.tile(rgb("#3fcdf0"), (c.n, 1)), step(0.42, 0.72, k))
     col = mix(col, np.tile(rgb("#d2fbff"), (c.n, 1)), step(0.72, 0.98, k))
     # the caustic: a bright arc low down, and thin lines of light
     arc = np.exp(-((z + 0.12 + 0.10 * np.sin(2 * a)) / 0.05) ** 2)
@@ -72,7 +72,7 @@ def dew(c):
     col = mix(col, np.tile(rgb("#7fe9f5"), (c.n, 1)), step(0.62, 0.22, d) * 0.55)
     col = mix(col, np.tile(rgb("#ffe89a"), (c.n, 1)), k)
     s = plain(c, col, 0.08, 0.0, 0.0, edgy=0.0, dirt=0.0)
-    s["emit"][:] = 0.88
+    s["emit"][:] = 0.74
     return s
 
 
