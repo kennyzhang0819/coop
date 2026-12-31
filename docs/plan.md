@@ -21,9 +21,9 @@ Written but only run, not checked one by one: each ability's effect, the powers,
 
 Milestone: one person builds a base and an army and gives orders, with mouse and keys as in StarCraft II.
 
-- [ ] Selecting: click, box, double click, control groups, Shift to queue
-- [ ] HUD: minimap, selection, command card, resources, errors, top bar
-- [ ] Placing buildings and aiming abilities
+- [x] Selecting: click, box, double click, control groups, Shift to queue ([controls.md](controls.md))
+- [x] HUD: minimap, selection, command card, resources, errors, top bar
+- [x] Placing buildings and aiming abilities
 - [ ] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground
 
 ## Stage 2: Every unit right

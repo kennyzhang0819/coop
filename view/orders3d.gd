@@ -141,7 +141,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 			err = give({"t": "follow", "u": t.id} if t != null and not t.structure and t.team == 0 else {"t": "move", "p": p})
 			play.marks.order(p, true)
 		"amove":
-			if t != null and t.team == 1 and not t.d.has("resource"):
+			if t != null and play.select.foe(t):
 				err = give({"t": "attack", "u": t.id})
 				play.marks.flash(t, false)
 			else:
@@ -229,7 +229,7 @@ func smart(t: RefCounted, p: Vector2) -> void:
 			give({"t": "gather", "u": t.id}, men)
 		if not rest.is_empty():
 			give({"t": "move", "p": p}, rest)
-	elif t.team == 1:
+	elif play.select.foe(t):
 		give({"t": "attack", "u": t.id}, them)
 	elif t.structure and t.built < 1.0:
 		var smiths := men.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic")
@@ -497,7 +497,7 @@ func _escape() -> void:
 		quit_aim()
 	elif not s.is_empty():
 		do(s)
-	else:
+	elif play.select.ids.is_empty():
 		play.hud.menu.open(true)
 
 

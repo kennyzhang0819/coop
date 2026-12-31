@@ -33,8 +33,9 @@ func _init() -> void:
 		board.look_now()
 		board.look_now()
 		board.units.show_all(world, 1.0, board.reveal, 0.05)
-		for i in 3:
-			await process_frame
+		await process_frame
+		board.units.show_all(world, 1.0, board.reveal, 0.05)
+		await process_frame
 		RenderingServer.render_loop_enabled = true
 		await process_frame
 		await RenderingServer.frame_post_draw

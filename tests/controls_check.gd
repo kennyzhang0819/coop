@@ -217,7 +217,7 @@ func as_marshal() -> void:
 	await click(body(row[3]), "ctrl")
 	ok(sel.ids.size() == 12, "Ctrl+click takes all of a kind on the screen")
 	await key(KEY_ESCAPE)
-	hud.menu.open(false)
+	ok(not hud.menu.visible, "Escape opens no menu in the middle of play")
 	await click(on(home))
 	OS.delay_msec(360)
 	button(body(row[0]), MOUSE_BUTTON_LEFT, true)

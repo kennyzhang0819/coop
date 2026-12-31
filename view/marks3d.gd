@@ -98,7 +98,7 @@ func draw(_delta: float) -> void:
 # --- rings ---
 
 static func colour(u: RefCounted) -> Color:
-	return OWN if u.owner == 0 else (FOE if u.team == 1 and not u.d.has("resource") else ALLY)
+	return OWN if u.owner == 0 else (FOE if u.owner == 2 else ALLY)
 
 
 static func reach(u: RefCounted) -> float:
@@ -120,7 +120,7 @@ func _rings(now: int) -> void:
 		if u != null and (now - s.t) / 150 % 2 == 0 and sel.shown(u):
 			n = _ring(mm, n, u, s.col, 0.12)
 	var h: RefCounted = w.unit(sel.hover)
-	if h != null and not h.id in sel.ids:
+	if h != null and not sel.has.has(h.id):
 		n = _ring(mm, n, h, Color(colour(h), 0.75), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
@@ -131,7 +131,8 @@ func _rings(now: int) -> void:
 
 
 func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:
-	var f: Vector3 = play.select.foot(u)
+	var known: Dictionary = play.board.units.by_id.get(u.id, {})
+	var f: Vector3 = known.n.position if not known.is_empty() and not u.d.has("resource") else play.select.foot(u)
 	if u.air:
 		f.y -= u.r * 0.5
 	mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (reach(u) + more)), f + Vector3(0, LIFT, 0)))

@@ -19,7 +19,7 @@ func _init(p: Node) -> void:
 func update(u: RefCounted) -> void:
 	var want := "arrow"
 	var a: Dictionary = play.orders.aim
-	var foe: bool = u != null and u.team == 1 and not u.d.has("resource")
+	var foe: bool = u != null and play.select.foe(u)
 	if not a.is_empty() and not play.hud.solid(play.orders.mouse):
 		want = "none" if a.t == "build" else ("aim_red" if a.t == "amove" or foe else "aim_green")
 		if a.t == "cast" and u == null and play.world.Defs.ABILITIES[a.a].get("aim", "") != "point":

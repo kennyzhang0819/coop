@@ -27,6 +27,7 @@ var _news_at := 0
 var _alarms: Array = [] # [place, tick]
 var _hit_seen := 0
 var _looked := 0
+var _pruned := -1
 
 
 func _init(b: Node) -> void:
@@ -53,6 +54,7 @@ func begin() -> void:
 	pings.clear()
 	_alarms.clear()
 	_hit_seen = 0
+	_pruned = -1
 	select.clear_all()
 	hud.begin()
 	marks.begin()
@@ -166,7 +168,9 @@ func _alarm() -> void:
 func _process(delta: float) -> void:
 	if world == null or not hud.visible:
 		return
-	select.prune()
+	if world.tick != _pruned:
+		_pruned = world.tick
+		select.prune()
 	var now := Time.get_ticks_msec()
 	if now - _looked > 40: # a look at who is under the pointer 25 times a second is enough
 		_looked = now

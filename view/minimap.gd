@@ -94,10 +94,11 @@ func _draw_dots() -> void:
 	if w == null:
 		return
 	var k: float = land.size.x / w.size.x
+	sel.them() # brings sel.has up to date
 	for turn in 3: # what matters most is drawn last
 		for o: RefCounted in w.units:
 			var res: bool = o.d.has("resource")
-			var mine: int = 0 if res else (2 if o.id in sel.ids else 1)
+			var mine: int = 0 if res else (2 if sel.has.has(o.id) else 1)
 			if mine != turn or o.hp <= 0.0 or not sel.shown(o):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))

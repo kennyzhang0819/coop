@@ -9,6 +9,11 @@ var sub := 0 # which of kinds() the command card is for
 var hover := 0
 var groups := {} # digit -> ids
 var changed := 0 # goes up with every change
+var has := {} # id -> true, the same as ids
+
+var _as_of := Vector3i(-1, -1, -1) # what the lists below were made for: they are asked for many times a frame
+var _them: Array = []
+var _kinds: Array = []
 
 
 func _init(p: Node) -> void:
@@ -24,12 +29,34 @@ func clear_all() -> void:
 # --- who ---
 
 func them() -> Array:
-	var out: Array = []
+	_look()
+	return _them
+
+
+func _look() -> void:
+	var now := Vector3i(changed, play.world.tick, play.world.get_instance_id() % 1000003)
+	if now == _as_of:
+		return
+	_as_of = now
+	_them = []
+	has.clear()
+	var found := {}
 	for id in ids:
 		var u: RefCounted = play.world.unit(id)
 		if u != null:
-			out.append(u)
-	return out
+			_them.append(u)
+			has[id] = true
+			found[u.kind] = true
+	_kinds = found.keys()
+	var worth := {}
+	for k: String in _kinds:
+		worth[k] = _worth(k)
+	_kinds.sort_custom(func(a: String, b: String) -> bool: return worth[a] > worth[b] if worth[a] != worth[b] else a < b)
+
+
+## The enemy's, not what belongs to nobody.
+static func foe(u: RefCounted) -> bool:
+	return u.owner == 2
 
 
 ## Those of the selection the player commands.
@@ -43,15 +70,8 @@ static func ids_of(who: Array) -> Array:
 
 ## The kinds in the selection, the most telling first, as StarCraft II's subgroups.
 func kinds() -> Array:
-	var out: Array = []
-	for u: RefCounted in them():
-		if not u.kind in out:
-			out.append(u.kind)
-	out.sort_custom(func(a: String, b: String) -> bool:
-		var va := _worth(a)
-		var vb := _worth(b)
-		return va > vb if va != vb else a < b)
-	return out
+	_look()
+	return _kinds
 
 
 func _worth(kind: String) -> float:

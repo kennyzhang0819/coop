@@ -51,7 +51,7 @@ func _groups(u: float) -> void:
 		var who: Array = sel.group(n)
 		if who.is_empty():
 			continue
-		var r := Rect2(x, hud.mid_box.position.y - hud.px(24), hud.px(56), hud.px(26))
+		var r := Rect2(x, hud.mid_box.position.y - hud.px(24), hud.px(60), hud.px(26))
 		var on: bool = who.size() == sel.ids.size() and who.all(func(id: int) -> bool: return id in sel.ids)
 		Kit.button(self, r, u, 3 if on else hud.state("group%d" % n, r))
 		var lead := {}
@@ -63,10 +63,10 @@ func _groups(u: float) -> void:
 			if lead[k] > lead[top]:
 				top = k
 		Kit.text(self, r.position + Vector2(hud.px(5), r.size.y / 2), str(n), hud.font_px(15), Kit.BRASS_LIT, -1, true)
-		Kit.picture(self, Kit.kind(top), Rect2(r.position + Vector2(hud.px(13), u), Vector2(hud.px(24), r.size.y - u * 2)))
+		Kit.picture(self, Kit.kind(top), Rect2(r.position + Vector2(hud.px(16), u), Vector2(hud.px(24), r.size.y - u * 2)))
 		Kit.text(self, Vector2(r.end.x - hud.px(5), r.get_center().y), str(who.size()), hud.font_px(14), Kit.TEXT, 1)
 		spots.append({"r": r, "id": "group%d" % n, "act": func() -> void: hud.play.orders.recall(n)})
-		x += hud.px(59)
+		x += hud.px(63)
 
 
 # --- many ---

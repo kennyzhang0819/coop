@@ -37,6 +37,7 @@ var pressed_at := -9999
 var _parts: Array = []
 var _drawn := -1
 var _old := 0
+var _turn := 0
 
 
 func _init(p: Node) -> void:
@@ -85,7 +86,7 @@ func _lay_out() -> void:
 	map_box = Rect2(0, view.y - m, m, m)
 	var c := card.want()
 	card_box = Rect2(view - c, c)
-	mid_box = Rect2(map_box.end.x - px(6), view.y - px(142), card_box.position.x - map_box.end.x + px(12), px(142))
+	mid_box = Rect2(map_box.end.x - px(6), view.y - px(142), maxf(0.0, card_box.position.x - map_box.end.x + px(12)), px(142))
 	for p: Control in _parts:
 		p.position = Vector2.ZERO
 		p.size = view
@@ -97,11 +98,21 @@ func update(delta: float) -> void:
 	over.age(delta)
 	var now := Time.get_ticks_msec()
 	# the numbers change with the ticks; what moves by itself asks for more
-	if play.world.tick != _drawn or now - _old > 60:
+	if _drawn < 0:
+		_turn = 0
 		_drawn = play.world.tick
 		_old = now
 		for p: Control in [panel, card, minimap, top, goals]:
 			p.queue_redraw()
+	elif _turn > 0: # one after the other, so that no frame draws them all
+		_turn -= 1
+		[top, minimap, card][_turn].queue_redraw()
+	elif play.world.tick != _drawn or now - _old > 60:
+		_drawn = play.world.tick
+		_old = now
+		_turn = 3
+		panel.queue_redraw()
+		goals.queue_redraw()
 	over.queue_redraw()
 	if menu.visible:
 		menu.queue_redraw()
