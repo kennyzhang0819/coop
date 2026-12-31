@@ -236,9 +236,10 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.play.deterministic = true # a bone a clip does not move goes back to rest
 			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
 			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
-				if b.find_bone("tip") >= 0:
+				var end := "bow" if fine and b.find_bone("bow") >= 0 else "tip" # an archer's `tip` turns away with his chest
+				if b.find_bone(end) >= 0:
 					o.bones = b
-					o.tip = b.find_bone("tip")
+					o.tip = b.find_bone(end)
 				if fine and b.find_bone("turret") >= 0:
 					o.turret = Turn.new()
 					o.turret.bone = b.find_bone("turret")
