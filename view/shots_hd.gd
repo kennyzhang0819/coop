@@ -17,7 +17,7 @@ const WHO := {
 	"skyhawk_set": {"body": "", "tracer": true, "glow": Color(1.0, 0.76, 0.34), "trail": "light", "wide": 0.075, "life": 0.07, "loose": "gatling", "hit": "bullets"},
 	"quillback": {"body": "spine", "size": 1.25, "spin": 6.0, "glow": Color(1.0, 0.9, 0.7), "power": 0.5, "trail": "light", "wide": 0.05, "life": 0.13, "tint": Color(0.85, 0.72, 0.5), "arc": 0.05, "volley": 3, "loose": "quills", "hit": "quill"},
 	"moth": {"body": "larva", "size": 1.7, "spin": 1.6, "tumble": true, "glow": Color(0.72, 0.66, 0.10), "power": 0.6, "trail": "drip", "wide": 0.10, "life": 0.5, "tint": Color(0.70, 0.62, 0.12), "arc": 0.12, "loose": "spit", "hit": "larva"},
-	"ironbark": {"body": "pod", "size": 1.75, "spin": 3.0, "glow": AMBER, "power": 2.0, "trail": "both", "wide": 0.20, "life": 0.45, "tint": Color(0.93, 0.80, 0.42), "heat": 0.35, "arc": 0.05, "loose": "bloom", "hit": "pod", "r": 0.95},
+	"ironbark": {"body": "pod", "size": 1.75, "spin": 3.0, "glow": AMBER, "power": 1.0, "trail": "both", "wide": 0.17, "life": 0.4, "tint": Color(0.74, 0.69, 0.52), "heat": 0.35, "arc": 0.05, "loose": "bloom", "hit": "pod", "r": 0.95},
 	"hulk": {"body": "ball", "size": 2.1, "spin": 1.0, "glow": Color(0.62, 0.22, 0.9), "power": 1.1, "trail": "drip", "wide": 0.22, "life": 0.6, "tint": Color(0.62, 0.30, 0.78), "arc": 0.22, "loose": "spit", "hit": "goo", "r": 1.0},
 }
 # for whoever is not on the list above

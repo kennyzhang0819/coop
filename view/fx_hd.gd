@@ -922,7 +922,9 @@ func _show_beams(delta: float) -> void:
 		var hot := clampf((now - float(o.get("since", now))) / 2.2, 0.0, 1.0)
 		ray(a, b, o.w * (0.75 + 0.75 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
 		puff_now(Looks.GLOW, a, 0.35 + 0.2 * hot, Color(o.tone, 0.8))
-		puff_now(Looks.GLOW, b, 0.55 + 0.55 * hot + 0.08 * sin(now * 47.0), Color(o.tone.lerp(Color(1.0, 0.85, 0.7), hot * 0.6), 0.9))
+		puff_now(Looks.GLOW, b, 0.30 + 0.28 * hot + 0.05 * sin(now * 47.0), Color(o.tone.lerp(Color(1.0, 0.72, 0.42), hot * 0.8), 0.9))
+		if luck() < delta * (5.0 + 5.0 * hot): # it eats in: sparks spray off, whiter to orange as it heats
+			film(SPALL, b, 0.45 + 0.35 * hot, 0.65 + 0.5 * hot, 0.3, Color.WHITE, P_CYAN if hot < 0.45 else P_FIRE, 0.0, -way * 0.8, FACE, luck() * TAU)
 		if luck() < delta * (10.0 + 22.0 * hot):
 			sparks(b, -way * 0.5, 2, 3.0 + 2.5 * hot, o.tone.lerp(Color(1.0, 0.9, 0.7), hot))
 		if luck() < delta * (3.0 + 8.0 * hot):
@@ -1202,8 +1204,11 @@ func _char(id: int, much: float) -> void:
 	if not o.get("fine", false):
 		return
 	for m: MeshInstance3D in o.meshes:
-		var t := m.create_tween()
+		var t := m.create_tween().set_parallel()
 		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("charred", k), 0.0, much, 0.9)
+		var glow := much * much
+		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("coals", k), 0.0, glow, 0.5)
+		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("coals", k), glow, 0.0, 1.5).set_delay(0.6)
 
 
 ## A man in armour: plates, a strap, little blood.
