@@ -131,7 +131,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 - The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
 - What shines is painted a step darker than seems right in `hd_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
 - In the withering deaths (`death`) colour and light go out ([all six](images/art-units/plants-wither.jpg)): `fades` in the clip's facts says from and to which second, and the view does it.
-- `tests/plants_check.gd` looks after the charge in a running board.
+- `tests/plants_check.gd` looks after the charge in a running board, `tools/plants_play.gd` takes pictures of [it](images/art-units/plants-charge.jpg) and of [Dew Lenses in red and blue](images/art-units/plants-lenses.jpg). The drop is turquoise like its beam: in blue it was lost among the owner's leaves.
 - The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
 - The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
 - `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
