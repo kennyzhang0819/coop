@@ -31,7 +31,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 **Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
 
-**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. It is read as the shot goes off, before any recoil. `fades=[from, to]` on a death: colour and light go out of the body between those seconds (`life` in the shader). At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
 
 **In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
 
