@@ -119,7 +119,7 @@ def clips(m):
         feet(p, {"L": (0.15, 0.10, 0, 0, -6), "R": (-0.16, -0.10, 0, 0, -62)})
         shoulder = p.world("arm.L")[1]
         aim = Vector((1, 0, 0.02))
-        up = Vector((0, -0.62 - 0.25 * kick, 0.8))
+        up = Vector((0, -0.86 - 0.2 * kick, 0.55))
         at = Vector((shoulder.x + 0.33 + 0.035 * kick - 0.01 * lean, 0.055, shoulder.z + 0.015 + 0.02 * kick - 0.03 * ease(s, (0.2, 0), (0.33, 1), (0.5, 0))))
         hand(p, "L", at, (0, 0.4, -1), aim + Vector((0, 0, 0.22 * kick)), up)
         p.move("string", *(-fore * (0.31 * max(draw, 0) + 0.02 * settle(s, loose_at, 1, 14, 16))))

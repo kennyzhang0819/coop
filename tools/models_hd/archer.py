@@ -31,9 +31,9 @@ def buckle(w, h, t=0.012):
     return b
 
 
-def fist():
-    """Palm, four closed fingers, a thumb and a plate on the back."""
-    glove = leather("#4a3226", rough=0.6)
+def fist(glove="#4a3226", back=STEEL):
+    """In the hand's own frame: palm, four closed fingers, a thumb and a plate on the back."""
+    glove = leather(glove, rough=0.6)
     p = block([(-0.005, -0.012, -0.03), (-0.005, 0.02, -0.03), (-0.005, -0.012, 0.03), (-0.005, 0.02, 0.03),
                (0.06, 0.0, -0.038), (0.055, 0.03, -0.036), (0.06, 0.0, 0.038), (0.055, 0.03, 0.036)], 0.009, glove)
     for i, z in enumerate((-0.03, -0.0105, 0.009, 0.0285)):
@@ -43,8 +43,8 @@ def fist():
         p.add(f)
     p.add(limb([(0.01, -0.005, 0.034), (0.03, -0.034, 0.042), (0.055, -0.05, 0.03), (0.062, -0.05, 0.012)], [0.013, 0.0145, 0.0125, 0.009], (5, 4), (24, 32), glove))
     p.add(plate([(-0.034, -0.03), (0.034, -0.03), (0.04, 0.012), (0.02, 0.036), (-0.02, 0.036), (-0.04, 0.012)], 0.012, rx=0.09, ry=0.09, corner=0.008, rim=0.004, lo=0.08, hi=0.006,
-                skin=steel(STEEL, trim=0.007, rivets=[(-0.02, 0), (0.02, 0)]), back=False).face((0.12, 1, 0), (1, 0, 0), (0.026, 0.034, 0)))
-    return hand_frame(p).on("hand.L").set(dens=1.15, name="fist")
+                skin=steel(back, trim=0.007, rivets=[(-0.02, 0), (0.02, 0)]), back=False).face((0.12, 1, 0), (1, 0, 0), (0.026, 0.034, 0)))
+    return p.set(dens=1.15, name="fist")
 
 
 def leg():
@@ -106,14 +106,14 @@ def arm():
                .face(side * 1.0 + GRIP * 0.25, -FORE, A * 0.45 + B * 0.55 + side * 0.076 + GRIP * 0.012).on("fore.L").set(name="vambrace", dens=1.1))
     out.append(plate([(-0.042, 0), (-0.02, 0.045), (0.02, 0.045), (0.042, 0), (0, -0.05)], 0.014, rx=0.05, ry=0.055, corner=0.01, rim=0.005, lo=0.07, bulge=0.006, skin=steel(STEEL, trim=0.009))
                .face((-0.75, 0.6, 0.1), (0.2, 0, 1), ELBOW + (-0.05, 0.034, 0.012)).on("fore.L").set(name="elbow"))
-    out.append(fist())
+    out.append(hand_frame(fist()).on("hand.L"))
     return out
 
 
 def pauldron():
     """Three lames, the top one in the owner's colour, on a bone of their own."""
     at = SHOULDER + (0.0, 0.035, 0.0)
-    crest = lambda c: np.where(c.rim > 0.021, 1.0, 0.0)
+    crest = lambda c: np.where((c.rim > 0.021) & (np.abs(c.q[:, 0]) < 0.05), 1.0, 0.0)
     out = []
     for k, (w, h, out_, pos, tone) in enumerate(((0.118, 0.105, (0.05, 0.62, 0.8), (0.0, 0.028, 0.052), None), (0.112, 0.062, (0.05, 0.95, 0.32), (0.0, 0.098, -0.022), STEEL), (0.098, 0.05, (0.05, 1, 0.06), (0.0, 0.108, -0.07), STEEL_DARK))):
         o = [(-w, -h * 0.55), (-w * 0.98, h * 0.35), (-w * 0.55, h * 0.95), (w * 0.55, h * 0.95), (w * 0.98, h * 0.35), (w, -h * 0.55), (w * 0.5, -h * 0.95), (0, -h * 1.1), (-w * 0.5, -h * 0.95)]
@@ -155,11 +155,11 @@ def hood_at(u, v, off=0.0):
 
 def head():
     out = []
-    stripe = lambda c: ((np.abs(c.q[:, 0]) < 0.04) & (c.q[:, 2] > -0.5)).astype(np.float32)
+    stripe = lambda c: ((np.abs(c.q[:, 0]) < 0.05) & (c.q[:, 2] > -0.5)).astype(np.float32)
 
     def bands(c, d):
-        e = np.abs(np.abs(c.q[:, 0]) - 0.044)
-        d = lay(d, gold()(c), ((e < 0.005) & (c.q[:, 2] > -0.5)).astype(np.float32))
+        e = np.abs(np.abs(c.q[:, 0]) - 0.055)
+        d = lay(d, gold()(c), ((e < 0.0065) & (c.q[:, 2] > -0.5)).astype(np.float32))
         st = (np.abs(e - 0.0115) < 0.0016) & (np.sin(c.q[:, 1] * math.pi / 0.011) > -0.2) & (c.q[:, 2] > -0.5)
         d["h"] += 0.0015 * st
         d["col"] = mix(d["col"], np.tile(rgb("#cfc3ab"), (c.n, 1)), st * 0.7)
@@ -170,7 +170,7 @@ def head():
         side = smooth((a - 0.12) * 4) * smooth(v * 6) * smooth((1 - v) * 5)
         crease = lambda x: (1 - np.abs(np.sin(x))) ** 2.2        # sharp valleys between round folds
         return -side * (0.016 * crease(3.1 * a + 5.5 * v + 0.4) * smooth(v * 2.4) + 0.011 * crease(7.5 * a - 6 * v + 1.1) * smooth(a * 1.6 - 0.35) + 0.008 * crease(9 * v + 2 * a * a))
-    hood = sheet(hood_at, (13, 10), (130, 120), 0.02, cloth("#6f6c78", team=stripe, more=bands), bump=folds)
+    hood = sheet(hood_at, (13, 10), (130, 120), 0.02, cloth("#54525f", team=stripe, more=bands), bump=folds)
     out.append(hood.on("head").set(name="hood", dens=1.35, reach=0.03))
     # a band of plate round the opening
     t = np.linspace(0.98, 0.02, 15)
@@ -208,10 +208,10 @@ def body():
     out.append(plate([(-0.15, 0.1), (0, 0.13), (0.15, 0.1), (0.13, -0.06), (0, -0.12), (-0.13, -0.06)], 0.02, rx=0.165, ry=0.4, corner=0.02, lo=0.1, skin=steel(STEEL, trim=0.012)).face((-1, 0, 0.1), (0, 0, 1), (-0.142, 0, 0.7)).on("chest").set(name="back plate", dens=0.7))
     # a fold of the hood's cloth over the collar
     def mantle_hem(c, d):
-        k = step(0.094, 0.096, c.q[:, 0])
+        k = np.ones(c.n, np.float32)
         d["team"] = np.maximum(d["team"], k)
-        d["col"] = mix(d["col"], np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.8 + 0.4 * c.noise(0.1, 3, 8))[:, None], k)
-        return lay(d, gold()(c), 1 - step(0.003, 0.004, np.abs(c.q[:, 0] - 0.094)))
+        d["col"] = mix(d["col"], np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.72 + 0.5 * c.noise(0.12, 3, 8))[:, None], k)
+        return lay(d, gold()(c), 1 - step(0.005, 0.007, np.abs(c.q[:, 0] - 0.115)))
 
     def drape(u, v):
         a = TAU * u
@@ -284,7 +284,7 @@ def back():
         a = np.where(t < 0.5, 1.0, a)
         n = a + b + c
         return {"cape1": a / n, "cape2": b / n, "cape3": c / n}
-    out.append(sheet(cape, (13, 9), (130, 110), 0.012, cloth("#57545f", more=border)).scale(1, -1, 1).on(bones).set(name="cape", dens=0.7))
+    out.append(sheet(cape, (13, 9), (130, 110), 0.012, cloth("#45434f", more=border)).scale(1, -1, 1).on(bones).set(name="cape", dens=0.7))
     # quiver: slung over the right shoulder
     q = lathe([(-0.2, 0.0), (-0.2, 0.04), (-0.18, 0.052), (0.15, 0.07), (0.15, 0.078), (0.185, 0.08), (0.185, 0.062), (0.12, 0.055), (0.12, 0.0)], 9, 64, leather("#5a3520"), 0.006, "z")
     for z, r in ((-0.15, 0.057), (0.0, 0.065), (0.155, 0.081)):
@@ -330,8 +330,8 @@ def bow():
         spine = limb([(gx + 0.036, gy, 0.15 * s), (gx + 0.06, gy, 0.27 * s), (gx + 0.03, gy, 0.42 * s), (gx - 0.06, gy, 0.54 * s), (gx - 0.13, gy, 0.6 * s)], [(0.017, 0.015), (0.015, 0.013), (0.013, 0.011), (0.01, 0.009), (0.003, 0.003)], (6, 7), (40, 80), steel(STEEL_DARK, wear=0.8), up=(0, 1, 0), power=2.6)
         for t, r in ((0.27, 0.02), (0.42, 0.017)):
             spine.add(lathe([(-0.01, r), (0.01, r)], 7, 32, gold(), 0.003, "z").rot("y", (18 if t < 0.3 else -28) * s * (1 if t < 0.3 else 1)).move(gx + (0.06 if t < 0.3 else 0.03), gy, t * s), lo=True)
-        blade = limb([(gx + 0.062, gy, 0.14 * s), (gx + 0.095, gy, 0.26 * s), (gx + 0.075, gy, 0.4 * s), (gx - 0.01, gy, 0.535 * s), (gx - 0.12, gy, 0.63 * s)], [(0.006, 0.004), (0.034, 0.009), (0.036, 0.009), (0.028, 0.008), (0.0015, 0.002)], (4, 12), (48, 90),
-                     light("#d8fdff", "#0a9fe2", 1.0, by=lambda c: smooth((np.abs(np.sin(TAU * c.q[:, 2])) - 0.62) * 2.6)), up=(0, 1, 0))
+        blade = limb([(gx + 0.064, gy, 0.14 * s), (gx + 0.108, gy, 0.26 * s), (gx + 0.09, gy, 0.41 * s), (gx + 0.0, gy, 0.55 * s), (gx - 0.14, gy, 0.67 * s)], [(0.012, 0.005), (0.052, 0.012), (0.056, 0.012), (0.042, 0.010), (0.0015, 0.002)], (4, 12), (48, 90),
+                     light("#b4f4ff", "#0795dc", 1.0, by=lambda c: smooth((np.abs(np.sin(TAU * c.q[:, 2])) - 0.72) * 3.6)), up=(0, 1, 0))
         out += [guard.set(name="guard"), spine.set(name="spine"), blade.set(name="blade", dens=1.0)]
     # the string, a thread of light
     st = limb([(gx - 0.13, gy, 0.6), (gx - 0.13, gy, 0.0), (gx - 0.13, gy, -0.6)], [0.0035, 0.0035, 0.0035], (3, 3), (8, 8), light("#d8fbff", "#7fe6ff", 0.8))
@@ -357,7 +357,7 @@ def shot_arrow():
 
 # What StarCraft-like proportions ask for: the plates, hands and boots of a bigger man, a smaller hood.
 GROW = {"greave": 1.42, "knee": 1.5, "cuisse": 1.3, "vambrace": 1.45, "elbow": 1.3, "breastplate": 1.2, "belly 0": 1.08, "belly 1": 1.08, "arm band": 1.2, "buckle": 1.2, "pouch": 1.12,
-        "tasset 0": 1.12, "tasset 1": 1.12, "cowl": 1.12}
+        "tasset 0": 1.12, "tasset 1": 1.12, "cowl": 1.22}
 
 
 def grow(p):
@@ -385,6 +385,7 @@ def tall(v):
 
 def archer(textures=True, build=True):
     m = Model("archer", "humans")
+    m.zoom = 1.13
     m.bone("hips", (0, 0, 0.47))
     m.bone("chest", (0, 0, 0.55), "hips")
     m.bone("head", (0, 0, 0.86), "chest")

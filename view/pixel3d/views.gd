@@ -36,8 +36,14 @@ static func pick(art: String, face: float, had := "side") -> String:
 	return out if out == "side" or (mine.has(out) and Atlas.sheets.has(sheet(art, 1.0, out))) else "side"
 
 
+## Whether a view is one of ours; a side view only if it is `whole` and takes the place of the old one.
+static func ours(art: String, view: String) -> bool:
+	open()
+	return view != "side" or index.get(art, {}).get("side", {}).get("whole", false) and Atlas.sheets.has(art + "/side*1")
+
+
 static func sheet(art: String, size: float, view: String) -> String:
-	return "%s%s*%s" % [art, "" if view == "side" else "/" + view, String.num(size, 3).trim_suffix(".0")]
+	return "%s%s*%s" % [art, "/" + view if ours(art, view) else "", String.num(size, 3).trim_suffix(".0")]
 
 
 ## The clips of a kind in one form and view: name -> for each way it aims [first frame, frames], and "turns", the degrees of those ways.
@@ -46,10 +52,10 @@ static func clips(art: String, pre: String, view: String) -> Dictionary:
 	if _clips.has(key):
 		return _clips[key]
 	open()
-	var i: Dictionary = Atlas.info[art] if view == "side" else index[art][view]
+	var i: Dictionary = index[art][view] if ours(art, view) else Atlas.info[art]
 	var a: Dictionary = i.anims
 	var out := {"turns": i.get("turns", [60, 30, 0, -30, -60] if view == "side" else [i.get("facing", 0)]), "set": _whole(a.get("set", []))}
-	for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop", "work"]:
+	for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop", "work", "cast", "run"]:
 		var ways := []
 		for turn in out.turns.size():
 			ways.append(_whole(a.get(pre + name, a.get("%s%s@%d" % [pre, name, turn], a.idle if name == "idle" else []))))
@@ -73,14 +79,14 @@ static func turn(c: Dictionary, face: float) -> int:
 
 ## Where its shots leave, from the middle of the cell.
 static func tip(art: String, pre: String, view: String, way: int) -> Array:
-	var i: Dictionary = Atlas.info[art] if view == "side" else index[art][view]
+	var i: Dictionary = index[art][view] if ours(art, view) else Atlas.info[art]
 	if i.has("aims") and pre == "":
 		return i.aims[way]
 	return i.get(pre + "tip", i.tip)
 
 
 static func foot(name: String, pre: String, art: String, view: String) -> float:
-	return Atlas.foot(name, pre) if view == "side" else float(index[art][view].foot) + 1.0
+	return float(index[art][view].foot) + 1.0 if ours(art, view) else Atlas.foot(name, pre)
 
 
 ## [sheet, first frame, frames] of its fall, or nothing.

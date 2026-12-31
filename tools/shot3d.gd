@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [humans=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## The HUD is left out unless "hud" is among the arguments; for pictures of it see tools/hud_shot.gd.
 ## Prints what each frame costs. A distance of 0 is the game's own.
@@ -10,7 +10,10 @@ func _init() -> void:
 	var t0 := Time.get_ticks_msec()
 	root.add_child(board)
 	await process_frame
-	print("%s: built in %d ms, land %d triangles, cliffs %d m, %d props" % [board.name_of, Time.get_ticks_msec() - t0, board.terrain.tris, board.terrain.cliffs, board.scenery.count])
+	if board.dresser != null:
+		print("%s: built in %d ms %s, %d pieces" % [board.name_of, Time.get_ticks_msec() - t0, board.dresser.took, board.dresser.builder.placed.size()])
+	else:
+		print("%s: built in %d ms, land %d triangles, cliffs %d m, %d props" % [board.name_of, Time.get_ticks_msec() - t0, board.terrain.tris, board.terrain.cliffs, board.scenery.count])
 	RenderingServer.render_loop_enabled = false
 	for a in args:
 		if a.begins_with("army="): # some of everybody, and a few enemies to the right
@@ -30,6 +33,10 @@ func _init() -> void:
 					var k: String = board.Stress.KINDS[(i * 5 + side * 3) % 16]
 					ids.append(board.world.spawn(k, side * 2, board.world.near_free(mid + Vector2((i % 7 - 3) * 1.5, (1 if side == 0 else -1) * (5.5 + i / 7 * 1.6)))).id)
 				board.world.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
+		if a.begins_with("humans="): # archers and howitzers, half of these dug in: who there is in HD
+			var at := Vector2(float(a.substr(7).split(",")[0]), float(a.split(",")[1]))
+			for i in 16:
+				board.world.spawn(["archer", "archer", "howitzer", "archer", "howitzer_set", "archer", "archer", "howitzer_set"][i % 8], i / 8 % 2 * 2, board.world.near_free(at + Vector2(i % 8 * 2.0, i / 8 * 5.0 + i % 3)))
 		if a.begins_with("walk="):
 			var q := a.substr(5).split(",")
 			var us: Array = board.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.kind in ["mechanic"]).map(func(u: RefCounted) -> int: return u.id)

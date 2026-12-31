@@ -33,7 +33,11 @@ void fragment() {
 	float sunk = smoothstep(sinks_from, sinks_to, at.y);
 	a = mix(a, haze, sunk);
 	ALBEDO = fogged(a, at.xz);
-	EMISSION = fogged(c.rgb * c.a * glow, at.xz) + fogged(haze, at.xz) * sunk * 0.6;
+	float heat = 1.0;
+	if (c.a > 0.5 && c.r > c.b * 2.5) { // molten: it runs
+		heat = 0.45 + 1.1 * texture(grain, at.xz * 0.23 + vec2(TIME * 0.03, -TIME * 0.05) + at.y * 0.3).a;
+	}
+	EMISSION = fogged(c.rgb * c.a * glow * heat, at.xz) + fogged(haze, at.xz) * sunk * 0.6;
 	METALLIC = n.a * 0.6 * (1.0 - lies) * (1.0 - sunk);
 	ROUGHNESS = mix(n.b, 0.95, lies);
 	SPECULAR = 0.45;

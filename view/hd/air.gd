@@ -4,7 +4,7 @@ extends Node3D
 const Kit := preload("res://view/hd/kit.gd")
 const Builder := preload("res://view/hd/builder.gd")
 const Light := preload("res://view/light3d.gd")
-const LAMPS := {"low": 0, "medium": 10, "high": 22} # at most; none casts a shadow, and the ground has them baked
+const LAMPS := {"low": 0, "medium": 2, "high": 1} # every so manieth is a real light; none casts a shadow, and the ground has them all baked
 const REACH := 4.6
 
 var materials: Array[ShaderMaterial] = []
@@ -12,30 +12,43 @@ var lights := 0
 var light: Light
 var parts := {} # what can be switched off to see what it costs
 
-var _fans: Array[Node3D] = []
+var _moving: Array = [] # [node, axis, speed, swing, basis]
+var _theme := {}
 
 
-func _init(b: Builder, look: Dictionary, map: Dictionary) -> void:
+func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> void:
+	_theme = theme
 	light = Light.new(look)
 	add_child(light)
-	_lamps(b.lamps, map)
-	_puffs(b, look, map)
-	_mist(map, look)
+	_lamps(b.lamps, map, look)
+	_puffs(b, look)
+	if not look.has("water"):
+		_mist(map, look)
 	_wires(look)
 	_shafts(look)
-	_motes(map)
-	for p in b.fans:
+	if theme.get("motes", "") != "":
+		_motes(Color(theme.motes))
+	for q: Dictionary in b.moving:
+		if not Kit.has(q.piece):
+			continue
 		var m := MeshInstance3D.new()
-		m.mesh = Kit.mesh("works", "rotor")
-		m.material_override = b.material("works")
-		m.position = p
+		m.mesh = Kit.mesh(q.piece)
+		m.material_override = b.material(q.piece.get_base_dir())
+		m.transform = q.at
+		m.visibility_range_end = 90.0
 		add_child(m)
-		_fans.append(m)
+		_moving.append([m, q.axis, q.speed, q.swing, q.at.basis, q.at.origin, q.has("slide"), q.get("phase", 0.0)])
 
 
-func _process(delta: float) -> void:
-	for f in _fans:
-		f.rotation.y += delta * 2.4
+func _process(_delta: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for q: Array in _moving:
+		if q[6]: # stops a while at either end
+			q[0].position = q[5] + q[1] * smoothstep(-0.75, 0.75, sin(t * q[2] + q[7])) * 2.0 - q[1]
+		elif q[3] > 0.0: # there and back, so many degrees
+			q[0].basis = q[4] * Basis(q[1], deg_to_rad(q[3]) * sin(t * q[2]))
+		else:
+			q[0].basis = q[4] * Basis(q[1], fmod(t * q[2], TAU))
 
 
 func _part(name: String, n: Node3D) -> void:
@@ -52,7 +65,8 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	o.omni_attenuation = 1.4
 	o.light_specular = 0.5
 	o.distance_fade_enabled = true
-	o.distance_fade_begin = 60.0
+	o.distance_fade_begin = 48.0
+	o.distance_fade_length = 12.0
 	o.position = p
 	o.light_cull_mask = 1 # not the land
 	_part("lamps", o)
@@ -60,30 +74,39 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	lights += 1
 
 
-func _lamps(all: Array[Vector3], map: Dictionary) -> void:
-	var kept: Array[Vector3] = []
-	for p in all:
-		if kept.size() < int(LAMPS[Light.Quality.level]) and p.x > -8 and p.x < map.size[0] + 8 and not kept.any(func(q: Vector3) -> bool: return q.distance_to(p) < 3.6):
-			kept.append(p)
-			_lamp(p, Color("ff9a45"), 2.2, REACH)
-	if LAMPS[Light.Quality.level] == 0:
+func _lamps(all: Array[Vector3], map: Dictionary, look: Dictionary) -> void:
+	var each: int = LAMPS[Light.Quality.level]
+	if each == 0:
 		return
+	var kept := {} # cell of 4 m
+	var n := 0
+	for p in all:
+		var c := Vector3i((p / 4.0).floor())
+		if kept.has(c):
+			continue
+		kept[c] = true
+		n += 1
+		if n % each == 0:
+			_lamp(p, Color(_theme.lamp), 2.2, REACH)
 	for v: Array in map.vents:
-		_lamp(Vector3(v[0], 3.6, v[1]), Color("4fe8d8"), 1.6, 4.0)
-	_lamp(Vector3(17, 4.2, 0.4), Color("ff7a2c"), 3.0, 7.0)
-	for k in 3:
-		var a: Array = map.ore[mini(k * 3 + 1, map.ore.size() - 1)]
-		_lamp(Vector3(a[0], 3.0, a[1]), Color("3f9cff"), 1.1, 3.6)
+		_lamp(Vector3(v[0], 3.6, v[1]), Color(_theme.vent.light), 1.6, 4.0)
+	for k in range(1, map.ore.size(), 3):
+		_lamp(Vector3(map.ore[k][0], 3.0, map.ore[k][1]), Color(_theme.ore.light), 1.1, 3.6)
+	for q: Array in look.get("lights", []): # x, y, height, colour, power, reach
+		_lamp(Vector3(q[0], q[2], q[1]), Color(q[3]), q[4], q[5])
 
 
-func _puffs(b: Builder, look: Dictionary, map: Dictionary) -> void:
+func _puffs(b: Builder, look: Dictionary) -> void:
 	var all: Array = [] # place, custom, tone
-	for q: Array in look.smoke:
-		for i in 14:
-			all.append([Vector3(q[0], q[2], q[1]), Color(i / 14.0 + q[0] * 0.013, 9.0, 6.0, q[3]), Color(0.20, 0.17, 0.18, 0.42)])
-	for v: Array in map.vents:
-		for i in 10:
-			all.append([Vector3(v[0], 2.35, v[1]), Color(i / 10.0 + v[1] * 0.037, 4.5, 2.8, 1.5), Color(0.30, 0.78, 0.68, 0.34)])
+	for q: Array in look.get("smoke", []): # x, y, height, size(, colour, rise)
+		b.smokes.append([Vector3(q[0], q[2], q[1]), q[3]] + q.slice(4))
+	for q: Array in b.smokes:
+		var tone := Color(q[2]) if q.size() > 2 else Color(0.20, 0.17, 0.18, 0.42)
+		var rise: float = q[3] if q.size() > 3 else 6.0
+		for i in 12:
+			all.append([q[0], Color(i / 12.0 + q[0].x * 0.013, 1.5 * rise, rise, q[1]), tone])
+	if all.is_empty():
+		return
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -97,7 +120,7 @@ func _puffs(b: Builder, look: Dictionary, map: Dictionary) -> void:
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
 	m.name = "puffs"
-	m.custom_aabb = AABB(Vector3(-20, -10, -20), Vector3(100, 40, 90))
+	m.custom_aabb = AABB(Vector3(-40, -10, -40), Vector3(300, 60, 300))
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/hd_puff.gdshader")
@@ -109,27 +132,38 @@ func _puffs(b: Builder, look: Dictionary, map: Dictionary) -> void:
 
 
 func _mist(map: Dictionary, look: Dictionary) -> void:
-	var glows := PackedVector4Array()
-	for q: Array in look.get("slag", []):
-		glows.append(Vector4(q[0], q[1], q[2], q[3]))
-		if Light.Quality.level != "low":
-			_lamp(Vector3(q[0], -5.0, q[1]), Color("ff5a1e"), 5.0 * q[3], q[2] * 1.1)
-	glows.resize(4)
+	# where slag lies below: a texel two metres, strongest first
+	var w := int(map.size[0]) / 2 + 20
+	var h := int(map.size[1]) / 2 + 20
+	var glow := Image.create(w, h, false, Image.FORMAT_R8)
+	for q: Array in look.get("slag", []): # x, y, reach, strength
+		var r := ceili(q[2] / 2.0)
+		var c := Vector2i(int(q[0]) / 2 + 10, int(q[1]) / 2 + 10)
+		for y in range(maxi(0, c.y - r), mini(h, c.y + r + 1)):
+			for x in range(maxi(0, c.x - r), mini(w, c.x + r + 1)):
+				var k := clampf(1.0 - Vector2((x - 10) * 2 - q[0], (y - 10) * 2 - q[1]).length() / float(q[2]), 0.0, 1.0) * float(q[3])
+				glow.set_pixel(x, y, Color(maxf(k, glow.get_pixel(x, y).r), 0, 0))
+		if LAMPS[Light.Quality.level] > 0:
+			_lamp(Vector3(q[0], -5.0, q[1]), Color(_theme.get("slag", "ff5a1e")), 5.0 * q[3], q[2] * 1.1)
+	var glows := ImageTexture.create_from_image(glow)
 	var waves := Kit.texture("ground_dirt")
-	for q: Array in [[-10.5, 1.0, Color("141726"), 60.0], [-6.5, 0.55, Color("29304c"), 26.0], [-3.6, 0.30, Color("4a4a66"), 19.0]].slice(0, 1 if Light.Quality.level == "low" else 3):
+	var sheets: Array = _theme.get("mist", []) # height, strength, colour, metres of a wave
+	for q: Array in sheets.slice(0, 1 if Light.Quality.level == "low" else 3):
 		var p := PlaneMesh.new()
 		p.size = Vector2(map.size[0] + 60, map.size[1] + 40)
 		var m := MeshInstance3D.new()
 		m.mesh = p
-		m.position = Vector3(map.size[0] / 2.0, q[0], map.size[1] / 2.0 + 10.0)
+		m.position = Vector3(map.size[0] / 2.0, q[0], map.size[1] / 2.0)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://view/shaders3d/hd_mist.gdshader")
 		mat.set_shader_parameter("waves", waves)
-		mat.set_shader_parameter("tone", q[2])
+		mat.set_shader_parameter("tone", Color(q[2]))
 		mat.set_shader_parameter("strength", q[1])
 		mat.set_shader_parameter("span", q[3])
 		mat.set_shader_parameter("glows", glows)
+		mat.set_shader_parameter("slag", Color(_theme.get("slag", "ff5a1e")))
+		mat.set_shader_parameter("glow_size", Vector2(w, h) * 2.0)
 		m.material_override = mat
 		materials.append(mat)
 		_part("mist", m)
@@ -139,27 +173,32 @@ func _mist(map: Dictionary, look: Dictionary) -> void:
 func _wires(look: Dictionary) -> void:
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w: Array = look.wires
-	for i in w.size() - 1:
-		var a := Vector3(w[i][0], 0, w[i][1])
-		var b := Vector3(w[i + 1][0], 0, w[i + 1][1])
-		for o: Vector2 in [Vector2(-1.7, 8.8), Vector2(1.7, 8.8), Vector2(-1.25, 10.0), Vector2(1.25, 10.0)]:
-			var last := Vector3.ZERO
-			for k in 15:
-				var t := k / 14.0
-				var p := a.lerp(b, t) + Vector3(o.x, o.y - 4.0 * 1.3 * t * (1.0 - t), 0)
-				if k > 0:
-					for r: Vector3 in [Vector3(0.022, 0, 0), Vector3(0, 0.022, 0)]:
-						for v: Vector3 in [last - r, last + r, p + r, last - r, p + r, p - r]:
-							s.add_vertex(v)
-				last = p
+	var runs: Array = look.get("wires", []) # each a row of masts: [x, y, height of the ground]
+	if runs.is_empty():
+		return
+	for w: Array in runs:
+		for i in w.size() - 1:
+			var a := Vector3(w[i][0], w[i][2], w[i][1])
+			var b := Vector3(w[i + 1][0], w[i + 1][2], w[i + 1][1])
+			var side := (b - a).cross(Vector3.UP).normalized()
+			for o: Vector2 in _theme.wires.map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])):
+				var last := Vector3.ZERO
+				for k in 15:
+					var t := k / 14.0
+					var p := a.lerp(b, t) + side * o.x + Vector3(0, o.y - 5.2 * t * (1.0 - t), 0)
+					if k > 0:
+						for r: Vector3 in [side * 0.022, Vector3(0, 0.022, 0)]:
+							for v: Vector3 in [last - r, last + r, p + r, last - r, p + r, p - r]:
+								s.set_color(Color(0.3, 0.3, 0.34))
+								s.add_vertex(v)
+					last = p
 	s.generate_normals()
 	var m := MeshInstance3D.new()
 	m.mesh = s.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("16161c")
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://view/shaders3d/prop.gdshader")
 	m.material_override = mat
+	materials.append(mat)
 	add_child(m)
 
 
@@ -192,23 +231,25 @@ func _shafts(look: Dictionary) -> void:
 	add_child(m)
 
 
-func _motes(map: Dictionary) -> void:
+## They go with the camera: the shader wraps them round it.
+func _motes(tone: Color) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = QuadMesh.new()
-	mm.instance_count = 260
+	mm.instance_count = 220
 	for i in mm.instance_count:
-		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(rng.randf_range(-4, map.size[0] + 4), rng.randf_range(0.6, 7.0), rng.randf_range(-6, map.size[1] + 4))))
+		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(rng.randf() * 48.0, rng.randf_range(0.6, 7.0), rng.randf() * 48.0)))
 		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), 0))
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.custom_aabb = AABB(Vector3(-20, -2, -20), Vector3(100, 14, 90))
+	m.custom_aabb = AABB(Vector3(-40, -2, -40), Vector3(300, 14, 300))
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/hd_mote.gdshader")
+	mat.set_shader_parameter("tone", tone)
 	m.material_override = mat
 	_part("motes", m)
 	materials.append(mat)

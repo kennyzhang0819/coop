@@ -128,6 +128,12 @@ def save(name, c, h, rough, depth=1.0, paint=1.0):
     print(name, "mean", (c.mean((0, 1)) * 255).astype(int))
 
 
+def target(name):
+    """From now on everything is written to art3d/hd/<name>/."""
+    global OUT
+    OUT = os.path.join(ROOT, "art3d", "hd", name)
+
+
 def put(name, a, q=90):
     os.makedirs(OUT, exist_ok=True)
     Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".webp"), quality=q, method=4, exact=True)
@@ -135,19 +141,19 @@ def put(name, a, q=90):
 
 # --- the eight ---
 
-def dirt():  # trodden earth, calm: most of what one walks on
+def dirt():  # packed earth: broad soft tones, worn smooth, here and there a crumbled spot with its stones
     t = Tile(11)
-    big, mid, fine = t.noise(2, 9), t.noise(8, 50), t.noise(50, 400, 0.4)
-    clods = t.noise(10, 44, 0.9)
-    h = big * 0.05 + mid * 0.03 + clods * 0.020 + fine * 0.004
-    s, tone = t.stones(210, 0.05, 0.16, squash=0.65, power=2.4, clear=0.12 + 0.88 * step(0.45, 0.7, t.noise(3, 14)))
-    c = mix(col("#4a3d38"), col("#665247"), step(0.2, 0.8, big * 0.65 + mid * 0.35))
-    c = mix(c, col("#7a634f"), step(0.60, 0.70, clods) * 0.45)
-    c = mix(c, col("#39302f"), step(0.40, 0.30, clods) * 0.40)
-    c = c * (0.88 + 0.24 * fine)[..., None]
+    big, mid, fine = t.noise(2, 6, 1.4), t.noise(5, 22, 1.2), t.noise(50, 400, 0.4)
+    crumbled = step(0.60, 0.84, t.noise(2, 10, 0.9))
+    clods = t.noise(14, 60, 0.9)
+    s, tone = t.stones(260, 0.05, 0.15, squash=0.6, power=2.6, clear=0.06 + 0.8 * crumbled)
+    h = big * 0.06 + mid * 0.03 + crumbled * (clods - 0.6) * 0.03 + fine * 0.0015
+    c = mix(col("#483d39"), col("#5e4e43"), step(0.25, 0.75, big))
+    c = mix(c, col("#6a584a"), step(0.55, 0.8, mid) * 0.3)
+    c = mix(c, col("#3d3432"), crumbled * (0.25 + 0.4 * step(0.55, 0.4, clods)))
     on = s > 0
-    c = np.where(on[..., None], mix(col("#574e4c"), col("#857668"), np.clip(tone, 0, 1)), c)
-    save("dirt", c, h + s * 0.7, 0.93 - 0.1 * on)
+    c = np.where(on[..., None], mix(col("#574e4b"), col("#7d7067"), np.clip(tone, 0, 1)), c)
+    save("dirt", c, h + s * 0.6, 0.93 - 0.1 * on)
 
 
 def gravel():
@@ -155,7 +161,7 @@ def gravel():
     big = t.noise(2, 10)
     s, tone = t.stones(1500, 0.075, 0.26, squash=0.55, power=1.8)
     fine = t.noise(60, 420, 0.3)
-    c = mix(col("#4b464e"), col("#8a8284"), np.clip(tone, 0, 1) ** 1.3)
+    c = mix(col("#443f46"), col("#746c6e"), np.clip(tone, 0, 1) ** 1.3)
     c = mix(c, col("#7d6250"), (np.clip(tone * 7 % 1, 0, 1) > 0.78) * 0.6)
     c = np.where((s > 0.002)[..., None], c, col("#2c2729"))
     c = c * (0.8 + 0.25 * fine + 0.2 * big)[..., None]
