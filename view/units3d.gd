@@ -225,7 +225,7 @@ func _stand(u: RefCounted) -> Dictionary:
 		o.n = _resource(u)
 	else:
 		var fine: bool = hd and Hd.has(u.d.art)
-		var m := Hd.make(u.d.art, OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
+		var m := Hd.make(Hd.pick(u.d.art, u.id), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
 		if m != null:
 			o.n = m if fine else m.duplicate()
 			if not fine:
@@ -236,9 +236,10 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.play.deterministic = true # a bone a clip does not move goes back to rest
 			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
 			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
-				if b.find_bone("tip") >= 0:
+				var end := "bow" if fine and b.find_bone("bow") >= 0 else "tip" # an archer's `tip` turns away with his chest
+				if b.find_bone(end) >= 0:
 					o.bones = b
-					o.tip = b.find_bone("tip")
+					o.tip = b.find_bone(end)
 				if fine and b.find_bone("turret") >= 0:
 					o.turret = Turn.new()
 					o.turret.bone = b.find_bone("turret")
@@ -303,6 +304,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				if name != o.play.current_animation or not loop:
 					o.play.stop(true)
 					o.play.play(name, 0.12)
+					if loop and hd: # or a crowd would march in step
+						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
 				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length

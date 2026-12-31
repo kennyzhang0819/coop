@@ -42,9 +42,13 @@ func reset() -> void:
 	units = Units.new(ground)
 	units.tone = tone
 	bodies.add_child(units)
-	fx = Fx.new(ground, units, cam)
+	fx = _effects().new(ground, units, cam)
 	bodies.add_child(fx)
 	materials = land_materials + units.materials + fx.materials
+
+
+func _effects() -> GDScript:
+	return Fx
 
 
 func wake(on: bool) -> void:

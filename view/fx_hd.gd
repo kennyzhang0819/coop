@@ -1,0 +1,1151 @@
+extends "res://view/fx3d.gd"
+## The same fights in the HD look: films of fire and smoke, ribbons along the way a thing really took, shots with a body, scars
+## with relief, debris. What it does not draw anew falls through to fx3d.gd. docs/effects-hd.md
+
+const Shots := preload("res://view/shots_hd.gd")
+const Bodies := preload("res://view/fx_bodies.gd")
+const Hd := preload("res://view/hd.gd")
+
+const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush", "slash", "claws"]
+const BOOM := 0
+const DIRT := 2
+const PUFF := 3
+const MUZZLE := 5
+const FLAME := 6
+const RING := 7
+const WISP := 8
+const SPLASH := 9
+const GUSH := 10
+const ARC := 11
+const NAILS := 12
+# what burns
+const P_FIRE := 0
+const P_GOLD := 1
+const P_CYAN := 2
+const P_GREEN := 3
+const P_ROT := 4
+const P_RED := 5
+const P_BONE := 6
+const LIQUID := 8
+# how a film stands
+const FACE := 0.0
+const ALONG := 1.0
+const FLAT := 2.0
+
+const LIGHT := 0
+const HAZE := 1
+const SWOOSH := 2
+const RAY := 3
+
+const CRATER := 0
+const SCORCHED := 1
+const CRACKED := 3
+const GOUGES := 4
+const BLOOD := 5
+const GOO := 7
+const BURNT := 8
+const POCKS := 9
+const FURROW := 10
+const LITTER := 11
+const BLAST := 12
+const SLAB := 13
+const ASH := 14
+const WET := 15
+
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade"]
+const RED := Color(0.56, 0.10, 0.07)
+const ICHOR := Color(0.44, 0.16, 0.52)
+const SAP := Color(0.80, 0.66, 0.24)
+const EARTH := Color(0.53, 0.45, 0.38)
+const FULL: Array[float] = [1.75, 1.6, 1.5, 1.6, 1.15, 1.2, 1.2, 1.15, 1.2, 1.2, 1.25, 1.1, 1.35, 1.3, 1.1, 1.1] # a mark's picture has a margin
+const SMOKY := Color(0.50, 0.47, 0.46)
+const SOOT := Color(0.34, 0.31, 0.30)
+const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
+
+var films: Pool
+var ribbons: Pool
+var rays: Pool
+var scars: Pool
+var shards: Pool
+var splints: Pool
+var leaves: Pool
+var bodies := {} # mesh -> pool
+
+var _cause := {} # who was last hit -> {how, way, at}
+var _swings: Array = [] # {id, from, until, last, tint, wide}
+var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
+var _runs := {} # who charges -> where he was
+var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
+var _todo: Array = [] # [when, what to do]
+
+
+func _init(g: Ground, u: Units, c: Camera3D) -> void:
+	super(g, u, c)
+	materials.append(scars.mat)
+	films.mat.set_shader_parameter("films", _films())
+	for n: String in ["marks", "marks_n"]:
+		var t := ImageTexture.create_from_image(_picture(n))
+		scars.mat.set_shader_parameter("marks" if n == "marks" else "leans", t)
+
+
+func _pools() -> Array:
+	if films == null:
+		var quad := QuadMesh.new()
+		var flat := PlaneMesh.new()
+		flat.size = Vector2.ONE
+		flat.subdivide_width = 7
+		flat.subdivide_depth = 7
+		scars = Pool.new(flat, "fxhd_scar", 256, false, -1)
+		ribbons = Pool.new(quad, "fxhd_trail", 1536, false, 5)
+		ribbons.trails = true
+		rays = Pool.new(quad, "fxhd_trail", 96, true, 6)
+		films = Pool.new(quad, "fxhd_sprite", 768, false, 4)
+		shards = Pool.new(Bodies.get_mesh("shard"), "fx_chip", 256)
+		splints = Pool.new(Bodies.get_mesh("splint"), "fx_chip", 256)
+		leaves = Pool.new(Bodies.get_mesh("leaf"), "fx_chip", 256)
+		for n in BODIES:
+			bodies[n] = Pool.new(Bodies.get_mesh(n), "fxhd_body", 96, true)
+	var old := super()
+	if shells.mat.shader.resource_path.ends_with("fx_shell.gdshader"):
+		shells.mat.shader = load("res://view/shaders3d/fxhd_shell.gdshader")
+	return old + [scars, ribbons, rays, films, shards, splints, leaves] + bodies.values()
+
+
+static func _picture(name: String) -> Image:
+	var i := Image.new()
+	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
+	i.generate_mipmaps()
+	if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		i.compress(Image.COMPRESS_S3TC)
+	return i
+
+
+static func _films() -> Texture2DArray:
+	var all: Array[Image] = []
+	for n in FILMS:
+		all.append(_picture(n))
+	var t := Texture2DArray.new()
+	t.create_from_images(all)
+	return t
+
+
+# --- the small things ---
+
+func film(sheet: int, at: Vector3, s0: float, s1: float, life: float, tint: Color, burns := P_FIRE, wait := 0.0, way := Vector3.ZERO, stands := FACE, angle := 0.0, drag := 2.0, fall := 0.0) -> void:
+	films.put(Transform3D(way, Vector3(s0, s1, fall), Vector3(angle, drag, stands), at), Color(now + wait, life, sheet + 16 * burns, luck()), tint)
+
+
+## A piece of a ribbon from a to b, passed at `ta` and `tb`.
+func ribbon(kind: int, a: Vector3, b: Vector3, wide: float, ta: float, tb: float, life: float, tint: Color, heat := 0.0, u0 := 0.0, u1 := 1.0, seed_ := 0.5) -> void:
+	ribbons.put(Transform3D(b - a, Vector3(wide, u0, u1), Vector3(kind, heat, 0), a), Color(ta, tb, life, seed_), tint)
+
+
+func ray(a: Vector3, b: Vector3, wide: float, tint: Color, heat: float, seed_ := 0.5) -> void:
+	rays.put(Transform3D(b - a, Vector3(wide, 0, a.distance_to(b)), Vector3(RAY, heat, 0), a), Color(now - 0.1, now - 0.1, 1.0, seed_), tint)
+
+
+func scar(which: int, g: Vector3, r: float, life: float, turn := 0.0, tint := Color.WHITE, long := 1.0, wet := 0.0, wait := 0.0) -> void:
+	r *= FULL[which]
+	scars.put(Transform3D(Vector3(r, turn, long), Vector3.ZERO, Vector3.ZERO, g), Color(now + wait, life, which, wet), tint)
+
+
+func bit(pool: Pool, at: Vector3, way: Vector3, size: float, floor_y: float, life: float, tint: Color, long := 1.0, hot := 0.0, wait := 0.0, fall := 14.0) -> void:
+	pool.put(Transform3D(way, Vector3(size, floor_y + size * 0.2, fall), Vector3(long, _rng.randf_range(5.0, 16.0), 0), at), Color(now + wait, life, 0, luck()), Color(tint.r, tint.g, tint.b, hot))
+
+
+## Pieces thrown about, more the way it came.
+func throw_(pool: Pool, at: Vector3, n: int, way: Vector3, force: float, size: float, tint: Color, hot := 0.0, wait := 0.0, long := 1.0, fall := 14.0) -> void:
+	var floor_y := ground.height_at(Vector2(at.x, at.z))
+	for i in some(n):
+		var v := spread(force * 0.7, force * 1.1) + Vector3(0, force * 0.35, 0) + way * force * _rng.randf_range(0.1, 0.8)
+		bit(pool, at + spread(0.2, 0.2), v, size * _rng.randf_range(0.5, 1.4), floor_y, _rng.randf_range(1.4, 2.8), tint * _rng.randf_range(0.7, 1.25), long * _rng.randf_range(0.8, 1.4), hot, wait, fall)
+
+
+func sparks(at: Vector3, way: Vector3, n: int, force: float, tint: Color, wait := 0.0) -> void:
+	for i in some(n):
+		puff(Looks.SPARK, at, spread(force * 0.8, force * 0.8) + way * force * _rng.randf_range(0.1, 0.9), _rng.randf_range(0.016, 0.034), 0.012, _rng.randf_range(0.16, 0.42), tint, 13.0, 1.3, 0.0, 1.3, wait)
+
+
+func later(seconds: float, what: Callable) -> void:
+	if _todo.size() < 128:
+		_todo.append([now + seconds, what])
+
+
+## The enemy's light is redder, so that his shots are known.
+static func whose(team: int, tint: Color) -> Color:
+	return tint if team == 0 else tint.lerp(FOE, 0.62)
+
+
+## What one is made of, for what comes off.
+static func stuff(t: RefCounted) -> String:
+	if t == null:
+		return "earth"
+	match t.d.race:
+		"beasts":
+			return "flesh"
+		"plants":
+			return "wood"
+		"blight":
+			return "stone" if t.structure else "rot"
+	return "metal" if t.structure or t.attr("mech") else "mail"
+
+
+## Where a blow from there meets the body, a little toward the eye, so that it does not hide what comes off.
+func skin_of(t: RefCounted, at: Vector3, way: Vector3) -> Vector3:
+	if t == null:
+		return at
+	return at - Vector3(way.x, 0, way.z) * t.r * 0.75 + cam.basis.z * t.r * 0.8
+
+
+func facts_of(u: RefCounted) -> Dictionary:
+	return (Hd.facts if Units.hd and Hd.has(u.d.art) else Units._facts).get(u.d.art, {})
+
+
+## Seconds from the order to fire until the clip lets go.
+func delay(u: RefCounted, most := 0.3) -> float:
+	var clips: Dictionary = facts_of(u).get("clips", {})
+	return minf(float(clips.get(u.d.pre + "attack", clips.get("attack", {})).get("hit", 0.0)), most)
+
+
+func _note(t: RefCounted, how: String, way: Vector3) -> void:
+	if t != null:
+		if _cause.size() > 500:
+			_cause.clear()
+		_cause[t.id] = [how, way, now]
+
+
+# --- what comes off whom ---
+
+## A body is hit: `way` is where the blow goes, `power` 1 for an arrow, 3 for a shell.
+func hurt(t: RefCounted, at: Vector3, way: Vector3, power: float, wait := 0.0) -> void:
+	if t != null and (t.shield > 0.0 or t.extra > 0.0):
+		if _ripples.size() < 48:
+			_ripples.append({"id": t.id, "born": now + wait, "turn": fposmod(atan2(-way.z, -way.x) / TAU, 1.0), "tint": Color(0.45, 0.9, 1.0) if t.shield > 0.0 else Color(1.0, 0.86, 0.5)})
+		var c := Color(0.45, 0.9, 1.0)
+		film(WISP, at - way * 0.15, 0.25 + 0.1 * power, 0.6 + 0.2 * power, 0.35, c, P_CYAN, wait, Vector3.ZERO, FACE, luck() * TAU)
+		sparks(at, -way, 3, 3.0, c, wait)
+		return
+	match stuff(t):
+		"metal":
+			sparks(at, -way * 0.7, int(3 + 3 * power), 3.5 + power, Color(1.0, 0.80, 0.45), wait)
+			puff(Looks.GLOW, at, Vector3.ZERO, 0.3 + 0.12 * power, 0.4, 0.10, Color(1.0, 0.75, 0.4, 0.8), 0, 1, 0, 0, wait)
+			if luck() < 0.25 * power:
+				throw_(shards, at, 1, -way * 0.4, 2.6, 0.07 + 0.02 * power, Color(0.46, 0.47, 0.50), 0.2, wait)
+		"mail":
+			sparks(at, -way * 0.6, int(1 + 2 * power), 3.0, Color(1.0, 0.82, 0.5), wait)
+			film(SPLASH, at, 0.14 + 0.07 * power, 0.30 + 0.10 * power, 0.42, Color(RED, 0.9), LIQUID, wait, way * 1.6, FACE, luck() * TAU, 3.0, 2.0)
+		"wood":
+			throw_(splints, at, int(1 + 1.4 * power), -way * 0.4, 2.4, 0.07 + 0.015 * power, Color(0.56, 0.40, 0.22), 0.0, wait, 1.6)
+			throw_(leaves, at, int(1 + power), -way * 0.2, 1.7, 0.11, Color(0.36, 0.55, 0.20), 0.0, wait, 1.0, 5.0)
+			sparks(at, -way * 0.5, 2, 2.2, Color(1.0, 0.85, 0.4), wait)
+		"flesh", "rot":
+			var c := RED if stuff(t) == "flesh" else ICHOR
+			film(SPLASH, at, 0.18 + 0.10 * power, 0.42 + 0.16 * power, 0.45 + 0.05 * power, Color(c, 0.95), LIQUID, wait, way * 2.2, FACE, luck() * TAU, 3.0, 2.5)
+			for i in some(1 + power):
+				puff(Looks.DROP, at, way * 3.0 + spread(2.0, 2.4), 0.07, 0.04, 0.45, c, 11.0, 0.8, 0, 0, wait)
+			if luck() < 0.22 * power * rich:
+				var g := land_at(Vector2(at.x, at.z) + Vector2(way.x, way.z) * _rng.randf_range(0.2, 0.7))
+				if at.y - g.y < 2.0:
+					scar(BLOOD + _rng.randi() % 2, g, 0.22 + 0.12 * power, 7.0, luck() * TAU, Color.WHITE if c == RED else Color(1.0, 0.72, 1.6), 1.0, 0.8, wait + 0.15)
+		_:
+			throw_(chips, at, int(2 + power), -way * 0.4, 2.6, 0.06 + 0.02 * power, Color(0.40, 0.36, 0.32), 0.0, wait)
+			film(PUFF, at, 0.2, 0.4 + 0.1 * power, 0.7, Color(EARTH, 0.55), P_FIRE, wait, Vector3(0, 0.5, 0), FACE, luck() * TAU)
+
+
+func _wound(t: RefCounted, b: Vector3, _n: int) -> void:
+	hurt(t, b, Vector3.UP * 0.3, 1.0)
+
+
+# --- bursts ---
+
+func burst(at: Vector3, r: float, tone: String, wait := 0.0) -> void:
+	match tone:
+		"fire":
+			fireball(at, r, wait)
+		"leaf", "bile", "rot":
+			gore(at, r, Looks.tone("rot") if tone == "rot" else Color(0.58, 0.76, 0.14), wait, true)
+		_:
+			glimmer(at, r, {"cyan": P_CYAN, "purple": P_ROT, "gold": P_GOLD, "pink": P_RED}.get(tone, P_GOLD), Looks.tone(tone), wait)
+
+
+func fireball(at: Vector3, r: float, wait := 0.0, way := Vector3.ZERO) -> void:
+	var g := land_at(Vector2(at.x, at.z))
+	var low := at.y - g.y < r * 1.1
+	var n := sqrt(r)
+	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.5, r * 1.7, 0.13 + 0.03 * r, Color(1.0, 0.72, 0.38, 0.75), 0, 1, 0, 0, wait)
+	film(BOOM + _rng.randi() % 2, at + Vector3(0, r * 0.12, 0), r * 0.85, r * 1.25, 0.65 + r * 0.22, Color(SOOT, 0.92), P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, _rng.randf_range(-0.6, 0.6))
+	if r > 0.9:
+		film(BOOM + _rng.randi() % 2, at + spread(r * 0.5, r * 0.2), r * 0.45, r * 0.75, 0.6 + r * 0.15, Color(SOOT, 0.9), P_FIRE, wait + 0.05, Vector3(0, 0.8, 0) + way, FACE, luck() * TAU)
+		film(PUFF + _rng.randi() % 2, at + Vector3(0, r * 0.4, 0), r * 0.5, r * 1.15, 1.7 + r * 0.4, Color(SMOKY, 0.5), P_FIRE, wait + 0.22, Vector3(0.35, 1.0 + 0.25 * r, 0), FACE, luck() * TAU, 0.9)
+	sparks(at, Vector3.UP * 0.4 + way * 0.5, int(6 + 5 * n), 4.0 + 2.5 * n, Color(1.0, 0.74, 0.36), wait)
+	light(at, Color(1.0, 0.62, 0.30), 3.0 + r * 2.2, r * 3.4, 0.24 + r * 0.10, wait)
+	if low:
+		scar(SCORCHED + _rng.randi() % 2, g, r * 0.95, 9.0 + r * 2.0, luck() * TAU, Color.WHITE, 1.0, 0.0, wait + 0.02)
+		throw_(chips, at, int(3 + 4 * n), way * 0.4 + Vector3.UP * 0.4, 3.4 + n, 0.07 * n, Color(0.30, 0.25, 0.21), 0.5, wait)
+
+
+## Something thick bursts.
+func gore(at: Vector3, r: float, tint: Color, wait := 0.0, pool := false) -> void:
+	var g := land_at(Vector2(at.x, at.z))
+	film(GUSH, at - Vector3(0, r * 0.2, 0), r * 0.7, r * 1.15, 0.55 + 0.1 * r, Color(tint, 0.96), LIQUID, wait)
+	film(SPLASH, at, r * 0.5, r * 1.0, 0.5 + 0.1 * r, Color(tint, 0.96), LIQUID, wait + 0.03, Vector3(0, 0.6, 0), FACE, luck() * TAU, 2.0, 1.5)
+	film(PUFF, at, r * 0.4, r * 0.85, 0.9, Color(tint.lerp(Color(0.5, 0.5, 0.5), 0.45), 0.38), P_FIRE, wait + 0.05, Vector3(0, 0.5, 0), FACE, luck() * TAU)
+	for i in some(4 + 4 * r):
+		puff(Looks.DROP, at, spread(3.0, 3.6) * sqrt(r) + Vector3(0, 1.2, 0), 0.10 * sqrt(r), 0.05, 0.6, tint, 11.0, 0.7, 0, 0, wait)
+	if pool and at.y - g.y < 1.6:
+		scar(GOO, g, r * 0.95, 8.0, luck() * TAU, tint * 0.8, 1.0, 1.0, wait + 0.06)
+
+
+## Light bursts, for plants and spirits.
+func glimmer(at: Vector3, r: float, burns: int, tint: Color, wait := 0.0) -> void:
+	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.1, r * 1.4, 0.16, Color(tint, 0.65), 0, 1, 0, 0, wait)
+	film(WISP, at, r * 0.8, r * 1.5, 0.55 + 0.12 * r, tint, burns, wait, Vector3(0, 0.4, 0), FACE, luck() * TAU)
+	if r > 0.8:
+		film(WISP, at, r * 0.5, r * 1.1, 0.7 + 0.12 * r, tint, burns, wait + 0.06, Vector3(0, 0.8, 0), FACE, luck() * TAU)
+	sparks(at, Vector3.UP * 0.3, int(5 + 4 * r), 3.4 + r, tint.lerp(Color.WHITE, 0.25), wait)
+	light(at, tint, 2.0 + r * 1.4, r * 3.0, 0.3, wait)
+
+
+func _dust(g: Vector3, n: int, size: float, wait := 0.0, tint := Color(0.55, 0.46, 0.34, 0.6)) -> void:
+	for i in maxi(2, some(n * 0.4)):
+		var a := TAU * (i + luck()) / maxf(2.0, n * 0.4)
+		film(PUFF + i % 2, g + Vector3(cos(a), 0.25, sin(a)) * size * 0.4, size * 0.3, size * _rng.randf_range(0.6, 0.85), _rng.randf_range(0.7, 1.2), Color(EARTH.lerp(tint, 0.3), 0.5), P_FIRE, wait, Vector3(cos(a), 0.18, sin(a)) * size * 2.6, FACE, luck() * TAU, 3.0)
+
+
+## A blow on the ground: dust rolls out, stones hop.
+func thump(g: Vector3, r: float, wait := 0.0, strong := 1.0) -> void:
+	film(RING, g + Vector3(0, 0.12, 0), r * 0.7, r * 1.35, 0.6 + 0.12 * r, Color(EARTH, 0.62 * strong), P_FIRE, wait, Vector3.ZERO, FLAT, luck() * TAU)
+	throw_(chips, g + Vector3(0, 0.1, 0), int(3 + 2 * r), Vector3.UP * 0.5, 2.2 + 0.5 * r, 0.05 + 0.015 * r, Color(0.42, 0.36, 0.30), 0.0, wait)
+
+
+# --- letting go ---
+
+func muzzle(a: Vector3, way: Vector3, size: int, tint: Color, race: String) -> void:
+	if size == 0:
+		return
+	if race in ["plants", "beasts", "blight"]:
+		film(WISP if race == "plants" else SPLASH, a, 0.15 * size, 0.32 * size, 0.3, tint, P_GOLD if race == "plants" else LIQUID, 0.0, way * 2.0, FACE, luck() * TAU)
+	else:
+		_gun(a, way, [0.0, 0.42, 0.75, 1.4][size])
+
+
+func _gun(a: Vector3, way: Vector3, s: float) -> void:
+	film(MUZZLE, a, s * 0.85, s * 1.1, 0.36 + 0.42 * s, Color(SMOKY, 0.62), P_FIRE, 0.0, way * 0.5, ALONG, 0.0, 3.0)
+	puff(Looks.GLOW, a + way * s * 0.3, Vector3.ZERO, s * 0.9, s, 0.08, Color(1.0, 0.78, 0.45, 0.85))
+	light(a + way * 0.2, Color(1.0, 0.70, 0.38), 2.0 + 3.0 * s, 2.2 + 3.0 * s, 0.07 + 0.05 * s)
+	sparks(a, way, int(2 + 3 * s), 5.0 + 2.0 * s, Color(1.0, 0.78, 0.42))
+
+
+func loose_string(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	var c := whose(o.team, Shots.PALE)
+	film(WISP, a, 0.16, 0.42, 0.24, c, P_CYAN if o.team == 0 else P_RED, 0.0, way * 0.8, FACE, luck() * TAU)
+	puff(Looks.GLOW, a, Vector3.ZERO, 0.45, 0.5, 0.09, Color(c, 0.7))
+	light(a, c, 1.5, 2.4, 0.10)
+
+
+func loose_gun(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	_gun(a, way, o.style.get("gun", 0.5))
+
+
+## The big gun: the hull is lit, dust jumps from under it, a case falls out.
+func loose_cannon(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	var s: float = o.style.get("gun", 1.5)
+	_gun(a, way, s)
+	var g := land_at(Vector2(o.at.x, o.at.z))
+	film(RING, g + Vector3(0, 0.10, 0), 0.8 * s, 1.35 * s, 0.7, Color(EARTH, 0.45), P_FIRE, 0.02, Vector3.ZERO, FLAT, luck() * TAU)
+	film(PUFF, a + way * 0.5, 0.3 * s, 0.75 * s, 1.5, Color(SMOKY, 0.42), P_FIRE, 0.10, way * 1.6 + Vector3(0, 0.6, 0), FACE, luck() * TAU, 1.8)
+	bit(splints, a - way * 1.6 + Vector3(0, 0.2, 0), Vector3(-way.z, 1.5, way.x) * 1.7, 0.16, g.y, 2.4, Color(0.80, 0.60, 0.28), 1.0, 0.35)
+	jolt(a, 0.05)
+
+
+## Twins leave their racks: a cough of smoke backwards, then the motor.
+func loose_racks(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	var side := way.cross(Vector3.UP).normalized() * float(o.style.get("twin", 0.6))
+	for k: float in [-1.0, 1.0]:
+		var p := a + side * k
+		film(MUZZLE, p, 0.5, 0.62, 0.5, Color(0.80, 0.78, 0.76, 0.55), P_FIRE, 0.0, -way * 0.5, ALONG)
+		puff(Looks.GLOW, p, Vector3.ZERO, 0.5, 0.55, 0.12, Color(1, 0.7, 0.4, 0.8))
+	light(a, Color(1.0, 0.66, 0.35), 3.0, 4.0, 0.16)
+
+
+func loose_gatling(_o: Dictionary, a: Vector3, way: Vector3) -> void:
+	_gun(a, way, 0.5)
+	var floor_y := ground.height_at(Vector2(a.x, a.z))
+	for i in 2:
+		bit(splints, a - way * 0.4, Vector3(-way.z, 1.6, way.x) * _rng.randf_range(1.2, 2.0), 0.06, floor_y, 1.6, Color(0.82, 0.62, 0.28), 0.9, 0.2, i * 0.07)
+
+
+func loose_quills(_o: Dictionary, a: Vector3, way: Vector3) -> void:
+	film(PUFF, a, 0.15, 0.4, 0.5, Color(EARTH, 0.5), P_FIRE, 0.0, way * 1.2, FACE, luck() * TAU)
+	throw_(splints, a, 2, way * 0.6, 2.0, 0.05, Color(0.85, 0.76, 0.58), 0.0, 0.0, 1.5)
+
+
+func loose_spit(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	var c: Color = o.tint
+	film(SPLASH, a, 0.16, 0.42, 0.4, Color(c, 0.9), LIQUID, 0.0, way * 2.4, FACE, luck() * TAU, 3.0, 2.0)
+
+
+## A trumpet of wood: rings of pollen, then smoke that shines.
+func loose_bloom(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	var c := whose(o.team, Shots.AMBER)
+	film(MUZZLE, a, 1.05, 1.35, 0.75, Color(0.88, 0.74, 0.40, 0.6), P_GOLD, 0.0, way * 0.5, ALONG)
+	film(WISP, a + way * 0.3, 0.45, 1.0, 0.5, c, P_GOLD, 0.02, way * 1.5, FACE, luck() * TAU)
+	throw_(leaves, a, 4, way * 0.8, 2.6, 0.11, Color(0.42, 0.60, 0.20), 0.0, 0.0, 1.0, 5.0)
+	light(a, c, 4.0, 4.6, 0.18)
+	_dust(land_at(Vector2(o.at.x, o.at.z)), 6, 0.9)
+
+
+func loose_leaf(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	film(WISP, a, 0.14, 0.4, 0.28, o.tint, P_GREEN, 0.0, way, FACE, luck() * TAU)
+	light(a, o.tint, 1.2, 2.2, 0.10)
+
+
+# --- in the air ---
+
+func _new_shot(s: Dictionary) -> Dictionary:
+	var o := super(s)
+	var look := Looks.read(s.fx)
+	var style: Dictionary = Shots.of(s.u.kind, look.what)
+	var far: float = s.u.pos.distance_to(s.to)
+	o["style"] = style
+	o["team"] = s.u.team
+	o["tint"] = whose(s.u.team, style.glow) if race_of(s.u) != "blight" else Color(0.62, 0.24, 0.88)
+	o["at"] = body_of(s.u, 0.0)
+	o["born"] = now
+	o["hold"] = delay(s.u) if o.look != null else 0.0
+	o["lasts"] = maxf(far / float(s.v), 0.05)
+	o["gone"] = false
+	o["prev"] = []
+	o["long"] = [] # how far each has come
+	o["seed"] = luck()
+	return o
+
+
+func _aim_way(o: Dictionary) -> Vector3:
+	var to := _aim(o)
+	return (to - o.from).normalized() if to.distance_to(o.from) > 0.05 else Vector3.RIGHT
+
+
+func _let_go(o: Dictionary) -> void:
+	o.gone = true
+	var u: RefCounted = o.s.u
+	if u.hp > 0.0 and units.by_id.has(u.id):
+		o.from = tip_of(u)
+	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
+
+
+func _show_shots(_part: float) -> void:
+	for o: Dictionary in _shots:
+		var s: Dictionary = o.s
+		if not sees(Vector2(o.from.x, o.from.z)) and not sees(s.to):
+			continue
+		var age: float = now - o.born
+		if age < o.hold:
+			_draw_up(o, age / o.hold)
+			continue
+		if not o.gone:
+			_let_go(o)
+		var k := clampf((age - o.hold) / maxf(o.lasts - o.hold, 0.09), 0.0, 1.0)
+		_fly(o, k)
+
+
+## Light gathers where the shot will leave.
+func _draw_up(o: Dictionary, k: float) -> void:
+	var u: RefCounted = o.s.u
+	if o.style.loose == "string" and units.by_id.has(u.id):
+		var a := tip_of(u)
+		puff_now(Looks.GLOW, a, 0.10 + 0.28 * k, Color(o.tint, 0.35 + 0.65 * k))
+		ray(a - _aim_way(o) * 0.55 * k, a + _aim_way(o) * 0.25 * k, 0.05 + 0.04 * k, o.tint, 0.4, o.seed)
+
+
+## Where the i-th of a shot is when it has gone the share k of its way.
+func _place(o: Dictionary, to: Vector3, k: float, i: int, of_: int) -> Vector3:
+	var st: Dictionary = o.style
+	var line: Vector3 = to - o.from
+	var far := line.length()
+	var side := line.cross(Vector3.UP).normalized()
+	var p: Vector3 = o.from + line * k
+	p.y += 4.0 * k * (1.0 - k) * minf(far * float(st.get("arc", 0.0)), 3.0)
+	if st.has("twin"):
+		var way := -1.0 if i == 0 else 1.0
+		var wide: float = float(st.twin) * (1.0 - k) + float(st.get("sway", 0.0)) * sin(PI * k) * (0.7 + 0.6 * o.seed)
+		p += side * way * wide
+		p.y += (sin(k * 9.0 + o.seed * 6.0 + i * 2.0) * 0.22 + 0.5 * o.seed * sin(PI * k)) * float(st.get("sway", 0.0))
+	elif of_ > 1: # a volley spreads and closes again
+		var a: float = TAU * i / of_ + o.seed * 6.0
+		p += (side * cos(a) + Vector3.UP * sin(a)) * 0.26 * sin(PI * minf(k * 0.8 + 0.15, 1.0))
+	return p
+
+
+func _fly(o: Dictionary, k: float) -> void:
+	var st: Dictionary = o.style
+	var to := _aim(o)
+	var n: int = 2 if st.has("twin") else int(st.get("volley", 1))
+	var prev: Array = o.prev
+	var before: float = o.get("then", o.born + o.hold)
+	for i in n:
+		var kk := clampf(k - 0.06 * i, 0.0, 1.0) if st.has("volley") else k
+		var p := _place(o, to, kk, i, n)
+		if prev.size() <= i:
+			prev.append(_place(o, to, 0.0, i, n))
+		var was: Vector3 = prev[i]
+		var way := _place(o, to, minf(kk + 0.02, 1.02), i, n) - _place(o, to, minf(kk + 0.02, 1.02) - 0.04, i, n)
+		way = way.normalized() if way.length() > 0.001 else (to - o.from).normalized()
+		if float(st.get("arc", 0.0)) > 0.1: # a bend is not drawn in two or three straight pieces
+			var k0: float = o.get("k", 0.0)
+			for j in range(1, 4):
+				var q := _place(o, to, lerpf(k0, kk, j / 4.0), i, n)
+				_tail(o, was, q, lerpf(before, now, (j - 1) / 4.0), i, lerpf(before, now, j / 4.0))
+				was = q
+			_tail(o, was, p, lerpf(before, now, 0.75), i)
+		else:
+			_tail(o, was, p, before, i)
+		prev[i] = p
+		if st.get("tracer", false):
+			ray(p - way * minf(1.7, p.distance_to(o.from) + 0.1), p, 0.10, o.tint, 0.5, o.seed)
+		elif st.body != "":
+			_put_body(o, p, way, i)
+	o["then"] = now
+	o["k"] = k
+
+
+func _put_body(o: Dictionary, p: Vector3, way: Vector3, i: int) -> void:
+	var st: Dictionary = o.style
+	var side := way.cross(Vector3.UP).normalized() if absf(way.y) < 0.98 else Vector3.RIGHT
+	var b := Basis(way, side.cross(way).normalized(), side)
+	var turn: float = (now - o.born) * TAU * float(st.get("spin", 0.0)) + i * 2.0 + o.seed * 6.0
+	if st.has("whirl"):
+		b = Basis(Vector3(0, 0.95, 0.3).normalized(), (now - o.born) * 24.0)
+	elif st.get("tumble", false):
+		b = Basis(side, turn) * b
+	else:
+		b = Basis(way, turn) * b
+	bodies[st.body].put(Transform3D(b.scaled(Vector3.ONE * float(st.get("size", 1.0))), p), Color(o.tint.r, o.tint.g, o.tint.b, st.get("power", 1.0)), Color.WHITE)
+	if float(st.get("power", 1.0)) > 1.0:
+		puff_now(Looks.GLOW, p - way * 0.12, 0.26 + 0.12 * float(st.get("size", 1.0)), Color(o.tint, 0.55))
+
+
+func _tail(o: Dictionary, a: Vector3, b: Vector3, before: float, i: int, until := -1.0) -> void:
+	if until < 0.0:
+		until = now
+	if a.distance_to(b) < 0.02:
+		return
+	var st: Dictionary = o.style
+	var w: float = st.get("wide", 0.1)
+	var life: float = st.get("life", 0.2)
+	while o.long.size() <= i:
+		o.long.append(0.0)
+	var u0: float = o.long[i]
+	var u1: float = u0 + a.distance_to(b)
+	o.long[i] = u1
+	match st.get("trail", ""):
+		"light":
+			ribbon(LIGHT, a, b, w, before, until, life, whose(o.team, st.get("tint", o.tint)), 0.0, u0, u1, o.seed)
+		"smoke", "both":
+			ribbon(HAZE, a, b, w * 1.5, before, until, life, Color(st.get("tint", Shots.SMOKE), 0.62), st.get("heat", 0.0), u0, u1, fmod(o.seed + i * 0.37, 1.0))
+			if st.trail == "both":
+				ribbon(LIGHT, a, b, w * 0.95, before, until, 0.10, o.tint, 0.0, u0, u1, o.seed)
+		"drip":
+			ribbon(HAZE, a, b, w, before, until, life, Color(o.tint * 0.9, 0.42), 0.0, u0, u1, o.seed)
+			if luck() < 0.5:
+				puff(Looks.DROP, b, spread(0.5, 0.2), w * 0.6, 0.03, 0.45, o.tint, 9.0, 0.8)
+
+
+func _hit(o: Dictionary, p: Vector2) -> void:
+	if not sees(p):
+		return
+	var at := Vector3(p.x, o.h, p.y)
+	if not o.gone:
+		_let_go(o)
+	if o.prev.is_empty() or (o.prev[0] as Vector3).distance_to(at) > 0.05:
+		_fly(o, 1.0)
+	var t: RefCounted = world.unit(o.t)
+	var way := _aim_way(o)
+	at = skin_of(t, at, way)
+	_note(t, {"shell": "blast", "missile": "blast", "pod": "blast", "slowing": "blast", "light": "burn"}.get(o.style.hit, "pierce"), way)
+	call("hit_" + o.style.hit, o, at, way, t)
+
+
+## For what came and went within a tick.
+func _on_land(e: Dictionary) -> void:
+	for o: Dictionary in _shots:
+		if o.s.p == e.pos:
+			return
+	if not sees(e.pos):
+		return
+	var u: RefCounted = null
+	for f: Dictionary in world.events:
+		if f.e == "fire" and f.w.fx == e.fx and f.to.distance_to(e.pos) < 0.6:
+			u = world.unit(f.u)
+			break
+	if u == null:
+		return
+	var o := _new_shot({"u": u, "fx": e.fx, "to": e.pos, "p": e.pos, "was": e.was, "t": 0, "v": 22.0, "arc": false})
+	o.h = land_at(e.pos, 0.7).y
+	_hit(o, e.pos)
+
+
+# --- hits, each for its weapon ---
+
+func hit_pierce(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	film(WISP, at, 0.18, 0.5, 0.26, o.tint, P_CYAN if o.team == 0 else P_RED, 0.0, way * 1.2, FACE, luck() * TAU)
+	puff(Looks.GLOW, at, Vector3.ZERO, 0.4, 0.45, 0.09, Color(o.tint, 0.75))
+	hurt(t, at, way, 1.0)
+
+
+## A dull thud, blue rings and grit that clings.
+func hit_slowing(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	var g := land_at(Vector2(at.x, at.z))
+	film(BOOM, at, 0.45, 0.62, 0.45, Color(0.55, 0.58, 0.64, 0.85), P_CYAN if o.team == 0 else P_RED, 0.0, Vector3(0, 0.4, 0), FACE, luck() * TAU)
+	film(RING, g + Vector3(0, 0.1, 0), 0.6, 1.05, 0.6, Color(0.62, 0.68, 0.78, 0.6), P_CYAN, 0.0, Vector3.ZERO, FLAT, luck() * TAU)
+	sparks(at, -way * 0.3, 5, 3.6, o.tint)
+	light(at, o.tint, 2.4, 3.0, 0.2)
+	scar(ASH, g, 0.85, 4.0, luck() * TAU, Color(0.85, 0.92, 1.1))
+	hurt(t, at, way, 1.6)
+
+
+func hit_shell(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	fireball(at, o.style.get("r", 1.0), 0.0, way)
+	hurt(t, at, way, 3.0)
+
+
+func hit_missile(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	fireball(at, o.style.get("r", 0.7), 0.0, way)
+	later(0.07, func() -> void: fireball(at + spread(0.4, 0.4), 0.55, 0.0, way))
+	hurt(t, at, way, 2.0)
+
+
+func hit_bullets(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	for i in 3:
+		var p := at + spread(0.3, 0.35)
+		sparks(p, -way * 0.5, 2, 3.4, Color(1.0, 0.8, 0.5), i * 0.05)
+		if i > 0:
+			ribbon(LIGHT, o.from, p, 0.07, now + i * 0.05, now + i * 0.05 + 0.03, 0.05, o.tint)
+	if luck() < 0.35:
+		scar(POCKS, land_at(Vector2(at.x, at.z)), 0.55, 6.0, luck() * TAU)
+	hurt(t, at, way, 1.2)
+
+
+## It goes in and stays there a while, or in the ground behind.
+func hit_quill(_o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	hurt(t, at, way, 1.3)
+	var g := land_at(Vector2(at.x, at.z) + Vector2(way.x, way.z) * _rng.randf_range(0.4, 0.9) + Vector2.from_angle(luck() * TAU) * 0.3)
+	bit(splints, at, (g - at) * 3.0 + Vector3(0, 1.6, 0), 0.09, g.y + 0.10, 3.2, Color(0.88, 0.80, 0.62), 2.6)
+	film(PUFF, g, 0.12, 0.35, 0.6, Color(EARTH, 0.45), P_FIRE, 0.1, Vector3(0, 0.4, 0), FACE, luck() * TAU)
+
+
+func hit_larva(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	gore(at, 0.85, o.tint, 0.0, true)
+	hurt(t, at, way, 2.2)
+	thump(land_at(Vector2(at.x, at.z)), 0.8, 0.0, 0.7)
+
+
+func hit_goo(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	gore(at, o.style.get("r", 0.5), o.tint, 0.0, luck() < 0.6)
+	hurt(t, at, way, 1.0)
+
+
+## A seed as heavy as a stone: light, splinters, and leaves that float down.
+func hit_pod(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	var r: float = o.style.get("r", 0.9)
+	film(BOOM + _rng.randi() % 2, at, r * 0.85, r * 1.15, 0.7, Color(0.66, 0.52, 0.28, 0.85), P_GOLD, 0.0, Vector3(0, 0.6, 0) + way * 0.5, FACE, luck() * TAU)
+	glimmer(at, r, P_GOLD, o.tint)
+	throw_(splints, at, 6, way * 0.4, 4.0, 0.10, Color(0.62, 0.44, 0.22), 0.4, 0.0, 1.6)
+	throw_(leaves, at, 6, Vector3.UP * 0.4, 3.0, 0.13, Color(0.46, 0.62, 0.20), 0.0, 0.0, 1.0, 4.0)
+	var g := land_at(Vector2(at.x, at.z))
+	scar(SCORCHED, g, r * 0.85, 8.0, luck() * TAU, Color(1.2, 1.05, 0.8, 0.8))
+	hurt(t, at, way, 2.5)
+
+
+func hit_thorn(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	film(WISP, at, 0.16, 0.45, 0.28, o.tint, P_GREEN if o.team == 0 else P_RED, 0.0, way, FACE, luck() * TAU)
+	throw_(leaves, at, 2, -way * 0.3, 2.0, 0.10, Color(0.40, 0.62, 0.26), 0.0, 0.0, 1.0, 5.0)
+	hurt(t, at, way, 1.2)
+
+
+func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	glimmer(at, o.style.get("r", 0.7), P_GOLD if o.team == 0 else P_RED, o.tint)
+	hurt(t, at, way, 1.5)
+
+
+# --- weapons that throw nothing ---
+
+func _on_fire(e: Dictionary) -> void:
+	var u: RefCounted = world.unit(e.u)
+	if u == null or not (sees(e.pos) or sees(e.to)):
+		return
+	var t: RefCounted = world.unit(e.t)
+	var look := Looks.read(e.w.fx)
+	if look.how in ["p", "s"]:
+		return # its shot does the rest
+	var b := body_of(t) if t != null else land_at(e.to, 0.6)
+	var a := tip_of(u)
+	var way := (b - a).normalized()
+	match look.how:
+		"m":
+			_note(t, "cut", way)
+			_blow(u, t, b)
+		"i":
+			_note(t, "blast", way)
+			_siege(u, t, a, b)
+		"b":
+			_note(t, "burn", way)
+			if float(e.w.cd) > 1.0:
+				super(e)
+			else:
+				var since: float = now
+				if _beams.has(u.id) and _beams[u.id].t == e.t:
+					since = _beams[u.id].since
+				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, Color("#" + look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
+		"w":
+			_note(t, "burn", way)
+			var across := way.cross(Vector3.UP).normalized() * float(e.w.sweep[0])
+			_sweeps.append({"id": u.id, "a": b - across, "b": b + across, "born": now + delay(u), "life": 0.38, "last": Vector3.INF, "tint": whose(u.team, Color(1.0, 0.74, 0.26))})
+		"l":
+			_note(t, "burn" if look.what == "fire" else "pierce", way)
+			super(e)
+			if look.what == "fire":
+				for i in 3:
+					film(FLAME, land_at(u.pos + Vector2(way.x, way.z) * (1.2 + i * 1.1)), 0.4, 0.55, 1.4 + luck(), Color(SOOT, 0.8), P_FIRE, 0.1 + i * 0.05)
+		_:
+			super(e)
+
+
+## The gun dug in: a sheet of fire, a streak that hops over the field, earth thrown up, a hole that stays.
+func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
+	var g := land_at(Vector2(b.x, b.z))
+	var flat := (Vector3(b.x, a.y, b.z) - a).normalized()
+	var up := (flat + Vector3(0, 0.45, 0)).normalized()
+	a -= flat * 0.2 + Vector3(0, 0.42, 0) # the barrel jumps back, its `tip` does not
+	loose_cannon({"style": {"gun": 2.4}, "at": body_of(u, 0.0)}, a, up)
+	thump(land_at(u.pos), 2.4)
+	light(a, Color(1.0, 0.7, 0.4), 9.0, 11.0, 0.16)
+	jolt(a, 0.10)
+	var far := a.distance_to(b)
+	var fly := clampf(far * 0.022, 0.16, 0.30)
+	var was := a
+	var hop := minf(far * 0.16, 2.6)
+	for i in range(1, 13): # its way, all at once: each piece shows when it has come so far
+		var k := i / 12.0
+		var p := a.lerp(g + Vector3(0, 0.2, 0), k) + Vector3(0, 4.0 * k * (1.0 - k) * hop, 0)
+		var t0 := now + fly * (k - 1.0 / 12.0)
+		ribbon(LIGHT, was, p, 0.24, t0, t0 + fly / 12.0, 0.11, whose(u.team, Color(1.0, 0.70, 0.32)), 0.0, i, i + 1)
+		ribbon(HAZE, was, p, 0.17, t0, t0 + fly / 12.0, 0.75, Color(Shots.SMOKE, 0.42), 1.0, i - 1, i)
+		was = p
+	film(DIRT, g, 1.35, 1.65, 1.25, Color(0.52, 0.42, 0.33, 0.96), P_FIRE, fly)
+	fireball(g + Vector3(0, 0.5, 0) + cam.basis.z * 0.9, 1.35, fly)
+	film(RING, g + Vector3(0, 0.12, 0), 1.5, 2.7, 0.8, Color(EARTH, 0.72), P_FIRE, fly, Vector3.ZERO, FLAT, luck() * TAU)
+	film(PUFF, g + Vector3(0, 0.6, 0), 0.8, 1.9, 3.2, Color(SMOKY, 0.42), P_FIRE, fly + 0.35, Vector3(0.4, 0.9, 0), FACE, luck() * TAU, 0.6)
+	throw_(chips, g + Vector3(0, 0.3, 0), 13, Vector3.UP * 0.7, 6.0, 0.13, Color(0.36, 0.29, 0.23), 0.5, fly)
+	scar(CRATER, g, 1.5, 26.0, luck() * TAU, Color.WHITE, 1.0, 0.0, fly + 0.03)
+	jolt(b, 0.24, fly)
+	if t != null:
+		later(fly, func() -> void: hurt(t, skin_of(t, b, flat), Vector3(0, 0.6, 0), 3.0))
+
+
+func _show_beams(delta: float) -> void:
+	for id: int in _beams.keys():
+		var o: Dictionary = _beams[id]
+		var u: RefCounted = world.unit(id)
+		var t: RefCounted = world.unit(o.t)
+		if u == null or t == null or world.tick > o.until or u.hp <= 0.0 or t.hp <= 0.0:
+			_beams.erase(id)
+			continue
+		if not (sees(u.pos) or sees(t.pos)):
+			continue
+		var a := tip_of(u)
+		var b := body_of(t)
+		var way := (b - a).normalized()
+		b = skin_of(t, b, way)
+		var hot := clampf((now - float(o.get("since", now))) / 2.2, 0.0, 1.0)
+		ray(a, b, o.w * (0.75 + 0.75 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
+		puff_now(Looks.GLOW, a, 0.35 + 0.2 * hot, Color(o.tone, 0.8))
+		puff_now(Looks.GLOW, b, 0.55 + 0.55 * hot + 0.08 * sin(now * 47.0), Color(o.tone.lerp(Color(1.0, 0.85, 0.7), hot * 0.6), 0.9))
+		if luck() < delta * (10.0 + 22.0 * hot):
+			sparks(b, -way * 0.5, 2, 3.0 + 2.5 * hot, o.tone.lerp(Color(1.0, 0.9, 0.7), hot))
+		if luck() < delta * (3.0 + 8.0 * hot):
+			film(PUFF + _rng.randi() % 2, b, 0.15, 0.42 + 0.3 * hot, 0.8, Color(0.72, 0.74, 0.78, 0.42), P_CYAN, 0.0, Vector3(0, 1.1, 0) - way * 0.4, FACE, luck() * TAU, 1.2)
+		if hot > 0.35 and luck() < delta * 3.0:
+			hurt(t, b, way, 1.0)
+		if luck() < delta * 9.0:
+			light(b, o.tone, 1.4 + 2.4 * hot, 2.6 + 1.6 * hot, 0.14)
+
+
+## The ray of the Sun Reed walks over them and leaves the ground burning.
+func _show_sweeps() -> void:
+	var keep: Array = []
+	for s: Dictionary in _sweeps:
+		var k: float = (now - s.born) / s.life
+		var u: RefCounted = world.unit(s.id)
+		if u == null or k >= 1.0:
+			continue
+		keep.append(s)
+		var a := tip_of(u)
+		if k < 0.0:
+			puff_now(Looks.GLOW, a, 0.5, Color(s.tint, 0.8))
+			continue
+		var p: Vector3 = s.a.lerp(s.b, smoothstep(0.0, 1.0, k))
+		p.y = ground.height_at(Vector2(p.x, p.z)) + 0.12
+		ray(a, p, 0.21, s.tint, 0.55, 0.3)
+		puff_now(Looks.GLOW, a, 0.7, Color(s.tint, 0.9))
+		puff_now(Looks.GLOW, p, 0.95, Color(1.0, 0.8, 0.45, 0.9))
+		if s.last == Vector3.INF:
+			s.last = p
+			light(p, s.tint, 4.0, 4.5, s.life + 0.1)
+		var d: Vector3 = p - s.last
+		if d.length() > 0.42:
+			var g: Vector3 = (p + s.last) * 0.5
+			scar(BURNT, g, 0.62, 8.0, atan2(d.z, d.x), Color.WHITE, maxf(1.0, d.length() / 0.8))
+			film(FLAME, g, 0.36, 0.55, _rng.randf_range(0.9, 2.0), Color(SOOT, 0.7), P_FIRE)
+			film(FLAME, s.last + spread(0.25, 0.0), 0.22, 0.36, _rng.randf_range(0.8, 1.6), Color(SOOT, 0.7), P_FIRE, 0.06)
+			sparks(g, Vector3.UP * 0.5, 3, 3.6, Color(1.0, 0.78, 0.4))
+			film(PUFF, g + Vector3(0, 0.2, 0), 0.2, 0.55, 1.1, Color(SMOKY, 0.4), P_FIRE, 0.1, Vector3(0, 0.9, 0), FACE, luck() * TAU, 1.0)
+			s.last = p
+	_sweeps = keep
+
+
+# --- blows ---
+
+func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
+	var h := delay(u, 0.7) # a blow lands when the clip says
+	var a := body_of(u, 0.5)
+	var way := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+	var g := land_at(Vector2(b.x, b.z))
+	b = skin_of(t, b, way)
+	var turn := atan2(way.z, way.x)
+	var heavy: bool = u.r >= 0.85
+	match u.kind:
+		"thornblade", "nightthorn":
+			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.62, 0.42, 1.0))
+			_swing(u, 0.42, c, 0.2, true)
+			for i in 2:
+				later(h + i * 0.17, func() -> void:
+					if t != null:
+						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_ROT) if u.team == 0 else P_RED)
+						hurt(t, b, way, 1.4))
+		"rhino", "pack_alpha":
+			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
+			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
+			later(h, func() -> void:
+				scar(GOUGES, g2, 1.0, 10.0, turn + 0.25, Color.WHITE, 1.35)
+				film(DIRT, g2, 0.7, 0.9, 0.75, Color(0.56, 0.46, 0.36, 0.85), P_FIRE)
+				thump(g2, 1.35)
+				film(ARC, b - way * 0.9, 1.7, 2.0, 0.32, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FLAT, -turn) # what stands beside is caught too
+				film(ARC, b - way * 0.6 + Vector3(0, 0.25, 0), 1.2, 1.5, 0.30, Color.WHITE, P_BONE, 0.04, Vector3.ZERO, FLAT, -turn - 0.5)
+				hurt(t, b, way, 3.0)
+				jolt(g2, 0.07))
+		"wolf", "mothling", "ore_beetle":
+			later(h, func() -> void: # two rows of teeth close
+				film(NAILS, b, 0.62, 0.72, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.52, 0.60, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
+				hurt(t, b, way, 1.3, 0.07)
+				if luck() < 0.3:
+					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else Color(1.0, 0.72, 1.6), 1.0, 0.8))
+		_:
+			if u.d.race == "blight" and heavy: # clubs and fists
+				var big: bool = u.r > 1.2
+				_swing(u, h + 0.18, Color(0.60, 0.55, 0.58, 0.3), 0.24)
+				later(h, func() -> void:
+					scar(SLAB if big else CRACKED, g, 1.45 if big else 0.95, 14.0, luck() * TAU)
+					thump(g, 2.0 if big else 1.3)
+					film(DIRT, g, 0.95 if big else 0.6, 1.2 if big else 0.8, 0.9, Color(0.54, 0.45, 0.38, 0.9), P_FIRE)
+					throw_(chips, g, 8 if big else 4, Vector3.UP * 0.8, 4.4, 0.13 if big else 0.09, Color(0.42, 0.36, 0.31))
+					hurt(t, b, (way + Vector3.UP * 0.5).normalized(), 3.0)
+					jolt(g, 0.16 if big else 0.07))
+			else:
+				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": P_BONE}.get(u.d.race, P_BONE)
+				later(h, func() -> void:
+					if u.d.race == "blight":
+						film(NAILS, b, 0.6, 0.7, 0.28, Color.WHITE, c, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.8, 0.8))
+					else:
+						_slash(b, turn + _rng.randf_range(-0.5, 0.5), 0.7, c)
+					hurt(t, b, way, 1.2))
+
+
+## The air behind the real tip of what swings, while the clip swings it.
+func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := false) -> void:
+	if units.tip_of(u.id) != Vector3.INF and _swings.size() < 48:
+		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
+
+
+static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
+	var p := Vector2(a.x - mid.x, a.z - mid.z)
+	var q := Vector2(b.x - mid.x, b.z - mid.z)
+	if p.length() < 0.3 or q.length() < 0.3 or absf(p.angle_to(q)) > 2.6:
+		return a.lerp(b, k)
+	var o := p.rotated(p.angle_to(q) * k).normalized() * lerpf(p.length(), q.length(), k)
+	return Vector3(mid.x + o.x, lerpf(a.y, b.y, k), mid.z + o.y)
+
+
+func _show_swings() -> void:
+	var keep: Array = []
+	for s: Dictionary in _swings:
+		var tip: Vector3 = units.tip_of(s.id)
+		if now >= s.until or tip == Vector3.INF:
+			continue
+		keep.append(s)
+		if s.last != Vector3.INF:
+			var far: float = tip.distance_to(s.last)
+			var fast := far / maxf(now - s.then, 0.005)
+			if fast > 2.5 and far < 3.0:
+				var c := Color(s.tint, s.tint.a * clampf(fast / 9.0, 0.25, 1.0))
+				var mid := body_of(world.unit(s.id), 0.5) if world.unit(s.id) != null else tip
+				var was: Vector3 = s.last
+				var n := clampi(int(far * 7.0), 3, 14)
+				for i in range(1, n + 1): # round the body, for it swings
+					var k := i / float(n)
+					var p := _round(s.last, tip, mid, k)
+					ribbon(LIGHT if s.glows else SWOOSH, was, p, s.wide * (0.5 if s.glows else 1.0), lerpf(s.then, now, k - 1.0 / n), lerpf(s.then, now, k), 0.17, c, 0.0, s.u + far * (k - 1.0 / n), s.u + far * k)
+					was = p
+			s.u += far
+		s.last = tip
+		s.then = now
+	_swings = keep
+
+
+## A cut across a body: a bow of streaks that runs from one side to the other, a little tilted.
+func _slash(b: Vector3, turn: float, r: float, burns: int, tint := Color.WHITE) -> void:
+	film(ARC, b - Vector3(cos(turn), -0.1, sin(turn)) * r * 0.62, r * 1.05, r * 1.25, 0.27, tint, burns, 0.0, Vector3.ZERO, FLAT, -turn)
+
+
+## Who charges drags light, dust and leaves behind.
+func _show_runs(delta: float) -> void:
+	for id: int in _runs.keys():
+		var u: RefCounted = world.unit(id)
+		if u == null or not u.buff("charging"):
+			_runs.erase(id)
+	for u: RefCounted in states._busy:
+		if not u.buffs.has("charging") or not units.by_id.has(u.id):
+			continue
+		var p := body_of(u, 0.45)
+		if _runs.has(u.id) and p.distance_to(_runs[u.id][0]) > 0.02 and p.distance_to(_runs[u.id][0]) < 2.0:
+			var w: Array = _runs[u.id]
+			var c := whose(u.team, Color(0.5, 1.0, 0.6))
+			ribbon(LIGHT, w[0], p, 0.42, w[1], now, 0.36, Color(c, 0.65))
+			ribbon(HAZE, w[0] - Vector3(0, 0.4, 0), p - Vector3(0, 0.4, 0), 0.3, w[1], now, 0.7, Color(EARTH, 0.4), 0.0, w[2], w[2] + p.distance_to(w[0]))
+			if luck() < delta * 24.0:
+				throw_(leaves, p, 1, Vector3.ZERO, 1.6, 0.12, Color(0.42, 0.62, 0.24), 0.0, 0.0, 1.0, 4.0)
+			_runs[u.id] = [p, now, w[2] + p.distance_to(w[0])]
+		else:
+			_runs[u.id] = [p, now, 0.0]
+
+
+# --- deaths ---
+
+## Its last wound, else what came down beside it in this tick: the sim tells of a death before the blow, and only of the one aimed at.
+func _what_killed(e: Dictionary) -> Array:
+	var c: Array = _cause.get(e.id, ["", Vector3.ZERO, -9.0])
+	_cause.erase(e.id)
+	for f: Dictionary in world.events:
+		var how := ""
+		if f.e == "fire":
+			var look := Looks.read(f.w.fx)
+			var way2: Vector2 = (f.to - f.pos).normalized()
+			if look.how == "w":
+				var side: Vector2 = way2.orthogonal() * float(f.w.sweep[0])
+				if Geometry2D.get_closest_point_to_segment(e.pos, f.to - side, f.to + side).distance_to(e.pos) < e.r + 0.7:
+					how = "burn"
+			elif f.t == e.id or (look.how == "i" and f.to.distance_to(e.pos) < 1.6 + e.r):
+				how = {"i": "blast", "b": "burn", "m": "cut", "l": "burn"}.get(look.how, "")
+			if how != "":
+				return [how, Vector3(way2.x, 0, way2.y), now]
+		elif f.e == "land" and f.pos.distance_to(e.pos) < e.r + 1.2 and Shots.of("", f.fx).hit in ["shell", "missile", "pod"]:
+			return ["blast", Vector3(e.pos.x - f.pos.x, 0.0, e.pos.y - f.pos.y).normalized(), now]
+	return c
+
+
+func _on_die(e: Dictionary) -> void:
+	var c: Array = _what_killed(e)
+	var d: Dictionary = world.Defs.UNITS[e.kind]
+	if d.has("ghost") or states.mirages.has(e.id) or not sees(e.pos):
+		super(e)
+		return
+	_beams.erase(e.id)
+	var how: String = c[0] if now - float(c[2]) < 1.0 else ""
+	var way: Vector3 = c[1] if how != "" else Vector3.ZERO
+	var g := land_at(e.pos)
+	var r: float = e.r
+	if e.structure:
+		_collapse(g, r, d.race)
+		return
+	var at := g + Vector3(0, (Units.FLY if e.air else 0.0) + r * 0.8, 0)
+	if e.air:
+		var down := Units.falls(d.art)
+		thump(g, 0.8 + r, down)
+		_dust(g, 7, 0.7 + r, down)
+		scar(CRACKED, g, r * 1.1, 9.0, luck() * TAU, Color.WHITE, 1.0, 0.0, down)
+	match d.race:
+		"beasts", "blight":
+			if how == "burn":
+				_die_burnt(at, g, r)
+			else:
+				_die_wet(at, g, r, way, how, RED if d.race == "beasts" else ICHOR, d.race == "blight")
+		"plants":
+			_die_wood(at, g, r, way, how)
+		_:
+			if "mech" in d.attrs:
+				_die_iron(at, g, r, way, e.air)
+			else:
+				_die_mail(at, g, r, way, how)
+	if how == "burn":
+		for i in 1 + int(r * 2.0):
+			film(FLAME, g + spread(r * 0.6, 0.0), 0.28 + 0.12 * r, 0.42 + 0.2 * r, _rng.randf_range(1.2, 2.2), Color(SOOT, 0.85), P_FIRE, i * 0.08)
+		film(PUFF, g + Vector3(0, 0.4, 0), 0.3, 0.8 + 0.4 * r, 1.8, Color(SOOT, 0.55), P_FIRE, 0.1, Vector3(0.2, 1.1, 0), FACE, luck() * TAU, 0.8)
+		scar(SCORCHED, g, 0.6 + 0.6 * r, 10.0, luck() * TAU)
+
+
+## A man in armour: plates, a strap, little blood.
+func _die_mail(at: Vector3, g: Vector3, r: float, way: Vector3, how: String) -> void:
+	var blown := how == "blast"
+	sparks(at, way, 5, 3.6, Color(1.0, 0.8, 0.5))
+	film(SPLASH, at, 0.25, 0.62, 0.55, Color(RED, 0.92), LIQUID, 0.0, way * 1.8 + Vector3(0, 0.5, 0), FACE, luck() * TAU, 2.5, 2.0)
+	throw_(shards, at, 6 if blown else 3, way * (1.0 if blown else 0.5), 4.4 if blown else 2.6, 0.12, Color(0.48, 0.49, 0.53))
+	throw_(splints, at, 3 if blown else 1, way * 0.6, 3.0, 0.07, Color(0.42, 0.29, 0.18), 0.0, 0.0, 1.8)
+	film(PUFF, g + Vector3(0, 0.2, 0), 0.25, 0.65 + r * 0.3, 0.9, Color(EARTH, 0.5), P_FIRE, 0.12, Vector3(0, 0.4, 0), FACE, luck() * TAU)
+	scar(BLOOD, land_at(Vector2(g.x, g.z) + Vector2(way.x, way.z) * 0.4), 0.38 + 0.2 * r, 9.0, luck() * TAU, Color(1, 1, 1, 0.85), 1.0, 0.8, 0.25)
+
+
+## A machine: it bursts, burns on and smokes, its plates fly and land hot.
+func _die_iron(at: Vector3, g: Vector3, r: float, way: Vector3, air: bool) -> void:
+	fireball(at, 0.75 + r * 0.95, 0.0, way * 0.5)
+	later(0.16, func() -> void: fireball(at + spread(r * 0.7, r * 0.5), 0.5 + r * 0.45))
+	throw_(shards, at, int(6 + 7 * r), way * 0.4 + Vector3.UP * 0.3, 4.8, 0.13 + r * 0.07, Color(0.40, 0.41, 0.45), 0.55)
+	throw_(splints, at, int(2 + 2 * r), Vector3.UP * 0.3, 4.2, 0.10, Color(0.70, 0.54, 0.26), 0.4, 0.0, 1.5)
+	for i in 2 + int(r): # some of them drag smoke through the air
+		_burning_piece(at, g.y, 4.4 + r)
+	var wait := 0.1 if not air else Units.falls("skyhawk")
+	for i in 2 + int(r * 2.0):
+		film(FLAME, g + spread(r * 0.7, 0.0), 0.35 + 0.15 * r, 0.5 + 0.25 * r, _rng.randf_range(1.8, 3.2), Color(SOOT, 0.9), P_FIRE, wait + 0.25 + i * 0.1)
+	for i in 4: # a column that stands a while
+		film(PUFF + i % 2, g + Vector3(0, 0.6, 0) + spread(r * 0.3, 0.2), 0.35 + 0.2 * r, 0.9 + 0.55 * r, 2.4, Color(SOOT, 0.62), P_FIRE, wait + 0.3 + i * 0.42, Vector3(0.35, 1.35, 0), FACE, luck() * TAU, 0.5)
+	scar(SCORCHED, g, 0.8 + r * 0.9, 16.0, luck() * TAU, Color.WHITE, 1.0, 0.0, wait)
+	jolt(g, 0.12 + 0.06 * r)
+
+
+func _burning_piece(at: Vector3, floor_y: float, force: float) -> void:
+	var v := spread(force * 0.75, 0.0) + Vector3(0, force * _rng.randf_range(0.8, 1.25), 0)
+	var lasts := (v.y + sqrt(v.y * v.y + 28.0 * maxf(0.1, at.y - floor_y))) / 14.0
+	bit(shards, at, v, 0.18, floor_y, lasts + 1.6, Color(0.30, 0.28, 0.28), 1.0, 1.0)
+	var was := at
+	var n := 9
+	for i in range(1, n + 1):
+		var s := lasts * i / n
+		var p := at + v * s - Vector3(0, 7.0 * s * s, 0)
+		ribbon(HAZE, was, p, 0.11, now + s - lasts / n, now + s, 0.9, Color(0.42, 0.39, 0.38, 0.6), 1.0, i * 0.5, i * 0.5 + 0.5, 0.2)
+		was = p
+
+
+func _die_wet(at: Vector3, g: Vector3, r: float, way: Vector3, how: String, tint: Color, rots: bool) -> void:
+	var n := 0.55 + r * 0.95
+	var pale := Color(0.86, 0.78, 0.60) if not rots else Color(0.52, 0.55, 0.36)
+	film(GUSH, at - Vector3(0, r * 0.3, 0), n * 0.65, n * 1.1, 0.6 + 0.12 * r, Color(tint, 0.96), LIQUID, 0.0, way * 1.2)
+	film(SPLASH, at, n * 0.5, n * 1.0, 0.55 + 0.1 * r, Color(tint, 0.95), LIQUID, 0.03, way * 2.0 + Vector3(0, 0.6, 0), FACE, luck() * TAU, 2.0, 2.0)
+	if how == "cut": # it goes where the blade went
+		for i in 3:
+			film(SPLASH, at + way * 0.3 * i, 0.22, 0.6, 0.5, Color(tint, 0.95), LIQUID, i * 0.03, way * (2.4 + i) + Vector3(0, 0.9, 0), FACE, luck() * TAU, 1.6, 6.0)
+	throw_(chips, at, int(3 + 5 * r) * (2 if how == "blast" else 1), way * 0.6, 3.4 if how != "blast" else 5.0, 0.09 + r * 0.045, tint.lerp(Color(0.62, 0.30, 0.24), 0.4))
+	throw_(splints, at, int(2 + 3 * r), way * 0.5, 3.2, 0.07 + r * 0.04, pale, 0.0, 0.0, 1.7)
+	var stain := Color.WHITE if not rots else Color(1.0, 0.72, 1.6)
+	scar(BLOOD, land_at(Vector2(g.x, g.z) + Vector2(way.x, way.z) * 0.25), n * 0.95, 13.0, luck() * TAU, stain, 1.0, 0.9, 0.12)
+	if rots: # what held it together goes up as gas
+		film(PUFF, at, n * 0.5, n * 1.15, 1.5, Color(0.46, 0.36, 0.56, 0.5), P_ROT, 0.05, Vector3(0.1, 0.9, 0), FACE, luck() * TAU, 0.9)
+		film(WISP, at, n * 0.5, n * 1.1, 0.6, tint, P_ROT, 0.0, Vector3(0, 0.7, 0), FACE, luck() * TAU)
+
+
+func _die_wood(at: Vector3, g: Vector3, r: float, way: Vector3, how: String) -> void:
+	var n := 0.6 + r * 0.9
+	glimmer(at, n, P_GOLD if how != "burn" else P_FIRE, SAP)
+	throw_(splints, at, int(5 + 7 * r) * (2 if how == "blast" else 1), way * 0.5, 3.6, 0.11 + r * 0.05, Color(0.50, 0.35, 0.19), 0.0, 0.0, 1.7)
+	throw_(leaves, at, int(9 + 11 * r), way * 0.2 + Vector3.UP * 0.3, 2.8, 0.15, Color(0.36, 0.56, 0.19) if how != "burn" else Color(0.45, 0.24, 0.10), 0.0 if how != "burn" else 0.5, 0.0, 1.0, 3.6)
+	film(PUFF, at, n * 0.4, n * 0.95, 1.1, Color(0.62, 0.58, 0.38, 0.45), P_GOLD, 0.05, Vector3(0, 0.6, 0), FACE, luck() * TAU)
+	scar(LITTER, g, n * 1.05, 13.0, luck() * TAU, Color(0.62, 0.78, 0.40), 1.0, 0.1, 0.5)
+
+
+func _collapse(g: Vector3, r: float, race: String) -> void:
+	var wood := race == "plants"
+	var wet := race == "beasts"
+	var dust := Color(0.66, 0.62, 0.58) if race == "humans" else EARTH
+	for i in 5:
+		var at := g + spread(r * 0.75, r * 0.8) + Vector3(0, 0.4, 0)
+		var w := i * 0.15
+		if wet:
+			gore(at, r * 0.45, RED, w)
+		elif wood:
+			glimmer(at, r * 0.5, P_GOLD, SAP, w)
+		else:
+			fireball(at, r * 0.42, w)
+		throw_(splints if wood else (chips if wet or race == "blight" else shards), at, 6, Vector3.UP * 0.4, 5.0, 0.15 + r * 0.05, Color(0.5, 0.36, 0.2) if wood else Color(0.42, 0.40, 0.40), 0.35 if race == "humans" else 0.0, w, 1.4)
+	if race == "humans" or race == "blight":
+		fireball(g + Vector3(0, 0.8, 0), r * 1.05, 0.78)
+	throw_(chips, g + Vector3(0, 0.8, 0), 22, Vector3.UP * 0.5, 5.0, 0.17 + r * 0.05, dust * 0.65, 0.0, 0.78)
+	film(RING, g + Vector3(0, 0.15, 0), r * 1.2, r * 2.0, 1.3, Color(dust, 0.8), P_FIRE, 0.78, Vector3.ZERO, FLAT, luck() * TAU)
+	for i in 9:
+		var a := TAU * i / 9.0
+		film(PUFF + i % 2, g + Vector3(cos(a), 0.3, sin(a)) * r * 0.6, r * 0.35, r * 0.85, _rng.randf_range(1.6, 2.6), Color(dust, 0.62), P_FIRE, 0.78 + luck() * 0.15, Vector3(cos(a), 0.45, sin(a)) * r * 0.9, FACE, luck() * TAU, 1.6)
+	scar(SLAB, g, r * 1.35, 24.0, luck() * TAU, Color.WHITE, 1.0, 0.0, 0.8)
+	scar(SCORCHED, g, r * 1.3, 20.0, luck() * TAU, Color(1, 1, 1, 0.8), 1.0, 0.0, 0.8)
+	jolt(g, 0.18 + r * 0.06, 0.78)
+
+
+## Burnt: hardly any blood, it falls to coals and ash.
+func _die_burnt(at: Vector3, g: Vector3, r: float) -> void:
+	var n := 0.5 + r * 0.8
+	film(BOOM + _rng.randi() % 2, at, n * 0.6, n * 0.95, 0.6, Color(SOOT, 0.85), P_FIRE, 0.0, Vector3(0, 0.9, 0), FACE, luck() * TAU)
+	throw_(chips, at, int(5 + 7 * r), Vector3.UP * 0.3, 2.2, 0.09 + r * 0.04, Color(0.13, 0.11, 0.10), 0.9)
+	for i in some(9 + 8 * r): # glowing flakes go up with the heat
+		puff(Looks.SPARK, at + spread(r, r), Vector3(0.4, 1.6, 0) + spread(0.7, 1.4), 0.03, 0.012, _rng.randf_range(0.7, 1.6), Color(1.0, 0.55, 0.2), -1.0, 0.6, 0.0, 0.3, luck() * 0.5)
+	scar(ASH, g, n * 1.1, 14.0, luck() * TAU, Color(0.42, 0.40, 0.40, 0.9), 1.0, 0.0, 0.2)
+
+
+# --- a frame ---
+
+## A shield shows where it is struck, not all of it.
+func skin_now(kind: int, at: Vector3, size: Vector3, tint: Color, age := 0.0) -> void:
+	if kind != 1:
+		super(kind, at, size, tint, age)
+
+
+## The dashes at the feet stay under what the HD look says by itself.
+func mark_now(shape: int, at: Vector3, r: float, tint: Color, p := 0.0, turn := 0.0) -> void:
+	super(shape, at, r, tint * Color(1, 1, 1, 0.12) if shape == Looks.HASTE else tint, p, turn)
+
+
+func _show_ripples() -> void:
+	var keep: Array = []
+	for o: Dictionary in _ripples:
+		var k: float = (now - o.born) / 0.5
+		var u: RefCounted = world.unit(o.id)
+		if k >= 1.0 or u == null or not units.by_id.has(o.id):
+			continue
+		keep.append(o)
+		if k >= 0.0:
+			var tall: float = units.tall(u)
+			var wide: float = u.r * 1.25 + 0.17
+			shells.put(Transform3D(Basis.from_scale(Vector3(wide, tall * 0.66 + 0.05, wide)), units.by_id[o.id].n.position + Vector3(0, tall * 0.45, 0)), Color(k, 6, o.turn, 1), o.tint)
+	_ripples = keep
+
+
+func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
+	world = w
+	var due := _todo
+	_todo = [] # what is done now may ask for more
+	for t: Array in due:
+		if now + delta >= t[0]:
+			t[1].call()
+		else:
+			_todo.append(t)
+	super(w, part, all, delta)
+
+
+func _show_falls() -> void: # after the pools of a frame were emptied, before they are shown
+	_show_ripples()
+	_show_sweeps()
+	_show_swings()
+	_show_runs(get_process_delta_time())
+	super()
+
+
+func count() -> Dictionary:
+	var c := super()
+	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size()})
+	return c
