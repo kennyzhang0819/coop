@@ -3,7 +3,7 @@ extends RefCounted
 ##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
 ## See docs/art-maps.md.
 
-const Kept := preload("res://view/cache3d.gd")
+const Cache := preload("res://view/cache3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Land := preload("res://view/hd/land.gd")
 const Builder := preload("res://view/hd/builder.gd")
@@ -58,9 +58,9 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 		for k: String in src:
 			look[k] = _value(k, src[k])
 	look["map"] = map
-	look["painted"] = true # see Quality.apply
 	if not plan.has("sunk"): # worked out here, so that nobody who opens a map can forget it
 		look["sunk"] = MapLooks.sunk({"sunk": MapLooks.ALL[name].get("sunk", []) if MapLooks.ALL.has(name) else []}, map)
+	look["painted"] = true # see Quality.apply
 	look["pads"] = (map.starts + map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	if not look.has("rails"):
 		look["rails"] = map.get("tracks", []).map(func(t: Array) -> float: return float(t[0][1]))
@@ -107,13 +107,13 @@ func _steps() -> void:
 	land = Land.new(ground, solid, look, theme)
 	builder = Builder.new(land, theme, int(look.seed))
 	var fresh := [false]
-	var kept := Kept.keep("hd", built_from(solid.key), func() -> Dictionary:
+	var kept := Cache.keep("hd", built_from(solid.key), func() -> Dictionary:
 		fresh[0] = true
 		_build()
-		return {"land": Kept.state(land), "builder": Kept.state(builder, ["theme"])})
+		return {"land": Cache.state(land), "builder": Cache.state(builder, ["theme"])})
 	if not fresh[0]:
-		Kept.restore(land, kept.land)
-		Kept.restore(builder, kept.builder)
+		Cache.restore(land, kept.land)
+		Cache.restore(builder, kept.builder)
 	t = _note("build", t)
 	land.build_hd()
 	node.add_child(land.node)
@@ -138,7 +138,7 @@ func _steps() -> void:
 func built_from(key: String, own: Array[String] = []) -> Array:
 	var out: Array = [key, ground.key, map, look, theme, Kit.smooth, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
 	for dir: String in ["res://view/hd/"] + own:
-		out.append_array(Kept.files(dir, [".gd"]))
+		out.append_array(Cache.files(dir, [".gd"]))
 	for name: String in Kit.sets_of(var_to_str([theme, look])):
 		out.append(Kit.DIR + name + ".glb")
 	return out

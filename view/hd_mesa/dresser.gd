@@ -3,7 +3,6 @@ extends "res://view/hd/dresser.gd"
 ## stands in it, stairs, and all pieces of a region in one mesh. Art: art3d/hd/mesa/, written by tools/hd_mesa/build.py.
 ## See docs/art-maps.md, The mesa.
 
-const Cache := preload("res://view/cache3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Strata := preload("res://view/hd_mesa/land.gd")
@@ -15,6 +14,7 @@ const SETS: Array[String] = ["cliffs", "ledges", "stones", "walls", "temple", "b
 var fires: Array = []
 
 var _yard: ShaderMaterial
+var _tinted: ImageTexture
 
 
 func _steps() -> void:
@@ -86,6 +86,7 @@ func _show_land(meshes: Dictionary) -> void:
 	m.set_shader_parameter("bump", bump)
 	for i in 3:
 		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(land.weights[i]))
+	m.set_shader_parameter("tints", _tints())
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
 	m.set_shader_parameter("calm", look.calm)
@@ -98,6 +99,22 @@ func _show_land(meshes: Dictionary) -> void:
 		i.name = "land_%d_%d" % [key.x, key.y]
 		i.layers = 2
 		node.add_child(i)
+
+
+## A texel four cells, half of it no change: what the plan's `tints` lay over parts of the map, [x, y, radius, colour].
+func _tints() -> ImageTexture:
+	if _tinted == null:
+		var size := Vector2(ground.w, ground.h) * Ground.STEP
+		var i := Image.create(ceili(size.x / 4.0), ceili(size.y / 4.0), false, Image.FORMAT_RGB8)
+		for y in i.get_height():
+			for x in i.get_width():
+				var p := Vector2(x + 0.5, y + 0.5) * 4.0 - Vector2.ONE * Ground.PAD
+				var c := Color.WHITE
+				for q: Array in look.get("tints", []):
+					c = c.lerp(Color(q[3]), 1.0 - smoothstep(q[2] * 0.3, float(q[2]), p.distance_to(Vector2(q[0], q[1]))))
+				i.set_pixel(x, y, Color(c.r * 0.5, c.g * 0.5, c.b * 0.5) if look.has("tints") else Color(0.5, 0.5, 0.5))
+		_tinted = ImageTexture.create_from_image(i)
+	return _tinted
 
 
 func _show_pieces(stood: Dictionary) -> void:
@@ -114,6 +131,8 @@ func _show_pieces(stood: Dictionary) -> void:
 			m.set_shader_parameter("stains", Kit.texture("mesa/ground_red"))
 			m.set_shader_parameter("calm", look.calm)
 			m.set_shader_parameter("heights", heights)
+			m.set_shader_parameter("tints", _tints())
+			m.set_shader_parameter("bury", float(s in ["mesa/cliffs", "mesa/ledges"]))
 			m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 			m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
 			m.set_shader_parameter("cloth", float(s == "mesa/cloth"))

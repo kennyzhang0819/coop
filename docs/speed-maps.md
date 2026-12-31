@@ -45,7 +45,7 @@ The sim needed nothing: a tick costs the same on 176x160 as on 132x108. `tools/s
 
 ## The detailed land (`hd=1`)
 
-`Dresser` keeps what it built: `_build()` is the slow part and may make numbers and meshes only, no nodes or materials; `Kept.state(land)` and `Kept.state(builder)` hold it (`Kept` is `view/cache3d.gd`). A dresser of its own does the same and names its folder and pieces in `built_from`. **What `_build` draws on and `built_from` does not name comes back old.**
+`Dresser` keeps what it built: `_build()` is the slow part and may make numbers and meshes only, no nodes or materials; `Cache.state(land)` and `Cache.state(builder)` hold it (`Cache` comes with the parent: a second one in a child does not parse). A dresser of its own does the same and names its folder and pieces in `built_from`. **What `_build` draws on and `built_from` does not name comes back old.**
 
 | opening, headless on the cloud machine | first time | after |
 | --- | --- | --- |
