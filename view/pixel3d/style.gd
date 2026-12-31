@@ -26,6 +26,7 @@ static func dress(board: Node3D, look: Dictionary) -> void:
 	var cam := _camera(board, func() -> Cam3: return Cam.new(), true)
 	board.fx = Fx.new(g, units, cam)
 	board.land.add_child(board.fx)
+	units.extra.append(func(b: RefCounted) -> void: land.draw(b, cam.target, cam.wide() * 20.0, Time.get_ticks_msec() / 1000.0))
 	board.fogged = land.materials + units.materials + board.fx.materials
 	board.land.add_child(mood)
 	mood.start(land, cam)

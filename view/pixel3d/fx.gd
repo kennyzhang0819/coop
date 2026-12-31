@@ -30,6 +30,13 @@ func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 	units.thud = _thud
 
 
+## Out of a chimney.
+func smoke(at: Vector3, much: float) -> void:
+	puff(Looks.SMOKE, at + spread(0.15, 0.1), Vector3(0.7, 1.5, -0.1) + spread(0.2, 0.3), 0.25 + much * 0.12, 0.9 + much * 0.4, 2.6 + much * 0.5, Color(0.36, 0.33, 0.36, 0.7), -0.1, 0.25, 0.3)
+	if luck() < 0.15:
+		puff(Looks.SPARK, at, Vector3(0.5, 2.2, 0) + spread(0.7, 0.8), 0.04, 0.03, 1.2, Looks.tone("fire"), 0.4, 0.3, 0, 0.3)
+
+
 ## Where the grid of texels stands on the screen.
 func grid(px: float, at: Vector2) -> void:
 	for p: Pool in _pools():

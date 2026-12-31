@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """All sprites of the pixel look in one texture: python3 tools/pixel3d/atlas.py  (about a minute; needs numpy and Pillow)
-Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/fx and props.py. Never edit those.
+Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/views, art/fx and props.py. Never edit those.
 color: alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour. normal: x, y, and 255 where it glows or 102 where it is dyed in the owner's colour."""
 import json, os, sys
 from multiprocessing import Pool
@@ -10,7 +10,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
-import props
+import landmarks, props
 
 WIDE = 4096
 FX = """boom_s boom_m boom_l muzzle_s muzzle_l shot shot_beasts shot_beasts_air shot_humans_air shot_humans_new shot_plants shot_plants_air
@@ -86,7 +86,7 @@ def glow(rgba):
     top, low = c.max(-1), c.min(-1)
     clean = (top - low) / np.maximum(top, 0.01)
     cold = (c[..., 2] > 0.85) & (c[..., 1] > 0.6) & (clean > 0.25)
-    hot = (c[..., 0] > 0.95) & (clean > 0.6) & (c[..., 1] > 0.35)
+    hot = (c[..., 0] > 0.93) & (clean > 0.6) & (c[..., 1] > 0.35)
     return np.where(cold | hot, 1.0, 0.0)
 
 
@@ -150,12 +150,17 @@ def main():
             if s == 1.0 and len(sizes[k]) > 1 and k not in drawn:
                 continue
             jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, "dyed" if k in dyed else "body"))
+    views = json.load(open(f"{ROOT}/art/views/index.json")) if os.path.exists(f"{ROOT}/art/views/index.json") else {}
+    for k, vs in views.items():  # docs/art-views.md
+        for v, i in vs.items():
+            jobs.append((f"{k}/{v}*1", f"{ROOT}/art/views/{k}_{v}.png", i["cell"], 1, 1.0, "dyed" if k in dyed else "body"))
     for f in FX:
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
-    for name, frames in props.all_props().items():
-        made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom"), c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
+    big = landmarks.landmarks()
+    for name, frames in (props.all_props() | big).items():
+        made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom") or name in big, c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
 
     seen, order = {}, []
     for name, frames in made.items():

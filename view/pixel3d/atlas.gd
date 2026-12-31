@@ -5,7 +5,6 @@ extends RefCounted
 const DIR := "res://art3d/pixel3d/"
 static var sheets := {}
 static var info := {} # art/kinds.json
-static var views := {} # kind -> view -> what kinds.json says of a sheet: art/views.json, read by atlas.py too
 static var fx := {} # art/fx.json
 static var color: ImageTexture
 static var normal: ImageTexture
@@ -22,8 +21,6 @@ static func open() -> void:
 				f[i] = float(f[i])
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://art/kinds.json"))
 	fx = JSON.parse_string(FileAccess.get_file_as_string("res://art/fx.json"))
-	if FileAccess.file_exists("res://art/views.json"):
-		views = JSON.parse_string(FileAccess.get_file_as_string("res://art/views.json"))
 	color = ImageTexture.create_from_image(image("color"))
 	normal = ImageTexture.create_from_image(image("normal"))
 

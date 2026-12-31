@@ -3,11 +3,15 @@ extends Node3D
 
 const Units := preload("res://view/pixel3d/units.gd")
 const MOODS := {
-	"trains": {"sun": Color("ffc487"), "power": 2.0, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("7a78a8"), "ambient_power": 0.95, "lamps": Color("ffb45a")},
-	"nights": {"sun": Color("b9d4ff"), "power": 1.7, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85, "lamps": Color("ffc070")},
-	"bell": {"sun": Color("ffe0a6"), "power": 1.35, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7f72ac"), "ambient_power": 0.78, "lamps": Color("ffb45a")},
+	"trains": {"sun": Color("ffc487"), "power": 2.0, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("7a78a8"), "ambient_power": 0.95},
+	"nights": {"sun": Color("b9d4ff"), "power": 1.7, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85},
+	# dusk over the works, a night with the moon behind clouds, the last hour of sun
+	"foundry": {"sun": Color("ff9a5c"), "power": 1.9, "way": Vector3(-0.86, 0.52, 0.30), "ambient": Color("66699c"), "ambient_power": 0.95, "haze": Color("6a4a5a"), "thick": 0.26, "weather": "embers"},
+	"moor": {"sun": Color("a9c4ff"), "power": 1.35, "way": Vector3(-0.66, 0.80, 0.22), "ambient": Color("5a7ba6"), "ambient_power": 0.80, "haze": Color("5a7a94"), "thick": 0.34, "weather": "motes", "mist": Color("8fb0c4")},
+	"mesa": {"sun": Color("ffc070"), "power": 1.55, "way": Vector3(-0.86, 0.55, 0.32), "ambient": Color("8478b8"), "ambient_power": 0.85, "haze": Color("e0a070"), "thick": 0.22, "weather": "sand"},
+	"bell": {"sun": Color("ffe0a6"), "power": 1.35, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7f72ac"), "ambient_power": 0.78},
 }
-const LAMPS := 10 # lit at once, the nearest to where one looks
+const LAMPS := 14 # lit at once, the nearest to where one looks
 
 var soft := true # depth of field
 var cam: Camera3D
@@ -18,10 +22,18 @@ var _look: Dictionary
 var _mood: Dictionary
 var _lens := CameraAttributesPractical.new()
 var _lamps: Array[OmniLight3D] = []
-var _places: Array[Vector3] = []
+var _places: Array = []
 var _told := Vector2.ZERO
 var _t := 0.0
 var _near := Vector2.INF
+var _land: RefCounted
+var _air: ShaderMaterial
+
+const WEATHER := { # way, wander, colours, texels, whether it blinks, brightness, how many, how high
+	"embers": [Vector3(0.7, 0.9, -0.1), 0.7, Color("ff9a30"), Color("ff5a18"), Vector2(1.4, 1.4), 1.0, 1.5, 130, 8.0],
+	"motes": [Vector3(0.10, 0.05, 0.02), 1.4, Color("bfe8a0"), Color("90e8d8"), Vector2(1.2, 1.2), 1.0, 1.4, 120, 3.0],
+	"sand": [Vector3(3.6, -0.15, 0.7), 0.5, Color("f0c890"), Color("d8a068"), Vector2(3.4, 1.0), 0.0, 0.85, 200, 5.0],
+}
 
 
 func _init(b: Node3D, look: Dictionary) -> void:
@@ -33,6 +45,8 @@ func _init(b: Node3D, look: Dictionary) -> void:
 func start(land: RefCounted, c: Camera3D) -> void:
 	cam = c
 	_places = land.lamps
+	_land = land
+	_weather()
 	var sun := DirectionalLight3D.new()
 	sun.light_color = _mood.sun
 	sun.light_energy = _mood.power
@@ -46,8 +60,6 @@ func start(land: RefCounted, c: Camera3D) -> void:
 	sun.look_at_from_position(_mood.way, Vector3.ZERO)
 	for i in mini(LAMPS, _places.size()):
 		var o := OmniLight3D.new()
-		o.light_color = _mood.lamps
-		o.omni_range = 4.6
 		add_child(o)
 		_lamps.append(o)
 	env.background_mode = Environment.BG_COLOR
@@ -71,6 +83,48 @@ func start(land: RefCounted, c: Camera3D) -> void:
 	cam.attributes = _lens
 	for m: ShaderMaterial in board.fogged:
 		m.set_shader_parameter("pix_sun", _mood.way.normalized())
+
+
+func _weather() -> void:
+	if WEATHER.has(_mood.get("weather", "")):
+		var w: Array = WEATHER[_mood.weather]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = QuadMesh.new()
+		mm.instance_count = w[7]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		for i in mm.instance_count:
+			mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+		_air = ShaderMaterial.new()
+		_air.shader = load("res://view/pixel3d/weather.gdshader")
+		for q: Array in [["way", w[0]], ["wander", w[1]], ["col_a", w[2]], ["col_b", w[3]], ["size", w[4]], ["blinks", w[5]], ["bright", w[6]], ["box", Vector3(44, w[8], 40)]]:
+			_air.set_shader_parameter(q[0], q[1])
+		_add(mm, _air)
+	if _mood.has("mist"):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://view/pixel3d/mist.gdshader")
+		m.set_shader_parameter("tone", _mood.mist)
+		m.render_priority = 4
+		var p := PlaneMesh.new()
+		p.size = Vector2(board.ground.size) + Vector2.ONE * 24.0
+		var i := MeshInstance3D.new()
+		i.mesh = p
+		i.material_override = m
+		i.position = Vector3(board.ground.size.x / 2.0, 0.45, board.ground.size.y / 2.0)
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(i)
+		board.fogged.append(m)
+
+
+func _add(mm: MultiMesh, m: ShaderMaterial) -> void:
+	var i := MultiMeshInstance3D.new()
+	i.multimesh = mm
+	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.custom_aabb = AABB(Vector3(-60, -20, -60), Vector3(420, 80, 420))
+	add_child(i)
 
 
 ## The camera's angle to every shader, and the lens to what one looks at.
@@ -112,11 +166,18 @@ func frame(delta: float) -> void:
 	var px: float = maxf(1.0, cam.texel())
 	var at: Vector2 = cam.unproject_position(Vector3(floorf(cam.target.x), cam.height, floorf(cam.target.y)))
 	board.fx.grid(px, Vector2(fposmod(at.x, px), fposmod(at.y, px)))
+	if _air != null:
+		_air.set_shader_parameter("middle", Vector3(cam.target.x, cam.height, cam.target.y))
+	for s: Dictionary in _land.smokes:
+		if absf(s.p.x - cam.target.x) < 24.0 and absf(s.p.z - cam.target.y) < 26.0 and board.fx.luck() < delta * 3.5 * s.n:
+			board.fx.smoke(s.p, s.n)
 	if cam.target.distance_to(_near) > 2.0:
 		_near = cam.target
-		_places.sort_custom(func(a: Vector3, b: Vector3) -> bool: return Vector2(a.x, a.z).distance_squared_to(_near) < Vector2(b.x, b.z).distance_squared_to(_near))
+		_places.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Vector2(a.p.x, a.p.z).distance_squared_to(_near) / (a.r * a.e) < Vector2(b.p.x, b.p.z).distance_squared_to(_near) / (b.r * b.e))
 		for i in _lamps.size():
-			_lamps[i].position = _places[i]
+			_lamps[i].position = _places[i].p
+			_lamps[i].light_color = _places[i].c
+			_lamps[i].omni_range = _places[i].r
 	for i in _lamps.size():
 		var p := _lamps[i].position
-		_lamps[i].light_energy = 1.9 + 0.15 * sin(floorf(_t * 9.0) * 1.7 + p.x) - (0.9 if fposmod(sin(floorf(_t * 11.0) * 3.1 + p.x * 7.0) * 43.7, 1.0) < 0.012 else 0.0)
+		_lamps[i].light_energy = _places[i].e * (1.0 + 0.08 * sin(floorf(_t * 9.0) * 1.7 + p.x) - (0.5 if fposmod(sin(floorf(_t * 11.0) * 3.1 + p.x * 7.0) * 43.7, 1.0) < 0.012 else 0.0))

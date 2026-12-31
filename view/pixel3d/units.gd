@@ -5,6 +5,7 @@ extends Node3D
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Batch := preload("res://view/pixel3d/batch.gd")
 const Ground := preload("res://view/ground.gd")
+const Views := preload("res://view/pixel3d/views.gd")
 const Defs := preload("res://sim/defs.gd")
 const Units := preload("res://view/units3d.gd")
 const Unit := preload("res://sim/unit.gd")
@@ -14,7 +15,6 @@ const LOOKS := {"stasis": 4.0, "mirage": 5.0}
 const MANY := 3072
 const T := 1.0 / 24.0
 const FLY := Units.FLY
-const CLIPS: Array[String] = ["idle", "walk", "wind", "hit", "rest", "hold", "loop", "cast", "run"]
 
 var ground: Ground
 var tone := 1.0
@@ -31,7 +31,7 @@ var ghost := {} # a building that is being placed: {d, at, ok}
 var extra: Array = [] # calls that put more into the batch: eggs, larvae, pods
 var thud := Callable() # called when somebody big hits the ground: (place, radius)
 
-static var _clips := {}
+static var _kinds := {} # sheet and form -> foot and height of who shows his side
 var _mm := Batch.empty(MANY)
 var _fallen: Array[Dictionary] = []
 var _tick := 0
@@ -84,7 +84,7 @@ func _one(u: Unit, part: float, delta: float) -> void:
 		if not o.is_empty():
 			o.n.free()
 		o = {"n": Node3D.new(), "u": u, "owner": u.owner, "art": u.d.art, "gone": u.d.has("resource") or u.d.has("ghost"), "changed": false, "play": null, "sprite": null, "shown": true, "meshes": [],
-			"left": cos(u.face) < 0.0, "way": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "done": -99.0, "pack": false, "hp": u.hp, "ouch": -99.0, "cd": INF, "ready": 0.0, "f": null, "view": "", "cast": -1}
+			"left": cos(u.face) < 0.0, "way": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "done": -99.0, "pack": false, "hp": u.hp, "ouch": -99.0, "cd": INF, "ready": 0.0, "f": null, "view": "", "turn": 0}
 		by_id[u.id] = o
 		if u.d.has("resource"):
 			var fs: Array = Atlas.sheets["prop/ore" if u.d.resource == "ore" else "prop/vent"]
@@ -115,17 +115,19 @@ func _one(u: Unit, part: float, delta: float) -> void:
 	o.hp = u.hp
 
 
-## To which side he looks, and whether away from us or towards us where there is a drawing of that.
+## To which side he looks, and his sheet for the way he faces.
 func _face(o: Dictionary, u: Unit) -> void:
 	var c := cos(u.face)
 	if absf(c) > 0.12:
 		o.left = c < 0.0
-	var s := sin(u.face)
-	if o.views.is_empty():
-		return
-	var edge := 0.62 if o.view == "" else 0.48 # holds on to the one it shows
-	var view := "" if absf(s) < edge else ("back" if s < 0.0 else "front")
-	o.view = view if view == "" or o.views.has(view) else ""
+	var v := Views.pick(u.d.art, u.face, o.view)
+	if v != o.view:
+		o.view = v
+		var sheet := Views.sheet(u.d.art, u.d.scale, v)
+		o.frames = Atlas.sheets[sheet]
+		o.clips = Views.clips(u.d.art, u.d.pre, v)
+		o.foot = Views.foot(sheet, u.d.pre, u.d.art, v)
+	o.turn = Views.turn(o.clips, u.face)
 
 
 func height_of(_o: Dictionary, u: Unit, tick: float) -> float:
@@ -160,11 +162,7 @@ func tip_of(id: int) -> Vector3:
 	if o == null or not o.has("frames"):
 		return Vector3.INF
 	var u: Unit = o.u
-	var i: Dictionary = Atlas.info[u.d.art]
-	var v: Dictionary = o.views.get(o.view, {})
-	var tip: Array = v.get(u.d.pre + "tip", i.get(u.d.pre + "tip", i.tip))
-	if i.has("aims") and u.d.pre == "" and o.view == "":
-		tip = i.aims[clampi(roundi(asin(sin(u.face)) * 6.0 / PI) + 2, 0, 4)]
+	var tip := Views.tip(u.d.art, u.d.pre, o.view, o.turn)
 	var k: float = u.d.scale
 	return o.n.position + Vector3((-1.0 if o.left else 1.0) * float(tip[0]) * T * k, maxf(0.1, (o.foot - float(tip[1]) * k) * T * up), u.r * 0.3)
 
@@ -196,49 +194,22 @@ func _dress(_n: Node, _owner: int) -> void:
 
 # --- which picture ---
 
-## The clips of a kind in one of its forms: name -> for each of five ways to aim [first frame, frames], or nothing.
-static func clips(art: String, pre: String, anims: Dictionary) -> Dictionary:
-	var out := {"set": anims.get("set", []).map(func(v: float) -> int: return int(v))}
-	for name in CLIPS:
-		var ways := []
-		for turn in 5:
-			var c: Array = anims.get(pre + name, anims.get("%s%s@%d" % [pre, name, turn], []))
-			if c.is_empty() and name == "idle":
-				c = anims.idle if anims.has("idle") else Atlas.info[art].anims.idle
-			ways.append(c.map(func(v: float) -> int: return int(v)))
-		out[name] = ways
-	return out
-
-
 func _wear(o: Dictionary, u: Unit) -> void:
 	var sheet := Atlas.sheet(u.d)
 	var key: String = sheet + "|" + u.d.pre
-	if not _clips.has(key):
-		var c := {"": {"clips": clips(u.d.art, u.d.pre, Atlas.info[u.d.art].anims), "frames": Atlas.sheets[sheet]}}
-		var views := {}
-		for v: String in Atlas.views.get(u.d.art, {}):
-			var facts: Dictionary = Atlas.views[u.d.art][v]
-			if facts.anims.has(u.d.pre + "idle") and Atlas.sheets.has(sheet + "@" + v):
-				c[v] = {"clips": clips(u.d.art, u.d.pre, facts.anims), "frames": Atlas.sheets[sheet + "@" + v]}
-				views[v] = facts
-		var f: Array = Atlas.sheets[sheet][c[""].clips.idle[2][0]]
-		_clips[key] = {"by": c, "views": views, "foot": Atlas.foot(sheet, u.d.pre), "high": f[3] * 0.86}
-	var k: Dictionary = _clips[key]
+	if not _kinds.has(key):
+		var idle: Array = Atlas.sheets[sheet][Views.clips(u.d.art, u.d.pre, "side").idle[0][0]]
+		_kinds[key] = idle[3] * 0.86
 	o.kind = u.kind
 	o.air = u.air
 	o.big = u.structure
-	o.by = k.by
-	o.views = k.views
-	o.frames = k.by[""].frames
-	o.foot = k.foot
-	o.high = k.high
-	o.view = o.view if k.by.has(o.view) else ""
+	o.high = _kinds[key]
+	o.view = ""
 
 
 func _frame(u: Unit, o: Dictionary, now: float) -> Array:
-	var from: Dictionary = o.by[o.view]
-	var fs: Array = from.frames
-	var a: Dictionary = from.clips
+	var fs: Array = o.frames
+	var a: Dictionary = o.clips
 	var fold: Array = a.set
 	if not fold.is_empty():
 		if not u.channel.is_empty(): # as long as the change takes
@@ -250,10 +221,9 @@ func _frame(u: Unit, o: Dictionary, now: float) -> Array:
 		if now - o.set < fold[1] * 2.0:
 			var k := int((now - o.set) / 2.0)
 			return fs[fold[0] + (fold[1] - 1 - k if o.pack else k)]
-	var turn := 2
+	var turn: int = o.turn
 	var since := now - u.fire_tick
 	if since < 60.0 and u.armed or u.d.has("worker") and since < 14.0:
-		turn = clampi(roundi(asin(sin(u.face)) * 6.0 / PI) + 2, 0, 4)
 		var hit: Array = a.hit[turn]
 		var wind: Array = a.wind[turn]
 		var loop: Array = a.loop[turn]
@@ -271,7 +241,9 @@ func _frame(u: Unit, o: Dictionary, now: float) -> Array:
 			var stand: Array = a.hold[turn] if not a.hold[turn].is_empty() else a.rest[turn]
 			if not stand.is_empty():
 				return fs[stand[0] + int(now / 3.0) % stand[1]]
-	var cast: Array = a.cast[2]
+	if u.d.has("worker") and since < 14.0 and not u.moving and not a.work[turn].is_empty():
+		return fs[a.work[turn][0] + int(now / 2.0) % a.work[turn][1]]
+	var cast: Array = a.cast[turn]
 	if not cast.is_empty() and now - u.cast_tick < cast[1] * 2.0:
 		return fs[cast[0] + clampi(int((now - u.cast_tick) / 2.0), 0, cast[1] - 1)]
 	if u.moving:
@@ -303,7 +275,7 @@ func _fall(o: Dictionary) -> void:
 	elif u.r > 0.8:
 		how = "giant"
 	_fallen.append({"f": o.f, "art": o.art, "at": o.n.position, "ground": o.y, "left": o.left, "team": TEAMS[mini(u.owner, 3)], "foot": o.foot, "r": u.r, "t": _now, "how": how, "mech": "mech" in u.d.attrs, "back": _back(u), "hit": false,
-		"way": -1.0 if race != "beasts" else 1.0, "h": o.high})
+		"fall": Views.death(u.d.art) if u.d.scale == 1.0 and not o.air else [], "way": -1.0 if race != "beasts" else 1.0, "h": o.high})
 
 
 const LASTS := {"topple": 52.0, "giant": 80.0, "drop": 60.0, "wreck": 110.0, "wilt": 16.0, "sink": 26.0}
@@ -323,6 +295,13 @@ func _show_fallen() -> void:
 		var air := 0.0
 		var f: Array = d.f
 		var end := clampf((t - life + 12.0) / 12.0, 0.0, 1.0) # it goes at last
+		if not d.fall.is_empty(): # he has one drawn
+			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back)
+			if t > d.fall[2] * 1.4 and not d.hit:
+				d.hit = true
+				if d.r > 0.8 and thud.is_valid():
+					thud.call(d.at, d.r)
+			continue
 		match d.how:
 			"topple", "giant":
 				var slow := 7.0 if d.how == "topple" else 15.0

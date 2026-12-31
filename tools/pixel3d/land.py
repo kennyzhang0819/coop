@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ground and rock of the pixel look, few tones a material: python3 tools/pixel3d/land.py  (seconds; needs numpy and Pillow)
-Writes art3d/pixel3d/<map>.webp, six squares of 128 texels below each other: low, high, patch, pad, rock, wall.
+Writes art3d/pixel3d/<map>.webp, eight squares of 128 texels below each other: low, high,
+patch, pad, rock, wall, and what bridges are made of, their deck and their sides.
 Alpha is how high a texel lies: where two materials meet the higher one wins."""
 import os, zlib
 import numpy as np
@@ -171,9 +172,102 @@ def beds(rng, colours):
     return np.dstack([c[np.clip(t, 0, len(c) - 1).astype(int)], np.full((N, N), 255)]).astype(np.uint8)
 
 
+def panels(rng, colours, rows=(18, 30), rust=0.5):
+    """Riveted plates in courses, with a girder now and then."""
+    c = ramp(colours)
+    t = np.full((N, N), 2.4)
+    y = 0
+    stain = noise(rng, 9) * 0.7 + noise(rng, 24) * 0.5
+    while y < N:
+        h = int(rng.integers(*rows))
+        h = N - y if N - y - h < rows[0] else h
+        x = int(rng.integers(0, 20))
+        end = x + N
+        while x < end:
+            w = min(int(rng.integers(20, 44)), end - x)
+            w = end - x if end - x - w < 12 else w
+            xs = np.arange(x, x + w) % N
+            t[y:y + h, xs] = 2.3 + rng.uniform(-0.6, 0.6)
+            t[y, xs] += 1.2
+            t[y:y + h, xs[0]] += 0.9
+            t[y + h - 1, xs] = 0.2
+            t[y:y + h, xs[-1]] = 0.2
+            for ry in (y + 3, y + h - 4):
+                for q in xs[3:-2:6]:
+                    t[ry, q] += 1.3
+                    t[ry + 1, q] -= 1.0
+            x += w
+        y += h
+    t -= (stain > np.quantile(stain, 1 - rust * 0.5)) * 0.8
+    drip = (noise(rng, 40).mean(0, keepdims=True) > 0.52) * (noise(rng, 5) > 0.5)  # what has run down
+    t -= drip * 0.6
+    return np.dstack([c[np.clip(t, 0, len(c) - 1).astype(int)], np.full((N, N), 255)]).astype(np.uint8)
+
+
+def girders(colours, size=32):
+    """The side of a steel bridge: crossed beams before the dark."""
+    c = ramp(colours)
+    y, x = np.mgrid[0:N, 0:N]
+    fx, fy = x % size, y % size
+    t = np.zeros((N, N))
+    for d in (np.abs(fx - fy), np.abs(size - 1 - fx - fy)):
+        t = np.where(d < 2.5, np.where(d < 1, 3.2, 2.2), t)
+    t = np.where((fx < 4) | (fy < 5), 2.6, t)
+    t = np.where((fx == 0) | (fy == 0), 3.6, t)
+    t = np.where((fx == 3) | (fy == 4), 1.0, t)
+    t = np.where((fy == 2) & (fx % 6 == 3), 4.0, t)
+    return np.dstack([c[np.clip(t, 0, len(c) - 1).astype(int)], np.full((N, N), 255)]).astype(np.uint8)
+
+
+def deck(rng, colours, wide=16, tall=32):
+    """Tread plates."""
+    t = Tile(rng, colours, 2.2, 0.35)
+    y, x = np.mgrid[0:N, 0:N]
+    t.t += ((x + y * 2) % 8 == 0) * 0.8 + ((x - y * 2) % 8 == 4) * 0.8
+    luck = rng.random((16, 16))[y // tall, x // wide]
+    t.t += (luck - 0.5) * 0.9
+    t.t = np.where((x % wide == 0) | (y % tall == 0), 0.3, t.t)
+    t.t = np.where((x % wide == 1) | (y % tall == 1), t.t + 0.7, t.t)
+    t.h[:] = 0.9
+    return t.done()
+
+
+def drystone(rng, colours, courses=9):
+    """Flat stones laid in courses, moss between them."""
+    c = ramp(colours)
+    t = np.zeros((N, N))
+    ys = np.sort(rng.choice(np.arange(6, N - 5), courses * 2, replace=False))
+    ys = [0] + [int(v) for i, v in enumerate(ys) if i == 0 or v - ys[i - 1] > 4] + [N]
+    for a, b in zip(ys, ys[1:]):
+        x = int(rng.integers(0, 16))
+        end = x + N
+        while x < end:
+            w = min(int(rng.integers(8, 26)), end - x)
+            w = end - x if end - x - w < 7 else w
+            xs = np.arange(x, x + w)
+            tone = rng.uniform(-0.7, 0.7)
+            for i, q in enumerate(xs):
+                for y in range(a, b):
+                    fy, fx = (y - a) / max(1, b - a - 1), i / max(1, w - 1)
+                    corner = min(i, w - 1 - i) + min(y - a, b - 1 - y) < 1
+                    t[y, q % N] = 0 if corner or y == b - 1 or i == w - 1 else 2.7 + tone + (0.9 if fy < 0.25 else (-0.9 if fy > 0.72 else 0)) - fx * 0.5
+            x += w
+    t += (noise(rng, 26) - 0.5) * 1.2
+    return np.dstack([c[np.clip(t, 0, len(c) - 1).astype(int)], np.full((N, N), 255)]).astype(np.uint8)
+
+
+def strata(rng):
+    """Beds of many colours, each worn in its own way."""
+    a = beds(rng, "2a1119 4c1f22 74332a 9b4f36 c07549 e3a56c").astype(float)
+    y = (np.arange(N)[:, None] + (noise(rng, 6) - 0.5) * 9) % N
+    for lo, hi, tint in ((14, 30, (1.18, 1.16, 1.12)), (44, 52, (0.78, 0.72, 0.86)), (70, 92, (1.12, 0.92, 0.80)), (100, 110, (1.28, 1.25, 1.12))):
+        a[..., :3] = np.where(((y > lo) & (y < hi))[..., None], a[..., :3] * tint, a[..., :3])
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name in ("trains", "nights", "bell"):
+    for name in ("trains", "nights", "bell", "foundry", "moor", "mesa"):
         rng = np.random.default_rng(zlib.crc32(name.encode()))
         if name == "trains":  # rust earth, basalt, freight yards
             sheet = [Tile(rng, "2c1c22 4a2d2a 63402f 7b5238 976a48", 1.9, 0.45).grain(0.05, 0.9).stones(26, 1.6, 3.2, 0.2).done(),
@@ -189,6 +283,27 @@ def main():
                 slabs(rng, "18222c 2e3d49 445663 5e727c 869898", 16, True),
                 Tile(rng, "12222a 1d3839 2b4f47 3f6a55 648a68", 2.0, 0.9).grain(0.03, 0.8).blades(60).cracks(14, 0.8).done(),
                 boulders(rng, "0d161f 192a35 2b414c 446068 658386 94aca4")]
+        elif name == "foundry":  # oil and cinders, concrete, plates
+            sheet = [Tile(rng, "1d1a24 2e2a33 423b42 57504f 736962", 2.1, 0.45).grain(0.05, 0.8).stones(22, 1.2, 2.4, 0.2).done(),
+                Tile(rng, "2d2c36 484853 62626b 7c7b7f 9c9891", 2.3, 0.4).grain(0.03, 0.8).cracks(20).done(),
+                Tile(rng, "1a161c 2f2325 4a3230 684536 8a6143", 1.9, 0.7).grain(0.12, 0.9).stones(50, 1.1, 2.2, 0.2).done(),
+                slabs(rng, "23222c 42434e 5c5e69 777982 989a9c", 32, True),
+                Tile(rng, "1c1a24 302d3a 454250 5e5a66 7e7a80", 2.2, 0.6).cracks(16, 1.0).stones(20, 1.4, 3).done(),
+                panels(rng, "131218 26242e 3d3a45 57525c 776c6c a08d80"), deck(rng, "24242e 3e404c 575b68 747a86 9aa2aa"), girders("0c0b12 241c22 46302e 6e4638 9a6a48 c49a70")]
+        elif name == "moor":  # peat and heather, pale grass, black water
+            sheet = [Tile(rng, "141d26 1f3033 2f463e 45604a 688259", 2.1, 0.55).grain(0.03, 0.8).blades(110).done(),
+                Tile(rng, "1d2b31 30463f 4a654c 6b875a 94a86e", 2.2, 0.5).grain(0.03, 0.8).blades(130, 5).stones(8, 1.4, 2.6).done(),
+                Tile(rng, "1f1a2a 33283e 4a3a52 675069 8e6f86", 2.0, 0.7).grain(0.06, 0.8).blades(70, 3).done(),
+                slabs(rng, "1a232c 32414b 4a5e66 667c80 8b9f9b", 16, True),
+                Tile(rng, "141f27 233538 364e47 516b55 789070", 2.0, 0.7).blades(60).stones(18, 1.6, 3.4).done(),
+                drystone(rng, "0b131b 1a2a32 2e4349 48615f 6d857a 9cb09c"), slabs(rng, "151d26 2d3b45 465962 62777b 879a97", 12, True), drystone(rng, "0a1118 17242d 2a3c44 42575a 63797a 8ea19c", 14)]
+        elif name == "mesa":  # sand, pale stone, a dry river
+            sheet = [Tile(rng, "5a2c26 844831 ab683f c98a53 e4b579", 2.4, 0.4).grain(0.04, 0.8).stones(14, 1.2, 2.2, 0.4).done(),
+                Tile(rng, "6a3c30 96603f bd8655 d8aa73 f0d09c", 2.4, 0.45).grain(0.03, 0.8).cracks(18).done(),
+                Tile(rng, "4c2424 743a2d 9a5639 bb784a d9a068", 2.2, 0.6).grain(0.07, 0.9).cracks(34, 0.9).stones(16, 1.2, 2.4).done(),
+                slabs(rng, "4a2c30 7c5444 a47b58 c6a070 e4c795", 16, True),
+                Tile(rng, "43202a 6e3430 95513b b97348 dca066", 2.4, 0.7).cracks(16, 1.0).stones(14, 1.5, 3).done(),
+                strata(rng), slabs(rng, "4a2c30 74503f 9a7352 bd976a dcbd8c", 16, True), beds(rng, "2a1119 4c2524 743d2e 9b5b3c c08150 e3ad72")]
         else:  # red desert, beds of sandstone
             sheet = [Tile(rng, "4a2424 74402f 95583c b1744c cf9c68", 2.4, 0.45).grain(0.04, 0.8).stones(18, 1.2, 2.4, 0.4).done(),
                 Tile(rng, "50282a 824634 a7653f c78a53 e2b578", 2.5, 0.5).grain(0.03, 0.8).cracks(26).done(),
@@ -196,6 +311,8 @@ def main():
                 slabs(rng, "3e2530 6d4840 92684f b48a64 d5b286", 16, True),
                 Tile(rng, "3b1a20 662c28 8b4432 ad6340 d08d58", 2.4, 0.8).cracks(20, 1.1).grain(0.03, 0.8).done(),
                 beds(rng, "2a1119 4c1f22 74332a 9b4f36 c07549 e3a56c")]
+        if len(sheet) == 6:  # bridges of the old maps are the land itself
+            sheet += [sheet[3], sheet[5]]
         Image.fromarray(np.concatenate(sheet)).save(f"{OUT}/{name}.webp", lossless=True, exact=True)
         print(name)
 

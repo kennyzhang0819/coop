@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "texel.gdshaderinc"
 
-// layers: 0 low, 1 high, 2 patch, 3 pad, 4 rock, 5 wall
+// layers: 0 low, 1 high, 2 patch, 3 pad, 4 rock, 5 wall, 6 deck of a bridge, 7 its side
 uniform sampler2DArray skin : source_color, filter_nearest, repeat_enable;
 uniform sampler2D splat : filter_linear, repeat_disable; // patch, pad, shade, rubble
 uniform vec2 splat_from;
@@ -95,6 +95,9 @@ vec3 top(vec2 q) {
 			}
 		}
 	}
+	if (kind.x > 0.4 && kind.x < 0.6) {
+		return take(q, 6.0).rgb * (0.92 + floor(broad0 * 4.0) * 0.05);
+	}
 	if (kind.w > 0.5) { // ramps are steps, a line at every twelfth of their height
 		c.rgb = mix(take(q, 3.0).rgb, c.rgb, 0.25);
 		float rise = fract(at.y * 6.0);
@@ -106,11 +109,14 @@ vec3 top(vec2 q) {
 }
 
 vec3 wall(vec2 q, float under, float over) {
-	vec3 c = take(q, 5.0).rgb;
+	bool bridge = kind.x > 0.4 && kind.x < 0.6;
+	vec3 c = take(q, bridge ? 7.0 : 5.0).rgb;
 	// what grows above hangs over the edge
 	float rag = 2.0 + floor(luck(vec2(floor(q.x / 2.0), 5.0)) * 3.0) + floor(luck(vec2(floor(q.x / 7.0), 9.0)) * 3.0);
 	float n = floor(under / (T / pix_cos));
-	if (n < rag) {
+	if (bridge) {
+		c = n < 4.0 ? take(vec2(q.x, n), 6.0).rgb * (n < 1.0 ? 1.4 : 0.7) : c * step(under, 5.0 + luck(vec2(floor(q.x / 32.0), 2.0)) * 3.0);
+	} else if (n < rag) {
 		c = take(vec2(q.x, n * 3.0), kind.y > 0.5 ? 4.0 : (kind.x > 0.5 ? 1.0 : 0.0)).rgb * (n < 1.0 ? 1.5 : 1.0);
 	} else if (n < rag + 2.0) {
 		c *= 0.45;

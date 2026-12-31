@@ -7,6 +7,7 @@ extends SceneTree
 const Defs := preload("res://sim/defs.gd")
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Board := preload("res://view/board3d.gd")
+const Views := preload("res://view/pixel3d/views.gd")
 const Units := preload("res://view/pixel3d/units.gd")
 const Land := preload("res://view/pixel3d/land.gd")
 
@@ -32,6 +33,7 @@ func _init() -> void:
 	OS.add_logger(ears)
 	Defs.load_all()
 	Atlas.open()
+	Views.open()
 	pictures()
 	var board: Board = load("res://scenes/main3d.tscn").instantiate()
 	board.pixel = true
@@ -68,11 +70,11 @@ func pictures() -> void:
 	var clips := 0
 	var empty := []
 	for s: String in Atlas.sheets:
-		if s.contains("/"):
+		if s.begins_with("fx/") or s.begins_with("prop/"):
 			continue
-		var kind := s.get_slice("*", 0)
-		var view := s.get_slice("@", 1) if "@" in s else ""
-		var anims: Dictionary = Atlas.info[kind].anims if view == "" else Atlas.views[kind][view].anims
+		var kind := s.get_slice("*", 0).get_slice("/", 0)
+		var view := s.get_slice("*", 0).get_slice("/", 1) if "/" in s else ""
+		var anims: Dictionary = Atlas.info[kind].anims if view == "" else Views.index[kind][view].anims
 		for c: String in anims:
 			clips += 1
 			var a: Array = anims[c]
@@ -147,9 +149,9 @@ func battle(board: Board) -> void:
 		for id: int in board.units.by_id:
 			var o: Dictionary = board.units.by_id[id]
 			if o.get("kind", "") in ["archer", "thornblade", "wolf"]:
-				var at: int = o.by[o.view].frames.find(o.f)
+				var at: int = o.frames.find(o.f)
 				for c: String in ["idle", "walk", "wind", "hit"]:
-					for q: Array in o.by[o.view].clips[c]:
+					for q: Array in o.clips[c]:
 						if not q.is_empty() and at >= q[0] and at < q[0] + q[1]:
 							clips[c] = true
 		if i % 20 == 0:
