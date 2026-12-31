@@ -1,0 +1,436 @@
+extends RefCounted
+## What goes on in the demo: a fresh world with bases, and one scene at a time put on it. Touches the sim only between two
+## ticks, from board.gd's _process.
+
+const World := preload("res://sim/world.gd")
+const Roster := preload("res://view/demo/roster.gd")
+const Defs := World.Defs
+const SCENES: Array[String] = ["base", "march", "battle", "parade", "range"]
+const TITLES := {"base": "Base", "march": "March", "battle": "Battle", "parade": "Parade", "range": "Range"}
+const SIZES: Array[int] = [20, 60, 120, 200]
+const ROW := 3.1 # cells from one kind on parade to the next
+const COLUMNS := {"Idle": -9.5, "Walk": -5.0, "Attack": 0.5, "Death": 10.5}
+
+var world: World
+var scene := "battle"
+var one := "humans" # whose side is ours
+var two := "blight"
+var many := 60
+var endless := true
+var shooter := "archer"
+var target := "brute"
+var shooters := 3
+var lasting := true # targets do not run out of health
+var mid := Vector2.ZERO # the widest open place
+var room := 0.0 # cells from there to the nearest edge
+var labels: Array = [] # {p, text, way, head}
+var column: Array = [] # ids of who marches
+
+var _ids := [[], []]
+var _born := [0, 0]
+var _next := 0
+var _homes: Array = [] # where a base stands
+var _walk: Array = [] # {u, a, b}
+var _pairs: Array = [] # {u, t, k, p}
+var _dying: Array = [] # {kind, p, u, at, owner}
+var _way: Array[Vector2] = []
+var _leg := 0
+
+
+## The map a name stands for: its own, the small art map, or an old one of the same kind.
+static func cells(name: String) -> Dictionary:
+	for path: String in ["res://data/maps/%s.json" % name, "res://data/art_maps/%s.json" % name]:
+		if FileAccess.file_exists(path):
+			return Defs.read(path)
+	return {}
+
+
+func fresh(map: Dictionary) -> World:
+	var bare := map.duplicate()
+	bare["bare"] = true
+	world = World.new()
+	world.begin({"mission": "", "map": bare, "commanders": ["marshal", "gardener"], "seed": 4, "ore": 9000.0, "oil": 9000.0})
+	world.zones.append({"k": "eye", "pos": Vector2(world.size) / 2.0, "r": 0.0, "until": 1 << 40, "from": 0, "team": 0, "owner": 0, "src": 0, "sight": Vector2(world.size).length() / 2.0 + 2.0})
+	world.players[0].ups["stim"] = 1
+	_homes.clear()
+	var places: Array = []
+	for q: Array in map.starts + map.get("expands", []):
+		places.append(Vector2(q[0], q[1]))
+	var i := 0
+	for f: String in ["humans", "plants", "beasts"]:
+		if i < places.size():
+			_base(f, 1 if i == 1 else 0, places[i])
+		i += 1
+	world.recount()
+	_widest()
+	_settle()
+	return world
+
+
+func _base(f: String, owner: int, at: Vector2) -> void:
+	var hall := world.spawn(Roster.BASE[f][0], owner, at)
+	hall.larvae = 3
+	hall.born = -30 * World.TICK
+	_homes.append({"p": at, "f": f, "owner": owner})
+	var node := world.nearest_ore(at, owner)
+	if node == null or node.pos.distance_to(at) > 16.0:
+		return
+	var way := (node.pos - at).normalized()
+	for i in 12:
+		var m := world.spawn(Roster.BASE[f][1], owner, world.near_free(at + way.rotated((i - 5.5) * 0.12) * (hall.r + 1.4)))
+		var to := world.nearest_ore(m.pos, owner)
+		m.orders = [{"t": "gather", "u": to.id, "s": 0}]
+		to.stuck += 1
+	for u in world.units:
+		if u.d.has("resource"):
+			u.stuck = 0
+
+
+## The place with most room round it, the middle of the map preferred.
+func _widest() -> void:
+	var w := world.size.x
+	var h := world.size.y
+	var far := PackedFloat32Array()
+	far.resize(w * h)
+	for i in w * h:
+		var x := i % w
+		var y := i / w
+		var open: bool = x > 0 and y > 0 and x < w - 1 and y < h - 1 and world.blocked[i] == 0 and world.land[i] in [World.LOW, World.HIGH] and world.land[i] == world.land[i + 1] and world.land[i] == world.land[i + w]
+		far[i] = minf(far[i - 1] + 1.0, minf(far[i - w] + 1.0, minf(far[i - w - 1], far[i - w + 1]) + 1.41)) if open else 0.0
+	for i in range(w * h - 1, -1, -1):
+		if far[i] > 0.0:
+			far[i] = minf(far[i], minf(far[i + 1] + 1.0, minf(far[i + w] + 1.0, minf(far[i + w + 1], far[i + w - 1]) + 1.41)))
+	var best := -INF
+	for i in w * h:
+		var p := Vector2(i % w + 0.5, i / w + 0.5)
+		var s := minf(far[i], 13.0) - p.distance_to(Vector2(world.size) / 2.0) * 0.06
+		for o: Dictionary in _homes:
+			s -= maxf(0.0, 16.0 - p.distance_to(o.p)) * 0.5
+		if far[i] > 0.0 and s > best:
+			best = s
+			mid = p
+			room = far[i]
+
+
+# --- the scenes ---
+
+func _settle() -> void:
+	labels.clear()
+	_ids = [[], []]
+	_born = [0, 0]
+	_walk.clear()
+	_pairs.clear()
+	_dying.clear()
+	column.clear()
+	_next = 0
+	match scene:
+		"base":
+			for o: Dictionary in _homes:
+				var kinds: Array = Roster.KINDS[o.f]
+				for i in 6:
+					var a := PI * 0.5 + (i - 2.5) * 0.35
+					world.spawn(kinds[i % kinds.size()], o.owner, world.near_free(o.p + Vector2.from_angle(a) * 7.0))
+		"march":
+			_march()
+		"battle":
+			_fill()
+		"parade":
+			_parade()
+		"range":
+			_range()
+
+
+## Where to look, and how many metres of land to see from top to bottom.
+func view() -> Array:
+	match scene:
+		"base":
+			for o: Dictionary in _homes:
+				if o.f == one:
+					return [o.p, 17.0]
+			return [_homes[0].p, 17.0]
+		"march":
+			return [_middle(column), 17.0]
+		"parade":
+			return [mid + Vector2(0.5, -0.3), maxf(17.0, (ROW * Roster.KINDS[one].size() + 4.0) * 0.85)]
+		"range":
+			return [mid, 13.0]
+	return [mid, 17.0 if many <= 60 else 21.0]
+
+
+func sights() -> Array:
+	var out: Array = []
+	if world.map.has("sights"): # [name, x, y, metres seen, yaw]
+		for s: Variant in world.map.sights:
+			if s is Array and s.size() >= 3:
+				out.append({"name": str(s[0]), "p": Vector2(s[1], s[2]), "span": float(s[3]) if s.size() > 3 else 15.0, "yaw": float(s[4]) if s.size() > 4 else 0.0, "pitch": 42.0})
+			elif s is Dictionary and (s.has("p") or s.has("at")):
+				var p: Array = s.get("p", s.get("at"))
+				out.append({"name": str(s.get("name", "")), "p": Vector2(p[0], p[1]), "span": float(s.get("span", 15.0)), "yaw": float(s.get("yaw", 0.0)), "pitch": float(s.get("pitch", 42.0))})
+	if out.is_empty():
+		for o: Dictionary in _homes:
+			out.append({"name": Roster.NAMES[o.f], "p": o.p, "span": 13.0, "yaw": -12.0, "pitch": 40.0})
+		out.append({"name": "The open ground", "p": mid, "span": 15.0, "yaw": 15.0, "pitch": 38.0})
+		var ramp := _ramp()
+		if ramp != Vector2.INF:
+			out.append({"name": "The ramp", "p": ramp, "span": 10.0, "yaw": -10.0, "pitch": 36.0})
+		for q: Array in world.map.get("bridge", []).slice(0, 1):
+			out.append({"name": "The bridge", "p": Vector2(q[0] + q[2] / 2.0, q[1] + q[3] / 2.0), "span": 11.0, "yaw": 20.0, "pitch": 36.0})
+	return out
+
+
+func _ramp() -> Vector2:
+	var best := Vector2.INF
+	for i in world.land.size():
+		if world.land[i] == World.RAMP:
+			var p := Vector2(i % world.size.x + 0.5, i / world.size.x + 0.5)
+			if best == Vector2.INF or p.distance_squared_to(mid) < best.distance_squared_to(mid):
+				best = p
+	return best
+
+
+## Each frame, before the ticks.
+func step(chosen: Dictionary) -> void:
+	if world.tick < _next:
+		return
+	_next = world.tick + 5
+	match scene:
+		"battle":
+			_battle(chosen)
+		"march":
+			_go_on()
+		"parade", "range":
+			_drill()
+
+
+func _is(id: int) -> bool:
+	var u := world.unit(id)
+	return u != null and u.hp > 0.0
+
+
+func _middle(ids: Array) -> Vector2:
+	var p := Vector2.ZERO
+	var n := 0
+	for id: int in ids:
+		if _is(id):
+			p += world.unit(id).pos
+			n += 1
+	return p / n if n > 0 else mid
+
+
+# battle
+
+func _fill() -> void:
+	for side in 2:
+		_ids[side] = _ids[side].filter(_is)
+		var f: String = [one, two][side]
+		var foes: Array = Roster.ARMY[two if side == 0 else one]
+		var off := clampf(room - 1.0, 5.0, 11.0)
+		var wide := clampi(int(room * 1.6 / 1.4), 5, 14)
+		while _ids[side].size() < many / 2:
+			var i: int = _born[side]
+			_born[side] += 1
+			var kind: String = Roster.ARMY[f][i % Roster.ARMY[f].size()]
+			if kind == "skyhawk" and not foes.any(func(k: String) -> bool: return Defs.UNITS[k].air):
+				kind = "skyhawk_set" # it only hits what flies
+			var at := mid + Vector2((-1 if side == 0 else 1) * (off + i / wide % 5 * 1.5), (i % wide - (wide - 1) / 2.0) * 1.35)
+			var u := world.spawn(kind, side * 2, world.near_free(at))
+			_ids[side].append(u.id)
+
+
+func _battle(chosen: Dictionary) -> void:
+	if endless and world.tick % 20 < 5:
+		_fill()
+	for side in 2:
+		var idle: Array = []
+		for id: int in _ids[side]:
+			var u := world.unit(id)
+			if u != null and u.orders.is_empty() and not chosen.has(id) and u.channel.is_empty():
+				idle.append(id)
+		if not idle.is_empty() and world.tick % 20 < 5:
+			world.command(side * 2, {"c": "order", "units": idle, "o": {"t": "amove", "p": mid + Vector2((3.0 if side == 0 else -3.0), 0)}})
+		for id: int in _ids[side]: # howitzers dig in where there is something to shoot at
+			var u := world.unit(id)
+			if u == null or u.d.art != "howitzer" or not u.channel.is_empty() or chosen.has(id) or world.tick - u.born < 20:
+				continue
+			var near := not world.near(u.pos, 11.0, 1 - u.team).is_empty()
+			if near == (u.kind == "howitzer"):
+				world.command(side * 2, {"c": "order", "units": [id], "o": {"t": "cast", "a": "siege" if near else "unsiege"}})
+
+
+func score() -> Array:
+	return [_ids[0].filter(_is).size(), _ids[1].filter(_is).size()]
+
+
+# march
+
+func _march() -> void:
+	_way = [mid]
+	for q: Array in (world.map.starts + world.map.get("expands", [])):
+		_way.append(world.near_free(Vector2(q[0], q[1]) + Vector2(0, 7)))
+	if _way.size() < 3:
+		_way.append(world.near_free(_homes[0].p + Vector2(10, 9)))
+	_leg = 1
+	var army: Array = Roster.ARMY[one]
+	for i in 28:
+		column.append(world.spawn(army[i % army.size()], 0, world.near_free(_way[0] + Vector2(i / 4 - 3.5, i % 4 - 1.5) * 1.8)).id)
+	_send()
+
+
+func _send() -> void:
+	column = column.filter(_is)
+	world.command(0, {"c": "order", "units": column, "o": {"t": "move", "p": _way[_leg]}})
+
+
+func _go_on() -> void:
+	column = column.filter(_is)
+	if column.is_empty():
+		return
+	var there := column.filter(func(id: int) -> bool: return world.unit(id).orders.is_empty()).size()
+	if there * 3 > column.size() * 2:
+		_leg = (_leg + 1) % _way.size()
+		_send()
+
+
+# parade and range
+
+func calm(u: RefCounted) -> void:
+	u.d = u.d.duplicate()
+	u.d["armed"] = false
+	u.d["w"] = []
+	world._facts(u)
+
+
+## Somebody for `kind` to shoot at.
+func _dummy_for(u: RefCounted, wish: String, owner: int) -> RefCounted:
+	for k: String in [wish, "brute", "moth"]:
+		var t := world.spawn(k, owner, mid)
+		calm(t)
+		t.hp_max = maxf(t.hp_max, 400.0)
+		t.hp = t.hp_max
+		if u.d.w.any(func(w: Dictionary) -> bool: return ("a" if t.air else "g") in w.t):
+			return t
+		vanish(t)
+	return null
+
+
+func _apart(u: RefCounted, t: RefCounted, most: float) -> float:
+	var far := 0.0
+	for w: Dictionary in u.d.w:
+		if ("a" if t.air else "g") in w.t:
+			far = maxf(far, w.r)
+	return u.r + t.r + clampf(far * 0.9, 0.05, most)
+
+
+func _parade() -> void:
+	var kinds: Array = Roster.KINDS[one].duplicate()
+	kinds.sort_custom(func(a: String, b: String) -> bool: return Defs.UNITS[a].air and not Defs.UNITS[b].air) # flyers rise over the row behind
+	var side := 2 if one == "blight" else 0
+	var top := mid.y - (kinds.size() - 1) * ROW / 2.0
+	for c: String in COLUMNS:
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], top - 2.3), "text": c, "way": 0, "head": true})
+	for i in kinds.size():
+		var k: String = kinds[i]
+		var y := top + i * ROW
+		labels.append({"p": Vector2(mid.x + COLUMNS.Idle, y + 1.35), "text": Roster.name_of(k, Defs), "way": 0, "head": false})
+		var still := world.spawn(k, side, Vector2(mid.x + COLUMNS.Idle, y))
+		calm(still)
+		if not Defs.UNITS[k].has("rooted"):
+			var goes := world.spawn(k, side, Vector2(mid.x + COLUMNS.Walk, y))
+			calm(goes)
+			_walk.append({"u": goes.id, "a": Vector2(mid.x + COLUMNS.Walk - 1.7, y), "b": Vector2(mid.x + COLUMNS.Walk + 1.7, y), "on": false})
+		var at := Vector2(mid.x + COLUMNS.Attack, y)
+		var u := world.spawn(k, side, at)
+		var t := _dummy_for(u, ("brute" if Defs.UNITS[k].r > 0.8 else "shambler") if side == 0 else "thornblade", 2 - side)
+		if t != null:
+			_pairs.append({"u": u.id, "t": t.id, "k": k, "tk": t.kind, "p": at, "q": at + Vector2(_apart(u, t, 5.0), 0), "side": side})
+			_stand(t, _pairs[-1].q)
+		_dying.append({"k": k, "p": Vector2(mid.x + COLUMNS.Death, y), "u": 0, "at": world.tick + i * 9, "side": side})
+
+
+func _range() -> void:
+	var side := 2 if shooter in Roster.KINDS.blight and not target in Roster.KINDS.blight else 0
+	for i in shooters:
+		var y := mid.y + (i - (shooters - 1) / 2.0) * maxf(1.6, Defs.UNITS[shooter].r * 2.0 + 0.5)
+		var u := world.spawn(shooter, side, mid + Vector2(0, y - mid.y))
+		var t := _dummy_for(u, target, 2 - side)
+		if t == null:
+			continue
+		var far := _apart(u, t, 9.0)
+		var at := Vector2(mid.x - far / 2.0, y)
+		_pairs.append({"u": u.id, "t": t.id, "k": shooter, "tk": t.kind, "p": at, "q": at + Vector2(far, 0), "side": side})
+		_stand(u, at)
+		_stand(t, _pairs[-1].q)
+		if t.kind != target and i == 0:
+			labels.append({"p": mid + Vector2(0, -4.0), "text": "%s cannot hit %s" % [Roster.name_of(shooter, Defs), Roster.name_of(target, Defs)], "way": 0, "head": true})
+
+
+func _stand(u: RefCounted, at: Vector2) -> void:
+	u.pos = at
+	u.was = at
+	u.home = at
+
+
+func _drill() -> void:
+	for o: Dictionary in _walk:
+		var u := world.unit(o.u)
+		if u != null and u.orders.is_empty():
+			o.on = not o.on
+			world.command(u.owner, {"c": "order", "units": [u.id], "o": {"t": "move", "p": o.b if o.on else o.a}})
+	for o: Dictionary in _pairs:
+		var t := world.unit(o.t)
+		if t == null or t.hp <= 0.0:
+			t = world.spawn(o.tk, 2 - o.side, o.q)
+			calm(t)
+			o.t = t.id
+		elif lasting or scene == "parade":
+			t.hp = t.hp_max
+			t.shield = t.shield_max
+		if t.pos.distance_to(o.q) > 0.4 and t.orders.is_empty():
+			world.command(t.owner, {"c": "order", "units": [t.id], "o": {"t": "move", "p": o.q}})
+		var u := world.unit(o.u)
+		if u == null or u.hp <= 0.0:
+			u = world.spawn(o.k, o.side, o.p)
+			o.u = u.id
+		if u.orders.is_empty() and u.channel.is_empty():
+			world.command(u.owner, {"c": "order", "units": [u.id], "o": {"t": "attack", "u": o.t}})
+	for o: Dictionary in _dying:
+		if world.tick < o.at:
+			continue
+		var u := world.unit(o.u)
+		if u != null and u.hp > 0.0:
+			world.kill(u, null)
+			o.u = 0
+			o.at = world.tick + 60
+		else:
+			u = world.spawn(o.k, o.side, o.p)
+			calm(u)
+			o.u = u.id
+			o.at = world.tick + 25
+
+
+# --- by hand ---
+
+func put(kind: String, owner: int, at: Vector2) -> RefCounted:
+	var u := world.spawn(kind, owner, at if Defs.UNITS[kind].air else world.near_free(at))
+	return u
+
+
+## Gone at once, without a death.
+func vanish(u: RefCounted) -> void:
+	u.inside = -1
+	u.hp = 0.0
+	u.tag = "dead"
+
+
+## Leaves the bases and nothing else. Gives back who went.
+func clear() -> Array:
+	scene = "none"
+	labels.clear()
+	column.clear()
+	var gone: Array = []
+	for u in world.units:
+		if not u.structure and not u.d.has("resource") and not u.d.has("worker"):
+			vanish(u)
+			gone.append(u.id)
+	world.shots.clear()
+	return gone

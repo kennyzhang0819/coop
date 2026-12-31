@@ -16,6 +16,7 @@ var dist := DIST
 var want := DIST
 var height := 0.0
 var loose := false # for pictures: anywhere, any distance
+var edges := DisplayServer.get_name() != "headless" # there the pointer is always in the corner
 var _drag := false
 
 
@@ -36,7 +37,7 @@ func _process(delta: float) -> void:
 		return
 	var way := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var win := get_window()
-	if way == Vector2.ZERO and win.has_focus() and not _drag:
+	if edges and way == Vector2.ZERO and win.has_focus() and not _drag:
 		var m := win.get_mouse_position()
 		var s := Vector2(win.size)
 		if Rect2(Vector2.ZERO, s).has_point(m):
