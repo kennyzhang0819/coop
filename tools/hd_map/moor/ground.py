@@ -79,6 +79,7 @@ def peat():  # trodden, dark, calm: most of what one walks on
     c = mix(c, col("#46392c"), step(0.42, 0.2, clods) * 0.4)
     c = mix(c, col("#565a40"), step(0.6, 0.85, t.noise(3, 30)) * 0.35)
     c = c * (0.95 + 0.10 * fine)[..., None]
+    c = mix(c, c.mean((0, 1)) * (0.88 + 0.24 * big)[..., None], 0.55)  # calm: armies stand on it
     on = s > 0
     c = np.where(on[..., None], mix(col("#5a5a5a"), col("#7b7a74"), np.clip(tone, 0, 1)), c)
     T.save("peat", c, h + s * 0.6, 0.88 - 0.25 * step(0.45, 0.2, big * 0.5 + mid * 0.5), 1.0, 0.8)
@@ -100,7 +101,7 @@ def _sward(name, seed, tones, size, count, wide, bare):
 
 
 def grass():
-    _sward("grass", 42, ("#363e2f", "#4f583b", "#6f774b", "#7d744c"), (100, 190), 1500, 0.13, 0.0)
+    _sward("grass", 42, ("#383d32", "#555a42", "#757853", "#7f7653"), (100, 190), 1500, 0.13, 0.0)
 
 
 def heath():  # moss in soft cushions, faded heather between
@@ -119,9 +120,9 @@ def heath():  # moss in soft cushions, faded heather between
         h[iy, ix] = np.where(on, top, h[iy, ix])
         own[iy, ix] = np.where(on, r.random(), own[iy, ix])
     h = blur(h, 0.010) + fine * 0.010
-    c = mix(col("#4d5535"), col("#6b7143"), np.clip(own * 0.55 + big * 0.45, 0, 1))
+    c = mix(col("#51563c"), col("#6e714b"), np.clip(own * 0.55 + big * 0.45, 0, 1))
     c = mix(c, col("#777a4a"), step(0.55, 0.9, fine) * 0.35)
-    c = mix(c, mix(col("#4d3f46"), col("#7a6470"), fine), step(0.50, 0.66, mid) * (own > 0.25) * 0.8)
+    c = mix(c, mix(col("#4d3f46"), col("#7a6470"), fine), step(0.58, 0.72, mid) * (own > 0.3) * 0.7)
     T.save("heath", c * (0.92 + 0.14 * fine)[..., None], h, 0.92 + 0 * h, 0.7, 0.5)
 
 

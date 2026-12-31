@@ -16,6 +16,7 @@ const Loading := preload("res://view/loading3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Fx := preload("res://view/fx3d.gd")
+const FxHd := preload("res://view/fx_hd.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Pixel := preload("res://view/pixel3d/style.gd")
@@ -185,7 +186,7 @@ func _people(look: Dictionary, of_land: Array[ShaderMaterial]) -> void:
 	units.tone = look.units
 	land.add_child(units)
 	Pixel.leave(self)
-	fx = Fx.new(ground, units, cam)
+	fx = (FxHd if Units.hd else Fx).new(ground, units, cam)
 	land.add_child(fx)
 	fogged = of_land + units.materials + fx.materials
 

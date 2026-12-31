@@ -163,6 +163,8 @@ func _build() -> void:
 		builder.decal(5, p, Vector2(2.4, 2.4), p.y, 0.6)
 	for d: Array in look.get("decals", []):
 		builder.decal(int(d[0]), Vector2(d[1], d[2]), Vector2(d[3], d[4]), deg_to_rad(d[5]), d[6] if d.size() > 6 else 1.0)
+	if theme.get("treads", false):
+		builder.treads()
 	builder.litter()
 	land.shine(builder.lamps, Air.REACH)
 

@@ -5,6 +5,7 @@ const Ground := preload("res://view/ground.gd")
 const Cache := preload("res://view/cache3d.gd")
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Batch := preload("res://view/pixel3d/batch.gd")
+const Bake := preload("res://view/pixel3d/bake.gd")
 const S := 0.5 # metres of a block
 const CHUNK := 48 # blocks
 const REGION := 40.0 # metres of props drawn together
@@ -110,6 +111,7 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Im
 	for i in map.get("tracks", []).size():
 		t[i] = float(map.tracks[i][0][1])
 	_face.set_shader_parameter("tracks", Vector4(t[0], t[1], t[2], t[3]))
+	node.add_child(Bake.new(_face, kept.meshes, Vector2(_w, _h) * S))
 	for m: ArrayMesh in kept.meshes:
 		var i := MeshInstance3D.new()
 		i.mesh = m

@@ -15,6 +15,7 @@ var cap := PackedFloat32Array() # what rises higher here hides walkable ground b
 var weights: Array[Image] = []
 var meshes := {} # name -> a chunk of land
 var theme := {}
+var trails: Array[PackedVector2Array] = [] # where people go
 
 var _to: Variant
 
@@ -291,7 +292,15 @@ func _ways() -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(g.w * g.h)
 	for q: Array in _ends():
-		for c in a.get_id_path(Vector2i(int(q[0][0]), int(q[0][1])), Vector2i(int(q[1][0]), int(q[1][1]))):
+		var path := a.get_id_path(Vector2i(int(q[0][0]), int(q[0][1])), Vector2i(int(q[1][0]), int(q[1][1])), true)
+		var trail := PackedVector2Array()
+		for c in path:
+			trail.append(Vector2(c) + Vector2.ONE * 0.5)
+		for turn in 8:
+			for k in range(1, trail.size() - 1):
+				trail[k] = (trail[k - 1] + trail[k + 1]) * 0.25 + trail[k] * 0.5
+		trails.append(trail)
+		for c in path:
 			for v in range(-5, 6):
 				for u in range(-5, 6):
 					var i := (c.x + Ground.PAD) * 2 + 1 + u + ((c.y + Ground.PAD) * 2 + 1 + v) * g.w
@@ -377,6 +386,12 @@ func _weigh() -> void:
 				var d := (g.place(x + y * g.w) - q).abs()
 				pads[x + y * g.w] = 1.0 - smoothstep(4.0, 6.4, maxf(maxf(d.x, d.y), (d.x + d.y) * 0.75))
 	var at := {"loose": 0, "crust": 1, "dark": 2, "rock": 3, "floor": 4, "paving": 5, "junk": 6}
+	# metres to the nearest rock: `into` says nothing of it out in the open
+	var stony := PackedByteArray()
+	stony.resize(n)
+	for i in n:
+		stony[i] = int(into[i] > 0.0)
+	var off := g._spread(stony)
 	var rows := _by_rows(func(y: int) -> Array:
 		var b := [PackedByteArray(), PackedByteArray(), PackedByteArray()]
 		var put := PackedFloat32Array()
@@ -394,7 +409,7 @@ func _weigh() -> void:
 				if rules.has(role):
 					put[at[role]] = _some(rules[role], noise.get_noise_2d(p.x * (0.6 if role == "dark" else 1.0) + 137.0 * k, p.y))
 				k += 1
-			put[3] = maxf(put[3], smoothstep(-0.9, -0.1, into[i] + u * 0.6))
+			put[3] = maxf(put[3], smoothstep(0.9, 0.1, off[i] - u * 0.6))
 			if high and lay.has("edge"): # a walk along the edge
 				var e: int = at[lay.edge[0]]
 				put[e] = maxf(put[e], float(lay.edge[1]) * smoothstep(2.6, 1.6, upper + 0.4) * float(upper < 2.9) * smoothstep(0.5, -0.5, into[i]))
@@ -419,7 +434,7 @@ func _weigh() -> void:
 			var shade := 0.0
 			if not high:
 				shade = smoothstep(-1.9, 0.0, upper) * float(g.open[i] > 0.0 or g.walk[i] < 0.05)
-			shade = maxf(shade, smoothstep(-1.6, 0.2, into[i]) * 0.9)
+			shade = maxf(shade, smoothstep(1.6, -0.2, off[i]) * 0.9)
 			if into[i] > 0.3:
 				shade *= 1.0 - smoothstep(0.6, 1.6, into[i])
 			put[0] = maxf(put[0], shade * float(lay.get("foot", 0.75)) * float(not high))

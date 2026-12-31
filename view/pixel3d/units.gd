@@ -34,6 +34,8 @@ var thud := Callable() # called when somebody big hits the ground: (place, radiu
 static var _kinds := {} # sheet and form -> foot and height of who shows his side
 var _mm := Batch.empty(MANY)
 var _fallen: Array[Dictionary] = []
+var _sides := PackedInt32Array() # their teams, -1 for buildings
+var _giants: Array[Vector4] = [] # where they stand, half as wide and as deep as they hide
 var _tick := 0
 var _now := 0.0
 
@@ -195,7 +197,7 @@ func _dress(_n: Node, _owner: int) -> void:
 # --- which picture ---
 
 func _wear(o: Dictionary, u: Unit) -> void:
-	var sheet := Atlas.sheet(u.d)
+	var sheet := Views.sheet(u.d.art, u.d.scale, "side")
 	var key: String = sheet + "|" + u.d.pre
 	if not _kinds.has(key):
 		var idle: Array = Atlas.sheets[sheet][Views.clips(u.d.art, u.d.pre, "side").idle[0][0]]
@@ -275,7 +277,7 @@ func _fall(o: Dictionary) -> void:
 	elif u.r > 0.8:
 		how = "giant"
 	_fallen.append({"f": o.f, "art": o.art, "at": o.n.position, "ground": o.y, "left": o.left, "team": TEAMS[mini(u.owner, 3)], "foot": o.foot, "r": u.r, "t": _now, "how": how, "mech": "mech" in u.d.attrs, "back": _back(u), "hit": false,
-		"fall": Views.death(u.d.art) if u.d.scale == 1.0 and not o.air else [], "way": -1.0 if race != "beasts" else 1.0, "h": o.high})
+		"fall": Views.death(u.d.art) if u.d.scale == 1.0 else [], "way": -1.0 if race != "beasts" else 1.0, "h": o.high})
 
 
 const LASTS := {"topple": 52.0, "giant": 80.0, "drop": 60.0, "wreck": 110.0, "wilt": 16.0, "sink": 26.0}
@@ -296,7 +298,7 @@ func _show_fallen() -> void:
 		var f: Array = d.f
 		var end := clampf((t - life + 12.0) / 12.0, 0.0, 1.0) # it goes at last
 		if not d.fall.is_empty(): # he has one drawn
-			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back)
+			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back, (d.at.y - d.ground) * (1.0 - minf(1.0, t * t / 64.0))) # whoever flew comes down in its first four frames
 			if t > d.fall[2] * 1.4 and not d.hit:
 				d.hit = true
 				if d.r > 0.8 and thud.is_valid():
@@ -355,10 +357,28 @@ static func _back(u: Unit) -> float:
 	return u.r * (0.5 if u.structure else 0.3)
 
 
+## Whether a building or a giant of another team stands before a place, so near that he hides it.
+func _behind(at: Vector3, team: int) -> bool:
+	for i in _giants.size():
+		if _sides[i] == team:
+			continue
+		var g := _giants[i]
+		var d := g.y - at.z
+		if d > -0.3 and d < g.w and absf(g.x - at.x) < g.z:
+			return true
+	return false
+
+
 func finish() -> void:
 	batch.n = 0
 	if batch.a.size() != MANY * Batch.FLOATS:
 		batch.a.resize(MANY * Batch.FLOATS)
+	_giants.clear()
+	_sides.clear()
+	for o: Dictionary in by_id.values():
+		if o.has("high") and o.u.r >= 0.85 and not o.u.air:
+			_sides.append(-1 if o.u.structure else o.u.team)
+			_giants.append(Vector4(o.n.position.x, o.n.position.z, o.f[2] * T * 0.42, o.high * T / 0.743 + o.u.r))
 	for id: int in by_id:
 		if batch.n > MANY - 400:
 			break
@@ -394,9 +414,12 @@ func finish() -> void:
 		if over > 0.5 and u.air:
 			over += roundf(sin(_now * 0.12 + id) * 1.6) * T
 		var r: float = u.r + (100.0 if u.structure else (200.0 if u.air and over > 0.5 else 0.0))
-		if hushed.has(id) and not u.structure:
-			r = -u.r if not u.air else r
-		batch.add(f, at, o.left, tint, foot, r, n.rotation.x * 0.6 if u.lifted else 0.0, 0.12 + u.r * 0.5, state, back, over)
+		if not u.structure and not u.air:
+			if u.r < 0.7 and _behind(at, 9 if hushed.has(id) else u.team):
+				r += 20.0
+			if hushed.has(id):
+				r = -r
+		batch.add(f, at, o.left, tint, foot, r, n.rotation.x * 0.6 if u.lifted else 0.0, 0.12 + maxf(u.r * 0.5, 1.0 - u.r * 0.8), state, back, over)
 	_show_fallen()
 	for c: Callable in extra:
 		c.call(batch)

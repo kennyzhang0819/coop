@@ -126,7 +126,11 @@ func clear() -> void:
 
 ## Grows with whatever is drawn.
 func put_in() -> int:
-	return board.fx.puffs.ever + board.fx.streaks.ever + board.fx.marks.ever + board.fx.streaks_now.ever + board.fx.puffs_now.ever
+	var n := 0
+	for p in board.fx.get_children():
+		if p is Pool:
+			n += p.ever
+	return n
 
 
 func kinds() -> void:
@@ -231,8 +235,7 @@ func clips() -> void:
 	var bones: Skeleton3D = by[wolf.id].n.find_children("*", "Skeleton3D", true, false)[0]
 	var play: AnimationPlayer = by[wolf.id].play
 	play.play("idle")
-	play.advance(0.0)
-	play.advance(0.5)
+	play.seek(0.5, true) # loops of a crowd start at different places
 	var still: Array = range(bones.get_bone_count()).map(func(i: int) -> Quaternion: return bones.get_bone_pose_rotation(i))
 	play.play("walk", 0.0)
 	play.advance(0.13)
@@ -380,7 +383,7 @@ func battle() -> void:
 	ok(now == bare, "nothing is left of it %s" % [now])
 	for i in 700:
 		board.fx.show_all(w, 1.0, true, 0.05)
-	ok(not board.fx.puffs.visible and not board.fx.chips.visible and not board.fx.streaks.visible and not board.fx.marks.visible, "and no pool draws anything")
+	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Pool or n.held or not n.visible), "and no pool draws anything")
 	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Light3D or not n.visible), "and no light burns")
 
 

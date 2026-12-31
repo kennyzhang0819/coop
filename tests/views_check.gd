@@ -47,6 +47,10 @@ func _init() -> void:
 					wrong.append("%s %s frame %d is empty" % [k, v, f])
 			frames += many
 			if v == "side":
+				if i.get("whole", false):
+					for c: String in ["idle", "walk", "wind", "hit", "work", "death"]:
+						if not i.anims.has(c) and not i.anims.has(c + "@0"):
+							wrong.append("%s side lacks %s" % [k, c])
 				continue
 			var turns: int = i.get("turns", [0]).size()
 			if i.get("aims", [0]).size() != turns:

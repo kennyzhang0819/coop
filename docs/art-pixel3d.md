@@ -22,7 +22,8 @@ Our 2D sprites, lit, in a 3D world of pixel textures. It is a style of the playa
 - Sprites are flat to the screen but as deep as if they stood upright: nothing is squashed, and they sort right with each other and with cliffs.
 - Light comes in few steps and is looked up once a texel, so shadows have pixels too. Normals come from the drawings.
 - **Whose it is**: outline, ring, and red cloth of Humans dyed. Selected ones wear the selection's ring instead.
-- **Hidden ones** show their outline through whatever stands before them.
+- **Hidden ones**: behind land their outline shows. Behind a building, or a giant of another team, their outline and every other texel of them do (`_behind` in `units.gd`), and who is selected shows through any giant; giants of one's own team hide the rest, or a crowd is all lines.
+- **The ground is drawn once** (`bake.gd`): the tops of the land, a pixel a texel, 68 MB for a big map, and then only looked up. It takes the place of the worked-out ground a frame after the map opens and looks the same; `bake=0` leaves it out. With another angle of the camera, and without a screen, the shader works it out as before.
 - **High ground** is lighter; an edge that looks away from the camera has a bright lip, and the ground beyond it lies in shade.
 - **Ends** (`_fall`): a drawn fall where there is one, else topple, giants with a thud that shakes the ground, flyers come down, tanks stay as charred wrecks, plants wilt, buildings sink.
 
@@ -44,15 +45,15 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-Two textures of 4096x3848, 126 MB together, more with every kind that gets views. What to measure first on a Mac: the ground's shader at native resolution, which the 3D style may scale down and this one may not.
+Two textures of 4096x4464, 146 MB together. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 
-- Kinds without views (docs/art-views.md says which) face left or right only.
+- Kinds without views (all but the demo's roster) face left or right only.
 - A crowd of big ones still hides the small ones among them. Everybody is darker towards the feet, so that heads stand out from who is behind, and outlines show through; more would mean smaller giants.
 - Light on a sprite is a trick: a lamp behind somebody lights his face a little too.
 - The HUD's letters are smooth, for the sake of reading; its lines and stones are as big as the world's texels (`Kit.texels`).
-- Glows of fire and lamps, and the moor's mist, are the softest things on the screen.
+- Glows of fire are the softest thing on the screen.
 
 ## Checks
 
