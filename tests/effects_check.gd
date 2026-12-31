@@ -153,10 +153,15 @@ func kinds() -> void:
 			var t: RefCounted = null
 			if ab.get("aim", "point") != "point":
 				t = put("great_den" if ab.aim == "hall" else ("archer_range" if ab.aim == "own_building" or ab.get("only", "") == "structure" else "brute"), 0 if ab.aim in ["ally", "hall", "own_building"] else 2, Vector2(3, 0))
-			tick(1)
-			w._look()
+			tick(8) # sight takes up to six ticks to go round
+			if t != null and not w.can_see(0, t):
+				quiet.append(a + " sees nobody")
 			var was := put_in()
 			w.begin_cast(u, a, MID + Vector2(3, 0), t)
+			var long: bool = not u.channel.is_empty()
+			tick(1)
+			if long and u.channel.is_empty() and ab.get("channel", ab.get("time", 1.0)) > 0.1:
+				quiet.append(a + " is dropped")
 			tick(12)
 			if put_in() == was:
 				quiet.append(a)

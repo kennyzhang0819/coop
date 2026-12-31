@@ -126,6 +126,7 @@ func _strips() -> void:
 	sick.hp = 8.0
 	w._fill_buckets()
 	w._look()
+	w.sees.fill(255)
 	for u: RefCounted in [lands, casts, siege, egg]:
 		u.orders.clear()
 	w.begin_cast(lands, "land", lands.pos, null)
@@ -338,7 +339,8 @@ func cast(kind: String, a: String, at: Vector2, target := "", owner := 0) -> voi
 		t.cds.fill(99.0)
 	u.orders.clear()
 	w._fill_buckets()
-	w._look() # what is not seen cannot be aimed at
+	w._look() # what is not seen cannot be aimed at, and sight takes a few ticks to go round
+	w.sees.fill(255)
 	w.begin_cast(u, a, mid + at, t)
 
 
