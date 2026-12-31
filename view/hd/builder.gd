@@ -4,7 +4,6 @@ extends RefCounted
 const Kit := preload("res://view/hd/kit.gd")
 const Ground := preload("res://view/ground.gd")
 const Land := preload("res://view/hd/land.gd")
-const Props := preload("res://view/props3d.gd")
 const REGION := 24.0 # metres; what is further off is not drawn
 const MODULE := 3.0
 const WALLS: Array[String] = ["wall_arches", "wall_pipes", "wall_panels", "wall_fan", "wall_plain", "wall_arches", "wall_panels", "wall_pipes", "wall_plain"]
@@ -31,12 +30,7 @@ func _init(land: Land, seed_: int) -> void:
 
 func material(set_name: String) -> ShaderMaterial:
 	if not _skins.has(set_name):
-		if set_name == "small": # dry growth, as the maps have it already
-			_skins[set_name] = ShaderMaterial.new()
-			_skins[set_name].shader = load("res://view/shaders3d/prop.gdshader")
-			_skins[set_name].set_shader_parameter("sway", 1.0)
-		else:
-			_skins[set_name] = Kit.material(set_name)
+		_skins[set_name] = Kit.material(set_name)
 		materials.append(_skins[set_name])
 	return _skins[set_name]
 
@@ -55,7 +49,7 @@ func flush() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = Props.make(k[1], int(k[2]) & 3) if k[0] == "small" else Kit.mesh(k[0], k[1])
+		mm.mesh = Kit.mesh(k[0], k[1])
 		var all: Array = _put[key]
 		mm.instance_count = all.size()
 		for i in all.size():
@@ -65,7 +59,7 @@ func flush() -> void:
 		m.multimesh = mm
 		m.material_override = material(k[0])
 		m.name = key.validate_node_name()
-		if k[0] == "small":
+		if k[1].begins_with("tuft"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(m)
 	_put.clear()
@@ -411,18 +405,20 @@ func litter() -> void:
 			var turn := _rng.randf() * TAU
 			var roll := _rng.randf()
 			var lush := g._noise.get_noise_2d(p.x * 1.2 + 70.0, p.y * 1.2) * 0.6 + (0.25 if not free else 0.0)
-			if c == 1 and absf(p.y - _land.look.rails[0]) > 1.8 and _rng.randf() < lush:
+			if c == 1 and absf(p.y - _land.look.rails[0]) > 1.8 and _rng.randf() < lush * 0.34:
 				for k in 1 + _rng.randi() % 3:
 					var q := p + Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5))
-					put("small", "drytuft" if _rng.randf() < 0.8 else "scrub", Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.55, 1.0)), Vector3(q.x, g.height_at(q), q.y)), Color(0.62, 0.60, 0.55).darkened(_rng.randf() * 0.3))
+					put("yard", "tuft_a" if _rng.randf() < 0.5 else "tuft_b", Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.55, 1.0)), Vector3(q.x, g.height_at(q), q.y)), Color(1, 1, 1, 0.0).darkened(_rng.randf() * 0.2))
 			if not free:
-				if roll < 0.35:
+				if roll < (0.10 if Kit.smooth else 0.22):
 					decal(12, p, Vector2.ONE * _rng.randf_range(0.5, 1.0), turn, 0.9)
-				elif roll < 0.5:
+				elif roll < 0.4 and not Kit.smooth:
 					decal(10 + _rng.randi() % 2, p, Vector2.ONE * _rng.randf_range(0.8, 1.6), turn, 0.45)
 				continue
+			if Kit.smooth and roll >= 0.006: # few marks, each plain to see
+				continue
 			if roll < 0.022:
-				decal([0, 1, 15][_rng.randi() % 3], p, Vector2.ONE * _rng.randf_range(0.8, 1.8), turn, 0.8)
+				decal([0, 1, 15][_rng.randi() % 3], p, Vector2.ONE * _rng.randf_range(0.8, 1.8), turn, 0.45 if Kit.smooth else 0.7)
 			elif roll < 0.040:
 				decal(2 + _rng.randi() % 2, p, Vector2(_rng.randf_range(0.8, 2.2), _rng.randf_range(0.8, 1.6)), turn, 0.6)
 			elif roll < 0.058:

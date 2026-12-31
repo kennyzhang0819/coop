@@ -33,9 +33,9 @@ func _init() -> void:
 	RenderingServer.render_loop_enabled = false # nothing is worth drawing until all stands; needs --fixed-fps only if a clip is to play on
 	root.add_child(scene)
 	await process_frame
-	for n: Node in scene.get_children():
+	for n: Node in scene.stage.get_children(): # the map's own crowd
 		if n.get_script() == scene.Units:
-			n.queue_free()
+			n.free()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	Hd.has("archer")

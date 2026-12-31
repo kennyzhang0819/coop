@@ -14,14 +14,64 @@ An experiment: two units, the Archer and the Howitzer, made as well as scripts a
 | parts of the game mesh, and with what is only baked on | 73, 149 | 153, 488 |
 | triangles, and of the high version | 9266, 406 thousand | 18292, 343 thousand |
 | bones | 33 | 44 |
-| files | 2.7 MB | 2.8 MB |
 
 ## Building
 
-- `python3.13 -m pip install bpy numpy scipy pillow embreex`, then `python3.13 tools/models_hd/build.py [draft] [fast] [name]`. About a minute a unit; `draft` bakes at half the size in 10 to 15 s, `fast` leaves the pictures alone and only writes mesh and clips.
-- `godot --headless --path . -s tests/hd_check.gd` holds both to their contract.
-- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hd_shot.gd -- out.jpg archer close game strip=walk` takes pictures; its header lists the rest.
-- `godot --path . res://scenes/main3d.tscn -- hd=1` plays with them.
+One command a unit, about a minute: `python3.13 tools/models_hd/build.py archer`. Once before: `python3.13 -m pip install bpy numpy scipy pillow embreex scikit-image xatlas`, and `godot` on the path (or `GODOT=`).
+
+It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`: `<name>.glb` (mesh, bones, clips), `.json` (facts), `.lod` and three `.dds`. About 5 MB on disk, 3 MB on the graphics card. Never edit those.
+
+- `draft`: half the size and few rays, 10 to 15 s, for looking at shapes. `fast`: keeps the pictures, only mesh and clips. If shapes changed, build whole.
+- `to=/tmp/x`: somewhere else; the picture tool finds it with `from=/tmp/x`.
+- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hd_shot.gd -- out.jpg wolf close strip=walk game`: pictures; its header lists the rest. `game` sets the old model beside it at real size, and is the one to judge by.
+- `godot --headless --path . -s tests/hd_check.gd -- wolf`: the contract.
+- `godot --path . res://scenes/main3d.tscn -- hd=1`: in the game.
+
+## Making a unit
+
+**Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
+
+**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+
+**In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
+
+### Something soft: the worked example
+
+[`tools/models_hd/example_soft.py`](../tools/models_hd/example_soft.py), 130 lines from nothing to two clips, uses all of what follows. [What comes out](images/art-units/example-soft.jpg). It shows the way, not the standard: a unit wants a better idea of its shape.
+
+1. **Clay** (`soft.py`): `Soft(blend)`, then `tube(path, radii, bones)` for limbs and trunks and `egg(at, radii, bone)` for muscles, skulls and bellies; `cut=True` takes away. They melt together, and the weights at the joints with them. `blend` is how far apart they begin to: 0.09 for a belly, 0.02 for a jaw that must stay apart.
+2. **Sculpting**: `part(skin, tris, sculpt=fn)`, with `fn(p, n)` a height a point from `crease` and `ridge` along paths, `swell`, `wrinkles` (say `where`), `lumps`. A few long forms that lead the eye; folds only where skin folds.
+3. **Skin**: one or more of the stuffs below, mixed by any rule with `lay(a(c), b(c), where)`; `c.P` and `c.N` are each texel's place and normal, `c.noise` and `c.streak` (along the grain) its noise.
+4. **What grows on it**: `scatter` strews places, `coat` lays copies of a tuft on them along the grain. Copies cost triangles but no texture. `seat(part, near)` finds the skin under an eye, ear or horn: without it they end up inside.
+5. **Clips**: `stride_foot` gives a foot that does not slide, `reach` puts it there, `turn` and `move` the rest, `hang` lets tails, ears and cloth trail by themselves.
+
+| Stuff (`paint.py`) | For |
+| --- | --- |
+| `fur(col, tip, root, below)` | hair along the grain; `team=1` for a mane in the owner's colour. For the outline add `lock`s |
+| `hide(col, dark, below, size, veins, spots)` | bare skin, folds and pores |
+| `flesh(col, dark, sore, rot, wet)` | the Blight's: sores, wet hollows |
+| `bone`, `shell(col, dark, rings, gloss)` | tusks, horns, skulls; carapace and scales (on a `plate`, rings follow its outline) |
+| `bark(col, dark, size, depth, moss, glow)`, `moss_` | trunks and roots; light in the cracks if wished |
+| `foliage`, `petal` | on `leaf(length, width, bend, fold, curl, teeth)` |
+| `steel`, `gold`, `raw`, `leather`, `cloth`, `rubber`, `light`, `ink` | what is made; `light` shines |
+
+| Shape | For |
+| --- | --- |
+| `Soft`, `lock`, `leaf`, `horn`, `claw` (`soft.py`) | what lives |
+| `plate(outline, ...)` | armour, scales, shields: bent by `rx`, `ry`, folded by `keel` |
+| `limb`, `loft`, `sheet`, `strap` | soft tubes, any closed or open skin, bands |
+| `block`, `box`, `slab`, `lathe`, `ball`, `rivet` | what is made |
+
+What a `Part` can be told with `set(...)`: `dens` (more texels a cell: 1.3 for a face, 0.5 for what is hidden), `use` (how much it is worn, a number or `f(points)`: paws, a snout, the rim of a shield), `through` (light through leaves, ears, wings: 0 to 1), `ghost` (throws no baked shade: what moves away), `alone` (takes none: what slides out). `add` melts hard parts into one; `lo=False` only bakes them on. `both` mirrors, and shares the texture; so does `copy().set(twin=first)`.
+
+`Model(name, faction, size=1024)`: the size of the pictures. 512 is enough for what is smaller than a cell, 2048 only for a hall.
+
+### Mistakes already made
+
+- Small detail with strong contrast: the first fur looked like planks, the first weave flickered. The stuffs are tuned now; if something is too weak near by, look at `game` before making it stronger.
+- Everything equally light. From above a unit needs one light mass, one dark one, and the owner's colour on top.
+- Eyes, ears and horns lost inside the clay: `seat`.
+- Thin things that stand upright (a bow, a blade, a wing) are a line from above: lay them over.
 
 ## How it works
 
@@ -29,14 +79,17 @@ An experiment: two units, the Archer and the Howitzer, made as well as scripts a
 | --- | --- |
 | `shapes.py` | Every shape is made twice from one description: `lo` for the game, `hi` to bake from. `plate` (armour from an outline, bent, folded, with a rim), `limb`, `sheet` (cloth), `lathe`, `strap`, `block`, `slab` |
 | `bake.py` | uv, packing, and rays from the low to the high version: place, normal, soft shade and light from above for every texel |
-| `paint.py` | Skins (`steel`, `gold`, `leather`, `cloth`, `rubber`, `light`) with trim, rivets, engraved lines and seams as heights; then `finish` lays painted light, worn edges, dirt, rain and dust over everything alike |
+| `paint.py` | Skins (`steel`, `gold`, `leather`, `cloth`, `rubber`, `light`) with trim, rivets, engraved lines and seams as heights; then `finish` lays painted light, dirt, rain and dust over everything; edges wear where they stand out into the open, most where the part is used |
 | `model.py` | Bones, clips, the file. `Pose.reach` puts a hand or foot where it belongs, `hang` lets cloth, pouches and aerials trail by themselves |
+| `soft.py` | Clay that melts together, sculpting, fur, leaves, horns |
+| `pack.gd` | Compression and levels of detail |
 | `lift.py` | gives a unit of `tools/models/` this kit's surface (below) |
 
-The contract of [models.md](models.md) holds for scale, facing, origin, clips, `tip` and `index.json`. What differs:
+The contract of [models.md](models.md) holds for scale, facing, origin, clips, `tip` and the facts of `index.json` (here a file a unit). What differs:
 
 - One surface and one material a unit, so one draw and one more for its shadow. `view/hd.gd` loads it, `view/shaders3d/unit_hd.gdshader` draws it.
-- Three pictures of 1024 beside the `.glb`: `_a` colour, with the owner's mask in alpha; `_n` normal; `_m` soft shade, roughness, metal, light.
+- Three pictures beside the `.glb`: `_a` colour, with the owner's mask in alpha (BC7); `_n` normal (BC5); `_m` at half the size: soft shade, roughness, metal over 0.5 and light that comes through under it, light (BC7).
+- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out.
 - `death2` is a second death, picked by the unit's number. `hit` of the Archer is 0.14 s: he draws first.
 - Bones named `tread...` step from picture to picture instead of gliding (`Hd._steps`), or treads would run back at each link.
 - The board has no reflections, and metal without any is black, so the shader brings a small sky of its own.
@@ -99,8 +152,8 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 | 200 Howitzers | 3.66 million | 1.83 million |
 
 - Draws go down: 2 a unit with its shadow, against 4 to 6 today. In the picture at the top, land included and only some of the units in HD: 146 draws against 182, 371 against 214 thousand triangles.
-- Levels of detail were made at load with `ImporterMesh.generate_lods`, 20 to 30 ms a unit, and need `mesh_lod_threshold` at 4 (at 1 they are never used from that distance). They are measured, not built in, and whether an exported game can make them is not checked; else `build.py` has to write them.
-- **Memory is the real price**: three pictures of 1024 with mipmaps are 16 MB a kind as they are loaded now, 1.3 GB for 80 kinds. Compressed for the graphics card (BC7) 4 MB a kind, 320 MB; at 512, which is still more than the screen shows at the game's distance, 80 MB.
+- Levels of detail are in the files and were seen to switch: 40 Archers are 371 thousand triangles at 15 m, 185 at 34 m, 46 at 60 m.
+- Pictures are 3 MB a kind on the card: 240 MB for 80 kinds. A Mac with Apple's chip reads BC7 too; that is not tried here.
 - No frame rate was measured: this machine has no graphics card.
 
 ## Advice
@@ -108,5 +161,36 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 1. Go this way for the units, not only for heroes. It is the largest step in looks to be had, and near by it lifts the game out of its toy look.
 2. First have somebody with a trained eye correct silhouettes and values of these two, before thirty more repeat their faults. Two hours of an artist's paint-over a unit would buy more than ten more rounds by an agent.
 3. Then a faction at a time, Humans first, with one agent owning the kit. Do not mix: beside an HD unit today's models look worse than among themselves. Lift those that have to wait.
-4. Before the tenth unit: pictures at 512 and compressed, levels of detail in the file, and a measurement with `stress=200 hd=1` on the owner's Mac.
+4. Before the tenth unit, a measurement with `stress=200 hd=1` on the owner's Mac.
 5. For the last step to StarCraft II, sculpted base shapes (bodies, heads, a dozen plates) by a person or bought, used by this kit as parts, would close more of the gap than any amount of script.
+
+## The Blight
+
+`tools/models_hd_blight/`: a file a unit and one for its clips, and what they share.
+
+| File | |
+| --- | --- |
+| `blight_sculpt.py` | `Clay`: tubes, eggs and holes blended in a grid, then cut out fine (to bake from) and thinned (for the game). Which lump a point lies next to gives its bones. `mould` makes a part of it, `drape` lays cloth on it that follows its form, `crystal`, `spur` (horns, ribs, claws), `lace` (stitches) |
+| `blight_skins.py` | `hide` with wounds, seams and the bruise round the growth; `growth`, `ember` (light), `bone`, `rust`, `stone`, `timber`, `shroud` |
+| `blight_moves.py` | feet and hands that go where they are put, a twist shared by hand and forearm, `fly` for pieces torn off |
+
+`tools/blight_shot.gd` stands a horde on the HD map before three Archers and a Howitzer; `old=1` puts today's models in the same places.
+
+What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
+
+A third death, `death3` (burnt), is played like the others: the view picks by the unit's number.
+
+### Brute
+
+He carries his own headstone on a beam and drags it behind him. [Close, and beside today's](images/art-units/brute-close.jpg), [horde, today's left](images/art-units/brute-horde.jpg), [clips](images/art-units/brute-moves.jpg).
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | a well-fed ogre; the headstone edge on, a sledgehammer; cloth too large, growth too pale | starved belly, ribs, half a bare skull; the stone's face up; growth half as many and twice as large |
+| 2 | mouth curves into a grin; fallen pieces sink into the ground; hide in patches | underbite and slanted brow; pieces turn flat as they land; fewer tones |
+| 3 | shroud like plastic; pale stitches look like fingers; eyes flat | folds with sharp valleys, dirty hem; dark cord; eyes sunk in |
+| 4 | gilt on the shroud breaks up the red; back pale; stone brighter than the head | taken away; darker; darker |
+| 5 | creases everywhere, like bark; growth scratched and dead in the shade | creases only in places, muscles instead; a tone a facet and a little light of its own |
+| 6 | flaws in the growth swirl | gone |
+
+What still gives him away: hands and feet are soft lumps near by; the hide has no pores at 1024 a unit; his legs are plain. The severed head and arm have no torn flesh inside. Burnt, he does not turn black: that would be the effects' work.
