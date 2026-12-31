@@ -165,7 +165,7 @@ func view() -> Array:
 			return [_middle(column), 17.0]
 		"parade":
 			var over := 2.6 if Defs.UNITS[_in_order()[0]].air else 0.0 # who flies stands higher in the picture
-			return [mid + Vector2(0.5, -0.3 - over * 0.6), maxf(17.0, (_deep(_in_order()) + 7.0 + over) * 0.85)]
+			return [mid + Vector2(0.5, -0.3 - over * 0.6), maxf(18.5, (_deep(_in_order()) + 7.4 + over) * 0.92)]
 		"range":
 			return [mid, 13.0]
 	return [mid, 17.0 if many <= 60 else 21.0]
