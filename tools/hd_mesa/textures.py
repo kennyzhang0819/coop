@@ -90,13 +90,13 @@ def gravel():  # desert pavement: flat stones fitted by the wind
 def rock():  # bared sandstone: beds cut at a slant, so they run as contours
     t = Tile(45)
     big, fine = t.noise(2, 6, 1.5), t.noise(20, 160, 0.8)
-    f = big * 7 + (t.noise(5, 24, 1.3) - 0.5) * 1.3
+    f = t.y * 6 + big * 3.4 + (t.noise(4, 22, 1.3) - 0.5) * 1.5  # six beds to a tile, so that it closes
     i, u = np.floor(f), f % 1
     lip = step(0.0, 0.16, u) * step(1.0, 0.90, u)
-    tones = t.r.random(64)[i.astype(int) % 64]
+    tones = np.array([0.15, 0.7, 0.4, 0.95, 0.25, 0.6])[i.astype(int) % 6]
     _, ce, _ = t.cells(36, 0.10, 0.2)
     crack = 1 - step(0.0, 0.035, ce)
-    h = (i + step(0, 0.22, u)) * 0.035 + fine * 0.010 - crack * 0.028
+    h = (step(0, 0.25, u) + (1 - u) * 0.5) * 0.05 + fine * 0.010 - crack * 0.028
     c = mix(col("#805b48"), col("#99765b"), tones)
     c = mix(c, col("#6c4438"), (tones * 5 % 1 > 0.75) * 0.5)
     c = mix(c, col("#5a392d"), (1 - lip) * 0.28)

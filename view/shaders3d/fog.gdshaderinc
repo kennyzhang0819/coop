@@ -1,18 +1,10 @@
-// What the commander sees (r) and has seen (g), now and a look ago, laid over everything; and the dark round the map.
-uniform sampler2D fog_was : filter_linear, repeat_disable;
+// What the commander sees (r) and has seen (g), laid over everything, smoothed by view/fog_layer3d.gd; and the dark round the map.
 uniform sampler2D fog_now : filter_linear, repeat_disable;
-uniform float fog_mix = 1.0;
 uniform vec2 land = vec2(100.0); // cells
 uniform vec3 void_col : source_color = vec3(0.05);
 
 vec2 fog_at(vec2 p) {
-	vec2 uv = p / land, t = 0.7 / land;
-	vec2 a = vec2(0.0);
-	for (int i = 0; i < 4; i++) {
-		vec2 q = uv + t * vec2(float(i & 1) * 2.0 - 1.0, float(i >> 1) * 2.0 - 1.0);
-		a += mix(texture(fog_was, q).rg, texture(fog_now, q).rg, fog_mix);
-	}
-	return smoothstep(0.1, 0.9, a * 0.25);
+	return textureLod(fog_now, p / land, 0.0).rg;
 }
 
 float edge_at(vec2 p) {

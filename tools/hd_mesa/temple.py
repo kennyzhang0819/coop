@@ -94,7 +94,7 @@ def stone_colour(p, n, seed, bands=(), high=0.5, wide=1.0):
         on = (z > z0) & (z < z1)
         u = np.where(np.abs(n[:, 1]) > np.abs(n[:, 0]), x, y)
         cut = carving(u, np.clip((z - z0) / (z1 - z0), 0, 1), kind) * on
-        c = mix(c, hexes(tone), cut * 0.55 * step(0.25, 0.5, fbm(x, y, z, 1.5, 230 + seed)))
+        c = mix(c, hexes(tone), cut * 0.8 * step(0.15, 0.4, fbm(x, y, z, 1.5, 230 + seed)))
     return mix(c, hexes("#a87a52"), step(0.8, 0.0, z - p[:, 2].min()) * 0.25)
 
 
@@ -103,7 +103,7 @@ def banded(d, x, y, z, bands, facing):
         v = np.clip((z - z0) / (z1 - z0), 0, 1)
         on = step(z0 - 0.01, z0 + 0.02, z) * step(z1 + 0.01, z1 - 0.02, z)
         u = np.where(facing, x, y)
-        d = d - 0.05 * on + 0.045 * carving(u, v, kind) * on
+        d = d - 0.06 * on + 0.075 * carving(u, v, kind) * on
     return d
 
 
