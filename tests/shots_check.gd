@@ -101,3 +101,7 @@ func kinds() -> void:
 	for i in 200:
 		soft += int(not fx._hard(Vector3(30 + i % 20 * 5, 0, 30 + i / 20 * 9)))
 	ok(soft > 40, "and earth is not (%d of 200)" % soft)
+	board.open("bell") # what follows plays there
+	w = board.world
+	board.reveal = true
+	board.cam.look_at_place(MID)
