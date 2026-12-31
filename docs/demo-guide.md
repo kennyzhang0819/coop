@@ -10,8 +10,8 @@ The menu at the left does everything with the mouse. `style=pixel map=moor scene
 
 1. **Battle, as it opens.** Press `` ` `` a few times: the same fight goes on in the next style, from the same place. Which one do you want to keep looking at? Can you tell at a glance who is whose, and what each is?
 2. **Units 200.** Is it still readable? Watch shots, hits and deaths, then 1/4 speed.
-3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel everybody faces left or right only: does that bother you when they walk up or down?
-4. **Parade**, all four factions with the arrows at Who, first All, then Near. Each stands, walks, shoots and dies in a row.
+3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel some have views from every side and the others face left or right only: does that bother you when they walk up or down?
+4. **Parade**: the first in each row turns slowly, so watch how each style shows it from behind. All four factions with the arrows at Who, first All, then Near. Each stands, walks, shoots and dies in a row.
 5. **Range.** One unit at one target. The Howitzer, sieged, and the Sun Reed are good to begin with.
 6. **Base.** Does it look like a place where somebody works?
 7. **Tour**, on every map in both styles. Then Hide and look at the land alone.
@@ -19,7 +19,7 @@ The menu at the left does everything with the mouse. `style=pixel map=moor scene
 9. Play a little: select, attack-move, cast. The controls are the game's ([controls.md](controls.md)).
 10. Last, the numbers: `godot --path . res://scenes/demo.tscn -- measure=1`. About five minutes, then one table on the screen; the line under it says where it was saved. Do not touch the window meanwhile.
 
-If something is not finished in a style, a line says what is borrowed when you switch to it: do not judge the style by that.
+What a style does not have yet stands in the menu, under the numbers ("Not made yet: ..."), and is lent by Plain meanwhile: do not judge the style by that. Red letters in the middle mean something is broken.
 
 ## Keys
 
@@ -42,10 +42,10 @@ Pixel shows a texel as a whole number of screen pixels, so its picture may be a 
 
 ## For whoever makes a style
 
-- A look is `view/demo/look_<name>.gd` and has four pieces: land, units, effects, light. What it lacks it takes from the plain look and names in `missing`. `look.gd` says what is called when.
-- **HD.** Land and light: `view/demo/land_hd.gd` runs `_build()` of `view/art_map.gd` on the cells of `data/maps/<map>.json` if there is a `data/art_maps/<map>.look.json`. Units: whatever `art3d/units_hd/index.json` names.
-- **Smooth.** The HD land with `Kit.smooth`, and `art3d/units/`.
-- **Pixel.** After new views in `art/views/` run `tools/pixel3d/atlas.py`. Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/board.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units and effects: `view/pixel3d/sprites.gd`.
-- **Maps.** `data/maps/<map>.json`; until it is there, `data/art_maps/<map>.json`, else an old map in its place. `sights` in a map is what the tour visits (each may also say `span`, `yaw` and `pitch`), and battles can be put on those with `shot`. `small` is the first piece of HD land; it goes once the big maps have theirs.
+- A look is `view/demo/look_<name>.gd` and has four pieces: land, units, effects, light. What it lacks it takes from the plain look and names in `missing`; what is there but does not work goes into `broken`, which stands on the screen in red and fails the check. `look.gd` says what is called when.
+- **HD.** Land and light: `Dresser` (docs/art-maps.md) wherever there is a `data/land/<map>.json`. Units: every `art3d/units_hd/<name>.json`.
+- **Smooth.** The same land with `Kit.smooth` and the units of `art3d/units/`, on maps whose theme has all its ground tiles in `art3d/hd/smooth/` too.
+- **Pixel.** After new views in `art/views/` run `tools/pixel3d/atlas.py`. Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/mood.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units, effects and rings: docs/art-pixel3d.md.
+- **Maps.** `data/maps/<map>.json`; until it is there, `data/art_maps/<map>.json`, else an old map in its place. `sights` in a map is what the tour visits (each may also say `span`, `yaw` and `pitch`), and battles can be put on those with `shot`. `yard` is the first piece of HD land, small and the most finished.
 - Who is in it and in what numbers: `view/demo/roster.gd`. The scenes: `view/demo/stage.gd`.
-- Check: `tests/demo_check.gd` (`-- part=styles`, `scenes`, `tools`, `maps`, `measure`, side by side). Pictures: `tools/demo_shot.gd`.
+- Check: `sh tests/demo.sh`, all parts of `tests/demo_check.gd` side by side. Pictures: `tools/demo_shot.gd`.

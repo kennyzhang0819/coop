@@ -109,6 +109,37 @@ class Part:
             self._out(ring(k, r), skin, a + d * (k - 0.1))
         return self
 
+    def hull(self, stations, skin, corners=8, square=0.8):
+        """A body along f: [(f, middle z, half width, half height)], its sections boxes with rounded corners."""
+        def ring(f, z, w, h):
+            out = []
+            for i in range(corners):
+                a = 2 * math.pi * (i + 0.5) / corners
+                c, s = math.cos(a), math.sin(a)
+                out.append((f, math.copysign(abs(c) ** square, c) * w, z + math.copysign(abs(s) ** square, s) * h))
+            return out
+        for a, b in zip(stations, stations[1:]):
+            A, B = ring(*a), ring(*b)
+            mid = np.array([(a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2])
+            for i in range(corners):
+                j = (i + 1) % corners
+                self._out([A[i], A[j], B[j], B[i]], skin, mid)
+        self._out(ring(*stations[0]), skin, np.array([stations[0][0] + 0.1, 0, stations[0][1]]))
+        self._out(ring(*stations[-1]), skin, np.array([stations[-1][0] - 0.1, 0, stations[-1][1]]))
+        return self
+
+    def sheet(self, pts, thick, skin):
+        """A flat piece (corners in space) as thick as `thick`, both faces and its edge."""
+        P = [np.array(p, float) for p in pts]
+        n = np.cross(P[1] - P[0], P[2] - P[0])
+        n = n / np.linalg.norm(n) * thick / 2
+        mid = sum(P) / len(P)
+        self._out([p + n for p in P], skin, mid)
+        self._out([p - n for p in P], skin, mid)
+        for a, b in zip(P, P[1:] + P[:1]):
+            self._out([a + n, b + n, b - n, a - n], skin, mid)
+        return self
+
     def _out(self, pts, skin, mid):
         self.plate(pts, skin)
         P, n, *_ = self.plates[-1]

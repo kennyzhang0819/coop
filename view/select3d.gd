@@ -178,6 +178,8 @@ func on_screen(p: Vector3) -> Vector2:
 
 ## A box round a building, as it stands on the screen.
 func _hull(u: RefCounted) -> PackedVector2Array:
+	if play.board.units.has_method("outline"):
+		return play.board.units.outline(u, play.board.cam)
 	var f := foot(u)
 	var h: Vector2 = Vector2(u.r, float(u.d.get("bh", u.d.b)) / 2.0)
 	var up: float = 0.9 if u.d.has("resource") else u.r * 1.15
@@ -191,6 +193,8 @@ func _hull(u: RefCounted) -> PackedVector2Array:
 
 ## The body of a unit on the screen: x, y and radius.
 func body(u: RefCounted) -> Vector3:
+	if play.board.units.has_method("body"):
+		return play.board.units.body(u, play.board.cam, play.hud.px(9))
 	var f := foot(u) + Vector3(0, u.r * 0.7, 0)
 	var at := on_screen(f)
 	var edge := on_screen(f + Vector3(u.r + 0.15, 0, 0))

@@ -288,6 +288,16 @@ def vent(s):
     return p.done()
 
 
+def flag(s):
+    p = Pen(20, 34, s)
+    p.limb(3, 0, 3, 32, 0.9, 0.7, "straw")
+    for x in range(4, 18):
+        w = 1.6 * math.sin(x * 0.55 - s * math.pi / 2) * (x - 3) / 12
+        half = 5.5 - (x - 4) * 0.28
+        p.box(x, x, 25 + w - half, 25 + w + half, 2, "moss", (0.35 * math.cos(x * 0.55 - s * math.pi / 2), 0.3, 0.9), 1.4)
+    return p.done()
+
+
 def portal(s):
     p = Pen(20, 72, s)
     p.box(2, 17, 0, 60, 0, "slate")
@@ -302,7 +312,7 @@ def all_props():
         "mossrock": [rock(i, "wetrock") for i in range(4)],
         "spire": [spire(i) for i in range(3)], "deadtree": [deadtree(i) for i in range(3)], "mushroom": [mushroom(i) for i in range(3)],
         "cactus": [cactus(i) for i in range(3)], "pillar": [pillar(i) for i in range(3)], "crate": [crate(i) for i in range(3)],
-        "lamp": [lamp(0)], "pipes": [pipes(0)], "ore": [ore(i) for i in range(4)], "vent": [vent(0)], "portal": [portal(0)],
+        "lamp": [lamp(0)], "pipes": [pipes(0)], "ore": [ore(i) for i in range(4)], "vent": [vent(0)], "portal": [portal(0)], "flag": [flag(i) for i in range(4)],
         "tuft": [blades(i, "moss", 9, 17, 10) for i in range(3)], "drytuft": [blades(i, "straw", 9, 17, 10) for i in range(3)],
         "scrub": [blades(i, "bark", 12, 24, 14, 0.5) for i in range(3)], "reeds": [blades(i, "moss", 9, 15, 24, 0.12) for i in range(3)]}
     return out

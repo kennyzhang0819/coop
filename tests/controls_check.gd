@@ -51,7 +51,7 @@ func start(me: String, ore := 5000, oil := 5000) -> void:
 	board.open("trains")
 	board.set_process(false)
 	board.cam.set_process(false)
-	board.cam.dist = board.cam.DIST
+	board.cam.usual()
 	world = board.world
 	sel = play.select
 	hud = play.hud
@@ -508,7 +508,7 @@ func as_marshal_army() -> void:
 	root.push_input(m, true)
 	button(Vector2(340, 200), MOUSE_BUTTON_MIDDLE, false)
 	ok(board.cam.target.x < was.x, "and a middle drag pulls it")
-	board.cam.want = board.cam.DIST
+	board.cam.usual()
 	board.cam.set_process(false)
 
 
