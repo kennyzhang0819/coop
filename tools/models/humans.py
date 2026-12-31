@@ -204,29 +204,29 @@ def skyhawk():
     def land(k):
         """k of the way from flying to standing on its legs."""
         a, b = curve(k, (0, 0), (0.7, 1)), curve(k, (0.3, 0), (1, 1))
-        d = {"body": dict(p=(-0.05 * a, 0, 0.29 * a), r=(0, 5 * b, 0)), "flame": dict(s=max(0.01, 1 - 1.4 * k)), "jet.L": dict(s=max(0.01, 1 - 1.4 * k)), "jet.R": dict(s=max(0.01, 1 - 1.4 * k))}
+        d = {"body": dict(p=(0, 0, 0.68 * a), r=(0, -28 * a, 0)), "flame": dict(s=max(0.01, 1 - 1.4 * k)), "jet.L": dict(s=max(0.01, 1 - 1.4 * k)), "jet.R": dict(s=max(0.01, 1 - 1.4 * k))}
         for s, q in (("L", 1), ("R", -1)):
-            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = (0, -44 * a, 0), (0, 92 * a, 0), (0, -53 * a, 0)
-            d[f"wing.{s}"] = (-44 * b * q, 0, 0)
-            d[f"pod.{s}"] = dict(r=(44 * b * q, -5 * b, 0), p=(0.12 * b, -0.1 * b * q, 0))
+            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = dict(r=(0, -16 * a, 0), s=1 + 0.62 * a), (0, 92 * a, 0), (0, -48 * a, 0)
+            d[f"wing.{s}"] = (6 * b * q, 0, 0)
+            d[f"pod.{s}"] = dict(r=(-6 * b * q, 28 * b, 0), p=(0.26 * b, -0.1 * b * q, -0.02 * b))
             d[f"rack.{s}"], d[f"cannon.{s}"] = dict(p=(-0.34 * b, 0, 0)), dict(p=(0.34 * b, 0, 0))
         return d
 
     def stalk(t):
         d = land(1)
-        d["body"] = dict(p=(-0.05, 0, 0.29 + 0.03 * wave(t, 2, 0.1) - 0.02), r=(3 * wave(t, 1, 0.1), 8, 3 * wave(t, 1, 0.25)))
+        d["body"] = dict(p=(0, 0, 0.66 + 0.04 * wave(t, 2, 0.1)), r=(4 * wave(t, 1, 0.1), -24, 5 * wave(t, 1, 0.25)))
         for s, ph in (("L", 0.0), ("R", 0.5)):
             a, k = step(t, ph, 30, 34)
-            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = (0, -47 + a - k * 0.6, 0), (0, 92 + k, 0), (0, -53 - a - k * 0.4, 0)
+            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = dict(r=(0, -20 + a - k * 0.6, 0), s=1.62), (0, 92 + k, 0), (0, -48 - a - k * 0.4, 0)
         return d
 
     def strafe(t):
         l, r = max(0, wave(t, 2)), max(0, -wave(t, 2))
         d = land(1)
         d["cannon.L"], d["cannon.R"] = dict(p=(0.34 - 0.12 * r, 0, 0)), dict(p=(0.34 - 0.12 * l, 0, 0))
-        d["body"] = dict(p=(-0.05 - 0.02 * (l + r), 0, 0.29), r=(0, 3, 2 * l - 2 * r))
+        d["body"] = dict(p=(-0.03 * (l + r), 0, 0.68), r=(0, -29, 2 * l - 2 * r))
         return d
-    m.info["s_stride"] = 0.95
+    m.info["s_stride"] = 1.4
     m.clip("set", 1.2, land)
     m.clip("s_idle", 2.4, lambda t: mix(land(1), {"body": dict(p=(0, 0, 0.012 * wave(t)), r=(0, 0, 4 * wave(t, 1, 0.3))), "leg.L": (0, -1.2 * wave(t), 0), "leg.R": (0, -1.2 * wave(t), 0), "shin.L": (0, 1.2 * wave(t), 0), "shin.R": (0, 1.2 * wave(t), 0)}), True)
     m.clip("s_walk", 0.5, stalk, True)

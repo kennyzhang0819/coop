@@ -25,6 +25,27 @@
    }
   }
  },
+ "autogun": {
+  "faction": "humans",
+  "height": 1.51,
+  "wide": 1.38,
+  "tris": 1272,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.55,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
  "bloomwood": {
   "faction": "plants",
   "height": 4.12,
@@ -37,6 +58,32 @@
    },
    "death": {
     "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "buggy": {
+  "faction": "humans",
+  "height": 1.2,
+  "wide": 1.84,
+  "tris": 2726,
+  "stride": 1.759,
+  "clips": {
+   "idle": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.0,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
     "loop": false
    }
   }
@@ -245,6 +292,26 @@
    }
   }
  },
+ "pod": {
+  "faction": "humans",
+  "height": 1.54,
+  "wide": 0.93,
+  "tris": 1322,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "open": {
+    "seconds": 0.7,
+    "loop": false
+   },
+   "death": {
+    "seconds": 0.7,
+    "loop": false
+   }
+  }
+ },
  "quillback": {
   "faction": "beasts",
   "height": 1.16,
@@ -324,6 +391,32 @@
    }
   }
  },
+ "rover": {
+  "faction": "humans",
+  "height": 1.32,
+  "wide": 1.99,
+  "tris": 4022,
+  "stride": 1.508,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   }
+  }
+ },
  "sapper": {
   "faction": "humans",
   "height": 1.66,
@@ -354,9 +447,27 @@
   "faction": "humans",
   "height": 0.97,
   "wide": 2.38,
-  "tris": 2140,
+  "tris": 2672,
   "air": true,
+  "s_stride": 0.95,
   "clips": {
+   "set": {
+    "seconds": 1.2,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "s_walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0
+   },
    "idle": {
     "seconds": 2.4,
     "loop": true
@@ -373,6 +484,40 @@
    },
    "death": {
     "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "snapmine": {
+  "faction": "humans",
+  "height": 0.69,
+  "wide": 1.06,
+  "tris": 1478,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "set": {
+    "seconds": 1.0,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 1.4,
+    "loop": false,
+    "hit": 0.1
+   },
+   "death": {
+    "seconds": 0.8,
     "loop": false
    }
   }
@@ -400,6 +545,33 @@
    },
    "death": {
     "seconds": 1.1,
+    "loop": false
+   }
+  }
+ },
+ "thunderer": {
+  "faction": "humans",
+  "height": 2.48,
+  "wide": 1.96,
+  "tris": 3630,
+  "stride": 1.5,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.8,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.9,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.22
+   },
+   "death": {
+    "seconds": 1.5,
     "loop": false
    }
   }

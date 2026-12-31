@@ -98,7 +98,7 @@ def rover():
     m.add(gem((0.06, 0, 1.06), (0.1, 0.08, 0.07)), both(tube([(-0.05, 0.13, 1.06), (-0.4, 0.11, 1.05), (-0.52, 0.09, 1.0)], [0.022] * 3, 4, "gold")), bone="turret")
     for q in (0.075, -0.075):
         m.add(hull([(0.12, 0.03, 0.86), (0.12, 0.03, 0.98), (1.08, 0.022, 0.88), (1.08, 0.022, 0.96), (1.14, 0.015, 0.92)], "mech_dark", 0.01, both=True).move(0, q, 0), bone="barrel")
-    m.add(lathe([(0.1, 0.055), (1.04, 0.045), (1.12, 0)], 8).move(0, 0, 0.92).glow(WHITE, CYAN, (1.05, 0, 0.92), 0.8), bone="barrel")
+    m.add(lathe([(0.1, 0.075), (1.04, 0.065), (1.12, 0)], 8).move(0, 0, 0.92).glow(WHITE, CYAN, (1.05, 0, 0.92), 0.8), bone="barrel")
     for x in (0.28, 0.52, 0.76, 1.0):
         m.add(ring((x, 0, 0.92), 0.135, 0.06, 8, hole=0.08), bone="barrel")
     m.add(rod((-0.42, 0, 0.98), (-0.44, 0, 1.3), 0.018, None, "gold", 4), bone="turret")
@@ -139,8 +139,8 @@ def snapmine():
         m.bone(n.replace("leg", "shin"), (0.4 * s, 0.37, Z + 0.2), n)
     # A keg of a body in wood and iron, a red eye on top.
     m.add(lathe([(-0.16, 0.12), (-0.12, 0.21), (0.04, 0.25), (0.12, 0.22), (0.12, 0.15), (0.03, 0.12)], 10, "wood", axis="z", smooth=30).bevel(0.012, 40).move(0, 0, Z), bone="body")
-    m.add(ring((0, 0, Z + 0.0), 0.265, 0.06, 10, "mech_dark", "z", 0.2), ring((0, 0, Z + 0.12), 0.215, 0.05, 10, "gold", "z", 0.14), bone="body")
-    m.add(lathe([(-0.05, 0.1), (0.1, 0.1), (0.2, 0.06), (0.24, 0)], 8, axis="z").move(0, 0, Z).glow("#ffd0b0", "#f0302a", (0, 0, Z + 0.22), 0.16), bone="rocket")
+    m.add(ring((0, 0, Z + 0.0), 0.265, 0.06, 10, "mech_dark", "z", 0.2), ring((0, 0, Z + 0.12), 0.225, 0.05, 10, "mech_dark", "z", 0.15), bone="body")
+    m.add(lathe([(-0.05, 0.14), (0.1, 0.14), (0.19, 0.09), (0.24, 0)], 8, axis="z").move(0, 0, Z).glow("#ffc8a8", "#e8261f", (-0.04, -0.03, Z + 0.24), 0.13), bone="rocket")
     m.add(lathe([(-0.12, 0.08), (0.02, 0.08)], 8, "parchment", axis="z").move(0, 0, Z), bone="rocket")
     for x in (0.27, -0.27):
         m.add(hull([(x, 0.09, Z - 0.09), (x, 0.09, Z + 0.09), (x * 0.8, 0.12, Z - 0.1), (x * 0.8, 0.12, Z + 0.1), (x * 1.12, 0.05, Z + 0.04), (x * 1.12, 0.05, Z - 0.05)], bevel=0.012, both=True).team(), bone="body")
@@ -149,7 +149,7 @@ def snapmine():
     for a in range(18, 180, 24):
         c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
         p = np.array((0.36 * c, 0.2, Z - 0.06 + 0.36 * q))
-        jaw.append(tube([p, p + np.array((-0.13 * c * 0.6, -0.08, -0.13 * q * 0.6))], [0.04, 0], 4, "mech_pale").set(lift=0.12))
+        jaw.append(tube([p, p + np.array((-0.17 * c * 0.6, -0.11, -0.17 * q * 0.6))], [0.052, 0], 4, "mech_pale").set(lift=0.12))
     m.add(both(*[p.rot("x", -48, (0, 0.2, Z - 0.06)).on("jaw.L") for p in jaw]))
     # Four legs, knees high, brass at the joints.
     for n, s in legs:
@@ -224,6 +224,9 @@ def autogun():
     for q in (0.07, -0.07):
         m.add(lathe([(0, 0.055), (0.26, 0.05), (0.26, 0.075), (0.46, 0.08), (0.48, 0.06), (0.44, 0.035), (0.4, 0)], 8, "mech", turn=0.5).move(0.24, q * 1.1, 0.8), bone="barrel")
     m.add(block((0.4, 0, 0.8), (0.08, 0.28, 0.15), "gold", 0.012), bone="barrel")
+    for p in m.parts:   # more gun than legs
+        if p.bone in ("head", "barrel"):
+            p.warp(lambda x, y, z: (x * 1.08, y * 1.25, 0.62 + (z - 0.62) * 1.15))
 
     def death(t):
         k = curve(t, (0, 0), (0.6, 1))
