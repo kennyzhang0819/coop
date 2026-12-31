@@ -210,7 +210,39 @@ How long: a look file, a tint or a light is **minutes**. A prop is minutes too. 
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
 
-## The moor
+# The mesa
+
+`godot --path . -- map=mesa hd=1`. A desert canyon in late sun: beds of sandstone, an old temple whose bell still hangs in its gate, a dry river, the edge of the land. Pictures: [images/art-maps/mesa](images/art-maps/mesa). Check: `tests/mesa_check.gd`.
+
+It speaks the language above (plan, spots, listed, decals, flats) but has a dresser of its own: `"dresser"` in `data/land/themes/mesa.json` names `view/hd_mesa/dresser.gd`, which extends the general one, so who shows a land need not know. What it does differently, and what others could take:
+
+| | |
+| --- | --- |
+| **Carved, not assembled** | `tools/hd_mesa/sculpt.py`: a form is a distance field in numpy (how far is a point outside it?), marching cubes make the fine mesh, Cycles bakes it onto a light one. Overhangs, split blocks, chipped corners, fluted columns, faces and ribs all come from adding and taking away such fields. A new piece is 5 to 30 lines, a few seconds |
+| **Beds go through** | the table of beds (`BEDS`) hangs on height alone, so neighbouring cliffs carry on each other's lines |
+| **Rock in tables** | `view/hd_mesa/land.gd` lifts the land behind a cliff in up to three steps, each with cliffs along its edge, never above the line of sight to ground one walks on |
+| **Sand ties it together** | `mesa_sand.gdshaderinc`: every piece knows the land's height under it from a picture, so sand climbs a hand's width up its foot and lies on what is level, laid as the ground's own: no seam between a cliff's top and the land |
+| **Steps** | a ramp inside a `stairs` box is flat ground to the sim; the ground's shader cuts it into slabs by height |
+| **One mesh a set and region** | pieces of 24 x 24 m become one mesh with coarser forms: a sight takes 30 to 60 draws of land |
+
+`python3.13 tools/hd_mesa/build.py [ground decals cliffs ledges stones walls temple bones yard cloth green]` writes `art3d/hd/mesa/` (some six minutes, `QUICK=1` one; `pip install scikit-image` besides the rest).
+
+Keys of its plan beyond the general ones: `strokes` ([skin, half its width, points]: roads, the river's bed), `masonry` and `stairs` (boxes where the edge of high ground is built and its ramps have steps), `free` (boxes where nothing is strewn and no cliff stands), `bare` (no growth), `birds` ([x, y, height, radius, how many]), `blown` ([x, y, height, size]: sand off an edge). Skins: `pan`, `ripple`, `clay`, `gravel`, `rock`, `court`, `bed`, `red`.
+
+## The rounds
+
+[On one sheet](images/art-maps/mesa/rounds.jpg): the great ramp after rounds 1, 2, 4 and 6. Each time the three worst things were written down and mended.
+
+| | Worst things | What helped |
+| --- | --- | --- |
+| 1 | one orange for all; every mesa only a rim; steps were lines across flags | greyer beds and earth, three tables, each step its own slabs |
+| 2 | thin torn fins on cliffs; half the canyon black; marks shone in the shade | tops never set back more than a metre; a higher sun, more sky; marks take shade |
+| 3 | cliff tops another colour than the land they meet; splinters for stones; raw walls round what is built | pieces read the ground's own sand at the ground's own place |
+| 4 | a hall in shards; ledges behind their backing; stones like snails | thinned less far; ledges have a massive bed for a cap |
+| 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
+| 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
+
+# The moor
 
 `godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
 

@@ -121,6 +121,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					end = pre + "death"
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
+				if o.fine:
+					_wither(o, Hd.facts[Hd.pick(o.art, id)].clips.get(end, {}).get("fades", []))
 				if o.air: # its clip tumbles, and the ground is below
 					var p: Vector3 = o.n.position
 					var fall: Tween = o.n.create_tween()
@@ -131,6 +133,16 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_sink(o)
 			else:
 				_drop(id)
+
+
+## Colour and light go out of it from one second of its death to another.
+func _wither(o: Dictionary, fades: Array) -> void:
+	if fades.size() != 2:
+		return
+	for m: MeshInstance3D in o.meshes:
+		var t := m.create_tween()
+		t.tween_interval(maxf(float(fades[0]), 0.001))
+		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("life", k), 1.0, 0.0, maxf(float(fades[1]) - float(fades[0]), 0.05))
 
 
 func _drop(id: int) -> void:
@@ -240,10 +252,9 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.play.deterministic = true # a bone a clip does not move goes back to rest
 			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
 			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
-				var end := "bow" if fine and b.find_bone("bow") >= 0 else "tip" # an archer's `tip` turns away with his chest
-				if b.find_bone(end) >= 0:
+				if b.find_bone("tip") >= 0:
 					o.bones = b
-					o.tip = b.find_bone(end)
+					o.tip = b.find_bone("tip")
 					o.tip2 = b.find_bone("tip2")
 				if fine and b.find_bone("turret") >= 0:
 					o.turret = Turn.new()
