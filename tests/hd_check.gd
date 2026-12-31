@@ -3,8 +3,9 @@ extends SceneTree
 ## pictures, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
-const CLIPS := {"archer": ["idle", "walk", "attack", "death", "death2"], "howitzer": ["idle", "walk", "attack", "death", "death2", "set", "s_idle", "s_attack"]}
-const MOST := {"archer": 10000, "howitzer": 20000}
+const CLIPS := {"archer": ["idle", "walk", "attack", "death", "death2"], "howitzer": ["idle", "walk", "attack", "death", "death2", "set", "s_idle", "s_attack"],
+	"wolf": ["idle", "walk", "attack", "death", "death2"]}
+const MOST := {"archer": 10000, "howitzer": 20000, "wolf": 11500}
 var bad := 0
 
 func _init() -> void:

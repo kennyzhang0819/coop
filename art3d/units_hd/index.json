@@ -75,5 +75,37 @@
     "hit": 0.0
    }
   }
+ },
+ "wolf": {
+  "faction": "beasts",
+  "height": 1.0,
+  "wide": 1.53,
+  "tris": 10632,
+  "parts": 140,
+  "bones": 27,
+  "stride": 1.78,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.433,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.5,
+    "loop": false,
+    "hit": 0.17
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.3,
+    "loop": false
+   }
+  }
  }
 }
