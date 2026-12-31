@@ -181,12 +181,12 @@ def archer_range():
     for i, (r, c, t) in enumerate(rings):
         p = lathe([(0, r), (0.1 + 0.018 * i, r), (0.12 + 0.018 * i, r - 0.03), (0.12 + 0.018 * i, 0)], 18, c or "white", smooth=30).rot("z", -90)
         tg.append(p.team() if t else p)
-    for dx, dz, l in ((-0.3, 0.42, 0.62), (0.42, -0.24, 0.6)):
+    for dx, dz, l in ((-0.3, 0.42, 0.5), (0.42, -0.24, 0.42)):
         s = [rod((dx, -0.1, dz), (dx + 0.14, -0.1 - l, dz + 0.24), 0.028, None, "mech_dark", 5), lathe([(0, 0.02), (0.05, 0.1), (0.24, 0.1), (0.3, 0.02)], 4).aim((0.14, -l, 0.24)).move(dx + 0.1, -0.1 - l * 0.72, dz + 0.17).glow(WHITE, CYAN, (dx + 0.14, -0.1 - l, dz + 0.24), 0.3)]
         tg += s
-    m.add([p.rot("x", -24).move(-0.4, -0.98, 0.98) for p in tg], bone="target")
+    m.add([p.rot("x", -26).move(-0.4, -0.84, 0.98) for p in tg], bone="target")
     for q in (-1.0, 0.2):
-        m.add(rod((q, -1.2, z), (q * 0.8 - 0.05, -0.82, 1.35), 0.05, None, "wood", 6), bone="house")
+        m.add(rod((q, -1.1, z), (q * 0.8 - 0.05, -0.7, 1.35), 0.05, None, "wood", 6), bone="house")
     # A rack of arrows at its side.
     m.add(oblong(0.98, -0.95, 0.72, 0.36, z, 0.62, "wood"), oblong(0.98, -0.95, 0.78, 0.42, 0.52, 0.62, "gold", 0.02), bone="house")
     for i in range(3):
@@ -473,9 +473,9 @@ def drill_yard():
 def vault():
     m = Model("vault", "humans")
     m.bone("house", (0, 0, 0))
-    m.bone("door", (0, -0.98, 1.05), "house")
+    m.bone("door", (0, -0.98, 1.08), "house")
     m.bone("core", (0, 0.3, 2.6), "house")
-    m.bone("star", (0, 0.3, 3.5), "house")
+    m.bone("star", (0, 0.3, 3.86), "house")
     z = base(m, 3)
     m.add(oblong(0, 0.25, 2.3, 1.9, z, 1.9, "mech", 0.05, (0.97, 0.97)), oblong(0, 0.25, 2.5, 2.1, 1.9, 2.02, "gold", 0.03), oblong(0, 0.25, 2.44, 2.04, 2.02, 2.18, "mech_pale", 0.045), bone="house")
     for q in (1, -1):
@@ -485,11 +485,11 @@ def vault():
     # An awning in stripes of cream and the team's colour.
     for i in range(8):
         x0 = -1.2 + 0.3 * i
-        p = hull([(x0, -0.7, 1.92), (x0 + 0.29, -0.7, 1.92), (x0, -1.16, 1.68), (x0 + 0.29, -1.16, 1.68), (x0, -1.16, 1.58), (x0 + 0.29, -1.16, 1.58), (x0, -0.7, 1.8), (x0 + 0.29, -0.7, 1.8)], "parchment", 0)
+        p = hull([(x0, -0.7, 1.92), (x0 + 0.29, -0.7, 1.92), (x0, -0.98, 1.76), (x0 + 0.29, -0.98, 1.76), (x0, -0.98, 1.66), (x0 + 0.29, -0.98, 1.66), (x0, -0.7, 1.8), (x0 + 0.29, -0.7, 1.8)], "parchment", 0)
         m.add(p.team() if i % 2 else p, bone="house")
     # The door: a wheel of steel as wide as a cart, clock marks round it, a gold hand to turn.
     d = [lathe([(0, 0.8), (0.16, 0.8), (0.2, 0.74), (0.2, 0.66), (0.14, 0)], 18, "gold", smooth=30)]
-    m.add([p.rot("z", -90).rot("x", -9).move(0, -0.74, 1.0) for p in d], bone="house")
+    m.add([p.rot("z", -90).rot("x", -30).move(0, -0.8, 0.98) for p in d], bone="house")
     w = [lathe([(0.1, 0.64), (0.24, 0.62), (0.28, 0.5), (0.28, 0)], 18, "mech_pale", smooth=30)]
     for i in range(12):
         a = math.radians(30 * i)
@@ -497,16 +497,23 @@ def vault():
     for i in range(3):
         w.append(rod((0.34, 0.36 * math.cos(math.pi / 3 * i), 0.36 * math.sin(math.pi / 3 * i)), (0.34, -0.36 * math.cos(math.pi / 3 * i), -0.36 * math.sin(math.pi / 3 * i)), 0.045, None, "gold", 6))
     w.append(lathe([(0.26, 0.17), (0.42, 0.15), (0.46, 0.08), (0.46, 0)], 8, "gold"))
-    m.add([p.rot("z", -90).rot("x", -9).move(0, -0.74, 1.0) for p in w], bone="door")
+    m.add([p.rot("z", -90).rot("x", -30).move(0, -0.8, 0.98) for p in w], bone="door")
     # A lantern tower: the core burns in it.
-    m.add(oblong(0, 0.3, 1.0, 1.0, 2.18, 2.34, "gold", 0.03), bone="house")
+    m.add(oblong(0, 0.3, 1.24, 1.24, 2.18, 2.34, "gold", 0.03), oblong(0, 0.3, 1.0, 1.0, 2.34, 2.42, "mech_dark", 0.02), bone="house")
+    for x in (-0.92, 0.92):
+        m.add(oblong(x, 0.1, 0.36, 1.1, 2.16, 2.25, "white", 0.025).team(), bone="house")
     for sx in (1, -1):
         for sy in (1, -1):
-            m.add(oblong(0.36 * sx, 0.3 + 0.36 * sy, 0.13, 0.13, 2.32, 3.0, "wood", 0.02), bone="house")
+            m.add(oblong(0.5 * sx, 0.3 + 0.5 * sy, 0.14, 0.14, 2.32, 3.0, "wood", 0.02), bone="house")
         m.add(oblong(0.9 * sx, 0.95, 0.34, 0.34, 2.16, 2.4, "mech_dark", 0.03), lathe([(2.4, 0.13), (2.5, 0.14), (2.62, 0)], 7, "gold", axis="z").move(0.9 * sx, 0.95, 0), bone="house")
-    m.add(lathe([(-0.34, 0), (-0.2, 0.2), (0.1, 0.24), (0.36, 0)], 6, axis="z", smooth=5).move(0, 0.3, 2.66).glow("#eaffff", "#2a78e8", (-0.1, 0.1, 2.8), 0.42), bone="core")
-    m.add(hull([(0.52, 0.3 + s * 0.52, 3.0) for s in (1, -1)] + [(-0.52, 0.3 + s * 0.52, 3.0) for s in (1, -1)] + [(0.52, 0.3 + s * 0.52, 3.08) for s in (1, -1)] + [(-0.52, 0.3 + s * 0.52, 3.08) for s in (1, -1)], "gold", 0.02), hull([(sx * 0.44, 0.3 + sy * 0.44, 3.08) for sx in (1, -1) for sy in (1, -1)] + [(sx * 0.05, 0.3 + sy * 0.05, 3.56) for sx in (1, -1) for sy in (1, -1)], bevel=0.02).team(), bone="house")
-    m.add(gem((0, 0.3, 3.68), (0.05, 0.15, 0.17), (0, -1, 0), "#fffbe0", AMBER), bone="star")
+    m.add(lathe([(-0.3, 0.2), (-0.1, 0.36), (0.25, 0.38), (1.0, 0)], 6, axis="z", smooth=5).move(0, 0.3, 2.66).glow("#eaffff", "#2a78e8", (-0.15, 0.0, 3.2), 0.8), bone="core")
+    # Gold beams from post to post; the core stands out over them.
+    m.add(hoop((0, 0.3, 2.62), 0.52, 0.06, "gold", 0.06, 12), bone="house")
+    for sx in (1, -1):
+        m.add(oblong(0.5 * sx, 0.3, 0.12, 1.16, 2.96, 3.08, "gold", 0.02), oblong(0, 0.3 + 0.5 * sx, 1.16, 0.12, 2.96, 3.08, "gold", 0.02), bone="house")
+        for sy in (1, -1):
+            m.add(lathe([(3.06, 0.09), (3.12, 0.1), (3.36, 0)], 6, "gold", axis="z").move(0.5 * sx, 0.3 + 0.5 * sy, 0), bone="house")
+    m.add(gem((0, 0.3, 3.86), (0.05, 0.14, 0.16), (0, -1, 0), "#fffbe0", AMBER), bone="star")
     # Takings by the door.
     m.add(barrel((1.22, -1.0, z), 0.17, 0.42, sign=False), oblong(-1.2, -1.02, 0.36, 0.32, z, 0.5, "wood", 0.025), oblong(-1.2, -1.02, 0.4, 0.36, 0.42, 0.5, "gold", 0.015), lathe([(0, 0.13), (0.1, 0.12), (0.16, 0)], 8, "gold", axis="z").move(1.22, -1.0, z + 0.4), bone="house")
 
