@@ -234,9 +234,10 @@ func _weigh() -> void:
 		for q: Array in look.get("spots", []): # what, x, y, radius
 			var k := 1.0 - smoothstep(q[3] * 0.35, q[3], p.distance_to(Vector2(q[1], q[2])) + v * 1.5)
 			match q[0]:
-				"plates": plates = maxf(plates, k)
+				"plates": plates = maxf(plates, k * (1.0 if high or g.open[i] > 0.3 else 0.74))
 				"scrap": scrap = maxf(scrap, k)
 				"ash": ash = maxf(ash, k * 1.2)
+				"gravel": gravel = maxf(gravel, k)
 				"stone": stone = maxf(stone, k)
 				"scorch": scorch = maxf(scorch, k)
 				"crust": crust = maxf(crust, k * 1.1)

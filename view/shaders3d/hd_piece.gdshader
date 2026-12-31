@@ -5,6 +5,9 @@ render_mode specular_schlick_ggx;
 // a baked piece: colour with glow in alpha; normal x, y, roughness, metal. COLOR tints an instance, its alpha the dust on it
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D bump : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D grain : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // what is too fine for the sheet
+uniform float grainy = 0.5;
+uniform float grain_size = 7.0;
 uniform vec3 dust : source_color = vec3(0.33, 0.24, 0.18);
 uniform float glow = 3.0;
 uniform float sinks_from = -1.0; // from here down it fades into the haze of a chasm
@@ -23,8 +26,9 @@ void fragment() {
 	vec4 n = texture(bump, UV);
 	NORMAL_MAP = vec3(n.rg, 1.0);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	float lies = COLOR.a * smoothstep(0.35, 0.95, up.y) * smoothstep(0.62, 0.35, dot(c.rgb, vec3(0.33)) + n.b * 0.2) * (1.0 - c.a);
-	vec3 a = mix(c.rgb * COLOR.rgb, dust, lies * 0.55);
+	vec4 g = texture(grain, UV * grain_size);
+	float lies = COLOR.a * smoothstep(0.35, 0.95, up.y) * smoothstep(0.22, 0.62, g.a) * smoothstep(0.62, 0.35, dot(c.rgb, vec3(0.33)) + n.b * 0.2) * (1.0 - c.a);
+	vec3 a = mix(c.rgb * COLOR.rgb * mix(1.0, 0.35 + g.a * 1.35, grainy * (1.0 - c.a)), dust * (0.6 + 0.8 * g.a), lies * 0.55);
 	float sunk = smoothstep(sinks_from, sinks_to, at.y);
 	a = mix(a, haze, sunk);
 	ALBEDO = fogged(a, at.xz);

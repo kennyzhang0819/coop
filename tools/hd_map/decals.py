@@ -41,12 +41,14 @@ def crack(arms):
             p, t, w = todo.pop()
             for s in range(60):
                 t += rng.normal() * 0.28
-                p = p + np.array([np.cos(t), np.sin(t)]) * 0.022
+                was, p = p, p + np.array([np.cos(t), np.sin(t)]) * 0.022
                 w -= 0.017
                 if w <= 0.05 or np.abs(p).max() > 0.95:
                     break
                 r = 0.016 * w + 0.002
-                h = np.maximum(h, np.clip(1.4 - np.hypot(x - p[0], y - p[1]) / r, 0, 1))
+                d = p - was
+                k = np.clip(((x - was[0]) * d[0] + (y - was[1]) * d[1]) / (d @ d), 0, 1)
+                h = np.maximum(h, np.clip(1.4 - np.hypot(x - was[0] - k * d[0], y - was[1] - k * d[1]) / r, 0, 1))
                 if rng.random() < 0.07 and w > 0.3:
                     todo.append((p, t + rng.choice([-1, 1]) * rng.uniform(0.5, 1.1), w * 0.7))
     return out(col("#17110f"), h * 0.88, -h * 3)
@@ -63,7 +65,7 @@ def treads():
         bars = step(0.32, 0.18, np.abs((y * 11 + np.abs(x - s) * 3) % 1 - 0.5))
         a = np.maximum(a, step(1.0, 0.85, u) * (0.32 + 0.68 * bars))
     a *= step(1.0, 0.45, abs(y)) * step(0.28, 0.6, noise(3, 40))
-    return out(col("#1f1814"), a * 0.62, -a * 2)
+    return out(col("#1a1411"), a * 0.85, -a * 3)
 
 
 def scorch():

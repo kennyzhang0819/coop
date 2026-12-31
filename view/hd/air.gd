@@ -7,6 +7,7 @@ const LAMPS := 26 # at most; none casts a shadow
 
 var materials: Array[ShaderMaterial] = []
 var lights := 0
+var sun := DirectionalLight3D.new()
 
 var _fans: Array[Node3D] = []
 
@@ -34,7 +35,6 @@ func _process(delta: float) -> void:
 
 
 func _sky() -> void:
-	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("ffdab4")
 	sun.light_energy = 2.5
 	sun.shadow_enabled = true

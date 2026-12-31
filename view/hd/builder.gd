@@ -212,7 +212,7 @@ func _modules(run: PackedVector2Array, high: PackedFloat32Array, over_deep: bool
 			var slope := (yb - ya) / l * way
 			var wide := step / (1.0 if pieces[i] == "short" else MODULE)
 			var y := lerpf(ya, yb, s / l)
-			put("walls", pieces[i], Transform3D(basis_of(out, slope, wide), Vector3(c.x, y, c.y)), Color(1, 1, 1, 0.55))
+			put("walls", pieces[i], Transform3D(basis_of(out, slope, wide), Vector3(c.x, y, c.y)), Color(0.84, 0.91, 1.0, 0.25))
 			if pieces[i] == "wall_arches" and absf(slope) < 0.05:
 				lamps.append(Vector3(c.x + out.x * 0.7, y - 1.0, c.y + out.y * 0.7))
 			if over_deep:
@@ -227,7 +227,7 @@ func _modules(run: PackedVector2Array, high: PackedFloat32Array, over_deep: bool
 			var y := ya if e == 0 else yb
 			var low := y < 0.6 and not over_deep
 			var lit := (keep[k] + e) % 2 == 0 or low
-			put("walls", "post_lamp" if lit else "post_plain", Transform3D(Basis.from_scale(Vector3.ONE * (0.8 if low else 1.0)), Vector3(p.x, y, p.y) - Vector3(out.x, 0, out.y) * 0.18), Color(1, 1, 1, 0.5))
+			put("walls", "post_lamp" if lit else "post_plain", Transform3D(Basis.from_scale(Vector3.ONE * (0.8 if low else 1.0)), Vector3(p.x, y, p.y) - Vector3(out.x, 0, out.y) * 0.18), Color(0.88, 0.93, 1.0, 0.25))
 			if lit:
 				lamps.append(Vector3(p.x, y + 0.7, p.y))
 			if over_deep:
@@ -297,7 +297,8 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 
 func _stone() -> Color:
 	var v := _rng.randf_range(0.80, 1.05)
-	return Color(v, v * _rng.randf_range(0.95, 1.0), v * _rng.randf_range(0.95, 1.05), 0.45)
+	var warm := _rng.randf()
+	return Color(v * lerpf(0.92, 1.06, warm), v * lerpf(0.94, 0.97, warm), v * lerpf(1.02, 0.86, warm), 0.45)
 
 
 func _boulders() -> void:
@@ -316,9 +317,9 @@ func _boulders() -> void:
 			if d > 2.4 and roll < 0.012 and cap > 4.5:
 				piece = ["spire_a", "spire_b"][_rng.randi() % 2]
 				size = _rng.randf_range(0.9, 1.4)
-			elif roll < (0.10 if d > 1.5 else 0.22):
+			elif roll < (0.22 * smoothstep(0.05, 0.4, g._noise.get_noise_2d(p.x * 1.5 + 9.0, p.y * 1.5)) if d > 1.5 else 0.22):
 				piece = ["boulder_a", "boulder_b", "boulder_c"][_rng.randi() % 3]
-				size = _rng.randf_range(0.4, 1.5) if d > 0.5 else _rng.randf_range(0.25, 0.5)
+				size = (_rng.randf_range(0.8, 2.6) if d > 1.5 else _rng.randf_range(0.4, 1.1)) if d > 0.5 else _rng.randf_range(0.25, 0.5)
 				size = minf(size, maxf(0.0, cap) * 0.6 + 0.2)
 			else:
 				continue

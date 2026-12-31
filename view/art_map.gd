@@ -1,6 +1,6 @@
 extends Node3D
 ## One piece of land as good as it gets, with some units standing about: godot --path . res://scenes/art_map.tscn
-## Arrows or a middle drag pan, the wheel zooms, F5 shows what a frame costs. plain=1 draws it with the old land instead.
+## Arrows or a middle drag pan, the wheel zooms, F5 shows what a frame costs. plain=1 draws it with the land of the other maps instead, crowd=200 adds an army.
 ## See docs/art-maps.md.
 
 const Ground := preload("res://view/ground.gd")
@@ -34,9 +34,10 @@ static func read(path: String) -> Dictionary:
 
 func _ready() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
 	map = read("res://data/art_maps/foundry.json")
 	look = read("res://data/art_maps/foundry.look.json")
-	look.merge({"deep": -11.0, "tall": 2.4, "wall": "beds", "tint_low": Color(0.86, 0.80, 0.78), "tint_high": Color(0.74, 0.86, 1.0), 
+	look.merge({"deep": -11.0, "tall": 2.4, "wall": "beds", "tint_low": Color(0.83, 0.81, 0.82), "tint_high": Color(0.78, 0.87, 0.97), 
 		"pads": map.starts.map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])), "paths": map.paths, "worn": []})
 	add_child(cam)
 	cost.position = Vector2(12, 8)
@@ -159,6 +160,12 @@ func _crowd() -> void:
 	for i in CROWD.size():
 		var q: Array = CROWD[i]
 		_stand(dress, q[0], Vector2(q[1], q[2]), q[3], deg_to_rad(q[4]), i)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("crowd="): # to count what an army costs on top
+			for i in int(a.substr(6)):
+				var p := Vector2(7.0 + i % 20 * 1.6, 25.0 + i / 20 * 1.25)
+				if ground.cell(int(p.x), int(p.y)) != 0:
+					_stand(dress, CROWD[i % CROWD.size()][0], p, i % 3, i * 0.3, -1)
 	_stand(dress, "citadel", Vector2(map.starts[0][0], map.starts[0][1]), 0, 0.0, -1)
 
 
@@ -195,6 +202,8 @@ static func load_draws(v: RID) -> int:
 
 
 func _process(_delta: float) -> void:
+	if air != null: # no further than the picture reaches, so that shadows are sharp
+		air.sun.directional_shadow_max_distance = cam.dist * 1.3 + 6.0
 	if cost.visible:
 		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), load_draws(get_viewport().get_viewport_rid()), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
 
