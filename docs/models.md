@@ -1,5 +1,7 @@
 # 3D models
 
+Finer ones are tried in [art-units.md](art-units.md), with a kit of their own.
+
 Every unit and house is made by a script in Blender. All the Beasts are done too: `*-beasts.jpg` and `*-beasts-town.jpg`, `forms-beasts.jpg` (burrowing, work, the houses that attack), `game-beasts*.jpg` (in the game), `pack_alpha.jpg`. All the Humans are done; `*-humans.jpg` and `*-humans-town.jpg` in the folder of pictures show them, `forms-humans.jpg` their second forms and special clips. Pictures of the first trial: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
 
 ## Building

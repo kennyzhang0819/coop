@@ -3,6 +3,7 @@ extends Node3D
 
 const Art := preload("res://view/art.gd")
 const Ground := preload("res://view/ground.gd")
+const Hd := preload("res://view/hd.gd")
 const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
 const Defs := preload("res://sim/defs.gd")
 const Turn := preload("res://view/turn3d.gd")
@@ -16,6 +17,7 @@ var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 
+static var hd := false # the units of art3d/units_hd/ where there are any (`hd=1`)
 static var _facts := {} # art3d/units/index.json: how long a step is, which clips go round
 static var _models := {}
 static var _paints := {}
@@ -92,13 +94,14 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_drop(id)
 			elif o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
 				by_id.erase(id)
+				var end := "death2" if id % 2 == 1 and o.play.has_animation("death2") else "death"
 				o.play.speed_scale = 1.0
-				o.play.play("death", 0.1)
+				o.play.play(end, 0.1)
 				if o.air: # its clip tumbles, and the ground is below
 					var p: Vector3 = o.n.position
 					var fall: Tween = o.n.create_tween()
 					fall.tween_property(o.n, "position:y", ground.height_at(Vector2(p.x, p.z)), falls(o.art)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				get_tree().create_timer(o.play.get_animation("death").length + 1.5).timeout.connect(o.n.queue_free)
+				get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
 			elif world.unit(id) == null and not o.gone and is_inside_tree():
 				by_id.erase(id)
 				_sink(o)
@@ -177,10 +180,12 @@ func _stand(u: RefCounted) -> Dictionary:
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
-		var m := _model(u.d.art)
+		var fine: bool = hd and Hd.has(u.d.art)
+		var m := Hd.make(u.d.art, OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
 		if m != null:
-			o.n = m.duplicate()
-			_dress(o.n, u.owner)
+			o.n = m if fine else m.duplicate()
+			if not fine:
+				_dress(o.n, u.owner)
 			var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
 			o.play = ps[0] if not ps.is_empty() else null
 			if o.play != null:
@@ -235,7 +240,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if tick - u.fire_tick < 12:
 		clip = "attack"
-	var facts: Dictionary = _facts.get(u.d.art, {})
+	var facts: Dictionary = (Hd.facts if hd and Hd.has(u.d.art) else _facts).get(u.d.art, {})
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):

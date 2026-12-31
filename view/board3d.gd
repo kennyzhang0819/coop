@@ -45,6 +45,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
+		elif a == "hd=1":
+			Units.hd = true
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
 			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Light.Quality.from_args()
