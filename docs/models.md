@@ -1,12 +1,15 @@
 # 3D models
 
-Nine units and three halls, made by scripts in Blender as a trial of 3D against 2D. Pictures: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
+Every unit and house is made by a script in Blender. All the Humans are done; `*-humans.jpg` and `*-humans-town.jpg` in the folder of pictures show them, `forms-humans.jpg` their second forms and special clips. Pictures of the first trial: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
 
 ## Building
 
 - `python3.13 -m pip install bpy`, then `python3.13 tools/models/build.py [name ...]`. It writes `art3d/units/<art>.glb` and its lines in `art3d/units/index.json`, a second a model. Never edit those files.
 - `godot --headless --path . -s tests/models_check.gd` holds every file to the contract below.
 - `xvfb-run -a godot --path . -s tools/models_shot.gd -- sheet out.png howitzer` shows one from all sides and in its clips; `line`, `beside` and `play` (with `clip=walk`) show many. Judge in these, never in Blender: Godot lights and colours differently.
+
+- `build.py` finds models by itself: any function in a file of `tools/models/` that bears the name of a picture in `art/kinds/`. A faction may have as many files as it likes.
+- The Humans: `humans.py` (howitzer, skyhawk, citadel), `humans_units.py` (soldiers on one shared body, `Man`), `humans_machines.py`, `humans_air.py`, `humans_town.py`.
 
 ## The contract
 
@@ -16,6 +19,9 @@ Nine units and three halls, made by scripts in Blender as a trial of 3D against 
 - **Vertex colours are stored as sRGB**, against the letter of glTF, so whoever loads a model sets `vertex_color_is_srgb` on each of its materials (`view/units3d.gd`, `tools/models_shot.gd`), or it looks washed out.
 - One mesh on one skeleton: 2 or 3 surfaces, 6 to 18 bones.
 - Units have `idle`, `walk`, `attack`, `death`; halls `idle` and `death`. The Howitzer has `set` (play it backwards to pack up), `s_idle` and `s_attack` too. The Dew Lens's `attack` loops, as its beam goes on.
+- A second form (`pre: "s_"` in `data/units.json`) adds `set`, `s_idle`, and `s_attack` and `s_walk` where it fires and walks (then `s_stride` in the index too). The Skyhawk's `set` begins at the height of a flyer and ends on the ground with its legs out: the view brings the node down to the ground while it plays.
+- Clips only one has: `work` (Mechanic), `heal` (Ambulance, a loop), `cast` (Cruiser, the colossal shot at `hit`), `open` (Pod). The Cruiser's `attack` loops. The Guard Tower attacks, and its bone `head` can be turned to its target.
+- `tests/models_check.gd` reads from `data/units.json` which clips a model needs.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
 - `index.json`: `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
 - Trains (`battle_bus`, `freighter`) have `idle`, `walk` and `death`, no `attack`. They look along +X and stand on the rails, not on the ground: the rails' heads are 0.35 up and 0.72 from the middle (`RAIL`, `GAUGE` in `blight_town.py`, as in `view/scenery.gd`). `long` in `index.json` is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
@@ -35,6 +41,8 @@ A `Part` is one shape in one ramp of five tones on one bone. A `Model` gathers p
 | `leaf`, `tuft`, `dome` | leaves, fur, petals, whole crowns laid like tiles |
 | `fuse(parts)` | melts tubes into one skin, with weights blended at the joints: beasts' bodies |
 | `rock`, `box`, `both` | boulders, blocks, the mirror image (`.L` to `.R`) |
+
+`ramp(name, tones)` adds a ramp in the file that needs it. `Model.size` makes a whole model bigger, bones and moves with it. `lathe(..., hoop=True)` is a ring one can look through; without it a ring is a disc.
 
 A clip is a function of t from 0 to 1 giving each bone a turn in degrees, a move and a scale. All bones have the model's own axes: turning about y by a negative angle swings a leg forward or lifts a gun. `step` is a leg in a walk, `curve` a value through keys, `mix` adds poses.
 
@@ -61,3 +69,7 @@ Pictures: `blight-beside-2d`, `blight-line`, `blight-walk`, `blight-attack`, `bl
 7. Many like plates in rows make a roof. Vary size, turn and tone.
 8. Parts that move apart (a barrel that slides out) need something in between that is hidden at rest.
 9. Shapes that stick out far decide `wide`; the body has to fit `r`, weapons and tails may reach over.
+10. Soldiers in one army differ by one thing that is too big: a crane over the head, a hat's brim, a cowl's point, vanes. Colours come second, since the team's colour is the same on all.
+11. A house is told by its trade, not by its walls: put the sign of it (a target, scales, a padlock, a pot of iron) on the roof or lean it back in front of the door. What stands upright under an eave is not seen.
+12. Turn what leans about its own axle: work the turn out with `Matrix.Rotation(...).to_euler()`.
+13. A foot that must reach farther in a second form can be a bone that grows (`s`): the Skyhawk's legs are 1.6 times as long on the ground as under its belly.
