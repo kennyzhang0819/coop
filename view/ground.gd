@@ -225,7 +225,8 @@ func _build(look: Dictionary) -> void:
 			if open[i] <= 0.0:
 				f[i] = minf(f[i], -0.4)
 			var p := place(i)
-			t[i] = base[i] + tall * (s + 1) + maxf(0.0, _noise.get_noise_2d(p.x * 2.2, p.y * 2.2 + 90.0) + 0.3) * 1.5 * smoothstep(0.2, 2.2, f[i])
+			# tops swell from their edge, so that none looks like a basin
+			t[i] = base[i] + tall * (s + 1) + 0.75 * smoothstep(-0.1, 2.4, f[i]) + (_noise.get_noise_2d(p.x * 2.2, p.y * 2.2 + 90.0) + 0.1) * 1.1 * smoothstep(0.4, 2.6, f[i])
 		field.append(f)
 		top.append(t)
 

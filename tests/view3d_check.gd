@@ -17,8 +17,9 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	var board: Board = load("res://scenes/main3d.tscn").instantiate()
-	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
 	root.add_child(board)
+	await process_frame
+	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
 	await process_frame
 	var only := board.name_of if OS.get_cmdline_user_args().size() > 0 else ""
 	for name: String in ["trains", "nights", "bell"]:
@@ -75,8 +76,21 @@ func check(name: String, board: Board) -> void:
 	ok(off == 0, "low ground lies at 0, high at 2")
 	ok(jump < 0.01, "no step at any edge between cells one walks on (%.4f)" % jump)
 	ok(ramps[0] < 0.15 and ramps[1] > 1.7 and climb < 1.0, "ramps go from %.2f to %.2f, at most %.2f a cell" % [ramps[0], ramps[1], climb])
-	if not g.steep.is_empty():
-		print("note  high ground touches low with no ramp at %s: drawn as a slope" % [g.steep.map(func(r: Rect2i) -> Vector2i: return r.position)])
+	ok(g.steep.is_empty(), "high ground touches low only by ramps %s" % [g.steep.map(func(r: Rect2i) -> Vector2i: return r.position)])
+	# a ramp that climbs away from the camera is hardly seen; the northern one of nights has its twin in the south
+	var toward := 0
+	var away := 0
+	for y in g.size.y:
+		for x in g.size.x:
+			if g.cell(x, y) == 3 and g.cell(x, y - 1) == 3 and g.cell(x, y + 1) == 3:
+				var d := g.height_at(Vector2(x + 0.5, y + 1.0)) - g.height_at(Vector2(x + 0.5, y))
+				toward += int(d < -0.1)
+				away += int(d > 0.1)
+	ok(toward >= away, "ramps face the camera: %d cells do, %d do not" % [toward, away])
+	for level: String in Board.Light.Quality.LEVELS:
+		Board.Light.Quality.level = level
+		Board.Light.Quality.apply(board.get_viewport(), Environment.new(), DirectionalLight3D.new())
+	Board.Light.Quality.level = "medium"
 
 	# the mesh itself, from straight above
 	var tris := {}
@@ -90,7 +104,10 @@ func check(name: String, board: Board) -> void:
 				for p in v:
 					var x := floori(p.x)
 					var y := floori(p.z)
-					if g.cell(x, y) != 0 and p.y > g.height_at(Vector2(p.x, p.z)) + 0.02:
+					var inside := g.cell(x, y) != 0
+					for d: Vector2 in [Vector2(-0.005, -0.005), Vector2(0.005, -0.005), Vector2(-0.005, 0.005), Vector2(0.005, 0.005)]:
+						inside = inside and g.cell(floori(p.x + d.x), floori(p.z + d.y)) != 0
+					if inside and p.y > g.height_at(Vector2(p.x, p.z)) + 0.02:
 						walls += 1
 			for i in range(0, idx.size(), 3):
 				var t := [v[idx[i]], v[idx[i + 1]], v[idx[i + 2]]]

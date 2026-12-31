@@ -10,5 +10,5 @@ void vertex() {
 
 void fragment() {
 	float d = clamp(1.0 - length(UV), 0.0, 1.0);
-	ALBEDO = fogged(vec3(1.0, 0.55, 0.2) * d * d * 0.42, at.xz);
+	ALBEDO = fogged(vec3(1.0, 0.42, 0.12) * d * d * 0.3, at.xz);
 }
