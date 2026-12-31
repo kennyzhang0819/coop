@@ -3,6 +3,8 @@ extends "res://sim/powers.gd"
 
 const Player := preload("res://sim/player.gd")
 
+var probe := Callable() # told after each part of a tick, by tools/sim_bench.gd
+
 
 func begin(o: Dictionary) -> void:
 	Defs.load_all()
@@ -58,26 +60,37 @@ func step() -> void:
 	if state != "playing":
 		return
 	tick += 1
+	var probing := probe.is_valid()
 	_paths_left = PATHS
 	_fill_buckets()
+	if probing: probe.call("buckets")
 	if tick % 5 == 0:
 		_detect()
+	if probing: probe.call("detect")
 	if tick % 6 == 0:
 		_look()
+	if probing: probe.call("sight")
 	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
+	if probing: probe.call("grounds")
 	if tick % 10 == 0:
 		recount()
+	if probing: probe.call("count")
 	for i in units.size():
 		var u := units[i]
 		if u.hp > 0.0 and not u.d.has("resource"):
 			_tick_unit(u)
+	if probing: probe.call("units")
 	_part()
+	if probing: probe.call("part")
 	_fly_shots()
+	if probing: probe.call("shots")
 	_zones()
+	if probing: probe.call("zones")
 	_heroes()
 	_reap()
 	_lost_all()
+	if probing: probe.call("rest")
 
 
 func _tick_unit(u: Unit) -> void:
