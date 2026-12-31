@@ -37,17 +37,25 @@ func may_attack(u: Unit, t: Unit) -> bool:
 
 ## The weapon for this target, or -1.
 func weapon_for(u: Unit, t: Unit) -> int:
-	for i in u.d.w.size():
-		if can_hit(u, t, u.d.w[i]):
-			return i
-	return -1
+	if t.tall:
+		return 0 if u.armed else -1
+	return u.w_air if t.air or t.lifted else u.w_ground
 
 
 func in_reach(u: Unit, t: Unit, w: Dictionary) -> bool:
-	var g := gap(u, t)
 	if u.zone != Vector2.INF and w.has("zone"):
 		return t.pos.distance_to(u.zone) <= w.zone + t.r
-	return g <= reach_of(u, w) + 0.05 and (w.min <= 0.0 or g >= w.min)
+	return _within(u, t, w, reach_of(u, w))
+
+
+func _within(u: Unit, t: Unit, w: Dictionary, reach: float) -> bool:
+	if t.structure or u.zone != Vector2.INF:
+		if u.zone != Vector2.INF and w.has("zone"):
+			return t.pos.distance_to(u.zone) <= w.zone + t.r
+		var g := gap(u, t)
+		return g <= reach + 0.05 and (w.min <= 0.0 or g >= w.min)
+	var d := u.pos.distance_to(t.pos) - u.r - t.r
+	return d <= reach + 0.05 and (d >= 3.0 or w.min <= 0.0 or d >= w.min)
 
 
 ## The best target within `look`: rings of buckets from the inside out, until nothing further away can be better.
@@ -115,18 +123,21 @@ func _nearest(u: Unit, look: float, team: int, picky: bool) -> int:
 func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 	if not u.armed or u.disarmed or u.stunned:
 		return false
-	var t := unit(u.tgt) if u.tgt != 0 else null
-	if t == null or not may_attack(u, t) or (chase >= 0.0 and from != Vector2.INF and t.pos.distance_to(from) > chase + 10.0):
+	var t: Unit = by_id.get(u.tgt) if u.tgt != 0 else null
+	if t != null and (t.hp <= 0.0 or t.team == u.team or t.inside != 0 or _mask[t.slot] == 0 or (chase >= 0.0 and from != Vector2.INF and t.pos.distance_to(from) > chase + 10.0)):
 		t = null
 		u.tgt = 0
 	if t == null or tick >= u.next_look:
-		u.next_look = tick + 8
-		var reach := 0.0
-		for w: Dictionary in u.d.w:
-			reach = maxf(reach, reach_of(u, w))
-		var n := acquire(u, reach + maxf(chase, 0.0))
-		if n != null and (t == null or gap(u, t) > 1.5 or t.structure):
-			t = n
+		if t == null and not _warned(u.team, u.pos) and chase < 1.0:
+			return false
+		u.next_look = tick + (STRIDE if t == null else STRIDE * 3)
+		if t == null or t.structure or gap(u, t) > 1.5:
+			var far := 0.0
+			for r in u.reach:
+				far = maxf(far, r)
+			var n := acquire(u, far + maxf(chase, 0.0))
+			if n != null:
+				t = n
 	if t == null:
 		return false
 	u.tgt = t.id
@@ -139,7 +150,8 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	if wi < 0:
 		return false
 	var w: Dictionary = u.d.w[wi]
-	if in_reach(u, t, w):
+	var reach := u.reach[wi]
+	if _within(u, t, w, reach):
 		u.moving = false
 		u.face = (t.pos - u.pos).angle()
 		if u.cds[wi] <= 0.0 and not u.disarmed:
@@ -148,16 +160,16 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 		return true
 	if not follow or u.stays:
 		return false
-	if u.d.has("charge") and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
+	if u.kind == "thornblade" and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
 		u.ab_cd["charge"] = tick + 7 * TICK
 		add_buff(u, "charging", 2.5)
-	go(u, t.pos, 0.1, reach_of(u, w) + u.r + t.r)
+	go(u, t.pos, 0.1, reach + u.r + t.r)
 	return true
 
 
 ## Nothing to do for a while but wait, `seconds` at most.
 func _rest(u: Unit, seconds := 1.0) -> void:
-	u.wake = tick + clampi(ceili(seconds / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, STRIDE - ((tick + u.slot) & (STRIDE - 1)))
+	u.wake = tick + clampi(ceili(seconds / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, _until_turn(u))
 
 
 ## Fires at whatever is in reach without stopping.
@@ -424,6 +436,17 @@ func add_buff(u: Unit, name: String, seconds: float, v: Variant = 1.0) -> void:
 
 
 func _wane(u: Unit) -> void:
+	_clings(u)
+	if not u.stays:
+		u.pace = speed_of(u)
+	if u.armed:
+		if u.reach.size() != u.d.w.size():
+			u.reach.resize(u.d.w.size())
+		for i in u.reach.size():
+			u.reach[i] = reach_of(u, u.d.w[i])
+
+
+func _clings(u: Unit) -> void:
 	u.stunned = false
 	u.rooted = false
 	u.disarmed = false

@@ -42,6 +42,7 @@ var _bh := 0
 var _cells := 0 # buckets of one team
 var _doers: Array[Unit] = [] # units without the resources, in the same order
 var _nodes: Array[Unit] = [] # the resources
+var _houses: Array[Unit] = [] # the buildings
 var _who: Array[Unit] = [] # per slot
 var _free: Array[int] = []
 var _head := PackedInt32Array() # per bucket, first ours and then theirs: the first slot in it
@@ -132,8 +133,7 @@ func land_at(p: Vector2) -> int:
 
 
 func seen_at(p: Vector2) -> bool:
-	var c := Vector2i(p.floor())
-	return inside_map(c) and sees[c.x + c.y * size.x] > 0
+	return p.x >= 0.0 and p.y >= 0.0 and p.x < size.x and p.y < size.y and sees[int(p.x) + int(p.y) * size.x] > 0
 
 
 func known_at(p: Vector2) -> bool:
@@ -224,6 +224,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 		_nodes.append(u)
 	else:
 		_doers.append(u)
+		if u.structure:
+			_houses.append(u)
 	if u.structure:
 		block(plot(kind, at), true)
 		_renew_grounds()
@@ -246,6 +248,16 @@ func _wear(u: Unit, kind: String) -> void:
 	u.stays = u.d.speed <= 0.0 or u.d.has("rooted")
 	u.lively = u.d.regen > 0.0 or u.d.has("mend") or u.d.has("energy") or u.d.get("hall", false) or u.d.has("heal") or u.d.has("charge_up")
 	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
+	u.tall = u.d.get("tall", false)
+	u.ghost = u.d.has("ghost")
+	u.heavy = u.d.has("rooted") or u.d.has("rail")
+	u.busy_all = u.d.has("heal") or u.d.has("charge_up")
+	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
+	u.w_ground = -1
+	u.w_air = -1
+	for i in range(u.d.w.size() - 1, -1, -1):
+		if "g" in u.d.w[i].t: u.w_ground = i
+		if "a" in u.d.w[i].t: u.w_air = i
 	u.aims = 0
 	for w: Dictionary in u.d.w:
 		u.aims |= (1 if "g" in w.t else 0) | (2 if "a" in w.t and not w.has("suicide") else 0)
@@ -327,23 +339,24 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.d.has("ghost") and not _soft(u):
+		elif not u.lifted and not u.ghost and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
-		if not u.odd and not u.buffs.has("stasis") and can_see(1 - u.team, u):
-			m = 3 if u.d.get("tall", false) else (2 if u.air or u.lifted else 1)
+		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and not u.buffs.has("stasis"):
+			m = 3 if u.tall else (2 if u.air or u.lifted else 1)
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
 	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
-	_heft[s] = _weight(u)
+	if u.heavy:
+		_heft[s] = u.r * u.r * 50.0
+	elif u.moving:
+		_heft[s] = u.r * u.r
+	else: # who stands in a fight yields least
+		_heft[s] = u.r * u.r * (6.0 if tick - u.fire_tick < TICK * 2 else 0.7)
 
 
 func _soft(_u: Unit) -> bool:
 	return false
-
-
-func _weight(_u: Unit) -> float:
-	return 1.0
 
 
 ## Where everybody stands as the tick begins.

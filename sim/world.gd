@@ -123,7 +123,7 @@ func _tick_unit(u: Unit) -> void:
 		return
 	if u.hidden > 0.0:
 		u.hidden -= DT
-	if buffed or u.d.has("heal") or u.d.has("charge_up"):
+	if buffed or u.busy_all:
 		_live(u)
 	elif fourth and (u.lively or u.shield < u.shield_max):
 		_live(u, DT * 4.0)
@@ -306,26 +306,25 @@ func _idle(u: Unit) -> void:
 
 
 func _reap() -> void:
-	var any := false
+	var gone: Array[Unit] = []
 	for u in _nodes:
 		if u.hp <= 0.0:
-			any = true
+			gone.append(u)
 	for u in _doers:
 		if u.hp <= 0.0:
-			any = true
+			gone.append(u)
+	for u in gone:
+		if u.structure:
+			block(plot(u.kind, u.pos), false)
+			moss_changed = tick
+			_houses.erase(u)
+		by_id.erase(u.id)
+		units.erase(u)
+		if u.d.has("resource"):
+			_nodes.erase(u)
+		else:
+			_doers.erase(u)
 			_leave(u)
-	if not any:
-		return
-	for u in units:
-		if u.hp <= 0.0:
-			if u.structure:
-				block(plot(u.kind, u.pos), false)
-				moss_changed = tick
-			by_id.erase(u.id)
-	var lives := func(u: Unit) -> bool: return u.hp > 0.0
-	units = units.filter(lives)
-	_doers = _doers.filter(lives)
-	_nodes = _nodes.filter(lives)
 
 
 func _lost_all() -> void:
@@ -469,7 +468,8 @@ func _order(owner: int, c: Dictionary) -> String:
 					continue
 		if mine.has("p") and slots.has(u.id):
 			mine["g"] = mine.p
-			mine.p = slots[u.id]
+			mine["room"] = slots[u.id][1]
+			mine.p = slots[u.id][0]
 		if mine.t == "patrol":
 			mine["q"] = u.pos
 		if add and not u.orders.is_empty():
@@ -484,25 +484,75 @@ func _order(owner: int, c: Dictionary) -> String:
 	return ""
 
 
-## Room for everybody round a point, the nearest first.
+## Room for everybody round a point: id -> [place, radius of the whole]. Who is in front stays in front, who is on the left
+## stays on the left, so that they do not cross. Flyers have places of their own.
 func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 	var out := {}
-	if them.size() == 1:
-		out[them[0].id] = p
-		return out
-	var order := them.duplicate()
-	order.sort_custom(func(a: Unit, b: Unit) -> bool:
-		var da := a.pos.distance_squared_to(p)
-		var db := b.pos.distance_squared_to(p)
-		return da < db if da != db else a.id < b.id)
-	var area := 0.0
-	for u: Unit in order:
-		area += u.r * u.r * 1.5
-		var i := out.size()
-		var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area)
-		if not u.air and (not free_at(q) or not clear_way(near_free(p), q)):
-			q = p
-		out[u.id] = q
+	for air: bool in [false, true]:
+		var some: Array[Unit] = []
+		var area := 0.0
+		var mid := Vector2.ZERO
+		for u in them:
+			if u.air == air and not u.structure:
+				some.append(u)
+				area += u.r * u.r
+				mid += u.pos
+		var n := some.size()
+		if n == 0:
+			continue
+		if n == 1:
+			out[some[0].id] = [p, 0.0]
+			continue
+		area *= 1.7 / n
+		var spots := PackedVector2Array()
+		var fits := {} # two by two cells -> whether one walks there from the middle
+		var core := near_free(p)
+		var i := 0
+		while spots.size() < n and i < n * 3:
+			var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
+			i += 1
+			if not air:
+				if not free_at(q):
+					continue
+				var c := Vector2i(q * 0.5)
+				if not fits.has(c):
+					fits[c] = clear_way(core, q)
+				if not fits[c]:
+					continue
+			spots.append(q)
+		var wide := sqrt(area * i)
+		while spots.size() < n:
+			spots.append(core)
+		mid /= n
+		var way := (p - mid).normalized() if p.distance_to(mid) > 1.0 else Vector2.RIGHT
+		var bodies := PackedVector2Array()
+		for u in some:
+			bodies.append(u.pos)
+		var a := _ranks(bodies, way)
+		var b := _ranks(spots, way)
+		for k in n:
+			out[some[a[k]].id] = [spots[b[k]], wide]
+	return out
+
+
+## Numbers of points row by row from the front, in each row from one side to the other.
+static func _ranks(points: PackedVector2Array, way: Vector2) -> PackedInt32Array:
+	var n := points.size()
+	var row := ceili(sqrt(n))
+	var side := way.orthogonal()
+	var deep := PackedVector2Array()
+	for i in n:
+		deep.append(Vector2(-points[i].dot(way), i))
+	deep.sort()
+	var out := PackedInt32Array()
+	for k in range(0, n, row):
+		var line := PackedVector2Array()
+		for j in range(k, mini(k + row, n)):
+			var i := int(deep[j].y)
+			line.append(Vector2(points[i].dot(side), i))
+		line.sort()
+		for v in line:
+			out.append(int(v.y))
 	return out
 
 

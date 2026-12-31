@@ -36,6 +36,7 @@ var wet := true # buffs to be renewed
 var spot := -1 # cell it last explored from
 var stuck := 0
 var stuck_t := 0
+var stuck_d := 0.0 # how far it had to go then
 var stuck_at := Vector2.ZERO
 var home := Vector2.ZERO # where it stands when idle
 
@@ -62,6 +63,17 @@ var lively := false # something of its own goes on each tick
 var aims := 0 # whom its weapons hit: 1 ground, 2 air
 var pen := 0.0 # how much nearer others count as targets
 var odd := false # never a target
+var tall := false
+var ghost := false
+var heavy := false # does not give way
+var busy_all := false # heals or charges others, each tick
+var mossy := false # moss makes it faster
+var w_ground := -1 # which weapon for whom
+var w_air := -1
+
+# renewed with the buffs
+var pace := 0.0 # cells a second
+var reach := PackedFloat32Array() # of each weapon
 
 # what buffs come to, renewed each tick
 var stunned := false

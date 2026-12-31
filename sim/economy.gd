@@ -375,7 +375,7 @@ func nearest_ore(p: Vector2, _owner: int, not_this := 0) -> Unit:
 func nearest_hall(p: Vector2, owner: int) -> Unit:
 	var best: Unit = null
 	var low := INF
-	for u in _doers:
+	for u in _houses:
 		if u.structure and u.owner == owner and u.d.get("hall", false) and u.built >= 1.0 and u.pos.distance_squared_to(p) < low:
 			low = u.pos.distance_squared_to(p)
 			best = u
