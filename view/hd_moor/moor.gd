@@ -2,6 +2,7 @@ extends "res://view/hd/dresser.gd"
 ## Dresses the moor: slate and masonry, black water that shows what stands by it, night. The plan and the theme are read as for
 ## any map (data/land/); the theme names this file as its `dresser`. See docs/art-maps.md, The moor.
 
+const Cache := preload("res://view/cache3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const MoorLand := preload("res://view/hd_moor/land.gd")
 const MoorBuilder := preload("res://view/hd_moor/builder.gd")
@@ -24,13 +25,13 @@ func _steps() -> void:
 	land = l
 	builder = b
 	var fresh := [false]
-	var kept := Cache.keep("hd", built_from(ground.key, ["res://view/hd_moor/"]) + Cache.files(Kit.DIR + "moor/", [".glb"]), func() -> Dictionary:
+	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_moor/"]) + Kept.files(Kit.DIR + "moor/", [".glb"]), func() -> Dictionary:
 		fresh[0] = true
 		_build()
-		return {"land": Cache.state(l), "builder": Cache.state(b, ["theme"])})
+		return {"land": Kept.state(l), "builder": Kept.state(b, ["theme"])})
 	if not fresh[0]:
-		Cache.restore(l, kept.land)
-		Cache.restore(b, kept.builder)
+		Kept.restore(l, kept.land)
+		Kept.restore(b, kept.builder)
 	t = _note("build", t)
 	_tell("Scenery", 0.8)
 	l.paint()

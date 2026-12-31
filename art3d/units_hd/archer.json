@@ -1,8 +1,8 @@
 {
  "faction": "humans",
  "height": 1.46,
- "wide": 1.2,
- "tris": 10961,
+ "wide": 1.19,
+ "tris": 10355,
  "parts": 64,
  "bones": 33,
  "stride": 1.424,

@@ -73,6 +73,8 @@ var _flatten := PackedByteArray() # cells of ruins, which stand on level ground
 var _put := {} # region -> sprites
 var _taken := {}
 var _rng := RandomNumberGenerator.new()
+var _turned := false # whether the last thing put down was mirrored
+var _bare: Array = [] # marks of the bases
 var _map: Dictionary
 
 
@@ -124,6 +126,8 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Im
 	_rng.seed = int(look.seed) + 77
 	_places(Places.STAND.get(name, []))
 	_landmarks(BIG.get(name, []))
+	if Places.BASES.has(name):
+		_bases(Places.BASES[name])
 	_rails(name)
 	_props(KINDS[name], map, Places.ZONES.get(name, []))
 	_lie(Places.LIE.get(name, []), Places.SCATTER.get(name, []))
@@ -371,6 +375,7 @@ func _hides(p: Vector2, texels: int, wide := 0.0) -> bool:
 func _stand(kind: String, p: Vector2, y: float, frame := -1) -> void:
 	var frames: Array = Atlas.sheets["prop/" + kind]
 	var turned := _rng.randf() < 0.5 and not kind in ["wreck", "temple", "crane"]
+	_turned = turned
 	if MOVES.has(kind):
 		moving.append({"f": frames, "at": Vector3(p.x, y, p.y), "left": turned, "v": MOVES[kind], "k": _rng.randf() * 10.0, "drifts": kind == "wisp"})
 	else:
@@ -405,7 +410,7 @@ func _cover(p: Vector2, texels: int, wide: float) -> void:
 
 
 ## places.gd: each where it is told to stand, or as near to it as there is room beside where one walks.
-func _places(list: Array) -> void:
+func _places(list: Array, must := true) -> void:
 	for q: Array in list:
 		var f: Array = Atlas.sheets["prop/" + q[0]][maxi(0, q[3])]
 		var half: float = f[2] * T * 0.5
@@ -431,12 +436,50 @@ func _places(list: Array) -> void:
 			if best != Vector2.INF and least <= ring * 0.5 + 0.5:
 				break
 		if best == Vector2.INF:
-			missed.append("%s %d,%d" % [q[0], q[1], q[2]])
+			if must:
+				missed.append("%s %d,%d" % [q[0], q[1], q[2]])
 			continue
 		for ty in range(floori(best.y - 1.0), floori(best.y + 1.0)):
 			for tx in range(floori(best.x - half), ceili(best.x + half)):
 				_taken[Vector2i(tx, ty)] = Vector3(tx + 0.5, ty + 0.5, 1.0)
 		_stand(q[0], best, height(best) if q.size() < 5 else (float(_look.water) if _look.has("water") else 0.0) + float(q[4]), q[3])
+		if q.size() > 4 and _look.has("water"):
+			_mirror(q[0], best, maxi(0, q[3]), half)
+
+
+## Upside down on the water before it, and the line round its foot.
+func _mirror(kind: String, p: Vector2, frame: int, half: float) -> void:
+	if not Atlas.sheets.has("prop/%s_mirror" % kind):
+		return
+	var frames: Array = Atlas.sheets["prop/%s_mirror" % kind]
+	var key := Vector2i((p / REGION).floor())
+	var at := Vector3(p.x, float(_look.water) + 0.02, p.y)
+	var f: Array = frames[mini(frame, frames.size() - 1)]
+	var turned: bool = _turned
+	_put[key].add(f, at, turned, Color(0.03, 0.05, 0.08), f[5], 0.0, 0.0, 0.05, 0.0, 0.0)
+	if kind in ["mourner", "gate", "arch", "oldtree"]:
+		var w: Array = Atlas.sheets["prop/foam"][0 if half < 1.0 else (2 if half > 2.2 else 1)]
+		_put[key].add(w, at + Vector3(0, 0, -0.18), turned, Color(0.03, 0.05, 0.08), w[5], 0.0, 0.0, 0.3, 0.0, 0.0)
+
+
+## What makes a base one: a border round its pad, a way in from the side without ore, a few things at the rim.
+func _bases(b: Dictionary) -> void:
+	for q: Array in _map.starts + _map.expands:
+		var mid := Vector2(q[0], q[1])
+		var ore := Vector2.ZERO
+		for o: Array in _map.ore:
+			var d := Vector2(o[0], o[1]) - mid
+			if d.length() < 13.0:
+				ore += d
+		var out := -ore.normalized() if ore != Vector2.ZERO else Vector2.DOWN
+		out = Vector2(signf(out.x), 0) if absf(out.x) > absf(out.y) else Vector2(0, signf(out.y))
+		_bare.append({"k": "court", "at": mid, "n": b.court})
+		_bare.append({"k": b.way[0], "at": mid + out * 9.6, "n": b.way[1] + (0 if out.x != 0.0 else 1)})
+		var list := []
+		for i in b.rim.size():
+			var p: Vector2 = mid + out.rotated([-0.7, 0.7, -1.7, 1.7][i]) * 13.0
+			list.append([b.rim[i], p.x, p.y, 0])
+		_places(list, false)
 
 
 ## Marks on the ground: first those of a place, then others all over the open land, never two alike beside each other.
@@ -444,6 +487,10 @@ func _lie(list: Array, more: Array) -> void:
 	if list.is_empty() and more.is_empty():
 		return
 	var sheets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/pixel3d/marks.json"))
+	for q: Dictionary in _bare:
+		var f: Array = sheets[q.k][q.n]
+		if q.k == "court" or _open(q.at, Vector2(f[2] * T, f[3] * T / 0.743) * 0.4):
+			marks.append({"f": f, "at": q.at, "turned": false, "k": q.k})
 	for q: Array in list:
 		marks.append({"f": sheets[q[0]][q[3]], "at": Vector2(q[1], q[2]), "turned": q.size() > 4, "k": q[0]})
 	if more.is_empty():
@@ -459,15 +506,21 @@ func _lie(list: Array, more: Array) -> void:
 			continue
 		if marks.any(func(o: Dictionary) -> bool: return p.distance_to(o.at) < (19.0 if o.k == kind else 8.0) + half.x * 0.5):
 			continue
-		var ok := true
-		for dy in 5:
-			for dx in 5:
-				var c := p + half * Vector2(dx - 2, dy - 2) / 2.0
-				ok = ok and ground.cell(floori(c.x), floori(c.y)) in [1, 2] and not _deck.has(Vector2i(c.floor())) and absf(height(c) - height(p)) < 0.1
+		var ok := _open(p, half)
 		for t: Array in _map.get("tracks", []):
 			ok = ok and absf(p.y - float(t[0][1])) > half.y + 2.0
 		if ok:
 			marks.append({"f": f, "at": p, "turned": _rng.randf() < 0.5, "k": kind})
+
+
+## Whether all of a place is level ground one walks on, and no bridge.
+func _open(p: Vector2, half: Vector2) -> bool:
+	for dy in 5:
+		for dx in 5:
+			var c := p + half * Vector2(dx - 2, dy - 2) / 2.0
+			if not ground.cell(floori(c.x), floori(c.y)) in [1, 2] or _deck.has(Vector2i(c.floor())) or absf(height(c) - height(p)) >= 0.1:
+				return false
+	return true
 
 
 ## The big things of each region: as far north as they may stand without hiding anybody, for from there one sees them.

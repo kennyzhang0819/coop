@@ -368,7 +368,89 @@ def claws():
     keep("claws", pics)
 
 
-JOBS = {"slash": slash, "claws": claws, "booma": lambda: boom(2), "boomb": lambda: boom(3), "dirt": dirt, "puffa": lambda: puff(2), "puffb": lambda: puff(3), "muzzle": smoke_jet, "flame": flame, "ring": ring,
+def jets(name, seed, many, wide, long, fall, slow, bubbles=0, up=0.0, stem=0.12, cone=0.0, tip=1.5):
+    """What is thick flies in strings: each jet is a chain whose points leave at different speeds, so it stretches, thins and tears."""
+    rng = np.random.default_rng(seed); LINKS = 15
+    a = np.arange(many) / many * 2 * np.pi + rng.normal(0, 0.35, many)
+    if cone:
+        a = rng.normal(np.pi / 2, cone, many)
+    far = rng.uniform(0.35, 1.0, many) ** 0.8 * long
+    w = rng.uniform(0.6, 1.35, many) * wide
+    root = rng.normal(0, 0.07, (many, 2)); bend = rng.normal(0, 0.5, many)
+    k = np.linspace(stem, 1, LINKS)
+    way = np.stack([np.cos(a[:, None] + bend[:, None] * k * 0.5), np.sin(a[:, None] + bend[:, None] * k * 0.5) + up], -1)
+    tear = rng.uniform(0.25, 0.75, (many, LINKS)); pops = rng.uniform(0.05, 0.55, bubbles)
+    ba = rng.uniform(0, 2 * np.pi, bubbles); br = rng.uniform(0.05, 0.42, bubbles); bs = rng.uniform(0.05, 0.12, bubbles)
+    pics = []
+    for f in range(FRAMES):
+        t = (f + 2) / (FRAMES + 1); out = 1 - np.exp(-slow * t)
+        p = root[:, None, :] + way * (far[:, None] * k * out / (1 - np.exp(-slow)))[..., None]
+        p[..., 1] -= fall * t * t * (0.5 + 0.5 * k)
+        field = np.zeros((N, N), np.float32)
+        for i in range(many):
+            for j in range(LINKS):
+                last = j == LINKS - 1
+                left = 1.0 if last else np.clip((tear[i, j] + 0.25 - t) * 5, 0, 1)
+                s = w[i] * (tip if last else 0.85 - 0.35 * k[j]) * (0.55 + 0.45 * left) * (1 - t) ** 0.4
+                if s < 0.007 or (left <= 0 and j % 4): continue
+                q = p[i, j]; d = (p[i, j] - p[i, j - 1]) if j else (p[i, 1] - p[i, 0])
+                l = np.hypot(*d) + 1e-6; c, z = d / l
+                e = max(1.0, l / s * 0.75) if left > 0.3 and not last else 1.15
+                x0 = int((q[0] / 2 + 0.32) * N); y0 = int((0.32 - q[1] / 2) * N); m = int(N * 0.36)
+                ys = slice(max(0, y0), max(0, min(N, y0 + m))); xs = slice(max(0, x0), max(0, min(N, x0 + m)))
+                dx = U[ys, xs] - q[0]; dy = V[ys, xs] - q[1]
+                g = np.exp(-(((dx * c + dy * z) / e) ** 2 + (dx * z - dy * c) ** 2) / s ** 2)
+                field[ys, xs] = np.maximum(field[ys, xs], g * 1.5) + 0.12 * g
+        for b in range(bubbles): # they swell and burst
+            age = t / pops[b]
+            if age < 1.15:
+                d = np.hypot(U - np.cos(ba[b]) * br[b] * out, V - np.sin(ba[b]) * br[b] * out + fall * t * t * 0.4)
+                r = bs[b] * (0.4 + 0.6 * min(1, age * 1.4)) * (1 if age < 1 else 1.3)
+                shell = np.exp(-((d - r) / 0.014) ** 2) * (1.2 if age < 1 else 0.7) + (d < r) * 0.45 * (age < 1)
+                field = np.maximum(field, shell)
+        cover = np.clip((field - 0.34) * 4, 0, 1)
+        h = gaussian_filter(np.minimum(field, 1.5), 1.1)
+        gx = np.gradient(h, axis=1) * N / 14; gy = np.gradient(h, axis=0) * N / 14
+        nz = 1 / np.sqrt(1 + gx ** 2 + gy ** 2)
+        spec = np.clip((gx * 0.45 + gy * 0.55 + 0.72) * nz, 0, 1) ** 20
+        lit = np.clip(0.42 + 0.5 * (gx * 0.55 + gy * 0.6) * nz + 0.12 * nz, 0.05, 1)
+        pics.append((spec * cover, cover, lit))
+    keep(name, pics)
+
+
+def ichor():
+    jets("ichor", 61, 19, 0.030, 0.88, 0.40, 6.5, bubbles=16, stem=0.3)
+
+
+def sap():
+    jets("sap", 62, 24, 0.034, 0.85, 1.15, 4.5, up=0.2, stem=0.66, cone=1.1, tip=1.15)
+
+
+def spall():
+    """Metal struck: a fan of sparks that fall in bows, some of which burst again."""
+    rng = np.random.default_rng(63); n = 74
+    a = rng.uniform(0, 2 * np.pi, n); v = rng.uniform(0.25, 1.0, n) ** 1.3 * 1.5; life = rng.uniform(0.25, 1.0, n); w = rng.uniform(0.006, 0.013, n)
+    pics = []
+    for f in range(FRAMES):
+        t = (f + 1) / FRAMES; out = np.zeros((N, N), np.float32)
+        for i in range(n):
+            if t > life[i]: continue
+            hot = (1 - t / life[i]) ** 0.6
+            for j in range(9):
+                s = max(0.0, t - j * 0.0075)
+                r = v[i] * (1 - np.exp(-3.2 * s)) / 3.2 * 3.0
+                x = np.cos(a[i]) * r; y = np.sin(a[i]) * r - 0.75 * s * s
+                m = 9; cx = int((x / 2 + 0.5) * N); cy = int((0.5 - y / 2) * N)
+                if not (m < cx < N - m and m < cy < N - m): continue
+                ys = slice(cy - m, cy + m); xs = slice(cx - m, cx + m)
+                out[ys, xs] = np.maximum(out[ys, xs], np.exp(-((U[ys, xs] - x) ** 2 + (V[ys, xs] - y) ** 2) / w[i] ** 2) * hot * (1 - j / 11))
+        flash = np.exp(-(np.hypot(U, V) / (0.10 + 0.1 * t)) ** 2) * np.clip(1 - t * 7, 0, 1)
+        h = np.clip(out * 1.25 + flash, 0, 1)
+        pics.append((h, np.clip(h * 1.4, 0, 1), np.ones_like(h)))
+    keep("spall", pics)
+
+
+JOBS = {"spall": spall, "ichor": ichor, "sap": sap, "slash": slash, "claws": claws, "booma": lambda: boom(2), "boomb": lambda: boom(3), "dirt": dirt, "puffa": lambda: puff(2), "puffb": lambda: puff(3), "muzzle": smoke_jet, "flame": flame, "ring": ring,
         "wisp": wisp, "splash": lambda: splash("splash", 9, False), "gush": lambda: splash("gush", 13, True)}
 
 

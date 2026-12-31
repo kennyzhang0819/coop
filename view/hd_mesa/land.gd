@@ -223,6 +223,11 @@ func _weigh() -> void:
 		b[i].resize(n * 4)
 	var ways := _ways()
 	var smooth := g._blur(heap, 10)
+	var stony := PackedByteArray() # on open ground `into` is no distance: it hardly changes there
+	stony.resize(n)
+	for i in n:
+		stony[i] = int(into[i] > 0.0)
+	var away := g._spread(stony)
 	var spots: Array = look.get("spots", [])
 	var strokes: Array = look.get("strokes", [])
 	var steps: Array = look.get("stairs", [])
@@ -241,7 +246,7 @@ func _weigh() -> void:
 		var d := into[i]
 		var w := {"ripple": smoothstep(0.08, 0.42, v) * 0.85, "clay": 0.0, "gravel": smoothstep(0.12, 0.42, u) * 0.75, "rock": 0.0, "court": 0.0, "bed": 0.0, "red": smoothstep(0.16, 0.45, t) * 0.8}
 		# bare stone shows by cliffs and on them, sand gathers in between
-		w.rock = maxf(smoothstep(-1.6, -0.2, d + fine * 1.2) * 0.8, 0.7 * smoothstep(-0.3, 0.2, d) * smoothstep(1.2, 0.2, d + fine))
+		w.rock = maxf(smoothstep(2.4, 0.6, away[i] + fine * 1.6) * 0.8 * float(d <= 0.0), 0.7 * smoothstep(-0.3, 0.2, d) * smoothstep(1.2, 0.2, d + fine))
 		if d > 1.5:
 			w.ripple = smoothstep(0.05, 0.3, v + fine * 0.4) * smoothstep(1.5, 3.0, d)
 			w.rock = maxf(w.rock, smoothstep(0.12, 0.35, u + fine * 0.3) * 0.9 * smoothstep(1.8, 3.2, d))

@@ -256,6 +256,11 @@ func _brink(l: Dictionary) -> void:
 				put(LEDGES[_rng.randi() % LEDGES.size()], lip)
 				break
 			lip.origin += Vector3(out.x, 0, out.y) * 0.1
+		var shelf := _land._broad.get_noise_2d(p.x * 2.2, p.y + 77.0) # broken steps on the way down
+		if shelf > -0.12:
+			put("cliff_tall_b", Transform3D(basis_of(out.rotated(_rng.randf_range(-0.25, 0.25))), Vector3(p.x + out.x * 2.6, -10.6 + shelf * 4.0, p.y + out.y * 2.6)))
+		if shelf > 0.08:
+			put("cliff_e", Transform3D(basis_of(out.rotated(_rng.randf_range(-0.3, 0.3))).scaled(Vector3(1.2, 1.2, 1.2)), Vector3(p.x + out.x * 4.6, -9.6, p.y + out.y * 4.6)))
 		next = gone + 2.9
 
 
@@ -287,7 +292,15 @@ func _cliff(p: Vector2, tier: int) -> float:
 	var foot := g.sample(_land.heap, p + out * 1.1) if tier > 0 else Ground.HIGH * smoothstep(-0.8, 0.8, g.sample(g.field[Ground.UPPER], p + out * 0.6))
 	if tier > 0:
 		foot -= 0.25
-	var rise := maxf(g.sample(_land.heap, p - out * 1.7), g.sample(_land.heap, p - out * 1.2)) - foot - 0.04
+	var rise := maxf(g.sample(_land.heap, p - out * 1.7), g.sample(_land.heap, p - out * 1.0)) - foot - 0.04
+	if rise > 1.6: # where the land drops beside it, its cut end would show
+		var side := Vector2(out.y, -out.x)
+		var drop := [0, 0]
+		for k in 2:
+			drop[k] = int(g.sample(_land.heap, p + side * (k * 2 - 1) * 1.8 - out * 1.3) < foot + rise - 1.1)
+		p += side * 0.8 * (drop[0] - drop[1])
+		if drop[0] + drop[1] == 2:
+			rise *= 0.8
 	if rise < 1.0: # only stones fit here
 		if tier == 0 and rise > 0.25:
 			var b := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 1.0)), Vector3(p.x, foot, p.y))
@@ -380,7 +393,7 @@ func _growth(p: Vector2, y: float, tall: bool) -> void:
 	if tall and roll < 0.10:
 		_try("cactus", p, y, _spin(_rng.randf_range(0.55, 1.05), 0.04), 0.1)
 	elif tall and roll < 0.24:
-		_try("thorn", p, y, _spin(_rng.randf_range(0.7, 1.2)), 0.02)
+		_try("thorn", p, y, _spin(_rng.randf_range(0.7, 1.2)), 0.12)
 	elif roll < 0.36:
 		_try("agave", p, y, _spin(_rng.randf_range(0.6, 1.0)), 0.02)
 	elif roll < 0.48:
