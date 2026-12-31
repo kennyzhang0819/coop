@@ -302,7 +302,7 @@ func _aim() -> void:
 		"warp":
 			_fields()
 			var d: Dictionary = w.Defs.UNITS[a.k]
-			var ok: bool = w.in_field(p) and w.free_at(p) and w.warps_ready(0) > 0
+			var ok: bool = w.grow_error(0, a.k, p) == "" and w.warps_ready(0) > 0
 			_disc(p, d.r + 0.1, CELL_OK if ok else CELL_BAD)
 			_circle(p, d.r + 0.25, 0.08, GO if ok else HIT)
 		"power":
@@ -317,14 +317,17 @@ func _aim() -> void:
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[a.a]
 			var us: Array = play.orders.casters()
+			if us.is_empty():
+				return
 			if ab.get("range", 999) < 100:
 				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
 				for u: RefCounted in us.slice(0, 1):
-					_circle(u.pos, ab.range + u.r, 0.07, Color(Kit.BRASS_LIT, 0.65))
+					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Kit.BRASS_LIT, 0.65))
 			if not over and ab.aim == "point":
 				var r: float = ab.get("r", 5.0 if a.a == "defend" else 0.45)
-				_disc(p, r, Color(GO, 0.14))
-				_circle(p, r, 0.09, Color(GO, 0.9))
+				var col := GO if us.any(func(u: RefCounted) -> bool: return w.point_error(u, a.a, p) == "") else HIT
+				_disc(p, r, Color(col, 0.14))
+				_circle(p, r, 0.09, Color(col, 0.9))
 
 
 ## The land round plants on which they grow.

@@ -87,11 +87,111 @@
    }
   }
  },
+ "basic": {
+  "faction": "blight",
+  "height": 1.34,
+  "wide": 0.93,
+  "tris": 1000,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.7,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.2
+   }
+  }
+ },
+ "basic_b": {
+  "faction": "blight",
+  "height": 1.26,
+  "wide": 0.99,
+  "tris": 1214,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.7,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0
+   }
+  }
+ },
+ "battle_bus": {
+  "faction": "blight",
+  "height": 4.29,
+  "wide": 5.59,
+  "tris": 5730,
+  "stride": 3.9,
+  "long": 5.6,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
+ "bloater": {
+  "faction": "blight",
+  "height": 1.59,
+  "wide": 1.47,
+  "tris": 2788,
+  "stride": 0.75,
+  "clips": {
+   "idle": {
+    "seconds": 1.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.8,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.32
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
  "bloomwood": {
   "faction": "plants",
-  "height": 4.12,
-  "wide": 4.53,
-  "tris": 4200,
+  "height": 4.44,
+  "wide": 4.85,
+  "tris": 6896,
   "clips": {
    "idle": {
     "seconds": 5.0,
@@ -142,6 +242,74 @@
    }
   }
  },
+ "bower": {
+  "faction": "plants",
+  "height": 2.41,
+  "wide": 3.0,
+  "tris": 4810,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "bramble": {
+  "faction": "plants",
+  "height": 1.62,
+  "wide": 1.9,
+  "tris": 2100,
+  "stride": 1.67,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "brute": {
+  "faction": "blight",
+  "height": 2.11,
+  "wide": 2.39,
+  "tris": 3862,
+  "stride": 1.25,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.9,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.95,
+    "loop": false,
+    "hit": 0.43
+   },
+   "death": {
+    "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
  "buggy": {
   "faction": "humans",
   "height": 1.2,
@@ -168,6 +336,84 @@
    }
   }
  },
+ "bulb": {
+  "faction": "plants",
+  "height": 1.37,
+  "wide": 1.35,
+  "tris": 2028,
+  "stride": 0.5,
+  "clips": {
+   "idle": {
+    "seconds": 2.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": true,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "burstpod": {
+  "faction": "plants",
+  "height": 1.63,
+  "wide": 1.54,
+  "tris": 2148,
+  "stride": 0.62,
+  "clips": {
+   "idle": {
+    "seconds": 2.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.28
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "canopy_ark": {
+  "faction": "plants",
+  "height": 3.6,
+  "wide": 5.45,
+  "tris": 5954,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 4.5,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "cellar": {
   "faction": "humans",
   "height": 0.8,
@@ -180,6 +426,22 @@
    },
    "death": {
     "seconds": 1.2,
+    "loop": false
+   }
+  }
+ },
+ "chop_shop": {
+  "faction": "blight",
+  "height": 3.34,
+  "wide": 3.02,
+  "tris": 3954,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
     "loop": false
    }
   }
@@ -300,6 +562,38 @@
    }
   }
  },
+ "dew_still": {
+  "faction": "plants",
+  "height": 1.76,
+  "wide": 2.0,
+  "tris": 1758,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "dragon_nest": {
+  "faction": "blight",
+  "height": 4.0,
+  "wide": 4.99,
+  "tris": 6930,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "drill_yard": {
   "faction": "humans",
   "height": 3.52,
@@ -308,6 +602,47 @@
   "clips": {
    "idle": {
     "seconds": 3.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "elder_bloom": {
+  "faction": "plants",
+  "height": 2.16,
+  "wide": 2.22,
+  "tris": 3568,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.9,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.1,
+    "loop": false,
+    "hit": 0.32
+   },
+   "death": {
+    "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
+ "first_light": {
+  "faction": "plants",
+  "height": 3.46,
+  "wide": 3.0,
+  "tris": 2464,
+  "clips": {
+   "idle": {
+    "seconds": 16.0,
     "loop": true
    },
    "death": {
@@ -342,6 +677,96 @@
    }
   }
  },
+ "freighter": {
+  "faction": "blight",
+  "height": 3.1,
+  "wide": 4.8,
+  "tris": 5448,
+  "stride": 2.26,
+  "long": 4.8,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "ghoul": {
+  "faction": "blight",
+  "height": 0.92,
+  "wide": 1.39,
+  "tris": 1854,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.6,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.26
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "glaive_fern": {
+  "faction": "plants",
+  "height": 1.54,
+  "wide": 1.7,
+  "tris": 2888,
+  "stride": 1.23,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.0,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "glass_bud": {
+  "faction": "plants",
+  "height": 2.54,
+  "wide": 2.0,
+  "tris": 1530,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "great_den": {
   "faction": "beasts",
   "height": 3.95,
@@ -354,6 +779,22 @@
    },
    "death": {
     "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "grub_hole": {
+  "faction": "blight",
+  "height": 2.0,
+  "wide": 1.95,
+  "tris": 2994,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.4,
     "loop": false
    }
   }
@@ -421,6 +862,22 @@
    }
   }
  },
+ "halo_shrine": {
+  "faction": "plants",
+  "height": 1.77,
+  "wide": 2.0,
+  "tris": 2294,
+  "clips": {
+   "idle": {
+    "seconds": 12.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "howitzer": {
   "faction": "humans",
   "height": 1.34,
@@ -459,6 +916,32 @@
    }
   }
  },
+ "hulk": {
+  "faction": "blight",
+  "height": 3.46,
+  "wide": 4.0,
+  "tris": 5150,
+  "stride": 2.1,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "ironbark": {
   "faction": "plants",
   "height": 2.29,
@@ -481,6 +964,86 @@
    },
    "death": {
     "seconds": 1.2,
+    "loop": false
+   }
+  }
+ },
+ "kite_bloom": {
+  "faction": "plants",
+  "height": 1.11,
+  "wide": 2.67,
+  "tris": 1508,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.6,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.3
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "last_bell": {
+  "faction": "neutral",
+  "height": 4.45,
+  "wide": 4.83,
+  "tris": 4094,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "ring": {
+    "seconds": 3.0,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 2.2,
+    "loop": false
+   }
+  }
+ },
+ "lattice": {
+  "faction": "plants",
+  "height": 2.59,
+  "wide": 3.0,
+  "tris": 1998,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "loom": {
+  "faction": "plants",
+  "height": 2.75,
+  "wide": 3.0,
+  "tris": 2252,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
     "loop": false
    }
   }
@@ -541,6 +1104,22 @@
    }
   }
  },
+ "mirror_court": {
+  "faction": "plants",
+  "height": 2.62,
+  "wide": 3.0,
+  "tris": 2136,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "motor_pool": {
   "faction": "humans",
   "height": 3.14,
@@ -557,6 +1136,32 @@
    }
   }
  },
+ "nightthorn": {
+  "faction": "plants",
+  "height": 1.8,
+  "wide": 1.19,
+  "tris": 1698,
+  "stride": 1.34,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.95,
+    "loop": false,
+    "hit": 0.22
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
  "oil_pump": {
   "faction": "humans",
   "height": 2.68,
@@ -565,6 +1170,58 @@
   "clips": {
    "idle": {
     "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "orc_warlord": {
+  "faction": "blight",
+  "height": 3.53,
+  "wide": 3.93,
+  "tris": 5202,
+  "stride": 1.9,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.1,
+    "loop": false,
+    "hit": 0.05
+   },
+   "cast": {
+    "seconds": 1.8,
+    "loop": false,
+    "hit": 1.3
+   },
+   "death": {
+    "seconds": 1.9,
+    "loop": false
+   }
+  }
+ },
+ "pitcher_pit": {
+  "faction": "plants",
+  "height": 2.18,
+  "wide": 2.0,
+  "tris": 1606,
+  "clips": {
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0
+   },
+   "idle": {
+    "seconds": 3.0,
     "loop": true
    },
    "death": {
@@ -589,6 +1246,58 @@
    },
    "death": {
     "seconds": 0.7,
+    "loop": false
+   }
+  }
+ },
+ "pollen_drone": {
+  "faction": "plants",
+  "height": 0.44,
+  "wide": 0.74,
+  "tris": 706,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 0.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.4,
+    "loop": false,
+    "hit": 0.1
+   },
+   "death": {
+    "seconds": 0.6,
+    "loop": false
+   }
+  }
+ },
+ "pollen_mother": {
+  "faction": "plants",
+  "height": 1.81,
+  "wide": 3.76,
+  "tris": 5840,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.1,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 1.5,
     "loop": false
    }
   }
@@ -646,6 +1355,22 @@
    }
   }
  },
+ "recall_lotus": {
+  "faction": "plants",
+  "height": 1.87,
+  "wide": 3.0,
+  "tris": 3296,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "rhino": {
   "faction": "beasts",
   "height": 2.08,
@@ -668,6 +1393,52 @@
    },
    "death": {
     "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
+ "ring_dock": {
+  "faction": "plants",
+  "height": 2.56,
+  "wide": 3.0,
+  "tris": 2828,
+  "clips": {
+   "idle": {
+    "seconds": 8.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "root_mole": {
+  "faction": "plants",
+  "height": 0.76,
+  "wide": 1.17,
+  "tris": 1628,
+  "stride": 0.62,
+  "clips": {
+   "idle": {
+    "seconds": 2.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.22
+   },
+   "work": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.8,
     "loop": false
    }
   }
@@ -698,6 +1469,32 @@
    }
   }
  },
+ "runner": {
+  "faction": "blight",
+  "height": 0.88,
+  "wide": 1.28,
+  "tris": 1656,
+  "stride": 1.5,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.5,
+    "loop": false,
+    "hit": 0.18
+   },
+   "death": {
+    "seconds": 0.8,
+    "loop": false
+   }
+  }
+ },
  "safehouse": {
   "faction": "humans",
   "height": 2.85,
@@ -710,6 +1507,22 @@
    },
    "death": {
     "seconds": 1.4,
+    "loop": false
+   }
+  }
+ },
+ "sap_tap": {
+  "faction": "plants",
+  "height": 2.15,
+  "wide": 3.0,
+  "tris": 2564,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
     "loop": false
    }
   }
@@ -736,6 +1549,40 @@
    },
    "death": {
     "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "seed_gate": {
+  "faction": "plants",
+  "height": 1.93,
+  "wide": 2.09,
+  "tris": 2210,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.9,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0
+   },
+   "set": {
+    "seconds": 1.2,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.1,
     "loop": false
    }
   }
@@ -835,6 +1682,158 @@
    }
   }
  },
+ "snapvine": {
+  "faction": "plants",
+  "height": 0.67,
+  "wide": 2.26,
+  "tris": 1520,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.7,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": true,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "spore_house": {
+  "faction": "plants",
+  "height": 2.47,
+  "wide": 3.0,
+  "tris": 3616,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "sporecaller": {
+  "faction": "plants",
+  "height": 1.12,
+  "wide": 1.22,
+  "tris": 2180,
+  "stride": 0.34,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "storm_lotus": {
+  "faction": "plants",
+  "height": 2.17,
+  "wide": 3.66,
+  "tris": 3096,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.8,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.6,
+    "loop": false,
+    "hit": 0.6
+   },
+   "death": {
+    "seconds": 1.4,
+    "loop": false
+   }
+  }
+ },
+ "sun_reed": {
+  "faction": "plants",
+  "height": 4.1,
+  "wide": 2.47,
+  "tris": 4676,
+  "stride": 2.87,
+  "clips": {
+   "idle": {
+    "seconds": 3.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.05,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "sundial": {
+  "faction": "plants",
+  "height": 3.22,
+  "wide": 3.0,
+  "tris": 2404,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "tavern": {
+  "faction": "blight",
+  "height": 3.16,
+  "wide": 3.02,
+  "tris": 4294,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
+    "loop": false
+   }
+  }
+ },
  "thornblade": {
   "faction": "plants",
   "height": 2.11,
@@ -905,6 +1904,40 @@
    }
   }
  },
+ "watchpod": {
+  "faction": "plants",
+  "height": 1.1,
+  "wide": 1.04,
+  "tris": 1606,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.6,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": false,
+    "hit": 0.0
+   },
+   "set": {
+    "seconds": 0.9,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "wolf": {
   "faction": "beasts",
   "height": 0.99,
@@ -927,6 +1960,22 @@
    },
    "death": {
     "seconds": 0.8,
+    "loop": false
+   }
+  }
+ },
+ "wound": {
+  "faction": "blight",
+  "height": 1.26,
+  "wide": 4.01,
+  "tris": 3092,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
     "loop": false
    }
   }

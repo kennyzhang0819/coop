@@ -38,6 +38,7 @@ var _parts: Array = []
 var _drawn := -1
 var _old := 0
 var _turn := 0
+var _chosen := -1
 
 
 func _init(p: Node) -> void:
@@ -98,6 +99,9 @@ func update(delta: float) -> void:
 	over.age(delta)
 	var now := Time.get_ticks_msec()
 	# the numbers change with the ticks; what moves by itself asks for more
+	if _chosen != play.select.changed:
+		_chosen = play.select.changed
+		stale()
 	if _drawn < 0:
 		_turn = 0
 		_drawn = play.world.tick

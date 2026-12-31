@@ -41,6 +41,8 @@ func _draw() -> void:
 			continue
 		_square(r, s, u)
 		spots.append({"r": r, "id": s.id, "act": func() -> void: hud.play.orders.do(s), "tip": func() -> Dictionary: return tip(s)})
+		if s.has("auto"):
+			spots[-1].alt = func() -> void: hud.play.orders.switch_auto(s.id)
 
 
 func _square(r: Rect2, s: Dictionary, u: float) -> void:
@@ -64,6 +66,13 @@ func _square(r: Rect2, s: Dictionary, u: float) -> void:
 		var f: int = hud.font_px(13)
 		draw_rect(Rect2(r.position + Vector2(u, u), Vector2(Kit.wide(s.k, f, true) + hud.px(5), hud.px(13))), Color(Kit.INK, 0.78))
 		Kit.text(self, r.position + Vector2(u + hud.px(2.5), u + hud.px(6.5)), s.k, f, Kit.DIM if off else Kit.BRASS_LIT, -1, true)
+	if s.has("auto"): # what it does by itself: corners, lit when on
+		var c: Color = Kit.BRASS_LIT if s.auto else Kit.EDGE
+		var n: float = hud.px(9)
+		for q: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+			var at := r.position + u * Vector2.ONE + (r.size - Vector2.ONE * u * 2) * q
+			draw_rect(Rect2(at, Vector2(n, u * 2) * (Vector2.ONE - q * 2)).abs(), c)
+			draw_rect(Rect2(at, Vector2(u * 2, n) * (Vector2.ONE - q * 2)).abs(), c)
 	if s.get("badge", "") != "":
 		Kit.loud(self, r.end - Vector2(hud.px(4), hud.px(8)), s.badge, hud.font_px(14), Kit.TEXT, 1)
 
@@ -88,4 +97,4 @@ static func tip(s: Dictionary) -> Dictionary:
 		more.append("+%d supply" % s.gives)
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": "   ".join(more), "bad": s.err}
+	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}

@@ -67,7 +67,7 @@ func movers() -> Array:
 
 
 func give(o: Dictionary, who: Array = []) -> String:
-	var them: Array = who if not who.is_empty() else (movers() if o.t != "stop" else play.select.mine())
+	var them: Array = who if not who.is_empty() else (movers() if not o.t in ["stop", "attack"] else play.select.mine())
 	if them.is_empty():
 		return ""
 	return play.tell({"c": "order", "units": play.select.ids_of(them), "o": o, "q": shift})
@@ -102,6 +102,21 @@ func use(a: String) -> void:
 		take_aim({"t": "cast", "a": a})
 	else:
 		_cast(a, {})
+
+
+## What a unit does by itself is switched: on for all unless all have it on.
+func switch_auto(a: String) -> void:
+	var us: Array = play.select.mine().filter(func(u: RefCounted) -> bool: return play.world.auto_of(u).has(a))
+	var on := not us.all(func(u: RefCounted) -> bool: return play.world.auto_of(u)[a])
+	play.tell({"c": "auto", "units": play.select.ids_of(us), "a": a, "on": on})
+
+
+## A unit in its egg: it stays what it was.
+func cancel_egg() -> void:
+	for u: RefCounted in play.select.some():
+		if play.card.in_egg(u):
+			play.tell({"c": "cancel", "b": u.id, "i": -1})
+			return
 
 
 ## Whoever in the selection can do the same by another name for it does so too: Archers and Sappers both stim.
@@ -217,6 +232,10 @@ func smart(t: RefCounted, p: Vector2) -> void:
 	if all.is_empty():
 		return
 	_rally(t, p, all)
+	if t != null and play.select.foe(t):
+		var guns: Array = all.filter(func(u: RefCounted) -> bool: return u.structure and u.d.armed)
+		if not guns.is_empty():
+			give({"t": "attack", "u": t.id}, guns)
 	var them := movers()
 	if them.is_empty():
 		return
@@ -344,6 +363,10 @@ func _button(e: InputEventMouseButton) -> void:
 			play.hud.press(e.position, true, e)
 		elif not aim.is_empty():
 			quit_aim()
+		else:
+			var s: Dictionary = play.hud.spot_at(e.position)
+			if s.has("alt"):
+				s.alt.call()
 		return
 	if not left:
 		if aim.is_empty():

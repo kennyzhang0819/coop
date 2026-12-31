@@ -35,7 +35,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_stampede":
 			_call(owner, "rhino", 4, at, d.time, false)
 			for u in units:
-				if u.owner == owner and not u.structure and not u.d.has("worker"):
+				if u.owner == owner and not u.structure and not u.d.has("worker") and not u.d.has("resource"):
 					add_buff(u, "rush", d.time)
 		"p_repair":
 			for o in near(at, d.r, 0):
@@ -46,16 +46,16 @@ func power(owner: int, k: String, at: Vector2) -> String:
 			b.built = 1.0
 			b.hp = b.hp_max
 			b.shield = b.shield_max
+			emit("built", b.pos, {"u": b.id, "owner": owner, "kind": b.kind})
 			_renew_grounds()
 			_grounds()
 			recount()
 		"p_dewfall":
 			for u in units:
 				if u.team == 0 and not u.structure and u.hp > 0.0 and not u.d.has("resource"):
-					u.extra = maxf(u.extra, 200.0)
-					add_buff(u, "dewfall", d.time)
+					cover(u, "dewfall", d.time, 200.0)
 		"p_moss":
-			zones.append(from.merged({"k": "moss", "r": 6.0, "until": tick + 90 * TICK, "sight": 7.0}))
+			zones.append(from.merged({"k": "moss", "r": 6.0, "until": tick + 90 * TICK, "sight": 7.0}, true))
 			for o in near(at, 6.0, 0):
 				add_buff(o, "heal", 5.0, 30.0)
 			_renew_grounds()

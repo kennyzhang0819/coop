@@ -16,6 +16,7 @@
 | Minimap | left looks there, right orders there, with something aimed left aims there |
 | Portraits of a group | click: only that one, Shift: not that one, Ctrl: only its kind |
 | Queue, passengers | click takes it out |
+| Right click on the card | what a unit does by itself on and off: Repair, Heal, Lock On (bright corners: on) |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
 Cmd does what Ctrl does.

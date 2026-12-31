@@ -466,6 +466,14 @@ func as_marshal_army() -> void:
 	run(6)
 	ok(ship.cargo.is_empty(), "D and a click: the rest")
 
+	await key(KEY_E)
+	ok(not world.auto_of(ship).heal, "E switches its healing off")
+	var man: RefCounted = mine("mechanic")[0]
+	sel.put([man.id])
+	await frame()
+	await right(spot("repair"))
+	ok(world.auto_of(man).repair and play.orders.aim.is_empty(), "a right click on Repair: it repairs by itself")
+
 	# alarms
 	await look(home + Vector2(50, -40))
 	us[8].hit_tick = world.tick + 1

@@ -93,10 +93,21 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 			out[11] = _plain("advanced", "rampart", "V", "Build Advanced", "", func() -> void: page = "advanced")
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, us))
+	if d.has("auto") and d.auto.has("heal"):
+		_put(out, 10, _plain("heal", "mend", "E", "Heal", "Heals who is hurt nearby.", func() -> void: play.orders.switch_auto("heal")))
+	for s: Dictionary in out:
+		if not s.is_empty() and d.get("auto", {}).has(s.id):
+			s.auto = us.any(func(u: RefCounted) -> bool: return play.world.auto_of(u)[s.id])
 	if play.orders.aim.is_empty() == false:
 		out[BACK] = _plain("back", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.quit_aim())
-	elif us.any(func(u: RefCounted) -> bool: return not u.channel.is_empty()):
+	elif us.any(in_egg):
+		out[BACK] = _plain("egg", "cancel", "Escape", "Cancel", "It stays what it was. 75% of the cost comes back.", play.orders.cancel_egg)
+	elif us.any(func(u: RefCounted) -> bool: return not u.channel.is_empty() and play.world.spot(u.channel.a).has("channel")):
 		out[BACK] = _plain("halt", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.give({"t": "stop"}))
+
+
+func in_egg(u: RefCounted) -> bool:
+	return not u.channel.is_empty() and play.world.spot(u.channel.a).has("grow")
 
 
 func _houses(race: String) -> Array:
@@ -189,6 +200,9 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 			_put(out, next, s)
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, done))
+	if d.armed:
+		_put(out, 0, _plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})))
+		_put(out, 0, _aim("amove", "attack", "A", "Attack", "An enemy in range."))
 	if not d.makes.is_empty() and not d.has("warps"):
 		_put(out, 9, _aim("rally", "rally", "Y", "Set Rally Point", "New units go there."))
 	if not play.orders.aim.is_empty():
