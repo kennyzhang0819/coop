@@ -50,6 +50,45 @@ static func keep(what: String, of: Array, make: Callable) -> Dictionary:
 	return v
 
 
+## What an object of a script holds that can be kept: its variables that are numbers, arrays, images, meshes. For builders that
+## gather for a while: keep `state` after the slow part, and `restore` it into a new one instead of doing that part.
+static func state(o: Object, but: Array[String] = []) -> Dictionary:
+	var out := {}
+	for v: Dictionary in o.get_property_list():
+		if v.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not v.name in but and _plain(o.get(v.name)):
+			out[v.name] = o.get(v.name)
+	return out
+
+
+static func restore(o: Object, from: Dictionary) -> void:
+	for name: String in from:
+		var now: Variant = o.get(name)
+		if now is Array and now.is_typed():
+			now.assign(from[name]) # a kept array may have lost its type
+		else:
+			o.set(name, from[name])
+
+
+static func _plain(v: Variant) -> bool:
+	if v is Array:
+		return v.is_empty() or v.all(_plain) if v.size() < 64 else _plain(v[0]) and _plain(v[-1])
+	if v is Dictionary:
+		return v.values().all(_plain) and v.keys().all(_plain)
+	if v is Object:
+		return v is Image or v is ArrayMesh
+	return not (v is Callable or v is Signal or v is RID or v is NodePath)
+
+
+## Every file of a folder with one of these endings, to hang something on all of it.
+static func files(dir: String, ends: Array[String]) -> Array:
+	var out: Array = []
+	for f in DirAccess.get_files_at(dir):
+		if ends.any(func(e: String) -> bool: return f.ends_with(e)):
+			out.append(dir.path_join(f))
+	out.sort()
+	return out
+
+
 static func _tidy() -> void:
 	var all: Array = []
 	for f in DirAccess.get_files_at(DIR):

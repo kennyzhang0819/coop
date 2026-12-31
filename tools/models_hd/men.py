@@ -5,7 +5,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from archer import fist
-from model import ease, frame, hang, settle, stride_foot, wave
+from model import ease, frame, hang, settle, stride_foot, tear, wave
 from paint import *
 from shapes import *
 

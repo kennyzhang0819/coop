@@ -5,7 +5,7 @@ import math
 import numpy as np
 from mathutils import Matrix, Vector
 
-from model import ease, frame, hang, settle, wave
+from model import ease, frame, hang, settle, tear, wave
 
 
 def turn(x=0, y=0, z=0):
@@ -131,7 +131,7 @@ def clips(m):
         off += Vector((-0.09, -0.03, 0.0)) * settle(s, loose_at, 1, 3.2, 12)
         over = ease(s, (0.17, 0), (0.29, 1), (0.34, 1), (0.46, 0))
         hand(p, "R", on.lerp(off, free), (-0.75, -0.75, 0.35 + 0.8 * over), Vector((1, 0, 0)).lerp(Vector((-0.35, 0.45, 0.6)), over), Vector((0, 0.35, 0.9)))
-        pads(p, 0.4)
+        pads(p, 0.55)
         p.size("arrow", 0.001 if loose_at <= s < 0.4 else ease(s, (0.4, 0.001), (0.44, 1)) if s > loose_at else 1)
 
     def drop(p, t, start, hit, to, R0, R1):
@@ -202,9 +202,21 @@ def clips(m):
         drop(p, s, 0.3, 0.5, (0.2, 0.4, 0.045), drop.R, flat)
         p.size("arrow", 0.001)
 
+    torn = {}
+
+    def burst(p, t):
+        """Blown apart: he is thrown on his back, a forearm, a leg, quiver and bow go their own ways."""
+        s = t * 1.4
+        fall_back(p, min(s / 1.1, 1))
+        p.move("hips", -0.32 * ease(s, (0, 0), (0.55, 1, "out")), 0.05, 0.34 * math.sin(math.pi * min(s / 0.55, 1)))
+        tear(p, s, torn, [("fore.R", (0.5, -1.3, 3.2), (300, -500, 90), 0.05, turn(y=70, z=-40)), ("shin.L", (0.9, 0.9, 2.5), (-160, -420, 60), 0.075, turn(y=-88, z=35)),
+                          ("quiver", (-1.5, -0.6, 2.7), (120, 460, 0), 0.10, turn(y=80, z=60)), ("bow", (0.7, 0.9, 2.2), (260, 60, 240), 0.05, frame(Vector((0.35, 0.93, 0.02)), Vector((-0.9, 0.35, 0.06))) @ frame(fore, grip).transposed())])
+        p.size("arrow", 0.001)
+
     m.info["stride"] = stride
     m.clip("idle", 5.0, idle, True, trail(True, (-0.5, 0.4, 0)))
     m.clip("walk", 0.4, walk, True, trail(True, (-13, 0, 0)))
     m.clip("attack", 0.6, attack, False, trail(False), hit=0.14)
     m.clip("death", 1.1, fall_back, False, trail(False, heavy=2.4))
-    m.clip("death2", 1.5, crumple, False, trail(False, heavy=3.0))
+    m.clip("death2", 1.4, burst, False, trail(False, heavy=2.4))
+    m.clip("death3", 1.5, crumple, False, trail(False, heavy=3.0))

@@ -270,11 +270,16 @@ Its plan and theme are read like any map's. The theme names a `dresser` of its o
 | `stones.py` | `rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
 | `ruins.py` | `walls`, `abbey` | masonry, quays, graves; nave, gable, gate, columns |
 | `trees.py`, `plants.py` | `trees`, `leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
-| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell; what lies where one walks: stump, sheaves, sunk cart, firewood |
+| `forms.py` | `forms` | four large forms for open ground |
 
 About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
 
 What its plan (`data/land/moor.json`) has besides the usual: `spots` name the moor's own tiles (`peat`, `mud` ...), `decals` go by name (`DECALS` in `view/hd_moor/builder.gd`), `paths` are worn, `built` are boxes where edges are masonry instead of slate, `held` [x, y, radius] is kept clear of growth, `wisps` [x, y, how many, how far apart], `crows` [x, y, how many].
+
+What moves: water, mist, wisps, crows, growth, clouds' shadows (`air.gd`), and in one draw call leaves, sparks and moths (`moor_drift.gdshader`). Quality low leaves smoke and drift out.
+
+The slow part (`_build`) is kept with `Cache.keep`: some 7 s the first time, under a second after. A clip: `tools/clip3d.gd`.
 
 By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
 
@@ -292,7 +297,7 @@ What still gives it away, worst first:
 
 1. Slabs on the edges of cliffs are too large and too alike.
 2. The fields are flat in outline: their forms are painted.
-3. The same 16 marks come back, flagstones most.
+3. The same 16 marks come back, though no large one twice on a screen.
 4. The grass tile shows its tufts as a pattern on large stretches.
 5. The forest round the edge is still fairly even from high above.
 6. Plain models beside it are another style.
