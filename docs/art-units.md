@@ -55,6 +55,8 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 | `foliage`, `petal` | on `leaf(length, width, bend, fold, curl, teeth)` |
 | `steel`, `gold`, `raw`, `leather`, `cloth`, `rubber`, `light`, `ink` | what is made; `light` shines |
 
+[Seen on lumps](images/art-units/stuffs.jpg): behind flesh twice, shell, bone, scales; bark, bark with moss, with light, moss, hide; in front leaves and petals.
+
 | Shape | For |
 | --- | --- |
 | `Soft`, `lock`, `leaf`, `horn`, `claw` (`soft.py`) | what lives |

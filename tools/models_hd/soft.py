@@ -288,7 +288,7 @@ def leaf(length=0.3, width=0.14, bend=35, fold=0.3, curl=0.15, teeth=0, skin=Non
 
     def at(u, v):
         s = (u - 0.5) * 2
-        w = width / 2 * np.sin(math.pi * np.clip(v * 0.96 + 0.035, 0, 1) ** 0.75) ** 0.9
+        w = width / 2 * np.sin(math.pi * np.clip(v * 0.985 + 0.01, 0, 1) ** 0.72) ** 0.85
         if teeth:
             w = w * (1 - 0.16 * ((v * teeth) % 1) * np.abs(s))
         x = length * (np.sin(a * v) / a if a else v)
@@ -299,7 +299,7 @@ def leaf(length=0.3, width=0.14, bend=35, fold=0.3, curl=0.15, teeth=0, skin=Non
     def ribs(u, v):
         s = np.abs(u - 0.5) * 2
         side = np.abs(((v - 0.32 * s) * 7) % 1 - 0.5) * 2
-        return -0.05 * width * np.exp(-(s / 0.09) ** 2) + 0.028 * width * smooth(side * 1.5) * smooth(s * 4)
+        return -0.03 * width * np.exp(-(s / 0.12) ** 2) + 0.014 * width * smooth(side * 1.5) * smooth(s * 4) * smooth((1 - v) * 5)
     return sheet(at, lo, (56, 72), thick, skin, bump=ribs).set(name="leaf", ghost=True, leaf=(length, width), soft=80.0)
 
 
