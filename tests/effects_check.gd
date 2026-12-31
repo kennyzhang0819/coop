@@ -270,8 +270,8 @@ func clips() -> void:
 	ok(playing(medic) == "heal", "an Ambulance heals")
 	var ship := put("cruiser", 0, Vector2(-6, 0))
 	var foe := put("brute", 2, Vector2(-6, -5))
-	tick(2)
-	w._look()
+	tick(8) # sight takes up to six ticks to go round
+	ok(w.can_see(0, foe), "the Cruiser sees what it is to shoot")
 	w.begin_cast(ship, "yamato", foe.pos, foe)
 	tick(10)
 	ok(playing(ship) == "cast", "a Cruiser gathers its great shot")
