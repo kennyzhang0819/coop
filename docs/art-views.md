@@ -32,7 +32,9 @@ Clips are those of `art/kinds.json`: `idle walk wind hit rest hold`, with `s_` f
 
 ## How they are drawn
 
-`tools/pixel/rich/` is a copy of screep's brushes, `tools/pixel/views/unit_<kind>.py` a unit. A pose is written once, in the unit's own space (forward, right hand, up), and `Way` in `space.py` turns it to each view, so that feet, arms and weapons are right in all of them; what is far is drawn first. What gives a unit its face is drawn by hand for each view, in letters or plates: head, back, chest. Light comes from above and a little from the right, as in the originals; a mirrored sprite mirrors its light, also as in the originals.
+`tools/pixel/rich/` is a copy of screep's brushes, `tools/pixel/views/unit_<kind>.py` a unit. A pose is written once, in the unit's own space (forward, right hand, up), and `Way` in `space.py` turns it to each view, so that feet, arms and weapons are right in all of them; what is far is drawn first. What gives a unit its face is drawn by hand for each view, in letters or plates: head, back, chest. **Every view has a small bright mark of where the front is**, since that is read first at game size: an eye that shows past the cheek from behind, a snout between the ears, the lit muzzle, the blade. A new view needs one too.
+
+Light comes from above and a little from the right, as in the originals; a mirrored sprite mirrors its light, also as in the originals.
 
 - `tools/pixel/views/look.py out.png <kind> [zoom] [clips] [views]`: the old pictures and the new, side by side.
 - `tools/pixel/views/world.gd`: in the pixel world and in motion: walking in a circle, a group turning and shooting, everybody in all views, a fall.
@@ -40,7 +42,7 @@ Clips are those of `art/kinds.json`: `idle walk wind hit rest hold`, with `s_` f
 
 ## Does it cure the facing? (all 19 of the roster)
 
-**Yes.** In motion one sees at a glance who comes and who goes, who aims where, and shots leave the barrel. [In eight facings](images/art-views/world_four.jpg), [eight more](images/art-views/world_eight.jpg), [the last seven](images/art-views/world_seven.jpg); [walking in circles](images/art-views/four_circle.mp4); groups that turn and shoot: [1](images/art-views/four_turn.mp4), [2](images/art-views/eight_turn.mp4), [3](images/art-views/seven_turn.mp4); [a crowd up and down the screen](images/art-views/crowd.mp4); [falls](images/art-views/falls.mp4). A sheet of each unit lies beside them, the old side on top.
+**Yes.** In motion one sees at a glance who comes and who goes, who aims where, and shots leave the barrel. [In eight facings](images/art-views/world_four.jpg), [eight more](images/art-views/world_eight.jpg), [the last seven](images/art-views/world_seven.jpg); [walking in circles](images/art-views/four_circle.mp4); groups that turn and shoot: [1](images/art-views/four_turn.mp4), [2](images/art-views/eight_turn.mp4), [3](images/art-views/seven_turn.mp4); [a crowd up and down the screen](images/art-views/crowd.mp4); [a mixed battle](images/art-views/battle.jpg); [falls](images/art-views/falls.mp4). A sheet of each unit lies beside them, the old side on top.
 
 What still gives it away:
 
@@ -48,8 +50,7 @@ What still gives it away:
 - A mirrored unit is left-handed. The original did that too, but a club that changes hands shows more from behind.
 - Views change at once, there are no frames between them.
 - Falls are drawn from the side only, so whoever dies facing us turns first.
-- Straight from behind the Wolf is the weakest picture: ears over haunches.
-- Rounds of looking and mending: five for the Archer, one to three for the others, not five for all.
+- Rounds of looking and mending: five for the Archer, three for the Wolf, Zombie, Thornblade, Rhino and Sapper, one to three for the others, not five for all.
 
 What it costs a unit: 100 to 330 lines of script and 60 to 200 frames; a small one on two legs is a page of letters on `walker.py`, a new beast or machine takes a body of its own. All 19 made the atlas grow from 4096x3240 to 4096x4464, so its two textures from 106 to 146 MB of video memory, and 9.5 MB in the repo.
 
