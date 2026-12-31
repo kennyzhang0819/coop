@@ -20,11 +20,11 @@ def coat(P):
     a = np.tile(GOLD, (n, 1))
     wob = 0.035 * np.sin(x * 19 + z * 9) + 0.02 * np.sin(x * 43)
     a = mix(a, np.tile(LIGHT, (n, 1)), step(0.40, 0.55, z + wob) * step(0.16, 0.24, y) * 0.65)
-    a = mix(a, np.tile(BROWN, (n, 1)), step(0.28, 0.16, z + wob) * 0.85)
+    a = mix(a, np.tile(BROWN, (n, 1)), step(0.28, 0.16, z + wob) * 0.35)
     a = mix(a, np.tile(BROWN, (n, 1)), step(0.20, 0.10, y) * step(0.45, 0.55, z) * step(0.16, 0.08, x) * 0.95)      # under the quills
     band = np.abs(x + 0.35 * (z - 0.4) - 0.02 + wob * 0.4)       # a dark band behind the shoulder
     a = mix(a, np.tile(BROWN, (n, 1)), step(0.075, 0.035, band) * 0.8)
-    a = mix(a, np.tile(LIGHT, (n, 1)), step(0.44, 0.52, x) * step(0.45, 0.52, z) * 0.75)
+    a = mix(a, np.tile(LIGHT, (n, 1)), step(0.20, 0.34, x) * step(0.36, 0.46, z) * 0.85)
     a = mix(a, np.tile(NIGHT, (n, 1)), step(0.085, 0.05, np.linalg.norm(np.column_stack([x, y, z]) - EYE, axis=1)) * 0.95)
     return a
 
@@ -90,7 +90,8 @@ def quills(m, c):
         t = np.clip(c_.q[:, 0] / 0.60, 0, 1.2)
         n = c_.noise(0.05, 2, 21)
         dark = np.maximum(step(0.20, 0.06, t + 0.10 * (n - 0.5)), 0.8 * step(0.57, 0.60, t + 0.04 * (n - 0.5)) * step(0.675, 0.665, t))      # one band, or a crowd of them flickers
-        a = mix(np.tile(rgb("#e9d9b4"), (c_.n, 1)), np.tile(rgb("#573428"), (c_.n, 1)), dark)
+        a = mix(np.tile(rgb("#3a2218"), (c_.n, 1)), np.tile(rgb("#b08d5c"), (c_.n, 1)), step(0.24, 0.62, t + 0.10 * (n - 0.5)))      # dark at the root, or a group is a bed of flowers
+        a = mix(a, np.tile(rgb("#3a2118"), (c_.n, 1)), dark)
         g = noise(np.column_stack([c_.q[:, 0] * 0.1, c_.q[:, 1], np.zeros(c_.n)]), 0.010, 2, 22)
         team = step(0.665, 0.68, t)
         a = mix(a, np.tile(np.array((0.78, 0.76, 0.76), np.float32), (c_.n, 1)), team)
@@ -107,7 +108,7 @@ def quills(m, c):
         kinds.append(q.set(soft=75, reach=0.030, dens=0.95, alone=True, name=str(i)))
     used, first = set(), {}
     out = []
-    for i, (x, lean, size, rows, spread) in enumerate(((0.10, 8, 1.00, 6, 80), (-0.07, 27, 1.12, 6, 82), (-0.25, 47, 1.10, 6, 82), (-0.43, 66, 0.92, 5, 76))):
+    for i, (x, lean, size, rows, spread) in enumerate(((0.03, 17, 0.92, 6, 76), (-0.10, 31, 1.12, 6, 82), (-0.26, 49, 1.08, 6, 82), (-0.43, 66, 0.92, 5, 76))):
         for k in range(rows):
             a = math.radians((k + (0.5 if i % 2 else 0)) / (rows - 0.5) * spread + rnd.uniform(-2, 2) * (k > 0))
             on = c.onto(np.array([[x, 0.35 * math.sin(a), 0.44 + 0.33 * math.cos(a)]]), 0.0, 6)[0]
