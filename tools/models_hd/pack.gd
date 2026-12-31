@@ -4,6 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const KEEP := [0.45, 0.16] # how many triangles are left in the coarser two
+const FAR := 1500 # triangles of the coarsest: what is over goes by its smallest parts
 const FROM := [0.011, 0.03] # how large a pixel must be, in cells, for each to be shown
 
 func _init() -> void:
@@ -43,6 +44,8 @@ func _init() -> void:
 				var got := im.get_surface_lod_indices(0, l)
 				if best.is_empty() or absf(got.size() - full * KEEP[k]) < absf(best.size() - full * KEEP[k]):
 					best = got
+			if k == 1 and best.size() > FAR * 3:
+				best = _largest(arrays[Mesh.ARRAY_VERTEX], best, FAR)
 			if not best.is_empty() and best.size() < said[-1] * 3:
 				out.lods[FROM[k]] = best
 				said.append(best.size() / 3)
@@ -52,6 +55,34 @@ func _init() -> void:
 		model.free()
 		print("  %s: triangles %s, pictures %.1f MB on the card" % [name, said, bytes / 1048576.0])
 	quit()
+
+## Only the largest loose parts of a mesh, as many as so many triangles allow.
+func _largest(points: PackedVector3Array, index: PackedInt32Array, most: int) -> PackedInt32Array:
+	var up := {} # place -> a place of the same part
+	var find := func(x: Vector3) -> Vector3:
+		while up[x] != x:
+			up[x] = up[up[x]]
+			x = up[x]
+		return x
+	for i in index:
+		up[points[i]] = points[i]
+	for t in range(0, index.size(), 3):
+		for j in 2:
+			up[find.call(points[index[t + j]])] = find.call(points[index[t + j + 1]])
+	var parts := {}
+	for t in range(0, index.size(), 3):
+		var a := points[index[t]]
+		var part: Dictionary = parts.get_or_add(find.call(a), {"area": 0.0, "index": PackedInt32Array()})
+		part.area += (points[index[t + 1]] - a).cross(points[index[t + 2]] - a).length()
+		part.index.append_array(index.slice(t, t + 3))
+	var all: Array = parts.values()
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.area > b.area)
+	var out := PackedInt32Array()
+	for part: Dictionary in all:
+		if out.size() + part.index.size() <= most * 3:
+			out.append_array(part.index)
+	return out
+
 
 func _fail(what: String) -> void:
 	printerr("FAIL ", what)

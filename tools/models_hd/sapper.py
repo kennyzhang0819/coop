@@ -53,7 +53,11 @@ def suit():
         d["h"] += 0.006 * w * (1 - k)
         d["col"] *= (0.62 + 0.42 * np.where(k > 0.5, 1, w))[:, None]
         return d
-    return s.part(skin, tris=1900, sculpt=sculpt, cell=0.0075, soft=0.03).set(name="suit", dens=0.65)
+    b = s.part(skin, tris=1900, sculpt=sculpt, cell=0.0075, soft=0.03)
+    f = b.bone
+    # what is in the tubes of forearm and shin hangs on bones of its own, and stays behind when they are torn off
+    b.bone = lambda v: {("flesh." + k if k[:4] in ("fore", "shin") else k): w for k, w in f(v).items()}
+    return b.set(name="suit", dens=0.65)
 
 
 def gauntlet():
@@ -253,6 +257,9 @@ def sapper(textures=True):
     m = Model("sapper", "humans")
     m.zoom = 1.14
     man = Man(m, J, 1.12)
+    for k in ("fore.L", "shin.L"):
+        m.bone("flesh." + k, J[k], k)
+    m.bones["flesh.fore.R"] = (tuple(J["fore.R"]), "fore.R")
     m.bone("tab", (0.23, 0, 0.60), "hips")
     m.bone("fauld.L", (0, 0.25, 0.62), "hips")
     m.bone("pack", (-0.2, 0, 0.95), "chest")
@@ -336,9 +343,24 @@ def clips(m, man):
         man.crumple(p, s, 0.24)
         # he leans on the cannon before he goes over
         man.drop(p, s, "gun", 0.10, 0.40, (0.34, -0.30, 0.17), turn(x=-40, y=10, z=16))
+    torn = {}
+
+    def burst(p, t):
+        """Blown apart: helm, a forearm, a leg, a shoulder and the cannon part from him; what was in the plate stays."""
+        s = t * 1.5
+        man.fall_back(p, s, 0.56, 0.21)
+        p.move("hips", -0.22 * ease(s, (0, 0), (0.56, 1, "out")), 0, 0.30 * math.sin(math.pi * min(s / 0.56, 1)))
+        tear(p, s, torn, [("head", (-0.5, 0.7, 3.4), (200, -420, 60), 0.10, turn(x=80, z=40)), ("fore.L", (0.8, 1.3, 2.9), (300, 420, 90), 0.09, turn(y=40, z=70)),
+                          ("shin.R", (0.9, -1.0, 2.3), (160, -400, -60), 0.12, turn(y=-86, z=-30)), ("pad.L", (-0.4, 1.7, 2.8), (420, 80, 120), 0.10, turn(x=100, z=20)),
+                          ("gun", (1.0, -0.9, 2.3), (200, 90, -160), 0.16, turn(x=70, y=4, z=-38))])
+        if s > 0.02:
+            for up, b in (("arm.L", "fore.L"), ("thigh.R", "shin.R")):
+                p.put("flesh." + b, p.point(up, rest(b)))
+                p.size("flesh." + b, 0.02)
     m.info["stride"] = stride
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", 0.5, walk, True, trail(True, (-5, 0, 0)))
     m.clip("attack", 1.05, attack, False, trail(False), hit=0.17)
     m.clip("death", 1.3, death, False, trail(False))
-    m.clip("death2", 1.6, death2, False, trail(False))
+    m.clip("death2", 1.5, burst, False, trail(False))
+    m.clip("death3", 1.6, death2, False, trail(False))
