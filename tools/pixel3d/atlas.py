@@ -113,7 +113,10 @@ def trimmed(a, n, lit, cx, cy):
     e = np.ones(on.shape) if lit == "all" else (glow(a) if lit else np.zeros(on.shape))
     if lit == "dyed":  # red cloth and paint, which the shader gives the owner's colour
         r, g, b = (a[..., i].astype(float) for i in range(3))
-        e = np.where((r > 70) & (r > g * 1.9) & (r > b * 1.5) & (e < 0.5), 0.4, e)
+        red = (r > 70) & (r > g * 1.9) & (r > b * 1.5)
+        near = red | shift(red, 0, 1) | shift(red, 0, -1) | shift(red, 1, 0) | shift(red, -1, 0)
+        red |= near & (r > 110) & (r > g * 1.35) & (r > b * 1.2)  # its lighter folds
+        e = np.where(red, 0.4, e)
     if lit == "fx":
         e = np.clip(a[..., :3].max(-1) / 255.0 * 1.4 - 0.4, 0, 1)
     c = a.copy()

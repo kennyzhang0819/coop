@@ -12,9 +12,12 @@ varying flat vec3 mid; // middle, radius
 varying flat vec4 team;
 varying flat float house;
 varying flat float fly;
+varying flat float hushed;
 
 void vertex() {
 	float r = MODEL_MATRIX[2].x;
+	hushed = step(r, -0.01); // who is selected has another ring
+	r = abs(r);
 	fly = step(150.0, r);
 	r -= fly * 200.0;
 	house = step(50.0, r); // buildings stand on a square, with their owner's colour at its corners
@@ -50,6 +53,7 @@ void fragment() {
 	if (house > 0.5) {
 		on = step(abs(d - r - 0.05), T * 1.3) * step(r * 0.72, min(a.x, a.y)) * ring;
 	}
+	on *= 1.0 - hushed;
 	ALBEDO = mix(c, team.rgb * 1.15, on);
 	ALPHA = max(shade, on * 0.9) * team.a * fog_at(p).r;
 	if (ALPHA < 0.01) {

@@ -43,6 +43,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		super(e)
 
 
+func usual() -> void:
+	nearest()
+
+
+func wide() -> float:
+	return dist * tan(deg_to_rad(lens / 2.0)) * 2.0 / FULL
+
+
 func _place() -> void:
 	fov = lens
 	if not loose:
@@ -52,4 +60,5 @@ func _place() -> void:
 	var a := deg_to_rad(pitch)
 	position = Vector3(target.x, height, target.y) + Vector3(0, sin(a), cos(a)) * dist
 	rotation = Vector3(-a, 0, 0)
+	near = maxf(1.0, dist * 0.6)
 	far = dist + 80.0

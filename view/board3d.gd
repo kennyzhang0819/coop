@@ -15,6 +15,7 @@ const Stress := preload("res://view/stress.gd")
 const Fx := preload("res://view/fx3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
+const Pixel := preload("res://view/pixel3d/style.gd")
 const Play := preload("res://view/play3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
@@ -24,7 +25,7 @@ var world: World
 var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
-var units: Units
+var units: Node3D # units3d.gd, or units.gd of the pixel style
 var fx: Fx
 var cam := Cam.new()
 var clock := Clock.new()
@@ -34,6 +35,7 @@ var fogged: Array[ShaderMaterial] = []
 var cost := Label.new()
 var stress: Stress
 var play: Play
+var pixel := false # the other style, view/pixel3d/style.gd: `style=pixel`, Ctrl+Shift+F6
 var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
 var _fog: Array[ImageTexture] = []
@@ -45,6 +47,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
+		elif a == "style=pixel":
+			pixel = true
 		elif a == "hd=1":
 			Units.hd = true
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
@@ -81,13 +85,22 @@ func _heard() -> void:
 
 func open(name: String) -> void:
 	name_of = name
+	world = World.new()
+	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	clock.take(world)
+	dress()
+	play.begin()
+	if stress != null:
+		stress.begin()
+
+
+## Builds all that shows the world as it is now, in the style that is on.
+func dress() -> void:
+	var name := name_of
 	if land != null:
 		land.free()
 	land = Node3D.new()
 	add_child(land)
-	world = World.new()
-	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
-	clock.take(world)
 	var look: Dictionary = Looks.ALL[name].duplicate()
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
@@ -98,6 +111,9 @@ func open(name: String) -> void:
 	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
+	if pixel:
+		Pixel.dress(self, look)
+		return
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for l in LAYERS:
@@ -115,11 +131,18 @@ func open(name: String) -> void:
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
+	Pixel.leave(self)
 	fx = Fx.new(ground, units, cam)
 	land.add_child(fx)
 	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
 	_below(look, name)
 	land.add_child(Light.new(look))
+	lift_fog(look)
+	cam.ground = ground
+	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
+
+
+func lift_fog(look: Dictionary) -> void:
 	_fog.clear()
 	for i in 2:
 		_fog.append(ImageTexture.create_from_image(_fog_image()))
@@ -127,11 +150,6 @@ func open(name: String) -> void:
 		m.set_shader_parameter("land", Vector2(ground.size))
 		m.set_shader_parameter("void_col", look.void)
 	_set_fog()
-	cam.ground = ground
-	cam.look_at_place(look.pads[0])
-	play.begin()
-	if stress != null:
-		stress.begin()
 
 
 func ground_width() -> int:
@@ -238,3 +256,6 @@ func debug_key(code: int) -> void:
 			look_now()
 		KEY_F5:
 			cost.visible = not cost.visible
+		KEY_F6:
+			pixel = not pixel
+			dress()

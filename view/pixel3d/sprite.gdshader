@@ -9,6 +9,8 @@ varying flat vec4 box; // in the atlas
 varying flat vec3 foot;
 varying flat vec4 more; // under the foot, mirrored, state, in the air
 varying flat vec4 team;
+varying flat float lean;
+varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
 varying vec2 u; // texels from the top left
 
@@ -20,6 +22,14 @@ void vertex() {
 	float h = row < 0.5 ? -max(below, 0.0) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
 	float x = MODEL_MATRIX[1].x + VERTEX.x * s.x;
 	u = vec2(VERTEX.x * s.x, s.y - below - (row < 0.5 && below <= 0.0 ? -below : h));
+	lean = MODEL_MATRIX[2].y;
+	mid = -MODEL_MATRIX[1].x;
+	if (abs(lean) > 0.01) { // room to lie down
+		float far = s.x + s.y;
+		x = (VERTEX.x * 2.0 - 1.0) * far;
+		h = (VERTEX.y * 1.25 - 0.25) * far;
+		u = vec2(x + mid, s.y - below - h);
+	}
 	vec3 w = foot + vec3(x * flip * T, 0.03, 0.0);
 	if (h < 0.0 && air <= 0.0) {
 		w.z -= h * T / pix_sin; // what is under the foot lies on the ground
@@ -54,6 +64,10 @@ void fragment() {
 		vec2 o = vec2(float(i & 1), float(i >> 1));
 		float w = mix(1.0 - share.x, share.x, o.x) * mix(1.0 - share.y, share.y, o.y);
 		vec2 q = first + o;
+		if (abs(lean) > 0.01) { // the drawing turned, not its texels
+			vec2 d = q + 0.5 - vec2(mid, box.w - more.x);
+			q = floor(vec2(cos(lean) * d.x + sin(lean) * d.y, cos(lean) * d.y - sin(lean) * d.x) + vec2(mid, box.w - more.x));
+		}
 		if (w < 0.01 || q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w) {
 			continue;
 		}
@@ -62,11 +76,13 @@ void fragment() {
 			continue;
 		}
 		if (more.z < 0.0) {
+			bool rises = more.z < -1.5;
+			float upto = rises ? -more.z - 2.0 : -more.z;
 			float gone = q.y / box.w * 0.75 + luck(q + floor(box.xy)) * 0.25;
-			if (gone < -more.z) {
+			if (gone < upto) {
 				continue;
 			}
-			c.rgb = gone < -more.z + 0.07 ? vec3(1.0, 0.75, 0.35) : c.rgb;
+			c.rgb = gone < upto + 0.05 ? (rises ? vec3(1.0, 0.75, 0.35) : c.rgb * 0.3) : c.rgb;
 		}
 		if (c.a < 0.75) {
 			if (line < 0.5) {
@@ -88,7 +104,12 @@ void fragment() {
 	}
 	vec3 c = sum.rgb / sum.a;
 	bump /= sum.a;
-	ALPHA = sum.a * team.a;
+	float solid = team.a;
+	if (solid < 0.95) { // see-through is every other texel
+		vec2 g = floor(u);
+		solid = edge > 0.3 ? 1.0 : step(mod(g.x + g.y, 2.0), 0.5) * step(0.3, solid);
+	}
+	ALPHA = sum.a * solid;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ALPHA_ANTIALIASING_EDGE = 0.3;
 	ALPHA_TEXTURE_COORDINATE = u;
@@ -101,11 +122,26 @@ void fragment() {
 	vec3 centre = foot + vec3((q.x - box.z * 0.5) * more.y * T, h + more.w + 0.1, 0.0);
 	centre.x = mix(foot.x, centre.x, 0.2); // or wide ones would stand in their own shadow
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(centre + pix_sun * (0.5 + box.z * T * 0.1), 1.0)).xyz;
-	if (more.z > 1.5) {
+	if (more.z > 2.5 && more.z < 5.5) {
+		float grey = dot(c, vec3(0.35, 0.5, 0.15));
+		if (more.z < 3.5) {
+			float ember = step(0.90, luck(floor(u / 3.0) + floor(box.xy))) * step(0.35, luck(floor(u) + 7.0)) * step(0.4, fract(TIME * 0.6 + luck(floor(u / 3.0))));
+			c = vec3(grey * 0.42) * vec3(1.0, 0.9, 0.85) + vec3(0.02, 0.014, 0.012);
+			bump.z = ember;
+			c = mix(c, vec3(1.0, 0.32, 0.05), ember);
+		} else {
+			c = mix(vec3(grey), c, 0.2) * vec3(0.45, 0.8, 1.25) + vec3(0.0, 0.03, 0.08);
+			bump.z = 0.5;
+		}
+	}
+	if (more.z > 5.5) {
+		c = c * 1.35 + 0.02;
+	}
+	if (more.z > 1.5 && more.z < 2.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = fogged(c, foot.xz) * (0.95 + bump.z * 0.55);
 	} else {
-		c = mix(c, vec3(1.0), clamp(more.z, 0.0, 1.0));
+		c = mix(c, vec3(1.0), more.z <= 1.0 ? pow(max(more.z, 0.0), 2.2) : 0.0);
 		ALBEDO = fogged(c, foot.xz);
 		EMISSION = ALBEDO * (bump.z * 0.32 + edge * 0.6);
 	}

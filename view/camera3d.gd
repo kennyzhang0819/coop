@@ -58,6 +58,16 @@ func _unhandled_input(e: InputEvent) -> void:
 		target -= Vector2(e.relative.x, e.relative.y / sin(deg_to_rad(PITCH))) * per
 
 
+## How much further away than usual, for what goes by how much one sees.
+func wide() -> float:
+	return dist / DIST
+
+
+func usual() -> void:
+	want = DIST
+	dist = DIST
+
+
 func _level() -> float:
 	return clampf(ground.sample(ground.walk, target), 0.0, Ground.HIGH) if ground.sample(ground.open, target) < 0.5 else height
 

@@ -3,7 +3,7 @@ extends RefCounted
 
 const Ground := preload("res://view/ground.gd")
 const Atlas := preload("res://view/pixel3d/atlas.gd")
-const Sprites := preload("res://view/pixel3d/sprites.gd")
+const Batch := preload("res://view/pixel3d/batch.gd")
 const S := 0.5 # metres of a block
 const CHUNK := 48 # blocks
 const REGION := 40.0 # metres of props drawn together
@@ -37,13 +37,15 @@ var _kind := PackedByteArray() # 0 low, 1 high, 2 rock, 3 nothing
 var _face: ShaderMaterial
 
 
-func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Image) -> void:
+func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Image, bare := false) -> void:
 	Atlas.open()
 	ground = g
 	_look = look
 	_w = g.w - 1
 	_h = g.h - 1
 	_shape()
+	if bare: # only the heights
+		return
 	_face = _material("land")
 	_face.set_shader_parameter("skin", _skin(name))
 	_face.set_shader_parameter("splat", ImageTexture.create_from_image(splat))
@@ -279,8 +281,8 @@ func _props(kinds: Dictionary, map: Dictionary) -> void:
 		var f: Array = frames[rng.randi() % frames.size()]
 		var key := Vector2i((p / REGION).floor())
 		if not put.has(key):
-			put[key] = Sprites.Batch.new(256)
-		put[key].add(f, Vector3(p.x, y, p.y), rng.randf() < 0.5, Color(0.03, 0.025, 0.05), 0.0, 1.0 if kind in LEAFY else 0.0, -1.0, 0.25, 0.0, 0.0)
+			put[key] = Batch.new(256)
+		put[key].add(f, Vector3(p.x, y, p.y), rng.randf() < 0.5, Color(0.03, 0.025, 0.05), 0.0, 1.0 if kind in LEAFY else 0.0, 0.0, 0.25, 0.0, 0.0)
 		props += 1
 	var taken := {}
 	for y in range(-Ground.PAD + 1, g.size.y + Ground.PAD - 1):
@@ -329,6 +331,6 @@ func _props(kinds: Dictionary, map: Dictionary) -> void:
 					stand.call("lamp", p, height(p))
 					lamps.append(Vector3(p.x + 0.35, height(p) + 2.1, p.y + 0.3))
 	for key: Vector2i in put:
-		var leafy := Sprites.nodes(put[key].mesh(), self, false)
+		var leafy := Batch.nodes(put[key].mesh(), self, false)
 		for i: Node3D in leafy:
 			node.add_child(i)

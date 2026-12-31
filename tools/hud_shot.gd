@@ -25,7 +25,7 @@ func _init() -> void:
 		world = board.world
 		board.set_process(false)
 		board.cam.set_process(false)
-		board.cam.dist = board.cam.DIST
+		board.cam.usual()
 		home = play.select.halls()[0].pos
 		play.orders.mouse = Vector2(root.size) * Vector2(0.62, 0.42)
 		run(8)
