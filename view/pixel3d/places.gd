@@ -35,9 +35,10 @@ const STAND := { # [prop, x, y, which picture, metres over the water or the grou
 
 const LIE := { # [mark, x, y, which picture, anything: mirrored]
 	"foundry": [
+		["bridge", 33, 99, 0], ["bridge", 91.5, 99, 1],
 		["stripes", 37, 60.4, 0], ["stripes", 37, 42.6, 0], ["stripes", 140.5, 76, 0], ["stripes", 146.6, 76, 0], ["stripes", 143.5, 60.2, 0], ["stripes", 88.4, 87, 0], ["stripes", 94.6, 87, 0], ["stripes", 88.4, 110.6, 0], ["stripes", 94.6, 110.6, 0],
 		["stripes", 29.6, 87, 0], ["stripes", 35.8, 87, 0], ["stripes", 153, 87, 0], ["stripes", 153, 110.6, 0],
-		["scorch", 90, 98, 0], ["ruts", 93, 104, 0], ["plates", 144, 55, 0], ["plates", 151, 53, 1], ["scorch", 137, 53, 1], ["ruts", 146, 80.5, 0],
+		["plates", 144, 55, 0], ["plates", 151, 53, 1], ["scorch", 137, 53, 1], ["ruts", 146, 80.5, 0],
 		["sign", 58, 111, 0], ["plates", 65, 106.5, 1], ["sign", 48, 113.5, 1, 1], ["oil", 63, 115, 0], ["sign", 150, 141, 0], ["plates", 145.5, 146.5, 0], ["sign", 142, 139, 1], ["ruts", 148, 134.5, 0], ["scorch", 158, 146, 0],
 		["ruts", 50, 72.5, 0], ["plates", 58, 82.5, 0], ["sign", 44, 82, 1], ["oil", 47, 74, 0], ["scorch", 62, 71, 0], ["ruts", 56, 121.5, 0], ["ruts", 122, 131, 0], ["plates", 112, 132, 1],
 		["scorch", 112, 147, 0], ["ruts", 124, 143, 0], ["oil", 118, 141, 0]],
@@ -60,4 +61,10 @@ const ZONES := { # what grows and lies on open ground, by parts of the map: [pro
 	"foundry": [[["scrub", 0.016]], [["scrap", 0.008], ["pebbles", 0.008]], [["pebbles", 0.012]], [["scrub", 0.006], ["scrap", 0.010]]],
 	"moor": [[["tuft", 0.075]], [["heather", 0.075], ["tuft", 0.015]], [["wetpebbles", 0.016], ["tuft", 0.012]], [["tuft", 0.04], ["mushroom", 0.002], ["heather", 0.012]]],
 	"mesa": [[["drytuft", 0.035]], [["redpebbles", 0.022]], [["drytuft", 0.012], ["shards", 0.005]], [["redpebbles", 0.012], ["drytuft", 0.015]]],
+}
+
+const BASES := { # round every start and expansion: which border and which way in, and what may stand at the rim of its plateau
+	"foundry": {"court": 0, "way": ["cables", 0], "rim": ["barrels", "flood", "stack", "barrels"]},
+	"moor": {"court": 1, "way": ["path", 0], "rim": ["brazier", "menhir", "graves", "brazier"]},
+	"mesa": {"court": 2, "way": ["path", 2], "rim": ["banner", "urns", "banner", "brazier"]},
 }

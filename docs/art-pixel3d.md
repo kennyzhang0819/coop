@@ -35,6 +35,8 @@ Single places are in `places.gd`, where the HD plan (`data/land/`) has the same 
 
 - `STAND`: a prop at a cell, or as near to it as there is room beside where one walks; with a fifth number it stands in water or a chasm, so many metres over the water. What finds no room is in `land.missed`, and the check fails.
 - `LIE`: marks on the ground, painted into it by `bake.gd`, so one walks over them and they cost nothing afterwards: mosaics, scorches, ruts, puddles, drawings in the sand. `SCATTER` puts more of them over the open land, never two alike beside each other.
+- `BASES`: round every start and expansion a border, a way in from the side without ore, and a few things at the rim of its plateau, never on ground one builds on.
+- What stands in water has a foam line and a picture upside down (`water()` in `scenes.py`: a new thing in water goes into `WET`).
 - `ZONES`: what grows on open ground, another mix in each part of the map, in clumps with nothing between them.
 
 Who walks behind something tall is in `land.covered` and shows through it. Every sight and region of a map in one picture: [foundry](images/pixel-demo/places-foundry.jpg), [moor](images/pixel-demo/places-moor.jpg), [mesa](images/pixel-demo/places-mesa.jpg), made with `tools/pixel3d/places.sh <folder> [maps]`.
@@ -53,7 +55,7 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-The atlas is 4096x3572 and takes 44 MB; it was 146. A texel is three bytes and not eight: the drawings have about a thousand colours, so 11 bits name one of a palette, which also knows what glows and what is dyed, and 5 and 5 bits are the normal, whose steps are the 31 it always had. Nothing is lost by it: every frame was held against the old atlas. `atlas.py` also leaves out what nobody plays (kinds without a unit, clips `clips()` in `views.gd` does not ask for, the old side of a kind with a `whole` one, sheets and colours of `art/fx/` that `fx.gd` does not draw) and packs to 93% full. Whoever plays a new clip, sheet or colour adds it to the lists on top of `atlas.py`; `tests/pixel3d_check.gd` says if a frame is missing. Shaders read it by `color_at`, `glow_at` and `bump_at` alone (`sprite.gdshaderinc`): four small reads a texel in place of two, not measured on a graphics card. It is not split by faction: at this size that would save little and cost draw calls. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
+The atlas is 4096x3584 and takes 44 MB; it was 146. A texel is three bytes and not eight: the drawings have about a thousand colours, so 11 bits name one of a palette, which also knows what glows and what is dyed, and 5 and 5 bits are the normal, whose steps are the 31 it always had. Nothing is lost by it: every frame was held against the old atlas. `atlas.py` also leaves out what nobody plays (kinds without a unit, clips `clips()` in `views.gd` does not ask for, the old side of a kind with a `whole` one, sheets and colours of `art/fx/` that `fx.gd` does not draw) and packs to 93% full. Whoever plays a new clip, sheet or colour adds it to the lists on top of `atlas.py`; `tests/pixel3d_check.gd` says if a frame is missing. Shaders read it by `color_at`, `glow_at` and `bump_at` alone (`sprite.gdshaderinc`): four small reads a texel in place of two, not measured on a graphics card. It is not split by faction: at this size that would save little and cost draw calls. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 
@@ -61,7 +63,7 @@ The atlas is 4096x3572 and takes 44 MB; it was 146. A texel is three bytes and n
 - A crowd of big ones still hides the small ones among them. Everybody is darker towards the feet, so that heads stand out from who is behind, and outlines show through; more would mean smaller giants.
 - Light on a sprite is a trick: a lamp behind somebody lights his face a little too.
 - The HUD's letters are smooth, for the sake of reading; its lines and stones are as big as the world's texels (`Kit.texels`).
-- Glows of fire are the softest thing on the screen.
+- Glows of fire, and what the lens blurs at the far edge, are the softest things on the screen.
 
 ## Checks
 

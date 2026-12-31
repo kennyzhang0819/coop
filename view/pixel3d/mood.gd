@@ -145,7 +145,7 @@ func tell() -> void:
 	_lens.dof_blur_near_enabled = false # what stands near is what one is about to click
 	_lens.dof_blur_near_distance = cam.dist - half * 0.85 - Units.FLY * 1.8
 	_lens.dof_blur_near_transition = half * 1.1
-	_lens.dof_blur_amount = 0.04
+	_lens.dof_blur_amount = 0.02
 
 
 func _process(delta: float) -> void:
