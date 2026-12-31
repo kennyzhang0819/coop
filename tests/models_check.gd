@@ -6,7 +6,12 @@ const Shot := preload("res://tools/models_shot.gd")
 const DIR := "res://art3d/units/"
 const UNIT_CLIPS := ["idle", "walk", "attack", "death"]
 const HALL_CLIPS := ["idle", "death"]
-const LOOPS := ["idle", "walk", "s_idle", "s_walk"]
+const LOOPS := ["idle", "walk", "s_idle", "s_walk", "work"]
+const MORE := {"howitzer": ["set", "s_idle", "s_attack"], "snapper": ["set", "s_idle", "s_attack"], "croc": ["set", "s_idle", "s_attack"],
+	"ore_beetle": ["work"], "hive_egg": ["hatch"], "whip_worm": ["attack"], "drill_nest": ["attack"]}
+const LARVA := {"r": 0.26}  # the maggot is no unit in data/units.json: it lies about a den
+const BEASTS := ["wolf", "quillback", "rhino", "great_den", "ore_beetle", "blowfly", "puffer", "snapper", "toad", "croc", "nurse", "sporecap", "nest", "locust",
+	"bat", "blightwing", "moth", "mothling", "mosquito", "gazer", "changeling", "sporeling", "pack_alpha", "maggot", "hive_egg"]
 var bad := 0
 
 func _init() -> void:
@@ -17,6 +22,8 @@ func _init() -> void:
 		if file.ends_with(".glb"):
 			seen += 1
 			_one(file.get_basename(), units, index)
+	for name: String in BEASTS:
+		_want(index.has(name), name + ": no model")
 	_want(seen > 0 and seen == index.size(), "index.json has %d models, the folder %d" % [index.size(), seen])
 	print("models: %d checked, %d wrong" % [seen, bad])
 	quit(1 if bad else 0)
@@ -35,7 +42,7 @@ func _find(units: Dictionary, art: String) -> Dictionary:
 	return {}
 
 func _one(name: String, units: Dictionary, index: Dictionary) -> void:
-	var kind := _find(units, name)
+	var kind := LARVA if name == "maggot" else _find(units, name)
 	_want(not kind.is_empty(), name + ": no such unit in data/units.json")
 	var model := Shot.load_model(name)
 	_want(model != null, name + ": does not load")
@@ -48,8 +55,7 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 	if players.size() == 1:
 		var p: AnimationPlayer = players[0]
 		var clips: Array = (HALL_CLIPS if hall else UNIT_CLIPS).duplicate()
-		if name == "howitzer":
-			clips += ["set", "s_idle", "s_attack"]
+		clips += MORE.get(name, [])
 		for c: String in clips:
 			_want(p.has_animation(c), "%s: no clip %s" % [name, c])
 		for c: String in index[name].clips:
