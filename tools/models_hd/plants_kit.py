@@ -12,7 +12,7 @@ from scipy import ndimage
 from skimage.measure import marching_cubes
 
 from paint import _vol, light, mix, noise, plain, rgb, step
-from shapes import Geo, Part, TAU, limb, loft, norm, sheet, smooth, spline
+from shapes import Geo, Part, TAU, ball, limb, loft, norm, sheet, smooth, spline
 
 V = lambda *a: np.array(a, float)
 
@@ -59,9 +59,9 @@ class Limb:
         q = np.column_stack([np.cos(a) * r, np.sin(a) * r, st * 0.2]) / 0.07 + self.seed * 3.1
         n = ndimage.map_coordinates(_vol, q.T, order=1, mode="grid-wrap")
         many = max(4, round(TAU * r / self.grain))
-        rope = np.abs(np.sin(many * a / 2 + 3.2 * n + self.seed))        # strands side by side
+        rope = np.abs(np.sin(many * a / 2 + 5.5 * n + self.seed))        # strands side by side
         fine = np.abs(np.sin(many * a * 1.5 + 7.0 * n))
-        return np.clip(0.80 * rope ** 0.55 + 0.20 * fine ** 0.7 - 0.25 * np.clip(0.3 - n, 0, 1), 0, 1)
+        return np.clip(0.78 * rope ** 0.75 + 0.22 * fine ** 0.7 - 0.5 * np.clip(0.34 - n, 0, 1), 0, 1)
 
 
 def _field(limbs, x, k, most=0.4):
@@ -219,7 +219,7 @@ PROFILES = {
     "long": [0.45, 0.85, 1.0, 0.96, 0.84, 0.66, 0.38, 0.0]}
 
 
-def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0.0, lo=(5, 7), skin=None, puff=0.004, veins=7, phase=0.0, tooth=0.0):
+def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0.0, lo=(5, 7), skin=None, puff=0.004, veins=7, phase=0.0, tooth=0.0, hi=(64, 88)):
     """A leaf, petal or husk along a path, facing `out` (one direction, or one a point). wide is half its width.
     cup bends the sides back (degrees in radians at the edge), negative makes a bowl."""
     path = np.asarray(path, float)
@@ -254,7 +254,7 @@ def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0
         vein = np.abs(((v * veins - s * 1.1) % 1.0) - 0.5) * 2
         near = np.minimum(np.clip((1 - vein) * 2.4, 0, 1), np.clip(s * 7, 0, 1)) * np.clip((1 - s) * 6, 0, 1)
         return puff * (near ** 0.7 - 0.5)
-    p = sheet(fn, lo, (64, 88), thick, skin, bump if puff else None)
+    p = sheet(fn, lo, hi, thick, skin, bump if puff else None)
     info = dict(half=half, long=long, veins=veins)
     p.skins = [None if skin is None else (lambda c, f=skin: f(c, info))]
     return p.set(reach=0.025 + thick)
@@ -355,7 +355,7 @@ def heartwood(col="#8a5a32", dark="#4a2b1a", trim="#c99b5e", line=0.016, team=0.
         edge = step(line, line - 0.004, rim)
         a = mix(a, np.tile(rgb(trim), (c.n, 1)) * (0.8 + 0.4 * g)[:, None], edge)
         k = k * (1 - edge)
-        cut = 1 - step(0.002, 0.0055, np.abs(rim - line - 0.004))
+        cut = 1 - step(0.002, 0.0055 + 0.004 * (sap > 0), np.abs(rim - line - 0.004 - 0.004 * (sap > 0)))
         mid = 1 - step(0.002, 0.006, x)
         d = plain(c, a, rough + 0.2 * (n - 0.5), 0.05, 0.5, edge="#e8c894", edgy=0.6, dirt=0.6, team=k)
         d["h"] = 0.004 * edge - 0.005 * cut + 0.0010 * (g - 0.5)
@@ -382,9 +382,9 @@ def thorny(col=IVORY, dark="#7c5a3c", base=0.35, rings=0.0):
     return skin
 
 
-def sappy(core="#fff6c8", rim="#ff9d1e", heat=1.0):
+def sappy(core="#ffe68a", rim="#f07c10", heat=1.0):
     """Light in sap: white where one looks straight in, amber at the rim."""
-    return light(core, rim, heat, lambda c: step(0.35, 0.95, c.noise(0.05, 2, 95) * 0.35 + 0.75 * np.clip(c.sky / max(np.percentile(c.sky, 95), 1e-6), 0, 1)))
+    return light(core, rim, heat, lambda c: step(0.55, 1.05, c.noise(0.05, 2, 95) * 0.35 + 0.75 * np.clip(c.sky / max(np.percentile(c.sky, 95), 1e-6), 0, 1)))
 
 
 def thorn(path, r, skin=None, lo=(6, 4), base=0.35, rings=0.0, power=2.0):
@@ -403,19 +403,20 @@ def stem(col="#5f8f3a", pale="#a9cc62", dark="#2c4a26", knots=0.0):
     def skin(c):
         n = c.noise(0.08, 3, 97)
         g = np.sin(c.q[:, 2] * TAU * 6 + 3 * n)
-        a = mix(np.tile(rgb(col), (c.n, 1)), np.tile(rgb(pale), (c.n, 1)), step(0.2, 1.0, g) * 0.5)
-        a = mix(a, np.tile(rgb(dark), (c.n, 1)), step(0.1, 0.9, -g) * 0.6)
+        a = mix(np.tile(rgb(col), (c.n, 1)), np.tile(rgb(pale), (c.n, 1)), step(0.2, 1.0, g) * 0.22)
+        a = mix(a, np.tile(rgb(dark), (c.n, 1)), step(0.1, 0.9, -g) * 0.28)
         d = plain(c, a * (0.8 + 0.4 * n)[:, None], 0.5, 0.0, 0.0, edge=pale, edgy=0.4, dirt=0.5)
         d["h"] = 0.002 * g
         if knots:
             k = np.exp(-((((c.q[:, 0] / knots) % 1.0) - 0.5) / 0.07) ** 2)
             d["h"] += 0.004 * k
-            d["col"] = mix(d["col"], np.tile(rgb(pale), (c.n, 1)), k * 0.7)
+            d["col"] = mix(d["col"], np.tile(rgb(pale), (c.n, 1)), k * 0.6)
+            d["col"] *= (1 - 0.45 * np.exp(-((((c.q[:, 0] / knots) % 1.0) - 0.66) / 0.05) ** 2))[:, None]
         return d
     return skin
 
 
-def seed(axis, wide, deep, front=(1, 0, 0), slit=(0.0, 0.0), lip=0.012, heat=1.0, col="#a06a35", dark="#54301b", trim="#e6c07c", lo=(16, 9), core="#fffbe0", glow="#ff9a1a", belly=1.0):
+def seed(axis, wide, deep, front=(1, 0, 0), slit=(0.0, 0.0), lip=0.012, heat=1.0, col="#7d4c28", dark="#3a1f13", trim="#c08a4a", lo=(16, 9), core="#fff3b0", glow="#ff8a10", belly=1.0):
     """A pod along an axis (chin to tip) whose front is cloven, with light in it. wide, deep: half its size at each point
     of the axis; slit: half its width in radians, and how deep it goes."""
     axis = np.asarray(axis, float)
@@ -464,7 +465,58 @@ def seed(axis, wide, deep, front=(1, 0, 0), slit=(0.0, 0.0), lip=0.012, heat=1.0
         lit = step(1.75, 1.35, k) * step(0.35, 0.6, open_) * heat
         inside = step(1.9, 1.6, k) * step(0.2, 0.5, open_)
         d["col"] = mix(d["col"], np.tile(rgb("#1a0d08"), (c.n, 1)), inside * (1 - np.clip(lit, 0, 1)))
-        d["col"] = mix(d["col"], mix(np.tile(rgb(glow), (c.n, 1)), np.tile(rgb(core), (c.n, 1)), step(1.1, 0.35, k)), np.clip(lit, 0, 1))
+        d["col"] = mix(d["col"], mix(np.tile(rgb(glow), (c.n, 1)), np.tile(rgb(core), (c.n, 1)), step(0.95, 0.15, k)), np.clip(lit, 0, 1))
         d["emit"] = lit
         return d
     return loft(fn, lo, (128, 90), skin, bump=bump).set(soft=70, reach=0.05)
+
+
+def cushion(at, r, h, n=60, rim=13, leaf_=0.17, skin=None, skins=None, seed_=1, tilt=(0, 0, 1), lo=(14, 5)):
+    """A tier of foliage as gardeners cut it: a dome shingled with leaves (baked), and a ring of real ones for its outline."""
+    rng = np.random.default_rng(seed_)
+    skins = skins or [leafy(), leafy("#3d8f49", "#1a4a38"), leafy("#256a40", "#10352e")]
+    up = norm(np.asarray(tilt, float))
+    X = norm(np.cross(up, V(0.1, 1, 0)))
+    Y = np.cross(up, X)
+    dome = lambda a, c: (X * math.cos(a) + Y * math.sin(a)) * r * math.sin(c) + up * h * math.cos(c)
+
+    def fn(u, v):
+        c = v * math.pi
+        z = np.where(c < math.pi / 2, np.cos(c) * h, np.cos(c) * h * 0.35)
+        lump = 1 + 0.07 * np.sin(3 * TAU * u + seed_) + 0.04 * np.sin(5 * TAU * u + 2 * seed_)
+        return np.asarray(at, float) + X * (np.cos(TAU * u) * np.sin(c) * r * lump)[..., None] + Y * (np.sin(TAU * u) * np.sin(c) * r * lump)[..., None] + up * z[..., None]
+    base = loft(fn, lo, (48, 32), lambda c: plain(c, "#0f2e27", 0.8, edgy=0.1)).set(soft=80, reach=0.09, name="cushion", dens=1.25)
+    base.hi.v = np.asarray(at) + (base.hi.v - at) * 0.88
+    base.lo.v = np.asarray(at) + (base.lo.v - at) * 1.03
+    for k in range(n):
+        c = math.acos(1 - (k + 0.5) / n * 1.04)
+        a = k * 2.39996 + rng.normal() * 0.15
+        w = leaf_ * rng.uniform(0.85, 1.15)
+        p = [at + dome(a, max(c - w / r * 0.7, 0.0)) * 0.97, at + dome(a + 0.05, c) * 1.03, at + dome(a, min(c + w / r * 0.7, 1.9)) * 1.05]
+        o = [norm((x - at) / (r, r, h)) for x in p]
+        base.add(leaf(p, w * 0.48, o, cup=0.5, keel=0.15, thick=0.004, puff=0.002, veins=4, hi=(12, 14), skin=skins[k % len(skins)]), lo=False)
+    out = [base]
+    for k in range(rim):
+        a = TAU * (k + rng.uniform(-0.2, 0.2)) / rim
+        w = leaf_ * rng.uniform(1.0, 1.35)
+        d = X * math.cos(a) + Y * math.sin(a)
+        p = [at + d * r * 0.88 + up * h * 0.20, at + d * (r + w * 0.30) + up * h * 0.12, at + d * (r + w * 0.75) - up * w * 0.35]
+        out.append(leaf(p, w * 0.36, [up + d * 0.2, up + d * 0.6, up * 0.7 + d], cup=0.6, keel=0.12, thick=0.007, puff=0.003, veins=4, lo=(3, 4), hi=(24, 32), skin=skins[k % len(skins)]).set(name="spray"))
+    return out
+
+
+def blossom(at, r, out_, petals=5, team=1.0, base="#e77fae", heart=True, turn=0.0, lo=(3, 4), open_=0.35):
+    """An open flower. In the owner's colour unless team is 0."""
+    o = norm(np.asarray(out_, float))
+    X = norm(np.cross(o, V(0.13, 0.2, 1) if abs(o[2]) < 0.9 else V(1, 0.1, 0)))
+    Y = np.cross(o, X)
+    res = []
+    for k in range(petals):
+        a = TAU * k / petals + turn
+        d = X * math.cos(a) + Y * math.sin(a)
+        p = [at + d * r * 0.10, at + d * r * 0.55 + o * r * open_, at + d * r * 1.0 + o * r * open_ * 0.8]
+        res.append(leaf(p, r * 0.42, [o, o - d * open_, o + d * 0.1], cup=0.45, keel=0.08, profile="petal", thick=0.006, puff=0.003, veins=5, lo=lo, hi=(28, 32),
+                        skin=leafy(base, "#8a2f5a", "#ffd9e6" if not team else "#d8cfae", team=team, rim=0.25)).set(name="petal"))
+    if heart:
+        res.append(ball(r * 0.2, 6, 20, sappy()).move(*(at + o * r * 0.12)))
+    return res

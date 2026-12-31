@@ -84,7 +84,7 @@ def helm():
     out = []
     c = V(0.035, 0, 1.36)
     axis = [c + (0.115, 0, -0.235), c + (0.060, 0, -0.12), c + (0.030, 0, 0.0), c + (0.0, 0, 0.12), c + (-0.10, 0, 0.225), c + (-0.255, 0, 0.275)]
-    out.append(seed(axis, [0.035, 0.108, 0.150, 0.142, 0.082, 0.0], [0.045, 0.125, 0.168, 0.165, 0.100, 0.0], slit=(0.21, 0.045), lip=0.012).on("head").set(name="helm", dens=1.7))
+    out.append(seed(axis, [0.035, 0.108, 0.150, 0.142, 0.082, 0.0], [0.045, 0.125, 0.168, 0.165, 0.100, 0.0], slit=(0.30, 0.050), lip=0.014).on("head").set(name="helm", dens=1.7))
     for q in (1, -1):
         # a cheek of darker wood behind, whose tips frame the jaw
         out.append(leaf([c + (-0.075, q * 0.135, 0.12), c + (-0.015, q * 0.182, 0.0), c + (0.060, q * 0.160, -0.13), c + (0.165, q * 0.090, -0.235)], 0.072, [(-0.1, q, 0.5), (0.0, q, 0.1), (0.3, q, -0.1), (0.6, q, -0.2)], cup=0.8, keel=0.14,
@@ -120,12 +120,12 @@ def armour():
     out = []
     hw = heartwood
     out.append(leaf([HIP + (0.10, 0.105, 0.05), HIP * 0.55 + KNEE * 0.45 + (0.150, 0.105, 0.0), KNEE + (0.135, 0.050, 0.02)], 0.135, [(0.8, 0.8, 0.3), (1, 0.7, 0.35), (1, 0.5, 0.3)], cup=1.1, keel=0.14, profile="petal",
-                    thick=0.016, lo=(5, 6), puff=0, skin=hw()).on("thigh.L").set(name="cuisse"))
+                    thick=0.016, lo=(5, 6), puff=0, skin=hw("#96622f", trim="#d9b06d")).on("thigh.L").set(name="cuisse"))
     out.append(leaf([ANKLE + (0.085, 0.006, 0.02), KNEE * 0.45 + ANKLE * 0.55 + (0.105, 0.02, 0.0), KNEE + (0.105, 0.012, -0.03), KNEE + (0.185, 0.015, 0.13)], 0.122, [(1, 0.15, 0.1), (1, 0.15, -0.3), (1, 0.15, -0.35), (1, 0.1, -0.5)], cup=1.2, keel=0.18,
-                    profile=[0.45, 0.75, 0.95, 1.0, 0.95, 0.75, 0.4, 0.0], thick=0.018, lo=(7, 7), puff=0, skin=hw("#a06a35", trim="#e6c07c", line=0.018, sap=0.9)).on("shin.L").set(name="greave", dens=1.2))
+                    profile=[0.45, 0.75, 0.95, 1.0, 0.95, 0.75, 0.4, 0.0], thick=0.018, lo=(7, 7), puff=0, skin=hw("#b07a40", "#6a4022", trim="#ecca8c", line=0.018, sap=1.0)).on("shin.L").set(name="greave", dens=1.2))
     o = norm(V(-0.3, 1, 0.5))
     out.append(leaf([WRIST + o * 0.070 - FORE * 0.0, ELBOW * 0.5 + WRIST * 0.5 + o * 0.112, ELBOW + o * 0.112, ELBOW - FORE * 0.17 + o * 0.150], 0.120, [o, o, o, o], cup=1.2, keel=0.16, profile=[0.45, 0.8, 0.95, 1.0, 0.9, 0.7, 0.35, 0.0],
-                    thick=0.018, lo=(7, 6), puff=0, skin=hw("#a06a35", trim="#e6c07c", line=0.018, sap=0.9)).on("fore.L").set(name="vambrace", dens=1.15))
+                    thick=0.018, lo=(7, 6), puff=0, skin=hw("#b07a40", "#6a4022", trim="#ecca8c", line=0.018, sap=1.0)).on("fore.L").set(name="vambrace", dens=1.15))
     return out
 
 
@@ -164,7 +164,7 @@ def blade():
     """Built along +x, its flat looking up z: a hilt of wound roots, then the leaf."""
     def fn(u, v):
         t = np.clip((v - 0.0) / 1.0, 0, 1)
-        w = spline(V(0.036, 0.062, 0.092, 0.118, 0.140, 0.146, 0.100, 0.0), t)[..., 0]
+        w = spline(V(0.036, 0.064, 0.096, 0.122, 0.134, 0.122, 0.070, 0.0), t)[..., 0]
         h = 0.030 * (1 - t) ** 0.6 + 0.006 * (t < 0.999)
         a = TAU * u
         x = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 1.25 * w
@@ -178,7 +178,7 @@ def blade():
         t = np.clip(c.q[:, 0] / BLADE, 0, 1)
         a = TAU * c.q[:, 2]
         x = np.abs(np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 1.25)
-        w = spline(V(0.036, 0.062, 0.092, 0.118, 0.140, 0.146, 0.100, 0.0), t)[..., 0]
+        w = spline(V(0.036, 0.064, 0.096, 0.122, 0.134, 0.122, 0.070, 0.0), t)[..., 0]
         n = c.noise(0.1, 3, 33)
         core = step(0.40 - 0.16 * t, 0.22 - 0.10 * t, x) * step(1.0, 0.93, t)
         vein = np.abs(((t * 9 - x * 0.9) % 1.0) - 0.5) * 2

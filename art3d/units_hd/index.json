@@ -31,6 +31,38 @@
    }
   }
  },
+ "dew_lens": {
+  "faction": "plants",
+  "height": 1.54,
+  "wide": 2.83,
+  "tris": 8146,
+  "parts": 54,
+  "bones": 17,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": true,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.4,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.2,
+    "loop": false
+   }
+  }
+ },
  "howitzer": {
   "faction": "humans",
   "height": 1.46,
@@ -73,6 +105,106 @@
     "seconds": 1.2,
     "loop": false,
     "hit": 0.0
+   }
+  }
+ },
+ "ironbark": {
+  "faction": "plants",
+  "height": 2.39,
+  "wide": 2.67,
+  "tris": 13390,
+  "parts": 115,
+  "bones": 25,
+  "stride": 1.7,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.6,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.067,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "root_mole": {
+  "faction": "plants",
+  "height": 0.74,
+  "wide": 1.25,
+  "tris": 4640,
+  "parts": 47,
+  "bones": 11,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.3,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.22
+   },
+   "work": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.2,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "sun_reed": {
+  "faction": "plants",
+  "height": 4.24,
+  "wide": 2.72,
+  "tris": 12506,
+  "parts": 114,
+  "bones": 35,
+  "stride": 2.9,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.933,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.067,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 2.2,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.7,
+    "loop": false
    }
   }
  },
