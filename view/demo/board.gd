@@ -111,7 +111,11 @@ func look_of(name: String) -> RefCounted:
 			holder.name = name
 			add_child(holder)
 			holder.add_child(l.bodies)
-			if l.build() == true:
+			var wait := Loading.over(self, "%s, %s" % [name_of.capitalize(), STYLE_NAMES[name]], world.map, {})
+			wait.say("", 0.3)
+			var made: bool = l.build() == true
+			wait.done()
+			if made:
 				if l.land.get_parent() == null:
 					holder.add_child(l.land)
 				l.reset()

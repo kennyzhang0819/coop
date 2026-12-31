@@ -1,5 +1,5 @@
 extends SceneTree
-## What a tick of the sim costs: godot --headless --path . -s tools/sim_bench.gd -- [battle,goal,...] [ticks=400] [runs=2] [json=out.json]
+## What a tick of the sim costs: godot --headless --path . -s tools/sim_bench.gd -- [battle,goal,...] [ticks=400] [runs=2] [json=out.json] [map=moor]
 ## Every scene is played `runs` times and each tick counts with its fastest, so that the machine's hiccups fall out. docs/speed.md
 
 const Scenes := preload("res://tools/sim_scenes.gd")
@@ -25,6 +25,8 @@ func _init() -> void:
 			ticks = int(a.substr(6))
 		elif a.begins_with("runs="):
 			runs = int(a.substr(5))
+		elif a.begins_with("map="):
+			Scenes.mission = a.substr(4)
 		elif a.begins_with("json="):
 			out = a.substr(5)
 		else:
