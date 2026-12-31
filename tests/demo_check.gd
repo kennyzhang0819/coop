@@ -118,7 +118,7 @@ func styles() -> void:
 		ok(shown.size() == 1 and board.cam.current, "one look shows, through its own camera")
 	var span: float = board.now().span()
 	var place: Vector2 = board.cam.target
-	for i in 6:
+	for i in board.styles().size() * 2:
 		await key(KEY_QUOTELEFT)
 	ok(board.style == "hd" and absf(board.now().span() - span) < 0.05 and board.cam.target.distance_to(place) < 0.05, "the key goes round the styles, and nothing drifts")
 	await key(KEY_F6)
@@ -272,6 +272,11 @@ func maps() -> void:
 			await press("map_" + m)
 			await run(1)
 			ok(board.name_of == m and board.style == s and board.world.units.size() > 60 and board.ground.size == board.world.size, "%s opens in %s%s" % [m, s, "" if board.now().missing.is_empty() else ", borrowed: " + ", ".join(board.now().missing)])
+		if board.styles().size() > 3:
+			await press("style_smooth")
+			await run(1)
+			ok(board.style == "smooth" and board.units.by_id.size() > 40 and not board.Units.hd, "%s has the smooth land, with today's units" % m)
+	board.show_style("plain")
 	board.open("nowhere")
 	await frames()
 	ok(board.name_of == board.maps()[0], "a map that is not there opens the first")
@@ -286,7 +291,7 @@ func measure() -> void:
 		await process_frame
 		if m.file != "":
 			break
-	ok(m.rows.size() == board.maps().size() * 3 and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
+	ok(m.rows.size() == board.maps().size() * 3 + board._smooth.values().count(true) and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
 	print(m.table())
 	m.queue_free()
 	board.meter = null

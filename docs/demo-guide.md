@@ -1,6 +1,6 @@
 # The showcase
 
-Two finished-looking styles, HD and Pixel, on the same maps in the same battle, to pick one. Plain is what the game looks like today.
+Two finished-looking styles, HD and Pixel, on the same maps in the same battle, to pick one. Plain is what the game looks like today. Where a map has HD land there is a fourth, Smooth: that land painted plainer, with today's models.
 
 `godot --path . res://scenes/demo.tscn`
 
@@ -44,7 +44,8 @@ Pixel shows a texel as a whole number of screen pixels, so its picture may be a 
 
 - A look is `view/demo/look_<name>.gd` and has four pieces: land, units, effects, light. What it lacks it takes from the plain look and names in `missing`. `look.gd` says what is called when.
 - **HD.** Land and light: `view/demo/land_hd.gd` runs `_build()` of `view/art_map.gd` on the cells of `data/maps/<map>.json` if there is a `data/art_maps/<map>.look.json`. Units: whatever `art3d/units_hd/index.json` names.
-- **Pixel.** Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/board.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units and effects: `view/pixel3d/sprites.gd`.
+- **Smooth.** The HD land with `Kit.smooth`, and `art3d/units/`.
+- **Pixel.** After new views in `art/views/` run `tools/pixel3d/atlas.py`. Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/board.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units and effects: `view/pixel3d/sprites.gd`.
 - **Maps.** `data/maps/<map>.json`; until it is there, `data/art_maps/<map>.json`, else an old map in its place. `sights` in a map is what the tour visits (each may also say `span`, `yaw` and `pitch`), and battles can be put on those with `shot`. `small` is the first piece of HD land; it goes once the big maps have theirs.
 - Who is in it and in what numbers: `view/demo/roster.gd`. The scenes: `view/demo/stage.gd`.
 - Check: `tests/demo_check.gd` (`-- part=styles`, `scenes`, `tools`, `maps`, `measure`, side by side). Pictures: `tools/demo_shot.gd`.

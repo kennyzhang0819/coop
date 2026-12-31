@@ -30,7 +30,12 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	for m: String in board.maps():
-		for s: String in board.STYLES:
+		board._maps[m] = board.Stage.cells(m)
+		var was: String = board.name_of
+		board.name_of = m
+		var all: Array = board.styles()
+		board.name_of = was
+		for s: String in all:
 			_todo.append([m, s])
 	board.stage.scene = "battle"
 	board.stage.many = 200

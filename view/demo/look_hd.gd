@@ -8,9 +8,7 @@ var _own: Node3D
 
 
 func build() -> bool:
-	var script: GDScript = load("res://view/demo/land_hd.gd")
-	if script != null and script.can_instantiate():
-		_own = script.make(board.name_of, board.world.map)
+	_own = _make(false)
 	if _own == null:
 		var plain: RefCounted = board.look_of("plain")
 		missing.append("land")
@@ -24,18 +22,27 @@ func build() -> bool:
 		shade = plain.shade
 		land_materials = plain.land_materials
 	else:
-		land.add_child(_own)
-		ground = _own.ground
-		env = _own.env()
-		sun = _own.air.light.sun
-		tone = _own.look.units
-		shade = _own.look.void
-		land_materials.assign(_own.materials)
+		_take_own()
 	var lack: Array = Roster.all().filter(func(k: String) -> bool: return not Hd.has(board.world.Defs.UNITS[k].art))
 	if not lack.is_empty():
 		missing.append("%d of %d units" % [lack.size(), Roster.all().size()])
 	_cams()
 	return true
+
+
+func _make(smooth: bool) -> Node3D:
+	var script: GDScript = load("res://view/demo/land_hd.gd")
+	return script.make(board.name_of, board.world.map, smooth) if script != null and script.can_instantiate() else null
+
+
+func _take_own() -> void:
+	land.add_child(_own)
+	ground = _own.ground
+	env = _own.env()
+	sun = _own.air.light.sun
+	tone = _own.look.units
+	shade = _own.look.void
+	land_materials.assign(_own.materials)
 
 
 func wake(on: bool) -> void:
