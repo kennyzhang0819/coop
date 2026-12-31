@@ -1,5 +1,5 @@
 extends RefCounted
-## Baked pieces of the land: Kit.mesh("walls", "wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
+## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
 
 const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
@@ -69,9 +69,14 @@ static func pieces(plain: String) -> Dictionary:
 	return _sets[set_name]
 
 
-static func mesh(set_name: String, piece: String) -> Mesh:
-	assert(pieces(set_name).has(piece), "no piece %s in %s" % [piece, set_name])
-	return pieces(set_name)[piece]
+## "walls/wall_fan": the file art3d/hd/walls.glb, the piece wall_fan in it.
+static func has(name: String) -> bool:
+	return FileAccess.file_exists(DIR + name.get_base_dir() + ".glb") and pieces(name.get_base_dir()).has(name.get_file())
+
+
+static func mesh(name: String) -> Mesh:
+	assert(has(name), "no piece " + name)
+	return pieces(name.get_base_dir())[name.get_file()]
 
 
 static func material(set_name: String) -> ShaderMaterial:
@@ -82,7 +87,7 @@ static func material(set_name: String) -> ShaderMaterial:
 	m.set_shader_parameter("grain", texture("ground_dirt"))
 	m.set_shader_parameter("grainy", 0.0 if smooth else 0.3)
 	m.set_shader_parameter("dusty", 0.25 if smooth else 1.0)
-	if set_name == "rocks" and not smooth:
+	if set_name.get_file() == "rocks" and not smooth:
 		m.set_shader_parameter("grain", texture("ground_rock"))
 		m.set_shader_parameter("grainy", 0.35)
 		m.set_shader_parameter("grain_size", 2.5)

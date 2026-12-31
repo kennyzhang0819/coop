@@ -3,7 +3,7 @@ extends "res://view/terrain3d.gd"
 ## walks, what lies where, and the lines cliffs are built along. See docs/art-maps.md.
 
 const Kit := preload("res://view/hd/kit.gd")
-const SKINS: Array[String] = ["dirt", "gravel", "crust", "ash", "rock", "plates", "stone", "scrap"]
+const ROLES: Array[String] = ["earth", "loose", "crust", "dark", "rock", "floor", "paving", "junk"] # what the eight pictures of ground are for
 const RISE := 2.2 # of the first step of rock
 
 var real: Ground # with the bridges, which `ground` lacks
@@ -13,13 +13,15 @@ var into := PackedFloat32Array() # how deep in the rock a node lies, below 0 out
 var base := PackedFloat32Array() # of the ground the rock stands on
 var cap := PackedFloat32Array() # what rises higher here hides walkable ground behind it
 var weights: Array[Image] = []
+var theme := {}
 
 var _to: Variant
 
 
-func _init(walked: Ground, solid: Ground, l: Dictionary) -> void:
+func _init(walked: Ground, solid: Ground, l: Dictionary, t: Dictionary) -> void:
 	super(solid, l)
 	real = walked
+	theme = t
 	_heap()
 
 
@@ -33,9 +35,9 @@ func build_hd() -> ShaderMaterial:
 	_weigh()
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
-	for s in SKINS:
-		skins.append(Kit.image("ground_" + s))
-		bumps.append(Kit.image("ground_%s_n" % s))
+	for s in ROLES:
+		skins.append(Kit.image(theme.ground[s]))
+		bumps.append(Kit.image(theme.ground[s] + "_n"))
 	var skin := Texture2DArray.new()
 	skin.create_from_images(skins)
 	var bump := Texture2DArray.new()
@@ -48,6 +50,9 @@ func build_hd() -> ShaderMaterial:
 		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
 	m.set_shader_parameter("even", float(Kit.smooth))
 	m.set_shader_parameter("calm", look.get("calm", 0.82))
+	for k: String in theme.get("ground_look", {}): # lamp_col, wet, slab ...
+		var v: Variant = theme.ground_look[k]
+		m.set_shader_parameter(k, Color(v) if v is String else v)
 	m.set_shader_parameter("tint_low", look.tint_low)
 	m.set_shader_parameter("tint_high", look.tint_high)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
@@ -58,6 +63,15 @@ func build_hd() -> ShaderMaterial:
 		for cx in range(0, g.w - 1, span):
 			var mesh := ArrayMesh.new()
 			_caps(mesh, cx, cy, m)
+			var key := Vector2i(cx / span, cy / span)
+			if _walls.has(key): # rock behind the pieces, so that no gap between them shows through
+				var w: Array = _walls[key]
+				w[Mesh.ARRAY_TEX_UV] = null
+				var tones: PackedColorArray = w[Mesh.ARRAY_COLOR]
+				tones.fill(Color(0.0, 1.0, 0.0))
+				w[Mesh.ARRAY_COLOR] = tones
+				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, w)
+				mesh.surface_set_material(mesh.get_surface_count() - 1, m)
 			_rock(mesh, cx, cy, m)
 			if mesh.get_surface_count() > 0:
 				var i := MeshInstance3D.new()
@@ -67,6 +81,8 @@ func build_hd() -> ShaderMaterial:
 				node.add_child(i)
 	_trace(_f[Ground.UPPER], Ground.UPPER)
 	_trace(_f[0], "rim")
+	if theme.edges.rim.style == "bank":
+		_banks(m)
 	var at := into.duplicate()
 	for i in at.size():
 		at[i] -= 0.45
@@ -125,17 +141,53 @@ func _heap() -> void:
 			var i := x + y * g.w
 			last = real.walk[i] + 0.3 if real.open[i] <= 0.0 else last + Ground.STEP * 1.3
 			cap[i] = last if last > -9.0 else 99.0
-	for i in n:
-		var p := g.place(i)
-		base[i] = Ground.HIGH * smoothstep(-0.8, 0.8, g.field[Ground.UPPER][i])
-		into[i] = minf(into[i], g.rim[i] - 1.5)
-		for q: Array in flats:
-			var out := maxf(maxf(q[0] - p.x, p.x - q[2]), maxf(q[1] - p.y, p.y - q[3]))
-			into[i] = minf(into[i], out)
-		var d := into[i]
-		var v := g._noise.get_noise_2d(p.x * 1.3, p.y * 1.3)
-		var up := RISE * smoothstep(0.1, 1.5, d) + 2.6 * smoothstep(3.2, 4.8, d + v * 2.2) + maxf(0.0, d - 2.0) * 0.12 + v * 0.7 * smoothstep(0.5, 2.5, d)
-		heap[i] = base[i] + (minf(up, maxf(0.25, cap[i] - base[i])) if d > 0.0 else -0.4)
+	for q: Array in flats: # only what lies in the box is touched, so that many boxes cost little
+		var lo := _node_of(Vector2(q[0], q[1]))
+		var hi := _node_of(Vector2(q[2], q[3]))
+		for y in range(lo.y - 6, hi.y + 7):
+			for x in range(lo.x - 6, hi.x + 7):
+				if x >= 0 and y >= 0 and x < g.w and y < g.h:
+					var i := x + y * g.w
+					var p := g.place(i)
+					into[i] = minf(into[i], maxf(maxf(q[0] - p.x, p.x - q[2]), maxf(q[1] - p.y, p.y - q[3])))
+	var rows := _by_rows(func(y: int) -> Array:
+		var hs := PackedFloat32Array()
+		var bs := PackedFloat32Array()
+		var ds := PackedFloat32Array()
+		for x in g.w:
+			var i := x + y * g.w
+			var p := g.place(i)
+			var low := Ground.HIGH * smoothstep(-0.8, 0.8, g.field[Ground.UPPER][i])
+			var d := minf(into[i], g.rim[i] - 1.5)
+			var h := low - 0.4
+			if d > 0.0:
+				var v := g._noise.get_noise_2d(p.x * 1.3, p.y * 1.3)
+				var up := RISE * smoothstep(0.1, 1.5, d) + 2.6 * smoothstep(3.2, 4.8, d + v * 2.2) + maxf(0.0, d - 2.0) * 0.12 + v * 0.7 * smoothstep(0.5, 2.5, d)
+				h = low + minf(up * float(look.get("rock_rise", 1.0)), maxf(0.25, cap[i] - low))
+			hs.append(h)
+			bs.append(low)
+			ds.append(d)
+		return [hs, bs, ds])
+	heap.clear()
+	base.clear()
+	into.clear()
+	for r: Array in rows:
+		heap.append_array(r[0])
+		base.append_array(r[1])
+		into.append_array(r[2])
+
+
+func _node_of(p: Vector2) -> Vector2i:
+	return Vector2i(((p + Vector2.ONE * Ground.PAD) / Ground.STEP).round())
+
+
+## Runs `f` for every row of nodes on all cores; each gives what it found.
+func _by_rows(f: Callable) -> Array:
+	var out := []
+	out.resize(ground.h)
+	var id := WorkerThreadPool.add_group_task(func(y: int) -> void: out[y] = f.call(y), ground.h, -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(id)
+	return out
 
 
 ## What one sees from above, rock included.
@@ -183,6 +235,24 @@ func _rock(m: ArrayMesh, cx: int, cy: int, mat: Material) -> void:
 	m.surface_set_material(m.get_surface_count() - 1, mat)
 
 
+## Whence and whither people go: what the plan says, else as roads3d.gd has it.
+func _ends() -> Array:
+	if look.has("paths"):
+		return look.paths
+	var m: Dictionary = look.map
+	var out: Array = []
+	if m.starts.size() > 1:
+		out.append([m.starts[0], m.starts[1]])
+	for s: Array in m.starts:
+		var near: Array = m.expands.duplicate()
+		near.sort_custom(func(a: Array, b: Array) -> bool: return Vector2(a[0] - s[0], a[1] - s[1]).length() < Vector2(b[0] - s[0], b[1] - s[1]).length())
+		if not near.is_empty():
+			out.append([s, near[0]])
+	for w: Dictionary in m.get("waves", []):
+		out.append([m.starts[clampi(int(w.to), 0, m.starts.size() - 1)], w.from])
+	return out
+
+
 ## Cells most worn: the ways between places, kept off the edges.
 func _ways() -> PackedFloat32Array:
 	var g := real
@@ -202,7 +272,7 @@ func _ways() -> PackedFloat32Array:
 				a.set_point_weight_scale(c, 1.0 + tight + 1.5 * absf(g._noise.get_noise_2d(x * 1.4, y * 1.4 + 40.0)))
 	var out := PackedFloat32Array()
 	out.resize(g.w * g.h)
-	for q: Array in look.get("paths", []):
+	for q: Array in _ends():
 		for c in a.get_id_path(Vector2i(int(q[0][0]), int(q[0][1])), Vector2i(int(q[1][0]), int(q[1][1]))):
 			for v in range(-5, 6):
 				for u in range(-5, 6):
@@ -212,68 +282,137 @@ func _ways() -> PackedFloat32Array:
 	return out
 
 
-## Three pictures, a texel a node: gravel, crust, ash, rock; plates, stone, scrap, shade; ways, scorch, height, soot.
+## A strip of ground from the edge down into the water.
+func _banks(mat: Material) -> void:
+	var g := ground
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := [[0.0, 0.0], [-0.45, -0.18], [-1.2, -0.7], [-2.4, -1.6]]
+	for l: Dictionary in lines["rim"]:
+		var line: PackedVector2Array = l.line
+		var outs := PackedVector2Array()
+		for i in line.size():
+			var t := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+			var o := Vector2(t.y, -t.x)
+			if g.sample(g.rim, line[i] + o * 0.6) > g.sample(g.rim, line[i] - o * 0.6):
+				o = -o
+			outs.append(o)
+		for i in line.size() - 1:
+			for k in steps.size() - 1:
+				var q: Array[Vector3] = []
+				for c: Array in [[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]]:
+					var wob := 1.0 + 0.35 * g._noise.get_noise_2dv(line[c[0]] * 5.0)
+					var p: Vector2 = line[c[0]] - outs[c[0]] * steps[c[1]][0] * wob
+					q.append(Vector3(p.x, steps[c[1]][1], p.y))
+				if (q[1] - q[0]).cross(q[2] - q[0]).y > 0.0: # seen from above
+					q = [q[1], q[0], q[3], q[2]]
+				for j: int in [0, 1, 2, 0, 2, 3]:
+					st.set_color(Color(0, 0, 0))
+					st.set_normal(Vector3(0, 1, 0))
+					st.add_vertex(q[j])
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = mat
+	m.name = "banks"
+	m.layers = 2
+	if m.mesh.get_surface_count() > 0:
+		node.add_child(m)
+	else:
+		m.free()
+
+
+## How much of a role lies somewhere: [from, to, amount, always] of a slow noise.
+static func _some(rule: Variant, v: float) -> float:
+	return smoothstep(float(rule[0]), float(rule[1]), v) * float(rule[2]) + (float(rule[3]) if rule.size() > 3 else 0.0) if rule is Array else 0.0
+
+
+## Three pictures, a texel a node: loose, crust, dark, rock; floor, paving, junk, shade; ways, scorch, lamps, chasm.
 func _weigh() -> void:
 	var g := ground
 	var n := g.w * g.h
-	var b: Array[PackedByteArray] = []
-	for i in 3:
-		b.append(PackedByteArray())
-		b[i].resize(n * 4)
 	var ways := _ways()
 	var noise := FastNoiseLite.new()
 	noise.seed = int(look.seed) + 31
 	noise.frequency = 0.075
 	noise.fractal_octaves = 3
-	for i in n:
-		var p := g.place(i)
-		var v := noise.get_noise_2d(p.x, p.y)
-		var u := noise.get_noise_2d(p.x + 200.0, p.y)
-		var t := noise.get_noise_2d(p.x * 0.6, p.y * 0.6 + 200.0)
-		var high := g.field[Ground.UPPER][i] > -0.05
-		var rock := smoothstep(-0.9, -0.1, into[i] + u * 0.6)
-		var gravel := smoothstep(0.12, 0.45, v) * 0.8
-		var crust := smoothstep(0.0, 0.4, u) * (0.35 if high else 1.0)
-		var ash := smoothstep(0.1, 0.4, t) * 0.9
-		var plates := 0.0
-		var stone := 0.0
-		var scrap := 0.0
-		var scorch := 0.0
-		if high:
-			stone = 0.62 + v * 0.5
-			# an iron walk along the edge
-			plates = 0.62 * smoothstep(2.6, 1.6, g.field[Ground.UPPER][i] + 0.4) * float(g.field[Ground.UPPER][i] < 2.9) * smoothstep(0.5, -0.5, into[i])
-		if g.open[i] <= 0.0 and g.walk[i] > 0.02 and g.walk[i] < Ground.HIGH - 0.02:
-			plates = 1.0
-		for q: Vector2 in look.pads:
-			var d := (p - q).abs()
-			plates = maxf(plates, 1.0 - smoothstep(4.0, 6.4, maxf(maxf(d.x, d.y), (d.x + d.y) * 0.75)))
-		if high:
-			plates = maxf(plates, ways[i] * 0.75)
-		for z: float in look.rails:
-			var d := absf(p.y - z)
-			gravel = maxf(gravel, 1.2 * (1.0 - smoothstep(1.3, 2.5, d + u * 1.2)))
-			crust *= smoothstep(1.5, 3.0, d)
-		for q: Array in look.get("spots", []): # what, x, y, radius
-			var k := 1.0 - smoothstep(q[3] * 0.35, q[3], p.distance_to(Vector2(q[1], q[2])) + v * 1.5)
-			match q[0]:
-				"plates": plates = maxf(plates, k * (1.0 if high or g.open[i] > 0.3 else 0.74))
-				"scrap": scrap = maxf(scrap, k)
-				"ash": ash = maxf(ash, k * 1.2)
-				"gravel": gravel = maxf(gravel, k)
-				"stone": stone = maxf(stone, k)
-				"scorch": scorch = maxf(scorch, k)
-				"crust": crust = maxf(crust, k * 1.1)
-		# dark where a cliff stands over it
-		var shade := 0.0
-		if not high:
-			shade = smoothstep(-1.9, 0.0, g.field[Ground.UPPER][i]) * float(g.open[i] > 0.0 or g.walk[i] < 0.05)
-		shade = maxf(shade, smoothstep(-1.6, 0.2, into[i]) * 0.9)
-		if into[i] > 0.3:
-			shade *= 1.0 - smoothstep(0.6, 1.6, into[i])
-		gravel = maxf(gravel, shade * 0.75 * float(not high))
-		var put := [gravel, crust, ash, rock, plates, stone, scrap, shade, ways[i], scorch, 0.0, smoothstep(0.5, -0.5, g.rim[i] - 1.0)]
-		for k in 12:
-			b[k / 4][i * 4 + k % 4] = int(clampf(put[k], 0.0, 1.0) * 255.0)
+	var lay: Dictionary = theme.lay
+	var spots := {} # node -> [role index, amount]...
+	for q: Array in look.get("spots", []):
+		var role: int = ["loose", "crust", "dark", "rock", "floor", "paving", "junk", "", "", "scorch", "", "", "bare"].find(q[0])
+		assert(role >= 0, "no role " + str(q[0]))
+		var c := _node_of(Vector2(q[1], q[2]))
+		var r := ceili(q[3] * 1.3 / Ground.STEP) + 2
+		for y in range(maxi(0, c.y - r), mini(g.h, c.y + r + 1)):
+			for x in range(maxi(0, c.x - r), mini(g.w, c.x + r + 1)):
+				var i := x + y * g.w
+				var p := g.place(i)
+				var k := 1.0 - smoothstep(q[3] * 0.35, q[3], p.distance_to(Vector2(q[1], q[2])) + noise.get_noise_2d(p.x, p.y) * 1.5)
+				if k > 0.0:
+					if not spots.has(i):
+						spots[i] = []
+					spots[i].append([role, k])
+	var pads := {}
+	for q: Vector2 in look.pads:
+		var c := _node_of(q)
+		for y in range(maxi(0, c.y - 14), mini(g.h, c.y + 15)):
+			for x in range(maxi(0, c.x - 14), mini(g.w, c.x + 15)):
+				var d := (g.place(x + y * g.w) - q).abs()
+				pads[x + y * g.w] = 1.0 - smoothstep(4.0, 6.4, maxf(maxf(d.x, d.y), (d.x + d.y) * 0.75))
+	var at := {"loose": 0, "crust": 1, "dark": 2, "rock": 3, "floor": 4, "paving": 5, "junk": 6}
+	var rows := _by_rows(func(y: int) -> Array:
+		var b := [PackedByteArray(), PackedByteArray(), PackedByteArray()]
+		var put := PackedFloat32Array()
+		put.resize(12)
+		for x in g.w:
+			var i := x + y * g.w
+			var p := g.place(i)
+			var u := noise.get_noise_2d(p.x + 200.0, p.y)
+			var upper := g.field[Ground.UPPER][i]
+			var high := upper > -0.05
+			var rules: Dictionary = lay.high if high else lay.low
+			put.fill(0.0)
+			var k := 0
+			for role: String in at:
+				if rules.has(role):
+					put[at[role]] = _some(rules[role], noise.get_noise_2d(p.x * (0.6 if role == "dark" else 1.0) + 137.0 * k, p.y))
+				k += 1
+			put[3] = maxf(put[3], smoothstep(-0.9, -0.1, into[i] + u * 0.6))
+			if high and lay.has("edge"): # a walk along the edge
+				var e: int = at[lay.edge[0]]
+				put[e] = maxf(put[e], float(lay.edge[1]) * smoothstep(2.6, 1.6, upper + 0.4) * float(upper < 2.9) * smoothstep(0.5, -0.5, into[i]))
+			if g.open[i] <= 0.0 and g.walk[i] > 0.02 and g.walk[i] < Ground.HIGH - 0.02 and lay.has("ramp"):
+				put[at[lay.ramp]] = 1.0
+			if pads.has(i) and lay.has("pad"):
+				put[at[lay.pad]] = maxf(put[at[lay.pad]], pads[i])
+			if lay.has("ways"): # what lies where people go on high ground
+				if high:
+					put[at[lay.ways[0]]] = maxf(put[at[lay.ways[0]]], ways[i] * float(lay.ways[1]))
+			for z: float in look.get("rails", []):
+				var d := absf(p.y - z)
+				if d < 6.0:
+					put[0] = maxf(put[0], 1.2 * (1.0 - smoothstep(1.3, 2.5, d + u * 1.2)))
+					put[1] *= smoothstep(1.5, 3.0, d)
+			for s: Array in spots.get(i, []):
+				if s[0] == 12:
+					for j in 7:
+						put[j] *= 1.0 - s[1]
+				else:
+					put[s[0]] = maxf(put[s[0]], s[1] * (0.74 if s[0] == 4 and not high and g.open[i] <= 0.3 else 1.0))
+			var shade := 0.0
+			if not high:
+				shade = smoothstep(-1.9, 0.0, upper) * float(g.open[i] > 0.0 or g.walk[i] < 0.05)
+			shade = maxf(shade, smoothstep(-1.6, 0.2, into[i]) * 0.9)
+			if into[i] > 0.3:
+				shade *= 1.0 - smoothstep(0.6, 1.6, into[i])
+			put[0] = maxf(put[0], shade * float(lay.get("foot", 0.75)) * float(not high))
+			put[7] = shade
+			put[8] = ways[i]
+			put[11] = smoothstep(0.5, -0.5, g.rim[i] - 1.0)
+			for j in 12:
+				b[j / 4].append(int(clampf(put[j], 0.0, 1.0) * 255.0))
+		return b)
 	for i in 3:
-		weights.append(Image.create_from_data(g.w, g.h, false, Image.FORMAT_RGBA8, b[i]))
+		var all := PackedByteArray()
+		for r: Array in rows:
+			all.append_array(r[i])
+		weights.append(Image.create_from_data(g.w, g.h, false, Image.FORMAT_RGBA8, all))
