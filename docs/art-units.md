@@ -296,6 +296,11 @@ A hill that walks: a graveyard has grown together on his back round one great sp
 
 What still gives him away: a hulk of 4 cells has the same 1024 picture as a Shambler, so he is soft close up; the bell lies near the forearm when it drags; no third death, and like the others he does not blacken when burnt.
 
-### All of them together
+### The last round, all four together
 
-[The Blight, today's left](images/art-units/hulk-horde.jpg). The coming rounds, in the order they would pay: a second picture size for the hulk; torn flesh inside severed parts; hands and feet; the Shamblers' faces.
+[Against the HD Humans on foundry and moor](images/art-units/blight-battle.jpg), in the demo's own battle. The two armies tell apart at a glance on both grounds.
+
+- **Hulk**: the Shamblers' light leads him too. One arch over his head dangles it before his eyes, two more grow down into his shoulders and hold him by them. 24400 triangles.
+- **Shamblers**: shawl and mantle wider, the sack dyed whole (dyed by half it was a bathing cap). The arches differ: one round, one reared high and leaning, one snapped, its light at the shoulder.
+
+What still gives them away: seen from his left the hulk shows almost none of the owner's colour, the cloth lies on the right; he has a Shambler's picture size on four cells and is soft close up; severed parts have no torn flesh inside; nobody blackens when burnt; hands, feet and the Shamblers' faces are plain near by.

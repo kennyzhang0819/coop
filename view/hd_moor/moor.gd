@@ -55,6 +55,7 @@ func _steps() -> void:
 	b.ruts()
 	for d: Array in look.get("decals", []):
 		b.mark(d[0], Vector2(d[1], d[2]), Vector2(d[3], d[4]), deg_to_rad(d[5]), d[6])
+	b.forms(look.get("forms", []))
 	b.decals()
 	b.flush()
 	node.add_child(b.node)
