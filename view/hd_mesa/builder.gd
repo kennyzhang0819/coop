@@ -57,8 +57,8 @@ func meshes() -> Dictionary:
 		var one := SurfaceTool.new()
 		for q: Array in _put[key]:
 			one.append_from(Kit.mesh(key.get_slice("|", 0) + "/" + q[0]), 0, q[1])
-		out[key] = Lod.bare(one.commit())
-	return out
+		out[key] = one.commit()
+	return Lod.all(out)
 
 
 ## The outermost points of a piece at several heights: enough to say where it reaches.
