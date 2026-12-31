@@ -212,9 +212,9 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 
 | Unit | Triangles | Clips beside the four | Shots |
 | --- | --- | --- | --- |
-| Archer | 11.0k | `death2`, `death3` | `tip`, 0.14 s |
+| Archer | 10.4k | `death2`, `death3` | `tip`, 0.14 s |
 | Sapper | 10.1k | `death2`, `death3` | `tip`, 0.17 s |
-| Howitzer | 15.1k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
 | Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
@@ -226,7 +226,7 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 
 **In battle:** [against the Blight](images/art-units/humans-battle.jpg), [against each other](images/art-units/humans-mirror.jpg).
 
-**Blown apart** ([strip](images/art-units/humans-apart.jpg)): `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper).
+**Blown apart** ([strip](images/art-units/humans-apart.jpg)): `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper). `wound(at)` paints a red core with an end of bone, `torn(radius)` a hole in metal that still glows, both only where the whole body hides them: in the socket of a joint, inside a tube, under the turret.
 
 **The second pass** ([old beside new](images/art-units/humans-second.jpg), [on the three maps, old above new](images/art-units/humans-maps.jpg)): bodies of clay and draped cloth for Archer and Mechanic; the Sapper's joints, neck and gauntlets; steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) a good deal darker and warmer for all, because pale blue steel outshone the owner's colour; the Howitzer's skirts, legs, exhausts and roof run together into fewer, larger shapes.
 
@@ -331,14 +331,14 @@ What still gives it away: hind feet are plain, the tails are stiff sheets near b
 A hill that walks: a graveyard has grown together on his back round one great spire, his chest stands open like a church door with the light inside, and he drags the bell that tolled for all of it. [Close, and beside today's](images/art-units/hulk-close.jpg), [with the rest of the Blight, today's left](images/art-units/hulk-horde.jpg), [clips](images/art-units/hulk-moves.jpg). 23700 triangles, 2800 far off; as a boss he may have 25000 (`BIG` in `tests/hd_check.gd`).
 
 - The chain is five bones strung between fist and bell in every picture (`hang_bell`), so the bell can lead, drag or fly.
-- `attack` lasts 1.4 s, the blow falls at 0.62. Two deaths: he sinks to one knee, the other, looks up once and falls (2.6 s); or what is inside gets out and the pieces fly.
+- `attack` lasts 1.4 s, the blow falls at 0.62. Three deaths: he sinks to one knee, the other, looks up once and falls (2.6 s); or what is inside gets out and the pieces fly; or he burns, and folds over his own knees.
 
 | Round | The three worst | Mended by |
 | --- | --- | --- |
 | 1 | large raw places compete with the owner's red; the lead on his shoulder sank in; an iron cross like a twig, graves lost | nearly all taken away; raised, pale; a length of railing instead, stones half as large again |
 | 2 | stains like a leopard's; hide like wet rubber in the shade; pink chain | three times as large; rougher; darker iron |
 
-What still gives him away: a hulk of 4 cells has the same 1024 picture as a Shambler, so he is soft close up; the bell lies near the forearm when it drags; no third death, and like the others he does not blacken when burnt.
+What still gives him away: the bell lies near the forearm when it drags.
 
 ### The last round, all four together
 
@@ -347,4 +347,10 @@ What still gives him away: a hulk of 4 cells has the same 1024 picture as a Sham
 - **Hulk**: the Shamblers' light leads him too. One arch over his head dangles it before his eyes, two more grow down into his shoulders and hold him by them. 24400 triangles.
 - **Shamblers**: shawl and mantle wider, the sack dyed whole (dyed by half it was a bathing cap). The arches differ: one round, one reared high and leaning, one snapped, its light at the shoulder.
 
-What still gives them away: seen from his left the hulk shows almost none of the owner's colour, the cloth lies on the right; he has a Shambler's picture size on four cells and is soft close up; severed parts have no torn flesh inside; nobody blackens when burnt; hands, feet and the Shamblers' faces are plain near by.
+**After it**, near by ([faces](images/art-units/blight-faces.jpg)):
+
+- Shambler and Runner have shinbones, sinews, toes one by one and rounder eyes with a hot core. On small bodies the folds of `hide` closed into rings like cracked glaze; `fold=0.2` puts grain there instead. Grain stretched along an axis looks woven: it is turned askew.
+- The hulk has pictures of 2048 (12 MB on the card, he alone may), a sleeve of the same cloth on his left, and a third death, so that shells tear him apart and fire burns him, as with the others.
+- Neck and arms end in raw flesh with the bone standing out, hidden until they are torn off (`neck bone`, `arm bone`). They are dark, for they were baked while covered.
+
+What still gives them away: the rags at the Shamblers' hips and the Runner's tails are stiff sheets near by; hands are plain; stumps are dark. No frame rate was measured, there was no graphics card.

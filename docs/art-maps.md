@@ -242,16 +242,17 @@ Keys of its plan beyond the general ones: `strokes` ([skin, half its width, poin
 | 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
 | 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
 | 7 | cliff tops with cut edges; rings in bare rock; mushy carving; plain stretches east and west | tops nearly level with the land go under it; beds run through the tile; cut half as deep again; ruined floors, a tone for each part of the map |
+| 8 | raised swirls on open sand: bare rock leaked over the whole map; no cool colour; the gate's beam hid units; birds as large as flyers | rock only by its true distance from cliffs; turquoise glaze, patina, faded indigo, green by the river's bones; a thinner beam; small birds, off the battle place |
+| 9 | the gate and three other things hid ground one walks on; the abyss a flat sheet; slabs with a cut end | the gate at two thirds, the bell still large; [broken shelves, haze between them, rock needles](images/art-maps/mesa/abyss.jpg); a cliff moves away from where the land drops beside it |
 
-[Every screen of the map](images/art-maps/mesa/every-screen.jpg), taken before the ruined floors of round 7. Played on: [an army](images/art-maps/mesa/army.jpg), [a battle](images/art-maps/mesa/battle.jpg), [fog of war](images/art-maps/mesa/fog.jpg).
+[All sights](images/art-maps/mesa/sights.jpg). Played on: [an army](images/art-maps/mesa/army.jpg), a battle ([picture](images/art-maps/mesa/battle.jpg), [six seconds of it](images/art-maps/mesa/battle.mp4)), [fog of war](images/art-maps/mesa/fog.jpg).
 
 ## What still gives it away
 
-1. The abyss: its floor is a flat sheet with a painted river, and its walls repeat.
-2. On some mesas a cliff piece still stands up as a thin slab with a straight cut edge.
+1. On some mesas the slope behind a cliff shows bare, with its picture drawn out.
+2. The abyss's lowest floor is still a sheet, seen between the shelves.
 3. The court's flags repeat every 9 m, which shows where much of it lies open.
 4. Statues and columns are simple shapes, well worn; near by they lack a sculptor.
-5. The bell gate hides about two rows of walkable ground behind it.
 
 **No graphics card has drawn it.** Counted at the game's distance: 60 to 100 draws and 220 to 770 thousand triangles without an army, shadows included. The first opening takes 10 to 17 s, later ones 2 to 7 s.
 
@@ -294,8 +295,8 @@ Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.13
 
 What still gives it away, worst first:
 
-1. Slabs on the edges of cliffs are too large and too alike.
-2. The fields are flat in outline: their forms are painted.
+1. The fields are flat in outline: their forms are painted, what stands on them is low.
+2. Pale cloud patches in the water have edges a little too plain.
 3. The same 16 marks come back, though no large one twice on a screen.
 4. The grass tile shows its tufts as a pattern on large stretches.
 5. The forest round the edge is still fairly even from high above.

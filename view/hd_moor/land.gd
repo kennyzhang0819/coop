@@ -13,9 +13,9 @@ var tracks: Array[PackedVector2Array] = [] # the ways as lines, each stretch onc
 var worn: Array[Vector3] = [] # round ore, vents and halls
 
 
-func shape(_behind := true) -> void:
+func shape(behind := true) -> void:
 	_draw_back()
-	super()
+	super(behind)
 	var g := ground
 	var b := PackedByteArray()
 	b.resize(g.w * g.h)

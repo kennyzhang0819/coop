@@ -41,8 +41,13 @@ static func read(path: String) -> Dictionary:
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
 static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
-	var own: String = read(DIR + "themes/%s.json" % read(DIR + name + ".json").theme).get("dresser", "res://view/hd/dresser.gd")
-	return (load(own) as GDScript).new(m, name, old, say)
+	var theme_name: String = read(DIR + name + ".json").theme
+	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
+	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd/dresser.gd")
+	Kit.begin(theme_name, words)
+	var d: RefCounted = (load(own) as GDScript).new(m, name, old, say)
+	Kit.end()
+	return d
 
 
 ## `say(what, share done)` is told how far it is, for a loading picture.

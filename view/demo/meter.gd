@@ -4,6 +4,7 @@ extends Node
 
 const WARM := 3.0
 const Kit := preload("res://view/hud_kit.gd")
+const Pictures := preload("res://view/hd/kit.gd")
 
 var board: Node3D
 var rows: Array = []
@@ -48,6 +49,9 @@ func _ready() -> void:
 	_text.add_theme_color_override("font_outline_color", Color.BLACK)
 	_text.position = Vector2(20, 20)
 	l.add_child(_text)
+	if not Pictures.at_once: # what is measured is the packed land, the same as from the second start on
+		Pictures.at_once = true
+		board.open(_todo[0][0])
 	_go()
 
 

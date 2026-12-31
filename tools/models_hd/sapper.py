@@ -51,8 +51,14 @@ def suit():
         a, b = (p[:, 2] + p[:, 1]) / 0.062, (p[:, 2] - p[:, 1]) / 0.062
         w = np.minimum(np.abs(np.sin(math.pi * a)), np.abs(np.sin(math.pi * b))) ** 0.4
         d["h"] += 0.006 * w * (1 - k)
+        raw_ = (p[:, 2] > 1.125) * (np.hypot(p[:, 0], p[:, 1]) < 0.16)
         d["col"] *= (0.62 + 0.42 * np.where(k > 0.5, 1, w))[:, None]
-        return d
+        # what is seen once helm, forearm or shin are gone: the neck, and the clay in the tubes, which shrinks into the stump
+        for a, b, y in ((J["fore.L"], J["hand.L"], 1), (J["shin.L"], J["foot.L"], -1)):
+            m = p * (1, y, 1)
+            t = (m - a) @ norm((b - a)[None])[0]
+            raw_ = raw_ | ((t > 0.02) & (np.linalg.norm(m - a, axis=1) < 0.4) & (np.linalg.norm(np.cross(m - a, norm((b - a)[None])[0]), axis=1) < 0.12) & (m[:, 1] > 0.02))
+        return lay(d, wound((0.03, 0, 1.25), 0.03)(c), raw_.astype(np.float32))
     b = s.part(skin, tris=1900, sculpt=sculpt, cell=0.0075, soft=0.03)
     f = b.bone
     # what is in the tubes of forearm and shin hangs on bones of its own, and stays behind when they are torn off
@@ -90,11 +96,16 @@ def gauntlet():
     return g, out
 
 
+def _ended(skin, at, way):
+    """A tube of armour whose upper end, out of sight in the joint, shows a wound."""
+    return lambda c: lay(skin(c), wound(np.asarray(at) - way * 0.03, 0.026)(c), ((c.N @ way < -0.75) & (np.linalg.norm(c.P - at, axis=1) < 0.13)).astype(np.float32))
+
+
 def legs():
     H, K, A = J["thigh.L"], J["shin.L"], J["foot.L"]
     out = []
     out.append(tube_plate(H + (0.008, 0.012, -0.03), K + (0.0, 0.0, 0.07), [0.142, 0.146, 0.128], steel(STEEL, more=bands((0.01, 0.15)), wear=0.7)).on("thigh.L").set(name="cuisse"))
-    out.append(tube_plate(K + (0.0, 0.004, -0.045), A + (0.004, 0, 0.02), [0.108, 0.125, 0.118, 0.13], steel(STEEL_PALE, more=bands((0.012, 0.165)), wear=0.8), lo=(10, 5)).on("shin.L").set(name="greave"))
+    out.append(tube_plate(K + (0.0, 0.004, -0.045), A + (0.004, 0, 0.02), [0.108, 0.125, 0.118, 0.13], _ended(steel(STEEL_PALE, more=bands((0.012, 0.165)), wear=0.8), K, norm((A - K)[None])[0]), lo=(10, 5)).on("shin.L").set(name="greave"))
     out.append(plate([(-0.05, 0.07), (0, 0.10), (0.05, 0.07), (0.044, -0.09), (0, -0.115), (-0.044, -0.09)], 0.02, rx=0.10, keel=0.45, corner=0.01, lo=0.08, skin=steel(STEEL, trim=0.012)).face((1, 0.12, 0.05), (0, 0, 1), (K[0] + 0.128, K[1] + 0.008, 0.205)).on("shin.L").set(name="shin ridge"))
     knee = plate([(-0.09, -0.02), (-0.07, 0.065), (0, 0.1), (0.07, 0.065), (0.09, -0.02), (0.05, -0.08), (0, -0.1), (-0.05, -0.08)], 0.024, rx=0.10, ry=0.11, keel=0.2, corner=0.014, lo=0.08, bulge=0.01, skin=steel(STEEL_PALE, trim=0.016, line=0.026))
     knee.add(rivet((0, 0, 0.006), (0, 0, 1), 0.022, 0.018, gold()), lo=False)
@@ -109,7 +120,7 @@ def arm(side):
     out = []
     f = norm((W - E)[None])[0]
     L = np.linalg.norm(W - E)
-    out.append(tube_plate(E - f * 0.03, W - f * 0.015, [0.098, 0.118, 0.108, 0.086], steel(STEEL_PALE, more=bands((0.012, L - 0.0)), wear=0.9), lo=(10, 4), up=(0, 0, 1)).on("fore." + side).set(name="vambrace", use=1.4))
+    out.append(tube_plate(E - f * 0.03, W - f * 0.015, [0.098, 0.118, 0.108, 0.086], _ended(steel(STEEL_PALE, more=bands((0.012, L - 0.0)), wear=0.9), E, f), lo=(10, 4), up=(0, 0, 1)).on("fore." + side).set(name="vambrace", use=1.4))
     out_ = norm(np.cross(f, V(0, 0, 1))[None])[0]
     out_ = out_ * np.sign(out_[1]) * q
     cop = plate([(-0.07, 0), (-0.045, 0.07), (0.045, 0.07), (0.07, 0), (0.03, -0.075), (-0.03, -0.075)], 0.02, rx=0.075, ry=0.08, corner=0.012, lo=0.07, bulge=0.008, skin=steel(STEEL, trim=0.012))

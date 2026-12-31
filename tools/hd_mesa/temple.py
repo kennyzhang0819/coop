@@ -109,7 +109,7 @@ def banded(d, x, y, z, bands, facing):
 
 def wall(name, seed, tris, w=3.12, kind="fret", form="plain"):
     """Three metres of terrace wall."""
-    tone = {"fret": "#7d4433", "suns": "#5f6a5c", "wedges": "#7a4a35", "signs": "#6b4238"}[kind]
+    tone = {"fret": "#7d4433", "suns": "#3f7f7e", "wedges": "#7a4a35", "signs": "#6b4238"}[kind]
     bands = [(-0.92, -0.52, kind, tone)] if form != "bare" else []
 
     def field(x, y, z):
@@ -189,7 +189,7 @@ def drum(name, seed, l, tris):
 
 
 def obelisk(name, seed, h, tris):
-    bands = [(0.75 + i * 0.62, 1.18 + i * 0.62, ("signs", "suns", "signs", "wedges", "signs", "fret")[i % 6], ("#7d4433", "#5f6a5c")[i % 2]) for i in range(int((h - 2.0) / 0.62))]
+    bands = [(0.75 + i * 0.62, 1.18 + i * 0.62, ("signs", "suns", "signs", "wedges", "signs", "fret")[i % 6], ("#7d4433", "#3f7f7e")[i % 2]) for i in range(int((h - 2.0) / 0.62))]
 
     def field(x, y, z):
         s = 0.62 - 0.27 * z / h
@@ -203,7 +203,7 @@ def obelisk(name, seed, h, tris):
 
 def ruin(name, seed, w, h, tris, corner=False):
     """A wall that stands alone, stepped where its stones have gone."""
-    bands = [(h * 0.55, h * 0.55 + 0.42, "suns", "#5f6a5c")]
+    bands = [(h * 0.55, h * 0.55 + 0.42, "suns", "#3f7f7e")]
 
     def field(x, y, z):
         d = box(x, y, z, 0, 0, h / 2 - 0.2, w / 2, 0.42, h / 2 + 0.2, 0.04)
@@ -240,7 +240,7 @@ def rubble(name, seed, tris, n=9, e=1.3):
 
 def pylon(name, seed, tris):
     """One tower of the great gate: 4.4 x 3 m, 8 m high, its front to the camera."""
-    bands = [(5.9, 6.5, "suns", "#7d4433"), (1.0, 1.5, "fret", "#7d4433"), (3.5, 4.0, "signs", "#5f6a5c")]
+    bands = [(5.9, 6.5, "suns", "#7d4433"), (1.0, 1.5, "fret", "#7d4433"), (3.5, 4.0, "signs", "#3f7f7e")]
 
     def field(x, y, z):
         t = z / 8.0
@@ -269,7 +269,7 @@ def lintel(name, seed, l, tris):
 
 def hall(name, seed, tris):
     """The temple's front: steps, six pillars, a dark door. 11 m wide, 6 m high."""
-    bands = [(4.35, 4.95, "suns", "#7d4433"), (5.3, 5.62, "wedges", "#5f6a5c")]
+    bands = [(4.35, 4.95, "suns", "#7d4433"), (5.3, 5.62, "wedges", "#3f7f7e")]
 
     def field(x, y, z):
         d = np.full(x.shape, 9.0, np.float32)

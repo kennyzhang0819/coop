@@ -34,7 +34,7 @@ def near_line(P, pts):
     return best
 
 
-def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0, veins=1.0, rough=0.58):
+def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0, veins=1.0, rough=0.58, fold=1.0):
     """Skin gone bad: big calm patches of green, paler where it is stretched, veins only round the growth.
     wounds: raw places; sick: where the violet spreads from; seams: lines sewn up; under: (low, high) z between which it darkens downward."""
     def skin(c):
@@ -49,15 +49,17 @@ def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=()
         # leathery creases, and warts in families
         crease = 1 - np.abs(2 * noise(P, 0.075 * size, 2, 7, (1, 1, 0.45)) - 1)
         where = 0.25 + 0.75 * step(0.45, 0.7, noise(P, 0.3 * size, 2, 8))          # calm places between
-        d["h"] -= 0.003 * size * step(0.9, 1.0, crease) * where
+        d["h"] -= 0.003 * size * step(0.9, 1.0, crease) * where * fold
+        if fold < 1:                       # small bodies: grain and stretched skin instead of folds, which close into rings
+            d["h"] += 0.0016 * size * (noise(P, 0.011, 2, 33) - 0.5) + 0.0045 * size * (noise(P @ np.array([[0.8, 0.36, 0.48], [-0.6, 0.48, 0.64], [0, -0.8, 0.6]]), 0.045, 3, 34) - 0.5)
         d["h"] += 0.0022 * size * (fine - 0.5)
         wart = step(0.80, 0.92, noise(P, 0.03 * size, 1, 17)) * step(0.55, 0.7, noise(P, 0.3 * size, 2, 19))
-        d["h"] += 0.004 * size * wart
-        d["col"] = mix(d["col"], _tile(c, pale), wart * 0.35)
+        d["h"] += 0.004 * size * wart * fold
+        d["col"] = mix(d["col"], _tile(c, pale), wart * 0.35 * fold)
         # dead patches where the hide has gone grey and thin
         dead = step(0.66, 0.72, noise(P, 0.2 * size, 4, 23)) * rot
         d["col"] = mix(d["col"], _tile(c, "#6d6650"), dead * 0.55)
-        d["h"] -= 0.0025 * size * dead
+        d["h"] -= 0.0025 * size * dead * fold
         if sick:
             s = blobs(P, sick, 0.6, 5)
             d["col"] = mix(d["col"], _tile(c, BRUISE) * (0.75 + 0.5 * mid)[:, None], step(0.02, 0.6, s) * 0.9)

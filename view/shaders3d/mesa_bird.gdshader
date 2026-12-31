@@ -16,7 +16,7 @@ void vertex() {
 	float lean = -0.38;
 	v.xy = mat2(vec2(cos(lean), sin(lean)), vec2(-sin(lean), cos(lean))) * v.xy;
 	mat2 t = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
-	v.xz = t * vec2(v.x, v.z) * 0.9;
+	v.xz = t * vec2(v.x, v.z) * 0.62;
 	v += vec3(cos(a) * r, sin(TIME * 0.3 + k * 11.0) * 0.8, sin(a) * r * 0.8);
 	VERTEX = v;
 	tip = out_;

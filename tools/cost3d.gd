@@ -33,6 +33,7 @@ func _init() -> void:
 	var o := {"army": "0", "at": "", "time": ""}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	load("res://view/hd/kit.gd").at_once = true
 	var t := Time.get_ticks_msec()
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
