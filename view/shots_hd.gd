@@ -1,0 +1,46 @@
+extends RefCounted
+## What flies in the HD look, by who shoots it, else by the weapon's `fx`. Data for view/fx_hd.gd; docs/effects-hd.md.
+## body: a mesh of fx_bodies.gd, or "" for a drop of liquid; size, spin (turns a second), glow; trail: light, smoke or none,
+## its half width, seconds and colour; arc: how high it hops for its way; twin: two of them, that far apart; hit: hit_<name>
+
+const PALE := Color(0.62, 0.93, 1.0)
+const AMBER := Color(1.0, 0.66, 0.20)
+const FIRE := Color(1.0, 0.52, 0.16)
+const BILE := Color(0.62, 0.80, 0.12)
+const SMOKE := Color(0.74, 0.70, 0.66)
+
+const WHO := {
+	"archer": {"body": "arrow", "size": 1.25, "glow": PALE, "power": 1.5, "trail": "light", "wide": 0.10, "life": 0.20, "arc": 0.05, "loose": "string", "hit": "pierce"},
+	"sapper": {"body": "grenade", "size": 1.3, "spin": 3.5, "tumble": true, "glow": Color(0.45, 0.72, 1.0), "power": 1.2, "trail": "smoke", "wide": 0.09, "life": 0.55, "tint": Color(0.70, 0.74, 0.80), "heat": 0.4, "arc": 0.24, "loose": "gun", "gun": 0.75, "hit": "slowing"},
+	"howitzer": {"body": "shell", "size": 1.45, "spin": 4.0, "glow": FIRE, "power": 2.2, "trail": "both", "wide": 0.17, "life": 0.5, "tint": SMOKE, "heat": 1.0, "arc": 0.02, "loose": "cannon", "gun": 1.7, "hit": "shell", "r": 1.05},
+	"skyhawk": {"body": "missile", "size": 1.15, "spin": 1.0, "glow": FIRE, "power": 2.0, "trail": "both", "wide": 0.10, "life": 0.95, "tint": Color(0.86, 0.84, 0.82), "heat": 1.0, "arc": 0.0, "twin": 0.95, "sway": 0.7, "loose": "racks", "hit": "missile", "r": 0.75},
+	"skyhawk_set": {"body": "", "tracer": true, "glow": Color(1.0, 0.76, 0.34), "trail": "light", "wide": 0.075, "life": 0.07, "loose": "gatling", "hit": "bullets"},
+	"quillback": {"body": "spine", "size": 1.25, "spin": 6.0, "glow": Color(1.0, 0.9, 0.7), "power": 0.5, "trail": "light", "wide": 0.05, "life": 0.13, "tint": Color(0.85, 0.72, 0.5), "arc": 0.05, "volley": 3, "loose": "quills", "hit": "quill"},
+	"moth": {"body": "larva", "size": 1.7, "spin": 1.6, "tumble": true, "glow": Color(1.0, 0.62, 0.45), "power": 0.6, "trail": "drip", "wide": 0.10, "life": 0.5, "tint": Color(0.85, 0.62, 0.38), "arc": 0.12, "loose": "spit", "hit": "larva"},
+	"ironbark": {"body": "pod", "size": 1.75, "spin": 3.0, "glow": AMBER, "power": 2.0, "trail": "both", "wide": 0.20, "life": 0.45, "tint": Color(0.93, 0.80, 0.42), "heat": 0.35, "arc": 0.05, "loose": "bloom", "hit": "pod", "r": 0.95},
+	"hulk": {"body": "ball", "size": 2.1, "spin": 1.0, "glow": Color(0.62, 0.22, 0.9), "power": 1.1, "trail": "drip", "wide": 0.22, "life": 0.6, "tint": Color(0.62, 0.30, 0.78), "arc": 0.22, "loose": "spit", "hit": "goo", "r": 1.0},
+}
+# for whoever is not on the list above
+const WHAT := {
+	"shot/arrow": "archer", "shot/longarrow": "archer", "shot/shell": "sapper", "shot/bigshell": "howitzer", "shot/rocket": "skyhawk", "shot/bullet": "skyhawk_set",
+	"shot_humans_new/snapmissile": "skyhawk", "shot_humans_air/missile": "skyhawk", "shot_humans_air/squib": "skyhawk", "shot_humans_air/heavybolt": "howitzer",
+	"shot_beasts/spine": "quillback", "shot_beasts/barb": "quillback", "shot_beasts/needle": "quillback", "spin_beasts_air/larva": "moth", "shot_plants/slug": "ironbark",
+}
+const SPIT := {"body": "ball", "size": 1.0, "spin": 1.0, "glow": BILE, "power": 0.9, "trail": "drip", "wide": 0.11, "life": 0.35, "arc": 0.10, "loose": "spit", "hit": "goo", "r": 0.5}
+const THORN := {"body": "thorn", "size": 1.2, "spin": 3.0, "glow": Color(0.5, 1.0, 0.8), "power": 1.4, "trail": "light", "wide": 0.08, "life": 0.18, "arc": 0.03, "loose": "leaf", "hit": "thorn"}
+const LIGHT := {"body": "ball", "size": 1.2, "spin": 2.0, "glow": AMBER, "power": 2.0, "trail": "light", "wide": 0.16, "life": 0.28, "arc": 0.06, "loose": "leaf", "hit": "light", "r": 0.7}
+const WHIRL := {"body": "blade", "size": 0.9, "whirl": true, "glow": Color(0.7, 1.0, 0.6), "power": 0.8, "trail": "light", "wide": 0.16, "life": 0.22, "arc": 0.0, "loose": "leaf", "hit": "thorn"}
+
+
+static func of(kind: String, what: String) -> Dictionary:
+	if WHO.has(kind):
+		return WHO[kind]
+	if WHAT.has(what):
+		return WHO[WHAT[what]]
+	if "spin" in what:
+		return WHIRL
+	if "thorn" in what or "twin" in what:
+		return THORN
+	if "plants" in what:
+		return LIGHT
+	return SPIT
