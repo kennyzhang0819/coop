@@ -10,7 +10,7 @@ const TITLES := {"base": "Base", "march": "March", "battle": "Battle", "parade":
 const SIZES: Array[int] = [20, 60, 120, 200]
 const ROW := 3.1 # cells from one kind on parade to the next
 const TURN := 12.0 # seconds to turn once round on parade
-const COLUMNS := {"Idle": -9.5, "Walk": -5.0, "Attack": 0.5, "Death": 10.5}
+const COLUMNS := {"Idle": -10.8, "Walk": -5.2, "Attack": 0.5, "Death": 10.5}
 
 var world: World
 var scene := "battle"
@@ -364,7 +364,7 @@ func _parade() -> void:
 	var side := 2 if one == "blight" else 0
 	var y := mid.y - _deep(kinds) / 2.0
 	for c: String in COLUMNS:
-		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (3.4 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (4.4 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
 	for i in kinds.size():
 		var k: String = kinds[i]
 		y += _gap(k) if i > 0 else 0.0
