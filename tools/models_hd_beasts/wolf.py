@@ -1,6 +1,7 @@
 """The Dire Wolf: a pack hound all head and shoulders, whose own ribs have grown out through its back."""
 import numpy as np
 
+import wolf_moves
 from beasts_kit import Clay, bone, fur, hide, horn, iris, lock, v3
 from model import Model
 from paint import mix, plain, rgb, step
@@ -233,6 +234,5 @@ def wolf(textures=True):
         q = lock([p0, p0 + v3(-L * 0.45, 0, -0.03) + o * 0.040, p0 + v3(-L, 0, -0.045)], w, o, 0.5, grey, (4, 4), seed=n).on(bn)
         n += 1
         m.add(q if a == 0 else both(q))
-    import beasts_wolf_moves
-    beasts_wolf_moves.clips(m)
+    wolf_moves.clips(m)
     m.build(textures)

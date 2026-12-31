@@ -12,7 +12,7 @@ from skimage import measure
 
 import bake
 import paint
-from paint import Texels, _blur, _picture, _slopes, mix, noise, plain, rgb, step
+from paint import _blur, mix, noise, plain, rgb, step
 from shapes import Geo, Part, limb, norm, spline
 
 
@@ -568,11 +568,11 @@ def fur(col, tip=1.16, root=0.76, team=0.0, vary=0.16, rough=0.86, streak=0.22, 
         st = noise(np.column_stack([x * 0.05 + tone * 7, s * 0.008, tone * 3]), 0.012, 2, 62)
         k = k * (1 - streak * 0.5 + streak * st)
         a = np.clip(a * k[:, None], 0, 1)
-        d = plain(c, a, rough, 0.0, 0.0, edge=np.clip(a * 1.35 + 0.05, 0, 1), edgy=0.45, dirt=0.55)
+        d = plain(c, a, rough, 0.0, 0.0, edge=np.clip(a * 1.35 + 0.05, 0, 1), edgy=0.5 * (1 - 0.75 * calm), dirt=0.45, seamy=1 - 0.8 * calm)
         d["team"] = t
-        d["calm"] = np.full(c.n, calm, np.float32)
         d["h"] += 0.0012 * (st - 0.5)
         return d
+    skin.calm = calm
     return skin
 
 
@@ -633,85 +633,20 @@ def iris(at, look, r, core="#fff3a8", rim="#ff9a14", slit=0.22, heat=1.0, ring=0
     return skin
 
 
-def finish(low, m, top, floor=0.0, glow_reach=True):
-    """paint.finish for hides: where a skin says calm, seams and edges are only hinted at, or fur turns to noise. All skins, then light and wear. Gives the three pictures at half the baked size:
-    colour + team, normal, and (shade, rough, metal, light)."""
-    n = len(m.at)
-    keys = dict(col=3, edge=3, rough=1, metal=1, wear=1, h=1, emit=1, team=1, edgy=1, dirt=1, calm=1)
-    a = {k: np.zeros((n, 3) if w == 3 else n, np.float32) for k, w in keys.items()}
-    for k, p in enumerate(low.base):
-        mine = m.part == k
+_finish = paint.finish
+
+
+def finish(low, m, top, floor=0.0):
+    """In fur the light lies on the mass, not on each hair: a skin that is calm gets its shade smoothed first."""
+    k = np.zeros(len(m.at), np.float32)
+    for i, p in enumerate(low.base):
         for s, skin in enumerate(p.skins):
-            at = np.flatnonzero(mine & (m.slot == s))
-            if len(at):
-                d = skin(Texels(m, at, p, s))
-                for key in keys:
-                    a[key][at] = d.get(key, 0.0)
-                a["col"][at] *= p.shade
-    idx = np.full(m.size * m.size, -1, np.int64)
-    idx[m.at] = np.arange(n)
-    ways = _slopes(m, idx)
-    # height into the normal
-    g = np.zeros((n, 3), np.float32)
-    for i, j, d, dd, ok in ways:
-        g += ((a["h"][i] - a["h"][j]) / dd * ok)[:, None] * d
-    m.Nd = norm(m.N - g)
-    # bent outward (edges) or inward (seams), in 1 / cells
-    bend = np.zeros(n, np.float32)
-    for i, j, d, dd, ok in ways:
-        bend += ((m.Nd[i] - m.Nd[j]) * d).sum(1) / dd * ok
-    fine = _blur(m, np.clip(bend, -260, 260), 1.0)
-    wide = _blur(m, np.clip(bend, -160, 160), 5.0)
-    edge = step(14, 90, fine) * 0.85 + step(6, 34, wide) * 0.4
-    seam = step(10, 90, -fine) * 0.8 + step(6, 40, -wide) * 0.5
-    edge, seam = edge * (1 - 0.75 * a["calm"]), seam * (1 - 0.8 * a["calm"])
-    shine = a["emit"] > 0.02
-    grain = noise(m.P, 0.05, 3, 41)
-    big = noise(m.P, 0.22, 3, 42)
-    col = a["col"]
-    # paint rubbed off along edges
-    rub = np.clip(edge, 0, 1) * step(0.40, 0.62, grain * 0.6 + big * 0.4 + 0.12) * a["wear"]
-    col = mix(col, a["edge"], np.clip(rub * 1.1, 0, 0.9))
-    a["team"] *= 1 - np.clip(rub * 1.1, 0, 0.85)
-    a["rough"] -= 0.12 * rub
-    a["metal"] = np.clip(a["metal"] + 0.4 * rub * (a["metal"] > 0.05), 0, 1)
-    # painted light: from above, cool in the shade
-    sky = np.clip(m.sky / np.percentile(m.sky, 97), 0, 1.05)
-    # in fur the light lies on the mass, not on each hair
-    k = a["calm"]
-    sky = sky + (_blur(m, sky, 9.0) - sky) * 0.75 * k
-    shade = m.ao + (_blur(m, m.ao, 9.0) - m.ao) * 0.6 * k
-    up = 0.5 + 0.5 * mix(m.Nd, norm(np.stack([_blur(m, m.Nd[:, i], 7.0) for i in range(3)], 1)), k)[:, 2]
-    high = np.clip((m.P[:, 2] - floor) / (top - floor), 0, 1)
-    lit = (0.36 + 0.58 * sky + 0.24 * up ** 1.5) * (0.60 + 0.40 * step(0.05, 0.75, shade)) * (0.80 + 0.26 * high)
-    tint = mix(np.array((0.80, 0.86, 1.10), np.float32), np.array((1.05, 1.01, 0.94), np.float32), step(0.25, 0.95, lit))
-    col = col * lit[:, None] * tint
-    col = mix(col, np.clip(a["edge"] * (0.45 + 0.6 * lit)[:, None], 0, 1), np.clip(edge, 0, 1) * a["edgy"] * 0.8)
-    col = mix(col, col * np.array((0.34, 0.32, 0.36), np.float32), np.clip(seam, 0, 1) * 0.85)
-    # dirt: in corners, and dust from the ground up
-    grime = np.clip(step(0.75, 0.25, shade) * (0.35 + 0.8 * big) + 0.0, 0, 1) * a["dirt"] * 0.42
-    col = mix(col, np.tile(rgb("#1c1815"), (n, 1)), np.clip(grime, 0, 0.7))
-    # rain has run down what stands upright
-    runs = step(0.52, 0.78, noise(m.P, 0.014, 2, 43, (1, 1, 14)) * (1 - a['calm'])) * step(0.75, 0.3, np.abs(m.Nd[:, 2])) * (0.3 + 0.7 * big) * a["dirt"] * 0.30
-    col = mix(col, np.tile(rgb("#211b17"), (n, 1)), np.clip(runs, 0, 0.5))
-    # and the paint has chipped here and there
-    chip = step(0.71, 0.73, noise(m.P, 0.016, 2, 44)) * step(0.55, 0.8, big * 0.7 + 0.5 * np.clip(_blur(m, edge, 9.0) * 2.0, 0, 1)) * (a["wear"] > 0.45)
-    col = mix(col, a["edge"] * lit[:, None] * 0.55, chip * 0.75)
-    a["team"] *= 1 - 0.8 * chip
-    dust = step(0.30, 0.0, high + 0.25 * (big - 0.5)) * a["dirt"] * 0.38 * (0.5 + 0.5 * grain)
-    col = mix(col, np.tile(rgb("#6e5a48") * 0.72, (n, 1)), np.clip(dust, 0, 0.6))
-    a["rough"] += 0.25 * np.clip(grime + dust, 0, 1)
-    col = np.where(shine[:, None], a["col"], col)
-    # tangent space
-    T, N0 = m.T0, m.N0
-    B = np.cross(N0, T) * m.sign[:, None]
-    k = np.stack([(m.Nd * T).sum(1), (m.Nd * B).sum(1), (m.Nd * N0).sum(1)], 1)
-    k = norm(np.maximum(k, (-1, -1, 0.05)))
-    ao = np.clip(0.25 + 0.75 * m.ao, 0, 1) * (1 - 0.35 * np.clip(seam, 0, 1))
-    one = _picture(m, np.column_stack([np.clip(col, 0, 1), np.clip(a["team"], 0, 1)]))
-    two = _picture(m, k * 0.5 + 0.5)
-    three = _picture(m, np.column_stack([ao, np.clip(a["rough"], 0.08, 1), np.clip(a["metal"], 0, 1), np.clip(a["emit"], 0, 1)]))
-    return one, two, three
+            if getattr(skin, "calm", 0):
+                k[(m.part == i) & (m.slot == s)] = skin.calm
+    f = m.size / 2048
+    m.sky = m.sky + (_blur(m, m.sky, 9.0 * f) - m.sky) * 0.75 * k
+    m.ao = m.ao + (_blur(m, m.ao, 9.0 * f) - m.ao) * 0.6 * k
+    return _finish(low, m, top, floor)
 
 
 paint.finish = finish

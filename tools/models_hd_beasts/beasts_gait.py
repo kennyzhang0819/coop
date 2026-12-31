@@ -53,3 +53,26 @@ def lay(p, angle, tall, thick, y=0.0, x=0.0, z_turn=0.0, up=0.0):
     p.turn("root", x=angle, z=z_turn)
     h = tall + (thick - tall) * (k * k * (3 - 2 * k)) + up
     p.move("root", x, math.sin(a) * tall + y, h - math.cos(a) * tall)
+
+
+def quadruped(m, front, hind):
+    """The usual four legs, by the usual names; front and hind: how far the toes lie before wrist and hock."""
+    rest = {k: Vector(v[0]) for k, v in m.bones.items()}
+    legs = {}
+    for e, up, low, end, d, px in (("F", "legF", "foreF", "pawF", front, -1), ("B", "legB", "shinB", "pawB", hind, 1)):
+        for s, y in (("L", 1), ("R", -1)):
+            at = rest[f"{end}.{s}"]
+            legs[f"{e}.{s}"] = (f"{up}.{s}", f"{low}.{s}", f"{end}.{s}", (at.x + d, at.y, 0.0), (px, 0.25 * y, 0.15))
+    return Legs(m, legs), rest
+
+
+LIMBS = (("legF.L", "foreF.L", "pawF.L"), ("legF.R", "foreF.R", "pawF.R"), ("legB.L", "shinB.L", "pawB.L"), ("legB.R", "shinB.R", "pawB.R"))
+
+
+def limp(p, k, tw=0.0, order=(1, 0.6, 1, 0.7), bend=(26, 34, 42)):
+    """Legs of a dead thing, k how dead; tw: how they twitch."""
+    for (a, b, c), j in zip(LIMBS, order):
+        f = 1 if "F" in a else -1
+        p.turn(a, y=(-bend[0] * j * f + 6 * tw) * k)
+        p.turn(b, y=(bend[1] * j * f + 14 * tw) * k)
+        p.turn(c, y=bend[2] * j * k)
