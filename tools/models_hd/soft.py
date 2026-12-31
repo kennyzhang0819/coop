@@ -53,6 +53,19 @@ class Soft:
         self.items.append(dict(at=np.asarray(at, float), r=np.asarray(radii, float), m=m, bone=bone, k=self.blend if blend is None else blend, cut=cut, flow=m @ np.asarray(flow, float)))
         return self
 
+    def bell(self, rings, bone="root", at=(0, 0), wide=1.0, blend=None):
+        """Turned about the upright: (height, radius) from the top down, wide > 1 stretches it sideways. For what cloth hangs on."""
+        z, r = np.array(sorted(rings), float).T
+        at = np.array(at, float)
+        def d(p):
+            R = np.interp(p[:, 2], z, r)
+            slope = (np.interp(p[:, 2] + 0.01, z, r) - np.interp(p[:, 2] - 0.01, z, r)) / 0.02
+            side = (np.hypot(p[:, 0] - at[0], (p[:, 1] - at[1]) / wide) - R) / np.sqrt(1 + slope ** 2)
+            return np.maximum(side, np.maximum(p[:, 2] - z[-1], z[0] - p[:, 2]))
+        big = np.array([r.max(), r.max() * wide])
+        self.items.append(dict(fn=d, lo=np.array([*(at - big), z[0]]), hi=np.array([*(at + big), z[-1]]), bone=bone, k=self.blend if blend is None else blend, cut=False, flow=np.array((0, 0, -1.0))))
+        return self
+
     def both(self, fn):
         """fn(self, side) once for each side, side 1 (left, .L) and -1."""
         fn(self, 1)
@@ -60,6 +73,8 @@ class Soft:
         return self
 
     def _one(self, it, p):
+        if "fn" in it:
+            return it["fn"](p)
         if "at" in it:
             q = (p - it["at"]) @ it["m"] / it["r"]
             l = np.linalg.norm(q, axis=1)
@@ -91,7 +106,7 @@ class Soft:
         D = np.stack([self._one(i, p) for i in its], 1)
         W = np.exp(-(D - D.min(1, keepdims=True)) / soft)
         W /= W.sum(1, keepdims=True)
-        F = np.array([i["flow"] if "at" in i else norm((i["b"] - i["a"])[None])[0] for i in its])
+        F = np.array([i["flow"] if "flow" in i else norm((i["b"] - i["a"])[None])[0] for i in its])
         flow = norm(W @ F + 1e-6)
         bones = {}
         for k, i in enumerate(its):
@@ -102,6 +117,21 @@ class Soft:
     def part(self, skin, tris=1200, cell=None, sculpt=None, soft=0.025, relax=1):
         """sculpt(p, n) -> how far each point is moved out (cells): see crease, swell, wrinkles below.
         tris: of the game's mesh. cell: grain of the clay; unset, the longest side / 150."""
+        v, T = self._cut(self.field, cell)
+        nrm = vertex_normals(v, T)
+        if sculpt is not None:
+            d = np.asarray(sculpt(v, nrm), float)
+            v = v + nrm * d[:, None]
+        bones, flow, near = self._facts(v, soft)
+        nrm = vertex_normals(v, T)
+        flow = norm(flow - nrm * (flow * nrm).sum(1, keepdims=True))
+        part = Part(_thin(v, T, tris, relax), Clay(v, T, np.column_stack([v[:, 0], v[:, 2], near]), flow), skin)
+        part.atlas, part.soft, part.reach = True, 180.0, max(0.03, (cell or 0) * 4)
+        part.bone = lambda p: {b: w for b, w in self._facts(p, soft)[0].items()}
+        return part
+
+    def _cut(self, fn, cell=None):
+        """The skin of a field, as points and triangles."""
         lo, hi = self._box()
         cell = cell or max(hi - lo) / 150
         n = np.ceil((hi - lo) / cell).astype(int) + 1
@@ -111,22 +141,42 @@ class Soft:
         for i in range(0, n[0], 8):    # in slices, for the memory's sake
             x = axes[0][i:i + 8]
             p = np.column_stack([np.repeat(x, len(yz)), np.tile(yz, (len(x), 1))])
-            field[i:i + 8] = self.field(p).reshape(len(x), n[1], n[2])
+            field[i:i + 8] = np.asarray(fn(p)).reshape(len(x), n[1], n[2])
         v, T, _, _ = measure.marching_cubes(field, 0.0, spacing=(cell,) * 3)
         v, T = v.astype(float) + lo, T.astype(np.int64)
-        c = v[T]
+        c = v[T] - v.mean(0)
         if np.einsum("ij,ij->i", c[:, 0], np.cross(c[:, 1], c[:, 2])).sum() < 0:
             T = T[:, ::-1]
-        nrm = vertex_normals(v, T)
-        if sculpt is not None:
-            d = np.asarray(sculpt(v, nrm), float)
-            v = v + nrm * d[:, None]
+        return v, T
+
+    def snap(self, p, steps=9):
+        """The nearest places on the skin, and which way is out there. (The Brute's; for stitches, straps, studs.)"""
+        p = np.asarray(p, float).reshape(-1, 3).copy()
+        d = np.vstack([np.eye(3), -np.eye(3)]) * 0.012
+        out = lambda x: norm((lambda f: (f[:3] - f[3:]).T)(self.field((x[None] + d[:, None]).reshape(-1, 3)).reshape(6, -1)))
+        for _ in range(steps):
+            p -= out(p) * self.field(p)[:, None] * 0.8
+        return p, out(p)
+
+    def drape(self, skin, over, region, tris=900, cell=None, folds=None, soft=0.03, bone=None):
+        """Cloth that lies on this body: its skin lifted by `over`, only where region(p) < 0 (a distance, roughly), with
+        folds(p) -> how far it stands off more. The body need not be shown: a bell under the hem makes it hang free.
+        q is the place itself, as it was cut. (The way the Brute's rag is made.)"""
+        keep = lambda p: self.field(p) > -0.35 * over
+        fine = lambda f: lambda p: np.maximum(self.field(p) - over - (0 if f is None else f(p)), region(p))
+
+        def shell(fn):
+            v, T = self._cut(fn, cell)
+            T = T[keep(v[T].mean(1))]             # what lies on the body is never seen
+            used, back = np.unique(T, return_inverse=True)
+            return v[used], back.reshape(-1, 3)
+        v, T = shell(fine(folds))
         bones, flow, near = self._facts(v, soft)
         nrm = vertex_normals(v, T)
         flow = norm(flow - nrm * (flow * nrm).sum(1, keepdims=True))
-        part = Part(_thin(v, T, tris, relax), Clay(v, T, np.column_stack([v[:, 0], v[:, 2], near]), flow), skin)
-        part.atlas, part.soft, part.reach = True, 180.0, max(0.03, cell * 4)
-        part.bone = lambda p: {b: w for b, w in self._facts(p, soft)[0].items()}
+        part = Part(_thin(v, T, tris, 1), Clay(v, T, v.copy(), flow), skin)
+        part.atlas, part.soft, part.reach = True, 180.0, 0.03
+        part.bone = bone or (lambda p: {b: w for b, w in self._facts(p, soft)[0].items()})
         return part
 
     def _box(self):
@@ -134,7 +184,10 @@ class Soft:
         for i in self.items:
             if i["cut"]:
                 continue
-            if "at" in i:
+            if "fn" in i:
+                lo.append(i["lo"])
+                hi.append(i["hi"])
+            elif "at" in i:
                 r = np.abs(i["m"]) @ i["r"]
                 lo.append(i["at"] - r)
                 hi.append(i["at"] + r)

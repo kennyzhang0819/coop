@@ -147,8 +147,8 @@ def finish(name, bm, tris, weather, fine=None, keep_under=False):
 
 
 # colours: body, its other tone, its third, worn edge, crack, how much moss grows, how wet it runs
-STONE = ("#4b525b", "#6d747a", "#6b6459", "#a1a7a6", "#23272d", 1.0, 0.8)
-HEWN = ("#5d6064", "#7c7d79", "#776c5c", "#aeb0a8", "#262a2f", 0.85, 0.55)
+STONE = ("#4f565e", "#747b80", "#73695b", "#a9aeab", "#23272d", 0.55, 0.8)
+HEWN = ("#5d6064", "#7c7d79", "#776c5c", "#aeb0a8", "#262a2f", 0.60, 0.55)
 BARK = ("#4d463f", "#6b6156", "#565d4a", "#958b7b", "#1d1b1a", 0.55, 0.3)
 
 
