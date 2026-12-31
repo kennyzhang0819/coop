@@ -112,8 +112,6 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		dir = (dir * 0.6 + _round[s]).normalized()
 		least = 2
 	var turn := _until_turn(u)
-	if u.worker and not last: # cuts corners as close as it can, for income's sake
-		turn = 1
 	if far < 0.05 and brake > 0.0: # at the end of a way that does not lead all the way
 		u.moving = false
 		u.coast = 0

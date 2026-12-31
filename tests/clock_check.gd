@@ -19,6 +19,8 @@ func _init() -> void:
 		var clock := Clock.new()
 		clock.take(a.world)
 		var ticks := 0
+		var heard := [0]
+		clock.heard = func() -> void: heard[0] += 1
 		var fair := true
 		for owner in 2: # the first orders, so that there is something to do
 			a.order(owner, Vector2(66, 57), "amove")
@@ -29,9 +31,11 @@ func _init() -> void:
 			clock._begin()
 			clock._end()
 		clock.advance(0.0)
+		clock.advance(1.0, true)
 		while b.world.tick < a.world.tick:
 			b.world.step()
 		ok(a.world.tick >= 58 and a.world.print_of() == b.world.print_of(), "%d fps: the same game after %d ticks, %d of them aside" % [fps, a.world.tick, clock.aside])
+		ok(heard[0] == a.world.tick, "each is told of once")
 		ok(fair, "and none much too early or late")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

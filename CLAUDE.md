@@ -18,6 +18,8 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture and read it.
 - Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
 - After a change to `sim/` or `data/`: `tests/abilities.sh` (seven seconds; one part: `-s tests/abilities_check.gd -- part=beasts only=fungus`). Tests of abilities are the `t_` functions in `tests/kits/`, on the empty field of `bench.gd`.
+- Units think every fourth tick, not each: in what a unit does by itself use `_each(u, n)`, never `tick % n`, and after changing `u.d` call `_facts(u)`. docs/speed.md. After a change to `state`, `move`, `combat` or the tick: `tests/speed_check.gd` and `tools/sim_bench.sh`.
+- `view/clock.gd` runs the ticks, one of them beside the drawing; never call `world.step()` from the view.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Working side by side

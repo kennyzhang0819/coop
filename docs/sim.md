@@ -14,6 +14,7 @@
 | `build` | `units` ids, `k`, `p`, `q` | the nearest free worker goes. `world.place_error(owner, k, p)` says beforehand |
 | `rally` | `b` ids, `p`, `u` id of a resource or 0 | |
 | `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand |
+| `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
 | `auto` | `units` ids, `a`, `on` | what a unit does by itself: `repair`, `heal`, `lock_on`. `world.auto_of(u)` gives `{name: on}` of all it has |
 
 ## Orders

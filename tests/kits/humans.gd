@@ -510,6 +510,19 @@ func t_transport() -> void:
 	ok(others[0].hp <= 0.0, "who falls with it dies")
 
 
+func t_let_out() -> void:
+	var m := mine("ambulance")
+	var us := [mine("archer", 1), mine("archer", 2), mine("sapper", 3)]
+	for u: Unit in us:
+		w.board(m, u)
+	eq(w.command(0, {"c": "let_out", "b": m.id, "u": us[1].id}), "", "one is let out")
+	ok(us[1].inside == 0 and us[1].pos.distance_to(m.pos) < 2.0, "and stands under it")
+	eq(m.cargo, [us[0].id, us[2].id], "the others stay in")
+	w.command(0, {"c": "let_out", "b": m.id, "u": us[1].id})
+	w.command(1, {"c": "let_out", "b": m.id, "u": us[0].id})
+	eq(m.cargo.size(), 2, "not one who is out, nor by another player")
+
+
 func t_boost() -> void:
 	var m := mine("ambulance")
 	eq(cast(m, "boost"), "", "goes")

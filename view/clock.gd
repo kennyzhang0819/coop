@@ -6,6 +6,7 @@ extends RefCounted
 const World := preload("res://sim/world.gd")
 
 var world: World
+var heard := Callable() # called after every tick, before anybody else reads or commands
 var cost := 0.0 # milliseconds the main thread spent on ticks, or waiting for one, in the last frame
 var aside := 0 # ticks computed while drawing
 var threaded := not "aside=no" in OS.get_cmdline_user_args() # to compare
@@ -30,8 +31,13 @@ func take(w: World) -> void:
 
 
 ## Once a frame, before anything is drawn. Gives back how many ticks went by.
-func advance(delta: float) -> int:
+func advance(delta: float, paused := false) -> int:
 	_end()
+	if paused:
+		_due = 0.0
+		_delta = 0.0
+		cost = 0.0
+		return 0
 	var t := Time.get_ticks_usec()
 	_delta = delta
 	_due = minf(_due + delta, 0.25)
@@ -43,6 +49,7 @@ func advance(delta: float) -> int:
 	while _due >= World.DT:
 		_due -= World.DT
 		world.step()
+		_hear()
 		n += 1
 	cost = (Time.get_ticks_usec() - t) / 1000.0 + _wait
 	_wait = 0.0
@@ -68,3 +75,9 @@ func _end() -> void:
 	_task = -1
 	_ahead = true
 	aside += 1
+	_hear()
+
+
+func _hear() -> void:
+	if heard.is_valid():
+		heard.call()

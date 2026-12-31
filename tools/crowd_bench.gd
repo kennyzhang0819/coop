@@ -66,7 +66,7 @@ func settle(name: String, kinds: Array[String], n: int, from: Vector2, to: Vecto
 	var w := fresh()
 	var them := crowd(w, kinds, n, from, 10, 1.7)
 	order(w, them, to)
-	var there := until(w, them, to, 12.0, 0.95, 40.0, true)
+	var there := until(w, them, to, 14.0, 0.95, 40.0, true)
 	var deep := overlap(them)
 	var stir := jostle(w, them, 4.0)
 	var later := overlap(them)

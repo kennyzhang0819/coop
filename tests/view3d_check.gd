@@ -19,6 +19,8 @@ func _init() -> void:
 	var board: Board = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame
+	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
+	await process_frame
 	var only := board.name_of if OS.get_cmdline_user_args().size() > 0 else ""
 	for name: String in ["trains", "nights", "bell"]:
 		if only != "" and only != name:
@@ -160,8 +162,9 @@ func check(name: String, board: Board) -> void:
 	click.button_index = MOUSE_BUTTON_RIGHT
 	click.pressed = true
 	click.position = cam.unproject_position(Vector3(cam.target.x + 2.0, g.height_at(cam.target + Vector2(2, 0)), cam.target.y))
-	board._unhandled_input(click)
 	var mine: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure)
+	board.play.select.put(board.play.select.ids_of(mine))
+	board.play.orders._unhandled_input(click)
 	ok(mine.all(func(u: RefCounted) -> bool: return not u.orders.is_empty() and u.orders[0].t == "move" and u.orders[0].p.distance_to(cam.target) < 12.0), "a right click sends %d units there" % mine.size())
 
 	# the sim runs on it, and what is not seen is not shown
