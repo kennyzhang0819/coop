@@ -1,6 +1,6 @@
 extends SceneTree
 ## Shots, hits and deaths of the HD look on the HD map, as strips of frames at the game's camera. Software Vulkan:
-## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 400x260 --fixed-fps 40 -s tools/shots_shot.gd -- pack=0 out=<folder> <scene> ...
+## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 400x260 --fixed-fps 40 -s tools/shots_shot.gd -- look=detailed pack=0 out=<folder> <scene> ...
 ## A scene is a row of `rows()`, or `battle`, `calm`. `step=0.05` seconds between frames, `frames=12`, `dist=`; the window is cut out of a screen `high=900` lines high.
 ## `plain=1` shows the plain effects instead. `film=1` writes every frame of 20 a second as <scene>_000.png for a clip.
 
@@ -14,7 +14,7 @@ var w: World
 var units: Units
 var fx: Node3D
 var out := "."
-var opt := {"step": "0.05", "frames": "12", "dist": "0", "high": "900", "plain": "0", "film": "0", "from": "0"}
+var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "film": "0", "from": "0"}
 var turn := 0
 
 
@@ -48,7 +48,7 @@ func _init() -> void:
 	map = load("res://scenes/art_map.tscn").instantiate()
 	root.add_child(map)
 	await process_frame
-	for c in map.get_children(): # its own crowd goes
+	for c in map.stage.get_children(): # its own crowd goes
 		if c.get_script() == Units:
 			c.free()
 	map.cam.set_process(false)
@@ -70,6 +70,7 @@ func fresh() -> void:
 	m.starts = [m.starts[0], m.starts[0]]
 	w = World.new()
 	w.begin({"map": m, "commanders": ["marshal", "shepherd"], "seed": 1})
+	w.spawn("citadel", 0, Vector2(m.starts[0][0], m.starts[0][1])) # without a hall the game is over
 	units = Units.new(map.ground)
 	units.tone = map.look.get("units", 0.86)
 	map.add_child(units)
@@ -167,7 +168,7 @@ func strip(scene: String) -> void:
 	var cell := root.size # the window is the middle of a screen `high` lines high
 	map.cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(27.8 / 2.0)) * cell.y / float(opt.high)))
 	var n := int(opt.frames)
-	var cols := mini(n, 4)
+	var cols := mini(n, 3)
 	var sheet := Image.create_empty(cell.x * cols, cell.y * ceili(n / float(cols)), false, Image.FORMAT_RGB8)
 	for f in n:
 		for i in maxi(1, roundi(float(opt.step) * 40.0)):

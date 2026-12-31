@@ -180,6 +180,13 @@ static func stuff(t: RefCounted) -> String:
 	return "metal" if t.structure or t.attr("mech") else "mail"
 
 
+## Where a blow from there meets the body, a little toward the eye, so that it does not hide what comes off.
+func skin_of(t: RefCounted, at: Vector3, way: Vector3) -> Vector3:
+	if t == null:
+		return at
+	return at - Vector3(way.x, 0, way.z) * t.r * 0.75 + cam.basis.z * t.r * 0.8
+
+
 func facts_of(u: RefCounted) -> Dictionary:
 	return (Hd.facts if Units.hd and Hd.has(u.d.art) else Units._facts).get(u.d.art, {})
 
@@ -530,6 +537,7 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 		_fly(o, 1.0)
 	var t: RefCounted = world.unit(o.t)
 	var way := _aim_way(o)
+	at = skin_of(t, at, way)
 	_note(t, {"shell": "blast", "missile": "blast", "pod": "blast", "slowing": "blast", "light": "burn"}.get(o.style.hit, "pierce"), way)
 	call("hit_" + o.style.hit, o, at, way, t)
 
@@ -700,14 +708,14 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 		ribbon(HAZE, was, p, 0.17, t0, t0 + fly / 12.0, 0.75, Color(Shots.SMOKE, 0.42), 1.0, i, i + 1)
 		was = p
 	film(DIRT, g, 1.35, 1.65, 1.25, Color(0.52, 0.42, 0.33, 0.96), P_FIRE, fly)
-	fireball(g + Vector3(0, 0.35, 0), 1.35, fly)
+	fireball(g + Vector3(0, 0.5, 0) + cam.basis.z * 0.9, 1.35, fly)
 	film(RING, g + Vector3(0, 0.12, 0), 1.5, 2.7, 0.8, Color(EARTH, 0.72), P_FIRE, fly, Vector3.ZERO, FLAT, luck() * TAU)
 	film(PUFF, g + Vector3(0, 0.6, 0), 0.8, 1.9, 3.2, Color(SMOKY, 0.42), P_FIRE, fly + 0.35, Vector3(0.4, 0.9, 0), FACE, luck() * TAU, 0.6)
 	throw_(chips, g + Vector3(0, 0.3, 0), 13, Vector3.UP * 0.7, 6.0, 0.13, Color(0.36, 0.29, 0.23), 0.5, fly)
 	scar(CRATER, g, 1.35, 26.0, luck() * TAU, Color.WHITE, 1.0, 0.0, fly + 0.03)
 	jolt(b, 0.24, fly)
 	if t != null:
-		later(fly, func() -> void: hurt(t, b, Vector3(0, 0.6, 0), 3.0))
+		later(fly, func() -> void: hurt(t, skin_of(t, b, flat), Vector3(0, 0.6, 0), 3.0))
 
 
 func _show_beams(delta: float) -> void:
@@ -723,6 +731,7 @@ func _show_beams(delta: float) -> void:
 		var a := tip_of(u)
 		var b := body_of(t)
 		var way := (b - a).normalized()
+		b = skin_of(t, b, way)
 		var hot := clampf((now - float(o.get("since", now))) / 2.2, 0.0, 1.0)
 		ray(a, b, o.w * (0.75 + 0.75 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
 		puff_now(Looks.GLOW, a, 0.35 + 0.2 * hot, Color(o.tone, 0.8))
@@ -776,6 +785,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	var a := body_of(u, 0.5)
 	var way := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
 	var g := land_at(Vector2(b.x, b.z))
+	b = skin_of(t, b, way)
 	var turn := atan2(way.z, way.x)
 	var heavy: bool = u.r >= 0.85
 	match u.kind:

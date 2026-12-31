@@ -46,7 +46,7 @@ void vertex() {
 			q.y += UPRIGHT[s_];
 			q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * q * s;
 			vec3 mid = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
-			mid *= 1.0 - (0.2 + s * 0.6) / length(mid); // clear of the ground it lies on
+			mid *= 1.0 - (0.35 + s * 0.8) / length(mid); // clear of the ground it lies on
 			VERTEX = mid + vec3(q, 0.0);
 		}
 	}
