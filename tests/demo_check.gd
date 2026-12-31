@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/demo_check.gd [-- part=styles|scenes|tools|maps|measure]
+## godot --headless --path . -s tests/demo_check.gd [-- part=styles|scenes|tools|maps|measure]   All side by side: sh tests/demo.sh
 ## The showcase with real mouse and key events: styles are switched in one battle, every scene runs, units are placed,
 ## time and camera obey, and a look that is missing never stops it.
 
@@ -28,9 +28,30 @@ func _init() -> void:
 		if a.begins_with("part="):
 			parts = {a.substr(5): parts[a.substr(5)]}
 	for p: String in parts:
+		await fresh()
 		await parts[p].call()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+## As the demo opens, whatever the part before left behind.
+func fresh() -> void:
+	board.set_bare(false)
+	board.play.hud.menu.open(false)
+	panel.units_open = false
+	board.set_speed(1.0)
+	board.placing = {}
+	stage.scene = "battle"
+	stage.place = "Open ground"
+	stage.one = "humans"
+	stage.two = "blight"
+	stage.many = 60
+	stage.endless = true
+	stage.shooter = "archer"
+	stage.target = "brute"
+	board.style = "hd"
+	board.open(board.maps()[0])
+	await frames()
 
 
 # --- hands ---
@@ -118,7 +139,7 @@ func styles() -> void:
 		ok(shown.size() == 1 and board.cam.current, "one look shows, through its own camera")
 	var span: float = board.now().span()
 	var place: Vector2 = board.cam.target
-	for i in 6:
+	for i in board.styles().size() * 2:
 		await key(KEY_QUOTELEFT)
 	ok(board.style == "hd" and absf(board.now().span() - span) < 0.05 and board.cam.target.distance_to(place) < 0.05, "the key goes round the styles, and nothing drifts")
 	await key(KEY_F6)
@@ -131,8 +152,9 @@ func styles() -> void:
 	ok(board.units.by_id.size() > 40, "models are drawn: %d" % board.units.by_id.size())
 	var had: Variant = board.looks["pixel"]
 	board.looks["pixel"] = null
+	board.faults["pixel"] = "a test took it away"
 	await key(KEY_F6)
-	ok(board.style == "plain", "a look that cannot be shown gives way to the plain one")
+	ok(board.style == "plain" and board.fault()[0] == "bad" and "Pixel" in board.fault()[1], "a look that cannot be shown gives way to the plain one, and the screen says so: " + board.fault()[1])
 	board.looks["pixel"] = had
 
 
@@ -173,6 +195,11 @@ func scenes() -> void:
 						killed[o.k] = true
 			var kinds: Array = Roster.KINDS[f]
 			var fired: int = stage._pairs.filter(func(o: Dictionary) -> bool: return board.world.unit(o.u) != null and board.world.unit(o.u).fire_tick > 0).size()
+			if f == "beasts":
+				var stands: RefCounted = board.world.unit(stage._stands[0])
+				var face: float = stands.face
+				await run(3)
+				ok(absf(angle_difference(face, stands.face)) > 1.0, "who stands turns round slowly")
 			ok(stage._pairs.size() == kinds.size() and fired == kinds.size() and killed.size() == kinds.size(), "%s: %s on parade, %d of %d shoot, %d die" % [s, f, fired, kinds.size(), killed.size()])
 		stage.one = "humans"
 	await press("scene_range")
@@ -271,7 +298,12 @@ func maps() -> void:
 			board.show_style(s)
 			await press("map_" + m)
 			await run(1)
-			ok(board.name_of == m and board.style == s and board.world.units.size() > 60 and board.ground.size == board.world.size, "%s opens in %s%s" % [m, s, "" if board.now().missing.is_empty() else ", borrowed: " + ", ".join(board.now().missing)])
+			ok(board.name_of == m and board.style == s and (board.fault().is_empty() or board.fault()[0] == "note") and board.world.units.size() > 60 and board.ground.size == board.world.size, "%s opens in %s%s" % [m, s, "" if board.now().missing.is_empty() else ", not made yet: " + ", ".join(board.now().missing)])
+		if board.styles().size() > 3:
+			await press("style_smooth")
+			await run(1)
+			ok(board.style == "smooth" and board.units.by_id.size() > 40 and not board.Units.hd, "%s has the smooth land, with today's units" % m)
+	board.show_style("plain")
 	board.open("nowhere")
 	await frames()
 	ok(board.name_of == board.maps()[0], "a map that is not there opens the first")
@@ -286,7 +318,7 @@ func measure() -> void:
 		await process_frame
 		if m.file != "":
 			break
-	ok(m.rows.size() == board.maps().size() * 3 and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
+	ok(m.rows.size() == board.maps().size() * 3 + board._smooth.values().count(true) and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
 	print(m.table())
 	m.queue_free()
 	board.meter = null

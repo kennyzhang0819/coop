@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode specular_schlick_ggx;
 #include "fog.gdshaderinc"
 
-// 0 dirt, 1 gravel, 2 crust, 3 ash, 4 rock, 5 plates, 6 stone, 7 scrap. Colour with height; normal x, y, roughness, hollow
+// 0 earth, 1 loose, 2 crust, 3 dark, 4 rock, 5 floor (whole plates), 6 paving, 7 junk. Colour with height; normal x, y, roughness, hollow
 uniform sampler2DArray skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray bump : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lies_0 : filter_linear, repeat_disable; // gravel, crust, ash, rock
@@ -22,7 +22,9 @@ uniform vec3 lamp_col : source_color = vec3(1.0, 0.70, 0.42);
 uniform vec3 tint_low : source_color = vec3(1.0);
 uniform vec3 tint_high : source_color = vec3(1.0);
 const float TILE = 6.0;
-const float PLATE = 1.5;
+uniform float plate = 1.5; // metres of a whole plate of `floor`; its tile holds 4 x 4
+uniform float wet = 0.0; // how much lies in puddles
+uniform vec3 puddle : source_color = vec3(0.05, 0.07, 0.09);
 
 varying vec3 at;
 varying vec2 kind; // high ground, heaped rock
@@ -64,10 +66,10 @@ void fragment() {
 #endif
 
 	// iron lies in whole plates; the last ones are broken
-	vec2 q = floor(p / PLATE);
-	vec2 in_ = (p / PLATE - q);
+	vec2 q = floor(p / plate);
+	vec2 in_ = (p / plate - q);
 	READ
-	float paved = textureLod(lies_1, ((q + 0.5) * PLATE - lies_from) / lies_size, 0.0).r + (luck(q) - 0.5) * 0.55;
+	float paved = textureLod(lies_1, ((q + 0.5) * plate - lies_from) / lies_size, 0.0).r + (luck(q) - 0.5) * 0.55;
 	float rim = min(min(in_.x, 1.0 - in_.x), min(in_.y, 1.0 - in_.y));
 	float bite = (1.0 - smoothstep(0.42, 0.85, paved)) * 0.62;
 	vec2 far = in_ - vec2(luck(q + 3.1), luck(q + 7.7));
@@ -118,6 +120,7 @@ void fragment() {
 		}
 	}
 	albedo /= sum;
+	float col_top = clamp(high - most * 1.3, 0.0, 1.0);
 	n = fine ? n / seen : vec4(0.5, 0.5, 0.9, 1.0);
 	float metal = 0.0;
 	if (iron + lip > 0.01) {
@@ -136,15 +139,17 @@ void fragment() {
 	albedo = mix(albedo, albedo * mix(1.18, 1.10, even) + 0.008, c.r * (1.0 - iron) * smoothstep(0.35, 0.6, fray));
 	albedo *= 1.0 - 0.72 * c.g * smoothstep(0.2, 0.6, fray + c.g * 0.4);
 	albedo *= mix(vec3(1.0), vec3(0.36, 0.36, 0.44), b.a * (0.75 + 0.25 * fray));
+	float pool = wet > 0.0 ? smoothstep(0.62, 0.70, broad + wet * 0.35 - fray * 0.18 - col_top * 0.16) * (1.0 - kind.y) * smoothstep(0.97, 0.995, way.y) : 0.0;
+	albedo = mix(albedo, puddle, pool * 0.8);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec2 t = n.rg * 2.0 - 1.0;
-	up = normalize(up + vec3(t.x, 0.0, -t.y) * 1.25);
+	up = normalize(up + vec3(t.x, 0.0, -t.y) * 1.25 * (1.0 - pool));
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	ALBEDO = fogged(albedo, p);
 	EMISSION = ALBEDO * lamp_col * c.b * 1.8; // baked: lamps do not light the ground themselves
-	ROUGHNESS = max(n.b, 0.78);
+	ROUGHNESS = mix(max(n.b, 0.78), 0.12, pool);
 	METALLIC = metal * 0.3;
-	SPECULAR = 0.14 * n.a;
+	SPECULAR = mix(0.14 * n.a, 0.6, pool);
 	AO = mix(0.6, 1.0, n.a);
 #ifdef COUNT
 	ALBEDO = vec3(0.0);

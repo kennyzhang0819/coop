@@ -8,10 +8,11 @@ const Fx := preload("res://view/fx3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Light := preload("res://view/light3d.gd")
 const Cam := preload("res://view/camera3d.gd")
-const LIKE := {"small": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
+const LIKE := {"yard": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
 
 var board: Node3D
 var missing: Array[String] = [] # pieces of its own it does not have here
+var broken: Array[String] = [] # what is there but does not work
 var land := Node3D.new() # ground, cliffs, props and light
 var bodies := Node3D.new() # units and effects
 var ground: Ground
@@ -41,9 +42,13 @@ func reset() -> void:
 	units = Units.new(ground)
 	units.tone = tone
 	bodies.add_child(units)
-	fx = Fx.new(ground, units, cam)
+	fx = _effects().new(ground, units, cam)
 	bodies.add_child(fx)
 	materials = land_materials + units.materials + fx.materials
+
+
+func _effects() -> GDScript:
+	return Fx
 
 
 func wake(on: bool) -> void:

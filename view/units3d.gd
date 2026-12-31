@@ -13,6 +13,7 @@ const RAILS := 0.35 # how high their heads lie
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
@@ -109,7 +110,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_drop(id)
 			elif o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
 				by_id.erase(id)
-				var end := "death2" if id % 2 == 1 and o.play.has_animation("death2") else "death"
+				var ends: Array = ["death", "death2", "death3"].filter(o.play.has_animation)
+				var end: String = ends[id % ends.size()]
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.air: # its clip tumbles, and the ground is below
@@ -380,6 +382,8 @@ func _dress(node: Node, owner: int) -> void:
 
 
 func _resource(u: RefCounted) -> Node3D:
+	if dresser != null:
+		return dresser.resource(u.d.resource == "ore", u.id, u.pos)
 	var Props: GDScript = load("res://view/props3d.gd")
 	var ore: bool = u.d.resource == "ore"
 	var id := "%s%d" % [u.kind, u.id % 4]

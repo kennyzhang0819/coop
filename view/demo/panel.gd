@@ -108,7 +108,7 @@ func _rows() -> Array:
 	var st: RefCounted = b.stage
 	var out: Array = []
 	var row := func(title: String, all: Array) -> void: out.append([title, all])
-	row.call("Style", b.STYLES.map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]))
+	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]))
 	row.call("Map", b.maps().map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
 	row.call("Scene", Stage.SCENES.slice(0, 3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]))
 	row.call("", Stage.SCENES.slice(3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]) + [["again", "Again  F4", b.restart, false]])
@@ -127,7 +127,7 @@ func _rows() -> Array:
 			if st.scene == "march":
 				row.call("", [["follow", "Follow", func() -> void: b.follow = not b.follow; b._followed = Vector2.INF, b.follow]])
 			elif st.scene == "parade":
-				row.call("", [["near", "Near", func() -> void: b.view_at(st.mid, 9.0), false], ["game", "Game", func() -> void: b.view_at(st.mid, 17.0), false], ["whole", "All", b.show_scene, false]])
+				row.call("", [["near", "Near", func() -> void: b.view_at(st.mid, 9.0), false], ["game", "Game", func() -> void: b.view_at(st.mid, 17.0), false], ["whole", "All", b.show_scene, false], ["turning", "Turn", func() -> void: st.turning = not st.turning, st.turning]])
 		"range":
 			row.call("Shoots", _turner("shooter", name.call(st.shooter), Roster.all(), st.shooter, func(k: String) -> void: st.shooter = k; b.restart()))
 			row.call("At", _turner("target", name.call(st.target), Roster.all(), st.target, func(k: String) -> void: st.target = k; b.restart()))
@@ -186,7 +186,9 @@ func _draw_all() -> void:
 	if not board.placing.is_empty():
 		Kit.picture(_face, Kit.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
 	var rows := _rows() if open else []
-	var h := px(28)
+	var wrong: Array = board.fault()
+	var said_wrong := Kit.lines(wrong[1], f(14), px(WIDE - 18.0)) if not wrong.is_empty() else PackedStringArray()
+	var h := px(28) + said_wrong.size() * px(17)
 	for r: Array in rows:
 		h += px(30.0 if r[0] == "#" else LINE + 2.0)
 	box = Rect2(px(6), px(34), px(WIDE), h + px(4))
@@ -197,6 +199,11 @@ func _draw_all() -> void:
 	_button(head, "open", "-" if open else "+", func() -> void: open = not open, false)
 	Kit.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(14), Kit.WARN, -1, true)
 	var y := box.position.y + px(28)
+	for l in said_wrong:
+		Kit.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Kit.BAD if wrong[0] == "bad" else Kit.DIM, -1, wrong[0] == "bad")
+		y += px(17)
+	if not wrong.is_empty() and wrong[0] == "bad":
+		Kit.loud(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong[1], f(20), Kit.BAD)
 	for r: Array in rows:
 		if r[0] == "#":
 			_kinds(r[1], y)

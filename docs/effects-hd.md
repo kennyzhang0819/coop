@@ -1,6 +1,6 @@
 # Effects in the HD look
 
-`view/fx_hd.gd` extends `fx3d.gd` and draws shots, hits and deaths anew where `Units.hd` is on (`hd=1`, or `tools/shots_shot.gd`). What it does not override falls through to [effects.md](effects.md); the plain look is not touched. Pictures: [images/fx-hd](images/fx-hd), `battle.webp` moves.
+`view/fx_hd.gd` extends `fx3d.gd` and draws shots, hits and deaths anew where `Units.hd` is on (`hd=1`, the demo's HD style, or `tools/shots_shot.gd`). What it does not override falls through to [effects.md](effects.md); the plain look is not touched. Pictures: [images/fx-hd](images/fx-hd), `battle.webp` moves.
 
 | File | What |
 | --- | --- |
@@ -36,7 +36,7 @@
 
 - 72 units fighting on the HD map: 540 draws, about 14 of them effects.
 - Software Vulkan, 1600x900, that battle: 1275 ms a picture with effects, 1218 without, 5 % more. **Not measured on a real graphics card**, so the 3 ms are not proven.
-- 200 fighting, headless in the cloud: 1.0 ms for a tick's events (plain 0.4), 2.9 ms for the first frame after it (plain 1.6), 1.2 for each other (plain 0.6).
+- 200 fighting, headless in the cloud: about 1.0 ms for a tick's events (plain 0.45), 2.5 to 2.9 ms for the first frame after it (plain 1.7), 0.9 to 1.2 for each other (plain 0.6).
 - 2 MB of pictures; packed as S3TC when loaded.
 
 ## What still gives it away

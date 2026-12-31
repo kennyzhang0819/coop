@@ -30,7 +30,12 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	for m: String in board.maps():
-		for s: String in board.STYLES:
+		board._maps[m] = board.Stage.cells(m)
+		var was: String = board.name_of
+		board.name_of = m
+		var all: Array = board.styles()
+		board.name_of = was
+		for s: String in all:
 			_todo.append([m, s])
 	board.stage.scene = "battle"
 	board.stage.many = 200
@@ -100,7 +105,7 @@ func _done() -> void:
 	var q: Array = _todo.pop_front()
 	var asked: String = q[1]
 	rows.append({"map": q[0], "style": board.STYLE_NAMES[asked] if board.style == asked else board.STYLE_NAMES[asked] + " (plain)", "fps": 1000.0 / maxf(0.001, _mean(_frames)), "frame": _mean(_frames), "slow": _slow(_frames),
-		"gpu": _mean(_gpus), "gpu_slow": _slow(_gpus), "sim": _sum[0] / n, "draws": _sum[1] / n, "tris": _sum[2] / n / 1000.0, "plain": ", ".join(board.now().missing)})
+		"gpu": _mean(_gpus), "gpu_slow": _slow(_gpus), "sim": _sum[0] / n, "draws": _sum[1] / n, "tris": _sum[2] / n / 1000.0, "plain": ", ".join(board.now().missing) if board.fault().is_empty() or board.fault()[0] == "note" else board.fault()[1].to_upper()})
 	if not _todo.is_empty():
 		_go()
 		return
@@ -118,7 +123,7 @@ func _done() -> void:
 
 func table() -> String:
 	var view := get_viewport()
-	var out := "%s, window %dx%d, 200 units, %.0f s each\n\n| Map | Style | fps | frame ms | slowest 1% | GPU ms | GPU slowest 1% | sim ms | draws | thousand triangles | still plain |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n".replace("1%", "1%%") % [RenderingServer.get_video_adapter_name(), view.get_visible_rect().size.x, view.get_visible_rect().size.y, seconds]
+	var out := "%s, window %dx%d, 200 units, %.0f s each\n\n| Map | Style | fps | frame ms | slowest 1% | GPU ms | GPU slowest 1% | sim ms | draws | thousand triangles | not made yet |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n".replace("1%", "1%%") % [RenderingServer.get_video_adapter_name(), view.get_visible_rect().size.x, view.get_visible_rect().size.y, seconds]
 	for r: Dictionary in rows:
 		out += "| %s | %s | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %d | %d | %s |\n" % [r.map, r.style, r.fps, r.frame, r.slow, r.gpu, r.gpu_slow, r.sim, r.draws, r.tris, r.plain]
 	return out
