@@ -129,6 +129,7 @@ What was learnt:
 3. What hangs over a moving leg (a mane) must be a `ghost`, or its painted shadow stays on the leg.
 4. A horn whose path runs along its `up` turns inside out there; `horn` picks the axis by itself.
 5. A dark mouth is not seen from above unless it has a black floor, and eyes in it have to lie at the sill and look up.
+6. `ball(1).scale(...)` takes as much of the picture as a ball a cell wide, and everything else turns soft. `egg` does not.
 
 What still gives them away:
 
