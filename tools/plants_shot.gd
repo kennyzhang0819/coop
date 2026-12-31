@@ -35,6 +35,8 @@ func _init() -> void:
 			var p := at + Vector2((i - (count - 1) / 2.0) * maxf(wide * 1.05, 1.3) + 0.4 * (row % 2), down)
 			m.position = Vector3(p.x, map.ground.height_at(p) + (3.0 if Hd.has(kind) and Hd.facts[kind].get("air", false) else 0.0), p.y)
 			m.rotation.y = deg_to_rad([-50, 10, -20, 215][(i + row) % 4])
+			if Hd.has(kind) and not Hd.facts[kind].clips.has("walk"):
+				m.rotation.y = 0.0 # halls do not turn
 			root.add_child(m)
 			var player: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
 			var c: Array = CLIPS[(i + row) % 4]
