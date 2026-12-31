@@ -30,8 +30,9 @@ class Thornblade(Look):
     make, kind, classes = plants.thornblades, "thornblade", (plants.Briar,)
     geo, k = dict(rig.ARMOR, neck=(9, 0), body=(7, 9), stand=(5, 13), step=4.0), 0.86
     ramps = (FERN, BARK, "bone", AMBER)
-    head_z, body_z, hip_z, hip_s, sh_z, sh_s, head_f = 12, 5, 6, 2.6, 11.5, 4.2, 1.6
+    head_z, body_z, hip_z, hip_s, sh_z, sh_s, head_f = 12, 5, 6, 3.2, 11.5, 4.2, 1.6
     slope = 0.42
+    spread = 4.6
     weapon = (FOLD, (BARK, FERN, AMBER), (1, 3))
     lead = 3.4
     leads = {"up": 6.6, "back": 4.6}

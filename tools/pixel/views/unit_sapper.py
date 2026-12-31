@@ -19,7 +19,7 @@ class Sapper(Look):
     leads = {"back": 6.4}
     two = True
     face_near, gun_near = 15, 13
-    mouth = ([".34455.", "3ghhii4", "3glnmi4", "2gnonh4", "2glnmh3", "1fgghh3", ".12233."], ("mech_dark", "mech", "gold", "orange"), (3, 3))
+    mouth = ([".34455.", "3ghhij4", "3gAAAi4", "2gAmAi4", "2gAAAh3", "1fgghh3", ".12233."], ("mech_dark", "mech", "gold", "orange"), (3, 3))
     weapon = ([
         "....3444.......",
         "...34no45..3445",
@@ -123,12 +123,14 @@ class Sapper(Look):
 
     def over(self, sc, at, p, view):
         for s in (6.4, -6.4):
-            x, y = sc.way.at(*at(-0.4, s, 14.6))
             far = sc.way.far(-0.4, s) > 0
+            x, y = sc.way.at(*at(-0.4, s, 14.6))
+            if far and sc.way.n < 0:  # out from behind the helm
+                x, y = x + 3, y + 3
             x, y = round(x), round(y)
             wide = ["..3444..", ".344555.", "33445555", "23344455", "22334445", "12233444", "ghhhiiii", ".122333."] if s > 0 or not far else ["..3444.", ".344455", "2334455", "2233445", "1223344", "ghhhiii", ".12233."]
             dim = lambda f, far=far, x=x, y=y, wide=wide: f.g(x - 4, y - 4, [r if not far else r.replace("2", "1").replace("3", "2").replace("4", "3").replace("5", "4") for r in wide], "mech", "mech_dark", "gold", rim=True)
-            sc.add((6 if far else -11.5) if sc.way.n < 0 else (0.5 if far else -21), dim)
+            sc.add((-9.0 if far else -11.5) if sc.way.n < 0 else (0.5 if far else -21), dim)
 
 
 def side():

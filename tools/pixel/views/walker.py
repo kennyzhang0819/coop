@@ -127,7 +127,7 @@ class Look:
             h1 = at(f, s1, z)
             sh = at(0, s, self.sh_z)
             back = way.far(h1[0], h1[1]) > 0
-            near = (0 if back else self.away_near) if behind else (2 if two else self.gun_near - 1 if s1 > 0 or f > 2 else 2)
+            near = ((10 if name == "hand" and self.weapon else 0) if back else self.away_near) if behind else (2 if two else self.gun_near - 1 if s1 > 0 or f > 2 else 2)
             dark = 1 if way.far(0, s) > 0.3 else 0
             out[name] = (h1, near, dark, sh)
         tip = None
@@ -146,7 +146,7 @@ class Look:
                     sc.add(way.far(h1[0], h1[1]) - self.gun_near - 0.5, lambda f: f.g(tx, ty, r, *m, rim=True))
         for name, (h1, near, dark, sh) in out.items():
             self.arms(sc, sh, h1, near, dark)
-            self.hands(sc, h1, near + (0.5 if name == "hand2" else 12 if behind and self.weapon and near else 1.5), dark)
+            self.hands(sc, h1, near + (12 if behind and self.weapon and near and name == "hand" else 5 if behind else 0.5 if name == "hand2" else 1.5), dark)
         fig = sc.fig()
         fig.tip = tip or way.at(6, 0, self.sh_z)
         return fig

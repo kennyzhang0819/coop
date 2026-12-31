@@ -132,6 +132,11 @@ func _weigh() -> void:
 				at.append(Vector3(q[1], q[2], q[3]))
 		told[k] = _stamp(at)
 	var upper: PackedFloat32Array = g.field[Ground.UPPER]
+	var on := PackedByteArray()
+	on.resize(n)
+	for i in n:
+		on[i] = int(into[i] > 0.0)
+	var rocks := g._spread(on) # how far the nearest heaped rock is
 	for i in n:
 		var p := g.place(i)
 		var v := noise.get_noise_2d(p.x, p.y)
@@ -140,10 +145,10 @@ func _weigh() -> void:
 		var high := upper[i] > -0.05
 		var rim := g.rim[i]
 		var path := smoothstep(0.18, 0.72, way[i] + t * 0.75 + v * 0.35) * float(way[i] > 0.01)
-		var rock := smoothstep(-0.5, 0.1, into[i] + u * 0.8)
-		var edge := smoothstep(2.6, 0.6, g.open[i] + 3.0 if into[i] > 0.0 else -into[i] + t * 1.5) # beside rock
+		var rock := smoothstep(0.9, 0.0, rocks[i] + u * 1.2)
+		var edge := smoothstep(3.4, 0.4, rocks[i] + t * 3.0) # beside rock
 		var grass := smoothstep(-0.16, 0.14, v + (0.07 if high else 0.0)) * (1.0 - path * 0.95) * (1.0 - bare[i])
-		var heath := maxf(smoothstep(0.16, 0.42, u) * 0.8, edge * 0.8) * (1.0 - path) * (1.0 - bare[i] * 0.8)
+		var heath := maxf(smoothstep(0.24, 0.46, u) * 0.75, edge * 0.7) * (1.0 - path) * (1.0 - bare[i] * 0.8)
 		var wet := smoothstep(4.5 + t * 4.0, 0.9, rim) if rim < 2.99 else 0.0
 		var mud := maxf(wet * 0.95 * smoothstep(-0.35, 0.1, u), smoothstep(0.22, 0.42, t - v * 0.4) * path * 0.75)
 		var pebbles := smoothstep(1.35 + t * 1.2, 0.4, rim)
@@ -159,10 +164,15 @@ func _weigh() -> void:
 		mud = maxf(mud, told.mud[i] * (0.9 + t * 0.6))
 		litter = maxf(litter, told.litter[i])
 		pebbles = maxf(pebbles, told.pebbles[i])
+		# bare rock along the edge of a cliff, stones that fell from it at its foot
+		if upper[i] > -0.1 and upper[i] < 1.5 and into[i] < 0.0 and g.walk[i] > 1.9:
+			rock = maxf(rock, smoothstep(1.15 + t * 1.1, 0.35, upper[i]) * 0.95)
+		elif not high and rim > 2.0:
+			pebbles = maxf(pebbles, smoothstep(-1.9 + t * 1.4, -0.7, upper[i]) * 0.85)
 		var shade := 0.0
 		if not high: # where a cliff stands over it
-			shade = smoothstep(-1.7, 0.0, upper[i]) * float(g.open[i] > 0.0 or g.walk[i] < 0.05) * 0.8
-		shade = maxf(shade, smoothstep(-1.4, 0.2, into[i]) * 0.75)
+			shade = smoothstep(-1.7, 0.0, upper[i]) * float(g.open[i] > 0.0 or g.walk[i] < 0.05) * 0.5
+		shade = maxf(shade, smoothstep(1.5, 0.1, rocks[i]) * 0.75)
 		if into[i] > 0.3:
 			shade *= 1.0 - smoothstep(0.6, 1.6, into[i])
 			grass = maxf(grass, 0.45)

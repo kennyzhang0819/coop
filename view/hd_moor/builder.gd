@@ -14,6 +14,8 @@ const GROWTH := ["tuft_a", "tuft_b", "rush", "heather", "fern", "shrooms", "reed
 var mirrored := Node3D.new()
 var under: Array[Transform3D] = [] # where the mirrored pieces stand, for tests
 var groves: Array[Vector3] = []
+var stones_: Array[Vector2] = [] # where flags lie, so that no two are near
+var _whole := {} # piece -> all its points
 var held := [] # Vector3 x, y, reach: kept clear of what grows by rule
 var _seen := {} # set -> its mirror's material
 
@@ -101,6 +103,8 @@ func _mirror() -> void:
 
 
 func grow(piece: String, p: Vector2, y: float, size: float, tone := Color(1, 1, 1, 1), turn := -1.0) -> void:
+	if piece == "fern": # its fronds lie flat to the moon
+		tone = Color(tone.r * 0.55, tone.g * 0.52, tone.b * 0.6, tone.a)
 	put("moor/leaves/" + piece, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU if turn < 0.0 else turn).scaled(Vector3.ONE * size), Vector3(p.x, y, p.y)), tone)
 
 
@@ -254,6 +258,32 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		next = gone + (2.05 * wide if done else 0.7)
 		if done:
 			_dress(p, out, y, wet)
+			if not wet:
+				_fallen(p, out, y)
+
+
+## Slabs that lie on the edge, and what broke off at the foot.
+func _fallen(p: Vector2, out: Vector2, y: float) -> void:
+	if y > 1.5 and _rng.randf() < 0.75:
+		var q := p - out * _rng.randf_range(0.15, 0.55)
+		var size := _rng.randf_range(0.45, 0.85)
+		var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * 0.55, size)), Vector3(q.x, y - 0.04, q.y))
+		if _off("moor/rocks/slab", at):
+			put("moor/rocks/slab", at, _slate())
+	for k in 3:
+		var q := p + out * _rng.randf_range(0.55, 1.5) + out.orthogonal() * _rng.randf_range(-1.0, 1.0)
+		var size := _rng.randf_range(0.35, 0.95)
+		var piece: String = "moor/rocks/" + ["boulder_a", "boulder_b", "boulder_c", "slab"][_rng.randi() % 4]
+		for half in 2:
+			var at := Transform3D(Basis.from_euler(Vector3(_rng.randf_range(-0.3, 0.3), _rng.randf() * TAU, _rng.randf_range(-0.3, 0.3))).scaled(Vector3.ONE * size), Vector3(q.x, 0.0, q.y))
+			if _land.ground.sample(_land.ground.field[Ground.UPPER], q) < -0.3 and _off(piece, at) and room(piece, at) > -0.3:
+				put(piece, at, _slate())
+				break
+			size *= 0.5
+	if _rng.randf() < 0.4:
+		var q := p + out * _rng.randf_range(0.6, 1.1)
+		if _land.real.cell(floori(q.x), floori(q.y)) == 0:
+			grow(["fern", "tuft_b", "fern", "rush"][_rng.randi() % 4], q, 0.0, _rng.randf_range(0.7, 1.1), _low())
 
 
 ## Off where one walks: above its top nothing, beside it nothing below.
@@ -278,7 +308,9 @@ func _clear(piece: String, at: Transform3D, top: float) -> bool:
 ## As the check sees it: nothing higher than a knee inside a cell one walks on.
 func _off(piece: String, at: Transform3D) -> bool:
 	var g := _land.real
-	for p in shape(piece):
+	if not _whole.has(piece):
+		_whole[piece] = Kit.mesh(piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for p: Vector3 in _whole[piece]:
 		var q := at * p
 		if g.cell(floori(q.x), floori(q.z)) == 0 or minf(minf(fposmod(q.x, 1.0), 1.0 - fposmod(q.x, 1.0)), minf(fposmod(q.z, 1.0), 1.0 - fposmod(q.z, 1.0))) < 0.11:
 			continue
@@ -418,7 +450,7 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var kind: Array = kinds[_rng.randi() % kinds.size()]
 	if tall < 0.9:
 		var b := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 1.0)), Vector3(p.x, foot + 0.05, p.y))
-		if room("moor/rocks/boulder_c", b) > 0.05:
+		if room("moor/rocks/boulder_c", b) > 0.05 and _off("moor/rocks/boulder_a", b):
 			put("moor/rocks/" + ["boulder_a", "boulder_c"][_rng.randi() % 2], b, _slate())
 		return 1.4
 	var rise: float = tall / kind[1]
@@ -475,7 +507,7 @@ func _boulders() -> void:
 				size = minf(size, cap * 0.7)
 				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, top - 0.12 * size, p.y))
 				at.basis = Basis.from_euler(Vector3(_rng.randf_range(-0.35, 0.35), 0.0, _rng.randf_range(-0.35, 0.35))) * at.basis
-				if room("moor/rocks/" + piece, at) > 0.05:
+				if room("moor/rocks/" + piece, at) > 0.05 and _off("moor/rocks/" + piece, at):
 					put("moor/rocks/" + piece, at, _slate())
 			elif roll < 0.50:
 				var k: String = ["bush", "fern", "tuft_b", "heather", "bush_dry", "tuft_a"][_rng.randi() % 6]
@@ -577,17 +609,26 @@ func litter() -> void:
 			var worn: float = g.sample(_land.way, p) if not _land.way.is_empty() else 0.0
 			var free := g.cell(x + 1, y) != 0 and g.cell(x - 1, y) != 0 and g.cell(x, y + 1) != 0 and g.cell(x, y - 1) != 0
 			var lush := g._noise.get_noise_2d(p.x * 1.3 + 70.0, p.y * 1.3)
-			var chance := (0.55 if not free else maxf(0.0, (lush - 0.08) * 0.75)) * (1.0 - worn)
-			if _rng.randf() < chance and not _held(p):
-				for k in 1 + _rng.randi() % 3:
-					var q := p + Vector2(_rng.randf_range(-0.7, 0.7), _rng.randf_range(-0.7, 0.7))
-					var kind: String = ["tuft_a", "tuft_b", "tuft_a", "heather", "rush"][_rng.randi() % 5] if lush < 0.3 else ["heather", "tuft_a", "fern"][_rng.randi() % 3]
-					if g.cell(floori(q.x), floori(q.y)) in [1, 2]:
-						grow(kind, q, g.height_at(q) - 0.02, _rng.randf_range(0.45, 0.75), _low())
+			if not free and _rng.randf() < 0.45 * (1.0 - worn) and not _held(p):
+				grow(["tuft_a", "tuft_b", "rush"][_rng.randi() % 3], p, g.height_at(p) - 0.02, _rng.randf_range(0.5, 0.85), _low())
+			elif free and worn < 0.2 and _rng.randf() < 0.004 + 0.022 * smoothstep(0.0, 0.35, lush) and not _held(p):
+				_tuft(p, 1.0 + _rng.randf() * 1.3)
 			elif not free and _rng.randf() < 0.20:
 				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.16, 0.30)), Vector3(p.x, g.height_at(p), p.y))
 				put("moor/rocks/" + ["boulder_a", "boulder_c", "slab"][_rng.randi() % 3], at, _slate())
 			_marks(p, worn, free, lush)
+
+
+## A stand of one kind, thick in its middle, with rest round it.
+func _tuft(p: Vector2, wide: float) -> void:
+	var g := _land.real
+	var kind: String = ["tuft_a", "tuft_b", "heather", "heather", "rush"][_rng.randi() % 5]
+	var tone := _low()
+	for k in int(5.0 + wide * 5.0):
+		var d := sqrt(_rng.randf())
+		var q := p + Vector2.from_angle(_rng.randf() * TAU) * d * wide * Vector2(1.0, 0.7).length()
+		if g.cell(floori(q.x), floori(q.y)) in [1, 2]:
+			grow(kind, q, g.height_at(q) - 0.03, _rng.randf_range(0.55, 0.9) * (1.15 - 0.45 * d), tone * _rng.randf_range(0.9, 1.1))
 
 
 ## Marks tell the ways from the rest: water and wheels here, moss and stones there.
@@ -599,19 +640,20 @@ func _marks(p: Vector2, worn: float, free: bool, lush: float) -> void:
 		if roll < 0.10:
 			mark("stones" if roll < 0.07 else "stones_large", p, Vector2.ONE * size * 0.8, turn, 0.9)
 		elif roll < 0.18:
-			mark("moss", p, Vector2.ONE * size * 1.2, turn, 0.8)
+			mark("moss", p, Vector2.ONE * size * 1.2, turn, 0.5)
 		return
 	if not _even(p, size * 1.1):
 		return
 	if worn > 0.35:
 		if roll < 0.010:
 			mark("puddle" if roll < 0.006 else "puddle_long", p, Vector2(size, size * _rng.randf_range(0.6, 0.9)), turn)
-		elif roll < 0.070:
-			mark("flags_few", p, Vector2.ONE * size * 1.3, turn, 0.8)
+		elif roll < 0.019 and stones_.all(func(q: Vector2) -> bool: return q.distance_squared_to(p) > 90.0):
+			stones_.append(p)
+			mark("flags_few" if roll < 0.015 else "flags", p, Vector2(size, size * _rng.randf_range(0.8, 1.2)) * 1.5, turn, 0.8)
 		elif roll < 0.115:
 			mark("stones", p, Vector2.ONE * size * 0.8, turn, 0.8)
 	elif roll < 0.012:
-		mark("moss", p, Vector2.ONE * size * 1.6, turn, 0.6)
+		mark("moss", p, Vector2.ONE * size * 1.6, turn, 0.32)
 	elif roll < 0.032:
 		mark("stones_large" if lush > 0.0 else "stones", p, Vector2.ONE * size * 0.8, turn, 0.85)
 	elif roll < 0.0328:
