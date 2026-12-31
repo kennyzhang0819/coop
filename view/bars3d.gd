@@ -4,11 +4,13 @@ extends "res://view/fx_pool.gd"
 
 const Unit := preload("res://sim/unit.gd")
 const MANY := 768
+const ALONE := 0.25 # seconds Alt is held before everybody shows a bar
 const PER := 30.0 # health a part of the bar stands for
 
 var all := false ## while Alt is held
 var hurt := true ## the wounded always show theirs
 var selected := {} ## ids of who is selected -> true
+var _held := 0.0
 var _shown: Array[Unit] = []
 var _tick := -1
 var _all := false
@@ -17,6 +19,17 @@ var _chosen := 0
 
 func _init() -> void:
 	super(QuadMesh.new(), "fx_bar", MANY, true, 100)
+
+
+## Alt alone, for a moment, shows all; with a click or another key it is a ping or a power, and stays quiet until let go.
+func hold(alt: bool, more: bool, delta: float) -> void:
+	if not alt:
+		_held = 0.0
+	elif more:
+		_held = -INF
+	else:
+		_held += delta
+	all = _held >= ALONE
 
 
 func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
