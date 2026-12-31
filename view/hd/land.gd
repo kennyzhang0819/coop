@@ -63,7 +63,8 @@ func build_hd() -> ShaderMaterial:
 
 
 ## The cut land and the outlines, without materials: `meshes`, `lines`. Slow, and kept (view/cache3d.gd).
-func shape() -> void:
+## `behind`: rock behind the pieces of a cliff, so that no gap between them shows through.
+func shape(behind := true) -> void:
 	var g := ground
 	var never := PackedFloat32Array()
 	never.resize(g.w * g.h)
@@ -76,7 +77,7 @@ func shape() -> void:
 			var mesh := ArrayMesh.new()
 			_caps(mesh, cx, cy, null)
 			var key := Vector2i(cx / span, cy / span)
-			if _walls.has(key): # rock behind the pieces, so that no gap between them shows through
+			if behind and _walls.has(key):
 				var w: Array = _walls[key]
 				w[Mesh.ARRAY_TEX_UV] = null
 				var tones: PackedColorArray = w[Mesh.ARRAY_COLOR]
@@ -98,8 +99,14 @@ func shape() -> void:
 	_trace(at, "tier")
 
 
-## Hangs the shape into `node`.
 func dress(m: ShaderMaterial) -> void:
+	hang(m)
+	if theme.edges.rim.style == "bank":
+		_banks(m)
+
+
+## The shape as nodes.
+func hang(m: ShaderMaterial) -> void:
 	for name: String in meshes:
 		var i := MeshInstance3D.new()
 		i.mesh = meshes[name]
@@ -107,8 +114,6 @@ func dress(m: ShaderMaterial) -> void:
 		i.name = name
 		i.layers = 2 # lamps leave it out: theirs is baked
 		node.add_child(i)
-	if theme.edges.rim.style == "bank":
-		_banks(m)
 
 
 ## Lamps shine on the ground from a picture, not as lights.

@@ -2,6 +2,7 @@ extends "res://view/hd/dresser.gd"
 ## Dresses the moor: slate and masonry, black water that shows what stands by it, night. The plan and the theme are read as for
 ## any map (data/land/); the theme names this file as its `dresser`. See docs/art-maps.md, The moor.
 
+const Cache := preload("res://view/cache3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const MoorLand := preload("res://view/hd_moor/land.gd")
 const MoorBuilder := preload("res://view/hd_moor/builder.gd")
