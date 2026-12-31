@@ -3,6 +3,7 @@ extends RefCounted
 ##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
 ## See docs/art-maps.md.
 
+const Cache := preload("res://view/cache3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Land := preload("res://view/hd/land.gd")
 const Builder := preload("res://view/hd/builder.gd")
@@ -56,6 +57,7 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 		for k: String in src:
 			look[k] = _value(k, src[k])
 	look["map"] = map
+	look["painted"] = true # see Quality.apply
 	look["pads"] = (map.starts + map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	if not look.has("rails"):
 		look["rails"] = map.get("tracks", []).map(func(t: Array) -> float: return float(t[0][1]))
@@ -100,14 +102,52 @@ func _steps() -> void:
 	t = _note("ground", t)
 	_tell("Ground", 0.35)
 	land = Land.new(ground, solid, look, theme)
+	builder = Builder.new(land, theme, int(look.seed))
+	var fresh := [false]
+	var kept := Cache.keep("hd", built_from(solid.key), func() -> Dictionary:
+		fresh[0] = true
+		_build()
+		return {"land": Cache.state(land), "builder": Cache.state(builder, ["theme"])})
+	if not fresh[0]:
+		Cache.restore(land, kept.land)
+		Cache.restore(builder, kept.builder)
+	t = _note("build", t)
 	land.build_hd()
 	node.add_child(land.node)
-	t = _note("land", t)
-	_tell("Cliffs", 0.65)
-	builder = Builder.new(land, theme, int(look.seed))
+	builder.decals()
+	builder.flush()
+	node.add_child(builder.node)
+	t = _note("dress", t)
+	_tell("Scenery", 0.8)
+	air = Air.new(builder, look, map, theme)
+	node.add_child(air)
+	_resources()
+	materials = land.materials + builder.materials + air.materials
+	materials.append_array([_crystal, _gas])
+	if look.has("water"):
+		_water()
+	_note("rest", t)
+	if not builder.missing.is_empty():
+		push_warning("pieces not made yet: %s" % [builder.missing.keys()])
+
+
+## All that the look of a built map hangs on, for the key it is kept under. A dresser of its own adds its own folder.
+func built_from(key: String, own: Array[String] = []) -> Array:
+	var out: Array = [key, ground.key, map, look, theme, Kit.smooth, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
+	for dir: String in ["res://view/hd/"] + own:
+		out.append_array(Cache.files(dir, [".gd"]))
+	for name: String in Kit.sets_of(var_to_str([theme, look])):
+		out.append(Kit.DIR + name + ".glb")
+	return out
+
+
+## The slow part: nothing but numbers and meshes, no nodes and no materials.
+func _build() -> void:
+	land.shape()
+	land._weigh()
+	_tell("Cliffs", 0.4)
 	builder.listed(look.get("listed", []))
 	builder.edges()
-	t = _note("cliffs", t)
 	for q: Array in look.get("pillars", []): # x, y, foot, height: rock standing up out of a chasm
 		for k in 3:
 			builder.put(theme.pillar, Transform3D(Basis(Vector3.UP, k * TAU / 3.0 + 0.4).scaled(Vector3(1.0, q[3], 1.0)), Vector3(q[0], q[2], q[1])))
@@ -124,22 +164,7 @@ func _steps() -> void:
 	for d: Array in look.get("decals", []):
 		builder.decal(int(d[0]), Vector2(d[1], d[2]), Vector2(d[3], d[4]), deg_to_rad(d[5]), d[6] if d.size() > 6 else 1.0)
 	builder.litter()
-	builder.decals()
-	t = _note("props", t)
-	builder.flush()
-	node.add_child(builder.node)
 	land.shine(builder.lamps, Air.REACH)
-	_tell("Scenery", 0.8)
-	air = Air.new(builder, look, map, theme)
-	node.add_child(air)
-	_resources()
-	materials = land.materials + builder.materials + air.materials
-	materials.append_array([_crystal, _gas])
-	if look.has("water"):
-		_water()
-	_note("rest", t)
-	if not builder.missing.is_empty():
-		push_warning("pieces not made yet: %s" % [builder.missing.keys()])
 
 
 func _note(what: String, since: int) -> int:

@@ -10,6 +10,7 @@ const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Light := preload("res://view/light3d.gd")
+const FogLayer := preload("res://view/fog_layer3d.gd")
 const Fog := preload("res://view/fog3d.gd")
 const Loading := preload("res://view/loading3d.gd")
 const Roads := preload("res://view/roads3d.gd")
@@ -43,7 +44,12 @@ var pixel := false # the other style, view/pixel3d/style.gd: `style=pixel`, Ctrl
 var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
 var _fog: Array[ImageTexture] = []
-var _fog_at := 0.0
+var _fog_layer: FogLayer
+var _fog_at := 0.0:
+	set(v):
+		_fog_at = v
+		if is_instance_valid(_fog_layer):
+			_fog_layer.fade(v)
 var _fog_tick := -1
 
 
@@ -242,17 +248,23 @@ func _fog_image() -> Image:
 
 
 func _set_fog() -> void:
+	if not is_instance_valid(_fog_layer) or _fog_layer.size != world.size * FogLayer.FINE:
+		if is_instance_valid(_fog_layer):
+			_fog_layer.free()
+		_fog_layer = FogLayer.new(world.size)
+		add_child(_fog_layer)
+	_fog_layer.show_two(_fog[0], _fog[1])
+	var t := _fog_layer.get_texture()
 	for m in fogged:
-		m.set_shader_parameter("fog_was", _fog[0])
-		m.set_shader_parameter("fog_now", _fog[1])
+		m.set_shader_parameter("fog_now", t)
 
 
 func look_now() -> void:
 	_fog_tick = world.tick
 	_fog.reverse()
 	_fog[1].update(_fog_image())
+	_fog_layer.show_two(_fog[0], _fog[1])
 	_fog_at = 0.0
-	_set_fog()
 
 
 func _process(delta: float) -> void:
@@ -261,8 +273,6 @@ func _process(delta: float) -> void:
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
-	for m in fogged:
-		m.set_shader_parameter("fog_mix", _fog_at)
 	units.show_all(world, clock.part(), reveal, delta)
 	fx.bars.selected = play.select.has
 	fx.bars.hold(Input.is_key_pressed(KEY_ALT), Input.is_anything_pressed() and _with_alt(), delta)
