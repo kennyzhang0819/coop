@@ -50,7 +50,7 @@
 ## What still gives it away
 
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
-- The Blight, Archer, Sapper and Howitzer are torn apart by a shell (`death2`). The others are thrown, and pieces in their colours fly, but the body stays whole.
+- The Blight, Archer, Sapper, Howitzer, Dire Wolf and Rhino are torn apart by a shell (`death2`). The others are thrown, and pieces in their colours fly, but the body stays whole.
 - All guns of a row that open fire in the same tick look like one volley.
 - The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.

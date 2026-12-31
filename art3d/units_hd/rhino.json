@@ -4,7 +4,7 @@
  "wide": 3.49,
  "tris": 14585,
  "parts": 106,
- "bones": 27,
+ "bones": 41,
  "stride": 2.35,
  "clips": {
   "idle": {
@@ -25,7 +25,11 @@
    "loop": false
   },
   "death2": {
-   "seconds": 1.8,
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 2.4,
    "loop": false
   }
  }

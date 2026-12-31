@@ -21,11 +21,11 @@
    "hit": 0.34
   },
   "death": {
-   "seconds": 1.5,
+   "seconds": 1.6,
    "loop": false
   },
   "death2": {
-   "seconds": 1.5,
+   "seconds": 1.6,
    "loop": false
   }
  }
