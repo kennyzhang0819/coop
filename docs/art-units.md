@@ -45,6 +45,26 @@ Baked with Embree directly, not with Cycles as was asked: Cycles casts the same 
 
 The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwards when it packs up ([in the game](images/art-units/siege-on-the-board.jpg)).
 
+## The style, for whoever makes the land
+
+What these two units look like, in numbers, and what the ground has to do to belong to them and still stay behind them. **Measured** are the units' files and one picture of the game (`trains`, 17 m away, with a ground that was not made for them); **for the land** is a proposal drawn from that, not yet tried. Value is brightness from 0 to 1 as on screen, saturation as in HSV. Pictures: [on the game's ground](images/art-units/on-the-board.jpg), on a neutral one [Archer](images/art-units/archer-game.jpg), [Howitzer](images/art-units/howitzer-game.jpg).
+
+| | Units, measured | For the land |
+| --- | --- | --- |
+| Large shapes | 0.3 to 1 cell, one tone each: hood, shoulder, turret | patches of 1.5 to 4 cells, a step larger than any unit's |
+| Middle shapes | plates, straps, folds, 0.1 to 0.3 cells | stones, slabs, cracks, 0.2 to 0.6 cells, few, in groups with rest between |
+| Small detail | trims 0.02, rivets 0.01 cells: about a pixel or less at the game's camera, there for looking near | nothing below 0.05 cells in colour; what is smaller only in the normal map, faintly. Gravel grain and blades of grass one by one are what clashes |
+| Contrast at that size (spread of value within 3 pixels) | 0.10 Archer, 0.14 Howitzer; today's ground 0.06 | 0.03 or less |
+| Value on screen, darkest to lightest twentieth | 0.02 to 0.89, 0.10 to 0.90 | 0.18 to 0.45, middle about 0.3; no white, no black |
+| Tone steps | three a material: shade (cool), body, lit (warm), soft between; dark below, light above | two, a quarter apart at most; the same cool shade and warm light |
+| Edges | cut or rounded 0.01 to 0.03 cells, each with a thin lighter line, a dark seam beside it | broad and worn round, 0.03 to 0.08 cells; a soft lighter lip on stone and slabs, at half the units' strength; seams dark, never black |
+| Saturation, middle and highest twentieth | 0.2 and 0.65 in the file: grey bodies, colour only in leather, gold, the owner's | middle 0.2 to 0.35, never over 0.45. Today's reach 0.42 and 0.59 on screen |
+| Colours kept free | the owner's, on hood, shoulders, crest; cyan, only for what shines; gold trim | none of them: no pure blue, green or red, no cyan or gold, nothing that shines near where one walks |
+| Roughness | cloth and leather 0.7 to 0.95, plate 0.35 to 0.5, metal up to 0.8 | 0.8 to 1, no metal; wet or polished only off the path |
+| Painted light | soft shade in every corner, light from above, dust climbing a third of the way up | the same soft shade at the foot of rocks and in seams, and the dust's colour (`#4f4033`) somewhere in the ground, so that feet and treads belong to it |
+
+In a sentence: the land is painted with the same brush, one size larger, at half the contrast and in the middle of the scale, so that the only light tops, dark gaps and clean colours on screen are units.
+
 ## What was learnt
 
 1. The first build, with every part in place, already looked better than expected; most of what followed was proportion and value, not detail.
