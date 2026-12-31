@@ -26,5 +26,10 @@ static func all() -> Array:
 	return out
 
 
+## With those of the bases.
+static func everybody() -> Array:
+	return all() + BASE.values().reduce(func(a: Array, b: Array) -> Array: return a + b, [])
+
+
 static func name_of(kind: String, defs: GDScript) -> String:
 	return FORMS.get(kind, defs.UNITS[kind].name)

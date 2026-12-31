@@ -7,4 +7,5 @@ func build() -> bool:
 	if not _own_land():
 		return false
 	_cams()
+	_warm(false)
 	return true

@@ -4,7 +4,6 @@ extends "res://view/demo/look_plain.gd"
 const FxHd := preload("res://view/fx_hd.gd")
 const Hd := preload("res://view/hd.gd")
 const Kit := preload("res://view/hd/kit.gd")
-const Roster := preload("res://view/demo/roster.gd")
 const DRESSER := "res://view/hd/dresser.gd"
 
 var smooth := false
@@ -30,12 +29,13 @@ func build() -> bool:
 	if not lack.is_empty():
 		missing.append("%d of %d units" % [lack.size(), Roster.all().size()])
 	_cams()
+	_warm(true)
 	return true
 
 
 func _own_land() -> bool:
 	var name: String = board.name_of
-	if not has_land(name):
+	if not has_land(name, smooth):
 		missing.append("land")
 		return false
 	Kit.smooth = smooth

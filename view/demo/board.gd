@@ -104,6 +104,9 @@ func open(name: String) -> void:
 	if land != null and is_instance_valid(land) and not land.is_queued_for_deletion():
 		land.queue_free()
 	_maps[name] = Stage.cells(name)
+	var before := _wait
+	_wait = Loading.over(self, "%s, %s" % [name.capitalize(), STYLE_NAMES[style]], _maps[name], {})
+	tell("Bases and armies", 0.02)
 	world = stage.fresh(_maps[name])
 	clock.take(world)
 	_fog.clear()
@@ -112,6 +115,8 @@ func open(name: String) -> void:
 	show_style(style)
 	play.begin()
 	show_scene()
+	_wait.done()
+	_wait = before
 
 
 ## Builds a look the first time it is asked for. One that fails is left out, and the plain one shown.
@@ -129,10 +134,8 @@ func look_of(name: String) -> RefCounted:
 			var wait := Loading.over(self, "%s, %s" % [name_of.capitalize(), STYLE_NAMES[name]], world.map, {})
 			var before := _wait
 			_wait = wait
-			tell("", 0.05)
+			tell("Land", 0.05)
 			var made: bool = l.build() == true
-			_wait = before
-			wait.done()
 			faults[name] = "" if l.broken.is_empty() else "; ".join(l.broken)
 			if not made and l.broken.is_empty():
 				faults[name] = "it is not there on this map"
@@ -145,6 +148,8 @@ func look_of(name: String) -> RefCounted:
 				looks[name] = l
 			else:
 				holder.queue_free()
+			_wait = before
+			wait.done()
 	return looks[name]
 
 
@@ -156,13 +161,16 @@ func tell(what: String, share: float) -> void:
 
 ## What is wrong with the style that shows, or that was asked for, to stand on the screen: ["bad" or "note", text] or nothing.
 func fault() -> Array:
+	var no_smooth := "" if "smooth" in styles() else "Smooth is not on this map"
+	if asked == "smooth" and style != "smooth" and no_smooth != "":
+		return ["note", "%s, so this is %s" % [no_smooth, STYLE_NAMES[style]]]
 	if asked != style:
 		return ["bad", "%s cannot be shown: %s" % [STYLE_NAMES[asked], faults.get(asked, "")]]
 	if faults.get(style, "") != "":
 		return ["bad", "%s is broken: %s" % [STYLE_NAMES[style], faults[style]]]
 	if style != "plain" and now() != null and not now().missing.is_empty():
 		return ["note", "Not made yet: " + ", ".join(now().missing)]
-	return []
+	return ["note", no_smooth] if no_smooth != "" else []
 
 
 func now() -> RefCounted:

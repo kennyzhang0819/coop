@@ -85,7 +85,9 @@ func _init(g: Ground, u: Units, c: Camera3D) -> void:
 	materials.append(scars.mat)
 	films.mat.set_shader_parameter("films", _films())
 	for n: String in ["marks", "marks_n"]:
-		var t := ImageTexture.create_from_image(_picture(n))
+		if not _kept.has(n):
+			_kept[n] = ImageTexture.create_from_image(_picture(n))
+		var t: Texture2D = _kept[n]
 		scars.mat.set_shader_parameter("marks" if n == "marks" else "leans", t)
 
 
@@ -112,6 +114,9 @@ func _pools() -> Array:
 	return old + [scars, ribbons, rays, films, shards, splints, leaves] + bodies.values()
 
 
+static var _kept := {} # textures, for the next effects
+
+
 static func _picture(name: String) -> Image:
 	var i := Image.new()
 	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
@@ -122,11 +127,14 @@ static func _picture(name: String) -> Image:
 
 
 static func _films() -> Texture2DArray:
+	if _kept.has("films"):
+		return _kept.films
 	var all: Array[Image] = []
 	for n in FILMS:
 		all.append(_picture(n))
 	var t := Texture2DArray.new()
 	t.create_from_images(all)
+	_kept["films"] = t
 	return t
 
 

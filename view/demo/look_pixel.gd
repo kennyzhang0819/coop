@@ -28,6 +28,7 @@ func build() -> bool:
 	play = board.play
 	ground = plain.ground
 	shade = plain.shade
+	board.tell("Pixel land", 0.65)
 	_own = PixelLand.new(ground, plain.look, name_of, board.world.map, plain.terrain.splat)
 	land.add_child(_own.node)
 	land_materials.assign(_own.materials)
@@ -38,6 +39,7 @@ func build() -> bool:
 	cam.set_process(false)
 	bodies.get_parent().add_child(cam)
 	_cam.nearest()
+	board.tell("Light and mist", 0.95)
 	_mood = Mood.new(self, plain.look)
 	land.add_child(_mood)
 	_mood.start(_own, _cam)

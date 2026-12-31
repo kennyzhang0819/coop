@@ -150,6 +150,19 @@ func styles() -> void:
 	await key(KEY_F5)
 	await run(1)
 	ok(board.units.by_id.size() > 40, "models are drawn: %d" % board.units.by_id.size())
+	board.set_process(false)
+	var before: int = board.units.by_id.size()
+	for i in 24:
+		board.world.spawn("sapper", 0, stage.mid + Vector2(i % 6, i / 6))
+	var most := 0
+	var all := 0
+	for i in 60:
+		board.units.show_all(board.world, 1.0, false, 0.02)
+		most = maxi(most, board.units.by_id.size() - before)
+		all += maxi(0, board.units.by_id.size() - before)
+		before = board.units.by_id.size()
+	ok(most <= board.Units.FEW and all >= 24 and board.world.units.all(func(u: RefCounted) -> bool: return board.units.by_id.has(u.id) or u.inside != 0), "many who come at once are put up %d a frame, all %d of them" % [most, all])
+	board.set_process(true)
 	var had: Variant = board.looks["pixel"]
 	board.looks["pixel"] = null
 	board.faults["pixel"] = "a test took it away"
@@ -303,6 +316,14 @@ func maps() -> void:
 			await press("style_smooth")
 			await run(1)
 			ok(board.style == "smooth" and board.units.by_id.size() > 40 and not board.Units.hd, "%s has the smooth land, with today's units" % m)
+		else:
+			await press("no_smooth")
+			ok("no Smooth" in board.panel.said and board.fault()[0] == "note" and "Smooth" in board.fault()[1], "%s has no Smooth, and says so: %s" % [m, board.panel.said])
+			board.show_style("smooth")
+			ok(board.style == "plain" and board.fault()[0] == "note", "asked for all the same: " + board.fault()[1])
+	board.open("mesa" if board.name_of != "mesa" else "foundry")
+	var steps: Array[String] = board.Loading.steps
+	ok(steps.size() > 5 and "Units" in steps and not is_instance_valid(board._wait), "a map says what it is loading: " + ", ".join(steps))
 	board.show_style("pixel")
 	board.style = "plain"
 	board.open(board.maps()[0])
