@@ -1,0 +1,387 @@
+extends SceneTree
+## godot --path . -s tools/fx_shot.gd -- map=bell [out=docs/images/fx] <scene> ...
+## A picture of each family of effects at its height: `scenes` below. No scene named takes all of them. Runs under xvfb-run.
+## `size=1600x900` for the picture, `sheet` to put each scene's moments side by side, `at=0.1,0.3` for other moments.
+
+const DT := 0.05
+const HERE := Vector2(62, 58)
+
+var board: Node
+var w: RefCounted
+var out := "docs/images/fx"
+var mid := HERE
+var times := {} # seconds after which each picture is taken
+var only: Array = []
+var pics := 0
+
+
+func scenes() -> Array:
+	return ["shots_humans", "shots_beasts", "shots_plants", "shots_enemy", "melee", "flames", "beams", "booms", "deaths", "collapse", "zones", "zones2", "nuke", "powers", "powers2", "pods", "states", "states2", "eggs", "bars", "moss", "fields", "morph", "battle"]
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	var moments: Array = []
+	for a in args:
+		if a.begins_with("out="):
+			out = a.substr(4)
+		elif a.begins_with("at="):
+			moments = Array(a.substr(3).split(",")).map(func(s: String) -> float: return float(s))
+		elif not "=" in a:
+			only.append(a)
+	if only.is_empty():
+		only = scenes()
+	RenderingServer.render_loop_enabled = false
+	board = load("res://scenes/main3d.tscn").instantiate()
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.cam.set_process(false)
+	board.set_process_unhandled_input(false)
+	for s: String in only:
+		_fresh()
+		var o: Dictionary = await call("_" + s)
+		for t: float in (moments if not moments.is_empty() else o.get("at", [0.5])):
+			_run(t - o.get("done", 0.0))
+			o["done"] = t
+			await _take(s if pics == 0 else "%s_%d" % [s, pics], o.get("dist", 20.0), o.get("mid", mid))
+			pics += 1
+		pics = 0
+	quit()
+
+
+## The same map again, with nobody on it.
+func _fresh() -> void:
+	board.open(board.name_of)
+	w = board.world
+	for u: RefCounted in w.units:
+		if u.owner == 3 or u.structure:
+			continue
+		u.hp = 0.0
+		u.tag = "dead"
+	board.reveal = true
+	w.step()
+	board.look_now()
+	board.look_now()
+	mid = {"bell": Vector2(62, 58), "nights": Vector2(62, 59), "trains": Vector2(66, 57)}[board.name_of]
+	board.cam.target = mid
+
+
+func _run(seconds: float) -> void:
+	for i in roundi(seconds / DT):
+		w.step()
+		board.fx.take(w)
+		for part: float in [0.5, 1.0]:
+			board.units.show_all(w, part, true, DT / 2.0)
+			board.fx.show_all(w, part, true, DT / 2.0)
+
+
+func _take(name: String, dist: float, at: Vector2) -> void:
+	board.cam.dist = dist
+	board.cam.look_at_place(at)
+	board.fx.show_all(w, 1.0, true, 0.0)
+	RenderingServer.render_loop_enabled = true
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var path := "%s/%s.png" % [out, name]
+	root.get_texture().get_image().save_png(path)
+	print("  %s: %d draws" % [path, board.draws(root.get_viewport_rid())])
+	RenderingServer.render_loop_enabled = false
+
+
+# --- help ---
+
+func put(kind: String, owner: int, x: float, y: float) -> RefCounted:
+	var u: RefCounted = w.spawn(kind, owner, mid + Vector2(x, y))
+	u.orders = [{"t": "hold"}]
+	return u
+
+
+## Two rows that fire at each other and cannot die.
+func duel(kinds: Array, foe := "brute", gap := 5.0, step := 2.4, owner := 0) -> void:
+	for i in kinds.size():
+		var x := (i % 6 - (mini(kinds.size(), 6) - 1) / 2.0) * step
+		var y := i / 6 * 7.5 - (3.5 if kinds.size() > 6 else 0.0)
+		var a := put(kinds[i], owner, x, y + gap / 2.0)
+		var b := put(foe, 2 - owner, x, y - gap / 2.0)
+		for u: RefCounted in [a, b]:
+			u.hp_max = 90000.0
+			u.hp = 90000.0
+			u.energy = u.energy_max
+		b.buffs["stun"] = {"until": 1, "v": 0}
+		b.cds.fill(99.0)
+		a.tgt = b.id
+		a.face = -PI / 2.0
+	board.cam.target = mid
+
+
+func stage(list: Array, step := 4.5) -> void:
+	for i in list.size():
+		list[i].call(Vector2((i - (list.size() - 1) / 2.0) * step, 0))
+
+
+# --- scenes ---
+
+func _shots_humans() -> Dictionary:
+	duel(["archer", "sapper", "raider", "marksman", "howitzer", "rover", "thunderer", "skyhawk", "bomber", "chopper", "cruiser", "howitzer_set"])
+	return {"at": [1.0, 1.25], "dist": 24.0}
+
+
+func _shots_beasts() -> Dictionary:
+	duel(["snapper", "toad", "quillback", "nurse", "locust", "bat", "blightwing", "moth", "croc_set", "sporeling", "whip_worm", "drill_nest"])
+	return {"at": [1.0, 1.25], "dist": 24.0}
+
+
+func _shots_plants() -> Dictionary:
+	duel(["bramble", "bulb", "glaive_fern", "sporecaller", "ironbark", "sun_reed", "elder_bloom", "kite_bloom", "storm_lotus", "pollen_mother", "canopy_ark", "snapvine"])
+	return {"at": [1.0, 1.25], "dist": 24.0}
+
+
+func _shots_enemy() -> Dictionary:
+	duel(["slinger", "ghoul", "hulk", "warlord", "blight_spine", "blight_spore"], "rhino", 5.0, 2.8, 2)
+	return {"at": [1.0, 1.3], "dist": 20.0}
+
+
+func _melee() -> Dictionary:
+	duel(["mechanic", "wolf", "rhino", "pack_alpha", "root_mole", "thornblade"], "brute", 2.1, 2.9)
+	for i in 4:
+		var k: String = ["nightthorn", "ore_beetle", "wolf", "thornblade"][i]
+		var a := put(k, 0, (i - 1.5) * 2.9, 6.0)
+		var b := put("brute" if i > 1 else "hulk", 2, (i - 1.5) * 2.9, 4.0)
+		a.hp = 9000.0
+		b.hp = 9000.0
+		b.hp_max = 9000.0
+	return {"at": [0.6, 0.7, 0.8], "dist": 17.0, "mid": mid + Vector2(0, 2)}
+
+
+func _flames() -> Dictionary:
+	duel(["buggy", "flamer", "flamer", "croc_set", "blight_spine"], "brute", 3.4, 3.6)
+	return {"at": [0.4, 0.55], "dist": 18.0}
+
+
+func _beams() -> Dictionary:
+	duel(["dew_lens", "bulb", "snapvine", "cruiser", "canopy_ark", "sun_reed"], "hulk", 5.5, 3.2)
+	return {"at": [1.0], "dist": 22.0}
+
+
+func _booms() -> Dictionary:
+	_run(0.05)
+	var i := 0
+	for tone: String in ["fire", "leaf", "cyan", "purple", "gold", "pink", "rot"]:
+		for s in 3:
+			board.fx.boom(board.fx.land_at(mid + Vector2((i - 3) * 4.6, (s - 1) * 4.6 + s * 0.8), 0.4), s, tone)
+		i += 1
+	return {"at": [0.1, 0.25, 0.6], "dist": 32.0}
+
+
+func _deaths() -> Dictionary:
+	var i := 0
+	var us: Array = []
+	for k: String in ["archer", "howitzer", "thunderer", "skyhawk", "wolf", "rhino", "quillback", "bat", "thornblade", "ironbark", "dew_lens", "bulb", "shambler", "brute", "hulk", "ghoul"]:
+		us.append(put(k, 2 if i > 11 else 0, (i % 8 - 3.5) * 2.9, i / 8 * 5.0 - 2.5))
+		i += 1
+	_run(0.1)
+	for u: RefCounted in us:
+		w.kill(u, null)
+	return {"at": [0.15, 0.4, 1.0], "dist": 25.0, "done": -0.05}
+
+
+func _collapse() -> Dictionary:
+	var us: Array = []
+	for k: Array in [["archer_range", 0, -9], ["great_den", 0, -3], ["spore_house", 1, 3], ["blight_hut", 2, 9]]:
+		us.append(put(k[0], k[1], k[2], 0))
+	_run(0.1)
+	for u: RefCounted in us:
+		w.kill(u, null)
+	return {"at": [0.3, 0.95, 2.0], "dist": 28.0}
+
+
+func cast(kind: String, a: String, at: Vector2, target := "", owner := 0) -> void:
+	var u := put(kind, owner, at.x, at.y + 4.0)
+	u.energy = 200.0
+	var t: RefCounted = null
+	if target != "":
+		t = put(target, 2 - owner, at.x, at.y)
+		t.hp_max = 5000.0
+		t.hp = 5000.0
+		t.cds.fill(99.0)
+	w.begin_cast(u, a, mid + at, t)
+
+
+func _zones() -> Dictionary:
+	cast("sporecaller", "storm", Vector2(-10, -2), "brute")
+	cast("bulb", "ward", Vector2(-3.5, -4.5))
+	cast("canopy_ark", "timewarp", Vector2(4, -2), "brute")
+	cast("mosquito", "murk", Vector2(10.5, -2), "brute")
+	cast("bulb", "wall_in", Vector2(-10, 6), "brute")
+	cast("raider", "blast_charge", Vector2(-4.5, 6.5), "brute")
+	cast("toad", "bile", Vector2(0.5, 6.5), "brute")
+	cast("burstpod", "nova_ball", Vector2(5.5, 5), "brute")
+	cast("warlord", "storm_hex", Vector2(10.5, 7), "archer", 2)
+	return {"at": [1.2], "dist": 32.0, "mid": mid + Vector2(0, 2)}
+
+
+func _zones2() -> Dictionary:
+	cast("snapvine", "reveal", Vector2(-8, -1))
+	cast("snapvine", "stasis", Vector2(5, -5))
+	cast("canopy_ark", "canopy", Vector2(7, 2))
+	return {"at": [2.0], "dist": 32.0, "mid": mid}
+
+
+func _nuke() -> Dictionary:
+	cast("marksman", "nuke", Vector2(0, -2), "hulk")
+	for i in 14:
+		put("shambler", 2, cos(i * 2.4) * sqrt(i) * 1.6, sin(i * 2.4) * sqrt(i) * 1.6 - 2)
+	return {"at": [5.0, 9.5, 10.15, 10.8, 12.0], "dist": 34.0}
+
+
+func foes(n: int, at := Vector2.ZERO) -> void:
+	for i in n:
+		put("shambler" if i % 4 else "brute", 2, at.x + cos(i * 2.4) * sqrt(i) * 1.1, at.y + sin(i * 2.4) * sqrt(i) * 1.1)
+
+
+func call_(k: String, at: Vector2, owner := 0) -> void:
+	w.players[owner].c.powers.append(k)
+	w.players[owner].power_at[k] = 0
+	w.sees.fill(255)
+	w.power(owner, k, mid + at)
+
+
+func _powers() -> Dictionary:
+	foes(10, Vector2(-9, 0))
+	foes(6, Vector2(0, 0))
+	foes(10, Vector2(9, 0))
+	call_("p_barrage", Vector2(-9, 0))
+	call_("p_sunstrike", Vector2(0, 0), 1)
+	call_("p_bile_rain", Vector2(9, 0), 1)
+	return {"at": [0.25, 0.65, 1.5], "dist": 32.0}
+
+
+func _powers2() -> Dictionary:
+	foes(16, Vector2(-7, 0))
+	call_("p_sunbeam", Vector2(-7, 0), 1)
+	call_("p_repair", Vector2(9, 0))
+	for i in 5:
+		put("archer", 0, 6 + i * 1.5, 1)
+	return {"at": [0.4, 2.0], "dist": 34.0}
+
+
+func _pods() -> Dictionary:
+	call_("p_wolves", Vector2(-6, 0))
+	call_("p_gunships", Vector2(6, -2))
+	call_("p_moss", Vector2(5, 6), 1)
+	return {"at": [0.35, 0.5, 0.9], "dist": 32.0}
+
+
+func _states() -> Dictionary:
+	var i := 0
+	for name: String in ["stun", "lift", "stasis", "jam", "fungus_hold", "slow", "stim", "rush", "boost", "charging", "corrode", "plague", "melt", "heal", "control", "fear", "barrier", "dewfall"]:
+		var u := put(["howitzer", "archer", "rhino", "thornblade"][i % 4] if name != "stim" else "archer", 0, (i % 6 - 2.5) * 3.4, (i / 6 - 1) * 4.2)
+		u.buffs[name] = {"until": w.tick + 400, "v": 0.001}
+		if name in ["barrier", "dewfall"]:
+			u.extra = 100.0
+		i += 1
+	return {"at": [1.0], "dist": 24.0}
+
+
+func _states2() -> Dictionary:
+	var a := put("archer", 0, -8, -2)
+	a.buffs["cloak"] = {"until": 9999, "v": 1}
+	a.energy = 200.0
+	var b := put("rhino", 0, -5, -2)
+	b.buffs["cloak"] = {"until": 9999, "v": 1}
+	b.energy = 200.0
+	put("nightthorn", 0, -2, -2)
+	var m := put("howitzer", 0, 1, -2)
+	m.mirage = true
+	put("fern_shade", 0, 4, -2)
+	var c := put("mechanic", 0, 7, -2)
+	c.carry = 5
+	var g := put("mechanic", 0, 8.5, -2)
+	g.carry = 4
+	g.carry_gas = true
+	cast("marksman", "snipe", Vector2(-7, 2), "rhino")
+	cast("cruiser", "yamato", Vector2(-2, 2), "hulk")
+	cast("kite_bloom", "lift", Vector2(3, 2.5), "brute")
+	var r := put("rover", 0, 8, 6)
+	var t := put("hulk", 2, 8, 2)
+	t.hp = 4000.0
+	t.hp_max = 4000.0
+	r.buffs["locking"] = {"until": w.tick + 300, "v": t.id}
+	for o: RefCounted in w.units:
+		if o.kind == "hulk":
+			o.cds.fill(99.0)
+	return {"at": [1.2], "dist": 24.0, "mid": mid + Vector2(0, 2)}
+
+
+func _eggs() -> Dictionary:
+	for i in 3:
+		var u := put(["snapper", "quillback", "wolf"][i], 0, -9 + i * 2.6, -3)
+		u.energy = 200.0
+		w.add_buff(u, "egg", 20.0)
+	for i in 4:
+		var u := put(["thornblade", "ironbark", "dew_lens", "elder_bloom"][i], 1, i * 3.0 - 0.5, -3)
+		w.add_buff(u, "egg", 3.6 - i * 0.5)
+	for i in 4:
+		var b: RefCounted = w.raise(i % 2, ["archer_range", "citadel", "kennel", "spore_house"][i], mid + Vector2(-9 + i * 6, 4))
+		b.built = 0.45
+		b.hp = b.hp_max * 0.5
+	return {"at": [1.0], "dist": 28.0}
+
+
+func _bars() -> Dictionary:
+	var i := 0
+	for k: String in ["archer", "thornblade", "howitzer", "ironbark", "rhino", "bulb", "wolf", "cruiser"]:
+		var u := put(k, i % 2, (i - 3.5) * 2.7, -2)
+		u.hp *= 1.0 - i * 0.12
+		u.shield *= 0.6
+		u.energy = u.energy_max * 0.7
+		u.hit_tick = w.tick
+		i += 1
+	var b: RefCounted = w.raise(0, "archer_range", mid + Vector2(-5, 4))
+	b.built = 0.6
+	b.hp = b.hp_max * 0.6
+	put("spore_house", 1, 4, 4).hp *= 0.5
+	board.fx.bars.all = true
+	return {"at": [0.2], "dist": 22.0}
+
+
+func _moss() -> Dictionary:
+	put("great_den", 0, -3, 0).born = -900
+	put("brood_pit", 0, 7, -3).born = -900
+	put("rhino", 0, 3, 3)
+	put("wolf", 0, 5, 2)
+	put("quillback", 0, 1, 5)
+	return {"at": [2.6], "dist": 34.0}
+
+
+func _fields() -> Dictionary:
+	put("glass_bud", 1, -5, 0)
+	put("glass_bud", 1, 3, 2)
+	put("glass_bud", 1, 1, -6)
+	put("spore_house", 1, -2, 0)
+	var u := put("bower", 1, 12, 5)
+	u.powered = false
+	w._renew_grounds()
+	board.fx.zones.fields_shown = true
+	return {"at": [0.6], "dist": 34.0}
+
+
+func _morph() -> Dictionary:
+	cast("howitzer", "siege", Vector2(-6, -3))
+	cast("snapper", "burrow_snapper", Vector2(-2, -3))
+	cast("watchpod", "watch", Vector2(1, -3))
+	cast("buggy", "to_flamer", Vector2(5, -3))
+	return {"at": [0.6, 1.4, 3.2], "dist": 18.0}
+
+
+func _battle() -> Dictionary:
+	for side in 2:
+		var ids: Array = []
+		for i in 44:
+			var k: String = ["archer", "wolf", "thornblade", "quillback", "howitzer", "ironbark", "skyhawk", "rhino", "dew_lens", "bramble", "toad", "flamer"][(i * 5) % 12] if side == 0 else ["shambler", "slinger", "brute", "shambler", "hulk", "slinger", "ghoul", "warlord", "shambler", "runner"][(i * 3) % 10]
+			ids.append(w.spawn(k, side * 2 + (i % 2 if side == 0 else 0), w.near_free(mid + Vector2((i % 9 - 4) * 1.6, (1 if side == 0 else -1) * (5.0 + i / 9 * 1.6)))).id)
+		for owner in ([0, 1] if side == 0 else [2]):
+			w.command(owner, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
+	return {"at": [3.0, 5.0], "dist": 34.0}

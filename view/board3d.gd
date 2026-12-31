@@ -10,6 +10,7 @@ const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Stress := preload("res://view/stress.gd")
+const Fx := preload("res://view/fx3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
@@ -20,6 +21,7 @@ var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
 var units: Units
+var fx: Fx
 var cam := Cam.new()
 var due := 0.0
 var reveal := false
@@ -83,7 +85,9 @@ func open(name: String) -> void:
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
-	fogged = terrain.materials + scenery.materials + units.materials
+	fx = Fx.new(ground, units, cam)
+	land.add_child(fx)
+	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
 	_below(look, name)
 	_light(look)
 	_fog.clear()
@@ -204,6 +208,7 @@ func _process(delta: float) -> void:
 	while due >= World.DT:
 		due -= World.DT
 		world.step()
+		fx.take(world)
 		ticks += 1
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
@@ -212,6 +217,7 @@ func _process(delta: float) -> void:
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
 	units.show_all(world, due / World.DT, reveal, delta)
+	fx.show_all(world, due / World.DT, reveal, delta)
 	if stress != null:
 		stress.note(delta, (t1 - t0) / 1000.0, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:

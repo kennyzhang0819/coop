@@ -4,6 +4,7 @@ extends Node3D
 const Art := preload("res://view/art.gd")
 const Ground := preload("res://view/ground.gd")
 const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
+const Defs := preload("res://sim/defs.gd")
 const FLY := 3.0
 
 var ground: Ground
@@ -53,9 +54,12 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		if not seen:
 			continue
 		here[u.id] = true
-		if not by_id.has(u.id) or by_id[u.id].kind != u.kind:
-			_drop(u.id)
-			by_id[u.id] = _stand(u)
+		if not by_id.has(u.id) or by_id[u.id].kind != u.kind or by_id[u.id].owner != u.owner:
+			if by_id.has(u.id) and by_id[u.id].art == u.d.art and by_id[u.id].owner == u.owner: # the same body in its other form
+				by_id[u.id].kind = u.kind
+			else:
+				_drop(u.id)
+				by_id[u.id] = _stand(u)
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
@@ -79,6 +83,9 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				by_id.erase(id)
 				o.play.play("death", 0.1)
 				get_tree().create_timer(o.play.get_animation("death").length + 1.5).timeout.connect(o.n.queue_free)
+			elif world.unit(id) == null and not o.gone and is_inside_tree():
+				by_id.erase(id)
+				_sink(o)
 			else:
 				_drop(id)
 
@@ -89,8 +96,32 @@ func _drop(id: int) -> void:
 		by_id.erase(id)
 
 
+## A body with no death of its own: it goes down, a building slowly.
+func _sink(o: Dictionary) -> void:
+	var n: Node3D = o.n
+	var t := n.create_tween().set_parallel()
+	var time := 1.3 if o.big else 0.35
+	t.tween_property(n, "position:y", n.position.y - (3.5 if o.big else 0.6), time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(n, "rotation:z", 0.16 if o.big else 1.2, time)
+	t.chain().tween_callback(n.queue_free)
+
+
+## How high a unit stands, in metres.
+func tall(u: RefCounted) -> float:
+	var f: Dictionary = _facts.get(u.d.art, {})
+	return float(f.height) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
+
+
+## Where the shots of a unit leave, or INF if its model does not say.
+func tip_of(id: int) -> Vector3:
+	var o: Variant = by_id.get(id)
+	if o == null or o.bones == null:
+		return Vector3.INF
+	return (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip)).origin
+
+
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
@@ -100,6 +131,11 @@ func _stand(u: RefCounted) -> Dictionary:
 			_dress(o.n, u.owner)
 			var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
 			o.play = ps[0] if not ps.is_empty() else null
+			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
+			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
+				if b.find_bone("tip") >= 0:
+					o.bones = b
+					o.tip = b.find_bone("tip")
 		else:
 			var s := Sprite3D.new()
 			s.texture = Art.tex("res://art/kinds/%s_sheet.png" % u.d.art)
@@ -130,6 +166,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		o.n.rotation.y = -u.face
 	if o.play == null:
 		return
+	if _turning(o, u):
+		return
 	if tick - u.fire_tick < 12:
 		clip = "attack"
 	var facts: Dictionary = _facts.get(u.d.art, {})
@@ -147,6 +185,25 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
+
+
+## Between two forms: `set` forwards into the other one, backwards out of it.
+func _turning(o: Dictionary, u: RefCounted) -> bool:
+	if u.channel.is_empty() or not o.play.has_animation("set"):
+		return false
+	var to: String = Defs.ABILITIES[u.channel.a].get("to", "")
+	if to == "" or Defs.UNITS[to].art != u.d.art:
+		return false
+	if o.play.current_animation != "set":
+		var clip: Animation = o.play.get_animation("set")
+		var pace := clip.length * 20.0 / maxf(1.0, u.channel.end - u.channel.from)
+		clip.loop_mode = Animation.LOOP_NONE
+		o.play.speed_scale = 1.0
+		if Defs.UNITS[to].has("base"):
+			o.play.play("set", 0.15, pace)
+		else:
+			o.play.play("set", 0.15, -pace, true)
+	return true
 
 
 static func _model(art: String) -> Node3D:
