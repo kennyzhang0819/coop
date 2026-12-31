@@ -41,6 +41,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 1. **Clay** (`soft.py`): `Soft(blend)`, then `tube(path, radii, bones)` for limbs and trunks and `egg(at, radii, bone)` for muscles, skulls and bellies; `cut=True` takes away. They melt together, and the weights at the joints with them. `blend` is how far apart they begin to: 0.09 for a belly, 0.02 for a jaw that must stay apart.
 2. **Sculpting**: `part(skin, tris, sculpt=fn)`, with `fn(p, n)` a height a point from `crease` and `ridge` along paths, `swell`, `wrinkles` (say `where`), `lumps`. A few long forms that lead the eye; folds only where skin folds.
+   Cloth and crusts lie on clay with `Soft.drape(skin, over, region, tris, folds=fn)`: the body's skin lifted a little, only where `region(p)` is below 0. `bell(rings)` under it makes a hem hang free. The Archer's mantle is made so, the way the Brute's rag is; it follows the shoulders instead of being laid round them. `snap(points)` finds places on the skin for stitches and studs.
 3. **Skin**: one or more of the stuffs below, mixed by any rule with `lay(a(c), b(c), where)`; `c.P` and `c.N` are each texel's place and normal, `c.noise` and `c.streak` (along the grain) its noise.
 4. **What grows on it**: `scatter` strews places, `coat` lays copies of a tuft on them along the grain. Copies cost triangles but no texture. `seat(part, near)` finds the skin under an eye, ear or horn: without it they end up inside.
 5. **Clips**: `stride_foot` gives a foot that does not slide, `reach` puts it there, `turn` and `move` the rest, `hang` lets tails, ears and cloth trail by themselves.
@@ -166,7 +167,7 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 
 | Unit | Triangles | Clips beside the four | Shots |
 | --- | --- | --- | --- |
-| Archer | 9.3k | `death2` | `tip`, 0.14 s |
+| Archer | 9.8k | `death2` | `tip`, 0.14 s |
 | Sapper | 8.3k | `death2` | `tip`, 0.17 s |
 | Howitzer | 18.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
