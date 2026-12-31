@@ -97,6 +97,7 @@ func _pools() -> Array:
 		flat.subdivide_depth = 7
 		scars = Pool.new(flat, "fxhd_scar", 256, false, -1)
 		ribbons = Pool.new(quad, "fxhd_trail", 1536, false, 5)
+		ribbons.trails = true
 		rays = Pool.new(quad, "fxhd_trail", 96, true, 6)
 		films = Pool.new(quad, "fxhd_sprite", 768, false, 4)
 		shards = Pool.new(Bodies.get_mesh("shard"), "fx_chip", 256)
@@ -415,7 +416,7 @@ func _new_shot(s: Dictionary) -> Dictionary:
 	o["lasts"] = maxf(far / float(s.v), 0.05)
 	o["gone"] = false
 	o["prev"] = []
-	o["long"] = 0.0
+	o["long"] = [] # how far each has come
 	o["seed"] = luck()
 	return o
 
@@ -490,15 +491,22 @@ func _fly(o: Dictionary, k: float) -> void:
 		var was: Vector3 = prev[i]
 		var way := _place(o, to, minf(kk + 0.02, 1.02), i, n) - _place(o, to, minf(kk + 0.02, 1.02) - 0.04, i, n)
 		way = way.normalized() if way.length() > 0.001 else (to - o.from).normalized()
-		_tail(o, was, p, before, i)
+		if float(st.get("arc", 0.0)) > 0.1: # a bend is not drawn in two or three straight pieces
+			var k0: float = o.get("k", 0.0)
+			for j in range(1, 4):
+				var q := _place(o, to, lerpf(k0, kk, j / 4.0), i, n)
+				_tail(o, was, q, lerpf(before, now, (j - 1) / 4.0), i, lerpf(before, now, j / 4.0))
+				was = q
+			_tail(o, was, p, lerpf(before, now, 0.75), i)
+		else:
+			_tail(o, was, p, before, i)
 		prev[i] = p
 		if st.get("tracer", false):
 			ray(p - way * minf(1.7, p.distance_to(o.from) + 0.1), p, 0.10, o.tint, 0.5, o.seed)
 		elif st.body != "":
 			_put_body(o, p, way, i)
-	o.long += (prev[0] as Vector3).distance_to(o.get("head", prev[0]))
-	o["head"] = prev[0]
 	o["then"] = now
+	o["k"] = k
 
 
 func _put_body(o: Dictionary, p: Vector3, way: Vector3, i: int) -> void:
@@ -517,23 +525,28 @@ func _put_body(o: Dictionary, p: Vector3, way: Vector3, i: int) -> void:
 		puff_now(Looks.GLOW, p - way * 0.12, 0.26 + 0.12 * float(st.get("size", 1.0)), Color(o.tint, 0.55))
 
 
-func _tail(o: Dictionary, a: Vector3, b: Vector3, before: float, i: int) -> void:
+func _tail(o: Dictionary, a: Vector3, b: Vector3, before: float, i: int, until := -1.0) -> void:
+	if until < 0.0:
+		until = now
 	if a.distance_to(b) < 0.02:
 		return
 	var st: Dictionary = o.style
 	var w: float = st.get("wide", 0.1)
 	var life: float = st.get("life", 0.2)
-	var u0: float = o.long
+	while o.long.size() <= i:
+		o.long.append(0.0)
+	var u0: float = o.long[i]
 	var u1: float = u0 + a.distance_to(b)
+	o.long[i] = u1
 	match st.get("trail", ""):
 		"light":
-			ribbon(LIGHT, a, b, w, before, now, life, whose(o.team, st.get("tint", o.tint)), 0.0, u0, u1, o.seed)
+			ribbon(LIGHT, a, b, w, before, until, life, whose(o.team, st.get("tint", o.tint)), 0.0, u0, u1, o.seed)
 		"smoke", "both":
-			ribbon(HAZE, a, b, w * 1.5, before, now, life, Color(st.get("tint", Shots.SMOKE), 0.62), st.get("heat", 0.0), u0, u1, fmod(o.seed + i * 0.37, 1.0))
+			ribbon(HAZE, a, b, w * 1.5, before, until, life, Color(st.get("tint", Shots.SMOKE), 0.62), st.get("heat", 0.0), u0, u1, fmod(o.seed + i * 0.37, 1.0))
 			if st.trail == "both":
-				ribbon(LIGHT, a, b, w * 0.95, before, now, 0.10, o.tint, 0.0, u0, u1, o.seed)
+				ribbon(LIGHT, a, b, w * 0.95, before, until, 0.10, o.tint, 0.0, u0, u1, o.seed)
 		"drip":
-			ribbon(HAZE, a, b, w, before, now, life, Color(o.tint * 0.9, 0.42), 0.0, u0, u1, o.seed)
+			ribbon(HAZE, a, b, w, before, until, life, Color(o.tint * 0.9, 0.42), 0.0, u0, u1, o.seed)
 			if luck() < 0.5:
 				puff(Looks.DROP, b, spread(0.5, 0.2), w * 0.6, 0.03, 0.45, o.tint, 9.0, 0.8)
 
@@ -703,6 +716,7 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 	var g := land_at(Vector2(b.x, b.z))
 	var flat := (Vector3(b.x, a.y, b.z) - a).normalized()
 	var up := (flat + Vector3(0, 0.45, 0)).normalized()
+	a -= flat * 0.2 + Vector3(0, 0.42, 0) # the barrel jumps back, its `tip` does not
 	loose_cannon({"style": {"gun": 2.4}, "at": body_of(u, 0.0)}, a, up)
 	thump(land_at(u.pos), 2.4)
 	light(a, Color(1.0, 0.7, 0.4), 9.0, 11.0, 0.16)
@@ -716,7 +730,7 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 		var p := a.lerp(g + Vector3(0, 0.2, 0), k) + Vector3(0, 4.0 * k * (1.0 - k) * hop, 0)
 		var t0 := now + fly * (k - 1.0 / 12.0)
 		ribbon(LIGHT, was, p, 0.24, t0, t0 + fly / 12.0, 0.11, whose(u.team, Color(1.0, 0.70, 0.32)), 0.0, i, i + 1)
-		ribbon(HAZE, was, p, 0.17, t0, t0 + fly / 12.0, 0.75, Color(Shots.SMOKE, 0.42), 1.0, i, i + 1)
+		ribbon(HAZE, was, p, 0.17, t0, t0 + fly / 12.0, 0.75, Color(Shots.SMOKE, 0.42), 1.0, i - 1, i)
 		was = p
 	film(DIRT, g, 1.35, 1.65, 1.25, Color(0.52, 0.42, 0.33, 0.96), P_FIRE, fly)
 	fireball(g + Vector3(0, 0.5, 0) + cam.basis.z * 0.9, 1.35, fly)

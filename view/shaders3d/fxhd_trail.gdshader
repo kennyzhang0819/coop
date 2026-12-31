@@ -53,7 +53,7 @@ void fragment() {
 		float g = texture(grain, vec2(along * 0.22 + kind.z, y * 0.16 + kind.z * 3.0 + p * 0.10)).r;
 		float g2 = texture(grain, vec2(along * 0.31 + kind.z, y * 0.21 - p * 0.15)).r;
 		float e = 1.0 - abs(y) + (g - 0.5) * 1.0 + (g2 - 0.5) * 0.5 - p * 1.05;
-		a = smoothstep(0.0, 0.45, e) * tint.a * smoothstep(0.0, 0.05, p);
+		a = smoothstep(0.0, 0.45, e) * tint.a * smoothstep(0.0, 0.05, p) * smoothstep(0.0, 0.4, along);
 		float lit = clamp(0.62 + y * -0.30 + (g2 - 0.5) * 0.7, 0.2, 1.1);
 		c = c * lit * 1.35 + vec3(1.6, 0.42, 0.06) * kind.y * smoothstep(0.16, 0.0, p);
 		add = a;

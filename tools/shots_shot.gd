@@ -14,7 +14,7 @@ var w: World
 var units: Units
 var fx: Node3D
 var out := "."
-var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "from": "0", "on": ""}
+var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "from": "0", "on": "", "time": "0"}
 var turn := 0
 
 
@@ -205,6 +205,16 @@ func battle(scene: String) -> void:
 			await frame()
 		shot().save_png("%s/%s_%03d.png" % [out, scene, f])
 	print("  ", scene, ": ", map.load_draws(root.get_viewport_rid()), " draws")
+	if opt.time == "1": # the same picture with and without them, in turn
+		var spent := [[], []]
+		for i in 14:
+			fx.visible = i % 2 == 0
+			var t0 := Time.get_ticks_usec()
+			shot()
+			spent[i % 2].append(Time.get_ticks_usec() - t0)
+		for a: Array in spent:
+			a.sort()
+		print("  draws: with %.0f ms, without %.0f ms a picture" % [spent[0][3] / 1000.0, spent[1][3] / 1000.0])
 
 
 ## Every mark once, on the open ground.

@@ -126,7 +126,11 @@ func clear() -> void:
 
 ## Grows with whatever is drawn.
 func put_in() -> int:
-	return board.fx.puffs.ever + board.fx.streaks.ever + board.fx.marks.ever + board.fx.streaks_now.ever + board.fx.puffs_now.ever
+	var n := 0
+	for p in board.fx.get_children():
+		if p is Pool:
+			n += p.ever
+	return n
 
 
 func kinds() -> void:
@@ -380,7 +384,7 @@ func battle() -> void:
 	ok(now == bare, "nothing is left of it %s" % [now])
 	for i in 700:
 		board.fx.show_all(w, 1.0, true, 0.05)
-	ok(not board.fx.puffs.visible and not board.fx.chips.visible and not board.fx.streaks.visible and not board.fx.marks.visible, "and no pool draws anything")
+	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Pool or n.held or not n.visible), "and no pool draws anything")
 	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Light3D or not n.visible), "and no light burns")
 
 
