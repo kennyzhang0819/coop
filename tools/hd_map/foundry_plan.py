@@ -33,9 +33,10 @@ put("halls/shed_a", 80.4, 146.6, 90, 0.8)
 put("halls/silos", 60.6, 143.2, 90, 0.85)
 put("lots/pipe_rack", 77.0, 148.6)
 put("lots/rack_end", 71.0, 148.9, 180)
-put("hot", 79.6, 139.2)
+put("steel/pour_stand", 80.2, 140.0)
 put("lots/flat_slabs", 62.0, 136.6, 4)
-put("goods", 81.0, 136.2)
+put("lots/ingots", 80.6, 136.4, 8)
+put("lots/ingots", 78.6, 136.2, -4)
 put("lots/floodlight", 58.8, 134.8)
 put("lots/floodlight", 82.2, 134.8)
 put("lots/coal", 60.0, 149.4)
@@ -101,9 +102,9 @@ for n, x, y, t in (("works/tank", 83.7, 38.4, 0), ("halls/silos", 84.3, 14.8, 90
 # --- the chasm: pipes across it, slag in it, what stands on its floor
 for x in (18.0, 108.5, 130.5, 163.5):
     for y in (92.8, 104.6):
-        put("walls2/main_pipe", x, y, 90, h=-1.9)
-put("walls2/main_pipe", 48.6, 92.8, 90, h=-1.9)
-put("walls2/main_pipe", 48.6, 101.0, 90, 0.94, h=-1.9)
+        put("halls/main_pipe", x, y, 90, h=-1.9)
+put("halls/main_pipe", 48.6, 92.8, 90, h=-1.9)
+put("halls/main_pipe", 48.6, 101.0, 90, 0.94, h=-1.9)
 for x, y, k in ((8, 99, .7), (21, 101, .8), (45, 95, .8), (58, 97, 1.0), (70, 95, .9), (79, 100, .8), (104, 99, .9), (116, 101, 1.0), (124, 95, .8), (138, 99, 1.0), (146, 94, .7), (162, 99, .9), (172, 97, .7), (92, 156, .8), (112, 157, .9), (134, 157, .7), (156, 158, .8)):
     slag.append([x, y, r.uniform(5.5, 8), k * 0.8])
 for x, y, s in ((55, 100, 1.0), (77, 92, .9), (113, 94, 1.0), (121, 104, .9), (143, 103, 1.0), (169, 103, .9), (6, 93, .9), (100, 155, .9), (146, 157, 1.0)):
@@ -158,8 +159,8 @@ plan = {
         {"box": [124, 129, 176, 160], "modules": ["walls/wall_arches", "walls2/wall_broken", "walls/wall_plain", "walls2/wall_ladder", "walls/wall_panels", "walls2/wall_boiler", "walls/wall_fan"]}],
     "flats": [[94, 134, 112, 147], [119.5, 7, 171, 20], [80, 7, 87, 43], [-20, 76, 7, 81], [170, 76, 200, 81], [-20, 125, 6, 130], [170, 125, 200, 130]],
     "bridges": [
-        {"box": [26, 88, 14, 22], "deck": "walls2/road", "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
-        {"box": [84, 88, 15, 22], "deck": "walls2/road", "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
+        {"box": [26, 88, 14, 22], "deck": ["walls2/road_plain", "walls2/road_patched", "walls2/road_plain", "walls2/road_torn"], "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
+        {"box": [84, 88, 15, 22], "deck": ["walls2/road_plain", "walls2/road_patched", "walls2/road_plain", "walls2/road_torn"], "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
         {"box": [150, 88, 6, 22], "deck": "walls2/walk", "length": 3.0, "wide": 6.0, "pier": "works/pier", "every": 2, "along": "y"}],
     "spots": spots, "listed": listed,
     "scatter": [

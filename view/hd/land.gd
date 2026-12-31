@@ -28,12 +28,11 @@ func _init(walked: Ground, solid: Ground, l: Dictionary, t: Dictionary) -> void:
 
 func build_hd() -> ShaderMaterial:
 	var g := ground
-	var never := PackedFloat32Array()
-	never.resize(g.w * g.h)
-	never.fill(-1.0)
-	for l in range(Ground.ROCK, Ground.LAYERS):
-		_f[l] = never
-	_weigh()
+	var kept := Cache.keep("hdland", _hangs_on(), _shape)
+	weights.assign(kept.weights)
+	lines = kept.lines
+	trails.assign(kept.trails)
+	tris = kept.tris
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for s in ROLES:
@@ -59,6 +58,35 @@ func build_hd() -> ShaderMaterial:
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(g.w, g.h) * Ground.STEP)
 	materials = [m]
+	for q: Array in kept.meshes:
+		var i := MeshInstance3D.new()
+		i.mesh = q[1]
+		i.name = q[0]
+		i.material_override = m
+		i.layers = 2 # lamps leave it out: theirs is baked
+		node.add_child(i)
+	return m
+
+
+## All that shapes the land: cells, the theme's rules and what a plan says of the ground.
+func _hangs_on() -> Array:
+	var of: Array = [ground.key, real.key, theme.lay, theme.edges.rim.style, look.map.starts, look.map.expands, look.map.get("waves", []), look.seed, look.pads]
+	for k: String in ["paths", "rails", "spots", "flats", "rock_rise"]:
+		of.append(look.get(k, []))
+	return of + ["res://view/hd/land.gd", "res://view/terrain3d.gd", "res://view/ground.gd"]
+
+
+## What takes long: meshes without materials, what lies where, the lines cliffs follow.
+func _shape() -> Dictionary:
+	var g := ground
+	var meshes: Array = []
+	var m: Material = null
+	var never := PackedFloat32Array()
+	never.resize(g.w * g.h)
+	never.fill(-1.0)
+	for l in range(Ground.ROCK, Ground.LAYERS):
+		_f[l] = never
+	_weigh()
 	var span := CHUNK * 2
 	for cy in range(0, g.h - 1, span):
 		for cx in range(0, g.w - 1, span):
@@ -72,18 +100,13 @@ func build_hd() -> ShaderMaterial:
 				tones.fill(Color(0.0, 1.0, 0.0))
 				w[Mesh.ARRAY_COLOR] = tones
 				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, w)
-				mesh.surface_set_material(mesh.get_surface_count() - 1, m)
 			_rock(mesh, cx, cy, m)
 			if mesh.get_surface_count() > 0:
-				var i := MeshInstance3D.new()
-				i.mesh = mesh
-				i.name = "land_%d_%d" % [cx / span, cy / span]
-				i.layers = 2 # lamps leave it out: theirs is baked
-				node.add_child(i)
+				meshes.append(["land_%d_%d" % [cx / span, cy / span], mesh])
 	_trace(_f[Ground.UPPER], Ground.UPPER)
 	_trace(_f[0], "rim")
 	if theme.edges.rim.style == "bank":
-		_banks(m)
+		meshes.append_array(_banks())
 	var at := into.duplicate()
 	for i in at.size():
 		at[i] -= 0.45
@@ -91,7 +114,7 @@ func build_hd() -> ShaderMaterial:
 	for i in at.size():
 		at[i] = into[i] - 3.6 + g._noise.get_noise_2dv(g.place(i) * 0.9) * 2.2
 	_trace(at, "tier")
-	return m
+	return {"meshes": meshes, "weights": weights, "lines": lines, "trails": trails, "tris": tris}
 
 
 ## Lamps shine on the ground from a picture, not as lights.
@@ -292,7 +315,7 @@ func _ways() -> PackedFloat32Array:
 
 
 ## A strip of ground from the edge down into the water.
-func _banks(mat: Material) -> void:
+func _banks() -> Array:
 	var g := ground
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -319,15 +342,8 @@ func _banks(mat: Material) -> void:
 					st.set_color(Color(0, 0, 0))
 					st.set_normal(Vector3(0, 1, 0))
 					st.add_vertex(q[j])
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = mat
-	m.name = "banks"
-	m.layers = 2
-	if m.mesh.get_surface_count() > 0:
-		node.add_child(m)
-	else:
-		m.free()
+	var m := st.commit()
+	return [["banks", m]] if m.get_surface_count() > 0 else []
 
 
 ## How much of a role lies somewhere: [from, to, amount, always] of a slow noise.

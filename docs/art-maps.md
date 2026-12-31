@@ -37,7 +37,7 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `litter`, `treads` | how many marks lie about, 1 as much as on the test piece; tracks of wheels where people go |
 | `decals` | another sheet of 4 x 4, same order: 0 1 15 cracks, 2 3 stains, 4 treads, 5 scorch, 6 grate, 7 hazard, 8 sigil, 9 arrow, 10 11 dust, 12 rubble, 13 rust, 14 shade. `decals.sheet(name, functions)` makes one |
 | `ore`, `vent` | pieces, colours (`look` sets `deep_col`, `body_col`, `core_col`), light |
-| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
+| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `pours`: {piece, at (its axle), lip, floor, every}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
 | `groups` | name -> list of {piece, at: [x, z(, up)], turn, size}: things that stand together. A group may hold groups |
 | `light` | as in `view/looks3d.gd`, colours without #. `calm`: how bright the ground is |
 | `mist` | up to three sheets in a chasm: [height, strength, colour, metres of a wave] |
@@ -55,7 +55,7 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `districts` | {box, modules}: other walls in a part of the map |
 | `edges` | bends the theme's edges, e.g. where cliffs are one cell wide: `"upper": {"depth": 0.62, "push": 0.04, "slack": 0.16}` |
 | `flats` | boxes without rock. Scenery of kind `ruin` is level by itself, unless named in `rugged` |
-| `bridges` | {box: [x, y, wide, long], deck, length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
+| `bridges` | {box: [x, y, wide, long], deck (one piece or several), length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
 | `pillars` | [x, y, foot, height]: rock standing in a chasm |
 | `decals` | [kind, x, y, half its width, half its length, turn, strength] |
 | `smoke`, `slag`, `wires`, `shafts`, `lights` | [x, y, height, size, colour, rise]; [x, y, reach, strength]; rows of masts [x, y, ground]; light from a window [from xyz, to xyz, half width, colour]; [x, y, height, colour, power, reach] |

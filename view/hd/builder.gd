@@ -13,6 +13,7 @@ var placed: Array[Dictionary] = [] # {set, piece, at}, for tests
 var lamps: Array[Vector3] = [] # tops of posts that are lit
 var moving: Array[Dictionary] = [] # what turns or swings: {piece, at, axis, speed, swing}
 var smokes: Array = [] # [place, size(, colour, rise)]
+var pours: Array[Dictionary] = []
 var sparks: Array = [] # [place, how high, how wide, seconds]
 var _groups := {}
 
@@ -73,7 +74,7 @@ func flush() -> void:
 		m.multimesh = mm
 		m.material_override = material(k[0].get_base_dir())
 		m.name = key.validate_node_name()
-		if k[0] in theme.get("growth", []):
+		if k[0] in theme.get("growth", []) or mm.mesh.get_aabb().size.y < 0.5: # what is low throws none
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(m)
 	_put.clear()
@@ -458,6 +459,8 @@ func _stand(q: Dictionary, at: Transform3D) -> void:
 		lamps.append(here * _v3(acts.lamp))
 	if acts.has("turns"): # {piece, at, axis, speed}
 		moving.append({"piece": acts.turns.piece, "at": here * Transform3D(Basis(), _v3(acts.turns.at)), "axis": _v3(acts.turns.get("axis", [0, 1, 0])), "speed": float(acts.turns.get("speed", 2.4)), "swing": float(acts.turns.get("swing", 0.0))})
+	if acts.has("pours"): # {piece, at: its axle, lip: where it flows from, floor: how high it lands, every: seconds}
+		pours.append({"piece": acts.pours.piece, "at": here * Transform3D(Basis(), _v3(acts.pours.at)), "lip": here * _v3(acts.pours.lip), "floor": at.origin.y + float(acts.pours.floor), "every": float(acts.pours.get("every", 14.0))})
 	if acts.has("slides"): # {parts: [[piece, place], ...], way: [x, y, z] in metres either side, speed}
 		for s: Array in acts.slides.parts:
 			moving.append({"piece": s[0], "at": here * Transform3D(Basis(), _v3(s[1])), "axis": here.basis * _v3(acts.slides.way), "speed": float(acts.slides.get("speed", 0.2)), "slide": true, "swing": 0.0, "phase": at.origin.x})
@@ -576,7 +579,9 @@ func bridges(all: Array) -> void:
 		var mid := Vector2(q[0], q[1] + w / 2.0) if along_x else Vector2(q[0] + w / 2.0, q[1])
 		for i in n:
 			var p := mid + (Vector2.RIGHT if along_x else Vector2.DOWN) * step * (i + 0.5)
-			put(d.deck, Transform3D(turn * Basis.from_scale(Vector3(step / float(d.length), 1, w / float(d.wide))), Vector3(p.x, 0, p.y)), Color(1, 1, 1, 0.15))
+			var deck: Variant = d.deck # one piece, or several by turns
+			var about := Basis(Vector3.UP, PI if deck is Array and i / 2 % 2 == 1 else 0.0)
+			put(deck if deck is String else deck[(i * 5 + int(q[0])) % deck.size()], Transform3D(turn * about * Basis.from_scale(Vector3(step / float(d.length), 1, w / float(d.wide))), Vector3(p.x, 0, p.y)), Color(1, 1, 1, 0.15))
 			if d.has("pier") and i % int(d.get("every", 2)) == 1:
 				var o := mid + (Vector2.RIGHT if along_x else Vector2.DOWN) * step * i
 				put(d.pier, Transform3D(turn * Basis.from_scale(Vector3(1, 1, w / float(d.wide))), Vector3(o.x, 0, o.y)), Color(1, 1, 1, 0.3))

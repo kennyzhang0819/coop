@@ -1,6 +1,7 @@
 extends RefCounted
 ## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
 
+const Lod := preload("res://view/lod3d.gd")
 const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
 
@@ -63,7 +64,7 @@ static func pieces(plain: String) -> Dictionary:
 		var root := doc.generate_scene(state)
 		var all := {}
 		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-			all[String(m.name)] = m.mesh
+			all[String(m.name)] = Lod.mesh(m.mesh)
 		root.free()
 		_sets[set_name] = all
 	return _sets[set_name]

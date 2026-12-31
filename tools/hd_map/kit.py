@@ -374,6 +374,10 @@ def paint(mat, spec, what, image):
                 w = k.n("TexWhiteNoise", noise_dimensions="3D")
                 k.put(cell.outputs[0], w.inputs["Vector"])
                 c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(w.outputs["Value"], 0.0, 1.0, 0.0, 0.30)), 1.0, "MULTIPLY")
+                odd = k.range(w.outputs["Value"], 0.86, 0.88)  # a sheet put in later, of other stuff
+                c = k.mix(c, k.mix(lin("#5f625f"), lin("#7b6450"), k.range(w.outputs["Value"], 0.93, 0.94)), k.math("MULTIPLY", odd, 0.6))
+                # soot runs down roofs and walls
+                c = k.mix(c, lin("#17141a"), k.math("MULTIPLY", k.range(k.noise(1.3, 4, (3.2, 0.5, 0.4)), 0.54, 0.74), 0.7))
                 c = k.mix(c, lin("#1c181a"), k.math("MULTIPLY", line, 0.6))
             speck = k.noise(42.0, 3)
             if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain

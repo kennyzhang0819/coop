@@ -168,23 +168,42 @@ def deep_d():
     return p
 
 
-def road():
-    """4 m of a road bridge along x, 14.5 wide: plates, a gutter each side, kerbs outside the way, girders under it."""
-    p = Piece("road")
+def road(kind):
+    """4 m of a road bridge along x, 14.5 wide: long plates, a gutter each side, kerbs outside the way, girders under it.
+    plain, patched or torn; the painted lines run on from one to the next."""
+    p = Piece("road_" + kind, len(kind))
+    r = random.Random(len(kind) * 7)
     l, w = 4.0, 14.5
-    p.box((l, w + 0.5, 0.3), (0, 0, -0.34), "dark", bevel=0)
-    for iy in range(6):
-        y = -w / 2 + 1.2 + (iy + 0.5) * (w - 2.4) / 6
-        for ix in range(2):
-            x = -l / 4 + ix * l / 2
-            k = (ix * 3 + iy * 5) % 4
-            p.box((l / 2 - 0.05, (w - 2.4) / 6 - 0.05, 0.05), (x, y, -0.05), "iron" if iy in (0, 5) or k != 3 else "dark", bevel=0.02)
-            if iy in (1, 4):  # where wheels go: treads
+    p.box((l, w + 0.5, 0.3), (0, 0, -0.62), "hollow", bevel=0)
+    lane = (w - 2.4) / 5
+    for iy in range(5):
+        y = -w / 2 + 1.2 + (iy + 0.5) * lane
+        # joints fall elsewhere in every lane, so that they make no squares
+        cuts = [-2.0, {0: -0.6, 1: 1.1, 2: -1.3, 3: 0.4, 4: 1.5}[iy], 2.0]
+        for x0, x1 in zip(cuts, cuts[1:]):
+            x, wide = (x0 + x1) / 2, x1 - x0
+            if kind == "torn" and iy == 1 and x0 == -2.0:  # gone: the ribs under it show
                 for q in range(7):
-                    p.box((0.09, (w - 2.4) / 6 - 0.5, 0.02), (x - 0.78 + q * 0.26, y, -0.008), "iron", bevel=0)
-            elif k == 2:
-                p.box((l / 2 - 0.5, (w - 2.4) / 6 - 0.5, 0.03), (x, y, -0.02), "iron", bevel=0.012)
-            p.rivets([(x + a * 0.85, y + b * 0.85, 0.0) for a in (-1, 1) for b in (-1, 1)], 0.035, way=(0, 0, 1))
+                    p.box((0.16, lane - 0.02, 0.14), (x0 + 0.22 + q * wide / 7, y, -0.18), "steel", bevel=0)
+                p.box((1.1, lane - 0.3, 0.05), (x1 - 0.6, y + 0.1, -0.05), "iron", (4, -5, 6), 0.02)
+                continue
+            p.box((wide - 0.04, lane - 0.04, 0.05), (x, y, -0.05), "iron", (0, 0, 0), 0.02)
+            n = max(2, round(wide / 0.9))
+            p.rivets([(x0 + 0.14 + (wide - 0.28) * q / (n - 1), y + s * (lane / 2 - 0.14), 0.0) for q in range(n) for s in (-1, 1)], 0.03, way=(0, 0, 1))
+            if iy in (1, 3):  # where wheels go
+                for q in range(int(wide / 0.3)):
+                    p.box((0.08, lane - 0.7, 0.016), (x0 + 0.25 + q * 0.3, y, -0.008), "iron", bevel=0)
+    if kind == "patched":
+        for x, y, a, b, t, m in ((-0.8, 2.9, 1.5, 1.1, 8, "iron"), (1.0, -1.4, 1.1, 1.6, -5, "blue"), (0.6, 4.6, 0.8, 0.7, 20, "dark")):
+            p.box((a, b, 0.025), (x, y, -0.002), m, (0, 0, t), 0.012)
+            c, q = C(R(t)), S(R(t))
+            p.rivets([(x + (sx * (a / 2 - 0.09)) * c - (sy * (b / 2 - 0.09)) * q, y + (sx * (a / 2 - 0.09)) * q + (sy * (b / 2 - 0.09)) * c, 0.022) for sx in (-1, 0, 1) for sy in (-1, 1)], 0.03, way=(0, 0, 1))
+    for y, m in ((-w / 2 + 1.45, "ochre"), (w / 2 - 1.45, "ochre"), (-0.12, "bone"), (0.12, "bone")):  # paint, worn off here and there
+        x = -2.0
+        while x < 2.0:
+            long = min(r.uniform(0.5, 1.7), 2.0 - x)
+            p.box((long, 0.13 if m == "ochre" else 0.09, 0.012), (x + long / 2, y, -0.004), m, bevel=0)
+            x += long + r.choice((0, 0, 0.07, 0.2))
     for s in (-1, 1):
         p.box((l, 1.0, 0.05), (0, s * (w / 2 - 0.62), -0.06), "dark", bevel=0)
         for q in range(9):
@@ -257,6 +276,7 @@ def main_pipe():
     for x in (-4.4, -1.5, 1.5, 4.4):  # straps and an inspection cover each
         p.lathe([(0.95, -0.05), (0.99, -0.04), (0.99, 0.04), (0.95, 0.05)], (x, 0, 0), "steel", 18, (0, 90, 0), caps=False)
     p.box((1.0, 0.6, 0.1), (-1.5 - 1.5, 0, 0.93), "iron", bevel=0.02)
+    p.prism([(-0.7, -0.45), (0.7, -0.45), (0.7, 0.45), (-0.7, 0.45)], 0.05, (3.6, 0, 1.02), "steel", (-90, 0, 6), 0.0)  # a patch
     p.box((11.6, 0.5, 0.06), (0, 0.5, 1.02), "steel", bevel=0)
     for x in range(-5, 6, 2):
         p.box((0.05, 0.05, 0.6), (x, 0.74, 1.05), "ochre", bevel=0)
@@ -337,12 +357,19 @@ def cast_hall():
             if s < 0 and i not in (0, 1, 7, 8):
                 continue
             x = -w / 2 + 0.78 + i * 1.555
+            if (i, s) == (6, 1):  # half a sheet, the rest hangs askew
+                p.box((1.5, 1.7, 0.07), (x, 3.3, 5.24), "rust", (-16.7, 0, 0), 0.0)
+                p.box((1.3, 1.5, 0.06), (x + 0.25, 1.3, 5.75), "oxide", (-9, 7, 24), 0.0)
+                continue
             p.box((1.5, 4.25, 0.07), (x, s * 2.05, 5.62), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
             for k in range(5):
                 p.box((0.07, 4.25, 0.05), (x - 0.6 + k * 0.3, s * 2.05, 5.68), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
     p.box((w, 0.7, 0.35), (0, 0, 6.1), "iron", bevel=0.05)
     for i in range(4):
         p.lathe([(0.34, 0), (0.34, 0.4), (0.52, 0.45), (0.08, 0.8), (0, 0.81)], (-5.2 + i * 3.5, 0, 6.4), "steel", 10)
+    for x, y, a, b, m in ((-4.6, 2.6, 1.7, 1.2, "steel"), (1.9, 1.5, 1.3, 1.6, "iron"), (-6.0, -2.3, 1.4, 1.3, "blue"), (5.6, -1.6, 1.2, 1.5, "steel")):  # patches
+        g = 1 if y > 0 else -1
+        p.box((a, b, 0.05), (x, y, 6.23 - abs(y) * 0.3), m, (-16.7 * g, 0, 3 * g), 0.012)
     p.box((11.5, 0.7, 0.12), (0, 0.8, 0.42), "ember", bevel=0)  # the channels
     for i in range(5):
         p.box((0.5, 3.2, 0.12), (-4.8 + i * 2.4, -1.0, 0.42), "ember", bevel=0)
@@ -355,19 +382,35 @@ def cast_hall():
     return p
 
 
-def ladle():
-    """Hangs from a crane, full of iron. Its hook is at z = 0."""
-    p = Piece("ladle")
-    p.lathe([(0.75, -3.2), (0.95, -1.8), (1.05, -1.75), (1.05, -1.6), (0.88, -1.6), (0.84, -1.95)], (0, 0, 0), "rust", 16, caps=False)
-    p.lathe([(0.75, -3.2), (0, -3.21)], (0, 0, 0), "rust", 16)
-    p.lathe([(0.86, -1.85), (0, -1.84)], (0, 0, 0), "ember", 16)
-    ring(p, 0.88, -2.5, 0.06, 0.12, "iron", 16)
+def pour_stand():
+    """Two posts that carry a ladle at 3.6 m, a hearth to its right that it is emptied into."""
+    p = Piece("pour_stand")
+    p.box((5.2, 3.4, 0.3), (0.5, 0, -0.1), "stone", bevel=0.06)
     for s in (-1, 1):
-        p.beam((s * 1.08, 0, -2.3), (s * 1.0, 0, -0.5), 0.13, "iron")
-        p.lathe([(0.16, -0.1), (0.16, 0.1)], (s * 1.08, 0, -2.3), "steel", 10, (0, 90, 0))
-    p.box((2.3, 0.3, 0.3), (0, 0, -0.55), "ochre", bevel=0.05)
-    p.rod((-0.3, 0, -0.3), (-0.3, 0, 1.2), 0.04, "dark", 5)
-    p.rod((0.3, 0, -0.3), (0.3, 0, 1.2), 0.04, "dark", 5)
+        _side(p, [(-0.5, 0.2), (-0.22, 3.9), (0.22, 3.9), (0.5, 0.2)], 0, 0.36, "iron", 0.04, 0) if False else p.prism([(-0.8, 0.2), (-0.26, 3.9), (0.26, 3.9), (0.8, 0.2)], 0.36, (0, s * 1.42 + 0.18, 0), "iron", bevel=0.04)
+        p.lathe([(0.34, -0.24), (0.34, 0.24)], (0, s * 1.42, 3.6), "steel", 12, (90, 0, 0))
+        p.beam((-0.55, s * 1.42, 0.3), (0.3, s * 1.42, 2.6), 0.12, "ochre")
+    p.box((0.7, 0.8, 0.9), (-1.5, -0.9, 0.2), "blue", bevel=0.05)  # its winch
+    p.lathe([(0.3, -0.35), (0.3, 0.35)], (-1.5, 0.3, 0.8), "steel", 12, (90, 0, 0))
+    p.box((0.2, 0.05, 0.12), (-1.5, -1.32, 0.85), "amber", bevel=0)
+    for s in (-1, 1):
+        p.box((2.4, 0.3, 0.75), (1.75, s * 0.95, 0.2), "stone", bevel=0.05)
+        p.box((0.3, 2.2, 0.75), (1.75 + s * 1.15, 0, 0.2), "stone", bevel=0.05)
+    p.box((2.1, 1.7, 0.45), (1.75, 0, 0.2), "ember", bevel=0)
+    return p
+
+
+def pour_ladle():
+    """Turns about its middle; its lip is to the right, at (1.1, 0.62)."""
+    p = Piece("pour_ladle")
+    p.lathe([(0.72, -0.95), (0.95, 0.45), (1.05, 0.5), (1.05, 0.65), (0.88, 0.65), (0.84, 0.2)], (0, 0, 0), "rust", 16, caps=False)
+    p.lathe([(0, -0.96), (0.72, -0.95)], (0, 0, 0), "rust", 16, caps=False)
+    p.lathe([(0.85, 0.32), (0, 0.33)], (0, 0, 0), "ember", 16)
+    for z in (-0.5, 0.1):
+        ring(p, 0.86 + z * 0.16, z, 0.05, 0.1, "iron", 16)
+    p.box((0.5, 0.5, 0.14), (1.05, 0, 0.5), "iron", (0, 12, 0), 0.03)
+    for s in (-1, 1):
+        p.lathe([(0.16, -0.22), (0.16, 0.22)], (0, s * 1.08, 0), "steel", 10, (90, 0, 0))
     return p
 
 
@@ -462,6 +505,11 @@ def shed(n):
         for k in range(25):  # ribs of the sheets
             a = R(8 + k * 6.8)
             p.box((0.06, d + 0.5, 0.06), (-(w / 2 + 0.2) * C(a), 0, top + 1.3 * S(a) - 0.035), "oxide", bevel=0)
+        for a, y, m in ((55, 0.9, "steel"), (118, -1.0, "iron"), (140, 1.0, "blue")):
+            p.box((1.2, 1.1, 0.05), (-(w / 2 + 0.2) * C(R(a)), y, top + 1.3 * S(R(a)) + 0.02), m, (0, 18 if a < 90 else (-14 if a < 130 else -22), 3), 0.012) if False else p.box((1.2, 1.1, 0.05), (-(w / 2 + 0.2) * C(R(a)), y, top + 1.3 * S(R(a)) + 0.03), m, (0, -math.degrees(math.atan2(1.3 * C(R(a)), (w / 2 + 0.2) * S(R(a)))), 3), 0.012)
+        p.box((1.0, 0.9, 0.1), (0.1, -1.1, top + 1.3), "iron", bevel=0.02)  # a hatch, open
+        p.box((0.8, 0.7, 0.02), (0.1, -1.1, top + 1.41), "hollow", bevel=0)
+        p.box((0.95, 0.06, 0.85), (0.1, -0.68, top + 1.4), "oxide", (-18, 0, 0), 0.015)
         for x in (-1.6, 1.6):
             p.lathe([(0.42, 0), (0.42, 0.5), (0.62, 0.55), (0.1, 0.95), (0, 0.96)], (x, 0, top + 1.1), "steel", 12)
     else:  # two pitches
@@ -671,9 +719,9 @@ def water_tower():
 
 
 SETS = {
-    "walls2": (lambda: [wall_gate(), wall_boiler(), wall_steam(), wall_ladder(), wall_chute(), wall_broken(), wall_great(), deep_c(), deep_d(), road(), road_pier(), walk(), main_pipe()], 2048),
-    "steel": (lambda: [blast_furnace(), stove(), ladle(), trolley(), great_stack(), gasometer()], 2048),
-    "halls": (lambda: [cast_hall(), gantry(), shed(0), shed(1), silos()], 2048),
+    "walls2": (lambda: [wall_gate(), wall_boiler(), wall_steam(), wall_ladder(), wall_chute(), wall_broken(), wall_great(), deep_c(), deep_d(), road("plain"), road("patched"), road("torn"), road_pier(), walk()], 2048),
+    "steel": (lambda: [blast_furnace(), stove(), pour_stand(), pour_ladle(), trolley(), great_stack(), gasometer()], 2048),
+    "halls": (lambda: [cast_hall(), gantry(), shed(0), shed(1), silos(), main_pipe()], 2048),
     "lots": (lambda: [pipe_rack(), rack_end(), flatcar("slabs"), flatcar("pipes"), tanker(), transformer(), floodlight(), ingots(), coal(), slag(0), slag(1), water_tower()], 2048),
 }
 if __name__ == "__main__":

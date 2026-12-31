@@ -7,11 +7,13 @@ const Light := preload("res://view/light3d.gd")
 const LAMPS := {"low": 0, "medium": 2, "high": 1} # every so manieth is a real light; none casts a shadow, and the ground has them all baked
 const REACH := 4.6
 
+static var held := -1.0 # seconds the clock of what moves stands at, for pictures
 var materials: Array[ShaderMaterial] = []
 var lights := 0
 var light: Light
 var parts := {} # what can be switched off to see what it costs
 
+var _pours: Array = [] # {node, basis, every, stream, light, sparks}
 var _moving: Array = [] # [node, axis, speed, swing, basis]
 var _theme := {}
 
@@ -22,6 +24,8 @@ func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> 
 	add_child(light)
 	_lamps(b.lamps, map, look)
 	_puffs(b, look)
+	for q in b.pours:
+		_pour(b, q)
 	_sparks(b.sparks + look.get("sparks", []).map(func(q: Array) -> Array: return [Vector3(q[0], q[2], q[1])] + q.slice(3)))
 	if not look.has("water"):
 		_mist(map, look)
@@ -42,7 +46,18 @@ func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> 
 
 
 func _process(_delta: float) -> void:
-	var t := Time.get_ticks_msec() / 1000.0
+	var t := Time.get_ticks_msec() / 1000.0 if held < 0.0 else held
+	for q: Dictionary in _pours:
+		var s: float = fmod(t + q.every * 0.45, q.every) / q.every # up to a third it hangs still, then tips, flows and comes back
+		var tip := smoothstep(0.34, 0.48, s) * smoothstep(1.0, 0.86, s)
+		var flow := smoothstep(0.44, 0.50, s) * smoothstep(0.88, 0.80, s)
+		q.node.basis = q.basis * Basis(Vector3.BACK, deg_to_rad(-72.0 * tip))
+		q.stream.set_shader_parameter("flow", flow)
+		q.stream.set_shader_parameter("ends", smoothstep(0.76, 0.86, s))
+		if q.sparks != null:
+			q.sparks.set_shader_parameter("gain", flow)
+		if q.light != null:
+			q.light.light_energy = 1.2 + 5.0 * flow * (0.9 + 0.1 * sin(t * 13.0))
 	for q: Array in _moving:
 		if q[6]: # stops a while at either end
 			q[0].position = q[5] + q[1] * smoothstep(-0.75, 0.75, sin(t * q[2] + q[7])) * 2.0 - q[1]
@@ -58,7 +73,7 @@ func _part(name: String, n: Node3D) -> void:
 	parts[name].append(n)
 
 
-func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
+func _lamp(p: Vector3, c: Color, power: float, reach: float) -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.light_color = c
 	o.light_energy = power
@@ -73,6 +88,7 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	_part("lamps", o)
 	add_child(o)
 	lights += 1
+	return o
 
 
 func _lamps(all: Array[Vector3], map: Dictionary, look: Dictionary) -> void:
@@ -132,9 +148,40 @@ func _puffs(b: Builder, look: Dictionary) -> void:
 	add_child(m)
 
 
-func _sparks(from: Array) -> void:
-	if from.is_empty() or Light.Quality.level == "low":
+## A ladle that tips on a slow clock, what runs out of it, sparks and light where it lands.
+func _pour(b: Builder, q: Dictionary) -> void:
+	if not Kit.has(q.piece):
 		return
+	var m := MeshInstance3D.new()
+	m.mesh = Kit.mesh(q.piece)
+	m.material_override = b.material(q.piece.get_base_dir())
+	m.transform = q.at
+	add_child(m)
+	var box := BoxMesh.new()
+	var tall: float = q.lip.y - q.floor
+	box.size = Vector3(0.34, tall, 0.26)
+	var run := MeshInstance3D.new()
+	run.mesh = box
+	run.position = Vector3(q.lip.x, q.floor + tall / 2.0, q.lip.z)
+	run.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://view/shaders3d/hd_stream.gdshader")
+	mat.set_shader_parameter("tall", tall)
+	mat.set_shader_parameter("grain", Kit.texture("ground_dirt"))
+	run.material_override = mat
+	materials.append(mat)
+	add_child(run)
+	var at := Vector3(q.lip.x, q.floor, q.lip.z)
+	var shine: OmniLight3D = null
+	if Light.Quality.level != "low":
+		shine = _lamp(at + Vector3(0, 1.0, 0.8), Color("ff7a2c"), 1.2, 8.0)
+		shine.light_cull_mask = 3 # the land too, as it swells
+	_pours.append({"node": m, "basis": q.at.basis, "every": q.every, "stream": mat, "light": shine, "sparks": _sparks([[at, 1.0, 1.7, 0.62], [at, 0.6, 1.1, 0.47], [at, 1.3, 1.2, 0.81]])})
+
+
+func _sparks(from: Array) -> ShaderMaterial:
+	if from.is_empty() or Light.Quality.level == "low":
+		return null
 	var each := 14
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -155,6 +202,7 @@ func _sparks(from: Array) -> void:
 	materials.append(mat)
 	_part("sparks", m)
 	add_child(m)
+	return mat
 
 
 func _mist(map: Dictionary, look: Dictionary) -> void:
