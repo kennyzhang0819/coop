@@ -81,7 +81,7 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 | the chasm | pipes across it, chimneys, furnace mouths and slag in the mist; two road bridges and a catwalk |
 | slag heap, wreck, north works | glowing cracks; a derailed train; halls, tanks and pipes along the edge |
 
-Thirteen kinds of wall, seven of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
+Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
 
 What still gives it away, worst first: large roofs and pipes are plain near by; the slag heap is a pile of boxes; rock has only five kinds of cliff; crumbled spots in the earth repeat every 6 m; nothing sparks, drips or pours.
 
