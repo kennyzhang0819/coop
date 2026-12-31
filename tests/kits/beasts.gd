@@ -425,6 +425,7 @@ func t_mosquito() -> void:
 	eq(cast(m, "abduct", foe("tank_train", 6, 6)), "Not a target for that", "no trains")
 	var g := foe("slinger", 6, -6, false)
 	var tower := foe("blight_spine", 9, -6, false)
+	tell(g, {"t": "hold"})
 	m.energy = 200.0
 	eq(cast(m, "murk", MID + Vector2(7, -6)), "", "blinds")
 	run(3)

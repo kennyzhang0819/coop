@@ -9,6 +9,7 @@ var cap := 0
 var at := 0 # next to write
 var held := false
 var mat: ShaderMaterial
+var ever := 0 # how many were put in since the start
 var ends := 0.0 # when the last of a ring is over
 var dropped := 0 # held things that found no room
 
@@ -44,6 +45,7 @@ func put(t: Transform3D, more: Color, tint: Color) -> void:
 	multimesh.set_instance_custom_data(at, more)
 	multimesh.set_instance_color(at, tint)
 	at += 1
+	ever += 1
 	if not held:
 		ends = maxf(ends, more.r + more.g)
 		if at > multimesh.visible_instance_count:

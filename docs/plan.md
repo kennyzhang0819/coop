@@ -28,17 +28,10 @@ Smooth units on rough, detailed land clash, so one style has to cover both. Unit
 
 Milestone: one person builds a base and an army and gives orders, with mouse and keys as in StarCraft II.
 
-<<<<<<< HEAD
-- [ ] Selecting: click, box, double click, control groups, Shift to queue
-- [ ] HUD: minimap, selection, command card, resources, errors, top bar
-- [ ] Placing buildings and aiming abilities
-- [x] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground ([effects.md](effects.md))
-=======
 - [x] Selecting: click, box, double click, control groups, Shift to queue ([controls.md](controls.md))
 - [x] HUD: minimap, selection, command card, resources, errors, top bar
 - [x] Placing buildings and aiming abilities
-- [ ] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground
->>>>>>> origin/main
+- [x] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground ([effects.md](effects.md))
 
 ## Stage 2: Every unit right
 
@@ -47,7 +40,7 @@ Milestone: a test per ability. Side by side, one agent per faction.
 - [x] Humans (16), Beasts (15), Plants (18): abilities, forms, upgrades, and numbers held against the originals ([units.md](units.md), `tests/kits/`)
 - [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction): Humans, Beasts and Plants done
 - [x] The three commanders' rules, powers and the hero
-- [ ] Speed: 300 units within a tick's budget
+- [ ] Speed: 300 units and two bases at 4 ms a tick ([speed.md](speed.md)): 4.8 from 32, and beside the drawing; to be measured on the MacBook
 
 ## Gate: the owner verifies (now)
 

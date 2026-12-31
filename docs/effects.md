@@ -12,7 +12,7 @@ Everything a fight shows, in 3D. Pictures: [images/fx](images/fx), above all `ba
 | `view/bars3d.gd`, `view/moss3d.gd` | bars; moss |
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
 
-The board calls `fx.take(world)` once after each step and `fx.show_all(...)` once a frame, after `units.show_all`.
+The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md](speed.md)) and `fx.show_all(...)` once a frame, after `units.show_all`.
 
 ## Switches
 

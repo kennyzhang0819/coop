@@ -122,7 +122,7 @@ func clear() -> void:
 
 ## Grows with whatever is drawn.
 func put_in() -> int:
-	return board.fx.puffs.at + board.fx.streaks.at + board.fx.marks.at + board.fx.streaks_now.at + board.fx.puffs_now.at
+	return board.fx.puffs.ever + board.fx.streaks.ever + board.fx.marks.ever + board.fx.streaks_now.ever + board.fx.puffs_now.ever
 
 
 func kinds() -> void:

@@ -41,6 +41,8 @@ func eq(a: Variant, b: Variant, what: String, slack := 0.01) -> void:
 
 
 func run(seconds: float) -> void:
+	for u in w.units: # tests change what a unit's data say
+		w._facts(u)
 	for i in roundi(seconds * 20.0):
 		w.step()
 		heard.append_array(w.events)

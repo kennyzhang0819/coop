@@ -132,6 +132,7 @@ func t_mirage() -> void:
 	var t := foe("brute", 6)
 	run(3)
 	w.kill(a, null)
+	run(0.5) # what it shot still lands
 	t.hp = 275.0
 	run(2)
 	eq(t.hp, 275.0, "do no damage")
