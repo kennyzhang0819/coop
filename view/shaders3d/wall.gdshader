@@ -40,5 +40,5 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(lit, 0.0)).xyz);
 	ALBEDO = fogged(a, at.xz);
 	ROUGHNESS = 0.92;
-	SPECULAR = 0.15;
+	SPECULAR = 0.15 * fog_at(at.xz).r;
 }

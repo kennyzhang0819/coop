@@ -25,7 +25,8 @@ var units: Array[Unit] = []
 var by_id := {}
 var next_id := 1
 var players: Array = []
-var events: Array = [] # of this tick, for the view
+var events: Array = [] # of this tick and of the commands before it, for the view
+var _told := 0 # how many of them were there when the last tick ended
 var zones: Array = []
 var shots: Array = []
 var difficulty := "normal"
@@ -170,13 +171,14 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.id = next_id
 	next_id += 1
 	u.owner = owner
-	u.team = players[owner].team if owner < players.size() else 1
+	u.team = players[owner].team if owner < players.size() else 2 # 2: neutral, nobody's foe
 	u.pos = at
 	u.was = at
 	u.home = at
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
 	_wear(u, kind)
+	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
 	if u.team == 1 and not u.d.has("resource"):
 		u.hp_max *= diff.get("hp", 1.0)
@@ -229,7 +231,7 @@ func _bucket(p: Vector2) -> int:
 
 
 func _put(u: Unit) -> void:
-	if not u.d.has("resource") and u.inside == 0:
+	if not u.d.has("resource") and u.inside == 0 and u.team < 2:
 		_buckets[u.team][_bucket(u.pos)].append(u)
 
 
@@ -318,7 +320,7 @@ func _detect() -> void:
 			continue
 		for o in near(u.pos, 14.0, 1 - u.team):
 			var reach: float = o.d.get("detector", 0.0)
-			if reach > 0.0 and o.built >= 1.0 and not o.stunned and o.pos.distance_to(u.pos) <= reach + u.r:
+			if reach > 0.0 and o.built >= 1.0 and not o.stunned and o.powered and not o.mirage and o.pos.distance_to(u.pos) <= reach + u.r:
 				u.seen = true
 				break
 		if not u.seen:
@@ -353,7 +355,7 @@ func _grounds() -> void:
 	for u in units:
 		if u.built < 1.0:
 			continue
-		if u.d.has("power"):
+		if u.d.has("power") and not u.mirage:
 			fields.append([u.pos, float(u.d.power), u.owner])
 		if u.d.has("creepr"):
 			moss.append([u.pos, minf(u.d.creepr, u.r + 1.0 + (tick - u.born) * DT * 0.35)])
