@@ -14,6 +14,11 @@ func high() -> float:
 	return get_viewport().get_visible_rect().size.y if is_inside_tree() else 900.0
 
 
+## Pixels a texel has at the usual zoom.
+static func texel_of(h: float) -> float:
+	return maxf(1.0, roundf(h * T / FULL))
+
+
 ## Pixels a texel is wide in the middle of the picture.
 func texel() -> float:
 	return high() * T / (2.0 * dist * tan(deg_to_rad(lens / 2.0)))
@@ -27,8 +32,7 @@ func set_zoom(z: float) -> void:
 
 
 func nearest() -> void:
-	var z := high() * T / FULL
-	set_zoom(maxf(1.0, roundf(z)) if whole else z)
+	set_zoom(texel_of(high()) if whole else high() * T / FULL)
 	dist = want
 
 
