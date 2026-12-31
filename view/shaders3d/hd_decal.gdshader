@@ -18,7 +18,7 @@ void fragment() {
 	vec2 uv = (cell + clamp(UV, 0.006, 0.994)) / 4.0;
 	vec4 c = texture(skin, uv);
 	vec2 n = texture(bump, uv).rg * 2.0 - 1.0;
-	NORMAL = normalize(NORMAL + (TANGENT * n.x + BINORMAL * n.y) * 0.8);
+	NORMAL = normalize(NORMAL + (TANGENT * n.x - BINORMAL * n.y) * 0.8);
 	ALBEDO = fogged(c.rgb * 0.82, at.xz);
 	ALPHA = c.a * which.y;
 	ROUGHNESS = 0.85;

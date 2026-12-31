@@ -13,6 +13,7 @@ var placed: Array[Dictionary] = [] # {set, piece, at}, for tests
 var lamps: Array[Vector3] = [] # tops of posts that are lit
 var moving: Array[Dictionary] = [] # what turns or swings: {piece, at, axis, speed, swing}
 var smokes: Array = [] # [place, size(, colour, rise)]
+var sparks: Array = [] # [place, how high, how wide, seconds]
 var _groups := {}
 
 var theme := {}
@@ -120,6 +121,9 @@ func _slim(piece: String, at: Transform3D, tint: Color) -> bool:
 				break
 		if not over:
 			put(piece, here, tint)
+			var acts: Dictionary = theme.get("acts", {}).get(piece, {})
+			if acts.has("sparks"):
+				sparks.append([here * Vector3(acts.sparks[0], acts.sparks[1], acts.sparks[2])] + acts.sparks.slice(3))
 			return true
 	return false
 
@@ -457,6 +461,8 @@ func _stand(q: Dictionary, at: Transform3D) -> void:
 	if acts.has("slides"): # {parts: [[piece, place], ...], way: [x, y, z] in metres either side, speed}
 		for s: Array in acts.slides.parts:
 			moving.append({"piece": s[0], "at": here * Transform3D(Basis(), _v3(s[1])), "axis": here.basis * _v3(acts.slides.way), "speed": float(acts.slides.get("speed", 0.2)), "slide": true, "swing": 0.0, "phase": at.origin.x})
+	if acts.has("sparks"): # [x, up, z, how high, how wide, seconds from burst to burst]
+		sparks.append([here * Vector3(acts.sparks[0], acts.sparks[1], acts.sparks[2])] + acts.sparks.slice(3))
 	if acts.has("smoke"): # [x, up, z, size(, colour, rise)]
 		var s: Array = acts.smoke
 		smokes.append([here * Vector3(s[0], s[1], s[2]), float(s[3]) * here.basis.get_scale().x] + s.slice(4))
