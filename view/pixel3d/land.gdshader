@@ -15,6 +15,10 @@ uniform float wet = -999.0; // height of the water
 varying vec3 at;
 varying flat vec4 kind; // high ground, rock, wall, looks sideways
 varying float shade;
+varying float dots;
+uniform sampler2D baked : source_color, filter_nearest, repeat_disable; // the tops as `top` makes them, a pixel a texel
+uniform vec2 baked_from; // the texel of its corner
+uniform float baked_sin = 0.0; // for which angle; 0: there is none
 varying vec2 down; // metres under the edge above, metres over the foot
 
 void vertex() {
@@ -139,6 +143,16 @@ vec3 wall(vec2 q, float under, float over) {
 	return c;
 }
 
+// What lies, out of the picture. A texel whose middle is on another block takes its neighbour's colour.
+vec3 kept(vec2 q) {
+	vec2 size = vec2(T, T / pix_sin);
+	float h = high(at.xz);
+	for (int i = 0; i < 3 && abs(high((q + 0.5) * size) - h) > 0.2; i++) {
+		q += i == 0 ? vec2(0.0, (q.y + 0.5) * size.y > at.z ? -1.0 : 1.0) : (i == 1 ? vec2((q.x + 0.5) * size.x > at.x ? -1.0 : 1.0, 0.0) : vec2(0.0));
+	}
+	return texelFetch(baked, ivec2(q - baked_from), 0).rgb;
+}
+
 void fragment() {
 	bool stands = kind.z > 0.5;
 	vec2 size = stands ? vec2(T, T / pix_cos) : vec2(T, T / pix_sin);
@@ -146,11 +160,13 @@ void fragment() {
 	vec2 u = p / size, first, share;
 	texels(u, fwidth(u), first, share);
 	vec3 c = vec3(0.0);
+	bool known = !stands && abs(baked_sin - pix_sin) < 0.0001;
+	dots = dither(floor(u));
 	for (int i = 0; i < 4; i++) {
 		vec2 o = vec2(float(i & 1), float(i >> 1));
 		float w = mix(1.0 - share.x, share.x, o.x) * mix(1.0 - share.y, share.y, o.y);
 		if (w > 0.01) {
-			c += w * (stands ? wall(first + o, down.x, down.y) : top(first + o));
+			c += w * (stands ? wall(first + o, down.x, down.y) : (known ? kept(first + o) : top(first + o)));
 		}
 	}
 	vec2 mid = (floor(u) + 0.5) * size;
@@ -171,7 +187,7 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		a *= shade;
 	} else {
-		a = steps(a, 7.0);
+		a = floor(a * 6.0 + dots) / 6.0;
 		d = d * 0.6 + 0.4;
 	}
 	DIFFUSE_LIGHT += d * a * LIGHT_COLOR / PI;
