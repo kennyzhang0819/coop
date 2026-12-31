@@ -28,8 +28,6 @@
   {"piece": "lots/rack_end", "at": [71.0, 148.9], "turn": 180},
   {"piece": "steel/pour_stand", "at": [80.2, 140.0]},
   {"piece": "lots/flat_slabs", "at": [62.0, 136.6], "turn": 4},
-  {"piece": "lots/ingots", "at": [80.6, 136.4], "turn": 8},
-  {"piece": "lots/ingots", "at": [78.6, 136.2], "turn": -4},
   {"piece": "lots/floodlight", "at": [58.8, 134.8]},
   {"piece": "lots/floodlight", "at": [82.2, 134.8]},
   {"piece": "lots/coal", "at": [60.0, 149.4]},
