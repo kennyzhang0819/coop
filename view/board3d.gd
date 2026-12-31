@@ -1,6 +1,7 @@
 extends Node3D
 ## The same bare viewer as board.gd, in 3D. godot --path . res://scenes/main3d.tscn -- map=nights
-## F1 F2 F3 change the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
+## F1 F2 F3 change the map, F4 takes the fog away, F5 shows what a frame costs. stress=200 is a battle
+## that never ends. See docs/3d.md.
 
 const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
@@ -8,6 +9,7 @@ const Terrain := preload("res://view/terrain3d.gd")
 const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
+const Stress := preload("res://view/stress.gd")
 const Looks := preload("res://view/looks3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
@@ -24,6 +26,7 @@ var reveal := false
 var land: Node3D
 var fogged: Array[ShaderMaterial] = []
 var cost := Label.new()
+var stress: Stress
 
 var _fog: Array[ImageTexture] = []
 var _fog_at := 0.0
@@ -40,6 +43,10 @@ func _ready() -> void:
 	cost.visible = false
 	add_child(cost)
 	open(name_of)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("stress="):
+			stress = Stress.new(self, int(a.substr(7)))
+			add_child(stress)
 
 
 func open(name: String) -> void:
@@ -88,6 +95,8 @@ func open(name: String) -> void:
 	_set_fog()
 	cam.ground = ground
 	cam.look_at_place(look.pads[0])
+	if stress != null:
+		stress.begin()
 
 
 func ground_width() -> int:
@@ -190,15 +199,21 @@ func look_now() -> void:
 
 func _process(delta: float) -> void:
 	due = minf(due + delta, 0.25)
+	var t0 := Time.get_ticks_usec()
+	var ticks := 0
 	while due >= World.DT:
 		due -= World.DT
 		world.step()
+		ticks += 1
+	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
 	units.show_all(world, due / World.DT, reveal, delta)
+	if stress != null:
+		stress.note(delta, (t1 - t0) / 1000.0, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:
 		var v := get_viewport().get_viewport_rid()
 		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), draws(v), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]

@@ -11,10 +11,11 @@ Goal: as close to StarCraft II co-op as agents can get, with our own names and l
 
 Written but only run, not checked one by one: each ability's effect, the powers, cloaking, cargo, upgrades. Stage 2 does that.
 
-## Trial: 2D or 3D (docs/3d.md)
+## Trial: 2D or 3D
 
-- [x] The three maps in 3D with the sim running on them (`scenes/main3d.tscn`)
-- [ ] Decide
+- [x] The three maps in 3D with the sim running on them ([3d.md](3d.md))
+- [x] Nine units and three halls as 3D models, by script ([models.md](models.md))
+- [ ] The owner decides
 
 ## Stage 1: Playable sandbox
 
