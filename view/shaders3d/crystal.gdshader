@@ -19,5 +19,5 @@ void fragment() {
 	ALBEDO = fogged(c * 0.8, at.xz);
 	EMISSION = fogged(mix(deep_col, light_col, up * 0.4 + rim) * (0.22 + rim * 0.45 + glint * 0.35), at.xz);
 	ROUGHNESS = 0.18;
-	SPECULAR = 0.7;
+	SPECULAR = 0.6 * fog_at(at.xz).r;
 }

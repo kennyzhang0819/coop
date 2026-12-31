@@ -40,6 +40,9 @@ func build(skin: Texture2DArray, bump: Texture2DArray, wall: Texture2D, wall_bum
 	over.set_shader_parameter("splat_size", Vector2(ground.w, ground.h) * Ground.STEP)
 	over.set_shader_parameter("tint_low", look.tint_low)
 	over.set_shader_parameter("tint_high", look.tint_high)
+	over.set_shader_parameter("relief", look.relief)
+	over.set_shader_parameter("drift", look.drift)
+	over.set_shader_parameter("swell", look.get("swell", 0.5))
 	over.set_shader_parameter("slabs", look.get("slabs", 0.0))
 	over.set_shader_parameter("gloss", look.get("gloss", 0.1))
 	var face := ShaderMaterial.new()
@@ -406,6 +409,8 @@ func _paint() -> void:
 		patch = maxf(patch, worn[i])
 		if g.open[i] <= 0.0: # ramps are paved where they climb
 			pad = maxf(pad, 0.66 * smoothstep(0.06, 0.3, g.walk[i]) * (1.0 - smoothstep(Ground.HIGH - 0.12, Ground.HIGH - 0.02, g.walk[i])))
+		if g.open[i] <= 0.0: # what is left of older paving
+			pad = maxf(pad, 0.62 * smoothstep(0.3, 0.55, noise.get_noise_2d(p.x * 1.7 + 500.0, p.y * 1.7)))
 		var on := 0
 		var shade := 0.0
 		if g.rim[i] > 0.0:

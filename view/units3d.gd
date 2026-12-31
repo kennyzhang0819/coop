@@ -168,13 +168,18 @@ func _dress(node: Node, owner: int) -> void:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var was := m.mesh.surface_get_material(i)
-			if was is BaseMaterial3D and was.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+			if was is BaseMaterial3D:
 				var team: bool = was.resource_name.begins_with("team")
+				var glows: bool = was.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
 				var key := "%d|%d|%.2f" % [was.get_instance_id(), owner if team else -1, tone]
 				if not _paints.has(key):
 					var mine: BaseMaterial3D = was.duplicate()
-					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(tone, tone, tone)
+					var bright := 1.9 if glows else tone # above 1 it blooms
+					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(bright, bright, bright)
 					mine.vertex_color_is_srgb = true
+					if not glows:
+						mine.roughness = 0.7
+						mine.metallic_specular = 0.35
 					_paints[key] = mine
 				m.set_surface_override_material(i, _paints[key])
 

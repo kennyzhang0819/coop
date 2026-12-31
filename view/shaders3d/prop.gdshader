@@ -25,7 +25,7 @@ void fragment() {
 		NORMAL = -NORMAL;
 	}
 	ALBEDO = fogged(c, at.xz);
-	EMISSION = ALBEDO * (1.0 - COLOR.a) * 3.0;
+	EMISSION = ALBEDO * (1.0 - COLOR.a) * 2.2;
 	ROUGHNESS = rough;
-	SPECULAR = shine;
+	SPECULAR = shine * fog_at(at.xz).r;
 }

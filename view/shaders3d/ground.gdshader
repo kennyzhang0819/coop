@@ -10,6 +10,9 @@ uniform vec2 splat_from;
 uniform vec2 splat_size;
 uniform vec3 tint_low = vec3(1.0);
 uniform vec3 tint_high = vec3(1.0);
+uniform sampler2D relief : filter_linear_mipmap, repeat_enable; // broad swells, only in the light
+uniform float swell = 0.5;
+uniform vec3 drift = vec3(1.0); // how the ground's colour wanders
 uniform float gloss = 0.1;
 uniform float slabs = 0.0; // pads are square slabs, this many to a metre: each is there or not
 
@@ -48,6 +51,8 @@ void fragment() {
 	c = mix(c, c2.rgb, w2);
 	c = mix(c, c3.rgb, w3);
 	c = mix(c, c4.rgb, w4);
+	vec3 r1 = texture(relief, p / 47.0).rgb, r2 = texture(relief, p.yx / 17.0).rgb;
+	c *= mix(vec3(1.0), drift, smoothstep(0.35, 0.65, texture(skin, vec3(p / 97.0 + 0.2, 4.0)).a + (r1.r - 0.5) * 0.7));
 	c *= 0.72 + broad * 0.56;
 	c *= 1.0 - s.b * 0.62;
 	vec2 n = mix(texture(bump, vec3(uv, 0.0)).rg, texture(bump, vec3(uv.yx * 0.93, 1.0)).gr, hi) * 2.0 - 1.0;
@@ -55,10 +60,13 @@ void fragment() {
 	n = mix(n, texture(bump, vec3(p / 8.0, 3.0)).rg * 2.0 - 1.0, w3);
 	n = mix(n, texture(bump, vec3(uv * 0.8, 4.0)).rg * 2.0 - 1.0, w4);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	c *= 1.0 - 0.75 * length(up.xz) * (1.0 - kind.y); // slopes read as slopes
+	float slope = length(up.xz);
+	vec2 wave = (r1.rg + r2.gr * 0.7 - 0.85) * swell * (1.0 - w3 * 0.7) * (1.0 - s.a);
+	up = normalize(up + vec3(wave.x, 0.0, -wave.y));
+	c *= 1.0 - 0.75 * slope * (1.0 - kind.y); // slopes read as slopes
 	up = normalize(up + vec3(n.x, 0.0, -n.y) * 1.15);
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	ALBEDO = fogged(c, p);
 	ROUGHNESS = mix(0.95, 0.5, w3 * gloss * 4.0);
-	SPECULAR = mix(0.12, 0.5, w3 * gloss * 4.0) * fog_at(p).r;
+	SPECULAR = mix(0.15, 0.5, w3 * gloss * 4.0) * fog_at(p).r;
 }
