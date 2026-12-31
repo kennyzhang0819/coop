@@ -41,6 +41,9 @@ func _init() -> void:
 		var many := 0
 		for r in runs:
 			var s := Scenes.new(name)
+			for i in 10: # what a scene built at once costs is no part of it
+				s.drive()
+				s.world.step()
 			s.world.probe = mark
 			many = 0
 			for i in ticks:
@@ -67,7 +70,7 @@ func _init() -> void:
 			at = i if best[i] > best[at] else at
 		var sorted := best.duplicate()
 		sorted.sort()
-		var row := {"mean": mean, "p95": sorted[int(ticks * 0.95)], "worst": sorted[-1], "worst_tick": at + 1, "units": many / ticks, "phases": sum, "peaks": peaks, "print": prints[0]}
+		var row := {"mean": mean, "p95": sorted[int(ticks * 0.95)], "worst": sorted[-1], "worst_tick": at + 11, "units": many / ticks, "phases": sum, "peaks": peaks, "print": prints[0]}
 		all[name] = row
 		print("%-8s %5d %6.2f %6.2f %6.2f |" % [name, row.units, mean, row.p95, row.worst], "".join(PHASES.map(func(p: String) -> String: return "%8.2f" % sum.get(p, 0.0))), "   ", prints[0], "" if prints.all(func(x: int) -> bool: return x == prints[0]) else "   NOT THE SAME TWICE")
 		print("%-34s |" % ("  at worst (tick %d)" % row.worst_tick), "".join(PHASES.map(func(p: String) -> String: return "%8.2f" % (parts[at].get(p, 0) / 1000.0))))

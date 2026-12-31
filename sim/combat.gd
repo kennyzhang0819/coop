@@ -126,7 +126,8 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 		t = null
 		u.tgt = 0
 	if t == null or tick >= u.next_look:
-		u.next_look = tick + (STRIDE if t == null else STRIDE * 3)
+		# who looks further than it shoots has time
+		u.next_look = tick + (STRIDE * 4 if t != null else STRIDE * 2 if chase >= 3.0 else STRIDE)
 		if t == null or t.structure or gap(u, t) > 1.5:
 			var far := 0.0
 			for r in u.reach:

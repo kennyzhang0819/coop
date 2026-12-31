@@ -1,8 +1,8 @@
 extends "res://sim/state.gd"
 ## Walking and flying, and making room. Who walks thinks every STRIDE ticks and goes straight on in between (docs/speed.md).
 
-const STRIDE := 4 # a power of two
-const EFFORT := 1600 # what may be spent on finding ways in one tick, in steps of clear_way
+const STRIDE := 4 # a power of two; 5 or 6 gain nothing worth having
+const EFFORT := 2600 # what may be spent on finding ways in one tick, in steps of clear_way
 const SEARCH := 8.0 # what a search costs of it for each cell of the distance
 const LANES := 3.0 # how far apart they pass a corner
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
@@ -176,13 +176,6 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	if _effort <= 0:
 		return false
 	var at := u.pos
-	if clear_way(at, dest):
-		u.path = PackedVector2Array([dest])
-		u.path_i = 0
-		u.path_to = dest
-		return true
-	if _effort <= 0:
-		return false
 	var goal := dest
 	if not u.orders.is_empty() and u.orders[0].has("g") and u.orders[0].get("p") == dest:
 		goal = u.orders[0].g
@@ -192,10 +185,18 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	var end := int(goal.x) + int(goal.y) * size.x
 	var mine := (int(at.x) + int(at.y) * size.x + 65536) * 1048576 + end
 	var key := mine if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096) * 1048576 + end
+	var crooked: bool = _routes.has(key) and _routes[key].size() > 4
+	if not (crooked and at.distance_squared_to(dest) > 144.0) and clear_way(at, dest):
+		u.path = PackedVector2Array([dest])
+		u.path_i = 0
+		u.path_to = dest
+		return true
+	if _effort <= 0:
+		return false
 	var route := _route(key, at, goal)
 	var n := route.size() / 2
-	var from := mini(2, n - 1)
-	while from > 0 and not clear_way(at, route[from * 2]):
+	var from := mini(1, n - 1)
+	while from > 0 and not clear_way(at, route[from * 2], 8.0):
 		from -= 1
 	if from == 0 and n > 1 and not clear_way(at, route[0]):
 		if _effort <= 0:
@@ -210,8 +211,8 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	if n > 0:
 		var tail := path[-1]
 		if tail.distance_squared_to(dest) > 0.0001:
-			if goal != dest and clear_way(tail, dest):
-				if path.size() > 1 and clear_way(path[-2], dest):
+			if goal != dest and tail == goal: # _slots saw to it that one can walk there from the middle
+				if path.size() > 1 and path[-2].distance_squared_to(dest) < 144.0 and clear_way(path[-2], dest):
 					path[-1] = dest
 				else:
 					path.append(dest)
@@ -237,9 +238,14 @@ func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
 		pts.append(raw[0])
 		var i := 0
 		while i < n - 1:
-			var j := i + 1
-			while j < n - 1 and clear_way(raw[i], raw[j + 1]):
-				j += 1
+			var j := i + 1 # the furthest one can see from here, more or less
+			var over := mini(n, i + 40)
+			while over - j > 1:
+				var k := (j + over) / 2
+				if clear_way(raw[i], raw[k]):
+					j = k
+				else:
+					over = k
 			pts.append(raw[j])
 			i = j
 	if n > 0 and Vector2i(raw[-1].floor()) == Vector2i(goal.floor()):
