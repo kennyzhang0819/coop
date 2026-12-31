@@ -28,10 +28,10 @@ void fragment() {
 	// what lies on the ground above lies on the ledges too
 	float layer = kind.a > 0.5 ? 4.0 : (kind.b > 0.5 ? 1.0 : 0.0);
 	vec4 cap = texture(caps, vec3(at.xz / 7.0, layer));
-	float on = smoothstep(0.45, 0.7, up.y * 0.75 + kind.g * 0.55 + (cap.a - c.a) * 0.3);
+	float on = smoothstep(0.55, 0.85, up.y * mix(0.4, 0.72, kind.a) + kind.g * 0.6 + (cap.a - c.a) * 0.3);
 	a = mix(a, cap.rgb, on);
 	a *= mix(0.42, 1.0, smoothstep(0.0, 1.0, kind.r)); // the foot stands in shade
-	a *= 1.0 + 0.35 * smoothstep(0.3, 0.9, kind.g) * (1.0 - on * 0.6);
+	a *= 1.0 + mix(0.45, 0.12, kind.a) * smoothstep(0.25, 0.8, up.y) * smoothstep(0.02, 0.2, kind.g) * (1.0 - on); // a worn lip
 	a = mix(a, void_col, sinks * smoothstep(-0.8, deep * 0.8, at.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(lit, 0.0)).xyz);
 	ALBEDO = fogged(a, at.xz);

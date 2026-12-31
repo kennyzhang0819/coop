@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## Prints what each frame costs. A distance of 0 is the game's own.
 
@@ -10,10 +10,21 @@ func _init() -> void:
 	root.add_child(board)
 	await process_frame
 	print("%s: built in %d ms, land %d triangles, cliffs %d m, %d props" % [board.name_of, Time.get_ticks_msec() - t0, board.terrain.tris, board.terrain.cliffs, board.scenery.count])
+	RenderingServer.render_loop_enabled = false
 	for a in args:
+		if a.begins_with("army="): # some of everybody, and a few enemies to the right
+			var at := Vector2(float(a.substr(5).split(",")[0]), float(a.split(",")[1]))
+			var i := 0
+			for k: String in ["howitzer", "howitzer", "thunderer", "archer", "archer", "archer", "archer", "sapper", "sapper", "raider", "buggy", "ambulance", "ironbark", "thornblade", "thornblade", "cruiser", "rhino", "wolf", "wolf", "wolf"]:
+				board.world.spawn(k, i % 5 / 4, board.world.near_free(at + Vector2(i % 5, i / 5) * 1.9))
+				i += 1
+			for k: String in ["hulk", "brute", "brute", "shambler", "shambler", "shambler", "shambler", "slinger", "slinger", "runner"]:
+				board.world.spawn(k, 2, board.world.near_free(at + Vector2(14 + i % 3 * 1.6, (i - 20) / 3 * 1.8)))
+				i += 1
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
 				board.world.step()
+	RenderingServer.render_loop_enabled = true
 	board.set_process_unhandled_input(false)
 	for a in args:
 		if not ".png:" in a:

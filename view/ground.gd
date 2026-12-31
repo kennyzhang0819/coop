@@ -217,7 +217,7 @@ func _build(look: Dictionary) -> void:
 		for i in n:
 			var p := place(i)
 			var v := _noise.get_noise_2d(p.x + s * 50.0, p.y)
-			f[i] = clampf(minf(open[i] - need, maxf(dl[i], du[i]) - 2.6 - need * 0.4) + v * [0.5, 2.0, 3.0][s], -3.0, 6.0)
+			f[i] = clampf(minf(open[i] - need, maxf(dl[i], du[i]) - 2.6 - need * 0.4) + v * [0.6, 5.0, 8.0][s], -3.0, 6.0)
 			if s > 0:
 				f[i] = minf(f[i], rim[i] - 1.5)
 		f = _blur(f, 2)

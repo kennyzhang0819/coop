@@ -11,6 +11,7 @@ uniform vec2 splat_size;
 uniform vec3 tint_low = vec3(1.0);
 uniform vec3 tint_high = vec3(1.0);
 uniform float gloss = 0.1;
+uniform float slabs = 0.0; // pads are square slabs, this many to a metre: each is there or not
 
 varying vec3 at;
 varying vec2 kind; // high ground, rock
@@ -36,7 +37,13 @@ void fragment() {
 	// each layer fills the hollows of the one below first
 	float w4 = smoothstep(0.42, 0.62, rubble + (c4.a - 0.5) * 0.5);
 	float w2 = smoothstep(0.4, 0.62, s.r + (c2.a - mix(c0.a, c1.a, hi)) * 0.45 + (broad - 0.5) * 0.5) * (1.0 - w4);
-	float w3 = smoothstep(0.42, 0.55, s.g + (c3.a - 0.55) * 0.35 + (broad - 0.5) * 0.45) * (1.0 - w4);
+	float paved = s.g + (broad - 0.5) * 0.45;
+	if (slabs > 0.0) {
+		vec2 q = floor(p * slabs);
+		float luck = fract(sin(dot(q, vec2(12.99, 78.23))) * 43758.5);
+		paved = textureLod(splat, ((q + 0.5) / slabs - splat_from) / splat_size, 0.0).g + (luck - 0.5) * 0.55;
+	}
+	float w3 = smoothstep(0.42, 0.55, paved + (c3.a - 0.55) * 0.35) * (1.0 - w4);
 	vec3 c = mix(c0.rgb * tint_low, c1.rgb * tint_high, hi);
 	c = mix(c, c2.rgb, w2);
 	c = mix(c, c3.rgb, w3);
@@ -48,6 +55,7 @@ void fragment() {
 	n = mix(n, texture(bump, vec3(p / 8.0, 3.0)).rg * 2.0 - 1.0, w3);
 	n = mix(n, texture(bump, vec3(uv * 0.8, 4.0)).rg * 2.0 - 1.0, w4);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	c *= 1.0 - 0.75 * length(up.xz) * (1.0 - kind.y); // slopes read as slopes
 	up = normalize(up + vec3(n.x, 0.0, -n.y) * 1.15);
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	ALBEDO = fogged(c, p);

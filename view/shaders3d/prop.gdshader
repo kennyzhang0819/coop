@@ -19,13 +19,13 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = COLOR.rgb;
-	c = mix(c, c * texture(skin, UV).rgb * 2.6, skinned);
+	vec3 c = pow(COLOR.rgb, vec3(2.2));
+	c = mix(c, c * texture(skin, UV).rgb * 1.5, skinned);
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
 	ALBEDO = fogged(c, at.xz);
-	EMISSION = ALBEDO * (1.0 - COLOR.a) * 2.6;
+	EMISSION = ALBEDO * (1.0 - COLOR.a) * 3.0;
 	ROUGHNESS = rough;
 	SPECULAR = shine;
 }

@@ -25,6 +25,7 @@ var _put := {} # kind, variant and region -> transforms and colours
 var _stone: ShaderMaterial
 var _plain: ShaderMaterial
 var _leaf: ShaderMaterial
+var _pool: ShaderMaterial
 
 
 func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, wall: Texture2D) -> void:
@@ -35,6 +36,7 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, wall: Tex
 	_stone.set_shader_parameter("skin", wall)
 	_stone.set_shader_parameter("skinned", 1.0)
 	_leaf = _material("prop")
+	_pool = _material("pool")
 	_leaf.set_shader_parameter("sway", 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(look.seed)
@@ -79,8 +81,8 @@ func _flush() -> void:
 			mm.set_instance_color(i, all[i][1])
 		var m := MultiMeshInstance3D.new()
 		m.multimesh = mm
-		m.material_override = _stone if k[0] in ["rock", "spire"] else (_leaf if k[0] in LEAFY else _plain)
-		if k[0] in ["tuft", "drytuft"]:
+		m.material_override = _stone if k[0] in ["rock", "spire"] else (_leaf if k[0] in LEAFY else (_pool if k[0] == "pool" else _plain))
+		if k[0] in ["tuft", "drytuft", "pool"]:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(m)
 	_put.clear()
@@ -218,6 +220,7 @@ func _rails(z: float) -> void:
 				if _ground.sample(_ground.open, at) > 0.4 and _layer(at) >= 0:
 					if _layer(at) < Ground.ROCK:
 						put("lamp", at, 1.0, s * PI / 2.0, _ground.height_at(at))
+						put("pool", Vector2(at.x, z + s * 0.6), 4.2, 0.0, 0.16)
 					break
 				at.y += s * 0.25
-		x += 11.0
+		x += 8.0

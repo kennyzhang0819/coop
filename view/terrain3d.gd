@@ -40,6 +40,7 @@ func build(skin: Texture2DArray, bump: Texture2DArray, wall: Texture2D, wall_bum
 	over.set_shader_parameter("splat_size", Vector2(ground.w, ground.h) * Ground.STEP)
 	over.set_shader_parameter("tint_low", look.tint_low)
 	over.set_shader_parameter("tint_high", look.tint_high)
+	over.set_shader_parameter("slabs", look.get("slabs", 0.0))
 	over.set_shader_parameter("gloss", look.get("gloss", 0.1))
 	var face := ShaderMaterial.new()
 	face.shader = load("res://view/shaders3d/wall.gdshader")
@@ -278,24 +279,24 @@ func _face(l: int, line: PackedVector2Array, tops: PackedFloat32Array, feet: Pac
 		var room := maxf(0.0, ground.sample(ground.open, p) - 0.1)
 		var block := int(floorf(p.x * 0.8 + 0.3 * p.y)) * 57 + int(floorf(p.y * 0.8 - 0.3 * p.x))
 		var out := _hash(block, l + 3)
-		var lip := small * (0.10 + 0.16 * out if way == "columns" else (0.22 * absf(ground._noise.get_noise_2d(p.x * 9.0, p.y * 9.0)) + 0.06 if way == "boulders" else 0.07))
+		var lip := small * (0.14 + 0.2 * out if way == "columns" else (0.22 * absf(ground._noise.get_noise_2d(p.x * 9.0, p.y * 9.0)) + 0.12 if way == "boulders" else 0.12))
 		for r in rows:
 			var off := 0.0
 			var h := 0.0
 			var share := 0.0
 			var cap := 0.0
 			if r == 0:
-				off = -0.55
+				off = -0.62
 				h = y - 0.12
 				cap = 1.0
 			elif r == 1:
-				off = -0.26 - 0.1 * out
+				off = -0.34 - 0.12 * out
 				h = y + lip
-				cap = 0.8
+				cap = 0.25
 			elif r == 2:
 				off = -0.02 + 0.12 * out * small
 				h = y + lip * 0.6 - 0.03
-				cap = 0.35
+				cap = 0.15
 			else:
 				share = float(r - 2) / (mids + 1)
 				h = lerpf(y - 0.1 * small, feet[g] - 0.12, pow(share, 0.9))
@@ -370,7 +371,15 @@ func _paint() -> void:
 	noise.seed = int(look.seed) + 9
 	noise.frequency = 0.06
 	var pads: Array = look.pads
-	var worn: Array = look.worn
+	var worn := PackedFloat32Array()
+	worn.resize(n)
+	for q: Vector3 in look.worn:
+		var c := Vector2i(((Vector2(q.x, q.y) + Vector2.ONE * Ground.PAD) / Ground.STEP).round())
+		var r := ceili(q.z / Ground.STEP)
+		for y in range(maxi(0, c.y - r), mini(g.h, c.y + r + 1)):
+			for x in range(maxi(0, c.x - r), mini(g.w, c.x + r + 1)):
+				var i := x + y * g.w
+				worn[i] = maxf(worn[i], 1.0 - smoothstep(q.z * 0.4, q.z, g.place(i).distance_to(Vector2(q.x, q.y))))
 	for i in n:
 		var p := g.place(i)
 		var v := noise.get_noise_2d(p.x, p.y)
@@ -380,10 +389,9 @@ func _paint() -> void:
 			if absf(p.x - q.x) < 9.0 and absf(p.y - q.y) < 9.0:
 				var d := (p - q).abs()
 				pad = maxf(pad, 1.0 - smoothstep(4.6, 6.2, maxf(maxf(d.x, d.y), (d.x + d.y) * 0.72)))
-		for q: Vector3 in worn:
-			patch = maxf(patch, 1.0 - smoothstep(q.z * 0.4, q.z, p.distance_to(Vector2(q.x, q.y))))
-		if g.walk[i] > 0.02 and g.walk[i] < Ground.HIGH - 0.02 and g.open[i] <= 0.0:
-			pad = maxf(pad, 0.62)
+		patch = maxf(patch, worn[i])
+		if g.open[i] <= 0.0: # ramps are paved where they climb
+			pad = maxf(pad, 0.66 * smoothstep(0.06, 0.3, g.walk[i]) * (1.0 - smoothstep(Ground.HIGH - 0.12, Ground.HIGH - 0.02, g.walk[i])))
 		var on := 0
 		var shade := 0.0
 		if g.rim[i] > 0.0:

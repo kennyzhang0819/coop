@@ -107,7 +107,7 @@ func _below(look: Dictionary, name: String) -> void:
 	var m := ShaderMaterial.new()
 	var wet := look.has("water")
 	m.shader = load("res://view/shaders3d/%s.gdshader" % ("water" if wet else "abyss"))
-	m.set_shader_parameter("waves", ImageTexture.create_from_image(_image(name + ("_patch_n" if wet else "_rock"))))
+	m.set_shader_parameter("waves", ImageTexture.create_from_image(_image("water_n" if wet else name + "_rock")))
 	if wet:
 		var n := ground.w * ground.h
 		var b := PackedByteArray()

@@ -91,12 +91,12 @@ def dirt(rng, cols, crack=0.0, stones=0.25, stone="8a8078"):
         lines = np.maximum((1 - (d2 - d1) / 0.07).clip(0, 1), 0.6 * (1 - (c2[1] - c2[0]) / 0.09).clip(0, 1) * (big > 0.45))
         h = h - lines * crack * 0.35 + 0.1 * rng.random(49)[who] * crack
         v = v - lines * crack * 0.6 + (rng.random(49)[who] - 0.5) * 0.18 * crack
-    h, dome = pebbles(rng, h, 26, stones, 0.75)
-    h, d2 = pebbles(rng, h, 60, stones, 0.55)
+    h, dome = pebbles(rng, h, 26, stones * 0.45, 0.7)
+    h, d2 = pebbles(rng, h, 60, stones * 0.6, 0.5)
     rgb = tone(v, cols)
     s = np.array([int(stone[i:i + 2], 16) for i in (0, 2, 4)])
-    m = np.maximum(dome > 0.05, d2 > 0.05)[..., None] * 0.65
-    return rgb * (1 - m) + s * (0.75 + fine[..., None] * 0.5) * m, h.clip(0, 1)
+    m = np.maximum(dome > 0.05, d2 > 0.05)[..., None] * 0.4
+    return rgb * (1 - m) + s * (0.65 + fine[..., None] * 0.45) * m, h.clip(0, 1)
 
 
 def grass(rng, cols, soil, blades=26000, long=15, bare=0.25):
@@ -143,21 +143,21 @@ def plates(rng, cols, dirty, n=4, rust=None):
         q = (slice(y, y + b), slice(x, x + a))
         e = np.minimum(np.minimum(px[q] - x, x + a - 1 - px[q]), np.minimum(py[q] - y, y + b - 1 - py[q]))
         lift = rng.uniform(0.62, 0.78)
-        h[q] = lift * ((e - 1.5) / 5).clip(0, 1)
+        h[q] = lift * ((e - 0.7) / 3).clip(0, 1)
         v[q] = rng.uniform(0.3, 0.75)
-        if min(a, b) > 60:
-            inner = (e > 11) & (e < 14)
+        if min(a, b) > 50:
+            inner = (e > 13) & (e < 16)
             h[q] = np.where(inner, h[q] - 0.16, h[q])
-        for bx in (x + 21, x + a - 22):
-            for by in (y + 21, y + b - 22):
+        for bx in (x + 9, x + a - 10):
+            for by in (y + 9, y + b - 10):
                 r = np.hypot(px[q] - bx, py[q] - by)
-                h[q] = np.where(r < 4.5, lift + 0.2 * np.sqrt((1 - (r / 4.5) ** 2).clip(0, 1)), h[q])
+                h[q] = np.where(r < 2.6, lift + 0.2 * np.sqrt((1 - (r / 2.6) ** 2).clip(0, 1)), h[q])
     big, fine = fbm(rng, 2, 1.6), fbm(rng, 24, 0.9)
     scr = fbm(rng, 6, 1.1, sx=5, sy=1)
     h = h * (0.94 + fine * 0.06) - (scr > 0.86) * 0.04
     rgb = tone(v * 0.7 + fine * 0.25 + scr * 0.1, cols)
     if rust:
-        m = ((fbm(rng, 5, 1.3) - 0.62) * 4).clip(0, 0.7)[..., None]
+        m = ((fbm(rng, 5, 1.3) - 0.68) * 4).clip(0, 0.55)[..., None]
         rgb = rgb * (1 - m) + tone(fine, rust) * m
     m = (((big - 0.5) * 3 + (0.35 - h) * 2.2).clip(0, 1) * 0.9)[..., None]
     rgb = rgb * (1 - m) + tone(fine, dirty) * m
@@ -219,31 +219,38 @@ def wall(rng, cols, kind):
 
 SETS = {
     "trains": lambda r: {
-        "low": (*dirt(r, ["3d332e", "544538", "6b5846", "806b55"], 0.7, 0.35, "857a70"), 9),
-        "high": (*dirt(r, ["4b4744", "65605a", "7d766c", "938b7d"], 1.0, 0.2, "9a948a"), 10),
+        "low": (*dirt(r, ["3a322f", "4d423a", "605246", "716252"], 0.55, 0.35, "7a6c5e"), 8, 0.4),
+        "high": (*dirt(r, ["47474a", "5f5f60", "777572", "8e8a83"], 0.9, 0.2, "8c857a"), 9, 0.45),
         "patch": (*dirt(r, ["2c2a2e", "3f3b3e", "504a4b", "615a58"], 0, 0.75, "77706f"), 12),
-        "pad": (*plates(r, ["4c525c", "646c77", "7d8690", "98a0a6"], ["4a3e36", "6a5847"], 4, ["5a3524", "8a5230"]), 11),
-        "rock": (*crag(r, ["2f2a35", "463f4d", "5e5563", "7a6f7a"]), 12),
-        "wall": (*wall(r, ["332c3a", "4d4453", "6a5e6c", "8c7d86"], "columns"), 13)},
+        "pad": (*plates(r, ["4c525c", "646c77", "7d8690", "98a0a6"], ["40383a", "5a4e48"], 8, ["503628", "74503a"]), 11),
+        "rock": (*crag(r, ["2b2932", "3f3d48", "55525d", "6d6972"]), 12),
+        "wall": (*wall(r, ["2e2c35", "46444f", "615e69", "817d84"], "columns"), 13)},
     "nights": lambda r: {
-        "low": (*grass(r, ["26382a", "34492f", "465b36", "5c6f42"], ["2e2a22", "40392d", "524838"], 24000, 13, 0.42), 7),
-        "high": (*grass(r, ["36532f", "4a6b38", "638344", "829c55"], ["3a3426", "4e4533", "615540"], 30000, 15, 0.12), 7),
+        "low": (*grass(r, ["24332b", "2f4231", "3e5138", "506243"], ["2e2a22", "40392d", "524838"], 26000, 13, 0.2), 7),
+        "high": (*grass(r, ["324a30", "435e38", "577243", "6f8750"], ["3a3426", "4e4533", "615540"], 30000, 15, 0.12), 7),
         "patch": (*dirt(r, ["2b251d", "41382b", "56493a", "6a5b48"], 0.3, 0.4, "6e726c"), 9),
         "pad": (*flags(r, ["566064", "6d7779", "868f8e", "a0a7a2"], ["34402a", "4c5a36"], 6), 12),
-        "rock": (*crag(r, ["26302f", "3a4745", "52615c", "71807a"]), 12),
-        "wall": (*wall(r, ["26302f", "3b4847", "54645f", "788880"], "boulders"), 14)},
+        "rock": (*crag(r, ["252d28", "37423a", "4c574b", "687061"]), 12),
+        "wall": (*wall(r, ["272c2a", "3a413e", "525953", "70766b"], "boulders"), 14)},
     "bell": lambda r: {
-        "low": (*dirt(r, ["7a5434", "99693f", "b5814f", "c99a66"], 0.25, 0.2, "a5805e"), 7),
-        "high": (*dirt(r, ["8d6c4a", "ab875e", "c5a176", "d9ba90"], 1.0, 0.12, "bfa07a"), 10),
+        "low": (*dirt(r, ["74553a", "8d6a48", "a47f58", "b8946c"], 0.25, 0.2, "a5805e"), 7),
+        "high": (*dirt(r, ["8f7555", "a98c67", "bfa37c", "d0b791"], 1.0, 0.12, "bfa07a"), 10),
         "patch": (*dirt(r, ["5e4029", "7a5435", "946a46", "a98056"], 0, 0.7, "8f7358"), 12),
         "pad": (*flags(r, ["8a7a62", "a59378", "bfad90", "d6c6a8"], ["7a5a3a", "94704a"], 5), 12),
-        "rock": (*crag(r, ["643c28", "864f33", "a56a45", "c28a5e"]), 12),
-        "wall": (*wall(r, ["5e3325", "85492f", "a8653f", "c98d5c"], "beds"), 14)},
+        "rock": (*crag(r, ["5c4031", "7a5540", "966d52", "b08a6b"]), 12),
+        "wall": (*wall(r, ["5a392c", "7c4f3a", "9b6a4c", "bd9068"], "beds"), 14)},
 }
 
 
 
+def waves(rng):
+    h = fbm(rng, 5, 2.6)
+    return np.repeat(h[..., None] * 255, 3, 2), h, 14
+
+
 def one(k):
+    if k == 0:
+        save("water", *waves(np.random.default_rng(9)))
     name = list(SETS)[k]
     for layer, v in SETS[name](np.random.default_rng(40 + k)).items():
         save(f"{name}_{layer}", *v)

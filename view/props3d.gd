@@ -145,7 +145,7 @@ func _conifer() -> void:
 			var e := Vector3(cos(m) * out, y - 0.12 - 0.12 * rng.randf(), sin(m) * out)
 			var l := Vector3(cos(a) * r * 0.55, y + 0.22, sin(a) * r * 0.55)
 			var q := Vector3(cos(b) * r * 0.55, y + 0.22, sin(b) * r * 0.55)
-			var col := Color("24483a").lerp(Color("4f7d4a"), s * 0.6 + rng.randf() * 0.35)
+			var col := Color("35604a").lerp(Color("6f9a5c"), s * 0.6 + rng.randf() * 0.35)
 			tri(tip, l, e, col)
 			tri(tip, e, q, col.darkened(0.12))
 
@@ -176,7 +176,7 @@ func _blades(count: int, tall: float, spread: float, a: Color, b: Color) -> void
 
 
 func _tuft() -> void:
-	_blades(12, 0.38, 0.35, Color("3f5f33"), Color("7d9a50"))
+	_blades(12, 0.38, 0.35, Color("54784a"), Color("93ad68"))
 
 
 func _drytuft() -> void:
@@ -204,13 +204,13 @@ func _mushroom() -> void:
 
 
 func _cactus() -> void:
-	var g := Color("56713f")
+	var g := Color("7d9a58")
 	var tall := rng.randf_range(1.5, 2.1)
-	tube([[Vector3(0, -0.1, 0), 0.2], [Vector3(0, tall * 0.6, 0), 0.23], [Vector3(0, tall, 0), 0.17], [Vector3(0, tall + 0.14, 0), 0.03]], 8, g, Color("8aa35a"))
+	tube([[Vector3(0, -0.1, 0), 0.2], [Vector3(0, tall * 0.6, 0), 0.23], [Vector3(0, tall, 0), 0.17], [Vector3(0, tall + 0.14, 0), 0.03]], 8, g, Color("a9c07a"))
 	for s: float in [-1.0, 1.0]:
 		var y := tall * rng.randf_range(0.35, 0.6)
 		var o := 0.52 * s
-		tube([[Vector3(0, y, 0), 0.13], [Vector3(o * 0.75, y + 0.08, 0), 0.13], [Vector3(o, y + 0.3, 0), 0.13], [Vector3(o, y + 0.75, 0), 0.11], [Vector3(o, y + 0.85, 0), 0.02]], 7, g, Color("8aa35a"))
+		tube([[Vector3(0, y, 0), 0.13], [Vector3(o * 0.75, y + 0.08, 0), 0.13], [Vector3(o, y + 0.3, 0), 0.13], [Vector3(o, y + 0.75, 0), 0.11], [Vector3(o, y + 0.85, 0), 0.02]], 7, g, Color("a9c07a"))
 
 
 func _pillar() -> void:
@@ -242,11 +242,20 @@ func _crate() -> void: # a freight container
 
 
 func _lamp() -> void:
-	var m := Color("4b4f5a")
+	var m := Color("7c8290")
 	box(Vector3(0, -0.1, 0), Vector3(0.42, 0.3, 0.42), m.darkened(0.2))
 	tube([[Vector3(0, 0.1, 0), 0.07], [Vector3(0, 2.7, 0), 0.05]], 6, m)
 	box(Vector3(0.32, 2.62, 0), Vector3(0.75, 0.08, 0.1), m)
 	box(Vector3(0.6, 2.5, 0), Vector3(0.36, 0.12, 0.24), Color(1.0, 0.72, 0.36, 0.0))
+
+
+func _pool() -> void: # light on the ground under a lamp
+	for i in 24:
+		var a := TAU * i / 24.0
+		var b := TAU * (i + 1) / 24.0
+		tri(Vector3.ZERO, Vector3(cos(a), 0, sin(a)), Vector3(cos(b), 0, sin(b)), Color.WHITE)
+	for i in uv.size():
+		uv[i] = Vector2(v[i].x, v[i].z)
 
 
 func _pipes() -> void:
@@ -258,7 +267,7 @@ func _pipes() -> void:
 		for i in 3:
 			_pipe(a[i], a[i + 1], 0.17, col)
 	for x: float in [-1.1, 0.4, 1.5]:
-		box(Vector3(x, -0.1, 0), Vector3(0.14, 0.9, 1.0), Color("3f4048"))
+		box(Vector3(x, -0.1, 0), Vector3(0.14, 0.9, 1.0), Color("6a6c76"))
 
 
 func _pipe(a: Vector3, b: Vector3, r: float, col: Color) -> void:
@@ -285,26 +294,29 @@ func _ore() -> void: # fills two cells by one
 
 
 func _vent() -> void: # three cells across
-	var k := 16
-	var shape := [[1.45, -0.1], [1.32, 0.22], [1.05, 0.42], [0.86, 0.78], [0.66, 0.92], [0.5, 0.86], [0.42, 0.5], [0.0, 0.42]]
+	var k := 20
+	var shape := [[1.46, -0.1], [1.3, 0.16], [1.12, 0.3], [0.94, 0.62], [0.74, 0.86], [0.56, 0.8], [0.46, 0.45], [0.0, 0.4]]
 	var jag: Array[float] = []
-	for i in k:
-		jag.append(rng.randf_range(0.86, 1.08))
+	for i in k * 8:
+		jag.append(rng.randf_range(0.82, 1.1))
 	for r in shape.size() - 1:
 		for i in k:
 			var j := (i + 1) % k
 			var p: Array[Vector3] = []
 			for q: Array in [[r, i], [r, j], [r + 1, j], [r + 1, i]]:
-				var a: float = TAU * q[1] / k
-				var s: float = shape[q[0]][0] * (jag[q[1]] if q[0] < 5 else 1.0)
-				p.append(Vector3(cos(a) * s, shape[q[0]][1] * jag[(q[1] * 5 + q[0]) % k], sin(a) * s))
-			var col := Color("5a5250") if r < 4 else Color("7f8a62")
-			if r >= 5:
-				col = Color(0.3, 0.85, 0.55, 0.3)
-			quad(p[0], p[1], p[2], p[3], col.lightened(rng.randf() * 0.12) if r < 5 else col)
-	for i in 5:
-		var a := TAU * (i + rng.randf() * 0.5) / 5.0
-		blob(Vector3(cos(a), 0.12, sin(a)) * Vector3(1.12, 1, 1.12), Vector3.ONE * rng.randf_range(0.2, 0.34), Color("6a605c"), 0.3, 4)
+				var a: float = TAU * (q[1] + 0.5 * (q[0] % 2)) / k
+				var w: float = jag[(int(q[1]) / 2) + q[0] * k] * jag[q[1]] if q[0] < 6 else 1.0
+				p.append(Vector3(cos(a) * shape[q[0]][0] * minf(w, 1.0), shape[q[0]][1] * w, sin(a) * shape[q[0]][0] * minf(w, 1.0)))
+			var col := Color("8d827b").lightened(rng.randf() * 0.14)
+			if r == 4:
+				col = Color("a9ae88")
+			elif r > 4:
+				col = Color(0.62, 0.74, 0.6, 0.93) if r == 5 else Color(0.62, 0.86, 0.7, 0.8)
+			quad(p[0], p[1], p[2], p[3], col)
+	for i in 8:
+		var a := TAU * (i + rng.randf() * 0.6) / 8.0
+		var s := rng.randf_range(0.18, 0.36)
+		blob(Vector3(cos(a), 0.1, sin(a)) * Vector3(1.42 - s, 1, 1.42 - s), Vector3(s, s * rng.randf_range(0.8, 1.6), s), Color("958a83"), 0.3, 4)
 
 
 func _portal() -> void: # looks to +x
