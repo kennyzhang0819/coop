@@ -237,3 +237,14 @@ By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees 
 - `overhead` in the theme lists what one may walk under: branches, from 1.6 m up.
 
 Checks: `tests/art_map_check.gd -- map=moor`, and `tests/moor_check.gd` for what only it has.
+
+Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.20 to 0.60, middle 0.29 to 0.38 (wanted 0.18 to 0.45, about 0.3); spread 0.026 at most (0.03); saturation 0.47 at most (0.45). Flagstones and stones are what goes over on value. At the game's distance some 110 to 310 draws and 90 to 580 thousand triangles, shadows included. Built in 6 to 7 s headless. **No graphics card has drawn it yet**, so no frame time is known.
+
+What still gives it away, worst first:
+
+1. Cliffs that face east or west are narrow dark bands: slabs and fallen stone help, but there is little face to see from this camera.
+2. Between the sights the fields are flat: huts, peat cuttings and flags are painted on, and the same few pictures (16 on the sheet) come back.
+3. Column and wall tops are plain squares; blocks are all worn alike.
+4. The grass tile shows its tufts as a pattern on large dry stretches.
+5. Little moves on land: growth sways, clouds drift, crows circle. No falling leaves, no smoke from braziers.
+6. Plain models beside it are another style.
