@@ -9,7 +9,7 @@ wait
 bad=0
 for p in styles scenes tools maps measure; do
 	echo "$p: $(grep '^all good\|failed$' "$out/$p" || echo 'did not finish')"
-	grep '^FAIL\|^SCRIPT ERROR' "$out/$p"
+	grep '^FAIL\|^SCRIPT ERROR' "$out/$p" && bad=1 # a script error alone does not fail a check
 	[ "$(cat "$out/$p.code")" = 0 ] || bad=1
 done
 rm -r "$out"
