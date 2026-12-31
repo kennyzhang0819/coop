@@ -50,13 +50,13 @@ def mosaic(ring):
     a8 = (ang / 6.2832 * 16) % 1
     c = np.zeros((M, M, 3)) + col("#8d785f")
     if ring:
-        c = np.where(((rad > 0.80) & (rad < 0.90))[..., None], np.where((a8 < 0.5)[..., None], col("#7d4433"), col("#b39a78")), c)
+        c = np.where(((rad > 0.80) & (rad < 0.90))[..., None], np.where((a8 < 0.5)[..., None], col("#3f7478"), col("#b39a78")), c)
         c = np.where((np.abs(rad - 0.76) < 0.025)[..., None], col("#4d4540"), c)
         ray = np.abs(a8 - 0.5) * 2
         c = np.where(((rad > 0.34) & (rad < 0.72) & (ray < 1.15 * (0.74 - rad) / 0.4))[..., None], np.where((((ang / 6.2832 * 16).astype(int)) % 2 == 0)[..., None], col("#a87c44"), col("#7d4433")), c)
         c = np.where((rad < 0.30)[..., None], col("#a87c44"), c)
         c = np.where((np.abs(rad - 0.30) < 0.03)[..., None], col("#4d4540"), c)
-        c = np.where((rad < 0.12)[..., None], col("#5f6a5c"), c)
+        c = np.where((rad < 0.12)[..., None], col("#3f7f7e"), c)
         shape = step(0.95, 0.93, rad)
     else:
         u = (x * 4) % 1
