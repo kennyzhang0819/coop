@@ -194,6 +194,8 @@ func _stand(u: RefCounted) -> Dictionary:
 					o.head = Turn.new()
 					o.head.bone = b.find_bone("head")
 					b.add_child(o.head)
+			if u.d.has("rail"):
+				o.n.rotation.y = -u.face
 		else:
 			var s := Sprite3D.new()
 			s.texture = Art.tex("res://art/kinds/%s_sheet.png" % u.d.art)
@@ -220,7 +222,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		o.sprite.region_rect = Rect2((int(a[0]) + int(tick / 3.0) % int(a[1])) * float(i.cell), 0, i.cell, i.cell)
 		o.sprite.flip_h = cos(u.face) < -0.05
 		return
-	if not u.structure: # a hall's gate looks at the camera
+	if u.d.has("rail"): # the track says where it looks
+		if u.pos.distance_squared_to(u.was) > 0.000001:
+			o.n.rotation.y = -(u.pos - u.was).angle()
+	elif not u.structure: # a hall's gate looks at the camera
 		o.n.rotation.y = -u.face
 	if o.play == null:
 		return
@@ -248,9 +253,25 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	o["fired"] = u.fire_tick
 
 
+## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
+func ring(id: int) -> void:
+	if by_id.has(id):
+		by_id[id]["ringing"] = true
+
+
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if o.has("ringing"):
+		if p.current_animation != "ring":
+			if o.ringing and p.has_animation("ring"):
+				p.speed_scale = 1.0
+				p.play("ring", 0.1)
+			else:
+				o.erase("ringing")
+				return false
+		o["ringing"] = false
+		return true
 	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["gather", "construct", "repair"] and not u.moving:
 		return _loop(p, "work")
 	if u.d.has("heal") and tick - u.cast_tick < 6:

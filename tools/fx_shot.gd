@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --path . -s tools/fx_shot.gd -- map=bell [out=docs/images/fx] <scene> ...
 ## A picture of each family of effects at its height: `scenes` below. No scene named takes all of them. Runs under xvfb-run.
+## `strips` is motion: a row of frames for each of some units, 0.2 s apart. It needs --fixed-fps 20 before the `--`.
 ## `at=0.1,0.3` for other moments. `--resolution 1200x675` before the `--` for a quicker look. See docs/effects.md.
 
 const DT := 0.05
@@ -41,6 +42,9 @@ func _init() -> void:
 	board.play.show_all(false)
 	for s: String in only:
 		_fresh()
+		if s == "strips":
+			await _strips()
+			continue
 		var o: Dictionary = await call("_" + s)
 		for t: float in (moments if not moments.is_empty() else o.get("at", [0.5])):
 			_run(t - o.get("done", 0.0))
@@ -81,6 +85,86 @@ func _fresh() -> void:
 	board.look_now()
 	mid = {"bell": Vector2(62, 58), "nights": Vector2(62, 59), "trains": Vector2(66, 57)}[board.name_of]
 	board.cam.target = mid
+
+
+const FRAMES := 11
+const CELL := Vector2i(190, 170)
+
+
+func _strips() -> void:
+	board.cam.dist = 40.0
+	board.cam.look_at_place(mid + Vector2(0, 1))
+	var rows: Array = [] # [name, where, unit]
+	var add := func(name: String, kind: String, owner: int, x: float, y: float) -> RefCounted:
+		var u := put(kind, owner, x, y)
+		u.energy = 200.0
+		rows.append([name, u.pos, u if name != "falls" else null])
+		return u
+	var wolf: RefCounted = add.call("walks and stops", "wolf", 0, -13, -6)
+	wolf.orders = [{"t": "move", "p": wolf.pos + Vector2(2.4, 0)}]
+	var lands: RefCounted = add.call("lands", "skyhawk", 0, -7, -6)
+	var falls: RefCounted = add.call("falls", "cruiser", 0, -1, -6)
+	var casts: RefCounted = add.call("great shot", "cruiser", 0, 5, -5)
+	var foe := put("hulk", 2, 5, -11)
+	var hex: RefCounted = add.call("hex", "warlord", 2, 12, -5)
+	var bell: RefCounted = add.call("bell", "old_bell", 3, -11, 1)
+	var tower: RefCounted = add.call("tower", "guard_tower", 0, -4, 1)
+	var bat := put("ghoul", 2, -1, 4)
+	var worm: RefCounted = add.call("worm", "whip_worm", 0, 5, 2)
+	var prey := put("brute", 2, 8, 5)
+	var egg: RefCounted = add.call("hatches", "snapper", 0, 12, 2)
+	var siege: RefCounted = add.call("sets up", "howitzer", 0, -11, 7)
+	var medic: RefCounted = add.call("heals", "ambulance", 0, -4, 7)
+	var sick := put("archer", 0, -3, 7.5)
+	var dies: RefCounted = add.call("house falls", "archer_range", 0, 4, 7)
+	var pod: Vector2 = mid + Vector2(10, 7)
+	rows.append(["pod", pod, null])
+	for u: RefCounted in [foe, bat, prey]:
+		u.hp_max = 9000.0
+		u.hp = 9000.0
+		u.cds.fill(99.0)
+	sick.hp = 8.0
+	w._fill_buckets()
+	w._look()
+	for u: RefCounted in [lands, casts, siege, egg]:
+		u.orders.clear()
+	w.begin_cast(lands, "land", lands.pos, null)
+	w.begin_cast(casts, "yamato", foe.pos, foe)
+	w.begin_cast(siege, "siege", siege.pos, null)
+	w.add_buff(egg, "egg", 1.5)
+	board.units.show_all(w, 1.0, true, 0.05)
+	board.fx.world = w
+	board.fx.reveal = true
+	board.units.ring(bell.id)
+	hex.orders.clear()
+	w.begin_cast(hex, "storm_hex", hex.pos + Vector2(-3, 4), null)
+	var sheet := Image.create_empty(CELL.x * FRAMES, CELL.y * rows.size(), false, Image.FORMAT_RGB8)
+	for f in FRAMES:
+		for i in 4:
+			if f == 1 and i == 0:
+				w.kill(falls, null)
+				w.kill(dies, null)
+				var u: RefCounted = w.spawn("archer", 0, pod)
+				w.emit("pod", pod, {"u": u.id})
+			w.step()
+			board.fx.take(w)
+			board.units.show_all(w, 1.0, true, DT)
+			board.fx.show_all(w, 1.0, true, DT)
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		RenderingServer.force_draw(false)
+		RenderingServer.render_loop_enabled = false
+		var pic := root.get_texture().get_image()
+		pic.convert(Image.FORMAT_RGB8)
+		for r in rows.size():
+			var at: Vector3 = board.fx.land_at(rows[r][1], 1.0)
+			if rows[r][2] != null and board.units.by_id.has(rows[r][2].id): # it is followed over the land, but not up and down
+				var n: Vector3 = board.units.by_id[rows[r][2].id].n.position
+				at = Vector3(n.x, at.y + (1.5 if rows[r][2].d.air else 0.0), n.z)
+			var p: Vector2 = board.cam.unproject_position(at)
+			sheet.blit_rect(pic, Rect2i(Vector2i(p) - CELL / 2, CELL), Vector2i(f * CELL.x, r * CELL.y))
+	sheet.save_png("%s/strips.png" % out)
+	print("  strips, from above: ", ", ".join(rows.map(func(r: Array) -> String: return r[0])))
 
 
 func _run(seconds: float) -> void:

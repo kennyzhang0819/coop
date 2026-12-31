@@ -2,7 +2,7 @@ extends Node3D
 ## Models that are no units of the sim: the egg a beast changes in, the larvae round a den, the pod somebody drops in.
 
 const Units := preload("res://view/units3d.gd")
-const LARVAE := 6 # shown round a den, however many wait
+const ROW := 7 # larvae in a row; the rest lie behind them
 const PODS := 16
 const OPEN := 1.4 # seconds a pod stands open
 
@@ -101,7 +101,7 @@ func _larvae(w: RefCounted, delta: float) -> void:
 		if not dens.has(u.id):
 			dens[u.id] = []
 		var them: Array = dens[u.id]
-		while them.size() < mini(u.larvae, LARVAE):
+		while them.size() < u.larvae:
 			var o := _make("maggot", u.owner, false)
 			if o.is_empty():
 				return
@@ -110,7 +110,7 @@ func _larvae(w: RefCounted, delta: float) -> void:
 			o["to"] = o.at
 			o["turn"] = fx.luck() * TAU
 			them.append(o)
-		while them.size() > mini(u.larvae, LARVAE):
+		while them.size() > u.larvae:
 			them.pop_back().n.queue_free()
 		for i in them.size():
 			var o: Dictionary = them[i]
@@ -134,5 +134,5 @@ func _larvae(w: RefCounted, delta: float) -> void:
 
 ## In front of the den, where the camera sees them.
 static func _place(u: RefCounted, i: int, luck: float) -> Vector2:
-	var a := PI / 2.0 + (i - (LARVAE - 1) / 2.0) * 0.34 + (luck - 0.5) * 0.25
-	return u.pos + Vector2.from_angle(a) * (u.r + 0.75 + 0.5 * fposmod(luck * 7.0, 1.0))
+	var a := PI / 2.0 + (i % ROW - (ROW - 1) / 2.0) * 0.32 + (luck - 0.5) * 0.2
+	return u.pos + Vector2.from_angle(a) * (u.r + 0.7 + i / ROW * 0.75 + 0.35 * fposmod(luck * 7.0, 1.0))
