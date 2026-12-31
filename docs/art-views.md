@@ -23,11 +23,12 @@ Whoever goes left is mirrored, as before: eight directions with `up` and `down`,
 | `facing` | degrees, 0 right, 90 up the screen |
 | `anims` | clip -> [first frame, frames] |
 | `turns` | degrees of each way it aims, if it has clips `wind@0`, `wind@1`, ...; take the nearest. `side` has 60, 30, 0, -30, -60 as ever |
+| `whole` | only for a `side`: it has every clip and takes the place of the old picture. The Mechanic, for his `work`; the Ore Beetle and the Root Mole, whose old picture has one clip and a heap of ore grown onto it |
 | `aims`, `tip`, `s_tip` | where shots leave, from the middle of the cell: one per turn, or one for all |
 
 Clips are those of `art/kinds.json`: `idle walk wind hit rest hold`, with `s_` for the other form and `set` for the change into it. New are `work` (workers, over and over) and `death` (once, two ticks a frame, the last frame is what lies there; only in `side`, for all views). Every view has every clip its unit needs, so nobody falls back in the middle of a fight.
 
-`view/pixel3d/views.gd` is the one table that is read: `pick(kind, face, had)` gives the view, `sheet`, `clips`, `turn`, `tip`, `foot` and `death` the rest. `tools/pixel3d/atlas.py` packs the views as `"<kind>/<view>*1"` with normals like all others; **run it after a pull**, the atlas of this branch is not committed, so that it does not clash with others. Until then everybody shows his side.
+`view/pixel3d/views.gd` is the one table that is read: `pick(kind, face, had)` gives the view, `sheet`, `clips`, `turn`, `tip`, `foot` and `death` the rest. `tools/pixel3d/atlas.py` packs the views as `"<kind>/<view>*1"` with normals like all others; run it after a change here.
 
 ## How they are drawn
 
@@ -36,3 +37,20 @@ Clips are those of `art/kinds.json`: `idle walk wind hit rest hold`, with `s_` f
 - `tools/pixel/views/look.py out.png <kind> [zoom] [clips] [views]`: the old pictures and the new, side by side.
 - `tools/pixel/views/world.gd`: in the pixel world and in motion: walking in a circle, a group turning and shooting, everybody in all views, a fall.
 - `tests/views_check.gd`: the index, the clips, the pictures.
+
+## Does it cure the facing? (all 19 of the roster)
+
+**Yes.** In motion one sees at a glance who comes and who goes, who aims where, and shots leave the barrel. [In eight facings](images/art-views/world_four.jpg), [eight more](images/art-views/world_eight.jpg), [the last seven](images/art-views/world_seven.jpg); [walking in circles](images/art-views/four_circle.mp4); groups that turn and shoot: [1](images/art-views/four_turn.mp4), [2](images/art-views/eight_turn.mp4), [3](images/art-views/seven_turn.mp4); [a crowd up and down the screen](images/art-views/crowd.mp4); [falls](images/art-views/falls.mp4). A sheet of each unit lies beside them, the old side on top.
+
+What still gives it away:
+
+- Big units have six directions: going straight up they show their back from the left or right, and swap when they cross the vertical.
+- A mirrored unit is left-handed. The original did that too, but a club that changes hands shows more from behind.
+- Views change at once, there are no frames between them.
+- Falls are drawn from the side only, so whoever dies facing us turns first.
+- Straight from behind the Wolf is the weakest picture: ears over haunches.
+- Rounds of looking and mending: five for the Archer, one to three for the others, not five for all.
+
+What it costs a unit: 100 to 330 lines of script and 60 to 200 frames; a small one on two legs is a page of letters on `walker.py`, a new beast or machine takes a body of its own. All 19 made the atlas grow from 4096x3240 to 4096x4464, so its two textures from 106 to 146 MB of video memory, and 9.5 MB in the repo.
+
+**All 49** are realistic, and by the same way: about 15 are small walkers and beasts for which the tools are there, the rest big or flying ones that need a design of their back each. Reckon with an atlas of about 4096x7800 then (255 MB for both textures), so pack by map or by faction, or drop frames nobody plays, before going on. Rendering 3D models into sprites was not tried: drawing by script did not disappoint.
