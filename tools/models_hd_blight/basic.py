@@ -16,6 +16,10 @@ SH, EL, WR = V(0.03, 0.185, 0.775), V(0.0, 0.29, 0.60), V(0.16, 0.30, 0.50)
 HEAD = V(0.13, 0, 0.86)
 STALK = [(-0.07, 0, 0.70), (-0.20, 0.0, 0.85), (-0.24, 0.0, 1.04), (-0.12, 0.0, 1.21), (0.09, 0.0, 1.245), (0.24, 0.0, 1.17)]
 BUD = V(0.29, 0, 1.02)
+# how it stands over each: arched, reared high and leaning, broken so that the light hangs at his shoulder
+ARCHES = [(STALK, BUD),
+          ([(-0.07, 0, 0.70), (-0.17, 0.02, 0.88), (-0.20, 0.06, 1.12), (-0.12, 0.11, 1.34), (0.05, 0.14, 1.43), (0.20, 0.14, 1.37)], V(0.25, 0.14, 1.20)),
+          ([(-0.07, 0, 0.70), (-0.23, -0.02, 0.84), (-0.31, -0.05, 1.02), (-0.25, -0.10, 1.17), (-0.14, -0.17, 1.10), (-0.07, -0.24, 0.96)], V(-0.03, -0.26, 0.80))]
 CORD = timber("#3b2a1f")
 
 LOOKS = [
@@ -101,8 +105,7 @@ def _finger(base, dark):
 
 def stalk(c, k):
     look = LOOKS[k]
-    w = look["curl"]
-    pts = np.array([V(*p) + V(0, w * t * t * 1.4, 0) for p, t in zip(STALK, np.linspace(0, 1.4, 6))])
+    pts, bud = np.array(ARCHES[k][0], float), ARCHES[k][1]
     out = []
 
     def who(P):
@@ -135,11 +138,14 @@ def stalk(c, k):
         out.append(crystal(a, nrm + d * 0.45, l, 0.036, 4, int(t * 100) + k, 0.6, growth(), 0, 0.03).on("stalk1" if t < 0.6 else "stalk2").set(name="thorn", dens=0.7))
     for i, (at, d, l, r) in enumerate((((-0.09, 0.055, 0.79), (-0.7, 0.7, 0.9), 0.21, 0.045), ((-0.09, -0.06, 0.77), (-0.8, -0.8, 0.6), 0.25, 0.048), ((-0.1, 0.03, 0.66), (-1, 0.5, 0.0), 0.13, 0.035))):
         out.append(crystal(at, d, l, r, 5, i + 9 * k, 0.35, growth(), 0.05, 0.05).on("chest").set(name="splinter", dens=0.8))
+    if k == 2:                                                                     # where it snapped
+        for i, d in enumerate(((-0.6, -0.2, 1), (0.1, -0.5, 1), (-0.9, 0.5, 0.5))):
+            out.append(crystal(pts[3], d, 0.15 - 0.03 * i, 0.03, 4, 60 + i, 0.6, growth(), 0, 0.03).on("stalk1").set(name="stump splinter", dens=0.7))
     # the light
     e = pts[-1]
-    at = V(BUD[0], w * 2.7, BUD[2])
+    at = bud
     out.append(limb([e, (e + at) / 2 + (0.02, 0, 0.02), at + (0, 0, 0.05)], [0.022, 0.013, 0.014], (4, 3), (20, 24), bark).on("bud").set(name="thread", dens=0.7, ghost=True))
-    lamp = lathe([(-0.105, 0.0), (-0.075, 0.052), (-0.018, 0.08), (0.04, 0.056), (0.075, 0.0)], 7, 30, ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(BUD[2] + 0.07, BUD[2] - 0.05, c.P[:, 2]) + 0.25 * (c.noise(0.05, 2, 77) - 0.5)), 0.0, "z")
+    lamp = lathe([(-0.105, 0.0), (-0.075, 0.052), (-0.018, 0.08), (0.04, 0.056), (0.075, 0.0)], 7, 30, ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(bud[2] + 0.07, bud[2] - 0.05, c.P[:, 2]) + 0.25 * (c.noise(0.05, 2, 77) - 0.5)), 0.0, "z")
     out.append(lamp.move(*at).on("bud").set(name="lamp", dens=1.0, soft=80, ghost=True))
     for i in range(3):
         a = TAU * i / 3 + 0.4
@@ -215,7 +221,7 @@ def worn(c, k):
         return 0.082 - np.linalg.norm((P - (-0.12, 0, 0.75)) * (0.6, 1, 0.8), axis=1)
     if k == 0:       # a shawl over both shoulders, hair hanging in ropes
         low = lambda P: 0.55 + 0.05 * np.sign(P[:, 1]) + 1.7 * tear(P, 2.2, 0.3)
-        out.append(cloth_on(c, 0.024, lambda P: np.maximum.reduce([low(P) - P[:, 2], P[:, 2] - 0.862, hole(P), np.abs(P[:, 1]) - 0.245 + 0.6 * tear(P, 5, 0)]), 620, pleat, bones=("chest", "arm.L", "arm.R")).set(name="shawl"))
+        out.append(cloth_on(c, 0.036, lambda P: np.maximum.reduce([low(P) - P[:, 2], P[:, 2] - 0.862, hole(P), np.abs(P[:, 1]) - 0.285 + 0.6 * tear(P, 5, 0)]), 620, pleat, bones=("chest", "arm.L", "arm.R")).set(name="shawl"))
         hair = lambda P: np.maximum(0.90 + 0.25 * np.clip(P[:, 0] - o[0] + 0.02, 0, 1) - P[:, 2] + 0.9 * tear(P - (o[0], 0, 0), 3, 0), P[:, 0] - o[0] - 0.055)
         p = drape(hc, 0.012, hair, 260, 0.0055, _hair(), folds=lambda P: -0.010 * (1 - 2 * np.abs(np.sin(np.arctan2(P[:, 1], P[:, 0] - o[0] + 0.02) * 7))), reach=0.02, inner=0.02)
         out.append(p.on("head").set(name="hair", dens=1.1))
@@ -227,7 +233,7 @@ def worn(c, k):
         reg = lambda P: np.maximum.reduce([0.38 + 2.0 * tear(P, 2.6, 0.9) - P[:, 2], P[:, 2] - 0.85, hole(P), np.abs(P[:, 1]) - 0.225 + 0.5 * tear(P, 5, 0)])
         body_only = Clay()
         body_only.vols = [v for v in c.vols if v.bone in ("hips", "chest", "arm.L", "arm.R", "thigh.L", "thigh.R", None)]
-        out.append(cloth_on(body_only, 0.022, reg, 760, pleat, bones=("hips", "chest", "arm.L", "arm.R", "thigh.L", "thigh.R")).set(name="tunic", dens=0.95))
+        out.append(cloth_on(body_only, 0.032, reg, 760, pleat, bones=("hips", "chest", "arm.L", "arm.R", "thigh.L", "thigh.R")).set(name="tunic", dens=0.95))
         sack = Clay()
         sack.vols = [v for v in hc.vols if not v.cut]
         sack.ball(o + (0.035, 0, -0.05), (0.09, 0.075, 0.07), "head", 0.04)
@@ -240,21 +246,22 @@ def worn(c, k):
             g = step(0.62, 0.42, e)
             d["col"] = mix(d["col"], mix(np.tile(rgb("#ff2408"), (c.n, 1)), np.tile(rgb("#ffb070"), (c.n, 1)), step(0.4, 0.1, e)), g)
             d["emit"] = np.where(g > 0.4, 1.0, 0.0)
+            d["team"] = d["team"] * (1 - h)
             m = np.abs(c.P[:, 2] - o[2] + 0.055 + 0.3 * np.abs(c.P[:, 1])) + 9 * (np.abs(c.P[:, 1]) > 0.045) + 9 * (c.P[:, 0] < o[0] + 0.05)        # sewn shut
             s = np.maximum(step(0.006, 0.003, m), step(0.0045, 0.002, np.abs((c.P[:, 1] / 0.017) % 1 - 0.5) * 0.017) * (np.abs(m) < 0.017))
             d["col"] = mix(d["col"], np.tile(rgb("#2a1a14"), (c.n, 1)), s)
             d["h"] -= 0.003 * s
             return d
         rope_z = o[2] - 0.095
-        p = drape(sack, 0.012, lambda P: rope_z - 0.03 + 0.4 * tear(P - (o[0] - 0.03, 0, 0), 4, 0) - P[:, 2], 420, 0.0055, shroud("#8d7a5a", 0.0, eyes), folds=lambda P: -0.008 * (1 - 2 * np.abs(np.sin(np.arctan2(P[:, 1], P[:, 0] - o[0] + 0.03) * 4 + 4 * noise(P, 0.12, 1, 79)))) * np.clip((o[2] + 0.05 - P[:, 2]) * 9, 0.15, 1), reach=0.024, inner=0.02)
+        p = drape(sack, 0.012, lambda P: rope_z - 0.03 + 0.4 * tear(P - (o[0] - 0.03, 0, 0), 4, 0) - P[:, 2], 420, 0.0055, shroud("#8d7a5a", 0.92, eyes), folds=lambda P: -0.008 * (1 - 2 * np.abs(np.sin(np.arctan2(P[:, 1], P[:, 0] - o[0] + 0.03) * 4 + 4 * noise(P, 0.12, 1, 79)))) * np.clip((o[2] + 0.05 - P[:, 2]) * 9, 0.15, 1), reach=0.024, inner=0.02)
         out = [q for q in out if q.name in ("tunic",)] + [p.on("head").set(name="sack", dens=1.3)]
         P, O = around(rope_z + 0.005, 0.072, 0.072, 12, o[0] - 0.045, 0, tilt=lambda a: 0.02 * math.cos(a))
         rope = _rope()
         out.append(strap(P + O * 0.006, O, 0.032, 0.02, rope, closed=True, lo=9, hi=70).on("chest").set(name="noose"))
         out.append(limb([(o[0] + 0.02, 0.055, rope_z), (0.2, 0.075, 0.74), (0.19, 0.085, 0.62), (0.18, 0.088, 0.53)], [0.014, 0.012, 0.012, 0.015], (4, 5), (18, 90), rope).on("rope").set(name="rope end", dens=0.8))
     else:            # a mantle over one shoulder, and the split skull with splinters in it
-        reg = lambda P: np.maximum.reduce([0.5 + 0.55 * np.clip(P[:, 1] + 0.02, -0.02, 0.4) + 1.8 * tear(P, 2.4, 0.2) - P[:, 2], P[:, 2] - 0.862, hole(P), P[:, 1] - 0.19 + tear(P, 4, 0), -P[:, 1] - 0.25 + 0.6 * tear(P, 5, 0)])
-        out.append(cloth_on(c, 0.024, reg, 620, pleat, bones=("chest", "arm.R", "arm.L")).set(name="mantle"))
+        reg = lambda P: np.maximum.reduce([0.5 + 0.55 * np.clip(P[:, 1] + 0.02, -0.02, 0.4) + 1.8 * tear(P, 2.4, 0.2) - P[:, 2], P[:, 2] - 0.862, hole(P), P[:, 1] - 0.27 + tear(P, 4, 0), -P[:, 1] - 0.285 + 0.6 * tear(P, 5, 0)])
+        out.append(cloth_on(c, 0.036, reg, 620, pleat, bones=("chest", "arm.R", "arm.L")).set(name="mantle"))
         for i, (x, l, y) in enumerate(((0.03, 0.09, 0.3), (-0.03, 0.14, -0.25), (-0.085, 0.11, 0.2))):
             out.append(crystal(o + (x, 0, 0.09), (-0.45, y, 1), l, 0.023, 5, 40 + i, 0.4, growth(), 0, 0.03).on("head").set(name="skull splinter", dens=0.8))
     for p in out:
@@ -305,9 +312,9 @@ def basic(textures=True, k=0):
     b("head", HEAD, "chest")
     b("jaw", (0.17, 0, 0.88), "head")
     b("stalk1", STALK[0], "chest")
-    b("stalk2", STALK[3], "stalk1")
-    b("bud", (0.24, LOOKS[k]["curl"] * 2.7, 1.17), "stalk2")
-    b("tip", BUD, "bud")
+    b("stalk2", ARCHES[k][0][3], "stalk1")
+    b("bud", ARCHES[k][0][5], "stalk2")
+    b("tip", ARCHES[k][1], "bud")
     b("arm.L", SH, "chest")
     b("fore.L", EL, "arm.L")
     b("hand.L", WR, "fore.L")
