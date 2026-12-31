@@ -164,7 +164,8 @@ func view() -> Array:
 		"march":
 			return [_middle(column), 17.0]
 		"parade":
-			return [mid + Vector2(0.5, -0.3), maxf(17.0, (_deep(_in_order()) + 7.0) * 0.85)]
+			var over := 2.6 if Defs.UNITS[_in_order()[0]].air else 0.0 # who flies stands higher in the picture
+			return [mid + Vector2(0.5, -0.3 - over * 0.6), maxf(17.0, (_deep(_in_order()) + 7.0 + over) * 0.85)]
 		"range":
 			return [mid, 13.0]
 	return [mid, 17.0 if many <= 60 else 21.0]
@@ -363,7 +364,7 @@ func _parade() -> void:
 	var side := 2 if one == "blight" else 0
 	var y := mid.y - _deep(kinds) / 2.0
 	for c: String in COLUMNS:
-		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3), "text": c, "way": 0, "head": true})
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (3.4 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
 	for i in kinds.size():
 		var k: String = kinds[i]
 		y += _gap(k) if i > 0 else 0.0
