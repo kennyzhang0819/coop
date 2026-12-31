@@ -51,4 +51,4 @@ def sheet(path, kind, z=6, clips=None, views=None, cols=16, bg=(74, 80, 92)):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    sheet(a[0], a[1], int(a[2]) if len(a) > 2 else 6, a[3].split(",") if len(a) > 3 and a[3] else None, a[4].split(",") if len(a) > 4 else None)
+    sheet(a[0], a[1], int(a[2]) if len(a) > 2 else 6, a[3].split(",") if len(a) > 3 and a[3] else None, a[4].split(",") if len(a) > 4 and a[4] else None)

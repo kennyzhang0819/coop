@@ -63,7 +63,7 @@ func _fresh() -> void:
 	for id: int in board.units.by_id.keys():
 		board.units._drop(id)
 	for n: Node in board.units.get_children(): # and the fallen of the scene before
-		if n != board.units._rings:
+		if not board.pixel and n != board.units._rings:
 			n.queue_free()
 	for m: ShaderMaterial in board.fx.materials:
 		board.fogged.erase(m)

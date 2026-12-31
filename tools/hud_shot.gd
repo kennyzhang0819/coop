@@ -25,7 +25,7 @@ func _init() -> void:
 		world = board.world
 		board.set_process(false)
 		board.cam.set_process(false)
-		board.cam.dist = board.cam.DIST
+		board.cam.usual()
 		home = play.select.halls()[0].pos
 		play.orders.mouse = Vector2(root.size) * Vector2(0.62, 0.42)
 		run(8)
@@ -33,8 +33,10 @@ func _init() -> void:
 		board.look_now()
 		board.look_now()
 		board.units.show_all(world, 1.0, board.reveal, 0.05)
+		board.fx.show_all(world, 1.0, board.reveal, 0.05)
 		await process_frame
 		board.units.show_all(world, 1.0, board.reveal, 0.05)
+		board.fx.show_all(world, 1.0, board.reveal, 0.05)
 		await process_frame
 		RenderingServer.render_loop_enabled = true
 		await process_frame

@@ -18,7 +18,8 @@ void vertex() {
 	vec3 w = MODEL_MATRIX[3].xyz - vec3(0.0, 0.0, INSTANCE_CUSTOM.w * 0.5) + side * x * T;
 	w.y += (VERTEX.y * s.y - below + over) * T;
 	box = vec4(INSTANCE_CUSTOM.xy, s);
-	state = INSTANCE_CUSTOM.z > 1.5 || COLOR.a < 0.9 ? -1.0 : min(INSTANCE_CUSTOM.z, 0.0);
+	float st = INSTANCE_CUSTOM.z;
+	state = (st > 1.5 && st < 2.5) || COLOR.a < 0.9 || abs(MODEL_MATRIX[2].y) > 0.9 ? -1.0 : min(st < -1.5 ? st + 2.0 : st, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 }
 
