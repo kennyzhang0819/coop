@@ -139,6 +139,11 @@ void fragment() {
 	if (more.z > 5.5) {
 		c = c * 1.35 + 0.02;
 	}
+	if (line > 0.5 && more.w <= 0.0) { // darker towards the feet, or a crowd of big ones is one heap
+		float up = clamp(h / T / max(26.0, (box.w - more.x) * 0.62), 0.0, 1.0);
+		float low = mix(mix(0.5, 0.8, clamp((52.0 - box.w) / 30.0, 0.0, 1.0)), 1.0, steps(up, 5.0));
+		c *= mix(vec3(low * 0.92, low * 0.95, low), vec3(1.0), max(low, step(0.3, edge)));
+	}
 	if (more.z > 1.5 && more.z < 2.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = fogged(c, foot.xz) * (0.95 + bump.z * 0.55);

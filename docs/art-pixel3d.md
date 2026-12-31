@@ -44,15 +44,15 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-Two textures of 4096x3584, 117 MB together. What to measure first on a Mac: the ground's shader at native resolution, which the 3D style may scale down and this one may not.
+Two textures of 4096x4464, 146 MB together, more with every kind that gets views. What to measure first on a Mac: the ground's shader at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 
-- Kinds without views (all but Archer, Wolf, Howitzer and Brute so far) face left or right only.
-- A crowd of big ones is a pile: sprites are tall and all show their front. Outlines help to count them, not to see them.
+- Kinds without views (all but the demo's roster) face left or right only.
+- A crowd of big ones still hides the small ones among them. Everybody is darker towards the feet, so that heads stand out from who is behind, and outlines show through; more would mean smaller giants.
 - Light on a sprite is a trick: a lamp behind somebody lights his face a little too.
-- Smoke and dust over each other blur into soft greys, the one place where one does not see pixels.
-- The HUD's letters are smooth and its frame has its own pixel size.
+- The HUD's letters are smooth, for the sake of reading; its lines and stones are as big as the world's texels (`Kit.texels`).
+- Glows of fire and lamps, and the moor's mist, are the softest things on the screen.
 
 ## Checks
 
