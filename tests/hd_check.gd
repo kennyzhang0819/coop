@@ -4,6 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const BIG := {"hulk": 25000} # a boss may cost more
 var bad := 0
 
 func _init() -> void:
@@ -13,15 +14,20 @@ func _init() -> void:
 		for f in DirAccess.get_files_at(Hd.DIR):
 			if f.ends_with(".glb"):
 				names.append(f.get_basename())
+	var arts := {}
+	for k: String in units:
+		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
+			arts[units[k].get("art", k)] = units[k]
 	for name in names:
+		var art := name.trim_suffix("_2").trim_suffix("_3") # looks of one kind
 		_want(Hd.has(name), name + ": no .json beside it")
-		_want(units.has(name), name + ": no such unit in data/units.json")
+		_want(arts.has(art), name + ": no such unit in data/units.json")
 		var t0 := Time.get_ticks_msec()
 		var model := Hd.make(name, Color.RED)
 		_want(model != null, name + ": does not load")
-		if model == null or not units.has(name) or not Hd.has(name):
+		if model == null or not arts.has(art) or not Hd.has(name):
 			continue
-		_one(name, model, Hd.facts[name], units[name])
+		_one(name, model, Hd.facts[name], arts[art])
 		print("%s: %d triangles, loaded in %d ms" % [name, Hd.facts[name].tris, Time.get_ticks_msec() - t0])
 		model.free()
 	print("hd: %d units, %d wrong" % [names.size(), bad])
@@ -41,7 +47,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var a: Array = m.mesh.surface_get_arrays(0)
 	_want(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, name + ": no uv or tangents")
 	var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
-	_want(tris >= 1500 and tris <= (30000 if house else 20000), "%s: %d triangles" % [name, tris])
+	_want(tris >= 1500 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
 	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd.DIR + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
 	_want(far.lods.size() == 2 and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
 	var box := m.mesh.get_aabb()

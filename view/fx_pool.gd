@@ -11,6 +11,7 @@ var held := false
 var mat: ShaderMaterial
 var ever := 0 # how many were put in since the start
 var ends := 0.0 # when the last of a ring is over
+var trails := false ## `more` is (from, to, life after that, seed)
 var dropped := 0 # held things that found no room
 
 
@@ -47,7 +48,7 @@ func put(t: Transform3D, more: Color, tint: Color) -> void:
 	at += 1
 	ever += 1
 	if not held:
-		ends = maxf(ends, more.r + more.g)
+		ends = maxf(ends, more.g + more.b if trails else more.r + more.g)
 		if at > multimesh.visible_instance_count:
 			multimesh.visible_instance_count = at
 

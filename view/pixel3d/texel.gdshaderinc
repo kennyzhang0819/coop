@@ -30,6 +30,12 @@ float cloud(vec2 p, float t) {
 	return 1.0 - 0.16 * (step(0.54, v) + step(0.60, v) + step(0.66, v));
 }
 
+// The order in which the texels of a square of four by four light up, for a tone between two.
+float dither(vec2 q) {
+	vec2 a = mod(q, 2.0), b = floor(mod(q, 4.0) / 2.0);
+	return (4.0 * mod(a.x * 2.0 + a.y * 3.0, 4.0) + mod(b.x * 2.0 + b.y * 3.0, 4.0) + 0.5) / 16.0;
+}
+
 // Light in few tones: at most `n` steps.
 float steps(float v, float n) {
 	return floor(v * n + 0.5) / n;
