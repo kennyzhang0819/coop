@@ -50,8 +50,8 @@ The sim needed nothing: a tick costs the same on 176x160 as on 132x108. `tools/s
 | opening, headless on the cloud machine | first time | after |
 | --- | --- | --- |
 | foundry | 9.6 s | 0.6 s |
-| mesa, with its own dresser | not timed | 0.9 s |
-| moor, with the change its maker has been sent | 8 s and more | 0.9 s; without it, 7 s or so each time |
+| mesa, with its own dresser | 15 s | 0.9 s |
+| moor, with the change its maker has been sent | 6 to 8 s | 0.9 s; without it 4.7 s each time |
 
 What `tools/cost3d.gd` finds, shadows included:
 
