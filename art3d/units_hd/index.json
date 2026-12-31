@@ -1,0 +1,16 @@
+{
+ "archer": {
+  "faction": "humans",
+  "height": 1.2,
+  "wide": 0.97,
+  "tris": 8662,
+  "parts": 72,
+  "bones": 33,
+  "clips": {
+   "idle": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ }
+}
