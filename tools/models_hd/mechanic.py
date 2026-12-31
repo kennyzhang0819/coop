@@ -2,7 +2,7 @@
 bag of tools on his back. His frame is a lifting harness of iron over plain clothes."""
 from men import *
 from model import *
-from soft import Soft, crease, ridge, swell
+from soft import Soft, crease, ridge, swell, wrinkles
 
 BLUE = ("#f0ffff", "#22b8ec")
 J = dict(hips=(0, 0, 0.50), chest=(0, 0, 0.58), head=(0.03, 0, 0.93))
@@ -11,20 +11,73 @@ J["arm.L"], J["arm.R"] = V(0, 0.255, 0.85), V(0, -0.255, 0.85)
 J["hand.L"], J["hand.R"] = V(0.20, 0.30, 0.56), V(0.20, -0.28, 0.60)
 J["fore.L"] = elbow(J["arm.L"], J["hand.L"], 0.215, 0.215, (-1, 0.55, 0))
 J["fore.R"] = elbow(J["arm.R"], J["hand.R"], 0.215, 0.215, (-1, -0.55, 0))
-SKIN, CLOTH = "#c98d6a", "#5f5b68"
+SKIN, CLOTH = "#c08561", "#5b575c"
+
+
+def flesh_():
+    """Barrel chest, belly over the belt, a carrier's shoulders and short thick legs."""
+    s = Soft(0.05)
+    s.egg((-0.005, 0, 0.80), (0.158, 0.20, 0.135), "chest").egg((0.045, 0, 0.655), (0.178, 0.182, 0.15), "chest").egg((0, 0, 0.495), (0.155, 0.165, 0.095), "hips")
+    s.tube([(-0.02, 0, 0.88), (0.02, 0, 0.98)], [0.10, 0.075], "chest")
+    for side, q in (("L", 1), ("R", -1)):
+        S_, E, W, H, K, A = [J[n + "." + (side if n in ("arm", "fore", "hand") else "L")] * ((1, 1, 1) if n in ("arm", "fore", "hand") else (1, q, 1)) for n in ("arm", "fore", "hand", "thigh", "shin", "foot")]
+        n = "." + side
+        s.egg((-0.03, 0.12 * q, 0.90), (0.075, 0.12, 0.05), "chest", turn=(-16 * q, 0, 0)).egg((0.085, 0.085 * q, 0.81), (0.075, 0.095, 0.075), "chest")
+        s.egg(S_ + (0, 0.004 * q, 0.0), (0.095, 0.085, 0.10), "arm" + n)
+        s.tube([S_, (S_ + E) / 2 + (0.014, 0, 0), E], [0.075, 0.088, 0.070], "arm" + n)
+        s.tube([E, E * 0.66 + W * 0.34, W], [0.066, 0.080, 0.050], "fore" + n, blend=0.02) if side == "R" else s.tube([E, E * 0.8 + W * 0.2], [0.066, 0.06], "fore.L", blend=0.02)
+        s.egg((-0.05, 0.085 * q, 0.47), (0.10, 0.09, 0.09), "hips")
+        s.tube([H + (0, 0, 0.02), (H + K) / 2 + (0.014, 0, 0), K], [0.105, 0.108, 0.084], "thigh" + n)
+        s.tube([K, (K + A) / 2, A + (0, 0, 0.01)], [0.082, 0.082, 0.068], "shin" + n, blend=0.025)
+    return s
+
+
+BODY = flesh_()
+
+
+def clothes():
+    """Shirt with rolled sleeves, baggy trousers stuffed into boots, one bare forearm: all one skin."""
+    def along(p, side):
+        E, W = J["fore." + side], J["hand." + side]
+        f = norm((W - E)[None])[0]
+        t = (p - E) @ f
+        return t, np.linalg.norm(p - E - t[:, None] * f, axis=1)
+
+    def sculpt(p, n):
+        a = np.abs(p[:, 1])
+        leg = smooth((0.47 - p[:, 2]) / 0.03) * smooth((p[:, 2] - 0.23) / 0.02)
+        boot = smooth((0.225 - p[:, 2]) / 0.02)
+        out = wrinkles(p, 0.09, 0.016, (1, 1.6, 0.42), lambda p: leg)
+        body = (p[:, 2] > 0.5) * 1.0
+        bare = np.zeros(len(p))
+        for side in "LR":
+            t, d = along(p, side)
+            near = smooth((0.13 - d) / 0.03)
+            bare = np.maximum(bare, near * smooth((t - 0.045) / 0.01))
+            out = out + near * 0.020 * np.exp(-((t - 0.022) / 0.022) ** 4)            # the roll
+            out = out - near * 0.007 * np.exp(-((t - 0.024) / 0.004) ** 2)
+        out = out + wrinkles(p, 0.12, 0.010, (1.3, 1.3, 0.5), lambda p: body * (1 - bare), 5) + 0.4 * wrinkles(p, 0.06, 0.012, (1, 1, 1), lambda p: boot, 2)
+        out = out + 0.014 * np.exp(-((p[:, 2] - 0.215 - 0.008 * np.cos(p[:, 0] * 26)) / 0.013) ** 2) * (a < 0.26)
+        return out + bare * 0.004 * (noise(p, 0.05, 2, 12, (1, 1, 2)) - 0.5) * 2
+
+    def skin(c):
+        p = c.P / 1.0
+        d = cloth(CLOTH, worn=0.7)(c)
+        legs_ = (p[:, 2] < 0.485) * (np.abs(p[:, 1]) < 0.33)
+        d = lay(d, cloth("#3f3a3c", worn=0.7)(c), legs_.astype(np.float32))
+        d = lay(d, leather("#6b4026", rough=0.6)(c), (step(0.213, 0.209, p[:, 2]) * (np.abs(p[:, 1]) < 0.30)).astype(np.float32))
+        t, far = along(p, "R")
+        return lay(d, lay_skin()(c), (step(0.044, 0.050, t) * (far < 0.13)).astype(np.float32))
+    return BODY.part(skin, tris=2300, sculpt=sculpt, cell=0.0075, soft=0.03).set(name="clothes", dens=0.75)
 
 
 def legs():
     H, K, A = J["thigh.L"], J["shin.L"], J["foot.L"]
-    bag = lambda u, v: 0.006 * np.sin(v * 26 + 2 * np.sin(TAU * u)) * smooth(v * 3 - 0.3)
-    out = [limb([H + (0, 0, 0.04), (H + K) / 2 + (0.01, 0, 0), K, (K + A) / 2, A + (0, 0, 0.03)], [0.105, 0.10, 0.088, 0.088, 0.075], (9, 6), (64, 64), cloth("#4b4854"), bump=bag)
-           .on(lambda v: {"thigh.L": smooth((v[:, 2] - 0.235) / 0.07), "shin.L": 1 - smooth((v[:, 2] - 0.235) / 0.07)}).set(name="trousers", dens=0.7)]
-    pad = plate([(-0.065, -0.03), (-0.055, 0.05), (0, 0.07), (0.055, 0.05), (0.065, -0.03), (0.0, -0.07)], 0.02, rx=0.075, ry=0.085, corner=0.014, lo=0.07, bulge=0.01, skin=steel(STEEL, trim=0.012))
-    out.append(pad.face((1, 0.1, 0.12), (0, 0, 1), (K[0] + 0.098, K[1] + 0.006, K[2])).on("shin.L").set(name="knee pad", use=1.4))
-    boot = limb([(-0.012, 0.15, 0.215), (-0.012, 0.15, 0.16), (-0.012, 0.15, 0.10)], [(0.092, 0.092), (0.084, 0.088), (0.075, 0.08)], (9, 3), (64, 40), leather("#7a4a2a"), bump=lambda u, v: 0.003 * np.sin(v * 22))
-    P, O = around(0.205, 0.096, 0.096, 12, -0.012, 0.15)
-    boot.add(strap(P, O, 0.03, 0.01, leather("#5a3520", stitch=0.015), closed=True, lo=9))
-    out.append(boot.on("shin.L").set(name="boot shaft"))
+    out = []
+    pad = plate([(-0.065, -0.03), (-0.055, 0.05), (0, 0.07), (0.055, 0.05), (0.065, -0.03), (0.0, -0.07)], 0.02, corner=0.014, lo=0.05, bulge=0.014, skin=steel(STEEL, trim=0.012))
+    out.append(BODY.fit(pad.scale(1.0), (1, 0.1, 0.05), (0, 0, 1), (K[0] + 0.09, K[1] + 0.006, K[2] - 0.022), rx=0.095, ry=0.12, lift=0.022).on("shin.L").set(name="knee pad", use=1.4))
+    P, O = around(0.165, 0.094, 0.094, 12, -0.004, 0.147)
+    out.append(strap(P, O, 0.028, 0.010, leather("#3f2616", stitch=0.014), closed=True, lo=9).on("shin.L").set(name="boot strap", dens=0.8))
     out.append(sabaton(A, 1.0, STEEL, "#7a4a2a").on("foot.L").set(use=1.4))
     # an iron brace down the outside of the leg: the harness that carries what he lifts
     bar = limb([(0.0, 0.235, 0.46), (0.02, 0.25, 0.36), (0.03, 0.245, 0.29)], [(0.014, 0.022)] * 3, (4, 3), (24, 24), steel(STEEL_DARK, wear=0.9), power=4, up=(1, 0, 0))
@@ -39,18 +92,9 @@ def arms():
     out = []
     for side, q in (("L", 1), ("R", -1)):
         S_, E, W = J["arm." + side], J["fore." + side], J["hand." + side]
-        out.append(limb([S_ + (0, -0.02 * q, 0.01), (S_ + E) / 2, E + (E - S_) * 0.06], [0.088, 0.084, 0.074], (8, 4), (56, 48), cloth(CLOTH), bump=lambda u, v: 0.004 * np.sin(v * 13 + 3 * np.sin(TAU * u) + 2 * np.sin(TAU * 2 * u)) * smooth(v * 2)).on("arm." + side).set(name="sleeve", dens=0.8))
         f = norm((W - E)[None])[0]
-        g = norm((E - S_)[None])[0]
-        n1 = norm(np.cross(g, V(0, 1, 0))[None])[0]
-        n2 = np.cross(g, n1)
-        ang = TAU * np.arange(12) / 12
-        ring_ = np.cos(ang)[:, None] * n1 + np.sin(ang)[:, None] * n2
-        out.append(strap(E - g * 0.012 + ring_ * 0.079, ring_, 0.05, 0.014, cloth("#77727f"), closed=True, lo=10, hi=70, bevel=0.45).on("arm." + side).set(name="rolled sleeve", dens=0.8))
-        if side == "R":      # bare, with a strapped bracer
-            fore = limb([E - f * 0.01, E + f * 0.07, W - f * 0.03, W + f * 0.01], [0.062, 0.07, 0.05, 0.046], (8, 4), (56, 48), lay_skin()).on("fore.R").set(name="forearm")
-            cuff = limb([E + f * 0.085, E + f * 0.13, W - f * 0.012], [0.075, 0.07, 0.06], (9, 3), (56, 40), leather("#6b4026", rough=0.6)).on("fore.R").set(name="bracer")
-            out += [fore, cuff]
+        if side == "R":      # a strapped bracer
+            out.append(limb([E + f * 0.095, E + f * 0.13, W - f * 0.012], [0.092, 0.089, 0.070], (9, 3), (56, 40), leather("#6b4026", rough=0.6)).on("fore.R").set(name="bracer"))
         else:                # the cutter: a drum with three jaws round a blue flame
             drum = lathe([(-0.03, 0.0), (-0.03, 0.075), (0.02, 0.092), (0.13, 0.092), (0.15, 0.105), (0.185, 0.105), (0.20, 0.09), (0.20, 0.05), (0.15, 0.0)], 12, 72,
                          lambda c: lay(steel(STEEL_PALE, wear=1.0, more=lambda c, d: lay(d, gold()(c), ((np.abs(c.q[:, 0] - 0.167) < 0.013) | (np.abs(c.q[:, 0] - 0.015) < 0.01)).astype(np.float32)))(c), light(*BLUE)(c), ((c.q[:, 2] < 0.052) & (c.q[:, 0] > 0.1)).astype(np.float32)), 0.006)
@@ -83,34 +127,13 @@ def lay_skin(col=SKIN):
 
 def pads():
     at = J["arm.L"]
-    p = plate([(-0.115, -0.06), (-0.11, 0.05), (-0.06, 0.105), (0.06, 0.105), (0.11, 0.05), (0.115, -0.06), (0.06, -0.10), (-0.06, -0.10)], 0.024, rx=0.115, ry=0.125, corner=0.022, lo=0.075, bulge=0.008,
-              skin=steel(STEEL_PALE, trim=0.015, wear=0.9, team=lambda c: (c.rim > 0.021).astype(np.float32), rivets=[(-0.075, -0.04), (0.075, -0.04)]))
-    return [p.face((0.04, 0.66, 0.78), (0, -0.4, 1), at + (0, 0.035, 0.068)).on("pad.L").set(name="shoulder", dens=1.2)]
+    p = plate([(-0.125, -0.06), (-0.12, 0.05), (-0.065, 0.105), (0.065, 0.105), (0.12, 0.05), (0.125, -0.06), (0.06, -0.11), (-0.06, -0.11)], 0.024, corner=0.022, lo=0.06, bulge=0.014,
+              skin=steel(STEEL, trim=0.015, wear=0.9, team=lambda c: (c.rim > 0.021).astype(np.float32), rivets=[(-0.075, -0.04), (0.075, -0.04)]))
+    return [BODY.fit(p.scale(1.12), (0.04, 0.66, 0.78), (0, -0.4, 1), at + (0, 0.05, 0.075), rx=0.115, ry=0.13, lift=0.034).on("pad.L").set(name="shoulder", dens=1.2)]
 
 
 def body():
-    fold = lambda u, v: 0.006 * np.sin(v * 30 + 3 * np.sin(TAU * u * 2))
-    out = [limb([(0, 0, 0.41), (0.01, 0, 0.50), (0.025, 0, 0.62), (0.02, 0, 0.75), (0.0, 0, 0.87), (0, 0, 0.93)], [(0.15, 0.13), (0.185, 0.155), (0.20, 0.17), (0.205, 0.155), (0.19, 0.125), (0.09, 0.08)], (12, 6), (80, 80), cloth(CLOTH), up=(1, 0, 0), power=2.2, bump=fold)
-           .on(lambda v: {"hips": 1 - smooth((v[:, 2] - 0.5) / 0.1), "chest": smooth((v[:, 2] - 0.5) / 0.1)}).set(name="shirt", dens=0.6)]
-
-    def apron(u, v):
-        s = (0.5 - u) * 2
-        w = np.where(v < 0.42, 0.105 + 0.06 * smooth(v / 0.42), 0.165 + 0.03 * (v - 0.42))
-        a = s * w / 0.185
-        r = 0.196 + 0.022 * np.sin(math.pi * np.clip(v * 1.5, 0, 1)) + 0.03 * np.maximum(0, v - 0.6)
-        return np.stack([0.018 + r * np.cos(a) + 0.008 * np.cos(s * 6) * np.maximum(0, v - 0.55), r * np.sin(a) * 1.0, 0.86 - 0.60 * v - 0.02 * s * s * (v > 0.9)], -1)
-
-    def stitched(c, d):
-        w = np.where(c.q[:, 1] < 0.25, 0.105 + 0.06 * smooth(c.q[:, 1] / 0.25), 0.17)
-        e = np.minimum(np.minimum(w - np.abs(c.q[:, 0]), 0.59 - c.q[:, 1]), c.q[:, 1])
-        k = (1 - step(0.0015, 0.003, np.abs(e - 0.016))) * (np.sin((c.q[:, 0] + c.q[:, 1]) * math.pi / 0.011) > -0.2)
-        d["h"] += 0.002 * k
-        d["col"] = mix(d["col"], np.tile(rgb("#d9b98a"), (c.n, 1)), k * 0.7)
-        soot = step(0.55, 0.8, c.noise(0.12, 3, 73)) * 0.45
-        d["col"] = mix(d["col"], np.tile(rgb("#2a1c16"), (c.n, 1)), soot)
-        return d
-    hidey = leather("#8a5732", rough=0.6)
-    out.append(sheet(apron, (9, 9), (90, 100), 0.014, lambda c: stitched(c, hidey(c))).on(lambda v: _apron(v)).set(name="apron", dens=1.0))
+    out = [apron()]
     pocket = plate([(-0.06, 0.04), (0.06, 0.04), (0.055, -0.04), (0, -0.052), (-0.055, -0.04)], 0.02, rx=0.21, corner=0.01, rim=0.006, hi=0.008, lo=0.08, back=False, skin=leather("#6b4026"))
     for k, (y, h, c) in enumerate(((-0.03, 0.05, "#9aa3ae"), (0.0, 0.07, "#cf9433"), (0.028, 0.045, "#9aa3ae"))):
         pocket.add(box(0.014, h, 0.01, 0.003, raw(c), cut=0).move(y, 0.045 + h / 2 - 0.01, -0.004), lo=True)
@@ -138,12 +161,59 @@ def body():
     s.add(buckle_().move(0.20, 0.115, 0.775), lo=False)
     out += both(s.on("chest").set(name="brace strap"))
 
-    def scarf(u, v):
-        a = TAU * u
-        r = 0.105 + 0.05 * np.sin(math.pi * np.clip(v, 0, 1)) + 0.022 * v + 0.008 * np.cos(a * 5 + 1)
-        return np.stack([0.022 + r * np.cos(a) * 1.05, r * np.sin(a) * 1.1, 0.955 - 0.085 * v - 0.028 * np.cos(a) * v], -1)
-    out.append(loft(scarf, (16, 5), (140, 40), cloth(team=1.0), caps=(False, False), bump=lambda u, v: 0.008 * (1 - 2 * np.abs(np.sin(TAU * u * 3 + v * 3)) ** 0.6)).on("chest").set(name="scarf", dens=1.1))
+    out.append(scarf())
     return out
+
+
+def apron():
+    """Thick hide that lies on the belly, is pinched by the belt and hangs in a few stiff folds."""
+    s = flesh_()
+    s.bell([(0.60, 0.17), (0.50, 0.193), (0.38, 0.205), (0.24, 0.215), (0.16, 0.215)], "apron", (0.0, 0), 1.0, blend=0.02)
+    half = lambda z: np.interp(z, [0.24, 0.48, 0.60, 0.72, 0.80, 0.86], [0.20, 0.185, 0.182, 0.165, 0.128, 0.115])
+
+    def edge(p):
+        a = np.abs(p[:, 1])
+        low = 0.262 + 0.022 * np.cos(p[:, 1] * 24 + 0.6) + 0.012 * np.sin(p[:, 1] * 51)
+        return np.maximum(np.maximum(a - half(p[:, 2]), low - p[:, 2]), np.maximum(p[:, 2] - 0.865 + 0.03 * np.cos(p[:, 1] * 12), 0.02 - p[:, 0]))
+
+    def folds(p):
+        y, z = p[:, 1], p[:, 2]
+        n1 = noise(p, 0.18, 2, 401) - 0.5
+        v = lambda x: 1 - 2 * np.abs(np.sin(x)) ** 0.75
+        low = smooth((0.51 - z) / 0.16)
+        d = low * 0.020 * v(y * 17 + 2.6 * n1 + 0.9)
+        d = d - 0.014 * np.exp(-((z - 0.525) / 0.026) ** 2)
+        d = d + 0.010 * np.exp(-((z - 0.585) / 0.03) ** 2) * v(y * 27 + 2 * n1)      # what bulges over the belt
+        for q in (1, -1):                                                    # drawn from the shoulder straps
+            t = np.arctan2(y - 0.115 * q, 0.90 - z) * q
+            d = d + 0.006 * v(t * 7 + 2 * n1) * smooth((z - 0.66) / 0.1)
+        return d + 0.006 * np.exp(-((edge(p) + 0.012) / 0.007) ** 2)
+    skin_ = leather("#7d5031", rough=0.62)
+
+    def skin(c):
+        d = skin_(c)
+        e = -edge(c.q)
+        k = (1 - step(0.0015, 0.003, np.abs(e - 0.022))) * (np.sin((c.q[:, 1] + c.q[:, 2]) * math.pi / 0.011) > -0.2)
+        d["h"] += 0.002 * k
+        d["col"] = mix(d["col"], np.tile(rgb("#d9b98a"), (c.n, 1)), k * 0.6)
+        soot = step(0.52, 0.8, c.noise(0.14, 3, 73)) * 0.55
+        d["col"] = mix(d["col"], np.tile(rgb("#24180f"), (c.n, 1)), soot)
+        return d
+    return s.drape(skin, 0.019, edge, 760, 0.0065, folds, bone=lambda v: _apron(v)).set(name="apron", dens=1.0)
+
+
+def scarf():
+    """The owner's: wound round the neck and knotted, its corner on the chest."""
+    way = lambda p: np.arctan2(p[:, 1], p[:, 0] - 0.01)
+    low = lambda p: 0.875 - 0.065 * smooth(np.cos(way(p))) ** 2 + 0.006 * np.sin(way(p) * 7)
+    top = lambda p: 0.972 - 0.03 * np.cos(way(p))
+
+    def folds(p):
+        a, z = way(p), p[:, 2]
+        n1 = noise(p, 0.14, 2, 411) - 0.5
+        t = (z - low(p)) / np.maximum(top(p) - low(p), 0.02)
+        return 0.022 * np.sin(math.pi * np.clip(t, 0, 1)) ** 0.7 + 0.014 * (1 - 2 * np.abs(np.sin(t * 6.5 + 1.1 * np.sin(a + 0.6) + 3 * n1 + 0.4)) ** 0.75)
+    return BODY.drape(cloth(team=1.0, worn=0.8), 0.018, lambda p: np.maximum(np.maximum(low(p) - p[:, 2], p[:, 2] - top(p)), np.hypot(p[:, 0] * 0.8, p[:, 1]) - 0.168 - 0.008 * np.sin(p[:, 0] * 40)), 640, 0.006, folds, bone="chest").set(name="scarf", dens=1.1)
 
 
 def buckle_():
@@ -159,42 +229,50 @@ def _apron(v):
 
 
 def head():
-    """A broad face with a beard, goggles of brass, and a leather cap with a peak."""
+    """A broad weathered face, a nose broken twice, a beard like a bush, a leather cap with its ears down."""
     s = Soft(0.03)
-    s.egg((0.01, 0, 1.065), (0.118, 0.108, 0.125), "head").egg((0.06, 0, 0.985), (0.085, 0.082, 0.06), "head", blend=0.05)
-    s.egg((0.133, 0, 1.03), (0.03, 0.026, 0.028), "head", blend=0.02).tube([(0.115, 0, 1.075), (0.135, 0, 1.04)], [0.014, 0.018], "head", blend=0.02)
-    s.both(lambda s, q: s.egg((0.0, 0.113 * q, 1.04), (0.028, 0.014, 0.036), "head", blend=0.01).egg((0.098, 0.05 * q, 1.028), (0.03, 0.03, 0.024), "head", blend=0.025))
+    s.egg((0.01, 0, 1.065), (0.118, 0.110, 0.125), "head").egg((0.055, 0, 0.985), (0.088, 0.090, 0.062), "head", blend=0.05)
+    s.tube([(0.118, 0, 1.075), (0.142, 0.004, 1.045), (0.150, 0.0, 1.022)], [0.014, 0.017, 0.024], "head", blend=0.02)
+    s.both(lambda s, q: s.egg((0.140, 0.020 * q, 1.020), (0.016, 0.013, 0.012), "head", blend=0.012).egg((0.0, 0.113 * q, 1.04), (0.028, 0.014, 0.036), "head", blend=0.01)
+           .egg((0.100, 0.056 * q, 1.030), (0.034, 0.034, 0.026), "head", blend=0.02).tube([(0.125, 0.012 * q, 1.112), (0.105, 0.075 * q, 1.112)], [0.016, 0.014], "head", blend=0.02))
 
     def sculpt(p, n):
-        h = 0
-        for path in ([(0.125, -0.045, 0.995), (0.15, 0, 0.998), (0.125, 0.045, 0.995)],):
-            h = h + crease(p, path, 0.012, 0.010)
+        h = wrinkles(p, 0.035, 0.0025, (1, 2.5, 0.8))
+        for q in (1, -1):
+            h = h + crease(p, [(0.142, 0.030 * q, 1.030), (0.128, 0.055 * q, 1.005), (0.105, 0.072 * q, 0.985)], 0.012, 0.009)
         return h
     face = s.part(lay_skin(), tris=520, sculpt=sculpt, cell=0.004)
     out = [face.set(name="face", dens=1.3)]
-    # beard: a fan of locks under the nose and round the chin
     from soft import coat, lock, scatter
-    spots = scatter(face, 30, lambda p, n: (p[:, 2] < 1.003) & (p[:, 0] > 0.03) & (p[:, 2] > 0.93), seed=3)
-    spots = [(p, n, norm(V(0.35, 0.25 * np.sign(p[1]) * abs(p[1]) / 0.08, -1.0)[None])[0], w) for p, n, f, w in spots]
-    out += coat(face, spots, lock(0.10, 0.05, -20, fur("#a85a24", "#e39a4c", "#5a2a12"), 0.45, (4, 3)), 22, turn=0.15)
+    hair = lambda: fur("#7d4520", "#c07a3a", "#3a1c0d")
+    b = Soft(0.035).egg((0.075, 0, 0.965), (0.078, 0.098, 0.055), "head", flow=(0.3, 0, -1)).egg((0.105, 0, 0.915), (0.062, 0.082, 0.062), "head", flow=(0.4, 0, -1)).egg((0.125, 0, 0.865), (0.040, 0.050, 0.045), "head", flow=(0.2, 0, -1))
+    strands = lambda p, n: 0.007 * (1 - 2 * np.abs(np.sin(p[:, 1] * 62 + 2.5 * np.sin(p[:, 2] * 30) + 2 * (noise(p, 0.06, 2, 9) - 0.5))) ** 0.7)
+    beard = b.part(hair(), tris=420, sculpt=strands, cell=0.0045)
+    out.append(beard.set(name="beard", dens=1.0))
+    spots = scatter(beard, 26, lambda p, n: (p[:, 0] > 0.06) & (p[:, 2] < 0.985) & (n[:, 0] > -0.1), seed=3)
+    spots = [(p, n, norm(V(0.25, 1.8 * p[1], -1.0)[None])[0], w) for p, n, f, w in spots]
+    out += coat(beard, spots, lock(0.085, 0.052, -16, hair(), 0.45, (4, 3)), 15, turn=0.18)
     for q in (1, -1):
-        t = limb([(0.142, 0.004 * q, 1.012), (0.15, 0.03 * q, 1.008), (0.135, 0.065 * q, 0.995), (0.12, 0.085 * q, 1.01)], [(0.013, 0.014), (0.018, 0.017), (0.013, 0.012), (0.001, 0.001)], (5, 5), (24, 40), fur("#a85a24", "#e39a4c", "#5a2a12"))
+        t = limb([(0.150, 0.003 * q, 1.004), (0.158, 0.032 * q, 0.998), (0.142, 0.070 * q, 0.975), (0.118, 0.098 * q, 0.962)], [(0.014, 0.014), (0.021, 0.021), (0.016, 0.015), (0.001, 0.001)], (6, 5), (32, 40), fur("#99562a", "#d9924c", "#4a2410"))
         out.append(t.set(name="moustache"))
-    cap = loft(lambda u, v: _cap(u, v), (14, 5), (90, 48), leather("#7a4a2a"), caps=(False, False), bump=lambda u, v: 0.003 * (np.abs(np.sin(TAU * u * 3)) < 0.08))
-    out.append(cap.set(name="cap", dens=1.1))
-    peak = plate([(-0.085, 0.0), (-0.075, 0.05), (0, 0.072), (0.075, 0.05), (0.085, 0.0)], 0.014, rx=0.11, corner=0.012, lo=0.05, hi=0.008, skin=leather("#5a3520"))
-    out.append(peak.face((0.35, 0, 1), (1, 0, -0.3), (0.115, 0, 1.128)).set(name="peak"))
-    P, O = around(1.10, 0.137, 0.127, 18, 0.008)
+    # the cap lies on the skull, with flaps over the ears and down the neck
+    c_ = Soft(0.03).egg((0.0, 0, 1.075), (0.130, 0.122, 0.125), "head").egg((-0.035, 0, 1.00), (0.095, 0.108, 0.08), "head", blend=0.05)
+
+    def low(p):
+        a = np.arctan2(np.abs(p[:, 1]), p[:, 0])
+        return 1.118 - 0.13 * smooth((a - 0.85) / 0.45) + 0.035 * smooth((a - 1.95) / 0.3) - 0.055 * smooth((a - 2.4) / 0.5)
+
+    def seams(p):
+        a = np.arctan2(p[:, 1], p[:, 0])
+        up = smooth((p[:, 2] - 1.12) / 0.02)
+        d = 0.006 * np.exp(-(p[:, 1] / 0.012) ** 2) * up - 0.004 * np.exp(-((np.abs(p[:, 1]) - 0.018) / 0.003) ** 2) * up
+        return d + 0.007 * np.exp(-((p[:, 2] - low(p) - 0.010) / 0.008) ** 2) + wrinkles(p, 0.10, 0.003, (1.5, 1.5, 0.6), None, 6)
+    out.append(c_.drape(leather("#6b4026", rough=0.5), 0.014, lambda p: low(p) - p[:, 2], 520, 0.0055, seams, bone="head").set(name="cap", dens=1.1))
+    P, O = around(1.112, 0.150, 0.141, 18, 0.0)
     out.append(strap(P, O, 0.032, 0.008, leather("#3a2418"), closed=True, lo=14, hi=100).set(name="goggle strap"))
     g = lathe([(-0.02, 0.0), (-0.02, 0.046), (0.018, 0.046), (0.028, 0.040), (0.028, 0.030), (0.014, 0.028), (0.014, 0.0)], 11, 56, lambda c: lay(gold()(c), light("#c8f8ff", "#1585b0", 0.75, by=lambda c: smooth(1.1 - c.q[:, 2] / 0.026) * 0.8)(c), ((c.q[:, 2] < 0.029) & (c.q[:, 0] > 0)).astype(np.float32)), 0.004)
-    out += both(g.aim((1, 0.18, -0.02), (0, 0, 1), (0.128, 0.052, 1.082)).set(name="goggle", dens=1.4))
+    out += both(g.scale(1, 1.06, 1.06).aim((1, 0.20, 0.10), (0, 0, 1), (0.140, 0.053, 1.088)).set(name="goggle", dens=1.4))
     return [p.on("head") for p in out]
-
-
-def _cap(u, v):
-    a = TAU * u
-    t = v * math.pi / 2 * 0.99
-    return np.stack([0.006 + 0.138 * np.cos(t) * np.cos(a), 0.128 * np.cos(t) * np.sin(a), 1.095 + 0.115 * np.sin(t) - 0.0 * a], -1)
 
 
 def bag():
@@ -254,7 +332,7 @@ def mechanic(textures=True):
         m.bone(f"jaw{k}", E + f * 0.19 + (u * math.sin(a) + s * -math.cos(a)) * 0.065, "fore.L")
     m.bone("flame", E + f * 0.18, "fore.L")
     m.bone("tip", E + f * 0.36, "fore.L")
-    m.add(both(*legs()), arms(), both(*pads()), body(), head(), bag(), wrench())
+    m.add(clothes(), both(*legs()), arms(), both(*pads()), body(), head(), bag(), wrench())
     m.add(fist("#5a3a26", STEEL_DARK).scale(-1, 1, 1).scale(-1, 1, 1).scale(1.18).scale(1, -1, 1).aim(norm((J["hand.R"] - J["fore.R"])[None])[0] * (1, 1, 0.25), (0, 0, 1), J["hand.R"]).on("hand.R"))
     clips(m, man, f)
     m.build(textures)

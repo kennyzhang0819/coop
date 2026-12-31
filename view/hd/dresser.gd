@@ -18,9 +18,9 @@ var look := {}
 var theme := {}
 var ground: Ground
 var solid: Ground # without what bridges
-var land: Land
-var builder: Builder
-var air: Node3D # an Air, or what a theme's own dresser has instead
+var land: RefCounted # these three are a Land, a Builder and an Air, or what a map's own dresser has in their place
+var builder: RefCounted
+var air: Node3D
 var materials: Array[ShaderMaterial] = []
 var took := {} # ms a step
 

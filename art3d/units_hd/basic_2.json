@@ -1,8 +1,8 @@
 {
  "faction": "blight",
- "height": 1.37,
- "wide": 0.78,
- "tris": 3721,
+ "height": 1.5,
+ "wide": 0.74,
+ "tris": 3722,
  "parts": 31,
  "bones": 22,
  "stride": 0.8,

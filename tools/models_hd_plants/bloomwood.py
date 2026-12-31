@@ -83,7 +83,7 @@ def gate():
 
 
 def _ropes(c):
-    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 9)) ** 0.6, c.q[:, 0], c.q[:, 2]])
+    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 9)) ** 0.6, c.q[:, 0], np.zeros(c.n)])
     return c
 
 
@@ -104,8 +104,10 @@ def crowns():
             leafy("#4f8a58", "#1f4a3c", "#a3c878")]
     out = []
     for k, (n, at, r, h, many, _) in enumerate(CROWNS):
-        ps = cushion(at, r, h, many, rim=(26, 17, 17, 16, 16)[k], leaf_=(0.36, 0.30, 0.30, 0.30, 0.30)[k], seed_=k + 11, tilt=((0, -0.16, 1), (-0.22, -0.12, 1), (0.22, -0.10, 1), (-0.15, 0.2, 1), (0.15, 0.2, 1))[k], lo=(20, 8) if k == 0 else (14, 6), skins=pale)
+        ps = cushion(at, r, h, many, rim=(26, 17, 17, 16, 16)[k], leaf_=(0.36, 0.30, 0.30, 0.30, 0.30)[k], seed_=k + 11, tilt=((0, -0.16, 1), (-0.22, -0.12, 1), (0.22, -0.10, 1), (-0.15, 0.2, 1), (0.15, 0.2, 1))[k], lo=(20, 8) if k == 0 else (14, 6), skins=pale, under="#7a3a55")
         ps[0].dens = 1.0
+        for p in ps:       # the map's sun bleaches what is pale
+            p.shade = 0.78
         # the owner's flowers, large
         spots = [((-1.57, 0.52, 0.50), (0.35, 0.80, 0.32), (2.9, 0.75, 0.34)), ((-1.8, 0.45, 0.32),), ((-1.2, 0.45, 0.33),), ((2.3, 0.6, 0.28),), ((0.9, 0.6, 0.28),)][k]
         for a, c, w in spots:
@@ -129,7 +131,7 @@ def dress():
         for k, off in enumerate((-0.20, 0.20)):
             e = V(math.cos(a + off), math.sin(a + off), 0)
             p = [e * 1.10 + (0, 0, 0.34), e * 1.42 + (0, 0, 0.44), e * 1.78 + (0, 0, 0.36), e * 2.12 + (0, 0, 0.30)]
-            out.append(leaf(p, 0.27, [(0, 0, 1), (0, 0, 1), e * 0.3 + V(0, 0, 1), (0, 0, 1)], cup=-0.5, keel=0.1, profile="petal", thick=0.035, lo=(5, 6), hi=(48, 64), veins=6, puff=0.012, skin=leafy(team=1.0, rim=0.5)).on("trunk").set(name="petal", dens=0.75))
+            out.append(leaf(p, 0.27, [(0, 0, 1), (0, 0, 1), e * 0.3 + V(0, 0, 1), (0, 0, 1)], cup=-0.5, keel=0.1, profile="petal", thick=0.035, lo=(5, 6), hi=(48, 64), veins=6, puff=0.012, torn=(1 - 2 * k, 3 / 5) if i in (1, 4) and k == i % 2 else None, skin=leafy(team=1.0, rim=0.5)).on("trunk").set(name="petal", dens=0.75))
         p = [d * 1.0 + V(0, 0, 0.24), d * 1.45 + V(0, 0, 0.30), d * 1.95 + V(0, 0, 0.20), d * 2.30 + V(0, 0, 0.03)]
         out.append(leaf(p, 0.34, (0, 0, 1), cup=0.4, keel=0.1, profile="broad", thick=0.02, lo=(5, 5), hi=(48, 64), veins=7, puff=0.012, skin=leafy()).on("trunk").set(name="pad", dens=0.7))
     for q, s in ((1, "L"), (-1, "R")):

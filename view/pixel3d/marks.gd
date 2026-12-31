@@ -119,7 +119,8 @@ func _draw_flags(b: RefCounted) -> void:
 
 
 func _shine(u: RefCounted) -> void:
-	play.board.units.hover = u.id if u != null else 0
+	if "hover" in play.board.units: # the demo switches styles under us
+		play.board.units.hover = u.id if u != null else 0
 
 
 func _ghost(kind: String, mid: Vector2, ok: bool) -> void:
