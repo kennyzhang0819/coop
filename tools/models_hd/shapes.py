@@ -655,11 +655,11 @@ def strap(path, out, width, thick=0.012, skin=None, closed=False, lo=8, hi=80, b
         c -= c[-1] / 2
         Q = np.stack([a[:, None] * np.ones(len(sec)), np.ones(len(a))[:, None] * sec[:, 0], np.zeros((len(a), len(sec)))], -1)
         U = np.stack([Q[..., 0], np.ones(len(a))[:, None] * c], -1)
-        g = _grid(G, Q, False, True, uv=U)
+        g = _grid(G, Q, False, False, uv=U)
         if not closed:
             for k, fl in ((0, False), (len(a) - 1, True)):
                 r = [k * len(sec) + i for i in range(len(sec))]
-                g.f.append(tuple(r if not fl else r[::-1]))
+                g.f.append(tuple(r if fl else r[::-1]))
                 g.uv.append(None)
                 g.slot.append(0)
         return weld(g)

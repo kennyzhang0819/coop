@@ -60,13 +60,13 @@ def leg():
         shaft.add(buckle(0.022, 0.026).move(0.004).rot("z", 78).move(-0.004, 0.127 + r, z), lo=False)
     out.append(shaft)
     out.append(plate([(-0.05, 0.075), (0, 0.105), (0.05, 0.075), (0.05, -0.02), (0.036, -0.09), (-0.036, -0.09), (-0.05, -0.02)], 0.018, rx=0.062, keel=0.28, corner=0.012, lo=0.075, bulge=0.004,
-                     skin=steel(STEEL, trim=0.011, line=0.018)).face((1, 0.06, 0.12), (0, 0, 1), (0.076, 0.128, 0.165)).on("shin.L").set(name="greave"))
+                     skin=steel(STEEL, trim=0.011, line=0.018)).face((1, 0.06, 0.12), (0, 0, 1), (0.09, 0.13, 0.175)).on("shin.L").set(name="greave"))
     knee = plate([(-0.052, 0.0), (-0.03, 0.05), (0, 0.066), (0.03, 0.05), (0.052, 0.0), (0.03, -0.042), (0, -0.058), (-0.03, -0.042)], 0.018, rx=0.062, ry=0.075, keel=0.12, corner=0.01, lo=0.07,
                  bulge=0.008, skin=steel(STEEL_PALE, trim=0.01, line=0.017))
     knee.add(lathe([(0, 0.02), (0.008, 0.02), (0.012, 0.014), (0.012, 0)], 8, 32, gold(), 0.002).rot("y", -90).move(z=0.004), lo=False)
-    out.append(knee.face((1, 0.08, 0.22), (0, 0, 1), (0.098, 0.124, 0.285)).on("shin.L").set(name="knee"))
+    out.append(knee.face((1, 0.08, 0.22), (0, 0, 1), (0.108, 0.126, 0.295)).on("shin.L").set(name="knee"))
     out.append(plate([(-0.06, 0.07), (0.055, 0.082), (0.06, -0.03), (0.02, -0.078), (-0.045, -0.062)], 0.018, rx=0.085, ry=0.3, corner=0.016, lo=0.075, bulge=0.004,
-                     skin=steel(STEEL, trim=0.01, rivets=[(-0.036, 0.046), (0.034, 0.056), (0.012, -0.05)])).face((0.75, 0.75, 0.05), (0.1, 0.1, 1), (0.078, 0.165, 0.375)).on("thigh.L").set(name="cuisse"))
+                     skin=steel(STEEL, trim=0.01, rivets=[(-0.036, 0.046), (0.034, 0.056), (0.012, -0.05)])).face((1, 0.6, 0.08), (0, 0, 1), (0.112, 0.162, 0.375)).on("thigh.L").set(name="cuisse"))
     # foot
     flat = lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0.018)])
     foot = limb([(-0.105, 0.13, 0.05), (-0.07, 0.13, 0.062), (0.0, 0.13, 0.072), (0.07, 0.136, 0.056), (0.135, 0.14, 0.04), (0.175, 0.142, 0.032)],
@@ -75,8 +75,8 @@ def leg():
     sole = [(-0.112, -0.04), (-0.118, 0), (-0.112, 0.04), (0.0, 0.05), (0.08, 0.072), (0.155, 0.062), (0.195, 0.02), (0.195, -0.015), (0.15, -0.055), (0.08, -0.064), (0.0, -0.052)]
     foot.add(slab(sole, 0.026, 0.005, rubber("#1d1b1e", 0.024, 0.006, 0), corner=0.02).rot("x", 90).move(0, 0.13, 0.013))
     foot.add(plate([(-0.066, -0.05), (-0.05, 0.03), (0, 0.06), (0.05, 0.03), (0.066, -0.05), (0, -0.036)], 0.014, rx=0.075, ry=0.09, corner=0.012, rim=0.005, lo=0.07, back=False,
-                   skin=steel(STEEL, trim=0.01, rivets=[(-0.034, -0.026), (0.034, -0.026)])).face((0.42, 0, 1), (1, 0, 0), (0.135, 0.139, 0.077)))
-    foot.add(plate([(-0.06, -0.03), (-0.055, 0.028), (0.055, 0.028), (0.06, -0.03)], 0.012, rx=0.072, ry=0.2, corner=0.01, rim=0.005, lo=0.08, back=False, skin=steel(STEEL)).face((0.36, 0, 1), (1, 0, 0), (0.068, 0.135, 0.108)))
+                   skin=steel(STEEL, trim=0.01, rivets=[(-0.034, -0.026), (0.034, -0.026)])).face((0.42, 0, 1), (1, 0, 0), (0.135, 0.139, 0.088)))
+    foot.add(plate([(-0.06, -0.03), (-0.055, 0.028), (0.055, 0.028), (0.06, -0.03)], 0.012, rx=0.072, ry=0.2, corner=0.01, rim=0.005, lo=0.08, back=False, skin=steel(STEEL)).face((0.36, 0, 1), (1, 0, 0), (0.068, 0.135, 0.118)))
     out.append(foot.on("foot.L").set(name="boot"))
     return out
 
@@ -102,7 +102,7 @@ def arm():
     side = side * np.sign(side[1])
     out.append(plate([(-0.062, -0.07), (-0.07, 0.05), (-0.03, 0.085), (0, 0.11), (0.03, 0.085), (0.07, 0.05), (0.062, -0.07), (0, -0.056)], 0.016, rx=0.07, keel=0.1, corner=0.012, lo=0.075, bulge=0.004,
                      skin=steel(STEEL_PALE, trim=0.011, line=0.019, rivets=[(-0.044, -0.045), (0.044, -0.045)], grooves=lambda q: np.minimum(np.abs(q[:, 1] - 0.012 + 0.35 * np.abs(q[:, 0])), np.abs(q[:, 1] + 0.012 + 0.35 * np.abs(q[:, 0]))) + 9 * (np.abs(q[:, 0]) > 0.036)))
-               .face(side * 1.0 + GRIP * 0.25, -FORE, A * 0.45 + B * 0.55 + side * 0.066 + GRIP * 0.012).on("fore.L").set(name="vambrace", dens=1.1))
+               .face(side * 1.0 + GRIP * 0.25, -FORE, A * 0.45 + B * 0.55 + side * 0.076 + GRIP * 0.012).on("fore.L").set(name="vambrace", dens=1.1))
     out.append(plate([(-0.042, 0), (-0.02, 0.045), (0.02, 0.045), (0.042, 0), (0, -0.05)], 0.014, rx=0.05, ry=0.055, corner=0.01, rim=0.005, lo=0.07, bulge=0.006, skin=steel(STEEL, trim=0.009))
                .face((-0.75, 0.6, 0.1), (0.2, 0, 1), ELBOW + (-0.05, 0.034, 0.012)).on("fore.L").set(name="elbow"))
     out.append(fist())
@@ -130,12 +130,12 @@ def pauldron():
 
 
 HOOD = np.array([  # from the face back; each: bottom, side, brow, top (left half)
-    [(0.12, 0.07, 0.835), (0.118, 0.135, 0.985), (0.165, 0.092, 1.125), (0.205, 0, 1.175)],
-    [(0.075, 0.115, 0.83), (0.06, 0.168, 0.985), (0.095, 0.12, 1.155), (0.12, 0, 1.225)],
-    [(-0.03, 0.15, 0.83), (-0.045, 0.178, 0.985), (-0.03, 0.125, 1.165), (-0.03, 0, 1.24)],
-    [(-0.11, 0.115, 0.835), (-0.145, 0.135, 0.975), (-0.16, 0.09, 1.115), (-0.165, 0, 1.18)],
-    [(-0.15, 0.055, 0.84), (-0.21, 0.07, 0.95), (-0.27, 0.042, 1.045), (-0.29, 0, 1.085)],
-    [(-0.165, 0.012, 0.85), (-0.235, 0.016, 0.93), (-0.33, 0.012, 0.985), (-0.365, 0, 1.0)]])
+    [(0.135, 0.055, 0.825), (0.125, 0.128, 0.97), (0.165, 0.098, 1.115), (0.225, 0, 1.185)],
+    [(0.085, 0.10, 0.825), (0.06, 0.16, 0.975), (0.09, 0.128, 1.15), (0.125, 0, 1.235)],
+    [(-0.03, 0.135, 0.825), (-0.045, 0.165, 0.97), (-0.03, 0.13, 1.155), (-0.03, 0, 1.24)],
+    [(-0.11, 0.105, 0.83), (-0.14, 0.125, 0.965), (-0.16, 0.098, 1.105), (-0.17, 0, 1.175)],
+    [(-0.15, 0.055, 0.835), (-0.2, 0.07, 0.94), (-0.275, 0.05, 1.03), (-0.3, 0, 1.075)],
+    [(-0.165, 0.012, 0.845), (-0.225, 0.016, 0.915), (-0.345, 0.012, 0.955), (-0.40, 0, 0.965)]])
 
 
 def hood_at(u, v, off=0.0):
@@ -158,10 +158,18 @@ def head():
 
     def bands(c, d):
         e = np.abs(np.abs(c.q[:, 0]) - 0.044)
-        return lay(d, gold()(c), ((e < 0.005) & (c.q[:, 2] > -0.5)).astype(np.float32))
-    folds = lambda u, v: (0.007 * np.sin(17 * v + 5 * np.abs(u - 0.5)) * smooth((np.abs(u - 0.5) - 0.14) * 5) * smooth(v * 5)
-                          + 0.005 * np.sin(31 * np.abs(u - 0.5) + 6 * v) * smooth(v * 3 - 0.8))
-    hood = sheet(hood_at, (11, 9), (110, 90), 0.02, cloth("#8b8892", team=stripe, more=bands), bump=folds)
+        d = lay(d, gold()(c), ((e < 0.005) & (c.q[:, 2] > -0.5)).astype(np.float32))
+        st = (np.abs(e - 0.0115) < 0.0016) & (np.sin(c.q[:, 1] * math.pi / 0.011) > -0.2) & (c.q[:, 2] > -0.5)
+        d["h"] += 0.0015 * st
+        d["col"] = mix(d["col"], np.tile(rgb("#cfc3ab"), (c.n, 1)), st * 0.7)
+        return d
+
+    def folds(u, v):
+        a = np.abs(u - 0.5) * 2                                  # 0 on the ridge, 1 at the neck
+        side = smooth((a - 0.12) * 4) * smooth(v * 6) * smooth((1 - v) * 5)
+        crease = lambda x: (1 - np.abs(np.sin(x))) ** 2.2        # sharp valleys between round folds
+        return -side * (0.016 * crease(3.1 * a + 5.5 * v + 0.4) * smooth(v * 2.4) + 0.011 * crease(7.5 * a - 6 * v + 1.1) * smooth(a * 1.6 - 0.35) + 0.008 * crease(9 * v + 2 * a * a))
+    hood = sheet(hood_at, (13, 10), (130, 120), 0.02, cloth("#6f6c78", team=stripe, more=bands), bump=folds)
     out.append(hood.on("head").set(name="hood", dens=1.35, reach=0.03))
     # a band of plate round the opening
     t = np.linspace(0.98, 0.02, 15)
@@ -172,7 +180,10 @@ def head():
                      skin=steel(STEEL_PALE, trim=0.008)).face((0.72, 0, 0.62), (-0.6, 0, 1), (0.205, 0, 1.165)).on("head").set(name="brow plate", dens=1.4))
     # the dark, and what is in it
     out.append(limb([(0.03, 0, 0.84), (0.05, 0, 0.92), (0.055, 0, 1.02), (0.045, 0, 1.1), (0.03, 0, 1.15)], [(0.06, 0.06), (0.095, 0.085), (0.112, 0.085), (0.1, 0.08), (0.05, 0.05)], (10, 5), (48, 40), ink("#0b0c12"), up=(1, 0, 0)).on("head").set(name="face", dens=0.6))
-    eye = block([(0.0, 0.012, 0.0), (0.0, 0.07, 0.024), (0.0, 0.066, 0.05), (0.0, 0.016, 0.02), (-0.03, 0.04, 0.02)], 0.0, light(heat=1.0, by=lambda c: smooth((0.06 - c.q[:, 1]) / 0.04)), cut=0).move(0.176, 0, 0.995)
+    visor = plate([(-0.085, -0.012), (-0.088, 0.05), (-0.045, 0.098), (0.045, 0.098), (0.088, 0.05), (0.085, -0.012), (0.05, 0.008), (0.012, -0.022), (0, -0.05), (-0.012, -0.022), (-0.05, 0.008)], 0.02, rx=0.092, ry=0.13, keel=0.3, corner=0.006, rim=0.006, lo=0.06, hi=0.007,
+                  skin=steel(STEEL_DARK, trim=0.007, trim_col="#8a93a0", grooves=lambda q: np.abs(np.abs(q[:, 0]) - 0.022 - 0.3 * np.maximum(q[:, 1], 0))))
+    out.append(visor.face((1, 0, 0.18), (0, 0, 1), (0.176, 0, 1.055)).on("head").set(name="visor", dens=1.4))
+    eye = block([(0.0, 0.012, 0.0), (0.0, 0.072, 0.03), (0.0, 0.066, 0.048), (0.0, 0.016, 0.018), (-0.03, 0.04, 0.02)], 0.0, light(heat=1.0, by=lambda c: smooth((0.06 - c.q[:, 1]) / 0.04)), cut=0).move(0.176, 0, 0.998)
     out += both(eye.warp(lambda v: v - np.column_stack([np.abs(v[:, 1]) * 0.35, 0 * v[:, 0], 0 * v[:, 0]])).on("head").set(name="eye", dens=2.0))
     jaw = plate([(-0.082, 0.03), (-0.05, 0.05), (-0.018, 0.034), (0, 0.07), (0.018, 0.034), (0.05, 0.05), (0.082, 0.03), (0.07, -0.05), (0.03, -0.082), (-0.03, -0.082), (-0.07, -0.05)], 0.018, rx=0.09, ry=0.16, keel=0.42, corner=0.006, rim=0.005, lo=0.06, hi=0.007,
                 skin=steel(STEEL, trim=0.006, trim_col="#9aa3ae", grooves=lambda q: np.where((np.abs(q[:, 0]) > 0.022) & (np.abs(q[:, 0]) < 0.056) & (q[:, 1] < 0.02) & (q[:, 1] > -0.05), np.abs((q[:, 1] / 0.018) % 1 - 0.5) * 0.018, 9)))
@@ -189,21 +200,24 @@ def body():
     chest = plate([(-0.175, 0.075), (-0.13, 0.125), (-0.06, 0.135), (0, 0.115), (0.06, 0.135), (0.13, 0.125), (0.175, 0.075), (0.17, -0.02), (0.115, -0.09), (0, -0.125), (-0.115, -0.09), (-0.17, -0.02)], 0.026, rx=0.165, ry=0.34, keel=0.16, corner=0.02, lo=0.08, bulge=0.01,
                   skin=steel(STEEL_PALE, trim=0.014, line=0.024, wear=0.6, rivets=[(-0.145, 0.06), (0.145, 0.06), (-0.14, -0.015), (0.14, -0.015)],
                              grooves=lambda q: np.abs(q[:, 1] - 0.028 + 0.42 * np.abs(q[:, 0])) + 9 * (np.abs(q[:, 0]) > 0.135) + 9 * (np.abs(q[:, 0]) < 0.04)))
-    chest.add(lathe([(0, 0.034), (0.01, 0.034), (0.014, 0.028), (0.012, 0.022), (0.004, 0.02)], 6, 40, gold(), 0.002).rot("y", -90).move(0, 0.0, -0.004), lo=False)
-    out.append(chest.face((1, 0, 0.12), (0, 0, 1), (0.168, 0, 0.70)).on("chest").set(name="breastplate", dens=1.15))
-    gem = lathe([(0, 0.022), (0.007, 0.016), (0.011, 0.0)], 6, 24, light("#eaffff", "#1fb4e6", 1.0, by=lambda c: smooth(1 - c.q[:, 2] / 0.022)), 0.0, cut=0).move(0.18, 0, 0.7)
-    out.append(gem.on("chest").set(name="gem", dens=1.4))
+    out.append(chest.face((1, 0, 0.12), (0, 0, 1), (0.17, 0, 0.695)).on("chest").set(name="breastplate", dens=1.15, shade=1.2))
     for k, (z, x) in enumerate(((0.585, 0.136), (0.545, 0.128))):
         out.append(plate([(-0.115, 0.034), (0, 0.022), (0.115, 0.034), (0.108, -0.016), (0, -0.036), (-0.108, -0.016)], 0.016, rx=0.128, keel=0.1, corner=0.01, rim=0.005, lo=0.08,
                          skin=steel(STEEL, trim=0.008, rivets=[(-0.09, 0.008), (0.09, 0.008)])).face((1, 0, -0.1), (0, 0, 1), (x + 0.012, 0, z)).on("chest" if k == 0 else "hips").set(name=f"belly {k}"))
     out.append(plate([(-0.15, 0.1), (0, 0.13), (0.15, 0.1), (0.13, -0.06), (0, -0.12), (-0.13, -0.06)], 0.02, rx=0.165, ry=0.4, corner=0.02, lo=0.1, skin=steel(STEEL, trim=0.012)).face((-1, 0, 0.1), (0, 0, 1), (-0.142, 0, 0.7)).on("chest").set(name="back plate", dens=0.7))
     # a fold of the hood's cloth over the collar
+    def mantle_hem(c, d):
+        k = step(0.094, 0.096, c.q[:, 0])
+        d["team"] = np.maximum(d["team"], k)
+        d["col"] = mix(d["col"], np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.8 + 0.4 * c.noise(0.1, 3, 8))[:, None], k)
+        return lay(d, gold()(c), 1 - step(0.003, 0.004, np.abs(c.q[:, 0] - 0.094)))
+
     def drape(u, v):
         a = TAU * u
-        r = 0.125 + 0.085 * smooth(v) + 0.02 * v * np.cos(a * 7 + 1.0) + 0.006 * np.cos(a * 13)
+        r = 0.125 + 0.1 * smooth(v) + 0.022 * v * np.cos(a * 7 + 1.0)
         z = 0.865 - 0.085 * v ** 1.6 - 0.02 * np.cos(a) * v + 0.012 * np.sin(math.pi * np.minimum(v * 1.4, 1))
         return np.stack([-0.012 + r * np.cos(a) * 1.0, r * np.sin(a) * 1.12, z], -1)
-    out.append(loft(drape, (18, 4), (150, 40), cloth("#4a4852", team=1.0, more=lambda c, d: lay(d, gold()(c), step(0.112, 0.114, c.q[:, 0]) - step(0.124, 0.126, c.q[:, 0]))), caps=(False, False), bump=lambda u, v: 0.004 * np.sin(TAU * u * 21 + v * 4) * v).on("chest").set(name="cowl")) 
+    out.append(loft(drape, (21, 4), (150, 40), cloth("#565360", more=mantle_hem), caps=(False, False), bump=lambda u, v: (0.007 * np.sin(TAU * u * 14 + v * 3) + 0.004 * np.sin(TAU * u * 23 - v * 5)) * smooth(v * 1.6)).on("chest").set(name="cowl")) 
     # belt and what hangs from it
     P, O = around(0.495, 0.142, 0.172, 18, 0.0, 0.0, tilt=lambda a: -0.012 * math.cos(a), power=2.3)
     belt = strap(P, O, 0.046, 0.014, leather("#5a3520", stitch=0.023), closed=True, lo=16, hi=140)
@@ -228,7 +242,7 @@ def body():
         q = first.copy().set(twin=pouch) if i else pouch
         q.rot("z", a).move(0.172 * math.cos(r), 0.2 * math.sin(r), 0.455).on(bone)
         out.append(q)
-    tab = lambda u, v: np.stack([0.172 - 0.012 * v + 0.05 * v * v + 0.01 * np.cos((u - 0.5) * 14) * v, (u - 0.5) * (0.17 + 0.04 * v), 0.475 - 0.24 * v - 0.035 * np.maximum(0, 1 - np.abs(u - 0.5) * 3.2) * smooth(v * 3 - 2)], -1)
+    tab = lambda u, v: np.stack([0.172 - 0.012 * v + 0.05 * v * v + 0.01 * np.cos((u - 0.5) * 14) * v, (0.5 - u) * (0.17 + 0.04 * v), 0.475 - 0.24 * v - 0.035 * np.maximum(0, 1 - np.abs(u - 0.5) * 3.2) * smooth(v * 3 - 2)], -1)
 
     def border(c, d):
         w = 0.075 + 0.015 * c.q[:, 1] / 0.25
@@ -296,7 +310,9 @@ def back():
     path = [(-0.17, -0.09, 0.835), (-0.05, -0.135, 0.862), (0.08, -0.115, 0.85), (0.185, -0.06, 0.77), (0.202, 0.035, 0.66), (0.165, 0.115, 0.575), (0.07, 0.165, 0.525)]
     outw = [(-0.6, -0.2, 1), (-0.1, -0.3, 1), (0.5, -0.3, 0.9), (1, -0.25, 0.3), (1, 0.2, 0), (0.9, 0.5, -0.1), (0.4, 1, -0.1)]
     s = strap(path, outw, 0.034, 0.011, leather("#4a2c1b", stitch=0.017), lo=9, hi=100)
-    s.add(buckle(0.046, 0.036).rot("x", 45).rot("z", -5).move(0.212, 0.0, 0.7), lo=False)
+    clasp = plate([(-0.03, -0.012), (-0.03, 0.012), (-0.012, 0.03), (0.012, 0.03), (0.03, 0.012), (0.03, -0.012), (0.012, -0.03), (-0.012, -0.03)], 0.014, corner=0.003, rim=0.005, hi=0.005, lo=0.1, back=False, skin=steel(STEEL_PALE, trim=0.009))
+    clasp.add(lathe([(0, 0.0165), (0.006, 0.0125), (0.009, 0.0)], 6, 24, light("#eaffff", "#1fb4e6", by=lambda c: smooth(1.1 - c.q[:, 2] / 0.0165)), 0.0, cut=0).rot("y", -90))
+    out.append(clasp.scale(1.25).face((1, -0.1, 0.2), (0, 0.5, 0.7), (0.222, 0.0, 0.708)).on("chest").set(name="clasp", dens=1.4))
     out.append(s.on("chest").set(name="sling"))
     return out
 
@@ -315,7 +331,7 @@ def bow():
         spine = limb([(gx + 0.036, gy, 0.15 * s), (gx + 0.06, gy, 0.27 * s), (gx + 0.03, gy, 0.42 * s), (gx - 0.06, gy, 0.54 * s), (gx - 0.13, gy, 0.6 * s)], [(0.017, 0.015), (0.015, 0.013), (0.013, 0.011), (0.01, 0.009), (0.003, 0.003)], (6, 7), (40, 80), steel(STEEL_DARK, wear=0.8), up=(0, 1, 0), power=2.6)
         for t, r in ((0.27, 0.02), (0.42, 0.017)):
             spine.add(lathe([(-0.01, r), (0.01, r)], 7, 32, gold(), 0.003, "z").rot("y", (18 if t < 0.3 else -28) * s * (1 if t < 0.3 else 1)).move(gx + (0.06 if t < 0.3 else 0.03), gy, t * s), lo=True)
-        blade = limb([(gx + 0.062, gy, 0.14 * s), (gx + 0.095, gy, 0.26 * s), (gx + 0.075, gy, 0.4 * s), (gx - 0.01, gy, 0.535 * s), (gx - 0.12, gy, 0.63 * s)], [(0.006, 0.004), (0.034, 0.009), (0.036, 0.009), (0.028, 0.008), (0.0015, 0.002)], (4, 8), (48, 90),
+        blade = limb([(gx + 0.062, gy, 0.14 * s), (gx + 0.095, gy, 0.26 * s), (gx + 0.075, gy, 0.4 * s), (gx - 0.01, gy, 0.535 * s), (gx - 0.12, gy, 0.63 * s)], [(0.006, 0.004), (0.034, 0.009), (0.036, 0.009), (0.028, 0.008), (0.0015, 0.002)], (4, 12), (48, 90),
                      light("#d8fdff", "#0a9fe2", 1.0, by=lambda c: smooth((np.abs(np.sin(TAU * c.q[:, 2])) - 0.62) * 2.6)), up=(0, 1, 0))
         out += [guard.set(name="guard"), spine.set(name="spine"), blade.set(name="blade", dens=1.0)]
         if s < 0:
@@ -344,7 +360,7 @@ def shot_arrow():
 
 
 # What StarCraft-like proportions ask for: the plates, hands and boots of a bigger man, a smaller hood.
-GROW = {"greave": 1.3, "knee": 1.3, "cuisse": 1.3, "vambrace": 1.28, "elbow": 1.3, "breastplate": 1.12, "belly 0": 1.08, "belly 1": 1.08, "arm band": 1.2, "buckle": 1.2, "pouch": 1.12,
+GROW = {"greave": 1.42, "knee": 1.5, "cuisse": 1.42, "vambrace": 1.45, "elbow": 1.3, "breastplate": 1.2, "belly 0": 1.08, "belly 1": 1.08, "arm band": 1.2, "buckle": 1.2, "pouch": 1.12,
         "tasset 0": 1.12, "tasset 1": 1.12, "cowl": 1.12}
 
 
@@ -355,13 +371,20 @@ def grow(p):
         p.move(*-c).scale(k).move(*c)
     if p.name == "boot":
         c = p.lo.v.mean(0) * (1, 1, 0)
-        p.move(*-c).scale(1.16, 1.2, 1.16).move(*c)
+        p.move(*-c).scale(1.02, 1.16, 1.16).move(*c)
     if p.name == "fist":
         c = in_hand(0.05, -0.016, 0) * (1, np.sign(p.lo.v[:, 1].mean()), 1)
         p.move(*-c).scale(1.2).move(*c)
-    if p.bone == "head":
-        p.move(0, 0, -0.85).scale(0.9, 0.86, 0.9).move(0.0, 0, 0.85)
-    return p
+    if p.bone == "head":   # (before the legs are drawn out)
+        p.move(0, 0, -0.85).scale(0.92, 0.9, 0.92).move(0.0, 0, 0.85)
+    return p.warp(tall)
+
+
+def tall(v):
+    """Longer legs: what is under the hips is drawn out, what is above moves up."""
+    v = np.array(v, float)
+    v[..., 2] += 0.13 * np.minimum(v[..., 2], 0.46)
+    return v
 
 
 def archer(textures=True, build=True):
@@ -400,6 +423,7 @@ def archer(textures=True, build=True):
     m.add(shot_arrow().aim(FORE, GRIP, in_hand(-0.08, -0.016, 0)).on("arrow"))
     for p in m.parts:
         grow(p)
+    m.bones = {k: (tuple(tall(V(*at))), up) for k, (at, up) in m.bones.items()}
     import archer_moves
     archer_moves.clips(m)
     if build:

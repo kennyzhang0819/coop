@@ -100,7 +100,7 @@ def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=Non
         fine = c.noise(0.02, 2, 5)
         t = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
         paint = mix(np.tile(base, (c.n, 1)), np.tile(np.array((0.74, 0.74, 0.76), np.float32), (c.n, 1)), t)
-        paint = paint * (0.9 + 0.2 * n + 0.05 * (fine - 0.5))[:, None]
+        paint = paint * (0.82 + 0.34 * n + 0.10 * (fine - 0.5))[:, None]
         paint = paint * mix(np.array((1.0, 1.0, 1.0)), np.array((1.03, 0.99, 0.93)), step(0.55, 0.8, c.noise(0.3, 2, 9)))
         d = plain(c, paint, rough + 0.16 * (n - 0.5) + 0.08 * (fine - 0.5), 0.35, wear, edge="#d6dde4" if base.mean() > 0.3 else "#8d97a6", edgy=0.62)
         d["team"] = t
@@ -175,8 +175,8 @@ def rubber(col="#24262e", rib=0.022, depth=0.006, axis=0, rough=0.72):
     return skin
 
 
-def cloth(col="#6b6872", dark=None, weave=0.0085, hem=0.0, hem_col=GOLD, team=0.0, size=None, more=None, worn=0.5):
-    """Woven stuff. hem: a border so wide, at the lower end and the sides; needs size=(half width f(down), length)."""
+def cloth(col="#6b6872", team=0.0, more=None, worn=0.5):
+    """Old heavy cloth. No weave: at this size it would only flicker."""
     def skin(c):
         n = c.noise(0.14, 4, 8)
         t = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
@@ -185,9 +185,7 @@ def cloth(col="#6b6872", dark=None, weave=0.0085, hem=0.0, hem_col=GOLD, team=0.
         a *= (0.78 + 0.44 * n)[:, None]
         d = plain(c, a, 0.88, 0.0, 0.0, edgy=0.5, dirt=1.2)
         d["team"] = t
-        u, v = c.q[:, 0] / weave, c.q[:, 1] / weave
-        w = np.sin(math.pi * u) * np.sin(math.pi * v)
-        d["h"] += 0.00022 * w
+        d["h"] += 0.0009 * (c.noise(0.012, 2, 52) - 0.5)
         # long soft streaks, as old cloth has
         d["col"] *= (0.86 + 0.28 * noise(np.column_stack([c.q[:, 0], c.q[:, 1] * 0.12, c.q[:, 2]]), 0.022, 3, 51))[:, None]
         fray = step(0.62, 0.8, c.noise(0.05, 3, 31, (0.4, 0.4, 2.0)))
@@ -305,10 +303,10 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     sky = np.clip(m.sky / np.percentile(m.sky, 97), 0, 1.05)
     up = 0.5 + 0.5 * m.Nd[:, 2]
     high = np.clip((m.P[:, 2] - floor) / (top - floor), 0, 1)
-    lit = (0.52 + 0.58 * sky + 0.26 * up ** 1.5) * (0.60 + 0.40 * step(0.05, 0.75, m.ao)) * (0.80 + 0.26 * high)
+    lit = (0.36 + 0.58 * sky + 0.24 * up ** 1.5) * (0.60 + 0.40 * step(0.05, 0.75, m.ao)) * (0.80 + 0.26 * high)
     tint = mix(np.array((0.80, 0.86, 1.10), np.float32), np.array((1.05, 1.01, 0.94), np.float32), step(0.25, 0.95, lit))
     col = col * lit[:, None] * tint
-    col = mix(col, np.clip(a["edge"] * (0.45 + 0.6 * lit)[:, None], 0, 1), np.clip(edge, 0, 1) * a["edgy"] * 0.62)
+    col = mix(col, np.clip(a["edge"] * (0.45 + 0.6 * lit)[:, None], 0, 1), np.clip(edge, 0, 1) * a["edgy"] * 0.8)
     col = mix(col, col * np.array((0.34, 0.32, 0.36), np.float32), np.clip(seam, 0, 1) * 0.85)
     # dirt: in corners, and dust from the ground up
     grime = np.clip(step(0.75, 0.25, m.ao) * (0.35 + 0.8 * big) + 0.0, 0, 1) * a["dirt"] * 0.42

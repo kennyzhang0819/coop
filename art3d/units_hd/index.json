@@ -1,14 +1,32 @@
 {
  "archer": {
   "faction": "humans",
-  "height": 1.2,
+  "height": 1.27,
   "wide": 0.97,
-  "tris": 8662,
-  "parts": 72,
+  "tris": 9076,
+  "parts": 73,
   "bones": 33,
+  "stride": 1.26,
   "clips": {
    "idle": {
-    "seconds": 1.0,
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": false,
+    "hit": 0.14
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.5,
     "loop": false
    }
   }

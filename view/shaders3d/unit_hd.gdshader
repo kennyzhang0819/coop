@@ -20,7 +20,7 @@ void fragment() {
 	vec4 s = texture(stuff, UV);
 	NORMAL_MAP = texture(bumps, UV).xyz;
 	float grey = dot(owner, vec3(0.3, 0.6, 0.1));
-	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.25), vec3(0.0)) * 1.75 + pow(c.rgb, vec3(3.0)) * 0.05;
+	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.25), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
 	ALBEDO = mix(c.rgb, mine, c.a) * tone * (1.0 - s.a);
 	ROUGHNESS = s.g;
 	METALLIC = s.b * 0.6;

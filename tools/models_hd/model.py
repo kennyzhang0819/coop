@@ -92,6 +92,15 @@ class Pose:
         self.r[bone] = (self.world(up)[0].transposed() if up else Matrix.Identity(3)) @ R
         return self
 
+    def put(self, bone, place, R=None):
+        """Stands the bone at a place of the model, whatever it hangs from."""
+        at, up = self.bones[bone]
+        if R is not None:
+            self.to(bone, R)
+        U, P = self.world(up)
+        self.p[bone] = U.transposed() @ (Vector(place) - P) - (Vector(at) - self.rest(up))
+        return self
+
     def reach(self, upper, lower, end, target, pole):
         """Two bones that bring `end` (a bone) to `target`; the joint points toward `pole` (a direction)."""
         A, B, C = self.rest(upper), self.rest(lower), self.rest(end)
