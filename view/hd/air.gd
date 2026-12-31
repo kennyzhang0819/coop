@@ -3,17 +3,21 @@ extends Node3D
 
 const Kit := preload("res://view/hd/kit.gd")
 const Builder := preload("res://view/hd/builder.gd")
-const LAMPS := 26 # at most; none casts a shadow
+const Light := preload("res://view/light3d.gd")
+const LAMPS := {"low": 0, "medium": 10, "high": 22} # at most; none casts a shadow, and the ground has them baked
+const REACH := 4.6
 
 var materials: Array[ShaderMaterial] = []
 var lights := 0
-var sun := DirectionalLight3D.new()
+var light: Light
+var parts := {} # what can be switched off to see what it costs
 
 var _fans: Array[Node3D] = []
 
 
 func _init(b: Builder, look: Dictionary, map: Dictionary) -> void:
-	_sky()
+	light = Light.new(look)
+	add_child(light)
 	_lamps(b.lamps, map)
 	_puffs(b, look, map)
 	_mist(map, look)
@@ -34,68 +38,10 @@ func _process(delta: float) -> void:
 		f.rotation.y += delta * 2.4
 
 
-func _sky() -> void:
-	sun.light_color = Color("ffdab4")
-	sun.light_energy = 2.5
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 75.0
-	sun.shadow_bias = 0.04
-	sun.shadow_normal_bias = 1.0
-	sun.shadow_blur = 1.0
-	add_child(sun)
-	sun.look_at_from_position(Vector3(-0.80, 0.80, 0.34), Vector3.ZERO)
-	var fill := DirectionalLight3D.new()
-	fill.light_color = Color("6f86e8")
-	fill.light_energy = 0.42
-	fill.light_specular = 0.6
-	add_child(fill)
-	fill.look_at_from_position(Vector3(0.7, 0.5, 0.45), Vector3.ZERO)
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("0b0a12")
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("7f80b4")
-	e.ambient_light_energy = 0.7
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 2.0
-	e.ssao_enabled = true
-	e.ssao_radius = 0.9
-	e.ssao_intensity = 1.8
-	e.ssao_power = 1.4
-	e.ssao_light_affect = 0.15
-	e.glow_enabled = true
-	e.glow_intensity = 0.55
-	e.glow_bloom = 0.0
-	e.glow_hdr_threshold = 1.0
-	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.05
-	e.adjustment_saturation = 1.08
-	e.adjustment_color_correction = _grade()
-	var w := WorldEnvironment.new()
-	w.environment = e
-	add_child(w)
-
-
-## Darks lean to blue, lights to amber.
-func _grade() -> ImageTexture3D:
-	var n := 17
-	var all: Array[Image] = []
-	for b in n:
-		var i := Image.create(n, n, false, Image.FORMAT_RGB8)
-		for g in n:
-			for r in n:
-				var c := Vector3(r, g, b) / (n - 1.0)
-				var l := c.dot(Vector3(0.3, 0.59, 0.11))
-				var dark := pow(1.0 - l, 3.0)
-				c += Vector3(-0.012, 0.0, 0.030) * dark * minf(1.0, l * 8.0)
-				c += Vector3(0.020, 0.006, -0.022) * smoothstep(0.35, 0.9, l)
-				i.set_pixel(r, g, Color(clampf(c.x, 0, 1), clampf(c.y, 0, 1), clampf(c.z, 0, 1)))
-		all.append(i)
-	var t := ImageTexture3D.new()
-	t.create(Image.FORMAT_RGB8, n, n, n, false, all)
-	return t
+func _part(name: String, n: Node3D) -> void:
+	if not parts.has(name):
+		parts[name] = []
+	parts[name].append(n)
 
 
 func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
@@ -108,6 +54,8 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	o.distance_fade_enabled = true
 	o.distance_fade_begin = 60.0
 	o.position = p
+	o.light_cull_mask = 1 # not the land
+	_part("lamps", o)
 	add_child(o)
 	lights += 1
 
@@ -115,9 +63,11 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 func _lamps(all: Array[Vector3], map: Dictionary) -> void:
 	var kept: Array[Vector3] = []
 	for p in all:
-		if kept.size() < LAMPS and p.x > -8 and p.x < map.size[0] + 8 and not kept.any(func(q: Vector3) -> bool: return q.distance_to(p) < 3.6):
+		if kept.size() < int(LAMPS[Light.Quality.level]) and p.x > -8 and p.x < map.size[0] + 8 and not kept.any(func(q: Vector3) -> bool: return q.distance_to(p) < 3.6):
 			kept.append(p)
-			_lamp(p, Color("ff9a45"), 2.2, 4.6)
+			_lamp(p, Color("ff9a45"), 2.2, REACH)
+	if LAMPS[Light.Quality.level] == 0:
+		return
 	for v: Array in map.vents:
 		_lamp(Vector3(v[0], 3.6, v[1]), Color("4fe8d8"), 1.6, 4.0)
 	_lamp(Vector3(17, 4.2, 0.4), Color("ff7a2c"), 3.0, 7.0)
@@ -154,6 +104,7 @@ func _puffs(b: Builder, look: Dictionary, map: Dictionary) -> void:
 	mat.set_shader_parameter("puff", Kit.texture("puff"))
 	m.material_override = mat
 	materials.append(mat)
+	_part("smoke and gas", m)
 	add_child(m)
 
 
@@ -161,10 +112,11 @@ func _mist(map: Dictionary, look: Dictionary) -> void:
 	var glows := PackedVector4Array()
 	for q: Array in look.get("slag", []):
 		glows.append(Vector4(q[0], q[1], q[2], q[3]))
-		_lamp(Vector3(q[0], -5.0, q[1]), Color("ff5a1e"), 5.0 * q[3], q[2] * 1.1)
+		if Light.Quality.level != "low":
+			_lamp(Vector3(q[0], -5.0, q[1]), Color("ff5a1e"), 5.0 * q[3], q[2] * 1.1)
 	glows.resize(4)
 	var waves := Kit.texture("ground_dirt")
-	for q: Array in [[-10.5, 1.0, Color("141726"), 60.0], [-6.5, 0.55, Color("29304c"), 26.0], [-3.6, 0.30, Color("4a4a66"), 19.0]]:
+	for q: Array in [[-10.5, 1.0, Color("141726"), 60.0], [-6.5, 0.55, Color("29304c"), 26.0], [-3.6, 0.30, Color("4a4a66"), 19.0]].slice(0, 1 if Light.Quality.level == "low" else 3):
 		var p := PlaneMesh.new()
 		p.size = Vector2(map.size[0] + 60, map.size[1] + 40)
 		var m := MeshInstance3D.new()
@@ -180,6 +132,7 @@ func _mist(map: Dictionary, look: Dictionary) -> void:
 		mat.set_shader_parameter("glows", glows)
 		m.material_override = mat
 		materials.append(mat)
+		_part("mist", m)
 		add_child(m)
 
 
@@ -234,6 +187,7 @@ func _shafts(look: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/hd_shaft.gdshader")
 	m.material_override = mat
+	_part("light shafts", m)
 	materials.append(mat)
 	add_child(m)
 
@@ -256,5 +210,6 @@ func _motes(map: Dictionary) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/hd_mote.gdshader")
 	m.material_override = mat
+	_part("motes", m)
 	materials.append(mat)
 	add_child(m)
