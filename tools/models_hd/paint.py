@@ -128,7 +128,8 @@ def emblem(d, c, at, size, flip=1):
 
 # Stuffs. Each gives a skin; the arguments are what differs from place to place.
 
-STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#74808f", "#99a4b1", "#434b5a", "#cf9433"
+# Dark and a little warm: pale, blue steel outshone the owner's colour under the game's light.
+STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#454348", "#5a544f", "#2d2c32", "#c98d30"
 
 
 def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=None, team=0.0, rough=0.42, more=None, wear=0.5, ribs=None, bolts=0.0):
@@ -139,10 +140,10 @@ def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=Non
         n = c.noise(0.16, 3)
         fine = c.noise(0.02, 2, 5)
         t = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
-        paint = mix(np.tile(base, (c.n, 1)), np.tile(np.array((0.74, 0.74, 0.76), np.float32), (c.n, 1)), t)
+        paint = mix(np.tile(base, (c.n, 1)), np.tile(np.array((0.56, 0.56, 0.57), np.float32), (c.n, 1)), t)
         paint = paint * (0.82 + 0.34 * n + 0.10 * (fine - 0.5))[:, None]
         paint = paint * mix(np.array((1.0, 1.0, 1.0)), np.array((1.03, 0.99, 0.93)), step(0.55, 0.8, c.noise(0.3, 2, 9)))
-        d = plain(c, paint, rough + 0.16 * (n - 0.5) + 0.08 * (fine - 0.5), 0.35, wear, edge="#d6dde4" if base.mean() > 0.3 else "#8d97a6", edgy=0.62)
+        d = plain(c, paint, rough + 0.16 * (n - 0.5) + 0.08 * (fine - 0.5), 0.35, wear, edge="#bdb09c" if base.mean() > 0.25 else "#7d7772", edgy=0.55)
         d["team"] = t
         d["metal"] = 0.35 - 0.2 * t
         scratch = step(0.80, 0.86, c.noise(0.05, 1, 21, (0.18, 1.0, 2.2))) * step(0.55, 0.75, c.noise(0.2, 2, 23))
@@ -225,7 +226,7 @@ def cloth(col="#6b6872", team=0.0, more=None, worn=0.5):
         n = c.noise(0.14, 4, 8)
         t = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
         a = np.tile(rgb(col), (c.n, 1))
-        a = mix(a, np.tile(np.array((0.70, 0.68, 0.70), np.float32), (c.n, 1)), t)
+        a = mix(a, np.tile(np.array((0.55, 0.54, 0.55), np.float32), (c.n, 1)), t)
         a *= (0.78 + 0.44 * n)[:, None]
         d = plain(c, a, 0.88, 0.0, 0.0, edgy=0.5, dirt=1.2)
         d["team"] = t
@@ -247,8 +248,8 @@ def leather(col="#7a4a2a", stitch=None, rough=0.55, team=0.0, line=0.0):
         g = c.noise(0.012, 2, 13)
         a = np.tile(rgb(col), (c.n, 1)) * (0.68 + 0.6 * n)[:, None]
         a = mix(a, a * np.array((1.12, 0.95, 0.8)), c.noise(0.2, 2, 14))
-        d = plain(c, a, rough + 0.2 * (g - 0.5), 0.0, 0.25, edge=np.clip(rgb(col) * 1.7 + 0.06, 0, 1), edgy=0.6)
-        d["h"] += 0.0016 * g - 0.0014 * step(0.7, 0.8, c.noise(0.045, 2, 15, (0.4, 1, 1)))
+        d = plain(c, a, rough + 0.2 * (g - 0.5), 0.0, 0.25, edge=np.clip(rgb(col) * 1.7 + 0.06, 0, 1), edgy=0.5, seamy=0.6)
+        d["h"] += 0.0016 * g - 0.0005 * step(0.7, 0.85, c.noise(0.045, 2, 15, (0.4, 1, 1)))
         if team:
             d["team"][:] = team
         if stitch:

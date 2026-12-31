@@ -2,7 +2,7 @@
 import numpy as np
 
 import wolf_moves
-from beasts_kit import Clay, bone, fur, hide, horn, iris, lock, v3
+from beasts_kit import Clay, bone, egg, fur, hide, horn, iris, lock, v3
 from model import Model
 from paint import mix, plain, rgb, step
 from shapes import ball, both, limb, norm, spline
@@ -192,7 +192,7 @@ def wolf(textures=True):
         else:
             m.add(both(one))
         # sore flesh it grows out of
-        m.add(both(ball(1.0, 8, 24, hide("#7a3a34", 0.45, dirt=0.2)).scale(0.044, 0.042, 0.020).rot("x", -38).move(x - 0.004, 0.066, z + 0.018).on("ribs").set(dens=0.7)))
+        m.add(both(egg((0.044, 0.042, 0.020), 8, 24, hide("#7a3a34", 0.45, dirt=0.2)).rot("x", -38).move(x - 0.004, 0.066, z + 0.018).on("ribs").set(dens=0.7)))
 
     # hackles in the owner's colour, from brow to shoulders; grey ones under them
     dyed, grey = fur(MID, tip=1.2, root=0.45, team=1.0, vary=0.3, calm=0.5), fur(coat, tip=1.3, vary=0.25, calm=0.5)

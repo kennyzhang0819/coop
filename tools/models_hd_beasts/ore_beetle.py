@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 import ore_beetle_moves
-from beasts_kit import Clay, bone, fur, hide, horn, iris, lock, v3
+from beasts_kit import Clay, bone, egg, fur, hide, horn, iris, lock, v3
 from model import Model
 from paint import mix, noise, plain, raw, rgb, steel, step
 from shapes import ball, block, both, limb, norm, plate, spline
@@ -129,7 +129,7 @@ def ore_beetle(textures=True):
         d["emit"][:] = 0.9
         return d
     for p, (_, _, r) in zip(at, pits):
-        m.add(both(ball(1.0, 8, 24, ember).scale(r * 0.86, r * 0.86, r * 0.80).move(*(p + (0, -0.004, -0.006))).on("case.L").set(dens=1.2, ghost=True)))
+        m.add(both(egg((r * 0.86, r * 0.86, r * 0.80), 8, 24, ember).move(*(p + (0, -0.004, -0.006))).on("case.L").set(dens=1.2, ghost=True)))
 
     # thorns on the shoulders and along the side
     th = bone("#c56a30", "#4a1c0e", "#ffd9a0", 0.12, 0.35, cracks=0.3)

@@ -1,0 +1,682 @@
+"""What only the map `foundry` needs: python3.13 tools/hd_map/foundry.py [walls2 steel halls lots]
+walls2: more made cliffs and the bridges. steel: the works, large. lots: what stands about in the yards."""
+import math
+import random
+import sys
+
+import kit
+from kit import Piece, bake, lancet
+from props import lattice, truss
+from walls import DOWN, L, _side, arch, body, panel, rib
+
+kit.material("oxide", ("#6b3a2e", "#4f2c27", 0.35, 0.7, "#a08a7a", 0.8, 0.45, 0.85, 0))
+kit.material("ochre", ("#94702f", "#6f5223", 0.3, 0.65, "#c4b797", 0.9, 0.5, 0.85, 0))
+kit.STAIN = ["#573a2c", "#77543d"]  # large sheets: rust that keeps back
+R = math.radians
+S = math.sin
+C = math.cos
+
+
+def ring(p, r, z, w=0.07, h=0.12, mat="iron", sides=20, at=(0, 0), out=0.0):
+    p.lathe([(r - w, z - h), (r + w + out, z - h * 0.8), (r + w + out, z + h * 0.8), (r - w, z + h)], (at[0], at[1], 0), mat, sides, caps=False)
+
+
+def ladder(p, x, y, z0, z1, turn=0):
+    q = Piece("t")
+    for s in (-0.16, 0.16):
+        q.box((0.05, 0.05, z1 - z0), (s, 0, z0), "steel", bevel=0)
+    for i in range(int((z1 - z0) / 0.3)):
+        q.box((0.32, 0.04, 0.04), (0, 0, z0 + 0.15 + i * 0.3), "steel", bevel=0)
+    p.add(q, (x, y, 0), turn)
+
+
+# --- walls2 ---
+
+def wall_gate():
+    p = body(Piece("wall_gate"))
+    for x in (-1.2, 1.2):
+        rib(p, x, 0.34)
+    p.box((1.95, 0.08, 1.35), (0, 0.04, -1.62), "blue", bevel=0.02)
+    for i in range(6):
+        p.box((1.9, 0.05, 0.05), (0, -0.02, -1.5 + i * 0.22), "iron", bevel=0.01)
+    for i in range(6):
+        p.box((0.2, 0.03, 0.16), (-0.8 + i * 0.32, -0.04, -1.6), "ochre" if i % 2 else "dark", (0, 0, 0), 0)
+    p.box((2.1, 0.16, 0.14), (0, -0.02, -0.3), "ochre", bevel=0.03)
+    p.box((0.3, 0.06, 0.1), (0, -0.12, -0.27), "amber", bevel=0)
+    return p
+
+
+def wall_boiler():
+    p = body(Piece("wall_boiler"))
+    panel(p, 0, 2.8, -1.58, -0.26, "dark")
+    p.lathe([(0, -1.15), (0.3, -1.12), (0.46, -0.95), (0.46, 0.95), (0.3, 1.12), (0, 1.15)], (0, 0.08, -0.98), "oxide", 14, (0, 90, 0))
+    for x in (-0.8, 0.0, 0.8):
+        p.lathe([(0.45, -0.05), (0.50, -0.04), (0.50, 0.04), (0.45, 0.05)], (x, 0.08, -0.98), "iron", 14, (0, 90, 0), caps=False)
+    p.pipe([(0.45, 0.0, -0.6), (0.45, -0.18, -0.36), (1.4, -0.18, -0.36)], 0.07, "brass", 8, False)
+    p.lathe([(0.11, 0), (0.11, 0.05)], (-0.4, -0.4, -0.98), "bone", 10, (90, 0, 0))
+    for x in (-1.3, 1.3):
+        p.box((0.2, 0.3, 1.3), (x, 0.02, -1.6), "iron", bevel=0.03)
+    return p
+
+
+def wall_steam():
+    p = body(Piece("wall_steam"))
+    panel(p, 0, 2.8, -1.58, -0.26)
+    for x in (-0.95, 0.0, 0.95):
+        p.lathe([(0.27, 0), (0.27, 0.24), (0.2, 0.26), (0.19, 0.02)], (x, 0.05, -0.86), "steel", 14, (90, 0, 0), caps=False)
+        p.lathe([(0.2, 0), (0, 0.001)], (x, 0.03, -0.86), "hollow", 14, (90, 0, 0))
+        for k in (-0.1, 0, 0.1):
+            p.box((0.38, 0.03, 0.03), (x, -0.16, -0.86 + k), "iron", bevel=0)
+        p.box((0.5, 0.05, 0.1), (x, 0.02, -1.35), "ochre", bevel=0.01)
+    return p
+
+
+def wall_ladder():
+    p = body(Piece("wall_ladder"))
+    rib(p, -0.55, 0.26)
+    rib(p, 1.3, 0.26)
+    panel(p, 0.35, 1.3, -1.56, -0.3, "iron")
+    panel(p, -1.1, 0.72, -1.56, -0.3, "oxide")
+    ladder(p, 0.0, -0.1, DOWN, 0.3)
+    p.box((0.6, 0.34, 0.06), (0.65, -0.12, -1.02), "steel", bevel=0.01)
+    p.box((0.34, 0.14, 0.5), (0.78, 0.0, -0.9), "blue", bevel=0.03)
+    p.box((0.12, 0.03, 0.08), (0.78, -0.08, -0.62), "teal", bevel=0)
+    for k in range(3):
+        p.pipe([(-1.5, 0.0, -0.42 - k * 0.09), (-0.9, -0.05, -0.55 - k * 0.1), (-0.35, 0.0, -0.42 - k * 0.09)], 0.03, "rubber", 6, False)
+    return p
+
+
+def wall_chute():
+    """Slag runs down it."""
+    p = body(Piece("wall_chute"))
+    for x in (-0.75, 0.75):
+        rib(p, x, 0.36, "dark")
+    p.box((1.1, 0.1, 1.7), (0, 0.06, -2.0), "dark", bevel=0)
+    _side(p, [(0.1, -0.3), (-0.34, -0.42), (-0.34, -0.52), (0.1, -0.44)], 0, 0.9, "iron", 0.02)
+    p.box((0.5, 0.05, 1.5), (0, -0.0, -1.95), "ember", bevel=0)
+    p.box((0.62, 0.34, 0.06), (0, -0.16, -0.40), "ember", (20, 0, 0), 0)
+    for s in (-1, 1):
+        panel(p, s * 1.2, 0.5, -1.56, -0.3)
+        p.box((0.12, 0.12, 1.6), (s * 0.36, -0.02, -2.0), "stone", bevel=0.03)
+    return p
+
+
+def wall_broken():
+    p = Piece("wall_broken")
+    p.box((L, 0.5, 2.2), (0, 0.36, DOWN), "dark", bevel=0)
+    r = random.Random(4)
+    p.prism([(-1.5, DOWN), (-1.5, -1.62), (-0.2, -1.62), (0.1, -1.9), (1.5, -1.8), (1.5, DOWN)], 0.34, (0, 0.12, 0), "stone", bevel=0.04)
+    for i in range(4):
+        w = 0.75
+        p.box((w - 0.03, 0.66, 0.2), (-1.125 + i * w, 0.56, -0.10 - (0.05 if i == 2 else 0)), "stone", (r.uniform(-5, 5), r.uniform(-4, 4), r.uniform(-4, 4)), 0.05)
+    p.box((1.5, 0.3, 0.16), (-0.75, -0.02, 0.0), "iron", (0, 3, 0), 0.03)
+    p.box((1.1, 0.26, 0.14), (0.95, -0.05, -0.18), "rust", (4, 12, 3), 0.03)
+    for i in range(5):
+        x = 0.1 + i * 0.22
+        p.beam((x, 0.1, -1.8), (x + r.uniform(-0.1, 0.1), 0.0 - r.random() * 0.15, -0.5 - r.random() * 0.5), 0.05, "rust")
+    for i in range(3):
+        p.beam((0.0, 0.05, -1.5 + i * 0.4), (1.2, 0.0, -1.5 + i * 0.4), 0.045, "rust")
+    panel(p, -0.95, 1.0, -1.56, -0.3)
+    for i in range(11):
+        s = r.uniform(0.14, 0.34)
+        p.box((s, s, s * 0.8), (0.4 + r.uniform(-0.6, 0.8), -0.1 - r.random() * 0.22, DOWN + 0.32 + r.random() * 0.12), "stone", (r.uniform(-30, 30), r.uniform(-30, 30), r.random() * 90), 0.04)
+    return p
+
+
+def wall_great():
+    """One great lit window, for halls and gates."""
+    p = body(Piece("wall_great"))
+    for x in (-1.0, 1.0):
+        rib(p, x, 0.4)
+        p.lathe([(0.16, 0.2), (0.16, 0.34), (0, 0.8)], (x, -0.08, 0), "iron", 4, spin=R(45))
+    q = Piece("t")
+    arch(q, 0, 1.3, 1.34, -1.58, "ember")
+    p.add(q)
+    return p
+
+
+def deep_c():
+    """A furnace mouth; its glow falls into the chasm."""
+    p = Piece("deep_c")
+    p.box((L, 0.5, 5.2), (0, 0.5, -7.2), "dark", bevel=0)
+    for x in (-1.5, 1.5):
+        _side(p, [(0.2, -2.1), (-0.32, -2.1), (-0.46, -4.6), (-0.7, -5.4), (-0.7, -7.2), (0.2, -7.2)], x, 0.4, "stone", 0.04)
+    p.box((L, 0.7, 0.24), (0, 0.10, -2.52), "stone", bevel=0.05)
+    p.lathe([(0.95, 0), (0.95, 0.7), (0.72, 0.75), (0.70, 0.1)], (0, 0.3, -3.8), "rust", 18, (90, 0, 0), caps=False)
+    p.lathe([(0.72, 0), (0, 0.001)], (0, 0.0, -3.8), "ember", 18, (90, 0, 0))
+    p.box((0.8, 0.12, 2.9), (0, -0.44, -7.2), "ember", bevel=0)
+    p.box((1.3, 0.6, 0.2), (0, -0.2, -4.7), "iron", bevel=0.04)
+    return p
+
+
+def deep_d():
+    """A gallery on brackets, lamps under it."""
+    p = Piece("deep_d")
+    p.box((L, 0.5, 5.2), (0, 0.5, -7.2), "dark", bevel=0)
+    for x in (-1.5, 1.5):
+        _side(p, [(0.2, -2.1), (-0.32, -2.1), (-0.46, -4.6), (-0.7, -5.4), (-0.7, -7.2), (0.2, -7.2)], x, 0.4, "stone", 0.04)
+    p.box((L, 0.7, 0.24), (0, 0.10, -2.52), "stone", bevel=0.05)
+    p.box((L, 1.3, 0.1), (0, -0.5, -4.4), "steel", bevel=0)
+    for x in (-1.0, 0.0, 1.0):
+        p.beam((x, 0.2, -5.2), (x, -1.0, -4.45), 0.1, "iron")
+        p.box((0.06, 0.06, 0.8), (x, -1.1, -4.3), "ochre", bevel=0)
+    for z in (-3.5, -3.9):
+        p.box((L, 0.06, 0.05), (0, -1.1, z), "ochre", bevel=0)
+    for x in (-0.75, 0.75):
+        p.box((0.7, 0.1, 1.2), (x, 0.2, -4.2), "oxide", bevel=0.02)
+        p.box((0.2, 0.1, 0.1), (x, 0.12, -2.9), "amber", bevel=0)
+    return p
+
+
+def road():
+    """4 m of a road bridge along x, 14.5 wide: plates, a gutter each side, kerbs outside the way, girders under it."""
+    p = Piece("road")
+    l, w = 4.0, 14.5
+    p.box((l, w + 0.5, 0.3), (0, 0, -0.34), "dark", bevel=0)
+    for iy in range(6):
+        y = -w / 2 + 1.2 + (iy + 0.5) * (w - 2.4) / 6
+        for ix in range(2):
+            x = -l / 4 + ix * l / 2
+            k = (ix * 3 + iy * 5) % 4
+            p.box((l / 2 - 0.05, (w - 2.4) / 6 - 0.05, 0.05), (x, y, -0.05), "iron" if iy in (0, 5) or k != 3 else "dark", bevel=0.02)
+            if iy in (1, 4):  # where wheels go: treads
+                for q in range(7):
+                    p.box((0.09, (w - 2.4) / 6 - 0.5, 0.02), (x - 0.78 + q * 0.26, y, -0.008), "iron", bevel=0)
+            elif k == 2:
+                p.box((l / 2 - 0.5, (w - 2.4) / 6 - 0.5, 0.03), (x, y, -0.02), "iron", bevel=0.012)
+            p.rivets([(x + a * 0.85, y + b * 0.85, 0.0) for a in (-1, 1) for b in (-1, 1)], 0.035, way=(0, 0, 1))
+    for s in (-1, 1):
+        p.box((l, 1.0, 0.05), (0, s * (w / 2 - 0.62), -0.06), "dark", bevel=0)
+        for q in range(9):
+            p.box((0.1, 0.8, 0.04), (-1.78 + q * 0.445, s * (w / 2 - 0.62), -0.035), "iron", bevel=0)
+        p.box((l, 0.5, 0.42), (0, s * (w / 2 + 0.28), -0.2), "stone", bevel=0.05)
+        p.box((l, 0.14, 0.1), (0, s * (w / 2 + 0.28), 0.2), "steel", bevel=0.03)
+        for q in range(4):
+            p.box((0.5, 0.04, 0.14), (-1.5 + q, s * (w / 2 + 0.02), 0.02), "ochre" if q % 2 else "dark", bevel=0)
+        p.box((0.6, 0.34, 0.5), (0, s * (w / 2 + 0.36), 0.0), "stone", bevel=0.05)
+        p.box((0.24, 0.2, 0.12), (0, s * (w / 2 + 0.36), 0.5), "amber", bevel=0.0)
+        p.box((l, 0.3, 0.25), (0, s * (w / 2 + 0.2), -2.4), "iron", bevel=0.03)
+        for q in range(2):
+            x = -l / 2 + q * l / 2
+            p.beam((x, s * (w / 2 + 0.2), -2.3), (x + l / 4, s * (w / 2 + 0.2), -0.4), 0.2, "oxide")
+            p.beam((x + l / 4, s * (w / 2 + 0.2), -0.4), (x + l / 2, s * (w / 2 + 0.2), -2.3), 0.2, "oxide")
+    for x in (-1, 1):
+        p.box((0.3, w, 0.4), (x, 0, -0.75), "iron", bevel=0)
+    return p
+
+
+def road_pier():
+    """Two towers of masonry with an arch between them."""
+    p = Piece("road_pier")
+    for s in (-1, 1):
+        p.lathe([(1.9, -11), (1.7, -8.5), (1.35, -7.9), (1.2, -2.9), (1.5, -2.5), (1.5, -2.1)], (0, s * 5.2, 0), "stone", 8, spin=R(22.5))
+        for z in (-7.4, -5.2, -3.4):
+            p.lathe([(1.32, z), (1.32, z + 0.3)], (0, s * 5.2, 0), "iron", 8, spin=R(22.5), caps=False)
+        p.box((0.14, 0.7, 1.3), (-1.24, s * 5.2, -5.0), "ember", bevel=0)
+        p.box((0.14, 0.7, 1.3), (1.24, s * 5.2, -5.0), "ember", bevel=0)
+    p.box((1.6, 12, 0.6), (0, 0, -2.6), "stone", bevel=0.08)
+    p.box((0.7, 9, 0.5), (0, 0, -6.2), "iron", bevel=0.05)
+    return p
+
+
+def walk():
+    """3 m of a catwalk along x, 6 wide: grating between beams, thin rails outside the way."""
+    p = Piece("walk")
+    l, w = 3.0, 6.2
+    for y in (-2.4, -0.8, 0.8, 2.4):
+        p.box((l, 0.14, 0.12), (0, y, -0.12), "iron", bevel=0.0)
+    p.box((l, w, 0.03), (0, 0, -0.16), "hollow", bevel=0)
+    for i in range(14):
+        p.box((0.06, w - 0.3, 0.05), (-l / 2 + (i + 0.5) * l / 14, 0, -0.05), "steel", bevel=0)
+    for y in (-1.6, 0, 1.6):
+        p.box((l, 0.1, 0.045), (0, y, -0.04), "steel", bevel=0)
+    p.box((l - 0.1, 1.2, 0.04), (0, 0, -0.03), "iron", bevel=0.012)
+    for s in (-1, 1):
+        y = s * (w / 2 + 0.05)
+        p.box((l, 0.2, 0.36), (0, y, -0.3), "ochre", bevel=0.03)
+        for x in (-1.0, 0.5):
+            p.box((0.07, 0.07, 0.85), (x, y + s * 0.08, 0.0), "iron", bevel=0)
+        for z in (0.45, 0.82):
+            p.box((l, 0.05, 0.05), (0, y + s * 0.08, z), "ochre", bevel=0)
+        p.beam((-1.5, y, -1.5), (0, y, -0.3), 0.1, "iron")
+        p.beam((0, y, -0.3), (1.5, y, -1.5), 0.1, "iron")
+        p.box((l, 0.12, 0.12), (0, y, -1.55), "iron", bevel=0)
+    return p
+
+
+def main_pipe():
+    """12 m of a great pipe across the chasm, along x."""
+    p = Piece("main_pipe")
+    p.lathe([(0.95, -6), (0.95, 6)], (0, 0, 0), "oxide", 18, (0, 90, 0), caps=False)
+    for x in (-5.8, -3, 0, 3, 5.8):
+        p.lathe([(0.95, -0.14), (1.12, -0.12), (1.12, 0.12), (0.95, 0.14)], (x, 0, 0), "iron", 18, (0, 90, 0), caps=False)
+    p.pipe([(-6, -1.2, 0.5), (6, -1.2, 0.5)], 0.28, "steel", 10, False)
+    p.pipe([(-6, -1.25, -0.2), (6, -1.25, -0.2)], 0.18, "brass", 8, False)
+    for x in (-4.4, 1.5):
+        p.box((0.2, 1.6, 0.2), (x, -0.8, 0.12), "iron", bevel=0.02)
+    for x in (-4.4, -1.5, 1.5, 4.4):  # straps and an inspection cover each
+        p.lathe([(0.95, -0.05), (0.99, -0.04), (0.99, 0.04), (0.95, 0.05)], (x, 0, 0), "steel", 18, (0, 90, 0), caps=False)
+    p.box((1.0, 0.6, 0.1), (-1.5 - 1.5, 0, 0.93), "iron", bevel=0.02)
+    p.box((11.6, 0.5, 0.06), (0, 0.5, 1.02), "steel", bevel=0)
+    for x in range(-5, 6, 2):
+        p.box((0.05, 0.05, 0.6), (x, 0.74, 1.05), "ochre", bevel=0)
+    p.box((11.6, 0.05, 0.05), (0, 0.74, 1.62), "ochre", bevel=0)
+    p.lathe([(0.3, 0.9), (0.3, 1.4), (0.42, 1.42), (0.42, 1.52), (0, 1.56)], (2.2, 0, 0), "ochre", 12)
+    return p
+
+
+# --- steel ---
+
+def blast_furnace():
+    p = Piece("blast_furnace")
+    p.lathe([(3.4, 0), (3.4, 0.8), (3.1, 1.1)], (0, 0, 0), "stone", 16)
+    p.lathe([(2.5, 1.0), (2.7, 2.4), (2.55, 3.0), (2.9, 4.6), (2.1, 8.2), (1.55, 9.0), (1.5, 9.8), (0.9, 10.4), (0, 10.5)], (0, 0, 0), "rust", 22)
+    for z, r in ((1.6, 2.6), (3.0, 2.58), (4.6, 2.9), (6.0, 2.62), (7.4, 2.32), (9.0, 1.58)):
+        ring(p, r, z, 0.09, 0.16, "iron", 22)
+    p.lathe([(3.15, 3.35), (3.5, 3.5), (3.5, 3.95), (3.15, 4.1), (2.95, 3.7)], (0, 0, 0), "oxide", 22, caps=False)  # the blast main
+    for i in range(12):
+        a = R(i * 30)
+        p.pipe([(C(a) * 3.3, S(a) * 3.3, 3.4), (C(a) * 3.2, S(a) * 3.2, 2.5), (C(a) * 2.55, S(a) * 2.55, 2.2)], 0.13, "steel", 6, False)
+        p.box((0.3, 0.12, 0.3), (S(a) * 2.68, -C(a) * 2.68, 1.8), "ember", (0, 0, i * 30), 0)
+    for i in range(8):
+        a = R(i * 45 + 22)
+        p.beam((C(a) * 3.0, S(a) * 3.0, 0.9), (C(a) * 2.95, S(a) * 2.95, 4.6), 0.34, "iron", bevel=0.04)
+    for z, r in ((5.2, 3.4), (8.6, 2.7)):  # galleries
+        p.lathe([(r - 0.9, z), (r, z), (r, z + 0.08), (r - 0.9, z + 0.08)], (0, 0, 0), "steel", 16, caps=False)
+        ring(p, r - 0.02, z + 0.85, 0.03, 0.04, "ochre", 16)
+        for i in range(16):
+            a = R(i * 22.5)
+            p.box((0.05, 0.05, 0.85), (C(a) * (r - 0.03), S(a) * (r - 0.03), z), "ochre", bevel=0)
+    for s in (-1, 1):  # uptakes, meeting above, and the downcomer
+        p.pipe([(s * 1.0, 0, 9.6), (s * 1.5, 0, 11.6), (0, 0, 13.0)], 0.38, "oxide", 12, False)
+    p.pipe([(0, 0, 12.6), (0, 0, 13.2), (5.2, 1.0, 8.8), (5.2, 1.0, 0)], 0.5, "oxide", 12, False)
+    p.lathe([(1.2, 0.2), (1.35, 4.6), (0.6, 6.0)], (5.2, 1.0, 0), "rust", 14)
+    truss(p, (-8.6, 0.6, 0.4), (-0.9, 0.3, 10.6), 1.3, 9, "ochre", 0.14)  # the hoist
+    p.box((1.0, 0.9, 0.8), (-5.2, 0.5, 5.0), "iron", (0, -53, 0), 0.05)
+    lattice(p, 0, 5.6, 1.3, 1.1, 4, "iron", 0.13) if False else None
+    p.box((1.6, 2.4, 0.5), (0, -3.6, 0.6), "stone", bevel=0.08)
+    p.box((0.7, 3.4, 0.12), (0, -4.0, 1.06), "ember", (6, 0, 0), 0)
+    for s in (-1, 1):
+        p.box((0.24, 3.4, 0.34), (s * 0.5, -4.0, 1.0), "stone", (6, 0, 0), 0.04)
+    ladder(p, 2.2, -2.3, 1.0, 5.2, 44)
+    p.box((0.3, 0.3, 0.3), (0, 0, 13.4), "ember", bevel=0)
+    return p
+
+
+def stove():
+    p = Piece("stove")
+    p.lathe([(1.7, 0), (1.7, 0.7), (1.5, 0.9)], (0, 0, 0), "stone", 16)
+    p.lathe([(1.3, 0.8), (1.3, 7.0), (1.5, 7.2), (1.5, 7.8), (1.25, 8.6), (0.7, 9.1), (0, 9.25)], (0, 0, 0), "bone", 20)
+    for z in (1.6, 3.2, 4.8, 6.4):
+        ring(p, 1.3, z, 0.06, 0.12)
+    p.lathe([(1.315, 5.2), (1.315, 5.9)], (0, 0, 0), "oxide", 20, caps=False)
+    p.pipe([(0, -1.2, 1.4), (0, -2.1, 1.4), (0, -2.1, 0)], 0.3, "steel", 10)
+    p.pipe([(1.2, 0, 6.8), (2.0, 0, 6.8), (2.0, 0, 0)], 0.24, "oxide", 10, False)
+    ladder(p, -0.95, -1.1, 0.9, 7.2, -40)
+    p.box((0.22, 0.22, 0.22), (0, 0, 9.25), "ember", bevel=0)
+    return p
+
+
+def cast_hall():
+    """An open hall over channels of iron; its roof is half away, so that one sees in from above."""
+    p = Piece("cast_hall")
+    w, d = 14.0, 8.0
+    p.box((w + 0.8, d + 0.8, 0.5), (0, 0, -0.1), "stone", bevel=0.1)
+    for ix in range(5):
+        for s in (-1, 1):
+            x = -w / 2 + ix * w / 4
+            p.box((0.5, 0.5, 4.6), (x, s * d / 2, 0.4), "iron", bevel=0.05)
+            p.box((0.8, 0.8, 0.6), (x, s * d / 2, 0.3), "stone", bevel=0.06)
+        x = -w / 2 + ix * w / 4
+        p.beam((x, -d / 2, 5.0), (x, 0, 6.2), 0.3, "iron")
+        p.beam((x, d / 2, 5.0), (x, 0, 6.2), 0.3, "iron")
+    for s in (-1, 1):
+        p.box((w + 0.5, 0.34, 0.4), (0, s * d / 2, 4.8), "ochre", bevel=0.04)
+    for i in range(9):  # sheets on the far slope and a few on the near one
+        for s in (1, -1):
+            if s < 0 and i not in (0, 1, 7, 8):
+                continue
+            x = -w / 2 + 0.78 + i * 1.555
+            p.box((1.5, 4.25, 0.07), (x, s * 2.05, 5.62), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
+            for k in range(5):
+                p.box((0.07, 4.25, 0.05), (x - 0.6 + k * 0.3, s * 2.05, 5.68), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
+    p.box((w, 0.7, 0.35), (0, 0, 6.1), "iron", bevel=0.05)
+    for i in range(4):
+        p.lathe([(0.34, 0), (0.34, 0.4), (0.52, 0.45), (0.08, 0.8), (0, 0.81)], (-5.2 + i * 3.5, 0, 6.4), "steel", 10)
+    p.box((11.5, 0.7, 0.12), (0, 0.8, 0.42), "ember", bevel=0)  # the channels
+    for i in range(5):
+        p.box((0.5, 3.2, 0.12), (-4.8 + i * 2.4, -1.0, 0.42), "ember", bevel=0)
+        for s in (-1, 1):
+            p.box((0.2, 3.0, 0.3), (-4.8 + i * 2.4 + s * 0.38, -1.1, 0.4), "stone", bevel=0.03)
+    for s in (-1, 1):
+        p.box((11.9, 0.22, 0.3), (0, 0.8 + s * 0.5, 0.4), "stone", bevel=0.03)
+    for i in range(6):
+        p.box((1.3, 0.5, 0.3), (-5.6 + i * 2.2, -3.0, 0.42), "ember" if i in (1, 2, 4) else "dark", (0, 0, 4 * (i % 3 - 1)), 0.04)
+    return p
+
+
+def ladle():
+    """Hangs from a crane, full of iron. Its hook is at z = 0."""
+    p = Piece("ladle")
+    p.lathe([(0.75, -3.2), (0.95, -1.8), (1.05, -1.75), (1.05, -1.6), (0.88, -1.6), (0.84, -1.95)], (0, 0, 0), "rust", 16, caps=False)
+    p.lathe([(0.75, -3.2), (0, -3.21)], (0, 0, 0), "rust", 16)
+    p.lathe([(0.86, -1.85), (0, -1.84)], (0, 0, 0), "ember", 16)
+    ring(p, 0.88, -2.5, 0.06, 0.12, "iron", 16)
+    for s in (-1, 1):
+        p.beam((s * 1.08, 0, -2.3), (s * 1.0, 0, -0.5), 0.13, "iron")
+        p.lathe([(0.16, -0.1), (0.16, 0.1)], (s * 1.08, 0, -2.3), "steel", 10, (0, 90, 0))
+    p.box((2.3, 0.3, 0.3), (0, 0, -0.55), "ochre", bevel=0.05)
+    p.rod((-0.3, 0, -0.3), (-0.3, 0, 1.2), 0.04, "dark", 5)
+    p.rod((0.3, 0, -0.3), (0.3, 0, 1.2), 0.04, "dark", 5)
+    return p
+
+
+def gantry():
+    """A crane on two legs over a yard, its bridge along x, 13 m; the trolley is a piece of its own."""
+    p = Piece("gantry")
+    for x in (-6, 6):
+        for y in (-2.4, 2.4):
+            p.beam((x, y, 0.5), (x, y * 0.35, 6.4), 0.42, "ochre", bevel=0.05)
+            p.box((1.0, 1.3, 0.55), (x, y, 0.0), "iron", bevel=0.06)
+            for k in (-0.36, 0.36):
+                p.lathe([(0.26, -0.12), (0.26, 0.12)], (x, y + k, 0.24), "steel", 10, (0, 90, 0))
+        p.box((0.3, 4.4, 0.3), (x, 0, 1.3), "ochre", bevel=0.03)
+        p.beam((x, -2.2, 1.6), (x, 1.1, 5.0), 0.16, "ochre")
+        p.beam((x, 2.2, 1.6), (x, -1.1, 5.0), 0.16, "ochre")
+    for y in (-0.9, 0.9):
+        p.box((15.4, 0.4, 0.75), (0, y, 6.3), "ochre", bevel=0.05)
+        p.box((15.4, 0.14, 0.1), (0, y, 7.05), "steel", bevel=0)
+        for i in range(10):
+            p.box((0.5, 0.42, 0.2), (-6.9 + i * 1.53, y, 6.55), "dark", (0, 0, 0), 0) if i % 2 == 0 else None
+    for x in (-7.4, 7.4):
+        p.box((0.4, 2.3, 0.7), (x, 0, 6.3), "iron", bevel=0.04)
+    p.box((1.3, 1.2, 1.2), (4.2, -1.8, 5.2), "ochre", bevel=0.08)
+    p.box((1.1, 0.06, 0.6), (4.2, -2.41, 5.6), "amber", bevel=0)
+    ladder(p, 6.0, -2.9, 0.3, 5.2)
+    for x in (-5, 5):
+        p.box((0.4, 0.2, 0.2), (x, -1.2, 6.1), "amber", bevel=0)
+    return p
+
+
+def trolley():
+    """Runs on a gantry; z = 0 is the top of its rails."""
+    p = Piece("trolley")
+    p.box((1.8, 2.3, 0.45), (0, 0, 0.1), "iron", bevel=0.05)
+    p.lathe([(0.35, -0.7), (0.35, 0.7)], (0, 0, 0.8), "steel", 14, (90, 0, 0))
+    p.box((0.7, 0.6, 0.6), (0.7, 0.6, 0.5), "blue", bevel=0.05)
+    for y in (-0.35, 0.35):
+        p.rod((0, y, 0.7), (0, y, -3.4), 0.035, "dark", 5)
+    p.box((0.5, 1.0, 0.45), (0, 0, -3.8), "ochre", bevel=0.05)
+    p.box((2.6, 1.2, 0.2), (0, 0, -4.1), "ochre", bevel=0.04)
+    return p
+
+
+def great_stack():
+    p = Piece("great_stack")
+    p.box((8.4, 8.4, 1.0), (0, 0, -0.1), "stone", bevel=0.14)
+    p.lathe([(3.9, 0.8), (3.7, 3.0), (3.9, 3.2), (3.9, 3.7), (3.3, 4.1)], (0, 0, 0), "stone", 8, spin=R(22.5))
+    p.lathe([(2.7, 4.0), (2.2, 9.5), (1.8, 16.2), (2.15, 16.8), (2.15, 17.6), (1.75, 17.7), (1.6, 17.0)], (0, 0, 0), "rust", 20)
+    for z, r in ((5.6, 2.55), (7.6, 2.37), (9.6, 2.2), (11.6, 2.08), (13.6, 1.96), (15.4, 1.85)):
+        ring(p, r, z, 0.1, 0.2, "iron", 20)
+    p.lathe([(2.02, 12.2), (1.97, 13.2)], (0, 0, 0), "bone", 20, caps=False)
+    p.lathe([(1.7, 17.2), (0, 17.21)], (0, 0, 0), "ember", 20)
+    for i in range(4):
+        a = i * 90
+        x, y = S(R(a)), -C(R(a))
+        q = Piece("t")
+        arch(q, 0, 1.5, 2.2, 0, "ember")
+        p.add(q, (x * 3.5, y * 3.5, 0.9), a)
+        b = R(a + 45)
+        p.beam((C(b) * 5.0, S(b) * 5.0, 0.4), (C(b) * 2.7, S(b) * 2.7, 7.2), 0.6, "stone", bevel=0.06)
+        p.lathe([(0.5, 0), (0.5, 0.5), (0, 1.9)], (C(b) * 5.0, S(b) * 5.0, 1.0), "iron", 4, spin=R(45))
+        p.box((0.3, 0.12, 0.3), (x * 2.2, y * 2.2, 16.95), "ember", (0, 0, a), 0)
+    ladder(p, 0, -2.75, 4.0, 9.6)
+    return p
+
+
+def shed(n):
+    p = Piece("shed_%s" % "ab"[n], n)
+    w, d, h = ((8.0, 4.4, 2.6), (6.0, 4.0, 3.4))[n]
+    p.box((w + 0.5, d + 0.5, 0.4), (0, 0, -0.1), "stone", bevel=0.08)
+    p.box((w, d, h), (0, 0, 0.2), "dark" if n else "iron", bevel=0)
+    f = -d / 2
+    for i in range(5):
+        x = -w / 2 + i * w / 4
+        p.box((0.34, 0.3, h), (x, f, 0.2), "stone", bevel=0.04)
+    for i in range(4):
+        x = -w / 2 + (i + 0.5) * w / 4
+        if (i + n) % 3 == 0:
+            p.box((w / 4 - 0.6, 0.12, h - 0.8), (x, f - 0.02, 0.3), "blue" if n else "ochre", bevel=0.03)
+            for k in range(5):
+                p.box((w / 4 - 0.7, 0.06, 0.05), (x, f - 0.09, 0.6 + k * 0.34), "iron", bevel=0)
+        else:
+            q = Piece("t")
+            arch(q, 0, 0.8, 1.5, 0, "amber" if (i + n) % 3 == 1 else "hollow")
+            p.add(q, (x, f - 0.06, 0.9))
+    top = h + 0.2
+    if n == 0:  # a barrel roof
+        o = [(-w / 2 - 0.2, top)] + [(-(w / 2 + 0.2) * C(R(a)), top + 1.3 * S(R(a))) for a in range(15, 180, 15)] + [(w / 2 + 0.2, top)]
+        p.prism([(x, z) for x, z in o], d + 0.5, (0, d / 2 + 0.25, 0), "oxide")
+        for a in range(15, 180, 30):
+            p.box((0.12, d + 0.6, 0.12), (-(w / 2 + 0.2) * C(R(a)), 0, top + 1.3 * S(R(a)) - 0.03), "iron", bevel=0)
+        for k in range(25):  # ribs of the sheets
+            a = R(8 + k * 6.8)
+            p.box((0.06, d + 0.5, 0.06), (-(w / 2 + 0.2) * C(a), 0, top + 1.3 * S(a) - 0.035), "oxide", bevel=0)
+        for x in (-1.6, 1.6):
+            p.lathe([(0.42, 0), (0.42, 0.5), (0.62, 0.55), (0.1, 0.95), (0, 0.96)], (x, 0, top + 1.1), "steel", 12)
+    else:  # two pitches
+        _side(p, [(-d / 2 - 0.3, top - 0.1), (0, top + 1.5), (d / 2 + 0.3, top - 0.1)], 0, w + 0.5, "rust", 0.0, 0)
+        for i in range(7):
+            x = -w / 2 + i * w / 6
+            p.beam((x, -d / 2 - 0.3, top), (x, 0, top + 1.55), 0.1, "iron")
+            p.beam((x, d / 2 + 0.3, top), (x, 0, top + 1.55), 0.1, "iron")
+        for k in range(22):
+            x = -w / 2 - 0.1 + k * (w + 0.2) / 21
+            for q in (-1, 1):
+                p.beam((x, q * (d / 2 + 0.3), top - 0.08), (x, 0, top + 1.52), 0.07, "rust")
+        p.box((1.8, 1.0, 0.9), (0.6, 0, top + 1.0), "iron", bevel=0.05)
+        p.box((1.6, 0.05, 0.5), (0.6, -0.52, top + 1.2), "amber", bevel=0)
+    return p
+
+
+def silos():
+    p = Piece("silos")
+    p.box((7.4, 3.0, 0.5), (0, 0, -0.1), "stone", bevel=0.1)
+    for i in range(3):
+        x = -2.3 + i * 2.3
+        for a in (45, 135, 225, 315):
+            p.box((0.2, 0.2, 1.6), (x + C(R(a)) * 0.8, S(R(a)) * 0.8, 0.3), "iron", bevel=0.02)
+        p.lathe([(0.3, 0.9), (1.0, 1.9), (1.0, 5.4), (0.6, 5.9), (0.2, 6.05), (0, 6.06)], (x, 0, 0), "bone" if i != 1 else "oxide", 16)
+        for z in (2.4, 3.8, 5.2):
+            ring(p, 1.0, z, 0.05, 0.1, "iron", 16, (x, 0))
+        p.box((0.5, 0.5, 0.5), (x, 0, 0.4), "ochre", bevel=0.04)
+    p.box((7.2, 0.7, 0.1), (0, 0, 6.1), "steel", bevel=0)
+    for s in (-1, 1):
+        p.box((7.2, 0.05, 0.05), (0, s * 0.35, 6.8), "ochre", bevel=0)
+        for i in range(6):
+            p.box((0.05, 0.05, 0.7), (-3.5 + i * 1.4, s * 0.35, 6.15), "ochre", bevel=0)
+    ladder(p, 3.45, -0.6, 0.3, 6.1)
+    return p
+
+
+def gasometer():
+    p = Piece("gasometer")
+    p.lathe([(3.6, 0), (3.6, 0.8), (3.4, 1.0)], (0, 0, 0), "stone", 24)
+    p.lathe([(3.1, 0.9), (3.1, 3.9), (2.8, 4.4), (1.6, 4.9), (0, 5.05)], (0, 0, 0), "blue", 24)
+    for z in (1.6, 2.7, 3.7):
+        ring(p, 3.1, z, 0.05, 0.1, "iron", 24)
+    for i in range(10):
+        a = R(i * 36)
+        p.box((0.2, 0.3, 5.6), (S(a) * 3.45, -C(a) * 3.45, 0.7), "iron", (0, 0, i * 36), 0.03)
+    for z in (3.4, 6.2):
+        ring(p, 3.45, z, 0.07, 0.12, "iron", 10)
+    p.lathe([(0.4, 5.0), (0.4, 5.3), (0, 5.35)], (0, 0, 0), "brass", 12)
+    return p
+
+
+# --- lots ---
+
+def pipe_rack():
+    """6 m of pipes on frames, along x."""
+    p = Piece("pipe_rack")
+    for x in (-1.5, 1.5):
+        for y in (-0.8, 0.8):
+            p.box((0.2, 0.2, 2.5), (x, y, 0), "iron", bevel=0.02)
+        for z in (1.3, 2.3):
+            p.box((0.2, 2.1, 0.18), (x, 0, z), "iron", bevel=0.02)
+        p.beam((x, -0.8, 0.2), (x, 0.8, 1.3), 0.09, "iron")
+    for y, r, m, z in ((-0.6, 0.27, "oxide", 2.48), (0.05, 0.2, "steel", 2.48), (0.62, 0.26, "bone", 2.48), (-0.45, 0.17, "brass", 1.48), (0.35, 0.3, "rust", 1.48)):
+        p.pipe([(-3, y, z + r), (3, y, z + r)], r, m, 10, False)
+        for x in (-2.9, 0):
+            p.lathe([(r, -0.06), (r * 1.25, -0.05), (r * 1.25, 0.05), (r, 0.06)], (x, y, z + r), "iron", 10, (0, 90, 0), caps=False)
+    return p
+
+
+def rack_end():
+    p = Piece("rack_end")
+    for y, r, m, z in ((-0.6, 0.27, "oxide", 2.48), (0.05, 0.2, "steel", 2.48), (0.62, 0.26, "bone", 2.48), (-0.45, 0.17, "brass", 1.48), (0.35, 0.3, "rust", 1.48)):
+        x = -1.6 + (y + 1) * 0.8
+        p.pipe([(-3, y, z + r), (x, y, z + r), (x, y, 0.1)], r, m, 10, False)
+        p.lathe([(r * 1.9, 0), (r * 1.9, 0.15), (r * 1.1, 0.2)], (x, y, 0), "stone", 10)
+    return p
+
+
+def flatcar(load):
+    p = Piece("flat_%s" % load)
+    p.box((5.4, 1.7, 0.24), (0, 0, 0.75), "dark", bevel=0.03)
+    p.box((5.5, 1.8, 0.08), (0, 0, 0.98), "wood", bevel=0)
+    for x in (-1.9, -1.2, 1.2, 1.9):
+        for y in (-0.72, 0.72):
+            p.lathe([(0.36, -0.07), (0.36, 0.07), (0.1, 0.08), (0, 0.12)], (x, y, 0.38), "steel", 12, (90 if y < 0 else -90, 0, 0))
+    for x in (-2.75, 2.75):
+        for y in (-0.5, 0.5):
+            p.lathe([(0.07, 0), (0.07, 0.25), (0.15, 0.26), (0.15, 0.32)], (x, y, 0.86), "steel", 8, (0, 90 if x > 0 else -90, 0))
+    if load == "slabs":
+        for i in range(5):
+            p.box((1.9, 0.62, 0.24), (-1.3 + (i % 2) * 2.4, -0.36 + 0.72 * (i // 2 % 2), 1.06 + (0.26 if i == 4 else 0)), "ember" if i in (1, 4) else "rust", (0, 0, (i * 7) % 5 - 2), 0.03)
+    elif load == "pipes":
+        for i, (y, z) in enumerate(((-0.55, 1.3), (0, 1.3), (0.55, 1.3), (-0.28, 1.76), (0.28, 1.76))):
+            p.lathe([(0.27, -2.5), (0.27, 2.5), (0.2, 2.5), (0.2, 2.2)], (0, y, z), "steel" if i % 2 else "oxide", 10, (0, 90, 0))
+        for x in (-1.6, 1.6):
+            p.box((0.1, 1.75, 0.08), (x, 0, 2.03), "iron", bevel=0)
+            for y in (-0.88, 0.88):
+                p.box((0.1, 0.08, 1.1), (x, y, 1.0), "iron", bevel=0)
+    return p
+
+
+def tanker():
+    p = Piece("tanker")
+    p.box((5.4, 1.5, 0.22), (0, 0, 0.75), "dark", bevel=0.03)
+    p.lathe([(0, -2.55), (0.5, -2.5), (0.82, -2.25), (0.82, 2.25), (0.5, 2.5), (0, 2.55)], (0, 0, 1.75), "bone", 18, (0, 90, 0))
+    for x in (-1.7, 0, 1.7):
+        p.lathe([(0.82, -0.06), (0.88, -0.05), (0.88, 0.05), (0.82, 0.06)], (x, 0, 1.75), "iron", 18, (0, 90, 0), caps=False)
+    p.lathe([(0.83, -0.5), (0.83, 0.5)], (-0.85, 0, 1.75), "oxide", 18, (0, 90, 0), caps=False)
+    p.lathe([(0.32, 0), (0.32, 0.35), (0.4, 0.38), (0, 0.48)], (0.6, 0, 2.5), "steel", 12)
+    p.box((3.4, 0.5, 0.06), (0.3, 0, 2.56), "steel", bevel=0)
+    for x in (-1.9, -1.2, 1.2, 1.9):
+        for y in (-0.72, 0.72):
+            p.lathe([(0.36, -0.07), (0.36, 0.07), (0.1, 0.08), (0, 0.12)], (x, y, 0.38), "steel", 12, (90 if y < 0 else -90, 0, 0))
+    ladder(p, 1.0, -0.95, 0.8, 2.5)
+    return p
+
+
+def transformer():
+    p = Piece("transformer")
+    p.box((2.6, 1.8, 0.3), (0, 0, -0.05), "stone", bevel=0.06)
+    p.box((1.7, 1.0, 1.3), (0, 0, 0.25), "blue", bevel=0.05)
+    for s in (-1, 1):
+        for i in range(7):
+            p.box((0.08, 0.4, 1.0), (-0.66 + i * 0.22, s * 0.68, 0.4), "iron", bevel=0.01)
+    for x in (-0.55, 0, 0.55):
+        p.lathe([(0.07, 0), (0.15, 0.06), (0.07, 0.12), (0.15, 0.2), (0.07, 0.26), (0.15, 0.34), (0.06, 0.42), (0.06, 0.7), (0, 0.72)], (x, 0, 1.55), "bone", 8)
+    p.box((0.3, 0.05, 0.12), (0.5, -0.92, 0.9), "teal", bevel=0)
+    return p
+
+
+def floodlight():
+    p = Piece("floodlight")
+    p.box((0.9, 0.9, 0.35), (0, 0, -0.05), "stone", bevel=0.05)
+    lattice(p, 0.2, 5.6, 0.6, 0.4, 7, "iron", 0.07)
+    p.box((1.7, 0.2, 0.16), (0, 0, 5.6), "iron", bevel=0.02)
+    for x in (-0.6, 0, 0.6):
+        p.box((0.46, 0.3, 0.36), (x, -0.16, 5.72), "dark", (35, 0, 0), 0.04)
+        p.box((0.38, 0.04, 0.28), (x, -0.34, 5.64), "amber", (35, 0, 0), 0)
+    return p
+
+
+def ingots():
+    p = Piece("ingots")
+    r = random.Random(3)
+    for k in range(3):
+        for i in range(4 - k):
+            a = k % 2
+            p.box((1.7, 0.36, 0.3) if not a else (0.36, 1.7, 0.3), ((0, -0.66 + i * 0.44, k * 0.31) if not a else (-0.44 + i * 0.44, 0, k * 0.31)), "ember" if (k, i) in ((2, 0), (1, 1), (2, 1)) else "rust", (0, 0, r.uniform(-3, 3)), 0.03)
+    return p
+
+
+def coal():
+    p = Piece("coal", 2)
+    r = random.Random(6)
+    p.lathe([(2.0, -0.1), (1.5, 0.45), (0.75, 1.0), (0.15, 1.25), (0, 1.26)], (0, 0, 0), "rubber", 12, scale=(1.2, 0.9))
+    for i in range(70):
+        a, d = r.random() * 6.28, r.random() ** 0.6
+        s = r.uniform(0.14, 0.34)
+        p.box((s, s * 0.9, s * 0.8), (C(a) * d * 2.35, S(a) * d * 1.8, 1.15 * (1 - d) - 0.02), "rubber", (r.random() * 90, r.random() * 90, r.random() * 90), 0.03)
+    return p
+
+
+def slag(n):
+    """A heap of slag, still hot in its cracks."""
+    import bmesh
+    import bpy
+
+    from rocks import block
+    p = Piece("slag_%s" % "ab"[n], n)
+    r = random.Random(n + 21)
+    h = 1.35 + n * 0.3
+    p.lathe([(1.9, -0.2), (1.55, h * 0.30), (0.9, h * 0.68), (0, h * 0.86)], (0, 0, 0), "ember", 14, scale=(1.15, 0.9))
+    for i in range(52):
+        a, d = i * 2.4, (i / 52) ** 0.55
+        s = r.uniform(0.7, 1.15) * (1.1 - 0.35 * d)
+        b = bmesh.new()
+        block(b, r, (C(a) * d * 2.1, S(a) * d * 1.7, h * (1 - d ** 1.5) - 0.12), (s * 1.25, s, s * 0.75), r.random() * 6, 0.35)
+        bmesh.ops.bevel(b, geom=[e for e in b.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.4], offset=0.035, segments=1, affect="EDGES", clamp_overlap=True)
+        for f in b.faces:
+            f.material_index = kit.NAMES.index("dark" if i % 3 else "stone")
+        me = bpy.data.meshes.new("t")
+        b.to_mesh(me)
+        b.free()
+        p.bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    return p
+
+
+def water_tower():
+    p = Piece("water_tower")
+    for x in (-1.0, 1.0):
+        for y in (-1.0, 1.0):
+            p.box((0.5, 0.5, 0.3), (x * 1.2, y * 1.2, -0.05), "stone", bevel=0.05)
+            p.beam((x * 1.2, y * 1.2, 0.2), (x * 0.9, y * 0.9, 4.2), 0.18, "iron")
+    for z in (1.4, 2.8):
+        k = 1.2 - z * 0.075
+        for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            p.beam((a[0] * k, a[1] * k, z), (b[0] * k, b[1] * k, z), 0.1, "iron")
+            p.beam((a[0] * k, a[1] * k, z), (b[0] * (k - 0.1), b[1] * (k - 0.1), z + 1.4), 0.06, "iron")
+    p.lathe([(1.5, 4.1), (1.6, 4.3), (1.6, 6.3), (1.75, 6.35), (0.3, 7.3), (0.12, 7.4), (0, 7.8)], (0, 0, 0), "wood", 16)
+    for z in (4.6, 5.3, 6.0):
+        ring(p, 1.6, z, 0.03, 0.06, "iron", 16)
+    p.pipe([(0, 0, 4.2), (0, 0, 0)], 0.16, "steel", 8, False)
+    ladder(p, 0, -1.72, 0.2, 6.3)
+    return p
+
+
+SETS = {
+    "walls2": (lambda: [wall_gate(), wall_boiler(), wall_steam(), wall_ladder(), wall_chute(), wall_broken(), wall_great(), deep_c(), deep_d(), road(), road_pier(), walk(), main_pipe()], 2048),
+    "steel": (lambda: [blast_furnace(), stove(), ladle(), trolley(), great_stack(), gasometer()], 2048),
+    "halls": (lambda: [cast_hall(), gantry(), shed(0), shed(1), silos()], 2048),
+    "lots": (lambda: [pipe_rack(), rack_end(), flatcar("slabs"), flatcar("pipes"), tanker(), transformer(), floodlight(), ingots(), coal(), slag(0), slag(1), water_tower()], 2048),
+}
+if __name__ == "__main__":
+    for n in sys.argv[1:] or SETS:
+        kit.SEAMS = 0.0 if n == "walls2" else 1.4
+        bake(n, SETS[n][0](), SETS[n][1])

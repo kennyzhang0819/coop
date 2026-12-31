@@ -1,13 +1,12 @@
 extends RefCounted
 ## The sprites of the pixel look, written by tools/pixel3d/atlas.py: `sheets` has [x, y, width, height, left, top] of each
-## frame, in texels, left and top from the middle of its cell. "archer*1", "fx/boom_s", "prop/rock".
+## frame, in texels, left and top from the middle of its cell, all 0 for a frame nobody plays. "archer*1", "fx/boom_s", "prop/rock".
 
 const DIR := "res://art3d/pixel3d/"
 static var sheets := {}
 static var info := {} # art/kinds.json
 static var fx := {} # art/fx.json
-static var color: ImageTexture
-static var normal: ImageTexture
+static var maps := {} # the textures by their names in sprite.gdshaderinc
 static var _foot := {}
 
 
@@ -21,15 +20,18 @@ static func open() -> void:
 				f[i] = float(f[i])
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://art/kinds.json"))
 	fx = JSON.parse_string(FileAccess.get_file_as_string("res://art/fx.json"))
-	color = ImageTexture.create_from_image(image("color"))
-	normal = ImageTexture.create_from_image(image("normal"))
+	maps = {"index_map": _map("index", Image.FORMAT_RG8), "bump_map": _map("bump", Image.FORMAT_R8), "palette": _map("palette", Image.FORMAT_RGBA8)}
 
 
-static func image(name: String) -> Image:
+static func _map(name: String, format: Image.Format) -> ImageTexture:
+	return ImageTexture.create_from_image(image(name, format))
+
+
+static func image(name: String, format := Image.FORMAT_RGBA8) -> Image:
 	var i := Image.new()
 	var err := i.load_webp_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".webp"))
 	assert(err == OK, "no picture " + name)
-	i.convert(Image.FORMAT_RGBA8)
+	i.convert(format)
 	return i
 
 

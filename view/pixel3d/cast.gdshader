@@ -18,13 +18,14 @@ void vertex() {
 	vec3 w = MODEL_MATRIX[3].xyz - vec3(0.0, 0.0, INSTANCE_CUSTOM.w * 0.5) + side * x * T;
 	w.y += (VERTEX.y * s.y - below + over) * T;
 	box = vec4(INSTANCE_CUSTOM.xy, s);
-	state = INSTANCE_CUSTOM.z > 1.5 || COLOR.a < 0.9 ? -1.0 : min(INSTANCE_CUSTOM.z, 0.0);
+	float st = INSTANCE_CUSTOM.z;
+	state = (st > 1.5 && st < 2.5) || COLOR.a < 0.9 || abs(MODEL_MATRIX[2].y) > 0.9 ? -1.0 : min(st < -1.5 ? st + 2.0 : st, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 }
 
 void fragment() {
 	vec2 q = clamp(floor(u), vec2(0.0), box.zw - 1.0);
-	if (texelFetch(color_map, ivec2(box.xy + q), 0).a < 0.75 || (state < 0.0 && q.y / box.w < -state)) {
+	if (color_at(ivec2(box.xy + q)).a < 0.75 || (state < 0.0 && q.y / box.w < -state)) {
 		discard;
 	}
 }

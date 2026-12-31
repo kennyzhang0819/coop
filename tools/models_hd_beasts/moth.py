@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 import moth_moves
-from beasts_kit import Clay, bone, fur, hide, horn, lock, v3
+from beasts_kit import Clay, bone, egg, fur, hide, horn, lock, v3
 from model import Model
 from paint import mix, noise, plain, rgb, step
 from shapes import Part, ball, both, limb, norm, sheet, spline
@@ -209,7 +209,7 @@ def moth(textures=True):
         k = plain(c_, a, 0.1, dirt=0.0, edgy=0.0)
         k["emit"][:] = 0.95
         return k
-    m.add(both(ball(1.0, 10, 30, lamp).scale(0.105, 0.080, 0.105).move(*lamp_at).on("head").set(dens=1.3, ghost=True)))
+    m.add(both(egg((0.105, 0.080, 0.105), 10, 30, lamp).move(*lamp_at).on("head").set(dens=1.3, ghost=True)))
     horny = bone("#e2d6b8", "#5a4438", "#fbf3dc", 0.34, 0.4)
     m.add(both(horn([(0.76, 0.05, 0.80), (0.92, 0.125, 0.74), (1.00, 0.09, 0.62), (0.98, 0.02, 0.54)], 0.046, horny, (7, 6), (24, 40), rings=0.003).on("jaw.L")))
     comb = fur("#d29a32", tip=1.4, root=0.7, vary=0.2, calm=0.4)

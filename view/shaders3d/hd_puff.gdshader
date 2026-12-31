@@ -28,5 +28,5 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(puff, (vec2(mod(pick, 2.0), floor(pick / 2.0)) + clamp(UV, 0.01, 0.99)) * 0.5);
 	ALBEDO = fogged(tone.rgb * (0.55 + 0.6 * c.r), at.xz);
-	ALPHA = c.a * tone.a * smoothstep(0.0, 0.18, age) * pow(clamp(1.0 - age, 0.0, 1.0), 1.3);
+	ALPHA = c.a * tone.a * smoothstep(0.0, 0.18, age) * pow(clamp(1.0 - age, 0.0, 1.0), 1.3) * fog_at(at.xz).g;
 }

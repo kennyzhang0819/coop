@@ -31,7 +31,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 **Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
 
-**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. It is read as the shot goes off, before any recoil. `fades=[from, to]` on a death: colour and light go out of the body between those seconds (`life` in the shader). At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
 
 **In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
 
@@ -41,6 +41,8 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 1. **Clay** (`soft.py`): `Soft(blend)`, then `tube(path, radii, bones)` for limbs and trunks and `egg(at, radii, bone)` for muscles, skulls and bellies; `cut=True` takes away. They melt together, and the weights at the joints with them. `blend` is how far apart they begin to: 0.09 for a belly, 0.02 for a jaw that must stay apart.
 2. **Sculpting**: `part(skin, tris, sculpt=fn)`, with `fn(p, n)` a height a point from `crease` and `ridge` along paths, `swell`, `wrinkles` (say `where`), `lumps`. A few long forms that lead the eye; folds only where skin folds.
+   Cloth and crusts lie on clay with `Soft.drape(skin, over, region, tris, folds=fn)`: the body's skin lifted a little, only where `region(p)` is below 0. `bell(rings)` under it makes a hem hang free. The Archer's hood and mantle (one piece), the Mechanic's apron, scarf and cap are made so, the way the Brute's rag is. `snap(points)` finds places on the skin for stitches and studs, `hit(points, way)` where a line from outside meets it.
+   Plates sit in a body with `Soft.fit(plate(...), out, up, at, rx, lift=)`: the flat plate is beaten onto the clay and keeps its outline, its thickness and its clean edges. So a man is made: one body of clay (`suit()` in `archer.py`, `clothes()` in `mechanic.py`, `suit()` in `sapper.py`), plates beaten onto it, cloth draped over both. Few, large folds: twelve small ones look like bark.
 3. **Skin**: one or more of the stuffs below, mixed by any rule with `lay(a(c), b(c), where)`; `c.P` and `c.N` are each texel's place and normal, `c.noise` and `c.streak` (along the grain) its noise.
 4. **What grows on it**: `scatter` strews places, `coat` lays copies of a tuft on them along the grain. Copies cost triangles but no texture. `seat(part, near)` finds the skin under an eye, ear or horn: without it they end up inside.
 5. **Clips**: `stride_foot` gives a foot that does not slide, `reach` puts it there, `turn` and `move` the rest, `hang` lets tails, ears and cloth trail by themselves.
@@ -136,6 +138,40 @@ What still gives them away:
 - Fat and muscle only swing where a bone was put for it (the rhino's belly, breath in the chest); the rest of the hide is stiff.
 - The moth's death only lands it within its own height; the fall from the sky is the view's to do.
 - Quills, locks and spikes have four to seven sides, which shows in close-ups.
+## The Plants
+
+Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [The army beside the Archer at the game's camera](images/art-units/plants-army.jpg), [nearer](images/art-units/plants-map.jpg), [the hall and its moles](images/art-units/plants-town.jpg).
+
+| | The idea one remembers | Pictures |
+| --- | --- | --- |
+| Thornblade | a cloven seed for a helm, lit from within, between two horns; his blade is a leaf of light | [near](images/art-units/thornblade-close.jpg), [game](images/art-units/thornblade-game.jpg), [clips](images/art-units/thornblade-moves.jpg), [rounds](images/art-units/thornblade-progress.jpg) |
+| Ironbark | a hollow log with a forge in it, under foliage cut in tiers | [near](images/art-units/ironbark-close.jpg), [game](images/art-units/ironbark-game.jpg), [clips](images/art-units/ironbark-moves.jpg) |
+| Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it | [near](images/art-units/dew_lens-close.jpg), [game](images/art-units/dew_lens-game.jpg), [clips](images/art-units/dew_lens-moves.jpg) |
+| Sun Reed | a sunflower whose heart is a sun, on four reeds | [near](images/art-units/sun_reed-close.jpg), [game](images/art-units/sun_reed-game.jpg), [clips](images/art-units/sun_reed-moves.jpg) |
+| Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between | [near](images/art-units/root_mole-close.jpg), [game](images/art-units/root_mole-game.jpg), [clips](images/art-units/root_mole-moves.jpg) |
+| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom | [near](images/art-units/bloomwood-close.jpg), [game](images/art-units/bloomwood-game.jpg), [clips](images/art-units/bloomwood-moves.jpg) |
+
+**What makes them one side.** Dark bark in strands, polished husks with a pale rim, ivory thorns, few large leaves with veins, amber light in seeds and sap. The owner's colour is always on leaves or petals that lie flat on top.
+
+`plants_kit.py`:
+
+| | |
+| --- | --- |
+| `Limb`, `grown` | roots, trunks and arms melted into one body; only the high version has bark, whose strands wind round each limb. The marched shape is kept in the temporary folder, so a second draft is quicker |
+| `follow`, `chain` | weights by the nearest bones, and along a leaf with several |
+| `leaf(path, wide, out)` | leaves, petals, husks and blades along a path. Skins for it: `leafy` (`team=1` for the owner's), `heartwood` (rim, cut line, `sap` light in it) |
+| `seed` | a pod with a lit cleft: the faction's face |
+| `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
+| `thorn`, `vine`, `stem`, `sappy` | the rest |
+
+- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- What shines is painted a step darker than seems right in `hd_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
+- `tests/plants_check.gd` looks after the charge in a running board.
+- The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
+- The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
+- `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
+
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. The withering deaths are movement alone: their facts say when colour and light should go (`fades`, seconds from and to), but the material has no value for it yet.
 
 ## The style, for whoever makes the land
 
@@ -164,6 +200,26 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 3. The Howitzer's sixth round was finer than the old model near and busier than it at the game's distance. What cured it was taking light away: a dark base, a middling hull, light only on turret, glacis and muzzle.
 4. The bow had to lie across him in idle, or from above it was a line.
 5. What slides out of or folds onto something must be baked `alone` or as a `ghost`, or it carries a black shadow about.
+
+## The Humans of the demo
+
+[On the board](images/art-units/humans-on-the-board.jpg), [Archer, Sapper and Howitzer old above new](images/art-units/humans-game.jpg), [how they move](images/art-units/humans-moves.jpg), [the Citadel](images/art-units/citadel.jpg).
+
+| Unit | Triangles | Clips beside the four | Shots |
+| --- | --- | --- | --- |
+| Archer | 12.1k | `death2` | `tip`, 0.14 s |
+| Sapper | 10.1k | `death2` | `tip`, 0.17 s |
+| Howitzer | 15.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
+| Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
+
+- `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
+- HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
+- A landed form may have a death of its own: `s_death`.
+- `m.zoom` makes a finished unit larger, its clips and stride with it.
+
+**The second pass** ([old beside new](images/art-units/humans-second.jpg), [on the three maps, old above new](images/art-units/humans-maps.jpg)): bodies of clay and draped cloth for Archer and Mechanic; the Sapper's joints, neck and gauntlets; steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) a good deal darker and warmer for all, because pale blue steel outshone the owner's colour; the Howitzer's skirts, legs, exhausts and roof run together into fewer, larger shapes.
 
 ## How near is it?
 
@@ -202,3 +258,84 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 3. Then a faction at a time, Humans first, with one agent owning the kit. Do not mix: beside an HD unit today's models look worse than among themselves. Lift those that have to wait.
 4. Before the tenth unit, a measurement with `stress=200 hd=1` on the owner's Mac.
 5. For the last step to StarCraft II, sculpted base shapes (bodies, heads, a dozen plates) by a person or bought, used by this kit as parts, would close more of the gap than any amount of script.
+
+## The Blight
+
+`tools/models_hd_blight/`: a file a unit and one for its clips, and what they share.
+
+| File | |
+| --- | --- |
+| `blight_sculpt.py` | `Clay`: tubes, eggs and holes blended in a grid, then cut out fine (to bake from) and thinned (for the game). Which lump a point lies next to gives its bones. `mould` makes a part of it, `drape` lays cloth on it that follows its form, `crystal`, `spur` (horns, ribs, claws), `lace` (stitches) |
+| `blight_skins.py` | `hide` with wounds, seams and the bruise round the growth; `growth`, `ember` (light), `bone`, `rust`, `stone`, `timber`, `shroud` |
+| `blight_moves.py` | feet and hands that go where they are put, a twist shared by hand and forearm, `fly` for pieces torn off |
+
+`tools/blight_shot.gd` stands a horde on the HD map before three Archers and a Howitzer; `old=1` puts today's models in the same places.
+
+What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
+
+A third death, `death3` (burnt): who has all three dies by what killed him (`units.how`, set by `fx_hd.gd`): blown apart by `death2`, burnt by `death3`, else `death`. With two the unit's number picks.
+
+### Brute
+
+He carries his own headstone on a beam and drags it behind him. [Close, and beside today's](images/art-units/brute-close.jpg), [horde, today's left](images/art-units/brute-horde.jpg), [clips](images/art-units/brute-moves.jpg).
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | a well-fed ogre; the headstone edge on, a sledgehammer; cloth too large, growth too pale | starved belly, ribs, half a bare skull; the stone's face up; growth half as many and twice as large |
+| 2 | mouth curves into a grin; fallen pieces sink into the ground; hide in patches | underbite and slanted brow; pieces turn flat as they land; fewer tones |
+| 3 | shroud like plastic; pale stitches look like fingers; eyes flat | folds with sharp valleys, dirty hem; dark cord; eyes sunk in |
+| 4 | gilt on the shroud breaks up the red; back pale; stone brighter than the head | taken away; darker; darker |
+| 5 | creases everywhere, like bark; growth scratched and dead in the shade | creases only in places, muscles instead; a tone a facet and a little light of its own |
+| 6 | flaws in the growth swirl | gone |
+
+What still gives him away: hands and feet are soft lumps near by; the hide has no pores at 1024 a unit; his legs are plain. The severed head and arm have no torn flesh inside. Burnt, he does not turn black: that would be the effects' work.
+
+### Shambler (`basic`)
+
+What grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet. Three looks from one file, `basic.py`: hair and shawl, a hanged man's sack and noose, a split skull and one arm that ends in its own bone. [The three](images/art-units/basic-close.jpg), [horde, today's left](images/art-units/basic-horde.jpg), [clips](images/art-units/basic-moves.jpg).
+
+- About 4000 triangles; levels of detail near 2000 and 500 (sack 900). 3 MB of pictures a look.
+- `Hd.pick(art, n)` gives the n-th unit its look: `<name>`, `<name>_2`, `<name>_3`, as many as there are files. All must have the same clips, seconds and stride.
+- Nobody is in step: each look limps on its own leg and at its own moment, and the view starts loops at a place of their own by the unit's number.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | from above the arch is a scratch and the light is lost; it kinks; heads and cloth too small and dark | arch and light twice as thick, softer weights, heads a sixth larger, brighter dye |
+| 2 | arch like a toy caterpillar; light without a core; its baked shadow a spot on the skull | fibres and scabs of old hide; white core; `ghost` |
+| 3 | arch still breaks where it stands upright; light in two hard tones; sleeves end in balloons, veins like worms | `up` across the arch; one soft run; sleeves cut off, veins fainter |
+
+What still gives them away: faces are small and soft near by, feet are flat, and blown apart only head and light come off.
+
+### Runner
+
+It goes on all fours, on blades of bone where its hands were; the spine has burst into a sail of growth, and the sheet it was buried in streams behind it in the owner's colour. [Close, and beside today's](images/art-units/runner-close.jpg), [horde, today's left](images/art-units/runner-horde.jpg), [clips](images/art-units/runner-moves.jpg). 5600 triangles, 1400 far off. `walk` is a gallop of 1.9 cells; `death` goes head over heels in the direction it ran.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | round eyes in a pale egg of a head, an otter; sail too narrow from above; back of the head as light as the bone | slits under a slanting brow, horns swept back; splinters larger and leaning out by turns; darker hide |
+| 2 | horns float; veins like worms | set deeper; fainter |
+
+What still gives it away: hind feet are plain, the tails are stiff sheets near by, and the hide shines alike everywhere.
+
+### Dread Hulk
+
+A hill that walks: a graveyard has grown together on his back round one great spire, his chest stands open like a church door with the light inside, and he drags the bell that tolled for all of it. [Close, and beside today's](images/art-units/hulk-close.jpg), [with the rest of the Blight, today's left](images/art-units/hulk-horde.jpg), [clips](images/art-units/hulk-moves.jpg). 23700 triangles, 2800 far off; as a boss he may have 25000 (`BIG` in `tests/hd_check.gd`).
+
+- The chain is five bones strung between fist and bell in every picture (`hang_bell`), so the bell can lead, drag or fly.
+- `attack` lasts 1.4 s, the blow falls at 0.62. Two deaths: he sinks to one knee, the other, looks up once and falls (2.6 s); or what is inside gets out and the pieces fly.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | large raw places compete with the owner's red; the lead on his shoulder sank in; an iron cross like a twig, graves lost | nearly all taken away; raised, pale; a length of railing instead, stones half as large again |
+| 2 | stains like a leopard's; hide like wet rubber in the shade; pink chain | three times as large; rougher; darker iron |
+
+What still gives him away: a hulk of 4 cells has the same 1024 picture as a Shambler, so he is soft close up; the bell lies near the forearm when it drags; no third death, and like the others he does not blacken when burnt.
+
+### The last round, all four together
+
+[Against the HD Humans on foundry and moor](images/art-units/blight-battle.jpg), in the demo's own battle. The two armies tell apart at a glance on both grounds.
+
+- **Hulk**: the Shamblers' light leads him too. One arch over his head dangles it before his eyes, two more grow down into his shoulders and hold him by them. 24400 triangles.
+- **Shamblers**: shawl and mantle wider, the sack dyed whole (dyed by half it was a bathing cap). The arches differ: one round, one reared high and leaning, one snapped, its light at the shoulder.
+
+What still gives them away: seen from his left the hulk shows almost none of the owner's colour, the cloth lies on the right; he has a Shambler's picture size on four cells and is soft close up; severed parts have no torn flesh inside; nobody blackens when burnt; hands, feet and the Shamblers' faces are plain near by.

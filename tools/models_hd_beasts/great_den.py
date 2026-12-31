@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 import great_den_moves
-from beasts_kit import Clay, Facing, bone, fur, hide, horn, lock, v3
+from beasts_kit import Clay, Facing, bone, egg, fur, hide, horn, lock, v3
 from paint import mix, noise, plain, rgb, step
 from shapes import Part, around, ball, both, limb, norm, sheet, spline, strap
 
@@ -127,7 +127,7 @@ def great_den(textures=True):
             return k
         return skin
     at = v3(1.80, 0.34, 0.60)
-    m.add(both(ball(1.0, 10, 30, burn(at)).scale(0.12, 0.24, 0.165).rot("x", 16).rot("y", -38).move(*at).on("lid").set(dens=1.1, ghost=True)))
+    m.add(both(egg((0.12, 0.24, 0.165), 10, 30, burn(at)).rot("x", 16).rot("y", -38).move(*at).on("lid").set(dens=1.1, ghost=True)))
 
     # nothing to see but the dark, and a trodden sill before it
     def pitch(c_):
@@ -272,7 +272,7 @@ def great_den(textures=True):
         for k, (du, dz, r) in enumerate(((0.0, 0.03, 0.150), (0.13, -0.07, 0.105), (-0.13, -0.06, 0.100))):
             side = norm(np.cross((0, 0, 1.0), o)[None])[0]
             p = c.onto((np.array(at) + o * 0.05 + side * du + (0, 0, dz))[None], 0.03, 4)[0]
-            m.add(both(ball(1.0, 7, 26, amber).scale(r, r, r * 1.25).move(*p).on("glow").set(dens=0.6, ghost=True)))
+            m.add(both(egg((r, r, r * 1.25), 7, 26, amber).move(*p).on("glow").set(dens=0.6, ghost=True)))
     # what was carried home, trodden earth
     old_b = bone("#cdbb94", "#7a6246", None, 0.6, 0.6, cracks=0.9)
     for x, y, a, l in ((2.05, 1.62, 40, 0.62), (2.30, 1.30, -25, 0.42), (-2.00, 1.55, 100, 0.55), (0.55, 2.30, 15, 0.50), (-1.05, -2.22, 160, 0.60), (2.12, -1.72, -60, 0.55)):

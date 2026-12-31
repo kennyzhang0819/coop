@@ -63,6 +63,17 @@ func begin() -> void:
 	select.put([hall.id])
 
 
+## Another style draws what is marked on the ground in its own way.
+func restyle(m: Marks) -> void:
+	var on := marks.visible
+	marks.free()
+	marks = m
+	add_child(marks)
+	marks.visible = on
+	marks.begin()
+	hud.in_texels(marks.get("paper") != null)
+
+
 func show_all(on: bool) -> void:
 	hud.visible = on
 	marks.visible = on
@@ -87,7 +98,7 @@ func tell(c: Dictionary) -> String:
 
 ## The console hides the bottom of the land, so what is looked at stands a little above the middle.
 func look(p: Vector2) -> void:
-	board.cam.look_at_place(p + Vector2(0, 3.2 * board.cam.dist / board.cam.DIST))
+	board.cam.look_at_place(p + Vector2(0, 0.38 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
 
 
 func ping(p: Vector2, col := Kit.WARN) -> void:

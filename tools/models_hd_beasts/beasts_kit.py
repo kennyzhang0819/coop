@@ -13,7 +13,7 @@ from skimage import measure
 import bake
 import paint
 from paint import _blur, mix, noise, plain, rgb, step
-from shapes import Geo, Part, limb, norm, spline
+from shapes import Geo, Part, ball, limb, norm, spline
 
 
 class Low(bake.Low):
@@ -515,6 +515,14 @@ def horn(path, r, skin=None, lo=(7, 5), hi=(28, 40), rings=0.0, flat=1.0, tip=0.
             x = np.abs(np.sin(v * math.pi * 9 + 0.6 * np.sin(u * 2 * math.pi)))
             return -rings * (1 - x) ** 3 * (1 - v) + rings * 0.5 * np.sin(u * 2 * math.pi * 5 + v * 3) * (1 - v)
     return limb(path, rr, lo, hi, skin, up=up, caps=(False, False), bump=b).set(soft=80, reach=0.02)
+
+
+def egg(r, lo=8, hi=26, skin=None):
+    """A ball of three half sizes. (ball(1).scale() would take as much of the picture as one a cell wide.)"""
+    p = ball(1.0, lo, hi, skin).scale(*r)
+    f = float(np.prod(r)) ** (1 / 3)
+    p.lo.uv = [None if u is None else [(a * f, b * f) for a, b in u] for u in p.lo.uv]
+    return p
 
 
 def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands=3, seed=0, root=0.6):
