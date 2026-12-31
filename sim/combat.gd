@@ -5,6 +5,8 @@ const RACE_LETTER := {"humans": "h", "beasts": "b", "plants": "p", "blight": "b"
 
 
 func can_hit(u: Unit, t: Unit, w: Dictionary) -> bool:
+	if w.has("units") and t.attr("structure"):
+		return false
 	if t.d.get("tall", false):
 		return true
 	return ("a" if t.air or t.lifted else "g") in w.t
@@ -13,8 +15,11 @@ func can_hit(u: Unit, t: Unit, w: Dictionary) -> bool:
 func reach_of(u: Unit, w: Dictionary) -> float:
 	var r: float = w.r
 	var p: RefCounted = players[u.owner]
-	if u.buff("murk") and not u.air:
-		return minf(r, 1.0)
+	var host := unit(u.inside) if u.inside != 0 else null
+	if host != null:
+		r += host.r - u.r # from the wall, not from the middle
+	if (host if host != null else u).buff("murk") and not u.air:
+		return minf(r, 1.0 + (host.r - u.r if host != null else 0.0))
 	match u.kind:
 		"quillback":
 			if p.up("quill_range"): r += 1.0
@@ -22,8 +27,6 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 			if p.up("croc_range"): r += 2.0
 		"sun_reed":
 			if p.up("long_reeds"): r += 2.0
-		"bomber_set":
-			if p.up("big_guns"): r += 2.0
 		"guard_tower":
 			if p.up("h_range"): r += 1.0
 	if u.inside != 0:
@@ -32,14 +35,16 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 
 
 func may_attack(u: Unit, t: Unit) -> bool:
-	return t != null and t.hp > 0.0 and t.inside == 0 and t.team != u.team and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and can_see(u.team, t)
+	return t != null and t.hp > 0.0 and t.inside == 0 and t.team != u.team and t.team < 2 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and can_see(u.team, t)
 
 
 ## The weapon for this target, or -1.
 func weapon_for(u: Unit, t: Unit) -> int:
 	if t.tall:
 		return 0 if u.armed else -1
-	return u.w_air if t.air or t.lifted else u.w_ground
+	if t.air or t.lifted:
+		return u.w_air
+	return u.w_house if t.structure else u.w_ground
 
 
 func in_reach(u: Unit, t: Unit, w: Dictionary) -> bool:
@@ -49,6 +54,8 @@ func in_reach(u: Unit, t: Unit, w: Dictionary) -> bool:
 
 
 func _within(u: Unit, t: Unit, w: Dictionary, reach: float) -> bool:
+	if u.keeps and w.has("keep") and u.tgt == t.id and tick - u.fire_tick < TICK * 2:
+		return gap(u, t) <= w.keep
 	if t.structure or u.zone != Vector2.INF:
 		if u.zone != Vector2.INF and w.has("zone"):
 			return t.pos.distance_to(u.zone) <= w.zone + t.r
@@ -79,7 +86,7 @@ func acquire(u: Unit, look: float) -> Unit:
 func _nearest(u: Unit, look: float, team: int) -> int:
 	var p := u.pos
 	var r := u.r
-	var aims := u.aims
+	var aims := u.aims if not u.bomb or u.team != 0 else u.aims & 3 # buildings only when told to
 	var best := -1
 	var low := INF
 	var reach := look + r
@@ -128,7 +135,7 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 	if t == null or tick >= u.next_look:
 		# who looks further than it shoots has time
 		u.next_look = tick + (STRIDE * 4 if t != null else STRIDE * 2 if chase >= 3.0 else STRIDE)
-		if t == null or t.structure or gap(u, t) > 1.5:
+		if t == null or t.structure or gap(u, t) > 1.5 or weapon_for(u, t) < 0 or not _within(u, t, u.d.w[weapon_for(u, t)], u.reach[weapon_for(u, t)]):
 			var far := 0.0
 			for r in u.reach:
 				far = maxf(far, r)
@@ -151,7 +158,7 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	if _within(u, t, w, reach):
 		u.moving = false
 		u.face = (t.pos - u.pos).angle()
-		if u.cds[wi] <= 0.0 and not u.disarmed:
+		if u.cds[wi] <= 0.0 and not u.disarmed and not u.buff("locking"):
 			fire(u, wi, t)
 		# whatever befalls the target, there is no shot before that
 		u.wake = tick + clampi(ceili(u.cds[wi] / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, 8)
@@ -172,7 +179,7 @@ func _rest(u: Unit, seconds := 1.0) -> void:
 
 ## Fires at whatever is in reach without stopping.
 func strafe(u: Unit) -> void:
-	if u.stunned or u.disarmed:
+	if u.stunned or u.disarmed or u.buff("locking"):
 		return
 	var t := unit(u.tgt)
 	if not may_attack(u, t) or weapon_for(u, t) < 0 or not in_reach(u, t, u.d.w[weapon_for(u, t)]):
@@ -191,21 +198,19 @@ func strafe(u: Unit) -> void:
 
 
 func attack_level(u: Unit) -> int:
-	return players[u.owner].up(RACE_LETTER.get(u.d.race, "h") + "_attack") if not u.structure else 0
+	return players[u.owner].up(RACE_LETTER.get(u.d.race, "h") + "_attack") if not u.attr("structure") and not u.d.has("worker") else 0
 
 
 func damage_of(u: Unit, w: Dictionary, t: Unit) -> float:
 	var d: float = w.d
-	d += attack_level(u) * maxf(1.0, roundf(d * 0.1))
+	var n := attack_level(u) if w.get("up", 1) > 0 else 0
+	d += n * float(w.get("up", maxf(1.0, roundf(d * 0.1))))
 	for a: String in w.b:
-		if a == "shield":
-			if t.shield > 0.0: d += w.b[a]
-		elif a in t.d.attrs:
-			d += w.b[a]
+		if (t.shield > 0.0) if a == "shield" else (a in t.d.attrs):
+			d += w.b[a] + n * roundf(w.b[a] * 0.1)
 	var p: RefCounted = players[u.owner]
-	if p.up("blue_flame") and u.kind in ["buggy", "flamer"]:
-		if u.kind == "flamer": d += 12
-		elif t.attr("light"): d += 5
+	if p.up("blue_flame") and u.kind in ["buggy", "flamer"] and t.attr("light"):
+		d += 12 if u.kind == "flamer" else 5
 	if u.buff("aligned") and t.attr("armored"):
 		d += 6
 	if u.d.has("hero"):
@@ -221,8 +226,6 @@ func fire(u: Unit, wi: int, t: Unit) -> void:
 	u.cds[wi] = maxf(u.cds[wi], -DT) + cd
 	u.fire_tick = tick
 	u.heat += 1
-	if u.buff("cloak_soft"):
-		u.buffs.erase("cloak_soft")
 	emit("fire", u.pos, {"u": u.id, "t": t.id, "w": w, "to": t.pos, "kind": u.kind})
 	if w.has("line") or w.has("cone"):
 		_sweep_line(u, w, t)
@@ -237,6 +240,7 @@ func fire(u: Unit, wi: int, t: Unit) -> void:
 	else:
 		land_hit(u, w, t, t.pos)
 	if w.has("suicide"):
+		u.tag = "burst"
 		kill(u, null)
 
 
@@ -244,7 +248,7 @@ func _sweep_line(u: Unit, w: Dictionary, t: Unit) -> void:
 	var dir := (t.pos - u.pos).normalized()
 	var far := reach_of(u, w) + u.r
 	for o in near(u.pos, far + 0.5, 1 - u.team):
-		if not can_hit(u, o, w) or o.d.has("ghost") or not may_attack(u, o) and o != t:
+		if not can_hit(u, o, w) or o.d.has("ghost"):
 			continue
 		var off := o.pos - u.pos
 		if w.has("cone"):
@@ -261,10 +265,17 @@ func land_hit(u: Unit, w: Dictionary, t: Unit, at: Vector2, share := 1.0) -> voi
 		for o in near(at, w.splash[0], 1 - u.team):
 			if o == t or o.d.has("ghost") or not can_hit(u, o, w):
 				continue
-			if amount < 0.0:
+			if w.has("rings"): # [reach, share of the hit], from the middle out
+				for ring: Array in w.rings:
+					if o.pos.distance_to(at) - o.r <= ring[0]:
+						strike(u, w, o, ring[1])
+						break
+			elif u.mirage:
+				hurt(o, 0.0, u)
+			elif amount < 0.0:
 				strike(u, w, o, share)
 			else:
-				hurt(o, maxf(0.5, amount + attack_level(u) - armor_of(o)), u)
+				hurt(o, _through(o, amount + (w.get("splash_b", {}).get("shield", 0.0) if o.shield > 0.0 else 0.0) + (attack_level(u) if w.get("up", 1) > 0 else 0), 1), u)
 	if t == null or t.hp <= 0.0:
 		return
 	strike(u, w, t, share)
@@ -272,11 +283,11 @@ func land_hit(u: Unit, w: Dictionary, t: Unit, at: Vector2, share := 1.0) -> voi
 		for o in near(t.pos, w.cleave[0], 1 - u.team):
 			if o != t and can_hit(u, o, w) and not o.d.has("ghost"):
 				strike(u, w, o, w.cleave[1])
-	if w.has("brood") and t != null:
+	if w.has("brood") and not u.mirage:
 		var b := spawn(w.brood, u.owner, near_free(at + Vector2.from_angle(rng.randf() * TAU) * 0.8))
 		b.dies = tick + Defs.ticks(5.0)
 		b.orders = [{"t": "attack", "u": t.id}]
-	if w.has("slow") and players[u.owner].up(w.slow) and not t.attr("massive"):
+	if w.has("slow") and not u.mirage and players[u.owner].up(w.slow) and not t.attr("massive"):
 		add_buff(t, "slow", 1.07, 0.5)
 
 
@@ -297,18 +308,38 @@ func strike(u: Unit, w: Dictionary, t: Unit, share := 1.0) -> void:
 		hurt(t, 0.0, u)
 		return
 	var d := damage_of(u, w, t) * share
-	if t.shield <= 0.0 and t.extra <= 0.0:
-		d -= armor_of(t)
-	else:
-		d -= players[t.owner].up("p_shield")
 	if t.buff("ward") and w.r > 2.0:
 		d -= 2.0
-	hurt(t, maxf(0.5, d) * int(w.n), u)
+	hurt(t, _through(t, d, int(w.n)), u)
+
+
+## What `n` hits of `d` come to: shields are worn down first and have an armor of their own, the body's counts after that.
+func _through(t: Unit, d: float, n: int) -> float:
+	var top := t.extra
+	var skin := t.shield
+	var all := 0.0
+	var soft: float = players[t.owner].up("p_shield") + minf(t.m_armor, 0.0)
+	var hard := armor_of(t)
+	for i in n:
+		var x := maxf(0.5, d)
+		var took := minf(top, x)
+		top -= took
+		all += took
+		x -= took
+		if x > 0.0 and skin > 0.0:
+			x = maxf(0.5, x - soft)
+			took = minf(skin, x)
+			skin -= took
+			all += took
+			x -= took
+		if x > 0.0:
+			all += maxf(0.5, x - hard)
+	return all
 
 
 ## Takes health; every wound in the game comes through here.
 func hurt(t: Unit, amount: float, u: Unit = null) -> void:
-	if t.hp <= 0.0 or t.d.has("resource") or t.buff("stasis") or t.d.has("ghost"):
+	if t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.buff("stasis") or t.d.has("ghost"):
 		return
 	if u != null and u.team == 1:
 		amount *= diff.dmg
@@ -316,8 +347,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount *= 2.0
 	if t.d.has("barrier") and t.barrier_t <= tick and amount > 0.0:
 		t.barrier_t = tick + Defs.ticks(t.d.barrier[2])
-		t.extra += t.d.barrier[0]
-		add_buff(t, "barrier", t.d.barrier[1])
+		cover(t, "barrier", t.d.barrier[1], t.d.barrier[0])
 	if t.team == 1 and mutator == "tough" and t.barrier_t == 0 and not t.structure:
 		t.barrier_t = 1
 		t.extra += t.hp_max * 0.5
@@ -340,8 +370,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		if t.team == 0 and not t.structure and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			t.guard_t = tick + 60 * TICK
 			t.hp = 1.0
-			t.extra = 100.0
-			add_buff(t, "saved", 5.0)
+			cover(t, "saved", 5.0, 100.0)
 			emit("saved", t.pos, {"u": t.id})
 			return
 		kill(t, u)
@@ -353,14 +382,15 @@ func kill(t: Unit, u: Unit) -> void:
 	t.hp = 0.0
 	var tag := t.tag
 	t.tag = "dead"
+	_left(t)
 	emit("die", t.pos, {"kind": t.kind, "r": t.r, "face": t.face, "structure": t.structure, "air": t.air, "team": t.team, "id": t.id})
-	if t.owner < 2:
+	if t.owner < 2 and not t.mirage and t.dies == 0 and not t.buff("control"):
 		players[t.owner].lost += 1
-	if u != null and u.team != t.team:
+	if u != null and u.team != t.team and u.owner < players.size() and not t.mirage:
 		u.kills += 1
 		var p: RefCounted = players[u.owner]
 		p.kills += 1
-		if p.commander == "shepherd" and not t.mirage and p.hero_level < 10:
+		if p.commander == "shepherd" and p.hero_level < 10:
 			p.hero_kills += maxi(1, ceili(float(t.d.supply)))
 			if p.hero_kills >= p.hero_level * 12:
 				p.hero_kills = 0
@@ -376,6 +406,11 @@ func kill(t: Unit, u: Unit) -> void:
 				if t.air:
 					kill(c, u)
 		t.cargo.clear()
+	if tag != "burst" and t.inside == 0 and not t.mirage and t.built >= 1.0: # what carries a charge goes off however it dies
+		for w: Dictionary in t.d.w:
+			if w.has("suicide"):
+				emit("boom", t.pos, {"r": w.splash[0], "tone": "leaf"})
+				land_hit(t, w, null, t.pos)
 	if t.team == 1 and mutator == "boom" and not t.structure:
 		emit("boom", t.pos, {"r": 1.5, "tone": "leaf"})
 		for o in near(t.pos, 1.5, 0):
@@ -385,6 +420,27 @@ func kill(t: Unit, u: Unit) -> void:
 		players[t.owner].hero_back = tick + 45 * TICK
 	if mission != null:
 		mission.fell(t, tag)
+
+
+## Leaves without dying: nobody lost it, nobody killed it.
+func gone(t: Unit) -> void:
+	if t.tag == "dead":
+		return
+	t.hp = 0.0
+	t.tag = "dead"
+	_left(t)
+	emit("gone", t.pos, {"id": t.id, "kind": t.kind, "team": t.team})
+
+
+func _left(t: Unit) -> void:
+	if t.inside != 0 and unit(t.inside) != null:
+		unit(t.inside).cargo.erase(t.id)
+	for q: Dictionary in t.queue:
+		if q.has("up"):
+			players[t.owner].busy_ups.erase(q.k)
+	t.queue = []
+	if t.buff("shaded") and unit(t.buffs.shaded.v) != null:
+		gone(unit(t.buffs.shaded.v))
 
 
 func _hero_grew(p: RefCounted) -> void:
@@ -400,7 +456,9 @@ func _fly_shots() -> void:
 	for s: Dictionary in shots:
 		s.was = s.p
 		var t := unit(s.t)
-		if t != null and t.hp > 0.0 and t.inside == 0:
+		if t != null and (t.hp <= 0.0 or t.inside != 0):
+			t = null
+		if t != null:
 			s.to = t.pos
 		var to: Vector2 = s.to - s.p
 		var step: float = s.v * DT
@@ -410,7 +468,7 @@ func _fly_shots() -> void:
 			continue
 		s.p = s.to
 		emit("land", s.to, {"fx": s.fx, "was": s.was})
-		land_hit(s.u, s.w, t if t != null and t.hp > 0.0 else null, s.to, s.share)
+		land_hit(s.u, s.w, t, s.to, s.share)
 		if s.left > 0:
 			s.hit.append(s.t)
 			var next: Unit = null
@@ -429,17 +487,69 @@ func _fly_shots() -> void:
 
 # --- what clings to a unit for a while ---
 
-func add_buff(u: Unit, name: String, seconds: float, v: Variant = 1.0) -> void:
-	u.buffs[name] = {"until": tick + Defs.ticks(seconds), "v": v}
+func add_buff(u: Unit, name: String, seconds: float, v: Variant = 1.0, by := 0) -> void:
+	var until := tick + Defs.ticks(seconds)
+	if u.buffs.has(name) and u.buffs[name].until > tick:
+		var old: Dictionary = u.buffs[name]
+		if name in ["heal", "plague"] and old.v > v:
+			return
+		if old.v == v:
+			until = maxi(until, old.until)
+	u.buffs[name] = {"until": until, "v": v, "by": by}
+
+
+const COVERS := ["barrier", "dewfall", "saved"]
+
+
+## A shield on top for a while. Each kind counts once; what one leaves goes with it and spares the others.
+func cover(u: Unit, name: String, seconds: float, amount: float) -> void:
+	u.buffs.erase(name)
+	u.extra = minf(u.extra, _covered(u)) + amount
+	add_buff(u, name, seconds, amount)
+
+
+func _covered(u: Unit) -> float:
+	var all := 0.0
+	for c: String in COVERS:
+		if u.buffs.has(c):
+			all += u.buffs[c].v
+	return all
+
+
+## Whether what clings to a unit still has its cause.
+func _holds(u: Unit, name: String, b: Dictionary) -> bool:
+	if not name in ["lift", "control", "melt"]:
+		return true
+	var o := unit(b.by)
+	return o != null and o.hp > 0.0 and o.channel.get("u", 0) == u.id
+
+
+## Something stops clinging to a unit; `early` if its cause went away first.
+func _buff_over(u: Unit, name: String, b: Dictionary, _early: bool) -> void:
+	if name in COVERS:
+		u.extra = minf(u.extra, _covered(u))
+	elif name == "control":
+		var host := unit(u.inside)
+		if host != null:
+			host.cargo.erase(u.id)
+			u.inside = 0
+			u.pos = host.pos if u.air else near_free(host.pos)
+			u.was = u.pos
+		u.owner = b.v
+		u.team = players[u.owner].team
+		u.orders.clear()
+		u.channel = {}
+		u.home = u.pos
+		u.tgt = 0
 
 
 func _wane(u: Unit) -> void:
 	_clings(u)
+	if u.kind == "snapmine_set": # hides or not as its claws are ready
+		u.wet = true
 	if not u.stays:
 		u.pace = speed_of(u)
 	if u.armed:
-		if u.reach.size() != u.d.w.size():
-			u.reach.resize(u.d.w.size())
 		for i in u.reach.size():
 			u.reach[i] = reach_of(u, u.d.w[i])
 
@@ -452,7 +562,7 @@ func _clings(u: Unit) -> void:
 	u.m_speed = 1.0
 	u.m_attack = 1.0
 	u.m_armor = 0.0
-	u.cloaked = u.d.get("cloaked", false) or (u.team == 1 and mutator == "cloaked" and not u.structure)
+	u.cloaked = u.d.get("cloaked", false) and not (u.kind == "snapmine_set" and u.cds[0] > 0.0 and not players[u.owner].up("quick_mines")) or (u.team == 1 and mutator == "cloaked" and not u.structure)
 	if u.kind == "wolf" and players[u.owner].up("wolf_rage"):
 		u.m_attack *= 1.4
 	elif u.kind == "glaive_fern" and players[u.owner].up("fern_glaives"):
@@ -461,15 +571,11 @@ func _clings(u: Unit) -> void:
 		return
 	for name: String in u.buffs.keys():
 		var b: Dictionary = u.buffs[name]
-		if b.until <= tick:
+		if b.until <= tick or not _holds(u, name, b):
 			u.buffs.erase(name)
-			if name == "barrier" or name == "dewfall" or name == "saved":
-				u.extra = 0.0
-			elif name == "control":
-				u.owner = b.v
-				u.team = players[u.owner].team
-				u.orders.clear()
-				u.tgt = 0
+			_buff_over(u, name, b, b.until > tick)
+			if u.hp <= 0.0:
+				return
 			continue
 		match name:
 			"stun", "stasis", "jam", "egg":
@@ -477,6 +583,7 @@ func _clings(u: Unit) -> void:
 				u.rooted = true
 			"fungus_hold":
 				u.rooted = true
+				hurt(u, b.v * DT, unit(b.by))
 			"lift":
 				u.stunned = true
 				u.lifted = true
@@ -503,9 +610,9 @@ func _clings(u: Unit) -> void:
 			"fear":
 				u.disarmed = true
 			"plague":
-				hurt(u, b.v * DT)
-			"melt":
-				hurt(u, b.v * DT)
+				hurt(u, b.v * DT, unit(b.by))
+			"melt": # never the end of a house
+				u.hp = maxf(1.0, u.hp - b.v * DT)
 			"heal":
 				u.hp = minf(u.hp_max, u.hp + b.v * DT)
 			"stop_work":

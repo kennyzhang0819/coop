@@ -28,7 +28,8 @@ var units: Array[Unit] = []
 var by_id := {}
 var next_id := 1
 var players: Array = []
-var events: Array = [] # of this tick, for the view
+var events: Array = [] # of this tick and of the commands before it, for the view
+var _told := 0 # how many of them were there when the last tick ended
 var zones: Array = []
 var shots: Array = []
 var difficulty := "normal"
@@ -41,7 +42,7 @@ var _bw := 0
 var _bh := 0
 var _cells := 0 # buckets of one team
 var _doers: Array[Unit] = [] # units without the resources, in the same order
-var _nodes: Array[Unit] = [] # the resources
+var _nodes: Array[Unit] = [] # the resources, and what is neutral
 var _houses: Array[Unit] = [] # the buildings
 var _who: Array[Unit] = [] # per slot
 var _free: Array[int] = []
@@ -49,7 +50,7 @@ var _head := PackedInt32Array() # per bucket, first ours and then theirs: the fi
 var _next := PackedInt32Array() # per slot: the next one in its bucket
 var _px := PackedVector2Array()
 var _rad := PackedFloat32Array()
-var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 0 none now
+var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 4 a building, 0 none now
 var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
 var _pen := PackedFloat32Array()
 var _heft := PackedFloat32Array()
@@ -201,13 +202,14 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.id = next_id
 	next_id += 1
 	u.owner = owner
-	u.team = players[owner].team if owner < players.size() else 1
+	u.team = players[owner].team if owner < players.size() else 2 # 2: neutral, nobody's foe
 	u.pos = at
 	u.was = at
 	u.home = at
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
 	_wear(u, kind)
+	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
 	if u.team == 1 and not u.d.has("resource"):
 		u.hp_max *= diff.get("hp", 1.0)
@@ -223,7 +225,7 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.amount = int(u.d.get("amount", 0))
 	units.append(u)
 	by_id[u.id] = u
-	if u.d.has("resource"):
+	if u.d.has("resource") or u.team > 1:
 		_nodes.append(u)
 	else:
 		_doers.append(u)
@@ -244,6 +246,15 @@ func _wear(u: Unit, kind: String) -> void:
 	u.r = u.d.r
 	u.cds.resize(maxi(u.cds.size(), u.d.w.size()))
 	u.cloaked = u.d.get("cloaked", false)
+	_facts(u)
+	u.wake = 0
+	u.coast = 0
+	if u.slot >= 0:
+		_enlist(u)
+
+
+## Copies what is asked every tick out of a unit's data. Whoever changes `u.d` calls it.
+func _facts(u: Unit) -> void:
 	u.wet = true
 	u.armed = u.d.armed
 	u.worker = u.d.has("worker")
@@ -254,24 +265,32 @@ func _wear(u: Unit, kind: String) -> void:
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
-	u.each_tick = u.structure or u.d.has("heal") or u.d.has("charge_up")
+	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
+	u.each_tick = u.structure or u.helps
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
+	u.reach.resize(u.d.w.size())
+	for i in u.reach.size():
+		u.reach[i] = u.d.w[i].r
 	u.w_ground = -1
 	u.w_air = -1
+	u.w_house = -1
+	u.bomb = false
+	u.keeps = false
 	for i in range(u.d.w.size() - 1, -1, -1):
-		if "g" in u.d.w[i].t: u.w_ground = i
-		if "a" in u.d.w[i].t: u.w_air = i
-	u.aims = 0
-	for w: Dictionary in u.d.w:
-		u.aims |= (1 if "g" in w.t else 0) | (2 if "a" in w.t and not w.has("suicide") else 0)
+		var w: Dictionary = u.d.w[i]
+		if "g" in w.t:
+			u.w_ground = i
+			if not w.has("units"):
+				u.w_house = i
+		if "a" in w.t:
+			u.w_air = i
+		u.bomb = u.bomb or w.has("suicide")
+		u.keeps = u.keeps or w.has("keep")
+	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
 	u.pen = 0.0
 	if not u.armed:
 		u.pen = 30.0 if u.structure else (12.0 if not u.d.has("heal") and u.d.abilities.is_empty() else 0.0)
-	u.wake = 0
-	u.coast = 0
-	if u.slot < _who.size() and _who[u.slot] == u:
-		_enlist(u)
 
 
 func max_hp(u: Unit) -> float:
@@ -295,7 +314,7 @@ func _bucket(p: Vector2) -> int:
 
 ## Gives a new unit its slot and its place in the buckets.
 func _put(u: Unit) -> void:
-	if u.d.has("resource"):
+	if u.slot >= 0 or u.d.has("resource") or u.team > 1:
 		return
 	if _free.is_empty():
 		u.slot = _who.size()
@@ -351,7 +370,7 @@ func _enlist(u: Unit) -> void:
 		elif not u.lifted and not u.ghost and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
 		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and not u.buffs.has("stasis"):
-			m = 3 if u.tall else (2 if u.air or u.lifted else 1)
+			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
@@ -532,7 +551,7 @@ func _detect() -> void:
 			continue
 		for o in near(u.pos, 14.0, 1 - u.team):
 			var reach: float = o.d.get("detector", 0.0)
-			if reach > 0.0 and o.built >= 1.0 and not o.stunned and o.pos.distance_to(u.pos) <= reach + u.r:
+			if reach > 0.0 and o.built >= 1.0 and not o.stunned and o.powered and not o.mirage and o.pos.distance_to(u.pos) <= reach + u.r:
 				u.seen = true
 				break
 		if not u.seen:
@@ -567,7 +586,7 @@ func _grounds() -> void:
 	for u in _doers:
 		if u.built < 1.0:
 			continue
-		if u.d.has("power"):
+		if u.d.has("power") and not u.mirage:
 			fields.append([u.pos, float(u.d.power), u.owner])
 		if u.d.has("creepr"):
 			moss.append([u.pos, minf(u.d.creepr, u.r + 1.0 + (tick - u.born) * DT * 0.35)])

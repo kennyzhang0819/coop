@@ -30,8 +30,10 @@ func speed_of(u: Unit) -> float:
 			if p.up("quill_speed"): s *= 1.25
 		"puffer":
 			if p.up("puffer_roll"): s *= 1.18
-		"blowfly", "gazer":
-			if p.up("fly_speed"): s *= 2.0
+		"blowfly":
+			if p.up("fly_speed"): s *= 2.92
+		"gazer":
+			if p.up("fly_speed"): s *= 1.8
 		"chopper":
 			if p.up("fast_rotors"): s *= 1.36
 		"thornblade":
@@ -110,6 +112,8 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		dir = (dir * 0.6 + _round[s]).normalized()
 		least = 2
 	var turn := _until_turn(u)
+	if u.worker and not last: # cuts corners as close as it can, for income's sake
+		turn = 1
 	if far < 0.05 and brake > 0.0: # at the end of a way that does not lead all the way
 		u.moving = false
 		u.coast = 0
@@ -205,7 +209,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 		n = route.size() / 2
 		from = mini(1, n - 1)
 	var path := PackedVector2Array()
-	var part := 0.0 if u.worker else fposmod(u.id * 0.618034, 1.0)
+	var part := fposmod(u.id * 0.618034, 1.0) if goal != dest else 0.0 # only a group spreads out
 	for i in range(maxi(from, 0), n):
 		path.append(route[i * 2] + route[i * 2 + 1] * part)
 	if n > 0:
@@ -230,7 +234,7 @@ func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
 		return _routes[key]
 	_effort -= 40 + int(from.distance_to(goal) * SEARCH)
 	var a := Vector2i(near_free(from).floor())
-	var b := Vector2i(near_free(goal, 20).floor())
+	var b := _beside(goal, from)
 	var raw := _search(a, b)
 	var pts := PackedVector2Array()
 	var n := raw.size()
@@ -271,6 +275,26 @@ func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
 		before = room
 	_routes[key] = out
 	return out
+
+
+## The free cell at a place, or beside what stands there on the side one comes from.
+func _beside(goal: Vector2, from: Vector2) -> Vector2i:
+	var c := Vector2i(goal.floor())
+	if free_at(goal):
+		return c
+	for ring in range(1, 20):
+		var best := c
+		var low := INF
+		for y in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1, 1 if absi(y) == ring else ring * 2):
+				var q := Vector2(c.x + x + 0.5, c.y + y + 0.5)
+				var d := q.distance_to(from) + q.distance_to(goal)
+				if d < low and free_at(q):
+					low = d
+					best = c + Vector2i(x, y)
+		if best != c:
+			return best
+	return c
 
 
 ## From cell to cell. It is looked for from the goal, since a goal walled in is found out at once that way; the other way

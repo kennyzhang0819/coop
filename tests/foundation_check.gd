@@ -65,14 +65,14 @@ func _init() -> void:
 	w = game("trains", ["marshal", "gardener"])
 	var us: Array = []
 	for i in 8:
-		us.append(w.spawn("archer", 0, Vector2(30 + i % 4, 74 + i / 4)))
-	var foe := w.spawn("brute", 2, Vector2(33, 68))
+		us.append(w.spawn("archer", 0, Vector2(30 + i % 4, 34 - i / 4)))
+	var foe := w.spawn("brute", 2, Vector2(33, 40))
 	run(w, 12)
 	ok(foe.hp <= 0.0, "archers kill what comes near")
 	us = us.filter(func(u: RefCounted) -> bool: return u.hp > 0.0)
-	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "move", "p": Vector2(70, 57)}})
+	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "move", "p": Vector2(70, 51)}})
 	run(w, 25)
-	ok(not us.is_empty() and us.all(func(u: RefCounted) -> bool: return u.pos.distance_to(Vector2(70, 57)) < 5.0), "and find their way down the ramp")
+	ok(not us.is_empty() and us.all(func(u: RefCounted) -> bool: return u.pos.distance_to(Vector2(70, 51)) < 5.0), "and find their way down the ramp")
 
 	# every unit fights both kinds of target without a script error
 	w = game("bell", ["shepherd", "gardener"])
