@@ -12,6 +12,7 @@ const RAILS := 0.35 # how high their heads lie
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
@@ -363,6 +364,8 @@ func _dress(node: Node, owner: int) -> void:
 
 
 func _resource(u: RefCounted) -> Node3D:
+	if dresser != null:
+		return dresser.resource(u.d.resource == "ore", u.id, u.pos)
 	var Props: GDScript = load("res://view/props3d.gd")
 	var ore: bool = u.d.resource == "ore"
 	var id := "%s%d" % [u.kind, u.id % 4]
