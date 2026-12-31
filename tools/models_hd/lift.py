@@ -1,4 +1,4 @@
-"""python3.13 tools/models_hd/lift.py <name> ...: an experiment. Takes a unit of tools/models/ as it is, shapes, bones and
+"""python3.13 tools/models_hd/lift.py <name> ..., then pack.gd on art3d/units_hd/lifted: an experiment. Takes a unit of tools/models/ as it is, shapes, bones and
 clips, and gives it this kit's surface: uv, normal map, soft shade, wear, dirt. Nothing is modelled anew. The ramp a part was
 painted with says what it is made of."""
 import importlib
