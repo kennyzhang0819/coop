@@ -6,8 +6,8 @@ from plants_kit import *
 from shapes import *
 
 DROP = V(0.26, 0, 0.92)
-SIZE = 0.40
-WREATH = 0.60
+SIZE = 0.48
+WREATH = 0.64
 TILT = norm(V(0.42, 0, 1.0))         # what the wreath turns about
 THORNS = 9
 CYAN = "#39c8ee"
@@ -34,14 +34,14 @@ def crescent():
     def bone(v):
         w = smooth((v[:, 0] - 0.12) / 0.4) * (np.abs(v[:, 1]) > 0.2)
         return {"frame": 1 - w, "claw.L": w * (v[:, 1] > 0), "claw.R": w * (v[:, 1] <= 0)}
-    return grown(l, 3600, 0.03, 0.010, bark("#6b4529", "#20110c", "#c0935c", moss=0.6)).on(bone).set(name="crescent", dens=0.75, reach=0.06)
+    return grown(l, 3600, 0.03, 0.010, bark("#53351f", "#1a0d09", "#93683e", moss=0.35)).on(bone).set(name="crescent", dens=0.75, reach=0.06)
 
 
 def spikes():
     out = []
     for q, s in ((1, "L"), (-1, "R")):
         out.append(thorn([(1.04, q * 0.36, 0.92), (1.20, q * 0.20, 0.92), (1.42, q * 0.10, 0.93)], 0.052, base=0.15).on(f"claw.{s}"))
-        for x, y, d, r in ((0.72, 0.76, (0.16, 0.22, 0.05), 0.045), (0.20, 0.94, (-0.10, 0.24, 0.08), 0.050), (-0.34, 0.72, (-0.24, 0.20, 0.10), 0.055)):
+        for x, y, d, r in ((0.40, 0.94, (-0.10, 0.24, 0.08), 0.050), (-0.34, 0.72, (-0.24, 0.20, 0.10), 0.055)):
             a = V(x, q * y, 0.98)
             d = V(d[0], q * d[1], d[2])
             out.append(thorn([a - d * 0.4, a + d * 0.55, a + d * 1.25 + (-0.03, 0, 0.03)], r, base=0.2).on(f"claw.{s}" if x > 0.3 else "frame"))
@@ -57,9 +57,9 @@ def dew(c):
     a = np.arctan2(n[:, 1], n[:, 0])
     z = n[:, 2]
     swirl = noise(np.column_stack([np.cos(a + 2.2 * z) * 0.5, np.sin(a + 2.2 * z) * 0.5, z * 0.6]), 0.34, 3, 21)
-    k = 0.5 - 0.42 * z + 0.55 * (swirl - 0.5)
-    col = mix(np.tile(rgb("#0b2f78"), (c.n, 1)), np.tile(rgb("#1579c8"), (c.n, 1)), step(0.05, 0.45, k))
-    col = mix(col, np.tile(rgb("#46d2ee"), (c.n, 1)), step(0.42, 0.72, k))
+    k = 0.60 - 0.34 * z + 0.60 * (swirl - 0.5)
+    col = mix(np.tile(rgb("#0f4aa0"), (c.n, 1)), np.tile(rgb("#1c93dc"), (c.n, 1)), step(0.05, 0.45, k))
+    col = mix(col, np.tile(rgb("#5fdcf4"), (c.n, 1)), step(0.42, 0.72, k))
     col = mix(col, np.tile(rgb("#d2fbff"), (c.n, 1)), step(0.72, 0.98, k))
     # the caustic: a bright arc low down, and thin lines of light
     arc = np.exp(-((z + 0.12 + 0.10 * np.sin(2 * a)) / 0.05) ** 2)
@@ -68,7 +68,7 @@ def dew(c):
     # the flame seen through the top: a star of three petals
     d = np.arccos(np.clip(n @ norm(V(0.38, 0, 1)), -1, 1))
     f = np.cos(3 * np.arctan2(n[:, 1], n[:, 0] - 0.36))
-    k = step(0.30, 0.06, d - 0.16 * f)
+    k = step(0.36, 0.08, d - 0.18 * f)
     col = mix(col, np.tile(rgb("#7fe9f5"), (c.n, 1)), step(0.62, 0.22, d) * 0.55)
     col = mix(col, np.tile(rgb("#ffe89a"), (c.n, 1)), k)
     s = plain(c, col, 0.08, 0.0, 0.0, edgy=0.0, dirt=0.0)
@@ -79,7 +79,7 @@ def dew(c):
 def drop():
     prof = [(-SIZE * 1.0 * math.cos(a), SIZE * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
     p = lathe(prof, 20, 64, dew, bevel=0, axis="z").move(*DROP).on("drop").set(name="drop", dens=1.3, soft=80, alone=True)
-    small = [ball(r, 7, 24, light("#8ff2ff", "#1fa8dc", 0.8)).move(*(DROP + V(*d))).on(f"bead{i}").set(alone=True) for i, (d, r) in enumerate((((0.46, 0.16, 0.18), 0.055), ((0.30, -0.36, 0.30), 0.040), ((0.56, -0.08, -0.12), 0.034)))]
+    small = [ball(r, 7, 24, light("#8ff2ff", "#1fa8dc", 0.8)).move(*(DROP + V(*d))).on(f"bead{i}").set(alone=True) for i, (d, r) in enumerate((((0.52, 0.18, 0.20), 0.055), ((0.34, -0.41, 0.34), 0.040), ((0.62, -0.08, -0.12), 0.034)))]
     return [p] + small
 
 

@@ -255,6 +255,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if tick - u.fire_tick < 12:
 		clip = "attack"
+	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
+		clip = "charge"
 	var facts: Dictionary = (Hd.facts if hd and Hd.has(u.d.art) else _facts).get(u.d.art, {})
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
@@ -268,6 +270,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
 				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+			elif clip == "charge":
+				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick

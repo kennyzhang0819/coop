@@ -474,7 +474,8 @@ def seed(axis, wide, deep, front=(1, 0, 0), slit=(0.0, 0.0), lip=0.012, heat=1.0
 def cushion(at, r, h, n=60, rim=13, leaf_=0.17, skin=None, skins=None, seed_=1, tilt=(0, 0, 1), lo=(14, 5)):
     """A tier of foliage as gardeners cut it: a dome shingled with leaves (baked), and a ring of real ones for its outline."""
     rng = np.random.default_rng(seed_)
-    skins = skins or [leafy(), leafy("#3d8f49", "#1a4a38"), leafy("#256a40", "#10352e")]
+    calm = dict(rim=0.12, rough=0.62)
+    skins = skins or [leafy("#357d45", "#1a4a38", "#68a552", **calm), leafy("#419050", "#1f5540", "#74b25a", **calm), leafy("#2b6e42", "#143f33", "#5b9a50", **calm)]
     up = norm(np.asarray(tilt, float))
     X = norm(np.cross(up, V(0.1, 1, 0)))
     Y = np.cross(up, X)
