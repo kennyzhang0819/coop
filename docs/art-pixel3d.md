@@ -59,7 +59,7 @@ At 1600x900, shadows included. Software rendering: **no frame rate was measured 
 | --- | --- | --- | --- |
 | 200 units fighting | 38 to 42 draws, 0.12 to 0.21 million triangles | 1330 draws, 1.3 million | 1296 draws, 1.3 million |
 | a base | 41 draws | 270 | 297 |
-| placing 200 units, headless | 3 to 4 ms a frame | 2 to 3 | 2 to 3 |
+| placing 200 units, headless | 2 to 4 ms a frame | 2 to 3 | 2 to 3 |
 
 A needs native resolution and 4x MSAA and holds two textures of 4096x3240, 106 MB together; its ground shader does most of the work and is what to measure first. The atlas could drop its unused frames, or be packed by mission.
 
@@ -77,6 +77,6 @@ Panning, two frames of plain ground laid on each other differ by 0.0 levels in B
 
 ## To make the whole game so
 
-All sprites exist. Missing: a second view (from behind) for the kinds that matter, which is the only real answer to facing and roughly doubles the frames of each; aims for more shooters; zones, buffs and beams of abilities as pixel effects (now only events and shots are drawn); bridges and mission objects; a HUD in the same texel; selection. The scene has its own bare board (`base.gd`), not the sandbox's, so it has neither its controls nor its HUD; the way in is to give `board3d.gd` look A's land and sprites in place of its own.
+All sprites exist. Missing: a second view (from behind) for the kinds that matter, which is the only real answer to facing and roughly doubles the frames of each; aims for more shooters; zones, buffs and beams of abilities as pixel effects (now only events and shots are drawn); bridges and mission objects; a HUD in the same texel; selection. The sim runs through `view/clock.gd` as in the sandbox. To compare speed: `stress=200 seconds=30` with `look=a`, `b` and `c`; in B go by the frame time, as its CPU and GPU lines are those of the empty main picture. The scene has its own bare board (`base.gd`), not the sandbox's, so it has neither its controls nor its HUD; the way in is to give `board3d.gd` look A's land and sprites in place of its own.
 
 `tests/pixel3d_check.gd` checks pictures, clips, heights and a battle in all three looks. `tools/pixel3d/shot.gd` takes pictures and clips.

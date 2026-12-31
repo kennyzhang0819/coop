@@ -12,6 +12,8 @@ const MOODS := { # the light of look A
 	"bell": {"sun": Color("ffe0a6"), "power": 1.15, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7566a4"), "ambient_power": 0.72, "warm": Vector3(1.04, 1.0, 0.95)},
 }
 
+static var small := RID() # look B's picture, while it shows
+
 var look := "a"
 var pixel: Node3D # all of look A
 var pixel_land: PixelLand
@@ -26,6 +28,7 @@ var _help := Label.new()
 
 func _ready() -> void:
 	cam_c = cam
+	clock.heard = heard
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("look="):
 			look = a.substr(5)
@@ -73,6 +76,7 @@ func show_look(l: String) -> void:
 		cam_a.nearest()
 	cam.look_at_place(at)
 	cells.use(l == "b", self)
+	small = cells.port.get_viewport_rid() if l == "b" else RID()
 	if l == "a":
 		_sharp()
 	else:
@@ -179,27 +183,30 @@ func blur() -> void:
 	cam_a.attributes = a
 
 
+## Called after every tick.
+func heard() -> void:
+	if look == "a" and sprites != null:
+		sprites.hear(world)
+
+
+## What is drawn, in look B into its small picture.
+static func draws(v: RID) -> int:
+	return super(small if small.is_valid() else v)
+
+
 func _process(delta: float) -> void:
-	due = minf(due + delta, 0.25)
-	var t0 := Time.get_ticks_usec()
-	var ticks := 0
-	while due >= World.DT:
-		due -= World.DT
-		world.step()
-		if look == "a":
-			sprites.hear(world)
-		ticks += 1
+	var ticks := clock.advance(delta)
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
-	draw(due / World.DT, delta)
+	draw(clock.part(), delta)
 	if stress != null:
-		stress.note(delta, (t1 - t0) / 1000.0, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
+		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:
-		var v: RID = cells.port.get_viewport_rid() if look == "b" else get_viewport().get_viewport_rid()
+		var v := get_viewport().get_viewport_rid()
 		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), draws(v), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
 
 

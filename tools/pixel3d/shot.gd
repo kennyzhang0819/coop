@@ -20,6 +20,7 @@ func _init() -> void:
 		print("  land %d triangles, %d props" % [board.pixel_land.tris, board.pixel_land.props])
 	board._help.visible = false
 	board.set_process(false)
+	board.clock.take(null) # ticks are ours
 	board.set_process_unhandled_input(false)
 	board.cam_a.set_process(false)
 	board.cam_c.set_process(false)

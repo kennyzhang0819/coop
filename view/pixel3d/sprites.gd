@@ -207,7 +207,7 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		return
 	var o: Dictionary = by_id.get(u.id, {})
 	if o.is_empty():
-		o = {"left": cos(u.face) < 0.0, "gone": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "pack": false, "hp": u.hp, "ouch": -99.0}
+		o = {"left": cos(u.face) < 0.0, "gone": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "pack": false, "hp": u.hp, "ouch": -99.0, "cd": INF, "ready": 0.0}
 		_wear(o, u)
 		by_id[u.id] = o
 	if o.kind != u.kind: # folds out or up
@@ -282,7 +282,10 @@ func _frame(u: RefCounted, o: Dictionary, now: float) -> Array:
 		var hit: Array = a.hit[turn]
 		var wind: Array = a.wind[turn]
 		var loop: Array = a.loop[turn]
-		var wait: float = u.cds[0] * 20.0 if u.cds.size() > 0 else 0.0
+		if not u.cds.is_empty() and u.cds[0] != o.cd: # it falls by several ticks at once: whoever waits sleeps
+			o.cd = u.cds[0]
+			o.ready = floorf(now) + u.cds[0] * 20.0 / maxf(0.1, u.m_attack)
+		var wait: float = o.ready - now
 		if since < 10.0 and not loop.is_empty():
 			return fs[loop[0] + int(now / 2.0) % loop[1]]
 		if not hit.is_empty() and since < hit[1] * 1.8:

@@ -35,6 +35,7 @@ func _init() -> void:
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
+	board.clock.take(null) # ticks are ours
 	for name: String in ["trains", "nights", "bell"]:
 		if board.name_of != name:
 			board.open(name)
@@ -100,7 +101,7 @@ func frames(board: Board) -> void:
 		if Defs.UNITS[k].has("resource"):
 			continue
 		w._wear(u, k)
-		var o := {"left": false, "gone": 0.0, "set": -99.0, "pack": false}
+		var o := {"left": false, "gone": 0.0, "set": -99.0, "pack": false, "cd": INF, "ready": 0.0}
 		board.sprites._wear(o, u)
 		for way in 8:
 			u.face = way * TAU / 8.0
@@ -121,6 +122,7 @@ func frames(board: Board) -> void:
 
 
 func battle(board: Board) -> void:
+	var clips := {}
 	var stress := Board.Stress.new(board, 200)
 	board.add_child(stress)
 	var took := 0
@@ -133,10 +135,19 @@ func battle(board: Board) -> void:
 		board.draw(0.5, 0.05)
 		took += Time.get_ticks_usec() - t
 		most = maxi(most, board.sprites.count)
+		for u: RefCounted in board.world.units:
+			if u.kind in ["archer", "thornblade", "wolf"] and board.sprites.by_id.has(u.id):
+				var o: Dictionary = board.sprites.by_id[u.id]
+				var at: int = o.frames.find(board.sprites._frame(u, o, board.world.tick + 0.5))
+				for c: String in ["idle", "walk", "wind", "hit"]:
+					for q: Array in o.clips[c]:
+						if not q.is_empty() and at >= q[0] and at < q[0] + q[1]:
+							clips[c] = true
 		fx = maxi(fx, board.sprites._fx.size())
 		if i % 20 == 0:
 			stress.fill()
 	ok(most > 250 and fx > 5, "200 fight in sprites: %d drawn, %d effects at once, %.1f ms a frame to place them" % [most, fx, took / 160000.0])
+	ok(clips.size() == 4, "their clips follow the fight %s" % [clips.keys()])
 	for l: String in ["b", "c", "a", "b", "a"]:
 		board.show_look(l)
 		for i in 6:
