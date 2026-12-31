@@ -15,6 +15,7 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	var scene: Node = load("res://scenes/art_map.tscn").instantiate()
+	scene.Kit.at_once = true # what is shown unpacked on a first start is not what it is held to
 	root.add_child(scene)
 	await process_frame
 	var only := ""
