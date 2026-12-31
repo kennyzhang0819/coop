@@ -173,4 +173,57 @@ def bell():  # the abbey's, fallen
     return p
 
 
-bake("yard", [lantern(), lantern_low(), planks(), pier(), boat(), fence(), rails(), cart(), brazier(), bell()], 2048 if not kit.QUICK else 2048)
+# --- what lies where one walks: nothing over 0.32 m ---
+
+def stump_low():
+    p, r = Piece("stump_low"), random.Random(11)
+    p.lathe([(0.46, -0.1), (0.38, 0.05), (0.33, 0.18), (0.34, 0.25), (0.27, 0.27), (0.0, 0.25)], (0, 0, 0), "wood", 11, scale=(1, 0.88))
+    for i in range(6):
+        a = i * 1.05 + r.random() * 0.4
+        p.rod((math.cos(a) * 0.28, math.sin(a) * 0.25, 0.10), (math.cos(a) * r.uniform(0.6, 0.85), math.sin(a) * r.uniform(0.55, 0.75), -0.06), 0.11, "wood", 6, 0.04)
+    for i in range(5):
+        a = r.random() * 6.28
+        p.box((0.16, 0.06, 0.03), (math.cos(a) * 0.8, math.sin(a) * 0.7, 0), "wood", (r.uniform(-15, 15), 0, r.random() * 360), 0.01)
+    return p
+
+
+def sheaves():
+    p, r = Piece("sheaves"), random.Random(12)
+    for x, y, t in ((-0.35, 0.18, 8), (0.42, -0.2, -24), (0.05, -0.62, 3)):
+        c, s = math.cos(math.radians(t)), math.sin(math.radians(t))
+        for i in range(16):
+            a, d = r.random() * 6.28, 0.11 * r.random() ** 0.5
+            u, v = math.cos(a) * d, 0.13 + math.sin(a) * d
+            k = r.uniform(0.75, 1.0)
+            w = r.uniform(1.0, 1.7)
+            p.rod((x - c * 0.62 * k - s * u, y - s * 0.62 * k + c * u, v), (x + c * 0.70 * k - s * u * w, y + s * 0.70 * k + c * u * w, max(0.02, 0.10 + (v - 0.10) * w)), 0.028, "bone", 4, 0.012)
+        p.rod((x - c * 0.04, y - s * 0.04, 0.13), (x + c * 0.04, y + s * 0.04, 0.13), 0.135, "wood", 9)
+    return p
+
+
+def sunk_cart():
+    p, r = Piece("sunk_cart"), random.Random(13)
+    for i in range(5):
+        p.box((1.7 - 0.12 * i, 0.20, 0.05), (0, -0.44 + i * 0.22, 0.06 + 0.03 * i), "wood", (3, 5, r.uniform(-2, 2)), 0.01)
+    p.box((1.8, 0.05, 0.2), (0, 0.56, 0.05), "wood", (0, 5, 0), 0.01)
+    p.rod((-0.8, 0.3, 0.08), (-2.0, 0.5, 0.02), 0.045, "wood", 6)
+    p.lathe([(0.46, -0.03), (0.46, 0.05), (0.38, 0.05), (0.38, -0.03), (0.46, -0.03)], (0.55, -0.98, 0.08), "wood", 16, (7, 4, 0), caps=False)
+    p.lathe([(0.08, -0.06), (0.08, 0.1)], (0.55, -0.98, 0.08), "iron", 8, (7, 4, 0))
+    for i in range(8):
+        a = i * 0.7854
+        if i != 3:
+            p.rod((0.55, -0.98, 0.1), (0.55 + math.cos(a) * 0.4, -0.98 + math.sin(a) * 0.4, 0.09), 0.025, "wood", 5)
+    return p
+
+
+def firewood():
+    p, r = Piece("firewood"), random.Random(14)
+    for row, n in ((0, 5), (1, 3)):
+        for i in range(n):
+            y = (i - (n - 1) / 2) * 0.17
+            p.rod((-0.42 + r.uniform(-0.06, 0.06), y, 0.075 + row * 0.135), (0.42 + r.uniform(-0.06, 0.06), y + r.uniform(-0.03, 0.03), 0.075 + row * 0.135), 0.078, "wood", 7)
+    p.rod((0.6, -0.5, 0.05), (1.1, -0.2, 0.06), 0.07, "wood", 7)
+    return p
+
+
+bake("yard", [stump_low(), sheaves(), sunk_cart(), firewood(), lantern(), lantern_low(), planks(), pier(), boat(), fence(), rails(), cart(), brazier(), bell()], 2048 if not kit.QUICK else 2048)
