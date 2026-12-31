@@ -257,6 +257,6 @@ func _kinds(kinds: Array, y: float) -> void:
 func _labels() -> void:
 	var cam: Camera3D = board.cam
 	for l: Dictionary in board.stage.labels:
-		var at := Vector3(l.p.x, board.ground.height_at(l.p) + 0.3, l.p.y)
+		var at := Vector3(l.p.x, board.ground.height_at(board.stage.mid if l.head else l.p) + 0.3, l.p.y)
 		if not cam.is_position_behind(at):
 			Kit.loud(_face, cam.unproject_position(at), l.text, f(19 if l.head else 17), Kit.BRASS_LIT if l.head else Kit.TEXT, l.way)

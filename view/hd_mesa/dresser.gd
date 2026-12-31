@@ -3,6 +3,7 @@ extends "res://view/hd/dresser.gd"
 ## stands in it, stairs, and all pieces of a region in one mesh. Art: art3d/hd/mesa/, written by tools/hd_mesa/build.py.
 ## See docs/art-maps.md, The mesa.
 
+const Cache := preload("res://view/cache3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Strata := preload("res://view/hd_mesa/land.gd")

@@ -3,7 +3,7 @@ extends RefCounted
 ##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
 ## See docs/art-maps.md.
 
-const Cache := preload("res://view/cache3d.gd")
+const Kept := preload("res://view/cache3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Land := preload("res://view/hd/land.gd")
 const Builder := preload("res://view/hd/builder.gd")
@@ -41,8 +41,13 @@ static func read(path: String) -> Dictionary:
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
 static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
-	var own: String = read(DIR + "themes/%s.json" % read(DIR + name + ".json").theme).get("dresser", "res://view/hd/dresser.gd")
-	return (load(own) as GDScript).new(m, name, old, say)
+	var theme_name: String = read(DIR + name + ".json").theme
+	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
+	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd/dresser.gd")
+	Kit.begin(theme_name, words)
+	var d: RefCounted = (load(own) as GDScript).new(m, name, old, say)
+	Kit.end()
+	return d
 
 
 ## `say(what, share done)` is told how far it is, for a loading picture.
@@ -107,13 +112,13 @@ func _steps() -> void:
 	land = Land.new(ground, solid, look, theme)
 	builder = Builder.new(land, theme, int(look.seed))
 	var fresh := [false]
-	var kept := Cache.keep("hd", built_from(solid.key), func() -> Dictionary:
+	var kept := Kept.keep("hd", built_from(solid.key), func() -> Dictionary:
 		fresh[0] = true
 		_build()
-		return {"land": Cache.state(land), "builder": Cache.state(builder, ["theme"])})
+		return {"land": Kept.state(land), "builder": Kept.state(builder, ["theme"])})
 	if not fresh[0]:
-		Cache.restore(land, kept.land)
-		Cache.restore(builder, kept.builder)
+		Kept.restore(land, kept.land)
+		Kept.restore(builder, kept.builder)
 	t = _note("build", t)
 	land.build_hd()
 	node.add_child(land.node)
@@ -138,7 +143,7 @@ func _steps() -> void:
 func built_from(key: String, own: Array[String] = []) -> Array:
 	var out: Array = [key, ground.key, map, look, theme, Kit.smooth, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
 	for dir: String in ["res://view/hd/"] + own:
-		out.append_array(Cache.files(dir, [".gd"]))
+		out.append_array(Kept.files(dir, [".gd"]))
 	for name: String in Kit.sets_of(var_to_str([theme, look])):
 		out.append(Kit.DIR + name + ".glb")
 	return out

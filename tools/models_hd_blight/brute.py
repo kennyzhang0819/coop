@@ -20,7 +20,7 @@ NECK = V(0.4, 0.02, 1.5)
 
 CORD = timber("#3b2a1f")
 BURST = [(-0.12, 0.08, 1.93), (-0.36, 0.1, 1.76), (-0.52, 0.05, 1.45), (-0.5, 0.0, 1.2)]   # the wound down his back
-WOUNDS = [((0.36, 0.3, 1.2), 0.1), ((0.2, 0.42, 0.52), 0.08), ((-0.42, -0.36, 1.32), 0.12)]
+WOUNDS = [((0.42, 0.02, 1.5), 0.09), (tuple(ELR + norm(WRR - ELR) * 0.15), 0.08), ((0.36, 0.3, 1.2), 0.1), ((0.2, 0.42, 0.52), 0.08), ((-0.42, -0.36, 1.32), 0.12)]
 SICK = [((-0.12, 0.08, 1.93), 0.3), ((-0.4, 0.1, 1.72), 0.34), ((-0.52, 0.05, 1.45), 0.32), ((0.2, 0.52, 1.12), 0.2)]
 SEAM_BELLY = [(0.2, -0.26, 0.88), (0.27, -0.1, 0.96), (0.3, 0.06, 1.04), (0.36, 0.1, 1.2), (0.42, 0.06, 1.36)]
 _d = norm(WRR - ELR)
@@ -108,7 +108,7 @@ def forearm():
     ring = [GRIP + BEAM * (0.02 + 0.05 * i) + (s * math.cos(a) + u * math.sin(a)) * 0.112 for i, a in enumerate(np.radians((110, 150, 200, 240)))]
     c.tube(ring, [0.055, 0.052, 0.046, 0.035], "hand.R", 0.02, fine=8)
     c.dent = lambda P: -0.02 * (noise(P, 0.17, 2, 51) - 0.5)
-    skin = hide(base="#717a48", seams=[SEAM_ELBOW], size=0.9)
+    skin = hide(base="#717a48", wounds=[(tuple(ELR - norm(WRR - ELR) * 0.16), 0.08)], seams=[SEAM_ELBOW], size=0.9)
 
     def rough(P, N):
         return 0.009 * (noise(P, 0.05, 3, 58) - 0.5) - 0.008 * step(0.9, 1.0, 1 - np.abs(2 * noise(P, 0.13, 2, 59, (1, 1, 1.8)) - 1)) * step(0.5, 0.75, noise(P, 0.35, 2, 60))
@@ -200,7 +200,7 @@ def head():
         dark = step(0.075, 0.035, np.linalg.norm((c.P - (0.77, 0, 1.59)) * (1, 0, 1), axis=1) + 0.7 * np.abs(np.abs(c.P[:, 1]) - 0.078))
         d["col"] = mix(d["col"], np.tile(rgb("#120c10"), (c.n, 1)), dark * 0.92)
         return d
-    skin = hide(base="#8a9458", pale="#b5b27e", seams=[cut], size=0.7, team=bare)
+    skin = hide(base="#8a9458", pale="#b5b27e", seams=[cut], size=0.7, team=bare, wounds=[((0.33, 0.02, 1.5), 0.075)])
     p = mould(c, 1500, 0.0085, skin, rough=rough, reach=0.03).on("head").set(name="head", dens=1.5)
     p.add(*lace(c, cut, 0.1, 0.05, 0.009, CORD), lo=False)
     out = [p]
@@ -236,7 +236,9 @@ def ink(col):
 
 
 def claws(c):
-    out = []
+    d = norm(WRR - ELR)
+    out = [spur([(0.28, 0.02, 1.54), (0.42, 0.02, 1.51), (0.52, 0.02, 1.52)], [0.055, 0.055, 0.035], bone(), (6, 2)).on("chest").set(name="neck bone", dens=0.6),        # both hidden till he is torn apart
+           spur([ELR - d * 0.05, ELR + d * 0.12, ELR + d * 0.24], [0.06, 0.055, 0.03], bone(), (6, 2)).on("arm.R").set(name="arm bone", dens=0.6)]
     pl = WRL + (0.11, -0.01, -0.075)
     for y, l in ((0.085, 0.9), (0.028, 1.05), (-0.035, 1.05), (-0.095, 0.9)):
         a = pl + (0.05, y, 0.0) + V(0.175, y * 0.4, -0.11) * l

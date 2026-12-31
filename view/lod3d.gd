@@ -21,17 +21,42 @@ static func mesh(m: Mesh, merge := 25.0, split := 60.0) -> Mesh:
 
 
 static func bare(m: ArrayMesh, merge := 25.0, split := 60.0) -> ArrayMesh:
+	var i := _plain(m)
+	if i == null:
+		return m
+	i.generate_lods(merge, split, [])
+	return _done(m, i)
+
+
+## null if there is nothing to work on without an index.
+static func _plain(m: ArrayMesh) -> ImporterMesh:
 	for s in m.get_surface_count():
 		if m.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES or m.surface_get_array_index_len(s) == 0:
-			return m # nothing to work on without an index
-	var i := ImporterMesh.from_mesh(m)
-	i.generate_lods(merge, split, [])
+			return null
+	return ImporterMesh.from_mesh(m)
+
+
+static func _done(m: ArrayMesh, i: ImporterMesh) -> ArrayMesh:
 	for s in m.get_surface_count():
 		before += m.surface_get_array_index_len(s) / 3
 		var k := i.get_surface_lod_count(s)
 		after += (i.get_surface_lod_indices(s, k - 1).size() if k > 0 else m.surface_get_array_index_len(s)) / 3
 	var out := i.get_mesh()
 	out.custom_aabb = m.custom_aabb
+	return out
+
+
+## bare() for every mesh of a Dictionary, on all cores. Meshes are read and made here: a worker that asks the renderer for
+## something while this waits for the worker would wait for ever.
+static func all(meshes: Dictionary) -> Dictionary:
+	var keys := meshes.keys()
+	var mid: Array = keys.map(func(k: Variant) -> ImporterMesh: return _plain(meshes[k]))
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(n: int) -> void:
+		if mid[n] != null:
+			mid[n].generate_lods(25.0, 60.0, []), keys.size(), -1, true, "coarser forms"))
+	var out := {}
+	for n in keys.size():
+		out[keys[n]] = meshes[keys[n]] if mid[n] == null else _done(meshes[keys[n]], mid[n])
 	return out
 
 

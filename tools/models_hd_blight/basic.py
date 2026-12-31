@@ -56,7 +56,15 @@ def body(k):
     c.both("tube", [HIP + (0, 0, 0.02), (0.03, 0.1, 0.36), KNEE], [0.068, 0.058, 0.043], "thigh.L", 0.03)
     c.both("ball", KNEE + (0.008, 0, 0), 0.044, "shin.L", 0.018)
     c.both("tube", [KNEE, (-0.01, 0.112, 0.18), ANKLE], [0.04, 0.047, 0.032], "shin.L", 0.02)
-    c.both("tube", [ANKLE + (-0.02, 0, -0.03), (0.04, 0.12, 0.036), (0.115, 0.125, 0.026)], [0.042, 0.042, 0.032], "foot.L", 0.02, flat=((0, 0, 1), 0.75))
+    c.both("tube", [KNEE + (0.030, 0, -0.02), (0.028, 0.110, 0.18), ANKLE + (0.022, 0, 0.02)], [0.016, 0.0135, 0.012], "shin.L", 0.008)            # shinbone, kneecap, calf
+    c.both("ball", KNEE + (0.036, 0, 0.004), (0.017, 0.024, 0.027), "shin.L", 0.01)
+    c.both("tube", [KNEE + (-0.03, 0, -0.01), (-0.045, 0.114, 0.195), ANKLE + (-0.022, 0, 0.03)], [0.02, 0.027, 0.011], "shin.L", 0.012)
+    c.both("ball", ANKLE + (0.0, 0.026, -0.008), 0.017, "foot.L", 0.008)
+    c.both("ball", ANKLE + (0.0, -0.026, -0.004), 0.017, "foot.L", 0.008)
+    c.both("ball", (-0.048, 0.115, 0.027), (0.030, 0.028, 0.027), "foot.L", 0.014)
+    c.both("tube", [ANKLE + (0.0, 0, -0.015), (0.03, 0.119, 0.047), (0.062, 0.122, 0.030)], [0.030, 0.027, 0.026], "foot.L", 0.016)
+    for y0, y1, x in ((0.103, 0.088, 0.118), (0.122, 0.124, 0.134), (0.139, 0.160, 0.112)):                  # toes long as fingers
+        c.both("tube", [(0.045, y0, 0.036), (0.085, (y0 + y1) / 2, 0.031), (x, y1, 0.018)], [0.0175, 0.0185, 0.0145], "foot.L", 0.008, fine=6)
     c.field(lambda P: P[:, 2] - 0.002, (-0.2, -0.3, -0.1), (0.25, 0.3, 0.002), None, 0.004, True)
     c.ball((-0.10, 0.0, 0.735), (0.045, 0.05, 0.085), None, 0.03, cut=True)       # where it broke out
     c.dent = lambda P: -0.012 * (noise(P, 0.08, 2, 50 + k) - 0.5)
@@ -68,10 +76,11 @@ def flesh(c, k):
     base, dark, pale = look["hide"]
     sick = [((-0.09, 0, 0.78), look["sick"]), ((-0.05, 0.06, 0.84), look["sick"] * 0.7)]
     wounds = [((0.09, -0.06, 0.66), 0.04), ((0.05, 0.15, 0.36), 0.035)] if k != 1 else [((0.02, -0.29, 0.62), 0.035)]
+    wounds = wounds + [((0.125, 0, 0.87), 0.03)]                                 # what shows once the head is off
     if look["stump"]:
         wounds.append((tuple((EL * 0.6 + WR * 0.4) * (1, -1, 1)), 0.05))
     rough = lambda P, N: 0.005 * (noise(P, 0.03, 3, 53 + k) - 0.5) - 0.005 * step(0.9, 1, 1 - np.abs(2 * noise(P, 0.07, 2, 56 + k) - 1)) * step(0.45, 0.7, noise(P, 0.2, 2, 60))
-    p = mould(c, 1700, 0.0068, hide(base, dark, pale, wounds=wounds, sick=sick, under=(0.03, 0.55), size=0.8, veins=0.4), rough=rough, reach=0.022, bind=0.018)
+    p = mould(c, 1700, 0.0068, hide(base, dark, pale, wounds=wounds, sick=sick, under=(0.03, 0.55), size=0.8, veins=0.4, fold=0.2), rough=rough, reach=0.022, bind=0.018)
     out = [p.set(name="flesh")]
     for q, s in ((1, "L"), (-1, "R")):
         m = V(1, q, 1)
@@ -88,8 +97,8 @@ def flesh(c, k):
             out.append(f.on(f"hand.{s}").set(name="finger"))
         f = spur([(palm + (-0.02, -0.025, 0)) * m, (palm + (0.03, -0.06, -0.015)) * m, (palm + (0.065, -0.055, -0.06)) * m], [0.017, 0.013, 0.002], _finger(base, dark), (4, 3), (18, 30))
         out.append(f.on(f"hand.{s}").set(name="thumb"))
-    for y in (0.105, 0.125, 0.145):
-        out += both(spur([(0.10, y, 0.026), (0.15, y * 1.02, 0.022), (0.175, y * 1.03, 0.004)], [0.017, 0.013, 0.003], _finger(base, dark), (4, 2), (12, 16)).on("foot.L").set(name="toe"))
+    for y, x in ((0.088, 0.118), (0.124, 0.134), (0.160, 0.112)):
+        out += both(spur([(x - 0.012, y, 0.020), (x + 0.022, y * 1.02, 0.021), (x + 0.045, y * 1.03, 0.003)], [0.0145, 0.0115, 0.002], _finger(base, dark), (4, 2), (12, 16)).on("foot.L").set(name="toe"))
     return out
 
 
@@ -177,15 +186,16 @@ def head(k):
         return s
     skin = hide(base, dark, pale, size=0.38, team=bare, rot=0.6)
     light = tuple(int(x * 255) for x in np.clip(rgb(base) * 1.25, 0, 1))
-    skin = hide("#%02x%02x%02x" % light, base, pale, size=0.38, team=bare, rot=0.6)
+    skin = hide("#%02x%02x%02x" % light, base, pale, size=0.7, team=bare, rot=0.6, fold=0.2, wounds=[((0.10, 0, 0.86), 0.028)])
     p = mould(c, 560, 0.0048, skin, rough=lambda P, N: 0.004 * (noise(P, 0.022, 3, 63) - 0.5), reach=0.016).on("head").set(name="head", dens=1.35)
     out = [p]
     if k != 1:
-        eye = ball(0.0145, 5, 14, ember("#ffb070", "#ff2408", 1.0, by=lambda c: step(0.7, 1.05, c.N[:, 0] * 0.65 + c.N[:, 2] * 0.55)))
-        out += both(eye.scale(1, 1.35, 0.8).rot("x", 20).move(*(o + (0.082, 0.04, 0.004))).on("head").set(name="eye", dens=1.8))
+        eye = ball(0.0125, 8, 20, ember("#ffb070", "#ff2408", 1.0, by=lambda c: step(0.55, 0.98, c.N[:, 0] * 0.8 + c.N[:, 2] * 0.45)))
+        out += both(eye.scale(0.8, 1.45, 0.62).rot("x", 24).move(*(o + (0.082, 0.04, 0.004))).on("head").set(name="eye", dens=2.6))
+    out.append(spur([(0.075, 0, 0.848), (0.125, 0, 0.873), (0.165, 0, 0.89)], [0.021, 0.02, 0.014], bone(), (5, 2)).on("chest").set(name="neck bone", dens=0.6))
     j = Clay()
     j.both("tube", [o + (-0.02, 0.07, -0.035), o + (0.01, 0.074, -0.085), o + (0.075, 0.05, -0.115), o + (0.11, 0.0, -0.115)], [0.018, 0.024, 0.024, 0.025], "jaw", 0.014, fine=9)
-    q = mould(j, 170, 0.0055, hide(base, dark, pale, size=0.38), reach=0.016).on("jaw").set(name="jaw", dens=1.1)
+    q = mould(j, 170, 0.0055, hide(base, dark, pale, size=0.7, fold=0.2), reach=0.016).on("jaw").set(name="jaw", dens=1.1)
     for y in (-0.036, -0.012, 0.014, 0.038):
         q.add(spur([(o[0] + 0.112 - 6 * y * y, y, o[2] - 0.108), (o[0] + 0.118 - 6 * y * y, y, o[2] - 0.062 - 0.3 * abs(y))], [0.0095, 0.004], bone("#b5a47a", "#cbbd92"), (4, 2), (10, 8)))
     out.append(q)
@@ -247,6 +257,9 @@ def worn(c, k):
             d["col"] = mix(d["col"], mix(np.tile(rgb("#ff2408"), (c.n, 1)), np.tile(rgb("#ffb070"), (c.n, 1)), step(0.4, 0.1, e)), g)
             d["emit"] = np.where(g > 0.4, 1.0, 0.0)
             d["team"] = d["team"] * (1 - h)
+            soil = step(0.35, 0.75, noise(c.P, 0.07, 4, 171))                      # earth has come through
+            d["col"] = d["col"] * (1 - (0.20 + 0.38 * soil) * (1 - g))[:, None]
+            d["h"] += 0.004 * (noise(c.P, 0.02, 3, 172, (1, 1, 2)) - 0.5)
             m = np.abs(c.P[:, 2] - o[2] + 0.055 + 0.3 * np.abs(c.P[:, 1])) + 9 * (np.abs(c.P[:, 1]) > 0.045) + 9 * (c.P[:, 0] < o[0] + 0.05)        # sewn shut
             s = np.maximum(step(0.006, 0.003, m), step(0.0045, 0.002, np.abs((c.P[:, 1] / 0.017) % 1 - 0.5) * 0.017) * (np.abs(m) < 0.017))
             d["col"] = mix(d["col"], np.tile(rgb("#2a1a14"), (c.n, 1)), s)

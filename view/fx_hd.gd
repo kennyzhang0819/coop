@@ -69,6 +69,8 @@ const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
+static var _art := {}
+
 var films: Pool
 var ribbons: Pool
 var rays: Pool
@@ -93,10 +95,9 @@ var _todo: Array = [] # [when, what to do]
 func _init(g: Ground, u: Units, c: Camera3D) -> void:
 	super(g, u, c)
 	materials.append(scars.mat)
-	films.mat.set_shader_parameter("films", _films())
-	for n: String in ["marks", "marks_n"]:
-		var t := ImageTexture.create_from_image(_picture(n))
-		scars.mat.set_shader_parameter("marks" if n == "marks" else "leans", t)
+	films.mat.set_shader_parameter("films", art().films)
+	scars.mat.set_shader_parameter("marks", art().marks)
+	scars.mat.set_shader_parameter("leans", art().marks_n)
 
 
 func _pools() -> Array:
@@ -123,21 +124,39 @@ func _pools() -> Array:
 
 
 static func _picture(name: String) -> Image:
-	var i := Image.new()
-	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
-	i.generate_mipmaps()
-	if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
-		i.compress(Image.COMPRESS_S3TC)
+	var i := _plain(name)
+	_pack(i)
 	return i
 
 
-static func _films() -> Texture2DArray:
-	var all: Array[Image] = []
-	for n in FILMS:
-		all.append(_picture(n))
-	var t := Texture2DArray.new()
-	t.create_from_images(all)
-	return t
+static func _plain(name: String) -> Image:
+	var i := Image.new()
+	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
+	i.generate_mipmaps()
+	return i
+
+
+static func _pack(i: Image) -> void:
+	if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		i.compress(Image.COMPRESS_S3TC)
+
+
+## The pictures of all effects, read once: a new board of effects is made with every scene and style.
+static func art() -> Dictionary:
+	if _art.is_empty():
+		var names: Array = FILMS + ["marks", "marks_n"]
+		var all: Array[Image] = []
+		all.resize(names.size())
+		var id := WorkerThreadPool.add_group_task(func(n: int) -> void: all[n] = _plain(names[n]), names.size(), -1, true, "pictures of effects")
+		WorkerThreadPool.wait_for_group_task_completion(id)
+		for i in all:
+			_pack(i)
+		_art["marks_n"] = ImageTexture.create_from_image(all.pop_back())
+		_art["marks"] = ImageTexture.create_from_image(all.pop_back())
+		var t := Texture2DArray.new()
+		t.create_from_images(all)
+		_art["films"] = t
+	return _art
 
 
 # --- the small things ---

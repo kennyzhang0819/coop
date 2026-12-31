@@ -433,6 +433,32 @@ def flesh(col="#7c8a5a", dark="#3c4630", sore="#8c3a34", rot=0.5, wet=0.5, more=
     return skin
 
 
+def wound(at, bone_r=0.017):
+    """A severed limb: dark red, wet, with an end of bone at a place (or beyond it). For where nobody looks until it is torn off."""
+    at = np.asarray(at, np.float32)
+    def skin(c):
+        n = c.noise(0.02, 3, 91)
+        d = plain(c, mix(np.tile(rgb("#3a0b0d"), (c.n, 1)), np.tile(rgb("#7a1a18"), (c.n, 1)), n), 0.35, 0.0, 0.0, edgy=0.2, dirt=0.3)
+        k = step(bone_r * 1.15, bone_r * 0.85, np.linalg.norm(c.P - at, axis=1))
+        d["col"] = mix(d["col"], np.tile(rgb("#b3a182"), (c.n, 1)), k)
+        d["h"] += 0.004 * (n - 0.5) + 0.003 * k
+        return d
+    return skin
+
+
+def torn(radius):
+    """Torn metal round a hole, still glowing: on a disc in its own q (along, round, how far out)."""
+    def skin(c):
+        r = c.q[:, 2]
+        n = c.noise(0.05, 3, 92)
+        edge = r / radius + 0.45 * (n - 0.5) + 0.05 * np.sin(np.arctan2(c.P[:, 1], c.P[:, 0] + 0.1) * 11)
+        hot = np.exp(-((edge - 0.74) / 0.085) ** 2)
+        d = plain(c, np.tile(rgb("#171314"), (c.n, 1)) * (0.6 + 0.8 * n)[:, None], 0.8, 0.2, 0.0, dirt=0.5)
+        glow = light("#ffa63a", "#d92c04", 0.75, by=lambda c: np.clip(hot * 1.4 - 0.6, 0, 1))(c)
+        return lay(d, glow, hot)
+    return skin
+
+
 def _darker(col, k=0.5):
     r = rgb(col) * k
     return "#%02x%02x%02x" % tuple(int(x * 255) for x in r)

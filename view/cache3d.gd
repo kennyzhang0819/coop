@@ -10,8 +10,11 @@ static var hits := 0
 static var misses := 0
 
 
+static var never := false # for tests
+
+
 static func on() -> bool:
-	return not "cache=no" in OS.get_cmdline_user_args()
+	return not never and not "cache=no" in OS.get_cmdline_user_args()
 
 
 static func key(of: Array) -> String:

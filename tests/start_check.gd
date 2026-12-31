@@ -1,0 +1,59 @@
+extends SceneTree
+## godot --headless --path . -s tests/start_check.gd
+## What keeps the start short: pictures packed behind the game and read ahead, coarser forms on all cores, effects read once.
+
+const Packer := preload("res://view/hd/packer.gd")
+const Kit := preload("res://view/hd/kit.gd")
+const Lod := preload("res://view/lod3d.gd")
+const FxHd := preload("res://view/fx_hd.gd")
+const TO := "user://start_check/"
+
+var bad := 0
+
+
+func ok(yes: bool, what: String) -> void:
+	print("ok    " if yes else "FAIL  ", what)
+	bad += 0 if yes else 1
+
+
+func _init() -> void:
+	await process_frame
+	var from := "res://art3d/hd/moor/clouds.webp"
+	var i := Packer.plain(FileAccess.get_file_as_bytes(from))
+	var bands := Packer.pack(i, func() -> bool: return false)
+	var whole: Image = i.duplicate()
+	whole.compress(Image.COMPRESS_BPTC)
+	var fine := i.get_mipmap_offset(6) / 4 # in packed bytes; only the smallest levels are padded otherwise
+	ok(bands.size() == whole.get_data().size() and bands.slice(0, fine) == whole.get_data().slice(0, fine), "packed in bands it is as packed whole")
+	ok(Packer.pack(i, func() -> bool: return true).is_empty(), "and it stops when told to")
+
+	DirAccess.make_dir_recursive_absolute(TO)
+	FileAccess.open(TO + "clouds_abc123.bin", FileAccess.WRITE).store_8(1)
+	Packer.add(from, TO + "clouds_ffff.bin", "clouds_")
+	Packer.add(from, TO + "clouds_ffff.bin", "clouds_")
+	ok(Packer.left() == 1, "asked for twice it is done once")
+	var t := Time.get_ticks_msec()
+	while Packer.left() > 0 and Time.get_ticks_msec() - t < 20000:
+		await process_frame
+	var f := FileAccess.open(TO + "clouds_ffff.bin", FileAccess.READ)
+	ok(f != null and f.get_32() == i.get_width() and f.get_length() == bands.size() + 4, "it is written behind the game")
+	ok(DirAccess.get_files_at(TO).size() == 1, "and the one before it is gone")
+	f = null
+	for n in DirAccess.get_files_at(TO):
+		DirAccess.remove_absolute(TO + n)
+
+	Kit.packs = false
+	Kit.begin("moor", FileAccess.get_file_as_string("res://data/land/themes/moor.json"))
+	ok("moor/clouds" in Kit._names and "moor/ground_rock_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
+	ok(Kit.image("moor/clouds").get_data() == i.get_data() and not "moor/clouds" in Kit._names, "and are what is asked for")
+	Kit.end()
+	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("moor/clouds").get_data() == i.get_data(), "afterwards they are read as ever")
+
+	var some := {}
+	for n: String in Kit.pieces("moor/rocks"):
+		some[n] = Kit.pieces("moor/rocks")[n]
+	var all := Lod.all(some)
+	ok(all.keys() == some.keys() and some.keys().all(func(n: String) -> bool: return all[n].surface_get_arrays(0) == Lod.bare(some[n]).surface_get_arrays(0)), "coarser forms made side by side are those made one by one")
+	ok(FxHd.art().films == FxHd.art().films and FxHd.art().films.get_layers() == FxHd.FILMS.size(), "the pictures of effects are read once")
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)

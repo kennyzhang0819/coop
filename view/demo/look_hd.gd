@@ -52,6 +52,7 @@ func _own_land() -> bool:
 			d.node.free()
 		return false
 	_dress = d
+	look["painted"] = d.look.get("painted", false)
 	if smooth:
 		d.land.materials[0].set_shader_parameter("calm", 0.47)
 	if not d.builder.missing.is_empty():
