@@ -91,6 +91,7 @@ func open(name: String) -> void:
 	_leave_eye()
 	for l: Variant in looks.values():
 		if l != null:
+			l.wake(false) # hands back what it lent the play, such as its marks
 			for n: Variant in [l.land, l.bodies, l.cam]:
 				if is_instance_valid(n) and n != game_cam:
 					n.queue_free()
