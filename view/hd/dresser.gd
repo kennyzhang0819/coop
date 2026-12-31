@@ -8,6 +8,7 @@ const Land := preload("res://view/hd/land.gd")
 const Builder := preload("res://view/hd/builder.gd")
 const Air := preload("res://view/hd/air.gd")
 const Kit := preload("res://view/hd/kit.gd")
+const MapLooks := preload("res://view/looks3d.gd")
 const DIR := "res://data/land/"
 
 var node := Node3D.new()
@@ -16,9 +17,9 @@ var look := {}
 var theme := {}
 var ground: Ground
 var solid: Ground # without what bridges
-var land: Land
-var builder: Builder
-var air: Node3D # an Air, or what a theme's own dresser has instead
+var land: RefCounted # these three are a Land, a Builder and an Air, or what a map's own dresser has in their place
+var builder: RefCounted
+var air: Node3D
 var materials: Array[ShaderMaterial] = []
 var took := {} # ms a step
 
@@ -56,6 +57,8 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 		for k: String in src:
 			look[k] = _value(k, src[k])
 	look["map"] = map
+	if not plan.has("sunk"): # worked out here, so that nobody who opens a map can forget it
+		look["sunk"] = MapLooks.sunk({"sunk": MapLooks.ALL[name].get("sunk", []) if MapLooks.ALL.has(name) else []}, map)
 	look["pads"] = (map.starts + map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	if not look.has("rails"):
 		look["rails"] = map.get("tracks", []).map(func(t: Array) -> float: return float(t[0][1]))

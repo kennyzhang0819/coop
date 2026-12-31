@@ -117,7 +117,7 @@ def save(name, c, h, rough, depth=1.0, paint=1.0):
     edge = np.clip((h - blur(h, 0.02)) / 0.008, 0, 1)
     c = c * (0.35 + 0.65 * np.clip(o, 0, 1))[..., None] ** paint
     c = c * (1 + 0.30 * paint * edge)[..., None]
-    c = c * (1 + 0.18 * paint * (-nx * 0.7 - ny * 0.7))[..., None]
+    c = c * (1 + 0.18 * paint * (-nx * 0.8 + ny * 0.5))[..., None]
     wide = np.dstack([blur(c[..., i], 0.10) for i in range(3)])
     c = wide + (np.dstack([blur(c[..., i], 0.010) for i in range(3)]) - wide) * SOFT
     rough = np.maximum(rough, 0.8)

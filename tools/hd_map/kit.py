@@ -442,8 +442,9 @@ def srgb(a):
     return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
 
 
-def write(name, a, q=92):
+def write(name, a, q=None):
     from PIL import Image
+    q = q or (80 if name.endswith("_n") else 90)
     Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".webp"), quality=q, method=4, exact=True)
 
 

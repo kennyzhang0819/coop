@@ -62,4 +62,4 @@ def clips(m):
             p.size(f"fall{i}", 0.001 if s < 0.3 else 1.4)
 
     m.clip("idle", 5.0, idle, True, after(True, (0.8, 0.3, 0)))
-    m.clip("death", 2.6, death, False, after(False, (0, 0, 0)))
+    m.clip("death", 2.6, death, False, after(False, (0, 0, 0)), fades=[0.3, 2.2])

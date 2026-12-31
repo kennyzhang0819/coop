@@ -11,6 +11,8 @@ const Views := preload("res://view/pixel3d/views.gd")
 const Units := preload("res://view/pixel3d/units.gd")
 const Land := preload("res://view/pixel3d/land.gd")
 const Places := preload("res://view/pixel3d/places.gd")
+const Brood := preload("res://view/pixel3d/brood.gd")
+const FxView := preload("res://view/pixel3d/fx.gd")
 
 
 class Ears extends Logger:
@@ -101,31 +103,49 @@ func behind(board: Board) -> void:
 
 
 func pictures() -> void:
-	var color := Atlas.color.get_image()
-	var size := color.get_size()
-	var missing := []
+	var index: Image = Atlas.image("index", Image.FORMAT_RG8)
+	var size := index.get_size()
+	var empty := {}
 	var clips := 0
-	var empty := []
-	for s: String in Atlas.sheets:
-		if s.begins_with("fx/") or s.begins_with("prop/"):
+	var bare := []
+	for k: String in Defs.UNITS:
+		var d: Dictionary = Defs.UNITS[k]
+		if d.has("resource"):
 			continue
-		var kind := s.get_slice("*", 0).get_slice("/", 0)
-		var view := s.get_slice("*", 0).get_slice("/", 1) if "/" in s else ""
-		var anims: Dictionary = Atlas.info[kind].anims if view == "" else Views.index[kind][view].anims
-		for c: String in anims:
-			clips += 1
-			var a: Array = anims[c]
-			for i in range(int(a[0]), int(a[0]) + int(a[1])):
-				var f: Array = Atlas.sheets[s][i] if i < Atlas.sheets[s].size() else [0, 0, 0, 0, 0, 0]
-				if f[2] <= 0.0 or f[0] + f[2] > size.x or f[1] + f[3] > size.y or color.get_region(Rect2i(f[0], f[1], f[2], f[3])).get_used_rect().size == Vector2i.ZERO:
-					empty.append("%s %s %d" % [s, c, i])
-	for k: String in Atlas.info:
-		if not Atlas.sheets.keys().any(func(s: String) -> bool: return s.begins_with(k + "*")):
-			missing.append(k)
-	ok(missing.is_empty(), "%d kinds have pictures %s" % [Atlas.info.size(), missing])
-	ok(empty.is_empty(), "%d clips, no frame of them empty %s" % [clips, empty.slice(0, 5)])
-	var bare := Defs.UNITS.keys().filter(func(k: String) -> bool: return not Defs.UNITS[k].has("resource") and not Atlas.sheets.has(Atlas.sheet(Defs.UNITS[k])))
+		if not Atlas.sheets.has(Atlas.sheet(d)):
+			bare.append(k)
+			continue
+		for view: String in ["side"] + Views.index.get(d.art, {}).keys():
+			if view != "side" and not Views.ours(d.art, view) or not Atlas.sheets.has(Views.sheet(d.art, d.scale, view)):
+				continue
+			var s := Views.sheet(d.art, d.scale, view)
+			var all := Views.clips(d.art, d.pre, view)
+			for c: String in all: # all that can be asked for is there
+				for a: Array in ([] if c == "turns" else [all.set] if c == "set" else all[c]):
+					clips += 1
+					for i in range(a[0], a[0] + a[1]) if not a.is_empty() else []:
+						_empty(empty, index, size, "%s %s %d" % [s, c, i], Atlas.sheets[s][i])
+		var fall := Views.death(d.art) if d.scale == 1.0 else []
+		for i in (fall[2] if not fall.is_empty() else 0):
+			_empty(empty, index, size, "%s fall %d" % [k, i], Atlas.sheets[fall[0]][fall[1] + i])
+	for k: String in ["hive_egg", "pod", "maggot"]:
+		_empty(empty, index, size, k, Brood._pic(k, "walk", 0))
+	for tone: String in FxView.DRAWN:
+		for s: String in ["boom_s", "boom_m", "boom_l"]:
+			var row: int = Atlas.fx[s].names.find(FxView.DRAWN[tone])
+			_empty(empty, index, size, "%s %s" % [s, tone], Atlas.sheets["fx/" + s][row * int(Atlas.fx[s].frames) + 1])
+	ok(empty.is_empty(), "%d clips, no frame of them empty %s" % [clips, empty.keys().slice(0, 5)])
 	ok(bare.is_empty(), "%d units and buildings at their size %s" % [Defs.UNITS.size(), bare])
+	ok(size.x * size.y * 3 < 64e6, "the atlas takes %d MB" % (size.x * size.y * 3 / 1000000))
+
+
+func _empty(out: Dictionary, index: Image, size: Vector2i, name: String, f: Array) -> void:
+	if f[2] <= 0.0 or f[0] + f[2] > size.x or f[1] + f[3] > size.y:
+		out[name] = true
+		return
+	var mid := index.get_region(Rect2i(f[0], f[1], f[2], f[3])).get_data()
+	if mid.count(0) + mid.count(120) == mid.size(): # no colour, no slope
+		out[name] = true
 
 
 func land(board: Board) -> void:

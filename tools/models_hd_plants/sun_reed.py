@@ -78,7 +78,7 @@ def saddle():
         for i, (x, lean, w, team) in enumerate(((0.24, 0.24, 0.235, 1.0), (-0.20, 0.02, 0.255, 1.0), (-0.60, -0.26, 0.230, 1.0))):
             top = V(x, q * 0.03, 3.045 - 0.03 * abs(i - 1))
             out.append(leaf([top, top + (lean * 0.4, q * 0.24, 0.045), top + (lean * 0.9, q * 0.46, -0.10), top + (lean * 1.4, q * 0.60, -0.40)], w, [(0, -q * 0.1, 1), (0, q * 0.3, 1), (0, q * 0.9, 0.7), (0, q, 0.1)], cup=0.7, keel=0.13, profile="broad",
-                            thick=0.022, lo=(7, 7), veins=6, puff=0.011, skin=leafy(team=team, rim=0.5)).on(f"flap{i}.{s}").set(name="saddle", dens=1.0))
+                            thick=0.022, lo=(7, 7), veins=6, puff=0.011, torn=(1, 4 / 6) if (i, q) in ((1, 1), (2, -1)) else None, skin=leafy(team=team, rim=0.5)).on(f"flap{i}.{s}").set(name="saddle", dens=1.0))
         for i, (x, lean) in enumerate(((0.02, 0.1), (-0.42, -0.1))):
             top = V(x, q * 0.10, 2.99)
             out.append(leaf([top, top + (lean * 0.4, q * 0.24, 0.02), top + (lean, q * 0.40, -0.16), top + (lean * 1.4, q * 0.47, -0.52)], 0.185, [(0, 0, 1), (0, q * 0.4, 1), (0, q, 0.6), (0, q, 0.05)], cup=0.65, keel=0.1, profile="broad",
