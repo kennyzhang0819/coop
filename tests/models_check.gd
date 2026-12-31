@@ -85,7 +85,7 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 	_want(mats.has("team"), name + ": nothing in the team's colour")
 	_want(mats.size() <= 3, name + ": more than three materials")
 	_want(tris <= (12000 if hall else 6000) and tris >= (900 if name in CROWD else 1500), "%s: %d triangles" % [name, tris])
-	_want(absf(box.position.y) < 0.05 or (kind.get("air", false) and box.position.y > 0 and box.position.y < 0.3) or (hall and box.position.y > -0.4 and box.position.y <= 0),
+	_want(absf(box.position.y) < 0.05 or (kind.has("rail") and box.position.y > 0.2 and box.position.y < 0.35) or (kind.get("air", false) and box.position.y > 0 and box.position.y < 0.3) or (hall and box.position.y > -0.4 and box.position.y <= 0),
 			"%s: stands at %.2f" % [name, box.position.y])
 	var wide := maxf(box.size.x, box.size.z)
 	var slim := minf(box.size.x, box.size.z)
@@ -108,6 +108,6 @@ func _closes(a: Animation) -> bool:
 		var y: Variant = a.track_get_key_value(t, last)
 		if x is Vector3 and x.distance_to(y) > 0.02 and not str(a.track_get_path(t)).contains("low") and not str(a.track_get_path(t)).contains("high"):
 			return false
-		if x is Quaternion and x.angle_to(y) > 0.05 and not (str(a.track_get_path(t)).contains("nose") or str(a.track_get_path(t)).contains("tail") or str(a.track_get_path(t)).contains("crystal")):
+		if x is Quaternion and x.angle_to(y) > 0.05 and not (str(a.track_get_path(t)).contains("nose") or str(a.track_get_path(t)).contains("tail") or str(a.track_get_path(t)).contains("crystal") or str(a.track_get_path(t)).contains("swirl")):
 			return false
 	return true

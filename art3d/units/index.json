@@ -77,6 +77,28 @@
    }
   }
  },
+ "battle_bus": {
+  "faction": "blight",
+  "height": 4.29,
+  "wide": 5.59,
+  "tris": 5730,
+  "stride": 3.9,
+  "long": 5.6,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "bloater": {
   "faction": "blight",
   "height": 1.59,
@@ -145,6 +167,22 @@
    }
   }
  },
+ "chop_shop": {
+  "faction": "blight",
+  "height": 3.34,
+  "wide": 3.02,
+  "tris": 3954,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
+    "loop": false
+   }
+  }
+ },
  "citadel": {
   "faction": "humans",
   "height": 4.77,
@@ -187,6 +225,44 @@
    }
   }
  },
+ "dragon_nest": {
+  "faction": "blight",
+  "height": 4.0,
+  "wide": 4.99,
+  "tris": 6930,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
+ "freighter": {
+  "faction": "blight",
+  "height": 3.1,
+  "wide": 4.8,
+  "tris": 5448,
+  "stride": 2.26,
+  "long": 4.8,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
  "ghoul": {
   "faction": "blight",
   "height": 0.92,
@@ -225,6 +301,22 @@
    },
    "death": {
     "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "grub_hole": {
+  "faction": "blight",
+  "height": 2.0,
+  "wide": 1.95,
+  "tris": 2994,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.4,
     "loop": false
    }
   }
@@ -315,6 +407,27 @@
    },
    "death": {
     "seconds": 1.2,
+    "loop": false
+   }
+  }
+ },
+ "last_bell": {
+  "faction": "neutral",
+  "height": 4.45,
+  "wide": 4.83,
+  "tris": 4094,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "ring": {
+    "seconds": 3.0,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 2.2,
     "loop": false
    }
   }
@@ -455,6 +568,22 @@
    }
   }
  },
+ "tavern": {
+  "faction": "blight",
+  "height": 3.16,
+  "wide": 3.02,
+  "tris": 4294,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
+    "loop": false
+   }
+  }
+ },
  "thornblade": {
   "faction": "plants",
   "height": 2.11,
@@ -504,6 +633,22 @@
    },
    "death": {
     "seconds": 0.8,
+    "loop": false
+   }
+  }
+ },
+ "wound": {
+  "faction": "blight",
+  "height": 1.26,
+  "wide": 4.01,
+  "tris": 3184,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
     "loop": false
    }
   }
