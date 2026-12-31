@@ -104,7 +104,7 @@ def mantle():
         out.append(leaf([(0.0, q * 0.06, 1.20), (0.02, q * 0.21, 1.285), (0.03, q * 0.385, 1.23), (0.045, q * 0.535, 1.045)], 0.185, [(0, -q * 0.15, 1), (0, q * 0.25, 1), (0, q * 0.8, 0.7), (0, q, 0.25)],
                         cup=0.8, keel=0.14, profile="broad", thick=0.022, lo=(7, 7), skin=team(), veins=6, puff=0.009).on(f"pad.{s}").set(name="mantle", dens=1.25))
         out.append(leaf([(-0.10, q * 0.06, 1.18), (-0.20, q * 0.17, 1.235), (-0.31, q * 0.28, 1.15), (-0.375, q * 0.36, 0.97)], 0.155, [(-0.2, 0, 1), (-0.4, q * 0.3, 1), (-0.8, q * 0.6, 0.6), (-1, q * 0.6, 0.2)],
-                        cup=0.75, keel=0.14, profile="broad", thick=0.020, lo=(7, 6), skin=team(), veins=6, puff=0.008).on(f"pad.{s}").set(name="mantle back", dens=1.1))
+                        cup=0.75, keel=0.14, profile="broad", thick=0.020, lo=(7, 6), skin=team(), veins=6, puff=0.008, torn=(-1, 3 / 5) if q > 0 else None).on(f"pad.{s}").set(name="mantle back", dens=1.1))
         out.append(leaf([(-0.03, q * 0.16, 1.17), (-0.01, q * 0.36, 1.16), (-0.01, q * 0.50, 1.03), (0.0, q * 0.57, 0.86)], 0.150, [(0, 0, 1), (0, q * 0.5, 0.8), (0, q, 0.45), (0, q, 0.1)],
                         cup=0.8, keel=0.1, profile="broad", thick=0.014, lo=(5, 6), skin=leafy(), veins=6, puff=0.007).on(f"pad.{s}").set(name="under"))
         out.append(leaf([(0.03, q * 0.05, 1.18), (0.155, q * 0.115, 1.185), (0.225, q * 0.150, 1.07), (0.205, q * 0.130, 0.91)], 0.112, [(0.2, 0, 1), (0.7, q * 0.2, 0.8), (1, q * 0.35, 0.1), (1, q * 0.35, -0.1)],
@@ -155,7 +155,7 @@ def cloak():
         path = [p + sh * (1, 1 + 0.35 * i, 1) + (0, 0, 0.09 * i * abs(q)) for i, p in enumerate(TAIL)]
         path = [path[0] + (0.05, -q * 0.04, 0.05)] + path
         n = [(-0.4, q * 0.3, 1), (-1, q * 0.5, 0.5), (-1, q * 0.55, 0.2), (-1, q * 0.55, 0.1), (-1, q * 0.5, 0.3)]
-        p = leaf(path, w, n, cup=0.85, keel=0.12, profile="long", thick=0.012, wave=0.06, lo=(5, 9), veins=10, puff=0.006, phase=q, skin=leafy(team=team, rim=0.8 if team else 0.5, tip=None if team else "#2f7a5c"))
+        p = leaf(path, w, n, cup=0.85, keel=0.12, profile="long", thick=0.012, wave=0.06, lo=(5, 9), veins=10, puff=0.006, phase=q, torn={0: (1, 6 / 8), 1: None, -1: (-1, 5 / 8)}[q], skin=leafy(team=team, rim=0.8 if team else 0.5, tip=None if team else "#2f7a5c"))
         out.append(p.on(chain([f"tail{i}{s}" for i in (1, 2, 3)], path[1:])).set(name="cloak"))
     return out
 

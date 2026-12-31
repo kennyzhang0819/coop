@@ -104,7 +104,7 @@ The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwa
 
 ## The Plants
 
-Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [All of them on the art map](images/art-units/plants-map.jpg), [beside the Archer](images/art-units/plants-army.jpg).
+Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [The army beside the Archer at the game's camera](images/art-units/plants-army.jpg), [nearer](images/art-units/plants-map.jpg), [the hall and its moles](images/art-units/plants-town.jpg).
 
 | | The idea one remembers | Pictures |
 | --- | --- | --- |
@@ -128,11 +128,14 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
 | `thorn`, `vine`, `stem`, `sappy` | the rest |
 
+- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- What shines is painted a step darker than seems right in `hd_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
+- `tests/plants_check.gd` looks after the charge in a running board.
 - The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
 - The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
 - `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
 
-**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has one kind of strand everywhere and no story, no scar or grown-over wound. The owner's leaves are very clean and saturated against the land. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. Dying things do not lose their colour or light, since the material has no word for it: the withering is all in the movement.
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. The withering deaths are movement alone: their facts say when colour and light should go (`fades`, seconds from and to), but the material has no value for it yet.
 
 ## The style, for whoever makes the land
 
