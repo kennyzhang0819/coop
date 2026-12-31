@@ -4,7 +4,7 @@
 "p_barrage":{"name":"Shelling","icon":"barrage","aim":true,"cd":120,"first":180,"r":5,"text":"Twenty shells, 50 damage each."},
 "p_daybreak":{"name":"The Daybreak","icon":"army","aim":true,"cd":300,"first":300,"time":60,"text":"A flagship fights there for 60 s."},
 "p_wolves":{"name":"Wild Pack","icon":"breeds","aim":true,"cd":90,"first":60,"time":45,"text":"Twelve Dire Wolves for 45 s."},
-"p_moss":{"name":"Moss Bloom","icon":"grows","aim":true,"cd":60,"first":30,"text":"Moss and healing spread there."},
+"p_moss":{"name":"Moss Bloom","icon":"grows","aim":true,"cd":60,"first":30,"text":"Moss for 90 s, and 150 health over 5 s for allies in it."},
 "p_bile_rain":{"name":"Bile Rain","icon":"venom","aim":true,"cd":150,"first":180,"r":5.5,"text":"400 damage in an area over 6 s, twice that to structures."},
 "p_stampede":{"name":"Stampede","icon":"heavy","aim":true,"cd":240,"first":300,"time":45,"text":"Four Rhinos and the pack is 40% faster for 45 s."},
 "p_field":{"name":"Seed a Field","icon":"grove","aim":true,"cd":45,"first":15,"text":"A Glass Bud grows at once, anywhere you see."},
