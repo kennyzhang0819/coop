@@ -1,23 +1,23 @@
 # Speed of the sim
 
-Goal: 300 fighting units and two bases of 40 workers at 4 ms a tick or less on the cloud machine (Xeon, 2.1 GHz), and no spikes. **Reached for all but the goal scene itself, which stands at 4.8 ms, and at 4.1 for the battle alone.** The tick also runs beside the drawing now, so a frame rarely waits for it.
+Goal: 300 fighting units and two bases of 40 workers at 4 ms a tick or less on the cloud machine (Xeon, 2.1 GHz), and no spikes. **Reached for all but the goal scene itself, which stands at 4.7 ms.** The tick also runs beside the drawing now, so a frame rarely waits for it.
 
-Milliseconds a tick, all scenes measured one after the other, old and new on the same day:
+Milliseconds a tick. Before is `main` at 8322467, measured right before this branch on the same maps:
 
 | Scene | Before: mean, p95, worst | Now: mean, p95, worst |
 |---|---|---|
-| `battle`: 300 fight, the fallen replaced | 29.7, 37.9, 53.8 | 4.1, 4.9, 6.6 |
-| `goal`: the same and two bases of 40 workers | 32.5, 42.0, 51.4 | 4.8, 6.3, 7.9 |
-| `march`: 300 down the ramps and through the pass | 18.2, 22.4, 33.2 | 2.5, 3.4, 4.6 |
-| `economy`: two bases of 40 workers | 1.9, 3.3, 5.1 | 0.7, 0.9, 1.3 |
-| `idle`: 300 stand about | 7.1, 9.3, 9.9 | 1.8, 2.4, 3.4 |
-| `waves`: 60 enemies every 12 s across the map | 7.9, 11.0, 17.1 | 2.0, 3.0, 4.3 |
+| `battle`: 300 fight, the fallen replaced | 32.9, 51.3, 63.0 | 4.0, 4.7, 5.2 |
+| `goal`: the same and two bases of 40 workers | 34.6, 48.4, 73.1 | 4.7, 5.6, 7.8 |
+| `march`: 300 down the ramps and through the pass | 18.8, 22.7, 32.3 | 2.7, 3.5, 5.3 |
+| `economy`: two bases of 40 workers | 1.8, 2.5, 4.4 | 0.6, 0.9, 1.2 |
+| `idle`: 300 stand about | 8.5, 12.8, 18.0 | 1.7, 2.1, 2.5 |
+| `waves`: 60 enemies every 12 s across the map | 12.9, 18.0, 30.0 | 1.7, 2.5, 3.8 |
 
 The machine is shared and drifts by a fifth from run to run: compare two versions by turns, never with a number from yesterday.
 
 ## Measuring
 
-- `tools/sim_bench.sh [ticks=400] [runs=2]`: all scenes, half a minute. One: `godot --headless --path . -s tools/sim_bench.gd -- goal`. The columns are the parts of `World.step()`; `World.probe` is told after each. The scenes are in `tools/sim_scenes.gd`.
+- `tools/sim_bench.sh [ticks=400] [runs=2]`: all scenes, half a minute. One: `godot --headless --path . -s tools/sim_bench.gd -- goal`. The columns are the parts of `World.step()`; `World.probe` is told after each. The scenes are in `tools/sim_scenes.gd`; its places are those of `trains` before it was mirrored, turned by `at()`, so that old versions can be measured too.
 - `tools/crowd_bench.gd`: how bodies behave in a crowd.
 - `tests/speed_check.gd` (`part=same`, `walk`, `crowd`, `time`), `tests/clock_check.gd`.
 
@@ -37,12 +37,12 @@ Pairs of neighbours are looked for every fourth tick and pushed apart every seco
 
 | | Before | Now |
 |---|---|---|
-| 60 walk to a point: standing, overlap then | 15.2 s, 6.8% | 10.6 s, 1.1% |
-| 200 walk to a point | 24.5 s, 9.3% | 19.2 s, 2.8% |
-| 40 fly to a point | 12.0 s, 16.3% | 8.7 s, 3.9% |
-| 120 down the ramps | 15.0 s | 13.3 s |
-| 40 through 40 | 10.0 s | 8.0 s |
-| 24 wolves on a Brute: how many bite, overlap | 8, 34.5% | 14, 16.4% |
+| 60 walk to a point: standing, overlap then | 14.2 s, 8.1% | 10.7 s, 0.5% |
+| 200 walk to a point | 25.6 s, 7.0% | 18.4 s, 3.8% |
+| 40 fly to a point | 12.6 s, 17.7% | 8.7 s, 5.1% |
+| 120 down the ramps | 15.0 s | 13.4 s |
+| 40 through 40 | 9.6 s | 8.0 s |
+| 24 wolves on a Brute: how many bite, overlap | 11, 21.3% | 12, 7.4% |
 
 Overlap is the mean over all bodies of how deep each stands in its worst neighbour.
 

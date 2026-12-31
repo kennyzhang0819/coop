@@ -15,7 +15,16 @@ const WHAT := {
 }
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
 const FOES: Array[String] = ["shambler", "runner", "shambler", "slinger", "brute", "shambler", "slinger", "ghoul", "bloater", "runner"]
-const MID := Vector2(66, 57)
+static var _south := -1.0 # height of the map if it is the mirrored one, else 0
+
+
+## A place on `trains` as first drawn, high ground in the south; the map was mirrored since, and old versions are measured too.
+static func at(x: float, y: float) -> Vector2:
+	if _south < 0.0:
+		var m := Defs.read("res://data/maps/trains.json")
+		_south = float(m.size[1]) if m.starts[0][1] < m.size[1] / 2.0 else 0.0
+	return Vector2(x, _south - y if _south > 0.0 else y)
+
 
 var world: World
 var name := ""
@@ -39,20 +48,20 @@ func _init(scene: String, seed_ := 1) -> void:
 			_fill()
 		"march":
 			for i in 300:
-				_put(KINDS[i % KINDS.size()], i % 2, Vector2(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
+				_put(KINDS[i % KINDS.size()], i % 2, at(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
 		"economy":
 			_base(0)
 			_base(1)
 		"idle":
 			for i in 300:
-				_put(KINDS[i % KINDS.size()], i % 2, Vector2(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
+				_put(KINDS[i % KINDS.size()], i % 2, at(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
 			for i in 20:
-				world.spawn("shambler", 2, world.near_free(Vector2(20 + i * 5, 26)))
+				world.spawn("shambler", 2, world.near_free(at(20 + i * 5, 26)))
 		"waves":
 			_base(0)
 			_base(1)
 			for i in 100:
-				_put(KINDS[i % KINDS.size()], i % 2, Vector2(48 + i % 10 * 1.3, 70 + i / 10 * 1.3))
+				_put(KINDS[i % KINDS.size()], i % 2, at(48 + i % 10 * 1.3, 70 + i / 10 * 1.3))
 
 
 func drive() -> void:
@@ -68,7 +77,7 @@ func drive() -> void:
 				_train()
 		"march":
 			if t % 200 == 20:
-				var to: Vector2 = [Vector2(66, 57), Vector2(110, 60), Vector2(66, 30), Vector2(20, 30), Vector2(60, 92)][t / 200 % 5]
+				var to: Vector2 = [at(66, 57), at(110, 60), at(66, 30), at(20, 30), at(60, 92)][t / 200 % 5]
 				for owner in 2:
 					order(owner, to, "amove" if t / 200 % 2 == 0 else "move")
 		"economy":
@@ -78,7 +87,7 @@ func drive() -> void:
 			if t % 240 == 10:
 				var ids: Array = []
 				for i in 60:
-					ids.append(world.spawn(FOES[i % FOES.size()], 2, world.near_free(Vector2(96 + i % 10 * 1.2, 24 + i / 10 * 1.2))).id)
+					ids.append(world.spawn(FOES[i % FOES.size()], 2, world.near_free(at(96 + i % 10 * 1.2, 24 + i / 10 * 1.2))).id)
 				world.command(2, {"c": "order", "units": ids, "o": {"t": "amove", "p": Vector2(world.map.starts[t / 240 % 2][0], world.map.starts[t / 240 % 2][1])}})
 
 
@@ -90,8 +99,8 @@ func order(owner: int, to: Vector2, how: String) -> void:
 	world.command(owner, {"c": "order", "units": ids, "o": {"t": how, "p": to}})
 
 
-func _put(kind: String, owner: int, at: Vector2) -> Unit:
-	return world.spawn(kind, owner, at if Defs.UNITS[kind].air else world.near_free(at))
+func _put(kind: String, owner: int, p: Vector2) -> Unit:
+	return world.spawn(kind, owner, p if Defs.UNITS[kind].air else world.near_free(p))
 
 
 ## Takes the starting workers away.
@@ -115,9 +124,9 @@ func _base(owner: int) -> void:
 		if not Defs.UNITS.has(k):
 			continue
 		for i in range(20, 600):
-			var at := (hall.pos + Vector2.from_angle(i * 2.4) * (5.0 + i * 0.02)).floor()
-			if world.place_error(owner, k, at, false) in ["", "Must stand in a field"]:
-				world.spawn(k, owner, at)
+			var c := (hall.pos + Vector2.from_angle(i * 2.4) * (5.0 + i * 0.02)).floor()
+			if world.place_error(owner, k, c, false) in ["", "Must stand in a field"]:
+				world.spawn(k, owner, c)
 				break
 	world.recount()
 
@@ -135,8 +144,8 @@ func _fill() -> void:
 		while _ids[side].size() < 150:
 			var i: int = _born[side]
 			_born[side] += 1
-			var at := MID + Vector2((-1 if side == 0 else 1) * (11.0 + i / 14 % 4 * 1.5), (i % 14 - 6.5) * 1.3)
-			_ids[side].append(_put(KINDS[i % KINDS.size()], side * 2, at).id)
+			var spot := at(66, 57) + Vector2((-1 if side == 0 else 1) * (11.0 + i / 14 % 4 * 1.5), (i % 14 - 6.5) * 1.3)
+			_ids[side].append(_put(KINDS[i % KINDS.size()], side * 2, spot).id)
 		var idle: Array = _ids[side].filter(func(id: int) -> bool: return world.unit(id).orders.is_empty())
 		if not idle.is_empty():
-			world.command(side * 2, {"c": "order", "units": idle, "o": {"t": "amove", "p": MID}})
+			world.command(side * 2, {"c": "order", "units": idle, "o": {"t": "amove", "p": at(66, 57)}})
