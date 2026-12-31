@@ -15,19 +15,19 @@
  "lay": {
   "low": {
    "loose": [
-    0.12,
-    0.45,
-    0.8
+    0.18,
+    0.5,
+    0.75
    ],
    "crust": [
-    0.0,
-    0.4,
-    1.0
+    0.1,
+    0.45,
+    0.95
    ],
    "dark": [
-    0.1,
-    0.4,
-    0.9
+    0.15,
+    0.45,
+    0.85
    ]
   },
   "high": {
@@ -71,13 +71,17 @@
    "modules": [
     "walls/wall_arches",
     "walls/wall_pipes",
-    "walls/wall_panels",
+    "walls2/wall_ladder",
     "walls/wall_fan",
-    "walls/wall_plain",
-    "walls/wall_arches",
     "walls/wall_panels",
+    "walls2/wall_gate",
+    "walls/wall_plain",
+    "walls2/wall_boiler",
+    "walls/wall_arches",
+    "walls2/wall_steam",
     "walls/wall_pipes",
-    "walls/wall_plain"
+    "walls/wall_panels",
+    "walls2/wall_broken"
    ],
    "length": 3.0,
    "short": "walls/short",
@@ -86,17 +90,22 @@
     "walls/post_plain"
    ],
    "lit": [
-    "walls/wall_arches"
+    "walls/wall_arches",
+    "walls2/wall_great",
+    "walls2/wall_chute"
    ]
   },
   "rim": {
    "style": "walls",
    "modules": [
-    "walls/wall_arches",
     "walls/wall_pipes",
-    "walls/wall_panels",
     "walls/wall_fan",
-    "walls/wall_plain"
+    "walls/wall_arches",
+    "walls2/wall_steam",
+    "walls/wall_panels",
+    "walls2/wall_ladder",
+    "walls/wall_plain",
+    "walls2/wall_boiler"
    ],
    "length": 3.0,
    "short": "walls/short",
@@ -108,9 +117,13 @@
     "walls/wall_arches"
    ],
    "deep": [
-    "walls/deep_b",
     "walls/deep_a",
-    "walls/deep_a"
+    "walls/deep_b",
+    "walls2/deep_d",
+    "walls/deep_a",
+    "walls2/deep_c",
+    "walls/deep_b",
+    "walls2/deep_d"
    ],
    "deep_post": "walls/deep_post"
   },
@@ -186,7 +199,7 @@
   "light": "4fe8d8"
  },
  "lamp": "ff9a45",
- "slag": "ff5a1e",
+ "slag": "ff6a24",
  "motes": "ffbd73",
  "mist": [
   [
@@ -197,7 +210,7 @@
   ],
   [
    -6.5,
-   0.55,
+   0.62,
    "29304c",
    26.0
   ],
@@ -252,6 +265,63 @@
     0,
     3.0
    ]
+  },
+  "halls/gantry": {
+   "slides": {
+    "parts": [
+     [
+      "steel/trolley",
+      [
+       0,
+       7.15,
+       0
+      ]
+     ]
+    ],
+    "way": [
+     4.6,
+     0,
+     0
+    ],
+    "speed": 0.22
+   }
+  },
+  "steel/blast_furnace": {
+   "smoke": [
+    0,
+    13.6,
+    0,
+    2.6,
+    "4a403c70",
+    7.0
+   ]
+  },
+  "steel/great_stack": {
+   "smoke": [
+    0,
+    17.6,
+    0,
+    5.0,
+    "352c2e80",
+    10.0
+   ]
+  },
+  "lots/floodlight": {
+   "lamp": [
+    0,
+    5.0,
+    1.0
+   ]
+  },
+  "walls2/wall_steam": {
+   "smoke": [
+    0,
+    -0.86,
+    0.5,
+    0.8,
+    "8f8f9a30",
+    1.6
+   ]
   }
  },
  "light": {
@@ -282,5 +352,260 @@
   "void": "0d0b12",
   "tall": 2.4,
   "deep": -11.0
- }
+ },
+ "treads": true,
+ "groups": {
+  "stacked": [
+   {
+    "piece": "yard/box_blue",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "yard/box_oxide",
+    "at": [
+     0.1,
+     1.6
+    ],
+    "turn": 2
+   },
+   {
+    "piece": "yard/box_oxide",
+    "at": [
+     0,
+     0.05,
+     1.46
+    ],
+    "turn": -4
+   }
+  ],
+  "row": [
+   {
+    "piece": "yard/box_oxide",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "yard/box_blue",
+    "at": [
+     3.6,
+     0.1
+    ],
+    "turn": 2
+   },
+   {
+    "piece": "yard/box_blue",
+    "at": [
+     1.7,
+     0,
+     1.46
+    ],
+    "turn": 3
+   }
+  ],
+  "goods": [
+   {
+    "piece": "yard/crates",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "yard/barrels",
+    "at": [
+     2.0,
+     0.5
+    ],
+    "turn": 30
+   },
+   {
+    "piece": "yard/spool",
+    "at": [
+     -1.9,
+     0.4
+    ],
+    "turn": 70,
+    "size": 0.7
+   }
+  ],
+  "scrapyard": [
+   {
+    "piece": "yard/heap_a",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "yard/heap_b",
+    "at": [
+     3.4,
+     0.6
+    ],
+    "turn": 50,
+    "size": 0.8
+   },
+   {
+    "piece": "yard/girders",
+    "at": [
+     1.0,
+     2.4
+    ],
+    "turn": 15
+   }
+  ],
+  "tanks": [
+   {
+    "piece": "works/tank",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "works/tank",
+    "at": [
+     4.4,
+     0.2
+    ],
+    "turn": 30,
+    "size": 0.9
+   },
+   {
+    "piece": "works/tank_low",
+    "at": [
+     2.2,
+     3.2
+    ],
+    "size": 0.8
+   }
+  ],
+  "power": [
+   {
+    "piece": "lots/transformer",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "lots/transformer",
+    "at": [
+     3.0,
+     0
+    ]
+   },
+   {
+    "piece": "lots/floodlight",
+    "at": [
+     1.5,
+     -1.8
+    ]
+   }
+  ],
+  "racks": [
+   {
+    "piece": "lots/pipe_rack",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "lots/pipe_rack",
+    "at": [
+     6,
+     0
+    ]
+   },
+   {
+    "piece": "lots/rack_end",
+    "at": [
+     12,
+     0
+    ]
+   }
+  ],
+  "hot": [
+   {
+    "piece": "lots/ingots",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "piece": "lots/ingots",
+    "at": [
+     2.4,
+     0.3
+    ],
+    "turn": 12
+   },
+   {
+    "piece": "yard/girders",
+    "at": [
+     0.8,
+     2.0
+    ],
+    "turn": 4,
+    "size": 0.8
+   }
+  ],
+  "deadtrain": [
+   {
+    "piece": "works/engine",
+    "at": [
+     0,
+     0
+    ],
+    "tip": [
+     14,
+     0
+    ],
+    "turn": -16
+   },
+   {
+    "piece": "works/wagon",
+    "at": [
+     -5.4,
+     2.4
+    ],
+    "turn": 28,
+    "tip": [
+     38,
+     0
+    ]
+   },
+   {
+    "piece": "lots/flat_pipes",
+    "at": [
+     4.8,
+     3.0
+    ],
+    "turn": -52,
+    "tip": [
+     0,
+     8
+    ]
+   },
+   {
+    "piece": "yard/heap_a",
+    "at": [
+     -1.2,
+     3.0
+    ],
+    "size": 0.8
+   }
+  ]
+ },
+ "piece_look": {
+  "glow": 1.9
+ },
+ "litter": 0.7
 }

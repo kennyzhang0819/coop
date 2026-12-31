@@ -1,5 +1,7 @@
 # Effects
 
+The HD look has a layer of its own over this: [effects-hd.md](effects-hd.md).
+
 Everything a fight shows, in 3D. Pictures: [images/fx](images/fx), above all `battle_1.jpg`, `zones.jpg`, `states.jpg`.
 
 | File | What |

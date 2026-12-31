@@ -93,17 +93,19 @@ def draw(view, p):
     for row, f in enumerate((-15, -8, 0, 8, 16)):
         cols = (-72, -36, 0, 36, 72) if row % 2 == 0 else (-90, -54, -18, 18, 54, 90)
         for j, a in enumerate(cols):
-            big = 1.12 if (row + j) % 2 else 0.94
+            big = 0.84 + 0.42 * rnd(row, j, 11)
             L, W = 10.4 * big, 20 * big
+            a = a + 9 * (rnd(row, j, 5) - 0.5)
             ns, nz = math.sin(math.radians(a)), math.cos(math.radians(a))
             n += 1
             if toward(-0.25 if f < -10 else 0.0, ns, nz) < -0.05:
                 continue
-            P = lambda u, v: surface(max(-23, f + 3 - L * u), a + v * W * 1.05, 0.8 + 1.6 * u)
+            f_ = f + 2.4 * (rnd(row, j, 17) - 0.5)
+            P = lambda u, v: surface(max(-23, f_ + 3 - L * u), a + v * W * 1.05, 0.8 + 1.6 * u)
             pts = [P(-0.1, 0.36), P(-0.05, -0.42), P(0.5, -0.54), P(1.0, -0.06), P(0.68, 0.42), P(0.3, 0.52)]
             q = [way.at(*b.at(*v)) for v in pts]
             r = [way.at(*b.at(*v)) for v in (P(-0.1, -0.02), P(1, -0.04))]
-            ochre = (row * 2 + j) % 3 == 0
+            ochre = rnd(row, j, 23) < 0.36
             low = abs(a) > 70
             sc.add(-30 + row * -0.5 * (1 if up else 1) + way.far(f, 10 * ns) * (0.02 if up else 0.02), lambda g, q=q, r=r, ochre=ochre, low=low: scute(g, q, OCHRE if ochre else SCUTE, r, 3 if low else 4, 2))
     # spines on the ridge, the spear
@@ -129,7 +131,7 @@ def draw(view, p):
                 pts.append((x + ex * k * 0.95 + (wv * 0.5 if up else 0), y + o + ey * k * (1.6 if up else 1) + wv + (k * 0.5 if up else 0.2 * k)))
             cells = {}
             for k, (u, v) in enumerate(pts):
-                t = 2.4 * (1 - 0.6 * k / l)
+                t = (1.7 if up else 2.0) * (1 - 0.7 * k / l) * (0.7 if k % 4 == 3 else 1)
                 for m in range(-round(t), round(t) + 1):
                     for e in (0, 1):
                         cells[round(u) + (m if up else e), round(v) + (e if up else m)] = ("red", max(1, min(4, st + (1 if m < 0 else 0) - (1 if (k + j) % 5 == 4 else 0))))

@@ -20,6 +20,7 @@ void vertex() {
 	r = abs(r);
 	fly = step(150.0, r);
 	r -= fly * 200.0;
+	r -= step(15.0, r) * step(r, 45.0) * 20.0;
 	house = step(50.0, r); // buildings stand on a square, with their owner's colour at its corners
 	r -= house * 100.0;
 	mid = vec3(MODEL_MATRIX[3].x, MODEL_MATRIX[3].z - INSTANCE_CUSTOM.w, r);

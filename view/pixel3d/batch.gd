@@ -75,7 +75,7 @@ static func grid() -> ArrayMesh: # one by one, in four rows of four
 static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 	Atlas.open()
 	var out := []
-	for shader: String in (["sprite", "cast", "mark", "hidden"] if live else ["sprite", "cast"]):
+	for shader: String in (["sprite", "cast", "mark", "hidden", "hidden"] if live else ["sprite", "cast"]):
 		var i := MultiMeshInstance3D.new()
 		i.multimesh = mm
 		var m := ShaderMaterial.new()
@@ -84,6 +84,9 @@ static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 		m.set_shader_parameter("normal_map", Atlas.normal)
 		if shader == "sprite" and not live:
 			m.set_shader_parameter("sway", 1.0)
+		if shader == "hidden" and out.size() == 4: # the first is for what the land hides; this one after the sprites, or they paint over it
+			m.render_priority = 1
+			m.set_shader_parameter("giants", 1.0)
 		if shader == "mark":
 			owner.marks = m
 			m.set_shader_parameter("splat_from", -Vector2.ONE * Ground.PAD - Vector2.ONE * Ground.STEP / 2.0)
