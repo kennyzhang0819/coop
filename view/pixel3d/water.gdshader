@@ -27,8 +27,8 @@ vec3 texel(vec2 q, float t) {
 			float near = (1.0 - smoothstep(0.02, 0.13, run)) * smoothstep(0.4, 0.95, deep_);
 			float skin = soft(p * 1.7 + vec2(t * 0.22, 0.0)) * 0.6 + soft(p * 4.1 + vec2(t * 0.3, 1.0)) * 0.4;
 			float veil = 1.0 - 0.75 * steps(smoothstep(0.42, 0.75, m), 4.0);
-			fog += vec3(0.20, 0.045, 0.012) * floor(near * 5.0 + dither(q)) / 5.0 * veil;
-			fog = mix(fog, skin > 0.56 ? vec3(0.13, 0.03, 0.015) : (skin > 0.42 ? vec3(0.75, 0.16, 0.02) : vec3(1.3, 0.52, 0.09)), step(0.35, hot) * veil);
+			fog += vec3(0.17, 0.038, 0.010) * floor(near * 3.0 + dither(q)) / 3.0 * floor(veil * 3.0 + dither(q + 2.0)) / 3.0;
+			fog = mix(fog, skin > 0.56 ? vec3(0.13, 0.03, 0.015) : (skin > 0.42 ? vec3(0.75, 0.16, 0.02) : vec3(0.98, 0.42, 0.07)), step(0.35, hot) * step(dither(q), veil));
 		}
 		return fog;
 	}
