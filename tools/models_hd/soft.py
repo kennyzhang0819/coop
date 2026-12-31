@@ -5,6 +5,7 @@ import math
 
 import bpy
 import numpy as np
+from scipy import ndimage
 from skimage import measure
 
 from shapes import TAU, Geo, Part, limb, norm, sheet, smooth, spline
@@ -157,6 +158,41 @@ class Soft:
         for _ in range(steps):
             p -= out(p) * self.field(p)[:, None] * 0.8
         return p, out(p)
+
+    def hit(self, at, way, far=1.5):
+        """Where lines from outside, all going one way, first meet the skin; what misses keeps its nearest place."""
+        p = np.asarray(at, float).reshape(-1, 3).copy()
+        d = norm(np.asarray(way, float).reshape(1, 3))
+        for _ in range(60):
+            p += d * np.clip(self.field(p) * 0.7, 0, 0.1)[:, None]
+            p = np.where((((p - at) @ d[0]) > far)[:, None], at, p)
+        return self.snap(p, 4)
+
+    def fit(self, part, out, up=(0, 0, 1), at=(0, 0, 0), rx=None, ry=None, lift=0.0, even=1.0):
+        """Beats a flat plate onto this body. The plate keeps its outline and thickness, and takes the body's shape.
+        out, up, at as in face(). rx, ry: about how far it goes round, so that its ends find the right side."""
+        z = norm(np.asarray(out, float))
+        y = np.asarray(up, float)
+        y = norm(y - z * (y @ z))
+        x = np.cross(y, z)
+        lo, hi = part.hi.v.min(0) - 0.004, part.hi.v.max(0) + 0.004
+        n = 13
+        gx, gy = np.meshgrid(np.linspace(lo[0], hi[0], n), np.linspace(lo[1], hi[1], n), indexing="ij")
+        X, Y, Z = gx, gy, 0 * gx
+        if rx:
+            X, Z = rx * np.sin(gx / rx), rx * np.cos(gx / rx) - rx
+        if ry:
+            Y, Z = (ry + Z) * np.sin(gy / ry), (ry + Z) * np.cos(gy / ry) - ry
+        s, _ = self.snap(np.asarray(at, float) + X.reshape(-1, 1) * x + Y.reshape(-1, 1) * y + Z.reshape(-1, 1) * z)
+        s = ndimage.gaussian_filter(s.reshape(n, n, 3), (even, even, 0), mode="nearest") * 0.6 + s.reshape(n, n, 3) * 0.4
+        m = norm(np.cross(np.gradient(s, axis=0), np.gradient(s, axis=1)))
+        m = norm(ndimage.gaussian_filter(m, (even, even, 0), mode="nearest"))
+
+        def onto(v):
+            c = np.stack([(v[:, k] - lo[k]) / (hi[k] - lo[k]) * (n - 1) for k in (0, 1)])
+            read = lambda g: np.stack([ndimage.map_coordinates(g[..., k], c, order=2, mode="nearest") for k in range(3)], 1)
+            return read(s) + norm(read(m)) * (v[:, 2] + lift)[:, None]
+        return part.warp(onto)
 
     def drape(self, skin, over, region, tris=900, cell=None, folds=None, soft=0.03, bone=None):
         """Cloth that lies on this body: its skin lifted by `over`, only where region(p) < 0 (a distance, roughly), with
