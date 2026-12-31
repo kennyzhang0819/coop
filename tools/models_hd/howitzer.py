@@ -83,7 +83,7 @@ def fender():
                       (0.93, 0.44, 0.36), (0.92, 0.75, 0.36), (-1.0, 0.42, 0.36), (-0.99, 0.76, 0.36)], 0.02, steel(CALM, grooves=lambda q: np.minimum(np.abs(q[:, 0] - 0.18), np.abs(q[:, 0] + 0.36)), more=lambda c, d: tone(c, d, step(0.70, 0.71, np.abs(c.q[:, 0] + 0.03) - 0.05), STEEL_DARK))).on("hull").set(name="fender"))
     # the nose of the fender: a plate like a knee's
     out.append(plate([(-0.17, 0.13), (0, 0.19), (0.17, 0.13), (0.175, -0.1), (0.08, -0.155), (-0.08, -0.155), (-0.175, -0.1)], 0.03, ry=0.42, keel=0.12, corner=0.02, lo=0.12, hi=0.014, bulge=0.012,
-                     skin=steel(STEEL_PALE, trim=0.02, line=0.032, team=lambda c: ((c.rim > 0.036) & (np.abs(c.q[:, 0]) < 0.075)).astype(np.float32), rivets=[(-0.135, 0.07), (0.135, 0.07), (-0.135, -0.07), (0.135, -0.07)]))
+                     skin=steel(STEEL_PALE, trim=0.02, line=0.032, team=lambda c: (c.rim > 0.03).astype(np.float32), rivets=[(-0.135, 0.07), (0.135, 0.07), (-0.135, -0.07), (0.135, -0.07)]))
                .face((0.82, 0, 0.62), (0, 0, 1), (0.865, 0.595, 0.485)).on("hull").set(name="fender nose"))
     out.append(plate([(-0.16, 0.09), (0.16, 0.09), (0.17, -0.09), (-0.17, -0.09)], 0.026, ry=0.5, corner=0.02, lo=0.14, hi=0.014, bulge=0.008, skin=steel(CALM, trim=0.016, trim_col=BRONZE, rivets=[(-0.13, 0.055), (0.13, 0.055), (-0.13, -0.055), (0.13, -0.055)]))
                .face((-0.8, 0, 0.5), (0, 0, 1), (-0.955, 0.59, 0.47)).on("hull").set(name="mud flap"))
@@ -92,7 +92,7 @@ def fender():
         low = 0.205 if i != 1 else 0.17
         o = [(-w, 0.075), (w, 0.075), (w + 0.01, -0.07), (w - 0.05, -low * 0.82), (0.05, -low), (-0.05, -low), (-w + 0.05, -low * 0.82), (-w - 0.01, -0.07)]
         team = (lambda c: ((c.rim > 0.034) & (np.abs(c.q[:, 1] + 0.045) < 0.055)).astype(np.float32)) if i == 1 else 0.0
-        out.append(plate(o, 0.028, ry=0.7, corner=0.022, lo=0.15, hi=0.014, bulge=0.01, skin=steel(CALM, trim=0.016, trim_col=BRONZE, line=0.03, team=team, bolts=0.07, rivets=[(-w + 0.045, 0.036), (w - 0.045, 0.036), (0, 0.045)] if i != 1 else [(-w + 0.045, 0.036), (w - 0.045, 0.036)],
+        out.append(plate(o, 0.028, ry=0.7, corner=0.022, lo=0.15, hi=0.014, bulge=0.01, skin=steel(CALM, trim=0.016, trim_col=BRONZE, team=team, rivets=[(-w + 0.045, 0.036), (w - 0.045, 0.036), (0, 0.045)] if i != 1 else [(-w + 0.045, 0.036), (w - 0.045, 0.036)],
                                                                                   grooves=(lambda q: np.abs(np.abs(q[:, 0]) - 0.1) + 9 * (q[:, 1] > 0.0)) if i != 1 else None))
                    .face((0, 1, 0.1), (0, 0, 1), (x, 0.80 + (0.012 if i == 1 else 0), 0.43)).on("skirt.L").set(name=f"skirt {i}"))
     # a slip of parchment under a seal
@@ -101,19 +101,6 @@ def fender():
         slip.scale(-1, 1, 1)
         slip.add(lathe([(0, 0.034), (0.012, 0.03), (0.018, 0.016), (0.014, 0.0)], 9, 40, leather("#9c1f22", rough=0.3), 0.004, "y").move(0, 0.006, 0.004))
         out.append(slip.move(x, 0.848, 0.44 - 0.02 * i).on("slip.L").set(name="slip"))
-    # stowage behind: a box, a roll, a can
-    chest = box(0.2, 0.17, 0.1, 0.012, steel(STEEL_DARK, grooves=lambda q: np.abs(q[:, 2] - 0.018), rough=0.8))
-    for x in (-0.055, 0.055):
-        chest.add(box(0.026, 0.012, 0.045, 0.003, gold(), cut=0).move(x, 0.088, 0.018), lo=False)
-    chest.scale(1.15, 1.05, 0.9).move(-0.03, 0.60, 0.672)
-    out.append(chest.on("hull").set(name="tool chest"))
-    roll = limb([(-0.2, 0.735, 0.655), (-0.1, 0.74, 0.66), (0.05, 0.737, 0.658), (0.16, 0.74, 0.655)], [0.036, 0.043, 0.041, 0.034], (8, 4), (48, 90), cloth("#6d5f49"), bump=lambda u, v: 0.004 * np.sin(v * 40 + 3 * np.sin(TAU * u)))
-    for x in (-0.12, 0.08):
-        n = 10
-        a = TAU * np.arange(n) / n
-        O = np.stack([0 * a, np.cos(a), np.sin(a)], 1)
-        roll.add(strap(V(x, 0.74, 0.658) + O * 0.043, O, 0.018, 0.006, leather("#3a2418"), closed=True, lo=8), lo=False)
-    out.append(roll.on("hull").set(name="roll"))
     return out
 
 
@@ -200,9 +187,9 @@ def legs():
         lo_ = block([(-0.02, -0.036, -0.03), (-0.02, 0.036, -0.03), (-0.02, -0.034, 0.035), (-0.02, 0.034, 0.035), (0.14, -0.05, -0.034), (0.14, 0.05, -0.034), (0.14, -0.04, 0.05), (0.14, 0.04, 0.05), (0.36, -0.03, -0.026), (0.36, 0.03, -0.026), (0.36, -0.026, 0.03), (0.36, 0.026, 0.03)],
                     0.01, steel(CALM, more=lambda c, d: lay(d, gold()(c), (np.abs(c.q[:, 0] - 0.245) < 0.014).astype(np.float32))))
         out.append(lo_.scale(1, 1.45, 1.35).aim(e, turret_side, K).on(f"shin{n}.L").set(name="shin"))
-        shield = plate([(-0.068, 0.14), (0.068, 0.14), (0.08, 0.0), (0.0, -0.15), (-0.08, 0.0)], 0.022, rx=0.13, corner=0.012, lo=0.12, hi=0.01, skin=steel(STEEL, trim=0.012, trim_col=BRONZE)).face(turret_side, -e, K + e * 0.15 + V(0, 0, 0.082))
+        shield = plate([(-0.068, 0.14), (0.068, 0.14), (0.08, 0.0), (0.0, -0.15), (-0.08, 0.0)], 0.022, rx=0.13, corner=0.012, lo=0.12, hi=0.01, skin=steel(CALM)).face(turret_side, -e, K + e * 0.15 + V(0, 0, 0.082))
         out.append(shield.on(f"shin{n}.L").set(name="shin shield"))
-        pad = lathe([(-0.05, 0.0), (-0.05, 0.115), (-0.03, 0.14), (0.005, 0.135), (0.03, 0.075), (0.04, 0.05), (0.065, 0.046), (0.07, 0.0)], 8, 48, steel(STEEL, wear=0.7, more=lambda c, d: lay(d, gold()(c), (c.q[:, 0] > 0.062).astype(np.float32))), 0.008, "z", turn=0.5)
+        pad = lathe([(-0.05, 0.0), (-0.05, 0.115), (-0.03, 0.14), (0.005, 0.135), (0.03, 0.075), (0.04, 0.05), (0.065, 0.046), (0.07, 0.0)], 8, 48, steel(CALM, wear=0.7, more=lambda c, d: lay(d, gold()(c), (c.q[:, 0] > 0.062).astype(np.float32))), 0.008, "z", turn=0.5)
         for k in range(4):
             a = TAU * (k + 0.5) / 4
             claw = block([(0.08, -0.024, -0.02), (0.08, 0.024, -0.02), (0.125, -0.024, -0.02), (0.125, 0.024, -0.02), (0.12, 0, -0.1), (0.09, 0, -0.08)], 0.004, raw("#8b919c", wear=0.9), cut=0)

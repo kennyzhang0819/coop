@@ -26,6 +26,8 @@ def mix(a, b, t):
     return a + (b - a) * t
 
 
+# noise lies on a grid; read askew, limbs that stand upright do not show it
+_ASKEW = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))[0].astype(np.float32)
 _vol = np.random.default_rng(11).random((64, 64, 64)).astype(np.float32)
 
 
@@ -60,7 +62,7 @@ class Texels:
             q = np.column_stack([self.q[:, 1 - g], self.q[:, g] * scale / length, self.P[:, 1] * 0.02])
             return noise(q, scale, octaves, seed)
         n = min(33, max(7, math.ceil(length / scale * 1.6)))      # close enough that no beads show
-        x = sum(noise(self.P + self.F * (length * (k / (n - 1) - 0.5)), scale, octaves, seed) for k in range(n)) / n
+        x = sum(noise((self.P + self.F * (length * (k / (n - 1) - 0.5))) @ _ASKEW, scale, octaves, seed) for k in range(n)) / n
         lo, hi = np.percentile(x, (2, 98))
         return np.clip((x - lo) / max(hi - lo, 1e-6), 0, 1)
 
@@ -328,7 +330,7 @@ def bone(col="#cfc0a0", old="#7d674c", cracks=0.6, rough=0.55, team=0.0, glossy=
         g = c.streak(0.012, 0.16, 2, 101)
         n = c.noise(0.12, 3, 102)
         a = _two(c, old, col, np.clip(0.35 + 0.5 * n + 0.35 * (g - 0.5) + 0.35 * (c.ao - 0.6), 0, 1))
-        d = plain(c, a, rough - 0.2 * glossy + 0.15 * (n - 0.5), 0.0, 0.5, edge=np.clip(rgb(col) * 1.18 + 0.05, 0, 1), edgy=0.7, dirt=1.1)
+        d = plain(c, a, rough - 0.2 * glossy + 0.15 * (n - 0.5), 0.0, 0.5, edge=np.clip(rgb(col) * 1.18 + 0.05, 0, 1), edgy=0.55, dirt=1.1, seamy=0.45)
         k = step(0.86, 0.93, c.streak(0.02, 0.22, 1, 103)) * cracks
         d["h"] += 0.0022 * (g - 0.5) - 0.004 * k
         d["col"] *= (1 - 0.5 * k)[:, None]
@@ -344,13 +346,13 @@ def shell(col="#a88a5e", dark="#5b452f", rings=0.03, gloss=0.35, trim=None, team
         n = c.noise(0.14, 3, 111)
         away = c.rim if c.out is not None else c.q[:, 0]
         away = np.where(away > 5, 0, away)
-        g = np.sin((away + 0.02 * n) * TAU / rings)
-        a = _two(c, dark, col, np.clip(0.55 + 0.4 * (n - 0.5) + 0.16 * g + (0.5 * step(0.09, 0.0, away) - 0.1 if c.out is not None else 0), 0, 1))
+        g = np.sin((away + 0.05 * n + 0.012 * c.noise(0.04, 2, 113)) * TAU / rings) * step(0.25, 0.7, c.noise(0.16, 2, 114))
+        a = _two(c, dark, col, np.clip(0.55 + 0.7 * (n - 0.5) + 0.07 * g + (0.5 * step(0.09, 0.0, away) - 0.1 if c.out is not None else 0), 0, 1))
         k = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
-        a = mix(a, np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.75 + 0.3 * n + 0.12 * g)[:, None], k)
-        d = plain(c, a, 0.7 - 0.4 * gloss + 0.2 * (n - 0.5), 0.0, 0.6, edge=np.clip(rgb(col) * 1.35 + 0.06, 0, 1), edgy=0.75)
+        a = mix(a, np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.72 + 0.4 * n + 0.05 * g)[:, None], k)
+        d = plain(c, a, 0.7 - 0.4 * gloss + 0.2 * (n - 0.5), 0.0, 0.6, seamy=0.35, edge=np.clip(rgb(col) * 1.35 + 0.06, 0, 1), edgy=0.5)
         nick = step(0.80, 0.86, c.noise(0.035, 2, 112, (0.35, 1, 2)))
-        d["h"] += 0.0016 * g - 0.003 * nick + 0.003 * n
+        d["h"] += 0.0009 * g - 0.002 * nick + 0.003 * n
         d["col"] *= (1 - 0.25 * nick)[:, None]
         d["team"] = k
         return (more(c, d) or d) if more else d
@@ -360,13 +362,13 @@ def shell(col="#a88a5e", dark="#5b452f", rings=0.03, gloss=0.35, trim=None, team
 def bark(col="#7a5638", dark="#33221a", size=0.035, depth=0.014, moss=0.0, moss_col="#66803a", glow=None, more=None):
     """Plates of bark along the grain with deep cracks between; moss from 0 to 1 on what looks up; glow: light in the cracks."""
     def skin(c):
-        r = c.streak(size, size * 7, 3, 121)
+        r = c.streak(size, size * 7, 1, 121)
         crack = np.abs(r - 0.5) * 2
         plate = step(0.04, 0.42, crack)
         n = c.noise(0.2, 3, 122)
         fine = c.streak(0.008, 0.08, 2, 123)
-        a = _two(c, dark, col, np.clip(plate * (0.62 + 0.5 * n) + 0.2 * (fine - 0.5), 0, 1))
-        d = plain(c, a, 0.9, 0.0, 0.0, edgy=0.6, dirt=0.8)
+        a = _two(c, dark, col, np.clip(0.18 + 0.82 * plate * (0.55 + 0.6 * n) + 0.2 * (fine - 0.5), 0, 1))
+        d = plain(c, a, 0.9, 0.0, 0.0, edgy=0.4, dirt=0.8, seamy=0.3)
         d["h"] += depth * plate + 0.0025 * fine
         if glow is not None:
             k = step(0.09, 0.0, crack) * step(0.45, 0.7, n)
@@ -398,11 +400,11 @@ def foliage(col="#4f8a42", tip="#a5c65a", rib="#cfe08f", dark="#24472c", veins=7
         k = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
         a = mix(a, np.tile(np.array((0.72, 0.70, 0.72), np.float32), (c.n, 1)) * (0.62 + 0.5 * y)[:, None], k)
         mid = 1 - step(0.025, 0.07, x)
-        side = (1 - step(0.03, 0.1, np.abs(((y - 0.32 * x) * veins) % 1 - 0.5) * 2)) * step(0.05, 0.2, x) * step(1.0, 0.7, x)
-        d = plain(c, a, 0.75 - 0.35 * gloss, 0.0, 0.0, edgy=0.75, dirt=0.35)
+        side = (1 - step(0.02, 0.12, np.abs(((y - 0.32 * x) * veins) % 1 - 0.5) * 2)) * step(0.05, 0.2, x) * step(1.0, 0.7, x)
+        d = plain(c, a, 0.75 - 0.35 * gloss, 0.0, 0.0, edgy=0.35, dirt=0.35, seamy=0.15)
         d["team"] = k * (1 - 0.6 * mid)
         d["col"] = mix(d["col"], np.tile(rgb(rib), (c.n, 1)), np.clip(mid * 0.8 + side * 0.35, 0, 1))
-        d["h"] += 0.004 * mid + 0.0018 * side
+        d["h"] += 0.0025 * mid + 0.0009 * side
         under = c.q[:, 2] < -0.5
         d["col"] = np.where(under[:, None], d["col"] * 0.72 + 0.05, d["col"])
         return d
@@ -422,9 +424,9 @@ def flesh(col="#7c8a5a", dark="#3c4630", sore="#8c3a34", rot=0.5, wet=0.5, more=
         n = c.noise(0.09, 3, 151)
         k = step(0.74 - 0.25 * rot, 0.80 - 0.25 * rot, n)
         lip = k * (1 - step(0.80 - 0.25 * rot, 0.86 - 0.25 * rot, n))
-        raw_ = plain(c, _two(c, "#3d1216", sore, c.noise(0.03, 3, 152)), 0.7 - 0.45 * wet, 0.0, 0.0, edgy=0.6)
+        raw_ = plain(c, _two(c, "#3d1216", sore, c.noise(0.03, 3, 152)), 0.7 - 0.35 * wet, 0.0, 0.0, edgy=0.4, seamy=0.5)
         d = lay(d, raw_, k)
-        d["h"] += -0.008 * k + 0.006 * lip
+        d["h"] += -0.006 * k + 0.004 * lip
         d["rough"] -= 0.3 * wet * step(0.6, 0.3, c.ao)
         return (more(c, d) or d) if more else d
     return skin
