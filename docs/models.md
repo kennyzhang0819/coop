@@ -12,6 +12,7 @@ Every unit and house is made by a script in Blender. All the Beasts are done too
 - The Humans: `humans.py` (howitzer, skyhawk, citadel), `humans_units.py` (soldiers on one shared body, `Man`), `humans_machines.py`, `humans_air.py`, `humans_town.py`.
 
 - The Beasts: `beasts.py` (wolf, quillback, rhino, great_den), `beasts_units.py`, `beasts_town.py`, and what they share in `beasts_kit.py`: ramps, `shell`, `ell`, `wing`, `sheet`, `limb` and `scuttle` for insects' legs, `earth` and `dug` for burrows. Ramps are known by name in all files at once, so theirs begin with `b_`.
+- The Plants: `plants.py`, `plants_units.py`, `plants_town.py`: [models-plants.md](models-plants.md).
 
 ## The contract
 

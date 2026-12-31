@@ -4,9 +4,9 @@ extends SceneTree
 
 const Shot := preload("res://tools/models_shot.gd")
 const DIR := "res://art3d/units/"
-const MORE := {"mechanic": ["work"], "pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
+const MORE := {"mechanic": ["work"], "root_mole": ["work"], "pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
 	"ore_beetle": ["work"], "hive_egg": ["hatch"]}
-const ODD := {"pod": {"r": 0.5, "rooted": true}, "maggot": {"r": 0.26}} # models of what is no unit
+const ODD := {"pod": {"r": 0.5, "rooted": true}, "pollen_drone": {"r": 0.25, "air": true, "w": []}, "maggot": {"r": 0.26}} # models of what is no unit
 const BEASTS := ["wolf", "quillback", "rhino", "great_den", "ore_beetle", "blowfly", "puffer", "snapper", "toad", "croc", "nurse", "sporecap", "nest", "locust",
 	"bat", "blightwing", "moth", "mothling", "mosquito", "gazer", "changeling", "sporeling", "pack_alpha", "maggot", "hive_egg",
 	"bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
