@@ -25,6 +25,11 @@ def feather(root, tip, w, r, bone, lift=0.0, thick=0.03, up=(0, 0, 1), edge=None
     return out
 
 
+def hoop(at, r, h, ramp, wide=0.05, n=14):
+    """A ring lying flat, open in the middle."""
+    return lathe([(-h / 2, r - wide), (-h / 2, r), (h / 2, r), (h / 2, r - wide)], n, ramp, axis="z", hoop=True).move(*at)
+
+
 def tumble(m, name, spin=260, wings=()):
     """Shot down: it rolls over, loses its wings and drops; the view takes it to the ground."""
     def fn(t):
@@ -58,7 +63,9 @@ def ambulance():
                hull([(-0.2, 0.36, H + 0.12), (-0.04, 0.36, H + 0.12), (-0.12, 0.36, H + 0.4), (-0.17, 0.4, H + 0.12), (-0.07, 0.4, H + 0.12), (-0.12, 0.39, H + 0.37)], bevel=0).team()), bone="body")
     # The roof in the team's colour with a white cross: what one sees from above.
     for q in (1, -1):
-        m.add(slab([(-0.36, 0), (0.36, 0), (0.36, 0.36), (-0.36, 0.36)], 0.035, bevel=0.01, plane="xy").rot("x", 45).scale(0.42 / 0.36 * 0.8, 1, 1).move(-0.12, 0.0, H + 0.325 + 0.0).rot("z", 90 if q > 0 else -90, (-0.12, 0, 0)).move(0, 0, -0.0).team().set(lift=0.0), bone="body")
+        m.add(hull([(-0.12, 0.34, H + 0.57), (-0.12 + 0.3 * q, 0.34, H + 0.29), (-0.12, 0.34, H + 0.62), (-0.12 + 0.33 * q, 0.34, H + 0.31)], bevel=0.01, both=True).team(), bone="body")
+        m.add(hull([(-0.12 + 0.05 * q, 0.05, H + 0.6), (-0.12 + 0.28 * q, 0.05, H + 0.385), (-0.12 + 0.05 * q, 0.05, H + 0.55), (-0.12 + 0.28 * q, 0.05, H + 0.33)], "ivory", 0, both=True).set(lift=0.15), bone="body")
+        m.add(hull([(-0.12 + 0.14 * q, 0.16, H + 0.517), (-0.12 + 0.21 * q, 0.16, H + 0.452), (-0.12 + 0.14 * q, 0.16, H + 0.45), (-0.12 + 0.21 * q, 0.16, H + 0.4)], "ivory", 0, both=True).set(lift=0.15), bone="body")
     m.add(lathe([(-0.02, 0.07), (0.04, 0.1), (0.09, 0.05)], 8, "gold", axis="z").move(-0.12, 0, H + 0.58), bone="body")
     m.add(lathe([(0, 0.03), (0.07, 0.07), (0.24, 0)], 7, axis="z").move(-0.12, 0, H + 0.65).glow("#fff6d8", "#ff5a3a", (-0.12, 0, H + 0.7), 0.17), bone="lamp")
     # Wings of white feathers with golden tips, up and back.
@@ -238,7 +245,7 @@ def chopper():
     for x in (-0.3, 0.3):
         m.add(block((x, 0, H + 0.0), (0.07, 0.5, 0.22), "brass", 0.014), bone="body")
     # Rotors on outriggers, in brass hoops with a blue glint.
-    m.add(both(rod((0.02, 0.18, H + 0.04), (0.02, 0.44, H + 0.1), 0.05, 0.04, "wood", 6), ring((0.02, 0.72, H + 0.12), 0.34, 0.08, 14, "wood", "z", 0.285), ring((0.02, 0.72, H + 0.165), 0.33, 0.025, 14, "gold", "z", 0.29), rod((0.02, 0.42, H + 0.1), (0.02, 1.02, H + 0.1), 0.022, None, "mech_dark", 5)), bone="body")
+    m.add(both(rod((0.02, 0.18, H + 0.04), (0.02, 0.44, H + 0.1), 0.05, 0.04, "wood", 6), hoop((0.02, 0.72, H + 0.12), 0.35, 0.09, "wood"), hoop((0.02, 0.72, H + 0.175), 0.34, 0.03, "gold"), rod((0.02, 0.42, H + 0.1), (0.02, 1.02, H + 0.1), 0.022, None, "mech_dark", 5)), bone="body")
     for i in range(3):
         b = hull([(0.03, 0.02, -0.012), (0.03, -0.03, 0.012), (0.27, 0.05, -0.016), (0.27, -0.05, 0.02), (0.03, 0.02, 0.0), (0.27, 0.05, 0.0)], "mech_pale", 0).set(lift=0.1)
         m.add(both(b.rot("z", 120 * i).move(0.02, 0.72, H + 0.15).on("rotor.L")))

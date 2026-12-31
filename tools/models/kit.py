@@ -288,8 +288,9 @@ def tube(path, radii, n=8, ramp="hide_grey", power=2.0, up=(0, 0, 1), smooth=60.
     return Part(v, f, ramp, smooth)
 
 
-def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
-    """Turned things along +x (or y, z): profile is a list of (along, radius) and may go back into itself."""
+def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0, hoop=False):
+    """Turned things along +x (or y, z): profile is a list of (along, radius) and may go back into itself.
+    A hoop closes the profile on itself, with a hole in the middle, in place of two flat ends."""
     v, f, rings = [], [], []
     for a, r in profile:
         if r <= 1e-6:
@@ -300,7 +301,7 @@ def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
         for k in range(n):
             t = 2 * math.pi * (k + turn) / n
             v.append((a, math.cos(t) * r, math.sin(t) * r))
-    for a, b in zip(rings, rings[1:]):
+    for a, b in zip(rings, rings[1:] + rings[:1] if hoop else rings[1:]):
         for k in range(n):
             j = (k + 1) % n
             if len(a) == 1:
@@ -309,9 +310,9 @@ def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
                 f.append((a[k], a[j], b[0]))
             else:
                 f.append((a[k], a[j], b[j], b[k]))
-    if len(rings[0]) > 1:
+    if len(rings[0]) > 1 and not hoop:
         f.append(tuple(rings[0][::-1]))
-    if len(rings[-1]) > 1:
+    if len(rings[-1]) > 1 and not hoop:
         f.append(tuple(rings[-1]))
     p = Part(v, f, ramp, smooth)
     if axis == "z":
