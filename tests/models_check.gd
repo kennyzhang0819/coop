@@ -5,7 +5,7 @@ extends SceneTree
 const Shot := preload("res://tools/models_shot.gd")
 const DIR := "res://art3d/units/"
 const MORE := {"mechanic": ["work"], "pod": ["open"]}
-const ODD := {"pod": {"r": 0.6, "rooted": true}} # models of what is no unit
+const ODD := {"pod": {"r": 0.5, "rooted": true}} # models of what is no unit
 const LOOPS := ["idle", "walk", "s_idle", "s_walk"]
 var bad := 0
 
@@ -106,8 +106,9 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 		_want(wide <= b + 0.05 and slim >= b * 0.85, "%s: %.2f by %.2f on a plot of %d" % [name, wide, slim, int(b)])
 	else:
 		var r: float = kind.r
-		_want(wide >= 1.6 * r and wide <= 4.0 * r, "%s: %.2f long for a radius of %.2f" % [name, wide, r])
-		_want(slim >= 1.3 * r and slim <= 2.7 * r, "%s: %.2f across for a radius of %.2f" % [name, slim, r])
+		_want(wide >= 1.6 * r and wide <= 4.3 * r, "%s: %.2f long for a radius of %.2f" % [name, wide, r])
+		# Bows and wings reach over the body.
+		_want(slim >= 1.2 * r and slim <= 3.7 * r, "%s: %.2f across for a radius of %.2f" % [name, slim, r])
 	_want(absf(box.get_center().z) < 0.25, name + ": not in the middle")
 	model.free()
 

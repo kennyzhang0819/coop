@@ -519,7 +519,7 @@ def vault():
 
     def idle(t):
         a = curve(t, (0.1, 0), (0.3, 1), (0.6, 1), (0.8, 0))
-        return {"door": (0, 90 * a, 0), "core": dict(r=(0, 0, 60 * t), p=(0, 0, 0.03 * wave(t, 2)), s=1 + 0.05 * wave(t, 3)), "star": dict(s=1 + 0.12 * wave(t, 2))}
+        return {"door": (0, 90 * a, 0), "core": dict(r=(0, 0, 40 * wave(t)), p=(0, 0, 0.03 * wave(t, 2)), s=1 + 0.05 * wave(t, 3)), "star": dict(s=1 + 0.12 * wave(t, 2))}
     m.clip("idle", 5.0, idle, True)
     ruin(m, "house", ("door",), 2.1)
     m.build()

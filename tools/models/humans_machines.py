@@ -273,7 +273,7 @@ def pod():
             d[f"petal{i}"]["r"] = tuple(math.degrees(x) for x in e)
             d[f"petal{i}"]["p"] = (0, 0, -0.06 * k)
         return d
-    m.clip("idle", 2.0, lambda t: {}, True)
+    m.clip("idle", 2.0, lambda t: {"cap": dict(p=(0, 0, 0.02 + 0.02 * wave(t)))}, True)
     m.clip("open", 0.7, lambda t: pose(curve(t, (0, 0), (0.6, 1), (0.75, 0.94), (1, 1))))
     m.clip("death", 0.7, lambda t: {k: ({**v, "p": tuple(x - (0.5 * t if j == 2 else 0) for j, x in enumerate(v["p"]))}) for k, v in pose(1).items()})
     m.build()
