@@ -25,7 +25,8 @@ var units: Array[Unit] = []
 var by_id := {}
 var next_id := 1
 var players: Array = []
-var events: Array = [] # of this tick, for the view
+var events: Array = [] # of this tick and of the commands before it, for the view
+var _told := 0 # how many of them were there when the last tick ended
 var zones: Array = []
 var shots: Array = []
 var difficulty := "normal"
@@ -177,6 +178,7 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
 	_wear(u, kind)
+	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
 	if u.team == 1 and not u.d.has("resource"):
 		u.hp_max *= diff.get("hp", 1.0)

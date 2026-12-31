@@ -98,6 +98,13 @@ func tell_all(us: Array, o: Dictionary, queued := false) -> String:
 	return w.command(us[0].owner, {"c": "order", "units": us.map(func(u: Unit) -> int: return u.id), "o": o, "q": queued})
 
 
+## The same body without a weapon.
+func still(u: Unit) -> Unit:
+	u.d = u.d.duplicate()
+	u.d["armed"] = false
+	return u
+
+
 ## Casts at a unit, a place, or nothing.
 func cast(u: Unit, a: String, at: Variant = null, queued := false) -> String:
 	var o := {"t": "cast", "a": a}

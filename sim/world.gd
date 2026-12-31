@@ -54,8 +54,10 @@ func _settle(p: RefCounted, at: Vector2) -> void:
 
 
 func step() -> void:
-	events.clear()
+	events = events.slice(_told)
+	_told = 0
 	if state != "playing":
+		_told = events.size()
 		return
 	tick += 1
 	_paths_left = PATHS
@@ -78,6 +80,7 @@ func step() -> void:
 	_heroes()
 	_reap()
 	_lost_all()
+	_told = events.size()
 
 
 func _tick_unit(u: Unit) -> void:

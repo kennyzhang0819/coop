@@ -5,12 +5,6 @@ func field(_first := "", _second := "", difficulty := "hard") -> void:
 	super("shepherd", "gardener", difficulty)
 
 
-func still(u: Unit) -> Unit:
-	u.d = u.d.duplicate()
-	u.d["armed"] = false
-	return u
-
-
 func den(x := -8.0, y := 0.0, owner := 0) -> Unit:
 	var b := w.spawn("great_den", owner, (MID + Vector2(x, y)).floor() + Vector2(0.5, 0.5))
 	b.born = -100 * 20
