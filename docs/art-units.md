@@ -230,7 +230,7 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 
 What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
 
-A third death, `death3` (burnt), is played like the others: the view picks by the unit's number.
+A third death, `death3` (burnt): who has all three dies by what killed him (`units.how`, set by `fx_hd.gd`): blown apart by `death2`, burnt by `death3`, else `death`. With two the unit's number picks.
 
 ### Brute
 

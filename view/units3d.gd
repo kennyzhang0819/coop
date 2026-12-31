@@ -15,6 +15,7 @@ const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildi
 var ground: Ground
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
+var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
@@ -112,6 +113,9 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				by_id.erase(id)
 				var ends: Array = ["death", "death2", "death3"].filter(o.play.has_animation)
 				var end: String = ends[id % ends.size()]
+				if ends.size() == 3: # topples, is blown apart, burns
+					end = {"blast": "death2", "burn": "death3"}.get(how.get(id, ""), "death")
+				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
 					end = pre + "death"
@@ -204,13 +208,13 @@ func top_of(u: RefCounted, over: float, cam: Camera3D) -> Vector3:
 
 
 ## Where the shots of a unit leave, or INF if its model does not say.
-func tip_of(id: int) -> Vector3:
+func tip_of(id: int, second := false) -> Vector3:
 	var o: Variant = by_id.get(id)
 	if o == null or o.bones == null:
 		return Vector3.INF
-	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip)).origin
+	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip)).origin
 	if o.get("turret") != null:
-		var pose: Vector3 = o.bones.get_bone_global_pose(o.tip).origin
+		var pose: Vector3 = o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip).origin
 		var pivot: Vector3 = o.bones.get_bone_global_pose(o.turret.bone).origin
 		return o.bones.global_transform * (pivot + (pose - pivot).rotated(Vector3.UP, o.turret.angle))
 	if o.head != null: # turned after the clip, so the pose does not know
@@ -220,7 +224,7 @@ func tip_of(id: int) -> Vector3:
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": hd and Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": hd and Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "tip2": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
@@ -240,6 +244,7 @@ func _stand(u: RefCounted) -> Dictionary:
 				if b.find_bone(end) >= 0:
 					o.bones = b
 					o.tip = b.find_bone(end)
+					o.tip2 = b.find_bone("tip2")
 				if fine and b.find_bone("turret") >= 0:
 					o.turret = Turn.new()
 					o.turret.bone = b.find_bone("turret")

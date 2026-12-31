@@ -28,7 +28,7 @@ func rows() -> Dictionary:
 		"charge": ["thornblade", 2, "howitzer", 1, 5.0, 0], "bile": ["toad", 1, "archer", 1, 5.0, 2],
 		"on_metal": ["archer", 2, "howitzer", 1, 5.0, 2], "on_flesh": ["archer", 2, "rhino", 1, 5.0, 2], "on_wood": ["archer", 2, "ironbark", 1, 5.0, 2],
 		"shield": ["archer", 2, "ironbark", 1, 5.0, 3], "dies_archer": ["howitzer", 1, "archer", 3, 5.0, 1], "dies_howitzer": ["ironbark", 1, "howitzer", 1, 5.0, 1], "dies_wolf": ["thornblade", 1, "wolf", 2, 0.0, 1], "dies_rhino": ["howitzer_set", 1, "rhino", 1, 7.0, 1],
-		"dies_thornblade": ["archer", 2, "thornblade", 1, 4.0, 1], "dies_ironbark": ["howitzer", 1, "ironbark", 1, 5.0, 1], "dies_skyhawk": ["archer", 2, "skyhawk", 1, 4.0, 1], "dies_brute": ["archer", 2, "brute", 1, 4.5, 1], "dies_hulk": ["rhino", 1, "hulk", 1, 0.0, 1], "dies_burnt": ["sun_reed", 1, "shambler", 4, 5.0, 1],
+		"dies_thornblade": ["archer", 2, "thornblade", 1, 4.0, 1], "dies_ironbark": ["howitzer", 1, "ironbark", 1, 5.0, 1], "dies_skyhawk": ["archer", 2, "skyhawk", 1, 4.0, 1], "dies_brute": ["archer", 2, "brute", 1, 4.5, 1], "dies_hulk": ["rhino", 1, "hulk", 1, 0.0, 1], "brute_burnt": ["sun_reed", 1, "brute", 2, 5.0, 1], "brute_blown": ["howitzer", 1, "brute", 1, 5.0, 1], "dies_burnt": ["sun_reed", 1, "shambler", 4, 5.0, 1],
 	}
 
 
