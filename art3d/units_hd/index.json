@@ -1,0 +1,79 @@
+{
+ "archer": {
+  "faction": "humans",
+  "height": 1.27,
+  "wide": 0.97,
+  "tris": 9266,
+  "parts": 73,
+  "bones": 33,
+  "stride": 1.26,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": false,
+    "hit": 0.14
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.5,
+    "loop": false
+   }
+  }
+ },
+ "howitzer": {
+  "faction": "humans",
+  "height": 1.46,
+  "wide": 2.38,
+  "tris": 18292,
+  "parts": 153,
+  "bones": 44,
+  "stride": 1.256,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.733,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.5,
+    "loop": false
+   },
+   "death2": {
+    "seconds": 1.8,
+    "loop": false
+   },
+   "set": {
+    "seconds": 2.7,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.0
+   }
+  }
+ }
+}
