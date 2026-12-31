@@ -13,15 +13,20 @@ func _init() -> void:
 		for f in DirAccess.get_files_at(Hd.DIR):
 			if f.ends_with(".glb"):
 				names.append(f.get_basename())
+	var arts := {}
+	for k: String in units:
+		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
+			arts[units[k].get("art", k)] = units[k]
 	for name in names:
+		var art := name.trim_suffix("_2").trim_suffix("_3") # looks of one kind
 		_want(Hd.has(name), name + ": no .json beside it")
-		_want(units.has(name), name + ": no such unit in data/units.json")
+		_want(arts.has(art), name + ": no such unit in data/units.json")
 		var t0 := Time.get_ticks_msec()
 		var model := Hd.make(name, Color.RED)
 		_want(model != null, name + ": does not load")
-		if model == null or not units.has(name) or not Hd.has(name):
+		if model == null or not arts.has(art) or not Hd.has(name):
 			continue
-		_one(name, model, Hd.facts[name], units[name])
+		_one(name, model, Hd.facts[name], arts[art])
 		print("%s: %d triangles, loaded in %d ms" % [name, Hd.facts[name].tris, Time.get_ticks_msec() - t0])
 		model.free()
 	print("hd: %d units, %d wrong" % [names.size(), bad])
