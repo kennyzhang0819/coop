@@ -197,7 +197,7 @@ func _dress(_n: Node, _owner: int) -> void:
 # --- which picture ---
 
 func _wear(o: Dictionary, u: Unit) -> void:
-	var sheet := Atlas.sheet(u.d)
+	var sheet := Views.sheet(u.d.art, u.d.scale, "side")
 	var key: String = sheet + "|" + u.d.pre
 	if not _kinds.has(key):
 		var idle: Array = Atlas.sheets[sheet][Views.clips(u.d.art, u.d.pre, "side").idle[0][0]]
@@ -277,7 +277,7 @@ func _fall(o: Dictionary) -> void:
 	elif u.r > 0.8:
 		how = "giant"
 	_fallen.append({"f": o.f, "art": o.art, "at": o.n.position, "ground": o.y, "left": o.left, "team": TEAMS[mini(u.owner, 3)], "foot": o.foot, "r": u.r, "t": _now, "how": how, "mech": "mech" in u.d.attrs, "back": _back(u), "hit": false,
-		"fall": Views.death(u.d.art) if u.d.scale == 1.0 and not o.air else [], "way": -1.0 if race != "beasts" else 1.0, "h": o.high})
+		"fall": Views.death(u.d.art) if u.d.scale == 1.0 else [], "way": -1.0 if race != "beasts" else 1.0, "h": o.high})
 
 
 const LASTS := {"topple": 52.0, "giant": 80.0, "drop": 60.0, "wreck": 110.0, "wilt": 16.0, "sink": 26.0}
@@ -298,7 +298,7 @@ func _show_fallen() -> void:
 		var f: Array = d.f
 		var end := clampf((t - life + 12.0) / 12.0, 0.0, 1.0) # it goes at last
 		if not d.fall.is_empty(): # he has one drawn
-			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back)
+			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back, (d.at.y - d.ground) * (1.0 - minf(1.0, t * t / 64.0))) # whoever flew comes down in its first four frames
 			if t > d.fall[2] * 1.4 and not d.hit:
 				d.hit = true
 				if d.r > 0.8 and thud.is_valid():

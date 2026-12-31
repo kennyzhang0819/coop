@@ -45,11 +45,11 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-Two textures of 4096x3848, 126 MB together, more with every kind that gets views. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
+Two textures of 4096x4464, 146 MB together. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 
-- Kinds without views (docs/art-views.md says which) face left or right only.
+- Kinds without views (all but the demo's roster) face left or right only.
 - A crowd of big ones still hides the small ones among them. Everybody is darker towards the feet, so that heads stand out from who is behind, and outlines show through; more would mean smaller giants.
 - Light on a sprite is a trick: a lamp behind somebody lights his face a little too.
 - The HUD's letters are smooth, for the sake of reading; its lines and stones are as big as the world's texels (`Kit.texels`).
