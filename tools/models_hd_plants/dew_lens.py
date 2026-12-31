@@ -71,6 +71,9 @@ def dew(c):
     k = step(0.36, 0.08, d - 0.18 * f)
     col = mix(col, np.tile(rgb("#7fe9f5"), (c.n, 1)), step(0.62, 0.22, d) * 0.55)
     col = mix(col, np.tile(rgb("#ffe89a"), (c.n, 1)), k)
+    # toward the beam's turquoise: blue is an owner's colour
+    r, g, b = col.T
+    col = mix(col, np.column_stack([r * 0.9, g + (b - g) * 0.62, b * 0.92]), np.clip((b - r) * 4, 0, 1))
     s = plain(c, col, 0.08, 0.0, 0.0, edgy=0.0, dirt=0.0)
     s["emit"][:] = 0.74
     return s
