@@ -15,7 +15,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "art3d", "hd")
+OUT = os.path.join(ROOT, "art3d", "hd", "smooth" if os.environ.get("SMOOTH") == "1" else "")
+SMOOTH = os.environ.get("SMOOTH") == "1"  # the look that goes with tools/models: one tone a surface and a light edge
 QUICK = os.environ.get("QUICK") == "1"  # a quarter of the size and samples
 
 
@@ -30,6 +31,8 @@ MATERIALS = {
     "dark": ("#2c303a", "#20232b", 0.6, 0.6, "#747d8a", 0.7, 0.2, 0.7, 0),
     "steel": ("#7d8590", "#5f6773", 0.85, 0.42, "#cfd6db", 0.8, 0.2, 0.7, 0),
     "polish": ("#b9c0c8", "#98a0aa", 0.9, 0.3, "#f2f6f8", 0.8, 0.05, 0.4, 0),
+    "rock": ("#5a5560", "#46424d", 0.0, 0.9, "#a59d9e", 0.6, 0.1, 0.9, 0),
+    "leaf": ("#6a6748", "#4f4d38", 0.0, 0.9, "#8f8b64", 0.4, 0.0, 0.8, 0),
     "oxide": ("#7a3b2a", "#592a22", 0.35, 0.65, "#b9a08c", 0.8, 0.45, 0.8, 0),
     "blue": ("#365468", "#294152", 0.35, 0.6, "#a5b4ba", 0.8, 0.45, 0.8, 0),
     "ochre": ("#a8772c", "#7f5620", 0.3, 0.6, "#cfc3a6", 0.9, 0.5, 0.8, 0),
@@ -45,6 +48,30 @@ MATERIALS = {
     "teal": ("#5fe6d6", "#39bdb8", 0.0, 0.4, "#c8fff4", 0.5, 0.0, 0.0, 1),
 }
 NAMES = list(MATERIALS)
+# in the smooth look: the ramps of tools/models/kit.py, body and edge
+CLEAN = {
+    "iron": ("#5c6270", "#9aa2ae"), "dark": ("#3b404d", "#6d7481"), "steel": ("#6f7683", "#a4abb4"), "polish": ("#8a919b", "#bcc2c8"),
+    "oxide": ("#8c4a36", "#c07a58"), "blue": ("#476a80", "#7fa0b0"), "ochre": ("#b5853a", "#e0b868"), "bone": ("#a89c86", "#d3c8b0"),
+    "brass": ("#a87c3c", "#dcb468"), "stone": ("#5e5c69", "#8b8894"), "rust": ("#855641", "#b3805f"), "wood": ("#5f483c", "#87695a"),
+    "rubber": ("#34343c", "#5a5a64"), "rock": ("#5f5b68", "#8d8892"), "leaf": ("#6f7050", "#9a9a70"),
+}
+
+
+def target(name):
+    """From now on everything is written to art3d/hd/<name>/: a tileset of its own."""
+    global OUT
+    OUT = os.path.join(ROOT, "art3d", "hd", name)
+    os.makedirs(OUT, exist_ok=True)
+
+
+def material(name, spec):
+    """One more material: (colour, other tone, metal, roughness, worn edge, how worn, how rusty, how dirty, glow)."""
+    MATERIALS[name] = spec
+    if name not in NAMES:
+        NAMES.append(name)
+
+
+STAIN = ["#6b3a22", "#94582f"]  # what the seventh number of a material lays on: rust here, moss or lichen elsewhere
 
 
 class Piece:
@@ -268,11 +295,45 @@ class Nodes:
         return self.range(d.outputs["Value"], 0.985, 0.80)
 
 
+def clean(k, name, spec, what, out):
+    """One tone a surface, a broad light edge, soft shade in corners, darker towards the foot of what looks down."""
+    glow = spec[8]
+    if what == "normal":
+        s = k.n("BsdfDiffuse")
+        bev = k.n("Bevel", samples=8)
+        bev.inputs["Radius"].default_value = 0.03
+        k.put(bev.outputs[0], s.inputs["Normal"])
+        k.put(s.outputs[0], out.inputs[0])
+        return
+    if what == "colour":
+        body, lit = CLEAN.get(name, (spec[0], spec[4]))
+        c = k.mix(lin(body), lin(lit), k.math("MULTIPLY", k.edge(0.04), 0.85))
+        if glow == 0:
+            up = k.n("SeparateXYZ")
+            k.put(k.n("NewGeometry").outputs["Normal"], up.inputs[0])
+            shade = k.math("MULTIPLY", k.range(k.ao(0.7), 0.0, 1.0, 0.42, 1.0), k.range(up.outputs[2], -0.4, 0.9, 0.72, 1.0))
+            g = k.n("CombineColor")
+            for i in range(3):
+                k.put(k.math("POWER", shade, (1.1, 1.0, 0.85)[i]), g.inputs[i])
+            c = k.mix(c, g.outputs[0], 1.0, "MULTIPLY")
+    else:
+        g = k.n("CombineColor")
+        k.put(0.78, g.inputs[0])
+        k.put(0.15 if spec[2] > 0.5 else 0.0, g.inputs[1])
+        k.put(float(glow), g.inputs[2])
+        c = g.outputs[0]
+    e = k.n("Emission")
+    k.put(c, e.inputs[0])
+    k.put(e.outputs[0], out.inputs[0])
+
+
 def paint(mat, spec, what, image):
     a, b, metal, rough, worn, wear, rust, dirt, glow = spec
     k = Nodes(mat)
     out = k.n("OutputMaterial")
-    if what == "normal":
+    if SMOOTH:
+        clean(k, mat.name, spec, what, out)
+    elif what == "normal":
         s = k.n("BsdfDiffuse")
         bump = k.n("Bump")
         bump.inputs["Strength"].default_value = 0.22 if glow == 0 else 0
@@ -293,7 +354,7 @@ def paint(mat, spec, what, image):
         rusty = k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n3, 0.75), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, near), 0.42)), 0.45, 0.62), rust)
         if what == "colour":
             c = k.mix(lin(a), lin(b), k.range(n1, 0.35, 0.65))
-            c = k.mix(c, k.mix(lin("#6b3a22"), lin("#94582f"), k.range(n2, 0.4, 0.6)), rusty)
+            c = k.mix(c, k.mix(lin(STAIN[0]), lin(STAIN[1]), k.range(n2, 0.4, 0.6)), rusty)
             speck = k.noise(42.0, 3)
             if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain
                 v = k.n("TexVoronoi", feature="DISTANCE_TO_EDGE")
@@ -422,6 +483,9 @@ def bake(name, pieces, size=2048, samples=8, sharp=38):
     bpy.ops.wm.read_factory_settings(use_empty=True) if not bpy.data.objects.get("keep") else None
     engine(samples)
     os.makedirs(OUT, exist_ok=True)
+    if SMOOTH:  # flat tones need half the texels
+        size, samples = size // 2, samples * 2
+        engine(samples)
     if QUICK:
         size //= 2
     all_ = bmesh.new()
@@ -459,5 +523,6 @@ def bake(name, pieces, size=2048, samples=8, sharp=38):
     c, r, n = got["colour"], got["rough"], got["normal"]
     write(name, np.dstack([srgb(c[..., :3]), r[..., 2]]))
     write(name + "_n", np.dstack([n[..., 0], n[..., 1], r[..., 0], r[..., 1]]))
-    export(name, split(ob, [p.name for p in pieces]))
+    if not SMOOTH or name == "rocks":  # the smooth look has its own rocks only
+        export(name, split(ob, [p.name for p in pieces]))
     print(f"  done {time.time() - t0:.0f}s", flush=True)

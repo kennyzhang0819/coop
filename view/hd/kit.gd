@@ -1,20 +1,23 @@
 extends RefCounted
-## Baked pieces of the land: Kit.mesh("walls", "wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
+## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
 
 const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
 
+static var smooth := false # the look that goes with today's models; it has pictures and rocks of its own, the rest is shared
 static var _sets := {}
 static var _textures := {}
 static var bytes := 0 # of textures
 
 
 ## With its mipmaps, packed to a quarter where the card and this build of Godot can. Packing takes a second a sheet, so it is kept in user://.
-static func image(name: String) -> Image:
+static func image(plain: String) -> Image:
+	var name := _own(plain)
 	var raw := FileAccess.get_file_as_bytes(DIR + name + ".webp")
 	assert(not raw.is_empty(), "no texture " + name)
 	var pack := RenderingServer.has_os_feature("bptc") and not "pack=0" in OS.get_cmdline_user_args() # software rendering unpacks them at a crawl
-	var kept := CACHE + "%s_%x.bin" % [name, hash(raw)]
+	var file := name.replace("/", "_")
+	var kept := CACHE + "%s_%x.bin" % [file, hash(raw)]
 	var i := Image.new()
 	if pack and FileAccess.file_exists(kept):
 		var f := FileAccess.open(kept, FileAccess.READ)
@@ -29,7 +32,7 @@ static func image(name: String) -> Image:
 		if pack and i.compress(Image.COMPRESS_BPTC) == OK and i.get_format() == Image.FORMAT_BPTC_RGBA:
 			DirAccess.make_dir_recursive_absolute(CACHE)
 			for old in DirAccess.get_files_at(CACHE):
-				if old.begins_with(name + "_") and old.trim_prefix(name + "_").trim_suffix(".bin").is_valid_hex_number():
+				if old.begins_with(file + "_") and old.trim_prefix(file + "_").trim_suffix(".bin").is_valid_hex_number():
 					DirAccess.remove_absolute(CACHE + old)
 			var f := FileAccess.open(kept, FileAccess.WRITE)
 			if f != null:
@@ -39,13 +42,19 @@ static func image(name: String) -> Image:
 	return i
 
 
-static func texture(name: String) -> ImageTexture:
+static func _own(name: String, end := ".webp") -> String:
+	return "smooth/" + name if smooth and FileAccess.file_exists(DIR + "smooth/" + name + end) else name
+
+
+static func texture(plain: String) -> ImageTexture:
+	var name := _own(plain)
 	if not _textures.has(name):
-		_textures[name] = ImageTexture.create_from_image(image(name))
+		_textures[name] = ImageTexture.create_from_image(image(plain))
 	return _textures[name]
 
 
-static func pieces(set_name: String) -> Dictionary:
+static func pieces(plain: String) -> Dictionary:
+	var set_name := _own(plain, ".glb")
 	if not _sets.has(set_name):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
@@ -60,9 +69,14 @@ static func pieces(set_name: String) -> Dictionary:
 	return _sets[set_name]
 
 
-static func mesh(set_name: String, piece: String) -> Mesh:
-	assert(pieces(set_name).has(piece), "no piece %s in %s" % [piece, set_name])
-	return pieces(set_name)[piece]
+## "walls/wall_fan": the file art3d/hd/walls.glb, the piece wall_fan in it.
+static func has(name: String) -> bool:
+	return FileAccess.file_exists(DIR + name.get_base_dir() + ".glb") and pieces(name.get_base_dir()).has(name.get_file())
+
+
+static func mesh(name: String) -> Mesh:
+	assert(has(name), "no piece " + name)
+	return pieces(name.get_base_dir())[name.get_file()]
 
 
 static func material(set_name: String) -> ShaderMaterial:
@@ -71,8 +85,10 @@ static func material(set_name: String) -> ShaderMaterial:
 	m.set_shader_parameter("skin", texture(set_name))
 	m.set_shader_parameter("bump", texture(set_name + "_n"))
 	m.set_shader_parameter("grain", texture("ground_dirt"))
-	if set_name == "rocks":
+	m.set_shader_parameter("grainy", 0.0 if smooth else 0.3)
+	m.set_shader_parameter("dusty", 0.25 if smooth else 1.0)
+	if set_name.get_file() == "rocks" and not smooth:
 		m.set_shader_parameter("grain", texture("ground_rock"))
-		m.set_shader_parameter("grainy", 0.75)
-		m.set_shader_parameter("grain_size", 5.0)
+		m.set_shader_parameter("grainy", 0.35)
+		m.set_shader_parameter("grain_size", 2.5)
 	return m

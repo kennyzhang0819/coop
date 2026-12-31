@@ -18,6 +18,7 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
+	load("res://view/units3d.gd").thrifty = false # these look at units wherever the camera is
 	var part := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):

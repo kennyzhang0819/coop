@@ -1,0 +1,286 @@
+{
+ "ground": {
+  "earth": "ground_dirt",
+  "loose": "ground_gravel",
+  "crust": "ground_crust",
+  "dark": "ground_ash",
+  "rock": "ground_rock",
+  "floor": "ground_plates",
+  "paving": "ground_stone",
+  "junk": "ground_scrap"
+ },
+ "ground_look": {
+  "lamp_col": "ffb36b"
+ },
+ "lay": {
+  "low": {
+   "loose": [
+    0.12,
+    0.45,
+    0.8
+   ],
+   "crust": [
+    0.0,
+    0.4,
+    1.0
+   ],
+   "dark": [
+    0.1,
+    0.4,
+    0.9
+   ]
+  },
+  "high": {
+   "loose": [
+    0.12,
+    0.45,
+    0.8
+   ],
+   "crust": [
+    0.0,
+    0.4,
+    0.35
+   ],
+   "dark": [
+    0.1,
+    0.4,
+    0.9
+   ],
+   "paving": [
+    -0.5,
+    0.5,
+    0.5,
+    0.37
+   ]
+  },
+  "edge": [
+   "floor",
+   0.62
+  ],
+  "ramp": "floor",
+  "pad": "floor",
+  "ways": [
+   "floor",
+   0.75
+  ],
+  "foot": 0.75
+ },
+ "edges": {
+  "upper": {
+   "style": "walls",
+   "modules": [
+    "walls/wall_arches",
+    "walls/wall_pipes",
+    "walls/wall_panels",
+    "walls/wall_fan",
+    "walls/wall_plain",
+    "walls/wall_arches",
+    "walls/wall_panels",
+    "walls/wall_pipes",
+    "walls/wall_plain"
+   ],
+   "length": 3.0,
+   "short": "walls/short",
+   "posts": [
+    "walls/post_lamp",
+    "walls/post_plain"
+   ],
+   "lit": [
+    "walls/wall_arches"
+   ]
+  },
+  "rim": {
+   "style": "walls",
+   "modules": [
+    "walls/wall_arches",
+    "walls/wall_pipes",
+    "walls/wall_panels",
+    "walls/wall_fan",
+    "walls/wall_plain"
+   ],
+   "length": 3.0,
+   "short": "walls/short",
+   "posts": [
+    "walls/post_lamp",
+    "walls/post_plain"
+   ],
+   "lit": [
+    "walls/wall_arches"
+   ],
+   "deep": [
+    "walls/deep_b",
+    "walls/deep_a",
+    "walls/deep_a"
+   ],
+   "deep_post": "walls/deep_post"
+  },
+  "rock": {
+   "style": "cliffs",
+   "pieces": [
+    [
+     "rocks/cliff_a",
+     2.9
+    ],
+    [
+     "rocks/cliff_b",
+     3.4
+    ],
+    [
+     "rocks/cliff_c",
+     2.6
+    ],
+    [
+     "rocks/cliff_d",
+     3.9
+    ]
+   ],
+   "upper": [
+    [
+     "rocks/cliff_tall",
+     5.6
+    ],
+    [
+     "rocks/cliff_b",
+     3.4
+    ],
+    [
+     "rocks/cliff_d",
+     3.9
+    ]
+   ],
+   "stones": [
+    "rocks/boulder_a",
+    "rocks/boulder_b",
+    "rocks/boulder_c"
+   ],
+   "spires": [
+    "rocks/spire_a",
+    "rocks/spire_b"
+   ]
+  }
+ },
+ "pillar": "rocks/cliff_tall",
+ "rails": "yard/rails",
+ "growth": [
+  "yard/tuft_a",
+  "yard/tuft_b"
+ ],
+ "growth_many": 0.34,
+ "ore": {
+  "pieces": [
+   "ore/ore_a",
+   "ore/ore_b",
+   "ore/ore_c",
+   "ore/ore_d"
+  ],
+  "light": "3f9cff"
+ },
+ "vent": {
+  "piece": "yard/collar",
+  "crust": [
+   "rocks/boulder_a",
+   "rocks/boulder_b",
+   "rocks/boulder_c"
+  ],
+  "gas": "4dc7ad57",
+  "light": "4fe8d8"
+ },
+ "lamp": "ff9a45",
+ "slag": "ff5a1e",
+ "motes": "ffbd73",
+ "mist": [
+  [
+   -10.5,
+   1.0,
+   "141726",
+   60.0
+  ],
+  [
+   -6.5,
+   0.55,
+   "29304c",
+   26.0
+  ],
+  [
+   -3.6,
+   0.3,
+   "4a4a66",
+   19.0
+  ]
+ ],
+ "wires": [
+  [
+   -1.7,
+   8.8
+  ],
+  [
+   1.7,
+   8.8
+  ],
+  [
+   -1.25,
+   10.0
+  ],
+  [
+   1.25,
+   10.0
+  ]
+ ],
+ "acts": {
+  "yard/lamp": {
+   "lamp": [
+    0,
+    2.3,
+    0.62
+   ]
+  },
+  "works/cooler": {
+   "turns": {
+    "piece": "works/rotor",
+    "at": [
+     0,
+     1.25,
+     0
+    ],
+    "speed": 2.4
+   }
+  },
+  "works/chimney": {
+   "smoke": [
+    0,
+    8.8,
+    0,
+    3.0
+   ]
+  }
+ },
+ "light": {
+  "calm": 0.66,
+  "tint_low": [
+   0.86,
+   0.93,
+   0.98
+  ],
+  "tint_high": [
+   0.84,
+   0.93,
+   1.02
+  ],
+  "exposure": 1.2,
+  "sun": "ffcf9c",
+  "sun_power": 2.6,
+  "sun_way": [
+   -0.72,
+   0.8,
+   0.42
+  ],
+  "fill": "7a8cf0",
+  "fill_power": 0.55,
+  "sky": "7f8cc8",
+  "bounce": "5a4038",
+  "ambient_power": 0.75,
+  "void": "0d0b12",
+  "tall": 2.4,
+  "deep": -11.0
+ }
+}

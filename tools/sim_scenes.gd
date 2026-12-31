@@ -15,11 +15,15 @@ const WHAT := {
 }
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
 const FOES: Array[String] = ["shambler", "runner", "shambler", "slinger", "brute", "shambler", "slinger", "ghoul", "bloater", "runner"]
+const MIDS := {"foundry": Vector2(90, 118), "moor": Vector2(150, 74), "mesa": Vector2(80, 118)} # where they meet on the large maps
+static var mission := "trains" # the map; on others than trains the places lie as far from the middle of the fight
 static var _south := -1.0 # height of the map if it is the mirrored one, else 0
 
 
 ## A place on `trains` as first drawn, high ground in the south; the map was mirrored since, and old versions are measured too.
 static func at(x: float, y: float) -> Vector2:
+	if MIDS.has(mission):
+		return (MIDS[mission] + Vector2(x - 66.0, 57.0 - y)).clamp(Vector2(4, 4), Vector2(172, 156))
 	if _south < 0.0:
 		var m := Defs.read("res://data/maps/trains.json")
 		_south = float(m.size[1]) if m.starts[0][1] < m.size[1] / 2.0 else 0.0
@@ -37,7 +41,7 @@ func _init(scene: String, seed_ := 1) -> void:
 	name = scene
 	_rng.seed = seed_
 	world = World.new()
-	world.begin({"mission": "trains", "commanders": ["marshal", "gardener"], "seed": seed_})
+	world.begin({"mission": mission, "commanders": ["marshal", "gardener"], "seed": seed_})
 	match scene:
 		"battle":
 			_strip()
@@ -78,6 +82,9 @@ func drive() -> void:
 		"march":
 			if t % 200 == 20:
 				var to: Vector2 = [at(66, 57), at(110, 60), at(66, 30), at(20, 30), at(60, 92)][t / 200 % 5]
+				if MIDS.has(mission):
+					var q: Array = (world.map.enemy.halls + world.map.objectives)[t / 200 % 5]
+					to = Vector2(q[0], q[1])
 				for owner in 2:
 					order(owner, to, "amove" if t / 200 % 2 == 0 else "move")
 		"economy":
@@ -87,8 +94,12 @@ func drive() -> void:
 			if t % 240 == 10:
 				var ids: Array = []
 				for i in 60:
-					ids.append(world.spawn(FOES[i % FOES.size()], 2, world.near_free(at(96 + i % 10 * 1.2, 24 + i / 10 * 1.2))).id)
+					ids.append(world.spawn(FOES[i % FOES.size()], 2, world.near_free(_far() + Vector2(i % 10 * 1.2, i / 10 * 1.2))).id)
 				world.command(2, {"c": "order", "units": ids, "o": {"t": "amove", "p": Vector2(world.map.starts[t / 240 % 2][0], world.map.starts[t / 240 % 2][1])}})
+
+
+func _far() -> Vector2:
+	return Vector2(world.map.enemy.halls[0][0], world.map.enemy.halls[0][1]) + Vector2(-6, 5) if MIDS.has(mission) else at(96, 24)
 
 
 func order(owner: int, to: Vector2, how: String) -> void:

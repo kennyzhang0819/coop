@@ -41,16 +41,16 @@ def block(bm, r, at, size, turn, lean=0.12):
     bpy.data.meshes.remove(me)
 
 
-def cliff(seed, w, h, deep=1.7):
+def cliff(seed, w, h, deep=1.7, big=1.0):
     r = random.Random(seed)
     bm = bmesh.new()
     z = -0.5
     while z < h - 0.25:
-        t = min(r.uniform(0.45, 1.25), h - z + 0.1)
+        t = min(r.uniform(0.45, 1.25) * big, h - z + 0.1)
         k = z / h
         x = -w / 2
         while x < w / 2 - 0.2:
-            l = r.uniform(0.7, 1.7)
+            l = r.uniform(0.7, 1.7) * (1 + (big - 1) * 0.6)
             edge = abs((x + l / 2) / (w / 2)) ** 2.5
             back = 0.45 * k + 0.5 * edge + r.uniform(-0.28, 0.28)
             top = t * r.uniform(0.95, 1.3) - edge * 0.25 * k
@@ -138,7 +138,11 @@ def finish(name, bm, tris):
     return ob, lo
 
 
-def paint(mat, what):
+# bed, other bed, warm stain, worn edge, hollow; how far beds are stretched flat (3 is layered, 1 is not)
+STONE = {"bed": "#454450", "other": "#6f6b78", "stain": "#7d5e4e", "edge": "#a59d9e", "hollow": "#2e2830", "layers": 3.2}
+
+
+def paint(mat, what, tone=STONE):
     k = Nodes(mat)
     out = k.n("OutputMaterial")
     if what == "normal":
@@ -151,11 +155,11 @@ def paint(mat, what):
         k.put(s.outputs[0], out.inputs[0])
         return
     g = k.n("NewGeometry")
-    n1, n2, bed = k.noise(0.9, 3), k.noise(8.0, 6), k.noise(1.1, 5, (0.25, 0.25, 3.2))
-    c = k.mix(lin("#454450"), lin("#6f6b78"), k.range(bed, 0.36, 0.64))
-    c = k.mix(c, lin("#7d5e4e"), k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n1, 0.5), k.math("MULTIPLY", bed, 0.5)), 0.5, 0.66), 0.75))
-    c = k.mix(c, lin("#a59d9e"), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.515, 0.60), 0.8))
-    c = k.mix(c, lin("#2e2830"), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.49, 0.42), 0.75))
+    n1, n2, bed = k.noise(0.9, 3), k.noise(8.0, 6), k.noise(1.1, 5, (0.8 / tone["layers"], 0.8 / tone["layers"], tone["layers"]))
+    c = k.mix(lin(tone["bed"]), lin(tone["other"]), k.range(bed, 0.36, 0.64))
+    c = k.mix(c, lin(tone["stain"]), k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n1, 0.5), k.math("MULTIPLY", bed, 0.5)), 0.5, 0.66), 0.75))
+    c = k.mix(c, lin(tone["edge"]), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.515, 0.60), 0.8))
+    c = k.mix(c, lin(tone["hollow"]), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.49, 0.42), 0.75))
     c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.75, 0.25, 0.0, 0.3)), 1.0, "MULTIPLY")
     z = k.n("SeparateXYZ")
     k.put(g.outputs["Normal"], z.inputs[0])
@@ -191,14 +195,27 @@ def join(obs):
     return o
 
 
-def main():
+def blocks():
+    """The smooth look: the same beds of fewer blocks, left as they are but for a cut edge."""
+    made = []
+    for name, bm in (("cliff_a", cliff(3, 3.0, 2.9, big=1.6)), ("cliff_b", cliff(8, 3.0, 3.4, big=1.6)), ("cliff_c", cliff(14, 3.2, 2.6, big=1.6)), ("cliff_d", cliff(21, 2.6, 3.9, big=1.6)),
+            ("cliff_tall", cliff(33, 3.8, 5.6, 2.2, big=1.7)), ("boulder_a", boulder(4)), ("boulder_b", boulder(5, 0.95)), ("boulder_c", boulder(9, 0.6)), ("spire_a", spire(2)), ("spire_b", spire(6, 3.2))):
+        p = kit.Piece(name)
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.12, verts=bm.verts, edges=bm.edges)
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.3], offset=0.045, segments=1, affect="EDGES", clamp_overlap=True)
+        for f in bm.faces:
+            f.material_index = kit.NAMES.index("rock")
+        p.bm = bm
+        made.append(p)
+    kit.bake("rocks", made)
+
+
+def bake_rocks(sheet, made, tone=STONE, size=2048):
+    """Bakes [(name, bmesh of overlapping blocks, triangles of the light mesh)] onto one sheet, art3d/hd/.../<sheet>."""
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit.engine(8)
-    size = 1024 if kit.QUICK else 2048
-    made = [("cliff_a", cliff(3, 3.6, 2.9), 900), ("cliff_b", cliff(8, 3.4, 3.4), 950), ("cliff_c", cliff(14, 3.8, 2.6), 900), ("cliff_d", cliff(21, 3.0, 3.9), 950),
-            ("cliff_tall", cliff(33, 4.4, 5.6, 2.2), 1300), ("boulder_a", boulder(4), 320), ("boulder_b", boulder(5, 0.95), 320), ("boulder_c", boulder(9, 0.6), 280),
-            ("spire_a", spire(2), 800), ("spire_b", spire(6, 3.2), 700)]
+    size = size // 2 if kit.QUICK else size
     hi, lo = [], []
     for name, bm, tris in made:
         a, b = finish(name, bm, tris)
@@ -220,7 +237,7 @@ def main():
         i = k.n("TexImage")
         i.image = img
         k.t.nodes.active = i
-        paint(mh, what)
+        paint(mh, what, tone)
         bpy.ops.object.select_all(action="DESELECT")
         hi.select_set(True)
         lo.select_set(True)
@@ -230,10 +247,20 @@ def main():
         print(f"  {what} {time.time() - t0:.0f}s", flush=True)
     c, n = kit.srgb(got["colour"][..., :3]), got["normal"]
     one = np.ones(c.shape[:2])
-    kit.write("rocks", np.dstack([c, one * 0]))
-    kit.write("rocks_n", np.dstack([n[..., 0], n[..., 1], one * 0.9, one * 0]))
-    kit.export("rocks", kit.split(lo, [m[0] for m in made]))
+    kit.write(sheet, np.dstack([c, one * 0]))
+    kit.write(sheet + "_n", np.dstack([n[..., 0], n[..., 1], one * 0.9, one * 0]))
+    kit.export(sheet, kit.split(lo, [m[0] for m in made]))
     print(f"  done {time.time() - t0:.0f}s", flush=True)
 
 
-main()
+def main():
+    if kit.SMOOTH:
+        return blocks()
+    made = [("cliff_a", cliff(3, 3.6, 2.9), 900), ("cliff_b", cliff(8, 3.4, 3.4), 950), ("cliff_c", cliff(14, 3.8, 2.6), 900), ("cliff_d", cliff(21, 3.0, 3.9), 950),
+            ("cliff_tall", cliff(33, 4.4, 5.6, 2.2), 1300), ("boulder_a", boulder(4), 320), ("boulder_b", boulder(5, 0.95), 320), ("boulder_c", boulder(9, 0.6), 280),
+            ("spire_a", spire(2), 800), ("spire_b", spire(6, 3.2), 700)]
+    bake_rocks("rocks", made)
+
+
+if __name__ == "__main__":
+    main()

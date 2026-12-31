@@ -1,6 +1,7 @@
 extends SceneTree
-## godot --headless --path . -s tests/art_map_check.gd
-## The art map builds from its cells, nothing large stands where one walks, the ground is where units stand, and it keeps
+## godot --headless --path . -s tests/art_map_check.gd [-- map=moor]
+## Every map with a plan in data/land/, or one.
+## In both looks the art map builds from its cells, nothing large stands where one walks, the ground is where units stand, and it keeps
 ## to its budget.
 
 const LOW := 0.35 # metres over the ground: what is lower one walks over
@@ -16,6 +17,26 @@ func _init() -> void:
 	var scene: Node = load("res://scenes/art_map.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("map="):
+			only = a.substr(4)
+	for file in DirAccess.get_files_at("res://data/land"):
+		var name := file.get_basename()
+		if only != "" and only != name:
+			continue
+		for smooth: bool in ([true, false] if name == "yard" else [false]):
+			print("-- ", name, ", smooth" if smooth else "")
+			scene.Kit.smooth = smooth
+			if name != scene.name_of or name == "yard":
+				scene.name_of = name
+				scene.begin()
+			check(scene)
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)
+
+
+func check(scene: Node) -> void:
 	var g: RefCounted = scene.ground
 	var placed: Array = scene.builder.placed
 	ok(placed.size() > 300 and scene.land.tris > 5000, "it builds: %d pieces, land of %d triangles" % [placed.size(), scene.land.tris])
@@ -31,10 +52,10 @@ func _init() -> void:
 			for x in range(-1, 2):
 				ours[Vector2i(floori(q[0]) + x, floori(q[1]) + y)] = true
 	for p: Dictionary in placed:
-		if p.set == "small" or p.set == "ore":
+		if p.piece in scene.dress.theme.get("growth", []): # growth does not hinder
 			continue
 		if not shapes.has(p.piece):
-			shapes[p.piece] = scene.Kit.mesh(p.set, p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			shapes[p.piece] = scene.Kit.mesh(p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for v: Vector3 in shapes[p.piece]:
 			var at: Vector3 = p.at * v
 			var c := Vector2i(floori(at.x), floori(at.z))
@@ -48,11 +69,13 @@ func _init() -> void:
 	for y in g.size.y:
 		for x in g.size.x:
 			var c: int = g.cell(x, y)
-			if c != 0:
+			if c != 0 and not scene.ground.steep.any(func(q: Rect2i) -> bool: return Vector2(q.position).distance_to(Vector2(x, y)) < 5.0):
 				var h: float = g.height_at(Vector2(x + 0.5, y + 0.5))
 				off = maxf(off, 0.0 if c == 3 else absf(h - (2.0 if c == 2 else 0.0)))
 	ok(off < 0.001, "low ground lies at 0, high at 2 (%.3f off)" % off)
 
+	ok(scene.dress.builder.missing.is_empty(), "every piece of its plan is made %s" % [scene.dress.builder.missing.keys()])
+	var small: bool = scene.name_of == "yard"
 	var tris := 0
 	var draws := 0
 	for m in scene.find_children("*", "GeometryInstance3D", true, false):
@@ -62,8 +85,6 @@ func _init() -> void:
 		elif m is MeshInstance3D and m.mesh != null and m.get_parent() == scene.land.node:
 			tris += m.mesh.get_faces().size() / 3
 			draws += m.mesh.get_surface_count()
-	ok(tris < 700000 and draws < 420, "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
-	ok(scene.air.lights <= 40, "%d lights without shadows" % scene.air.lights)
-	ok(scene.Kit.bytes < 260 * 1048576, "%d MB of textures" % (scene.Kit.bytes / 1048576))
-	print("all good" if bad == 0 else "%d failed" % bad)
-	quit(1 if bad > 0 else 0)
+	ok(tris < (700000 if small else 9000000) and draws < (420 if small else 4000), "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
+	ok(scene.air.lights <= (40 if small else 400), "%d lights without shadows" % scene.air.lights)
+	ok(scene.Kit.bytes < 400 * 1048576, "%d MB of textures read so far, packed" % (scene.Kit.bytes / 1048576))
