@@ -221,3 +221,21 @@ It goes on all fours, on blades of bone where its hands were; the spine has burs
 | 2 | horns float; veins like worms | set deeper; fainter |
 
 What still gives it away: hind feet are plain, the tails are stiff sheets near by, and the hide shines alike everywhere.
+
+### Dread Hulk
+
+A hill that walks: a graveyard has grown together on his back round one great spire, his chest stands open like a church door with the light inside, and he drags the bell that tolled for all of it. [Close, and beside today's](images/art-units/hulk-close.jpg), [with the rest of the Blight, today's left](images/art-units/hulk-horde.jpg), [clips](images/art-units/hulk-moves.jpg). 23700 triangles, 2800 far off; as a boss he may have 25000 (`BIG` in `tests/hd_check.gd`).
+
+- The chain is five bones strung between fist and bell in every picture (`hang_bell`), so the bell can lead, drag or fly.
+- `attack` lasts 1.4 s, the blow falls at 0.62. Two deaths: he sinks to one knee, the other, looks up once and falls (2.6 s); or what is inside gets out and the pieces fly.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | large raw places compete with the owner's red; the lead on his shoulder sank in; an iron cross like a twig, graves lost | nearly all taken away; raised, pale; a length of railing instead, stones half as large again |
+| 2 | stains like a leopard's; hide like wet rubber in the shade; pink chain | three times as large; rougher; darker iron |
+
+What still gives him away: a hulk of 4 cells has the same 1024 picture as a Shambler, so he is soft close up; the bell lies near the forearm when it drags; no third death, and like the others he does not blacken when burnt.
+
+### All of them together
+
+[The Blight, today's left](images/art-units/hulk-horde.jpg). The coming rounds, in the order they would pay: a second picture size for the hulk; torn flesh inside severed parts; hands and feet; the Shamblers' faces.
