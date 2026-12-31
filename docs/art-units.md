@@ -104,7 +104,7 @@ The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwa
 
 ## The Plants
 
-Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [All of them on the art map](images/art-units/plants-map.jpg), [beside the Archer](images/art-units/plants-army.jpg).
+Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [The army beside the Archer at the game's camera](images/art-units/plants-army.jpg), [nearer](images/art-units/plants-map.jpg), [the hall and its moles](images/art-units/plants-town.jpg).
 
 | | The idea one remembers | Pictures |
 | --- | --- | --- |
@@ -128,11 +128,15 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
 | `thorn`, `vine`, `stem`, `sappy` | the rest |
 
+- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- What shines is painted a step darker than seems right in `hd_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
+- In the withering deaths (`death`) colour and light go out ([all six](images/art-units/plants-wither.jpg)): `fades` in the clip's facts says from and to which second, and the view does it.
+- `tests/plants_check.gd` looks after the charge in a running board.
 - The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
 - The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
 - `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
 
-**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has one kind of strand everywhere and no story, no scar or grown-over wound. The owner's leaves are very clean and saturated against the land. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. Dying things do not lose their colour or light, since the material has no word for it: the withering is all in the movement.
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak.
 
 ## The style, for whoever makes the land
 
@@ -296,6 +300,11 @@ A hill that walks: a graveyard has grown together on his back round one great sp
 
 What still gives him away: a hulk of 4 cells has the same 1024 picture as a Shambler, so he is soft close up; the bell lies near the forearm when it drags; no third death, and like the others he does not blacken when burnt.
 
-### All of them together
+### The last round, all four together
 
-[The Blight, today's left](images/art-units/hulk-horde.jpg). The coming rounds, in the order they would pay: a second picture size for the hulk; torn flesh inside severed parts; hands and feet; the Shamblers' faces.
+[Against the HD Humans on foundry and moor](images/art-units/blight-battle.jpg), in the demo's own battle. The two armies tell apart at a glance on both grounds.
+
+- **Hulk**: the Shamblers' light leads him too. One arch over his head dangles it before his eyes, two more grow down into his shoulders and hold him by them. 24400 triangles.
+- **Shamblers**: shawl and mantle wider, the sack dyed whole (dyed by half it was a bathing cap). The arches differ: one round, one reared high and leaning, one snapped, its light at the shoulder.
+
+What still gives them away: seen from his left the hulk shows almost none of the owner's colour, the cloth lies on the right; he has a Shambler's picture size on four cells and is soft close up; severed parts have no torn flesh inside; nobody blackens when burnt; hands, feet and the Shamblers' faces are plain near by.
