@@ -108,7 +108,7 @@ func _rows() -> Array:
 	var st: RefCounted = b.stage
 	var out: Array = []
 	var row := func(title: String, all: Array) -> void: out.append([title, all])
-	row.call("Style", b.STYLES.map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]))
+	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]))
 	row.call("Map", b.maps().map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
 	row.call("Scene", Stage.SCENES.slice(0, 3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]))
 	row.call("", Stage.SCENES.slice(3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]) + [["again", "Again  F4", b.restart, false]])

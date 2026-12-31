@@ -9,7 +9,7 @@ const Eye := preload("res://view/demo/eye.gd")
 const Panel_ := preload("res://view/demo/panel.gd")
 const Meter := preload("res://view/demo/meter.gd")
 const STYLES: Array[String] = ["hd", "pixel", "plain"]
-const STYLE_NAMES := {"hd": "HD", "pixel": "Pixel", "plain": "Plain"}
+const STYLE_NAMES := {"hd": "HD", "pixel": "Pixel", "plain": "Plain", "smooth": "Smooth"}
 const NEW: Array[String] = ["foundry", "moor", "mesa"]
 const OLD: Array[String] = ["trains", "nights", "bell"]
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0]
@@ -28,6 +28,7 @@ var placing := {} # {kind, owner}
 var follow := true # the camera goes with the march
 
 var _maps := {}
+var _smooth := {}
 var _was := 0
 var _followed := Vector2.INF
 var _spans := {} # style -> [metres seen and place as asked, both as they came out], so that going there and back changes nothing
@@ -40,7 +41,7 @@ func _ready() -> void:
 		var v := a.get_slice("=", 1)
 		match a.get_slice("=", 0):
 			"style":
-				style = v if v in STYLES else style
+				style = v if STYLE_NAMES.has(v) else style
 			"scene":
 				stage.scene = v if v in Stage.SCENES else stage.scene
 			"one":
@@ -68,6 +69,14 @@ func maps() -> Array:
 	if not Stage.cells("small").is_empty(): # the first piece of HD land, until the big maps have theirs
 		out.append("small")
 	return out
+
+
+## Smooth is the HD land painted anew, for today's models: only where there is such land.
+func styles() -> Array:
+	var land_hd: GDScript = load("res://view/demo/land_hd.gd")
+	if not _smooth.has(name_of):
+		_smooth[name_of] = land_hd != null and land_hd.can_instantiate() and not land_hd.file_of(name_of, _maps[name_of]).is_empty()
+	return STYLES + (["smooth"] if _smooth[name_of] else [])
 
 
 # --- a map, a world, a style ---
@@ -425,7 +434,7 @@ func _key(e: InputEventKey) -> bool:
 				return true
 	match e.physical_keycode:
 		KEY_QUOTELEFT:
-			if not again: show_style(STYLES[(STYLES.find(style) + 1) % STYLES.size()])
+			if not again: show_style(styles()[(styles().find(style) + 1) % styles().size()])
 			return true
 		KEY_COMMA, KEY_PERIOD:
 			if not again: set_speed(SPEEDS[clampi(SPEEDS.find(speed) + (1 if e.physical_keycode == KEY_PERIOD else -1), 0, 2)])
