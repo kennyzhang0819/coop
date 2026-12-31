@@ -34,7 +34,7 @@ def near_line(P, pts):
     return best
 
 
-def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0, veins=1.0):
+def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0, veins=1.0, rough=0.58):
     """Skin gone bad: big calm patches of green, paler where it is stretched, veins only round the growth.
     wounds: raw places; sick: where the violet spreads from; seams: lines sewn up; under: (low, high) z between which it darkens downward."""
     def skin(c):
@@ -45,7 +45,7 @@ def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=()
         if under:
             col = mix(col, _tile(c, dark) * 0.9, step(under[1], under[0], P[:, 2]) * 0.6)
         col = col * (0.92 + 0.16 * mid)[:, None]
-        d = plain(c, col, 0.58 + 0.22 * (mid - 0.5), 0.0, 0.0, edge="#b9ba84", edgy=0.34, dirt=0.9)
+        d = plain(c, col, rough + 0.22 * (mid - 0.5), 0.0, 0.0, edge="#b9ba84", edgy=0.34, dirt=0.9)
         # leathery creases, and warts in families
         crease = 1 - np.abs(2 * noise(P, 0.075 * size, 2, 7, (1, 1, 0.45)) - 1)
         where = 0.25 + 0.75 * step(0.45, 0.7, noise(P, 0.3 * size, 2, 8))          # calm places between
@@ -180,14 +180,14 @@ def timber(col="#5b4330", axis=0):
     return skin
 
 
-def shroud(col="#5a5247", team=0.0, stripe=None, holes=0.0):
+def shroud(col="#5a5247", team=0.0, stripe=None, spot=0.17):
     """Cloth that was buried: the owner's dye, washed out toward the hem and stained. team: 0 to 1 or f(c)."""
     def skin(c):
         n, m = c.noise(0.2, 4, 121), c.noise(0.05, 3, 122)
         t = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
         a = mix(_tile(c, col), _tile(c, np.array((0.56, 0.53, 0.52), np.float32)), t) * (0.62 + 0.5 * n + 0.2 * (m - 0.5))[:, None]
         d = plain(c, a, 0.93, 0.0, 0.0, edgy=0.45, dirt=1.4)
-        stain = step(0.62, 0.74, noise(c.P, 0.17, 4, 124))
+        stain = step(0.62, 0.74, noise(c.P, spot, 4, 124))
         d["col"] = mix(d["col"], d["col"] * np.array((0.55, 0.5, 0.45)), stain * 0.8)
         d["team"] = t * (1 - 0.08 * stain)
         weave = noise(c.P, 0.018, 2, 125, (1, 1, 5))

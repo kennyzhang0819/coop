@@ -17,6 +17,8 @@
 - **Trails** are pieces between where a thing was and is, each with the times it was passed, so they lie on the way it really took. `ribbons.trails` tells the pool that its columns are times.
 - **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
+- **Burnt** bodies of the HD units go black with coals in the folds (`charred` in `unit_hd.gdshader`, one number per mesh), those blown up half so.
+- **Two barrels**: with a bone `tip2` the second missile leaves later (`LAG`), the landed guns fire together.
 - **Whose**: the light of enemy shots leans to red (`whose`), that of the Blight is purple.
 - **A shield** is hardly seen until it is struck, then the blow runs over its cells from where it fell.
 
@@ -46,5 +48,6 @@
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
 - The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.
-- Bodies fall as their clips do; they are not torn apart by a shell.
+- Only the Blight is torn apart by a shell (`death2`); the others fall as one of their clips does, whatever killed them.
+- The stain under the Blight is red, not purple.
 - `tip` of the dug-in Howitzer stays where it is while the barrel jumps back; `_siege` makes up for it with a fixed step.

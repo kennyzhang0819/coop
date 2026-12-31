@@ -58,6 +58,7 @@ const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
 const EARTH := Color(0.53, 0.45, 0.38)
 const FULL: Array[float] = [1.75, 1.6, 1.5, 1.6, 1.15, 1.2, 1.2, 1.15, 1.2, 1.2, 1.25, 1.1, 1.35, 1.3, 1.1, 1.1] # a mark's picture has a margin
+const LAG := 0.35 # of its way the first of two missiles is ahead
 const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
@@ -361,15 +362,18 @@ func loose_cannon(o: Dictionary, a: Vector3, way: Vector3) -> void:
 ## Twins leave their racks: a cough of smoke backwards, then the motor.
 func loose_racks(o: Dictionary, a: Vector3, way: Vector3) -> void:
 	var side := way.cross(Vector3.UP).normalized() * float(o.style.get("twin", 0.6))
-	for k: float in [-1.0, 1.0]:
-		var p := a + side * k
-		film(MUZZLE, p, 0.5, 0.62, 0.5, Color(0.80, 0.78, 0.76, 0.55), P_FIRE, 0.0, -way * 0.5, ALONG)
-		puff(Looks.GLOW, p, Vector3.ZERO, 0.5, 0.55, 0.12, Color(1, 0.7, 0.4, 0.8))
+	var tips: Array = o.get("tips", [a - side, a + side])
+	for i in 2:
+		var wait: float = LAG * (o.lasts - o.hold) * i if o.has("tips") else 0.0
+		film(MUZZLE, tips[i], 0.5, 0.62, 0.5, Color(0.80, 0.78, 0.76, 0.55), P_FIRE, wait, -way * 0.5, ALONG)
+		puff(Looks.GLOW, tips[i], Vector3.ZERO, 0.5, 0.55, 0.12, Color(1, 0.7, 0.4, 0.8), 0, 1, 0, 0, wait)
 	light(a, Color(1.0, 0.66, 0.35), 3.0, 4.0, 0.16)
 
 
-func loose_gatling(_o: Dictionary, a: Vector3, way: Vector3) -> void:
+func loose_gatling(o: Dictionary, a: Vector3, way: Vector3) -> void:
 	_gun(a, way, 0.5)
+	if o.has("tips"):
+		_gun(o.tips[1], way, 0.4)
 	var floor_y := ground.height_at(Vector2(a.x, a.z))
 	for i in 2:
 		bit(splints, a - way * 0.4, Vector3(-way.z, 1.6, way.x) * _rng.randf_range(1.2, 2.0), 0.06, floor_y, 1.6, Color(0.82, 0.62, 0.28), 0.9, 0.2, i * 0.07)
@@ -431,6 +435,8 @@ func _let_go(o: Dictionary) -> void:
 	var u: RefCounted = o.s.u
 	if u.hp > 0.0 and units.by_id.has(u.id):
 		o.from = tip_of(u)
+		if units.by_id[u.id].get("tip2", -1) >= 0:
+			o["tips"] = [o.from, units.tip_of(u.id, true)]
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
 
 
@@ -465,10 +471,12 @@ func _place(o: Dictionary, to: Vector3, k: float, i: int, of_: int) -> Vector3:
 	var far := line.length()
 	var side := line.cross(Vector3.UP).normalized()
 	var p: Vector3 = o.from + line * k
+	if o.has("tips"):
+		p = (o.tips[mini(i, 1)] as Vector3).lerp(to, k)
 	p.y += 4.0 * k * (1.0 - k) * minf(far * float(st.get("arc", 0.0)), 3.0)
 	if st.has("twin"):
 		var way := -1.0 if i == 0 else 1.0
-		var wide: float = float(st.twin) * (1.0 - k) + float(st.get("sway", 0.0)) * sin(PI * k) * (0.7 + 0.6 * o.seed)
+		var wide: float = (0.0 if o.has("tips") else float(st.twin)) * (1.0 - k) + float(st.get("sway", 0.0)) * sin(PI * k) * (0.7 + 0.6 * o.seed)
 		p += side * way * wide
 		p.y += (sin(k * 9.0 + o.seed * 6.0 + i * 2.0) * 0.22 + 0.5 * o.seed * sin(PI * k)) * float(st.get("sway", 0.0))
 	elif of_ > 1: # a volley spreads and closes again
@@ -485,6 +493,10 @@ func _fly(o: Dictionary, k: float) -> void:
 	var before: float = o.get("then", o.born + o.hold)
 	for i in n:
 		var kk := clampf(k - 0.06 * i, 0.0, 1.0) if st.has("volley") else k
+		if i == 1 and st.has("twin") and o.has("tips"): # the second rack lets go later
+			if k < LAG:
+				break
+			kk = (k - LAG) / (1.0 - LAG)
 		var p := _place(o, to, kk, i, n)
 		if prev.size() <= i:
 			prev.append(_place(o, to, 0.0, i, n))
@@ -949,8 +961,11 @@ func _what_killed(e: Dictionary) -> Array:
 				how = {"i": "blast", "b": "burn", "m": "cut", "l": "burn"}.get(look.how, "")
 			if how != "":
 				return [how, Vector3(way2.x, 0, way2.y), now]
-		elif f.e == "land" and f.pos.distance_to(e.pos) < e.r + 1.2 and Shots.of("", f.fx).hit in ["shell", "missile", "pod"]:
-			return ["blast", Vector3(e.pos.x - f.pos.x, 0.0, e.pos.y - f.pos.y).normalized(), now]
+		elif f.e == "land" and f.pos.distance_to(e.pos) < e.r + 1.2:
+			var bursts: bool = Shots.of("", Looks.read(f.fx).what).hit in ["shell", "missile", "pod"]
+			if not bursts and f.pos.distance_to(e.pos) > e.r:
+				continue
+			return ["blast" if bursts else "pierce", Vector3(e.pos.x - f.pos.x, 0.0, e.pos.y - f.pos.y).normalized(), now]
 	return c
 
 
@@ -968,6 +983,11 @@ func _on_die(e: Dictionary) -> void:
 	if e.structure:
 		_collapse(g, r, d.race)
 		return
+	if units.how.size() > 200:
+		units.how.clear()
+	units.how[e.id] = how
+	if how in ["burn", "blast"]:
+		_char(e.id, 1.0 if how == "burn" else 0.5)
 	var at := g + Vector3(0, (Units.FLY if e.air else 0.0) + r * 0.8, 0)
 	if e.air:
 		var down := Units.falls(d.art)
@@ -992,6 +1012,16 @@ func _on_die(e: Dictionary) -> void:
 			film(FLAME, g + spread(r * 0.6, 0.0), 0.28 + 0.12 * r, 0.42 + 0.2 * r, _rng.randf_range(1.2, 2.2), Color(SOOT, 0.85), P_FIRE, i * 0.08)
 		film(PUFF, g + Vector3(0, 0.4, 0), 0.3, 0.8 + 0.4 * r, 1.8, Color(SOOT, 0.55), P_FIRE, 0.1, Vector3(0.2, 1.1, 0), FACE, luck() * TAU, 0.8)
 		scar(SCORCHED, g, 0.6 + 0.6 * r, 10.0, luck() * TAU)
+
+
+## Skin and cloth go black; only the HD material knows how.
+func _char(id: int, much: float) -> void:
+	var o: Dictionary = units.by_id.get(id, {})
+	if not o.get("fine", false):
+		return
+	for m: MeshInstance3D in o.meshes:
+		var t := m.create_tween()
+		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("charred", k), 0.0, much, 0.9)
 
 
 ## A man in armour: plates, a strap, little blood.

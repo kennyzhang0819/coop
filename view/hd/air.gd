@@ -22,6 +22,7 @@ func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> 
 	add_child(light)
 	_lamps(b.lamps, map, look)
 	_puffs(b, look)
+	_sparks(b.sparks + look.get("sparks", []).map(func(q: Array) -> Array: return [Vector3(q[0], q[2], q[1])] + q.slice(3)))
 	if not look.has("water"):
 		_mist(map, look)
 	_wires(look)
@@ -128,6 +129,31 @@ func _puffs(b: Builder, look: Dictionary) -> void:
 	m.material_override = mat
 	materials.append(mat)
 	_part("smoke and gas", m)
+	add_child(m)
+
+
+func _sparks(from: Array) -> void:
+	if from.is_empty() or Light.Quality.level == "low":
+		return
+	var each := 14
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = from.size() * each
+	for i in mm.instance_count:
+		var q: Array = from[i / each]
+		mm.set_instance_transform(i, Transform3D(Basis(), q[0]))
+		mm.set_instance_custom_data(i, Color(fmod(i * 0.6180339, 1.0), q[3], q[1], q[2]))
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	m.custom_aabb = AABB(Vector3(-40, -10, -40), Vector3(300, 60, 300))
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://view/shaders3d/hd_spark.gdshader")
+	m.material_override = mat
+	materials.append(mat)
+	_part("sparks", m)
 	add_child(m)
 
 
