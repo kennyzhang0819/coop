@@ -10,7 +10,7 @@ const TITLES := {"base": "Base", "march": "March", "battle": "Battle", "parade":
 const SIZES: Array[int] = [20, 60, 120, 200]
 const ROW := 3.1 # cells from one kind on parade to the next
 const TURN := 12.0 # seconds to turn once round on parade
-const COLUMNS := {"Idle": -10.8, "Walk": -5.2, "Attack": 0.5, "Death": 10.5}
+const COLUMNS := {"Idle": -10.8, "Walk": -5.2, "Attack": 0.5, "Death": 9.7}
 
 var world: World
 var scene := "battle"
@@ -352,7 +352,8 @@ func _in_order() -> Array:
 
 ## Cells to the row behind: who is tall would hide it.
 func _gap(k: String) -> float:
-	return ROW + (2.2 if Defs.UNITS[k].get("tall", false) or Defs.UNITS[k].r >= 1.5 else 0.0)
+	var d: Dictionary = Defs.UNITS[k]
+	return ROW + (3.4 if d.get("tall", false) or d.r >= 1.5 else 1.3 if d.r >= 0.7 else 0.0)
 
 
 func _deep(kinds: Array) -> float:
@@ -364,7 +365,7 @@ func _parade() -> void:
 	var side := 2 if one == "blight" else 0
 	var y := mid.y - _deep(kinds) / 2.0
 	for c: String in COLUMNS:
-		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (4.4 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (5.2 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
 	for i in kinds.size():
 		var k: String = kinds[i]
 		y += _gap(k) if i > 0 else 0.0
