@@ -156,7 +156,7 @@ func _shine(u: RefCounted) -> void:
 	if u == null or not play.board.units.by_id.has(id):
 		return
 	var node: Node3D = play.board.units.by_id[id].n
-	_glow.albedo_color = Color(colour(u).lerp(Color.WHITE, 0.6), 0.13)
+	_glow.albedo_color = Color(colour(u).lerp(Color.WHITE, 0.6), 0.055) # more, and light walls bloom
 	if node is Sprite3D:
 		node.modulate = Color(1.35, 1.35, 1.35)
 		_lit.append(node)
