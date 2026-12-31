@@ -4,7 +4,7 @@ extends CanvasLayer
 const PIXEL := 3 # of the screen to one of ours
 const POSES := 10.0 # a second
 const WAYS := 16 # a unit can face
-const PITCH := 50.0
+const PITCH := 56.0
 const LAYER := 1 << 19
 
 var port := SubViewport.new()
@@ -20,6 +20,7 @@ var _was := {} # materials as they were
 func _init() -> void:
 	layer = -1
 	port.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	port.texture_mipmap_bias = 1.6 # calmer ground
 	port.msaa_3d = Viewport.MSAA_DISABLED
 	add_child(port)
 	eye.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -57,6 +58,20 @@ func use(on: bool, board: Node) -> void:
 		for o: Dictionary in board.units.by_id.values():
 			if o.play != null:
 				o.play.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+
+
+## Where on the land a point of the screen lies.
+func pick(screen: Vector2, ground: RefCounted) -> Vector2:
+	var p := (screen - _show.position) / PIXEL
+	var o := eye.project_ray_origin(p)
+	var d := eye.project_ray_normal(p)
+	var t := (o.y - 12.0) / -d.y
+	while t < 200.0:
+		var q := o + d * t
+		if q.y <= maxf(ground.height_at(Vector2(q.x, q.z)), ground.deep):
+			return Vector2(q.x, q.z)
+		t += 0.05
+	return Vector2(o.x, o.z)
 
 
 func step(board: Node, delta: float) -> void:

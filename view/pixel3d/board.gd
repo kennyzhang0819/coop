@@ -8,7 +8,7 @@ const PixelCam := preload("res://view/pixel3d/camera.gd")
 const Cells := preload("res://view/pixel3d/cells.gd")
 const MOODS := { # the light of look A
 	"trains": {"sun": Color("ffc487"), "power": 1.5, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("5a5f9e"), "ambient_power": 0.75, "warm": Vector3(1.05, 1.0, 0.96)},
-	"nights": {"sun": Color("b9d4ff"), "power": 1.55, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85, "warm": Vector3(0.97, 1.0, 1.04)},
+	"nights": {"sun": Color("b9d4ff"), "power": 1.7, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85, "warm": Vector3(0.97, 1.0, 1.04)},
 	"bell": {"sun": Color("ffe0a6"), "power": 1.15, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7566a4"), "ambient_power": 0.72, "warm": Vector3(1.04, 1.0, 0.95)},
 }
 
@@ -131,6 +131,10 @@ func _make() -> void:
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.04
 	e.adjustment_saturation = 1.04
+	e.fog_enabled = true # haze over what is far
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_light_color = mood.ambient.lerp(mood.sun, 0.35)
+	e.fog_density = 0.30
 	cam_a.environment = e
 
 
@@ -148,11 +152,13 @@ func _angle() -> void:
 func blur() -> void:
 	var a := CameraAttributesPractical.new()
 	var half := cam_a.dist * tan(deg_to_rad(cam_a.lens / 2.0)) / tan(deg_to_rad(cam_a.pitch))
+	cam_a.environment.fog_depth_begin = cam_a.dist + half * 0.25
+	cam_a.environment.fog_depth_end = cam_a.dist + half * 2.4
 	a.dof_blur_far_enabled = soft
 	a.dof_blur_far_distance = cam_a.dist + half * 0.72
 	a.dof_blur_far_transition = half * 1.1
 	a.dof_blur_near_enabled = soft
-	a.dof_blur_near_distance = cam_a.dist - half * 0.80
+	a.dof_blur_near_distance = cam_a.dist - half * 0.80 - Sprites.FLY
 	a.dof_blur_near_transition = half * 1.1
 	a.dof_blur_amount = 0.045
 	cam_a.attributes = a
@@ -191,6 +197,10 @@ func draw(part: float, delta: float) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if look == "b" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		var mine: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure).map(func(u: RefCounted) -> int: return u.id)
+		world.command(0, {"c": "order", "units": mine, "o": {"t": "move", "p": cells.pick(e.position, ground)}})
+		return
 	super(e)
 	if not (e is InputEventKey and e.pressed):
 		return

@@ -4,7 +4,7 @@ extends "res://view/camera3d.gd"
 const T := 1.0 / 24.0
 const FULL := 16.8 # metres from the top of the view to its bottom, as the game has it
 
-var pitch := 45.0
+var pitch := 48.0
 var lens := 13.0
 var whole := true # texels are whole pixels
 var zoom := 0.0 # pixels a texel; 0: what is nearest to FULL

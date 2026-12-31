@@ -12,23 +12,17 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-float wave(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(luck(i), luck(i + vec2(1, 0)), f.x), mix(luck(i + vec2(0, 1)), luck(i + vec2(1, 1)), f.x), f.y);
-}
-
 vec3 texel(vec2 q, float t) {
 	vec2 p = (q + 0.5) * vec2(T, T / pix_sin);
 	if (haze > 0.5) {
-		float m = wave(p * 0.22 + vec2(t * 0.12, 0.0)) * 0.6 + wave(p * 0.6 - vec2(t * 0.1, t * 0.05)) * 0.4;
+		float m = soft(p * 0.22 + vec2(t * 0.12, 0.0)) * 0.6 + soft(p * 0.6 - vec2(t * 0.1, t * 0.05)) * 0.4;
 		return mix(void_col, void_col * 2.4 + vec3(0.012, 0.01, 0.022), steps(smoothstep(0.35, 0.8, m), 5.0));
 	}
 	float s = texture(shore, (p - splat_from) / splat_size).r * 3.0;
-	float n = wave(p * 1.1 + vec2(t * 0.25, t * 0.1)) * 0.6 + wave(p * 2.3 - vec2(t * 0.3, 0.0)) * 0.4;
+	float n = soft(p * 1.1 + vec2(t * 0.25, t * 0.1)) * 0.6 + soft(p * 2.3 - vec2(t * 0.3, 0.0)) * 0.4;
 	vec3 c = mix(vec3(0.05, 0.22, 0.25), vec3(0.012, 0.05, 0.09), steps(smoothstep(0.1, 2.2, s + (n - 0.5) * 0.5), 4.0));
 	// short glints on the crests, and foam that comes and goes
-	float crest = wave(vec2(p.x * 1.6 + t * 0.5, p.y * 5.0));
+	float crest = soft(vec2(p.x * 1.6 + t * 0.5, p.y * 5.0));
 	c += vec3(0.10, 0.24, 0.26) * step(0.80, crest * (0.75 + n * 0.45));
 	float edge = s - 0.16 - 0.10 * sin(t * 1.1 + p.x * 0.7);
 	c = mix(c, vec3(0.42, 0.62, 0.60), step(abs(edge + (n - 0.5) * 0.2), 0.05));

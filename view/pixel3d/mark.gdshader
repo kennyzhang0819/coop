@@ -20,7 +20,7 @@ void vertex() {
 	house = step(50.0, r); // buildings stand on a square, with their owner's colour at its corners
 	r -= house * 100.0;
 	mid = vec3(MODEL_MATRIX[3].x, MODEL_MATRIX[3].z - INSTANCE_CUSTOM.w, r);
-	team = COLOR;
+	team = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
 	p = mid.xy + (VERTEX.xy * 2.0 - 1.0) * (max(r, 0.0) * 1.25 + (r > 0.0 ? 0.3 : 0.0));
 	vec4 v = VIEW_MATRIX * vec4(p.x, textureLod(heights, (p - splat_from) / splat_size, 0.0).r + 0.04, p.y, 1.0);
 	VERTEX = v.xyz;

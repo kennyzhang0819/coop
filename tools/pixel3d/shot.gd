@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --path . -s tools/pixel3d/shot.gd -- map=trains look=a scene=ramp play=5 [pitch=45] [lens=24] <out.png>:<x>,<y>[,<pixels a texel>] ...
-## scene: base, ramp, crowd, all, none; x,y may be left out, for the scene's own. clip=<folder>:<seconds>:<dx>,<dy> writes
+## scene: base, ramp, fight, walk, crowd, none; x,y may be left out, for the scene's own (<out.png>:3). clip=<folder>:<seconds>:<dx>,<dy> writes
 ## a frame every 1/20 s there while the camera pans so many metres. keys=<v,o,r> presses keys first. Run it under xvfb-run.
 
 
@@ -39,7 +39,7 @@ func _init() -> void:
 	for a in args:
 		if ".png" in a and not a.begins_with("clip="):
 			var q := a.substr(a.find(".png") + 5).split(",", false)
-			await shot(board, Vector2(float(q[0]), float(q[1])) if q.size() > 1 else at, float(q[2]) if q.size() > 2 else 0.0, a.substr(0, a.find(".png") + 4))
+			await shot(board, Vector2(float(q[0]), float(q[1])) if q.size() > 1 else at, float(q[2]) if q.size() > 2 else (float(q[0]) if q.size() == 1 else 0.0), a.substr(0, a.find(".png") + 4))
 		elif a.begins_with("clip="):
 			var q := a.substr(5).split(":")
 			var way := Vector2(float(q[2].split(",")[0]), float(q[2].split(",")[1]))
@@ -107,6 +107,11 @@ func setup(board: Node, scene: String) -> Vector2:
 			var b: Array = put.call(foes, 2, mid + Vector2(8, -2), 4, 1.7)
 			w.command(0, {"c": "order", "units": a, "o": {"t": "amove", "p": mid}})
 			w.command(2, {"c": "order", "units": b, "o": {"t": "amove", "p": mid}})
+			return mid
+		"walk":
+			var mid := Vector2(board.Stress.SPOTS[board.name_of])
+			var a: Array = put.call(["archer", "archer", "wolf", "wolf", "rhino", "howitzer", "thornblade", "thornblade", "ironbark", "quillback", "buggy", "skyhawk", "sapper", "raider"], 0, mid + Vector2(-7, -2), 4, 1.8)
+			w.command(0, {"c": "order", "units": a, "o": {"t": "move", "p": mid + Vector2(12, 1)}})
 			return mid
 		"crowd":
 			var mid := Vector2(board.Stress.SPOTS[board.name_of])

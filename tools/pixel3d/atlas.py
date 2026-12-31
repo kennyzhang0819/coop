@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """All sprites of the pixel look in one texture: python3 tools/pixel3d/atlas.py  (about a minute; needs numpy and Pillow)
 Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/fx and props.py. Never edit those.
-color: alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour. normal: x, y, how much it glows."""
+color: alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour. normal: x, y, and 255 where it glows or 102 where it is dyed in the owner's colour."""
 import json, os, sys
 from multiprocessing import Pool
 import numpy as np
@@ -111,6 +111,9 @@ def trimmed(a, n, lit, cx, cy):
         return None
     n = normals(a) if n is None else np.pad(n, ((2, 2), (2, 2), (0, 0)))
     e = np.ones(on.shape) if lit == "all" else (glow(a) if lit else np.zeros(on.shape))
+    if lit == "dyed":  # red cloth and paint, which the shader gives the owner's colour
+        r, g, b = (a[..., i].astype(float) for i in range(3))
+        e = np.where((r > 70) & (r > g * 1.9) & (r > b * 1.5) & (e < 0.5), 0.4, e)
     if lit == "fx":
         e = np.clip(a[..., :3].max(-1) / 255.0 * 1.4 - 0.4, 0, 1)
     c = a.copy()
@@ -137,12 +140,13 @@ def main():
         base = units.get(u.get("like", ""), {})
         sizes[u.get("art", base.get("art", u.get("like", k)))].add(float(u.get("scale", base.get("scale", 1.0))))
     drawn = {u.get("art", u.get("like", k)) for k, u in units.items() if u.get("scale", units.get(u.get("like", ""), {}).get("scale", 1.0)) == 1.0}
+    dyed = {u.get("art", u.get("like", k)) for k, u in units.items() if u.get("race", units.get(u.get("like", ""), {}).get("race")) == "humans"}
     jobs = []
     for k in kinds:
         for s in sorted(sizes[k]):
             if s == 1.0 and len(sizes[k]) > 1 and k not in drawn:
                 continue
-            jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, "body"))
+            jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, "dyed" if k in dyed else "body"))
     for f in FX:
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
     with Pool(4) as pool:

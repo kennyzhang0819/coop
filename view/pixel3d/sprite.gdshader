@@ -9,6 +9,7 @@ varying flat vec4 box; // in the atlas
 varying flat vec3 foot;
 varying flat vec4 more; // under the foot, mirrored, state, in the air
 varying flat vec4 team;
+varying flat float shade;
 varying vec2 u; // texels from the top left
 
 void vertex() {
@@ -31,7 +32,8 @@ void vertex() {
 	}
 	box = vec4(INSTANCE_CUSTOM.xy, s);
 	more = vec4(below, flip, INSTANCE_CUSTOM.z, air);
-	team = COLOR;
+	team = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
+	shade = cloud(foot.xz, TIME);
 	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
 	vec4 v = VIEW_MATRIX * vec4(w.x, foot.y + 0.03 + air, foot.z, 1.0);
 	v.y += h * T;
@@ -70,11 +72,16 @@ void fragment() {
 			if (line < 0.5) {
 				continue;
 			}
-			c.rgb = team.rgb * 0.62;
+			c.rgb = team.rgb * 1.1;
 			edge += w;
 		}
+		vec4 b = texelFetch(normal_map, ivec2(box.xy + q), 0);
+		if (more.z < 1.5 && b.z > 0.3 && b.z < 0.5) { // dyed
+			c.rgb = team.rgb * (0.12 + c.r * 1.2) + vec3(c.r * c.r * 0.12);
+			b.z = 0.0;
+		}
 		sum += vec4(c.rgb, 1.0) * w;
-		bump += texelFetch(normal_map, ivec2(box.xy + q), 0) * w;
+		bump += b * w;
 	}
 	if (sum.a < 0.02) {
 		discard;
@@ -100,7 +107,7 @@ void fragment() {
 	} else {
 		c = mix(c, vec3(1.0), clamp(more.z, 0.0, 1.0));
 		ALBEDO = fogged(c, foot.xz);
-		EMISSION = ALBEDO * (bump.z * 1.1 + edge * 0.5);
+		EMISSION = ALBEDO * (bump.z * 0.5 + edge * 0.6);
 	}
 	ROUGHNESS = 1.0;
 }
@@ -111,9 +118,9 @@ void light() {
 		// the drawings have their own shading, so light only leans on it, and draws the edge that faces it
 		float s = steps(clamp(d * 0.62 + 0.5, 0.0, 1.15), 5.0);
 		float rim = step(0.62, d) * step(NORMAL.z, 0.72);
-		DIFFUSE_LIGHT += (s + rim * 0.45) * ATTENUATION * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += (s * 0.86 + rim * 0.4) * ATTENUATION * shade * LIGHT_COLOR / PI;
 	} else {
 		float s = clamp(d * 0.7 + 0.35, 0.0, 1.0);
-		DIFFUSE_LIGHT += steps(s * ATTENUATION, 6.0) * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += steps(s * ATTENUATION, 6.0) * 0.55 * LIGHT_COLOR / PI;
 	}
 }

@@ -14,6 +14,7 @@ uniform float wet = -999.0; // height of the water
 
 varying vec3 at;
 varying flat vec4 kind; // high ground, rock, wall, looks sideways
+varying float shade;
 varying vec2 down; // metres under the edge above, metres over the foot
 
 void vertex() {
@@ -24,12 +25,6 @@ void vertex() {
 
 vec4 take(vec2 q, float layer) {
 	return texelFetch(skin, ivec3(ivec2(mod(q, 128.0)), int(layer)), 0);
-}
-
-float soft(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(luck(i), luck(i + vec2(1, 0)), f.x), mix(luck(i + vec2(0, 1)), luck(i + vec2(1, 1)), f.x), f.y);
 }
 
 float high(vec2 p) {
@@ -103,7 +98,7 @@ vec3 top(vec2 q) {
 	if (kind.w > 0.5) { // ramps are steps, a line at every twelfth of their height
 		c.rgb = mix(take(q, 3.0).rgb, c.rgb, 0.25);
 		float rise = fract(at.y * 6.0);
-		c.rgb *= rise > 0.78 ? 1.55 : (rise < 0.2 ? 0.5 : 1.0);
+		c.rgb *= rise > 0.8 ? 1.35 : (rise < 0.16 ? 0.62 : 1.0);
 	}
 	float b = kind.w > 0.5 ? 0.0 : brink(p);
 	c.rgb *= b > 0.0 ? 1.0 + b * 0.75 : 1.0 + b * 0.5;
@@ -142,6 +137,7 @@ void fragment() {
 	}
 	vec2 mid = (floor(u) + 0.5) * size;
 	vec3 centre = stands ? (kind.w > 0.5 ? vec3(at.x, mid.y, mid.x) : vec3(mid, at.z)) : vec3(mid.x, at.y, mid.y);
+	shade = cloud(centre.xz, TIME);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(centre + up * 0.06, 1.0)).xyz;
 	if (at.y < wet) {
@@ -154,7 +150,9 @@ void fragment() {
 void light() {
 	float d = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	float a = ATTENUATION;
-	if (!LIGHT_IS_DIRECTIONAL) {
+	if (LIGHT_IS_DIRECTIONAL) {
+		a *= shade;
+	} else {
 		a = steps(a, 7.0);
 		d = d * 0.6 + 0.4;
 	}
