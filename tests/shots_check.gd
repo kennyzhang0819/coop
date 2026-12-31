@@ -28,6 +28,10 @@ func data() -> void:
 	for n: String in FxHd.FILMS:
 		var i := FxHd._picture(n)
 		ok(i.get_width() == 1024 and i.get_height() == 1024, "film " + n)
+	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))
+	for t in DirAccess.get_files_at("res://data/land/themes"):
+		var theme: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/land/themes/" + t))
+		ok(theme.ground.values().all(func(g: String) -> bool: return means.has(g)), "dust knows the colours of %s (else run tools/fx_hd/ground.py)" % t.get_basename())
 	ok(FxHd._picture("marks").get_size() == FxHd._picture("marks_n").get_size(), "marks and their relief")
 
 
@@ -72,3 +76,6 @@ func kinds() -> void:
 	await create_timer(0.7).timeout
 	ok(is_instance_valid(body) and body.position.distance_to(from) > 0.3, "a shell throws an Archer")
 	clear()
+	board.fx._clouds.clear()
+	var hits := [Vector3.ZERO, Vector3(1, 0, 0), Vector3(9, 0, 0), Vector3(18, 0, 0), Vector3(27, 0, 0), Vector3(36, 0, 0)].map(func(p: Vector3) -> bool: return board.fx._dusty(p))
+	ok(hits == [false, true, false, false, false, true], "shells on one spot raise one cloud, and there are four at most %s" % [hits])

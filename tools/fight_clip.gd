@@ -43,6 +43,7 @@ func _init() -> void:
 			continue
 		board.view_at(at, float(opt.span))
 		board.look_now()
+		board.look_now() # it fades from the one before, which may be as old as the map
 		board.panel.note(0.01)
 		RenderingServer.render_loop_enabled = true
 		await process_frame

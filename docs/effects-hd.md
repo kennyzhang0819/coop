@@ -18,6 +18,8 @@
 - **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
 - **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
+- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_hd/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. Craters and gouges are tinted alike (`_soil`), and smoke hangs in the light of the theme.
+- **Clouds are capped** (`_dusty`): a shell that falls where dust still hangs, or while four clouds hang, gives fire and stones only. Smoke without fire never covers more than 62 %, and bars are drawn over all of it.
 - **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
 - **Burnt** bodies of the HD units go black with coals in the folds (`charred` in `unit_hd.gdshader`, one number per mesh), those blown up half so.
 - **Two barrels**: with a bone `tip2` the second missile leaves later (`LAG`), the landed guns fire together.
@@ -26,7 +28,7 @@
 
 ## Rules
 
-- An effect must not hide who fights: hits sit on the skin toward the shooter (`skin_of`), smoke is over in a second or two and never more than half covering.
+- An effect must not hide who fights: hits sit on the skin toward the shooter (`skin_of`), smoke is over in a second.
 - No flat discs and no candy colours; what glows is small, brief and hot in the middle.
 - More shots in a tick thin each effect out (`rich`), as does the quality level.
 
@@ -52,4 +54,3 @@
 - All guns of a row that open fire in the same tick look like one volley.
 - The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.
-- `tip` of the dug-in Howitzer stays where it is while the barrel jumps back; `_siege` makes up for it with a fixed step.

@@ -60,6 +60,9 @@ vec3 film(vec2 uv, float f) {
 // what burns, from a glimmer to white
 vec3 burn(float h, int pal) {
 	vec3 deep, mid, high;
+	if (pal == 7) {
+		return vec3(0.0);
+	}
 	if (pal == 0) { deep = vec3(0.55, 0.05, 0.004); mid = vec3(1.55, 0.36, 0.03); high = vec3(2.3, 1.15, 0.32); }
 	else if (pal == 1) { deep = vec3(0.42, 0.13, 0.005); mid = vec3(1.4, 0.68, 0.06); high = vec3(2.1, 1.65, 0.6); }
 	else if (pal == 2) { deep = vec3(0.01, 0.10, 0.26); mid = vec3(0.08, 0.72, 1.25); high = vec3(0.9, 1.9, 2.2); }
@@ -97,7 +100,8 @@ void fragment() {
 		vec3 light = mix(sky * 0.65, sun * 1.25, smoothstep(0.15, 0.95, t.b)) * (0.35 + 0.85 * t.b);
 		c = tint.rgb * tint.rgb * light;
 		c += burn(0.55, pal) * 0.30 * exp(-kind.w * 7.0) * (1.05 - t.b); // lit from within while it burns
-		float own = smoothstep(0.04, 0.30, h);
+		float own = pal == 7 ? 0.0 : smoothstep(0.04, 0.30, h); // 7: dust, that never burns
+		cover *= mix(0.62, 1.0, own); // who stands in smoke is still seen
 		if (kind.x == 6.0) {
 			float env = smoothstep(0.0, 0.12, p) * smoothstep(1.0, 0.6, p);
 			cover *= env;
