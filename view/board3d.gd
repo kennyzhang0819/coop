@@ -9,6 +9,8 @@ const Terrain := preload("res://view/terrain3d.gd")
 const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
+const Light := preload("res://view/light3d.gd")
+const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Looks := preload("res://view/looks3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
@@ -37,7 +39,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	Light.Quality.from_args()
 	add_child(cam)
 	cost.position = Vector2(12, 8)
 	cost.visible = false
@@ -64,6 +66,8 @@ func open(name: String) -> void:
 	for t: Array in world.map.get("tracks", []):
 		for x in range(-14, ground_width() + 14):
 			look.worn.append(Vector3(x, t[0][1], 3.4))
+	look.worn.append_array(Roads.of(world))
+	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
 	var skins: Array[Image] = []
@@ -85,7 +89,7 @@ func open(name: String) -> void:
 	land.add_child(units)
 	fogged = terrain.materials + scenery.materials + units.materials
 	_below(look, name)
-	_light(look)
+	land.add_child(Light.new(look))
 	_fog.clear()
 	for i in 2:
 		_fog.append(ImageTexture.create_from_image(_fog_image()))
@@ -138,36 +142,6 @@ func _below(look: Dictionary, name: String) -> void:
 	i.position = Vector3(ground.size.x / 2.0, look.water if wet else ground.deep + 1.0, ground.size.y / 2.0)
 	land.add_child(i)
 	fogged.append(m)
-
-
-func _light(look: Dictionary) -> void:
-	var sun := DirectionalLight3D.new()
-	sun.light_color = look.sun
-	sun.light_energy = look.sun_power
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 75.0
-	sun.shadow_bias = 0.05
-	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 1.2
-	land.add_child(sun)
-	sun.look_at_from_position(look.sun_way, Vector3.ZERO)
-	var fill := DirectionalLight3D.new() # from behind, so that edges stand out
-	fill.light_color = look.fill
-	fill.light_energy = 0.35
-	land.add_child(fill)
-	fill.look_at_from_position(Vector3(0.7, 0.6, -0.5), Vector3.ZERO)
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = look.void
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = look.ambient
-	e.ambient_light_energy = look.ambient_power
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 1.6
-	var w := WorldEnvironment.new()
-	w.environment = e
-	land.add_child(w)
 
 
 func _fog_image() -> Image:

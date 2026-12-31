@@ -205,9 +205,20 @@ def wall(rng, cols, kind):
         split = (1 - (d2 - d1) / 0.05).clip(0, 1)
         h = (0.35 + out * 0.4) * (d / 0.012).clip(0, 1) ** 0.5 - split * 0.25 + fine * 0.2
         v = tint * 0.6 + fine * 0.3 - split * 0.15
+    elif kind == "columns":
+        # split slate: tall slabs, each leaning its own way, chipped in beds
+        d1, d2, who = cells(rng, 7, 3, warp=0.05)
+        a, b, who2 = cells(rng, 11, 17, warp=0.06)
+        e = ((d2 - d1) / 0.07).clip(0, 1)
+        lean = (rng.random(21)[who] - 0.5) * 2
+        out, chip = rng.random(21)[who], rng.random(187)[who2]
+        side = (X * 7 % 1 - 0.5) * lean
+        grain = fbm(rng, 5, 1.2, sx=1, sy=6)
+        h = out * 0.5 + side * 0.3 + chip * 0.16 + fine * 0.1 + grain * 0.12 - (1 - e) * 0.22 - (1 - ((b - a) / 0.06).clip(0, 1)) * 0.05
+        v = out * 0.35 + chip * 0.2 + grain * 0.3 + fine * 0.15 + side * 0.25
     else:
-        n, m = (6, 3) if kind == "columns" else (6, 6)
-        d1, d2, who = cells(rng, n, m, warp=0.025 if kind == "columns" else 0.07, box=kind == "columns")
+        n, m = 6, 6
+        d1, d2, who = cells(rng, n, m, warp=0.07)
         e = ((d2 - d1) / 0.13).clip(0, 1) ** 0.6
         a, b, who2 = cells(rng, n * 3, m * 3, warp=0.03)
         e2 = ((b - a) / 0.1).clip(0, 1)

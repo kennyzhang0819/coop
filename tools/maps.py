@@ -43,15 +43,18 @@ class Map:
     def rock(self, x, y, r):
         self.c[np.hypot(self.x - x, self.y - y) - r < self.wob * 0.5] = VOID
 
+    def touching(self):
+        """High cells beside or cornering low ones."""
+        low = np.pad(np.isin(self.c, (LOW, RAIL)), 1)
+        near = sum(np.roll(low, (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1))[1:-1, 1:-1] > 0
+        return (self.c == HIGH) & near
+
+    def part(self):
+        """High and low ground part by a cliff. Whatever fills rock in has to end with this."""
+        self.c[self.touching()] = VOID
+
     def cliffs(self, ramps):
-        """High and low ground part by a cliff, but where a ramp leads."""
-        c = self.c.copy()
-        for y in range(self.h):
-            for x in range(self.w):
-                if c[y, x] == HIGH:
-                    n = c[max(0, y - 1):y + 2, max(0, x - 1):x + 2]
-                    if (n == LOW).any():
-                        self.c[y, x] = VOID
+        self.part()
         for ax, ay, bx, by, r in ramps:
             dx, dy = bx - ax, by - ay
             t = ((self.x - ax) * dx + (self.y - ay) * dy) / (dx * dx + dy * dy)
@@ -64,6 +67,7 @@ class Map:
         x, y = int(x) + 0.5, int(y) + 0.5
         lvl = self.c[int(y), int(x)] or LOW
         self.c[int(y) - 9:int(y) + 10, int(x) - 9:int(x) + 10][self.c[int(y) - 9:int(y) + 10, int(x) - 9:int(x) + 10] == VOID] = lvl
+        self.part()
         s = -1 if way in "wn" else 1
         if way in "we":
             self.ore += [[x + s * (6.5 + (i % 2)), y - 4 + i] for i in range(8)]
@@ -80,6 +84,23 @@ class Map:
                 x, y = ax + (bx - ax) * i / n, ay + (by - ay) * i / n
                 self.c[np.maximum(np.abs(self.x - x), np.abs(self.y - y)) < half] = RAIL
 
+    def mirror(self):
+        """Turns north and south about, and all that was placed so far with it."""
+        y = lambda q: [q[0], self.h - q[1], *q[2:]]
+        self.c = self.c[::-1].copy()
+        self.ore, self.vents, self.starts, self.expands = ([y(q) for q in a] for a in (self.ore, self.vents, self.starts, self.expands))
+        for k, v in self.more.items():
+            if k == "enemy":
+                self.more[k] = {a: [y(q) for q in b] for a, b in v.items()}
+            elif k == "waves":
+                self.more[k] = [{**w, "from": y(w["from"])} for w in v]
+            elif k == "tracks":
+                self.more[k] = [[y(q) for q in t] for t in v]
+            elif k == "bell":
+                self.more[k] = y(v)
+            else:
+                self.more[k] = [y(q) for q in v]
+
     def save(self, name, tone, rails=()):
         for q in self.ore:
             assert self.c[int(q[1]), int(q[0])] != VOID, (name, q)
@@ -91,7 +112,8 @@ class Map:
         print(name, self.c.shape, (self.c > 0).mean().round(2))
 
     def check(self, name):
-        """Everything that matters can be walked to from the first start."""
+        """High never touches low without a ramp, and everything that matters can be walked to from the first start."""
+        assert not self.touching().any(), (name, "a cliff one can walk up", np.argwhere(self.touching())[:, ::-1].tolist())
         seen = np.zeros_like(self.c, bool)
         todo = [(int(self.starts[0][0]), int(self.starts[0][1]))]
         while todo:
@@ -225,7 +247,8 @@ def trains():
               "waves": [{"from": [126, 58], "to": 1}, {"from": [66, 16], "to": 0}, {"from": [116, 78], "to": 1}],
               "camps": [[72, 22, 1.0], [100, 60, 1.0], [40, 25, .8], [112, 72, .9], [108, 24, 1.6], [88, 24, 1.0]],
               "enemy": {"halls": [[114, 18]], "spines": [[98, 22], [104, 32], [66, 32], [82, 54], [96, 52], [36, 32]], "spores": [[108, 14], [72, 32], [100, 66]]}}
-    m.save("trains", DUSK, [r1, r2])
+    m.mirror() # so that ramps and cliffs face the camera
+    m.save("trains", DUSK, m.more["tracks"])
 
 
 def nights():
@@ -268,6 +291,7 @@ def bell():
     m.more = {"bell": [62.5, 58.5], "waves": [{"from": [62, 12], "to": 2}, {"from": [10, 14], "to": 2}, {"from": [114, 14], "to": 2}],
               "camps": [[30, 20, .9], [94, 20, .9], [62, 18, 1.4]], "wounds": [[16, 16], [108, 16], [62, 14]],
               "enemy": {"halls": [], "spines": [[56, 24], [68, 24], [20, 26], [104, 26]], "spores": [[62, 20]]}}
+    m.mirror()
     m.save("bell", SAND)
 
 
