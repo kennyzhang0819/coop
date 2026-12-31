@@ -10,7 +10,7 @@ The menu at the left does everything with the mouse. `style=pixel map=moor scene
 
 1. **Battle, as it opens.** Press `` ` `` a few times: the same fight goes on in the next style, from the same place. Which one do you want to keep looking at? Can you tell at a glance who is whose, and what each is?
 2. **Units 200.** Is it still readable? Watch shots, hits and deaths, then 1/4 speed.
-3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel some have views from every side and the others face left or right only: does that bother you when they walk up or down?
+3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel most have views from every side, a few still face left or right only: does that bother you when they walk up or down?
 4. **Parade**: the first in each row turns slowly, so watch how each style shows it from behind. All four factions with the arrows at Who, first All, then Near. Each stands, walks, shoots and dies in a row.
 5. **Range.** One unit at one target. The Howitzer, sieged, and the Sun Reed are good to begin with.
 6. **Base.** Does it look like a place where somebody works?

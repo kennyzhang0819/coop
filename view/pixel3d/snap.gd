@@ -62,6 +62,14 @@ static func _turned(name: String, code: String) -> String:
 		var kind := "vec2" if name == "fx_zone" else "vec3"
 		start += "\t%s %s_ = %s + dFdx(%s) * off_.x + dFdy(%s) * off_.y;\n" % [kind, v, v, v, v]
 		body = _word(body, v, v + "_")
+	if name == "fx_puff": # smoke is clumps of a few greys that crumble, not a haze
+		var from := body.find("a = smoothstep(0.0, 0.22, e)")
+		var to := body.find("add = a;", from)
+		assert(from > 0)
+		body = body.substr(0, from) + """e -= p * 0.45;
+		a = step(0.03 + bayer(cell_) * 0.16, e) * step(d, 1.0) * smoothstep(0.0, 0.5, tint.a) * 0.9;
+		c *= 0.62 + 0.2 * floor(clamp(dot(q, vec2(-0.45, 0.6)) + (n - 0.5) * 1.6 + 0.4 + e * 0.3, 0.0, 0.99) * 4.0 + bayer(cell_) * 0.3);
+		""" + body.substr(to)
 	match name:
 		"fx_zone":
 			start += "\tvec3 vertex_ = VERTEX + dFdx(VERTEX) * off_.x + dFdy(VERTEX) * off_.y;\n"

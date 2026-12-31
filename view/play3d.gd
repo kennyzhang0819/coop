@@ -71,6 +71,7 @@ func restyle(m: Marks) -> void:
 	add_child(marks)
 	marks.visible = on
 	marks.begin()
+	hud.in_texels(marks.get("paper") != null)
 
 
 func show_all(on: bool) -> void:
