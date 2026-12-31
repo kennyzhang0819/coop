@@ -6,6 +6,7 @@ const Hd := preload("res://view/hd.gd")
 const Old := preload("res://tools/models_shot.gd")
 const RED := Color("d8343a")
 const BLUE := Color("2f7ff0")
+var rounds := 0
 
 func _init() -> void:
 	var out := "blight.png"
@@ -73,7 +74,8 @@ func _put(scene: Node, art: String, p: Vector2, turn: float, color: Color, old: 
 		m = Old.load_model(art)
 		Old.paint(m, color)
 	else:
-		m = Hd.make(art, color, scene.look.get("units", 0.86))
+		m = Hd.make(Hd.pick(art, rounds), color, scene.look.get("units", 0.86))
+		rounds += 1
 	m.position = Vector3(p.x, scene.ground.height_at(p), p.y)
 	m.rotation.y = -turn
 	scene.add_child(m)
