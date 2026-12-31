@@ -11,7 +11,8 @@ const MORE := {"howitzer": ["set", "s_idle", "s_attack"], "snapper": ["set", "s_
 	"ore_beetle": ["work"], "hive_egg": ["hatch"], "whip_worm": ["attack"], "drill_nest": ["attack"]}
 const LARVA := {"r": 0.26}  # the maggot is no unit in data/units.json: it lies about a den
 const BEASTS := ["wolf", "quillback", "rhino", "great_den", "ore_beetle", "blowfly", "puffer", "snapper", "toad", "croc", "nurse", "sporecap", "nest", "locust",
-	"bat", "blightwing", "moth", "mothling", "mosquito", "gazer", "changeling", "sporeling", "pack_alpha", "maggot", "hive_egg"]
+	"bat", "blightwing", "moth", "mothling", "mosquito", "gazer", "changeling", "sporeling", "pack_alpha", "maggot", "hive_egg",
+	"bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
 var bad := 0
 
 func _init() -> void:
