@@ -105,10 +105,16 @@ func _put(name: String, at := Vector3.ZERO, color := -1) -> Node3D:
 	m.position = at
 	if color >= 0:
 		paint(m, PLAYER[color])
+	else:
+		for part: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+			for i in part.mesh.get_surface_count():
+				(part.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_is_srgb = true
 	return m
 
 func _pose(m: Node3D, clip: String, t: float) -> void:
 	var p: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
+	for k: Skeleton3D in m.find_children("*", "Skeleton3D", true, false):
+		k.reset_bone_poses()
 	p.play(clip)
 	p.seek(minf(t, 0.999) * p.get_animation(clip).length, true)
 	p.pause()
@@ -135,7 +141,7 @@ func _sheet(name: String) -> Image:
 	for v: Vector2 in [Vector2(35, 25), Vector2(90, 8), Vector2(0, 8), Vector2(-90, 20), Vector2(0, 56)]:
 		_look(mid, v.x, v.y, tall)
 		rows[0].append(await _picture(Vector2i(S, S)))
-	for p: Array in [["walk", 0.0], ["walk", 0.5], ["attack", 0.1], ["attack", 0.35], ["attack", 0.6], ["death", 0.4], ["death", 1.0], ["set", 0.4], ["s_idle", 0.0], ["s_attack", 0.08]]:
+	for p: Array in [["walk", 0.0], ["walk", 0.5], ["attack", 0.1], ["attack", 0.35], ["attack", 0.6], ["work", 0.3], ["work", 0.6], ["death", 0.4], ["death", 1.0], ["set", 0.4], ["s_idle", 0.0], ["s_attack", 0.08]]:
 		if info.clips.has(p[0]):
 			_pose(m, p[0], p[1])
 			_look(mid, 20, 35, tall * 1.15)
