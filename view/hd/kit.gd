@@ -1,0 +1,78 @@
+extends RefCounted
+## Baked pieces of the land: Kit.mesh("walls", "wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
+
+const DIR := "res://art3d/hd/"
+const CACHE := "user://art3d_hd/"
+
+static var _sets := {}
+static var _textures := {}
+static var bytes := 0 # of textures
+
+
+## With its mipmaps, packed to a quarter where the card and this build of Godot can. Packing takes a second a sheet, so it is kept in user://.
+static func image(name: String) -> Image:
+	var raw := FileAccess.get_file_as_bytes(DIR + name + ".webp")
+	assert(not raw.is_empty(), "no texture " + name)
+	var pack := RenderingServer.has_os_feature("bptc") and not "pack=0" in OS.get_cmdline_user_args() # software rendering unpacks them at a crawl
+	var kept := CACHE + "%s_%x.bin" % [name, hash(raw)]
+	var i := Image.new()
+	if pack and FileAccess.file_exists(kept):
+		var f := FileAccess.open(kept, FileAccess.READ)
+		var size := f.get_32()
+		var data := f.get_buffer(f.get_length() - 4)
+		i = Image.create_from_data(size, size, true, Image.FORMAT_BPTC_RGBA, data)
+	else:
+		var err := i.load_webp_from_buffer(raw)
+		assert(err == OK, "no texture " + name)
+		i.convert(Image.FORMAT_RGBA8)
+		i.generate_mipmaps()
+		if pack and i.compress(Image.COMPRESS_BPTC) == OK and i.get_format() == Image.FORMAT_BPTC_RGBA:
+			DirAccess.make_dir_recursive_absolute(CACHE)
+			for old in DirAccess.get_files_at(CACHE):
+				if old.begins_with(name + "_") and old.trim_prefix(name + "_").trim_suffix(".bin").is_valid_hex_number():
+					DirAccess.remove_absolute(CACHE + old)
+			var f := FileAccess.open(kept, FileAccess.WRITE)
+			if f != null:
+				f.store_32(i.get_width())
+				f.store_buffer(i.get_data())
+	bytes += i.get_data().size()
+	return i
+
+
+static func texture(name: String) -> ImageTexture:
+	if not _textures.has(name):
+		_textures[name] = ImageTexture.create_from_image(image(name))
+	return _textures[name]
+
+
+static func pieces(set_name: String) -> Dictionary:
+	if not _sets.has(set_name):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		var err := doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + set_name + ".glb"), "", state)
+		assert(err == OK, "no pieces " + set_name)
+		var root := doc.generate_scene(state)
+		var all := {}
+		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			all[String(m.name)] = m.mesh
+		root.free()
+		_sets[set_name] = all
+	return _sets[set_name]
+
+
+static func mesh(set_name: String, piece: String) -> Mesh:
+	assert(pieces(set_name).has(piece), "no piece %s in %s" % [piece, set_name])
+	return pieces(set_name)[piece]
+
+
+static func material(set_name: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/hd_piece.gdshader")
+	m.set_shader_parameter("skin", texture(set_name))
+	m.set_shader_parameter("bump", texture(set_name + "_n"))
+	m.set_shader_parameter("grain", texture("ground_dirt"))
+	if set_name == "rocks":
+		m.set_shader_parameter("grain", texture("ground_rock"))
+		m.set_shader_parameter("grainy", 0.75)
+		m.set_shader_parameter("grain_size", 5.0)
+	return m
