@@ -47,7 +47,7 @@ def main():
          "tracks": [[[56, 33.5], [0, 33.5]]], "bridge": [[42, 32, 14, 3]],
          "paths": [[[15.5, 12.5], [22, 21]], [[22, 28], [3, 33.5]], [[22, 28], [40, 33.5]], [[22, 28], [51, 12]], [[51, 12], [37, 13]]]}
     os.makedirs(os.path.join(ROOT, "data", "art_maps"), exist_ok=True)
-    json.dump(d, open(os.path.join(ROOT, "data", "art_maps", "foundry.json"), "w"), separators=(",", ":"))
+    json.dump(d, open(os.path.join(ROOT, "data", "art_maps", "yard.json"), "w"), separators=(",", ":"))
     print("\n".join(d["rows"]))
 
 
