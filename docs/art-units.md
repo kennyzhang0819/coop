@@ -55,6 +55,8 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 | `foliage`, `petal` | on `leaf(length, width, bend, fold, curl, teeth)` |
 | `steel`, `gold`, `raw`, `leather`, `cloth`, `rubber`, `light`, `ink` | what is made; `light` shines |
 
+[Seen on lumps](images/art-units/stuffs.jpg): behind flesh twice, shell, bone, scales; bark, bark with moss, with light, moss, hide; in front leaves and petals.
+
 | Shape | For |
 | --- | --- |
 | `Soft`, `lock`, `leaf`, `horn`, `claw` (`soft.py`) | what lives |
@@ -163,3 +165,34 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 3. Then a faction at a time, Humans first, with one agent owning the kit. Do not mix: beside an HD unit today's models look worse than among themselves. Lift those that have to wait.
 4. Before the tenth unit, a measurement with `stress=200 hd=1` on the owner's Mac.
 5. For the last step to StarCraft II, sculpted base shapes (bodies, heads, a dozen plates) by a person or bought, used by this kit as parts, would close more of the gap than any amount of script.
+
+## The Blight
+
+`tools/models_hd_blight/`: a file a unit and one for its clips, and what they share.
+
+| File | |
+| --- | --- |
+| `blight_sculpt.py` | `Clay`: tubes, eggs and holes blended in a grid, then cut out fine (to bake from) and thinned (for the game). Which lump a point lies next to gives its bones. `mould` makes a part of it, `drape` lays cloth on it that follows its form, `crystal`, `spur` (horns, ribs, claws), `lace` (stitches) |
+| `blight_skins.py` | `hide` with wounds, seams and the bruise round the growth; `growth`, `ember` (light), `bone`, `rust`, `stone`, `timber`, `shroud` |
+| `blight_moves.py` | feet and hands that go where they are put, a twist shared by hand and forearm, `fly` for pieces torn off |
+
+`tools/blight_shot.gd` stands a horde on the HD map before three Archers and a Howitzer; `old=1` puts today's models in the same places.
+
+What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
+
+A third death, `death3` (burnt), is played like the others: the view picks by the unit's number.
+
+### Brute
+
+He carries his own headstone on a beam and drags it behind him. [Close, and beside today's](images/art-units/brute-close.jpg), [horde, today's left](images/art-units/brute-horde.jpg), [clips](images/art-units/brute-moves.jpg).
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | a well-fed ogre; the headstone edge on, a sledgehammer; cloth too large, growth too pale | starved belly, ribs, half a bare skull; the stone's face up; growth half as many and twice as large |
+| 2 | mouth curves into a grin; fallen pieces sink into the ground; hide in patches | underbite and slanted brow; pieces turn flat as they land; fewer tones |
+| 3 | shroud like plastic; pale stitches look like fingers; eyes flat | folds with sharp valleys, dirty hem; dark cord; eyes sunk in |
+| 4 | gilt on the shroud breaks up the red; back pale; stone brighter than the head | taken away; darker; darker |
+| 5 | creases everywhere, like bark; growth scratched and dead in the shade | creases only in places, muscles instead; a tone a facet and a little light of its own |
+| 6 | flaws in the growth swirl | gone |
+
+What still gives him away: hands and feet are soft lumps near by; the hide has no pores at 1024 a unit; his legs are plain. The severed head and arm have no torn flesh inside. Burnt, he does not turn black: that would be the effects' work.

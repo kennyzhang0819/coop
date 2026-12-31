@@ -1,0 +1,163 @@
+{
+ "ground": {
+  "earth": "ground_dirt",
+  "loose": "ground_gravel",
+  "crust": "ground_crust",
+  "dark": "ground_ash",
+  "rock": "ground_rock",
+  "floor": "ground_plates",
+  "paving": "ground_stone",
+  "junk": "ground_scrap"
+ },
+ "ground_look": {
+  "lamp_col": "b8e0d0",
+  "wet": 0.35
+ },
+ "lay": {
+  "low": {
+   "loose": [
+    0.3,
+    0.6,
+    0.7
+   ],
+   "crust": [
+    0.0,
+    0.5,
+    0.6
+   ],
+   "dark": [
+    0.0,
+    0.4,
+    1.0
+   ]
+  },
+  "high": {
+   "loose": [
+    0.2,
+    0.5,
+    0.8
+   ],
+   "dark": [
+    0.1,
+    0.4,
+    0.9
+   ]
+  },
+  "ramp": "paving",
+  "pad": "paving",
+  "foot": 0.75
+ },
+ "edges": {
+  "upper": {
+   "style": "cliffs",
+   "pieces": [
+    [
+     "rocks/cliff_a",
+     2.9
+    ],
+    [
+     "rocks/cliff_b",
+     3.4
+    ],
+    [
+     "rocks/cliff_c",
+     2.6
+    ]
+   ],
+   "size": 0.72,
+   "depth": 0.6,
+   "step": 2.4
+  },
+  "rim": {
+   "style": "bank"
+  },
+  "rock": {
+   "style": "cliffs",
+   "pieces": [
+    [
+     "rocks/cliff_a",
+     2.9
+    ],
+    [
+     "rocks/cliff_b",
+     3.4
+    ],
+    [
+     "rocks/cliff_c",
+     2.6
+    ],
+    [
+     "rocks/cliff_d",
+     3.9
+    ]
+   ],
+   "upper": [
+    [
+     "rocks/cliff_tall",
+     5.6
+    ],
+    [
+     "rocks/cliff_b",
+     3.4
+    ],
+    [
+     "rocks/cliff_d",
+     3.9
+    ]
+   ],
+   "stones": [
+    "rocks/boulder_a",
+    "rocks/boulder_b",
+    "rocks/boulder_c"
+   ],
+   "spires": [
+    "rocks/spire_a",
+    "rocks/spire_b"
+   ]
+  }
+ },
+ "pillar": "rocks/cliff_tall",
+ "growth": [
+  "yard/tuft_a",
+  "yard/tuft_b"
+ ],
+ "growth_many": 0.34,
+ "ore": {
+  "pieces": [
+   "ore/ore_a",
+   "ore/ore_b",
+   "ore/ore_c",
+   "ore/ore_d"
+  ],
+  "light": "3f9cff"
+ },
+ "vent": {
+  "piece": "yard/collar",
+  "crust": [
+   "rocks/boulder_a",
+   "rocks/boulder_b",
+   "rocks/boulder_c"
+  ],
+  "gas": "4dc7ad57",
+  "light": "4fe8d8"
+ },
+ "lamp": "ff9a45",
+ "acts": {},
+ "light": {
+  "calm": 0.7,
+  "tint_low": [
+   0.8,
+   1.0,
+   0.95
+  ],
+  "tint_high": [
+   0.85,
+   1.0,
+   0.95
+  ],
+  "void": "070d10",
+  "tall": 2.3,
+  "deep": -2.6,
+  "water": -0.75
+ }
+}

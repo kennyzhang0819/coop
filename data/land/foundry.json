@@ -1,0 +1,59 @@
+{
+ "theme": "foundry",
+ "bridges": [
+  {
+   "box": [
+    26,
+    88,
+    14,
+    22
+   ],
+   "deck": "works/bridge",
+   "length": 3.5,
+   "wide": 3.2,
+   "along": "y"
+  },
+  {
+   "box": [
+    84,
+    88,
+    15,
+    22
+   ],
+   "deck": "works/bridge",
+   "length": 3.5,
+   "wide": 3.2,
+   "along": "y"
+  },
+  {
+   "box": [
+    150,
+    88,
+    6,
+    22
+   ],
+   "deck": "works/bridge",
+   "length": 3.5,
+   "wide": 3.2,
+   "along": "y"
+  }
+ ],
+ "scatter": [
+  {
+   "region": "north works",
+   "pieces": [
+    "works/tank",
+    "works/tank_low",
+    "works/cooler"
+   ],
+   "many": 14
+  }
+ ],
+ "edges": {
+  "upper": {
+   "depth": 0.62,
+   "push": 0.04,
+   "slack": 0.16
+  }
+ }
+}

@@ -193,6 +193,7 @@ class Model:
         self.bones = {"root": ((0, 0, 0), None)}
         self.info = {}
         self.fps = FPS
+        self.zoom = 1.0      # the finished unit so much larger, clips and stride with it
 
     def bone(self, name, at, parent="root"):
         self.bones[name] = (tuple(at), parent)
@@ -229,13 +230,13 @@ class Model:
         os.makedirs(OUT, exist_ok=True)
         low = bake.Low(self.parts)
         V, T, N, UV, who = low.mesh()
-        self.box = V.min(0), V.max(0)
+        self.box = V.min(0) * self.zoom, V.max(0) * self.zoom
         self.tris = len(T)
         print(f"{self.name}: {len(self.parts)} parts ({sum(len(p.skins) for p in self.parts)} with what is baked on them), {len(T)} triangles, "
               f"high {sum(sum(len(f) - 2 for f in p.hi.f) for p in self.parts)}, {len(self.bones)} bones")
         if textures:
             m = bake.bake(low, self.size, self.ground, rays=32 if DRAFT else 96)
-            pics = paint.finish(low, m, self.box[1][2])
+            pics = paint.finish(low, m, V[:, 2].max())
             os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
             for tag, x in zip("anm", pics):   # pack.gd makes of them what the card reads
                 im = Image.fromarray(np.flipud(x))
@@ -252,7 +253,7 @@ class Model:
         sc = bpy.context.scene
         sc.render.fps = self.fps
         me = bpy.data.meshes.new(self.name)
-        me.from_pydata(V.tolist(), [], T.tolist())
+        me.from_pydata((V * self.zoom).tolist(), [], T.tolist())
         me.uv_layers.new(name="uv").data.foreach_set("uv", UV.ravel())
         me.polygons.foreach_set("use_smooth", [True] * len(T))
         me.normals_split_custom_set(N.reshape(-1, 3).tolist())
@@ -267,6 +268,7 @@ class Model:
         bpy.ops.object.mode_set(mode="EDIT")
         for n, (at, _) in self.bones.items():
             b = ad.edit_bones.new(n)
+            at = tuple(x * self.zoom for x in at)
             b.head, b.tail, b.roll = at, (at[0], at[1] + 0.1, at[2]), 0   # so that a bone's axes are the model's
         for n, (_, up) in self.bones.items():
             if up:
@@ -298,7 +300,7 @@ class Model:
                     if b.name in last and last[b.name].dot(q) < 0:
                         q.negate()
                     last[b.name] = q.copy()
-                    b.rotation_quaternion, b.location, b.scale = q, pose.p[b.name], pose.s[b.name]
+                    b.rotation_quaternion, b.location, b.scale = q, pose.p[b.name] * self.zoom, pose.s[b.name]
                     for ch in ("rotation_quaternion", "location", "scale"):
                         b.keyframe_insert(ch, frame=k)
         arm.animation_data.action = None
@@ -313,6 +315,6 @@ class Model:
         """What the view wants to know, a file a unit, so that artists do not meet in one."""
         lo, hi = self.box
         d = {"faction": self.faction, "height": round(float(hi[2]), 2), "wide": round(float(max(hi[0] - lo[0], hi[1] - lo[1])), 2), "tris": self.tris,
-             "parts": len(self.parts), "bones": len(self.bones), **self.info,
+             "parts": len(self.parts), "bones": len(self.bones), **{k: round(v * self.zoom, 3) if k.endswith("stride") else v for k, v in self.info.items()},
              "clips": {n: {"seconds": round(max(2, round(s * self.fps)) / self.fps, 3), "loop": l, **i} for n, s, _, l, _, i in self.clips}}
         json.dump(d, open(os.path.join(OUT, self.name + ".json"), "w"), indent=1)
