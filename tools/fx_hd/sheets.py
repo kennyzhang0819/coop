@@ -330,7 +330,45 @@ def splash(name, seed, up):
     keep(name, pics)
 
 
-JOBS = {"booma": lambda: boom(2), "boomb": lambda: boom(3), "dirt": dirt, "puffa": lambda: puff(2), "puffb": lambda: puff(3), "muzzle": smoke_jet, "flame": flame, "ring": ring,
+def slash():
+    """The bow a blade draws through the air, from straight above: streaks that run round and thin out behind the edge."""
+    rng = np.random.default_rng(51)
+    a = np.arctan2(V, U); r = np.hypot(U, V)
+    streak = gaussian_filter(rng.standard_normal((1, 400)), (0, 2.2), mode="wrap")[0]; streak = streak / streak.std()
+    fine = streak[np.clip((r * 330).astype(int), 0, 399)]
+    pics = []
+    for f in range(FRAMES):
+        t = f / (FRAMES - 1)
+        lead = -1.75 + 3.5 * (1 - (1 - min(1, t * 2.4)) ** 2.2)
+        tail = 2.5 * (1 - 0.35 * t)
+        back = np.clip((lead - a) / tail, 0, 1); on = (lead - a > 0) & (a > -1.95)
+        swell = np.clip(np.sin(np.clip((a + 1.9) / 3.8, 0, 1) * np.pi), 0, 1) ** 0.6
+        inner = 0.86 - 0.40 * swell * (1 - back) ** 0.8; outer = 0.90
+        k = np.clip((r - inner) / (outer - inner + 1e-3), 0, 1) * (r < outer) * np.clip((outer - r) / 0.02, 0, 1)
+        fade = (1 - back) ** 1.3 * np.clip(1.25 - t * 1.5, 0, 1)
+        body = np.clip(k ** 1.6 * (0.75 + 0.42 * fine) - 0.35 * t, 0, 1.3) * on * swell * fade
+        edge_ = np.exp(-((r - 0.875) / 0.014) ** 2) * on * swell * fade
+        glow = np.clip(body * 0.75 + edge_ * 1.0, 0, 1)
+        pics.append((glow, np.clip(glow * 1.4, 0, 1), np.ones_like(glow)))
+    keep("slash", pics)
+
+
+def claws():
+    """Three nails rake across, and the cuts glow a moment."""
+    rng = np.random.default_rng(52); n = noise(rng, 5)
+    pics = []
+    for f in range(FRAMES):
+        t = f / (FRAMES - 1); reach = -1.0 + 2.1 * (1 - (1 - min(1, t * 3.2)) ** 2); out = np.zeros((N, N))
+        for i, (o, l, w) in enumerate(((-0.34, 0.72, 0.050), (0.0, 0.88, 0.066), (0.34, 0.68, 0.048))):
+            y = V - o + 0.22 * U * U - 0.02 * n; along = np.clip(1 - (np.abs(U) / l) ** 2, 0, 1)
+            open_ = np.clip((reach - U) * 5, 0, 1) * np.clip(1.15 - t * 1.25 - 0.25 * np.clip(reach - U, 0, 2) * (t > 0.2), 0, 1)
+            ww = w * along * (0.35 + 0.65 * open_) + 1e-4
+            out = np.maximum(out, np.clip(1.25 - np.abs(y) / ww, 0, 1) * open_ * (along > 0))
+        pics.append((np.clip(out * 1.1, 0, 1), np.clip(out * 1.5, 0, 1), np.ones_like(out)))
+    keep("claws", pics)
+
+
+JOBS = {"slash": slash, "claws": claws, "booma": lambda: boom(2), "boomb": lambda: boom(3), "dirt": dirt, "puffa": lambda: puff(2), "puffb": lambda: puff(3), "muzzle": smoke_jet, "flame": flame, "ring": ring,
         "wisp": wisp, "splash": lambda: splash("splash", 9, False), "gush": lambda: splash("gush", 13, True)}
 
 

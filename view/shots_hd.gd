@@ -11,7 +11,7 @@ const SMOKE := Color(0.74, 0.70, 0.66)
 
 const WHO := {
 	"archer": {"body": "arrow", "size": 1.25, "glow": PALE, "power": 1.5, "trail": "light", "wide": 0.10, "life": 0.20, "arc": 0.05, "loose": "string", "hit": "pierce"},
-	"sapper": {"body": "grenade", "size": 1.3, "spin": 3.5, "tumble": true, "glow": Color(0.45, 0.72, 1.0), "power": 1.2, "trail": "smoke", "wide": 0.09, "life": 0.55, "tint": Color(0.70, 0.74, 0.80), "heat": 0.4, "arc": 0.24, "loose": "gun", "gun": 0.75, "hit": "slowing"},
+	"sapper": {"body": "grenade", "size": 1.3, "spin": 3.5, "tumble": true, "glow": Color(0.35, 0.62, 1.0), "power": 0.75, "trail": "smoke", "wide": 0.09, "life": 0.55, "tint": Color(0.70, 0.74, 0.80), "heat": 0.4, "arc": 0.24, "loose": "gun", "gun": 0.75, "hit": "slowing"},
 	"howitzer": {"body": "shell", "size": 1.45, "spin": 4.0, "glow": FIRE, "power": 2.2, "trail": "both", "wide": 0.17, "life": 0.5, "tint": SMOKE, "heat": 1.0, "arc": 0.02, "loose": "cannon", "gun": 1.7, "hit": "shell", "r": 1.05},
 	"skyhawk": {"body": "missile", "size": 1.15, "spin": 1.0, "glow": FIRE, "power": 2.0, "trail": "both", "wide": 0.10, "life": 0.95, "tint": Color(0.86, 0.84, 0.82), "heat": 1.0, "arc": 0.0, "twin": 0.95, "sway": 0.7, "loose": "racks", "hit": "missile", "r": 0.75},
 	"skyhawk_set": {"body": "", "tracer": true, "glow": Color(1.0, 0.76, 0.34), "trail": "light", "wide": 0.075, "life": 0.07, "loose": "gatling", "hit": "bullets"},

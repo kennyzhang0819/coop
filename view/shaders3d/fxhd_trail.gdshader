@@ -51,10 +51,10 @@ void fragment() {
 		a = core * q * q * 0.35 * tint.a;
 	} else if (k == 1) { // smoke that spreads and tears
 		float g = texture(grain, vec2(along * 0.22 + kind.z, y * 0.16 + kind.z * 3.0 + p * 0.10)).r;
-		float g2 = texture(grain, vec2(along * 0.55 + kind.z, y * 0.33 - p * 0.15)).r;
-		float e = 1.0 - abs(y) + (g - 0.5) * 1.3 + (g2 - 0.5) * 0.6 - p * 1.05;
+		float g2 = texture(grain, vec2(along * 0.31 + kind.z, y * 0.21 - p * 0.15)).r;
+		float e = 1.0 - abs(y) + (g - 0.5) * 1.0 + (g2 - 0.5) * 0.5 - p * 1.05;
 		a = smoothstep(0.0, 0.45, e) * tint.a * smoothstep(0.0, 0.05, p);
-		float lit = clamp(0.55 + y * -0.32 + (g2 - 0.5) * 1.3, 0.15, 1.1);
+		float lit = clamp(0.62 + y * -0.30 + (g2 - 0.5) * 0.7, 0.2, 1.1);
 		c = c * lit * 1.35 + vec3(1.6, 0.42, 0.06) * kind.y * smoothstep(0.16, 0.0, p);
 		add = a;
 	} else if (k == 2) { // the air a blade cuts
@@ -69,7 +69,7 @@ void fragment() {
 		float g2 = texture(grain, vec2(along * 0.5 - now * 4.0, y * 0.3 + now * 0.7)).r;
 		float ends = smoothstep(0.0, 0.25, along) * tint.a;
 		float s = abs(y + (g - 0.5) * 0.35 * h) / (0.82 + 0.35 * (g2 - 0.5));
-		float core = smoothstep(0.30 + 0.12 * h, 0.12, s);
+		float core = smoothstep(0.24 + 0.10 * h, 0.08, s);
 		float sheath = pow(max(0.0, 1.0 - s), 1.6);
 		add = (core + sheath * (0.55 + 0.9 * smoothstep(0.45, 0.7, g))) * ends;
 		c = mix(c * (1.1 + 0.8 * h), vec3(1.7 + h * 0.8), core * (0.75 + 0.25 * h));

@@ -6,7 +6,7 @@ const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
 const Hd := preload("res://view/hd.gd")
 
-const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush"]
+const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush", "slash", "claws"]
 const BOOM := 0
 const DIRT := 2
 const PUFF := 3
@@ -16,6 +16,8 @@ const RING := 7
 const WISP := 8
 const SPLASH := 9
 const GUSH := 10
+const ARC := 11
+const NAILS := 12
 # what burns
 const P_FIRE := 0
 const P_GOLD := 1
@@ -23,6 +25,7 @@ const P_CYAN := 2
 const P_GREEN := 3
 const P_ROT := 4
 const P_RED := 5
+const P_BONE := 6
 const LIQUID := 8
 # how a film stands
 const FACE := 0.0
@@ -53,7 +56,7 @@ const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", 
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
-const EARTH := Color(0.66, 0.56, 0.45)
+const EARTH := Color(0.53, 0.45, 0.38)
 const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
@@ -153,7 +156,7 @@ func throw_(pool: Pool, at: Vector3, n: int, way: Vector3, force: float, size: f
 
 func sparks(at: Vector3, way: Vector3, n: int, force: float, tint: Color, wait := 0.0) -> void:
 	for i in some(n):
-		puff(Looks.SPARK, at, spread(force * 0.8, force * 0.8) + way * force * _rng.randf_range(0.1, 0.9), _rng.randf_range(0.035, 0.07), 0.02, _rng.randf_range(0.18, 0.42), tint, 13.0, 1.6, 0.0, 0.42, wait)
+		puff(Looks.SPARK, at, spread(force * 0.8, force * 0.8) + way * force * _rng.randf_range(0.1, 0.9), _rng.randf_range(0.016, 0.034), 0.012, _rng.randf_range(0.16, 0.42), tint, 13.0, 1.3, 0.0, 1.3, wait)
 
 
 func later(seconds: float, what: Callable) -> void:
@@ -761,7 +764,7 @@ func _show_sweeps() -> void:
 			continue
 		var p: Vector3 = s.a.lerp(s.b, smoothstep(0.0, 1.0, k))
 		p.y = ground.height_at(Vector2(p.x, p.z)) + 0.12
-		ray(a, p, 0.26, s.tint, 0.75, 0.3)
+		ray(a, p, 0.21, s.tint, 0.55, 0.3)
 		puff_now(Looks.GLOW, a, 0.7, Color(s.tint, 0.9))
 		puff_now(Looks.GLOW, p, 0.95, Color(1.0, 0.8, 0.45, 0.9))
 		if s.last == Vector3.INF:
@@ -791,35 +794,34 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	match u.kind:
 		"thornblade", "nightthorn":
 			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.62, 0.42, 1.0))
-			_swing(u, 0.42, c, 0.34)
+			_swing(u, 0.42, c, 0.26)
 			for i in 2:
 				later(h + i * 0.17, func() -> void:
 					if t != null:
-						_slash(b, turn + (0.5 if i == 0 else -0.6), 0.62, c)
+						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_ROT) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
 		"rhino", "pack_alpha":
-			_swing(u, 0.35, Color(0.95, 0.85, 0.66), 0.5)
+			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.3)
 			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
 			later(h, func() -> void:
 				scar(GOUGES, g2, 1.0, 10.0, turn + 0.25, Color.WHITE, 1.35)
 				film(DIRT, g2, 0.7, 0.9, 0.75, Color(0.56, 0.46, 0.36, 0.85), P_FIRE)
 				thump(g2, 1.35)
-				for k: float in [-0.5, 0.0, 0.5]: # what stands beside him is caught too
-					_slash(b + way.cross(Vector3.UP) * k * 1.3, turn + k, 0.85, Color(1.0, 0.86, 0.62))
+				film(ARC, b - way * 0.9, 1.7, 2.0, 0.32, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FLAT, -turn) # what stands beside is caught too
+				film(ARC, b - way * 0.6 + Vector3(0, 0.25, 0), 1.2, 1.5, 0.30, Color.WHITE, P_BONE, 0.04, Vector3.ZERO, FLAT, -turn - 0.5)
 				hurt(t, b, way, 3.0)
 				jolt(g2, 0.07))
 		"wolf", "mothling", "ore_beetle":
 			later(h, func() -> void: # two rows of teeth close
-				for k: float in [-1.0, 1.0]:
-					var side := way.cross(Vector3.UP) * 0.18
-					ribbon(SWOOSH, b - side + Vector3(0, 0.34 * k, 0) - way * 0.12, b + side + Vector3(0, 0.04 * k, 0) + way * 0.1, 0.15, now, now + 0.03, 0.15, Color(1.0, 0.9, 0.78))
+				film(NAILS, b, 0.42, 0.52, 0.24, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.36, 0.44, 0.24, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
 				hurt(t, b, way, 1.5)
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else Color(1.0, 0.72, 1.6), 1.0, 0.8))
 		_:
 			if u.d.race == "blight" and heavy: # clubs and fists
 				var big: bool = u.r > 1.2
-				_swing(u, h + 0.18, Color(0.80, 0.66, 0.92), 0.6)
+				_swing(u, h + 0.18, Color(0.66, 0.58, 0.72, 0.5), 0.4)
 				later(h, func() -> void:
 					scar(SLAB if big else CRACKED, g, 1.45 if big else 0.95, 14.0, luck() * TAU)
 					thump(g, 2.0 if big else 1.3)
@@ -828,9 +830,12 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 					hurt(t, b, (way + Vector3.UP * 0.5).normalized(), 3.0)
 					jolt(g, 0.16 if big else 0.07))
 			else:
-				var c: Color = {"plants": Color(0.6, 1.0, 0.55), "blight": Color(0.78, 0.45, 1.0), "beasts": Color(1.0, 0.88, 0.7)}.get(u.d.race, Color(0.9, 0.94, 1.0))
+				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": P_BONE}.get(u.d.race, P_BONE)
 				later(h, func() -> void:
-					_slash(b, turn + _rng.randf_range(-0.6, 0.6), 0.5, whose(u.team, c))
+					if u.d.race == "blight":
+						film(NAILS, b, 0.42, 0.5, 0.26, Color.WHITE, c, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.8, 0.8))
+					else:
+						_slash(b, turn + _rng.randf_range(-0.5, 0.5), 0.7, c)
 					hurt(t, b, way, 1.2))
 
 
@@ -851,24 +856,16 @@ func _show_swings() -> void:
 			var far: float = tip.distance_to(s.last)
 			var fast := far / maxf(now - s.then, 0.005)
 			if fast > 2.5 and far < 3.0:
-				ribbon(SWOOSH, s.last, tip, s.wide * 0.5, s.then, now, 0.17, Color(s.tint, clampf(fast / 9.0, 0.25, 1.0)), 0.0, s.u, s.u + far)
+				ribbon(LIGHT, s.last, tip, s.wide * 0.5, s.then, now, 0.17, Color(s.tint, clampf(fast / 9.0, 0.25, 1.0)), 0.0, s.u, s.u + far)
 			s.u += far
 		s.last = tip
 		s.then = now
 	_swings = keep
 
 
-## A cut across a body: a bow of light that runs from one end to the other.
-func _slash(b: Vector3, turn: float, r: float, tint: Color) -> void:
-	var out := Vector3(cos(turn), 0, sin(turn))
-	var side := Vector3(-sin(turn), 0, cos(turn))
-	var was := Vector3.ZERO
-	for i in 8:
-		var a := lerpf(-1.25, 1.25, i / 7.0)
-		var p := b - out * r * 0.8 + out * cos(a) * r + side * sin(a) * r + Vector3(0, 0.35 * (0.5 - i / 7.0), 0)
-		if i > 0:
-			ribbon(SWOOSH, was, p, 0.17 * sin(PI * i / 8.0) + 0.05, now + (i - 1) * 0.011, now + i * 0.011, 0.16, tint, 0.0, i * 0.3, i * 0.3 + 0.3)
-		was = p
+## A cut across a body: a bow of streaks that runs from one side to the other, a little tilted.
+func _slash(b: Vector3, turn: float, r: float, burns: int, tint := Color.WHITE) -> void:
+	film(ARC, b - Vector3(cos(turn), -0.1, sin(turn)) * r * 0.62, r * 1.05, r * 1.25, 0.27, tint, burns, 0.0, Vector3.ZERO, FLAT, -turn)
 
 
 ## Who charges drags light, dust and leaves behind.

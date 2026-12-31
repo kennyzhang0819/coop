@@ -14,7 +14,7 @@ var w: World
 var units: Units
 var fx: Node3D
 var out := "."
-var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "film": "0", "from": "0"}
+var opt := {"step": "0.075", "frames": "9", "dist": "0", "high": "900", "plain": "0", "film": "0", "from": "0", "on": ""}
 var turn := 0
 
 
@@ -158,7 +158,7 @@ func strip(scene: String) -> void:
 	for u: RefCounted in us + them:
 		w._facts(u)
 	map.cam.dist = float(opt.dist) if float(opt.dist) > 0.0 else 34.0
-	map.cam.look_at_place(mid + (Vector2(0, -1.6) if us[0].air or them[0].air else Vector2(0, -0.2)))
+	map.cam.look_at_place(mid + (Vector2(0, -1.6) if us[0].air or them[0].air else Vector2(0, -0.2)) + (Vector2(gap / 2.0, 0) if opt.on == "them" else (Vector2(-gap / 2.0, 0) if opt.on == "us" else Vector2.ZERO)))
 	for i in 60: # until the first of them fires
 		await frame()
 		if us.any(func(u: RefCounted) -> bool: return u.fire_tick > 0):

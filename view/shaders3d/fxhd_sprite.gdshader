@@ -13,7 +13,7 @@ varying flat vec4 tint;
 varying flat vec4 kind; // sheet, palette, seed, seconds old
 varying float p;
 
-const float UPRIGHT[11] = float[](0.0, 0.0, 0.80, 0.0, 0.0, 0.0, 0.74, 0.0, 0.0, 0.0, 0.20);
+const float UPRIGHT[13] = float[](0.0, 0.0, 0.80, 0.0, 0.0, 0.0, 0.74, 0.0, 0.0, 0.0, 0.20, 0.0, 0.0);
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.x;
@@ -34,7 +34,7 @@ void vertex() {
 		if (more.z > 1.5) {
 			float a = more.x;
 			q = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * q * s;
-			vec3 v = (VIEW_MATRIX * vec4(at + vec3(q.x, 0.0, -q.y), 1.0)).xyz;
+			vec3 v = (VIEW_MATRIX * vec4(at + vec3(q.x, 0.0, -q.y), 1.0)).xyz; // at an angle of a, it looks that way
 			VERTEX = v * (1.0 - 0.25 / length(v));
 		} else {
 			float a = more.x;
@@ -65,6 +65,7 @@ vec3 burn(float h, int pal) {
 	else if (pal == 2) { deep = vec3(0.01, 0.10, 0.26); mid = vec3(0.08, 0.72, 1.25); high = vec3(0.9, 1.9, 2.2); }
 	else if (pal == 3) { deep = vec3(0.05, 0.14, 0.01); mid = vec3(0.32, 0.92, 0.10); high = vec3(1.2, 1.9, 0.62); }
 	else if (pal == 4) { deep = vec3(0.12, 0.01, 0.20); mid = vec3(0.62, 0.11, 1.10); high = vec3(1.6, 0.95, 2.2); }
+	else if (pal == 6) { deep = vec3(0.16, 0.12, 0.09); mid = vec3(0.85, 0.72, 0.52); high = vec3(1.7, 1.55, 1.25); }
 	else { deep = vec3(0.30, 0.01, 0.01); mid = vec3(1.25, 0.10, 0.05); high = vec3(2.0, 0.9, 0.5); }
 	vec3 c = deep * smoothstep(0.05, 0.35, h);
 	c = mix(c, mid, smoothstep(0.28, 0.62, h));
@@ -73,7 +74,7 @@ vec3 burn(float h, int pal) {
 
 void fragment() {
 	vec2 uv = UV;
-	if (kind.z > 0.5 && (kind.x < 1.5 || kind.x > 2.5) && kind.x != 5.0) {
+	if (kind.z > 0.5 && kind.x < 10.5 && (kind.x < 1.5 || kind.x > 2.5) && kind.x != 5.0) {
 		uv.x = 1.0 - uv.x; // twice as many films
 	}
 	float f = p * 62.99;
@@ -99,12 +100,12 @@ void fragment() {
 			cover *= env;
 		}
 		c = mix(c, burn(h * 1.12, pal), own);
-		if (kind.x == 8.0) { cover = own * tint.a; c *= 1.15; }
+		if (kind.x == 8.0 || kind.x > 10.5) { cover = own * tint.a; c *= 1.15; }
 	}
 	if (cover < 0.004) {
 		discard;
 	}
 	ALBEDO = c * cover;
-	ALPHA = cover * ((kind.x == 8.0) ? 0.35 : 1.0);
+	ALPHA = cover * ((kind.x == 8.0 || kind.x > 10.5) ? 0.35 : 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
 }
