@@ -50,6 +50,7 @@ func reset() -> void:
 		n.free()
 	units = PixelUnits.new(ground, _heights)
 	bodies.add_child(units)
+	units.covered = _own.covered
 	fx = PixelFx.new(ground, units, _cam)
 	bodies.add_child(fx)
 	units.extra.append(func(b: RefCounted) -> void: _own.draw(b, _cam.target, _cam.wide() * 20.0, Time.get_ticks_msec() / 1000.0))

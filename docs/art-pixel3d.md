@@ -23,7 +23,7 @@ Our 2D sprites, lit, in a 3D world of pixel textures. It is a style of the playa
 - Light comes in few steps and is looked up once a texel, so shadows have pixels too. Normals come from the drawings.
 - **Whose it is**: outline, ring, and red cloth of Humans dyed. Selected ones wear the selection's ring instead.
 - **Hidden ones**: behind land their outline shows. Behind a building, or a giant of another team, their outline and every other texel of them do (`_behind` in `units.gd`), and who is selected shows through any giant; giants of one's own team hide the rest, or a crowd is all lines.
-- **The ground is drawn once** (`bake.gd`): the tops of the land, a pixel a texel, 68 MB for a big map, and then only looked up. It takes the place of the worked-out ground a frame after the map opens and looks the same; `bake=0` leaves it out. With another angle of the camera, and without a screen, the shader works it out as before.
+- **The ground is drawn once** (`bake.gd`): the tops of the land, a pixel a texel, 68 MB for a big map, and then only looked up. It takes the place of the worked-out ground a frame after the map opens and looks the same; `bake=0` leaves it out. Without a screen the shader works it out as before, but then without the marks.
 - **High ground** is lighter; an edge that looks away from the camera has a bright lip, and the ground beyond it lies in shade.
 - **Ends** (`_fall`): a drawn fall where there is one, else topple, giants with a thud that shakes the ground, flyers come down, tanks stay as charred wrecks, plants wilt, buildings sink.
 
@@ -31,9 +31,17 @@ Our 2D sprites, lit, in a 3D world of pixel textures. It is a style of the playa
 
 In `land.gd`: `KINDS` is what grows and lies about, `BIG` which landmarks stand in which region of the map's `scenery`, `MOVES`, `SHINES`, `SMOKES` which of them move, give light, smoke. A landmark finds its own place, as far north in its region as it may stand without hiding ground one walks on; a region's only one may hide a little. Ruins stand on level ground, narrow ways over a chasm or water get a deck and posts. Light and weather: `MOODS` in `mood.gd`.
 
+Single places are in `places.gd`, where the HD plan (`data/land/`) has the same things:
+
+- `STAND`: a prop at a cell, or as near to it as there is room beside where one walks; with a fifth number it stands in water or a chasm, so many metres over the water. What finds no room is in `land.missed`, and the check fails.
+- `LIE`: marks on the ground, painted into it by `bake.gd`, so one walks over them and they cost nothing afterwards: mosaics, scorches, ruts, puddles, drawings in the sand. `SCATTER` puts more of them over the open land, never two alike beside each other.
+- `ZONES`: what grows on open ground, another mix in each part of the map, in clumps with nothing between them.
+
+Who walks behind something tall is in `land.covered` and shows through it. Every sight and region of a map in one picture: [foundry](images/pixel-demo/places-foundry.jpg), [moor](images/pixel-demo/places-moor.jpg), [mesa](images/pixel-demo/places-mesa.jpg), made with `tools/pixel3d/places.sh <folder> [maps]`.
+
 ## Scripts that write art
 
-Never edit `art3d/pixel3d/`. `tools/pixel3d/atlas.py` packs all sprites with normals (20 seconds; after `tools/import_art.py`, `tools/pixel/views/build.py` or a change of `scale` in units.json), `props.py` and `landmarks.py` shape rocks, trees and buildings in three dimensions so that their normals are exact, `land.py` the grounds. Each of the last three run alone writes a sheet to look at.
+Never edit `art3d/pixel3d/`. `tools/pixel3d/atlas.py` packs all sprites with normals (20 seconds; after `tools/import_art.py`, `tools/pixel/views/build.py` or a change of `scale` in units.json), `props.py`, `landmarks.py` and `scenes.py` shape rocks, trees and buildings in three dimensions so that their normals are exact, `land.py` the grounds. Each but the first run alone writes a sheet to look at.
 
 ## What it costs
 
@@ -45,7 +53,7 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-Two textures of 4096x4464, 146 MB together. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
+Two textures of 4096x4532, 149 MB together. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 

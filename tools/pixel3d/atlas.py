@@ -10,7 +10,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
-import landmarks, props
+import landmarks, props, scenes
 
 WIDE = 4096
 FX = """boom_s boom_m boom_l muzzle_s muzzle_l shot shot_beasts shot_beasts_air shot_humans_air shot_humans_new shot_plants shot_plants_air
@@ -134,6 +134,22 @@ def trimmed(a, n, lit, cx, cy):
     return c[y0:y1, x0:x1], out[y0:y1, x0:x1], float(x0 - 2 - cx), float(y0 - 2 - cy)
 
 
+def marks():
+    """What lies on the ground, in a picture of its own: it is only read while a map opens."""
+    out, x, y, tall = {}, 0, 0, 0
+    sheet = np.zeros((1400, 1024, 4), np.uint8)
+    for name, frames in scenes.lying().items():
+        for c in frames:
+            h, w = c.shape[:2]
+            if x + w > 1024:
+                x, y, tall = 0, y + tall, 0
+            sheet[y:y + h, x:x + w] = c
+            out.setdefault(name, []).append([x, y, w, h])
+            x, tall = x + w, max(tall, h)
+    Image.fromarray(sheet[:y + tall]).save(f"{ROOT}/art3d/pixel3d/marks.webp", lossless=True, method=4)
+    json.dump(out, open(f"{ROOT}/art3d/pixel3d/marks.json", "w"), separators=(",", ":"))
+
+
 def main():
     kinds = json.load(open(f"{ROOT}/art/kinds.json"))
     fx = json.load(open(f"{ROOT}/art/fx.json"))
@@ -158,7 +174,7 @@ def main():
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
-    big = landmarks.landmarks()
+    big = landmarks.landmarks() | scenes.standing()
     for name, frames in (props.all_props() | big).items():
         made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom") or name in big, c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
 
@@ -198,6 +214,7 @@ def main():
     Image.fromarray(color).save(f"{ROOT}/art3d/pixel3d/color.webp", lossless=True, exact=True, method=4)
     Image.fromarray(normal[..., :3]).save(f"{ROOT}/art3d/pixel3d/normal.webp", lossless=True, method=4)
     json.dump(out, open(f"{ROOT}/art3d/pixel3d/atlas.json", "w"), separators=(",", ":"))
+    marks()
     print(f"{len(made)} sheets, {len(order)} frames, {WIDE}x{high}")
 
 

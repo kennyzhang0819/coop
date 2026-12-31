@@ -10,6 +10,7 @@ const Board := preload("res://view/board3d.gd")
 const Views := preload("res://view/pixel3d/views.gd")
 const Units := preload("res://view/pixel3d/units.gd")
 const Land := preload("res://view/pixel3d/land.gd")
+const Places := preload("res://view/pixel3d/places.gd")
 
 
 class Ears extends Logger:
@@ -44,6 +45,7 @@ func _init() -> void:
 		if board.name_of != name:
 			board.open(name)
 		land(board)
+	places(board)
 	board.open("trains")
 	behind(board)
 	battle(board)
@@ -62,6 +64,25 @@ func _init() -> void:
 	ok(ears.heard.is_empty(), "no errors %s" % [ears.heard.slice(0, 5)])
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+## Whatever places.gd names is there, finds room, and lies on open land.
+func places(board: Board) -> void:
+	var marks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/pixel3d/marks.json"))
+	for name: String in Places.STAND:
+		board.open(name)
+		var g := board.ground
+		var look: Dictionary = board.Looks.ALL[name].duplicate()
+		look["void"] = Color.BLACK
+		var l := Land.new(g, look, name, board.world.map, board.terrain.splat)
+		var off := []
+		for m: Dictionary in l.marks:
+			if g.cell(floori(m.at.x), floori(m.at.y)) == 0 and name + m.k != "moorrunes":
+				off.append("%s %s" % [m.k, m.at])
+		var unknown := Places.LIE[name].filter(func(q: Array) -> bool: return not marks.has(q[0]) or q[3] >= marks[q[0]].size())
+		ok(l.missed.is_empty() and off.is_empty() and unknown.is_empty() and l.marks.size() > 40, "%s: %d things stand and %d marks lie where they should %s %s %s" % [name, Places.STAND[name].size(), l.marks.size(), l.missed, off, unknown])
+		ok(not l.covered.is_empty() and l.covered.keys().all(func(c: Vector2i) -> bool: return g.cell(c.x, c.y) != 0), "%s: it knows where one is hidden (%d cells)" % [name, l.covered.size()])
+		l.node.free()
 
 
 ## A small one behind a giant of the other side shows through him, one of his own side does not.
