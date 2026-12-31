@@ -104,8 +104,11 @@ def hollow(h):
     return np.clip(1 - o * 0.75, 0.12, 1.12)
 
 
+SOFT = 0.85  # what is left of contrast in things under a tenth of a metre: units have twice as much
+
+
 def save(name, c, h, rough, depth=1.0, paint=1.0):
-    """h in metres. Light and shade that a painter would put there go into the colour."""
+    """h in metres. Light and shade that a painter would put there go into the colour, nothing smaller than 0.05 m does."""
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2 * N / METRES * depth
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 * N / METRES * depth
     l = np.sqrt(gx * gx + gy * gy + 1)
@@ -115,6 +118,9 @@ def save(name, c, h, rough, depth=1.0, paint=1.0):
     c = c * (0.35 + 0.65 * np.clip(o, 0, 1))[..., None] ** paint
     c = c * (1 + 0.30 * paint * edge)[..., None]
     c = c * (1 + 0.18 * paint * (-nx * 0.7 - ny * 0.7))[..., None]
+    wide = np.dstack([blur(c[..., i], 0.10) for i in range(3)])
+    c = wide + (np.dstack([blur(c[..., i], 0.010) for i in range(3)]) - wide) * SOFT
+    rough = np.maximum(rough, 0.8)
     lo, hi = np.percentile(h, 0.5), np.percentile(h, 99.5)
     a = np.clip((h - lo) / (hi - lo + 1e-9), 0, 1)
     put(f"ground_{name}", np.dstack([np.clip(c, 0, 1), a]))
@@ -132,12 +138,12 @@ def put(name, a, q=90):
 def dirt():  # trodden earth, calm: most of what one walks on
     t = Tile(11)
     big, mid, fine = t.noise(2, 9), t.noise(8, 50), t.noise(50, 400, 0.4)
-    clods = t.noise(26, 160, 0.5)
+    clods = t.noise(10, 44, 0.9)
     h = big * 0.05 + mid * 0.03 + clods * 0.020 + fine * 0.004
-    s, tone = t.stones(2600, 0.010, 0.075, squash=0.7, power=4.0, clear=0.12 + 0.88 * step(0.45, 0.7, t.noise(3, 14)))
+    s, tone = t.stones(210, 0.05, 0.16, squash=0.65, power=2.4, clear=0.12 + 0.88 * step(0.45, 0.7, t.noise(3, 14)))
     c = mix(col("#4a3d38"), col("#665247"), step(0.2, 0.8, big * 0.65 + mid * 0.35))
-    c = mix(c, col("#7a634f"), step(0.55, 0.95, clods) * 0.4)
-    c = mix(c, col("#39302f"), step(0.45, 0.15, clods) * 0.45)
+    c = mix(c, col("#7a634f"), step(0.60, 0.70, clods) * 0.45)
+    c = mix(c, col("#39302f"), step(0.40, 0.30, clods) * 0.40)
     c = c * (0.88 + 0.24 * fine)[..., None]
     on = s > 0
     c = np.where(on[..., None], mix(col("#574e4c"), col("#857668"), np.clip(tone, 0, 1)), c)
@@ -147,7 +153,7 @@ def dirt():  # trodden earth, calm: most of what one walks on
 def gravel():
     t = Tile(12)
     big = t.noise(2, 10)
-    s, tone = t.stones(7000, 0.02, 0.12, squash=0.6, power=2.4)
+    s, tone = t.stones(1500, 0.075, 0.26, squash=0.55, power=1.8)
     fine = t.noise(60, 420, 0.3)
     c = mix(col("#4b464e"), col("#8a8284"), np.clip(tone, 0, 1) ** 1.3)
     c = mix(c, col("#7d6250"), (np.clip(tone * 7 % 1, 0, 1) > 0.78) * 0.6)
@@ -159,14 +165,14 @@ def gravel():
 def crust():  # dried flats, in plates
     t = Tile(13)
     i, e, q = t.cells(100, 0.05, 0.45)
-    i2, e2, _ = t.cells(900, 0.03, 0.4)
+    i2, e2, _ = t.cells(225, 0.03, 0.4)
     k = t.r.random(100)
     big, fine = t.noise(2, 20), t.noise(40, 400, 0.5)
     tilt = np.stack([t.r.normal(size=100), t.r.normal(size=100)], -1)[i]
     worn = step(0.35, 0.65, t.noise(2, 8))
     gap = step(0.0, 0.035, e - 0.006 - 0.012 * fine) * worn + (1 - worn) * step(-0.03, 0.02, e)
     gap2 = step(0.0, 0.015, e2 + 0.004)
-    h = gap * 0.045 + gap2 * 0.008 * (k[i] > 0.4) + (tilt * q).sum(-1) * 0.02 + fine * 0.004 + big * 0.02
+    h = gap * 0.045 + gap2 * 0.008 * (k[i] > 0.75) + (tilt * q).sum(-1) * 0.02 + fine * 0.004 + big * 0.02
     c = mix(col("#5f4f46"), col("#806a57"), k[i] * 0.45 + big * 0.55)
     c = mix(c, col("#927e69"), step(0.6, 0.95, big) * 0.4)
     c = mix(col("#2f2523"), c, 0.12 + 0.88 * gap)
@@ -179,9 +185,9 @@ def ash():  # fine dark soot, blown in waves
     big, fine = t.noise(2, 14), t.noise(60, 450, 0.2)
     w = np.sin((t.y * 30 + t.x * 6 + (t.noise(3, 26, 1.2) - 0.5) * 3.2) * 6.2832) * step(0.2, 0.6, t.noise(6, 40))
     amp = step(0.35, 0.75, t.noise(2, 7))
-    clods = t.noise(20, 140, 0.6)
+    clods = t.noise(9, 40, 0.9)
     h = big * 0.05 + clods * 0.014 + (w * 0.5 + 0.5) ** 1.5 * 0.004 * amp + fine * 0.003
-    s, tone = t.stones(700, 0.01, 0.06, squash=0.6, power=3)
+    s, tone = t.stones(60, 0.05, 0.12, squash=0.6, power=2)
     c = mix(col("#2f2a30"), col("#544a4d"), step(0.2, 0.8, big))
     c = mix(c, col("#6b5c58"), step(0.55, 0.85, clods) * 0.45)
     c = c * (0.85 + 0.3 * fine)[..., None]
@@ -193,7 +199,7 @@ def rock():  # hewn bedrock
     t = Tile(15)
     h = np.zeros((N, N))
     tone = np.zeros((N, N))
-    for n, a in ((49, 0.55), (196, 0.22), (900, 0.07)):
+    for n, a in ((36, 0.6), (144, 0.2)):
         i, e, q = t.cells(n, 0.07, 0.35)
         g = t.r.normal(size=(n, 2))[i]
         up = t.r.random(n)[i]
@@ -253,8 +259,8 @@ def plates():  # an iron floor: 4 x 4 plates of 1.5 m, each of its own kind
         scr = np.maximum(scr, (np.abs(along) < t.r.uniform(0.01, 0.06)) * np.clip(1 - np.abs(off) * N / 1.3, 0, 1) * t.r.uniform(0.3, 0.9))
     c = mix(col("#474d57"), col("#626872"), luck)
     c = np.where((kind == 3)[..., None], c * 0.85, c)
-    c = mix(c, col("#6e4a35"), step(0.55, 0.85, grime + (hollow(h) < 0.8) * 0.18) * 0.7)
-    c = mix(c, col("#33302f"), step(0.45, 0.15, grime) * 0.6)
+    c = mix(c, col("#63493b"), step(0.55, 0.85, grime + (hollow(h) < 0.8) * 0.18) * 0.42)
+    c = mix(c, col("#33302f"), step(0.45, 0.15, grime) * 0.4)
     c = mix(c, col("#8f959c"), scr * 0.5)
     c = mix(c, col("#14141a"), np.where(kind == 2, inner * (1 - bars), 0) * 0.85)
     c = c * (0.86 + 0.25 * fine)[..., None]
@@ -262,7 +268,7 @@ def plates():  # an iron floor: 4 x 4 plates of 1.5 m, each of its own kind
     save("plates", c, h, rough, 1.0, 1.15)
 
 
-def stone():  # flags of a great old floor, of every size
+def stone(smooth=None):  # flags of a great old floor, of every size
     t = Tile(17)
     q = 12  # a flag is so many half metres
     who = np.zeros((q, q), int) - 1
@@ -299,6 +305,9 @@ def stone():  # flags of a great old floor, of every size
     c = mix(c, col("#6b5d55"), (k * 7 % 1 > 0.72) * 0.6)
     c = mix(c, col("#5a4a42"), step(0.55, 0.9, big) * 0.5)
     c = mix(col("#262429"), c, step(-0.002, 0.03, e) * (1 - crack * 0.75))
+    if smooth:
+        k3 = np.round(k * 3) / 3
+        return smooth("stone", mix(col("#46444f"), mix(col("#5f606d"), col("#7a7884"), k3), step(0.0, 0.05, e - wob)), step(0.0, 0.06, e - wob) * 0.05 + k3 * 0.012)
     c = c * (0.88 + 0.22 * fine)[..., None]
     save("stone", c, h, 0.80 + 0.12 * fine, 1.0, 0.9)
 
@@ -310,8 +319,8 @@ def scrap():  # what a yard leaves behind, trodden in
     c = mix(col("#2b2526"), col("#4a3a33"), step(0.3, 0.75, big)) * (0.85 + 0.3 * fine)[..., None]
     rough = np.full((N, N), 0.85) - 0.45 * step(0.62, 0.7, t.noise(2, 9))
     tones = [col(q) for q in ("#6d4632", "#55575e", "#7d5a3c", "#3d4047", "#8a5636", "#6a6d74")]
-    for j in range(330):
-        w, l = t.r.uniform(0.015, 0.07), t.r.uniform(0.05, 0.32)
+    for j in range(120):
+        w, l = t.r.uniform(0.04, 0.085), t.r.uniform(0.14, 0.36)
         ring = t.r.random() < 0.18
         a, (cx, cy) = t.r.random() * 6.28, t.r.integers(0, N, 2)
         px = int(max(w, l) / METRES * N * 1.1) + 3

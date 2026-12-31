@@ -46,6 +46,8 @@ func build_hd() -> ShaderMaterial:
 	m.set_shader_parameter("bump", bump)
 	for i in 3:
 		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
+	m.set_shader_parameter("even", float(Kit.smooth))
+	m.set_shader_parameter("calm", look.get("calm", 0.82))
 	m.set_shader_parameter("tint_low", look.tint_low)
 	m.set_shader_parameter("tint_high", look.tint_high)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
@@ -61,6 +63,7 @@ func build_hd() -> ShaderMaterial:
 				var i := MeshInstance3D.new()
 				i.mesh = mesh
 				i.name = "land_%d_%d" % [cx / span, cy / span]
+				i.layers = 2 # lamps leave it out: theirs is baked
 				node.add_child(i)
 	_trace(_f[Ground.UPPER], Ground.UPPER)
 	_trace(_f[0], "rim")
@@ -72,6 +75,26 @@ func build_hd() -> ShaderMaterial:
 		at[i] = into[i] - 3.6 + g._noise.get_noise_2dv(g.place(i) * 0.9) * 2.2
 	_trace(at, "tier")
 	return m
+
+
+## Lamps shine on the ground from a picture, not as lights.
+func shine(lamps: Array[Vector3], reach: float) -> void:
+	var g := ground
+	var b := weights[2].get_data()
+	var r := ceili(reach / Ground.STEP)
+	for p in lamps:
+		var c := Vector2i(((Vector2(p.x, p.z) + Vector2.ONE * Ground.PAD) / Ground.STEP).round())
+		for y in range(maxi(0, c.y - r), mini(g.h, c.y + r + 1)):
+			for x in range(maxi(0, c.x - r), mini(g.w, c.x + r + 1)):
+				var i := x + y * g.w
+				var h := 2.0 if g.field[Ground.UPPER][i] > 0.0 and g.open[i] > -1.0 and g.walk[i] > 1.0 else 0.0
+				var d := Vector3(g.place(i).x, h, g.place(i).y) - p
+				if h > p.y + 0.1:
+					continue
+				var k := pow(clampf(1.0 - d.length() / reach, 0.0, 1.0), 1.6) * clampf(0.35 - d.y / 2.5, 0.0, 1.0)
+				b[i * 4 + 2] = mini(255, b[i * 4 + 2] + int(k * 255.0))
+	weights[2] = Image.create_from_data(g.w, g.h, false, Image.FORMAT_RGBA8, b)
+	materials[0].set_shader_parameter("lies_2", ImageTexture.create_from_image(weights[2]))
 
 
 func _trace(field: PackedFloat32Array, name: Variant) -> void:
