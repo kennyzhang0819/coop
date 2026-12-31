@@ -14,7 +14,7 @@ kit.target("mesa")
 C, S, R = math.cos, math.sin, math.radians
 # as in kit: colour, other tone, metal, roughness, worn edge, how worn, how much patina, how dirty, glow
 kit.MATERIALS.update({
-    "bronze": ("#8f6337", "#6a4629", 0.75, 0.45, "#dcae6c", 0.9, 0.75, 0.8, 0),
+    "bronze": ("#8f6337", "#6a4629", 0.75, 0.45, "#dcae6c", 0.9, 1.0, 0.8, 0),
     "bronze_dark": ("#5d4530", "#43352a", 0.7, 0.55, "#a88250", 0.8, 0.9, 0.8, 0),
     "stone_s": ("#a78a69", "#8b6d55", 0.0, 0.9, "#e2c9a2", 0.8, 0.0, 0.9, 0),
     "plank": ("#80644c", "#604938", 0.0, 0.86, "#b39674", 0.7, 0.0, 0.85, 0),
@@ -24,7 +24,7 @@ kit.MATERIALS.update({
     "red_cloth": ("#8a3a2e", "#6a2d28", 0.0, 0.92, "#b06a52", 0.5, 0.0, 0.6, 0.5),
     "ochre_cloth": ("#a97c42", "#875f36", 0.0, 0.92, "#cfab76", 0.5, 0.0, 0.6, 0.5),
     "white_cloth": ("#ac9a80", "#8d7c66", 0.0, 0.92, "#cbbb9f", 0.4, 0.0, 0.6, 0.5),
-    "indigo": ("#4a4a5c", "#3a3a4a", 0.0, 0.92, "#7c7a86", 0.5, 0.0, 0.6, 0.5),
+    "indigo": ("#565b6a", "#454a58", 0.0, 0.92, "#8c8e98", 0.5, 0.0, 0.6, 0.5),
     "rope": ("#8e7450", "#6d583e", 0.0, 0.9, "#b89d74", 0.5, 0.0, 0.7, 0),
     "cactus": ("#5b6b48", "#46563c", 0.0, 0.75, "#9a9f70", 0.9, 0.0, 0.8, 0),
     "agave": ("#6f7d62", "#56664f", 0.0, 0.75, "#a9ad84", 0.8, 0.0, 0.7, 0),
@@ -55,7 +55,7 @@ def paint(mat, spec, what, image):
         k.put(s.outputs[0], out.inputs[0])
     else:
         near, far = k.ao(0.22), k.ao(1.3)
-        green = k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", k.noise(2.0, 5, (2.0, 2.0, 0.5)), 0.7), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, near), 0.5)), 0.40, 0.62), patina)
+        green = k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", k.noise(2.0, 5, (2.0, 2.0, 0.5)), 0.78), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, near), 0.5)), 0.40, 0.62), patina)
         edge = k.math("MULTIPLY", k.math("MULTIPLY", k.edge(0.028), k.range(n2, 0.3, 0.6, 0.35, 1.0)), wear)
         if what == "colour":
             c = k.mix(lin(a), lin(b), k.range(k.noise(1.6), 0.35, 0.65))
@@ -530,7 +530,7 @@ def pennants():
 SETS = {
     "yard": lambda: [bell(), yoke(), gate(), brazier(), cart(), wheel(), jars(), chests(), scaffold(), bridge(), bridge_arch(), collar(), dead_tree()],
     "green": lambda: [cactus(), barrel(), agave(), shrub("shrub_a", 1, "sage"), shrub("shrub_b", 2, "straw", 20, 0.5), shrub("grass", 3, "straw", 12, 0.42), thorn()],
-    "cloth": lambda: [banner("banner_a", "red_cloth", "ochre_cloth", 0.35), banner("banner_b", "ochre_cloth", "indigo", 0.6), awning("awning_a", "white_cloth", ((5, 3), (5, 4), (2, 1))), awning("awning_b", "ochre_cloth", ((1, 4), (2, 4), (1, 5), (6, 2))), pennants()],
+    "cloth": lambda: [banner("banner_a", "red_cloth", "ochre_cloth", 0.35), banner("banner_b", "ochre_cloth", "indigo", 0.6), awning("awning_a", "indigo", ((5, 3), (5, 4), (2, 1))), awning("awning_b", "ochre_cloth", ((1, 4), (2, 4), (1, 5), (6, 2))), pennants()],
 }
 if __name__ == "__main__":
     for n in sys.argv[1:] or SETS:
