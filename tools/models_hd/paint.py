@@ -88,7 +88,7 @@ def lay(a, b, t):
 
 # Stuffs. Each gives a skin; the arguments are what differs from place to place.
 
-STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#74808f", "#a9b4c0", "#434b5a", "#cf9433"
+STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#74808f", "#99a4b1", "#434b5a", "#cf9433"
 
 
 def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=None, team=0.0, rough=0.42, more=None, wear=0.5, ribs=None):
@@ -311,6 +311,13 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     # dirt: in corners, and dust from the ground up
     grime = np.clip(step(0.75, 0.25, m.ao) * (0.35 + 0.8 * big) + 0.0, 0, 1) * a["dirt"] * 0.42
     col = mix(col, np.tile(rgb("#1c1815"), (n, 1)), np.clip(grime, 0, 0.7))
+    # rain has run down what stands upright
+    runs = step(0.52, 0.78, noise(m.P, 0.035, 2, 43, (1, 1, 9))) * step(0.75, 0.3, np.abs(m.Nd[:, 2])) * (0.3 + 0.7 * big) * a["dirt"] * 0.34
+    col = mix(col, np.tile(rgb("#211b17"), (n, 1)), np.clip(runs, 0, 0.5))
+    # and the paint has chipped here and there
+    chip = step(0.735, 0.76, noise(m.P, 0.028, 2, 44)) * step(0.5, 0.75, big + 0.35 * np.clip(edge, 0, 1)) * (a["wear"] > 0.45)
+    col = mix(col, a["edge"] * lit[:, None] * 0.55, chip * 0.75)
+    a["team"] *= 1 - 0.8 * chip
     dust = step(0.34, 0.0, high + 0.25 * (big - 0.5)) * a["dirt"] * 0.38 * (0.5 + 0.5 * grain)
     col = mix(col, np.tile(rgb("#6e5a48") * 0.72, (n, 1)), np.clip(dust, 0, 0.6))
     a["rough"] += 0.25 * np.clip(grime + dust, 0, 1)

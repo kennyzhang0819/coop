@@ -303,7 +303,9 @@ def bake(low, size, ground=True, rays=96, reach=0.45):
 def _shade(low, m, ground, rays, reach):
     """Soft shadow and light from above, against every part as the unit stands. On every fourth texel, then spread."""
     V, F, n = [], [], 0
-    for p in low.parts:
+    for k, p in enumerate(low.parts):
+        if p.alone or p.ghost:
+            continue
         T, _, _ = tris(p.hi)
         V.append(p.hi.v)
         F.append(T + n)
@@ -318,10 +320,20 @@ def _shade(low, m, ground, rays, reach):
     b = np.cross(N, a)
     o = (P + N * 0.004).astype(np.float32)
     vf = np.vstack(V), np.vstack(F)
-    jobs = [(vf, o, N, a, b, range(k, rays, 4), rays, reach) for k in range(4)]
-    with mp.get_context("fork").Pool(4) as pool:
-        got = pool.map(_rays, jobs, chunksize=1)
-    ao, sky = sum(g[0] for g in got), sum(g[1] for g in got)
+    ao, sky = np.zeros(len(pick), np.float32), np.zeros(len(pick), np.float32)
+    odd = [k for k, p in enumerate(low.base) if p.alone or p.ghost]
+    own = m.part[pick]
+    groups = [(~np.isin(own, odd), vf)]
+    for k in odd:
+        p = low.base[k]
+        T = tris(p.hi)[0]
+        groups.append((own == k, (p.hi.v, T) if p.alone else (np.vstack([vf[0], p.hi.v]), np.vstack([vf[1], T + len(vf[0])]))))
+    global _job
+    for on, shape in groups:
+        _job = (shape, o[on], N[on], a[on], b[on], rays, reach)      # the workers get it by being forked
+        with mp.get_context("fork").Pool(4) as pool:
+            got = pool.map(_rays, range(4), chunksize=1)
+        ao[on], sky[on] = sum(g[0] for g in got), sum(g[1] for g in got)
     out = []
     grid = np.zeros(m.size * m.size, np.float32)
     have = np.zeros(m.size * m.size, np.float32)
@@ -335,8 +347,12 @@ def _shade(low, m, ground, rays, reach):
     return out
 
 
-def _rays(job):
-    (v, f), o, N, a, b, some, rays, reach = job
+_job = None
+
+
+def _rays(k):
+    (v, f), o, N, a, b, rays, reach = _job
+    some = range(k, rays, 4)
     sc = _scene(v, f)
     n = len(o)
     ao, sky = np.zeros(n, np.float32), np.zeros(n, np.float32)

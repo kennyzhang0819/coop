@@ -5,8 +5,9 @@ import sys
 import model
 
 from archer import archer
+from howitzer import howitzer
 
-UNITS = {"archer": archer}
+UNITS = {"archer": archer, "howitzer": howitzer}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

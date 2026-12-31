@@ -22,6 +22,8 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		_models[name] = doc.generate_scene(state) if doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".glb"), "", state) == OK else null
+		if _models[name] != null:
+			_steps(_models[name])
 	if _models[name] == null:
 		return null
 	var node: Node3D = _models[name].duplicate()
@@ -29,6 +31,16 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
 	return node
+
+
+## Treads go one link and start again: between the last picture of a link and the first they must not run back.
+static func _steps(model: Node3D) -> void:
+	for p: AnimationPlayer in model.find_children("*", "AnimationPlayer", true, false):
+		for clip in p.get_animation_list():
+			var a := p.get_animation(clip)
+			for t in a.get_track_count():
+				if str(a.track_get_path(t).get_concatenated_subnames()).begins_with("tread"):
+					a.track_set_interpolation_type(t, Animation.INTERPOLATION_NEAREST)
 
 
 static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:

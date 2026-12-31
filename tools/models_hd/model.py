@@ -176,6 +176,7 @@ class Model:
         self.parts, self.clips = [], []
         self.bones = {"root": ((0, 0, 0), None)}
         self.info = {}
+        self.fps = FPS
 
     def bone(self, name, at, parent="root"):
         self.bones[name] = (tuple(at), parent)
@@ -196,7 +197,7 @@ class Model:
         self.clips.append((name, seconds, fn, loop, after, info))
 
     def poses(self, seconds, fn, after=None):
-        n = max(2, round(seconds * FPS))
+        n = max(2, round(seconds * self.fps))
         out = []
         for k in range(n + 1):
             p = Pose(self.bones)
@@ -234,7 +235,7 @@ class Model:
 
     def _write(self, V, T, N, UV, who):
         sc = bpy.context.scene
-        sc.render.fps = FPS
+        sc.render.fps = self.fps
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(V.tolist(), [], T.tolist())
         me.uv_layers.new(name="uv").data.foreach_set("uv", UV.ravel())
@@ -299,5 +300,5 @@ class Model:
         lo, hi = self.box
         d[self.name] = {"faction": self.faction, "height": round(float(hi[2]), 2), "wide": round(float(max(hi[0] - lo[0], hi[1] - lo[1])), 2), "tris": self.tris,
                         "parts": len(self.parts), "bones": len(self.bones), **self.info,
-                        "clips": {n: {"seconds": round(max(2, round(s * FPS)) / FPS, 3), "loop": l, **i} for n, s, _, l, _, i in self.clips}}
+                        "clips": {n: {"seconds": round(max(2, round(s * self.fps)) / self.fps, 3), "loop": l, **i} for n, s, _, l, _, i in self.clips}}
         json.dump(dict(sorted(d.items())), open(path, "w"), indent=1)

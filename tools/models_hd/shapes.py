@@ -55,6 +55,8 @@ class Part:
         self.soft = 62.0           # degrees over which the game mesh still shades as one surface
         self.reach = 0.035         # how far off the low mesh the high one may lie
         self.shade = 1.0           # tone of the whole part
+        self.alone = False         # baked as if nothing were round it: for what slides out of something
+        self.ghost = False         # throws no baked shade on others: for what does not stay where it is
 
     def copy(self):
         p = Part(self.lo.copy(), self.hi.copy())

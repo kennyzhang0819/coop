@@ -22,9 +22,9 @@ def clips(m):
     cape = [("cape1", rest["cape2"]), ("cape2", rest["cape3"]), ("cape3", tail)]
     loose = [("tab", rest["tab"] + Vector((0.02, 0, -0.24)))] + [(f"{b}.{s}", rest[f"{b}.{s}"] + Vector((0, 0, -0.14))) for b in ("tass", "pouch") for s in "LR"]
 
-    def trail(loop, wind=(0, 0, 0), floor=0.02):
+    def trail(loop, wind=(0, 0, 0), floor=0.02, heavy=1.0):
         def after(poses, seconds):
-            hang(poses, seconds, cape, loop, stiff=45, damp=6, weight=7, wind=wind, limit=75, floor=floor)
+            hang(poses, seconds, cape, loop, stiff=45 * heavy, damp=6 * heavy, weight=7, wind=wind, limit=75, floor=floor)
             hang(poses, seconds, loose[:1], loop, stiff=70, damp=6, weight=6, wind=wind, limit=60, floor=floor)
             hang(poses, seconds, loose[1:], loop, stiff=170, damp=10, weight=4, limit=26)
             hang(poses, seconds, [("quiver", rest["quiver"] + Vector((0.06, 0, -0.3)))], loop, stiff=420, damp=16, weight=0, limit=14)
@@ -97,7 +97,7 @@ def clips(m):
         late = math.cos(2 * math.pi * (t - 0.09))
         # the bow hand keeps low and swings little, the free one pumps
         at = p.point("chest", rest["shoulder"] if "shoulder" in rest else rest["arm.L"] + Vector((0.12 - 0.075 * late, 0.10, -0.27 + 0.02 * late)))
-        hand(p, "L", at, (-0.9, 0.55, -0.1), (0.8, 0.12, -0.3 - 0.12 * late), (0.35, 0.7, 0.55))
+        hand(p, "L", at, (-0.9, 0.55, -0.1), (0.45, 0.1, -0.8), (0.86, 0.2, 0.36 + 0.06 * late))
         at = p.point("chest", rest["arm.R"] + Vector((0.12 + 0.15 * late, 0.0 + 0.03 * late, -0.2 + 0.07 * late)))
         hand(p, "R", at, (-0.9, -0.6, -0.3))
         pads(p, 0.25)
@@ -206,5 +206,5 @@ def clips(m):
     m.clip("idle", 5.0, idle, True, trail(True, (-0.5, 0.4, 0)))
     m.clip("walk", 0.4, walk, True, trail(True, (-13, 0, 0)))
     m.clip("attack", 0.6, attack, False, trail(False), hit=0.14)
-    m.clip("death", 1.1, fall_back, False, trail(False))
-    m.clip("death2", 1.5, crumple, False, trail(False))
+    m.clip("death", 1.1, fall_back, False, trail(False, heavy=2.4))
+    m.clip("death2", 1.5, crumple, False, trail(False, heavy=3.0))
