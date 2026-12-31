@@ -10,6 +10,8 @@ const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Light := preload("res://view/light3d.gd")
+const Fog := preload("res://view/fog3d.gd")
+const Loading := preload("res://view/loading3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Fx := preload("res://view/fx3d.gd")
@@ -90,38 +92,13 @@ func open(name: String) -> void:
 	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
 	clock.take(world)
 	var look: Dictionary = Looks.ALL[name].duplicate()
-	var wears: String = look.get("skin", name)
-	look["sunk"] = Looks.sunk(look, world.map)
-	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
-	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
-	for t: Array in world.map.get("tracks", []):
-		for x in range(-14, ground_width() + 14):
-			look.worn.append(Vector3(x, t[0][1], 3.4))
-	look.worn.append_array(Roads.of(world))
-	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
-	ground = Ground.new(world.map, look)
-	terrain = Terrain.new(ground, look)
-	var skins: Array[Image] = []
-	var bumps: Array[Image] = []
-	for l in LAYERS:
-		skins.append(_image("%s_%s" % [wears, l]))
-		bumps.append(_image("%s_%s_n" % [wears, l]))
-	var skin := Texture2DArray.new()
-	skin.create_from_images(skins)
-	var bump := Texture2DArray.new()
-	bump.create_from_images(bumps)
-	var wall := ImageTexture.create_from_image(_image(wears + "_wall"))
-	terrain.build(skin, bump, wall, ImageTexture.create_from_image(_image(wears + "_wall_n")))
-	land.add_child(terrain.node)
-	scenery = Scenery.new(ground, look, wears, world.map, wall)
-	land.add_child(scenery.node)
+	lay(name, look)
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
 	fx = (FxHd if Units.hd else Fx).new(ground, units, cam)
 	land.add_child(fx)
-	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
-	_below(look, wears)
+	fogged += units.materials + fx.materials
 	land.add_child(Light.new(look))
 	_fog.clear()
 	for i in 2:
@@ -135,6 +112,42 @@ func open(name: String) -> void:
 	play.begin()
 	if stress != null:
 		stress.begin()
+
+
+## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`.
+func lay(name: String, look: Dictionary) -> void:
+	var wears: String = look.get("skin", name)
+	look["sunk"] = Looks.sunk(look, world.map)
+	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
+	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
+	for t: Array in world.map.get("tracks", []):
+		for x in range(-14, ground_width() + 14):
+			look.worn.append(Vector3(x, t[0][1], 3.4))
+	look.worn.append_array(Roads.of(world))
+	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
+	wait.say("Land", 0.1)
+	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
+	ground = Ground.new(world.map, look)
+	terrain = Terrain.new(ground, look)
+	wait.say("Cliffs", 0.4)
+	var skins: Array[Image] = []
+	var bumps: Array[Image] = []
+	for l in LAYERS:
+		skins.append(_image("%s_%s" % [wears, l]))
+		bumps.append(_image("%s_%s_n" % [wears, l]))
+	var skin := Texture2DArray.new()
+	skin.create_from_images(skins)
+	var bump := Texture2DArray.new()
+	bump.create_from_images(bumps)
+	var wall := ImageTexture.create_from_image(_image(wears + "_wall"))
+	terrain.build(skin, bump, wall, ImageTexture.create_from_image(_image(wears + "_wall_n")))
+	land.add_child(terrain.node)
+	wait.say("Scenery", 0.75)
+	scenery = Scenery.new(ground, look, wears, world.map, wall)
+	land.add_child(scenery.node)
+	fogged = terrain.materials + scenery.materials
+	_below(look, wears)
+	wait.done()
 
 
 func ground_width() -> int:
@@ -179,16 +192,7 @@ func _below(look: Dictionary, name: String) -> void:
 
 
 func _fog_image() -> Image:
-	var n := world.sees.size()
-	var b := PackedByteArray()
-	b.resize(n * 2)
-	if reveal:
-		b.fill(255)
-	else:
-		for i in n:
-			b[i * 2] = world.sees[i]
-			b[i * 2 + 1] = world.knows[i]
-	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_RG8, b)
+	return Fog.image(world, reveal)
 
 
 func _set_fog() -> void:

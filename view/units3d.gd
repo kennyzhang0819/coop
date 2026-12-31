@@ -6,6 +6,7 @@ const Ground := preload("res://view/ground.gd")
 const Hd := preload("res://view/hd.gd")
 const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
 const Defs := preload("res://sim/defs.gd")
+const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
@@ -17,6 +18,7 @@ var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 
+static var thrifty := true # only who is in the picture moves his limbs
 static var hd := false # the units of art3d/units_hd/ where there are any (`hd=1`)
 static var _facts := {} # art3d/units/index.json: how long a step is, which clips go round
 static var _models := {}
@@ -55,6 +57,7 @@ func _init(g: Ground) -> void:
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
 	var here := {}
 	var n := 0
+	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	for u: RefCounted in world.units:
 		var still: bool = u.d.has("resource") or u.structure
 		var seen: bool = u.inside == 0 and u.hidden <= 0.0 and (reveal or u.team == 0 or (world.known_at(u.pos) if still else world.can_see(0, u)))
@@ -77,6 +80,18 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		o.fresh = false
 		var node: Node3D = o.n
 		node.position = Vector3(p.x, o.y + height_of(o, u, world.tick + part - 1.0) + (RAILS if u.d.has("rail") else 0.0), p.y)
+		if o.play != null: # who is out of the picture stands still, and nobody sees it
+			var near := seen_part.grow(u.r).has_point(p)
+			if near != o.play.active:
+				o.play.active = near
+			if not near and not o.get("off", false):
+				o["off"] = true
+				node.visible = false
+			elif near and o.get("off", false):
+				o["off"] = false
+				node.visible = true
+			if not near:
+				continue
 		_pose(o, u, world.tick)
 		if u.structure and u.d.armed and o.play != null:
 			_look(o, u, delta)
@@ -339,6 +354,7 @@ static func _model(art: String) -> Node3D:
 			var state := GLTFState.new()
 			if doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) == OK:
 				_models[art] = doc.generate_scene(state)
+				Lod.under(_models[art])
 	return _models[art]
 
 

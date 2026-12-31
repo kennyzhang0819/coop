@@ -3,6 +3,7 @@ extends RefCounted
 ## Layers lie on each other: floor, upper ground with its ramps, three steps of rock. Each is where its field is above 0,
 ## cut off by `rim`, beyond which the land falls into a chasm or water.
 
+const Cache := preload("res://view/cache3d.gd")
 const STEP := 0.5 # metres between nodes
 const PAD := 16 # cells of land drawn round the map
 const HIGH := 2.0
@@ -12,6 +13,7 @@ const ROCK := 2
 const LAYERS := 5
 const FAR := 1e9
 
+var key := "" # what stands on this ground is as old as it
 var size := Vector2i.ZERO # cells
 var w := 0 # nodes
 var h := 0
@@ -39,7 +41,16 @@ func _init(map: Dictionary, look: Dictionary) -> void:
 	_noise.seed = int(look.get("seed", 1))
 	_noise.frequency = 0.09
 	_noise.fractal_octaves = 3
-	_build(look)
+	key = Cache.key([map.rows, look.get("sunk", []), look.get("tall", 2.4), deep, _noise.seed, "res://view/ground.gd"])
+	var kept := Cache.keep("ground", [key], func() -> Dictionary:
+		_build(look)
+		return {"walk": walk, "open": open, "rim": rim, "field": field, "top": top, "steep": steep})
+	walk = kept.walk
+	open = kept.open
+	rim = kept.rim
+	field.assign(kept.field)
+	top.assign(kept.top)
+	steep.assign(kept.steep)
 
 
 func cell(x: int, y: int) -> int:
