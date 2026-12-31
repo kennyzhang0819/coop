@@ -14,12 +14,14 @@ Everything a fight shows, in 3D. Pictures: [images/fx](images/fx), above all `ba
 
 The board calls `fx.take(world)` once after each step and `fx.show_all(...)` once a frame, after `units.show_all`.
 
-## Switches for others
+## Switches
+
+The board sets the first two from Alt and the selection. `marks3d.gd` draws fields by itself while placing, so `fields_shown` is not used yet.
 
 | | |
 | --- | --- |
 | `board.fx.bars.all` | bars over everybody (Alt) |
-| `board.fx.bars.selected` | ids -> true: whoever is selected has a bar, energy and training included |
+| `board.fx.bars.selected` | id -> true: whoever is selected has a bar, energy and training included |
 | `board.fx.bars.hurt` | the wounded show theirs (on) |
 | `board.fx.zones.fields_shown` | the outline of plants' fields, while placing |
 | `board.fx.shake` | the ground shakes (on). It moves only the lens (`h_offset`, `v_offset`) |

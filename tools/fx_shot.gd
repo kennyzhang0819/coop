@@ -38,6 +38,7 @@ func _init() -> void:
 	board.set_process(false)
 	board.cam.set_process(false)
 	board.set_process_unhandled_input(false)
+	board.play.show_all(false)
 	for s: String in only:
 		_fresh()
 		var o: Dictionary = await call("_" + s)

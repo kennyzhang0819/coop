@@ -10,6 +10,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - The sim is one object in floors, each extending the one below: `state` (map, units, sight), `move`, `combat`, `casts` (abilities), `economy`, `powers` (top bar), `world` (tick and commands). A function a lower floor needs from a higher one is a stub there.
 - `view/` only reads the sim. Everything a player or an AI does goes through `World.command(owner, {...})`, which returns why it cannot be, or "". What happened in a tick is in `world.events`.
 - Owners: 0 and 1 are allies (team 0), 2 is the enemy (team 1), 3 is neutral.
+- **No missions, enemy waves, ally or online play yet**: the owner first verifies mechanics, art and foundation (docs/plan.md, Gate).
 - Units and land share one style: the same size of detail, edges, contrast and saturation, the ground a step calmer than the units. The unit style leads and is not decided yet (docs/plan.md, Art direction); the maps are redone to fit it.
 - Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). `src` names the StarCraft II original: docs only, never show it to a player. Never use Blizzard's names, art, text or maps in the game.
 - A unit's other form is a kind of its own (`howitzer_set`, with `like`).

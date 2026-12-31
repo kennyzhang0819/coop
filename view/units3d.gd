@@ -21,6 +21,7 @@ var _ore := ShaderMaterial.new()
 var _vent := ShaderMaterial.new()
 var _gas := ShaderMaterial.new()
 var _made := {}
+var hushed := {} # who wears the ring of a selection instead of his owner's
 
 
 func _init(g: Ground) -> void:
@@ -71,7 +72,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var node: Node3D = o.n
 		node.position = Vector3(p.x, o.y + (FLY if u.air else 0.0), p.y)
 		_pose(o, u, world.tick)
-		if n < 1024 and not u.structure:
+		if n < 1024 and not u.structure and not hushed.has(u.id):
 			var mm := _rings.multimesh
 			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (u.r + 0.12)), Vector3(p.x, o.y + 0.05, p.y)))
 			mm.set_instance_color(n, OWNERS[mini(u.owner, 3)])
