@@ -235,8 +235,7 @@ func clips() -> void:
 	var bones: Skeleton3D = by[wolf.id].n.find_children("*", "Skeleton3D", true, false)[0]
 	var play: AnimationPlayer = by[wolf.id].play
 	play.play("idle")
-	play.advance(0.0)
-	play.advance(0.5)
+	play.seek(0.5, true) # loops of a crowd start at different places
 	var still: Array = range(bones.get_bone_count()).map(func(i: int) -> Quaternion: return bones.get_bone_pose_rotation(i))
 	play.play("walk", 0.0)
 	play.advance(0.13)
