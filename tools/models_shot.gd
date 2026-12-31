@@ -7,6 +7,7 @@ const DIR := "res://art3d/units/"
 const HALLS := ["citadel", "great_den", "bloomwood"]
 const DARK := Color("3a3632")
 const PLAYER := [Color("d8343a"), Color("2f7de0"), Color("e08a1e"), Color("9a48d8")]
+const HOME := {"humans": Color("c8323a"), "beasts": Color("d8641e"), "plants": Color("d8488c")}
 var stage: SubViewport
 var camera: Camera3D
 var index: Dictionary
@@ -103,8 +104,7 @@ func _put(name: String, at := Vector3.ZERO, color := -1) -> Node3D:
 	var m := load_model(name)
 	stage.add_child(m)
 	m.position = at
-	if color >= 0:
-		paint(m, PLAYER[color])
+	paint(m, PLAYER[color] if color >= 0 else HOME.get(index[name].faction, PLAYER[0]))
 	return m
 
 func _pose(m: Node3D, clip: String, t: float) -> void:

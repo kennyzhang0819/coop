@@ -6,7 +6,9 @@ const Shot := preload("res://tools/models_shot.gd")
 const DIR := "res://art3d/units/"
 const UNIT_CLIPS := ["idle", "walk", "attack", "death"]
 const HALL_CLIPS := ["idle", "death"]
-const LOOPS := ["idle", "walk", "s_idle", "s_walk"]
+const LOOPS := ["idle", "walk", "s_idle", "s_walk", "work"]
+const MORE := {"howitzer": ["set", "s_idle", "s_attack"], "watchpod": ["set", "s_idle"], "seed_gate": ["set", "s_idle"], "root_mole": ["work"]}
+const DRONES := {"pollen_drone": {"r": 0.25, "air": true}} # small things that are no kind in units.json
 var bad := 0
 
 func _init() -> void:
@@ -35,7 +37,7 @@ func _find(units: Dictionary, art: String) -> Dictionary:
 	return {}
 
 func _one(name: String, units: Dictionary, index: Dictionary) -> void:
-	var kind := _find(units, name)
+	var kind: Dictionary = DRONES.get(name, _find(units, name))
 	_want(not kind.is_empty(), name + ": no such unit in data/units.json")
 	var model := Shot.load_model(name)
 	_want(model != null, name + ": does not load")
@@ -48,8 +50,7 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 	if players.size() == 1:
 		var p: AnimationPlayer = players[0]
 		var clips: Array = (HALL_CLIPS if hall else UNIT_CLIPS).duplicate()
-		if name == "howitzer":
-			clips += ["set", "s_idle", "s_attack"]
+		clips += MORE.get(name, [])
 		for c: String in clips:
 			_want(p.has_animation(c), "%s: no clip %s" % [name, c])
 		for c: String in index[name].clips:
@@ -79,7 +80,7 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 			mats[m.mesh.surface_get_material(i).resource_name] = true
 	_want(mats.has("team"), name + ": nothing in the team's colour")
 	_want(mats.size() <= 3, name + ": more than three materials")
-	_want(tris <= (12000 if hall else 6000) and tris >= 1500, "%s: %d triangles" % [name, tris])
+	_want(tris <= (12000 if hall else 6000) and tris >= (400 if DRONES.has(name) else 1500), "%s: %d triangles" % [name, tris])
 	_want(absf(box.position.y) < 0.05 or (kind.get("air", false) and box.position.y > 0 and box.position.y < 0.3) or (hall and box.position.y > -0.4 and box.position.y <= 0),
 			"%s: stands at %.2f" % [name, box.position.y])
 	var wide := maxf(box.size.x, box.size.z)
