@@ -70,13 +70,32 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 - Bright, saturated and glowing things belong where nobody walks. The ground's numbers: docs/art-units.md; `tools/hd_measure.py` measures.
 - A whole map builds in 6 to 10 s.
 
+# Foundry
+
+`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry).
+
+| Place | What tells it apart |
+| --- | --- |
+| steelworks | casting hall with half a roof over channels of iron, a crane that runs, furnace and stoves behind |
+| crane yard | two running gantries over containers |
+| the stack | one great chimney between the starts |
+| the furnaces (north east plateau) | walls with slag running down them |
+| the chasm | pipes across it, chimneys, furnace mouths and slag in the mist; two road bridges and a catwalk |
+| slag heap, wreck, north works | glowing cracks; a derailed train; halls, tanks and pipes along the edge |
+
+Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
+
+What still gives it away, worst first: large roofs and pipes are plain near by; the slag heap is a pile of boxes; rock has only five kinds of cliff; crumbled spots in the earth repeat every 6 m; nothing sparks, drips or pours.
+
+With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 120 MB of textures. Never measured on a real graphics card.
+
 # The test piece: how near can scripts get?
 
 An experiment: how near to the maps of StarCraft II can scripts get? One piece of 56 x 40 cells, a foundry by a railway: a base on high ground with ore and vents, a ramp, low ground, a chasm with a bridge. Nothing of the three maps is touched.
 
 `godot --path . res://scenes/art_map.tscn -- map=yard`: arrows or a middle drag pan, the wheel zooms, F5 shows the cost, **F6 changes the look** (`-- look=smooth` or `look=detailed`). `-- plain=1` draws the same cells with the land the other maps have, `-- crowd=200` adds an army.
 
-Pictures in [images/art-maps](images/art-maps): `three-*` first (today's land, smooth, detailed, on the same cells), then `smooth-*` and `detailed-*`; `progress` and `round-*` show the way there.
+Pictures in [images/art-maps](images/art-maps): `three-*` first (today's land, smooth, detailed, on the same cells), then `smooth-*` and `detailed-*`; `progress` shows the way there.
 
 ## Two looks on one land
 
