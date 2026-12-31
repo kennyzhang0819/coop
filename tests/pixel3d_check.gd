@@ -144,6 +144,7 @@ func battle(board: Board) -> void:
 			board.sprites.hear(board.world)
 			board.draw(0.5, 0.05)
 	ok(board.look == "a" and board.sprites.count > 200, "looks change while they fight")
+	ok(root.msaa_3d == Viewport.MSAA_4X and root.scaling_3d_scale == 1.0, "sprites are drawn at the full size of the screen")
 	var p := board.cam_a.target
 	ok(board.cam_a.pick(board.cam_a.unproject_position(Vector3(p.x, board.ground.height_at(p), p.y))).distance_to(p) < 0.1, "what is clicked is what is meant")
 	stress.free()

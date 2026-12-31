@@ -73,7 +73,22 @@ func show_look(l: String) -> void:
 		cam_a.nearest()
 	cam.look_at_place(at)
 	cells.use(l == "b", self)
+	if l == "a":
+		_sharp()
+	else:
+		for i in land.get_children():
+			if i is Light:
+				Light.Quality.apply(get_viewport(), i.env, i.sun)
 	_angle()
+
+
+## Texels need every pixel of the screen: no upscaling, no smoothing over the whole picture.
+func _sharp() -> void:
+	var v := get_viewport()
+	v.msaa_3d = Viewport.MSAA_4X
+	v.scaling_3d_scale = 1.0
+	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	v.use_taa = false
 
 
 func _make() -> void:
@@ -190,6 +205,8 @@ func _process(delta: float) -> void:
 
 func draw(part: float, delta: float) -> void:
 	if look == "a":
+		if get_viewport().scaling_3d_scale != 1.0:
+			_sharp()
 		sprites.show_all(world, part, reveal, delta)
 	else:
 		units.show_all(world, part, reveal, delta)
