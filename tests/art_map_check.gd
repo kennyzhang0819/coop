@@ -54,12 +54,13 @@ func check(scene: Node) -> void:
 	for p: Dictionary in placed:
 		if p.piece in scene.dress.theme.get("growth", []): # growth does not hinder
 			continue
+		var room: float = 1.6 if p.piece in scene.dress.theme.get("overhead", []) else 999.0 # one walks under branches
 		if not shapes.has(p.piece):
 			shapes[p.piece] = scene.Kit.mesh(p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for v: Vector3 in shapes[p.piece]:
 			var at: Vector3 = p.at * v
 			var c := Vector2i(floori(at.x), floori(at.z))
-			if g.cell(c.x, c.y) != 0 and not ours.has(c) and at.y > g.height_at(Vector2(at.x, at.z)) + LOW:
+			if g.cell(c.x, c.y) != 0 and not ours.has(c) and at.y > g.height_at(Vector2(at.x, at.z)) + LOW and at.y < g.height_at(Vector2(at.x, at.z)) + room:
 				var deep := minf(minf(at.x - c.x, c.x + 1 - at.x), minf(at.z - c.y, c.y + 1 - at.z))
 				if g.sample(g.open, Vector2(at.x, at.z)) <= 0.0 and deep > 0.12:
 					over["%s at %d, %d" % [p.piece, p.at.origin.x, p.at.origin.z]] = true

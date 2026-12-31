@@ -28,6 +28,8 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `ground` | a tile for each role: `earth` (under all), `loose` (gravel, at cliffs and rails), `crust`, `dark`, `rock` (heaped rock), `floor` (lies in whole plates of 1.5 m whose last ones are broken), `paving`, `junk` |
 | `lay` | `low` and `high`: role -> [from, to, amount, always] of a slow noise from -1 to 1. `ramp`, `pad` (round halls): a role. `edge`, `ways`: [role, amount] on high ground. `foot`: loose at the foot of cliffs |
 | `ground_look` | shader values: `lamp_col`, `wet` (0 to 1, puddles), `puddle`, `plate` |
+| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the moor) |
+| `overhead` | pieces one walks under, from 1.6 m up |
 | `edges.upper` | the cliff between high and low. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light). `style` `cliffs`: `pieces` [[name, its height], ...], scaled to the cliff's height; `size` across, `depth`, `step` metres apart |
 | `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
 | `edges.rock` | rock that rises: `pieces`, `upper` (second tier), `stones`, `spires` (what stands up: spires, trees) with `spires_many` (chance a cell), `stones_many` |
@@ -188,3 +190,31 @@ Shared as it is: `kit.py`, all shaders, `land.gd`, `builder.gd`, `air.gd`, decal
 How long: a look file, a tint or a light is **minutes**. A prop is minutes too. A new tileset is **a day of scripts, not minutes**: the scripts run fast, but every tile and every prop has to be looked at in the game's light and done again, six rounds here. Placing props so that they tell something is the part that no rule did well.
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
+
+## The moor
+
+`godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
+
+Its plan and theme are read like any map's. The theme names a `dresser` of its own, `view/hd_moor/moor.gd`, which extends `view/hd/dresser.gd`: the kit's rules had no word for mirrored water, soft growth, drowned wood or peat. Whoever opens a map says `Dresser.of(...)`, which picks the right one.
+
+| In `tools/hd_map/moor/` | Writes to `art3d/hd/moor/` | What |
+| --- | --- | --- |
+| `ground.py` | `ground_*`, `clouds` | peat, grass, heath, mud, pebbles, rock, flags, litter; soft noise for clouds and mist |
+| `decals.py` | `decals` | 16 marks: puddles, ruts, leaves, stones, flags, moss, peat cuttings, roots, bones, a carved ring, a hut's foundation |
+| `sculpt.py` | | parts melted into one, weathered, baked onto a light mesh with moss, lichen and wet streaks |
+| `stones.py` | `rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
+| `ruins.py` | `walls`, `abbey` | masonry, quays, graves; nave, gable, gate, columns |
+| `trees.py`, `plants.py` | `trees`, `leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
+| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+
+About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
+
+What its plan (`data/land/moor.json`) has besides the usual: `spots` name the moor's own tiles (`peat`, `mud` ...), `decals` go by name (`DECALS` in `view/hd_moor/builder.gd`), `paths` are worn, `built` are boxes where edges are masonry instead of slate, `held` [x, y, radius] is kept clear of growth, `wisps` [x, y, how many, how far apart], `crows` [x, y, how many].
+
+By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
+
+- **Reflections are real pieces**: what stands by water is drawn once more upside down under it (`moor_mirror.gdshader`), seen through the surface. No second picture of the scene, no screen read.
+- The ground's stretches of straw and rust and the drifting shadows of clouds come from one soft texture.
+- `overhead` in the theme lists what one may walk under: branches, from 1.6 m up.
+
+Checks: `tests/art_map_check.gd -- map=moor`, and `tests/moor_check.gd` for what only it has.
