@@ -3,7 +3,7 @@ shader_type spatial;
 
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic; // colour, a = where the owner's goes
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;
-uniform sampler2D stuff : filter_linear_mipmap_anisotropic; // shade, rough, metal, light
+uniform sampler2D stuff : filter_linear_mipmap_anisotropic; // shade, rough, over 0.5 metal and under it how much light comes through, light
 uniform vec3 owner : source_color = vec3(0.18, 0.5, 0.94);
 uniform float tone = 1.0;
 uniform float glow = 1.35;
@@ -18,18 +18,24 @@ vec3 around(vec3 d, float rough) {
 void fragment() {
 	vec4 c = texture(skin, UV);
 	vec4 s = texture(stuff, UV);
-	NORMAL_MAP = texture(bumps, UV).xyz;
+	vec2 b = texture(bumps, UV).xy;
+	vec2 xy = b * 2.0 - 1.0;
+	NORMAL_MAP = vec3(b, 0.5 + 0.5 * sqrt(max(1.0 - dot(xy, xy), 0.0)));
 	float grey = dot(owner, vec3(0.3, 0.6, 0.1));
 	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.25), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
-	ALBEDO = mix(c.rgb, mine, c.a) * tone * 1.18 * (1.0 - s.a);
+	vec3 col = mix(c.rgb, mine, c.a);
+	ALBEDO = col * tone * 1.18 * (1.0 - s.a);
 	ROUGHNESS = s.g;
-	METALLIC = s.b * 0.6;
+	float metal = max(s.b - 0.51, 0.0) * 2.04;
+	float thin = max(0.49 - s.b, 0.0) * 2.04;
+	METALLIC = metal * 0.6;
+	BACKLIGHT = ALBEDO * thin * 1.4;
 	SPECULAR = 0.45;
 	AO = s.r;
 	AO_LIGHT_AFFECT = 0.35;
-	vec3 n = normalize(TANGENT * (NORMAL_MAP.x * 2.0 - 1.0) + BINORMAL * (NORMAL_MAP.y * 2.0 - 1.0) + NORMAL * max(NORMAL_MAP.z * 2.0 - 1.0, 0.2));
+	vec3 n = normalize(TANGENT * xy.x + BINORMAL * xy.y + NORMAL * max(NORMAL_MAP.z * 2.0 - 1.0, 0.2));
 	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, n), 0.0)).xyz;
 	float edge = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 4.0);
-	vec3 shine = around(r, s.g) * mix(vec3(0.05 + 0.25 * edge), mix(c.rgb, mine, c.a) * 1.1, s.b);
+	vec3 shine = around(r, s.g) * mix(vec3(0.05 + 0.25 * edge), col * 1.1, metal);
 	EMISSION = c.rgb * s.a * glow + shine * s.r * (1.0 - s.a) * tone * 0.8;
 }
