@@ -43,6 +43,8 @@ def clips(m):
         def after(poses, seconds):
             for b, dx in (("flap", 0.14), ("tail", -0.12)):
                 hang(poses, seconds, [(b, rest[b] + Vector((dx, 0, -0.75)))], loop, stiff=30, damp=5, weight=8, wind=wind, limit=60, floor=0.05)
+            hang(poses, seconds, [("stalk1", rest["stalk2"]), ("stalk2", rest["bud"])], loop, stiff=160, damp=9, weight=0, limit=8)
+            hang(poses, seconds, [("bud", rest["bud"] + Vector((0.12, 0, -0.42)))], loop, stiff=5, damp=1.8, weight=12, wind=wind, limit=75, floor=0.25)
         return after
 
     def swell(p, b):
@@ -59,7 +61,7 @@ def clips(m):
         p.move("hips", 0, 0.03 * s, -0.09 - 0.014 * b)
         p.turn("hips", x=1.2 * s, y=3)
         p.turn("chest", x=-1.6 * s, y=5 - 2.6 * b - 9 * roar, z=look * 0.12)
-        p.turn("head", x=3 * s, y=2 + 2 * b - 20 * roar, z=look * 0.8 + 6 * roar * wave(t, 3))
+        p.turn("head", x=3 * s, y=2 + 2 * b - 14 * roar, z=look * 0.8 + 6 * roar * wave(t, 3))
         p.turn("jaw", y=5 + 4 * b + 30 * roar + 2 * roar * wave(t, 17))
         rig.feet(p, stand)
         fist(p, (0.60, -1.36, 0.86 + 0.01 * b), (0.95, 0.12, -0.3))

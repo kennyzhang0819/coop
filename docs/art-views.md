@@ -52,6 +52,6 @@ What still gives it away:
 - Falls are drawn from the side only, so whoever dies facing us turns first.
 - Rounds of looking and mending: five for the Archer, three for the Wolf, Zombie, Thornblade, Rhino and Sapper, one to three for the others, not five for all.
 
-What it costs a unit: 100 to 330 lines of script and 60 to 200 frames; a small one on two legs is a page of letters on `walker.py`, a new beast or machine takes a body of its own. All 19 made the atlas grow from 4096x3240 to 4096x4464, so its two textures from 106 to 146 MB of video memory, and 9.5 MB in the repo.
+What it costs a unit: 100 to 330 lines of script and 60 to 200 frames; a small one on two legs is a page of letters on `walker.py`, a new beast or machine takes a body of its own. The whole atlas, all 19 with it, takes 43 MB of video memory and 8 MB in the repo; how it got there from 146 MB: [art-pixel3d.md](art-pixel3d.md).
 
-**All 49** are realistic, and by the same way: about 15 are small walkers and beasts for which the tools are there, the rest big or flying ones that need a design of their back each. Reckon with an atlas of about 4096x7800 then (255 MB for both textures), so pack by map or by faction, or drop frames nobody plays, before going on. Rendering 3D models into sprites was not tried: drawing by script did not disappoint.
+**All 49** are realistic, and by the same way: about 15 are small walkers and beasts for which the tools are there, the rest big or flying ones that need a design of their back each. Reckon with an atlas of about 4096x6500 then, 80 MB, so it can stay one texture for all. Rendering 3D models into sprites was not tried: drawing by script did not disappoint.

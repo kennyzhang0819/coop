@@ -82,8 +82,8 @@ void fragment() {
 	// whole stretches turn to straw or to rust
 	vec4 far = textureLod(clouds, p / 95.0 + 0.31, 1.0);
 	float green = clamp((albedo.g - max(albedo.r, albedo.b)) * 30.0 + 0.6, 0.0, 1.0);
-	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.62, 1.08, 0.40), smoothstep(0.42, 0.72, far.r) * 0.60 * green);
-	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.38, 0.88, 0.62), smoothstep(0.52, 0.76, far.g) * 0.50 * green);
+	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.42, 1.08, 0.52), smoothstep(0.42, 0.72, far.r) * 0.60 * green);
+	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.26, 0.92, 0.66), smoothstep(0.52, 0.76, far.g) * 0.50 * green);
 	albedo *= heap ? 0.72 : 1.0;
 	albedo *= 1.0 - 0.28 * c.g * (1.0 - n.b); // soaked
 	albedo *= mix(vec3(1.0), vec3(0.42, 0.46, 0.54), b.a);
@@ -97,6 +97,6 @@ void fragment() {
 	ALBEDO = fogged(albedo * (1.0 - pool * 0.5), p);
 	EMISSION = fogged(albedo * lamp_col * c.b * 2.6 + shine, p);
 	ROUGHNESS = max(n.b, 0.3);
-	SPECULAR = 0.35 * n.a * (1.0 - pool);
+	SPECULAR = 0.10 * n.a * (1.0 - pool); // more, and the sky greys the peat
 	AO = mix(0.6, 1.0, n.a);
 }
