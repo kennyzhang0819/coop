@@ -247,8 +247,8 @@ def leather(col="#7a4a2a", stitch=None, rough=0.55, team=0.0, line=0.0):
         g = c.noise(0.012, 2, 13)
         a = np.tile(rgb(col), (c.n, 1)) * (0.68 + 0.6 * n)[:, None]
         a = mix(a, a * np.array((1.12, 0.95, 0.8)), c.noise(0.2, 2, 14))
-        d = plain(c, a, rough + 0.2 * (g - 0.5), 0.0, 0.25, edge=np.clip(rgb(col) * 1.7 + 0.06, 0, 1), edgy=0.6)
-        d["h"] += 0.0016 * g - 0.0014 * step(0.7, 0.8, c.noise(0.045, 2, 15, (0.4, 1, 1)))
+        d = plain(c, a, rough + 0.2 * (g - 0.5), 0.0, 0.25, edge=np.clip(rgb(col) * 1.7 + 0.06, 0, 1), edgy=0.5, seamy=0.6)
+        d["h"] += 0.0016 * g - 0.0005 * step(0.7, 0.85, c.noise(0.045, 2, 15, (0.4, 1, 1)))
         if team:
             d["team"][:] = team
         if stitch:

@@ -212,7 +212,7 @@ func show_style(name: String) -> void:
 		l.eye_off()
 	cam = l.cam
 	if s > 0.0 and not eye.on:
-		l.set_span(s)
+		l.set_span(s, stage.scene == "parade" and s > 16.0)
 		cam.height = level
 		cam.target = at
 		cam._place()
@@ -256,15 +256,15 @@ func set_scene(s: String) -> void:
 func show_scene() -> void:
 	_console()
 	var v := stage.view()
-	view_at(v[0], v[1])
+	view_at(v[0], v[1], stage.scene == "parade")
 	follow = true
 	_followed = Vector2.INF
 	if stage.scene != "base":
 		play.select.put([])
 
 
-func view_at(p: Vector2, metres: float) -> void:
-	now().set_span(metres)
+func view_at(p: Vector2, metres: float, whole := false) -> void:
+	now().set_span(metres, whole)
 	var s: float = now().span()
 	# to the left the panel hides some, below the console
 	cam.look_at_place(p + Vector2(-0.17 * s if panel.visible_now() else 0.0, 0.19 * s if play.hud.visible else 0.0))
