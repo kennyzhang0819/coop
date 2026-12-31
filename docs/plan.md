@@ -42,6 +42,14 @@ Milestone: a test per ability. Side by side, one agent per faction.
 - [x] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units and two bases at 4 ms a tick ([speed.md](speed.md)): 4.8 from 32, and beside the drawing; to be measured on the MacBook
 
+## Gate: the owner verifies (now)
+
+Nothing of stage 3 or later is built until the owner has said yes to each of these.
+
+- [ ] Mechanics: controls, economy, every unit and ability, played by hand
+- [ ] Art: one style for units and land
+- [ ] Foundation: speed in a big battle, full screen, stability
+
 ## Stage 3: The first mission, alone
 
 Milestone: Night Freight won and lost, start to finish.
