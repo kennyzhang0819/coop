@@ -1,6 +1,6 @@
 # Effects in the HD look
 
-`view/fx_hd.gd` extends `fx3d.gd` and draws shots, hits and deaths anew where `Units.hd` is on (`hd=1`, the demo's HD style, or `tools/shots_shot.gd`). What it does not override falls through to [effects.md](effects.md); the plain look is not touched. Pictures: [images/fx-hd](images/fx-hd), `battle.webp` moves.
+`view/fx_hd.gd` extends `fx3d.gd` and draws shots, hits and deaths anew where `Units.hd` is on (`hd=1`, the demo's HD style, or `tools/shots_shot.gd`). What it does not override falls through to [effects.md](effects.md); the plain look is not touched. Pictures: [images/fx-hd](images/fx-hd), `bridge.mp4` moves.
 
 | File | What |
 | --- | --- |
@@ -8,7 +8,7 @@
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | sprite (films), trail (light, smoke, beam), scar (marks with relief), body, shell (shields) |
-| `art3d/fx/`, by `tools/fx_hd/sheets.py` and `marks.py` | 13 films of 64 frames, 16 marks with their relief. Change the scripts, never the files. They need numpy, scipy and pillow |
+| `art3d/fx/`, by `tools/fx_hd/sheets.py` and `marks.py` | 16 films of 64 frames, as many as the shader can tell apart, 16 marks with their relief. Change the scripts, never the files. They need numpy, scipy and pillow |
 
 ## How it works
 
@@ -17,6 +17,8 @@
 - **Trails** are pieces between where a thing was and is, each with the times it was passed, so they lie on the way it really took. `ribbons.trails` tells the pool that its columns are times.
 - **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
+- **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
+- **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
 - **Burnt** bodies of the HD units go black with coals in the folds (`charred` in `unit_hd.gdshader`, one number per mesh), those blown up half so.
 - **Two barrels**: with a bone `tip2` the second missile leaves later (`LAG`), the landed guns fire together.
 - **Whose**: the light of enemy shots leans to red (`whose`), that of the Blight is purple.
@@ -30,7 +32,7 @@
 
 ## Looking at it
 
-`tools/shots_shot.gd` puts one weapon or death on the HD map and writes a strip; `battle`, `calm` and `marks` are scenes too. Its header has the command.
+`tools/shots_shot.gd` puts one weapon or death on the HD map and writes a strip; `battle`, `calm` and `marks` are scenes too. Its header has the command. `tools/fight_clip.gd` films a battle of the demo at a named place; four copies with `part=0/4` to `part=3/4` share the pictures.
 
 `tests/shots_check.gd` (`-- part=data`, `kinds`, `battle`): every weapon, ability, state and power draws in the HD look, nothing is left after a minute's battle, the sim is the same.
 
@@ -41,13 +43,13 @@
 - 200 fighting, headless in the cloud: about 1.0 ms for a tick's events (plain 0.45), 2.5 to 2.9 ms for the first frame after it (plain 1.7), 0.9 to 1.2 for each other (plain 0.6).
 - 2 MB of pictures; packed as S3TC when loaded.
 
+**Slow ticks.** Alone on the machine the worst of 1200 ticks with 200 fighting takes 6 to 8 ms, no single part of it stands out, and particles are not the cause. 23 ms seen before were other programs running beside it. `some` thins what comes after the 260th small thing of a frame. Longer hitches, to 20 ms, are `units3d` putting up new HD bodies, as when the demo's endless battle fills up again.
+
 ## What still gives it away
 
-- The Moth's larva bursts into something like a flower, and its colour is close to skin.
-- Splashes are the same film for every body, so many small hits on one target look alike.
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
+- Only the Blight is torn apart by a shell. The others are thrown, and pieces in their colours fly, but the body stays whole.
+- All guns of a row that open fire in the same tick look like one volley.
 - The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.
-- Only the Blight is torn apart by a shell (`death2`); the others fall as one of their clips does, whatever killed them.
-- The stain under the Blight is red, not purple.
 - `tip` of the dug-in Howitzer stays where it is while the barrel jumps back; `_siege` makes up for it with a fixed step.

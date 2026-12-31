@@ -82,6 +82,7 @@ var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
+var _glare := 0.0 # how many flashes there were just now
 var _todo: Array = [] # [when, what to do]
 
 
@@ -303,11 +304,21 @@ func burst(at: Vector3, r: float, tone: String, wait := 0.0) -> void:
 			glimmer(at, r, {"cyan": P_CYAN, "purple": P_ROT, "gold": P_GOLD, "pink": P_RED}.get(tone, P_GOLD), Looks.tone(tone), wait)
 
 
+## Flashes at the same moment share their brightness, or a row of guns whites out the fight.
+func _shared() -> float:
+	_glare += 1.0
+	return 1.0 / sqrt(maxf(1.0, _glare * 0.8))
+
+
+func light(at: Vector3, tint: Color, power: float, reach: float, life: float, wait := 0.0) -> void:
+	super(at, tint, power / sqrt(maxf(1.0, _glare * 0.6)), reach, life, wait)
+
+
 func fireball(at: Vector3, r: float, wait := 0.0, way := Vector3.ZERO) -> void:
 	var g := land_at(Vector2(at.x, at.z))
 	var low := at.y - g.y < r * 1.1
 	var n := sqrt(r)
-	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.5, r * 1.7, 0.13 + 0.03 * r, Color(1.0, 0.72, 0.38, 0.75), 0, 1, 0, 0, wait)
+	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.5, r * 1.7, 0.13 + 0.03 * r, Color(1.0, 0.72, 0.38, 0.75 * _shared()), 0, 1, 0, 0, wait)
 	film(BOOM + _rng.randi() % 2, at + Vector3(0, r * 0.12, 0), r * 0.85, r * 1.25, 0.65 + r * 0.22, Color(SOOT, 0.92), P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, _rng.randf_range(-0.6, 0.6))
 	if r > 0.9:
 		film(BOOM + _rng.randi() % 2, at + spread(r * 0.5, r * 0.2), r * 0.45, r * 0.75, 0.6 + r * 0.15, Color(SOOT, 0.9), P_FIRE, wait + 0.05, Vector3(0, 0.8, 0) + way, FACE, luck() * TAU)
@@ -366,7 +377,7 @@ func muzzle(a: Vector3, way: Vector3, size: int, tint: Color, race: String) -> v
 
 func _gun(a: Vector3, way: Vector3, s: float) -> void:
 	film(MUZZLE, a, s * 0.85, s * 1.1, minf(0.36 + 0.42 * s, 0.85), Color(SMOKY, 0.55), P_FIRE, 0.0, way * 0.5, ALONG, 0.0, 3.0)
-	puff(Looks.GLOW, a + way * s * 0.3, Vector3.ZERO, s * 0.7, s * 0.8, 0.07, Color(1.0, 0.74, 0.40, 0.6))
+	puff(Looks.GLOW, a + way * s * 0.3, Vector3.ZERO, s * 0.7, s * 0.8, 0.07, Color(1.0, 0.74, 0.40, 0.6 * _shared()))
 	light(a + way * 0.2, Color(1.0, 0.70, 0.38), 1.6 + 1.7 * s, 2.0 + 2.2 * s, 0.06 + 0.04 * s)
 	sparks(a, way, int(2 + 3 * s), 5.0 + 2.0 * s, Color(1.0, 0.78, 0.42))
 
@@ -1205,6 +1216,14 @@ func skin_now(kind: int, at: Vector3, size: Vector3, tint: Color, age := 0.0) ->
 		super(kind, at, size, tint, age)
 
 
+## No drawn hoops: a ring of dust with a little of the colour in it.
+func mark(shape: int, at: Vector3, r0: float, r1: float, life: float, tint: Color, turn := 0.0, level := false, wait := 0.0) -> void:
+	if shape == Looks.SHOCK:
+		film(RING, at + Vector3(0, 0.1, 0), maxf(r0, r1 * 0.5), r1, life * 1.6, Color(EARTH.lerp(tint, 0.4), 0.5 * tint.a), P_FIRE, wait, Vector3.ZERO, FLAT, luck() * TAU)
+	else:
+		super(shape, at, r0, r1, life, tint, turn, level, wait)
+
+
 ## The dashes at the feet stay under what the HD look says by itself.
 func mark_now(shape: int, at: Vector3, r: float, tint: Color, p := 0.0, turn := 0.0) -> void:
 	super(shape, at, r, tint * Color(1, 1, 1, 0.12) if shape == Looks.HASTE else tint, p, turn)
@@ -1236,6 +1255,7 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 			_todo.append(t)
 	super(w, part, all, delta)
 	Pool.lately = 0
+	_glare *= exp(-delta * 9.0)
 
 
 func _show_falls() -> void: # after the pools of a frame were emptied, before they are shown
