@@ -9,7 +9,7 @@ from model import Model
 from paint import mix, noise, plain, rgb, step
 from shapes import ball, both, limb, norm
 
-GOLD, BROWN, LIGHT, NIGHT = rgb("#b57a25"), rgb("#4a2a14"), rgb("#e6b95a"), rgb("#22130c")
+GOLD, BROWN, LIGHT, NIGHT = rgb("#b56c22"), rgb("#452413"), rgb("#e8ac55"), rgb("#22130c")
 EYE, LOOK = v3(0.650, 0.112, 0.560), v3(0.62, 0.62, 0.30)
 TOES = ((-0.075, 0.060), (-0.027, 0.095), (0.027, 0.095), (0.075, 0.060))
 
@@ -20,8 +20,8 @@ def coat(P):
     a = np.tile(GOLD, (n, 1))
     wob = 0.035 * np.sin(x * 19 + z * 9) + 0.02 * np.sin(x * 43)
     a = mix(a, np.tile(LIGHT, (n, 1)), step(0.40, 0.55, z + wob) * step(0.16, 0.24, y) * 0.65)
-    a = mix(a, np.tile(BROWN, (n, 1)), step(0.34, 0.20, z + wob) * 0.85)
-    a = mix(a, np.tile(BROWN, (n, 1)), step(0.20, 0.09, y) * step(0.45, 0.55, z) * step(0.42, 0.34, x) * 0.95)      # under the quills
+    a = mix(a, np.tile(BROWN, (n, 1)), step(0.28, 0.16, z + wob) * 0.85)
+    a = mix(a, np.tile(BROWN, (n, 1)), step(0.20, 0.10, y) * step(0.45, 0.55, z) * step(0.16, 0.08, x) * 0.95)      # under the quills
     band = np.abs(x + 0.35 * (z - 0.4) - 0.02 + wob * 0.4)       # a dark band behind the shoulder
     a = mix(a, np.tile(BROWN, (n, 1)), step(0.075, 0.035, band) * 0.8)
     a = mix(a, np.tile(LIGHT, (n, 1)), step(0.44, 0.52, x) * step(0.45, 0.52, z) * 0.75)
@@ -72,13 +72,13 @@ def mask():
     """Bone from the brow to the end of the snout, with holes for the eyes."""
     c = Clay(0.006)
     h = dict(bone="head", tag="mask")
-    c.tube([(0.50, 0, 0.590), (0.62, 0, 0.560), (0.76, 0, 0.480), (0.905, 0, 0.428)], [(0.125, 0.090), (0.112, 0.070), (0.072, 0.054), (0.044, 0.032)], k=0.02, **h)
-    c.tube([(0.47, 0.03, 0.672), (0.585, 0.090, 0.640), (0.700, 0.125, 0.585)], [(0.030, 0.026), (0.036, 0.030), (0.016, 0.014)], k=0.030, sides=True, **h)      # brow
+    c.tube([(0.46, 0, 0.630), (0.62, 0, 0.585), (0.76, 0, 0.490), (0.905, 0, 0.428)], [(0.138, 0.098), (0.130, 0.078), (0.078, 0.056), (0.044, 0.032)], k=0.02, **h)
+    c.tube([(0.46, 0.035, 0.695), (0.590, 0.085, 0.655), (0.705, 0.135, 0.600)], [(0.040, 0.034), (0.044, 0.034), (0.020, 0.016)], k=0.055, sides=True, **h)      # brow
     c.tube([(0.56, 0.128, 0.520), (0.68, 0.100, 0.475), (0.80, 0.062, 0.430)], [(0.020, 0.030), (0.022, 0.024), (0.010, 0.012)], k=0.025, sides=True, **h)      # cheek
-    c.tube([(0.56, 0, 0.665), (0.70, 0, 0.560), (0.88, 0, 0.462)], [(0.022, 0.026), (0.016, 0.020), (0.012, 0.010)], k=0.030, **h)      # keel
-    c.ball(EYE + v3(0.004, 0.012, 0.0), (0.046, 0.040, 0.034), k=0.012, d=(1, -0.35, -0.25), cut=True, sides=True, **h)
+    c.tube([(0.54, 0, 0.715), (0.70, 0, 0.590), (0.88, 0, 0.462)], [(0.022, 0.026), (0.016, 0.020), (0.012, 0.010)], k=0.030, **h)      # keel
+    c.ball(EYE + v3(0.006, 0.016, -0.006), (0.044, 0.040, 0.030), k=0.010, d=(1, -0.35, -0.25), cut=True, sides=True, **h)
     c.tube([(0.30, 0, 0.42), (0.62, 0, 0.440), (0.95, 0, 0.345)], [(0.30, 0.095), (0.30, 0.075), (0.2, 0.055)], k=0.008, cut=True, **h)      # open below
-    c.ball((0.40, 0, 0.60), (0.11, 0.30, 0.30), k=0.02, cut=True, **h)
+    c.ball((0.345, 0, 0.60), (0.11, 0.30, 0.30), k=0.02, cut=True, **h)
     return c.fire()
 
 
@@ -89,13 +89,12 @@ def quills(m, c):
     def skin(c_):
         t = np.clip(c_.q[:, 0] / 0.60, 0, 1.2)
         n = c_.noise(0.05, 2, 21)
-        wave = t * 5.2 + 0.10 * (n - 0.5)
-        dark = step(0.40, 0.47, np.abs((wave % 1) - 0.5) * -1 + 0.72) * step(0.02, 0.06, t)
-        a = mix(np.tile(rgb("#e9d9b4"), (c_.n, 1)), np.tile(rgb("#35202a"), (c_.n, 1)), dark)
+        dark = np.maximum(step(0.20, 0.06, t + 0.10 * (n - 0.5)), 0.8 * step(0.57, 0.60, t + 0.04 * (n - 0.5)) * step(0.675, 0.665, t))      # one band, or a crowd of them flickers
+        a = mix(np.tile(rgb("#e9d9b4"), (c_.n, 1)), np.tile(rgb("#573428"), (c_.n, 1)), dark)
         g = noise(np.column_stack([c_.q[:, 0] * 0.1, c_.q[:, 1], np.zeros(c_.n)]), 0.010, 2, 22)
-        team = step(0.655, 0.67, t)
+        team = step(0.665, 0.68, t)
         a = mix(a, np.tile(np.array((0.78, 0.76, 0.76), np.float32), (c_.n, 1)), team)
-        a = a * (0.80 + 0.35 * g)[:, None]
+        a = a * ((0.80 + 0.35 * g) * (0.70 + 0.30 * step(0.10, 0.36, t)))[:, None]      # baked alone, so the shade of the others is painted
         d = plain(c_, np.clip(a, 0, 1), 0.42, 0.0, 0.0, edgy=0.45, dirt=0.3, seamy=0.6)
         d["team"] = team
         d["h"] += 0.0015 * g
@@ -103,29 +102,29 @@ def quills(m, c):
     kinds = []
     for i in range(4):
         b = rnd.uniform(-0.03, 0.03, 2)
-        q = limb([(0, 0, 0), (0.20, b[0], 0.035), (0.42, b[1], 0.030), (0.62, 0, -0.045)], [(0.018, 0.015), (0.033, 0.020), (0.030, 0.018), (0.001, 0.001)], (4, 5), (22, 44), skin, up=(0, 0, 1), caps=(False, False),
+        q = limb([(0, 0, 0), (0.20, b[0], 0.035), (0.42, b[1], 0.030), (0.62, 0, -0.045)], [(0.022, 0.014), (0.046, 0.019), (0.044, 0.016), (0.001, 0.001)], (4, 5), (22, 44), skin, up=(0, 0, 1), caps=(False, False),
                  bump=lambda u, v: 0.0022 * np.cos(u * 2 * math.pi * 5) * (1 - v))
-        kinds.append(q.set(soft=75, reach=0.015, dens=0.95, name=str(i)))
+        kinds.append(q.set(soft=75, reach=0.030, dens=0.95, alone=True, name=str(i)))
     used, first = set(), {}
     out = []
-    for i, (x, lean, size, rows, spread) in enumerate(((0.27, 4, 0.60, 5, 78), (0.14, 18, 0.80, 6, 82), (-0.01, 32, 0.98, 6, 84), (-0.16, 46, 1.02, 6, 84), (-0.31, 60, 0.95, 5, 80), (-0.45, 74, 0.80, 4, 72))):
+    for i, (x, lean, size, rows, spread) in enumerate(((0.10, 8, 1.00, 6, 80), (-0.07, 27, 1.12, 6, 82), (-0.25, 47, 1.10, 6, 82), (-0.43, 66, 0.92, 5, 76))):
         for k in range(rows):
-            a = math.radians((k + (0.5 if i % 2 else 0)) / (rows - 0.5) * spread + rnd.uniform(-4, 4) * (k > 0))
+            a = math.radians((k + (0.5 if i % 2 else 0)) / (rows - 0.5) * spread + rnd.uniform(-2, 2) * (k > 0))
             on = c.onto(np.array([[x, 0.35 * math.sin(a), 0.44 + 0.33 * math.cos(a)]]), 0.0, 6)[0]
-            ln = math.radians(lean + rnd.uniform(-5, 5) + 10 * math.sin(a))
+            ln = math.radians(lean + rnd.uniform(-3, 3) + 10 * math.sin(a))
             d = v3(-math.sin(ln), math.sin(a) * math.cos(ln) * 1.05, math.cos(a) * math.cos(ln) + 0.10)
             j = int(rnd.integers(4))
-            s = size * rnd.uniform(0.86, 1.10) * (1 - 0.22 * math.sin(a) ** 2)
+            s = size * rnd.uniform(0.93, 1.07) * (1 - 0.34 * math.sin(a) ** 2)
             p = kinds[j].copy()
             if j in used:
                 p.twin = first[j]
             else:
                 first[j] = p
                 used.add(j)
-            wide = rnd.uniform(0.95, 1.2)
+            wide = rnd.uniform(1.15, 1.35)
             p.scale(s, wide, wide).aim(d, (0.9, 0, 0.5), on - d / np.linalg.norm(d) * 0.03)
-            shot = (i in (1, 2, 3)) and (k + i) % 3 == 1
-            p.on("shot" if shot else f"fan{min(2, i // 2)}")
+            shot = i in (1, 2) and (k + i) % 3 == 1
+            p.on("shot" if shot else f"fan{min(2, i)}")
             if k == 0 and i % 2 == 0:
                 out.append(p)
             else:
@@ -143,10 +142,10 @@ def quillback(textures=True):
     b("head", (0.40, 0, 0.50), "chest")
     b("jaw", (0.56, 0, 0.42), "head")
     b("ear.L", (0.435, 0.150, 0.62), "head")
-    b("fan0", (0.20, 0, 0.62), "chest")
-    b("fan1", (-0.08, 0, 0.62), "body")
+    b("fan0", (0.08, 0, 0.62), "body")
+    b("fan1", (-0.07, 0, 0.62), "body")
     b("fan2", (-0.36, 0, 0.54), "body")
-    b("shot", (-0.02, 0, 0.60), "body")
+    b("shot", (-0.14, 0, 0.60), "body")
     b("tip", (0.10, 0, 1.05), "body")
     b("legF.L", (0.24, 0.225, 0.42), "chest")
     b("foreF.L", (0.165, 0.265, 0.275), "legF.L")
@@ -208,9 +207,9 @@ def quillback(textures=True):
                                     (0.13, 0.330, 0.30, 0.13, 0.065, "foreF.L", (0, 1, 0)), (-0.30, 0.335, 0.40, 0.18, 0.09, "legB.L", (0, 1, 0)), (-0.40, 0.255, 0.40, 0.18, 0.09, "legB.L", (-0.4, 1, 0)), (-0.34, 0.325, 0.27, 0.14, 0.07, "legB.L", (0, 1, 0)),
                                     (0.10, 0.335, 0.47, 0.17, 0.085, "legF.L", (0, 1, 0.2)), (-0.08, 0.270, 0.32, 0.18, 0.09, "body", (0, 1, -0.4)), (0.02, 0.265, 0.30, 0.16, 0.085, "chest", (0, 1, -0.4)), (-0.60, 0.04, 0.38, 0.17, 0.09, "body", (-0.6, 0.6, 0.6))):
         o = norm(v3(*o)[None])[0]
-        p0 = v3(x0, y0, z0) - o * 0.015
+        p0 = c.onto(v3(x0, y0, z0)[None], 0.012 if x0 > 0.3 else 0.004)[0]
         d = v3(-0.85, 0.12 * (y0 > 0.01), -0.35 if z0 < 0.6 else 0.12)
-        q = lock([p0, p0 + d * L * 0.5 + o * 0.022, p0 + d * L + o * 0.010], w, o, 0.32, deep if x0 > 0.3 else shag, (4, 4), seed=n).on(bn)
+        q = lock([p0 - d * 0.03 - o * 0.03, p0 + d * L * 0.5 + o * 0.022, p0 + d * L + o * 0.010], w, o, 0.32, deep if x0 > 0.3 else shag, (4, 4), seed=n).on(bn)
         n += 1
         m.add(q if y0 == 0 else both(q))
     quillback_moves.clips(m)

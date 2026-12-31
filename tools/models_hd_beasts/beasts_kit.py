@@ -23,7 +23,9 @@ class Low(bake.Low):
         super().__init__(parts)
         for p in parts:
             vn = getattr(p.twin or p, "vn", None)
-            if vn is not None:
+            if getattr(p, "own", None) is not None:      # moved about after it was made
+                p.N = p.own[p.T]
+            elif vn is not None:
                 if p.twin is not None and p.turned:
                     vn = vn * (1, -1, 1)
                 p.N = vn[p.T]
@@ -479,10 +481,13 @@ def _pieces(T, uv):
 
 # Things stuck on
 
-def horn(path, r, skin=None, lo=(7, 5), hi=(28, 40), rings=0.0, flat=1.0, tip=0.0, up=(0, 0, 1), blunt=1.5):
+def horn(path, r, skin=None, lo=(7, 5), hi=(28, 40), rings=0.0, flat=1.0, tip=0.0, up=None, blunt=1.5):
     """Horn, claw, tusk, tooth: thins to a point along the path. rings: growth rings so deep. q as limb's."""
     k = 8
     path = spline(np.asarray(path, float), np.linspace(0, 1, k + 1))
+    if up is None:      # the axis it never runs along, or its frame flips halfway
+        d = np.abs(norm(np.diff(path, axis=0))).max(0)
+        up = np.eye(3)[int(np.argmin(d))]
     rr = [(max(r * (1 - (i / k) ** blunt), tip), max(r * flat * (1 - (i / k) ** blunt), tip)) for i in range(k + 1)]
     b = None
     if rings:
@@ -511,6 +516,8 @@ def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands
         for j in range(nv):
             x = v[j]
             wd = width * 0.5 * (root + (1 - root) * smooth01(x / 0.3)) * max(1 - max(0, (x - 0.3) / 0.7) ** 1.7, 0.0)
+            if j == 0:      # closed at the root, or one sees into it
+                wd *= 0.12
             c, q = np.cos(u), np.sin(u)
             h = q * thick
             if high:
@@ -650,3 +657,33 @@ def finish(low, m, top, floor=0.0):
 
 
 paint.finish = finish
+
+
+from mathutils import Matrix  # noqa: E402
+
+import model  # noqa: E402
+
+
+class Facing(model.Model):
+    """A house: modelled like all else with its front to +x, and turned at the last moment so that its gate looks at the camera."""
+
+    def _write(self, V, T, N, UV, who):
+        R = np.array(Matrix.Rotation(-math.pi / 2, 3, "Z"))
+        back = lambda f: (lambda v: f(np.asarray(v) @ R)) if callable(f) else f
+        for p in self.parts:
+            p.bone = back(p.bone)
+        self.bones = {n: (tuple(R @ np.array(at, float)), up) for n, (at, up) in self.bones.items()}
+        self.box = (V @ R.T).min(0), (V @ R.T).max(0)
+        self.turned = True
+        super()._write(V @ R.T, T, N @ R.T, UV, who)
+
+    def poses(self, seconds, fn, after=None):
+        if not getattr(self, "turned", False):
+            return super().poses(seconds, fn, after)
+        R = Matrix.Rotation(-math.pi / 2, 3, "Z")
+        out = super().poses(seconds, fn, after)      # clips of houses only turn and move bones: they carry over
+        for p in out:
+            p.r = {b: R @ r @ R.transposed() for b, r in p.r.items()}
+            p.p = {b: R @ x for b, x in p.p.items()}
+            p.s = {b: (s[1], s[0], s[2]) for b, s in p.s.items()}
+        return out

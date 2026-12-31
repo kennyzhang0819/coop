@@ -16,7 +16,7 @@ func _init() -> void:
 	var scene: Node = load("res://scenes/art_map.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
-	for c in scene.get_children(): # the crowd it comes with
+	for c in scene.find_children("*", "Node3D", true, false): # the crowd it comes with
 		if c.has_method("_dress"):
 			c.visible = false
 	Hd.has(name)
