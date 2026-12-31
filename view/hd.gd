@@ -6,6 +6,7 @@ const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 static var DIR := "res://art3d/units_hd/"
 static var facts := {} # name -> what its .json says
 static var _models := {}
+static var _looks := {} # name -> [names]
 static var _maps := {}
 static var _paints := {}
 
@@ -31,6 +32,13 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		m.set_surface_override_material(0, mat) # not material_override: that is what cloaks and stasis put over it
 	return node
+
+
+## Some come in several looks: <name>, <name>_2, <name>_3. Which one the n-th of them has.
+static func pick(name: String, n: int) -> String:
+	if not _looks.has(name):
+		_looks[name] = [name, name + "_2", name + "_3"].filter(has)
+	return _looks[name][n % _looks[name].size()]
 
 
 ## As it is in its file, without levels of detail and paint.
