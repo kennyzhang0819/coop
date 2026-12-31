@@ -1,6 +1,6 @@
 extends RefCounted
 ## Dresses a map in the detailed look. Reads data/land/<map>.json, the plan, and data/land/themes/<theme>.json.
-##   var d := Dresser.new(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
+##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
 ## See docs/art-maps.md.
 
 const Ground := preload("res://view/ground.gd")
@@ -18,7 +18,7 @@ var ground: Ground
 var solid: Ground # without what bridges
 var land: Land
 var builder: Builder
-var air: Air
+var air: Node3D # an Air, or what a theme's own dresser has instead
 var materials: Array[ShaderMaterial] = []
 var took := {} # ms a step
 
@@ -35,6 +35,12 @@ static func read(path: String) -> Dictionary:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	assert(d is Dictionary, "cannot be read: " + path)
 	return d
+
+
+## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
+static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
+	var own: String = read(DIR + "themes/%s.json" % read(DIR + name + ".json").theme).get("dresser", "res://view/hd/dresser.gd")
+	return (load(own) as GDScript).new(m, name, old, say)
 
 
 ## `say(what, share done)` is told how far it is, for a loading picture.
