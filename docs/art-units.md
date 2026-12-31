@@ -31,7 +31,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 **Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
 
-**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. It is read as the shot goes off, before any recoil. `fades=[from, to]` on a death: colour and light go out of the body between those seconds (`life` in the shader). At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
 
 **In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
 
@@ -41,7 +41,8 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 1. **Clay** (`soft.py`): `Soft(blend)`, then `tube(path, radii, bones)` for limbs and trunks and `egg(at, radii, bone)` for muscles, skulls and bellies; `cut=True` takes away. They melt together, and the weights at the joints with them. `blend` is how far apart they begin to: 0.09 for a belly, 0.02 for a jaw that must stay apart.
 2. **Sculpting**: `part(skin, tris, sculpt=fn)`, with `fn(p, n)` a height a point from `crease` and `ridge` along paths, `swell`, `wrinkles` (say `where`), `lumps`. A few long forms that lead the eye; folds only where skin folds.
-   Cloth and crusts lie on clay with `Soft.drape(skin, over, region, tris, folds=fn)`: the body's skin lifted a little, only where `region(p)` is below 0. `bell(rings)` under it makes a hem hang free. The Archer's mantle is made so, the way the Brute's rag is; it follows the shoulders instead of being laid round them. `snap(points)` finds places on the skin for stitches and studs.
+   Cloth and crusts lie on clay with `Soft.drape(skin, over, region, tris, folds=fn)`: the body's skin lifted a little, only where `region(p)` is below 0. `bell(rings)` under it makes a hem hang free. The Archer's hood and mantle (one piece), the Mechanic's apron, scarf and cap are made so, the way the Brute's rag is. `snap(points)` finds places on the skin for stitches and studs, `hit(points, way)` where a line from outside meets it.
+   Plates sit in a body with `Soft.fit(plate(...), out, up, at, rx, lift=)`: the flat plate is beaten onto the clay and keeps its outline, its thickness and its clean edges. So a man is made: one body of clay (`suit()` in `archer.py`, `clothes()` in `mechanic.py`, `suit()` in `sapper.py`), plates beaten onto it, cloth draped over both. Few, large folds: twelve small ones look like bark.
 3. **Skin**: one or more of the stuffs below, mixed by any rule with `lay(a(c), b(c), where)`; `c.P` and `c.N` are each texel's place and normal, `c.noise` and `c.streak` (along the grain) its noise.
 4. **What grows on it**: `scatter` strews places, `coat` lays copies of a tuft on them along the grain. Copies cost triangles but no texture. `seat(part, near)` finds the skin under an eye, ear or horn: without it they end up inside.
 5. **Clips**: `stride_foot` gives a foot that does not slide, `reach` puts it there, `turn` and `move` the rest, `hang` lets tails, ears and cloth trail by themselves.
@@ -170,17 +171,19 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 
 | Unit | Triangles | Clips beside the four | Shots |
 | --- | --- | --- | --- |
-| Archer | 9.8k | `death2` | `tip`, 0.14 s |
-| Sapper | 8.3k | `death2` | `tip`, 0.17 s |
-| Howitzer | 18.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Archer | 12.1k | `death2` | `tip`, 0.14 s |
+| Sapper | 10.1k | `death2` | `tip`, 0.17 s |
+| Howitzer | 15.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
-| Mechanic | 8.3k | `death2`, `work` | hits at 0.2 s |
+| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
 - HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
 - A landed form may have a death of its own: `s_death`.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
+
+**The second pass** ([old beside new](images/art-units/humans-second.jpg), [on the three maps, old above new](images/art-units/humans-maps.jpg)): bodies of clay and draped cloth for Archer and Mechanic; the Sapper's joints, neck and gauntlets; steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) a good deal darker and warmer for all, because pale blue steel outshone the owner's colour; the Howitzer's skirts, legs, exhausts and roof run together into fewer, larger shapes.
 
 ## How near is it?
 
