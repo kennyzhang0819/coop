@@ -28,3 +28,26 @@ func data() -> void:
 		var i := FxHd._picture(n)
 		ok(i.get_width() == 1024 and i.get_height() == 1024, "film " + n)
 	ok(FxHd._picture("marks").get_size() == FxHd._picture("marks_n").get_size(), "marks and their relief")
+
+
+## Who has three deaths dies the one that fits what killed him.
+func kinds() -> void:
+	super()
+	w.sees.fill(255)
+	for a: Array in [["howitzer", "blast"], ["sun_reed", "burn"], ["archer", "pierce"]]:
+		var u := put(a[0], 0, Vector2(-2.5, 0))
+		var t := put("brute", 2, Vector2(2.5, 0))
+		t.hp = 1.0
+		t.buffs.clear()
+		tick(1)
+		u.face = 0.0
+		w.fire(u, 0, t)
+		var how := ""
+		for i in 30:
+			w.step()
+			board.fx.take(w)
+			how = board.units.how.get(t.id, how)
+			board.units.show_all(w, 1.0, true, 0.05)
+			board.fx.show_all(w, 1.0, true, 0.05)
+		ok(t.hp <= 0.0 and how == a[1], "a Brute killed by %s dies of it (%s)" % [a[0], how])
+		clear()
