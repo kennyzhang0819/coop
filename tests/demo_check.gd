@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/demo_check.gd [-- part=styles|scenes|tools|maps|measure]
+## godot --headless --path . -s tests/demo_check.gd [-- part=styles|scenes|tools|maps|measure]   All side by side: sh tests/demo.sh
 ## The showcase with real mouse and key events: styles are switched in one battle, every scene runs, units are placed,
 ## time and camera obey, and a look that is missing never stops it.
 
@@ -28,9 +28,30 @@ func _init() -> void:
 		if a.begins_with("part="):
 			parts = {a.substr(5): parts[a.substr(5)]}
 	for p: String in parts:
+		await fresh()
 		await parts[p].call()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+## As the demo opens, whatever the part before left behind.
+func fresh() -> void:
+	board.set_bare(false)
+	board.play.hud.menu.open(false)
+	panel.units_open = false
+	board.set_speed(1.0)
+	board.placing = {}
+	stage.scene = "battle"
+	stage.place = "Open ground"
+	stage.one = "humans"
+	stage.two = "blight"
+	stage.many = 60
+	stage.endless = true
+	stage.shooter = "archer"
+	stage.target = "brute"
+	board.style = "hd"
+	board.open(board.maps()[0])
+	await frames()
 
 
 # --- hands ---
@@ -173,6 +194,11 @@ func scenes() -> void:
 						killed[o.k] = true
 			var kinds: Array = Roster.KINDS[f]
 			var fired: int = stage._pairs.filter(func(o: Dictionary) -> bool: return board.world.unit(o.u) != null and board.world.unit(o.u).fire_tick > 0).size()
+			if f == "beasts":
+				var stands: RefCounted = board.world.unit(stage._stands[0])
+				var face: float = stands.face
+				await run(3)
+				ok(absf(angle_difference(face, stands.face)) > 1.0, "who stands turns round slowly")
 			ok(stage._pairs.size() == kinds.size() and fired == kinds.size() and killed.size() == kinds.size(), "%s: %s on parade, %d of %d shoot, %d die" % [s, f, fired, kinds.size(), killed.size()])
 		stage.one = "humans"
 	await press("scene_range")

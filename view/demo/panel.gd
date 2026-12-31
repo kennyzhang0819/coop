@@ -127,7 +127,7 @@ func _rows() -> Array:
 			if st.scene == "march":
 				row.call("", [["follow", "Follow", func() -> void: b.follow = not b.follow; b._followed = Vector2.INF, b.follow]])
 			elif st.scene == "parade":
-				row.call("", [["near", "Near", func() -> void: b.view_at(st.mid, 9.0), false], ["game", "Game", func() -> void: b.view_at(st.mid, 17.0), false], ["whole", "All", b.show_scene, false]])
+				row.call("", [["near", "Near", func() -> void: b.view_at(st.mid, 9.0), false], ["game", "Game", func() -> void: b.view_at(st.mid, 17.0), false], ["whole", "All", b.show_scene, false], ["turning", "Turn", func() -> void: st.turning = not st.turning, st.turning]])
 		"range":
 			row.call("Shoots", _turner("shooter", name.call(st.shooter), Roster.all(), st.shooter, func(k: String) -> void: st.shooter = k; b.restart()))
 			row.call("At", _turner("target", name.call(st.target), Roster.all(), st.target, func(k: String) -> void: st.target = k; b.restart()))
