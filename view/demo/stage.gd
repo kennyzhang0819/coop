@@ -161,7 +161,7 @@ func view() -> Array:
 		"march":
 			return [_middle(column), 17.0]
 		"parade":
-			return [mid + Vector2(0.5, -0.3), maxf(17.0, (ROW * Roster.KINDS[one].size() + 4.0) * 0.85)]
+			return [mid + Vector2(0.5, -0.3), maxf(17.0, (_deep(_in_order()) + 7.0) * 0.85)]
 		"range":
 			return [mid, 13.0]
 	return [mid, 17.0 if many <= 60 else 21.0]
@@ -335,16 +335,30 @@ func _apart(u: RefCounted, t: RefCounted, most: float) -> float:
 	return u.r + t.r + clampf(far * 0.9, 0.05, most)
 
 
+## Flyers first: they rise over the row behind.
+func _in_order() -> Array:
+	var kinds: Array = Roster.KINDS[one]
+	return kinds.filter(func(k: String) -> bool: return Defs.UNITS[k].air) + kinds.filter(func(k: String) -> bool: return not Defs.UNITS[k].air)
+
+
+## Cells to the row behind: who is tall would hide it.
+func _gap(k: String) -> float:
+	return ROW + (2.2 if Defs.UNITS[k].get("tall", false) or Defs.UNITS[k].r >= 1.5 else 0.0)
+
+
+func _deep(kinds: Array) -> float:
+	return kinds.slice(1).reduce(func(a: float, k: String) -> float: return a + _gap(k), 0.0)
+
+
 func _parade() -> void:
-	var kinds: Array = Roster.KINDS[one].duplicate()
-	kinds.sort_custom(func(a: String, b: String) -> bool: return Defs.UNITS[a].air and not Defs.UNITS[b].air) # flyers rise over the row behind
+	var kinds := _in_order()
 	var side := 2 if one == "blight" else 0
-	var top := mid.y - (kinds.size() - 1) * ROW / 2.0
+	var y := mid.y - _deep(kinds) / 2.0
 	for c: String in COLUMNS:
-		labels.append({"p": Vector2(mid.x + COLUMNS[c], top - 2.3), "text": c, "way": 0, "head": true})
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3), "text": c, "way": 0, "head": true})
 	for i in kinds.size():
 		var k: String = kinds[i]
-		var y := top + i * ROW
+		y += _gap(k) if i > 0 else 0.0
 		labels.append({"p": Vector2(mid.x + COLUMNS.Idle, y + 1.35), "text": Roster.name_of(k, Defs), "way": 0, "head": false})
 		var still := world.spawn(k, side, Vector2(mid.x + COLUMNS.Idle, y))
 		calm(still)
