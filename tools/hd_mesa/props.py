@@ -20,10 +20,10 @@ kit.MATERIALS.update({
     "plank_dark": ("#59443a", "#42332d", 0.0, 0.86, "#8e745c", 0.6, 0.0, 0.8, 0),
     "clay_pot": ("#99563a", "#7a4230", 0.0, 0.8, "#c98c66", 0.7, 0.0, 0.8, 0),
     "pot_band": ("#43342f", "#352a28", 0.0, 0.8, "#866553", 0.6, 0.0, 0.7, 0),
-    "red_cloth": ("#8a3a2e", "#6a2d28", 0.0, 0.92, "#b06a52", 0.5, 0.0, 0.6, 0),
-    "ochre_cloth": ("#a97c42", "#875f36", 0.0, 0.92, "#cfab76", 0.5, 0.0, 0.6, 0),
-    "white_cloth": ("#ac9a80", "#8d7c66", 0.0, 0.92, "#cbbb9f", 0.4, 0.0, 0.6, 0),
-    "indigo": ("#4a4a5c", "#3a3a4a", 0.0, 0.92, "#7c7a86", 0.5, 0.0, 0.6, 0),
+    "red_cloth": ("#8a3a2e", "#6a2d28", 0.0, 0.92, "#b06a52", 0.5, 0.0, 0.6, 0.5),
+    "ochre_cloth": ("#a97c42", "#875f36", 0.0, 0.92, "#cfab76", 0.5, 0.0, 0.6, 0.5),
+    "white_cloth": ("#ac9a80", "#8d7c66", 0.0, 0.92, "#cbbb9f", 0.4, 0.0, 0.6, 0.5),
+    "indigo": ("#4a4a5c", "#3a3a4a", 0.0, 0.92, "#7c7a86", 0.5, 0.0, 0.6, 0.5),
     "rope": ("#8e7450", "#6d583e", 0.0, 0.9, "#b89d74", 0.5, 0.0, 0.7, 0),
     "cactus": ("#5b6b48", "#46563c", 0.0, 0.75, "#9a9f70", 0.9, 0.0, 0.8, 0),
     "agave": ("#6f7d62", "#56664f", 0.0, 0.75, "#a9ad84", 0.8, 0.0, 0.7, 0),
@@ -44,7 +44,7 @@ def paint(mat, spec, what, image):
     if what == "normal":
         s = k.n("BsdfDiffuse")
         u = k.n("Bump")
-        u.inputs["Strength"].default_value = 0.0 if glow else 0.25
+        u.inputs["Strength"].default_value = 0.0 if glow == 1 else 0.25
         u.inputs["Distance"].default_value = 0.03
         k.put(k.noise(6.0, 4), u.inputs["Height"])
         v = k.n("Bevel", samples=8)
@@ -63,7 +63,7 @@ def paint(mat, spec, what, image):
             c = k.mix(c, lin(worn), edge)
             up = k.n("SeparateXYZ")
             k.put(k.n("NewGeometry").outputs["Normal"], up.inputs[0])
-            if not glow:
+            if glow < 1:  # 0.5 marks cloth, which moves
                 shade = k.math("MULTIPLY", k.range(near, 0.0, 0.95, 1 - dirt * 0.8, 1.0), k.range(far, 0.0, 0.9, 1 - dirt * 0.55, 1.0))
                 shade = k.math("MULTIPLY", shade, k.range(up.outputs[2], -0.6, 0.9, 0.66, 1.0))
                 g = k.n("CombineColor")

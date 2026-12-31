@@ -8,7 +8,7 @@ import sculpt as S
 from sculpt import bed_colour, box, capsule, carve, fbm, jut, noise, smax, smin, step
 
 
-def cliff(name, seed, w, h, tris, deep=2.4, lean=0.10, zero=0.0, foot=-0.35, steps=0.62, under=0.35):
+def cliff(name, seed, w, h, tris, deep=2.9, lean=0.06, zero=0.0, foot=-0.35, steps=0.62, under=0.35, fine=None):
     """Ledges step back as they rise, so that a camera from above sees their tops. `zero`: the height its beds are read at."""
     r = np.random.default_rng(seed)
     backs = np.cumsum(r.uniform(0.0, 1.0, len(S.BEDS)) * (np.array([b[2] for b in S.BEDS]) < 0.3) * steps)
@@ -16,16 +16,18 @@ def cliff(name, seed, w, h, tris, deep=2.4, lean=0.10, zero=0.0, foot=-0.35, ste
     def field(x, y, z):
         k, _, _, _ = S.bed_of(x, y, z + zero)
         k0 = int(np.searchsorted(S._LOW, zero) - 1)
-        face = np.maximum(0, backs[k] - backs[max(k0, 0)]) + lean * np.maximum(z, 0)
+        k1 = int(np.searchsorted(S._LOW, zero + h) - 1)
+        whole = max(backs[max(k1, 0)] - backs[max(k0, 0)], 1e-3)  # never so far back that a thin fin is left on top
+        face = np.clip((backs[k] - backs[max(k0, 0)]) / whole, 0, 1) * min(steps * h * 0.45, 1.0) + lean * np.maximum(z, 0)
         face = face + (fbm(x + seed * 9, 0 * y, z * 0.12, 0.55, 70 + seed) - 0.5) * 1.1
         face = face + 0.75 * (np.abs(x) / (w / 2 + 0.25)) ** 6 + under * step(0.75, 0.1, z - foot * 0.2)
         d = face - y
-        top = z - h - (fbm(x + seed, y, 0, 0.9, 80 + seed) - 0.5) * 0.35 + 0.05 * y
+        top = z - h - (fbm(x + seed, y, 0, 0.9, 80 + seed) - 0.5) * 0.35 + 0.34 * np.maximum(y - 0.7, 0)
         return smax(d * 0.9 - jut(x, y, z + zero, seed), top, 0.10) + 0 * box(x, y, z, 0, 0, 0, 1, 1, 1)
 
     def colour(p, n):
         return bed_colour(p + np.array([0, 0, zero]), n, seed)
-    return carve(name, field, (-w / 2 - 0.3, -1.0, foot), (w / 2 + 0.3, deep, h + 0.5), colour, tris, ("back", "foot"))
+    return carve(name, field, (-w / 2 - 0.3, -1.0, foot), (w / 2 + 0.3, deep, h + 0.5), colour, tris, ("back", "foot"), fine)
 
 
 def ledge(name, seed, tris, w=3.7, broken=0.0):
@@ -109,7 +111,7 @@ def butte(name, seed, rx, ry, h, tris):
 
 def chasm(name, seed, tris, w=3.8, h=11.0):
     """A canyon's wall, hung from z = 0 down."""
-    return _hung(cliff(name, seed, w, h, tris, deep=2.2, lean=0.03, zero=-h, foot=0.0, steps=0.10, under=0.0), h)
+    return _hung(cliff(name, seed, w, h, tris, deep=2.2, lean=0.03, zero=-h, foot=0.0, steps=0.10, under=0.0, fine=0.045), h)
 
 
 def _hung(pair, h):
@@ -120,13 +122,13 @@ def _hung(pair, h):
 
 SETS = {
     "mesa_cliffs": lambda: [
-        cliff("cliff_a", 1, 3.6, 3.0, 1000), cliff("cliff_b", 2, 3.6, 3.6, 1100), cliff("cliff_c", 3, 3.8, 2.3, 900), cliff("cliff_d", 4, 3.4, 4.3, 1200), cliff("cliff_e", 5, 4.2, 3.2, 1100),
-        cliff("cliff_tall_a", 6, 4.8, 6.0, 1700, 3.0), cliff("cliff_tall_b", 7, 4.6, 7.2, 1800, 3.0),
-        chasm("chasm_a", 8, 1500), chasm("chasm_b", 9, 1500), chasm("chasm_c", 10, 1500)],
+        cliff("cliff_a", 1, 3.6, 3.0, 640), cliff("cliff_b", 2, 3.6, 3.6, 700), cliff("cliff_c", 3, 3.8, 2.3, 560), cliff("cliff_d", 4, 3.4, 4.3, 780), cliff("cliff_e", 5, 4.2, 3.2, 700),
+        cliff("cliff_tall_a", 6, 4.8, 6.0, 1150, 3.3), cliff("cliff_tall_b", 7, 4.6, 7.2, 1250, 3.3),
+        chasm("chasm_a", 8, 950), chasm("chasm_b", 9, 950), chasm("chasm_c", 10, 950)],
     "mesa_ledges": lambda: [ledge("ledge_a", 1, 700), ledge("ledge_b", 2, 700), ledge("ledge_c", 3, 700, broken=0.3), ledge("ledge_d", 4, 700), ledge("ledge_e", 5, 700, broken=0.35), ledge("ledge_short", 6, 360, 1.7),
         loose("knuckle_a", 31, 1.0, 420, 1.5), loose("knuckle_b", 32, 1.0, 420, 1.35, 2)],
     "mesa_stones": lambda: [
-        loose("boulder_a", 11, 1.0, 420, 0.75), loose("boulder_b", 12, 1.0, 460, 0.9, 2), loose("boulder_c", 13, 1.0, 380, 0.55), loose("boulder_d", 14, 1.0, 480, 0.7, 3), loose("slab_a", 15, 1.2, 380, 0.32), loose("slab_b", 16, 1.2, 420, 0.36, 2),
+        loose("boulder_a", 11, 1.0, 252, 0.75), loose("boulder_b", 12, 1.0, 276, 0.9, 2), loose("boulder_c", 13, 1.0, 228, 0.55), loose("boulder_d", 14, 1.0, 288, 0.7, 3), loose("slab_a", 15, 1.2, 300, 0.46), loose("slab_b", 16, 1.2, 340, 0.5, 2),
         hoodoo("hoodoo_a", 1, 4.6, 0.62, 1000), hoodoo("hoodoo_b", 2, 3.4, 0.52, 850), hoodoo("hoodoo_c", 3, 5.8, 0.8, 1200, 0.8),
         arch("arch_a", 4, 5.0, 3.9, 0.62, 1900), arch("arch_b", 5, 7.6, 5.4, 0.85, 2400), butte("butte_a", 6, 3.2, 2.6, 5.4, 2200), butte("butte_b", 7, 2.3, 2.6, 4.0, 1700)],
 }

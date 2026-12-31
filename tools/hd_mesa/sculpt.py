@@ -9,6 +9,8 @@ import bpy  # before bmesh, which it brings
 import bmesh
 import numpy as np
 from scipy import ndimage as nd
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from skimage import measure
 
@@ -85,7 +87,7 @@ def mix(a, b, t):
 
 # --- the beds, the same at one height in every piece, so that neighbours carry on each other's lines ---
 
-TONES = ["#8d5540", "#a97a58", "#774638", "#bb9670", "#915e45", "#694540", "#a27050", "#815444"]
+TONES = ["#8a5846", "#a67e61", "#73493d", "#b89a79", "#8f644e", "#65474a", "#9d7359", "#7d574a"]
 
 
 def _beds():
@@ -155,36 +157,30 @@ def carve(name, field, low, high, colour, tris, cut=(), step_=None):
         s = step_ * 1.7
     n = [int(np.ceil((b - a) / s)) + 1 for a, b in zip(low, high)]
     ax = [np.linspace(a, a + s * (k - 1), k, dtype=np.float32) for a, k in zip(low, n)]
-    x, y, z = np.meshgrid(*ax, indexing="ij")
-    d = field(x, y, z).astype(np.float32)
+    wide = [np.append(a[::4], a[-1] + s * 4) for a in ax]  # first roughly, then finely where the surface may be
+    d = field(*np.meshgrid(*wide, indexing="ij")).astype(np.float32)
+    for i in range(3):
+        at = np.arange(n[i]) / 4
+        k = np.minimum(at.astype(int), d.shape[i] - 2)
+        t = (at - k).astype(np.float32).reshape([-1 if j == i else 1 for j in range(3)])
+        d = np.take(d, k, i) * (1 - t) + np.take(d, k + 1, i) * t
+    near = np.nonzero(np.abs(d) < s * 7 + 0.06)
+    d[near] = field(*(a[i] for a, i in zip(ax, near)))
     v, f, _, _ = measure.marching_cubes(d, 0.0, spacing=(s, s, s))
     v = v + np.array(low)
+    _, part = connected_components(coo_matrix((np.ones(len(f)), (f[:, 0], f[:, 1])), (len(v), len(v))) + coo_matrix((np.ones(len(f)), (f[:, 1], f[:, 2])), (len(v), len(v))), False)
+    size = np.bincount(part)
+    keep = size[part] >= size.max() * 0.02  # crumbs go
+    f = f[keep[f[:, 0]]]
+    v, f = v[keep], (np.cumsum(keep) - 1)[f]
     me = bpy.data.meshes.new(name + "_high")
-    me.from_pydata(v.tolist(), [], f.tolist())
+    me.vertices.add(len(v))
+    me.vertices.foreach_set("co", v.astype(np.float32).ravel())
+    me.loops.add(len(f) * 3)
+    me.loops.foreach_set("vertex_index", f.astype(np.int32).ravel())
+    me.polygons.add(len(f))
+    me.polygons.foreach_set("loop_start", np.arange(0, len(f) * 3, 3, dtype=np.int32))
     me.update()
-    b = bmesh.new()
-    b.from_mesh(me)
-    b.verts.ensure_lookup_table()
-    parts, seen = [], set()  # crumbs go
-    for q in b.verts:
-        if q.index in seen:
-            continue
-        todo, part = [q], []
-        seen.add(q.index)
-        while todo:
-            a = todo.pop()
-            part.append(a)
-            for e in a.link_edges:
-                o = e.other_vert(a)
-                if o.index not in seen:
-                    seen.add(o.index)
-                    todo.append(o)
-        parts.append(part)
-    most = max(len(p) for p in parts)
-    bmesh.ops.delete(b, geom=[a for p in parts if len(p) < most * 0.02 for a in p], context="VERTS")
-    b.normal_update()
-    b.to_mesh(me)
-    b.free()
     ob = bpy.data.objects.new(name + "_high", me)
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.objects.active = ob

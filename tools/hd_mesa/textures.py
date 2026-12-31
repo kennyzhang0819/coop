@@ -28,10 +28,10 @@ def pan():  # wind-swept hard sand: most of what one walks on
     big, mid = t.noise(2, 7, 1.2), t.noise(6, 30, 1.0)
     fine = t.noise(30, 120, 0.8)
     crust = step(0.52, 0.60, big * 0.5 + mid * 0.5)  # a thin skin, broken away in places
-    h = crust * 0.018 + mid * 0.05 + fine * 0.006
+    h = crust * 0.011 + mid * 0.05 + fine * 0.006
     s, tone = t.stones(420, 0.03, 0.17, squash=0.55, power=3.2, clear=0.03 + 0.97 * step(0.58, 0.8, t.noise(3, 10)))
     c = mix(col("#7a5c46"), col("#8a6a50"), step(0.25, 0.75, big))
-    c = mix(c, col("#94745a"), crust * 0.55)
+    c = mix(c, col("#8f7057"), crust * 0.42)
     c = shift(c, mid)
     c = c * (0.95 + 0.10 * fine)[..., None]
     on = s > 0.004
@@ -95,11 +95,11 @@ def rock():  # bared sandstone: beds cut at a slant, so they run as contours
     tones = t.r.random(64)[i.astype(int) % 64]
     _, ce, _ = t.cells(36, 0.10, 0.2)
     crack = 1 - step(0.0, 0.035, ce)
-    h = (i + step(0, 0.22, u)) * 0.055 + fine * 0.012 - crack * 0.05
-    c = mix(col("#82523c"), col("#a87b58"), tones)
+    h = (i + step(0, 0.22, u)) * 0.035 + fine * 0.010 - crack * 0.05
+    c = mix(col("#805b48"), col("#99765b"), tones)
     c = mix(c, col("#6c4438"), (tones * 5 % 1 > 0.75) * 0.5)
-    c = mix(c, col("#5a392d"), (1 - lip) * 0.45)
-    c = mix(c, col("#4a2f27"), crack * 0.6)
+    c = mix(c, col("#5a392d"), (1 - lip) * 0.28)
+    c = mix(c, col("#4a2f27"), crack * 0.45)
     c = c * (0.93 + 0.14 * fine)[..., None]
     save("rock", c, h, 0.90 + 0.05 * fine, 1.0, 0.85)
 
@@ -149,7 +149,7 @@ def court():  # the temple's floor: great flags, some cut with a sign, sand lyin
     h = step(0.004, 0.06, e) * 0.06 + k * 0.02 - crack * 0.03 + fine * 0.004 - sign * 0.018
     c = mix(col("#85705a"), col("#9d866b"), k * 0.65 + big * 0.35)
     c = mix(c, col("#86634c"), (k * 7 % 1 > 0.74) * 0.55)
-    c = mix(col("#4c3a2f"), c, step(0.0, 0.045, e) * (1 - crack * 0.6))
+    c = mix(col("#5d493b"), c, step(0.0, 0.045, e) * (1 - crack * 0.6))
     c = mix(c, col("#5f4a3b"), sign * 0.55)
     c = shift(c, t.noise(2, 12, 1.2), "#6d6560", "#a07450", 0.3)
     c = c * (0.95 + 0.10 * fine)[..., None]
@@ -189,8 +189,8 @@ def red():  # iron-red earth, crumbly, with roots of dry scrub
     clod = step(0.5, 0.75, mid)
     h = big * 0.06 + clod * 0.03 + fine * 0.007
     s, tone = t.stones(500, 0.03, 0.2, squash=0.6, power=3, clear=0.05 + 0.95 * step(0.55, 0.8, t.noise(3, 12)))
-    c = mix(col("#6b4335"), col("#7f523e"), step(0.2, 0.8, big))
-    c = mix(c, col("#8d6048"), clod * 0.5)
+    c = mix(col("#6c4c3e"), col("#7f5b49"), step(0.2, 0.8, big))
+    c = mix(c, col("#8b684f"), clod * 0.5)
     c = c * (0.94 + 0.12 * fine)[..., None]
     on = s > 0.004
     c = np.where(on[..., None], mix(col("#5d3c31"), col("#8f654c"), np.clip(tone, 0, 1)), c)
