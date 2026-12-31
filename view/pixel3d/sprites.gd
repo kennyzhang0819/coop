@@ -202,7 +202,7 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		var ore: bool = u.d.resource == "ore"
 		var fs: Array = Atlas.sheets["prop/ore" if ore else "prop/vent"]
 		var at := Vector3(u.pos.x, ground.height_at(u.pos), u.pos.y + (0.35 if ore else 0.7))
-		_batch.add(fs[u.id % fs.size()], at, u.id % 3 == 0, Color(0.02, 0.03, 0.08), 0.0, 0.9 if ore else 1.5, -1.0, 0.3, 0.0, 0.2)
+		_batch.add(fs[u.id % fs.size()], at, u.id % 3 == 0, Color(0.02, 0.03, 0.08), 0.0, 0.0, -1.0, 0.3, 0.0, 0.2)
 		return
 	var o: Dictionary = by_id.get(u.id, {})
 	if o.is_empty():
@@ -229,10 +229,11 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 	o.fresh = false
 	var state := 0.0
 	if u.hp < o.hp - 0.5:
-		o["ouch"] = now
+		if now - o.get("ouch", -99.0) > 12.0:
+			o["ouch"] = now
 	o.hp = u.hp
-	if now - o.get("ouch", -99.0) < 1.6:
-		state = 0.55
+	if now - o.get("ouch", -99.0) < 1.5:
+		state = 0.3 if u.r < 0.8 else 0.15
 	if u.built < 1.0:
 		state = -clampf(0.85 - u.built * 0.85, 0.01, 1.0)
 	var tint: Color = TEAMS[mini(u.owner, 3)]
@@ -244,7 +245,7 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		lift = FLY + roundf(sin(now * 0.12 + u.id) * 1.6) * T
 	elif u.lifted:
 		lift = 1.0
-	_batch.add(f, Vector3(p.x, o.y, foot.y), o.left, tint, Atlas.foot(o.sheet, u.d.pre), u.r + (100.0 if u.structure else 0.0), share if share < 0.995 else -1.0, 0.12 + u.r * 0.5, state, back, lift)
+	_batch.add(f, Vector3(p.x, o.y, foot.y), o.left, tint, Atlas.foot(o.sheet, u.d.pre), u.r + (100.0 if u.structure else (200.0 if u.air else 0.0)), share if share < 0.995 else -1.0, 0.12 + u.r * 0.5, state, back, lift)
 	if u.d.has("w") and u.stunned and _batch.n < MANY - 400:
 		_put_fx("star_s", 1, int(now / 2.0) % 5, Vector3(p.x, o.y + lift + 1.0, foot.y + 0.1))
 
@@ -351,7 +352,7 @@ func _effects(world: RefCounted, part: float, now: float) -> void:
 		if share >= 1.0 or share < 0.0:
 			_dead.remove_at(i)
 			continue
-		_batch.add(d.f, d.at, d.left, d.team, d.base, 0.0, -1.0, 0.2, 0.9 if share < 0.12 else -share, 0.0, maxf(0.0, d.air - share * d.air))
+		_batch.add(d.f, d.at, d.left, d.team, d.base, 0.0, -1.0, 0.2, 0.4 if share < 0.1 else -share, 0.0, maxf(0.0, d.air - share * d.air))
 	for i in range(_fx.size() - 1, -1, -1):
 		var f: Dictionary = _fx[i]
 		var k := int((now - f.t) / f.v)

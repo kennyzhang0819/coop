@@ -20,6 +20,8 @@ const KINDS := { # what stands where: [name, share, room in metres]
 		"small": [["drytuft", 0.035]], "rim": [["redrock", 0.35], ["drytuft", 0.3], ["cactus", 0.03]]},
 }
 
+const LEAFY := ["conifer", "tuft", "drytuft", "scrub", "reeds"] # sway in the wind
+
 var ground: Ground
 var node := Node3D.new()
 var materials: Array[ShaderMaterial] = []
@@ -152,6 +154,14 @@ func _corners(x: int, y: int) -> PackedFloat32Array:
 	return PackedFloat32Array([a[i], a[i + 1], a[i + ground.w], a[i + ground.w + 1]])
 
 
+func _slope(i: int) -> Vector3:
+	var a := ground.walk
+	var g := ground
+	if g.open[i - 2] > 0.0 or g.open[i + 2] > 0.0 or g.open[i - 2 * g.w] > 0.0 or g.open[i + 2 * g.w] > 0.0:
+		return Vector3(0, 1, 0)
+	return Vector3(a[i - 2] - a[i + 2], 4.0 * S, a[i - 2 * g.w] - a[i + 2 * g.w]).normalized()
+
+
 func _chunk(cx: int, cy: int) -> void:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
@@ -184,8 +194,14 @@ func _chunk(cx: int, cy: int) -> void:
 					x += 1
 			var a := _corners(from, y)
 			var x1 := x * S - Ground.PAD
-			var up := Vector3(a[0] - a[1], S, a[0] - a[2]).normalized()
-			add.call([Vector3(x0, a[0], z0), Vector3(x1, a[1], z0), Vector3(x1, a[3], z0 + S), Vector3(x0, a[2], z0 + S)], up, col, nil)
+			var up := Vector3.UP
+			if _flat[b] == NONE:
+				col.a = 1.0
+			var e0 := 0.004 # they overlap a little, or the dark shows between them
+			add.call([Vector3(x0 - e0, a[0], z0 - e0), Vector3(x1 + e0, a[1], z0 - e0), Vector3(x1 + e0, a[3], z0 + S + e0), Vector3(x0 - e0, a[2], z0 + S + e0)], up, col, nil)
+			if _flat[b] == NONE: # slopes are lit as one, not block by block
+				for q in 4:
+					n[n.size() - 4 + q] = _slope(from + [0, 1, 1, 0][q] + (y + [0, 0, 1, 1][q]) * ground.w)
 			# where it is higher than its neighbours
 			for q in range(from, x):
 				var e := _corners(q, y)
@@ -264,7 +280,7 @@ func _props(kinds: Dictionary, map: Dictionary) -> void:
 		var key := Vector2i((p / REGION).floor())
 		if not put.has(key):
 			put[key] = Sprites.Batch.new(256)
-		put[key].add(f, Vector3(p.x, y, p.y), rng.randf() < 0.5, Color(0.03, 0.025, 0.05), 0.0, 0.0, -1.0, 0.25, 0.0, 0.0)
+		put[key].add(f, Vector3(p.x, y, p.y), rng.randf() < 0.5, Color(0.03, 0.025, 0.05), 0.0, 1.0 if kind in LEAFY else 0.0, -1.0, 0.25, 0.0, 0.0)
 		props += 1
 	var taken := {}
 	for y in range(-Ground.PAD + 1, g.size.y + Ground.PAD - 1):

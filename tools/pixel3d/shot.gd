@@ -91,7 +91,7 @@ func setup(board: Node, scene: String) -> Vector2:
 	match scene:
 		"base":
 			var i := 0
-			for k: String in ["bloomwood", "archer_range", "motor_pool", "armory", "drill_yard", "guard_tower", "great_den", "brood_pit"]:
+			for k: String in ["bloomwood", "archer_range", "motor_pool", "smelter", "drill_yard", "guard_tower", "great_den", "brood_pit"]:
 				var p := start + Vector2.from_angle(i * TAU / 8.0 + 0.3) * Vector2(9.5, 7.5)
 				w.spawn(k, 1 if k in ["great_den", "brood_pit"] else 0, p)
 				i += 1

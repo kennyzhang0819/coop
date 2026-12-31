@@ -176,22 +176,22 @@ def main():
     for name in ("trains", "nights", "bell"):
         rng = np.random.default_rng(zlib.crc32(name.encode()))
         if name == "trains":  # rust earth, basalt, freight yards
-            sheet = [Tile(rng, "2c1c22 4a2d2a 63402f 7b5238 976a48").grain(0.05, 0.9).stones(26, 1.6, 3.2, 0.2).done(),
-                Tile(rng, "2a232c 453b43 5f525a 7a6a6c 9b8a84").grain(0.05, 0.9).cracks(30).stones(16, 1.5, 3).done(),
+            sheet = [Tile(rng, "2c1c22 4a2d2a 63402f 7b5238 976a48", 1.9, 0.45).grain(0.05, 0.9).stones(26, 1.6, 3.2, 0.2).done(),
+                Tile(rng, "2f2832 4d434b 6b5e64 877779 a99891", 1.9, 0.5).grain(0.05, 0.9).cracks(30).stones(16, 1.5, 3).done(),
                 Tile(rng, "231c24 362d35 493e45 5d5056 776668").grain(0.12, 0.9).stones(70, 1.1, 2.4, 0.2).done(),
                 slabs(rng, "221f2a 3d3b48 545361 6d6c78 8d8b92", 16, True),
                 Tile(rng, "1e1a26 332e3e 484355 5f596c 827b8a", 2.4, 0.8).cracks(22, 1.1).grain(0.03, 0.8).done(),
                 columns(rng, "15121d 262233 3b364b 554f66 756e84 9c94a3")]
         elif name == "nights":  # wet meadow, stone, moor
-            sheet = [Tile(rng, "12262a 1c3a34 2a503c 3d6a44 5c8a50").grain(0.03, 0.8).blades(120).done(),
-                Tile(rng, "1a2c30 2a453f 3d5e4a 567a56 7c9c66").grain(0.03, 0.8).blades(80).stones(12, 1.4, 2.6).done(),
+            sheet = [Tile(rng, "12262a 1c3a34 2a503c 3d6a44 5c8a50", 1.9, 0.5).grain(0.03, 0.8).blades(120).done(),
+                Tile(rng, "1a2c30 2a453f 41634c 5d825a 84a56b", 2.0, 0.5).grain(0.03, 0.8).blades(80).stones(12, 1.4, 2.6).done(),
                 Tile(rng, "1f2226 30343a 444a4c 5a605c 787c70").grain(0.08, 0.9).stones(44, 1.3, 2.9, 0.2).done(),
                 slabs(rng, "18222c 2e3d49 445663 5e727c 869898", 16, True),
                 Tile(rng, "12222a 1d3839 2b4f47 3f6a55 648a68", 2.0, 0.9).grain(0.03, 0.8).blades(60).cracks(14, 0.8).done(),
                 boulders(rng, "0d161f 192a35 2b414c 446068 658386 94aca4")]
         else:  # red desert, beds of sandstone
-            sheet = [Tile(rng, "4a2120 7a3a28 9c5433 b97243 d59a5e", 2.2, 0.8).grain(0.04, 0.8).stones(18, 1.2, 2.4, 0.4).done(),
-                Tile(rng, "50282a 824634 a7653f c78a53 e2b578", 2.3, 0.8).grain(0.03, 0.8).cracks(26).done(),
+            sheet = [Tile(rng, "4a2424 74402f 95583c b1744c cf9c68", 2.4, 0.45).grain(0.04, 0.8).stones(18, 1.2, 2.4, 0.4).done(),
+                Tile(rng, "50282a 824634 a7653f c78a53 e2b578", 2.5, 0.5).grain(0.03, 0.8).cracks(26).done(),
                 Tile(rng, "3c1c22 652f2a 834533 a0603f bd8452", 1.9, 0.9).grain(0.08, 0.9).cracks(44, 1.0).stones(20, 1.2, 2.4).done(),
                 slabs(rng, "3e2530 6d4840 92684f b48a64 d5b286", 16, True),
                 Tile(rng, "3b1a20 662c28 8b4432 ad6340 d08d58", 2.4, 0.8).cracks(20, 1.1).grain(0.03, 0.8).done(),

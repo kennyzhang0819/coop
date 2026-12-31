@@ -11,9 +11,12 @@ varying vec2 p;
 varying flat vec3 mid; // middle, radius
 varying flat vec4 team;
 varying flat float house;
+varying flat float fly;
 
 void vertex() {
 	float r = MODEL_MATRIX[2].x;
+	fly = step(150.0, r);
+	r -= fly * 200.0;
 	house = step(50.0, r); // buildings stand on a square, with their owner's colour at its corners
 	r -= house * 100.0;
 	mid = vec3(MODEL_MATRIX[3].x, MODEL_MATRIX[3].z - INSTANCE_CUSTOM.w, r);
@@ -36,8 +39,14 @@ void fragment() {
 		r *= 0.96;
 	}
 	float shade = d < r * 0.72 ? 0.5 : (d < r * 1.02 ? 0.3 : 0.0);
+	if (fly > 0.5) { // a flyer only its shadow, with a spot of colour in the middle
+		shade = d < r * 0.8 ? 0.62 : 0.0;
+	}
 	vec3 c = vec3(0.015, 0.01, 0.03);
 	float on = step(abs(d - r - 0.05), T * 0.8) * ring;
+	if (fly > 0.5) {
+		on = step(abs(d - r * 0.3), T * 0.8) * ring;
+	}
 	if (house > 0.5) {
 		on = step(abs(d - r - 0.05), T * 1.3) * step(r * 0.72, min(a.x, a.y)) * ring;
 	}

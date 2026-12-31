@@ -7,8 +7,8 @@ const Sprites := preload("res://view/pixel3d/sprites.gd")
 const PixelCam := preload("res://view/pixel3d/camera.gd")
 const Cells := preload("res://view/pixel3d/cells.gd")
 const MOODS := { # the light of look A
-	"trains": {"sun": Color("ffc487"), "power": 1.25, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("5a5f9e"), "ambient_power": 0.75, "warm": Vector3(1.05, 1.0, 0.96)},
-	"nights": {"sun": Color("b9d4ff"), "power": 1.1, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("3f6f94"), "ambient_power": 0.75, "warm": Vector3(0.97, 1.0, 1.04)},
+	"trains": {"sun": Color("ffc487"), "power": 1.5, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("5a5f9e"), "ambient_power": 0.75, "warm": Vector3(1.05, 1.0, 0.96)},
+	"nights": {"sun": Color("b9d4ff"), "power": 1.55, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85, "warm": Vector3(0.97, 1.0, 1.04)},
 	"bell": {"sun": Color("ffe0a6"), "power": 1.15, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7566a4"), "ambient_power": 0.72, "warm": Vector3(1.04, 1.0, 0.95)},
 }
 

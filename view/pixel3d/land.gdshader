@@ -26,6 +26,12 @@ vec4 take(vec2 q, float layer) {
 	return texelFetch(skin, ivec3(ivec2(mod(q, 128.0)), int(layer)), 0);
 }
 
+float soft(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(luck(i), luck(i + vec2(1, 0)), f.x), mix(luck(i + vec2(0, 1)), luck(i + vec2(1, 1)), f.x), f.y);
+}
+
 float high(vec2 p) {
 	return texelFetch(blocks, ivec2(floor((p - splat_from - 0.25) * 2.0)), 0).r;
 }
@@ -51,11 +57,15 @@ float brink(vec2 p) {
 
 vec3 top(vec2 q) {
 	vec2 p = (q + 0.5) * vec2(T, T / pix_sin);
+	float a = soft(p * 0.21), b0 = soft(p * 0.21 + 91.0);
+	float broad0 = soft(p * 0.43 + 17.0) * 0.6 + soft(p * 1.3) * 0.25 + soft(p * 4.0) * 0.15;
+	// where on the texture we are, by broad patches, so that it does not repeat
+	vec2 m = q + vec2(a > 0.5 ? 47.0 : 0.0, b0 > 0.5 ? 71.0 : 0.0) + floor(p / 23.0) * 13.0;
 	vec4 s = texture(splat, (p - splat_from) / splat_size);
-	vec4 c = take(q, kind.x > 0.5 ? 1.0 : 0.0);
+	vec4 c = take(m, kind.x > 0.5 ? 1.0 : 0.0);
 	float broad = take(floor(q / 5.0) + 31.0, 2.0).a;
 	float rubble = max(kind.y, s.a * 0.9);
-	vec4 patch_ = take(q + 40.0, 2.0);
+	vec4 patch_ = take(m + 40.0, 2.0);
 	float w = s.r + (patch_.a - c.a) * 0.35 + (broad - 0.2) * 0.9 - 0.62;
 	if (w > 0.0) {
 		c = w < 0.05 ? vec4(patch_.rgb * 0.72, 0.3) : patch_;
@@ -63,10 +73,11 @@ vec3 top(vec2 q) {
 	vec2 slab = floor(q / 16.0);
 	vec2 mid = (slab * 16.0 + 8.0) * vec2(T, T / pix_sin);
 	float paved = texture(splat, (mid - splat_from) / splat_size).g + (luck(slab) - 0.5) * 0.5;
+	c.rgb *= 0.84 + floor(broad0 * 5.0) * 0.085;
 	if (paved > 0.55 && kind.y < 0.5) {
 		c = take(q, 3.0);
 	}
-	vec4 rock = take(q, 4.0);
+	vec4 rock = take(m, 4.0);
 	w = rubble + (rock.a - 0.3) * 0.5 - 0.55;
 	if (w > 0.0) {
 		c = w < 0.06 && kind.y < 0.5 ? vec4(rock.rgb * 0.6, 0.3) : rock;
@@ -77,7 +88,7 @@ vec3 top(vec2 q) {
 			float x = mod(q.x, 17.0);
 			float bed = step(abs(z), 28.0);
 			if (abs(z) < 31.0) {
-				c.rgb = mix(c.rgb, take(q, 2.0).rgb * 0.8, 0.85);
+				c.rgb = mix(c.rgb, take(m, 2.0).rgb * 0.8, 0.85);
 			}
 			if (x < 8.0 && bed > 0.5) {
 				vec3 wood = mix(vec3(0.115, 0.052, 0.03), vec3(0.21, 0.105, 0.055), luck(vec2(floor(q.x / 17.0), 3.0)));
@@ -89,7 +100,12 @@ vec3 top(vec2 q) {
 			}
 		}
 	}
-	float b = brink(p);
+	if (kind.w > 0.5) { // ramps are steps, a line at every twelfth of their height
+		c.rgb = mix(take(q, 3.0).rgb, c.rgb, 0.25);
+		float rise = fract(at.y * 6.0);
+		c.rgb *= rise > 0.78 ? 1.55 : (rise < 0.2 ? 0.5 : 1.0);
+	}
+	float b = kind.w > 0.5 ? 0.0 : brink(p);
 	c.rgb *= b > 0.0 ? 1.0 + b * 0.75 : 1.0 + b * 0.5;
 	return c.rgb * (1.0 - floor(s.b * 4.0) / 4.0 * 0.3);
 }

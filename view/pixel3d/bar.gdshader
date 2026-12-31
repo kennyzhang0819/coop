@@ -13,8 +13,8 @@ void vertex() {
 	team = COLOR.rgb;
 	float up = MODEL_MATRIX[0].y - MODEL_MATRIX[1].y + 2.0;
 	u = vec2(VERTEX.x * (wide.x + 2.0), (1.0 - VERTEX.y) * 4.0);
-	vec3 w = MODEL_MATRIX[3].xyz + vec3((VERTEX.x - 0.5) * (wide.x + 2.0) * T, MODEL_MATRIX[1].z + (up + VERTEX.y * 4.0) * T / pix_cos, 0.0);
-	VERTEX = (VIEW_MATRIX * vec4(hp < 0.0 ? vec3(0.0, -99.0, 0.0) : w, 1.0)).xyz;
+	vec3 w = MODEL_MATRIX[3].xyz + vec3((VERTEX.x - 0.5) * (wide.x + 2.0) * T, MODEL_MATRIX[1].z, 0.0);
+	VERTEX = (VIEW_MATRIX * vec4(hp < 0.0 ? vec3(0.0, -99.0, 0.0) : w, 1.0)).xyz + vec3(0.0, (up + VERTEX.y * 4.0) * T, 0.0);
 }
 
 void fragment() {

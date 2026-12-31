@@ -27,16 +27,18 @@ void vertex() {
 	}
 	w.y += air;
 	if (sway > 0.0) {
-		w.x += round(sin(TIME * 1.4 + foot.x * 0.8 + foot.z * 0.5) * sway * h * h * 0.0006) * T;
+		w.x += round(sin(TIME * 1.4 + foot.x * 0.8 + foot.z * 0.5) * sway * MODEL_MATRIX[2].x * h * h * 0.0006) * T;
 	}
 	box = vec4(INSTANCE_CUSTOM.xy, s);
 	more = vec4(below, flip, INSTANCE_CUSTOM.z, air);
 	team = COLOR;
-	vec4 v = VIEW_MATRIX * vec4(w, 1.0);
+	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
+	vec4 v = VIEW_MATRIX * vec4(w.x, foot.y + 0.03 + air, foot.z, 1.0);
+	v.y += h * T;
 	VERTEX = v.xyz;
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	POSITION = PROJECTION_MATRIX * v;
-	vec4 near = PROJECTION_MATRIX * (v + vec4(0.0, 0.0, MODEL_MATRIX[2].z, 0.0));
+	vec4 near = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(w, 1.0) + vec4(0.0, 0.0, MODEL_MATRIX[2].z, 0.0));
 	POSITION.z = near.z / near.w * POSITION.w;
 }
 
