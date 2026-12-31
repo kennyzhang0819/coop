@@ -2,6 +2,7 @@ extends SceneTree
 ## How bodies behave in a crowd, in numbers: godot --headless --path . -s tools/crowd_bench.gd. docs/speed.md says what they mean.
 
 const World := preload("res://sim/world.gd")
+const Scenes := preload("res://tools/sim_scenes.gd")
 const Defs := preload("res://sim/defs.gd")
 const MIX: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "thornblade", "archer", "rhino"]
 const FLY: Array[String] = ["skyhawk", "dew_lens", "bat", "chopper"]
@@ -16,7 +17,8 @@ static func fresh(seed_ := 1) -> World:
 static func crowd(w: World, kinds: Array[String], n: int, at: Vector2, wide: int, gap: float, owner := 0) -> Array:
 	var out: Array = []
 	for i in n:
-		var p := at + Vector2(i % wide, i / wide) * gap
+		var step := Vector2(i % wide, i / wide) * gap
+		var p := at + Vector2(step.x, step.y * signf(Scenes.at(0, 1).y - Scenes.at(0, 0).y))
 		var k: String = kinds[i % kinds.size()]
 		out.append(w.spawn(k, owner, p if Defs.UNITS[k].air else w.near_free(p)))
 	return out
@@ -74,32 +76,32 @@ func settle(name: String, kinds: Array[String], n: int, from: Vector2, to: Vecto
 
 
 func _init() -> void:
-	settle("60 walk to a point", MIX, 60, Vector2(42, 48), Vector2(80, 55))
-	settle("200 walk to a point", MIX, 200, Vector2(36, 42), Vector2(80, 57))
-	settle("40 fly to a point", FLY, 40, Vector2(42, 48), Vector2(80, 55))
-	settle("8 archers", ["archer"], 8, Vector2(42, 48), Vector2(60, 55))
+	settle("60 walk to a point", MIX, 60, Scenes.at(42, 48), Scenes.at(80, 55))
+	settle("200 walk to a point", MIX, 200, Scenes.at(36, 42), Scenes.at(80, 57))
+	settle("40 fly to a point", FLY, 40, Scenes.at(42, 48), Scenes.at(80, 55))
+	settle("8 archers", ["archer"], 8, Scenes.at(42, 48), Scenes.at(60, 55))
 
 	var w := fresh()
-	var them := crowd(w, MIX, 120, Vector2(34, 72), 12, 1.4)
-	order(w, them, Vector2(75, 57))
-	var half := until(w, them, Vector2(75, 57), 14.0, 0.5, 60.0)
-	print("%-28s half are down after %.1f s, 95%% after %.1f s" % ["120 down the ramps", half, half + until(w, them, Vector2(75, 57), 14.0, 0.95, 60.0)])
+	var them := crowd(w, MIX, 120, Scenes.at(34, 72), 12, 1.4)
+	order(w, them, Scenes.at(75, 57))
+	var half := until(w, them, Scenes.at(75, 57), 14.0, 0.5, 60.0)
+	print("%-28s half are down after %.1f s, 95%% after %.1f s" % ["120 down the ramps", half, half + until(w, them, Scenes.at(75, 57), 14.0, 0.95, 60.0)])
 
 	w = fresh()
-	var a := crowd(w, MIX, 40, Vector2(50, 50), 5, 1.4)
-	var b := crowd(w, MIX, 40, Vector2(76, 50), 5, 1.4, 1)
-	order(w, a, Vector2(82, 55))
-	order(w, b, Vector2(50, 55))
-	print("%-28s 95%% there after %.1f s" % ["40 through 40", until(w, a + b.filter(func(_u: RefCounted) -> bool: return false), Vector2(82, 55), 8.0, 0.95, 40.0)])
+	var a := crowd(w, MIX, 40, Scenes.at(50, 50), 5, 1.4)
+	var b := crowd(w, MIX, 40, Scenes.at(76, 50), 5, 1.4, 1)
+	order(w, a, Scenes.at(82, 55))
+	order(w, b, Scenes.at(50, 55))
+	print("%-28s 95%% there after %.1f s" % ["40 through 40", until(w, a + b.filter(func(_u: RefCounted) -> bool: return false), Scenes.at(82, 55), 8.0, 0.95, 40.0)])
 
 	for kind: String in ["wolf", "thornblade"]:
 		w = fresh()
-		them = crowd(w, [kind], 24, Vector2(56, 52), 4, 1.0)
-		var foe: RefCounted = w.spawn("brute", 2, Vector2(70, 56))
+		them = crowd(w, [kind], 24, Scenes.at(56, 52), 4, 1.0)
+		var foe: RefCounted = w.spawn("brute", 2, Scenes.at(70, 56))
 		foe.hp_max = 1e6
 		foe.hp = 1e6
 		foe.buffs["stun"] = {"until": 99999, "v": 1.0}
-		order(w, them, Vector2(70, 56), "amove")
+		order(w, them, Scenes.at(70, 56), "amove")
 		until(w, them, foe.pos, 0.0, 1.0, 8.0)
 		var hits := {}
 		for i in Defs.ticks(3.0):

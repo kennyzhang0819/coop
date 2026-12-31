@@ -23,8 +23,8 @@ func _init() -> void:
 		clock.heard = func() -> void: heard[0] += 1
 		var fair := true
 		for owner in 2: # the first orders, so that there is something to do
-			a.order(owner, Vector2(66, 57), "amove")
-			b.order(owner, Vector2(66, 57), "amove")
+			a.order(owner, Scenes.at(66, 57), "amove")
+			b.order(owner, Scenes.at(66, 57), "amove")
 		for i in int(fps * 3.0):
 			ticks += clock.advance(1.0 / fps)
 			fair = fair and clock.part() >= 0.0 and clock.part() <= 1.0 and absf(ticks * 0.05 - (i + 1) / fps) < 0.051
