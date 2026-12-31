@@ -5,6 +5,9 @@ extends Node
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
 const SPOTS := {"trains": Vector2(66, 51), "nights": Vector2(62, 59), "bell": Vector2(62, 57)}
 const WAY := 11.0 # metres each army starts from the middle
+const SPAN := 1200 # frames the slowest are looked for among
+const LATE := 16.7 # ms
+const WARM := 2.0 # seconds at the start that do not count
 const TURN := 0.5 # seconds a reading is taken over
 
 var board: Node
@@ -17,6 +20,9 @@ var _ids := [[], []]
 var _born := [0, 0]
 var _next := 0
 var _ends := INF
+var _warm := WARM
+var _frames := PackedFloat32Array() # ms, since it is warm
+var _gpus := PackedFloat32Array()
 var _sum := {"n": 0, "t": 0.0, "worst": 0.0, "sim": 0.0, "ticks": 0, "view": 0.0, "cpu": 0.0, "gpu": 0.0}
 
 
@@ -80,18 +86,45 @@ func note(delta: float, sim: float, ticks: int, view: float) -> void:
 	_sum.ticks += ticks
 	_sum.view += view
 	_sum.cpu += RenderingServer.viewport_get_measured_render_time_cpu(v) + RenderingServer.get_frame_setup_time_cpu()
-	_sum.gpu += RenderingServer.viewport_get_measured_render_time_gpu(v)
+	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(v)
+	_sum.gpu += gpu
+	_warm -= delta
+	if _warm <= 0.0:
+		_frames.append(delta * 1000.0)
+		_gpus.append(gpu)
 	if _sum.t < TURN:
 		return
 	var n: float = _sum.n
+	var took: float = _sum.t
 	last = {"fps": n / _sum.t, "frame": _sum.t * 1000.0 / n, "worst": _sum.worst, "tick": _sum.sim / maxf(1.0, _sum.ticks), "sim": _sum.sim / n, "view": _sum.view / n, "cpu": _sum.cpu / n, "gpu": _sum.gpu / n,
 		"draws": board.draws(v), "tris": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "units": _ids[0].size() + _ids[1].size()}
 	for k: String in _sum:
 		_sum[k] = 0 if k in ["n", "ticks"] else 0.0
 	text.text = ("%d units\n%d fps   frame %.1f ms, worst %.1f\nsim %.1f ms a tick, 20 ticks a second   placing units %.1f ms\ndrawing: CPU %.1f ms, GPU %.1f ms\n%d draw calls, %d thousand triangles\n%s"
 		% [last.units, last.fps, last.frame, last.worst, last.tick, last.view, last.cpu, last.gpu, last.draws, last.tris / 1000, RenderingServer.get_video_adapter_name()])
-	_ends -= TURN
+	text.text += "\n" + board.Light.Quality.says(get_viewport()) + "\n" + tail(_frames.slice(maxi(0, _frames.size() - SPAN)), "last %d frames" % SPAN)
+	if _warm > 0.0:
+		return
+	_ends -= took
 	if _ends <= 0.0:
 		_ends = INF
 		print(text.text)
+		print(tail(_frames, "the whole run"))
+		print("GPU over the whole run: middle %.1f ms, p99 %.1f ms" % [part(_gpus, 0.5), part(_gpus, 0.99)])
 		get_tree().quit()
+
+
+## The value that this share of them stays under.
+static func part(of: PackedFloat32Array, share: float) -> float:
+	if of.is_empty():
+		return 0.0
+	var a := of.duplicate()
+	a.sort()
+	return a[clampi(ceili(a.size() * share) - 1, 0, a.size() - 1)]
+
+
+static func tail(of: PackedFloat32Array, over: String) -> String:
+	var late := 0
+	for f in of:
+		late += int(f > LATE)
+	return "p99 %.1f ms, %.1f%% of frames over %.1f ms (%s)" % [part(of, 0.99), 100.0 * late / maxi(1, of.size()), LATE, over]

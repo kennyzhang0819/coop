@@ -61,10 +61,20 @@ func _init(look: Dictionary) -> void:
 
 func _enter_tree() -> void:
 	Quality.apply(get_viewport(), env, sun)
+	get_viewport().size_changed.connect(_fit)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_fit)
+
+
+func _fit() -> void:
+	Quality.fit(get_viewport())
 
 
 ## Shadows only as far as the camera sees land, so that they are as fine as can be.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	Quality.follow(get_viewport(), delta)
 	var cam := get_viewport().get_camera_3d()
 	if cam != null and cam.get("dist") != null:
 		sun.directional_shadow_max_distance = float(cam.get("dist")) * 1.35 + 8.0
