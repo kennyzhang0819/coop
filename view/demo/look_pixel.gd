@@ -156,7 +156,8 @@ func eye_off() -> void:
 
 
 ## Whole pixels a texel, whichever is nearest.
-func set_span(s: float) -> void:
-	_cam.set_zoom(clampf(roundf(_cam.high() * _cam.T / s), 1.0, 8.0))
+func set_span(s: float, whole := false) -> void:
+	var z := _cam.high() * _cam.T / s
+	_cam.set_zoom(clampf(floorf(z + 0.12) if whole else roundf(z), 1.0, 8.0))
 	_cam.dist = _cam.want
 	_angle()

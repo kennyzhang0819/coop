@@ -8,7 +8,7 @@ func _init() -> void:
 	root.add_child(board)
 	await process_frame
 	board.panel.mouse = Vector2(-9, -9)
-	board.play.orders.mouse = Vector2(800, 300)
+	board.play.orders.mouse = Vector2(-50, -50)
 	for a in OS.get_cmdline_user_args():
 		if not a.ends_with(".png"):
 			continue

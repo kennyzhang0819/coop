@@ -87,6 +87,7 @@ func span() -> float:
 	return 2.0 * cam.dist * tan(deg_to_rad(cam.fov / 2.0))
 
 
-func set_span(s: float) -> void:
+## `whole`: rather too much than too little of it.
+func set_span(s: float, _whole := false) -> void:
 	cam.want = clampf(s / (2.0 * tan(deg_to_rad(cam.LENS / 2.0))), cam.NEAR, cam.FURTHEST)
 	cam.dist = cam.want
