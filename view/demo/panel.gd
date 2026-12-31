@@ -108,7 +108,8 @@ func _rows() -> Array:
 	var st: RefCounted = b.stage
 	var out: Array = []
 	var row := func(title: String, all: Array) -> void: out.append([title, all])
-	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]))
+	var lacks: Array = [] if "smooth" in b.styles() else [["no_smooth", b.STYLE_NAMES.smooth, func() -> void: say("%s has no Smooth: its land is only made in HD and Pixel" % b.name_of.capitalize()), false]]
+	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]) + lacks)
 	row.call("Map", b.maps().map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
 	row.call("Scene", Stage.SCENES.slice(0, 3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]))
 	row.call("", Stage.SCENES.slice(3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]) + [["again", "Again  F4", b.restart, false]])
@@ -228,7 +229,7 @@ func _line(all: Array, r: Rect2) -> void:
 
 func _button(r: Rect2, id: String, text: String, act: Callable, on: bool) -> void:
 	Kit.button(_face, r, _u, 3 if on else _state(id, r))
-	Kit.text(_face, r.get_center(), text, f(14), Kit.BRASS_LIT if on else Kit.TEXT, 0, on)
+	Kit.text(_face, r.get_center(), text, f(14), Kit.BRASS_LIT if on else Kit.DIM if id == "no_smooth" else Kit.TEXT, 0, on)
 	spots.append({"r": r, "id": id, "act": act})
 
 

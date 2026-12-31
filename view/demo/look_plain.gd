@@ -14,6 +14,7 @@ var _eye := EyeCam.new()
 func build() -> bool:
 	_land()
 	_cams()
+	_warm(false)
 	return true
 
 

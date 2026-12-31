@@ -8,6 +8,7 @@ const Fx := preload("res://view/fx3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Light := preload("res://view/light3d.gd")
 const Cam := preload("res://view/camera3d.gd")
+const Roster := preload("res://view/demo/roster.gd")
 const LIKE := {"yard": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
 
 var board: Node3D
@@ -34,6 +35,14 @@ func _init(b: Node3D) -> void:
 ## False if this look cannot be shown at all.
 func build() -> bool:
 	return false
+
+
+## Loads the models of all who may come, behind the loading picture.
+func _warm(fine: bool) -> void:
+	var arts := {}
+	for k: String in Roster.everybody():
+		arts[board.world.Defs.UNITS[k].art] = true
+	Units.warm(arts.keys(), fine, func(what: String, part: float) -> void: board.tell(what, 0.85 + 0.12 * part))
 
 
 func reset() -> void:

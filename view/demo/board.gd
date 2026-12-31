@@ -33,6 +33,7 @@ var _wait: Node
 var _maps := {}
 var _smooth := {}
 var _was := 0
+var _pinch := 1.0
 var _followed := Vector2.INF
 var _spans := {} # style -> [metres seen and place as asked, both as they came out], so that going there and back changes nothing
 
@@ -104,6 +105,9 @@ func open(name: String) -> void:
 	if land != null and is_instance_valid(land) and not land.is_queued_for_deletion():
 		land.queue_free()
 	_maps[name] = Stage.cells(name)
+	var before := _wait
+	_wait = Loading.over(self, "%s, %s" % [name.capitalize(), STYLE_NAMES[style]], _maps[name], {})
+	tell("Bases and armies", 0.02)
 	world = stage.fresh(_maps[name])
 	clock.take(world)
 	_fog.clear()
@@ -112,6 +116,8 @@ func open(name: String) -> void:
 	show_style(style)
 	play.begin()
 	show_scene()
+	_wait.done()
+	_wait = before
 
 
 ## Builds a look the first time it is asked for. One that fails is left out, and the plain one shown.
@@ -129,10 +135,8 @@ func look_of(name: String) -> RefCounted:
 			var wait := Loading.over(self, "%s, %s" % [name_of.capitalize(), STYLE_NAMES[name]], world.map, {})
 			var before := _wait
 			_wait = wait
-			tell("", 0.05)
+			tell("Land", 0.05)
 			var made: bool = l.build() == true
-			_wait = before
-			wait.done()
 			faults[name] = "" if l.broken.is_empty() else "; ".join(l.broken)
 			if not made and l.broken.is_empty():
 				faults[name] = "it is not there on this map"
@@ -145,6 +149,8 @@ func look_of(name: String) -> RefCounted:
 				looks[name] = l
 			else:
 				holder.queue_free()
+			_wait = before
+			wait.done()
 	return looks[name]
 
 
@@ -156,13 +162,16 @@ func tell(what: String, share: float) -> void:
 
 ## What is wrong with the style that shows, or that was asked for, to stand on the screen: ["bad" or "note", text] or nothing.
 func fault() -> Array:
+	var no_smooth := "" if "smooth" in styles() else "Smooth is not on this map"
+	if asked == "smooth" and style != "smooth" and no_smooth != "":
+		return ["note", "%s, so this is %s" % [no_smooth, STYLE_NAMES[style]]]
 	if asked != style:
 		return ["bad", "%s cannot be shown: %s" % [STYLE_NAMES[asked], faults.get(asked, "")]]
 	if faults.get(style, "") != "":
 		return ["bad", "%s is broken: %s" % [STYLE_NAMES[style], faults[style]]]
 	if style != "plain" and now() != null and not now().missing.is_empty():
 		return ["note", "Not made yet: " + ", ".join(now().missing)]
-	return []
+	return ["note", no_smooth] if no_smooth != "" else []
 
 
 func now() -> RefCounted:
@@ -260,8 +269,7 @@ func show_scene() -> void:
 	view_at(v[0], v[1], stage.scene == "parade")
 	follow = true
 	_followed = Vector2.INF
-	if stage.scene != "base":
-		play.select.put([])
+	play.select.put([stage.hall()] if stage.scene == "base" else [])
 
 
 func view_at(p: Vector2, metres: float, whole := false) -> void:
@@ -419,12 +427,23 @@ func _input(e: InputEvent) -> void:
 		if eye.on:
 			eye.turn(e.delta * 12.0)
 		else:
-			cam.want = clampf(cam.want * (1.0 + e.delta.y * 0.04), cam.NEAR, cam.FURTHEST) if style != "pixel" else cam.want
+			_zoom_by(1.0 + e.delta.y * 0.04)
 	elif e is InputEventMagnifyGesture:
 		if eye.on:
 			eye.zoom(1.0 / maxf(0.1, e.factor))
-		elif style != "pixel":
-			cam.want = clampf(cam.want / maxf(0.1, e.factor), cam.NEAR, cam.FURTHEST)
+		else:
+			_zoom_by(1.0 / maxf(0.1, e.factor))
+
+
+## Sprites only come in whole sizes, so there a gesture adds up to the next one.
+func _zoom_by(k: float) -> void:
+	if style != "pixel":
+		cam.want = clampf(cam.want * k, cam.NEAR, cam.FURTHEST)
+		return
+	_pinch *= k
+	if absf(log(_pinch)) > 0.3:
+		cam.set_zoom(clampf(roundf(cam.zoom) + (1.0 if _pinch < 1.0 else -1.0), 1.0, 6.0))
+		_pinch = 1.0
 
 
 func _key(e: InputEventKey) -> bool:

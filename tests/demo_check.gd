@@ -150,6 +150,31 @@ func styles() -> void:
 	await key(KEY_F5)
 	await run(1)
 	ok(board.units.by_id.size() > 40, "models are drawn: %d" % board.units.by_id.size())
+	board.set_process(false)
+	var before: int = board.units.by_id.size()
+	for i in 24:
+		board.world.spawn("sapper", 0, stage.mid + Vector2(i % 6, i / 6))
+	var most := 0
+	var all := 0
+	for i in 60:
+		board.units.show_all(board.world, 1.0, false, 0.02)
+		most = maxi(most, board.units.by_id.size() - before)
+		all += maxi(0, board.units.by_id.size() - before)
+		before = board.units.by_id.size()
+	ok(most <= board.Units.FEW and all >= 24 and board.world.units.all(func(u: RefCounted) -> bool: return board.units.by_id.has(u.id) or u.inside != 0), "many who come at once are put up %d a frame, all %d of them" % [most, all])
+	board.set_process(true)
+	for s: String in ["hd", "pixel"]:
+		board.show_style(s)
+		await frames()
+		var far: float = board.cam.want
+		for i in 6:
+			var pinch := InputEventMagnifyGesture.new()
+			pinch.factor = 1.1
+			pinch.position = Vector2(640, 300)
+			root.push_input(pinch, true)
+		await frames()
+		ok(board.cam.want < far * 0.95, "%s: a pinch on a trackpad goes nearer (%.1f to %.1f)" % [s, far, board.cam.want])
+	board.show_style("hd")
 	var had: Variant = board.looks["pixel"]
 	board.looks["pixel"] = null
 	board.faults["pixel"] = "a test took it away"
@@ -177,6 +202,12 @@ func scenes() -> void:
 		var ore: float = board.world.players[0].ore
 		await run(12)
 		ok(board.world.players[0].ore > ore, "a base earns")
+		for f: String in ["beasts", "plants", "humans"]:
+			stage.one = f
+			await press("scene_base")
+			ok(board.play.select.ids == [stage.hall()] and board.world.unit(stage.hall()).kind == Roster.BASE[f][0], "the console shows the hall of the %s" % f)
+			var men: Array = board.world.units.filter(func(u: RefCounted) -> bool: return not u.structure and not u.air and not u.d.has("resource") and not u.d.has("worker"))
+			ok(not men.any(func(u: RefCounted) -> bool: return board.world.units.any(func(v: RefCounted) -> bool: return v.d.has("resource") and v.pos.distance_to(u.pos) < v.r + u.r)), "and nobody of its army stands in ore or a vent")
 		await press("scene_march")
 		var from: Vector2 = stage._middle(stage.column)
 		var eye: Vector2 = board.cam.target
@@ -303,6 +334,14 @@ func maps() -> void:
 			await press("style_smooth")
 			await run(1)
 			ok(board.style == "smooth" and board.units.by_id.size() > 40 and not board.Units.hd, "%s has the smooth land, with today's units" % m)
+		else:
+			await press("no_smooth")
+			ok("no Smooth" in board.panel.said and board.fault()[0] == "note" and "Smooth" in board.fault()[1], "%s has no Smooth, and says so: %s" % [m, board.panel.said])
+			board.show_style("smooth")
+			ok(board.style == "plain" and board.fault()[0] == "note", "asked for all the same: " + board.fault()[1])
+	board.open("mesa" if board.name_of != "mesa" else "foundry")
+	var steps: Array[String] = board.Loading.steps
+	ok(steps.size() > 5 and "Units" in steps and not is_instance_valid(board._wait), "a map says what it is loading: " + ", ".join(steps))
 	board.show_style("pixel")
 	board.style = "plain"
 	board.open(board.maps()[0])

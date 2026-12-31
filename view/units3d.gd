@@ -10,6 +10,7 @@ const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
+const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -19,6 +20,7 @@ var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three d
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
+var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
 static var hd := false # the units of art3d/units_hd/ where there are any (`hd=1`)
@@ -60,6 +62,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	var here := {}
 	var n := 0
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
+	var more := FEW if thrifty and _begun else 1 << 30
+	_begun = true
 	for u: RefCounted in world.units:
 		var still: bool = u.d.has("resource") or u.structure
 		var seen: bool = u.inside == 0 and u.hidden <= 0.0 and (reveal or u.team == 0 or (world.known_at(u.pos) if still else world.can_see(0, u)))
@@ -70,7 +74,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			if by_id.has(u.id) and by_id[u.id].art == u.d.art and by_id[u.id].owner == u.owner: # the same body in its other form
 				by_id[u.id].kind = u.kind
 				by_id[u.id].air = u.air
+			elif not by_id.has(u.id) and more <= (0 if seen_part.has_point(u.pos) else FEW / 2):
+				continue # in one of the next frames, who is in the picture first
 			else:
+				more -= 1
 				_drop(u.id)
 				by_id[u.id] = _stand(u)
 		var o: Dictionary = by_id[u.id]
@@ -399,6 +406,18 @@ func _turning(o: Dictionary, u: RefCounted) -> bool:
 		else:
 			o.play.play("set", 0.15, -pace, true)
 	return true
+
+
+## Loads what these kinds of unit look like, so that nobody's first coming stops the game.
+static func warm(arts: Array, fine: bool, say := Callable()) -> void:
+	for i in arts.size():
+		if say.is_valid() and i % 3 == 0:
+			say.call("Units", float(i) / arts.size())
+		if fine and Hd.has(arts[i]):
+			for j in 3:
+				Hd.make(Hd.pick(arts[i], j), OWNERS[0]).free()
+		else:
+			_model(arts[i])
 
 
 static func _model(art: String) -> Node3D:
