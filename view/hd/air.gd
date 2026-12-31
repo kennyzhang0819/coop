@@ -37,13 +37,15 @@ func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> 
 		m.transform = q.at
 		m.visibility_range_end = 90.0
 		add_child(m)
-		_moving.append([m, q.axis, q.speed, q.swing, q.at.basis])
+		_moving.append([m, q.axis, q.speed, q.swing, q.at.basis, q.at.origin, q.has("slide"), q.get("phase", 0.0)])
 
 
 func _process(_delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for q: Array in _moving:
-		if q[3] > 0.0: # there and back, so many degrees
+		if q[6]: # stops a while at either end
+			q[0].position = q[5] + q[1] * smoothstep(-0.75, 0.75, sin(t * q[2] + q[7])) * 2.0 - q[1]
+		elif q[3] > 0.0: # there and back, so many degrees
 			q[0].basis = q[4] * Basis(q[1], deg_to_rad(q[3]) * sin(t * q[2]))
 		else:
 			q[0].basis = q[4] * Basis(q[1], fmod(t * q[2], TAU))

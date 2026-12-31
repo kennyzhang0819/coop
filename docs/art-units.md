@@ -246,3 +246,30 @@ He carries his own headstone on a beam and drags it behind him. [Close, and besi
 | 6 | flaws in the growth swirl | gone |
 
 What still gives him away: hands and feet are soft lumps near by; the hide has no pores at 1024 a unit; his legs are plain. The severed head and arm have no torn flesh inside. Burnt, he does not turn black: that would be the effects' work.
+
+### Shambler (`basic`)
+
+What grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet. Three looks from one file, `basic.py`: hair and shawl, a hanged man's sack and noose, a split skull and one arm that ends in its own bone. [The three](images/art-units/basic-close.jpg), [horde, today's left](images/art-units/basic-horde.jpg), [clips](images/art-units/basic-moves.jpg).
+
+- About 4000 triangles; levels of detail near 2000 and 500 (sack 900). 3 MB of pictures a look.
+- `Hd.pick(art, n)` gives the n-th unit its look: `<name>`, `<name>_2`, `<name>_3`, as many as there are files. All must have the same clips, seconds and stride.
+- Nobody is in step: each look limps on its own leg and at its own moment, and the view starts loops at a place of their own by the unit's number.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | from above the arch is a scratch and the light is lost; it kinks; heads and cloth too small and dark | arch and light twice as thick, softer weights, heads a sixth larger, brighter dye |
+| 2 | arch like a toy caterpillar; light without a core; its baked shadow a spot on the skull | fibres and scabs of old hide; white core; `ghost` |
+| 3 | arch still breaks where it stands upright; light in two hard tones; sleeves end in balloons, veins like worms | `up` across the arch; one soft run; sleeves cut off, veins fainter |
+
+What still gives them away: faces are small and soft near by, feet are flat, and blown apart only head and light come off.
+
+### Runner
+
+It goes on all fours, on blades of bone where its hands were; the spine has burst into a sail of growth, and the sheet it was buried in streams behind it in the owner's colour. [Close, and beside today's](images/art-units/runner-close.jpg), [horde, today's left](images/art-units/runner-horde.jpg), [clips](images/art-units/runner-moves.jpg). 5600 triangles, 1400 far off. `walk` is a gallop of 1.9 cells; `death` goes head over heels in the direction it ran.
+
+| Round | The three worst | Mended by |
+| --- | --- | --- |
+| 1 | round eyes in a pale egg of a head, an otter; sail too narrow from above; back of the head as light as the bone | slits under a slanting brow, horns swept back; splinters larger and leaning out by turns; darker hide |
+| 2 | horns float; veins like worms | set deeper; fainter |
+
+What still gives it away: hind feet are plain, the tails are stiff sheets near by, and the hide shines alike everywhere.

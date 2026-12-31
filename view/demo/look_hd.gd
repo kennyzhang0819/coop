@@ -45,7 +45,7 @@ func _own_land() -> bool:
 		return false
 	look = Looks.ALL.get(name, Looks.ALL[LIKE.get(name, "trains")]).duplicate()
 	look["sunk"] = Looks.sunk(look, board.world.map)
-	var d: RefCounted = script.new(board.world.map, name, look, board.tell)
+	var d: RefCounted = script.of(board.world.map, name, look, board.tell)
 	if d.air == null or d.materials.is_empty(): # it stopped half way
 		broken.append("land: it stops while it is built")
 		if is_instance_valid(d.node):
