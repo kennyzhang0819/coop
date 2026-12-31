@@ -17,7 +17,7 @@ func recount() -> void:
 		if u.hp <= 0.0 or u.owner >= players.size():
 			continue
 		var p: RefCounted = players[u.owner]
-		if not u.mirage and u.dies == 0 and not u.buff("control"):
+		if not u.mirage and u.dies == 0 and (u.buffs.is_empty() or not u.buff("control")):
 			p.supply += float(u.d.supply)
 			if not u.channel.is_empty() and spot(u.channel.a).has("grow"):
 				p.supply += maxf(0.0, float(Defs.UNITS[spot(u.channel.a).grow].supply) - float(u.d.supply))
@@ -499,7 +499,7 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 			u.carry = 4 if node.d.has("gas") else 5
 			u.carry_gas = node.d.has("gas")
 			if u.tag == "loader":
-				u.carry *= 2
+				u.carry = 7 # two of them bring what docs/units.md says
 			u.carry = mini(u.carry, node.amount)
 			node.amount -= u.carry
 			if node.amount <= 0 and node.d.has("resource"):
