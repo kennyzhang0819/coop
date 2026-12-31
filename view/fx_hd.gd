@@ -383,6 +383,8 @@ func earth(g: Vector3, much := 1.0) -> Color:
 		return Color(EARTH, much)
 	var land: RefCounted = _worn.land
 	var p := Vector2(g.x, g.z)
+	if _deck(p):
+		return Color(sqrt(_grounds[5].x * 1.9), sqrt(_grounds[5].y * 1.9), sqrt(_grounds[5].z * 1.9), much)
 	var x := clampi(int((p.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1)
 	var y := clampi(int((p.y + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1)
 	var a: Color = land.weights[0].get_pixel(x, y)
@@ -395,6 +397,22 @@ func earth(g: Vector3, much := 1.0) -> Color:
 	c /= all
 	c = c.lerp(Vector3.ONE * (c.x * 0.3 + c.y * 0.6 + c.z * 0.1), 0.25) * 2.1 + Vector3.ONE * 0.012
 	return Color(sqrt(c.x), sqrt(c.y), sqrt(c.z), much)
+
+
+## A bridge: one walks here, and without what was built there would be nothing.
+func _deck(p: Vector2) -> bool:
+	return _worn.solid != null and _worn.solid != ground and _worn.solid.cell(floori(p.x), floori(p.y)) != ground.cell(floori(p.x), floori(p.y))
+
+
+## Iron or stone lies here, not earth.
+func _hard(g: Vector3) -> bool:
+	earth(g)
+	if _grounds.is_empty():
+		return false
+	if _deck(Vector2(g.x, g.z)):
+		return true
+	var b: Color = _worn.land.weights[1].get_pixel(clampi(int((g.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1), clampi(int((g.z + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1))
+	return b.r + b.g > 0.5
 
 
 ## What a mark on this ground is tinted with: its picture is painted for foundry's earth.
@@ -875,7 +893,11 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 	if not thick:
 		film(DIRT, g, 0.95, 1.15, 0.62, earth(g, 0.85), DUST, fly)
 		film(RING, g + Vector3(0, 0.12, 0), 1.2, 2.1, 0.45, earth(g, 0.5), DUST, fly, Vector3.ZERO, FLAT, luck() * TAU)
-		scar(CRATER, g, 1.5, 26.0, luck() * TAU, _soil(g), 1.0, 0.0, fly + 0.03)
+		if _hard(g):
+			scar(SLAB, g, 1.15, 26.0, luck() * TAU, _soil(g) * 0.6, 1.0, 0.0, fly + 0.03)
+			scar(SCORCHED + 1, g, 1.25, 26.0, luck() * TAU, Color.WHITE, 1.0, 0.0, fly + 0.03)
+		else:
+			scar(CRATER, g, 1.5, 26.0, luck() * TAU, _soil(g), 1.0, 0.0, fly + 0.03)
 	fireball(g + Vector3(0, 0.45, 0) + cam.basis.z * 0.9, 0.85 if thick else 1.1, fly)
 	throw_(chips, g + Vector3(0, 0.3, 0), 13, Vector3.UP * 0.7, 6.0, 0.13, earth(g) * 0.75, 0.5, fly)
 	jolt(b, 0.24, fly)
@@ -1294,6 +1316,15 @@ func _die_burnt(at: Vector3, g: Vector3, r: float) -> void:
 func skin_now(kind: int, at: Vector3, size: Vector3, tint: Color, age := 0.0) -> void:
 	if kind != 1:
 		super(kind, at, size, tint, age)
+
+
+## Nor hoops in the air: what was one is a breath of dust round the feet.
+func puff(shape: int, at: Vector3, way: Vector3, s0: float, s1: float, life: float, tint: Color, fall := 0.0, drag := 1.0, turn := 0.0, stretch := 0.0, wait := 0.0) -> void:
+	if shape == Looks.HOOP:
+		var g := land_at(Vector2(at.x, at.z), 0.1)
+		film(RING, g, maxf(s0, s1 * 0.5), s1, life * 1.5, Color(earth(g).lerp(tint, 0.25), 0.4 * tint.a), DUST, wait, Vector3.ZERO, FLAT, luck() * TAU)
+	else:
+		super(shape, at, way, s0, s1, life, tint, fall, drag, turn, stretch, wait)
 
 
 ## No drawn hoops: a ring of dust with a little of the colour in it.

@@ -18,7 +18,7 @@
 - **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
 - **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
-- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_hd/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. Craters and gouges are tinted alike (`_soil`), and smoke hangs in the light of the theme.
+- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_hd/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`), and smoke hangs in the light of the theme.
 - **Clouds are capped** (`_dusty`): a shell that falls where dust still hangs, or while four clouds hang, gives fire and stones only. Smoke without fire never covers more than 62 %, and bars are drawn over all of it.
 - **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
 - **Burnt** bodies of the HD units go black with coals in the folds (`charred` in `unit_hd.gdshader`, one number per mesh), those blown up half so.

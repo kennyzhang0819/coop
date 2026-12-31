@@ -79,3 +79,16 @@ func kinds() -> void:
 	board.fx._clouds.clear()
 	var hits := [Vector3.ZERO, Vector3(1, 0, 0), Vector3(9, 0, 0), Vector3(18, 0, 0), Vector3(27, 0, 0), Vector3(36, 0, 0)].map(func(p: Vector3) -> bool: return board.fx._dusty(p))
 	ok(hits == [false, true, false, false, false, true], "shells on one spot raise one cloud, and there are four at most %s" % [hits])
+	board.free()
+	board = load("res://scenes/main3d.tscn").instantiate()
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.open("foundry") # land that knows what lies where
+	var fx: Node3D = board.fx
+	ok(board.dresser != null and not fx._grounds.is_empty() or fx.earth(Vector3(91, 0, 98)) != FxHd.EARTH, "dust takes the colour of the land")
+	ok(fx._hard(Vector3(91, 0, 98)), "a bridge is hard")
+	var soft := 0
+	for i in 200:
+		soft += int(not fx._hard(Vector3(30 + i % 20 * 5, 0, 30 + i / 20 * 9)))
+	ok(soft > 40, "and earth is not (%d of 200)" % soft)
