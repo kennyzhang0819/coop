@@ -56,6 +56,12 @@ def lin(h):
 LIN = {k: np.array([lin(h) for h in v]) for k, v in RAMPS.items()}
 
 
+def ramp(name, tones):
+    """A ramp of one file's own: five tones in a string, darkest first."""
+    RAMPS[name] = tones.split()
+    LIN[name] = np.array([lin(h) for h in RAMPS[name]])
+
+
 def tone(ramp, v):
     """The colour of a ramp at v from 0 to 1."""
     v = min(max(v, 0.0), 1.0) * 4
@@ -486,6 +492,7 @@ class Model:
         self.parts, self.clips = [], []
         self.bones = {"root": ((0, 0, 0), None)}
         self.info = {}
+        self.size = 1.0           # everything grows by this when it is built: bones, parts and moves
 
     def bone(self, name, at, parent="root"):
         self.bones[name] = (tuple(at), parent)
@@ -598,7 +605,22 @@ class Model:
         self.box = (np.array(V).min(0), np.array(V).max(0))
         return me, wts
 
+    def _grow(self):
+        k = self.size
+        if k == 1.0:
+            return
+        for p in self.parts:
+            p.v = p.v * k
+            for f in ("bone", "paint", "flat_glow"):
+                old = getattr(p, f)
+                if callable(old):
+                    setattr(p, f, (lambda g: lambda q, *n: g(np.array(q) / k, *n))(old))
+        self.bones = {n: (tuple(x * k for x in at), up) for n, (at, up) in self.bones.items()}
+        if "stride" in self.info:
+            self.info["stride"] = round(self.info["stride"] * k, 3)
+
     def build(self):
+        self._grow()
         sc = bpy.context.scene
         sc.render.fps = FPS
         me, wts = self._mesh()
@@ -642,7 +664,7 @@ class Model:
                     if b.name in last and last[b.name].dot(b.rotation_quaternion) < 0:
                         b.rotation_quaternion.negate()
                     last[b.name] = b.rotation_quaternion.copy()
-                    b.location = x.get("p", (0, 0, 0))
+                    b.location = [i * self.size for i in x.get("p", (0, 0, 0))]
                     s = x.get("s", 1.0)
                     b.scale = s if isinstance(s, tuple) else (s, s, s)
                     for ch in ("rotation_quaternion", "location", "scale"):
