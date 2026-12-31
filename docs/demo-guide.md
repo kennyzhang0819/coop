@@ -10,7 +10,7 @@ The menu at the left does everything with the mouse. `style=pixel map=moor scene
 
 1. **Battle, as it opens.** Press `` ` `` a few times: the same fight goes on in the next style, from the same place. Which one do you want to keep looking at? Can you tell at a glance who is whose, and what each is?
 2. **Units 200.** Is it still readable? Watch shots, hits and deaths, then 1/4 speed.
-3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel everybody faces left or right only: does that bother you when they walk up or down?
+3. **March.** The camera goes along. Do feet slide? Do they look as if they had weight? In Pixel some have views from every side and the others face left or right only: does that bother you when they walk up or down?
 4. **Parade**: the first in each row turns slowly, so watch how each style shows it from behind. All four factions with the arrows at Who, first All, then Near. Each stands, walks, shoots and dies in a row.
 5. **Range.** One unit at one target. The Howitzer, sieged, and the Sun Reed are good to begin with.
 6. **Base.** Does it look like a place where somebody works?
@@ -45,7 +45,7 @@ Pixel shows a texel as a whole number of screen pixels, so its picture may be a 
 - A look is `view/demo/look_<name>.gd` and has four pieces: land, units, effects, light. What it lacks it takes from the plain look and names in `missing`; what is there but does not work goes into `broken`, which stands on the screen in red and fails the check. `look.gd` says what is called when.
 - **HD.** Land and light: `Dresser` (docs/art-maps.md) wherever there is a `data/land/<map>.json`. Units: every `art3d/units_hd/<name>.json`.
 - **Smooth.** The same land with `Kit.smooth` and the units of `art3d/units/`, on maps whose theme has all its ground tiles in `art3d/hd/smooth/` too.
-- **Pixel.** After new views in `art/views/` run `tools/pixel3d/atlas.py`. Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/board.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units and effects: `view/pixel3d/sprites.gd`.
+- **Pixel.** After new views in `art/views/` run `tools/pixel3d/atlas.py`. Land: `KINDS` in `view/pixel3d/land.gd`, `MOODS` in `view/pixel3d/mood.gd` and `art3d/pixel3d/<map>.webp`; without all three it takes those of an old map (`LIKE` in `look.gd`). Units, effects and rings: docs/art-pixel3d.md.
 - **Maps.** `data/maps/<map>.json`; until it is there, `data/art_maps/<map>.json`, else an old map in its place. `sights` in a map is what the tour visits (each may also say `span`, `yaw` and `pitch`), and battles can be put on those with `shot`. `yard` is the first piece of HD land, small and the most finished.
 - Who is in it and in what numbers: `view/demo/roster.gd`. The scenes: `view/demo/stage.gd`.
 - Check: `sh tests/demo.sh`, all parts of `tests/demo_check.gd` side by side. Pictures: `tools/demo_shot.gd`.

@@ -25,7 +25,7 @@ var shake := true ## for the settings
 var now := 0.0
 var world: RefCounted
 var ground: Ground
-var units: Units
+var units: Node3D # units3d.gd, or what stands in for it in another style
 var cam: Camera3D
 var materials: Array[ShaderMaterial] = [] # those that lie in the fog
 var bars: Bars
@@ -59,7 +59,7 @@ var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
 
 
-func _init(g: Ground, u: Units, c: Camera3D) -> void:
+func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 	ground = g
 	units = u
 	cam = c
@@ -276,7 +276,7 @@ func body_of(u: RefCounted, share := 0.5) -> Vector3:
 
 ## Where its shots leave.
 func tip_of(u: RefCounted) -> Vector3:
-	var t := units.tip_of(u.id)
+	var t: Vector3 = units.tip_of(u.id)
 	if t != Vector3.INF:
 		return t
 	var b := body_of(u, 0.55)

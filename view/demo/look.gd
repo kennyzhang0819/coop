@@ -19,7 +19,7 @@ var ground: Ground
 var env: Environment
 var sun: DirectionalLight3D
 var cam: Cam
-var units: Units
+var units: Node3D # units3d.gd, or what stands in for it
 var fx: Fx
 var tone := 1.0
 var shade := Color.BLACK # past the edge of the map

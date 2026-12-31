@@ -146,7 +146,7 @@ func styles() -> void:
 	ok(board.style == "pixel", "F6 is Pixel")
 	board.frozen = false
 	await run(2)
-	ok(board.now().sprites.count > 40, "sprites are drawn: %d" % board.now().sprites.count)
+	ok(board.units.count > 40, "sprites are drawn: %d" % board.units.count)
 	await key(KEY_F5)
 	await run(1)
 	ok(board.units.by_id.size() > 40, "models are drawn: %d" % board.units.by_id.size())
