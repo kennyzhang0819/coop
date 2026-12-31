@@ -6,7 +6,7 @@ const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Ground := preload("res://view/ground.gd")
 const Defs := preload("res://sim/defs.gd")
 const TEAMS: Array[Color] = [Color("2b7bff"), Color("2fd06a"), Color("ff3b28"), Color("8a8a92")]
-const MANY := 4096
+const MANY := 2048
 const FLOATS := 20
 const T := 1.0 / 24.0
 const FLY := 2.6
@@ -89,6 +89,7 @@ var marks: ShaderMaterial
 
 var _batch := Batch.new(MANY)
 var _mm := Batch.empty(MANY)
+static var _clips := {}
 var _dead: Array[Dictionary] = []
 var _fx: Array[Dictionary] = []
 var _beams := MultiMeshInstance3D.new()
@@ -206,14 +207,13 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		return
 	var o: Dictionary = by_id.get(u.id, {})
 	if o.is_empty():
-		o = {"kind": u.kind, "left": cos(u.face) < 0.0, "gone": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "pack": false, "pre": u.d.pre, "sheet": Atlas.sheet(u.d), "hp": u.hp}
+		o = {"left": cos(u.face) < 0.0, "gone": 0.0, "y": 0.0, "fresh": true, "set": -99.0, "pack": false, "hp": u.hp, "ouch": -99.0}
+		_wear(o, u)
 		by_id[u.id] = o
 	if o.kind != u.kind: # folds out or up
-		o.sheet = Atlas.sheet(u.d)
+		_wear(o, u)
 		o.set = now
 		o.pack = u.d.pre == ""
-		o.kind = u.kind
-		o.pre = u.d.pre
 	var p: Vector2 = u.was.lerp(u.pos, part)
 	o.gone += u.was.distance_to(u.pos) * delta * 20.0
 	var c := cos(u.face)
@@ -229,11 +229,11 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 	o.fresh = false
 	var state := 0.0
 	if u.hp < o.hp - 0.5:
-		if now - o.get("ouch", -99.0) > 12.0:
-			o["ouch"] = now
+		if now - o.ouch > 12.0:
+			o.ouch = now
 	o.hp = u.hp
-	if now - o.get("ouch", -99.0) < 1.5:
-		state = 0.3 if u.r < 0.8 else 0.15
+	if now - o.ouch < 1.2:
+		state = 0.25 if u.r < 0.8 else 0.1
 	if u.built < 1.0:
 		state = -clampf(0.85 - u.built * 0.85, 0.01, 1.0)
 	var tint: Color = TEAMS[mini(u.owner, 3)]
@@ -245,61 +245,71 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		lift = FLY + roundf(sin(now * 0.12 + u.id) * 1.6) * T
 	elif u.lifted:
 		lift = 1.0
-	_batch.add(f, Vector3(p.x, o.y, foot.y), o.left, tint, Atlas.foot(o.sheet, u.d.pre), u.r + (100.0 if u.structure else (200.0 if u.air else 0.0)), share if share < 0.995 else -1.0, 0.12 + u.r * 0.5, state, back, lift)
+	_batch.add(f, Vector3(p.x, o.y, foot.y), o.left, tint, o.foot, u.r + (100.0 if u.structure else (200.0 if u.air else 0.0)), share if share < 0.995 else -1.0, 0.12 + u.r * 0.5, state, back, lift)
 	if u.d.has("w") and u.stunned and _batch.n < MANY - 400:
 		_put_fx("star_s", 1, int(now / 2.0) % 5, Vector3(p.x, o.y + lift + 1.0, foot.y + 0.1))
 
 
+## The clips of a kind in one of its forms: name -> for each of five ways to aim [first frame, frames], or nothing.
+static func clips(art: String, pre: String) -> Dictionary:
+	var key := art + "|" + pre
+	if not _clips.has(key):
+		var a: Dictionary = Atlas.info[art].anims
+		var out := {"set": a.get("set", []).map(func(v: float) -> int: return int(v))}
+		for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop"]:
+			var ways := []
+			for turn in 5:
+				var c: Array = a.get(pre + name, a.get("%s%s@%d" % [pre, name, turn], a.idle if name == "idle" else []))
+				ways.append(c.map(func(v: float) -> int: return int(v)))
+			out[name] = ways
+		_clips[key] = out
+	return _clips[key]
+
+
 ## Which frame of its sheet somebody shows.
 func _frame(u: RefCounted, o: Dictionary, now: float) -> Array:
-	var i: Dictionary = Atlas.info[u.d.art]
-	var a: Dictionary = i.anims
-	var fs: Array = Atlas.sheets[o.sheet]
-	var pre: String = u.d.pre
-	if a.has("set") and now - o.set < int(a.set[1]) * 2.0:
+	var fs: Array = o.frames
+	var a: Dictionary = o.clips
+	var fold: Array = a.set
+	if not fold.is_empty() and now - o.set < fold[1] * 2.0:
 		var k := int((now - o.set) / 2.0)
-		return fs[int(a.set[0]) + (int(a.set[1]) - 1 - k if o.pack else k)]
-	var turn := clampi(roundi(rad_to_deg(asin(sin(u.face))) / 30.0) + 2, 0, 4)
+		return fs[fold[0] + (fold[1] - 1 - k if o.pack else k)]
+	var turn := 2
 	var since: float = now - u.fire_tick
-	var clip := ""
-	var k := 0
-	if not u.d.w.is_empty():
+	if since < 60.0 and not u.d.w.is_empty():
+		turn = clampi(roundi(asin(sin(u.face)) * 6.0 / PI) + 2, 0, 4)
 		var busy: bool = u.tgt != 0 and not u.moving
-		var hit := _clip(a, pre, "hit", turn)
-		var wind := _clip(a, pre, "wind", turn)
-		var loop := _clip(a, pre, "loop", turn)
+		var hit: Array = a.hit[turn]
+		var wind: Array = a.wind[turn]
+		var loop: Array = a.loop[turn]
 		var wait: float = u.cds[0] * 20.0 if u.cds.size() > 0 else 0.0
-		if loop != "" and since < 10.0:
-			clip = loop
-			k = int(now / 2.0) % int(a[loop][1])
-		elif hit != "" and since < int(a[hit][1]) * 1.8:
-			clip = hit
-			k = int(since / 1.8)
-		elif wind != "" and busy and wait < int(a[wind][1]) * 1.8 and since < 60.0:
-			clip = wind
-			k = clampi(int(a[wind][1]) - 1 - int(wait / 1.8), 0, int(a[wind][1]) - 1)
-		elif busy and since < 60.0:
-			clip = _clip(a, pre, "hold", turn)
-			if clip == "":
-				clip = _clip(a, pre, "rest", turn)
-			if clip != "":
-				k = int(now / 3.0) % int(a[clip][1])
-	if clip == "" and u.moving:
-		clip = _clip(a, pre, "walk", turn)
-		if clip != "": # by the way gone, so that feet do not slide
-			var stride: float = 0.55 + Atlas.sheets[o.sheet][0][2] * T * 0.45
-			k = int(o.gone / stride * int(a[clip][1])) % int(a[clip][1]) if not u.air else int(now / 2.0) % int(a[clip][1])
-	if clip == "":
-		clip = _clip(a, pre, "idle", turn)
-		k = int((now + u.id * 7) / 4.0) % int(a[clip][1])
-	return fs[int(a[clip][0]) + k]
+		if since < 10.0 and not loop.is_empty():
+			return fs[loop[0] + int(now / 2.0) % loop[1]]
+		if not hit.is_empty() and since < hit[1] * 1.8:
+			return fs[hit[0] + clampi(int(since / 1.8), 0, hit[1] - 1)]
+		if busy:
+			if not wind.is_empty() and wait < wind[1] * 1.8:
+				return fs[wind[0] + clampi(wind[1] - 1 - int(wait / 1.8), 0, wind[1] - 1)]
+			var stand: Array = a.hold[turn] if not a.hold[turn].is_empty() else a.rest[turn]
+			if not stand.is_empty():
+				return fs[stand[0] + int(now / 3.0) % stand[1]]
+	if u.moving:
+		var walk: Array = a.walk[turn]
+		if not walk.is_empty(): # by the way gone, so that feet do not slide
+			if u.air:
+				return fs[walk[0] + int(now / 2.0) % walk[1]]
+			var stride: float = 0.55 + fs[0][2] * T * 0.45
+			return fs[walk[0] + int(o.gone / stride * walk[1]) % walk[1]]
+	var idle: Array = a.idle[turn]
+	return fs[idle[0] + int((now + u.id * 7) / 4.0) % idle[1]]
 
 
-static func _clip(a: Dictionary, pre: String, name: String, turn: int) -> String:
-	for q: String in ([pre + name, "%s%s@%d" % [pre, name, turn]] if pre != "" else [name, "%s@%d" % [name, turn]]):
-		if a.has(q):
-			return q
-	return "idle" if name == "idle" else ""
+func _wear(o: Dictionary, u: RefCounted) -> void:
+	o.kind = u.kind
+	o.sheet = Atlas.sheet(u.d)
+	o.frames = Atlas.sheets[o.sheet]
+	o.clips = clips(u.d.art, u.d.pre)
+	o.foot = Atlas.foot(o.sheet, u.d.pre)
 
 
 # --- what flies, bursts and shines ---

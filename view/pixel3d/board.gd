@@ -134,7 +134,7 @@ func _make() -> void:
 	e.fog_enabled = true # haze over what is far
 	e.fog_mode = Environment.FOG_MODE_DEPTH
 	e.fog_light_color = mood.ambient.lerp(mood.sun, 0.35)
-	e.fog_density = 0.30
+	e.fog_density = 0.18
 	cam_a.environment = e
 
 

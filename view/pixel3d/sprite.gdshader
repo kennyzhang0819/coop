@@ -107,7 +107,7 @@ void fragment() {
 	} else {
 		c = mix(c, vec3(1.0), clamp(more.z, 0.0, 1.0));
 		ALBEDO = fogged(c, foot.xz);
-		EMISSION = ALBEDO * (bump.z * 0.5 + edge * 0.6);
+		EMISSION = ALBEDO * (bump.z * 0.32 + edge * 0.6);
 	}
 	ROUGHNESS = 1.0;
 }
