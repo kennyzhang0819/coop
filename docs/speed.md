@@ -1,0 +1,71 @@
+# Speed of the sim
+
+Goal: 300 fighting units and two bases of 40 workers at 4 ms a tick or less on the cloud machine (Xeon, 2.1 GHz), and no spikes. **Reached for all but the goal scene itself, which stands at 4.7 ms.** The tick also runs beside the drawing now, so a frame rarely waits for it.
+
+Milliseconds a tick. Before is `main` at 8322467, measured right before this branch on the same maps:
+
+| Scene | Before: mean, p95, worst | Now: mean, p95, worst |
+|---|---|---|
+| `battle`: 300 fight, the fallen replaced | 32.9, 51.3, 63.0 | 4.0, 4.7, 5.2 |
+| `goal`: the same and two bases of 40 workers | 34.6, 48.4, 73.1 | 4.7, 5.6, 7.8 |
+| `march`: 300 down the ramps and through the pass | 18.8, 22.7, 32.3 | 2.7, 3.5, 5.3 |
+| `economy`: two bases of 40 workers | 1.8, 2.5, 4.4 | 0.6, 0.9, 1.2 |
+| `idle`: 300 stand about | 8.5, 12.8, 18.0 | 1.7, 2.1, 2.5 |
+| `waves`: 60 enemies every 12 s across the map | 12.9, 18.0, 30.0 | 1.7, 2.5, 3.8 |
+
+The machine is shared and drifts by a fifth from run to run: compare two versions by turns, never with a number from yesterday.
+
+## Measuring
+
+- `tools/sim_bench.sh [ticks=400] [runs=2]`: all scenes, half a minute. One: `godot --headless --path . -s tools/sim_bench.gd -- goal`. The columns are the parts of `World.step()`; `World.probe` is told after each. The scenes are in `tools/sim_scenes.gd`; its places are those of `trains` before it was mirrored, turned by `at()`, so that old versions can be measured too.
+- `tools/crowd_bench.gd`: how bodies behave in a crowd.
+- `tests/speed_check.gd` (`part=same`, `walk`, `crowd`, `time`), `tests/clock_check.gd`.
+
+## How it works
+
+- **Packed arrays.** Every unit has a `slot` in arrays of `state.gd`: place, radius, whether it is a target (`_mask`), whom it pushes (`_layer`). `_enlist` renews them every fourth or eighth tick. Buckets are linked lists in two of them. Resources and neutrals have no slot; they are in `_nodes`, all else in `_doers`, buildings also in `_houses`.
+- **Thinking every fourth tick** (`STRIDE`). `go`, `attack` and `_rest` set `u.wake`; until then a unit only goes on by `u.vel`, for `u.coast` ticks. Every eighth if no foe is within 12 cells (`u.alarmed`). Who waits for his weapon sleeps until it is ready, 8 ticks at most. A command wakes at once. Whatever does not set `wake` thinks each tick, so a new order is right without knowing of this.
+- **`tick % n` in what a unit thinks** does not work, since it may sleep over that tick: use `_each(u, n)`.
+- **What a kind says is copied** into the unit by `_facts` (`armed`, `aims`, `lively`). Whoever changes `u.d` himself calls it. Speed and reach (`pace`, `reach`) are renewed in `_wane`, every 32 ticks or while buffs cling.
+- **Finding a target** goes ring by ring of buckets from the inside and stops when nothing further out can be nearer.
+- **Ways are shared** by all who go from the same 8 by 8 cells to the same place (`_routes`, dropped when a building comes or goes). Only the corners are kept, and a group passes them side by side. `EFFORT` limits the search in a tick; the rest wait, a few ticks at most. The search runs from the goal, so that a goal walled in does not cost a search of the whole map.
+- **Sight** is drawn over six ticks, each unit once.
+
+## Crowds
+
+Pairs of neighbours are looked for every fourth tick and pushed apart every second. Who runs into somebody standing goes round him, on the side he is on already, which is how melee units surround. Orders to a group give everybody a place by where he stands in it, so that they do not cross; whoever finds his place taken stops beside it.
+
+| | Before | Now |
+|---|---|---|
+| 60 walk to a point: standing, overlap then | 14.2 s, 8.1% | 10.7 s, 0.5% |
+| 200 walk to a point | 25.6 s, 7.0% | 18.4 s, 3.8% |
+| 40 fly to a point | 12.6 s, 17.7% | 8.7 s, 5.1% |
+| 120 down the ramps | 15.0 s | 13.4 s |
+| 40 through 40 | 9.6 s | 8.0 s |
+| 24 wolves on a Brute: how many bite, overlap | 11, 21.3% | 12, 7.4% |
+
+Overlap is the mean over all bodies of how deep each stands in its worst neighbour.
+
+## What it changed in the game
+
+- **Workers earn more, and the same at every base**: 610 to 655 ore in the first minute on every map with every commander, where it was 385 to 675. The way to a patch used to end at any free cell beside it, for some bases on the far side.
+- Loaders carry 7 instead of 10, so that two still bring about 225 ore, as docs/units.md says.
+- Units react up to 0.2 s later, and set out for a foe beyond their range up to 0.4 s later.
+
+## The tick beside the drawing
+
+`view/clock.gd` starts a tick that falls due in the next frame at `frame_pre_draw` and waits for it at `frame_post_draw`. No script of the main thread runs in between, so nobody can read or command half a tick, and nobody has to know of it. `_process`, `_input` and `_draw` are safe; code called by `RenderingServer` while it draws, or threads of one's own, may not touch the world. `clock.heard` is called once after every tick. `-- aside=no` turns it off, to compare.
+
+It hides as much of a tick as the drawing takes, waiting for the screen included. On the cloud machine it can hardly be judged: 7 fps with software Vulkan, where only one of three ticks a frame can go aside (4.2 ms became 2.5). It has yet to be measured on the MacBook: `-- stress=200 seconds=30`, with and without `aside=no`.
+
+## Rust?
+
+Not needed now. An estimate, nothing was tried:
+
+- **Gain**: screep's port made its fight over a hundred times as fast. Here `move`, `combat`, `state` and the loop of `world` would come to 0.1 to 0.3 ms. But casts, economy and powers would have to go along, or units be copied back and forth each tick, which costs some 0.3 to 0.5 ms alone.
+- **Work**: `sim/` is 4100 lines, still changing daily; screep's fight is 11 000 lines of Rust with a checker that compares both after every tick, libraries for three systems, and every rule written twice from then on.
+- **When**: once the rules stand still, if 300 units are not enough or if the game has to play itself quickly, for balance or an AI that looks ahead.
+
+Cheaper before that: `STRIDE` 5 or 6, which gained 0.1 to 0.25 ms when tried.
+
+For two machines in lockstep: sines and angles come from each system's own library and may differ in the last bit between macOS and Windows. That was so before, and has to be looked at in stage 5.

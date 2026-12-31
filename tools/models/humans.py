@@ -150,98 +150,6 @@ def howitzer():
     m.build()
 
 
-def archer():
-    m = Model("archer", "humans")
-    m.bone("hips", (0, 0, 0.42))
-    m.bone("chest", (0, 0, 0.52), "hips")
-    m.bone("head", (0.02, 0, 0.8), "chest")
-    m.bone("cape", (-0.12, 0, 0.76), "chest")
-    m.bone("hem", (-0.24, 0, 0.45), "cape")
-    m.bone("leg.L", (0, 0.1, 0.42), "hips")
-    m.bone("shin.L", (0.03, 0.11, 0.24), "leg.L")
-    m.bone("arm.L", (0.02, 0.2, 0.75), "chest")
-    m.bone("fore.L", (0.12, 0.25, 0.58), "arm.L")
-    m.bone("bow", (0.34, 0.16, 0.6), "fore.L")
-    m.bone("arrow", (0.3, 0.0, 0.7), "chest")
-    m.bone("tip", (0.75, 0.0, 0.7), "chest")
-
-    m.add(both(tube([(0, 0.1, 0.46), (0.03, 0.11, 0.24), (0.03, 0.11, 0.2)], [0.095, 0.085, 0.08], 7, "cloth").set(lift=-0.1).on("leg.L"),
-               tube([(0.03, 0.11, 0.27), (0.01, 0.11, 0.16), (0.0, 0.11, 0.05)], [0.1, 0.085, 0.085], 7, "leather").on("shin.L"),
-               hull([(-0.09, 0.03, 0), (-0.09, 0.19, 0), (0.2, 0.04, 0), (0.2, 0.18, 0), (0.24, 0.11, 0.02), (-0.09, 0.05, 0.12), (-0.09, 0.17, 0.12), (0.1, 0.05, 0.14), (0.1, 0.17, 0.14), (0.2, 0.11, 0.09)], "leather", 0.018).set(lift=-0.08).on("shin.L")))
-    # Coat, belt, breastplate.
-    m.add(tube([(0, 0, 0.3), (0, 0, 0.44), (0, 0, 0.5)], [(0.23, 0.2), (0.18, 0.15), (0.17, 0.14)], 8, "cloth", smooth=30), bone="hips")
-    m.add(tube([(0, 0, 0.45), (0, 0, 0.52)], [(0.185, 0.16), (0.185, 0.16)], 8, "leather", smooth=30).bevel(0.012), bone="hips")
-    m.add(box(0.05, 0.12, 0.09, "gold", 0.014).move(0.165, 0, 0.44), bone="hips")
-    m.add(hull([(0.15, 0.1, 0.51), (0.19, 0.0, 0.62), (0.17, 0.13, 0.76), (0.1, 0.18, 0.8), (-0.14, 0.12, 0.5), (-0.16, 0.16, 0.78), (0.0, 0.2, 0.66)], "mech", 0.018, both=True), bone="chest")
-    # Mantle in the team's colour, cape behind it.
-    mantle = tube([(-0.03, 0, 0.62), (-0.03, 0, 0.73), (0, 0, 0.84)], [(0.35, 0.28), (0.29, 0.23), (0.14, 0.14)], 9, "cloth", smooth=25, twist=0).bevel(0.012, 40).team()
-    mantle.warp(lambda x, y, z: (x, y, z - 0.12 * max(0, -x) + 0.05 * abs(math.sin(4.5 * math.atan2(y, x))) * (z < 0.66)))
-    m.add(mantle, bone="chest")
-    for bone, z0, z1, a, b, c, d in (("cape", 0.76, 0.42, 0.17, 0.25, -0.15, -0.28), ("hem", 0.45, 0.13, 0.245, 0.31, -0.265, -0.42)):
-        m.add(hull([(c, a, z0), (c - 0.07, a * 0.6, z0 + 0.02), (d, b, z1), (d - 0.09, b * 0.55, z1 - 0.02), (d - 0.05, 0, z1 - 0.1 * (bone == "hem")), (c + 0.05, a * 0.8, z0), (d + 0.05, b * 0.8, z1)], "cloth", 0.016, both=True), bone=bone)
-    # Hood: a deep cowl drawn to a point behind, two lights in the dark.
-    hood = hull([(0.16, 0.0, 1.21), (0.2, 0.08, 1.15), (0.17, 0.15, 1.02), (0.12, 0.14, 0.84), (-0.1, 0.17, 0.85), (-0.16, 0.18, 1.02), (-0.08, 0.13, 1.19), (-0.26, 0.05, 1.12), (-0.34, 0.0, 1.03),
-                 (-0.2, 0.08, 0.84), (0.0, 0.05, 1.26), (0.0, 0.19, 1.0)], "cloth", 0.022, both=True).set(lift=0.1)
-    face = hull([(0.17, 0.0, 1.17), (0.175, 0.085, 1.09), (0.16, 0.11, 0.98), (0.14, 0.09, 0.86), (0.2, 0.0, 1.0), (0.16, 0.0, 0.84), (0.05, 0.08, 1.0)], "ink", 0, both=True)
-    crest = hull([(0.17, 0.035, 1.2), (0.0, 0.045, 1.245), (-0.26, 0.03, 1.12), (-0.36, 0.0, 1.03), (0.18, 0.02, 1.235), (0.0, 0.03, 1.295), (-0.27, 0.015, 1.165), (-0.22, 0.03, 1.0)], bevel=0.01, both=True).team()
-    m.add(hood, face, crest, bone="head")
-    m.add(both(hull([(0.2, 0.035, 1.05), (0.2, 0.085, 1.075), (0.215, 0.04, 1.0), (0.2, 0.09, 1.015), (0.17, 0.06, 1.03)], bevel=0).glow(WHITE, CYAN, (0.21, 0.04, 1.02), 0.09)), bone="head")
-    m.add(hull([(0.215, 0.0, 0.97), (0.18, 0.09, 0.96), (0.16, 0.08, 0.86), (0.19, 0.0, 0.84)], "mech", 0.012, both=True), bone="head")
-    m.add(both(tube([(0.215, 0.05, 1.17), (0.2, 0.135, 1.03), (0.145, 0.12, 0.87)], [0.018, 0.022, 0.018], 4, "gold")), bone="head")
-    # Quiver.
-    q = lathe([(0, 0.06), (0.36, 0.085), (0.38, 0.095), (0.42, 0.095), (0.42, 0.06), (0.4, 0)], 8, "leather", axis="z")
-    q = [q, ring((0, 0, 0.4), 0.1, 0.05, 8, axis="z", hole=0.07)] + [lathe([(0.35, 0.02), (0.5, 0.02), (0.5, 0.045), (0.6, 0.0)], 4, axis="z").move(a, b, 0).glow(WHITE, CYAN, (a, b, 0.6), 0.16) for a, b in ((0.03, 0.03), (-0.03, 0.02), (0, -0.04))]
-    m.add([p.rot("x", 28).rot("y", -16).move(-0.17, 0.12, 0.5) for p in q], bone="chest")
-    # Arms and the bow of light, held aslant so that it is seen from above.
-    m.add(both(tube([(0.0, 0.2, 0.77), (0.06, 0.25, 0.68), (0.12, 0.25, 0.58)], [0.085, 0.08, 0.07], 7, "cloth").on("arm.L"),
-               tube([(0.1, 0.25, 0.6), (0.2, 0.22, 0.6), (0.3, 0.17, 0.6)], [0.07, 0.085, 0.07], 7, "leather", smooth=30).bevel(0.01, 40).on("fore.L"),
-               hull([(0.28, 0.12, 0.55), (0.28, 0.21, 0.55), (0.28, 0.12, 0.65), (0.28, 0.21, 0.65), (0.39, 0.13, 0.56), (0.39, 0.2, 0.56), (0.39, 0.13, 0.64), (0.39, 0.2, 0.64)], "leather", 0.015).set(lift=0.15).on("fore.L")))
-    bow = [hull([(0.0, 0.03, -0.12), (0.0, 0.03, 0.12), (0.09, 0.025, -0.16), (0.09, 0.025, 0.16), (0.12, 0.02, 0)], "mech_pale", 0.012, both=True)]
-    for s in (1, -1):
-        bow.append(slab([(0.03, 0.12 * s), (0.13, 0.13 * s), (0.17, 0.3 * s), (0.1, 0.47 * s), (-0.1, 0.6 * s), (0.03, 0.43 * s), (0.06, 0.28 * s)], 0.05, bevel=0, rim=0.8).glow(WHITE, CYAN, (0.04, 0, 0.3 * s), 0.3))
-        bow.append(slab([(0.085, 0.14 * s), (0.13, 0.16 * s), (0.15, 0.3 * s), (0.09, 0.44 * s), (-0.04, 0.54 * s), (0.055, 0.42 * s), (0.1, 0.28 * s)], 0.062, bevel=0, rim=0.8).glow("#e2ffff"))
-        bow.append(ring((0.055, 0, 0.13 * s), 0.055, 0.04, 6, axis="z", hole=0.02))
-    m.add([p.rot("x", 50).move(0.33, 0.16, 0.6) for p in bow], bone="bow")
-    shaft = [lathe([(-0.28, 0.012), (0.24, 0.014), (0.24, 0.045), (0.42, 0.0)], 4).glow(WHITE, CYAN, (0.4, 0, 0), 0.5)]
-    m.add([p.move(0.33, 0, 0.7) for p in shaft], bone="arrow")
-
-    hide = {"arrow": dict(s=0.001)}
-    m.info["stride"] = 1.26
-
-    def idle(t):
-        b = wave(t)
-        return {**hide, "chest": (0, 1.5 * b, 0), "hips": dict(p=(0, 0, -0.006 * (1 + b))), "head": (0, 0, 8 * wave(t, 1, 0.2)), "cape": (0, 3 * wave(t, 1, -0.2), 0), "hem": (0, 5 * wave(t, 1, -0.3), 0), "bow": (3 * b, 0, 0)}
-
-    def walk(t):
-        d = {**hide, "hips": dict(p=(0, 0, 0.035 * abs(wave(t, 1, 0.12)) - 0.015), r=(0, 12, 0)), "chest": (0, 4, 8 * wave(t, 1, 0.25)), "head": (0, -13, -8 * wave(t, 1, 0.25)),
-             "cape": (0, 13 + 4 * wave(t, 2), 0), "hem": (0, 9 + 9 * wave(t, 2, -0.2), 0), "arm.L": (0, 12 + 10 * wave(t, 1, 0.25), 0), "arm.R": (0, 20 - 34 * wave(t, 1, 0.25), 0)}
-        for s, ph in (("L", 0.0), ("R", 0.5)):
-            a, k = step(t, ph, 42, 70)
-            d[f"leg.{s}"], d[f"shin.{s}"] = (0, a - 14, 0), (0, k, 0)
-        return d
-
-    def attack(t):
-        # Fires at once, then nocks and draws the next.
-        up = curve(t, (0, 1), (0.85, 1), (1, 1))
-        pull = curve(t, (0, 1), (0.05, 0), (0.45, 0), (0.9, 1), (1, 1))
-        reach = curve(t, (0.05, 0), (0.25, 1), (0.45, 1), (0.5, 0))
-        kick = curve(t, (0, 0), (0.08, 1), (0.35, 0))
-        return {"chest": (0, -4 * kick, -34 * up), "head": (0, 0, 30 * up), "arm.L": (0, -30, 34), "fore.L": (0, -10 + 6 * kick, 26), "bow": (-34, 32 + 8 * kick, -26),
-                "arm.R": (0, -44 + 60 * pull - 60 * reach, 18 - 40 * pull), "fore.R": (0, -16 - 30 * reach, 40 * pull),
-                "arrow": dict(p=(-0.16 * pull + 0.07, -0.0, 0.16), r=(0, 0, 34), s=0.001 if 0.0 < t < 0.45 else 1.0),
-                "leg.L": (0, -14, 0), "leg.R": (0, 14, 0), "cape": (0, 7 * kick, 0), "hips": dict(p=(-0.03 * kick, 0, -0.01))}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.3, 0.2), (0.7, 1), (0.82, 0.94), (1, 1))
-        return {**hide, "root": dict(r=(0, -86 * k, 0), p=(-0.05 * k, 0, 0.17 * k)), "head": (0, 20 * k, 20 * k), "arm.L": (-60 * k, -20 * k, 0), "arm.R": (50 * k, -70 * k, 0),
-                "leg.L": (0, -34 * k, 0), "shin.L": (0, 60 * k, 0), "leg.R": (12 * k, 6 * k, 0), "cape": (0, 14 * k, 0), "bow": (20 * k, 0, 40 * k)}
-    m.clip("idle", 2.6, idle, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 0.6, attack, hit=0.0)
-    m.clip("death", 0.9, death)
-    m.build()
-
-
 def skyhawk():
     m = Model("skyhawk", "humans", ground=False)
     H = 0.42
@@ -283,7 +191,46 @@ def skyhawk():
         y, z = 0.72 + 0.072 * math.cos(a), H - 0.1 + 0.072 * math.sin(a)
         m.add(both(lathe([(0.2, 0.055), (0.42, 0.055), (0.46, 0.05)], 6, "parchment").move(0, y, z).on("rack.L"),
                    lathe([(0.46, 0.058), (0.5, 0.055), (0.6, 0.0)], 6, "mane").move(0, y, z).set(lift=0.12).on("rack.L")))
+    # Legs, folded along the belly while it flies.
+    for n, at, up in (("leg.L", (-0.05, 0.17, H - 0.05), "body"), ("shin.L", (-0.37, 0.17, H - 0.11), "leg.L"), ("foot.L", (-0.03, 0.17, H - 0.21), "shin.L"), ("cannon.L", (0.1, 0.72, H - 0.1), "pod.L")):
+        m.bone(n, at, up)
+    m.add(both(hull([(0.02, 0.1, H - 0.1), (0.02, 0.24, H - 0.1), (0.02, 0.1, H + 0.01), (0.02, 0.24, H + 0.01), (-0.42, 0.12, H - 0.16), (-0.42, 0.22, H - 0.16), (-0.42, 0.12, H - 0.07), (-0.42, 0.22, H - 0.07)], bevel=0.015).team().on("leg.L"),
+               lathe([(-0.07, 0.04), (-0.05, 0.065), (0.05, 0.065), (0.07, 0.04)], 7, "gold", axis="y").move(-0.37, 0.17, H - 0.11).on("shin.L"),
+               hull([(-0.37, 0.13, H - 0.155), (-0.37, 0.21, H - 0.155), (-0.37, 0.13, H - 0.075), (-0.37, 0.21, H - 0.075), (-0.02, 0.135, H - 0.25), (-0.02, 0.205, H - 0.25), (-0.02, 0.135, H - 0.18), (-0.02, 0.205, H - 0.18)], "mech", 0.012).on("shin.L"),
+               hull([(-0.1, 0.11, H - 0.26), (-0.1, 0.23, H - 0.26), (0.2, 0.12, H - 0.27), (0.2, 0.22, H - 0.27), (0.24, 0.17, H - 0.27), (-0.06, 0.13, H - 0.18), (-0.06, 0.21, H - 0.18), (0.1, 0.17, H - 0.2)], "mech_dark", 0.014).set(lift=0.1).on("foot.L"),
+               lathe([(-0.2, 0.05), (0.2, 0.05), (0.2, 0.075), (0.3, 0.075), (0.3, 0.045), (0.24, 0)], 8, "mech_dark").move(0, 0.72, H - 0.1).on("cannon.L")))
     m.info["air"] = True
+
+    def land(k):
+        """k of the way from flying to standing on its legs."""
+        a, b = curve(k, (0, 0), (0.7, 1)), curve(k, (0.3, 0), (1, 1))
+        d = {"body": dict(p=(0, 0, 0.68 * a), r=(0, -28 * a, 0)), "flame": dict(s=max(0.01, 1 - 1.4 * k)), "jet.L": dict(s=max(0.01, 1 - 1.4 * k)), "jet.R": dict(s=max(0.01, 1 - 1.4 * k))}
+        for s, q in (("L", 1), ("R", -1)):
+            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = dict(r=(0, -16 * a, 0), s=1 + 0.62 * a), (0, 92 * a, 0), (0, -48 * a, 0)
+            d[f"wing.{s}"] = (6 * b * q, 0, 0)
+            d[f"pod.{s}"] = dict(r=(-6 * b * q, 28 * b, 0), p=(0.26 * b, -0.1 * b * q, -0.02 * b))
+            d[f"rack.{s}"], d[f"cannon.{s}"] = dict(p=(-0.34 * b, 0, 0)), dict(p=(0.34 * b, 0, 0))
+        return d
+
+    def stalk(t):
+        d = land(1)
+        d["body"] = dict(p=(0, 0, 0.66 + 0.04 * wave(t, 2, 0.1)), r=(4 * wave(t, 1, 0.1), -24, 5 * wave(t, 1, 0.25)))
+        for s, ph in (("L", 0.0), ("R", 0.5)):
+            a, k = step(t, ph, 30, 34)
+            d[f"leg.{s}"], d[f"shin.{s}"], d[f"foot.{s}"] = dict(r=(0, -20 + a - k * 0.6, 0), s=1.62), (0, 92 + k, 0), (0, -48 - a - k * 0.4, 0)
+        return d
+
+    def strafe(t):
+        l, r = max(0, wave(t, 2)), max(0, -wave(t, 2))
+        d = land(1)
+        d["cannon.L"], d["cannon.R"] = dict(p=(0.34 - 0.12 * r, 0, 0)), dict(p=(0.34 - 0.12 * l, 0, 0))
+        d["body"] = dict(p=(-0.03 * (l + r), 0, 0.68), r=(0, -29, 2 * l - 2 * r))
+        return d
+    m.info["s_stride"] = 1.4
+    m.clip("set", 1.2, land)
+    m.clip("s_idle", 2.4, lambda t: mix(land(1), {"body": dict(p=(0, 0, 0.012 * wave(t)), r=(0, 0, 4 * wave(t, 1, 0.3))), "leg.L": (0, -1.2 * wave(t), 0), "leg.R": (0, -1.2 * wave(t), 0), "shin.L": (0, 1.2 * wave(t), 0), "shin.R": (0, 1.2 * wave(t), 0)}), True)
+    m.clip("s_walk", 0.5, stalk, True)
+    m.clip("s_attack", 0.7, strafe, hit=0.0)
 
     def fire(t, k=1.0):
         return dict(s=(k * (1 + 0.12 * wave(t, 7) + 0.08 * wave(t, 4, 0.3)), 1, 1))

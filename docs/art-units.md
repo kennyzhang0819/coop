@@ -65,7 +65,7 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 
 ## What it costs
 
-**Work.** The kit is 1750 lines and is done. A unit is 510 (Howitzer) to 640 lines (Archer) of shapes and clips. Both, with the kit, took one agent under an hour of the clock and seven rounds each. A further infantryman or vehicle of the Humans: 20 to 30 minutes, since straps, fists, boots, pouches, wheels, treads and skins are there. The first beast and the first plant need their own shapes and skins (skin, fur, bark, leaves) and will take longer. These are estimates; only the two were made. Looking and judging is the part that does not shrink.
+**Work.** The kit is 1750 lines and is done. A unit is 510 (Howitzer) to 640 lines (Archer) of shapes and clips. Both, with the kit, took one agent about an hour of the clock and seven rounds each. A further infantryman or vehicle of the Humans: 20 to 30 minutes, since straps, fists, boots, pouches, wheels, treads and skins are there. The first beast and the first plant need their own shapes and skins (skin, fur, bark, leaves) and will take longer. These are estimates; only the two were made. Looking and judging is the part that does not shrink.
 
 **What sharing gives.** One set of skins is why the two look like one army. The bake is the same for all. Trim sheets and tiling materials would save memory, not work, and only matter with many units.
 
@@ -78,7 +78,7 @@ StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the 
 | 200 Archers | 1.85 million | 0.68 million |
 | 200 Howitzers | 3.66 million | 1.83 million |
 
-- Draws go down: 2 a unit with its shadow, against 4 to 6 today. On the same picture with 9 of 20 units in HD: 255 draws against 291, 534 against 378 thousand triangles.
+- Draws go down: 2 a unit with its shadow, against 4 to 6 today. In the picture at the top, land included and only some of the units in HD: 146 draws against 182, 371 against 214 thousand triangles.
 - Levels of detail were made at load with `ImporterMesh.generate_lods`, 20 to 30 ms a unit, and need `mesh_lod_threshold` at 4 (at 1 they are never used from that distance). They are measured, not built in, and whether an exported game can make them is not checked; else `build.py` has to write them.
 - **Memory is the real price**: three pictures of 1024 with mipmaps are 16 MB a kind as they are loaded now, 1.3 GB for 80 kinds. Compressed for the graphics card (BC7) 4 MB a kind, 320 MB; at 512, which is still more than the screen shows at the game's distance, 80 MB.
 - No frame rate was measured: this machine has no graphics card.

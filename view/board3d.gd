@@ -1,7 +1,7 @@
 extends Node3D
-## The same bare viewer as board.gd, in 3D. godot --path . res://scenes/main3d.tscn -- map=nights
-## F1 F2 F3 change the map, F4 takes the fog away, F5 shows what a frame costs. stress=200 is a battle
-## that never ends. See docs/3d.md.
+## The sandbox: the land, who stands on it, and one who plays (play3d.gd, docs/controls.md).
+## godot --path . -- map=nights me=shepherd ally=gardener ore=5000 oil=5000. stress=200 is a battle that never ends.
+## Ctrl+Shift with F1 F2 F3 changes the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
 
 const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
@@ -9,8 +9,12 @@ const Terrain := preload("res://view/terrain3d.gd")
 const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
+const Light := preload("res://view/light3d.gd")
+const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Looks := preload("res://view/looks3d.gd")
+const Clock := preload("res://view/clock.gd")
+const Play := preload("res://view/play3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -21,12 +25,14 @@ var terrain: Terrain
 var scenery: Scenery
 var units: Units
 var cam := Cam.new()
-var due := 0.0
+var clock := Clock.new()
 var reveal := false
 var land: Node3D
 var fogged: Array[ShaderMaterial] = []
 var cost := Label.new()
 var stress: Stress
+var play: Play
+var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
 var _fog: Array[ImageTexture] = []
 var _fog_at := 0.0
@@ -37,18 +43,24 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
-		if a == "hd=1":
+		elif a == "hd=1":
 			Units.hd = true
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+		elif setup.has(a.get_slice("=", 0)) and "=" in a:
+			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	Light.Quality.from_args()
 	add_child(cam)
 	cost.position = Vector2(12, 8)
 	cost.visible = false
 	add_child(cost)
+	play = Play.new(self)
+	add_child(play)
+	clock.heard = play.heard
 	open(name_of)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stress="):
 			stress = Stress.new(self, int(a.substr(7)))
 			add_child(stress)
+			play.show_all(false)
 
 
 func open(name: String) -> void:
@@ -58,14 +70,16 @@ func open(name: String) -> void:
 	land = Node3D.new()
 	add_child(land)
 	world = World.new()
-	world.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
-	due = 0.0
+	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	clock.take(world)
 	var look: Dictionary = Looks.ALL[name].duplicate()
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
 	for t: Array in world.map.get("tracks", []):
 		for x in range(-14, ground_width() + 14):
 			look.worn.append(Vector3(x, t[0][1], 3.4))
+	look.worn.append_array(Roads.of(world))
+	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
 	var skins: Array[Image] = []
@@ -87,7 +101,7 @@ func open(name: String) -> void:
 	land.add_child(units)
 	fogged = terrain.materials + scenery.materials + units.materials
 	_below(look, name)
-	_light(look)
+	land.add_child(Light.new(look))
 	_fog.clear()
 	for i in 2:
 		_fog.append(ImageTexture.create_from_image(_fog_image()))
@@ -97,6 +111,7 @@ func open(name: String) -> void:
 	_set_fog()
 	cam.ground = ground
 	cam.look_at_place(look.pads[0])
+	play.begin()
 	if stress != null:
 		stress.begin()
 
@@ -142,36 +157,6 @@ func _below(look: Dictionary, name: String) -> void:
 	fogged.append(m)
 
 
-func _light(look: Dictionary) -> void:
-	var sun := DirectionalLight3D.new()
-	sun.light_color = look.sun
-	sun.light_energy = look.sun_power
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 75.0
-	sun.shadow_bias = 0.05
-	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 1.2
-	land.add_child(sun)
-	sun.look_at_from_position(look.sun_way, Vector3.ZERO)
-	var fill := DirectionalLight3D.new() # from behind, so that edges stand out
-	fill.light_color = look.fill
-	fill.light_energy = 0.35
-	land.add_child(fill)
-	fill.look_at_from_position(Vector3(0.7, 0.6, -0.5), Vector3.ZERO)
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = look.void
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = look.ambient
-	e.ambient_light_energy = look.ambient_power
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 1.6
-	var w := WorldEnvironment.new()
-	w.environment = e
-	land.add_child(w)
-
-
 func _fog_image() -> Image:
 	var n := world.sees.size()
 	var b := PackedByteArray()
@@ -200,22 +185,16 @@ func look_now() -> void:
 
 
 func _process(delta: float) -> void:
-	due = minf(due + delta, 0.25)
-	var t0 := Time.get_ticks_usec()
-	var ticks := 0
-	while due >= World.DT:
-		due -= World.DT
-		world.step()
-		ticks += 1
+	var ticks := clock.advance(delta, play.paused)
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
-	units.show_all(world, due / World.DT, reveal, delta)
+	units.show_all(world, clock.part(), reveal, delta)
 	if stress != null:
-		stress.note(delta, (t1 - t0) / 1000.0, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
+		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:
 		var v := get_viewport().get_viewport_rid()
 		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), draws(v), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
@@ -225,20 +204,16 @@ static func draws(v: RID) -> int:
 	return RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME) + RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
-		var mine: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure).map(func(u: RefCounted) -> int: return u.id)
-		world.command(0, {"c": "order", "units": mine, "o": {"t": "move", "p": cam.pick(e.position)}})
-	elif e is InputEventKey and e.pressed and not e.echo:
-		match e.keycode:
-			KEY_F1:
-				open("trains")
-			KEY_F2:
-				open("nights")
-			KEY_F3:
-				open("bell")
-			KEY_F4:
-				reveal = not reveal
-				look_now()
-			KEY_F5:
-				cost.visible = not cost.visible
+func debug_key(code: int) -> void:
+	match code:
+		KEY_F1:
+			open("trains")
+		KEY_F2:
+			open("nights")
+		KEY_F3:
+			open("bell")
+		KEY_F4:
+			reveal = not reveal
+			look_now()
+		KEY_F5:
+			cost.visible = not cost.visible
