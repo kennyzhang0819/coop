@@ -123,21 +123,34 @@ func _pools() -> Array:
 	return old + [scars, ribbons, rays, films, shards, splints, leaves] + bodies.values()
 
 
+static func _picture(name: String) -> Image:
+	var i := _plain(name)
+	_pack(i)
+	return i
+
+
+static func _plain(name: String) -> Image:
+	var i := Image.new()
+	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
+	i.generate_mipmaps()
+	return i
+
+
+static func _pack(i: Image) -> void:
+	if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		i.compress(Image.COMPRESS_S3TC)
+
+
 ## The pictures of all effects, read once: a new board of effects is made with every scene and style.
 static func art() -> Dictionary:
 	if _art.is_empty():
 		var names: Array = FILMS + ["marks", "marks_n"]
 		var all: Array[Image] = []
 		all.resize(names.size())
-		var id := WorkerThreadPool.add_group_task(func(n: int) -> void:
-			var i := Image.new()
-			i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % names[n]))
-			i.generate_mipmaps()
-			all[n] = i, names.size(), -1, true, "pictures of effects")
+		var id := WorkerThreadPool.add_group_task(func(n: int) -> void: all[n] = _plain(names[n]), names.size(), -1, true, "pictures of effects")
 		WorkerThreadPool.wait_for_group_task_completion(id)
-		if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
-			for i in all:
-				i.compress(Image.COMPRESS_S3TC)
+		for i in all:
+			_pack(i)
 		_art["marks_n"] = ImageTexture.create_from_image(all.pop_back())
 		_art["marks"] = ImageTexture.create_from_image(all.pop_back())
 		var t := Texture2DArray.new()
