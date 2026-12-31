@@ -48,6 +48,6 @@
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
 - The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.
-- The Blight, Archer, Sapper and Howitzer are torn apart by a shell (`death2`); the others fall as one of their clips does, whatever killed them.
+- The Blight, Archer, Sapper, Howitzer, Dire Wolf and Rhino are torn apart by a shell (`death2`); the others fall as one of their clips does, whatever killed them.
 - The stain under the Blight is red, not purple.
 - `tip` of the dug-in Howitzer stays where it is while the barrel jumps back; `_siege` makes up for it with a fixed step.
