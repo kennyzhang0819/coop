@@ -9,6 +9,7 @@ const SCENES: Array[String] = ["base", "march", "battle", "parade", "range"]
 const TITLES := {"base": "Base", "march": "March", "battle": "Battle", "parade": "Parade", "range": "Range"}
 const SIZES: Array[int] = [20, 60, 120, 200]
 const ROW := 3.1 # cells from one kind on parade to the next
+const TURN := 12.0 # seconds to turn once round on parade
 const COLUMNS := {"Idle": -9.5, "Walk": -5.0, "Attack": 0.5, "Death": 10.5}
 
 var world: World
@@ -24,6 +25,7 @@ var lasting := true # targets do not run out of health
 var place := "Open ground" # one of places()
 var mid := Vector2.ZERO # the widest open place
 var room := 0.0 # cells from there to the nearest edge
+var turning := true # who stands on parade turns slowly, to be seen from every side
 var labels: Array = [] # {p, text, way, head}
 var column: Array = [] # ids of who marches
 
@@ -31,6 +33,8 @@ var _ids := [[], []]
 var _born := [0, 0]
 var _next := 0
 var _homes: Array = [] # where a base stands
+var _stands: Array = [] # ids of who stands on parade
+var _turned := -1
 var _walk: Array = [] # {u, a, b}
 var _pairs: Array = [] # {u, t, k, p}
 var _dying: Array = [] # {kind, p, u, at, owner}
@@ -40,8 +44,6 @@ var _leg := 0
 
 ## The map a name stands for: its own, the small art map, or an old one of the same kind.
 static func cells(name: String) -> Dictionary:
-	if name == "small":
-		return Defs.read("res://data/art_maps/foundry.json") if FileAccess.file_exists("res://data/art_maps/foundry.json") else {}
 	for path: String in ["res://data/maps/%s.json" % name, "res://data/art_maps/%s.json" % name]:
 		if FileAccess.file_exists(path):
 			return Defs.read(path)
@@ -129,6 +131,7 @@ func _settle() -> void:
 	_ids = [[], []]
 	_born = [0, 0]
 	_walk.clear()
+	_stands.clear()
 	_pairs.clear()
 	_dying.clear()
 	column.clear()
@@ -161,7 +164,8 @@ func view() -> Array:
 		"march":
 			return [_middle(column), 17.0]
 		"parade":
-			return [mid + Vector2(0.5, -0.3), maxf(17.0, (_deep(_in_order()) + 7.0) * 0.85)]
+			var over := 2.6 if Defs.UNITS[_in_order()[0]].air else 0.0 # who flies stands higher in the picture
+			return [mid + Vector2(0.5, -0.3 - over * 0.6), maxf(17.0, (_deep(_in_order()) + 7.0 + over) * 0.85)]
 		"range":
 			return [mid, 13.0]
 	return [mid, 17.0 if many <= 60 else 21.0]
@@ -204,6 +208,11 @@ func _ramp() -> Vector2:
 
 ## Each frame, before the ticks.
 func step(chosen: Dictionary) -> void:
+	if scene == "parade" and turning and world.tick != _turned:
+		for id: int in _stands:
+			if _is(id):
+				world.unit(id).face = wrapf(world.unit(id).face + TAU / (TURN * World.TICK), -PI, PI)
+	_turned = world.tick
 	if world.tick < _next:
 		return
 	_next = world.tick + 5
@@ -355,13 +364,14 @@ func _parade() -> void:
 	var side := 2 if one == "blight" else 0
 	var y := mid.y - _deep(kinds) / 2.0
 	for c: String in COLUMNS:
-		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3), "text": c, "way": 0, "head": true})
+		labels.append({"p": Vector2(mid.x + COLUMNS[c], y - 2.3 - (3.4 if Defs.UNITS[kinds[0]].air else 0.0)), "text": c, "way": 0, "head": true})
 	for i in kinds.size():
 		var k: String = kinds[i]
 		y += _gap(k) if i > 0 else 0.0
 		labels.append({"p": Vector2(mid.x + COLUMNS.Idle, y + 1.35), "text": Roster.name_of(k, Defs), "way": 0, "head": false})
 		var still := world.spawn(k, side, Vector2(mid.x + COLUMNS.Idle, y))
 		calm(still)
+		_stands.append(still.id)
 		if not Defs.UNITS[k].has("rooted"):
 			var goes := world.spawn(k, side, Vector2(mid.x + COLUMNS.Walk, y))
 			calm(goes)

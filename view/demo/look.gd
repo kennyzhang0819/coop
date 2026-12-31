@@ -8,17 +8,18 @@ const Fx := preload("res://view/fx3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Light := preload("res://view/light3d.gd")
 const Cam := preload("res://view/camera3d.gd")
-const LIKE := {"small": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
+const LIKE := {"yard": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
 
 var board: Node3D
 var missing: Array[String] = [] # pieces of its own it does not have here
+var broken: Array[String] = [] # what is there but does not work
 var land := Node3D.new() # ground, cliffs, props and light
 var bodies := Node3D.new() # units and effects
 var ground: Ground
 var env: Environment
 var sun: DirectionalLight3D
 var cam: Cam
-var units: Units
+var units: Node3D # units3d.gd, or what stands in for it
 var fx: Fx
 var tone := 1.0
 var shade := Color.BLACK # past the edge of the map
@@ -86,6 +87,7 @@ func span() -> float:
 	return 2.0 * cam.dist * tan(deg_to_rad(cam.fov / 2.0))
 
 
-func set_span(s: float) -> void:
+## `whole`: rather too much than too little of it.
+func set_span(s: float, _whole := false) -> void:
 	cam.want = clampf(s / (2.0 * tan(deg_to_rad(cam.LENS / 2.0))), cam.NEAR, cam.FURTHEST)
 	cam.dist = cam.want
