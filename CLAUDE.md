@@ -17,13 +17,14 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - A unit's other form is a kind of its own (`howitzer_set`, with `like`).
 - `data/maps/` and `art/maps/` are written by `tools/maps.py`: change it and run it, never the files. Art is copied from the screep repo by `tools/import_art.py`. `art/` has a `.gdignore` and is read as bytes (`view/art.gd`).
 - The 3D board (`scenes/main3d.tscn`, `view/*3d.gd`, `view/ground.gd`): docs/3d.md. After a change there run `tests/view3d_check.gd` and take a picture with `tools/shot3d.gd`. `art3d/ground/` is written by `tools/ground3d.py`.
-- The detailed land (`scenes/art_map.tscn`, `view/hd/`, `tools/hd_map/`) is an experiment on a map of its own: docs/art-maps.md, `tests/art_map_check.gd`. `art3d/hd/` and `data/art_maps/foundry.json` are written by `tools/hd_map/build.py`.
+- The detailed land (`scenes/art_map.tscn`, `view/hd/`, `tools/hd_map/`) is an experiment on a map of its own: docs/art-maps.md, `tests/art_map_check.gd`. `art3d/hd/` and `data/art_maps/yard.json` are written by `tools/hd_map/build.py`.
 - Effects (`view/fx*.gd`, `zones3d`, `states3d`, `bars3d`, `moss3d`): docs/effects.md. After a change there, or a new event, zone, buff or weapon `fx`: `tests/effects_check.gd`, and pictures with `tools/fx_shot.gd`. Clips in `view/units3d.gd`: `tests/clips_check.gd`.
 - After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture and read it.
 - Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
 - After a change to `sim/` or `data/`: `tests/abilities.sh` (seven seconds; one part: `-s tests/abilities_check.gd -- part=beasts only=fungus`). Tests of abilities are the `t_` functions in `tests/kits/`, on the empty field of `bench.gd`.
 - Units think every fourth tick, not each: in what a unit does by itself use `_each(u, n)`, never `tick % n`, and after changing `u.d` call `_facts(u)`. docs/speed.md. After a change to `state`, `move`, `combat` or the tick: `tests/speed_check.gd` and `tools/sim_bench.sh`.
 - `view/clock.gd` runs the ticks, one of them beside the drawing; never call `world.step()` from the view.
+- More views of the pixel units (`art/views/`, written by `tools/pixel/views/build.py`): docs/art-views.md. After a change there: `tests/views_check.gd`.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Working side by side

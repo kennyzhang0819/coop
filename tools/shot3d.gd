@@ -10,7 +10,10 @@ func _init() -> void:
 	var t0 := Time.get_ticks_msec()
 	root.add_child(board)
 	await process_frame
-	print("%s: built in %d ms, land %d triangles, cliffs %d m, %d props" % [board.name_of, Time.get_ticks_msec() - t0, board.terrain.tris, board.terrain.cliffs, board.scenery.count])
+	if board.dresser != null:
+		print("%s: built in %d ms %s, %d pieces" % [board.name_of, Time.get_ticks_msec() - t0, board.dresser.took, board.dresser.builder.placed.size()])
+	else:
+		print("%s: built in %d ms, land %d triangles, cliffs %d m, %d props" % [board.name_of, Time.get_ticks_msec() - t0, board.terrain.tris, board.terrain.cliffs, board.scenery.count])
 	RenderingServer.render_loop_enabled = false
 	for a in args:
 		if a.begins_with("army="): # some of everybody, and a few enemies to the right

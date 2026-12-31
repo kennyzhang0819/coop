@@ -8,6 +8,7 @@ const REACH := 5.0
 
 var materials: Array[ShaderMaterial] = []
 var light: Light
+var lights := 0
 
 
 func _init(lamps: Array[Vector3], wisps: Array, look: Dictionary, land: RefCounted) -> void:
@@ -35,6 +36,7 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	o.distance_fade_begin = 55.0
 	o.position = p
 	add_child(o)
+	lights += 1
 
 
 func _material(shader: String) -> ShaderMaterial:
@@ -55,7 +57,7 @@ func _mist(land: RefCounted) -> void:
 		m.position = Vector3(size.x / 2.0, [-0.35, 0.55][k], size.y / 2.0)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := _material("moor_mist")
-		mat.set_shader_parameter("clouds", Kit.texture("moor_clouds"))
+		mat.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
 		mat.set_shader_parameter("shore", land.shore)
 		mat.set_shader_parameter("lies_from", -Vector2.ONE * (land.Ground.PAD + land.Ground.STEP / 2.0))
 		mat.set_shader_parameter("lies_size", Vector2(land.ground.w, land.ground.h) * land.Ground.STEP)

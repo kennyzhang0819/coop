@@ -1,35 +1,37 @@
 extends "res://view/hd/builder.gd"
 ## Stands the moor's pieces: cliffs of slate along every edge, masonry where the look says people built, banks and reeds by
-## the water, trees and growth by rule, the rest from data/art_maps/moor.look.json.
+## the water, trees and growth by rule, the rest from data/land/moor.json.
 
 const LEVEL := -0.75
+const MODULE := 3.0
 const STEPS: Array[String] = ["step_a", "step_c", "step_e", "step_b", "step_f", "step_d"]
 const MASONRY: Array[String] = ["wall_a", "wall_b", "wall_a", "wall_c", "wall_a", "wall_d", "wall_b", "wall_a", "wall_c"]
 const TREES := { # what grows on it, how tall, how wide it stands
 	"dead_a": ["twigs_a", 8.0, 1.5], "dead_b": ["twigs_b", 6.6, 1.3], "dead_c": ["twigs_c", 4.8, 0.9], "live_a": ["crown_a", 7.6, 1.6], "live_b": ["crown_b", 6.0, 1.3]}
 const DECALS := {"puddle": 0, "puddle_long": 1, "ruts": 2, "leaves": 3, "leaves_red": 4, "stones": 5, "stones_large": 6, "flags": 7, "flags_few": 8, "moss": 9, "cuttings": 10, "roots": 11, "bones": 12, "sigil": 13, "shade": 14, "foundation": 15}
-const GROWTH := ["tuft_a", "tuft_b", "rush", "heather", "fern", "shrooms", "reeds", "bush", "bush_dry", "pads", "ivy", "beard", "lip"]
+const GROWTH := ["tuft_a", "tuft_b", "rush", "heather", "fern", "shrooms", "reeds", "pads", "ivy", "beard", "lip"]
 
 var mirrored := Node3D.new()
+var under: Array[Transform3D] = [] # where the mirrored pieces stand, for tests
 var groves: Array[Vector3] = []
 var held := [] # Vector3 x, y, reach: kept clear of what grows by rule
 var _seen := {} # set -> its mirror's material
 
 
-func _init(land: Land, seed_: int) -> void:
-	super(land, seed_)
+func _init(land: Land, t: Dictionary, seed_: int) -> void:
+	super(land, t, seed_)
 	node.add_child(mirrored)
 
 
 func material(set_name: String) -> ShaderMaterial:
 	if not _skins.has(set_name):
 		var m := ShaderMaterial.new()
-		if set_name == "moor_leaves":
+		if set_name == "moor/leaves":
 			m.shader = load("res://view/shaders3d/moor_leaf.gdshader")
 			m.set_shader_parameter("skin", Kit.texture(set_name))
 		else:
 			m = Kit.material(set_name)
-			m.set_shader_parameter("grain", Kit.texture("ground_moor_rock" if set_name != "moor_yard" else "ground_moor_peat"))
+			m.set_shader_parameter("grain", Kit.texture("moor/ground_rock" if set_name != "moor/yard" else "moor/ground_peat"))
 			m.set_shader_parameter("grainy", 0.30)
 			m.set_shader_parameter("grain_size", 5.0)
 			m.set_shader_parameter("dust", Color("4e5a38"))
@@ -45,7 +47,7 @@ func _mirror_of(set_name: String) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/shaders3d/moor_mirror.gdshader")
 		m.set_shader_parameter("skin", Kit.texture(set_name))
-		m.set_shader_parameter("cut", float(set_name == "moor_leaves"))
+		m.set_shader_parameter("cut", float(set_name == "moor/leaves"))
 		m.set_shader_parameter("level", LEVEL)
 		_seen[set_name] = m
 		materials.append(m)
@@ -56,7 +58,7 @@ func flush() -> void:
 	_mirror()
 	super()
 	for m: Node in node.get_children():
-		if m is MultiMeshInstance3D and (GROWTH.any(func(g: String) -> bool: return String(m.name).contains(g)) and not String(m.name).contains("bush")):
+		if m is MultiMeshInstance3D and GROWTH.any(func(g: String) -> bool: return String(m.name).contains("leaves_" + g)):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -66,11 +68,11 @@ func _mirror() -> void:
 	var all := {}
 	for key: String in _put:
 		var k := key.split("|")
-		if k[1] in ["pads", "planks", "lip"]:
+		if k[0].get_file() in ["pads", "planks", "lip"]:
 			continue
 		for q: Array in _put[key]:
 			var at: Transform3D = q[0]
-			var tall: float = Kit.mesh(k[0], k[1]).get_aabb().size.y * at.basis.y.length() + at.origin.y - LEVEL
+			var tall: float = Kit.mesh(k[0]).get_aabb().size.y * at.basis.y.length() + at.origin.y - LEVEL
 			var near := false # is there water where its picture falls, to the south of it?
 			var p := Vector2(at.origin.x, at.origin.z)
 			for d: float in [0.0, 0.7, 1.4, 2.4, 3.6, 5.0]:
@@ -78,27 +80,28 @@ func _mirror() -> void:
 			if near:
 				if not all.has(key):
 					all[key] = []
-				all[key].append([Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, LEVEL * 2.0, 0)) * at, q[1]])
+				under.append(Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, LEVEL * 2.0, 0)) * at)
+				all[key].append([under[-1], q[1]])
 	for key: String in all:
 		var k := key.split("|")
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = Kit.mesh(k[0], k[1])
+		mm.mesh = Kit.mesh(k[0])
 		mm.instance_count = all[key].size()
 		for i in all[key].size():
 			mm.set_instance_transform(i, all[key][i][0])
 			mm.set_instance_color(i, all[key][i][1])
 		var m := MultiMeshInstance3D.new()
 		m.multimesh = mm
-		m.material_override = _mirror_of(k[0])
+		m.material_override = _mirror_of(k[0].get_base_dir())
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.name = ("mirror_" + key).validate_node_name()
 		mirrored.add_child(m)
 
 
 func grow(piece: String, p: Vector2, y: float, size: float, tone := Color(1, 1, 1, 1), turn := -1.0) -> void:
-	put("moor_leaves", piece, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU if turn < 0.0 else turn).scaled(Vector3.ONE * size), Vector3(p.x, y, p.y)), tone)
+	put("moor/leaves/" + piece, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU if turn < 0.0 else turn).scaled(Vector3.ONE * size), Vector3(p.x, y, p.y)), tone)
 
 
 func _low() -> Color:
@@ -114,15 +117,15 @@ func _green() -> Color:
 
 func tree(kind: String, p: Vector2, y: float, size: float, turn: float) -> void:
 	var at := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.05, p.y))
-	put("moor_trees", kind, at, Color(1, 1, 1, 0.4))
-	put("moor_leaves", TREES[kind][0], at, _green() if kind.begins_with("live") else Color(0.62, 0.56, 0.50, 0.5))
+	put("moor/trees/" + kind, at, Color(1, 1, 1, 0.4))
+	put("moor/leaves/" + TREES[kind][0], at, _green() if kind.begins_with("live") else Color(0.62, 0.56, 0.50, 0.5))
 	groves.append(Vector3(p.x, p.y, TREES[kind][1] * 0.55 * size))
 
 
 ## No branch hangs so low over ground one walks on that it is in the way.
 func _lifts(leaves: String, at: Transform3D) -> bool:
 	var g := _land.real
-	for p: Vector3 in Kit.mesh("moor_leaves", leaves).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+	for p: Vector3 in Kit.mesh("moor/leaves/" + leaves).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		var q := at * p
 		if g.cell(floori(q.x), floori(q.z)) != 0 and q.y < g.height_at(Vector2(q.x, q.z)) + 2.0:
 			return false
@@ -197,7 +200,7 @@ func _edge(l: Dictionary, wet: bool) -> void:
 		if what == 2 and run.size() > 5:
 			_masonry(run, high, wet)
 		else:
-			_natural(run, high, wet)
+			_banked(run, high, wet)
 
 
 func _outward(p: Vector2, wet: bool) -> Vector2:
@@ -207,7 +210,7 @@ func _outward(p: Vector2, wet: bool) -> Vector2:
 	return -Vector2(g.sample(f, p + Vector2(e, 0)) - g.sample(f, p - Vector2(e, 0)), g.sample(f, p + Vector2(0, e)) - g.sample(f, p - Vector2(0, e))).normalized()
 
 
-func _natural(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
+func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
 	var next := 0.6
 	var gone := 0.0
 	var turn := _rng.randi() % STEPS.size()
@@ -234,16 +237,16 @@ func _natural(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			for k in 2:
 				var q := p + out * _rng.randf_range(0.0, 0.3) + Vector2(_rng.randf_range(-0.4, 0.4), _rng.randf_range(-0.4, 0.4))
 				var b := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.35, 0.6)), Vector3(q.x, 0.05, q.y))
-				if room("moor_rocks", "boulder_c", b) > 0.0:
-					put("moor_rocks", "boulder_c", b, _slate())
+				if room("moor/rocks/boulder_c", b) > 0.0:
+					put("moor/rocks/boulder_c", b, _slate())
 			next = gone + 0.9
 			continue
 		var basis_ := basis_of(out.rotated(_rng.randf_range(-0.10, 0.10)))
 		var done := false
 		for step in 7:
 			var at := Transform3D(Basis(basis_.x * wide, basis_.y * rise, basis_.z * 0.92), Vector3(p.x, foot, p.y) + Vector3(out.x, 0, out.y) * (0.36 - 0.11 * step))
-			if _clear("moor_rocks", piece, at, y):
-				put("moor_rocks", piece, at, _slate())
+			if _clear("moor/rocks/" + piece, at, y):
+				put("moor/rocks/" + piece, at, _slate())
 				done = true
 				break
 			if step == 4:
@@ -254,10 +257,10 @@ func _natural(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 
 
 ## Off where one walks: above its top nothing, beside it nothing below.
-func _clear(set_name: String, piece: String, at: Transform3D, top: float) -> bool:
+func _clear(piece: String, at: Transform3D, top: float) -> bool:
 	var g := _land.real
 	var in_ := 0
-	for p in shape(set_name, piece):
+	for p in shape(piece):
 		var q := at * p
 		var c := g.cell(floori(q.x), floori(q.z))
 		if c == 0:
@@ -273,9 +276,9 @@ func _clear(set_name: String, piece: String, at: Transform3D, top: float) -> boo
 
 
 ## As the check sees it: nothing higher than a knee inside a cell one walks on.
-func _fits(set_name: String, piece: String, at: Transform3D) -> bool:
+func _off(piece: String, at: Transform3D) -> bool:
 	var g := _land.real
-	for p in shape(set_name, piece):
+	for p in shape(piece):
 		var q := at * p
 		if g.cell(floori(q.x), floori(q.z)) == 0 or minf(minf(fposmod(q.x, 1.0), 1.0 - fposmod(q.x, 1.0)), minf(fposmod(q.z, 1.0), 1.0 - fposmod(q.z, 1.0))) < 0.11:
 			continue
@@ -289,15 +292,15 @@ func _dress(p: Vector2, out: Vector2, y: float, wet: bool) -> void:
 	var roll := _rng.randf()
 	var edge := Vector3(p.x, y, p.y) + Vector3(out.x, 0, out.y) * 0.30
 	if roll < 0.55:
-		put("moor_leaves", "lip", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.7, 0.95)), edge - Vector3(out.x, 0.02, out.y) * 0.15), _green())
+		put("moor/leaves/lip", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.7, 0.95)), edge - Vector3(out.x, 0.02, out.y) * 0.15), _green())
 	if y < 1.2:
 		return
 	if roll > 0.42 and roll < 0.62:
-		put("moor_leaves", "beard" if roll < 0.47 else "ivy", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.15)), edge + Vector3(out.x, 0.0, out.y) * 0.08), _low())
+		put("moor/leaves/beard" if roll < 0.47 else "moor/leaves/ivy", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.15)), edge + Vector3(out.x, 0.0, out.y) * 0.08), _low())
 	elif roll > 0.86 and not wet:
 		var at := Transform3D(b, Vector3(p.x, 0, p.y) + Vector3(out.x, 0, out.y) * 0.20)
-		if _clear("moor_trees", "roots_a", at, y):
-			put("moor_trees", ["roots_a", "roots_b"][_rng.randi() % 2], at, Color(1, 1, 1, 0.3))
+		if _clear("moor/trees/roots_a", at, y):
+			put("moor/trees/" + ["roots_a", "roots_b"][_rng.randi() % 2], at, Color(1, 1, 1, 0.3))
 
 
 func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
@@ -349,8 +352,8 @@ func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			var fits := false
 			for try in 8:
 				var at := Transform3D(turned_ if try < 5 else turned_.scaled_local(Vector3(0.94, 1, 0.6)), Vector3(c.x, foot, c.y))
-				if _fits("moor_walls", piece, at):
-					put("moor_walls", piece, at, Color(0.94, 0.97, 1.0, 0.35))
+				if _off("moor/walls/" + piece, at):
+					put("moor/walls/" + piece, at, Color(0.94, 0.97, 1.0, 0.35))
 					fits = true
 					break
 				if try == 3:
@@ -359,7 +362,7 @@ func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			if not fits:
 				continue
 			if _rng.randf() < 0.30 and y > 1.0:
-				put("moor_leaves", "ivy", Transform3D(basis_of(out).scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.2)), Vector3(c.x + out.x * 0.12, y + 0.02, c.y + out.y * 0.12)), _low())
+				put("moor/leaves/ivy", Transform3D(basis_of(out).scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.2)), Vector3(c.x + out.x * 0.12, y + 0.02, c.y + out.y * 0.12)), _low())
 		if wet:
 			continue
 		for e in 2:
@@ -370,20 +373,12 @@ func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			last = p
 			for size: float in [1.0, 0.86, 0.72]:
 				var at := Transform3D(basis_of(out).scaled_local(Vector3(size, 1, size)), Vector3(p.x + out.x * 0.1, y - 2.0, p.y + out.y * 0.1))
-				if _fits("moor_walls", "pier", at):
-					put("moor_walls", "pier", at, Color(0.94, 0.97, 1.0, 0.4))
+				if _off("moor/walls/pier", at):
+					put("moor/walls/pier", at, Color(0.94, 0.97, 1.0, 0.4))
 					break
 
 
 # --- rock behind, and what grows there ---
-
-func room(set_name: String, piece: String, at: Transform3D) -> float:
-	return super("moor_rocks" if set_name == "rocks" else set_name, piece, at)
-
-
-func put(set_name: String, piece: String, at: Transform3D, tint := Color.WHITE) -> void:
-	super("moor_rocks" if set_name == "rocks" else set_name, piece, at, tint)
-
 
 func _held(p: Vector2) -> bool:
 	for q: Vector3 in held:
@@ -393,7 +388,7 @@ func _held(p: Vector2) -> bool:
 
 
 func _region(p: Vector2) -> String:
-	for s: Dictionary in _land.look.scenery:
+	for s: Dictionary in _land.look.map.scenery:
 		if p.x >= s.box[0] and p.y >= s.box[1] and p.x < s.box[2] and p.y < s.box[3]:
 			return s.name
 	return ""
@@ -423,16 +418,16 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var kind: Array = kinds[_rng.randi() % kinds.size()]
 	if tall < 0.9:
 		var b := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 1.0)), Vector3(p.x, foot + 0.05, p.y))
-		if room("moor_rocks", "boulder_c", b) > 0.05:
-			put("moor_rocks", ["boulder_a", "boulder_c"][_rng.randi() % 2], b, _slate())
+		if room("moor/rocks/boulder_c", b) > 0.05:
+			put("moor/rocks/" + ["boulder_a", "boulder_c"][_rng.randi() % 2], b, _slate())
 		return 1.4
 	var rise: float = tall / kind[1]
 	var size := clampf(rise, 0.75, 1.15) * _rng.randf_range(0.9, 1.05)
 	var turn := basis_of(out.rotated(_rng.randf_range(-0.16, 0.16)))
 	for step in 9:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
-		if room("moor_rocks", kind[0], at) > 0.08:
-			put("moor_rocks", kind[0], at, _slate())
+		if room("moor/rocks/" + kind[0], at) > 0.08:
+			put("moor/rocks/" + kind[0], at, _slate())
 			if _rng.randf() < 0.45:
 				var q := p - out * (0.16 * step + _rng.randf_range(0.3, 0.9))
 				grow(["fern", "tuft_b", "heather", "tuft_a"][_rng.randi() % 4], q, foot + tall - 0.12, _rng.randf_range(0.7, 1.1), _low())
@@ -471,7 +466,7 @@ func _boulders() -> void:
 				var size := minf(_rng.randf_range(0.82, 1.15), cap / float(TREES[kind][1]) / 0.86)
 				var turn := _rng.randf() * TAU
 				var stands := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, top, p.y))
-				if room("moor_trees", kind, stands.scaled_local(Vector3.ONE * 0.8)) > 0.0 and _lifts(TREES[kind][0], stands):
+				if room("moor/trees/" + kind, stands.scaled_local(Vector3.ONE * 0.8)) > 0.0 and _lifts(TREES[kind][0], stands):
 					tree(kind, p, top, size, turn)
 					stood.append(p)
 			elif roll < (0.20 if d < 1.2 else 0.17) and cap > 0.9:
@@ -480,12 +475,12 @@ func _boulders() -> void:
 				size = minf(size, cap * 0.7)
 				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, top - 0.12 * size, p.y))
 				at.basis = Basis.from_euler(Vector3(_rng.randf_range(-0.35, 0.35), 0.0, _rng.randf_range(-0.35, 0.35))) * at.basis
-				if room("moor_rocks", piece, at) > 0.05:
-					put("moor_rocks", piece, at, _slate())
+				if room("moor/rocks/" + piece, at) > 0.05:
+					put("moor/rocks/" + piece, at, _slate())
 			elif roll < 0.50:
 				var k: String = ["bush", "fern", "tuft_b", "heather", "bush_dry", "tuft_a"][_rng.randi() % 6]
 				var size := _rng.randf_range(0.75, 1.25)
-				if k.begins_with("bush") and (cap < 1.2 or room("moor_leaves", k, Transform3D(Basis.from_scale(Vector3.ONE * size * 1.1), Vector3(p.x, top, p.y))) < 0.7):
+				if k.begins_with("bush") and (cap < 1.2 or room("moor/leaves/" + k, Transform3D(Basis.from_scale(Vector3.ONE * size * 1.1), Vector3(p.x, top, p.y))) < 0.7):
 					k = "fern"
 				grow(k, p, top - 0.05, size, _green() if k.begins_with("bush") else _low())
 
@@ -508,18 +503,18 @@ func reeds() -> void:
 				var k: String = ["dead_c", "stump", "log", "stump"][_rng.randi() % 4]
 				var turn := _rng.randf() * TAU
 				if k == "dead_c":
-					if room("moor_trees", k, Transform3D(Basis(Vector3.UP, turn), Vector3(p.x, LEVEL - 0.3, p.y))) < 0.3:
+					if room("moor/trees/" + k, Transform3D(Basis(Vector3.UP, turn), Vector3(p.x, LEVEL - 0.3, p.y))) < 0.3:
 						continue
 					tree(k, p, LEVEL - 0.3, _rng.randf_range(0.6, 0.95), turn)
 				else:
-					put("moor_trees", k, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.1)), Vector3(p.x, LEVEL - 0.15, p.y)), Color(0.8, 0.85, 0.8, 0.7))
+					put("moor/trees/" + k, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.1)), Vector3(p.x, LEVEL - 0.15, p.y)), Color(0.8, 0.85, 0.8, 0.7))
 				continue
 			if stand > 0.02 and s < 1.6 and roll < 0.75:
 				grow("reeds", p, LEVEL - 0.05, _rng.randf_range(0.75, 1.1) if south > 0.3 else _rng.randf_range(0.55, 0.75), _green() * Color(0.85, 0.95, 1.0))
 			elif stand < -0.05 and s > 0.7 and roll < 0.17:
 				grow("pads", p, LEVEL + 0.01 + 0.004 * _rng.randf(), _rng.randf_range(0.8, 1.5), _green())
 			elif s < 0.9 and roll > 0.86:
-				put("moor_rocks", ["slab", "boulder_c", "boulder_a"][_rng.randi() % 3], Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.35, 0.8)), Vector3(p.x, LEVEL - 0.05, p.y)), _slate())
+				put("moor/rocks/" + ["slab", "boulder_c", "boulder_a"][_rng.randi() % 3], Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.35, 0.8)), Vector3(p.x, LEVEL - 0.05, p.y)), _slate())
 
 
 ## Posts with a light by the ways, on cells nobody walks on.
@@ -545,8 +540,8 @@ func lanterns() -> void:
 			for k in 8:
 				var turn := k * TAU / 8.0
 				var at := Transform3D(Basis(Vector3.UP, turn), Vector3(p.x, y0 - 0.05, p.y))
-				if room("moor_yard", "lantern", at) > 0.03:
-					put("moor_yard", "lantern", at, Color(1, 1, 1, 0.3))
+				if room("moor/yard/lantern", at) > 0.03:
+					put("moor/yard/lantern", at, Color(1, 1, 1, 0.3))
 					lamps.append(at * Vector3(0.68, 1.95, 0))
 					stood.append(p)
 					held.append(Vector3(p.x, p.y, 1.0))
@@ -591,7 +586,7 @@ func litter() -> void:
 						grow(kind, q, g.height_at(q) - 0.02, _rng.randf_range(0.45, 0.75), _low())
 			elif not free and _rng.randf() < 0.20:
 				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.16, 0.30)), Vector3(p.x, g.height_at(p), p.y))
-				put("moor_rocks", ["boulder_a", "boulder_c", "slab"][_rng.randi() % 3], at, _slate())
+				put("moor/rocks/" + ["boulder_a", "boulder_c", "slab"][_rng.randi() % 3], at, _slate())
 			_marks(p, worn, free, lush)
 
 
@@ -648,9 +643,9 @@ func decals() -> void:
 	super()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/moor_decal.gdshader")
-	mat.set_shader_parameter("skin", Kit.texture("moor_decals"))
-	mat.set_shader_parameter("bump", Kit.texture("moor_decals_n"))
-	mat.set_shader_parameter("clouds", Kit.texture("moor_clouds"))
+	mat.set_shader_parameter("skin", Kit.texture("moor/decals"))
+	mat.set_shader_parameter("bump", Kit.texture("moor/decals_n"))
+	mat.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
 	materials[-1] = mat
 	(node.get_child(from) as MultiMeshInstance3D).material_override = mat
 
@@ -663,15 +658,16 @@ func listed(all: Array) -> void:
 		var y: float = q.at[2] if q.at.size() > 2 else _land.top_at(p)
 		var size: float = q.get("size", 1.0)
 		var turn := deg_to_rad(q.get("turn", 0.0))
-		if TREES.has(q.piece):
-			tree(q.piece, p, y, size, turn)
+		var kind: String = q.piece.get_file()
+		if TREES.has(kind):
+			tree(kind, p, y, size, turn)
 			held.append(Vector3(p.x, p.y, 2.0 * size))
 			continue
 		var tip: Array = q.get("tip", [0, 0])
 		var b := Basis.from_euler(Vector3(deg_to_rad(tip[0]), turn, deg_to_rad(tip[1])))
-		put(q.set, q.piece, Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(p.x, y, p.y)), Color(1, 1, 1, q.get("dust", 0.45) if q.set != "moor_leaves" else 1.0) if q.piece != "ivy" else _low())
+		put(q.piece, Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(p.x, y, p.y)), Color(1, 1, 1, q.get("dust", 0.45) if not q.piece.begins_with("moor/leaves/") else 1.0) if kind != "ivy" else _low())
 		held.append(Vector3(p.x, p.y, float(q.get("clear", 0.8))))
-		match q.piece:
+		match kind:
 			"lantern":
 				lamps.append(Vector3(p.x, y, p.y) + b * Vector3(0.68, 1.95, 0) * size)
 			"lantern_low":

@@ -2,7 +2,7 @@ extends SceneTree
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hd_shot.gd -- <out.png> <unit> <what> ...
 ## what: close (four sides, big), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>[,<yaw>[,<cells>]]]],
 ## game (real size at the game's camera, old beside new, and three times as big). size=<pixels> of one picture.
-## beside (old, new, each from the front and from above). maps=1 shows the three textures. lifted takes them from lift.py. Several whats stand below each other.
+## beside (old, new, each from the front and from above). maps=1 shows the three textures. from=<folder> takes them from elsewhere. Several whats stand below each other.
 
 const Hd := preload("res://view/hd.gd")
 const Old := preload("res://tools/models_shot.gd")
@@ -15,8 +15,13 @@ var S := 600
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var name := args[1]
-	if "lifted" in args:
-		Hd.DIR += "lifted/"
+	for a in args:
+		if a.begins_with("from="):
+			Hd.DIR = a.substr(5).trim_suffix("/") + "/"
+	if not Hd.has(name):
+		printerr("FAIL no unit ", name, " in ", Hd.DIR)
+		quit(1)
+		return
 	_stage()
 	await _picture(Vector2i(64, 64))
 	var rows: Array[Image] = []
@@ -213,7 +218,8 @@ func _maps(name: String) -> Image:
 	var pics: Array[Image] = []
 	for t: String in ["a", "n", "m"]:
 		var i := Image.new()
-		i.load_webp_from_buffer(FileAccess.get_file_as_bytes(Hd.DIR + name + "_" + t + ".webp"))
+		i.load_dds_from_buffer(FileAccess.get_file_as_bytes(Hd.DIR + name + "_" + t + ".dds"))
+		i.decompress()
 		i.convert(Image.FORMAT_RGB8)
 		i.resize(S, S, Image.INTERPOLATE_LANCZOS)
 		pics.append(i)

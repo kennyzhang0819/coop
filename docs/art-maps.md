@@ -1,8 +1,80 @@
-# A piece of land as good as it gets
+# The detailed land
+
+Any map in the cell format, dressed by scripts. Which map wears what is said in two files; the code is the same for all.
+
+- `godot --path . -- map=foundry hd=1` is the board with it (fog, grid, effects, everything). It is used when `hd=1` and `data/land/<map>.json` exists.
+- `godot --path . res://scenes/art_map.tscn -- map=moor` opens the same land without sim or fog, for looking at. F5 cost.
+- Pictures: `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/shot3d.gd -- map=moor hd=1 pack=0 out.png:56,60` (cell, then distance). **`pack=0` always**, or software rendering takes half a minute a frame.
+- Check: `godot --headless --path . -s tests/art_map_check.gd -- map=moor`.
+
+## Making a tileset, in order
+
+`moor` and `mesa` have starters in `data/land/` that already run, wearing the foundry's pictures: change one thing at a time and look.
+
+1. **Ground.** Eight tiles of 6 m, one for each role below. `import textures as T; T.target("moor")`, then write functions like those in `tools/hd_map/textures.py` ending in `T.save("moss", colour, height, rough)`: that gives `art3d/hd/moor/ground_moss.webp` and `_n`. `Tile` has `noise`, `cells`, `stones`. Name them in the theme's `ground`.
+2. **Rock.** `import kit, rocks; kit.target("moor"); rocks.bake_rocks("rocks", [(name, rocks.cliff(seed, wide, high), triangles), ...], tone={...})`. `rocks.STONE` lists the colours; `layers` 3 is bedded, 1 is not. Ten to fifteen kinds of cliff, 2.5 to 4 m high.
+3. **Props and walls.** `kit.Piece(name)` with `box`, `lathe`, `pipe`, `beam`, `prism`; then `kit.bake("props", [pieces])` after `kit.target`. `kit.material(name, spec)` adds a material, `kit.STAIN` is what grows on things (rust here, moss elsewhere). Look at them with `tools/hd_sheet.gd -- out.png moor/props`.
+4. **Theme**, `data/land/themes/<name>.json`: rules for the whole tileset.
+5. **Plan**, `data/land/<map>.json`: what stands where on this map.
+
+Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and your art in `art3d/hd/<name>/`. Everything here is shared by three maps: use it, do not change it; if something is missing, say so to whoever keeps it (the `foundry` agent).
+
+`QUICK=1` bakes at half the size in under a minute. A piece is named by file and name: `"moor/rocks/cliff_a"`. Blender: x right, y away from the camera, z up, metres; a piece's front looks at the camera (-y). One sheet of 2048 a file, so put things of like size together.
+
+## The theme
+
+| Key | What |
+| --- | --- |
+| `ground` | a tile for each role: `earth` (under all), `loose` (gravel, at cliffs and rails), `crust`, `dark`, `rock` (heaped rock), `floor` (lies in whole plates of 1.5 m whose last ones are broken), `paving`, `junk` |
+| `lay` | `low` and `high`: role -> [from, to, amount, always] of a slow noise from -1 to 1. `ramp`, `pad` (round halls): a role. `edge`, `ways`: [role, amount] on high ground. `foot`: loose at the foot of cliffs |
+| `ground_look` | shader values: `lamp_col`, `wet` (0 to 1, puddles), `puddle`, `plate` |
+| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the moor) |
+| `overhead` | pieces one walks under, from 1.6 m up |
+| `edges.upper` | the cliff between high and low. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light). `style` `cliffs`: `pieces` [[name, its height], ...], scaled to the cliff's height; `size` across, `depth`, `step` metres apart |
+| `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
+| `edges.rock` | rock that rises: `pieces`, `upper` (second tier), `stones`, `spires` (what stands up: spires, trees) with `spires_many` (chance a cell), `stones_many` |
+| `growth`, `growth_many`, `growth_high` | small plants where one walks; keep them under 0.45 m |
+| `litter` | how many marks lie about, 1 as here |
+| `decals` | another sheet of 4 x 4, same order: 0 1 15 cracks, 2 3 stains, 4 treads, 5 scorch, 6 grate, 7 hazard, 8 sigil, 9 arrow, 10 11 dust, 12 rubble, 13 rust, 14 shade. `decals.sheet(name, functions)` makes one |
+| `ore`, `vent` | pieces, colours (`look` sets `deep_col`, `body_col`, `core_col`), light |
+| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing} |
+| `groups` | name -> list of {piece, at: [x, z(, up)], turn, size}: things that stand together. A group may hold groups |
+| `light` | as in `view/looks3d.gd`, colours without #. `calm`: how bright the ground is |
+| `mist` | up to three sheets in a chasm: [height, strength, colour, metres of a wave] |
+| `water_look`, `water_shader` | with `water` (its height) in `light` |
+| `rails`, `pillar`, `wires`, `lamp`, `slag`, `motes`, `piece_look` | track piece, chunk for `pillars`, where wires hang on a mast, colours, dust on pieces |
+
+## The plan
+
+| Key | What |
+| --- | --- |
+| `theme` | which one |
+| `spots` | [role, x, y, radius]: ground laid by hand; also `scorch`, and `bare` to clear |
+| `listed` | {piece or group, at: [x, y(, height)], turn, tip: [x, z], size, dust}. Without a height it stands on the land |
+| `scatter` | {region (a name of the map's `scenery`) or box, pieces or groups, many, size: [from, to], turn: degrees between ways it may look (0 any), edge: metres from where one walks}: only where nobody walks, nothing is hidden behind it, and nothing stands yet |
+| `districts` | {box, modules}: other walls in a part of the map |
+| `edges` | bends the theme's edges, e.g. where cliffs are one cell wide: `"upper": {"depth": 0.62, "push": 0.04, "slack": 0.16}` |
+| `flats` | boxes without rock. Scenery of kind `ruin` is level by itself, unless named in `rugged` |
+| `bridges` | {box: [x, y, wide, long], deck, length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
+| `pillars` | [x, y, foot, height]: rock standing in a chasm |
+| `decals` | [kind, x, y, half its width, half its length, turn, strength] |
+| `smoke`, `slag`, `wires`, `shafts`, `lights` | [x, y, height, size, colour, rise]; [x, y, reach, strength]; rows of masts [x, y, ground]; light from a window [from xyz, to xyz, half width, colour]; [x, y, height, colour, power, reach] |
+| `light` | bends the theme's |
+
+Turns are in degrees, 0 looks at the camera, 90 to the right.
+
+## What the rules see to
+
+- The sim's cells decide: nothing higher than 0.35 m stands where one walks, walls get thinner or go where there is no room, and chunks of rock are pushed back or left out. What you put in `listed` is **not** pushed: the check tells.
+- Rock and `scatter` stay under the line of sight to the ground behind them. `listed` things do not: a height of 1 covers 0.7 m of ground to the north.
+- Bright, saturated and glowing things belong where nobody walks. The ground's numbers: docs/art-units.md; `tools/hd_measure.py` measures.
+- A whole map builds in 6 to 10 s.
+
+# The test piece: how near can scripts get?
 
 An experiment: how near to the maps of StarCraft II can scripts get? One piece of 56 x 40 cells, a foundry by a railway: a base on high ground with ore and vents, a ramp, low ground, a chasm with a bridge. Nothing of the three maps is touched.
 
-`godot --path . res://scenes/art_map.tscn`: arrows or a middle drag pan, the wheel zooms, F5 shows the cost, **F6 changes the look** (`-- look=smooth` or `look=detailed`). `-- plain=1` draws the same cells with the land the other maps have, `-- crowd=200` adds an army.
+`godot --path . res://scenes/art_map.tscn -- map=yard`: arrows or a middle drag pan, the wheel zooms, F5 shows the cost, **F6 changes the look** (`-- look=smooth` or `look=detailed`). `-- plain=1` draws the same cells with the land the other maps have, `-- crowd=200` adds an army.
 
 Pictures in [images/art-maps](images/art-maps): `three-*` first (today's land, smooth, detailed, on the same cells), then `smooth-*` and `detailed-*`; `progress` and `round-*` show the way there.
 
@@ -32,7 +104,7 @@ What was changed from the proposed rules: followed to the letter (blurred at 0.0
 
 ### If the unit style changes
 
-- **Settings, minutes, for all maps at once:** brightness and tint (`TONES` in `view/art_map.gd`), stains, dust, grain, number of marks.
+- **Settings, minutes, for all maps at once:** brightness and tint (`light` in the theme), stains, dust, grain, number of marks.
 - **Scripts run again, an hour or two of looking, for all maps at once:** the ramps and the edge in `kit.py` (`CLEAN`, `clean`, `MATERIALS`, `paint`) repaint every wall and prop on the same meshes. This is how SMOOTH was made: some 100 lines, no wall or prop modelled again.
 - **Redone per tileset, a few hours each:** the eight ground tiles, and rock if its shape has to change.
 - **Nothing per map:** layout, props, rules and spots stay. That is the answer to "how much is thrown away": hardly anything but tiles and rock.
@@ -43,7 +115,7 @@ What was changed from the proposed rules: followed to the letter (blurred at 0.0
 
 | Step | Writes | What |
 | --- | --- | --- |
-| `map` | `data/art_maps/foundry.json` | the cells, in the format of `data/maps/`, with `bridge` boxes and `paths` |
+| `map` | `data/art_maps/yard.json` | the cells, in the format of `data/maps/`, with `bridge` boxes and `paths` |
 | `textures` | `ground_*.webp` | eight tiles of 6 m, painted by numpy: stones laid one by one, plates, flags, cracks |
 | `decals` | `decals*.webp`, `puff.webp` | 16 marks on one sheet: cracks, stains, treads, scorch, grate, paint, rubble |
 | `rocks` | `rocks.*` | blocks laid in beds, melted into one, worn, baked onto a light mesh |
@@ -57,7 +129,7 @@ What was changed from the proposed rules: followed to the letter (blurred at 0.0
 In the game (`view/art_map.gd`, `view/hd/`):
 
 - `land.gd` cuts the ground as `terrain3d.gd` does, heaps rock behind it, and says what lies where: rails want gravel, edges an iron walk, ways between places wear, spots come from a list. `hd_ground.gdshader` blends the eight by height, and iron in whole plates whose last ones are broken.
-- `builder.gd` builds cliffs by rule along the outlines, then what is listed in `data/art_maps/foundry.look.json`.
+- `builder.gd` builds cliffs by rule along the outlines, then what is listed in the plan, `data/land/yard.json`.
 - `air.gd`: the board's own light (`light3d.gd`) and quality levels, lamps (on the ground from a baked picture, so only units and pieces meet real ones), smoke, gas, mist with slag under it, dust, wires, fans.
 - `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7 and keeps them in `user://`.
 
@@ -121,28 +193,28 @@ Advice: choose between the two looks by the units one can afford. SMOOTH is read
 
 ## The moor
 
-`godot --path . -- map=moor hd=1`. Without `hd=1` the moor wears the plain look as before. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
+`godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
 
-The look is one entry in `DETAILED` in `view/board3d.gd`: `dress(look, map)` before the ground is measured, then `new(ground, look, map)` gives `node`, `materials` (fog lies on all), `land`, `count` and `brings` (ore and vents as the unit view stands them up). The board's fog, picking, units and effects are untouched.
+Its plan and theme are read like any map's. The theme names a `dresser` of its own, `view/hd_moor/moor.gd`, which extends `view/hd/dresser.gd`: the kit's rules had no word for mirrored water, soft growth, drowned wood or peat. Whoever opens a map says `Dresser.of(...)`, which picks the right one.
 
-| In `tools/hd_moor/` | Writes to `art3d/hd/` | What |
+| In `tools/hd_map/moor/` | Writes to `art3d/hd/moor/` | What |
 | --- | --- | --- |
-| `ground.py` | `ground_moor_*`, `moor_clouds` | peat, grass, heath, mud, pebbles, rock, flags, litter; soft noise for clouds and mist |
-| `decals.py` | `moor_decals` | 16 marks: puddles, ruts, leaves, stones, flags, moss, peat cuttings, roots, bones, a carved ring, a hut's foundation |
+| `ground.py` | `ground_*`, `clouds` | peat, grass, heath, mud, pebbles, rock, flags, litter; soft noise for clouds and mist |
+| `decals.py` | `decals` | 16 marks: puddles, ruts, leaves, stones, flags, moss, peat cuttings, roots, bones, a carved ring, a hut's foundation |
 | `sculpt.py` | | parts melted into one, weathered, baked onto a light mesh with moss, lichen and wet streaks |
-| `stones.py` | `moor_rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
-| `ruins.py` | `moor_walls`, `moor_abbey` | masonry, quays, graves; nave, gable, gate, columns |
-| `trees.py`, `plants.py` | `moor_trees`, `moor_leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
-| `yard.py` | `moor_yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+| `stones.py` | `rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
+| `ruins.py` | `walls`, `abbey` | masonry, quays, graves; nave, gable, gate, columns |
+| `trees.py`, `plants.py` | `trees`, `leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
+| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell |
 
 About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
 
-`data/art_maps/moor.look.json` holds light, `paths` (what is worn), `built` (boxes where edges are masonry, slate elsewhere), `spots`, `flats` (rock kept down for ruins), `held` (kept clear of growth), `listed`, `decals`, `wisps`, `crows`.
+What its plan (`data/land/moor.json`) has besides the usual: `spots` name the moor's own tiles (`peat`, `mud` ...), `decals` go by name (`DECALS` in `view/hd_moor/builder.gd`), `paths` are worn, `built` are boxes where edges are masonry instead of slate, `held` [x, y, radius] is kept clear of growth, `wisps` [x, y, how many, how far apart], `crows` [x, y, how many].
 
-By rule (`view/hd_moor/builder.gd`): cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
+By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
 
 - **Reflections are real pieces**: what stands by water is drawn once more upside down under it (`moor_mirror.gdshader`), seen through the surface. No second picture of the scene, no screen read.
-- Lamps shine on the ground from a picture, and as lights only on pieces and units.
 - The ground's stretches of straw and rust and the drifting shadows of clouds come from one soft texture.
+- `overhead` in the theme lists what one may walk under: branches, from 1.6 m up.
 
-Check: `tests/moor_check.gd` (ten seconds): cells, nothing over 0.35 m inside a walkable cell, branches at least 1.6 m up, budget, fog on every material.
+Checks: `tests/art_map_check.gd -- map=moor`, and `tests/moor_check.gd` for what only it has.

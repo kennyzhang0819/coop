@@ -17,6 +17,7 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
+	load("res://view/units3d.gd").thrifty = false # these look at units wherever the camera is
 	board = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame

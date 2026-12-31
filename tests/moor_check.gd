@@ -1,15 +1,10 @@
 extends SceneTree
 ## godot --headless --path . -s tests/moor_check.gd
-## The moor in its detailed look: it builds from the sim's cells, nothing large stands where one walks, the ground is where
-## units stand, what is by the water is mirrored in it, and all of it keeps to a budget.
+## What the moor has beyond other maps' land (for that: tests/art_map_check.gd -- map=moor): reflections, water, night.
 
 const World := preload("res://sim/world.gd")
 const Looks := preload("res://view/looks3d.gd")
-const Ground := preload("res://view/ground.gd")
-const Moor := preload("res://view/hd_moor/moor.gd")
-const Kit := preload("res://view/hd/kit.gd")
-const LOW := 0.35 # metres over the ground: what is lower one walks over
-const SOFT := ["reeds", "tuft_a", "tuft_b", "rush", "heather", "fern", "shrooms", "pads", "ivy", "beard", "lip"] # leaves that give way
+const Dresser := preload("res://view/hd/dresser.gd")
 var bad := 0
 
 
@@ -22,73 +17,39 @@ func _init() -> void:
 	var w := World.new()
 	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 1})
 	var look: Dictionary = Looks.ALL.moor.duplicate()
-	look["sunk"] = Looks.sunk(look, w.map)
-	look["pads"] = []
-	look["worn"] = []
-	Moor.dress(look, w.map)
-	var g := Ground.new(w.map, look)
-	var m := Moor.new(g, look, w.map)
-	ok(m.count > 5000 and m.land.tris > 100000, "it builds: %d pieces, land of %d triangles, %s ms" % [m.count, m.land.tris, m.times])
-
+	var m := Dresser.of(w.map, "moor", look)
+	var g: RefCounted = m.ground
+	ok(m.get_script().resource_path.contains("hd_moor"), "the theme names its own dresser, %s ms" % m.took)
 	var same := true
 	for y in g.size.y:
 		for x in g.size.x:
 			same = same and g.cell(x, y) == w.land[x + y * g.size.x]
 	ok(same, "its cells are the sim's")
-
-	var ours := {} # stones round ore and vents lie on cells the sim keeps for them
-	for q: Array in w.map.ore:
-		for x in range(-2, 2):
-			for y in range(-1, 2):
-				ours[Vector2i(floori(q[0] + x + 0.01), floori(q[1]) + y)] = true
-	for q: Array in w.map.vents:
-		for y in range(-2, 3):
-			for x in range(-2, 3):
-				ours[Vector2i(floori(q[0]) + x, floori(q[1]) + y)] = true
-	var over := {}
-	var crowns := 0
-	var shapes := {}
-	for p: Dictionary in m.builder.placed:
-		if p.piece in SOFT:
-			continue
-		if not shapes.has(p.piece):
-			shapes[p.piece] = Kit.mesh(p.set, p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-		var tree: bool = p.piece.begins_with("crown") or p.piece.begins_with("twigs") or p.set == "moor_trees"
-		for v: Vector3 in shapes[p.piece]:
-			var at: Vector3 = p.at * v
-			var c := Vector2i(floori(at.x), floori(at.z))
-			if g.cell(c.x, c.y) == 0 or ours.has(c):
-				continue
-			var h := at.y - g.height_at(Vector2(at.x, at.z))
-			if h < LOW or (tree and h > 1.6): # one walks under branches
-				crowns += int(tree and h > 1.6)
-				continue
-			if minf(minf(at.x - c.x, c.x + 1 - at.x), minf(at.z - c.y, c.y + 1 - at.z)) > 0.14 and g.sample(g.open, Vector2(at.x, at.z)) <= 0.0:
-				over["%s at %.1f, %.1f" % [p.piece, p.at.origin.x, p.at.origin.z]] = true
-	ok(over.is_empty(), "nothing large stands on a cell one walks on %s" % [over.keys()])
-
-	var off := 0.0
-	for y in g.size.y:
-		for x in g.size.x:
-			var c := g.cell(x, y)
-			if c in [1, 2]:
-				off = maxf(off, absf(g.height_at(Vector2(x + 0.5, y + 0.5)) - (2.0 if c == 2 else 0.0)))
-	ok(off < 0.001, "low ground lies at 0, high at 2 (%.3f off)" % off)
-
-	ok(m.builder.mirrored.get_child_count() > 20, "%d groups of pieces are mirrored in the water" % m.builder.mirrored.get_child_count())
-	var tris := 0
-	var draws := 0
-	for n in m.node.find_children("*", "GeometryInstance3D", true, false):
-		if n is MultiMeshInstance3D:
-			tris += n.multimesh.mesh.get_faces().size() / 3 * n.multimesh.instance_count
-			draws += 1
-		elif n is MeshInstance3D and n.mesh != null:
-			tris += n.mesh.get_faces().size() / 3
-			draws += n.mesh.get_surface_count()
-	ok(tris < 6000000 and draws < 2600, "the whole map: %d draws, %d thousand triangles, of which a screen shows a tenth" % [draws, tris / 1000])
-	ok(m.node.find_children("*", "Light3D", true, false).size() <= 42, "%d lights" % m.node.find_children("*", "Light3D", true, false).size())
-	ok(Kit.bytes < 460 * 1048576, "%d MB of textures, a quarter once packed" % (Kit.bytes / 1048576))
 	ok(m.materials.all(func(k: ShaderMaterial) -> bool: return k.shader.code.contains("fog.gdshaderinc")), "fog lies on all %d materials" % m.materials.size())
+
+	var wet := 0
+	for q: Array in [[108, 86], [72, 72], [142, 116], [38, 127], [60, 157]]:
+		wet += int(g.sample(g.rim, Vector2(q[0], q[1])) < 0.0)
+	ok(wet == 5, "water stands in all lakes, the pool, the bog and the mere (%d of 5)" % wet)
+	var up := 0
+	var dry := 0
+	for at: Transform3D in m.builder.under:
+		up += int(at.basis.determinant() > 0.0)
+		var near := false
+		for d in 7:
+			near = near or g.sample(g.rim, Vector2(at.origin.x, at.origin.z + d)) < 0.0
+		dry += int(not near)
+	ok(m.builder.under.size() > 300 and up == 0 and dry == 0, "%d pieces stand upside down under the water, %d of them the right way up, %d far from any" % [m.builder.under.size(), up, dry])
+
+	var dark := 0
+	var lamps: Array = m.builder.lamps
+	for p: Vector3 in lamps:
+		dark += int(g.sample(g.open, Vector2(p.x, p.z)) < -0.9)
+	ok(lamps.size() > 15 and dark == 0, "%d lamps, none in the way" % lamps.size())
+	for ore: bool in [true, false]:
+		var n: Node3D = m.resource(ore, 3, Vector2(30, 34))
+		ok(n.get_child_count() > 0, "ore stands" if ore else "a vent stands")
+		n.free()
 	m.node.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

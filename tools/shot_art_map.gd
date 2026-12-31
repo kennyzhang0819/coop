@@ -9,6 +9,8 @@ func _init() -> void:
 	var t0 := Time.get_ticks_msec()
 	root.add_child(scene)
 	await process_frame
+	if scene.dress != null:
+		print("  ", scene.dress.took)
 	print("built in %d ms, %d pieces, %d lights, %d MB of textures" % [Time.get_ticks_msec() - t0, scene.builder.placed.size() if scene.builder else 0, scene.air.lights if scene.air else 0, scene.Kit.bytes / 1048576])
 	var cam: Camera3D = scene.cam
 	cam.set_process(false)
@@ -21,8 +23,9 @@ func _init() -> void:
 		var q := a.substr(at + 1).split(",")
 		cam.loose = q[0] == "all"
 		if q[0] == "all":
-			cam.dist = 82.0
-			cam.look_at_place(Vector2(27, 19))
+			cam.dist = maxf(scene.ground.size.x * 1.46, scene.ground.size.y * 2.1)
+			cam.far = 900.0
+			cam.look_at_place(Vector2(scene.ground.size) / 2.0)
 		else:
 			cam.dist = float(q[2]) if q.size() > 2 and float(q[2]) > 0.0 else cam.DIST
 			cam.loose = q.size() > 3

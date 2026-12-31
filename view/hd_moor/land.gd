@@ -22,8 +22,8 @@ func build_hd() -> ShaderMaterial:
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for s in SETS:
-		skins.append(Kit.image("ground_moor_" + s))
-		bumps.append(Kit.image("ground_moor_%s_n" % s))
+		skins.append(Kit.image("moor/ground_" + s))
+		bumps.append(Kit.image("moor/ground_%s_n" % s))
 	var skin := Texture2DArray.new()
 	skin.create_from_images(skins)
 	var bump := Texture2DArray.new()
