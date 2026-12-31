@@ -12,6 +12,7 @@ const Cam := preload("res://view/camera3d.gd")
 const Light := preload("res://view/light3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
+const Fx := preload("res://view/fx3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
@@ -24,6 +25,7 @@ var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
 var units: Units
+var fx: Fx
 var cam := Cam.new()
 var clock := Clock.new()
 var reveal := false
@@ -54,13 +56,20 @@ func _ready() -> void:
 	add_child(cost)
 	play = Play.new(self)
 	add_child(play)
-	clock.heard = play.heard
+	clock.heard = _heard
 	open(name_of)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stress="):
 			stress = Stress.new(self, int(a.substr(7)))
 			add_child(stress)
 			play.show_all(false)
+
+
+## After every tick.
+func _heard() -> void:
+	if is_instance_valid(fx): # none while a new map is laid out
+		fx.take(world)
+	play.heard()
 
 
 func open(name: String) -> void:
@@ -99,7 +108,9 @@ func open(name: String) -> void:
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
-	fogged = terrain.materials + scenery.materials + units.materials
+	fx = Fx.new(ground, units, cam)
+	land.add_child(fx)
+	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
 	_below(look, name)
 	land.add_child(Light.new(look))
 	_fog.clear()
@@ -193,6 +204,9 @@ func _process(delta: float) -> void:
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
 	units.show_all(world, clock.part(), reveal, delta)
+	fx.bars.selected = play.select.has
+	fx.bars.all = Input.is_key_pressed(KEY_ALT)
+	fx.show_all(world, clock.part(), reveal, 0.0 if play.paused else delta)
 	if stress != null:
 		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:

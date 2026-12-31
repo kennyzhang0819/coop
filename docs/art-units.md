@@ -43,7 +43,7 @@ The contract of [models.md](models.md) holds for scale, facing, origin, clips, `
 
 Baked with Embree directly, not with Cycles as was asked: Cycles casts the same rays with the same library, but this way every texel's place, normal and position on its own plate come back as arrays, and trim and wear are painted from them. Only packing and tangents are Blender's.
 
-Not done: the view does not play `set` when a Howitzer changes into `howitzer_set` (nor does it for today's model); the clip is there, 2.7 s as in the rules.
+The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwards when it packs up ([in the game](images/art-units/siege-on-the-board.jpg)).
 
 ## What was learnt
 

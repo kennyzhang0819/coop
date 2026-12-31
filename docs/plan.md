@@ -31,7 +31,7 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 - [x] Selecting: click, box, double click, control groups, Shift to queue ([controls.md](controls.md))
 - [x] HUD: minimap, selection, command card, resources, errors, top bar
 - [x] Placing buildings and aiming abilities
-- [ ] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground
+- [x] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground ([effects.md](effects.md))
 
 ## Stage 2: Every unit right
 

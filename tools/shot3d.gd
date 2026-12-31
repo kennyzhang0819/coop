@@ -37,8 +37,9 @@ func _init() -> void:
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
 				board.world.step()
-				if i % 2 == 0:
-					board.units.show_all(board.world, 1.0, false, 0.1)
+				board.fx.take(board.world)
+				board.units.show_all(board.world, 1.0, false, 0.05)
+				board.fx.show_all(board.world, 1.0, false, 0.05)
 	RenderingServer.render_loop_enabled = true
 	board.play.show_all("hud" in args)
 	for a in args:

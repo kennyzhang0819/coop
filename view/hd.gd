@@ -29,7 +29,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 	var node: Node3D = _models[name].duplicate()
 	var mat := paint(name, owner, tone)
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		m.material_override = mat
+		m.set_surface_override_material(0, mat) # not material_override: that is what cloaks and stasis put over it
 	return node
 
 

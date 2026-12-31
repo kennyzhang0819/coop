@@ -41,7 +41,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	_want(absf(box.get_center().z) < 0.1, name + ": not in the middle")
 	_want(maxf(box.size.x, box.size.z) <= 4.0 * float(kind.r), name + ": too long")
 	_want(minf(box.size.x, box.size.z) <= 2.7 * float(kind.r), name + ": too wide")
-	var mat: ShaderMaterial = m.material_override
+	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	for p: String in ["skin", "bumps", "stuff"]:
 		var t: Texture2D = mat.get_shader_parameter(p)
 		_want(t != null and t.get_width() == 1024 and t.get_image().has_mipmaps(), "%s: picture %s" % [name, p])
