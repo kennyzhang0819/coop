@@ -37,6 +37,7 @@ func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
 		var chosen: bool = all or selected.has(u.id)
 		var rising: bool = u.structure and u.built < 1.0
 		var wide := clampf(roundf(u.r * 1.9 * metre), 24.0, 190.0)
+		var whose: Color = units.OWNERS[mini(u.owner, 3)]
 		var part: float = clampf(u.hp / u.hp_max, 0.0, 1.0)
 		var tint := Color(0.3, 0.9, 0.25) if part > 0.6 else (Color(0.98, 0.8, 0.15) if part > 0.3 else Color(0.98, 0.22, 0.12))
 		tint.a = clampf(roundf(u.hp_max / PER), 1.0, 60.0) / 100.0
@@ -58,7 +59,7 @@ func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
 		var at: Vector3 = units.top_of(u, 0.3, cam)
 		if rising:
 			at.y = maxf(at.y, units.ground.height_at(u.pos) + 1.0)
-		put(Transform3D(Vector3(wide, line, 0), Vector3.ZERO, Vector3.ZERO, at), Color(part, shield, energy, going), tint)
+		put(Transform3D(Vector3(wide, line, 0), Vector3.ZERO, Vector3(whose.r, whose.g, whose.b), at), Color(part, shield, energy, going), tint)
 	show_now(0.0)
 
 

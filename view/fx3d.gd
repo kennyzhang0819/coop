@@ -8,9 +8,13 @@ const Ground := preload("res://view/ground.gd")
 const Units := preload("res://view/units3d.gd")
 const Zones := preload("res://view/zones3d.gd")
 const States := preload("res://view/states3d.gd")
+const Brood := preload("res://view/brood3d.gd")
+const Quality := preload("res://view/quality3d.gd")
 const Bars := preload("res://view/bars3d.gd")
 const Moss := preload("res://view/moss3d.gd")
 const LIGHTS := 8
+const THICK := {"low": 0.5, "medium": 0.8, "high": 1.0} # how much of each effect, by the level in quality3d.gd
+const LIT := {"low": 0, "medium": 6, "high": 8} # lights at once
 const FALLS := 48
 const BUSY := 40 # weapons fired in a tick from which on each shows less
 const POD := 0.42 # seconds a pod falls
@@ -28,6 +32,7 @@ var bars: Bars
 var zones: Zones
 var states: States
 var moss: Moss
+var brood: Brood
 var reveal := false
 var rich := 1.0 # less when much goes on
 var landing := {} # unit -> when its pod is down
@@ -87,6 +92,8 @@ func _init(g: Ground, u: Units, c: Camera3D) -> void:
 	puffs_now = Pool.new(quad, "fx_puff", 512, true, 7)
 	states = States.new(self)
 	bars = Bars.new()
+	brood = Brood.new(self)
+	add_child(brood)
 	add_child(moss)
 	for p: Pool in _pools():
 		add_child(p)
@@ -211,8 +218,11 @@ func skin_now(kind: int, at: Vector3, size: Vector3, tint: Color, age := 0.0) ->
 
 
 func light(at: Vector3, tint: Color, power: float, reach: float, life: float, wait := 0.0) -> void:
+	var many: int = LIT[Quality.level]
+	if many == 0:
+		return
 	var best := 0
-	for i in LIGHTS: # the one that is over, or the weakest
+	for i in many: # the one that is over, or the weakest
 		if now >= _lit[i].born + _lit[i].life:
 			best = i
 			break
@@ -289,7 +299,7 @@ func take(w: RefCounted) -> void:
 	var many := 0
 	for e: Dictionary in w.events:
 		many += int(e.e == "fire")
-	rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0)
+	rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0) * float(THICK[Quality.level])
 	for e: Dictionary in w.events:
 		if e.e in Looks.EVENTS:
 			call("_on_" + e.e, e)
@@ -688,6 +698,12 @@ func _on_die(e: Dictionary) -> void:
 				var leaf := luck() < 0.55
 				puff(Looks.PETAL, at, spread(2.4, 3.2) + Vector3(0, 0.8, 0), _rng.randf_range(0.16, 0.26), 0.14, _rng.randf_range(0.8, 1.4), Color(0.35, 0.66, 0.2) if leaf else Looks.tone("pink"), 2.2, 2.0, _rng.randf_range(3, 7))
 	if e.air:
+		var down := Units.falls(d.art)
+		_dust(g, 9, 0.5 + r * 0.8, down)
+		_debris(g + Vector3(0, 0.3, 0), g.y, some(3 + r * 4), 2.6, Color(0.4, 0.34, 0.3), 0.1 + r * 0.04, 0.3 if mech else 0.0, down)
+		mark(Looks.SCORCH, g, r * 0.9, r * 0.9, 5.0, Color(0.05, 0.04, 0.035, 0.6), luck() * TAU, false, down)
+		if r > 1.0:
+			jolt(g, 0.16, down)
 		light(at, Looks.tone(RACES[d.race]), 2.5, 5.0, 0.3)
 
 
@@ -865,7 +881,9 @@ func _on_pod(e: Dictionary) -> void:
 	var race := race_of(u)
 	landing[u.id] = now + POD
 	var size: float = 0.75 + u.r * 0.75
-	if _falls.size() < FALLS:
+	if race == "humans" and brood.pod(u.owner, g + Vector3(-7, 26, -5), g, POD):
+		pass
+	elif _falls.size() < FALLS:
 		_falls.append({"born": now, "from": g + Vector3(-7, 26, -5), "to": g + Vector3(0, size * 0.5, 0), "size": size, "race": race, "life": POD})
 	mark(Looks.CLOSING, g, size * 1.7, size * 0.6, POD, Looks.tone(Looks.RACE_TONE[race]) * Color(1, 1, 1, 0.7))
 	puff(Looks.FLASH, g + Vector3(0, 0.5, 0), Vector3.ZERO, size, size * 1.3, 0.14, Looks.tone("gold"), 0, 1, 0, 0, POD)
@@ -1062,6 +1080,7 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 			p.start()
 	zones.show_all(part, delta)
 	states.show_all(part, delta)
+	brood.show_all(w, delta)
 	_show_shots(part)
 	_show_beams(delta)
 	_show_falls()
@@ -1139,4 +1158,4 @@ func _shake(delta: float) -> void:
 
 ## What is held of things that end, for the check that nothing piles up.
 func count() -> Dictionary:
-	return {"shots": _shots.size(), "beams": _beams.size(), "falls": _falls.size(), "later": _later.size(), "landing": landing.size(), "mirages": states.mirages.size(), "left": units.left.size(), "nodes": get_child_count()}
+	return {"shots": _shots.size(), "beams": _beams.size(), "falls": _falls.size(), "later": _later.size(), "landing": landing.size(), "mirages": states.mirages.size(), "left": units.left.size(), "eggs": brood.eggs.size(), "pods": brood.pods.size(), "nodes": get_child_count() + brood.get_child_count()}

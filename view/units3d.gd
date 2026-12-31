@@ -5,7 +5,10 @@ const Art := preload("res://view/art.gd")
 const Ground := preload("res://view/ground.gd")
 const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
 const Defs := preload("res://sim/defs.gd")
+const Turn := preload("res://view/turn3d.gd")
 const FLY := 3.0
+const RAILS := 0.35 # how high their heads lie
+const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
 var tone := 1.0
@@ -59,6 +62,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		if not by_id.has(u.id) or by_id[u.id].kind != u.kind or by_id[u.id].owner != u.owner:
 			if by_id.has(u.id) and by_id[u.id].art == u.d.art and by_id[u.id].owner == u.owner: # the same body in its other form
 				by_id[u.id].kind = u.kind
+				by_id[u.id].air = u.air
 			else:
 				_drop(u.id)
 				by_id[u.id] = _stand(u)
@@ -70,9 +74,11 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
 		o.fresh = false
 		var node: Node3D = o.n
-		node.position = Vector3(p.x, o.y + (FLY if u.air else 0.0), p.y)
+		node.position = Vector3(p.x, o.y + height_of(o, u, world.tick + part - 1.0) + (RAILS if u.d.has("rail") else 0.0), p.y)
 		_pose(o, u, world.tick)
-		if n < 1024 and not u.structure and not hushed.has(u.id):
+		if u.structure and u.d.armed and o.play != null:
+			_look(o, u, delta)
+		if n < 1024 and o.sprite != null and not u.structure and not hushed.has(u.id):
 			var mm := _rings.multimesh
 			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (u.r + 0.12)), Vector3(p.x, o.y + 0.05, p.y)))
 			mm.set_instance_color(n, OWNERS[mini(u.owner, 3)])
@@ -86,7 +92,12 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_drop(id)
 			elif o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
 				by_id.erase(id)
+				o.play.speed_scale = 1.0
 				o.play.play("death", 0.1)
+				if o.air: # its clip tumbles, and the ground is below
+					var p: Vector3 = o.n.position
+					var fall: Tween = o.n.create_tween()
+					fall.tween_property(o.n, "position:y", ground.height_at(Vector2(p.x, p.z)), falls(o.art)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 				get_tree().create_timer(o.play.get_animation("death").length + 1.5).timeout.connect(o.n.queue_free)
 			elif world.unit(id) == null and not o.gone and is_inside_tree():
 				by_id.erase(id)
@@ -111,6 +122,32 @@ func _sink(o: Dictionary) -> void:
 	t.chain().tween_callback(n.queue_free)
 
 
+## Seconds a flyer takes to come down when it dies.
+static func falls(art: String) -> float:
+	return clampf(float(_facts.get(art, {}).get("clips", {}).get("death", {}).get("seconds", 0.5)) * 0.85, 0.35, 1.4)
+
+
+## How high over the land it flies: less and less while it lands.
+func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
+	if not u.channel.is_empty():
+		var to: String = Defs.ABILITIES[u.channel.a].get("to", "")
+		if to != "" and Defs.UNITS[to].air != u.air:
+			var k := clampf((tick - u.channel.from) / maxf(1.0, u.channel.end - u.channel.from), 0.0, 1.0)
+			return FLY * smoothstep(0.0, 1.0, 1.0 - k if u.air else k)
+	return FLY if u.air else 0.0
+
+
+## A building that shoots looks where, all of it or its head.
+func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
+	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
+		return
+	o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+	if o.head != null:
+		o.head.angle = o.look_at
+	else:
+		o.n.rotation.y = o.look_at
+
+
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
 	var f: Dictionary = _facts.get(u.d.art, {})
@@ -128,11 +165,15 @@ func tip_of(id: int) -> Vector3:
 	var o: Variant = by_id.get(id)
 	if o == null or o.bones == null:
 		return Vector3.INF
-	return (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip)).origin
+	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip)).origin
+	if o.head != null: # turned after the clip, so the pose does not know
+		var mid: Vector3 = o.n.position
+		at = mid + (at - mid).rotated(Vector3.UP, o.look_at)
+	return at
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
@@ -142,11 +183,17 @@ func _stand(u: RefCounted) -> Dictionary:
 			_dress(o.n, u.owner)
 			var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
 			o.play = ps[0] if not ps.is_empty() else null
+			if o.play != null:
+				o.play.deterministic = true # a bone a clip does not move goes back to rest
 			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
 			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
 				if b.find_bone("tip") >= 0:
 					o.bones = b
 					o.tip = b.find_bone("tip")
+				if u.d.art == "guard_tower":
+					o.head = Turn.new()
+					o.head.bone = b.find_bone("head")
+					b.add_child(o.head)
 		else:
 			var s := Sprite3D.new()
 			s.texture = Art.tex("res://art/kinds/%s_sheet.png" % u.d.art)
@@ -179,9 +226,12 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _turning(o, u):
 		return
+	if _special(o, u, tick):
+		return
 	if tick - u.fire_tick < 12:
 		clip = "attack"
 	var facts: Dictionary = _facts.get(u.d.art, {})
+	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
 			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
@@ -191,11 +241,45 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 					o.play.stop(true)
 					o.play.play(name, 0.12)
 			var pace := 1.0
-			if clip == "walk" and facts.has("stride"): # so that feet do not slide
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.stride) * o.play.get_animation(name).length
+			if clip == "walk" and facts.has(step): # so that feet do not slide
+				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
+
+
+## Clips only some have, by what the unit does. True if one is playing.
+func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
+	var p: AnimationPlayer = o.play
+	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["gather", "construct", "repair"] and not u.moving:
+		return _loop(p, "work")
+	if u.d.has("heal") and tick - u.cast_tick < 6:
+		return _loop(p, "heal")
+	if p.has_animation("cast"):
+		var facts: Dictionary = _facts[u.d.art].clips.cast
+		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
+			if p.current_animation != "cast":
+				p.speed_scale = 1.0
+				p.play("cast", 0.15, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
+			return true
+		if u.cast_tick > 0 and tick - u.cast_tick < float(facts.seconds) * 20.0 and (u.moving == false):
+			if o.get("cast", -1) != u.cast_tick:
+				o["cast"] = u.cast_tick
+				if p.current_animation != "cast":
+					p.speed_scale = 1.0
+					p.play("cast", 0.1, 1.0)
+			return p.current_animation == "cast" and p.is_playing()
+	return false
+
+
+func _loop(p: AnimationPlayer, clip: String) -> bool:
+	if not p.has_animation(clip):
+		return false
+	if p.current_animation != clip:
+		p.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		p.speed_scale = 1.0
+		p.play(clip, 0.12)
+	return true
 
 
 ## Between two forms: `set` forwards into the other one, backwards out of it.

@@ -16,7 +16,7 @@ var pics := 0
 
 
 func scenes() -> Array:
-	return ["shots_humans", "shots_beasts", "shots_plants", "shots_enemy", "melee", "flames", "beams", "booms", "deaths", "collapse", "zones", "zones2", "nuke", "powers", "powers2", "pods", "states", "states2", "eggs", "bars", "moss", "fields", "morph", "battle"]
+	return ["shots_humans", "shots_beasts", "shots_plants", "shots_enemy", "melee", "flames", "beams", "booms", "deaths", "collapse", "zones", "zones2", "nuke", "powers", "powers2", "pods", "states", "states2", "eggs", "bars", "moss", "fields", "morph", "clips", "battle"]
 
 
 func _init() -> void:
@@ -109,6 +109,16 @@ func _take(name: String, dist: float, at: Vector2) -> void:
 		for i in 2:
 			await process_frame
 		bare = board.draws(root.get_viewport_rid())
+		var v := root.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(v, true)
+		for shown: bool in [false, true, false, true]:
+			board.fx.visible = shown
+			var took := 0.0
+			for i in 5:
+				await RenderingServer.frame_post_draw
+				if i > 1:
+					took += RenderingServer.viewport_get_measured_render_time_gpu(v) / 3.0
+			print("    effects %s: %.0f ms to draw" % ["on" if shown else "off", took])
 		board.fx.visible = true
 	print("  %s: %d draws%s" % [path, with_it, ", %d without effects" % bare if bare >= 0 else ""])
 	RenderingServer.render_loop_enabled = false
@@ -424,6 +434,26 @@ func _morph() -> Dictionary:
 	cast("watchpod", "watch", Vector2(1, -3))
 	cast("buggy", "to_flamer", Vector2(5, -3))
 	return {"at": [0.6, 1.4, 3.2], "dist": 18.0}
+
+
+## Who has a clip of his own, a den with its larvae, a train, a tower, and flyers that fall.
+func _clips() -> Dictionary:
+	put("great_den", 0, -8, -3).larvae = 5
+	var car := put("train_car", 2, 0, -6)
+	put("tank_train", 2, 5.2, -6)
+	put("guard_tower", 0, -1, 1)
+	put("ghoul", 2, 3, 3)
+	put("whip_worm", 0, 7, 1)
+	put("brute", 2, 10, 4)
+	put("ambulance", 0, -7, 6)
+	put("archer", 0, -6, 7).hp = 10.0
+	var eggs := put("snapper", 0, -3, 6)
+	w.add_buff(eggs, "egg", 20.0)
+	var wreck := put("cruiser", 0, 3, 7)
+	_run(1.2)
+	w.kill(wreck, null)
+	_run(0.05)
+	return {"at": [0.1], "done": 0.0, "dist": 30.0}
 
 
 func _battle() -> Dictionary:
