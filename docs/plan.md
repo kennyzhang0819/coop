@@ -38,7 +38,7 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 Milestone: a test per ability. Side by side, one agent per faction.
 
 - [x] Humans (16), Beasts (15), Plants (18): abilities, forms, upgrades, and numbers held against the originals ([units.md](units.md), `tests/kits/`)
-- [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction): Humans and Plants done
+- [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction): Humans, Beasts and Plants done
 - [x] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units within a tick's budget
 
