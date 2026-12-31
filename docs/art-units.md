@@ -100,6 +100,38 @@ Baked with Embree directly, not with Cycles as was asked: Cycles casts the same 
 
 The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwards when it packs up ([in the game](images/art-units/siege-on-the-board.jpg)).
 
+## The Plants
+
+Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`. [All of them on the art map](images/art-units/plants-map.jpg), [beside the Archer](images/art-units/plants-army.jpg).
+
+| | The idea one remembers | Pictures |
+| --- | --- | --- |
+| Thornblade | a cloven seed for a helm, lit from within, between two horns; his blade is a leaf of light | [near](images/art-units/thornblade-close.jpg), [game](images/art-units/thornblade-game.jpg), [clips](images/art-units/thornblade-moves.jpg), [rounds](images/art-units/thornblade-progress.jpg) |
+| Ironbark | a hollow log with a forge in it, under foliage cut in tiers | [near](images/art-units/ironbark-close.jpg), [game](images/art-units/ironbark-game.jpg), [clips](images/art-units/ironbark-moves.jpg) |
+| Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it | [near](images/art-units/dew_lens-close.jpg), [game](images/art-units/dew_lens-game.jpg), [clips](images/art-units/dew_lens-moves.jpg) |
+| Sun Reed | a sunflower whose heart is a sun, on four reeds | [near](images/art-units/sun_reed-close.jpg), [game](images/art-units/sun_reed-game.jpg), [clips](images/art-units/sun_reed-moves.jpg) |
+| Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between | [near](images/art-units/root_mole-close.jpg), [game](images/art-units/root_mole-game.jpg), [clips](images/art-units/root_mole-moves.jpg) |
+| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom | [near](images/art-units/bloomwood-close.jpg), [game](images/art-units/bloomwood-game.jpg), [clips](images/art-units/bloomwood-moves.jpg) |
+
+**What makes them one side.** Dark bark in strands, polished husks with a pale rim, ivory thorns, few large leaves with veins, amber light in seeds and sap. The owner's colour is always on leaves or petals that lie flat on top.
+
+`plants_kit.py`:
+
+| | |
+| --- | --- |
+| `Limb`, `grown` | roots, trunks and arms melted into one body; only the high version has bark, whose strands wind round each limb. The marched shape is kept in the temporary folder, so a second draft is quicker |
+| `follow`, `chain` | weights by the nearest bones, and along a leaf with several |
+| `leaf(path, wide, out)` | leaves, petals, husks and blades along a path. Skins for it: `leafy` (`team=1` for the owner's), `heartwood` (rim, cut line, `sap` light in it) |
+| `seed` | a pod with a lit cleft: the faction's face |
+| `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
+| `thorn`, `vine`, `stem`, `sappy` | the rest |
+
+- The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
+- The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
+- `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
+
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has one kind of strand everywhere and no story, no scar or grown-over wound. The owner's leaves are very clean and saturated against the land. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. Dying things do not lose their colour or light, since the material has no word for it: the withering is all in the movement.
+
 ## The style, for whoever makes the land
 
 What these two units look like, in numbers, and what the ground has to do to belong to them and still stay behind them. **Measured** are the units' files and one picture of the game (`trains`, 17 m away, with a ground that was not made for them); **for the land** is a proposal drawn from that, not yet tried. Value is brightness from 0 to 1 as on screen, saturation as in HSV. Pictures: [on the game's ground](images/art-units/on-the-board.jpg), on a neutral one [Archer](images/art-units/archer-game.jpg), [Howitzer](images/art-units/howitzer-game.jpg).
