@@ -206,19 +206,7 @@ def body():
         out.append(plate([(-0.115, 0.034), (0, 0.022), (0.115, 0.034), (0.108, -0.016), (0, -0.036), (-0.108, -0.016)], 0.016, rx=0.128, keel=0.1, corner=0.01, rim=0.005, lo=0.08,
                          skin=steel(STEEL, trim=0.008, rivets=[(-0.09, 0.008), (0.09, 0.008)])).face((1, 0, -0.1), (0, 0, 1), (x + 0.012, 0, z)).on("chest" if k == 0 else "hips").set(name=f"belly {k}"))
     out.append(plate([(-0.15, 0.1), (0, 0.13), (0.15, 0.1), (0.13, -0.06), (0, -0.12), (-0.13, -0.06)], 0.02, rx=0.165, ry=0.4, corner=0.02, lo=0.1, skin=steel(STEEL, trim=0.012)).face((-1, 0, 0.1), (0, 0, 1), (-0.142, 0, 0.7)).on("chest").set(name="back plate", dens=0.7))
-    # a fold of the hood's cloth over the collar
-    def mantle_hem(c, d):
-        k = np.ones(c.n, np.float32)
-        d["team"] = np.maximum(d["team"], k)
-        d["col"] = mix(d["col"], np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.72 + 0.5 * c.noise(0.12, 3, 8))[:, None], k)
-        return lay(d, gold()(c), 1 - step(0.005, 0.007, np.abs(c.q[:, 0] - 0.115)))
-
-    def drape(u, v):
-        a = TAU * u
-        r = 0.125 + 0.1 * smooth(v) + 0.022 * v * np.cos(a * 7 + 1.0)
-        z = 0.865 - 0.085 * v ** 1.6 - 0.02 * np.cos(a) * v + 0.012 * np.sin(math.pi * np.minimum(v * 1.4, 1))
-        return np.stack([-0.012 + r * np.cos(a) * 1.0, r * np.sin(a) * 1.12, z], -1)
-    out.append(loft(drape, (28, 5), (150, 40), cloth("#565360", more=mantle_hem), caps=(False, False), bump=lambda u, v: 0.009 * (1 - 2 * np.abs(np.sin(TAU * u * 3.5 + 0.5 + 0.8 * v)) ** 0.6) * smooth(v * 1.6)).on("chest").set(name="cowl")) 
+    out.append(mantle())
     # belt and what hangs from it
     P, O = around(0.495, 0.142, 0.172, 18, 0.0, 0.0, tilt=lambda a: -0.012 * math.cos(a), power=2.3)
     belt = strap(P, O, 0.046, 0.014, leather("#5a3520", stitch=0.023), closed=True, lo=16, hi=140)
@@ -256,6 +244,35 @@ def body():
                     .face((0.12, 1, 0.24), (0, 0, 1), (-0.005, y, z)).on("tass.L").set(name=f"tasset {k}"))
     out += both(*side[::-1])
     return out
+
+
+def mantle():
+    """All in the owner's colour: cloth that lies on the shoulders, falls in pleats and ends in a point before and behind."""
+    from soft import Soft
+    form = Soft(0.05).bell([(0.92, 0.098), (0.875, 0.115), (0.845, 0.16), (0.81, 0.21), (0.77, 0.246), (0.70, 0.272), (0.60, 0.29)], "chest", (-0.003, 0), 1.06)
+    form.both(lambda s, q: s.egg((0.0, 0.165 * q, 0.775), (0.11, 0.095, 0.05), "chest"))
+
+    def hem(p):
+        a = np.arctan2(p[:, 1], p[:, 0])
+        return 0.735 - 0.052 * np.abs(np.cos(a)) ** 5 - 0.014 * np.sin(a * 9 + 0.8)
+
+    def pleats(p):
+        a = np.arctan2(p[:, 1], p[:, 0])
+        low = smooth((0.865 - p[:, 2]) / 0.13)
+        way = a * 5.5 + 0.5 * np.sin(a * 2 + 1) + 1.6 * (noise(p, 0.16, 2, 301) - 0.5)
+        low = low * (1 - 0.8 * smooth((np.abs(p[:, 1]) - 0.13) / 0.1))      # flat under the shoulder plates
+        return low * (0.017 * (1 - 2 * np.abs(np.sin(way)) ** 0.7) + 0.006 * np.sin(way * 2.7 + 1)) + 0.007 * smooth(1 - np.abs(p[:, 2] - 0.862) / 0.02)
+    region = lambda p: np.maximum(hem(p) - p[:, 2], p[:, 2] - 0.885)
+
+    def skin(c):
+        d = cloth(team=1.0, worn=0.8)(c)
+        e = c.q[:, 2] - hem(c.q)
+        return lay(d, gold()(c), (np.abs(e - 0.03) < 0.0062).astype(np.float32))
+
+    def bones(v):
+        side = smooth((np.abs(v[:, 1]) - 0.16) / 0.12) * 0.55
+        return {"chest": 1 - side, "pad.L": np.where(v[:, 1] > 0, side, 0), "pad.R": np.where(v[:, 1] < 0, side, 0)}
+    return form.drape(skin, 0.016, region, 900, 0.0055, pleats, bone=bones).set(name="mantle", dens=1.2)
 
 
 def back():
@@ -309,9 +326,6 @@ def back():
     path = [(-0.17, -0.09, 0.835), (-0.05, -0.135, 0.862), (0.08, -0.115, 0.85), (0.185, -0.06, 0.77), (0.202, 0.035, 0.66), (0.165, 0.115, 0.575), (0.07, 0.165, 0.525)]
     outw = [(-0.6, -0.2, 1), (-0.1, -0.3, 1), (0.5, -0.3, 0.9), (1, -0.25, 0.3), (1, 0.2, 0), (0.9, 0.5, -0.1), (0.4, 1, -0.1)]
     s = strap(path, outw, 0.034, 0.011, leather("#4a2c1b", stitch=0.017), lo=9, hi=100)
-    clasp = plate([(-0.03, -0.012), (-0.03, 0.012), (-0.012, 0.03), (0.012, 0.03), (0.03, 0.012), (0.03, -0.012), (0.012, -0.03), (-0.012, -0.03)], 0.014, corner=0.003, rim=0.005, hi=0.005, lo=0.1, back=False, skin=steel(STEEL_PALE, trim=0.009))
-    clasp.add(lathe([(0, 0.0165), (0.006, 0.0125), (0.009, 0.0)], 6, 24, light("#eaffff", "#1fb4e6", by=lambda c: smooth(1.1 - c.q[:, 2] / 0.0165)), 0.0, cut=0).rot("y", -90))
-    out.append(clasp.scale(1.25).face((1, -0.1, 0.2), (0, 0.5, 0.7), (0.222, 0.0, 0.708)).on("chest").set(name="clasp", dens=1.4))
     out.append(s.on("chest").set(name="sling"))
     return out
 
