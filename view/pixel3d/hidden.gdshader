@@ -47,7 +47,7 @@ void vertex() {
 	shade = cloud(foot.xz, TIME);
 	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
 	float small = mod(MODEL_MATRIX[2].x, 100.0);
-	if (small < 0.1 || small > 0.65 || MODEL_MATRIX[2].x > 99.0 || COLOR.a < 0.9) {
+	if (small < 0.1 || small > 1.05 || MODEL_MATRIX[2].x > 99.0 || COLOR.a < 0.9) {
 		w = vec3(0.0, -99.0, 0.0);
 		foot = w;
 	}

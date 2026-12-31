@@ -39,12 +39,23 @@ float brink(vec2 p) {
 		vec2 o = vec2(i == 0 ? 1.0 : (i == 1 ? -1.0 : 0.0), i == 2 ? 1.0 : (i == 3 ? -1.0 : 0.0));
 		float one = high(p + o * t) - h, few = high(p + o * t * 3.0) - h, more = high(p + o * t * 6.0) - h;
 		if (one < -0.2) {
-			return i == 0 || i == 3 ? 0.7 : 1.0;
+			return i == 0 ? 0.7 : (i == 3 ? 1.5 : 1.0);
+		}
+		if (i == 3 && few < -0.2) {
+			return 0.6;
 		}
 		if (few > 0.2) {
 			out_ = -1.0;
 		} else if (more > 0.2) {
 			out_ = min(out_, -0.5);
+		}
+	}
+	// a cliff that looks away from us is not seen: the ground beyond it lies in its shade
+	for (int k = 0; k < 3; k++) {
+		if (high(p + vec2(0.0, 1.9 + float(k) * 0.55)) - h > 1.0) {
+			vec2 q = floor(p / t);
+			out_ = min(out_, k == 0 ? -1.0 : (k == 1 ? -0.75 : -0.4 * mod(q.x + q.y, 2.0)));
+			break;
 		}
 	}
 	return out_;
@@ -104,6 +115,7 @@ vec3 top(vec2 q) {
 		c.rgb *= rise > 0.8 ? 1.35 : (rise < 0.16 ? 0.62 : 1.0);
 	}
 	float b = kind.w > 0.5 ? 0.0 : brink(p);
+	c.rgb *= at.y > 1.0 ? 1.07 : 0.93; // what lies high is lighter
 	c.rgb *= b > 0.0 ? 1.0 + b * 0.75 : 1.0 + b * 0.5;
 	return c.rgb * (1.0 - floor(s.b * 4.0) / 4.0 * 0.3);
 }

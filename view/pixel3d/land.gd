@@ -18,8 +18,8 @@ const KINDS := { # what stands where: [name, share, room in metres]
 		"small": [["tuft", 0.09]], "rim": [["mossrock", 0.3], ["tuft", 0.4], ["mushroom", 0.06]]},
 	"bell": {"rock": "redrock", "tops": [["redrock", 0.10, 0.7], ["cactus", 0.05, 0.5], ["pillar", 0.02, 0.6], ["drytuft", 0.12, 0.2]],
 		"small": [["drytuft", 0.035]], "rim": [["redrock", 0.35], ["drytuft", 0.3], ["cactus", 0.03]]},
-	"foundry": {"rock": "rock", "tops": [["barrels", 0.02, 0.8], ["pipes", 0.02, 1.3], ["crate", 0.02, 1.4], ["rock", 0.03, 0.7], ["scrub", 0.03, 0.3]],
-		"small": [["scrub", 0.008]], "rim": [["rock", 0.2], ["barrels", 0.05], ["scrub", 0.2]]},
+	"foundry": {"rock": "rock", "tops": [["barrels", 0.008, 1.6], ["pipes", 0.02, 1.3], ["crate", 0.02, 1.4], ["rock", 0.03, 0.7], ["scrub", 0.03, 0.3]],
+		"small": [["scrub", 0.008]], "rim": [["rock", 0.2], ["barrels", 0.015], ["scrub", 0.2]]},
 	"moor": {"rock": "mossrock", "tops": [["conifer", 0.10, 0.8], ["oldtree", 0.035, 1.3], ["mossrock", 0.08, 0.7], ["tuft", 0.2, 0.2], ["mushroom", 0.03, 0.5]],
 		"small": [["tuft", 0.075]], "rim": [["mossrock", 0.3], ["tuft", 0.5], ["reeds", 0.1]]},
 	"mesa": {"rock": "redrock", "tops": [["redrock", 0.09, 0.7], ["cactus", 0.03, 0.5], ["pillar", 0.012, 0.6], ["deadtree", 0.012, 0.6], ["drytuft", 0.12, 0.2]],
@@ -27,7 +27,7 @@ const KINDS := { # what stands where: [name, share, room in metres]
 }
 
 const BIG := { # what stands in a map's scenery: [region, prop, how many, metres between them, which picture or -1]
-	"foundry": [["steelworks", "furnace", 2, 9.0, -1], ["steelworks", "chimney", 3, 4.0, -1], ["steelworks", "hall", 3, 7.5, -1], ["steelworks", "stack", 2, 5.0, -1], ["steelworks", "barrels", 6, 2.0, -1],
+	"foundry": [["steelworks", "furnace", 2, 9.0, -1], ["steelworks", "chimney", 3, 4.0, -1], ["steelworks", "hall", 3, 7.5, -1], ["steelworks", "stack", 2, 5.0, -1], ["steelworks", "barrels", 3, 4.0, -1],
 		["crane yard", "crane", 2, 10.0, -1], ["crane yard", "stack", 4, 5.6, -1], ["crane yard", "barrels", 3, 2.0, -1], ["the stack", "chimney", 1, 4.0, -1], ["the stack", "hall", 1, 6.0, 1], ["the stack", "barrels", 3, 2.0, -1],
 		["slag heap", "slag", 14, 2.1, -1], ["the wreck", "wreck", 1, 7.0, 0], ["the wreck", "wagon", 2, 5.0, 0], ["the wreck", "slag", 3, 2.0, -1],
 		["north works", "hall", 14, 7.5, -1], ["north works", "chimney", 7, 9.0, -1], ["north works", "stack", 8, 5.6, -1], ["north works", "furnace", 2, 30.0, -1]],
@@ -41,8 +41,8 @@ const BIG := { # what stands in a map's scenery: [region, prop, how many, metres
 }
 const MOVES := {"crane": 3.0, "wisp": 7.0, "brazier": 9.0, "torch": 9.0, "bubbles": 5.0, "banner": 6.0, "furnace": 2.0} # frames a second
 const SHINES := { # what gives light: height, colour, reach, strength
-	"furnace": [1.0, Color("ff8a30"), 7.0, 3.2], "slag": [0.6, Color("ff6a20"), 3.0, 1.3], "wisp": [0.6, Color("7fd8ff"), 3.6, 1.5], "brazier": [1.3, Color("ffa040"), 5.0, 2.3], "torch": [1.3, Color("ffa040"), 4.0, 1.8],
-	"hall": [1.0, Color("ffc870"), 5.0, 1.4], "greattree": [3.4, Color("ffc060"), 8.0, 2.0], "menhir": [1.0, Color("60c8ff"), 2.6, 0.8], "tomb": [0.8, Color("ff9a40"), 4.0, 1.8], "temple": [2.2, Color("ff9a40"), 8.0, 2.4], "tower": [3.0, Color("ffb050"), 4.0, 1.0], "lamp": [2.1, Color("ffb45a"), 4.6, 1.9]}
+	"furnace": [1.2, Color("ff8a30"), 9.0, 5.0], "slag": [0.6, Color("ff6a20"), 3.0, 1.3], "wisp": [0.6, Color("7fd8ff"), 4.4, 2.6], "brazier": [1.3, Color("ffa040"), 5.6, 3.6], "torch": [1.3, Color("ffa040"), 5.0, 3.0],
+	"hall": [1.0, Color("ffc870"), 6.0, 2.6], "greattree": [3.4, Color("ffc060"), 9.0, 4.0], "menhir": [1.0, Color("60c8ff"), 3.0, 1.4], "tomb": [0.8, Color("ff9a40"), 4.0, 1.8], "temple": [2.2, Color("ff9a40"), 8.0, 2.4], "tower": [3.0, Color("ffb050"), 4.0, 1.0], "lamp": [2.1, Color("ffb45a"), 5.4, 3.4]}
 const SMOKES := {"chimney": [0.0, 9.6, 2.6], "furnace": [0.9, 7.6, 1.4], "wreck": [-2.4, 2.8, 0.7]} # from where, how much
 
 const LEAFY := ["conifer", "tuft", "drytuft", "scrub", "reeds"] # sway in the wind
@@ -312,6 +312,9 @@ func _below(look: Dictionary) -> void:
 	var wet := look.has("water")
 	var m := _material("water")
 	m.set_shader_parameter("haze", 0.0 if wet else 1.0)
+	if _look.get("skin", "") == "nights": # black water
+		m.set_shader_parameter("tone", Vector3(0.42, 0.52, 0.55))
+		m.set_shader_parameter("glints", 0.88)
 	var b := PackedByteArray()
 	b.resize(ground.w * ground.h)
 	for i in b.size():
@@ -387,8 +390,9 @@ func _landmarks(list: Array) -> void:
 				break
 			var p := Vector2(v.x, v.y)
 			var ok := true
-			var dx := -half
-			while ok and dx <= half:
+			var reach := half * (0.7 if q[2] == 1 else 1.0)
+			var dx := -reach
+			while ok and dx <= reach:
 				for dy: float in [-0.6, 0.4]:
 					ok = ok and ground.cell(floori(p.x + dx), floori(p.y + dy)) == 0
 				if wet:
@@ -396,7 +400,7 @@ func _landmarks(list: Array) -> void:
 				else:
 					ok = ok and _kind[clampi(int((p.x + dx + Ground.PAD) / S), 0, _w - 1) + clampi(int((p.y + Ground.PAD) / S), 0, _h - 1) * _w] != 3 and absf(height(p + Vector2(dx, 0)) - height(p)) < 0.6
 				dx += 0.9
-			if not ok or here.any(func(o: Vector3) -> bool: return Vector2((o.x - p.x), (o.y - p.y) * 1.3).length() < (o.z + q[3]) * 0.5) or _hides(p, int(f[3]), half * 0.8):
+			if not ok or here.any(func(o: Vector3) -> bool: return Vector2((o.x - p.x), (o.y - p.y) * 1.3).length() < (o.z + q[3]) * 0.5) or _hides(p, int(f[3] * (0.45 if q[2] == 1 else 1.0)), half * 0.6): # the one great thing may hide a little: who is behind it shows as an outline
 				continue
 			here.append(Vector3(p.x, p.y, q[3]))
 			for ty in range(floori(p.y - 1.0), floori(p.y + 2.0)):

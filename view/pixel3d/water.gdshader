@@ -5,6 +5,8 @@ render_mode specular_disabled;
 uniform sampler2D shore : filter_linear, repeat_disable;
 uniform vec2 splat_from;
 uniform vec2 splat_size;
+uniform vec3 tone = vec3(1.0);
+uniform float glints = 0.80;
 uniform float haze = 0.0; // 1: not water but mist in a chasm
 varying vec3 at;
 
@@ -23,9 +25,10 @@ vec3 texel(vec2 q, float t) {
 	vec3 c = mix(vec3(0.05, 0.22, 0.25), vec3(0.012, 0.05, 0.09), steps(smoothstep(0.1, 2.2, s + (n - 0.5) * 0.5), 4.0));
 	// short glints on the crests, and foam that comes and goes
 	float crest = soft(vec2(p.x * 1.6 + t * 0.5, p.y * 5.0));
-	c += vec3(0.10, 0.24, 0.26) * step(0.80, crest * (0.75 + n * 0.45));
+	c += vec3(0.10, 0.24, 0.26) * step(glints, crest * (0.75 + n * 0.45));
 	float edge = s - 0.16 - 0.10 * sin(t * 1.1 + p.x * 0.7);
-	c = mix(c, vec3(0.42, 0.62, 0.60), step(abs(edge + (n - 0.5) * 0.2), 0.05));
+	c *= tone;
+	c = mix(c, vec3(0.42, 0.62, 0.60) * (tone * 0.6 + 0.4), step(abs(edge + (n - 0.5) * 0.2), 0.05));
 	return c;
 }
 

@@ -6,8 +6,8 @@ const MOODS := {
 	"trains": {"sun": Color("ffc487"), "power": 2.0, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("7a78a8"), "ambient_power": 0.95},
 	"nights": {"sun": Color("b9d4ff"), "power": 1.7, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85},
 	# dusk over the works, a night with the moon behind clouds, the last hour of sun
-	"foundry": {"sun": Color("ff9a5c"), "power": 1.9, "way": Vector3(-0.86, 0.52, 0.30), "ambient": Color("66699c"), "ambient_power": 0.95, "haze": Color("6a4a5a"), "thick": 0.26, "weather": "embers"},
-	"moor": {"sun": Color("a9c4ff"), "power": 1.35, "way": Vector3(-0.66, 0.80, 0.22), "ambient": Color("5a7ba6"), "ambient_power": 0.80, "haze": Color("5a7a94"), "thick": 0.34, "weather": "motes", "mist": Color("8fb0c4")},
+	"foundry": {"sun": Color("ffa468"), "power": 2.7, "way": Vector3(-0.86, 0.52, 0.30), "ambient": Color("7678a8"), "ambient_power": 1.25, "haze": Color("6a4a5a"), "thick": 0.26, "weather": "embers", "lamps": 2.2},
+	"moor": {"sun": Color("a9c4ff"), "power": 1.7, "way": Vector3(-0.66, 0.80, 0.22), "ambient": Color("5a7ba6"), "ambient_power": 0.80, "haze": Color("5a7a94"), "thick": 0.34, "weather": "motes", "mist": Color("8fb0c4")},
 	"mesa": {"sun": Color("ffc070"), "power": 1.55, "way": Vector3(-0.86, 0.55, 0.32), "ambient": Color("8478b8"), "ambient_power": 0.85, "haze": Color("e0a070"), "thick": 0.22, "weather": "sand"},
 	"bell": {"sun": Color("ffe0a6"), "power": 1.35, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7f72ac"), "ambient_power": 0.78},
 }
@@ -143,7 +143,7 @@ func tell() -> void:
 	_lens.dof_blur_far_enabled = soft
 	_lens.dof_blur_far_distance = cam.dist + half * 0.8
 	_lens.dof_blur_far_transition = half * 1.1
-	_lens.dof_blur_near_enabled = soft
+	_lens.dof_blur_near_enabled = false # what stands near is what one is about to click
 	_lens.dof_blur_near_distance = cam.dist - half * 0.85 - Units.FLY * 1.8
 	_lens.dof_blur_near_transition = half * 1.1
 	_lens.dof_blur_amount = 0.04
@@ -180,4 +180,4 @@ func frame(delta: float) -> void:
 			_lamps[i].omni_range = _places[i].r
 	for i in _lamps.size():
 		var p := _lamps[i].position
-		_lamps[i].light_energy = _places[i].e * (1.0 + 0.08 * sin(floorf(_t * 9.0) * 1.7 + p.x) - (0.5 if fposmod(sin(floorf(_t * 11.0) * 3.1 + p.x * 7.0) * 43.7, 1.0) < 0.012 else 0.0))
+		_lamps[i].light_energy = _places[i].e * _mood.get("lamps", 1.0) * (1.0 + 0.08 * sin(floorf(_t * 9.0) * 1.7 + p.x) - (0.5 if fposmod(sin(floorf(_t * 11.0) * 3.1 + p.x * 7.0) * 43.7, 1.0) < 0.012 else 0.0))

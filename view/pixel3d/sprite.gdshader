@@ -12,6 +12,7 @@ varying flat vec4 team;
 varying flat float lean;
 varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
+varying flat float clear; // metres further out of the shade: big props would lie in their neighbours'
 varying vec2 u; // texels from the top left
 
 void vertex() {
@@ -42,6 +43,7 @@ void vertex() {
 	}
 	box = vec4(INSTANCE_CUSTOM.xy, s);
 	more = vec4(below, flip, INSTANCE_CUSTOM.z, air);
+	clear = INSTANCE_CUSTOM.w < 0.001 && s.y > 40.0 ? 3.0 : 0.0;
 	team = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
 	shade = cloud(foot.xz, TIME);
 	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
@@ -121,7 +123,7 @@ void fragment() {
 	float h = max(0.0, box.w - more.x - q.y) * T;
 	vec3 centre = foot + vec3((q.x - box.z * 0.5) * more.y * T, h + more.w + 0.1, 0.0);
 	centre.x = mix(foot.x, centre.x, 0.2); // or wide ones would stand in their own shadow
-	LIGHT_VERTEX = (VIEW_MATRIX * vec4(centre + pix_sun * (0.5 + box.z * T * 0.1), 1.0)).xyz;
+	LIGHT_VERTEX = (VIEW_MATRIX * vec4(centre + pix_sun * (0.5 + box.z * T * 0.1 + clear), 1.0)).xyz;
 	if (more.z > 2.5 && more.z < 5.5) {
 		float grey = dot(c, vec3(0.35, 0.5, 0.15));
 		if (more.z < 3.5) {
@@ -157,6 +159,6 @@ void light() {
 		DIFFUSE_LIGHT += (s * 0.86 + rim * 0.4) * ATTENUATION * shade * LIGHT_COLOR / PI;
 	} else {
 		float s = clamp(d * 0.7 + 0.35, 0.0, 1.0);
-		DIFFUSE_LIGHT += steps(s * ATTENUATION, 6.0) * 0.55 * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += steps(s * ATTENUATION, 6.0) * 0.42 * LIGHT_COLOR / PI;
 	}
 }
