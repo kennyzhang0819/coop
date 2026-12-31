@@ -9,6 +9,17 @@ uniform float tone = 1.0;
 uniform float glow = 1.35;
 instance uniform float life = 1.0; // to 0 as it withers, set by units3d.gd
 instance uniform float charred = 0.0; // burnt: 0 to 1, set by fx_hd.gd
+instance uniform float coals = 0.0; // what still glows in it: comes and goes
+
+float luck(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float rough_noise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(luck(i), luck(i + vec2(1.0, 0.0)), f.x), mix(luck(i + vec2(0.0, 1.0)), luck(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 // There are no reflections on the board, and metal without any is black: a sky, a horizon and the ground.
 vec3 around(vec3 d, float rough) {
@@ -27,7 +38,12 @@ void fragment() {
 	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.5), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
 	vec3 col = mix(c.rgb, mine, c.a);
 	col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))) * vec3(0.62, 0.52, 0.42), col, life);
-	col = mix(col, vec3(0.012, 0.010, 0.009) + col * 0.07, charred);
+	float soot = 0.0, crumb = 0.0;
+	if (charred > 0.0) { // it goes black in patches, and they close
+		crumb = rough_noise(UV * 46.0) * 0.6 + rough_noise(UV * 91.0) * 0.4;
+		soot = clamp(charred * 1.7 - crumb * 0.95, 0.0, 1.0);
+	}
+	col = mix(col, vec3(0.012, 0.010, 0.009) + col * 0.07, soot);
 	ALBEDO = col * tone * 1.18 * (1.0 - s.a) + col * 0.35 * s.a * (1.0 - life); // what shone goes dark, not black
 	s.a *= mix(0.04, 1.0, life);
 	ROUGHNESS = s.g;
@@ -43,8 +59,11 @@ void fragment() {
 	float edge = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 4.0);
 	vec3 shine = around(r, s.g) * mix(vec3(0.05 + 0.25 * edge), col * 1.1, metal);
 	EMISSION = c.rgb * s.a * glow + shine * s.r * (1.0 - 0.55 * c.a) * (1.0 - s.a) * tone * 0.8;
-	if (charred > 0.0) { // coals in the folds, that go out
-		float coal = smoothstep(0.75, 0.35, s.r + 0.35 * c.g) * charred * (1.0 - 0.8 * charred);
-		EMISSION = EMISSION * (1.0 - 0.85 * charred) + vec3(2.6, 0.55, 0.07) * coal;
+	if (charred > 0.0) {
+		EMISSION *= 1.0 - 0.85 * soot;
+		// crumbs of coal where it is burnt, more in the folds; never a whole hollow
+		float fine_ = rough_noise(UV * 210.0 + 7.0);
+		float hot = smoothstep(0.50, 0.78, crumb * 0.55 + fine_ * 0.45 + (0.55 - s.r) * 0.16) * soot * coals;
+		EMISSION += mix(vec3(0.7, 0.05, 0.008), vec3(2.4, 0.62, 0.09), hot) * hot;
 	}
 }

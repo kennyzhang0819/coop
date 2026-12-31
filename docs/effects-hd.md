@@ -21,7 +21,7 @@
 - **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_hd/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`), and smoke hangs in the light of the theme.
 - **Clouds are capped** (`_dusty`): a shell that falls where dust still hangs, or while four clouds hang, gives fire and stones only. Smoke without fire never covers more than 62 %, and bars are drawn over all of it.
 - **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
-- **Burnt** bodies of the HD units go black with coals in the folds (`charred` in `unit_hd.gdshader`, one number per mesh), those blown up half so.
+- **Burnt** bodies of the HD units go black in patches (`charred` in `unit_hd.gdshader`), with crumbs of coal that come up and go out within two seconds (`coals`); those blown up half so, and hardly glowing. One number each per mesh.
 - **Two barrels**: with a bone `tip2` the second missile leaves later (`LAG`), the landed guns fire together.
 - **Whose**: the light of enemy shots leans to red (`whose`), that of the Blight is purple.
 - **A shield** is hardly seen until it is struck, then the blow runs over its cells from where it fell.
@@ -34,7 +34,7 @@
 
 ## Looking at it
 
-`tools/shots_shot.gd` puts one weapon or death on the HD map and writes a strip; `battle`, `calm` and `marks` are scenes too. Its header has the command. `tools/fight_clip.gd` films a battle of the demo at a named place; four copies with `part=0/4` to `part=3/4` share the pictures.
+`tools/shots_shot.gd` puts one weapon or death on the HD map and writes a strip; `battle`, `calm` and `marks` are scenes too. Its header has the command. `tools/fight_clip.gd` films a battle of the demo at a named place; four copies with `part=0/4` to `part=3/4` share the pictures; `mixed=1` sets three factions against the Blight with room between them, as in `bridge.mp4`.
 
 `tests/shots_check.gd` (`-- part=data`, `kinds`, `battle`): every weapon, ability, state and power draws in the HD look, nothing is left after a minute's battle, the sim is the same.
 
@@ -52,5 +52,4 @@
 - Smoke does not know the ground or the units: where it meets them there is a soft but flat edge.
 - The Blight, Archer, Sapper, Howitzer, Dire Wolf and Rhino are torn apart by a shell (`death2`). The others are thrown, and pieces in their colours fly, but the body stays whole.
 - All guns of a row that open fire in the same tick look like one volley.
-- The Dew Lens's hit is a glow more than heat eating into something.
 - The rush of air behind a club has fine notches where its pieces meet.

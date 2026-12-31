@@ -64,6 +64,15 @@ func kinds() -> void:
 			board.fx.splash(FxHd.stuff(t), board.fx.body_of(t), Vector3.RIGHT, size)
 			ok(put_in() > was, "%s, size %d" % [FxHd.stuff(t), size])
 		clear()
+	var coal := put("brute", 2, Vector2(2.5, 0))
+	tick(1)
+	var skin: MeshInstance3D = board.units.by_id[coal.id].meshes[0]
+	board.fx._char(coal.id, 1.0)
+	await create_timer(0.55).timeout
+	var most: float = skin.get_instance_shader_parameter("coals")
+	await create_timer(1.8).timeout
+	ok(most > 0.5 and skin.get_instance_shader_parameter("coals") < 0.01 and skin.get_instance_shader_parameter("charred") > 0.99, "coals come up and go out, and the body stays black (%.2f)" % most)
+	clear()
 	var light := put("archer", 2, Vector2(2.5, 0))
 	light.hp = 1.0
 	tick(1)
