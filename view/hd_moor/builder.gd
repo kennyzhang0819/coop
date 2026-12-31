@@ -7,7 +7,7 @@ const STEPS: Array[String] = ["step_a", "step_c", "step_e", "step_b", "step_f", 
 const MASONRY: Array[String] = ["wall_a", "wall_b", "wall_a", "wall_c", "wall_a", "wall_d", "wall_b", "wall_a", "wall_c"]
 const TREES := { # what grows on it, how tall, how wide it stands
 	"dead_a": ["twigs_a", 8.0, 1.5], "dead_b": ["twigs_b", 6.6, 1.3], "dead_c": ["twigs_c", 4.8, 0.9], "live_a": ["crown_a", 7.6, 1.6], "live_b": ["crown_b", 6.0, 1.3]}
-const DECALS := {"puddle": 0, "puddle_long": 1, "ruts": 2, "leaves": 3, "leaves_red": 4, "stones": 5, "stones_large": 6, "flags": 7, "flags_few": 8, "moss": 9, "dust": 10, "roots": 11, "bones": 12, "sigil": 13, "shade": 14, "peat": 15}
+const DECALS := {"puddle": 0, "puddle_long": 1, "ruts": 2, "leaves": 3, "leaves_red": 4, "stones": 5, "stones_large": 6, "flags": 7, "flags_few": 8, "moss": 9, "cuttings": 10, "roots": 11, "bones": 12, "sigil": 13, "shade": 14, "foundation": 15}
 const GROWTH := ["tuft_a", "tuft_b", "rush", "heather", "fern", "shrooms", "reeds", "bush", "bush_dry", "pads", "ivy", "beard", "lip"]
 
 var mirrored := Node3D.new()
@@ -115,8 +115,18 @@ func _green() -> Color:
 func tree(kind: String, p: Vector2, y: float, size: float, turn: float) -> void:
 	var at := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.05, p.y))
 	put("moor_trees", kind, at, Color(1, 1, 1, 0.4))
-	put("moor_leaves", TREES[kind][0], at, _green() if kind.begins_with("live") else Color(1, 1, 1, 0.5))
+	put("moor_leaves", TREES[kind][0], at, _green() if kind.begins_with("live") else Color(0.62, 0.56, 0.50, 0.5))
 	groves.append(Vector3(p.x, p.y, TREES[kind][1] * 0.55 * size))
+
+
+## No branch hangs so low over ground one walks on that it is in the way.
+func _lifts(leaves: String, at: Transform3D) -> bool:
+	var g := _land.real
+	for p: Vector3 in Kit.mesh("moor_leaves", leaves).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var q := at * p
+		if g.cell(floori(q.x), floori(q.z)) != 0 and q.y < g.height_at(Vector2(q.x, q.z)) + 2.0:
+			return false
+	return true
 
 
 func _slate() -> Color:
@@ -262,6 +272,18 @@ func _clear(set_name: String, piece: String, at: Transform3D, top: float) -> boo
 	return true
 
 
+## As the check sees it: nothing higher than a knee inside a cell one walks on.
+func _fits(set_name: String, piece: String, at: Transform3D) -> bool:
+	var g := _land.real
+	for p in shape(set_name, piece):
+		var q := at * p
+		if g.cell(floori(q.x), floori(q.z)) == 0 or minf(minf(fposmod(q.x, 1.0), 1.0 - fposmod(q.x, 1.0)), minf(fposmod(q.z, 1.0), 1.0 - fposmod(q.z, 1.0))) < 0.11:
+			continue
+		if q.y > g.height_at(Vector2(q.x, q.z)) + 0.32 and g.sample(g.open, Vector2(q.x, q.z)) <= 0.0:
+			return false
+	return true
+
+
 func _dress(p: Vector2, out: Vector2, y: float, wet: bool) -> void:
 	var b := basis_of(out)
 	var roll := _rng.randf()
@@ -271,7 +293,7 @@ func _dress(p: Vector2, out: Vector2, y: float, wet: bool) -> void:
 	if y < 1.2:
 		return
 	if roll > 0.42 and roll < 0.62:
-		put("moor_leaves", "beard" if roll < 0.47 else "ivy", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.15)), edge + Vector3(out.x, 0.0, out.y) * 0.08), _green())
+		put("moor_leaves", "beard" if roll < 0.47 else "ivy", Transform3D(b.scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.15)), edge + Vector3(out.x, 0.0, out.y) * 0.08), _low())
 	elif roll > 0.86 and not wet:
 		var at := Transform3D(b, Vector3(p.x, 0, p.y) + Vector3(out.x, 0, out.y) * 0.20)
 		if _clear("moor_trees", "roots_a", at, y):
@@ -323,9 +345,21 @@ func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			var wide := step / (1.0 if piece == "short" else MODULE)
 			var sheared := basis_of(out, slope, wide)
 			var foot := y - tall if absf(slope) > 0.05 or wet else 0.0
-			put("moor_walls", piece, Transform3D(sheared if foot != 0.0 else Basis(sheared.x, sheared.y * (y / tall), sheared.z), Vector3(c.x, foot, c.y)), Color(0.94, 0.97, 1.0, 0.35))
+			var turned_ := sheared if foot != 0.0 else Basis(sheared.x, sheared.y * (y / tall), sheared.z)
+			var fits := false
+			for try in 8:
+				var at := Transform3D(turned_ if try < 5 else turned_.scaled_local(Vector3(0.94, 1, 0.6)), Vector3(c.x, foot, c.y))
+				if _fits("moor_walls", piece, at):
+					put("moor_walls", piece, at, Color(0.94, 0.97, 1.0, 0.35))
+					fits = true
+					break
+				if try == 3:
+					piece = piece if piece.begins_with("quay") or piece == "short" else "wall_a"
+				c -= out * 0.09
+			if not fits:
+				continue
 			if _rng.randf() < 0.30 and y > 1.0:
-				put("moor_leaves", "ivy", Transform3D(basis_of(out).scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.2)), Vector3(c.x + out.x * 0.12, y + 0.02, c.y + out.y * 0.12)), _green())
+				put("moor_leaves", "ivy", Transform3D(basis_of(out).scaled_local(Vector3.ONE * _rng.randf_range(0.8, 1.2)), Vector3(c.x + out.x * 0.12, y + 0.02, c.y + out.y * 0.12)), _low())
 		if wet:
 			continue
 		for e in 2:
@@ -334,9 +368,11 @@ func _masonry(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> v
 			if p.distance_to(last) < 1.4 or (e == 1 and k < keep.size() - 2) or y < 0.4:
 				continue
 			last = p
-			var at := Transform3D(basis_of(out), Vector3(p.x + out.x * 0.15, y - 2.0, p.y + out.y * 0.15))
-			if _clear("moor_walls", "pier", at, y) or true:
-				put("moor_walls", "pier", at, Color(0.94, 0.97, 1.0, 0.4))
+			for size: float in [1.0, 0.86, 0.72]:
+				var at := Transform3D(basis_of(out).scaled_local(Vector3(size, 1, size)), Vector3(p.x + out.x * 0.1, y - 2.0, p.y + out.y * 0.1))
+				if _fits("moor_walls", "pier", at):
+					put("moor_walls", "pier", at, Color(0.94, 0.97, 1.0, 0.4))
+					break
 
 
 # --- rock behind, and what grows there ---
@@ -434,20 +470,22 @@ func _boulders() -> void:
 				var kind: String = fits[_rng.randi() % fits.size()]
 				var size := minf(_rng.randf_range(0.82, 1.15), cap / float(TREES[kind][1]) / 0.86)
 				var turn := _rng.randf() * TAU
-				if room("moor_trees", kind, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size * 0.8), Vector3(p.x, top, p.y))) > 0.0:
+				var stands := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, top, p.y))
+				if room("moor_trees", kind, stands.scaled_local(Vector3.ONE * 0.8)) > 0.0 and _lifts(TREES[kind][0], stands):
 					tree(kind, p, top, size, turn)
 					stood.append(p)
-			elif roll < 0.24 and cap > 0.9:
+			elif roll < (0.20 if d < 1.2 else 0.17) and cap > 0.9:
 				var piece: String = ["boulder_a", "boulder_b", "boulder_c", "slab"][_rng.randi() % 4]
-				var size := _rng.randf_range(0.5, 1.6) if d > 1.2 else _rng.randf_range(0.28, 0.6)
+				var size := _rng.randf_range(0.35, 1.0) if d > 1.2 else _rng.randf_range(0.28, 0.6)
 				size = minf(size, cap * 0.7)
-				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, top + 0.05 * size, p.y))
+				var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, top - 0.12 * size, p.y))
+				at.basis = Basis.from_euler(Vector3(_rng.randf_range(-0.35, 0.35), 0.0, _rng.randf_range(-0.35, 0.35))) * at.basis
 				if room("moor_rocks", piece, at) > 0.05:
 					put("moor_rocks", piece, at, _slate())
 			elif roll < 0.50:
 				var k: String = ["bush", "fern", "tuft_b", "heather", "bush_dry", "tuft_a"][_rng.randi() % 6]
 				var size := _rng.randf_range(0.75, 1.25)
-				if k.begins_with("bush") and (cap < 1.2 or g.sample(_land.real.open, p) < 0.9):
+				if k.begins_with("bush") and (cap < 1.2 or room("moor_leaves", k, Transform3D(Basis.from_scale(Vector3.ONE * size * 1.1), Vector3(p.x, top, p.y))) < 0.7):
 					k = "fern"
 				grow(k, p, top - 0.05, size, _green() if k.begins_with("bush") else _low())
 
@@ -470,6 +508,8 @@ func reeds() -> void:
 				var k: String = ["dead_c", "stump", "log", "stump"][_rng.randi() % 4]
 				var turn := _rng.randf() * TAU
 				if k == "dead_c":
+					if room("moor_trees", k, Transform3D(Basis(Vector3.UP, turn), Vector3(p.x, LEVEL - 0.3, p.y))) < 0.3:
+						continue
 					tree(k, p, LEVEL - 0.3, _rng.randf_range(0.6, 0.95), turn)
 				else:
 					put("moor_trees", k, Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * _rng.randf_range(0.7, 1.1)), Vector3(p.x, LEVEL - 0.15, p.y)), Color(0.8, 0.85, 0.8, 0.7))
@@ -571,22 +611,11 @@ func _marks(p: Vector2, worn: float, free: bool, lush: float) -> void:
 	if worn > 0.35:
 		if roll < 0.010:
 			mark("puddle" if roll < 0.006 else "puddle_long", p, Vector2(size, size * _rng.randf_range(0.6, 0.9)), turn)
-		elif roll < 0.060:
-			var e := 2.2
-			var way: PackedFloat32Array = _land.way
-			var g := _land.real
-			var across := Vector2(g.sample(way, p + Vector2(e, 0)) - g.sample(way, p - Vector2(e, 0)), g.sample(way, p + Vector2(0, e)) - g.sample(way, p - Vector2(0, e)))
-			if across.length() > 0.45:
-				mark("ruts", p, Vector2(2.2, 1.25), -across.orthogonal().angle(), 0.75)
 		elif roll < 0.070:
 			mark("flags_few", p, Vector2.ONE * size * 1.3, turn, 0.8)
-		elif roll < 0.09:
-			mark("dust", p, Vector2.ONE * size * 1.7, turn, 0.4)
 		elif roll < 0.115:
 			mark("stones", p, Vector2.ONE * size * 0.8, turn, 0.8)
-	elif roll < 0.016:
-		mark("peat", p, Vector2.ONE * size * 1.9, turn, 0.7)
-	elif roll < 0.026:
+	elif roll < 0.012:
 		mark("moss", p, Vector2.ONE * size * 1.6, turn, 0.6)
 	elif roll < 0.032:
 		mark("stones_large" if lush > 0.0 else "stones", p, Vector2.ONE * size * 0.8, turn, 0.85)
@@ -598,6 +627,20 @@ func _marks(p: Vector2, worn: float, free: bool, lush: float) -> void:
 		if absf(q.x - p.x) < q.z and absf(q.y - p.y) < q.z and _rng.randf() < 0.10:
 			mark(["leaves", "leaves_red"][int(q.x) & 1], p, Vector2.ONE * size, turn, 0.9)
 			break
+
+
+## Wheels went along the ways, here and there.
+func ruts() -> void:
+	for line: PackedVector2Array in _land.tracks:
+		var i := 4 + _rng.randi() % 6
+		while i < line.size() - 5:
+			var d := (line[i + 3] - line[i - 3]).normalized()
+			var bend := (line[i + 3] - line[i]).normalized().dot((line[i] - line[i - 3]).normalized())
+			if bend > 0.9 and _even(line[i], 2.0):
+				mark("ruts", line[i], Vector2(2.3, 1.2), -d.angle(), _rng.randf_range(0.45, 0.8))
+				i += 4 if _rng.randf() < 0.6 else 12 + _rng.randi() % 14
+			else:
+				i += 3
 
 
 func decals() -> void:
@@ -626,7 +669,7 @@ func listed(all: Array) -> void:
 			continue
 		var tip: Array = q.get("tip", [0, 0])
 		var b := Basis.from_euler(Vector3(deg_to_rad(tip[0]), turn, deg_to_rad(tip[1])))
-		put(q.set, q.piece, Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(p.x, y, p.y)), Color(1, 1, 1, q.get("dust", 0.45) if q.set != "moor_leaves" else 1.0))
+		put(q.set, q.piece, Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(p.x, y, p.y)), Color(1, 1, 1, q.get("dust", 0.45) if q.set != "moor_leaves" else 1.0) if q.piece != "ivy" else _low())
 		held.append(Vector3(p.x, p.y, float(q.get("clear", 0.8))))
 		match q.piece:
 			"lantern":

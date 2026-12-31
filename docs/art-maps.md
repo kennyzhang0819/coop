@@ -118,3 +118,31 @@ Shared as it is: `kit.py`, all shaders, `land.gd`, `builder.gd`, `air.gd`, decal
 How long: a look file, a tint or a light is **minutes**. A prop is minutes too. A new tileset is **a day of scripts, not minutes**: the scripts run fast, but every tile and every prop has to be looked at in the game's light and done again, six rounds here. Placing props so that they tell something is the part that no rule did well.
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
+
+## The moor
+
+`godot --path . -- map=moor hd=1`. Without `hd=1` the moor wears the plain look as before. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
+
+The look is one entry in `DETAILED` in `view/board3d.gd`: `dress(look, map)` before the ground is measured, then `new(ground, look, map)` gives `node`, `materials` (fog lies on all), `land`, `count` and `brings` (ore and vents as the unit view stands them up). The board's fog, picking, units and effects are untouched.
+
+| In `tools/hd_moor/` | Writes to `art3d/hd/` | What |
+| --- | --- | --- |
+| `ground.py` | `ground_moor_*`, `moor_clouds` | peat, grass, heath, mud, pebbles, rock, flags, litter; soft noise for clouds and mist |
+| `decals.py` | `moor_decals` | 16 marks: puddles, ruts, leaves, stones, flags, moss, peat cuttings, roots, bones, a carved ring, a hut's foundation |
+| `sculpt.py` | | parts melted into one, weathered, baked onto a light mesh with moss, lichen and wet streaks |
+| `stones.py` | `moor_rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
+| `ruins.py` | `moor_walls`, `moor_abbey` | masonry, quays, graves; nave, gable, gate, columns |
+| `trees.py`, `plants.py` | `moor_trees`, `moor_leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
+| `yard.py` | `moor_yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+
+About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
+
+`data/art_maps/moor.look.json` holds light, `paths` (what is worn), `built` (boxes where edges are masonry, slate elsewhere), `spots`, `flats` (rock kept down for ruins), `held` (kept clear of growth), `listed`, `decals`, `wisps`, `crows`.
+
+By rule (`view/hd_moor/builder.gd`): cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
+
+- **Reflections are real pieces**: what stands by water is drawn once more upside down under it (`moor_mirror.gdshader`), seen through the surface. No second picture of the scene, no screen read.
+- Lamps shine on the ground from a picture, and as lights only on pieces and units.
+- The ground's stretches of straw and rust and the drifting shadows of clouds come from one soft texture.
+
+Check: `tests/moor_check.gd` (ten seconds): cells, nothing over 0.35 m inside a walkable cell, branches at least 1.6 m up, budget, fog on every material.

@@ -8,6 +8,7 @@ var groves: Array[Vector3] = [] # x, y, reach: where leaves lie; filled before w
 var ground_mat := ShaderMaterial.new()
 var shore: ImageTexture
 var way := PackedFloat32Array()
+var tracks: Array[PackedVector2Array] = [] # the ways as lines, each stretch once
 var worn: Array[Vector3] = [] # round ore, vents and halls
 
 
@@ -61,6 +62,42 @@ func build_hd() -> ShaderMaterial:
 		b[i] = int(clampf(-g.rim[i] / 3.0, 0.0, 1.0) * 255.0)
 	shore = ImageTexture.create_from_image(Image.create_from_data(g.w, g.h, false, Image.FORMAT_L8, b))
 	return m
+
+
+## The routes the ways were worn along; a stretch two of them share is kept once.
+func follow() -> void:
+	var g := real
+	var a := AStarGrid2D.new()
+	a.region = Rect2i(Vector2i.ZERO, g.size)
+	a.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	a.update()
+	for y in g.size.y:
+		for x in g.size.x:
+			var w := sample(x, y)
+			if g.cell(x, y) == 0:
+				a.set_point_solid(Vector2i(x, y))
+			else: # keep to the middle of what is worn
+				a.set_point_weight_scale(Vector2i(x, y), 1.0 + 6.0 * (1.0 - w))
+	var gone := {}
+	for q: Array in look.paths:
+		var line := PackedVector2Array()
+		for c in a.get_id_path(Vector2i(int(q[0][0]), int(q[0][1])), Vector2i(int(q[1][0]), int(q[1][1]))):
+			if gone.has(c):
+				if line.size() > 12:
+					tracks.append(line)
+				line = PackedVector2Array()
+			else:
+				line.append(Vector2(c) + Vector2(0.5, 0.5))
+		for p in line:
+			for v in range(-2, 3):
+				for u in range(-2, 3):
+					gone[Vector2i(p.floor()) + Vector2i(u, v)] = true
+		if line.size() > 12:
+			tracks.append(line)
+
+
+func sample(x: int, y: int) -> float:
+	return way[(x + Ground.PAD) * 2 + 1 + ((y + Ground.PAD) * 2 + 1) * ground.w]
 
 
 ## Told last, when everything stands: ways, groves and lamps.

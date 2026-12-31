@@ -44,6 +44,7 @@ func _init(ground: Ground, look: Dictionary, map: Dictionary) -> void:
 	node.add_child(land.node)
 	_note("land")
 	land.way = land._ways()
+	land.follow()
 	for q: Array in map.ore:
 		land.worn.append(Vector3(q[0], q[1], 2.4))
 	for q: Array in map.vents:
@@ -63,6 +64,7 @@ func _init(ground: Ground, look: Dictionary, map: Dictionary) -> void:
 	_note("rock and trees")
 	builder.reeds()
 	builder.litter()
+	builder.ruts()
 	for d: Array in look.get("decals", []):
 		builder.mark(d[0], Vector2(d[1], d[2]), Vector2(d[3], d[4]), deg_to_rad(d[5]), d[6])
 	builder.decals()

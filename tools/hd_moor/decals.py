@@ -168,14 +168,54 @@ def shade():
     return out(col("#0c1012"), step(1.0, 0.2, rad) * 0.7, rad * 0)
 
 
-def dust(tone):
-    t = T.Tile(12)
-    return out(mix(col(tone), col("#a08e70"), t.noise(3, 40) * 0.3), step(0.95, 0.2, rad + (t.noise(2, 20) - 0.5) * 0.9) * 0.6, t.noise(4, 60) * 0.02)
+def cuttings():  # where peat was cut: trenches with water, turfs stacked beside
+    t = T.Tile(21)
+    r = np.random.default_rng(21)
+    w = (t.noise(2, 16, 1.2) - 0.5) * 0.10
+    c, a, h = np.zeros((M, M, 3)) + col("#4c4238"), np.zeros((M, M)), np.zeros((M, M))
+    rough = np.full((M, M), 0.88)
+    for y, x0, x1 in ((-0.62, -0.75, 0.62), (0.02, -0.55, 0.80), (0.62, -0.80, 0.45)):
+        e = np.minimum(0.15 - np.abs(yy + w - y), np.minimum(xx + w - x0, x1 - xx - w))
+        c = mix(c, col("#7c6d57"), step(-0.09, -0.02, e) * (1 - step(-0.02, 0.0, e)))
+        c = mix(c, col("#2c2620"), step(-0.01, 0.02, e))
+        wet = step(0.055, 0.085, e + (t.noise(3, 20) - 0.5) * 0.06)
+        c, rough = mix(c, col("#20272a"), wet), rough - wet * 0.72
+        a, h = np.maximum(a, step(-0.12, -0.02, e)), h - step(-0.02, 0.03, e) * 0.10
+        for i in range(9):  # turfs
+            bx, by = x0 + 0.1 + i * 0.13 + r.normal() * 0.01, y - 0.26 + r.normal() * 0.015
+            q = np.minimum(0.055 - np.abs(xx - bx), 0.045 - np.abs(yy - by))
+            on = step(0, 0.012, q)
+            c = mix(c, mix(col("#4f4335"), col("#75654c"), r.random()), on)
+            a, h = np.maximum(a, np.maximum(on, step(-0.03, 0, q) * 0.6)), np.maximum(h, on * 0.05)
+    return out(c, a, h, rough)
+
+
+def foundation():  # what is left of a hut
+    t = T.Tile(22)
+    r = np.random.default_rng(22)
+    c, a, h = np.zeros((M, M, 3)) + col("#352f29"), np.zeros((M, M)), np.zeros((M, M))
+    inner = step(0.60, 0.50, np.maximum(abs(xx), abs(yy) * 1.25) + (t.noise(3, 20) - 0.5) * 0.1)
+    c, a = mix(c, mix(col("#54493d"), col("#6d6151"), t.noise(3, 40)), inner), inner * 0.75
+    spots = [(x, s * 0.54) for s in (-1, 1) for x in np.arange(-0.62, 0.7, 0.155)] + [(s * 0.66, y) for s in (-1, 1) for y in np.arange(-0.40, 0.45, 0.15)]
+    spots += [(0.14 * math.cos(i * 0.9), 0.14 * math.sin(i * 0.9)) for i in range(7)] + [(r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8)) for i in range(9)]
+    for i, (x, y) in enumerate(spots):
+        if r.random() < 0.16 or (y > 0.4 and abs(x - 0.15) < 0.16):
+            continue
+        k = 0.6 if math.hypot(x, y) < 0.2 else r.uniform(0.85, 1.1)
+        o = r.normal() * 0.15
+        u, v = (xx - x) * math.cos(o) + (yy - y) * math.sin(o), -(xx - x) * math.sin(o) + (yy - y) * math.cos(o)
+        q = np.minimum(np.minimum(0.075 * k - np.abs(u), 0.062 * k - np.abs(v)), (0.105 * k - np.abs(u) - np.abs(v)) * 0.7)
+        on = step(0, 0.012, q)
+        c = mix(c, mix(col("#54585a"), col("#77776f"), r.random()), on)
+        c = mix(c, col("#5b6440"), on * (r.random() < 0.3) * 0.6)
+        a, h = np.maximum(a, np.maximum(on, step(-0.05, 0, q) * 0.7)), np.maximum(h, step(0, 0.03, q) * 0.09)
+    c = mix(c, col("#1d1a18"), step(0.10, 0.05, rad) * 0.8)
+    return out(c, a, h, 0.82)
 
 
 ALL = [lambda: puddle(1, 0.95, 0.75), lambda: puddle(2, 1.0, 0.5), ruts, lambda: leaves(4, ("#6b5a35", "#85703e", "#5d4a30", "#6d6a3a")), lambda: leaves(5, ("#7a4f34", "#8d6a3a", "#5a4634"), 170),
        lambda: stones(6, 130, 0.05, 0.22), lambda: stones(7, 46, 0.10, 0.46), lambda: flags(8, 0.95), lambda: flags(9, 0.6), lambda: moss(10, "#4a5136", "#6d7147"),
-       lambda: dust("#7d6e58"), roots, bones, sigil, shade, lambda: moss(16, "#3c3530", "#5d5146")]
+       cuttings, roots, bones, sigil, shade, foundation]
 if __name__ == "__main__":
     a, b = np.zeros((M * 4, M * 4, 4)), np.full((M * 4, M * 4, 4), 0.5)
     for i, f in enumerate(ALL):

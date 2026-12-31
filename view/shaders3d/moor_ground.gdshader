@@ -82,8 +82,8 @@ void fragment() {
 	// whole stretches turn to straw or to rust
 	vec4 far = textureLod(clouds, p / 95.0 + 0.31, 1.0);
 	float green = clamp((albedo.g - max(albedo.r, albedo.b)) * 30.0 + 0.6, 0.0, 1.0);
-	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.55, 1.12, 0.60), smoothstep(0.42, 0.72, far.r) * 0.62 * green);
-	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.20, 0.92, 0.82), smoothstep(0.52, 0.76, far.g) * 0.50 * green);
+	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.62, 1.08, 0.40), smoothstep(0.42, 0.72, far.r) * 0.60 * green);
+	albedo = mix(albedo, dot(albedo, vec3(0.3, 0.6, 0.1)) * vec3(1.38, 0.88, 0.62), smoothstep(0.52, 0.76, far.g) * 0.50 * green);
 	albedo *= heap ? 0.72 : 1.0;
 	albedo *= 1.0 - 0.28 * c.g * (1.0 - n.b); // soaked
 	albedo *= mix(vec3(1.0), vec3(0.42, 0.46, 0.54), b.a);

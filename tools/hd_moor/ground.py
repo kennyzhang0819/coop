@@ -73,9 +73,9 @@ def peat():  # trodden, dark, calm: most of what one walks on
     clods = t.noise(14, 80, 1.1)
     h = big * 0.06 + mid * 0.05 + clods * 0.022 + fine * 0.002
     s, tone = t.stones(420, 0.03, 0.16, squash=0.45, power=3.0, clear=0.05 + 0.95 * step(0.52, 0.75, t.noise(2, 10)))
-    c = mix(col("#5a5045"), col("#776a59"), step(0.25, 0.75, big * 0.5 + mid * 0.5))
-    c = mix(c, col("#857762"), step(0.6, 0.9, clods) * 0.35)
-    c = mix(c, col("#463e36"), step(0.42, 0.2, clods) * 0.4)
+    c = mix(col("#5c4c3a"), col("#7a664c"), step(0.25, 0.75, big * 0.5 + mid * 0.5))
+    c = mix(c, col("#8a7354"), step(0.6, 0.9, clods) * 0.35)
+    c = mix(c, col("#46392c"), step(0.42, 0.2, clods) * 0.4)
     c = mix(c, col("#565a40"), step(0.6, 0.85, t.noise(3, 30)) * 0.35)
     c = c * (0.95 + 0.10 * fine)[..., None]
     on = s > 0
@@ -132,7 +132,7 @@ def mud():  # soft, with water standing in it
     level = np.percentile(h, 22)
     wet = step(level + 0.012, level - 0.004, h)
     h = np.maximum(h, level)
-    c = mix(col("#3d3733"), col("#5b5046"), step(0.2, 0.8, big * 0.6 + mid * 0.4))
+    c = mix(col("#42372c"), col("#625039"), step(0.2, 0.8, big * 0.6 + mid * 0.4))
     c = mix(c, col("#6b6052"), step(0.7, 1, lines) * 0.22)
     c = mix(c, col("#2b3033"), wet * 0.85)
     T.save("moor_mud", c, h, 0.62 - 0.50 * wet + 0.1 * fine, 1.0, 0.8)
