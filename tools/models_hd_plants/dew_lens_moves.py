@@ -15,7 +15,6 @@ def clips(m):
     import dew_lens as D
     rest = {k: Vector(v[0]) for k, v in m.bones.items()}
     axis = Vector(D.TILT)
-    step = 360 / D.THORNS * 3          # three thorns bear a bead each: only then it looks the same again
     roots = [(f"root{i}", rest[f"root{i}"] + Vector((-0.04, 0, -q[3]))) for i, q in enumerate(D.ROOTS)]
     fins = [(f"fin.{s}", rest[f"fin.{s}"] + Vector((-0.65, q * 0.5, 0.05))) for s, q in (("L", 1), ("R", -1))]
 
@@ -41,7 +40,7 @@ def clips(m):
         p.move("drop", 0, 0, -0.022 * wave(t, 1, -0.08))
         k = 1 + 0.018 * wave(t, 3)
         p.size("drop", (1 / k ** 0.5, 1 / k ** 0.5, k))
-        spin(p, step * t)
+        spin(p, 360 * t)
         beads(p, t, 1)
         for side, q in (("L", 1), ("R", -1)):
             p.turn(f"claw.{side}", z=q * (1.5 + 1.5 * wave(t, 2)))
@@ -49,17 +48,17 @@ def clips(m):
         p.turn("tail", z=7 * wave(t, 1, -0.1), y=4 * wave(t, 2, 0.2))
 
     def walk(p, t):
-        b = wave(t, 1)
-        p.move("frame", 0, 0.012 * wave(t, 1, 0.2), 0.03 * b)
-        p.turn("frame", x=1.6 * wave(t, 1, 0.2), y=11 + 1.6 * wave(t, 1, 0.3))
+        b = wave(t, 2)
+        p.move("frame", 0, 0.012 * wave(t, 2, 0.2), 0.03 * b)
+        p.turn("frame", x=1.6 * wave(t, 2, 0.2), y=11 + 1.6 * wave(t, 2, 0.3))
         p.move("drop", -0.045, 0, -0.012 * b)
         p.size("drop", (1.05, 0.98, 0.98))
-        spin(p, step * t)
+        spin(p, 360 * t)
         beads(p, t, 1)
         for side, q in (("L", 1), ("R", -1)):
             p.turn(f"claw.{side}", z=q * -5)
-            p.turn(f"fin.{side}", x=q * (4 + 9 * wave(t, 1, 0.1)), z=q * 8)
-        p.turn("tail", z=9 * wave(t, 1, 0.1), y=-6)
+            p.turn(f"fin.{side}", x=q * (4 + 9 * wave(t, 2, 0.1)), z=q * 8)
+        p.turn("tail", z=9 * wave(t, 2, 0.1), y=-6)
 
     def attack(p, t):
         """A loop under a steady beam: the claws close, the wreath races, the drop throbs toward them."""
@@ -69,7 +68,7 @@ def clips(m):
         k = 1.05 + 0.045 * b
         p.size("drop", (k * 1.05, k, k))
         p.move("drop", 0.06 + 0.012 * b)
-        spin(p, step * t)
+        spin(p, 360 * t)
         p.size("wreath", 0.93 + 0.02 * wave(t, 2, 0.25))
         beads(p, t, 2)
         for side, q in (("L", 1), ("R", -1)):
@@ -90,7 +89,7 @@ def clips(m):
         k = max(1 - leak, 0.001)
         p.move("drop", 0, 0, -0.55 * leak)
         p.size("drop", (k ** 0.6, k ** 0.6, k ** 0.6 * (1 + 0.9 * math.sin(math.pi * leak))))
-        spin(p, step * 1.2 * ease(s, (0, 0), (0.95, 1, "out")))
+        spin(p, 144 * ease(s, (0, 0), (0.95, 1, "out")))
         w = ease(s, (0.80, 0), (0.98, 1, "in"))
         p.move("wreath", 0.10 * w, 0, -0.20 * w)
         for side, q in (("L", 1), ("R", -1)):
@@ -121,7 +120,7 @@ def clips(m):
 
     m.info["air"] = True
     m.clip("idle", 5.0, idle, True, trail(True))
-    m.clip("walk", 1.4, walk, True, trail(True, (-7, 0, 0)))
+    m.clip("walk", 2.8, walk, True, trail(True, (-7, 0, 0)))
     m.clip("attack", 0.7, attack, True, trail(True), hit=0.0)
     m.clip("death", 1.4, wither, False, trail(False))
     m.clip("death2", 1.2, shatter, False, trail(False, tail=False))
