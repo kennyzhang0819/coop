@@ -76,7 +76,7 @@ func _base(f: String, owner: int, at: Vector2) -> void:
 	var hall := world.spawn(Roster.BASE[f][0], owner, at)
 	hall.larvae = 3
 	hall.born = -30 * World.TICK
-	_homes.append({"p": at, "f": f, "owner": owner})
+	_homes.append({"p": at, "f": f, "owner": owner, "id": hall.id})
 	var node := world.nearest_ore(at, owner)
 	if node == null or node.pos.distance_to(at) > 16.0:
 		return
@@ -97,10 +97,16 @@ func _widest() -> void:
 	var h := world.size.y
 	var far := PackedFloat32Array()
 	far.resize(w * h)
+	var full := {} # cells with ore or a vent on them
+	for u in world.units:
+		if u.d.has("resource"):
+			for y in range(floori(u.pos.y - u.r), floori(u.pos.y + u.r) + 1):
+				for x in range(floori(u.pos.x - u.r), floori(u.pos.x + u.r) + 1):
+					full[x + y * w] = true
 	for i in w * h:
 		var x := i % w
 		var y := i / w
-		var open: bool = x > 0 and y > 0 and x < w - 1 and y < h - 1 and world.blocked[i] == 0 and world.land[i] in [World.LOW, World.HIGH] and world.land[i] == world.land[i + 1] and world.land[i] == world.land[i + w]
+		var open: bool = x > 0 and y > 0 and x < w - 1 and y < h - 1 and world.blocked[i] == 0 and not full.has(i) and world.land[i] in [World.LOW, World.HIGH] and world.land[i] == world.land[i + 1] and world.land[i] == world.land[i + w]
 		far[i] = minf(far[i - 1] + 1.0, minf(far[i - w] + 1.0, minf(far[i - w - 1], far[i - w + 1]) + 1.41)) if open else 0.0
 	for i in range(w * h - 1, -1, -1):
 		if far[i] > 0.0:
@@ -124,6 +130,25 @@ func _widest() -> void:
 		place = "Open ground"
 
 
+## The nearest place to p where a body of this kind touches nobody, no ore and no building.
+func _clear(kind: String, p: Vector2, apart := 0.2) -> Vector2:
+	var d: Dictionary = Defs.UNITS[kind]
+	for ring in 24:
+		for i in maxi(1, ring * 6):
+			var q := p + Vector2.from_angle(PI / 2.0 + TAU * i / maxi(1, ring * 6)) * ring * 0.5
+			if world.free_at(q) and not world.units.any(func(u: RefCounted) -> bool: return u.inside == 0 and u.pos.distance_to(q) < u.r + d.r + (0.5 if u.d.has("resource") or u.structure else apart)):
+				return q
+	return world.near_free(p)
+
+
+## The hall of the base that is looked at.
+func hall() -> int:
+	for o: Dictionary in _homes:
+		if o.f == one:
+			return o.id
+	return _homes[0].id if not _homes.is_empty() else 0
+
+
 # --- the scenes ---
 
 func _settle() -> void:
@@ -142,7 +167,8 @@ func _settle() -> void:
 				var kinds: Array = Roster.KINDS[o.f]
 				for i in 6:
 					var a := PI * 0.5 + (i - 2.5) * 0.35
-					world.spawn(kinds[i % kinds.size()], o.owner, world.near_free(o.p + Vector2.from_angle(a) * 7.0))
+					var kind: String = kinds[i % kinds.size()]
+					world.spawn(kind, o.owner, _clear(kind, o.p + Vector2.from_angle(a) * (8.5 if Defs.UNITS[kind].air else 7.0), 0.7)) # who flies would hide the hall
 		"march":
 			_march()
 		"battle":
@@ -289,13 +315,16 @@ func score() -> Array:
 func _march() -> void:
 	_way = [mid]
 	for q: Array in (world.map.starts + world.map.get("expands", [])):
-		_way.append(world.near_free(Vector2(q[0], q[1]) + Vector2(0, 7)))
+		var at := Vector2(q[0], q[1])
+		var ore := world.nearest_ore(at, 0)
+		_way.append(_clear("hulk", at + ((at - ore.pos).normalized() * 9.0 if ore != null and ore.pos.distance_to(at) < 16.0 else Vector2(0, 7)))) # not through its ore
 	if _way.size() < 3:
 		_way.append(world.near_free(_homes[0].p + Vector2(10, 9)))
 	_leg = 1
 	var army: Array = Roster.ARMY[one]
 	for i in 28:
-		column.append(world.spawn(army[i % army.size()], 0, world.near_free(_way[0] + Vector2(i / 4 - 3.5, i % 4 - 1.5) * 1.8)).id)
+		var kind: String = army[i % army.size()]
+		column.append(world.spawn(kind, 0, _clear(kind, _way[0] + Vector2(i / 4 - 3.5, i % 4 - 1.5) * 1.8)).id)
 	_send()
 
 
@@ -389,7 +418,7 @@ func _parade() -> void:
 func _range() -> void:
 	var side := 2 if shooter in Roster.KINDS.blight and not target in Roster.KINDS.blight else 0
 	for i in shooters:
-		var y := mid.y + (i - (shooters - 1) / 2.0) * maxf(1.6, Defs.UNITS[shooter].r * 2.0 + 0.5)
+		var y := mid.y + (i - (shooters - 1) / 2.0) * maxf(1.6, maxf(Defs.UNITS[shooter].r, Defs.UNITS[target].r) * 2.0 + 0.9)
 		var u := world.spawn(shooter, side, mid + Vector2(0, y - mid.y))
 		var t := _dummy_for(u, target, 2 - side)
 		if t == null:

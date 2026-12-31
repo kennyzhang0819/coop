@@ -173,7 +173,8 @@ func check(name: String, board: Board) -> void:
 		w.step()
 	board.units.show_all(w, 0.5, false, 0.05)
 	ok(board.units.by_id.size() > 26 and not board.units.by_id.has(foe.id), "units stand on it, the enemy in the fog does not")
-	board.units.show_all(w, 0.5, true, 0.05)
+	for i in 20: # a few are put up a frame
+		board.units.show_all(w, 0.5, true, 0.05)
 	ok(board.units.by_id.has(foe.id), "and does once the fog is off")
 
 	var stress := Board.Stress.new(board, 40)
@@ -183,7 +184,8 @@ func check(name: String, board: Board) -> void:
 		if i % 20 == 0:
 			stress.fill()
 	stress.fill()
-	board.units.show_all(w, 1.0, true, 0.05)
+	for i in 40:
+		board.units.show_all(w, 1.0, true, 0.05)
 	var armies: Array = stress._ids[0] + stress._ids[1]
 	ok(armies.size() == 40 and stress._born[0] + stress._born[1] > 40 and armies.all(func(id: int) -> bool: return board.units.by_id[id].play != null), "the endless battle goes on, %d fell, all with models" % (stress._born[0] + stress._born[1] - 40))
 	stress.free()

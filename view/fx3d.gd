@@ -59,19 +59,29 @@ var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
 
 
+static var _grain: ImageTexture # kept, as the demo makes new effects whenever the style changes
+static var _land: ImageTexture
+static var _land_of := 0
+
+
 func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 	ground = g
 	units = u
 	cam = c
 	_rng.seed = 11
-	var noise := FastNoiseLite.new()
-	noise.seed = 5
-	noise.frequency = 0.022
-	noise.fractal_octaves = 4
-	var pic := noise.get_seamless_image(256, 256, false, false, 0.2, true)
-	pic.generate_mipmaps()
-	var grain := ImageTexture.create_from_image(pic)
-	var land := ImageTexture.create_from_image(_heights())
+	if _grain == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 5
+		noise.frequency = 0.022
+		noise.fractal_octaves = 4
+		var pic := noise.get_seamless_image(256, 256, false, false, 0.2, true)
+		pic.generate_mipmaps()
+		_grain = ImageTexture.create_from_image(pic)
+	var grain := _grain
+	if _land_of != g.get_instance_id():
+		_land_of = g.get_instance_id()
+		_land = ImageTexture.create_from_image(_heights())
+	var land := _land
 	var land_at := Vector4(-Ground.PAD - Ground.STEP / 2.0, -Ground.PAD - Ground.STEP / 2.0, g.w * Ground.STEP, g.h * Ground.STEP)
 	var quad := QuadMesh.new()
 	var flat := PlaneMesh.new()

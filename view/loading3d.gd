@@ -3,9 +3,13 @@ extends Node
 ##     var l := Loading.over(self, "The Moor", world.map, look)    l.say("Cliffs", 0.4)    l.done()
 ## `say` draws at once, in the middle of a long function, so nothing has to be cut into threads. It speaks to the RenderingServer
 ## itself, as whatever a node draws waits for the end of the frame.
+## `over` while one is up gives that one: what is built on the way takes its share of the same bar.
 
 const DARK := Color("0d0b10")
 const LIGHT := Color("e8dcc0")
+
+static var steps: Array[String] = [] # what the last one said, for tests
+static var _up: Node
 
 var _shape: ImageTexture
 var _name := ""
@@ -13,10 +17,17 @@ var _tone := DARK
 var _view := RID()
 var _canvas := RID()
 var _item := RID()
+var _part := 0.0
+var _shares: Array[Vector2] = [Vector2(0.0, 1.0)] # from and to, one for each that builds
 
 
 static func over(node: Node, name: String, map: Dictionary, look: Dictionary) -> Node:
+	if is_instance_valid(_up) and _up.is_inside_tree() and not _up.is_queued_for_deletion():
+		_up._shares.append(Vector2(_up._part, lerpf(_up._part, _up._shares[-1].y, 0.6)))
+		return _up
 	var l := new()
+	_up = l
+	steps.clear()
 	l._name = name
 	l._tone = look.get("void", DARK)
 	node.add_child(l)
@@ -33,13 +44,18 @@ static func over(node: Node, name: String, map: Dictionary, look: Dictionary) ->
 
 
 func say(what: String, part: float) -> void:
+	_part = maxf(_part, lerpf(_shares[-1].x, _shares[-1].y, clampf(part, 0.0, 1.0)))
+	steps.append(what)
 	if not _item.is_valid():
 		return
-	_draw_on(_item, get_viewport().get_visible_rect().size, what, part)
+	_draw_on(_item, get_viewport().get_visible_rect().size, what, _part)
 	RenderingServer.force_draw()
 
 
 func done() -> void:
+	if _shares.size() > 1:
+		_part = _shares.pop_back().y
+		return
 	queue_free()
 
 
