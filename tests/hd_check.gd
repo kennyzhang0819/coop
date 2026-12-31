@@ -4,6 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const BIG := {"hulk": 25000} # a boss may cost more
 var bad := 0
 
 func _init() -> void:
@@ -46,7 +47,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var a: Array = m.mesh.surface_get_arrays(0)
 	_want(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, name + ": no uv or tangents")
 	var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
-	_want(tris >= 1500 and tris <= (30000 if house else 20000), "%s: %d triangles" % [name, tris])
+	_want(tris >= 1500 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
 	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd.DIR + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
 	_want(far.lods.size() == 2 and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
 	var box := m.mesh.get_aabb()
