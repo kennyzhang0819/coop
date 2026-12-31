@@ -45,7 +45,7 @@ At 1600x900, shadows included, software rendering: **no frame rate was measured 
 | 200 fighting | about 50 draws | about 1300 draws, 1.3 million triangles |
 | units and effects a frame, headless | 4 ms | |
 
-Two textures of 4096x4464, 146 MB together. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
+The atlas is 4096x3508 and takes 43 MB; it was 146. A texel is three bytes and not eight: the drawings have about a thousand colours, so 11 bits name one of a palette, which also knows what glows and what is dyed, and 5 and 5 bits are the normal, whose steps are the 31 it always had. Nothing is lost by it: every frame was held against the old atlas. `atlas.py` also leaves out what nobody plays (kinds without a unit, clips `clips()` in `views.gd` does not ask for, the old side of a kind with a `whole` one, sheets and colours of `art/fx/` that `fx.gd` does not draw) and packs to 93% full. Whoever plays a new clip, sheet or colour adds it to the lists on top of `atlas.py`; `tests/pixel3d_check.gd` says if a frame is missing. Shaders read it by `color_at`, `glow_at` and `bump_at` alone (`sprite.gdshaderinc`): four small reads a texel in place of two, not measured on a graphics card. It is not split by faction: at this size that would save little and cost draw calls. In software drawing the kept ground takes a fifth to a third off the whole frame. What to measure first on a Mac: `bake=0` against without, at native resolution, which the 3D style may scale down and this one may not.
 
 ## What still gives it away
 
