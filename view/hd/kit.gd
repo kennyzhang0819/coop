@@ -91,6 +91,18 @@ static func pieces(plain: String) -> Dictionary:
 	return _sets[set_name]
 
 
+## The files of pieces a text of a theme or plan speaks of.
+static func sets_of(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var r := RegEx.create_from_string("[a-z_0-9]+(/[a-z_0-9]+)+")
+	for m in r.search_all(text):
+		var name := _own(m.get_string().get_base_dir(), ".glb")
+		if not name in out and FileAccess.file_exists(DIR + name + ".glb"):
+			out.append(name)
+	out.sort()
+	return out
+
+
 ## "walls/wall_fan": the file art3d/hd/walls.glb, the piece wall_fan in it.
 static func has(name: String) -> bool:
 	return FileAccess.file_exists(DIR + name.get_base_dir() + ".glb") and pieces(name.get_base_dir()).has(name.get_file())
