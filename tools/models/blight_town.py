@@ -8,7 +8,7 @@ RAMPS.update({
     "basalt": ["#121016", "#25222c", "#403b48", "#645e6c", "#9a93a0"],
     "plank": ["#24150f", "#472a1b", "#74482b", "#a06f42", "#d4a56a"],
     "egg": ["#4a4438", "#827864", "#bfb393", "#e2d8b8", "#fffbe6"],
-    "marble": ["#5a5566", "#8f899c", "#cbc6d0", "#eeeaee", "#ffffff"],
+    "marble": ["#4a4556", "#787285", "#aaa4b2", "#d2cdd6", "#f6f3f6"],
     "worm": ["#4a3436", "#86645c", "#c8a68e", "#ead2b4", "#fff4dc"],
 })
 LIN.update({k: np.array([lin(h) for h in v]) for k, v in RAMPS.items()})
