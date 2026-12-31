@@ -1,0 +1,126 @@
+shader_type spatial;
+render_mode skip_vertex_transform, specular_disabled, cull_disabled, alpha_to_coverage;
+#include "sprite.gdshaderinc"
+
+uniform float sway = 0.0;
+uniform float line = 1.0; // outlines in the owner's colour
+
+varying flat vec4 box; // in the atlas
+varying flat vec3 foot;
+varying flat vec4 more; // under the foot, mirrored, state, in the air
+varying flat vec4 team;
+varying flat float shade;
+varying vec2 u; // texels from the top left
+
+void vertex() {
+	vec2 s = MODEL_MATRIX[0].xy;
+	float flip = MODEL_MATRIX[0].z, below = MODEL_MATRIX[1].y, air = MODEL_MATRIX[1].z;
+	foot = MODEL_MATRIX[3].xyz;
+	float row = round(VERTEX.y * ROWS); // 0 the lowest texel, 1 the foot, 4 the top
+	float h = row < 0.5 ? -max(below, 0.0) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
+	float x = MODEL_MATRIX[1].x + VERTEX.x * s.x;
+	u = vec2(VERTEX.x * s.x, s.y - below - (row < 0.5 && below <= 0.0 ? -below : h));
+	vec3 w = foot + vec3(x * flip * T, 0.03, 0.0);
+	if (h < 0.0 && air <= 0.0) {
+		w.z -= h * T / pix_sin; // what is under the foot lies on the ground
+	} else {
+		w.y += h * T / pix_cos;
+	}
+	w.y += air;
+	if (sway > 0.0) {
+		w.x += round(sin(TIME * 1.4 + foot.x * 0.8 + foot.z * 0.5) * sway * MODEL_MATRIX[2].x * h * h * 0.0006) * T;
+	}
+	box = vec4(INSTANCE_CUSTOM.xy, s);
+	more = vec4(below, flip, INSTANCE_CUSTOM.z, air);
+	team = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
+	shade = cloud(foot.xz, TIME);
+	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
+	vec4 v = VIEW_MATRIX * vec4(w.x, foot.y + 0.03 + air, foot.z, 1.0);
+	v.y += h * T;
+	VERTEX = v.xyz;
+	NORMAL = vec3(0.0, 0.0, 1.0);
+	POSITION = PROJECTION_MATRIX * v;
+	vec4 near = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(w, 1.0) + vec4(0.0, 0.0, MODEL_MATRIX[2].z, 0.0));
+	POSITION.z = near.z / near.w * POSITION.w;
+}
+
+void fragment() {
+	vec2 first, share;
+	texels(u, fwidth(u), first, share);
+	vec4 sum = vec4(0.0);
+	vec4 bump = vec4(0.0);
+	float edge = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec2 o = vec2(float(i & 1), float(i >> 1));
+		float w = mix(1.0 - share.x, share.x, o.x) * mix(1.0 - share.y, share.y, o.y);
+		vec2 q = first + o;
+		if (w < 0.01 || q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w) {
+			continue;
+		}
+		vec4 c = texelFetch(color_map, ivec2(box.xy + q), 0);
+		if (c.a < 0.25) {
+			continue;
+		}
+		if (more.z < 0.0) {
+			float gone = q.y / box.w * 0.75 + luck(q + floor(box.xy)) * 0.25;
+			if (gone < -more.z) {
+				continue;
+			}
+			c.rgb = gone < -more.z + 0.07 ? vec3(1.0, 0.75, 0.35) : c.rgb;
+		}
+		if (c.a < 0.75) {
+			if (line < 0.5) {
+				continue;
+			}
+			c.rgb = team.rgb * 1.1;
+			edge += w;
+		}
+		vec4 b = texelFetch(normal_map, ivec2(box.xy + q), 0);
+		if (more.z < 1.5 && b.z > 0.3 && b.z < 0.5) { // dyed
+			c.rgb = team.rgb * (0.12 + c.r * 1.2) + vec3(c.r * c.r * 0.12);
+			b.z = 0.0;
+		}
+		sum += vec4(c.rgb, 1.0) * w;
+		bump += b * w;
+	}
+	if (sum.a < 0.02) {
+		discard;
+	}
+	vec3 c = sum.rgb / sum.a;
+	bump /= sum.a;
+	ALPHA = sum.a * team.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	ALPHA_ANTIALIASING_EDGE = 0.3;
+	ALPHA_TEXTURE_COORDINATE = u;
+	vec2 n = bump.xy * 2.0 - 1.0;
+	n.x *= more.y;
+	NORMAL = normalize(vec3(n, 0.12 + sqrt(max(0.0, 1.0 - dot(n, n)))));
+	// light and shade fall on the texel's middle, in front of the shadow this sprite throws itself
+	vec2 q = floor(u) + 0.5;
+	float h = max(0.0, box.w - more.x - q.y) * T;
+	vec3 centre = foot + vec3((q.x - box.z * 0.5) * more.y * T, h + more.w + 0.1, 0.0);
+	centre.x = mix(foot.x, centre.x, 0.2); // or wide ones would stand in their own shadow
+	LIGHT_VERTEX = (VIEW_MATRIX * vec4(centre + pix_sun * (0.5 + box.z * T * 0.1), 1.0)).xyz;
+	if (more.z > 1.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = fogged(c, foot.xz) * (0.95 + bump.z * 0.55);
+	} else {
+		c = mix(c, vec3(1.0), clamp(more.z, 0.0, 1.0));
+		ALBEDO = fogged(c, foot.xz);
+		EMISSION = ALBEDO * (bump.z * 0.32 + edge * 0.6);
+	}
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float d = dot(NORMAL, LIGHT);
+	if (LIGHT_IS_DIRECTIONAL) {
+		// the drawings have their own shading, so light only leans on it, and draws the edge that faces it
+		float s = steps(clamp(d * 0.62 + 0.5, 0.0, 1.15), 5.0);
+		float rim = step(0.62, d) * step(NORMAL.z, 0.72);
+		DIFFUSE_LIGHT += (s * 0.86 + rim * 0.4) * ATTENUATION * shade * LIGHT_COLOR / PI;
+	} else {
+		float s = clamp(d * 0.7 + 0.35, 0.0, 1.0);
+		DIFFUSE_LIGHT += steps(s * ATTENUATION, 6.0) * 0.55 * LIGHT_COLOR / PI;
+	}
+}

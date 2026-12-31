@@ -1,0 +1,210 @@
+extends Node3D
+## The bare 3D board as it was before the sandbox could be played: land, units, fog, a right click that sends everybody.
+## Its own copy, so that the sandbox (view/board3d.gd) can change without breaking the pixel looks.
+
+const World := preload("res://sim/world.gd")
+const Ground := preload("res://view/ground.gd")
+const Terrain := preload("res://view/terrain3d.gd")
+const Scenery := preload("res://view/scenery.gd")
+const Units := preload("res://view/units3d.gd")
+const Cam := preload("res://view/camera3d.gd")
+const Light := preload("res://view/light3d.gd")
+const Roads := preload("res://view/roads3d.gd")
+const Stress := preload("res://view/stress.gd")
+const Clock := preload("res://view/clock.gd")
+const Looks := preload("res://view/looks3d.gd")
+const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
+const LOOK := 6.0 * World.DT # seconds between two looks of the sim
+
+var name_of := "trains"
+var world: World
+var ground: Ground
+var terrain: Terrain
+var scenery: Scenery
+var units: Units
+var cam := Cam.new()
+var clock := Clock.new()
+var reveal := false
+var land: Node3D
+var fogged: Array[ShaderMaterial] = []
+var cost := Label.new()
+var stress: Stress
+
+var _fog: Array[ImageTexture] = []
+var _fog_at := 0.0
+var _fog_tick := -1
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("map="):
+			name_of = a.substr(4)
+	Light.Quality.from_args()
+	add_child(cam)
+	cost.position = Vector2(12, 8)
+	cost.visible = false
+	add_child(cost)
+	open(name_of)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("stress="):
+			stress = Stress.new(self, int(a.substr(7)))
+			add_child(stress)
+
+
+func open(name: String) -> void:
+	name_of = name
+	if land != null:
+		land.free()
+	land = Node3D.new()
+	add_child(land)
+	world = World.new()
+	world.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
+	clock.take(world)
+	var look: Dictionary = Looks.ALL[name].duplicate()
+	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
+	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
+	for t: Array in world.map.get("tracks", []):
+		for x in range(-14, ground_width() + 14):
+			look.worn.append(Vector3(x, t[0][1], 3.4))
+	look.worn.append_array(Roads.of(world))
+	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
+	ground = Ground.new(world.map, look)
+	terrain = Terrain.new(ground, look)
+	var skins: Array[Image] = []
+	var bumps: Array[Image] = []
+	for l in LAYERS:
+		skins.append(_image("%s_%s" % [name, l]))
+		bumps.append(_image("%s_%s_n" % [name, l]))
+	var skin := Texture2DArray.new()
+	skin.create_from_images(skins)
+	var bump := Texture2DArray.new()
+	bump.create_from_images(bumps)
+	var wall := ImageTexture.create_from_image(_image(name + "_wall"))
+	terrain.build(skin, bump, wall, ImageTexture.create_from_image(_image(name + "_wall_n")))
+	land.add_child(terrain.node)
+	scenery = Scenery.new(ground, look, name, world.map, wall)
+	land.add_child(scenery.node)
+	units = Units.new(ground)
+	units.tone = look.units
+	land.add_child(units)
+	fogged = terrain.materials + scenery.materials + units.materials
+	_below(look, name)
+	land.add_child(Light.new(look))
+	_fog.clear()
+	for i in 2:
+		_fog.append(ImageTexture.create_from_image(_fog_image()))
+	for m in fogged:
+		m.set_shader_parameter("land", Vector2(ground.size))
+		m.set_shader_parameter("void_col", look.void)
+	_set_fog()
+	cam.ground = ground
+	cam.look_at_place(look.pads[0])
+	if stress != null:
+		stress.begin()
+
+
+func ground_width() -> int:
+	return int(world.map.size[0])
+
+
+static func _image(name: String) -> Image:
+	var i := Image.new()
+	var err := i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/ground/%s.webp" % name))
+	assert(err == OK, "no texture " + name)
+	i.convert(Image.FORMAT_RGBA8)
+	i.generate_mipmaps()
+	return i
+
+
+## Water, or haze at the bottom of a chasm.
+func _below(look: Dictionary, name: String) -> void:
+	var m := ShaderMaterial.new()
+	var wet := look.has("water")
+	m.shader = load("res://view/shaders3d/%s.gdshader" % ("water" if wet else "abyss"))
+	m.set_shader_parameter("waves", ImageTexture.create_from_image(_image("water_n" if wet else name + "_rock")))
+	if wet:
+		var n := ground.w * ground.h
+		var b := PackedByteArray()
+		b.resize(n)
+		for i in n:
+			b[i] = int(clampf(-ground.rim[i] / 3.0, 0.0, 1.0) * 255.0)
+		m.set_shader_parameter("shore", ImageTexture.create_from_image(Image.create_from_data(ground.w, ground.h, false, Image.FORMAT_L8, b)))
+		m.set_shader_parameter("splat_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
+		m.set_shader_parameter("splat_size", Vector2(ground.w, ground.h) * Ground.STEP)
+	else:
+		m.set_shader_parameter("haze", look.void.lightened(0.16))
+	var p := PlaneMesh.new()
+	p.size = Vector2(ground.size) + Vector2.ONE * Ground.PAD * 2.0
+	var i := MeshInstance3D.new()
+	i.mesh = p
+	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.position = Vector3(ground.size.x / 2.0, look.water if wet else ground.deep + 1.0, ground.size.y / 2.0)
+	land.add_child(i)
+	fogged.append(m)
+
+
+func _fog_image() -> Image:
+	var n := world.sees.size()
+	var b := PackedByteArray()
+	b.resize(n * 2)
+	if reveal:
+		b.fill(255)
+	else:
+		for i in n:
+			b[i * 2] = world.sees[i]
+			b[i * 2 + 1] = world.knows[i]
+	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_RG8, b)
+
+
+func _set_fog() -> void:
+	for m in fogged:
+		m.set_shader_parameter("fog_was", _fog[0])
+		m.set_shader_parameter("fog_now", _fog[1])
+
+
+func look_now() -> void:
+	_fog_tick = world.tick
+	_fog.reverse()
+	_fog[1].update(_fog_image())
+	_fog_at = 0.0
+	_set_fog()
+
+
+func _process(delta: float) -> void:
+	var ticks := clock.advance(delta)
+	var t1 := Time.get_ticks_usec()
+	if world.tick / 6 != _fog_tick / 6:
+		look_now()
+	_fog_at = minf(1.0, _fog_at + delta / LOOK)
+	for m in fogged:
+		m.set_shader_parameter("fog_mix", _fog_at)
+	units.show_all(world, clock.part(), reveal, delta)
+	if stress != null:
+		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
+	if cost.visible:
+		var v := get_viewport().get_viewport_rid()
+		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), draws(v), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
+
+
+static func draws(v: RID) -> int:
+	return RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME) + RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		var mine: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure).map(func(u: RefCounted) -> int: return u.id)
+		world.command(0, {"c": "order", "units": mine, "o": {"t": "move", "p": cam.pick(e.position)}})
+	elif e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_F1:
+				open("trains")
+			KEY_F2:
+				open("nights")
+			KEY_F3:
+				open("bell")
+			KEY_F4:
+				reveal = not reveal
+				look_now()
+			KEY_F5:
+				cost.visible = not cost.visible
