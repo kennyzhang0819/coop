@@ -3,8 +3,8 @@ import math
 
 from mathutils import Vector
 
-from beasts_gait import lay, limp, quadruped, stepping
-from model import ease, hang, settle, wave
+from beasts_gait import lay, limp, quadruped, stepping, turn
+from model import ease, hang, settle, tear, wave
 
 
 def clips(m):
@@ -105,24 +105,58 @@ def clips(m):
             p.turn(b_, y=78 * k * d * (1 - 0.4 * roll))
             p.turn(c, y=20 * k * abs(d))
 
+    torn = {}
+
     def death2(p, t):
-        """Up on its hind legs with a last toss of the horn, and down on its side so that it bounces."""
-        s = t * 1.8
-        rear = ease(s, (0, 0), (0.42, 1, "out"), (0.56, 0.92), (0.92, 0, "in"))
-        roll = ease(s, (0.42, 0), (0.95, 1, "in"), (1.06, 0.90), (1.17, 1))
-        thud = settle(s, 0.95, 1, 4.5, 5)
-        lay(p, -80 * roll, 0.88, 0.52, -0.18 * roll, -0.10 * rear, 18 * roll)
-        p.turn("body", y=-27 * rear)
-        p.move("body", 0, 0, 0.18 * rear)
-        p.turn("chest", y=-9 * rear + 2 * thud)
-        p.turn("head", y=-32 * rear + 14 * roll + 4 * thud, z=14 * roll, x=10 * roll)
-        p.turn("jaw", y=26 * max(rear, 0.6 * roll))
-        flap(p, t, 1 - 0.8 * roll, 3)
-        limp(p, max(0.8 * rear, roll), 1.2 * thud, (1.0, 0.6, 0.35, 0.6), (20, 34, 26))
+        """Blown open: lifted off its feet and thrown on its side, the slates scatter, the great horn breaks off."""
+        s = t * 2.0
+        up = math.sin(math.pi * min(s / 0.55, 1))
+        roll = ease(s, (0, 0), (0.62, 1, "in"), (0.76, 0.93), (0.90, 1))
+        thud = settle(s, 0.58, 1, 4.5, 5)
+        lay(p, -84 * roll, 0.88, 0.52, -0.30 * roll, -0.35 * ease(s, (0, 0), (0.7, 1, "out")), 24 * roll, 0.34 * up)
+        p.turn("body", y=-10 * up)
+        p.turn("chest", y=-12 * up + 2.5 * thud, z=-6 * up)
+        p.turn("head", y=-30 * up + 14 * roll + 4 * thud, z=16 * roll, x=10 * roll)
+        p.turn("jaw", y=26 * max(up, 0.6 * roll))
+        limp(p, max(0.7 * up, roll), 1.3 * thud, (1.0, 0.6, 0.35, 0.6), (20, 34, 26))
+        flap(p, t, 1 - roll, 3)
+        flat = lambda k: turn(x=58 * k, z=30 * k)
+        tear(p, s, torn, [("horn", (2.6, 0.9, 3.6), (60, -300, 260), 0.17, turn(x=88, z=35)),
+                          ("slate0", (1.0, 1.7, 4.4), (300, 120, 160), 0.06, turn(z=40)), ("slate1", (0.4, -1.9, 5.0), (-260, 200, -120), 0.06, turn(x=180, z=-30)),
+                          ("slate2", (-1.4, 1.2, 3.6), (150, -200, 90), 0.10, turn(x=78, z=20)), ("slate3", (-1.9, -1.4, 4.2), (-320, 160, 200), 0.06, turn(z=-50)),
+                          ("slate4", (-2.6, 0.5, 3.4), (260, -260, 160), 0.06, turn(x=180)),
+                          ("side0.L", (1.4, 2.4, 3.2), (340, 90, 120), 0.10, flat(1)), ("side1.L", (0.1, 2.9, 3.8), (420, 60, -160), 0.10, flat(1)), ("side2.L", (-1.2, 2.5, 3.0), (360, -120, 200), 0.10, flat(1)),
+                          ("side1.R", (0.5, -2.6, 3.4), (-380, 100, 140), 0.10, flat(-1)), ("side3.R", (-2.0, -2.0, 3.0), (-300, -140, -200), 0.10, flat(-1))])
+
+    def death3(p, t):
+        """Burnt: it swings its head at the fire and stamps, its hind legs give, it sinks on its belly and the head comes down last."""
+        s = t * 2.4
+        mad = ease(s, (0, 0), (0.10, 1), (0.90, 1), (1.25, 0))
+        hind = ease(s, (0.70, 0), (1.10, 1, "in"))
+        fore = ease(s, (1.10, 0), (1.50, 1, "in"))
+        nod = ease(s, (1.45, 0), (1.95, 1, "in"), (2.05, 0.94), (2.15, 1))
+        thud = settle(s, 1.10, 0.7, 5, 7) + settle(s, 1.50, 1, 5, 7)
+        sw = math.sin(s * 9)
+        p.move("root", 0, 0.05 * sw * mad, 0)
+        p.turn("root", z=26 * ease(s, (0, 0), (1.1, 1)))
+        p.move("body", 0, 0, -0.30 * hind - 0.19 * fore + 0.03 * abs(math.sin(s * 14)) * mad)
+        p.turn("body", y=-13 * hind * (1 - fore) + 0.8 * thud, x=5 * sw * mad + 11 * nod)
+        p.turn("chest", y=6 * math.sin(s * 14) * mad, z=9 * sw * mad)
+        p.turn("head", y=-16 * mad * (0.6 + 0.4 * math.sin(s * 11)) + 5 * nod, z=24 * math.sin(s * 9 + 0.7) * mad + 16 * nod, x=12 * sw * mad + 12 * nod)
+        p.turn("jaw", y=20 * mad * (0.5 + 0.5 * math.sin(s * 11)) + 10 * nod)
+        flap(p, t, 1 - nod, 5)
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-22 * mad - 12 * nod)
+        for i, (leg, ph) in enumerate((("F.L", 0.0), ("F.R", 0.5), ("B.L", 0.5), ("B.R", 0.0))):
+            on = fore if leg[0] == "F" else hind
+            u = max(0, math.sin(2 * math.pi * (s * 2.2 + ph))) * mad * (1 - on)
+            out = 1 if leg[-1] == "L" else -1
+            legs.set(p, leg, x=(0.42 if leg[0] == "F" else 0.30) * on, y=0.24 * out * on, z=0.15 * u, pitch=26 * u)
 
     m.info["stride"] = STRIDE
     m.clip("idle", 6.0, idle, True, trail(True))
     m.clip("walk", STRIDE / 4.13, walk, True, trail(True, (-12, 0, 0)))
     m.clip("attack", 0.61, attack, False, trail(False), hit=0.22)
     m.clip("death", 2.0, death, False, trail(False, (0, 0, 0)))
-    m.clip("death2", 1.8, death2, False, trail(False, (0, 0, 0)))
+    m.clip("death2", 2.0, death2, False, trail(False, (0, 0, 0)))
+    m.clip("death3", 2.4, death3, False, trail(False, (-2, 0, 2)))

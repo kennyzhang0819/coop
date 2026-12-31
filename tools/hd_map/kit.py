@@ -72,6 +72,7 @@ def material(name, spec):
 
 
 SEAMS = 0.0  # metres of a sheet of metal: above 0 large surfaces are made of sheets, each a tone of its own
+WEAR = False  # rust runs from under what juts out; soot by what glows, polish and oil where a Piece says so
 STAIN = ["#6b3a22", "#94582f"]  # what the seventh number of a material lays on: rust here, moss or lichen elsewhere
 
 
@@ -82,6 +83,8 @@ class Piece:
         self.name = name
         self.bm = bmesh.new()
         self.r = random.Random(seed * 77 + len(name))
+        self.feet = []  # (x, y, x, y, z, half its width): trodden or driven bright
+        self.oil = []  # (x, y, z, reach)
 
     def _take(self, b, mat, at, turn, bevel, seg=1):
         if bevel > 0:
@@ -280,6 +283,21 @@ class Nodes:
         m.inputs["Detail"].default_value = detail
         return m.outputs["Fac"]
 
+    def under(self, dist):
+        """1 right under what juts out of a wall, 0 on the open wall and on what lies flat."""
+        g = self.n("NewGeometry")
+        lean = self.n("VectorMath", operation="ADD")
+        self.put(g.outputs["Normal"], lean.inputs[0])
+        lean.inputs[1].default_value = (0, 0, 1.4)
+        way = self.n("VectorMath", operation="NORMALIZE")
+        self.put(lean.outputs[0], way.inputs[0])
+        a = self.n("AmbientOcclusion", samples=8)
+        a.inputs["Distance"].default_value = dist
+        self.put(way.outputs[0], a.inputs["Normal"])
+        z = self.n("SeparateXYZ")
+        self.put(g.outputs["Normal"], z.inputs[0])
+        return self.math("MULTIPLY", self.range(a.outputs["AO"], 0.62, 0.3), self.range(self.math("ABSOLUTE", z.outputs[2]), 0.6, 0.3))
+
     def ao(self, dist, samples=8):
         a = self.n("AmbientOcclusion", samples=samples)
         a.inputs["Distance"].default_value = dist
@@ -374,6 +392,10 @@ def paint(mat, spec, what, image):
                 w = k.n("TexWhiteNoise", noise_dimensions="3D")
                 k.put(cell.outputs[0], w.inputs["Vector"])
                 c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(w.outputs["Value"], 0.0, 1.0, 0.0, 0.30)), 1.0, "MULTIPLY")
+                odd = k.range(w.outputs["Value"], 0.86, 0.88)  # a sheet put in later, of other stuff
+                c = k.mix(c, k.mix(lin("#5f625f"), lin("#7b6450"), k.range(w.outputs["Value"], 0.93, 0.94)), k.math("MULTIPLY", odd, 0.6))
+                # soot runs down roofs and walls
+                c = k.mix(c, lin("#17141a"), k.math("MULTIPLY", k.range(k.noise(1.3, 4, (3.2, 0.5, 0.4)), 0.54, 0.74), 0.7))
                 c = k.mix(c, lin("#1c181a"), k.math("MULTIPLY", line, 0.6))
             speck = k.noise(42.0, 3)
             if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain
@@ -390,6 +412,9 @@ def paint(mat, spec, what, image):
                 c = k.mix(c, lin(b), k.range(k.noise(5.0, 5), 0.42, 0.68, 0.0, 0.85))
                 c = k.mix(c, lin(worn), k.range(speck, 0.56, 0.74, 0.0, 0.45))
                 c = k.mix(c, lin("#1d1b20"), k.math("MULTIPLY", line, 0.8))
+            if WEAR and glow == 0 and mat.name not in ("hollow", "rubber", "wood"):
+                runs = k.math("MULTIPLY", k.under(0.9), k.range(k.noise(1.0, 3, (7.0, 7.0, 0.55)), 0.46, 0.60))
+                c = k.mix(c, k.mix(lin("#7a3d1f"), lin("#1e1a1c"), k.range(k.noise(0.9, 2), 0.42, 0.56)), k.math("MULTIPLY", runs, 0.8))
             c = k.mix(c, lin(worn), edge)
             c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(speck, 0.7, 0.3, 0.0, 0.20)), 1.0, "MULTIPLY")
             c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.8, 0.2, 0.0, 0.22)), 1.0, "MULTIPLY")
@@ -499,6 +524,43 @@ def export(name, obs):
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True, export_tangents=True, export_materials="PLACEHOLDER", export_animations=False, export_yup=True, export_vertex_color="NONE")
 
 
+def weather(pieces, got, place, embers):
+    """Soot round what glows, polish and oil: laid on the baked sheets, from where in the world each texel is."""
+    from scipy.ndimage import map_coordinates
+    from scipy.spatial import cKDTree
+    c, r = got["colour"], got["rough"]
+    on = (place[..., :3].sum(-1) > 0) & (r[..., 2] < 0.5)
+    at = place[..., :3][on] * 2000.0 - 100.0
+    box = np.random.default_rng(5).random((48, 48, 48), np.float32)
+
+    def noise(scale):
+        return map_coordinates(box, (at * scale).T % 47, order=1, mode="grid-wrap")
+    rough_edge = noise(1.6) * 0.6 + noise(5.5) * 0.4
+    col, rgh = c[..., :3][on], r[..., 0][on]
+    if len(embers):
+        squat = np.array([1, 1, 0.6])  # soot rises
+        d, _ = cKDTree((embers + [0, 0, 0.25]) * squat).query(at * squat, distance_upper_bound=1.7, workers=-1)
+        k = np.clip(1.15 - np.minimum(d, 9) / 1.5 + (rough_edge - 0.5) * 0.7, 0, 1) ** 1.3 * 0.78
+        col += (np.array([0.010, 0.009, 0.011]) - col) * k[:, None]
+        rgh += (0.92 - rgh) * k
+    for i, p in enumerate(pieces):
+        q = at - [SPREAD * i, 0, 0]
+        for x0, y0, x1, y1, z, w in p.feet:
+            a, v = np.array([x0, y0]), np.array([x1 - x0, y1 - y0])
+            t = np.clip(((q[:, :2] - a) @ v) / max(v @ v, 1e-6), 0, 1)
+            d = np.hypot(*(q[:, :2] - a - t[:, None] * v).T)
+            k = np.clip(1.3 - d / w + (rough_edge - 0.5) * 1.3, 0, 1) * (np.abs(q[:, 2] - z) < 0.07) * 0.6
+            grey = col.mean(1, keepdims=True)
+            col += (grey * [1.7, 1.72, 1.78] + 0.03 - col) * k[:, None]
+            rgh -= (rgh - 0.3) * k * 0.7
+        for x, y, z, w in p.oil:
+            d = np.hypot(q[:, 0] - x, q[:, 1] - y)
+            k = np.clip((1.25 - d / w + (rough_edge - 0.5) * 1.5) * 3, 0, 1) * (np.abs(q[:, 2] - z) < 0.12) * 0.85
+            col += (np.array([0.012, 0.010, 0.014]) - col) * k[:, None]
+            rgh -= (rgh - 0.16) * k
+    c[..., :3][on], r[..., 0][on] = col, rgh
+
+
 def bake(name, pieces, size=2048, samples=8, sharp=38):
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True) if not bpy.data.objects.get("keep") else None
@@ -541,6 +603,25 @@ def bake(name, pieces, size=2048, samples=8, sharp=38):
         bpy.ops.object.bake(type="NORMAL" if what == "normal" else "EMIT", use_clear=True)
         got[what] = pixels(img)
         print(f"  {what} {time.time() - t0:.0f}s", flush=True)
+    if WEAR and not SMOOTH:
+        img = image("place", size)
+        for m in mats:
+            k = Nodes(m)
+            v, e, o, t = k.n("VectorMath", operation="MULTIPLY_ADD"), k.n("Emission"), k.n("OutputMaterial"), k.n("TexImage")
+            k.put(k.n("NewGeometry").outputs["Position"], v.inputs[0])
+            v.inputs[1].default_value = (0.0005,) * 3
+            v.inputs[2].default_value = (0.05,) * 3
+            k.put(v.outputs[0], e.inputs[0])
+            k.put(e.outputs[0], o.inputs[0])
+            t.image = img
+            k.t.nodes.active = t
+        bpy.context.scene.cycles.samples = 1
+        bpy.ops.object.bake(type="EMIT", use_clear=True)
+        hot = [f for f in me.polygons if mats[f.material_index].name == "ember" and f.area > 0.03]
+        got["colour"], got["rough"] = got["colour"].copy(), got["rough"].copy()
+        embers = np.array([v for f in hot for v in [f.center[:]] + [me.vertices[q].co[:] for q in f.vertices] + [me.vertices[q].co.lerp(f.center, 0.5)[:] for q in f.vertices]])
+        weather(pieces, got, pixels(img), embers)
+        print(f"  wear {time.time() - t0:.0f}s", flush=True)
     c, r, n = got["colour"], got["rough"], got["normal"]
     write(name, np.dstack([srgb(c[..., :3]), r[..., 2]]))
     write(name + "_n", np.dstack([n[..., 0], n[..., 1], r[..., 0], r[..., 1]]))

@@ -3,8 +3,8 @@ import math
 
 from mathutils import Vector
 
-from beasts_gait import Legs, lay, stepping, turn
-from model import ease, hang, settle, wave
+from beasts_gait import LIMBS, Legs, lay, stepping, turn
+from model import ease, hang, settle, tear, wave
 
 
 def clips(m):
@@ -115,26 +115,61 @@ def clips(m):
         for q in "LR":
             p.turn(f"ear.{q}", y=-24 * kn)
 
+    torn = {}
+
     def death2(p, t):
-        """Knocked round and off his feet, onto his back; the legs kick and sink."""
-        s = t * 1.3
-        up = math.sin(math.pi * min(s / 0.42, 1))
-        roll = ease(s, (0, 0), (0.42, 1, "line"), (0.62, 0.86), (0.95, 0.60))
-        kick = settle(s, 0.42, 1, 3.4, 3.2)
-        rest_ = ease(s, (0.4, 0), (1.0, 1))
-        lay(p, -152 * roll, 0.5, 0.20, -0.16 * ease(s, (0, 0), (0.5, 1, "out")), -0.10 * ease(s, (0, 0), (0.5, 1, "out")), -48 * ease(s, (0, 0), (0.5, 1, "out")), 0.20 * up)
-        p.turn("body", y=-12 * up, z=10 * up)
-        p.turn("chest", y=-14 * up + 5 * kick, z=12 * up)
-        p.turn("neck", y=-26 * up + 24 * rest_, z=16 * up - 10 * rest_)
-        p.turn("head", y=-16 * up - 8 * rest_, x=14 * rest_)
-        p.turn("jaw", y=34 * up + 20 * rest_)
-        limp(p, 0.9 * ease(s, (0, 0), (0.2, 1)), 1.6 * kick, (0.5, 1.1, 0.8, 0.4))
+        """Blown apart: flung up and over, the ribs and the jaw fly each their own way."""
+        s = t * 1.5
+        up = math.sin(math.pi * min(s / 0.62, 1))
+        roll = ease(s, (0, 0), (0.62, 1, "line"), (0.80, 0.93), (1.0, 0.96))
+        go = ease(s, (0, 0), (0.75, 1, "out"))
+        kick = settle(s, 0.62, 1, 3.4, 4)
+        flop = 0.05 * max(0, math.sin(math.pi * min(max((s - 0.62) / 0.18, 0), 1)))
+        lay(p, -270 * roll, 0.5, 0.185, -0.30 * go, -0.38 * go, -70 * go, 0.62 * up + flop)
+        p.turn("body", y=-16 * up, z=14 * up)
+        p.turn("chest", y=-20 * up + 4 * kick, z=16 * up - 8 * roll)
+        p.turn("neck", y=-28 * up + 20 * roll, z=20 * up - 10 * roll)
+        p.turn("head", y=-20 * up + 14 * roll, x=16 * up)
+        limp(p, 0.95 * ease(s, (0, 0), (0.12, 1)), 1.4 * kick + 2.2 * math.sin(s * 19) * up, (0.4, 1.2, 0.7, 0.3))
         for q in "LR":
             p.turn(f"ear.{q}", y=-24)
+        flat = lambda k: turn(x=k * 74, z=40 * k)
+        tear(p, s, torn, [("jaw", (1.5, 0.5, 2.8), (260, -520, 200), 0.05, turn(x=168, z=60)),
+                          ("rib0.L", (0.8, 1.6, 3.2), (420, 200, 260), 0.05, flat(1)), ("rib1.L", (-0.5, 1.9, 2.6), (300, 420, 200), 0.05, flat(1)),
+                          ("rib2.L", (-1.7, 1.0, 3.0), (360, 260, 420), 0.05, flat(1)), ("rib3.L", (-1.3, 1.7, 2.0), (520, 100, 300), 0.05, flat(1)),
+                          ("rib0.R", (1.2, -1.2, 2.7), (-380, 300, -260), 0.05, flat(-1)), ("rib2.R", (-1.0, -1.8, 3.3), (-300, 380, -330), 0.05, flat(-1)),
+                          ("rib3.R", (-2.0, -0.8, 2.3), (-460, 180, -240), 0.05, flat(-1))])
+
+    def death3(p, t):
+        """Burnt: bucks and snaps at the fire on its back, throws itself down, rolls, and curls up small."""
+        s = t * 1.8
+        mad = ease(s, (0, 0), (0.07, 1), (0.62, 1), (0.85, 0))
+        down = ease(s, (0.55, 0), (0.88, 1, "in"))
+        over = ease(s, (0.55, 0), (0.88, 86), (1.10, 128), (1.34, 80), (1.8, 86))
+        k = ease(s, (1.0, 0), (1.7, 1))
+        buck = math.sin(s * 21)
+        tw = math.sin(s * 34) * down * (1 - k)
+        lay(p, over, 0.5, 0.185, 0.10 * down, 0.10 * math.sin(s * 6) * mad, 150 * ease(s, (0, 0), (0.75, 1, "line")), 0.10 * max(0, buck) * mad)
+        p.turn("body", y=16 * buck * mad + 12 * k)
+        p.turn("chest", y=-14 * buck * mad + 20 * k, z=20 * math.sin(s * 13) * mad)
+        p.turn("neck", y=-22 * mad + 34 * k, z=34 * math.sin(s * 13 + 0.5) * mad)
+        p.turn("head", y=-12 * mad + 30 * k, z=30 * math.sin(s * 17) * mad)
+        p.turn("jaw", y=(14 + 18 * abs(math.sin(s * 24))) * mad + 14 * k)
+        w = 1 - down
+        for (a_, b_, c_), ph in zip(LIMBS, (0.0, 1.9, 3.6, 5.2)):
+            f = 1 if "F" in a_ else -1
+            u = math.sin(s * 24 + ph)
+            p.turn(a_, y=24 * u * mad * w + (-52 * f) * k + 9 * tw)
+            p.turn(b_, y=-16 * u * mad * w + 86 * f * k + 14 * tw)
+            p.turn(c_, y=16 * abs(u) * mad * w + 40 * k)
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-30)
+        p.turn("tail", y=34 * k)
 
     m.info["stride"] = STRIDE
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", STRIDE / 4.13, walk, True, trail(True, (-5, 0, 0)))
     m.clip("attack", 0.5, attack, False, trail(False), hit=0.17)
     m.clip("death", 1.1, death, False, trail(False, stiff=0.3))
-    m.clip("death2", 1.3, death2, False, trail(False, stiff=0.3))
+    m.clip("death2", 1.5, death2, False, trail(False, stiff=0.3))
+    m.clip("death3", 1.8, death3, False, trail(False, stiff=0.3))

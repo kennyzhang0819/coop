@@ -9,13 +9,14 @@ uniform vec2 wind = vec2(0.5, 0.12);
 varying vec3 at;
 varying float age;
 varying vec4 tone;
+uniform float hurry = 1.0; // above 1 a puff lives only that part of its round, and all come in one burst
 varying flat float pick;
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec4 k = INSTANCE_CUSTOM;
-	age = fract(TIME / k.y + k.x);
-	float s = k.w * (0.45 + age * 1.3);
+	age = fract(TIME / k.y + k.x) * hurry;
+	float s = age > 1.0 ? 0.0 : k.w * (0.45 + age * 1.3);
 	float turn = k.x * 40.0 + age * (fract(k.x * 7.0) - 0.5) * 2.0;
 	vec2 v = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * VERTEX.xy;
 	vec3 r = INV_VIEW_MATRIX[0].xyz, u = INV_VIEW_MATRIX[1].xyz;

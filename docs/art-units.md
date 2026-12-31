@@ -122,10 +122,14 @@ What `beasts_kit.py` adds to the kit:
 - A skin may be `calm`: light then lies on the mass and not on each hair. Without it fur is salt and pepper from the game's distance.
 - `beasts_gait.py`: feet led by their toes, one function for a foot in any gait, bodies that roll over on the ground.
 
+In battle: [on mesa and foundry](images/art-units/beasts-battle.jpg).
+
+**Three deaths** ([strips](images/art-units/beasts-apart.jpg)): wolf and rhino topple (`death`), are blown apart (`death2`) or burn (`death3`). Clay is not torn: what flies is what was stuck on, each on a bone of its own, the ribs and jaw of the one, the slates and great horn of the other. The rest have two, picked by number. The moth's [fall](images/art-units/moth-fall.jpg) meets the ground at 1.02 s, which is what `Units.falls` makes of the old model's clip: change one and the other has to follow.
+
 What was learnt:
 
 1. Fur needs shapes, not a texture; and then two thirds of its contrast taken out again.
-2. The Quillback's quills stood all over its back, with three bands each. Alone it was the best picture so far, ten together were noise. Fewer rows, broader quills, one band and a bare golden front half cured it. Judge packs before details.
+2. The Quillback's quills stood all over its back, with three bands each. Alone it was the best picture so far, ten together were noise. Fewer rows, broader quills, one band and a bare golden front half cured it; and since pale shafts still looked like flowers in blue, they are now dark at the root and tan above. Judge packs before details.
 3. What hangs over a moving leg (a mane) must be a `ghost`, or its painted shadow stays on the leg.
 4. A horn whose path runs along its `up` turns inside out there; `horn` picks the axis by itself.
 5. A dark mouth is not seen from above unless it has a black floor, and eyes in it have to lie at the sill and look up.
@@ -137,7 +141,6 @@ What still gives them away:
 - Faces are the weakest near by: no lids, no lips that part from the teeth, eyes that glow rather than being wet. Nothing blinks but the den.
 - Weights are set by nearness, not by hand: hips and shoulders crease in the longest strides.
 - Fat and muscle only swing where a bone was put for it (the rhino's belly, breath in the chest); the rest of the hide is stiff.
-- The moth's death only lands it within its own height; the fall from the sky is the view's to do.
 - Quills, locks and spikes have four to seven sides, which shows in close-ups.
 ## The Plants
 

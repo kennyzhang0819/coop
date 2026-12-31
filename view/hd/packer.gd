@@ -15,8 +15,11 @@ var _stop := false
 
 static func add(from: String, to: String, old: String) -> void:
 	if not is_instance_valid(_one):
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree == null: # a check that is still in its _init
+			return
 		_one = new()
-		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_one)
+		tree.root.add_child.call_deferred(_one)
 	_one._add([from, to, old])
 
 

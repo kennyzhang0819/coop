@@ -79,12 +79,12 @@ def clips(m):
 
     def death(p, t):
         """One wing gives, and it goes down turning about it. The view lets it fall; here it lands."""
-        s = t * 1.5
+        s = t * 1.6 * 0.97 / 1.02      # the view brings it down in 1.02 s (Units.falls, by the old model's clip)
         fall = ease(s, (0.1, 0), (0.95, 1, "in"))
         lie = ease(s, (0.90, 0), (1.15, 1))
         thud = settle(s, 0.96, 1, 4, 5)
         k = 1 - ease(s, (0.0, 0), (0.7, 1))
-        flap(p, t, 44 * k + 26 * (1 - k), -30 * k + 14 * (1 - k), 3)
+        flap(p, min(t, 0.64), 44 * k + 26 * (1 - k), -30 * k + 14 * (1 - k), 3)
         fold(p, 0.55 * fall * (1 - 0.7 * lie))
         p.turn("wing.L", x=-34 * fall)
         p.move("root", 0, 0, -0.42 * fall + 0.02 * thud)
@@ -97,11 +97,11 @@ def clips(m):
 
     def death2(p, t):
         """It rears, the young burst, and the wings close over it like a book."""
-        s = t * 1.5
+        s = t * 1.6 * 0.97 / 1.02      # the view brings it down in 1.02 s (Units.falls, by the old model's clip)
         rear = ease(s, (0, 0), (0.28, 1, "out"), (0.7, 0))
         fall = ease(s, (0.25, 0), (1.0, 1, "in"))
         burst = ease(s, (0.12, 1), (0.22, 1.5), (0.27, 0.02, "line"), (1.5, 0.02))
-        flap(p, t, 30 * (1 - fall) + 8, -20 * (1 - fall), 3)
+        flap(p, min(t, 0.64), 30 * (1 - fall) + 8, -20 * (1 - fall), 3)
         fold(p, ease(s, (0.2, 0), (0.9, 1)))
         thud = settle(s, 1.0, 1, 4, 6)
         p.move("root", -0.15 * fall, 0, 0.12 * rear - 0.42 * fall + 0.02 * thud)
@@ -114,5 +114,5 @@ def clips(m):
     m.clip("idle", 3.2, idle, True, trail(True))
     m.clip("walk", 1.2, walk, True, trail(True))
     m.clip("attack", 1.2, attack, False, trail(False), hit=0.34)
-    m.clip("death", 1.5, death, False, trail(False))
-    m.clip("death2", 1.5, death2, False, trail(False))
+    m.clip("death", 1.6, death, False, trail(False))
+    m.clip("death2", 1.6, death2, False, trail(False))

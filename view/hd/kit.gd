@@ -1,6 +1,7 @@
 extends RefCounted
 ## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
 
+const Lod := preload("res://view/lod3d.gd")
 const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
 const Packer := preload("res://view/hd/packer.gd")
@@ -8,13 +9,26 @@ const Packer := preload("res://view/hd/packer.gd")
 static var smooth := false # the look that goes with today's models; it has pictures and rocks of its own, the rest is shared
 static var _sets := {}
 static var _textures := {}
-static var bytes := 0 # of textures
+static var _sizes := {} # texture -> bytes, those a land has put together for itself too
+static var _used := {} # by the map that is being opened
+static var bytes := 0 # of textures the open map holds
 static var at_once := _measured() # pack before anything shows: for whoever measures
 static var packs := true # for tests
 static var _wholes := {} # folder -> whether all of it is packed, as it was when the map was opened
 static var _names: Array[String] = [] # read ahead
 static var _images: Array[Image] = []
 static var _task := -1
+
+
+## A map stands: what the one before had and it has not is let go.
+static func tidy() -> void:
+	for all: Dictionary in [_sets, _textures, _sizes]:
+		for name: String in all.keys():
+			if not _used.has(name):
+				all.erase(name)
+	bytes = 0
+	for name: String in _sizes:
+		bytes += _sizes[name]
 
 
 static func _measured() -> bool:
@@ -35,7 +49,9 @@ static func image(plain: String) -> Image:
 		i = _early(name)
 		if i == null:
 			i = Packer.plain(_raw(name))
-	bytes += i.get_data().size()
+	bytes += i.get_data_size() - int(_sizes.get(name, 0))
+	_sizes[name] = i.get_data_size()
+	_used[name] = true
 	return i
 
 
@@ -87,6 +103,7 @@ static func _whole(name: String) -> bool:
 ## A map is about to be opened: reads the pictures its theme names, or that lie in its own folder, on the idle cores meanwhile.
 static func begin(theme: String, text: String) -> void:
 	end()
+	_used.clear()
 	_wholes.clear()
 	if _can_pack():
 		for name: String in _textures.keys(): # shown as they are before, packed by now
@@ -140,6 +157,7 @@ static func _own(name: String, end := ".webp") -> String:
 
 static func texture(plain: String) -> ImageTexture:
 	var name := _own(plain)
+	_used[name] = true
 	if not _textures.has(name):
 		_textures[name] = ImageTexture.create_from_image(image(plain))
 	return _textures[name]
@@ -147,6 +165,7 @@ static func texture(plain: String) -> ImageTexture:
 
 static func pieces(plain: String) -> Dictionary:
 	var set_name := _own(plain, ".glb")
+	_used[set_name] = true
 	if not _sets.has(set_name):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
@@ -155,7 +174,7 @@ static func pieces(plain: String) -> Dictionary:
 		var root := doc.generate_scene(state)
 		var all := {}
 		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-			all[String(m.name)] = m.mesh
+			all[String(m.name)] = Lod.mesh(m.mesh)
 		root.free()
 		_sets[set_name] = all
 	return _sets[set_name]

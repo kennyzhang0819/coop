@@ -4,6 +4,7 @@ import math
 import random
 import sys
 
+import kit
 from kit import Piece, bake, lancet
 from walls import _side, arch, panel
 
@@ -549,5 +550,6 @@ SETS = {
     "yard": lambda: [container("box_oxide", "oxide"), container("box_blue", "blue"), crates(), barrels(), spool(), pipeline(), pipe_end(), lamp(), signal(), rails(), buffer(), scrapheap(0), scrapheap(1), girders(), dead_tree(0), dead_tree(1), tuft(0), tuft(1), antenna(), collar()],
 }
 if __name__ == "__main__":
+    kit.WEAR = True
     for n in sys.argv[1:] or SETS:
         bake(n, SETS[n]())
