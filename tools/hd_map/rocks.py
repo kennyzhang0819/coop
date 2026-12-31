@@ -152,9 +152,9 @@ def paint(mat, what):
         return
     g = k.n("NewGeometry")
     n1, n2, bed = k.noise(0.9, 3), k.noise(8.0, 6), k.noise(1.1, 5, (0.25, 0.25, 3.2))
-    c = k.mix(lin("#5a5058"), lin("#8a7c7f"), k.range(bed, 0.36, 0.64))
-    c = k.mix(c, lin("#9a7459"), k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n1, 0.5), k.math("MULTIPLY", bed, 0.5)), 0.5, 0.66), 0.75))
-    c = k.mix(c, lin("#c1ada1"), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.515, 0.60), 0.8))
+    c = k.mix(lin("#454450"), lin("#6f6b78"), k.range(bed, 0.36, 0.64))
+    c = k.mix(c, lin("#7d5e4e"), k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n1, 0.5), k.math("MULTIPLY", bed, 0.5)), 0.5, 0.66), 0.75))
+    c = k.mix(c, lin("#a59d9e"), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.515, 0.60), 0.8))
     c = k.mix(c, lin("#2e2830"), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.49, 0.42), 0.75))
     c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.75, 0.25, 0.0, 0.3)), 1.0, "MULTIPLY")
     z = k.n("SeparateXYZ")
@@ -194,7 +194,7 @@ def join(obs):
 def main():
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    kit.engine(20)
+    kit.engine(8)
     size = 1024 if kit.QUICK else 2048
     made = [("cliff_a", cliff(3, 3.6, 2.9), 900), ("cliff_b", cliff(8, 3.4, 3.4), 950), ("cliff_c", cliff(14, 3.8, 2.6), 900), ("cliff_d", cliff(21, 3.0, 3.9), 950),
             ("cliff_tall", cliff(33, 4.4, 5.6, 2.2), 1300), ("boulder_a", boulder(4), 320), ("boulder_b", boulder(5, 0.95), 320), ("boulder_c", boulder(9, 0.6), 280),

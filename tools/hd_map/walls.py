@@ -1,6 +1,7 @@
 """Made cliffs, 3 m a module, their edge at z = 0 and their face at y = 0 towards the camera: python3.13 tools/hd_map/walls.py
 wall_*  2 m high; short 1 m wide; post_* stand at every bend; deep_* hang below a wall over a chasm."""
 import math
+import random
 
 from kit import Piece, bake, lancet
 
@@ -15,10 +16,25 @@ def body(p, l=L, foot=True, cope=True):
         p.prism([(-x, DOWN), (-x, -1.62), (x, -1.62), (x, DOWN)], 0.34, (0, 0.12, 0), "stone", bevel=0.05)
         p.prism([(-x, DOWN), (-x, -1.88), (x, -1.88), (x, DOWN)], 0.20, (0, -0.2, 0), "stone", bevel=0.06)
     if cope:
-        p.box((l, 1.1, 0.20), (0, 0.33, -0.10), "stone", bevel=0.05)
-        p.box((l, 0.30, 0.17), (0, -0.10, 0.03), "iron", bevel=0.04)
+        r = random.Random(int(l * 100) + len(p.name) * 7)
+        n = max(1, round(l / 0.75))
+        for i in range(n):  # slabs, none quite like the next
+            w = l / n
+            p.box((w - 0.03, 0.66, 0.20 + r.uniform(0, 0.03)), (-x + (i + 0.5) * w, 0.56, -0.10), "stone", (r.uniform(-1, 1), r.uniform(-0.6, 0.6), 0), 0.035)
+        p.box((l, 1.0, 0.12), (0, 0.38, -0.12), "dark", bevel=0)
+        # an iron channel, its cover plates riveted, then the lip
+        p.box((l, 0.26, 0.13), (0, 0.10, 0.0), "iron", bevel=0.02)
+        for i in range(max(1, round(l / 1.0))):
+            c = -x + (i + 0.5) * l / max(1, round(l / 1.0))
+            p.box((0.62, 0.18, 0.04), (c, 0.10, 0.125), "dark", bevel=0.015)
+            p.rivets([(c - 0.4, 0.10, 0.13), (c + 0.4, 0.10, 0.13)], 0.03, way=(0, 0, 1))
+        p.box((l, 0.17, 0.24), (0, -0.14, 0.0), "steel", bevel=0.035)
         p.box((l, 0.12, 0.10), (0, -0.20, -0.22), "iron", bevel=0.02)
         p.box((l, 0.05, 0.035), (0, -0.265, -0.155), "brass", bevel=0.0)
+        for i in range(max(1, round(l / 1.5))):  # merlons, low
+            c = -x + (i + 0.5) * l / max(1, round(l / 1.5))
+            p.box((0.44, 0.24, 0.20), (c, -0.13, 0.2), "stone", bevel=0.04, slim=(0.85, 0.8))
+            p.box((0.16, 0.04, 0.07), (c, -0.225, 0.08), "amber", bevel=0)
     return p
 
 
@@ -134,6 +150,14 @@ def short():
     return p
 
 
+def S_(a):
+    return math.sin(math.radians(a))
+
+
+def C_(a):
+    return math.cos(math.radians(a))
+
+
 def post(name, lamp):
     """Eight-sided, so it takes a bend of any angle."""
     p = Piece(name)
@@ -141,16 +165,19 @@ def post(name, lamp):
     p.lathe([(0.66, DOWN), (0.66, -1.86), (0.56, -1.74), (0.52, -1.66), (0.46, -1.55)], (0, 0.18, 0), "stone", 8, spin=s)
     p.lathe([(0.43, -1.6), (0.40, -0.45), (0.50, -0.30), (0.50, -0.05)], (0, 0.18, 0), "iron", 8, spin=s)
     p.lathe([(0.47, -1.02), (0.47, -0.90)], (0, 0.18, 0), "brass", 8, spin=s)
-    p.lathe([(0.55, -0.05), (0.55, 0.16), (0.47, 0.24), (0.30, 0.28)], (0, 0.18, 0), "stone", 8, spin=s)
+    p.lathe([(0.58, -0.05), (0.58, 0.20), (0.50, 0.28), (0.40, 0.28)], (0, 0.18, 0), "stone", 8, spin=s)
+    p.lathe([(0.42, 0.26), (0.42, 0.34), (0.36, 0.38), (0.24, 0.38)], (0, 0.18, 0), "iron", 8, spin=s)
+    p.lathe([(0.60, 0.04), (0.60, 0.10)], (0, 0.18, 0), "brass", 8, spin=s)
+    p.rivets([(S_(a) * 0.38, 0.18 + C_(a) * 0.38, 0.35) for a in range(0, 360, 45)], 0.035, way=(0, 0, 1))
     for a in range(0, 360, 90):
         q, r = math.sin(math.radians(a)), -math.cos(math.radians(a))
         p.box((0.22, 0.12, 0.5), (q * 0.40, 0.18 + r * 0.40, -0.82), "dark", (0, 0, a), 0.02)
         if lamp:
             p.box((0.12, 0.05, 0.36), (q * 0.46, 0.18 + r * 0.46, -0.75), "amber", (0, 0, a), 0.0)
     if lamp:
-        p.lathe([(0.24, 0.26), (0.20, 0.34), (0.10, 0.40), (0.12, 0.50), (0.03, 0.78), (0, 0.80)], (0, 0.18, 0), "brass", 8, spin=s)
+        p.lathe([(0.24, 0.36), (0.20, 0.44), (0.10, 0.50), (0.12, 0.60), (0.03, 0.88), (0, 0.90)], (0, 0.18, 0), "brass", 8, spin=s)
     else:
-        p.lathe([(0.26, 0.26), (0.26, 0.33), (0.0, 0.40)], (0, 0.18, 0), "iron", 8, spin=s)
+        p.lathe([(0.22, 0.36), (0.22, 0.43), (0.0, 0.50)], (0, 0.18, 0), "iron", 8, spin=s)
     return p
 
 

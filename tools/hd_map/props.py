@@ -182,9 +182,9 @@ def cooler():
     """A great fan lying in a drum; its blades turn by themselves (`rotor`)."""
     p = Piece("cooler")
     p.box((4.0, 4.0, 0.5), (0, 0, -0.1), "stone", bevel=0.1)
-    p.lathe([(1.85, 0.4), (1.7, 0.9), (1.75, 1.6), (1.9, 1.75), (1.9, 1.95), (1.62, 1.95), (1.55, 1.5), (1.55, 0.8)], (0, 0, 0), "iron", 24)
+    p.lathe([(1.85, 0.4), (1.7, 0.9), (1.75, 1.6), (1.9, 1.75), (1.9, 1.95), (1.62, 1.95), (1.55, 1.5), (1.55, 0.8)], (0, 0, 0), "iron", 24, caps=False)
     p.lathe([(1.56, 0.85), (0, 0.86)], (0, 0, 0), "hollow", 24)
-    p.lathe([(1.79, 1.15), (1.79, 1.4)], (0, 0, 0), "ochre", 24)
+    p.lathe([(1.79, 1.15), (1.79, 1.4)], (0, 0, 0), "ochre", 24, caps=False)
     for a in range(0, 180, 60):
         p.box((3.3, 0.1, 0.1), (0, 0, 1.8), "steel", (0, 0, a), 0)
     for i in range(8):
@@ -261,9 +261,17 @@ def bridge():
     l = 3.5
     p.box((l, 3.2, 0.16), (0, 0, -0.17), "iron", bevel=0)
     for i in range(4):
-        p.box((0.05, 3.2, 0.012), (-l / 2 + (i + 0.5) * l / 4, 0, -0.02), "dark", bevel=0)
+        x = -l / 2 + (i + 0.5) * l / 4
+        p.box((l / 4 - 0.04, 1.2, 0.03), (x, 0, -0.03), "dark" if i % 2 else "iron", bevel=0.012)
+        for s in (-1, 1):
+            p.box((l / 4 - 0.04, 0.42, 0.03), (x, s * 1.0, -0.03), "iron", bevel=0.012)
+            p.box((l / 4 - 0.1, 0.12, 0.012), (x, s * 1.36, -0.008), "ochre" if i % 2 else "dark", bevel=0)
+            p.rivets([(x + q * 0.36, s * 0.9, -0.002) for q in (-1, 1)], 0.028, way=(0, 0, 1))
+        if i % 2:
+            for k in range(7):
+                p.box((l / 4 - 0.16, 0.05, 0.02), (x, -0.42 + k * 0.14, 0.0), "steel", bevel=0)
     for y in (-1.62, 1.62):
-        p.box((l, 0.22, 0.16), (0, y, -0.08), "stone", bevel=0.03)
+        p.box((l, 0.20, 0.16), (0, y, -0.08), "steel", bevel=0.03)
         p.box((l, 0.16, 0.16), (0, y, -0.5), "iron", bevel=0.0)
         p.box((l, 0.24, 0.2), (0, y, -2.0), "iron", bevel=0.02)
         for i in range(2):
@@ -403,7 +411,7 @@ def rails():
     r = random.Random(9)
     for i in range(5):
         x = -1.2 + i * 0.6
-        p.box((0.26, 2.3, 0.11), (x + r.uniform(-0.02, 0.02), r.uniform(-0.04, 0.04), 0.0), "wood" if i != 3 else "stone", (0, 0, r.uniform(-1.5, 1.5)), 0.02)
+        p.box((0.26, 2.3, 0.11), (x + r.uniform(-0.02, 0.02), r.uniform(-0.04, 0.04), 0.0), "wood", (0, 0, r.uniform(-1.5, 1.5)), 0.02)
         for y in (-0.72, 0.72):
             p.box((0.2, 0.3, 0.03), (x, y, 0.11), "rust", bevel=0.0)
             for q in (-0.11, 0.11):
@@ -411,7 +419,7 @@ def rails():
     for y in (-0.72, 0.72):
         p.box((3.0, 0.15, 0.03), (0, y, 0.13), "rust", bevel=0)
         p.box((3.0, 0.04, 0.08), (0, y, 0.15), "rust", bevel=0)
-        p.box((3.0, 0.085, 0.045), (0, y, 0.22), "steel", bevel=0.012)
+        p.box((3.0, 0.10, 0.045), (0, y, 0.22), "polish", bevel=0.015)
     return p
 
 
@@ -485,27 +493,28 @@ def antenna():
     p.box((0.7, 0.05, 0.3), (0, -0.55, 0.2), "dark", bevel=0.01)
     p.box((0.2, 0.05, 0.08), (0.1, -0.57, 0.34), "teal", bevel=0)
     p.rod((0, 0, 0.6), (0, 0, 2.0), 0.09, "iron")
-    p.lathe([(0.0, 0.0), (0.4, 0.06), (0.75, 0.24), (0.95, 0.48), (0.90, 0.48), (0.7, 0.28), (0, 0.06)], (0.12, -0.12, 1.9), "bone", 18, (40, 0, 35))
+    p.lathe([(0.0, 0.0), (0.4, 0.06), (0.75, 0.24), (0.95, 0.48), (0.90, 0.48), (0.7, 0.28), (0, 0.06)], (0.12, -0.12, 1.9), "iron", 18, (40, 0, 35))
+    q = Piece("t")
+    for i in range(12):
+        a = R(i * 30)
+        q.beam((C(a) * 0.12, S(a) * 0.12, 0.10), (C(a) * 0.88, S(a) * 0.88, 0.45), 0.035, "bone")
+    for r_, z in ((0.45, 0.16), (0.72, 0.32)):
+        q.lathe([(r_, z), (r_ + 0.05, z + 0.02), (r_ + 0.03, z + 0.05), (r_, z + 0.04)], (0, 0, 0), "bone", 18)
+    from mathutils import Matrix, Vector
+    q.bm.transform(Matrix.Translation(Vector((0.12, -0.12, 1.9))) @ Matrix.Rotation(R(35), 4, "Z") @ Matrix.Rotation(R(40), 4, "X"))
+    p.add(q)
     p.rod((0.12, -0.12, 1.95), (0.52, -0.62, 2.55), 0.03, "steel", 6)
     p.lathe([(0.07, 0), (0.07, 0.1), (0, 0.12)], (0.5, -0.6, 2.5), "ember", 8)
     return p
 
 
 def collar():
-    """The works round a vent: an iron ring with three clamps; the gas comes up in the middle."""
+    """The works on a vent: an iron ring with three clamps, set in rock (which the view lays round it)."""
     p = Piece("collar")
     r = random.Random(12)
-    for i in range(15):  # a crust of broken stone
-        a = i * 0.42
-        d = 1.16 + r.uniform(-0.05, 0.08)
-        s = r.uniform(0.34, 0.5)
-        p.box((s, s * 0.9, s * r.uniform(0.7, 1.35)), (C(a) * d, S(a) * d, -0.15), "stone", (r.uniform(-18, 18), r.uniform(-18, 18), R(1) * 0 + a * 57.3 + r.uniform(-20, 20)), 0.07, (0.6, 0.6))
-    for i in range(12):
-        a = i * 0.524 + 0.2
-        s = r.uniform(0.28, 0.42)
-        p.box((s, s, s * r.uniform(1.0, 1.7)), (C(a) * 0.86, S(a) * 0.86, 0.0), "stone", (r.uniform(-14, 14), r.uniform(-14, 14), a * 57.3), 0.06, (0.6, 0.6))
-    p.lathe([(0.72, 0.1), (0.76, 0.42), (0.80, 0.5), (0.80, 0.62), (0.62, 0.66), (0.56, 0.6), (0.54, 0.15)], (0, 0, 0), "iron", 18)
-    p.lathe([(0.55, 0.3), (0.0, 0.31)], (0, 0, 0), "teal", 18)
+    p.lathe([(1.25, -0.1), (1.12, 0.22), (0.95, 0.30), (0.80, 0.34)], (0, 0, 0), "stone", 18, caps=False)
+    p.lathe([(0.72, 0.1), (0.76, 0.42), (0.80, 0.5), (0.80, 0.62), (0.62, 0.66), (0.56, 0.6), (0.54, 0.15)], (0, 0, 0), "iron", 18, caps=False)
+    p.lathe([(0.57, 0.42), (0.0, 0.43)], (0, 0, 0), "teal", 18)
     for i in range(3):
         a = R(i * 120 + 30)
         p.box((0.8, 0.26, 0.2), (C(a) * 1.0, S(a) * 1.0, 0.45), "ochre", (0, 18, i * 120 + 30), 0.03)

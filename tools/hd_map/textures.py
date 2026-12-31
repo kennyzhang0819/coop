@@ -131,17 +131,16 @@ def put(name, a, q=90):
 
 def dirt():  # trodden earth, calm: most of what one walks on
     t = Tile(11)
-    big, mid, fine = t.noise(2, 12), t.noise(8, 60), t.noise(50, 400, 0.4)
-    h = big * 0.05 + mid * 0.03 + fine * 0.005
-    dents = step(0.5, 0.75, t.noise(14, 50, 0.8))
-    h -= dents * 0.012
-    s, tone = t.stones(520, 0.012, 0.07, squash=0.6, power=3.5, clear=step(0.4, 0.7, t.noise(3, 14)))
-    c = mix(col("#4c3b33"), col("#735844"), step(0.25, 0.75, big * 0.5 + mid * 0.5))
-    c = mix(c, col("#8a6a4d"), step(0.55, 0.9, mid) * 0.5)
-    c = mix(c, col("#3b302e"), dents * 0.5)
-    c = c * (0.86 + 0.28 * fine)[..., None]
+    big, mid, fine = t.noise(2, 9), t.noise(8, 50), t.noise(50, 400, 0.4)
+    clods = t.noise(26, 160, 0.5)
+    h = big * 0.05 + mid * 0.03 + clods * 0.020 + fine * 0.004
+    s, tone = t.stones(2600, 0.010, 0.075, squash=0.7, power=4.0, clear=0.12 + 0.88 * step(0.45, 0.7, t.noise(3, 14)))
+    c = mix(col("#4a3d38"), col("#665247"), step(0.2, 0.8, big * 0.65 + mid * 0.35))
+    c = mix(c, col("#7a634f"), step(0.55, 0.95, clods) * 0.4)
+    c = mix(c, col("#39302f"), step(0.45, 0.15, clods) * 0.45)
+    c = c * (0.88 + 0.24 * fine)[..., None]
     on = s > 0
-    c = np.where(on[..., None], mix(col("#5f544f"), col("#93816f"), np.clip(tone, 0, 1)), c)
+    c = np.where(on[..., None], mix(col("#574e4c"), col("#857668"), np.clip(tone, 0, 1)), c)
     save("dirt", c, h + s * 0.7, 0.93 - 0.1 * on)
 
 
@@ -168,8 +167,8 @@ def crust():  # dried flats, in plates
     gap = step(0.0, 0.035, e - 0.006 - 0.012 * fine) * worn + (1 - worn) * step(-0.03, 0.02, e)
     gap2 = step(0.0, 0.015, e2 + 0.004)
     h = gap * 0.045 + gap2 * 0.008 * (k[i] > 0.4) + (tilt * q).sum(-1) * 0.02 + fine * 0.004 + big * 0.02
-    c = mix(col("#6b5445"), col("#96785a"), k[i] * 0.45 + big * 0.55)
-    c = mix(c, col("#a98f70"), step(0.6, 0.95, big) * 0.45)
+    c = mix(col("#5f4f46"), col("#806a57"), k[i] * 0.45 + big * 0.55)
+    c = mix(c, col("#927e69"), step(0.6, 0.95, big) * 0.4)
     c = mix(col("#2f2523"), c, 0.12 + 0.88 * gap)
     c = c * (0.86 + 0.24 * fine)[..., None]
     save("crust", c, h, 0.92 + 0 * h)
@@ -178,12 +177,13 @@ def crust():  # dried flats, in plates
 def ash():  # fine dark soot, blown in waves
     t = Tile(14)
     big, fine = t.noise(2, 14), t.noise(60, 450, 0.2)
-    w = np.sin((t.y * 34 + (t.noise(2, 9, 1.4) - 0.5) * 9) * 6.2832)
+    w = np.sin((t.y * 30 + t.x * 6 + (t.noise(3, 26, 1.2) - 0.5) * 3.2) * 6.2832) * step(0.2, 0.6, t.noise(6, 40))
     amp = step(0.35, 0.75, t.noise(2, 7))
-    h = big * 0.05 + (w * 0.5 + 0.5) ** 1.5 * 0.018 * amp + fine * 0.003
-    s, tone = t.stones(260, 0.01, 0.05, squash=0.6, power=3)
+    clods = t.noise(20, 140, 0.6)
+    h = big * 0.05 + clods * 0.014 + (w * 0.5 + 0.5) ** 1.5 * 0.004 * amp + fine * 0.003
+    s, tone = t.stones(700, 0.01, 0.06, squash=0.6, power=3)
     c = mix(col("#2f2a30"), col("#544a4d"), step(0.2, 0.8, big))
-    c = mix(c, col("#6b5c58"), np.clip(w, 0, 1) * amp * 0.35)
+    c = mix(c, col("#6b5c58"), step(0.55, 0.85, clods) * 0.45)
     c = c * (0.85 + 0.3 * fine)[..., None]
     c = np.where((s > 0)[..., None], col("#6d625f") * (0.7 + 0.5 * tone[..., None]), c)
     save("ash", c, h + s * 0.7, 0.88 + 0.1 * fine)
@@ -262,29 +262,45 @@ def plates():  # an iron floor: 4 x 4 plates of 1.5 m, each of its own kind
     save("plates", c, h, rough, 1.0, 1.15)
 
 
-def stone():  # flags of a great old floor
+def stone():  # flags of a great old floor, of every size
     t = Tile(17)
-    rows = 5
-    ry = (t.y * rows).astype(int)
-    shift = np.array([0.0, 0.5, 0.2, 0.7, 0.35])[ry]
-    cols = 4
-    cx = ((t.x + shift / cols) % 1 * cols)
-    ix = cx.astype(int)
-    u, v = (cx % 1) * METRES / cols, (t.y * rows % 1) * METRES / rows
-    wob = (t.noise(8, 60) - 0.5) * 0.03
-    e = np.minimum(np.minimum(u, METRES / cols - u), np.minimum(v, METRES / rows - v)) + wob
-    k = t.r.random((rows, cols))[ry, ix]
-    i, ce, _ = t.cells(36, 0.12, 0.2)
-    broken = (t.r.random((rows, cols)) > 0.55)[ry, ix]
-    crack = np.where(broken, 1 - step(0.0, 0.018, ce), 0)
+    q = 12  # a flag is so many half metres
+    who = np.zeros((q, q), int) - 1
+    box_ = {}
+    n = 0
+    for (w, l), want in (((4, 3), 3), ((3, 4), 2), ((3, 3), 3), ((3, 2), 5), ((2, 3), 5), ((2, 2), 9), ((2, 1), 16), ((1, 2), 16), ((1, 1), 200)):
+        for _ in range(900):
+            if want == 0:
+                break
+            gx, gy = t.r.integers(0, q, 2)
+            cy, cx = np.arange(gy, gy + l) % q, np.arange(gx, gx + w) % q
+            if (who[np.ix_(cy, cx)] >= 0).any():
+                continue
+            who[np.ix_(cy, cx)] = n
+            box_[n] = (gx, gy, w, l)
+            n += 1
+            want -= 1
+    fx, fy = t.x * q, t.y * q
+    i = who[fy.astype(int), fx.astype(int)]
+    bx = np.array([box_[k] for k in range(n)])[i]
+    u, v = (fx - bx[..., 0]) % q * 0.5, (fy - bx[..., 1]) % q * 0.5
+    wob = (t.noise(10, 80) - 0.5) * 0.022
+    e = np.minimum(np.minimum(u, bx[..., 2] * 0.5 - u), np.minimum(v, bx[..., 3] * 0.5 - v)) + wob
+    corner = np.minimum(u, bx[..., 2] * 0.5 - u) + np.minimum(v, bx[..., 3] * 0.5 - v)
+    e = np.minimum(e, (corner - 0.07) * 0.7)
+    k = t.r.random(n)[i]
+    _, ce, _ = t.cells(49, 0.12, 0.2)
+    crack = np.where((t.r.random(n) > 0.6)[i], 1 - step(0.0, 0.014, ce), 0)
     fine, big = t.noise(40, 420, 0.4), t.noise(2, 14)
-    chip = step(0.72, 0.8, t.noise(10, 60)) * step(0.12, 0.03, e)
-    h = step(0.008, 0.05, e) * 0.05 + k * 0.02 - crack * 0.03 - chip * 0.02 + fine * 0.004
-    c = mix(col("#5b5459"), col("#847a78"), k * 0.7 + big * 0.3)
-    c = mix(c, col("#6b5344"), step(0.5, 0.85, big) * 0.6)
-    c = mix(col("#292426"), c, step(0.0, 0.04, e) * (1 - crack * 0.8))
-    c = c * (0.84 + 0.28 * fine)[..., None]
-    save("stone", c, h, 0.82 + 0.1 * fine - 0 * h)
+    chip = step(0.70, 0.8, t.noise(10, 60)) * step(0.14, 0.03, e)
+    tilt = ((t.r.normal(size=n)[i]) * (u - bx[..., 2] * 0.25) + (t.r.normal(size=n)[i]) * (v - bx[..., 3] * 0.25)) * 0.008
+    h = step(0.004, 0.04, e) * 0.04 + k * 0.016 + tilt - crack * 0.025 - chip * 0.02 + fine * 0.003
+    c = mix(col("#4b4c56"), col("#676670"), k * 0.6 + big * 0.4)
+    c = mix(c, col("#6b5d55"), (k * 7 % 1 > 0.72) * 0.6)
+    c = mix(c, col("#5a4a42"), step(0.55, 0.9, big) * 0.5)
+    c = mix(col("#262429"), c, step(-0.002, 0.03, e) * (1 - crack * 0.75))
+    c = c * (0.88 + 0.22 * fine)[..., None]
+    save("stone", c, h, 0.80 + 0.12 * fine, 1.0, 0.9)
 
 
 def scrap():  # what a yard leaves behind, trodden in

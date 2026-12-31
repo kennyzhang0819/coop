@@ -29,12 +29,13 @@ MATERIALS = {
     "iron": ("#4a5160", "#343a47", 0.7, 0.55, "#a9b2bd", 0.9, 0.35, 0.8, 0),
     "dark": ("#2c303a", "#20232b", 0.6, 0.6, "#747d8a", 0.7, 0.2, 0.7, 0),
     "steel": ("#7d8590", "#5f6773", 0.85, 0.42, "#cfd6db", 0.8, 0.2, 0.7, 0),
+    "polish": ("#b9c0c8", "#98a0aa", 0.9, 0.3, "#f2f6f8", 0.8, 0.05, 0.4, 0),
     "oxide": ("#7a3b2a", "#592a22", 0.35, 0.65, "#b9a08c", 0.8, 0.45, 0.8, 0),
     "blue": ("#365468", "#294152", 0.35, 0.6, "#a5b4ba", 0.8, 0.45, 0.8, 0),
     "ochre": ("#a8772c", "#7f5620", 0.3, 0.6, "#cfc3a6", 0.9, 0.5, 0.8, 0),
     "bone": ("#a59880", "#83765f", 0.1, 0.75, "#d8cfb9", 0.6, 0.35, 0.9, 0),
     "brass": ("#9a6f35", "#6f4a24", 0.9, 0.4, "#f0cf8a", 0.9, 0.1, 0.8, 0),
-    "stone": ("#6f686e", "#544e56", 0.0, 0.88, "#a49c9b", 0.7, 0.12, 0.9, 0),
+    "stone": ("#62606c", "#494853", 0.0, 0.88, "#a49c9b", 0.7, 0.12, 0.9, 0),
     "rust": ("#7a4a2f", "#4f2f24", 0.3, 0.85, "#b98a5e", 0.6, 0.8, 0.8, 0),
     "wood": ("#5d4535", "#3c2d25", 0.0, 0.85, "#927258", 0.6, 0.0, 0.8, 0),
     "rubber": ("#1f1f23", "#17171a", 0.0, 0.7, "#4a4a50", 0.4, 0.0, 0.6, 0),
@@ -79,7 +80,7 @@ class Piece:
             b.faces.new([vs[i] for i in q])
         return self._take(b, mat, at, turn, min(bevel, min(size) * 0.3))
 
-    def lathe(self, profile, at, mat="iron", sides=14, turn=(0, 0, 0), spin=0.0, scale=(1, 1)):
+    def lathe(self, profile, at, mat="iron", sides=14, turn=(0, 0, 0), spin=0.0, scale=(1, 1), caps=True):
         """Rings of (radius, height)."""
         b = bmesh.new()
         rings = []
@@ -92,7 +93,7 @@ class Piece:
                 f = list(dict.fromkeys(f))
                 if len(f) > 2:
                     b.faces.new(f)
-        for ring in (rings[0], rings[-1]):
+        for ring in (rings[0], rings[-1]) if caps else ():
             if len(ring) > 1:
                 b.faces.new(ring)
         return self._take(b, mat, at, turn, 0)
@@ -293,7 +294,23 @@ def paint(mat, spec, what, image):
         if what == "colour":
             c = k.mix(lin(a), lin(b), k.range(n1, 0.35, 0.65))
             c = k.mix(c, k.mix(lin("#6b3a22"), lin("#94582f"), k.range(n2, 0.4, 0.6)), rusty)
+            speck = k.noise(42.0, 3)
+            if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain
+                v = k.n("TexVoronoi", feature="DISTANCE_TO_EDGE")
+                w = k.n("VectorMath", operation="ADD")
+                k.put(k.n("NewGeometry").outputs["Position"], w.inputs[0])
+                j = k.n("CombineXYZ")
+                k.put(k.math("MULTIPLY", n2, 0.35), j.inputs[0])
+                k.put(k.math("MULTIPLY", k.noise(4.0, 3), 0.35), j.inputs[2])
+                k.put(j.outputs[0], w.inputs[1])
+                k.put(w.outputs[0], v.inputs["Vector"])
+                v.inputs["Scale"].default_value = 1.7
+                line = k.math("MULTIPLY", k.range(v.outputs[0], 0.028, 0.004), k.range(k.noise(1.3, 2), 0.46, 0.56))
+                c = k.mix(c, lin(b), k.range(k.noise(5.0, 5), 0.42, 0.68, 0.0, 0.85))
+                c = k.mix(c, lin(worn), k.range(speck, 0.56, 0.74, 0.0, 0.45))
+                c = k.mix(c, lin("#1d1b20"), k.math("MULTIPLY", line, 0.8))
             c = k.mix(c, lin(worn), edge)
+            c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(speck, 0.7, 0.3, 0.0, 0.20)), 1.0, "MULTIPLY")
             c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.8, 0.2, 0.0, 0.22)), 1.0, "MULTIPLY")
             up = k.n("SeparateXYZ")
             k.put(k.n("NewGeometry").outputs["Normal"], up.inputs[0])
@@ -400,7 +417,7 @@ def export(name, obs):
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True, export_tangents=True, export_materials="PLACEHOLDER", export_animations=False, export_yup=True, export_vertex_color="NONE")
 
 
-def bake(name, pieces, size=2048, samples=24, sharp=38):
+def bake(name, pieces, size=2048, samples=8, sharp=38):
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True) if not bpy.data.objects.get("keep") else None
     engine(samples)
