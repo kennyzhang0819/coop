@@ -210,7 +210,6 @@ How long: a look file, a tint or a light is **minutes**. A prop is minutes too. 
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
 
-<<<<<<< HEAD
 # The mesa
 
 `godot --path . -- map=mesa hd=1`. A desert canyon in late sun: beds of sandstone, an old temple whose bell still hangs in its gate, a dry river, the edge of the land. Pictures: [images/art-maps/mesa](images/art-maps/mesa). Check: `tests/mesa_check.gd`.
@@ -242,8 +241,8 @@ Keys of its plan beyond the general ones: `strokes` ([skin, half its width, poin
 | 4 | a hall in shards; ledges behind their backing; stones like snails | thinned less far; ledges have a massive bed for a cap |
 | 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
 | 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
-=======
-## The moor
+
+# The moor
 
 `godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
 
@@ -281,4 +280,3 @@ What still gives it away, worst first:
 4. The grass tile shows its tufts as a pattern on large dry stretches.
 5. Little moves on land: growth sways, clouds drift, crows circle. No falling leaves, no smoke from braziers.
 6. Plain models beside it are another style.
->>>>>>> origin/claude/demo
