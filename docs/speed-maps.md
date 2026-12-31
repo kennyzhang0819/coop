@@ -45,24 +45,25 @@ The sim needed nothing: a tick costs the same on 176x160 as on 132x108. `tools/s
 
 ## The detailed land (`hd=1`)
 
-`Dresser` keeps what it built: `_build()` is the slow part and may make numbers and meshes only, no nodes or materials; `Cache.state(land)` and `Cache.state(builder)` hold it. A dresser of its own does the same and names its folder and pieces in `built_from`. **What `_build` draws on and `built_from` does not name comes back old.**
+`Dresser` keeps what it built: `_build()` is the slow part and may make numbers and meshes only, no nodes or materials; `Kept.state(land)` and `Kept.state(builder)` hold it (`Kept` is `view/cache3d.gd`). A dresser of its own does the same and names its folder and pieces in `built_from`. **What `_build` draws on and `built_from` does not name comes back old.**
 
 | opening, headless on the cloud machine | first time | after |
 | --- | --- | --- |
 | foundry | 9.6 s | 0.6 s |
-| mesa | 6.1 s | 0.5 s |
-| moor, with the change its maker has been sent | 5.0 s | 0.9 s; without it 4.5 s |
+| mesa, with its own dresser | not timed | 0.9 s |
+| moor, with the change its maker has been sent | 8 s and more | 0.9 s; without it, 7 s or so each time |
 
 What `tools/cost3d.gd` finds, shadows included:
 
 | moor, at the game's distance | draws | thousand triangles |
 | --- | --- | --- |
 | its eleven sights | 118 to 197 | 100 to 256 |
-| with an army of 200 asked for, as many as find room there, HD units where there are any | 458 | 479 |
-| the same on the plain land with the plain units | 600 | 568 |
+| the busiest of them with an army of 200 asked for, as many as find room, in HD | 545 | 784 |
+| mesa: its busiest sight, then with such an army | 107, 382 | 601, 976 |
 
 - **Geometry is no worry**, and neither is the mirror: 215 nodes on the whole map, 37 draws at the lake, no second pass over the scene. Making it reach less far would gain nothing one can measure.
-- **Memory**: 173 MB of textures at 800x450 with everything packed, the picture's own buffers included; full screen adds buffers. The limit of 1.5 GB is far off.
+- **The mesa merges its pieces a region at a time**: a third of the draws of the moor, but twice the triangles and 170 MB of buffers against 36. Three fifths of its triangles are shadow; pieces that throw none worth seeing could leave it.
+- **Memory**: 180 MB of textures at 800x450 with everything packed, the picture's own buffers included; full screen adds buffers. The limit of 1.5 GB is far off.
 - **Pixels are what costs.** Held against each other in software: SSAO and the sun's shadow the most, then the ground's shader. SSAO at quality medium is now left out on this land, whose pieces and ground have their shade painted in: the difference in the pictures cannot be seen. `ssao=0` leaves it out everywhere, to compare.
 
 On a real graphics card, in milliseconds, part by part: `godot --path . -s tools/cost3d.gd -- map=moor hd=1 at=108,86 time=1`. Without `time=1` it goes through all sights and only counts.
