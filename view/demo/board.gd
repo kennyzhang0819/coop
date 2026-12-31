@@ -33,6 +33,7 @@ var _wait: Node
 var _maps := {}
 var _smooth := {}
 var _was := 0
+var _pinch := 1.0
 var _followed := Vector2.INF
 var _spans := {} # style -> [metres seen and place as asked, both as they came out], so that going there and back changes nothing
 
@@ -268,8 +269,7 @@ func show_scene() -> void:
 	view_at(v[0], v[1], stage.scene == "parade")
 	follow = true
 	_followed = Vector2.INF
-	if stage.scene != "base":
-		play.select.put([])
+	play.select.put([stage.hall()] if stage.scene == "base" else [])
 
 
 func view_at(p: Vector2, metres: float, whole := false) -> void:
@@ -427,12 +427,23 @@ func _input(e: InputEvent) -> void:
 		if eye.on:
 			eye.turn(e.delta * 12.0)
 		else:
-			cam.want = clampf(cam.want * (1.0 + e.delta.y * 0.04), cam.NEAR, cam.FURTHEST) if style != "pixel" else cam.want
+			_zoom_by(1.0 + e.delta.y * 0.04)
 	elif e is InputEventMagnifyGesture:
 		if eye.on:
 			eye.zoom(1.0 / maxf(0.1, e.factor))
-		elif style != "pixel":
-			cam.want = clampf(cam.want / maxf(0.1, e.factor), cam.NEAR, cam.FURTHEST)
+		else:
+			_zoom_by(1.0 / maxf(0.1, e.factor))
+
+
+## Sprites only come in whole sizes, so there a gesture adds up to the next one.
+func _zoom_by(k: float) -> void:
+	if style != "pixel":
+		cam.want = clampf(cam.want * k, cam.NEAR, cam.FURTHEST)
+		return
+	_pinch *= k
+	if absf(log(_pinch)) > 0.3:
+		cam.set_zoom(clampf(roundf(cam.zoom) + (1.0 if _pinch < 1.0 else -1.0), 1.0, 6.0))
+		_pinch = 1.0
 
 
 func _key(e: InputEventKey) -> bool:

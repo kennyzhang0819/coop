@@ -111,7 +111,7 @@ func _done() -> void:
 		return
 	var out := table()
 	print(out)
-	file = OS.get_user_data_dir() + "/demo-measure.md"
+	file = "%s/demo-measure%s.md" % [OS.get_user_data_dir(), "".join(_with().map(func(a: String) -> String: return "-" + a.replace("=", "")))]
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f != null:
 		f.store_string(out)
@@ -121,9 +121,14 @@ func _done() -> void:
 		get_tree().quit()
 
 
+## What was asked for that changes the numbers, so that one run does not overwrite another.
+static func _with() -> Array:
+	return Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return a.get_slice("=", 0) in ["bake", "quality", "scale", "ssao", "upscaler"])
+
+
 func table() -> String:
 	var view := get_viewport()
-	var out := "%s, window %dx%d, 200 units, %.0f s each\n\n| Map | Style | fps | frame ms | slowest 1% | GPU ms | GPU slowest 1% | sim ms | draws | thousand triangles | not made yet |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n".replace("1%", "1%%") % [RenderingServer.get_video_adapter_name(), view.get_visible_rect().size.x, view.get_visible_rect().size.y, seconds]
+	var out := "%s, window %dx%d, 200 units, %.0f s each %s\n\n| Map | Style | fps | frame ms | slowest 1% | GPU ms | GPU slowest 1% | sim ms | draws | thousand triangles | not made yet |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n".replace("1%", "1%%") % [RenderingServer.get_video_adapter_name(), view.get_visible_rect().size.x, view.get_visible_rect().size.y, seconds, " ".join(_with())]
 	for r: Dictionary in rows:
 		out += "| %s | %s | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %d | %d | %s |\n" % [r.map, r.style, r.fps, r.frame, r.slow, r.gpu, r.gpu_slow, r.sim, r.draws, r.tris, r.plain]
 	return out
