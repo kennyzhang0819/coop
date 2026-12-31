@@ -2,6 +2,8 @@ extends RefCounted
 ## Everything on the land that is not a unit: rails, rocks and plants where nobody walks, small growth where they do.
 
 const Ground := preload("res://view/ground.gd")
+const Cache := preload("res://view/cache3d.gd")
+const Lod := preload("res://view/lod3d.gd")
 const Props := preload("res://view/props3d.gd")
 const REGION := 32.0 # metres; what is further off is not drawn
 
@@ -38,11 +40,15 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, wall: Tex
 	_leaf = _material("prop")
 	_pool = _material("pool")
 	_leaf.set_shader_parameter("sway", 1.0)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(look.seed)
-	_tops(KINDS[name], rng)
-	_rims(KINDS[name], rng)
-	_small(KINDS[name], rng, map)
+	var kept := Cache.keep("props", [g.key, KINDS[name], look.seed, look.get("water", 0.0), map.starts, map.expands, "res://view/scenery.gd"], func() -> Dictionary:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(look.seed)
+		_tops(KINDS[name], rng)
+		_rims(KINDS[name], rng)
+		_small(KINDS[name], rng, map)
+		return {"put": _put, "count": count})
+	_put = kept.put
+	count = kept.count
 	for t: Array in map.get("tracks", []):
 		_rails(float(t[0][1]))
 	_flush()
@@ -84,6 +90,8 @@ func _flush() -> void:
 		m.material_override = _stone if k[0] in ["rock", "spire"] else (_leaf if k[0] in LEAFY else (_pool if k[0] == "pool" else _plain))
 		if k[0] in ["tuft", "drytuft", "pool"]:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if k[0] != "pool":
+				Lod.reach(m, 95.0)
 		node.add_child(m)
 	_put.clear()
 

@@ -4,6 +4,7 @@ extends Node3D
 
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Ground := preload("res://view/ground.gd")
+const Views := preload("res://view/pixel3d/views.gd")
 const Defs := preload("res://sim/defs.gd")
 const TEAMS: Array[Color] = [Color("2b7bff"), Color("2fd06a"), Color("ff3b28"), Color("8a8a92")]
 const MANY := 2048
@@ -250,34 +251,19 @@ func _unit(u: RefCounted, world: RefCounted, part: float, now: float, delta: flo
 		_put_fx("star_s", 1, int(now / 2.0) % 5, Vector3(p.x, o.y + lift + 1.0, foot.y + 0.1))
 
 
-## The clips of a kind in one of its forms: name -> for each of five ways to aim [first frame, frames], or nothing.
-static func clips(art: String, pre: String) -> Dictionary:
-	var key := art + "|" + pre
-	if not _clips.has(key):
-		var a: Dictionary = Atlas.info[art].anims
-		var out := {"set": a.get("set", []).map(func(v: float) -> int: return int(v))}
-		for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop"]:
-			var ways := []
-			for turn in 5:
-				var c: Array = a.get(pre + name, a.get("%s%s@%d" % [pre, name, turn], a.idle if name == "idle" else []))
-				ways.append(c.map(func(v: float) -> int: return int(v)))
-			out[name] = ways
-		_clips[key] = out
-	return _clips[key]
-
-
 ## Which frame of its sheet somebody shows.
 func _frame(u: RefCounted, o: Dictionary, now: float) -> Array:
+	_face(o, u)
 	var fs: Array = o.frames
 	var a: Dictionary = o.clips
 	var fold: Array = a.set
 	if not fold.is_empty() and now - o.set < fold[1] * 2.0:
 		var k := int((now - o.set) / 2.0)
 		return fs[fold[0] + (fold[1] - 1 - k if o.pack else k)]
-	var turn := 2
+	var turn: int = o.turn
 	var since: float = now - u.fire_tick
 	if since < 60.0 and not u.d.w.is_empty():
-		turn = clampi(roundi(asin(sin(u.face)) * 6.0 / PI) + 2, 0, 4)
+		turn = o.turn
 		var busy: bool = u.tgt != 0 and not u.moving
 		var hit: Array = a.hit[turn]
 		var wind: Array = a.wind[turn]
@@ -309,10 +295,19 @@ func _frame(u: RefCounted, o: Dictionary, now: float) -> Array:
 
 func _wear(o: Dictionary, u: RefCounted) -> void:
 	o.kind = u.kind
-	o.sheet = Atlas.sheet(u.d)
-	o.frames = Atlas.sheets[o.sheet]
-	o.clips = clips(u.d.art, u.d.pre)
-	o.foot = Atlas.foot(o.sheet, u.d.pre)
+	o.view = ""
+
+
+## Its sheet for the way it faces.
+func _face(o: Dictionary, u: RefCounted) -> void:
+	var v := Views.pick(u.d.art, u.face, o.view)
+	if v != o.view:
+		o.view = v
+		o.sheet = Views.sheet(u.d.art, u.d.scale, v)
+		o.frames = Atlas.sheets[o.sheet]
+		o.clips = Views.clips(u.d.art, u.d.pre, v)
+		o.foot = Views.foot(o.sheet, u.d.pre, u.d.art, v)
+	o.turn = Views.turn(o.clips, u.face)
 
 
 # --- what flies, bursts and shines ---
@@ -362,6 +357,14 @@ func _effects(world: RefCounted, part: float, now: float) -> void:
 	for i in range(_dead.size() - 1, -1, -1):
 		var d: Dictionary = _dead[i]
 		var share: float = (now - d.t) / FADE
+		if d.fall:
+			if now - d.t >= d.fall[2] * 2.0 + 60.0 or share < 0.0:
+				_dead.remove_at(i)
+				continue
+			var k := mini(int((now - d.t) / 2.0), d.fall[2] - 1)
+			var late: float = (now - d.t - d.fall[2] * 2.0 - 40.0) / 20.0
+			_batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + k], d.at, d.left, d.team, d.fall[3], 0.0, -1.0, 0.1, -maxf(0.0, late), 0.0, maxf(0.0, d.air * (1.0 - (now - d.t) / 8.0)))
+			continue
 		if share >= 1.0 or share < 0.0:
 			_dead.remove_at(i)
 			continue
@@ -432,9 +435,8 @@ func _hear(e: Dictionary, world: RefCounted, now: float) -> void:
 			var o: Dictionary = by_id.get(e.id, {})
 			if not o.is_empty():
 				var d: Dictionary = Defs.UNITS[e.kind]
-				var a: Dictionary = Atlas.info[d.art].anims
-				var first := int((a[d.pre + "idle"] if a.has(d.pre + "idle") else a.idle)[0])
-				_dead.append({"f": Atlas.sheets[o.sheet][first], "at": Vector3(e.pos.x, y, e.pos.y + e.r * 0.3), "left": o.left, "team": TEAMS[2 if e.team == 1 else 0], "base": Atlas.foot(o.sheet, d.pre), "t": now, "air": FLY if e.air else 0.0})
+				var first: int = o.clips.idle[o.turn][0]
+				_dead.append({"f": Atlas.sheets[o.sheet][first], "at": Vector3(e.pos.x, y, e.pos.y + e.r * 0.3), "left": o.left, "team": TEAMS[2 if e.team == 1 else 0], "base": o.foot, "t": now, "air": FLY if e.air else 0.0, "fall": Views.death(d.art) if d.scale == 1.0 else []})
 			if e.structure or e.r > 0.8:
 				_boom("boom_l" if e.structure else "boom_m", "fire", at + Vector3(0, FLY if e.air else 0.3, 0), now)
 			else:
@@ -452,11 +454,8 @@ func _fired(e: Dictionary, world: RefCounted, now: float) -> void:
 	if u == null or o.is_empty():
 		return
 	var way: Vector2 = e.to - e.pos
-	var i: Dictionary = Atlas.info[u.d.art]
-	var tip: Array = i.get(u.d.pre + "tip", i.tip)
-	if i.has("aims") and u.d.pre == "":
-		tip = i.aims[clampi(roundi(rad_to_deg(asin(sin(u.face))) / 30.0) + 2, 0, 4)]
-	var base := Atlas.foot(o.sheet, u.d.pre)
+	var tip := Views.tip(u.d.art, u.d.pre, o.view, o.turn)
+	var base: float = o.foot
 	var from := Vector3(u.pos.x + (-1.0 if o.left else 1.0) * float(tip[0]) * T * u.d.scale, o.y + maxf(0.1, (base - float(tip[1]) * u.d.scale) * T * 1.3) + (FLY if u.air else 0.0), u.pos.y + u.r * 0.3 + 0.1)
 	var t: RefCounted = world.unit(e.t)
 	var to := Vector3(e.to.x, ground.height_at(e.to) + 0.5 + (FLY if t != null and t.air else 0.0), e.to.y + 0.35)

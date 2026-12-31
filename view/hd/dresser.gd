@@ -24,6 +24,7 @@ var took := {} # ms a step
 
 var _crystal := ShaderMaterial.new()
 var _gas := ShaderMaterial.new()
+var _say := Callable()
 
 
 static func has(name: String) -> bool:
@@ -36,8 +37,10 @@ static func read(path: String) -> Dictionary:
 	return d
 
 
-func _init(m: Dictionary, name: String, old: Dictionary) -> void:
+## `say(what, share done)` is told how far it is, for a loading picture.
+func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> void:
 	map = m
+	_say = say
 	var plan := read(DIR + name + ".json")
 	theme = read(DIR + "themes/%s.json" % plan.theme)
 	for k: String in plan.get("edges", {}): # a map may bend the rules of its theme
@@ -69,7 +72,13 @@ static func _value(k: String, v: Variant) -> Variant:
 	return v
 
 
+func _tell(what: String, share: float) -> void:
+	if _say.is_valid():
+		_say.call(what, share)
+
+
 func _steps() -> void:
+	_tell("Land", 0.05)
 	var t := Time.get_ticks_msec()
 	ground = Ground.new(map, look)
 	solid = ground
@@ -83,10 +92,12 @@ func _steps() -> void:
 		over["rows"] = rows
 		solid = Ground.new(over, look)
 	t = _note("ground", t)
+	_tell("Ground", 0.35)
 	land = Land.new(ground, solid, look, theme)
 	land.build_hd()
 	node.add_child(land.node)
 	t = _note("land", t)
+	_tell("Cliffs", 0.65)
 	builder = Builder.new(land, theme, int(look.seed))
 	builder.listed(look.get("listed", []))
 	builder.edges()
@@ -112,6 +123,7 @@ func _steps() -> void:
 	builder.flush()
 	node.add_child(builder.node)
 	land.shine(builder.lamps, Air.REACH)
+	_tell("Scenery", 0.8)
 	air = Air.new(builder, look, map, theme)
 	node.add_child(air)
 	_resources()

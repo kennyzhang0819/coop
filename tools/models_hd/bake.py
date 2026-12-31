@@ -17,7 +17,9 @@ QUICK = False   # packs the patches loosely, for drafts
 
 
 def tris(g):
-    """Faces cut into triangles: (corners (t, 3), their uv or None, slot, face)."""
+    """Faces cut into triangles: (corners (t, 3), their uv or None, slot)."""
+    if hasattr(g, "T"):
+        return g.T, None, np.zeros(len(g.T), int)
     T, U, S = [], [], []
     for f, u, s in zip(g.f, g.uv, g.slot):
         if len(f) == 4:   # across the shorter diagonal
@@ -40,6 +42,10 @@ def face_normals(v, T):
 
 def corner_normals(v, T, degrees):
     """Normals a corner, from the faces round it that turn less than `degrees`, by their size and angle."""
+    if degrees >= 180:
+        n = face_normals(v, T)
+        out = np.stack([sum(np.bincount(T[:, k], n[:, a], len(v)) for k in range(3)) for a in range(3)], 1)
+        return norm(out)[T]
     big = face_normals(v, T)
     n = norm(big)
     lim = math.cos(math.radians(degrees))
@@ -96,6 +102,21 @@ def _islands(v, T, U, degrees=48):
             U[i] = [(float(v[c] @ a) + 1000 + 10 * seed, float(v[c] @ b)) for c in T[i]]
 
 
+def _atlas(v, T):
+    """Few large patches with little stretch, in cells."""
+    import xatlas
+    a = xatlas.Atlas()
+    a.add_mesh(v.astype(np.float32), T.astype(np.uint32), corner_normals(v, T, 180).reshape(-1, 3)[np.unique(T.ravel(), return_index=True)[1]].astype(np.float32) if len(np.unique(T)) == len(v) else None)
+    c = xatlas.ChartOptions()
+    c.max_iterations, c.normal_deviation_weight, c.max_cost = 4, 1.2, 4.0
+    a.generate(c)
+    _, F, uv = a[0]
+    U = uv[F].astype(float) * (a.width, a.height)
+    d1, d2 = U[:, 1] - U[:, 0], U[:, 2] - U[:, 0]
+    flat = np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum()
+    return U * math.sqrt(np.linalg.norm(face_normals(v, T), axis=1).sum() / max(flat, 1e-9))
+
+
 class Low:
     """The game mesh of all parts: corners' places, normals, uv."""
 
@@ -104,7 +125,10 @@ class Low:
         self.base = [p for p in parts if p.twin is None]
         for p in self.base:
             T, U, _ = tris(p.lo)
-            _islands(p.lo.v, T, U)
+            if p.atlas:
+                U = _atlas(p.lo.v, T)
+            else:
+                _islands(p.lo.v, T, U)
             p.T, p.U = T, np.array(U, float) * p.dens
         for p in parts:
             if p.twin is not None:
@@ -258,6 +282,7 @@ def bake(low, size, ground=True, rays=96, reach=0.45):
     m.P, m.N, m.q = (np.zeros((n, 3), np.float32) for _ in range(3))
     sign = np.zeros(n, np.float32)
     m.slot = np.zeros(n, np.int32)
+    m.F = np.zeros((n, 3), np.float32)      # which way the grain runs, 0 where the shape does not say
     miss = 0
     for k, p in enumerate(low.base):
         s = np.flatnonzero(m.part == k)
@@ -270,7 +295,7 @@ def bake(low, size, ground=True, rays=96, reach=0.45):
         sign[s] = p.sign[ti][:, 0]
         # against the high one
         HT, _, HS = tris(p.hi)
-        HN = corner_normals(p.hi.v, HT, 38)
+        HN = corner_normals(p.hi.v, HT, 180 if hasattr(p.hi, "T") else 38)
         sc = _scene(p.hi.v, HT)
         o = (P0[s] + N0[s] * p.reach).astype(np.float32)
         d = (-N0[s]).astype(np.float32)
@@ -284,6 +309,8 @@ def bake(low, size, ground=True, rays=96, reach=0.45):
         m.N[s] = np.where(ok[:, None], hn, N0[s])
         m.q[s] = np.where(ok[:, None], (p.hi.q[HT[i]] * hw).sum(1), 0)
         m.slot[s] = np.where(ok, HS[i], 0)
+        if hasattr(p.hi, "flow"):
+            m.F[s] = norm((p.hi.flow[HT[i]] * hw).sum(1))
         if (~ok).any():   # take what the nearest texel that hit has
             grid = np.zeros(size * size, bool)
             grid[m.at[s[ok]]] = True
