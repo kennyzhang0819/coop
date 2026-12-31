@@ -23,6 +23,7 @@ func data() -> void:
 	var styles: Array = Shots.WHO.values() + [Shots.SPIT, Shots.THORN, Shots.LIGHT, Shots.WHIRL]
 	ok(styles.all(func(s: Dictionary) -> bool: return "loose_" + s.loose in has and "hit_" + s.hit in has), "every shot has a way to leave and to hit")
 	ok(styles.all(func(s: Dictionary) -> bool: return s.body == "" or (s.body in FxHd.BODIES and Bodies.get_mesh(s.body).get_surface_count() > 0)), "and a body")
+	ok(FxHd.FILMS.size() <= 16, "the shader tells sixteen films apart")
 	ok(Shots.WHAT.values().all(func(k: String) -> bool: return Shots.WHO.has(k)), "every weapon named has a style")
 	for n: String in FxHd.FILMS:
 		var i := FxHd._picture(n)
@@ -32,7 +33,7 @@ func data() -> void:
 
 ## Who has three deaths dies the one that fits what killed him.
 func kinds() -> void:
-	super()
+	await super()
 	w.sees.fill(255)
 	for a: Array in [["howitzer", "blast"], ["sun_reed", "burn"], ["archer", "pierce"]]:
 		var u := put(a[0], 0, Vector2(-2.5, 0))
@@ -51,3 +52,23 @@ func kinds() -> void:
 			board.fx.show_all(w, 1.0, true, 0.05)
 		ok(t.hp <= 0.0 and how == a[1], "a Brute killed by %s dies of it (%s)" % [a[0], how])
 		clear()
+	for k: String in ["archer", "howitzer", "rhino", "thornblade", "brute"]: # what a body is made of comes off it
+		var t := put(k, 2, Vector2(2.5, 0))
+		tick(1)
+		for size in 3:
+			var was := put_in()
+			board.fx.splash(FxHd.stuff(t), board.fx.body_of(t), Vector3.RIGHT, size)
+			ok(put_in() > was, "%s, size %d" % [FxHd.stuff(t), size])
+		clear()
+	var light := put("archer", 2, Vector2(2.5, 0))
+	light.hp = 1.0
+	tick(1)
+	var from: Vector3 = board.units.by_id[light.id].n.position
+	var body: Node3D = board.units.by_id[light.id].n
+	var gun := put("howitzer", 0, Vector2(-2.5, 0))
+	tick(1)
+	w.fire(gun, 0, light)
+	tick(14)
+	await create_timer(0.7).timeout
+	ok(is_instance_valid(body) and body.position.distance_to(from) > 0.3, "a shell throws an Archer")
+	clear()

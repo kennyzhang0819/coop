@@ -13,7 +13,7 @@ varying flat vec4 tint;
 varying flat vec4 kind; // sheet, palette, seed, seconds old
 varying float p;
 
-const float UPRIGHT[13] = float[](0.0, 0.0, 0.80, 0.0, 0.0, 0.0, 0.74, 0.0, 0.0, 0.0, 0.20, 0.0, 0.0);
+const float UPRIGHT[16] = float[](0.0, 0.0, 0.80, 0.0, 0.0, 0.0, 0.74, 0.0, 0.0, 0.0, 0.20, 0.0, 0.0, 0.0, 0.0, 0.0);
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.x;
@@ -74,7 +74,7 @@ vec3 burn(float h, int pal) {
 
 void fragment() {
 	vec2 uv = UV;
-	if (kind.z > 0.5 && kind.x < 10.5 && (kind.x < 1.5 || kind.x > 2.5) && kind.x != 5.0) {
+	if (kind.z > 0.5 && (kind.x < 10.5 || kind.x > 12.5) && (kind.x < 1.5 || kind.x > 2.5) && kind.x != 5.0) {
 		uv.x = 1.0 - uv.x; // twice as many films
 	}
 	float f = p * 62.99;
@@ -103,12 +103,12 @@ void fragment() {
 			cover *= env;
 		}
 		c = mix(c, burn(h * 1.12, pal), own);
-		if (kind.x == 8.0 || kind.x > 10.5) { cover = own * tint.a; c *= 1.15; }
+		if (kind.x == 8.0 || (kind.x > 10.5 && kind.x < 13.5)) { cover = own * tint.a; c = burn(h * 1.12, pal) * 1.15; }
 	}
 	if (cover < 0.004) {
 		discard;
 	}
 	ALBEDO = c * cover;
-	ALPHA = cover * ((kind.x == 8.0 || kind.x > 10.5) ? 0.35 : 1.0);
+	ALPHA = cover * ((kind.x == 8.0 || (kind.x > 10.5 && kind.x < 13.5)) ? 0.35 : 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
 }
