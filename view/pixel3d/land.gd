@@ -5,6 +5,7 @@ const Ground := preload("res://view/ground.gd")
 const Cache := preload("res://view/cache3d.gd")
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Batch := preload("res://view/pixel3d/batch.gd")
+const Places := preload("res://view/pixel3d/places.gd")
 const Bake := preload("res://view/pixel3d/bake.gd")
 const S := 0.5 # metres of a block
 const CHUNK := 48 # blocks
@@ -44,8 +45,8 @@ const BIG := { # what stands in a map's scenery: [region, prop, how many, metres
 const MOVES := {"crane": 3.0, "wisp": 7.0, "brazier": 9.0, "torch": 9.0, "bubbles": 5.0, "banner": 6.0, "furnace": 2.0} # frames a second
 const SHINES := { # what gives light: height, colour, reach, strength
 	"furnace": [1.2, Color("ff8a30"), 9.0, 5.0], "slag": [0.6, Color("ff6a20"), 3.0, 1.3], "wisp": [0.6, Color("7fd8ff"), 4.4, 2.6], "brazier": [1.3, Color("ffa040"), 5.6, 3.6], "torch": [1.3, Color("ffa040"), 5.0, 3.0],
-	"hall": [1.0, Color("ffc870"), 6.0, 2.6], "greattree": [3.4, Color("ffc060"), 9.0, 4.0], "menhir": [1.0, Color("60c8ff"), 3.0, 1.4], "tomb": [0.8, Color("ff9a40"), 4.0, 1.8], "temple": [2.2, Color("ff9a40"), 8.0, 2.4], "tower": [3.0, Color("ffb050"), 4.0, 1.0], "lamp": [2.1, Color("ffb45a"), 5.4, 3.4]}
-const SMOKES := {"chimney": [0.0, 9.6, 2.6], "furnace": [0.9, 7.6, 1.4], "wreck": [-2.4, 2.8, 0.7]} # from where, how much
+	"hall": [1.0, Color("ffc870"), 6.0, 2.6], "greattree": [3.4, Color("ffc060"), 9.0, 4.0], "menhir": [1.0, Color("60c8ff"), 3.0, 1.4], "greatgate": [1.6, Color("ff9a40"), 10.0, 3.4], "dwelling": [1.0, Color("ff9a40"), 4.0, 1.4], "flood": [2.6, Color("ffe0a0"), 9.0, 3.0], "deadcar": [0.5, Color("ff6a20"), 3.0, 1.2], "boat": [0.9, Color("ffc060"), 4.0, 2.2], "pier": [1.6, Color("ffc060"), 5.5, 3.0], "dolmen": [0.6, Color("60c8ff"), 4.0, 1.8], "tomb": [0.8, Color("ff9a40"), 4.0, 1.8], "temple": [2.2, Color("ff9a40"), 8.0, 2.4], "tower": [3.0, Color("ffb050"), 4.0, 1.0], "lamp": [2.1, Color("ffb45a"), 5.4, 3.4]}
+const SMOKES := {"cooler": [0.0, 6.0, 2.8], "chimney": [0.0, 9.6, 2.6], "furnace": [0.9, 7.6, 1.4], "wreck": [-2.4, 2.8, 0.7]} # from where, how much
 
 const LEAFY := ["conifer", "tuft", "drytuft", "scrub", "reeds"] # sway in the wind
 
@@ -56,6 +57,9 @@ var tris := 0
 var props := 0
 var lamps: Array = [] # {p, c, r, e}: place, colour, reach, strength
 var moving: Array = [] # {f: frames, at, left, v, k}: drawn anew each frame by `draw`
+var covered := {} # cells one walks on behind something tall
+var marks: Array = [] # what lies on the ground, for bake.gd
+var missed: Array[String] = [] # of places.gd: what found no room
 var smokes: Array = [] # {p, n}: where smoke rises, how much
 
 var _look: Dictionary
@@ -111,17 +115,19 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Im
 	for i in map.get("tracks", []).size():
 		t[i] = float(map.tracks[i][0][1])
 	_face.set_shader_parameter("tracks", Vector4(t[0], t[1], t[2], t[3]))
-	node.add_child(Bake.new(_face, kept.meshes, Vector2(_w, _h) * S))
 	for m: ArrayMesh in kept.meshes:
 		var i := MeshInstance3D.new()
 		i.mesh = m
 		i.material_override = _face
 		node.add_child(i)
-	_below(look)
+	_below(look, name)
 	_rng.seed = int(look.seed) + 77
+	_places(Places.STAND.get(name, []))
 	_landmarks(BIG.get(name, []))
 	_rails(name)
-	_props(KINDS[name], map)
+	_props(KINDS[name], map, Places.ZONES.get(name, []))
+	_lie(Places.LIE.get(name, []), Places.SCATTER.get(name, []))
+	node.add_child(Bake.new(_face, kept.meshes, Vector2(_w, _h) * S, marks))
 	for key: Vector2i in _put:
 		for i: Node3D in Batch.nodes(_put[key].mesh(), self, false):
 			node.add_child(i)
@@ -324,10 +330,11 @@ func _chunk(cx: int, cy: int) -> ArrayMesh:
 	return m
 
 
-func _below(look: Dictionary) -> void:
+func _below(look: Dictionary, name: String) -> void:
 	var wet := look.has("water")
 	var m := _material("water")
 	m.set_shader_parameter("haze", 0.0 if wet else 1.0)
+	m.set_shader_parameter("lava", 1.0 if name == "foundry" else 0.0)
 	if _look.get("skin", "") == "nights": # black water
 		m.set_shader_parameter("tone", Vector3(0.42, 0.52, 0.55))
 		m.set_shader_parameter("glints", 0.88)
@@ -372,6 +379,9 @@ func _stand(kind: String, p: Vector2, y: float, frame := -1) -> void:
 		if not _put.has(key):
 			_put[key] = Batch.new(256)
 		_put[key].add(f, Vector3(p.x, y, p.y), turned, Color(0.03, 0.025, 0.05), 0.0, 1.0 if kind in LEAFY else 0.0, 0.0, 0.25, 0.0, 0.0)
+	var one: Array = frames[maxi(frame, 0)]
+	if one[3] > 40:
+		_cover(p, one[3], one[2] * T * 0.4)
 	if SHINES.has(kind):
 		var l: Array = SHINES[kind]
 		lamps.append({"p": Vector3(p.x + (0.35 if kind == "lamp" else 0.0), y + l[0], p.y + 0.5), "c": l[1], "r": l[2], "e": l[3]})
@@ -379,6 +389,85 @@ func _stand(kind: String, p: Vector2, y: float, frame := -1) -> void:
 		var m: Array = SMOKES[kind]
 		smokes.append({"p": Vector3(p.x + m[0] * (-1.0 if turned else 1.0), y + m[1] / 0.74, p.y), "n": m[2]})
 	props += 1
+
+
+## The cells one walks on behind something, so that who is there can be shown through it.
+func _cover(p: Vector2, texels: int, wide: float) -> void:
+	var far := (texels * T / 0.77 * 0.9 + height(p) - 0.4) / RISE
+	var x := p.x - wide
+	while x <= p.x + wide:
+		var d := 0.0
+		while d < far:
+			if ground.cell(floori(x), floori(p.y - d)) != 0:
+				covered[Vector2i(floori(x), floori(p.y - d))] = true
+			d += 0.5
+		x += 0.5
+
+
+## places.gd: each where it is told to stand, or as near to it as there is room beside where one walks.
+func _places(list: Array) -> void:
+	for q: Array in list:
+		var f: Array = Atlas.sheets["prop/" + q[0]][maxi(0, q[3])]
+		var half: float = f[2] * T * 0.5
+		var want := Vector2(q[1], q[2])
+		var best := Vector2.INF
+		var least := INF
+		for ring in 15:
+			for i in maxi(1, ring * 6):
+				var p := want + Vector2.from_angle(i * TAU / maxi(1, ring * 6)) * ring * 0.5
+				var ok := true
+				var dx := -half * 0.85
+				while ok and dx <= half * 0.85:
+					ok = ground.cell(floori(p.x + dx), floori(p.y)) == 0 and ground.cell(floori(p.x + dx), floori(p.y + 0.5)) == 0 and _taken.get(Vector2i(floori(p.x + dx), floori(p.y)), Vector3.ZERO) == Vector3.ZERO
+					if q.size() > 4: # over water or a drop
+						ok = ok and ground.sample(ground.rim, p + Vector2(dx, 0)) < -0.4
+					else:
+						ok = ok and absf(height(p + Vector2(dx, 0)) - height(p)) < 0.8
+					dx += 0.7
+				var cost := ring * 0.5 + (2.0 if ok and _hides(p, int(f[3] * 0.7), half * 0.5) else 0.0)
+				if ok and cost < least:
+					least = cost
+					best = p
+			if best != Vector2.INF and least <= ring * 0.5 + 0.5:
+				break
+		if best == Vector2.INF:
+			missed.append("%s %d,%d" % [q[0], q[1], q[2]])
+			continue
+		for ty in range(floori(best.y - 1.0), floori(best.y + 1.0)):
+			for tx in range(floori(best.x - half), ceili(best.x + half)):
+				_taken[Vector2i(tx, ty)] = Vector3(tx + 0.5, ty + 0.5, 1.0)
+		_stand(q[0], best, height(best) if q.size() < 5 else (float(_look.water) if _look.has("water") else 0.0) + float(q[4]), q[3])
+
+
+## Marks on the ground: first those of a place, then others all over the open land, never two alike beside each other.
+func _lie(list: Array, more: Array) -> void:
+	if list.is_empty() and more.is_empty():
+		return
+	var sheets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/pixel3d/marks.json"))
+	for q: Array in list:
+		marks.append({"f": sheets[q[0]][q[3]], "at": Vector2(q[1], q[2]), "turned": q.size() > 4, "k": q[0]})
+	if more.is_empty():
+		return
+	var bare: Array = _map.starts + _map.expands
+	for i in 2600:
+		var p := Vector2(_rng.randf() * ground.size.x, _rng.randf() * ground.size.y)
+		var kind: String = more[_rng.randi() % more.size()]
+		var some: Array = sheets[kind] if kind != "plates" else sheets[kind].slice(2) # those over fire are for places only
+		var f: Array = some[_rng.randi() % some.size()]
+		var half := Vector2(f[2] * T, f[3] * T / 0.743) * 0.5
+		if bare.any(func(q: Array) -> bool: return p.distance_to(Vector2(q[0], q[1])) < 9.0):
+			continue
+		if marks.any(func(o: Dictionary) -> bool: return p.distance_to(o.at) < (19.0 if o.k == kind else 8.0) + half.x * 0.5):
+			continue
+		var ok := true
+		for dy in 5:
+			for dx in 5:
+				var c := p + half * Vector2(dx - 2, dy - 2) / 2.0
+				ok = ok and ground.cell(floori(c.x), floori(c.y)) in [1, 2] and not _deck.has(Vector2i(c.floor())) and absf(height(c) - height(p)) < 0.1
+		for t: Array in _map.get("tracks", []):
+			ok = ok and absf(p.y - float(t[0][1])) > half.y + 2.0
+		if ok:
+			marks.append({"f": f, "at": p, "turned": _rng.randf() < 0.5, "k": kind})
 
 
 ## The big things of each region: as far north as they may stand without hiding anybody, for from there one sees them.
@@ -451,7 +540,7 @@ func draw(b: RefCounted, at: Vector2, far: float, now: float) -> void:
 		b.add(f, p, m.left, Color(0.03, 0.025, 0.05), 0.0 if not m.drifts else -8.0, 0.0, 0.0, 0.25, 0.0, 0.0)
 
 
-func _props(kinds: Dictionary, map: Dictionary) -> void:
+func _props(kinds: Dictionary, map: Dictionary, zones: Array) -> void:
 	var g := ground
 	var rng := _rng
 	var bare: Array = map.starts + map.expands
@@ -471,7 +560,11 @@ func _props(kinds: Dictionary, map: Dictionary) -> void:
 				if _deck.has(Vector2i(x, y)) or bare.any(func(q: Array) -> bool: return p.distance_to(Vector2(q[0], q[1])) < 7.0):
 					continue
 				var lush := smoothstep(-0.2, 0.4, g._noise.get_noise_2d(p.x * 1.1 + 70.0, p.y * 1.1)) * 6.0
-				for q: Array in kinds.small:
+				var small: Array = kinds.small
+				if not zones.is_empty(): # every part of the map has its own, in clumps with nothing between them
+					small = zones[clampi(int((g._noise.get_noise_2d(p.x * 0.45 + 510.0, p.y * 0.45) * 1.3 + 0.5) * zones.size()), 0, zones.size() - 1)]
+					lush = smoothstep(0.02, 0.42, g._noise.get_noise_2d(p.x * 1.6 + 70.0, p.y * 1.6)) * 9.0
+				for q: Array in small:
 					if rng.randf() < float(q[1]) * lush and c != 3:
 						stand.call(q[0], p, g.height_at(p))
 				continue
