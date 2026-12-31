@@ -488,8 +488,8 @@
  "marksman": {
   "faction": "humans",
   "height": 1.39,
-  "wide": 1.53,
-  "tris": 1794,
+  "wide": 1.44,
+  "tris": 1786,
   "stride": 1.361,
   "clips": {
    "idle": {

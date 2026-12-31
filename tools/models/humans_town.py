@@ -473,7 +473,7 @@ def drill_yard():
 def vault():
     m = Model("vault", "humans")
     m.bone("house", (0, 0, 0))
-    m.bone("door", (0, -0.98, 1.08), "house")
+    m.bone("door", (0, -0.8, 0.98), "house")
     m.bone("core", (0, 0.3, 2.6), "house")
     m.bone("star", (0, 0.3, 3.86), "house")
     z = base(m, 3)
@@ -519,7 +519,8 @@ def vault():
 
     def idle(t):
         a = curve(t, (0.1, 0), (0.3, 1), (0.6, 1), (0.8, 0))
-        return {"door": (0, 90 * a, 0), "core": dict(r=(0, 0, 40 * wave(t)), p=(0, 0, 0.03 * wave(t, 2)), s=1 + 0.05 * wave(t, 3)), "star": dict(s=1 + 0.12 * wave(t, 2))}
+        turn = Matrix.Rotation(math.radians(90 * a), 3, Vector((0, -math.cos(math.radians(30)), 0.5))).to_euler()   # about its own leaning axle
+        return {"door": tuple(math.degrees(x) for x in turn), "core": dict(r=(0, 0, 40 * wave(t)), p=(0, 0, 0.03 * wave(t, 2)), s=1 + 0.05 * wave(t, 3)), "star": dict(s=1 + 0.12 * wave(t, 2))}
     m.clip("idle", 5.0, idle, True)
     ruin(m, "house", ("door",), 2.1)
     m.build()

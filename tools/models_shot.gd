@@ -206,6 +206,8 @@ func _beside(names: PackedStringArray) -> Image:
 func _play(names: PackedStringArray, clip: String) -> Image:
 	var rows: Array = []
 	for n in names:
+		if not index[n].clips.has(clip):
+			continue
 		var m := _put(n)
 		var row: Array = []
 		var tall: float = maxf(index[n].height, index[n].wide) * 1.35

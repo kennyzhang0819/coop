@@ -320,7 +320,7 @@ def marksman():
     m.add(slab([(-0.05, 0.78), (0.05, 0.78), (0.075, 0.44), (-0.075, 0.44)], 0.03, bevel=0, plane="xz").rot("z", 90).rot("y", 21).move(-0.03, 0, -0.03).team(), bone="back")
     m.add(tube([(-0.03, 0, 0.7), (0, 0, 0.84)], [(0.24, 0.23), (0.15, 0.14)], 9, "cloth_dark", smooth=25).bevel(0.012, 40).set(lift=0.12), bone="chest")
     m.add(both(hull([(0.05, 0.16, 0.84), (-0.1, 0.17, 0.84), (0.04, 0.29, 0.75), (-0.08, 0.3, 0.75), (-0.02, 0.24, 0.87)], bevel=0.012).team()), bone="chest")
-    attack = _archery(a, _bow(1.55, PINK, RED, "mech_dark", thick=0.055), _shaft(PINK, RED, 0.95))
+    attack = _archery(a, _bow(1.38, PINK, RED, "mech_dark", thick=0.055), _shaft(PINK, RED, 0.85))
     a.clips((1.07, attack))
 
 
