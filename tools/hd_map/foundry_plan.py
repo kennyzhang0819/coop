@@ -33,9 +33,8 @@ put("halls/shed_a", 80.4, 146.6, 90, 0.8)
 put("halls/silos", 60.6, 143.2, 90, 0.85)
 put("lots/pipe_rack", 77.0, 148.6)
 put("lots/rack_end", 71.0, 148.9, 180)
-put("hot", 79.6, 139.2)
+put("steel/pour_stand", 80.2, 140.0)
 put("lots/flat_slabs", 62.0, 136.6, 4)
-put("goods", 81.0, 136.2)
 put("lots/floodlight", 58.8, 134.8)
 put("lots/floodlight", 82.2, 134.8)
 put("lots/coal", 60.0, 149.4)
@@ -45,7 +44,7 @@ spots += [["dark", 70, 141, 11], ["floor", 70, 135.5, 6], ["junk", 80, 141, 5], 
 # --- the yard of cranes
 put("halls/gantry", 114.2, 116.4, 0, 0.74)
 put("halls/gantry", 125.9, 116.4, 0, 0.74)
-for x, y, g, t in ((111.2, 117.9, "row", 0), (117.4, 113.4, "stacked", 0), (121.2, 117.7, "row", 2), (129.6, 114.6, "stacked", 90), (112.0, 114.0, "goods", 0), (123.4, 113.8, "goods", 180)):
+for x, y, g, t in ((111.2, 117.9, "row", 0), (117.4, 113.4, "stacked", 0), (121.2, 117.7, "row", 2), (129.0, 113.8, "stacked", 90), (112.0, 114.0, "goods", 0), (123.4, 113.8, "goods", 180)):
     put(g, x, y, t)
 put("lots/flat_slabs", 126.6, 119.2, -2)
 put("lots/floodlight", 109.0, 119.9)
@@ -101,19 +100,27 @@ for n, x, y, t in (("works/tank", 83.7, 38.4, 0), ("halls/silos", 84.3, 14.8, 90
 # --- the chasm: pipes across it, slag in it, what stands on its floor
 for x in (18.0, 108.5, 130.5, 163.5):
     for y in (92.8, 104.6):
-        put("walls2/main_pipe", x, y, 90, h=-1.9)
-put("walls2/main_pipe", 48.6, 92.8, 90, h=-1.9)
-put("walls2/main_pipe", 48.6, 101.0, 90, 0.94, h=-1.9)
+        put("halls/main_pipe", x, y, 90, h=-1.9)
+put("halls/main_pipe", 48.6, 92.8, 90, h=-1.9)
+put("halls/main_pipe", 48.6, 101.0, 90, 0.94, h=-1.9)
 for x, y, k in ((8, 99, .7), (21, 101, .8), (45, 95, .8), (58, 97, 1.0), (70, 95, .9), (79, 100, .8), (104, 99, .9), (116, 101, 1.0), (124, 95, .8), (138, 99, 1.0), (146, 94, .7), (162, 99, .9), (172, 97, .7), (92, 156, .8), (112, 157, .9), (134, 157, .7), (156, 158, .8)):
     slag.append([x, y, r.uniform(5.5, 8), k * 0.8])
 for x, y, s in ((55, 100, 1.0), (77, 92, .9), (113, 94, 1.0), (121, 104, .9), (143, 103, 1.0), (169, 103, .9), (6, 93, .9), (100, 155, .9), (146, 157, 1.0)):
-    put("works/chimney", x, y, size=s, h=-11.5)
+    put("works/chimney", x, 101 if x == 113 else y, size=s, h=-11.5)  # off the light railway
 for x, y, s in ((63, 90.6, 0.9), (135, 91, 1.0), (103, 105.6, .9), (125, 99, .8)):
     put("works/tank", x, y, size=s, h=-6.4)
-pillars = [[66.5, 98.5, -10.8, 1.5], [116.5, 90.6, -11, 1.4], [128, 106, -11, 1.5], [142, 91.0, -11, 1.5], [12, 106, -11, 1.5], [168, 90.5, -11, 1.5], [96.5, 151.5, -10.5, 1.4], [120, 154.5, -11, 1.5], [88, 152, -11, 1.5]]
-put("works/wagon", 66.6, 98.3, 25, h=-2.75, tip=[-8, -14])
-put("works/crane", 142.1, 91.0, 200, 0.8, h=-2.8)
+pillars = [[66.5, 100.2, -10.8, 1.5], [116.5, 90.6, -11, 1.4], [128, 106, -11, 1.5], [142, 90.2, -11, 1.5], [12, 106, -11, 1.5], [168, 90.5, -11, 1.5], [96.5, 151.5, -10.5, 1.4], [120, 154.5, -11, 1.5], [88, 152, -11, 1.5]]
+put("works/wagon", 66.6, 100.0, 25, h=-2.75, tip=[-8, -14])
+put("works/crane", 142.1, 90.2, 200, 0.8, h=-2.8)
 put("lots/tanker", 128.0, 106.0, -30, h=-2.7, tip=[24, 0])
+
+# --- what moves: slag carts on a light railway through the chasm, automata in the works
+runs = []
+for i in range(-5, 50):
+    put("lots/trestle", i * 4 + 2, 95.3, h=-3.9)
+runs.append({"pieces": ["lots/cart"] * 4, "gap": 2.15, "from": [-20, 95.3, -3.9], "to": [198, 95.3, -3.9], "speed": 1.7, "trains": 5, "light": "ff7a2c"})
+runs.append({"pieces": ["lots/stoker"], "from": [64.8, 135.3, 0.05], "to": [77.0, 135.3, 0.05], "speed": 1.3, "back": True})
+runs.append({"pieces": ["lots/stoker"], "from": [110.4, 119.5, 0.05], "to": [119.0, 119.5, 0.05], "speed": 1.2, "back": True})
 
 # --- trains standing beyond the ends of the tracks
 for z in (78.5, 127.5):
@@ -158,8 +165,8 @@ plan = {
         {"box": [124, 129, 176, 160], "modules": ["walls/wall_arches", "walls2/wall_broken", "walls/wall_plain", "walls2/wall_ladder", "walls/wall_panels", "walls2/wall_boiler", "walls/wall_fan"]}],
     "flats": [[94, 134, 112, 147], [119.5, 7, 171, 20], [80, 7, 87, 43], [-20, 76, 7, 81], [170, 76, 200, 81], [-20, 125, 6, 130], [170, 125, 200, 130]],
     "bridges": [
-        {"box": [26, 88, 14, 22], "deck": "walls2/road", "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
-        {"box": [84, 88, 15, 22], "deck": "walls2/road", "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
+        {"box": [26, 88, 14, 22], "deck": ["walls2/road_plain", "walls2/road_patched", "walls2/road_plain", "walls2/road_torn"], "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
+        {"box": [84, 88, 15, 22], "deck": ["walls2/road_plain", "walls2/road_patched", "walls2/road_plain", "walls2/road_torn"], "length": 4.0, "wide": 14.5, "pier": "walls2/road_pier", "every": 2, "along": "y"},
         {"box": [150, 88, 6, 22], "deck": "walls2/walk", "length": 3.0, "wide": 6.0, "pier": "works/pier", "every": 2, "along": "y"}],
     "spots": spots, "listed": listed,
     "scatter": [
@@ -168,7 +175,7 @@ plan = {
         {"box": [119, 8, 171, 20], "groups": ["goods", "scrapyard", "stacked", "power"], "many": 10},
         {"box": [0, -4, 176, 7], "pieces": ["yard/barrels", "yard/crates", "lots/transformer", "yard/heap_a", "lots/coal"], "many": 40, "size": [0.8, 1.0], "turn": 0},
         {"box": [54, 58, 70, 70], "pieces": ["yard/heap_a", "yard/girders", "rocks/boulder_c", "yard/barrels"], "many": 9, "size": [0.5, 0.8], "turn": 0}],
-    "pillars": pillars, "slag": slag, "lights": lights, "wires": wires,
+    "pillars": pillars, "slag": slag, "lights": lights, "wires": wires, "runs": runs,
     "decals": [[*d[:3], round(d[3], 2), round(d[4], 2), round(d[5])] for d in decals],
 }
 out = ["{"]

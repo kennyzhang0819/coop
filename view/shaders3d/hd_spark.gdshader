@@ -3,6 +3,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 #include "fog.gdshaderinc"
 
 // sparks that fly up in bursts and fall. INSTANCE_CUSTOM: own number, seconds from burst to burst, how high, how wide
+uniform float gain = 1.0;
 varying vec3 at;
 varying float heat;
 
@@ -25,5 +26,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = fogged(vec3(3.2, 1.3, 0.35), at.xz) * heat * smoothstep(0.5, 0.1, abs(UV.x - 0.5));
+	ALBEDO = fogged(vec3(3.2, 1.3, 0.35), at.xz) * heat * gain * smoothstep(0.5, 0.1, abs(UV.x - 0.5));
 }
