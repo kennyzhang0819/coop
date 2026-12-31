@@ -56,6 +56,11 @@ class Part:
         self.reach = 0.035         # how far off the low mesh the high one may lie
         self.shade = 1.0           # tone of the whole part
         self.alone = False         # baked as if nothing were round it: for what slides out of something
+        self.atlas = False         # let xatlas cut and flatten it: for clay
+        self.use = 1.0             # how much it is worn: a number, or f(points) -> 0 to 1 and more (hands, soles, a rim)
+        self.through = 0.0         # how much light comes through: leaves, ears, membranes
+        self.grain = 0             # along which q hair and fibres run, where the shape has no flow of its own
+        self.leaf = None
         self.ghost = False         # throws no baked shade on others: for what does not stay where it is
 
     def copy(self):
@@ -65,6 +70,8 @@ class Part:
         return p
 
     def _each(self, fn):
+        if hasattr(self.hi, "flow"):
+            self.hi.flow = norm(fn(self.hi.v + self.hi.flow * 1e-3) - fn(self.hi.v))
         self.lo.v, self.hi.v = fn(self.lo.v), fn(self.hi.v)
         return self
 
