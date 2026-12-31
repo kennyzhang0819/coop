@@ -57,7 +57,7 @@ func _init() -> void:
 					var q := Vector2i(floori(at.x), floori(at.z - (at.y - h * 2.0) / 1.48))
 					if at.y > h * 2.0 and g.cell(q.x, q.y) == h + 1:
 						behind[q] = true
-		if behind.size() > 14:
+		if behind.size() > 5:
 			hides["%s at %.1f, %.1f" % [p.piece, p.at.origin.x, p.at.origin.z]] = behind.size()
 	ok(over.is_empty(), "nothing large stands on a cell one walks on: %d %s" % [over.size(), over.keys().slice(0, 30)])
 	ok(hides.size() <= 4, "what is listed hides little: %s" % [hides])
