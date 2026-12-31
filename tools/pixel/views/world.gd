@@ -14,16 +14,17 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(opt.out)
 	var kinds: PackedStringArray = opt.kinds.split(",")
 	RenderingServer.render_loop_enabled = false
-	var board: Node = load("res://scenes/pixel3d.tscn").instantiate()
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.pixel = true
 	root.add_child(board)
 	await process_frame
-	board._help.visible = false
 	board.set_process(false)
-	board.clock.take(null)
-	board.cam_a.set_process(false)
+	board.cam.set_process(false)
+	board.play.show_all(false)
+	board.cam.nearest()
 	board.reveal = true
 	var w: RefCounted = board.world
-	var mid := Vector2(board.Stress.SPOTS[board.name_of])
+	var mid: Vector2 = board.Stress.SPOTS.get(board.name_of, Vector2(w.map.starts[0][0], w.map.starts[0][1]))
 	if opt.has("at"):
 		mid = Vector2(float(opt.at.get_slice(",", 0)), float(opt.at.get_slice(",", 1)))
 	for u: RefCounted in w.units: # nobody else in the picture
@@ -62,10 +63,8 @@ func _init() -> void:
 			for i in many:
 				us.append(put.call(kinds[i], i % 2 * 2, mid + Vector2(i % 5 - 2, i / 5 - 1) * 2.6))
 	RenderingServer.render_loop_enabled = true
-	board.cam_a.set_zoom(float(opt.zoom))
-	board.cam_a.dist = board.cam_a.want
+	board.cam.set_zoom(float(opt.zoom))
 	board.cam.look_at_place(mid)
-	board._angle()
 	board._fog_at = 1.0
 	for m: ShaderMaterial in board.fogged:
 		m.set_shader_parameter("fog_mix", 1.0)
@@ -87,14 +86,15 @@ func _init() -> void:
 					for side in [0, 2]:
 						w.command(side, {"c": "order", "units": us.filter(func(u: RefCounted) -> bool: return u.owner == side).map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": mid + Vector2(0, -9 if side == 0 else 9)}})
 			"fall":
-				if t == 10:
+				if t == 8:
 					for u in us:
 						w.hurt(u, 99999.0)
 		if opt.scene != "all":
 			w.step()
-			board.sprites.hear(w)
+			board._heard()
 		board.look_now()
-		board.draw(1.0, 0.05)
+		board.units.show_all(w, 1.0, true, 0.05)
+		board.fx.show_all(w, 1.0, true, 0.05)
 		if t % int(opt.get("every", "2")) == 0 and (opt.scene != "all" or t > ticks - 3):
 			for i in (3 if t < 2 else 1):
 				await process_frame

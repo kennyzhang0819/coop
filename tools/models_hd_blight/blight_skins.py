@@ -34,7 +34,7 @@ def near_line(P, pts):
     return best
 
 
-def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0):
+def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=(), size=1.0, under=None, team=None, rot=1.0, veins=1.0):
     """Skin gone bad: big calm patches of green, paler where it is stretched, veins only round the growth.
     wounds: raw places; sick: where the violet spreads from; seams: lines sewn up; under: (low, high) z between which it darkens downward."""
     def skin(c):
@@ -63,8 +63,8 @@ def hide(base=HIDE, dark=HIDE_DARK, pale=HIDE_PALE, wounds=(), sick=(), seams=()
             d["col"] = mix(d["col"], _tile(c, BRUISE) * (0.75 + 0.5 * mid)[:, None], step(0.02, 0.6, s) * 0.9)
             v = 1 - np.abs(2 * noise(P, 0.13 * size, 3, 29) - 1)
             vein = step(0.90, 0.985, v) * step(0.0, 0.35, s)
-            d["h"] += 0.005 * size * vein
-            d["col"] = mix(d["col"], _tile(c, "#6f45a8"), vein * 0.6)
+            d["h"] += 0.005 * size * vein * veins
+            d["col"] = mix(d["col"], _tile(c, "#6f45a8"), vein * 0.6 * veins)
         if wounds:
             w = blobs(P, wounds, 0.9, 9)
             k = step(0.35, 0.5, w)

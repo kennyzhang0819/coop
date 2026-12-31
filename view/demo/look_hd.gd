@@ -1,6 +1,7 @@
 extends "res://view/demo/look_plain.gd"
 ## Baked models on dressed land. Land and light: view/hd/dresser.gd, where data/land/<map>.json is. Units: art3d/units_hd/.
 
+const FxHd := preload("res://view/fx_hd.gd")
 const Hd := preload("res://view/hd.gd")
 const Kit := preload("res://view/hd/kit.gd")
 const Roster := preload("res://view/demo/roster.gd")
@@ -81,6 +82,10 @@ func _borrow_land() -> void:
 func reset() -> void:
 	super()
 	units.dresser = _dress # its ore and vents
+
+
+func _effects() -> GDScript:
+	return Fx if smooth else FxHd
 
 
 func wake(on: bool) -> void:

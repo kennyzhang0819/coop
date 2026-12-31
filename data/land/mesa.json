@@ -1,6 +1,5 @@
 {
  "theme": "mesa",
- "dresser": "res://view/hd_mesa/dresser.gd",
  "light": {"seed": 15, "units": 1.0, "exposure": 1.0, "void": "2a1712", "deep": -11.0, "tall": 2.7, "wall": "beds", "sun": "ffdcb0", "sun_power": 3.3, "sun_way": [-0.78, 0.76, 0.42], "fill": "7f9ae8", "fill_power": 0.5, "sky": "8ea6e0", "bounce": "8c6a52", "ambient_power": 1.15, "calm": 0.58},
  "rugged": [
   "the hanging tombs",

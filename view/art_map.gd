@@ -25,8 +25,13 @@ var map := {}
 var look := {}
 var ground: Ground
 var dress: Dresser
+<<<<<<< HEAD
 var land: RefCounted
 var builder: RefCounted
+=======
+var land: Dresser.Land
+var builder: Dresser.Builder
+>>>>>>> origin/claude/demo
 var air: Node3D
 var name_of := "yard"
 var cam := Cam.new()

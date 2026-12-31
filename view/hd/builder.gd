@@ -454,6 +454,9 @@ func _stand(q: Dictionary, at: Transform3D) -> void:
 		lamps.append(here * _v3(acts.lamp))
 	if acts.has("turns"): # {piece, at, axis, speed}
 		moving.append({"piece": acts.turns.piece, "at": here * Transform3D(Basis(), _v3(acts.turns.at)), "axis": _v3(acts.turns.get("axis", [0, 1, 0])), "speed": float(acts.turns.get("speed", 2.4)), "swing": float(acts.turns.get("swing", 0.0))})
+	if acts.has("slides"): # {parts: [[piece, place], ...], way: [x, y, z] in metres either side, speed}
+		for s: Array in acts.slides.parts:
+			moving.append({"piece": s[0], "at": here * Transform3D(Basis(), _v3(s[1])), "axis": here.basis * _v3(acts.slides.way), "speed": float(acts.slides.get("speed", 0.2)), "slide": true, "swing": 0.0, "phase": at.origin.x})
 	if acts.has("smoke"): # [x, up, z, size(, colour, rise)]
 		var s: Array = acts.smoke
 		smokes.append([here * Vector3(s[0], s[1], s[2]), float(s[3]) * here.basis.get_scale().x] + s.slice(4))
@@ -617,6 +620,18 @@ func _by_rails(p: Vector2) -> bool:
 	return _land.look.get("rails", []).any(func(z: float) -> bool: return absf(p.y - z) < 1.8)
 
 
+## Tracks of wheels where people go, turned the way they go.
+func treads() -> void:
+	for path: PackedVector2Array in _land.trails:
+		var i := 6
+		while i < path.size() - 6:
+			var way := path[mini(i + 2, path.size() - 1)] - path[maxi(i - 2, 0)]
+			var p := path[i] + way.orthogonal().normalized() * _rng.randf_range(-0.9, 0.9)
+			if _rng.randf() < 0.62 and _land.ground.cell(floori(p.x), floori(p.y)) != 0 and not _by_rails(p):
+				decal(4, p, Vector2(1.05, 2.3), -way.angle() + PI / 2.0 + _rng.randf_range(-0.09, 0.09), _rng.randf_range(0.35, 0.85))
+			i += 3 + _rng.randi() % 4
+
+
 ## Cracks, stains and stones where nothing else is told.
 func litter() -> void:
 	var g := _land.real
@@ -640,7 +655,7 @@ func litter() -> void:
 					put(grown[_rng.randi() % grown.size()], Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.55, 1.0)), Vector3(q.x, g.height_at(q), q.y)), Color(1, 1, 1, 0.0).darkened(_rng.randf() * 0.2))
 			if not free:
 				if roll < (0.10 if Kit.smooth else 0.22):
-					decal(12, p, Vector2.ONE * _rng.randf_range(0.5, 1.0), turn, 0.9)
+					decal(12, p, Vector2.ONE * _rng.randf_range(0.5, 1.0), turn, 0.6)
 				elif roll < 0.4 and not Kit.smooth:
 					decal(10 + _rng.randi() % 2, p, Vector2.ONE * _rng.randf_range(0.8, 1.6), turn, 0.45)
 				continue
@@ -651,7 +666,7 @@ func litter() -> void:
 			elif roll < 0.040:
 				decal(2 + _rng.randi() % 2, p, Vector2(_rng.randf_range(0.8, 2.2), _rng.randf_range(0.8, 1.6)), turn, 0.6)
 			elif roll < 0.058:
-				decal(12, p, Vector2.ONE * _rng.randf_range(0.4, 0.8), turn, 0.8)
+				decal(12, p, Vector2.ONE * _rng.randf_range(0.4, 0.8), turn, 0.5)
 			elif roll < 0.075:
 				decal(10 + _rng.randi() % 2, p, Vector2.ONE * _rng.randf_range(1.2, 2.4), turn, 0.45)
 			elif roll < 0.080 and c == 2:

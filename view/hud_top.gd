@@ -37,7 +37,7 @@ func _stock(u: float) -> void:
 		wide += hud.px(q[4])
 	var h: float = hud.px(30)
 	var box := Rect2(hud.view.x - wide - hud.px(18), 0, wide + hud.px(18), h + hud.px(4))
-	draw_texture_rect(Kit.stone(int(u) + 1), box, true)
+	draw_texture_rect(Kit.stone(Kit.grain(u)), box, true)
 	draw_rect(Rect2(box.position, Vector2(u, box.size.y)), Kit.INK)
 	draw_rect(Rect2(box.position.x + u, 0, u * 2, box.size.y), Kit.BRASS)
 	draw_rect(Rect2(box.position.x, box.end.y - u, box.size.x, u), Kit.INK)

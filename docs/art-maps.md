@@ -28,6 +28,8 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `ground` | a tile for each role: `earth` (under all), `loose` (gravel, at cliffs and rails), `crust`, `dark`, `rock` (heaped rock), `floor` (lies in whole plates of 1.5 m whose last ones are broken), `paving`, `junk` |
 | `lay` | `low` and `high`: role -> [from, to, amount, always] of a slow noise from -1 to 1. `ramp`, `pad` (round halls): a role. `edge`, `ways`: [role, amount] on high ground. `foot`: loose at the foot of cliffs |
 | `ground_look` | shader values: `lamp_col`, `wet` (0 to 1, puddles), `puddle`, `plate` |
+| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the moor) |
+| `overhead` | pieces one walks under, from 1.6 m up |
 | `edges.upper` | the cliff between high and low. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light). `style` `cliffs`: `pieces` [[name, its height], ...], scaled to the cliff's height; `size` across, `depth`, `step` metres apart |
 | `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
 | `edges.rock` | rock that rises: `pieces`, `upper` (second tier), `stones`, `spires` (what stands up: spires, trees) with `spires_many` (chance a cell), `stones_many` |
@@ -68,13 +70,32 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 - Bright, saturated and glowing things belong where nobody walks. The ground's numbers: docs/art-units.md; `tools/hd_measure.py` measures.
 - A whole map builds in 6 to 10 s.
 
+# Foundry
+
+`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry).
+
+| Place | What tells it apart |
+| --- | --- |
+| steelworks | casting hall with half a roof over channels of iron, a crane that runs, furnace and stoves behind |
+| crane yard | two running gantries over containers |
+| the stack | one great chimney between the starts |
+| the furnaces (north east plateau) | walls with slag running down them |
+| the chasm | pipes across it, chimneys, furnace mouths and slag in the mist; two road bridges and a catwalk |
+| slag heap, wreck, north works | glowing cracks; a derailed train; halls, tanks and pipes along the edge |
+
+Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
+
+What still gives it away, worst first: large roofs and pipes are plain near by; the slag heap is a pile of boxes; rock has only five kinds of cliff; crumbled spots in the earth repeat every 6 m; nothing sparks, drips or pours.
+
+With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 120 MB of textures. Never measured on a real graphics card.
+
 # The test piece: how near can scripts get?
 
 An experiment: how near to the maps of StarCraft II can scripts get? One piece of 56 x 40 cells, a foundry by a railway: a base on high ground with ore and vents, a ramp, low ground, a chasm with a bridge. Nothing of the three maps is touched.
 
 `godot --path . res://scenes/art_map.tscn -- map=yard`: arrows or a middle drag pan, the wheel zooms, F5 shows the cost, **F6 changes the look** (`-- look=smooth` or `look=detailed`). `-- plain=1` draws the same cells with the land the other maps have, `-- crowd=200` adds an army.
 
-Pictures in [images/art-maps](images/art-maps): `three-*` first (today's land, smooth, detailed, on the same cells), then `smooth-*` and `detailed-*`; `progress` and `round-*` show the way there.
+Pictures in [images/art-maps](images/art-maps): `three-*` first (today's land, smooth, detailed, on the same cells), then `smooth-*` and `detailed-*`; `progress` shows the way there.
 
 ## Two looks on one land
 
@@ -189,11 +210,12 @@ How long: a look file, a tint or a light is **minutes**. A prop is minutes too. 
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
 
+<<<<<<< HEAD
 # The mesa
 
 `godot --path . -- map=mesa hd=1`. A desert canyon in late sun: beds of sandstone, an old temple whose bell still hangs in its gate, a dry river, the edge of the land. Pictures: [images/art-maps/mesa](images/art-maps/mesa). Check: `tests/mesa_check.gd`.
 
-It speaks the language above (plan, spots, listed, decals, flats) but has a dresser of its own: `"dresser"` in `data/land/mesa.json` names `view/hd_mesa/dresser.gd`, which extends the general one, so who shows a land need not know. What it does differently, and what others could take:
+It speaks the language above (plan, spots, listed, decals, flats) but has a dresser of its own: `"dresser"` in `data/land/themes/mesa.json` names `view/hd_mesa/dresser.gd`, which extends the general one, so who shows a land need not know. What it does differently, and what others could take:
 
 | | |
 | --- | --- |
@@ -220,3 +242,43 @@ Keys of its plan beyond the general ones: `strokes` ([skin, half its width, poin
 | 4 | a hall in shards; ledges behind their backing; stones like snails | thinned less far; ledges have a massive bed for a cap |
 | 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
 | 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
+=======
+## The moor
+
+`godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
+
+Its plan and theme are read like any map's. The theme names a `dresser` of its own, `view/hd_moor/moor.gd`, which extends `view/hd/dresser.gd`: the kit's rules had no word for mirrored water, soft growth, drowned wood or peat. Whoever opens a map says `Dresser.of(...)`, which picks the right one.
+
+| In `tools/hd_map/moor/` | Writes to `art3d/hd/moor/` | What |
+| --- | --- | --- |
+| `ground.py` | `ground_*`, `clouds` | peat, grass, heath, mud, pebbles, rock, flags, litter; soft noise for clouds and mist |
+| `decals.py` | `decals` | 16 marks: puddles, ruts, leaves, stones, flags, moss, peat cuttings, roots, bones, a carved ring, a hut's foundation |
+| `sculpt.py` | | parts melted into one, weathered, baked onto a light mesh with moss, lichen and wet streaks |
+| `stones.py` | `rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
+| `ruins.py` | `walls`, `abbey` | masonry, quays, graves; nave, gable, gate, columns |
+| `trees.py`, `plants.py` | `trees`, `leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
+| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+
+About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
+
+What its plan (`data/land/moor.json`) has besides the usual: `spots` name the moor's own tiles (`peat`, `mud` ...), `decals` go by name (`DECALS` in `view/hd_moor/builder.gd`), `paths` are worn, `built` are boxes where edges are masonry instead of slate, `held` [x, y, radius] is kept clear of growth, `wisps` [x, y, how many, how far apart], `crows` [x, y, how many].
+
+By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
+
+- **Reflections are real pieces**: what stands by water is drawn once more upside down under it (`moor_mirror.gdshader`), seen through the surface. No second picture of the scene, no screen read.
+- The ground's stretches of straw and rust and the drifting shadows of clouds come from one soft texture.
+- `overhead` in the theme lists what one may walk under: branches, from 1.6 m up.
+
+Checks: `tests/art_map_check.gd -- map=moor`, and `tests/moor_check.gd` for what only it has.
+
+Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.20 to 0.60, middle 0.29 to 0.38 (wanted 0.18 to 0.45, about 0.3); spread 0.026 at most (0.03); saturation 0.47 at most (0.45). Flagstones and stones are what goes over on value. At the game's distance some 110 to 310 draws and 90 to 580 thousand triangles, shadows included. Built in 6 to 7 s headless. **No graphics card has drawn it yet**, so no frame time is known.
+
+What still gives it away, worst first:
+
+1. Cliffs that face east or west are narrow dark bands: slabs and fallen stone help, but there is little face to see from this camera.
+2. Between the sights the fields are flat: huts, peat cuttings and flags are painted on, and the same few pictures (16 on the sheet) come back.
+3. Column and wall tops are plain squares; blocks are all worn alike.
+4. The grass tile shows its tufts as a pattern on large dry stretches.
+5. Little moves on land: growth sways, clouds drift, crows circle. No falling leaves, no smoke from braziers.
+6. Plain models beside it are another style.
+>>>>>>> origin/claude/demo

@@ -15,8 +15,10 @@ const Loading := preload("res://view/loading3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Fx := preload("res://view/fx3d.gd")
+const FxHd := preload("res://view/fx_hd.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
+const Pixel := preload("res://view/pixel3d/style.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
@@ -27,8 +29,8 @@ var world: World
 var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
+var units: Node3D # units3d.gd, or units.gd of the pixel style
 var dresser: Dresser # with hd=1 on a map that has a plan in data/land/; then terrain and scenery are null
-var units: Units
 var fx: Fx
 var cam := Cam.new()
 var clock := Clock.new()
@@ -38,6 +40,7 @@ var fogged: Array[ShaderMaterial] = []
 var cost := Label.new()
 var stress: Stress
 var play: Play
+var pixel := false # the other style, view/pixel3d/style.gd: `style=pixel`, Ctrl+Shift+F6
 var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
 var _fog: Array[ImageTexture] = []
@@ -49,6 +52,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
+		elif a == "style=pixel":
+			pixel = true
 		elif a == "hd=1":
 			Units.hd = true
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
@@ -85,31 +90,41 @@ func _heard() -> void:
 
 func open(name: String) -> void:
 	name_of = name
+	cam.target = Vector2.ZERO
+	world = World.new()
+	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	clock.take(world)
+	dress()
+	play.begin()
+	if stress != null:
+		stress.begin()
+
+
+## Builds all that shows the world as it is now, in the style that is on.
+func dress() -> void:
+	var name := name_of
 	if land != null:
 		land.free()
 	land = Node3D.new()
 	add_child(land)
-	world = World.new()
-	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
-	clock.take(world)
 	var look: Dictionary = Looks.ALL[name].duplicate()
 	terrain = null
 	scenery = null
 	dresser = null
-	if Units.hd and Dresser.has(name):
+	if pixel:
+		lay(name, look, true)
+		Pixel.dress(self, look)
+	elif Units.hd and Dresser.has(name):
 		_open_hd(name, look)
 	else:
 		lay(name, look)
 		_people(look, fogged)
 		land.add_child(Light.new(look))
 		_start(look)
-	play.begin()
-	if stress != null:
-		stress.begin()
 
 
-## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`.
-func lay(name: String, look: Dictionary) -> void:
+## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`; `bare`: only the heights.
+func lay(name: String, look: Dictionary, bare := false) -> void:
 	var wears: String = look.get("skin", name)
 	look["sunk"] = Looks.sunk(look, world.map)
 	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
@@ -124,6 +139,9 @@ func lay(name: String, look: Dictionary) -> void:
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
 	wait.say("Cliffs", 0.4)
+	if bare:
+		wait.done()
+		return
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for l in LAYERS:
@@ -161,7 +179,8 @@ func _people(look: Dictionary, of_land: Array[ShaderMaterial]) -> void:
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
-	fx = Fx.new(ground, units, cam)
+	Pixel.leave(self)
+	fx = (FxHd if Units.hd else Fx).new(ground, units, cam)
 	land.add_child(fx)
 	fogged = of_land + units.materials + fx.materials
 
@@ -175,7 +194,7 @@ func _start(look: Dictionary) -> void:
 		m.set_shader_parameter("void_col", look.void)
 	_set_fog()
 	cam.ground = ground
-	cam.look_at_place(look.pads[0])
+	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
 
 
 func ground_width() -> int:
@@ -273,3 +292,6 @@ func debug_key(code: int) -> void:
 			look_now()
 		KEY_F5:
 			cost.visible = not cost.visible
+		KEY_F6:
+			pixel = not pixel
+			dress()

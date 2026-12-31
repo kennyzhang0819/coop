@@ -15,6 +15,7 @@ const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildi
 var ground: Ground
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
+var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
@@ -112,6 +113,12 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				by_id.erase(id)
 				var ends: Array = ["death", "death2", "death3"].filter(o.play.has_animation)
 				var end: String = ends[id % ends.size()]
+				if ends.size() == 3: # topples, is blown apart, burns
+					end = {"blast": "death2", "burn": "death3"}.get(how.get(id, ""), "death")
+				how.erase(id)
+				var pre: String = Defs.UNITS[o.kind].pre
+				if pre != "" and o.play.has_animation(pre + "death"):
+					end = pre + "death"
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.air: # its clip tumbles, and the ground is below
@@ -168,6 +175,26 @@ func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 		o.n.rotation.y = o.look_at
 
 
+## HD units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+func _steer(o: Dictionary, u: RefCounted) -> void:
+	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	if not o.has("steered"):
+		o["steered"] = true
+		o.n.rotation.y = -u.face
+		o.look_at = -u.face
+	if o.turret == null:
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		return
+	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
+	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
+		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
+	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+
+
+static func fine_turn(o: Dictionary) -> bool:
+	return o.get("fine", false)
+
+
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
 	var f: Dictionary = _facts.get(u.d.art, {})
@@ -181,11 +208,15 @@ func top_of(u: RefCounted, over: float, cam: Camera3D) -> Vector3:
 
 
 ## Where the shots of a unit leave, or INF if its model does not say.
-func tip_of(id: int) -> Vector3:
+func tip_of(id: int, second := false) -> Vector3:
 	var o: Variant = by_id.get(id)
 	if o == null or o.bones == null:
 		return Vector3.INF
-	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip)).origin
+	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip)).origin
+	if o.get("turret") != null:
+		var pose: Vector3 = o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip).origin
+		var pivot: Vector3 = o.bones.get_bone_global_pose(o.turret.bone).origin
+		return o.bones.global_transform * (pivot + (pose - pivot).rotated(Vector3.UP, o.turret.angle))
 	if o.head != null: # turned after the clip, so the pose does not know
 		var mid: Vector3 = o.n.position
 		at = mid + (at - mid).rotated(Vector3.UP, o.look_at)
@@ -193,12 +224,12 @@ func tip_of(id: int) -> Vector3:
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": hd and Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "tip2": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
 		var fine: bool = hd and Hd.has(u.d.art)
-		var m := Hd.make(u.d.art, OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
+		var m := Hd.make(Hd.pick(u.d.art, u.id), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
 		if m != null:
 			o.n = m if fine else m.duplicate()
 			if not fine:
@@ -209,9 +240,15 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.play.deterministic = true # a bone a clip does not move goes back to rest
 			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
 			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
-				if b.find_bone("tip") >= 0:
+				var end := "bow" if fine and b.find_bone("bow") >= 0 else "tip" # an archer's `tip` turns away with his chest
+				if b.find_bone(end) >= 0:
 					o.bones = b
-					o.tip = b.find_bone("tip")
+					o.tip = b.find_bone(end)
+					o.tip2 = b.find_bone("tip2")
+				if fine and b.find_bone("turret") >= 0:
+					o.turret = Turn.new()
+					o.turret.bone = b.find_bone("turret")
+					b.add_child(o.turret)
 				if u.d.art == "guard_tower":
 					o.head = Turn.new()
 					o.head.bone = b.find_bone("head")
@@ -248,7 +285,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
 	elif not u.structure: # a hall's gate looks at the camera
-		o.n.rotation.y = -u.face
+		if fine_turn(o):
+			_steer(o, u)
+		else:
+			o.n.rotation.y = -u.face
 	if o.play == null:
 		return
 	if _turning(o, u):
@@ -257,6 +297,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if tick - u.fire_tick < 12:
 		clip = "attack"
+	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
+		clip = "charge"
 	var facts: Dictionary = (Hd.facts if hd and Hd.has(u.d.art) else _facts).get(u.d.art, {})
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
@@ -267,9 +309,13 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				if name != o.play.current_animation or not loop:
 					o.play.stop(true)
 					o.play.play(name, 0.12)
+					if loop and hd: # or a crowd would march in step
+						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
 				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+			elif clip == "charge":
+				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
