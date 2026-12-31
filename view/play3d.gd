@@ -171,6 +171,8 @@ func _process(delta: float) -> void:
 	if world.tick != _pruned:
 		_pruned = world.tick
 		select.prune()
+		if orders.aim.get("t", "") == "cast" and orders.casters().is_empty():
+			orders.quit_aim()
 	var now := Time.get_ticks_msec()
 	if now - _looked > 40: # a look at who is under the pointer 25 times a second is enough
 		_looked = now

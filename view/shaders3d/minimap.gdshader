@@ -9,5 +9,5 @@ void fragment() {
 		c = mix(c, vec3(0.42, 0.22, 0.46), 0.55);
 	}
 	vec2 f = texture(fog, UV).rg;
-	COLOR = vec4(c * mix(mix(0.3, 0.58, f.g), 1.0, f.r), 1.0);
+	COLOR = vec4(c * mix(mix(0.42, 0.66, f.g), 1.0, f.r), 1.0);
 }

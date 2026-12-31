@@ -316,7 +316,7 @@ func _aim() -> void:
 			_circle(p, r, 0.12, Color(Kit.BRASS_LIT if ok else HIT, 0.9))
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[a.a]
-			var us: Array = play.select.some()
+			var us: Array = play.orders.casters()
 			if ab.get("range", 999) < 100:
 				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
 				for u: RefCounted in us.slice(0, 1):

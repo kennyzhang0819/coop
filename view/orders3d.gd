@@ -54,6 +54,12 @@ func _used() -> void:
 			play.card.page = ""
 
 
+## Who can do what is aimed: the selection changes while one aims.
+func casters() -> Array:
+	var a: String = aim.get("a", "")
+	return play.select.mine().filter(func(u: RefCounted) -> bool: return a in u.d.abilities)
+
+
 # --- telling the sim ---
 
 func movers() -> Array:
@@ -174,8 +180,9 @@ func fire(t: RefCounted, p: Vector2) -> void:
 				play.hud.error("Needs a target")
 				return
 			else:
-				if aim.a == "load" and play.select.some()[0].structure: # it cannot drive up: they come
-					err = play.tell({"c": "order", "units": [t.id], "o": {"t": "board", "u": play.select.some()[0].id}})
+				var us := casters()
+				if aim.a == "load" and not us.is_empty() and us[0].structure: # it cannot drive up: they come
+					err = play.tell({"c": "order", "units": [t.id], "o": {"t": "board", "u": us[0].id}})
 				else:
 					err = _cast(aim.a, {"u": t.id})
 				if err == "":
@@ -356,7 +363,7 @@ func _button(e: InputEventMouseButton) -> void:
 ## Who is meant when something is aimed: only those it can be done to, so that a crowd does not get in the way.
 func target(at: Vector2) -> RefCounted:
 	if aim.get("t", "") == "cast":
-		var us: Array = play.select.some()
+		var us := casters()
 		var a: String = aim.a
 		if play.world.Defs.ABILITIES[a].get("aim", "") == "point" or us.is_empty():
 			return null
