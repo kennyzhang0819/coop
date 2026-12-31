@@ -1,6 +1,8 @@
 extends Node3D
 ## One piece of land as good as it gets, with some units standing about: godot --path . res://scenes/art_map.tscn
-## Arrows or a middle drag pan, the wheel zooms, F5 shows what a frame costs. plain=1 draws it with the land of the other maps instead, crowd=200 adds an army.
+## Arrows or a middle drag pan, the wheel zooms, F5 shows what a frame costs, F6 changes the look (look=smooth|detailed).
+## crowd=200 reads the time as stress= does on the board, with seconds=30 it prints that and quits; cost=1 prints what each
+## part of the picture takes. quality= and scale= as on the board. plain=1 draws it with the land of the other maps instead.
 ## See docs/art-maps.md.
 
 const Ground := preload("res://view/ground.gd")
@@ -10,6 +12,13 @@ const Air := preload("res://view/hd/air.gd")
 const Kit := preload("res://view/hd/kit.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
+const Hd := preload("res://view/hd.gd")
+const Meter := preload("res://view/hd/meter.gd")
+const Looks := preload("res://view/looks3d.gd")
+const TONES := {
+	"smooth": {"calm": 0.47, "tint_low": Color(0.90, 0.94, 0.98), "tint_high": Color(0.86, 0.94, 1.02)},
+	"detailed": {"calm": 0.66, "tint_low": Color(0.86, 0.93, 0.98), "tint_high": Color(0.84, 0.93, 1.02)},
+}
 const CROWD := [ # art, x, y, owner, where it looks
 	["howitzer", 22.0, 30.6, 0, 20], ["howitzer", 25.2, 31.2, 0, 10], ["archer", 28.2, 28.6, 0, -10], ["archer", 29.6, 29.6, 0, 0], ["archer", 28.6, 30.8, 0, 5], ["archer", 30.0, 27.4, 0, -20],
 	["rhino", 19.4, 29.6, 1, 0], ["wolf", 17.4, 31.0, 1, 20], ["wolf", 16.0, 29.9, 1, 0], ["quillback", 15.0, 31.0, 1, 10], ["ironbark", 13.2, 29.0, 1, 0], ["thornblade", 11.4, 30.6, 1, -15],
@@ -24,7 +33,8 @@ var land: Land
 var builder: Builder
 var air: Air
 var cam := Cam.new()
-var cost := Label.new()
+var stage: Node3D # all of one look
+var plain := false
 var materials: Array[ShaderMaterial] = []
 
 
@@ -33,25 +43,37 @@ static func read(path: String) -> Dictionary:
 
 
 func _ready() -> void:
-	get_viewport().msaa_3d = Viewport.MSAA_4X
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	Air.Light.Quality.from_args()
+	Kit.smooth = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("look="):
+			Kit.smooth = a.substr(5) != "detailed"
+		plain = plain or a == "plain=1"
+	add_child(cam)
+	begin()
+	cam.look_at_place(Vector2(22, 18))
+	add_child(Meter.new(self))
+
+
+func begin() -> void:
+	if stage != null:
+		stage.free()
+	stage = Node3D.new()
+	add_child(stage)
 	map = read("res://data/art_maps/foundry.json")
 	look = read("res://data/art_maps/foundry.look.json")
-	look.merge({"deep": -11.0, "tall": 2.4, "wall": "beds", "tint_low": Color(0.83, 0.81, 0.82), "tint_high": Color(0.78, 0.87, 0.97), 
-		"pads": map.starts.map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])), "paths": map.paths, "worn": []})
-	add_child(cam)
-	cost.position = Vector2(12, 8)
-	cost.visible = false
-	add_child(cost)
+	look.merge(Looks.ALL.trains)
+	look.merge(TONES["smooth" if Kit.smooth else "detailed"], true)
+	look.merge({"deep": -11.0, "tall": 2.4, "wall": "beds", "paths": map.paths, "worn": [], "units": 1.0,
+		"pads": map.starts.map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))}, true)
 	ground = Ground.new(map, look)
-	if "plain=1" in OS.get_cmdline_user_args():
+	if plain:
 		_plain()
 	else:
 		_build()
 	_crowd()
 	_clear_fog()
 	cam.ground = ground
-	cam.look_at_place(Vector2(22, 18))
 
 
 func _build() -> void:
@@ -62,7 +84,7 @@ func _build() -> void:
 	solid = Ground.new(over, look)
 	land = Land.new(ground, solid, look)
 	land.build_hd()
-	add_child(land.node)
+	stage.add_child(land.node)
 	builder = Builder.new(land, int(look.seed))
 	builder.walls()
 	builder.cliffs()
@@ -77,9 +99,10 @@ func _build() -> void:
 	builder.litter()
 	builder.decals()
 	builder.flush()
-	add_child(builder.node)
+	stage.add_child(builder.node)
+	land.shine(builder.lamps, Air.REACH)
 	air = Air.new(builder, look, map)
-	add_child(air)
+	stage.add_child(air)
 	materials = land.materials + builder.materials + air.materials
 
 
@@ -101,7 +124,7 @@ func _ore() -> void:
 			var d := 1.16 + 0.08 * sin(i * 2.7)
 			builder.put("rocks", "boulder_" + "abc"[i % 3], Transform3D(Basis(Vector3.UP, a * 3.0).scaled(Vector3.ONE * (0.40 + 0.09 * sin(i * 4.1))), Vector3(p.x + cos(a) * d, ground.height_at(p) + 0.05, p.y + sin(a) * d)), Color(0.95, 0.95, 1.0, 0.2))
 		builder.decal(14, p, Vector2(2.3, 2.3), 0.0, 0.9)
-		builder.decal(1, p, Vector2(2.6, 2.6), p.y, 0.8)
+		builder.decal(1, p, Vector2(2.6, 2.6), p.y, 0.0 if Kit.smooth else 0.7)
 		builder.decal(5, p, Vector2(2.4, 2.4), p.y, 0.6)
 
 
@@ -130,11 +153,11 @@ func _plain() -> void:
 	bump.create_from_images(bumps)
 	var wall := ImageTexture.create_from_image(Board._image("trains_wall"))
 	t.build(skin, bump, wall, ImageTexture.create_from_image(Board._image("trains_wall_n")))
-	add_child(t.node)
+	stage.add_child(t.node)
 	var s: RefCounted = load("res://view/scenery.gd").new(ground, l, "trains", map, wall)
-	add_child(s.node)
+	stage.add_child(s.node)
 	materials = t.materials + s.materials
-	add_child((load("res://view/light3d.gd") as GDScript).new(l))
+	stage.add_child((load("res://view/light3d.gd") as GDScript).new(l))
 	look["units"] = l.units
 	var props: GDScript = load("res://view/props3d.gd")
 	for q: Array in map.ore + map.vents:
@@ -146,29 +169,35 @@ func _plain() -> void:
 		m.material_override = mat
 		materials.append(mat)
 		m.position = Vector3(q[0], ground.height_at(Vector2(q[0], q[1])), q[1])
-		add_child(m)
+		stage.add_child(m)
 
 
 func _crowd() -> void:
 	var dress := Units.new(ground)
 	dress.tone = look.get("units", 0.86)
-	add_child(dress)
+	stage.add_child(dress)
 	dress._rings.multimesh.visible_instance_count = CROWD.size()
 	for i in CROWD.size():
 		var q: Array = CROWD[i]
+		if not Kit.smooth and not Hd.has(q[0]): # only what has been made in that style stands on the detailed land
+			q = ["archer" if i % 3 else "howitzer", q[1], q[2], q[3], q[4]]
 		_stand(dress, q[0], Vector2(q[1], q[2]), q[3], deg_to_rad(q[4]), i)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("crowd="): # to count what an army costs on top
 			for i in int(a.substr(6)):
 				var p := Vector2(7.0 + i % 20 * 1.6, 25.0 + i / 20 * 1.25)
 				if ground.cell(int(p.x), int(p.y)) != 0:
-					_stand(dress, CROWD[i % CROWD.size()][0], p, i % 3, i * 0.3, -1)
+					_stand(dress, CROWD[i % CROWD.size()][0] if Kit.smooth else ("archer" if i % 3 else "howitzer"), p, i % 3, i * 0.3, -1)
 	_stand(dress, "citadel", Vector2(map.starts[0][0], map.starts[0][1]), 0, 0.0, -1)
 
 
 func _stand(dress: Node3D, art: String, p: Vector2, owner_: int, turn: float, i: int) -> void:
-	var m: Node3D = Units._model(art).duplicate()
-	dress._dress(m, owner_)
+	var m: Node3D
+	if not Kit.smooth and Hd.has(art):
+		m = Hd.make(art, Units.OWNERS[owner_])
+	else:
+		m = Units._model(art).duplicate()
+		dress._dress(m, owner_)
 	var y := ground.height_at(p)
 	m.position = Vector3(p.x, y + (Units.FLY if art == "skyhawk" else 0.0), p.y)
 	m.rotation.y = -turn
@@ -198,13 +227,7 @@ static func load_draws(v: RID) -> int:
 	return (load("res://view/board3d.gd") as GDScript).draws(v)
 
 
-func _process(_delta: float) -> void:
-	if air != null: # no further than the picture reaches, so that shadows are sharp
-		air.sun.directional_shadow_max_distance = cam.dist * 1.3 + 6.0
-	if cost.visible:
-		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), load_draws(get_viewport().get_viewport_rid()), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]
-
-
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and e.keycode == KEY_F5:
-		cost.visible = not cost.visible
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F6:
+		Kit.smooth = not Kit.smooth
+		begin()

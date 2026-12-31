@@ -18,6 +18,7 @@ FPS = 30
 DRAFT = False
 
 
+
 def ease(t, *keys):
     """A value through (time, value[, how]) keys. how: "in" gathers speed, "out" loses it, "line", or both (unset)."""
     if t <= keys[0][0]:
@@ -44,6 +45,20 @@ def frame(d, side):
     d = d.normalized()
     s = (side - d * side.dot(d)).normalized()
     return Matrix((d, s, d.cross(s))).transposed()
+
+
+def stride_foot(t, stride, stand=0.5, lift=0.12, front=0.5, roll=(-10, 40), curl=30):
+    """A foot over one step of a gait, t from 0 to 1: (forward, up, pitch in degrees, +: toes down). On the ground for `stand`
+    of the time, going back evenly, so that it does not slide. front: how much of the step lies before the hip.
+    A walk stands 0.6, a trot 0.45, a run 0.3. Legs one after the other are the same with another t."""
+    t %= 1.0
+    far = stride * stand
+    a, b = far * front, far * (front - 1)
+    if t < stand:
+        s = t / stand
+        return a - far * s, 0.25 * lift * max(0.0, s - 0.7) ** 1.2 * 3, ease(s, (0, roll[0]), (0.2, 0), (0.65, 0), (1, roll[1]))
+    s = (t - stand) / (1 - stand)
+    return ease(s, (0, b), (0.82, a * 1.15), (1, a)), ease(s, (0, 0.18 * lift), (0.4, lift), (0.8, 0.4 * lift), (1, 0)), ease(s, (0, roll[1]), (0.35, roll[1] + curl), (0.8, roll[0] * 1.5), (1, roll[0]))
 
 
 class Pose:
@@ -170,9 +185,10 @@ def hang(poses, seconds, chain, loop, stiff=60.0, damp=9.0, weight=9.0, wind=(0,
 
 
 class Model:
-    def __init__(self, name, faction, ground=True, size=2048):
+    def __init__(self, name, faction, ground=True, size=1024):
+        """size: of the finished pictures; they are baked twice as large."""
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        self.name, self.faction, self.ground, self.size = name, faction, ground, 1024 if DRAFT else size
+        self.name, self.faction, self.ground, self.size = name, faction, ground, size if DRAFT else size * 2
         self.parts, self.clips = [], []
         self.bones = {"root": ((0, 0, 0), None)}
         self.info = {}
@@ -218,18 +234,17 @@ class Model:
         print(f"{self.name}: {len(self.parts)} parts ({sum(len(p.skins) for p in self.parts)} with what is baked on them), {len(T)} triangles, "
               f"high {sum(sum(len(f) - 2 for f in p.hi.f) for p in self.parts)}, {len(self.bones)} bones")
         if textures:
-            m = bake.bake(low, self.size, self.ground, rays=96 if self.size > 1024 else 32)
+            m = bake.bake(low, self.size, self.ground, rays=32 if DRAFT else 96)
             pics = paint.finish(low, m, self.box[1][2])
-            for tag, x in zip("anm", pics):
+            os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
+            for tag, x in zip("anm", pics):   # pack.gd makes of them what the card reads
                 im = Image.fromarray(np.flipud(x))
-                path = os.path.join(OUT, f"{self.name}_{tag}.webp")
-                if tag == "a":
-                    im.save(path, quality=92, method=4, exact=True)
-                else:   # loss would run the channels into one another
-                    im.save(path, lossless=True, quality=60, method=4, exact=True)
+                if tag == "m":
+                    im = Image.fromarray(np.asarray(im).reshape(im.height // 2, 2, im.width // 2, 2, 4).mean((1, 3)).astype(np.uint8))
+                im.save(os.path.join(OUT, "raw", f"{self.name}_{tag}.png"), compress_level=1)
         self._write(V, T, N, UV, who)
         lo, hi = self.box
-        kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT) if f.startswith(self.name)) // 1024
+        kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT) if f.startswith(self.name + ".")) // 1024
         print(f"  x {lo[0]:.2f}..{hi[0]:.2f}, y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}, {kb} KB, {time.time() - t0:.0f} s")
         self._index()
 
@@ -295,10 +310,9 @@ class Model:
                                   export_def_bones=False, export_skins=True, export_morph=False)
 
     def _index(self):
-        path = os.path.join(OUT, "index.json")
-        d = json.load(open(path)) if os.path.exists(path) else {}
+        """What the view wants to know, a file a unit, so that artists do not meet in one."""
         lo, hi = self.box
-        d[self.name] = {"faction": self.faction, "height": round(float(hi[2]), 2), "wide": round(float(max(hi[0] - lo[0], hi[1] - lo[1])), 2), "tris": self.tris,
-                        "parts": len(self.parts), "bones": len(self.bones), **self.info,
-                        "clips": {n: {"seconds": round(max(2, round(s * self.fps)) / self.fps, 3), "loop": l, **i} for n, s, _, l, _, i in self.clips}}
-        json.dump(dict(sorted(d.items())), open(path, "w"), indent=1)
+        d = {"faction": self.faction, "height": round(float(hi[2]), 2), "wide": round(float(max(hi[0] - lo[0], hi[1] - lo[1])), 2), "tris": self.tris,
+             "parts": len(self.parts), "bones": len(self.bones), **self.info,
+             "clips": {n: {"seconds": round(max(2, round(s * self.fps)) / self.fps, 3), "loop": l, **i} for n, s, _, l, _, i in self.clips}}
+        json.dump(d, open(os.path.join(OUT, self.name + ".json"), "w"), indent=1)

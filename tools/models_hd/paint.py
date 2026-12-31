@@ -7,7 +7,7 @@ import math
 import numpy as np
 from scipy import ndimage
 
-from shapes import norm, rim_distance
+from shapes import TAU, norm, rim_distance
 
 
 def rgb(h):
@@ -45,12 +45,24 @@ class Texels:
 
     def __init__(self, m, s, part, slot):
         self.P, self.N, self.q, self.ao, self.sky = m.P[s], m.N[s], m.q[s], m.ao[s], m.sky[s]
+        self.F, self.leaf = m.F[s], part.leaf
         self.part, self.n = part, len(s)
         self.out = part.outlines[slot]
         self._rim = None
 
     def noise(self, scale, octaves=3, seed=0, stretch=(1, 1, 1)):
         return noise(self.P, scale, octaves, seed, stretch)
+
+    def streak(self, scale, length, octaves=2, seed=0):
+        """Noise drawn out along the grain, 0 to 1: hair, fibres, bark. scale across, length along, in cells."""
+        if (np.abs(self.F).sum(1) > 0.1).mean() < 0.5:     # no flow of its own: along q
+            g = self.part.grain
+            q = np.column_stack([self.q[:, 1 - g], self.q[:, g] * scale / length, self.P[:, 1] * 0.02])
+            return noise(q, scale, octaves, seed)
+        n = min(33, max(7, math.ceil(length / scale * 1.6)))      # close enough that no beads show
+        x = sum(noise(self.P + self.F * (length * (k / (n - 1) - 0.5)), scale, octaves, seed) for k in range(n)) / n
+        lo, hi = np.percentile(x, (2, 98))
+        return np.clip((x - lo) / max(hi - lo, 1e-6), 0, 1)
 
     @property
     def rim(self):
@@ -75,7 +87,7 @@ def plain(c, col, rough=0.6, metal=0.0, wear=0.0, edge=None, **k):
     col = _full(c, rgb(col) if isinstance(col, str) else col)
     f = lambda x: np.full(c.n, x, np.float32) if np.isscalar(x) else np.asarray(x, np.float32)
     d = dict(col=col, rough=f(rough), metal=f(metal), wear=f(wear), h=f(0.0), emit=f(0.0), team=f(0.0),
-             edge=_full(c, np.clip(col * 1.35 + 0.1, 0, 1) if edge is None else (rgb(edge) if isinstance(edge, str) else edge)), edgy=f(0.5), dirt=f(1.0))
+             edge=_full(c, np.clip(col * 1.35 + 0.1, 0, 1) if edge is None else (rgb(edge) if isinstance(edge, str) else edge)), edgy=f(0.5), dirt=f(1.0), seamy=f(1.0))
     for a, b in k.items():
         d[a] = f(b)
     return d
@@ -256,6 +268,173 @@ def light(core="#f2ffff", rim="#26bfe8", heat=1.0, by=None):
     return skin
 
 
+# What grows
+
+def _two(c, a, b, t):
+    return mix(np.tile(rgb(a), (c.n, 1)), np.tile(rgb(b), (c.n, 1)), t)
+
+
+def _below(c, below, how=0.55):
+    """Bellies are paler: 1 where a face looks down."""
+    return 0.0 if below is None else step(0.1, -0.7, c.N[:, 2]) * how
+
+
+def hide(col="#6b5a55", dark=None, below=None, size=0.05, depth=0.0035, pores=0.0016, rough=0.72, veins=0.0, spots=0.0, spot_col="#3b2f2e", more=None):
+    """Bare skin: folds as large as `size`, pores, a paler belly (below: a colour), veins and spots from 0 to 1."""
+    def skin(c):
+        n, w = c.noise(0.22, 3, 81), np.abs(c.noise(size, 3, 82) - 0.5) * 2
+        fold = step(0.0, 0.32, w)
+        a = _two(c, dark or _darker(col), col, np.clip(0.55 + 0.22 * fold + 0.9 * (n - 0.4), 0, 1))
+        if below is not None:
+            a = mix(a, np.tile(rgb(below), (c.n, 1)) * (0.8 + 0.3 * n)[:, None], _below(c, below, 0.75))
+        if spots:
+            a = mix(a, np.tile(rgb(spot_col), (c.n, 1)), step(0.62, 0.68, c.noise(0.07, 2, 83)) * spots)
+        d = plain(c, a, rough + 0.12 * (n - 0.5), 0.0, 0.0, edgy=0.25, dirt=0.8, seamy=0.3)
+        p = c.noise(0.011, 2, 84)
+        d["h"] += depth * fold - pores * step(0.55, 0.8, p)
+        if veins:
+            v = 1 - step(0.02, 0.09, np.abs(c.noise(0.12, 2, 85) - 0.5))
+            d["h"] += 0.004 * v * veins
+            d["col"] = mix(d["col"], d["col"] * np.array((0.75, 0.62, 0.85), np.float32), v * veins)
+        return (more(c, d) or d) if more else d
+    return skin
+
+
+def fur(col="#6f6058", tip="#a8968a", root="#332a2a", below=None, length=0.055, fine=0.008, depth=0.006, patch=None, team=0.0, more=None):
+    """Hair along the grain, in clumps: dark at the root, light at the tip. patch: f(c) -> 0 to 1 where another colour
+    lies, with patch_col; team: 1 for a mane in the owner's colour."""
+    def skin(c):
+        clump = c.streak(fine * 3.4, length * 1.3, 2, 91)
+        hair = c.streak(fine, length, 2, 92)
+        n = c.noise(0.25, 3, 93)
+        t = np.clip(0.55 * clump + 0.45 * hair, 0, 1)
+        a = _two(c, root, col, 0.35 + 0.65 * step(0.05, 0.6, t))
+        a = mix(a, np.tile(rgb(tip), (c.n, 1)), step(0.5, 1.0, t) * 0.4)
+        a *= (0.72 + 0.56 * n)[:, None]
+        if below is not None:
+            a = mix(a, np.tile(rgb(below), (c.n, 1)) * (0.62 + 0.55 * t)[:, None], _below(c, below, 0.85))
+        k = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
+        a = mix(a, np.tile(np.array((0.72, 0.70, 0.72), np.float32), (c.n, 1)) * (0.48 + 0.5 * t)[:, None], k)
+        d = plain(c, a, 0.86, 0.0, 0.0, edgy=0.18, dirt=0.7, seamy=0.3)
+        d["h"] += depth * (0.6 * clump + 0.4 * hair)
+        d["team"] = k
+        return (more(c, d) or d) if more else d
+    return skin
+
+
+def bone(col="#cfc0a0", old="#7d674c", cracks=0.6, rough=0.55, team=0.0, glossy=0.0):
+    """Bone, tooth, tusk, antler: fine lines along it, darker and browner in hollows and at the root of a horn."""
+    def skin(c):
+        g = c.streak(0.012, 0.16, 2, 101)
+        n = c.noise(0.12, 3, 102)
+        a = _two(c, old, col, np.clip(0.35 + 0.5 * n + 0.35 * (g - 0.5) + 0.35 * (c.ao - 0.6), 0, 1))
+        d = plain(c, a, rough - 0.2 * glossy + 0.15 * (n - 0.5), 0.0, 0.5, edge=np.clip(rgb(col) * 1.18 + 0.05, 0, 1), edgy=0.7, dirt=1.1)
+        k = step(0.86, 0.93, c.streak(0.02, 0.22, 1, 103)) * cracks
+        d["h"] += 0.0022 * (g - 0.5) - 0.004 * k
+        d["col"] *= (1 - 0.5 * k)[:, None]
+        if team:
+            d["team"][:] = team
+        return d
+    return skin
+
+
+def shell(col="#a88a5e", dark="#5b452f", rings=0.03, gloss=0.35, trim=None, team=0.0, more=None):
+    """Carapace, scales, beetle: grown from the middle outward in rings, on plates round their outline; worn pale at the rim."""
+    def skin(c):
+        n = c.noise(0.14, 3, 111)
+        away = c.rim if c.out is not None else c.q[:, 0]
+        away = np.where(away > 5, 0, away)
+        g = np.sin((away + 0.02 * n) * TAU / rings)
+        a = _two(c, dark, col, np.clip(0.55 + 0.4 * (n - 0.5) + 0.16 * g + (0.5 * step(0.09, 0.0, away) - 0.1 if c.out is not None else 0), 0, 1))
+        k = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
+        a = mix(a, np.tile(np.array((0.7, 0.68, 0.7), np.float32), (c.n, 1)) * (0.75 + 0.3 * n + 0.12 * g)[:, None], k)
+        d = plain(c, a, 0.7 - 0.4 * gloss + 0.2 * (n - 0.5), 0.0, 0.6, edge=np.clip(rgb(col) * 1.35 + 0.06, 0, 1), edgy=0.75)
+        nick = step(0.80, 0.86, c.noise(0.035, 2, 112, (0.35, 1, 2)))
+        d["h"] += 0.0016 * g - 0.003 * nick + 0.003 * n
+        d["col"] *= (1 - 0.25 * nick)[:, None]
+        d["team"] = k
+        return (more(c, d) or d) if more else d
+    return skin
+
+
+def bark(col="#7a5638", dark="#33221a", size=0.035, depth=0.014, moss=0.0, moss_col="#66803a", glow=None, more=None):
+    """Plates of bark along the grain with deep cracks between; moss from 0 to 1 on what looks up; glow: light in the cracks."""
+    def skin(c):
+        r = c.streak(size, size * 7, 3, 121)
+        crack = np.abs(r - 0.5) * 2
+        plate = step(0.04, 0.42, crack)
+        n = c.noise(0.2, 3, 122)
+        fine = c.streak(0.008, 0.08, 2, 123)
+        a = _two(c, dark, col, np.clip(plate * (0.62 + 0.5 * n) + 0.2 * (fine - 0.5), 0, 1))
+        d = plain(c, a, 0.9, 0.0, 0.0, edgy=0.6, dirt=0.8)
+        d["h"] += depth * plate + 0.0025 * fine
+        if glow is not None:
+            k = step(0.09, 0.0, crack) * step(0.45, 0.7, n)
+            d = lay(d, light(glow[0], glow[1], 0.9, by=lambda c: step(0.06, 0.0, crack))(c), k)
+        if moss:
+            k = step(0.35, 0.8, c.N[:, 2] + 0.9 * (c.noise(0.09, 3, 124) - 0.5)) * moss
+            d = lay(d, moss_(moss_col)(c), k)
+        return (more(c, d) or d) if more else d
+    return skin
+
+
+def moss_(col="#66803a"):
+    def skin(c):
+        n, f = c.noise(0.1, 3, 131), c.noise(0.014, 2, 132)
+        d = plain(c, _two(c, _darker(col), col, np.clip(0.2 + 0.5 * f + 0.6 * n - 0.1, 0, 1)), 0.95, 0.0, 0.0, edgy=0.3, dirt=0.4)
+        d["h"] += 0.008 * n + 0.004 * f
+        return d
+    return skin
+
+
+def foliage(col="#4f8a42", tip="#a5c65a", rib="#cfe08f", dark="#24472c", veins=7, team=0.0, gloss=0.4):
+    """For soft.leaf: a midrib, side veins, a lighter rim and tip, the underside dull. Also petals (foliage as `petal`)."""
+    def skin(c):
+        L, W = c.leaf or (0.3, 0.15)
+        x, y = np.abs(c.q[:, 0]) / (W * 0.5), np.clip(c.q[:, 1] / L, 0, 1)
+        n = c.noise(0.05, 3, 141)
+        a = _two(c, dark, col, np.clip(0.3 + 0.7 * step(0.0, 0.35, y) + 0.35 * (n - 0.5), 0, 1))
+        a = mix(a, np.tile(rgb(tip), (c.n, 1)), np.clip(step(0.55, 1.05, y) * 0.8 + step(0.6, 1.1, x) * 0.35, 0, 1))
+        k = team(c) if callable(team) else np.full(c.n, float(team), np.float32)
+        a = mix(a, np.tile(np.array((0.72, 0.70, 0.72), np.float32), (c.n, 1)) * (0.62 + 0.5 * y)[:, None], k)
+        mid = 1 - step(0.025, 0.07, x)
+        side = (1 - step(0.03, 0.1, np.abs(((y - 0.32 * x) * veins) % 1 - 0.5) * 2)) * step(0.05, 0.2, x) * step(1.0, 0.7, x)
+        d = plain(c, a, 0.75 - 0.35 * gloss, 0.0, 0.0, edgy=0.75, dirt=0.35)
+        d["team"] = k * (1 - 0.6 * mid)
+        d["col"] = mix(d["col"], np.tile(rgb(rib), (c.n, 1)), np.clip(mid * 0.8 + side * 0.35, 0, 1))
+        d["h"] += 0.004 * mid + 0.0018 * side
+        under = c.q[:, 2] < -0.5
+        d["col"] = np.where(under[:, None], d["col"] * 0.72 + 0.05, d["col"])
+        return d
+    return skin
+
+
+def petal(col="#d06a94", tip="#f6c3d2", heart="#7a2752", team=0.0):
+    return foliage(col, tip, tip, heart, 11, team, 0.15)
+
+
+def flesh(col="#7c8a5a", dark="#3c4630", sore="#8c3a34", rot=0.5, wet=0.5, more=None):
+    """The Blight's: sick skin with folds, open sores (rot 0 to 1), wet in the hollows."""
+    base = hide(col, dark, None, 0.045, 0.006, 0.002, 0.7, veins=0.7)
+
+    def skin(c):
+        d = base(c)
+        n = c.noise(0.09, 3, 151)
+        k = step(0.74 - 0.25 * rot, 0.80 - 0.25 * rot, n)
+        lip = k * (1 - step(0.80 - 0.25 * rot, 0.86 - 0.25 * rot, n))
+        raw_ = plain(c, _two(c, "#3d1216", sore, c.noise(0.03, 3, 152)), 0.7 - 0.45 * wet, 0.0, 0.0, edgy=0.6)
+        d = lay(d, raw_, k)
+        d["h"] += -0.008 * k + 0.006 * lip
+        d["rough"] -= 0.3 * wet * step(0.6, 0.3, c.ao)
+        return (more(c, d) or d) if more else d
+    return skin
+
+
+def _darker(col, k=0.5):
+    r = rgb(col) * k
+    return "#%02x%02x%02x" % tuple(int(x * 255) for x in r)
+
+
 def ink(col="#0c0d13", rough=0.8):
     return lambda c: plain(c, col, rough, 0.0, 0.0, edgy=0.1, dirt=0.2)
 
@@ -288,11 +467,11 @@ def _slopes(m, idx):
     return out
 
 
-def finish(low, m, top, floor=0.0, glow_reach=True):
+def finish(low, m, top, floor=0.0):
     """All skins, then light and wear. Gives the three pictures at half the baked size:
-    colour + team, normal, and (shade, rough, metal, light)."""
+    colour + team, normal, and (shade, rough, metal or light that comes through, light)."""
     n = len(m.at)
-    keys = dict(col=3, edge=3, rough=1, metal=1, wear=1, h=1, emit=1, team=1, edgy=1, dirt=1)
+    keys = dict(col=3, edge=3, rough=1, metal=1, wear=1, h=1, emit=1, team=1, edgy=1, dirt=1, seamy=1)
     a = {k: np.zeros((n, 3) if w == 3 else n, np.float32) for k, w in keys.items()}
     for k, p in enumerate(low.base):
         mine = m.part == k
@@ -323,8 +502,19 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     grain = noise(m.P, 0.05, 3, 41)
     big = noise(m.P, 0.22, 3, 42)
     col = a["col"]
-    # paint rubbed off along edges
-    rub = np.clip(edge, 0, 1) * step(0.40, 0.62, grain * 0.6 + big * 0.4 + 0.12) * a["wear"]
+    # paint goes where things are knocked: on edges that stand out into the open, most where the part is used (Part.use)
+    use = np.ones(n, np.float32)
+    for k, p in enumerate(low.base):
+        at = m.part == k
+        if at.any():
+            use[at] = p.use(m.P[at]) if callable(p.use) else p.use
+    # the ends of the body suffer: far from its axis, low down, in front
+    out_ = np.linalg.norm(m.P[:, :2], axis=1)
+    out_ = out_ / max(np.percentile(out_, 95), 1e-6)
+    open_ = step(0.45, 0.95, m.ao) * (0.25 + 0.75 * step(0.3, 0.95, out_ + 0.25 * m.N[:, 0]))
+    spot = step(0.35, 0.75, noise(m.P, 0.4, 2, 45))        # and some places more than others
+    knock = np.clip(use * open_ * (0.25 + 1.1 * spot), 0, 1.6)
+    rub = np.clip(edge, 0, 1) * step(0.40, 0.62, grain * 0.6 + big * 0.4 + 0.12 * knock) * a["wear"] * knock
     col = mix(col, a["edge"], np.clip(rub * 1.1, 0, 0.9))
     a["team"] *= 1 - np.clip(rub * 1.1, 0, 0.85)
     a["rough"] -= 0.12 * rub
@@ -337,7 +527,7 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     tint = mix(np.array((0.80, 0.86, 1.10), np.float32), np.array((1.05, 1.01, 0.94), np.float32), step(0.25, 0.95, lit))
     col = col * lit[:, None] * tint
     col = mix(col, np.clip(a["edge"] * (0.45 + 0.6 * lit)[:, None], 0, 1), np.clip(edge, 0, 1) * a["edgy"] * 0.8)
-    col = mix(col, col * np.array((0.34, 0.32, 0.36), np.float32), np.clip(seam, 0, 1) * 0.85)
+    col = mix(col, col * np.array((0.34, 0.32, 0.36), np.float32), np.clip(seam, 0, 1) * 0.85 * a["seamy"])
     # dirt: in corners, and dust from the ground up
     grime = np.clip(step(0.75, 0.25, m.ao) * (0.35 + 0.8 * big) + 0.0, 0, 1) * a["dirt"] * 0.42
     col = mix(col, np.tile(rgb("#1c1815"), (n, 1)), np.clip(grime, 0, 0.7))
@@ -345,7 +535,7 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     runs = step(0.52, 0.78, noise(m.P, 0.014, 2, 43, (1, 1, 14))) * step(0.75, 0.3, np.abs(m.Nd[:, 2])) * (0.3 + 0.7 * big) * a["dirt"] * 0.30
     col = mix(col, np.tile(rgb("#211b17"), (n, 1)), np.clip(runs, 0, 0.5))
     # and the paint has chipped here and there
-    chip = step(0.71, 0.73, noise(m.P, 0.016, 2, 44)) * step(0.55, 0.8, big * 0.7 + 0.5 * np.clip(_blur(m, edge, 9.0) * 2.0, 0, 1)) * (a["wear"] > 0.45)
+    chip = step(0.71, 0.73, noise(m.P, 0.016, 2, 44)) * step(0.55, 0.8, big * 0.7 + 0.5 * np.clip(_blur(m, edge, 9.0) * 2.0, 0, 1)) * (a["wear"] > 0.45) * np.clip(knock * 1.3, 0, 1)
     col = mix(col, a["edge"] * lit[:, None] * 0.55, chip * 0.75)
     a["team"] *= 1 - 0.8 * chip
     dust = step(0.34, 0.0, high + 0.25 * (big - 0.5)) * a["dirt"] * 0.38 * (0.5 + 0.5 * grain)
@@ -357,10 +547,14 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     B = np.cross(N0, T) * m.sign[:, None]
     k = np.stack([(m.Nd * T).sum(1), (m.Nd * B).sum(1), (m.Nd * N0).sum(1)], 1)
     k = norm(np.maximum(k, (-1, -1, 0.05)))
-    ao = np.clip(0.25 + 0.75 * m.ao, 0, 1) * (1 - 0.35 * np.clip(seam, 0, 1))
+    thru = np.zeros(n, np.float32)
+    for i, p in enumerate(low.base):
+        if p.through:
+            thru[m.part == i] = p.through
+    ao = np.clip(0.25 + 0.75 * m.ao, 0, 1) * (1 - 0.35 * np.clip(seam, 0, 1) * a["seamy"])
     one = _picture(m, np.column_stack([np.clip(col, 0, 1), np.clip(a["team"], 0, 1)]))
     two = _picture(m, k * 0.5 + 0.5)
-    three = _picture(m, np.column_stack([ao, np.clip(a["rough"], 0.08, 1), np.clip(a["metal"], 0, 1), np.clip(a["emit"], 0, 1)]))
+    three = _picture(m, np.column_stack([ao, np.clip(a["rough"], 0.08, 1), 0.5 + 0.5 * np.clip(a["metal"], 0, 1) - 0.5 * np.clip(thru, 0, 1), np.clip(a["emit"], 0, 1)]))
     return one, two, three
 
 

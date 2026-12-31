@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/art_map_check.gd
-## The art map builds from its cells, nothing large stands where one walks, the ground is where units stand, and it keeps
+## In both looks the art map builds from its cells, nothing large stands where one walks, the ground is where units stand, and it keeps
 ## to its budget.
 
 const LOW := 0.35 # metres over the ground: what is lower one walks over
@@ -16,6 +16,16 @@ func _init() -> void:
 	var scene: Node = load("res://scenes/art_map.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
+	for smooth: bool in [true, false]:
+		print("-- ", "smooth" if smooth else "detailed")
+		scene.Kit.smooth = smooth
+		scene.begin()
+		check(scene)
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)
+
+
+func check(scene: Node) -> void:
 	var g: RefCounted = scene.ground
 	var placed: Array = scene.builder.placed
 	ok(placed.size() > 300 and scene.land.tris > 5000, "it builds: %d pieces, land of %d triangles" % [placed.size(), scene.land.tris])
@@ -31,7 +41,7 @@ func _init() -> void:
 			for x in range(-1, 2):
 				ours[Vector2i(floori(q[0]) + x, floori(q[1]) + y)] = true
 	for p: Dictionary in placed:
-		if p.set == "small" or p.set == "ore":
+		if p.piece.begins_with("tuft") or p.set == "ore": # growth does not hinder
 			continue
 		if not shapes.has(p.piece):
 			shapes[p.piece] = scene.Kit.mesh(p.set, p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -64,6 +74,4 @@ func _init() -> void:
 			draws += m.mesh.get_surface_count()
 	ok(tris < 700000 and draws < 420, "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
 	ok(scene.air.lights <= 40, "%d lights without shadows" % scene.air.lights)
-	ok(scene.Kit.bytes < 260 * 1048576, "%d MB of textures" % (scene.Kit.bytes / 1048576))
-	print("all good" if bad == 0 else "%d failed" % bad)
-	quit(1 if bad > 0 else 0)
+	ok(scene.Kit.bytes < 180 * 1048576, "%d MB of textures read so far, packed" % (scene.Kit.bytes / 1048576))
