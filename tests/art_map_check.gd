@@ -6,6 +6,7 @@ extends SceneTree
 
 const LOW := 0.35 # metres over the ground: what is lower one walks over
 var bad := 0
+var _read := 0
 
 
 func ok(yes: bool, what: String) -> void:
@@ -32,11 +33,41 @@ func _init() -> void:
 				scene.name_of = name
 				scene.begin()
 			check(scene)
+		if FileAccess.file_exists("res://data/maps/%s.json" % name):
+			sinks(name)
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
+## What a map calls chasm or water lies low, seen through the board itself, as the game opens it.
+func sinks(name: String) -> void:
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.name_of = name
+	board.Units.hd = true
+	root.add_child(board)
+	var g: RefCounted = board.ground
+	if g == null or board.dresser == null:
+		ok(false, "the board opens with it")
+		board.free()
+		return
+	var filled := 0
+	var low := 0
+	for s: Dictionary in board.world.map.scenery:
+		if s.kind in ["chasm", "water"]:
+			for y in range(int(s.box[1]) + 3, int(s.box[3]) - 3, 2):
+				for x in range(int(s.box[0]) + 3, int(s.box[2]) - 3, 2):
+					var p := Vector2(x + 0.5, y + 0.5)
+					if g.sample(g.open, p) > 2.5:
+						low += 1
+						filled += int(g.sample(g.rim, p) > 0.0)
+	ok(board.dresser != null and low > 50 and filled == 0, "on the board its chasms and waters are open, %d places of %d are filled" % [filled, low])
+	board.free()
+
+
 func check(scene: Node) -> void:
+	if scene.builder == null or scene.land == null: # a script error does not stop Godot
+		ok(false, "its land is built at all")
+		return
 	var g: RefCounted = scene.ground
 	var placed: Array = scene.builder.placed
 	ok(placed.size() > 300 and scene.land.tris > 5000, "it builds: %d pieces, land of %d triangles" % [placed.size(), scene.land.tris])
@@ -88,4 +119,7 @@ func check(scene: Node) -> void:
 			draws += m.mesh.get_surface_count()
 	ok(tris < (700000 if small else 9000000) and draws < (420 if small else 4000), "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
 	ok(scene.air.lights <= (40 if small else 400), "%d lights without shadows" % scene.air.lights)
-	ok(scene.Kit.bytes < 400 * 1048576, "%d MB of textures read so far, packed" % (scene.Kit.bytes / 1048576))
+	# the kit keeps what it has read, so one opening and a tour of all maps have a limit each
+	ok(scene.Kit.bytes - _read < 250 * 1048576, "%d MB of textures read for it, packed" % ((scene.Kit.bytes - _read) / 1048576))
+	ok(scene.Kit.bytes < 600 * 1048576, "%d MB of textures read so far, packed" % (scene.Kit.bytes / 1048576))
+	_read = scene.Kit.bytes

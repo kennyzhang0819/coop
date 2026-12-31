@@ -80,8 +80,8 @@ static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 		i.multimesh = mm
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/pixel3d/%s.gdshader" % shader)
-		m.set_shader_parameter("color_map", Atlas.color)
-		m.set_shader_parameter("normal_map", Atlas.normal)
+		for map: String in Atlas.maps:
+			m.set_shader_parameter(map, Atlas.maps[map])
 		if shader == "sprite" and not live:
 			m.set_shader_parameter("sway", 1.0)
 		if shader == "hidden" and out.size() == 4: # the first is for what the land hides; this one after the sprites, or they paint over it

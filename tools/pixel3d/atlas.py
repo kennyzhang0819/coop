@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """All sprites of the pixel look in one texture: python3 tools/pixel3d/atlas.py  (about a minute; needs numpy and Pillow)
-Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/views, art/fx and props.py. Never edit those.
-color: alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour. normal: x, y, and 255 where it glows or 102 where it is dyed in the owner's colour."""
+Writes art3d/pixel3d/index.webp, bump.webp, palette.webp and atlas.json from art/kinds, art/views, art/fx and props.py. Never edit those.
+Three bytes a texel, see sprite.gdshaderinc: 11 bits say which entry of the palette it is, 5 and 5 its normal. The palette has the colours
+in its upper half (alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour) and in the lower half, as
+alpha, 255 where it glows or 102 where it is dyed in the owner's colour. Only what view/pixel3d/ plays is in it; frames of anything
+else are [0, 0, 0, 0, 0, 0]."""
 import json, os, sys
 from multiprocessing import Pool
 import numpy as np
@@ -13,8 +16,12 @@ sys.path.insert(0, HERE)
 import landmarks, props
 
 WIDE = 4096
-FX = """boom_s boom_m boom_l muzzle_s muzzle_l shot shot_beasts shot_beasts_air shot_humans_air shot_humans_new shot_plants shot_plants_air
-spin_beasts spin_beasts_air spin_plants_new cut_beasts cut_plants slash_s slash_l storm_plants drone_plants pop puff puff_s star nuke_cloud fungus""".split()
+FX = {"boom_s", "boom_m", "boom_l"}  # and of those the rows of DRAWN in view/pixel3d/fx.gd
+TONES = {"fire", "gold", "leaf", "purple", "cyan", "pink"}
+PLAYED = "idle walk wind hit rest hold loop work cast run".split()  # as in clips() of view/pixel3d/views.gd
+LOOSE = ("hive_egg", "maggot", "pod")  # drawn by view/pixel3d/brood.gd
+STEPS = 15  # of a normal to each side
+DEEP = 2048  # entries of the palette, 64 in a row
 
 
 def shift(a, dy, dx, fill=0):
@@ -91,14 +98,17 @@ def glow(rgba):
 
 
 def frames_of(job):
-    """name, file, cell, rows, k, lit -> name, [(colour, normal, x, y)] trimmed, x and y from the cell's middle."""
-    name, file, cell, rows, k, lit = job
+    """name, file, cell, rows, k, lit, which -> name, [(colour, normal, x, y)] trimmed, x and y from the cell's middle."""
+    name, file, cell, rows, k, lit, which = job
     img = np.array(Image.open(file).convert("RGBA"))
     img[img[..., 3] < 128] = 0
     img[img[..., 3] >= 128, 3] = 255
     out = []
     for r in range(rows):
         for c in range(img.shape[1] // cell):
+            if which is not None and len(out) not in which:
+                out.append(None)
+                continue
             a = np.ascontiguousarray(img[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell])
             out.append(trimmed(grown(a, k), None, lit, cell * k / 2.0, cell * k / 2.0))
     return name, out
@@ -126,36 +136,82 @@ def trimmed(a, n, lit, cx, cy):
     y, x = np.nonzero(c[..., 3])
     y0, y1, x0, x1 = y.min(), y.max() + 1, x.min(), x.max() + 1
     out = np.zeros(c.shape, np.uint8)
-    out[..., 0] = np.clip(np.round(n[..., 0] * 15) * 8 + 128, 0, 255)
-    out[..., 1] = np.clip(np.round(n[..., 1] * 15) * 8 + 128, 0, 255)
+    out[..., 0] = np.clip(np.round(n[..., 0] * STEPS) + STEPS, 0, 2 * STEPS)
+    out[..., 1] = np.clip(np.round(n[..., 1] * STEPS) + STEPS, 0, 2 * STEPS)
     out[..., 2] = e * 255
     out[..., 3] = 255
-    out[c[..., 3] == 0] = (128, 128, 0, 255)
+    out[c[..., 3] == 0] = (STEPS, STEPS, 0, 255)
     return c[y0:y1, x0:x1], out[y0:y1, x0:x1], float(x0 - 2 - cx), float(y0 - 2 - cy)
+
+
+def played(info, pres, view):
+    """The frames of a sheet that clips() of view/pixel3d/views.gd can ask for."""
+    a, out = info["anims"], set()
+    turns = len(info.get("turns", range(5) if view == "side" else range(1)))
+    names = {"idle", "set", "death"} if view == "side" else {"idle", "set"}
+    for pre in pres:
+        for n in PLAYED:
+            names |= {pre + n} if pre + n in a else {f"{pre}{n}@{i}" for i in range(turns)}
+    for n in names & set(a):
+        out |= set(range(int(a[n][0]), int(a[n][0]) + int(a[n][1])))
+    return out
+
+
+def pack(order):
+    """Skyline: each, the tallest first, where it lies lowest. -> places, height"""
+    line, out, high = [(0, 0, WIDE)], [], 0  # x, y, width
+    for h, w in order:
+        w, h = w + 1, h + 1
+        best = None
+        for i, (x, _, _) in enumerate(line):
+            if x + w > WIDE:
+                break
+            y, j, end = 0, i, x + w
+            while j < len(line) and line[j][0] < end:
+                y = max(y, line[j][1])
+                j += 1
+            if best is None or y < best[0]:
+                best = (y, x, i, j)
+        y, x, i, j = best
+        out.append((x, y))
+        high = max(high, y + h)
+        lx, ly, lw = line[j - 1]
+        new = [(x, y + h, w)] + ([(x + w, ly, lx + lw - x - w)] if lx + lw > x + w else [])
+        line[i:j] = new
+        k = 0
+        while k + 1 < len(line):
+            if line[k][1] == line[k + 1][1]:
+                line[k:k + 2] = [(line[k][0], line[k][1], line[k][2] + line[k + 1][2])]
+            else:
+                k += 1
+    return out, (high + 3) // 4 * 4
 
 
 def main():
     kinds = json.load(open(f"{ROOT}/art/kinds.json"))
     fx = json.load(open(f"{ROOT}/art/fx.json"))
     units = json.load(open(f"{ROOT}/data/units.json"))
-    sizes = {k: {1.0} for k in kinds}
+    used, dyed = {}, set()  # art -> size -> forms
     for k, u in units.items():
-        base = units.get(u.get("like", ""), {})
-        sizes[u.get("art", base.get("art", u.get("like", k)))].add(float(u.get("scale", base.get("scale", 1.0))))
-    drawn = {u.get("art", u.get("like", k)) for k, u in units.items() if u.get("scale", units.get(u.get("like", ""), {}).get("scale", 1.0)) == 1.0}
-    dyed = {u.get("art", u.get("like", k)) for k, u in units.items() if u.get("race", units.get(u.get("like", ""), {}).get("race")) == "humans"}
+        u = units.get(u.get("like", ""), {}) | u
+        art = u.get("art", k)
+        used.setdefault(art, {}).setdefault(float(u.get("scale", 1.0)), set()).add(u.get("pre", ""))
+        if u.get("race") == "humans":
+            dyed.add(art)
+    for k in LOOSE:
+        used.setdefault(k, {1.0: {""}})
+    views = json.load(open(f"{ROOT}/art/views/index.json"))  # docs/art-views.md
     jobs = []
-    for k in kinds:
-        for s in sorted(sizes[k]):
-            if s == 1.0 and len(sizes[k]) > 1 and k not in drawn:
-                continue
-            jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, "dyed" if k in dyed else "body"))
-    views = json.load(open(f"{ROOT}/art/views/index.json")) if os.path.exists(f"{ROOT}/art/views/index.json") else {}
-    for k, vs in views.items():  # docs/art-views.md
-        for v, i in vs.items():
-            jobs.append((f"{k}/{v}*1", f"{ROOT}/art/views/{k}_{v}.png", i["cell"], 1, 1.0, "dyed" if k in dyed else "body"))
-    for f in FX:
-        jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
+    for k, sizes in used.items():
+        lit = "dyed" if k in dyed else "body"
+        for s, pres in sorted(sizes.items()):
+            whole = views.get(k, {}).get("side", {}).get("whole", False)
+            jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, lit, set() if whole else played(kinds[k], pres, "side")))
+        for v, i in views.get(k, {}).items():
+            jobs.append((f"{k}/{v}*1", f"{ROOT}/art/views/{k}_{v}.png", i["cell"], 1, 1.0, lit, played(i, sizes.get(1.0, {""}), v)))
+    for f in sorted(FX):
+        n = fx[f]["frames"]
+        jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx", {r * n + i for r, t in enumerate(fx[f]["names"]) if t in TONES for i in range(n)}))
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
     big = landmarks.landmarks()
@@ -169,22 +225,29 @@ def main():
                 seen[key] = None
                 order.append((key, f))
     order.sort(key=lambda q: (-q[0][0][0], -q[0][0][1]))
-    x = y = tall = 0
-    for key, f in order:  # shelves
-        h, w = f[0].shape[:2]
-        if x + w + 1 > WIDE:
-            x, y, tall = 0, y + tall + 1, 0
-        seen[key] = (x, y)
-        x += w + 1
-        tall = max(tall, h)
-    high = (y + tall + 4) // 4 * 4
+    places, high = pack([key[0][:2] for key, _ in order])
     color, normal = np.zeros((high, WIDE, 4), np.uint8), np.zeros((high, WIDE, 4), np.uint8)
-    normal[...] = (128, 128, 0, 255)
-    for key, f in order:
-        x, y = seen[key]
+    normal[...] = (STEPS, STEPS, 0, 255)
+    for (key, f), (x, y) in zip(order, places):
+        seen[key] = (x, y)
         h, w = f[0].shape[:2]
+        assert not color[y:y + h, x:x + w].any()
         color[y:y + h, x:x + w] = f[0]
         normal[y:y + h, x:x + w] = f[1]
+    # 0 is nothing, 1 the outline: cast.gdshader counts on it
+    both = color.view("<u4")[..., 0].astype(np.uint64) | normal[..., 2].astype(np.uint64) << np.uint64(32)
+    none, ring = np.uint64(0), np.uint64(128 << 24)
+    entries = np.array([none, ring] + [v for v in np.unique(both) if v not in (none, ring)], np.uint64)
+    assert len(entries) <= DEEP, "more colours than the palette has room for"
+    by = np.argsort(entries)
+    which = by[np.searchsorted(entries, both, sorter=by)].astype(np.uint16)
+    index = np.zeros((high, WIDE, 3), np.uint8)
+    index[..., 0] = which & 255
+    index[..., 1] = which >> 8 | normal[..., 0].astype(np.uint16) << 3
+    palette = np.zeros((DEEP // 64 * 2, 64, 4), np.uint8)
+    flat = palette.reshape(-1, 4)
+    flat[:len(entries), :] = (entries & np.uint64(0xffffffff)).astype("<u4").view(np.uint8).reshape(-1, 4)
+    flat[DEEP:DEEP + len(entries), 3] = entries >> np.uint64(32)
     out = {}
     for name, frames in made.items():
         rows = []
@@ -195,10 +258,12 @@ def main():
                 rows.append([*seen[(f[0].shape, f[0].tobytes())], f[0].shape[1], f[0].shape[0], f[2], f[3]])
         out[name] = rows
     os.makedirs(f"{ROOT}/art3d/pixel3d", exist_ok=True)
-    Image.fromarray(color).save(f"{ROOT}/art3d/pixel3d/color.webp", lossless=True, exact=True, method=4)
-    Image.fromarray(normal[..., :3]).save(f"{ROOT}/art3d/pixel3d/normal.webp", lossless=True, method=4)
+    save = lambda a, name: Image.fromarray(a).save(f"{ROOT}/art3d/pixel3d/{name}.webp", lossless=True, exact=True, method=4)
+    save(index, "index")
+    save(np.repeat(normal[..., 1:2], 3, -1), "bump")
+    save(palette, "palette")
     json.dump(out, open(f"{ROOT}/art3d/pixel3d/atlas.json", "w"), separators=(",", ":"))
-    print(f"{len(made)} sheets, {len(order)} frames, {WIDE}x{high}")
+    print(f"{len(made)} sheets, {len(order)} frames, {len(entries)} colours, {WIDE}x{high}, {WIDE * high * 3 / 1e6:.0f} MB, {sum(k[0][0] * k[0][1] for k, _ in order) / WIDE / high:.0%} full")
 
 
 if __name__ == "__main__":

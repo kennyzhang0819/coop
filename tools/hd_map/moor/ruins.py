@@ -56,7 +56,14 @@ def face(seed, w, h, low=-0.3, deep=0.7, batter=0.06, skip=None, y=0.35, t=(0.26
 
 def cope(bm, seed, w, z, y=0.32, deep=0.85, t=0.2):
     r = random.Random(seed)
-    course(bm, r, -w / 2, w / 2, z, t, y, deep, (0.6, 1.0), 0.03)
+    x = -w / 2
+    while x < w / 2 - 0.1:  # slabs, some gone, some slid
+        l = min(r.uniform(0.45, 1.05), w / 2 - x)
+        if r.random() > 0.24:
+            hewn(bm, r, (x + l / 2, y + r.uniform(-0.09, 0.07), z + t / 2 + r.uniform(-0.03, 0.05)), (l - 0.06, deep * r.uniform(0.75, 1.0), t * r.uniform(0.8, 1.25)), r.gauss(0, 0.09), 0.07, 0.75, 0.13)
+        else:
+            hewn(bm, r, (x + l * 0.4, y + 0.1, z + 0.02), (l * 0.5, deep * 0.45, t), r.random() * 3, 0.2, 0.9, 0.2)
+        x += l
     return bm
 
 
@@ -157,6 +164,25 @@ def quay_b():
     return bm
 
 
+def footing(seed, long, gap=None):
+    """What is left of a wall where one walks: a course or two, no higher than 0.3 m."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    x = -long / 2
+    while x < long / 2:
+        l = r.uniform(0.32, 0.7)
+        if gap is None or abs(x + l / 2 - gap) > 0.45:
+            for y in (-0.19, 0.19):
+                if r.random() < 0.86:
+                    h = r.uniform(0.20, 0.31) if r.random() < 0.7 else 0.13
+                    hewn(bm, r, (x + l / 2 + r.uniform(-0.04, 0.04), y + r.uniform(-0.05, 0.05), h / 2 - 0.1), (l * 0.9, 0.36, h + 0.18), r.gauss(0, 0.12), 0.03, 0.7, 0.12)
+        x += l
+    for i in range(int(long * 2)):
+        s = r.uniform(0.12, 0.26)
+        hewn(bm, r, (r.uniform(-long / 2, long / 2), r.choice((-1, 1)) * r.uniform(0.45, 1.0), s * 0.2), (s * 1.4, s, s * 0.8), r.random() * 6, 0.3, 0.6, 0.14)
+    return bm
+
+
 def rubble(seed, n, spread):
     r = random.Random(seed)
     bm = bmesh.new()
@@ -247,7 +273,9 @@ def column(h, broken):
         hewn(bm, r, (0.08, 0, z), (0.7, 0.75, 0.5), 0.4, 0.4, 0.9, 0.2)
     else:
         limb(bm, [Vector((0, 0, z - 0.02)), Vector((0, 0, z + 0.28))], [0.46, 0.72], 12)
-        hewn(bm, r, (0, 0, z + 0.36), (1.25, 1.25, 0.24), 0, 0, 0.15, 0.03)
+        hewn(bm, r, (0.03, 0, z + 0.36), (1.25, 1.2, 0.26), 0.05, 0.03, 1.0, 0.16)
+        for i in range(4):  # the springing of a vault that fell
+            hewn(bm, r, (r.uniform(-0.3, 0.3), r.uniform(-0.25, 0.3), z + 0.55 + 0.1 * i), (0.5, 0.42, 0.34), r.random() * 6, 0.25, 0.8, 0.16)
     return bm
 
 
@@ -326,7 +354,7 @@ def span():
 
 SETS = {
     "walls": lambda: [("wall_a", wall_a(), 560, masonry, 0.028), ("wall_b", wall_b(), 640, masonry, 0.028), ("wall_c", wall_c(), 720, masonry, 0.028), ("wall_d", wall_d(), 760, masonry, 0.028), ("short", wall_short(), 240, masonry, 0.028), ("pier", pier(), 420, masonry, 0.028),
-                      ("quay_a", quay_a(), 480, masonry, 0.028), ("quay_b", quay_b(), 480, masonry, 0.028), ("rubble_a", rubble(21, 16, 1.0), 520, masonry), ("rubble_b", rubble(22, 9, 0.7), 320, masonry), ("span", span(), 900, masonry, 0.028),
+                      ("quay_a", quay_a(), 480, masonry, 0.028), ("quay_b", quay_b(), 480, masonry, 0.028), ("rubble_a", rubble(21, 16, 1.0), 520, masonry), ("rubble_b", rubble(22, 9, 0.7), 320, masonry), ("footing_a", footing(41, 3.6), 520, masonry, 0.028), ("footing_b", footing(42, 3.0, 0.3), 460, masonry, 0.028), ("footing_c", footing(43, 1.8), 300, masonry, 0.028), ("span", span(), 900, masonry, 0.028),
                       ("grave_round", grave(1, "round"), 150, smooth_stone, 0.025), ("grave_gable", grave(2, "gable"), 170, smooth_stone, 0.025), ("grave_wheel", grave(3, "wheel"), 360, smooth_stone, 0.025), ("tomb", grave(4, "tomb"), 260, smooth_stone, 0.028), ("mourner", mourner(), 1000, smooth_stone, 0.022)],
     "abbey": lambda: [("nave", nave(), 2400, masonry, 0.045), ("gable", gable(), 3400, masonry, 0.05), ("gate", gate(), 1000, masonry), ("column", column(3.6, False), 800, masonry), ("column_broken", column(1.7, True), 560, masonry), ("column_fallen", fallen(), 520, masonry)],
 }

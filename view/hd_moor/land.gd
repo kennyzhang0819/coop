@@ -19,6 +19,7 @@ func build_hd() -> ShaderMaterial:
 	never.fill(-1.0)
 	for l in range(Ground.ROCK, Ground.LAYERS):
 		_f[l] = never
+	_draw_back()
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for s in SETS:
@@ -62,6 +63,35 @@ func build_hd() -> ShaderMaterial:
 		b[i] = int(clampf(-g.rim[i] / 3.0, 0.0, 1.0) * 255.0)
 	shore = ImageTexture.create_from_image(Image.create_from_data(g.w, g.h, false, Image.FORMAT_L8, b))
 	return m
+
+
+## Turf of high ground ends where one walks no more, so that a cliff has the whole gap to come down in. Masonry stays upright.
+func _draw_back() -> void:
+	var g := ground
+	var low := PackedByteArray()
+	var up := PackedByteArray()
+	low.resize(g.w * g.h)
+	up.resize(g.w * g.h)
+	for y in g.size.y:
+		for x in g.size.x:
+			var c := g.cell(x, y)
+			if c == 0:
+				continue
+			var i := (x + Ground.PAD) * 2 + (y + Ground.PAD) * 2 * g.w
+			for v in 3:
+				for u in 3:
+					if c == 2 or c == 3:
+						up[i + u + v * g.w] = 1
+					else:
+						low[i + u + v * g.w] = 1
+	var dl := g._spread(low)
+	var du := g._spread(up)
+	for i in dl.size():
+		if up[i] == 1 or dl[i] + du[i] > 4.5 or g.rim[i] < 1.0:
+			continue
+		var p := g.place(i)
+		if not look.get("built", []).any(func(q: Array) -> bool: return p.x >= q[0] - 1 and p.y >= q[1] - 1 and p.x < q[2] + 1 and p.y < q[3] + 1):
+			_f[Ground.UPPER][i] = minf(_f[Ground.UPPER][i], 0.22 - du[i])
 
 
 ## The routes the ways were worn along; a stretch two of them share is kept once.

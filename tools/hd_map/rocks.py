@@ -257,7 +257,8 @@ def main():
     if kit.SMOOTH:
         return blocks()
     made = [("cliff_a", cliff(3, 3.6, 2.9), 900), ("cliff_b", cliff(8, 3.4, 3.4), 950), ("cliff_c", cliff(14, 3.8, 2.6), 900), ("cliff_d", cliff(21, 3.0, 3.9), 950),
-            ("cliff_tall", cliff(33, 4.4, 5.6, 2.2), 1300), ("boulder_a", boulder(4), 320), ("boulder_b", boulder(5, 0.95), 320), ("boulder_c", boulder(9, 0.6), 280),
+            ("cliff_tall", cliff(33, 4.4, 5.6, 2.2), 1300),
+            ("cliff_e", cliff(41, 3.2, 3.1, big=1.5), 700), ("cliff_f", cliff(52, 4.4, 2.8, big=0.75), 1000), ("cliff_g", cliff(63, 2.6, 3.6, big=1.9), 650), ("cliff_h", cliff(74, 4.0, 3.3), 950), ("cliff_low", cliff(85, 3.8, 1.7, big=0.8), 650), ("boulder_a", boulder(4), 320), ("boulder_b", boulder(5, 0.95), 320), ("boulder_c", boulder(9, 0.6), 280),
             ("spire_a", spire(2), 800), ("spire_b", spire(6, 3.2), 700)]
     bake_rocks("rocks", made)
 
