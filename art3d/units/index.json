@@ -1,0 +1,136 @@
+{
+ "archer": {
+  "faction": "humans",
+  "height": 1.25,
+  "wide": 1.25,
+  "tris": 1948,
+  "stride": 1.26,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "citadel": {
+  "faction": "humans",
+  "height": 4.77,
+  "wide": 5.0,
+  "tris": 5648,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
+ "howitzer": {
+  "faction": "humans",
+  "height": 1.34,
+  "wide": 2.33,
+  "tris": 4358,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.75,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.4,
+    "loop": false
+   },
+   "set": {
+    "seconds": 1.6,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.0
+   }
+  }
+ },
+ "skyhawk": {
+  "faction": "humans",
+  "height": 0.97,
+  "wide": 2.38,
+  "tris": 2140,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.4,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.2
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "thornblade": {
+  "faction": "plants",
+  "height": 2.11,
+  "wide": 1.7,
+  "tris": 2696,
+  "stride": 1.25,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.85,
+    "loop": false,
+    "hit": 0.22,
+    "hit2": 0.48
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   }
+  }
+ }
+}
