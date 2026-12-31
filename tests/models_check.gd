@@ -7,7 +7,7 @@ const DIR := "res://art3d/units/"
 const UNIT_CLIPS := ["idle", "walk", "attack", "death"]
 const HALL_CLIPS := ["idle", "death"]
 const LOOPS := ["idle", "walk", "s_idle", "s_walk", "work"]
-const MORE := {"howitzer": ["set", "s_idle", "s_attack"], "watchpod": ["set", "s_idle"], "seed_gate": ["set", "s_idle"], "root_mole": ["work"]}
+const MORE := {"howitzer": ["set", "s_idle", "s_attack"], "watchpod": ["set", "s_idle"], "seed_gate": ["set", "s_idle"], "root_mole": ["work"], "pitcher_pit": ["attack"]}
 const DRONES := {"pollen_drone": {"r": 0.25, "air": true}} # small things that are no kind in units.json
 var bad := 0
 

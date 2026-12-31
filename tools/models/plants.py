@@ -5,6 +5,8 @@ from kit import *
 
 SAP, HOT = "#ffa51e", "#fffbd0"
 DEW, FOAM = "#2ab4e8", "#eaffff"
+RAMPS["ivory"] = ["#6a5440", "#a08a68", "#d2bd92", "#ecdcb6", "#fffae4"]
+LIN["ivory"] = np.array([lin(h) for h in RAMPS["ivory"]])
 
 
 def limb(a, b, ra, rb, ramp="bark", n=7, bow=(0, 0, 0), knot=0.12):
@@ -152,6 +154,22 @@ def flower(at, d, r, heart=True, count=6, bend=-30):
         out.append(tuft(Vector(at) + o * r * 0.12, o + d * 0.45, r, r * 0.8, "white", bend * -1, d, r * 0.09, 0.7).team())
     if heart:
         out.append(lathe([(-r * 0.05, r * 0.26), (r * 0.22, r * 0.2), (r * 0.3, 0)], 6).aim(d).move(*at).glow(HOT, SAP, Vector(at) + d * r * 0.3, r * 0.4))
+    return out
+
+
+def bloom(at, d, r):
+    """A great flower: two rings of the team's petals, green below, a sun of sap in it."""
+    d = Vector(d).normalized()
+    s = d.orthogonal().normalized()
+    t = d.cross(s)
+    out = []
+    for n, k, w, up, turn, ramp in ((7, 1.05, 0.6, 0.02, 0.5, "leaf"), (8, 1.0, 0.72, 0.28, 0.0, None), (6, 0.62, 0.62, 0.8, 0.3, None)):
+        for i in range(n):
+            a = 2 * math.pi * (i + turn) / n
+            o = s * math.cos(a) + t * math.sin(a)
+            p = tuft(Vector(at) + o * r * 0.1 + d * r * 0.1 * up, o + d * up, r * k, r * w, ramp or "white", 24, d, r * 0.07, 0.6)
+            out.append(p if ramp else p.team())
+    out.append(lathe([(0, r * 0.24), (r * 0.16, r * 0.22), (r * 0.3, 0)], 9).aim(d).move(*at).glow(HOT, SAP, Vector(at) + d * r * 0.3, r * 0.3))
     return out
 
 
@@ -377,22 +395,17 @@ def bloomwood():
         # Lamps of sap on twigs.
         m.add(tube([(0.62 * s, -0.5, 1.75), (1.0 * s, -0.95, 1.9), (1.2 * s, -1.2, 1.75)], [0.12, 0.08, 0.04], 6, "bark_pale"), bone="trunk")
         m.add(lathe([(-0.24, 0), (-0.12, 0.13), (0.05, 0.14), (0.16, 0)], 7, axis="z").move(1.21 * s, -1.21, 1.6).glow(HOT, SAP, (1.21 * s, -1.21, 1.5), 0.24), bone="trunk")
-    # Crowns: one great bloom, two lesser. The skirt of the great one is the team's.
-    m.add(dome((0, 0.1, 3.05), (1.35, 1.3, 0.85), 46, 0.82, ("petal",), low=-0.1, droop=35, seed=4, spread=0.6), bone="crown")
-    for i in range(13):
-        a = 2 * math.pi * i / 13 + 0.1
-        c, q = math.cos(a), math.sin(a)
-        m.add(tuft((1.02 * c, 0.1 + 1.0 * q, 2.86), (c, q, -0.12), 0.98, 0.66, "white", 48, (0, 0, 1), 0.06, 0.6).team(), bone="crown")
+    # Crowns lean back from the trunk, so that its heart is seen from above; pale, so that the team's blooms on them show.
+    m.add(tube([(0, 0.1, 2.3), (0, 0.45, 2.65), (0, 0.75, 2.9)], [0.6, 0.45, 0.4], 10, "bark_pale", ridge=(4, 0.08)), bone="trunk")
+    m.add(dome((0, 0.85, 3.0), (1.3, 1.08, 0.78), 38, 0.78, ("ivory", "ivory", "leaf_dark"), low=-0.12, droop=35, seed=4, spread=0.6), bone="crown")
     for s, b in ((-1, "side0"), (1, "side1")):
-        m.add(dome((1.35 * s, 0.35, 2.5), (0.62, 0.6, 0.45), 18, 0.5, ("petal",), seed=8 + s, team=3), bone=b)
-    for k in range(6):    # the bud at the top opens to the sky
-        a = math.radians(60 * k)
-        m.add(tuft((0.13 * math.cos(a), 0.1 + 0.13 * math.sin(a), 3.72), (math.cos(a), math.sin(a), 1.3), 0.62, 0.46, "white", 35, (-math.cos(a), -math.sin(a), 1), 0.05, 0.65).team(), bone="crown")
-    m.add(lathe([(-0.1, 0.16), (0.12, 0.2), (0.3, 0.0)], 7, axis="z").move(0, 0.1, 3.82).glow(HOT, SAP, (0, 0.1, 4.1), 0.3), bone="crown")
-    for i in range(10):
-        a = 2 * math.pi * i / 10 + 0.3
-        c, q = math.cos(a), math.sin(a)
-        m.add(tuft((0.6 * c, 0.05 + 0.6 * q, 2.5), (c, q, -0.55), 0.85, 0.42, "leaf", 20, (0, 0, 1), 0.05, 0.7), bone="crown")
+        m.add(dome((1.5 * s, 0.3, 2.45), (0.68, 0.7, 0.48), 20, 0.52, ("ivory", "leaf_dark", "ivory"), seed=8 + s), bone=b)
+        m.add(dome((0.95 * s, 1.55, 2.3), (0.72, 0.6, 0.45), 16, 0.54, ("leaf_dark", "ivory"), seed=11 + s), bone=b)
+        m.add(bloom((1.52 * s, 0.05, 2.86), (0.35 * s, -0.55, 1), 0.68), bone=b)
+        m.add(bloom((1.3 * s, 1.75, 2.62), (0.5 * s, 0.2, 1), 0.46), bone=b)
+        for x, y, z in ((0.55, -0.12, 2.42), (0.95, -0.3, 2.2)):
+            m.add(tuft((x * s, y, z), (0.2 * s, -1, -0.35), 0.62, 0.36, "leaf", 45, (0, 0, 1), 0.05, 0.6), bone="trunk")
+    m.add(bloom((0, 0.42, 3.66), (0, -0.55, 1), 1.02), bone="crown")
 
     def idle(t):
         return {"crown": dict(r=(1.2 * wave(t), 1.2 * wave(t, 1, 0.25), 0), s=(1, 1, 1 + 0.012 * wave(t, 2))), "side0": (2 * wave(t, 1, -0.1), 2 * wave(t, 1, 0.2), 0), "side1": (2 * wave(t, 1, 0.4), 2 * wave(t, 1, 0.1), 0), "heart": dict(s=1 + 0.05 * max(0, wave(t, 4)))}

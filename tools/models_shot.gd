@@ -4,7 +4,7 @@ extends SceneTree
 ## beside: the 2D drawing over the model. play: a clip in 8 frames for each unit (clip=walk). Loads the bytes as the game does.
 
 const DIR := "res://art3d/units/"
-const HALLS := ["citadel", "great_den", "bloomwood"]
+const HALLS := ["citadel", "great_den", "bloomwood", "mirror_court", "sundial", "first_light", "glass_bud"]
 const DARK := Color("3a3632")
 const PLAYER := [Color("d8343a"), Color("2f7de0"), Color("e08a1e"), Color("9a48d8")]
 const HOME := {"humans": Color("c8323a"), "beasts": Color("d8641e"), "plants": Color("d8488c")}
