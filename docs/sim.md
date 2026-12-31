@@ -36,7 +36,7 @@ The sim gives `build` and `flee` itself.
 
 ## Events
 
-`world.events` holds what happened in the last tick: `e`, `pos` and
+`world.events` holds what happened in the last tick, and in the commands given just before it (instant abilities and powers). Read it once after each `step()`: `e`, `pos` and
 
 | `e` | More | When |
 |---|---|---|
@@ -99,6 +99,10 @@ The sim gives `build` and `flee` itself.
 | `aligned`, `locking` (`v` the target), `drinking`, `shaded` (`v` the shade) | |
 | `quicken`, `inject` (`v` how many are waiting) | on buildings |
 | `egg` | morphing, merging or growing in; `warping` with it for a plant that still needs its field |
+
+## Teams
+
+0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it, nothing hurts it, and `world.near` does not find it.
 
 ## A unit
 

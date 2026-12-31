@@ -99,7 +99,11 @@ func _tick_unit(u: Unit) -> void:
 		if u.built >= 1.0 and u.powered and not u.stunned:
 			for i in u.cds.size():
 				u.cds[i] -= DT * u.m_attack
-			if u.d.armed:
+			if not u.orders.is_empty() and u.orders[0].t == "attack": # told whom to shoot
+				var t := unit(u.orders[0].u)
+				if not may_attack(u, t) or not attack(u, t, false):
+					u.orders.pop_front()
+			elif u.d.armed:
 				engage(u, 0.0)
 			if not u.cargo.is_empty() and u.d.has("bunker"):
 				for id: int in u.cargo:
@@ -394,6 +398,7 @@ func _order(owner: int, c: Dictionary) -> String:
 		if u.structure and o.t != "stop":
 			if o.t == "attack" and u.d.armed and may_attack(u, unit(o.u)):
 				u.tgt = o.u
+				u.orders = [{"t": "attack", "u": o.u}]
 			continue
 		if o.t == "stop":
 			u.orders.clear()

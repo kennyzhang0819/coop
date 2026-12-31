@@ -9,8 +9,6 @@ Goal: as close to StarCraft II co-op as agents can get, with our own names and l
 - [x] Three maps with a check that everything can be reached
 - [x] Art import, a bare viewer, a test
 
-Written but only run, not checked one by one: each ability's effect, the powers, cloaking, cargo, upgrades. Stage 2 does that.
-
 ## Trial: 2D or 3D (decided: 3D, Forward+)
 
 - [x] The three maps in 3D with the sim running on them ([3d.md](3d.md))
@@ -30,9 +28,9 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 
 Milestone: a test per ability. Side by side, one agent per faction.
 
-- [ ] Humans (16), [ ] Beasts (15), [ ] Plants (18): abilities, forms, upgrades, and numbers held against the originals
+- [x] Humans (16), Beasts (15), Plants (18): abilities, forms, upgrades, and numbers held against the originals ([units.md](units.md), `tests/kits/`)
 - [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction)
-- [ ] The three commanders' rules, powers and the hero
+- [x] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units within a tick's budget
 
 ## Stage 3: The first mission, alone

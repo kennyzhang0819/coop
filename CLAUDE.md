@@ -15,6 +15,8 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - `data/maps/` and `art/maps/` are written by `tools/maps.py`: change it and run it, never the files. Art is copied from the screep repo by `tools/import_art.py`. `art/` has a `.gdignore` and is read as bytes (`view/art.gd`).
 - The 3D board (`scenes/main3d.tscn`, `view/*3d.gd`, `view/ground.gd`): docs/3d.md. After a change there run `tests/view3d_check.gd` and take a picture with `tools/shot3d.gd`. `art3d/ground/` is written by `tools/ground3d.py`.
 - After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture and read it.
+- Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
+- After a change to `sim/` or `data/`: `tests/abilities.sh` (seven seconds; one part: `-s tests/abilities_check.gd -- part=beasts only=fungus`). Tests of abilities are the `t_` functions in `tests/kits/`, on the empty field of `bench.gd`.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Working side by side
