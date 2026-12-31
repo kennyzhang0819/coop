@@ -23,7 +23,11 @@ def beds(seed, w, h, deep, low=-0.4, lean=0.35, out=0.0, top_even=0.06, thin=(0.
             back = lean * k + 0.35 * edge + row + r.uniform(-0.13, 0.13) - out
             last = z + t > h - 0.15
             top = t * (1.12 if not last else 1.0 + r.uniform(-1, 1) * top_even)
-            hewn(bm, r, (x + l / 2, back + deep / 2, z + top / 2), (l * 1.16, deep, top), r.gauss(0, 0.09), 0.035, 0.4, 0.10)
+            d = deep * (1.0 if not last else r.uniform(0.35, 1.0))
+            if last and r.random() < 0.28:  # broken off
+                x += l * 0.9
+                continue
+            hewn(bm, r, (x + l / 2, back + d / 2, z + top / 2), (l * 1.16, d, top), r.gauss(0, 0.09 if not last else 0.22), 0.035 if not last else 0.09, 0.4 if not last else 0.9, 0.10 if not last else 0.2)
             x += l * 0.9
         z += t * 0.92
     for i in range(3):
@@ -66,6 +70,16 @@ def dolmen():
     return bm
 
 
+def vent():  # a mound of slate round a hole
+    r = random.Random(5)
+    bm = bmesh.new()
+    for ring, (d, z, n, s) in enumerate(((1.12, 0.10, 11, 0.62), (0.94, 0.42, 9, 0.56), (0.80, 0.70, 8, 0.44))):
+        for i in range(n):
+            a = 6.283 * (i + 0.5 * ring) / n + r.uniform(-0.1, 0.1)
+            hewn(bm, r, (math.cos(a) * d, math.sin(a) * d, z), (s, s * 1.25, 0.46 + 0.2 * r.random()), a, 0.14, 0.6, 0.12)
+    return bm
+
+
 def main():
     sculpt.begin()
     made = [(f"step_{n}", beds(s, 3.0, 2.0, 1.0, lean=0.30, out=0.10, thin=(0.2, 0.55)), 520, slate) for n, s in zip("abcdef", (3, 8, 14, 23, 31, 47))]
@@ -73,7 +87,7 @@ def main():
              ("cliff_tall", beds(33, 4.6, 5.8, 2.2, thin=(0.35, 1.0), lean=0.6), 1200, slate, 0.045)]
     made += [(f"bank_{n}", beds(s, 2.8, 1.75, 1.0, low=-0.2, lean=0.45, out=0.05, thin=(0.22, 0.5)), 420, slate) for n, s in zip("abc", (61, 62, 63))]
     made += [("boulder_a", boulder(4), 300, slate), ("boulder_b", boulder(5, 0.9), 300, slate), ("boulder_c", boulder(9, 0.5, 1.5), 300, slate), ("slab", boulder(17, 0.28, 1.6), 240, slate),
-             ("menhir_a", menhir(1, 3.0, 0.62), 380, smooth_stone), ("menhir_b", menhir(2, 2.4, 0.75, -0.08), 360, smooth_stone), ("menhir_c", menhir(3, 3.6, 0.55, 0.12), 400, smooth_stone), ("dolmen", dolmen(), 700, smooth_stone)]
+             ("menhir_a", menhir(1, 3.0, 0.62), 380, smooth_stone), ("menhir_b", menhir(2, 2.4, 0.75, -0.08), 360, smooth_stone), ("menhir_c", menhir(3, 3.6, 0.55, 0.12), 400, smooth_stone), ("dolmen", dolmen(), 700, smooth_stone), ("vent", vent(), 700, slate)]
     sculpt.bake("moor_rocks", made, STONE)
 
 

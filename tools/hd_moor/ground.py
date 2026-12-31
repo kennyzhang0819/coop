@@ -73,9 +73,9 @@ def peat():  # trodden, dark, calm: most of what one walks on
     clods = t.noise(14, 80, 1.1)
     h = big * 0.06 + mid * 0.05 + clods * 0.022 + fine * 0.002
     s, tone = t.stones(420, 0.03, 0.16, squash=0.45, power=3.0, clear=0.05 + 0.95 * step(0.52, 0.75, t.noise(2, 10)))
-    c = mix(col("#4a423c"), col("#62574b"), step(0.25, 0.75, big * 0.5 + mid * 0.5))
-    c = mix(c, col("#6f6454"), step(0.6, 0.9, clods) * 0.35)
-    c = mix(c, col("#39342f"), step(0.42, 0.2, clods) * 0.4)
+    c = mix(col("#5a5045"), col("#776a59"), step(0.25, 0.75, big * 0.5 + mid * 0.5))
+    c = mix(c, col("#857762"), step(0.6, 0.9, clods) * 0.35)
+    c = mix(c, col("#463e36"), step(0.42, 0.2, clods) * 0.4)
     c = mix(c, col("#565a40"), step(0.6, 0.85, t.noise(3, 30)) * 0.35)
     c = c * (0.95 + 0.10 * fine)[..., None]
     on = s > 0
@@ -99,23 +99,29 @@ def _sward(name, seed, tones, size, count, wide, bare):
 
 
 def grass():
-    _sward("moor_grass", 42, ("#323d33", "#4a5a40", "#6d7a50", "#7a7450"), (64, 120), 2600, 0.12, 0.0)
+    _sward("moor_grass", 42, ("#363e2f", "#4f583b", "#6f774b", "#7d744c"), (100, 190), 1500, 0.13, 0.0)
 
 
-def heath():  # moss in cushions, heather between
+def heath():  # moss in soft cushions, faded heather between
     t = Tile(43)
     r = t.r
-    big, fine = t.noise(2, 8), t.noise(40, 300, 0.7)
-    s, tone = t.stones(900, 0.10, 0.62, squash=0.42, power=2.0)
-    s = blur(s, 0.012)
-    c = mix(col("#3f4b32"), col("#66703f"), np.clip(tone * 0.7 + big * 0.3, 0, 1))
-    c = mix(c, col("#7f8450"), step(0.10, 0.17, s) * 0.4)
-    h = s + fine * 0.006
-    kinds = [clump(r, int(r.uniform(40, 76)), 11, 0.16, 1.0) for _ in range(12)]
-    tuft, own = np.zeros((N, N)), np.zeros((N, N))
-    scatter(t, r, kinds, 520, step(0.5, 0.75, t.noise(2, 9)), h, tuft, own, 0.06)
-    c = mix(c, mix(col("#3b3038"), col("#85657c"), tuft), step(0.02, 0.2, tuft))
-    T.save("moor_heath", c * (0.92 + 0.16 * fine)[..., None], h, 0.92 + 0 * h, 0.8, 0.8)
+    big, mid, fine = t.noise(2, 8), t.noise(5, 22), t.noise(30, 200, 0.8)
+    h, own = big * 0.05, np.zeros((N, N))
+    for s in np.sort(0.08 + 0.62 * r.random(1100) ** 2.4)[::-1]:  # domes, each its own
+        cy, cx = r.integers(0, N, 2)
+        px = int(s / METRES * N) + 2
+        yy, xx = np.mgrid[-px:px + 1, -px:px + 1] / N * METRES / s
+        d = np.hypot(xx, yy * r.uniform(1.0, 1.35))
+        iy, ix = np.ix_((np.arange(-px, px + 1) + cy) % N, (np.arange(-px, px + 1) + cx) % N)
+        top = np.sqrt(np.clip(1 - d * d, 0, 1)) * s ** 0.7 * 0.24 + big[cy, cx] * 0.05
+        on = (d < 1) & (top > h[iy, ix])
+        h[iy, ix] = np.where(on, top, h[iy, ix])
+        own[iy, ix] = np.where(on, r.random(), own[iy, ix])
+    h = blur(h, 0.010) + fine * 0.010
+    c = mix(col("#4d5535"), col("#6b7143"), np.clip(own * 0.55 + big * 0.45, 0, 1))
+    c = mix(c, col("#777a4a"), step(0.55, 0.9, fine) * 0.35)
+    c = mix(c, mix(col("#4d3f46"), col("#7a6470"), fine), step(0.50, 0.66, mid) * (own > 0.25) * 0.8)
+    T.save("moor_heath", c * (0.92 + 0.14 * fine)[..., None], h, 0.92 + 0 * h, 0.7, 0.5)
 
 
 def mud():  # soft, with water standing in it
@@ -232,7 +238,12 @@ def litter():  # leaves and twigs under old trees
     T.save("moor_litter", c * (0.92 + 0.14 * fine)[..., None], h, 0.85 + 0 * h, 0.9, 0.8)
 
 
-ALL = {f.__name__: f for f in (peat, grass, heath, mud, pebbles, rock, flags, litter)}
+def clouds():  # four fields of soft noise: the night in the water, mist, shadows of clouds
+    t = Tile(49)
+    T.put("moor_clouds", np.dstack([step(0.1, 0.9, t.noise(1, k, 2.0)) for k in (9, 14, 8, 24)])[::2, ::2], 92)
+
+
+ALL = {f.__name__: f for f in (peat, grass, heath, mud, pebbles, rock, flags, litter, clouds)}
 
 
 def run(n):

@@ -169,8 +169,8 @@ def paint(mat, spec, what):
     k.put(g.outputs["Normal"], z.inputs[0])
     up = z.outputs[2]
     near, far = k.ao(0.30), k.ao(1.5)
-    grows = k.math("ADD", k.range(up, 0.25, 0.85, 0.0, 0.62), k.math("ADD", k.math("MULTIPLY", k.noise(1.3, 4), 0.55), k.math("MULTIPLY", k.noise(6.0, 4), 0.25)))
-    mossy = k.math("MULTIPLY", k.range(grows, 0.80, 0.98), moss)
+    grows = k.math("ADD", k.range(up, 0.25, 0.85, 0.0, 0.52), k.math("ADD", k.math("MULTIPLY", k.noise(1.1, 4), 0.75), k.math("MULTIPLY", k.noise(6.0, 4), 0.25)))
+    mossy = k.math("MULTIPLY", k.range(grows, 0.84, 0.98), moss)
     runs = k.math("MULTIPLY", k.math("MULTIPLY", k.range(k.noise(1.6, 4, (2.6, 2.6, 0.22)), 0.50, 0.62), k.range(up, 0.55, 0.15)), wet)
     if what == "rough":
         q = k.n("CombineColor")
@@ -187,7 +187,7 @@ def paint(mat, spec, what):
     c = k.mix(c, lin(crack), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.49, 0.43), 0.75))
     c = k.mix(c, lin("#9aa08a"), k.math("MULTIPLY", k.range(k.noise(3.2, 6), 0.62, 0.68), 0.45))  # lichen
     c = k.mix(c, k.mix(lin("#ffffff"), lin("#3a424c"), k.math("MULTIPLY", runs, 0.75)), 1.0, "MULTIPLY")
-    green = k.mix(lin("#3c4a2b"), lin("#6f7c44"), k.range(k.noise(11.0, 5), 0.35, 0.68))
+    green = k.mix(lin("#434c2e"), lin("#62693d"), k.range(k.noise(3.0, 5), 0.35, 0.68))
     c = k.mix(c, green, k.math("MULTIPLY", mossy, 0.92))
     c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.75, 0.25, 0.0, 0.18)), 1.0, "MULTIPLY")
     shade = k.math("MULTIPLY", k.range(near, 0.0, 1.0, 0.25, 1.0), k.range(far, 0.0, 0.9, 0.42, 1.0))

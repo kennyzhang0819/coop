@@ -16,6 +16,7 @@ const Fx := preload("res://view/fx3d.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
+const DETAILED := {"moor": "res://view/hd_moor/moor.gd"} # looks for hd=1
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -23,7 +24,7 @@ var name_of := "trains"
 var world: World
 var ground: Ground
 var terrain: Terrain
-var scenery: Scenery
+var scenery: RefCounted # a Scenery, or a detailed look
 var units: Units
 var fx: Fx
 var cam := Cam.new()
@@ -98,7 +99,43 @@ func open(name: String) -> void:
 			look.worn.append(Vector3(x, t[0][1], 3.4))
 	look.worn.append_array(Roads.of(world))
 	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
+	var detailed: GDScript = load(DETAILED[name]) if Units.hd and DETAILED.has(name) else null
+	if detailed != null:
+		detailed.dress(look, world.map)
 	ground = Ground.new(world.map, look)
+	if detailed != null:
+		scenery = detailed.new(ground, look, world.map)
+		terrain = scenery.land
+		land.add_child(scenery.node)
+	else:
+		_plain(look, name, wears)
+	units = Units.new(ground)
+	units.tone = look.units
+	if detailed != null:
+		units.brings = scenery.brings
+	land.add_child(units)
+	fx = Fx.new(ground, units, cam)
+	land.add_child(fx)
+	fogged = scenery.materials + units.materials + fx.materials
+	if detailed == null:
+		fogged.append_array(terrain.materials)
+		_below(look, wears)
+		land.add_child(Light.new(look))
+	_fog.clear()
+	for i in 2:
+		_fog.append(ImageTexture.create_from_image(_fog_image()))
+	for m in fogged:
+		m.set_shader_parameter("land", Vector2(ground.size))
+		m.set_shader_parameter("void_col", look.void)
+	_set_fog()
+	cam.ground = ground
+	cam.look_at_place(look.pads[0])
+	play.begin()
+	if stress != null:
+		stress.begin()
+
+
+func _plain(look: Dictionary, name: String, wears: String) -> void:
 	terrain = Terrain.new(ground, look)
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
@@ -114,26 +151,6 @@ func open(name: String) -> void:
 	land.add_child(terrain.node)
 	scenery = Scenery.new(ground, look, wears, world.map, wall)
 	land.add_child(scenery.node)
-	units = Units.new(ground)
-	units.tone = look.units
-	land.add_child(units)
-	fx = Fx.new(ground, units, cam)
-	land.add_child(fx)
-	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
-	_below(look, wears)
-	land.add_child(Light.new(look))
-	_fog.clear()
-	for i in 2:
-		_fog.append(ImageTexture.create_from_image(_fog_image()))
-	for m in fogged:
-		m.set_shader_parameter("land", Vector2(ground.size))
-		m.set_shader_parameter("void_col", look.void)
-	_set_fog()
-	cam.ground = ground
-	cam.look_at_place(look.pads[0])
-	play.begin()
-	if stress != null:
-		stress.begin()
 
 
 func ground_width() -> int:

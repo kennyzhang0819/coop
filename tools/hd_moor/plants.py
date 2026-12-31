@@ -286,9 +286,9 @@ def pieces():
         mid = t[:, :3].mean(0) - np.array([0, 0, 0.8])
         kept = []
         for q in sorted(t.tolist(), key=lambda q: -q[2]):
-            if all(np.linalg.norm(np.array(q[:3]) - k) > 0.95 for k in kept):
+            if all(np.linalg.norm(np.array(q[:3]) - k) > 1.25 for k in kept):
                 kept.append(np.array(q[:3]))
-                p.puff((0, 1, 0, 12), q[:3], p.r.uniform(1.7, 2.3) * (1 if name == "live_a" else 0.9), 11, 0.7, mid)
+                p.puff((0, 1, 0, 12), q[:3], p.r.uniform(1.15, 1.65) * (1 if name == "live_a" else 0.9), 10, 0.6, np.array(q[:3]) * 0.65 + mid * 0.35)
         for q in t.tolist()[::3]:
             p.card(14, np.array(q[:3]) - [0, 0, 1.5], (0.9, 0.2, 0), (0, 0, 1.6), (0, -0.6, 0.8))
         all_.append(p)

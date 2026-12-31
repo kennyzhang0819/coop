@@ -25,6 +25,7 @@ var _rings := MultiMeshInstance3D.new()
 var _ore := ShaderMaterial.new()
 var _vent := ShaderMaterial.new()
 var _gas := ShaderMaterial.new()
+var brings := {} # "ore", "vent" -> [meshes, material, what lies in it, its material], where a detailed look has its own
 var _made := {}
 var hushed := {} # who wears the ring of a selection instead of his owner's
 
@@ -372,6 +373,16 @@ func _resource(u: RefCounted) -> Node3D:
 	m.mesh = _made[id]
 	m.material_override = _ore if ore else _vent
 	m.position = Vector3(u.pos.x, ground.height_at(u.pos), u.pos.y)
+	if brings.has("ore" if ore else "vent"):
+		var own: Array = brings["ore" if ore else "vent"]
+		m.mesh = own[0][u.id % own[0].size()]
+		m.material_override = own[1]
+		if own.size() > 2:
+			var inner := MeshInstance3D.new()
+			inner.mesh = own[2]
+			inner.material_override = own[3]
+			inner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.add_child(inner)
 	if ore:
 		m.rotation.y = PI if u.id % 3 == 0 else 0.0
 	else:
