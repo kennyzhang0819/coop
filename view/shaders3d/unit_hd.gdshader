@@ -22,7 +22,7 @@ void fragment() {
 	vec2 xy = b * 2.0 - 1.0;
 	NORMAL_MAP = vec3(b, 0.5 + 0.5 * sqrt(max(1.0 - dot(xy, xy), 0.0)));
 	float grey = dot(owner, vec3(0.3, 0.6, 0.1));
-	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.25), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
+	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.5), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
 	vec3 col = mix(c.rgb, mine, c.a);
 	ALBEDO = col * tone * 1.18 * (1.0 - s.a);
 	ROUGHNESS = s.g;
@@ -37,5 +37,5 @@ void fragment() {
 	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, n), 0.0)).xyz;
 	float edge = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 4.0);
 	vec3 shine = around(r, s.g) * mix(vec3(0.05 + 0.25 * edge), col * 1.1, metal);
-	EMISSION = c.rgb * s.a * glow + shine * s.r * (1.0 - s.a) * tone * 0.8;
+	EMISSION = c.rgb * s.a * glow + shine * s.r * (1.0 - 0.55 * c.a) * (1.0 - s.a) * tone * 0.8;
 }

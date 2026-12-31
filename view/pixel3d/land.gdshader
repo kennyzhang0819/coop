@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "texel.gdshaderinc"
 
-// layers: 0 low, 1 high, 2 patch, 3 pad, 4 rock, 5 wall
+// layers: 0 low, 1 high, 2 patch, 3 pad, 4 rock, 5 wall, 6 deck of a bridge, 7 its side
 uniform sampler2DArray skin : source_color, filter_nearest, repeat_enable;
 uniform sampler2D splat : filter_linear, repeat_disable; // patch, pad, shade, rubble
 uniform vec2 splat_from;
@@ -39,12 +39,23 @@ float brink(vec2 p) {
 		vec2 o = vec2(i == 0 ? 1.0 : (i == 1 ? -1.0 : 0.0), i == 2 ? 1.0 : (i == 3 ? -1.0 : 0.0));
 		float one = high(p + o * t) - h, few = high(p + o * t * 3.0) - h, more = high(p + o * t * 6.0) - h;
 		if (one < -0.2) {
-			return i == 0 || i == 3 ? 0.7 : 1.0;
+			return i == 0 ? 0.7 : (i == 3 ? 1.5 : 1.0);
+		}
+		if (i == 3 && few < -0.2) {
+			return 0.6;
 		}
 		if (few > 0.2) {
 			out_ = -1.0;
 		} else if (more > 0.2) {
 			out_ = min(out_, -0.5);
+		}
+	}
+	// a cliff that looks away from us is not seen: the ground beyond it lies in its shade
+	for (int k = 0; k < 3; k++) {
+		if (high(p + vec2(0.0, 1.9 + float(k) * 0.55)) - h > 1.0) {
+			vec2 q = floor(p / t);
+			out_ = min(out_, k == 0 ? -1.0 : (k == 1 ? -0.75 : -0.4 * mod(q.x + q.y, 2.0)));
+			break;
 		}
 	}
 	return out_;
@@ -95,22 +106,29 @@ vec3 top(vec2 q) {
 			}
 		}
 	}
+	if (kind.x > 0.4 && kind.x < 0.6) {
+		return take(q, 6.0).rgb * (0.92 + floor(broad0 * 4.0) * 0.05);
+	}
 	if (kind.w > 0.5) { // ramps are steps, a line at every twelfth of their height
 		c.rgb = mix(take(q, 3.0).rgb, c.rgb, 0.25);
 		float rise = fract(at.y * 6.0);
 		c.rgb *= rise > 0.8 ? 1.35 : (rise < 0.16 ? 0.62 : 1.0);
 	}
 	float b = kind.w > 0.5 ? 0.0 : brink(p);
+	c.rgb *= at.y > 1.0 ? 1.07 : 0.93; // what lies high is lighter
 	c.rgb *= b > 0.0 ? 1.0 + b * 0.75 : 1.0 + b * 0.5;
 	return c.rgb * (1.0 - floor(s.b * 4.0) / 4.0 * 0.3);
 }
 
 vec3 wall(vec2 q, float under, float over) {
-	vec3 c = take(q, 5.0).rgb;
+	bool bridge = kind.x > 0.4 && kind.x < 0.6;
+	vec3 c = take(q, bridge ? 7.0 : 5.0).rgb;
 	// what grows above hangs over the edge
 	float rag = 2.0 + floor(luck(vec2(floor(q.x / 2.0), 5.0)) * 3.0) + floor(luck(vec2(floor(q.x / 7.0), 9.0)) * 3.0);
 	float n = floor(under / (T / pix_cos));
-	if (n < rag) {
+	if (bridge) {
+		c = n < 4.0 ? take(vec2(q.x, n), 6.0).rgb * (n < 1.0 ? 1.4 : 0.7) : c * step(under, 5.0 + luck(vec2(floor(q.x / 32.0), 2.0)) * 3.0);
+	} else if (n < rag) {
 		c = take(vec2(q.x, n * 3.0), kind.y > 0.5 ? 4.0 : (kind.x > 0.5 ? 1.0 : 0.0)).rgb * (n < 1.0 ? 1.5 : 1.0);
 	} else if (n < rag + 2.0) {
 		c *= 0.45;

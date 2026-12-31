@@ -49,7 +49,7 @@ static func clips(art: String, pre: String, view: String) -> Dictionary:
 	var i: Dictionary = Atlas.info[art] if view == "side" else index[art][view]
 	var a: Dictionary = i.anims
 	var out := {"turns": i.get("turns", [60, 30, 0, -30, -60] if view == "side" else [i.get("facing", 0)]), "set": _whole(a.get("set", []))}
-	for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop", "work"]:
+	for name: String in ["idle", "walk", "wind", "hit", "rest", "hold", "loop", "work", "cast", "run"]:
 		var ways := []
 		for turn in out.turns.size():
 			ways.append(_whole(a.get(pre + name, a.get("%s%s@%d" % [pre, name, turn], a.idle if name == "idle" else []))))

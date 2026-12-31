@@ -10,7 +10,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
-import props
+import landmarks, props
 
 WIDE = 4096
 FX = """boom_s boom_m boom_l muzzle_s muzzle_l shot shot_beasts shot_beasts_air shot_humans_air shot_humans_new shot_plants shot_plants_air
@@ -86,7 +86,7 @@ def glow(rgba):
     top, low = c.max(-1), c.min(-1)
     clean = (top - low) / np.maximum(top, 0.01)
     cold = (c[..., 2] > 0.85) & (c[..., 1] > 0.6) & (clean > 0.25)
-    hot = (c[..., 0] > 0.95) & (clean > 0.6) & (c[..., 1] > 0.35)
+    hot = (c[..., 0] > 0.93) & (clean > 0.6) & (c[..., 1] > 0.35)
     return np.where(cold | hot, 1.0, 0.0)
 
 
@@ -113,7 +113,10 @@ def trimmed(a, n, lit, cx, cy):
     e = np.ones(on.shape) if lit == "all" else (glow(a) if lit else np.zeros(on.shape))
     if lit == "dyed":  # red cloth and paint, which the shader gives the owner's colour
         r, g, b = (a[..., i].astype(float) for i in range(3))
-        e = np.where((r > 70) & (r > g * 1.9) & (r > b * 1.5) & (e < 0.5), 0.4, e)
+        red = (r > 70) & (r > g * 1.9) & (r > b * 1.5)
+        near = red | shift(red, 0, 1) | shift(red, 0, -1) | shift(red, 1, 0) | shift(red, -1, 0)
+        red |= near & (r > 110) & (r > g * 1.35) & (r > b * 1.2)  # its lighter folds
+        e = np.where(red, 0.4, e)
     if lit == "fx":
         e = np.clip(a[..., :3].max(-1) / 255.0 * 1.4 - 0.4, 0, 1)
     c = a.copy()
@@ -155,8 +158,9 @@ def main():
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
-    for name, frames in props.all_props().items():
-        made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom"), c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
+    big = landmarks.landmarks()
+    for name, frames in (props.all_props() | big).items():
+        made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom") or name in big, c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
 
     seen, order = {}, []
     for name, frames in made.items():
