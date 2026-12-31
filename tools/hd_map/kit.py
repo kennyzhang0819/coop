@@ -71,6 +71,7 @@ def material(name, spec):
         NAMES.append(name)
 
 
+SEAMS = 0.0  # metres of a sheet of metal: above 0 large surfaces are made of sheets, each a tone of its own
 STAIN = ["#6b3a22", "#94582f"]  # what the seventh number of a material lays on: rust here, moss or lichen elsewhere
 
 
@@ -355,6 +356,25 @@ def paint(mat, spec, what, image):
         if what == "colour":
             c = k.mix(lin(a), lin(b), k.range(n1, 0.35, 0.65))
             c = k.mix(c, k.mix(lin(STAIN[0]), lin(STAIN[1]), k.range(n2, 0.4, 0.6)), rusty)
+            if SEAMS > 0 and glow == 0 and mat.name in ("oxide", "rust", "bone", "blue", "ochre", "iron", "steel", "dark"):
+                p, nn = k.n("SeparateXYZ"), k.n("SeparateXYZ")
+                k.put(k.n("NewGeometry").outputs["Position"], p.inputs[0])
+                k.put(k.n("NewGeometry").outputs["Normal"], nn.inputs[0])
+                line, cell = 0.0, k.n("CombineXYZ")
+                for i in range(3):
+                    q = k.n("Math", operation="DIVIDE")
+                    k.put(p.outputs[i], q.inputs[0])
+                    q.inputs[1].default_value = SEAMS * (1.0, 1.0, 0.8)[i]
+                    f, fl = k.n("Math", operation="FRACT"), k.n("Math", operation="FLOOR")
+                    k.put(q.outputs[0], f.inputs[0])
+                    k.put(q.outputs[0], fl.inputs[0])
+                    k.put(fl.outputs[0], cell.inputs[i])
+                    e = k.math("MULTIPLY", k.range(k.math("ABSOLUTE", k.math("SUBTRACT", f.outputs[0], 0.5)), 0.478, 0.492), k.range(k.math("ABSOLUTE", nn.outputs[i]), 0.6, 0.4))
+                    line = k.math("MAXIMUM", line, e)
+                w = k.n("TexWhiteNoise", noise_dimensions="3D")
+                k.put(cell.outputs[0], w.inputs["Vector"])
+                c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(w.outputs["Value"], 0.0, 1.0, 0.0, 0.30)), 1.0, "MULTIPLY")
+                c = k.mix(c, lin("#1c181a"), k.math("MULTIPLY", line, 0.6))
             speck = k.noise(42.0, 3)
             if metal == 0 and glow == 0 and rough > 0.8:  # stone and wood: cracks, chips, grain
                 v = k.n("TexVoronoi", feature="DISTANCE_TO_EDGE")
