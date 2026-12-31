@@ -112,6 +112,7 @@ func _plain() -> void:
 	var Looks: GDScript = load("res://view/looks3d.gd")
 	var l: Dictionary = Looks.ALL.trains.duplicate()
 	l["pads"] = look.pads
+	l["relief"] = ImageTexture.create_from_image(Board._image("water_n"))
 	l["sunk"] = look.sunk
 	l["worn"] = map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6))
 	for x in range(-14, int(map.size[0]) + 14):
@@ -133,11 +134,8 @@ func _plain() -> void:
 	var s: RefCounted = load("res://view/scenery.gd").new(ground, l, "trains", map, wall)
 	add_child(s.node)
 	materials = t.materials + s.materials
-	var b: Node3D = Board.new()
-	b.ground = ground
-	b.land = Node3D.new()
-	add_child(b.land)
-	b._light(l)
+	add_child((load("res://view/light3d.gd") as GDScript).new(l))
+	look["units"] = l.units
 	var props: GDScript = load("res://view/props3d.gd")
 	for q: Array in map.ore + map.vents:
 		var m := MeshInstance3D.new()
@@ -149,7 +147,6 @@ func _plain() -> void:
 		materials.append(mat)
 		m.position = Vector3(q[0], ground.height_at(Vector2(q[0], q[1])), q[1])
 		add_child(m)
-	b.free()
 
 
 func _crowd() -> void:
