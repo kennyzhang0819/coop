@@ -133,7 +133,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 - The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
 - `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
 
-**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has one kind of strand everywhere and no story, no scar or grown-over wound. The owner's leaves are very clean and saturated against the land. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. Dying things do not lose their colour or light, since the material has no word for it: the withering is all in the movement.
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. The withering deaths are movement alone: their facts say when colour and light should go (`fades`, seconds from and to), but the material has no value for it yet.
 
 ## The style, for whoever makes the land
 

@@ -83,7 +83,7 @@ def gate():
 
 
 def _ropes(c):
-    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 9)) ** 0.6, c.q[:, 0], c.q[:, 2]])
+    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 9)) ** 0.6, c.q[:, 0], np.zeros(c.n)])
     return c
 
 
@@ -131,7 +131,7 @@ def dress():
         for k, off in enumerate((-0.20, 0.20)):
             e = V(math.cos(a + off), math.sin(a + off), 0)
             p = [e * 1.10 + (0, 0, 0.34), e * 1.42 + (0, 0, 0.44), e * 1.78 + (0, 0, 0.36), e * 2.12 + (0, 0, 0.30)]
-            out.append(leaf(p, 0.27, [(0, 0, 1), (0, 0, 1), e * 0.3 + V(0, 0, 1), (0, 0, 1)], cup=-0.5, keel=0.1, profile="petal", thick=0.035, lo=(5, 6), hi=(48, 64), veins=6, puff=0.012, skin=leafy(team=1.0, rim=0.5)).on("trunk").set(name="petal", dens=0.75))
+            out.append(leaf(p, 0.27, [(0, 0, 1), (0, 0, 1), e * 0.3 + V(0, 0, 1), (0, 0, 1)], cup=-0.5, keel=0.1, profile="petal", thick=0.035, lo=(5, 6), hi=(48, 64), veins=6, puff=0.012, torn=(1 - 2 * k, 3 / 5) if i in (1, 4) and k == i % 2 else None, skin=leafy(team=1.0, rim=0.5)).on("trunk").set(name="petal", dens=0.75))
         p = [d * 1.0 + V(0, 0, 0.24), d * 1.45 + V(0, 0, 0.30), d * 1.95 + V(0, 0, 0.20), d * 2.30 + V(0, 0, 0.03)]
         out.append(leaf(p, 0.34, (0, 0, 1), cup=0.4, keel=0.1, profile="broad", thick=0.02, lo=(5, 5), hi=(48, 64), veins=7, puff=0.012, skin=leafy()).on("trunk").set(name="pad", dens=0.7))
     for q, s in ((1, "L"), (-1, "R")):

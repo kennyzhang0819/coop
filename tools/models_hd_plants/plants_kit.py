@@ -140,7 +140,7 @@ def _thin(v, t, most):
 
 
 def grown(limbs, tris=2000, blend=0.02, fine=0.008, skin=None, cut=None, extra=None):
-    """Limbs melted into one body. Only the high one has bark. q = (ridge, how pale (root ends), along).
+    """Limbs melted into one body. Only the high one has bark. q = (ridge, how far along its limb, how young).
     cut(x) > 0 takes away, extra(x, ridge) lifts more."""
     v, t = _surface(limbs, 0.022, blend, cut)
     lo = _thin(v, t[:, ::-1] if _inside_out(v, t) else t, tris)
@@ -152,6 +152,9 @@ def grown(limbs, tris=2000, blend=0.02, fine=0.008, skin=None, cut=None, extra=N
     w = np.exp(-(d - d.min(0)) / (blend * 0.6))
     w /= w.sum(0)
     ridge = sum(w[i] * l.ridges(looks[i][1], looks[i][2]) for i, l in enumerate(limbs))
+    # young wood between the old: there the furrows close
+    young = np.clip((noise(v, 0.26, 2, 57) - 0.55) * 5, 0, 1) * 0.85
+    ridge = ridge + (0.82 - ridge) * young
     deep = sum(w[i] * l.bark for i, l in enumerate(limbs))
     end = sum(w[i] * looks[i][1] / l.s[-1] for i, l in enumerate(limbs))
     n = np.zeros_like(v)
@@ -161,7 +164,7 @@ def grown(limbs, tris=2000, blend=0.02, fine=0.008, skin=None, cut=None, extra=N
     lift = deep * (ridge - 0.6)
     if extra is not None:
         lift = lift + extra(v, ridge)
-    hi = Geo(v + norm(n) * lift[:, None], t, np.column_stack([ridge, end, d.argmin(0) * 1.0]))
+    hi = Geo(v + norm(n) * lift[:, None], t, np.column_stack([ridge, end, young]))
     return Part(lo, hi, skin).set(soft=80, reach=0.04)
 
 
@@ -219,9 +222,10 @@ PROFILES = {
     "long": [0.45, 0.85, 1.0, 0.96, 0.84, 0.66, 0.38, 0.0]}
 
 
-def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0.0, lo=(5, 7), skin=None, puff=0.004, veins=7, phase=0.0, tooth=0.0, hi=(64, 88)):
+def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0.0, lo=(5, 7), skin=None, puff=0.004, veins=7, phase=0.0, tooth=0.0, hi=(64, 88), torn=None):
     """A leaf, petal or husk along a path, facing `out` (one direction, or one a point). wide is half its width.
-    cup bends the sides back (degrees in radians at the edge), negative makes a bowl."""
+    cup bends the sides back (degrees in radians at the edge), negative makes a bowl.
+    torn: (side, where along) of a tear; put it on a row of the low mesh."""
     path = np.asarray(path, float)
     outs = np.asarray(out, float)
     if outs.ndim == 1:
@@ -244,6 +248,8 @@ def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0
         o = norm(o - d * (o * d).sum(-1, keepdims=True))
         side = np.cross(d, o)
         W = half(v)
+        if torn:
+            W = W * (1 - 0.62 * np.exp(-((v - torn[1]) / 0.075) ** 2) * smooth((s * torn[0] - 0.05) / 0.4))
         c = cup if abs(cup) > 1e-3 else 1e-3
         x = np.sin(c * np.abs(s)) / c * W * np.sign(s)
         z = -(1 - np.cos(c * s)) / c * W - keel * np.abs(s) * W + wave * W * np.sin(v * TAU * 1.5 + phase + (s > 0) * 1.3) * s * s
@@ -255,7 +261,7 @@ def leaf(path, wide, out, cup=0.6, keel=0.0, profile="leaf", thick=0.012, wave=0
         near = np.minimum(np.clip((1 - vein) * 2.4, 0, 1), np.clip(s * 7, 0, 1)) * np.clip((1 - s) * 6, 0, 1)
         return puff * (near ** 0.7 - 0.5)
     p = sheet(fn, lo, hi, thick, skin, bump if puff else None)
-    info = dict(half=half, long=long, veins=veins)
+    info = dict(half=half, long=long, veins=veins, torn=torn)
     p.skins = [None if skin is None else (lambda c, f=skin: f(c, info))]
     return p.set(reach=0.025 + thick)
 
@@ -294,9 +300,15 @@ def leafy(base=GREEN, dark=GREEN_DARK, pale=GREEN_PALE, team=0.0, rough=0.42, ti
             col = mix(col, np.tile(rgb(tip), (c.n, 1)), step(0.45, 1.0, t + 0.25 * (s - 0.5) + 0.2 * (n - 0.5)))
         k = np.zeros(c.n, np.float32)
         if team:
-            grey = 0.36 + 0.40 * step(0.1, 1.0, s * 0.35 + 0.75 * t) + 0.12 * (n - 0.5)
+            grey = 0.20 + 0.54 * step(0.0, 0.85, s * 0.30 + 0.80 * t) + 0.14 * (n - 0.5)
             col = mix(col, np.repeat(grey[:, None], 3, 1), np.full(c.n, team))
             k = np.full(c.n, team, np.float32) * (1 - 0.75 * mid)
+        if info["torn"]:      # dry round the tear
+            e, at = info["torn"]
+            x_ = np.sign(c.q[:, 0]) * e * s
+            dry = np.exp(-((t - at) / 0.10) ** 2) * step(0.0, 0.35, x_ + 0.25 * (n - 0.5))
+            col = mix(col, np.tile(rgb("#6e4a24"), (c.n, 1)), dry * 0.85)
+            k = k * (1 - dry)
         lines = np.clip(mid + 0.55 * side, 0, 1)
         col = mix(col, np.tile(rgb(pale) * (1.0 if not team else 1.05), (c.n, 1)), lines * (0.55 if not team else 0.45) * (0.45 + 0.55 * mid))
         edge = step(w - 0.008, w - 0.003, x)
@@ -317,7 +329,7 @@ def leafy(base=GREEN, dark=GREEN_DARK, pale=GREEN_PALE, team=0.0, rough=0.42, ti
 BARK, BARK_DARK, BARK_PALE, IVORY, AMBER = "#5d3a25", "#22130f", "#a87a4a", "#e9dcb8", "#ffb52e"
 
 
-def bark(col=BARK, dark=BARK_DARK, pale=BARK_PALE, moss=0.0, sap=0.0, ends=0.0, rough=0.78):
+def bark(col=BARK, dark=BARK_DARK, pale=BARK_PALE, moss=0.0, sap=0.0, ends=0.0, rough=0.78, lichen=0.8):
     """For `grown`: cracks dark, ridges pale. sap: light in the deepest cracks; ends: from where on it is claw."""
     def skin(c):
         r, e = c.q[:, 0], c.q[:, 1]
@@ -325,6 +337,12 @@ def bark(col=BARK, dark=BARK_DARK, pale=BARK_PALE, moss=0.0, sap=0.0, ends=0.0, 
         a = mix(np.tile(rgb(dark), (c.n, 1)), np.tile(rgb(col), (c.n, 1)), step(0.1, 0.6, r))
         a = mix(a, np.tile(rgb(pale), (c.n, 1)), step(0.62, 1.05, r + 0.25 * (n - 0.5)) * 0.62)
         a = a * (0.80 + 0.28 * n + 0.22 * (f - 0.5))[:, None]
+        y = c.q[:, 2] * step(0.2, 0.5, r)
+        a = mix(a, mix(np.tile(rgb(col), (c.n, 1)), np.tile(rgb(pale), (c.n, 1)), 0.42) * (0.88 + 0.22 * n)[:, None], y * 0.75)
+        if lichen:      # on the side the weather comes from, in crusts with a paler rim
+            k = c.noise(0.055, 3, 75) * 0.62 + c.noise(0.20, 2, 76) * 0.38 + 0.16 * np.clip(c.N @ np.array((-0.45, 0.80, 0.40), np.float32), -1, 1)
+            a = mix(a, np.tile(rgb("#8d9a78"), (c.n, 1)) * (0.75 + 0.5 * f)[:, None], step(0.63, 0.66, k) * 0.72 * lichen)
+            a = mix(a, np.tile(rgb("#c3caa4"), (c.n, 1)), step(0.63, 0.645, k) * step(0.675, 0.66, k) * 0.6 * lichen)
         if moss:
             m = step(0.62, 0.85, c.N[:, 2] * 0.5 + 0.45 * n) * moss
             a = mix(a, np.tile(rgb("#5f7f35"), (c.n, 1)) * (0.7 + 0.6 * f)[:, None], m)
@@ -332,6 +350,7 @@ def bark(col=BARK, dark=BARK_DARK, pale=BARK_PALE, moss=0.0, sap=0.0, ends=0.0, 
             a = mix(a, np.tile(rgb(IVORY), (c.n, 1)), step(ends, ends + 0.12, e))
         d = plain(c, a, rough, 0.0, 0.3, edge=np.clip(rgb(pale) * 1.12, 0, 1), edgy=0.4, dirt=0.7)
         d["h"] += 0.0012 * (f - 0.5)
+        d["rough"] -= 0.22 * y
         if sap:
             g = step(0.16, 0.03, r) * step(0.52, 0.62, c.noise(0.22, 2, 73)) * sap
             d["emit"] = g

@@ -146,7 +146,7 @@ def fins():
     out = []
     for q, s in ((1, "L"), (-1, "R")):
         out.append(leaf([(-0.18, q * 0.58, 1.10), (-0.36, q * 0.80, 1.22), (-0.62, q * 1.02, 1.18), (-0.94, q * 1.10, 1.02)], 0.215, [(0, 0, 1), (0, q * 0.15, 1), (-0.2, q * 0.3, 1), (-0.4, q * 0.4, 0.9)], cup=0.65, keel=0.14,
-                        profile="broad", thick=0.024, lo=(7, 7), veins=7, puff=0.012, skin=leafy(team=1.0, rim=0.5)).on(f"fin.{s}").set(name="fin", dens=1.05))
+                        profile="broad", thick=0.024, lo=(7, 7), veins=7, puff=0.012, torn=(1, 4 / 6) if q < 0 else None, skin=leafy(team=1.0, rim=0.5)).on(f"fin.{s}").set(name="fin", dens=1.05))
         out.append(leaf([(-0.34, q * 0.36, 1.12), (-0.54, q * 0.50, 1.26), (-0.80, q * 0.60, 1.26), (-1.08, q * 0.58, 1.14)], 0.165, [(0, 0, 1), (0, 0, 1), (-0.3, 0, 1), (-0.5, 0, 0.9)], cup=0.65, keel=0.14,
                         profile="broad", thick=0.022, lo=(5, 7), veins=7, puff=0.010, skin=leafy(team=1.0, rim=0.5)).on(f"fin.{s}").set(name="fin inner"))
         out.append(leaf([(-0.10, q * 0.72, 1.02), (-0.26, q * 0.96, 1.08), (-0.48, q * 1.12, 1.00), (-0.74, q * 1.16, 0.84)], 0.170, [(0, 0, 1), (0, q * 0.4, 1), (0, q * 0.6, 0.9), (-0.2, q * 0.8, 0.7)], cup=0.6, keel=0.12,
@@ -166,7 +166,7 @@ def roots():
 
 def _ropes(c):
     """What `bark` reads, for a plain tube."""
-    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 14)) ** 0.6, c.q[:, 0], c.q[:, 2]])
+    c.q = np.column_stack([np.abs(np.sin(c.q[:, 2] * TAU * 2 + c.q[:, 0] * 14)) ** 0.6, c.q[:, 0], np.zeros(c.n)])
     return c
 
 
