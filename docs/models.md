@@ -1,6 +1,6 @@
 # 3D models
 
-Every unit and house is made by a script in Blender. All the Humans are done; `*-humans.jpg` and `*-humans-town.jpg` in the folder of pictures show them, `forms-humans.jpg` their second forms and special clips. Pictures of the first trial: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
+Every unit and house is made by a script in Blender. All the Beasts are done too: `*-beasts.jpg` and `*-beasts-town.jpg`, `forms-beasts.jpg` (burrowing, work, the houses that attack), `game-beasts*.jpg` (in the game), `pack_alpha.jpg`. All the Humans are done; `*-humans.jpg` and `*-humans-town.jpg` in the folder of pictures show them, `forms-humans.jpg` their second forms and special clips. Pictures of the first trial: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
 
 ## Building
 
@@ -11,6 +11,7 @@ Every unit and house is made by a script in Blender. All the Humans are done; `*
 - `build.py` finds models by itself: any function in a file of `tools/models/` that bears the name of a picture in `art/kinds/`. A faction may have as many files as it likes.
 - The Humans: `humans.py` (howitzer, skyhawk, citadel), `humans_units.py` (soldiers on one shared body, `Man`), `humans_machines.py`, `humans_air.py`, `humans_town.py`.
 
+- The Beasts: `beasts.py` (wolf, quillback, rhino, great_den), `beasts_units.py`, `beasts_town.py`, and what they share in `beasts_kit.py`: ramps, `shell`, `ell`, `wing`, `sheet`, `limb` and `scuttle` for insects' legs, `earth` and `dug` for burrows. Ramps are known by name in all files at once, so theirs begin with `b_`.
 - The Plants: `plants.py`, `plants_units.py`, `plants_town.py`: [models-plants.md](models-plants.md).
 
 ## The contract
@@ -22,11 +23,14 @@ Every unit and house is made by a script in Blender. All the Humans are done; `*
 - One mesh on one skeleton: 2 or 3 surfaces, 6 to 18 bones.
 - Units have `idle`, `walk`, `attack`, `death`; halls `idle` and `death`. The Howitzer has `set` (play it backwards to pack up), `s_idle` and `s_attack` too. The Dew Lens's `attack` loops, as its beam goes on.
 - A second form (`pre: "s_"` in `data/units.json`) adds `set`, `s_idle`, and `s_attack` and `s_walk` where it fires and walks (then `s_stride` in the index too). The Skyhawk's `set` begins at the height of a flyer and ends on the ground with its legs out: the view brings the node down to the ground while it plays.
-- Clips only one has: `work` (Mechanic), `heal` (Ambulance, a loop), `cast` (Cruiser, the colossal shot at `hit`), `open` (Pod). The Cruiser's `attack` loops. The Guard Tower attacks, and its bone `head` can be turned to its target.
+- Clips only one has: `work` (Mechanic, Ore Beetle; a loop), `hatch` (the egg, `hive_egg`), `heal` (Ambulance, a loop), `cast` (Cruiser, the colossal shot at `hit`), `open` (Pod). The Cruiser's `attack` loops. The Guard Tower attacks, and its bone `head` can be turned to its target.
 - `tests/models_check.gd` reads from `data/units.json` which clips a model needs.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
 - `index.json`: `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
 - Trains (`battle_bus`, `freighter`) have `idle`, `walk` and `death`, no `attack`. They look along +X and stand on the rails, not on the ground: the rails' heads are 0.35 up and 0.72 from the middle (`RAIL`, `GAUGE` in `blight_town.py`, as in `view/scenery.gd`). `long` in `index.json` is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
+- Burrowed (Snapper, Croc) `set` digs in. The heap of earth is a bone `dirt` that is tiny in every other clip; a part with `ghost=True` throws no painted shade. The Whip Worm has its clips with and without `s_`, as data/units.json gives it that prefix; `set` lets it rise out of the ground. Neither it nor the Dart Nest turns.
+- **A clip leaves out bones that do not move in it**, and Godot leaves those as the last clip had them: a wolf that stops keeps his legs in mid-step. Set `deterministic = true` on the AnimationPlayer, then they go back to rest.
+- The Maggot is no kind in data/units.json; it is a model for the larvae round a den.
 - The Hex Warlord has `cast` too, the Old Bell `ring` (three strokes, a wave of light with each).
 - A bone named `tip` is where shots leave; the Thornblade's is the end of its blade, the Rhino's the end of its horn. The Wolf and the halls have none.
 
@@ -75,3 +79,5 @@ Pictures: `blight-beside-2d`, `blight-line`, `blight-walk`, `blight-attack`, `bl
 11. A house is told by its trade, not by its walls: put the sign of it (a target, scales, a padlock, a pot of iron) on the roof or lean it back in front of the door. What stands upright under an eave is not seen.
 12. Turn what leans about its own axle: work the turn out with `Matrix.Rotation(...).to_euler()`.
 13. A foot that must reach farther in a second form can be a bone that grows (`s`): the Skyhawk's legs are 1.6 times as long on the ground as under its belly.
+14. What glows burns to cream in the game's light, though it looks right in `models_shot.gd`: make its colours deeper than seems good there (`Model.build` in `beasts_kit.py` does it for all).
+15. A mask, an eye, a mouth that matters must look up at 30 degrees or more, or the player never sees it.

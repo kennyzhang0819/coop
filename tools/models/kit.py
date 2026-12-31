@@ -528,6 +528,12 @@ class Model:
             base += len(p.v)
         floor = len(V)
         gv, gf = V, polys
+        if any(getattr(p, "ghost", False) for p in self.parts):   # heaps of earth that are hidden most of the time throw no shade
+            gf, b = [], 0
+            for p in self.parts:
+                gf += [] if getattr(p, "ghost", False) else [tuple(i + b for i in f) for f in p.f]
+                b += len(p.v)
+            polys = gf
         if self.ground:
             gv = V + [(-9, -9, -0.002), (9, -9, -0.002), (9, 9, -0.002), (-9, 9, -0.002)]
             gf = polys + [(floor, floor + 1, floor + 2, floor + 3)]

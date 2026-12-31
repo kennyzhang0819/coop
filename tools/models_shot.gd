@@ -4,7 +4,8 @@ extends SceneTree
 ## beside: the 2D drawing over the model. play: a clip in 8 frames for each unit (clip=walk). Loads the bytes as the game does.
 
 const DIR := "res://art3d/units/"
-const HALLS := ["citadel", "great_den", "bloomwood", "wound", "dragon_nest", "tavern", "chop_shop", "grub_hole", "last_bell", "mirror_court", "sundial", "first_light", "glass_bud"]
+const HALLS := ["citadel", "great_den", "bloomwood", "wound", "dragon_nest", "tavern", "chop_shop", "grub_hole", "last_bell", "mirror_court", "sundial", "first_light", "glass_bud",
+	"bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
 const DARK := Color("3a3632")
 const PLAYER := [Color("d8343a"), Color("2f7de0"), Color("e08a1e"), Color("9a48d8")]
 const HOME := {"humans": Color("c8323a"), "beasts": Color("d8641e"), "plants": Color("d8488c")}
@@ -120,6 +121,8 @@ func _put(name: String, at := Vector3.ZERO, color := -1) -> Node3D:
 func _pose(m: Node3D, clip: String, t: float) -> void:
 	if m.has_meta("air") and m.get_parent() == stage and not m.has_meta("row"):
 		m.position.y = 0.0 if m.has_meta("lands") and (clip.begins_with("s_") or clip == "set") else 1.0
+	for k: Skeleton3D in m.find_children("*", "Skeleton3D", true, false):
+		k.reset_bone_poses()  # a clip leaves bones it does not move as the last one had them
 	var p: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
 	p.play(clip)
 	p.seek(minf(t, 0.999) * p.get_animation(clip).length, true)
@@ -147,7 +150,7 @@ func _sheet(name: String) -> Image:
 	for v: Vector2 in [Vector2(35, 25), Vector2(90, 8), Vector2(0, 8), Vector2(-90, 20), Vector2(0, 56)]:
 		_look(mid, v.x, v.y, tall)
 		rows[0].append(await _picture(Vector2i(S, S)))
-	for p: Array in [["walk", 0.0], ["walk", 0.5], ["attack", 0.1], ["attack", 0.35], ["attack", 0.6], ["death", 0.4], ["death", 1.0], ["set", 0.4], ["s_idle", 0.0], ["s_attack", 0.08]]:
+	for p: Array in [["walk", 0.0], ["walk", 0.5], ["attack", 0.1], ["attack", 0.35], ["attack", 0.6], ["work", 0.3], ["work", 0.6], ["death", 0.4], ["death", 1.0], ["set", 0.4], ["s_idle", 0.0], ["s_attack", 0.08]]:
 		if info.clips.has(p[0]):
 			_pose(m, p[0], p[1])
 			_look(Vector3(mid.x, mid.y - (1.0 if m.position.y == 0.0 and m.has_meta("air") else 0.0), 0), 20, 35, tall * 1.15)
