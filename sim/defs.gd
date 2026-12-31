@@ -51,7 +51,7 @@ static func load_all() -> void:
 			full["structure"] = true
 			full["r"] = float(full.b) / 2.0
 			if not full.attrs.has("structure"):
-				full.attrs = full.attrs + ["armored", "structure"]
+				full.attrs = full.attrs + ["armored", "structure", "mech" if full.race in ["humans", "plants"] else "bio"]
 		for w: Dictionary in full.w:
 			w.merge({"b": {}, "n": 1, "t": "g", "fx": "", "min": 0.0})
 		full["armed"] = not full.w.is_empty()

@@ -35,7 +35,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_stampede":
 			_call(owner, "rhino", 4, at, d.time, false)
 			for u in units:
-				if u.owner == owner and not u.structure and not u.d.has("worker"):
+				if u.owner == owner and not u.structure and not u.d.has("worker") and not u.d.has("resource"):
 					add_buff(u, "rush", d.time)
 		"p_repair":
 			for o in near(at, d.r, 0):
@@ -46,14 +46,14 @@ func power(owner: int, k: String, at: Vector2) -> String:
 			b.built = 1.0
 			b.hp = b.hp_max
 			b.shield = b.shield_max
+			emit("built", b.pos, {"u": b.id, "owner": owner, "kind": b.kind})
 			_renew_grounds()
 			_grounds()
 			recount()
 		"p_dewfall":
 			for u in units:
 				if u.team == 0 and not u.structure and u.hp > 0.0 and not u.d.has("resource"):
-					u.extra = maxf(u.extra, 200.0)
-					add_buff(u, "dewfall", d.time)
+					cover(u, "dewfall", d.time, 200.0)
 		"p_moss":
 			zones.append(from.merged({"k": "moss", "r": 6.0, "until": tick + 90 * TICK, "sight": 7.0}))
 			for o in near(at, 6.0, 0):
@@ -84,7 +84,7 @@ func _call(owner: int, kind: String, n: int, at: Vector2, time: float, fly: bool
 func _zone_more(z: Dictionary, _over: bool) -> void:
 	match z.k:
 		"rain":
-			if (tick - z.from) % int(z.every) == 0:
+			if tick < z.until and (tick - z.from) % int(z.every) == 0:
 				var at: Vector2 = z.pos + Vector2.from_angle(rng.randf() * TAU) * z.r * sqrt(rng.randf())
 				if rng.randf() < 0.6: # most of them find somebody
 					var there := near(z.pos, z.r, 1)
@@ -94,7 +94,7 @@ func _zone_more(z: Dictionary, _over: bool) -> void:
 				for o in near(at, z.each, 1):
 					hurt(o, z.dmg, null)
 		"burn":
-			if (tick - z.from) % 4 == 0:
+			if tick < z.until and (tick - z.from) % 4 == 0:
 				for o in near(z.pos, z.r, 1):
 					hurt(o, z.dps * 0.2 * (2.0 if z.has("twice") and o.structure else 1.0), null)
 				emit("strike", z.pos + Vector2.from_angle(rng.randf() * TAU) * z.r * sqrt(rng.randf()), {"tone": z.tone, "r": 1.0})

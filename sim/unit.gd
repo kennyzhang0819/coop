@@ -78,6 +78,9 @@ var stray := false # a fight led it off its place
 var tag := "" # what a mission calls it
 var barrier_t := 0
 var guard_t := 0
+var auto := {} # what it was told to do by itself, or not
+var healer := 0 # who mends it, one at a time
+var healed := -99
 
 
 func attr(a: String) -> bool:
