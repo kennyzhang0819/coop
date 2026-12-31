@@ -245,7 +245,7 @@ Keys of its plan beyond the general ones: `strokes` ([skin, half its width, poin
 | 8 | raised swirls on open sand: bare rock leaked over the whole map; no cool colour; the gate's beam hid units; birds as large as flyers | rock only by its true distance from cliffs; turquoise glaze, patina, faded indigo, green by the river's bones; a thinner beam; small birds, off the battle place |
 | 9 | the gate and three other things hid ground one walks on; the abyss a flat sheet; slabs with a cut end | the gate at two thirds, the bell still large; [broken shelves, haze between them, rock needles](images/art-maps/mesa/abyss.jpg); a cliff moves away from where the land drops beside it |
 
-[All sights](images/art-maps/mesa/sights.jpg). Played on: [an army](images/art-maps/mesa/army.jpg), a battle ([picture](images/art-maps/mesa/battle.jpg), [five seconds of it](images/art-maps/mesa/battle.mp4)), [fog of war](images/art-maps/mesa/fog.jpg).
+[All sights](images/art-maps/mesa/sights.jpg). Played on: [an army](images/art-maps/mesa/army.jpg), a battle ([picture](images/art-maps/mesa/battle.jpg), [six seconds of it](images/art-maps/mesa/battle.mp4)), [fog of war](images/art-maps/mesa/fog.jpg).
 
 ## What still gives it away
 
