@@ -7,7 +7,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KINDS = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(HERE, "..", "..", "art", "kinds", "*.png"))}
+KINDS = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(HERE, "..", "..", "art", "kinds", "*.png"))} | {"pollen_drone"}
 
 
 def units():
