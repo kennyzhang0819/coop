@@ -3,7 +3,7 @@ extends Node
 ## (seconds=30 prints what it read and quits.) Two armies of everybody who has a model meet; who falls is replaced.
 
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
-const SPOTS := {"trains": Vector2(66, 51), "nights": Vector2(62, 59), "bell": Vector2(62, 57)}
+const SPOTS := {"trains": Vector2(66, 51), "nights": Vector2(62, 59), "bell": Vector2(62, 57), "foundry": Vector2(108, 134), "moor": Vector2(150, 74), "mesa": Vector2(80, 118)}
 const WAY := 11.0 # metres each army starts from the middle
 const SPAN := 1200 # frames the slowest are looked for among
 const LATE := 16.7 # ms
