@@ -11,7 +11,7 @@
  "vent": {"piece": "moor/rocks/vent", "gas": "4dc78a50", "light": "4fe8a8"},
  "lamp": "ffa04a",
  "acts": {},
- "light": {"deep": -2.6, "water": -0.75, "calm": 0.92, "sun": "b9cff2", "sun_power": 2.3, "sun_way": [-0.72, 0.8, 0.42], "fill": "4c8fae", "fill_power": 0.6, "sky": "6f93c4", "bounce": "24403f", "ambient_power": 0.72, "exposure": 1.0, "void": "060b0e", "tint_low": [1, 1, 1], "tint_high": [0.96, 0.97, 1.0], "tall": 2.3},
+ "light": {"deep": -2.6, "water": -0.75, "calm": 0.70, "sun": "aac6f4", "sun_power": 2.3, "sun_way": [-0.64, 0.96, 0.46], "fill": "4c8fae", "fill_power": 0.7, "sky": "6f93c4", "bounce": "24403f", "ambient_power": 0.72, "exposure": 1.0, "void": "060b0e", "tint_low": [1, 1, 1], "tint_high": [0.96, 0.97, 1.0], "tall": 2.3},
  "dresser": "res://view/hd_moor/moor.gd",
  "decals": "moor/decals"
 }
