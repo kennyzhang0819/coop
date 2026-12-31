@@ -106,6 +106,8 @@ def crowns():
     for k, (n, at, r, h, many, _) in enumerate(CROWNS):
         ps = cushion(at, r, h, many, rim=(26, 17, 17, 16, 16)[k], leaf_=(0.36, 0.30, 0.30, 0.30, 0.30)[k], seed_=k + 11, tilt=((0, -0.16, 1), (-0.22, -0.12, 1), (0.22, -0.10, 1), (-0.15, 0.2, 1), (0.15, 0.2, 1))[k], lo=(20, 8) if k == 0 else (14, 6), skins=pale, under="#7a3a55")
         ps[0].dens = 1.0
+        for p in ps:       # the map's sun bleaches what is pale
+            p.shade = 0.78
         # the owner's flowers, large
         spots = [((-1.57, 0.52, 0.50), (0.35, 0.80, 0.32), (2.9, 0.75, 0.34)), ((-1.8, 0.45, 0.32),), ((-1.2, 0.45, 0.33),), ((2.3, 0.6, 0.28),), ((0.9, 0.6, 0.28),)][k]
         for a, c, w in spots:
