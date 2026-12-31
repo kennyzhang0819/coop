@@ -40,7 +40,7 @@ func _init(p: Node) -> void:
 
 
 ## On a land just built.
-func lay(board: Node3D) -> void:
+func lay(board: Object) -> void:
 	paper.set_shader_parameter("heights", board.units.marks.get_shader_parameter("heights"))
 	paper.set_shader_parameter("splat_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	paper.set_shader_parameter("splat_size", Vector2(board.ground.w, board.ground.h) * Ground.STEP)

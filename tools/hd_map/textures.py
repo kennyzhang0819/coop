@@ -128,6 +128,12 @@ def save(name, c, h, rough, depth=1.0, paint=1.0):
     print(name, "mean", (c.mean((0, 1)) * 255).astype(int))
 
 
+def target(name):
+    """From now on everything is written to art3d/hd/<name>/."""
+    global OUT
+    OUT = os.path.join(ROOT, "art3d", "hd", name)
+
+
 def put(name, a, q=90):
     os.makedirs(OUT, exist_ok=True)
     Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".webp"), quality=q, method=4, exact=True)

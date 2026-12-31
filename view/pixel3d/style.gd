@@ -33,11 +33,9 @@ static func dress(board: Node3D, look: Dictionary) -> void:
 	board.fogged = land.materials + units.materials + board.fx.materials
 	board.land.add_child(mood)
 	mood.start(land, cam)
-	board.lift_fog(look)
-	cam.ground = g
 	if cam.zoom == 0.0:
 		cam.nearest()
-	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
+	board._start(look)
 	if board.play.marks.get_script() != Marks:
 		board.play.restyle(Marks.new(board.play))
 	board.play.marks.lay(board)

@@ -19,6 +19,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Pixel := preload("res://view/pixel3d/style.gd")
 const Play := preload("res://view/play3d.gd")
+const Dresser := preload("res://view/hd/dresser.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -28,6 +29,7 @@ var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
 var units: Node3D # units3d.gd, or units.gd of the pixel style
+var dresser: Dresser # with hd=1 on a map that has a plan in data/land/; then terrain and scenery are null
 var fx: Fx
 var cam := Cam.new()
 var clock := Clock.new()
@@ -87,6 +89,7 @@ func _heard() -> void:
 
 func open(name: String) -> void:
 	name_of = name
+	cam.target = Vector2.ZERO
 	world = World.new()
 	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
 	clock.take(world)
@@ -104,22 +107,38 @@ func dress() -> void:
 	land = Node3D.new()
 	add_child(land)
 	var look: Dictionary = Looks.ALL[name].duplicate()
+	terrain = null
+	scenery = null
+	dresser = null
+	if pixel:
+		lay(name, look, true)
+		Pixel.dress(self, look)
+	elif Units.hd and Dresser.has(name):
+		_open_hd(name, look)
+	else:
+		lay(name, look)
+		_people(look, fogged)
+		land.add_child(Light.new(look))
+		_start(look)
+
+
+## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`; `bare`: only the heights.
+func lay(name: String, look: Dictionary, bare := false) -> void:
 	var wears: String = look.get("skin", name)
 	look["sunk"] = Looks.sunk(look, world.map)
+	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
 	for t: Array in world.map.get("tracks", []):
 		for x in range(-14, ground_width() + 14):
 			look.worn.append(Vector3(x, t[0][1], 3.4))
 	look.worn.append_array(Roads.of(world))
-	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
 	wait.say("Land", 0.1)
 	look["relief"] = ImageTexture.create_from_image(_image("water_n"))
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
 	wait.say("Cliffs", 0.4)
-	if pixel:
-		Pixel.dress(self, look)
+	if bare:
 		wait.done()
 		return
 	var skins: Array[Image] = []
@@ -137,23 +156,35 @@ func dress() -> void:
 	wait.say("Scenery", 0.75)
 	scenery = Scenery.new(ground, look, wears, world.map, wall)
 	land.add_child(scenery.node)
+	fogged = terrain.materials + scenery.materials
+	_below(look, wears)
+	wait.done()
+
+
+## The land of view/hd/, which brings its own light, water and mist.
+func _open_hd(name: String, look: Dictionary) -> void:
+	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
+	dresser = Dresser.new(world.map, name, look, wait.say)
+	ground = dresser.ground
+	land.add_child(dresser.node)
 	wait.say("Units", 0.9)
+	_people(dresser.look, dresser.materials)
+	units.dresser = dresser
+	_start(dresser.look)
+	wait.done()
+
+
+func _people(look: Dictionary, of_land: Array[ShaderMaterial]) -> void:
 	units = Units.new(ground)
 	units.tone = look.units
 	land.add_child(units)
 	Pixel.leave(self)
 	fx = Fx.new(ground, units, cam)
 	land.add_child(fx)
-	fogged = terrain.materials + scenery.materials + units.materials + fx.materials
-	_below(look, wears)
-	land.add_child(Light.new(look))
-	lift_fog(look)
-	cam.ground = ground
-	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
-	wait.done()
+	fogged = of_land + units.materials + fx.materials
 
 
-func lift_fog(look: Dictionary) -> void:
+func _start(look: Dictionary) -> void:
 	_fog.clear()
 	for i in 2:
 		_fog.append(ImageTexture.create_from_image(_fog_image()))
@@ -161,6 +192,8 @@ func lift_fog(look: Dictionary) -> void:
 		m.set_shader_parameter("land", Vector2(ground.size))
 		m.set_shader_parameter("void_col", look.void)
 	_set_fog()
+	cam.ground = ground
+	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
 
 
 func ground_width() -> int:

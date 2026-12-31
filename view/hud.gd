@@ -138,6 +138,8 @@ func spot_at(p: Vector2) -> Dictionary:
 
 ## Whether a point of the screen is the HUD's and not the land's.
 func solid(p: Vector2) -> bool:
+	if not visible:
+		return false
 	return menu.visible or map_box.has_point(p) or mid_box.has_point(p) or card_box.has_point(p) or not spot_at(p).is_empty()
 
 

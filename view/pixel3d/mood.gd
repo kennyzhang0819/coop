@@ -15,7 +15,7 @@ const LAMPS := 14 # lit at once, the nearest to where one looks
 
 var soft := true # depth of field
 var cam: Camera3D
-var board: Node3D
+var board: Object # the board, or the demo's look: name_of, ground, units, fx, play, fogged
 var env := Environment.new()
 
 var _look: Dictionary
@@ -36,7 +36,7 @@ const WEATHER := { # way, wander, colours, texels, whether it blinks, brightness
 }
 
 
-func _init(b: Node3D, look: Dictionary) -> void:
+func _init(b: Object, look: Dictionary) -> void:
 	board = b
 	_look = look
 	_mood = look.get("mood", MOODS.get(b.name_of, MOODS.trains))
@@ -81,8 +81,6 @@ func start(land: RefCounted, c: Camera3D) -> void:
 	env.fog_density = _mood.get("thick", 0.18)
 	cam.environment = env
 	cam.attributes = _lens
-	for m: ShaderMaterial in board.fogged:
-		m.set_shader_parameter("pix_sun", _mood.way.normalized())
 
 
 func _weather() -> void:
@@ -134,6 +132,7 @@ func tell() -> void:
 	for m: ShaderMaterial in board.fogged:
 		m.set_shader_parameter("pix_sin", sin(a))
 		m.set_shader_parameter("pix_cos", cos(a))
+		m.set_shader_parameter("pix_sun", _mood.way.normalized())
 	if board.play.marks.get("paper") != null:
 		board.play.marks.paper.set_shader_parameter("pix_sin", sin(a))
 	board.units.up = 1.0 / cos(a)
