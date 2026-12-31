@@ -2,25 +2,20 @@
 from plants import *
 
 
-def ramp(name, *five):
-    RAMPS[name] = list(five)
-    LIN[name] = np.array([lin(h) for h in five])
-
-
-ramp("briar", "#24141a", "#45232a", "#6b3a38", "#94584a", "#cf9470")
-ramp("husk", "#4a3226", "#7d5a3c", "#ab8350", "#d0ad74", "#f3e2bc")
-ramp("fern", "#1f330e", "#3b5a14", "#62891c", "#94ba2c", "#dcef7a")
-ramp("plum", "#1e1428", "#36213f", "#553157", "#7c4a75", "#b886a4")
-ramp("night", "#14121e", "#262235", "#3d3750", "#5c5570", "#9c94ac")
-ramp("teal", "#0c2f36", "#125059", "#1d7d7c", "#3fb39f", "#a8f2d4")
-ramp("sun", "#7a3608", "#b8640e", "#e0951c", "#f7bf38", "#ffec94")
-ramp("ember", "#5a1a0c", "#94300e", "#cc5314", "#ee7f26", "#ffc06a")
-ramp("wine", "#360e1e", "#5c1730", "#8a2440", "#b83e54", "#ec8a86")
-ramp("lilac", "#332f58", "#5a5488", "#8a84b8", "#b8b2da", "#eae6fa")
-ramp("azure", "#122a5c", "#1c4a94", "#2f76cc", "#62a8ec", "#c4e4ff")
-ramp("reed", "#2a3812", "#4d611f", "#768c30", "#a3b64c", "#dfe690")
-ramp("honey", "#5c2f08", "#8f4f0c", "#bf7a12", "#e3a01e", "#ffdc70")
-ramp("cream", "#6e5a44", "#a48a66", "#d0b98e", "#eadbb4", "#fff8e0")
+ramp("briar", "#24141a #45232a #6b3a38 #94584a #cf9470")
+ramp("husk", "#4a3226 #7d5a3c #ab8350 #d0ad74 #f3e2bc")
+ramp("fern", "#1f330e #3b5a14 #62891c #94ba2c #dcef7a")
+ramp("plum", "#1e1428 #36213f #553157 #7c4a75 #b886a4")
+ramp("night", "#14121e #262235 #3d3750 #5c5570 #9c94ac")
+ramp("teal", "#0c2f36 #125059 #1d7d7c #3fb39f #a8f2d4")
+ramp("sun", "#7a3608 #b8640e #e0951c #f7bf38 #ffec94")
+ramp("ember", "#5a1a0c #94300e #cc5314 #ee7f26 #ffc06a")
+ramp("wine", "#360e1e #5c1730 #8a2440 #b83e54 #ec8a86")
+ramp("lilac", "#332f58 #5a5488 #8a84b8 #b8b2da #eae6fa")
+ramp("azure", "#122a5c #1c4a94 #2f76cc #62a8ec #c4e4ff")
+ramp("reed", "#2a3812 #4d611f #768c30 #a3b64c #dfe690")
+ramp("honey", "#5c2f08 #8f4f0c #bf7a12 #e3a01e #ffdc70")
+ramp("cream", "#6e5a44 #a48a66 #d0b98e #eadbb4 #fff8e0")
 
 
 def whorl(at, axis, n, l, w, open, ramp="leaf", bend=20, start=0.0, r=0.05, thick=0.03, tip=0.7, gap=None):
@@ -1241,7 +1236,7 @@ def jewel(at, h, r, tones, n=6, up=(0, 0, 1), low=0.7):
 
 def bee(at, s, yaw=0.0):
     """A drone of the Pollen Mother: a honey pod in stripes, two blue leaves for wings, a white sting in front."""
-    b = lathe([(-0.24, 0), (-0.2, 0.08), (-0.1, 0.145), (0.02, 0.155), (0.12, 0.115), (0.17, 0.06), (0.19, 0)], 12, "sun", 45)
+    b = lathe([(-0.24, 0), (-0.2, 0.08), (-0.1, 0.145), (0.02, 0.155), (0.12, 0.115), (0.17, 0.06), (0.19, 0)], 16, "sun", 45)
     hoops = [lathe([(x - 0.025, r * 0.97), (x - 0.015, r * 1.08), (x + 0.015, r * 1.08), (x + 0.025, r * 0.97)], 12, "bark_dark") for x, r in ((-0.13, 0.125), (-0.03, 0.155), (0.07, 0.14))]
     eye = lathe([(0.1, 0.1), (0.165, 0.075), (0.2, 0.0)], 9).glow(HOT, SAP, (0.2, -0.02, 0.03), 0.12)
     sting = tube([(0.16, 0, -0.03), (0.26, 0, -0.045), (0.36, 0, -0.03)], [0.04, 0.026, 0], 5, "bone")

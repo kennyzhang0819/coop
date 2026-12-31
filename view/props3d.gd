@@ -307,20 +307,20 @@ func _vent() -> void: # three cells across
 				var a: float = TAU * (q[1] + 0.5 * (q[0] % 2)) / k
 				var w: float = jag[(int(q[1]) / 2) + q[0] * k] * jag[q[1]] if q[0] < 6 else 1.0
 				p.append(Vector3(cos(a) * shape[q[0]][0] * minf(w, 1.0), shape[q[0]][1] * w, sin(a) * shape[q[0]][0] * minf(w, 1.0)))
-			var col := Color("8d827b").lightened(rng.randf() * 0.14)
+			var col := Color("6a5f59").lightened(rng.randf() * 0.14)
 			if r == 4:
-				col = Color("a9ae88")
+				col = Color("7c8262")
 			elif r > 4:
-				col = Color(0.4, 0.46, 0.38) if r == 5 else Color(0.62, 0.86, 0.7, 0.8)
+				col = Color(0.4, 0.46, 0.38) if r == 5 else Color(0.3, 0.8, 0.5, 0.55)
 			quad(p[0], p[1], p[2], p[3], col)
 	for i in 8:
 		var a := TAU * (i + rng.randf() * 0.6) / 8.0
 		var s := rng.randf_range(0.18, 0.36)
-		blob(Vector3(cos(a), 0.1, sin(a)) * Vector3(1.42 - s, 1, 1.42 - s), Vector3(s, s * rng.randf_range(0.8, 1.6), s), Color("958a83"), 0.3, 4)
+		blob(Vector3(cos(a), 0.1, sin(a)) * Vector3(1.42 - s, 1, 1.42 - s), Vector3(s, s * rng.randf_range(0.8, 1.6), s), Color("70655f"), 0.3, 4)
 
 
 func _portal() -> void: # a tunnel's mouth, looks to +x
-	var s := Color("8d8994")
+	var s := Color("5b5660")
 	for z: float in [-1.0, 1.0]:
 		box(Vector3(-1.2, -0.3, z * 2.2), Vector3(3.4, 3.1, 0.7), s)
 		box(Vector3(0.35, -0.3, z * 2.2), Vector3(0.6, 3.3, 0.95), s.darkened(0.15), 0.0, 0.94)

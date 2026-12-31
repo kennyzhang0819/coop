@@ -1,8 +1,8 @@
 """The Plants' buildings. They do not turn: their front is -y here, where the camera is. docs/models-plants.md."""
 from plants_units import *
 
-ramp("brass", "#542e08", "#965c10", "#d59724", "#f6cb50", "#fff4bc")
-ramp("violet", "#191538", "#2c2660", "#474088", "#726cba", "#bab6ee")
+ramp("brass", "#542e08 #965c10 #d59724 #f6cb50 #fff4bc")
+ramp("violet", "#191538 #2c2660 #474088 #726cba #bab6ee")
 ROSE = ("#7a2a86", "#e85a9c", "#ffffff", "#7cecf4", "#22a8d8")
 
 
@@ -28,14 +28,6 @@ def sink(t, *bones, low=0.5, tilt=9):
         a = 2.4 * i + 0.6
         d[b] = dict(p=(0.35 * math.cos(a) * k, 0.35 * math.sin(a) * k, -low * k), r=(-46 * math.sin(a) * k, 46 * math.cos(a) * k, 20 * k))
     return d
-
-
-def hoop(profile, n, ramp, smooth=30):
-    """A ring turned round x: the profile is closed, and there is nothing in the middle."""
-    p = lathe(profile + profile[:1], n, ramp, smooth)
-    p.f = p.f[:-2]
-    p.edge = p.edge[:-2]
-    return p
 
 
 def facet(at, h, r, tones=ROSE, n=6, low=0.7, waist=0.0, tilt=(0, 0, 1)):
@@ -346,8 +338,8 @@ def ring_dock():
     m.bone("night", C, "ring")
     m.bone("stone", C + ax * 0.1, "ring")
     put = lambda p: p.aim(ax, (0, 0.7, 0.7)).move(*C)
-    m.add(put(hoop([(-0.2, 0.98), (-0.16, 1.22), (0.0, 1.34), (0.16, 1.24), (0.2, 1.02), (0.12, 0.93), (-0.12, 0.93)], 26, "brass", 30)), bone="ring")
-    m.add(put(hoop([(0.17, 1.2), (0.225, 1.16), (0.225, 1.08), (0.18, 1.05)], 26, "cream", 30)).set(lift=0.1), bone="ring")
+    m.add(put(lathe([(-0.2, 0.98), (-0.16, 1.22), (0.0, 1.34), (0.16, 1.24), (0.2, 1.02), (0.12, 0.93), (-0.12, 0.93)], 26, "brass", 30, hoop=True)), bone="ring")
+    m.add(put(lathe([(0.17, 1.2), (0.225, 1.16), (0.225, 1.08), (0.18, 1.05)], 26, "cream", 30, hoop=True)).set(lift=0.1), bone="ring")
     m.add(put(lathe([(-0.12, 0.95), (-0.06, 0.95), (-0.02, 0)], 26, "violet", 30)).set(lift=-0.18), bone="ring")
     side = Vector((1, 0, 0))
     up = ax.cross(side)

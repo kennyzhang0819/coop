@@ -5,8 +5,7 @@ from kit import *
 
 SAP, HOT = "#ffa51e", "#fffbd0"
 DEW, FOAM = "#2ab4e8", "#eaffff"
-RAMPS["ivory"] = ["#6a5440", "#a08a68", "#d2bd92", "#ecdcb6", "#fffae4"]
-LIN["ivory"] = np.array([lin(h) for h in RAMPS["ivory"]])
+ramp("ivory", "#6a5440 #a08a68 #d2bd92 #ecdcb6 #fffae4")
 
 
 def limb(a, b, ra, rb, ramp="bark", n=7, bow=(0, 0, 0), knot=0.12):
@@ -405,7 +404,7 @@ def bloomwood():
         m.add(bloom((1.3 * s, 1.75, 2.62), (0.5 * s, 0.2, 1), 0.46), bone=b)
         for x, y, z in ((0.55, -0.12, 2.42), (0.95, -0.3, 2.2)):
             m.add(tuft((x * s, y, z), (0.2 * s, -1, -0.35), 0.62, 0.36, "leaf", 45, (0, 0, 1), 0.05, 0.6), bone="trunk")
-    m.add(bloom((0, 0.42, 3.66), (0, -0.55, 1), 1.02), bone="crown")
+    m.add(bloom((0, 0.36, 3.82), (0, -0.55, 1), 1.02), bone="crown")
 
     def idle(t):
         return {"crown": dict(r=(1.2 * wave(t), 1.2 * wave(t, 1, 0.25), 0), s=(1, 1, 1 + 0.012 * wave(t, 2))), "side0": (2 * wave(t, 1, -0.1), 2 * wave(t, 1, 0.2), 0), "side1": (2 * wave(t, 1, 0.4), 2 * wave(t, 1, 0.1), 0), "heart": dict(s=1 + 0.05 * max(0, wave(t, 4)))}
