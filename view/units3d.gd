@@ -9,6 +9,7 @@ const FLY := 3.0
 
 var ground: Ground
 var tone := 1.0
+var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 
@@ -79,7 +80,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	for id: int in by_id.keys():
 		if not here.has(id):
 			var o: Dictionary = by_id[id]
-			if o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
+			if left.has(id):
+				left.erase(id)
+				_drop(id)
+			elif o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
 				by_id.erase(id)
 				o.play.play("death", 0.1)
 				get_tree().create_timer(o.play.get_animation("death").length + 1.5).timeout.connect(o.n.queue_free)

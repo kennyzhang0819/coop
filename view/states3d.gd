@@ -15,11 +15,12 @@ var _tick := -1
 
 func _init(f: Node3D) -> void:
 	fx = f
-	for g: Array in [["cloak", Color(0.45, 0.8, 1.0), 0.1], ["seen", Color(1.0, 0.45, 0.35), 0.16], ["mirage", Color(0.35, 0.5, 1.0), 0.5], ["stasis", Color(0.5, 0.85, 1.0), 0.62], ["ghost", Color(0.45, 1.0, 0.7), 0.25]]:
+	for g: Array in [["cloak", Color(0.45, 0.8, 1.0), 0.1], ["seen", Color(1.0, 0.45, 0.35), 0.16], ["mirage", Color(0.35, 0.5, 1.0), 0.8, 0.75], ["stasis", Color(0.5, 0.85, 1.0), 0.85, 0.7], ["ghost", Color(0.45, 1.0, 0.7), 0.25]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/shaders3d/fx_ghost.gdshader")
 		m.set_shader_parameter("tone", g[1])
 		m.set_shader_parameter("solid", g[2])
+		m.set_shader_parameter("own", g[3] if g.size() > 3 else 0.0)
 		ghosts[g[0]] = m
 
 
@@ -88,7 +89,7 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 				var t: RefCounted = fx.world.unit(u.buffs.locking.v)
 				if t != null:
 					fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
-					fx.puff_now(Looks.SHACKLE, fx.body_of(t), t.r + 0.35, Looks.tone("red"))
+					fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5, fx.cam), 0.45, Looks.tone("red"))
 			continue
 		if s.has("over"):
 			var tint := Looks.tone(s.over[1])
@@ -145,7 +146,7 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 		"snipe":
 			if t != null:
 				fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.035 + 0.05 * k, Color(1.0, 0.85, 0.4, 0.5 + 0.5 * k))
-				fx.puff_now(Looks.SHACKLE, fx.body_of(t), 1.1 - 0.6 * k, Looks.tone("gold"))
+				fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5, fx.cam), 0.7 - 0.35 * k, Looks.tone("gold"))
 		"yamato", "yamato_free":
 			var p: Vector3 = fx.tip_of(u)
 			fx.puff_now(Looks.GLOW, p, 0.6 + 2.0 * k, Looks.tone("fire"))

@@ -181,7 +181,6 @@ func _process(delta: float) -> void:
 	var ticks := 0
 	while due >= World.DT:
 		due -= World.DT
-		fx.take(world)
 		world.step()
 		fx.take(world)
 		ticks += 1

@@ -52,8 +52,6 @@ var _lights: Array[OmniLight3D] = []
 var _lit: Array = [] # per light {born, life, power}
 var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
-var _tick := -1
-var _taken := 0
 
 
 func _init(g: Ground, u: Units, c: Camera3D) -> void:
@@ -285,19 +283,14 @@ static func race_of(u: RefCounted) -> String:
 
 # --- what happened in a tick ---
 
-## Before a step as well as after it: what a command does at once is told between two ticks, and a step forgets it.
+## Once after each step.
 func take(w: RefCounted) -> void:
 	world = w
-	if w.tick != _tick:
-		_tick = w.tick
-		_taken = 0
-		var many := 0
-		for e: Dictionary in w.events:
-			many += int(e.e == "fire")
-		rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0)
-	while _taken < w.events.size():
-		var e: Dictionary = w.events[_taken]
-		_taken += 1
+	var many := 0
+	for e: Dictionary in w.events:
+		many += int(e.e == "fire")
+	rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0)
+	for e: Dictionary in w.events:
 		if e.e in Looks.EVENTS:
 			call("_on_" + e.e, e)
 	_follow_shots()
@@ -696,6 +689,24 @@ func _on_die(e: Dictionary) -> void:
 				puff(Looks.PETAL, at, spread(2.4, 3.2) + Vector3(0, 0.8, 0), _rng.randf_range(0.16, 0.26), 0.14, _rng.randf_range(0.8, 1.4), Color(0.35, 0.66, 0.2) if leaf else Looks.tone("pink"), 2.2, 2.0, _rng.randf_range(3, 7))
 	if e.air:
 		light(at, Looks.tone(RACES[d.race]), 2.5, 5.0, 0.3)
+
+
+## Somebody is not there any more, and nobody killed him.
+func _on_gone(e: Dictionary) -> void:
+	_beams.erase(e.id)
+	if units.by_id.has(e.id):
+		units.left[e.id] = true
+	if not sees(e.pos):
+		return
+	var d: Dictionary = world.Defs.UNITS[e.kind]
+	var at := land_at(e.pos, 0.5 + (Units.FLY if d.air else 0.0))
+	if d.race == "beasts":
+		burst(at, 0.7, "bile")
+		return
+	var tint := Looks.tone("blue" if d.has("ghost") else "cyan")
+	puff(Looks.HOOP, at, Vector3.ZERO, d.r + 0.6, 0.2, 0.35, tint)
+	for i in some(7):
+		puff(Looks.PETAL, at, spread(1.4, 2.0), 0.17, 0.1, 0.7, tint, -1.0, 2.0, 5)
 
 
 func _collapse(g: Vector3, r: float, race: String) -> void:
@@ -1128,4 +1139,4 @@ func _shake(delta: float) -> void:
 
 ## What is held of things that end, for the check that nothing piles up.
 func count() -> Dictionary:
-	return {"shots": _shots.size(), "beams": _beams.size(), "falls": _falls.size(), "later": _later.size(), "landing": landing.size(), "mirages": states.mirages.size(), "nodes": get_child_count()}
+	return {"shots": _shots.size(), "beams": _beams.size(), "falls": _falls.size(), "later": _later.size(), "landing": landing.size(), "mirages": states.mirages.size(), "left": units.left.size(), "nodes": get_child_count()}

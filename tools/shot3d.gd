@@ -35,7 +35,6 @@ func _init() -> void:
 			board.world.command(0, {"c": "order", "units": us, "o": {"t": "move", "p": Vector2(float(q[0]), float(q[1]))}})
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
-				board.fx.take(board.world)
 				board.world.step()
 				board.fx.take(board.world)
 				board.units.show_all(board.world, 1.0, false, 0.05)

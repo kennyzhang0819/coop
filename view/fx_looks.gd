@@ -88,14 +88,14 @@ const SHOTS := {
 const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "blight": "rot", "neutral": "steel"}
 
 # Areas: kind of fx_zone.gdshader
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13}
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16}
 const ZONES_ELSEWHERE := {"moss": "it is ground, drawn by moss3d.gd"}
 const FIELD := 14
 const SUNNY := 15
 
 # Events of the sim: who draws them is `_on_<event>` in fx3d.gd
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
-	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph"]
+	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone"]
 const EVENTS_NONE := {"error": "words, for the HUD", "over": "the end, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
@@ -136,8 +136,8 @@ const STATES := {
 	"shown": {"over": [EYE, "red"]},
 }
 const STATES_SPECIAL := {"cloak": "a ghost", "egg": "an egg or a bud", "locking": "a line of aim", "canopy": "a ghost"}
-const STATES_NONE := {"ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "merged": "over at once",
-	"shaded": "his shade shows it", "cloak_soft": "the sim never sets it"}
+const STATES_NONE := {"ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "warping": "the bud of `egg` shows it",
+	"shaded": "his shade shows it"}
 
 
 static func tone(name: String) -> Color:

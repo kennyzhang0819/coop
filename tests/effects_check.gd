@@ -97,7 +97,6 @@ func tables() -> void:
 
 func tick(n: int) -> void:
 	for i in n:
-		board.fx.take(w)
 		w.step()
 		board.fx.take(w)
 		board.units.show_all(w, 0.5, true, 0.025)
@@ -137,7 +136,6 @@ func kinds() -> void:
 			tick(1)
 			var was := put_in()
 			w.fire(u, i, t)
-			board.fx.take(w)
 			tick(8)
 			if put_in() == was:
 				quiet.append(k)
@@ -153,6 +151,7 @@ func kinds() -> void:
 			if ab.get("aim", "point") != "point":
 				t = put("great_den" if ab.aim == "hall" else ("archer_range" if ab.aim == "own_building" or ab.get("only", "") == "structure" else "brute"), 0 if ab.aim in ["ally", "hall", "own_building"] else 2, Vector2(3, 0))
 			tick(1)
+			w._look()
 			var was := put_in()
 			w.begin_cast(u, a, MID + Vector2(3, 0), t)
 			tick(12)
@@ -163,8 +162,9 @@ func kinds() -> void:
 	quiet.clear()
 	var u2 := put("archer", 0, Vector2.ZERO)
 	for s: String in Looks.STATES:
-		u2.buffs = {s: {"until": w.tick + 99, "v": 0.001}}
+		u2.buffs = {s: {"until": w.tick + 99, "v": 0.001, "by": 0}}
 		u2.extra = 50.0
+		board.fx.states._tick = -1
 		board.units.show_all(w, 1.0, true, 0.1)
 		var was := put_in()
 		var shells := 0
@@ -196,7 +196,13 @@ func kinds() -> void:
 	ok(board.units.by_id[h.id].play.current_animation == "set", "the Howitzer unfolds")
 	tick(60)
 	ok(h.kind == "howitzer_set" and board.units.by_id[h.id].n == body, "and is the same body when it is done")
-	h.buffs["cloak"] = {"until": w.tick + 99, "v": 1}
+	var leaver := put("wolf", 0, Vector2(-8, 0))
+	tick(1)
+	w.gone(leaver)
+	var stood: Node3D = board.units.by_id[leaver.id].n
+	tick(2)
+	ok(not is_instance_valid(stood) or stood.is_queued_for_deletion(), "one that leaves does not die")
+	h.buffs["cloak"] = {"until": w.tick + 99, "v": 1, "by": 0}
 	tick(2)
 	ok(board.units.by_id[h.id].meshes[0].material_override != null, "one that is cloaked is seen through")
 	h.buffs.erase("cloak")

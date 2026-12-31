@@ -74,6 +74,11 @@ func _more(z: Dictionary, at: Vector3, r: float, gone: float, left: float, lasts
 		"warp":
 			if fx.luck() < delta * 9.0:
 				fx.puff(Looks.SPARK, at + fx.spread(r * 0.95), Vector3(0, 0.8, 0), 0.05, 0.05, 1.2, Color(0.6, 0.66, 1.0), 0, 0.2, 0, 0.8)
+		"haze": # round a flyer, so up there
+			if fx.luck() < delta * 14.0:
+				fx.puff(Looks.SMOKE, at + fx.spread(r * 0.8, 0.8) + Vector3(0, Units.FLY, 0), fx.spread(0.4, 0.2), r * 0.25, r * 0.45, 1.1, Color(0.5, 0.62, 0.14, 0.55), 0, 0.5, 0.4)
+			if fx.luck() < delta * 8.0:
+				fx.puff(Looks.DROP, at + fx.spread(r * 0.8, 0.8) + Vector3(0, Units.FLY, 0), Vector3.ZERO, 0.1, 0.06, 0.6, Looks.tone("bile"), 6.0)
 		"murk":
 			if fx.luck() < delta * 11.0:
 				fx.puff(Looks.SMOKE, at + fx.spread(r * 0.8, 0.5), Vector3(0.2, 0.25, 0), r * 0.35, r * 0.6, 1.6, Color(0.4, 0.42, 0.14, 0.62), 0, 0.5, 0.4)

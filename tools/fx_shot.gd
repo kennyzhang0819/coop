@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --path . -s tools/fx_shot.gd -- map=bell [out=docs/images/fx] <scene> ...
 ## A picture of each family of effects at its height: `scenes` below. No scene named takes all of them. Runs under xvfb-run.
-## `size=1600x900` for the picture, `sheet` to put each scene's moments side by side, `at=0.1,0.3` for other moments.
+## `at=0.1,0.3` for other moments. `--resolution 1200x675` before the `--` for a quicker look. See docs/effects.md.
 
 const DT := 0.05
 const HERE := Vector2(62, 58)
@@ -57,6 +57,9 @@ func _fresh() -> void:
 	board.world = w
 	for id: int in board.units.by_id.keys():
 		board.units._drop(id)
+	for n: Node in board.units.get_children(): # and the fallen of the scene before
+		if n != board.units._rings:
+			n.queue_free()
 	for m: ShaderMaterial in board.fx.materials:
 		board.fogged.erase(m)
 	board.fx.free()
@@ -81,7 +84,6 @@ func _fresh() -> void:
 
 func _run(seconds: float) -> void:
 	for i in roundi(seconds / DT):
-		board.fx.take(w)
 		w.step()
 		board.fx.take(w)
 		for part: float in [0.5, 1.0]:
@@ -99,7 +101,15 @@ func _take(name: String, dist: float, at: Vector2) -> void:
 	await RenderingServer.frame_post_draw
 	var path := "%s/%s.png" % [out, name]
 	root.get_texture().get_image().save_png(path)
-	print("  %s: %d draws" % [path, board.draws(root.get_viewport_rid())])
+	var with_it: int = board.draws(root.get_viewport_rid())
+	var bare := -1
+	if name.begins_with("battle"): # what the effects are of that
+		board.fx.visible = false
+		for i in 2:
+			await process_frame
+		bare = board.draws(root.get_viewport_rid())
+		board.fx.visible = true
+	print("  %s: %d draws%s" % [path, with_it, ", %d without effects" % bare if bare >= 0 else ""])
 	RenderingServer.render_loop_enabled = false
 
 
@@ -122,7 +132,7 @@ func duel(kinds: Array, foe := "brute", gap := 5.0, step := 2.4, owner := 0) -> 
 			u.hp_max = 90000.0
 			u.hp = 90000.0
 			u.energy = u.energy_max
-		b.buffs["stun"] = {"until": 1, "v": 0}
+		b.buffs["stun"] = {"until": 1, "v": 0, "by": 0}
 		b.cds.fill(99.0)
 		a.tgt = b.id
 		a.cds.fill(0.0)
@@ -139,17 +149,17 @@ func stage(list: Array, step := 4.5) -> void:
 
 func _shots_humans() -> Dictionary:
 	duel(["archer", "sapper", "raider", "marksman", "howitzer", "rover", "thunderer", "skyhawk", "bomber", "chopper", "cruiser", "howitzer_set"], "shambler", 6.0, 3.6)
-	return {"at": [0.25, 0.4], "dist": 30.0}
+	return {"at": [0.25, 0.4], "dist": 34.0, "mid": mid + Vector2(0, 1.5)}
 
 
 func _shots_beasts() -> Dictionary:
 	duel(["snapper", "toad", "quillback", "nurse", "locust", "bat", "blightwing", "moth", "croc_set", "sporeling", "whip_worm", "drill_nest"], "shambler", 6.0, 3.6)
-	return {"at": [0.25, 0.4], "dist": 30.0}
+	return {"at": [0.25, 0.4], "dist": 34.0, "mid": mid + Vector2(0, 1.5)}
 
 
 func _shots_plants() -> Dictionary:
 	duel(["bramble", "bulb", "glaive_fern", "sporecaller", "ironbark", "sun_reed", "elder_bloom", "kite_bloom", "storm_lotus", "pollen_mother", "canopy_ark", "snapvine"], "shambler", 6.0, 3.6)
-	return {"at": [0.25, 0.4], "dist": 30.0}
+	return {"at": [0.25, 0.4], "dist": 34.0, "mid": mid + Vector2(0, 1.5)}
 
 
 func _shots_enemy() -> Dictionary:
@@ -231,6 +241,9 @@ func cast(kind: String, a: String, at: Vector2, target := "", owner := 0) -> voi
 		t.hp_max = 5000.0
 		t.hp = 5000.0
 		t.cds.fill(99.0)
+	u.orders.clear()
+	w._fill_buckets()
+	w._look() # what is not seen cannot be aimed at
 	w.begin_cast(u, a, mid + at, t)
 
 
@@ -304,7 +317,7 @@ func _close() -> Dictionary:
 	var m := put("howitzer", 0, -4, 0)
 	m.mirage = true
 	var c := put("howitzer", 0, 0, 0)
-	c.buffs["cloak"] = {"until": 9999, "v": 1}
+	c.buffs["cloak"] = {"until": 9999, "v": 1, "by": 0}
 	c.energy = 200.0
 	put("howitzer", 0, 4, 0)
 	return {"at": [0.5], "dist": 15.0}
@@ -314,7 +327,7 @@ func _states() -> Dictionary:
 	var i := 0
 	for name: String in ["stun", "lift", "stasis", "jam", "fungus_hold", "slow", "stim", "rush", "boost", "charging", "corrode", "plague", "melt", "heal", "control", "fear", "barrier", "dewfall"]:
 		var u := put(["howitzer", "archer", "rhino", "thornblade"][i % 4] if name != "stim" else "archer", 0, (i % 6 - 2.5) * 3.4, (i / 6 - 1) * 4.2)
-		u.buffs[name] = {"until": w.tick + 400, "v": 0.001}
+		u.buffs[name] = {"until": w.tick + 400, "v": 0.001, "by": 0}
 		if name in ["barrier", "dewfall"]:
 			u.extra = 100.0
 		i += 1
@@ -323,10 +336,10 @@ func _states() -> Dictionary:
 
 func _states2() -> Dictionary:
 	var a := put("archer", 0, -8, -2)
-	a.buffs["cloak"] = {"until": 9999, "v": 1}
+	a.buffs["cloak"] = {"until": 9999, "v": 1, "by": 0}
 	a.energy = 200.0
 	var b := put("rhino", 0, -5, -2)
-	b.buffs["cloak"] = {"until": 9999, "v": 1}
+	b.buffs["cloak"] = {"until": 9999, "v": 1, "by": 0}
 	b.energy = 200.0
 	put("nightthorn", 0, -2, -2)
 	var m := put("howitzer", 0, 1, -2)
@@ -344,7 +357,7 @@ func _states2() -> Dictionary:
 	var t := put("hulk", 2, 8, 2)
 	t.hp = 4000.0
 	t.hp_max = 4000.0
-	r.buffs["locking"] = {"until": w.tick + 300, "v": t.id}
+	r.buffs["locking"] = {"until": w.tick + 300, "v": t.id, "by": 0}
 	for o: RefCounted in w.units:
 		if o.kind == "hulk":
 			o.cds.fill(99.0)
