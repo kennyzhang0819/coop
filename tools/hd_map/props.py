@@ -487,6 +487,27 @@ def dead_tree(seed):
     return p
 
 
+def tuft(seed):
+    """Dry growth of a few broad leaves; single blades clash with units."""
+    p = Piece("tuft_%s" % "ab"[seed], seed)
+    r = random.Random(seed + 11)
+    for i in range(8 + seed * 2):
+        a, l = i * 2.4 + r.random() * 0.5, r.uniform(0.26, 0.46)
+        x, y = C(a), S(a)
+        w = 0.055
+        from mathutils import Vector
+        root, mid, tip = Vector((x * 0.04, y * 0.04, -0.03)), Vector((x * l * 0.45, y * l * 0.45, l * 0.75)), Vector((x * l * 1.05, y * l * 1.05, l * 0.72))
+        side = Vector((-y, x, 0)) * w
+        import bmesh
+        b = bmesh.new()
+        q = [b.verts.new(v) for v in (root - side * 0.5, root + side * 0.5, mid + side, tip, mid - side, mid + Vector((0, 0, 0.03)), root + Vector((0, 0, -0.02)), mid - Vector((0, 0, 0.03)))]
+        for f in ((0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 4, 5), (4, 0, 5), (1, 0, 7), (2, 1, 7), (3, 2, 7), (4, 3, 7), (0, 4, 7)):
+            b.faces.new([q[k] for k in f])
+        b.verts.remove(q[6])
+        p._take(b, "leaf", (0, 0, 0), (0, 0, 0), 0)
+    return p
+
+
 def antenna():
     p = Piece("antenna")
     p.box((1.1, 1.1, 0.7), (0, 0, 0), "blue", bevel=0.06)
@@ -525,7 +546,7 @@ def collar():
 
 SETS = {
     "works": lambda: [tank(), tank_low(), chimney(), crane(), pylon(), foundry(), cooler(), rotor(), engine(), gondola(), bridge(), pier()],
-    "yard": lambda: [container("box_oxide", "oxide"), container("box_blue", "blue"), crates(), barrels(), spool(), pipeline(), pipe_end(), lamp(), signal(), rails(), buffer(), scrapheap(0), scrapheap(1), girders(), dead_tree(0), dead_tree(1), antenna(), collar()],
+    "yard": lambda: [container("box_oxide", "oxide"), container("box_blue", "blue"), crates(), barrels(), spool(), pipeline(), pipe_end(), lamp(), signal(), rails(), buffer(), scrapheap(0), scrapheap(1), girders(), dead_tree(0), dead_tree(1), tuft(0), tuft(1), antenna(), collar()],
 }
 if __name__ == "__main__":
     for n in sys.argv[1:] or SETS:
