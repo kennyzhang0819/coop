@@ -73,7 +73,9 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 
 # Foundry
 
-`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry).
+`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry); all twelve sights in `sights.jpg`, what moves in `moving.jpg`, a clip along the chasm in `chasm.mp4`.
+
+Its second paint (`smooth.jpg`) goes with the smooth models: `scenes/art_map.tscn -- map=foundry look=smooth`; the board itself opens the detailed one. The road bridges are a step too bright in it.
 
 | Place | What tells it apart |
 | --- | --- |
@@ -90,7 +92,7 @@ Twelve kinds of wall, four of what hangs below them. Open ground is kept bare wh
 
 What still gives it away, worst first: the coal heaps are lumps; round shapes have too few sides near by; doors and people are missing.
 
-With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 101 MB of textures. Never measured on a real graphics card.
+With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 117 MB of textures. Never measured on a real graphics card.
 
 # The test piece: how near can scripts get?
 
@@ -153,7 +155,7 @@ In the game (`view/art_map.gd`, `view/hd/`):
 - `land.gd` cuts the ground as `terrain3d.gd` does, heaps rock behind it, and says what lies where: rails want gravel, edges an iron walk, ways between places wear, spots come from a list. `hd_ground.gdshader` blends the eight by height, and iron in whole plates whose last ones are broken.
 - `builder.gd` builds cliffs by rule along the outlines, then what is listed in the plan, `data/land/yard.json`.
 - `air.gd`: the board's own light (`light3d.gd`) and quality levels, lamps (on the ground from a baked picture, so only units and pieces meet real ones), smoke, gas, mist with slag under it, dust, wires, fans.
-- `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7 and keeps them in `user://`. When a map stands it lets go of what only the one before had (`begin`, `tidy`, called by the dresser): about 100 MB are held, however many maps were open.
+- `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7 and keeps them in `user://`. When a map stands it lets go of what only the one before had (`begin`, `tidy`, called by the dresser): under 120 MB are held, however many maps were open.
 
 ### Modules on a smooth outline
 
