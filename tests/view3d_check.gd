@@ -17,6 +17,7 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	var board: Board = load("res://scenes/main3d.tscn").instantiate()
+	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
 	root.add_child(board)
 	await process_frame
 	var only := board.name_of if OS.get_cmdline_user_args().size() > 0 else ""
