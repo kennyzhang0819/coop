@@ -34,10 +34,10 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
 | `edges.rock` | rock that rises: `pieces`, `upper` (second tier), `stones`, `spires` (what stands up: spires, trees) with `spires_many` (chance a cell), `stones_many` |
 | `growth`, `growth_many`, `growth_high` | small plants where one walks; keep them under 0.45 m |
-| `litter` | how many marks lie about, 1 as here |
+| `litter`, `treads` | how many marks lie about, 1 as much as on the test piece; tracks of wheels where people go |
 | `decals` | another sheet of 4 x 4, same order: 0 1 15 cracks, 2 3 stains, 4 treads, 5 scorch, 6 grate, 7 hazard, 8 sigil, 9 arrow, 10 11 dust, 12 rubble, 13 rust, 14 shade. `decals.sheet(name, functions)` makes one |
 | `ore`, `vent` | pieces, colours (`look` sets `deep_col`, `body_col`, `core_col`), light |
-| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing} |
+| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
 | `groups` | name -> list of {piece, at: [x, z(, up)], turn, size}: things that stand together. A group may hold groups |
 | `light` | as in `view/looks3d.gd`, colours without #. `calm`: how bright the ground is |
 | `mist` | up to three sheets in a chasm: [height, strength, colour, metres of a wave] |
@@ -85,7 +85,7 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 
 Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
 
-What still gives it away, worst first: large roofs and pipes are plain near by; the slag heap is a pile of boxes; rock has only five kinds of cliff; crumbled spots in the earth repeat every 6 m; nothing sparks, drips or pours.
+What still gives it away, worst first: the big round shapes (furnace, stoves, gas holders) are plain near by; the coal heaps are lumps; doors, people and small work are missing, so the works look deserted; the same rust and wear everywhere.
 
 With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 120 MB of textures. Never measured on a real graphics card.
 
