@@ -17,6 +17,10 @@ func _init(lamps: Array[Vector3], wisps: Array, look: Dictionary, land: RefCount
 	light.env.adjustment_contrast = 1.08
 	light.env.adjustment_saturation = 1.06
 	add_child(light)
+	for d: Node in light.get_children(): # the moon behind them draws an edge round units and nothing else
+		if d is DirectionalLight3D and d != light.sun:
+			d.light_cull_mask = 1
+			d.light_specular = 0.8
 	for p in lamps.slice(0, LAMPS[Light.Quality.level]):
 		_lamp(p, Color("ffa04a"), 2.0, REACH)
 	_mist(land)
@@ -31,7 +35,7 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	o.omni_range = reach
 	o.omni_attenuation = 1.4
 	o.light_specular = 0.4
-	o.light_cull_mask = 1 # not the land
+	o.light_cull_mask = 1 | 4 # not the land
 	o.distance_fade_enabled = true
 	o.distance_fade_begin = 55.0
 	o.position = p
@@ -61,7 +65,7 @@ func _mist(land: RefCounted) -> void:
 		mat.set_shader_parameter("shore", land.shore)
 		mat.set_shader_parameter("lies_from", -Vector2.ONE * (land.Ground.PAD + land.Ground.STEP / 2.0))
 		mat.set_shader_parameter("lies_size", Vector2(land.ground.w, land.ground.h) * land.Ground.STEP)
-		mat.set_shader_parameter("strength", [0.38, 0.26][k])
+		mat.set_shader_parameter("strength", [0.34, 0.16][k])
 		mat.set_shader_parameter("shift", 0.37 * k)
 		mat.render_priority = k + 1
 		m.material_override = mat
