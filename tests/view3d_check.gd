@@ -22,7 +22,7 @@ func _init() -> void:
 	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
 	await process_frame
 	var only := board.name_of if OS.get_cmdline_user_args().size() > 0 else ""
-	for name: String in ["trains", "nights", "bell"]:
+	for name: String in ["trains", "nights", "bell", "foundry", "moor", "mesa"]:
 		if only != "" and only != name:
 			continue
 		if board.name_of != name:
