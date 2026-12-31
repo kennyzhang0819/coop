@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode skip_vertex_transform, unshaded, cull_disabled, depth_draw_never, depth_test_inverted, shadows_disabled;
-// Small ones behind something: their outline shows through it.
+// Small ones behind something: their outline shows through it, and through a giant every other texel of them.
 #include "sprite.gdshaderinc"
 
 uniform float sway = 0.0;
@@ -13,6 +13,8 @@ varying flat vec4 team;
 varying flat float lean;
 varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
+uniform float giants = 0.0; // only who stands behind one
+varying flat float giant; // one stands before him
 varying vec2 u; // texels from the top left
 
 void vertex() {
@@ -46,8 +48,10 @@ void vertex() {
 	team = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
 	shade = cloud(foot.xz, TIME);
 	// drawn flat to the screen, so that nothing leans at the sides; as deep in the picture as if it stood upright
-	float small = mod(MODEL_MATRIX[2].x, 100.0);
-	if (small < 0.1 || small > 1.05 || MODEL_MATRIX[2].x > 99.0 || COLOR.a < 0.9) {
+	float small = MODEL_MATRIX[2].x;
+	giant = step(15.0, abs(small)) * step(abs(small), 45.0);
+	small = giant > 0.5 ? abs(small) - 20.0 : small;
+	if (giant != giants || small < 0.1 || small > 1.05 || COLOR.a < 0.9) {
 		w = vec3(0.0, -99.0, 0.0);
 		foot = w;
 	}
@@ -62,9 +66,18 @@ void vertex() {
 
 void fragment() {
 	vec2 q = floor(u);
-	if (q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w || abs(texelFetch(color_map, ivec2(box.xy + q), 0).a - 0.5) > 0.2) {
+	if (q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w) {
 		discard;
 	}
-	ALBEDO = team.rgb * 1.2 + 0.05;
+	vec4 c = texelFetch(color_map, ivec2(box.xy + q), 0);
+	bool edge = c.a > 0.3 && c.a < 0.75;
+	if (c.a < 0.25 || !edge && (giant < 0.5 || mod(q.x + q.y, 2.0) > 0.5)) {
+		discard;
+	}
+	float dyed = texelFetch(normal_map, ivec2(box.xy + q), 0).b;
+	if (dyed > 0.3 && dyed < 0.5) {
+		c.rgb = team.rgb * (0.12 + c.r * 1.2);
+	}
+	ALBEDO = edge ? team.rgb * 1.2 + 0.05 : c.rgb * 0.8;
 	ALPHA = 0.9 * step(0.01, team.a) * fog_at(foot.xz).r;
 }

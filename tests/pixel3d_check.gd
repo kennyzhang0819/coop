@@ -45,6 +45,7 @@ func _init() -> void:
 			board.open(name)
 		land(board)
 	board.open("trains")
+	behind(board)
 	battle(board)
 	board.dress()
 	board.pixel = false
@@ -61,6 +62,21 @@ func _init() -> void:
 	ok(ears.heard.is_empty(), "no errors %s" % [ears.heard.slice(0, 5)])
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+## A small one behind a giant of the other side shows through him, one of his own side does not.
+func behind(board: Board) -> void:
+	var w: RefCounted = board.world
+	var at := Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(6, 6)
+	var hulk: RefCounted = w.spawn("hulk", 2, at)
+	var ours: RefCounted = w.spawn("archer", 0, at + Vector2(0, -1.8))
+	var theirs: RefCounted = w.spawn("runner", 2, at + Vector2(0.5, -1.8))
+	frame(board)
+	var units: Units = board.units
+	var foot := func(u: RefCounted) -> Vector3: return Vector3(u.pos.x, 0, u.pos.y)
+	ok(units._behind(foot.call(ours), 0) and not units._behind(foot.call(theirs), 1) and units._behind(foot.call(theirs), 9) and not units._behind(foot.call(hulk) + Vector3(0, 0, 3), 0), "a giant shows whom he hides")
+	for u: RefCounted in [hulk, ours, theirs]:
+		w.hurt(u, 99999.0)
 
 
 func pictures() -> void:
