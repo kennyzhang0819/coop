@@ -168,7 +168,7 @@ func shown(u: RefCounted) -> bool:
 
 
 func foot(u: RefCounted) -> Vector3:
-	var p: Vector2 = u.was.lerp(u.pos, clampf(play.board.due / play.world.DT, 0.0, 1.0))
+	var p: Vector2 = u.was.lerp(u.pos, play.board.clock.part())
 	return Vector3(p.x, play.board.ground.height_at(p) + (Units.FLY if u.air else 0.0), p.y)
 
 

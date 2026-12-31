@@ -13,6 +13,7 @@ const Light := preload("res://view/light3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Looks := preload("res://view/looks3d.gd")
+const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
@@ -24,7 +25,7 @@ var terrain: Terrain
 var scenery: Scenery
 var units: Units
 var cam := Cam.new()
-var due := 0.0
+var clock := Clock.new()
 var reveal := false
 var land: Node3D
 var fogged: Array[ShaderMaterial] = []
@@ -51,6 +52,7 @@ func _ready() -> void:
 	add_child(cost)
 	play = Play.new(self)
 	add_child(play)
+	clock.heard = play.heard
 	open(name_of)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stress="):
@@ -67,7 +69,7 @@ func open(name: String) -> void:
 	add_child(land)
 	world = World.new()
 	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
-	due = 0.0
+	clock.take(world)
 	var look: Dictionary = Looks.ALL[name].duplicate()
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
@@ -181,23 +183,16 @@ func look_now() -> void:
 
 
 func _process(delta: float) -> void:
-	due = minf(due + delta, 0.25) if not play.paused else 0.0
-	var t0 := Time.get_ticks_usec()
-	var ticks := 0
-	while due >= World.DT:
-		due -= World.DT
-		world.step()
-		play.heard()
-		ticks += 1
+	var ticks := clock.advance(delta, play.paused)
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
 	for m in fogged:
 		m.set_shader_parameter("fog_mix", _fog_at)
-	units.show_all(world, due / World.DT, reveal, delta)
+	units.show_all(world, clock.part(), reveal, delta)
 	if stress != null:
-		stress.note(delta, (t1 - t0) / 1000.0, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
+		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:
 		var v := get_viewport().get_viewport_rid()
 		cost.text = "%d fps   %d draws   %d thousand triangles" % [Engine.get_frames_per_second(), draws(v), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000]

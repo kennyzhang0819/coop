@@ -40,7 +40,7 @@ Milestone: a test per ability. Side by side, one agent per faction.
 - [x] Humans (16), Beasts (15), Plants (18): abilities, forms, upgrades, and numbers held against the originals ([units.md](units.md), `tests/kits/`)
 - [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction): Humans, Beasts and Plants done
 - [x] The three commanders' rules, powers and the hero
-- [ ] Speed: 300 units within a tick's budget
+- [ ] Speed: 300 units and two bases at 4 ms a tick ([speed.md](speed.md)): 4.7 from 35, and beside the drawing; to be measured on the MacBook
 
 ## Gate: the owner verifies (now)
 

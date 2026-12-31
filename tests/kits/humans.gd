@@ -182,7 +182,7 @@ func t_blackout() -> void:
 	m.d["armed"] = false
 	var s := foe("warlord", 6)
 	s.cloaked = true
-	var ally := mine("bulb", 6, 1.5, 1)
+	var ally := still(mine("bulb", 6, 1.5, 1))
 	eq(cast(m, "blackout", s.pos), "", "goes off")
 	run(0.1)
 	eq(s.shield, 400.0, "100 shields", 0.5)
