@@ -400,6 +400,10 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 				return false
 			if gap(u, node) > 0.45:
 				go(u, node.pos, 0.5, node.r + u.r + 0.45)
+				if not u.moving and u.path_to != Vector2.INF and not node.d.has("gas"): # no way to it
+					var other := nearest_ore(u.pos, u.owner, node.id)
+					if other != null and other.pos.distance_to(node.pos) < 16.0:
+						o.u = other.id
 				return false
 			u.moving = false
 			if node.busy > tick:

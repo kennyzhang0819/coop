@@ -61,15 +61,14 @@ func _within(u: Unit, t: Unit, w: Dictionary, reach: float) -> bool:
 ## The best target within `look`: rings of buckets from the inside out, until nothing further away can be better.
 func acquire(u: Unit, look: float) -> Unit:
 	var team := 1 - u.team
-	if u.aims == 0 or (look <= ALERT and not _warned(u.team, u.pos)):
+	if u.aims == 0 or (look <= ALERT and not u.alarmed):
 		return null
-	var picky: bool = u.d.w[0].has("zone") or u.d.w[0].min > 0.0
 	for again in 3:
-		var s := _nearest(u, look, team, picky)
+		var s := _nearest(u, look, team)
 		if s < 0:
 			return null
 		var t := _who[s]
-		if t.team == team and may_attack(u, t):
+		if t.team == team and t.hp > 0.0 and t.inside == 0 and (t.seen or not t.cloaked):
 			return t
 		_enlist(t) # what is known of it was old
 		if _mask[s] != 0:
@@ -77,13 +76,14 @@ func acquire(u: Unit, look: float) -> Unit:
 	return null
 
 
-func _nearest(u: Unit, look: float, team: int, picky: bool) -> int:
+func _nearest(u: Unit, look: float, team: int) -> int:
 	var p := u.pos
 	var r := u.r
 	var aims := u.aims
 	var best := -1
 	var low := INF
 	var reach := look + r
+	var cut := reach + 2.5 # whose middle is further away than this cannot be better
 	var cx := clampi(int(p.x) / BUCKET, 0, _bw - 1)
 	var cy := clampi(int(p.y) / BUCKET, 0, _bh - 1)
 	var ex := p.x - cx * BUCKET
@@ -93,7 +93,7 @@ func _nearest(u: Unit, look: float, team: int, picky: bool) -> int:
 	for ring in 30:
 		if ring > 0:
 			var least := edge + ring * BUCKET
-			if least > reach + 2.5 or least - 1.5 - r > low:
+			if least > cut:
 				break
 		for y in range(maxi(cy - ring, 0), mini(cy + ring, _bh - 1) + 1):
 			var row := y * _bw + off
@@ -103,18 +103,16 @@ func _nearest(u: Unit, look: float, team: int, picky: bool) -> int:
 					continue
 				var s := _head[x + row]
 				while s >= 0:
-					if _mask[s] & aims:
-						var d := p.distance_to(_px[s]) - _rad[s]
+					var d := p.distance_to(_px[s])
+					if d < cut and _mask[s] & aims:
+						d -= _rad[s]
 						if d <= reach:
-							var score := d - r + _pen[s]
-							if score < low or _layer[s] == 3:
-								var t := _who[s]
-								if t != null:
-									if _layer[s] == 3:
-										score = gap(u, t) + _pen[s]
-									if score < low and (not picky or in_reach(u, t, u.d.w[weapon_for(u, t)])):
-										low = score
-										best = s
+							var t := _who[s]
+							var score := (d - r if _layer[s] != 3 else gap(u, t)) + _pen[s]
+							if score < low and (not u.picky or in_reach(u, t, u.d.w[weapon_for(u, t)])):
+								low = score
+								best = s
+								cut = minf(cut, low + r + 1.6)
 					s = _next[s]
 	return best
 
@@ -128,8 +126,6 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 		t = null
 		u.tgt = 0
 	if t == null or tick >= u.next_look:
-		if t == null and not _warned(u.team, u.pos) and chase < 1.0:
-			return false
 		u.next_look = tick + (STRIDE if t == null else STRIDE * 3)
 		if t == null or t.structure or gap(u, t) > 1.5:
 			var far := 0.0

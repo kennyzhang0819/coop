@@ -3,7 +3,7 @@ extends "res://sim/state.gd"
 
 const STRIDE := 4 # a power of two
 const EFFORT := 1600 # what may be spent on finding ways in one tick, in steps of clear_way
-const SEARCH := 500 # what a search costs of it
+const SEARCH := 8.0 # what a search costs of it for each cell of the distance
 const LANES := 3.0 # how far apart they pass a corner
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
@@ -12,9 +12,6 @@ var _routes := {} # start and goal -> the corners of the way, each followed by t
 var _routes_of := -1
 var _pairs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
-var _bump := PackedInt32Array() # per slot: tick a body was last in its way
-var _halt := PackedInt32Array() # tick a standing one was
-var _round := PackedVector2Array() # and the way round it
 
 
 func speed_of(u: Unit) -> float:
@@ -85,7 +82,8 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	var aim := dest
 	var left := dist - maxf(near_by, brake)
 	var last := true
-	var held := u.slot < _halt.size() and _halt[u.slot] >= tick - 5 and _halt[u.slot] > 0
+	var s := u.slot
+	var held := _halt[s] >= tick - 5
 	if held and dist < u.r + 1.0 and brake == 0.0 and _has_point(u, dest): # its place is taken, this one is as good
 		u.moving = false
 		return true
@@ -107,13 +105,27 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	var way := aim - at
 	var far := way.length()
 	var dir := way / far if far > 0.001 else Vector2.ZERO
-	if u.slot < _bump.size() and _bump[u.slot] >= tick - 4 and _bump[u.slot] > 0:
-		dir = (dir * 0.6 + _round[u.slot]).normalized()
-	var ticks := clampi(int(minf(left, far) / step), 1, _until_turn(u))
+	var least := 1
+	if _bump[s] >= tick - 4:
+		dir = (dir * 0.6 + _round[s]).normalized()
+		least = 2
+	var turn := _until_turn(u)
+	if far < 0.05 and brake > 0.0: # at the end of a way that does not lead all the way
+		u.moving = false
+		u.coast = 0
+		u.wake = tick + turn
+		return false
+	if brake > 0.0 and left > 2.0 and turn <= STRIDE and not u.worker: # still far from whom it goes for
+		turn = STRIDE * 2 - ((tick + s) & (STRIDE * 2 - 1))
+	var ticks := mini(maxi(int(minf(left, far) / step), least), turn)
 	u.vel = dir * step
 	u.coast = ticks - 1
 	u.wake = tick + ticks
-	_shift(u, at + dir * minf(step, far))
+	at += dir * minf(step, far)
+	if u.flies or blocked[int(at.x) + int(at.y) * size.x] != 0:
+		_shift(u, at)
+	else:
+		u.pos = at
 	if far > 0.001:
 		u.face = dir.angle()
 	u.moving = true
@@ -149,7 +161,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 func _until_turn(u: Unit) -> int:
 	if u.worker:
 		return STRIDE
-	if _warned(u.team, u.pos):
+	if u.alarmed:
 		return STRIDE - ((tick + u.slot) & (STRIDE - 1))
 	return STRIDE * 2 - ((tick + u.slot) & (STRIDE * 2 - 1))
 
@@ -215,7 +227,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
 	if _routes.has(key):
 		return _routes[key]
-	_effort -= SEARCH
+	_effort -= 40 + int(from.distance_to(goal) * SEARCH)
 	var a := Vector2i(near_free(from).floor())
 	var b := Vector2i(near_free(goal, 20).floor())
 	var raw := _search(a, b)
@@ -312,9 +324,6 @@ func _shift(u: Unit, to: Vector2) -> void:
 ## Bodies on one another push apart; who stands in a fight yields least. A quarter of the bodies look for their neighbours
 ## each tick, and half of the pairs are dealt with.
 func _part() -> void:
-	_bump.resize(_who.size())
-	_round.resize(_who.size())
-	_halt.resize(_who.size())
 	_pair(tick & 3)
 	var moved := PackedInt32Array()
 	for quarter: int in [tick & 3, (tick + 2) & 3]:
@@ -352,7 +361,7 @@ func _part() -> void:
 				if gb.dot(away) > 0.0:
 					_halt[b] = tick
 					_slip(b, gb, -away)
-			elif ga.dot(gb) <= 0.0 and (_halt[a] > tick - 20 or _halt[b] > tick - 20) and tick > 20: # both go round somebody
+			elif ga.dot(gb) <= 0.0 and (_halt[a] > tick - 20 or _halt[b] > tick - 20): # both go round somebody
 				if ga.dot(away) < 0.0:
 					_slip(a, ga, away)
 				if gb.dot(away) > 0.0:
@@ -393,6 +402,7 @@ func _slip(s: int, way: Vector2, away: Vector2) -> void:
 	var u := _who[s]
 	if u != null:
 		u.vel = t * way.length()
+		u.wake = mini(u.wake, tick + 3)
 		_go[s] = u.vel
 
 

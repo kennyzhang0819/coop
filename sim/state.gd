@@ -9,7 +9,7 @@ const DT := Defs.DT
 const BUCKET := 4
 
 const COARSE := 8
-const ALERT := 13.0 # COARSE * 2 less what a unit walks in 8 ticks
+const ALERT := 12.0 # COARSE * 2 less what two walk in 12 ticks
 
 const VOID := 0
 const LOW := 1
@@ -55,6 +55,9 @@ var _pen := PackedFloat32Array()
 var _heft := PackedFloat32Array()
 var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
+var _bump := PackedInt32Array() # tick a body was last in its way
+var _halt := PackedInt32Array() # tick a standing one was
+var _round := PackedVector2Array() # and the way round it
 var _alert := [PackedByteArray(), PackedByteArray()] # per team and coarse cell: whether a foe is within ALERT
 var _aw := 0
 var _ah := 0
@@ -253,6 +256,7 @@ func _wear(u: Unit, kind: String) -> void:
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.each_tick = u.structure or u.d.has("heal") or u.d.has("charge_up")
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
+	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
 	u.w_ground = -1
 	u.w_air = -1
 	for i in range(u.d.w.size() - 1, -1, -1):
@@ -306,12 +310,17 @@ func _put(u: Unit) -> void:
 		_heft.resize(n)
 		_go.resize(n)
 		_push.resize(n)
+		_bump.resize(n)
+		_halt.resize(n)
+		_round.resize(n)
 	else:
 		u.slot = _free.pop_back()
 		_who[u.slot] = u
 	_px[u.slot] = u.pos
 	_go[u.slot] = Vector2.ZERO
 	_push[u.slot] = Vector2.ZERO
+	_bump[u.slot] = -99
+	_halt[u.slot] = -99
 	_enlist(u)
 	if u.inside == 0:
 		var c := _bucket(u.pos) + u.team * _cells

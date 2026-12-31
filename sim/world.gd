@@ -126,7 +126,8 @@ func _tick_unit(u: Unit) -> void:
 	if fourth:
 		if u.looked != _window and u.team == 0:
 			_peek(u)
-		if (tick + s) & 7 == 1 or _warned(u.team, u.pos):
+		u.alarmed = _warned(u.team, u.pos)
+		if (tick + s) & 7 == 1 or (u.team == 1 and u.alarmed):
 			_enlist(u)
 		if u.hidden > 0.0:
 			u.hidden -= DT * 4.0
