@@ -9,6 +9,7 @@ const Unit := preload("res://sim/unit.gd") # typed, for this runs over everybody
 var fx: Node3D
 var mirages := {} # those there are, so that they die like one
 var ghosts := {} # name -> material
+var dens: Array[Unit] = [] # with larvae round them
 var _busy: Array[Unit] = []
 var _tick := -1
 
@@ -60,6 +61,7 @@ func show_all(part: float, delta: float) -> void:
 func _sort_out(w: RefCounted) -> void:
 	_busy.clear()
 	mirages.clear()
+	dens.clear()
 	var by_id: Dictionary = fx.units.by_id
 	var middle: Vector2 = fx.cam.target
 	var far: float = fx.cam.dist * 1.25 + 12.0
@@ -70,6 +72,8 @@ func _sort_out(w: RefCounted) -> void:
 			mirages[u.id] = true
 		if not by_id.has(u.id) or u.d.has("resource"):
 			continue
+		if u.larvae > 0 and u.d.has("larva") and u.pos.distance_squared_to(middle) < far:
+			dens.append(u)
 		if u.buffs.is_empty() and u.carry == 0 and u.powered and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue
 		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
@@ -246,6 +250,8 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
 		return Vector3.ONE * lerpf(0.15, 1.0, k)
 	var big: float = 1.0 + u.r * 1.1
+	if fx.brood.egg(u, at, big * 1.15, left):
+		return Vector3.ONE * 0.01
 	fx.solids.put(Transform3D(Basis.from_scale(Vector3(big, big * 1.05, big)), at + Vector3(0, big * 0.5, 0)), Color(0, 1, fposmod(u.id * 0.37, 1.0), 0), Color(0.72, 0.5, 0.3))
 	fx.mark_now(Looks.ROOTS, at, big * 0.75, Color(0.45, 0.35, 0.16), 0.0)
 	return Vector3.ONE * 0.01

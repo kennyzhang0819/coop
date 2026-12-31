@@ -59,29 +59,34 @@ func _picture(world: RefCounted, map: PackedByteArray) -> Image:
 	b.resize(map.size())
 	var i := map.find(1)
 	while i >= 0:
-		b[i] = 255
-		i = map.find(1, i + 1)
+		var end := map.find(0, i)
+		if end < 0:
+			end = map.size()
+		for k in range(i, end):
+			b[k] = 255
+		i = map.find(1, end) if end < map.size() else -1
 	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_L8, b)
 
 
 ## Patches where there is moss now or was a moment ago, and where its edge reaches.
 func _lay(world: RefCounted) -> void:
 	var w: int = world.size.x
-	var h: int = world.size.y
+	var near := {}
+	for map: PackedByteArray in [_map, _was]:
+		var i := map.find(1)
+		while i >= 0: # from each stretch of moss in a row to the next
+			var y := i / w
+			var end := map.find(0, i)
+			if end < 0 or end > (y + 1) * w:
+				end = (y + 1) * w
+			for cy in range(maxi(0, y - 1) / SIDE, (y + 1) / SIDE + 1):
+				for cx in range(maxi(0, i - y * w - 1) / SIDE, (end - y * w) / SIDE + 1):
+					near[Vector2i(cx, cy)] = true
+			i = map.find(1, end) if end < map.size() else -1
 	var list: Array[Vector2i] = []
-	for y in range(0, h, SIDE):
-		for x in range(0, w, SIDE):
-			var any := false
-			for cy in range(maxi(0, y - 1), mini(h, y + SIDE + 1)):
-				var row := maxi(0, x - 1) + cy * w
-				var end := mini(w, x + SIDE + 1) + cy * w
-				var a := _map.find(1, row)
-				var b := _was.find(1, row)
-				if (a >= 0 and a < end) or (b >= 0 and b < end):
-					any = true
-					break
-			if any:
-				list.append(Vector2i(x, y))
+	for c: Vector2i in near:
+		if c.x * SIDE < w and c.y * SIDE < world.size.y:
+			list.append(c * SIDE)
 	patches = list.size()
 	visible = patches > 0
 	multimesh.instance_count = patches

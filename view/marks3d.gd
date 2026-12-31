@@ -288,6 +288,7 @@ func _edge(r: Rect2, col: Color) -> void:
 # --- what is aimed ---
 
 func _aim() -> void:
+	play.board.fx.zones.fields_shown = false
 	var a: Dictionary = play.orders.aim
 	var w: RefCounted = play.world
 	var over: bool = play.hud.solid(play.orders.mouse)
@@ -332,9 +333,7 @@ func _aim() -> void:
 
 ## The land round plants on which they grow.
 func _fields() -> void:
-	for f: Array in play.world.fields:
-		_circle(f[0], f[1], 0.12, Color(Kit.SHIELD, 0.85))
-		_disc(f[0], f[1], Color(Kit.SHIELD, 0.09))
+	play.board.fx.zones.fields_shown = true
 
 
 func _place(kind: String, mid: Vector2) -> void:

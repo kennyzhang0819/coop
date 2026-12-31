@@ -63,6 +63,13 @@ func _ready() -> void:
 			play.show_all(false)
 
 
+## Whether something is pressed besides Alt: then it is a ping or a power.
+static func _with_alt() -> bool:
+	if Input.get_mouse_button_mask() != 0:
+		return true
+	return [KEY_Q, KEY_W, KEY_E, KEY_R].any(func(k: Key) -> bool: return Input.is_physical_key_pressed(k))
+
+
 ## After every tick.
 func _heard() -> void:
 	if is_instance_valid(fx): # none while a new map is laid out
@@ -203,7 +210,7 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter("fog_mix", _fog_at)
 	units.show_all(world, clock.part(), reveal, delta)
 	fx.bars.selected = play.select.has
-	fx.bars.all = Input.is_key_pressed(KEY_ALT)
+	fx.bars.hold(Input.is_key_pressed(KEY_ALT), Input.is_anything_pressed() and _with_alt(), delta)
 	fx.show_all(world, clock.part(), reveal, 0.0 if play.paused else delta)
 	if stress != null:
 		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
