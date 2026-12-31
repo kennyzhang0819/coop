@@ -57,7 +57,7 @@ def clips(m):
         for side, q in (("L", 1), ("R", -1)):
             p.turn(f"lid.{side}", x=q * -72 * lid)
             for i in range(5):
-                p.move(f"wheel{i}.{side}", 0, 0, -0.022 * lift)
+                p.move(f"tread_wheel{i}.{side}", 0, 0, -0.022 * lift)
 
     def idle(p, t):
         hum = 0.0028 * wave(t, 24)
@@ -82,8 +82,8 @@ def clips(m):
             p.turn(f"tread_tail.{s}", y=45 * k)
             for i in range(5):     # a bump runs under the wheels from the front to the back
                 b = max(0.0, math.cos(2 * math.pi * (t + i * 0.16 + (0.4 if s == "R" else 0)))) ** 3
-                p.move(f"wheel{i}.{s}", 0, 0, 0.017 * b)
-                p.turn(f"wheel{i}.{s}", y=576 * t)
+                p.move(f"tread_wheel{i}.{s}", 0, 0, 0.017 * b)
+                p.turn(f"tread_wheel{i}.{s}", y=(576 * t) % 72 if t < 0.999 else 0)
         p.move("hull", 0.004 * wave(t), 0, 0.009 * wave(t, 2, 0.1) + 0.003 * wave(t, 7))
         p.turn("hull", x=0.9 * wave(t, 1, 0.3), y=1.1 * wave(t, 1, 0.05) - 0.8)
         p.turn("turret", z=0.5 * wave(t, 1, 0.5))
@@ -103,7 +103,7 @@ def clips(m):
         if not planted:
             for side in "LR":
                 for i in range(5):
-                    p.move(f"wheel{i}.{side}", 0, 0, (0.012 if i < 2 else -0.004) * rock)
+                    p.move(f"tread_wheel{i}.{side}", 0, 0, (0.012 if i < 2 else -0.004) * rock)
 
     def blown(p, t):
         """The turret is thrown off and comes down beside the hull."""
@@ -141,8 +141,8 @@ def clips(m):
         for side, q in (("L", 1), ("R", -1)):
             p.turn(f"lid.{side}", x=-q * ease(s, (0, 0), (0.08, 70, "out"), (0.5, 40), (0.62, 140, "out"), (1.0, 118)))
         for i in range(5):
-            p.move(f"wheel{i}.L", 0, (0.10 if i == 1 else 0.02) * sag, -0.04 * sag)
-            p.turn(f"wheel{i}.L", x=(16 if i == 1 else 4) * sag)
+            p.move(f"tread_wheel{i}.L", 0, (0.10 if i == 1 else 0.02) * sag, -0.04 * sag)
+            p.turn(f"tread_wheel{i}.L", x=(16 if i == 1 else 4) * sag)
         p.turn("skirt.L", x=26 * sag)
         p.move("tread_tail.L", -0.10 * sag, 0.05 * sag)
         p.turn("tread_tail.L", z=16 * sag)

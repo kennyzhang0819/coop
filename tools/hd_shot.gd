@@ -1,8 +1,8 @@
 extends SceneTree
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hd_shot.gd -- <out.png> <unit> <what> ...
-## what: close (four sides, big), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>]],
+## what: close (four sides, big), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>[,<yaw>[,<cells>]]]],
 ## game (real size at the game's camera, old beside new, and three times as big). size=<pixels> of one picture.
-## maps=1 shows the three textures. Several whats stand below each other.
+## beside (old, new, each from the front and from above). maps=1 shows the three textures. lifted takes them from lift.py. Several whats stand below each other.
 
 const Hd := preload("res://view/hd.gd")
 const Old := preload("res://tools/models_shot.gd")
@@ -15,6 +15,8 @@ var S := 600
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var name := args[1]
+	if "lifted" in args:
+		Hd.DIR += "lifted/"
 	_stage()
 	await _picture(Vector2i(64, 64))
 	var rows: Array[Image] = []
@@ -26,6 +28,7 @@ func _init() -> void:
 			"turn": rows.append(await _turn(name, v))
 			"strip": rows.append(await _strip(name, v))
 			"game": rows.append(await _game(name))
+			"beside": rows.append(await _beside(name))
 			"maps": rows.append(_maps(name))
 	var wide := 0
 	var tall := 0
@@ -136,6 +139,22 @@ func _close(name: String) -> Image:
 	_drop(m)
 	return _row(pics)
 
+func _beside(name: String) -> Image:
+	var pics: Array[Image] = []
+	Hd.has(name)
+	var f: Dictionary = Hd.facts[name]
+	for v: Vector2 in [Vector2(45, 25), Vector2(-20, 56)]:
+		for old in [true, false]:
+			var m := Old.load_model(name) if old else _put(name)
+			if old:
+				stage.add_child(m)
+				Old.paint(m, RED)
+			_pose(m, "idle", 0.0)
+			_look(Vector3(0, f.height * 0.46, 0), v.x, v.y, maxf(f.height, f.wide * 0.85) * 1.2)
+			pics.append(await _picture(Vector2i(S, S)))
+			_drop(m)
+	return _row(pics)
+
 func _turn(name: String, v: PackedStringArray) -> Image:
 	var m := _put(name)
 	var f: Dictionary = Hd.facts[name]
@@ -155,7 +174,7 @@ func _strip(name: String, v: PackedStringArray) -> Image:
 	var pics: Array[Image] = []
 	for i in n:
 		_pose(m, v[0], a + (b - a) * i / maxf(n - 1, 1))
-		_look(Vector3(0, f.height * 0.45, 0), float(v[4]) if v.size() > 4 else 25.0, 25, maxf(f.height, f.wide * 0.9) * 1.35)
+		_look(Vector3(0, f.height * 0.45, 0), float(v[4]) if v.size() > 4 else 25.0, 25, maxf(f.height, f.wide * 0.9) * (float(v[5]) if v.size() > 5 else 1.35))
 		pics.append(await _picture(Vector2i(S * 2 / 5, S * 2 / 5)))
 	_drop(m)
 	return _row(pics)

@@ -64,9 +64,9 @@ def leg():
     knee = plate([(-0.052, 0.0), (-0.03, 0.05), (0, 0.066), (0.03, 0.05), (0.052, 0.0), (0.03, -0.042), (0, -0.058), (-0.03, -0.042)], 0.018, rx=0.062, ry=0.075, keel=0.12, corner=0.01, lo=0.07,
                  bulge=0.008, skin=steel(STEEL_PALE, trim=0.01, line=0.017))
     knee.add(lathe([(0, 0.02), (0.008, 0.02), (0.012, 0.014), (0.012, 0)], 8, 32, gold(), 0.002).rot("y", -90).move(z=0.004), lo=False)
-    out.append(knee.face((1, 0.08, 0.22), (0, 0, 1), (0.108, 0.126, 0.295)).on("shin.L").set(name="knee"))
+    out.append(knee.face((1, 0.08, 0.22), (0, 0, 1), (0.122, 0.126, 0.288)).on("shin.L").set(name="knee"))
     out.append(plate([(-0.06, 0.07), (0.055, 0.082), (0.06, -0.03), (0.02, -0.078), (-0.045, -0.062)], 0.018, rx=0.085, ry=0.3, corner=0.016, lo=0.075, bulge=0.004,
-                     skin=steel(STEEL, trim=0.01, rivets=[(-0.036, 0.046), (0.034, 0.056), (0.012, -0.05)])).face((1, 0.6, 0.08), (0, 0, 1), (0.112, 0.162, 0.375)).on("thigh.L").set(name="cuisse"))
+                     skin=steel(STEEL, trim=0.01, rivets=[(-0.036, 0.046), (0.034, 0.056), (0.012, -0.05)])).face((1, 0.6, 0.08), (0, 0, 1), (0.106, 0.162, 0.395)).on("thigh.L").set(name="cuisse"))
     # foot
     flat = lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0.018)])
     foot = limb([(-0.105, 0.13, 0.05), (-0.07, 0.13, 0.062), (0.0, 0.13, 0.072), (0.07, 0.136, 0.056), (0.135, 0.14, 0.04), (0.175, 0.142, 0.032)],
@@ -74,9 +74,10 @@ def leg():
                 bump=lambda u, v: 0.0025 * np.sin(v * 60) * np.exp(-((v - 0.55) / 0.12) ** 2)).warp(flat)
     sole = [(-0.112, -0.04), (-0.118, 0), (-0.112, 0.04), (0.0, 0.05), (0.08, 0.072), (0.155, 0.062), (0.195, 0.02), (0.195, -0.015), (0.15, -0.055), (0.08, -0.064), (0.0, -0.052)]
     foot.add(slab(sole, 0.026, 0.005, rubber("#1d1b1e", 0.024, 0.006, 0), corner=0.02).rot("x", 90).move(0, 0.13, 0.013))
-    foot.add(plate([(-0.066, -0.05), (-0.05, 0.03), (0, 0.06), (0.05, 0.03), (0.066, -0.05), (0, -0.036)], 0.014, rx=0.075, ry=0.09, corner=0.012, rim=0.005, lo=0.07, back=False,
-                   skin=steel(STEEL, trim=0.01, rivets=[(-0.034, -0.026), (0.034, -0.026)])).face((0.42, 0, 1), (1, 0, 0), (0.135, 0.139, 0.088)))
-    foot.add(plate([(-0.06, -0.03), (-0.055, 0.028), (0.055, 0.028), (0.06, -0.03)], 0.012, rx=0.072, ry=0.2, corner=0.01, rim=0.005, lo=0.08, back=False, skin=steel(STEEL)).face((0.36, 0, 1), (1, 0, 0), (0.068, 0.135, 0.118)))
+    cap = lambda k, x, z, w, h, pitch, tone: plate([(-w, -h), (-w * 0.92, h * 0.6), (-w * 0.45, h), (w * 0.45, h), (w * 0.92, h * 0.6), (w, -h), (0, -h * 0.72)], 0.016, rx=0.068, ry=0.1 if k == 0 else 0.22, corner=0.012, rim=0.005, lo=0.06, hi=0.009, back=False,
+                                                  skin=steel(tone, trim=0.009, rivets=[(-w * 0.72, -h * 0.35), (w * 0.72, -h * 0.35)])).face((pitch, 0, 1), (1, 0, 0), (x, 0.139, z))
+    foot.add(cap(0, 0.130, 0.098, 0.088, 0.062, 0.42, STEEL))
+    foot.add(cap(1, 0.058, 0.128, 0.08, 0.036, 0.36, STEEL_DARK))
     out.append(foot.on("foot.L").set(name="boot"))
     return out
 
@@ -198,9 +199,9 @@ def body():
     out.append(limb([(0, 0, 0.40), (0, 0, 0.47), (0, 0, 0.55), (0.01, 0, 0.66), (0.0, 0, 0.77), (0, 0, 0.85)], [(0.12, 0.085), (0.155, 0.12), (0.135, 0.108), (0.165, 0.128), (0.17, 0.12), (0.09, 0.08)], (12, 6), (80, 80), suit, up=(1, 0, 0),
                     power=2.3).on(lambda v: {"hips": 1 - smooth((v[:, 2] - 0.48) / 0.1), "chest": smooth((v[:, 2] - 0.48) / 0.1)}).set(name="torso", dens=0.6))
     chest = plate([(-0.175, 0.075), (-0.13, 0.125), (-0.06, 0.135), (0, 0.115), (0.06, 0.135), (0.13, 0.125), (0.175, 0.075), (0.17, -0.02), (0.115, -0.09), (0, -0.125), (-0.115, -0.09), (-0.17, -0.02)], 0.026, rx=0.165, ry=0.34, keel=0.16, corner=0.02, lo=0.08, bulge=0.01,
-                  skin=steel(STEEL_PALE, trim=0.014, line=0.024, wear=0.6, rivets=[(-0.145, 0.06), (0.145, 0.06), (-0.14, -0.015), (0.14, -0.015)],
+                  skin=steel(STEEL_PALE, trim=0.014, line=0.024, wear=0.6, bolts=0.05, rivets=[(-0.145, 0.06), (0.145, 0.06), (-0.14, -0.015), (0.14, -0.015)],
                              grooves=lambda q: np.abs(q[:, 1] - 0.028 + 0.42 * np.abs(q[:, 0])) + 9 * (np.abs(q[:, 0]) > 0.135) + 9 * (np.abs(q[:, 0]) < 0.04)))
-    out.append(chest.face((1, 0, 0.12), (0, 0, 1), (0.17, 0, 0.695)).on("chest").set(name="breastplate", dens=1.15, shade=1.2))
+    out.append(chest.face((1, 0, 0.12), (0, 0, 1), (0.17, 0, 0.695)).on("chest").set(name="breastplate", dens=1.15, shade=1.35))
     for k, (z, x) in enumerate(((0.585, 0.136), (0.545, 0.128))):
         out.append(plate([(-0.115, 0.034), (0, 0.022), (0.115, 0.034), (0.108, -0.016), (0, -0.036), (-0.108, -0.016)], 0.016, rx=0.128, keel=0.1, corner=0.01, rim=0.005, lo=0.08,
                          skin=steel(STEEL, trim=0.008, rivets=[(-0.09, 0.008), (0.09, 0.008)])).face((1, 0, -0.1), (0, 0, 1), (x + 0.012, 0, z)).on("chest" if k == 0 else "hips").set(name=f"belly {k}"))
@@ -217,7 +218,7 @@ def body():
         r = 0.125 + 0.1 * smooth(v) + 0.022 * v * np.cos(a * 7 + 1.0)
         z = 0.865 - 0.085 * v ** 1.6 - 0.02 * np.cos(a) * v + 0.012 * np.sin(math.pi * np.minimum(v * 1.4, 1))
         return np.stack([-0.012 + r * np.cos(a) * 1.0, r * np.sin(a) * 1.12, z], -1)
-    out.append(loft(drape, (21, 4), (150, 40), cloth("#565360", more=mantle_hem), caps=(False, False), bump=lambda u, v: (0.007 * np.sin(TAU * u * 14 + v * 3) + 0.004 * np.sin(TAU * u * 23 - v * 5)) * smooth(v * 1.6)).on("chest").set(name="cowl")) 
+    out.append(loft(drape, (28, 5), (150, 40), cloth("#565360", more=mantle_hem), caps=(False, False), bump=lambda u, v: 0.009 * (1 - 2 * np.abs(np.sin(TAU * u * 3.5 + 0.5 + 0.8 * v)) ** 0.6) * smooth(v * 1.6)).on("chest").set(name="cowl")) 
     # belt and what hangs from it
     P, O = around(0.495, 0.142, 0.172, 18, 0.0, 0.0, tilt=lambda a: -0.012 * math.cos(a), power=2.3)
     belt = strap(P, O, 0.046, 0.014, leather("#5a3520", stitch=0.023), closed=True, lo=16, hi=140)
@@ -235,8 +236,6 @@ def body():
     pouch.set(name="pouch", dens=1.0)
     for i, (a, bone) in enumerate(((47, "pouch.L"), (-47, "pouch.R"), (-112, "pouch.R"))):
         r = math.radians(a)
-        p = pouch if i == 0 else pouch.again()
-        q = p if i else pouch
         if i == 0:
             first = pouch.copy()      # placed copies start from the unplaced one
         q = first.copy().set(twin=pouch) if i else pouch
@@ -334,9 +333,6 @@ def bow():
         blade = limb([(gx + 0.062, gy, 0.14 * s), (gx + 0.095, gy, 0.26 * s), (gx + 0.075, gy, 0.4 * s), (gx - 0.01, gy, 0.535 * s), (gx - 0.12, gy, 0.63 * s)], [(0.006, 0.004), (0.034, 0.009), (0.036, 0.009), (0.028, 0.008), (0.0015, 0.002)], (4, 12), (48, 90),
                      light("#d8fdff", "#0a9fe2", 1.0, by=lambda c: smooth((np.abs(np.sin(TAU * c.q[:, 2])) - 0.62) * 2.6)), up=(0, 1, 0))
         out += [guard.set(name="guard"), spine.set(name="spine"), blade.set(name="blade", dens=1.0)]
-        if s < 0:
-            for a, b in zip(out[-3:], out[-6:-3]):
-                pass
     # the string, a thread of light
     st = limb([(gx - 0.13, gy, 0.6), (gx - 0.13, gy, 0.0), (gx - 0.13, gy, -0.6)], [0.0035, 0.0035, 0.0035], (3, 3), (8, 8), light("#d8fbff", "#7fe6ff", 0.8))
     out.append(st.set(name="string", dens=0.4))
@@ -360,7 +356,7 @@ def shot_arrow():
 
 
 # What StarCraft-like proportions ask for: the plates, hands and boots of a bigger man, a smaller hood.
-GROW = {"greave": 1.42, "knee": 1.5, "cuisse": 1.42, "vambrace": 1.45, "elbow": 1.3, "breastplate": 1.2, "belly 0": 1.08, "belly 1": 1.08, "arm band": 1.2, "buckle": 1.2, "pouch": 1.12,
+GROW = {"greave": 1.42, "knee": 1.5, "cuisse": 1.3, "vambrace": 1.45, "elbow": 1.3, "breastplate": 1.2, "belly 0": 1.08, "belly 1": 1.08, "arm band": 1.2, "buckle": 1.2, "pouch": 1.12,
         "tasset 0": 1.12, "tasset 1": 1.12, "cowl": 1.12}
 
 
@@ -371,7 +367,7 @@ def grow(p):
         p.move(*-c).scale(k).move(*c)
     if p.name == "boot":
         c = p.lo.v.mean(0) * (1, 1, 0)
-        p.move(*-c).scale(1.02, 1.16, 1.16).move(*c)
+        p.move(*-c).scale(0.94, 1.1, 1.12).move(*c)
     if p.name == "fist":
         c = in_hand(0.05, -0.016, 0) * (1, np.sign(p.lo.v[:, 1].mean()), 1)
         p.move(*-c).scale(1.2).move(*c)

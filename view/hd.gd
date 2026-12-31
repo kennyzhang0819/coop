@@ -1,9 +1,9 @@
 extends RefCounted
 ## Loads the units of tools/models_hd from their bytes: art3d/units_hd/<name>.glb and its three pictures.
 
-const DIR := "res://art3d/units_hd/"
 const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 
+static var DIR := "res://art3d/units_hd/"
 static var facts := {} # index.json
 static var _models := {}
 static var _maps := {}

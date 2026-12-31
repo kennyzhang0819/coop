@@ -86,12 +86,38 @@ def lay(a, b, t):
     return {k: mix(a[k], b[k], t) if a[k].ndim > 1 else a[k] + (b[k] - a[k]) * t for k in a}
 
 
+def _along(loop, inset, every):
+    """Points in a row inside an outline."""
+    a, b = np.roll(loop, 1, 0), np.roll(loop, -1, 0)
+    t = norm(b - a)
+    p = loop - np.stack([t[:, 1], -t[:, 0]], 1) * inset
+    seg = np.linalg.norm(np.roll(p, -1, 0) - p, axis=1)
+    s = np.concatenate([[0], np.cumsum(seg)])
+    n = max(3, round(s[-1] / every))
+    q = np.vstack([p, p[:1]])
+    at = (np.arange(n) + 0.5) * s[-1] / n
+    return [(np.interp(x, s, q[:, 0]), np.interp(x, s, q[:, 1])) for x in at]
+
+
+def emblem(d, c, at, size, flip=1):
+    """The Humans' sign in gold: an arrowhead over a bar."""
+    x, y = (c.q[:, 0] - at[0]) / size, (c.q[:, 1] - at[1]) / size * flip
+    head = (y < 1 - 1.9 * np.abs(x)) & (y > 0.05 + 0.55 * np.abs(x)) & (np.abs(x) < 0.5)
+    shaft = (np.abs(x) < 0.11) & (y <= 0.1) & (y > -0.95)
+    bar = (np.abs(y + 0.52) < 0.09) & (np.abs(x) < 0.36)
+    k = ((head | shaft | bar) & (c.q[:, 2] > -0.3)).astype(np.float32)
+    d = lay(d, gold()(c), k)
+    d["h"] += 0.004 * k
+    d["team"] *= 1 - k
+    return d
+
+
 # Stuffs. Each gives a skin; the arguments are what differs from place to place.
 
 STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#74808f", "#99a4b1", "#434b5a", "#cf9433"
 
 
-def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=None, team=0.0, rough=0.42, more=None, wear=0.5, ribs=None):
+def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=None, team=0.0, rough=0.42, more=None, wear=0.5, ribs=None, bolts=0.0):
     """Painted plate. trim: a raised rim so wide; line: an engraved line so far from the edge; rivets: places in q;
     grooves: f(q) -> distance to cut lines; team: where the owner's colour goes, a number or f(c)."""
     def skin(c):
@@ -122,6 +148,10 @@ def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=Non
             k = 1 - step(trim - 0.002, trim, c.rim)
             d = lay(d, g, k)
             d["h"] += 0.006 * (1 - step(trim - 0.005, trim, c.rim)) - 0.004 * (1 - step(0, 0.005, np.abs(c.rim - trim - 0.004)))
+        if bolts and c.out is not None:
+            k = c.dots(_along(c.out, max(line, trim) + 0.011, bolts), 0.0062)
+            d["h"] += 0.004 * np.sqrt(np.clip(1 - (1 - k) ** 2, 0, 1)) * (k > 0)
+            d["h"] -= 0.0012 * (c.dots(_along(c.out, max(line, trim) + 0.011, bolts), 0.0095) > 0) * (k <= 0)
         if rivets is not None:
             k = c.dots(rivets, 0.0105)
             r = np.sqrt(np.clip(1 - (1 - np.clip(k, 0, 1)) ** 2, 0, 1)) * (k > 0)
@@ -312,10 +342,10 @@ def finish(low, m, top, floor=0.0, glow_reach=True):
     grime = np.clip(step(0.75, 0.25, m.ao) * (0.35 + 0.8 * big) + 0.0, 0, 1) * a["dirt"] * 0.42
     col = mix(col, np.tile(rgb("#1c1815"), (n, 1)), np.clip(grime, 0, 0.7))
     # rain has run down what stands upright
-    runs = step(0.52, 0.78, noise(m.P, 0.035, 2, 43, (1, 1, 9))) * step(0.75, 0.3, np.abs(m.Nd[:, 2])) * (0.3 + 0.7 * big) * a["dirt"] * 0.34
+    runs = step(0.52, 0.78, noise(m.P, 0.014, 2, 43, (1, 1, 14))) * step(0.75, 0.3, np.abs(m.Nd[:, 2])) * (0.3 + 0.7 * big) * a["dirt"] * 0.30
     col = mix(col, np.tile(rgb("#211b17"), (n, 1)), np.clip(runs, 0, 0.5))
     # and the paint has chipped here and there
-    chip = step(0.735, 0.76, noise(m.P, 0.028, 2, 44)) * step(0.5, 0.75, big + 0.35 * np.clip(edge, 0, 1)) * (a["wear"] > 0.45)
+    chip = step(0.71, 0.73, noise(m.P, 0.016, 2, 44)) * step(0.55, 0.8, big * 0.7 + 0.5 * np.clip(_blur(m, edge, 9.0) * 2.0, 0, 1)) * (a["wear"] > 0.45)
     col = mix(col, a["edge"] * lit[:, None] * 0.55, chip * 0.75)
     a["team"] *= 1 - 0.8 * chip
     dust = step(0.34, 0.0, high + 0.25 * (big - 0.5)) * a["dirt"] * 0.38 * (0.5 + 0.5 * grain)

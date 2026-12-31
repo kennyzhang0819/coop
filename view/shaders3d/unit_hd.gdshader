@@ -12,7 +12,7 @@ uniform float glow = 1.35;
 vec3 around(vec3 d, float rough) {
 	float soft = mix(0.08, 0.7, rough);
 	vec3 c = mix(vec3(0.10, 0.09, 0.09), vec3(0.34, 0.40, 0.52), smoothstep(-soft, soft, d.y));
-	return c + vec3(1.0, 0.93, 0.8) * 1.3 * smoothstep(0.86 - soft * 0.7, 1.0, dot(d, normalize(vec3(0.45, 0.75, 0.5)))) * (1.0 - rough * 0.7);
+	return c + vec3(1.0, 0.93, 0.8) * 0.8 * smoothstep(0.86 - soft * 0.7, 1.0, dot(d, normalize(vec3(0.45, 0.75, 0.5)))) * (1.0 - rough * 0.7);
 }
 
 void fragment() {
@@ -21,7 +21,7 @@ void fragment() {
 	NORMAL_MAP = texture(bumps, UV).xyz;
 	float grey = dot(owner, vec3(0.3, 0.6, 0.1));
 	vec3 mine = c.rgb * max(mix(vec3(grey), owner, 1.25), vec3(0.0)) * 1.45 + pow(c.rgb, vec3(3.0)) * 0.05;
-	ALBEDO = mix(c.rgb, mine, c.a) * tone * (1.0 - s.a);
+	ALBEDO = mix(c.rgb, mine, c.a) * tone * 1.18 * (1.0 - s.a);
 	ROUGHNESS = s.g;
 	METALLIC = s.b * 0.6;
 	SPECULAR = 0.45;

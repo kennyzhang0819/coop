@@ -37,6 +37,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
+		if a == "hd=1":
+			Units.hd = true
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(cam)
 	cost.position = Vector2(12, 8)

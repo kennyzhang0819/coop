@@ -1,5 +1,7 @@
 # 3D models
 
+Finer ones are tried in [art-units.md](art-units.md), with a kit of their own.
+
 Nine units and three halls, made by scripts in Blender as a trial of 3D against 2D. Pictures: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
 
 ## Building
