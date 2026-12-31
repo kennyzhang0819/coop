@@ -145,7 +145,7 @@ vec3 wall(vec2 q, float under, float over) {
 
 // What lies, out of the picture. A texel whose middle is on another block takes its neighbour's colour.
 vec3 kept(vec2 q) {
-	vec2 size = vec2(T, T / pix_sin);
+	vec2 size = vec2(T, T / baked_sin);
 	float h = high(at.xz);
 	for (int i = 0; i < 3 && abs(high((q + 0.5) * size) - h) > 0.2; i++) {
 		q += i == 0 ? vec2(0.0, (q.y + 0.5) * size.y > at.z ? -1.0 : 1.0) : (i == 1 ? vec2((q.x + 0.5) * size.x > at.x ? -1.0 : 1.0, 0.0) : vec2(0.0));
@@ -155,12 +155,12 @@ vec3 kept(vec2 q) {
 
 void fragment() {
 	bool stands = kind.z > 0.5;
-	vec2 size = stands ? vec2(T, T / pix_cos) : vec2(T, T / pix_sin);
+	bool known = !stands && baked_sin > 0.0; // also from the free camera, or the ground would change under it
+	vec2 size = stands ? vec2(T, T / pix_cos) : vec2(T, T / (known ? baked_sin : pix_sin));
 	vec2 p = stands ? (kind.w > 0.5 ? at.zy : at.xy) : at.xz;
 	vec2 u = p / size, first, share;
 	texels(u, fwidth(u), first, share);
 	vec3 c = vec3(0.0);
-	bool known = !stands && abs(baked_sin - pix_sin) < 0.0001;
 	dots = dither(floor(u));
 	for (int i = 0; i < 4; i++) {
 		vec2 o = vec2(float(i & 1), float(i >> 1));
