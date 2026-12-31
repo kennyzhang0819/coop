@@ -65,6 +65,8 @@ func maps() -> Array:
 	var out: Array = []
 	for i in NEW.size():
 		out.append(NEW[i] if not Stage.cells(NEW[i]).is_empty() else OLD[i])
+	if not Stage.cells("small").is_empty(): # the first piece of HD land, until the big maps have theirs
+		out.append("small")
 	return out
 
 

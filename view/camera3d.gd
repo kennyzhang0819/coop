@@ -71,6 +71,7 @@ func _place() -> void:
 		var y := dist * tan(deg_to_rad(LENS / 2.0))
 		var side := Vector2(y * 1.1, y * 0.75).min(Vector2(ground.size) / 2.0)
 		target = target.clamp(side, Vector2(ground.size) - side)
+	far = maxf(260.0, dist * 1.7)
 	near = maxf(1.0, dist * 0.5 - 4.0) # shadows are spread from here on
 	var a := deg_to_rad(tilt)
 	var at := Vector3(target.x, height, target.y)

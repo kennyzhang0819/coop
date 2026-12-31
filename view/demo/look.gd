@@ -8,7 +8,7 @@ const Fx := preload("res://view/fx3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Light := preload("res://view/light3d.gd")
 const Cam := preload("res://view/camera3d.gd")
-const LIKE := {"foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
+const LIKE := {"small": "trains", "foundry": "trains", "moor": "nights", "mesa": "bell"} # whose textures a new map takes until it has its own
 
 var board: Node3D
 var missing: Array[String] = [] # pieces of its own it does not have here

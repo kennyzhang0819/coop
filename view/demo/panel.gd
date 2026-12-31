@@ -117,6 +117,8 @@ func _rows() -> Array:
 		"battle":
 			row.call("Ours", _turner("one", Roster.NAMES[st.one], Roster.FACTIONS, st.one, _set_one))
 			row.call("Theirs", _turner("two", Roster.NAMES[st.two], Roster.FACTIONS, st.two, _set_two))
+			if st.places().size() > 1:
+				row.call("Where", _turner("place", st.place, st.places(), st.place, func(k: String) -> void: st.place = k; b.restart(); b.show_scene()))
 			row.call("Units", Stage.SIZES.map(func(n: int) -> Array: return ["many%d" % n, str(n), func() -> void: _set_many(n), st.many == n]))
 			row.call("", [["endless", "Endless", func() -> void: st.endless = true, st.endless], ["once", "Once", func() -> void: st.endless = false, not st.endless]])
 		"base", "march", "parade":

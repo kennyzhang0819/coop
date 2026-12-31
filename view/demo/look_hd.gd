@@ -27,9 +27,9 @@ func build() -> bool:
 		land.add_child(_own)
 		ground = _own.ground
 		env = _own.env()
-		sun = _own.air.sun
-		tone = _own.look.get("units", 0.86)
-		shade = Color("0b0a12")
+		sun = _own.air.light.sun
+		tone = _own.look.units
+		shade = _own.look.void
 		land_materials.assign(_own.materials)
 	var lack: Array = Roster.all().filter(func(k: String) -> bool: return not Hd.has(board.world.Defs.UNITS[k].art))
 	if not lack.is_empty():
@@ -46,7 +46,6 @@ func wake(on: bool) -> void:
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
 	super(world, part, reveal, delta)
 	if _own != null:
-		sun.directional_shadow_max_distance = cam.dist * 1.35 + 8.0
 		for u: RefCounted in world.units: # its ore and vents stand in the land already
 			if u.d.has("resource") and units.by_id.has(u.id):
 				units.by_id[u.id].n.visible = false

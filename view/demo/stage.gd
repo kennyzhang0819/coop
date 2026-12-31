@@ -21,6 +21,7 @@ var shooter := "archer"
 var target := "brute"
 var shooters := 3
 var lasting := true # targets do not run out of health
+var place := "Open ground" # one of places()
 var mid := Vector2.ZERO # the widest open place
 var room := 0.0 # cells from there to the nearest edge
 var labels: Array = [] # {p, text, way, head}
@@ -39,6 +40,8 @@ var _leg := 0
 
 ## The map a name stands for: its own, the small art map, or an old one of the same kind.
 static func cells(name: String) -> Dictionary:
+	if name == "small":
+		return Defs.read("res://data/art_maps/foundry.json") if FileAccess.file_exists("res://data/art_maps/foundry.json") else {}
 	for path: String in ["res://data/maps/%s.json" % name, "res://data/art_maps/%s.json" % name]:
 		if FileAccess.file_exists(path):
 			return Defs.read(path)
@@ -110,6 +113,13 @@ func _widest() -> void:
 			best = s
 			mid = p
 			room = far[i]
+	if place in places().slice(1) and scene == "battle":
+		for s: Dictionary in world.map.sights:
+			if _title(s.name) == place:
+				mid = world.near_free(Vector2(s.cell[0], s.cell[1]))
+				room = maxf(5.0, far[int(mid.x) + int(mid.y) * w])
+	else:
+		place = "Open ground"
 
 
 # --- the scenes ---
@@ -159,13 +169,8 @@ func view() -> Array:
 
 func sights() -> Array:
 	var out: Array = []
-	if world.map.has("sights"): # [name, x, y, metres seen, yaw]
-		for s: Variant in world.map.sights:
-			if s is Array and s.size() >= 3:
-				out.append({"name": str(s[0]), "p": Vector2(s[1], s[2]), "span": float(s[3]) if s.size() > 3 else 15.0, "yaw": float(s[4]) if s.size() > 4 else 0.0, "pitch": 42.0})
-			elif s is Dictionary and (s.has("p") or s.has("at")):
-				var p: Array = s.get("p", s.get("at"))
-				out.append({"name": str(s.get("name", "")), "p": Vector2(p[0], p[1]), "span": float(s.get("span", 15.0)), "yaw": float(s.get("yaw", 0.0)), "pitch": float(s.get("pitch", 42.0))})
+	for s: Dictionary in world.map.get("sights", []):
+		out.append({"name": _title(s.name), "p": Vector2(s.cell[0], s.cell[1]), "span": float(s.get("span", 14.0)), "yaw": float(s.get("yaw", [-14.0, 0.0, 12.0][out.size() % 3])), "pitch": float(s.get("pitch", 42.0))})
 	if out.is_empty():
 		for o: Dictionary in _homes:
 			out.append({"name": Roster.NAMES[o.f], "p": o.p, "span": 13.0, "yaw": -12.0, "pitch": 40.0})
@@ -176,6 +181,15 @@ func sights() -> Array:
 		for q: Array in world.map.get("bridge", []).slice(0, 1):
 			out.append({"name": "The bridge", "p": Vector2(q[0] + q[2] / 2.0, q[1] + q[3] / 2.0), "span": 11.0, "yaw": 20.0, "pitch": 36.0})
 	return out
+
+
+static func _title(s: String) -> String:
+	return s.left(1).to_upper() + s.substr(1)
+
+
+## Where scenes can be put: the widest place, and the sights the map says are good for a fight.
+func places() -> Array:
+	return ["Open ground"] + world.map.get("sights", []).filter(func(s: Dictionary) -> bool: return s.get("shot", false)).map(func(s: Dictionary) -> String: return _title(s.name))
 
 
 func _ramp() -> Vector2:

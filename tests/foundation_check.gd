@@ -38,7 +38,7 @@ func _init() -> void:
 			if not Defs.ABILITIES.has(x):
 				gone.append(x)
 	ok(gone.is_empty(), "data hangs together %s" % [gone])
-	for m: String in ["trains", "nights", "bell"]:
+	for m: String in ["trains", "nights", "bell", "foundry", "moor", "mesa"]:
 		ok(game(m, ["marshal", "shepherd"]).units.size() > 40, "map opens: " + m)
 	for who: String in Defs.COMMANDERS:
 		var w := game("trains", [who, "gardener"])

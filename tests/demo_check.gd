@@ -279,14 +279,14 @@ func maps() -> void:
 
 func measure() -> void:
 	var m: Node = board.Meter.new(board)
-	m.seconds = 0.5
+	m.seconds = 0.3
 	board.meter = m
 	board.add_child(m)
-	for i in 4000:
+	for i in 30000:
 		await process_frame
 		if m.file != "":
 			break
-	ok(m.rows.size() == 9 and m.table().count("\n") >= 13 and FileAccess.file_exists(m.file), "measure=1 makes one table of nine")
+	ok(m.rows.size() == board.maps().size() * 3 and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
 	print(m.table())
 	m.queue_free()
 	board.meter = null

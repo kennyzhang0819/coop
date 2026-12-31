@@ -113,6 +113,8 @@ func open(name: String) -> void:
 
 ## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`.
 func lay(name: String, look: Dictionary) -> void:
+	var wears: String = look.get("skin", name)
+	look["sunk"] = Looks.sunk(look, world.map)
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	look["worn"] = world.map.ore.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 2.6)) + world.map.vents.map(func(q: Array) -> Vector3: return Vector3(q[0], q[1], 3.4))
 	for t: Array in world.map.get("tracks", []):
@@ -125,19 +127,19 @@ func lay(name: String, look: Dictionary) -> void:
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for l in LAYERS:
-		skins.append(_image("%s_%s" % [name, l]))
-		bumps.append(_image("%s_%s_n" % [name, l]))
+		skins.append(_image("%s_%s" % [wears, l]))
+		bumps.append(_image("%s_%s_n" % [wears, l]))
 	var skin := Texture2DArray.new()
 	skin.create_from_images(skins)
 	var bump := Texture2DArray.new()
 	bump.create_from_images(bumps)
-	var wall := ImageTexture.create_from_image(_image(name + "_wall"))
-	terrain.build(skin, bump, wall, ImageTexture.create_from_image(_image(name + "_wall_n")))
+	var wall := ImageTexture.create_from_image(_image(wears + "_wall"))
+	terrain.build(skin, bump, wall, ImageTexture.create_from_image(_image(wears + "_wall_n")))
 	land.add_child(terrain.node)
-	scenery = Scenery.new(ground, look, name, world.map, wall)
+	scenery = Scenery.new(ground, look, wears, world.map, wall)
 	land.add_child(scenery.node)
 	fogged = terrain.materials + scenery.materials
-	_below(look, name)
+	_below(look, wears)
 
 
 func ground_width() -> int:
