@@ -1,0 +1,188 @@
+extends Node3D
+## Units on the 3D board: res://art3d/units/<art>.glb if there is one, else the 2D picture standing up.
+
+const Art := preload("res://view/art.gd")
+const Ground := preload("res://view/ground.gd")
+const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
+const FLY := 3.0
+
+var ground: Ground
+var by_id := {} # unit -> {n: node, ...}
+var materials: Array[ShaderMaterial] = []
+
+static var _models := {}
+static var _paints := {}
+var _rings := MultiMeshInstance3D.new()
+var _ore := ShaderMaterial.new()
+var _vent := ShaderMaterial.new()
+var _gas := ShaderMaterial.new()
+var _made := {}
+
+
+func _init(g: Ground) -> void:
+	ground = g
+	_ore.shader = load("res://view/shaders3d/crystal.gdshader")
+	_vent.shader = load("res://view/shaders3d/prop.gdshader")
+	_gas.shader = load("res://view/shaders3d/gas.gdshader")
+	materials = [_ore, _vent, _gas]
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := PlaneMesh.new()
+	q.size = Vector2(2, 2)
+	mm.mesh = q
+	mm.instance_count = 1024
+	mm.visible_instance_count = 0
+	_rings.multimesh = mm
+	_rings.custom_aabb = AABB(Vector3(-50, -5, -50), Vector3(400, 30, 400))
+	_rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/ring.gdshader")
+	_rings.material_override = m
+	add_child(_rings)
+
+
+func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
+	var here := {}
+	var n := 0
+	for u: RefCounted in world.units:
+		var still: bool = u.d.has("resource") or u.structure
+		var seen: bool = u.inside == 0 and u.hidden <= 0.0 and (reveal or u.team == 0 or (world.known_at(u.pos) if still else world.can_see(0, u)))
+		if not seen:
+			continue
+		here[u.id] = true
+		if not by_id.has(u.id) or by_id[u.id].kind != u.kind:
+			_drop(u.id)
+			by_id[u.id] = _stand(u)
+		var o: Dictionary = by_id[u.id]
+		if u.d.has("resource"):
+			continue
+		var p: Vector2 = u.was.lerp(u.pos, part)
+		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
+		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
+		o.fresh = false
+		var node: Node3D = o.n
+		node.position = Vector3(p.x, o.y + (FLY if u.air else 0.0), p.y)
+		_pose(o, u, world.tick)
+		if n < 1024 and not u.structure:
+			var mm := _rings.multimesh
+			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (u.r + 0.12)), Vector3(p.x, o.y + 0.05, p.y)))
+			mm.set_instance_color(n, OWNERS[mini(u.owner, 3)])
+			n += 1
+	_rings.multimesh.visible_instance_count = n
+	for id: int in by_id.keys():
+		if not here.has(id):
+			_drop(id)
+
+
+func _drop(id: int) -> void:
+	if by_id.has(id):
+		by_id[id].n.queue_free()
+		by_id.erase(id)
+
+
+func _stand(u: RefCounted) -> Dictionary:
+	var o := {"kind": u.kind, "y": 0.0, "fresh": true, "play": null, "sprite": null}
+	if u.d.has("resource"):
+		o.n = _resource(u)
+	else:
+		var m := _model(u.d.art)
+		if m != null:
+			o.n = m.duplicate()
+			_dress(o.n, u.owner)
+			var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
+			o.play = ps[0] if not ps.is_empty() else null
+		else:
+			var s := Sprite3D.new()
+			s.texture = Art.tex("res://art/kinds/%s_sheet.png" % u.d.art)
+			s.region_enabled = true
+			s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			s.pixel_size = float(u.d.scale) / 24.0
+			s.offset = Vector2(0, u.r * 0.75 / s.pixel_size)
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			o.sprite = s
+			o.n = s
+	add_child(o.n)
+	return o
+
+
+func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
+	var clip := "walk" if u.moving else "idle"
+	if o.sprite != null:
+		if Art.info.is_empty():
+			Art.info = JSON.parse_string(FileAccess.get_file_as_string("res://art/kinds.json"))
+		var i: Dictionary = Art.info[u.d.art]
+		var a: Array = i.anims[u.d.pre + clip] if i.anims.has(u.d.pre + clip) else i.anims.values()[0]
+		o.sprite.region_rect = Rect2((int(a[0]) + int(tick / 3.0) % int(a[1])) * float(i.cell), 0, i.cell, i.cell)
+		o.sprite.flip_h = cos(u.face) < -0.05
+		return
+	o.n.rotation.y = -u.face
+	if o.play == null:
+		return
+	if tick - u.fire_tick < 10:
+		clip = "attack"
+	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
+		if o.play.has_animation(name):
+			if o.play.current_animation != name:
+				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+				o.play.play(name, 0.12)
+			break
+
+
+static func _model(art: String) -> Node3D:
+	if not _models.has(art):
+		_models[art] = null
+		var path := "res://art3d/units/%s.glb" % art
+		if FileAccess.file_exists(path):
+			var doc := GLTFDocument.new()
+			var state := GLTFState.new()
+			if doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) == OK:
+				_models[art] = doc.generate_scene(state)
+	return _models[art]
+
+
+## Every surface whose material is called "team" takes its owner's colour.
+func _dress(node: Node, owner: int) -> void:
+	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var was := m.mesh.surface_get_material(i)
+			if was is BaseMaterial3D and was.resource_name.begins_with("team"):
+				var key := "%d|%d" % [was.get_instance_id(), owner]
+				if not _paints.has(key):
+					var mine: BaseMaterial3D = was.duplicate()
+					mine.albedo_color = OWNERS[mini(owner, 3)]
+					_paints[key] = mine
+				m.set_surface_override_material(i, _paints[key])
+
+
+func _resource(u: RefCounted) -> Node3D:
+	var Props: GDScript = load("res://view/props3d.gd")
+	var ore: bool = u.d.resource == "ore"
+	var id := "%s%d" % [u.kind, u.id % 4]
+	if not _made.has(id):
+		_made[id] = Props.make("ore" if ore else "vent", u.id % 4)
+	var m := MeshInstance3D.new()
+	m.mesh = _made[id]
+	m.material_override = _ore if ore else _vent
+	m.position = Vector3(u.pos.x, ground.height_at(u.pos), u.pos.y)
+	if ore:
+		m.rotation.y = PI if u.id % 3 == 0 else 0.0
+	else:
+		m.rotation.y = u.id * 1.3
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = QuadMesh.new()
+		mm.instance_count = 7
+		for i in 7:
+			mm.set_instance_transform(i, Transform3D(Basis(), Vector3(0, 0.7, 0)))
+			mm.set_instance_custom_data(i, Color(i / 7.0 + u.id * 0.13, 0, 0))
+		var g := MultiMeshInstance3D.new()
+		g.multimesh = mm
+		g.material_override = _gas
+		g.custom_aabb = AABB(Vector3(-2, 0, -2), Vector3(4, 5, 4))
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.add_child(g)
+	return m

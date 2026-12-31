@@ -1,0 +1,99 @@
+extends Camera3D
+## StarCraft II's camera: 56 degrees down through a long lens, flatter when close.
+
+const Ground := preload("res://view/ground.gd")
+const PITCH := 56.0
+const LENS := 27.8 # degrees from top to bottom
+const DIST := 34.0
+const NEAR := 15.0
+const FURTHEST := 60.0
+const SPEED := 32.0
+const EDGE := 6.0 # pixels
+
+var ground: Ground
+var target := Vector2.ZERO
+var dist := DIST
+var want := DIST
+var height := 0.0
+var loose := false # for pictures: anywhere, any distance
+var _drag := false
+
+
+func _init() -> void:
+	fov = LENS
+	near = 1.0
+	far = 260.0
+
+
+func look_at_place(p: Vector2) -> void:
+	target = p
+	height = _level()
+	_place()
+
+
+func _process(delta: float) -> void:
+	if ground == null:
+		return
+	var way := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var win := get_window()
+	if way == Vector2.ZERO and win.has_focus() and not _drag:
+		var m := win.get_mouse_position()
+		var s := Vector2(win.size)
+		if Rect2(Vector2.ZERO, s).has_point(m):
+			way = Vector2(float(m.x > s.x - EDGE) - float(m.x < EDGE), float(m.y > s.y - EDGE) - float(m.y < EDGE))
+	target += way * SPEED * delta * dist / DIST
+	dist = lerpf(dist, want, 1.0 - exp(-14.0 * delta))
+	height = lerpf(height, _level(), 1.0 - exp(-4.0 * delta))
+	_place()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton:
+		if e.button_index == MOUSE_BUTTON_MIDDLE:
+			_drag = e.pressed
+		elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			want = clampf(want * (0.89 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12), NEAR, FURTHEST)
+	elif e is InputEventMouseMotion and _drag:
+		var per := 2.0 * dist * tan(deg_to_rad(LENS / 2.0)) / get_viewport().get_visible_rect().size.y
+		target -= Vector2(e.relative.x, e.relative.y / sin(deg_to_rad(PITCH))) * per
+
+
+func _level() -> float:
+	return clampf(ground.sample(ground.walk, target), 0.0, Ground.HIGH) if ground.sample(ground.open, target) < 0.5 else height
+
+
+func _place() -> void:
+	var tilt := PITCH
+	if not loose:
+		tilt = lerpf(40.0, PITCH, smoothstep(NEAR, 26.0, dist))
+		# as far as the map's edge may come to the middle
+		var y := dist * tan(deg_to_rad(LENS / 2.0))
+		var side := Vector2(y * 1.1, y * 0.75).min(Vector2(ground.size) / 2.0)
+		target = target.clamp(side, Vector2(ground.size) - side)
+	var a := deg_to_rad(tilt)
+	var at := Vector3(target.x, height, target.y)
+	position = at + Vector3(0, sin(a), cos(a)) * dist
+	rotation = Vector3(-a, 0, 0)
+
+
+## Where on the land a point of the screen lies.
+func pick(screen: Vector2) -> Vector2:
+	var o := project_ray_origin(screen)
+	var d := project_ray_normal(screen)
+	var t := maxf(0.0, (o.y - 12.0) / -d.y)
+	var last := t
+	while t < 400.0:
+		var p := o + d * t
+		if p.y <= ground.height_at(Vector2(p.x, p.z)) or p.y <= ground.deep:
+			for i in 12:
+				var mid := (last + t) / 2.0
+				var q := o + d * mid
+				if q.y <= ground.height_at(Vector2(q.x, q.z)):
+					t = mid
+				else:
+					last = mid
+			break
+		last = t
+		t += 0.25
+	var hit := o + d * t
+	return Vector2(hit.x, hit.z)
