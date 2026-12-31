@@ -3,6 +3,7 @@ wall_*  2 m high; short 1 m wide; post_* stand at every bend; deep_* hang below 
 import math
 import random
 
+import kit
 from kit import Piece, bake, lancet
 
 L = 3.0
@@ -227,4 +228,5 @@ def deep_post():
 
 
 if __name__ == "__main__":
+    kit.WEAR = True
     bake("walls", [wall_panels(), wall_arches(), wall_pipes(), wall_fan(), wall_plain(), short(), post("post_lamp", True), post("post_plain", False), deep_a(), deep_b(), deep_post()])

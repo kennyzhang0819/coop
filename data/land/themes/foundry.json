@@ -286,44 +286,8 @@
     3.0
    ]
   },
-  "halls/gantry": {
-   "slides": {
-    "parts": [
-     [
-      "steel/trolley",
-      [
-       0,
-       7.15,
-       0
-      ]
-     ]
-    ],
-    "way": [
-     4.6,
-     0,
-     0
-    ],
-    "speed": 0.22
-   }
-  },
-  "steel/blast_furnace": {
-   "smoke": [
-    0,
-    13.6,
-    0,
-    2.6,
-    "4a403c70",
-    7.0
-   ],
-   "sparks": [
-    0,
-    1.2,
-    4.6,
-    1.3,
-    1.5,
-    1.9
-   ]
-  },
+  "halls/gantry": {"carries": {"trolley": "steel/trolley", "hook": "steel/hook", "rope": "steel/rope", "load": "yard/box_blue", "way": 4.2, "rail": 7.15, "tall": 1.46, "every": 17}},
+  "steel/blast_furnace": {"smoke": [0, 13.6, 0, 2.6, "4a403c70", 7.0], "sparks": [0, 1.2, 4.6, 1.3, 1.5, 1.9], "burst": [1.6, 8.8, -1.0, 2.2, "c9c4c450", 5.0, 13.0]},
   "steel/great_stack": {
    "smoke": [
     0,
@@ -341,16 +305,7 @@
     1.0
    ]
   },
-  "walls2/wall_steam": {
-   "smoke": [
-    0,
-    -0.86,
-    0.5,
-    0.8,
-    "8f8f9a30",
-    1.6
-   ]
-  },
+  "walls2/wall_steam": {"burst": [0, -0.86, 0.5, 1.0, "b9b6b84c", 2.4, 8.0]},
   "walls2/wall_chute": {
    "sparks": [
     0,
@@ -679,8 +634,6 @@
    }
   ]
  },
- "piece_look": {
-  "glow": 1.9
- },
+ "piece_look": {"glow": 1.9, "flicker": 0.55},
  "litter": 0.7
 }

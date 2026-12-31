@@ -11,6 +11,7 @@ uniform float dusty = 1.0;
 uniform float grain_size = 7.0;
 uniform vec3 dust : source_color = vec3(0.33, 0.24, 0.18);
 uniform float glow = 3.0;
+uniform float flicker = 0.0; // of lamps and lit windows, each by itself
 uniform float sinks_from = -1.0; // from here down it fades into the haze of a chasm
 uniform float sinks_to = -9.0;
 uniform vec3 haze : source_color = vec3(0.05);
@@ -36,6 +37,12 @@ void fragment() {
 	float heat = 1.0;
 	if (c.a > 0.5 && c.r > c.b * 2.5) { // molten: it runs
 		heat = 0.45 + 1.1 * texture(grain, at.xz * 0.23 + vec2(TIME * 0.03, -TIME * 0.05) + at.y * 0.3).a;
+	}
+	else if (flicker > 0.0) {
+		vec3 cell = floor(at * vec3(0.7, 0.6, 0.7));
+		float own = fract(sin(dot(cell, vec3(12.99, 78.23, 37.7))) * 4375.5);
+		float beat = sin(TIME * (7.0 + own * 9.0) + own * 60.0) * sin(TIME * (2.3 + own * 3.0) + own * 20.0);
+		heat = 1.0 - flicker * (0.35 + 0.65 * step(0.72, own)) * smoothstep(0.1, 0.9, beat);
 	}
 	EMISSION = fogged(c.rgb * c.a * glow * heat, at.xz) + fogged(haze, at.xz) * sunk * 0.6;
 	METALLIC = n.a * 0.6 * (1.0 - lies) * (1.0 - sunk);

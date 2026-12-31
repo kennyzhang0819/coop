@@ -14,6 +14,8 @@ var light: Light
 var parts := {} # what can be switched off to see what it costs
 
 var _pours: Array = [] # {node, basis, every, stream, light, sparks}
+var _loads: Array = [] # a crane and what it carries, see _carry
+var _runs: Array = [] # what goes along a line, see _run
 var _moving: Array = [] # [node, axis, speed, swing, basis]
 var _theme := {}
 
@@ -24,8 +26,13 @@ func _init(b: Builder, look: Dictionary, map: Dictionary, theme: Dictionary) -> 
 	add_child(light)
 	_lamps(b.lamps, map, look)
 	_puffs(b, look)
+	_bursts(b.bursts)
 	for q in b.pours:
 		_pour(b, q)
+	for q in b.carries:
+		_carry(b, q)
+	for q: Dictionary in look.get("runs", []):
+		_run(b, q)
 	_sparks(b.sparks + look.get("sparks", []).map(func(q: Array) -> Array: return [Vector3(q[0], q[2], q[1])] + q.slice(3)))
 	if not look.has("water"):
 		_mist(map, look)
@@ -58,6 +65,10 @@ func _process(_delta: float) -> void:
 			q.sparks.set_shader_parameter("gain", flow)
 		if q.light != null:
 			q.light.light_energy = 1.2 + 5.0 * flow * (0.9 + 0.1 * sin(t * 13.0))
+	for q: Dictionary in _loads:
+		_lift(q, t)
+	for q: Dictionary in _runs:
+		_go(q, t)
 	for q: Array in _moving:
 		if q[6]: # stops a while at either end
 			q[0].position = q[5] + q[1] * smoothstep(-0.75, 0.75, sin(t * q[2] + q[7])) * 2.0 - q[1]
@@ -122,6 +133,19 @@ func _puffs(b: Builder, look: Dictionary) -> void:
 		var rise: float = q[3] if q.size() > 3 else 6.0
 		for i in 12:
 			all.append([q[0], Color(i / 12.0 + q[0].x * 0.013, 1.5 * rise, rise, q[1]), tone])
+	_clouds(all, "puffs", 1.0)
+
+
+## Steam let out all at once, then nothing for a while: [place, size, colour, metres it rises, seconds from burst to burst]
+func _bursts(from: Array) -> void:
+	var all: Array = []
+	for q: Array in from:
+		for i in 9:
+			all.append([q[0], Color(q[0].x * 0.137 + q[0].z * 0.071 + i * 0.011, float(q[4]), q[3], q[1]), Color(q[2])])
+	_clouds(all, "bursts", 4.0)
+
+
+func _clouds(all: Array, name_: String, hurry: float) -> void:
 	if all.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -136,12 +160,13 @@ func _puffs(b: Builder, look: Dictionary) -> void:
 		mm.set_instance_color(i, all[i][2])
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
-	m.name = "puffs"
+	m.name = name_
 	m.custom_aabb = AABB(Vector3(-40, -10, -40), Vector3(300, 60, 300))
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://view/shaders3d/hd_puff.gdshader")
 	mat.set_shader_parameter("puff", Kit.texture("puff"))
+	mat.set_shader_parameter("hurry", hurry)
 	m.material_override = mat
 	materials.append(mat)
 	_part("smoke and gas", m)
@@ -177,6 +202,77 @@ func _pour(b: Builder, q: Dictionary) -> void:
 		shine = _lamp(at + Vector3(0, 1.0, 0.8), Color("ff7a2c"), 1.2, 8.0)
 		shine.light_cull_mask = 3 # the land too, as it swells
 	_pours.append({"node": m, "basis": q.at.basis, "every": q.every, "stream": mat, "light": shine, "sparks": _sparks([[at, 1.0, 1.7, 0.62], [at, 0.6, 1.1, 0.47], [at, 1.3, 1.2, 0.81]])})
+
+
+func _part_of(b: Builder, piece: String, at: Transform3D) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = Kit.mesh(piece)
+	m.material_override = b.material(piece.get_base_dir())
+	m.transform = at
+	m.visibility_range_end = 90.0
+	add_child(m)
+	return m
+
+
+## A crane that lifts its load at one end, sets it down at the other and later brings it back.
+## {at, trolley, hook, load, rope: pieces, the rope 1 m long about its middle, way: metres either side, rail: height of the trolley, tall: of the load, every: seconds a trip}
+func _carry(b: Builder, q: Dictionary) -> void:
+	if not (Kit.has(q.trolley) and Kit.has(q.get("rope", "")) and Kit.has(q.hook) and Kit.has(q.load)):
+		return
+	var ropes := [_part_of(b, q.rope, q.at), _part_of(b, q.rope, q.at)]
+	_loads.append({"at": q.at, "way": q.way, "rail": q.rail, "tall": q.tall, "every": q.every, "phase": q.at.origin.x * 0.37, "ropes": ropes,
+		"trolley": _part_of(b, q.trolley, q.at), "hook": _part_of(b, q.hook, q.at), "load": _part_of(b, q.load, q.at)})
+
+
+func _lift(q: Dictionary, t: float) -> void:
+	var trip: float = t / q.every + q.phase
+	var s := fmod(trip, 1.0)
+	var side := 1.0 if int(trip) % 2 == 0 else -1.0
+	var x: float = q.way * side * lerpf(-1.0, 1.0, smoothstep(0.40, 0.68, s))
+	var high: float = q.rail - 2.6
+	var up := smoothstep(0.26, 0.40, s) * smoothstep(0.84, 0.70, s) # the load, off the ground
+	var drop: float = maxf(up, maxf(smoothstep(0.16, 0.02, s), smoothstep(0.88, 0.98, s))) # and the hook
+	var foot: float = up * (high - q.tall)
+	var hook: float = q.tall + drop * (high - q.tall)
+	q.load.transform = q.at * Transform3D(Basis(), Vector3(x, foot, 0))
+	q.hook.transform = q.at * Transform3D(Basis(), Vector3(x, hook, 0))
+	q.trolley.transform = q.at * Transform3D(Basis(), Vector3(x, q.rail, 0))
+	for i in 2:
+		var from := hook + 0.7
+		q.ropes[i].transform = q.at * Transform3D(Basis.from_scale(Vector3(1, q.rail + 0.5 - from, 1)), Vector3(x, (q.rail + 0.5 + from) / 2.0, 0.35 * (i * 2 - 1)))
+
+
+## What goes along a line of land nobody walks on. {pieces, gap: metres between them, from, to: [x, y, height], speed: metres a second,
+## back: it stops at the end and returns, trains: how many on the line, light: colour, size}
+func _run(b: Builder, q: Dictionary) -> void:
+	for piece: String in q.pieces:
+		if not Kit.has(piece):
+			return
+	var from := Vector3(q.from[0], q.from[2], q.from[1])
+	var to := Vector3(q.to[0], q.to[2], q.to[1])
+	for n in int(q.get("trains", 1)):
+		var parts: Array = []
+		for piece: String in q.pieces:
+			parts.append(_part_of(b, piece, Transform3D(Basis(), from)))
+		var glow: OmniLight3D = _lamp(from, Color(q.light), 2.0, 5.0) if q.has("light") and Light.Quality.level != "low" else null
+		_runs.append({"parts": parts, "from": from, "to": to, "gap": float(q.get("gap", 2.0)), "speed": float(q.speed), "back": q.get("back", false),
+			"phase": n / float(q.get("trains", 1)) + from.x * 0.013, "size": float(q.get("size", 1.0)), "light": glow})
+
+
+func _go(q: Dictionary, t: float) -> void:
+	var way: Vector3 = q.to - q.from
+	var long := way.length()
+	var ahead := way / long
+	var turn := atan2(-ahead.z, ahead.x)
+	var s: float = fmod(t * q.speed / long / (2.6 if q.back else 1.0) + q.phase, 1.0)
+	var along := s * long
+	if q.back: # there, a rest and a turn, back, a rest and a turn
+		along = long * (smoothstep(0.0, 0.38, s) - smoothstep(0.5, 0.88, s))
+		turn += PI * (smoothstep(0.42, 0.47, s) + smoothstep(0.92, 0.97, s))
+	for i in q.parts.size():
+		q.parts[i].transform = Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * q.size), q.from + ahead * (along - i * q.gap))
+	if q.light != null:
+		q.light.position = q.from + ahead * (along - (q.parts.size() - 1) * q.gap / 2.0) + Vector3(0, 1.6, 0)
 
 
 func _sparks(from: Array) -> ShaderMaterial:

@@ -6,7 +6,6 @@ extends SceneTree
 
 const LOW := 0.35 # metres over the ground: what is lower one walks over
 var bad := 0
-var _read := 0
 
 
 func ok(yes: bool, what: String) -> void:
@@ -119,7 +118,9 @@ func check(scene: Node) -> void:
 			draws += m.mesh.get_surface_count()
 	ok(tris < (700000 if small else 9000000) and draws < (420 if small else 4000), "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
 	ok(scene.air.lights <= (40 if small else 400), "%d lights without shadows" % scene.air.lights)
-	# the kit keeps what it has read, so one opening and a tour of all maps have a limit each
-	ok(scene.Kit.bytes - _read < 250 * 1048576, "%d MB of textures read for it, packed" % ((scene.Kit.bytes - _read) / 1048576))
-	ok(scene.Kit.bytes < 600 * 1048576, "%d MB of textures read so far, packed" % (scene.Kit.bytes / 1048576))
-	_read = scene.Kit.bytes
+	# all that is held at a time, however many maps were open before
+	ok(scene.Kit.bytes < 250 * 1048576, "%d MB of textures held, packed, in %d sheets" % [scene.Kit.bytes / 1048576, scene.Kit._sizes.size()])
+	ok(scene.Kit._textures.size() < 60, "%d textures of its own and none of the maps before" % scene.Kit._textures.size())
+	for name: String in scene.Kit._textures:
+		if "/" in name and not name.begins_with("smooth/") and name.get_slice("/", 0) != scene.name_of:
+			ok(false, "still holds " + name)

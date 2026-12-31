@@ -8,7 +8,24 @@ const CACHE := "user://art3d_hd/"
 static var smooth := false # the look that goes with today's models; it has pictures and rocks of its own, the rest is shared
 static var _sets := {}
 static var _textures := {}
-static var bytes := 0 # of textures
+static var _sizes := {} # texture -> bytes, those a land has put together for itself too
+static var _used := {} # by the map that is being opened
+static var bytes := 0 # of textures the open map holds
+
+
+## A map is about to be built; `tidy` when it stands: what the one before had and it has not is let go.
+static func begin() -> void:
+	_used.clear()
+
+
+static func tidy() -> void:
+	for all: Dictionary in [_sets, _textures, _sizes]:
+		for name: String in all.keys():
+			if not _used.has(name):
+				all.erase(name)
+	bytes = 0
+	for name: String in _sizes:
+		bytes += _sizes[name]
 
 
 ## With its mipmaps, packed to a quarter where the card and this build of Godot can. Packing takes a second a sheet, so it is kept in user://.
@@ -39,7 +56,9 @@ static func image(plain: String) -> Image:
 			if f != null:
 				f.store_32(i.get_width())
 				f.store_buffer(i.get_data())
-	bytes += i.get_data().size()
+	bytes += 0 if _sizes.has(name) else i.get_data().size()
+	_sizes[name] = i.get_data().size()
+	_used[name] = true
 	return i
 
 
@@ -49,6 +68,7 @@ static func _own(name: String, end := ".webp") -> String:
 
 static func texture(plain: String) -> ImageTexture:
 	var name := _own(plain)
+	_used[name] = true
 	if not _textures.has(name):
 		_textures[name] = ImageTexture.create_from_image(image(plain))
 	return _textures[name]
@@ -56,6 +76,7 @@ static func texture(plain: String) -> ImageTexture:
 
 static func pieces(plain: String) -> Dictionary:
 	var set_name := _own(plain, ".glb")
+	_used[set_name] = true
 	if not _sets.has(set_name):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()

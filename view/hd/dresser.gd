@@ -48,6 +48,7 @@ static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) 
 func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> void:
 	map = m
 	_say = say
+	Kit.begin()
 	var plan := read(DIR + name + ".json")
 	theme = read(DIR + "themes/%s.json" % plan.theme)
 	for k: String in plan.get("edges", {}): # a map may bend the rules of its theme
@@ -68,6 +69,7 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 			flats.append(s.box)
 	look["flats"] = flats
 	_steps()
+	Kit.tidy()
 
 
 ## Colours are written as "ffcc88", ways as [x, y, z].
@@ -114,6 +116,10 @@ func _steps() -> void:
 	for q: Array in look.get("pillars", []): # x, y, foot, height: rock standing up out of a chasm
 		for k in 3:
 			builder.put(theme.pillar, Transform3D(Basis(Vector3.UP, k * TAU / 3.0 + 0.4).scaled(Vector3(1.0, q[3], 1.0)), Vector3(q[0], q[2], q[1])))
+	for q: Dictionary in look.get("runs", []): # nothing lies in the way of what moves
+		var a := Vector2(q.from[0], q.from[1])
+		for i in ceili(a.distance_to(Vector2(q.to[0], q.to[1])) / 1.5) + 1:
+			builder.keep_free(a.move_toward(Vector2(q.to[0], q.to[1]), i * 1.5), 1.0)
 	builder.scatter(look.get("scatter", []))
 	if theme.has("rails"):
 		builder.rails(look.rails, -15.0, map.size[0] + 15.0)
