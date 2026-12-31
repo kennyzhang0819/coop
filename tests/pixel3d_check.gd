@@ -79,7 +79,7 @@ func places(board: Board) -> void:
 		for m: Dictionary in l.marks:
 			if g.cell(floori(m.at.x), floori(m.at.y)) == 0 and name + m.k != "moorrunes":
 				off.append("%s %s" % [m.k, m.at])
-		var unknown := Places.LIE[name].filter(func(q: Array) -> bool: return not marks.has(q[0]) or q[3] >= marks[q[0]].size())
+		var unknown: Array = Places.LIE[name].filter(func(q: Array) -> bool: return not marks.has(q[0]) or q[3] >= marks[q[0]].size())
 		ok(l.missed.is_empty() and off.is_empty() and unknown.is_empty() and l.marks.size() > 40, "%s: %d things stand and %d marks lie where they should %s %s %s" % [name, Places.STAND[name].size(), l.marks.size(), l.missed, off, unknown])
 		ok(not l.covered.is_empty() and l.covered.keys().all(func(c: Vector2i) -> bool: return g.cell(c.x, c.y) != 0), "%s: it knows where one is hidden (%d cells)" % [name, l.covered.size()])
 		l.node.free()
