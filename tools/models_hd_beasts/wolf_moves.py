@@ -1,0 +1,140 @@
+"""How the wolf moves: a rotary gallop with two moments in the air, a lunge that shakes what it has caught."""
+import math
+
+from mathutils import Vector
+
+from beasts_gait import Legs, lay, stepping, turn
+from model import ease, hang, settle, wave
+
+
+def clips(m):
+    rest = {k: Vector(v[0]) for k, v in m.bones.items()}
+    legs = Legs(m, {
+        "F.L": ("legF.L", "foreF.L", "pawF.L", rest["pawF.L"] + Vector((0.075, 0, -rest["pawF.L"].z)), (-1, 0.15, 0.2)),
+        "F.R": ("legF.R", "foreF.R", "pawF.R", rest["pawF.R"] + Vector((0.075, 0, -rest["pawF.R"].z)), (-1, -0.15, 0.2)),
+        "B.L": ("legB.L", "shinB.L", "pawB.L", rest["pawB.L"] + Vector((0.11, 0, -rest["pawB.L"].z)), (1, 0.3, 0.1)),
+        "B.R": ("legB.R", "shinB.R", "pawB.R", rest["pawB.R"] + Vector((0.11, 0, -rest["pawB.R"].z)), (1, -0.3, 0.1))})
+
+    def trail(loop, wind=(0, 0, 0), stiff=1.0, floor=0.03):
+        def after(poses, seconds):
+            hang(poses, seconds, [("tail", rest["tail2"]), ("tail2", rest["tail3"]), ("tail3", rest["tail3"] + Vector((-0.18, 0, -0.04)))], loop, stiff=150 * stiff, damp=9, weight=3, wind=wind, limit=60, floor=floor)
+            hang(poses, seconds, [("mane", rest["mane"] + Vector((-0.2, 0, 0.1))), ("mane2", rest["mane2"] + Vector((-0.2, 0, 0.1)))], loop, stiff=420, damp=14, weight=0, wind=wind, limit=16)
+            hang(poses, seconds, [(f"ear.{s}", rest[f"ear.{s}"] + Vector((-0.06, 0.05 if s == "L" else -0.05, 0.16))) for s in "LR"], loop, stiff=900, damp=24, weight=0, wind=wind, limit=35)
+        return after
+
+    def breathe(p, k):
+        p.size("chest", (1, 1 + 0.022 * k, 1 + 0.014 * k))
+
+    def idle(p, t):
+        b = wave(t, 3)
+        look = ease(t, (0, 0), (0.10, 0), (0.17, 30), (0.38, 34), (0.46, -8), (0.52, -30), (0.74, -26), (0.84, 0), (1, 0))
+        sniff = ease(t, (0.18, 0), (0.24, 1), (0.36, 1), (0.42, 0)) * (0.6 + 0.4 * abs(math.sin(t * 110)))
+        shift = wave(t, 1, 0.1)
+        p.move("body", 0.01 * shift, 0.008 * wave(t, 1), -0.022 - 0.004 * b)
+        p.turn("body", y=0.8 * b, x=1.4 * wave(t, 1), z=2 * shift)
+        p.turn("chest", y=2, z=look * 0.10)
+        breathe(p, b)
+        p.turn("neck", y=9 + 1.5 * b, z=look * 0.35)
+        p.turn("head", y=-4 - 5 * sniff - 1.5 * b, z=look * 0.55, x=look * 0.10)
+        p.turn("jaw", y=3 + 5 * max(b, 0) + 3 * sniff)
+        for s, q in (("L", 0.27), ("R", 0.63)):
+            f = settle(t * 5, q * 5, 26, 4, 7)
+            p.turn(f"ear.{s}", z=(f + look * 0.3), y=-abs(f) * 0.4)
+        p.turn("tail", z=16 * wave(t, 2), y=-4)
+        legs.stand(p, FL=dict(x=0.025), FR=dict(x=-0.035), BL=dict(x=-0.05), BR=dict(x=0.03))
+
+    STANCE, STRIDE = 0.26, 1.78
+
+    def walk(p, t):
+        tr = STRIDE * STANCE
+        flex = math.cos(2 * math.pi * (t - 0.86))      # 1 gathered under itself, -1 stretched
+        air = math.sin(2 * math.pi * (t * 2 - 0.36))
+        p.move("body", 0.02 * flex, 0, -0.060 + 0.045 * air + 0.015 * flex)
+        p.turn("body", y=-15 * flex + 5 * math.sin(2 * math.pi * (t - 0.55)), x=2.5 * wave(t, 1, 0.2))
+        p.turn("chest", y=27 * flex)
+        p.move("chest", -0.025 * flex, 0, 0.012 * flex)
+        p.turn("ribs", y=-6 * flex)
+        p.turn("neck", y=22 - 12 * flex)
+        p.turn("head", y=-18 - 1 * flex + 4 * air)
+        p.turn("jaw", y=16 + 5 * air)
+        p.turn("tail", y=-14 - 10 * flex)
+        for s in "LR":
+            p.turn(f"ear.{s}", y=-30)
+        kw = dict(travel=tr, stance=STANCE)
+        legs.set(p, "B.R", **stepping(t, 0.00, lift=0.19, fold=66, early=0.09, **kw))
+        legs.set(p, "B.L", **stepping(t, 0.10, lift=0.19, fold=66, early=0.09, **kw))
+        legs.set(p, "F.R", **stepping(t, 0.44, lift=0.22, fold=100, early=0.10, **kw))
+        legs.set(p, "F.L", **stepping(t, 0.55, lift=0.22, fold=100, early=0.10, **kw))
+
+    def attack(p, t):
+        s = t * 0.5
+        back = ease(s, (0, 0), (0.085, 1, "out"), (0.165, 0, "in"))
+        out = ease(s, (0.07, 0), (0.17, 1, "in"), (0.27, 0.86), (0.5, 0))
+        bite = ease(s, (0, 0), (0.10, 1), (0.145, 1), (0.175, 0, "in"))
+        rip = settle(s, 0.18, 1, 6.5, 9)
+        p.move("body", -0.07 * back + 0.17 * out, 0, -0.07 * back + 0.02 * out - 0.02)
+        p.turn("body", y=7 * back - 9 * out, z=4 * rip)
+        p.turn("chest", y=4 * back - 5 * out, z=9 * rip)
+        p.turn("neck", y=-18 * back + 30 * out, z=14 * rip)
+        p.turn("head", y=-14 * back - 22 * bite - 6 * out, z=16 * rip, x=26 * rip + 14 * out)
+        p.turn("jaw", y=3 + 44 * bite)
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-32 * max(back, out))
+        p.turn("tail", y=-20 * out + 10 * back)
+        hop = max(0, math.sin(math.pi * min(max((s - 0.09) / 0.12, 0), 1)))
+        hop2 = max(0, math.sin(math.pi * min(max((s - 0.33) / 0.14, 0), 1)))
+        fwd = ease(s, (0.09, 0), (0.2, 1), (0.34, 1), (0.47, 0))
+        legs.set(p, "F.L", x=0.20 * fwd, z=0.13 * hop + 0.04 * hop2, pitch=30 * hop - 12 * hop)
+        legs.set(p, "F.R", x=0.13 * fwd, z=0.09 * hop + 0.03 * hop2, pitch=40 * hop)
+        legs.set(p, "B.L", x=-0.04, pitch=20 * out)
+        legs.set(p, "B.R", x=0.04, pitch=28 * out)
+
+    def limp(p, k, tw=0.0, order=(1, 0.6, 1, 0.7)):
+        """Legs of a dead thing, k how dead."""
+        for (a, b, c), j in zip((("legF.L", "foreF.L", "pawF.L"), ("legF.R", "foreF.R", "pawF.R"), ("legB.L", "shinB.L", "pawB.L"), ("legB.R", "shinB.R", "pawB.R")), order):
+            f = 1 if "F" in a else -1
+            p.turn(a, y=(-26 * j * f + 6 * tw) * k)
+            p.turn(b, y=(34 * j * f + 14 * tw) * k)
+            p.turn(c, y=42 * j * k)
+
+    def death(p, t):
+        """The forelegs go, he ploughs on over his chin and rolls to the side."""
+        s = t * 1.1
+        kn = ease(s, (0, 0), (0.16, 1), (0.5, 1), (0.8, 0.3))
+        roll = ease(s, (0.16, 0), (0.50, 1, "in"), (0.58, 0.93), (0.68, 1))
+        slide = ease(s, (0, 0), (0.62, 1, "out"))
+        tw = settle(s, 0.6, 1, 4.5, 5)
+        lay(p, 86 * roll, 0.5, 0.185, 0.06 * roll, 0.20 * slide, 16 * roll)
+        p.turn("body", y=17 * kn * (1 - roll * 0.8))
+        p.move("body", 0, 0, -0.13 * kn * (1 - roll))
+        p.turn("chest", y=8 * kn - 10 * roll, z=-6 * roll)
+        p.turn("neck", y=-20 * kn + 22 * roll, z=-12 * roll + 5 * tw)
+        p.turn("head", y=-14 * kn + 20 * roll, z=-10 * roll, x=-10 * roll)
+        p.turn("jaw", y=26 * ease(s, (0, 0), (0.1, 1), (0.4, 0.4), (0.7, 0.8), (1.1, 0.62)))
+        limp(p, max(kn * 0.8, roll), tw)
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-24 * kn)
+
+    def death2(p, t):
+        """Knocked round and off his feet, onto his back; the legs kick and sink."""
+        s = t * 1.3
+        up = math.sin(math.pi * min(s / 0.42, 1))
+        roll = ease(s, (0, 0), (0.42, 1, "line"), (0.62, 0.86), (0.95, 0.60))
+        kick = settle(s, 0.42, 1, 3.4, 3.2)
+        rest_ = ease(s, (0.4, 0), (1.0, 1))
+        lay(p, -152 * roll, 0.5, 0.20, -0.16 * ease(s, (0, 0), (0.5, 1, "out")), -0.10 * ease(s, (0, 0), (0.5, 1, "out")), -48 * ease(s, (0, 0), (0.5, 1, "out")), 0.20 * up)
+        p.turn("body", y=-12 * up, z=10 * up)
+        p.turn("chest", y=-14 * up + 5 * kick, z=12 * up)
+        p.turn("neck", y=-26 * up + 24 * rest_, z=16 * up - 10 * rest_)
+        p.turn("head", y=-16 * up - 8 * rest_, x=14 * rest_)
+        p.turn("jaw", y=34 * up + 20 * rest_)
+        limp(p, 0.9 * ease(s, (0, 0), (0.2, 1)), 1.6 * kick, (0.5, 1.1, 0.8, 0.4))
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-24)
+
+    m.info["stride"] = STRIDE
+    m.clip("idle", 5.0, idle, True, trail(True))
+    m.clip("walk", STRIDE / 4.13, walk, True, trail(True, (-5, 0, 0)))
+    m.clip("attack", 0.5, attack, False, trail(False), hit=0.17)
+    m.clip("death", 1.1, death, False, trail(False, stiff=0.3))
+    m.clip("death2", 1.3, death2, False, trail(False, stiff=0.3))
