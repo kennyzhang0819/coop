@@ -2,6 +2,7 @@ extends RefCounted
 ## The land of the pixel look: the same heights as Ground where one walks, blocks of half a metre round it. See docs/art-pixel3d.md.
 
 const Ground := preload("res://view/ground.gd")
+const Cache := preload("res://view/cache3d.gd")
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Batch := preload("res://view/pixel3d/batch.gd")
 const S := 0.5 # metres of a block
@@ -77,10 +78,24 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Im
 	_w = g.w - 1
 	_h = g.h - 1
 	_map = map
-	_regions()
-	_shape()
 	if bare: # only the heights
+		_regions()
+		_shape()
 		return
+	var kept := Cache.keep("pixel_land", [g.key, map.get("scenery", []), "res://view/pixel3d/land.gd"], func() -> Dictionary:
+		_regions()
+		_shape()
+		var meshes := []
+		for cy in range(0, _h, CHUNK):
+			for cx in range(0, _w, CHUNK):
+				var m := _chunk(cx, cy)
+				if m != null:
+					meshes.append(m)
+		return {"deck": _deck, "flat": _flat, "kind": _kind, "meshes": meshes, "tris": tris})
+	_deck = kept.deck
+	_flat = kept.flat
+	_kind = kept.kind
+	tris = kept.tris
 	_face = _material("land")
 	_face.set_shader_parameter("skin", _skin(name))
 	_face.set_shader_parameter("splat", ImageTexture.create_from_image(splat))
@@ -95,9 +110,11 @@ func _init(g: Ground, look: Dictionary, name: String, map: Dictionary, splat: Im
 	for i in map.get("tracks", []).size():
 		t[i] = float(map.tracks[i][0][1])
 	_face.set_shader_parameter("tracks", Vector4(t[0], t[1], t[2], t[3]))
-	for cy in range(0, _h, CHUNK):
-		for cx in range(0, _w, CHUNK):
-			_chunk(cx, cy)
+	for m: ArrayMesh in kept.meshes:
+		var i := MeshInstance3D.new()
+		i.mesh = m
+		i.material_override = _face
+		node.add_child(i)
 	_below(look)
 	_rng.seed = int(look.seed) + 77
 	_landmarks(BIG.get(name, []))
@@ -231,7 +248,7 @@ func _slope(i: int) -> Vector3:
 	return Vector3(a[i - 2] - a[i + 2], 4.0 * S, a[i - 2 * g.w] - a[i + 2 * g.w]).normalized()
 
 
-func _chunk(cx: int, cy: int) -> void:
+func _chunk(cx: int, cy: int) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -291,7 +308,7 @@ func _chunk(cx: int, cy: int) -> void:
 						[Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)][s], w,
 						[Vector2(0, hi[0] - l0), Vector2(0, hi[1] - l1), Vector2(hi[1] - l1, 0), Vector2(hi[0] - l0, 0)])
 	if idx.is_empty():
-		return
+		return null
 	tris += idx.size() / 3
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -302,10 +319,7 @@ func _chunk(cx: int, cy: int) -> void:
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var i := MeshInstance3D.new()
-	i.mesh = m
-	i.material_override = _face
-	node.add_child(i)
+	return m
 
 
 func _below(look: Dictionary) -> void:

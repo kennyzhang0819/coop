@@ -2,6 +2,7 @@ extends RefCounted
 ## The pixel style of the board: sprites, lit, in a world of pixel textures. docs/art-pixel3d.md. `dress` builds it for a
 ## board, `leave` gives the board back its own camera and marks. The sim, the HUD and the controls do not know of it.
 
+const Cache := preload("res://view/cache3d.gd")
 const Land := preload("res://view/pixel3d/land.gd")
 const Units := preload("res://view/pixel3d/units.gd")
 const Fx := preload("res://view/pixel3d/fx.gd")
@@ -13,7 +14,9 @@ const Mood := preload("res://view/pixel3d/mood.gd")
 
 
 static func dress(board: Node3D, look: Dictionary) -> void:
-	board.terrain._paint()
+	board.terrain.splat = Cache.keep("pixel_splat", [board.ground.key, look.pads, look.worn, look.seed, "res://view/terrain3d.gd"], func() -> Dictionary:
+		board.terrain._paint()
+		return {"splat": board.terrain.splat}).splat
 	var mood := Mood.new(board, look)
 	var land := Land.new(board.ground, look, board.name_of, board.world.map, board.terrain.splat)
 	board.land.add_child(land.node)
