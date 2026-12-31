@@ -107,12 +107,22 @@ def suit():
         w = np.abs(np.sin(math.pi * (p[:, 2] + 0.25 * a) / 0.034)) ** 0.5
         d["h"] += np.where(up, 0.006 * w, 0)
         d["col"] *= np.where(up, 0.6 + 0.5 * w, 1.0)[:, None]
-        return lay(d, leather("#63402a", rough=0.62)(c), hide_.astype(np.float32))
-    b = flesh_(("hips", "chest", "arm", "thigh")).part(skin, tris=1340, sculpt=sculpt, cell=0.0065, soft=0.028)
+        d = lay(d, leather("#63402a", rough=0.62)(c), hide_.astype(np.float32))
+        # both sides of the joints that can part, out of sight in their sockets
+        m = np.column_stack([p[:, 0], a, p[:, 2]])
+        below = c.part.name in ("glove", "shaft")
+        for J_, up, down in ((ELBOW, ELBOW - SHOULDER, FORE), (KNEE, KNEE - HIP, ANKLE - KNEE)):
+            way = -norm(down) if below else norm(up)
+            t = (m - J_) @ way
+            near = np.linalg.norm(m - J_, axis=1) < 0.10
+            c_at = np.array(tall(J_ + way * 0.062)) * np.where(c.P[:, 1:2] < 0, (1, -1, 1), (1, 1, 1))
+            d = lay(d, wound(c_at)(c), (step(0.026, 0.032, t) * near).astype(np.float32))
+        return d
+    b = flesh_(("hips", "chest", "arm", "thigh")).part(skin, tris=1200, sculpt=sculpt, cell=0.0065, soft=0.028)
     f = b.bone
     b.bone = lambda v: f(low(v))
     # below elbow and knee pieces of their own, balls in the joint: they can be torn off
-    fore = flesh_(("fore",)).part(skin, tris=120, sculpt=sculpt, cell=0.004).on("fore.L").set(name="glove", dens=0.75)
+    fore = flesh_(("fore",)).part(skin, tris=120, sculpt=sculpt, cell=0.004).on("fore.L").set(name="glove", dens=0.8)
     shin = flesh_(("shin",)).part(skin, tris=170, sculpt=sculpt, cell=0.004).on("shin.L").set(name="shaft", dens=0.75)
     return [b.set(name="suit", dens=0.75), both(fore, shin)]
 
@@ -134,11 +144,11 @@ def leg():
     # foot
     flat = lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0.018)])
     foot = limb([(-0.105, 0.13, 0.05), (-0.07, 0.13, 0.062), (0.0, 0.13, 0.072), (0.07, 0.136, 0.056), (0.135, 0.14, 0.04), (0.175, 0.142, 0.032)],
-                [(0.025, 0.03), (0.052, 0.055), (0.057, 0.066), (0.064, 0.052), (0.06, 0.038), (0.03, 0.02)], (9, 6), (72, 72), leather("#63402a"), power=2.5,
+                [(0.025, 0.03), (0.052, 0.055), (0.057, 0.066), (0.064, 0.052), (0.06, 0.038), (0.03, 0.02)], (8, 5), (72, 72), leather("#63402a"), power=2.5,
                 bump=lambda u, v: 0.0035 * np.sin(v * 60) * np.exp(-((v - 0.55) / 0.12) ** 2)).warp(flat)
     sole = [(-0.112, -0.04), (-0.118, 0), (-0.112, 0.04), (0.0, 0.05), (0.08, 0.072), (0.155, 0.062), (0.195, 0.02), (0.195, -0.015), (0.15, -0.055), (0.08, -0.064), (0.0, -0.052)]
     foot.add(slab(sole, 0.026, 0.005, rubber("#1d1b1e", 0.024, 0.006, 0), corner=0.02).rot("x", 90).move(0, 0.13, 0.013))
-    cap = lambda k, x, z, w, h, pitch, tone: plate([(-w, -h), (-w * 0.92, h * 0.6), (-w * 0.45, h), (w * 0.45, h), (w * 0.92, h * 0.6), (w, -h), (0, -h * 0.72)], 0.016, rx=0.068, ry=0.1 if k == 0 else 0.22, corner=0.012, rim=0.005, lo=0.06, hi=0.009, back=False,
+    cap = lambda k, x, z, w, h, pitch, tone: plate([(-w, -h), (-w * 0.92, h * 0.6), (-w * 0.45, h), (w * 0.45, h), (w * 0.92, h * 0.6), (w, -h), (0, -h * 0.72)], 0.016, rx=0.068, ry=0.1 if k == 0 else 0.22, corner=0.012, rim=0.005, lo=0.085, hi=0.009, back=False,
                                                   skin=steel(tone, trim=0.009, rivets=[(-w * 0.72, -h * 0.35), (w * 0.72, -h * 0.35)])).face((pitch, 0, 1), (1, 0, 0), (x, 0.139, z))
     foot.add(cap(0, 0.130, 0.098, 0.088, 0.062, 0.42, STEEL))
     foot.add(cap(1, 0.058, 0.128, 0.08, 0.036, 0.36, STEEL_DARK))
@@ -243,7 +253,7 @@ def cowl():
         side = smooth((np.abs(v[:, 1]) - 0.13) / 0.12) * 0.8 * (v[:, 2] < 0.86)
         h = smooth((v[:, 2] - 0.865) / 0.07)
         return {"head": h, "chest": (1 - side) * (1 - h), "pad.L": np.where(v[:, 1] > 0, side, 0) * (1 - h), "pad.R": np.where(v[:, 1] < 0, side, 0) * (1 - h)}
-    cloth_ = s.drape(skin, 0.017, region, 1500, 0.0055, folds, bone=bones).set(name="cowl", dens=1.2)
+    cloth_ = s.drape(skin, 0.017, region, 1260, 0.0055, folds, bone=bones).set(name="cowl", dens=1.2)
     # a band of plate round the opening
     t = np.linspace(math.radians(-62), math.radians(242), 34)
     up = np.sin(t)
@@ -287,7 +297,7 @@ def head():
         sock = np.linalg.norm((np.column_stack([p[:, 0], a, p[:, 2]]) - (0.142, 0.037, 1.017)) / (0.05, 0.034, 0.017), axis=1) < 1
         d["col"] = mix(d["col"], d["col"] * 0.12, sock.astype(np.float32))
         return d
-    mask = s.part(steel("#57534f", more=iron, wear=0.9), tris=560, sculpt=sculpt, cell=0.0028)
+    mask = s.part(steel("#57534f", more=iron, wear=0.9), tris=460, sculpt=sculpt, cell=0.0028)
     out.append(mask.set(name="mask", dens=1.6, soft=70.0))
     eye = block([(0.0, 0.013, -0.002), (0.0, 0.064, 0.022), (0.0, 0.060, 0.037), (0.0, 0.016, 0.016), (-0.02, 0.036, 0.014)], 0.0, light(heat=1.0, by=lambda c: smooth((0.055 - c.q[:, 1]) / 0.03)), cut=0).move(0.158, 0, 1.003)
     out += both(eye.warp(lambda v: v - np.column_stack([np.abs(v[:, 1]) * 0.30, 0 * v[:, 0], 0 * v[:, 0]])).set(name="eye", dens=2.0))
@@ -373,7 +383,7 @@ def back():
         a = np.where(t < 0.5, 1.0, a)
         n = a + b + c
         return {"cape1": a / n, "cape2": b / n, "cape3": c / n}
-    out.append(sheet(cape, (17, 8), (170, 110), 0.012, cloth("#39353c", more=border), bump=lambda u, v: 0.005 * np.sin(v * 17 + 9 * u + 3 * np.sin(u * 14)) * smooth(v * 3)).scale(1, -1, 1).on(bones).set(name="cape", dens=0.7))
+    out.append(sheet(cape, (15, 8), (170, 110), 0.012, cloth("#39353c", more=border), bump=lambda u, v: 0.005 * np.sin(v * 17 + 9 * u + 3 * np.sin(u * 14)) * smooth(v * 3)).scale(1, -1, 1).on(bones).set(name="cape", dens=0.7))
     # quiver: slung over the right shoulder
     q = lathe([(-0.2, 0.0), (-0.2, 0.04), (-0.18, 0.052), (0.15, 0.07), (0.15, 0.078), (0.185, 0.08), (0.185, 0.062), (0.12, 0.055), (0.12, 0.0)], 9, 64, leather("#5a3520"), 0.006, "z")
     for z, r in ((-0.15, 0.057), (0.0, 0.065), (0.155, 0.081)):
