@@ -25,7 +25,7 @@ void vertex() {
 
 void fragment() {
 	vec2 q = clamp(floor(u), vec2(0.0), box.zw - 1.0);
-	if (texelFetch(color_map, ivec2(box.xy + q), 0).a < 0.75 || (state < 0.0 && q.y / box.w < -state)) {
+	if (color_at(ivec2(box.xy + q)).a < 0.75 || (state < 0.0 && q.y / box.w < -state)) {
 		discard;
 	}
 }
