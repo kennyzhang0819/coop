@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## Prints what each frame costs. A distance of 0 is the game's own.
 
@@ -21,6 +21,14 @@ func _init() -> void:
 			for k: String in ["hulk", "brute", "brute", "shambler", "shambler", "shambler", "shambler", "slinger", "slinger", "runner"]:
 				board.world.spawn(k, 2, board.world.near_free(at + Vector2(14 + i % 3 * 1.6, (i - 20) / 3 * 1.8)))
 				i += 1
+		if a.begins_with("battle="): # ours come from the south, the enemy from the north
+			var mid := Vector2(float(a.substr(7).split(",")[0]), float(a.split(",")[1]))
+			for side in 2:
+				var ids: Array = []
+				for i in 26:
+					var k: String = board.Stress.KINDS[(i * 5 + side * 3) % 16]
+					ids.append(board.world.spawn(k, side * 2, board.world.near_free(mid + Vector2((i % 7 - 3) * 1.5, (1 if side == 0 else -1) * (5.5 + i / 7 * 1.6)))).id)
+				board.world.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
 		if a.begins_with("walk="):
 			var q := a.substr(5).split(",")
 			var us: Array = board.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.kind in ["mechanic"]).map(func(u: RefCounted) -> int: return u.id)
@@ -28,6 +36,8 @@ func _init() -> void:
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
 				board.world.step()
+				if i % 2 == 0:
+					board.units.show_all(board.world, 1.0, false, 0.1)
 	RenderingServer.render_loop_enabled = true
 	board.set_process_unhandled_input(false)
 	for a in args:

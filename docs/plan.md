@@ -13,9 +13,8 @@ Written but only run, not checked one by one: each ability's effect, the powers,
 
 ## Trial: 2D or 3D
 
-- [x] The three maps in 3D with the sim running on them ([3d.md](3d.md), `scenes/main3d.tscn`)
+- [x] The three maps in 3D with the sim running on them ([3d.md](3d.md))
 - [x] Nine units and three halls as 3D models, by script ([models.md](models.md))
-- [ ] 200 models at once on the owner's machine
 - [ ] The owner decides
 
 ## Stage 1: Playable sandbox
