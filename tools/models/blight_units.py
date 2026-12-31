@@ -369,7 +369,7 @@ def brute():
         kn = curve(t, (0, 0), (0.3, 1), (1, 1))
         k = curve(t, (0.3, 0), (0.7, 1), (0.8, 0.95), (1, 1))
         return {"root": dict(r=(0, 74 * k, 0), p=(-0.5 * k, 0, 0.15 * k)), "hips": dict(p=(0, 0, -0.26 * kn * (1 - k)), r=(0, 0, 0)), "leg.L": (0, -46 * kn * (1 - k), 0), "shin.L": (0, 92 * kn * (1 - k), 0), "leg.R": (0, -46 * kn * (1 - k) + 8 * k, 0), "shin.R": (0, 92 * kn * (1 - k), 0),
-                "chest": (0, 10 * kn, 10 * k), "head": (0, 10 * kn - 44 * k, 14 * k), "jaw": (0, 20 * kn, 0), "arm.L": (0, 20 * kn - 60 * k, 20 * k), "arm.R": (0, 20 * kn - 80 * k, -24 * k), "club": (0, 40 * k, -40 * k)}
+                "chest": (0, 10 * kn, 10 * k), "head": (0, 10 * kn - 44 * k, 14 * k), "jaw": (0, 20 * kn, 0), "arm.L": (0, 20 * kn - 60 * k, 20 * k), "arm.R": (0, 20 * kn - 128 * k, -24 * k), "club": (0, 34 * k - 16 * kn * (1 - k), -30 * k)}
     m.clip("idle", 3.0, idle, True)
     m.clip("walk", 0.9, walk, True)
     m.clip("attack", 0.95, attack, hit=0.43)
