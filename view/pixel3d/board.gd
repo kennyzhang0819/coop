@@ -7,7 +7,7 @@ const Sprites := preload("res://view/pixel3d/sprites.gd")
 const PixelCam := preload("res://view/pixel3d/camera.gd")
 const Cells := preload("res://view/pixel3d/cells.gd")
 const MOODS := { # the light of look A
-	"trains": {"sun": Color("ffc487"), "power": 1.5, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("5a5f9e"), "ambient_power": 0.75, "warm": Vector3(1.05, 1.0, 0.96)},
+	"trains": {"sun": Color("ffc487"), "power": 2.0, "way": Vector3(-0.78, 0.74, 0.30), "ambient": Color("7a78a8"), "ambient_power": 0.95, "warm": Vector3(1.05, 1.0, 0.96)},
 	"nights": {"sun": Color("b9d4ff"), "power": 1.7, "way": Vector3(-0.78, 0.80, 0.30), "ambient": Color("5f8fae"), "ambient_power": 0.85, "warm": Vector3(0.97, 1.0, 1.04)},
 	"bell": {"sun": Color("ffe0a6"), "power": 1.15, "way": Vector3(-0.74, 0.86, 0.30), "ambient": Color("7566a4"), "ambient_power": 0.72, "warm": Vector3(1.04, 1.0, 0.95)},
 }
@@ -158,7 +158,7 @@ func blur() -> void:
 	a.dof_blur_far_distance = cam_a.dist + half * 0.72
 	a.dof_blur_far_transition = half * 1.1
 	a.dof_blur_near_enabled = soft
-	a.dof_blur_near_distance = cam_a.dist - half * 0.80 - Sprites.FLY
+	a.dof_blur_near_distance = cam_a.dist - half * 0.80 - Sprites.FLY * 1.8
 	a.dof_blur_near_transition = half * 1.1
 	a.dof_blur_amount = 0.045
 	cam_a.attributes = a
