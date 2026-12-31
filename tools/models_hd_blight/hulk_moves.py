@@ -241,9 +241,40 @@ def clips(m):
                 fly(p, b, s, T, at, v, spin, fl, 9.0, R, end)
         leave_bell(p, s, T, 0.1)
 
+    def burn(p, t):
+        """Burnt: beats at the fire with his free hand, turns half away, sinks to both knees and folds over them."""
+        s = t * 2.6
+        mad = ease(s, (0, 0), (0.25, 1), (1.1, 1), (1.5, 0))
+        a = ease(s, (0.9, 0), (1.6, 1, "in"))
+        b = ease(s, (1.65, 0), (2.25, 1))
+        j = settle(s, 1.6, 1, 3, 6)
+        sway = math.sin(s * 8.5) * mad
+        p.move("hips", -0.10 * a, 0.08 * sway, -0.09 - 0.46 * a - 0.06 * b - 0.03 * j)
+        p.turn("hips", x=4 * sway, y=3 + 6 * a + 8 * b, z=9 * math.sin(s * 5) * mad)
+        p.turn("chest", x=6 * sway, y=5 - 13 * mad + 18 * a + 26 * b + 4 * j, z=17 * math.sin(s * 6.5 + 0.6) * mad)
+        p.turn("head", x=8 * sway, y=-20 * mad + 16 * a + 20 * b + 5 * j, z=18 * math.sin(s * 9) * mad)
+        p.turn("jaw", y=8 + 30 * mad + 10 * b)
+        for q, side in ((1, "L"), (-1, "R")):
+            x0 = stand[side][0]
+            p.reach(f"thigh.{side}", f"shin.{side}", f"foot.{side}", (x0 - 0.42 * a, q * 0.66, rest[f"foot.{side}"].z + 0.03 * a + 0.09 * max(0, math.sin(s * 8.5 + 1.6 * q)) * mad * (1 - a)), (1, 0.35 * q, 0.1))
+            p.to(f"foot.{side}", turn(y=60 * a, z=q * 14))
+        free = ease(s, (0, 0), (0.35, 1))
+        for q, side in ((1, "L"), (-1, "R")):
+            beat = math.sin(s * 11 + 1.4 * q) * mad
+            at = p.point("chest", Vector((0.95 - 0.10 * a, q * (0.62 - 0.2 * a) + 0.18 * beat, 1.95 + 0.3 * beat - 0.45 * a)))
+            if s < 0.05 and side == "R":
+                fist(p, (0.60, -1.36, 0.86), (0.95, 0.12, -0.3))
+                burn.at, burn.R = p.world("hand.R")[1].copy(), p.r["hand.R"].copy()
+                continue
+            rig.arm(p, side, (rest["hand.L"] if side == "L" else burn.at).lerp(at, free), (-0.6, q, -0.2))
+            if side == "R":
+                p.r["hand.R"] = p.r["hand.R"].to_quaternion().slerp(burn.R.to_quaternion(), 1 - free).to_matrix()
+        leave_bell(p, s, 0.05)
+
     m.info["stride"] = stride
     m.clip("idle", 6.0, idle, True, trail(True, (-0.3, 0.3, 0)))
     m.clip("walk", 1.3, walk, True, trail(True, (-3, 0, 0)))
     m.clip("attack", 1.4, attack, False, trail(False), hit=0.62)
     m.clip("death", 2.6, topple, False, trail(False))
     m.clip("death2", 2.2, burst, False, trail(False))
+    m.clip("death3", 2.6, burn, False, trail(False))
