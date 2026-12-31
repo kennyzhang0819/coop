@@ -183,6 +183,10 @@ def turret():
         a = TAU * k / 16
         ring.add(rivet((-0.1 + 0.443 * math.cos(a), 0.443 * math.sin(a), 0.742), (math.cos(a), math.sin(a), 0), 0.014, 0.01, raw("#8b919c")), lo=False)
     out.append(ring.set(name="collar", dens=0.8))
+    # under the turret, seen only when it is thrown off
+    hole = lathe([(0.0, 0.0), (0.0, 0.34), (-0.01, 0.35)], 14, 64, torn(0.35), 0.0, "z", cut=0)
+    out.append(hole.copy().move(-0.1, 0, 0.738).on("hull").set(name="hole", dens=0.6, alone=True, ghost=True))
+    out.append(hole.rot("x", 180).move(-0.1, 0, 0.696).set(name="torn neck", dens=0.6, alone=True, ghost=True))
     # the helm: a dark core, clad
     out.append(block([(-0.52, 0.24, 0.79), (-0.46, 0.35, 0.79), (0.10, 0.36, 0.79), (0.33, 0.21, 0.79), (-0.55, 0.22, 1.0), (-0.44, 0.33, 1.06), (0.08, 0.31, 1.10), (0.30, 0.19, 1.02), (-0.42, 0.17, 1.24), (-0.06, 0.18, 1.25), (0.16, 0.13, 1.17)],
                      0.03, steel(STEEL_PALE, wear=0.6, grooves=lambda q: np.minimum(np.abs(q[:, 0] + 0.44 - 0.12 * q[:, 2]), np.abs(np.abs(q[:, 1]) - 0.155) + 9 * (q[:, 2] < 1.1)),

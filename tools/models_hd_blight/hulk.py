@@ -28,7 +28,7 @@ REINS = {"L": [(-0.45, 0.30, 2.80), (-0.50, 0.72, 3.18), (-0.30, 1.12, 3.20), (-
 DOOR = V(0.52, 0.0, 1.55)                          # the hole in his chest
 BURST = [(-0.18, 0.12, 3.02), (-0.62, 0.14, 2.86), (-0.95, 0.06, 2.42), (-1.0, 0.0, 1.95)]
 SICK = [((-0.2, 0.1, 3.0), 0.55), ((-0.65, 0.1, 2.8), 0.65), ((-0.95, 0.05, 2.4), 0.6), ((-1.0, 0.0, 1.95), 0.45), ((0.45, 0.0, 1.55), 0.42), ((0.1, -0.95, 2.6), 0.3)]
-WOUNDS = [((0.12, 0.62, 0.95), 0.11), ((0.4, 0.5, 1.95), 0.08)]
+WOUNDS = [((0.62, 0.0, 2.2), 0.13)] + [(tuple(e + norm(w - e) * 0.21), 0.11) for e, w in ((ELL, WRL), (ELR, WRR))] + [((0.12, 0.62, 0.95), 0.11), ((0.4, 0.5, 1.95), 0.08)]
 SEAMS = [[(0.38, 0.55, 2.35), (0.58, 0.42, 2.1), (0.62, 0.36, 1.85)], [(-0.2, 0.62, 1.05), (0.1, 0.55, 1.22), (0.32, 0.38, 1.18)], [(-0.75, 0.62, 2.55), (-0.9, 0.55, 2.2), (-0.8, 0.52, 1.85)],
          [(0.25, 1.28, 2.35), (0.1, 1.45, 2.15), (-0.12, 1.50, 2.02), (-0.32, 1.38, 2.05)]]
 
@@ -83,7 +83,7 @@ def _rough(P, N, f=1.0):
 
 def flesh(c):
     skin = hide("#5f6c44", "#2a352b", "#949868", wounds=WOUNDS, sick=SICK, seams=SEAMS, under=(0.2, 1.5), size=1.35, veins=0.7, rough=0.74)
-    p = mould(c, 7600, 0.021, skin, rough=_rough, reach=0.08, bind=0.055).set(name="flesh")
+    p = mould(c, 6900, 0.021, skin, rough=_rough, reach=0.08, bind=0.055).set(name="flesh")
     for line in SEAMS:
         p.add(*lace(c, line, 0.12, 0.10, 0.017, CORD), lo=False)
     return p
@@ -124,7 +124,7 @@ def forearm(s):
     a_ = norm(np.cross(d, V(0, 0, 1)))
     r = 0.235 if s == "L" else 0.28
     seam = [tuple(el + d * 0.05 + (a_ * math.cos(t) + np.cross(a_, d) * math.sin(t)) * r) for t in np.linspace(0, TAU, 15)]
-    p = mould(c, 2000 if s == "L" else 2100, 0.0185, hide(base, "#2f3a2c", "#9a9d6b", seams=[seam], size=1.25, rough=0.74), rough=_rough, reach=0.07, bind=0.05)
+    p = mould(c, 2000 if s == "L" else 2100, 0.0185, hide(base, "#2f3a2c", "#9a9d6b", seams=[seam], size=1.25, rough=0.74, wounds=[(tuple(el - norm(wr - el) * 0.23), 0.11)]), rough=_rough, reach=0.07, bind=0.05)
     p.add(*lace(c, seam, 0.11, 0.10, 0.018, CORD), lo=False)
     out = [p.set(name="forearm " + s)]
     if s == "L":
@@ -266,7 +266,7 @@ def head():
         d["col"] = mix(d["col"], np.tile(rgb("#120c10"), (c.n, 1)), step(1.25, 0.8, dd) * 0.92)
         return d
     rough = lambda P, N: 0.011 * (noise(P, 0.065, 3, 63) - 0.5) - 0.008 * step(0.88, 1, 1 - np.abs(2 * noise(P, 0.13, 2, 66) - 1))
-    p = mould(c, 2000, 0.0125, hide("#808b52", "#4b583a", "#b0ae78", seams=[cutline], size=0.95, team=bare), rough=rough, reach=0.045).on("head").set(name="head", dens=1.45)
+    p = mould(c, 2000, 0.0125, hide("#808b52", "#4b583a", "#b0ae78", seams=[cutline], size=0.95, team=bare, wounds=[((0.56, 0.0, 2.17), 0.11)]), rough=rough, reach=0.045).on("head").set(name="head", dens=1.45)
     p.add(*lace(c, cutline, 0.13, 0.075, 0.014, CORD), lo=False)
     out = [p]
     eye = ball(0.036, 8, 20, ember("#ffb070", "#ff2408", 1.0, by=lambda c: step(0.7, 1.05, c.N[:, 0] * 0.65 + c.N[:, 2] * 0.55)))
@@ -321,6 +321,15 @@ def cloth(c):
     p = drape(c, 0.075, region, 2300, 0.019, shroud(team=1.0, stripe=hem, spot=0.5), folds=fold, reach=0.085, soft=60, inner=0.05, q=lambda P: np.column_stack([region(P), P[:, 0], P[:, 1]]))
     p.bone = c.bind(0.09, ("chest", "arm.R"))
     out.append(p.set(name="altar cloth", dens=1.0))
+    # the same cloth once more under the lead on his left, or from there nobody knows whose he is
+    def sleeve(P):
+        x, y, z = P.T
+        t = 0.10 * np.abs(((np.arctan2(y - 1.25, x + 0.05) * 3.2 + 0.4) % 2) - 1) + 0.16 * (noise(P, 0.2, 2, 78) - 0.5)
+        return np.maximum.reduce([1.70 + 1.6 * t - z, 0.90 + 0.5 * t - y, z - 2.80])
+    f2 = lambda P: -0.032 * (1 - 2 * np.abs(np.sin(np.arctan2(P[:, 1] - 1.25, P[:, 0] + 0.05) * 5.5 + 3 * noise(P, 0.6, 1, 79))) ** 0.7) * np.clip((2.7 - P[:, 2]) * 2, 0.1, 1)
+    p = drape(c, 0.065, sleeve, 900, 0.019, shroud(team=1.0, stripe=hem, spot=0.5), folds=f2, reach=0.08, soft=60, inner=0.05, q=lambda P: np.column_stack([sleeve(P), P[:, 0], P[:, 1]]))
+    p.bone = c.bind(0.09, ("chest", "arm.L"))
+    out.append(p.set(name="sleeve", dens=0.9))
     teeth = (0.6, 0.92, 0.72, 1.0, 0.66, 0.86, 0.97, 0.55)
 
     def flap(sign, x0, wide, long, z0):
@@ -366,7 +375,7 @@ def iron(c):
         pad = plate(o, 0.045, rx=0.50, ry=0.6 if k == 0 else 1.0, corner=0.03, lo=0.13, hi=0.018, rim=0.012, bulge=0.018, skin=rust("#7d8894", "#5a5048", amount=0.12 + 0.1 * k, holes=[(-w * 0.8, h * 0.15), (w * 0.78, h * 0.2), (w * 0.72, -h * 0.3), (-w * 0.75, -h * 0.28)]))
         d = norm(V(0.0, 1.0, dz))
         q, _ = c.hit(SHL + V(0.02, 0.0, 0.05) + d * 1.2, -d)
-        out.append(pad.face(out_, (0, -out_[2], out_[1]), q + d * 0.11).on("arm.L").set(name=f"roof {k}", dens=1.0, reach=0.05))
+        out.append(pad.face(out_, (0, -out_[2], out_[1]), q + d * 0.15).on("arm.L").set(name=f"roof {k}", dens=1.0, reach=0.05))
     for x, y, l in ((-0.16, 0.0, 0.42), (0.10, 0.06, 0.50), (0.27, -0.02, 0.32)):
         at = c.hit(SHL + V(x, 0.7 + y, 1.2), (0, -0.5, -0.85))[0]
         out.append(spur([at, at + V(-0.03, 0.14, 0.5 * l), at + V(-0.12, 0.20, l)], [0.075, 0.06, 0.008], bone(), (7, 4), groove=0.005).on("arm.L").set(name="nail", dens=0.8))
@@ -440,14 +449,17 @@ def bell():
 
 
 def toes():
-    out = []
+    out = [spur([(0.42, 0, 2.27), (0.62, 0, 2.2), (0.78, 0, 2.2)], [0.085, 0.085, 0.055], bone(), (6, 2)).on("chest").set(name="neck bone", dens=0.6)]        # hidden till he is torn apart
+    for s, e, w in (("L", ELL, WRL), ("R", ELR, WRR)):
+        d = norm(w - e)
+        out.append(spur([e - d * 0.05, e + d * 0.18, e + d * 0.34], [0.085, 0.08, 0.045], bone(), (6, 2)).on(f"arm.{s}").set(name="arm bone", dens=0.6))
     for y, x in ((0.47, 0.20), (0.64, 0.27), (0.81, 0.19)):
         out += both(spur([(x + 0.02, y, 0.11), (x + 0.12, y, 0.10), (x + 0.20, y, 0.03)], [0.065, 0.052, 0.008], bone(), (6, 3)).on("foot.L").set(name="toe"))
     return out
 
 
 def hulk(textures=True):
-    m = Model("hulk", "blight")
+    m = Model("hulk", "blight", size=2048)
     b = m.bone
     b("hips", (-0.34, 0, 1.2))
     b("chest", (-0.22, 0, 1.6), "hips")

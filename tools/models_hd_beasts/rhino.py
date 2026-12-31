@@ -13,6 +13,8 @@ from shapes import ball, both, limb, norm, sheet, spline, strap
 SKIN, DEEP, PALE, PINK = rgb("#6b5647"), rgb("#33261f"), rgb("#95806a"), rgb("#7a4c42")
 EYE, LOOK = v3(1.085, 0.196, 0.885), v3(0.50, 0.80, 0.32)
 
+SLATES = ((0.36, 0.72, 0.66, 1.500, -6), (0.02, 0.76, 0.66, 1.455, 4), (-0.32, 0.72, 0.60, 1.365, 10), (-0.63, 0.58, 0.50, 1.270, 24), (-0.88, 0.36, 0.36, 1.090, 46))
+
 
 def fold(P):
     return P * np.where(P[:, 1:2] < 0, (1, -1, 1), (1, 1, 1))
@@ -127,15 +129,14 @@ def slates(m, c):
         return skin
     from shapes import plate
     out = []
-    for i, (x, w, l, z, tilt) in enumerate(((0.36, 0.72, 0.66, 1.500, -6), (0.02, 0.76, 0.66, 1.455, 4), (-0.32, 0.72, 0.60, 1.365, 10), (-0.63, 0.58, 0.50, 1.270, 24), (-0.88, 0.36, 0.36, 1.090, 46))):
-        bn = "chest" if i == 0 else "body"
+    for i, (x, w, l, z, tilt) in enumerate(SLATES):
         # down the middle; the y of a plate points to its rear
         h = w / 2
         j = lambda s=0.03: rnd.uniform(-s, s)
         o = [(-h * 0.80, -l * 0.42), (h * 0.80, -l * 0.42), (h + j(), l * 0.05), (h * 0.85 + j(), l * 0.36 + j()), (h * 0.42, l * 0.46 + j()), (0.02 + j(), l * 0.62 + j()), (-h * 0.42, l * 0.46 + j()), (-h * 0.85 + j(), l * 0.36 + j()), (-h + j(), l * 0.05)]
         p = plate(o, 0.050, rx=0.62 - 0.05 * i, keel=0.16, bulge=0.030, corner=0.05, rim=0.020, lo=0.17, hi=0.022, skin=slab_skin(i))
         t = math.radians(tilt)
-        out.append(p.face((-math.sin(t), 0, math.cos(t)), (-math.cos(t), 0, -math.sin(t)), (x, 0, z)).on(bn))
+        out.append(p.face((-math.sin(t), 0, math.cos(t)), (-math.cos(t), 0, -math.sin(t)), (x, 0, z)).on(f"slate{i}"))
         # beside it, lower and turned out
         for k, (dy, dz, sc, a) in enumerate(((0.36, -0.10, 1.00, 42), (0.525, -0.36, 0.84, 74))):
             if i == 4 or (i == 3 and k == 1):
@@ -147,14 +148,14 @@ def slates(m, c):
             narrow = 1 - 0.10 * max(0, i - 1)
             u = v3(-math.sin(t) * 0.8, math.sin(b), math.cos(b))
             r = v3(-1, rnd.uniform(-0.12, 0.12), -0.12 - math.tan(t) * 0.5)
-            out += both(p.face(u, r, (x - 0.05 - 0.03 * k, dy * narrow, z + dz * narrow)).on(bn))
+            out += both(p.face(u, r, (x - 0.05 - 0.03 * k, dy * narrow, z + dz * narrow)).on(f"side{i}.L"))
     # spikes along the ridge, bent by age; one is missing
     spike = bone("#dcc99c", "#5b4028", "#f4e8c8", 0.40, 0.5, cracks=1.0)
-    for x, z, r, h, bn in ((0.30, 1.50, 0.075, 0.30, "chest"), (-0.02, 1.49, 0.085, 0.36, "body"), (-0.58, 1.29, 0.070, 0.27, "body"), (-0.84, 1.10, 0.050, 0.20, "body")):
+    for x, z, r, h, bn in ((0.30, 1.50, 0.075, 0.30, "slate0"), (-0.02, 1.49, 0.085, 0.36, "slate1"), (-0.58, 1.29, 0.070, 0.27, "slate3"), (-0.84, 1.10, 0.050, 0.20, "slate4")):
         out.append(horn([(x + 0.04, 0, z - 0.05), (x - 0.02, 0, z + h * 0.45), (x - 0.13, 0, z + h * 0.85), (x - 0.25, 0, z + h)], r, spike, (7, 5), (28, 40), rings=0.006, blunt=1.7).on(bn))
     p = [(-0.27, 0.01, 1.36), (-0.29, 0.015, 1.47), (-0.31, 0.02, 1.53)]
-    out.append(limb(p, [0.085, 0.078, 0.060], (7, 4), (28, 30), bone("#dcc99c", "#5b4028", "#8a6a48", 0.2, 0.6), caps=(False, True), bump=lambda u, v: 0.02 * np.sin(u * 23) * np.clip((v - 0.75) * 4, 0, 1)).on("body").set(soft=60))
-    for i, (x, y, z, h, bn) in enumerate(((0.36, 0.44, 1.32, 0.24, "chest"), (0.03, 0.46, 1.30, 0.26, "body"), (-0.30, 0.42, 1.22, 0.22, "body"))):
+    out.append(limb(p, [0.085, 0.078, 0.060], (7, 4), (28, 30), bone("#dcc99c", "#5b4028", "#8a6a48", 0.2, 0.6), caps=(False, True), bump=lambda u, v: 0.02 * np.sin(u * 23) * np.clip((v - 0.75) * 4, 0, 1)).on("slate2").set(soft=60))
+    for i, (x, y, z, h, bn) in enumerate(((0.36, 0.44, 1.32, 0.24, "side0.L"), (0.03, 0.46, 1.30, 0.26, "side1.L"), (-0.30, 0.42, 1.22, 0.22, "side2.L"))):
         out += both(horn([(x, y - 0.05, z - 0.05), (x - 0.05, y + h * 0.5, z + h * 0.30), (x - 0.16, y + h * 0.78, z + h * 0.75)], 0.056, spike, (6, 4), (24, 30), rings=0.004, blunt=1.7).on(bn).set(dens=0.8))
     m.add(out)
 
@@ -171,7 +172,12 @@ def rhino(textures=True):
     b("ear.L", (0.80, 0.215, 1.13), "head")
     b("tail", (-0.90, 0, 0.87), "body")
     b("tail2", (-1.15, 0, 0.71), "tail")
-    b("flag", (-0.16, 0, 1.98), "body")
+    b("horn", (1.24, 0, 0.78), "head")
+    for i, (x, _, _, z, _) in enumerate(SLATES):
+        b(f"slate{i}", (x, 0, z), "chest" if i == 0 else "body")
+        if i < 4:
+            b(f"side{i}.L", (x - 0.06, 0.40, z - 0.18), "chest" if i == 0 else "body")
+    b("flag", (-0.16, 0, 1.98), "slate2")
     b("flag2", (-0.44, 0, 1.96), "flag")
     b("flag3", (-0.70, 0, 1.93), "flag2")
     b("tip", (1.72, 0, 1.55), "head")
@@ -215,7 +221,7 @@ def rhino(textures=True):
             d["h"] -= deep * k
             d["col"] = mix(d["col"], np.tile(rgb("#6a4c34"), (c_.n, 1)), k * 0.7)
         return d
-    m.add(horn(path, 0.165, great, (10, 11), (48, 120), rings=0.014, flat=1.18, blunt=1.9).on("head").set(dens=1.05))
+    m.add(horn(path, 0.165, great, (10, 11), (48, 120), rings=0.014, flat=1.18, blunt=1.9).on("horn").set(dens=1.05))
     m.add(horn([(1.03, 0, 0.98), (1.12, 0, 1.12), (1.15, 0, 1.27), (1.10, 0, 1.40)], 0.092, great, (8, 5), (32, 48), rings=0.007, flat=1.1, blunt=1.7).on("head"))
     tusk = bone("#ddcaa0", "#6a4630", "#fdf4da", 0.36, 0.42)
     m.add(both(horn([(1.12, 0.10, 0.57), (1.22, 0.20, 0.55), (1.35, 0.25, 0.63), (1.41, 0.23, 0.76)], 0.046, tusk, (7, 5), (24, 40), rings=0.003).on("jaw")))
@@ -263,7 +269,7 @@ def rhino(textures=True):
 
     # the flag: a rib for a pole, lashed to the broken spike
     pole = bone("#cdb98c", "#5b4028", "#efe2bd", 0.9, 0.55)
-    m.add(limb([(-0.20, 0.03, 1.32), (-0.155, 0.0, 1.62), (-0.17, 0, 1.95), (-0.26, 0, 2.24)], [0.034, 0.030, 0.027, 0.010], (6, 6), (24, 60), pole, bump=lambda u, v: 0.004 * np.sin(v * 40)).on("body").set(dens=0.7))
+    m.add(limb([(-0.20, 0.03, 1.32), (-0.155, 0.0, 1.62), (-0.17, 0, 1.95), (-0.26, 0, 2.24)], [0.034, 0.030, 0.027, 0.010], (6, 6), (24, 60), pole, bump=lambda u, v: 0.004 * np.sin(v * 40)).on("slate2").set(dens=0.7))
     names = ("flag", "flag2", "flag3")
 
     def ragged(c_):
@@ -304,6 +310,6 @@ def rhino(textures=True):
         x = float(np.interp(z, (1.32, 1.62, 1.95, 2.24), (-0.20, -0.155, -0.17, -0.26)))
         from shapes import around
         P, O = around(z, 0.040, 0.040, 8, x)
-        m.add(strap(P, O, 0.055, 0.012, hide("#5b3a22", 0.8), True, 8, 40).on("body").set(dens=0.6))
+        m.add(strap(P, O, 0.055, 0.012, hide("#5b3a22", 0.8), True, 8, 40).on("slate2").set(dens=0.6))
     rhino_moves.clips(m)
     m.build(textures)

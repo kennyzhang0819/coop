@@ -148,7 +148,7 @@ def trimmed(a, n, lit, cx, cy):
 def marks():
     """What lies on the ground, in a picture of its own: it is only read while a map opens."""
     out, x, y, tall = {}, 0, 0, 0
-    sheet = np.zeros((1400, 1024, 4), np.uint8)
+    sheet = np.zeros((2600, 1024, 4), np.uint8)
     for name, frames in scenes.lying().items():
         for c in frames:
             h, w = c.shape[:2]
@@ -232,6 +232,8 @@ def main():
     with Pool(4) as pool:
         made = dict(pool.map(frames_of, jobs, chunksize=2))
     big = landmarks.landmarks() | scenes.standing()
+    for name, frames in scenes.water().items():
+        made["prop/" + name] = [trimmed(c, n, "fx", c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
     for name, frames in (props.all_props() | big).items():
         made["prop/" + name] = [trimmed(c, n, name in ("ore", "vent", "lamp", "mushroom") or name in big, c.shape[1] / 2.0, float(c.shape[0])) for c, n in frames]
 

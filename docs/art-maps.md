@@ -37,12 +37,12 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `litter`, `treads` | how many marks lie about, 1 as much as on the test piece; tracks of wheels where people go |
 | `decals` | another sheet of 4 x 4, same order: 0 1 15 cracks, 2 3 stains, 4 treads, 5 scorch, 6 grate, 7 hazard, 8 sigil, 9 arrow, 10 11 dust, 12 rubble, 13 rust, 14 shade. `decals.sheet(name, functions)` makes one |
 | `ore`, `vent` | pieces, colours (`look` sets `deep_col`, `body_col`, `core_col`), light |
-| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
+| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `carries`: a crane that lifts a load, sets it down at the other end and later brings it back, {trolley, hook, load, rope: pieces, way: metres either side, rail, tall: of the load, every: seconds a trip}; `burst`: steam let out at once, [x, y, z, size, colour, rise, seconds from burst to burst]; `pours`: {piece, at (its axle), lip, floor, every}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
 | `groups` | name -> list of {piece, at: [x, z(, up)], turn, size}: things that stand together. A group may hold groups |
 | `light` | as in `view/looks3d.gd`, colours without #. `calm`: how bright the ground is |
 | `mist` | up to three sheets in a chasm: [height, strength, colour, metres of a wave] |
 | `water_look`, `water_shader` | with `water` (its height) in `light` |
-| `rails`, `pillar`, `wires`, `lamp`, `slag`, `motes`, `piece_look` | track piece, chunk for `pillars`, where wires hang on a mast, colours, dust on pieces |
+| `rails`, `pillar`, `wires`, `lamp`, `slag`, `motes`, `piece_look` | track piece, chunk for `pillars`, where wires hang on a mast, colours, dust on pieces, `flicker` of lit windows (0 to 1) |
 
 ## The plan
 
@@ -51,11 +51,12 @@ Put your scripts in `tools/hd_map/<name>/`, with `sys.path` pointing one up, and
 | `theme` | which one |
 | `spots` | [role, x, y, radius]: ground laid by hand; also `scorch`, and `bare` to clear |
 | `listed` | {piece or group, at: [x, y(, height)], turn, tip: [x, z], size, dust}. Without a height it stands on the land |
+| `runs` | what goes along a line where nobody walks: {pieces, gap, from, to: [x, y, height], speed, back: it returns, trains: how many on the line, light}. Nothing is scattered in its way |
 | `scatter` | {region (a name of the map's `scenery`) or box, pieces or groups, many, size: [from, to], turn: degrees between ways it may look (0 any), edge: metres from where one walks}: only where nobody walks, nothing is hidden behind it, and nothing stands yet |
 | `districts` | {box, modules}: other walls in a part of the map |
 | `edges` | bends the theme's edges, e.g. where cliffs are one cell wide: `"upper": {"depth": 0.62, "push": 0.04, "slack": 0.16}` |
 | `flats` | boxes without rock. Scenery of kind `ruin` is level by itself, unless named in `rugged` |
-| `bridges` | {box: [x, y, wide, long], deck, length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
+| `bridges` | {box: [x, y, wide, long], deck (one piece or several), length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
 | `pillars` | [x, y, foot, height]: rock standing in a chasm |
 | `decals` | [kind, x, y, half its width, half its length, turn, strength] |
 | `smoke`, `slag`, `wires`, `shafts`, `lights` | [x, y, height, size, colour, rise]; [x, y, reach, strength]; rows of masts [x, y, ground]; light from a window [from xyz, to xyz, half width, colour]; [x, y, height, colour, power, reach] |
@@ -72,7 +73,9 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 
 # Foundry
 
-`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry).
+`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. Pictures: [images/art-maps/foundry](images/art-maps/foundry); all twelve sights in `sights.jpg`, what moves in `moving.jpg`, a clip along the chasm in `chasm.mp4`.
+
+Its second paint (`smooth.jpg`) goes with the smooth models: `scenes/art_map.tscn -- map=foundry look=smooth`; the board itself opens the detailed one. The road bridges are a step too bright in it.
 
 | Place | What tells it apart |
 | --- | --- |
@@ -83,11 +86,13 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 | the chasm | pipes across it, chimneys, furnace mouths and slag in the mist; two road bridges and a catwalk |
 | slag heap, wreck, north works | glowing cracks; a derailed train; halls, tanks and pipes along the edge |
 
-Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints.
+What moves: a ladle that is emptied every 14 seconds, cranes that carry a container from one end to the other and back, trains of slag carts on a light railway through the chasm, automata with a glowing bar before the casting hall and in the crane yard, steam in bursts, lit windows that flicker. None of it stands or goes where units can.
 
-What still gives it away, worst first: the big round shapes (furnace, stoves, gas holders) are plain near by; the coal heaps are lumps; doors, people and small work are missing, so the works look deserted; the same rust and wear everywhere.
+Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints. `kit.WEAR` lays wear where it has a cause: rust and dirt run down from under what juts out, soot lies round what glows, and a piece may say where it is trodden bright (`feet`) and where oil was spilled (`oil`).
 
-With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 120 MB of textures. Never measured on a real graphics card.
+What still gives it away, worst first: the coal heaps are lumps; round shapes have too few sides near by; doors and people are missing.
+
+With 200 units fighting on it: 1040 draws, 1.16 million triangles in view. The land packs to 117 MB of textures. Never measured on a real graphics card.
 
 # The test piece: how near can scripts get?
 
@@ -150,7 +155,7 @@ In the game (`view/art_map.gd`, `view/hd/`):
 - `land.gd` cuts the ground as `terrain3d.gd` does, heaps rock behind it, and says what lies where: rails want gravel, edges an iron walk, ways between places wear, spots come from a list. `hd_ground.gdshader` blends the eight by height, and iron in whole plates whose last ones are broken.
 - `builder.gd` builds cliffs by rule along the outlines, then what is listed in the plan, `data/land/yard.json`.
 - `air.gd`: the board's own light (`light3d.gd`) and quality levels, lamps (on the ground from a baked picture, so only units and pieces meet real ones), smoke, gas, mist with slag under it, dust, wires, fans.
-- `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7 and keeps them in `user://`.
+- `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7 and keeps them in `user://`. When a map stands it lets go of what only the one before had (`begin`, `tidy`, called by the dresser): under 120 MB are held, however many maps were open.
 
 ### Modules on a smooth outline
 
@@ -242,16 +247,17 @@ Keys of its plan beyond the general ones: `strokes` ([skin, half its width, poin
 | 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
 | 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
 | 7 | cliff tops with cut edges; rings in bare rock; mushy carving; plain stretches east and west | tops nearly level with the land go under it; beds run through the tile; cut half as deep again; ruined floors, a tone for each part of the map |
+| 8 | raised swirls on open sand: bare rock leaked over the whole map; no cool colour; the gate's beam hid units; birds as large as flyers | rock only by its true distance from cliffs; turquoise glaze, patina, faded indigo, green by the river's bones; a thinner beam; small birds, off the battle place |
+| 9 | the gate and three other things hid ground one walks on; the abyss a flat sheet; slabs with a cut end | the gate at two thirds, the bell still large; [broken shelves, haze between them, rock needles](images/art-maps/mesa/abyss.jpg); a cliff moves away from where the land drops beside it |
 
-[Every screen of the map](images/art-maps/mesa/every-screen.jpg), taken before the ruined floors of round 7. Played on: [an army](images/art-maps/mesa/army.jpg), [a battle](images/art-maps/mesa/battle.jpg), [fog of war](images/art-maps/mesa/fog.jpg).
+[All sights](images/art-maps/mesa/sights.jpg). Played on: [an army](images/art-maps/mesa/army.jpg), a battle ([picture](images/art-maps/mesa/battle.jpg), [six seconds of it](images/art-maps/mesa/battle.mp4)), [fog of war](images/art-maps/mesa/fog.jpg).
 
 ## What still gives it away
 
-1. The abyss: its floor is a flat sheet with a painted river, and its walls repeat.
-2. On some mesas a cliff piece still stands up as a thin slab with a straight cut edge.
+1. On some mesas the slope behind a cliff shows bare, with its picture drawn out.
+2. The abyss's lowest floor is still a sheet, seen between the shelves.
 3. The court's flags repeat every 9 m, which shows where much of it lies open.
 4. Statues and columns are simple shapes, well worn; near by they lack a sculptor.
-5. The bell gate hides about two rows of walkable ground behind it.
 
 **No graphics card has drawn it.** Counted at the game's distance: 60 to 100 draws and 220 to 770 thousand triangles without an army, shadows included. The first opening takes 10 to 17 s, later ones 2 to 7 s.
 
@@ -294,8 +300,8 @@ Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.13
 
 What still gives it away, worst first:
 
-1. Slabs on the edges of cliffs are too large and too alike.
-2. The fields are flat in outline: their forms are painted.
+1. The fields are flat in outline: their forms are painted, what stands on them is low.
+2. Pale cloud patches in the water have edges a little too plain.
 3. The same 16 marks come back, though no large one twice on a screen.
 4. The grass tile shows its tufts as a pattern on large stretches.
 5. The forest round the edge is still fairly even from high above.

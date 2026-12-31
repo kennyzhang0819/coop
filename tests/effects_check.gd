@@ -36,7 +36,7 @@ func _init() -> void:
 		board.reveal = true
 		board.cam.look_at_place(MID)
 	if part in ["", "kinds"]:
-		kinds()
+		await kinds()
 	if part in ["", "clips"]:
 		await clips()
 		growth()

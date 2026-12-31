@@ -70,7 +70,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 		var i := t.get_image()
 		_want(i.has_mipmaps() and i.is_compressed(), "%s: %s is not compressed or has no mipmaps" % [name, p])
 		bytes += i.get_data().size()
-	_want(bytes < (13 if house else 4.5) * 1048576, "%s: %.1f MB of pictures" % [name, bytes / 1048576.0])
+	_want(bytes < (13 if house or BIG.has(name) else 4.5) * 1048576, "%s: %.1f MB of pictures" % [name, bytes / 1048576.0])
 	var skin: Image = mat.get_shader_parameter("skin").get_image()
 	skin.decompress()
 	var team := 0

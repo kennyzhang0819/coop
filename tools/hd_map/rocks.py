@@ -199,7 +199,9 @@ def blocks():
     """The smooth look: the same beds of fewer blocks, left as they are but for a cut edge."""
     made = []
     for name, bm in (("cliff_a", cliff(3, 3.0, 2.9, big=1.6)), ("cliff_b", cliff(8, 3.0, 3.4, big=1.6)), ("cliff_c", cliff(14, 3.2, 2.6, big=1.6)), ("cliff_d", cliff(21, 2.6, 3.9, big=1.6)),
-            ("cliff_tall", cliff(33, 3.8, 5.6, 2.2, big=1.7)), ("boulder_a", boulder(4)), ("boulder_b", boulder(5, 0.95)), ("boulder_c", boulder(9, 0.6)), ("spire_a", spire(2)), ("spire_b", spire(6, 3.2))):
+            ("cliff_tall", cliff(33, 3.8, 5.6, 2.2, big=1.7)),
+            ("cliff_e", cliff(41, 3.0, 3.1, big=1.8)), ("cliff_f", cliff(52, 3.8, 2.8, big=1.4)), ("cliff_g", cliff(63, 2.4, 3.6, big=2.0)), ("cliff_h", cliff(74, 3.6, 3.3, big=1.6)), ("cliff_low", cliff(85, 3.4, 1.7, big=1.3)),
+            ("boulder_a", boulder(4)), ("boulder_b", boulder(5, 0.95)), ("boulder_c", boulder(9, 0.6)), ("spire_a", spire(2)), ("spire_b", spire(6, 3.2))):
         p = kit.Piece(name)
         bmesh.ops.dissolve_limit(bm, angle_limit=0.12, verts=bm.verts, edges=bm.edges)
         bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.3], offset=0.045, segments=1, affect="EDGES", clamp_overlap=True)

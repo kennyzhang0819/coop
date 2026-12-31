@@ -10,4 +10,4 @@ What the demo is for: [demo.md](demo.md). How one looks at it: [demo-guide.md](d
 - Who is in it and in what numbers: `view/demo/roster.gd`. The scenes: `view/demo/stage.gd`.
 - Check: `sh tests/demo.sh`, all parts of `tests/demo_check.gd` side by side. Pictures: `tools/demo_shot.gd`.
 - **Loading.** `board.tell(what, share)` during `build()` writes a line under the bar. `_warm(fine)` loads the models of all in the roster behind that picture; without it a kind stops the game for 20 to 40 ms when it first comes. Whoever comes later gets his body from `units3d.gd`, `FEW` a frame, who is in the picture first.
-- `reset()` runs at every switch of style: textures it needs are kept in statics (`_kept` in `fx_hd.gd`), not read again.
+- `reset()` runs at every switch of style: textures it needs are kept in statics (`art()` in `fx_hd.gd`), not read again.

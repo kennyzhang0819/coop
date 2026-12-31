@@ -46,6 +46,7 @@ def coat(P):
     return a
 
 
+RIBS = ((0.02, 0.24, 0.15), (-0.085, 0.27, 0.18), (-0.185, 0.225, 0.165), (-0.275, 0.15, 0.12))
 TOES = ((-0.058, 0.055), (-0.021, 0.090), (0.021, 0.090), (0.058, 0.055))
 
 
@@ -122,6 +123,8 @@ def wolf(textures=True):
     b("mane", (0.26, 0, 0.80), "neck")
     b("mane2", (0.10, 0, 0.74), "chest")
     b("ribs", (-0.08, 0, 0.60), "body")
+    for i, (x, *_) in enumerate(RIBS):
+        b(f"rib{i}.L", (x, 0.040, 0.635 - 0.022 * i), "ribs")
     b("tail", (-0.35, 0, 0.51), "body")
     b("tail2", (-0.45, 0, 0.49), "tail")
     b("tail3", (-0.55, 0, 0.465), "tail2")
@@ -179,15 +182,15 @@ def wolf(textures=True):
 
     # the ribs
     rib = bone("#dccba4", "#5a2f26", "#f6ecd0", 0.34, 0.45, cracks=1.0)
-    for i, (x, h, out) in enumerate(((0.02, 0.24, 0.15), (-0.085, 0.27, 0.18), (-0.185, 0.225, 0.165), (-0.275, 0.15, 0.12))):
+    for i, (x, h, out) in enumerate(RIBS):
         z = 0.635 - 0.022 * i
         r = 0.040 - 0.003 * i
         path = [(x, 0.040, z - 0.04), (x - 0.03, 0.045 + out * 0.80, z + h * 0.42), (x - 0.10, 0.045 + out, z + h * 0.80), (x - 0.19, 0.04 + out * 0.55, z + h)]
-        one = horn(path, r, rib, (7, 7), (30, 60), rings=0.004, flat=0.75, blunt=2.4).on("ribs").set(dens=1.1)
+        one = horn(path, r, rib, (7, 7), (30, 60), rings=0.004, flat=0.75, blunt=2.4).on(f"rib{i}.L").set(dens=1.1)
         if i == 1:      # one broke in a fight and never healed
             p = spline(np.array(path) * (1, -1, 1), np.linspace(0, 0.5, 5))
             stump = limb(p, [(r, r * 0.75), (r, r * 0.75), (r * 0.95, r * 0.7), (r * 0.9, r * 0.66), (r * 0.6, r * 0.5)], (7, 5), (30, 40), bone("#dccba4", "#5a2f26", "#6e4a38", 0.17, 0.5), caps=(False, True),
-                         bump=lambda u, v: 0.012 * np.sin(u * 19) * np.clip((v - 0.8) * 5, 0, 1)).on("ribs").set(soft=60, reach=0.02)
+                         bump=lambda u, v: 0.012 * np.sin(u * 19) * np.clip((v - 0.8) * 5, 0, 1)).on("rib1.R").set(soft=60, reach=0.02)
             m.add(one, stump)
         else:
             m.add(both(one))

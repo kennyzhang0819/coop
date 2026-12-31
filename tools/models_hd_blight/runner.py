@@ -40,13 +40,22 @@ def body():
     c.both("ball", KNEE, 0.037, "shin.L", 0.014)
     c.both("tube", [KNEE, KNEE * 0.55 + ANKLE * 0.45 + (-0.012, 0, 0.012), ANKLE], [0.034, 0.043, 0.022], "shin.L", 0.018)
     c.both("tube", [ANKLE, (-0.31, 0.19, 0.075), (-0.265, 0.195, 0.03)], [0.026, 0.026, 0.033], "foot.L", 0.014)
+    # sinew over bone
+    c.both("tube", [EL + (0.01, 0.018, 0.01), (EL + WR) / 2 + (0.012, 0.036, 0.012), WR + (0.0, 0.016, 0.01)], [0.014, 0.017, 0.009], "fore.L", 0.007)
+    c.both("tube", [EL + (0.02, -0.014, 0.006), (EL + WR) / 2 + (0.026, -0.016, 0.02), WR + (0.014, -0.006, 0.012)], [0.013, 0.015, 0.008], "fore.L", 0.007)
+    c.both("tube", [SH + (0.03, 0.03, 0.01), (SH + EL) / 2 + (0.026, 0.014, 0.03), EL + (0.018, 0, 0.018)], [0.024, 0.027, 0.012], "arm.L", 0.01)
+    c.both("tube", [HIP + (0.03, 0.03, 0.03), (HIP + KNEE) / 2 + (0.014, 0.035, 0.036), KNEE + (0.0, 0.01, 0.022)], [0.026, 0.029, 0.013], "thigh.L", 0.01)
+    c.both("tube", [KNEE + (-0.02, 0.0, 0.016), (KNEE + ANKLE) / 2 + (-0.026, 0.004, 0.034), ANKLE + (-0.012, 0, 0.018)], [0.014, 0.02, 0.008], "shin.L", 0.008)
+    c.both("ball", ANKLE + (-0.016, 0, 0.004), (0.022, 0.017, 0.022), "foot.L", 0.008)                             # heel
+    for y in (-0.024, 0.0, 0.026):
+        c.both("tube", [(-0.31, 0.19 + y * 0.6, 0.066), (-0.285, 0.194 + y, 0.042), (-0.252, 0.196 + y * 1.35, 0.028)], [0.0135, 0.0155, 0.0135], "foot.L", 0.006, fine=6)
     c.dent = lambda P: -0.010 * (noise(P, 0.07, 2, 50) - 0.5)
     return c
 
 
 def flesh(c):
     rough = lambda P, N: 0.0045 * (noise(P, 0.028, 3, 53) - 0.5) - 0.004 * step(0.9, 1, 1 - np.abs(2 * noise(P, 0.07, 2, 56) - 1)) * step(0.45, 0.7, noise(P, 0.2, 2, 60))
-    skin = hide("#6f8048", "#34452f", "#a9ab6c", wounds=[((-0.17, 0.04, 0.48), 0.05), ((-0.17, -0.045, 0.47), 0.045), ((0.02, 0.2, 0.52), 0.035)], sick=SICK, under=(0.1, 0.5), size=0.9, veins=0.15)
+    skin = hide("#6f8048", "#34452f", "#a9ab6c", wounds=[((-0.17, 0.04, 0.48), 0.05), ((-0.17, -0.045, 0.47), 0.045), ((0.02, 0.2, 0.52), 0.035), ((0.33, 0, 0.575), 0.03)], sick=SICK, under=(0.1, 0.5), size=0.9, veins=0.25, fold=0.2)
     out = [mould(c, 2600, 0.0068, skin, rough=rough, reach=0.022, bind=0.018).set(name="flesh")]
     # where hands were: two long blades and a spur, split out of the forearm
     for y, l, x in ((0.012, 1.0, 0.0), (-0.03, 0.82, -0.01), (0.045, 0.7, -0.015)):
@@ -55,7 +64,7 @@ def flesh(c):
         out += both(p.on("hand.L").set(name="blade", dens=1.0))
     out += both(spur([EL + (0.0, 0.005, 0.0), EL + (-0.055, 0.03, 0.04), EL + (-0.115, 0.045, 0.045)], [0.026, 0.019, 0.002], bone(), (5, 3)).on("fore.L").set(name="elbow spur", dens=0.9))
     for y in (-0.02, 0.0, 0.022):
-        out += both(spur([(-0.27, 0.195 + y, 0.035), (-0.215, 0.195 + y * 1.6, 0.034), (-0.185, 0.195 + y * 1.9, 0.004)], [0.018, 0.014, 0.003], bone(), (4, 3), (12, 18)).on("foot.L").set(name="toe"))
+        out += both(spur([(-0.262, 0.196 + y * 1.3, 0.030), (-0.212, 0.196 + y * 1.7, 0.034), (-0.178, 0.196 + y * 2.0, 0.004)], [0.0155, 0.013, 0.002], bone(), (4, 3), (12, 18)).on("foot.L").set(name="toe"))
     return out
 
 
@@ -89,10 +98,11 @@ def head():
         dd = np.linalg.norm((np.column_stack([c.P[:, 0], np.abs(c.P[:, 1]), c.P[:, 2]]) - (o + (0.044, 0.043, 0.012))) / (0.045, 0.027, 0.023), axis=1)
         s["col"] = mix(s["col"], np.tile(rgb("#120c10"), (c.n, 1)), step(1.25, 0.8, dd) * 0.92)
         return s
-    p = mould(c, 620, 0.0046, hide("#66753f", "#3b4a30", "#939960", size=0.6, team=bare, rot=0.6), rough=lambda P, N: 0.003 * (noise(P, 0.02, 3, 63) - 0.5), reach=0.016).on("head").set(name="head", dens=1.35)
+    p = mould(c, 620, 0.0046, hide("#66753f", "#3b4a30", "#939960", size=0.7, team=bare, rot=0.6, fold=0.2, wounds=[((0.315, 0, 0.57), 0.026)]), rough=lambda P, N: 0.003 * (noise(P, 0.02, 3, 63) - 0.5), reach=0.016).on("head").set(name="head", dens=1.35)
     out = [p]
-    eye = ball(0.0115, 5, 14, ember("#ffb070", "#ff2408", 1.0, by=lambda c: step(0.7, 1.05, c.N[:, 0] * 0.5 + c.N[:, 2] * 0.7)))
-    out += both(eye.scale(1.5, 1, 0.6).rot("y", 16).rot("x", -20).move(*(o + (0.047, 0.043, 0.011))).on("head").set(name="eye", dens=1.8))
+    eye = ball(0.0105, 8, 20, ember("#ffb070", "#ff2408", 1.0, by=lambda c: step(0.55, 0.98, np.abs(c.N[:, 1]) * 0.8 + c.N[:, 2] * 0.4)))
+    out += both(eye.scale(1.5, 1, 0.6).rot("y", 16).rot("x", -20).move(*(o + (0.047, 0.043, 0.011))).on("head").set(name="eye", dens=2.6))
+    out.append(spur([(0.27, 0, 0.58), (0.32, 0, 0.578), (0.36, 0, 0.575)], [0.021, 0.02, 0.013], bone(), (5, 2)).on("chest").set(name="neck bone", dens=0.6))
     j = Clay()
     j.both("tube", [o + (-0.04, 0.06, -0.03), o + (0.01, 0.06, -0.075), o + (0.09, 0.035, -0.085), o + (0.14, 0.0, -0.08)], [0.016, 0.02, 0.018, 0.02], "jaw", 0.012, fine=9)
     q = mould(j, 220, 0.005, hide("#6f8048", "#34452f", size=0.4), reach=0.016).on("jaw").set(name="jaw", dens=1.0)
@@ -107,7 +117,7 @@ def head():
     out.append(ball(0.036, 5, 10, lambda c: plain(c, "#1a0d10", 0.6, edgy=0.1, dirt=0.2)).scale(2.0, 1.0, 0.7).move(*(o + (0.05, 0, -0.045))).on("head").set(name="maw", dens=0.3))
     for y0, l in ((0.045, 1.0), (0.062, 0.7)):
         out += both(spur([o + (-0.02, y0 * 0.6, 0.03), o + V(-0.10, y0 + 0.02, 0.07), o + V(-0.05 - 0.16 * l, y0 + 0.05, 0.07)], [0.03, 0.02, 0.002], bone(), (6, 4)).on("head").set(name="horn", dens=0.9))
-    for g in out:                                                                 # a size too large
+    for g in [p for p in out if p.bone != "chest"]:                               # a size too large
         g.twin = None
         for x in (g.lo, g.hi):
             x.v = (x.v - HEAD) * 1.18 + HEAD

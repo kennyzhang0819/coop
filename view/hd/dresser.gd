@@ -41,8 +41,13 @@ static func read(path: String) -> Dictionary:
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
 static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
-	var own: String = read(DIR + "themes/%s.json" % read(DIR + name + ".json").theme).get("dresser", "res://view/hd/dresser.gd")
-	return (load(own) as GDScript).new(m, name, old, say)
+	var theme_name: String = read(DIR + name + ".json").theme
+	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
+	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd/dresser.gd")
+	Kit.begin(theme_name, words)
+	var d: RefCounted = (load(own) as GDScript).new(m, name, old, say)
+	Kit.end()
+	return d
 
 
 ## `say(what, share done)` is told how far it is, for a loading picture.
@@ -70,6 +75,7 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 			flats.append(s.box)
 	look["flats"] = flats
 	_steps()
+	Kit.tidy()
 
 
 ## Colours are written as "ffcc88", ways as [x, y, z].
@@ -154,6 +160,10 @@ func _build() -> void:
 	for q: Array in look.get("pillars", []): # x, y, foot, height: rock standing up out of a chasm
 		for k in 3:
 			builder.put(theme.pillar, Transform3D(Basis(Vector3.UP, k * TAU / 3.0 + 0.4).scaled(Vector3(1.0, q[3], 1.0)), Vector3(q[0], q[2], q[1])))
+	for q: Dictionary in look.get("runs", []): # nothing lies in the way of what moves
+		var a := Vector2(q.from[0], q.from[1])
+		for i in ceili(a.distance_to(Vector2(q.to[0], q.to[1])) / 1.5) + 1:
+			builder.keep_free(a.move_toward(Vector2(q.to[0], q.to[1]), i * 1.5), 1.0)
 	builder.scatter(look.get("scatter", []))
 	if theme.has("rails"):
 		builder.rails(look.rails, -15.0, map.size[0] + 15.0)
