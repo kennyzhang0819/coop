@@ -1,0 +1,32 @@
+{
+ "faction": "humans",
+ "height": 1.27,
+ "wide": 0.97,
+ "tris": 9266,
+ "parts": 73,
+ "bones": 33,
+ "stride": 1.26,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.4,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.6,
+   "loop": false,
+   "hit": 0.14
+  },
+  "death": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ }
+}

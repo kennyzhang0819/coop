@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """All sprites of the pixel look in one texture: python3 tools/pixel3d/atlas.py  (about a minute; needs numpy and Pillow)
-Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/fx and props.py. Never edit those.
+Writes art3d/pixel3d/color.webp, normal.webp and atlas.json from art/kinds, art/views, art/fx and props.py. Never edit those.
 color: alpha 255 is the body, 128 its outline, which the shader paints in the owner's colour. normal: x, y, and 255 where it glows or 102 where it is dyed in the owner's colour."""
 import json, os, sys
 from multiprocessing import Pool
@@ -147,6 +147,10 @@ def main():
             if s == 1.0 and len(sizes[k]) > 1 and k not in drawn:
                 continue
             jobs.append((f"{k}*{s:g}", f"{ROOT}/art/kinds/{k}_sheet.png", kinds[k]["cell"], 1, s, "dyed" if k in dyed else "body"))
+    views = json.load(open(f"{ROOT}/art/views/index.json")) if os.path.exists(f"{ROOT}/art/views/index.json") else {}
+    for k, vs in views.items():  # docs/art-views.md
+        for v, i in vs.items():
+            jobs.append((f"{k}/{v}*1", f"{ROOT}/art/views/{k}_{v}.png", i["cell"], 1, 1.0, "dyed" if k in dyed else "body"))
     for f in FX:
         jobs.append(("fx/" + f, f"{ROOT}/art/fx/{f}.png", fx[f]["cell"], fx[f]["rows"], 1.0, "fx"))
     with Pool(4) as pool:

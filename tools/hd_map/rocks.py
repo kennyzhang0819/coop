@@ -41,16 +41,16 @@ def block(bm, r, at, size, turn, lean=0.12):
     bpy.data.meshes.remove(me)
 
 
-def cliff(seed, w, h, deep=1.7):
+def cliff(seed, w, h, deep=1.7, big=1.0):
     r = random.Random(seed)
     bm = bmesh.new()
     z = -0.5
     while z < h - 0.25:
-        t = min(r.uniform(0.45, 1.25), h - z + 0.1)
+        t = min(r.uniform(0.45, 1.25) * big, h - z + 0.1)
         k = z / h
         x = -w / 2
         while x < w / 2 - 0.2:
-            l = r.uniform(0.7, 1.7)
+            l = r.uniform(0.7, 1.7) * (1 + (big - 1) * 0.6)
             edge = abs((x + l / 2) / (w / 2)) ** 2.5
             back = 0.45 * k + 0.5 * edge + r.uniform(-0.28, 0.28)
             top = t * r.uniform(0.95, 1.3) - edge * 0.25 * k
@@ -191,7 +191,24 @@ def join(obs):
     return o
 
 
+def blocks():
+    """The smooth look: the same beds of fewer blocks, left as they are but for a cut edge."""
+    made = []
+    for name, bm in (("cliff_a", cliff(3, 3.0, 2.9, big=1.6)), ("cliff_b", cliff(8, 3.0, 3.4, big=1.6)), ("cliff_c", cliff(14, 3.2, 2.6, big=1.6)), ("cliff_d", cliff(21, 2.6, 3.9, big=1.6)),
+            ("cliff_tall", cliff(33, 3.8, 5.6, 2.2, big=1.7)), ("boulder_a", boulder(4)), ("boulder_b", boulder(5, 0.95)), ("boulder_c", boulder(9, 0.6)), ("spire_a", spire(2)), ("spire_b", spire(6, 3.2))):
+        p = kit.Piece(name)
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.12, verts=bm.verts, edges=bm.edges)
+        bmesh.ops.bevel(bm, geom=[e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.3], offset=0.045, segments=1, affect="EDGES", clamp_overlap=True)
+        for f in bm.faces:
+            f.material_index = kit.NAMES.index("rock")
+        p.bm = bm
+        made.append(p)
+    kit.bake("rocks", made)
+
+
 def main():
+    if kit.SMOOTH:
+        return blocks()
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     kit.engine(8)
