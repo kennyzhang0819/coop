@@ -49,7 +49,7 @@ func wake(on: bool) -> void:
 		_game.ground = ground
 		Units.hd = false
 		if is_instance_valid(sun):
-			Light.Quality.apply(board.get_viewport(), env, sun)
+			Light.Quality.apply(board.get_viewport(), env, sun, look.get("painted", false))
 
 
 func eye(e: RefCounted) -> void:

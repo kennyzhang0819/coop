@@ -303,6 +303,18 @@ func maps() -> void:
 			await press("style_smooth")
 			await run(1)
 			ok(board.style == "smooth" and board.units.by_id.size() > 40 and not board.Units.hd, "%s has the smooth land, with today's units" % m)
+	board.show_style("pixel")
+	board.style = "plain"
+	board.open(board.maps()[0])
+	await frames()
+	ok(board.play.marks.get_script() == load("res://view/marks3d.gd"), "a map opened in another style leaves no marks of the pixel style")
+	var quality: GDScript = load("res://view/quality3d.gd")
+	var had: String = quality.level
+	quality.level = "medium"
+	for q: Array in [["hd", false], ["plain", true]]:
+		board.show_style(q[0])
+		ok(board.now().env.ssao_enabled == q[1], "%s at medium: SSAO is %s" % [q[0], "on" if q[1] else "off, its land is painted"])
+	quality.level = had
 	board.show_style("plain")
 	board.open("nowhere")
 	await frames()

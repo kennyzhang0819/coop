@@ -9,6 +9,7 @@ const Lod := preload("res://view/lod3d.gd")
 const Skins := preload("res://view/skins3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
+const Dresser := preload("res://view/hd/dresser.gd")
 const Units := preload("res://view/units3d.gd")
 const Defs := preload("res://sim/defs.gd")
 var bad := 0
@@ -44,6 +45,20 @@ func _init() -> void:
 	var b := Ground.new(map, look)
 	b._build(look) # by hand, on top of what was kept
 	ok(a.walk == b.walk and a.open == b.open and a.rim == b.rim and a.key == b.key, "kept ground is the built ground")
+
+	# a whole map in the detailed look
+	var works := Defs.read("res://data/maps/foundry.json")
+	Cache.never = true
+	var one: RefCounted = Dresser.of(works, "foundry", Looks.ALL.foundry)
+	Cache.never = false
+	Dresser.of(works, "foundry", Looks.ALL.foundry).node.free() # so that it is kept
+	var hits := Cache.hits
+	var two: RefCounted = Dresser.of(works, "foundry", Looks.ALL.foundry)
+	ok(Cache.hits > hits and one.builder.placed.size() == two.builder.placed.size() and one.builder.placed.hash() == two.builder.placed.hash(), "a kept map has the same %d pieces in the same places" % two.builder.placed.size())
+	ok(one.land.weights.size() == 3 and range(3).all(func(i: int) -> bool: return one.land.weights[i].get_data() == two.land.weights[i].get_data()) and one.land.meshes.keys() == two.land.meshes.keys(), "and the same ground")
+	ok(one.node.find_children("*", "", true, false).size() == two.node.find_children("*", "", true, false).size() and one.materials.size() == two.materials.size(), "in as many nodes and materials")
+	one.node.free()
+	two.node.free()
 
 	# fog
 	var rng := RandomNumberGenerator.new()
