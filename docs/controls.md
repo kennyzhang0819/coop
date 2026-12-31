@@ -1,0 +1,75 @@
+# Playing it
+
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`).
+
+![An army](images/hud/army-1600x900.jpg)
+
+## Mouse
+
+| | |
+| --- | --- |
+| Click, box | selects; a box takes units before buildings |
+| Shift+click, Shift+box | adds, a click on one selected takes it out |
+| Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
+| Right click | what makes sense: move, attack, gather, return cargo, repair, help build, board, load, set the rally point |
+| Alt+click | a ping |
+| Minimap | left looks there, right orders there, with something aimed left aims there |
+| Portraits of a group | click: only that one, Shift: not that one, Ctrl: only its kind |
+| Queue, passengers | click takes it out |
+| Right click on the card | what a unit does by itself on and off: Repair, Heal, Lock On (bright corners: on) |
+| Middle drag, wheel, screen's edge, arrows | the camera |
+
+Cmd does what Ctrl does.
+
+## Keys
+
+| | |
+| --- | --- |
+| A S H P M | attack, stop, hold, patrol, move |
+| Letters on the card | whatever stands there; `k` in the data. B and V are a worker's two pages, S a den's larvae, Y the rally point |
+| Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
+| Escape | puts away what is aimed, closes a page, cancels the last in the queue |
+| Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
+| Tab, Shift+Tab | next kind in the selection |
+| F1, Ctrl+F1 | next idle worker, all of them |
+| F2 | the army, twice goes there |
+| W | all Bowers, unless the card has a W |
+| Space, Backspace | last event and the ones before, next hall |
+| F5 to F8, with Ctrl | goes to a kept place, keeps it |
+| Alt+Q W E R | the commander's powers |
+| F10, Pause, F11 | menu, pause, full screen |
+| Ctrl+Shift+F1 to F5 | for us: the three maps, fog off, what a frame costs |
+
+## How it is made
+
+`view/board3d.gd` only calls `play.begin()` on a new map and `play.heard()` after a tick. Nothing here changes the sim: everything goes through `World.command(0, {...})`, and what that returns is shown as the error.
+
+| | |
+| --- | --- |
+| `play3d.gd` | holds the rest together; alarms, pings, last events |
+| `select3d.gd` | who is selected, groups, who is under a point of the screen. `play.select.has`, `.hover` for whoever wants to draw something by it |
+| `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
+| `card3d.gd` | what the fifteen squares hold. A new building goes on a worker's second page unless it is in `BASIC` |
+| `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
+| `hud.gd` and `hud_*.gd`, `minimap.gd` | the HUD. A part draws itself and lists what can be pressed in `spots` |
+| `hud_kit.gd` | colours, fonts, stone and brass, pictures |
+| `pointer.gd` | the mouse pointer |
+
+- The layout is in units of a 1280x720 window (`hud.px(n)`); on wider screens the middle grows. Pixel art is drawn at whole-number scales; what is a little too big for its box is cut, what is much too big is shrunk.
+- The HUD is drawn 20 times a second, one part a frame, and at once after a key or a button.
+- Objectives: `board.play.hud.goals.put([{"text": "Stop the trains", "progress": "2/5"}], [{"text": "Next train", "seconds": 84}])`; its header says the rest.
+- News: `board.play.hud.tell(text, picture, colour, place)`, errors `hud.error(text)`, pings `play.ping(place)`.
+
+In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "let_out", "b": carrier, "u": passenger}`.
+
+## Different from StarCraft II
+
+- A den's units are on its own page Larvae; larvae and eggs are no units, what grows is the den's queue.
+- The rally point is a place or ore, never a unit that is followed.
+- One key turns a mode on and off (E for Siege Mode and back).
+- A sieged and an unsieged Howitzer are two kinds for Tab.
+- Escape opens the menu when nothing is selected.
+
+## Checks
+
+`godot --headless --path . -s tests/controls_check.gd` plays with real mouse and key events at 1280x720 and 2560x1440 (`-- part=army size=1280x720` for a share). Pictures: `tools/hud_shot.gd`; its header lists the scenes.

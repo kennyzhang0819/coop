@@ -18,7 +18,8 @@ func begin(o: Dictionary) -> void:
 		p.commander = o.commanders[i] if i < 2 else ""
 		p.c = Defs.COMMANDERS.get(p.commander, {"powers": [], "race": "blight"})
 		p.name = p.c.get("name", "The Blight")
-		p.ore = 150.0
+		p.ore = float(o.get("ore", 150)) if i == 0 else 150.0
+		p.gas = float(o.get("oil", 0)) if i == 0 else 0.0
 		for k: String in p.c.powers:
 			p.power_at[k] = Defs.ticks(Defs.POWERS[k].first)
 		if p.commander == "shepherd":
@@ -328,6 +329,16 @@ func command(owner: int, c: Dictionary) -> String:
 			return power(owner, c.k, c.p)
 		"build":
 			return _tell_build(owner, c)
+		"let_out": # one passenger; the ability unload lets out all
+			var b := unit(c.b)
+			if b != null and b.owner == owner and c.u in b.cargo:
+				if land_at(b.pos) == VOID:
+					return "No room there"
+				var rest := b.cargo.filter(func(id: int) -> bool: return id != c.u)
+				b.cargo = [c.u]
+				let_out(b, b.pos)
+				b.cargo = rest
+			return ""
 		"auto":
 			for id: int in c.units:
 				var u := unit(id)
