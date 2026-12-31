@@ -60,7 +60,7 @@ void fragment() {
 	vec2 first, share;
 	texels(u, fwidth(u), first, share);
 	vec4 sum = vec4(0.0);
-	vec4 bump = vec4(0.0);
+	vec3 bump = vec3(0.0);
 	float edge = 0.0;
 	for (int i = 0; i < 4; i++) {
 		vec2 o = vec2(float(i & 1), float(i >> 1));
@@ -73,7 +73,7 @@ void fragment() {
 		if (w < 0.01 || q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w) {
 			continue;
 		}
-		vec4 c = texelFetch(color_map, ivec2(box.xy + q), 0);
+		vec4 c = color_at(ivec2(box.xy + q));
 		if (c.a < 0.25) {
 			continue;
 		}
@@ -93,7 +93,7 @@ void fragment() {
 			c.rgb = team.rgb * 1.1;
 			edge += w;
 		}
-		vec4 b = texelFetch(normal_map, ivec2(box.xy + q), 0);
+		vec3 b = vec3(bump_at(ivec2(box.xy + q)), glow_at(ivec2(box.xy + q)));
 		if (more.z < 1.5 && b.z > 0.3 && b.z < 0.5) { // dyed
 			c.rgb = team.rgb * (0.12 + c.r * 1.2) + vec3(c.r * c.r * 0.12);
 			b.z = 0.0;
@@ -115,7 +115,7 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ALPHA_ANTIALIASING_EDGE = 0.3;
 	ALPHA_TEXTURE_COORDINATE = u;
-	vec2 n = bump.xy * 2.0 - 1.0;
+	vec2 n = bump.xy;
 	n.x *= more.y;
 	NORMAL = normalize(vec3(n, 0.12 + sqrt(max(0.0, 1.0 - dot(n, n)))));
 	// light and shade fall on the texel's middle, in front of the shadow this sprite throws itself

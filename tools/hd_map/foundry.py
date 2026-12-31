@@ -254,6 +254,13 @@ def main_pipe():
     p.pipe([(-6, -1.25, -0.2), (6, -1.25, -0.2)], 0.18, "brass", 8, False)
     for x in (-4.4, 1.5):
         p.box((0.2, 1.6, 0.2), (x, -0.8, 0.12), "iron", bevel=0.02)
+    for x in (-4.4, -1.5, 1.5, 4.4):  # straps and an inspection cover each
+        p.lathe([(0.95, -0.05), (0.99, -0.04), (0.99, 0.04), (0.95, 0.05)], (x, 0, 0), "steel", 18, (0, 90, 0), caps=False)
+    p.box((1.0, 0.6, 0.1), (-1.5 - 1.5, 0, 0.93), "iron", bevel=0.02)
+    p.box((11.6, 0.5, 0.06), (0, 0.5, 1.02), "steel", bevel=0)
+    for x in range(-5, 6, 2):
+        p.box((0.05, 0.05, 0.6), (x, 0.74, 1.05), "ochre", bevel=0)
+    p.box((11.6, 0.05, 0.05), (0, 0.74, 1.62), "ochre", bevel=0)
     p.lathe([(0.3, 0.9), (0.3, 1.4), (0.42, 1.42), (0.42, 1.52), (0, 1.56)], (2.2, 0, 0), "ochre", 12)
     return p
 
@@ -331,7 +338,11 @@ def cast_hall():
                 continue
             x = -w / 2 + 0.78 + i * 1.555
             p.box((1.5, 4.25, 0.07), (x, s * 2.05, 5.62), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
+            for k in range(5):
+                p.box((0.07, 4.25, 0.05), (x - 0.6 + k * 0.3, s * 2.05, 5.68), "rust" if (i + (s > 0)) % 3 else "oxide", (-16.7 * s, 0, 0), 0.0)
     p.box((w, 0.7, 0.35), (0, 0, 6.1), "iron", bevel=0.05)
+    for i in range(4):
+        p.lathe([(0.34, 0), (0.34, 0.4), (0.52, 0.45), (0.08, 0.8), (0, 0.81)], (-5.2 + i * 3.5, 0, 6.4), "steel", 10)
     p.box((11.5, 0.7, 0.12), (0, 0.8, 0.42), "ember", bevel=0)  # the channels
     for i in range(5):
         p.box((0.5, 3.2, 0.12), (-4.8 + i * 2.4, -1.0, 0.42), "ember", bevel=0)
@@ -448,6 +459,9 @@ def shed(n):
         p.prism([(x, z) for x, z in o], d + 0.5, (0, d / 2 + 0.25, 0), "oxide")
         for a in range(15, 180, 30):
             p.box((0.12, d + 0.6, 0.12), (-(w / 2 + 0.2) * C(R(a)), 0, top + 1.3 * S(R(a)) - 0.03), "iron", bevel=0)
+        for k in range(25):  # ribs of the sheets
+            a = R(8 + k * 6.8)
+            p.box((0.06, d + 0.5, 0.06), (-(w / 2 + 0.2) * C(a), 0, top + 1.3 * S(a) - 0.035), "oxide", bevel=0)
         for x in (-1.6, 1.6):
             p.lathe([(0.42, 0), (0.42, 0.5), (0.62, 0.55), (0.1, 0.95), (0, 0.96)], (x, 0, top + 1.1), "steel", 12)
     else:  # two pitches
@@ -456,6 +470,10 @@ def shed(n):
             x = -w / 2 + i * w / 6
             p.beam((x, -d / 2 - 0.3, top), (x, 0, top + 1.55), 0.1, "iron")
             p.beam((x, d / 2 + 0.3, top), (x, 0, top + 1.55), 0.1, "iron")
+        for k in range(22):
+            x = -w / 2 - 0.1 + k * (w + 0.2) / 21
+            for q in (-1, 1):
+                p.beam((x, q * (d / 2 + 0.3), top - 0.08), (x, 0, top + 1.52), 0.07, "rust")
         p.box((1.8, 1.0, 0.9), (0.6, 0, top + 1.0), "iron", bevel=0.05)
         p.box((1.6, 0.05, 0.5), (0.6, -0.52, top + 1.2), "amber", bevel=0)
     return p
@@ -609,13 +627,27 @@ def coal():
 
 def slag(n):
     """A heap of slag, still hot in its cracks."""
+    import bmesh
+    import bpy
+
+    from rocks import block
     p = Piece("slag_%s" % "ab"[n], n)
     r = random.Random(n + 21)
-    p.lathe([(1.85, -0.2), (1.5, 0.35), (0.9, 0.85 + n * 0.3), (0, 1.1 + n * 0.3)], (0, 0, 0), "ember", 12, scale=(1.15, 0.9))
-    for i in range(84):
-        a, d = i * 2.4, (i / 84) ** 0.55
-        s = r.uniform(0.62, 1.0)
-        p.box((s, s, s * 0.7), (C(a) * d * 2.35, S(a) * d * 1.9, (1.45 + n * 0.3) * (1 - d ** 1.3) - 0.28), "dark" if i % 3 else "stone", (r.uniform(-24, 24), r.uniform(-24, 24), a * 57.3), 0.08, (0.8, 0.8))
+    h = 1.35 + n * 0.3
+    p.lathe([(1.9, -0.2), (1.55, h * 0.30), (0.9, h * 0.68), (0, h * 0.86)], (0, 0, 0), "ember", 14, scale=(1.15, 0.9))
+    for i in range(52):
+        a, d = i * 2.4, (i / 52) ** 0.55
+        s = r.uniform(0.7, 1.15) * (1.1 - 0.35 * d)
+        b = bmesh.new()
+        block(b, r, (C(a) * d * 2.1, S(a) * d * 1.7, h * (1 - d ** 1.5) - 0.12), (s * 1.25, s, s * 0.75), r.random() * 6, 0.35)
+        bmesh.ops.bevel(b, geom=[e for e in b.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.4], offset=0.035, segments=1, affect="EDGES", clamp_overlap=True)
+        for f in b.faces:
+            f.material_index = kit.NAMES.index("dark" if i % 3 else "stone")
+        me = bpy.data.meshes.new("t")
+        b.to_mesh(me)
+        b.free()
+        p.bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
     return p
 
 

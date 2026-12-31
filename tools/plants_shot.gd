@@ -15,24 +15,28 @@ func _init() -> void:
 	var map: Node = load("res://scenes/art_map.tscn").instantiate()
 	root.add_child(map)
 	await process_frame
-	for c in map.get_children():
+	for c in map.stage.get_children():
 		if c.get_script() == map.Units:
 			c.visible = false
 	var at := Vector2(29, 29)
 	if args.size() > 3:
 		at = Vector2(float(args[3].get_slice(",", 0)), float(args[3].get_slice(",", 1)))
 	var row := 0
+	var down := -3.2
 	for name: String in args[1].split(","):
 		var kind := name.get_slice(":", 0)
 		var count := int(name.get_slice(":", 1)) if ":" in name else 4
 		var wide: float = Hd.facts[kind].wide if Hd.has(kind) else 2.0
+		down += maxf(wide * 0.45, 0.8)
 		for i in count:
 			var m: Node3D = Old.load_model(kind) if old else Hd.make(kind, OWNERS[(row / 2) % 3], map.look.get("units", 0.86))
 			if old:
 				Old.paint(m, OWNERS[(row / 2) % 3])
-			var p := at + Vector2((i - (count - 1) / 2.0) * maxf(wide * 1.05, 1.3) + 0.4 * (row % 2), (row - 1.0) * 1.9)
-			m.position = Vector3(p.x, map.ground.height_at(p) + (1.8 if Hd.has(kind) and Hd.facts[kind].get("air", false) else 0.0), p.y)
+			var p := at + Vector2((i - (count - 1) / 2.0) * maxf(wide * 1.05, 1.3) + 0.4 * (row % 2), down)
+			m.position = Vector3(p.x, map.ground.height_at(p) + (3.0 if Hd.has(kind) and Hd.facts[kind].get("air", false) else 0.0), p.y)
 			m.rotation.y = deg_to_rad([-50, 10, -20, 215][(i + row) % 4])
+			if Hd.has(kind) and not Hd.facts[kind].clips.has("walk"):
+				m.rotation.y = 0.0 # halls do not turn
 			root.add_child(m)
 			var player: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
 			var c: Array = CLIPS[(i + row) % 4]
@@ -40,6 +44,7 @@ func _init() -> void:
 				player.play(c[0])
 				player.seek(c[1] * player.get_animation(c[0]).length, true)
 				player.pause()
+		down += maxf(wide * 0.45, 0.8)
 		row += 1
 	map.cam.set_process(false)
 	var shots: PackedStringArray = args[2].split("/") if args.size() > 2 else PackedStringArray(["34"])

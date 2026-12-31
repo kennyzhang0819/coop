@@ -74,6 +74,7 @@ void fragment() {
 	float bite = (1.0 - smoothstep(0.42, 0.85, paved)) * 0.62;
 	vec2 far = in_ - vec2(luck(q + 3.1), luck(q + 7.7));
 	float torn = even > 0.5 ? 1.0 : length(far) + (fray - 0.5) * 0.7 - bite * 1.15;
+	torn += smoothstep(0.55, 0.80, paved); // whole where the floor is meant to be whole
 	float iron = step(0.42, paved) * smoothstep(0.0, 0.035, torn);
 	float lip = step(0.42, paved) * smoothstep(-0.12, 0.0, torn) * (1.0 - smoothstep(0.0, 0.06, torn));
 
@@ -104,6 +105,15 @@ void fragment() {
 			high = max(high, r[i]);
 		}
 	}
+	// earth lies two ways round, so that its marks do not come back every six metres
+	float round_ = smoothstep(0.46, 0.54, broad + (fray - 0.5) * 0.3);
+	vec2 uv_b = vec2(p.y, -p.x) / TILE * 0.87 + 0.37;
+	vec2 dx_b = vec2(dx.y, -dx.x) * 0.87, dy_b = vec2(dy.y, -dy.x) * 0.87;
+	if (round_ > 0.0 && r[0] > high - 0.16) {
+		READ
+		vec4 other = textureGrad(skin, vec3(uv_b, 0.0), dx_b, dy_b);
+		col[0] = mix(col[0], other, round_);
+	}
 	vec3 albedo = vec3(0.0);
 	vec4 n = vec4(0.0);
 	float sum = 0.0, seen = 0.001;
@@ -114,7 +124,13 @@ void fragment() {
 			sum += k;
 			if (fine && k > 0.04) {
 				READ
-				n += (i == 4 ? texture(bump, vec3(uv[4], 4.0)) : textureGrad(bump, vec3(uv[i], float(i)), dx, dy)) * k;
+				vec4 m = (i == 4 ? texture(bump, vec3(uv[4], 4.0)) : textureGrad(bump, vec3(uv[i], float(i)), dx, dy));
+				if (i == 0 && round_ > 0.0) {
+					READ
+					vec4 o = textureGrad(bump, vec3(uv_b, 0.0), dx_b, dy_b);
+					m = mix(m, vec4(1.0 - o.g, o.r, o.ba), round_); // turned with it
+				}
+				n += m * k;
 				seen += k;
 			}
 		}
@@ -143,7 +159,7 @@ void fragment() {
 	albedo = mix(albedo, puddle, pool * 0.8);
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec2 t = n.rg * 2.0 - 1.0;
-	up = normalize(up + vec3(t.x, 0.0, -t.y) * 1.25 * (1.0 - pool));
+	up = normalize(up + vec3(t.x, 0.0, t.y) * 1.25 * (1.0 - pool));
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	ALBEDO = fogged(albedo, p);
 	EMISSION = ALBEDO * lamp_col * c.b * 1.8; // baked: lamps do not light the ground themselves
