@@ -6,6 +6,29 @@
 // state: 0 to 1 flashes white, -1 to 0 is gone from the top down, 2 is light and takes none, 3 charred, 4 frozen in time,
 // 5 a mirage, 6 under the pointer; below -2 as -1 to 0, but from the bottom up as it is built
 #include "texel.gdshaderinc"
-uniform sampler2D color_map : source_color, filter_nearest, repeat_disable;
-uniform sampler2D normal_map : filter_nearest, repeat_disable;
+// The atlas, three bytes a texel (tools/pixel3d/atlas.py): 11 bits for an entry of the palette, 5 and 5 for the normal.
+uniform sampler2D index_map : filter_nearest, repeat_disable; // the low 8 bits; the upper 3 and the normal's x
+uniform sampler2D bump_map : filter_nearest, repeat_disable; // the normal's y
+uniform sampler2D palette : source_color, filter_nearest, repeat_disable; // colours, and under them in alpha what glows
+
+ivec2 entry_at(ivec2 p) {
+	ivec2 b = ivec2(texelFetch(index_map, p, 0).rg * 255.0 + 0.5);
+	return ivec2(b.r & 63, (b.r >> 6) | ((b.g & 7) << 2));
+}
+
+// Alpha 1 is the body, 0.5 its outline, 0 nothing.
+vec4 color_at(ivec2 p) {
+	return texelFetch(palette, entry_at(p), 0);
+}
+
+// 1 where it glows, 0.4 where it is dyed in the owner's colour.
+float glow_at(ivec2 p) {
+	return texelFetch(palette, entry_at(p) + ivec2(0, 32), 0).a;
+}
+
+// The normal's x and y from -1 to 1.
+vec2 bump_at(ivec2 p) {
+	ivec2 b = ivec2(int(texelFetch(index_map, p, 0).g * 255.0 + 0.5) >> 3, int(texelFetch(bump_map, p, 0).r * 255.0 + 0.5));
+	return vec2(b - 15) / 15.94 + 0.004;
+}
 #define ROWS 4.0
