@@ -226,6 +226,11 @@ func _weigh() -> void:
 	var spots: Array = look.get("spots", [])
 	var strokes: Array = look.get("strokes", [])
 	var steps: Array = look.get("stairs", [])
+	var near := strokes.map(func(q: Array) -> Rect2: # where each may reach
+		var r := Rect2(q[2][0][0], q[2][0][1], 0, 0)
+		for v: Array in q[2]:
+			r = r.expand(Vector2(v[0], v[1]))
+		return r.grow(q[1] * 1.6))
 	for i in n:
 		var p := g.place(i)
 		var v := _broad.get_noise_2d(p.x * 1.5, p.y * 1.5)
@@ -245,7 +250,10 @@ func _weigh() -> void:
 			w.rock = maxf(w.rock, 0.75 * smoothstep(2.4, 0.4, g.field[Ground.UPPER][i] + fine))
 		for q: Vector2 in look.pads:
 			w.court = maxf(w.court, 1.05 * (1.0 - smoothstep(4.6, 7.5, p.distance_to(q) + fine * 2.0)))
-		for q: Array in strokes: # what, half its width, points
+		for s in strokes.size(): # what, half its width, points
+			if not near[s].has_point(p):
+				continue
+			var q: Array = strokes[s]
 			var k := 1.0 - smoothstep(q[1] * 0.55, q[1], _along(p, q[2]) + (v + fine * 0.5) * q[1] * 0.35)
 			w[q[0]] = maxf(w[q[0]], k * 1.15)
 			if q[0] in ["bed", "clay"]:

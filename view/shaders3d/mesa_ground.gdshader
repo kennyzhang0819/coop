@@ -9,6 +9,7 @@ uniform sampler2DArray bump : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D lies_0 : filter_linear, repeat_disable; // ripple, clay, gravel, rock
 uniform sampler2D lies_1 : filter_linear, repeat_disable; // court, bed, red, shade
 uniform sampler2D lies_2 : filter_linear, repeat_disable; // ways, scorch, stairs, light of fires
+uniform sampler2D tints : filter_linear, repeat_disable; // what tone a part of the map has
 uniform vec2 lies_from;
 uniform vec2 lies_size;
 uniform float calm = 0.62; // how bright ground is beside units
@@ -37,7 +38,7 @@ void fragment() {
 	uv[1] = (p + 0.12 * p.yx * vec2(1.0, -1.0)) / TILE * 0.8;
 	uv[2] = (p.yx + 0.2 * p * vec2(-1.0, 1.0)) / TILE;
 	uv[3] = p / TILE * 1.1 + 0.3;
-	uv[4] = p / TILE * 0.62 + 0.4;
+	uv[4] = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * p / TILE * 0.66 + 0.4;
 	uv[5] = p / TILE;
 	uv[6] = (p + 0.22 * p.yx * vec2(1.0, -1.0)) / TILE * 0.68;
 	uv[7] = (p.yx + 0.35 * p * vec2(1.0, -1.0)) / TILE;
@@ -81,7 +82,7 @@ void fragment() {
 	// a broad breath of warm and cool, light and dark
 	albedo *= mix(vec3(0.80, 0.80, 0.86), vec3(1.16, 1.12, 1.04), smoothstep(0.25, 0.75, broad));
 	albedo = mix(albedo, albedo * vec3(1.05, 0.97, 0.90), smoothstep(0.35, 0.75, fray) * 0.6);
-	albedo *= calm * (1.0 + 0.10 * c.r);
+	albedo *= calm * (1.0 + 0.10 * c.r) * texture(tints, on).rgb * 2.0;
 	vec3 up = way;
 	if (made > 0.0) {
 		float t = fract(rise);
