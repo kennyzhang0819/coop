@@ -1,6 +1,8 @@
 extends RefCounted
 ## Loads the units of tools/models_hd from their bytes: art3d/units_hd/<name>.glb and its three pictures.
 
+const Skins := preload("res://view/skins3d.gd")
+const Lod := preload("res://view/lod3d.gd")
 const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 
 static var DIR := "res://art3d/units_hd/"
@@ -24,6 +26,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 		_models[name] = doc.generate_scene(state) if doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".glb"), "", state) == OK else null
 		if _models[name] != null:
 			_steps(_models[name])
+			Lod.under(_models[name])
 	if _models[name] == null:
 		return null
 	var node: Node3D = _models[name].duplicate()
@@ -59,9 +62,5 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 
 static func _map(file: String) -> ImageTexture:
 	if not _maps.has(file):
-		var i := Image.new()
-		if i.load_webp_from_buffer(FileAccess.get_file_as_bytes(DIR + file + ".webp")) != OK:
-			return null
-		i.generate_mipmaps(file.ends_with("_n"))
-		_maps[file] = ImageTexture.create_from_image(i)
+		_maps[file] = Skins.texture(DIR + file + ".webp", file.ends_with("_n"))
 	return _maps[file]
