@@ -52,8 +52,20 @@ func _init() -> void:
 
 ## The same map again, with nobody on it.
 func _fresh() -> void:
-	board.open(board.name_of)
-	w = board.world
+	w = board.World.new() # the land stays, which saves two seconds a scene
+	w.begin({"mission": board.name_of, "commanders": ["marshal", "gardener"], "seed": 1})
+	board.world = w
+	for id: int in board.units.by_id.keys():
+		board.units._drop(id)
+	for m: ShaderMaterial in board.fx.materials:
+		board.fogged.erase(m)
+	board.fx.free()
+	board.fx = board.Fx.new(board.ground, board.units, board.cam)
+	board.land.add_child(board.fx)
+	board.fogged.append_array(board.fx.materials)
+	for m: ShaderMaterial in board.fx.materials:
+		m.set_shader_parameter("land", Vector2(board.ground.size))
+		m.set_shader_parameter("void_col", board.Looks.ALL[board.name_of].void)
 	for u: RefCounted in w.units:
 		if u.owner == 3 or u.structure:
 			continue
@@ -69,6 +81,7 @@ func _fresh() -> void:
 
 func _run(seconds: float) -> void:
 	for i in roundi(seconds / DT):
+		board.fx.take(w)
 		w.step()
 		board.fx.take(w)
 		for part: float in [0.5, 1.0]:
@@ -81,7 +94,7 @@ func _take(name: String, dist: float, at: Vector2) -> void:
 	board.cam.look_at_place(at)
 	board.fx.show_all(w, 1.0, true, 0.0)
 	RenderingServer.render_loop_enabled = true
-	for i in 3:
+	for i in 2:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var path := "%s/%s.png" % [out, name]
@@ -102,7 +115,7 @@ func put(kind: String, owner: int, x: float, y: float) -> RefCounted:
 func duel(kinds: Array, foe := "brute", gap := 5.0, step := 2.4, owner := 0) -> void:
 	for i in kinds.size():
 		var x := (i % 6 - (mini(kinds.size(), 6) - 1) / 2.0) * step
-		var y := i / 6 * 7.5 - (3.5 if kinds.size() > 6 else 0.0)
+		var y := i / 6 * 9.5 - (4.0 if kinds.size() > 6 else 0.0)
 		var a := put(kinds[i], owner, x, y + gap / 2.0)
 		var b := put(foe, 2 - owner, x, y - gap / 2.0)
 		for u: RefCounted in [a, b]:
@@ -112,6 +125,7 @@ func duel(kinds: Array, foe := "brute", gap := 5.0, step := 2.4, owner := 0) -> 
 		b.buffs["stun"] = {"until": 1, "v": 0}
 		b.cds.fill(99.0)
 		a.tgt = b.id
+		a.cds.fill(0.0)
 		a.face = -PI / 2.0
 	board.cam.target = mid
 
@@ -124,40 +138,51 @@ func stage(list: Array, step := 4.5) -> void:
 # --- scenes ---
 
 func _shots_humans() -> Dictionary:
-	duel(["archer", "sapper", "raider", "marksman", "howitzer", "rover", "thunderer", "skyhawk", "bomber", "chopper", "cruiser", "howitzer_set"])
-	return {"at": [1.0, 1.25], "dist": 24.0}
+	duel(["archer", "sapper", "raider", "marksman", "howitzer", "rover", "thunderer", "skyhawk", "bomber", "chopper", "cruiser", "howitzer_set"], "shambler", 6.0, 3.6)
+	return {"at": [0.25, 0.4], "dist": 30.0}
 
 
 func _shots_beasts() -> Dictionary:
-	duel(["snapper", "toad", "quillback", "nurse", "locust", "bat", "blightwing", "moth", "croc_set", "sporeling", "whip_worm", "drill_nest"])
-	return {"at": [1.0, 1.25], "dist": 24.0}
+	duel(["snapper", "toad", "quillback", "nurse", "locust", "bat", "blightwing", "moth", "croc_set", "sporeling", "whip_worm", "drill_nest"], "shambler", 6.0, 3.6)
+	return {"at": [0.25, 0.4], "dist": 30.0}
 
 
 func _shots_plants() -> Dictionary:
-	duel(["bramble", "bulb", "glaive_fern", "sporecaller", "ironbark", "sun_reed", "elder_bloom", "kite_bloom", "storm_lotus", "pollen_mother", "canopy_ark", "snapvine"])
-	return {"at": [1.0, 1.25], "dist": 24.0}
+	duel(["bramble", "bulb", "glaive_fern", "sporecaller", "ironbark", "sun_reed", "elder_bloom", "kite_bloom", "storm_lotus", "pollen_mother", "canopy_ark", "snapvine"], "shambler", 6.0, 3.6)
+	return {"at": [0.25, 0.4], "dist": 30.0}
 
 
 func _shots_enemy() -> Dictionary:
 	duel(["slinger", "ghoul", "hulk", "warlord", "blight_spine", "blight_spore"], "rhino", 5.0, 2.8, 2)
-	return {"at": [1.0, 1.3], "dist": 20.0}
+	return {"at": [0.25, 0.4], "dist": 20.0}
 
 
 func _melee() -> Dictionary:
-	duel(["mechanic", "wolf", "rhino", "pack_alpha", "root_mole", "thornblade"], "brute", 2.1, 2.9)
+	duel(["mechanic", "wolf", "rhino", "pack_alpha", "root_mole", "thornblade"], "shambler", 1.5, 2.9)
 	for i in 4:
 		var k: String = ["nightthorn", "ore_beetle", "wolf", "thornblade"][i]
-		var a := put(k, 0, (i - 1.5) * 2.9, 6.0)
-		var b := put("brute" if i > 1 else "hulk", 2, (i - 1.5) * 2.9, 4.0)
+		var a := put(k, 0, (i - 1.5) * 2.9, 5.2)
+		var b := put("shambler", 2, (i - 1.5) * 2.9, 4.0)
+		a.cds.fill(0.0)
+		b.cds.fill(99.0)
 		a.hp = 9000.0
 		b.hp = 9000.0
 		b.hp_max = 9000.0
-	return {"at": [0.6, 0.7, 0.8], "dist": 17.0, "mid": mid + Vector2(0, 2)}
+	for u: RefCounted in w.units:
+		if u.team == 0 and not u.structure and not u.d.has("resource"):
+			var foe: RefCounted = null
+			for o: RefCounted in w.units: # the first tick has not sorted them yet
+				if o.team == 1 and (foe == null or o.pos.distance_to(u.pos) < foe.pos.distance_to(u.pos)):
+					foe = o
+			u.tgt = foe.id
+			u.face = (foe.pos - u.pos).angle()
+			u.pos = foe.pos + (u.pos - foe.pos).normalized() * (u.r + foe.r + 0.05)
+	return {"at": [0.25, 0.3, 0.4], "dist": 17.0, "mid": mid + Vector2(0, 2)}
 
 
 func _flames() -> Dictionary:
 	duel(["buggy", "flamer", "flamer", "croc_set", "blight_spine"], "brute", 3.4, 3.6)
-	return {"at": [0.4, 0.55], "dist": 18.0}
+	return {"at": [0.3, 0.45], "dist": 18.0}
 
 
 func _beams() -> Dictionary:
@@ -170,9 +195,9 @@ func _booms() -> Dictionary:
 	var i := 0
 	for tone: String in ["fire", "leaf", "cyan", "purple", "gold", "pink", "rot"]:
 		for s in 3:
-			board.fx.boom(board.fx.land_at(mid + Vector2((i - 3) * 4.6, (s - 1) * 4.6 + s * 0.8), 0.4), s, tone)
+			board.fx.boom(board.fx.land_at(mid + Vector2((i - 3) * 3.9, (s - 1) * 4.6 + s * 0.8), 0.4), s, tone)
 		i += 1
-	return {"at": [0.1, 0.25, 0.6], "dist": 32.0}
+	return {"at": [0.1, 0.25, 0.6], "dist": 36.0}
 
 
 func _deaths() -> Dictionary:
@@ -272,6 +297,17 @@ func _pods() -> Dictionary:
 	call_("p_gunships", Vector2(6, -2))
 	call_("p_moss", Vector2(5, 6), 1)
 	return {"at": [0.35, 0.5, 0.9], "dist": 32.0}
+
+
+## One effect from close by.
+func _close() -> Dictionary:
+	var m := put("howitzer", 0, -4, 0)
+	m.mirage = true
+	var c := put("howitzer", 0, 0, 0)
+	c.buffs["cloak"] = {"until": 9999, "v": 1}
+	c.energy = 200.0
+	put("howitzer", 0, 4, 0)
+	return {"at": [0.5], "dist": 15.0}
 
 
 func _states() -> Dictionary:
@@ -377,11 +413,12 @@ func _morph() -> Dictionary:
 
 
 func _battle() -> Dictionary:
+	var ours: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "ironbark", "skyhawk", "rhino", "dew_lens", "archer"]
+	var theirs: Array[String] = ["archer", "thornblade", "wolf", "quillback", "ironbark", "archer", "howitzer", "wolf", "rhino", "slinger", "dew_lens", "shambler"]
 	for side in 2:
 		var ids: Array = []
-		for i in 44:
-			var k: String = ["archer", "wolf", "thornblade", "quillback", "howitzer", "ironbark", "skyhawk", "rhino", "dew_lens", "bramble", "toad", "flamer"][(i * 5) % 12] if side == 0 else ["shambler", "slinger", "brute", "shambler", "hulk", "slinger", "ghoul", "warlord", "shambler", "runner"][(i * 3) % 10]
-			ids.append(w.spawn(k, side * 2 + (i % 2 if side == 0 else 0), w.near_free(mid + Vector2((i % 9 - 4) * 1.6, (1 if side == 0 else -1) * (5.0 + i / 9 * 1.6)))).id)
-		for owner in ([0, 1] if side == 0 else [2]):
-			w.command(owner, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
-	return {"at": [3.0, 5.0], "dist": 34.0}
+		for i in 60:
+			var at := mid + Vector2((-1 if side == 0 else 1) * (6.0 + i / 12 * 1.7), (i % 12 - 5.5) * 1.35)
+			ids.append(w.spawn((ours if side == 0 else theirs)[(i * 5) % 12], side * 2, w.near_free(at)).id)
+		w.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
+	return {"at": [1.5, 2.5, 4.0, 6.0], "dist": 34.0}

@@ -32,10 +32,10 @@ void vertex() {
 		float w = size.x;
 		vec3 v = mix(va, vb, VERTEX.x + 0.5) + side * VERTEX.y * 2.0 * w;
 		// room for the ends
-		v += d / len * VERTEX.x * 2.0 * (size.y > 0.0 ? 0.0 : w * 0.5);
+		v += d / len * VERTEX.x * 2.0 * (size.y > 0.0 ? 0.0 : (INSTANCE_CUSTOM.z > 10.5 && INSTANCE_CUSTOM.z < 11.5 ? w : w * 0.5));
 		v *= 1.0 - 0.3 / length(v);
 		VERTEX = v;
-		kind = vec4(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, len / w, len);
+		kind = vec4(INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w, len / w + (INSTANCE_CUSTOM.z > 10.5 && INSTANCE_CUSTOM.z < 11.5 ? 2.0 : 0.0), len);
 	}
 }
 
@@ -62,8 +62,8 @@ void fragment() {
 		c = mix(c, vec3(1.0, 0.97, 0.85), max(shaft * 0.7, tip));
 		a = max(shaft, tip) * 0.9;
 	} else if (shape == 2) { // tracer
-		float w = 0.55 * x;
-		add = (smoothstep(w, w * 0.4, abs(y)) + pow(max(0.0, 1.0 - abs(y)), 2.0) * 0.4 * x) * tint.a;
+		float w = 0.55 * x * smoothstep(0.0, 1.0, back);
+		add = (smoothstep(w, w * 0.4, abs(y)) + pow(max(0.0, 1.0 - abs(y)), 2.0) * 0.4 * x * smoothstep(0.0, 1.0, back)) * tint.a;
 		c = mix(c, vec3(1.0), smoothstep(w * 0.5, 0.0, abs(y)) * x);
 		a = add * 0.4;
 	} else if (shape == 3) { // shell: a dark slug in a hot sheath
@@ -138,7 +138,7 @@ void fragment() {
 		float k = smoothstep(0.0, 0.12, p) * smoothstep(1.0, 0.45, p);
 		float g = texture(grain, vec2(x * 0.7 + now * 0.9, y * 0.35 + seed)).r;
 		float w = (0.35 + 0.65 * k);
-		float s = abs(y) / w;
+		float s = length(vec2(max(0.0, 1.0 - back), y)) / w; // round at its foot
 		add = (smoothstep(1.0, 0.5, s) * (0.35 + 0.35 * g) + smoothstep(0.5, 0.25, s) * 0.6) * k * smoothstep(0.0, 0.3, x) * tint.a;
 		c = mix(c, vec3(1.0, 1.0, 0.92), smoothstep(0.5, 0.2, s));
 		a = smoothstep(0.5, 0.25, s) * k * 0.55 * smoothstep(0.0, 0.3, x);
@@ -157,7 +157,7 @@ void fragment() {
 	if (max(a, add) < 0.004) {
 		discard;
 	}
-	ALBEDO = c * add;
+	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = clamp(a, 0.0, 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

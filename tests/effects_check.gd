@@ -1,0 +1,275 @@
+extends SceneTree
+## godot --headless --path . -s tests/effects_check.gd [-- part=tables|kinds|battle]
+## Whatever the sim tells has a drawing or a reason for none, every weapon, ability, area and state draws without an error,
+## nothing piles up in a minute of battle, the view changes nothing in the sim, and what it costs.
+
+const Looks := preload("res://view/fx_looks.gd")
+const Pool := preload("res://view/fx_pool.gd")
+const Defs := preload("res://sim/defs.gd")
+const MID := Vector2(62, 58)
+var bad := 0
+var board: Node
+var w: RefCounted
+
+
+func ok(yes: bool, what: String) -> void:
+	print("ok    " if yes else "FAIL  ", what)
+	bad += 0 if yes else 1
+
+
+func _init() -> void:
+	var part := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("part="):
+			part = a.substr(5)
+	Defs.load_all()
+	if part in ["", "tables"]:
+		tables()
+	if part in ["", "kinds", "battle"]:
+		board = load("res://scenes/main3d.tscn").instantiate()
+		root.add_child(board)
+		await process_frame
+		board.set_process(false)
+		board.open("bell")
+		w = board.world
+		board.reveal = true
+		board.cam.look_at_place(MID)
+	if part in ["", "kinds"]:
+		kinds()
+	if part in ["", "battle"]:
+		await battle()
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)
+
+
+func found(pattern: String, group := 1) -> Dictionary:
+	var out := {}
+	var r := RegEx.create_from_string(pattern)
+	for d in ["res://sim/", "res://sim/missions/"]:
+		for f in DirAccess.get_files_at(d) if DirAccess.dir_exists_absolute(d) else PackedStringArray():
+			if f.ends_with(".gd"):
+				for m in r.search_all(FileAccess.get_file_as_string(d + f)):
+					out[m.get_string(group)] = true
+	return out
+
+
+func tables() -> void:
+	var Fx: GDScript = load("res://view/fx3d.gd")
+	var has := Fx.get_script_method_list().map(func(m: Dictionary) -> String: return m.name)
+	var gone: Array = []
+	var events := found('emit\\("(\\w+)"')
+	for e: String in events:
+		if not Looks.EVENTS_NONE.has(e) and not (e in Looks.EVENTS and "_on_" + e in has):
+			gone.append(e)
+	ok(gone.is_empty() and events.size() > 20, "each of %d events is drawn or has a reason not to be %s" % [events.size(), gone])
+
+	gone.clear()
+	var areas := found('_zone\\("(\\w+)"').merged(found('"k": "(\\w+)"'))
+	for z: String in areas:
+		if not Looks.ZONES.has(z) and not Looks.ZONES_ELSEWHERE.has(z):
+			gone.append(z)
+	ok(gone.is_empty() and areas.size() > 10, "each of %d kinds of area %s" % [areas.size(), gone])
+
+	gone.clear()
+	var states := found('add_buff\\(\\w+, "(\\w+)"').merged(found('buffs\\["(\\w+)"\\]')).merged(found('buff\\("(\\w+)"\\)'))
+	for s: String in states:
+		if not Looks.STATES.has(s) and not Looks.STATES_SPECIAL.has(s) and not Looks.STATES_NONE.has(s):
+			gone.append(s)
+	ok(gone.is_empty() and states.size() > 25, "each of %d states %s" % [states.size(), gone])
+
+	gone.clear()
+	var n := 0
+	for k: String in Defs.UNITS:
+		for g: Dictionary in Defs.UNITS[k].w:
+			n += 1
+			var l := Looks.read(g.fx)
+			if not l.how in ["p", "s", "m", "b", "l", "w", "d", "i", "x"] or (l.how in ["p", "s"] and not Looks.SHOTS.has(l.what)) or (l.boom >= 0 and not Looks.TONES.has(l.tone)):
+				gone.append(k + " " + g.fx)
+	ok(gone.is_empty(), "each of %d weapons %s" % [n, gone])
+	gone.clear()
+	var tones: Array = Looks.SHOTS.values().map(func(s: Array) -> String: return s[1]) + Looks.CASTS.values().map(func(s: Array) -> String: return s[1]) + Looks.RACE_TONE.values()
+	for s: Dictionary in Looks.STATES.values():
+		for v: Array in s.values():
+			tones.append(v[1])
+	ok(tones.all(func(t: String) -> bool: return Looks.TONES.has(t)), "every tone is one there is")
+	ok(Looks.CASTS.keys().all(func(a: String) -> bool: return Defs.ABILITIES.has(a)), "every cast is an ability")
+
+
+func tick(n: int) -> void:
+	for i in n:
+		board.fx.take(w)
+		w.step()
+		board.fx.take(w)
+		board.units.show_all(w, 0.5, true, 0.025)
+		board.fx.show_all(w, 0.5, true, 0.025)
+		board.units.show_all(w, 1.0, true, 0.025)
+		board.fx.show_all(w, 1.0, true, 0.025)
+
+
+func put(kind: String, owner: int, at: Vector2) -> RefCounted:
+	var u: RefCounted = w.spawn(kind, owner, MID + at)
+	u.hp_max = 5000.0
+	u.hp = 5000.0
+	u.energy = 200.0
+	return u
+
+
+func clear() -> void:
+	for u: RefCounted in w.units:
+		if not u.d.has("resource") and u.pos.distance_to(MID) < 30.0 and not u.d.get("hall", false):
+			w.kill(u, null)
+	tick(3)
+
+
+## Grows with whatever is drawn.
+func put_in() -> int:
+	return board.fx.puffs.at + board.fx.streaks.at + board.fx.marks.at + board.fx.streaks_now.at + board.fx.puffs_now.at
+
+
+func kinds() -> void:
+	w.sees.fill(255)
+	var quiet: Array = []
+	for k: String in Defs.UNITS: # every weapon at the first target it can hit
+		var d: Dictionary = Defs.UNITS[k]
+		for i in d.w.size():
+			var u := put(k, 0, Vector2(-1.5, 0))
+			var t := put("ghoul" if d.w[i].t == "a" else "brute", 2, Vector2(1.5, 0))
+			tick(1)
+			var was := put_in()
+			w.fire(u, i, t)
+			board.fx.take(w)
+			tick(8)
+			if put_in() == was:
+				quiet.append(k)
+			clear()
+	ok(quiet.is_empty(), "every weapon shows when it fires %s" % [quiet])
+
+	quiet.clear()
+	for k: String in Defs.UNITS:
+		for a: String in Defs.UNITS[k].abilities:
+			var ab: Dictionary = Defs.ABILITIES[a]
+			var u := put(k, 0, Vector2(-2, 0))
+			var t: RefCounted = null
+			if ab.get("aim", "point") != "point":
+				t = put("great_den" if ab.aim == "hall" else ("archer_range" if ab.aim == "own_building" or ab.get("only", "") == "structure" else "brute"), 0 if ab.aim in ["ally", "hall", "own_building"] else 2, Vector2(3, 0))
+			tick(1)
+			var was := put_in()
+			w.begin_cast(u, a, MID + Vector2(3, 0), t)
+			tick(12)
+			if put_in() == was:
+				quiet.append(a)
+			clear()
+	ok(quiet.is_empty(), "every ability shows when it is cast %s" % [quiet])
+	quiet.clear()
+	var u2 := put("archer", 0, Vector2.ZERO)
+	for s: String in Looks.STATES:
+		u2.buffs = {s: {"until": w.tick + 99, "v": 0.001}}
+		u2.extra = 50.0
+		board.units.show_all(w, 1.0, true, 0.1)
+		var was := put_in()
+		var shells := 0
+		for i in 12:
+			board.fx.show_all(w, 1.0, true, 0.1)
+			shells += board.fx.shells.at + board.fx.puffs_now.at + board.fx.marks_now.at
+		if put_in() == was and shells == 0:
+			quiet.append(s)
+	ok(quiet.is_empty(), "every state shows %s" % [quiet])
+	clear()
+	for p: String in Defs.POWERS:
+		w.players[0].c = w.players[0].c.duplicate(true)
+		w.players[0].c.powers.append(p)
+		w.players[0].power_at[p] = 0
+		w.sees.fill(255)
+		put("brute", 2, Vector2(2, 0))
+		var err: String = w.power(0, p, MID + (Vector2(-8, 9) if p == "p_field" else Vector2(0, 2)))
+		ok(err == "", "power %s %s" % [p, err])
+		tick(30)
+	clear()
+	var b: RefCounted = w.raise(0, "archer_range", MID)
+	tick(4)
+	ok(board.units.by_id[b.id].n.position.y < -0.5, "a building rises out of the ground")
+	var h := put("howitzer", 0, Vector2(8, 0))
+	tick(2)
+	var body: Node3D = board.units.by_id[h.id].n
+	w.begin_cast(h, "siege", h.pos, null)
+	tick(10)
+	ok(board.units.by_id[h.id].play.current_animation == "set", "the Howitzer unfolds")
+	tick(60)
+	ok(h.kind == "howitzer_set" and board.units.by_id[h.id].n == body, "and is the same body when it is done")
+	h.buffs["cloak"] = {"until": w.tick + 99, "v": 1}
+	tick(2)
+	ok(board.units.by_id[h.id].meshes[0].material_override != null, "one that is cloaked is seen through")
+	h.buffs.erase("cloak")
+	tick(2)
+	ok(board.units.by_id[h.id].meshes[0].material_override == null, "and solid again")
+
+
+func battle() -> void:
+	board.open("bell")
+	w = board.world
+	var twin: RefCounted = board.World.new() # the same game with nobody looking
+	twin.begin({"mission": "bell", "commanders": ["marshal", "gardener"], "seed": 1})
+	board.cam.look_at_place(MID)
+	var bare: Dictionary = board.fx.count()
+	var most := {}
+	var spent := 0
+	var told := 0
+	var again := 0
+	var worst := 0
+	var ticks := 60 * 20
+	for i in ticks:
+		if i % 40 == 0:
+			for g: RefCounted in [w, twin]:
+				fill(g)
+		w.step()
+		twin.step()
+		var t0 := Time.get_ticks_usec()
+		board.fx.take(w)
+		var took_in := Time.get_ticks_usec() - t0
+		var took := 0
+		board.units.show_all(w, 1.0, true, 0.05)
+		t0 = Time.get_ticks_usec()
+		board.fx.show_all(w, 1.0, true, 0.05)
+		took += Time.get_ticks_usec() - t0
+		spent += took
+		t0 = Time.get_ticks_usec()
+		board.fx.show_all(w, 1.0, true, 0.0) # another frame of the same tick, as there are at more than 20 a second
+		again += Time.get_ticks_usec() - t0
+		told += took_in
+		worst = maxi(worst, took)
+		for k: String in board.fx.count():
+			most[k] = maxi(most.get(k, 0), board.fx.count()[k])
+		if i % 100 == 0:
+			await process_frame
+	ok(w.print_of() == twin.print_of(), "the sim is the same whether it is drawn or not")
+	print("note  at most %s" % [most])
+	print("note  a tick's events took %.2f ms, its first frame %.2f, each other %.2f, at worst %.1f" % [told / 1000.0 / ticks, spent / 1000.0 / ticks, again / 1000.0 / ticks, worst / 1000.0])
+	for u: RefCounted in w.units:
+		if not u.structure and not u.d.has("resource"):
+			u.orders.clear()
+			u.mirage = false
+			w.kill(u, null)
+	for i in 100:
+		w.step()
+		board.fx.take(w)
+		board.units.show_all(w, 1.0, true, 0.05)
+		board.fx.show_all(w, 1.0, true, 0.05)
+	var now: Dictionary = board.fx.count()
+	ok(now == bare, "nothing is left of it %s" % [now])
+	for i in 700:
+		board.fx.show_all(w, 1.0, true, 0.05)
+	ok(not board.fx.puffs.visible and not board.fx.chips.visible and not board.fx.streaks.visible and not board.fx.marks.visible, "and no pool draws anything")
+	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Light3D or not n.visible), "and no light burns")
+
+
+## A hundred on each side, whatever has fallen made good.
+func fill(g: RefCounted) -> void:
+	var kinds_: Array[String] = ["archer", "wolf", "thornblade", "quillback", "howitzer", "ironbark", "rhino", "bramble", "bat", "flamer", "slinger", "dew_lens"]
+	for side in 2:
+		var ids: Array = []
+		for u: RefCounted in g.units:
+			if u.owner == side * 2 and not u.structure and not u.d.has("worker"):
+				ids.append(u.id)
+		for i in range(ids.size(), 100):
+			ids.append(g.spawn(kinds_[i % 12], side * 2, g.near_free(MID + Vector2((side * 2 - 1) * (10.0 + i / 14 % 4 * 1.5), (i % 14 - 6.5) * 1.3))).id)
+		g.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": MID}})

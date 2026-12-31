@@ -2,12 +2,17 @@ extends "res://view/fx_pool.gd"
 ## Health, shield, energy and progress over units and buildings, in whole pixels, all in one draw call.
 ## Shown over whoever is hurt, over all in `selected`, and over everybody while `all` is set (Alt).
 
+const Unit := preload("res://sim/unit.gd")
 const MANY := 768
 const PER := 30.0 # health a part of the bar stands for
 
 var all := false ## while Alt is held
 var hurt := true ## the wounded always show theirs
 var selected := {} ## ids of who is selected -> true
+var _shown: Array[Unit] = []
+var _tick := -1
+var _all := false
+var _chosen := 0
 
 
 func _init() -> void:
@@ -18,16 +23,19 @@ func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
 	start()
 	var high: float = cam.get_viewport().get_visible_rect().size.y if cam.is_inside_tree() else 900.0
 	var metre: float = high / (2.0 * tan(deg_to_rad(cam.fov / 2.0)) * cam.dist) # pixels
-	var line := clampf(roundf(high / 260.0), 3.0, 7.0)
-	for u: RefCounted in world.units:
-		if u.d.has("resource") or u.d.has("ghost") or not units.by_id.has(u.id) or u.hp <= 0.0:
+	var line := clampf(roundf(high / 210.0), 3.0, 8.0)
+	var by_id: Dictionary = units.by_id
+	if world.tick != _tick or all != _all or selected.size() != _chosen:
+		_tick = world.tick
+		_all = all
+		_chosen = selected.size()
+		_sort_out(world, by_id, cam)
+	for u: Unit in _shown:
+		if not by_id.has(u.id):
 			continue
 		var mine: bool = u.team == 0
 		var chosen: bool = all or selected.has(u.id)
 		var rising: bool = u.structure and u.built < 1.0
-		if not chosen and not rising and not (hurt and (u.hp < u.hp_max - 0.5 or u.shield < u.shield_max - 0.5 or u.extra > 0.0)):
-			continue
-		var n: Node3D = units.by_id[u.id].n
 		var wide := clampf(roundf(u.r * 1.9 * metre), 24.0, 190.0)
 		var part: float = clampf(u.hp / u.hp_max, 0.0, 1.0)
 		var tint := Color(0.3, 0.9, 0.25) if part > 0.6 else (Color(0.98, 0.8, 0.15) if part > 0.3 else Color(0.98, 0.22, 0.12))
@@ -47,8 +55,21 @@ func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
 			going = clampf(float(world.tick - u.channel.from) / (u.channel.end - u.channel.from), 0.0, 1.0)
 		elif mine and u.dies != 0 and u.dies > u.born:
 			going = clampf(float(u.dies - world.tick) / (u.dies - u.born), 0.0, 1.0)
-		var y: float = n.position.y + units.tall(u) + 0.3
+		var at: Vector3 = units.top_of(u, 0.3, cam)
 		if rising:
-			y = maxf(y, units.ground.height_at(u.pos) + 1.0)
-		put(Transform3D(Vector3(wide, line, 0), Vector3.ZERO, Vector3.ZERO, Vector3(n.position.x, y, n.position.z)), Color(part, shield, energy, going), tint)
+			at.y = maxf(at.y, units.ground.height_at(u.pos) + 1.0)
+		put(Transform3D(Vector3(wide, line, 0), Vector3.ZERO, Vector3.ZERO, at), Color(part, shield, energy, going), tint)
 	show_now(0.0)
+
+
+## Once a tick, or when what is asked for changes: who has a bar.
+func _sort_out(world: RefCounted, by_id: Dictionary, cam: Camera3D) -> void:
+	_shown.clear()
+	var middle: Vector2 = cam.target
+	var far: float = cam.dist * 1.25 + 12.0
+	far *= far
+	for u: Unit in world.units:
+		if u.hp <= 0.0 or not (all or (hurt and (u.hp < u.hp_max - 0.5 or u.shield < u.shield_max - 0.5 or u.extra > 0.0)) or (u.structure and u.built < 1.0) or selected.has(u.id)):
+			continue
+		if by_id.has(u.id) and not by_id[u.id].gone and u.pos.distance_squared_to(middle) < far:
+			_shown.append(u)

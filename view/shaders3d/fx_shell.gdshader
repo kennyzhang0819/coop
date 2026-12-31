@@ -28,7 +28,7 @@ void fragment() {
 		vec2 f = abs(fract(h) - 0.5);
 		float net = smoothstep(0.42, 0.48, max(f.x, f.y));
 		float glint = smoothstep(0.12, 0.0, abs(fract(way.y * 0.4 + way.x * 0.3 - now * 0.35) - 0.5));
-		add = (rim * 0.95 + net * 0.16 + 0.05 + glint * 0.16) * tint.a;
+		add = (rim * 0.7 + net * 0.1 + 0.02 + glint * 0.1) * tint.a;
 		a = add * 0.25;
 	} else if (shape == 1) { // struck: it flares and goes
 		float k = 1.0 - kind.x;
@@ -52,7 +52,7 @@ void fragment() {
 		a = 0.85 * tint.a;
 		add = a;
 	}
-	ALBEDO = c * add;
+	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = clamp(a, 0.0, 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

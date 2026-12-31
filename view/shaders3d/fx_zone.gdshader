@@ -164,10 +164,10 @@ void fragment() {
 	if (shape == 14 || shape == 5) {
 		dark = 0.0;
 	}
-	vec3 c = body * add;
+	vec3 c = pow(body, vec3(2.2)) * add; // colours are written as seen
 	c *= 1.0 - dark * 0.6;
-	a = max(a, dark * 0.45);
-	c = mix(c, edge, rim * edge_a);
+	a = max(a, dark * 0.5);
+	c = mix(c, pow(edge, vec3(2.2)), rim * edge_a);
 	a = mix(a, 1.0, rim * edge_a);
 	ALBEDO = c * alive;
 	ALPHA = clamp(a * alive, 0.0, 1.0);

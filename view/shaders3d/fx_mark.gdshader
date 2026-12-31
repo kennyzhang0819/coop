@@ -42,9 +42,10 @@ void fragment() {
 	float a = 0.0, add = 0.0;
 	if (shape == 0) { // scorched earth
 		float n = texture(grain, q * 0.35 + seed * 7.0).r;
+		float fine = texture(grain, q * r * 0.4 + seed * 3.0).r;
 		float e = 1.0 - d + (n - 0.5) * 0.8;
 		a = smoothstep(0.1, 0.75, e) * smoothstep(1.0, 0.8, d) * tint.a * smoothstep(1.0, 0.55, p);
-		vec3 ember = vec3(1.0, 0.42, 0.1) * smoothstep(0.55, 0.75, n) * smoothstep(0.22, 0.0, p);
+		vec3 ember = vec3(0.95, 0.36, 0.08) * smoothstep(0.6, 0.68, fine) * smoothstep(1.0, 0.4, d) * 0.8 * smoothstep(1.4 / max(tint.a * 7.0, 1.0), 0.0, p);
 		c = c + ember;
 		add = a;
 	} else if (shape == 1) { // puddle
@@ -55,12 +56,13 @@ void fragment() {
 		c = mix(c, c * 1.5 + 0.12, smoothstep(0.62, 0.72, texture(grain, q * 0.5 + seed + vec2(p, 0.0)).r));
 		add = a;
 	} else if (shape == 2) { // shock ring
-		float w = 0.3 * (1.0 - p) + 0.02;
+		float w = min(0.3 * (1.0 - p) + 0.01, 0.45 / r);
 		float e = (d - (1.0 - w)) / w;
-		float s = smoothstep(0.0, 0.75, e) * smoothstep(1.0, 0.9, e);
-		add = s * (1.0 - p) * tint.a;
-		c = mix(c, vec3(1.0), smoothstep(0.5, 0.9, e) * 0.4 * (1.0 - p));
-		a = add * 0.45;
+		float torn = 0.55 + 0.9 * (texture(grain, vec2(an * 0.9 + seed, seed + p * 0.3)).r - 0.3);
+		float s = smoothstep(0.0, 0.8, e) * smoothstep(1.0, 0.85, e) * clamp(torn, 0.0, 1.0);
+		add = s * (1.0 - p) * (1.0 - p) * tint.a;
+		c = mix(c, vec3(1.0), smoothstep(0.6, 0.9, e) * 0.35 * (1.0 - p));
+		a = add * 0.4;
 	} else if (shape == 3) { // a cut: an arc drawn from one side to the other
 		float sweep = mix(-1.5, 1.7, 1.0 - pow(1.0 - p, 2.5));
 		float back = sweep - an; // radians behind the edge
@@ -94,10 +96,10 @@ void fragment() {
 		a = smoothstep(0.1, 0.05, s) * tint.a * smoothstep(0.0, 0.1, p);
 		add = a;
 	} else if (shape == 7) { // roots or slime round the feet; p goes round
-		float n = texture(grain, vec2(an * 0.8, d * 0.4) + seed).r;
-		float e = 0.3 - abs(d - 0.68) + (n - 0.5) * 0.55;
-		a = smoothstep(0.0, 0.05, e) * tint.a;
-		c = mix(c * 0.35, c, smoothstep(0.04, 0.2, e));
+		float n = texture(grain, q * 0.55 + seed).r;
+		float e = 0.25 - abs(d - 0.66) + (n - 0.5) * 1.1;
+		a = smoothstep(0.0, 0.05, e) * tint.a * 0.9;
+		c = mix(c * 0.3, c * 0.8, smoothstep(0.04, 0.3, e));
 		add = a;
 	} else if (shape == 8) { // running dashes at the feet, for the hasty
 		float k = fract(an * 3.0 / 6.2832 + p * 3.0);
@@ -114,9 +116,9 @@ void fragment() {
 		a = max(rim * (0.35 + 0.65 * corner), net * 0.12) * tint.a + 0.12 * tint.a;
 		add = a;
 	} else if (shape == 10) { // cracked open
-		float n = texture(grain, vec2(an * 1.6 + seed, seed)).r;
-		float s = abs(fract(an * 7.0 / 6.2832 + (n - 0.5) * 0.9 + d * 0.12) - 0.5);
-		float w = 0.13 * (1.0 - d) + 0.004;
+		float n = texture(grain, q * 0.35 + seed).r;
+		float s = abs(fract(an * 7.0 / 6.2832 + (n - 0.5) * 1.3) - 0.5);
+		float w = 0.16 * pow(max(0.0, 1.0 - d), 1.3) + 0.006;
 		a = smoothstep(w, w * 0.5, s) * smoothstep(1.0, 0.85, d + (n - 0.5) * 0.5) * tint.a * smoothstep(1.0, 0.6, p);
 		c = mix(c, vec3(1.0, 0.45, 0.12), smoothstep(w * 0.5, 0.0, s) * smoothstep(0.25, 0.0, p));
 		add = a;
@@ -124,7 +126,7 @@ void fragment() {
 	if (max(a, add) < 0.004) {
 		discard;
 	}
-	ALBEDO = c * add;
+	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = a;
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

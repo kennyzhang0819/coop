@@ -31,11 +31,11 @@ void vertex() {
 		vec3 mid = (VIEW_MATRIX * vec4(at, 1.0)).xyz;
 		mid *= 1.0 - (0.15 + s * 0.45) / length(mid); // clear of the ground it lies on
 		vec2 q = VERTEX.xy * 2.0;
-		if (shape == 4) { // along its way
+		if (shape == 4 || shape == 6) { // along its way
 			vec2 d = (VIEW_MATRIX * vec4(v, 0.0)).xy;
 			float len = length(d);
 			d = len > 0.001 ? d / len : vec2(1.0, 0.0);
-			q = d * q.x * s * (1.0 + len * more.z) + vec2(-d.y, d.x) * q.y * s;
+			q = d * q.x * s * (1.0 + len * (shape == 6 ? 0.16 : more.z)) + vec2(-d.y, d.x) * q.y * s;
 		} else {
 			float a = seed * 6.283 + more.x * age;
 			if (shape == 5 || shape == 8) {
@@ -50,10 +50,10 @@ void vertex() {
 	}
 }
 
-float star(vec2 q, float n, float deep) {
+float star(vec2 q, float n, float deep, float sharp) {
 	float a = atan(q.x, q.y);
 	float f = abs(fract(a * n / 6.2832 + 0.5) - 0.5) * 2.0;
-	return length(q) / mix(1.0, deep, f);
+	return length(q) / mix(deep, 1.0, pow(1.0 - f, sharp));
 }
 
 void fragment() {
@@ -72,12 +72,11 @@ void fragment() {
 		float e = 1.15 - d * 1.15 + (n - 0.5) * 1.5 - p * p * 1.5;
 		a = smoothstep(0.0, 0.1, e) * smoothstep(1.0, 0.85, d);
 		float hot = clamp(e * 1.1 - p * 0.75, 0.0, 1.0);
-		c = mix(vec3(0.075, 0.06, 0.06), tint.rgb * 0.75, smoothstep(0.0, 0.22, hot + 0.2 * (1.0 - p)));
+		c = mix(vec3(0.25, 0.2, 0.18), tint.rgb * 0.8, smoothstep(0.0, 0.22, hot + 0.2 * (1.0 - p)));
 		c = mix(c, tint.rgb * 1.15 + 0.12, smoothstep(0.2, 0.45, hot));
 		c = mix(c, vec3(1.0, 0.96, 0.8), smoothstep(0.5, 0.8, hot));
+		a *= tint.a * mix(0.4, 1.0, smoothstep(0.0, 0.25, hot)); // soot is thin
 		add = a;
-		a *= tint.a;
-		add *= tint.a;
 	} else if (shape == 2) { // smoke, light from the upper left
 		float n = texture(grain, UV * 0.5 + vec2(seed * 5.0, seed * 11.0 - p * 0.12)).r;
 		float e = 1.0 - d + (n - 0.5) * 0.95 - p * 0.75;
@@ -85,7 +84,7 @@ void fragment() {
 		c *= 0.7 + 0.55 * clamp(dot(q, vec2(-0.45, 0.6)) + (n - 0.5) * 1.2 + 0.3, 0.0, 1.0);
 		add = a;
 	} else if (shape == 3) { // flash
-		float s = star(q, 5.0 + floor(seed * 3.0), 0.28);
+		float s = star(q, 5.0 + floor(seed * 4.0), 0.36, 3.5);
 		float k = 1.0 - p;
 		a = smoothstep(1.0, 0.86, s / max(k, 0.05)) * tint.a;
 		c = mix(c, vec3(1.0, 0.98, 0.9), smoothstep(0.75, 0.35, s / max(k, 0.05)));
@@ -105,12 +104,12 @@ void fragment() {
 	} else if (shape == 6) { // drop
 		float s = 1.0 - smoothstep(0.6, 1.0, p);
 		a = smoothstep(s, s - 0.14, d) * tint.a;
-		c = mix(c * 0.35, c, smoothstep(s, s - 0.4, d));
-		c = mix(c, vec3(1.0), smoothstep(0.32, 0.18, length(q - vec2(-0.25, 0.3))) * 0.8);
+		c = mix(c * 0.5, c, smoothstep(s, s - 0.5, d));
+		c = mix(c, vec3(1.0), smoothstep(0.3, 0.1, length(q - vec2(0.25, 0.3))) * 0.45);
 		add = a;
 	} else if (shape == 7) { // ring
-		float w = 0.22 * (1.0 - p) + 0.02;
-		add = smoothstep(w, w * 0.3, abs(d - 1.0 + w)) * (1.0 - p) * tint.a;
+		float w = 0.13 * (1.0 - p) + 0.015;
+		add = smoothstep(w, w * 0.3, abs(d - 1.0 + w)) * (1.0 - p) * 0.8 * tint.a;
 		c = mix(c, vec3(1.0), 0.35);
 		a = add * 0.3;
 	} else if (shape == 8) { // splinter
@@ -124,7 +123,7 @@ void fragment() {
 		c = mix(vec3(0.03, 0.09, 0.03), mix(c, vec3(1.0), 0.25), smoothstep(0.85, 0.7, s));
 		add = a;
 	} else if (shape == 10) { // star of the dazed
-		float s = star(q, 5.0, 0.45);
+		float s = star(q, 5.0, 0.45, 1.0);
 		a = smoothstep(1.0, 0.92, s) * tint.a;
 		c = mix(vec3(0.12, 0.07, 0.0), c, smoothstep(0.86, 0.74, s));
 		add = a;
@@ -158,7 +157,7 @@ void fragment() {
 		discard;
 	}
 	// what lights up without covering: its colour counts in full, what lies behind stays
-	ALBEDO = c * add;
+	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = a;
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

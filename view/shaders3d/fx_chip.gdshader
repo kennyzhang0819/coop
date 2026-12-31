@@ -36,7 +36,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	ALBEDO = pow(COLOR.rgb, vec3(2.2));
 	ROUGHNESS = 0.9;
 	EMISSION = vec3(1.0, 0.4, 0.1) * hot * 0.8;
 }

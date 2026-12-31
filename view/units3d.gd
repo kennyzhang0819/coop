@@ -112,6 +112,12 @@ func tall(u: RefCounted) -> float:
 	return float(f.height) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
 
 
+## A place over its head. A picture leans back with the camera, so what is over it does too.
+func top_of(u: RefCounted, over: float, cam: Camera3D) -> Vector3:
+	var o: Dictionary = by_id[u.id]
+	return o.n.position + (cam.basis.y if o.sprite != null else Vector3.UP) * (tall(u) + over)
+
+
 ## Where the shots of a unit leave, or INF if its model does not say.
 func tip_of(id: int) -> Vector3:
 	var o: Variant = by_id.get(id)
@@ -121,7 +127,7 @@ func tip_of(id: int) -> Vector3:
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "meshes": [], "bones": null, "tip": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:

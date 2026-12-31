@@ -55,7 +55,13 @@ func _hand() -> void:
 
 
 func _picture(world: RefCounted, map: PackedByteArray) -> Image:
-	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_L8, map) # 0 or 1 of 255
+	var b := PackedByteArray()
+	b.resize(map.size())
+	var i := map.find(1)
+	while i >= 0:
+		b[i] = 255
+		i = map.find(1, i + 1)
+	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_L8, b)
 
 
 ## Patches where there is moss now or was a moment ago, and where its edge reaches.

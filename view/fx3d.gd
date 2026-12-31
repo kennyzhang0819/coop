@@ -14,6 +14,7 @@ const LIGHTS := 8
 const FALLS := 48
 const BUSY := 40 # weapons fired in a tick from which on each shows less
 const POD := 0.42 # seconds a pod falls
+const BIG := 1.3 # shots are bigger than life, or they are lost at the game's distance
 const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel"}
 
 var shake := true ## for the settings
@@ -51,6 +52,8 @@ var _lights: Array[OmniLight3D] = []
 var _lit: Array = [] # per light {born, life, power}
 var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
+var _tick := -1
+var _taken := 0
 
 
 func _init(g: Ground, u: Units, c: Camera3D) -> void:
@@ -155,7 +158,7 @@ static func _gem() -> Mesh:
 
 
 static func _lump() -> Mesh:
-	return _faces([Vector3(0.05, 0.42, 0), Vector3(0, -0.4, 0.06)], [Vector3(0.5, 0.12, 0.1), Vector3(0.08, -0.1, 0.5), Vector3(-0.5, 0.05, 0.16), Vector3(-0.1, 0.1, -0.5)])
+	return _faces([Vector3(0.12, 0.26, -0.05), Vector3(-0.1, -0.24, 0.06)], [Vector3(0.42, 0.14, 0.2), Vector3(0.18, -0.12, 0.42), Vector3(-0.36, 0.08, 0.34), Vector3(-0.42, -0.05, -0.2), Vector3(0.05, 0.1, -0.44), Vector3(0.38, -0.1, -0.24)])
 
 
 ## Two points and a ring between them, in flat faces.
@@ -282,13 +285,19 @@ static func race_of(u: RefCounted) -> String:
 
 # --- what happened in a tick ---
 
+## Before a step as well as after it: what a command does at once is told between two ticks, and a step forgets it.
 func take(w: RefCounted) -> void:
 	world = w
-	var many := 0
-	for e: Dictionary in w.events:
-		many += int(e.e == "fire")
-	rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0)
-	for e: Dictionary in w.events:
+	if w.tick != _tick:
+		_tick = w.tick
+		_taken = 0
+		var many := 0
+		for e: Dictionary in w.events:
+			many += int(e.e == "fire")
+		rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0)
+	while _taken < w.events.size():
+		var e: Dictionary = w.events[_taken]
+		_taken += 1
 		if e.e in Looks.EVENTS:
 			call("_on_" + e.e, e)
 	_follow_shots()
@@ -365,7 +374,7 @@ func _cut(u: RefCounted, t: RefCounted, what: String, b: Vector3, rot: bool) -> 
 		at.y = b.y
 	if what.begins_with("cut_beasts"):
 		var big := name in ["gore", "jaws_big"]
-		mark(Looks.CLAWS, at, r * 0.9, r * 1.15, 0.24 if big else 0.18, Color(1.0, 0.82, 0.6) if not big else Color(1.0, 0.7, 0.4), gap.angle() + _rng.randf_range(-0.4, 0.4), true)
+		mark(Looks.CLAWS, at, r * (0.65 if big else 0.9), r * (0.85 if big else 1.15), 0.24 if big else 0.18, Color(1.0, 0.82, 0.6) if not big else Color(1.0, 0.7, 0.4), gap.angle() + _rng.randf_range(-0.4, 0.4), true)
 		if big:
 			mark(Looks.SHOCK, land_at(Vector2(b.x, b.z), 0.0), 0.4, 1.7, 0.3, Color(0.95, 0.8, 0.55, 0.8))
 			_dust(b - Vector3(0, b.y - ground.height_at(Vector2(b.x, b.z)), 0), 4, 0.5)
@@ -419,7 +428,7 @@ func _line(u: RefCounted, a: Vector3, b: Vector3, what: String, w: Dictionary) -
 			for i in n:
 				var p := Vector2(u.pos.x + way.x * (0.6 + i * 0.75), u.pos.y + way.z * (0.6 + i * 0.75))
 				var g := land_at(p)
-				streak(Looks.SPINE, g - Vector3(0, 0.3, 0), g + Vector3(way.x * 0.35, 1.3, way.z * 0.35), 0.24, 0.42, Looks.tone("bone"), 0.0, i * 0.03)
+				streak(Looks.SPINE, g - Vector3(0, 0.3, 0), g + Vector3(way.x * 0.45, _rng.randf_range(0.7, 1.15), way.z * 0.45), 0.2, 0.42, Looks.tone("bone"), 0.0, i * 0.03)
 				puff(Looks.SMOKE, g, spread(0.8, 1.0), 0.25, 0.6, 0.45, Color(0.5, 0.4, 0.28, 0.6), 0, 2, 0, 0, i * 0.03)
 		"tongue":
 			streak(Looks.TONGUE, a, b, 0.34, 0.4, Color(0.62, 0.2, 0.7) if race_of(u) == "blight" else Color(0.9, 0.32, 0.4))
@@ -503,7 +512,7 @@ func _show_shots(part: float) -> void:
 			way = (way + Vector3(0, (1.0 - 2.0 * k) * 4.0 * hop / maxf(gone + left, 0.5), 0)).normalized()
 		var look: Array = o.look
 		var long := minf(look[3], maxf(at.distance_to(o.from), look[2] * 2.0))
-		streak_now(look[0], at - way * long, at + way * look[2], look[2], o.tone, 0.3, absf(sin(o.from.x * 7.0)))
+		streak_now(look[0], at - way * long * BIG, at + way * look[2] * BIG, look[2] * BIG, o.tone, 0.3, absf(sin(o.from.x * 7.0)))
 		if look[6] != "" and now >= o.next:
 			o.next = now + 0.045 / rich
 			match look[6]:
@@ -587,10 +596,10 @@ func burst(at: Vector3, r: float, tone: String, wait := 0.0) -> void:
 	var tint := Looks.tone(tone)
 	var n := sqrt(r)
 	puff(Looks.FLASH, at, Vector3.ZERO, r * 0.85, r * 1.05, 0.11 + r * 0.02, tint, 0, 1, 0, 0, wait)
-	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.7, r * 1.9, 0.25 + r * 0.05, tint * Color(1, 1, 1, 0.55), 0, 1, 0, 0, wait)
+	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.4, r * 1.6, 0.22 + r * 0.04, tint * Color(1, 1, 1, 0.5), 0, 1, 0, 0, wait)
 	light(at, tint, 2.0 + r * 1.6, r * 3.2, 0.22 + r * 0.08, wait)
-	if low:
-		mark(Looks.SHOCK, g, r * 0.35, r * 1.25, 0.26 + r * 0.06, tint.lerp(Color(1, 0.92, 0.8), 0.4), 0, false, wait)
+	if low and r > 0.9:
+		mark(Looks.SHOCK, g, r * 0.35, r * 1.2, 0.24 + r * 0.05, tint.lerp(Color(1, 0.92, 0.8), 0.4), 0, false, wait)
 	match tone:
 		"fire":
 			for i in some(6 * n):
@@ -614,13 +623,13 @@ func burst(at: Vector3, r: float, tone: String, wait := 0.0) -> void:
 		"gold", "pink":
 			for i in some(9 * n):
 				puff(Looks.PETAL, at, spread(3.0 * n, 3.0 * n) + Vector3(0, 0.8, 0), 0.26, 0.16, _rng.randf_range(0.6, 1.0), tint.lerp(Color.WHITE, luck() * 0.35), 3.0, 2.0, 5.0, 0, wait)
-			puff(Looks.HOOP, at, Vector3.ZERO, r * 0.3, r * 1.1, 0.35, tint, 0, 1, 0, 0, wait)
 			if low:
 				mark(Looks.SCORCH, g, r * 0.7, r * 0.7, 3.5, Color(0.12, 0.07, 0.03, 0.55), luck() * TAU, false, wait)
 		_:
 			for i in some(8 * n):
 				puff(Looks.SPARK, at, spread(5.0 * n, 4.0 * n), 0.07, 0.04, _rng.randf_range(0.3, 0.55), tint, 2.0, 2.0, 0, 0.4, wait)
-			puff(Looks.HOOP, at, Vector3.ZERO, r * 0.3, r * 1.15, 0.32, tint, 0, 1, 0, 0, wait)
+			if not low:
+				puff(Looks.HOOP, at, Vector3.ZERO, r * 0.3, r * 1.15, 0.32, tint, 0, 1, 0, 0, wait)
 			for i in some(3):
 				streak(Looks.BOLT, at, at + spread(r * 1.1, r * 0.6), 0.35, 0.24, tint, 0.0, wait + i * 0.05)
 
@@ -673,15 +682,15 @@ func _on_die(e: Dictionary) -> void:
 				_dust(g, 5, 0.55)
 		"beasts", "blight":
 			var tint := Color(0.62, 0.1, 0.06) if d.race == "beasts" else Color(0.45, 0.13, 0.55)
-			for i in some(7 + r * 7):
-				puff(Looks.DROP, at, spread(3.0, 3.4) + Vector3(0, 1.4, 0), _rng.randf_range(0.1, 0.2) + r * 0.05, 0.05, _rng.randf_range(0.45, 0.7), tint, 11.0, 0.7)
+			for i in some(10 + r * 9):
+				puff(Looks.DROP, at + spread(r * 0.6, 0.2), spread(4.0, 3.8) + Vector3(0, 1.6, 0), _rng.randf_range(0.06, 0.13) + r * 0.03, 0.04, _rng.randf_range(0.45, 0.7), tint, 11.0, 0.7)
 			_debris(at, g.y, some(3 + r * 4), 2.8, Color(0.8, 0.72, 0.55) if d.race == "beasts" else Color(0.42, 0.32, 0.45), 0.08 + r * 0.05, 0.0, 0.0, 2.2)
 			mark(Looks.PUDDLE, g, r * 0.5, r * 1.5 + 0.25, 6.0, Color(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6, 0.85), luck() * TAU)
 			if d.race == "blight":
 				puff(Looks.SMOKE, at, Vector3(0, 1.4, 0), r * 0.7, r * 1.6, 0.9, Color(0.36, 0.18, 0.44, 0.6), -0.6, 2)
 		"plants":
 			puff(Looks.GLOW, at, Vector3(0, 1.2, 0), r * 1.6, r * 2.4, 0.5, Looks.tone("cyan") * Color(1, 1, 1, 0.7))
-			puff(Looks.HOOP, at, Vector3.ZERO, r * 0.4, r * 1.7, 0.35, Looks.tone("cyan"))
+			puff(Looks.HOOP, at, Vector3.ZERO, r * 0.4, r * 1.6, 0.3, Looks.tone("cyan") * Color(1, 1, 1, 0.55))
 			for i in some(9 + r * 8):
 				var leaf := luck() < 0.55
 				puff(Looks.PETAL, at, spread(2.4, 3.2) + Vector3(0, 0.8, 0), _rng.randf_range(0.16, 0.26), 0.14, _rng.randf_range(0.8, 1.4), Color(0.35, 0.66, 0.2) if leaf else Looks.tone("pink"), 2.2, 2.0, _rng.randf_range(3, 7))
@@ -695,9 +704,9 @@ func _collapse(g: Vector3, r: float, race: String) -> void:
 	for i in 4 if r > 1.2 else 2:
 		var at := g + spread(r * 0.75, r * 0.8) + Vector3(0, 0.4, 0)
 		burst(at, r * 0.5, tone, i * 0.17)
-		_debris(at, g.y, 6, 4.0, stuff, 0.2 + r * 0.05, 0.4 if race == "humans" else 0.0, i * 0.17, 1.5)
+		_debris(at, g.y, 6, 4.0, stuff, 0.16 + r * 0.04, 0.4 if race == "humans" else 0.0, i * 0.17, 1.5)
 	burst(g + Vector3(0, 0.8, 0), r * 1.15, tone, 0.75)
-	_debris(g + Vector3(0, 1.0, 0), g.y, 18, 4.5, stuff, 0.26 + r * 0.06, 0.4 if race == "humans" else 0.0, 0.75, 1.5)
+	_debris(g + Vector3(0, 1.0, 0), g.y, 18, 4.5, stuff, 0.2 + r * 0.05, 0.4 if race == "humans" else 0.0, 0.75, 1.5)
 	_dust(g, 14, r * 0.95, 0.72)
 	mark(Looks.CRACKS, g, r * 1.3, r * 1.5, 9.0, Color(0.05, 0.035, 0.03, 0.85), luck() * TAU, false, 0.7)
 	jolt(g, 0.18 + r * 0.06, 0.75)
@@ -767,7 +776,10 @@ func _on_nuke(e: Dictionary) -> void:
 		var a := TAU * i / 26.0
 		var d := Vector3(cos(a), 0, sin(a))
 		puff(Looks.FIRE, g + d * r * 0.15 + Vector3(0, 0.5, 0), d * r * 2.0, 0.8, 1.9, _rng.randf_range(0.8, 1.2), Looks.tone("fire"), -0.4, 2.6, _rng.randf_range(-1, 1))
-		puff(Looks.SMOKE, g + d * r * 0.35 + Vector3(0, 0.3, 0), d * r * 1.3, 0.8, 1.8, _rng.randf_range(1.6, 2.4), Color(0.42, 0.33, 0.26, 0.7), -0.2, 2.2, 0.3, 0, 0.25)
+		puff(Looks.SMOKE, g + d * r * 0.35 + Vector3(0, 0.3, 0), d * r * 1.3, 0.8, 1.8, _rng.randf_range(1.6, 2.4), Color(0.6, 0.5, 0.4, 0.75), -0.2, 2.2, 0.3, 0, 0.25)
+	for i in 14:
+		var o := spread(r * 0.45, 0.6)
+		puff(Looks.FIRE, g + o * 0.4 + Vector3(0, 0.5, 0), o * 1.2, 1.0, 2.4, _rng.randf_range(0.9, 1.5), Looks.tone("fire"), -0.5, 2.0, _rng.randf_range(-1, 1))
 	for i in 16: # the stem and the cap
 		puff(Looks.FIRE, g + spread(0.7, 0.8), Vector3(0, 3.0 + i * 0.55, 0) + spread(0.5, 0), 0.9, 1.6, 1.0 + i * 0.06, Looks.tone("fire"), 0, 0.9, 0.8)
 		var a := TAU * i / 16.0
@@ -844,9 +856,9 @@ func _on_pod(e: Dictionary) -> void:
 	var size: float = 0.75 + u.r * 0.75
 	if _falls.size() < FALLS:
 		_falls.append({"born": now, "from": g + Vector3(-7, 26, -5), "to": g + Vector3(0, size * 0.5, 0), "size": size, "race": race, "life": POD})
-	mark(Looks.CLOSING, g, size * 2.6, size, POD, Looks.tone(Looks.RACE_TONE[race]))
+	mark(Looks.CLOSING, g, size * 1.7, size * 0.6, POD, Looks.tone(Looks.RACE_TONE[race]) * Color(1, 1, 1, 0.7))
 	puff(Looks.FLASH, g + Vector3(0, 0.5, 0), Vector3.ZERO, size, size * 1.3, 0.14, Looks.tone("gold"), 0, 1, 0, 0, POD)
-	mark(Looks.SHOCK, g, 0.3, size * 2.2, 0.35, Color(1, 0.88, 0.65), 0, false, POD)
+	mark(Looks.SHOCK, g, 0.3, size * 1.9, 0.3, Color(1, 0.88, 0.65, 0.7), 0, false, POD)
 	mark(Looks.CRACKS, g, size * 1.2, size * 1.35, 4.0, Color(0.06, 0.04, 0.03, 0.8), luck() * TAU, false, POD)
 	_dust(g, 9, size * 0.9, POD)
 	_debris(g + Vector3(0, 0.6, 0), g.y, some(9), 4.2, _shell_tint(race), 0.24, 0.35, POD, 1.6)
@@ -912,7 +924,7 @@ func _on_power(e: Dictionary) -> void:
 				jolt(g, 0.5, 0.25)
 		"p_moss", "p_field":
 			var tone := Looks.tone("bile") if e.k == "p_moss" else Looks.tone("cyan")
-			streak(Looks.PILLAR, g + Vector3(0, 20, 0), g, 1.6, 0.8, tone)
+			streak(Looks.PILLAR, g + Vector3(0, 20, 0), g, 0.9, 0.7, tone)
 			for i in 22:
 				puff(Looks.PETAL, g + spread(1.0, 0.4), spread(r * 0.9, 4.0), 0.24, 0.14, _rng.randf_range(0.8, 1.4), tone.lerp(Color(0.4, 0.7, 0.3), luck()), 3.0, 1.4, 5)
 			for i in 3:

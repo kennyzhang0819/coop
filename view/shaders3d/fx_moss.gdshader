@@ -19,7 +19,7 @@ float cover(vec2 p) {
 		vec2 q = uv + t * vec2(float(i & 1) * 2.0 - 1.0, float(i >> 1) * 2.0 - 1.0);
 		a += mix(textureLod(moss_was, q, 0.0).r, textureLod(moss_now, q, 0.0).r, moss_mix);
 	}
-	return a * 0.25 * 255.0;
+	return a * 0.25;
 }
 
 float bumps(vec2 p) {
@@ -51,10 +51,11 @@ void fragment() {
 	float fx = texture(grain, at.xz * 0.9 + vec2(0.02, 0.0)).r - fine, fy = texture(grain, at.xz * 0.9 + vec2(0.0, 0.02)).r - fine;
 	float ex = thick(at.xz + vec2(e, 0.0)) - t, ey = thick(at.xz + vec2(0.0, e)) - t;
 	float lip = smoothstep(0.3, 0.0, t);
-	vec3 up = normalize(vec3(-(hx - h0) * 7.0 - fx * 3.5 - ex * lip * 3.0, 1.0, -(hy - h0) * 7.0 - fy * 3.5 - ey * lip * 3.0));
+	vec3 up = normalize(vec3(-(hx - h0) * 8.0 - fx * 1.5 - ex * lip * 3.0, 1.0, -(hy - h0) * 8.0 - fy * 1.5 - ey * lip * 3.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 	float vein = smoothstep(0.05, 0.0, abs(texture(grain, at.xz * 0.17 + 0.7).r - 0.5));
-	vec3 c = mix(vec3(0.035, 0.052, 0.018), vec3(0.17, 0.2, 0.05), smoothstep(0.35, 0.68, h0 * 0.7 + fine * 0.3));
+	vec3 c = mix(vec3(0.035, 0.052, 0.018), vec3(0.13, 0.16, 0.045), smoothstep(0.35, 0.68, h0 * 0.85 + fine * 0.15));
+	c *= 0.65 + 0.7 * smoothstep(0.35, 0.65, texture(grain, at.xz * 0.035).r); // broad stains
 	c = mix(c, vec3(0.2, 0.06, 0.13), vein * 0.75);
 	c = mix(c, vec3(0.3, 0.33, 0.1), smoothstep(0.12, 0.03, t) * 0.8); // young at the edge
 	float beat = 0.5 + 0.5 * sin(now * 1.3 - length(at.xz) * 0.6);

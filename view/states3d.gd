@@ -4,10 +4,13 @@ extends RefCounted
 
 const Looks := preload("res://view/fx_looks.gd")
 const Units := preload("res://view/units3d.gd")
+const Unit := preload("res://sim/unit.gd") # typed, for this runs over everybody each frame
 
 var fx: Node3D
 var mirages := {} # those there are, so that they die like one
 var ghosts := {} # name -> material
+var _busy: Array[Unit] = []
+var _tick := -1
 
 
 func _init(f: Node3D) -> void:
@@ -24,31 +27,52 @@ func show_all(part: float, delta: float) -> void:
 	var w: RefCounted = fx.world
 	for m: ShaderMaterial in ghosts.values():
 		m.set_shader_parameter("now", fx.now)
-	mirages.clear()
 	var tick: float = w.tick - 1.0 + part
-	for u: RefCounted in w.units:
-		if u.mirage:
-			mirages[u.id] = true
-		var o: Variant = fx.units.by_id.get(u.id)
-		if o == null or u.d.has("resource"):
+	if w.tick != _tick:
+		_tick = w.tick
+		_sort_out(w)
+	var by_id: Dictionary = fx.units.by_id
+	for u: Unit in _busy:
+		if not by_id.has(u.id):
 			continue
-		_body(u, o, tick, delta)
-		if u.pos.distance_to(fx.cam.target) > fx.cam.dist * 1.25 + 8.0:
-			continue
+		var o: Dictionary = by_id[u.id]
+		var calm := u.buffs.is_empty()
+		if not calm or u.cloaked or u.mirage or o.gone or u.built < 1.0 or o.changed:
+			_body(u, o, tick, delta)
 		var at: Vector3 = o.n.position
-		if u.hit_tick >= w.tick - 5 and u.shield > 0.0 and u.shield_max > 0.0:
+		if u.shield > 0.0 and u.hit_tick >= w.tick - 5:
 			var tall: float = fx.units.tall(u)
 			fx.skin_now(1, at + Vector3(0, tall * 0.45, 0), Vector3(u.r * 1.25 + 0.15, tall * 0.62, u.r * 1.25 + 0.15), Looks.tone("cyan"), (tick - u.hit_tick) / 6.0)
-		if not u.buffs.is_empty():
+		if not calm:
 			_buffs(u, at, tick, delta)
 		if u.carry > 0:
 			_load(u, at)
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
 		if u.structure and u.built >= 1.0 and not u.powered:
-			fx.puff_now(Looks.UNFED, at + Vector3(0, fx.units.tall(u) + 0.5, 0), 0.5, Looks.tone("cyan"))
+			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7, fx.cam), 0.5, Looks.tone("cyan"))
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
-			fx.puff_now(Looks.EYE, at + Vector3(0, fx.units.tall(u) + 0.45, 0), 0.28, Looks.tone("red"))
+			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45, fx.cam), 0.28, Looks.tone("red"))
+
+
+## Once a tick: who has anything to show at all. Most have not.
+func _sort_out(w: RefCounted) -> void:
+	_busy.clear()
+	mirages.clear()
+	var by_id: Dictionary = fx.units.by_id
+	var middle: Vector2 = fx.cam.target
+	var far: float = fx.cam.dist * 1.25 + 12.0
+	far *= far
+	var lately: int = w.tick - 5
+	for u: Unit in w.units:
+		if u.mirage:
+			mirages[u.id] = true
+		if not by_id.has(u.id) or u.d.has("resource"):
+			continue
+		if u.buffs.is_empty() and u.carry == 0 and u.powered and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
+			continue
+		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
+			_busy.append(u)
 
 
 func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
@@ -68,7 +92,7 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 			continue
 		if s.has("over"):
 			var tint := Looks.tone(s.over[1])
-			var p := at + Vector3(0, tall + 0.35 + top * 0.5, 0)
+			var p: Vector3 = fx.units.top_of(u, 0.55 + top * 0.5, fx.cam)
 			if s.over[0] == Looks.STAR:
 				for i in 3:
 					var a: float = fx.now * 4.0 + i * TAU / 3.0
@@ -183,6 +207,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 	if o.get("size", Vector3.ONE) != size:
 		o["size"] = size
 		node.scale = size
+	o.changed = look != "" or up > 0.0 or size != Vector3.ONE # so that it is set right again
 
 
 func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
@@ -220,6 +245,6 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
 		return Vector3.ONE * lerpf(0.15, 1.0, k)
 	var big: float = 1.0 + u.r * 1.1
-	fx.solids.put(Transform3D(Basis.from_scale(Vector3(big, big * 1.05, big)), at + Vector3(0, big * 0.5, 0)), Color(0, 1, fposmod(u.id * 0.37, 1.0), 0), Color(0.62, 0.5, 0.18))
+	fx.solids.put(Transform3D(Basis.from_scale(Vector3(big, big * 1.05, big)), at + Vector3(0, big * 0.5, 0)), Color(0, 1, fposmod(u.id * 0.37, 1.0), 0), Color(0.72, 0.5, 0.3))
 	fx.mark_now(Looks.ROOTS, at, big * 0.75, Color(0.45, 0.35, 0.16), 0.0)
 	return Vector3.ONE * 0.01

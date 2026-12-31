@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_always, cull_back, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_prepass_alpha, cull_back, shadows_disabled;
 // A body one sees through: cloaked, a mirage, or out of time.
 
 uniform vec3 tone : source_color = vec3(0.5, 0.8, 1.0);
