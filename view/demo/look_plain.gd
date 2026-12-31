@@ -21,8 +21,6 @@ func _land() -> void:
 	var name: String = board.name_of
 	tiles = name if Looks.ALL.has(name) else LIKE.get(name, "trains")
 	look = Looks.ALL[tiles].duplicate()
-	if tiles != name:
-		look["sunk"] = [[41, 24, 90, 70], [8, 38, 90, 70]] if name == "small" else []
 	board.land = land
 	board.lay(tiles, look)
 	ground = board.ground

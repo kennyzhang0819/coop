@@ -152,8 +152,9 @@ func styles() -> void:
 	ok(board.units.by_id.size() > 40, "models are drawn: %d" % board.units.by_id.size())
 	var had: Variant = board.looks["pixel"]
 	board.looks["pixel"] = null
+	board.faults["pixel"] = "a test took it away"
 	await key(KEY_F6)
-	ok(board.style == "plain", "a look that cannot be shown gives way to the plain one")
+	ok(board.style == "plain" and board.fault()[0] == "bad" and "Pixel" in board.fault()[1], "a look that cannot be shown gives way to the plain one, and the screen says so: " + board.fault()[1])
 	board.looks["pixel"] = had
 
 
@@ -297,7 +298,7 @@ func maps() -> void:
 			board.show_style(s)
 			await press("map_" + m)
 			await run(1)
-			ok(board.name_of == m and board.style == s and board.world.units.size() > 60 and board.ground.size == board.world.size, "%s opens in %s%s" % [m, s, "" if board.now().missing.is_empty() else ", borrowed: " + ", ".join(board.now().missing)])
+			ok(board.name_of == m and board.style == s and (board.fault().is_empty() or board.fault()[0] == "note") and board.world.units.size() > 60 and board.ground.size == board.world.size, "%s opens in %s%s" % [m, s, "" if board.now().missing.is_empty() else ", not made yet: " + ", ".join(board.now().missing)])
 		if board.styles().size() > 3:
 			await press("style_smooth")
 			await run(1)

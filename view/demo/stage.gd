@@ -44,8 +44,6 @@ var _leg := 0
 
 ## The map a name stands for: its own, the small art map, or an old one of the same kind.
 static func cells(name: String) -> Dictionary:
-	if name == "small":
-		return Defs.read("res://data/art_maps/foundry.json") if FileAccess.file_exists("res://data/art_maps/foundry.json") else {}
 	for path: String in ["res://data/maps/%s.json" % name, "res://data/art_maps/%s.json" % name]:
 		if FileAccess.file_exists(path):
 			return Defs.read(path)

@@ -21,12 +21,15 @@ var panel: Panel_
 var meter: Meter
 var game_cam: Cam # the 3D looks share it
 var looks := {} # name -> look.gd, those built on this map; null if it cannot be
+var asked := "hd" # the style last asked for
+var faults := {} # style -> why it is not as it should be here
 var speed := 1.0
 var frozen := false
 var bare := false # no HUD, no panel
 var placing := {} # {kind, owner}
 var follow := true # the camera goes with the march
 
+var _wait: Node
 var _maps := {}
 var _smooth := {}
 var _was := 0
@@ -66,16 +69,16 @@ func maps() -> Array:
 	var out: Array = []
 	for i in NEW.size():
 		out.append(NEW[i] if not Stage.cells(NEW[i]).is_empty() else OLD[i])
-	if not Stage.cells("small").is_empty(): # the first piece of HD land, until the big maps have theirs
-		out.append("small")
+	if not Stage.cells("yard").is_empty(): # the first piece of HD land, small and the most finished
+		out.append("yard")
 	return out
 
 
 ## Smooth is the HD land painted anew, for today's models: only where there is such land.
 func styles() -> Array:
-	var land_hd: GDScript = load("res://view/demo/land_hd.gd")
+	var hd: GDScript = load("res://view/demo/look_hd.gd")
 	if not _smooth.has(name_of):
-		_smooth[name_of] = land_hd != null and land_hd.can_instantiate() and not land_hd.file_of(name_of, _maps[name_of]).is_empty()
+		_smooth[name_of] = hd != null and hd.can_instantiate() and hd.has_land(name_of, true)
 	return STYLES + (["smooth"] if _smooth[name_of] else [])
 
 
@@ -92,6 +95,7 @@ func open(name: String) -> void:
 				if is_instance_valid(n) and n != game_cam:
 					n.queue_free()
 	looks.clear()
+	faults.clear()
 	_spans.clear()
 	units = null
 	fx = null
@@ -113,6 +117,7 @@ func open(name: String) -> void:
 func look_of(name: String) -> RefCounted:
 	if not looks.has(name):
 		looks[name] = null
+		faults[name] = "its script does not load"
 		var script: GDScript = load("res://view/demo/look_%s.gd" % name)
 		if script != null and script.can_instantiate():
 			var l: RefCounted = script.new(self)
@@ -121,9 +126,15 @@ func look_of(name: String) -> RefCounted:
 			add_child(holder)
 			holder.add_child(l.bodies)
 			var wait := Loading.over(self, "%s, %s" % [name_of.capitalize(), STYLE_NAMES[name]], world.map, {})
-			wait.say("", 0.3)
+			var before := _wait
+			_wait = wait
+			tell("", 0.05)
 			var made: bool = l.build() == true
+			_wait = before
 			wait.done()
+			faults[name] = "" if l.broken.is_empty() else "; ".join(l.broken)
+			if not made and l.broken.is_empty():
+				faults[name] = "it is not there on this map"
 			if made:
 				if l.land.get_parent() == null:
 					holder.add_child(l.land)
@@ -134,6 +145,23 @@ func look_of(name: String) -> RefCounted:
 			else:
 				holder.queue_free()
 	return looks[name]
+
+
+## How far a look is with its map, for the loading picture.
+func tell(what: String, share: float) -> void:
+	if _wait != null:
+		_wait.say(what, share)
+
+
+## What is wrong with the style that shows, or that was asked for, to stand on the screen: ["bad" or "note", text] or nothing.
+func fault() -> Array:
+	if asked != style:
+		return ["bad", "%s cannot be shown: %s" % [STYLE_NAMES[asked], faults.get(asked, "")]]
+	if faults.get(style, "") != "":
+		return ["bad", "%s is broken: %s" % [STYLE_NAMES[style], faults[style]]]
+	if style != "plain" and now() != null and not now().missing.is_empty():
+		return ["note", "Not made yet: " + ", ".join(now().missing)]
+	return []
 
 
 func now() -> RefCounted:
@@ -161,13 +189,14 @@ func show_style(name: String) -> void:
 	var l := look_of(name)
 	if l == null:
 		if name != "plain":
-			panel.say("%s is not there yet" % STYLE_NAMES[name])
 			show_style("plain")
+			asked = name
 		return
 	for o: Variant in looks.values(): # the one that shows is woken last: some share their land
 		if o != null and o != l:
 			o.wake(false)
 	style = name
+	asked = name
 	l.reset()
 	_know(l)
 	l.wake(true)
@@ -192,8 +221,6 @@ func show_style(name: String) -> void:
 	if play.world != null:
 		play.marks.begin()
 	l.show_all(world, clock.part(), reveal, 0.0)
-	if name != "plain" and not l.missing.is_empty() and panel != null:
-		panel.say("%s, still borrowed here: %s" % [STYLE_NAMES[name], ", ".join(l.missing)])
 
 
 ## Only the camera that shows listens, and all of them move by our clock, not the slowed one.
