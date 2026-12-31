@@ -1,0 +1,446 @@
+"""What the pieces of the land are modelled and baked with. See docs/art-maps.md.
+
+A Piece is parts in a few of the MATERIALS below. `bake` lays all pieces of a set on one sheet, lets Cycles paint it (soft
+shadow, worn edges, rust, dirt, all from the shape) and writes art3d/hd/<set>.glb, <set>.webp (colour, glow in alpha)
+and <set>_n.webp (normal x and y, roughness, metal). Blender's axes: x right, y away from the camera, z up.
+"""
+import math
+import os
+import random
+import time
+
+import bpy  # before bmesh, which it brings
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "art3d", "hd")
+QUICK = os.environ.get("QUICK") == "1"  # a quarter of the size and samples
+
+
+def lin(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1.0]
+
+
+# colour, its other tone, metal, roughness, colour of a worn edge, how worn, how rusty, how dirty, glow
+MATERIALS = {
+    "iron": ("#4a5160", "#343a47", 0.7, 0.55, "#a9b2bd", 0.9, 0.35, 0.8, 0),
+    "dark": ("#2c303a", "#20232b", 0.6, 0.6, "#747d8a", 0.7, 0.2, 0.7, 0),
+    "steel": ("#7d8590", "#5f6773", 0.85, 0.42, "#cfd6db", 0.8, 0.2, 0.7, 0),
+    "oxide": ("#7a3b2a", "#592a22", 0.35, 0.65, "#b9a08c", 0.8, 0.45, 0.8, 0),
+    "blue": ("#365468", "#294152", 0.35, 0.6, "#a5b4ba", 0.8, 0.45, 0.8, 0),
+    "ochre": ("#a8772c", "#7f5620", 0.3, 0.6, "#cfc3a6", 0.9, 0.5, 0.8, 0),
+    "bone": ("#a59880", "#83765f", 0.1, 0.75, "#d8cfb9", 0.6, 0.35, 0.9, 0),
+    "brass": ("#9a6f35", "#6f4a24", 0.9, 0.4, "#f0cf8a", 0.9, 0.1, 0.8, 0),
+    "stone": ("#6f686e", "#544e56", 0.0, 0.88, "#a49c9b", 0.7, 0.12, 0.9, 0),
+    "rust": ("#7a4a2f", "#4f2f24", 0.3, 0.85, "#b98a5e", 0.6, 0.8, 0.8, 0),
+    "wood": ("#5d4535", "#3c2d25", 0.0, 0.85, "#927258", 0.6, 0.0, 0.8, 0),
+    "rubber": ("#1f1f23", "#17171a", 0.0, 0.7, "#4a4a50", 0.4, 0.0, 0.6, 0),
+    "hollow": ("#0c0c10", "#08080a", 0.0, 0.95, "#0c0c10", 0.0, 0.0, 0.0, 0),
+    "amber": ("#ffb14e", "#ff9430", 0.0, 0.4, "#ffe2a6", 0.5, 0.0, 0.0, 1),
+    "ember": ("#ff6a22", "#e0441a", 0.0, 0.5, "#ffb050", 0.6, 0.0, 0.0, 1),
+    "teal": ("#5fe6d6", "#39bdb8", 0.0, 0.4, "#c8fff4", 0.5, 0.0, 0.0, 1),
+}
+NAMES = list(MATERIALS)
+
+
+class Piece:
+    """Parts in one mesh. `at` moves, `turn` (degrees about x, y, z) turns what is added."""
+
+    def __init__(self, name, seed=1):
+        self.name = name
+        self.bm = bmesh.new()
+        self.r = random.Random(seed * 77 + len(name))
+
+    def _take(self, b, mat, at, turn, bevel, seg=1):
+        if bevel > 0:
+            es = [e for e in b.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 0.6]
+            bmesh.ops.bevel(b, geom=es, offset=bevel, segments=seg, affect="EDGES", profile=0.5, clamp_overlap=True)
+        m = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(turn[2]), 4, "Z") @ Matrix.Rotation(math.radians(turn[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn[0]), 4, "X")
+        b.transform(m)
+        bmesh.ops.recalc_face_normals(b, faces=b.faces)
+        for f in b.faces:
+            f.material_index = NAMES.index(mat)
+        me = bpy.data.meshes.new("t")
+        b.to_mesh(me)
+        b.free()
+        self.bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        return self
+
+    def box(self, size, at, mat="iron", turn=(0, 0, 0), bevel=0.02, slim=(1, 1)):
+        """Stands on `at`; `slim` narrows its top."""
+        b = bmesh.new()
+        sx, sy, sz = size
+        vs = [b.verts.new((x * sx / 2 * (slim[0] if z else 1), y * sy / 2 * (slim[1] if z else 1), z * sz)) for z in (0, 1) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            b.faces.new([vs[i] for i in q])
+        return self._take(b, mat, at, turn, min(bevel, min(size) * 0.3))
+
+    def lathe(self, profile, at, mat="iron", sides=14, turn=(0, 0, 0), spin=0.0, scale=(1, 1)):
+        """Rings of (radius, height)."""
+        b = bmesh.new()
+        rings = []
+        for r, z in profile:
+            rings.append([b.verts.new((math.cos(6.28319 * i / sides + spin) * r * scale[0], math.sin(6.28319 * i / sides + spin) * r * scale[1], z)) for i in range(sides)] if r > 0.001 else [b.verts.new((0, 0, z))])
+        for p, q in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                f = [p[i % len(p)], p[j % len(p)], q[j % len(q)], q[i % len(q)]]
+                f = list(dict.fromkeys(f))
+                if len(f) > 2:
+                    b.faces.new(f)
+        for ring in (rings[0], rings[-1]):
+            if len(ring) > 1:
+                b.faces.new(ring)
+        return self._take(b, mat, at, turn, 0)
+
+    def rod(self, a, b, r, mat="iron", sides=8, r2=None):
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        m = d.to_track_quat("Z", "Y").to_euler()
+        return self.lathe([(r, 0), (r if r2 is None else r2, d.length)], a, mat, sides, [math.degrees(x) for x in m])
+
+    def beam(self, a, b, w, mat="iron", h=None, bevel=0.0):
+        a, b = Vector(a), Vector(b)
+        d = b - a
+        m = d.to_track_quat("Z", "Y").to_euler()
+        return self.box((w, h or w, d.length), a, mat, [math.degrees(x) for x in m], bevel)
+
+    def pipe(self, path, r, mat="steel", sides=10, flange=True):
+        """Through the points, its corners rounded."""
+        pts = [Vector(p) for p in path]
+        way = [pts[0]]
+        for i in range(1, len(pts) - 1):
+            u, v = (pts[i - 1] - pts[i]), (pts[i + 1] - pts[i])
+            k = min(r * 2.2, u.length * 0.45, v.length * 0.45)
+            s, e = pts[i] + u.normalized() * k, pts[i] + v.normalized() * k
+            way += [s.lerp(pts[i], t).lerp(pts[i].lerp(e, t), t) for t in (0, 0.33, 0.67, 1)]
+        way.append(pts[-1])
+        b = bmesh.new()
+        up = None
+        last = None
+        for i, p in enumerate(way):
+            t = (way[min(i + 1, len(way) - 1)] - way[max(i - 1, 0)]).normalized()
+            if up is None:
+                up = t.orthogonal().normalized()
+            up = (up - t * up.dot(t)).normalized()
+            s = t.cross(up)
+            ring = [b.verts.new(p + (up * math.cos(6.28319 * j / sides) + s * math.sin(6.28319 * j / sides)) * r) for j in range(sides)]
+            if last:
+                for j in range(sides):
+                    b.faces.new([last[j], last[(j + 1) % sides], ring[(j + 1) % sides], ring[j]])
+            else:
+                b.faces.new(ring)
+            last = ring
+        b.faces.new(last)
+        self._take(b, mat, (0, 0, 0), (0, 0, 0), 0)
+        if flange:
+            for p, q in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+                d = (q - p).normalized()
+                self.rod(p + d * 0.02, p + d * (0.02 + r * 0.45), r * 1.35, mat, sides)
+        return self
+
+    def prism(self, outline, depth, at=(0, 0, 0), mat="iron", turn=(0, 0, 0), bevel=0.0, holes=None):
+        """An outline in x and z, `depth` thick towards the camera (-y). `holes` is one outline to leave open."""
+        b = bmesh.new()
+
+        def ring(o, y):
+            return [b.verts.new((x, y, z)) for x, z in o]
+        f, k = ring(outline, -depth), ring(outline, 0)
+        n = len(outline)
+        for i in range(n):
+            j = (i + 1) % n
+            b.faces.new([f[i], f[j], k[j], k[i]])
+        if holes:
+            hf, hk = ring(holes, -depth), ring(holes, 0)
+            assert len(holes) == n
+            for i in range(n):
+                j = (i + 1) % n
+                b.faces.new([hf[j], hf[i], hk[i], hk[j]])
+                b.faces.new([f[j], f[i], hf[i], hf[j]])
+                b.faces.new([k[i], k[j], hk[j], hk[i]])
+        else:
+            b.faces.new(f[::-1])
+            b.faces.new(k)
+        return self._take(b, mat, at, turn, bevel)
+
+    def rivets(self, pts, r=0.028, mat="steel", way=(0, -1, 0)):
+        t = Vector(way).to_track_quat("Z", "Y").to_euler()
+        for p in pts:
+            self.lathe([(r, -0.005), (r * 0.8, r * 0.5), (0, r * 0.7)], p, mat, 6, [math.degrees(x) for x in t])
+        return self
+
+    def add(self, other, at=(0, 0, 0), turn=0.0, scale=1.0):
+        b = other.bm.copy()
+        b.transform(Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(scale, 4))
+        me = bpy.data.meshes.new("t")
+        b.to_mesh(me)
+        b.free()
+        self.bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        return self
+
+
+def lancet(w, h, k=6):
+    """A pointed arch, w wide and h high, from the bottom left round to the bottom right."""
+    spring = h - w * 0.95
+    r = w * 1.05
+    left = []
+    for i in range(k + 1):
+        t = i / k
+        a = math.acos((r - w / 2) / r) * t
+        left.append((w / 2 - r + r * math.cos(a), spring + r * math.sin(a)))
+    s = (h - spring) / (left[-1][1] - spring)
+    right = [(x, spring + (z - spring) * s) for x, z in left]
+    return [(-w / 2, 0)] + [(-x, z) for x, z in right] + [(x, z) for x, z in right[::-1][1:]] + [(w / 2, 0)]
+
+
+# --- painting ---
+
+class Nodes:
+    def __init__(self, mat):
+        mat.use_nodes = True
+        self.t = mat.node_tree
+        self.t.nodes.clear()
+        self.l = self.t.links
+
+    def n(self, kind, **k):
+        n = self.t.nodes.new("ShaderNode" + kind)
+        for a, v in k.items():
+            setattr(n, a, v)
+        return n
+
+    def put(self, v, to):
+        if isinstance(v, bpy.types.NodeSocket):
+            self.l.new(v, to)
+        else:
+            to.default_value = v
+
+    def math(self, op, a, b=0.0, c=0.0):
+        m = self.n("Math", operation=op, use_clamp=op not in ("SUBTRACT", "DIVIDE", "POWER"))
+        for v, i in zip((a, b, c), m.inputs):
+            self.put(v, i)
+        return m.outputs[0]
+
+    def range(self, v, a, b, c=0.0, d=1.0):
+        m = self.n("MapRange", interpolation_type="SMOOTHSTEP")
+        for x, i in zip((v, a, b, c, d), m.inputs):
+            self.put(x, i)
+        return m.outputs[0]
+
+    def mix(self, a, b, t, blend="MIX"):
+        m = self.n("Mix", data_type="RGBA", blend_type=blend)
+        self.put(t, m.inputs[0])
+        self.put(a, m.inputs[6])
+        self.put(b, m.inputs[7])
+        return m.outputs[2]
+
+    def noise(self, scale, detail=4.0, stretch=None):
+        p = self.n("NewGeometry").outputs["Position"]
+        if stretch:
+            v = self.n("VectorMath", operation="MULTIPLY")
+            self.put(p, v.inputs[0])
+            v.inputs[1].default_value = stretch
+            p = v.outputs[0]
+        m = self.n("TexNoise")
+        self.put(p, m.inputs["Vector"])
+        m.inputs["Scale"].default_value = scale
+        m.inputs["Detail"].default_value = detail
+        return m.outputs["Fac"]
+
+    def ao(self, dist, samples=8):
+        a = self.n("AmbientOcclusion", samples=samples)
+        a.inputs["Distance"].default_value = dist
+        return a.outputs["AO"]
+
+    def edge(self, r):
+        """1 on an outer edge."""
+        g = self.n("NewGeometry")
+        b = self.n("Bevel", samples=8)
+        b.inputs["Radius"].default_value = r
+        d = self.n("VectorMath", operation="DOT_PRODUCT")
+        self.put(b.outputs[0], d.inputs[0])
+        self.put(g.outputs["Normal"], d.inputs[1])
+        return self.range(d.outputs["Value"], 0.985, 0.80)
+
+
+def paint(mat, spec, what, image):
+    a, b, metal, rough, worn, wear, rust, dirt, glow = spec
+    k = Nodes(mat)
+    out = k.n("OutputMaterial")
+    if what == "normal":
+        s = k.n("BsdfDiffuse")
+        bump = k.n("Bump")
+        bump.inputs["Strength"].default_value = 0.22 if glow == 0 else 0
+        bump.inputs["Distance"].default_value = 0.03
+        k.put(k.math("ADD", k.math("MULTIPLY", k.noise(5.0, 3), 0.6), k.math("MULTIPLY", k.noise(38.0, 3), 0.22)), bump.inputs["Height"])
+        bev = k.n("Bevel", samples=8)
+        bev.inputs["Radius"].default_value = 0.018
+        k.put(bev.outputs[0], bump.inputs["Normal"])
+        k.put(bump.outputs[0], s.inputs["Normal"])
+        k.put(s.outputs[0], out.inputs[0])
+    else:
+        near = k.ao(0.22)
+        far = k.ao(1.3)
+        n1, n2, n3 = k.noise(1.7), k.noise(9.0, 6), k.noise(2.2, 5, (3.0, 3.0, 0.35))
+        fray = k.range(n2, 0.35, 0.62)
+        edge = k.math("MULTIPLY", k.edge(0.022), k.math("ADD", k.math("MULTIPLY", fray, 0.75), 0.25))
+        edge = k.math("MULTIPLY", edge, wear)
+        rusty = k.math("MULTIPLY", k.range(k.math("ADD", k.math("MULTIPLY", n3, 0.75), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, near), 0.42)), 0.45, 0.62), rust)
+        if what == "colour":
+            c = k.mix(lin(a), lin(b), k.range(n1, 0.35, 0.65))
+            c = k.mix(c, k.mix(lin("#6b3a22"), lin("#94582f"), k.range(n2, 0.4, 0.6)), rusty)
+            c = k.mix(c, lin(worn), edge)
+            c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.8, 0.2, 0.0, 0.22)), 1.0, "MULTIPLY")
+            up = k.n("SeparateXYZ")
+            k.put(k.n("NewGeometry").outputs["Normal"], up.inputs[0])
+            if glow == 0:
+                shade = k.math("MULTIPLY", k.range(near, 0.0, 0.95, 1 - dirt * 0.85, 1.0), k.range(far, 0.0, 0.9, 1 - dirt * 0.6, 1.0))
+                shade = k.math("MULTIPLY", shade, k.range(up.outputs[2], -0.6, 0.9, 0.62, 1.0))
+                g = k.n("CombineColor")
+                for i in range(3):
+                    k.put(k.math("POWER", shade, (1.12, 1.0, 0.86)[i]), g.inputs[i])  # shade is cool
+                c = k.mix(c, g.outputs[0], 1.0, "MULTIPLY")
+        else:
+            g = k.n("CombineColor")
+            r = k.math("ADD", k.math("MULTIPLY", rusty, 0.35), k.math("ADD", rough - 0.06, k.math("MULTIPLY", n2, 0.14)))
+            k.put(k.math("SUBTRACT", r, k.math("MULTIPLY", edge, 0.18)), g.inputs[0])
+            k.put(k.math("MULTIPLY", metal, k.math("SUBTRACT", 1.0, rusty)), g.inputs[1])
+            k.put(float(glow), g.inputs[2])
+            c = g.outputs[0]
+        e = k.n("Emission")
+        k.put(c, e.inputs[0])
+        k.put(e.outputs[0], out.inputs[0])
+    i = k.n("TexImage")
+    i.image = image
+    k.t.nodes.active = i
+
+
+def engine(samples):
+    s = bpy.context.scene
+    s.render.engine = "CYCLES"
+    s.cycles.device = "CPU"
+    s.cycles.samples = 4 if QUICK else samples
+    s.cycles.use_denoising = False
+    s.render.bake.margin = 6
+    s.render.bake.margin_type = "EXTEND"
+    s.view_settings.view_transform = "Standard"
+    if s.world is None:
+        s.world = bpy.data.worlds.new("w")
+    s.world.light_settings.distance = 1.5
+
+
+def pixels(img):
+    a = np.empty(img.size[0] * img.size[1] * 4, np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(img.size[1], img.size[0], 4)[::-1]
+
+
+def srgb(a):
+    a = np.clip(a, 0, 1)
+    return np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
+
+
+def write(name, a, q=92):
+    from PIL import Image
+    Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".webp"), quality=q, method=4, exact=True)
+
+
+def unwrap(ob, margin):
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method="CARDINAL", scale=True, margin_method="FRACTION", margin=margin, shape_method="AABB")
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def image(name, size, data=True):
+    i = bpy.data.images.new(name, size, size, alpha=True, float_buffer=True, is_data=True)
+    return i
+
+
+def split(ob, names, layer="piece"):
+    """One object a piece again, each back at the origin."""
+    out = []
+    for i, n in enumerate(names):
+        b = bmesh.new()
+        b.from_mesh(ob.data)
+        l = b.faces.layers.int[layer]
+        bmesh.ops.delete(b, geom=[f for f in b.faces if f[l] != i], context="FACES")
+        b.transform(Matrix.Translation((-SPREAD * i, 0, 0)))
+        me = bpy.data.meshes.new(n)
+        b.to_mesh(me)
+        b.free()
+        me.materials.clear()
+        o = bpy.data.objects.new(n, me)
+        bpy.context.scene.collection.objects.link(o)
+        out.append(o)
+    return out
+
+
+SPREAD = 60.0
+
+
+def export(name, obs):
+    bpy.ops.object.select_all(action="DESELECT")
+    m = bpy.data.materials.new(name)
+    for o in obs:
+        o.data.materials.clear()
+        o.data.materials.append(m)
+        o.data.polygons.foreach_set("material_index", [0] * len(o.data.polygons))
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True, export_tangents=True, export_materials="PLACEHOLDER", export_animations=False, export_yup=True, export_vertex_color="NONE")
+
+
+def bake(name, pieces, size=2048, samples=24, sharp=38):
+    t0 = time.time()
+    bpy.ops.wm.read_factory_settings(use_empty=True) if not bpy.data.objects.get("keep") else None
+    engine(samples)
+    os.makedirs(OUT, exist_ok=True)
+    if QUICK:
+        size //= 2
+    all_ = bmesh.new()
+    lay = all_.faces.layers.int.new("piece")
+    for i, p in enumerate(pieces):
+        me = bpy.data.meshes.new("t")
+        p.bm.transform(Matrix.Translation((SPREAD * i, 0, 0)))
+        p.bm.to_mesh(me)
+        n = len(all_.faces)
+        all_.from_mesh(me)
+        all_.faces.ensure_lookup_table()
+        for f in all_.faces[n:]:
+            f[lay] = i
+    bmesh.ops.triangulate(all_, faces=all_.faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+    me = bpy.data.meshes.new(name)
+    all_.to_mesh(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(sharp))
+    mats = [bpy.data.materials.new(n) for n in NAMES]
+    for m in mats:
+        me.materials.append(m)
+    unwrap(ob, 0.0018)
+    area = sum(f.area for f in me.polygons)
+    print(f"{name}: {len(pieces)} pieces, {sum(len(f.vertices) - 2 for f in me.polygons)} triangles, {area:.0f} m2, uv {time.time() - t0:.0f}s", flush=True)
+    got = {}
+    for what in ("colour", "rough", "normal"):
+        img = image(what, size)
+        for m in mats:
+            paint(m, MATERIALS[m.name], what, img)
+        bpy.ops.object.bake(type="NORMAL" if what == "normal" else "EMIT", use_clear=True)
+        got[what] = pixels(img)
+        print(f"  {what} {time.time() - t0:.0f}s", flush=True)
+    c, r, n = got["colour"], got["rough"], got["normal"]
+    write(name, np.dstack([srgb(c[..., :3]), r[..., 2]]))
+    write(name + "_n", np.dstack([n[..., 0], n[..., 1], r[..., 0], r[..., 1]]))
+    export(name, split(ob, [p.name for p in pieces]))
+    print(f"  done {time.time() - t0:.0f}s", flush=True)
