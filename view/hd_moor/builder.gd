@@ -16,6 +16,9 @@ var under: Array[Transform3D] = [] # where the mirrored pieces stand, for tests
 var groves: Array[Vector3] = []
 var stones_: Array[Vector2] = [] # where flags lie, so that no two are near
 var _whole := {} # piece -> all its points
+var fires: Array[Vector3] = []
+var lanterns_: Array[Vector3] = []
+var crowns: Array[Vector3] = [] # x, y, height above 0, of living trees where leaves are seen to fall
 var held := [] # Vector3 x, y, reach: kept clear of what grows by rule
 var _seen := {} # set -> its mirror's material
 
@@ -125,6 +128,8 @@ func tree(kind: String, p: Vector2, y: float, size: float, turn: float) -> void:
 	var at := Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.05, p.y))
 	put("moor/trees/" + kind, at, Color(1, 1, 1, 0.4))
 	put("moor/leaves/" + TREES[kind][0], at, _green() if kind.begins_with("live") else Color(0.62, 0.56, 0.50, 0.5))
+	if kind.begins_with("live") and _land.real.sample(_land.real.open, p) < 9.0:
+		crowns.append(Vector3(p.x, p.y, y + TREES[kind][1] * 0.72 * size))
 	groves.append(Vector3(p.x, p.y, TREES[kind][1] * 0.55 * size))
 
 
@@ -602,6 +607,7 @@ func lanterns() -> void:
 				if room("moor/yard/lantern", at) > 0.03:
 					put("moor/yard/lantern", at, Color(1, 1, 1, 0.3))
 					lamps.append(at * Vector3(0.68, 1.95, 0))
+					lanterns_.append(lamps[-1])
 					stood.append(p)
 					held.append(Vector3(p.x, p.y, 1.0))
 					break
@@ -609,8 +615,15 @@ func lanterns() -> void:
 
 # --- where one walks: low, in clumps, and little of it ---
 
+## The large ones never lie twice on one screen; every other mark is mirrored.
 func mark(kind: String, p: Vector2, size: Vector2, turn: float, strength := 1.0) -> void:
-	decal(DECALS[kind], p, size, turn, strength)
+	if RARE.has(kind):
+		if not _laid.has(kind):
+			_laid[kind] = []
+		if _laid[kind].any(func(q: Vector2) -> bool: return absf(q.x - p.x) < RARE[kind] and absf(q.y - p.y) < RARE[kind] * 0.65):
+			return
+		_laid[kind].append(p)
+	decal(DECALS[kind], p, size, turn, -strength if _rng.randf() < 0.5 else strength)
 
 
 ## Whether a mark this wide lies on even ground.
@@ -707,6 +720,8 @@ func ruts() -> void:
 				i += 3
 
 
+const RARE := {"flags": 34.0, "flags_few": 26.0, "foundation": 34.0, "bones": 40.0, "puddle": 13.0, "puddle_long": 13.0, "stones_large": 12.0, "stones": 7.0}
+var _laid := {}
 const FORMS := {"lane": 0, "ditch": 1, "furrows": 2, "ring": 3}
 
 
@@ -766,7 +781,9 @@ func listed(all: Array) -> void:
 		match kind:
 			"lantern":
 				lamps.append(Vector3(p.x, y, p.y) + b * Vector3(0.68, 1.95, 0) * size)
+				lanterns_.append(lamps[-1])
 			"lantern_low":
 				lamps.append(Vector3(p.x, y + 0.6 * size, p.y))
 			"brazier":
 				lamps.append(Vector3(p.x, y + 1.3 * size, p.y))
+				fires.append(lamps[-1] - Vector3(0, 0.25, 0))

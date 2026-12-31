@@ -31,7 +31,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 
 **Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
 
-**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+**The contract** is that of [models.md](models.md): Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. It is read as the shot goes off, before any recoil. `fades=[from, to]` on a death: colour and light go out of the body between those seconds (`life` in the shader). At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
 
 **In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
 
@@ -130,12 +130,13 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 
 - The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
 - What shines is painted a step darker than seems right in `hd_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
-- `tests/plants_check.gd` looks after the charge in a running board.
+- In the withering deaths (`death`) colour and light go out ([all six](images/art-units/plants-wither.jpg)): `fades` in the clip's facts says from and to which second, and the view does it.
+- `tests/plants_check.gd` looks after the charge in a running board, `tools/plants_play.gd` takes pictures of [it](images/art-units/plants-charge.jpg) and of [Dew Lenses in red and blue](images/art-units/plants-lenses.jpg). The drop is turquoise like its beam: in blue it was lost among the owner's leaves.
 - The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
 - The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
 - `tools/plants_shot.gd` puts any units in rows on the art map at the game's camera.
 
-**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak. The withering deaths are movement alone: their facts say when colour and light should go (`fades`, seconds from and to), but the material has no value for it yet.
+**What still gives them away.** Outlines are a little angular near by: leaves have 24 to 70 triangles, horns 8 sides. The bark has furrowed and smooth stretches and lichen, but by rule: no scar or overgrown wound that somebody put there. The tiers of foliage are domes, and look it from the side. The drop of the Dew Lens is painted, so nothing is seen through it, and its light does not fall on the wood round it. Leaves do not bend, they only turn at their stalks, but for the Thornblade's cloak.
 
 ## The style, for whoever makes the land
 
@@ -171,9 +172,9 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 
 | Unit | Triangles | Clips beside the four | Shots |
 | --- | --- | --- | --- |
-| Archer | 12.1k | `death2` | `tip`, 0.14 s |
-| Sapper | 10.1k | `death2` | `tip`, 0.17 s |
-| Howitzer | 15.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Archer | 11.0k | `death2`, `death3` | `tip`, 0.14 s |
+| Sapper | 10.1k | `death2`, `death3` | `tip`, 0.17 s |
+| Howitzer | 15.1k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
 | Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
@@ -182,6 +183,10 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 - HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
 - A landed form may have a death of its own: `s_death`.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
+
+**In battle:** [against the Blight](images/art-units/humans-battle.jpg), [against each other](images/art-units/humans-mirror.jpg).
+
+**Blown apart** ([strip](images/art-units/humans-apart.jpg)): `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper).
 
 **The second pass** ([old beside new](images/art-units/humans-second.jpg), [on the three maps, old above new](images/art-units/humans-maps.jpg)): bodies of clay and draped cloth for Archer and Mechanic; the Sapper's joints, neck and gauntlets; steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) a good deal darker and warmer for all, because pale blue steel outshone the owner's colour; the Howitzer's skirts, legs, exhausts and roof run together into fewer, larger shapes.
 

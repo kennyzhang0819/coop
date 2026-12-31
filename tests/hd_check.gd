@@ -88,6 +88,8 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 		_want(absf(clip.length - float(facts.clips[c].seconds)) < 0.04, "%s: %s is %.2f s long" % [name, c, clip.length])
 		if c.contains("attack"):
 			_want(facts.clips[c].has("hit"), "%s: %s does not say when it hits" % [name, c])
+		var fades: Array = facts.clips[c].get("fades", [0.0, 0.1])
+		_want(fades.size() == 2 and fades[0] < fades[1] and fades[1] <= clip.length + 1.5, "%s: %s fades from %s" % [name, c, fades])
 		if facts.clips[c].loop:
 			for t in clip.get_track_count():
 				var last := clip.track_get_key_count(t) - 1
