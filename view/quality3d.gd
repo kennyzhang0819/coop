@@ -16,6 +16,7 @@ const UPSCALERS := {"bilinear": Viewport.SCALING_3D_MODE_BILINEAR, "fsr1": Viewp
 const TEMPORAL := ["fsr2", "metalfx_temporal"] # these bring their own smoothing of edges
 const SHARPNESS := 0.5 # of FSR 1; 0 is the sharpest, and makes the ground crawl
 
+static var ssao := true # ssao=0 leaves it out, to see what it is worth
 static var level := "medium"
 static var scale := "auto" # or "dynamic", or a number
 static var upscaler := "auto"
@@ -23,6 +24,7 @@ static var scaler: Scaler # in dynamic mode
 
 
 static func from_args() -> void:
+	ssao = not "ssao=0" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("quality=") and LEVELS.has(a.substr(8)):
 			level = a.substr(8)
@@ -32,10 +34,11 @@ static func from_args() -> void:
 			upscaler = a.substr(9)
 
 
-static func apply(view: Viewport, env: Environment, sun: DirectionalLight3D) -> void:
+## `painted`: the land has the shade of its corners in its pictures, so SSAO is only for quality high.
+static func apply(view: Viewport, env: Environment, sun: DirectionalLight3D, painted := false) -> void:
 	var q: Dictionary = LEVELS[level]
 	fit(view)
-	env.ssao_enabled = q.ssao > 0
+	env.ssao_enabled = q.ssao > (1 if painted else 0) and ssao
 	if q.ssao > 0:
 		var half: bool = q.ssao == 1
 		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW if half else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, half, 0.5, 2, 60.0, 200.0)
