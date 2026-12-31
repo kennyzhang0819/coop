@@ -4,6 +4,7 @@ uniform sampler2D bump : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D sand : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D stains : filter_linear_mipmap, repeat_enable; // the ground's own broad ones
 uniform sampler2D heights : filter_linear, repeat_disable; // of the land, a texel a node
+uniform sampler2D tints : filter_linear, repeat_disable; // what tone a part of the map has
 uniform vec2 lies_from;
 uniform vec2 lies_size;
 uniform float bright = 0.80;
@@ -16,7 +17,7 @@ varying vec3 tint;
 
 vec3 tint_at(vec3 v) {
 	float k = sin(v.x * 0.11 + 1.3) * sin(v.z * 0.13 + 0.4);
-	return bright * mix(vec3(0.93, 0.95, 1.02), vec3(1.07, 1.0, 0.93), 0.5 + 0.5 * k);
+	return bright * mix(vec3(0.95, 0.96, 1.01), vec3(1.05, 1.0, 0.95), 0.5 + 0.5 * k) * textureLod(tints, (v.xz - lies_from) / lies_size, 0.0).rgb * 2.0;
 }
 
 float foot_of(float o, float s) {
@@ -29,5 +30,5 @@ vec3 sanded(vec3 c, vec3 up, float may, vec3 at_, float over_, out float lies) {
 	float foot = foot_of(over_, s.a);
 	lies = clamp(max(level * 0.93, foot * 0.9), 0.0, 1.0) * may;
 	vec3 broad = mix(vec3(0.76, 0.75, 0.80), vec3(1.08, 1.02, 0.95), smoothstep(0.25, 0.75, texture(stains, at_.xz / 71.0).a));
-	return mix(c, s.rgb * calm * broad, lies);
+	return mix(c, s.rgb * calm * broad * texture(tints, (at_.xz - lies_from) / lies_size).rgb * 2.0, lies);
 }

@@ -4,11 +4,15 @@ render_mode specular_schlick_ggx;
 #include "mesa_sand.gdshaderinc"
 
 // stone, bone and bronze, baked: colour with glow in alpha; normal x, y, roughness, metal
+uniform float bury = 0.0; // 1 for cliffs and ledges
 uniform vec3 haze : source_color = vec3(0.36, 0.22, 0.17);
 
 void vertex() {
 	vec3 v = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	STAND(v)
+	// a top that lies all but level with the land goes under it, or its cut edge shows
+	float sinks = bury * smoothstep(0.55, 0.28, over) * smoothstep(0.60, 0.85, NORMAL.y) * step(-0.6, over);
+	VERTEX.y -= sinks * (max(over, 0.0) + 0.05);
 }
 
 void fragment() {
