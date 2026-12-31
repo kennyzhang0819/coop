@@ -1,163 +1,17 @@
 {
- "ground": {
-  "earth": "ground_dirt",
-  "loose": "ground_gravel",
-  "crust": "ground_crust",
-  "dark": "ground_ash",
-  "rock": "ground_rock",
-  "floor": "ground_plates",
-  "paving": "ground_stone",
-  "junk": "ground_scrap"
- },
- "ground_look": {
-  "lamp_col": "b8e0d0",
-  "wet": 0.35
- },
- "lay": {
-  "low": {
-   "loose": [
-    0.3,
-    0.6,
-    0.7
-   ],
-   "crust": [
-    0.0,
-    0.5,
-    0.6
-   ],
-   "dark": [
-    0.0,
-    0.4,
-    1.0
-   ]
-  },
-  "high": {
-   "loose": [
-    0.2,
-    0.5,
-    0.8
-   ],
-   "dark": [
-    0.1,
-    0.4,
-    0.9
-   ]
-  },
-  "ramp": "paving",
-  "pad": "paving",
-  "foot": 0.75
- },
- "edges": {
-  "upper": {
-   "style": "cliffs",
-   "pieces": [
-    [
-     "rocks/cliff_a",
-     2.9
-    ],
-    [
-     "rocks/cliff_b",
-     3.4
-    ],
-    [
-     "rocks/cliff_c",
-     2.6
-    ]
-   ],
-   "size": 0.72,
-   "depth": 0.6,
-   "step": 2.4
-  },
-  "rim": {
-   "style": "bank"
-  },
-  "rock": {
-   "style": "cliffs",
-   "pieces": [
-    [
-     "rocks/cliff_a",
-     2.9
-    ],
-    [
-     "rocks/cliff_b",
-     3.4
-    ],
-    [
-     "rocks/cliff_c",
-     2.6
-    ],
-    [
-     "rocks/cliff_d",
-     3.9
-    ]
-   ],
-   "upper": [
-    [
-     "rocks/cliff_tall",
-     5.6
-    ],
-    [
-     "rocks/cliff_b",
-     3.4
-    ],
-    [
-     "rocks/cliff_d",
-     3.9
-    ]
-   ],
-   "stones": [
-    "rocks/boulder_a",
-    "rocks/boulder_b",
-    "rocks/boulder_c"
-   ],
-   "spires": [
-    "rocks/spire_a",
-    "rocks/spire_b"
-   ]
-  }
- },
- "pillar": "rocks/cliff_tall",
- "growth": [
-  "yard/tuft_a",
-  "yard/tuft_b"
- ],
+ "ground": {"earth": "moor/ground_peat", "loose": "moor/ground_pebbles", "crust": "moor/ground_mud", "dark": "moor/ground_heath", "rock": "moor/ground_rock", "floor": "moor/ground_flags", "paving": "moor/ground_flags", "junk": "moor/ground_litter"},
+ "ground_look": {"lamp_col": "b8e0d0", "wet": 0.35},
+ "lay": {"low": {"loose": [0.3, 0.6, 0.7], "crust": [0.0, 0.5, 0.6], "dark": [0.0, 0.4, 1.0]}, "high": {"loose": [0.2, 0.5, 0.8], "dark": [0.1, 0.4, 0.9]}, "ramp": "paving", "pad": "paving", "foot": 0.75},
+ "edges": {"upper": {"style": "cliffs", "pieces": [["moor/rocks/step_a", 2.0]], "size": 0.72, "depth": 0.6, "step": 2.4}, "rim": {"style": "bank"}, "rock": {"style": "cliffs", "pieces": [["moor/rocks/cliff_a", 3.0]], "upper": [["moor/rocks/cliff_b", 3.6]], "stones": ["moor/rocks/boulder_a"], "spires": ["moor/trees/dead_a"]}},
+ "pillar": "moor/rocks/cliff_tall",
+ "growth": ["moor/leaves/tuft_a", "moor/leaves/tuft_b", "moor/leaves/rush", "moor/leaves/heather", "moor/leaves/fern", "moor/leaves/shrooms", "moor/leaves/reeds", "moor/leaves/pads", "moor/leaves/ivy", "moor/leaves/beard", "moor/leaves/lip"],
  "growth_many": 0.34,
- "ore": {
-  "pieces": [
-   "ore/ore_a",
-   "ore/ore_b",
-   "ore/ore_c",
-   "ore/ore_d"
-  ],
-  "light": "3f9cff"
- },
- "vent": {
-  "piece": "yard/collar",
-  "crust": [
-   "rocks/boulder_a",
-   "rocks/boulder_b",
-   "rocks/boulder_c"
-  ],
-  "gas": "4dc7ad57",
-  "light": "4fe8d8"
- },
- "lamp": "ff9a45",
+ "ore": {"pieces": ["ore/ore_a", "ore/ore_b", "ore/ore_c", "ore/ore_d"], "light": "3f9cff"},
+ "overhead": ["moor/leaves/crown_a", "moor/leaves/crown_b", "moor/leaves/twigs_a", "moor/leaves/twigs_b", "moor/leaves/twigs_c", "moor/trees/dead_a", "moor/trees/dead_b", "moor/trees/dead_c", "moor/trees/live_a", "moor/trees/live_b"],
+ "vent": {"piece": "moor/rocks/vent", "gas": "4dc78a50", "light": "4fe8a8"},
+ "lamp": "ffa04a",
  "acts": {},
- "light": {
-  "calm": 0.7,
-  "tint_low": [
-   0.8,
-   1.0,
-   0.95
-  ],
-  "tint_high": [
-   0.85,
-   1.0,
-   0.95
-  ],
-  "void": "070d10",
-  "tall": 2.3,
-  "deep": -2.6,
-  "water": -0.75
- }
+ "light": {"deep": -2.6, "water": -0.75, "calm": 0.92, "sun": "b9cff2", "sun_power": 2.3, "sun_way": [-0.72, 0.8, 0.42], "fill": "4c8fae", "fill_power": 0.6, "sky": "6f93c4", "bounce": "24403f", "ambient_power": 0.72, "exposure": 1.0, "void": "060b0e", "tint_low": [1, 1, 1], "tint_high": [0.96, 0.97, 1.0], "tall": 2.3},
+ "dresser": "res://view/hd_moor/moor.gd",
+ "decals": "moor/decals"
 }

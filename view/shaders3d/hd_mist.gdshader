@@ -21,7 +21,7 @@ void fragment() {
 	float b = texture(waves, at.zx / span * 1.7 - vec2(TIME * 0.004, TIME * 0.007)).a;
 	vec3 c = tone;
 	float k = texture(glows, (at.xz + (a - 0.5) * 5.0 + 20.0) / glow_size).r;
-	c = mix(c, slag * (0.7 + 1.3 * k), k * k * (0.6 + 0.8 * a) * (0.93 + 0.07 * sin(TIME * 0.9 + at.x * 0.1)));
+	c = mix(c, slag * (0.25 + 1.5 * k * smoothstep(0.35, 0.8, a)), k * k * (0.6 + 0.8 * a) * (0.93 + 0.07 * sin(TIME * 0.9 + at.x * 0.1)));
 	ALBEDO = fogged(c, at.xz);
 	ALPHA = strength * mix(0.55, 1.0, smoothstep(0.7, 1.3, a + b)) * edge_at(at.xz);
 }
