@@ -281,8 +281,8 @@ Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.13
 
 What still gives it away, worst first:
 
-1. Slabs on the edges of cliffs are too large and too alike.
-2. The fields are flat in outline: their forms are painted.
+1. The fields are flat in outline: their forms are painted, what stands on them is low.
+2. Pale cloud patches in the water have edges a little too plain.
 3. The same 16 marks come back, though no large one twice on a screen.
 4. The grass tile shows its tufts as a pattern on large stretches.
 5. The forest round the edge is still fairly even from high above.

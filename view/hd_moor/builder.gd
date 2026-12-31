@@ -2,6 +2,7 @@ extends "res://view/hd/builder.gd"
 ## Stands the moor's pieces: cliffs of slate along every edge, masonry where the look says people built, banks and reeds by
 ## the water, trees and growth by rule, the rest from data/land/moor.json.
 
+const Lod := preload("res://view/lod3d.gd")
 const LEVEL := -0.75
 const MODULE := 3.0
 const STEPS: Array[String] = ["step_a", "step_c", "step_e", "step_b", "step_f", "step_d"]
@@ -65,6 +66,12 @@ func flush() -> void:
 	for m: Node in node.get_children():
 		if m is MultiMeshInstance3D:
 			m.layers = 4 # lamps and moon shine on it, the rim behind units does not
+			var name_ := String(m.name)
+			if name_.begins_with("moor_leaves_"):
+				if not name_.contains("crown") and not name_.contains("twigs") and not name_.contains("bush"):
+					Lod.reach(m, 95.0)
+			elif name_.begins_with("moor_"): # cards would lose leaves
+				m.multimesh.mesh = Lod.mesh(m.multimesh.mesh)
 		if m is MultiMeshInstance3D and GROWTH.any(func(g: String) -> bool: return String(m.name).contains("leaves_" + g)):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -94,7 +101,7 @@ func _mirror() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = Kit.mesh(k[0])
+		mm.mesh = Lod.mesh(Kit.mesh(k[0])) if not k[0].begins_with("moor/leaves/") else Kit.mesh(k[0])
 		mm.instance_count = all[key].size()
 		for i in all[key].size():
 			mm.set_instance_transform(i, all[key][i][0])
@@ -296,12 +303,19 @@ func _ledge(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
 
 ## Slabs that lie on the edge, and what broke off at the foot.
 func _fallen(p: Vector2, out: Vector2, y: float) -> void:
-	if y > 1.5 and _rng.randf() < 0.75:
-		var q := p - out * _rng.randf_range(0.15, 0.55)
-		var size := _rng.randf_range(0.45, 0.85)
-		var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * 0.55, size)), Vector3(q.x, y - 0.04, q.y))
-		if _off("moor/rocks/slab", at):
-			put("moor/rocks/slab", at, _slate())
+	# stretches of bare edge, and stretches where turf hangs over
+	if y > 1.5 and _land.ground._noise.get_noise_2d(p.x * 3.1 + 5.0, p.y * 3.1) > -0.08:
+		for k in 1 + _rng.randi() % 3:
+			var q := p - out * _rng.randf_range(-0.1, 0.7) + out.orthogonal() * _rng.randf_range(-0.9, 0.9)
+			var roll := _rng.randf()
+			var size := _rng.randf_range(0.14, 0.24) if roll < 0.6 else (_rng.randf_range(0.28, 0.40) if roll < 0.92 else _rng.randf_range(0.50, 0.62))
+			var piece: String = "moor/rocks/" + ["slab", "boulder_a", "boulder_c", "boulder_b"][_rng.randi() % 4]
+			var tip := Vector3(_rng.randf_range(-0.28, 0.28), _rng.randf() * TAU, _rng.randf_range(-0.28, 0.28))
+			var at := Transform3D(Basis.from_euler(tip).scaled(Vector3(size, size * _rng.randf_range(0.6, 0.9), size)), Vector3(q.x, y - size * _rng.randf_range(0.10, 0.32), q.y))
+			if _off(piece, at):
+				put(piece, at, _slate())
+	elif y > 1.5:
+		put("moor/leaves/lip", Transform3D(basis_of(out).scaled_local(Vector3.ONE * _rng.randf_range(0.9, 1.25)), Vector3(p.x, y - 0.02, p.y) + Vector3(out.x, 0, out.y) * 0.22), _low())
 	for k in 3:
 		var q := p + out * _rng.randf_range(0.55, 1.5) + out.orthogonal() * _rng.randf_range(-1.0, 1.0)
 		var size := _rng.randf_range(0.35, 0.95)
@@ -720,7 +734,7 @@ func ruts() -> void:
 				i += 3
 
 
-const RARE := {"flags": 34.0, "flags_few": 26.0, "foundation": 34.0, "bones": 40.0, "puddle": 13.0, "puddle_long": 13.0, "stones_large": 12.0, "stones": 7.0}
+const RARE := {"flags": 70.0, "flags_few": 48.0, "foundation": 34.0, "bones": 40.0, "puddle": 13.0, "puddle_long": 13.0, "stones_large": 12.0, "stones": 7.0}
 var _laid := {}
 const FORMS := {"lane": 0, "ditch": 1, "furrows": 2, "ring": 3}
 

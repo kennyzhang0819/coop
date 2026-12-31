@@ -16,7 +16,7 @@ void vertex() {
 	age = fract(TIME / k.y + k.x);
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec3 r = INV_VIEW_MATRIX[0].xyz, u = INV_VIEW_MATRIX[1].xyz;
-	float s = 0.25;
+	float s = 0.32;
 	q = VERTEX.xy * 2.0;
 	vec2 v = VERTEX.xy;
 	if (kind < 0.5) { // rocks as it falls, blown a little to the right, and lies still at last
@@ -31,7 +31,7 @@ void vertex() {
 	} else {
 		float t = TIME * (2.0 + own) + own * 50.0;
 		at = o + vec3(sin(t) * 0.42 + sin(t * 2.7) * 0.14, sin(t * 1.9) * 0.26, cos(t * 1.3) * 0.38);
-		s = 0.17;
+		s = 0.18;
 		v.x *= 0.35 + 0.65 * abs(sin(TIME * 19.0 + own * 20.0));
 	}
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + (r * v.x + u * v.y) * s, 1.0);
@@ -39,13 +39,13 @@ void vertex() {
 
 void fragment() {
 	float leaf = step(abs(q.y) * 1.9, 1.0 - q.x * q.x);
-	vec3 c = mix(vec3(0.46, 0.33, 0.13), vec3(0.33, 0.36, 0.16), step(0.5, fract(own * 7.0)));
+	vec3 c = mix(vec3(0.70, 0.48, 0.18), vec3(0.50, 0.52, 0.22), step(0.5, fract(own * 7.0)));
 	float a = leaf * smoothstep(0.0, 0.06, age) * smoothstep(1.0, 0.9, age);
 	if (kind > 0.5 && kind < 1.5) {
 		c = mix(vec3(2.4, 1.2, 0.35), vec3(1.4, 0.30, 0.06), age);
 		a = smoothstep(1.0, 0.3, length(q)) * (1.0 - age) * step(0.35, fract(own * 13.0 + floor(TIME / 2.0) * 0.37));
 	} else if (kind > 1.5) {
-		c = vec3(0.62, 0.55, 0.42);
+		c = vec3(0.95, 0.84, 0.62);
 		a = step(abs(q.y), 0.25 + 0.6 * abs(q.x)) * step(length(q), 1.0) * 0.9;
 	}
 	ALBEDO = fogged(c, at.xz);
