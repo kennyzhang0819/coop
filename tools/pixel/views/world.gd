@@ -18,13 +18,13 @@ func _init() -> void:
 	board.pixel = true
 	root.add_child(board)
 	await process_frame
-	board.play.show_all(false)
 	board.set_process(false)
-	board.clock.take(null)
 	board.cam.set_process(false)
+	board.play.show_all(false)
+	board.cam.nearest()
 	board.reveal = true
 	var w: RefCounted = board.world
-	var mid := Vector2(board.Stress.SPOTS[board.name_of])
+	var mid: Vector2 = board.Stress.SPOTS.get(board.name_of, Vector2(w.map.starts[0][0], w.map.starts[0][1]))
 	if opt.has("at"):
 		mid = Vector2(float(opt.at.get_slice(",", 0)), float(opt.at.get_slice(",", 1)))
 	for u: RefCounted in w.units: # nobody else in the picture
@@ -86,7 +86,7 @@ func _init() -> void:
 					for side in [0, 2]:
 						w.command(side, {"c": "order", "units": us.filter(func(u: RefCounted) -> bool: return u.owner == side).map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": mid + Vector2(0, -9 if side == 0 else 9)}})
 			"fall":
-				if t == 10:
+				if t == 8:
 					for u in us:
 						w.hurt(u, 99999.0)
 		if opt.scene != "all":

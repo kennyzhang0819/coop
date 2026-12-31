@@ -161,7 +161,11 @@ def side():
             r, l = 2 * math.pi * rnd(j, i, 3), 1.6 + 3.0 * rnd(j, i, 5)
             f.paint({(round(tip[0] + 1.4 + l * math.cos(r)), round(tip[1] + 1 + l * math.sin(r))): ("cyan" if j % 3 else "gold", 5 if j % 2 else 4)}, False)
         h.append(f)
-    return {"clips": {"death": out, "work": h}, "cell": 53, "foot": 36}
+    old = KINDS["mechanic"]  # the old frames too, so that the side is whole on one sheet
+    c = {n: [stamp(Fig(), was("mechanic", i, n)) for i in range(m)] for n, (_, m) in old["anims"].items()}
+    low = Image.open(f"{ROOT}/art/kinds/mechanic_sheet.png").convert("RGBA").crop((0, 0, old["cell"], old["cell"])).getbbox()[3] - 2
+    aims = [(x, y + old["cell"] / 2 - 0.5 - low) for x, y in old["aims"]]
+    return {"clips": {**c, "death": out, "work": h}, "cell": 53, "foot": 36, "whole": True, "turns": [60, 30, 0, -30, -60], "aims": aims, "tip": aims[2]}
 
 
 def views():
