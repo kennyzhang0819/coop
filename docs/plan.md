@@ -17,6 +17,15 @@ Written but only run, not checked one by one: each ability's effect, the powers,
 - [x] Nine units and three halls as 3D models, by script ([models.md](models.md))
 - [x] 200 models at once on a MacBook M3 Pro, 1600x900: 7 fps with Compatibility (140 ms of drawing on the CPU), 138 fps with Forward+ on Metal (1 ms), sim 8 to 11 ms a tick
 
+## Art direction (open)
+
+Smooth units on rough, detailed land clash, so one style has to cover both. Units decide, maps follow.
+
+- [ ] Three trials: detailed units (`claude/art-units`), land smooth and detailed (`claude/art-maps`), pixel art in 3D (`claude/art-pixel3d`)
+- [ ] The owner picks a style
+- [ ] The rest of the units and all buildings in it
+- [ ] All maps redone in it
+
 ## Stage 1: Playable sandbox
 
 Milestone: one person builds a base and an army and gives orders, with mouse and keys as in StarCraft II.
@@ -31,7 +40,7 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 Milestone: a test per ability. Side by side, one agent per faction.
 
 - [ ] Humans (16), [ ] Beasts (15), [ ] Plants (18): abilities, forms, upgrades, and numbers held against the originals
-- [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction)
+- [ ] Every other unit, building, enemy and worker as a 3D model (one agent per faction): Humans and Beasts done
 - [ ] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units within a tick's budget
 

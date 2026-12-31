@@ -4,7 +4,8 @@ extends SceneTree
 ## beside: the 2D drawing over the model. play: a clip in 8 frames for each unit (clip=walk). Loads the bytes as the game does.
 
 const DIR := "res://art3d/units/"
-const HALLS := ["citadel", "great_den", "bloomwood", "bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
+const HALLS := ["citadel", "great_den", "bloomwood", "wound", "dragon_nest", "tavern", "chop_shop", "grub_hole", "last_bell",
+	"bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
 const DARK := Color("3a3632")
 const PLAYER := [Color("d8343a"), Color("2f7de0"), Color("e08a1e"), Color("9a48d8")]
 var stage: SubViewport
@@ -38,13 +39,16 @@ static func load_model(name: String) -> Node3D:
 	var state := GLTFState.new()
 	if doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".glb"), "", state) != OK:
 		return null
-	return doc.generate_scene(state)
+	var model: Node3D = doc.generate_scene(state)
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			(m.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_is_srgb = true
+	return model
 
 static func paint(model: Node, color: Color) -> void:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
-			mat.vertex_color_is_srgb = true
 			if mat.resource_name == "team":
 				mat = mat.duplicate()
 				mat.albedo_color = color
@@ -103,18 +107,23 @@ func _put(name: String, at := Vector3.ZERO, color := -1) -> Node3D:
 	var m := load_model(name)
 	stage.add_child(m)
 	m.position = at
+	if index[name].get("air", false):
+		m.set_meta("air", true)
+	if index[name].has("s_stride"):
+		m.set_meta("lands", true)
+	if at != Vector3.ZERO:
+		m.set_meta("row", true)
 	if color >= 0:
 		paint(m, PLAYER[color])
-	else:
-		for part: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
-			for i in part.mesh.get_surface_count():
-				(part.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_is_srgb = true
 	return m
 
+## Flyers hang a cell over the ground, but for one that stands on its legs.
 func _pose(m: Node3D, clip: String, t: float) -> void:
-	var p: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
+	if m.has_meta("air") and m.get_parent() == stage and not m.has_meta("row"):
+		m.position.y = 0.0 if m.has_meta("lands") and (clip.begins_with("s_") or clip == "set") else 1.0
 	for k: Skeleton3D in m.find_children("*", "Skeleton3D", true, false):
-		k.reset_bone_poses()
+		k.reset_bone_poses()  # a clip leaves bones it does not move as the last one had them
+	var p: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
 	p.play(clip)
 	p.seek(minf(t, 0.999) * p.get_animation(clip).length, true)
 	p.pause()
@@ -134,7 +143,7 @@ func _sheet(name: String) -> Image:
 	var info: Dictionary = index[name]
 	var m := _put(name)
 	var tall: float = maxf(info.height, info.wide) * 1.3
-	var mid := Vector3(0, info.height * 0.46, 0)
+	var mid := Vector3(0, info.height * 0.46 + (1.0 if info.get("air", false) else 0.0), 0)
 	var rows: Array = [[], []]
 	const S := 400
 	_pose(m, "idle", 0.0)
@@ -144,7 +153,7 @@ func _sheet(name: String) -> Image:
 	for p: Array in [["walk", 0.0], ["walk", 0.5], ["attack", 0.1], ["attack", 0.35], ["attack", 0.6], ["work", 0.3], ["work", 0.6], ["death", 0.4], ["death", 1.0], ["set", 0.4], ["s_idle", 0.0], ["s_attack", 0.08]]:
 		if info.clips.has(p[0]):
 			_pose(m, p[0], p[1])
-			_look(mid, 20, 35, tall * 1.15)
+			_look(Vector3(mid.x, mid.y - (1.0 if m.position.y == 0.0 and m.has_meta("air") else 0.0), 0), 20, 35, tall * 1.15)
 			if rows[-1].size() == 5:
 				rows.append([])
 			rows[-1].append(await _picture(Vector2i(S, S)))
@@ -191,7 +200,7 @@ func _beside(names: PackedStringArray) -> Image:
 		rows[-2].append(cell)
 		var m := _put(n)
 		_pose(m, "idle", 0.0)
-		_look(Vector3(0, index[n].height * 0.45, 0), 12, 40, maxf(index[n].height, index[n].wide) * (1.45 if n in HALLS else 1.2))
+		_look(Vector3(0, index[n].height * 0.45 + m.position.y, 0), 12, 40, maxf(index[n].height, index[n].wide) * (1.45 if n in HALLS else 1.2))
 		rows[-1].append(await _picture(Vector2i(S, S)))
 		stage.remove_child(m)
 		m.free()
@@ -200,12 +209,14 @@ func _beside(names: PackedStringArray) -> Image:
 func _play(names: PackedStringArray, clip: String) -> Image:
 	var rows: Array = []
 	for n in names:
+		if not index[n].clips.has(clip):
+			continue
 		var m := _put(n)
 		var row: Array = []
 		var tall: float = maxf(index[n].height, index[n].wide) * 1.35
 		for i in 8:
 			_pose(m, clip, i / 8.0)
-			_look(Vector3(0, index[n].height * 0.42, 0), 0, 30, tall)
+			_look(Vector3(0, index[n].height * 0.42 + m.position.y, 0), 0, 30, tall)
 			row.append(await _picture(Vector2i(240, 240)))
 		rows.append(row)
 		stage.remove_child(m)

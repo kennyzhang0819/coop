@@ -11,21 +11,21 @@ def ore_beetle():
     m.bone("back", (0.02, 0, 0.36), "body")
     for i, x in enumerate((0.12, -0.06, -0.24)):
         m.bone(f"leg{i}.L", (x, 0.17, 0.22), "body")
-    m.add(ell((-0.12, 0, 0.27), (0.33, 0.24, 0.15), "chitin"), bone="body")
+    m.add(ell((-0.12, 0, 0.27), (0.33, 0.24, 0.15), "b_chitin"), bone="body")
     # Two wing cases, a dark seam between, ember pits along the sides.
-    case = shell((-0.16, 0.012, 0.25), (0.34, 0.29, 0.3), "rust", (4, 176), (-8, 82), (7, 4), 0.012)
+    case = shell((-0.16, 0.012, 0.25), (0.34, 0.29, 0.3), "b_rust", (4, 176), (-8, 82), (7, 4), 0.012)
     m.add(both(case), bone="back")
     for x, h in ((-0.06, 0.545), (-0.2, 0.545), (-0.34, 0.47)):   # ribs over the cases
-        rib = tube([(x, 0.05, h), (x - 0.01, 0.16, h - 0.05), (x - 0.02, 0.24, h - 0.16)], [0.014, 0.026, 0.014], 5, "rust")
+        rib = tube([(x, 0.05, h), (x - 0.01, 0.16, h - 0.05), (x - 0.02, 0.24, h - 0.16)], [0.014, 0.026, 0.014], 5, "b_rust")
         m.add(both(rib.set(lift=0.16)), bone="back")
-    m.add(both(*[horn([(x, 0.2, 0.47 - 0.02 * i), (x - 0.03, 0.25, 0.53 - 0.02 * i), (x - 0.09, 0.27, 0.56 - 0.03 * i)], 0.02, "rust", 5) for i, x in enumerate((-0.13, -0.27))]), bone="back")
+    m.add(both(*[horn([(x, 0.2, 0.47 - 0.02 * i), (x - 0.03, 0.25, 0.53 - 0.02 * i), (x - 0.09, 0.27, 0.56 - 0.03 * i)], 0.02, "b_rust", 5) for i, x in enumerate((-0.13, -0.27))]), bone="back")
     for x, y, z, s in ((-0.02, 0.255, 0.36, 0.034), (-0.18, 0.272, 0.36, 0.04), (-0.33, 0.225, 0.35, 0.034)):
-        m.add(both(rock((x, y, z), (s, s * 0.7, s), 5, "rust", 0, 9).glow("#fff0a0", "#ff8a1e", (x, y + 0.02, z), s)), bone="back")
+        m.add(both(rock((x, y, z), (s, s * 0.7, s), 5, "b_rust", 0, 9).glow("#fff0a0", "#ff8a1e", (x, y + 0.02, z), s)), bone="back")
     # Collar.
     m.add(hull([(0.2, 0.11, 0.42), (0.2, 0.2, 0.3), (0.17, 0.23, 0.22), (0.02, 0.15, 0.545), (0.0, 0.27, 0.38), (0.0, 0.29, 0.24), (0.21, 0.0, 0.46), (0.0, 0.0, 0.58)], bevel=0.018, both=True).team(), bone="body")
     m.add(both(horn([(0.04, 0.2, 0.47), (0.05, 0.27, 0.53), (0.12, 0.3, 0.57)], 0.03, n=5)), bone="body")
     # The shovel.
-    m.add(hull([(0.16, 0.14, 0.2), (0.17, 0.15, 0.36), (0.2, 0.06, 0.45), (0.33, 0.15, 0.34), (0.32, 0.17, 0.18), (0.36, 0.06, 0.4)], "chitin", 0.016, both=True).set(lift=0.12), bone="head")
+    m.add(hull([(0.16, 0.14, 0.2), (0.17, 0.15, 0.36), (0.2, 0.06, 0.45), (0.33, 0.15, 0.34), (0.32, 0.17, 0.18), (0.36, 0.06, 0.4)], "b_chitin", 0.016, both=True).set(lift=0.12), bone="head")
     m.add(hull([(0.32, 0.18, 0.13), (0.31, 0.17, 0.35), (0.34, 0.07, 0.42), (0.48, 0.2, 0.1), (0.47, 0.17, 0.22), (0.5, 0.07, 0.27), (0.53, 0.09, 0.09)], "mech", 0.018, both=True).set(lift=0.12), bone="head")
     m.add(both(hull([(0.46, 0.2, 0.1), (0.46, 0.12, 0.1), (0.5, 0.16, 0.14), (0.61, 0.17, 0.05), (0.6, 0.12, 0.05)], "mech_pale", 0.01)), bone="head")
     m.add(hull([(0.48, 0.05, 0.12), (0.5, 0.0, 0.17), (0.65, 0.03, 0.06), (0.62, 0.0, 0.05)], "mech_pale", 0.01, both=True), bone="head")
@@ -33,7 +33,7 @@ def ore_beetle():
     m.add(both(horn([(0.3, 0.12, 0.15), (0.42, 0.24, 0.12), (0.56, 0.24, 0.08), (0.64, 0.17, 0.05)], 0.034, "bone", 6)), bone="jaw.L")
     for i, (x, fx) in enumerate(((0.12, 0.2), (-0.06, -0.05), (-0.24, -0.33))):
         y = 0.35 if i != 1 else 0.38
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.15, 0.22), ((x + fx) / 2, y - 0.05, 0.25), (fx, y, 0.0)], [0.045, 0.04, 0], "chitin", "bone")))
+        m.add(both(*limb(f"leg{i}.L", [(x, 0.15, 0.22), ((x + fx) / 2, y - 0.05, 0.25), (fx, y, 0.0)], [0.045, 0.04, 0], "b_chitin", "bone")))
     m.info["stride"] = 0.62
 
     def idle(t):
@@ -77,8 +77,8 @@ def puffer():
     m.bone("legF.L", (0.16, 0.2, 0.18))
     m.bone("legB.L", (-0.2, 0.2, 0.18))
     c, R = Vector((-0.04, 0, 0.4)), (0.36, 0.36, 0.34)
-    ball = ell(tuple(c), R, "flesh", 14, 10, smooth=60)
-    ball.paint = lambda p, n: ("flesh", (0.07 if math.sin(p[0] * 21) * math.sin(p[1] * 19 + 1) * math.cos(p[2] * 17) > 0.2 else -0.06) + 0.08 * n.z)
+    ball = ell(tuple(c), R, "b_flesh", 14, 10, smooth=60)
+    ball.paint = lambda p, n: ("b_flesh", (0.07 if math.sin(p[0] * 21) * math.sin(p[1] * 19 + 1) * math.cos(p[2] * 17) > 0.2 else -0.06) + 0.08 * n.z)
     m.add(ball, bone="body")
 
     def on(a, e, k=1.0):
@@ -88,7 +88,7 @@ def puffer():
     # Blisters: a white core in amber, a swollen rim of skin.
     for a, e, s in ((62, 52, 0.15), (-58, 50, 0.15), (178, 62, 0.15), (118, 22, 0.12), (-122, 24, 0.12), (58, 8, 0.1), (-60, 6, 0.1), (180, 14, 0.11)):
         p, d = on(a, e, 0.93)
-        rim = lathe([(-0.02, s * 1.1), (0.035, s * 1.12), (0.05, s * 0.9), (0.0, s * 0.8)], 9, "flesh", 30).aim(d).move(*p)
+        rim = lathe([(-0.02, s * 1.1), (0.035, s * 1.12), (0.05, s * 0.9), (0.0, s * 0.8)], 9, "b_flesh", 30).aim(d).move(*p)
         m.add(rim.set(lift=-0.12), bone="glands")
         dome_ = lathe([(0, s * 0.92), (s * 0.4, s * 0.75), (s * 0.66, s * 0.4), (s * 0.74, 0)], 9, smooth=60).aim(d).move(*p)
         m.add(dome_.glow(SAC, SAC_RIM, p + d * s * 0.8, s * 0.8), bone="glands")
@@ -100,13 +100,13 @@ def puffer():
         a = math.radians((k - 4) * 34)
         q, z = math.sin(a), math.cos(a)
         m.add(tuft((0.23, q * 0.19, 0.36 + z * 0.2), (0.15, q * 0.8, z * 0.8 + 0.1), 0.25, 0.19, "white", 50, (-1, q * 0.3, z * 0.3), 0.03).team(), bone="body")
-    m.add(hull([(0.2, 0.15, 0.24), (0.22, 0.13, 0.42), (0.36, 0.12, 0.42), (0.34, 0.16, 0.26), (0.46, 0.1, 0.33), (0.47, 0.09, 0.23), (0.4, 0.05, 0.45)], "flesh", 0.018, both=True).set(lift=0.03), bone="head")
-    m.add(both(hull([(0.38, 0.03, 0.45), (0.5, 0.04, 0.38), (0.36, 0.17, 0.46), (0.45, 0.15, 0.38), (0.36, 0.1, 0.5)], "flesh", 0.01).set(lift=-0.18)), bone="head")
+    m.add(hull([(0.2, 0.15, 0.24), (0.22, 0.13, 0.42), (0.36, 0.12, 0.42), (0.34, 0.16, 0.26), (0.46, 0.1, 0.33), (0.47, 0.09, 0.23), (0.4, 0.05, 0.45)], "b_flesh", 0.018, both=True).set(lift=0.03), bone="head")
+    m.add(both(hull([(0.38, 0.03, 0.45), (0.5, 0.04, 0.38), (0.36, 0.17, 0.46), (0.45, 0.15, 0.38), (0.36, 0.1, 0.5)], "b_flesh", 0.01).set(lift=-0.18)), bone="head")
     m.add(both(eye((0.46, 0.09, 0.345), (0.05, 0.038), (1, 0.45, 0.4))), bone="head")
-    m.add(hull([(0.28, 0.13, 0.24), (0.3, 0.12, 0.12), (0.49, 0.1, 0.22), (0.48, 0.08, 0.14)], "flesh", 0.014, both=True).set(lift=-0.05), bone="jaw")
+    m.add(hull([(0.28, 0.13, 0.24), (0.3, 0.12, 0.12), (0.49, 0.1, 0.22), (0.48, 0.08, 0.14)], "b_flesh", 0.014, both=True).set(lift=-0.05), bone="jaw")
     m.add(both(horn([(0.47, 0.085, 0.19), (0.52, 0.1, 0.24), (0.51, 0.1, 0.33)], 0.027, n=5), horn([(0.48, 0.03, 0.2), (0.51, 0.03, 0.24), (0.5, 0.03, 0.28)], 0.018, n=4)), bone="jaw")
     for n, x in (("F", 0.17), ("B", -0.22)):
-        m.add(both(tube([(x, 0.17, 0.24), (x + 0.01, 0.23, 0.12), (x + 0.03, 0.24, 0.02)], [0.09, 0.08, 0.085], 8, "flesh").set(lift=-0.05).on(f"leg{n}.L"), *claws(x + 0.06, 0.24, 0.07, f"leg{n}.L")))
+        m.add(both(tube([(x, 0.17, 0.24), (x + 0.01, 0.23, 0.12), (x + 0.03, 0.24, 0.02)], [0.09, 0.08, 0.085], 8, "b_flesh").set(lift=-0.05).on(f"leg{n}.L"), *claws(x + 0.06, 0.24, 0.07, f"leg{n}.L")))
     m.info["stride"] = 0.7
 
     def idle(t):
@@ -147,24 +147,24 @@ def snapper():
     m.bone("dirt", (-0.05, 0, 0.3))
     m.bone("legF.L", (0.3, 0.3, 0.28), "body")
     m.bone("legB.L", (-0.4, 0.3, 0.28), "body")
-    g = "slate"
-    m.add(ell((-0.06, 0, 0.26), (0.56, 0.42, 0.13), "tan", 12, 6).set(lift=-0.1), bone="body")
+    g = "b_slate"
+    m.add(ell((-0.06, 0, 0.26), (0.56, 0.42, 0.13), "b_tan", 12, 6).set(lift=-0.1), bone="body")
     # The rim, block by block.
     for k in range(14):
         a = math.radians(360 / 14 * (k + 0.5))
         c, q = math.cos(a), math.sin(a)
-        m.add(hull([(x, y, z) for x, w, z in ((-0.07, 0.115, -0.04), (0.06, 0.135, -0.075), (-0.06, 0.11, 0.09), (0.045, 0.125, 0.04)) for y in (-w, w)], "honey", 0.014)
+        m.add(hull([(x, y, z) for x, w, z in ((-0.07, 0.115, -0.04), (0.06, 0.135, -0.075), (-0.06, 0.11, 0.09), (0.045, 0.125, 0.04)) for y in (-w, w)], "b_honey", 0.014)
               .rot("z", math.degrees(math.atan2(q * 0.62, c * 0.47))).move(-0.06 + 0.6 * c, 0.46 * q, 0.34).set(lift=-0.12 + 0.05 * (k % 2)), bone="body")
     # Plates of the dome: eight round five on the ridge.
     rnd = random.Random(4)
     for k in range(10):
         a = 18 + 36 * k
-        m.add(shell((-0.06, 0, 0.36), (0.57, 0.44, 0.4), "honey", (a - 16.5, a + 16.5), (4, 46), (2, 2), 0.02).set(lift=rnd.uniform(-0.06, 0.06)), bone="body")
+        m.add(shell((-0.06, 0, 0.36), (0.57, 0.44, 0.4), "b_honey", (a - 16.5, a + 16.5), (4, 46), (2, 2), 0.02).set(lift=rnd.uniform(-0.06, 0.06)), bone="body")
         if k % 2 == 0 or k in (3, 7):
             c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
             p = Vector((-0.06 + 0.46 * c, 0.36 * q, 0.56))
             m.add(horn([p, p + Vector((c * 0.1 - 0.02, q * 0.1, 0.1)), p + Vector((c * 0.14 - 0.1, q * 0.15, 0.22))], 0.06, n=6), bone="body")
-    m.add(shell((-0.06, 0, 0.36), (0.52, 0.4, 0.36), "honey", (0, 360), (40, 90), (10, 2), 0).set(lift=-0.35), bone="body")
+    m.add(shell((-0.06, 0, 0.36), (0.52, 0.4, 0.36), "b_honey", (0, 360), (40, 90), (10, 2), 0).set(lift=-0.35), bone="body")
     for x, w, z, l in ((0.2, 0.15, 0.665, 0.12), (-0.05, 0.17, 0.735, 0.14), (-0.31, 0.15, 0.68, 0.13)):
         m.add(hull([(x + l, w * 0.55, z), (x + l * 1.1, 0, z + 0.005), (x, w, z - 0.02), (x - l * 0.95, w * 0.6, z - 0.01), (x - l * 1.1, 0, z), (x + l * 0.4, w * 0.35, z + 0.07), (x - l * 0.5, w * 0.4, z + 0.075), (x + l, w * 0.5, z - 0.08), (x - l, w * 0.5, z - 0.08)], bevel=0.018, both=True).team(), bone="body")
         m.add(horn([(x, 0, z + 0.05), (x - 0.03, 0, z + 0.17), (x - 0.1, 0, z + 0.27)], 0.065, n=6), bone="body")
@@ -238,14 +238,14 @@ def toad():
     m.bone("legB.L", (-0.3, 0.38, 0.34), "body")
     m.bone("shinB.L", (-0.1, 0.56, 0.3), "legB.L")
     m.bone("tip", (-0.25, 0, 0.95), "body")
-    g = "wart"
+    g = "b_wart"
     skin = fuse([
         tube([(0.26, 0, 0.42), (0.05, 0, 0.45), (-0.25, 0, 0.44), (-0.5, 0, 0.36), (-0.66, 0, 0.26)], [(0.36, 0.24), (0.43, 0.32), (0.42, 0.33), (0.3, 0.24), (0.12, 0.1)], 14, g).on("body"),
         tube([(0.1, 0, 0.48), (0.35, 0, 0.5), (0.56, 0, 0.44)], [(0.38, 0.24), (0.37, 0.2), (0.24, 0.1)], 14, g).on("head"),
         *both(tube([(0.18, 0.3, 0.38), (0.26, 0.46, 0.24), (0.32, 0.46, 0.06)], [(0.13, 0.15), 0.1, 0.09], 8, g).on("legF.L"),
               tube([(-0.38, 0.28, 0.32), (-0.24, 0.46, 0.38), (-0.06, 0.54, 0.34)], [(0.18, 0.2), (0.16, 0.18), 0.12], 9, g).on("legB.L"),
               tube([(-0.04, 0.54, 0.34), (-0.2, 0.55, 0.18), (-0.26, 0.55, 0.08)], [0.12, 0.1, 0.08], 8, g).on("shinB.L"), tube([(-0.3, 0.55, 0.07), (-0.12, 0.56, 0.075), (0.0, 0.56, 0.055)], [(0.08, 0.06), (0.1, 0.07), (0.12, 0.05)], 8, g).on("shinB.L"))], 0.034, 1250, 3)
-    skin.paint = lambda p, n: ("tan" if n.z < -0.15 and p[0] > 0.1 else g, (0.08 if math.sin(p[0] * 27 + 1) * math.sin(p[1] * 25) > 0.45 else -0.05))
+    skin.paint = lambda p, n: ("b_tan" if n.z < -0.15 and p[0] > 0.1 else g, (0.08 if math.sin(p[0] * 27 + 1) * math.sin(p[1] * 25) > 0.45 else -0.05))
     m.add(skin)
     m.add(both(*claws(0.36, 0.46, 0.12, "legF.L"), *claws(-0.04, 0.56, 0.13, "shinB.L")))
     rnd = random.Random(12)
@@ -323,19 +323,19 @@ def croc():
     m.bone("legF.L", (0.12, 0.3, 0.34), "body")
     m.bone("legB.L", (-0.5, 0.3, 0.34), "body")
     m.bone("tip", (0.9, 0, 0.5), "head")
-    g = "rust"
+    g = "b_rust"
     skin = fuse([
         tube([(0.5, 0, 0.42), (0.25, 0, 0.46), (-0.15, 0, 0.46), (-0.5, 0, 0.4), (-0.78, 0, 0.32)], [(0.2, 0.17), (0.31, 0.25), (0.33, 0.26), (0.27, 0.21), (0.16, 0.14)], 12, g).on("body"),
         tube([(-0.66, 0, 0.34), (-0.9, 0, 0.25), (-1.1, 0, 0.17)], [(0.18, 0.16), (0.12, 0.12), (0.085, 0.09)], 9, g).on("tail"),
         tube([(-1.04, 0, 0.19), (-1.22, 0, 0.13), (-1.36, 0, 0.13)], [(0.09, 0.09), (0.06, 0.07), (0.02, 0.03)], 8, g).on("tail2"),
         *both(tube([(0.1, 0.22, 0.4), (0.12, 0.46, 0.3), (0.16, 0.52, 0.05)], [(0.15, 0.16), 0.11, 0.085], 8, g).on("legF.L"),
               tube([(-0.48, 0.2, 0.38), (-0.44, 0.46, 0.3), (-0.5, 0.52, 0.05)], [(0.18, 0.18), 0.13, 0.09], 8, g).on("legB.L"))], 0.036, 1100, 3)
-    skin.paint = lambda p, n: ("tan" if n.z < -0.4 else g, 0.1 * (1 if math.sin(p[0] * 40) * math.sin(p[1] * 30 + p[2] * 34) > 0 else -0.6))
+    skin.paint = lambda p, n: ("b_tan" if n.z < -0.4 else g, 0.1 * (1 if math.sin(p[0] * 40) * math.sin(p[1] * 30 + p[2] * 34) > 0 else -0.6))
     m.add(skin)
     m.add(both(*claws(0.21, 0.52, 0.13, "legF.L"), *claws(-0.45, 0.52, 0.13, "legB.L")))
     # Plates, lapped to the rear, each side of the ridge.
     for i, (x, w, z, l) in enumerate(((0.32, 0.3, 0.62, 0.17), (0.07, 0.35, 0.68, 0.18), (-0.2, 0.36, 0.68, 0.18), (-0.46, 0.31, 0.6, 0.17), (-0.7, 0.21, 0.47, 0.14))):
-        m.add(both(hull([(x + l, 0.05, z + 0.01), (x - l, 0.05, z + 0.07), (x + l * 0.9, w * 0.62, z - 0.05), (x - l * 1.15, w * 0.68, z - 0.01), (x + l * 0.7, w, z - 0.22), (x - l, w * 1.08, z - 0.2), (x + l, 0.05, z - 0.07), (x - l, 0.05, z - 0.04), (x + l * 0.5, w * 0.97, z - 0.28), (x - l * 0.8, w, z - 0.27)], "slate", 0.02).set(lift=0.04 * (i % 2) - 0.02)), bone="body")
+        m.add(both(hull([(x + l, 0.05, z + 0.01), (x - l, 0.05, z + 0.07), (x + l * 0.9, w * 0.62, z - 0.05), (x - l * 1.15, w * 0.68, z - 0.01), (x + l * 0.7, w, z - 0.22), (x - l, w * 1.08, z - 0.2), (x + l, 0.05, z - 0.07), (x - l, 0.05, z - 0.04), (x + l * 0.5, w * 0.97, z - 0.28), (x - l * 0.8, w, z - 0.27)], "b_slate", 0.02).set(lift=0.04 * (i % 2) - 0.02)), bone="body")
         s = (0.1, 0.115, 0.115, 0.1, 0.08)[i]
         m.add(hull([(x + l * 0.95, s * 0.6, z + 0.03), (x - l * 0.95, s, z + 0.08), (x + l, 0, z + 0.04), (x - l * 1.25, 0, z + 0.12), (x + l * 0.5, 0, z + 0.12), (x - l * 0.8, 0, z + 0.19), (x + l * 0.8, s * 0.6, z - 0.04), (x - l * 0.9, s, z - 0.02)], bevel=0.016, both=True).team(), bone="body")
     for x, y, h, z in ((0.14, 0.17, 0.42, 0.66), (-0.13, 0.19, 0.58, 0.7), (-0.4, 0.17, 0.5, 0.63), (-0.63, 0.12, 0.34, 0.52)):
@@ -344,19 +344,19 @@ def croc():
         m.add(horn([(x + 0.03, 0, z - 0.04), (x - 0.02, 0, z + 0.07), (x - 0.1, 0, z + 0.13)], 0.05, n=5), bone="tail" if x > -1 else "tail2")
     # Head: long, flat, plated on top, teeth outside.
     m.add(hull([(0.46, 0.19, 0.4), (0.46, 0.18, 0.52), (0.5, 0.09, 0.6), (0.7, 0.16, 0.5), (0.72, 0.17, 0.4), (0.7, 0.08, 0.56), (1.06, 0.1, 0.42), (1.05, 0.085, 0.48), (1.12, 0.05, 0.41), (1.1, 0.04, 0.48)], g, 0.018, both=True).set(lift=0.05), bone="head")
-    m.add(hull([(0.42, 0.13, 0.56), (0.44, 0.0, 0.66), (0.72, 0.12, 0.55), (0.78, 0.0, 0.58), (0.68, 0.0, 0.64), (0.62, 0.17, 0.53), (0.42, 0.19, 0.5)], "slate", 0.016, both=True).set(lift=0.05), bone="head")
-    m.add(both(hull([(0.62, 0.08, 0.6), (0.78, 0.07, 0.57), (0.62, 0.18, 0.56), (0.75, 0.15, 0.53), (0.63, 0.13, 0.63)], "slate", 0.01).set(lift=-0.08)), bone="head")
+    m.add(hull([(0.42, 0.13, 0.56), (0.44, 0.0, 0.66), (0.72, 0.12, 0.55), (0.78, 0.0, 0.58), (0.68, 0.0, 0.64), (0.62, 0.17, 0.53), (0.42, 0.19, 0.5)], "b_slate", 0.016, both=True).set(lift=0.05), bone="head")
+    m.add(both(hull([(0.62, 0.08, 0.6), (0.78, 0.07, 0.57), (0.62, 0.18, 0.56), (0.75, 0.15, 0.53), (0.63, 0.13, 0.63)], "b_slate", 0.01).set(lift=-0.08)), bone="head")
     m.add(both(eye((0.73, 0.155, 0.51), (0.055, 0.04), (0.6, 1, 0.5))), bone="head")
     m.add(both(rock((1.05, 0.055, 0.49), (0.035, 0.03, 0.025), 3, g, 0, 8)), bone="head")
-    m.add(hull([(0.48, 0.16, 0.38), (0.5, 0.13, 0.28), (1.02, 0.08, 0.36), (1.0, 0.06, 0.3)], "tan", 0.016, both=True).set(lift=-0.1), bone="jaw")
+    m.add(hull([(0.48, 0.16, 0.38), (0.5, 0.13, 0.28), (1.02, 0.08, 0.36), (1.0, 0.06, 0.3)], "b_tan", 0.016, both=True).set(lift=-0.1), bone="jaw")
     for i in range(5):
         x = 0.74 + 0.075 * i
         m.add(both(horn([(x, 0.155 - 0.013 * i, 0.42), (x + 0.01, 0.17 - 0.013 * i, 0.37), (x + 0.005, 0.165 - 0.013 * i, 0.32)], 0.024, n=4)), bone="head")
     # Arms: a grey upper arm up and out, then the scythe that comes down in front.
     m.add(both(tube([(0.3, 0.22, 0.54), (0.44, 0.42, 0.72), (0.62, 0.53, 0.88)], [(0.13, 0.13), (0.11, 0.11), (0.1, 0.1)], 8, g)), bone="arm.L")
-    m.add(both(hull([(0.32, 0.3, 0.72), (0.4, 0.2, 0.74), (0.56, 0.48, 0.98), (0.64, 0.4, 0.96), (0.4, 0.42, 0.62), (0.6, 0.6, 0.84), (0.46, 0.34, 0.88)], "slate", 0.018)), bone="arm.L")
+    m.add(both(hull([(0.32, 0.3, 0.72), (0.4, 0.2, 0.74), (0.56, 0.48, 0.98), (0.64, 0.4, 0.96), (0.4, 0.42, 0.62), (0.6, 0.6, 0.84), (0.46, 0.34, 0.88)], "b_slate", 0.018)), bone="arm.L")
     m.add(both(tube([(0.55, 0.5, 0.83), (0.68, 0.56, 0.93), (0.88, 0.58, 0.86), (1.06, 0.55, 0.62), (1.14, 0.48, 0.32), (1.13, 0.4, 0.04)], [(0.05, 0.08), (0.065, 0.11), (0.06, 0.115), (0.05, 0.1), (0.035, 0.07), 0], 8, "bone", smooth=45)), bone="blade.L")
-    m.add(both(ring_of((0.64, 0.55, 0.91), (1, 0.25, 0.25), 0.1, "slate")), bone="blade.L")
+    m.add(both(ring_of((0.64, 0.55, 0.91), (1, 0.25, 0.25), 0.1, "b_slate")), bone="blade.L")
     earth(m, (-0.15, 0), (0.72, 0.56), 0.3, 5, 12)
     m.info["stride"] = 1.4
     legs = ("legF.L", "legF.R", "legB.L", "legB.R")
@@ -423,23 +423,23 @@ def nurse():
     for i in range(6):
         (x0, z0, r0), (x1, z1, r1) = path[i], path[i + 1]
         a, b = Vector((x0, 0, z0)), Vector((x1, 0, z1))
-        q = tube([a, a.lerp(b, 0.12), a.lerp(b, 0.85), a.lerp(b, 1.12)], [(r0 * 0.95, r0 * 0.9), (r0 * 1.04, r0 * 0.98), (max(r1, r0 * 0.9) * 1.06, max(r1, r0 * 0.9) * 1.0), (r1 * 0.92, r1 * 0.88)], 14, ("honey", "chitin")[i % 2], smooth=32)
+        q = tube([a, a.lerp(b, 0.12), a.lerp(b, 0.85), a.lerp(b, 1.12)], [(r0 * 0.95, r0 * 0.9), (r0 * 1.04, r0 * 0.98), (max(r1, r0 * 0.9) * 1.06, max(r1, r0 * 0.9) * 1.0), (r1 * 0.92, r1 * 0.88)], 14, ("b_honey", "b_chitin")[i % 2], smooth=32)
         m.add(q.set(lift=0.05 if i % 2 == 0 else -0.02), bone="belly")
-    m.add(horn([(-0.94, 0, 0.44), (-1.1, 0, 0.3), (-1.17, 0, 0.12)], 0.085, "chitin", 7).set(lift=0.1), bone="sting")
+    m.add(horn([(-0.94, 0, 0.44), (-1.1, 0, 0.3), (-1.17, 0, 0.12)], 0.085, "b_chitin", 7).set(lift=0.1), bone="sting")
     # Chest, fur of the ruff.
-    m.add(ell((0.1, 0, 0.8), (0.3, 0.26, 0.25), "slate", 12, 8), bone="body")
+    m.add(ell((0.1, 0, 0.8), (0.3, 0.26, 0.25), "b_slate", 12, 8), bone="body")
     rnd = random.Random(3)
     for row, (x, r, l, n) in enumerate(((0.3, 0.17, 0.27, 9), (0.17, 0.24, 0.3, 11), (0.02, 0.24, 0.28, 10))):
         for k in range(n):
             a = math.radians((k - (n - 1) / 2) * 280 / n + row * 5)
             q, z = math.sin(a), math.cos(a)
-            t = tuft((x, q * r, 0.8 + z * r), (-0.7, q * 0.75, z * 0.6 + 0.05), l * rnd.uniform(0.9, 1.15), 0.2, "white" if row < 2 else "wing_pale", 40, (0.2, q, z), 0.035)
+            t = tuft((x, q * r, 0.8 + z * r), (-0.7, q * 0.75, z * 0.6 + 0.05), l * rnd.uniform(0.9, 1.15), 0.2, "white" if row < 2 else "b_wing_pale", 40, (0.2, q, z), 0.035)
             m.add(t.team() if row < 2 else t, bone="body")
     # Head.
-    m.add(hull([(0.32, 0.13, 0.78), (0.32, 0.16, 0.95), (0.36, 0.08, 1.08), (0.52, 0.16, 0.98), (0.56, 0.08, 1.04), (0.6, 0.12, 0.8), (0.67, 0.05, 0.92), (0.66, 0.05, 0.76), (0.46, 0.08, 0.7)], "chitin", 0.02, both=True).set(lift=0.08), bone="head")
+    m.add(hull([(0.32, 0.13, 0.78), (0.32, 0.16, 0.95), (0.36, 0.08, 1.08), (0.52, 0.16, 0.98), (0.56, 0.08, 1.04), (0.6, 0.12, 0.8), (0.67, 0.05, 0.92), (0.66, 0.05, 0.76), (0.46, 0.08, 0.7)], "b_chitin", 0.02, both=True).set(lift=0.08), bone="head")
     for s in (1, -1):
         m.add(ell((0.52, 0.145 * s, 0.93), (0.135, 0.085, 0.13), n=9, rings=7, smooth=70).glow("#ffb868", "#d0200c", (0.6, 0.23 * s, 1.02), 0.2), bone="head")
-        m.add(tube([(0.5, 0.06 * s, 1.05), (0.6, 0.11 * s, 1.19), (0.74, 0.16 * s, 1.26)], [0.026, 0.02, 0.022], 6, "chitin"), bone="head")
+        m.add(tube([(0.5, 0.06 * s, 1.05), (0.6, 0.11 * s, 1.19), (0.74, 0.16 * s, 1.26)], [0.026, 0.02, 0.022], 6, "b_chitin"), bone="head")
         m.add(ell((0.77, 0.17 * s, 1.27), (0.05, 0.045, 0.045), n=7, rings=5).glow(SAC, SAC_RIM, (0.78, 0.17 * s, 1.31), 0.09), bone="head")
         m.add(horn([(0.62, 0.05 * s, 0.77), (0.72, 0.1 * s, 0.72), (0.75, 0.04 * s, 0.65)], 0.034, n=6), bone="head")
     for i in range(5):   # her crown
@@ -447,15 +447,15 @@ def nurse():
         m.add(horn([(0.36, 0.11 * math.sin(a), 1.03), (0.31, 0.17 * math.sin(a), 1.16), (0.24, 0.21 * math.sin(a), 1.27 - 0.05 * abs(i - 2))], 0.036, "bone", 5), bone="head")
     # Wings, long and laid back.
     for b, root, tip, w, tr in (("wingA.L", (0.05, 0.12, 1.03), (-0.72, 0.8, 1.3), 0.16, 0.2), ("wingB.L", (-0.08, 0.1, 0.99), (-0.78, 0.42, 1.12), 0.1, 0.15)):
-        wg = wing(root, tip, w, tr, "wing_blue", (7, 3), 0.05, 0.02)
+        wg = wing(root, tip, w, tr, "b_wing_blue", (7, 3), 0.05, 0.02)
         r0, d = Vector(root), (Vector(tip) - Vector(root))
-        wg.paint = lambda p, n, r0=r0, d=d: ("wing_blue", 0.2 * ((Vector(p) - r0).dot(d) / d.length_squared) - 0.02)
-        m.add(both(wg.set(noise=0.02), *veins(root, tip, w, tr, "wing_blue", 0.014, 3, 0.055)), bone=b)
+        wg.paint = lambda p, n, r0=r0, d=d: ("b_wing_blue", 0.2 * ((Vector(p) - r0).dot(d) / d.length_squared) - 0.02)
+        m.add(both(wg.set(noise=0.02), *veins(root, tip, w, tr, "b_wing_blue", 0.014, 3, 0.055)), bone=b)
     # Legs: four to stand on, two that hold the drop.
     for i, (hip, knee, foot, r) in enumerate((((0.26, 0.17, 0.68), (0.48, 0.27, 0.62), (0.56, 0.1, 0.44), 0.05), ((0.08, 0.2, 0.66), (0.2, 0.52, 0.6), (0.3, 0.62, 0.0), 0.06), ((-0.1, 0.2, 0.66), (-0.26, 0.54, 0.62), (-0.42, 0.66, 0.0), 0.06))):
         mid = tuple((a + b) / 2 for a, b in zip(knee, foot)) if i else None
         path = [hip, knee, foot] if not i else [hip, knee, (mid[0] + 0.02, mid[1] + 0.03, mid[2] - 0.02), foot]
-        m.add(both(*limb(f"leg{i}.L", path, [r * 1.3, r, r * 0.9, 0][:len(path) - 1] + [0], "chitin", "chitin")))
+        m.add(both(*limb(f"leg{i}.L", path, [r * 1.3, r, r * 0.9, 0][:len(path) - 1] + [0], "b_chitin", "b_chitin")))
     m.add(ell((0.56, 0, 0.42), (0.14, 0.14, 0.17), n=11, rings=8, smooth=70).glow("#fff4b0", "#f29a14", (0.6, 0, 0.5), 0.24), bone="drop")
     m.info["stride"] = 0.7
 
@@ -499,7 +499,7 @@ def sporecap():
     for i, x in enumerate((0.26, 0.0, -0.3)):
         m.bone(f"leg{i}.L", (x, 0.24, 0.28), "body")
     m.bone("tip", (0, 0, 1.15), "cup")
-    g = "slate"
+    g = "b_slate"
     m.add(ell((-0.06, 0, 0.3), (0.56, 0.32, 0.17), g, 12, 8).set(lift=-0.06), bone="body")
     for i, x in enumerate((0.26, 0.02, -0.22, -0.44)):
         m.add(hull([(x + 0.13, 0.14, 0.43), (x - 0.14, 0.15, 0.47), (x + 0.12, 0.3, 0.32), (x - 0.13, 0.33, 0.34), (x + 0.1, 0.31, 0.22), (x - 0.1, 0.33, 0.22)], g, 0.018, both=True).set(lift=0.05), bone="body")
@@ -513,34 +513,34 @@ def sporecap():
         a = math.radians(40 * k + 20)
         c, q = math.cos(a), math.sin(a)
         s = rnd.uniform(0.13, 0.17)
-        m.add(shell((-0.1 + 0.38 * c, 0.29 * q, 0.45 + 0.03 * (k % 2)), (s, s, 0.06), "honey", (0, 360), (-25, 90), (8, 2), 0.01), bone="body")
+        m.add(shell((-0.1 + 0.38 * c, 0.29 * q, 0.45 + 0.03 * (k % 2)), (s, s, 0.06), "b_honey", (0, 360), (-25, 90), (8, 2), 0.01), bone="body")
     # The skirt.
     for k in range(13):
         a = math.radians(360 / 13 * k)
         c, q = math.cos(a), math.sin(a)
         m.add(tuft((-0.1 + 0.3 * c, 0.28 * q, 0.62), (c, q, -0.25), 0.3 * rnd.uniform(0.92, 1.1), 0.24, "white", 40, (0, 0, 1), 0.035, 0.5).team(), bone="cap")
     # The cap, a low dome with a rim turned under.
-    cap = lathe([(0.56, 0.5), (0.6, 0.9), (0.66, 1.0), (0.76, 0.985), (0.88, 0.86), (0.98, 0.64), (1.03, 0.36), (1.04, 0.0)], 16, "flesh", 45, "z").scale(0.52, 0.47, 1).move(-0.12, 0, 0)
+    cap = lathe([(0.56, 0.5), (0.6, 0.9), (0.66, 1.0), (0.76, 0.985), (0.88, 0.86), (0.98, 0.64), (1.03, 0.36), (1.04, 0.0)], 16, "b_flesh", 45, "z").scale(0.52, 0.47, 1).move(-0.12, 0, 0)
     cap.rough(0.012, 2)
-    cap.paint = lambda p, n: ("flesh", -0.02 if n.z > 0 else -0.25)
+    cap.paint = lambda p, n: ("b_flesh", -0.02 if n.z > 0 else -0.25)
     m.add(cap, bone="cap")
     for a, e, s in ((20, 32, 0.075), (72, 46, 0.09), (118, 24, 0.08), (165, 44, 0.085), (215, 26, 0.07), (258, 44, 0.09), (308, 26, 0.08), (345, 52, 0.06), (45, 10, 0.055), (140, 62, 0.055), (285, 14, 0.055), (190, 10, 0.06)):
         a, e = math.radians(a), math.radians(e)
         d = Vector((math.cos(a) * math.cos(e) / 0.52, math.sin(a) * math.cos(e) / 0.47, math.sin(e) / 0.38)).normalized()
         p = (-0.12 + 0.52 * math.cos(a) * math.cos(e), 0.47 * math.sin(a) * math.cos(e), 0.68 + 0.36 * math.sin(e))
-        m.add(lathe([(-0.02, s), (0.012, s * 0.9), (0.024, s * 0.5), (0.026, 0)], 8, "honey", 40).aim(d).move(*p).set(lift=0.18), bone="cap")
+        m.add(lathe([(-0.02, s), (0.012, s * 0.9), (0.024, s * 0.5), (0.026, 0)], 8, "b_honey", 40).aim(d).move(*p).set(lift=0.18), bone="cap")
     # The cup: white points round a red throat with a spark in it.
     for k in range(9):
         a = math.radians(40 * k)
         c, q = math.cos(a), math.sin(a)
         m.add(horn([(-0.05 + 0.14 * c, 0.14 * q, 1.0), (-0.05 + 0.21 * c, 0.21 * q, 1.08), (-0.05 + 0.2 * c, 0.2 * q, 1.2)], 0.055, n=5), bone="cup")
-    m.add(lathe([(0.98, 0.17), (1.06, 0.19), (1.05, 0.14), (1.01, 0.08)], 12, "flesh", 30, "z").move(-0.05, 0, 0).set(lift=-0.3), bone="cup")
+    m.add(lathe([(0.98, 0.17), (1.06, 0.19), (1.05, 0.14), (1.01, 0.08)], 12, "b_flesh", 30, "z").move(-0.05, 0, 0).set(lift=-0.3), bone="cup")
     m.add(ell((-0.05, 0, 1.03), (0.09, 0.09, 0.05), n=8, rings=5).glow("#ffd0a0", "#e02a18", (-0.05, 0, 1.08), 0.11), bone="cup")
     for x, y, h, s in ((-0.58, 0.1, 0.16, 0.07), (-0.66, -0.06, 0.22, 0.085), (-0.72, 0.12, 0.08, 0.055)):
-        m.add(tube([(x + 0.1, y, 0.36), (x, y, 0.36 + h)], [0.03, 0.026], 6, "wing_pale"), bone="buds")
-        m.add(lathe([(0, s * 0.6), (0.01, s), (s * 0.6, s * 0.75), (s * 0.95, 0)], 9, "flesh", 40, "z").move(x, y, 0.35 + h).set(lift=0.1), bone="buds")
+        m.add(tube([(x + 0.1, y, 0.36), (x, y, 0.36 + h)], [0.03, 0.026], 6, "b_wing_pale"), bone="buds")
+        m.add(lathe([(0, s * 0.6), (0.01, s), (s * 0.6, s * 0.75), (s * 0.95, 0)], 9, "b_flesh", 40, "z").move(x, y, 0.35 + h).set(lift=0.1), bone="buds")
     for i, (x, fx) in enumerate(((0.26, 0.4), (0.0, 0.02), (-0.3, -0.42))):
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.24, 0.28), ((x + fx) / 2, 0.45, 0.32), (fx, 0.54, 0.0)], [0.07, 0.06, 0], g, "slate")))
+        m.add(both(*limb(f"leg{i}.L", [(x, 0.24, 0.28), ((x + fx) / 2, 0.45, 0.32), (fx, 0.54, 0.0)], [0.07, 0.06, 0], g, "b_slate")))
     m.info["stride"] = 0.85
 
     def idle(t):
@@ -583,7 +583,7 @@ def nest():
     g = "bark_dark"
     skin = fuse([tube([(0.62, 0, 0.42), (0.35, 0, 0.44), (-0.1, 0, 0.46), (-0.5, 0, 0.44), (-0.78, 0, 0.36)], [(0.3, 0.16), (0.48, 0.24), (0.58, 0.29), (0.5, 0.26), (0.24, 0.14)], 14, g).on("body"),
                  lathe([(0.4, 0.5), (0.62, 0.5), (0.78, 0.44)], 14, g, axis="z").move(-0.14, 0, 0).on("body")], 0.05, 800, 3)
-    skin.paint = lambda p, n: ("rust" if n.z < 0.1 else g, 0.06 * math.sin(p[0] * 17 + 2 * math.sin(p[1] * 11)) - 0.1)
+    skin.paint = lambda p, n: ("b_rust" if n.z < 0.1 else g, 0.06 * math.sin(p[0] * 17 + 2 * math.sin(p[1] * 11)) - 0.1)
     m.add(skin)
     # Plates on the brow and sides.
     for k in range(7):
@@ -592,7 +592,7 @@ def nest():
         m.add(hull([(0.1, y, z) for y, z in ((-0.13, 0.1), (0.13, 0.1), (-0.1, -0.09), (0.1, -0.09))] + [(-0.12, y, 0.15) for y in (-0.12, 0.12)] + [(0.0, y, 0.17) for y in (-0.09, 0.09)], "bark", 0.022).rot("z", math.degrees(a)).move(-0.1 + 0.55 * c, 0.5 * q, 0.55).set(lift=-0.1 + 0.05 * (k % 2)), bone="body")
     # Face: a wide jaw, six small eyes.
     m.add(hull([(0.45, 0.32, 0.36), (0.45, 0.3, 0.52), (0.5, 0.15, 0.62), (0.76, 0.24, 0.5), (0.8, 0.24, 0.36), (0.88, 0.1, 0.48), (0.92, 0.1, 0.36), (0.78, 0.1, 0.58)], g, 0.025, both=True).set(lift=0.04), bone="head")
-    m.add(hull([(0.45, 0.28, 0.32), (0.5, 0.24, 0.16), (0.8, 0.25, 0.3), (0.78, 0.2, 0.17), (0.96, 0.1, 0.28), (0.9, 0.09, 0.17)], "wart", 0.022, both=True), bone="jaw")
+    m.add(hull([(0.45, 0.28, 0.32), (0.5, 0.24, 0.16), (0.8, 0.25, 0.3), (0.78, 0.2, 0.17), (0.96, 0.1, 0.28), (0.9, 0.09, 0.17)], "b_wart", 0.022, both=True), bone="jaw")
     for i, y in enumerate((0.05, 0.15, 0.235)):
         x = 0.95 - 0.75 * y * y * 4
         m.add(both(horn([(x - 0.03, y, 0.38), (x + 0.03, y * 1.05, 0.3), (x + 0.01, y * 1.05, 0.2)], 0.042, n=5)), bone="head")
@@ -603,7 +603,7 @@ def nest():
     for r, z, w in ((0.44, 0.74, 0.075), (0.47, 0.83, 0.06)):
         ring = [(-0.14 + r * math.cos(2 * math.pi * k / 14), r * 0.98 * math.sin(2 * math.pi * k / 14), z + 0.02 * (-1) ** k) for k in range(14)]
         for k in range(14):
-            m.add(tube([ring[k], ring[(k + 1) % 14]], [w, w * 0.85], 5, "wart", smooth=40).set(lift=0.05 * (k % 3)), bone="crown")
+            m.add(tube([ring[k], ring[(k + 1) % 14]], [w, w * 0.85], 5, "b_wart", smooth=40).set(lift=0.05 * (k % 3)), bone="crown")
     for k in range(17):
         a = 2 * math.pi * (k + 0.5) / 17
         c, q = math.cos(a), math.sin(a)
@@ -621,7 +621,7 @@ def nest():
     m.add(tuft((-0.56, 0, 0.68), (-1, 0, -0.3), 0.36, 0.44, "white", 55, (0, 0, 1), 0.04, 0.45).team(), bone="body")
     for i, (x, fx) in enumerate(((0.4, 0.62), (0.1, 0.18), (-0.22, -0.28), (-0.52, -0.72))):
         y = 0.84 if i in (1, 2) else 0.72
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.4, 0.34), ((x + fx) / 2, y - 0.1, 0.44), (fx, y, 0.0)], [0.095, 0.085, 0], "rust", "rust")))
+        m.add(both(*limb(f"leg{i}.L", [(x, 0.4, 0.34), ((x + fx) / 2, y - 0.1, 0.44), (fx, y, 0.0)], [0.095, 0.085, 0], "b_rust", "b_rust")))
         m.add(both(horn([(fx, y - 0.005, 0.1), (fx, y, 0.0)], 0.03, n=5)), bone=f"leg{i}.L")
     m.info["stride"] = 0.95
 
@@ -661,27 +661,27 @@ def locust():
     m.bone("legB.L", (-0.06, 0.1, 0.24), "body")
     m.bone("shinB.L", (-0.28, 0.24, 0.56), "legB.L")
     m.bone("tip", (0.45, 0, 0.26), "head")
-    g = "rust"
+    g = "b_rust"
     for i in range(6):   # tail end in rings
         x, r = 0.02 - 0.085 * i, 0.13 - 0.017 * i
         m.add(tube([(x + 0.02, 0, 0.26 - 0.012 * i), (x - 0.06, 0, 0.255 - 0.012 * i), (x - 0.1, 0, 0.25 - 0.012 * i)], [(r, r), (r * 1.03, r * 1.03), (r * 0.8, r * 0.8)], 10, g, smooth=30).set(lift=0.06 if i % 2 else -0.05), bone="body")
-    m.add(hull([(0.2, 0.1, 0.16), (0.22, 0.11, 0.32), (0.2, 0.05, 0.43), (0.02, 0.13, 0.17), (0.0, 0.14, 0.33), (-0.06, 0.05, 0.45)], "tan", 0.018, both=True).set(lift=0.08), bone="body")
+    m.add(hull([(0.2, 0.1, 0.16), (0.22, 0.11, 0.32), (0.2, 0.05, 0.43), (0.02, 0.13, 0.17), (0.0, 0.14, 0.33), (-0.06, 0.05, 0.45)], "b_tan", 0.018, both=True).set(lift=0.08), bone="body")
     m.add(hull([(0.2, 0.09, 0.2), (0.2, 0.09, 0.4), (0.24, 0.04, 0.46), (0.33, 0.09, 0.36), (0.37, 0.05, 0.4), (0.38, 0.07, 0.17), (0.41, 0.03, 0.28), (0.28, 0.08, 0.14)], g, 0.016, both=True).set(lift=0.06), bone="head")
     for s in (1, -1):
         m.add(ell((0.31, 0.085 * s, 0.355), (0.065, 0.045, 0.06), n=8, rings=6, smooth=70).glow("#ffb070", "#d8220c", (0.35, 0.13 * s, 0.4), 0.09), bone="head")
-        m.add(tube([(0.32, 0.03 * s, 0.43), (0.42, 0.09 * s, 0.56), (0.4, 0.17 * s, 0.68), (0.28, 0.23 * s, 0.72)], [0.016, 0.013, 0.011, 0.004], 5, "wing_pale"), bone="head")
+        m.add(tube([(0.32, 0.03 * s, 0.43), (0.42, 0.09 * s, 0.56), (0.4, 0.17 * s, 0.68), (0.28, 0.23 * s, 0.72)], [0.016, 0.013, 0.011, 0.004], 5, "b_wing_pale"), bone="head")
     m.add(both(horn([(0.37, 0.06, 0.2), (0.45, 0.085, 0.16), (0.47, 0.02, 0.12)], 0.03, n=5)), bone="jaw.L")
     # Cases like roofs along the back, pale wings showing under them.
-    case = wing((0.13, 0.05, 0.44), (-0.5, 0.2, 0.42), 0.1, 0.05, "wing_pale", (6, 2), 0.05, 0.035)
+    case = wing((0.13, 0.05, 0.44), (-0.5, 0.2, 0.42), 0.1, 0.05, "b_wing_pale", (6, 2), 0.05, 0.035)
     m.add(both(case.team()), bone="wing.L")
-    under = wing((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "wing_pale", (6, 2), 0.03, 0.015)
-    m.add(both(under, *veins((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "wing_pale", 0.008, 2, 0.03)), bone="wing.L")
-    m.add(both(*limb("legA.L", [(0.14, 0.08, 0.22), (0.2, 0.22, 0.26), (0.26, 0.27, 0.0)], [0.034, 0.03, 0], g, "tan")))
-    m.add(both(*limb("legA.L", [(0.05, 0.08, 0.22), (0.02, 0.24, 0.25), (0.0, 0.3, 0.0)], [0.034, 0.03, 0], g, "tan")))
+    under = wing((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "b_wing_pale", (6, 2), 0.03, 0.015)
+    m.add(both(under, *veins((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "b_wing_pale", 0.008, 2, 0.03)), bone="wing.L")
+    m.add(both(*limb("legA.L", [(0.14, 0.08, 0.22), (0.2, 0.22, 0.26), (0.26, 0.27, 0.0)], [0.034, 0.03, 0], g, "b_tan")))
+    m.add(both(*limb("legA.L", [(0.05, 0.08, 0.22), (0.02, 0.24, 0.25), (0.0, 0.3, 0.0)], [0.034, 0.03, 0], g, "b_tan")))
     m.add(both(tube([(-0.02, 0.1, 0.22), (-0.1, 0.16, 0.36), (-0.2, 0.21, 0.5), (-0.28, 0.24, 0.6)], [(0.05, 0.065), (0.06, 0.085), (0.045, 0.055), (0.035, 0.04)], 8, g, smooth=45).set(lift=0.1)), bone="legB.L")
-    m.add(both(tube([(-0.28, 0.24, 0.59), (-0.36, 0.265, 0.3), (-0.42, 0.28, 0.03)], [0.032, 0.026, 0.024], 6, "tan")), bone="shinB.L")
+    m.add(both(tube([(-0.28, 0.24, 0.59), (-0.36, 0.265, 0.3), (-0.42, 0.28, 0.03)], [0.032, 0.026, 0.024], 6, "b_tan")), bone="shinB.L")
     m.add(both(*[horn([(-0.31 - 0.05 * i, 0.25 + 0.01 * i, 0.46 - 0.15 * i), (-0.38 - 0.05 * i, 0.255 + 0.01 * i, 0.47 - 0.15 * i)], 0.02, n=4) for i in range(3)]), bone="shinB.L")
-    m.add(both(horn([(-0.44, 0.28, 0.03), (-0.34, 0.285, 0.035), (-0.27, 0.285, 0.0)], 0.03, "tan", 5)), bone="shinB.L")
+    m.add(both(horn([(-0.44, 0.28, 0.03), (-0.34, 0.285, 0.035), (-0.27, 0.285, 0.0)], 0.03, "b_tan", 5)), bone="shinB.L")
     m.info["stride"] = 0.8
 
     def idle(t):
@@ -733,30 +733,30 @@ def blowfly():
         (x0, z0, r0), (x1, z1, r1) = path[i], path[i + 1]
         a, b = Vector((x0, 0, z0)), Vector((x1, 0, z1))
         r = max(r1, r0 * 0.92)
-        q = tube([a, a.lerp(b, 0.1), a.lerp(b, 0.86), a.lerp(b, 1.1)], [r0 * 0.94, r0 * 1.05, r * 1.07, r1 * 0.94], 14, "rust", smooth=32)
-        q.paint = lambda p, n: ("flesh" if n.z < -0.45 else ("tan" if n.z > 0.75 else "rust"), 0.03)
+        q = tube([a, a.lerp(b, 0.1), a.lerp(b, 0.86), a.lerp(b, 1.1)], [r0 * 0.94, r0 * 1.05, r * 1.07, r1 * 0.94], 14, "b_rust", smooth=32)
+        q.paint = lambda p, n: ("b_flesh" if n.z < -0.45 else ("b_tan" if n.z > 0.75 else "b_rust"), 0.03)
         m.add(q, bone="belly")
         if i:
-            m.add(tube([a.lerp(b, -0.1), a.lerp(b, 0.13)], [r0 * 1.07, r0 * 1.075], 14, "chitin", smooth=32), bone="belly")
+            m.add(tube([a.lerp(b, -0.1), a.lerp(b, 0.13)], [r0 * 1.07, r0 * 1.075], 14, "b_chitin", smooth=32), bone="belly")
     for i, (x, z, r) in enumerate(((-0.36, 1.18, 0.05), (-0.6, 1.08, 0.055), (-0.82, 0.9, 0.05))):
         for s in (1, -1):
-            m.add(horn([(x, 0.12 * s, z), (x - 0.06, 0.14 * s, z + 0.09), (x - 0.16, 0.15 * s, z + 0.13)], r * 0.7, "chitin", 5), bone="belly")
-    m.add(ell((0.17, 0, 0.88), (0.33, 0.3, 0.29), "chitin", 12, 8).set(lift=0.04), bone="body")
+            m.add(horn([(x, 0.12 * s, z), (x - 0.06, 0.14 * s, z + 0.09), (x - 0.16, 0.15 * s, z + 0.13)], r * 0.7, "b_chitin", 5), bone="belly")
+    m.add(ell((0.17, 0, 0.88), (0.33, 0.3, 0.29), "b_chitin", 12, 8).set(lift=0.04), bone="body")
     # The shield, with bristles round it.
     m.add(hull([(0.38, 0.1, 1.06), (0.36, 0.22, 0.98), (0.12, 0.29, 1.03), (0.12, 0.16, 1.2), (-0.12, 0.2, 1.1), (-0.2, 0.0, 1.14), (-0.08, 0.1, 1.2), (0.4, 0.0, 1.1), (0.2, 0.0, 1.23), (0.14, 0.27, 0.93)], bevel=0.022, both=True).team(), bone="body")
     for k in range(10):
         a = math.radians(36 * k + 18)
         m.add(horn([(0.08 + 0.26 * math.cos(a), 0.25 * math.sin(a), 1.06), (0.05 + 0.34 * math.cos(a), 0.34 * math.sin(a), 1.16), (-0.02 + 0.38 * math.cos(a), 0.38 * math.sin(a), 1.25)], 0.022, "ink", 4), bone="body")
-    m.add(ell((0.5, 0, 0.84), (0.17, 0.17, 0.18), "chitin", 10, 7).set(lift=0.05), bone="head")
+    m.add(ell((0.5, 0, 0.84), (0.17, 0.17, 0.18), "b_chitin", 10, 7).set(lift=0.05), bone="head")
     for s in (1, -1):
         m.add(ell((0.55, 0.16 * s, 0.93), (0.18, 0.13, 0.19), n=12, rings=9, smooth=70).glow("#ffa070", "#a8140c", (0.68, 0.24 * s, 1.08), 0.27), bone="head")
-        m.add(tube([(0.68, 0.04 * s, 0.98), (0.76, 0.06 * s, 1.04), (0.84, 0.08 * s, 1.0)], [0.018, 0.022, 0.006], 5, "chitin"), bone="head")
-    m.add(tube([(0.6, 0, 0.76), (0.7, 0, 0.66), (0.74, 0, 0.56)], [0.06, 0.045, 0.06], 7, "slate"), bone="head")
-    wg = wing((0.12, 0.14, 1.12), (-0.62, 0.98, 1.42), 0.2, 0.26, "wing_pale", (8, 4), 0.06, 0.022)
-    m.add(both(wg.set(noise=0.02, lift=-0.05), *veins((0.12, 0.14, 1.12), (-0.62, 0.98, 1.42), 0.2, 0.26, "wart", 0.015, 4, 0.07, 6)), bone="wing.L")
+        m.add(tube([(0.68, 0.04 * s, 0.98), (0.76, 0.06 * s, 1.04), (0.84, 0.08 * s, 1.0)], [0.018, 0.022, 0.006], 5, "b_chitin"), bone="head")
+    m.add(tube([(0.6, 0, 0.76), (0.7, 0, 0.66), (0.74, 0, 0.56)], [0.06, 0.045, 0.06], 7, "b_slate"), bone="head")
+    wg = wing((0.12, 0.14, 1.12), (-0.62, 0.98, 1.42), 0.2, 0.26, "b_wing_pale", (8, 4), 0.06, 0.022)
+    m.add(both(wg.set(noise=0.02, lift=-0.05), *veins((0.12, 0.14, 1.12), (-0.62, 0.98, 1.42), 0.2, 0.26, "b_wart", 0.015, 4, 0.07, 6)), bone="wing.L")
     for b, x, d in (("legsF.L", 0.3, 0.06), ("legsF.L", 0.18, 0.02), ("legsB.L", 0.05, -0.05)):
-        m.add(both(*limb(b, [(x, 0.14, 0.66), (x + d, 0.32, 0.5), (x + d * 1.5, 0.3, 0.24), (x + d * 2.4 - 0.04, 0.34, 0.08)], [0.04, 0.032, 0.024, 0], "chitin", "chitin", 5)))
-    m.add(both(*limb("legsB.L", [(-0.08, 0.14, 0.62), (-0.14, 0.3, 0.42), (-0.2, 0.26, 0.18), (-0.28, 0.3, 0.02)], [0.04, 0.032, 0.024, 0], "chitin", "chitin", 5)))
+        m.add(both(*limb(b, [(x, 0.14, 0.66), (x + d, 0.32, 0.5), (x + d * 1.5, 0.3, 0.24), (x + d * 2.4 - 0.04, 0.34, 0.08)], [0.04, 0.032, 0.024, 0], "b_chitin", "b_chitin", 5)))
+    m.add(both(*limb("legsB.L", [(-0.08, 0.14, 0.62), (-0.14, 0.3, 0.42), (-0.2, 0.26, 0.18), (-0.28, 0.3, 0.02)], [0.04, 0.032, 0.024, 0], "b_chitin", "b_chitin", 5)))
     m.info["air"] = True
 
     def idle(t):
@@ -788,7 +788,7 @@ def slim(m, k):
     m.bones = {n: ((x, y * k, z), up) for n, ((x, y, z), up) in m.bones.items()}
 
 
-def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="flesh", thick=0.02):
+def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="b_flesh", thick=0.02):
     """A skin between fingers: from the wrist to each tip, scalloped between them, then to `back` on the body."""
     w = Vector(wrist)
     ends = [Vector(p) for p in tips] + [Vector(back)]
@@ -818,9 +818,9 @@ def bat():
     m.bone("feet", (-0.04, 0, 0.38), "body")
     m.bone("glaive", (0.04, 0, 0.13), "feet")
     m.bone("tip", (0.25, 0, 0.14), "glaive")
-    g = "wart"
+    g = "b_wart"
     ball = ell((0.02, 0, 0.62), (0.25, 0.25, 0.26), g, 12, 8, smooth=50)
-    ball.paint = lambda p, n: ("tan" if p[0] > 0.14 and p[2] < 0.62 else g, 0.06 * math.sin(p[1] * 40 + p[2] * 30))
+    ball.paint = lambda p, n: ("b_tan" if p[0] > 0.14 and p[2] < 0.62 else g, 0.06 * math.sin(p[1] * 40 + p[2] * 30))
     m.add(ball, bone="body")
     rnd = random.Random(2)
     for k in range(30):   # fur
@@ -832,13 +832,13 @@ def bat():
     # Face: heavy brow, ember eyes, a snub nose, fangs.
     m.add(hull([(0.18, 0.2, 0.72), (0.22, 0.06, 0.84), (0.29, 0.12, 0.7), (0.29, 0.03, 0.72), (0.2, 0.17, 0.66), (0.1, 0.17, 0.8)], g, 0.014, both=True).set(lift=0.12), bone="body")
     m.add(both(eye((0.265, 0.1, 0.665), (0.052, 0.04), (1, 0.5, 0.35), "#fff0a0", "#ff6a10")), bone="body")
-    m.add(hull([(0.24, 0.05, 0.62), (0.25, 0.04, 0.7), (0.35, 0.035, 0.6), (0.33, 0.03, 0.67), (0.24, 0.07, 0.56)], "tan", 0.01, both=True), bone="body")
-    m.add(hull([(0.12, 0.15, 0.53), (0.14, 0.11, 0.42), (0.3, 0.09, 0.52), (0.27, 0.07, 0.45)], "tan", 0.012, both=True).set(lift=-0.12), bone="jaw")
+    m.add(hull([(0.24, 0.05, 0.62), (0.25, 0.04, 0.7), (0.35, 0.035, 0.6), (0.33, 0.03, 0.67), (0.24, 0.07, 0.56)], "b_tan", 0.01, both=True), bone="body")
+    m.add(hull([(0.12, 0.15, 0.53), (0.14, 0.11, 0.42), (0.3, 0.09, 0.52), (0.27, 0.07, 0.45)], "b_tan", 0.012, both=True).set(lift=-0.12), bone="jaw")
     m.add(both(horn([(0.27, 0.08, 0.57), (0.31, 0.095, 0.52), (0.29, 0.09, 0.44)], 0.024, n=5)), bone="body")
     m.add(both(horn([(0.24, 0.1, 0.5), (0.29, 0.13, 0.56), (0.28, 0.13, 0.63)], 0.022, n=5)), bone="jaw")
     for s in (1, -1):   # ears
         m.add(hull([(0.08, 0.08 * s, 0.82), (0.12, 0.2 * s, 0.76), (0.0, 0.16 * s, 0.78), (0.0, 0.25 * s, 1.1), (0.06, 0.17 * s, 0.95)], g, 0.01), bone="body")
-        m.add(hull([(0.105, 0.11 * s, 0.82), (0.115, 0.18 * s, 0.79), (0.035, 0.235 * s, 1.03), (0.09, 0.16 * s, 0.9)], "flesh", 0), bone="body")
+        m.add(hull([(0.105, 0.11 * s, 0.82), (0.115, 0.18 * s, 0.79), (0.035, 0.235 * s, 1.03), (0.09, 0.16 * s, 0.9)], "b_flesh", 0), bone="body")
     for i in range(3):
         m.add(horn([(-0.04 - 0.08 * i, 0, 0.85 - 0.05 * i), (-0.08 - 0.09 * i, 0, 0.95 - 0.06 * i), (-0.16 - 0.1 * i, 0, 1.0 - 0.08 * i)], 0.035, n=5), bone="body")
     # Wings.
@@ -856,8 +856,8 @@ def bat():
     m.add(both(horn([wrist, (0.24, 0.54, 1.0), (0.3, 0.53, 0.97)], 0.04, n=5)), bone="hand.L")
     # Feet round the glaive, a crescent of bone lying flat.
     for s in (1, -1):
-        m.add(tube([(-0.02, 0.08 * s, 0.42), (-0.03, 0.09 * s, 0.28), (0.0, 0.06 * s, 0.17)], [0.045, 0.032, 0.03], 6, "flesh"), bone="feet")
-        m.add(horn([(-0.05, 0.05 * s, 0.2), (-0.03, 0.06 * s, 0.1), (0.05, 0.06 * s, 0.07)], 0.028, "flesh", 5), bone="feet")
+        m.add(tube([(-0.02, 0.08 * s, 0.42), (-0.03, 0.09 * s, 0.28), (0.0, 0.06 * s, 0.17)], [0.045, 0.032, 0.03], 6, "b_flesh"), bone="feet")
+        m.add(horn([(-0.05, 0.05 * s, 0.2), (-0.03, 0.06 * s, 0.1), (0.05, 0.06 * s, 0.07)], 0.028, "b_flesh", 5), bone="feet")
     out = []
     for i in range(13):
         a = math.radians(-128 + 256 * i / 12)
@@ -908,23 +908,23 @@ def blightwing():
         m.bone(f"arm{i}", (-0.15, (0.2, 0, -0.2)[i], 0.42), "body")
         m.bone(f"arm{i}b", (-0.6, (0.28, 0, -0.28)[i], 0.36), f"arm{i}")
     m.bone("tip", (0.8, 0, 0.42), "maw")
-    m.add(ell((-0.05, 0, 0.62), (0.52, 0.36, 0.24), "flesh", 12, 8).set(lift=-0.12), bone="body")
+    m.add(ell((-0.05, 0, 0.62), (0.52, 0.36, 0.24), "b_flesh", 12, 8).set(lift=-0.12), bone="body")
     # Fore shield with three horns.
-    m.add(hull([(0.6, 0.16, 0.72), (0.56, 0.26, 0.6), (0.4, 0.38, 0.6), (0.38, 0.33, 0.78), (0.12, 0.42, 0.62), (0.12, 0.34, 0.86), (0.4, 0.14, 0.92), (0.14, 0.12, 0.98), (0.62, 0.0, 0.74)], "slate", 0.024, both=True).set(lift=0.04), bone="body")
+    m.add(hull([(0.6, 0.16, 0.72), (0.56, 0.26, 0.6), (0.4, 0.38, 0.6), (0.38, 0.33, 0.78), (0.12, 0.42, 0.62), (0.12, 0.34, 0.86), (0.4, 0.14, 0.92), (0.14, 0.12, 0.98), (0.62, 0.0, 0.74)], "b_slate", 0.024, both=True).set(lift=0.04), bone="body")
     m.add(hull([(0.42, 0.09, 0.93), (0.4, 0.13, 0.86), (0.14, 0.11, 0.99), (0.13, 0.27, 0.9), (0.2, 0.0, 1.03), (0.46, 0.0, 0.93), (0.1, 0.0, 1.0), (0.38, 0.2, 0.84), (0.15, 0.24, 0.84)], bevel=0.018, both=True).team(), bone="body")
     m.add(horn([(0.5, 0, 0.84), (0.74, 0, 0.92), (0.92, 0, 1.08), (0.98, 0, 1.28)], 0.105, n=8), bone="body")
     m.add(both(horn([(0.44, 0.26, 0.76), (0.64, 0.36, 0.84), (0.78, 0.36, 0.98)], 0.07, n=6), horn([(0.2, 0.36, 0.72), (0.26, 0.54, 0.8), (0.18, 0.62, 0.92)], 0.06, n=6)), bone="body")
     # Wing cases, half open.
-    case = shell((-0.3, 0.02, 0.62), (0.56, 0.4, 0.34), "slate", (8, 172), (0, 80), (6, 3), 0.02)
+    case = shell((-0.3, 0.02, 0.62), (0.56, 0.4, 0.34), "b_slate", (8, 172), (0, 80), (6, 3), 0.02)
     m.add(both(case.rot("z", -9, (0.18, 0.08, 0)).rot("x", 7, (0, 0.08, 0.86))), bone="case.L")
     stripe = hull([(0.1, 0.1, 0.96), (0.12, 0.2, 0.92), (-0.3, 0.16, 1.01), (-0.32, 0.3, 0.93), (-0.68, 0.17, 0.86), (-0.66, 0.26, 0.82), (-0.3, 0.22, 0.86), (0.05, 0.17, 0.84), (-0.6, 0.2, 0.74)], bevel=0.014).team()
     m.add(both(stripe.rot("z", -6, (0.18, 0.08, 0)).move(0, 0.03, 0.005)), bone="case.L")
     m.add(both(*[horn([(x, 0.34, z), (x - 0.06, 0.46, z + 0.05), (x - 0.15, 0.51, z + 0.1)], 0.045, n=5) for x, z in ((-0.12, 0.8), (-0.36, 0.78), (-0.58, 0.7))]), bone="case.L")
     a, b = (0.06, 0.16, 0.88), (-0.62, 0.86, 1.1)
-    wg = wing(a, b, 0.13, 0.2, "honey", (7, 3), 0.05, 0.02)
-    m.add(both(wg.set(lift=-0.08), *veins(a, b, 0.13, 0.2, "wart", 0.013, 3, 0.06)), bone="wing.L")
+    wg = wing(a, b, 0.13, 0.2, "b_honey", (7, 3), 0.05, 0.02)
+    m.add(both(wg.set(lift=-0.08), *veins(a, b, 0.13, 0.2, "b_wart", 0.013, 3, 0.06)), bone="wing.L")
     # The maw: red folds, a ring of teeth, the eye in it.
-    m.add(tube([(0.2, 0, 0.5), (0.42, 0, 0.47), (0.6, 0, 0.44), (0.66, 0, 0.43)], [(0.27, 0.2), (0.27, 0.22), (0.21, 0.18), (0.16, 0.13)], 12, "flesh", smooth=40).set(lift=0.04), bone="maw")
+    m.add(tube([(0.2, 0, 0.5), (0.42, 0, 0.47), (0.6, 0, 0.44), (0.66, 0, 0.43)], [(0.27, 0.2), (0.27, 0.22), (0.21, 0.18), (0.16, 0.13)], 12, "b_flesh", smooth=40).set(lift=0.04), bone="maw")
     m.add(ell((0.63, 0, 0.44), (0.09, 0.14, 0.125), n=11, rings=8, smooth=70).glow("#fff2b0", "#f0780c", (0.72, 0, 0.47), 0.15), bone="maw")
     m.add(hull([(0.715, 0.018, 0.36), (0.715, 0.018, 0.52), (0.735, 0.0, 0.44), (0.66, 0.0, 0.44)], "ink", 0, both=True), bone="maw")
     m.add(both(tube([(0.48, 0.17, 0.42), (0.66, 0.33, 0.38), (0.88, 0.32, 0.34), (1.03, 0.17, 0.33), (1.06, 0.03, 0.35)], [0.085, 0.09, 0.075, 0.05, 0], 8, "bone", smooth=45)), bone="jaw.L")
@@ -938,11 +938,11 @@ def blightwing():
             y1 = y0 * 1.55
             x2 = -1.1 + 0.16 * j - (0.12 if y == 0 else 0)
             z2 = max(0.12, z - 0.12 + rnd.uniform(-0.05, 0.12))
-            m.add(tube([(0.1, y0 * 0.7, z + 0.06), (-0.2, y0, z), (-0.62, y1, z - 0.06)], [0.095, 0.085, 0.066], 7, "flesh", smooth=50), bone=f"arm{i}")
-            m.add(tube([(-0.6, y1, z - 0.055), (-0.86, y1 * 1.12, z2 - 0.03), (x2, y1 * 1.05, z2 + 0.06)], [0.068, 0.05, 0.0], 7, "flesh", smooth=50), bone=f"arm{i}b")
+            m.add(tube([(0.1, y0 * 0.7, z + 0.06), (-0.2, y0, z), (-0.62, y1, z - 0.06)], [0.095, 0.085, 0.066], 7, "b_flesh", smooth=50), bone=f"arm{i}")
+            m.add(tube([(-0.6, y1, z - 0.055), (-0.86, y1 * 1.12, z2 - 0.03), (x2, y1 * 1.05, z2 + 0.06)], [0.068, 0.05, 0.0], 7, "b_flesh", smooth=50), bone=f"arm{i}b")
             for q in range(3):
                 x = -0.25 - 0.17 * q
-                m.add(rock((x, y0 + (y1 - y0) * (0.12 + 0.36 * q), z + 0.05 - 0.02 * q), (0.035, 0.035, 0.03), q, "flesh", 0, 7).glow("#ffe08a", "#f08a20", (x, y0, z + 0.1), 0.08), bone=f"arm{i}")
+                m.add(rock((x, y0 + (y1 - y0) * (0.12 + 0.36 * q), z + 0.05 - 0.02 * q), (0.035, 0.035, 0.03), q, "b_flesh", 0, 7).glow("#ffe08a", "#f08a20", (x, y0, z + 0.1), 0.08), bone=f"arm{i}")
     slim(m, 0.94)
     m.info["air"] = True
     low = min(p.v[:, 2].min() for p in m.parts)
@@ -1015,62 +1015,62 @@ def moth():
 
     def piece(rows, a, b, c, d):
         return [r[c:d + 1] for r in rows[a:b + 1]]
-    inner = sheet(piece(g, 0, 9, 1, 6), "wing_moth", 0.025, 50)
-    inner.paint = lambda p, n: ("wing_moth", 0.17 + 0.09 * (1 if math.sin(p[1] * 21) > 0.2 else -1))
+    inner = sheet(piece(g, 0, 9, 1, 6), "b_wing_moth", 0.025, 50)
+    inner.paint = lambda p, n: ("b_wing_moth", 0.17 + 0.09 * (1 if math.sin(p[1] * 21) > 0.2 else -1))
     m.add(both(inner.set(noise=0.06, bone=lambda q: soft(q))))
     # The band in the team's colour, the dark rim round it.
     for part, look in ((piece(g, 9, 11, 1, 6), "team"), (piece(g, 0, 11, 6, 7), "team"), (piece(g, 0, 12, 0, 1), "dark"), (piece(g, 0, 12, 7, 8), "dark"), (piece(g, 11, 12, 1, 7), "dark")):
-        q = sheet(part, "wing_moth", 0.03 if look == "team" else 0.04, 50).set(noise=0.07)
+        q = sheet(part, "b_wing_moth", 0.03 if look == "team" else 0.04, 50).set(noise=0.07)
         m.add(both((q.team() if look == "team" else q.set(lift=-0.2)).set(bone=lambda p: soft(p))))
     # Ribs.
     for j, end in ((2, 11), (4, 11), (6, 9)):
-        m.add(both(tube([g[i][j] + V3((0, 0, 0.012)) for i in range(0, end + 1, 2)], [0.022 - 0.0025 * i for i in range(len(range(0, end + 1, 2)))], 4, "wing_moth").set(lift=-0.06, bone=lambda p: soft(p))))
+        m.add(both(tube([g[i][j] + V3((0, 0, 0.012)) for i in range(0, end + 1, 2)], [0.022 - 0.0025 * i for i in range(len(range(0, end + 1, 2)))], 4, "b_wing_moth").set(lift=-0.06, bone=lambda p: soft(p))))
     # The eye on the wing.
     c = V3((0.26, 1.0, 1.185))
     n = V3((-0.02, -0.12, 1)).normalized()
-    for r, z, col in ((0.24, 0.0, "ink"), (0.185, 0.012, "honey"), (0.115, 0.024, "ink")):
-        m.add(both(lathe([(-0.01, r), (0.012, r * 0.96), (0.016, 0)], 14, col, 30).aim(n).move(*(c + n * z)).set(lift=0.12 if col == "honey" else 0, bone=lambda p: soft(p))))
+    for r, z, col in ((0.24, 0.0, "ink"), (0.185, 0.012, "b_honey"), (0.115, 0.024, "ink")):
+        m.add(both(lathe([(-0.01, r), (0.012, r * 0.96), (0.016, 0)], 14, col, 30).aim(n).move(*(c + n * z)).set(lift=0.12 if col == "b_honey" else 0, bone=lambda p: soft(p))))
     m.add(both(lathe([(0, 0.05), (0.016, 0.03), (0.018, 0)], 8).aim(n).move(*(c + n * 0.04 + V3((0.02, -0.02, 0)))).glow("#fff6c8", "#ffc040", c, 0.09).set(bone=lambda p: soft(p))))
     # Hind wings, darker, with tails.
     lead2 = [(-0.05, 0.12, 0.92), (-0.12, 0.55, 0.96), (-0.3, 1.0, 1.0), (-0.75, 1.2, 1.0)]
     trail2 = [(-0.4, 0.1, 0.9), (-0.66, 0.3, 0.9), (-0.95, 0.52, 0.92), (-1.1, 0.86, 0.95)]
     h = span(lead2, trail2, 8, 5)
-    q = sheet(h, "wing_moth", 0.025, 50)
-    q.paint = lambda p, n: ("wing_moth", -0.12 + 0.1 * (1 if math.sin(p[0] * 9 + p[1] * 16) > 0.3 else -0.5))
+    q = sheet(h, "b_wing_moth", 0.025, 50)
+    q.paint = lambda p, n: ("b_wing_moth", -0.12 + 0.1 * (1 if math.sin(p[0] * 9 + p[1] * 16) > 0.3 else -0.5))
     m.add(both(q.set(noise=0.05)), bone="hind.L")
-    m.add(both(sheet([[V3(r[-1]) * 1.0, V3(r[-1]) + V3((-0.09, -0.03, -0.01))] for r in h], "wing_moth", 0.035).set(lift=0.12)), bone="hind.L")
+    m.add(both(sheet([[V3(r[-1]) * 1.0, V3(r[-1]) + V3((-0.09, -0.03, -0.01))] for r in h], "b_wing_moth", 0.035).set(lift=0.12)), bone="hind.L")
     c2 = V3((-0.52, 0.6, 1.0))
-    for r, z, col in ((0.13, 0, "ink"), (0.09, 0.012, "honey"), (0.045, 0.024, "ink")):
-        m.add(both(lathe([(-0.01, r), (0.012, r * 0.96), (0.016, 0)], 10, col, 30).aim((0, 0, 1)).move(*(c2 + V3((0, 0, z)))).set(lift=0.1 if col == "honey" else 0)), bone="hind.L")
-    m.add(both(tube([(-0.9, 0.62, 0.93), (-1.14, 0.66, 0.92), (-1.36, 0.6, 0.96)], [(0.07, 0.025), (0.05, 0.02), 0], 6, "wing_moth").set(lift=-0.08)), bone="hind.L")
+    for r, z, col in ((0.13, 0, "ink"), (0.09, 0.012, "b_honey"), (0.045, 0.024, "ink")):
+        m.add(both(lathe([(-0.01, r), (0.012, r * 0.96), (0.016, 0)], 10, col, 30).aim((0, 0, 1)).move(*(c2 + V3((0, 0, z)))).set(lift=0.1 if col == "b_honey" else 0)), bone="hind.L")
+    m.add(both(tube([(-0.9, 0.62, 0.93), (-1.14, 0.66, 0.92), (-1.36, 0.6, 0.96)], [(0.07, 0.025), (0.05, 0.02), 0], 6, "b_wing_moth").set(lift=-0.08)), bone="hind.L")
     # Body: fur on the shoulders, a ringed belly.
-    m.add(ell((0.18, 0, 0.88), (0.42, 0.27, 0.25), "slate", 12, 8), bone="body")
+    m.add(ell((0.18, 0, 0.88), (0.42, 0.27, 0.25), "b_slate", 12, 8), bone="body")
     rnd = random.Random(8)
     for row, (x, r, l, k0) in enumerate(((0.5, 0.17, 0.3, 9), (0.34, 0.24, 0.34, 11), (0.14, 0.25, 0.34, 11), (-0.06, 0.22, 0.3, 9))):
         for k in range(k0):
             a = math.radians((k - (k0 - 1) / 2) * 300 / k0 + row * 6)
             y, z = math.sin(a), math.cos(a)
-            m.add(tuft((x, y * r, 0.88 + z * r * 0.95), (-0.8, y * 0.55, z * 0.5), l * rnd.uniform(0.9, 1.15), 0.21, ("wing_pale", "slate", "wing_pale", "slate")[row], 35, (0.2, y, z), 0.035).set(lift=(0.02, 0.1, -0.08, 0.05)[row]), bone="body")
+            m.add(tuft((x, y * r, 0.88 + z * r * 0.95), (-0.8, y * 0.55, z * 0.5), l * rnd.uniform(0.9, 1.15), 0.21, ("b_wing_pale", "b_slate", "b_wing_pale", "b_slate")[row], 35, (0.2, y, z), 0.035).set(lift=(0.02, 0.1, -0.08, 0.05)[row]), bone="body")
     for i in range(5):
         x, r, z = -0.2 - 0.17 * i, 0.235 - 0.034 * i, 0.82 - 0.035 * i
-        m.add(tube([(x + 0.06, 0, z + 0.01), (x + 0.02, 0, z), (x - 0.12, 0, z - 0.025), (x - 0.17, 0, z - 0.03)], [r * 0.9, r * 1.05, r, r * 0.8], 11, "tan" if i % 2 == 0 else "slate", smooth=35).set(lift=0.02), bone="belly")
+        m.add(tube([(x + 0.06, 0, z + 0.01), (x + 0.02, 0, z), (x - 0.12, 0, z - 0.025), (x - 0.17, 0, z - 0.03)], [r * 0.9, r * 1.05, r, r * 0.8], 11, "b_tan" if i % 2 == 0 else "b_slate", smooth=35).set(lift=0.02), bone="belly")
     # Head.
-    m.add(hull([(0.52, 0.16, 0.76), (0.52, 0.17, 0.95), (0.58, 0.08, 1.05), (0.74, 0.13, 0.95), (0.76, 0.12, 0.78), (0.82, 0.04, 0.9), (0.8, 0.04, 0.74)], "slate", 0.02, both=True).set(lift=0.06), bone="head")
+    m.add(hull([(0.52, 0.16, 0.76), (0.52, 0.17, 0.95), (0.58, 0.08, 1.05), (0.74, 0.13, 0.95), (0.76, 0.12, 0.78), (0.82, 0.04, 0.9), (0.8, 0.04, 0.74)], "b_slate", 0.02, both=True).set(lift=0.06), bone="head")
     for s in (1, -1):
         m.add(ell((0.7, 0.14 * s, 0.9), (0.11, 0.075, 0.11), n=10, rings=7, smooth=70).glow("#ffe890", "#e87808", (0.78, 0.2 * s, 0.98), 0.16), bone="head")
         root = V3((0.7, 0.07 * s, 1.0))
         path = [root, root + V3((0.18, 0.08 * s, 0.17)), root + V3((0.36, 0.2 * s, 0.24)), root + V3((0.5, 0.34 * s, 0.22))]
-        m.add(tube(path, [0.026, 0.022, 0.017, 0.006], 5, "honey").set(lift=-0.05), bone="feel.L")
+        m.add(tube(path, [0.026, 0.022, 0.017, 0.006], 5, "b_honey").set(lift=-0.05), bone="feel.L")
         for k in range(5):   # combs of the feelers
             t = 0.4 + 0.52 * k
             i = min(int(t), 2)
             p = path[i].lerp(path[i + 1], t - i)
             for w in (1, -1):
                 d = V3((0.45, 0, 0.1)) + V3((-0.55 * w, 0.75 * w * s, 0.0))
-                m.add(tuft(p, d, 0.17 - 0.012 * k, 0.05, "honey", 15, (0, 0, 1), 0.015).set(lift=0.05), bone="feel.L")
+                m.add(tuft(p, d, 0.17 - 0.012 * k, 0.05, "b_honey", 15, (0, 0, 1), 0.015).set(lift=0.05), bone="feel.L")
     m.add(both(horn([(0.74, 0.08, 0.76), (0.92, 0.13, 0.72), (1.02, 0.08, 0.6)], 0.045, n=6)), bone="head")
     for i, x in enumerate((0.35, 0.18, 0.02)):
-        m.add(both(*limb("body", [(x, 0.14, 0.72), (x + 0.06, 0.27, 0.56), (x + 0.0, 0.22, 0.4)], [0.04, 0.032, 0], "slate", "bone", 5)))
+        m.add(both(*limb("body", [(x, 0.14, 0.72), (x + 0.06, 0.27, 0.56), (x + 0.0, 0.22, 0.4)], [0.04, 0.032, 0], "b_slate", "bone", 5)))
     # Young in rows, in amber.
     for i, (x, y, z, l) in enumerate(((-0.05, 0.12, 0.62, 0.3), (-0.05, -0.12, 0.62, 0.3), (-0.26, 0.0, 0.62, 0.38), (-0.28, 0.17, 0.62, 0.3), (-0.28, -0.17, 0.62, 0.3), (-0.5, 0.0, 0.6, 0.3))):
         e = ell((0, 0, 0), (l / 2, 0.085, 0.085), n=8, rings=6, smooth=70).rot("y", 90).move(x, y, z - l / 2)
@@ -1120,7 +1120,7 @@ def mosquito():
     for i, x in enumerate((0.14, 0.0, -0.12)):
         m.bone(f"leg{i}.L", (x, 0.14, 0.74), "body")
     m.bone("tip", (1.2, 0, 0.44), "needle")
-    m.add(ell((0.02, 0, 0.88), (0.25, 0.2, 0.2), "slate", 11, 8), bone="body")
+    m.add(ell((0.02, 0, 0.88), (0.25, 0.2, 0.2), "b_slate", 11, 8), bone="body")
     m.add(hull([(0.24, 0.07, 0.95), (0.2, 0.18, 0.88), (0.04, 0.22, 0.98), (0.02, 0.1, 1.14), (-0.18, 0.16, 1.02), (-0.24, 0.0, 1.02), (0.02, 0.0, 1.18), (0.26, 0.0, 0.98), (-0.14, 0.06, 1.12)], bevel=0.018, both=True).team(), bone="body")
     for x, z in ((0.14, 1.08), (0.0, 1.15), (-0.14, 1.08)):
         m.add(horn([(x, 0, z - 0.02), (x - 0.03, 0, z + 0.09), (x - 0.12, 0, z + 0.17)], 0.04, n=5), bone="body")
@@ -1137,29 +1137,29 @@ def mosquito():
             q = math.sin(a) * (r + 0.012)
             w = math.cos(a) * (r + 0.012)
             path.append(Vector((x, q, z)) + u * w)
-        m.add(tube(path, [(0.05, 0.02), (0.06, 0.025), (0.06, 0.025), (0.055, 0.025), (0.045, 0.02), 0.02], 6, "slate"), bone="belly")
+        m.add(tube(path, [(0.05, 0.02), (0.06, 0.025), (0.06, 0.025), (0.055, 0.025), (0.045, 0.02), 0.02], 6, "b_slate"), bone="belly")
     for i in (1, 2, 3):
         x, z, r = axis[i]
         d = (Vector((axis[i + 1][0], 0, axis[i + 1][1])) - Vector((axis[i - 1][0], 0, axis[i - 1][1]))).normalized()
-        m.add(tube([Vector((x, 0, z)) - d * 0.03, Vector((x, 0, z)) + d * 0.03], [r + 0.02, r + 0.02], 12, "chitin", smooth=30).set(lift=0.1), bone="belly")
+        m.add(tube([Vector((x, 0, z)) - d * 0.03, Vector((x, 0, z)) + d * 0.03], [r + 0.02, r + 0.02], 12, "b_chitin", smooth=30).set(lift=0.1), bone="belly")
     # Head and needle.
-    m.add(tube([(0.18, 0, 0.88), (0.34, 0, 0.82)], [0.1, 0.09], 8, "flesh"), bone="head")
+    m.add(tube([(0.18, 0, 0.88), (0.34, 0, 0.82)], [0.1, 0.09], 8, "b_flesh"), bone="head")
     m.add(hull([(0.28, 0.11, 0.7), (0.28, 0.13, 0.86), (0.32, 0.06, 0.94), (0.5, 0.09, 0.82), (0.5, 0.08, 0.68), (0.6, 0.03, 0.74), (0.58, 0.03, 0.66)], "bone", 0.018, both=True).set(lift=-0.12), bone="head")
     for s in (1, -1):
         m.add(ell((0.4, 0.12 * s, 0.82), (0.09, 0.06, 0.085), n=9, rings=7, smooth=70).glow("#ffd27a", "#e85a0c", (0.46, 0.17 * s, 0.88), 0.12), bone="head")
-        m.add(horn([(0.38, 0.05 * s, 0.9), (0.46, 0.13 * s, 1.08), (0.6, 0.18 * s, 1.18), (0.74, 0.16 * s, 1.16)], 0.036, "slate", 6), bone="head")
+        m.add(horn([(0.38, 0.05 * s, 0.9), (0.46, 0.13 * s, 1.08), (0.6, 0.18 * s, 1.18), (0.74, 0.16 * s, 1.16)], 0.036, "b_slate", 6), bone="head")
     m.add(tube([(0.52, 0, 0.72), (0.78, 0, 0.62), (1.0, 0, 0.53), (1.26, 0, 0.42)], [0.055, 0.036, 0.026, 0], 8, "bone", smooth=50), bone="needle")
     m.add(tube([(1.06, 0, 0.504), (1.17, 0, 0.458), (1.28, 0, 0.41)], [0.027, 0.021, 0], 7).glow("#ff7a50", "#c0140e", (1.28, 0, 0.41), 0.2), bone="needle")
     m.add(both(horn([(0.54, 0.05, 0.68), (0.66, 0.1, 0.58), (0.72, 0.07, 0.49)], 0.028, n=5)), bone="head")
     # Wings.
     for b, root, tip, w, tr in (("wingA.L", (0.02, 0.08, 1.08), (-0.34, 0.8, 1.32), 0.13, 0.16), ("wingB.L", (-0.1, 0.08, 1.04), (-0.74, 0.5, 1.2), 0.1, 0.14)):
-        wg = wing(root, tip, w, tr, "wing_rose", (7, 3), 0.04, 0.02)
-        m.add(both(wg.set(noise=0.03, lift=0.04), *veins(root, tip, w, tr, "flesh", 0.011, 3, 0.05)), bone=b)
+        wg = wing(root, tip, w, tr, "b_wing_rose", (7, 3), 0.04, 0.02)
+        m.add(both(wg.set(noise=0.03, lift=0.04), *veins(root, tip, w, tr, "b_flesh", 0.011, 3, 0.05)), bone=b)
         r0, t0 = Vector(root), Vector(tip)
         m.add(both(wing(r0.lerp(t0, 0.72) + Vector((0, 0, 0.034)), r0.lerp(t0, 1.03) + Vector((0, 0, 0.004)), w * 0.66, tr * 0.66, thick=0.03, n=(4, 2)).team()), bone=b)
     # Legs: up, out and down in a hook.
     for i, (x, fx, y) in enumerate(((0.14, 0.42, 0.6), (0.0, 0.04, 0.72), (-0.12, -0.38, 0.62))):
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.13, 0.76), (x + (fx - x) * 0.45, y * 0.66, 0.96), (fx, y, 0.5), (fx * 1.05 - 0.03, y * 0.88, 0.08)], [0.042, 0.034, 0.027, 0], "slate", "bone", 5)))
+        m.add(both(*limb(f"leg{i}.L", [(x, 0.13, 0.76), (x + (fx - x) * 0.45, y * 0.66, 0.96), (fx, y, 0.5), (fx * 1.05 - 0.03, y * 0.88, 0.08)], [0.042, 0.034, 0.027, 0], "b_slate", "bone", 5)))
     m.info["air"] = True
     low = min(p.v[:, 2].min() for p in m.parts)
     for p in m.parts:
@@ -1201,13 +1201,13 @@ def gazer():
         m.bone(f"arm{i}", (-0.1 + 0.24 * math.cos(a), 0.24 * math.sin(a), 0.62), "body")
         m.bone(f"arm{i}b", (-0.12 + 0.34 * math.cos(a), 0.36 * math.sin(a), 0.34), f"arm{i}")
     m.bone("tip", (0.8, 0, 0.98), "eye")
-    bag = lathe([(0.52, 0), (0.56, 0.24), (0.68, 0.42), (0.85, 0.5), (1.0, 0.48), (1.1, 0.3), (1.12, 0)], 13, "flesh", 60, "z").scale(1.12, 1.0, 1).move(-0.1, 0, 0)
+    bag = lathe([(0.52, 0), (0.56, 0.24), (0.68, 0.42), (0.85, 0.5), (1.0, 0.48), (1.1, 0.3), (1.12, 0)], 13, "b_flesh", 60, "z").scale(1.12, 1.0, 1).move(-0.1, 0, 0)
     m.add(bag, bone="body")
     for k in range(8):
         a = math.radians(45 * k + 65)
         if math.cos(a) < 0.75:
             p = (-0.1 + 0.545 * math.cos(a), 0.485 * math.sin(a), 0.78)
-            m.add(rock(p, (0.045, 0.045, 0.03), k, "honey", 0, 8).glow("#fff0a0", "#f0a020", p, 0.06), bone="body")
+            m.add(rock(p, (0.045, 0.045, 0.03), k, "b_honey", 0, 8).glow("#fff0a0", "#f0a020", p, 0.06), bone="body")
     # The skull: lobes in two rows, lapped to the rear, a groove down the middle.
     lobes = ((0.3, 0.2, 1.24, 0.27, 0.23, 0.21), (-0.04, 0.26, 1.27, 0.27, 0.27, 0.23), (-0.38, 0.24, 1.18, 0.25, 0.25, 0.22), (-0.6, 0.14, 1.02, 0.19, 0.18, 0.19), (0.12, 0.45, 1.08, 0.22, 0.13, 0.17), (-0.24, 0.47, 1.04, 0.24, 0.14, 0.18))
     for i, (x, y, z, a, b, c) in enumerate(lobes):
@@ -1221,7 +1221,7 @@ def gazer():
     c = Vector((0.42, 0, 0.98))
     f = Vector((1, 0, 0.62)).normalized()   # it looks up a little, or from above one sees no eye
     ball = ell(tuple(c), (0.37, 0.37, 0.37), "white", 16, 12, smooth=70)
-    ball.paint = lambda p, n: ("flesh", 0.2) if (Vector(p) - c).normalized().dot(f) < 0.12 else ("white", 0.12)
+    ball.paint = lambda p, n: ("b_flesh", 0.2) if (Vector(p) - c).normalized().dot(f) < 0.12 else ("white", 0.12)
     m.add(ball, bone="eye")
     for r, z, col in ((0.215, 0.322, ("#ffb040", "#c8240c")), (0.13, 0.352, ("#ffe88a", "#ff8a14"))):
         m.add(lathe([(-0.02, r * 1.02), (0.012, r), (0.03, r * 0.6), (0.034, 0)], 16, smooth=60).glow(col[0], col[1], (0.036, 0, 0), r * 1.0).aim(f).move(*(c + f * z)), bone="eye")
@@ -1231,7 +1231,7 @@ def gazer():
     m.add(ell(tuple(c + f * 0.335 + Vector((0.0, 0.085, 0.09))), (0.03, 0.045, 0.045), n=8, rings=5).glow("#ffffff"), bone="eye")
     lid = shell(tuple(c), (0.42, 0.42, 0.42), az=(-86, 86), el=(66, 88), n=(7, 2), bevel=0.018, thick=0.1)
     m.add(lid.team(), bone="lid")
-    m.add(shell(tuple(c), (0.41, 0.41, 0.41), "flesh", (-70, 70), (-52, -14), (7, 2), 0.018, thick=0.12).set(lift=0.05), bone="body")
+    m.add(shell(tuple(c), (0.41, 0.41, 0.41), "b_flesh", (-70, 70), (-52, -14), (7, 2), 0.018, thick=0.12).set(lift=0.05), bone="body")
     # Arms.
     for i in range(5):
         a = 2 * math.pi * i / 5 + 0.6
@@ -1239,8 +1239,8 @@ def gazer():
         A = Vector((-0.1, 0, 0))
         p = [A + Vector((0.22 * cc, 0.22 * q, 0.68)), A + Vector((0.33 * cc, 0.33 * q, 0.5)), A + Vector((0.37 * cc, 0.37 * q, 0.33))]
         w = [p[2], A + Vector((0.42 * cc, 0.42 * q, 0.2)), A + Vector((0.5 * cc - 0.05, 0.5 * q, 0.1)), A + Vector((0.63 * cc - 0.08, 0.6 * q, 0.03 + 0.03 * (i % 2)))]
-        m.add(tube(p, [0.12, 0.085, 0.066], 8, "flesh", smooth=55), bone=f"arm{i}")
-        m.add(tube(w, [0.068, 0.056, 0.042, 0.018], 8, "flesh", smooth=55).set(lift=0.05), bone=f"arm{i}b")
+        m.add(tube(p, [0.12, 0.085, 0.066], 8, "b_flesh", smooth=55), bone=f"arm{i}")
+        m.add(tube(w, [0.068, 0.056, 0.042, 0.018], 8, "b_flesh", smooth=55).set(lift=0.05), bone=f"arm{i}b")
         m.add(horn([w[3] + Vector((-0.04 * cc, -0.04 * q, 0)), w[3] + Vector((0.05 * cc, 0.05 * q, 0.0)), w[3] + Vector((0.1 * cc, 0.1 * q, -0.02))], 0.028, n=5), bone=f"arm{i}b")
     m.info["air"] = True
 
@@ -1285,26 +1285,26 @@ def mothling():
     for i, x in enumerate((0.14, 0.0, -0.14)):
         m.bone(f"leg{i}.L", (x, 0.12, 0.15), "body")
     for i, (x, r, z) in enumerate(((0.12, 0.155, 0.23), (-0.02, 0.17, 0.235), (-0.16, 0.16, 0.225), (-0.29, 0.13, 0.2), (-0.4, 0.09, 0.17))):
-        m.add(tube([(x + 0.07, 0, z), (x + 0.04, 0, z), (x - 0.05, 0, z), (x - 0.09, 0, z)], [r * 0.8, r, r * 1.03, r * 0.82], 11, "tan" if i % 2 else "grub", smooth=32).set(lift=0.0 if i % 2 else -0.12), bone="body" if i < 2 else "tail")
-    m.add(hull([(0.18, 0.12, 0.17), (0.18, 0.14, 0.32), (0.22, 0.06, 0.42), (0.35, 0.11, 0.32), (0.37, 0.1, 0.17), (0.41, 0.04, 0.28), (0.4, 0.05, 0.15)], "chitin", 0.016, both=True).set(lift=0.1), bone="head")
+        m.add(tube([(x + 0.07, 0, z), (x + 0.04, 0, z), (x - 0.05, 0, z), (x - 0.09, 0, z)], [r * 0.8, r, r * 1.03, r * 0.82], 11, "b_tan" if i % 2 else "b_grub", smooth=32).set(lift=0.0 if i % 2 else -0.12), bone="body" if i < 2 else "tail")
+    m.add(hull([(0.18, 0.12, 0.17), (0.18, 0.14, 0.32), (0.22, 0.06, 0.42), (0.35, 0.11, 0.32), (0.37, 0.1, 0.17), (0.41, 0.04, 0.28), (0.4, 0.05, 0.15)], "b_chitin", 0.016, both=True).set(lift=0.1), bone="head")
     for s in (1, -1):
         m.add(ell((0.33, 0.11 * s, 0.3), (0.062, 0.045, 0.06), n=9, rings=6, smooth=70).glow("#fff2a0", "#f0a010", (0.37, 0.15 * s, 0.34), 0.09), bone="head")
-        m.add(tuft((0.26, 0.07 * s, 0.39), (0.35, 0.6 * s, 0.75), 0.17, 0.1, "honey", 25, (-1, 0, 0.6), 0.02).set(lift=0.05), bone="head")
-        m.add(tuft((0.24, 0.05 * s, 0.4), (-0.1, 0.4 * s, 0.9), 0.14, 0.08, "honey", 25, (-1, 0, 0.3), 0.02), bone="head")
+        m.add(tuft((0.26, 0.07 * s, 0.39), (0.35, 0.6 * s, 0.75), 0.17, 0.1, "b_honey", 25, (-1, 0, 0.6), 0.02).set(lift=0.05), bone="head")
+        m.add(tuft((0.24, 0.05 * s, 0.4), (-0.1, 0.4 * s, 0.9), 0.14, 0.08, "b_honey", 25, (-1, 0, 0.3), 0.02), bone="head")
         for i in range(2):
             a = Vector((0.08 - 0.07 * i, 0.06 * s, 0.38 - 0.02 * i))
             b = a + Vector((-0.3 + 0.05 * i, (0.23 - 0.1 * i) * s, 0.12 - 0.08 * i))
-            w = wing(a, b, 0.07, 0.09, "wing_moth", (5, 2), 0.02, 0.022)
+            w = wing(a, b, 0.07, 0.09, "b_wing_moth", (5, 2), 0.02, 0.022)
             m.add(w.team() if i == 0 else w.set(lift=0.1), bone="wing.L")
         a, b = Vector((0.08, 0.06 * s, 0.4)), Vector((-0.22, 0.29 * s, 0.52))
-        m.add(*[v.set(lift=-0.05) for v in veins(a, b, 0.07, 0.09, "wing_moth", 0.008, 3, 0.02)], bone="wing.L")
+        m.add(*[v.set(lift=-0.05) for v in veins(a, b, 0.07, 0.09, "b_wing_moth", 0.008, 3, 0.02)], bone="wing.L")
     for k in range(7):   # a ruff
         a = math.radians((k - 3) * 42)
         q, z = math.sin(a), math.cos(a)
-        m.add(tuft((0.19, q * 0.12, 0.25 + z * 0.12), (-0.7, q * 0.6, z * 0.6), 0.16, 0.13, "wing_pale", 35, (0.2, q, z), 0.02), bone="body")
+        m.add(tuft((0.19, q * 0.12, 0.25 + z * 0.12), (-0.7, q * 0.6, z * 0.6), 0.16, 0.13, "b_wing_pale", 35, (0.2, q, z), 0.02), bone="body")
     m.add(both(horn([(0.36, 0.07, 0.17), (0.46, 0.1, 0.13), (0.5, 0.05, 0.08)], 0.036, n=6)), bone="jaw.L")
     for i, x in enumerate((0.14, 0.0, -0.14)):
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.11, 0.16), (x + 0.02 - 0.02 * i, 0.21, 0.17), (x + 0.05 - 0.05 * i, 0.25, 0.0)], [0.042, 0.036, 0], "chitin", "chitin")))
+        m.add(both(*limb(f"leg{i}.L", [(x, 0.11, 0.16), (x + 0.02 - 0.02 * i, 0.21, 0.17), (x + 0.05 - 0.05 * i, 0.25, 0.0)], [0.042, 0.036, 0], "b_chitin", "b_chitin")))
     m.info["stride"] = 0.55
 
     def idle(t):
@@ -1345,16 +1345,16 @@ def changeling():
     m.bone("tail2", (-0.36, 0, 0.36), "tail")
     m.bone("arm.L", (0.02, 0.15, 0.52), "chest")
     m.bone("leg.L", (0.0, 0.09, 0.3), "hips")
-    fur = "rust"
-    m.add(tube([(0, 0, 0.26), (0, 0, 0.36), (0.01, 0, 0.48), (0.0, 0, 0.6)], [(0.11, 0.1), (0.15, 0.13), (0.14, 0.12), (0.09, 0.08)], 10, "purple", smooth=40), bone="chest")
-    m.add(tube([(0, 0, 0.35), (0, 0, 0.4)], [(0.158, 0.138), (0.158, 0.138)], 10, "honey", smooth=30), bone="chest")
+    fur = "b_rust"
+    m.add(tube([(0, 0, 0.26), (0, 0, 0.36), (0.01, 0, 0.48), (0.0, 0, 0.6)], [(0.11, 0.1), (0.15, 0.13), (0.14, 0.12), (0.09, 0.08)], 10, "b_purple", smooth=40), bone="chest")
+    m.add(tube([(0, 0, 0.35), (0, 0, 0.4)], [(0.158, 0.138), (0.158, 0.138)], 10, "b_honey", smooth=30), bone="chest")
     # Hood with the ears through it.
-    m.add(hull([(-0.14, 0.09, 0.6), (-0.16, 0.12, 0.76), (-0.1, 0.09, 0.9), (0.06, 0.12, 0.93), (0.1, 0.17, 0.78), (0.08, 0.14, 0.6), (0.14, 0.06, 0.88), (-0.2, 0.0, 0.72), (-0.1, 0.0, 0.94), (0.06, 0.0, 0.96)], "purple", 0.022, both=True).set(lift=0.02), bone="head")
+    m.add(hull([(-0.14, 0.09, 0.6), (-0.16, 0.12, 0.76), (-0.1, 0.09, 0.9), (0.06, 0.12, 0.93), (0.1, 0.17, 0.78), (0.08, 0.14, 0.6), (0.14, 0.06, 0.88), (-0.2, 0.0, 0.72), (-0.1, 0.0, 0.94), (0.06, 0.0, 0.96)], "b_purple", 0.022, both=True).set(lift=0.02), bone="head")
     for s in (1, -1):
         m.add(hull([(0.05, 0.06 * s, 0.9), (0.0, 0.17 * s, 0.85), (-0.05, 0.1 * s, 0.88), (-0.02, 0.17 * s, 1.1), (0.04, 0.12 * s, 0.98)], fur, 0.01).set(lift=0.08), bone="head")
         m.add(hull([(0.052, 0.085 * s, 0.91), (0.035, 0.15 * s, 0.88), (0.005, 0.165 * s, 1.05), (0.055, 0.12 * s, 0.96)], "ink", 0), bone="head")
     m.add(hull([(0.06, 0.12, 0.62), (0.06, 0.14, 0.78), (0.17, 0.09, 0.8), (0.17, 0.09, 0.62), (0.08, 0.06, 0.86)], fur, 0.014, both=True), bone="head")
-    m.add(hull([(0.14, 0.055, 0.6), (0.14, 0.05, 0.655), (0.34, 0.03, 0.6), (0.33, 0.025, 0.63)], "wing_pale", 0.01, both=True), bone="head")
+    m.add(hull([(0.14, 0.055, 0.6), (0.14, 0.05, 0.655), (0.34, 0.03, 0.6), (0.33, 0.025, 0.63)], "b_wing_pale", 0.01, both=True), bone="head")
     m.add(hull([(0.33, 0.022, 0.605), (0.33, 0.02, 0.64), (0.365, 0.015, 0.61), (0.36, 0.015, 0.635)], "ink", 0, both=True), bone="head")
     # The mask, pushed up on the brow so that one sees it from above.
     face = []
@@ -1377,13 +1377,13 @@ def changeling():
     for y, d, l in ((0.05, (-0.8, 0.15, -0.6), 0.28), (0.13, (-0.55, 0.6, -0.5), 0.27)):   # a shorter cape over it
         m.add(both(tuft((-0.06, y, 0.63), d, l, 0.2, "white", 30, (-0.5, y * 3, 0.9), 0.03, 0.5).team()), bone="cloak")
     for y in (-0.05, 0.0, 0.05):
-        m.add(tuft((0.13, y, 0.56), (0.5, y * 4, -0.8), 0.13, 0.07, "wing_pale", 20, (1, 0, 0.3), 0.02), bone="chest")
+        m.add(tuft((0.13, y, 0.56), (0.5, y * 4, -0.8), 0.13, 0.07, "b_wing_pale", 20, (1, 0, 0.3), 0.02), bone="chest")
     m.add(tube([(0.0, 0, 0.56), (0.0, 0, 0.6), (0.0, 0, 0.64)], [(0.15, 0.14), (0.18, 0.165), (0.14, 0.13)], 10, smooth=30).team(), bone="cloak")
-    m.add(both(tube([(0.02, 0.14, 0.53), (0.1, 0.21, 0.44), (0.2, 0.17, 0.41)], [0.052, 0.045, 0.036], 7, "purple"), rock((0.23, 0.155, 0.41), (0.045, 0.04, 0.035), 3, fur, 0, 9)), bone="arm.L")
-    m.add(both(tube([(0.0, 0.09, 0.3), (0.05, 0.11, 0.18), (-0.02, 0.11, 0.05)], [(0.07, 0.08), 0.055, 0.04], 7, "purple").on("leg.L"), tube([(-0.03, 0.11, 0.035), (0.06, 0.115, 0.045), (0.13, 0.115, 0.03)], [(0.04, 0.034), (0.05, 0.044), (0.04, 0.025)], 7, fur).on("leg.L"), *claws(0.13, 0.115, 0.045, "leg.L")))
+    m.add(both(tube([(0.02, 0.14, 0.53), (0.1, 0.21, 0.44), (0.2, 0.17, 0.41)], [0.052, 0.045, 0.036], 7, "b_purple"), rock((0.23, 0.155, 0.41), (0.045, 0.04, 0.035), 3, fur, 0, 9)), bone="arm.L")
+    m.add(both(tube([(0.0, 0.09, 0.3), (0.05, 0.11, 0.18), (-0.02, 0.11, 0.05)], [(0.07, 0.08), 0.055, 0.04], 7, "b_purple").on("leg.L"), tube([(-0.03, 0.11, 0.035), (0.06, 0.115, 0.045), (0.13, 0.115, 0.03)], [(0.04, 0.034), (0.05, 0.044), (0.04, 0.025)], 7, fur).on("leg.L"), *claws(0.13, 0.115, 0.045, "leg.L")))
     m.add(tube([(-0.1, 0, 0.3), (-0.2, 0, 0.26), (-0.34, 0, 0.33)], [0.045, 0.085, 0.115], 9, fur, smooth=50), bone="tail")
     m.add(tube([(-0.32, 0, 0.32), (-0.42, 0, 0.45), (-0.43, 0, 0.6), (-0.4, 0, 0.66)], [0.115, 0.125, 0.09, 0.07], 9, fur, smooth=50).set(lift=0.06), bone="tail2")
-    m.add(horn([(-0.415, 0, 0.62), (-0.38, 0, 0.73), (-0.3, 0, 0.8)], 0.088, "wing_pale", 9), bone="tail2")
+    m.add(horn([(-0.415, 0, 0.62), (-0.38, 0, 0.73), (-0.3, 0, 0.8)], 0.088, "b_wing_pale", 9), bone="tail2")
     m.info["stride"] = 0.62
 
     def idle(t):   # looks round; now and then the mask slips
@@ -1418,37 +1418,37 @@ def sporeling():
     m.bone("arm.L", (0.02, 0.19, 0.42), "body")
     m.bone("leg.L", (0, 0.1, 0.2), "hips")
     m.bone("tip", (0.52, -0.22, 0.38), "gun")
-    m.add(lathe([(0.12, 0), (0.13, 0.15), (0.2, 0.215), (0.32, 0.205), (0.46, 0.165), (0.62, 0.15), (0.66, 0)], 12, "wing_pale", 45, "z").set(lift=0.12), bone="body")
+    m.add(lathe([(0.12, 0), (0.13, 0.15), (0.2, 0.215), (0.32, 0.205), (0.46, 0.165), (0.62, 0.15), (0.66, 0)], 12, "b_wing_pale", 45, "z").set(lift=0.12), bone="body")
     for k in range(9):   # folds of a skirt
         a = math.radians(40 * k)
-        m.add(tuft((0.17 * math.cos(a), 0.17 * math.sin(a), 0.33), (math.cos(a) * 0.35, math.sin(a) * 0.35, -1), 0.19, 0.16, "slate", 14, (math.cos(a), math.sin(a), 0.2), 0.02).set(lift=0.05), bone="body")
+        m.add(tuft((0.17 * math.cos(a), 0.17 * math.sin(a), 0.33), (math.cos(a) * 0.35, math.sin(a) * 0.35, -1), 0.19, 0.16, "b_slate", 14, (math.cos(a), math.sin(a), 0.2), 0.02).set(lift=0.05), bone="body")
     for s in (1, -1):
         m.add(eye((0.158, 0.068 * s, 0.5), (0.042, 0.036), (1, 0.4 * s, 0), "#fff0a0", "#ff7a10"), bone="body")
-        m.add(hull([(0.15, 0.02 * s, 0.525), (0.13, 0.13 * s, 0.56), (0.185, 0.03 * s, 0.53), (0.165, 0.11 * s, 0.555), (0.12, 0.07 * s, 0.59)], "wing_pale", 0.006).set(lift=-0.15), bone="body")
+        m.add(hull([(0.15, 0.02 * s, 0.525), (0.13, 0.13 * s, 0.56), (0.185, 0.03 * s, 0.53), (0.165, 0.11 * s, 0.555), (0.12, 0.07 * s, 0.59)], "b_wing_pale", 0.006).set(lift=-0.15), bone="body")
     m.add(hull([(0.17, 0.05, 0.42), (0.17, 0.05, 0.4), (0.15, 0.07, 0.43), (0.185, 0, 0.41)], "ink", 0, both=True), bone="body")
     # The cap: gills under it, a peach rim, red above, and it sits a little askew.
     r = 0.44
-    cap = lathe([(0.60, 0.13), (0.56, 0.36), (0.565, r), (0.61, r * 1.03), (0.68, r * 0.95), (0.77, r * 0.76), (0.84, r * 0.5), (0.875, r * 0.24), (0.88, 0)], 16, "flesh", 45, "z").rough(0.008, 3)
-    cap.paint = lambda p, n: ("wing_pale", -0.12) if n.z < -0.2 else (("grub", 0.02) if p[2] < 0.65 else ("flesh", 0.16 + 0.25 * (0.8 - p[2])))
+    cap = lathe([(0.60, 0.13), (0.56, 0.36), (0.565, r), (0.61, r * 1.03), (0.68, r * 0.95), (0.77, r * 0.76), (0.84, r * 0.5), (0.875, r * 0.24), (0.88, 0)], 16, "b_flesh", 45, "z").rough(0.008, 3)
+    cap.paint = lambda p, n: ("b_wing_pale", -0.12) if n.z < -0.2 else (("b_grub", 0.02) if p[2] < 0.65 else ("b_flesh", 0.16 + 0.25 * (0.8 - p[2])))
     m.add(cap, bone="cap")
     for k in range(18):
         a = math.radians(20 * k)
-        m.add(hull([(0.15, 0, 0.6), (0.4, 0, 0.555), (0.4, 0, 0.575), (0.15, 0.008, 0.615), (0.4, 0.01, 0.57)], "wing_pale", 0).rot("z", math.degrees(a)).set(lift=-0.05), bone="cap")
+        m.add(hull([(0.15, 0, 0.6), (0.4, 0, 0.555), (0.4, 0, 0.575), (0.15, 0.008, 0.615), (0.4, 0.01, 0.57)], "b_wing_pale", 0).rot("z", math.degrees(a)).set(lift=-0.05), bone="cap")
     for a, e, s in ((10, 40, 0.1), (75, 32, 0.085), (135, 44, 0.095), (200, 30, 0.085), (255, 42, 0.1), (320, 28, 0.075), (0, 84, 0.105), (45, 16, 0.05), (165, 16, 0.055), (290, 14, 0.05), (105, 12, 0.045), (230, 12, 0.045)):
         a, e = math.radians(a), math.radians(e)
         d = Vector((math.cos(a) * math.cos(e) / r, math.sin(a) * math.cos(e) / r, math.sin(e) / 0.29)).normalized()
         p = (r * 0.99 * math.cos(a) * math.cos(e), r * 0.99 * math.sin(a) * math.cos(e), 0.6 + 0.285 * math.sin(e))
         m.add(lathe([(-0.03, s), (0.004, s * 0.95), (0.016, s * 0.6), (0.02, 0)], 10, smooth=40).aim(d).move(*p).team(), bone="cap")
     # Arms; the pod that spits.
-    m.add(both(tube([(0.0, 0.17, 0.45), (0.08, 0.25, 0.36), (0.19, 0.22, 0.34)], [0.055, 0.05, 0.05], 7, "wing_pale")))
+    m.add(both(tube([(0.0, 0.17, 0.45), (0.08, 0.25, 0.36), (0.19, 0.22, 0.34)], [0.055, 0.05, 0.05], 7, "b_wing_pale")))
     for p, b in zip(m.parts[-2:], ("arm.L", "gun")):
         p.bone = b
-    m.add(rock((0.21, 0.215, 0.34), (0.05, 0.05, 0.045), 2, "slate", 0, 9), bone="arm.L")
+    m.add(rock((0.21, 0.215, 0.34), (0.05, 0.05, 0.045), 2, "b_slate", 0, 9), bone="arm.L")
     m.add(lathe([(0.0, 0), (0.02, 0.06), (0.1, 0.085), (0.2, 0.06), (0.3, 0.05), (0.37, 0.075), (0.39, 0.06), (0.33, 0.03)], 9, "bark", 30).move(0.13, -0.225, 0.37), bone="gun")
-    m.add(lathe([(0.24, 0.063), (0.28, 0.063)], 9, "honey", 30).move(0.13, -0.225, 0.37), bone="gun")
+    m.add(lathe([(0.24, 0.063), (0.28, 0.063)], 9, "b_honey", 30).move(0.13, -0.225, 0.37), bone="gun")
     m.add(ell((0.49, -0.225, 0.37), (0.035, 0.055, 0.055), n=9, rings=6, smooth=70).glow("#fff6b0", "#ff9a1e", (0.52, -0.225, 0.39), 0.07), bone="gun")
     m.add(ell((0.22, -0.225, 0.45), (0.06, 0.05, 0.05), n=8, rings=6, smooth=70).glow("#fff2a0", "#e8860c", (0.23, -0.225, 0.49), 0.09), bone="gun")
-    m.add(both(tube([(0, 0.1, 0.22), (0.0, 0.11, 0.1)], [0.07, 0.065], 8, "wing_pale"), hull([(-0.07, 0.05, 0), (-0.07, 0.17, 0), (-0.06, 0.06, 0.12), (-0.06, 0.16, 0.12), (0.13, 0.05, 0), (0.13, 0.17, 0), (0.1, 0.07, 0.07), (0.1, 0.15, 0.07), (0.05, 0.06, 0.12), (0.05, 0.16, 0.12)], "chitin", 0.014).set(lift=0.1)), bone="leg.L")
+    m.add(both(tube([(0, 0.1, 0.22), (0.0, 0.11, 0.1)], [0.07, 0.065], 8, "b_wing_pale"), hull([(-0.07, 0.05, 0), (-0.07, 0.17, 0), (-0.06, 0.06, 0.12), (-0.06, 0.16, 0.12), (0.13, 0.05, 0), (0.13, 0.17, 0), (0.1, 0.07, 0.07), (0.1, 0.15, 0.07), (0.05, 0.06, 0.12), (0.05, 0.16, 0.12)], "b_chitin", 0.014).set(lift=0.1)), bone="leg.L")
     m.info["stride"] = 0.4
 
     def idle(t):
@@ -1485,18 +1485,18 @@ def maggot():
     m.bone("jaw.L", (0.4, 0.04, 0.08), "head")
     for i, (x, r) in enumerate(zip(xs, rs)):
         z = r * 0.92
-        q = tube([(x + 0.09, 0, z * 0.95), (x + 0.06, 0, z), (x, 0, z), (x - 0.06, 0, z), (x - 0.095, 0, z * 0.95)], [(r * 0.72, r * 0.68), (r * 0.98, r * 0.9), (r * 1.08, r * 1.0), (r * 0.98, r * 0.9), (r * 0.7, r * 0.66)], 14, "grub", smooth=50)
+        q = tube([(x + 0.09, 0, z * 0.95), (x + 0.06, 0, z), (x, 0, z), (x - 0.06, 0, z), (x - 0.095, 0, z * 0.95)], [(r * 0.72, r * 0.68), (r * 0.98, r * 0.9), (r * 1.08, r * 1.0), (r * 0.98, r * 0.9), (r * 0.7, r * 0.66)], 14, "b_grub", smooth=50)
         q.v[:, 2] = np.maximum(q.v[:, 2], 0)
         m.add(q.set(lift=-0.07 + 0.05 * (i % 2)), bone=f"ring{i}")
         t = r * 0.42
         m.add(hull([(x + 0.045, t, z + r * 0.93), (x - 0.045, t, z + r * 0.93), (x + 0.055, 0, z + r * 1.0), (x - 0.06, 0, z + r * 1.02), (x + 0.02, t * 0.7, z + r * 1.1), (x - 0.03, t * 0.7, z + r * 1.12), (x + 0.03, t, z + r * 0.7), (x - 0.03, t, z + r * 0.7)], bevel=0.01, both=True).team(), bone=f"ring{i}")
         for s in (1, -1):
-            m.add(rock((x, r * 1.03 * s, z * 0.95), (0.018, 0.014, 0.018), i, "rust", 0, 7), bone=f"ring{i}")
-            m.add(horn([(x + 0.01, r * 0.75 * s, 0.05), (x + 0.02, r * 1.05 * s, 0.03), (x + 0.03, r * 1.12 * s, 0.0)], 0.026, "tan", 5), bone=f"ring{i}")
-    m.add(hull([(0.27, 0.085, 0.06), (0.27, 0.09, 0.16), (0.3, 0.04, 0.225), (0.4, 0.07, 0.16), (0.41, 0.06, 0.06), (0.44, 0.02, 0.13)], "rust", 0.014, both=True).set(lift=0.03), bone="head")
+            m.add(rock((x, r * 1.03 * s, z * 0.95), (0.018, 0.014, 0.018), i, "b_rust", 0, 7), bone=f"ring{i}")
+            m.add(horn([(x + 0.01, r * 0.75 * s, 0.05), (x + 0.02, r * 1.05 * s, 0.03), (x + 0.03, r * 1.12 * s, 0.0)], 0.026, "b_tan", 5), bone=f"ring{i}")
+    m.add(hull([(0.27, 0.085, 0.06), (0.27, 0.09, 0.16), (0.3, 0.04, 0.225), (0.4, 0.07, 0.16), (0.41, 0.06, 0.06), (0.44, 0.02, 0.13)], "b_rust", 0.014, both=True).set(lift=0.03), bone="head")
     m.add(both(eye((0.385, 0.066, 0.155), (0.03, 0.026), (0.8, 1, 0.6))), bone="head")
     m.add(both(horn([(0.41, 0.045, 0.08), (0.49, 0.06, 0.07), (0.53, 0.015, 0.05)], 0.026, n=6)), bone="jaw.L")
-    m.add(horn([(-0.4, 0, 0.1), (-0.46, 0, 0.15), (-0.47, 0, 0.21)], 0.035, "rust", 6), bone="ring4")
+    m.add(horn([(-0.4, 0, 0.1), (-0.46, 0, 0.15), (-0.47, 0, 0.21)], 0.035, "b_rust", 6), bone="ring4")
     slim(m, 1.08)
     m.info["stride"] = 0.16
 
@@ -1531,8 +1531,8 @@ def hive_egg():
     m.bone("cup", (0, 0, 0))
     r0 = lambda z: 0.29 * math.sin(math.pi * min(1, (z - 0.02) / 0.84) ** 0.8) ** 0.65 if 0.02 < z < 0.86 else 0
     zs = (0.03, 0.12, 0.24, 0.37, 0.5, 0.62, 0.73, 0.81, 0.86)
-    egg = lathe([(z, r0(z)) for z in zs], 14, "rust", 50, "z").rough(0.008, 4)
-    egg.paint = lambda p, n: ("rust", 0.04 + 0.08 * math.sin(p[2] * 13 + 3 * math.atan2(p[1], p[0])))
+    egg = lathe([(z, r0(z)) for z in zs], 14, "b_rust", 50, "z").rough(0.008, 4)
+    egg.paint = lambda p, n: ("b_rust", 0.04 + 0.08 * math.sin(p[2] * 13 + 3 * math.atan2(p[1], p[0])))
     m.add(egg, bone="egg")
     # Ribs over the skin and glowing cracks between them.
     for k in range(6):
@@ -1552,7 +1552,7 @@ def hive_egg():
         a = math.radians(360 / 26 * k + rnd.uniform(-6, 6))
         c, q = math.cos(a), math.sin(a)
         b = a + rnd.choice((-1, 1)) * rnd.uniform(0.35, 0.7)
-        m.add(tube([(0.3 * c, 0.3 * q, 0.05 + rnd.uniform(0, 0.12)), (0.4 * math.cos((a + b) / 2), 0.4 * math.sin((a + b) / 2), 0.09 + rnd.uniform(0, 0.08)), (0.4 * math.cos(b), 0.4 * math.sin(b), 0.03 + rnd.uniform(0, 0.06))], [0.024, 0.026, 0.012], 5, ("tan", "honey", "wart")[k % 3]).set(lift=-0.05), bone="cup")
+        m.add(tube([(0.3 * c, 0.3 * q, 0.05 + rnd.uniform(0, 0.12)), (0.4 * math.cos((a + b) / 2), 0.4 * math.sin((a + b) / 2), 0.09 + rnd.uniform(0, 0.08)), (0.4 * math.cos(b), 0.4 * math.sin(b), 0.03 + rnd.uniform(0, 0.06))], [0.024, 0.026, 0.012], 5, ("b_tan", "b_honey", "b_wart")[k % 3]).set(lift=-0.05), bone="cup")
     m.add(lathe([(0, 0.44), (0.05, 0.42), (0.09, 0.33), (0.1, 0.0)], 14, "dirt", 25, "z").rough(0.008, 2, lambda p: p[2] > 0.01), bone="cup")
     for k in range(6):
         a = math.radians(60 * k + 40)
@@ -1662,7 +1662,7 @@ def pack_alpha():
     m.add(hull([(0.92, 0.22, 1.28), (0.9, 0.24, 1.52), (0.96, 0.13, 1.7), (1.16, 0.2, 1.56), (1.2, 0.09, 1.65), (1.2, 0.23, 1.36), (1.26, 0.14, 1.27), (1.24, 0.13, 1.54), (1.0, 0.0, 1.74)], g, 0.024, both=True).set(lift=0.03), bone="head")
     m.add(hull([(1.18, 0.15, 1.27), (1.18, 0.16, 1.45), (1.2, 0.08, 1.57), (1.5, 0.12, 1.3), (1.49, 0.11, 1.42), (1.54, 0.05, 1.44), (1.55, 0.06, 1.3), (1.46, 0.05, 1.5)], g, 0.022, both=True).set(lift=0.14), bone="head")
     m.add(hull([(1.5, 0.07, 1.43), (1.5, 0.06, 1.5), (1.59, 0.05, 1.42), (1.57, 0.04, 1.48), (1.57, 0.02, 1.38)], "ink", 0.006, both=True).set(lift=0.1), bone="head")
-    m.add(both(hull([(1.4, 0.05, 1.42), (1.4, 0.17, 1.34), (1.56, 0.03, 1.38), (1.55, 0.12, 1.3), (1.38, 0.14, 1.26), (1.53, 0.05, 1.27), (1.5, 0.14, 1.27)], "tan", 0.018).set(lift=0.16)), bone="head")   # lips
+    m.add(both(hull([(1.4, 0.05, 1.42), (1.4, 0.17, 1.34), (1.56, 0.03, 1.38), (1.55, 0.12, 1.3), (1.38, 0.14, 1.26), (1.53, 0.05, 1.27), (1.5, 0.14, 1.27)], "b_tan", 0.018).set(lift=0.16)), bone="head")   # lips
     m.add(both(hull([(1.08, 0.06, 1.68), (1.08, 0.22, 1.6), (1.32, 0.05, 1.56), (1.28, 0.18, 1.5), (1.1, 0.14, 1.74), (1.26, 0.11, 1.61)], g, 0.014).set(lift=-0.14)), bone="head")   # brow
     m.add(both(eye((1.245, 0.165, 1.5), (0.075, 0.052), (1, 0.75, 0.45), "#fffbd0", "#ff8a10")), bone="head")
     m.add(both(hull([(1.0, 0.2, 1.28), (1.0, 0.27, 1.44), (1.2, 0.24, 1.28), (1.18, 0.25, 1.4), (1.1, 0.28, 1.33), (0.92, 0.3, 1.34)], g, 0.018).set(lift=0.06)), bone="head")   # cheeks
@@ -1671,8 +1671,8 @@ def pack_alpha():
     # Teeth: two sabres above, two tusks below, small ones between.
     m.add(both(tube([(1.47, 0.105, 1.32), (1.52, 0.125, 1.2), (1.51, 0.13, 1.06), (1.46, 0.13, 0.94)], [0.042, 0.044, 0.03, 0], 7, "bone", smooth=45)), bone="head")
     m.add(both(*[horn([(1.555 - 0.02 * i, 0.03 + 0.03 * i, 1.29), (1.57 - 0.02 * i, 0.03 + 0.03 * i, 1.24), (1.56 - 0.02 * i, 0.03 + 0.03 * i, 1.19)], 0.018, n=4) for i in range(2)]), bone="head")
-    m.add(hull([(1.0, 0.18, 1.26), (1.02, 0.15, 1.12), (1.46, 0.09, 1.24), (1.44, 0.08, 1.13), (1.5, 0.03, 1.22), (1.46, 0.03, 1.12), (1.2, 0.16, 1.25)], "tan", 0.02, both=True).set(lift=0.0), bone="jaw")
-    m.add(hull([(1.06, 0.13, 1.265), (1.42, 0.07, 1.255), (1.1, 0.0, 1.285), (1.42, 0.0, 1.27), (1.2, 0.08, 1.2)], "flesh", 0, both=True).set(lift=-0.1), bone="jaw")
+    m.add(hull([(1.0, 0.18, 1.26), (1.02, 0.15, 1.12), (1.46, 0.09, 1.24), (1.44, 0.08, 1.13), (1.5, 0.03, 1.22), (1.46, 0.03, 1.12), (1.2, 0.16, 1.25)], "b_tan", 0.02, both=True).set(lift=0.0), bone="jaw")
+    m.add(hull([(1.06, 0.13, 1.265), (1.42, 0.07, 1.255), (1.1, 0.0, 1.285), (1.42, 0.0, 1.27), (1.2, 0.08, 1.2)], "b_flesh", 0, both=True).set(lift=-0.1), bone="jaw")
     m.add(both(horn([(1.42, 0.075, 1.22), (1.47, 0.1, 1.31), (1.45, 0.1, 1.4)], 0.032, n=6)), bone="jaw")
     # The crown: golden horns from the brow back, the middle one tallest.
     for i in range(7):
@@ -1682,7 +1682,7 @@ def pack_alpha():
         p = Vector((1.1 - 0.12 * (1 - c), 0.2 * q, 1.66 + 0.05 * c))
         m.add(tube([p, p + Vector((-0.02, 0.1 * q, l * 0.42)), p + Vector((-0.14, 0.24 * q, l * 0.78)), p + Vector((-0.32, 0.34 * q, l * 0.98))], [0.07, 0.064, 0.042, 0], 5, "gold", smooth=45).set(lift=-0.08), bone="head")
     m.add(tube([(1.02, 0.25, 1.62), (1.13, 0.17, 1.685), (1.17, 0.0, 1.71), (1.13, -0.17, 1.685), (1.02, -0.25, 1.62)], [(0.035, 0.05), (0.04, 0.055), (0.045, 0.065), (0.04, 0.055), (0.035, 0.05)], 7, "gold", smooth=35).bevel(0.008).set(lift=-0.16), bone="head")
-    m.add(rock((1.2, 0, 1.7), (0.04, 0.06, 0.06), 3, "flesh", 0, 10).glow("#ffd0a0", "#e8240c", (1.24, 0, 1.73), 0.09), bone="head")
+    m.add(rock((1.2, 0, 1.7), (0.04, 0.06, 0.06), 3, "b_flesh", 0, 10).glow("#ffd0a0", "#e8240c", (1.24, 0, 1.73), 0.09), bone="head")
     # Tail, and the hand of flame.
     m.add(tube([(-1.0, 0, 1.0), (-1.2, 0, 1.06), (-1.36, 0, 1.16), (-1.48, 0, 1.32)], [0.12, 0.09, 0.075, 0.066], 8, g), bone="tail")
     m.add(tube([(-1.45, 0, 1.27), (-1.54, 0, 1.46), (-1.54, 0, 1.66), (-1.5, 0, 1.82)], [0.068, 0.062, 0.058, 0.062], 8, g), bone="tail2")

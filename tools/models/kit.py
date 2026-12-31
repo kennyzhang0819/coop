@@ -56,6 +56,12 @@ def lin(h):
 LIN = {k: np.array([lin(h) for h in v]) for k, v in RAMPS.items()}
 
 
+def ramp(name, tones):
+    """A ramp of one file's own: five tones in a string, darkest first."""
+    RAMPS[name] = tones.split()
+    LIN[name] = np.array([lin(h) for h in RAMPS[name]])
+
+
 def tone(ramp, v):
     """The colour of a ramp at v from 0 to 1."""
     v = min(max(v, 0.0), 1.0) * 4
@@ -282,8 +288,9 @@ def tube(path, radii, n=8, ramp="hide_grey", power=2.0, up=(0, 0, 1), smooth=60.
     return Part(v, f, ramp, smooth)
 
 
-def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
-    """Turned things along +x (or y, z): profile is a list of (along, radius) and may go back into itself."""
+def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0, hoop=False):
+    """Turned things along +x (or y, z): profile is a list of (along, radius) and may go back into itself.
+    A hoop closes the profile on itself, with a hole in the middle, in place of two flat ends."""
     v, f, rings = [], [], []
     for a, r in profile:
         if r <= 1e-6:
@@ -294,7 +301,7 @@ def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
         for k in range(n):
             t = 2 * math.pi * (k + turn) / n
             v.append((a, math.cos(t) * r, math.sin(t) * r))
-    for a, b in zip(rings, rings[1:]):
+    for a, b in zip(rings, rings[1:] + rings[:1] if hoop else rings[1:]):
         for k in range(n):
             j = (k + 1) % n
             if len(a) == 1:
@@ -303,9 +310,9 @@ def lathe(profile, n=12, ramp="mech", smooth=35.0, axis="x", turn=0.0):
                 f.append((a[k], a[j], b[0]))
             else:
                 f.append((a[k], a[j], b[j], b[k]))
-    if len(rings[0]) > 1:
+    if len(rings[0]) > 1 and not hoop:
         f.append(tuple(rings[0][::-1]))
-    if len(rings[-1]) > 1:
+    if len(rings[-1]) > 1 and not hoop:
         f.append(tuple(rings[-1]))
     p = Part(v, f, ramp, smooth)
     if axis == "z":
@@ -486,6 +493,7 @@ class Model:
         self.parts, self.clips = [], []
         self.bones = {"root": ((0, 0, 0), None)}
         self.info = {}
+        self.size = 1.0           # everything grows by this when it is built: bones, parts and moves
 
     def bone(self, name, at, parent="root"):
         self.bones[name] = (tuple(at), parent)
@@ -604,7 +612,22 @@ class Model:
         self.box = (np.array(V).min(0), np.array(V).max(0))
         return me, wts
 
+    def _grow(self):
+        k = self.size
+        if k == 1.0:
+            return
+        for p in self.parts:
+            p.v = p.v * k
+            for f in ("bone", "paint", "flat_glow"):
+                old = getattr(p, f)
+                if callable(old):
+                    setattr(p, f, (lambda g: lambda q, *n: g(np.array(q) / k, *n))(old))
+        self.bones = {n: (tuple(x * k for x in at), up) for n, (at, up) in self.bones.items()}
+        if "stride" in self.info:
+            self.info["stride"] = round(self.info["stride"] * k, 3)
+
     def build(self):
+        self._grow()
         sc = bpy.context.scene
         sc.render.fps = FPS
         me, wts = self._mesh()
@@ -648,7 +671,7 @@ class Model:
                     if b.name in last and last[b.name].dot(b.rotation_quaternion) < 0:
                         b.rotation_quaternion.negate()
                     last[b.name] = b.rotation_quaternion.copy()
-                    b.location = x.get("p", (0, 0, 0))
+                    b.location = [i * self.size for i in x.get("p", (0, 0, 0))]
                     s = x.get("s", 1.0)
                     b.scale = s if isinstance(s, tuple) else (s, s, s)
                     for ch in ("rotation_quaternion", "location", "scale"):

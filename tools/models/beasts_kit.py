@@ -3,6 +3,7 @@ import math
 import random
 
 from kit import *
+# Ramps are known by name in all files, so ours begin with b_.
 from beasts import eye, horn, claws, legs4, ring_of, EYE, EMBER
 
 
@@ -17,26 +18,27 @@ class Model(Model):
                 super().add(p, bone=bone[:-2] + ".R" if right else bone)
         return parts[0] if len(parts) == 1 else parts
 
+    def build(self):
+        for p in self.parts:   # the game's light is brighter than models_shot.gd's and would burn what glows to cream
+            if p.flat_glow:
+                p.flat_glow = lambda q, f=p.flat_glow: 0.8 * np.asarray(f(q)) ** 1.5
+        super().build()
 
-def ramp(name, *tones):
-    RAMPS[name] = list(tones)
-    LIN[name] = np.array([lin(h) for h in tones])
 
-
-ramp("flesh", "#34101a", "#661b20", "#a33028", "#d0503a", "#f7966c")
-ramp("chitin", "#14161e", "#272c38", "#454c5b", "#6c7484", "#adb6c1")
-ramp("honey", "#54260a", "#93500e", "#cf8218", "#f3b132", "#ffe28a")
-ramp("rust", "#33140c", "#64270f", "#9c4517", "#cb6c28", "#f5ac5c")
-ramp("tan", "#33211a", "#5f4027", "#946a3c", "#c29550", "#efcf92")
-ramp("wing_pale", "#53463f", "#83746a", "#b5a595", "#dccdbb", "#fbf2e2")
-ramp("wing_blue", "#1d4570", "#3673a8", "#6db0d8", "#a9daf2", "#effaff")
-ramp("wing_rose", "#46202c", "#773d4b", "#aa6a72", "#d6a09a", "#f7dcd0")
-ramp("wing_moth", "#1e1d2a", "#39374a", "#625f75", "#9a9398", "#dccfb8")
-ramp("wart", "#241813", "#4a3527", "#745840", "#9d7d5a", "#d0b186")   # the toad's
-ramp("slate", "#1f1e2a", "#3c3a49", "#625f71", "#8a8698", "#c0bccb")
-ramp("dirt", "#231711", "#3a281b", "#574029", "#775b3f", "#9c8060")
-ramp("grub", "#54392f", "#8d6a56", "#c4a180", "#e4cba6", "#fff0d2")
-ramp("purple", "#1f1633", "#3a2860", "#5d4296", "#8a69c8", "#c5a5f2")
+ramp("b_flesh", "#34101a #661b20 #a33028 #d0503a #f7966c")
+ramp("b_chitin", "#14161e #272c38 #454c5b #6c7484 #adb6c1")
+ramp("b_honey", "#54260a #93500e #cf8218 #f3b132 #ffe28a")
+ramp("b_rust", "#33140c #64270f #9c4517 #cb6c28 #f5ac5c")
+ramp("b_tan", "#33211a #5f4027 #946a3c #c29550 #efcf92")
+ramp("b_wing_pale", "#53463f #83746a #b5a595 #dccdbb #fbf2e2")
+ramp("b_wing_blue", "#1d4570 #3673a8 #6db0d8 #a9daf2 #effaff")
+ramp("b_wing_rose", "#46202c #773d4b #aa6a72 #d6a09a #f7dcd0")
+ramp("b_wing_moth", "#1e1d2a #39374a #625f75 #9a9398 #dccfb8")
+ramp("b_wart", "#241813 #4a3527 #745840 #9d7d5a #d0b186")   # the toad's
+ramp("b_slate", "#1f1e2a #3c3a49 #625f71 #8a8698 #c0bccb")
+ramp("dirt", "#231711 #3a281b #574029 #775b3f #9c8060")
+ramp("b_grub", "#54392f #8d6a56 #c4a180 #e4cba6 #fff0d2")
+ramp("b_purple", "#1f1633 #3a2860 #5d4296 #8a69c8 #c5a5f2")
 
 
 SAC, SAC_RIM = "#fff0a0", "#f08c0c"   # bile and honey that shine
@@ -63,7 +65,7 @@ def shell(at, r, ramp="shell", az=(0, 180), el=(0, 90), n=(6, 4), bevel=0.016, t
     return hull(pts, ramp, bevel, flat=7)
 
 
-def sheet(rows, ramp="wing_pale", thick=0.02, smooth=40):
+def sheet(rows, ramp="b_wing_pale", thick=0.02, smooth=40):
     """A skin over a grid of points, rows of the same length: wings, cloth."""
     rows = [[Vector(p) for p in r] for r in rows]
     a, b = len(rows), len(rows[0])
@@ -89,7 +91,7 @@ def sheet(rows, ramp="wing_pale", thick=0.02, smooth=40):
     return p
 
 
-def wing(root, tip, lead, trail, ramp="wing_pale", n=(6, 3), bulge=0.0, thick=0.018, blunt=0.35):
+def wing(root, tip, lead, trail, ramp="b_wing_pale", n=(6, 3), bulge=0.0, thick=0.018, blunt=0.35):
     """An insect's wing from root to tip: lead and trail are how far it swells to either side at its widest."""
     root, tip = Vector(root), Vector(tip)
     d = tip - root
@@ -125,7 +127,7 @@ def veins(root, tip, lead, trail, ramp, r=0.01, count=3, bulge=0.0, n=5):
     return out
 
 
-def limb(bone, path, radii, ramp="chitin", foot="bone", n=6):
+def limb(bone, path, radii, ramp="b_chitin", foot="bone", n=6):
     """An insect's leg on one bone, straight pieces with thick joints; the last piece is a claw in `foot`."""
     k = len(path) - 1
     out = []

@@ -1,10 +1,35 @@
 {
+ "ambulance": {
+  "faction": "humans",
+  "height": 1.39,
+  "wide": 2.29,
+  "tris": 3486,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "heal": {
+    "seconds": 1.3,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
  "archer": {
   "faction": "humans",
-  "height": 1.29,
-  "wide": 1.25,
-  "tris": 2096,
-  "stride": 1.26,
+  "height": 1.43,
+  "wide": 1.42,
+  "tris": 2018,
+  "stride": 1.436,
   "clips": {
    "idle": {
     "seconds": 2.6,
@@ -22,6 +47,95 @@
    "death": {
     "seconds": 0.9,
     "loop": false
+   }
+  }
+ },
+ "archer_range": {
+  "faction": "humans",
+  "height": 2.95,
+  "wide": 2.94,
+  "tris": 1876,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "autogun": {
+  "faction": "humans",
+  "height": 1.51,
+  "wide": 1.38,
+  "tris": 1272,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.55,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "basic": {
+  "faction": "blight",
+  "height": 1.34,
+  "wide": 0.93,
+  "tris": 1000,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.7,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.2
+   }
+  }
+ },
+ "basic_b": {
+  "faction": "blight",
+  "height": 1.26,
+  "wide": 0.99,
+  "tris": 1214,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.7,
+    "loop": true
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0
    }
   }
  },
@@ -47,6 +161,28 @@
    },
    "death": {
     "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "battle_bus": {
+  "faction": "blight",
+  "height": 4.29,
+  "wide": 5.59,
+  "tris": 5730,
+  "stride": 3.9,
+  "long": 5.6,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
     "loop": false
    }
   }
@@ -86,6 +222,32 @@
     "seconds": 0.8,
     "loop": false,
     "hit": 0.24
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "bloater": {
+  "faction": "blight",
+  "height": 1.59,
+  "wide": 1.47,
+  "tris": 2788,
+  "stride": 0.75,
+  "clips": {
+   "idle": {
+    "seconds": 1.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.8,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.32
    },
    "death": {
     "seconds": 1.0,
@@ -135,6 +297,45 @@
    }
   }
  },
+ "bomber": {
+  "faction": "humans",
+  "height": 0.82,
+  "wide": 2.34,
+  "tris": 3824,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.9,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   },
+   "set": {
+    "seconds": 1.4,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 1.0,
+    "loop": false,
+    "hit": 0.0
+   }
+  }
+ },
  "bone_altar": {
   "faction": "beasts",
   "height": 3.15,
@@ -167,6 +368,74 @@
    }
   }
  },
+ "brute": {
+  "faction": "blight",
+  "height": 2.11,
+  "wide": 2.39,
+  "tris": 3862,
+  "stride": 1.25,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.9,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.95,
+    "loop": false,
+    "hit": 0.43
+   },
+   "death": {
+    "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
+ "buggy": {
+  "faction": "humans",
+  "height": 1.2,
+  "wide": 1.84,
+  "tris": 2726,
+  "stride": 1.759,
+  "clips": {
+   "idle": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.0,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "cellar": {
+  "faction": "humans",
+  "height": 0.8,
+  "wide": 1.95,
+  "tris": 2508,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.2,
+    "loop": false
+   }
+  }
+ },
  "changeling": {
   "faction": "beasts",
   "height": 1.06,
@@ -193,6 +462,49 @@
    }
   }
  },
+ "chop_shop": {
+  "faction": "blight",
+  "height": 3.34,
+  "wide": 3.02,
+  "tris": 3954,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
+    "loop": false
+   }
+  }
+ },
+ "chopper": {
+  "faction": "humans",
+  "height": 1.35,
+  "wide": 2.12,
+  "tris": 1540,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.9,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.18
+   },
+   "death": {
+    "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
  "citadel": {
   "faction": "humans",
   "height": 4.77,
@@ -205,6 +517,22 @@
    },
    "death": {
     "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
+ "counting_house": {
+  "faction": "humans",
+  "height": 2.78,
+  "wide": 2.94,
+  "tris": 3120,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
     "loop": false
    }
   }
@@ -248,6 +576,37 @@
    }
   }
  },
+ "cruiser": {
+  "faction": "humans",
+  "height": 2.03,
+  "wide": 3.74,
+  "tris": 3490,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": true,
+    "hit": 0.0
+   },
+   "cast": {
+    "seconds": 1.6,
+    "loop": false,
+    "hit": 1.05
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "dew_lens": {
   "faction": "plants",
   "height": 1.6,
@@ -274,6 +633,22 @@
    }
   }
  },
+ "dragon_nest": {
+  "faction": "blight",
+  "height": 4.0,
+  "wide": 4.99,
+  "tris": 6930,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "drill_nest": {
   "faction": "beasts",
   "height": 2.12,
@@ -295,6 +670,48 @@
    }
   }
  },
+ "drill_yard": {
+  "faction": "humans",
+  "height": 3.52,
+  "wide": 2.94,
+  "tris": 2326,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "flamer": {
+  "faction": "humans",
+  "height": 1.59,
+  "wide": 1.92,
+  "tris": 2196,
+  "stride": 1.462,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "flue": {
   "faction": "beasts",
   "height": 3.65,
@@ -303,6 +720,28 @@
   "clips": {
    "idle": {
     "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "freighter": {
+  "faction": "blight",
+  "height": 3.1,
+  "wide": 4.8,
+  "tris": 5448,
+  "stride": 2.26,
+  "long": 4.8,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
     "loop": true
    },
    "death": {
@@ -337,6 +776,32 @@
    }
   }
  },
+ "ghoul": {
+  "faction": "blight",
+  "height": 0.92,
+  "wide": 1.39,
+  "tris": 1854,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.6,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.26
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "great_den": {
   "faction": "beasts",
   "height": 3.95,
@@ -349,6 +814,85 @@
    },
    "death": {
     "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "grub_hole": {
+  "faction": "blight",
+  "height": 2.0,
+  "wide": 1.95,
+  "tris": 2994,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.4,
+    "loop": false
+   }
+  }
+ },
+ "guard_tower": {
+  "faction": "humans",
+  "height": 3.0,
+  "wide": 1.93,
+  "tris": 2506,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.6,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.3,
+    "loop": false
+   }
+  }
+ },
+ "gun_locker": {
+  "faction": "humans",
+  "height": 2.74,
+  "wide": 2.94,
+  "tris": 3116,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "hacker": {
+  "faction": "humans",
+  "height": 0.81,
+  "wide": 2.21,
+  "tris": 1626,
+  "air": true,
+  "clips": {
+   "idle": {
+    "seconds": 1.8,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.9,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.2
+   },
+   "death": {
+    "seconds": 1.0,
     "loop": false
    }
   }
@@ -411,6 +955,32 @@
    }
   }
  },
+ "hulk": {
+  "faction": "blight",
+  "height": 3.46,
+  "wide": 4.0,
+  "tris": 5150,
+  "stride": 2.1,
+  "clips": {
+   "idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.2,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "death": {
+    "seconds": 2.0,
+    "loop": false
+   }
+  }
+ },
  "ironbark": {
   "faction": "plants",
   "height": 2.29,
@@ -449,6 +1019,27 @@
    },
    "death": {
     "seconds": 1.8,
+    "loop": false
+   }
+  }
+ },
+ "last_bell": {
+  "faction": "neutral",
+  "height": 4.45,
+  "wide": 4.83,
+  "tris": 4094,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "ring": {
+    "seconds": 3.0,
+    "loop": false,
+    "hit": 0.25
+   },
+   "death": {
+    "seconds": 2.2,
     "loop": false
    }
   }
@@ -501,6 +1092,62 @@
    },
    "death": {
     "seconds": 0.7,
+    "loop": false
+   }
+  }
+ },
+ "marksman": {
+  "faction": "humans",
+  "height": 1.39,
+  "wide": 1.44,
+  "tris": 1786,
+  "stride": 1.361,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.05,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
+ "mechanic": {
+  "faction": "humans",
+  "height": 1.61,
+  "wide": 1.27,
+  "tris": 2264,
+  "stride": 1.26,
+  "clips": {
+   "work": {
+    "seconds": 1.6,
+    "loop": true
+   },
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.14
+   },
+   "death": {
+    "seconds": 0.9,
     "loop": false
    }
   }
@@ -599,6 +1246,22 @@
    }
   }
  },
+ "motor_pool": {
+  "faction": "humans",
+  "height": 3.14,
+  "wide": 2.94,
+  "tris": 1980,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "nest": {
   "faction": "beasts",
   "height": 1.28,
@@ -647,6 +1310,53 @@
    },
    "death": {
     "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "oil_pump": {
+  "faction": "humans",
+  "height": 2.68,
+  "wide": 2.94,
+  "tris": 2638,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "orc_warlord": {
+  "faction": "blight",
+  "height": 3.53,
+  "wide": 3.93,
+  "tris": 5202,
+  "stride": 1.9,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 1.0,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.1,
+    "loop": false,
+    "hit": 0.05
+   },
+   "cast": {
+    "seconds": 1.8,
+    "loop": false,
+    "hit": 1.3
+   },
+   "death": {
+    "seconds": 1.9,
     "loop": false
    }
   }
@@ -704,6 +1414,26 @@
    },
    "death": {
     "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "pod": {
+  "faction": "humans",
+  "height": 1.54,
+  "wide": 0.93,
+  "tris": 1322,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "open": {
+    "seconds": 0.7,
+    "loop": false
+   },
+   "death": {
+    "seconds": 0.7,
     "loop": false
    }
   }
@@ -776,6 +1506,33 @@
    }
   }
  },
+ "raider": {
+  "faction": "humans",
+  "height": 1.38,
+  "wide": 1.3,
+  "tris": 2256,
+  "stride": 1.235,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.3,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.8,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.16
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "rhino": {
   "faction": "beasts",
   "height": 2.08,
@@ -802,13 +1559,125 @@
    }
   }
  },
+ "rover": {
+  "faction": "humans",
+  "height": 1.32,
+  "wide": 1.99,
+  "tris": 4022,
+  "stride": 1.508,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 1.1,
+    "loop": false
+   }
+  }
+ },
+ "runner": {
+  "faction": "blight",
+  "height": 0.88,
+  "wide": 1.28,
+  "tris": 1656,
+  "stride": 1.5,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.5,
+    "loop": false,
+    "hit": 0.18
+   },
+   "death": {
+    "seconds": 0.8,
+    "loop": false
+   }
+  }
+ },
+ "safehouse": {
+  "faction": "humans",
+  "height": 2.85,
+  "wide": 2.94,
+  "tris": 2712,
+  "clips": {
+   "idle": {
+    "seconds": 3.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.4,
+    "loop": false
+   }
+  }
+ },
+ "sapper": {
+  "faction": "humans",
+  "height": 1.66,
+  "wide": 1.47,
+  "tris": 2324,
+  "stride": 1.613,
+  "clips": {
+   "idle": {
+    "seconds": 2.6,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 1.05,
+    "loop": false,
+    "hit": 0.0
+   },
+   "death": {
+    "seconds": 0.9,
+    "loop": false
+   }
+  }
+ },
  "skyhawk": {
   "faction": "humans",
   "height": 0.97,
   "wide": 2.38,
-  "tris": 2140,
+  "tris": 2672,
   "air": true,
+  "s_stride": 1.4,
   "clips": {
+   "set": {
+    "seconds": 1.2,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "s_walk": {
+    "seconds": 0.5,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 0.7,
+    "loop": false,
+    "hit": 0.0
+   },
    "idle": {
     "seconds": 2.4,
     "loop": true
@@ -825,6 +1694,56 @@
    },
    "death": {
     "seconds": 1.0,
+    "loop": false
+   }
+  }
+ },
+ "smelter": {
+  "faction": "humans",
+  "height": 2.85,
+  "wide": 2.94,
+  "tris": 2452,
+  "clips": {
+   "idle": {
+    "seconds": 2.4,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
+ "snapmine": {
+  "faction": "humans",
+  "height": 0.69,
+  "wide": 1.06,
+  "tris": 1478,
+  "stride": 0.8,
+  "clips": {
+   "idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.4,
+    "loop": true
+   },
+   "set": {
+    "seconds": 1.0,
+    "loop": false
+   },
+   "s_idle": {
+    "seconds": 2.0,
+    "loop": true
+   },
+   "s_attack": {
+    "seconds": 1.4,
+    "loop": false,
+    "hit": 0.1
+   },
+   "death": {
+    "seconds": 0.8,
     "loop": false
    }
   }
@@ -920,6 +1839,22 @@
    }
   }
  },
+ "tavern": {
+  "faction": "blight",
+  "height": 3.16,
+  "wide": 3.02,
+  "tris": 4294,
+  "clips": {
+   "idle": {
+    "seconds": 4.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.7,
+    "loop": false
+   }
+  }
+ },
  "thornblade": {
   "faction": "plants",
   "height": 2.11,
@@ -943,6 +1878,33 @@
    },
    "death": {
     "seconds": 1.1,
+    "loop": false
+   }
+  }
+ },
+ "thunderer": {
+  "faction": "humans",
+  "height": 2.48,
+  "wide": 1.96,
+  "tris": 3630,
+  "stride": 1.5,
+  "clips": {
+   "idle": {
+    "seconds": 3.2,
+    "loop": true
+   },
+   "walk": {
+    "seconds": 0.8,
+    "loop": true
+   },
+   "attack": {
+    "seconds": 0.9,
+    "loop": false,
+    "hit": 0.0,
+    "hit2": 0.22
+   },
+   "death": {
+    "seconds": 1.5,
     "loop": false
    }
   }
@@ -989,6 +1951,22 @@
    }
   }
  },
+ "vault": {
+  "faction": "humans",
+  "height": 4.02,
+  "wide": 2.94,
+  "tris": 2672,
+  "clips": {
+   "idle": {
+    "seconds": 5.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.6,
+    "loop": false
+   }
+  }
+ },
  "warren": {
   "faction": "beasts",
   "height": 3.25,
@@ -1011,11 +1989,24 @@
   "wide": 2.0,
   "tris": 3230,
   "clips": {
+   "set": {
+    "seconds": 1.2,
+    "loop": false
+   },
    "idle": {
     "seconds": 3.6,
     "loop": true
    },
    "attack": {
+    "seconds": 0.9,
+    "loop": false,
+    "hit": 0.27
+   },
+   "s_idle": {
+    "seconds": 3.6,
+    "loop": true
+   },
+   "s_attack": {
     "seconds": 0.9,
     "loop": false,
     "hit": 0.27
@@ -1048,6 +2039,22 @@
    },
    "death": {
     "seconds": 0.8,
+    "loop": false
+   }
+  }
+ },
+ "wound": {
+  "faction": "blight",
+  "height": 1.26,
+  "wide": 4.01,
+  "tris": 3092,
+  "clips": {
+   "idle": {
+    "seconds": 6.0,
+    "loop": true
+   },
+   "death": {
+    "seconds": 1.8,
     "loop": false
    }
   }
