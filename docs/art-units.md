@@ -128,6 +128,24 @@ In a sentence: the land is painted with the same brush, one size larger, at half
 4. The bow had to lie across him in idle, or from above it was a line.
 5. What slides out of or folds onto something must be baked `alone` or as a `ghost`, or it carries a black shadow about.
 
+## The Humans of the demo
+
+[On the board](images/art-units/humans-on-the-board.jpg), [Archer, Sapper and Howitzer old above new](images/art-units/humans-game.jpg), [how they move](images/art-units/humans-moves.jpg), [the Citadel](images/art-units/citadel.jpg).
+
+| Unit | Triangles | Clips beside the four | Shots |
+| --- | --- | --- | --- |
+| Archer | 9.3k | `death2` | `tip`, 0.14 s |
+| Sapper | 8.3k | `death2` | `tip`, 0.17 s |
+| Howitzer | 18.1k | `death2`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Mechanic | 8.3k | `death2`, `work` | hits at 0.2 s |
+| Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
+
+- `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
+- HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
+- A landed form may have a death of its own: `s_death`.
+- `m.zoom` makes a finished unit larger, its clips and stride with it.
+
 ## How near is it?
 
 StarCraft II's units as 10, today's models about 3: **the Archer about 6.5, the Howitzer about 6** near by; at the game's distance about 7.5 and 7. What still gives them away:
