@@ -50,7 +50,7 @@ Overlap is the mean over all bodies of how deep each stands in its worst neighbo
 
 - **Workers earn more, and the same at every base**: 610 to 655 ore in the first minute on every map with every commander, where it was 385 to 675. The way to a patch used to end at any free cell beside it, for some bases on the far side.
 - Loaders carry 7 instead of 10, so that two still bring about 225 ore, as docs/units.md says.
-- Units react up to 0.2 s later to what they see.
+- Units react up to 0.2 s later, and set out for a foe beyond their range up to 0.4 s later.
 
 ## The tick beside the drawing
 
@@ -63,7 +63,7 @@ It hides as much of a tick as the drawing takes, waiting for the screen included
 Not needed now. An estimate, nothing was tried:
 
 - **Gain**: screep's port made its fight over a hundred times as fast. Here `move`, `combat`, `state` and the loop of `world` would come to 0.1 to 0.3 ms. But casts, economy and powers would have to go along, or units be copied back and forth each tick, which costs some 0.3 to 0.5 ms alone.
-- **Work**: `sim/` is 3000 lines, still changing daily; screep's fight is 11 000 lines of Rust with a checker that compares both after every tick, libraries for three systems, and every rule written twice from then on.
+- **Work**: `sim/` is 4100 lines, still changing daily; screep's fight is 11 000 lines of Rust with a checker that compares both after every tick, libraries for three systems, and every rule written twice from then on.
 - **When**: once the rules stand still, if 300 units are not enough or if the game has to play itself quickly, for balance or an AI that looks ahead.
 
 Cheaper before that: `STRIDE` 5 or 6, which gained 0.1 to 0.25 ms when tried.
