@@ -47,6 +47,7 @@ func build(skin: Texture2DArray, bump: Texture2DArray, wall: Texture2D, wall_bum
 	face.set_shader_parameter("skin", wall)
 	face.set_shader_parameter("bump", wall_bump)
 	face.set_shader_parameter("caps", skin)
+	face.set_shader_parameter("facets", {"columns": 0.7, "boulders": 0.45}.get(look.wall, 0.15))
 	face.set_shader_parameter("deep", ground.deep)
 	face.set_shader_parameter("sinks", 0.0 if look.has("water") else 1.0)
 	materials = [over, face]
@@ -218,6 +219,15 @@ func _hang(l: int, line: PackedVector2Array, ring: bool) -> void:
 	var n := line.size()
 	if n < 4:
 		return
+	if l != Ground.UPPER: # smoothing may have drawn it too near to where one walks
+		var a := ground.open
+		for i in n:
+			var p := line[i]
+			var near := ground.sample(a, p)
+			if near < 0.3:
+				var e := 0.3
+				var way := Vector2(ground.sample(a, p + Vector2(e, 0)) - ground.sample(a, p - Vector2(e, 0)), ground.sample(a, p + Vector2(0, e)) - ground.sample(a, p - Vector2(0, e)))
+				line[i] = p + way.normalized() * (0.3 - near)
 	var seen := PackedByteArray()
 	var tops := PackedFloat32Array()
 	var feet := PackedFloat32Array()
@@ -230,23 +240,25 @@ func _hang(l: int, line: PackedVector2Array, ring: bool) -> void:
 			foot = ground.sample(ground.top[l - 1], p)
 		elif l == Ground.ROCK and ground.sample(ground.field[1], p) > 0.0:
 			foot = ground.sample(ground.top[1], p)
-		var hidden := y - foot < 0.05
+		var near := ground.sample(ground.open, p) < 0.14
+		var hidden := y - foot < 0.05 or near
 		for j in range(l + 1, Ground.LAYERS):
 			hidden = hidden or ground.sample(ground.field[j], p) > 0.15
-		seen.append(0 if hidden else 1)
+		seen.append(2 if near else (0 if hidden else 1))
 		tops.append(y)
 		feet.append(foot)
-	# runs of what shows, a step longer at both ends
+	# runs of what shows, a step longer at both ends unless one walks there
 	var i := 0
 	while i < n:
-		if seen[i] == 0:
+		if seen[i] != 1:
 			i += 1
 			continue
 		var from := i
 		while i < n and seen[i] == 1:
 			i += 1
-		from = maxi(0, from - 1)
-		var to := mini(n - 1, i)
+		if from > 0 and seen[from - 1] == 0:
+			from -= 1
+		var to := i if i < n and seen[i] == 0 else i - 1
 		if to - from >= 2:
 			_face(l, line, tops, feet, from, to, ring and from == 0 and to == n - 1)
 
@@ -276,10 +288,12 @@ func _face(l: int, line: PackedVector2Array, tops: PackedFloat32Array, feet: Pac
 		var y := tops[g]
 		var tall := y - feet[g]
 		var small := clampf(tall / 1.2, 0.0, 1.0)
-		var room := maxf(0.0, ground.sample(ground.open, p) - 0.1)
+		var room := maxf(0.0, ground.sample(ground.open, p) - 0.14)
 		var block := int(floorf(p.x * 0.8 + 0.3 * p.y)) * 57 + int(floorf(p.y * 0.8 - 0.3 * p.x))
 		var out := _hash(block, l + 3)
 		var lip := small * (0.14 + 0.2 * out if way == "columns" else (0.22 * absf(ground._noise.get_noise_2d(p.x * 9.0, p.y * 9.0)) + 0.12 if way == "boulders" else 0.12))
+		if rock:
+			lip *= 0.3
 		for r in rows:
 			var off := 0.0
 			var h := 0.0
@@ -303,7 +317,7 @@ func _face(l: int, line: PackedVector2Array, tops: PackedFloat32Array, feet: Pac
 				var bulge := 0.0
 				match way:
 					"columns":
-						bulge = out * 0.34 + 0.2 * _hash(block + r * 7, 5) - 0.08
+						bulge = out * 0.5 + 0.26 * _hash(block + r * 7, 5) - 0.12
 						h += (_hash(block, r) - 0.5) * 0.3 * tall / mids if r < rows - 1 else 0.0
 					"boulders":
 						bulge = 0.42 * ground._noise.get_noise_3d(p.x * 7.0, h * 9.0, p.y * 7.0) + 0.16

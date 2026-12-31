@@ -186,7 +186,7 @@ def crag(rng, cols, n=5):
         d1, d2, who = cells(rng, k, warp=0.12)
         a = rng.random(k * k)[who] * 6.3
         slope = np.cos(a) * d1 * np.sign(np.sin(a * 7)) * 0.5 + rng.random(k * k)[who]
-        h += s * (slope * 0.7 - (1 - (d2 - d1) / 0.12).clip(0, 1) * 0.5)
+        h += s * (slope * 0.7 - (1 - (d2 - d1) / 0.12).clip(0, 1) * 0.16)
     h = norm(h)
     return tone(h * 0.6 + fbm(rng, 4) * 0.4, cols), h
 
@@ -206,13 +206,13 @@ def wall(rng, cols, kind):
         h = (0.35 + out * 0.4) * (d / 0.012).clip(0, 1) ** 0.5 - split * 0.25 + fine * 0.2
         v = tint * 0.6 + fine * 0.3 - split * 0.15
     else:
-        n, m = (8, 4) if kind == "columns" else (6, 6)
-        d1, d2, who = cells(rng, n, m, warp=0.07, box=kind == "columns")
+        n, m = (6, 3) if kind == "columns" else (6, 6)
+        d1, d2, who = cells(rng, n, m, warp=0.025 if kind == "columns" else 0.07, box=kind == "columns")
         e = ((d2 - d1) / 0.13).clip(0, 1) ** 0.6
-        a, b, who2 = cells(rng, n * 3, m * 3, warp=0.05)
+        a, b, who2 = cells(rng, n * 3, m * 3, warp=0.03)
         e2 = ((b - a) / 0.1).clip(0, 1)
         out = rng.random(n * m)[who]
-        h = e * (0.45 + out * 0.4) + e2 * 0.12 * rng.random(n * m * 9)[who2] + fine * 0.12
+        h = e * (0.45 + out * 0.4) + e2 * 0.07 * rng.random(n * m * 9)[who2] + fine * 0.12
         v = out * 0.4 + e * 0.2 + fine * 0.4
     return tone(v, cols), norm(h, 0.5, 99.5)
 
@@ -235,7 +235,7 @@ SETS = {
     "bell": lambda r: {
         "low": (*dirt(r, ["74553a", "8d6a48", "a47f58", "b8946c"], 0.25, 0.2, "a5805e"), 7),
         "high": (*dirt(r, ["8f7555", "a98c67", "bfa37c", "d0b791"], 1.0, 0.12, "bfa07a"), 10),
-        "patch": (*dirt(r, ["5e4029", "7a5435", "946a46", "a98056"], 0, 0.7, "8f7358"), 12),
+        "patch": (*dirt(r, ["573d2c", "6e4f39", "85644a", "9a785a"], 0, 0.7, "8f7358"), 12),
         "pad": (*flags(r, ["8a7a62", "a59378", "bfad90", "d6c6a8"], ["7a5a3a", "94704a"], 5), 12),
         "rock": (*crag(r, ["5c4031", "7a5540", "966d52", "b08a6b"]), 12),
         "wall": (*wall(r, ["5a392c", "7c4f3a", "9b6a4c", "bd9068"], "beds"), 14)},

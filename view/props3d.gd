@@ -145,7 +145,7 @@ func _conifer() -> void:
 			var e := Vector3(cos(m) * out, y - 0.12 - 0.12 * rng.randf(), sin(m) * out)
 			var l := Vector3(cos(a) * r * 0.55, y + 0.22, sin(a) * r * 0.55)
 			var q := Vector3(cos(b) * r * 0.55, y + 0.22, sin(b) * r * 0.55)
-			var col := Color("35604a").lerp(Color("6f9a5c"), s * 0.6 + rng.randf() * 0.35)
+			var col := Color("4b6f62").lerp(Color("88a57e"), s * 0.6 + rng.randf() * 0.35)
 			tri(tip, l, e, col)
 			tri(tip, e, q, col.darkened(0.12))
 
@@ -311,7 +311,7 @@ func _vent() -> void: # three cells across
 			if r == 4:
 				col = Color("a9ae88")
 			elif r > 4:
-				col = Color(0.62, 0.74, 0.6, 0.93) if r == 5 else Color(0.62, 0.86, 0.7, 0.8)
+				col = Color(0.4, 0.46, 0.38) if r == 5 else Color(0.62, 0.86, 0.7, 0.8)
 			quad(p[0], p[1], p[2], p[3], col)
 	for i in 8:
 		var a := TAU * (i + rng.randf() * 0.6) / 8.0
@@ -319,12 +319,16 @@ func _vent() -> void: # three cells across
 		blob(Vector3(cos(a), 0.1, sin(a)) * Vector3(1.42 - s, 1, 1.42 - s), Vector3(s, s * rng.randf_range(0.8, 1.6), s), Color("958a83"), 0.3, 4)
 
 
-func _portal() -> void: # looks to +x
-	var s := Color("6e6a72")
+func _portal() -> void: # a tunnel's mouth, looks to +x
+	var s := Color("8d8994")
 	for z: float in [-1.0, 1.0]:
-		box(Vector3(0, -0.3, z * 2.15), Vector3(1.1, 3.4, 0.8), s, 0.0, 0.92)
-		box(Vector3(0.58, 2.2, z * 2.15), Vector3(0.1, 0.24, 0.3), Color(1.0, 0.5, 0.25, 0.0))
-	box(Vector3(0, 2.7, 0), Vector3(1.25, 0.85, 5.3), s.lightened(0.05), 0.0, 0.94)
-	for i in 6:
-		box(Vector3(0.63, 2.78, -1.75 + i * 0.7), Vector3(0.05, 0.28, 0.36), Color("d0a040") if i % 2 else Color("2a282c"))
-	box(Vector3(-0.25, -0.2, 0), Vector3(0.2, 3.1, 3.7), Color("08070a"))
+		box(Vector3(-1.2, -0.3, z * 2.2), Vector3(3.4, 3.1, 0.7), s)
+		box(Vector3(0.35, -0.3, z * 2.2), Vector3(0.6, 3.3, 0.95), s.darkened(0.15), 0.0, 0.94)
+		box(Vector3(0.68, 2.2, z * 2.2), Vector3(0.1, 0.24, 0.3), Color(1.0, 0.6, 0.35, 0.0))
+	box(Vector3(-1.2, 2.7, 0), Vector3(3.4, 0.35, 5.1), s)
+	for i in 4:
+		box(Vector3(-2.5 + i * 0.85, 3.0, 0), Vector3(0.3, 0.2, 5.2), s.darkened(0.2))
+	box(Vector3(0.35, 2.55, 0), Vector3(0.6, 0.75, 5.4), s.darkened(0.1), 0.0, 0.94)
+	for i in 8:
+		box(Vector3(0.64, 2.66, -1.92 + i * 0.55), Vector3(0.06, 0.34, 0.3), Color("e8b84c") if i % 2 else Color("3c3a40"))
+	box(Vector3(-0.4, -0.2, 0), Vector3(0.2, 3.0, 3.8), Color("141216"))

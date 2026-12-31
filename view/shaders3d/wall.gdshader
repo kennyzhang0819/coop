@@ -5,6 +5,7 @@ render_mode specular_schlick_ggx;
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bump : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray caps : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float facets = 0.0; // how hewn it looks
 uniform float deep = -7.0;
 uniform float sinks = 1.0; // 1: what is low fades into the dark
 
@@ -20,6 +21,9 @@ void fragment() {
 	vec4 c = texture(skin, UV);
 	vec2 n = texture(bump, UV).rg * 2.0 - 1.0;
 	vec3 wide = texture(skin, UV * 0.23 + 0.4).rgb;
+	vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	flat_n *= sign(dot(flat_n, NORMAL));
+	NORMAL = normalize(mix(NORMAL, flat_n, facets));
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), up) + vec3(1e-4, 0.0, 0.0));
 	vec3 rise = cross(up, side);

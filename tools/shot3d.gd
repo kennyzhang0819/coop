@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## Prints what each frame costs. A distance of 0 is the game's own.
 
@@ -15,12 +15,16 @@ func _init() -> void:
 		if a.begins_with("army="): # some of everybody, and a few enemies to the right
 			var at := Vector2(float(a.substr(5).split(",")[0]), float(a.split(",")[1]))
 			var i := 0
-			for k: String in ["howitzer", "howitzer", "thunderer", "archer", "archer", "archer", "archer", "sapper", "sapper", "raider", "buggy", "ambulance", "ironbark", "thornblade", "thornblade", "cruiser", "rhino", "wolf", "wolf", "wolf"]:
+			for k: String in ["howitzer", "howitzer", "rhino", "ironbark", "quillback", "wolf", "wolf", "wolf", "wolf", "thornblade", "archer", "archer", "archer", "archer", "thornblade", "archer", "archer", "archer", "skyhawk", "dew_lens"]:
 				board.world.spawn(k, i % 5 / 4, board.world.near_free(at + Vector2(i % 5, i / 5) * 1.9))
 				i += 1
 			for k: String in ["hulk", "brute", "brute", "shambler", "shambler", "shambler", "shambler", "slinger", "slinger", "runner"]:
 				board.world.spawn(k, 2, board.world.near_free(at + Vector2(14 + i % 3 * 1.6, (i - 20) / 3 * 1.8)))
 				i += 1
+		if a.begins_with("walk="):
+			var q := a.substr(5).split(",")
+			var us: Array = board.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.kind in ["mechanic"]).map(func(u: RefCounted) -> int: return u.id)
+			board.world.command(0, {"c": "order", "units": us, "o": {"t": "move", "p": Vector2(float(q[0]), float(q[1]))}})
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
 				board.world.step()

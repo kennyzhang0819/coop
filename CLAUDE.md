@@ -11,6 +11,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). `src` names the StarCraft II original: docs only, never show it to a player. Never use Blizzard's names, art, text or maps in the game.
 - A unit's other form is a kind of its own (`howitzer_set`, with `like`).
 - `data/maps/` and `art/maps/` are written by `tools/maps.py`: change it and run it, never the files. Art is copied from the screep repo by `tools/import_art.py`. `art/` has a `.gdignore` and is read as bytes (`view/art.gd`).
+- The 3D board (`scenes/main3d.tscn`, `view/*3d.gd`, `view/ground.gd`): docs/3d.md. After a change there run `tests/view3d_check.gd` and take a picture with `tools/shot3d.gd`. `art3d/ground/` is written by `tools/ground3d.py`.
 - After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture with `tools/shot.gd` and read it.
 - Comments: only where a dev would otherwise break something, one short plain line.
 

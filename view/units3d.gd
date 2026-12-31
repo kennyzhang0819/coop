@@ -7,9 +7,11 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const FLY := 3.0
 
 var ground: Ground
+var tone := 1.0
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 
+static var _facts := {} # art3d/units/index.json: how long a step is, which clips go round
 static var _models := {}
 static var _paints := {}
 var _rings := MultiMeshInstance3D.new()
@@ -72,7 +74,13 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	_rings.multimesh.visible_instance_count = n
 	for id: int in by_id.keys():
 		if not here.has(id):
-			_drop(id)
+			var o: Dictionary = by_id[id]
+			if o.play != null and o.play.has_animation("death") and world.unit(id) == null and o.shown:
+				by_id.erase(id)
+				o.play.play("death", 0.1)
+				get_tree().create_timer(o.play.get_animation("death").length + 1.5).timeout.connect(o.n.queue_free)
+			else:
+				_drop(id)
 
 
 func _drop(id: int) -> void:
@@ -82,7 +90,7 @@ func _drop(id: int) -> void:
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "y": 0.0, "fresh": true, "play": null, "sprite": null}
+	var o := {"kind": u.kind, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
@@ -118,20 +126,32 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		o.sprite.region_rect = Rect2((int(a[0]) + int(tick / 3.0) % int(a[1])) * float(i.cell), 0, i.cell, i.cell)
 		o.sprite.flip_h = cos(u.face) < -0.05
 		return
-	o.n.rotation.y = -u.face
+	if not u.structure: # a hall's gate looks at the camera
+		o.n.rotation.y = -u.face
 	if o.play == null:
 		return
-	if tick - u.fire_tick < 10:
+	if tick - u.fire_tick < 12:
 		clip = "attack"
+	var facts: Dictionary = _facts.get(u.d.art, {})
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
-			if o.play.current_animation != name:
-				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR
-				o.play.play(name, 0.12)
+			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
+				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
+				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+				if name != o.play.current_animation or not loop:
+					o.play.stop(true)
+					o.play.play(name, 0.12)
+			var pace := 1.0
+			if clip == "walk" and facts.has("stride"): # so that feet do not slide
+				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.stride) * o.play.get_animation(name).length
+			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
+	o["fired"] = u.fire_tick
 
 
 static func _model(art: String) -> Node3D:
+	if _facts.is_empty() and FileAccess.file_exists("res://art3d/units/index.json"):
+		_facts = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/units/index.json"))
 	if not _models.has(art):
 		_models[art] = null
 		var path := "res://art3d/units/%s.glb" % art
@@ -143,16 +163,17 @@ static func _model(art: String) -> Node3D:
 	return _models[art]
 
 
-## Every surface whose material is called "team" takes its owner's colour.
+## The material called "team" takes its owner's colour; the rest is toned to the map's light.
 func _dress(node: Node, owner: int) -> void:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var was := m.mesh.surface_get_material(i)
-			if was is BaseMaterial3D and was.resource_name.begins_with("team"):
-				var key := "%d|%d" % [was.get_instance_id(), owner]
+			if was is BaseMaterial3D and was.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+				var team: bool = was.resource_name.begins_with("team")
+				var key := "%d|%d|%.2f" % [was.get_instance_id(), owner if team else -1, tone]
 				if not _paints.has(key):
 					var mine: BaseMaterial3D = was.duplicate()
-					mine.albedo_color = OWNERS[mini(owner, 3)]
+					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(tone, tone, tone)
 					_paints[key] = mine
 				m.set_surface_override_material(i, _paints[key])
 

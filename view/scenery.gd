@@ -7,11 +7,11 @@ const REGION := 32.0 # metres; what is further off is not drawn
 
 const KINDS := { # what stands on rock and at its foot, and what grows where one walks: [name, share, least size, most, room]
 	"trains": {"tops": [["spire", 0.05, 0.8, 1.5, 1.0], ["rock", 0.16, 0.5, 1.3, 1.0], ["crate", 0.03, 1.0, 1.15, 1.9], ["pipes", 0.02, 1.0, 1.2, 2.4], ["deadtree", 0.03, 0.8, 1.2, 0.6]],
-		"small": [["scrub", 0.010, 0.7, 1.2]], "rim": [["rock", 0.45], ["scrub", 0.15]]},
+		"small": [["scrub", 0.010, 0.7, 1.2], ["rock", 0.02, 0.07, 0.17]], "rim": [["rock", 0.45], ["scrub", 0.15]]},
 	"nights": {"tops": [["conifer", 0.42, 0.75, 1.25, 0.8], ["rock", 0.12, 0.5, 1.2, 1.0], ["deadtree", 0.04, 1.0, 1.4, 0.6], ["mushroom", 0.05, 0.9, 1.6, 0.6]],
-		"small": [["tuft", 0.10, 0.7, 1.3]], "rim": [["rock", 0.35], ["tuft", 0.4], ["mushroom", 0.05]]},
+		"small": [["tuft", 0.10, 0.7, 1.3], ["rock", 0.008, 0.07, 0.17]], "rim": [["rock", 0.35], ["tuft", 0.4], ["mushroom", 0.05]]},
 	"bell": {"tops": [["rock", 0.14, 0.5, 1.5, 1.0], ["cactus", 0.05, 0.8, 1.3, 0.6], ["pillar", 0.025, 0.9, 1.2, 0.9], ["drytuft", 0.2, 0.9, 1.5, 0.4]],
-		"small": [["drytuft", 0.035, 0.7, 1.3]], "rim": [["rock", 0.42], ["drytuft", 0.3], ["cactus", 0.03]]},
+		"small": [["drytuft", 0.035, 0.7, 1.3], ["rock", 0.025, 0.07, 0.2]], "rim": [["rock", 0.42], ["drytuft", 0.3], ["cactus", 0.03]]},
 }
 const LEAFY := ["conifer", "tuft", "drytuft", "reeds", "scrub"]
 
@@ -218,7 +218,7 @@ func _rails(z: float) -> void:
 			var at := Vector2(x, z + s * 2.6)
 			for step in 24:
 				if _ground.sample(_ground.open, at) > 0.4 and _layer(at) >= 0:
-					if _layer(at) < Ground.ROCK:
+					if _layer(at) < Ground.ROCK and range(1, 5).all(func(k: int) -> bool: return _layer(at + Vector2(0, k * 0.6)) < Ground.ROCK):
 						put("lamp", at, 1.0, s * PI / 2.0, _ground.height_at(at))
 						put("pool", Vector2(at.x, z + s * 0.6), 4.2, 0.0, 0.16)
 					break

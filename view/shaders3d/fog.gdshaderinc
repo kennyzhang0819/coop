@@ -23,6 +23,6 @@ float edge_at(vec2 p) {
 // 1 where seen, less where only known, near 0 where never been
 vec3 fogged(vec3 c, vec2 p) {
 	vec2 f = fog_at(p);
-	vec3 known = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.45) * vec3(0.30, 0.33, 0.42);
-	return mix(mix(known * 0.3, known, f.g), c, f.r) * edge_at(p);
+	vec3 known = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.45) * vec3(0.40, 0.43, 0.52);
+	return mix(mix(known * 0.22, known, f.g), c, f.r) * edge_at(p);
 }

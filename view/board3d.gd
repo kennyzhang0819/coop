@@ -74,6 +74,7 @@ func open(name: String) -> void:
 	scenery = Scenery.new(ground, look, name, world.map, wall)
 	land.add_child(scenery.node)
 	units = Units.new(ground)
+	units.tone = look.units
 	land.add_child(units)
 	fogged = terrain.materials + scenery.materials + units.materials
 	_below(look, name)
