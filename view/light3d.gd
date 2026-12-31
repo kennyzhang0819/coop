@@ -5,9 +5,11 @@ const Quality := preload("res://view/quality3d.gd")
 
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
+var _painted := false
 
 
 func _init(look: Dictionary) -> void:
+	_painted = look.get("painted", false)
 	sun.light_color = look.sun
 	sun.light_energy = look.sun_power
 	sun.light_specular = 0.6
@@ -60,7 +62,7 @@ func _init(look: Dictionary) -> void:
 
 
 func _enter_tree() -> void:
-	Quality.apply(get_viewport(), env, sun)
+	Quality.apply(get_viewport(), env, sun, _painted)
 	get_viewport().size_changed.connect(_fit)
 
 

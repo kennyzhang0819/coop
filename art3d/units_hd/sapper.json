@@ -2,9 +2,9 @@
  "faction": "humans",
  "height": 1.64,
  "wide": 1.59,
- "tris": 8282,
- "parts": 62,
- "bones": 25,
+ "tris": 10098,
+ "parts": 60,
+ "bones": 29,
  "stride": 1.824,
  "clips": {
   "idle": {
@@ -25,6 +25,10 @@
    "loop": false
   },
   "death2": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death3": {
    "seconds": 1.6,
    "loop": false
   }

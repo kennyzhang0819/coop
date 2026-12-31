@@ -11,17 +11,26 @@ var light: Light
 var lights := 0
 
 
-func _init(lamps: Array[Vector3], wisps: Array, look: Dictionary, land: RefCounted) -> void:
+func _init(b: RefCounted, look: Dictionary, land: RefCounted) -> void:
+	var lamps: Array[Vector3] = b.lamps
+	var wisps: Array = look.get("wisps", [])
 	light = Light.new(look)
 	light.env.adjustment_enabled = true
 	light.env.adjustment_contrast = 1.08
 	light.env.adjustment_saturation = 1.06
 	add_child(light)
+	for d: Node in light.get_children(): # the moon behind them draws an edge round units and nothing else
+		if d is DirectionalLight3D and d != light.sun:
+			d.light_cull_mask = 1
+			d.light_specular = 0.8
 	for p in lamps.slice(0, LAMPS[Light.Quality.level]):
 		_lamp(p, Color("ffa04a"), 2.0, REACH)
 	_mist(land)
 	_wisps(lamps, wisps, land)
 	_crows(look, land)
+	if Light.Quality.level != "low":
+		_drift(b, land)
+		_smoke(b.fires, land)
 
 
 func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
@@ -31,7 +40,7 @@ func _lamp(p: Vector3, c: Color, power: float, reach: float) -> void:
 	o.omni_range = reach
 	o.omni_attenuation = 1.4
 	o.light_specular = 0.4
-	o.light_cull_mask = 1 # not the land
+	o.light_cull_mask = 1 | 4 # not the land
 	o.distance_fade_enabled = true
 	o.distance_fade_begin = 55.0
 	o.position = p
@@ -61,7 +70,7 @@ func _mist(land: RefCounted) -> void:
 		mat.set_shader_parameter("shore", land.shore)
 		mat.set_shader_parameter("lies_from", -Vector2.ONE * (land.Ground.PAD + land.Ground.STEP / 2.0))
 		mat.set_shader_parameter("lies_size", Vector2(land.ground.w, land.ground.h) * land.Ground.STEP)
-		mat.set_shader_parameter("strength", [0.38, 0.26][k])
+		mat.set_shader_parameter("strength", [0.34, 0.16][k])
 		mat.set_shader_parameter("shift", 0.37 * k)
 		mat.render_priority = k + 1
 		m.material_override = mat
@@ -113,3 +122,41 @@ func _crows(look: Dictionary, land: RefCounted) -> void:
 		return
 	var size: Vector2 = Vector2(land.ground.size)
 	_many(all, s.commit(), _material("moor_bird"), "crows", AABB(Vector3(-16, 0, -16), Vector3(size.x + 32, 20, size.y + 32)))
+
+
+## Leaves that fall from living trees, sparks over a fire, moths round a lantern.
+func _drift(b: RefCounted, land: RefCounted) -> void:
+	var all: Array = []
+	for q: Vector3 in b.crowns: # x, y, its height
+		for i in 3:
+			var a := i * 2.1 + q.x
+			all.append([Vector3(q.x + cos(a) * 1.9, q.z, q.y + sin(a) * 1.6), Color(fposmod(q.x * 0.31 + i * 0.37, 1.0), 9.0 + 3.0 * absf(sin(a * 3.0)), q.z, 0.0)])
+	for p: Vector3 in b.fires:
+		for i in 9:
+			all.append([p, Color(fposmod(i * 0.618 + p.x * 0.1, 1.0), 1.5 + 0.9 * absf(sin(i * 2.7)), 2.4, 1.0)])
+	for p: Vector3 in b.lanterns_:
+		for i in 3:
+			all.append([p, Color(fposmod(i * 0.618 + p.x * 0.17, 1.0), 3.0 + i, 0.5, 2.0)])
+	var size: Vector2 = Vector2(land.ground.size)
+	_many(all, QuadMesh.new(), _material("moor_drift"), "drift", AABB(Vector3(-16, -3, -16), Vector3(size.x + 32, 18, size.y + 32)))
+
+
+func _smoke(fires: Array, land: RefCounted) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = fires.size() * 7
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D(Basis(), fires[i / 7] + Vector3(0, 0.15, 0)))
+		mm.set_instance_custom_data(i, Color(i % 7 / 7.0 + i * 0.013, 6.0, 3.6, 1.15))
+		mm.set_instance_color(i, Color(0.52, 0.54, 0.56, 0.42))
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	m.name = "smoke"
+	m.material_override = _material("hd_puff")
+	m.material_override.set_shader_parameter("puff", Kit.texture("puff"))
+	m.custom_aabb = AABB(Vector3(-16, -3, -16), Vector3(land.ground.size.x + 32, 14, land.ground.size.y + 32))
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)

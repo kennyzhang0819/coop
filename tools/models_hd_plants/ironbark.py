@@ -69,7 +69,7 @@ def gun():
         def skin(c):
             u, v = c.q[:, 2], c.q[:, 0] / max(float(c.q[:, 0].max()), 1e-6)
             r = ridge(u, v)
-            c.q = np.column_stack([r, v, u])
+            c.q = np.column_stack([r, v, np.zeros(c.n)])
             return bark("#7a5232", "#22120d", "#c79c66", moss=0.7)(c)
         return loft(fn, (14, 8), (160, 110), skin, caps=(True, False), bump=lambda u, v: deep * (ridge(u, v) - 0.6)).set(reach=0.05, soft=75)
     # the sleeve stays, the log slides in it
@@ -137,7 +137,7 @@ def armour():
         # hip leaf of the owner's
         t = a + (0, 0.02, 0.24)
         out.append(leaf([t + (-sx * 0.10, -0.12, 0.05), t + (sx * 0.12, 0.08, 0.10), t + (sx * 0.30, 0.24, 0.03), t + (sx * 0.42, 0.36, -0.18)], 0.235, [(0, 0, 1), (sx * 0.2, 0.2, 1), (sx * 0.5, 0.5, 0.9), (sx, 1, 0.4)], cup=0.8, keel=0.14,
-                        profile="broad", thick=0.026, lo=(7, 7), skin=leafy(team=1.0, rim=0.5), veins=6, puff=0.012).on(f"hip{n}.L").set(name="hip leaf", dens=0.95))
+                        profile="broad", thick=0.026, lo=(7, 7), skin=leafy(team=1.0, rim=0.5), veins=6, puff=0.012, torn=(1, 4 / 6) if n == "B" else None).on(f"hip{n}.L").set(name="hip leaf", dens=0.95))
         out.append(leaf([t + (-sx * 0.02, 0.0, -0.02), t + (sx * 0.10, 0.20, 0.0), t + (sx * 0.20, 0.36, -0.12), t + (sx * 0.24, 0.44, -0.33)], 0.19, [(0, 0, 1), (0, 0.4, 1), (sx * 0.3, 0.8, 0.6), (sx * 0.4, 1, 0.1)], cup=0.8, keel=0.12,
                         profile="broad", thick=0.02, lo=(5, 6), skin=leafy(), veins=6, puff=0.010).on(f"hip{n}.L").set(name="hip leaf green", dens=0.8))
     return out

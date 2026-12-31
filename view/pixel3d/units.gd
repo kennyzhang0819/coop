@@ -34,6 +34,7 @@ var thud := Callable() # called when somebody big hits the ground: (place, radiu
 static var _kinds := {} # sheet and form -> foot and height of who shows his side
 var _mm := Batch.empty(MANY)
 var _fallen: Array[Dictionary] = []
+var covered := {} # cells behind something tall that stands on the land
 var _sides := PackedInt32Array() # their teams, -1 for buildings
 var _giants: Array[Vector4] = [] # where they stand, half as wide and as deep as they hide
 var _tick := 0
@@ -357,8 +358,10 @@ static func _back(u: Unit) -> float:
 	return u.r * (0.5 if u.structure else 0.3)
 
 
-## Whether a building or a giant of another team stands before a place, so near that he hides it.
+## Whether a landmark, a building or a giant of another team stands before a place, so near that he hides it.
 func _behind(at: Vector3, team: int) -> bool:
+	if covered.has(Vector2i(floori(at.x), floori(at.z))):
+		return true
 	for i in _giants.size():
 		if _sides[i] == team:
 			continue

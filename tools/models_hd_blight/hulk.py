@@ -19,6 +19,12 @@ GRIP = V(0.60, -1.33, 0.80)                       # where the chain runs through
 BELL = V(1.34, -1.16, 0.0)                         # the middle of the bell's mouth, on the ground
 CORD = timber("#3b2a1f")
 
+# What steers a giant: one arch over his head with the light before his eyes, and two that hold him by the shoulders.
+ARCH = [(-0.30, 0.02, 2.80), (-0.42, 0.02, 3.18), (-0.10, 0.02, 3.62), (0.46, 0.01, 3.74), (0.98, 0.0, 3.52), (1.28, 0.0, 3.16)]
+LAMP = V(1.40, 0.0, 2.74)
+REINS = {"L": [(-0.45, 0.30, 2.80), (-0.50, 0.72, 3.18), (-0.30, 1.12, 3.20), (-0.10, 1.28, 2.84), (-0.02, 1.26, 2.48)],
+         "R": [(-0.45, -0.30, 2.80), (-0.52, -0.76, 3.24), (-0.32, -1.16, 3.26), (-0.12, -1.34, 2.90), (-0.04, -1.32, 2.50)]}
+
 DOOR = V(0.52, 0.0, 1.55)                          # the hole in his chest
 BURST = [(-0.18, 0.12, 3.02), (-0.62, 0.14, 2.86), (-0.95, 0.06, 2.42), (-1.0, 0.0, 1.95)]
 SICK = [((-0.2, 0.1, 3.0), 0.55), ((-0.65, 0.1, 2.8), 0.65), ((-0.95, 0.05, 2.4), 0.6), ((-1.0, 0.0, 1.95), 0.45), ((0.45, 0.0, 1.55), 0.42), ((0.1, -0.95, 2.6), 0.3)]
@@ -138,7 +144,7 @@ def back(c):
     out = []
     glow = Clay().tube([V(*p) + (0.16, 0, -0.13) for p in BURST[:2]] + [V(*p) + (0.17, 0, 0) for p in BURST[2:]], [0.08, 0.20, 0.19, 0.07], "chest", 0.0)
     out.append(mould(glow, 240, 0.02, ember(), rough=lambda P, N: 0.05 * (noise(P, 0.12, 2, 57) - 0.5), reach=0.06).on("chest").set(name="light", dens=0.5))
-    rows = [((-0.42, 0.10, 2.72), (-0.5, 0.05, 1), 1.55, 0.31, 7), ((-0.22, 0.44, 2.74), (-0.25, 0.6, 1), 0.92, 0.19, 6), ((-0.28, -0.32, 2.80), (-0.35, -0.5, 1), 1.05, 0.21, 6),
+    rows = [((-0.62, 0.06, 2.66), (-0.85, 0.05, 1), 1.35, 0.29, 7), ((-0.22, 0.44, 2.74), (-0.25, 0.6, 1), 0.92, 0.19, 6), ((-0.28, -0.32, 2.80), (-0.35, -0.5, 1), 1.05, 0.21, 6),
             ((-0.78, 0.36, 2.56), (-1, 0.55, 0.75), 1.0, 0.21, 6), ((-0.82, -0.26, 2.5), (-1, -0.4, 0.8), 1.12, 0.22, 6), ((-0.95, 0.24, 2.12), (-1, 0.45, 0.25), 0.68, 0.16, 6),
             ((-0.96, -0.22, 2.02), (-1, -0.4, 0.12), 0.56, 0.15, 5), ((-0.45, 0.66, 2.5), (-0.5, 1, 0.55), 0.5, 0.12, 5), ((-0.5, -0.66, 2.52), (-0.5, -1, 0.6), 0.46, 0.12, 5)]
     for i, (at, d, l, r, n) in enumerate(rows):
@@ -174,6 +180,52 @@ def back(c):
         fence.add(box(0.03, 0.66, 0.045, 0.006, rust(amount=0.55)).move(0, 0, z))
     fence.warp(lambda v: v + np.column_stack([0.35 * v[:, 1] ** 2 + 0.10 * np.maximum(v[:, 2], 0) ** 2, 0 * v[:, 0], 0 * v[:, 0]]))
     out.append(fence.rot("x", 22).rot("y", 10).rot("z", -12).move(*p).on("chest").set(name="railing", dens=0.8))
+    return out
+
+
+def strings():
+    """The growth that leads him, as it leads the Shamblers."""
+    def bark(c):
+        t = np.clip(c.q[:, 0] / 2.4, 0, 1)
+        n = c.noise(0.12, 3, 141)
+        ring = np.abs(np.sin(c.q[:, 0] * 23 + 3 * n))
+        fibre = noise(np.column_stack([c.q[:, 0] * 0.12, c.q[:, 1], 0 * t]), 0.03, 3, 143)
+        d = plain(c, mix(np.tile(rgb("#3a2060"), (c.n, 1)), np.tile(rgb("#8046d6"), (c.n, 1)), step(0.0, 0.7, t + 0.4 * (n - 0.5))) * (0.5 + 0.32 * ring + 0.45 * fibre)[:, None], 0.45, 0.0, 0.0, edge="#c79cf4", edgy=0.8, dirt=0.3)
+        scab = step(0.58, 0.68, c.noise(0.17, 3, 144) + 0.25 * (0.5 - t))
+        d["col"] = mix(d["col"], np.tile(rgb("#4b4a38"), (c.n, 1)), scab * 0.75)
+        d["h"] += 0.012 * (fibre - 0.5) - 0.010 * step(0.35, 0.0, ring) + 0.007 * scab
+        d["emit"] = (0.07 + 0.25 * step(0.3, 0.0, ring) * t) * (1 - scab)
+        return d
+
+    def along(pts, P):
+        s = spline(pts, np.linspace(0, 1, 61))
+        return np.argmin(np.linalg.norm(P[:, None] - s[None], axis=2), 1) / 60
+    pts = np.array(ARCH)
+
+    def who(P):
+        t = along(pts, P)
+        a, b = 1 - smooth((t - 0.06) / 0.22), smooth((t - 0.45) / 0.3)
+        return {"chest": a, "stalk1": (1 - a) * (1 - b), "stalk2": (1 - a) * b}
+    swell_ = lambda u, v: 0.014 * np.cos(TAU * u * 3 + v * 12)
+    out = [limb(pts, [0.20, 0.18, 0.15, 0.125, 0.095, 0.055], (7, 15), (48, 170), bark, up=(0, 1, 0), bump=swell_).on(who).set(name="arch", reach=0.06, soft=75, dens=0.9)]
+    for t, l in ((0.24, 0.34), (0.42, 0.40), (0.60, 0.34), (0.76, 0.24)):
+        a, b = spline(pts, np.array([t]))[0], spline(pts, np.array([t + 0.02]))[0]
+        d = norm(b - a)
+        nrm = norm(np.cross(np.cross(d, V(-0.6, 0, 1)), d))
+        nrm = nrm if nrm @ V(-0.3, 0, 1) > 0 else -nrm
+        out.append(crystal(a, nrm + d * 0.45, l, 0.075, 4, int(t * 100), 0.6, growth(), 0, 0.07).on("stalk1" if t < 0.6 else "stalk2").set(name="thorn", dens=0.7))
+    for s, path in REINS.items():
+        path = np.array(path)
+        hold = lambda P, path=path, s=s: (lambda k: {"chest": 1 - k, f"arm.{s}": k})(smooth((along(path, P) - 0.35) / 0.5))
+        out.append(limb(path, [0.13, 0.12, 0.10, 0.085, 0.075], (6, 10), (40, 110), bark, up=(1, 0, 0), bump=swell_).on(hold).set(name="rein", reach=0.05, soft=75, dens=0.8))
+    e = pts[-1]
+    out.append(limb([e, (e + LAMP) / 2 + (0.05, 0, 0.05), LAMP + (0, 0, 0.12)], [0.052, 0.03, 0.032], (5, 3), (20, 24), bark).on("bud").set(name="thread", dens=0.7, ghost=True))
+    lamp = lathe([(-0.25, 0.0), (-0.18, 0.125), (-0.04, 0.19), (0.10, 0.135), (0.18, 0.0)], 9, 36, ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(LAMP[2] + 0.16, LAMP[2] - 0.12, c.P[:, 2]) + 0.25 * (c.noise(0.11, 2, 77) - 0.5)), 0.0, "z")
+    out.append(lamp.move(*LAMP).on("bud").set(name="lamp", soft=80, ghost=True))
+    for i in range(4):
+        a = TAU * i / 4 + 0.4
+        o = V(math.cos(a), math.sin(a), 0)
+        out.append(spur([LAMP + (0, 0, 0.19), LAMP + o * 0.22 + (0, 0, 0.06), LAMP + o * 0.215 + (0, 0, -0.17), LAMP + o * 0.27 + (0, 0, -0.34)], [0.05, 0.06, 0.04, 0.006], growth(glow=0.4), (4, 3), (14, 24)).on("bud").set(name="sepal", dens=0.7, ghost=True))
     return out
 
 
@@ -409,17 +461,20 @@ def hulk(textures=True):
     for i in range(5):
         b(f"link{i + 1}", chain_at(i)[0])
     b("bell", tuple(BELL + (0, 0, 0.93)))
-    b("growth1", (-0.42, 0.10, 2.72), "chest")
+    b("growth1", (-0.62, 0.06, 2.66), "chest")
     b("growth2", (-0.22, 0.44, 2.74), "chest")
     b("growth3", (-0.28, -0.32, 2.80), "chest")
     b("growth4", (-0.82, -0.26, 2.5), "chest")
+    b("stalk1", ARCH[0], "chest")
+    b("stalk2", ARCH[3], "stalk1")
+    b("bud", ARCH[5], "stalk2")
     b("flap", (0.22, 0, 1.15), "hips")
     b("tail", (-0.86, 0, 1.15), "hips")
     b("thigh.L", HIP, "hips")
     b("shin.L", KNEE, "thigh.L")
     b("foot.L", ANKLE, "shin.L")
     c = body()
-    m.add(flesh(c), forearm("L"), forearm("R"), back(c), door(c), head(), cloth(c), iron(c), bell(), toes())
+    m.add(flesh(c), forearm("L"), forearm("R"), back(c), strings(), door(c), head(), cloth(c), iron(c), bell(), toes())
     import hulk_moves
     hulk_moves.clips(m)
     m.build(textures)

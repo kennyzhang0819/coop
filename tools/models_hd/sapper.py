@@ -1,7 +1,7 @@
 """The Sapper: a walking bunker. Round shoulders, a small helm, a furnace on his back and a grenade cannon at the hip."""
 from men import *
 from model import *
-from soft import horn
+from soft import Soft, wrinkles
 
 EMBER = ("#fff0c0", "#ff8a1c")
 AXIS = V(0, -0.17, 0.80)                 # the cannon lies along x through here
@@ -13,9 +13,86 @@ J["fore.L"] = elbow(J["arm.L"], J["hand.L"], 0.29, 0.31, (0.1, 1, -0.7))
 J["fore.R"] = elbow(J["arm.R"], J["hand.R"], 0.26, 0.26, (-1, -0.7, -0.1))
 
 
+def suit():
+    """What shows between the plates, one body: quilted hide, with bellows where he bends and a thick collar round the neck."""
+    s = Soft(0.05)
+    s.egg((0.0, 0, 0.92), (0.21, 0.25, 0.17), "chest").egg((0.01, 0, 0.73), (0.185, 0.215, 0.13), "chest").egg((0, 0, 0.575), (0.18, 0.21, 0.11), "hips")
+    s.tube([(-0.01, 0, 1.02), (0.02, 0, 1.17)], [0.125, 0.092], "chest")
+    bend = []
+    for side, q in (("L", 1), ("R", -1)):
+        S_, E, W = (J[n + "." + side] for n in ("arm", "fore", "hand"))
+        H, K, A = (J[n + ".L"] * (1, q, 1) for n in ("thigh", "shin", "foot"))
+        n = "." + side
+        s.egg(S_ - (0, 0.03 * q, 0.02), (0.095, 0.08, 0.095), "arm" + n)
+        s.tube([S_, (S_ + E) / 2, E], [0.075, 0.094, 0.086], "arm" + n).tube([E, W], [0.088, 0.066], "fore" + n, blend=0.02)
+        s.egg((-0.06, 0.12 * q, 0.55), (0.11, 0.10, 0.10), "hips")
+        s.tube([H, (H + K) / 2, K], [0.125, 0.122, 0.092], "thigh" + n).tube([K, (K + A) / 2, A], [0.092, 0.094, 0.082], "shin" + n, blend=0.025)
+        bend += [(E, norm((W - S_)[None])[0], 0.085), (K, V(0, 0, 1), 0.075), (S_ * 0.75 + E * 0.25, norm((E - S_)[None])[0], 0.05)]
+
+    def bellows(p):
+        """(where, how far along) of the joints."""
+        k, x = np.zeros(len(p)), np.zeros(len(p))
+        for at, way, long in bend:
+            t = (p - at) @ way
+            near = smooth((0.17 - np.linalg.norm(p - at, axis=1)) / 0.05) * smooth((long - np.abs(t)) / 0.02)
+            k, x = np.maximum(k, near), np.where(near > k, t, x)
+        neck = smooth((p[:, 2] - 1.06) / 0.01) * (np.hypot(p[:, 0], p[:, 1]) < 0.2)
+        return np.maximum(k, neck), np.where(neck > 0.5, p[:, 2], x)
+
+    def sculpt(p, n):
+        k, x = bellows(p)
+        return k * 0.011 * (2 * np.abs(np.sin(math.pi * x / 0.034)) ** 0.6 - 1) + wrinkles(p, 0.10, 0.010, (1, 1, 0.6), lambda p: 1 - k)
+
+    def skin(c):
+        p = c.P
+        k, x = bellows(p)
+        d = plain(c, np.tile(rgb("#38332f"), (c.n, 1)) * (0.7 + 0.6 * c.noise(0.09, 3, 6))[:, None], 0.72, 0.0, 0.0, edge="#7a6c5e", edgy=0.5, dirt=0.8)
+        d["col"] *= mix(np.ones((c.n, 1), np.float32), (0.45 + 0.75 * np.abs(np.sin(math.pi * x / 0.034)) ** 0.6)[:, None], k)
+        a, b = (p[:, 2] + p[:, 1]) / 0.062, (p[:, 2] - p[:, 1]) / 0.062
+        w = np.minimum(np.abs(np.sin(math.pi * a)), np.abs(np.sin(math.pi * b))) ** 0.4
+        d["h"] += 0.006 * w * (1 - k)
+        d["col"] *= (0.62 + 0.42 * np.where(k > 0.5, 1, w))[:, None]
+        return d
+    b = s.part(skin, tris=1900, sculpt=sculpt, cell=0.0075, soft=0.03)
+    f = b.bone
+    # what is in the tubes of forearm and shin hangs on bones of its own, and stays behind when they are torn off
+    b.bone = lambda v: {("flesh." + k if k[:4] in ("fore", "shin") else k): w for k, w in f(v).items()}
+    return b.set(name="suit", dens=0.65)
+
+
+def gauntlet():
+    """A closed fist in heavy mail, in the hand's own frame (as fist()): knuckles of steel over fingers of leather."""
+    s = Soft(0.010)
+    s.egg((0.022, 0.012, 0.0), (0.046, 0.026, 0.045), blend=0.02).tube([(-0.055, 0.0, 0), (0.0, 0.006, 0)], [0.036, 0.032], blend=0.02)
+    for i, z in enumerate((-0.033, -0.0115, 0.0105, 0.032)):
+        k = 1 - 0.07 * abs(i - 1.4)
+        s.tube([(0.044, 0.026, z * 0.95), (0.084 * k, 0.012, z), (0.086 * k, -0.026, z), (0.052, -0.046, z), (0.028, -0.036, z)], [0.0135, 0.0145, 0.0138, 0.0125, 0.010], blend=0.004)
+    s.tube([(0.004, -0.002, 0.038), (0.028, -0.034, 0.050), (0.060, -0.052, 0.036), (0.068, -0.052, 0.010)], [0.016, 0.0175, 0.015, 0.011], blend=0.006)
+
+    def sculpt(p, n):
+        out = 0
+        for x in (0.044, 0.088):
+            for z in (-0.033, -0.0115, 0.0105, 0.032):
+                d = np.linalg.norm((p - (x, 0.030 if x < 0.06 else 0.004, z)) / (0.015, 0.02, 0.011), axis=1)
+                out = out + 0.006 * smooth((1 - d) * 3)
+        return out
+
+    def skin(c):
+        d = leather("#33241a", rough=0.6)(c)
+        iron = steel(STEEL, wear=1.0)(c)
+        # q of clay is (x, z, which lump)
+        x, z = c.q[:, 0], c.q[:, 1]
+        return lay(d, iron, ((np.abs(x - 0.044) < 0.013) | (np.abs(x - 0.090) < 0.012)).astype(np.float32) * (np.abs(np.sin(math.pi * (z + 0.0225) / 0.0218)) > 0.25))
+    g = s.part(skin, tris=430, sculpt=sculpt, cell=0.0022)
+    out = plate([(-0.040, -0.034), (0.026, -0.036), (0.034, 0.0), (0.026, 0.036), (-0.040, 0.034), (-0.052, 0)], 0.012, corner=0.008, rim=0.004, lo=0.04, hi=0.006, bulge=0.006, back=False,
+                skin=steel(STEEL_PALE, trim=0.007, rivets=[(-0.028, -0.02), (-0.028, 0.02)]))
+    s.fit(out, (0, 1, 0), (0, 0, -1), (0.004, 0.036, 0), lift=0.006)
+    return g, out
+
+
 def legs():
     H, K, A = J["thigh.L"], J["shin.L"], J["foot.L"]
-    out = [limb([H + (0, 0, 0.05), (H + K) / 2, K, (K + A) / 2, A], [0.125, 0.115, 0.08, 0.075, 0.07], (8, 5), (56, 56), rubber("#262830", 0.03, 0.007)).on(lambda v: {"thigh.L": smooth((v[:, 2] - 0.28) / 0.08), "shin.L": 1 - smooth((v[:, 2] - 0.28) / 0.08)}).set(name="leg", dens=0.5)]
+    out = []
     out.append(tube_plate(H + (0.008, 0.012, -0.03), K + (0.0, 0.0, 0.07), [0.142, 0.146, 0.128], steel(STEEL, more=bands((0.01, 0.15)), wear=0.7)).on("thigh.L").set(name="cuisse"))
     out.append(tube_plate(K + (0.0, 0.004, -0.045), A + (0.004, 0, 0.02), [0.108, 0.125, 0.118, 0.13], steel(STEEL_PALE, more=bands((0.012, 0.165)), wear=0.8), lo=(10, 5)).on("shin.L").set(name="greave"))
     out.append(plate([(-0.05, 0.07), (0, 0.10), (0.05, 0.07), (0.044, -0.09), (0, -0.115), (-0.044, -0.09)], 0.02, rx=0.10, keel=0.45, corner=0.01, lo=0.08, skin=steel(STEEL, trim=0.012)).face((1, 0.12, 0.05), (0, 0, 1), (K[0] + 0.128, K[1] + 0.008, 0.205)).on("shin.L").set(name="shin ridge"))
@@ -29,7 +106,7 @@ def legs():
 def arm(side):
     q = 1 if side == "L" else -1
     S, E, W = J["arm." + side], J["fore." + side], J["hand." + side]
-    out = [limb([S, (S + E) / 2, E], [0.105, 0.1, 0.085], (8, 4), (56, 48), rubber("#262830", 0.028, 0.007)).on("arm." + side).set(name="upper arm", dens=0.5)]
+    out = []
     f = norm((W - E)[None])[0]
     L = np.linalg.norm(W - E)
     out.append(tube_plate(E - f * 0.03, W - f * 0.015, [0.098, 0.118, 0.108, 0.086], steel(STEEL_PALE, more=bands((0.012, L - 0.0)), wear=0.9), lo=(10, 4), up=(0, 0, 1)).on("fore." + side).set(name="vambrace", use=1.4))
@@ -58,8 +135,7 @@ def pads():
 
 
 def body():
-    out = [limb([(0, 0, 0.50), (0, 0, 0.60), (0, 0, 0.72), (0.01, 0, 0.88), (0, 0, 1.03), (0, 0, 1.10)], [(0.20, 0.15), (0.225, 0.17), (0.20, 0.165), (0.26, 0.20), (0.25, 0.18), (0.13, 0.12)], (12, 6), (72, 72), rubber("#262830", 0.036, 0.008), up=(1, 0, 0), power=2.4)
-           .on(lambda v: {"hips": 1 - smooth((v[:, 2] - 0.62) / 0.1), "chest": smooth((v[:, 2] - 0.62) / 0.1)}).set(name="torso", dens=0.5)]
+    out = []
     chest = plate([(-0.27, 0.10), (-0.19, 0.185), (-0.08, 0.17), (0.08, 0.17), (0.19, 0.185), (0.27, 0.10), (0.265, -0.05), (0.17, -0.15), (0, -0.20), (-0.17, -0.15), (-0.265, -0.05)], 0.036, rx=0.235, ry=0.42, keel=0.2, corner=0.03, lo=0.1, hi=0.014, bulge=0.016,
                   skin=steel(STEEL_PALE, trim=0.02, line=0.034, wear=0.8, rivets=[(-0.215, 0.08), (0.215, 0.08), (-0.21, -0.04), (0.21, -0.04)], grooves=lambda q: np.abs(q[:, 1] + 0.05 - 0.5 * np.abs(q[:, 0])) + 9 * (np.abs(q[:, 0]) > 0.2) + 9 * (np.abs(q[:, 0]) < 0.03)))
     out.append(chest.face((1, 0, 0.14), (0, 0, 1), (0.292, 0, 0.92)).on("chest").set(name="breastplate", shade=1.15))
@@ -181,20 +257,23 @@ def sapper(textures=True):
     m = Model("sapper", "humans")
     m.zoom = 1.14
     man = Man(m, J, 1.12)
+    for k in ("fore.L", "shin.L"):
+        m.bone("flesh." + k, J[k], k)
+    m.bones["flesh.fore.R"] = (tuple(J["fore.R"]), "fore.R")
     m.bone("tab", (0.23, 0, 0.60), "hips")
     m.bone("fauld.L", (0, 0.25, 0.62), "hips")
     m.bone("pack", (-0.2, 0, 0.95), "chest")
     m.bone("gun", AXIS + (0, 0, 0), "chest")
     m.bone("drum", AXIS + (0.02, 0, 0), "gun")
     m.bone("tip", AXIS + (0.90, 0, 0), "gun")
-    m.add(both(*legs()), arm("L"), arm("R"), both(*pads()), body(), head(), pack(), cannon())
-    f = fist("#33302f", STEEL).scale(1.35)
-    g = f.copy()
+    m.add(suit(), both(*legs()), arm("L"), arm("R"), both(*pads()), body(), head(), pack(), cannon())
+    parts = [p.scale(1.32) for p in gauntlet()]
+    plain_ = [p.copy() for p in parts]
     for side in "LR":
-        W = J["hand." + side]
         at, along, up = _hold("hand." + side)
-        p = f if side == "L" else g.scale(1, -1, 1).set(twin=f)
-        m.add(p.aim(along, up, W).on("hand." + side))
+        for p, c in zip(parts, plain_):
+            p = p if side == "L" else c.scale(1, -1, 1).set(twin=p)
+            m.add(p.aim(along, up, J["hand." + side]).on("hand." + side).set(name="gauntlet", dens=1.2, use=1.4))
     clips(m, man)
     m.build(textures)
     return m
@@ -264,9 +343,24 @@ def clips(m, man):
         man.crumple(p, s, 0.24)
         # he leans on the cannon before he goes over
         man.drop(p, s, "gun", 0.10, 0.40, (0.34, -0.30, 0.17), turn(x=-40, y=10, z=16))
+    torn = {}
+
+    def burst(p, t):
+        """Blown apart: helm, a forearm, a leg, a shoulder and the cannon part from him; what was in the plate stays."""
+        s = t * 1.5
+        man.fall_back(p, s, 0.56, 0.21)
+        p.move("hips", -0.22 * ease(s, (0, 0), (0.56, 1, "out")), 0, 0.30 * math.sin(math.pi * min(s / 0.56, 1)))
+        tear(p, s, torn, [("head", (-0.5, 0.7, 3.4), (200, -420, 60), 0.10, turn(x=80, z=40)), ("fore.L", (0.8, 1.3, 2.9), (300, 420, 90), 0.09, turn(y=40, z=70)),
+                          ("shin.R", (0.9, -1.0, 2.3), (160, -400, -60), 0.12, turn(y=-86, z=-30)), ("pad.L", (-0.4, 1.7, 2.8), (420, 80, 120), 0.10, turn(x=100, z=20)),
+                          ("gun", (1.0, -0.9, 2.3), (200, 90, -160), 0.16, turn(x=70, y=4, z=-38))])
+        if s > 0.02:
+            for up, b in (("arm.L", "fore.L"), ("thigh.R", "shin.R")):
+                p.put("flesh." + b, p.point(up, rest(b)))
+                p.size("flesh." + b, 0.02)
     m.info["stride"] = stride
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", 0.5, walk, True, trail(True, (-5, 0, 0)))
     m.clip("attack", 1.05, attack, False, trail(False), hit=0.17)
     m.clip("death", 1.3, death, False, trail(False))
-    m.clip("death2", 1.6, death2, False, trail(False))
+    m.clip("death2", 1.5, burst, False, trail(False))
+    m.clip("death3", 1.6, death2, False, trail(False))

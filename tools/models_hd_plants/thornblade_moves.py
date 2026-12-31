@@ -206,5 +206,5 @@ def clips(m):
     m.clip("walk", 0.4, walk, True, trail(True, (-14, 0, 0)))
     m.clip("charge", 0.32, charge, True, trail(True, (-26, 0, 0)), stride=round(stride * 1.35, 2))
     m.clip("attack", 0.85, attack, False, trail(False), hit=0.22, hit2=0.48)
-    m.clip("death", 1.7, wither, False, trail(False, heavy=0.8))
+    m.clip("death", 1.7, wither, False, trail(False, heavy=0.8), fades=[0.3, 1.5])
     m.clip("death2", 1.2, shatter, False, trail(False, heavy=1.5))

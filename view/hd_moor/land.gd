@@ -7,18 +7,25 @@ const LEVEL := -0.75 # of the water
 var groves: Array[Vector3] = [] # x, y, reach: where leaves lie; filled before weigh()
 var ground_mat := ShaderMaterial.new()
 var shore: ImageTexture
+var shore_image: Image
 var way := PackedFloat32Array()
 var tracks: Array[PackedVector2Array] = [] # the ways as lines, each stretch once
 var worn: Array[Vector3] = [] # round ore, vents and halls
 
 
-func build_hd() -> ShaderMaterial:
+func shape() -> void:
+	_draw_back()
+	super()
 	var g := ground
-	var never := PackedFloat32Array()
-	never.resize(g.w * g.h)
-	never.fill(-1.0)
-	for l in range(Ground.ROCK, Ground.LAYERS):
-		_f[l] = never
+	var b := PackedByteArray()
+	b.resize(g.w * g.h)
+	for i in b.size():
+		b[i] = int(clampf(-g.rim[i] / 3.0, 0.0, 1.0) * 255.0)
+	shore_image = Image.create_from_data(g.w, g.h, false, Image.FORMAT_L8, b)
+
+
+## Its pictures, once shape and weights are there.
+func paint() -> void:
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for s in SETS:
@@ -32,36 +39,45 @@ func build_hd() -> ShaderMaterial:
 	m.shader = load("res://view/shaders3d/moor_ground.gdshader")
 	m.set_shader_parameter("skin", skin)
 	m.set_shader_parameter("bump", bump)
+	m.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	for k: String in ["tint_low", "tint_high", "calm"]:
+		m.set_shader_parameter(k, look[k])
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
-	m.set_shader_parameter("lies_size", Vector2(g.w, g.h) * Ground.STEP)
+	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
+	for i in 3:
+		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
+	shore = ImageTexture.create_from_image(shore_image)
 	materials = [m]
-	var span := CHUNK * 2
-	for cy in range(0, g.h - 1, span):
-		for cx in range(0, g.w - 1, span):
-			var mesh := ArrayMesh.new()
-			_caps(mesh, cx, cy, m)
-			_rock(mesh, cx, cy, m)
-			if mesh.get_surface_count() > 0:
-				var i := MeshInstance3D.new()
-				i.mesh = mesh
-				i.name = "land_%d_%d" % [cx / span, cy / span]
-				i.layers = 2 # lamps leave it out: theirs is painted
-				node.add_child(i)
-	_trace(_f[Ground.UPPER], Ground.UPPER)
-	_trace(_f[0], "rim")
-	var at := into.duplicate()
-	for i in at.size():
-		at[i] -= 0.45
-	_trace(at, Ground.ROCK)
-	for i in at.size():
-		at[i] = into[i] - 3.6 + g._noise.get_noise_2dv(g.place(i) * 0.9) * 2.2
-	_trace(at, "tier")
-	var b := PackedByteArray()
-	b.resize(g.w * g.h)
-	for i in b.size():
-		b[i] = int(clampf(-g.rim[i] / 3.0, 0.0, 1.0) * 255.0)
-	shore = ImageTexture.create_from_image(Image.create_from_data(g.w, g.h, false, Image.FORMAT_L8, b))
-	return m
+	dress(m)
+
+
+## Turf of high ground ends where one walks no more, so that a cliff has the whole gap to come down in. Masonry stays upright.
+func _draw_back() -> void:
+	var g := ground
+	var low := PackedByteArray()
+	var up := PackedByteArray()
+	low.resize(g.w * g.h)
+	up.resize(g.w * g.h)
+	for y in g.size.y:
+		for x in g.size.x:
+			var c := g.cell(x, y)
+			if c == 0:
+				continue
+			var i := (x + Ground.PAD) * 2 + (y + Ground.PAD) * 2 * g.w
+			for v in 3:
+				for u in 3:
+					if c == 2 or c == 3:
+						up[i + u + v * g.w] = 1
+					else:
+						low[i + u + v * g.w] = 1
+	var dl := g._spread(low)
+	var du := g._spread(up)
+	for i in dl.size():
+		if up[i] == 1 or dl[i] + du[i] > 4.5 or g.rim[i] < 1.0:
+			continue
+		var p := g.place(i)
+		if not look.get("built", []).any(func(q: Array) -> bool: return p.x >= q[0] - 1 and p.y >= q[1] - 1 and p.x < q[2] + 1 and p.y < q[3] + 1):
+			_f[Ground.UPPER][i] = minf(_f[Ground.UPPER][i], 0.22 - du[i])
 
 
 ## The routes the ways were worn along; a stretch two of them share is kept once.
@@ -104,8 +120,6 @@ func sample(x: int, y: int) -> float:
 func weigh(lamps: Array[Vector3], reach: float) -> void:
 	_weigh()
 	shine(lamps, reach)
-	for i in 3:
-		ground_mat.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
 
 
 ## Three pictures, a texel a node: grass, heath, mud, pebbles; rock, flags, litter, shade; ways, wet, lamps, -.

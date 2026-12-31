@@ -210,7 +210,52 @@ How long: a look file, a tint or a light is **minutes**. A prop is minutes too. 
 
 Advice: choose between the two looks by the units one can afford. SMOOTH is ready for all of today's models and could go on the maps now. DETAILED looks richer, but every unit has to be made anew first; mixing the two is the one thing to avoid.
 
-## The moor
+# The mesa
+
+`godot --path . -- map=mesa hd=1`. A desert canyon in late sun: beds of sandstone, an old temple whose bell still hangs in its gate, a dry river, the edge of the land. Pictures: [images/art-maps/mesa](images/art-maps/mesa). Check: `tests/mesa_check.gd`.
+
+It speaks the language above (plan, spots, listed, decals, flats) but has a dresser of its own: `"dresser"` in `data/land/themes/mesa.json` names `view/hd_mesa/dresser.gd`, which extends the general one, so who shows a land need not know. What it does differently, and what others could take:
+
+| | |
+| --- | --- |
+| **Carved, not assembled** | `tools/hd_mesa/sculpt.py`: a form is a distance field in numpy (how far is a point outside it?), marching cubes make the fine mesh, Cycles bakes it onto a light one. Overhangs, split blocks, chipped corners, fluted columns, faces and ribs all come from adding and taking away such fields. A new piece is 5 to 30 lines, a few seconds |
+| **Beds go through** | the table of beds (`BEDS`) hangs on height alone, so neighbouring cliffs carry on each other's lines |
+| **Rock in tables** | `view/hd_mesa/land.gd` lifts the land behind a cliff in up to three steps, each with cliffs along its edge, never above the line of sight to ground one walks on |
+| **Sand ties it together** | `mesa_sand.gdshaderinc`: every piece knows the land's height under it from a picture, so sand climbs a hand's width up its foot and lies on what is level, laid as the ground's own: no seam between a cliff's top and the land |
+| **Steps** | a ramp inside a `stairs` box is flat ground to the sim; the ground's shader cuts it into slabs by height |
+| **One mesh a set and region** | pieces of 24 x 24 m become one mesh with coarser forms: a sight takes 30 to 60 draws of land |
+
+`python3.13 tools/hd_mesa/build.py [ground decals cliffs ledges stones walls temple bones yard cloth green]` writes `art3d/hd/mesa/` (some six minutes, `QUICK=1` one; `pip install scikit-image` besides the rest).
+
+Keys of its plan beyond the general ones: `strokes` ([skin, half its width, points]: roads, the river's bed), `masonry` and `stairs` (boxes where the edge of high ground is built and its ramps have steps), `free` (boxes where nothing is strewn and no cliff stands), `bare` (no growth), `birds` ([x, y, height, radius, how many]), `blown` ([x, y, height, size]: sand off an edge). Skins: `pan`, `ripple`, `clay`, `gravel`, `rock`, `court`, `bed`, `red`.
+
+## The rounds
+
+[On one sheet](images/art-maps/mesa/rounds.jpg): the great ramp after rounds 1, 2, 4 and 6. Each time the three worst things were written down and mended.
+
+| | Worst things | What helped |
+| --- | --- | --- |
+| 1 | one orange for all; every mesa only a rim; steps were lines across flags | greyer beds and earth, three tables, each step its own slabs |
+| 2 | thin torn fins on cliffs; half the canyon black; marks shone in the shade | tops never set back more than a metre; a higher sun, more sky; marks take shade |
+| 3 | cliff tops another colour than the land they meet; splinters for stones; raw walls round what is built | pieces read the ground's own sand at the ground's own place |
+| 4 | a hall in shards; ledges behind their backing; stones like snails | thinned less far; ledges have a massive bed for a cap |
+| 5 | bare rock too loud on ramps where armies walk; slabs lying about; dull light | rock lies there in patches; a lower, more golden sun colour |
+| 6 | the river's stones in rows; the abyss cut like paper; pale birds | another size and slant of the tile, a lip of ledges along the edge |
+| 7 | cliff tops with cut edges; rings in bare rock; mushy carving; plain stretches east and west | tops nearly level with the land go under it; beds run through the tile; cut half as deep again; ruined floors, a tone for each part of the map |
+
+[Every screen of the map](images/art-maps/mesa/every-screen.jpg), taken before the ruined floors of round 7. Played on: [an army](images/art-maps/mesa/army.jpg), [a battle](images/art-maps/mesa/battle.jpg), [fog of war](images/art-maps/mesa/fog.jpg).
+
+## What still gives it away
+
+1. The abyss: its floor is a flat sheet with a painted river, and its walls repeat.
+2. On some mesas a cliff piece still stands up as a thin slab with a straight cut edge.
+3. The court's flags repeat every 9 m, which shows where much of it lies open.
+4. Statues and columns are simple shapes, well worn; near by they lack a sculptor.
+5. The bell gate hides about two rows of walkable ground behind it.
+
+**No graphics card has drawn it.** Counted at the game's distance: 60 to 100 draws and 220 to 770 thousand triangles without an army, shadows included. The first opening takes 10 to 17 s, later ones 2 to 7 s.
+
+# The moor
 
 `godot --path . -- map=moor hd=1`. Pictures: [images/art-maps/moor](images/art-maps/moor), `whole` first; `round-*` show the way there.
 
@@ -224,11 +269,16 @@ Its plan and theme are read like any map's. The theme names a `dresser` of its o
 | `stones.py` | `rocks` | slate: cliffs between low and high (`step_*`), behind (`cliff_*`), banks, boulders, menhirs, the vent |
 | `ruins.py` | `walls`, `abbey` | masonry, quays, graves; nave, gable, gate, columns |
 | `trees.py`, `plants.py` | `trees`, `leaves` | trunks with roots; painted cards for leaves, twigs, grass, reeds, lilies, ivy |
-| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell |
+| `yard.py` | `yard` | lanterns, stage, boat, fence, cart, brazier, bell; what lies where one walks: stump, sheaves, sunk cart, firewood |
+| `forms.py` | `forms` | four large forms for open ground |
 
 About a minute and a half a set on 4 cores, `QUICK=1` some 20 seconds. `plants.py pieces` after `trees.py`.
 
 What its plan (`data/land/moor.json`) has besides the usual: `spots` name the moor's own tiles (`peat`, `mud` ...), `decals` go by name (`DECALS` in `view/hd_moor/builder.gd`), `paths` are worn, `built` are boxes where edges are masonry instead of slate, `held` [x, y, radius] is kept clear of growth, `wisps` [x, y, how many, how far apart], `crows` [x, y, how many].
+
+What moves: water, mist, wisps, crows, growth, clouds' shadows (`air.gd`), and in one draw call leaves, sparks and moths (`moor_drift.gdshader`). Quality low leaves smoke and drift out.
+
+The slow part (`_build`) is kept with `Cache.keep`: some 7 s the first time, under a second after. A clip: `tools/clip3d.gd`.
 
 By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees no taller than the sight line to the ground behind them allows; reeds, lilies and drowned wood in water; ruts along the ways.
 
@@ -238,13 +288,15 @@ By rule: cliffs, banks and quays along every edge; lanterns by busy ways; trees 
 
 Checks: `tests/art_map_check.gd -- map=moor`, and `tests/moor_check.gd` for what only it has.
 
-Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.20 to 0.60, middle 0.29 to 0.38 (wanted 0.18 to 0.45, about 0.3); spread 0.026 at most (0.03); saturation 0.47 at most (0.45). Flagstones and stones are what goes over on value. At the game's distance some 110 to 310 draws and 90 to 580 thousand triangles, shadows included. Built in 6 to 7 s headless. **No graphics card has drawn it yet**, so no frame time is known.
+Large forms on open ground (a lane, a ditch, furrows, a ring; `forms.py`, `forms` in the plan) and `footing_*`, walls worn down to 0.3 m, are what the wide fields have instead of anything that stands: no cell there may be blocked. Between high ground and low the turf ends where one walks no more, and `ledge_*` step down over the whole gap. The fill light from behind touches units only (`air.gd`), pieces lie on a layer of their own.
+
+Measured with `tools/hd_measure.py` on open ground of three pictures: value 0.13 to 0.49, middle 0.24 to 0.34 (wanted 0.18 to 0.45, about 0.3); spread 0.026 at most (0.03); saturation 0.42 at most (0.45). **No graphics card has drawn it yet**, so no frame time is known.
 
 What still gives it away, worst first:
 
-1. Cliffs that face east or west are narrow dark bands: slabs and fallen stone help, but there is little face to see from this camera.
-2. Between the sights the fields are flat: huts, peat cuttings and flags are painted on, and the same few pictures (16 on the sheet) come back.
-3. Column and wall tops are plain squares; blocks are all worn alike.
-4. The grass tile shows its tufts as a pattern on large dry stretches.
-5. Little moves on land: growth sways, clouds drift, crows circle. No falling leaves, no smoke from braziers.
+1. Slabs on the edges of cliffs are too large and too alike.
+2. The fields are flat in outline: their forms are painted.
+3. The same 16 marks come back, though no large one twice on a screen.
+4. The grass tile shows its tufts as a pattern on large stretches.
+5. The forest round the edge is still fairly even from high above.
 6. Plain models beside it are another style.
