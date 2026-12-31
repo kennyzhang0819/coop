@@ -102,11 +102,31 @@ class Clay:
         e = max(r[0] - m, 0.002)
         return self.tube([at - d * e, at + d * e], [r[1:], r[1:]], k, **kw)
 
+    def stone(self, at, size, seed=0, k=0.03, faces=15, bone="root", sides=False, tag=None):
+        """A boulder: a lump cut by planes. size: half of it, along x, y, z."""
+        rnd = np.random.default_rng(seed)
+        i = np.arange(faces) + 0.5
+        z = 1 - 2 * i / faces
+        a = i * 2.399963 + rnd.random() * 6.28
+        n = np.stack([np.sqrt(1 - z * z) * np.cos(a), np.sqrt(1 - z * z) * np.sin(a), z], 1)
+        n = norm(n + rnd.normal(0, 0.22, n.shape))
+        h = rnd.uniform(0.74, 0.98, faces)
+        at, size = np.asarray(at, float), np.asarray(size, float)
+        r = float(size.max()) * 1.05
+        for y in (1, -1) if sides else (1,):
+            f = np.array((1, y, 1.0))
+            self.lumps.append((np.stack([at * f - (1e-4, 0, 0), at * f + (1e-4, 0, 0)]), np.full((2, 2), r), np.array((0, 0, 1.0)), k, bone, np.array((0, 0, 1.0)), 1, tag, (n * f, h, size)))
+        return self
+
     # measuring
 
     @staticmethod
     def _dist(P, lump):
         path, rad, up = lump[:3]
+        if len(lump) > 8:
+            n, h, size = lump[8]
+            q = (P - path[0].astype(np.float32)) / size.astype(np.float32)
+            return ((q @ n.T.astype(np.float32)) - h.astype(np.float32)).max(1) * float(size.min())
         best = np.full(len(P), 9.0, np.float32)
         for a, b, ra, rb in zip(path[:-1], path[1:], rad[:-1], rad[1:]):
             d, s, w = _frame(b - a, up)

@@ -75,7 +75,7 @@ def dust(fn, eye, r, team_at, dark=1.0, dusk=0.0):
         vein = step(0.030, 0.010, np.abs((u * 6) % 1 - 0.5) / 6 * 2) * step(0.98, 0.9, v)
         a = mix(a, a * 0.62, vein * 0.8)
         d = plain(c, np.clip(a, 0, 1), 0.92, 0.0, 0.0, edgy=0.25, dirt=0.15, seamy=0.4)
-        d["team"] = team * (1 - 0.5 * vein)
+        d["team"] = team * (1 - 0.25 * vein)
         d["h"] += 0.0035 * vein + 0.0012 * f
         e = np.hypot(P[:, 0] - eye[0], P[:, 1] - eye[1]) + 0.012 * (f - 0.5)
         blink = np.hypot((P[:, 0] - eye[0] - 0.12 * r) * 1.0, P[:, 1] - eye[1])
@@ -184,11 +184,11 @@ def moth(textures=True):
             return {n: W[:, i] for i, n in enumerate(names)}
         return f
     eye1, eye2 = (0.34, 0.99), (-0.60, 0.66)
-    w1 = sheet(fore_wing, (9, 17), (150, 200), 0.016, dust(fore_wing, eye1, 0.185, (0.72, 0.90)), bump=lambda u, v: 0.003 * np.sin(u * 60))
+    w1 = sheet(fore_wing, (9, 17), (150, 200), 0.016, dust(fore_wing, eye1, 0.185, (0.69, 0.90)), bump=lambda u, v: 0.003 * np.sin(u * 60))
     w1.bone = bones(("wing.L", "wing2.L", "wing3.L"), ((0.56, 0.88), (1.14, 1.46)), 1)
-    w2 = sheet(hind_wing, (12, 11), (130, 120), 0.015, dust(hind_wing, eye2, 0.115, (0.78, 0.90), dusk=0.85))
+    w2 = sheet(hind_wing, (12, 11), (130, 120), 0.015, dust(hind_wing, eye2, 0.115, (0.73, 0.90), dusk=0.85))
     w2.bone = bones(("hind.L", "hind2.L"), ((0.62, 0.92),), 0)
-    m.add(both(w1.set(dens=0.85), w2.set(dens=0.80)))
+    m.add(both(w1.set(dens=1.05), w2.set(dens=1.0)))
     # ribs that carry them
     rib = hide("#3b3642", 0.7, dirt=0.2)
     for u, r in ((0.02, 0.032),):

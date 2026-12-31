@@ -25,7 +25,7 @@ def clips(m):
 
     def cases(p, a, ajar=0.0):
         for s, k in (("L", 1), ("R", -1)):
-            p.turn(f"case.{s}", y=-a, z=-k * ajar, x=k * ajar * 0.6)
+            p.turn(f"case.{s}", y=a, z=-k * ajar, x=k * ajar * 0.6)
 
     def nip(p, a):
         for s, k in (("L", 1), ("R", -1)):

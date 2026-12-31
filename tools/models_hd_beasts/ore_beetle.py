@@ -37,7 +37,7 @@ def shell():
     """One wing case; the other is its mirror. Ridges run back from the shoulder and end in knobs."""
     def fn(u, v):
         # u from the seam outward and down, v from the shoulder to the tail
-        a = u * 1.62
+        a = u * (1.62 - 0.62 * (1 - np.clip(v / 0.30, 0, 1)) ** 2)      # cut away over the forelegs
         w = 0.292 * np.sin(np.pi * np.clip(0.30 + 0.70 * v, 0, 1)) ** 0.55 * (1 - 0.12 * v)
         h = 0.300 * np.sin(np.pi * np.clip(0.26 + 0.66 * v, 0, 1)) ** 0.62
         x = 0.075 - 0.585 * v - 0.03 * np.sin(a) * (1 - v)
@@ -91,7 +91,7 @@ def ore_beetle(textures=True):
         P = fn(u, v)
         for p, (_, _, r) in zip(at, pits):
             d = np.linalg.norm(P - p, axis=-1)
-            h = h + 0.014 * np.exp(-((d - r * 1.12) / 0.011) ** 2) - 0.030 * (1 / (1 + np.exp((d - r * 0.9) / 0.003)))
+            h = h + 0.014 * np.exp(-((d - r * 1.12) / 0.011) ** 2) - 0.012 * (1 / (1 + np.exp((d - r * 0.9) / 0.003)))
         return h
 
     def lacquer(c_):
@@ -106,7 +106,7 @@ def ore_beetle(textures=True):
         a = mix(a, np.tile(DARK, (c_.n, 1)), step(0.022, 0.010, P[:, 1]) * 0.8)
         d = plain(c_, a, 0.30 + 0.25 * (n - 0.5) + 0.1 * (f - 0.5), 0.0, 0.45, edge="#ffc27a", edgy=0.6, dirt=0.5, seamy=0.8)
         for p, (_, _, r) in zip(at, pits):
-            e = np.linalg.norm(P - p, axis=1)
+            e = np.sqrt(np.maximum(((P - p) ** 2).sum(1) - 0.012 ** 2 * step(r * 1.6, r, np.linalg.norm(P - p, axis=1)), 0))
             deep = step(r * 0.98, r * 0.80, e)
             gem = c_.noise(0.022, 2, 35)
             heat = np.clip(1.25 - e / r + 0.7 * (gem - 0.5), 0, 1)
@@ -119,8 +119,18 @@ def ore_beetle(textures=True):
         d["col"][behind] = DARK
         return d
     from shapes import sheet
-    case = sheet(fn, (7, 9), (110, 130), 0.014, lacquer, bump=ridges).set(reach=0.045, dens=1.1)
+    case = sheet(fn, (10, 13), (110, 130), 0.020, lacquer, bump=ridges).set(reach=0.045, dens=1.1)
     m.add(both(case.on("case.L")))
+    # what it has eaten, lying in the pits
+    def ember(c_):
+        gem = c_.noise(0.020, 2, 35)
+        up = np.clip(0.55 + 0.5 * c_.N[:, 2] + 0.9 * (gem - 0.5), 0, 1)
+        d = plain(c_, mix(np.tile(rgb("#cf3f06"), (c_.n, 1)), np.tile(rgb("#ffdc78"), (c_.n, 1)), step(0.35, 1.0, up)), 0.2, dirt=0.0, edgy=0.2)
+        d["emit"][:] = 0.9
+        return d
+    for p, (_, _, r) in zip(at, pits):
+        m.add(both(ball(1.0, 8, 24, ember).scale(r * 0.86, r * 0.86, r * 0.80).move(*(p + (0, -0.004, -0.006))).on("case.L").set(dens=1.2, ghost=True)))
+
     # thorns on the shoulders and along the side
     th = bone("#c56a30", "#4a1c0e", "#ffd9a0", 0.12, 0.35, cracks=0.3)
     for u, v, h in ((0.60, 0.08, 0.10), (0.86, 0.34, 0.085), (0.86, 0.56, 0.075), (0.80, 0.76, 0.060)):
@@ -139,12 +149,12 @@ def ore_beetle(textures=True):
     m.add(plate(o, 0.026, rx=0.165, bulge=0.018, corner=0.03, rim=0.010, lo=0.075, hi=0.010, skin=yoke).face((0.52, 0, 0.85), (-0.85, 0, 0.52), (0.150, 0, 0.440)).on("body").set(dens=1.2))
 
     # the head: skull, then the shovel
-    m.add(block([(0.17, 0.13, 0.20), (0.17, 0.125, 0.36), (0.20, 0.05, 0.425), (0.33, 0.155, 0.335), (0.33, 0.165, 0.19), (0.36, 0.06, 0.405), (0.30, 0.10, 0.14)], 0.022, chitin, both=True).on("head"))
+    m.add(block([(0.17, 0.13, 0.20), (0.17, 0.125, 0.36), (0.20, 0.05, 0.425), (0.290, 0.140, 0.335), (0.300, 0.150, 0.19), (0.315, 0.05, 0.405), (0.28, 0.10, 0.14)], 0.022, chitin, both=True).on("head"))
 
     def iron(c_):
         P = fold(c_.P)
         n = c_.noise(0.08, 3, 41)
-        d = steel("#7f8993", wear=0.8, rough=0.36)(c_)
+        d = steel("#59626d", wear=0.8, rough=0.36)(c_)
         rust = step(0.55, 0.72, c_.noise(0.09, 3, 42)) * step(0.30, 0.16, P[:, 2] + 0.05 * (n - 0.5)) * 0
         blade = step(0.135, 0.085, P[:, 2] + 0.10 * (0.52 - P[:, 0]))
         d["col"] = mix(d["col"], np.tile(rgb("#dfe5e8"), (c_.n, 1)), blade * 0.75)      # worn bright at the edge
@@ -159,30 +169,28 @@ def ore_beetle(textures=True):
     def scoop(u, v):
         # u across, v from the brow down to the cutting edge
         a = (u - 0.5) * 2
-        half = 0.150 + 0.085 * v ** 1.2
+        half = 0.135 + 0.095 * v ** 1.2
         y = -a * half
-        x = 0.335 + 0.075 * np.sin(v * 1.9) + 0.115 * v ** 2 - 0.080 * np.abs(a) ** 2.2 * (1 - 0.55 * v)
-        z = 0.420 - 0.345 * v ** 0.92 - 0.030 * np.abs(a) ** 2 * (1 - v)
-        teeth = 0.040 * np.abs(np.sin(u * math.pi * 5)) ** 0.6 * np.clip((v - 0.86) / 0.14, 0, 1)
-        return np.stack([x + teeth, y, z - 0.35 * teeth], -1)
-    s = sheet(scoop, (11, 7), (140, 90), 0.028, iron, bump=lambda u, v: 0.014 * np.exp(-((np.abs(u - 0.5) - 0.0) / 0.035) ** 2) + 0.010 * np.exp(-((v - 0.10) / 0.05) ** 2) + 0.008 * np.exp(-((np.abs(u - 0.5) - 0.40) / 0.03) ** 2)).set(reach=0.035, dens=1.2)
+        x = 0.385 - 0.055 * np.sin(v * math.pi) + 0.120 * v ** 2.2 - 0.075 * np.abs(a) ** 2.2 * (1 - 0.6 * v)
+        z = 0.440 - 0.375 * v ** 0.92 - 0.030 * np.abs(a) ** 2 * (1 - v)
+        return np.stack([x, y, z], -1)
+    s = sheet(scoop, (9, 9), (140, 90), 0.034, iron, bump=lambda u, v: 0.016 * np.exp(-(np.abs(u - 0.5) / 0.05) ** 4) * (v < 0.8) + 0.014 * np.exp(-((v - 0.06) / 0.05) ** 4) + 0.012 * np.exp(-((np.abs(u - 0.5) - 0.46) / 0.035) ** 4) + 0.012 * (v > 0.80)).set(reach=0.035, dens=1.2)
     m.add(s.on("head"))
+    fang = steel("#a9b2ba", wear=0.7, rough=0.30)
+    for y in (0.0, 0.092, 0.180):      # teeth, bolted on
+        at = scoop(np.array([0.5 - y / 0.46]), np.array([0.93]))[0]
+        t = block([(0, -0.030, -0.012), (0, 0.030, -0.012), (0, -0.030, 0.026), (0, 0.030, 0.026), (0.050, -0.024, -0.010), (0.050, 0.024, -0.010), (0.050, -0.022, 0.014), (0.050, 0.022, 0.014), (0.092, -0.012, -0.016), (0.092, 0.012, -0.016)], 0.006, fang)
+        t.rot("y", 16).rot("z", y * 60).move(*(at + (-0.012, 0, 0.006))).on("head").set(dens=1.1)
+        m.add(t if y == 0 else both(t))
     for y in (0.055, 0.135):
         from shapes import rivet
-        s.add(both(rivet((0.392, y, 0.385 - 0.04 * y), (0.8, 0.2, 0.55), 0.013, 0.010, raw("#b9c2c8")))[0], lo=False)
-    m.add(horn([(0.375, 0, 0.36), (0.455, 0, 0.42), (0.500, 0, 0.52)], 0.040, bone("#aab3ba", "#59626b", "#eef2f4", 0.22, 0.35, cracks=0.6), (7, 5), (24, 30), rings=0.003).on("head"))
+        s.add(both(rivet((0.385 - 0.3 * y ** 1.5, y, 0.410), (0.9, 0.1, 0.35), 0.013, 0.010, raw("#b9c2c8")))[0], lo=False)
+    m.add(horn([(0.365, 0, 0.38), (0.460, 0, 0.44), (0.505, 0, 0.55)], 0.040, bone("#aab3ba", "#59626b", "#eef2f4", 0.22, 0.35, cracks=0.6), (7, 5), (24, 30), rings=0.003).on("head"))
     # pincers either side
     tusk = bone("#e3d3ab", "#5a3a28", "#fff8e0", 0.34, 0.4)
     m.add(both(horn([(0.30, 0.150, 0.150), (0.42, 0.275, 0.130), (0.56, 0.265, 0.085), (0.635, 0.165, 0.055)], 0.042, tusk, (7, 7), (26, 44), rings=0.004).on("jaw.L").set(dens=1.1)))
     m.add(both(ball(0.044, 8, 28, iris(EYE, LOOK, 0.044, "#fff6c0", "#ff9a1c", slit=0.0001, ring=0.80)).move(*EYE).on("head").set(dens=2.2, ghost=True)))
     path = [(0.30, 0.06, 0.415), (0.36, 0.115, 0.530), (0.46, 0.185, 0.565), (0.53, 0.225, 0.520)]
     m.add(both(limb(path, [0.014, 0.012, 0.010, 0.016], (4, 6), (12, 40), hide("#3a2018", 0.6), bump=lambda u, v: 0.0025 * np.sin(v * 60)).on("feel.L").set(dens=0.7)))
-    # bristles between shell and leg
-    shag = fur(lambda P: np.tile(rgb("#7a4a24"), (len(P), 1)), tip=1.4, root=0.45, vary=0.3, calm=0.4)
-    n = 0
-    for x0, y0, z0, L in ((0.13, 0.17, 0.32, 0.12), (0.02, 0.235, 0.245, 0.11), (-0.12, 0.250, 0.235, 0.11), (-0.26, 0.225, 0.225, 0.11), (-0.40, 0.11, 0.215, 0.11)):
-        p0 = v3(x0, y0 - 0.02, z0)
-        m.add(both(lock([p0, p0 + (-0.02, L * 0.4, -L * 0.25), p0 + (-0.055, L * 0.5, -L * 0.85)], 0.065, (0, 1, 0.3), 0.35, shag, (4, 3), (22, 22), seed=n).on("body").set(dens=0.8)))
-        n += 1
     ore_beetle_moves.clips(m)
     m.build(textures)

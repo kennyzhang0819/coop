@@ -9,7 +9,7 @@ from beasts_kit import Clay, Facing, bone, fur, hide, horn, lock, v3
 from paint import mix, noise, plain, rgb, step
 from shapes import Part, around, ball, both, limb, norm, sheet, spline, strap
 
-GREY, WARM, DEEP, PALE = rgb("#6d6a70"), rgb("#7a6a5a"), rgb("#2b272c"), rgb("#a39d98")
+GREY, WARM, DEEP, PALE = rgb("#5f5c66"), rgb("#6b5e54"), rgb("#2b272c"), rgb("#a39d98")
 MOSS, EARTH, BLOOD = rgb("#5a5c32"), rgb("#4c3a2b"), rgb("#5a1418")
 
 
@@ -33,16 +33,17 @@ def boulders():
 
 
 def mound():
-    c = Clay(0.034)
-    c.ball((-0.1, 0, 0.7), (1.6, 1.55, 1.1), k=0.1, bone="rocks", tag="low")
+    c = Clay(0.028)
+    c.ball((-0.1, 0, 0.6), (1.45, 1.42, 1.0), k=0.1, bone="rocks", tag="low")
     c.ball((-0.1, 0, 1.6), (0.9, 0.9, 0.8), k=0.1, bone="rocks2", tag="mid")
-    for at, s, b in boulders():
-        turn = (1, 0, 0)
-        c.ball(at, s, k=0.055, d=turn, bone=b, sides=at[1] > 0.01, tag={"rocks": "low", "rocks2": "mid", "cap": "top"}[b])
+    for i, (at, s, b) in enumerate(boulders()):
+        c.stone(at, np.array(s) * 1.03, 30 + i, bone=b, sides=at[1] > 0.01, tag={"rocks": "low", "rocks2": "mid", "cap": "top"}[b])
     # the brow over the gate
-    c.tube([(1.55, 0.95, 0.95), (1.75, 0.80, 1.55), (1.78, 0.42, 1.92), (1.76, 0.0, 2.02)], [(0.30, 0.34), (0.30, 0.34), (0.28, 0.32), (0.30, 0.30)], k=0.05, bone="rocks2", sides=True, tag="mid")
+    c.stone((1.62, 1.02, 0.55), (0.46, 0.36, 0.72), 61, bone="rocks", sides=True, tag="low")
+    c.stone((1.58, 0.90, 1.38), (0.44, 0.40, 0.42), 62, bone="rocks2", sides=True, tag="mid")
+    c.stone((1.62, 0.36, 1.86), (0.46, 0.50, 0.34), 67, bone="rocks2", sides=True, tag="mid")
     # the throat
-    c.tube([(2.7, 0, 0.62), (1.7, 0, 0.72), (0.8, 0, 0.72), (0.35, 0, 0.70)], [(0.86, 0.98), (0.80, 0.94), (0.62, 0.72), (0.30, 0.34)], k=0.10, bone="rocks", cut=True)
+    c.tube([(2.7, 0, 0.62), (1.7, 0, 0.72), (0.8, 0, 0.72), (0.35, 0, 0.70)], [(0.80, 0.90), (0.76, 0.86), (0.60, 0.70), (0.30, 0.34)], k=0.05, bone="rocks", cut=True)
     # hollows with brood in them
     for at in PITS:
         o = norm(np.array([[at[0] + 0.1, at[1], (at[2] - 0.9) * 0.8]]))[0]
@@ -58,9 +59,10 @@ def stone(P, N):
     q = fold(P)
     a = noise(q, 0.42, 1, 3) - 0.5
     f = np.abs(noise(q, 0.30, 2, 4) - 0.5) * 2
-    out = 0.10 * a - 0.050 * step(0.10, 0.0, f)
+    out = 0.05 * a - 0.040 * step(0.05, 0.0, f)
     s = noise(q @ np.array([[0.9, 0.1, 0.5], [0, 1, 0.2], [-0.5, 0, 0.9]]), 0.24, 1, 6)
-    out += 0.030 * np.round(s * 5) / 5 * 2
+    out += 0.030 * np.round(s * 4) / 4
+    out += 0.012 * (noise(q, 0.09, 2, 7) - 0.5)
     gate = np.linalg.norm(q - (1.75, 1.05, 0.75), axis=1)
     claws = np.abs(((q[:, 0] - q[:, 1]) * 0.75 + 0.05 * q[:, 2]) / 0.10 % 1 - 0.5) * 2
     out -= 0.034 * step(0.35, 0.0, claws) * step(0.50, 0.25, gate)
@@ -73,16 +75,16 @@ def rock_skin(c_):
     f = c_.noise(0.06, 3, 12)
     a = mix(np.tile(GREY, (c_.n, 1)), np.tile(WARM, (c_.n, 1)), step(0.35, 0.7, n))
     a = mix(a, np.tile(PALE, (c_.n, 1)), step(0.2, 0.9, c_.N[:, 2]) * 0.45)
-    a = a * (0.80 + 0.36 * f)[:, None]
+    a = a * (0.80 + 0.22 * f)[:, None]
     a = mix(a, np.tile(EARTH, (c_.n, 1)), step(0.45, 0.05, P[:, 2] + 0.25 * (n - 0.5)) * 0.8)
     moss = step(0.50, 0.66, c_.noise(0.30, 3, 13)) * step(0.35, 0.75, c_.N[:, 2])
     a = mix(a, np.tile(MOSS, (c_.n, 1)) * (0.7 + 0.6 * f)[:, None], moss * 0.8)
     lichen = step(0.70, 0.74, c_.noise(0.10, 2, 14)) * (1 - moss) * step(0.0, 0.4, c_.N[:, 2])
-    a = mix(a, np.tile(rgb("#b9a873"), (c_.n, 1)), lichen * 0.5)
+    a = mix(a, np.tile(rgb("#b9a873"), (c_.n, 1)), lichen * 0.18)
     # the throat goes from raw red to nothing
     r = np.hypot(P[:, 1] / 0.86, (P[:, 2] - 0.70) / 0.98)
     inside = step(1.10, 0.96, r) * step(0.2, 0.35, P[:, 0])
-    red = mix(np.tile(BLOOD, (c_.n, 1)), np.tile(rgb("#0a0407"), (c_.n, 1)), step(1.75, 1.05, P[:, 0]))
+    red = mix(np.tile(BLOOD, (c_.n, 1)), np.tile(rgb("#0a0407"), (c_.n, 1)), step(1.98, 1.50, P[:, 0]))
     a = mix(a, red, inside * 0.96)
     d = plain(c_, np.clip(a, 0, 1), 0.86 - 0.25 * inside, 0.0, 0.35, edge=np.clip(a * 1.35 + 0.08, 0, 1), edgy=0.45 * (1 - 0.9 * inside), dirt=0.9 * (1 - 0.6 * inside), seamy=0.9)
     d["h"] += 0.010 * f + 0.02 * moss * c_.noise(0.03, 2, 15) + 0.02 * inside * np.abs(np.sin(P[:, 0] * 22 + 2 * n))
@@ -95,8 +97,8 @@ def great_den(textures=True):
     b("rocks", (0, 0, 0))
     b("rocks2", (0, 0, 1.0), "rocks")
     b("cap", (0, 0, 1.8), "rocks2")
-    b("eyes", (0.95, 0, 0.88), "rocks")
-    b("lid", (0.95, 0, 0.88), "eyes")
+    b("eyes", (1.55, 0, 0.62), "rocks")
+    b("lid", (1.80, 0, 0.60), "eyes")
     b("post.L", (1.95, 1.10, 0.05), "rocks")
     b("tusk.L", (1.10, 1.30, 1.75), "rocks2")
     b("ribs", (-0.80, 0, 1.70), "rocks2")
@@ -110,12 +112,12 @@ def great_den(textures=True):
 
     c = mound()
     c.fire()
-    m.add(both(c.part(4600, [rock_skin], None, stone, off=0.02, soft=0.12, regions=lambda P, N: c.cuts(P, N) * 4 + 2 * (N[:, 2] > 0.6) + (N[:, 0] > 0.15), reach=0.22).warp(lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0)]))))
+    m.add(both(c.part(6500, [rock_skin], None, stone, off=0.006, soft=0.12, regions=lambda P, N: c.cuts(P, N) * 4 + 2 * (N[:, 2] > 0.6) + (N[:, 0] > 0.15), reach=0.12).warp(lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0)]))))
 
     # the eyes, and the lids that close over them
     def burn(at):
         def skin(c_):
-            q = (c_.P - at) / (1, 0.26, 0.17)
+            q = (c_.P - at) / (1, 0.26, 0.165)
             d = np.hypot(q[:, 1], q[:, 2])
             a = mix(np.tile(rgb("#fff4b8"), (c_.n, 1)), np.tile(rgb("#ff7d12"), (c_.n, 1)), step(0.15, 0.85, d))
             slit = step(0.95, 0.70, np.hypot(q[:, 1] / 0.20, q[:, 2] / 0.90))
@@ -124,16 +126,28 @@ def great_den(textures=True):
             k["emit"] = (1 - slit).astype(np.float32)
             return k
         return skin
-    at = v3(1.02, 0.36, 0.95)
-    m.add(both(ball(1.0, 10, 30, burn(at)).scale(0.10, 0.23, 0.145).rot("x", 14).move(*at).on("lid").set(dens=1.1, ghost=True)))
+    at = v3(1.80, 0.34, 0.60)
+    m.add(both(ball(1.0, 10, 30, burn(at)).scale(0.12, 0.24, 0.165).rot("x", 16).rot("y", -38).move(*at).on("lid").set(dens=1.1, ghost=True)))
+
+    # nothing to see but the dark, and a trodden sill before it
+    def pitch(c_):
+        x = c_.P[:, 0]
+        n_ = c_.noise(0.10, 3, 91)
+        a = mix(np.tile(rgb("#070305"), (c_.n, 1)), np.tile(rgb("#3b1a16"), (c_.n, 1)), step(1.55, 2.15, x + 0.2 * (n_ - 0.5)))
+        return plain(c_, a * (0.8 + 0.4 * n_)[:, None], 0.95, edgy=0.1, dirt=0.0)
+    def floor(u, v):
+        x = 0.45 + 1.75 * v
+        w = 0.80 * np.minimum(1, 0.75 + 0.4 * v) * (1 - np.clip((v - 0.9) / 0.1, 0, 1) ** 2 * 0.35)
+        return np.stack([x, (u - 0.5) * 2 * w, 0.018 + 0.05 * np.abs(u - 0.5) ** 2 + 0.25 * np.clip(0.25 - v, 0, 1)], -1)
+    m.add(sheet(floor, (5, 6), (40, 50), 0.012, pitch, bump=lambda u, v: 0.008 * np.sin(u * 23) * np.sin(v * 31)).on("rocks").set(dens=0.4, ghost=True))
 
     # gateposts: tusks that nearly meet
     old = lambda l, d=0.36: bone("#d6c39a", "#5a4130", "#f7ecd0", l, 0.45, cracks=1.0, dark=d)
-    m.add(both(horn([(1.72, 1.02, 1.78), (1.98, 1.22, 1.10), (2.18, 1.02, 0.42), (2.32, 0.52, 0.16), (2.36, 0.12, 0.26)], 0.265, old(2.6), (12, 14), (54, 140), rings=0.022, flat=0.95, blunt=2.2).on("post.L").set(dens=0.8)))
+    m.add(both(horn([(1.22, 0.80, 1.74), (1.96, 1.18, 1.20), (2.18, 1.02, 0.42), (2.32, 0.52, 0.16), (2.36, 0.12, 0.26)], 0.265, old(2.6), (12, 14), (54, 140), rings=0.022, flat=0.95, blunt=2.2).on("post.L").set(dens=0.8)))
     m.add(both(horn([(1.10, 1.02, 1.55), (1.28, 1.52, 1.80), (1.34, 1.94, 2.35), (1.24, 1.98, 3.10), (1.02, 1.62, 3.80)], 0.285, old(2.9), (12, 14), (54, 150), rings=0.022, flat=0.95, blunt=2.1).on("tusk.L").set(dens=0.8)))
     tie = hide("#5b3820", 0.8, dirt=0.6)
     gold = hide("#a87a34", 0.45)
-    for path, bn, spots, r in (([(1.10, 1.02, 1.55), (1.28, 1.52, 1.80), (1.34, 1.94, 2.35), (1.24, 1.98, 3.10), (1.02, 1.62, 3.80)], "tusk.L", ((0.36, 0.10, tie), (0.41, 0.055, gold), (0.70, 0.07, tie)), 0.29), ([(1.72, 1.02, 1.78), (1.98, 1.22, 1.10), (2.18, 1.02, 0.42), (2.32, 0.52, 0.16), (2.36, 0.12, 0.26)], "post.L", ((0.24, 0.12, tie), (0.30, 0.055, gold)), 0.27)):
+    for path, bn, spots, r in (([(1.10, 1.02, 1.55), (1.28, 1.52, 1.80), (1.34, 1.94, 2.35), (1.24, 1.98, 3.10), (1.02, 1.62, 3.80)], "tusk.L", ((0.36, 0.10, tie), (0.41, 0.055, gold), (0.70, 0.07, tie)), 0.29), ([(1.22, 0.80, 1.74), (1.96, 1.18, 1.20), (2.18, 1.02, 0.42), (2.32, 0.52, 0.16), (2.36, 0.12, 0.26)], "post.L", ((0.27, 0.12, tie), (0.33, 0.055, gold)), 0.27)):
         for t, w, sk in spots:
             p, q = spline(path, np.array([t]))[0], spline(path, np.array([t + 0.01]))[0]
             R = r * (1 - t ** 2.15) + 0.012
@@ -150,14 +164,16 @@ def great_den(textures=True):
         m.add(both(horn([(x, y, z - 0.25), (x - 0.08, y + out * 0.85, z + h * 0.35), (x - 0.20, y + out, z + h * 0.72), (x - 0.38, y + out * 0.45, z + h)], r, old(1.8), (9, 9), (40, 90), rings=0.014, flat=0.75, blunt=2.3).on("ribs").set(dens=0.7)))
 
     # the pelt: hides sewn together, over the top of everything
-    top = np.array([[c.lo[2] + c.n[2] * c.cell]])
+    from scipy import ndimage
+    zs = c.lo[2] + np.arange(c.n[2]) * c.cell
+    solid = c.F < 0
+    high = np.where(solid.any(2), zs[c.n[2] - 1 - solid[:, :, ::-1].argmax(2)], 0.0)
+    high = ndimage.grey_dilation(high, 5)
+    high = np.maximum(ndimage.gaussian_filter(high, 4), high)
+    high = ndimage.gaussian_filter(high, 2.0)
 
     def height(x, y):
-        s = x.shape
-        P = np.stack([x.ravel(), y.ravel(), np.full(x.size, 3.05)], 1)
-        for _ in range(26):
-            P[:, 2] -= np.clip(c.at(P), -0.05, 0.25) * 0.8
-        return P[:, 2].reshape(s)
+        return ndimage.map_coordinates(high, np.stack([((x - c.lo[0]) / c.cell).ravel(), ((y - c.lo[1]) / c.cell).ravel()]), order=1, mode="nearest").reshape(x.shape)
 
     def pelt(u, v):
         a = u * 2 * math.pi
@@ -166,7 +182,7 @@ def great_den(textures=True):
         r = 0.02 + R * v
         x, y = 0.02 + r * np.cos(a), r * np.sin(a)
         z = height(x, y)
-        z = np.maximum(z, 2.02 - 0.55 * np.maximum(v - 0.72, 0)) + 0.045 + 0.018 * np.sin(a * 14) * v
+        z = np.maximum(z, 2.02 - 0.55 * np.maximum(v - 0.72, 0)) + 0.095 + 0.018 * np.sin(a * 14) * v
         return np.stack([x, y, z], -1)
 
     def dyed_hide(c_):
@@ -195,7 +211,7 @@ def great_den(textures=True):
             d["col"] = mix(d["col"], np.tile(rgb("#ead9b4"), (c_.n, 1)), k * 0.92)
             d["team"] = d["team"] * (1 - k)
         return d
-    s = sheet(pelt, (29, 6), (280, 60), 0.030, dyed_hide)
+    s = sheet(pelt, (43, 8), (280, 60), 0.030, dyed_hide)
     # the sheet's seam would show as an edge: both ends lie on one another
 
     def pelt_bones(P):
@@ -209,6 +225,9 @@ def great_den(textures=True):
         for (n, _), k in zip(names, K.T):
             W[n] = out * k
         return W
+    for i, (f_, u_) in enumerate(zip(s.lo.f, s.lo.uv)):      # laid flat from above, or the middle is drawn to threads
+        back = s.lo.q[list(f_), 2].mean() < -0.5
+        s.lo.uv[i] = [(float(s.lo.v[k][0]) * (0.5 if back else 1) + (50 if back else 0), float(s.lo.v[k][1]) * (-0.5 if back else 1)) for k in f_]
     s.bone = pelt_bones
     m.add(s.set(dens=1.0, reach=0.10))
     # bone pegs that hold it, and long hair at its rim
@@ -228,7 +247,7 @@ def great_den(textures=True):
         m.add(both(lock([p - (0, 0, 0.02), p + d * L * 0.5 + (0, 0, 0.06), p + d * L], 0.25, o, 0.35, shag, (4, 4), (28, 28), seed=n).on(bn).set(dens=0.55)))
         n += 1
     # hair over the gate, in the owner's colour
-    for row, (cnt, z0, L) in enumerate(((7, 1.86, 0.52), (6, 1.98, 0.50))):
+    for row, (cnt, z0, L) in enumerate(((7, 1.80, 0.32), (6, 1.92, 0.32))):
         for k in range(cnt):
             y = (k + (0.5 if row else 0)) * 0.150
             z = z0 - 0.42 * (y / 1.0) ** 2.2

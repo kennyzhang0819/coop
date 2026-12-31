@@ -11,7 +11,7 @@ def clips(m):
             p.size(n, (1 + k * b, 1 + k * b, 1 + k * b))
         look = ease(t, (0, 0), (0.12, 0), (0.18, -1), (0.40, -1), (0.47, 0.9), (0.70, 0.9), (0.78, 0), (1, 0))
         near = ease(t, (0.44, 0), (0.52, 1), (0.68, 1), (0.80, 0))
-        p.move("eyes", 0.22 * near, 0.17 * look, 0.02 * b + 0.05 * near)
+        p.move("eyes", 0.10 * near, 0.14 * look, 0.015 * b + 0.02 * near)
         p.turn("eyes", x=5 * look)
         shut = 1.0
         for q in (0.155, 0.43, 0.46, 0.76):

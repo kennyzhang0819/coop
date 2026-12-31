@@ -100,6 +100,43 @@ Baked with Embree directly, not with Cycles as was asked: Cycles casts the same 
 
 The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwards when it packs up ([in the game](images/art-units/siege-on-the-board.jpg)).
 
+## The Beasts
+
+`tools/models_hd_beasts/`: wolf, quillback, rhino, moth, ore_beetle and great_den, a file for the shape and one for the moves each. All six are built with `build.py <name>`; `tools/beasts_shot.gd` sets ten of one kind beside the Archer on the HD map.
+
+| | The one idea | Pictures |
+| --- | --- | --- |
+| Dire Wolf | its own ribs have grown out through its back; one broke and never healed | [close](images/art-units/wolf-close.jpg), [moves](images/art-units/wolf-moves.jpg), [beside the old](images/art-units/wolf-game.jpg), [pack](images/art-units/wolf-pack.jpg), [rounds](images/art-units/wolf-progress.jpg) |
+| Quillback | a sunburst of quills behind a golden digger, a mask of bone grown over its face | [close](images/art-units/quillback-close.jpg), [moves](images/art-units/quillback-moves.jpg), [game](images/art-units/quillback-game.jpg), [pack](images/art-units/quillback-pack.jpg), [rounds](images/art-units/quillback-progress.jpg) |
+| Rhino | a horn as long as its shoulder is high, a back of slates, a flag on a rib | [close](images/art-units/rhino-close.jpg), [moves](images/art-units/rhino-moves.jpg), [game](images/art-units/rhino-game.jpg), [pack](images/art-units/rhino-pack.jpg) |
+| Brood Moth | wings that stare back, a belly hung with glowing young; the shot is one of them | [close](images/art-units/moth-close.jpg), [moves](images/art-units/moth-moves.jpg), [game](images/art-units/moth-game.jpg) |
+| Ore Beetle | a head that is a shovel, ore glowing in its shell | [close](images/art-units/ore_beetle-close.jpg), [moves](images/art-units/ore_beetle-moves.jpg), [game](images/art-units/ore_beetle-game.jpg) |
+| Great Den | something in the dark looks out of it; ribs through the roof as on the wolf | [close](images/art-units/great_den-close.jpg), [moves](images/art-units/great_den-moves.jpg), [game](images/art-units/great_den-game.jpg) |
+
+What `beasts_kit.py` adds to the kit:
+
+- `Clay`: lumps, muscles and boulders as one distance field, each with its bone and the way its hair runs. `part` cuts the left half out as the game mesh, unwraps it by limb, and mirrors it; normals come from the field, so the middle line does not show.
+- `Clay.fur`: 2000 to 3500 clumps of hair laid along that flow like tiles, as real shapes, and baked. `lock` is a clump for the outline, in the game mesh.
+- A skin may be `calm`: light then lies on the mass and not on each hair. Without it fur is salt and pepper from the game's distance.
+- `beasts_gait.py`: feet led by their toes, one function for a foot in any gait, bodies that roll over on the ground.
+
+What was learnt:
+
+1. Fur needs shapes, not a texture; and then two thirds of its contrast taken out again.
+2. The Quillback's quills stood all over its back, with three bands each. Alone it was the best picture so far, ten together were noise. Fewer rows, broader quills, one band and a bare golden front half cured it. Judge packs before details.
+3. What hangs over a moving leg (a mane) must be a `ghost`, or its painted shadow stays on the leg.
+4. A horn whose path runs along its `up` turns inside out there; `horn` picks the axis by itself.
+5. A dark mouth is not seen from above unless it has a black floor, and eyes in it have to lie at the sill and look up.
+
+What still gives them away:
+
+- Left and right are the same but for a few pieces. From above, on the rhino's slates and the den, one sees it.
+- Faces are the weakest near by: no lids, no lips that part from the teeth, eyes that glow rather than being wet. Nothing blinks but the den.
+- Weights are set by nearness, not by hand: hips and shoulders crease in the longest strides.
+- Fat and muscle only swing where a bone was put for it (the rhino's belly, breath in the chest); the rest of the hide is stiff.
+- The moth's death only lands it within its own height; the fall from the sky is the view's to do.
+- Quills, locks and spikes have four to seven sides, which shows in close-ups.
+
 ## The style, for whoever makes the land
 
 What these two units look like, in numbers, and what the ground has to do to belong to them and still stay behind them. **Measured** are the units' files and one picture of the game (`trains`, 17 m away, with a ground that was not made for them); **for the land** is a proposal drawn from that, not yet tried. Value is brightness from 0 to 1 as on screen, saturation as in HSV. Pictures: [on the game's ground](images/art-units/on-the-board.jpg), on a neutral one [Archer](images/art-units/archer-game.jpg), [Howitzer](images/art-units/howitzer-game.jpg).

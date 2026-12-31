@@ -38,6 +38,7 @@ func _init() -> void:
 	quit()
 
 func _put(scene: Node, name: String, p: Vector2, turn: float, clip: String, t: float, owner: Color, old: bool) -> void:
+	Hd.has(name)
 	var m := Old.load_model(name) if old else Hd.make(name, owner, 0.86)
 	scene.add_child(m)
 	if old:
