@@ -1,7 +1,7 @@
 extends Node3D
-## The same bare viewer as board.gd, in 3D. godot --path . res://scenes/main3d.tscn -- map=nights
-## F1 F2 F3 change the map, F4 takes the fog away, F5 shows what a frame costs. stress=200 is a battle
-## that never ends. See docs/3d.md.
+## The sandbox: the land, who stands on it, and one who plays (play3d.gd, docs/controls.md).
+## godot --path . -- map=nights me=shepherd ally=gardener ore=5000 oil=5000. stress=200 is a battle that never ends.
+## Ctrl+Shift with F1 F2 F3 changes the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
 
 const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
@@ -11,6 +11,7 @@ const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Stress := preload("res://view/stress.gd")
 const Looks := preload("res://view/looks3d.gd")
+const Play := preload("res://view/play3d.gd")
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -27,6 +28,8 @@ var land: Node3D
 var fogged: Array[ShaderMaterial] = []
 var cost := Label.new()
 var stress: Stress
+var play: Play
+var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
 var _fog: Array[ImageTexture] = []
 var _fog_at := 0.0
@@ -37,16 +40,21 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
+		elif setup.has(a.get_slice("=", 0)) and "=" in a:
+			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(cam)
 	cost.position = Vector2(12, 8)
 	cost.visible = false
 	add_child(cost)
+	play = Play.new(self)
+	add_child(play)
 	open(name_of)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("stress="):
 			stress = Stress.new(self, int(a.substr(7)))
 			add_child(stress)
+			play.show_all(false)
 
 
 func open(name: String) -> void:
@@ -56,7 +64,7 @@ func open(name: String) -> void:
 	land = Node3D.new()
 	add_child(land)
 	world = World.new()
-	world.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
+	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
 	due = 0.0
 	var look: Dictionary = Looks.ALL[name].duplicate()
 	look["pads"] = (world.map.starts + world.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
@@ -95,6 +103,7 @@ func open(name: String) -> void:
 	_set_fog()
 	cam.ground = ground
 	cam.look_at_place(look.pads[0])
+	play.begin()
 	if stress != null:
 		stress.begin()
 
@@ -198,12 +207,13 @@ func look_now() -> void:
 
 
 func _process(delta: float) -> void:
-	due = minf(due + delta, 0.25)
+	due = minf(due + delta, 0.25) if not play.paused else 0.0
 	var t0 := Time.get_ticks_usec()
 	var ticks := 0
 	while due >= World.DT:
 		due -= World.DT
 		world.step()
+		play.heard()
 		ticks += 1
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
@@ -223,20 +233,16 @@ static func draws(v: RID) -> int:
 	return RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME) + RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 
 
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
-		var mine: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure).map(func(u: RefCounted) -> int: return u.id)
-		world.command(0, {"c": "order", "units": mine, "o": {"t": "move", "p": cam.pick(e.position)}})
-	elif e is InputEventKey and e.pressed and not e.echo:
-		match e.keycode:
-			KEY_F1:
-				open("trains")
-			KEY_F2:
-				open("nights")
-			KEY_F3:
-				open("bell")
-			KEY_F4:
-				reveal = not reveal
-				look_now()
-			KEY_F5:
-				cost.visible = not cost.visible
+func debug_key(code: int) -> void:
+	match code:
+		KEY_F1:
+			open("trains")
+		KEY_F2:
+			open("nights")
+		KEY_F3:
+			open("bell")
+		KEY_F4:
+			reveal = not reveal
+			look_now()
+		KEY_F5:
+			cost.visible = not cost.visible
