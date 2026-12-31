@@ -185,7 +185,7 @@ def from_bm(bm, ramp, smooth):
 
 # Shapes
 
-def hull(points, ramp="mech", bevel=0.02, both=False, seg=1, smooth=30.0):
+def hull(points, ramp="mech", bevel=0.02, both=False, seg=1, smooth=30.0, flat=4):
     """The chiselled block round some points: armour, helms, rocks. both adds the same points at -y."""
     pts = [tuple(p) for p in points]
     if both:
@@ -195,7 +195,7 @@ def hull(points, ramp="mech", bevel=0.02, both=False, seg=1, smooth=30.0):
         bm.verts.new(p)
     r = bmesh.ops.convex_hull(bm, input=bm.verts[:])
     bmesh.ops.delete(bm, geom=list({g for g in r["geom_interior"] + r["geom_unused"] if isinstance(g, bmesh.types.BMVert)}), context="VERTS")
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(4), verts=bm.verts[:], edges=bm.edges[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(flat), verts=bm.verts[:], edges=bm.edges[:])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     p = from_bm(bm, ramp, smooth)
     return p.bevel(bevel, seg=seg) if bevel else p
@@ -238,11 +238,15 @@ def tube(path, radii, n=8, ramp="hide_grey", power=2.0, up=(0, 0, 1), smooth=60.
     power over 2 squares the ring off. ridge = (count, depth) flutes it like bark."""
     P = [Vector(p) for p in path]
     v, rings, f = [], [], []
+    s = None
     for i, p in enumerate(P):
         d = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
-        s = Vector(up).cross(d)
-        if s.length < 1e-3:
-            s = Vector((0, 1, 0))
+        if s is None:
+            s = Vector(up).cross(d)
+            if s.length < 1e-3:
+                s = Vector((0, 1, 0))
+        else:
+            s = s - d * s.dot(d)   # carried along, so that a horn does not turn over where it stands upright
         s.normalize()
         u = d.cross(s)
         r = radii[i]
@@ -377,7 +381,6 @@ def fuse(parts, voxel=0.04, faces=900, relax=4, ramp=None, smooth=70.0):
         s = sum(w.values())
         return {b: x / s for b, x in w.items() if x / s > 0.06}
     out.bone = weights
-    out.near = lambda q: min(((t.find_nearest(Vector(q))[3] or 0.0, i) for i, (t, _) in enumerate(trees)))[1]
     return out
 
 
@@ -406,7 +409,7 @@ def rock(at, size, seed=1, ramp="rock", bevel=0.05, n=16):
         q = math.sqrt(1 - z * z)
         k = r.uniform(0.86, 1.08)
         pts.append((at[0] + size[0] * q * math.cos(a) * k, at[1] + size[1] * q * math.sin(a) * k, at[2] + size[2] * z * k))
-    return hull(pts, ramp, bevel)
+    return hull(pts, ramp, bevel, flat=16)
 
 
 def tuft(at, d, length, width, ramp, bend=25, up=(0, 0, 1), thick=0.03, tip=0.6):
@@ -572,9 +575,9 @@ class Model:
                         got = p.paint(q, n)
                         ramp, lift = got if isinstance(got, tuple) else (got, lift)
                     # Light from above is painted in: undersides fall into the shade tones by themselves.
-                    t = 0.49 + 0.17 * n.z + 0.10 * (q[2] / top - 0.5) + lift + jitter
+                    t = 0.39 + 0.19 * n.z + 0.10 * (q[2] / top - 0.5) + lift + jitter
                     if p.edge[i]:
-                        t += 0.24
+                        t += 0.27 if p.ramp != "rock" else 0.12
                     t *= 0.45 + 0.55 * ao
                     colors.append(tone(ramp, t) * (0.72 + 0.28 * ao))
             base += len(p.v)

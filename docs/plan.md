@@ -11,6 +11,11 @@ Goal: as close to StarCraft II co-op as agents can get, with our own names and l
 
 Written but only run, not checked one by one: each ability's effect, the powers, cloaking, cargo, upgrades. Stage 2 does that.
 
+## Trial: 3D or 2D
+
+- [x] Nine units and three halls as 3D models, by script ([models.md](models.md))
+- [ ] The owner decides
+
 ## Stage 1: Playable sandbox
 
 Milestone: one person builds a base and an army and gives orders, with mouse and keys as in StarCraft II.

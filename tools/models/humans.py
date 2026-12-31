@@ -226,9 +226,9 @@ def archer():
         pull = curve(t, (0, 1), (0.05, 0), (0.45, 0), (0.9, 1), (1, 1))
         reach = curve(t, (0.05, 0), (0.25, 1), (0.45, 1), (0.5, 0))
         kick = curve(t, (0, 0), (0.08, 1), (0.35, 0))
-        return {"chest": (0, -4 * kick, -34 * up), "head": (0, 0, 30 * up), "arm.L": (0, -46, 34), "fore.L": (0, -10 + 6 * kick, 26), "bow": (-34, 32 + 8 * kick, -26),
+        return {"chest": (0, -4 * kick, -34 * up), "head": (0, 0, 30 * up), "arm.L": (0, -30, 34), "fore.L": (0, -10 + 6 * kick, 26), "bow": (-34, 32 + 8 * kick, -26),
                 "arm.R": (0, -44 + 60 * pull - 60 * reach, 18 - 40 * pull), "fore.R": (0, -16 - 30 * reach, 40 * pull),
-                "arrow": dict(p=(-0.2 * pull + 0.05, -0.02, 0.12), r=(0, 0, 34), s=0.001 if 0.0 < t < 0.45 else 1.0),
+                "arrow": dict(p=(-0.16 * pull + 0.07, -0.0, 0.16), r=(0, 0, 34), s=0.001 if 0.0 < t < 0.45 else 1.0),
                 "leg.L": (0, -14, 0), "leg.R": (0, 14, 0), "cape": (0, 7 * kick, 0), "hips": dict(p=(-0.03 * kick, 0, -0.01))}
 
     def death(t):
@@ -416,7 +416,7 @@ def citadel():
              "keep": dict(p=(0, 0, -1.7 * curve(t, (0.25, 0), (0.95, 1))), r=(4 * curve(t, (0.2, 0), (1, 1)), -5 * curve(t, (0.2, 0), (1, 1)), 0)), "shard0": dict(s=1 - 0.99 * t), "shard1": dict(s=1 - 0.99 * t)}
         for i, (n, x, y) in enumerate((("a", -1, -1), ("b", 1, -1), ("c", 1, 1), ("d", -1, 1))):
             k = curve(t, (0.1 + 0.12 * i, 0), (0.6 + 0.12 * i, 1)) ** 1.6
-            d["tower_" + n] = dict(r=(-y * 62 * k, x * 62 * k, 0), p=(0, 0, -0.9 * k))
+            d["tower_" + n] = dict(r=(-y * 62 * k, x * 62 * k, 0), p=(-x * 0.3 * k, -y * 0.3 * k, -0.9 * k - 1.2 * curve(t, (0.8, 0), (1, 1))))
         return d
     m.clip("idle", 6, idle, True)
     m.clip("death", 2.0, death)

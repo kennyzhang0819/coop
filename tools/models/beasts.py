@@ -83,6 +83,12 @@ def wolf():
     # Brush of a tail.
     m.add(tube([(-0.34, 0, 0.53), (-0.45, 0, 0.53), (-0.58, 0, 0.56)], [0.045, 0.065, 0.07], 7, g), bone="tail")
     m.add(tube([(-0.54, 0, 0.55), (-0.68, 0, 0.6), (-0.86, 0, 0.62)], [0.075, 0.08, 0], 7, g).set(lift=0.12), bone="tail2")
+    # Shorter and heavier than drawn above, and a head to be known by.
+    for p in m.parts:
+        p.warp(lambda x, y, z, h=p.bone in ("head", "jaw"): ((0.4 + (x - 0.4) * 1.1) * 0.84, y * (1.25 if h else 1.18), 0.62 + (z - 0.62) * 1.12 if h else z) if h else (x * 0.84, y * 1.18, z))
+    m.bones = {n: ((x * 0.84, y * 1.18, z), up) for n, ((x, y, z), up) in m.bones.items()}
+    drawn = skin.bone
+    skin.bone = lambda q: drawn((q[0] / 0.84, q[1] / 1.18, q[2]))
     m.info["stride"] = 1.55
 
     def idle(t):
@@ -218,15 +224,18 @@ def rhino():
             c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
             y = 0.46 if s == "F" else 0.43
             m.add(both(hull([(0.1, -0.055, 0), (0.1, 0.055, 0), (0.24, -0.045, 0), (0.24, 0.045, 0), (0.11, -0.045, 0.12), (0.11, 0.045, 0.12), (0.2, 0, 0.09)], "bone", 0.012).rot("z", a).move(x, y, 0).on(f"shin{s}.L")))
+    rnd = random.Random(8)
     # Shell: three rows of slabs lapped to the rear, a spike on the middle ones.
     for i, (x, w, z) in enumerate(((0.36, 0.3, 1.41), (0.02, 0.31, 1.42), (-0.32, 0.3, 1.38), (-0.64, 0.27, 1.27))):
         bone = "chest" if i == 0 else "body"
         slope = (-6, 3, 9, 24)[i]
         mid = hull([(0.2, w * 0.75, 0.0), (0.24, 0.0, 0.03), (-0.2, w * 0.95, 0.03), (-0.3, 0.0, 0.08), (0.14, w * 0.6, 0.1), (-0.2, w * 0.7, 0.14), (0.12, 0, 0.13), (-0.25, 0, 0.2)], "shell", 0.025, both=True)
-        side = hull([(0.2, 0.0, 0.0), (-0.22, -0.02, 0.03), (0.16, 0.3, -0.18), (-0.24, 0.34, -0.17), (0.14, 0.04, 0.09), (-0.18, 0.04, 0.13), (0.1, 0.28, -0.08), (-0.2, 0.31, -0.06), (-0.29, 0.17, 0.0)], "shell", 0.022).set(lift=-0.07)
-        low = hull([(0.17, 0.0, 0.0), (-0.2, 0.0, 0.0), (0.1, 0.1, -0.24), (-0.17, 0.12, -0.25), (0.13, 0.06, 0.02), (-0.16, 0.08, 0.03), (0.06, 0.16, -0.2), (-0.13, 0.17, -0.2)], "shell", 0.02).set(lift=-0.14)
-        for p in (mid, side, low):
-            p.rot("y", slope)
+        side = hull([(0.2, 0.0, 0.0), (-0.22, -0.02, 0.03), (0.16, 0.3, -0.18), (-0.24, 0.34, -0.17), (0.14, 0.04, 0.09), (-0.18, 0.04, 0.13), (0.1, 0.28, -0.08), (-0.2, 0.31, -0.06), (-0.29, 0.17, 0.0)], "shell", 0.022).set(lift=-0.15)
+        low = hull([(0.17, 0.0, 0.0), (-0.2, 0.0, 0.0), (0.1, 0.1, -0.24), (-0.17, 0.12, -0.25), (0.13, 0.06, 0.02), (-0.16, 0.08, 0.03), (0.06, 0.16, -0.2), (-0.13, 0.17, -0.2)], "shell", 0.02).set(lift=-0.27)
+        for j, p in enumerate((mid, side, low)):   # no two alike: a hide, not a roof
+            p.scale(rnd.uniform(0.95, 1.2), rnd.uniform(0.92, 1.12), rnd.uniform(0.9, 1.35)).rot("y", slope + rnd.uniform(-5, 7))
+            p.rot("z", rnd.uniform(-9, 9) if j else 0)
+            p.lift += rnd.uniform(-0.09, 0.05)
         m.add(mid.move(x, 0, z - 0.03), bone=bone)
         m.add(both(side.move(x - 0.02, w * 0.78, z - 0.07), low.move(x - 0.03, w * 0.78 + 0.27, z - 0.27)), bone=bone)
         m.add(horn([(x - 0.08, 0, z + 0.08), (x - 0.15, 0, z + 0.26), (x - 0.28, 0, z + 0.38)], (0.075, 0.085, 0.08, 0.065)[i], n=6), bone=bone)
@@ -294,7 +303,7 @@ def rhino():
 def great_den():
     m = Model("great_den", "beasts")
     m.bone("rocks", (0, 0, 0))
-    m.bone("eyes", (0, -1.0, 1.05))
+    m.bone("eyes", (0, -2.05, 0.8))
     m.bone("cloth", (0, 0, 2.6))
     flaps = ((-1.0, -0.55), (1.0, -0.55), (1.0, 1.0), (-1.0, 1.0))
     for i, (x, y) in enumerate(flaps):
@@ -319,9 +328,9 @@ def great_den():
     m.add(slab([(x * 1.32, z * 1.2) for x, z in mouth], 0.7, "rock", 0.08).move(0, -1.55, 0), bone="rocks")
     m.add(slab(mouth, 0.8, "mane", 0).move(0, -1.56, 0).set(lift=-0.32), bone="rocks")
     m.add(slab([(x * 0.86, z * 0.9) for x, z in mouth], 0.86, "ink", 0).move(0, -1.565, 0), bone="rocks")
-    for x in (-0.27, 0.27):
-        m.add(eye((x, -2.0, 1.0), (0.15, 0.085), (0.0, -1, 0)), bone="eyes")
-        m.add(hull([(x - 0.025, -2.08, 0.93), (x + 0.025, -2.08, 0.93), (x, -2.1, 1.08), (x, -2.0, 1.0)], "ink", 0), bone="eyes")
+    for x in (-0.3, 0.3):
+        m.add(eye((x, -2.05, 0.8), (0.21, 0.13), (0.0, -1, 0)), bone="eyes")
+        m.add(hull([(x - 0.035, -2.16, 0.71), (x + 0.035, -2.16, 0.71), (x, -2.19, 0.9), (x, -2.05, 0.8)], "ink", 0), bone="eyes")
     # Tusks: two as doorposts, two that stand up over everything, ribs behind.
     for q in (-1, 1):
         m.add(tube([(1.0 * q, -2.0, 1.65), (1.16 * q, -2.08, 1.05), (1.02 * q, -2.2, 0.5), (0.62 * q, -2.34, 0.17), (0.16 * q, -2.36, 0.14)], [0.15, 0.24, 0.24, 0.16, 0], 8, "bone", smooth=45), bone="rocks")
@@ -332,7 +341,7 @@ def great_den():
     # Fur over the mouth and hides in the team's colour thrown over the top.
     for k in range(9):
         x = (k - 4) * 0.21
-        m.add(tuft((x, -1.96, 1.66 - 0.09 * abs(k - 4) ** 1.3), (x * 0.35, -0.45, -1), 0.46, 0.27, "mane", 10, (0, -1, 0.3), 0.05).set(lift=0.1), bone="rocks")
+        m.add(tuft((x, -1.96, 1.66 - 0.09 * abs(k - 4) ** 1.3), (x * 0.35, -0.75, -1), 0.36, 0.27, "mane", 10, (0, -1, 0.3), 0.05).set(lift=0.1), bone="rocks")
     top = tube([(0, 0.15, 2.72), (0, 0.15, 2.62), (0, 0.15, 2.2)], [0, 0.55, 1.18], 14, smooth=25)
     top.warp(lambda x, y, z: (x * (1 + 0.1 * math.sin(5 * math.atan2(y, x + 1e-6))), y, z + (0.18 * math.sin(7 * math.atan2(y, x + 1e-6)) if z < 2.4 else 0)))
     m.add(top.set(noise=0.1).team(), bone="cloth")

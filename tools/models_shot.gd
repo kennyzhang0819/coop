@@ -1,9 +1,10 @@
 extends SceneTree
 ## xvfb-run -a godot --path . -s tools/models_shot.gd -- <mode> <out.png> [names with commas]
 ## sheet: one unit from all sides, at the game's camera, and in its clips. line: all of them at the game's real size.
-## play: a clip in 8 frames for each unit (clip=walk). Loads the bytes as the game does.
+## beside: the 2D drawing over the model. play: a clip in 8 frames for each unit (clip=walk). Loads the bytes as the game does.
 
 const DIR := "res://art3d/units/"
+const HALLS := ["citadel", "great_den", "bloomwood"]
 const DARK := Color("3a3632")
 const PLAYER := [Color("d8343a"), Color("2f7de0"), Color("e08a1e"), Color("9a48d8")]
 var stage: SubViewport
@@ -27,6 +28,7 @@ func _init() -> void:
 	match args[0]:
 		"sheet": out = await _sheet(names[0])
 		"line": out = await _line(names)
+		"beside": out = await _beside(names)
 		"play": out = await _play(names, clip)
 	out.save_png(args[1])
 	quit()
@@ -143,7 +145,7 @@ func _sheet(name: String) -> Image:
 
 ## 1080 lines of StarCraft II's camera hold about 17 cells.
 func _line(names: PackedStringArray) -> Image:
-	var x := 0.0
+	var x := 0.4
 	var z := 0.0
 	var wide := 0.0
 	var i := 0
@@ -151,17 +153,42 @@ func _line(names: PackedStringArray) -> Image:
 		var w: float = index[n].wide
 		if x + w > 26.0:
 			wide = maxf(wide, x)
-			x = 0.0
-			z += 4.4
+			x = 0.4
+			z += 4.6
 		_pose(_put(n, Vector3(x + w / 2, 1.6 if index[n].get("air", false) else 0.0, z), i % 2), "idle", 0.2)
 		x += w + 0.7
 		i += 1
-	wide = maxf(wide, x) + 1.0
-	var tall := z * sin(deg_to_rad(56)) + 5.0
-	_look(Vector3(wide / 2 - 0.8, 0.5, z / 2), 0, 56, tall)
+	wide = maxf(wide, x) + 1.8
+	var tall := z * sin(deg_to_rad(56)) + 5.6
+	_look(Vector3(wide / 2 - 0.85, 0.7, z / 2), 0, 56, tall)
 	camera.fov = rad_to_deg(2.0 * atan(tall / 2.0 / 34.0))  # the game's distance, cut to what is looked at
-	camera.position = Vector3(wide / 2 - 0.8, 0.5, z / 2) + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * 34.0
+	camera.position = Vector3(wide / 2 - 0.85, 0.7, z / 2) + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * 34.0
 	return await _picture(Vector2i(int(wide * 64), int(tall * 64)))
+
+func _beside(names: PackedStringArray) -> Image:
+	const S := 300
+	var rows: Array = []
+	for i in names.size():
+		if i % 6 == 0:
+			rows += [[], []]
+		var n := names[i]
+		var art := Image.new()
+		art.load_png_from_buffer(FileAccess.get_file_as_bytes("res://art/kinds/%s.png" % n))
+		art.convert(Image.FORMAT_RGBA8)
+		var k := int(270.0 / maxi(art.get_width(), art.get_height()))
+		art.resize(art.get_width() * k, art.get_height() * k, Image.INTERPOLATE_NEAREST)
+		var cell := Image.create(S, S, false, Image.FORMAT_RGBA8)
+		cell.fill(DARK)
+		cell.blend_rect(art, Rect2i(Vector2i.ZERO, art.get_size()), (Vector2i(S, S) - art.get_size()) / 2)
+		cell.convert(Image.FORMAT_RGB8)
+		rows[-2].append(cell)
+		var m := _put(n)
+		_pose(m, "idle", 0.0)
+		_look(Vector3(0, index[n].height * 0.45, 0), 12, 40, maxf(index[n].height, index[n].wide) * (1.45 if n in HALLS else 1.2))
+		rows[-1].append(await _picture(Vector2i(S, S)))
+		stage.remove_child(m)
+		m.free()
+	return _join(rows, S)
 
 func _play(names: PackedStringArray, clip: String) -> Image:
 	var rows: Array = []
