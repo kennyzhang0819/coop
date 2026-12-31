@@ -1,4 +1,5 @@
 {
+ "dresser": "res://view/hd_mesa/dresser.gd",
  "ground": {
   "earth": "ground_dirt",
   "loose": "ground_gravel",
