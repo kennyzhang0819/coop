@@ -2,7 +2,7 @@
  "ground": {"earth": "moor/ground_peat", "loose": "moor/ground_pebbles", "crust": "moor/ground_mud", "dark": "moor/ground_heath", "rock": "moor/ground_rock", "floor": "moor/ground_flags", "paving": "moor/ground_flags", "junk": "moor/ground_litter"},
  "ground_look": {"lamp_col": "b8e0d0", "wet": 0.35},
  "lay": {"low": {"loose": [0.3, 0.6, 0.7], "crust": [0.0, 0.5, 0.6], "dark": [0.0, 0.4, 1.0]}, "high": {"loose": [0.2, 0.5, 0.8], "dark": [0.1, 0.4, 0.9]}, "ramp": "paving", "pad": "paving", "foot": 0.75},
- "edges": {"upper": {"style": "cliffs", "pieces": [["moor/rocks/step_a", 2.0]], "size": 0.72, "depth": 0.6, "step": 2.4}, "rim": {"style": "bank"}, "rock": {"style": "cliffs", "pieces": [["moor/rocks/cliff_a", 3.0]], "upper": [["moor/rocks/cliff_b", 3.6]], "stones": ["moor/rocks/boulder_a"], "spires": ["moor/trees/dead_a"]}},
+ "edges": {"upper": {"style": "cliffs", "pieces": [["moor/rocks/step_a", 2.0]], "size": 0.72, "depth": 0.6, "step": 2.4}, "rim": {"style": "none"}, "rock": {"style": "cliffs", "pieces": [["moor/rocks/cliff_a", 3.0]], "upper": [["moor/rocks/cliff_b", 3.6]], "stones": ["moor/rocks/boulder_a"], "spires": ["moor/trees/dead_a"]}},
  "pillar": "moor/rocks/cliff_tall",
  "growth": ["moor/leaves/tuft_a", "moor/leaves/tuft_b", "moor/leaves/rush", "moor/leaves/heather", "moor/leaves/fern", "moor/leaves/shrooms", "moor/leaves/reeds", "moor/leaves/pads", "moor/leaves/ivy", "moor/leaves/beard", "moor/leaves/lip"],
  "growth_many": 0.34,
