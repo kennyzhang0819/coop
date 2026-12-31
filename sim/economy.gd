@@ -403,11 +403,12 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 				return false
 			u.moving = false
 			if node.busy > tick:
-				u.wake = mini(node.busy, tick + 4)
+				u.wake = mini(node.busy, tick + 10 - (tick + u.id) % 10)
 				if not node.d.has("gas") and _each(u, 10):
 					var other := nearest_ore(node.pos, u.owner, node.id)
 					if other != null and other.busy <= tick and other.pos.distance_to(node.pos) < 9.0:
 						o.u = other.id
+						u.wake = tick + 1
 				return false
 			var time := GAS_TIME if node.d.has("gas") else ORE_TIME
 			node.busy = tick + Defs.ticks(time)
@@ -421,8 +422,9 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 				u.fire_tick = tick
 				emit("dig", node.pos)
 			if tick < o.end:
-				u.wake = mini(o.end, (tick / 4 + 1) * 4)
+				u.wake = mini(o.end, (tick / 8 + 1) * 8)
 				return false
+			u.hidden = 0.0
 			u.carry = 4 if node.d.has("gas") else 5
 			u.carry_gas = node.d.has("gas")
 			if u.tag == "loader":

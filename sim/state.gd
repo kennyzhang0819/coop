@@ -251,7 +251,7 @@ func _wear(u: Unit, kind: String) -> void:
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
-	u.busy_all = u.d.has("heal") or u.d.has("charge_up")
+	u.each_tick = u.structure or u.d.has("heal") or u.d.has("charge_up")
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.w_ground = -1
 	u.w_air = -1
@@ -434,19 +434,22 @@ func gap(a: Unit, b: Unit) -> float:
 
 # --- sight ---
 
-func _disc(radius: float) -> Array:
-	var n := ceili(radius)
-	if not _discs.has(radius):
-		var side := n * 2 + 1
-		var full := Image.create_empty(side, side, false, Image.FORMAT_L8)
-		full.fill(Color.WHITE)
-		var mask := Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
-		for y in side:
-			for x in side:
-				if Vector2(x - n, y - n).length() <= radius:
-					mask.set_pixel(x, y, Color.WHITE)
-		_discs[radius] = [full, mask, side, n]
-	return _discs[radius]
+## A round spot as a few rectangles laid over one another, round its middle.
+func _disc(radius: float) -> Array[Rect2i]:
+	if _discs.has(radius):
+		return _discs[radius]
+	var out: Array[Rect2i] = []
+	var n := int(radius)
+	var y := n
+	while y >= 0:
+		var x := int(sqrt(radius * radius - y * y))
+		var low := y
+		while low > 0 and int(sqrt(radius * radius - (low - 1) * (low - 1))) == x:
+			low -= 1
+		out.append(Rect2i(-x, -y, x * 2 + 1, y * 2 + 1))
+		y = low - 1
+	_discs[radius] = out
+	return out
 
 
 ## Looks all round at once, as when the game begins. Otherwise a sixth of our units look each tick, see _peek.
@@ -461,6 +464,7 @@ func _look() -> void:
 
 ## What one unit sees goes into the next picture, once for all who stand in the same cell.
 func _peek(u: Unit) -> void:
+	u.looked = _window
 	if u.inside != 0:
 		return
 	var c := Vector2i(u.pos.floor())
@@ -473,15 +477,15 @@ func _peek(u: Unit) -> void:
 	if _stamp[i] >= mark and known:
 		return
 	var disc := _disc(radius)
-	var n: int = disc[3]
-	var src := Rect2i(0, 0, disc[2], disc[2])
 	if _stamp[i] < mark:
 		_stamp[i] = mark
-		_fresh.blit_rect_mask(disc[0], disc[1], src, c - Vector2i(n, n))
+		for r in disc:
+			_fresh.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 	if not known:
 		if u.built >= 1.0:
 			u.spot = i
-		explored.blit_rect_mask(disc[0], disc[1], src, c - Vector2i(n, n))
+		for r in disc:
+			explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 
 
 ## The picture is done: it shows, and the next one begins.
@@ -502,11 +506,10 @@ func _show_sight() -> void:
 
 
 func _see(p: Vector2, radius: float) -> void:
-	var disc := _disc(radius)
-	var at := Vector2i(p.floor()) - Vector2i.ONE * int(disc[3])
-	var src := Rect2i(0, 0, disc[2], disc[2])
-	sight.blit_rect_mask(disc[0], disc[1], src, at)
-	explored.blit_rect_mask(disc[0], disc[1], src, at)
+	var c := Vector2i(p.floor())
+	for r in _disc(radius):
+		sight.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
+		explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 
 
 ## Who hides, and whether the other side has an eye on him.

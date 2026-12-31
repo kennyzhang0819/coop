@@ -76,8 +76,21 @@ func step() -> void:
 	if tick % 10 == 0:
 		recount()
 	if probing: probe.call("count")
+	var w := size.x
 	for i in _doers.size(): # those born now start next tick
-		_tick_unit(_doers[i])
+		var u := _doers[i]
+		if tick < u.wake and (tick + u.slot) & 3 != 1 and u.buffs.is_empty() and not u.each_tick:
+			if u.coast > 0: # goes on as it goes
+				u.coast -= 1
+				var to := u.pos + u.vel
+				if u.flies or blocked[int(to.x) + int(to.y) * w] != 0:
+					_shift(u, to)
+					to = u.pos
+				else:
+					u.pos = to
+				_px[u.slot] = to
+		else:
+			_tick_unit(u)
 	if probing: probe.call("units")
 	_part()
 	if probing: probe.call("part")
@@ -91,6 +104,7 @@ func step() -> void:
 	if probing: probe.call("rest")
 
 
+## A unit's whole tick: whenever it is to think, has buffs or is a building, and else every fourth tick.
 func _tick_unit(u: Unit) -> void:
 	if u.hp <= 0.0:
 		return
@@ -100,7 +114,7 @@ func _tick_unit(u: Unit) -> void:
 		kill(u, null)
 		return
 	var buffed := not u.buffs.is_empty()
-	if buffed or u.wet or (tick + s) & 15 == 0:
+	if buffed or u.wet or (tick + s) & 31 == 1:
 		u.wet = buffed
 		_wane(u)
 		if u.hp <= 0.0:
@@ -108,11 +122,14 @@ func _tick_unit(u: Unit) -> void:
 		if u.stunned or u.rooted:
 			u.coast = 0
 			u.wake = 0
-	if (tick + s) % 6 == 0 and u.team == 0:
-		_peek(u)
 	var fourth := (tick + s) & 3 == 1
 	if fourth:
-		_enlist(u)
+		if u.looked != _window and u.team == 0:
+			_peek(u)
+		if (tick + s) & 7 == 1 or _warned(u.team, u.pos):
+			_enlist(u)
+		if u.hidden > 0.0:
+			u.hidden -= DT * 4.0
 	if u.structure:
 		_tick_house(u, buffed, fourth)
 		return
@@ -120,21 +137,16 @@ func _tick_unit(u: Unit) -> void:
 		var host := unit(u.inside)
 		if host != null:
 			u.pos = host.pos
+		u.wake = tick + 1
 		return
-	if u.hidden > 0.0:
-		u.hidden -= DT
-	if buffed or u.busy_all:
+	if buffed or u.each_tick:
 		_live(u)
 	elif fourth and (u.lively or u.shield < u.shield_max):
 		_live(u, DT * 4.0)
-	if tick < u.wake and u.channel.is_empty():
+	if tick < u.wake:
 		if u.coast > 0:
 			u.coast -= 1
-			var to := u.pos + u.vel
-			if u.flies or blocked[int(to.x) + int(to.y) * size.x] != 0:
-				_shift(u, to)
-			else:
-				u.pos = to
+			_shift(u, u.pos + u.vel)
 			_px[s] = u.pos
 		return
 	_think(u)
@@ -154,6 +166,8 @@ func _think(u: Unit) -> void:
 	else:
 		_act(u)
 	u.last = tick
+	if u.dies != 0 and u.wake > u.dies:
+		u.wake = u.dies
 
 
 func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:

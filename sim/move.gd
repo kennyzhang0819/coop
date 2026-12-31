@@ -96,7 +96,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
-			var see := _each(u, 6)
+			var see := u.worker or _each(u, 6)
 			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.36 or (see and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
@@ -117,7 +117,13 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	if far > 0.001:
 		u.face = dir.angle()
 	u.moving = true
-	if tick - u.stuck_t >= 10:
+	if u.stuck_to.distance_squared_to(dest) > 4.0: # off to somewhere else
+		u.stuck = 0
+		u.stuck_to = dest
+		u.stuck_at = at
+		u.stuck_t = tick
+		u.stuck_d = dist
+	elif tick - u.stuck_t >= 10:
 		var since := mini(tick - u.stuck_t, 20)
 		var gone := u.stuck_d - dist if last and dist < 8.0 and u.stuck_d < 12.0 else u.pos.distance_to(u.stuck_at)
 		if gone < step * since * 0.25:
@@ -135,12 +141,15 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.stuck_at = u.pos
 		u.stuck_t = tick
 		u.stuck_d = dist
+		u.stuck_to = dest
 	return false
 
 
 ## Ticks until it is a unit's turn to think: every STRIDE ticks, and half as often if no foe is anywhere near.
 func _until_turn(u: Unit) -> int:
-	if _warned(u.team, u.pos) or u.worker:
+	if u.worker:
+		return STRIDE
+	if _warned(u.team, u.pos):
 		return STRIDE - ((tick + u.slot) & (STRIDE - 1))
 	return STRIDE * 2 - ((tick + u.slot) & (STRIDE * 2 - 1))
 
@@ -403,8 +412,8 @@ func _pair(quarter: int) -> void:
 		var part := 1.0 if layer == 1 else 0.95
 		for y in range(maxi(int(p.y - span) / BUCKET, 0), mini(int(p.y + span) / BUCKET, _bh - 1) + 1):
 			for x in range(x0 + y * _bw, x1 + y * _bw + 1):
-				for c: int in [x, x + _cells]:
-					var b := _head[c]
+				for side in 2:
+					var b := _head[x + side * _cells]
 					while b >= 0:
 						if b > a and _layer[b] == layer:
 							var need := (ra + _rad[b]) * part

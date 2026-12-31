@@ -156,7 +156,8 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 		u.face = (t.pos - u.pos).angle()
 		if u.cds[wi] <= 0.0 and not u.disarmed:
 			fire(u, wi, t)
-		_rest(u, u.cds[wi])
+		# whatever befalls the target, there is no shot before that
+		u.wake = tick + clampi(ceili(u.cds[wi] / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, 8)
 		return true
 	if not follow or u.stays:
 		return false
