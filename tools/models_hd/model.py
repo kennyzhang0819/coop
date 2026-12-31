@@ -136,6 +136,40 @@ class Pose:
         return self
 
 
+def fly(p, bone, s, start, frm, vel, spin, floor=0.08, g=9.0, R0=None, end=None):
+    """(The Blight's.) A piece torn off: thrown from frm with vel, spinning (degrees a second about x, y, z), it bounces once and lies."""
+    u = s - start
+    if u <= 0:
+        return
+    x, y, z = frm
+    vx, vy, vz = vel
+    tb = (vz + math.sqrt(max(vz * vz + 2 * g * max(z - floor, 0.0), 0))) / g           # when it lands
+    lie = tb + 0.34
+    v = min(u, lie)
+    if u < tb:
+        at = Vector((x + vx * u, y + vy * u, z + vz * u - g * u * u / 2))
+    else:
+        w = min(u - tb, 0.34)
+        k = 1 - (1 - w / 0.34) ** 2
+        at = Vector((x + vx * (tb + 0.12 * k), y + vy * (tb + 0.12 * k), floor + 0.07 * max(0, math.sin(math.pi * min(w / 0.24, 1)))))
+    a = v if v < tb else tb + (1 - (1 - (v - tb) / 0.34) ** 2) * 0.12
+    R = Matrix.Rotation(math.radians(spin[2] * a), 3, "Z") @ Matrix.Rotation(math.radians(spin[1] * a), 3, "Y") @ Matrix.Rotation(math.radians(spin[0] * a), 3, "X") @ (R0 or Matrix.Identity(3))
+    if end is not None:       # how it comes to lie
+        k = min(u / lie, 1)
+        k = k * k * (3 - 2 * k)
+        R = R.to_quaternion().slerp(end.to_quaternion(), k).to_matrix()
+    p.put(bone, at, R)
+
+
+def tear(p, s, at, pieces):
+    """Throws pieces of a body: (bone, velocity, spin, height it lies at, how it lies). at: a dict the clip keeps, filled at its start."""
+    if s <= 0.02:
+        for b, *_ in pieces:
+            at[b] = (p.world(b)[1].copy(), p.world(b)[0].copy())
+    for b, vel, spin, floor, end in pieces:
+        fly(p, b, s, 0.02, at[b][0], [0.72 * v for v in vel], spin, floor, 9.0, at[b][1], end)
+
+
 def hang(poses, seconds, chain, loop, stiff=60.0, damp=9.0, weight=9.0, wind=(0, 0, 0), limit=60, floor=None):
     """Lets bones trail behind what they hang from: a chain of (bone, resting point of its end), parents first."""
     n = len(poses) - 1
