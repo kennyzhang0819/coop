@@ -22,7 +22,11 @@
   },
   "death": {
    "seconds": 1.4,
-   "loop": false
+   "loop": false,
+   "fades": [
+    0.2,
+    1.1
+   ]
   },
   "death2": {
    "seconds": 1.2,
