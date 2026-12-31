@@ -20,6 +20,6 @@ static func of(world: RefCounted) -> Array[Vector3]:
 		for turn in 14: # nobody walks along a grid
 			for i in range(1, path.size() - 1):
 				path[i] = (path[i - 1] + path[i + 1]) * 0.25 + path[i] * 0.5
-		for i in range(0, path.size(), 2):
-			out.append(Vector3(path[i].x + sin(i * 0.21) * 0.5, path[i].y + sin(i * 0.17 + 2.0) * 0.5, 2.3 + 0.5 * sin(i * 0.37)))
+		for i in path.size():
+			out.append(Vector3(path[i].x + sin(i * 0.21) * 0.5, path[i].y + sin(i * 0.17 + 2.0) * 0.5, 2.6 + 0.4 * sin(i * 0.13)))
 	return out

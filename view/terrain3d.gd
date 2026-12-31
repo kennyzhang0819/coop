@@ -103,6 +103,7 @@ func _caps(m: ArrayMesh, cx: int, cy: int, mat: Material) -> void:
 				for half in 2:
 					var q := [i, i + 1, i + _w + 1] if half == 0 else [i, i + _w + 1, i + _w]
 					var poly: Array[int] = []
+					var cut: Array[int] = [] # where the layer ends, first out then in
 					for k in 3:
 						var a: int = q[k]
 						var b: int = q[(k + 1) % 3]
@@ -115,7 +116,13 @@ func _caps(m: ArrayMesh, cx: int, cy: int, mat: Material) -> void:
 						if (f[a] > 0.0) != (f[b] > 0.0):
 							var s := f[a] / (f[a] - f[b])
 							poly.append(v.size())
+							if f[a] > 0.0:
+								cut.push_front(v.size())
+							else:
+								cut.append(v.size())
 							_corner(v, nn, col, l, ground.place(a).lerp(ground.place(b), s), lerpf(t[a], t[b], s), a)
+					if l > 0 and cut.size() == 2:
+						_seal(Vector2i(cx / span, cy / span), v[cut[0]], v[cut[1]], l)
 					for k in range(1, poly.size() - 1):
 						idx.append_array([poly[0], poly[k], poly[k + 1]])
 	if idx.is_empty():
@@ -129,6 +136,35 @@ func _caps(m: ArrayMesh, cx: int, cy: int, mat: Material) -> void:
 	a[Mesh.ARRAY_INDEX] = idx
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	m.surface_set_material(0, mat)
+
+
+func _open(key: Vector2i) -> Array:
+	if not _walls.has(key):
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+		a[Mesh.ARRAY_NORMAL] = PackedVector3Array()
+		a[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
+		a[Mesh.ARRAY_COLOR] = PackedColorArray()
+		a[Mesh.ARRAY_INDEX] = PackedInt32Array()
+		_walls[key] = a
+	return _walls[key]
+
+
+## A plain sheet straight down from a layer's edge, behind the rock face: closes the gaps where the face leaves room.
+func _seal(key: Vector2i, a: Vector3, b: Vector3, l: int) -> void:
+	var foot := ground.deep if ground.sample(ground.rim, Vector2(a.x, a.z)) < 0.12 else 0.0
+	if maxf(a.y, b.y) - foot < 0.05 or a.distance_to(b) < 0.001:
+		return
+	var w := _open(key)
+	var at: int = w[Mesh.ARRAY_VERTEX].size()
+	var out := Vector3(b.z - a.z, 0, a.x - b.x).normalized()
+	for p: Vector3 in [b, a, Vector3(a.x, foot, a.z), Vector3(b.x, foot, b.z)]:
+		w[Mesh.ARRAY_VERTEX].append(p)
+		w[Mesh.ARRAY_NORMAL].append(out)
+		w[Mesh.ARRAY_TEX_UV].append(Vector2(p.x + p.z, -p.y) / 4.6)
+		w[Mesh.ARRAY_COLOR].append(Color(clampf(p.y - foot, 0.0, 1.0), 0.0, 1.0, 1.0 if l >= Ground.ROCK else 0.0))
+	w[Mesh.ARRAY_INDEX].append_array(PackedInt32Array([at, at + 1, at + 2, at, at + 2, at + 3]))
 
 
 func _corner(v: PackedVector3Array, nn: PackedVector3Array, col: PackedColorArray, l: int, p: Vector2, y: float, i: int) -> void:
@@ -354,15 +390,7 @@ func _face(l: int, line: PackedVector2Array, tops: PackedFloat32Array, feet: Pac
 		var e := mini(i + 22, n - 1)
 		var mid := line[from + (i + e) / 2]
 		var key := Vector2i(int((mid.x + Ground.PAD) / CHUNK), int((mid.y + Ground.PAD) / CHUNK))
-		if not _walls.has(key):
-			var a := []
-			a.resize(Mesh.ARRAY_MAX)
-			a[Mesh.ARRAY_VERTEX] = PackedVector3Array()
-			a[Mesh.ARRAY_NORMAL] = PackedVector3Array()
-			a[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
-			a[Mesh.ARRAY_COLOR] = PackedColorArray()
-			a[Mesh.ARRAY_INDEX] = PackedInt32Array()
-			_walls[key] = a
+		_open(key)
 		var w: Array = _walls[key]
 		var at: int = w[Mesh.ARRAY_VERTEX].size()
 		w[Mesh.ARRAY_VERTEX].append_array(v.slice(i * rows, (e + 1) * rows))
@@ -396,7 +424,7 @@ func _paint() -> void:
 		for y in range(maxi(0, c.y - r), mini(g.h, c.y + r + 1)):
 			for x in range(maxi(0, c.x - r), mini(g.w, c.x + r + 1)):
 				var i := x + y * g.w
-				worn[i] = maxf(worn[i], 1.0 - smoothstep(q.z * 0.4, q.z, g.place(i).distance_to(Vector2(q.x, q.y))))
+				worn[i] = maxf(worn[i], 1.0 - smoothstep(q.z * 0.25, q.z, g.place(i).distance_to(Vector2(q.x, q.y))))
 	for i in n:
 		var p := g.place(i)
 		var v := noise.get_noise_2d(p.x, p.y)

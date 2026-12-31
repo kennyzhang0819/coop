@@ -48,11 +48,11 @@ void fragment() {
 	}
 	float w3 = smoothstep(0.42, 0.55, paved + (c3.a - 0.55) * 0.35) * (1.0 - w4);
 	vec3 c = mix(c0.rgb * tint_low, c1.rgb * tint_high, hi);
+	vec3 r1 = texture(relief, p / 47.0).rgb, r2 = texture(relief, p.yx / 17.0).rgb;
+	c *= mix(vec3(1.0), drift, smoothstep(0.25, 0.75, texture(skin, vec3(p / 97.0 + 0.2, 4.0)).a + (r1.r - 0.5) * 0.7));
 	c = mix(c, c2.rgb, w2);
 	c = mix(c, c3.rgb, w3);
 	c = mix(c, c4.rgb, w4);
-	vec3 r1 = texture(relief, p / 47.0).rgb, r2 = texture(relief, p.yx / 17.0).rgb;
-	c *= mix(vec3(1.0), drift, smoothstep(0.35, 0.65, texture(skin, vec3(p / 97.0 + 0.2, 4.0)).a + (r1.r - 0.5) * 0.7));
 	c *= 0.72 + broad * 0.56;
 	c *= 1.0 - s.b * 0.62;
 	vec2 n = mix(texture(bump, vec3(uv, 0.0)).rg, texture(bump, vec3(uv.yx * 0.93, 1.0)).gr, hi) * 2.0 - 1.0;

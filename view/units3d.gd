@@ -174,7 +174,7 @@ func _dress(node: Node, owner: int) -> void:
 				var key := "%d|%d|%.2f" % [was.get_instance_id(), owner if team else -1, tone]
 				if not _paints.has(key):
 					var mine: BaseMaterial3D = was.duplicate()
-					var bright := 1.9 if glows else tone # above 1 it blooms
+					var bright := 1.3 if glows else tone # above 1 it blooms
 					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(bright, bright, bright)
 					mine.vertex_color_is_srgb = true
 					if not glows:
