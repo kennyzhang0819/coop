@@ -61,14 +61,14 @@ func step() -> void:
 		return
 	tick += 1
 	var probing := probe.is_valid()
-	_paths_left = PATHS
+	_effort = EFFORT
 	_fill_buckets()
 	if probing: probe.call("buckets")
 	if tick % 5 == 0:
 		_detect()
 	if probing: probe.call("detect")
 	if tick % 6 == 0:
-		_look()
+		_show_sight()
 	if probing: probe.call("sight")
 	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
@@ -76,10 +76,8 @@ func step() -> void:
 	if tick % 10 == 0:
 		recount()
 	if probing: probe.call("count")
-	for i in units.size():
-		var u := units[i]
-		if u.hp > 0.0 and not u.d.has("resource"):
-			_tick_unit(u)
+	for i in _doers.size(): # those born now start next tick
+		_tick_unit(_doers[i])
 	if probing: probe.call("units")
 	_part()
 	if probing: probe.call("part")
@@ -94,36 +92,29 @@ func step() -> void:
 
 
 func _tick_unit(u: Unit) -> void:
-	u.was = u.pos
+	if u.hp <= 0.0:
+		return
+	var s := u.slot
 	if u.dies != 0 and tick >= u.dies:
 		u.guard_t = tick + 9999
 		kill(u, null)
 		return
-	_wane(u)
-	if u.hp <= 0.0:
-		return
+	var buffed := not u.buffs.is_empty()
+	if buffed or u.wet or (tick + s) & 15 == 0:
+		u.wet = buffed
+		_wane(u)
+		if u.hp <= 0.0:
+			return
+		if u.stunned or u.rooted:
+			u.coast = 0
+			u.wake = 0
+	if (tick + s) % 6 == 0 and u.team == 0:
+		_peek(u)
+	var fourth := (tick + s) & 3 == 1
+	if fourth:
+		_enlist(u)
 	if u.structure:
-		if u.built >= 1.0:
-			_live(u)
-		_work(u)
-		if u.built >= 1.0 and u.powered and not u.stunned:
-			for i in u.cds.size():
-				u.cds[i] -= DT
-			if u.d.armed:
-				engage(u, 0.0)
-			if not u.cargo.is_empty() and u.d.has("bunker"):
-				for id: int in u.cargo:
-					var c := unit(id)
-					if c != null:
-						c.pos = u.pos
-						_wane(c)
-						for i in c.cds.size():
-							c.cds[i] -= DT * c.m_attack
-						if c.d.armed and c.d.w[0].r >= 2.0:
-							strafe(c)
-			if not u.orders.is_empty() and u.orders[0].t == "cast":
-				var o: Dictionary = u.orders.pop_front()
-				run_cast(u, o)
+		_tick_house(u, buffed, fourth)
 		return
 	if u.inside != 0:
 		var host := unit(u.inside)
@@ -132,14 +123,70 @@ func _tick_unit(u: Unit) -> void:
 		return
 	if u.hidden > 0.0:
 		u.hidden -= DT
+	if buffed or u.d.has("heal") or u.d.has("charge_up"):
+		_live(u)
+	elif fourth and (u.lively or u.shield < u.shield_max):
+		_live(u, DT * 4.0)
+	if tick < u.wake and u.channel.is_empty():
+		if u.coast > 0:
+			u.coast -= 1
+			var to := u.pos + u.vel
+			if u.flies or blocked[int(to.x) + int(to.y) * size.x] != 0:
+				_shift(u, to)
+			else:
+				u.pos = to
+			_px[s] = u.pos
+		return
+	_think(u)
+	_px[s] = u.pos
+	_go[s] = u.vel if u.moving else Vector2.ZERO
+
+
+func _think(u: Unit) -> void:
+	var since := tick - u.last
 	for i in u.cds.size():
 		if u.cds[i] > -1.0:
-			u.cds[i] -= DT * u.m_attack
-	_live(u)
-	if _channel(u) or u.stunned:
+			u.cds[i] -= DT * u.m_attack * since
+	u.coast = 0
+	u.wake = tick + 1
+	if (not u.channel.is_empty() and _channel(u)) or u.stunned:
 		u.moving = false
+	else:
+		_act(u)
+	u.last = tick
+
+
+func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
+	var up := u.built >= 1.0
+	if up:
+		if buffed:
+			_live(u)
+		elif fourth and (u.lively or u.shield < u.shield_max):
+			_live(u, DT * 4.0)
+	if not up or buffed or not u.queue.is_empty() or fourth:
+		_work(u, DT * mini(tick - u.last, 4))
+		u.last = tick
+	if u.built < 1.0 or not u.powered or u.stunned:
 		return
-	_act(u)
+	if u.armed:
+		for i in u.cds.size():
+			u.cds[i] -= DT
+		if tick >= u.wake:
+			_rest(u)
+			engage(u, 0.0)
+	if not u.cargo.is_empty() and u.d.has("bunker"):
+		for id: int in u.cargo:
+			var c := unit(id)
+			if c != null:
+				c.pos = u.pos
+				_wane(c)
+				for i in c.cds.size():
+					c.cds[i] -= DT * c.m_attack
+				if c.armed and c.d.w[0].r >= 2.0:
+					strafe(c)
+	if not u.orders.is_empty() and u.orders[0].t == "cast":
+		var o: Dictionary = u.orders.pop_front()
+		run_cast(u, o)
 
 
 ## What a unit does with the first of its orders.
@@ -172,6 +219,7 @@ func _act(u: Unit) -> void:
 				attack(u, t, true)
 		"hold":
 			u.moving = false
+			_rest(u)
 			engage(u, 0.0)
 		"patrol":
 			if not engage(u, 5.0) and go(u, o.p):
@@ -218,14 +266,14 @@ func _act(u: Unit) -> void:
 
 ## Who has no weapon keeps behind those who have one. True while it has something better to do than walk on.
 func _mind(u: Unit) -> bool:
-	if u.d.armed:
+	if u.armed:
 		return false
 	if u.d.has("heal"):
 		var t := unit(u.tgt)
 		if t != null and t.team == u.team and t.hp < t.hp_max:
 			u.moving = false
 			return true
-	if (tick + u.id) % 5 == 0:
+	if _each(u, 5):
 		var foes := near(u.pos, 8.0, 1 - u.team)
 		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and may_attack(u, f)) else 0
 	if u.heat > 0:
@@ -236,6 +284,7 @@ func _mind(u: Unit) -> bool:
 
 func _idle(u: Unit) -> void:
 	u.moving = false
+	_rest(u)
 	if u.d.has("worker") or u.d.has("ghost"):
 		if u.d.has("worker") and u.owner < 2 and u.tag == "loader":
 			u.orders = [{"t": "gather", "u": nearest_ore(u.pos, u.owner).id, "s": 0}]
@@ -258,15 +307,25 @@ func _idle(u: Unit) -> void:
 
 func _reap() -> void:
 	var any := false
-	for u in units:
+	for u in _nodes:
 		if u.hp <= 0.0:
 			any = true
+	for u in _doers:
+		if u.hp <= 0.0:
+			any = true
+			_leave(u)
+	if not any:
+		return
+	for u in units:
+		if u.hp <= 0.0:
 			if u.structure:
 				block(plot(u.kind, u.pos), false)
 				moss_changed = tick
 			by_id.erase(u.id)
-	if any:
-		units = units.filter(func(u: Unit) -> bool: return u.hp > 0.0)
+	var lives := func(u: Unit) -> bool: return u.hp > 0.0
+	units = units.filter(lives)
+	_doers = _doers.filter(lives)
+	_nodes = _nodes.filter(lives)
 
 
 func _lost_all() -> void:
@@ -374,6 +433,7 @@ func _order(owner: int, c: Dictionary) -> String:
 	for u in them:
 		if u.structure and o.t != "stop":
 			continue
+		u.wake = 0
 		if o.t == "stop":
 			u.orders.clear()
 			if not u.channel.is_empty() and spot(u.channel.a).has("channel"):
@@ -408,6 +468,7 @@ func _order(owner: int, c: Dictionary) -> String:
 				if u.id == o.u or u.air:
 					continue
 		if mine.has("p") and slots.has(u.id):
+			mine["g"] = mine.p
 			mine.p = slots[u.id]
 		if mine.t == "patrol":
 			mine["q"] = u.pos
@@ -476,6 +537,7 @@ func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 	if a == "merge":
 		able = able.slice(0, maxi(1, able.size() / 2))
 	for u in able:
+		u.wake = 0
 		var mine := o.duplicate()
 		var now: bool = not ab.has("aim") and not ab.has("to") and not ab.has("channel") and not ab.has("grow")
 		if now and not add:

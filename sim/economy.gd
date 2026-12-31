@@ -13,8 +13,8 @@ func recount() -> void:
 		p.supply = 0.0
 		p.supply_max = 0
 		_have[p.id] = {}
-	for u in units:
-		if u.hp <= 0.0 or u.owner >= players.size() or u.d.has("resource"):
+	for u in _doers:
+		if u.hp <= 0.0 or u.owner >= players.size():
 			continue
 		var p: RefCounted = players[u.owner]
 		if not u.mirage:
@@ -201,7 +201,7 @@ func warps_ready(owner: int) -> int:
 
 
 ## A building's tick.
-func _work(b: Unit) -> void:
+func _work(b: Unit, dt := DT) -> void:
 	if b.built < 1.0:
 		var goes := true
 		if b.d.race == "humans" and b.team == 0:
@@ -211,7 +211,7 @@ func _work(b: Unit) -> void:
 					goes = true
 					break
 		if goes:
-			var step := DT / float(b.d.time)
+			var step := dt / float(b.d.time)
 			b.built += step
 			b.hp = minf(b.hp_max, b.hp + b.hp_max * 0.9 * step)
 			if b.shield_max > 0.0:
@@ -230,14 +230,14 @@ func _work(b: Unit) -> void:
 		return
 	if b.owner == 0 and players[0].commander == "marshal" or b.owner == 1 and players[1].commander == "marshal":
 		if b.hp < b.hp_max and tick - b.hit_tick > 5 * TICK:
-			b.hp = minf(b.hp_max, b.hp + 8.0 * DT)
+			b.hp = minf(b.hp_max, b.hp + 8.0 * dt)
 	var rate := 1.5 if b.buff("quicken") else 1.0
 	if b.warp_t > 0.0:
-		b.warp_t -= DT * rate
+		b.warp_t -= dt * rate
 	if b.d.has("larva"):
 		var most := 6 if players[b.owner].commander == "shepherd" else 3
 		if b.larvae < most:
-			b.larva_t += DT * 1.6
+			b.larva_t += dt * 1.6
 			if b.larva_t >= 11.0:
 				b.larva_t = 0.0
 				b.larvae += 1
@@ -248,7 +248,7 @@ func _work(b: Unit) -> void:
 	var i := 0
 	while i < mini(slots, b.queue.size()):
 		var q: Dictionary = b.queue[i]
-		q.t += DT * rate
+		q.t += dt * rate
 		if q.t >= q.total:
 			b.queue.remove_at(i)
 			_done(b, q)
@@ -363,7 +363,7 @@ func raise(owner: int, kind: String, center: Vector2) -> Unit:
 func nearest_ore(p: Vector2, _owner: int, not_this := 0) -> Unit:
 	var best: Unit = null
 	var low := INF
-	for u in units:
+	for u in _nodes:
 		if u.d.get("resource", "") == "ore" and u.id != not_this and u.amount > 0:
 			var s := u.pos.distance_squared_to(p) + (30.0 if u.busy > tick else 0.0) + u.stuck * 12.0
 			if s < low:
@@ -375,8 +375,8 @@ func nearest_ore(p: Vector2, _owner: int, not_this := 0) -> Unit:
 func nearest_hall(p: Vector2, owner: int) -> Unit:
 	var best: Unit = null
 	var low := INF
-	for u in units:
-		if u.owner == owner and u.structure and u.d.get("hall", false) and u.built >= 1.0 and u.pos.distance_squared_to(p) < low:
+	for u in _doers:
+		if u.structure and u.owner == owner and u.d.get("hall", false) and u.built >= 1.0 and u.pos.distance_squared_to(p) < low:
 			low = u.pos.distance_squared_to(p)
 			best = u
 	return best
@@ -399,11 +399,12 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 				o.s = 2
 				return false
 			if gap(u, node) > 0.45:
-				go(u, node.pos, 0.5)
+				go(u, node.pos, 0.5, node.r + u.r + 0.45)
 				return false
 			u.moving = false
 			if node.busy > tick:
-				if not node.d.has("gas") and (tick + u.id) % 10 == 0:
+				u.wake = mini(node.busy, tick + 4)
+				if not node.d.has("gas") and _each(u, 10):
 					var other := nearest_ore(node.pos, u.owner, node.id)
 					if other != null and other.busy <= tick and other.pos.distance_to(node.pos) < 9.0:
 						o.u = other.id
@@ -420,6 +421,7 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 				u.fire_tick = tick
 				emit("dig", node.pos)
 			if tick < o.end:
+				u.wake = mini(o.end, (tick / 4 + 1) * 4)
 				return false
 			u.carry = 4 if node.d.has("gas") else 5
 			u.carry_gas = node.d.has("gas")
@@ -434,7 +436,7 @@ func _gather(u: Unit, o: Dictionary) -> bool:
 			if hall == null:
 				return true
 			if gap(u, hall) > 0.5:
-				go(u, hall.pos, 0.5)
+				go(u, hall.pos, 0.5, hall.r + u.r + 0.5)
 				return false
 			var p: RefCounted = players[u.owner]
 			if u.carry_gas:

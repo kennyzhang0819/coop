@@ -540,21 +540,21 @@ func _zone_more(_z: Dictionary, _over: bool) -> void:
 
 
 ## What a unit's own passives and long casts do, each tick.
-func _live(u: Unit) -> void:
+func _live(u: Unit, dt := DT) -> void:
 	if u.energy_max > 0.0 and u.energy < u.energy_max:
-		u.energy += 0.7875 * DT
+		u.energy += 0.7875 * dt
 	if u.buff("cloak"):
-		u.energy -= 1.26 * DT
+		u.energy -= 1.26 * dt
 		if u.energy <= 0.0:
 			u.buffs.erase("cloak")
 	if u.buff("drinking"):
-		u.energy = minf(u.energy_max, u.energy + u.buffs.drinking.v * DT)
+		u.energy = minf(u.energy_max, u.energy + u.buffs.drinking.v * dt)
 	if u.d.regen > 0.0 and u.hp < u.hp_max:
-		u.hp = minf(u.hp_max, u.hp + u.d.regen * DT)
+		u.hp = minf(u.hp_max, u.hp + u.d.regen * dt)
 	if u.d.has("mend") and u.hp < u.hp_max and tick - u.hit_tick > 7 * TICK:
-		u.hp = minf(u.hp_max, u.hp + 2.8 * DT)
+		u.hp = minf(u.hp_max, u.hp + 2.8 * dt)
 	if u.shield < u.shield_max and tick - u.hit_tick > 7 * TICK:
-		u.shield = minf(u.shield_max, u.shield + 2.8 * DT)
+		u.shield = minf(u.shield_max, u.shield + 2.8 * dt)
 	if u.buff("locking"):
 		var t := unit(u.buffs.locking.v)
 		if not may_attack(u, t) or gap(u, t) > 14.0:

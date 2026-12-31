@@ -50,44 +50,77 @@ func in_reach(u: Unit, t: Unit, w: Dictionary) -> bool:
 	return g <= reach_of(u, w) + 0.05 and (w.min <= 0.0 or g >= w.min)
 
 
+## The best target within `look`: rings of buckets from the inside out, until nothing further away can be better.
 func acquire(u: Unit, look: float) -> Unit:
-	var best: Unit = null
+	var team := 1 - u.team
+	if u.aims == 0 or (look <= ALERT and not _warned(u.team, u.pos)):
+		return null
+	var picky: bool = u.d.w[0].has("zone") or u.d.w[0].min > 0.0
+	for again in 3:
+		var s := _nearest(u, look, team, picky)
+		if s < 0:
+			return null
+		var t := _who[s]
+		if t.team == team and may_attack(u, t):
+			return t
+		_enlist(t) # what is known of it was old
+		if _mask[s] != 0:
+			return null
+	return null
+
+
+func _nearest(u: Unit, look: float, team: int, picky: bool) -> int:
+	var p := u.pos
+	var r := u.r
+	var aims := u.aims
+	var best := -1
 	var low := INF
-	for t in near(u.pos, look + u.r, 1 - u.team):
-		if t.d.has("ignored") or not may_attack(u, t):
-			continue
-		var wi := weapon_for(u, t)
-		if wi < 0:
-			continue
-		var w: Dictionary = u.d.w[wi]
-		if (w.has("zone") or w.min > 0.0) and not in_reach(u, t, w):
-			continue
-		var score := gap(u, t)
-		if t.structure and not t.d.armed:
-			score += 30.0
-		elif not t.d.armed and not t.d.has("heal") and t.d.abilities.is_empty():
-			score += 12.0
-		if t.mirage:
-			score -= 0.5
-		if w.has("suicide") and t.air:
-			continue
-		if score < low:
-			low = score
-			best = t
+	var reach := look + r
+	var cx := clampi(int(p.x) / BUCKET, 0, _bw - 1)
+	var cy := clampi(int(p.y) / BUCKET, 0, _bh - 1)
+	var ex := p.x - cx * BUCKET
+	var ey := p.y - cy * BUCKET
+	var edge := minf(minf(ex, BUCKET - ex), minf(ey, BUCKET - ey)) - BUCKET # to the first ring, less one bucket
+	var off := team * _cells
+	for ring in 30:
+		if ring > 0:
+			var least := edge + ring * BUCKET
+			if least > reach + 2.5 or least - 1.5 - r > low:
+				break
+		for y in range(maxi(cy - ring, 0), mini(cy + ring, _bh - 1) + 1):
+			var row := y * _bw + off
+			var stride := 1 if y == cy - ring or y == cy + ring else ring * 2
+			for x in range(cx - ring, cx + ring + 1, stride):
+				if x < 0 or x >= _bw:
+					continue
+				var s := _head[x + row]
+				while s >= 0:
+					if _mask[s] & aims:
+						var d := p.distance_to(_px[s]) - _rad[s]
+						if d <= reach:
+							var score := d - r + _pen[s]
+							if score < low or _layer[s] == 3:
+								var t := _who[s]
+								if t != null:
+									if _layer[s] == 3:
+										score = gap(u, t) + _pen[s]
+									if score < low and (not picky or in_reach(u, t, u.d.w[weapon_for(u, t)])):
+										low = score
+										best = s
+					s = _next[s]
 	return best
 
 
 ## Fights what is near; true while it has something to fight. `chase` is how far it goes for it.
 func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
-	if not u.d.armed or u.disarmed or u.stunned:
+	if not u.armed or u.disarmed or u.stunned:
 		return false
-	var t := unit(u.tgt)
-	if not may_attack(u, t) or (chase >= 0.0 and from != Vector2.INF and t.pos.distance_to(from) > chase + 10.0):
+	var t := unit(u.tgt) if u.tgt != 0 else null
+	if t == null or not may_attack(u, t) or (chase >= 0.0 and from != Vector2.INF and t.pos.distance_to(from) > chase + 10.0):
 		t = null
 		u.tgt = 0
-	if t == null or (tick + u.id) % 8 == 0:
-		if t == null and (tick + u.id) % 3 != 0:
-			return false
+	if t == null or tick >= u.next_look:
+		u.next_look = tick + 8
 		var reach := 0.0
 		for w: Dictionary in u.d.w:
 			reach = maxf(reach, reach_of(u, w))
@@ -111,14 +144,20 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 		u.face = (t.pos - u.pos).angle()
 		if u.cds[wi] <= 0.0 and not u.disarmed:
 			fire(u, wi, t)
+		_rest(u, u.cds[wi])
 		return true
-	if not follow or u.d.speed <= 0.0 or u.d.has("rooted"):
+	if not follow or u.stays:
 		return false
 	if u.d.has("charge") and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
 		u.ab_cd["charge"] = tick + 7 * TICK
 		add_buff(u, "charging", 2.5)
-	go(u, t.pos, 0.1)
+	go(u, t.pos, 0.1, reach_of(u, w) + u.r + t.r)
 	return true
+
+
+## Nothing to do for a while but wait, `seconds` at most.
+func _rest(u: Unit, seconds := 1.0) -> void:
+	u.wake = tick + clampi(ceili(seconds / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, STRIDE - ((tick + u.slot) & (STRIDE - 1)))
 
 
 ## Fires at whatever is in reach without stopping.
@@ -127,8 +166,9 @@ func strafe(u: Unit) -> void:
 		return
 	var t := unit(u.tgt)
 	if not may_attack(u, t) or weapon_for(u, t) < 0 or not in_reach(u, t, u.d.w[weapon_for(u, t)]):
-		if (tick + u.id) % 4 != 0:
+		if tick < u.next_look:
 			return
+		u.next_look = tick + 4
 		var reach := 0.0
 		for w: Dictionary in u.d.w:
 			reach = maxf(reach, reach_of(u, w))

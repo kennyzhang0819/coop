@@ -26,7 +26,16 @@ var path := PackedVector2Array()
 var path_i := 0
 var path_to := Vector2.INF
 var moving := false
+var slot := 0 # its place in the packed arrays of the sim
+var wake := 0 # tick it thinks again; anything new for it shows within four ticks
+var last := 0 # tick it last thought
+var coast := 0 # steps it still takes without thinking
+var vel := Vector2.ZERO # the way it goes in a tick
+var next_look := 0 # tick it looks for a better target
+var wet := true # buffs to be renewed
+var spot := -1 # cell it last explored from
 var stuck := 0
+var stuck_t := 0
 var stuck_at := Vector2.ZERO
 var home := Vector2.ZERO # where it stands when idle
 
@@ -43,6 +52,16 @@ var dies := 0 # tick its time is up, or 0
 var heat := 0 # shots in a row
 var kills := 0
 var level := 0
+
+# what its kind says, copied by _wear
+var armed := false
+var worker := false
+var flies := false # goes over rock
+var stays := false
+var lively := false # something of its own goes on each tick
+var aims := 0 # whom its weapons hit: 1 ground, 2 air
+var pen := 0.0 # how much nearer others count as targets
+var odd := false # never a target
 
 # what buffs come to, renewed each tick
 var stunned := false

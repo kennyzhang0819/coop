@@ -8,6 +8,9 @@ const TICK := Defs.TICK
 const DT := Defs.DT
 const BUCKET := 4
 
+const COARSE := 8
+const ALERT := 13.0 # COARSE * 2 less what a unit walks in 8 ticks
+
 const VOID := 0
 const LOW := 1
 const HIGH := 2
@@ -36,8 +39,29 @@ var mission: RefCounted
 
 var _bw := 0
 var _bh := 0
-var _buckets := [[], []] # per team
+var _cells := 0 # buckets of one team
+var _doers: Array[Unit] = [] # units without the resources, in the same order
+var _nodes: Array[Unit] = [] # the resources
+var _who: Array[Unit] = [] # per slot
+var _free: Array[int] = []
+var _head := PackedInt32Array() # per bucket, first ours and then theirs: the first slot in it
+var _next := PackedInt32Array() # per slot: the next one in its bucket
+var _px := PackedVector2Array()
+var _rad := PackedFloat32Array()
+var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 0 none now
+var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
+var _pen := PackedFloat32Array()
+var _heft := PackedFloat32Array()
+var _go := PackedVector2Array() # how it moves
+var _push := PackedVector2Array()
+var _alert := [PackedByteArray(), PackedByteArray()] # per team and coarse cell: whether a foe is within ALERT
+var _aw := 0
+var _ah := 0
+var walls := 0 # counts changes of what is blocked
 var sight := Image.new() # what our team sees now
+var _fresh := Image.new() # what it will see next
+var _window := 1
+var _stamp := PackedInt32Array()
 var explored := Image.new()
 var sees := PackedByteArray()
 var knows := PackedByteArray()
@@ -71,10 +95,13 @@ func load_map(m: Dictionary) -> void:
 				astar.set_point_solid(Vector2i(x, y), true)
 	_bw = size.x / BUCKET + 1
 	_bh = size.y / BUCKET + 1
-	for t in 2:
-		_buckets[t].resize(_bw * _bh)
-		for i in _bw * _bh:
-			_buckets[t][i] = []
+	_cells = _bw * _bh
+	_head.resize(_cells * 2)
+	_head.fill(-1)
+	_aw = size.x / COARSE + 1
+	_ah = size.y / COARSE + 1
+	_stamp.resize(size.x * size.y)
+	_fresh = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	sight = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	explored = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	sees.resize(size.x * size.y)
@@ -161,6 +188,7 @@ func block(rect: Rect2i, on: bool) -> void:
 			if inside_map(Vector2i(x, y)) and land[x + y * size.x] != VOID:
 				blocked[x + y * size.x] = 2 if on else 0
 				astar.set_point_solid(Vector2i(x, y), on)
+	walls += 1
 
 
 # --- bodies ---
@@ -192,6 +220,10 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.amount = int(u.d.get("amount", 0))
 	units.append(u)
 	by_id[u.id] = u
+	if u.d.has("resource"):
+		_nodes.append(u)
+	else:
+		_doers.append(u)
 	if u.structure:
 		block(plot(kind, at), true)
 		_renew_grounds()
@@ -207,6 +239,23 @@ func _wear(u: Unit, kind: String) -> void:
 	u.r = u.d.r
 	u.cds.resize(maxi(u.cds.size(), u.d.w.size()))
 	u.cloaked = u.d.get("cloaked", false)
+	u.wet = true
+	u.armed = u.d.armed
+	u.worker = u.d.has("worker")
+	u.flies = u.air or u.d.has("cliff")
+	u.stays = u.d.speed <= 0.0 or u.d.has("rooted")
+	u.lively = u.d.regen > 0.0 or u.d.has("mend") or u.d.has("energy") or u.d.get("hall", false) or u.d.has("heal") or u.d.has("charge_up")
+	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
+	u.aims = 0
+	for w: Dictionary in u.d.w:
+		u.aims |= (1 if "g" in w.t else 0) | (2 if "a" in w.t and not w.has("suicide") else 0)
+	u.pen = 0.0
+	if not u.armed:
+		u.pen = 30.0 if u.structure else (12.0 if not u.d.has("heal") and u.d.abilities.is_empty() else 0.0)
+	u.wake = 0
+	u.coast = 0
+	if u.slot < _who.size() and _who[u.slot] == u:
+		_enlist(u)
 
 
 func max_hp(u: Unit) -> float:
@@ -228,18 +277,118 @@ func _bucket(p: Vector2) -> int:
 	return clampi(int(p.x) / BUCKET, 0, _bw - 1) + clampi(int(p.y) / BUCKET, 0, _bh - 1) * _bw
 
 
+## Gives a new unit its slot and its place in the buckets.
 func _put(u: Unit) -> void:
-	if not u.d.has("resource") and u.inside == 0:
-		_buckets[u.team][_bucket(u.pos)].append(u)
+	if u.d.has("resource"):
+		return
+	if _free.is_empty():
+		u.slot = _who.size()
+		_who.append(u)
+		var n := _who.size()
+		_next.resize(n)
+		_px.resize(n)
+		_rad.resize(n)
+		_mask.resize(n)
+		_layer.resize(n)
+		_pen.resize(n)
+		_heft.resize(n)
+		_go.resize(n)
+		_push.resize(n)
+	else:
+		u.slot = _free.pop_back()
+		_who[u.slot] = u
+	_px[u.slot] = u.pos
+	_go[u.slot] = Vector2.ZERO
+	_push[u.slot] = Vector2.ZERO
+	_enlist(u)
+	if u.inside == 0:
+		var c := _bucket(u.pos) + u.team * _cells
+		_next[u.slot] = _head[c]
+		_head[c] = u.slot
+	if u.team == 0:
+		_peek(u)
 
 
+func _leave(u: Unit) -> void:
+	var s := u.slot
+	_who[s] = null
+	_mask[s] = 0
+	_layer[s] = 0
+	_go[s] = Vector2.ZERO
+	_px[s] = Vector2(-999.0, -999.0)
+	_free.append(s)
+
+
+## Renews what the packed arrays say of a unit; every fourth tick for each.
+func _enlist(u: Unit) -> void:
+	var s := u.slot
+	var m := 0
+	var layer := 0
+	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
+		if u.structure:
+			layer = 3
+		elif not u.lifted and not u.d.has("ghost") and not _soft(u):
+			layer = 2 if u.air else 1
+		if not u.odd and not u.buffs.has("stasis") and can_see(1 - u.team, u):
+			m = 3 if u.d.get("tall", false) else (2 if u.air or u.lifted else 1)
+	_rad[s] = u.r
+	_mask[s] = m
+	_layer[s] = layer
+	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
+	_heft[s] = _weight(u)
+
+
+func _soft(_u: Unit) -> bool:
+	return false
+
+
+func _weight(_u: Unit) -> float:
+	return 1.0
+
+
+## Where everybody stands as the tick begins.
 func _fill_buckets() -> void:
-	for t in 2:
-		for b: Array in _buckets[t]:
-			b.clear()
-	for u in units:
-		if u.inside == 0 and u.team < 2 and not u.d.has("resource") and u.hidden <= 0.0:
-			_buckets[u.team][clampi(int(u.pos.x) / BUCKET, 0, _bw - 1) + clampi(int(u.pos.y) / BUCKET, 0, _bh - 1) * _bw].append(u)
+	_head.fill(-1)
+	var most := _cells - 1
+	for u in _doers:
+		var p := u.pos
+		var s := u.slot
+		u.was = p
+		_px[s] = p
+		if u.inside == 0 and u.hidden <= 0.0:
+			var c := int(p.x) / BUCKET + int(p.y) / BUCKET * _bw
+			if c < 0 or c > most or p.x < 0.0:
+				c = _bucket(p)
+			c += u.team * _cells
+			_next[s] = _head[c]
+			_head[c] = s
+	if tick % 8 == 0 or _alert[0].is_empty():
+		_warn()
+
+
+## Marks for each side where a foe may be near, so that nobody else has to look.
+func _warn() -> void:
+	var here := PackedByteArray()
+	for team in 2:
+		here.resize(_aw * _ah)
+		here.fill(0)
+		for u in _doers:
+			if u.team != team:
+				here[clampi(int(u.pos.x) / COARSE, 0, _aw - 1) + clampi(int(u.pos.y) / COARSE, 0, _ah - 1) * _aw] = 1
+		var out := PackedByteArray()
+		out.resize(_aw * _ah)
+		for i in here.size():
+			if here[i] == 0:
+				continue
+			var x := i % _aw
+			for y in range(maxi(0, i / _aw - 2), mini(_ah, i / _aw + 3)):
+				for q in range(maxi(0, x - 2) + y * _aw, mini(_aw, x + 3) + y * _aw):
+					out[q] = 1
+		_alert[team] = out
+
+
+func _warned(team: int, p: Vector2) -> bool:
+	return _alert[team][clampi(int(p.x) / COARSE, 0, _aw - 1) + clampi(int(p.y) / COARSE, 0, _ah - 1) * _aw] > 0
 
 
 ## Everybody of a team whose edge is within `reach` of a point.
@@ -249,13 +398,16 @@ func near(p: Vector2, reach: float, team: int) -> Array[Unit]:
 	var x0 := clampi(int(p.x - far) / BUCKET, 0, _bw - 1)
 	var x1 := clampi(int(p.x + far) / BUCKET, 0, _bw - 1)
 	var y1 := clampi(int(p.y + far) / BUCKET, 0, _bh - 1)
-	var all: Array = _buckets[team]
 	for y in range(clampi(int(p.y - far) / BUCKET, 0, _bh - 1), y1 + 1):
-		for x in range(x0, x1 + 1):
-			for u: Unit in all[x + y * _bw]:
-				var q := reach + u.r
-				if u.hp > 0.0 and u.pos.distance_squared_to(p) <= q * q:
-					out.append(u)
+		for c in range(x0 + y * _bw + team * _cells, x1 + y * _bw + team * _cells + 1):
+			var s := _head[c]
+			while s >= 0:
+				if _px[s].distance_squared_to(p) <= far * far:
+					var u := _who[s]
+					var q := reach + u.r
+					if u.hp > 0.0 and u.pos.distance_squared_to(p) <= q * q:
+						out.append(u)
+				s = _next[s]
 	return out
 
 
@@ -284,19 +436,56 @@ func _disc(radius: float) -> Array:
 	return _discs[radius]
 
 
+## Looks all round at once, as when the game begins. Otherwise a sixth of our units look each tick, see _peek.
 func _look() -> void:
-	sight.fill(Color.BLACK)
-	for u in units:
-		if u.team == 0 and u.inside == 0 and not u.d.has("resource"):
-			_see(u.pos, float(u.d.sight) if u.built >= 1.0 else 5.0)
+	_window += 1
+	_fresh.fill(Color.BLACK)
+	for u in _doers:
+		if u.team == 0:
+			_peek(u)
+	_show_sight()
+
+
+## What one unit sees goes into the next picture, once for all who stand in the same cell.
+func _peek(u: Unit) -> void:
+	if u.inside != 0:
+		return
+	var c := Vector2i(u.pos.floor())
+	if not inside_map(c):
+		return
+	var i := c.x + c.y * size.x
+	var radius: float = u.d.sight if u.built >= 1.0 else 5.0
+	var mark := _window * 64 + int(radius)
+	var known := u.spot == i
+	if _stamp[i] >= mark and known:
+		return
+	var disc := _disc(radius)
+	var n: int = disc[3]
+	var src := Rect2i(0, 0, disc[2], disc[2])
+	if _stamp[i] < mark:
+		_stamp[i] = mark
+		_fresh.blit_rect_mask(disc[0], disc[1], src, c - Vector2i(n, n))
+	if not known:
+		if u.built >= 1.0:
+			u.spot = i
+		explored.blit_rect_mask(disc[0], disc[1], src, c - Vector2i(n, n))
+
+
+## The picture is done: it shows, and the next one begins.
+func _show_sight() -> void:
+	var was := sight
+	sight = _fresh
+	_fresh = was
 	for z: Dictionary in zones:
 		if z.team == 0 and z.has("sight"):
 			_see(z.pos, z.sight)
-	for u in units: # who fires on us shows himself for a moment
-		if u.team == 1 and tick - u.fire_tick < 10 and u.tgt != 0:
+	for u in _doers: # who fires on us shows himself for a moment
+		if tick - u.fire_tick < 10 and u.team == 1 and u.tgt != 0:
 			_see(u.pos, 1.5)
 	sees = sight.get_data()
 	knows = explored.get_data()
+	_fresh.fill(Color.BLACK)
+	_window += 1
 
 
 func _see(p: Vector2, radius: float) -> void:
@@ -309,7 +498,7 @@ func _see(p: Vector2, radius: float) -> void:
 
 ## Who hides, and whether the other side has an eye on him.
 func _detect() -> void:
-	for u in units:
+	for u in _doers:
 		if not u.cloaked or u.inside != 0:
 			u.seen = true
 			continue
@@ -350,7 +539,7 @@ func _renew_grounds() -> void:
 func _grounds() -> void:
 	fields.clear()
 	moss.clear()
-	for u in units:
+	for u in _doers:
 		if u.built < 1.0:
 			continue
 		if u.d.has("power"):

@@ -1,10 +1,18 @@
 extends "res://sim/state.gd"
-## Walking and flying, and making room.
+## Walking and flying, and making room. Who walks thinks every STRIDE ticks and goes straight on in between (docs/speed.md).
 
-const PATHS := 14 # looked for in one tick at most
+const STRIDE := 4 # a power of two
+const EFFORT := 1600 # what may be spent on finding ways in one tick, in steps of clear_way
+const SEARCH := 500 # what a search costs of it
+const LANES := 3.0 # how far apart they pass a corner
+const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
-var _paths_left := PATHS
-var _close: Array = []
+var _effort := EFFORT
+var _routes := {} # start and goal -> the corners of the way, each followed by the room beside it
+var _routes_of := -1
+var _pairs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+var _bump := PackedInt32Array() # per slot: tick a standing body was last in its way
 
 
 func speed_of(u: Unit) -> float:
@@ -34,49 +42,79 @@ func speed_of(u: Unit) -> float:
 	return s * u.m_speed
 
 
-## Whether one can walk straight from a to b.
-func clear_way(a: Vector2, b: Vector2) -> bool:
-	var n := ceili(a.distance_to(b) * 2.5)
-	var side := (b - a).normalized().orthogonal() * 0.35
-	for i in range(1, n + 1):
-		var p := a.lerp(b, float(i) / n)
-		if not free_at(p + side) or not free_at(p - side):
+## Whether a multiple of `n` ticks has gone by since a unit last thought.
+func _each(u: Unit, n: int) -> bool:
+	return (tick + u.id) / n != (u.last + u.id) / n
+
+
+## Whether one can walk straight from a to b; only the first `far` cells of it are looked at.
+func clear_way(a: Vector2, b: Vector2, far := 999.0) -> bool:
+	var to := b - a
+	var n := ceili(minf(to.length(), far) * 2.5)
+	if n == 0:
+		return true
+	_effort -= n
+	var step := to / (to.length() * 2.5) if to.length() > far else to / n
+	var side := to.normalized().orthogonal() * 0.35
+	var p := a + side
+	var q := a - side
+	if minf(minf(a.x, b.x), minf(a.y, b.y)) < 0.4 or maxf(a.x, b.x) > size.x - 0.4 or maxf(a.y, b.y) > size.y - 0.4:
+		return false
+	var w := size.x
+	for i in n:
+		p += step
+		q += step
+		if blocked[int(p.x) + int(p.y) * w] != 0 or blocked[int(q.x) + int(q.y) * w] != 0:
 			return false
 	return true
 
 
-## A step towards `dest`; true once it is within `near_by` of it.
-func go(u: Unit, dest: Vector2, near_by := 0.15) -> bool:
-	var to := dest - u.pos
-	var dist := to.length()
-	if dist <= maxf(near_by, 0.1):
+## A step towards `dest`; true once it is within `near_by` of it. Goes on by itself for up to STRIDE ticks, but thinks again
+## when it is `brake` away.
+func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
+	var at := u.pos
+	var dist := at.distance_to(dest)
+	near_by = maxf(near_by, 0.1)
+	if dist <= near_by:
 		u.moving = false
 		return true
-	if u.rooted or u.stunned or u.d.speed <= 0.0 or u.d.has("rooted"):
+	if u.rooted or u.stunned or u.stays:
 		return false
 	var aim := dest
-	if not u.air and not u.d.has("cliff"):
-		if u.path_to.distance_squared_to(dest) > 1.0 or (u.path_i >= u.path.size() and dist > 1.5 and not clear_way(u.pos, dest)):
-			if _paths_left > 0:
-				_paths_left -= 1
-				_find(u, dest)
-		if u.path_i < u.path.size():
+	var left := dist - maxf(near_by, brake)
+	if not u.flies:
+		if u.path_to.distance_squared_to(dest) > 1.0 and not _find(u, dest) and u.path_to == Vector2.INF:
+			u.moving = false # waits for its turn
+			return false
+		var n := u.path.size()
+		if u.path_i < n:
 			aim = u.path[u.path_i]
-			while u.path_i < u.path.size() - 1 and (u.pos.distance_squared_to(aim) < 0.36 or ((tick + u.id) % 6 == 0 and clear_way(u.pos, u.path[u.path_i + 1]))):
+			var see := _each(u, 6)
+			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.36 or (see and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
+			if u.path_i < n - 1:
+				left = minf(left, at.distance_to(aim) - 0.5)
 	var step := speed_of(u) * DT
-	var dir := (aim - u.pos).normalized()
-	var next := u.pos + dir * minf(step, u.pos.distance_to(aim))
-	_shift(u, next)
-	u.face = dir.angle()
+	var way := aim - at
+	var far := way.length()
+	var dir := way / far if far > 0.001 else Vector2.ZERO
+	var ticks := clampi(int(minf(left, far) / step), 1, STRIDE - ((tick + u.slot) & (STRIDE - 1)))
+	u.vel = dir * step
+	u.coast = ticks - 1
+	u.wake = tick + ticks
+	_shift(u, at + dir * minf(step, far))
+	if far > 0.001:
+		u.face = dir.angle()
 	u.moving = true
-	if (tick + u.id) % 10 == 0:
-		if u.pos.distance_to(u.stuck_at) < step * 10 * 0.25:
+	if tick - u.stuck_t >= 10:
+		var since := mini(tick - u.stuck_t, 20)
+		if u.pos.distance_to(u.stuck_at) < step * since * 0.25:
 			u.stuck += 1
 			if u.stuck >= 2 and dist < 3.5:
 				u.stuck = 0
 				u.moving = false
+				u.coast = 0
 				return true
 			if u.stuck >= 3:
 				u.stuck = 0
@@ -84,32 +122,110 @@ func go(u: Unit, dest: Vector2, near_by := 0.15) -> bool:
 		else:
 			u.stuck = 0
 		u.stuck_at = u.pos
+		u.stuck_t = tick
 	return false
 
 
-func _find(u: Unit, dest: Vector2) -> void:
-	u.path_to = dest
-	u.path_i = 0
-	if clear_way(u.pos, dest):
+## Finds the way, or false if too many are looking for one in this tick. All who go from about here to there share it.
+func _find(u: Unit, dest: Vector2) -> bool:
+	if _effort <= 0:
+		return false
+	var at := u.pos
+	if clear_way(at, dest):
 		u.path = PackedVector2Array([dest])
-		return
-	var a := Vector2i(near_free(u.pos).floor())
-	var b := Vector2i(near_free(dest, 20).floor())
-	u.path = astar.get_point_path(a, b, true)
-	if not u.path.is_empty() and Vector2i(u.path[-1].floor()) == Vector2i(dest.floor()):
-		u.path[-1] = dest
-	if u.path.size() > 1:
-		u.path_i = 1
+		u.path_i = 0
+		u.path_to = dest
+		return true
+	if _effort <= 0:
+		return false
+	var goal := dest
+	if not u.orders.is_empty() and u.orders[0].has("g") and u.orders[0].get("p") == dest:
+		goal = u.orders[0].g
+	if _routes_of != walls or _routes.size() > 300:
+		_routes.clear()
+		_routes_of = walls
+	var end := int(goal.x) + int(goal.y) * size.x
+	var mine := (int(at.x) + int(at.y) * size.x + 65536) * 1048576 + end
+	var key := mine if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096) * 1048576 + end
+	var route := _route(key, at, goal)
+	var n := route.size() / 2
+	var from := mini(2, n - 1)
+	while from > 0 and not clear_way(at, route[from * 2]):
+		from -= 1
+	if from == 0 and n > 1 and not clear_way(at, route[0]):
+		if _effort <= 0:
+			return false
+		route = _route(mine, at, goal)
+		n = route.size() / 2
+		from = mini(1, n - 1)
+	var path := PackedVector2Array()
+	var part := 0.0 if u.worker else fposmod(u.id * 0.618034, 1.0)
+	for i in range(maxi(from, 0), n):
+		path.append(route[i * 2] + route[i * 2 + 1] * part)
+	if n > 0:
+		var tail := path[-1]
+		if tail.distance_squared_to(dest) > 0.0001:
+			if goal != dest and clear_way(tail, dest):
+				if path.size() > 1 and clear_way(path[-2], dest):
+					path[-1] = dest
+				else:
+					path.append(dest)
+			elif Vector2i(tail.floor()) == Vector2i(dest.floor()):
+				path[-1] = dest
+	u.path = path
+	u.path_i = 0
+	u.path_to = dest
+	return true
+
+
+## The corners of the way from here to there, the start among them, and beside each how far the ground is open.
+func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
+	if _routes.has(key):
+		return _routes[key]
+	_effort -= SEARCH
+	var a := Vector2i(near_free(from).floor())
+	var b := Vector2i(near_free(goal, 20).floor())
+	var raw := astar.get_point_path(a, b, true)
+	var pts := PackedVector2Array()
+	var n := raw.size()
+	if n > 0:
+		pts.append(raw[0])
+		var i := 0
+		while i < n - 1:
+			var j := i + 1
+			while j < n - 1 and clear_way(raw[i], raw[j + 1]):
+				j += 1
+			pts.append(raw[j])
+			i = j
+	if n > 0 and Vector2i(raw[-1].floor()) == Vector2i(goal.floor()):
+		pts[-1] = goal
+	var out := PackedVector2Array()
+	var before := Vector2.ZERO
+	for i in pts.size():
+		var room := Vector2.ZERO
+		if i > 0 and i < pts.size() - 1:
+			var side := (pts[i + 1] - pts[i - 1]).normalized().orthogonal()
+			var best := 0.0
+			for s: float in [1.0, -1.0]:
+				var wide := 0.0
+				while wide < LANES and free_at(pts[i] + side * s * (wide + 0.9)):
+					wide += 0.5
+				if wide > best:
+					best = wide
+					room = side * s * wide
+			while room != Vector2.ZERO and not (clear_way(pts[i - 1] + before, pts[i] + room) and clear_way(pts[i] + room, pts[i + 1])):
+				room = room * 0.5 if room.length() > 0.5 else Vector2.ZERO
+		out.append(pts[i])
+		out.append(room)
+		before = room
+	_routes[key] = out
+	return out
 
 
 ## Moves a body as far as walls let it, along them if need be.
 func _shift(u: Unit, to: Vector2) -> void:
 	to = to.clamp(Vector2(0.3, 0.3), Vector2(size) - Vector2(0.3, 0.3))
-	if u.air:
-		u.pos = to
-	elif u.d.has("cliff"):
-		u.pos = to
-	elif free_at(to) or not free_at(u.pos):
+	if u.flies or free_at(to) or not free_at(u.pos):
 		u.pos = to
 	elif free_at(Vector2(to.x, u.pos.y)):
 		u.pos.x = to.x
@@ -119,47 +235,100 @@ func _shift(u: Unit, to: Vector2) -> void:
 		u.path_to = Vector2.INF
 
 
-## Bodies on one another push apart; who stands in a fight yields least.
+## Bodies on one another push apart; who stands in a fight yields least. A quarter of the bodies look for their neighbours
+## each tick, and half of the pairs are dealt with.
 func _part() -> void:
-	for u in units:
-		if u.structure or u.inside != 0 or u.d.has("rail") or u.d.has("ghost") or u.hidden > 0.0 or u.lifted:
-			continue
-		if not u.moving and (tick + u.id) % 3 != 0:
-			continue
-		if _soft(u):
-			continue
-		var push := Vector2.ZERO
-		var span := u.r + 1.1
-		var x0 := clampi(int(u.pos.x - span) / BUCKET, 0, _bw - 1)
-		var x1 := clampi(int(u.pos.x + span) / BUCKET, 0, _bw - 1)
-		var y0 := clampi(int(u.pos.y - span) / BUCKET, 0, _bh - 1)
-		var y1 := clampi(int(u.pos.y + span) / BUCKET, 0, _bh - 1)
-		_close.clear()
-		for y in range(y0, y1 + 1):
-			for x in range(x0, x1 + 1):
-				_close.append_array(_buckets[0][x + y * _bw])
-				_close.append_array(_buckets[1][x + y * _bw])
-		for o: Unit in _close:
-			if o == u or o.air != u.air or o.structure or o.d.has("ghost") or _soft(o):
-				continue
-			var need := (u.r + o.r) * (0.95 if not u.air else 0.8)
-			var away := u.pos - o.pos
+	_bump.resize(_who.size())
+	_pair(tick & 3)
+	var moved := PackedInt32Array()
+	for quarter: int in [tick & 3, (tick + 2) & 3]:
+		var pairs := _pairs[quarter]
+		var needs := _needs[quarter]
+		for k in needs.size():
+			var a := pairs[k * 2]
+			var b := pairs[k * 2 + 1]
+			var need := needs[k]
+			var away := _px[a] - _px[b]
 			var d2 := away.length_squared()
 			if d2 >= need * need:
 				continue
 			var d := sqrt(d2)
 			if d < 0.01:
-				away = Vector2.from_angle(u.id * 2.4)
-				d = 0.01
-			var mine := _weight(u)
-			var share := _weight(o) / (mine + _weight(o))
-			push += away / maxf(d, 0.01) * (need - d) * share
-		if push != Vector2.ZERO:
-			_shift(u, u.pos + push.limit_length(0.25))
+				away = Vector2.from_angle(a * 2.4)
+				d = 1.0
+				d2 = 0.0
+			var ga := _go[a]
+			var gb := _go[b]
+			var deep := need - sqrt(d2)
+			var still := ga == Vector2.ZERO and gb == Vector2.ZERO
+			if still and deep < 0.04:
+				continue
+			var ha := _heft[a]
+			var part := _heft[b] / (ha + _heft[b])
+			away /= d
+			var pa := away * (deep * part)
+			var pb := away * (deep * (part - 1.0))
+			if not still and ga.dot(gb) <= 0.0: # one is in the other's way: round it
+				var into := -ga.dot(away)
+				if into > 0.0:
+					var t := away.orthogonal()
+					pa += t * (into if ga.dot(t) > (0.0 if a & 1 else -0.02) else -into)
+					_bump[a] = tick
+				into = gb.dot(away)
+				if into > 0.0:
+					var t := away.orthogonal()
+					pb += t * (into if gb.dot(t) > (0.0 if b & 1 else -0.02) else -into)
+					_bump[b] = tick
+			if _push[a] == Vector2.ZERO:
+				moved.append(a)
+			if _push[b] == Vector2.ZERO:
+				moved.append(b)
+			_push[a] += pa
+			_push[b] += pb
+	for s in moved:
+		var push := _push[s]
+		if push == Vector2.ZERO:
+			continue
+		_push[s] = Vector2.ZERO
+		var u := _who[s]
+		if u == null or u.inside != 0 or u.d.has("rail"):
+			continue
+		_shift(u, u.pos + push.limit_length(0.3))
+		_px[s] = u.pos
+
+
+## Who of a quarter of all bodies has whom beside it.
+func _pair(quarter: int) -> void:
+	var pairs := PackedInt32Array()
+	var needs := PackedFloat32Array()
+	for a in range(quarter, _who.size(), 4):
+		var layer := _layer[a]
+		if layer == 0 or layer == 3:
+			continue
+		var p := _px[a]
+		var ra := _rad[a]
+		var span := ra + 1.0 + MARGIN
+		var x0 := maxi(int(p.x - span) / BUCKET, 0)
+		var x1 := mini(int(p.x + span) / BUCKET, _bw - 1)
+		var part := 1.0 if layer == 1 else 0.95
+		for y in range(maxi(int(p.y - span) / BUCKET, 0), mini(int(p.y + span) / BUCKET, _bh - 1) + 1):
+			for x in range(x0 + y * _bw, x1 + y * _bw + 1):
+				for c: int in [x, x + _cells]:
+					var b := _head[c]
+					while b >= 0:
+						if b > a and _layer[b] == layer:
+							var need := (ra + _rad[b]) * part
+							if p.distance_squared_to(_px[b]) < (need + MARGIN) * (need + MARGIN):
+								pairs.append(a)
+								pairs.append(b)
+								needs.append(need)
+						b = _next[b]
+	_pairs[quarter] = pairs
+	_needs[quarter] = needs
 
 
 func _soft(u: Unit) -> bool:
-	return u.d.has("worker") and not u.orders.is_empty() and u.orders[0].t in ["gather", "build"]
+	return u.worker and not u.orders.is_empty() and u.orders[0].t in ["gather", "build"]
 
 
 func _weight(u: Unit) -> float:
