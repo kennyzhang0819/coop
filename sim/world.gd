@@ -3,6 +3,8 @@ extends "res://sim/powers.gd"
 
 const Player := preload("res://sim/player.gd")
 
+var probe := Callable() # told after each part of a tick, by tools/sim_bench.gd
+
 
 func begin(o: Dictionary) -> void:
 	Defs.load_all()
@@ -10,7 +12,7 @@ func begin(o: Dictionary) -> void:
 	difficulty = o.get("difficulty", "normal")
 	mutator = o.get("mutator", "none")
 	diff = Defs.DIFF[difficulty]
-	load_map(Defs.read("res://data/maps/%s.json" % o.mission))
+	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % o.mission))
 	for i in 3:
 		var p := Player.new()
 		p.id = i
@@ -18,7 +20,8 @@ func begin(o: Dictionary) -> void:
 		p.commander = o.commanders[i] if i < 2 else ""
 		p.c = Defs.COMMANDERS.get(p.commander, {"powers": [], "race": "blight"})
 		p.name = p.c.get("name", "The Blight")
-		p.ore = 150.0
+		p.ore = float(o.get("ore", 150)) if i == 0 else 150.0
+		p.gas = float(o.get("oil", 0)) if i == 0 else 0.0
 		for k: String in p.c.powers:
 			p.power_at[k] = Defs.ticks(Defs.POWERS[k].first)
 		if p.commander == "shepherd":
@@ -28,12 +31,14 @@ func begin(o: Dictionary) -> void:
 		spawn("ore", 3, Vector2(q[0], q[1]))
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
-	for i in 2:
+	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
 		_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]))
 	recount()
 	_grounds()
 	_fill_buckets()
 	_look()
+	for u in _doers: # they have their orders now
+		_enlist(u)
 
 
 func _settle(p: RefCounted, at: Vector2) -> void:
@@ -54,79 +59,161 @@ func _settle(p: RefCounted, at: Vector2) -> void:
 
 
 func step() -> void:
-	events.clear()
+	events = events.slice(_told)
+	_told = 0
 	if state != "playing":
+		_told = events.size()
 		return
 	tick += 1
-	_paths_left = PATHS
+	var probing := probe.is_valid()
+	_effort = EFFORT
 	_fill_buckets()
+	if probing: probe.call("buckets")
 	if tick % 5 == 0:
 		_detect()
+	if probing: probe.call("detect")
 	if tick % 6 == 0:
-		_look()
+		_show_sight()
+	if probing: probe.call("sight")
 	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
+	if probing: probe.call("grounds")
 	if tick % 10 == 0:
 		recount()
-	for i in units.size():
-		var u := units[i]
-		if u.hp > 0.0 and not u.d.has("resource"):
+	if probing: probe.call("count")
+	var w := size.x
+	for i in _doers.size(): # those born now start next tick
+		var u := _doers[i]
+		if tick < u.wake and (tick + u.slot) & 3 != 1 and u.buffs.is_empty() and not u.each_tick:
+			if u.coast > 0: # goes on as it goes
+				u.coast -= 1
+				var to := u.pos + u.vel
+				if u.flies or blocked[int(to.x) + int(to.y) * w] != 0:
+					_shift(u, to)
+					to = u.pos
+				else:
+					u.pos = to
+				_px[u.slot] = to
+		else:
 			_tick_unit(u)
+	if probing: probe.call("units")
 	_part()
+	if probing: probe.call("part")
 	_fly_shots()
+	if probing: probe.call("shots")
 	_zones()
+	if probing: probe.call("zones")
 	_heroes()
 	_reap()
 	_lost_all()
+	_told = events.size()
+	if probing: probe.call("rest")
 
 
+## A unit's whole tick: whenever it is to think, has buffs or is a building, and else every fourth tick.
 func _tick_unit(u: Unit) -> void:
-	u.was = u.pos
+	if u.hp <= 0.0:
+		return
+	var s := u.slot
 	if u.dies != 0 and tick >= u.dies:
 		u.guard_t = tick + 9999
 		kill(u, null)
 		return
-	_wane(u)
-	if u.hp <= 0.0:
-		return
+	var buffed := not u.buffs.is_empty()
+	if buffed or u.wet or (tick + s) & 31 == 1:
+		u.wet = buffed
+		_wane(u)
+		if u.hp <= 0.0:
+			return
+		if u.stunned or u.rooted:
+			u.coast = 0
+			u.wake = 0
+	var fourth := (tick + s) & 3 == 1
+	if fourth:
+		if u.looked != _window and u.team == 0:
+			_peek(u)
+		u.alarmed = _warned(u.team, u.pos)
+		if buffed or (tick + s) & 7 == 1 or (u.team == 1 and u.alarmed):
+			_enlist(u)
+		if u.hidden > 0.0:
+			u.hidden -= DT * 4.0
 	if u.structure:
-		if u.built >= 1.0:
-			_live(u)
-		_work(u)
-		if u.built >= 1.0 and u.powered and not u.stunned:
-			for i in u.cds.size():
-				u.cds[i] -= DT
-			if u.d.armed:
-				engage(u, 0.0)
-			if not u.cargo.is_empty() and u.d.has("bunker"):
-				for id: int in u.cargo:
-					var c := unit(id)
-					if c != null:
-						c.pos = u.pos
-						_wane(c)
-						for i in c.cds.size():
-							c.cds[i] -= DT * c.m_attack
-						if c.d.armed and c.d.w[0].r >= 2.0:
-							strafe(c)
-			if not u.orders.is_empty() and u.orders[0].t == "cast":
-				var o: Dictionary = u.orders.pop_front()
-				run_cast(u, o)
+		_tick_house(u, buffed, fourth)
 		return
 	if u.inside != 0:
 		var host := unit(u.inside)
 		if host != null:
 			u.pos = host.pos
+		u.wake = tick + 1
 		return
-	if u.hidden > 0.0:
-		u.hidden -= DT
+	if buffed or u.each_tick:
+		_live(u)
+	elif fourth and (u.lively or u.shield < u.shield_max):
+		_live(u, DT * 4.0)
+	if tick < u.wake:
+		if u.coast > 0:
+			u.coast -= 1
+			_shift(u, u.pos + u.vel)
+			_px[s] = u.pos
+		return
+	_think(u)
+	_px[s] = u.pos
+	_go[s] = u.vel if u.moving else Vector2.ZERO
+
+
+func _think(u: Unit) -> void:
+	var since := tick - u.last
 	for i in u.cds.size():
 		if u.cds[i] > -1.0:
-			u.cds[i] -= DT * u.m_attack
-	_live(u)
-	if _channel(u) or u.stunned:
+			u.cds[i] -= DT * u.m_attack * since
+	u.coast = 0
+	u.wake = tick + 1
+	if u.hidden > 0.0 and (u.orders.is_empty() or u.orders[0].t != "gather"):
+		u.last = tick
+		return # it comes out first
+	if (not u.channel.is_empty() and _channel(u)) or u.stunned:
 		u.moving = false
+	else:
+		_act(u)
+	u.last = tick
+	if u.dies != 0 and u.wake > u.dies:
+		u.wake = u.dies
+
+
+func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
+	var up := u.built >= 1.0
+	if up:
+		if buffed or u.helps:
+			_live(u)
+		elif fourth and (u.lively or u.shield < u.shield_max):
+			_live(u, DT * 4.0)
+	if not up or buffed or not u.queue.is_empty() or fourth:
+		_work(u, DT * mini(tick - u.last, 4))
+		u.last = tick
+	if u.built < 1.0 or not u.powered or u.stunned:
 		return
-	_act(u)
+	if u.armed:
+		for i in u.cds.size():
+			u.cds[i] -= DT * u.m_attack
+		if not u.orders.is_empty() and u.orders[0].t == "attack": # told whom to shoot
+			var t := unit(u.orders[0].u)
+			if not may_attack(u, t) or not attack(u, t, false):
+				u.orders.pop_front()
+		elif tick >= u.wake:
+			_rest(u)
+			engage(u, 0.0)
+	if not u.cargo.is_empty() and u.d.has("bunker"):
+		for id: int in u.cargo:
+			var c := unit(id)
+			if c != null:
+				c.pos = u.pos
+				for i in c.cds.size():
+					c.cds[i] -= DT * c.m_attack
+				if c.armed and c.d.w[0].r >= 2.0:
+					strafe(c)
+	if not u.orders.is_empty() and u.orders[0].t == "cast":
+		var o: Dictionary = u.orders.pop_front()
+		run_cast(u, o)
 
 
 ## What a unit does with the first of its orders.
@@ -136,6 +223,10 @@ func _act(u: Unit) -> void:
 		return
 	var o: Dictionary = u.orders[0]
 	var over := false
+	if u.d.has("rooted") and o.t in ["move", "flee", "patrol", "follow", "board", "gather", "repair"]:
+		o = {"t": "none"}
+		u.orders[0] = o
+		over = true
 	match o.t:
 		"move":
 			if u.d.has("move_fire"):
@@ -147,7 +238,7 @@ func _act(u: Unit) -> void:
 			if _mind(u):
 				pass
 			elif not engage(u, minf(float(u.d.sight), 9.0) - 3.0):
-				over = go(u, o.p)
+				over = go(u, o.p) or u.d.has("rooted")
 			elif u.d.has("move_fire") and u.moving:
 				strafe(u)
 		"attack":
@@ -156,9 +247,10 @@ func _act(u: Unit) -> void:
 				over = true
 			else:
 				u.tgt = t.id
-				attack(u, t, true)
+				over = not attack(u, t, true)
 		"hold":
 			u.moving = false
+			_rest(u)
 			engage(u, 0.0)
 		"patrol":
 			if not engage(u, 5.0) and go(u, o.p):
@@ -167,7 +259,7 @@ func _act(u: Unit) -> void:
 				o["q"] = p
 		"board":
 			var t := unit(o.u)
-			if t == null or t.hp <= 0.0 or not room_for(t, u):
+			if t == null or not may_board(u, t):
 				over = true
 			elif gap(u, t) < 0.8:
 				board(t, u)
@@ -205,14 +297,14 @@ func _act(u: Unit) -> void:
 
 ## Who has no weapon keeps behind those who have one. True while it has something better to do than walk on.
 func _mind(u: Unit) -> bool:
-	if u.d.armed:
+	if u.armed:
 		return false
 	if u.d.has("heal"):
 		var t := unit(u.tgt)
 		if t != null and t.team == u.team and t.hp < t.hp_max:
 			u.moving = false
 			return true
-	if (tick + u.id) % 5 == 0:
+	if _each(u, 5):
 		var foes := near(u.pos, 8.0, 1 - u.team)
 		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and may_attack(u, f)) else 0
 	if u.heat > 0:
@@ -223,9 +315,19 @@ func _mind(u: Unit) -> bool:
 
 func _idle(u: Unit) -> void:
 	u.moving = false
+	_rest(u)
 	if u.d.has("worker") or u.d.has("ghost"):
 		if u.d.has("worker") and u.owner < 2 and u.tag == "loader":
-			u.orders = [{"t": "gather", "u": nearest_ore(u.pos, u.owner).id, "s": 0}]
+			var node := nearest_ore(u.pos, u.owner)
+			if node != null:
+				u.orders = [{"t": "gather", "u": node.id, "s": 0}]
+		elif auto_of(u).get("repair", false) and _each(u, 10) and players[u.owner].ore >= 1.0:
+			var worst: Unit = null
+			for t in near(u.pos, 8.0, u.team):
+				if t != u and t.built >= 1.0 and t.hp < t.hp_max and not t.mirage and t.dies == 0 and (t.structure or t.attr("mech")) and (worst == null or gap(u, t) < gap(u, worst)):
+					worst = t
+			if worst != null:
+				u.orders = [{"t": "repair", "u": worst.id}]
 		return
 	if u.d.armed and not u.d.has("rooted"):
 		if u.d.has("suicide") and u.team == 0:
@@ -244,16 +346,28 @@ func _idle(u: Unit) -> void:
 
 
 func _reap() -> void:
-	var any := false
-	for u in units:
+	var fallen: Array[Unit] = []
+	for u in _nodes:
 		if u.hp <= 0.0:
-			any = true
-			if u.structure:
-				block(plot(u.kind, u.pos), false)
-				moss_changed = tick
-			by_id.erase(u.id)
-	if any:
-		units = units.filter(func(u: Unit) -> bool: return u.hp > 0.0)
+			fallen.append(u)
+	for u in _doers:
+		if u.hp <= 0.0:
+			fallen.append(u)
+	for u in fallen:
+		if u.structure and u.tag != "taken":
+			block(plot(u.kind, u.pos), false)
+			moss_changed = tick
+		_houses.erase(u)
+		by_id.erase(u.id)
+		units.erase(u)
+		if u.slot < 0:
+			_nodes.erase(u)
+		else:
+			_doers.erase(u)
+			_leave(u)
+	for u in fallen:
+		if u.d.has("gas"): # the vent is still there
+			spawn("vent", 3, u.pos).amount = u.amount
 
 
 func _lost_all() -> void:
@@ -304,6 +418,22 @@ func command(owner: int, c: Dictionary) -> String:
 			return power(owner, c.k, c.p)
 		"build":
 			return _tell_build(owner, c)
+		"let_out": # one passenger; the ability unload lets out all
+			var b := unit(c.b)
+			if b != null and b.owner == owner and c.u in b.cargo:
+				if land_at(b.pos) == VOID:
+					return "No room there"
+				var rest := b.cargo.filter(func(id: int) -> bool: return id != c.u)
+				b.cargo = [c.u]
+				let_out(b, b.pos)
+				b.cargo = rest
+			return ""
+		"auto":
+			for id: int in c.units:
+				var u := unit(id)
+				if u != null and u.owner == owner and u.d.get("auto", {}).has(c.a):
+					u.auto[c.a] = bool(c.on)
+			return ""
 	return "?"
 
 
@@ -314,7 +444,8 @@ func _tell_build(owner: int, c: Dictionary) -> String:
 	var miss := lacks(owner, d)
 	if miss != "":
 		return "Needs " + name_of(miss)
-	var err := place_error(owner, c.k, c.p)
+	var p := on_grid(c.k, c.p)
+	var err := place_error(owner, c.k, p)
 	if err == "":
 		err = can_pay(owner, d.cost)
 	if err != "":
@@ -322,13 +453,13 @@ func _tell_build(owner: int, c: Dictionary) -> String:
 	var best: Unit = null
 	for id: int in c.units:
 		var u := unit(id)
-		if u == null or u.owner != owner or not u.d.has("worker") or u.dies != 0:
+		if u == null or u.owner != owner or not u.d.has("worker") or u.dies != 0 or u.mirage or u.inside != 0 or u.buff("control"):
 			continue
 		if best == null or _busy_building(u) < _busy_building(best) or (_busy_building(u) == _busy_building(best) and u.pos.distance_to(c.p) < best.pos.distance_to(c.p)):
 			best = u
 	if best == null:
 		return "Needs a worker"
-	var o := {"t": "build", "k": c.k, "p": c.p}
+	var o := {"t": "build", "k": c.k, "p": p}
 	if c.get("q", false) and _busy_building(best) > 0:
 		best.orders.append(o)
 	else:
@@ -341,7 +472,14 @@ func _busy_building(u: Unit) -> int:
 	return u.orders.filter(func(o: Dictionary) -> bool: return o.t in ["build", "construct"]).size()
 
 
+const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "repair", "construct", "gather", "return", "cast"]
+
+
 func _order(owner: int, c: Dictionary) -> String:
+	if not c.o.t in ORDERS:
+		return "?"
+	if c.o.t in ["attack", "follow", "board", "repair", "construct", "gather"] and unit(c.o.get("u", 0)) == null:
+		return "It is gone"
 	var them: Array[Unit] = []
 	for id: int in c.units:
 		var u := unit(id)
@@ -353,18 +491,19 @@ func _order(owner: int, c: Dictionary) -> String:
 	var add: bool = c.get("q", false)
 	if o.t == "cast":
 		return _tell_cast(them, o, add)
-	if o.t == "train":
-		return "?"
 	var slots := {}
 	if o.has("p"):
 		slots = _slots(them, o.p)
 	for u in them:
 		if u.structure and o.t != "stop":
+			if o.t == "attack" and u.d.armed and may_attack(u, unit(o.u)):
+				u.tgt = o.u
+				u.orders = [{"t": "attack", "u": o.u}]
 			continue
+		u.wake = 0
 		if o.t == "stop":
 			u.orders.clear()
-			if not u.channel.is_empty() and spot(u.channel.a).has("channel"):
-				u.channel = {}
+			stop_cast(u)
 			u.tgt = 0
 			u.home = u.pos
 			u.stray = false
@@ -372,30 +511,32 @@ func _order(owner: int, c: Dictionary) -> String:
 		var mine := o.duplicate()
 		match o.t:
 			"gather":
-				if not u.d.has("worker"):
-					mine = {"t": "move", "p": unit(o.u).pos if unit(o.u) != null else u.pos}
+				if not u.d.has("worker") or u.mirage or not may_dig(owner, unit(o.u)):
+					mine = {"t": "move", "p": unit(o.u).pos}
 				else:
 					mine["s"] = 2 if u.carry > 0 else 0
 			"return":
-				if u.carry == 0 or not u.d.has("worker"):
+				if u.carry == 0 or not u.d.has("worker") or u.mirage:
 					continue
 				mine = {"t": "gather", "u": u.last_node, "s": 2}
 			"repair":
-				if u.kind != "mechanic":
+				if u.kind != "mechanic" or u.mirage:
 					mine = {"t": "follow", "u": o.u}
 			"attack":
 				var t := unit(o.u)
 				if t != null and (weapon_for(u, t) < 0 or t.team == u.team):
 					mine = {"t": "move", "p": t.pos}
 			"construct":
-				if u.kind != "mechanic":
+				if u.kind != "mechanic" or u.mirage or unit(o.u).owner != owner or unit(o.u).built >= 1.0 or unit(o.u).d.race != "humans":
 					continue
 				mine["k"] = unit(o.u).kind if unit(o.u) != null else ""
 			"board":
-				if u.id == o.u or u.air:
+				if not may_board(u, unit(o.u)):
 					continue
 		if mine.has("p") and slots.has(u.id):
-			mine.p = slots[u.id]
+			mine["g"] = mine.p
+			mine["room"] = slots[u.id][1]
+			mine.p = slots[u.id][0]
 		if mine.t == "patrol":
 			mine["q"] = u.pos
 		if add and not u.orders.is_empty():
@@ -404,43 +545,103 @@ func _order(owner: int, c: Dictionary) -> String:
 			u.orders = [mine]
 			u.path_to = Vector2.INF
 			u.tgt = 0
-			if not u.channel.is_empty() and spot(u.channel.a).has("channel") and o.t != "hold":
-				u.channel = {}
+			stop_cast(u)
 			u.stuck = 0
 	return ""
 
 
-## Room for everybody round a point, the nearest first.
+## Room for everybody round a point: id -> [place, radius of the whole]. Who is in front stays in front, who is on the left
+## stays on the left, so that they do not cross. Flyers have places of their own.
 func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 	var out := {}
-	if them.size() == 1:
-		out[them[0].id] = p
-		return out
-	var order := them.duplicate()
-	order.sort_custom(func(a: Unit, b: Unit) -> bool:
-		var da := a.pos.distance_squared_to(p)
-		var db := b.pos.distance_squared_to(p)
-		return da < db if da != db else a.id < b.id)
-	var area := 0.0
-	for u: Unit in order:
-		area += u.r * u.r * 1.5
-		var i := out.size()
-		var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area)
-		if not u.air and (not free_at(q) or not clear_way(near_free(p), q)):
-			q = p
-		out[u.id] = q
+	for air: bool in [false, true]:
+		var some: Array[Unit] = []
+		var area := 0.0
+		var mid := Vector2.ZERO
+		for u in them:
+			if u.air == air and not u.structure:
+				some.append(u)
+				area += u.r * u.r
+				mid += u.pos
+		var n := some.size()
+		if n == 0:
+			continue
+		if n == 1:
+			out[some[0].id] = [p, 0.0]
+			continue
+		area *= 1.7 / n
+		var spots := PackedVector2Array()
+		var fits := {} # two by two cells -> whether one walks there from the middle
+		var core := near_free(p)
+		var i := 0
+		while spots.size() < n and i < n * 3:
+			var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
+			i += 1
+			if not air:
+				if not free_at(q):
+					continue
+				var c := Vector2i(q * 0.5)
+				if not fits.has(c):
+					fits[c] = clear_way(core, q)
+				if not fits[c]:
+					continue
+			spots.append(q)
+		var wide := sqrt(area * i)
+		while spots.size() < n:
+			spots.append(core)
+		mid /= n
+		var way := (p - mid).normalized() if p.distance_to(mid) > 1.0 else Vector2.RIGHT
+		var bodies := PackedVector2Array()
+		for u in some:
+			bodies.append(u.pos)
+		var a := _ranks(bodies, way)
+		var b := _ranks(spots, way)
+		for k in n:
+			out[some[a[k]].id] = [spots[b[k]], wide]
+	return out
+
+
+## Numbers of points row by row from the front, in each row from one side to the other.
+static func _ranks(points: PackedVector2Array, way: Vector2) -> PackedInt32Array:
+	var n := points.size()
+	var row := ceili(sqrt(n))
+	var side := way.orthogonal()
+	var deep := PackedVector2Array()
+	for i in n:
+		deep.append(Vector2(-points[i].dot(way), i))
+	deep.sort()
+	var out := PackedInt32Array()
+	for k in range(0, n, row):
+		var line := PackedVector2Array()
+		for j in range(k, mini(k + row, n)):
+			var i := int(deep[j].y)
+			line.append(Vector2(points[i].dot(side), i))
+		line.sort()
+		for v in line:
+			out.append(int(v.y))
 	return out
 
 
 func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 	var a: String = o.a
 	var ab := spot(a)
+	if a == "merge":
+		return _tell_merge(them, add)
 	var able: Array[Unit] = []
 	var err := "Cannot do that now"
+	var aim: String = ab.get("aim", "")
+	if (aim == "point" and not o.has("p")) or (not aim in ["", "point"] and unit(o.get("u", 0)) == null):
+		return "Not a target for that"
 	for u in them:
 		if not a in u.d.abilities:
 			continue
 		var e := cast_error(u, a)
+		if e == "" and aim == "point":
+			e = point_error(u, a, o.p) if not add else ""
+		if e == "" and aim != "" and (u.structure or u.d.has("rooted")) and not ab.has("free") and a != "unload":
+			var goal := unit(o.get("u", 0))
+			if u.pos.distance_to(o.p if goal == null else goal.pos) > range_of(u, a) + u.r + (goal.r if goal != null else 0.0):
+				e = "Out of range"
 		if e == "":
 			able.append(u)
 		else:
@@ -452,7 +653,9 @@ func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 		able = able.filter(func(u: Unit) -> bool: return good_target(u, a, t))
 		if able.is_empty():
 			return "Not a target for that"
-	if a == "drink" or ab.has("aim") and not a in ["blink", "blink_dark", "shade", "burrow", "defend", "unload", "hatch", "bile", "lock_on", "nova_ball"]:
+	if ab.has("toggle") and able.any(func(u: Unit) -> bool: return not u.buff("cloak")): # first all of them on, then all off
+		able = able.filter(func(u: Unit) -> bool: return not u.buff("cloak"))
+	if a == "drink" or ab.has("aim") and not a in ["blink", "blink_dark", "shade", "burrow", "defend", "unload", "hatch", "bile", "lock_on", "nova_ball", "jump"]:
 		# one at a time, whoever is nearest and has most energy
 		var at: Vector2 = t.pos if t != null else o.get("p", them[0].pos)
 		able.sort_custom(func(x: Unit, y: Unit) -> bool:
@@ -460,9 +663,8 @@ func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 			var fy := y.pos.distance_to(at) + _queued(y, a) * 100.0
 			return fx < fy if fx != fy else x.id < y.id)
 		able = [able[0]]
-	if a == "merge":
-		able = able.slice(0, maxi(1, able.size() / 2))
 	for u in able:
+		u.wake = 0
 		var mine := o.duplicate()
 		var now: bool = not ab.has("aim") and not ab.has("to") and not ab.has("channel") and not ab.has("grow")
 		if now and not add:
@@ -473,8 +675,39 @@ func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 			u.orders = [mine]
 		else:
 			var then: Array = u.orders if ab.has("aim") and not u.orders.is_empty() and u.orders[0].t in ["amove", "gather"] else []
+			stop_cast(u)
 			u.orders = [mine] + then
 			u.path_to = Vector2.INF
+	return ""
+
+
+## Pairs them off, each with the nearest; one alone looks for a mate beside it.
+func _tell_merge(them: Array[Unit], add: bool) -> String:
+	var left := them.filter(can_merge)
+	if left.is_empty():
+		return "Cannot do that now"
+	if left.size() == 1:
+		var one: Unit = left[0]
+		for o in near(one.pos, 8.0, one.team):
+			if o != one and o.owner == one.owner and can_merge(o) and (left.size() == 1 or o.pos.distance_to(one.pos) < left[1].pos.distance_to(one.pos)):
+				left = [one, o]
+		if left.size() == 1:
+			return "Needs two"
+	while left.size() >= 2:
+		var one: Unit = left.pop_front()
+		var mate: Unit = left[0]
+		for o: Unit in left:
+			if o.pos.distance_squared_to(one.pos) < mate.pos.distance_squared_to(one.pos):
+				mate = o
+		left.erase(mate)
+		for pair: Array in [[one, mate], [mate, one]]:
+			var o := {"t": "cast", "a": "merge", "u": pair[1].id}
+			if add:
+				pair[0].orders.append(o)
+			else:
+				stop_cast(pair[0])
+				pair[0].orders = [o]
+				pair[0].path_to = Vector2.INF
 	return ""
 
 

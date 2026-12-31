@@ -1,0 +1,80 @@
+extends Node3D
+## Sun, sky and picture of the 3D board, from a map's look.
+
+const Quality := preload("res://view/quality3d.gd")
+
+var sun := DirectionalLight3D.new()
+var env := Environment.new()
+
+
+func _init(look: Dictionary) -> void:
+	sun.light_color = look.sun
+	sun.light_energy = look.sun_power
+	sun.light_specular = 0.6
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_fade_start = 0.95
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.0
+	sun.shadow_blur = 1.0
+	add_child(sun)
+	sun.look_at_from_position(look.sun_way, Vector3.ZERO)
+	var rim := DirectionalLight3D.new() # from behind, so that edges stand out
+	rim.light_color = look.fill
+	rim.light_energy = look.fill_power
+	rim.light_specular = 0.3
+	add_child(rim)
+	rim.look_at_from_position(Vector3(0.75, 0.5, -0.65), Vector3.ZERO)
+
+	# the sky is never seen: it is the light from above and the bounce from below
+	var paint := ProceduralSkyMaterial.new()
+	paint.sky_top_color = look.sky
+	paint.sky_horizon_color = look.sky.lerp(look.bounce, 0.45)
+	paint.ground_horizon_color = look.sky.lerp(look.bounce, 0.6)
+	paint.ground_bottom_color = look.bounce
+	paint.sun_angle_max = 0.0
+	var sky := Sky.new()
+	sky.sky_material = paint
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
+	env.sky = sky
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = look.void
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = look.ambient_power
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = look.get("exposure", 1.0)
+	env.tonemap_white = 5.0
+	env.ssao_radius = 1.1
+	env.ssao_intensity = 2.6
+	env.ssao_power = 1.4
+	env.ssao_light_affect = 0.12
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.15
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	var w := WorldEnvironment.new()
+	w.environment = env
+	add_child(w)
+
+
+func _enter_tree() -> void:
+	Quality.apply(get_viewport(), env, sun)
+	get_viewport().size_changed.connect(_fit)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_fit)
+
+
+func _fit() -> void:
+	Quality.fit(get_viewport())
+
+
+## Shadows only as far as the camera sees land, so that they are as fine as can be.
+func _process(delta: float) -> void:
+	Quality.follow(get_viewport(), delta)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.get("dist") != null:
+		sun.directional_shadow_max_distance = float(cam.get("dist")) * 1.35 + 8.0

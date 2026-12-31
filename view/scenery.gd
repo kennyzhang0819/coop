@@ -187,7 +187,7 @@ func _small(kinds: Dictionary, rng: RandomNumberGenerator, map: Dictionary) -> v
 func _rails(z: float) -> void:
 	var x0 := -1.0
 	var x1 := _ground.size.x + 1.0
-	var steel := Color("9a9ca6")
+	var steel := Color("85848c")
 	var x := x0
 	while x < x1: # in pieces, so that only what is near is drawn
 		var e := minf(x + REGION / 2.0, x1)
@@ -197,12 +197,12 @@ func _rails(z: float) -> void:
 				var a: float = q[2] / 2.0
 				var c := z + s * 0.72
 				var y: float = q[1] + q[3] / 2.0
-				p.quad(Vector3(x, y, c + a), Vector3(x, y, c - a), Vector3(e, y, c - a), Vector3(e, y, c + a), steel if q[2] < 0.2 else Color("5b4a44"))
+				p.quad(Vector3(x, y, c + a), Vector3(x, y, c - a), Vector3(e, y, c - a), Vector3(e, y, c + a), steel if q[2] < 0.2 else Color("4a3a34"))
 				p.quad(Vector3(x, 0.05, c + a), Vector3(x, y, c + a), Vector3(e, y, c + a), Vector3(e, 0.05, c + a), Color("6a5448"))
 				p.quad(Vector3(x, y, c - a), Vector3(x, 0.05, c - a), Vector3(e, 0.05, c - a), Vector3(e, y, c - a), Color("4a3c38"))
 		var t := x
 		while t < e - 0.01:
-			p.box(Vector3(t + 0.35, 0.0, z), Vector3(0.34, 0.14, 2.35), Color("5a4232").lightened(p.rng.randf() * 0.16), p.rng.randf_range(-0.025, 0.025))
+			p.box(Vector3(t + 0.35, 0.0, z), Vector3(0.34, 0.14, 2.35), Color("4a3527").lightened(p.rng.randf() * 0.16), p.rng.randf_range(-0.025, 0.025))
 			t += 0.7
 		var i := MeshInstance3D.new()
 		i.mesh = p.mesh()

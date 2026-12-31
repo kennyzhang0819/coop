@@ -26,7 +26,20 @@ var path := PackedVector2Array()
 var path_i := 0
 var path_to := Vector2.INF
 var moving := false
+var slot := -1 # its place in the packed arrays of the sim; resources and neutrals have none
+var wake := 0 # tick it thinks again; anything new for it shows within four ticks
+var last := 0 # tick it last thought
+var coast := 0 # steps it still takes without thinking
+var vel := Vector2.ZERO # the way it goes in a tick
+var alarmed := true # a foe may be near, looked up every fourth tick
+var next_look := 0 # tick it looks for a better target
+var wet := true # buffs to be renewed
+var looked := 0 # the picture of what we see that it was last put into
+var spot := -1 # cell it last explored from
 var stuck := 0
+var stuck_t := 0
+var stuck_to := Vector2.INF # where it went then
+var stuck_d := 0.0 # how far it had to go then
 var stuck_at := Vector2.ZERO
 var home := Vector2.ZERO # where it stands when idle
 
@@ -43,6 +56,32 @@ var dies := 0 # tick its time is up, or 0
 var heat := 0 # shots in a row
 var kills := 0
 var level := 0
+
+# what its kind says, copied by _wear
+var armed := false
+var worker := false
+var flies := false # goes over rock
+var stays := false
+var lively := false # something of its own goes on each tick
+var aims := 0 # whom its weapons hit: 1 ground, 2 air, 4 a building
+var pen := 0.0 # how much nearer others count as targets
+var odd := false # never a target
+var tall := false
+var ghost := false
+var w_house := -1
+var bomb := false
+var keeps := false # goes on shooting further than it begins
+var picky := false # its weapon does not reach whom is near
+var heavy := false # does not give way
+var helps := false # heals or charges others, or locks on by itself
+var each_tick := false # a building, or helps
+var mossy := false # moss makes it faster
+var w_ground := -1 # which weapon for whom
+var w_air := -1
+
+# renewed with the buffs
+var pace := 0.0 # cells a second
+var reach := PackedFloat32Array() # of each weapon
 
 # what buffs come to, renewed each tick
 var stunned := false
@@ -78,6 +117,9 @@ var stray := false # a fight led it off its place
 var tag := "" # what a mission calls it
 var barrier_t := 0
 var guard_t := 0
+var auto := {} # what it was told to do by itself, or not
+var healer := 0 # who mends it, one at a time
+var healed := -99
 
 
 func attr(a: String) -> bool:

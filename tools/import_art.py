@@ -46,5 +46,8 @@ json.dump(fx, open(f"{HERE}/fx.json", "w"), separators=(",", ":"), sort_keys=Tru
 for p in glob.glob(f"{SRC}/art/rich/icon_*.png"):
     if "_sheet" not in p:
         shutil.copy(p, f"{HERE}/icons/{os.path.basename(p)[5:]}")
+os.makedirs(f"{HERE}/fonts", exist_ok=True)
+for p in glob.glob(f"{SRC}/art/fonts/barlow-condensed*"):
+    shutil.copy(p, f"{HERE}/fonts/")
 open(f"{HERE}/.gdignore", "w").close()
 print(len(out), "kinds", len(fx), "effects")

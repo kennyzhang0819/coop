@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
+## The HUD is left out unless "hud" is among the arguments; for pictures of it see tools/hud_shot.gd.
 ## Prints what each frame costs. A distance of 0 is the game's own.
 
 func _init() -> void:
@@ -36,10 +37,11 @@ func _init() -> void:
 		if a.begins_with("play="):
 			for i in int(float(a.substr(5)) * 20):
 				board.world.step()
-				if i % 2 == 0:
-					board.units.show_all(board.world, 1.0, false, 0.1)
+				board.fx.take(board.world)
+				board.units.show_all(board.world, 1.0, false, 0.05)
+				board.fx.show_all(board.world, 1.0, false, 0.05)
 	RenderingServer.render_loop_enabled = true
-	board.set_process_unhandled_input(false)
+	board.play.show_all("hud" in args)
 	for a in args:
 		if not ".png:" in a:
 			continue
