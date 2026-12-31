@@ -298,7 +298,7 @@ def hall(name, seed, tris):
         gone = 1.25 - np.hypot(x - 4.9, z - 5.6) + (noise(x, y, z, 1.4, 4) - 0.5) * 0.9
         d = np.minimum(d, np.maximum(np.minimum(np.minimum(top, roof), up), gone))
         return d + step(0.62, 0.78, fbm(x, y, z, 1.1, 200)) * 0.12
-    return carve(name, field, (-6.1, -2.1, -0.15), (6.1, 3.5, 6.5), lambda p, n: stone_colour(p, n, seed, bands, 0.6, 1.4), tris, ("foot", "back"), 0.05)
+    return carve(name, field, (-6.1, -2.1, -0.15), (6.1, 3.5, 6.5), lambda p, n: stone_colour(p, n, seed, bands, 0.6, 1.4), tris, ("foot", "back"), 0.08)
 
 
 def terrace(name, seed, s, h, tris):
@@ -458,14 +458,14 @@ def tusk(name, tris):
 
 
 SETS = {
-    "mesa_walls": (lambda: [wall("twall_plain", 1, 620, kind="fret"), wall("twall_suns", 2, 620, kind="suns"), wall("twall_pier", 3, 760, kind="wedges", form="pier"), wall("twall_niche", 4, 760, kind="signs", form="niche"),
+    "walls": (lambda: [wall("twall_plain", 1, 620, kind="fret"), wall("twall_suns", 2, 620, kind="suns"), wall("twall_pier", 3, 760, kind="wedges", form="pier"), wall("twall_niche", 4, 760, kind="signs", form="niche"),
         wall("twall_broken", 5, 700, kind="fret", form="broken"), wall("twall_bare", 6, 560, form="bare"), wall("twall_short", 7, 300, 1.12, kind="fret"), post("tpost", 8, 460),
         column("column", 1, 4.6, 900), column("column_broken", 2, 2.3, 620, True), drum("drum_a", 3, 1.7, 420), drum("drum_b", 4, 0.9, 320), rubble("rubble_a", 5, 620), rubble("rubble_b", 6, 480, 6, 1.0)]),
-    "mesa_temple": (lambda: [ruin("ruin_a", 1, 4.2, 2.7, 1100), ruin("ruin_b", 2, 3.0, 2.0, 800), ruin("ruin_corner", 3, 3.6, 2.6, 1300, True), obelisk("obelisk", 4, 5.6, 1000),
-        pylon("pylon_a", 5, 1900), pylon("pylon_b", 6, 1900), lintel("lintel", 7, 6.6, 800), hall("hall", 8, 4600), terrace("terrace", 9, 3.0, 1.9, 1900), guardian("guardian", 10, 2600), face("face", 11, 1500)]),
-    "mesa_bones": (lambda: [ribs("ribs", 2600), skull("skull", 1700), spine("spine", 1000), tusk("tusk", 420)]),
+    "temple": (lambda: [ruin("ruin_a", 1, 4.2, 2.7, 1100), ruin("ruin_b", 2, 3.0, 2.0, 800), ruin("ruin_corner", 3, 3.6, 2.6, 1300, True), obelisk("obelisk", 4, 5.6, 1000),
+        pylon("pylon_a", 5, 1900), pylon("pylon_b", 6, 1900), lintel("lintel", 7, 6.6, 800), hall("hall", 8, 5400), terrace("terrace", 9, 3.0, 1.9, 1900), guardian("guardian", 10, 2600), face("face", 11, 1500)]),
+    "bones": (lambda: [ribs("ribs", 2600), skull("skull", 1700), spine("spine", 1000), tusk("tusk", 420)]),
 }
 if __name__ == "__main__":
     for n in sys.argv[1:] or SETS:
         S.begin()
-        S.finish(n, SETS[n](), 1024 if n == "mesa_bones" else 2048, "#e2c9a2" if n != "mesa_bones" else "#e0d2b4")
+        S.finish(n, SETS[n](), 1024 if n == "bones" else 2048, "#e2c9a2" if n != "bones" else "#e0d2b4")

@@ -7,14 +7,12 @@ const FIRES := {"low": 0, "medium": 8, "high": 16} # lights at most; none casts 
 
 var materials: Array[ShaderMaterial] = []
 var light: Light
-var sun: DirectionalLight3D
 var lights := 0
 
 
 func _init(look: Dictionary, map: Dictionary, fires: Array, brink: Array) -> void:
 	light = Light.new(look)
 	add_child(light)
-	sun = light.sun
 	var n := 0
 	for p: Vector3 in fires:
 		if n >= int(FIRES[Light.Quality.level]):
@@ -85,7 +83,7 @@ func _puffs(fires: Array, brink: Array, look: Dictionary) -> void:
 
 
 func _abyss(map: Dictionary) -> void:
-	for q: Array in [[-10.6, 1.0, 1.0], [-6.2, 0.42, 0.0], [-3.2, 0.20, 0.0]].slice(0, 1 if Light.Quality.level == "low" else 3): # height, strength, water
+	for q: Array in [[-7.4, 1.0, 1.0], [-5.0, 0.34, 0.0], [-2.8, 0.20, 0.0]].slice(0, 1 if Light.Quality.level == "low" else 3): # height, strength, water
 		var p := PlaneMesh.new()
 		p.size = Vector2(map.size[0] + 40, 34)
 		var m := MeshInstance3D.new()
@@ -93,7 +91,7 @@ func _abyss(map: Dictionary) -> void:
 		m.position = Vector3(map.size[0] / 2.0, q[0], map.size[1] + 3.0)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var mat := _shader("mesa_haze")
-		mat.set_shader_parameter("waves", Kit.texture("mesa_field"))
+		mat.set_shader_parameter("waves", Kit.texture("mesa/field"))
 		mat.set_shader_parameter("strength", q[1])
 		mat.set_shader_parameter("water", q[2])
 		mat.render_priority = -1 if q[2] > 0.0 else 0

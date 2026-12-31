@@ -1,5 +1,5 @@
-"""What lies on the mesa's ground, laid out as tools/hd_map/decals.py's sheet, in its colours: art3d/hd/decals_mesa.webp, and
-mesa_field.webp, soft tiling clouds for haze. python3.13 tools/hd_mesa/decals.py"""
+"""What lies on the mesa's ground, laid out as tools/hd_map/decals.py's sheet, in its colours: art3d/hd/mesa/decals.webp, and
+field.webp, soft tiling clouds for haze. python3.13 tools/hd_mesa/decals.py"""
 import os
 import sys
 
@@ -74,6 +74,7 @@ ALL = [lambda: crack(3), lambda: crack(5), lambda: D.stain("#4b3224", 0.5), lamb
        lambda: D.sigil(), lambda: mosaic(False), lambda: D.dust("#a88460", 0.75), lambda: D.dust("#8e6a50", 0.6),
        lambda: warm(D.rubble), lambda: D.stain("#7d4433", 0.45), lambda: out(col("#1f1512"), step(1.0, 0.25, rad) * 0.6), lambda: crack(2)]
 if __name__ == "__main__":
+    T.target("mesa")
     a = np.zeros((2048, 2048, 4))
     b = np.full((2048, 2048, 4), 0.5)
     for i, f in enumerate(ALL):
@@ -81,7 +82,7 @@ if __name__ == "__main__":
         q = np.s_[i // 4 * M:(i // 4 + 1) * M, i % 4 * M:(i % 4 + 1) * M]
         a[q], b[q][..., :2] = c, n
     b[..., 3] = 1
-    T.put("decals_mesa", a, 88)
-    T.put("decals_mesa_n", b, 85)
+    T.put("decals", a, 88)
+    T.put("decals_n", b, 85)
     f = noise(1, 24, 1.1)
-    T.put("mesa_field", np.dstack([f, f, f, f]), 85)
+    T.put("field", np.dstack([f, f, f, f]), 85)

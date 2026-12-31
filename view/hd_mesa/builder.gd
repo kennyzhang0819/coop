@@ -11,14 +11,15 @@ const MODULE := 3.0
 const MASONRY: Array[String] = ["twall_plain", "twall_pier", "twall_suns", "twall_plain", "twall_niche", "twall_bare", "twall_suns", "twall_broken"]
 const LEDGES: Array[String] = ["ledge_a", "ledge_b", "ledge_c", "ledge_d", "ledge_e"]
 const CLIFFS := [["cliff_c", 2.3, 3.8], ["cliff_a", 3.0, 3.6], ["cliff_e", 3.2, 4.2], ["cliff_b", 3.6, 3.6], ["cliff_d", 4.3, 3.4], ["cliff_tall_a", 6.0, 4.8], ["cliff_tall_b", 7.2, 4.6]] # height, width
-const SETS := {"cliff": "mesa_cliffs", "chasm": "mesa_cliffs", "ledge": "mesa_ledges", "knuckle": "mesa_ledges", "boulder": "mesa_stones", "slab": "mesa_stones", "hoodoo": "mesa_stones", "arch": "mesa_stones", "butte": "mesa_stones",
-	"twall": "mesa_walls", "tpost": "mesa_walls", "column": "mesa_walls", "drum": "mesa_walls", "rubble": "mesa_walls", "ruin": "mesa_temple", "obelisk": "mesa_temple", "pylon": "mesa_temple", "lintel": "mesa_temple", "hall": "mesa_temple",
-	"terrace": "mesa_temple", "guardian": "mesa_temple", "face": "mesa_temple", "ribs": "mesa_bones", "skull": "mesa_bones", "spine": "mesa_bones", "tusk": "mesa_bones", "banner": "mesa_cloth", "awning": "mesa_cloth", "pennants": "mesa_cloth",
-	"cactus": "mesa_green", "barrel": "mesa_green", "agave": "mesa_green", "shrub": "mesa_green", "grass": "mesa_green", "thorn": "mesa_green"} # by the first word; the rest is mesa_yard
+const SETS := {"cliff": "cliffs", "chasm": "cliffs", "ledge": "ledges", "knuckle": "ledges", "boulder": "stones", "slab": "stones", "hoodoo": "stones", "arch": "stones", "butte": "stones",
+	"twall": "walls", "tpost": "walls", "column": "walls", "drum": "walls", "rubble": "walls", "ruin": "temple", "obelisk": "temple", "pylon": "temple", "lintel": "temple", "hall": "temple",
+	"terrace": "temple", "guardian": "temple", "face": "temple", "ribs": "bones", "skull": "bones", "spine": "bones", "tusk": "bones", "banner": "cloth", "awning": "cloth", "pennants": "cloth",
+	"cactus": "green", "barrel": "green", "agave": "green", "shrub": "green", "grass": "green", "thorn": "green"} # by the first word; the rest is yard
 const LOW := ["grass", "shrub"] # throw no shadow
-const FLAT := ["mesa_green", "mesa_cloth"] # looked at from both sides
+const FLAT := ["mesa/green", "mesa/cloth"] # looked at from both sides
 
-var placed: Array[Dictionary] = [] # {set, piece, at}, for tests
+var placed: Array[Dictionary] = [] # {piece, at}, for tests
+var missing := {} # nothing ever is, but who shows a land asks
 var fires: Array[Vector3] = []
 var decals_: Array = []
 
@@ -35,7 +36,7 @@ func _init(land: Land, seed_: int) -> void:
 
 
 static func set_of(piece: String) -> String:
-	return SETS.get(piece.get_slice("_", 0), "mesa_yard")
+	return "mesa/" + SETS.get(piece.get_slice("_", 0), "yard")
 
 
 func put(piece: String, at: Transform3D) -> void:
@@ -46,7 +47,7 @@ func put(piece: String, at: Transform3D) -> void:
 	if not _put.has(key):
 		_put[key] = []
 	_put[key].append([piece, at])
-	placed.append({"set": s, "piece": piece, "at": at})
+	placed.append({"piece": s + "/" + piece, "at": at})
 
 
 ## key -> mesh, without materials.
@@ -55,7 +56,7 @@ func meshes() -> Dictionary:
 	for key: String in _put:
 		var one := SurfaceTool.new()
 		for q: Array in _put[key]:
-			one.append_from(Kit.mesh(key.get_slice("|", 0), q[0]), 0, q[1])
+			one.append_from(Kit.mesh(key.get_slice("|", 0) + "/" + q[0]), 0, q[1])
 		out[key] = Lod.bare(one.commit())
 	return out
 
@@ -63,13 +64,13 @@ func meshes() -> Dictionary:
 ## The outermost points of a piece at several heights: enough to say where it reaches.
 func shape(piece: String) -> PackedVector3Array:
 	if not _shapes.has(piece):
-		var v: PackedVector3Array = Kit.mesh(set_of(piece), piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var v: PackedVector3Array = Kit.mesh(set_of(piece) + "/" + piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var low := 1e9
 		for q in v:
 			low = minf(low, q.y)
 		var far := {}
 		for q in v:
-			if q.y < low + (0.12 if set_of(piece) == "mesa_green" else 0.45):
+			if q.y < low + (0.12 if set_of(piece) == "mesa/green" else 0.45):
 				continue
 			for a in 20:
 				var way := Vector2.from_angle(a * TAU / 20.0)
@@ -191,7 +192,12 @@ func _modules(run: PackedVector2Array, high: PackedFloat32Array) -> void:
 		var step := l / many
 		for i in many:
 			var s := (i + 0.5) * step
-			var c := a + t * s + out * 0.08
+			var c := a + t * s + out * (0.08 if made else 0.2)
+			if not made and lerpf(ya, yb, s / l) < 0.8: # too low for a ledge
+				for j in 2:
+					var lie := _spin(_rng.randf_range(0.45, 0.8), 0.1)
+					_try(["boulder_a", "boulder_c", "slab_a", "slab_b"][_rng.randi() % 4], a + t * (s + (j - 0.5) * step * 0.5) + out * 0.35, -0.06, lie, 0.04)
+				continue
 			var slope := (yb - ya) / l * t.dot(Vector2(out.y, -out.x))
 			var piece := ""
 			var wide := step / MODULE
@@ -202,7 +208,7 @@ func _modules(run: PackedVector2Array, high: PackedFloat32Array) -> void:
 				piece = (MASONRY if made else LEDGES)[turn % (MASONRY if made else LEDGES).size()]
 				turn += 1
 			var at := Transform3D(basis_of(out, slope, wide), Vector3(c.x, lerpf(ya, yb, s / l), c.y))
-			for back in 6:
+			for back in 7:
 				if not _over(piece, at):
 					break
 				at.origin -= Vector3(out.x, 0, out.y) * 0.12
@@ -244,6 +250,12 @@ func _brink(l: Dictionary) -> void:
 			continue
 		var out := -way.normalized()
 		put("chasm_" + "abc"[_rng.randi() % 3], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.12, 0.12))), Vector3(p.x - out.x * 0.15, 0.02, p.y - out.y * 0.15)))
+		var lip := Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))), Vector3(p.x + out.x * 0.15, 0.03, p.y + out.y * 0.15))
+		for back in 4:
+			if not _over("ledge_a", lip):
+				put(LEDGES[_rng.randi() % LEDGES.size()], lip)
+				break
+			lip.origin += Vector3(out.x, 0, out.y) * 0.1
 		next = gone + 2.9
 
 
@@ -263,7 +275,7 @@ func cliffs() -> void:
 
 func _cliff(p: Vector2, tier: int) -> float:
 	var g := _land.ground
-	if not Rect2(-13, -13, g.size.x + 26, g.size.y + 26).has_point(p) or _in("free", p):
+	if not Rect2(-13, -13, g.size.x + 26, g.size.y + 26).has_point(p):
 		return 1.0
 	var e := 1.0
 	var way := Vector2(g.sample(_land.into, p + Vector2(e, 0)) - g.sample(_land.into, p - Vector2(e, 0)), g.sample(_land.into, p + Vector2(0, e)) - g.sample(_land.into, p - Vector2(0, e)))
@@ -392,7 +404,7 @@ func _on_foot(p: Vector2, c: int) -> void:
 	var roll := _rng.randf()
 	var lush := g._noise.get_noise_2d(p.x * 1.1 + 70.0, p.y * 1.1) + (0.22 if near < 3 else 0.0)
 	var turn := _rng.randf() * TAU
-	if lush > 0.24 and roll < 0.45 and not _in("bare", p):
+	if lush > 0.30 and roll < 0.40 and not _in("bare", p):
 		for k in 1 + _rng.randi() % 3:
 			var q := p + Vector2(_rng.randf_range(-0.6, 0.6), _rng.randf_range(-0.6, 0.6))
 			if g.cell(floori(q.x), floori(q.y)) == c:
@@ -412,6 +424,7 @@ func _on_foot(p: Vector2, c: int) -> void:
 
 func listed(all: Array) -> void:
 	for q: Dictionary in all:
+		var piece: String = q.piece.get_file()
 		var p := Vector2(q.at[0], q.at[1])
 		var y: float = q.at[2] if q.at.size() > 2 else _land.top_at(p)
 		y += q.get("up", 0.0)
@@ -419,12 +432,12 @@ func listed(all: Array) -> void:
 		var b := Basis.from_euler(Vector3(deg_to_rad(tip[0]), deg_to_rad(q.get("turn", 0.0)), deg_to_rad(tip[1])))
 		var s: Variant = q.get("size", 1.0)
 		var at := Transform3D(b.scaled_local(Vector3(s[0], s[1], s[2]) if s is Array else Vector3.ONE * float(s)), Vector3(p.x, y, p.y))
-		if q.piece == "fire":
+		if piece == "fire":
 			fire(at.origin, q.get("size", 1.0))
 			continue
-		put(q.piece, at)
+		put(piece, at)
 		if y > -1.0:
-			for v in shape(q.piece):
+			for v in shape(piece):
 				var w := at * (v * 0.8)
 				_taken[Vector2i(floori(w.x), floori(w.z))] = true
 

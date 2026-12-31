@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "hd_map"))
 import kit
 from kit import Nodes, lin
 
+kit.target("mesa")
 QUICK = kit.QUICK
 STEP = 0.05 if QUICK else 0.028
 _G = np.random.default_rng(7).random((64, 64, 64)).astype(np.float32)
@@ -164,7 +165,7 @@ def carve(name, field, low, high, colour, tris, cut=(), step_=None):
         k = np.minimum(at.astype(int), d.shape[i] - 2)
         t = (at - k).astype(np.float32).reshape([-1 if j == i else 1 for j in range(3)])
         d = np.take(d, k, i) * (1 - t) + np.take(d, k + 1, i) * t
-    near = np.nonzero(np.abs(d) < s * 7 + 0.06)
+    near = np.nonzero(np.abs(d) < s * 10 + 0.15)  # wide enough for what is thinner than a rough step
     d[near] = field(*(a[i] for a, i in zip(ax, near)))
     v, f, _, _ = measure.marching_cubes(d, 0.0, spacing=(s, s, s))
     v = v + np.array(low)

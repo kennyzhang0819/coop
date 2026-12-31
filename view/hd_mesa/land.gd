@@ -23,6 +23,13 @@ func _init(g: Ground, l: Dictionary) -> void:
 	_broad.seed = int(l.seed) + 31
 	_broad.frequency = 0.05
 	_broad.fractal_octaves = 3
+	for q: Array in l.get("flats", []): # what is built on lies at one height: 0 or 2
+		for y in range(int((q[1] + Ground.PAD) * 2), int((q[3] + Ground.PAD) * 2) + 1):
+			for x in range(int((q[0] + Ground.PAD) * 2), int((q[2] + Ground.PAD) * 2) + 1):
+				var i := x + y * g.w
+				if q.size() > 4 and g.open[i] > 0.6:
+					_f[Ground.UPPER][i] = 0.9 if q[4] > 0 else -0.9
+					g.field[Ground.UPPER][i] = _f[Ground.UPPER][i]
 
 
 ## Meshes a region, without materials, and all that is traced and weighed.
@@ -49,7 +56,7 @@ func work() -> Dictionary:
 		for i in at.size():
 			at[i] = _depth(i, t)
 		_trace(at, t)
-	return {"meshes": meshes, "lines": lines, "into": into, "heap": heap, "cap": cap, "weights": weights}
+	return {"meshes": meshes, "lines": lines, "into": into, "heap": heap, "cap": cap, "weights": weights, "tris": tris}
 
 
 func take(kept: Dictionary) -> void:
@@ -57,6 +64,7 @@ func take(kept: Dictionary) -> void:
 	into = kept.into
 	heap = kept.heap
 	cap = kept.cap
+	tris = kept.tris
 	weights.assign(kept.weights)
 
 
@@ -101,6 +109,14 @@ func _heap() -> void:
 			into[i] = minf(into[i], (g.rim[i] - 1.5) * 1.6)
 		for q: Array in flats:
 			into[i] = minf(into[i], maxf(maxf(q[0] - p.x, p.x - q[2]), maxf(q[1] - p.y, p.y - q[3])))
+	var wide := into.duplicate() # how deep the rock is somewhere near: a narrow strip of it stays low
+	for turn in 2:
+		for i in range(1, n - 1):
+			var j := i if turn == 0 else n - 1 - i
+			var o := -1 if turn == 0 else 1
+			var up := j + o * g.w
+			if up > 0 and up < n - 1:
+				wide[j] = maxf(wide[j], maxf(wide[j + o], maxf(wide[up], maxf(wide[up + 1], wide[up - 1]))) - 0.14)
 	for i in n:
 		var p := g.place(i)
 		if g.open[i] <= 0.0:
@@ -109,6 +125,7 @@ func _heap() -> void:
 		var base := Ground.HIGH * smoothstep(-0.8, 0.8, g.field[Ground.UPPER][i])
 		var h := base
 		var tall := 1.0 + 0.45 * _broad.get_noise_2d(p.x * 0.7 + 300.0, p.y * 0.7)
+		tall *= smoothstep(0.3, 2.3, wide[i])
 		for t in 3:
 			h += RISES[t] * tall * smoothstep(-0.15, 1.1, _depth(i, t))
 		var d := into[i]
@@ -169,6 +186,8 @@ func _cloth(cx: int, cy: int) -> ArrayMesh:
 		return null
 	for key: Vector2i in _walls: # a plain sheet under the edge of high ground, behind the pieces that stand there
 		var a: Array = _walls[key]
+		for i in a[Mesh.ARRAY_VERTEX].size():
+			a[Mesh.ARRAY_VERTEX][i] -= a[Mesh.ARRAY_NORMAL][i] * 0.3
 		var c := PackedColorArray()
 		c.resize(a[Mesh.ARRAY_VERTEX].size())
 		c.fill(Color(0, 1, 0))
@@ -249,7 +268,11 @@ func _weigh() -> void:
 		if g.open[i] <= 0.0 and g.walk[i] > 0.02 and g.walk[i] < Ground.HIGH - 0.02:
 			var made := steps.any(func(q: Array) -> bool: return p.x > q[0] and p.y > q[1] and p.x < q[2] and p.y < q[3])
 			stair = float(made)
-			w["court" if made else "rock"] = 1.0
+			if made:
+				w.court = 1.0
+			else:
+				w.rock = 0.55 + 0.5 * v
+				w.gravel = maxf(w.gravel, 0.45 + 0.6 * u)
 		var shade := clampf((smooth[i] - heap[i]) * 0.42, 0.0, 1.0) if g.rim[i] > 0.0 else 0.0
 		var put := [w.ripple, w.clay, w.gravel, w.rock, w.court, w.bed, w.red, shade, ways[i], scorch, stair, 0.0]
 		for k in 12:

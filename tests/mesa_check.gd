@@ -3,7 +3,8 @@ extends SceneTree
 ## The mesa in the detailed style builds from its cells; nothing large stands on a cell one walks on, or on another thing's
 ## place in the list; what is listed hides little of the ground behind it; and it keeps to its budget.
 
-const Mesa := preload("res://view/hd_mesa/mesa.gd")
+const Dresser := preload("res://view/hd/dresser.gd")
+const Looks := preload("res://view/looks3d.gd")
 const LOW := 0.35 # metres over the ground: what is lower one walks over
 var bad := 0
 
@@ -16,25 +17,27 @@ func ok(yes: bool, what: String) -> void:
 func _init() -> void:
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/mesa.json"))
 	var t0 := Time.get_ticks_msec()
-	var m: Node3D = Mesa.make(map)
-	root.add_child(m)
+	var look: Dictionary = Looks.ALL.mesa.duplicate()
+	look["sunk"] = Looks.sunk(look, map)
+	var m: RefCounted = Dresser.of(map, "mesa", look)
+	root.add_child(m.node)
 	await process_frame
 	var g: RefCounted = m.ground
-	ok(m.placed.size() > 2000, "it builds: %d pieces in %d ms" % [m.placed.size(), Time.get_ticks_msec() - t0])
+	ok(m.builder.placed.size() > 2000, "it builds: %d pieces in %d ms" % [m.builder.placed.size(), Time.get_ticks_msec() - t0])
 
 	var over := {}
 	var hides := {}
 	var shapes := {} # each point once, and how far out they reach
 	var reach := {}
 	var listed: int = m.look.listed.size() + 40
-	for n in m.placed.size():
-		var p: Dictionary = m.placed[n]
-		if p.piece.get_slice("_", 0) in ["grass"]:
+	for n in m.builder.placed.size():
+		var p: Dictionary = m.builder.placed[n]
+		if p.piece.get_file() == "grass":
 			continue
 		if not shapes.has(p.piece):
 			var once := {}
 			reach[p.piece] = 0.0
-			for v: Vector3 in m.Kit.mesh(p.set, p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			for v: Vector3 in m.Kit.mesh(p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				once[v.snapped(Vector3.ONE * 0.04)] = true
 				reach[p.piece] = maxf(reach[p.piece], Vector2(v.x, v.z).length())
 			shapes[p.piece] = PackedVector3Array(once.keys())
@@ -69,7 +72,7 @@ func _init() -> void:
 
 	var tris := {}
 	var draws := {}
-	for i: GeometryInstance3D in m.find_children("*", "GeometryInstance3D", true, false):
+	for i: GeometryInstance3D in m.node.find_children("*", "GeometryInstance3D", true, false):
 		var at: Vector3 = i.get_aabb().get_center()
 		var n := 0
 		if i is MeshInstance3D and i.mesh is ArrayMesh:

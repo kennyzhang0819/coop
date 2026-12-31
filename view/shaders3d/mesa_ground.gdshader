@@ -39,7 +39,7 @@ void fragment() {
 	uv[3] = p / TILE * 1.1 + 0.3;
 	uv[4] = p / TILE * 0.62 + 0.4;
 	uv[5] = p / TILE;
-	uv[6] = p / TILE * 0.9;
+	uv[6] = (p + 0.22 * p.yx * vec2(1.0, -1.0)) / TILE * 0.68;
 	uv[7] = (p.yx + 0.35 * p * vec2(1.0, -1.0)) / TILE;
 	vec3 s = abs(way);
 	if (kind.y > 0.5 && s.y < 0.6) { // steep rock is painted from the side
@@ -51,7 +51,7 @@ void fragment() {
 		float k = floor(rise);
 		uv[5] += vec2(fract(sin(k * 12.9) * 437.5), fract(sin(k * 78.2) * 137.5));
 	}
-	float w[8] = {0.50 + c.r * 0.30, a.r * (1.0 - c.r * 0.6), a.g, a.b * (1.0 - c.r * 0.6), a.a, b.r, b.g, b.b * (1.0 - c.r * 0.3)};
+	float w[8] = {0.50 + c.r * 0.30, a.r * (1.0 - c.r * 0.6), a.g, a.b * (1.0 - c.r * 0.6), a.a, b.r, b.g * (0.62 + 0.75 * fray), b.b * (1.0 - c.r * 0.3)};
 	float high = 0.0;
 	vec4 col[8];
 	float r[8];

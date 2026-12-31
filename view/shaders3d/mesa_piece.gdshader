@@ -18,7 +18,7 @@ void fragment() {
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	float lies;
 	vec3 a = sanded(c.rgb * tint, up, 1.0 - c.a, at, over, lies);
-	float sunk = smoothstep(-1.5, -10.5, at.y);
+	float sunk = smoothstep(-1.5, -8.0, at.y);
 	a = mix(a, haze * 0.5, sunk * 0.9);
 	ALBEDO = fogged(a, at.xz);
 	EMISSION = fogged(c.rgb * c.a * 2.6 + haze * sunk * 0.45, at.xz);

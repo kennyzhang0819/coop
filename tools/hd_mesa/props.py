@@ -1,5 +1,5 @@
 """What people brought and what grows: python3.13 tools/hd_mesa/props.py [set ...]. Modelled with tools/hd_map/kit.py, in
-materials and with a paint of its own. In mesa_cloth red of a point is how freely it moves in the wind."""
+materials and with a paint of its own. In cloth, red of a point is how freely it moves in the wind."""
 import math
 import os
 import random
@@ -10,6 +10,7 @@ import kit
 from kit import Nodes, Piece, bake, lin
 from mathutils import Matrix, Vector
 
+kit.target("mesa")
 C, S, R = math.cos, math.sin, math.radians
 # as in kit: colour, other tone, metal, roughness, worn edge, how worn, how much patina, how dirty, glow
 kit.MATERIALS.update({
@@ -31,7 +32,7 @@ kit.MATERIALS.update({
     "sage": ("#7a7a5c", "#5d6048", 0.0, 0.9, "#a09d78", 0.6, 0.0, 0.7, 0),
     "bloom": ("#a5583f", "#8a4634", 0.0, 0.8, "#cc8a62", 0.5, 0.0, 0.5, 0),
     "coal": ("#ff8a3a", "#e8581e", 0.0, 0.6, "#ffd08a", 0.4, 0.0, 0.0, 1),
-    "gas": ("#7fdc9c", "#4fae78", 0.0, 0.5, "#d4ffe0", 0.4, 0.0, 0.0, 1),
+    "gas": ("#4f9f72", "#2f7552", 0.0, 0.5, "#8fd8a8", 0.4, 0.0, 0.0, 1),
 })
 kit.NAMES[:] = list(kit.MATERIALS)
 
@@ -527,10 +528,12 @@ def pennants():
 
 
 SETS = {
-    "mesa_yard": lambda: [bell(), yoke(), gate(), brazier(), cart(), wheel(), jars(), chests(), scaffold(), bridge(), bridge_arch(), collar(), dead_tree()],
-    "mesa_green": lambda: [cactus(), barrel(), agave(), shrub("shrub_a", 1, "sage"), shrub("shrub_b", 2, "straw", 20, 0.5), shrub("grass", 3, "straw", 12, 0.42), thorn()],
-    "mesa_cloth": lambda: [banner("banner_a", "red_cloth", "ochre_cloth", 0.35), banner("banner_b", "ochre_cloth", "indigo", 0.6), awning("awning_a", "white_cloth", ((5, 3), (5, 4), (2, 1))), awning("awning_b", "ochre_cloth", ((1, 4), (2, 4), (1, 5), (6, 2))), pennants()],
+    "yard": lambda: [bell(), yoke(), gate(), brazier(), cart(), wheel(), jars(), chests(), scaffold(), bridge(), bridge_arch(), collar(), dead_tree()],
+    "green": lambda: [cactus(), barrel(), agave(), shrub("shrub_a", 1, "sage"), shrub("shrub_b", 2, "straw", 20, 0.5), shrub("grass", 3, "straw", 12, 0.42), thorn()],
+    "cloth": lambda: [banner("banner_a", "red_cloth", "ochre_cloth", 0.35), banner("banner_b", "ochre_cloth", "indigo", 0.6), awning("awning_a", "white_cloth", ((5, 3), (5, 4), (2, 1))), awning("awning_b", "ochre_cloth", ((1, 4), (2, 4), (1, 5), (6, 2))), pennants()],
 }
 if __name__ == "__main__":
     for n in sys.argv[1:] or SETS:
-        bake(n, SETS[n](), 2048 if n == "mesa_yard" else 1024, 8, 38 if n != "mesa_cloth" else 60)
+        for m in ("red_cloth", "ochre_cloth", "white_cloth", "indigo"):  # only there does it say what moves
+            kit.MATERIALS[m] = kit.MATERIALS[m][:8] + (0.5 if n == "cloth" else 0,)
+        bake(n, SETS[n](), 2048 if n == "yard" else 1024, 8, 38 if n != "cloth" else 60)

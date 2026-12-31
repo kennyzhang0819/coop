@@ -22,7 +22,7 @@ def cliff(name, seed, w, h, tris, deep=2.9, lean=0.06, zero=0.0, foot=-0.35, ste
         face = face + (fbm(x + seed * 9, 0 * y, z * 0.12, 0.55, 70 + seed) - 0.5) * 1.1
         face = face + 0.75 * (np.abs(x) / (w / 2 + 0.25)) ** 6 + under * step(0.75, 0.1, z - foot * 0.2)
         d = face - y
-        top = z - h - (fbm(x + seed, y, 0, 0.9, 80 + seed) - 0.5) * 0.35 + 0.34 * np.maximum(y - 0.7, 0)
+        top = z - h - (fbm(x + seed, y, 0, 0.9, 80 + seed) - 0.5) * 0.35 + 0.55 * np.maximum(y - 1.0, 0) + 0.9 * step(0.62, 1.05, np.abs(x) / (w / 2)) * step(0.4, 1.3, y)
         return smax(d * 0.9 - jut(x, y, z + zero, seed), top, 0.10) + 0 * box(x, y, z, 0, 0, 0, 1, 1, 1)
 
     def colour(p, n):
@@ -30,18 +30,21 @@ def cliff(name, seed, w, h, tris, deep=2.9, lean=0.06, zero=0.0, foot=-0.35, ste
     return carve(name, field, (-w / 2 - 0.3, -1.0, foot), (w / 2 + 0.3, deep, h + 0.5), colour, tris, ("back", "foot"), fine)
 
 
+CAP = next(b[1] for b in S.BEDS if b[2] > 0.7 and b[1] - b[0] > 1.1 and b[1] > 2)  # the top of a massive bed
+
+
 def ledge(name, seed, tris, w=3.7, broken=0.0):
     """The edge of high ground: a hard cap over a worn foot. Its top is level with the ground behind it."""
     def field(x, y, z):
         run = (noise(x + seed * 5, 0 * y, 0 * z, 0.8, 90 + seed) - 0.5) * 0.24
         cap = step(-0.72, -0.55, z)  # overhangs what is below
-        face = 0.02 + run - 0.20 * cap + 0.22 * step(-0.5, -1.2, z) * step(-2.1, -1.4, z) - 0.10 * step(-1.7, -2.05, z)
+        face = 0.02 + run - 0.14 * cap + 0.10 * step(-0.5, -1.2, z) * step(-2.1, -1.4, z) - 0.10 * step(-1.7, -2.05, z)
         if broken:
             face = face + broken * step(0.55, 0.75, noise(x + seed, 0 * y, z * 0.8, 1.1, 95 + seed)) * step(-0.1, -0.5, -np.abs(z + 0.3))
-        d = (face - y) * 0.95 - jut(x, y, z + 2.0, seed, 0.62)
+        d = (face - y) * 0.95 - jut(x, y, z * 0.8 + CAP - 0.06, seed, 0.7)
         t = z + 0.03 - (fbm(x, y, 0, 1.6, 97 + seed) - 0.5) * 0.10
         return smax(d, t, 0.07)
-    return carve(name, field, (-w / 2, -0.75, -2.35), (w / 2, 0.75, 0.25), lambda p, n: bed_colour(p + np.array([0, 0, 2.0]), n, seed), tris, ("back", "foot"))
+    return carve(name, field, (-w / 2, -0.75, -2.35), (w / 2, 0.75, 0.25), lambda p, n: bed_colour(p + np.array([0, 0, CAP - 0.06]), n, seed), tris, ("back", "foot"))
 
 
 def loose(name, seed, size, tris, flat=0.7, parts=1):
@@ -63,11 +66,12 @@ def loose(name, seed, size, tris, flat=0.7, parts=1):
             d = np.full(x.shape, -9.0, np.float32)
             for m, e in zip(n, l):
                 d = smax(d, q[0] * m[0] + q[1] * m[1] + q[2] * m[2] - e, 0.05)
+            d = smax(d, np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) - l.max() * 1.32, 0.05)
             out = d if out is None else smin(out, d, 0.03)
         zz = z + x * tilt[0] + y * tilt[1] + seed
-        return out * 0.8 - jut(x + seed * 2, y, zz % 6, seed, 0.30)
+        return out * 0.8 - jut(x + seed * 2, y, zz % 6, seed, 0.15)
     e = size * 1.25
-    return carve(name, field, (-e, -e, -0.25 * size), (e, e, size * max(1.1, flat * 1.15)), lambda p, n: bed_colour(np.c_[p[:, 0], p[:, 1], (p[:, 2] + p[:, 0] * tilt[0] + p[:, 1] * tilt[1] + seed) % 6], n, seed), tris, ("foot",), 0.022)
+    return carve(name, field, (-e, -e, -0.25 * size), (e, e, size * max(1.1, flat * 1.35)), lambda p, n: bed_colour(np.c_[p[:, 0], p[:, 1], (p[:, 2] + p[:, 0] * tilt[0] + p[:, 1] * tilt[1] + seed) % 6], n, seed), tris, ("foot",), 0.022)
 
 
 def hoodoo(name, seed, h, r0, tris, hat=1.0):
@@ -121,13 +125,13 @@ def _hung(pair, h):
 
 
 SETS = {
-    "mesa_cliffs": lambda: [
+    "cliffs": lambda: [
         cliff("cliff_a", 1, 3.6, 3.0, 640), cliff("cliff_b", 2, 3.6, 3.6, 700), cliff("cliff_c", 3, 3.8, 2.3, 560), cliff("cliff_d", 4, 3.4, 4.3, 780), cliff("cliff_e", 5, 4.2, 3.2, 700),
         cliff("cliff_tall_a", 6, 4.8, 6.0, 1150, 3.3), cliff("cliff_tall_b", 7, 4.6, 7.2, 1250, 3.3),
         chasm("chasm_a", 8, 950), chasm("chasm_b", 9, 950), chasm("chasm_c", 10, 950)],
-    "mesa_ledges": lambda: [ledge("ledge_a", 1, 700), ledge("ledge_b", 2, 700), ledge("ledge_c", 3, 700, broken=0.3), ledge("ledge_d", 4, 700), ledge("ledge_e", 5, 700, broken=0.35), ledge("ledge_short", 6, 360, 1.7),
+    "ledges": lambda: [ledge("ledge_a", 1, 700), ledge("ledge_b", 2, 700), ledge("ledge_c", 3, 700, broken=0.3), ledge("ledge_d", 4, 700), ledge("ledge_e", 5, 700, broken=0.35), ledge("ledge_short", 6, 360, 1.7),
         loose("knuckle_a", 31, 1.0, 420, 1.5), loose("knuckle_b", 32, 1.0, 420, 1.35, 2)],
-    "mesa_stones": lambda: [
+    "stones": lambda: [
         loose("boulder_a", 11, 1.0, 252, 0.75), loose("boulder_b", 12, 1.0, 276, 0.9, 2), loose("boulder_c", 13, 1.0, 228, 0.55), loose("boulder_d", 14, 1.0, 288, 0.7, 3), loose("slab_a", 15, 1.2, 300, 0.46), loose("slab_b", 16, 1.2, 340, 0.5, 2),
         hoodoo("hoodoo_a", 1, 4.6, 0.62, 1000), hoodoo("hoodoo_b", 2, 3.4, 0.52, 850), hoodoo("hoodoo_c", 3, 5.8, 0.8, 1200, 0.8),
         arch("arch_a", 4, 5.0, 3.9, 0.62, 1900), arch("arch_b", 5, 7.6, 5.4, 0.85, 2400), butte("butte_a", 6, 3.2, 2.6, 5.4, 2200), butte("butte_b", 7, 2.3, 2.6, 4.0, 1700)],

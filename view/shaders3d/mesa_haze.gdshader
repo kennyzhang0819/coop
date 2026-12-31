@@ -22,12 +22,12 @@ void fragment() {
 	vec3 c = mix(far_col, near_col, m);
 	float k = strength * mix(0.45, 1.0, m);
 	if (water > 0.5) {
-		float mid = land.y + 3.5 + sin(p.x * 0.09) * 2.6 + sin(p.x * 0.23 + 1.0) * 1.1;
+		float mid = land.y - 8.6 + 3.6 * smoothstep(66.0, 80.0, p.x) * smoothstep(114.0, 98.0, p.x) + sin(p.x * 0.23 + 1.0) * 0.7;
 		float d = abs(p.y - mid) + (a - 0.5) * 1.2;
-		float w = smoothstep(1.35, 1.05, d);
-		float glint = smoothstep(0.62, 0.8, texture(waves, vec2(p.x / 5.0 - TIME * 0.10, p.y / 1.8)).a);
-		c = mix(c * 0.8, vec3(0.16, 0.24, 0.27) + vec3(0.75, 0.55, 0.36) * glint * 0.6, w);
-		c = mix(c, c * 0.6, smoothstep(2.4, 1.4, d) * (1.0 - w));
+		float w = smoothstep(1.0, 0.75, d);
+		float glint = smoothstep(0.55, 0.95, texture(waves, vec2(p.x / 17.0 - TIME * 0.05, p.y / 2.6)).a);
+		c = mix(c * 0.8, vec3(0.055, 0.085, 0.092) + vec3(0.42, 0.29, 0.18) * glint * glint, w);
+		c = mix(c, c * 0.6, smoothstep(2.0, 1.0, d) * (1.0 - w));
 		k = 1.0;
 	}
 	ALBEDO = fogged(c, vec2(p.x, min(p.y, land.y - 0.5)));

@@ -1,4 +1,4 @@
-"""Paints the mesa's ground: eight tiles of 9 m as art3d/hd/ground_mesa_<name>.webp and ..._n.webp, laid out as those of
+"""Paints the mesa's ground: eight tiles of 9 m as art3d/hd/mesa/ground_<name>.webp and ..._n.webp, laid out as those of
 tools/hd_map/textures.py, whose brushes it uses. python3.13 tools/hd_mesa/textures.py [name ...]
 Broad and calm: nothing below 5 cm in colour, or it crawls under units (docs/art-units.md)."""
 import os
@@ -10,12 +10,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import textures as T
 from textures import Tile, blur, col, mix, step
 
+T.target("mesa")
 T.METRES = 9.0
 N = T.N
 
 
 def save(name, c, h, rough, depth=1.0, paint=1.0):
-    T.save("mesa_" + name, c, h, rough, depth, paint)
+    T.save(name, c, h, rough, depth, paint)
 
 
 def shift(c, t, cool="#5f5a5e", warm="#a5714a", k=0.25):
@@ -95,11 +96,11 @@ def rock():  # bared sandstone: beds cut at a slant, so they run as contours
     tones = t.r.random(64)[i.astype(int) % 64]
     _, ce, _ = t.cells(36, 0.10, 0.2)
     crack = 1 - step(0.0, 0.035, ce)
-    h = (i + step(0, 0.22, u)) * 0.035 + fine * 0.010 - crack * 0.05
+    h = (i + step(0, 0.22, u)) * 0.035 + fine * 0.010 - crack * 0.028
     c = mix(col("#805b48"), col("#99765b"), tones)
     c = mix(c, col("#6c4438"), (tones * 5 % 1 > 0.75) * 0.5)
     c = mix(c, col("#5a392d"), (1 - lip) * 0.28)
-    c = mix(c, col("#4a2f27"), crack * 0.45)
+    c = mix(c, col("#5a3d31"), crack * 0.40)
     c = c * (0.93 + 0.14 * fine)[..., None]
     save("rock", c, h, 0.90 + 0.05 * fine, 1.0, 0.85)
 

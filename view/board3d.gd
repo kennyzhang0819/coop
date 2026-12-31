@@ -147,7 +147,7 @@ func lay(name: String, look: Dictionary) -> void:
 ## The land of view/hd/, which brings its own light, water and mist.
 func _open_hd(name: String, look: Dictionary) -> void:
 	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
-	dresser = Dresser.new(world.map, name, look, wait.say)
+	dresser = Dresser.of(world.map, name, look, wait.say)
 	ground = dresser.ground
 	land.add_child(dresser.node)
 	wait.say("Units", 0.9)

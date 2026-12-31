@@ -16,9 +16,9 @@ var look := {}
 var theme := {}
 var ground: Ground
 var solid: Ground # without what bridges
-var land: Land
-var builder: Builder
-var air: Air
+var land: RefCounted # these three are a Land, a Builder and an Air, or what a map's own dresser has in their place
+var builder: RefCounted
+var air: Node3D
 var materials: Array[ShaderMaterial] = []
 var took := {} # ms a step
 
@@ -29,6 +29,11 @@ var _say := Callable()
 
 static func has(name: String) -> bool:
 	return FileAccess.file_exists(DIR + name + ".json")
+
+
+## The dresser of a map: this one, or the script its plan names as `dresser`, which extends this.
+static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
+	return load(read(DIR + name + ".json").get("dresser", "res://view/hd/dresser.gd")).new(m, name, old, say)
 
 
 static func read(path: String) -> Dictionary:

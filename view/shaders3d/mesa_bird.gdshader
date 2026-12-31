@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled;
 
 // a large bird on its circle: a few strokes, then a long glide. INSTANCE_CUSTOM: its turn, the circle's radius
 varying vec3 at;
+varying float tip;
 
 void vertex() {
 	float k = INSTANCE_CUSTOM.x, r = INSTANCE_CUSTOM.y;
@@ -18,10 +19,11 @@ void vertex() {
 	v.xz = t * vec2(v.x, v.z) * 1.15;
 	v += vec3(cos(a) * r, sin(TIME * 0.3 + k * 11.0) * 0.8, sin(a) * r * 0.8);
 	VERTEX = v;
+	tip = out_;
 	at = (MODEL_MATRIX * vec4(v, 1.0)).xyz;
 }
 
 void fragment() {
-	ALBEDO = fogged(vec3(0.10, 0.075, 0.07), at.xz);
+	ALBEDO = fogged(mix(vec3(0.035, 0.024, 0.022), vec3(0.075, 0.055, 0.045), smoothstep(0.35, 0.8, tip)), at.xz);
 	ROUGHNESS = 1.0;
 }

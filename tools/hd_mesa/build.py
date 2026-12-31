@@ -1,4 +1,4 @@
-"""Builds all the mesa's look is made of: python3.13 tools/hd_mesa/build.py [ground decals mesa_cliffs ...], two at a time.
+"""Builds all the mesa's look is made of: python3.13 tools/hd_mesa/build.py [ground decals cliffs ...], two at a time.
 QUICK=1 bakes at half the size, for trying things out. Needs bpy numpy scipy pillow scikit-image. See docs/art-maps.md, The mesa."""
 import os
 import subprocess
@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEPS = {"ground": ["textures.py"], "decals": ["decals.py"]}
-STEPS.update({s: ["rocks.py", s] for s in ("mesa_cliffs", "mesa_ledges", "mesa_stones")})
-STEPS.update({s: ["temple.py", s] for s in ("mesa_walls", "mesa_temple", "mesa_bones")})
-STEPS.update({s: ["props.py", s] for s in ("mesa_yard", "mesa_cloth", "mesa_green")})
+STEPS.update({s: ["rocks.py", s] for s in ("cliffs", "ledges", "stones")})
+STEPS.update({s: ["temple.py", s] for s in ("walls", "temple", "bones")})
+STEPS.update({s: ["props.py", s] for s in ("yard", "cloth", "green")})
 
 
 def run(s):

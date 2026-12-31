@@ -25,9 +25,9 @@ var map := {}
 var look := {}
 var ground: Ground
 var dress: Dresser
-var land: Dresser.Land
-var builder: Dresser.Builder
-var air: Dresser.Air
+var land: RefCounted
+var builder: RefCounted
+var air: Node3D
 var name_of := "yard"
 var cam := Cam.new()
 var stage: Node3D # all of one look
@@ -69,7 +69,7 @@ func begin() -> void:
 
 
 func _build() -> void:
-	dress = Dresser.new(map, name_of, look)
+	dress = Dresser.of(map, name_of, look)
 	if Kit.smooth:
 		dress.land.materials[0].set_shader_parameter("calm", 0.47)
 	stage.add_child(dress.node)
