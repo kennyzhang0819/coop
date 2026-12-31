@@ -103,6 +103,9 @@ func _put(name: String, at := Vector3.ZERO, color := -1) -> Node3D:
 	var m := load_model(name)
 	stage.add_child(m)
 	m.position = at
+	for part: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			(part.mesh.surface_get_material(i) as BaseMaterial3D).vertex_color_is_srgb = true
 	if color >= 0:
 		paint(m, PLAYER[color])
 	return m

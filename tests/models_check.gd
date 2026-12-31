@@ -6,6 +6,8 @@ const Shot := preload("res://tools/models_shot.gd")
 const DIR := "res://art3d/units/"
 const UNIT_CLIPS := ["idle", "walk", "attack", "death"]
 const HALL_CLIPS := ["idle", "death"]
+const MORE := {"orc_warlord": ["cast"], "last_bell": ["ring"]}
+const CROWD := ["basic", "basic_b"] # by the hundred, so they may be plain
 const LOOPS := ["idle", "walk", "s_idle", "s_walk"]
 var bad := 0
 
@@ -50,6 +52,9 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 		var clips: Array = (HALL_CLIPS if hall else UNIT_CLIPS).duplicate()
 		if name == "howitzer":
 			clips += ["set", "s_idle", "s_attack"]
+		clips += MORE.get(name, [])
+		if not hall and not kind.has("w") and not kind.has("abilities"): # a train has nothing to strike with
+			clips.erase("attack")
 		for c: String in clips:
 			_want(p.has_animation(c), "%s: no clip %s" % [name, c])
 		for c: String in index[name].clips:
@@ -79,7 +84,7 @@ func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 			mats[m.mesh.surface_get_material(i).resource_name] = true
 	_want(mats.has("team"), name + ": nothing in the team's colour")
 	_want(mats.size() <= 3, name + ": more than three materials")
-	_want(tris <= (12000 if hall else 6000) and tris >= 1500, "%s: %d triangles" % [name, tris])
+	_want(tris <= (12000 if hall else 6000) and tris >= (900 if name in CROWD else 1500), "%s: %d triangles" % [name, tris])
 	_want(absf(box.position.y) < 0.05 or (kind.get("air", false) and box.position.y > 0 and box.position.y < 0.3) or (hall and box.position.y > -0.4 and box.position.y <= 0),
 			"%s: stands at %.2f" % [name, box.position.y])
 	var wide := maxf(box.size.x, box.size.z)
