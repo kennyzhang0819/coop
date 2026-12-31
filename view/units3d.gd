@@ -174,6 +174,7 @@ func _dress(node: Node, owner: int) -> void:
 				if not _paints.has(key):
 					var mine: BaseMaterial3D = was.duplicate()
 					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(tone, tone, tone)
+					mine.vertex_color_is_srgb = true
 					_paints[key] = mine
 				m.set_surface_override_material(i, _paints[key])
 

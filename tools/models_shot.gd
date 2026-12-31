@@ -44,6 +44,7 @@ static func paint(model: Node, color: Color) -> void:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
+			mat.vertex_color_is_srgb = true
 			if mat.resource_name == "team":
 				mat = mat.duplicate()
 				mat.albedo_color = color

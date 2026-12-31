@@ -2,7 +2,9 @@
 
 A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs/plan.md. Tick off what you finish there.
 
-- Godot 4.8, GDScript, GL Compatibility. No `class_name`: `const X := preload("res://...")`. Static typing. Keep `.tscn` files minimal, build nodes in code.
+- **The game is 3D, drawn with Forward+** (Metal or Vulkan). Compatibility draws 200 units at 7 fps on a MacBook M3 Pro, Forward+ at 138, so never go back to it; there is no browser version. The 2D board (`view/board.gd`, `scenes/main.tscn`) is only for debugging the sim.
+- Pictures in a cloud session: `apt-get install -y mesa-vulkan-drivers`, then `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/shot3d.gd -- ...` (software Vulkan, about 30 s a picture). Its frame times mean nothing.
+- Godot 4.8, GDScript. No `class_name`: `const X := preload("res://...")`. Static typing. Keep `.tscn` files minimal, build nodes in code.
 - If Godot is missing: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
 - `sim/` is all game state at a fixed 20 ticks a second (`TICK` in `sim/defs.gd`): plain `RefCounted`, no Node, input or clock, only the sim's seeded `rng`. The same commands on the same ticks must give the same game, since two machines will play in lockstep.
 - The sim is one object in floors, each extending the one below: `state` (map, units, sight), `move`, `combat`, `casts` (abilities), `economy`, `powers` (top bar), `world` (tick and commands). A function a lower floor needs from a higher one is a stub there.
@@ -12,7 +14,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - A unit's other form is a kind of its own (`howitzer_set`, with `like`).
 - `data/maps/` and `art/maps/` are written by `tools/maps.py`: change it and run it, never the files. Art is copied from the screep repo by `tools/import_art.py`. `art/` has a `.gdignore` and is read as bytes (`view/art.gd`).
 - The 3D board (`scenes/main3d.tscn`, `view/*3d.gd`, `view/ground.gd`): docs/3d.md. After a change there run `tests/view3d_check.gd` and take a picture with `tools/shot3d.gd`. `art3d/ground/` is written by `tools/ground3d.py`.
-- After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture with `tools/shot.gd` and read it.
+- After every change: `godot --headless --path . -s tests/foundation_check.gd` (exit code 1 on failure; a script that does not parse makes Godot hang, so use `timeout`). A new feature brings its own check in `tests/`. After a change to the view, take a picture and read it.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Working side by side

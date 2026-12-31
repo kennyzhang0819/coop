@@ -13,7 +13,7 @@ Nine units and three halls, made by scripts in Blender as a trial of 3D against 
 - Y is up, a unit is a cell, the origin is on the ground in the middle, the front is +X. Flyers have their own bottom at 0 and the view lifts them.
 - Halls do not turn. Their gate looks at +Z, toward the camera, so the view puts them down unturned.
 - Up to three materials: `body` and `team` (lit), `glow` (unlit). The colour is in the vertices; `team` is near white there, times its `albedo_color`, which the view replaces per owner.
-- **Vertex colours are stored as sRGB**, against the letter of glTF, because the Compatibility renderer takes them as they are. Under Forward+ set `vertex_color_is_srgb` on every material.
+- **Vertex colours are stored as sRGB**, against the letter of glTF, so whoever loads a model sets `vertex_color_is_srgb` on each of its materials (`view/units3d.gd`, `tools/models_shot.gd`), or it looks washed out.
 - One mesh on one skeleton: 2 or 3 surfaces, 6 to 18 bones.
 - Units have `idle`, `walk`, `attack`, `death`; halls `idle` and `death`. The Howitzer has `set` (play it backwards to pack up), `s_idle` and `s_attack` too. The Dew Lens's `attack` loops, as its beam goes on.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
