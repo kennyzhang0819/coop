@@ -69,12 +69,12 @@ void fragment() {
 	if (q.x < 0.0 || q.y < 0.0 || q.x >= box.z || q.y >= box.w) {
 		discard;
 	}
-	vec4 c = texelFetch(color_map, ivec2(box.xy + q), 0);
+	vec4 c = color_at(ivec2(box.xy + q));
 	bool edge = c.a > 0.3 && c.a < 0.75;
 	if (c.a < 0.25 || !edge && (giant < 0.5 || mod(q.x + q.y, 2.0) > 0.5)) {
 		discard;
 	}
-	float dyed = texelFetch(normal_map, ivec2(box.xy + q), 0).b;
+	float dyed = glow_at(ivec2(box.xy + q));
 	if (dyed > 0.3 && dyed < 0.5) {
 		c.rgb = team.rgb * (0.12 + c.r * 1.2);
 	}
