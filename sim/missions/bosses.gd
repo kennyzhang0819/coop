@@ -106,5 +106,6 @@ func told(w: RefCounted) -> Array:
 	for b: Dictionary in all:
 		var u: RefCounted = w.unit(b.id)
 		if u != null and u.hp > 0.0:
-			out.append({"id": b.id, "name": b.name, "p": u.pos, "kind": "boss", "alive": true, "active": b.active, "life": u.hp / u.hp_max})
+			out.append({"id": b.id, "name": b.name, "p": u.pos, "kind": "boss", "alive": true, "active": b.active, "life": u.hp / u.hp_max,
+				"hp": u.hp, "hp_max": u.hp_max, "fights": w.tick - maxi(u.hit_tick, u.fire_tick) < 6 * TICK})
 	return out

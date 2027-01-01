@@ -94,7 +94,7 @@ Not buffs: `u.level` stripes, `u.spur` and `u.spur_walk` how much faster it atta
 | `goals(w)` | `[[{text, state, progress, bonus}], [{text, seconds, bad}]]` |
 | `marks(w)` | places that show on the map wherever they are: `{what, p, life, name}`; `what`: `train`, `mail`, `gate`, `nest` (a hamlet still to burn), `lair`, `bell`, `feeder` |
 | `attacks(w)` | foes on their way, and those announced: `{id, p, to, strength, n, when, home}`. `id` stays from the announcement to the last one's fall, `strength` 1 to 3, `when` seconds until they set out (0: under way), `home`: for the base |
-| `strongholds(w)` | bosses and strong points: `{id, name, p, kind, alive, active, life}`, `kind` `boss` or `place` |
+| `strongholds(w)` | bosses and strong points: `{id, name, p, kind, alive, active, life}`, `kind` `boss` or `place`. A boss has `hp`, `hp_max` and `fights` too: he struck or was hit in the last 6 s |
 | `dark(w)` | 0 day to 1 night |
 
 The abilities `toll_stone`, `toll_mend`, `toll_call` of the `temple_bell` are done by the mission (`cast`).
