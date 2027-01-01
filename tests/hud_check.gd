@@ -45,6 +45,9 @@ func _pictures() -> void:
 		var d: Dictionary = D.UNITS[k]
 		if not d.has("resource") and not d.has("ghost") and Brush.tex("faces/" + d.art) == null:
 			none.append(d.art)
+	for n: String in ["arrow", "arrow_red", "arrow_green", "arrow_gold", "aim_red", "aim_hit", "aim_green", "aim_cast", "aim_dim"]:
+		if Brush.tex("pointers/" + n) == null:
+			none.append(n)
 	ok(none.is_empty(), "every ability, upgrade, power and kind has its picture %s" % ", ".join(none))
 
 
@@ -136,11 +139,22 @@ func _try(size: String) -> void:
 	await _click(him)
 	ok(play.select.ids.size() == 5 and play.select.kinds() == ["archer"], "a second one at once his kind")
 	OS.delay_msec(400)
-	# commands stay where they are
-	var at := _spot("stop")
-	play.select.put([us[0]])
-	await _frames()
-	ok(_spot("stop").distance_to(at) < 3.0, "Stop stays in its place whoever is selected")
+	# commands stand still, whoever is selected
+	var at := {}
+	var moved: Array = []
+	var man: int = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker"))[0].id
+	for who: Array in [[us[0]], us.slice(0, 5), few, us.slice(0, 13), us, us + crowd, [us[13]], us.slice(12, 18), [man], us.slice(18, 24)]:
+		play.select.put(who)
+		await _frames()
+		for id: String in ["move", "stop", "hold", "patrol", "amove"]:
+			var p := _spot(id)
+			if p.x > 0.0 and at.get(id, p) != p:
+				moved.append("%s with %d" % [id, who.size()])
+			if p.x > 0.0:
+				at[id] = p
+		if not _tidy():
+			moved.append("untidy with %d" % who.size())
+	ok(at.size() == 5 and moved.is_empty(), "Move, Stop, Hold, Patrol and Attack never move %s" % ", ".join(moved))
 	# long queues, many commands
 	var den: RefCounted = world.spawn("great_den", 0, world.near_free(home + Vector2(20, 12)))
 	den.larvae = 15
@@ -159,6 +173,12 @@ func _try(size: String) -> void:
 	await _key(KEY_ESCAPE)
 	for n in 10:
 		play.select.groups[n] = us.slice(n, n + 3)
+	play.select.put(us + crowd)
+	await _frames()
+	_move(_spot("k_raider"))
+	await _frames()
+	ok(_spot("u%d" % crowd[1]).x > 0.0 and not play.hud.minimap.spots.any(func(s: Dictionary) -> bool: return s.r.intersects(play.hud._twig)), "with ten groups an opened kind stands beside them")
+	_move(play.hud.view * 0.5)
 	play.select.put([])
 	await _frames()
 	OS.delay_msec(300)
@@ -195,6 +215,13 @@ func _tidy() -> bool:
 			if q[i].r.grow(-3).intersects(s.r.grow(-3)):
 				print("  on one another: ", q[i].id, " ", s.id)
 				return false
+		for s: Dictionary in play.hud.minimap.spots:
+			if q[i].r.grow(-3).intersects(s.r.grow(-3)):
+				return false
+	for s: Dictionary in play.hud.panel.spots:
+		if play.hud.map_box.intersects(s.r.grow(-3)):
+			print("  over the map: ", s.id)
+			return false
 	return true
 
 

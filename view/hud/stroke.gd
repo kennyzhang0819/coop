@@ -1,6 +1,6 @@
 extends "res://view/hud/base.gd"
 ## One Stroke: nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge,
-## as long as what there is to say. Commands begin in the middle of the screen whenever there is room, all else goes to the left of them. docs/hud.md
+## as long as what there is to say. Commands begin in the middle of the screen and stay where they are, whoever is selected; he is shown to the left of them. docs/hud.md
 
 const MAP_H := 138.0
 const LINE := 74.0 # how high the stroke is
@@ -26,6 +26,7 @@ var _lead := "" # whose splash it is
 var _splash := -9999
 var _open := "" # the kind whose single units are shown
 var _twig := Rect2()
+var _row_end := 0.0 # where the groups end
 var _wants := "" # the kind the pointer is on
 var _want_at: Array = [] # its place and what kind_list says of it
 var _since := 0 # when it was last on the one that is open
@@ -138,6 +139,7 @@ func draw_row(ci: Control) -> void:
 		Brush.text(ci, r.end - Vector2(px(2), px(7)), str(g.count), font_px(14), Brush.CREAM, 1, true, true)
 		spot(ci, r, g)
 		at.x += r.size.x + px(4)
+	_row_end = at.x
 
 
 func draw_top(ci: Control) -> void:
@@ -246,17 +248,15 @@ func draw_panel(ci: Control) -> void:
 		aside = " ".join(facts_of(lead)[0])
 	elif many:
 		aside = str(sel.some().size()) if kinds.size() == 1 else "%d/%d" % [sel.some().size(), all.size()]
-	# how long it has to be
-	var gap := px(4)
-	var c := px(CMD)
-	var head := px(FACE) + px(8)
+	# Commands have their places, whoever is selected; what is to the left of them makes do with the room there is, in two lines if need be.
+	var start := roundf(view.x / 2.0)
 	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14), many) + px(20))
 	var rows: Array = [] if many else rows_of(lead)
 	var singly := many and all.size() <= SINGLY
-	var things: int = 0
+	var things := 0
 	var each := px(40)
 	if singly:
-		words -= maxf(0.0, px(132) - maxf(px(84), words - px(20))) # no bars under the name
+		words = maxf(px(84), Brush.wide(lead.d.name, font_px(20), true) + px(12)) # no bars under the name
 		things = all.size()
 		each = px(38)
 	elif kinds.size() > 1:
@@ -266,32 +266,27 @@ func draw_panel(ci: Control) -> void:
 	else:
 		things = mini(rows.size(), 10)
 		each = px(38)
-	var more := px(30) if rows.size() > 10 else 0.0
-	var tail := cmds.size() * (c + gap)
+	var more := px(28) if rows.size() > 10 else 0.0
+	var fixed := px(FACE) + px(22) + words + more
+	var room := start - map_box.end.x - px(14) - fixed
+	var lines := 1
+	if things * each > room and things > 0:
+		each = room / things
+		if each < px(32):
+			lines = 2
+			each = minf(px(38), room / ceili(things / 2.0))
+	var per := maxi(1, ceili(float(things) / lines))
+	var cell := func(i: int) -> Vector2: return Vector2(i % per * each, i / per * px(34))
+	var high := px(48) if lines == 1 else px(33)
+	var need := fixed + per * each * (1 if things > 0 else 0)
+	var tail := px(CMD + 4) * slots(cmds)
 	var end := px(44) if not cmds.is_empty() else px(20)
-	var left := map_box.end.x + px(14)
-	var right := view.x - px(4)
-	var fixed := head + words + px(14) + more
-	var room := right - left - end
-	# what is shown moves together first, then the squares give way; the words stay
-	if fixed + things * each + tail > room and things > 0:
-		each = maxf(px(25), (room - fixed - tail) / things)
-	if fixed + things * each + tail > room and not cmds.is_empty():
-		c = maxf(px(16), floorf((room - fixed - things * each) / cmds.size() - gap))
-		tail = cmds.size() * (c + gap)
-	var need := fixed + things * each
-	# commands begin in the middle of the screen: they are always found in the same place
-	var start := maxf(view.x / 2.0, left + need)
-	if start + tail + end > right:
-		start = maxf(left + need, right - end - tail)
-	if cmds.is_empty():
-		start = view.x / 2.0 + need / 2.0
-	var box := Rect2(start - need, view.y - px(LINE) - px(3), need + tail + end, px(LINE))
+	var box := Rect2(start - need, view.y - px(LINE) - px(3), minf(need + tail + end, view.x - px(4) - start + need), px(LINE))
 	_paint(box, lead)
 	mid_box = box
 	walls[ci] = [box, _face_box()]
 	Brush.picture(ci, face_of(lead), _face_box().grow(-px(5)))
-	var x := box.position.x + head
+	var x := box.position.x + px(FACE) + px(8)
 	var y := box.position.y
 	Brush.text(ci, Vector2(x, y + px(17)), lead.d.name, font_px(20), Brush.GOLD, -1, true)
 	if not singly or kinds.size() == 1:
@@ -306,19 +301,17 @@ func draw_panel(ci: Control) -> void:
 	elif not many:
 		_numbers(ci, lead, Rect2(x, y + px(28), px(122), px(38)))
 	x += words
-	if singly:
-		for o: RefCounted in all:
-			_one(ci, Rect2(x, y + px(13), minf(px(36), each - px(1)), px(47)), o, o.kind == sel.kind() and kinds.size() > 1)
-			x += each
-	elif kinds.size() > 1:
-		for k: Dictionary in kinds:
-			_kind(ci, Rect2(x, y + px(11), minf(px(37), each), px(49)), k)
-			x += each
-	for i in (0 if many else things):
-		_made(ci, Rect2(x, y + px(14), minf(px(35), each - px(1)), px(44)), rows[i])
-		x += each
+	var from := Vector2(x, y + (px(12) if lines == 1 else px(2)))
+	for i in things:
+		var r := Rect2(from + cell.call(i), Vector2(minf(px(37), each - px(1)), high))
+		if singly:
+			_one(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
+		elif many:
+			_kind(ci, r, kinds[i])
+		else:
+			_made(ci, r, rows[i])
 	if more > 0.0:
-		Brush.text(ci, Vector2(x + px(3), y + px(32)), "+%d" % (rows.size() - 10), font_px(16), Brush.CREAM, -1, true)
+		Brush.text(ci, Vector2(x + per * each + px(2), y + px(34)), "+%d" % (rows.size() - 10), font_px(16), Brush.CREAM, -1, true)
 	_settle()
 	if not singly and not kinds.any(func(k: Dictionary) -> bool: return k.kind == _open):
 		_open = ""
@@ -327,7 +320,6 @@ func draw_panel(ci: Control) -> void:
 	# and what he can do
 	card_box = Rect2(start, y, tail, box.size.y)
 	card.queue_redraw()
-	card.set_meta("c", c)
 
 
 ## The ink goes where it is needed: painted anew when there was none, only longer or shorter when there was.
@@ -379,8 +371,8 @@ func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
 	var st := state(id, r)
 	if k.active:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.38))
-	Brush.picture(ci, Kit.kind(k.d.art), Rect2(r.position, Vector2(r.size.x, r.size.x)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
-	Brush.text(ci, Vector2(r.end.x, r.position.y + px(30)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
+	Brush.picture(ci, Kit.kind(k.d.art), Rect2(r.position, _in(r)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
+	Brush.text(ci, Vector2(r.end.x, r.end.y - px(17 if r.size.y > px(40) else 12)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
 	ci.spots.append({"r": r, "id": id, "wants": true, "act": pick_kind.bind(k.kind), "tip": null})
 	_opens(ci, r, k)
@@ -401,7 +393,9 @@ func _spread(r: Rect2, k: Dictionary) -> void:
 	var lines := mini(4, ceili(k.us.size() / 10.0))
 	var s := Vector2(per * px(37) + px(44), lines * px(46) + px(30))
 	s.x = maxf(s.x, Brush.wide(k.d.name, font_px(16), true) + px(70))
-	_twig = Rect2(Vector2(clampf(r.get_center().x - s.x / 2.0, px(4), view.x - s.x - px(4)), mid_box.position.y - s.y + px(3)), s)
+	var y := mid_box.position.y - s.y + px(3)
+	var low := _row_end + px(8) if y < map_box.position.y - px(7) else px(4) # not over the groups
+	_twig = Rect2(Vector2(clampf(r.get_center().x - s.x / 2.0, low, maxf(low, view.x - s.x - px(4))), y), s)
 
 
 func _settle() -> void:
@@ -414,6 +408,11 @@ func _settle() -> void:
 		_twig = Rect2()
 		if _open != "":
 			_spread(_want_at[0], _want_at[1])
+
+
+## The room for a picture in a cell, over its bar.
+func _in(r: Rect2) -> Vector2:
+	return Vector2(r.size.x, minf(r.size.x, r.size.y - px(6)))
 
 
 func _unfold(ci: Control, k: Dictionary) -> void:
@@ -435,7 +434,7 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
 	var st := state(id, r)
 	if st > 0 or lit:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(6)), Color(Brush.ENERGY, 0.5) if st > 0 else Color(Brush.GOLD, 0.32))
-	Brush.picture(ci, Kit.kind(o.d.art), Rect2(r.position, Vector2(r.size.x, r.size.x)))
+	Brush.picture(ci, Kit.kind(o.d.art), Rect2(r.position, _in(r)))
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(7), r.size.x - px(2), px(6)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
 	if o.shield_max > 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(11), r.size.x - px(2), px(4)), o.shield / o.shield_max, Brush.SHIELD)
@@ -475,7 +474,7 @@ func solid(p: Vector2) -> bool:
 
 func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 	var st := state(q.id, r)
-	Brush.picture(ci, q.pic, Rect2(r.position, Vector2(r.size.x, r.size.x)), Color.WHITE if q.live else Color(0.66, 0.64, 0.78))
+	Brush.picture(ci, q.pic, Rect2(r.position, _in(r)), Color.WHITE if q.live else Color(0.66, 0.64, 0.78))
 	if q.part >= 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), q.part, q.col)
 	if st > 0:
@@ -483,15 +482,37 @@ func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 	spot(ci, r, q)
 
 
+## Where each command stands, counted from the middle of the screen: what everybody can do (Move, Stop, Hold, Patrol, Attack) always on its own
+## of the first five places, also where one of them is missing; what only some can do beside them, in the order of the card.
+func places_of(cmds: Array) -> Array:
+	var walks: bool = cmds.any(func(q: Array) -> bool: return q[1].id == "stop") and not cmds.any(func(q: Array) -> bool: return q[1].has("supply"))
+	var out: Array = []
+	var next := 5 if walks else 0
+	for q: Array in cmds:
+		var own := ["move", "stop", "hold", "patrol", "amove"].find(q[1].id) if walks else -1
+		out.append(own if own >= 0 else next)
+		next += 0 if own >= 0 else 1
+	return out
+
+
+func slots(cmds: Array) -> int:
+	return 0 if cmds.is_empty() else places_of(cmds).max() + 1
+
+
 func draw_card(ci: Control) -> void:
 	if play.select.ids.is_empty():
 		return
-	var c: float = ci.get_meta("c", px(CMD))
-	var x := card_box.position.x
-	var y := card_box.position.y + px(7)
-	for q: Array in commands():
-		var s: Dictionary = q[1]
-		var r := Rect2(x, y, c, c)
+	var cmds := commands()
+	var where := places_of(cmds)
+	var step := px(CMD + 4)
+	var n := slots(cmds)
+	# up to twelve keep their places; only who has more moves together
+	if n > 12:
+		step = floorf((view.x - px(30) - card_box.position.x) / n)
+	var c := step - px(4)
+	for i in cmds.size():
+		var s: Dictionary = cmds[i][1]
+		var r := Rect2(card_box.position.x + where[i] * step, card_box.position.y + px(7), c, c)
 		var st := state(s.id, r)
 		if s.get("on", false):
 			Brush.frame(ci, "a_dab_white", r.grow(px(2)), Color(Brush.GOLD, 0.55))
@@ -507,5 +528,4 @@ func draw_card(ci: Control) -> void:
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
 		if s.k != "":
 			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(8)), "Esc" if s.k == "Escape" else s.k, font_px(14) if s.k != "Escape" else font_px(12), Color(Brush.DIM, 0.6) if s.err != "" else Brush.GOLD, 0, true)
-		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), q[0], s)
-		x += c + px(4)
+		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)

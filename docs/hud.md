@@ -15,7 +15,7 @@ Nothing but the map's corner and a few numbers until something is selected. Then
 | more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
 
 - On a single one: a press takes only him, Shift leaves him out, twice or Ctrl takes his kind. On a kind: a press makes it the one commanded (as Tab), Shift leaves it out, Ctrl keeps only it.
-- Commands begin in the middle of the screen whenever there is room to the left for the rest, so Stop is where it was whoever is selected. They move to the right with more than about six single units or a queue longer than five.
+- Commands never move: Move, Stop, Hold, Patrol and Attack have the first five places from the middle of the screen to the right, also where a unit lacks one of them (then there is a gap); what only some can do stands beside them in the order of the card. What is to the left, who is selected, grows and shrinks, in two lines if need be. Only with more than twelve commands do all stand closer.
 - What cannot be had is dull, what cannot be paid is reddish; the tooltip says why.
 
 ## Ornament
@@ -28,6 +28,10 @@ In four places, and nothing moves without a cause:
 - the **rings of the powers**, painted round while they wait, and one splash when they are ready.
 
 Input never waits for it. `motion=0` on the command line turns it off; there is no page of settings yet.
+
+## The pointer
+
+Painted too: a golden arrow, green over what is ours, teal over the ally's, red over a foe; a red ring of blades when an attack is aimed, closed (`aim_hit`) when a click would hit somebody; a green ring for what is peaceful; a violet star for an ability or a power; a grey ring with a stroke through it where it cannot be. `view/pointer.gd` says which, `tools/hud/pointers.py` paints them.
 
 ## How it is made
 

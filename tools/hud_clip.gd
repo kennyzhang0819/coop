@@ -41,7 +41,7 @@ func _init() -> void:
 	top.layer = 9
 	root.add_child(top)
 	top.add_child(arrow)
-	arrow.texture = play.pointer.picture("arrow", 2)
+	arrow.texture = play.pointer.picture("arrow", 34)
 	arrow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_plan()
 	var tick := 0.0
@@ -75,7 +75,11 @@ func _init() -> void:
 		if n % part[1] != part[0]:
 			await process_frame # as many as for one that is drawn, so that all parts play the same game
 			continue
-		arrow.position = at
+		play.pointer.update(play.select.at(at) if play.orders.aim.is_empty() and not play.hud.solid(at) else null)
+		var shape: String = play.pointer._now.get_slice(":", 0)
+		if shape != "":
+			arrow.texture = play.pointer.picture(shape if shape != "none" else "aim_green", 34)
+		arrow.position = at - 34.0 * (play.pointer.TIP if shape.begins_with("arrow") else Vector2(0.5, 0.5))
 		RenderingServer.render_loop_enabled = true
 		await process_frame
 		await RenderingServer.frame_post_draw
