@@ -11,7 +11,6 @@ NAVE = V(-0.02, 0, 1.24)                   # where all above the hips turns
 BELL = V(0.06, 0.82, 1.62)
 ORGAN = V(-0.50, 0, 1.46)
 STONE, BRONZE = "#77747f", "#7d5228"
-COPPER, OLD = "#47786b", "#6e4630"            # green where the rain runs, brown where it does not
 
 
 def leg(m):
@@ -21,7 +20,7 @@ def leg(m):
     thigh = limb([HIP, (HIP + KNEE) / 2 + (0.02, 0.0, 0.02), KNEE], [(0.185, 0.200), (0.175, 0.185), (0.135, 0.140)], (9, 5), (60, 60), steel(IRON_MID, more=lambda c, d: lay(d, gold()(c), (np.abs(c.q[:, 0] - 0.05) < 0.024).astype(np.float32))), power=3.0)
     shin = block([(0.10, 0.34, 0.66), (0.10, 0.53, 0.66), (0.33, 0.35, 0.72), (0.33, 0.52, 0.72), (0.36, 0.435, 0.56), (-0.16, 0.34, 0.24), (-0.16, 0.57, 0.24), (0.11, 0.33, 0.24), (0.11, 0.58, 0.24), (0.17, 0.455, 0.24), (-0.06, 0.34, 0.50), (-0.06, 0.55, 0.50)], 0.018, lambda c: lay(lay(steel(IRON_PALE)(c), gold()(c), ((c.P[:, 2] < 0.285) | (np.abs(c.P[:, 2] - 0.62) < 0.018)).astype(np.float32)), steel(IRON)(c), (np.abs(c.P[:, 0] + 0.04 - 0.30 * (c.P[:, 2] - 0.24)) < 0.014).astype(np.float32)))
     shin.warp(lambda v: np.stack([(v[:, 0] - (-0.05 + 0.63 * (v[:, 2] - 0.20))) * 1.28 + (-0.05 + 0.63 * (v[:, 2] - 0.20)), (v[:, 1] - 0.45) * 1.30 + 0.45, v[:, 2]], -1))
-    cop = plate([(-0.13, -0.10), (-0.15, 0.06), (0.0, 0.19), (0.15, 0.06), (0.13, -0.10), (0.0, -0.17)], 0.035, rx=0.17, keel=0.20, corner=0.02, rim=0.010, lo=0.08, hi=0.012, skin=steel(IRON_PALE, trim=0.024))
+    cop = plate([(-0.13, -0.10), (-0.15, 0.06), (0.0, 0.19), (0.15, 0.06), (0.13, -0.10), (0.0, -0.17)], 0.035, rx=0.17, keel=0.20, corner=0.02, rim=0.010, lo=0.08, hi=0.012, skin=steel(IRON_PALE, trim=0.024, team=lambda c: (c.rim > 0.037).astype(np.float32)))
     cop.face((1, 0.1, 0.35), (-0.35, 0, 1), KNEE + (0.205, 0.005, 0.045))
     foot = block([(-0.34, 0.26, 0.0), (-0.34, 0.66, 0.0), (0.34, 0.24, 0.0), (0.34, 0.68, 0.0), (0.44, 0.34, 0.0), (0.44, 0.58, 0.0), (-0.30, 0.30, 0.12), (-0.30, 0.62, 0.12), (0.30, 0.28, 0.10), (0.30, 0.64, 0.10), (-0.16, 0.34, 0.26), (-0.16, 0.58, 0.26), (0.10, 0.34, 0.26), (0.10, 0.58, 0.26)], 0.020, lambda c: lay(steel(IRON_MID)(c), gold()(c), ((c.P[:, 0] > 0.285) & (c.P[:, 2] < 0.13) | (c.P[:, 0] < -0.27) & (c.P[:, 2] < 0.14)).astype(np.float32)))
     toes = [block([(0.22, 0.25, 0.0), (0.22, 0.67, 0.0), (0.40, 0.27, 0.0), (0.40, 0.65, 0.0), (0.56, 0.40, 0.0), (0.56, 0.52, 0.0), (0.22, 0.28, 0.17), (0.22, 0.64, 0.17), (0.20, 0.46, 0.215), (0.50, 0.46, 0.09)], 0.016, steel(IRON_PALE, more=lambda c, d: lay(d, gold()(c), ((c.P[:, 2] < 0.045) | (np.abs(c.P[:, 1] - 0.46) < 0.022)).astype(np.float32))))]
@@ -60,12 +59,11 @@ def chapel(m):
     brow = []
     for s in (1, -1):        # two heavy eaves over the window, so that it frowns
         brow.append(block([(0.40, s * 0.02, 2.02), (0.40, s * 0.02, 2.09), (0.40, s * 0.36, 1.90), (0.40, s * 0.36, 1.965), (0.54, s * 0.02, 1.98), (0.54, s * 0.02, 2.03), (0.50, s * 0.35, 1.875), (0.50, s * 0.35, 1.925)], 0.010, gold()))
-    # the roof: tiles of old copper, a golden ridge
+    # the roof: tiles in the owner's colour, a golden ridge
 
     def tiles(c):
+        d = steel(IRON_PALE, team=1.0)(c)
         v, u = c.q[:, 1], c.q[:, 0]
-        far = 0.30 + 0.20 * np.sin(u * 17 + 1) + 0.16 * np.sin(u * 41) + 0.10 * np.sin(u * 83 + 2)      # brown runs down from the ridge, here farther, there less
-        d = lay(steel(COPPER)(c), steel(OLD)(c), 0.85 * step(0.05, -0.12, v / v.max() - far))
         row = np.floor(v / 0.088)
         edge = (v / 0.088) % 1
         crack = np.abs(((u / 0.12 + 0.5 * (row % 2)) % 1) - 0.5)
@@ -80,7 +78,7 @@ def chapel(m):
         x, k = c.q[:, 0], np.abs((np.arctan2(c.P[:, 1], c.P[:, 0] + 0.10) / TAU * 8) % 1 - 0.5)
         d = lay(steel(IRON_MID)(c), gold()(c), ((np.abs(x - 0.10) < 0.025) | (np.abs(x - 0.33) < 0.030)).astype(np.float32))
         d = lay(d, light(*BLUE, by=lambda c: smooth(1.3 - k * 3))(c), ((k < 0.27) & (x > 0.13) & (x < 0.30 - 0.25 * k)).astype(np.float32))
-        return lay(d, steel(COPPER)(c), ((x > 0.37) & (x < 0.62)).astype(np.float32))
+        return lay(d, steel(IRON_PALE, team=1.0)(c), ((x > 0.37) & (x < 0.62)).astype(np.float32))
     spire = lathe([(-0.16, 0.0), (-0.16, 0.17), (0.08, 0.17), (0.12, 0.15), (0.30, 0.15), (0.32, 0.20), (0.36, 0.20), (0.44, 0.13), (0.62, 0.065), (0.80, 0.0)], 8, 64, lantern, 0.004, "z").move(-0.10, 0, 2.38)
     knob = lathe([(0.0, 0.030), (0.03, 0.045), (0.06, 0.030), (0.16, 0.0)], 6, 24, gold(), 0.003, "z").move(-0.10, 0, 3.10)
     # a crest of lilies along the ridge, buttresses at the corners
@@ -185,33 +183,13 @@ def tabard(m):
     return [flag.set(name="tabard", ghost=True), bar.on("hips").set(name="rod")], [("cloth0", Vector(top + (0.03, 0, -0.26))), ("cloth1", Vector(top + (0.05, 0, -0.52)))]
 
 
-def pennant(m):
-    """From the tower, long and forked: with the banner below the only thing that tells whose it is."""
-    top = V(-0.10, 0, 3.52)
-    m.bone("pennant0", top + (-0.01, 0, -0.19), "house")
-    m.bone("pennant1", top + (-0.54, 0, -0.24), "pennant0")
-    pole = limb([(-0.10, 0, 3.10), (-0.10, 0, 3.34), top], [0.020, 0.018, 0.016], (5, 3), (16, 30), gold(), up=(1, 0, 0))
-    point = lathe([(-0.02, 0.0), (0.0, 0.034), (0.05, 0.030), (0.15, 0.0)], 6, 24, gold(), 0.003, "z").move(*top)
-
-    def fn(u, v):
-        h = 0.235 * (1 - 0.25 * v)
-        cut = 0.32 * np.maximum(v - 0.62, 0) / 0.38 * (1 - np.abs(u - 0.5) * 2)
-        return np.stack([top[0] - 0.01 - 1.12 * v + cut, 0.10 * np.sin(v * 7) * v + (u - 0.5) * 1.6 * h, top[2] - 0.20 - 0.08 * v + (u - 0.5) * 1.7 * h], -1)      # leans, so that it is seen from above
-    t = lambda q: np.clip((top[0] - q[:, 0]) / 1.12, 0, 1)
-    flag = sheet(fn, (5, 9), (40, 90), 0.016, cloth(team=1.0, more=lambda c, d: lay(d, gold()(c), (np.abs(c.q[:, 1] - 0.10) < 0.020).astype(np.float32))))
-    flag.on(lambda q: {"pennant0": 1 - smooth((t(q) - 0.36) / 0.3), "pennant1": smooth((t(q) - 0.36) / 0.3)})
-    return [pole.on("house").set(name="pole"), point.on("house").set(name="point"), flag.set(name="pennant", ghost=True)], [("pennant0", Vector(top + (-0.54, 0, -0.24))), ("pennant1", Vector(top + (-1.12, 0, -0.27)))]
-
-
 def thunderer(textures=True):
     m = Model("thunderer", "humans")
     m.zoom = 1.0
     m.add(loins(m), leg(m), chapel(m), bells(m), organ(m))
     flag, chain = tabard(m)
-    wimple, wind = pennant(m)
-    m.add(flag, wimple)
-    thunderer_moves.clips(m, chain, wind)
+    m.add(flag)
+    thunderer_moves.clips(m, chain)
     m.info["stride"] = thunderer_moves.STRIDE
-    m.info["height"] = 3.0            # of the chapel, for the bar over it; the pennant does not count
     m.build(textures)
     return m

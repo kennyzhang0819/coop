@@ -1,0 +1,56 @@
+{
+ "faction": "humans",
+ "height": 2.37,
+ "wide": 4.61,
+ "tris": 8192,
+ "parts": 97,
+ "bones": 24,
+ "air": true,
+ "down": 1.7,
+ "look": {
+  "head": 0.35
+ },
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.9,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 2.0,
+   "loop": true,
+   "hit": 0.0,
+   "upper": "head"
+  },
+  "yamato": {
+   "seconds": 3.3,
+   "loop": false,
+   "hit": 2.1
+  },
+  "yamato_free": {
+   "seconds": 3.3,
+   "loop": false,
+   "hit": 2.1
+  },
+  "jump": {
+   "seconds": 3.3,
+   "loop": false,
+   "hit": 3.0
+  },
+  "death": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 2.2,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 3.0,
+   "loop": false
+  }
+ }
+}
