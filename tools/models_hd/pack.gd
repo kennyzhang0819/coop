@@ -5,7 +5,7 @@ extends SceneTree
 const Hd := preload("res://view/hd.gd")
 const Defs := preload("res://sim/defs.gd")
 const KEEP := [0.45, 0.16] # how many triangles are left in the coarser two
-const FAR := 1500 # triangles of the coarsest: what is over goes by its smallest parts. Not of houses and trains: they would stand there without roof or head
+const FAR := 1500 # triangles of the coarsest: what is over goes by its smallest parts. Not of houses, trains and foes with a name: they would stand there without roof or head
 const FROM := [0.011, 0.03] # how large a pixel must be, in cells, for each to be shown
 
 func _init() -> void:
@@ -42,8 +42,8 @@ func _init() -> void:
 		var full: int = arrays[Mesh.ARRAY_INDEX].size()
 		var out := {"points": arrays[Mesh.ARRAY_VERTEX].size(), "lods": {}}
 		var said: Array[int] = [full / 3]
-		var house := Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and (d.has("b") or d.has("rail")))
-		var keep: Array = [KEEP[0], 0.28] if Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and d.has("rail")) else KEEP # a train is six at most, and all long thin things
+		var house := Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and (d.has("b") or d.has("rail") or _named(d)))
+		var keep: Array = [KEEP[0], 0.28] if Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and (d.has("rail") or _named(d))) else KEEP # a train is six at most, and all long thin things
 		for k in 2:
 			var best := PackedInt32Array()
 			for l in im.get_surface_lod_count(0):
@@ -61,6 +61,11 @@ func _init() -> void:
 		model.free()
 		print("  %s: triangles %s, pictures %.1f MB on the card" % [name, said, bytes / 1048576.0])
 	quit()
+
+## A foe with a name: there is one of him.
+func _named(d: Dictionary) -> bool:
+	return d.get("src", "-") == "" and d.has("like") and int(d.get("supply", 0)) >= 8
+
 
 ## Only the largest loose parts of a mesh, as many as so many triangles allow.
 func _largest(points: PackedVector3Array, index: PackedInt32Array, most: int) -> PackedInt32Array:

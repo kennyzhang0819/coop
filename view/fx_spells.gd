@@ -419,6 +419,7 @@ func sign_of(buff: String) -> Callable:
 # --- a frame ---
 
 func show_all(_delta: float) -> void:
+	fx.units.acts.show_all(fx)
 	_show_veins()
 	for id: int in flying.keys():
 		var f: Dictionary = flying[id]

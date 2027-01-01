@@ -6,7 +6,7 @@ from blight_bosses import *
 J = dict(HIP=V(-0.08, 0.34, 1.00), KNEE=V(0.13, 0.47, 0.56), ANKLE=V(-0.06, 0.52, 0.17), SH=V(0.06, 0.88, 2.04), EL=V(-0.10, 1.20, 1.44), WR=V(0.34, 1.12, 1.00))
 HIP, KNEE, ANKLE, SH, EL, WR = (J[k] for k in ("HIP", "KNEE", "ANKLE", "SH", "EL", "WR"))
 R_ = V(1, -1, 1)
-BEAM = norm(V(1, 0.10, -0.335))                          # where the maul points at rest
+BEAM = norm(V(1, 0.10, -0.318))                          # where the maul points at rest
 GRIP = WR * R_ + V(0.16, 0.02, -0.11)
 LONG = 1.62                                              # from the fist to the middle of the clapper's ball
 LIP = V(0.40, 0, 2.06)                                   # the middle of the bell's mouth
