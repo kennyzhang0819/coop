@@ -290,10 +290,9 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	if u.d.has("energy"):
 		u.energy = u.d.energy[0] * (2.0 if owner < 2 and players[owner].commander == "gardener" and not u.structure else 1.0)
 		u.energy_max = u.d.energy[1]
-	elif u.d.get("hall", false):
+	elif u.d.get("hall", false) and not u.d.abilities.is_empty():
 		u.energy = 50.0
 		u.energy_max = 200.0
-	u.amount = int(u.d.get("amount", 0))
 	units.append(u)
 	by_id[u.id] = u
 	if u.d.has("resource") or u.team > 1:
@@ -474,7 +473,7 @@ func _enlist(u: Unit) -> void:
 			layer = 3
 		elif not u.lifted and not u.ghost and u.thin <= tick and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
-		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis")):
+		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
 	_rad[s] = u.r
 	_mask[s] = m
@@ -496,16 +495,16 @@ func _judge(u: Unit) -> void:
 	var s := u.slot
 	if u.structure:
 		if u.armed:
-			if u.built < 1.0 or not u.powered or u.stunned:
+			if u.built < 1.0 or u.stunned:
 				_pen[s] = CLASS * 3.0
 				_hurts[s] = 7
 		elif not u.cargo.is_empty() and u.d.has("bunker"):
 			_pen[s] = 0.0
 	elif u.worker and not u.orders.is_empty():
 		var does: String = u.orders[0].t
-		if does != "gather" and does in ["attack", "amove", "hold", "patrol", "repair"]:
+		if does in ["attack", "amove", "hold", "patrol"]:
 			_pen[s] = 0.0
-			_hurts[s] = 7 if does == "repair" else u.aims
+			_hurts[s] = u.aims
 	if not u.buffs.is_empty() and u.buffs.has("egg"):
 		_pen[s] = CLASS * 2.0
 		_hurts[s] = 7
@@ -696,7 +695,7 @@ func _detect() -> void:
 			continue
 		for o in near(u.pos, 14.0, 1 - u.team):
 			var reach: float = o.d.get("detector", 0.0)
-			if reach > 0.0 and o.built >= 1.0 and not o.stunned and o.powered and not o.mirage and o.pos.distance_to(u.pos) <= reach + u.r:
+			if reach > 0.0 and o.built >= 1.0 and not o.stunned and not o.mirage and o.pos.distance_to(u.pos) <= reach + u.r:
 				u.seen = true
 				break
 		if not u.seen:

@@ -33,7 +33,7 @@ func cast_error(u: Unit, a: String) -> String:
 	if ab.has("grow"):
 		var more := float(Defs.UNITS[ab.grow].supply) - float(u.d.supply)
 		if more > 0.0 and p.supply + more > p.supply_max:
-			return "Not enough supply"
+			return "The army is full"
 	if a == "unload" and u.cargo.is_empty():
 		return "Nobody inside"
 	if ab.has("once") and u.ab_cd.has(a + "_used"):
@@ -454,12 +454,6 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			emit("boom", at, {"r": 2.0, "tone": "cyan"})
 		"bile":
 			_zone("bile", u, at, ab, {"until": tick + Defs.ticks(ab.fuse), "start": u.pos})
-		"inject":
-			if t.buff("inject"):
-				t.buffs.inject.v += 1 # waits its turn
-			else:
-				add_buff(t, "inject", 21.0, 1)
-			emit("mend", t.pos, {"r": 2.0})
 		"tumor", "tumor_spread":
 			var c := at.floor() + Vector2(0.5, 0.5)
 			if on_moss(c) and free_at(c):
@@ -563,16 +557,8 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 					var q := u.pos + Vector2.from_angle(i * 2.4) * 0.7 * sqrt(i + 1.0)
 					put_at(o, q if o.air else near_free(q))
 					i += 1
-		"mule":
-			for i in 2:
-				var m := spawn("mechanic", u.owner, near_free(u.pos + Vector2(0, u.r + 0.6 + i * 0.5)))
-				m.dies = tick + Defs.ticks(ab.time)
-				m.tag = "loader"
 		"scan":
 			_zone("reveal", u, at, ab, {"detects": true, "sight": float(ab.r)})
-		"quicken":
-			add_buff(t, "quicken", ab.time)
-			emit("mend", t.pos, {"r": t.r})
 
 
 func can_merge(u: Unit) -> bool:
@@ -735,7 +721,7 @@ func _live(u: Unit, dt := DT) -> void:
 		u.buffs.erase("shaded")
 	if u.d.has("auto") and u.auto.get("lock_on", u.d.auto.get("lock_on", false)):
 		_auto_lock(u)
-	if u.stunned or u.mirage or not u.powered:
+	if u.stunned or u.mirage:
 		return
 	if u.d.has("heal") and u.energy >= 1.0 and u.auto.get("heal", true):
 		_heal(u)
