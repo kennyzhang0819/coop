@@ -526,7 +526,7 @@ func _crew_up(now := false) -> void:
 		var crew: Dictionary = crews.get_or_add(h.id, {})
 		var c := _folk(h)
 		for v in _nodes:
-			if v.d.get("resource", "") == "gas" and v.hp > 0.0 and v.pos.distance_to(h.pos) < MINES and v.tag != "node" and _nearest_any_hall(v.pos) == h:
+			if v.d.get("resource", "") == "gas" and v.hp > 0.0 and v.pos.distance_to(h.pos) < MINES and v.tag != "node" and _nearest_any_hall(v.pos) == h and not near(v.pos, 10.0, 1).any(func(f: Unit) -> bool: return f.armed and not f.tame): # not into the middle of a fight
 				var b := raise(h.owner, c.gas, v.pos)
 				if now:
 					b.built = 1.0

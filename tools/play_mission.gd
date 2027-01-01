@@ -1,7 +1,7 @@
 extends "res://tools/opening.gd"
 ## A mission played by a script, in seconds: godot --headless --path . -s tools/play_mission.gd -- game=freight me=marshal difficulty=normal seed=1 [idle=1] [say=1] [farm=0]
 ## It builds and trains as tools/opening.gd does, takes camps between the trains, and goes for a train as soon as one is announced.
-## brief=1: one line. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
+## brief=1: one line; houses lost are those of the base. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
 ## was first hit, and when it fell.
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
@@ -56,7 +56,10 @@ func _mission(me: String) -> void:
 					q[3] = q[0].ids.size()
 		for e: Dictionary in w.events:
 			if e.e == "die" and e.team == 0 and e.structure:
-				houses += 1
+				var wild: bool = w.camps.any(func(c: Dictionary) -> bool: return c.at.distance_to(e.pos) < 8.0)
+				houses += 0 if wild else 1 # the pump on a camp's vent falls to the Brothers and is no house of the base
+				if o.say == "1":
+					print("  %2d:%02d lost %s at %s%s" % [w.tick / 1200, w.tick / 20 % 60, e.kind, e.pos, ", to the Brothers" if wild else ""])
 			if e.e == "say" and o.say == "1":
 				print("  %2d:%02d %s   army %d" % [w.tick / 1200, w.tick / 20 % 60, e.text, w.players[0].supply])
 	var m: RefCounted = w.mission
