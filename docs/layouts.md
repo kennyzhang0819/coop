@@ -27,9 +27,9 @@ Orange a Bull, violet a Hexer, red the Brothers.
 | --- | --- | --- | --- |
 | first camp | 9 s | 9 s | 9 s |
 | first place that matters | 29 s, the north bridge | 24 s, the upper track | 31 s, the western shelf |
-| the middle | 43 s, the isle | 49 s, the middle bridge | 47 s, the temple |
-| the nearer Blight base | 70 s | 57 s | 78 s |
-| the Blight's heart | 87 s | 92 s | 92 s |
+| the middle | 45 s, the isle | 49 s, the middle bridge | 47 s, the temple |
+| the nearer Blight base | 73 s | 57 s | 78 s |
+| the Blight's heart | 89 s | 93 s | 93 s |
 | ways to the heart that keep apart | 3 | 3 | 3 |
 
 - **One start** in the north west on high ground, twice the building room of before. The place beside it is an expansion on the same high ground, or an ally's start.
