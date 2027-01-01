@@ -43,7 +43,7 @@ def cups():
         up = V(-0.18 * side, -0.10, 1)
         out.append(leaf(p, 0.285, [up, up, up, norm(up + V(0.2 * side, -0.2, 0)), norm(up + V(0.3 * side, -0.3, 0))], cup=-0.85, keel=-0.10, profile=[0.16, 0.34, 0.86, 1.0, 0.92, 0.62, 0.30, 0.05], thick=0.035, lo=(7, 8), puff=0, veins=5, hi=(72, 96), skin=blade(GREEN, GREEN_DARK, GREEN_PALE, rim=0.8, lit=side, veins=0.8)).on(f"cup{i}").set(name="cup", dens=1.05))
         # what always stands in its hollow
-        out.append(ball(0.105, 8, 32, dew()).scale(1.1, 1.1, 0.35).move(*(b + (0, 0, 0.035))).on(f"cup{i}").set(name="puddle", ghost=True, alone=True))
+        out.append(ball(0.105, 8, 32, dew()).scale(1.1, 1.1, 0.35).move(*(b + (0, 0, 0.035))).on(f"puddle{i}").set(name="puddle", ghost=True, alone=True))
     return out
 
 
@@ -83,15 +83,18 @@ def bowl():
         p = [BOWL + d * 0.06 - (0, 0, 0.09), BOWL + d * 0.27 - (0, 0, 0.03), BOWL + d * 0.38 + (0, 0, 0.11), BOWL + d * 0.47 + (0, 0, 0.21)]
         out.append(leaf(p, 0.20, [V(0, 0, 1), norm(V(0, 0, 1) - d * 0.3), norm(V(0, 0, 0.7) - d), norm(V(0, 0, 0.9) - d)], cup=-0.35, keel=-0.05, profile="broad", thick=0.028, lo=(5, 6), puff=0, veins=5, skin=blade("#6f9152", "#31553a", "#c3cf8e", rim=0.6, lit=1 if k % 2 else -1)).on("bowl").set(name="petal", dens=0.8))
 
-    def pool(c):
+    def pool(c, dull=False):
         q = np.hypot(c.P[:, 0] - BOWL[0], c.P[:, 1] - BOWL[1]) / 0.36
         k = np.sin(q * 15 + 0.8 * hand(c.P, 0.3, 4))
+        if dull:
+            return plain(c, mix(tile(c, "#2f5a4c"), tile(c, "#3d6d5a"), step(-0.1, 0.1, k)), 0.3, edgy=0.0)
         a = mix(tile(c, "#6fc797"), tile(c, "#b6efc8"), step(-0.1, 0.1, k))
         a = mix(a, tile(c, DEW_CORE), step(0.55, 0.40, q))
         d = plain(c, a, 0.3, edgy=0.0)
         d["emit"][:] = 0.8
         return d
-    out.append(ball(0.365, 10, 48, pool).scale(1, 1, 0.16).move(*(BOWL + (0, 0, 0.07))).on("pool").set(name="pool", dens=0.9, alone=True))
+    out.append(ball(0.365, 10, 48, pool).scale(1, 1, 0.16).move(*(BOWL + (0, 0, 0.07))).on("shine").set(name="shine", dens=0.9, alone=True))
+    out.append(ball(0.365, 8, 40, lambda c: pool(c, True)).scale(1, 1, 0.10).move(*(BOWL + (0, 0, 0.065))).on("pool").set(name="pool", dens=0.7, alone=True))          # what one sees when it is empty
     for k in (0, 1):
         out.append(lathe([(-0.10, 0.0), (-0.085, 0.060), (-0.02, 0.092), (0.04, 0.070), (0.10, 0.030), (0.16, 0.0)], 9, 34, dew(), 0.012, "z").on(f"drop{k}").set(name="drop", ghost=True, alone=True))
     return out
@@ -154,6 +157,8 @@ def dew_still(textures=True):
     m.bone("stalk2", STEM[3] * 0.5 + STEM[4] * 0.5, "stalk1")
     for i, (a, b, c_) in enumerate(CUPS):
         m.bone(f"cup{i}", a, "stalk2" if i == 0 else "stalk1" if i < 3 else "stalk0")
+    for i, (a, b, c_) in enumerate(CUPS):
+        m.bone(f"puddle{i}", b, f"cup{i}")
     for i, b in enumerate(BELLS):
         m.bone(f"bell{i}", V(*b) + (0, 0, 0.27), "stalk2")
     for n, q in (("flagL", -1), ("flagR", 1)):
@@ -161,6 +166,7 @@ def dew_still(textures=True):
     m.bone("leaf", STEM[4] + V(0.5, 0, 0.2), "stalk2")
     m.bone("bowl", BOWL - (0, 0, 0.09))
     m.bone("pool", BOWL + (0, 0, 0.05), "bowl")
+    m.bone("shine", BOWL + (0, 0, 0.06), "pool")
     m.bone("glow", BOWL + (0, 0, 0.20), "bowl")
     m.bone("tip", BELLS[1], "stalk2")
     for k in (0, 1):
@@ -174,5 +180,6 @@ def dew_still(textures=True):
     m.add(stalk(), cups(), bells(), bowl(), ladybird())
     import dew_still_motion
     dew_still_motion.clips(m)
+    m.info["fills"] = {"turn": ["puddle3", "puddle2", "puddle1", "puddle0"], "with": "shine", "any": ["drop0", "drop1"]}
     m.build(textures)
     return m
