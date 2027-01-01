@@ -936,7 +936,7 @@ func _on_power(e: Dictionary) -> void:
 				puff(Looks.PETAL, g + spread(1.0, 0.4), spread(r * 0.9, 4.0), 0.24, 0.14, _rng.randf_range(0.8, 1.4), tone.lerp(Color(0.4, 0.7, 0.3), luck()), 3.0, 1.4, 5)
 			for i in 3:
 				mark(Looks.SHOCK, g, 0.4, r * 1.2, 0.8, tone, 0, false, i * 0.18)
-		"p_repair":
+		"p_standard":
 			streak(Looks.PILLAR, g + Vector3(0, 20, 0), g, 1.2, 0.7, Looks.tone("green"))
 			for i in 30:
 				puff(Looks.CROSS, g + spread(r * 0.95, 0.5), Vector3(0, 1.3, 0), 0.22, 0.17, 1.2, Looks.tone("green"), 0, 0.6, 0, 0, luck() * 0.9)

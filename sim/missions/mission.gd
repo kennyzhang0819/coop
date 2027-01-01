@@ -113,6 +113,21 @@ func print_of() -> Array:
 	return [bonus, foe.groups.size(), bosses.all.size()]
 
 
+## Cells to walk from one place to another, by the land as it is.
+func walk(w: RefCounted, from: Vector2, to: Vector2) -> float:
+	var p: PackedVector2Array = w.astar.get_point_path(Vector2i(w.near_free(from).floor()), Vector2i(w.near_free(to).floor()))
+	var far := 0.0
+	for i in p.size() - 1:
+		far += p[i].distance_to(p[i + 1])
+	return far
+
+
+## Seconds a wave needs from there to the nearest hall of the player.
+func march(w: RefCounted, from: Vector2) -> float:
+	var hall: RefCounted = w.nearest_hall(from, 0)
+	return walk(w, from, hall.pos) / Foe.PACE if hall != null else 60.0
+
+
 func say(w: RefCounted, text: String, k: String, at: Vector2, bad := false) -> void:
 	w.emit("say", at, {"text": text, "k": k, "bad": bad})
 

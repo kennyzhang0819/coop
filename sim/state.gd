@@ -292,7 +292,7 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.shield_max = float(u.d.shield)
 	u.shield = u.shield_max
 	if u.d.has("energy"):
-		u.energy = u.d.energy[0] * (2.0 if owner < 2 and players[owner].commander == "gardener" and not u.structure else 1.0)
+		u.energy = u.d.energy[0] * (2.0 if owner < 2 and not u.structure and players[owner].up("g_storm") else 1.0)
 		u.energy_max = u.d.energy[1]
 	elif u.d.get("hall", false) and not u.d.abilities.is_empty():
 		u.energy = 50.0
@@ -319,9 +319,16 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	return u
 
 
+## The numbers of a kind as `owner` has it: his nodes may have changed them.
+func d_of(owner: int, kind: String) -> Dictionary:
+	if owner < players.size() and players[owner].kinds.has(kind):
+		return players[owner].kinds[kind]
+	return Defs.UNITS[kind]
+
+
 func _wear(u: Unit, kind: String) -> void:
 	u.kind = kind
-	u.d = Defs.UNITS[kind]
+	u.d = d_of(u.owner, kind)
 	u.air = u.d.air
 	u.structure = u.d.has("structure")
 	u.r = u.d.r
@@ -407,6 +414,7 @@ func max_hp(u: Unit) -> float:
 			hp += 10
 		elif u.kind == "puffer" and p.up("puffer_roll"):
 			hp += 5
+		hp *= 1.0 + 0.1 * u.level
 	return hp
 
 

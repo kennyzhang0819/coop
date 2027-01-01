@@ -1,4 +1,4 @@
-extends "res://sim/powers.gd"
+extends "res://sim/leaders.gd"
 ## Camps: guards who mind their own business until somebody hits them or casts at them, and go home when he leaves. Who clears one is
 ## paid, and so is his ally; after a while they are back, a little stronger. Wounds stay when they go home, and heal slowly there. What each does: data/camps.json.
 

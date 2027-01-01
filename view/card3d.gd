@@ -155,7 +155,7 @@ func _houses(race: String) -> Array:
 
 func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.UNITS[k]
+	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
 	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
@@ -277,7 +277,7 @@ func _school(out: Array, from: int, all: Array) -> void:
 
 func _to_train(k: String, us: Array) -> Dictionary:
 	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.UNITS[k]
+	var d: Dictionary = w.d_of(0, k)
 	var n := 2 if d.has("pair") else 1
 	var miss: String = w.lacks(0, d)
 	var cost: Array = [d.cost[0] * n, d.cost[1] * n]

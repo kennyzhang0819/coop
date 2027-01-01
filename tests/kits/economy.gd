@@ -213,7 +213,7 @@ func t_marshal() -> void:
 	run(4.9)
 	eq(b.hp, 100.0, "not in combat")
 	run(1.1)
-	eq(b.hp, 112.0, "12 a second, twice what others do", 1.5)
+	eq(b.hp, 106.0, "6 a second, as anybody's", 1.0)
 
 
 func t_neutral() -> void:

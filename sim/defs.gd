@@ -24,6 +24,8 @@ static var UPGRADES := {}
 static var COMMANDERS := {}
 static var POWERS := {}
 static var CAMPS := {}
+static var NODES := {} # what a commander learns from one mission to the next: data/nodes.json
+static var LEVELS := {} # and the experience for it: data/levels.json
 static var RULES := {} # army cap, income, distances: data/rules.json
 
 
@@ -36,6 +38,8 @@ static func load_all() -> void:
 	POWERS = read("res://data/powers.json")
 	RULES = read("res://data/rules.json")
 	CAMPS = read("res://data/camps.json")
+	NODES = read("res://data/nodes.json")
+	LEVELS = read("res://data/levels.json")
 	var raw := read("res://data/units.json")
 	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "src": "Mineral Field"}
 	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "src": "Vespene Geyser"}

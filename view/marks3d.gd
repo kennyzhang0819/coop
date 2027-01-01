@@ -111,6 +111,7 @@ func draw(_delta: float) -> void:
 			_arrows(s.p, (now - s.t) / float(ANSWER), s.col, Units.FLY)
 			_beam(s.p, (now - s.t) / float(ANSWER), s.col)
 	_paths()
+	_pack()
 	_aim()
 	paint.clear_surfaces()
 	if not _verts.is_empty():
@@ -119,6 +120,15 @@ func draw(_delta: float) -> void:
 			paint.surface_set_color(_cols[i])
 			paint.surface_add_vertex(_verts[i])
 		paint.surface_end()
+
+
+## How far Pack Alpha leads: who stands in it is faster.
+func _pack() -> void:
+	var w: RefCounted = play.world
+	for id: int in [w.players[0].hero, w.players[0].mate]:
+		var h: RefCounted = w.unit(id)
+		if h != null and h.hp > 0.0:
+			_circle(h.pos, float(w.Defs.RULES.pack.r), 0.12, Color(CAST, 0.6 if play.select.has.has(id) else 0.22))
 
 
 # --- rings ---
