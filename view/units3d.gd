@@ -8,19 +8,24 @@ const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
 const Layer := preload("res://view/layer3d.gd")
+const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var aims: RefCounted # the world, asked where turrets look
+var part_of := 0.0 # what part of a tick is shown, less one
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var casts := {} # who cast what last, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
+var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
+var _dt := 1.0 # seconds since the last picture
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
@@ -42,6 +47,9 @@ func _init(g: Ground) -> void:
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
+	aims = world
+	part_of = part - 1.0
+	_dt = delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -62,6 +70,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				more -= 1
 				_drop(u.id)
 				by_id[u.id] = _stand(u)
+				if world.tick - u.born < 10 and not u.moving and by_id[u.id].play != null and by_id[u.id].play.has_animation("rise"):
+					by_id[u.id]["rises"] = true
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
@@ -164,31 +174,49 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
-	o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+	o.look_at = lerp_angle(o.look_at, -aims.aim_of(u, part_of), 1.0 - exp(-(40.0 if u.turret > 0.0 else 10.0) * delta))
 	if o.head != null:
 		o.head.angle = o.look_at
 	else:
 		o.n.rotation.y = o.look_at
 
 
-## HD units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
+## and who stands but is pushed along walks too.
+func _walks(o: Dictionary, u: RefCounted) -> bool:
+	var dt := _dt
+	var now: float = u.was.distance_to(u.pos) * 20.0
+	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
+	var did: bool = o.get("walks", false)
+	o["walks"] = now > 0.05 and (o.speed > (0.15 if did else 0.3) if u.moving else o.speed > (0.5 if did else 0.8))
+	return o.walks
+
+
+## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
+## while it stands.
 func _steer(o: Dictionary, u: RefCounted) -> void:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
+	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
+	var hull: float = aim if u.turret > 0.0 and o.turret == null and not u.moving else -u.face
 	if not o.has("steered"):
 		o["steered"] = true
-		o.n.rotation.y = -u.face
-		o.look_at = -u.face
+		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		if o.has("habit"):
+			Habits.watch(o, u, _foe(u), dt)
 		return
-	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
-	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
-		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
-	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+	o.n.rotation.y = rotate_toward(o.n.rotation.y, hull, 3.6 * dt)
+	o.look_at = aim
+	o.turret.angle = angle_difference(o.n.rotation.y, aim)
 
 
-static func fine_turn(o: Dictionary) -> bool:
-	return o.get("fine", false)
+## Where whom it is after stands, or INF.
+func _foe(u: RefCounted) -> Vector2:
+	if u.tgt <= 0 or not by_id.has(u.tgt):
+		return Vector2.INF
+	var p: Vector3 = by_id[u.tgt].n.position
+	return Vector2(p.x, p.z)
 
 
 ## How high a unit stands, in metres.
@@ -240,7 +268,7 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.bones = b
 				o.tip = b.find_bone("tip")
 				o.tip2 = b.find_bone("tip2")
-			if fine and b.find_bone("turret") >= 0:
+			if b.find_bone("turret") >= 0:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)
@@ -251,27 +279,30 @@ func _stand(u: RefCounted) -> Dictionary:
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
 	add_child(o.n)
+	if o.fine:
+		Habits.on(o, facts_of(u.d.art))
 	return o
 
 
 func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
-	var clip := "walk" if u.moving else "idle"
+	var clip := "walk" if _walks(o, u) else "idle"
 	if u.d.has("rail"): # the track says where it looks
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
 	elif not u.structure: # a hall's gate looks at the camera
-		if fine_turn(o):
-			_steer(o, u)
-		else:
-			o.n.rotation.y = -u.face
+		_steer(o, u)
 	if o.play == null:
 		return
 	if _turning(o, u):
 		return
-	if _special(o, u, tick):
+	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
-	if tick - u.fire_tick < 12:
-		clip = "attack"
+	var blow := attack_clip(u)
+	if blow == "attack":
+		blow = Habits.blow(o, u, tick)
+	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
+	if tick - u.fire_tick < shown:
+		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
@@ -280,22 +311,38 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
-			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
-				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
+			if o.play.current_animation != name or (clip.begins_with("attack") and u.fire_tick != o.get("fired", -1)):
+				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					o.play.stop(true)
+					if name == o.play.current_animation: # the same blow again; into another clip it blends
+						o.play.stop(true)
 					o.play.play(name, 0.12)
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
 			elif clip == "charge":
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
+
+
+## Which clip its last blow or shot is: who strikes on the ground and spits at flyers has an `attack_air` beside its `attack`.
+## The weapon is written into `blow` by fx_hd.gd as it is fired.
+func attack_clip(u: RefCounted) -> String:
+	var clips: Dictionary = facts_of(u.d.art).get("clips", {})
+	if by_id.get(u.id, {}).get("blow", {}).get("t", "") == "a" and clips.has(u.d.pre + "attack_air"):
+		return u.d.pre + "attack_air"
+	return u.d.pre + "attack" if clips.has(u.d.pre + "attack") else "attack"
+
+
+## Ticks a blow is shown: one who stands still follows through.
+func _lasts(u: RefCounted, clip: String) -> int:
+	var f: Dictionary = facts_of(u.d.art).get("clips", {}).get(clip, {})
+	return 12 if f.is_empty() or f.loop else maxi(12, int(float(f.seconds) * 20.0) - 2)
 
 
 ## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
@@ -307,6 +354,15 @@ func ring(id: int) -> void:
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if o.has("rises"): # out of the ground, unless there is something to do
+		if o.rises and not u.moving and tick - u.fire_tick >= 12:
+			o["rises"] = false
+			p.speed_scale = 1.0
+			p.play("rise")
+			risen.append([u.id, p.get_animation("rise").length])
+		if p.current_animation == "rise" and p.is_playing() and not u.moving and tick - u.fire_tick >= 12:
+			return true
+		o.erase("rises")
 	if o.has("ringing"):
 		if p.current_animation != "ring":
 			if o.ringing and p.has_animation("ring"):

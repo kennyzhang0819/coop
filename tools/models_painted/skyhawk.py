@@ -114,5 +114,6 @@ def skyhawk(textures=True):
     swell(m, {"foot.L": 1.30, "foot.R": 1.30, "head": 1.10})
     grow(m, {"gun": (1.0, 1.35, 1.35)})
     skyhawk_moves.more(m, WING, TAIL)
+    m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m

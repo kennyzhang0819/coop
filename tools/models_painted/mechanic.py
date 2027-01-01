@@ -54,6 +54,7 @@ def mechanic(textures=True):
     swell(m, {"head": 1.20, "cap": (1.20, "head"), "hand.R": 1.30, "fore.L": 1.16, "jaw0": (1.16, "fore.L"), "jaw1": (1.16, "fore.L"), "jaw2": (1.16, "fore.L"), "flame": (1.16, "fore.L"), "tip": (1.16, "fore.L"),
               "foot.L": 1.20, "foot.R": 1.20, "pad.L": 1.16, "pad.R": 1.16, "wrench": 1.06})
     grow(m, {"wrench head": (1.22, 1.30, 1.16), "light": (1.35, 1.12, 1.35), "goggle": 1.12, "buckle": 1.25, "knee pad": 1.1, "collar": 1.15})
+    m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m
 

@@ -163,6 +163,7 @@ def marksman(textures=True):
     for side in "LR":
         m.add(glove(J, side, 1.3, up=(0.25, 0, 1) if side == "R" else (1, 0.0, 0.0)), vambrace(J, side, IRON_MID))
     marksman_moves.clips(m, man, AXIS, tails, trail)
+    m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m
 

@@ -6,6 +6,9 @@
  "parts": 45,
  "bones": 35,
  "stride": 1.491,
+ "look": {
+  "head": 0.8
+ },
  "clips": {
   "idle": {
    "seconds": 6.0,

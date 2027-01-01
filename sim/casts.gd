@@ -85,7 +85,7 @@ func good_target(u: Unit, a: String, t: Unit) -> bool:
 	var house := t.attr("structure")
 	match ab.aim:
 		"enemy":
-			if not may_attack(u, t): return false
+			if not may_attack(u, t) and not (ab.has("friend") and may_hit(u, t)): return false
 		"ally":
 			if t.team != u.team or t == u: return false
 		"unit":
@@ -107,6 +107,46 @@ func good_target(u: Unit, a: String, t: Unit) -> bool:
 	if a == "mirage":
 		return not house and not t.mirage and not t.d.has("hero") and not t.d.has("unique") and not t.buff("egg") and t.dies == 0
 	return true
+
+
+## Why an ability cannot go to somebody, in words for the player, or "".
+func target_error(u: Unit, a: String, t: Unit) -> String:
+	if good_target(u, a, t):
+		return ""
+	var ab := spot(a)
+	if t == null or t.hp <= 0.0:
+		return "It is gone"
+	if t == u:
+		return "Not on itself"
+	if t.d.has("resource") or t.team > 1 or not ab.has("aim"):
+		return "Not a target for that"
+	if t.buff("stasis"):
+		return "Nothing can reach it now"
+	if t.team != u.team and not can_see(u.team, t):
+		return "Cannot be seen"
+	match ab.aim:
+		"enemy":
+			if t.team == u.team and not ab.has("friend"): return "Only on an enemy"
+		"ally":
+			if t.team != u.team: return "Only on a friend"
+		"hall":
+			return "Only on a den"
+		"own_building":
+			return "Only on your own building"
+		"unit":
+			if t.structure: return "Not on structures"
+			if t.team == u.team: return "Not on your ally's units"
+	match ab.get("only", ""):
+		"bio": return "Only on the living" if not t.attr("bio") else "Not on structures"
+		"structure": return "Only on structures"
+		"mech_psi": return "Only on machines and psionics"
+		"air": return "Only on flyers"
+		"energy": return "It has no energy"
+		"liftable": return "It is in the air" if t.air or t.lifted else "Too heavy"
+		"unit": return "Not on structures" if t.attr("structure") else "Not on that one"
+	if a == "load":
+		return "Not your unit" if t.owner != u.owner else ("No room" if not t.air and not t.structure and not room_for(u, t) else "Cannot be carried")
+	return "Not a target for that"
 
 
 func cargo_size(t: Unit) -> int:
@@ -140,6 +180,7 @@ func board(u: Unit, t: Unit) -> void:
 	t.orders.clear()
 	t.moving = false
 	t.tgt = 0
+	t.wet = true # it shoots from the wall now
 	u.cargo.append(t.id)
 
 
@@ -275,7 +316,10 @@ func _channel(u: Unit) -> bool:
 		stop_cast(u)
 		return false
 	if t != null:
-		u.face = (t.pos - u.pos).angle()
+		if u.turret == 0.0:
+			u.face = (t.pos - u.pos).angle()
+		else:
+			swing(u, t.pos)
 	match c.a:
 		"barrage":
 			add_buff(t, "stun", 0.2)
@@ -679,10 +723,12 @@ func _live(u: Unit, dt := DT) -> void:
 		u.shield = minf(u.shield_max, u.shield + 2.8 * dt)
 	if u.buff("locking"):
 		var t := unit(u.buffs.locking.v)
-		if u.stunned or not may_attack(u, t) or gap(u, t) > spot("lock_on").keep:
+		if u.stunned or not may_hit(u, t) or gap(u, t) > spot("lock_on").keep:
 			u.buffs.erase("locking")
+			swing(u, Vector2.INF)
 		elif (u.buffs.locking.until - tick) % 8 == 0:
 			hurt(t, spot("lock_on").dmg / floorf((spot("lock_on").time * TICK - 1.0) / 8.0), u)
+			swing(u, t.pos)
 			u.fire_tick = tick
 			emit("fire", u.pos, {"u": u.id, "t": t.id, "w": u.d.w[0], "to": t.pos, "kind": u.kind})
 	if u.buff("shaded") and u.buffs.shaded.until - tick <= TICK:
@@ -714,7 +760,7 @@ func _auto_lock(u: Unit) -> void:
 	if (tick + u.id) % 5 != 0 or u.buff("locking") or not (u.orders.is_empty() or u.orders[0].t in ["amove", "hold", "patrol"]):
 		return
 	var t := unit(u.tgt)
-	if t == null or t.attr("structure") or cast_error(u, "lock_on") != "" or not good_target(u, "lock_on", t) or gap(u, t) > spot("lock_on").range:
+	if t == null or t.team == u.team or t.attr("structure") or cast_error(u, "lock_on") != "" or not good_target(u, "lock_on", t) or gap(u, t) > spot("lock_on").range:
 		return
 	begin_cast(u, "lock_on", t.pos, t)
 

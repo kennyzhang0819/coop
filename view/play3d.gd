@@ -2,12 +2,12 @@ extends Node
 ## One person plays on the 3D board: what is selected, what is ordered, the marks on the ground and the HUD.
 ## board3d.gd calls begin() on a new map and heard() after each tick. See docs/controls.md.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Select := preload("res://view/select3d.gd")
 const Orders := preload("res://view/orders3d.gd")
 const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
-const Hud := preload("res://view/hud.gd")
+const Hud := preload("res://view/hud/stroke.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
@@ -85,12 +85,12 @@ func tell(c: Dictionary) -> String:
 	return err
 
 
-## The console hides the bottom of the land, so what is looked at stands a little above the middle.
+## The stroke lies on the bottom of the land, so what is looked at stands a little above the middle.
 func look(p: Vector2) -> void:
-	board.cam.look_at_place(p + Vector2(0, 0.38 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
+	board.cam.look_at_place(p + Vector2(0, 0.10 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
 
 
-func ping(p: Vector2, col := Kit.WARN) -> void:
+func ping(p: Vector2, col := Brush.WARN) -> void:
 	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col})
 	if pings.size() > 12:
 		pings.pop_front()
@@ -130,17 +130,17 @@ func heard() -> void:
 					note(e.pos)
 			"built":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.kind) + " finished", Kit.kind(world.Defs.UNITS[e.kind].art), Kit.TEXT, e.pos)
+					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].art), Brush.CREAM, e.pos)
 					note(e.pos)
 			"known":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.k) + " researched", Kit.icon(world.Defs.UPGRADES[e.k].icon), Kit.TEXT, e.pos)
+					hud.tell(world.name_of(e.k) + " researched", Brush.icon(world.Defs.UPGRADES[e.k].icon), Brush.CREAM, e.pos)
 					note(e.pos)
 			"power":
 				if e.owner == 1 and world.Defs.POWERS[e.k].aim:
-					ping(e.pos, Kit.OIL)
+					ping(e.pos, Brush.OIL)
 			"nuke":
-				ping(e.pos, Kit.BAD)
+				ping(e.pos, Brush.BAD)
 	if world.tick % 5 == 0:
 		_alarm()
 
@@ -150,19 +150,19 @@ func _alarm() -> void:
 	var from := _hit_seen
 	_hit_seen = world.tick
 	for u: RefCounted in world.units:
-		if u.owner > 1 or u.hit_tick <= from or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
+		if u.owner > 1 or u.hit_tick <= from or u.sore == u.hit_tick or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
 			continue
 		if _alarms.any(func(a: Array) -> bool: return a[0].distance_to(u.pos) < 14.0 and world.tick - a[1] < QUIET * world.TICK):
 			continue
 		_alarms = _alarms.filter(func(a: Array) -> bool: return world.tick - a[1] < QUIET * world.TICK)
 		_alarms.append([u.pos, world.tick])
-		ping(u.pos, Kit.BAD)
+		ping(u.pos, Brush.BAD)
 		note(u.pos)
 		if u.owner == 1:
-			hud.tell("Your ally is under attack", Kit.icon("shelter"), Kit.WARN, u.pos)
+			hud.tell("Your ally is under attack", Brush.icon("bell"), Brush.WARN, u.pos)
 		elif not select.in_sight(u):
 			var home: bool = u.structure or u.d.has("worker")
-			hud.tell("Your base is under attack" if home else "Your forces are under attack", Kit.icon("building" if home else "attack"), Kit.BAD, u.pos)
+			hud.tell("Your base is under attack" if home else "Your forces are under attack", Brush.icon("bell"), Brush.BAD, u.pos)
 
 
 func _process(delta: float) -> void:
