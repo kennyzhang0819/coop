@@ -163,37 +163,6 @@
    }
   }
  },
- "cruiser": {
-  "faction": "humans",
-  "height": 2.03,
-  "wide": 3.74,
-  "tris": 3490,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": true,
-    "hit": 0.0
-   },
-   "cast": {
-    "seconds": 1.6,
-    "loop": false,
-    "hit": 1.05
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "dew_still": {
   "faction": "plants",
   "height": 1.76,

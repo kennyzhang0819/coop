@@ -630,9 +630,9 @@ func _let_go(o: Dictionary) -> void:
 		o.from = tip_of(u)
 		if units.by_id[u.id].get("tip2", -1) >= 0:
 			o["tips"] = [o.from, units.tip_of(u.id, true)]
-			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
-				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
-				o.from = o.tips[0]
+		if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
+			o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
+			o.from = o.tips[0]
 		if o.style.has("from"):
 			o.from = units.place_of(u.id, o.style.from, o.from)
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))

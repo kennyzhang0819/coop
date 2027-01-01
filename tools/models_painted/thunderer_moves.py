@@ -9,7 +9,7 @@ from model import ease, hang, settle, stride_foot, tear, wave
 STRIDE = 2.0
 
 
-def clips(m, flag, pennant):
+def clips(m, flag):
     rest = {k: Vector(v[0]) for k, v in m.bones.items()}
 
     def stand(p, feet=None):
@@ -22,7 +22,6 @@ def clips(m, flag, pennant):
     def trailing(loop, wind=(0, 0, 0)):
         def after(poses, s):
             hang(poses, s, flag, loop, stiff=12, damp=3.0, weight=9.0, wind=wind, limit=60)
-            hang(poses, s, pennant, loop, stiff=7, damp=2.6, weight=2.0, wind=(-5 + 3 * wind[0], 1.0 + wind[1], 1.2), limit=80)
         return after
 
     def swing(p, left, right=None):
