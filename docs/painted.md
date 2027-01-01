@@ -110,9 +110,9 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 
 The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
 
-- **Sandstone** lies in beds without corners, hard ones standing out over soft ones: pale orange tops, rust and cream in bands by height (`brush.BANDS`), violet under them.
+- **Sandstone** lies in beds without corners, hard ones standing out over soft ones: warm red, with ochre in bands by height (`brush.BANDS`) and teal under them; always darker and redder than the ground one walks on.
 - **Sand** is calmer than a meadow: two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`). Ripples in a few places, cracked clay where the wind has taken the sand. `steps` in the plan paints a stair, `casts` the shadow of what stands alone, `glow` firelight.
-- **Against the orange**: turquoise in water and cloth, gold on the old ones' works, green only by the water, and shade that is blue.
+- **Against the orange**: turquoise in water and cloth, gold on the old ones' works, one green oasis, a few cacti and dry thorn trees on the rock (`dry`, `cactus`), and shade that leans to teal.
 - **Left to do**: everything but the ramp: the temple, the tombs, the river, the edge of the land (still a lake), camps.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).

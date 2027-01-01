@@ -71,14 +71,14 @@ def ribs(seed):
     """Of something large that lies half in the ground."""
     r = random.Random(seed)
     bm = bmesh.new()
-    limb(bm, [Vector((-1.5, 0, 0.12)), Vector((-0.5, 0.05, 0.22)), Vector((0.7, 0, 0.18)), Vector((1.7, -0.15, 0.02))], [0.10, 0.13, 0.12, 0.05], 7)
-    for i in range(6):
-        x = -1.15 + i * 0.40
-        h = (0.55, 0.78, 0.86, 0.80, 0.62, 0.42)[i]
+    limb(bm, [Vector((-1.5, 0, 0.12)), Vector((-0.5, 0.05, 0.22)), Vector((0.7, 0, 0.18)), Vector((1.7, -0.15, 0.02))], [0.17, 0.21, 0.20, 0.09], 8)
+    for i in range(4):  # few and thick: thin ones are lines from above
+        x = -1.05 + i * 0.64
+        h = (0.66, 0.88, 0.86, 0.60)[i]
         for s in (-1, 1):
-            if (i, s) in ((3, 1), (5, -1)):
+            if (i, s) in ((3, 1),):
                 continue
-            limb(bm, [Vector((x, 0.03 * s, 0.20)), Vector((x - 0.05, s * h * 0.62, h * 0.80)), Vector((x - 0.02, s * h * 0.95, h * 0.55)), Vector((x + 0.08, s * h * 0.80, -0.08))], [0.085, 0.085, 0.075, 0.05], 6)
+            limb(bm, [Vector((x, 0.03 * s, 0.20)), Vector((x - 0.05, s * h * 0.62, h * 0.80)), Vector((x - 0.02, s * h * 0.95, h * 0.55)), Vector((x + 0.08, s * h * 0.80, -0.08))], [0.15, 0.16, 0.14, 0.10], 7)
     return bm
 
 
@@ -87,7 +87,7 @@ def skull(seed):
     bm = bmesh.new()
     hull(bm, [Vector(p) for p in ((-0.34, 0.15, 0.40), (0.34, 0.15, 0.40), (-0.30, 0.45, 0.10), (0.30, 0.45, 0.10), (-0.36, -0.10, 0.30), (0.36, -0.10, 0.30), (-0.16, -0.78, 0.10), (0.16, -0.78, 0.10), (-0.14, -0.74, 0.24), (0.14, -0.74, 0.24), (0, 0.10, 0.52), (-0.20, -0.2, 0.0), (0.20, -0.2, 0.0))])
     for s in (-1, 1):
-        limb(bm, [Vector((s * 0.26, 0.18, 0.36)), Vector((s * 0.72, 0.30, 0.46)), Vector((s * 1.02, 0.02, 0.62)), Vector((s * 1.05, -0.35, 0.78))], [0.13, 0.11, 0.08, 0.02], 7)
+        limb(bm, [Vector((s * 0.26, 0.18, 0.36)), Vector((s * 0.72, 0.30, 0.46)), Vector((s * 1.02, 0.02, 0.62)), Vector((s * 1.05, -0.35, 0.78))], [0.18, 0.16, 0.12, 0.04], 7)
         limb(bm, [Vector((s * 0.13, -0.05, 0.50)), Vector((s * 0.33, -0.08, 0.44))], [0.07, 0.07], 6)
     return bm
 
@@ -95,14 +95,14 @@ def skull(seed):
 def bones(seed):
     r = random.Random(seed)
     bm = bmesh.new()
-    for x, y, t, l in ((0, 0, 0.4, 1.0), (0.35, 0.3, 2.0, 0.8), (-0.45, 0.25, 1.1, 0.6)):
+    for x, y, t, l in ((0, 0, 0.4, 1.25), (0.25, 0.45, 2.3, 0.95)):
         d = Vector((math.cos(t), math.sin(t), 0)) * l / 2
         c = Vector((x, y, 0.09))
-        limb(bm, [c - d, c, c + d], [0.075, 0.055, 0.075], 6)
+        limb(bm, [c - d, c, c + d], [0.14, 0.105, 0.14], 7)
         for e in (-1, 1):
             for s in (-1, 1):
-                o = c + d * e + Vector((-d.y, d.x, 0)).normalized() * 0.07 * s
-                hull(bm, [o + Vector((math.cos(k * 1.05) * 0.09, math.sin(k * 1.05) * 0.09, z)) for k in range(6) for z in (-0.07, 0.07)])
+                o = c + d * e + Vector((-d.y, d.x, 0)).normalized() * 0.13 * s
+                hull(bm, [o + Vector((math.cos(k * 1.05) * 0.16, math.sin(k * 1.05) * 0.16, z)) for k in range(6) for z in (-0.10, 0.12)])
     return bm
 
 
@@ -132,7 +132,7 @@ def nest(seed):
 
 def wild():
     sculpt.SOFT = 2
-    sculpt.bake("bones", [("ribs", ribs(1), 620, plain, 0.024), ("skull", skull(2), 380, plain, 0.024), ("bones", bones(3), 260, plain, 0.020), ("totem", totem(4), 320, plain, 0.016)], ("#b8aa8a", "#8f8370", "#5f5870", "#cfc2a2", None, None), 1024, 8, 0.06)
+    sculpt.bake("bones", [("ribs", ribs(1), 620, plain, 0.024), ("skull", skull(2), 380, plain, 0.024), ("bones", bones(3), 260, plain, 0.020), ("totem", totem(4), 320, plain, 0.016)], ("#dccfae", "#b3a58c", "#6d6680", "#efe5c8", None, None), 1024, 8, 0.06)
     sculpt.begin()
     sculpt.bake("nest", [("nest", nest(5), 900, plain, 0.026)], BARK, 1024, 8, 0.08)
 

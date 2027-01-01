@@ -16,13 +16,13 @@ MAP = json.load(open(os.path.join(G.ROOT, "data", "maps", "mesa.json")))
 G.CELLS = np.array([[int(c) for c in r] for r in MAP["rows"]])
 G.SCENERY = MAP["scenery"]
 
-SAND, LIT, DEEP = col("#dcb084"), col("#f0cfa0"), col("#c2916f")
-CLAY, CRACK = col("#c48c68"), col("#94645a")
-WAY, WAYLIT = col("#e8c195"), col("#f6d8aa")
-TOP, BAND, JOINT = col("#f0c69a"), col("#dea37c"), col("#a87868")
+SAND, LIT, DEEP = col("#dcbb92"), col("#efd6aa"), col("#c79f7c")
+CLAY, CRACK = col("#c8926e"), col("#94645a")
+WAY, WAYLIT = col("#e9cca2"), col("#f6deb4")
+TOP, BAND, JOINT = col("#e3a070"), col("#cf8459"), col("#9a5d46")
 POOL = [col(q) for q in ("#9cc9a4", "#55b3a6", "#2f8f97", "#2b6c86", "#8fd6c4")]
 STONE, STONELIT = col("#e6cba6"), col("#fae6c4")
-G.SHADE = np.array([0.56, 0.57, 0.80])
+G.SHADE = np.array([0.50, 0.58, 0.75])
 
 
 def shapes(c):
@@ -111,7 +111,7 @@ def shapes(c):
         throw = np.maximum(throw, nd.shift(wall, (sy * k, sx * k), order=1, mode="nearest"))
     throw = nd.gaussian_filter(nd.zoom(throw, 4, order=1), 0.18 * c.ppm) * step(0.3, -0.1, rock)
     shade = np.maximum(shade, throw * 0.85 * step(-1.0, 0.6, n3 * 0.6 + 0.4))
-    shaded = g * mix(np.ones(g.shape), np.array([0.60, 0.60, 0.80]), deep * 0.7) * mix(np.ones(g.shape), G.SHADE, shade)
+    shaded = g * mix(np.ones(g.shape), np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(np.ones(g.shape), G.SHADE, shade)
     for x0, y0, q, l, wide in G.PLAN.get("casts", []):  # what stands alone: a shadow as long as it is high
         k = np.clip((c.x - x0) * sx + (c.y - y0) * sy, 0, l * (sx * sx + sy * sy)) / (sx * sx + sy * sy)
         d = np.hypot(c.x - x0 - sx * k, c.y - y0 - sy * k) - wide * (1 - q * k / l) + (n3 - 0.5) * 0.12

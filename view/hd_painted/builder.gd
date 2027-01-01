@@ -22,7 +22,7 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("skin", Kit.texture(set_name))
 		if set_name != "painted/leaves":
 			m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
-		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" else 0.0)
+		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" or set_name.ends_with("/fire") else 0.0)
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())

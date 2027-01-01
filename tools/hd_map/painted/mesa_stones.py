@@ -1,5 +1,5 @@
 """Sandstone of the painted mesa, in beds, and what people once put there: python3.13 tools/hd_map/painted/mesa_stones.py
-[rocks|stones|old|sun|fire|cloth|palms] -> art3d/hd/painted_mesa/. Names and measures as in stones.py."""
+[rocks|stones|old|sun|fire|cloth|palms|dry|cactus] -> art3d/hd/painted_mesa/. Names and measures as in stones.py."""
 import math
 import random
 import sys
@@ -9,7 +9,7 @@ from brush import BARK, plain, sculpt
 from sculpt import Vector, bmesh, hewn, hull, limb
 
 sculpt.kit.target("painted_mesa")
-BEDS = ("#e6c294", "#c07a56", "#5d4c7c", "#fae6bd", None, None)
+BEDS = ("#dd9a68", "#b3573c", "#3c5f7a", "#f8d29a", None, None)
 CUT = ("#f0d9ab", "#d2a67a", "#74608a", "#fdefc8", None, None)
 
 
@@ -31,7 +31,7 @@ def slab(bm, r, at, w, d, t, turn=0.0):
     hull(bm, pts)
 
 
-def beds(seed, w, h, lean, deep=1.5, thick=(0.38, 0.80)):
+def beds(seed, w, h, lean, deep=1.5, thick=(0.55, 1.05)):
     """Layers that lie on each other, hard ones standing out over soft ones, all rounded by wind and sand."""
     r = random.Random(seed)
     bm = bmesh.new()
@@ -53,7 +53,7 @@ def beds(seed, w, h, lean, deep=1.5, thick=(0.38, 0.80)):
 
 
 def rocks():
-    brush.BANDS = "#a14f45"
+    brush.BANDS = "#d08a4c"
     brush.HIGH = [0.1, 1.6]
     brush.TOP = [0.42, 0.62]
     sculpt.SOFT = 5
@@ -65,7 +65,7 @@ def rocks():
 
 def stones():
     from stones import round_stone, scree
-    brush.BANDS, brush.HIGH = "#a14f45", []
+    brush.BANDS, brush.HIGH = "#d08a4c", []
     sculpt.bake("stones", [("stone_a", round_stone(31), 170, worn), ("stone_b", round_stone(32, 1.0), 180, worn), ("stone_c", round_stone(33, 0.5, 1.4), 170, worn),
         ("scree_a", scree(41, 8), 420, worn, 0.035), ("scree_b", scree(42, 6), 340, worn, 0.035), ("scree_c", scree(43, 10), 480, worn, 0.035)], BEDS, 1024, 8, 0.12)
 
@@ -143,10 +143,10 @@ def sun():
 
 def fire():
     """Flames as one body, for the bowls."""
-    sculpt.SOFT = 6
+    sculpt.SOFT = 9
     r = random.Random(9)
     bm = bmesh.new()
-    for x, y, h, q in ((0, 0, 1.15, 0.27), (0.24, 0.06, 0.75, 0.19), (-0.23, 0.08, 0.85, 0.20), (0.05, -0.22, 0.62, 0.18)):
+    for x, y, h, q in ((0, 0, 1.25, 0.34), (0.24, -0.10, 0.75, 0.24)):
         a = r.uniform(-1, 1)
         limb(bm, [Vector((x + 0.10 * math.sin(k * 1.7 + a) * k / 3, y, 0.92 + h * 1.25 * k / 5)) for k in range(6)], [q * s for s in (0.8, 1.1, 0.95, 0.62, 0.30, 0.05)], 8)
     brush.HIGH = []
@@ -188,6 +188,62 @@ def palms():
     sculpt.bake("palms", made, BARK, 1024, 8, 0.08)
 
 
-for s in sys.argv[1:] or ("rocks", "stones", "old", "sun", "fire", "cloth", "palms"):
+def thorn(seed, h):
+    """Dry since long: a bent trunk, few thick arms, all swept one way by the wind."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    trunk = [Vector((0.10 * k * k / 4, 0.10 * math.sin(k * 1.4 + seed), h * k / 5 - 0.15)) for k in range(6)]
+    limb(bm, trunk, [0.25, 0.20, 0.17, 0.14, 0.10, 0.05], 8)
+    for i in range(5):
+        p = trunk[2 + i % 3]
+        a = i * 1.257 + r.uniform(-0.3, 0.3)
+        d = Vector((math.cos(a) + 0.55, math.sin(a) * 0.9, 0)) * h * 0.30
+        q = p + d * 0.55 + Vector((0, 0, 0.26 * h * 0.5))
+        e = p + d + Vector((0, 0, 0.26 * h * r.uniform(0.7, 1.1)))
+        limb(bm, [p, q, e], [0.11, 0.085, 0.035], 7)
+        for s in (-1, 1):
+            limb(bm, [q, q + Vector((d.x * 0.35 - d.y * 0.45 * s, d.y * 0.35 + d.x * 0.45 * s, 0.20 * h * 0.5))], [0.065, 0.022], 6)
+    for i in range(4):
+        a = i * 1.571 + 0.4
+        limb(bm, [Vector((0, 0, 0.18)), Vector((math.cos(a) * 0.55, math.sin(a) * 0.55, -0.12))], [0.17, 0.06], 6)
+    return bm
+
+
+def dry():
+    sculpt.SOFT = 4
+    sculpt.bake("dry", [("thorn_a", thorn(3, 2.6), 760, plain, 0.028), ("thorn_b", thorn(8, 1.9), 640, plain, 0.026)], ("#c9a584", "#8f6a58", "#46506c", "#ecd0a2", None, None), 1024, 8, 0.07)
+
+
+def ribbed(bm, path, radii, n=9):
+    """A fleshy column with deep furrows, round at its end."""
+    rows = []
+    for p, q in zip(path, radii):
+        rows.append([bm.verts.new(p + Vector((math.cos(k * 3.14159 / n), math.sin(k * 3.14159 / n), 0)) * q * (1.0 if k % 2 else 0.78)) for k in range(n * 2)])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(n * 2):
+            bm.faces.new([a[k], a[(k + 1) % (n * 2)], b[(k + 1) % (n * 2)], b[k]])
+    bm.faces.new(rows[0][::-1])
+    bm.faces.new(rows[-1])
+
+
+def cactus():
+    sculpt.SOFT = 2
+    made = []
+    for name, h, arms in (("cactus_a", 2.5, ((0.9, 1, 1.0), (1.3, -1, 0.7))), ("cactus_b", 1.6, ((0.6, -1, 0.6),))):
+        bm = bmesh.new()
+        up = lambda x, y, z0, z1, q: ribbed(bm, [Vector((x, y, z0 + (z1 - z0) * k)) for k in (0, 0.3, 0.7, 0.88, 0.97, 1.0)], [q * s for s in (0.88, 1.0, 1.0, 0.85, 0.5, 0.18)])
+        up(0, 0, -0.15, h, 0.33)
+        for z, s, l in arms:
+            limb(bm, [Vector((0, 0, z)), Vector((s * 0.45, 0, z + 0.02)), Vector((s * 0.66, 0, z + 0.25))], [0.19, 0.20, 0.20], 9)
+            up(s * 0.66, 0, z + 0.1, z + 0.1 + l, 0.23)
+        made.append((name, bm, 640, plain, 0.026))
+    bm = bmesh.new()
+    for x, y, q in ((0, 0, 0.46), (0.68, 0.18, 0.33), (0.25, -0.58, 0.28)):
+        ribbed(bm, [Vector((x, y, q * z)) for z in (-0.2, 0.3, 0.8, 1.2, 1.45, 1.52)], [q * s for s in (0.75, 1.0, 1.0, 0.78, 0.42, 0.15)])
+    made.append(("barrel", bm, 560, plain, 0.024))
+    sculpt.bake("cactus", made, ("#9dbb6c", "#5f9168", "#2c5f6c", "#d3e097", None, None), 1024, 8, 0.07)
+
+
+for s in sys.argv[1:] or ("rocks", "stones", "old", "sun", "fire", "cloth", "palms", "dry", "cactus"):
     sculpt.begin()
     globals()[s]()

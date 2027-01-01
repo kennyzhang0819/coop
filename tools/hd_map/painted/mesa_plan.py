@@ -55,9 +55,15 @@ for k, x, y in (("reed_a", 93.9, 59.4), ("reed_b", 93.9, 62.4)):
 put(L + "fern_a", 92.7, 59.6, 0.0, 0.8, 30)
 put(L + "fern_b", 92.7, 62.4, 0.0, 0.8, 200)
 # dry scrub on the rock
-for x, y in ((75.6, 45.2), (78.9, 43.4), (80.6, 42.6), (74.3, 50.8), (96.2, 43.6), (99.5, 45.9), (102.4, 48.2), (104.1, 53.0), (69.0, 51.0), (64.4, 52.6), (108.3, 51.2), (111.8, 49.0)):
+for x, y in ((78.9, 43.4), (74.3, 50.8), (99.5, 45.9), (64.4, 52.6), (108.3, 51.2)):
     put(L + r.choice(("bush_a", "bush_b")), x, y, None, round(r.uniform(0.8, 1.15), 2), r.randrange(360))
     put(M + "stones/stone_" + r.choice("abc"), round(x + r.uniform(0.7, 1.3), 2), round(y + r.uniform(-0.6, 0.6), 2), None, round(r.uniform(0.7, 1.2), 2), r.randrange(360))
+
+# what grows without water: on the rock, and at its foot where nobody walks
+for p, x, y, s in (("dry/thorn_a", 76.6, 47.6, 1.0), ("dry/thorn_b", 100.8, 50.6, 1.1), ("dry/thorn_b", 74.8, 64.0, 0.9), ("cactus/cactus_a", 81.0, 44.4, 0.95), ("cactus/cactus_b", 96.9, 46.2, 1.0),
+        ("cactus/cactus_a", 104.6, 50.4, 1.0), ("cactus/barrel", 82.0, 45.6, 1.0), ("cactus/barrel", 98.0, 45.0, 1.0), ("cactus/cactus_b", 70.6, 52.0, 1.1), ("cactus/barrel", 66.5, 51.0, 1.1)):
+    put(M + p, x, y, None, s, r.randrange(-30, 30))
+put(M + "cactus/barrel", 77.9, 57.3, 0.0, 0.9, 40, 0, (0.6, 0.5, 0))
 
 roads = [{"wide": 2.4, "line": [[64.5, 30], [72, 33], [80, 34.5], [88, 36]]}, {"wide": 2.4, "line": [[111.5, 30], [104, 33], [96, 34.5], [88, 36]]},
     {"wide": 2.2, "line": [[88, 36], [88, 46], [87.6, 55], [86, 61], [84.4, 67], [84, 73], [85, 79], [87.5, 85], [88, 92]]}]
