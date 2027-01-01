@@ -11,7 +11,7 @@ The Blight moves its stock by night over our rails. On the foundry, alone: the s
 - **Won** when the last train is down.
 - **Bonus**: two night mails at 7:45 and 12:00, twice as fast and hardly guarded. 300 ore and 200 oil each.
 - A train pays 150 ore and 100 oil. A car broken before its engine pays 40 and 25; what is still coupled when the engine falls burns with it.
-- Waves come from four sides. The first sets off at 0:20 and needs a minute and a half to arrive; small raids, a third to a half of a wave, fill the quiet between them. Each of the two Blight Dens that is destroyed takes a quarter of every later wave away.
+- Waves come from four sides. The first sets off at 0:20 and needs a minute and a half to arrive; small raids, a third to a half of a wave, fill the quiet between them. On Easy and Normal the raids and seven tenths of each wave gather beside the tracks and go along with the next train. Each of the two Blight Dens that is destroyed takes a quarter of every later wave away.
 - The wild camps are there as in the sandbox.
 
 Numbers: `data/missions/freight.json`, times in seconds.
@@ -22,16 +22,17 @@ Numbers: `data/missions/freight.json`, times in seconds.
 
 `tools/play_mission.gd` builds without a pause and sends its whole army to the train nearest to getting away. It steps out of no circle, casts nothing, uses no powers, buys fallen workers again but no fallen houses, and leaves the dens alone: better than a person with the economy, worse in a fight. Three games each, one against each mix (seeds 2, 3, 5), so this is a rough picture.
 
-| Won | Marshal | Shepherd | Gardener |
-| --- | --- | --- | --- |
-| Easy | 3 of 3 | 3 of 3 | 3 of 3 |
-| Normal | 3 of 3, one train missed | 3 of 3 | 3 of 3 |
-| Hard | 1 of 3 | 2 of 3 | 3 of 3 |
-| Cruel | 0 of 3 | 0 of 3 | 0 of 3 |
+| Won | Marshal | Shepherd | Gardener | Houses of the base lost in a game |
+| --- | --- | --- | --- | --- |
+| Easy | 3 of 3 | 3 of 3 | 3 of 3 | none |
+| Normal | 3 of 3 | 3 of 3 | 3 of 3 | 0 or 1 |
+| Hard | 1 of 3 | 3 of 3 | 3 of 3 | 0 to 11 |
+| Cruel | 0 of 3 | 0 of 3 | 0 of 3 | 4 to 12 |
 
-- **Needed**: an army that stays at home loses. Who does nothing at all: after 10:15, 8:37, 6:13 and 5:45 from Easy to Cruel. A won game takes 15 to 18 minutes.
-- **Quiet**: on Normal and Hard at most 52 s in which nobody is hit, with the camps; on Easy 64.
-- **The base** has no towers: on Normal it loses 1 to 8 houses while the army is away, never the hall. On Hard all three lost games were lost by the hall, not by the trains: somebody has to come home in time.
+- **Needed**: an army that stays at home loses. Who does nothing at all: after 12:03, 10:03, 7:09 and 5:45 from Easy to Cruel. A won game takes 15 to 18 minutes.
+- **Quiet**: at most 55 s in which nobody is hit, with the camps; once 109 s on Hard, in a game that was being lost.
+- **The base** has no towers, so on Easy and Normal it must not become a chore: small raids go beside the tracks instead, and of each wave only three tenths come to the base. On Hard all of it does. Every attack on the base is announced; it needs 75 to 86 s to get there, from the south west 51 to 60. From the middle of the lower track an army needs some 50 to 60 (reckoned from the length of the way, not measured), so there is little to spare from the south west.
+- Pumps on the vents of camps fall to the Brothers when they come back; that is no attack on the base, and not counted above.
 - **The last two trains** are stronger on Easy and Normal than the step before, as the army is full by then.
 - **The dens are worth the trip, and no must**: told to go there between two trains (`dens=1`), the script's Shepherd won 3 of 3 on a slightly harder Hard with 190 army left, instead of 2 with half of it. For the Marshal, who loses more on the way, and the Gardener it was no gain.
 - **The escort is a fight of its own**: nearly always all of it falls before the engine does.

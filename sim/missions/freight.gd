@@ -8,6 +8,7 @@ var next_wave := 0
 var stopped := 0
 var escaped := 0
 var _warned_of := -1
+var _gathered := 0
 
 
 func lives(w: RefCounted) -> int:
@@ -52,8 +53,23 @@ func _second(w: RefCounted) -> void:
 ## A raid is a share of a wave, for the quiet between two others.
 func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 	var q: Array = w.map.waves[from].from
-	foe.wave(w, foe.budget(w, minute) * share, minute, Vector2(q[0], q[1]))
-	say(w, "An attack is on its way" if share == 1.0 else "A small raid is on its way", "wave", Vector2(q[0], q[1]), true)
+	var at := Vector2(q[0], q[1])
+	var points: float = foe.budget(w, minute) * share
+	# easier games: most of it goes where the army fights, not to the houses; small raids all of it, and only the first comes whole
+	var home: float = float(d.home[w.difficulty]) if next_wave > 0 else 1.0
+	if home < 1.0:
+		if share < 1.0:
+			home = 0.0
+		var spot: Array = d.gather[_gathered % d.gather.size()]
+		_gathered += 1
+		var g: Dictionary = foe.muster(w, Foe.GATHER, foe.buy(w, points * (1.0 - home), minute), at)
+		g.at = Vector2(spot[0], spot[1])
+		g["waits"] = true
+		if home == 0.0:
+			say(w, "The Blight gathers at the %s track" % ("upper" if spot[1] < 100 else "lower"), "wave", g.at, true)
+	if home > 0.0:
+		foe.wave(w, points * home, minute, at)
+		say(w, "An attack on your base, about a minute away" if share == 1.0 else "A small raid on your base, about a minute away", "wave", at, true)
 
 
 static func _side(track: int) -> String:
@@ -109,6 +125,8 @@ func _step(w: RefCounted) -> void:
 
 func _watch(w: RefCounted, t: Dictionary) -> void:
 	var u: RefCounted = w.unit(t.id)
+	if u != null and not t.mail:
+		foe.join(w, u)
 	if u == null or u.hp <= 0.0 or not u.orders.is_empty():
 		return
 	rolling.erase(t)

@@ -82,6 +82,29 @@ func rules() -> void:
 	var mid: Vector2 = us.reduce(func(a: Vector2, x: RefCounted) -> Vector2: return a + x.pos, Vector2.ZERO) / us.size()
 	var far: float = us.reduce(func(a: float, x: RefCounted) -> float: return maxf(a, x.pos.distance_to(mid)), 0.0)
 	ok(us.size() > 5 and mid.distance_to(Vector2(12, 128)) > 8.0 and far < 9.0, "a wave of %d walks together: the last is %.1f from its middle" % [us.size(), far])
+	# on easier games most of a wave goes beside the tracks and along with the next train
+	w = game("normal")
+	heard = run(w, 76)
+	var wait: Dictionary = w.mission.foe.groups.filter(func(x: Dictionary) -> bool: return x.get("waits", false))[0]
+	ok(said(heard, "wave").size() == 2 and "gathers" in said(heard, "wave")[1].text, "the raid gathers at a track, and it is said")
+	run(w, 75)
+	var some: Array = wait.ids.map(w.unit).filter(func(x: RefCounted) -> bool: return x != null)
+	ok(not some.is_empty() and some[0].pos.distance_to(wait.at) < 9.0, "it stands there")
+	run(w, 75)
+	ok(wait.k == Foe.ESCORT or wait.ids.is_empty(), "and goes along with the train that comes by")
+	w = game("hard")
+	ok(not run(w, 76).any(func(e: Dictionary) -> bool: return e.e == "say" and "gathers" in e.text), "on Hard all of it goes for the base")
+	var near := INF
+	for i in 20 * 90:
+		w.step()
+		for x: RefCounted in w.units:
+			if x.owner == 2 and not x.camp and not x.structure:
+				for h: RefCounted in w._houses:
+					if h.owner == 0 and h.pos.distance_to(x.pos) < 10.0:
+						near = minf(near, w.tick / 20.0 - 20.0)
+		if near < INF:
+			break
+	ok(near > 50.0, "the first wave is at a house %.0f s after it was announced" % near)
 	# guards answer together
 	w = game("hard")
 	var post: Dictionary = w.mission.foe.groups.filter(func(x: Dictionary) -> bool: return x.k == Foe.GUARD)[2]
