@@ -915,7 +915,7 @@ func _on_strike(e: Dictionary) -> void:
 
 func _on_power(e: Dictionary) -> void:
 	var g := land_at(e.pos)
-	var tint := Units.OWNERS[mini(e.owner, 3)].lerp(Color.WHITE, 0.25)
+	var tint := Color(1.0, 0.93, 0.78) # not its owner's: crimson on the land would be a warning
 	if e.k == "p_dewfall":
 		for u: RefCounted in world.units:
 			if u.team == 0 and not u.structure and not u.d.has("resource") and u.inside == 0 and sees(u.pos):

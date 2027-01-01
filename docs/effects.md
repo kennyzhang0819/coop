@@ -18,7 +18,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
 | `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
-| `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
+| `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning, the Pollen Mother's seeds. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 
@@ -44,6 +44,7 @@ What an ability or a power shows beside the body of who casts is painted, and so
 - **On the ground** the strength is at the rim, the middle lets the land through.
 - **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
 - **Violet is the Blight's alone** (paint `ROT`, tone `purple`). The Plants' night is moonlight, navy and silver (`NIGHT`); the Kite Bloom lifts in coral (`CORAL`). `tests/arms_check.gd` looks at the paints.
+- **Red on the land is what hurts us**, and nothing else: `DANGER` in `PERIL` for what is about to strike, a red rim for what lasts. Ours never wears its owner's colour, which may be crimson: it has the spell's own paint, and sun where that would be fire or blood (`zones3d.paint_of`).
 - **In a crowd**: when more than twenty fight, `fx_hd.plain` falls from 1 to a half at forty: ordinary hits, trails, beams, cuts and shells get smaller, shorter and fewer (`few`), what a spell draws does not. So the spells stand out.
 - **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
