@@ -7,6 +7,8 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 ![Buggy, Howitzer, Gunship: how each bursts, before above, now below](images/fx/wrecks.jpg)
 ![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
+A fight as a film: [fight.mp4](images/fx/fight.mp4).
+
 | File | What |
 | --- | --- |
 | `view/fx3d.gd` | reads events, follows shots; bursts, deaths, powers, lights, shake. `_on_<event>` draws an event |
