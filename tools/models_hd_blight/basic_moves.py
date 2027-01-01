@@ -27,18 +27,57 @@ def clips(m, k, look):
             rig.arm(p, s, at, (-0.5, sg, -0.5))
             p.turn(f"hand.{s}", x=sg * 14, y=-10 - 16 * hi / 0.1 + 14 * noisy(t, 21 + sg), z=-sg * 10)
 
+    def batted(poses, seconds):
+        trail(True)(poses, seconds)
+        if k == 0:                                                     # the light he struck swings out and comes back to him
+            for i, p in enumerate(poses):
+                t = (i / (len(poses) - 1) - 0.425) * seconds
+                a = math.sin(t * 5.2) * math.exp(-t * 1.5) if t > 0 else 0.0
+                p.turn("bud", y=-78 * a, z=0)
+                p.turn("stalk2", y=-9 * a)
+
     stand = {"L": (0.05, 0.115, 0, 0, 10), "R": (-0.05, -0.115, 0, 0, -16)}
 
     def idle(p, t):
+        """Each has a habit. The drowned one looks at his light and bats it away; the hanged one is hitched up by his strings and let
+        down again; the split one's head falls to the side, and he shoves it back with his stump."""
         b, s = wave(t, 2, ph), wave(t, 1, ph)
-        tw = ease((t + ph) % 1.0, (0.55, 0), (0.58, 1, "out"), (0.62, -0.5), (0.66, 0.7), (0.74, 0))
+        tw = ease(t, (0.78, 0), (0.80, 1, "out"), (0.835, -0.5), (0.87, 0.7), (0.94, 0))
         p.move("hips", 0.0, 0.016 * s, -0.03 - 0.004 * b)
         p.turn("hips", x=3 * s, y=4)
         p.turn("chest", x=-5 * s + 3 * tw, y=10 * lean + 2 * b, z=6 * wave(t, 1, ph + 0.3))
-        p.turn("head", x=q * 12 + 5 * s + 10 * tw, y=4 - 3 * b, z=12 * wave(t, 1, ph + 0.5) + 14 * tw)
-        p.turn("jaw", y=10 + 5 * b + 8 * tw)
-        rig.feet(p, stand)
-        reach_out(p, t, 0.0, 0.8)
+        if k == 0:
+            gaze = ease(t, (0.14, 0), (0.24, 1), (0.50, 1), (0.62, 0))
+            bat = ease(t, (0.34, 0), (0.40, -0.45), (0.43, 1, "in"), (0.48, 0.8), (0.58, 0))
+            p.turn("head", x=5 * s + 10 * tw - 6 * gaze, y=4 - 3 * b - 4 * gaze, z=12 * wave(t, 1, 0.5) * (1 - gaze) + 14 * tw + 10 * gaze)
+            p.turn("jaw", y=10 + 5 * b + 8 * tw + 8 * gaze)
+            rig.feet(p, stand)
+            reach_out(p, t, 0.0, 0.8)
+            at = p.world("hand.L")[1].lerp(p.point("chest", rest["arm.L"] + Vector((0.30 + 0.06 * bat, -0.06 - 0.10 * bat, 0.08))), max(0, ease(t, (0.26, 0), (0.38, 1), (0.48, 1), (0.60, 0))))
+            rig.arm(p, "L", at, (-0.5, 1, -0.5))
+            p.turn("hand.L", x=14, y=-10 - 26 * bat, z=-10 - 30 * bat)
+        elif k == 1:
+            up = ease(t, (0.24, 0), (0.29, 1, "out"), (0.50, 0.9), (0.535, 0, "in"))
+            j = settle((t - 0.535) * 4, 0, 1, 2.6, 5) if t > 0.535 else 0
+            sway = math.sin((t - 0.29) * 34) * up
+            p.move("hips", -0.01 * up, 0, 0.062 * up - 0.03 * j)
+            p.turn("chest", x=5 * sway, y=-8 * up + 7 * j)
+            p.turn("head", x=q * 12 * (1 - up) + 5 * s + 8 * tw, y=4 - 3 * b + 26 * up - 10 * j, z=12 * wave(t, 1, ph + 0.5) * (1 - up) + 9 * sway)
+            p.turn("jaw", y=10)
+            rig.feet(p, {sd: (x + 0.02 * up, y, 0.030 * up, 42 * up, yaw) for sd, (x, y, _, _, yaw) in stand.items()})
+            reach_out(p, t, 0.0, 0.8)
+            for sd, sg in (("L", 1), ("R", -1)):                     # his arms hang while he does
+                at = p.world(f"hand.{sd}")[1].lerp(p.point("chest", rest[f"arm.{sd}"] + Vector((0.05 + 0.03 * sway, sg * 0.05, -0.29))), up)
+                rig.arm(p, sd, at, (-0.5, sg, -0.3))
+        else:
+            fall = ease(t, (0.18, 0), (0.22, 0.25), (0.27, 1, "in"), (0.46, 1), (0.505, -0.1, "in"), (0.54, 0))
+            j = settle((t - 0.27) * 4, 0, 1, 3, 6) * (0.27 < t < 0.46)
+            p.turn("head", x=-(46 * fall + 7 * j) + 5 * s + 10 * tw * (1 - abs(fall)), y=4 - 3 * b + 6 * fall, z=12 * wave(t, 1, ph + 0.5) * (1 - abs(fall)) - 8 * fall)
+            p.turn("jaw", y=10 + 5 * b + 8 * tw + 14 * fall)
+            rig.feet(p, stand)
+            reach_out(p, t, 0.0, 0.8)
+            at = p.world("hand.L")[1].lerp(p.point("chest", rest["arm.L"] + Vector((0.13, -0.10 + 0.05 * fall, 0.13))), ease(t, (0.36, 0), (0.45, 1), (0.51, 1), (0.62, 0)))
+            rig.arm(p, "L", at, (-0.4, 1, -0.3))
 
     stride = 0.8
 
@@ -61,7 +100,7 @@ def clips(m, k, look):
         s = t * 0.7
         H = 0.2
         up = ease(s, (0, 0), (0.11, 1, "out"), (H, 0, "in"), (0.7, 0))
-        hit = ease(s, (0.1, 0), (H, 1, "in"), (0.34, 0.9), (0.62, 0))
+        hit = max(0, min((s - 0.08) / (H - 0.08), 1)) ** 2 if s < H else ease(s, (H, 1), (0.34, 0.9), (0.62, 0))
         jar = settle(s, H, 1, 7, 12)
         p.move("hips", -0.03 * up + 0.09 * hit, 0, -0.03 - 0.03 * hit)
         p.turn("hips", y=2 - 6 * up + 10 * hit)
@@ -78,6 +117,31 @@ def clips(m, k, look):
             at = p.point("chest", rest[f"arm.{side}"] + lo.lerp(hi, up).lerp(dn, hit))
             rig.arm(p, side, at, (-0.4, sg, -0.2))
             p.turn(f"hand.{side}", y=-40 * up + 26 * hit)
+
+    def rise(p, t):
+        """The growth comes out first and hauls him after it by his back, limp, his feet off the ground; then it lets go and he wakes."""
+        s = t * 1.9
+        dz = ease(s, (0, -1.50), (0.42, -0.78, "out"), (0.55, -0.80), (1.02, 0.115), (1.20, 0.09), (1.32, -0.085, "in"), (1.52, -0.03))
+        limp_ = ease(s, (0, 1), (1.22, 1), (1.34, 0.5), (1.55, 0))
+        j = settle(s, 1.32, 1, 3.4, 6)
+        sway = math.sin((s - 0.5) * 9) * ease(s, (0.5, 0), (0.8, 1), (1.25, 0.6), (1.35, 0))
+        p.move("hips", -0.05 * limp_, 0.03 * sway, dz)
+        p.turn("hips", x=7 * sway, y=4 + 10 * limp_, z=12 * sway)
+        p.turn("chest", x=-4 * sway, y=10 * lean + 13 * limp_ + 7 * j, z=5 * sway)
+        p.turn("head", x=q * 12 + 12 * sway, y=4 + 36 * limp_ - 12 * j, z=10 * sway)
+        p.turn("jaw", y=10 + 14 * limp_)
+        for sd, (x, y, _, _, yaw) in stand.items():
+            sg = 1 if sd == "L" else -1
+            hip = p.world(f"thigh.{sd}")[1]
+            hung = Vector((hip.x - 0.07 - 0.03 * sway * sg, hip.y + 0.012 * sg, hip.z - 0.35))
+            down = Vector((x, y, rest[f"foot.{sd}"].z))
+            k_ = ease(s, (1.16, 0), (1.32, 1, "in"))
+            at = hung.lerp(down, k_)
+            rig.feet(p, {sd: (at.x, at.y, at.z - rest[f"foot.{sd}"].z, 48 * (1 - k_), yaw)})
+        reach_out(p, t, 0.0, 0.8)
+        for sd, sg in (("L", 1), ("R", -1)):
+            hang_ = p.point("chest", rest[f"arm.{sd}"]) + Vector((0.07 - 0.05 * sway * sg, sg * 0.035, -0.30))
+            rig.arm(p, sd, p.world(f"hand.{sd}")[1].lerp(hang_, min(limp_ * 1.3, 1)), (-0.5, sg, -0.3))
 
     def limp_arms(p, a, spread=0.0):
         for side, sg in (("L", 1), ("R", -1)):
@@ -96,6 +160,7 @@ def clips(m, k, look):
         p.turn("chest", x=q * 8 * a, y=10 * lean + 22 * a - 22 * b + 5 * j, z=q * 8 * a)
         p.turn("head", x=q * 24 * a, y=22 * a - 36 * b + 8 * j, z=q * 30 * b)
         p.turn("jaw", y=12 + 16 * a)
+        p.size("bud", ease(s, (0, 1), (0.05, 0.4), (0.09, 1.1), (0.16, 0.3), (0.4, 0.22)))
         for sd, sg in (("L", 1), ("R", -1)):
             p.turn(f"thigh.{sd}", x=sg * 10 * a, y=-26 * a + 22 * b)
             p.turn(f"shin.{sd}", y=102 * a - (74 - 14 * sg) * b)
@@ -148,9 +213,10 @@ def clips(m, k, look):
             rig.arm(p, sd, rest[f"hand.{sd}"].lerp(at, free), (-0.3, sg, -0.4))
 
     m.info["stride"] = stride
-    m.clip("idle", 4.0, idle, True, trail(True))
+    m.clip("idle", 4.0, idle, True, batted)
     m.clip("walk", 0.9, walk, True, trail(True, (-1.5, 0, 0)))
     m.clip("attack", 0.7, attack, False, trail(False), hit=0.2)
+    m.clip("rise", 1.9, rise, False, trail(False))
     m.clip("death", 1.2, drop, False, trail(False))
     m.clip("death2", 1.2, burst, False)
     m.clip("death3", 1.6, burn, False, trail(False))

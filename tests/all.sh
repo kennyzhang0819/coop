@@ -10,12 +10,14 @@ list() {
 		n=$(basename "$f" _check.gd)
 		case $n in
 			speed) ;;
-			abilities) for p in humans beasts plants economy powers edges every; do echo "$n part=$p"; done ;;
+			abilities) for p in humans beasts plants economy powers targets edges every; do echo "$n part=$p"; done ;;
 			controls) for p in marshal army beasts plants; do for s in 1280x720 2560x1440; do echo "$n part=$p size=$s"; done; done ;;
 			demo) for p in scenes maps measure tools battle; do echo "$n part=$p"; done ;;
 			effects) for p in tables clips; do echo "$n part=$p"; done ;; # shots has its other parts, and more
 			shots) for p in battle kinds data; do echo "$n part=$p"; done ;;
+			paths) for p in open narrow fight maps view; do echo "$n part=$p"; done ;;
 			view3d) for m in trains nights bell; do echo "$n map=$m"; done ;;
+			targeting) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
 			*) echo "$n" ;;
 		esac
 	done
@@ -38,7 +40,7 @@ fi
 ONE
 chmod +x "$out/one"
 words=$(echo "$*" | tr ' ' '|')
-list | grep -E "${words:-.}" | awk '{print (/^(demo|shots|bigmap|effects)/ ? 0 : 1), $0}' | sort -s -n -k1,1 | cut -d' ' -f2- > "$out/list" # the long ones first
+list | grep -E "${words:-.}" | awk '{print (/^(paths part=maps|demo|shots|bigmap|effects)/ ? 0 : 1), $0}' | sort -s -n -k1,1 | cut -d' ' -f2- > "$out/list" # the long ones first
 grep -v '^speed' "$out/list" | xargs -P "${JOBS:-4}" -L 1 "$out/one"
 grep -q '^speed' "$out/list" && "$out/one" speed
 if [ -f "$out/bad" ]; then echo "something failed"; rm -r "$out"; exit 1; fi

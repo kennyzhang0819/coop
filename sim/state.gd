@@ -9,6 +9,7 @@ const DT := Defs.DT
 const BUCKET := 4
 
 const COARSE := 8
+const CLASS := 40.0 # further than anybody looks, so that whoever is of a better class of targets comes first
 const ALERT := 12.0 # COARSE * 2 less what two walk in 12 ticks
 
 const VOID := 0
@@ -54,18 +55,32 @@ var _rad := PackedFloat32Array()
 var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 4 a building, 0 none now
 var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
 var _pen := PackedFloat32Array()
+var _hurts := PackedByteArray() # whom it is a danger to: 1 ground, 2 air, 4 a building
 var _heft := PackedFloat32Array()
 var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
 var _bump := PackedInt32Array() # tick a body was last in its way
 var _halt := PackedInt32Array() # tick a standing one was
+var _foe := PackedInt32Array() # tick a foe was last in its way
+var _held := PackedInt32Array() # tick a friend was who does not give way
 var _round := PackedVector2Array() # and the way round it
+var _want := PackedVector2Array() # where it would go if nobody were in its way
+var _meet := PackedInt32Array() # tick somebody last came towards it
+var _hand := PackedFloat32Array() # 1 or -1: on which hand it has it
+var _off := PackedVector2Array() # and straight away from it
+var _far := PackedByteArray() # whether it still has some way to go
+var _wait := PackedInt32Array() # tick it last had to wait for somebody who moves
+var _lean := PackedVector2Array() # and what that takes from its way
 var _alert := [PackedByteArray(), PackedByteArray()] # per team and coarse cell: whether a foe is within ALERT
 var _aw := 0
 var _ah := 0
 var walls := 0 # counts changes of what is blocked
 var sight := Image.new() # what our team sees now
 var _fresh := Image.new() # what it will see next
+var _stamp_low := PackedInt32Array() # as _stamp, of who stands below high ground
+var _high_sum := PackedInt32Array() # how many cells above and left of one are high ground
+var _high_run := PackedInt32Array() # how many more cells of its kind, high or not, follow one in its row
+var _below := {} # cell and radius -> what one sees from there
 var _window := 1
 var _stamp := PackedInt32Array()
 var explored := Image.new()
@@ -99,6 +114,7 @@ func load_map(m: Dictionary) -> void:
 			if c == VOID:
 				blocked[x + y * size.x] = 1
 				astar.set_point_solid(Vector2i(x, y), true)
+	_survey()
 	_bw = size.x / BUCKET + 1
 	_bh = size.y / BUCKET + 1
 	_cells = _bw * _bh
@@ -107,11 +123,58 @@ func load_map(m: Dictionary) -> void:
 	_aw = size.x / COARSE + 1
 	_ah = size.y / COARSE + 1
 	_stamp.resize(size.x * size.y)
+	_stamp_low.resize(size.x * size.y)
 	_fresh = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
+	_heights()
 	sight = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	explored = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	sees.resize(size.x * size.y)
 	knows.resize(size.x * size.y)
+
+
+## Where the high ground is, for what is seen from below it.
+func _heights() -> void:
+	var w := size.x + 1
+	_below.clear()
+	_high_sum.resize(w * (size.y + 1))
+	_high_run.resize(size.x * size.y)
+	for y in size.y:
+		for x in range(size.x - 1, -1, -1):
+			var i := x + y * size.x
+			_high_run[i] = _high_run[i + 1] + 1 if x < size.x - 1 and (land[i] == HIGH) == (land[i + 1] == HIGH) else 1
+		for x in size.x:
+			_high_sum[x + 1 + (y + 1) * w] = _high_sum[x + (y + 1) * w] + _high_sum[x + 1 + y * w] - _high_sum[x + y * w] + (1 if land[x + y * size.x] == HIGH else 0)
+
+
+## What one on low ground sees of a round spot, without the high ground in it; empty if there is none.
+func _from_below(c: Vector2i, radius: float) -> Array[Rect2i]:
+	var key := (c.x + c.y * size.x) * 64 + int(radius)
+	if _below.has(key):
+		return _below[key]
+	var out: Array[Rect2i] = []
+	var n := int(radius)
+	var x0 := maxi(c.x - n, 0)
+	var x1 := mini(c.x + n + 1, size.x)
+	var y0 := maxi(c.y - n, 0)
+	var y1 := mini(c.y + n + 1, size.y)
+	var w := size.x + 1
+	if _high_sum[x1 + y1 * w] - _high_sum[x0 + y1 * w] - _high_sum[x1 + y0 * w] + _high_sum[x0 + y0 * w] > 0:
+		for y in range(y0, y1):
+			var half := int(sqrt(radius * radius - (y - c.y) * (y - c.y)))
+			var x := maxi(c.x - half, 0)
+			var end := mini(c.x + half + 1, size.x)
+			while x < end:
+				var i := x + y * size.x
+				var run := mini(_high_run[i], end - x)
+				if land[i] != HIGH:
+					var last := out.size() - 1
+					if last >= 0 and out[last].position.x == x and out[last].size.x == run and out[last].end.y == y:
+						out[last].size.y += 1
+					else:
+						out.append(Rect2i(x, y, run, 1))
+				x += run
+	_below[key] = out
+	return out
 
 
 func emit(what: String, at: Vector2, more := {}) -> void:
@@ -194,6 +257,19 @@ func block(rect: Rect2i, on: bool) -> void:
 				blocked[x + y * size.x] = 2 if on else 0
 				astar.set_point_solid(Vector2i(x, y), on)
 	walls += 1
+	_remake(rect, on)
+
+
+func _survey() -> void:
+	pass
+
+
+func _out(p: Vector2, _c: float) -> Vector2:
+	return p
+
+
+func _remake(_rect: Rect2i, _on: bool) -> void:
+	pass
 
 
 # --- bodies ---
@@ -209,6 +285,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.home = at
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
+	u.aim = u.face
+	u.aim_t = tick
 	_wear(u, kind)
 	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
@@ -235,6 +313,10 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	if u.structure:
 		block(plot(kind, at), true)
 		_renew_grounds()
+	elif not u.flies and free_at(at):
+		u.pos = _out(at, u.keep)
+		u.was = u.pos
+		u.home = u.pos
 	_put(u)
 	return u
 
@@ -260,19 +342,24 @@ func _facts(u: Unit) -> void:
 	u.armed = u.d.armed
 	u.worker = u.d.has("worker")
 	u.flies = u.air or u.d.has("cliff")
+	u.girth = 0 if u.r <= 0.5 else 1 if u.r <= 1.0 else 2
+	u.keep = minf(u.r, 0.45) if u.girth == 0 else clampf(u.r * 0.85, 0.45, 0.85)
 	u.stays = u.d.speed <= 0.0 or u.d.has("rooted")
 	u.lively = u.d.regen > 0.0 or u.d.has("mend") or u.d.has("energy") or u.d.get("hall", false) or u.d.has("heal") or u.d.has("charge_up")
 	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
+	u.railed = u.d.has("rail")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
 	u.each_tick = u.structure or u.helps
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
 	u.reach.resize(u.d.w.size())
+	u.w_far = 0.0
 	for i in u.reach.size():
 		u.reach[i] = u.d.w[i].r
+		u.w_far = maxf(u.w_far, u.reach[i])
 	u.w_ground = -1
 	u.w_air = -1
 	u.w_house = -1
@@ -289,9 +376,30 @@ func _facts(u: Unit) -> void:
 		u.bomb = u.bomb or w.has("suicide")
 		u.keeps = u.keeps or w.has("keep")
 	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
+	u.hurts = u.aims if u.armed else 7
+	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
+	u.mends = u.d.has("heal")
+	u.planted = u.d.has("rooted")
+	u.turret = deg_to_rad(u.d.get("turret", 0.0))
+	u.strafes = u.d.has("move_fire")
+	u.sight = u.d.sight
 	u.pen = 0.0
-	if not u.armed:
-		u.pen = 30.0 if u.structure else (12.0 if not u.d.has("heal") and u.d.abilities.is_empty() else 0.0)
+	if u.structure:
+		u.pen = 0.0 if u.armed else CLASS * 3.0
+	elif u.worker or not (u.armed or _dangerous(u.d)):
+		u.pen = CLASS * 2.0
+		u.hurts = 7
+
+
+## Who has no weapon but heals, casts or can take a form that has one.
+func _dangerous(d: Dictionary) -> bool:
+	if d.has("heal") or d.has("energy"):
+		return true
+	for a: String in d.abilities:
+		var ab: Dictionary = Defs.ABILITIES[a]
+		if (ab.has("aim") and not a in ["load", "unload"]) or (ab.has("to") and not Defs.UNITS[ab.to].w.is_empty()):
+			return true
+	return false
 
 
 func max_hp(u: Unit) -> float:
@@ -327,12 +435,22 @@ func _put(u: Unit) -> void:
 		_mask.resize(n)
 		_layer.resize(n)
 		_pen.resize(n)
+		_hurts.resize(n)
 		_heft.resize(n)
 		_go.resize(n)
 		_push.resize(n)
 		_bump.resize(n)
 		_halt.resize(n)
 		_round.resize(n)
+		_held.resize(n)
+		_meet.resize(n)
+		_far.resize(n)
+		_hand.resize(n)
+		_off.resize(n)
+		_foe.resize(n)
+		_wait.resize(n)
+		_lean.resize(n)
+		_want.resize(n)
 	else:
 		u.slot = _free.pop_back()
 		_who[u.slot] = u
@@ -341,6 +459,10 @@ func _put(u: Unit) -> void:
 	_push[u.slot] = Vector2.ZERO
 	_bump[u.slot] = -99
 	_halt[u.slot] = -99
+	_held[u.slot] = -99
+	_meet[u.slot] = -99
+	_foe[u.slot] = -99
+	_wait[u.slot] = -99
 	_enlist(u)
 	if u.inside == 0:
 		var c := _bucket(u.pos) + u.team * _cells
@@ -368,20 +490,43 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and not (u.worker and _soft(u)):
+		elif not u.lifted and not u.ghost and u.thin <= tick and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
-		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and not u.buffs.has("stasis"):
+		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
-	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
-	if u.heavy:
+	_pen[s] = u.pen
+	_hurts[s] = u.hurts
+	if u.varies or not u.buffs.is_empty():
+		_judge(u)
+	if u.heavy or (not u.orders.is_empty() and u.orders[0].t == "hold"):
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:
 		_heft[s] = u.r * u.r
 	else: # who stands in a fight yields least
 		_heft[s] = u.r * u.r * (6.0 if tick - u.fire_tick < TICK * 2 else 0.7)
+
+
+## Whose danger depends on what it does just now.
+func _judge(u: Unit) -> void:
+	var s := u.slot
+	if u.structure:
+		if u.armed:
+			if u.built < 1.0 or not u.powered or u.stunned:
+				_pen[s] = CLASS * 3.0
+				_hurts[s] = 7
+		elif not u.cargo.is_empty() and u.d.has("bunker"):
+			_pen[s] = 0.0
+	elif u.worker and not u.orders.is_empty():
+		var does: String = u.orders[0].t
+		if does != "gather" and does in ["attack", "amove", "hold", "patrol", "repair"]:
+			_pen[s] = 0.0
+			_hurts[s] = 7 if does == "repair" else u.aims
+	if not u.buffs.is_empty() and u.buffs.has("egg"):
+		_pen[s] = CLASS * 2.0
+		_hurts[s] = 7
 
 
 func _soft(_u: Unit) -> bool:
@@ -502,11 +647,26 @@ func _peek(u: Unit) -> void:
 	if not inside_map(c):
 		return
 	var i := c.x + c.y * size.x
-	var radius: float = u.d.sight if u.built >= 1.0 else 5.0
+	var radius := u.sight if u.built >= 1.0 else 5.0
 	var mark := _window * 64 + int(radius)
-	var known := u.spot == i
-	if _stamp[i] >= mark and known:
+	var at := -2 - i if u.air else i
+	var known := u.spot == at
+	if known and _stamp[i] >= mark:
 		return
+	var here := land[i]
+	if not u.air and here != HIGH and here != RAMP: # flyers, and who stands up there or on the way, see up
+		var part := _from_below(c, radius)
+		if not part.is_empty():
+			if _stamp_low[i] < mark and _stamp[i] < mark:
+				_stamp_low[i] = mark
+				for r in part:
+					_fresh.fill_rect(r, Color.WHITE)
+			if not known:
+				if u.built >= 1.0:
+					u.spot = at
+				for r in part:
+					explored.fill_rect(r, Color.WHITE)
+			return
 	var disc := _disc(radius)
 	if _stamp[i] < mark:
 		_stamp[i] = mark
@@ -514,7 +674,7 @@ func _peek(u: Unit) -> void:
 			_fresh.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 	if not known:
 		if u.built >= 1.0:
-			u.spot = i
+			u.spot = at
 		for r in disc:
 			explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 
