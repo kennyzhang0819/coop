@@ -122,10 +122,28 @@ func open(name: String) -> void:
 			o[k] = float(setup[k])
 	world.begin(o)
 	clock.take(world)
+	var wait := Loading.over(self, Looks.ALL[name_of].get("title", name_of.capitalize()), world.map, Looks.ALL[name_of])
 	dress()
+	Units.warm(_who_may_come(), wait.say)
+	wait.done()
 	play.begin()
 	if stress != null:
 		stress.begin()
+
+
+## What these look like: the units and buildings of both commanders, the foes of a mission, and who stands here already.
+func _who_may_come() -> Array:
+	var races := [World.Defs.COMMANDERS[setup.me].race, World.Defs.COMMANDERS[setup.ally].race]
+	if setup.mission != "":
+		races.append("blight")
+	var arts := {}
+	for d: Dictionary in World.Defs.UNITS.values():
+		if d.race in races and not d.has("resource"):
+			arts[d.art] = true
+	for u: World.Unit in world.units:
+		if not u.d.has("resource"):
+			arts[u.d.art] = true
+	return arts.keys()
 
 
 ## Builds all that shows the world as it is now.

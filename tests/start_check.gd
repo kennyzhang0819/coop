@@ -1,9 +1,10 @@
 extends SceneTree
 ## godot --headless --path . -s tests/start_check.gd
-## What keeps the start short: pictures packed behind the game and read ahead, coarser forms on all cores, effects read once.
+## What keeps the start short and the game after it smooth: pictures packed before it and read ahead, units loaded before they come, coarser forms on all cores, effects read once.
 
 const Packer := preload("res://view/hd/packer.gd")
 const Kit := preload("res://view/hd/kit.gd")
+const Units := preload("res://view/units3d.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const TO := "user://start_check/"
@@ -56,5 +57,16 @@ func _init() -> void:
 	var all := Lod.all(some)
 	ok(all.keys() == some.keys() and some.keys().all(func(n: String) -> bool: return all[n].surface_get_arrays(0) == Lod.bare(some[n]).surface_get_arrays(0)), "coarser forms made side by side are those made one by one")
 	ok(Spells.films() == Spells.films() and Spells.films().get_layers() == Spells.FILMS.size(), "the pictures of effects are read once")
+	ok(Kit.at_once, "pictures are packed before the game, not behind it")
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.mission = "freight"
+	root.add_child(board)
+	await process_frame
+	var late := []
+	for d: Dictionary in board.World.Defs.UNITS.values():
+		if d.race in ["humans", "plants", "blight"] and not d.has("resource") and not Units.Hd._models.has(d.art) and not Units._models.has(d.art):
+			late.append(d.art)
+	ok(late.is_empty(), "who may come to a mission is loaded before it starts: %s" % [late])
+	board.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
