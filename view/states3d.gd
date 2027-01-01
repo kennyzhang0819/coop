@@ -51,8 +51,6 @@ func show_all(part: float, delta: float) -> void:
 			_load(u, at)
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
-		if u.structure and u.built >= 1.0 and not u.powered:
-			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7), 0.5, Looks.tone("cyan"))
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
 			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45), 0.28, Looks.tone("red"))
 
@@ -74,7 +72,7 @@ func _sort_out(w: RefCounted) -> void:
 			continue
 		if u.larvae > 0 and u.d.has("larva") and u.pos.distance_squared_to(middle) < far:
 			dens.append(u)
-		if u.buffs.is_empty() and u.carry == 0 and u.powered and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
+		if u.buffs.is_empty() and u.carry == 0 and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue
 		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
 			_busy.append(u)
@@ -184,7 +182,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost"):
+	elif u.d.has("ghost") and not u.worker:
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"

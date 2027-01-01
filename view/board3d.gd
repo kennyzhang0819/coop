@@ -41,7 +41,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
+var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": ""} # ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -94,7 +94,11 @@ func open(name: String) -> void:
 	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
-	world.begin({"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1}
+	for k: String in ["ore", "oil"]:
+		if setup[k] != "":
+			o[k] = float(setup[k])
+	world.begin(o)
 	clock.take(world)
 	dress()
 	play.begin()

@@ -179,6 +179,7 @@ def clips(m):
         p.size("bud", 1 + 0.25 * limp)
 
     m.info["stride"] = stride
+    m.info["look"] = {"chest": 0.45, "head": 0.5}
     m.info["down"] = down
     m.clip("idle", 4.2, idle, True, after(True, (-0.3, 0.2, 0)))
     m.clip("walk", 0.5333, walk, True, after(True, (-5, 0, 0)))

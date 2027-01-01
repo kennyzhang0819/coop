@@ -1,20 +1,26 @@
 extends Node3D
 ## All that lies on the ground for the player alone: rings, orders, waypoints, rally lines, what is aimed and where a building fits.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
-const OWN := Color("78f06a")
-const ALLY := Color("ffd75e")
-const FOE := Color("ff5a3c")
-const GO := Color("7dfc6e")
-const HIT := Color("ff5238")
+const OWN := Color("aeea80") # of the land's greens, so that it is calm on them
+const ALLY := Color("f0d690")
+const FOE := Color("ea7a62")
+const TAME := Color("f2e3b0") # guards who mind nobody yet
+const GO := Color("b4ec88")
+const HIT := Color("f0654c")
+const CLEAR := 0.78 # a ring of the kind that is commanded
+const QUIET := 0.58 # and of the others
+const ANSWER := 400 # milliseconds a click is answered
 const CELL_OK := Color(0.35, 1.0, 0.4, 0.34)
 const CELL_BAD := Color(1.0, 0.22, 0.15, 0.42)
 const LIFT := 0.07
 const MOSS := 0.2 # how thick it lies, or it would hide the ring
 
 var play: Node
-var rings := MultiMeshInstance3D.new()
+var rings := MultiMeshInstance3D.new() # of who is selected, one outline where they meet
+var insides := MultiMeshInstance3D.new() # what lies in those, drawn before them
+var over := MultiMeshInstance3D.new() # single ones on top
 var paint := ImmediateMesh.new()
 var ghost: Node3D
 var spots: Array = [] # orders just given: {p, t, col}
@@ -31,31 +37,38 @@ var _glow := StandardMaterial3D.new()
 
 func _init(p: Node) -> void:
 	play = p
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var q := PlaneMesh.new()
-	q.size = Vector2(2, 2)
-	mm.mesh = q
-	mm.instance_count = 600
-	mm.visible_instance_count = 0
-	rings.multimesh = mm
-	var m := ShaderMaterial.new()
-	m.shader = load("res://view/shaders3d/select.gdshader")
-	m.render_priority = 1
-	rings.material_override = m
+	rings.multimesh = _many(600)
+	insides.multimesh = rings.multimesh
+	over.multimesh = _many(8)
+	for q: Array in [[insides, "select_in", 0], [rings, "select", 1], [over, "select_over", 2]]:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://view/shaders3d/%s.gdshader" % q[1])
+		m.render_priority = q[2]
+		q[0].material_override = m
 	var i := MeshInstance3D.new()
 	i.mesh = paint
 	var g := ShaderMaterial.new()
 	g.shader = load("res://view/shaders3d/mark.gdshader")
 	i.material_override = g
-	for n: GeometryInstance3D in [rings, i]:
+	for n: GeometryInstance3D in [insides, rings, over, i]:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.custom_aabb = AABB(Vector3(-50, -5, -50), Vector3(400, 30, 400))
 		add_child(n)
 	_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+
+
+static func _many(n: int) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := PlaneMesh.new()
+	q.size = Vector2(2, 2)
+	mm.mesh = q
+	mm.instance_count = n
+	mm.visible_instance_count = 0
+	return mm
 
 
 func begin() -> void:
@@ -82,9 +95,9 @@ func draw(_delta: float) -> void:
 	_cols.clear()
 	var now := Time.get_ticks_msec()
 	_rings(now)
-	spots = spots.filter(func(s: Dictionary) -> bool: return now - s.t < 650)
+	spots = spots.filter(func(s: Dictionary) -> bool: return now - s.t < ANSWER)
 	for s: Dictionary in spots:
-		_arrows(s.p, (now - s.t) / 650.0, s.col)
+		_arrows(s.p, (now - s.t) / float(ANSWER), s.col)
 	_paths()
 	_aim()
 	paint.clear_surfaces()
@@ -99,7 +112,7 @@ func draw(_delta: float) -> void:
 # --- rings ---
 
 static func colour(u: RefCounted) -> Color:
-	return OWN if u.owner == 0 else (FOE if u.owner == 2 else ALLY)
+	return OWN if u.owner == 0 else TAME if u.tame else (FOE if u.owner == 2 else ALLY)
 
 
 static func reach(u: RefCounted) -> float:
@@ -114,15 +127,20 @@ func _rings(now: int) -> void:
 	var kind: String = sel.kind()
 	for u: RefCounted in sel.them():
 		if n < 590 and sel.shown(u):
-			n = _ring(mm, n, u, Color(colour(u), 1.0 if u.kind == kind else 0.8), 0.0)
-	struck = struck.filter(func(s: Dictionary) -> bool: return now - s.t < 900)
+			n = _ring(mm, n, u, Color(colour(u), CLEAR if u.kind == kind else QUIET), 0.0)
+	mm.visible_instance_count = n
+	mm = over.multimesh
+	n = 0
+	struck = struck.filter(func(s: Dictionary) -> bool: return now - s.t < ANSWER)
 	for s: Dictionary in struck:
 		var u: RefCounted = w.unit(s.u)
-		if u != null and (now - s.t) / 150 % 2 == 0 and sel.shown(u):
-			n = _ring(mm, n, u, s.col, 0.12)
+		if u != null and sel.shown(u):
+			var t := float(now - s.t) / ANSWER
+			n = _ring(mm, n, u, Color(s.col, 1.0 - t * t), 0.25 * (1.0 - t))
 	var h: RefCounted = w.unit(sel.hover)
-	if h != null and not sel.has.has(h.id):
-		n = _ring(mm, n, h, Color(colour(h), 0.75), 0.0)
+	var aimed: bool = h != null and play.orders.aim.get("t", "") == "amove"
+	if h != null and (aimed or not sel.has.has(h.id)):
+		n = _ring(mm, n, h, Color(HIT if aimed and play.orders.can_attack(h) else colour(h), 0.75 if aimed else 0.36), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
 
@@ -186,6 +204,14 @@ func _line(a: Vector2, b: Vector2, wide: float, col: Color) -> void:
 		_quad(p + side, q + side, q - side, p - side, col)
 
 
+## One that fades toward its middle, for what is only to be known, not looked at.
+func _thread(a: Vector2, b: Vector2, wide: float, col: Color) -> void:
+	var n := clampi(ceili(a.distance_to(b) / 1.2), 6, 60)
+	for i in n:
+		var t := (i + 0.5) / n
+		_line(a.lerp(b, float(i) / n), a.lerp(b, float(i + 1) / n), wide, Color(col, col.a * lerpf(0.25, 1.0, pow(absf(t * 2.0 - 1.0), 1.6))))
+
+
 func _circle(p: Vector2, r: float, wide: float, col: Color) -> void:
 	var n := clampi(int(r * 10.0), 24, 96)
 	for i in n:
@@ -208,13 +234,12 @@ func _disc(p: Vector2, r: float, col: Color) -> void:
 
 ## Four darts that close in on the place.
 func _arrows(p: Vector2, t: float, col: Color) -> void:
-	var c := Color(col, 1.0 - t * t)
-	var off := lerpf(1.0, 0.18, 1.0 - pow(1.0 - t, 2.0))
+	var c := Color(col, 0.9 * (1.0 - t * t))
+	var off := lerpf(0.8, 0.15, 1.0 - pow(1.0 - t, 2.0))
 	for i in 4:
 		var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0)
-		var s := d.orthogonal() * 0.2
-		_tri(_at(p + d * off), _at(p + d * (off + 0.5) + s), _at(p + d * (off + 0.5) - s), c)
-	_circle(p, lerpf(0.75, 0.22, t), 0.07, c)
+		var s := d.orthogonal() * 0.15
+		_tri(_at(p + d * off), _at(p + d * (off + 0.42) + s), _at(p + d * (off + 0.42) - s), c)
 
 
 # --- where they are going ---
@@ -226,10 +251,18 @@ func _paths() -> void:
 	for u: RefCounted in sel.mine():
 		if u.structure:
 			if u.rally != Vector2.INF:
-				_line(u.pos, u.rally, 0.09, Color(GO, 0.6))
-				_flag(u.rally)
+				var mate: RefCounted = play.world.unit(u.rally_u)
+				var to: Vector2 = u.rally
+				if mate != null:
+					var f: Vector3 = sel.foot(mate)
+					to = Vector2(f.x, f.z)
+				_thread(u.pos + (to - u.pos).limit_length(u.r), to, 0.06, Color(GO, 0.42))
+				if mate != null:
+					_disc(to, 0.13, Color(GO, 0.7))
+				else:
+					_flag(to)
 			continue
-		var many: bool = u.orders.size() > 1 and not (u.orders.size() == 2 and u.orders[1].t in ["gather", "amove"] and u.orders[0].t == "cast")
+		var many: bool = u.orders.size() > 1 and not (u.orders.size() == 2 and u.orders[1].t in ["amove"] and u.orders[0].t == "cast")
 		if n >= 30 or not (many or play.orders.shift) or u.orders.is_empty():
 			continue
 		n += 1
@@ -238,23 +271,17 @@ func _paths() -> void:
 			var to := _goal(o)
 			if to == Vector2.INF:
 				continue
-			var col := Color(HIT if o.t in ["amove", "attack"] else GO, 0.5)
-			_line(from, to, 0.07, col)
+			var col := Color(HIT if o.t in ["amove", "attack"] else GO, 0.4)
+			_thread(from, to, 0.055, col)
 			var key := Vector2i((to * 2.0).round())
 			if not ends.has(key):
 				ends[key] = true
-				_circle(to, 0.3, 0.1, Color(col, 0.9))
+				_disc(to, 0.13, Color(col, 0.7))
 			from = to
-	for u: RefCounted in play.world.units: # what is ordered to be built and does not stand yet
-		if u.owner == 0 and u.d.has("worker"):
-			for o: Dictionary in u.orders:
-				if o.t == "build" and play.world.unit(o.get("u", 0)) == null:
-					var r: Rect2i = play.world.plot(o.k, o.p)
-					_edge(Rect2(r), Color(GO, 0.7))
 
 
 func _goal(o: Dictionary) -> Vector2:
-	if o.has("u") and o.t != "build":
+	if o.has("u") and o.t != "mine":
 		var t: RefCounted = play.world.unit(o.u)
 		if t != null and play.select.shown(t):
 			return t.pos
@@ -262,11 +289,11 @@ func _goal(o: Dictionary) -> Vector2:
 
 
 func _flag(p: Vector2) -> void:
-	_circle(p, 0.42, 0.1, Color(GO, 0.9))
+	_disc(p, 0.11, Color(GO, 0.6))
 	var f := _at(p)
-	var side := Vector3(0.05, 0, 0)
-	_tri(f - side, f + side, f + Vector3(0, 1.5, 0), Color("e8ddc8"))
-	_tri(f + Vector3(0, 1.5, 0), f + Vector3(0.75, 1.22, 0), f + Vector3(0, 0.95, 0), GO)
+	var side := Vector3(0.03, 0, 0)
+	_tri(f - side, f + side, f + Vector3(0, 1.0, 0), Color("e8ddc8", 0.85))
+	_tri(f + Vector3(0, 1.0, 0), f + Vector3(0.5, 0.81, 0), f + Vector3(0, 0.62, 0), Color(GO, 0.85))
 
 
 func _edge(r: Rect2, col: Color) -> void:
@@ -303,8 +330,8 @@ func _aim() -> void:
 				return
 			var ok: bool = w.power_error(0, a.k, p) == ""
 			var r: float = d.get("r", 6.0 if a.k == "p_moss" else 2.5)
-			_disc(p, r, Color(Kit.BRASS_LIT if ok else HIT, 0.16))
-			_circle(p, r, 0.12, Color(Kit.BRASS_LIT if ok else HIT, 0.9))
+			_disc(p, r, Color(Brush.GOLD if ok else HIT, 0.16))
+			_circle(p, r, 0.12, Color(Brush.GOLD if ok else HIT, 0.9))
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[a.a]
 			var us: Array = play.orders.casters()
@@ -313,7 +340,7 @@ func _aim() -> void:
 			if ab.get("range", 999) < 100:
 				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
 				for u: RefCounted in us.slice(0, 1):
-					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Kit.BRASS_LIT, 0.65))
+					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Brush.GOLD, 0.65))
 			if not over and ab.aim == "point":
 				var r: float = ab.get("r", 5.0 if a.a == "defend" else 0.45)
 				var col := GO if us.any(func(u: RefCounted) -> bool: return w.point_error(u, a.a, p) == "") else HIT
@@ -329,11 +356,15 @@ func _fields() -> void:
 func _place(kind: String, mid: Vector2) -> void:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[kind]
-	var err: String = w.place_error(0, kind, mid)
-	if d.has("needs_power") or d.has("power"):
+	var err: String = w.place_error(0, kind, mid) if d.has("power") else w.build_error(0, kind, mid)
+	if d.race == "plants":
 		_fields()
 	if d.has("power"):
-		_circle(mid, d.power, 0.12, Color(Kit.SHIELD, 0.9))
+		_circle(mid, d.power, 0.12, Color(Brush.SHIELD, 0.9))
+	if not d.get("hall", false) and not d.has("power"):
+		for b: RefCounted in w.units:
+			if b.owner == 0 and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node"):
+				_circle(b.pos, float(w.Defs.RULES.build_near if b.tag != "node" else w.Defs.RULES.build_near_node), 0.1, Color(GO, 0.45))
 	var plot: Rect2i = w.plot(kind, mid)
 	if d.race == "beasts" and not d.get("hall", false):
 		for y in range(plot.position.y - 9, plot.end.y + 9):
@@ -354,12 +385,10 @@ func _place(kind: String, mid: Vector2) -> void:
 ## Whether one cell alone is good ground for it.
 func _fits(d: Dictionary, x: int, y: int) -> bool:
 	var w: RefCounted = play.world
-	if d.has("gas"):
-		return true
 	if not w.inside_map(Vector2i(x, y)):
 		return false
 	var i: int = x + y * w.size.x
-	return w.blocked[i] == 0 and w.land[i] in [w.LOW, w.HIGH] and w.knows[i] != 0 and (d.race != "beasts" or d.get("hall", false) or w.moss_map[i] > 0)
+	return w.blocked[i] == 0 and w.land[i] in [w.LOW, w.HIGH] and w.knows[i] != 0
 
 
 func _cell(x: int, y: int, col: Color) -> void:

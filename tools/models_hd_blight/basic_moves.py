@@ -213,6 +213,7 @@ def clips(m, k, look):
             rig.arm(p, sd, rest[f"hand.{sd}"].lerp(at, free), (-0.3, sg, -0.4))
 
     m.info["stride"] = stride
+    m.info["look"] = {"chest": 0.3, "head": 0.6}
     m.clip("idle", 4.0, idle, True, batted)
     m.clip("walk", 0.9, walk, True, trail(True, (-1.5, 0, 0)))
     m.clip("attack", 0.7, attack, False, trail(False), hit=0.2)

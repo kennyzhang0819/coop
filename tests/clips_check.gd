@@ -108,6 +108,7 @@ func calm(u: RefCounted) -> void:
 	u.moving = false
 	u.fire_tick = -999
 	u.cast_tick = -999
+	u.born = -999
 	u.orders.clear()
 	u.channel = {}
 
@@ -141,12 +142,18 @@ func states() -> void:
 		if d.armed and clips.has(form.call("attack")):
 			u.fire_tick = w.tick
 			want.call(form.call("attack"), "fires")
+			if clips.has("attack2"):
+				u.fire_tick -= 1
+				want.call("attack2", "fires again")
+			calm(u)
+		if clips.has("born"):
+			u.born = w.tick
+			want.call("born", "is born")
 			calm(u)
 		if d.has("worker"):
-			for o: String in ["gather", "construct", "repair"]:
-				u.orders = [{"t": o, "s": 1, "u": 0}]
-				u.fire_tick = w.tick
-				want.call("work", "works")
+			u.orders = [{"t": "mine", "s": 1, "u": 0, "h": 0}]
+			u.fire_tick = w.tick
+			want.call("work", "works")
 			calm(u)
 		if clips.has("heal"):
 			u.cast_tick = w.tick

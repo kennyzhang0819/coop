@@ -1,7 +1,9 @@
-extends "res://sim/powers.gd"
+extends "res://sim/camps.gd"
 ## The whole game state and its tick. No Node, no input, no clock: the same commands on the same ticks give the same game.
 
 const Player := preload("res://sim/player.gd")
+
+const HEAL_LOOK := 9.0
 
 var probe := Callable() # told after each part of a tick, by tools/sim_bench.gd
 
@@ -20,8 +22,8 @@ func begin(o: Dictionary) -> void:
 		p.commander = o.commanders[i] if i < 2 else ""
 		p.c = Defs.COMMANDERS.get(p.commander, {"powers": [], "race": "blight"})
 		p.name = p.c.get("name", "The Blight")
-		p.ore = float(o.get("ore", 150)) if i == 0 else 150.0
-		p.gas = float(o.get("oil", 0)) if i == 0 else 0.0
+		p.ore = float(o.get("ore", Defs.RULES.start.ore)) if i == 0 else float(Defs.RULES.start.ore)
+		p.gas = float(o.get("oil", Defs.RULES.start.oil)) if i == 0 else float(Defs.RULES.start.oil)
 		for k: String in p.c.powers:
 			p.power_at[k] = Defs.ticks(Defs.POWERS[k].first)
 		if p.commander == "shepherd":
@@ -32,7 +34,11 @@ func begin(o: Dictionary) -> void:
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
 	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
-		_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]))
+		_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("squad", true))
+	if not map.has("bare"):
+		_crew_up(true)
+	if o.get("camps", true):
+		_lay_camps(o.get("mission", ""))
 	recount()
 	_grounds()
 	_fill_buckets()
@@ -41,21 +47,40 @@ func begin(o: Dictionary) -> void:
 		_enlist(u)
 
 
-func _settle(p: RefCounted, at: Vector2) -> void:
+## The base stands from the first tick: the hall, a house that makes units, and a squad before it.
+func _settle(p: RefCounted, at: Vector2, squad: bool) -> void:
 	var hall := spawn(p.c.hall, p.id, at)
 	hall.larvae = 3
 	hall.born = -30 * TICK
-	var node := nearest_ore(at, p.id)
-	var dir := (node.pos - at).normalized()
-	for i in 12:
-		var w := spawn(p.c.worker, p.id, near_free(at + dir.rotated((i - 5.5) * 0.12) * (hall.r + 1.4)))
-		w.orders = [{"t": "gather", "u": nearest_ore(w.pos, p.id).id, "s": 0}]
-		unit(w.orders[0].u).stuck += 1 # so that they spread
-	for u in units:
-		if u.d.has("resource"):
-			u.stuck = 0
-	if p.commander == "shepherd":
-		spawn("blowfly", p.id, at + Vector2(3, -3))
+	var ore := Vector2.ZERO
+	for t in _nodes:
+		if t.d.get("resource", "") == "ore" and t.pos.distance_to(at) < MINES:
+			ore += t.pos - at
+	var way := -ore.normalized() if ore != Vector2.ZERO else Vector2.RIGHT
+	for k: String in p.c.start.houses:
+		for i in 400:
+			var q := on_grid(k, at + way * 7.0 + Vector2.from_angle(i * 2.39996) * 0.35 * sqrt(i))
+			if absf((q - at).angle_to(way)) > 0.35 and place_error(p.id, k, q, false) == "" and _clear_round(k, q):
+				spawn(k, p.id, q).born = -30 * TICK
+				break
+	if squad:
+		var n := 0
+		for g: Array in p.c.start.squad:
+			for i in int(g[1]):
+				var q := at + way * 11.5 + Vector2.from_angle(n * 2.39996) * 0.95 * sqrt(n)
+				var u := spawn(g[0], p.id, q if Defs.UNITS[g[0]].air else near_free(q))
+				u.face = way.angle()
+				n += 1
+
+
+## Whether one can walk round a house there.
+func _clear_round(kind: String, at: Vector2) -> bool:
+	var r := plot(kind, at).grow(1)
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if not inside_map(Vector2i(x, y)) or blocked[x + y * size.x] != 0:
+				return false
+	return true
 
 
 func step() -> void:
@@ -80,6 +105,11 @@ func step() -> void:
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
 		recount()
+		_mend_units()
+	if tick % 5 == 0:
+		_make_more()
+	if tick % TICK == 0:
+		_crew_up()
 	if probing: probe.call("count")
 	var w := size.x
 	for i in _doers.size(): # those born now start next tick
@@ -88,10 +118,13 @@ func step() -> void:
 			if u.coast > 0: # goes on as it goes
 				u.coast -= 1
 				var to := u.pos + u.vel
-				if u.flies or blocked[int(to.x) + int(to.y) * w] != 0:
+				var rim := _rim[int(to.x) + int(to.y) * w]
+				if u.flies or rim == 255:
 					_shift(u, to)
 					to = u.pos
 				else:
+					if rim != 0:
+						to = _out(to, u.keep)
 					u.pos = to
 				_px[u.slot] = to
 		else:
@@ -102,6 +135,7 @@ func step() -> void:
 	_fly_shots()
 	if probing: probe.call("shots")
 	_zones()
+	_keep_camps()
 	if probing: probe.call("zones")
 	_heroes()
 	_reap()
@@ -168,13 +202,15 @@ func _think(u: Unit) -> void:
 			u.cds[i] -= DT * u.m_attack * since
 	u.coast = 0
 	u.wake = tick + 1
-	if u.hidden > 0.0 and (u.orders.is_empty() or u.orders[0].t != "gather"):
+	if u.hidden > 0.0 and (u.orders.is_empty() or u.orders[0].t != "mine"):
 		u.last = tick
 		return # it comes out first
 	if (not u.channel.is_empty() and _channel(u)) or u.stunned:
 		u.moving = false
 	else:
 		_act(u)
+	if u.aim_to != INF and u.tgt == 0 and u.channel.is_empty() and not u.buff("locking"):
+		swing(u, Vector2.INF)
 	u.last = tick
 	if u.dies != 0 and u.wake > u.dies:
 		u.wake = u.dies
@@ -190,30 +226,52 @@ func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
 	if not up or buffed or not u.queue.is_empty() or fourth:
 		_work(u, DT * mini(tick - u.last, 4))
 		u.last = tick
-	if u.built < 1.0 or not u.powered or u.stunned:
+	if u.built < 1.0 or u.stunned:
 		return
 	if u.armed:
 		for i in u.cds.size():
 			u.cds[i] -= DT * u.m_attack
 		if not u.orders.is_empty() and u.orders[0].t == "attack": # told whom to shoot
 			var t := unit(u.orders[0].u)
-			if not may_attack(u, t) or not attack(u, t, false):
+			if not may_hit(u, t) or not attack(u, t, false):
 				u.orders.pop_front()
+				u.tgt = 0
 		elif tick >= u.wake:
 			_rest(u)
-			engage(u, 0.0)
+			if not engage(u, 0.0) and u.turret > 0.0 and u.aim_to != INF:
+				u.aim = aim_of(u) # it stays as it stood
+				u.face = u.aim
+				swing(u, Vector2.INF)
 	if not u.cargo.is_empty() and u.d.has("bunker"):
+		var goal: Unit = unit(u.orders[0].u) if not u.orders.is_empty() and u.orders[0].t == "attack" else null
+		if goal != null and not may_hit(u, goal):
+			goal = null
+		if goal == null and not u.orders.is_empty() and u.orders[0].t == "attack":
+			u.orders.pop_front()
 		for id: int in u.cargo:
 			var c := unit(id)
 			if c != null:
 				c.pos = u.pos
 				for i in c.cds.size():
 					c.cds[i] -= DT * c.m_attack
-				if c.armed and c.d.w[0].r >= 2.0:
+				if c.armed and c.d.w[0].r >= 2.0 and not (goal != null and _shoot_told(c, goal)):
 					strafe(c)
+		if goal != null and not u.cargo.any(func(id: int) -> bool: return unit(id) != null and weapon_for(unit(id), goal) >= 0 and _can_now(unit(id), goal)):
+			u.orders.pop_front()
 	if not u.orders.is_empty() and u.orders[0].t == "cast":
 		var o: Dictionary = u.orders.pop_front()
 		run_cast(u, o)
+
+
+## One in a safehouse shoots at whom the house was told to; false if it cannot.
+func _shoot_told(c: Unit, t: Unit) -> bool:
+	var wi := weapon_for(c, t)
+	if wi < 0 or not _can_now(c, t):
+		return false
+	c.tgt = t.id
+	if c.cds[wi] <= 0.0 and not c.stunned and not c.disarmed:
+		fire(c, wi, t)
+	return true
 
 
 ## What a unit does with the first of its orders.
@@ -223,31 +281,42 @@ func _act(u: Unit) -> void:
 		return
 	var o: Dictionary = u.orders[0]
 	var over := false
-	if u.d.has("rooted") and o.t in ["move", "flee", "patrol", "follow", "board", "gather", "repair"]:
+	if u.planted and o.t in ["move", "flee", "patrol", "follow", "board"]:
 		o = {"t": "none"}
 		u.orders[0] = o
 		over = true
 	match o.t:
 		"move":
-			if u.d.has("move_fire"):
+			if u.strafes:
 				strafe(u)
 			over = go(u, o.p)
 		"flee":
 			over = go(u, o.p) or tick >= o.until
 		"amove":
+			if o.has("u"): # to join somebody who walks about
+				var mate := unit(o.u)
+				if mate != null and mate.hp > 0.0 and mate.inside == 0 and mate.pos.distance_to(o.p) > 3.0:
+					o.p = mate.pos
 			if _mind(u):
 				pass
-			elif not engage(u, minf(float(u.d.sight), 9.0) - 3.0):
-				over = go(u, o.p) or u.d.has("rooted")
-			elif u.d.has("move_fire") and u.moving:
+			elif not engage(u, minf(u.sight, 9.0) - 3.0):
+				over = go(u, o.p) or u.planted
+				if over and o.has("u") and unit(o.u) != null and unit(o.u).moving: # he only came by
+					over = false
+			elif u.strafes and u.moving:
 				strafe(u)
 		"attack":
 			var t := unit(o.u)
-			if not may_attack(u, t) or weapon_for(u, t) < 0:
-				over = true
+			if not may_hit(u, t) or weapon_for(u, t) < 0:
+				# only out of sight: to where it was last seen, and on if it shows again
+				over = not o.has("seen") or t == null or t.hp <= 0.0 or can_see(u.team, t) or not (t.seen or not t.cloaked) or u.stays or go(u, o.seen, 0.5)
 			else:
+				if u.team == 0 and t.team != 0:
+					o["seen"] = t.pos
 				u.tgt = t.id
 				over = not attack(u, t, true)
+			if over:
+				u.tgt = 0
 		"hold":
 			u.moving = false
 			_rest(u)
@@ -270,20 +339,14 @@ func _act(u: Unit) -> void:
 			var t := unit(o.u)
 			if t == null or t.hp <= 0.0:
 				over = true
-			elif gap(u, t) > 1.5:
+			elif gap(u, t) > (0.8 if u.moving and t.moving else 1.5): # or it would stop and start behind who walks
 				go(u, t.pos)
 			else:
 				u.moving = false
 		"cast":
 			over = run_cast(u, o)
-		"gather":
-			over = _gather(u, o)
-		"build":
-			over = _go_build(u, o)
-		"construct":
-			over = _construct(u, o)
-		"repair":
-			over = _repair(u, o)
+		"mine":
+			_mine(u, o)
 	if over and not u.orders.is_empty() and u.orders[0] == o:
 		u.orders.pop_front()
 		u.path_to = Vector2.INF
@@ -291,8 +354,6 @@ func _act(u: Unit) -> void:
 			u.moving = false
 			u.home = u.pos
 			u.stray = false
-			if u.d.has("worker") and o.t in ["build", "construct"] and unit(u.last_node) != null:
-				u.orders = [{"t": "gather", "u": u.last_node, "s": 0}]
 
 
 ## Who has no weapon keeps behind those who have one. True while it has something better to do than walk on.
@@ -304,6 +365,10 @@ func _mind(u: Unit) -> bool:
 		if t != null and t.team == u.team and t.hp < t.hp_max:
 			u.moving = false
 			return true
+		t = _hurt_near(u)
+		if t != null:
+			go(u, t.pos, 0.1, float(u.d.heal.r) * 0.8 + t.r + u.r)
+			return true
 	if _each(u, 5):
 		var foes := near(u.pos, 8.0, 1 - u.team)
 		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and may_attack(u, f)) else 0
@@ -313,21 +378,37 @@ func _mind(u: Unit) -> bool:
 	return false
 
 
+## Whom a healer that has nobody in reach flies to: the worst off of those it can heal, or null.
+func _hurt_near(u: Unit) -> Unit:
+	if u.energy < 1.0 or u.mirage or not auto_of(u).get("heal", true):
+		return null
+	if _each(u, 10):
+		u.shun = 0
+		var low := INF
+		for o in near(u.pos, HEAL_LOOK, u.team):
+			if o != u and not o.structure and o.hp < o.hp_max and o.attr(u.d.heal.attr) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
+				var s: float = o.hp / o.hp_max + (1.0 if o.worker else 0.0)
+				if s < low:
+					low = s
+					u.shun = o.id
+	var t := unit(u.shun)
+	return t if t != null and t.hp > 0.0 and t.hp < t.hp_max and t.inside == 0 else null
+
+
 func _idle(u: Unit) -> void:
+	if u.mends:
+		var t := unit(u.tgt) if unit(u.tgt) != null else _hurt_near(u)
+		if t != null and gap(u, t) <= float(u.d.heal.r) * 0.9: # in its reach
+			u.moving = false
+			_rest(u, 0.3)
+			return
+		if t != null:
+			u.stray = true
+			go(u, t.pos, 0.1, float(u.d.heal.r) * 0.8 + t.r + u.r)
+			return
 	u.moving = false
 	_rest(u)
-	if u.d.has("worker") or u.d.has("ghost"):
-		if u.d.has("worker") and u.owner < 2 and u.tag == "loader":
-			var node := nearest_ore(u.pos, u.owner)
-			if node != null:
-				u.orders = [{"t": "gather", "u": node.id, "s": 0}]
-		elif auto_of(u).get("repair", false) and _each(u, 10) and players[u.owner].ore >= 1.0:
-			var worst: Unit = null
-			for t in near(u.pos, 8.0, u.team):
-				if t != u and t.built >= 1.0 and t.hp < t.hp_max and not t.mirage and t.dies == 0 and (t.structure or t.attr("mech")) and (worst == null or gap(u, t) < gap(u, worst)):
-					worst = t
-			if worst != null:
-				u.orders = [{"t": "repair", "u": worst.id}]
+	if u.ghost or u.tame:
 		return
 	if u.d.armed and not u.d.has("rooted"):
 		if u.d.has("suicide") and u.team == 0:
@@ -341,8 +422,12 @@ func _idle(u: Unit) -> void:
 	if u.stray:
 		if go(u, u.home, 0.6):
 			u.stray = false
-	elif u.pos.distance_to(u.home) > 0.05:
-		u.home = u.home.lerp(u.pos, 0.2) # pushed aside, it stays there
+			u.home = u.pos
+	elif u.pos.distance_squared_to(u.home) > 0.0025:
+		if _wait[u.slot] < tick - TICK * 8: # pushed aside, it stays there
+			u.home = u.home.lerp(u.pos, 0.2)
+		elif _wait[u.slot] < tick - TICK and u.pos.distance_squared_to(u.home) > 1.0: # it stepped far aside for somebody, and comes back
+			u.stray = true
 
 
 func _reap() -> void:
@@ -367,7 +452,7 @@ func _reap() -> void:
 			_leave(u)
 	for u in fallen:
 		if u.d.has("gas"): # the vent is still there
-			spawn("vent", 3, u.pos).amount = u.amount
+			spawn("vent", 3, u.pos).tag = tag_of_vent(u)
 
 
 func _lost_all() -> void:
@@ -407,12 +492,15 @@ func command(owner: int, c: Dictionary) -> String:
 			return cancel(b, c.i) if b != null and b.owner == owner else ""
 		"warp":
 			return warp(owner, c.k, c.p)
+		"repeat":
+			return _tell_repeat(owner, c)
 		"rally":
+			var mate := unit(c.get("u", 0))
 			for id: int in c.b:
 				var b := unit(id)
 				if b != null and b.owner == owner and b.structure:
 					b.rally = c.p
-					b.rally_u = c.get("u", 0)
+					b.rally_u = mate.id if mate != null and not mate.structure and mate.team == b.team and not mate.ghost else 0
 			return ""
 		"power":
 			return power(owner, c.k, c.p)
@@ -437,53 +525,18 @@ func command(owner: int, c: Dictionary) -> String:
 	return "?"
 
 
-func _tell_build(owner: int, c: Dictionary) -> String:
-	var d: Dictionary = Defs.UNITS[c.k]
-	if d.race != players[owner].c.race or not d.has("structure") or c.k == "tumor":
-		return "Cannot build that"
-	var miss := lacks(owner, d)
-	if miss != "":
-		return "Needs " + name_of(miss)
-	var p := on_grid(c.k, c.p)
-	var err := place_error(owner, c.k, p)
-	if err == "":
-		err = can_pay(owner, d.cost)
-	if err != "":
-		return err
-	var best: Unit = null
-	for id: int in c.units:
-		var u := unit(id)
-		if u == null or u.owner != owner or not u.d.has("worker") or u.dies != 0 or u.mirage or u.inside != 0 or u.buff("control"):
-			continue
-		if best == null or _busy_building(u) < _busy_building(best) or (_busy_building(u) == _busy_building(best) and u.pos.distance_to(c.p) < best.pos.distance_to(c.p)):
-			best = u
-	if best == null:
-		return "Needs a worker"
-	var o := {"t": "build", "k": c.k, "p": p}
-	if c.get("q", false) and _busy_building(best) > 0:
-		best.orders.append(o)
-	else:
-		best.orders = [o]
-	best.path_to = Vector2.INF
-	return ""
-
-
-func _busy_building(u: Unit) -> int:
-	return u.orders.filter(func(o: Dictionary) -> bool: return o.t in ["build", "construct"]).size()
-
-
-const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "repair", "construct", "gather", "return", "cast"]
+const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "cast"]
 
 
 func _order(owner: int, c: Dictionary) -> String:
 	if not c.o.t in ORDERS:
 		return "?"
-	if c.o.t in ["attack", "follow", "board", "repair", "construct", "gather"] and unit(c.o.get("u", 0)) == null:
+	if c.o.t in ["attack", "follow", "board"] and unit(c.o.get("u", 0)) == null:
 		return "It is gone"
 	var them: Array[Unit] = []
 	for id: int in c.units:
 		var u := unit(id)
-		if u != null and u.owner == owner and u.hp > 0.0 and u.inside == 0 and not u.d.has("rail"):
+		if u != null and u.owner == owner and u.hp > 0.0 and u.inside == 0 and not u.d.has("rail") and not u.worker:
 			them.append(u)
 	if them.is_empty():
 		return ""
@@ -491,14 +544,28 @@ func _order(owner: int, c: Dictionary) -> String:
 	var add: bool = c.get("q", false)
 	if o.t == "cast":
 		return _tell_cast(them, o, add)
+	if o.t == "attack":
+		var err := ""
+		var goal := unit(o.u)
+		for u in them:
+			err = attack_error(u, goal, not add)
+			if err == "":
+				break
+		if err != "":
+			return err
 	var slots := {}
+	var mid := Vector2.ZERO
+	for u in them:
+		mid += u.pos / them.size()
 	if o.has("p"):
 		slots = _slots(them, o.p)
 	for u in them:
 		if u.structure and o.t != "stop":
-			if o.t == "attack" and u.d.armed and may_attack(u, unit(o.u)):
-				u.tgt = o.u
-				u.orders = [{"t": "attack", "u": o.u}]
+			if o.t == "attack" and attack_error(u, unit(o.u), not add) == "":
+				if not add:
+					u.orders.clear()
+					u.tgt = o.u if u.armed else 0
+				u.orders.append({"t": "attack", "u": o.u})
 			continue
 		u.wake = 0
 		if o.t == "stop":
@@ -510,32 +577,24 @@ func _order(owner: int, c: Dictionary) -> String:
 			continue
 		var mine := o.duplicate()
 		match o.t:
-			"gather":
-				if not u.d.has("worker") or u.mirage or not may_dig(owner, unit(o.u)):
-					mine = {"t": "move", "p": unit(o.u).pos}
-				else:
-					mine["s"] = 2 if u.carry > 0 else 0
-			"return":
-				if u.carry == 0 or not u.d.has("worker") or u.mirage:
-					continue
-				mine = {"t": "gather", "u": u.last_node, "s": 2}
-			"repair":
-				if u.kind != "mechanic" or u.mirage:
-					mine = {"t": "follow", "u": o.u}
 			"attack":
 				var t := unit(o.u)
-				if t != null and (weapon_for(u, t) < 0 or t.team == u.team):
+				if attack_error(u, t, not add) != "":
+					if t.team != 1 - u.team or u.stays: # nobody walks up to a friend that others are to kill
+						continue
 					mine = {"t": "move", "p": t.pos}
-			"construct":
-				if u.kind != "mechanic" or u.mirage or unit(o.u).owner != owner or unit(o.u).built >= 1.0 or unit(o.u).d.race != "humans":
-					continue
-				mine["k"] = unit(o.u).kind if unit(o.u) != null else ""
+				elif u.team == 0 and t.team != 0:
+					mine["seen"] = t.pos
 			"board":
 				if not may_board(u, unit(o.u)):
 					continue
 		if mine.has("p") and slots.has(u.id):
-			mine["g"] = mine.p
+			mine["g"] = slots[u.id][2]
 			mine["room"] = slots[u.id][1]
+			if not slots[u.id][3].is_empty():
+				mine["lot"] = slots[u.id][3]
+				mine["place"] = slots[u.id][4]
+			mine["mid"] = mid if not add or u.orders.is_empty() else u.orders[-1].get("g", mid)
 			mine.p = slots[u.id][0]
 		if mine.t == "patrol":
 			mine["q"] = u.pos
@@ -550,7 +609,8 @@ func _order(owner: int, c: Dictionary) -> String:
 	return ""
 
 
-## Room for everybody round a point: id -> [place, radius of the whole]. Who is in front stays in front, who is on the left
+## Room for everybody round a point, or round the nearest to it they can walk to: id -> [place, radius of the whole, its middle,
+## the lot they choose from when they come, their number in it]. Who is in front stays in front, who is on the left
 ## stays on the left, so that they do not cross. Flyers have places of their own.
 func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 	var out := {}
@@ -566,16 +626,17 @@ func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 		var n := some.size()
 		if n == 0:
 			continue
+		mid /= n
+		var core := p if air else reachable(some[0].pos if n == 1 else mid, p, some[0].girth if n == 1 else 0)
 		if n == 1:
-			out[some[0].id] = [p, 0.0]
+			out[some[0].id] = [core if air or some[0].flies else _out(core, some[0].keep), 0.0, core, {}, 0]
 			continue
 		area *= 1.7 / n
 		var spots := PackedVector2Array()
 		var fits := {} # two by two cells -> whether one walks there from the middle
-		var core := near_free(p)
 		var i := 0
 		while spots.size() < n and i < n * 3:
-			var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
+			var q := core + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
 			i += 1
 			if not air:
 				if not free_at(q):
@@ -589,15 +650,20 @@ func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 		var wide := sqrt(area * i)
 		while spots.size() < n:
 			spots.append(core)
-		mid /= n
-		var way := (p - mid).normalized() if p.distance_to(mid) > 1.0 else Vector2.RIGHT
+		var way := (core - mid).normalized() if core.distance_to(mid) > 1.0 else Vector2.RIGHT
 		var bodies := PackedVector2Array()
 		for u in some:
 			bodies.append(u.pos)
 		var a := _ranks(bodies, way)
 		var b := _ranks(spots, way)
+		var lot := {}
+		if core.distance_to(mid) > wide * 2.0 + 4.0:
+			var gone := PackedByteArray()
+			gone.resize(n)
+			lot = {"at": spots, "gone": gone}
 		for k in n:
-			out[some[a[k]].id] = [spots[b[k]], wide]
+			var u := some[a[k]]
+			out[u.id] = [spots[b[k]] if u.flies else _out(spots[b[k]], u.keep), wide, core, lot, b[k]]
 	return out
 
 
@@ -674,7 +740,7 @@ func _tell_cast(them: Array[Unit], o: Dictionary, add: bool) -> String:
 		elif u.structure:
 			u.orders = [mine]
 		else:
-			var then: Array = u.orders if ab.has("aim") and not u.orders.is_empty() and u.orders[0].t in ["amove", "gather"] else []
+			var then: Array = u.orders if ab.has("aim") and not u.orders.is_empty() and u.orders[0].t == "amove" else []
 			stop_cast(u)
 			u.orders = [mine] + then
 			u.path_to = Vector2.INF
@@ -712,7 +778,7 @@ func _tell_merge(them: Array[Unit], add: bool) -> String:
 
 
 func _queued(u: Unit, a: String) -> int:
-	return u.orders.filter(func(o: Dictionary) -> bool: return o.t == "cast" and o.a == a).size()
+	return u.orders.filter(func(o: Dictionary) -> bool: return o.t == "cast" and o.a == a).size() + (0 if u.channel.is_empty() else 1)
 
 
 ## All that decides how the game goes on, as one number: two machines that agree on it are in step.

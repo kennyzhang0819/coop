@@ -2,8 +2,10 @@ extends RefCounted
 ## Who is selected, who is under the pointer, and the control groups. Holds ids only; the sim knows nothing of it.
 
 const Units := preload("res://view/units3d.gd")
+const Pick := preload("res://view/pick3d.gd")
 
 var play: Node
+var pick: Pick
 var ids: Array[int] = []
 var sub := 0 # which of kinds() the command card is for
 var hover := 0
@@ -18,6 +20,7 @@ var _kinds: Array = []
 
 func _init(p: Node) -> void:
 	play = p
+	pick = Pick.new(p)
 
 
 func clear_all() -> void:
@@ -78,8 +81,6 @@ func _worth(kind: String) -> float:
 	var d: Dictionary = play.world.Defs.UNITS[kind]
 	if d.has("structure"):
 		return -100.0 + (40.0 if not d.makes.is_empty() else 0.0) + (10.0 if d.get("hall", false) else 0.0) + d.ups.size()
-	if d.has("worker"):
-		return -10.0
 	var base: Dictionary = play.world.Defs.UNITS[d.get("base", kind)]
 	return (1000.0 if d.has("hero") else 0.0) + (400.0 if d.has("energy") else 0.0) + base.cost[0] * 0.1 + base.cost[1] * 0.4 + base.abilities.size() * 5.0 + (0.01 if d.has("base") else 0.0)
 
@@ -177,7 +178,7 @@ func on_screen(p: Vector3) -> Vector2:
 
 
 ## A box round a building, as it stands on the screen.
-func _hull(u: RefCounted) -> PackedVector2Array:
+func hull(u: RefCounted) -> PackedVector2Array:
 	var f := foot(u)
 	var h: Vector2 = Vector2(u.r, float(u.d.get("bh", u.d.b)) / 2.0)
 	var up: float = 0.9 if u.d.has("resource") else u.r * 1.15
@@ -191,33 +192,12 @@ func _hull(u: RefCounted) -> PackedVector2Array:
 
 ## The body of a unit on the screen: x, y and radius.
 func body(u: RefCounted) -> Vector3:
-	var f := foot(u) + Vector3(0, u.r * 0.7, 0)
-	var at := on_screen(f)
-	var edge := on_screen(f + Vector3(u.r + 0.15, 0, 0))
-	return Vector3(at.x, at.y, maxf(at.distance_to(edge), play.hud.px(9)))
+	return pick.body(u)
 
 
-## Who is under a point of the screen: units before houses, the nearest to the point first.
-func at(screen: Vector2, but := Callable()) -> RefCounted:
-	var land: Vector2 = play.board.cam.pick(screen)
-	var best: RefCounted = null
-	var low := INF
-	for u: RefCounted in play.world.units:
-		if u.hp <= 0.0 or absf(u.pos.x - land.x) > 7.0 or absf(u.pos.y - land.y) > 9.0 or not shown(u) or (but.is_valid() and not but.call(u)):
-			continue
-		var s := INF
-		if u.structure or u.d.has("resource"):
-			if Geometry2D.is_point_in_polygon(screen, _hull(u)):
-				s = 1000.0 - foot(u).z
-		else:
-			var b := body(u)
-			var off := (screen - Vector2(b.x, b.y)).length() / b.z
-			if off <= 1.0:
-				s = off
-		if s < low:
-			low = s
-			best = u
-	return best
+## Who is under a point of the screen.
+func at(screen: Vector2, but := Callable(), sure := false) -> RefCounted:
+	return pick.at(screen, but, sure)
 
 
 func in_sight(u: RefCounted) -> bool:
@@ -231,10 +211,10 @@ func box(r: Rect2) -> Array:
 	var men: Array = []
 	var houses: Array = []
 	for u: RefCounted in play.world.units:
-		if u.owner != 0 or u.hp <= 0.0 or not shown(u) or play.board.cam.is_position_behind(foot(u)):
+		if u.owner != 0 or u.hp <= 0.0 or u.d.has("ghost") or not shown(u) or play.board.cam.is_position_behind(foot(u)):
 			continue
 		if u.structure:
-			var hull := _hull(u)
+			var hull := hull(u)
 			var q := Rect2(hull[0], Vector2.ZERO)
 			for p in hull:
 				q = q.expand(p)
@@ -257,12 +237,13 @@ func alike(u: RefCounted) -> Array:
 
 func army() -> Array:
 	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("worker") and not u.d.has("ghost") and u.d.gives == 0 and not u.kind in ["autogun", "nurse"]))
+		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.kind in ["autogun", "nurse", "blowfly"]))
 
 
-func idle() -> Array:
-	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and u.d.has("worker") and u.orders.is_empty() and u.inside == 0 and u.hp > 0.0))
+## The houses that make units, the hall last.
+func makers() -> Array:
+	var all: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and u.built >= 1.0 and not u.d.makes.is_empty())
+	return ids_of(all.filter(func(u: RefCounted) -> bool: return not u.d.get("hall", false) or u.d.has("larva")))
 
 
 func warpers() -> Array:

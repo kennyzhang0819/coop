@@ -1,6 +1,7 @@
 extends Camera3D
 ## StarCraft II's camera: 56 degrees down through a long lens, flatter when close.
 
+const Settings := preload("res://view/settings.gd")
 const Ground := preload("res://view/ground.gd")
 const PITCH := 56.0
 const LENS := 27.8 # degrees from top to bottom
@@ -37,12 +38,12 @@ func _process(delta: float) -> void:
 		return
 	var way := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var win := get_window()
-	if edges and way == Vector2.ZERO and win.has_focus() and not _drag:
+	if edges and Settings.edges and way == Vector2.ZERO and win.has_focus() and not _drag:
 		var m := win.get_mouse_position()
 		var s := Vector2(win.size)
 		if Rect2(Vector2.ZERO, s).has_point(m):
 			way = Vector2(float(m.x > s.x - EDGE) - float(m.x < EDGE), float(m.y > s.y - EDGE) - float(m.y < EDGE))
-	target += way * SPEED * delta * dist / DIST
+	target += way * SPEED * Settings.camera * delta * dist / DIST
 	dist = lerpf(dist, want, 1.0 - exp(-14.0 * delta))
 	height = lerpf(height, _level(), 1.0 - exp(-4.0 * delta))
 	_place()

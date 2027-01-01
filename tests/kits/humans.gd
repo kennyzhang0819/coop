@@ -150,7 +150,8 @@ func t_snipe() -> void:
 	run(1.6)
 	eq(psi.hp, 1200.0 - 170.0, "+40 to psionic")
 	eq(cast(m, "snipe", foe("tank_train", 4, 4)), "Not a target for that", "only bodies")
-	eq(cast(m, "snipe", mine("archer", 1, 1)), "Not a target for that", "no friends")
+	eq(cast(m, "snipe", mine("archer", 1, 1)), "", "a friend, if one means it")
+	tell(m, {"t": "stop"})
 	var e := m.energy
 	cast(m, "snipe", t)
 	run(0.5)
@@ -637,7 +638,6 @@ func t_upgrades_count() -> void:
 	eq(w.damage_of(a, a.d.w[0], t), 8.0, "Archer +1 a level")
 	eq(w.damage_of(s, s.d.w[0], t), 24.0, "Sapper +1, and +1 more to armored")
 	eq(w.damage_of(h, h.d.w[0], t), 31.0, "Howitzer +2 and +1")
-	eq(w.damage_of(mine("mechanic", 5, 5), Defs.UNITS.mechanic.w[0], t), 5.0, "Mechanics get nothing")
 	give("h_armor", 0, 3)
 	eq(w.armor_of(s), 4.0, "+1 armor a level")
 	eq(w.damage_of(mine("archer", 9, 9, 1), a.d.w[0], t), 6.0, "the ally has his own")

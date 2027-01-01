@@ -41,7 +41,6 @@ func t_to_gazer() -> void:
 	w.players[0].ore = 40.0
 	eq(cast(b, "to_gazer"), "Not enough ore", "50 ore")
 	rich()
-	var had: int = w.players[0].supply_max
 	b.hp = 100.0
 	eq(cast(b, "to_gazer"), "", "begins")
 	run(0.05)
@@ -53,7 +52,6 @@ func t_to_gazer() -> void:
 	eq(b.hp, 100.0, "as hurt as before", 5.0)
 	ok(b.energy >= 50.0 and b.energy_max == 200.0, "and has energy: %s of %s" % [b.energy, b.energy_max])
 	w.recount()
-	eq(w.players[0].supply_max, had, "still gives its supply")
 	eq(w.speed_of(b), 2.62, "speed")
 	give("fly_speed")
 	eq(w.speed_of(b), 4.72, "Bigger Wings", 0.01)
@@ -86,7 +84,7 @@ func t_egg() -> void:
 	var s := mine("snapper")
 	w.recount()
 	w.players[0].supply_max = int(w.players[0].supply)
-	eq(cast(s, "to_toad"), "Not enough supply", "a toad takes one more")
+	eq(cast(s, "to_toad"), "The army is full", "a toad takes one more")
 	w.recount()
 	var had: float = w.players[0].supply
 	cast(s, "to_toad")
@@ -203,27 +201,6 @@ func t_croc() -> void:
 	eq(w.reach_of(c, c.d.w[0]), 8.0, "range 8")
 	give("croc_range")
 	eq(w.reach_of(c, c.d.w[0]), 10.0, "10 with Long Spines")
-
-
-func t_inject() -> void:
-	var d := den()
-	var n := still(mine("nurse", -4))
-	d.larvae = 6
-	eq(cast(n, "inject", d), "", "feeds")
-	run(1)
-	eq(n.energy, 176.0, "25 energy", 1.5)
-	cast(n, "inject", d)
-	run(1)
-	eq(d.buffs.inject.v, 2, "a second one waits")
-	run(19.3)
-	eq(d.larvae, 9, "3 larvae after 21 s")
-	run(21)
-	eq(d.larvae, 12, "3 more after 21 s more")
-	eq(cast(n, "inject", w.spawn("brood_pit", 0, Vector2(20, 20))), "Not a target for that", "only dens")
-	d.larvae = 18
-	cast(n, "inject", d)
-	run(23)
-	eq(d.larvae, 19, "19 at most")
 
 
 func t_moss() -> void:

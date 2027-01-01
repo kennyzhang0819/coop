@@ -7,6 +7,10 @@
  "bones": 28,
  "stride": 2.4,
  "down": 0.62,
+ "look": {
+  "chest": 0.45,
+  "head": 0.5
+ },
  "clips": {
   "idle": {
    "seconds": 4.2,

@@ -7,19 +7,25 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
+const Layer := preload("res://view/layer3d.gd")
+const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var aims: RefCounted # the world, asked where turrets look
+var part_of := 0.0 # what part of a tick is shown, less one
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
+var casts := {} # who cast what last, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
+var _dt := 1.0 # seconds since the last picture
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
@@ -41,6 +47,9 @@ func _init(g: Ground) -> void:
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
+	aims = world
+	part_of = part - 1.0
+	_dt = delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -165,31 +174,49 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
-	o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+	o.look_at = lerp_angle(o.look_at, -aims.aim_of(u, part_of), 1.0 - exp(-(40.0 if u.turret > 0.0 else 10.0) * delta))
 	if o.head != null:
 		o.head.angle = o.look_at
 	else:
 		o.n.rotation.y = o.look_at
 
 
-## HD units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
+## and who stands but is pushed along walks too.
+func _walks(o: Dictionary, u: RefCounted) -> bool:
+	var dt := _dt
+	var now: float = u.was.distance_to(u.pos) * 20.0
+	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
+	var did: bool = o.get("walks", false)
+	o["walks"] = now > 0.05 and (o.speed > (0.15 if did else 0.3) if u.moving else o.speed > (0.5 if did else 0.8))
+	return o.walks
+
+
+## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
+## while it stands.
 func _steer(o: Dictionary, u: RefCounted) -> void:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
+	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
+	var hull: float = aim if u.turret > 0.0 and o.turret == null and not u.moving else -u.face
 	if not o.has("steered"):
 		o["steered"] = true
-		o.n.rotation.y = -u.face
-		o.look_at = -u.face
+		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		if o.has("habit"):
+			Habits.watch(o, u, _foe(u), dt)
 		return
-	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
-	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
-		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
-	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+	o.n.rotation.y = rotate_toward(o.n.rotation.y, hull, 3.6 * dt)
+	o.look_at = aim
+	o.turret.angle = angle_difference(o.n.rotation.y, aim)
 
 
-static func fine_turn(o: Dictionary) -> bool:
-	return o.get("fine", false)
+## Where whom it is after stands, or INF.
+func _foe(u: RefCounted) -> Vector2:
+	if u.tgt <= 0 or not by_id.has(u.tgt):
+		return Vector2.INF
+	var p: Vector3 = by_id[u.tgt].n.position
+	return Vector2(p.x, p.z)
 
 
 ## How high a unit stands, in metres.
@@ -241,7 +268,7 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.bones = b
 				o.tip = b.find_bone("tip")
 				o.tip2 = b.find_bone("tip2")
-			if fine and b.find_bone("turret") >= 0:
+			if b.find_bone("turret") >= 0:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)
@@ -252,27 +279,29 @@ func _stand(u: RefCounted) -> Dictionary:
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
 	add_child(o.n)
+	if o.fine:
+		Habits.on(o, facts_of(u.d.art))
 	return o
 
 
 func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
-	var clip := "walk" if u.moving else "idle"
+	var clip := "walk" if _walks(o, u) else "idle"
 	if u.d.has("rail"): # the track says where it looks
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
 	elif not u.structure: # a hall's gate looks at the camera
-		if fine_turn(o):
-			_steer(o, u)
-		else:
-			o.n.rotation.y = -u.face
+		_steer(o, u)
 	if o.play == null:
 		return
 	if _turning(o, u):
 		return
-	if _special(o, u, tick):
+	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
 	var blow := attack_clip(u)
-	if tick - u.fire_tick < (12 if u.moving else _lasts(u, blow)):
+	if blow == "attack":
+		blow = Habits.blow(o, u, tick)
+	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
+	if tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
@@ -284,15 +313,16 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					o.play.stop(true)
+					if name == o.play.current_animation: # the same blow again; into another clip it blends
+						o.play.stop(true)
 					o.play.play(name, 0.12)
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
 			elif clip == "charge":
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
@@ -341,10 +371,13 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 				return false
 		o["ringing"] = false
 		return true
-	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["gather", "construct", "repair"] and not u.moving:
+	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["mine"] and not u.moving:
 		return _loop(p, "work")
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
+	var spell := _spell(u)
+	if p.has_animation(spell) and spell != "cast":
+		return _cast(o, u, tick, spell)
 	if p.has_animation("cast"):
 		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
@@ -360,6 +393,43 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 					p.play("cast", 0.1, 1.0)
 			return p.current_animation == "cast" and p.is_playing()
 	return false
+
+
+## The clip of what it casts, or cast just now: one that bears the ability's name, else `cast`.
+func _spell(u: RefCounted) -> String:
+	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
+
+
+## An ability with a clip of its own. Who waits for it (channel) plays it so that `hit` falls as the wait ends, or round and round
+## if it is a loop. Who casts at once plays it whole while he stands, and over his steps and shots if it has `upper`.
+func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
+	var p: AnimationPlayer = o.play
+	var facts: Dictionary = facts_of(u.d.art).clips[clip]
+	if not u.channel.is_empty():
+		if facts.loop:
+			return _loop(p, clip)
+		if p.current_animation != clip and p.assigned_animation != clip or o.get("cast", -1) != u.channel.from:
+			o["cast"] = u.channel.from
+			p.speed_scale = 1.0
+			p.play(clip, 0.12, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
+		return true
+	if u.cast_tick <= 0 or tick - u.cast_tick >= float(facts.seconds) * 20.0:
+		return false
+	var busy: bool = u.moving or u.fire_tick > u.cast_tick
+	if o.get("cast", -1) != u.cast_tick:
+		o["cast"] = u.cast_tick
+		if facts.has("upper"):
+			if o.get("layer") == null:
+				o["layer"] = Layer.new()
+				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
+			o.layer.start(p.get_animation(clip), facts.upper)
+		if not busy:
+			p.stop(true)
+			p.speed_scale = 1.0
+			p.play(clip, 0.1)
+	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+		o.layer.stop() # his shot is not to come from a gun that points elsewhere
+	return not busy and p.current_animation == clip and p.is_playing()
 
 
 func _loop(p: AnimationPlayer, clip: String) -> bool:

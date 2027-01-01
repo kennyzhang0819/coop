@@ -255,6 +255,7 @@ def clips(m):
         swell(p, 2 * jar)
 
     m.info["stride"] = stride
+    m.info["look"] = {"head": 0.8}
     m.clip("idle", 4.0, idle, True, trail(True, (-0.4, 0.3, 0)))
     m.clip("walk", 0.8, walk, True, trail(True, (-4, 0, 0)))
     m.clip("attack", 0.95, attack, False, trail(False), hit=0.43)
