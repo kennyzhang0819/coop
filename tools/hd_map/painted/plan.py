@@ -134,10 +134,30 @@ for x,y,q in [(88.7,104.6,3.3),(19.6,59.6,2.6)]:
             a=(i+r.uniform(-.12,.12))/n*6.283+k
             if r.random()<0.9-0.45*(k/q)**2: paved.append([round(x+math.cos(a)*k,2),round(y+math.sin(a)*k,2),round(r.uniform(.50,.60),2)])
         k+=0.94
+# camps of wild ones, as data/camps.json has them: what lies about them is low, since one walks there
+camps=[["bull",40.5,52.5],["bull",39.5,97.5],["bull",60.5,48.5],["bull",45.5,140.5],["hexer",80.5,33.5],["hexer",67.5,100.5],["hexer",104.5,46.5],["brothers",100.5,106.5],["brothers",138.5,76.5],["brothers",145.5,44.5]]
+def lies(piece,x,y,size,turn,up=0.0):
+    if C[int(y)][int(x)]!=0: listed.append({"piece":piece,"at":[round(x,2),round(y,2),round((2.0 if C[int(y)][int(x)]==2 else 0.0)+up,2)],"size":round(size,2),"turn":turn%360,"tip":0})
+for n,(kind,x,y) in enumerate(camps):
+    w=random.Random(n+40)
+    def about(q0,q1,a=None):
+        a=w.uniform(0,6.283) if a is None else a; q=w.uniform(q0,q1); return x+math.cos(a)*q*1.1,y+math.sin(a)*q*0.9
+    if kind=="bull":
+        lies("painted/bones/ribs",*about(3.6,4.0,2.5+n),0.85,w.randrange(360)); lies("painted/bones/skull",*about(3.4,3.8,5.6+n),0.8,w.randrange(-40,40))
+        for _ in range(3): lies("painted/bones/bones",*about(2.6,4.4),w.uniform(.7,1.0),w.randrange(360))
+        lies("painted/nest/nest",*about(3.8,4.2,4.1+n),0.8,w.randrange(360))
+    elif kind=="hexer":
+        for i in range(6): lies("painted/bones/totem",*about(3.7,3.9,i*1.047+.4),0.95,w.randrange(-30,30))
+        for _ in range(3): lies("painted/caps/cap_b",*about(3.0,4.3),w.uniform(.6,.85),w.randrange(360))
+        lies("painted/bones/bones",*about(2.0,3.0),0.8,w.randrange(360))
+    else:
+        for i in range(9): lies("painted/stones/"+w.choice(["stone_a","stone_c","scree_a","scree_b"]),*about(3.6,4.9,i*.698+w.uniform(-.2,.2)),w.uniform(.45,.8),w.randrange(360),-.05)
+        for i in range(12):
+            a,b=about(0.6,3.2); paved.append([round(a,2),round(b,2),round(w.uniform(.45,.85),2)])
 plan={"theme":"painted","seed":18,"shade":[0.667,-0.48],"roads":roads,
  "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":("painted/elder/" if k=="hollow" else "painted/trees/")+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
  "forest":forest,
- "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"rounds":[[88.7,104.6,3.4],[19.6,59.6,2.8]],"level":[[11,54,30,66]],"courts":[[97,21.5,118.5,29.5]],"dark":[[125,103,161,129],[22,118,54,137]],"glow":[[70.0,134.0,1.7]],"gates":[[132.6,53.0,2.6]],"slabs":paved+[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[77.2,75.3,1.3],[82.2,74.7,1.5],[95.7,73.9,1.5],[100.9,73.4,1.5],[106.3,72.9,1.3],[113.5,78.5,5.0],[142.2,113.2,.6],[145.3,114.5,.7],[143.0,116.5,.7],[137.6,120.6,.9],[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
+ "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"rounds":[[88.7,104.6,3.4],[19.6,59.6,2.8]],"level":[[11,54,30,66]],"courts":[[97,21.5,118.5,29.5]],"dark":[[125,103,161,129],[22,118,54,137]],"camps":camps,"glow":[[70.0,134.0,1.7]],"gates":[[132.6,53.0,2.6]],"slabs":paved+[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[77.2,75.3,1.3],[82.2,74.7,1.5],[95.7,73.9,1.5],[100.9,73.4,1.5],[106.3,72.9,1.3],[113.5,78.5,5.0],[142.2,113.2,.6],[145.3,114.5,.7],[143.0,116.5,.7],[137.6,120.6,.9],[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
 o=[]
 for k,v in plan.items():
     o.append(' "%s": %s'%(k,json.dumps(v) if not(isinstance(v,list) and v and isinstance(v[0],(list,dict))) else '[\n  '+',\n  '.join(json.dumps(x) for x in v)+'\n ]'))

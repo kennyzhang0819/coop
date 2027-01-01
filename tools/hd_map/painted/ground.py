@@ -329,6 +329,23 @@ def shapes(c):
         g = mix(g, tones[0], step(q + 2.5, q + 0.5, d) * step(-0.1, 0.25, rock))
         g = mix(g, s, step(q, q - 1.5, d + (n2 - 0.5) * 2) * 0.55)
 
+    for kind, x0, y0 in PLAN.get("camps", []):  # trodden bare by who lives there
+        u, v = (c.x - x0) / 1.1, (c.y - y0) / 0.9
+        d, a = np.hypot(u, v), np.arctan2(v, u)
+        d = d + (n3 - 0.5) * 1.5 + (n2 - 0.5) * 1.2
+        bare = step(4.3, 3.0, d) * step(-0.1, -0.5, rock)
+        tone = {"bull": "#8d7350", "hexer": "#5d5a52", "brothers": "#857f72"}[kind]
+        g = mix(g, col(tone), bare * 0.85)
+        if kind == "bull":  # he goes round and round, and digs his horns in
+            g = mix(g, col("#6b5440"), step(0.55, 0.15, np.abs(d - 2.6)) * bare * 0.6)
+            g = mix(g, col("#b0935f"), step(1.5, 0.4, d) * 0.5)
+        elif kind == "hexer":  # burnt in a ring, something still glows in it
+            g = mix(g, col("#3b3644"), step(0.45, 0.1, np.abs(np.hypot(u, v) - 2.5 + (n3 - 0.5) * 0.3)) * 0.85)
+            rays = step(0.90, 0.99, np.abs(np.cos(a * 3.0 + 0.5))) * step(0.5, 0.9, np.hypot(u, v)) * step(2.5, 2.2, np.hypot(u, v))
+            g = mix(g, col("#8f73b8"), np.maximum(rays * 0.7, step(0.20, 0.05, np.abs(np.hypot(u, v) - 2.5)) * 0.55))
+        else:
+            g = mix(g, col("#5c5750"), step(0.56, 0.66, c.noise(0.8, 41)) * bare * 0.45)
+
     # --- shade: of the high ground on the low, of trees, and where things meet
     sx, sy = PLAN["shade"]  # how far a metre of height throws it
     small = step(-0.05, 0.15, up)[::4, ::4]
