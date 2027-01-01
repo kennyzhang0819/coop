@@ -11,19 +11,19 @@ How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](
 
 ![Near by, in the game, and its shot](images/units/ironbark.jpg)
 
-An old stag of a tree: bare boughs for antlers, a carved face with a beard of roots, the owner's leaves like a saddle, a pine on his rump. The log he carries ends in a bud: it closes round the light and bursts open with the shot, 0.17 s after the sim fires. He shakes his antlers and sets a root anew when idle. Deaths: kneels and withers; log, crown and antlers blown off; rears burning and falls on his side. Weak: from behind and far the pine hides the face; feet turn on the spot without stepping.
+An old stag of a tree: bare boughs for antlers, a carved face with a beard of roots, the owner's leaves like a saddle, a pine on his rump. The log he carries ends in a bud: it closes round the light and bursts open with the shot, 0.17 s after the sim fires. He shakes his antlers and sets a root anew when idle. Deaths: kneels and withers; log, crown and antlers blown off; rears burning and falls on his side. He is two trees in one: a stump on four roots, and the trunk on the bone `turret` with all he carries, so that he twists to his foe while his feet stand. The pine hangs low behind for the same reason: from the back one sees antlers and brow.
 
 ## Dew Lens
 
 ![Near by, in the game, and how it aligns](images/units/dew_lens.jpg)
 
-An eye that flies: a drop of dew with an amber seed in it that looks about, in a lily of pale petals which are its lids. Four leaves of the owner's row it along, old wood holds it from below, the tail is a fern's curl. When it casts Align the lily swings up before the drop and becomes the barrel of a lens, the wings lie back; while the buff lasts it has clips of its own (`a_idle`, `a_walk`, `a_attack`; `MOODS` in `view/units3d.gd`). Deaths: the drop runs out and the empty cradle turns down; bursts; boils away. Weak: turquoise is near the blue owner's colour from afar; the lids do not quite meet when it blinks.
+An eye that flies: a drop of dew with an amber seed in it that looks about, in a lily of pale petals which are its lids. Four leaves of the owner's row it along, old wood holds it from below, the tail is a fern's curl. When it casts Align the lily swings up before the drop and becomes the barrel of a lens, the wings lie back; while the buff lasts it has clips of its own (`a_idle`, `a_walk`, `a_attack`; `MOODS` in `view/units3d.gd`). Deaths: the drop runs out and the empty cradle turns down; bursts; boils away. The drop is jade with threads of amber, so that no owner's blue claims it. Weak: the lids do not quite meet when it blinks.
 
 ## Sun Reed
 
 ![Near by, in the game, and its sweep](images/units/sun_reed.jpg)
 
-A sunflower that wades like a heron: four dark knotted reeds, a seed boat under broad leaves of the owner's, and on a bent neck a golden flower as wide as the unit, whose heart is a small sun. The sepals behind it are the owner's, for one sees it from the back as often. It closes its petals round the sun, throws them open, and follows its own light from left to right over the ground. At rest it turns its face to the sky and drinks, or lifts a foot. Deaths: the flower closes and the reeds fold; felled, the flower rolls off; burns like a torch. Weak: from the front the flower hides its body, and the shins are rather straight.
+A sunflower that wades like a heron: four dark knotted reeds, a seed boat under broad leaves of the owner's, and on a bent neck a golden flower as wide as the unit, whose heart is a small sun. The sepals behind it are the owner's, for one sees it from the back as often. It closes its petals round the sun, throws them open, and follows its own light from left to right over the ground. At rest it turns its face to the sky and drinks, or lifts a foot. Deaths: the flower closes and the reeds fold; felled, the flower rolls off; burns like a torch. The neck turns on the bone `turret`, at its own foot. Weak: from the front the flower hides its body, and the shins are rather straight.
 
 Long shins on short thighs need `reach` of `plants_moves.py`: that of the kit turns the thigh half round its own axis for one frame.
 
@@ -37,7 +37,7 @@ A seed that sprouted and dug itself out: the halves of its coat lie on its back 
 
 ![Near by, in the game, and her throw](images/units/glaive_fern.jpg)
 
-A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
+A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Her own side sees the Shade as green glass; a foe's looks like herself (`_body` in `view/states3d.gd`). Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
 
 A leaf with teeth is longer than its path, and what lay beyond the end was painted as midrib: `where_on` in `plants_brush.py` measures it.
 
@@ -46,3 +46,5 @@ A leaf with teeth is longer than its path, and what lay beyond the end was paint
 ![Near by, in the game, and his stroke](images/units/nightthorn.jpg)
 
 A flower that opens only in the dark: a pale moonflower with one light in it for a face, a hood like a folded leaf, a bell of night petals instead of legs, an arm grown into a scythe, two leaves of the owner's streaming from his neck. His owner nearly always sees him cloaked, so he was made by his outline first. The cloak took all paint away; now a baked body keeps some of its own skin under it (`_ghost` in `view/states3d.gd`, `skinned` in `fx_ghost.gdshader`), his face, scarves and blade most. Shadow Step has a clip (`blink_dark`): he comes out of the dark as a closed bud and bursts open. Merging has none, as the sim takes both away at once: that is for the Elder Bloom's `grow`, which plays slower the longer it takes. Deaths: sinks into his petals; torn; goes up like a moth in a candle. Weak: in a crowd of cloaked ones blades and scarves tangle.
+
+![In grey: Thornblade, Glaive Fern, Nightthorn, Ironbark](images/units/plants-grey.jpg)

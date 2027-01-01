@@ -40,12 +40,16 @@ def dew(c):
     d = np.arccos(np.clip(n @ LOOK, -1, 1))
     side, up = n[:, 1], n @ np.cross(LOOK, V(0, 1, 0)) * -1
     wob = 0.10 * hand(c.P, 0.35, 12)
-    col = mix(tile(c, "#0a5f74"), tile(c, "#1399a4"), step(1.75, 1.45, d + 3 * wob))
-    col = mix(col, tile(c, "#35cfc8"), step(1.24, 1.10, d + 2 * wob))
-    col = mix(col, tile(c, "#8ff2e2"), step(0.84, 0.74, d + wob))
+    col = mix(tile(c, "#0c5a48"), tile(c, "#1f9468"), step(1.75, 1.45, d + 3 * wob))
+    col = mix(col, tile(c, "#4cc98a"), step(1.24, 1.10, d + 2 * wob))
+    col = mix(col, tile(c, "#b4f0c0"), step(0.84, 0.74, d + wob))
     # light gathers low and behind, as it does in a glass ball
     low = np.exp(-((n[:, 2] + 0.46 + 0.14 * np.sin(2 * np.arctan2(n[:, 1], n[:, 0]))) / 0.10) ** 2)
-    col = mix(col, tile(c, "#a5fff0"), step(0.45, 0.65, low) * 0.75)
+    col = mix(col, tile(c, "#c0f7cc"), step(0.45, 0.65, low) * 0.75)
+    # threads of amber that run from the seed into the deep
+    a = np.arctan2(side, up)
+    vein = np.abs(np.sin(3.5 * a + 1.3 * np.sin(4 * d) + 3 * hand(c.P, 0.3, 8))) * np.sin(np.clip(d, 0, 2))
+    col = mix(col, tile(c, "#f0a83c"), step(0.075, 0.035, vein) * step(0.60, 0.85, d) * step(2.1, 1.5, d) * 0.85)
     # the seed: a dark coat, amber flesh, a cleft of light
     lean = np.abs(side) / 0.30 + (np.abs(up) / 0.66) ** 2
     front = d < 1.2
@@ -70,7 +74,7 @@ def drop():
         mid = DROP + back * ((v - DROP) @ back)[:, None]
         return mid + (v - mid) * (1 - 0.34 * k ** 2)[:, None] + back * (0.20 * SIZE * k ** 3)[:, None]
     p = lathe(prof, 22, 72, dew, bevel=0, axis="z").move(*DROP).warp(drawn).on("drop").set(name="drop", dens=1.5, soft=80, alone=True)
-    beads = [ball(r, 7, 24, amber("#dffff6", "#3fd0c6", by=lambda c: c.N[:, 2])).move(*(DROP + V(*d))).on(f"bead{i}").set(name="bead", alone=True, ghost=True) for i, (d, r) in enumerate((((-0.30, 0.44, 0.40), 0.075), ((0.30, -0.52, 0.30), 0.055)))]
+    beads = [ball(r, 7, 24, amber("#e6fbe0", "#5ccf8e", by=lambda c: c.N[:, 2])).move(*(DROP + V(*d))).on(f"bead{i}").set(name="bead", alone=True, ghost=True) for i, (d, r) in enumerate((((-0.30, 0.44, 0.40), 0.075), ((0.30, -0.52, 0.30), 0.055)))]
     return [p] + beads
 
 
