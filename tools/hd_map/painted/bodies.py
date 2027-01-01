@@ -11,10 +11,11 @@ import zlib
 import numpy as np
 
 WHICH = sys.argv[1] if len(sys.argv) > 1 else "moor"
+os.environ.setdefault("LAND", WHICH)
 sys.argv = sys.argv[:1]
 import ground as G  # noqa: E402
 
-if WHICH != "moor":
+if not WHICH.startswith("moor"):
     __import__(WHICH + "_ground")
 import drawn as D  # noqa: E402
 
