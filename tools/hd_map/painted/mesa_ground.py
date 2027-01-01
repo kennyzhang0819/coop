@@ -61,9 +61,9 @@ def shapes(c):
     g = mix(g, CLAY, hard * 0.25)
     u, v = c.x * 0.92 + c.y * 0.39, -c.x * 0.39 + c.y * 0.92  # ripples lie across the wind, in a few places
     dune = step(0.58, 0.72, c.noise(9.0, 53)) * (1 - hard) * step(0.6, 1.6, way)
-    wave = np.sin((v + (n2 - 0.5) * 2.2) * 6.283 / 0.95 + np.sin(u * 0.8) * 0.6)
-    g = mix(g, LIT * 1.03, step(0.25, 0.95, wave) * dune * 0.35)
-    g = mix(g, DEEP, step(-0.45, -0.95, wave) * dune * 0.25)
+    wave = np.sin((v + (n2 - 0.5) * 1.1) * 6.283 / 1.15 + np.sin(u * 0.8) * 0.6)
+    g = mix(g, LIT * 1.03, step(-0.2, 1.0, wave) * dune * 0.45)
+    g = mix(g, DEEP, step(0.0, -1.0, wave) * dune * 0.40)
     bed, run = G.road(c, G.PLAN["river"])  # dry for most of the year: lanes of silt, flat mud, a damp thread in its middle
     bed = bed + (n2 - 0.5) * 2.2 + (n3 - 0.5) * 0.4
     inside = step(0.6, -0.6, bed)
