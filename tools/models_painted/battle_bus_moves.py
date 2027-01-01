@@ -165,11 +165,18 @@ def clips(m):
         k = ease(s, (1.10, 0), (2.45, 1, "out"))
         p.put("wheelC", Vector((at.x + 1.9 * k, at.y + 2.0 * k, max(z, low))), Matrix.Rotation(math.radians(12 + 32 * k), 3, "Z") @ Matrix.Rotation(math.radians(560 * k), 3, "Y"))
 
+    def shut(f):
+        """The hole under the plates is there only in `wreck`: the coarse mesh would let it shine through."""
+        def g(p, t):
+            p.size("gash", 0.001)
+            f(p, t)
+        return g
+
     m.info["stride"] = round(2 * math.pi * B.R1, 2)
     m.info["long"] = 5.6
-    m.clip("idle", 6.0, idle, True, dangles(True))
-    m.clip("walk", 2.0, walk, True, dangles(True, (-3.0, 0, 0)))
+    m.clip("idle", 6.0, shut(idle), True, dangles(True))
+    m.clip("walk", 2.0, shut(walk), True, dangles(True, (-3.0, 0, 0)))
     m.clip("wreck", 2.6, wreck, False, dangles(False, floor=-0.02))
-    m.clip("death", 2.8, derail, False, dangles(False, floor=0.1))
-    m.clip("death2", 2.2, burst, False, dangles(False, floor=0.1))
-    m.clip("death3", 2.8, burn, False, dangles(False, floor=0.1))
+    m.clip("death", 2.8, shut(derail), False, dangles(False, floor=0.1))
+    m.clip("death2", 2.2, shut(burst), False, dangles(False, floor=0.1))
+    m.clip("death3", 2.8, shut(burn), False, dangles(False, floor=0.1))
