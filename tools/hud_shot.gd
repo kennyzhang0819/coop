@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -353,6 +353,11 @@ func _select(scene: String) -> void:
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
 		"ore":
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.d.has("resource"))[0].id])
+		"mixed":
+			if crowd.is_empty():
+				for k: String in ["sun_reed", "skyhawk", "marksman", "bloater", "ghoul", "archer", "howitzer", "thornblade"]:
+					crowd.append_array(_put(k, 3, MID + Vector2(-40, -10), 0))
+			play.select.put(crowd)
 		"crowd": # far more than fits: eleven kinds, all ten groups
 			if crowd.is_empty():
 				for k: String in ["raider", "hacker", "flamer", "rover", "skyhawk", "bomber", "cruiser", "chopper"]:

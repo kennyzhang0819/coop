@@ -87,6 +87,16 @@ func _pings() -> void:
 	_mouse(at, true, MOUSE_BUTTON_RIGHT)
 	_mouse(at, false)
 	ok(world.events.size() == n and not play.words.held(), "the other button puts it away")
+	_mouse(at, true)
+	for down: bool in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = KEY_ESCAPE
+		k.physical_keycode = KEY_ESCAPE
+		k.pressed = down
+		root.push_input(k, true)
+	ok(not play.words.held() and not play.menu_open(), "so does Escape, and no more than that")
+	_mouse(at, false)
+	ok(world.events.size() == n, "and nothing is said")
 	play.pings.clear()
 	play.news.clear()
 	for o: int in [0, 1, 2]:
