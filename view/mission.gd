@@ -48,7 +48,7 @@ func heard(e: Dictionary) -> void:
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.
 func signals() -> void:
 	var land: Object = play.board.dresser
-	if not "signals" in land or play.world.mission == null:
+	if land == null or play.world.mission == null or not "signals" in land:
 		return
 	var due: Array = play.world.mission.marks(play.world)
 	for name: String in land.signals:
