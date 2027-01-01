@@ -1092,6 +1092,23 @@ func _light_out(g: Vector3, reach: float) -> void:
 	jolt(g, 0.14)
 
 
+## The Wound's end, beside its clip: the great lamp bursts, then the earth falls in after the roots.
+func _wound_shuts(g: Vector3, r: float) -> void:
+	later(0.40, func() -> void: _light_out(g, r * 1.5))
+	for i in 9:
+		later(0.75 + 0.11 * i, func() -> void:
+			var a := luck() * TAU
+			var out := Vector3(cos(a), 0, sin(a))
+			film(DIRT, g + out * r * 0.9 + Vector3(0, 0.3, 0), r * 0.35, r * 0.65, 0.7, earth(g, 0.8), DUST)
+			throw_(chips, g + out * r * 0.8 + Vector3(0, 0.4, 0), 4, Vector3.UP * 1.1 - out * 0.6, 3.0, 0.13, Color(0.36, 0.30, 0.25)))
+	later(1.70, func() -> void:
+		thump(g, 2.6)
+		jolt(g, 0.20)
+		_dust(g, 11, r * 1.2)
+		for i in 2: # under half its strength a mark has no embers in it
+			scar(CRACKED, g, r * 1.5, 20.0, luck() * TAU, Color(_soil(g), 0.49)))
+
+
 ## The ground breaks open where somebody climbs out of it (clip `rise`).
 func _show_risen() -> void:
 	for r: Array in units.risen:
@@ -1211,6 +1228,9 @@ func _on_die(e: Dictionary) -> void:
 	var way: Vector3 = c[1] if how != "" else Vector3.ZERO
 	var g := land_at(e.pos)
 	var r: float = e.r
+	if e.structure and e.kind == "wound":
+		_wound_shuts(g, r)
+		return
 	if e.structure:
 		_collapse(g, r, d.race)
 		return
