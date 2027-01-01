@@ -147,7 +147,15 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.stuck_at = at
 		u.stuck_t = tick
 		u.stuck_d = dist
+		u.hemmed_t = tick
+		u.hemmed_d = dist
 	elif tick - u.stuck_t >= 10:
+		if tick - u.hemmed_t >= TICK * 6: # friends shut it in, holding or not: in the end it goes through them
+			if held and dist > u.hemmed_d - 1.0 and _foe[s] < tick - TICK * 6:
+				u.thin = tick + TICK * 2
+				_layer[s] = 0
+			u.hemmed_t = tick
+			u.hemmed_d = dist
 		var since := mini(tick - u.stuck_t, 20)
 		var gone := u.stuck_d - dist if last and dist < 8.0 and u.stuck_d < 12.0 else u.pos.distance_to(u.stuck_at)
 		if gone < u.pace * DT * since * 0.25:
@@ -162,7 +170,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 				u.path_to = Vector2.INF
 				if _has_point(u, dest):
 					u.orders[0].erase("mid") # no lane of its own on the next try
-				if held and _foe[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
+				if held and _foe[s] < tick - TICK * 2 and _held[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
 					u.thin = tick + TICK * 3 / 2
 					_layer[s] = 0
 		else:
@@ -342,8 +350,9 @@ func _part() -> void:
 				if ga != Vector2.ZERO:
 					if foes:
 						part = 1.0
-					if foes or _heft[b] > _rad[b] * _rad[b] * 40.0:
 						_foe[a] = tick
+					elif _heft[b] > _rad[b] * _rad[b] * 40.0:
+						_held[a] = tick
 					if ga.dot(away) < 0.0: # b stands in the way of a, who goes round
 						if not foes and _far[a] and _heft[b] < _rad[b] * _rad[b] * 0.8:
 							_shoo(a, b, ga, away)
@@ -353,8 +362,9 @@ func _part() -> void:
 			elif ga == Vector2.ZERO:
 				if foes:
 					part = 0.0
-				if foes or _heft[a] > _rad[a] * _rad[a] * 40.0:
 					_foe[b] = tick
+				elif _heft[a] > _rad[a] * _rad[a] * 40.0:
+					_held[b] = tick
 				if gb.dot(away) > 0.0:
 					if not foes and _far[b] and _heft[a] < _rad[a] * _rad[a] * 0.8:
 						_shoo(b, a, gb, -away)
