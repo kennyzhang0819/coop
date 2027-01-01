@@ -86,3 +86,14 @@ What `tools/cost3d.gd` finds, shadows included:
 - **Pixels are what costs.** Held against each other in software: SSAO and the sun's shadow the most, then the ground's shader. SSAO at quality medium is now left out on this land, whose pieces and ground have their shade painted in: the difference in the pictures cannot be seen. `ssao=0` leaves it out everywhere, to compare.
 
 On a real graphics card, in milliseconds, part by part: `godot --path . -s tools/cost3d.gd -- map=moor hd=1 at=108,86 time=1`. Without `time=1` it goes through all sights and only counts.
+
+## On a real card: M3 Pro, 1600x900, 200 units, `measure=1`, second run
+
+Measured by the owner on `claude/demo` at ce77f50 with the slot mend, so Pixel still had its coloured lines, hidden outlines and shake. Frames a second / GPU ms / slowest 1 % of frames in ms:
+
+| | foundry | moor | mesa | yard |
+| --- | --- | --- | --- | --- |
+| HD | 136 / 6.9 / 10.7 | 135 / 7.7 / 10.7 | 127 / 7.5 / 10.4 | 129 / 7.3 / 10.4 |
+| Pixel | 177 / 6.3 / 9.5 | 190 / 5.1 / 6.6 | 193 / 5.0 / 6.3 | 182 / 5.4 / 6.5 |
+
+Not measured: full screen, `bake=0`, Pixel without lines.

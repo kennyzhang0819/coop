@@ -23,6 +23,18 @@ func run(w: World, seconds: float) -> void:
 		w.step()
 
 
+## Walks the buckets with a limit: with a ring in them the sim itself would never come back.
+func ends(w: World) -> bool:
+	for s: int in w._head:
+		var n := 0
+		while s >= 0:
+			s = w._next[s]
+			n += 1
+			if n > w._who.size():
+				return false
+	return true
+
+
 func _init() -> void:
 	Defs.load_all()
 	var art: Dictionary = Defs.read("res://art/kinds.json")
@@ -73,6 +85,19 @@ func _init() -> void:
 	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "move", "p": Vector2(70, 51)}})
 	run(w, 25)
 	ok(not us.is_empty() and us.all(func(u: RefCounted) -> bool: return u.pos.distance_to(Vector2(70, 51)) < 5.0), "and find their way down the ramp")
+
+	# killed and replaced on one spot between two ticks: a slot taken anew while its bucket still held it pointed at itself
+	w = game("trains", ["marshal", "gardener"])
+	var spot: Vector2 = w.near_free(Vector2(33, 40))
+	var old := w.spawn("brute", 2, spot)
+	w.step()
+	old.hp = 0.0
+	w._reap()
+	w.spawn("brute", 2, spot)
+	ok(ends(w), "every list of a bucket ends, when one is put where one just fell")
+	if ends(w): # or the next tick would never come back
+		w.step()
+		ok(ends(w) and w._gone.is_empty(), "and in the tick after its slot is free again")
 
 	# every unit fights both kinds of target without a script error
 	w = game("bell", ["shepherd", "gardener"])
