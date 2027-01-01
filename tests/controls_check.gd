@@ -22,6 +22,7 @@ func _init() -> void:
 	root.add_child(board)
 	await process_frame
 	play = board.play
+	edge_of_screen()
 	var sizes := ["1280x720", "2560x1440"]
 	var parts := {"marshal": as_marshal, "army": as_marshal_army, "beasts": as_shepherd, "plants": as_gardener}
 	for a in OS.get_cmdline_user_args():
@@ -38,6 +39,15 @@ func _init() -> void:
 			await parts[p].call()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+func edge_of_screen() -> void:
+	var size := Vector2(1600, 900)
+	for c: Array in [[Vector2(800, 0), Vector2.UP], [Vector2(800, 899.5), Vector2.DOWN], [Vector2(800, 900), Vector2.DOWN], [Vector2(0, 450), Vector2.LEFT], [Vector2(1600, 450), Vector2.RIGHT], [Vector2(800, 450), Vector2.ZERO]]:
+		for full: bool in [false, true]:
+			ok(board.cam.edge_way(c[0], size, full) == c[1], "the pointer at %s moves the view %s" % [c[0], c[1]])
+	ok(board.cam.edge_way(Vector2(800, -30), size, true) == Vector2.UP and board.cam.edge_way(Vector2(800, 930), size, true) == Vector2.DOWN, "beyond a full screen it still does")
+	ok(board.cam.edge_way(Vector2(800, -30), size, false) == Vector2.ZERO, "beyond a window it does not")
 
 
 func hud_view() -> Vector2:

@@ -200,7 +200,18 @@ def rags():
         d["team"][:] = 1.0
         return d
     who = lambda P: (lambda t: {"hips": 1 - t, "tail": t})(smooth((-0.27 - P[:, 0]) / 0.14))
-    return [sheet(fn, (6, 6), (50, 70), 0.012, skin).on(who).set(name="rag", dens=0.9)]
+    out = [sheet(fn, (6, 6), (50, 70), 0.012, skin).on(who).set(name="rag", dens=0.9)]
+    # and a scrap of the same round his neck, so that one shows from the front too
+    a = np.linspace(0, TAU, 12, endpoint=False)
+    o = np.stack([0 * a, np.cos(a), np.sin(a)], 1)
+    out.append(strap(V(0.10, 0, 0.905) + o * (1, 0.078, 0.076) + np.stack([0.02 * np.sin(a), 0 * a, 0 * a], 1), o, 0.062, 0.016, skin, closed=True, lo=12, hi=60).on("chest").set(name="neckerchief", dens=0.9))
+
+    def bib(u, v):
+        s = (0.5 - u) * 2
+        w = 0.082 * (1 - v) + 0.006
+        return np.stack([0.118 + 0.035 * np.sin(v * 2.2) - 0.03 * s * s * (1 - v), s * w, 0.855 - 0.165 * v], -1)
+    out.append(sheet(bib, (5, 5), (30, 40), 0.012, skin).on("chest").set(name="neckerchief", dens=0.9))
+    return out
 
 
 def ghoul(textures=True):
