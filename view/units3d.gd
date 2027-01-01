@@ -524,7 +524,8 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 				p.stop(true)
 			p.speed_scale = 1.0
 			p.play(clip, 0.0 if again else 0.1)
-	if u.fire_tick > since and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+	var beams: bool = facts_of(u.d.art).clips.get(attack_clip(u), {}).get("loop", false) # never rests, and has no blow of its own
+	if u.fire_tick > since and not beams and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()
 
