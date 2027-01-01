@@ -16,8 +16,7 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 | over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
 | over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
-| up to 36 | each by himself, with his life |
-| more | their kinds and how well they are. No numbers of how many |
+| several, up to 200 | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds. In one row to four; the more, the smaller. Among the smallest only who is hurt has a bar. No numbers of how many |
 
 ## The grid
 
@@ -31,7 +30,7 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 ## The stroke tells
 
-No picture in it can be pressed, and a press on it does not reach the land. Lit in gold is the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+No picture in it can be pressed, and a press on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
 ## The map
 
@@ -105,7 +104,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 [Six houses, three of them idle, and a press refused for want of ore](images/hud/queues.jpg). `work_of(house)` in `base.gd` says how busy a house is, for all that shows it:
 
 - **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. Cancel, the last cell of the grid, takes the last one out, each press one more; all it cost comes back.
-- **Up to twelve**: the house, what it makes, and its five places as a bar of five: gold at work, pale waiting. Who is idle is lit in amber with an hourglass. More than twelve are shown by kind, with the number of idle ones in amber.
+- **In the stroke**: over the life of each house its five places as a thin bar of five, gold at work, pale waiting. Who is idle is lit in amber.
 - **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
 - **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.
 

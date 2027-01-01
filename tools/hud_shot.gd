@@ -104,7 +104,7 @@ func _init() -> void:
 				await process_frame
 		if "open" in q:
 			for s: Dictionary in play.hud.panel.spots:
-				if s.id == "k_archer":
+				if s.id.begins_with("u"):
 					play.orders.mouse = s.r.get_center()
 			for i in 3:
 				play.hud.stale()

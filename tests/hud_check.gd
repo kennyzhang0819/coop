@@ -97,13 +97,23 @@ func _try(size: String) -> void:
 		play.select.put(who)
 		await _frames()
 		var kind: String = play.select.kind()
-		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center(), _spot("k_raider") if who.size() > 36 else _spot("u%d" % us[7]) if who.size() > 1 else play.hud.walls[play.hud.panel][0].end - Vector2(12, 12)]:
+		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center(), _spot("u%d" % us[7]) if who.size() > 1 else play.hud.walls[play.hud.panel][0].end - Vector2(12, 12)]:
 			await _click(at)
 		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act")), "%d selected: a press on the stroke changes nothing, and does not reach the land" % who.size())
 	var few: Array = us.slice(0, 5) + us.slice(12, 15) + us.slice(18, 22)
 	play.select.put(us)
 	await _frames()
 	ok(us.all(func(id: int) -> bool: return _spot("u%d" % id).x > 0.0) and _tidy(), "thirty are shown one by one")
+	var sky: RefCounted = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and not u.d.makes.is_empty())[0]
+	var lot: Array = us + [sky.id]
+	while lot.size() < 200:
+		lot.append(world.spawn("archer", 0, world.near_free(home + Vector2(lot.size() % 20, lot.size() / 20))).id)
+	play.select.put(lot)
+	await _frames()
+	ok(lot.all(func(id: int) -> bool: return _spot("u%d" % id).x > 0.0) and _tidy() and not play.hud._alone, "two hundred too, and a house among them; no portrait")
+	for id: int in lot.slice(us.size() + 1):
+		world.kill(world.unit(id), null)
+	world.step()
 	# commands stand still, whoever is selected
 	var at := {}
 	var moved: Array = []
@@ -151,7 +161,7 @@ func _try(size: String) -> void:
 	ok(cells.all(func(s: Dictionary) -> bool: return grid.encloses(s.r)) and grid.position.x > play.hud.view.x * 0.7 and cells.size() <= 12, "the grid lies in its corner")
 	ok(not cells.any(func(s: Dictionary) -> bool: return s.r.has_point(grid.end - Vector2(20, 20))) and not play.hud.solid(grid.end - Vector2(20, 20)), "where it holds nothing, the land is the land's")
 	var group := _spot("group1")
-	ok(absf(group.x - play.hud.view.x / 2) < play.hud.view.x * 0.25 and group.y < play.hud.walls[play.hud.panel][1].position.y, "the groups stand over the stroke")
+	ok(absf(group.x - play.hud.view.x / 2) < play.hud.view.x * 0.25 and group.y < play.hud.walls[play.hud.panel][-1].position.y, "the groups stand over the stroke")
 	ok(_spot("menu").x > _spot("stock_army").x, "the menu is the outermost at the upper right")
 	play.select.put([])
 	await _frames()
