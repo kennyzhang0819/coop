@@ -145,7 +145,10 @@ Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three mi
 - **Signals** `north_in`, `north_out`, `south_in`, `south_out` (in: east): `dresser.signal_on(name, true)` drops the arm, lights the lens and the ground, seen in the fog too. In a mission `view/mission.gd` lights those near a train or a gate where one is due.
 - **The Blight's bases** (`halls` of the map): violet ground with veins, and roots from under the hall (set `growth`), none higher than one steps over.
 
-Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
+- **What people left there** ([two groups near by, all eight from the game's height](images/painted/foundry_props.jpg); `foundry_props.py`, one minute): nineteen pieces in two sets, `painted_props/things` and `painted_props/lit` (what glows, by the same name), so that a region costs two draws however much stands there. Each part of a piece has a paint of its own (`PAINTS`, four tones each): after the parts are melted together, every point asks the nearest triangle of the first shapes what it is made of. Never crimson, gold or violet; `low_*` stay under 0.35, for one walks over them; `cloth_*` blows.
+- **Groups** for islands of 3x3 and 5x5 cells are in `foundry_groups.py`, which needs no Blender: `placed(name, x, y, turn)` gives the pieces as the map has them, `LAMPS` and `STEAM` where light and steam belong. Sizes: `foundry_props.json`. To see some on a map before a plan places them: `tools/props_shot.gd`.
+
+Order: `foundry_props.py`, `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
 
 ## How to paint a unit, step by step
 

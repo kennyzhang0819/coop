@@ -1,7 +1,10 @@
 """What people who work in the foundry leave standing and lying: python3.13 tools/hd_map/painted/foundry_props.py -> art3d/hd/painted_props/.
 Two sets for all of it, so that a region costs two draws however much stands there: `things`, and `lit`, what glows on them, by the same names.
-Every part has a paint of its own. Small things stay under 0.35, for one walks over them. Metres; a front looks at the camera (-y)."""
+Every part has a paint of its own. low_*: under 0.35, for one walks over them; cloth_*: blows in the wind. Metres; a front looks at the
+camera (-y). What stands together: foundry_groups.py. Sizes go to foundry_props.json: [x0, y0, x1, y1, height], y to the south."""
+import json
 import math
+import os
 import random
 import sys
 
@@ -25,7 +28,7 @@ PAINTS = {
     "rope": ("#a1906d", "#786950", "#3c3a4a", "#c2b18a"), "cream": ("#bdb396", "#958b74", "#4b4a58", "#d6cdb0"),
     "crust": ("#a87f54", "#7f5b40", "#433547", "#caa272"), "glass": ("#5f7f74", "#3f5c58", "#1e3144", "#9fc0ae"),
     "blue": ("#748690", "#4e616d", "#26344a", "#aebcbd"), "green": ("#7a9385", "#526e64", "#263d48", "#a9bfae"),
-    "ochre": ("#a08458", "#765e44", "#3b364a", "#c4a878"), "red": ("#9a5f48", "#744536", "#352c42", "#bd8464"), "bone": ("#bfb394", "#938a75", "#474a5c", "#dcd2b2"),
+    "pale_bronze": ("#b4c4aa", "#8ba391", "#3a5259", "#d3dcc2"), "ochre": ("#a08458", "#765e44", "#3b364a", "#c4a878"), "red": ("#9a5f48", "#744536", "#352c42", "#bd8464"), "bone": ("#bfb394", "#938a75", "#474a5c", "#dcd2b2"),
     "water": ("#54707a", "#3c5560", "#223448", "#7f9aa0"), "glow": ("#ffc25a", "#ff9a3a", "#ff7a2a", "#ffe29a")}
 SKINS = list(PAINTS)
 
@@ -252,10 +255,10 @@ def lamp(t, x, y, a=0.0, lying=False, size=1.0):
     t.at(x, y, 0.15 * size if lying else 0, a, 0, 84 if lying else 0, size)
     z = -0.17 if lying else 0
     t.limb("iron", [(0, 0, z), (0, 0, z + 0.05), (0, 0, z + 0.07)], [0.13, 0.13, 0.10], 10)
-    t.limb("iron", [(0, 0, z + 0.235), (0, 0, z + 0.27), (0, 0, z + 0.32)], [0.13, 0.12, 0.03], 10)
+    t.limb("iron", [(0, 0, z + 0.245), (0, 0, z + 0.28), (0, 0, z + 0.32)], [0.085, 0.075, 0.03], 10)
     for k in range(4):
-        u, v = math.cos(k * 1.571 + 0.785) * 0.105, math.sin(k * 1.571 + 0.785) * 0.105
-        t.limb("brass", [(u, v, z + 0.05), (u, v, z + 0.25)], 0.016, 5)
+        u, v = math.cos(k * 1.571 + 0.785) * 0.125, math.sin(k * 1.571 + 0.785) * 0.125
+        t.limb("brass", [(u, v, z + 0.05), (u, v, z + 0.18), (u * 0.5, v * 0.5, z + 0.26)], 0.016, 5)
     return t
 
 
@@ -272,19 +275,19 @@ def lanterns_lit():
     t = Thing()
     for x, y, s in ((-0.22, 0.05, 1.0), (0.24, -0.12, 0.86)):
         t.at(x, y, 0, 0, 0, 0, s)
-        t.limb("glow", [(0, 0, z) for z in (0.06, 0.10, 0.19, 0.245)], [0.07, 0.092, 0.092, 0.07], 10)
+        t.limb("glow", [(0, 0, z) for z in (0.06, 0.10, 0.18, 0.25)], [0.085, 0.118, 0.115, 0.075], 10)
     return t
 
 
 def bucket(t, x, y, a=0.0, over=False, full=None):
-    t.at(x, y, 0.19 if over else 0, a, 0, 97 if over else 0)
+    t.at(x, y, 0.158 if over else 0, a, 0, 97 if over else 0, 0.82 if over else 1.0)
     z = -0.15 if over else 0
     t.limb("iron", [(0, 0, z), (0, 0, z + 0.27)], [0.145, 0.20], 14)
     for h, q in ((0.05, 0.158), (0.265, 0.205)):
         t.ring("dark", (0, 0, z + h), q, 0.020, "z", 16, 5)
     t.limb(full or "dark", [(0, 0, z + 0.20), (0, 0, z + 0.278)], 0.165, 14)
     if over:
-        t.limb("iron", [(-0.20 * math.cos(k * 0.349), -0.20 * math.sin(k * 0.349) * 1.0, z + 0.30 + 0.10 * math.sin(k * 0.349)) for k in range(10)], 0.014, 5)
+        t.limb("iron", [(-0.20 * math.cos(k * 0.349), -0.20 * math.sin(k * 0.349) * 1.0, z + 0.285 + 0.05 * math.sin(k * 0.349)) for k in range(10)], 0.014, 5)
     return t
 
 
@@ -321,7 +324,7 @@ def ball(t, paint, at, q, flat=1.0, n=12):
 
 
 def jib():
-    """A crane that one man turns: a mast on a stone foot, a jib of two beams, a winch, a cabin in worn blue. Its hook is a piece of its own at JIB_TIP."""
+    """A crane that one man turns: a mast on a stone foot, a jib of two beams, a winch, a cabin in worn blue. Its hook is a piece of its own."""
     t, r = Thing(), random.Random(5)
     for i in range(9):
         a = i * math.tau / 9
@@ -352,9 +355,6 @@ def jib():
         t.limb("iron", [(0.34 + math.cos(k * 1.571) * 0.25 * q, -0.40, 0.90 + math.sin(k * 1.571) * 0.25 * q) for q in (-1, 1)], 0.026, 5)
     t.limb("rope", [(0.40, 0, 1.04), (2.14, 0, 2.90)], 0.024, 5)
     return t
-
-
-JIB_TIP = (2.37 * math.cos(math.radians(-28)), 2.37 * math.sin(math.radians(-28)), 2.70)
 
 
 def jib_hook():
@@ -440,45 +440,100 @@ def wagons():
 
 
 def founder():
-    """The founder in green bronze, hat and all, fallen off his plinth: his boots still stand on it, and he still holds up his wheel."""
+    """The founder in green bronze, fallen off his plinth on his back: a bald head, a great moustache and beard, a long coat. His boots
+    still stand up there, his hat has rolled to his side, and he still holds up his wheel."""
     t, r = Thing(), random.Random(14)
-    t.at(-1.25, 0.55, 0, 8)
-    for z0, z1, q in ((0, 0.26, 0.78), (0.26, 0.90, 0.58), (0.90, 1.08, 0.68)):
+    t.at(-1.42, 0.62, 0, 8)
+    for z0, z1, q in ((0, 0.24, 0.74), (0.24, 0.84, 0.55), (0.84, 1.02, 0.66)):
         t.box("stone", -q, q, -q, q, z0, z1)
-    t.box("brass", -0.34, 0.34, -0.62, -0.56, 0.44, 0.72)
+    t.box("brass", -0.34, 0.34, -0.60, -0.53, 0.40, 0.68)
     for s in (-1, 1):
-        t.hull("bronze", [(s * 0.22 + x, y, z) for x in (-0.13, 0.13) for y, z in ((-0.36, 1.08), (0.16, 1.08), (-0.34, 1.18), (0.14, 1.34))])
-        t.limb("bronze", [(s * 0.22, 0.02, 1.2), (s * 0.22, 0.02, 1.62 - 0.14 * s)], [0.15, 0.13], 9)
-    # he lies on his back, his head toward +x
-    t.at(0.55, -0.30, 0.42, -22, 0, 82)
+        t.limb("bronze", [(s * 0.22, -0.34, 1.08), (s * 0.22, -0.12, 1.12), (s * 0.22, 0.10, 1.12)], [0.11, 0.15, 0.15], 10)
+        t.limb("bronze", [(s * 0.22, 0.05, 1.1), (s * 0.22, 0.05, 1.60 - 0.13 * s)], [0.15, 0.13], 10)
+        t.limb("green", [(s * 0.22, 0.05, 1.36 - 0.13 * s), (s * 0.22, 0.05, 1.46 - 0.13 * s)], 0.165, 10)
+    # lying, his head toward +x: what looks to -x here looks to the sky
+    t.at(0.42, -0.18, 0.40, -20, 0, 84)
+    oval = lambda z, a, b: [(math.cos(k * math.tau / 14) * a, math.sin(k * math.tau / 14) * b, z) for k in range(14)]
     for s in (-1, 1):
-        t.limb("bronze", [(0.0, s * 0.20, -1.02), (0.0, s * 0.19, -0.45)], [0.14, 0.18], 9)
-    for z0, q0, z1, q1 in ((-0.80, 0.52, -0.10, 0.34), (-0.10, 0.34, 0.60, 0.45)):    # his long coat, narrow at the belt
-        t.hull("bronze", [(math.cos(a) * q * 0.66, math.sin(a) * q, z) for z, q in ((z0, q0), (z1, q1)) for a in [k * math.tau / 12 for k in range(12)]])
-    t.hull("bronze", [(math.cos(a) * 0.27, math.sin(a) * 0.52, z) for z in (0.48, 0.66) for a in [k * math.tau / 12 for k in range(12)]] + [(0, y, 0.84) for y in (-0.14, 0.14)])
-    t.limb("dark", [(0, 0, -0.16), (0, 0, -0.04)], 0.37, 14)
-    for s in (-1, 1):                                                               # its two skirts stand open
-        t.hull("bronze", [(-0.30, s * 0.05, -0.14), (-0.36, s * 0.16, -0.82), (-0.26, s * 0.44, -0.84), (-0.22, s * 0.34, -0.14), (-0.24, s * 0.1, -0.5)])
-    for z in (-0.45, -0.1, 0.25):
-        t.limb("brass", [(-0.30, 0.0, z), (-0.35, 0.0, z)], 0.055, 8)
-    ball(t, "bronze", (0, 0, 1.04), 0.29, 1.05)
+        t.limb("green", [(0.02, s * 0.20, -1.14), (0.0, s * 0.19, -0.60)], [0.13, 0.17], 10)
+        t.hull("green", [(x, s * y, z) for x in (-0.26, 0.16) for y, z in ((0.04, -0.08), (0.34, -0.08), (0.13, -0.90), (0.52, -0.84))])      # the skirts of his coat
+    t.hull("green", oval(-0.14, 0.25, 0.34) + oval(0.46, 0.32, 0.47) + oval(0.62, 0.26, 0.47) + oval(0.80, 0.14, 0.18))
+    t.limb("dark", [(0, 0, -0.17), (0, 0, -0.03)], 0.355, 16)
+    t.box("brass", -0.42, -0.32, -0.10, 0.10, -0.19, 0.0)
+    for s in (-1, 1):                                                               # lapels
+        t.hull("bronze", [(x, s * y, z) for x in (-0.39, -0.27) for y, z in ((0.03, 0.02), (0.13, 0.02), (0.12, 0.64), (0.36, 0.56), (0.30, 0.36))])
+    for z in (0.10, 0.27):
+        t.limb("brass", [(-0.33, 0.20, z), (-0.40, 0.20, z)], 0.045, 8)
+    t.m = t.m @ Matrix.Translation((0, 0, 0.74)) @ Matrix.Scale(1.30, 4) @ Matrix.Translation((0, 0, -0.74))      # larger than life
+    ball(t, "bronze", (0, 0, 1.12), 0.36, 1.08, 14)
+    t.limb("bronze", [(-0.34, 0, 1.18), (-0.45, 0, 1.08)], [0.055, 0.085], 9)        # nose
     for s in (-1, 1):
-        t.limb("dark", [(-0.24, s * 0.11, 1.10), (-0.285, s * 0.11, 1.10)], 0.050, 8)
-        t.limb("green", [(-0.29, s * 0.02, 1.00), (-0.31, s * 0.12, 0.96), (-0.27, s * 0.24, 1.02)], [0.05, 0.055, 0.015], 7)
-    t.hull("bronze", [(-0.30, y, z) for y, z in ((-0.16, 1.00), (0.16, 1.00), (0, 0.62))] + [(-0.10, y, z) for y, z in ((-0.20, 1.02), (0.20, 1.02), (0, 0.66))])       # his beard
-    t.hull("bronze", [(-0.36, 0.05, 1.05), (-0.36, -0.05, 1.05), (-0.22, 0.05, 1.14), (-0.22, -0.05, 1.14), (-0.24, 0, 1.0)])
-    t.limb("bronze", [(0, 0, 1.22), (0, 0, 1.28)], 0.40, 16)                         # his hat
-    t.limb("bronze", [(0, 0, 1.26), (0.02, 0, 1.72)], [0.25, 0.28], 14)
-    t.limb("dark", [(0, 0, 1.30), (0, 0, 1.40)], 0.275, 14)
-    t.limb("bronze", [(0, 0.48, 0.60), (-0.10, 0.66, 0.22), (-0.34, 0.52, -0.02)], [0.16, 0.14, 0.11], 9)
-    t.limb("bronze", [(0, -0.48, 0.60), (-0.42, -0.60, 0.72), (-0.86, -0.52, 0.86)], [0.16, 0.14, 0.11], 9)
-    for k in range(9):
-        a = k * math.tau / 9
-        t.box("brass", -1.05, -0.91, -0.52 + math.cos(a) * 0.35 - 0.065, -0.52 + math.cos(a) * 0.35 + 0.065, 0.92 + math.sin(a) * 0.35 - 0.065, 0.92 + math.sin(a) * 0.35 + 0.065)
-    t.ring("brass", (-0.98, -0.52, 0.92), 0.27, 0.075, "x", 18)
+        t.limb("dark", [(-0.24, s * 0.145, 1.20), (-0.345, s * 0.145, 1.20)], 0.078, 10)
+        t.hull("pale_bronze", [(x, s * y, z) for x in (-0.37, -0.28) for y, z in ((0.05, 1.265), (0.05, 1.33), (0.25, 1.26), (0.24, 1.315))])      # brows
+        t.limb("pale_bronze", [(-0.38, s * 0.02, 1.00), (-0.41, s * 0.15, 0.94), (-0.34, s * 0.30, 0.96), (-0.27, s * 0.40, 1.06)], [0.085, 0.100, 0.070, 0.020], 9)
+        t.limb("pale_bronze", [(-0.10, s * 0.34, 1.02), (-0.06, s * 0.36, 1.22)], [0.07, 0.06], 8)      # what hair he had
+    t.hull("pale_bronze", [(x, y, z) for x in (-0.38, -0.16) for y, z in ((-0.25, 0.94), (0.25, 0.94), (-0.24, 0.72), (0.24, 0.72), (0, 0.46))])      # beard
+    t.at(0.42, -0.18, 0.40, -20, 0, 84)
+    t.limb("green", [(0, 0.44, 0.62), (-0.10, 0.66, 0.26), (-0.36, 0.34, 0.10), (-0.40, 0.18, 0.14)], [0.16, 0.15, 0.12, 0.13], 10)     # one hand on his breast
+    t.limb("green", [(0, -0.44, 0.62), (-0.04, -0.72, 0.90), (-0.10, -0.80, 1.30), (-0.14, -0.78, 1.44)], [0.16, 0.15, 0.12, 0.14], 10)   # the other holds the wheel
+    for at in ((-0.42, 0.16, 0.15), (-0.15, -0.79, 1.46)):
+        ball(t, "bronze", at, 0.16, 1.0, 10)
+    t.ring("brass", (-0.16, -0.80, 1.60), 0.26, 0.070, "x", 20)
+    for k in range(8):
+        a = k * math.tau / 8
+        y, z = -0.80 + math.cos(a) * 0.36, 1.60 + math.sin(a) * 0.36
+        t.box("brass", -0.22, -0.10, y - 0.055, y + 0.055, z - 0.055, z + 0.055)
+    for k in range(2):
+        t.limb("brass", [(-0.16, -0.80 + math.cos(k * 1.571 + 0.4) * 0.24 * q, 1.60 + math.sin(k * 1.571 + 0.4) * 0.24 * q) for q in (-1, 1)], 0.035, 6)
+    t.at(1.55, 1.02, 0.02, 0, -12, 10)                                              # his hat
+    t.limb("bronze", [(0, 0, 0.02), (0, 0, 0.09)], 0.42, 18)
+    t.limb("bronze", [(0, 0, 0.06), (0, 0, 0.56)], [0.27, 0.30], 16)
+    t.limb("dark", [(0, 0, 0.11), (0, 0, 0.23)], 0.30, 16)
     t.at()
-    for i in range(8):
-        t.hewn("stone", r, (r.uniform(-0.7, 0.6), r.uniform(-1.1, -0.4), 0.05), (0.28, 0.24, 0.18), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    for i in range(9):
+        t.hewn("stone", r, (-0.75 + r.uniform(-0.4, 0.7), -0.55 + r.uniform(-0.45, 0.25), 0.05), (0.27, 0.23, 0.18), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    return t
+
+
+def line():
+    """A washing line between two posts, a basket under it."""
+    t = Thing()
+    for s in (-1, 1):
+        t.limb("wood", [(s * 1.18, 0, 0), (s * 1.24, 0, 2.35)], [0.09, 0.08], 8)
+        t.limb("wood", [(s * 1.23, -0.24, 2.22), (s * 1.23, 0.24, 2.22)], 0.06, 7)
+        t.hull("stone", [(s * 1.18 + x, y, z) for x in (-0.20, 0.20) for y in (-0.20, 0.20) for z in (0, 0.14)])
+        t.limb("rope", [(s * 1.23, 0, 2.18), (s * 1.02, 0.50, 0.03)], 0.030, 5)
+    t.limb("rope", [(-1.23 + 0.246 * i, -0.10, 2.22 - 0.16 * math.sin(math.pi * i / 10)) for i in range(11)], 0.034, 5)
+    t.limb("sack", [(0.55, -0.42, 0), (0.55, -0.42, 0.26)], [0.24, 0.31], 14)
+    t.ring("rope", (0.55, -0.42, 0.26), 0.31, 0.035, "z", 16)
+    t.limb("cream", [(0.45, -0.42, 0.26), (0.60, -0.38, 0.33), (0.70, -0.46, 0.27)], [0.10, 0.14, 0.08], 9)
+    return t
+
+
+def cloth_line():
+    """What hangs on it: a striped shirt, overalls in worn blue, a towel. It blows."""
+    t = Thing()
+    top = lambda x: 2.22 - 0.16 * math.sin(math.pi * (x + 1.23) / 2.46)
+
+    def sheet(paint, x0, x1, z1, flare=0.0):
+        n = 4
+        for i in range(n):                                                          # hung in folds
+            a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+            k = 0.05 * (-1) ** i
+            m = (x0 + x1) / 2
+            t.hull(paint, [(x + (x - m) * flare * q, -0.10 + y + d * q * 1.6, z) for x, d in ((a, -k), (b, k)) for y in (-0.030, 0.030) for z, q in ((top(x), 0.3), (z1, 1.0))])
+    sheet("bone", -1.06, -0.34, 1.02, 0.12)
+    for z in (1.16, 1.42, 1.68):
+        t.hull("red", [(x, y, z + q) for x in (-1.10, -0.30) for y in (-0.19, 0.0) for q in (-0.055, 0.055)])
+    for s, x in ((-1, -1.06), (1, -0.34)):
+        t.hull("bone", [(x - s * 0.08, y, top(x)) for y in (-0.16, -0.04)] + [(x + s * a, y, z) for a, z in ((0.20, 1.42), (0.04, 1.32), (-0.05, 1.66)) for y in (-0.16, -0.04)])
+    sheet("blue", -0.22, 0.38, 1.20)
+    for x in (-0.24, 0.10):
+        t.hull("blue", [(x + q, -0.10 + y, z) for q in (0, 0.28) for y in (-0.065, 0.065) for z in (0.50, 1.30)])
+    t.box("ochre", -0.08, 0.24, -0.20, -0.10, 1.52, 1.80)
+    sheet("green", 0.52, 1.10, 1.14, 0.05)
+    for z in (1.22, 1.36):
+        t.hull("cream", [(x, y, z + q) for x in (0.49, 1.13) for y in (-0.20, 0.0) for q in (-0.035, 0.035)])
     return t
 
 
@@ -505,9 +560,6 @@ def boiler():
     t.limb("brass", [(0.10, -0.50, 1.36), (0.10, -0.62, 1.46)], 0.17, 14)
     t.limb("bone", [(0.10, -0.60, 1.445), (0.10, -0.635, 1.474)], 0.13, 14)
     return t
-
-
-STEAM = (0.55, 0.0, 1.95)
 
 
 def signalbox():
@@ -577,23 +629,12 @@ def coalheap():
     return t
 
 
-# what stands together on an island: cells of a side, and (piece, x, y, turn, size[, height]); y is away from the camera
-GROUPS = {
-    "yard": (5, (("jib", -0.2, 0.9, 0, 1.0), ("covered", -0.55, -1.35, 4, 0.80), ("drum", 1.65, -0.55, 24, 0.85), ("lanterns", 1.0, -1.95, 0, 1.0), ("heap", 1.55, 1.6, 200, 0.8))),
-    "forge": (5, (("hammer", -0.45, 0.55, 0, 1.0), ("boiler", 1.35, -1.25, 82, 0.85), ("rack", -1.15, -1.45, -6, 0.85), ("buckets", 0.25, -1.95, 20, 1.0), ("wheels", 1.6, 1.55, 40, 0.9))),
-    "siding": (5, (("wagons", -0.85, 0.75, 0, 1.0), ("coalheap", 1.05, -0.35, 0, 0.95), ("wheels", -1.3, -1.35, 0, 1.0), ("lanterns", 1.75, 1.6, 90, 1.0), ("buckets", -0.15, -1.95, -30, 0.9))),
-    "founder": (5, (("founder", 0.1, 0.45, 0, 1.15), ("coils", -1.35, -1.3, 15, 0.8), ("lunch", 0.65, -1.7, -14, 1.0), ("lanterns", 1.75, -1.3, 0, 1.0))),
-    "post": (3, (("signalbox", -0.1, 0.2, 0, 1.0), ("lanterns", -1.05, -1.1, 0, 0.9), ("wheels", 0.75, -1.12, 60, 0.6))),
-    "store": (3, (("covered", 0.0, 0.25, 90, 0.72), ("lunch", -0.55, -1.15, 8, 0.85), ("buckets", 0.80, -1.10, 0, 0.9))),
-    "bench": (3, (("rack", 0.0, 0.75, 0, 0.92), ("coils", -0.72, -0.62, 0, 0.72), ("heap", 0.70, -0.60, 20, 0.62)))}
-
-
 # name: (make, triangles, voxel)
-THINGS = {"drum": (drum, 620, 0.026), "coils": (coils, 420, 0.026), "covered": (covered, 760, 0.030), "heap": (heap, 480, 0.026), "rack": (rack, 820, 0.022),
-    "lunch": (lunch, 300, 0.014), "lanterns": (lanterns, 220, 0.012), "buckets": (buckets, 280, 0.014), "wheels": (wheels, 360, 0.016),
-    "jib": (jib, 1100, 0.026), "jib_hook": (jib_hook, 140, 0.018), "hammer": (hammer, 1000, 0.030), "wagons": (wagons, 1100, 0.026), "founder": (founder, 1100, 0.026),
+THINGS = {"drum": (drum, 620, 0.026), "coils": (coils, 640, 0.024), "covered": (covered, 760, 0.030), "heap": (heap, 480, 0.026), "rack": (rack, 820, 0.022),
+    "low_lunch": (lunch, 300, 0.014), "low_lanterns": (lanterns, 220, 0.012), "low_buckets": (buckets, 280, 0.014), "low_wheels": (wheels, 360, 0.016),
+    "jib": (jib, 1100, 0.026), "jib_hook": (jib_hook, 140, 0.018), "hammer": (hammer, 1000, 0.030), "wagons": (wagons, 1100, 0.026), "founder": (founder, 1300, 0.024), "line": (line, 260, 0.018), "cloth_line": (cloth_line, 320, 0.018),
     "boiler": (boiler, 800, 0.024), "signalbox": (signalbox, 1000, 0.026), "coalheap": (coalheap, 620, 0.030)}
-LIT = {"lanterns": (lanterns_lit, 60, 0.014), "signalbox": (signalbox_lit, 40, 0.024)}
+LIT = {"low_lanterns": (lanterns_lit, 60, 0.014), "signalbox": (signalbox_lit, 40, 0.024)}
 
 
 def melt(t):
@@ -618,7 +659,7 @@ _join = sculpt.join
 _forms = []  # of the set that is baked now: (points, triangles, skins)
 
 
-def join(obs):
+def join(obs, *_):
     """The fine mesh has lost whose face is whose: each point asks the nearest face of what it was made from."""
     from mathutils.bvhtree import BVHTree
     import numpy as np
@@ -677,11 +718,19 @@ def bake(name, all_, size):
     sculpt.begin()
     sculpt.SOFT, brush.HIGH = 1, []
     _forms.clear()
-    made = []
+    made, sizes = [], {}
     for n, (make, tris, voxel) in all_.items():
         bm, form = melt(make())
         _forms.append(form)
+        p = form[0]
+        sizes[n] = [round(float(q), 2) for q in (min(v.x for v in p), -max(v.y for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p))]
         made.append((n, bm, tris, plain, voxel, True))
+    if name == "things":
+        for n, q in sizes.items():
+            if n.startswith("low_") and q[4] > 0.35:
+                raise SystemExit("%s is %.2f high: one walks there" % (n, q[4]))
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foundry_props.json"), "w") as f:
+            f.write("{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(q) for n, q in sizes.items()) + "\n}\n")
     sculpt.bake(name, made, PAINTS["iron"] + (None, None), size, 8, 0.05)
 
 
