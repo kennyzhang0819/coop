@@ -37,7 +37,7 @@ Only the tabs of its pages can be pressed, and a press anywhere on it does not r
 
 `view/hud/prepare.gd`: [four of its pages](images/hud/prepare.jpg). It fills the window and has a measure of its own, whatever size the HUD is set to.
 
-- **Left, the missions**: every file in `data/missions/` with a `name` and a `map`, by `order`. The chosen one shows its picture (`art/hud/missions/<id>.webp`), `text`, `goals_text` and `minutes`, and the hardest level it was won at; one with `"open": false` is grey. Last the sandbox, with its land. The picture of the mission also lies behind the whole screen.
+- **Left, the missions**: every file in `data/missions/` with a `name` and a `map`, by `order`. The chosen one shows its picture (`art/hud/missions/<id>.webp`), `text`, `goals_text` (or `aims`) and `minutes`, and the hardest level it was won at; one with `"open": false` is grey. Last the sandbox, with its land. The picture of the mission also lies behind the whole screen.
 - **In the middle, who leads**: a portrait (`art/hud/people/<id>.webp`, his hall without one), name, title, level, who he is, his rules; beneath, all three.
 - **Right, what he has**: *Powers* with a clip of each out of the game (`art/hud/clips/`, filmed by `python3 tools/hud/clips.py <power>`; film again when a power changes); *Army*, four of it alive (`view/hud/parade.gd`), the rest small; *Upgrades*, the nodes of `data/nodes.json`, kept by `view/profile.gd`. Without these two files there is no third tab.
 - **Below**: how hard, Start, Back. What was chosen is kept.
