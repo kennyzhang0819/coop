@@ -10,14 +10,14 @@
 "hitch": 5.3,
 "gap": 4.9,
 "trains": [
-{"at": 165, "track": 0, "hp": 2200, "cars": 2, "guard": 150},
-{"at": 285, "track": 0, "hp": 3600, "cars": 2, "guard": 350},
+{"at": 135, "track": 0, "hp": 2200, "cars": 2, "guard": 150},
+{"at": 270, "track": 0, "hp": 3600, "cars": 2, "guard": 350},
 {"at": 405, "track": 1, "hp": 5000, "cars": 3, "guard": 550},
 {"at": 525, "track": 0, "hp": 7000, "cars": 3, "guard": 850},
 {"at": 645, "track": 1, "hp": 9000, "cars": 3, "guard": 1200},
 {"at": 765, "track": 0, "hp": 8000, "cars": 3, "guard": 1100},
-{"at": 795, "track": 1, "hp": 8000, "cars": 3, "guard": 1100},
-{"at": 900, "track": 0, "hp": 14000, "cars": 4, "guard": 2400}
+{"at": 795, "track": 1, "hp": 8000, "cars": 3, "guard": 1100, "more": {"casual": 1.6, "normal": 1.5}},
+{"at": 900, "track": 0, "hp": 14000, "cars": 4, "guard": 2400, "more": {"casual": 2.0, "normal": 1.7}}
 ],
 "pays": {"train": [150, 100], "car": [40, 25], "mail": [300, 200]},
 "mails": [

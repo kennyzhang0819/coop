@@ -6,7 +6,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 
 The Blight moves its stock by night over our rails. On the foundry, alone: the second base is free land with ore and vents.
 
-- **Stop the trains.** Eight of them, the first at 2:45, then one every two minutes, on the upper or the lower track, announced 30 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
+- **Stop the trains.** Eight of them, the first at 2:15, then one about every two minutes, on the upper or the lower track, announced 30 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
 - **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
 - **Won** when the last train is down.
 - **Bonus**: two night mails at 7:45 and 12:00, twice as fast and hardly guarded. 300 ore and 200 oil each.
@@ -24,18 +24,17 @@ Numbers: `data/missions/freight.json`, times in seconds.
 
 | Won | Marshal | Shepherd | Gardener |
 | --- | --- | --- | --- |
-| Easy | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
-| Normal | 3 of 3, none | 3 of 3, none | 3 of 3, none |
+| Easy | 3 of 3 | 3 of 3 | 3 of 3 |
+| Normal | 3 of 3, one train missed | 3 of 3 | 3 of 3 |
 | Hard | 1 of 3 | 2 of 3 | 3 of 3 |
-| Cruel | 0 of 3 | 1 of 3 | 0 of 3 |
+| Cruel | 0 of 3 | 0 of 3 | 0 of 3 |
 
-Measured after the houses of learning became one and the towers went (both make it easier), with a stronger Blight to match. Easy was measured with slightly weaker late waves.
-
-- **Needed**: an army that stays at home has lost by the third train on Normal. Who does nothing at all: after 10:30, 8:44, 7:01 and 5:44 from Easy to Cruel. A won game takes 15 to 18 minutes.
-- **Quiet**: at most 57 s in which nobody is hit, with the camps.
-- **The base** has no towers: on Normal it loses 4 to 16 houses while the army is away, never the hall. On Hard all three lost games were lost by the hall, not by the trains. Somebody has to come home in time.
+- **Needed**: an army that stays at home loses. Who does nothing at all: after 10:15, 8:37, 6:13 and 5:45 from Easy to Cruel. A won game takes 15 to 18 minutes.
+- **Quiet**: on Normal and Hard at most 52 s in which nobody is hit, with the camps; on Easy 64.
+- **The base** has no towers: on Normal it loses 1 to 8 houses while the army is away, never the hall. On Hard all three lost games were lost by the hall, not by the trains: somebody has to come home in time.
+- **The last two trains** are stronger on Easy and Normal than the step before, as the army is full by then.
+- **The dens are worth the trip, and no must**: told to go there between two trains (`dens=1`), the script's Shepherd won 3 of 3 on a slightly harder Hard with 190 army left, instead of 2 with half of it. For the Marshal, who loses more on the way, and the Gardener it was no gain.
 - **The escort is a fight of its own**: nearly always all of it falls before the engine does.
-- **Mixes**: the Bile is the hardest.
 - A tick takes 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
 
 ## The enemy

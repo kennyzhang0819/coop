@@ -3,6 +3,7 @@ extends "res://tools/opening.gd"
 ## It builds and trains as tools/opening.gd does, takes camps between the trains, and goes for a train as soon as one is announced.
 ## brief=1: one line. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
 ## was first hit, and when it fell.
+## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 var worst := 0.0
@@ -10,7 +11,7 @@ var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
@@ -61,8 +62,8 @@ func _mission(me: String) -> void:
 	var m: RefCounted = w.mission
 	var escorts: String = ", ".join(guards.values().map(func(q: Array) -> String: return "%d>%s>%s" % [q[1], q[2] if q[2] >= 0 else "-", q[3] if q[3] >= 0 else "-"]))
 	if o.brief == "1":
-		print("%-7s %-8s %-6s %-4s %2d:%02d  stopped %d through %d mail %d  killed %d lost %d houses lost %d  army low %d end %d  quiet [%s]  escorts [%s]" % [o.difficulty, me, m.foe.mix, w.state, w.tick / 1200, w.tick / 20 % 60,
-			m.stopped, m.escaped, m.bonus, w.players[0].kills, w.players[0].lost, houses, low, w.players[0].supply, ", ".join(quiet), escorts])
+		print("%-7s %-8s %-6s %-4s %2d:%02d  stopped %d through %d mail %d dens %d  killed %d lost %d houses lost %d  army low %d end %d  quiet [%s]  escorts [%s]" % [o.difficulty, me, m.foe.mix, w.state, w.tick / 1200, w.tick / 20 % 60,
+			m.stopped, m.escaped, m.bonus, m.foe.standing(w), w.players[0].kills, w.players[0].lost, houses, low, w.players[0].supply, ", ".join(quiet), escorts])
 		return
 	print("== %s %s %s seed %s, %s: %s" % [o.game, me, o.difficulty, o.seed, m.foe.mix, w.state.to_upper()])
 	print("  ", m.score)
@@ -91,6 +92,13 @@ func _farm() -> void:
 			if h.owner == 0 and h.structure and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and w.near(h.pos, 12.0, 1).size() > 5:
 				goal = h.pos
 				break
+	for h: RefCounted in w._houses: # and always if the hall is about to fall
+		if h.owner == 0 and h.d.get("hall", false) and h.hp + h.shield < (h.hp_max + h.shield_max) * 0.6 and h.hit_tick > w.tick - 200:
+			goal = h.pos
+	if goal == Vector2.INF and o.dens == "1" and w.players[0].supply >= 60.0 and w.mission.next < w.mission.d.trains.size() and w.mission.d.trains[w.mission.next].at - w.tick / 20.0 > 70.0:
+		for h: RefCounted in w._houses:
+			if h.kind == "blight_hall" and h.hp > 0.0 and (goal == Vector2.INF or h.pos.distance_to(mid) < goal.distance_to(mid)):
+				goal = h.pos
 	if goal == Vector2.INF:
 		if o.camps == "1":
 			super()

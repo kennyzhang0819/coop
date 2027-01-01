@@ -6,7 +6,7 @@ const DT := 1.0 / TICK
 const DIFF := { # what a difficulty changes on the enemy's side
 	"casual": {"name": "Easy", "budget": 0.35, "hp": 0.8, "dmg": 0.6, "tier": 0.6, "camp": 0.4},
 	"normal": {"name": "Normal", "budget": 0.65, "hp": 1.0, "dmg": 0.85, "tier": 0.8, "camp": 0.65},
-	"hard": {"name": "Hard", "budget": 1.05, "hp": 1.0, "dmg": 1.0, "tier": 1.0, "camp": 0.9},
+	"hard": {"name": "Hard", "budget": 0.97, "hp": 1.0, "dmg": 1.0, "tier": 1.0, "camp": 0.9},
 	"brutal": {"name": "Cruel", "budget": 1.75, "hp": 1.0, "dmg": 1.1, "tier": 1.25, "camp": 1.3},
 }
 const MUTATORS := {

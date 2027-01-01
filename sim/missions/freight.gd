@@ -66,9 +66,10 @@ func _gate(w: RefCounted, track: int) -> Vector2:
 
 
 func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
+	var more: float = t.get("more", {}).get(w.difficulty, 1.0) # the last ones, where the army is full by then
 	var at := _gate(w, t.track) + Vector2(8.5, 0) # in the tunnel, where nobody sees it
 	var end := Vector2(w.map.tracks[t.track][1][0] - 7.0, at.y)
-	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
+	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]) * more)
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
@@ -77,7 +78,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
-			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-11.5, 3))
+			foe.escort(w, t.guard * float(w.diff.budget) * more, minute, u, at + Vector2(-11.5, 3))
 	w.emit("goals", Vector2.ZERO)
 
 

@@ -375,12 +375,8 @@ func as_marshal() -> void:
 	await click(on(locker.pos))
 	await key(KEY_A)
 	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups[k] = 3
 	await frame()
-	ok(spot("fast_rotors").x > 0.0 and spot("big_guns").x > 0.0, "and take those of what is known")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups.erase(k)
+	ok(spot("stim").x < 0.0 and spot("big_guns").x > 0.0, "what is being learned makes room for the twelfth")
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0
