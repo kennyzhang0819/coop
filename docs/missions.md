@@ -110,6 +110,27 @@ Minute by minute, on Normal:
 
 **Why again**: which sides come when is drawn by the seed, and three mixes; whether one plays with the bell (many tolls, no feeder) or with the clock (three feeders, no toll) are two different games, and the three commanders want different ones.
 
+### How hard the two are, by the script
+
+Two games each on Normal and Hard (seeds 2 and 3: the Bile, the Flood), one on Easy and Cruel. The script meets assaults, goes for hamlets, lairs and feeders it thinks it can take, rings when it is worth it, and never steps out of a circle.
+
+| Won | Marshal | Shepherd | Gardener | A won game |
+| --- | --- | --- | --- | --- |
+| Long Night, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 14:30 to 17:00 |
+| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 17:00 to 20:00 |
+| Hard | 1 of 2 | 2 of 2 | 0 of 2 | 15:30 to 21:00 |
+| Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
+| Old Bell, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 17:45, the bell at 86 to 100% |
+| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 18:00, the bell at 26 to 77% |
+| Hard | see below | | | 18:00 |
+| Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
+
+- The Old Bell on Hard: with assaults (`by`) at 0.86 of the usual budget 2 of 6 were won, at 0.79 5 of 6. It stands at 0.83 between them, which was not played.
+- **Nobody is hit in the first four to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.
+- On Normal 0 to 7 houses of the base are lost in The Long Night, none in The Old Bell.
+- A tick takes 2 to 3 ms, 15 to 40 at worst with four games side by side.
+- Who does nothing loses on every difficulty (`part=idle` of the checks).
+
 ## The enemy
 
 `foe.gd`, for every mission. It gets nothing beyond its budget.
