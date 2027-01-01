@@ -55,7 +55,7 @@ That is within chance: **the script does not show that he is better off**. It do
 
 ## Decided on the way
 
-- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals.
+- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals 30% at once.
 - Field Repairs went into the Standard; houses of the Marshal no longer mend twice as fast; the Gardener's twice the energy became a node (Storm Season): each was a rule nobody would have missed.
 - Stripes are for who was built, not for who is called from the top bar.
 - There is one Standard at a time; a new one takes the old one's place.
