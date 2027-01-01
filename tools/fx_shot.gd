@@ -386,7 +386,7 @@ func _powers() -> Dictionary:
 func _powers2() -> Dictionary:
 	foes(16, Vector2(-7, 0))
 	call_("p_sunbeam", Vector2(-7, 0), 1)
-	call_("p_repair", Vector2(9, 0))
+	call_("p_standard", Vector2(9, 0))
 	for i in 5:
 		put("archer", 0, 6 + i * 1.5, 1)
 	return {"at": [0.4, 2.0], "dist": 34.0}

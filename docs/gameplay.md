@@ -37,7 +37,7 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | Houses | Few (the owner's decision, 1 January 2027). Humans: Citadel, Archery Hall, Motor Pool, Sky Yard, and the War College to learn in. Beasts: Great Den and Bone Altar. Plants: Bloomwood, Bower, Loom, Ring Dock and Spore House. No houses for defence for now: towers, the Safehouse and the Dew Still are on the shelf |
 | Learning | One house a faction teaches everything, three things side by side, five places in its queue; a second one learns three more. What does not fit on its card takes the cell of something that is known or still locked. The Beasts' den itself grows twice (Deep Den, Ancient Den) |
 | Great units | Come late: Thunderer and Cruiser need Heavy Works, Sun Reed, Storm Lotus, Pollen Mother and Canopy Ark need Old Growth, each 150/150 and 60 s. Beasts' middle ones need the Deep Den (200/150, 80 s), Rhino, Brood Moth and Bloodsucker the Ancient Den (300/300, 115 s) |
-| Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
+| Mending | Houses mend by themselves 5 s after the last hit. Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
 | A second base | A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
 | Production | By hand, with a queue, as in StarCraft II (the owner's decision, in place of production that repeats). Each press puts one unit into the queue, Shift+key five. Five places a house, units and research together; an Archery Hall works at two at once. Paid as it is queued, taken out all comes back. What cannot be paid is refused and says what is missing. Of several houses the one that is free soonest takes it. Each unit of a den needs a larva |
 | Rally | Right click with houses selected: a place, a unit, which the new ones join wherever it is by then, or a thing: ore, a vent, a pump, a house; they go and stand beside it, workers go to work there. On the house itself: no rally point. What falls leaves the point where it was |
@@ -78,6 +78,6 @@ Building and repairing by workers; Cellars, Blowflies (the Gazer now hatches dir
 ## Open
 
 - [ ] The small patches are used up after seven minutes with two workers each. That is StarCraft II's way of driving one to the next base; with three bases and a mission of twenty minutes it may be a chore. 1800 in every patch would take it out (`patch` in `data/rules.json`)
-- [ ] The Marshal has the smallest army after twelve minutes and loses the most units: see values.md
-- [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
+- [x] Helped by the Standard and stripes, [commanders.md](commanders.md): the Marshal has the smallest army after twelve minutes and loses the most units: see values.md
+- [ ] Machines mend at home, at the Marshal's Standard, or with the node Welders by Ambulances. Enough?
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

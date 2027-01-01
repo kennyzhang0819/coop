@@ -243,7 +243,7 @@ func _fight() -> void:
 	world.players[0].ore = 685.0
 	board.units.show_all(world, 1.0, true, 0.05)
 	# a game that has been going for a while
-	world.players[0].power_at = {"p_gunships": 0, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
+	world.players[0].power_at = {"p_gunships": 0, "p_standard": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
 	world.tick += 20 * 760
 	for k: String in world.players[0].power_at:
 		if world.players[0].power_at[k] > 0:

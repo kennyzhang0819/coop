@@ -1,7 +1,7 @@
 {
 "p_standard":{"name":"The Standard","icon":"standard","aim":true,"cd":75,"first":20,"r":8,"time":60,"heal":0.02,"haste":1.15,"text":"Stands for 60 s. New troops land there. Allies near it heal 2% a second, machines too, and attack 15% faster."},
 "p_gunships":{"name":"Gunship Strike","icon":"volley","aim":true,"cd":150,"first":120,"time":25,"text":"Five Gunships fight there for 25 s."},
-"p_barrage":{"name":"Shelling","icon":"barrage","aim":true,"cd":120,"first":180,"r":5,"text":"Twenty shells, 50 damage each."},
+"p_barrage":{"name":"Shelling","icon":"barrage","aim":true,"cd":120,"first":180,"r":5,"time":5,"text":"Twenty shells, 50 damage each."},
 "p_daybreak":{"name":"The Daybreak","icon":"army","aim":true,"cd":300,"first":300,"time":60,"text":"A flagship fights there for 60 s."},
 "p_wolves":{"name":"Wild Pack","icon":"breeds","aim":true,"cd":90,"first":45,"time":45,"text":"Twelve Dire Wolves for 45 s."},
 "p_honey":{"name":"Honey Pool","icon":"honey","aim":true,"cd":60,"first":30,"r":6,"time":20,"heal":15,"text":"For 20 s, allies in it heal 15 health a second."},
@@ -10,5 +10,5 @@
 "p_field":{"name":"Seed a Field","icon":"grove","aim":true,"cd":45,"first":15,"text":"A Glass Bud grows at once, anywhere you see."},
 "p_sunstrike":{"name":"Sunstrike","icon":"sun","aim":true,"cd":60,"first":120,"r":2.5,"text":"Five strikes, 100 damage each."},
 "p_dewfall":{"name":"Dewfall","icon":"dew","aim":false,"cd":150,"first":180,"time":20,"text":"200 shield to all allied units for 20 s."},
-"p_sunbeam":{"name":"First Beam","icon":"blaze","aim":true,"cd":240,"first":300,"r":7,"text":"Burns an area for 8 s, 1200 damage. Cast again while it burns, and it moves there.","pace":3}
+"p_sunbeam":{"time":8,"name":"First Beam","icon":"blaze","aim":true,"cd":240,"first":300,"r":7,"text":"Burns an area for 8 s, 1200 damage. Cast again while it burns, and it moves there.","pace":3}
 }

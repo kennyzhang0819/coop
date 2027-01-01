@@ -4,6 +4,7 @@ extends "res://tools/opening.gd"
 ## brief=1: one line; houses lost are those of the base. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
 ## was first hit, and when it fell.
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
+## nodes=all or nodes=m_kit,...: with those of the commander. powers=0: he calls nothing down from the top bar.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 var worst := 0.0
@@ -11,7 +12,7 @@ var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "nodes": "", "powers": "1"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
@@ -19,7 +20,7 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "seed": int(o.seed), "difficulty": o.difficulty})
+	w.begin({"game": o.game, "commanders": [me], "seed": int(o.seed), "difficulty": o.difficulty, "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
 	_reset()
 	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0
@@ -74,6 +75,22 @@ func _mission(me: String) -> void:
 	print("  %.2f ms a tick, worst %.1f, %d units at most, print %d" % [spent / w.tick, worst, most, w.print_of()])
 
 
+## Every power as it is ready: where most foes stand near the army; what helps his own goes to the army when it is hit.
+func _call(us: Array, mid: Vector2) -> void:
+	var p: RefCounted = w.players[0]
+	var foes: Array = w.near(mid, 16.0, 1).filter(func(f: RefCounted) -> bool: return not f.tame and w.can_see(0, f))
+	if foes.size() < 4:
+		return
+	var at := Vector2.ZERO
+	for f: RefCounted in foes:
+		at += f.pos / foes.size()
+	at = foes.reduce(func(a: RefCounted, f: RefCounted) -> RefCounted: return f if f.pos.distance_to(at) < a.pos.distance_to(at) else a).pos
+	var hurt_: bool = us.any(func(u: RefCounted) -> bool: return u.hit_tick > w.tick - 60)
+	for k: String in p.c.powers:
+		if w.power_left(0, k) <= 0.0 and (hurt_ or not k in ["p_dewfall", "p_honey"]):
+			w.command(0, {"c": "power", "k": k, "p": mid if k in ["p_standard", "p_honey", "p_field"] else at})
+
+
 ## Where the army goes: to a train that rolls or is announced, home if the base is hit, else to a camp.
 func _farm() -> void:
 	var us: Array = _army().filter(func(u: RefCounted) -> bool: return u.d.armed or u.d.has("heal"))
@@ -98,6 +115,8 @@ func _farm() -> void:
 	for h: RefCounted in w._houses: # and always if the hall is about to fall
 		if h.owner == 0 and h.d.get("hall", false) and h.hp + h.shield < (h.hp_max + h.shield_max) * 0.6 and h.hit_tick > w.tick - 200:
 			goal = h.pos
+	if o.powers == "1":
+		_call(us, mid)
 	if goal == Vector2.INF and o.dens == "1" and w.players[0].supply >= 60.0 and w.mission.next < w.mission.d.trains.size() and w.mission.d.trains[w.mission.next].at - w.tick / 20.0 > 70.0:
 		for h: RefCounted in w._houses:
 			if h.kind == "blight_hall" and h.hp > 0.0 and (goal == Vector2.INF or h.pos.distance_to(mid) < goal.distance_to(mid)):

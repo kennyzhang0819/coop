@@ -13,12 +13,12 @@ var checks := 0
 var heard: Array = [] # all events since the field was laid
 
 
-func field(first := "marshal", second := "gardener", difficulty := "hard") -> void:
+func field(first := "marshal", second := "gardener", difficulty := "hard", nodes: Variant = []) -> void:
 	var rows: Array = []
 	for y in 64:
 		rows.append("1".repeat(64))
 	w = World.new()
-	w.begin({"map": {"size": [64, 64], "rows": rows, "ore": [], "vents": [], "starts": [], "bare": true}, "commanders": [first, second], "difficulty": difficulty, "seed": 3, "mission": "", "ore": 150, "oil": 0})
+	w.begin({"map": {"size": [64, 64], "rows": rows, "ore": [], "vents": [], "starts": [], "bare": true}, "commanders": [first, second], "difficulty": difficulty, "seed": 3, "mission": "", "nodes": nodes, "ore": 150, "oil": 0})
 	w.zones.append({"k": "eye", "pos": MID, "r": 0.0, "until": 1 << 40, "from": 0, "team": 0, "owner": 0, "src": 0, "sight": 46.0})
 	for p: RefCounted in w.players:
 		p.hero_back = 1 << 40

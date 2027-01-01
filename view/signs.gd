@@ -43,6 +43,8 @@ func _draw() -> void:
 			_house(u)
 		elif u.camp and not u.channel.is_empty() and w.spot(u.channel.a).has("breaks") and play.select.shown(u):
 			_calling(u)
+		elif u.level > 0 and u.owner == 0 and u.inside == 0 and play.board.units.by_id.has(u.id):
+			_stripes(u)
 	for c: Dictionary in w.camps:
 		_camp(c)
 	_in_hand()
@@ -53,6 +55,21 @@ func _draw() -> void:
 		var at := _on(q.p, 1.5 + t * 2.0)
 		if at != Vector2.INF:
 			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+
+
+## The stripes of a veteran, small and gold over his head.
+func _stripes(u: RefCounted) -> void:
+	var p: Vector3 = play.board.units.top_of(u, 0.3)
+	if play.board.cam.is_position_behind(p):
+		return
+	var at: Vector2 = play.board.cam.unproject_position(p)
+	if not _face.get_rect().has_point(at):
+		return
+	var s: float = play.hud.px(5)
+	for i in u.level:
+		var q := at - Vector2(0, play.hud.px(7) + i * s * 0.8)
+		for c: Array in [[Color(0.12, 0.08, 0.1, 0.9), 3.4], [Brush.GOLD, 1.8]]:
+			_face.draw_polyline(PackedVector2Array([q + Vector2(-s, 0), q - Vector2(0, s * 0.6), q + Vector2(s, 0)]), c[0], play.hud.px(c[1]), true)
 
 
 ## Why the building in hand cannot stand where it is held, or what is missing for it.

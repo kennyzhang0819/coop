@@ -57,6 +57,14 @@ def grows(c): # a flower on moss
     c.form(c.disc(50, 36, 12), '#ffd65a', 7, 1)
 
 
+def standard(c): # a banner that stands in the ground
+    soil(c, 84)
+    c.form(c.line([(30, 92), (30, 8)], 6.5), WOOD, 3, 1.1, ink=1.3)
+    c.form(c.blob([(33, 14), (52, 20), (72, 12), (94, 18), (86, 36), (94, 56), (74, 50), (54, 58), (33, 52)]), OURS, 12, 1.1)
+    c.form(c.disc(60, 35, 10) * (1 - c.disc(60, 35, 4.5)), GOLD, 4, 1.1, ink=1.2)
+    c.form(c.disc(30, 7, 7), GOLD, 4, 1.1)
+
+
 def honey(c): # a comb that runs over
     six = lambda x, y, r: c.poly([(x + r * math.cos(math.radians(60 * i + 30)), y + r * math.sin(math.radians(60 * i + 30))) for i in range(6)], 2)
     for x, y in ((30, 24), (70, 24), (50, 56)):
@@ -515,6 +523,6 @@ def train(c): # an engine from the front, as one meets it at night
         c.stroke([(x, 74), (x - (50 - x) * .12, 86)], '#3a1a20', 2.4)
 
 
-MORE = [dash, honey, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, honey, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+MORE = [dash, honey, standard, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, honey, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]
