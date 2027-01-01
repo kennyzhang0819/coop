@@ -299,6 +299,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 		u.energy_max = 200.0
 	units.append(u)
 	by_id[u.id] = u
+	if u.d.has("resource"):
+		u.left = int(Defs.RULES.patch[0] if u.d.resource == "ore" else Defs.RULES.vent)
 	if u.d.has("resource") or u.team > 1:
 		_nodes.append(u)
 	else:

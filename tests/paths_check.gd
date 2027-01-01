@@ -146,6 +146,7 @@ func friends() -> void:
 ## Forty across nights, drawn sixty times a second: bodies glide and turn without a jerk, and feet keep to the ground.
 func view() -> void:
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)

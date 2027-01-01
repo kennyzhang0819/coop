@@ -31,6 +31,8 @@ func speed_of(u: Unit) -> float:
 		s *= 1.8
 	if u.in_step > 0.0:
 		s = minf(s, u.in_step)
+	if u.worker and not u.orders.is_empty() and u.orders[0].t == "mine" and u.pos.distance_squared_to(u.orders[0].p) < 169.0:
+		s *= Defs.RULES.mine_pace # they never get up to full speed on so short a way
 	return s * u.m_speed
 
 

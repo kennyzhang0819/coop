@@ -73,7 +73,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 
 ## Different on purpose
 
-- **No supply or power, workers who mine by themselves**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
+- **No supply or power, workers who mine but build nothing**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
 - **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Bowers grow units from the start; Fast Growth makes them ready sooner. Growing takes 3.6 s in any field.

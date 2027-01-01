@@ -157,6 +157,6 @@ func idle() -> void:
 
 func won() -> void:
 	var out: Array = []
-	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "me=marshal", "difficulty=normal"], out)
-	ok("WON" in out[0], "a scripted Marshal wins on Normal")
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "me=gardener", "difficulty=normal"], out)
+	ok("WON" in out[0], "a scripted Gardener wins on Normal")
 	ok(not "SCRIPT ERROR" in out[0], "without errors")

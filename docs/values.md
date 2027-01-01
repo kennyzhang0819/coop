@@ -9,36 +9,42 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 
 ## The economy
 
-| A minute, one base | StarCraft II | Ours, measured | Before |
-|---|---|---|---|
-| Ore, 8 patches | 925 with 16 workers, 1140 with 24 | 932 to 944 with our 8 | 800 |
-| Oil, 2 pumps | 325 with 6 workers | 336 with our 2 | 200 |
-| Oil, a camp's vent | 163 for one geyser | 162, for each of the two players | 120 |
-| Ore, rich patches | 7 a trip instead of 5 | we have none; further bases are as the first | |
+| A minute, one base | StarCraft II | Ours, measured |
+|---|---|---|
+| Ore, 8 patches, 16 workers | 925 | 930 |
+| Ore, 8 patches, 24 workers | 1140 | 1120 |
+| Ore, more than that | no more | 1155 with 30 |
+| Oil, one pump, 3 workers | 163 | 156 |
+| Oil, a camp's vent | 163 for one geyser | 162, without workers |
+| A patch, a vent | 1800 and 900, 2250 | the same |
+| A start | 12 workers, 50 ore | the same |
 
-The first two lines are Liquipedia's (Resources). Ours never runs out, comes with its workers and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
+StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, hall and ore as far apart as there; on the mesa, whose ore lies north of the hall, a tenth more.
 
-**Not StarCraft II's, by the owner's decision**: no supply houses, workers that come with the hall and are bought only when one fell, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence. Build times of units are all as there, and the quick start stands that.
+To get there workers mine at 0.4 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
+
+**Not StarCraft II's, by the owner's decision**: no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd`, seed 1: it attack-walks from camp to camp and has no enemy but the camps. Moor, mesa, foundry.
+`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
 
-| | First great one | Army at 4 min | 8 min | 12 min | Units lost | Ore lying about at the end |
-|---|---|---|---|---|---|---|
-| Marshal | Cruiser 7:39, 6:13, 7:03 | 33, 39, 31 | 90, 77, 88 | 140, 150, 131 | 101, 75, 88 | 500, 110, 270 |
-| Shepherd | Brood Moth 7:19, 7:14, 7:09 | 71, 80, 81 | 139, 162, 158 | 198, 200, 200 | 120, 53, 93 | 1430, 2560, 1920 |
-| Gardener | Pollen Mother 4:28, 4:59, 4:53 | 42, 42, 48 | 82, 96, 110 | 168, 176, 190 | 36, 31, 27 | 230, 150, 180 |
+| A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
+|---|---|---|---|---|
+| Marshal | 960 with 21 workers | 1610 with 37 | 2850 with 52 | 4160 with 66 |
+| Shepherd | 1180 with 29 | 2410 with 52 | 3690 with 66 | 4930 with 66 |
+| Gardener | 970 with 21 | 1590 with 37 | 2910 with 55 | 4450 with 66 |
 
-- **The Marshal falls behind**: the smallest army at the end, and he loses two to three times the Gardener's units. Nobody heals in this script, and it never steps out of a circle; so not plainly broken, but the first to look at.
-- **The Shepherd is full after nine to ten minutes**, and then ore and oil pile up.
-- Before, with 200 oil a minute, only one Cruiser was ever built, at 10:33 on the mesa.
+Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
+
+- **The army is full after 6 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
+- First great unit: Cruiser 6:04, Rhino 6:39, Pollen Mother 7:48.
 
 ## Humans: units
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SCV | Mechanic `mechanic` | 50 | 0 | 0 (1) | 12 | 45 | 0 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
+| SCV | Mechanic `mechanic` | 50 | 0 | 1 | 12 | 45 | 0 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
 | Marine | Archer `archer` | 50 | 0 | 1 | 18 | 45 | 0 | 0 | 3.15 | 6, 0.61 s, range 5 | - |  |
 | Marauder | Sapper `sapper` | 100 | 25 | 2 | 21 | 125 | 0 | 1 | 3.15 | 10 +10 armored, 1.07 s, range 6 | - |  |
 | Reaper | Raider `raider` | 50 | 50 | 1 | 32 | 60 | 0 | 0 | 5.25 | 4 x2, 0.79 s, range 5 | - |  |
@@ -68,7 +74,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, comes wit
 |---|---|---|---|---|---|---|---|---|---|---|
 | Command Center | Citadel `citadel` | 400 | 0 | 71 | 1500 | 0 | 1 | - | ore, time, health |  |
 | Supply Depot | Cellar `cellar` | 0 (100) | 0 | 21 | 400 | 0 | 1 | - | - | No supply: nobody builds one |
-| Refinery | Oil Pump `oil_pump` | 0 (75) | 0 | 21 | 500 | 0 | 1 | - | - | Rises by itself (the owner's rule) |
+| Refinery | Oil Pump `oil_pump` | 75 | 0 | 21 | 500 | 0 | 1 | - | - |  |
 | Barracks | Archery Hall `archer_range` | 150 | 0 | 46 | 1000 | 0 | 1 | - | - |  |
 | Engineering Bay | War College `counting_house` | 125 | 0 | 25 | 850 | 0 | 1 | - | - |  |
 | Bunker | Safehouse `safehouse` | 100 | 0 | 29 | 400 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
@@ -83,7 +89,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, comes wit
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Drone | Ore Beetle `ore_beetle` | 50 | 0 | 0 (1) | 12 | 40 | 0 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
+| Drone | Ore Beetle `ore_beetle` | 50 | 0 | 1 | 12 | 40 | 0 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
 | Overlord | Blowfly `blowfly` | 100 | 0 | 0 | 18 | 200 | 0 | 0 | 0.9 | - | - | Out of the game; nobody can make one |
 | Zergling | Dire Wolf `wolf` | 25 | 0 | 0.5 | 17 | 35 | 0 | 0 | 4.13 | 5, 0.497 s, range 0.1 | speed, cooldown |  |
 | Baneling | Puffer `puffer` | 25 | 25 | 0.5 | 14 | 30 | 0 | 0 | 3.5 | 16 +19 light +64 structure, 0.6 s, range 0.25 | ore, oil, time, army, health, speed |  |
@@ -113,7 +119,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, comes wit
 | Theirs | Ours | Ore | Oil | Time | Health | Shield | Armor | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hatchery | Great Den `great_den` | 275 | 0 | 71 | 1500 | 0 | 1 | - | ore, health | Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker |
-| Extractor | Bile Pump `bile_pump` | 0 (25) | 0 | 21 | 500 | 0 | 1 | - | - | Rises by itself (the owner's rule) |
+| Extractor | Bile Pump `bile_pump` | 25 | 0 | 21 | 500 | 0 | 1 | - | - |  |
 | Spawning Pool | Brood Pit `brood_pit` | 200 | 0 | 46 | 1000 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
 | Evolution Chamber | Bone Altar `bone_altar` | 75 | 0 | 25 | 750 | 0 | 1 | - | - |  |
 | Baneling Nest | Puffer Pit `puffer_pit` | 100 | 50 | 43 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
@@ -129,7 +135,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, comes wit
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Probe | Root Mole `root_mole` | 50 | 0 | 0 (1) | 12 | 20 | 20 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
+| Probe | Root Mole `root_mole` | 50 | 0 | 1 | 12 | 20 | 20 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
 | Zealot | Thornblade `thornblade` | 100 | 0 | 2 | 20 | 100 | 50 | 1 | 3.15 | 8 x2, 0.86 s, range 0.1 | speed, range, cooldown |  |
 | Stalker | Bramble Strider `bramble` | 125 | 50 | 2 | 23 | 80 | 80 | 1 | 4.13 | 13 +5 armored, 1.34 s, range 6 | - |  |
 | Sentry | Bulb Ward `bulb` | 50 | 100 | 2 | 23 | 40 | 40 | 1 | 3.15 | 6, 0.71 s, range 5 | - |  |
@@ -158,7 +164,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, comes wit
 |---|---|---|---|---|---|---|---|---|---|---|
 | Nexus | Bloomwood `bloomwood` | 400 | 0 | 71 | 1000 | 1000 | 1 | - | - |  |
 | Pylon | Glass Bud `glass_bud` | 0 (100) | 0 | 18 | 200 | 200 | 1 | - | - | No supply; comes only from Seed a Field |
-| Assimilator | Sap Tap `sap_tap` | 0 (75) | 0 | 21 | 300 | 300 | 1 | - | - | Rises by itself (the owner's rule) |
+| Assimilator | Sap Tap `sap_tap` | 75 | 0 | 21 | 300 | 300 | 1 | - | - |  |
 | Gateway | Bower `bower` | 150 | 0 | 46 | 500 | 500 | 1 | - | - |  |
 | Forge | Spore House `spore_house` | 150 | 0 | 32 | 400 | 400 | 1 | - | - |  |
 | Cybernetics Core | Lattice `lattice` | 150 | 0 | 36 | 550 | 550 | 1 | - | - | On the shelf: nobody can build it for now. |
