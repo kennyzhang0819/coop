@@ -55,8 +55,8 @@ def soul(m):
 
 
 def velvet(c):
-    """Black, sewn with golden stars, as he who reads them wears it."""
-    d = cloth("#2a2630")(c)
+    """Green as a night in the woods, sewn with golden stars, as he who reads them wears it."""
+    d = cloth("#14261f")(c)
     u, v = c.q[:, 0] / 0.115, c.q[:, 1] / 0.100
     u = u + 0.5 * (np.floor(v) % 2)
     i, j = np.floor(u), np.floor(v)
@@ -89,7 +89,7 @@ def hood(m):
         r = 0.155 + 0.055 * np.sin(np.pi * np.minimum(v * 1.3, 1)) - 0.10 * v
         rag = 0.10 * np.abs(np.sin(a * 2.5)) * smooth((v - 0.7) / 0.3)
         return np.stack([-0.04 - 0.06 * v + np.cos(a) * (r + 0.014 * np.sin(a * 7) * v), np.sin(a) * (r + 0.014 * np.sin(a * 7) * v), MID[2] - 0.13 - 0.58 * v + rag], -1)
-    rob = sheet(robe, (12, 7), (100, 70), 0.016, lambda c: lay(cloth("#3b3546")(c), gold()(c), (np.abs(c.q[:, 1] - 0.10) < 0.016).astype(np.float32)))
+    rob = sheet(robe, (12, 7), (100, 70), 0.016, lambda c: lay(cloth("#1b2a22")(c), gold()(c), (np.abs(c.q[:, 1] - 0.10) < 0.016).astype(np.float32)))
     t = lambda q: np.clip((MID[2] - 0.17 - q[:, 2]) / 0.50, 0, 1)
     rob.on(lambda q: {"robe0": 1 - smooth((t(q) - 0.30) / 0.4), "robe1": smooth((t(q) - 0.30) / 0.4)})
     ends, chain = streamers(m, MID + (-0.26, 0, 0.05), [(0.66, 0.085, 0.35), (0.54, -0.085, -0.35)], wide=0.125, up="hood")
