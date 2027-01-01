@@ -57,22 +57,6 @@
    }
   }
  },
- "glass_bud": {
-  "faction": "plants",
-  "height": 2.54,
-  "wide": 2.0,
-  "tris": 1530,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "halo_shrine": {
   "faction": "plants",
   "height": 1.77,
@@ -105,22 +89,6 @@
    },
    "death": {
     "seconds": 0.6,
-    "loop": false
-   }
-  }
- },
- "lattice": {
-  "faction": "plants",
-  "height": 2.59,
-  "wide": 3.0,
-  "tris": 1998,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
     "loop": false
    }
   }
