@@ -769,3 +769,129 @@ func t_high_ground() -> void:
 	var h := tough(foe("slinger", 5.5, 0, false))
 	run(2)
 	ok(h.hp < h.hp_max, "who fires from above shows himself")
+
+
+# --- help, and stepping away ---
+
+func t_call_for_help() -> void:
+	var hit := still(mine("brute")) # cannot answer itself
+	hit.d["speed"] = 0.0
+	var helper := mine("archer", -4)
+	var ally := mine("archer", -4, 2, 1)
+	var far := mine("archer", -9.5)
+	var holds := mine("archer", -3, -2)
+	tell(holds, {"t": "hold"})
+	var man := mine("mechanic", -3, 3)
+	var bites_ground := mine("sapper", -3, 1)
+	var bat := tough(foe("storm_lotus", 9.9, 0, false)) # shoots from beyond their look
+	bat.orders = [{"t": "attack", "u": hit.id}]
+	run(4.5)
+	eq(helper.tgt, bat.id, "an idle friend goes for him")
+	eq(ally.tgt, bat.id, "the ally's too")
+	ok(far.pos.distance_to(MID + Vector2(-9.5, 0)) < 0.1, "not one out of earshot")
+	ok(holds.pos.distance_to(MID + Vector2(-3, -2)) < 0.1, "nor one that holds")
+	ok(man.pos.distance_to(MID + Vector2(-3, 3)) < 0.1, "nor a worker")
+	ok(bites_ground.tgt == 0 and bites_ground.pos.distance_to(MID + Vector2(-3, 1)) < 0.6, "nor who cannot hurt him")
+	w.gone(bat)
+	run(8)
+	ok(helper.pos.distance_to(MID + Vector2(-4, 0)) < 1.2, "and comes home (%.1f)" % helper.pos.distance_to(MID + Vector2(-4, 0)))
+
+
+func t_no_help_against_friends() -> void:
+	var hit := still(mine("hulk"))
+	var us := [mine("archer", -2, 2), mine("archer", -2, 3, 1)]
+	var bad := mine("archer", 4)
+	attack(bad, hit)
+	run(3)
+	ok(hit.hp < hit.hp_max and us.all(func(u: Unit) -> bool: return u.tgt == 0 and shot_at(u).is_empty()), "nobody joins in")
+	ok(hit.pos.distance_to(MID) < 0.1, "and the one who is hit stays")
+
+
+func t_no_help_too_far_from_home() -> void:
+	var hit := still(mine("hulk", 5))
+	hit.d["speed"] = 0.0
+	var helper := mine("archer")
+	var t := tough(foe("howitzer_set", 17.5, 0, false))
+	t.orders = [{"t": "attack", "u": hit.id}]
+	run(4)
+	ok(hit.hp < hit.hp_max and helper.pos.distance_to(MID) < 0.1, "a foe beyond the leash is let be")
+
+
+func t_steps_away() -> void:
+	var fly := tough(mine("blowfly"))
+	var idler := tough(mine("mechanic", 0, 8))
+	var digs := tough(mine("mechanic", 0, -8))
+	tell(digs, {"t": "hold"})
+	var t := foe("slinger", 4, 0)
+	for u: Unit in [fly, idler, digs]:
+		w.hurt(u, 1.0, t)
+	run(0.1)
+	eq(fly.orders[0].t if not fly.orders.is_empty() else "", "flee", "who has no weapon moves")
+	run(3)
+	ok(fly.pos.x < MID.x - 1.0 and fly.pos.distance_to(MID) < 4.5 and fly.orders.is_empty(), "a little, away from him")
+	ok(idler.pos.distance_to(MID + Vector2(0, 8)) > 1.5, "an idle worker too")
+	ok(digs.pos.distance_to(MID + Vector2(0, -8)) < 0.1, "not one with an order")
+	var at := fly.pos
+	w.hurt(fly, 1.0, mine("archer", 0, 3))
+	run(1)
+	ok(fly.pos.distance_to(at) < 0.1, "nor one hit by his own side")
+
+
+# --- turrets ---
+
+func t_turret_turns() -> void:
+	for k: String in ["howitzer", "thunderer", "rover", "buggy", "ironbark", "sun_reed"]:
+		var u := mine(k)
+		u.auto["lock_on"] = false
+		tell(u, {"t": "hold"})
+		run(0.5)
+		var t := tough(meek(foe("brute", -4.5, 0, false))) # right behind it
+		var body := u.face
+		var first := 0.0
+		for i in 60:
+			run(0.05)
+			if u.fire_tick > 0:
+				first = absf(angle_difference(w.aim_of(u), PI))
+				break
+		ok(u.fire_tick > 0 and first <= 0.21, k + " fires when its turret bears")
+		ok(absf(angle_difference(u.face, body)) < 0.01, k + " keeps its body as it stands")
+		eq(u.tgt, t.id, "")
+		w.gone(t)
+		run(1.5)
+		eq(w.aim_of(u), u.face, k + " looks forward again")
+		w.gone(u)
+	var a := mine("howitzer")
+	tell(a, {"t": "hold"})
+	run(0.5)
+	tough(meek(foe("brute", -4.5, 0, false)))
+	var took := 0
+	while a.fire_tick < 0 and took < 40:
+		run(0.05)
+		took += 1 if w.aim_of(a) != a.face else 0
+	ok(took >= 7 and took <= 12, "half a turn takes half a second (%d ticks)" % took)
+
+
+func t_turret_while_walking() -> void:
+	var c := mine("rover")
+	c.auto["lock_on"] = false
+	var t := tough(meek(foe("brute", 1, 4, false)))
+	tell(c, {"t": "move", "p": MID + Vector2(12, 0)})
+	run(1.5)
+	ok(c.moving and absf(c.face) < 0.3, "its body looks where it goes")
+	eq(shot_at(c), [t.id], "it shoots")
+	ok(absf(angle_difference(w.aim_of(c), (t.pos - c.pos).angle())) < 0.5, "its turret looks at whom it shoots")
+	var h := mine("howitzer", 0, -6)
+	tough(meek(foe("brute", 2, -9, false)))
+	tell(h, {"t": "move", "p": MID + Vector2(12, -6)})
+	run(2)
+	ok(shot_at(h).is_empty(), "a Howitzer does not shoot while it drives")
+
+
+func t_turret_of_a_tower() -> void:
+	var g := w.spawn("guard_tower", 0, MID)
+	var f := tough(meek(foe("ghoul", -4, 0, false)))
+	run(1.5)
+	ok(f.hp < f.hp_max and absf(angle_difference(w.aim_of(g), PI)) < 0.21, "turns to whom it shoots")
+	w.gone(f)
+	run(1)
+	ok(absf(angle_difference(w.aim_of(g), PI)) < 0.21, "and stays so")

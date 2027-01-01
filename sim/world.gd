@@ -180,6 +180,8 @@ func _think(u: Unit) -> void:
 		u.moving = false
 	else:
 		_act(u)
+	if u.aim_to != INF and u.tgt == 0 and u.channel.is_empty() and not u.buff("locking"):
+		swing(u, Vector2.INF)
 	u.last = tick
 	if u.dies != 0 and u.wake > u.dies:
 		u.wake = u.dies
@@ -207,7 +209,10 @@ func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
 				u.tgt = 0
 		elif tick >= u.wake:
 			_rest(u)
-			engage(u, 0.0)
+			if not engage(u, 0.0) and u.turret > 0.0 and u.aim_to != INF:
+				u.aim = aim_of(u) # it stays as it stood
+				u.face = u.aim
+				swing(u, Vector2.INF)
 	if not u.cargo.is_empty() and u.d.has("bunker"):
 		var goal: Unit = unit(u.orders[0].u) if not u.orders.is_empty() and u.orders[0].t == "attack" else null
 		if goal != null and not may_hit(u, goal):

@@ -14,6 +14,8 @@ const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var aims: RefCounted # the world, asked where turrets look
+var part_of := 0.0 # what part of a tick is shown, less one
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
@@ -45,6 +47,8 @@ func _init(g: Ground) -> void:
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
 	_dt = delta
+	aims = world
+	part_of = part - 1.0
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -169,7 +173,7 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
-	o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+	o.look_at = lerp_angle(o.look_at, -aims.aim_of(u, part_of), 1.0 - exp(-(40.0 if u.turret > 0.0 else 10.0) * delta))
 	if o.head != null:
 		o.head.angle = o.look_at
 	else:
@@ -187,20 +191,21 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 	return o.walks
 
 
-## Units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
+## while it stands.
 func _steer(o: Dictionary, u: RefCounted) -> void:
 	var dt := _dt
+	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
+	var hull: float = aim if u.turret > 0.0 and o.turret == null and not u.moving else -u.face
 	if not o.has("steered"):
 		o["steered"] = true
-		o.n.rotation.y = -u.face
-		o.look_at = -u.face
+		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp(-16.0 * dt))
 		return
-	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
-	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
-		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
-	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+	o.n.rotation.y = rotate_toward(o.n.rotation.y, hull, 3.6 * dt)
+	o.look_at = aim
+	o.turret.angle = angle_difference(o.n.rotation.y, aim)
 
 
 ## How high a unit stands, in metres.
@@ -252,7 +257,7 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.bones = b
 				o.tip = b.find_bone("tip")
 				o.tip2 = b.find_bone("tip2")
-			if fine and b.find_bone("turret") >= 0:
+			if b.find_bone("turret") >= 0:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)

@@ -285,6 +285,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.home = at
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
+	u.aim = u.face
+	u.aim_t = tick
 	_wear(u, kind)
 	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
@@ -378,6 +380,7 @@ func _facts(u: Unit) -> void:
 	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
 	u.mends = u.d.has("heal")
 	u.planted = u.d.has("rooted")
+	u.turret = deg_to_rad(u.d.get("turret", 0.0))
 	u.strafes = u.d.has("move_fire")
 	u.sight = u.d.sight
 	u.pen = 0.0
