@@ -81,10 +81,12 @@ func _init() -> void:
 				var c := {"t": "cast", "a": d[1]}
 				if d.size() > 2:
 					c["p"] = u.pos + Vector2(float(d[2].get_slice(",", 0)), float(d[2].get_slice(",", 1)))
+				elif Defs.ABILITIES[d[1]].get("aim", "") == "ally" and mine.size() > 1: # the second of `who`
+					c["u"] = mine[1].id
 				elif not foes.is_empty():
 					c["u"] = foes[0].id
 					c["p"] = foes[0].pos
-				var why: String = w.command(0, {"c": "order", "units": ids.call(mine), "o": c})
+				var why: String = w.command(0, {"c": "order", "units": [u.id] if c.has("u") else ids.call(mine), "o": c})
 				print("do ", d, " ", why)
 		if a.kill != "" and f == int(float(a.kill.get_slice(":", 0)) * 20.0):
 			for u: RefCounted in mine:
