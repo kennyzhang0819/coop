@@ -65,7 +65,7 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Menu: commander, mission, difficulty
 - [x] Larger maps, 240x240: plans, and to be walked in the simple art ([layouts.md](layouts.md))
 - [x] Night Freight on the large foundry, balanced by script for the new start
-- [ ] The larger maps painted
+- [x] The larger maps painted
 
 ### The night of 1 January 2027, the owner's list
 
@@ -73,19 +73,22 @@ Milestone: Night Freight won and lost, start to finish.
 
 - [x] The three commanders anew, with nodes to lay and experience ([commanders.md](commanders.md)); the page for them is the HUD's
 - [x] Their portraits; pictures of the missions and the sandbox
-- [ ] The prepare screen (claude/hud-ideas)
+- [x] The prepare screen
 - [x] The Long Night on the large moor, The Old Bell on the large mesa ([missions.md](missions.md)); to be played by hand
-- [ ] Beasts without creep
-- [ ] Minimap: fog, waves on their way, bosses and goals
-- [ ] Glass as the HUD's ground
+- [x] Beasts without creep
+- [x] Minimap: fog, waves on their way, bosses and goals
+- [x] Glass as the HUD's ground
+- [x] The five bosses with bodies, blows and deaths of their own, and their bar of health
+- [ ] The small maps out, the large ones take their names
+- [ ] To be measured on the owner's Mac: the large maps and the living commander
 
 ### Before any further mission (the owner, 1 January 2027)
 
 "the maps still feel too small ... make the map scale/art changes before coding more missions."
 
-- [ ] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
-- [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
-- [ ] Night Freight fitted to the larger foundry
+- [x] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
+- [x] Ground of real stones and grass, sharp at the nearest zoom; props in groups
+- [x] Night Freight fitted to the larger foundry
 - [x] Single player for now: the second commander is a switch, off by default; no map keeps a place for him
 - [x] Two proper expansions a map
 - [x] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
