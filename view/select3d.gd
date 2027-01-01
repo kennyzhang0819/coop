@@ -81,8 +81,6 @@ func _worth(kind: String) -> float:
 	var d: Dictionary = play.world.Defs.UNITS[kind]
 	if d.has("structure"):
 		return -100.0 + (40.0 if not d.makes.is_empty() else 0.0) + (10.0 if d.get("hall", false) else 0.0) + d.ups.size()
-	if d.has("worker"):
-		return -10.0
 	var base: Dictionary = play.world.Defs.UNITS[d.get("base", kind)]
 	return (1000.0 if d.has("hero") else 0.0) + (400.0 if d.has("energy") else 0.0) + base.cost[0] * 0.1 + base.cost[1] * 0.4 + base.abilities.size() * 5.0 + (0.01 if d.has("base") else 0.0)
 
@@ -213,7 +211,7 @@ func box(r: Rect2) -> Array:
 	var men: Array = []
 	var houses: Array = []
 	for u: RefCounted in play.world.units:
-		if u.owner != 0 or u.hp <= 0.0 or not shown(u) or play.board.cam.is_position_behind(foot(u)):
+		if u.owner != 0 or u.hp <= 0.0 or u.d.has("ghost") or not shown(u) or play.board.cam.is_position_behind(foot(u)):
 			continue
 		if u.structure:
 			var hull := hull(u)
@@ -239,12 +237,13 @@ func alike(u: RefCounted) -> Array:
 
 func army() -> Array:
 	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("worker") and not u.d.has("ghost") and u.d.gives == 0 and not u.kind in ["autogun", "nurse"]))
+		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.kind in ["autogun", "nurse", "blowfly"]))
 
 
-func idle() -> Array:
-	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and u.d.has("worker") and u.orders.is_empty() and u.inside == 0 and u.hp > 0.0))
+## The houses that make units, the hall last.
+func makers() -> Array:
+	var all: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and u.built >= 1.0 and not u.d.makes.is_empty())
+	return ids_of(all.filter(func(u: RefCounted) -> bool: return not u.d.get("hall", false) or u.d.has("larva")))
 
 
 func warpers() -> Array:

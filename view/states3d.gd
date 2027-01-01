@@ -51,8 +51,6 @@ func show_all(part: float, delta: float) -> void:
 			_load(u, at)
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
-		if u.structure and u.built >= 1.0 and not u.powered:
-			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7), 0.5, Looks.tone("cyan"))
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
 			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45), 0.28, Looks.tone("red"))
 
@@ -74,7 +72,7 @@ func _sort_out(w: RefCounted) -> void:
 			continue
 		if u.larvae > 0 and u.d.has("larva") and u.pos.distance_squared_to(middle) < far:
 			dens.append(u)
-		if u.buffs.is_empty() and u.carry == 0 and u.powered and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
+		if u.buffs.is_empty() and u.carry == 0 and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue
 		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
 			_busy.append(u)
@@ -184,7 +182,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost"):
+	elif u.d.has("ghost") and not u.worker:
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"
@@ -244,7 +242,7 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		var wide: float = (u.r * 1.25 + 0.2) * (0.4 + 0.6 * k)
 		fx.skin_now(2, at + Vector3(0, tall * 0.4 * k + 0.2, 0), Vector3(wide, (tall * 0.7 + 0.2) * (0.4 + 0.6 * k), wide), Looks.tone("cyan"))
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
-		return Vector3.ONE * lerpf(0.15, 1.0, k)
+		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
 	if fx.brood.egg(u, at, big * 1.15, left):
 		return Vector3.ONE * 0.01

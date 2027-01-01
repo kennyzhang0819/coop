@@ -276,12 +276,7 @@ func _bite(them: Array, foe: Unit) -> void:
 
 func _workers(_n: int) -> void:
 	w = World.new()
-	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3})
-	for i in 2:
-		var hall: Unit = w.nearest_hall(Vector2(w.map.starts[i][0], w.map.starts[i][1]), i)
-		for j in 10:
-			var u := w.spawn(w.players[i].c.worker, i, w.near_free(hall.pos + Vector2.from_angle(j * 0.6) * (hall.r + 1.5)))
-			u.orders = [{"t": "gather", "u": w.nearest_ore(u.pos, i).id, "s": 0}]
+	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	who = w.units.filter(func(u: Unit) -> bool: return u.d.has("worker"))
 	till = 30.0
 	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined + w.players[1].mined
@@ -388,7 +383,7 @@ func _free(_n: int) -> void:
 
 func _map(m: String, n: int) -> void:
 	w = World.new()
-	w.begin({"mission": m, "commanders": ["marshal", "gardener"], "seed": 3})
+	w.begin({"mission": m, "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	w.step()
 	send(crowd(MIX, n, MAPS[m][0], ceili(sqrt(n)), 1.3), w.near_free(MAPS[m][1]))
 	limit = 110.0

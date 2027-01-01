@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
-## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60]:<out.png> ...
-## Scenes: idle one small army house queue worker alike foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
+## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
+## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -12,7 +12,6 @@ var play: Node
 var world: RefCounted
 var ours: Array = []
 var hall := 0
-var man := 0
 var keep := ""
 var back := TextureRect.new()
 var crowd: Array = []
@@ -82,7 +81,19 @@ func _init() -> void:
 			play.hud.stale()
 			play.hud.update(0.0)
 			await process_frame
+		var arrow := TextureRect.new()
+		if q.has("foe_aimed") or q.has("friend_aimed") or q.has("ground_aimed"): # an attack in hand, with the pointer over one of them
+			play.orders.take_aim({"t": "amove"})
+			var of := "brute" if q.has("foe_aimed") else "howitzer"
+			var b: Vector3 = play.select.body(world.units.filter(func(u: RefCounted) -> bool: return u.kind == of and play.select.in_sight(u))[0])
+			play.orders.mouse = Vector2(b.x, b.y) if not q.has("ground_aimed") else Vector2(root.size) * Vector2(0.5, 0.66)
+			play.pointer.update(play.orders.target(play.orders.mouse))
+			arrow.texture = play.pointer.picture(play.pointer.shape, roundi(play.hud.scale_of * 34))
+			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
+			play.hud.over.add_child(arrow)
+			print("  pointer: ", play.pointer.shape)
 		await _shoot(a.get_slice(":", 1))
+		arrow.queue_free()
 		print("%-22s %s" % [a.get_slice(":", 0), _covered()])
 	quit()
 
@@ -157,8 +168,6 @@ func _fight() -> void:
 	var friends := _put("thornblade", 4, MID + Vector2(0, 2.5), 1)
 	var foes := _put("brute", 4, MID + Vector2(9, -3), 2) + _put("shambler", 14, MID + Vector2(7, -5), 2, 7) + _put("slinger", 4, MID + Vector2(12, -3), 2)
 	world.spawn("gun_locker", 0, MID + Vector2(-44, -14))
-	for i in 8:
-		world.spawn("cellar", 0, Vector2(18 + i % 4 * 3, 44 + i / 4 * 3))
 	world.players[0].ore = 1900.0
 	world.players[0].gas = 800.0
 	for i in 20:
@@ -189,9 +198,6 @@ func _fight() -> void:
 	board.units.show_all(world, 1.0, true, 0.05)
 	# a game that has been going for a while
 	world.players[0].power_at = {"p_gunships": 0, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
-	for id: int in world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker")).map(func(u: RefCounted) -> int: return u.id).slice(0, 2):
-		world.command(0, {"c": "order", "units": [id], "o": {"t": "stop"}})
-		man = id
 	world.tick += 20 * 760
 	for k: String in world.players[0].power_at:
 		if world.players[0].power_at[k] > 0:
@@ -238,6 +244,15 @@ func _select(scene: String) -> void:
 			world.state = "lost"
 		"alike": # one kind only
 			play.select.put(ours.filter(func(id: int) -> bool: return world.unit(id).kind == "archer"))
+		"spread": # one by one over path, grass and the dark moss under the trees, with a way to go
+			for i in ours.size():
+				var u: RefCounted = world.unit(ours[i])
+				u.pos = MID + Vector2(-16 + i % 8 * 3.4, 2.5 + i / 8 * 2.6)
+				u.was = u.pos
+			play.select.put(ours)
+			for p: Vector2 in [Vector2(-6, 11), Vector2(4, 9)]:
+				world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "move", "p": MID + p}, "q": true})
+			world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "amove", "p": MID + Vector2(12, 7)}, "q": true})
 		"foe":
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
 		"ore":
@@ -249,6 +264,5 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"worker":
-			play.select.put([man])
-			play.card.page = "basic"
+		"build":
+			play.orders.build_page()

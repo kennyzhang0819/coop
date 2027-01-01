@@ -18,7 +18,7 @@ func field(first := "marshal", second := "gardener", difficulty := "hard") -> vo
 	for y in 64:
 		rows.append("1".repeat(64))
 	w = World.new()
-	w.begin({"map": {"size": [64, 64], "rows": rows, "ore": [], "vents": [], "starts": [], "bare": true}, "commanders": [first, second], "difficulty": difficulty, "seed": 3, "mission": ""})
+	w.begin({"map": {"size": [64, 64], "rows": rows, "ore": [], "vents": [], "starts": [], "bare": true}, "commanders": [first, second], "difficulty": difficulty, "seed": 3, "mission": "", "ore": 150, "oil": 0})
 	w.zones.append({"k": "eye", "pos": MID, "r": 0.0, "until": 1 << 40, "from": 0, "team": 0, "owner": 0, "src": 0, "sight": 46.0})
 	for p: RefCounted in w.players:
 		p.hero_back = 1 << 40
@@ -87,8 +87,6 @@ func give(up: String, owner := 0, level := 1) -> void:
 func rich(owner := 0) -> void:
 	w.players[owner].ore = 5000.0
 	w.players[owner].gas = 5000.0
-	for i in 12:
-		w.spawn("cellar", owner, Vector2(5 + i * 2, 61))
 	w.recount()
 
 

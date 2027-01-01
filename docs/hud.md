@@ -10,8 +10,9 @@ Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures:
 
 | | |
 | --- | --- |
-| always | map, clock, ore, oil, supply, the powers, the menu |
-| only while there are any | idle workers, the army, ready bowers, control groups (over the map); news above them |
+| always | map, clock, ore, oil, the army and its cap, the powers, the menu |
+| over the land | over a house what it makes, with a gold edge while it goes on, and what it waits for; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
+| only while there are any | the build button, the houses that make units, the army, ready bowers, control groups (over the map); news above them |
 | a unit or a house | portrait, life, weapon, armour, speed; the queue (ten, then +n), passengers; its commands |
 | up to 12 units | each by himself, with his life |
 | more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
@@ -35,6 +36,16 @@ Input never waits for it. It can be switched off in the settings.
 ## Settings
 
 Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
+
+## Marks on the ground
+
+`view/marks3d.gd`. Quiet on purpose: they say who and where, and never outshine the fight. Green ours, sand the ally's, red the foe's.
+
+- **Selected**: a thin ring on the ground under the bodies, a little over half clear, softer on its far side. Where rings meet only the outline of them all is drawn: `select_in.gdshader` marks the inside in the stencil buffer, `select.gdshader` draws where it has not. The kind that is commanded is a little clearer.
+- **Under the pointer**: the same ring, fainter. **Just pointed at**: bright, and gone in 0.4 s, as the answer to an order is.
+- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
+
+[Before and now](images/hud/rings.jpg)
 
 ## The pointer
 

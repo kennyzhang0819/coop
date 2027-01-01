@@ -147,7 +147,7 @@ func _draw_dots() -> void:
 		for o: RefCounted in w.units:
 			var res: bool = o.d.has("resource")
 			var mine: int = 0 if res else (2 if sel.has.has(o.id) else 1)
-			if mine != turn or o.hp <= 0.0 or not sel.shown(o):
+			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))
 			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else DOTS[mini(o.owner, 3)])
@@ -157,6 +157,13 @@ func _draw_dots() -> void:
 			if not res:
 				_dots.draw_rect(r.grow(1.0), Color(Brush.INK, 0.8))
 			_dots.draw_rect(r, col)
+	for c: Dictionary in w.camps: # where there is something to farm, full while the guards are in
+		var n := PackedVector2Array()
+		for d: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
+			n.append(at(c.at) + d * hud.px(2.2 + c.d.level * 0.9))
+		if c.state != 3:
+			_dots.draw_colored_polygon(n.slice(0, 4), Color("ffcf5a"))
+		_dots.draw_polyline(n, Color(Brush.INK, 0.9) if c.state != 3 else Color("ffcf5a", 0.7), maxf(1.0, hud.u))
 	var a: Dictionary = hud.play.orders.aim
 	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Brush.GOOD, hud.u)
