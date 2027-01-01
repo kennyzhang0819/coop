@@ -7,7 +7,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 The Blight moves its stock by night over our rails. On the foundry, alone: the second base is free land with ore and vents.
 
 - **Stop the trains.** Eight of them, the first at 2:45, then one every two minutes, on the upper or the lower track, announced 30 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
-- **Let too many through and it is lost**: the fourth on Casual, the third on Normal, the second on Hard and Brutal. So it is when the last hall falls.
+- **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
 - **Won** when the last train is down.
 - **Bonus**: two night mails at 7:45 and 12:00, twice as fast and hardly guarded. 300 ore and 200 oil each.
 - A train pays 150 ore and 100 oil. A car broken before its engine pays 40 and 25; what is still coupled when the engine falls burns with it.
@@ -26,10 +26,10 @@ Numbers: `data/missions/freight.json`, times in seconds.
 | --- | --- | --- | --- |
 | Normal | 3 of 3 | 3 of 3 | 3 of 3, one train missed |
 | Hard | 1 of 3 | 3 of 3 | 2 of 3 |
-| Casual | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
-| Brutal | 0 of 3 | 0 of 3 | 0 of 3 |
+| Easy | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
+| Cruel | 0 of 3 | 0 of 3 | 0 of 3 |
 
-- **Needed**: a player who never goes for a train has lost at 9:45 on Normal, whoever does nothing at all earlier still.
+- **Needed**: a player who never goes for a train has lost at 9:45 on Normal. Who does nothing at all: after 11:45, 7:39, 5:52 and 4:35 from Easy to Cruel. A won game takes 15 to 18 minutes.
 - **Quiet**: at most 48 s in which nobody is hit, on Normal and Hard, with the camps. Who leaves the camps alone waits 80 to 135 s for the first fight, and up to 57 s later on.
 - **Overrun**: on Normal the base loses 1 to 5 houses and never the hall. On Hard the hall fell in one game of nine.
 - **The escort is a fight of its own**: nearly always all of it falls before the engine does.

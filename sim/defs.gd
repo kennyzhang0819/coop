@@ -4,10 +4,10 @@ extends RefCounted
 const TICK := 20
 const DT := 1.0 / TICK
 const DIFF := { # what a difficulty changes on the enemy's side
-	"casual": {"name": "Casual", "budget": 0.35, "hp": 0.8, "dmg": 0.6, "tier": 0.6, "camp": 0.4},
+	"casual": {"name": "Easy", "budget": 0.35, "hp": 0.8, "dmg": 0.6, "tier": 0.6, "camp": 0.4},
 	"normal": {"name": "Normal", "budget": 0.6, "hp": 1.0, "dmg": 0.85, "tier": 0.8, "camp": 0.65},
 	"hard": {"name": "Hard", "budget": 0.95, "hp": 1.0, "dmg": 1.0, "tier": 1.0, "camp": 0.9},
-	"brutal": {"name": "Brutal", "budget": 1.5, "hp": 1.0, "dmg": 1.1, "tier": 1.25, "camp": 1.3},
+	"brutal": {"name": "Cruel", "budget": 1.5, "hp": 1.0, "dmg": 1.1, "tier": 1.25, "camp": 1.3},
 }
 const MUTATORS := {
 	"none": {"name": "None", "text": "The mission as it is."},
