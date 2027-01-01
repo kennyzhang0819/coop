@@ -166,10 +166,22 @@ static func cast_transfuse(s: S, u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t == null:
 		return
-	var a: Vector3 = s.fx.tip_of(u)
 	var b: Vector3 = s.fx.body_of(t)
-	for i in 3:
-		s.lob(S.LEAF, a, b + s.fx.spread(t.r * 0.4, 0.2), 0.7 + 0.35 * i, 0.15 - 0.03 * i, 0.18, 0.22, 0.05 * i)
+	var ends: Array = [s.fx.spread(t.r * 0.4, 0.2), s.fx.spread(t.r * 0.4, 0.2), s.fx.spread(t.r * 0.4, 0.2)]
+	s.fx.during(0.08, 0.6, func(age: float, _delta: float) -> void: # she still turns to him: from her mouth as it is now
+		var a: Vector3 = s.fx.tip_of(u)
+		var to: Vector3 = s.fx.body_of(t)
+		for i in 3:
+			var head := clampf((age - 0.04 * i) / 0.16, 0.0, 1.0)
+			var tail := clampf((age - 0.34 - 0.04 * i) / 0.18, 0.0, 1.0)
+			var was := Vector3.INF
+			for j in 9:
+				var k := lerpf(tail, head, j / 8.0)
+				var p := a.lerp(to + ends[i], k) + Vector3(0, 4.0 * k * (1.0 - k) * (0.5 + 0.3 * i), 0)
+				if j > 0 and head > tail:
+					var wide := 0.16 - 0.03 * i
+					s.stroke_now(S.LEAF, was, p, wide * (0.25 + 0.75 * sin(PI * (j - 1) / 8.0)), wide * (0.25 + 0.75 * sin(PI * j / 8.0)), 3, 0.2, Color.WHITE, 0.3 + 0.2 * i)
+				was = p)
 	s.film(S.SPLASH, S.LEAF, b, 0.5, 0.9 + t.r * 0.3, 0.45, 0.17)
 	s.lay(S.PETALS, S.LEAF, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r * 0.5, t.r + 0.9, 0.8, 9.0, 0.17, 0.0, Color.WHITE, 0.0, t.air)
 	_well(s, t, 8)

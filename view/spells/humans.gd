@@ -255,7 +255,8 @@ static func state_locking(s: S, u: RefCounted, _at: Vector3, _tick: float, _delt
 	if t == null:
 		return
 	var b: Vector3 = s.fx.body_of(t) + s.fx.cam.basis.z * (t.r + 0.3)
-	s.stroke_now(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
+	if s.fx.world.tick - u.fire_tick > 20: # then his tracers show it
+		s.stroke_now(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
 	var far: float = t.r * 0.8 + 0.45 + 0.05 * sin(s.fx.now * 8.0)
 	for i in 4:
 		var w: float = PI / 4.0 + i * PI / 2.0
