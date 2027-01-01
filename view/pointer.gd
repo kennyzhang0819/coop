@@ -21,8 +21,8 @@ func update(u: RefCounted) -> void:
 	var a: Dictionary = play.orders.aim
 	var foe: bool = u != null and play.select.foe(u)
 	if not a.is_empty() and not play.hud.solid(play.orders.mouse):
-		want = "none" if a.t == "build" else ("aim_red" if a.t == "amove" or foe else "aim_green")
-		if a.t == "amove" and u != null:
+		want = "none" if a.t == "build" else ("aim_red" if a.t == "amove" and play.orders.fights() or foe and a.t != "amove" else "aim_green")
+		if a.t == "amove" and u != null and play.orders.fights():
 			want = "aim_hit" if play.orders.can_attack(u) else "aim_dim"
 		if a.t == "cast" and u != null:
 			var us: Array = play.orders.casters()

@@ -111,7 +111,7 @@ func _try(size: String) -> void:
 	for who: Array in [[us[0]], us.slice(0, 5), few, us.slice(0, 13), us, us + crowd, [us[13]], us.slice(12, 18), [man], us.slice(18, 24)]:
 		play.select.put(who)
 		await _frames()
-		for id: String in ["move", "stop", "hold", "patrol", "amove"]:
+		for id: String in ["stop", "hold", "amove"]:
 			var p := _spot(id)
 			if p.x > 0.0 and at.get(id, p) != p:
 				moved.append("%s with %d" % [id, who.size()])
@@ -119,7 +119,7 @@ func _try(size: String) -> void:
 				at[id] = p
 		if not _tidy():
 			moved.append("untidy with %d" % who.size())
-	ok(at.size() == 5 and moved.is_empty(), "Move, Stop, Hold, Patrol and Attack never move %s" % ", ".join(moved))
+	ok(at.size() == 3 and moved.is_empty(), "Attack, Stop and Hold never move %s" % ", ".join(moved))
 	# long queues, many commands
 	var den: RefCounted = world.spawn("great_den", 0, world.near_free(home + Vector2(20, 12)))
 	den.larvae = 15
@@ -145,7 +145,12 @@ func _try(size: String) -> void:
 	ok(map.size.x == map.size.y and map.has_point(play.hud.minimap.at(Vector2.ZERO)) and map.grow(1).has_point(play.hud.minimap.at(Vector2(world.size))), "the minimap is a square, and all the land in it")
 	ok(play.hud.minimap.place(map.position + Vector2(map.size.x / 2, 1)).y == 0.0, "a press on the black goes to the nearest edge")
 	var grid: Rect2 = play.hud.card_box
-	ok(play.hud.card.spots.all(func(s: Dictionary) -> bool: return grid.encloses(s.r)) and grid.position.x > play.hud.view.x * 0.7 and play.hud.solid(grid.get_center()), "the grid lies in its corner, and its empty cells are not the land's")
+	var cells: Array = play.hud.card.spots
+	ok(cells.all(func(s: Dictionary) -> bool: return grid.encloses(s.r)) and grid.position.x > play.hud.view.x * 0.7 and cells.size() <= 12, "the grid lies in its corner")
+	ok(not cells.any(func(s: Dictionary) -> bool: return s.r.has_point(grid.end - Vector2(20, 20))) and not play.hud.solid(grid.end - Vector2(20, 20)), "where it holds nothing, the land is the land's")
+	var group := _spot("group1")
+	ok(absf(group.x - play.hud.view.x / 2) < play.hud.view.x * 0.25 and group.y < play.hud.walls[play.hud.panel][1].position.y, "the groups stand over the stroke")
+	ok(_spot("menu").x > _spot("stock_army").x, "the menu is the outermost at the upper right")
 	play.select.put([])
 	await _frames()
 	OS.delay_msec(300)

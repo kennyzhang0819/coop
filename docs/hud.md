@@ -10,20 +10,23 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 
 | | |
 | --- | --- |
-| always | map, clock, ore, oil, the army and its cap, the powers, the menu |
+| always | map, clock, ore, oil, the army and its cap, the powers, the menu (upper right, outermost) |
+| in a mission | its goals and clocks at the upper left: floating letters with a dark rim, nothing behind them. The main ones first, the bonus smaller below, each with its progress or its time; done ones ticked and dim. `view/hud/goals.gd` |
 | over the land | over a house what it makes; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
-| only while there are any | the build button, the houses that make units, the army, idle workers, ready bowers, control groups (over the map); news above them |
+| over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
+| over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
 | up to 36 | each by himself, with his life |
-| more | their kinds, how many and how well |
+| more | their kinds and how well they are. No numbers of how many |
 
 ## The grid
 
-Five by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells.
+Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells. Little of it (the owner: "do less"): a cell with nothing in it is not there, and the land behind it is the land's.
 
-- **A command has one cell.** First row: Move, Stop, Hold, Patrol, Attack. Third row, then the second: abilities. Houses: units from the upper left, upgrades from the next row; one that is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
-- Empty cells stay as a breath of ink. A press on them is not one on the land.
-- In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, how many, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
+- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; what is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
+- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then its own things (scan; the nurse, larvae and the next hive; the Canopy Ark). Beasts and plants have more houses than cells: the late ones lie behind More.
+- **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot. The Shepherd's Fly Speed lies behind More.
+- In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
 
 ## The stroke tells

@@ -248,7 +248,6 @@ func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
 	var k: float = clampf(u.built, 0.0, 1.0)
 	var y: float = fx.ground.height_at(u.pos)
 	var at := Vector3(u.pos.x, y, u.pos.y)
-	fx.mark_now(Looks.PLOT, at, u.r, Units.OWNERS[mini(u.owner, 3)].lerp(Color.WHITE, 0.2) * Color(1, 1, 1, 0.9 - 0.5 * k))
 	match fx.race_of(u):
 		"beasts", "blight": # swells out of the ground
 			var beat: float = 1.0 + 0.03 * sin(fx.now * 6.0)

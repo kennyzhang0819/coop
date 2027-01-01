@@ -46,16 +46,16 @@ Milestone: a test per ability. Side by side, one agent per faction.
 - [x] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units and two bases at 4 ms a tick ([speed.md](speed.md)): 4.7 from 35, and beside the drawing; to be measured on the MacBook
 
-## Gate: the owner verifies (opened for the first mission, 1 January 2027)
+## Gate: the owner verifies (opened for the first mission)
 
-The owner's words: "yes, start the first mission." That is stage 3 and nothing beyond it: no ally, no online play, no second mission until the owner says so. What is open below is still to be verified.
+The owner on 1 January 2027: "yes, start the first mission." **That opens stage 3 and Night Freight only: no ally AI, no online play, no second mission** until they say so. What they have still to play and judge:
 
 - [ ] The new economy, camps and quick start, a first version to play: [gameplay.md](gameplay.md)
 - [ ] Mechanics: controls, economy, every unit and ability, played by hand
 - [ ] Art: every unit and building that can be made is painted, and three maps (1 January 2027); the owner has yet to play them and say yes
 - [ ] Foundation: speed in a big battle (about 90 fps in the painted demo on the owner's M3 Pro, by eye), full screen, stability
 
-## Stage 3: The first mission, alone
+## Stage 3: The first mission, alone (now)
 
 Milestone: Night Freight won and lost, start to finish.
 

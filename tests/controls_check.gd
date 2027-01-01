@@ -290,7 +290,15 @@ func as_marshal() -> void:
 	await key(KEY_1)
 	await look(home + Vector2(5, 0))
 	await key(KEY_B)
-	ok(play.card.page == "basic" and sel.ids == [hall.id], "B opens the houses, whoever is selected")
+	ok(spot("archer_range").x > 0.0 and spot("vault").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
+	await key(KEY_ESCAPE)
+	ok(sel.ids.size() == 6, "Escape: back to who was selected")
+	await key(KEY_M)
+	ok(play.orders.aim.get("t", "") == "move" and spot("move").x < 0.0, "Move has a key and no cell")
+	await key(KEY_P)
+	ok(play.orders.aim.get("t", "") == "patrol", "Patrol too")
+	await key(KEY_ESCAPE)
+	await key(KEY_B)
 	await key(KEY_E)
 	ok(play.orders.aim.get("k", "") == "counting_house", "E takes a War College in hand")
 	move(on(home))
@@ -484,8 +492,36 @@ func as_marshal_army() -> void:
 	run(6)
 	ok(ship.cargo.is_empty(), "D and a click: all get out")
 
-	await key(KEY_E)
-	ok(not world.auto_of(ship).heal, "E switches its healing off")
+	ok(spot("load").x < 0.0, "Load has no cell: a right click does it")
+
+	# an attack walk with one among them who has no weapon, though he leads the card; and one of such alone
+	sel.put(sel.ids_of(us.slice(0, 3)) + [ship.id])
+	await frame()
+	ok(sel.kind() == "ambulance" and spot("amove").x > 0.0, "the Ambulance leads the card, and Attack is there for the others")
+	await key(KEY_A)
+	play.pointer.update(null)
+	ok(play.orders.aim.get("t", "") == "amove" and play.pointer.shape == "aim_red", "A aims, in red, as some can shoot")
+	await click(on(at + Vector2(-3, 2)))
+	ok(first(us[0]).get("t", "") == "amove" and first(ship).get("t", "") == "amove", "all go, the Archers and the Ambulance")
+	run(4)
+	ok(ship.pos.distance_to(at + Vector2(-3, 2)) < 4.0, "and it comes along")
+	sel.put([ship.id])
+	await key(KEY_A)
+	play.pointer.update(null)
+	ok(play.orders.aim.get("t", "") == "amove" and play.pointer.shape == "aim_green", "alone its attack walk is a walk, and green")
+	await click(on(at + Vector2(3, 2)))
+	ok(first(ship).get("t", "") == "amove" and play.marks.spots[-1].col == play.marks.GO, "and so is the mark on the land")
+
+	# a house that rises has its ring on the land, as every other
+	var rising: RefCounted = put("archer_range", 1, at + Vector2(-8, 6))[0]
+	rising.built = 0.1
+	sel.put([rising.id])
+	for i in 4:
+		await frame()
+	var body_y: float = board.units.by_id[rising.id].n.position.y if board.units.by_id.has(rising.id) else -9.0
+	ok(play.marks.ringed_at(rising).y >= board.ground.height_at(rising.pos) and body_y < board.ground.height_at(rising.pos), "a rising house is ringed on the land, though it is still under it")
+	rising.hp = 0.0
+	run(0.2)
 
 	# alarms
 	await look(home + Vector2(50, -40))

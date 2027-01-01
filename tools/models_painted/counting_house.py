@@ -24,6 +24,9 @@ def at_book(x, y, z):
     return B + V(x, y * math.cos(k) - z * math.sin(k), y * math.sin(k) + z * math.cos(k))
 
 
+JOINTS = (0.04, 0.14, 0.30, 0.55, 0.90, 1.22)   # where the curve of the pages bends
+
+
 def crown(x):
     """How high the leaves lie over the cover, by the distance from the spine."""
     return np.interp(np.abs(x), [0, 0.04, 0.14, 0.30, 0.55, 0.90, 1.22], [0.045, 0.08, 0.165, 0.215, 0.215, 0.165, 0.10])
@@ -128,23 +131,29 @@ def book(m):
         for g in (p.lo, p.hi):
             g.q = g.v.copy()
         out.append(tilted(p).on("book").set(name="pages", dens=1.6))
-    # the leaf that turns, of three bones
-    ends = (0.03, 0.42, 0.82)
-    for i, x in enumerate(ends):
-        m.bone(f"leaf{i}", tuple(at_book(x, 0, crown(x) + 0.014)), "book" if i == 0 else f"leaf{i - 1}")
+    # The leaf that turns is two sheets, back to back: `leaf` rests on the right-hand page and looks like it, `over` rests turned, on the
+    # left-hand page, and looks like that. So neither is seen at rest, and what comes down is the plan, not its own writing in a mirror.
+    # A bone for each straight piece of the page's curve (JOINTS), so that it lies as the pages lie on either side.
+    ends = np.array([0.04, 0.09, 0.14, 0.22, 0.30, 0.42, 0.55, 0.72, 0.90, 1.06, 1.20])
+    for side, name in ((1, "leaf"), (-1, "over")):
+        for i, x in enumerate(JOINTS[:-1]):
+            m.bone(f"{name}{i}", tuple(at_book(side * x, 0, crown(x) + 0.014)), "book" if i == 0 else f"{name}{i - 1}")
 
-    def fn(u, v):
-        x = 0.03 + 1.17 * (1 - u)
-        return np.stack([x, -0.775 + 1.55 * (1 - v), crown(x) + 0.014 + 0 * x], -1)
-    leaf = sheet(fn, (9, 3), (70, 60), 0.010, lambda c: written(c, True))
-    for g in (leaf.lo, leaf.hi):
-        g.q = g.v.copy()
+        def fn(u, v, side=side):
+            x = np.interp(1 - u if side > 0 else u, np.linspace(0, 1, len(ends)), ends)
+            return np.stack([side * x, -0.775 + 1.55 * (1 - v), crown(x) + 0.024 + 0 * x], -1)
 
-    def who(P):
-        x = P[:, 0]
-        a, b = smooth((x - 0.34) / 0.16), smooth((x - 0.74) / 0.16)
-        return {"leaf0": 1 - a, "leaf1": a * (1 - b), "leaf2": a * b}
-    out.append(tilted(leaf).on(who).set(name="leaf", ghost=True, dens=1.3, through=0.3))
+        def skin(c):
+            return lay(written(c), plain(c, PAGE, 0.9), (c.q[:, 2] < -0.5).astype(np.float32))
+        leaf = sheet(fn, (len(ends), 3), (71, 60), 0.008, skin)
+        for g in (leaf.lo, leaf.hi):
+            g.q = np.concatenate([g.v[:, :2], g.q[:, 2:3]], 1)
+
+        def who(P, side=side, name=name):
+            x = side * P[:, 0]
+            past = [np.ones(len(x))] + [smooth((x - j + 0.03) / 0.06) for j in JOINTS[1:-1]] + [np.zeros(len(x))]
+            return {f"{name}{i}": past[i] * (1 - past[i + 1]) for i in range(len(JOINTS) - 1)}
+        out.append(tilted(leaf).on(who).set(name=name, ghost=True, dens=1.6))
     # corners of brass; one is of oak
     for sx in (1, -1):
         for sy in (1, -1):
