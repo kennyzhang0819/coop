@@ -42,6 +42,8 @@ func _init() -> void:
 			if clips.has(a):
 				tried += 1
 				_cast(kind, a, clips[a])
+	_shooting("bulb", "ward", true)
+	_shooting("sporecaller", "storm", false)
 	ok(tried >= 2, "%d abilities have clips of their own" % tried)
 	board.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -116,3 +118,36 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 				w.units.erase(x)
 				w.by_id.erase(x.id)
 			board.units._drop(x.id)
+
+
+## Who casts in a fight: a beam goes on beside the whole clip, a shot of its own ends it.
+func _shooting(kind: String, a: String, whole: bool) -> void:
+	var u: RefCounted = w.spawn(kind, 0, MID)
+	var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
+	t.orders = [{"t": "hold"}]
+	t.hp = 99999.0
+	u.hp = 99999.0
+	u.energy = u.energy_max
+	_show()
+	w.command(0, {"c": "order", "units": [u.id], "o": {"t": "attack", "u": t.id}})
+	for i in 60:
+		_show()
+	_order(u, a, t)
+	w.command(0, {"c": "order", "units": [u.id], "o": {"t": "attack", "u": t.id}, "q": true})
+	for i in 10:
+		_show()
+	var o: Dictionary = board.units.by_id[u.id]
+	var casts: int = u.cast_tick
+	ok(o.get("layer") != null and o.layer.clip != null, "%s casts %s in a fight" % [kind, a])
+	o.layer.at = 0.6
+	for i in 60:
+		if u.fire_tick > casts:
+			break
+		_show()
+	_show()
+	ok(u.fire_tick > casts and (o.layer.at == 0.6) == whole, "%s: %s" % [kind, "the beam lets the clip run to its end" if whole else "his next shot ends it"])
+	for x: RefCounted in [u, t]:
+		w.gone(x)
+		w.units.erase(x)
+		w.by_id.erase(x.id)
+		board.units._drop(x.id)

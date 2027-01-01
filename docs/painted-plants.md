@@ -29,6 +29,8 @@ Each has colours of its own, taken from a real plant, and beside them wears its 
 | Pollen Mother | silver-white down, hop green | the ribbon round her hair |
 | Bulb Ward | garlic pearl with rosy streaks | the tuft on his crown |
 | Seed Gate | birch white with black marks, parchment keys | a band over each blade |
+| Watchpod | smoke-grey paper, white berries on coral stalks | the crown of leaves |
+| Canopy Ark | silvered driftwood, a wood of jade green with cream leaves | the two big side fins |
 
 ## Ironbark
 
@@ -128,10 +130,22 @@ A dandelion clock grown old and kind: her white hair is the whole ball of seeds 
 
 ![Near by, in the game, and how he shelters](images/units/bulb.jpg)
 
-A shy little monk of garlic: a robe of papery skins with rosy streaks from the neck to the ground, two lit eyes in a clove of a head, a clove of light between his hands; the tuft of leaves on his crown is the owner's. At a noise he draws his head in and looks out with one eye. `ward`: the robe flies up and stands over him like a parasol, the light in the middle of it; `wall_in`: hands into the ground to the wrists, and up with it; `mirage`: twice round on his heel with the skins flat out. All three play over his steps too (`upper`). Deaths: he kneels and the skins fall open one after the other; they fly, and a naked clove is left; dry paper burns in a breath. Weak: who casts while he shoots is cut short after a third of a second, as his beam never rests.
+A shy little monk of garlic: a robe of papery skins with rosy streaks from the neck to the ground, two lit eyes in a clove of a head, a clove of light between his hands; the tuft of leaves on his crown is the owner's. At a noise he draws his head in and looks out with one eye. `ward`: the robe flies up and stands over him like a parasol, the light in the middle of it; `wall_in`: hands into the ground to the wrists, and up with it; `mirage`: twice round on his heel with the skins flat out. All three play over his steps too (`upper`). Deaths: he kneels and the skins fall open one after the other; they fly, and a naked clove is left; dry paper burns in a breath. Weak: from behind he is a bulb with a tuft.
 
 ## Seed Gate
 
 ![Near by, in the game, and how it roots](images/units/seed_gate.jpg)
 
 A pod of white birch bark that flies under three maple keys, as they have always flown. The scars in birch bark look like eyes; one of them is awake, and it is its face. The owner's is a band over each blade. `load`: it opens below, draws in and shuts with a gulp; `unload`: the husks fly open; both play over its flight (`upper`). To root (`set`, 1.4 s, backwards to fly again) the keys brake, four roots strike down to the ground three cells below, and the husks open like a lantern round the light (`s_idle`). The roots are one bone each, curled up under the pod and drawn out nine times as long. Deaths, with a set of their own for the rooted form, whose roots let go first: it spins down as a key does and its husks fall open; it is blown apart; the keys burn like paper and it drops. It has no weapon, so its `attack` is never played. Weak: from above the husks hide most of the light when it is rooted.
+
+## Watchpod
+
+![Near by, in the game, and how it watches](images/units/watchpod.jpg)
+
+A paper lantern of a husk, smoke-grey with dark veins and moonlight in it, and under it seven berries of a real plant that people call doll's eyes: white, with a black pupil, each on a coral stalk. Each looks somewhere else, in jumps, as eyes move, and now and then all of them follow the same thing. The crown of leaves is the owner's. To watch (`set`, 0.7 s) the husk flies open round the light and the stalks reach out to all sides; then it turns slowly (`s_idle`). Deaths, with a set of their own for the open form: the lantern goes out and the eyes look down one after the other; eyes everywhere; it goes up like a burning paper lantern and only its wire comes down. Its owner sees it cloaked nearly always, and the pale husk and the eyes carry it then. Weak: cloaked, the coral of the stalks is nearly gone.
+
+## Canopy Ark
+
+![Near by, in the game, and how it calls](images/units/canopy_ark.jpg)
+
+An old whale of silvered driftwood that carries a wood on its back: five crowns in different greens, every fifth leaf cream, as on the handkerchief tree. Its flukes are leaves, and the two big side fins are the owner's. Six jade knots along its flanks light one after the other when it shoots. Each ability has its own act: for the canopy the whole wood spreads wide, for the slowing of time it makes one long stroke of the tail, and to call its own it sings, with its mouth opening three times. Deaths: it goes out and sinks to the ground with its wood; the wood flies off in crowns and the bare hull comes down flat; it burns to a black trunk. Weak: from above the wood hides the knots on the far side, and the slow stroke of the tail is a quiet sign beside the clock on the ground.
