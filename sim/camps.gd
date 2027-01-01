@@ -43,9 +43,9 @@ func _fill_camp(c: Dictionary) -> void:
 		u.hp_max *= strong
 		u.hp = u.hp_max
 		u.camp = true
-		u.face = PI / 2.0
 		c.ids.append(u.id)
 		c.posts[u.id] = u.pos
+		u.face = _outward(c, u.pos)
 	_temper(c, true)
 
 
@@ -114,8 +114,10 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 					continue
 				u.hp = minf(u.hp_max, u.hp + u.hp_max * 0.06)
 				var post: Vector2 = c.posts[u.id]
-				if u.pos.distance_to(post) > 1.2 and u.orders.is_empty() and tick - c.since < 20 * TICK:
+				if u.pos.distance_to(post) > 0.6 and u.orders.is_empty() and tick - c.since < 20 * TICK:
 					u.orders = [{"t": "move", "p": post}]
+				elif u.orders.is_empty() and not u.moving:
+					u.face = _outward(c, post)
 				there = there and u.orders.is_empty() and u.hp >= u.hp_max
 			if there:
 				c.state = ASLEEP
@@ -175,6 +177,7 @@ func _fight(c: Dictionary, us: Array[Unit]) -> void:
 func _send_home(c: Dictionary, us: Array[Unit]) -> void:
 	c.state = GOING_HOME
 	c.since = tick
+	_trade_posts(c, us)
 	for u in us:
 		stop_cast(u)
 		if not c.posts.has(u.id): # whoever was called goes back to where he came from
@@ -184,6 +187,33 @@ func _send_home(c: Dictionary, us: Array[Unit]) -> void:
 			u.orders = [{"t": "move", "p": c.posts[u.id]}]
 	_temper(c, true)
 	c.more.clear()
+
+
+## Two of a kind trade places if that is nearer for both together, or they would cross the camp and shove through the others.
+func _trade_posts(c: Dictionary, us: Array[Unit]) -> void:
+	var traded := true
+	var rounds := 0
+	while traded and rounds < 8:
+		traded = false
+		rounds += 1
+		for i in us.size():
+			for j in range(i + 1, us.size()):
+				var a := us[i]
+				var b := us[j]
+				if a.kind != b.kind or not c.posts.has(a.id) or not c.posts.has(b.id):
+					continue
+				var pa: Vector2 = c.posts[a.id]
+				var pb: Vector2 = c.posts[b.id]
+				if a.pos.distance_squared_to(pb) + b.pos.distance_squared_to(pa) < a.pos.distance_squared_to(pa) + b.pos.distance_squared_to(pb) - 0.1:
+					c.posts[a.id] = pb
+					c.posts[b.id] = pa
+					traded = true
+
+
+## Guards look away from the middle of their camp; who stands in it looks at us.
+func _outward(c: Dictionary, post: Vector2) -> float:
+	var off: Vector2 = post - c.at
+	return off.angle() if off.length() > 0.8 else PI / 2.0
 
 
 func _cleared(c: Dictionary) -> void:

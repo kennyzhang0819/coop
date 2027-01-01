@@ -52,6 +52,37 @@ func t_go_home() -> void:
 	eq(bull.hp, bull.hp_max, "and whole again")
 
 
+func t_go_home_smoothly() -> void:
+	# lured off to one side: they take whichever place of their kind is near, shove nobody, and look outward
+	for kind: String in ["bull", "hexer"]:
+		for d in 2:
+			field()
+			var c := w.add_camp(kind, MID)
+			run(0.5)
+			var way := Vector2.from_angle(d * 2.4 + 0.2)
+			var a := tough_one(mine("raider", way.x * 4, way.y * 4))
+			tell(a, {"t": "move", "p": MID + way * 12.0})
+			run(1.5)
+			tell(a, {"t": "move", "p": MID + way * 30.0})
+			for i in 300:
+				if c.state == Camps.GOING_HOME:
+					break
+				run(0.05)
+			var us: Array = w._of_camp(c)
+			var deep := 0.0
+			for i in 100:
+				run(0.05)
+				for u: Unit in us:
+					for o: Unit in us:
+						if o.id > u.id:
+							deep = maxf(deep, 1.0 - u.pos.distance_to(o.pos) / (u.r + o.r))
+			var name := "%s %d: " % [kind, d]
+			eq(c.state, Camps.ASLEEP, name + "asleep five seconds later")
+			ok(deep < 0.3, name + "nobody walks through another: %.2f" % deep)
+			ok(us.all(func(u: Unit) -> bool: return u.pos.distance_to(c.posts[u.id]) < 0.7 and not u.moving), name + "each stands at a place")
+			ok(us.all(func(u: Unit) -> bool: return c.posts[u.id].distance_to(MID) < 0.8 or Vector2.from_angle(u.face).dot((c.posts[u.id] - MID).normalized()) > 0.7), name + "and looks outward")
+
+
 ## Stands where it is put, whatever hits it.
 func post(u: Unit) -> Unit:
 	tough_one(still(u))

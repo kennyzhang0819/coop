@@ -5,6 +5,7 @@ extends Node
 ## itself, as whatever a node draws waits for the end of the frame.
 ## `over` while one is up gives that one: what is built on the way takes its share of the same bar.
 
+const Brush := preload("res://view/hud/brush.gd")
 const DARK := Color("0d0b10")
 const LIGHT := Color("e8dcc0")
 
@@ -41,6 +42,12 @@ static func over(node: Node, name: String, map: Dictionary, look: Dictionary) ->
 		RenderingServer.viewport_set_canvas_stacking(l._view, l._canvas, 120, 0)
 	l.say("", 0.0)
 	return l
+
+
+## A word from deep inside what is being built, if somebody is looking; the bar stays where it is.
+static func whisper(what: String) -> void:
+	if is_instance_valid(_up) and _up.is_inside_tree() and not _up.is_queued_for_deletion():
+		_up.say(what, 0.0)
 
 
 func say(what: String, part: float) -> void:
@@ -86,7 +93,6 @@ static func picture(map: Dictionary, look: Dictionary) -> Image:
 
 
 func _draw_on(to: RID, s: Vector2, what: String, part: float) -> void:
-	var font := ThemeDB.fallback_font
 	RenderingServer.canvas_item_clear(to)
 	RenderingServer.canvas_item_add_rect(to, Rect2(Vector2.ZERO, s), _tone.darkened(0.3))
 	var k := minf(s.x * 0.5 / _shape.get_width(), s.y * 0.6 / _shape.get_height())
@@ -94,8 +100,8 @@ func _draw_on(to: RID, s: Vector2, what: String, part: float) -> void:
 	box.position = Vector2((s.x - box.size.x) / 2.0, s.y * 0.12)
 	RenderingServer.canvas_item_add_texture_rect(to, box, _shape.get_rid())
 	var u := s.y / 900.0
-	font.draw_string(to, Vector2(0, s.y * 0.82), _name, HORIZONTAL_ALIGNMENT_CENTER, s.x, int(44 * u), LIGHT)
+	Brush.font(true).draw_string(to, Vector2(0, s.y * 0.82), _name, HORIZONTAL_ALIGNMENT_CENTER, s.x, int(44 * u), LIGHT)
 	var bar := Rect2(s.x * 0.35, s.y * 0.87, s.x * 0.3, 6 * u)
 	RenderingServer.canvas_item_add_rect(to, bar, Color(LIGHT, 0.15))
 	RenderingServer.canvas_item_add_rect(to, Rect2(bar.position, Vector2(bar.size.x * clampf(part, 0.0, 1.0), bar.size.y)), LIGHT)
-	font.draw_string(to, Vector2(0, s.y * 0.87 + 34 * u), what, HORIZONTAL_ALIGNMENT_CENTER, s.x, int(18 * u), Color(LIGHT, 0.6))
+	Brush.font(false).draw_string(to, Vector2(0, s.y * 0.87 + 34 * u), what, HORIZONTAL_ALIGNMENT_CENTER, s.x, int(21 * u), Color(LIGHT, 0.7))
