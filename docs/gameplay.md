@@ -56,12 +56,28 @@ Guards mind nobody until one hits them or comes within 4.5 cells, and ours do no
 | | Pays | Back after | What to do |
 | --- | --- | --- | --- |
 | **Moor Bull** and wolves, 4 on each map | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
-| **Bog Hexer**, slingers and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
+| **Bog Hexer**, imps and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
 The Brothers' vent gets a pump by itself, 120 oil a minute for both players, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
 
 Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camps.gd`. What floats over houses and camps: `view/signs.gd`.
+
+## Ideas, not built: the owner chooses
+
+**Guards of the desert**, in place of the Bull, the Hexer and the Brothers on the mesa; pay and strength stay the same:
+
+- **Dune Ram**: lowers his head and shows a long lane, then charges down it: step aside, and he hits the rock and stands dazed for 2 s. The circle again, but it asks for a sidestep, and for luring him.
+- **Bell Scorpion**: rings his tail for 4 s, and the sand gives up three small ones; a hard blow breaks it off. The Hexer's rule in a desert body.
+- **Sand Lanterns**: two giants joined by a thread of light that burns who stands in it, and that shields them while they are near each other. Pull them apart, and do not stand between.
+
+**What ore could be worth once the army is full**, without more macro:
+
+- **Veterans**: a full army is not the end: ore raises the units one has, a star each, more life and damage. One button on the army; a star dies with its unit, so it pays to save it.
+- **Hired guards**: ore pays a cleared camp's guards to fight for you for a while, over the cap. Clear it, pay, and a Bull leads your next attack.
+- **Calls for ore**: the commander's powers can be used again before their time, for ore, dearer each time. What is left over becomes one big moment in a fight.
+
+Of these Hired guards fits best: it turns farming into more fighting, and asks for no attention at the base. Its catch: they come over the cap, so a battle grows a little beyond it.
 
 ## Gone, and why
 
