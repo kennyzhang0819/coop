@@ -23,6 +23,7 @@ var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has i
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var casts := {} # who cast what last, set by fx3d.gd
+var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
 var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
@@ -416,11 +417,13 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 			p.play("align", 0.1)
 			o["mood"] = "a_"
 		return true
-	if u.d.has("heal") and tick - u.cast_tick < 6:
-		return _loop(p, "heal")
 	var spell := _spell(u)
 	if p.has_animation(spell) and spell != "cast":
-		return _cast(o, u, tick, spell)
+		if _cast(o, u, tick, spell):
+			return true
+		return heals(u, tick) and _loop(p, "heal")
+	if heals(u, tick):
+		return _loop(p, "heal")
 	if p.has_animation("cast"):
 		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
@@ -443,6 +446,10 @@ func _spell(u: RefCounted) -> String:
 	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
 
 
+func heals(u: RefCounted, tick: int) -> bool:
+	return u.d.has("heal") and tick - u.cast_tick < 6 and u.cast_tick > int(cast_at.get(u.id, -1))
+
+
 ## An ability with a clip of its own. Who waits for it (channel) plays it so that `hit` falls as the wait ends, or round and round
 ## if it is a loop. Who casts at once plays it whole while he stands, and over his steps and shots if it has `upper`.
 func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
@@ -456,11 +463,12 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 			p.speed_scale = 1.0
 			p.play(clip, 0.12, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
 		return true
-	if u.cast_tick <= 0 or tick - u.cast_tick >= float(facts.seconds) * 20.0:
+	var since: int = cast_at.get(u.id, u.cast_tick) if u.d.has("heal") else u.cast_tick
+	if since <= 0 or tick - since >= float(facts.seconds) * 20.0:
 		return false
-	var busy: bool = u.moving or u.fire_tick > u.cast_tick
-	if o.get("cast", -1) != u.cast_tick:
-		o["cast"] = u.cast_tick
+	var busy: bool = u.moving or u.fire_tick > since
+	if o.get("cast", -1) != since:
+		o["cast"] = since
 		if facts.has("upper"):
 			if o.get("layer") == null:
 				o["layer"] = Layer.new()
@@ -472,7 +480,7 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 				p.stop(true)
 			p.speed_scale = 1.0
 			p.play(clip, 0.0 if again else 0.1)
-	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+	if u.fire_tick > since and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()
 

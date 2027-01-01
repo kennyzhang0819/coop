@@ -71,6 +71,7 @@ func _order(board: Node, w: RefCounted, ids: Array, n: int, q: PackedStringArray
 	if q[0] == "kill":
 		if q.size() > 1:
 			board.units.how[u.id] = q[1]
+			board.fx._cause[u.id] = [q[1], Vector3.RIGHT, board.fx.now]
 		w.hurt(u, 99999.0, null)
 		return
 	var o := {"t": q[0]}

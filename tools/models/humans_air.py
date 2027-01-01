@@ -42,65 +42,6 @@ def tumble(m, name, spin=260, wings=()):
     return fn
 
 
-def ambulance():
-    m = Model("ambulance", "humans", ground=False)
-    H = 0.5
-    m.bone("body", (0, 0, H))
-    m.bone("wing.L", (-0.5, 0.24, H + 0.22), "body")
-    m.bone("jetF.L", (0.34, 0.4, H - 0.16), "body")
-    m.bone("jetB.L", (-0.56, 0.42, H - 0.16), "body")
-    m.bone("lamp", (-0.12, 0, H + 0.66), "body")
-    m.bone("tip", (0.3, 0, H - 0.2), "body")
-    # A white hull with a chapel for a cabin.
-    m.add(hull([(0.42, 0.2, H - 0.16), (0.42, 0.22, H + 0.06), (-0.7, 0.26, H - 0.18), (-0.78, 0.28, H + 0.14), (0.3, 0.3, H - 0.04), (-0.6, 0.36, H - 0.02), (0.36, 0.14, H + 0.2), (-0.72, 0.2, H + 0.3)], "ivory", 0.03, both=True), bone="body")
-    m.add(hull([(0.4, 0.2, H - 0.12), (0.4, 0.2, H + 0.05), (0.36, 0.13, H + 0.18), (0.82, 0.1, H - 0.1), (0.8, 0.09, H + 0.02), (1.02, 0.02, H - 0.08)], "ivory", 0.02, both=True), bone="body")
-    m.add(hull([(0.86, 0.075, H - 0.12), (0.86, 0.07, H + 0.0), (1.2, 0.012, H - 0.09), (1.2, 0.012, H - 0.06), (0.94, 0.07, H - 0.05)], "gold", 0.01, both=True), bone="body")
-    m.add(hull([(0.76, 0.0, H + 0.04), (0.6, 0.09, H + 0.07), (0.4, 0.13, H + 0.18), (0.32, 0.08, H + 0.32), (0.3, 0.0, H + 0.36), (0.56, 0.05, H + 0.2)], bevel=0, both=True).glow("#e9ffff", "#1c8fc0", (0.42, 0.06, H + 0.36), 0.32), bone="body")
-    m.add(both(block((-0.14, 0.315, H - 0.06), (1.08, 0.05, 0.05), "gold", 0.01)), bone="body")
-    gable = [(-0.24, 0.0), (-0.24, 0.22), (0, 0.46), (0.24, 0.22), (0.24, 0.0)]
-    m.add(slab([(x, H + 0.1 + z) for x, z in gable], 0.62, "ivory", 0.025).move(-0.12, 0, 0), bone="body")
-    m.add(both(slab([(x * 1.12, H + 0.1 + z * 1.08) for x, z in gable], 0.05, "gold", 0.012).move(-0.12, 0.32, 0), slab([(-0.14, 0), (-0.14, 0.2), (0, 0.33), (0.14, 0.2), (0.14, 0)], 0.05, bevel=0).move(-0.12, 0.34, H + 0.12).glow("#fff3c0", "#ffc04a", (-0.12, 0.36, H + 0.2), 0.3),
-               hull([(-0.2, 0.36, H + 0.12), (-0.04, 0.36, H + 0.12), (-0.12, 0.36, H + 0.4), (-0.17, 0.4, H + 0.12), (-0.07, 0.4, H + 0.12), (-0.12, 0.39, H + 0.37)], bevel=0).team()), bone="body")
-    # The roof in the team's colour with a white cross: what one sees from above.
-    for q in (1, -1):
-        m.add(hull([(-0.12, 0.34, H + 0.57), (-0.12 + 0.3 * q, 0.34, H + 0.29), (-0.12, 0.34, H + 0.62), (-0.12 + 0.33 * q, 0.34, H + 0.31)], bevel=0.01, both=True).team(), bone="body")
-        m.add(hull([(-0.12 + 0.05 * q, 0.05, H + 0.6), (-0.12 + 0.28 * q, 0.05, H + 0.385), (-0.12 + 0.05 * q, 0.05, H + 0.55), (-0.12 + 0.28 * q, 0.05, H + 0.33)], "ivory", 0, both=True).set(lift=0.15), bone="body")
-        m.add(hull([(-0.12 + 0.14 * q, 0.16, H + 0.517), (-0.12 + 0.21 * q, 0.16, H + 0.452), (-0.12 + 0.14 * q, 0.16, H + 0.45), (-0.12 + 0.21 * q, 0.16, H + 0.4)], "ivory", 0, both=True).set(lift=0.15), bone="body")
-    m.add(lathe([(-0.02, 0.07), (0.04, 0.1), (0.09, 0.05)], 8, "gold", axis="z").move(-0.12, 0, H + 0.58), bone="body")
-    m.add(lathe([(0, 0.03), (0.07, 0.07), (0.24, 0)], 7, axis="z").move(-0.12, 0, H + 0.65).glow("#fff6d8", "#ff5a3a", (-0.12, 0, H + 0.7), 0.17), bone="lamp")
-    # Wings of white feathers with golden tips, up and back.
-    for i in range(6):
-        a = i / 5
-        tip = (-0.75 - 0.32 * a, 0.98 - 0.5 * a, H + 0.36 + 0.42 * a)
-        m.add(both(*feather((-0.4 - 0.1 * a, 0.24 - 0.04 * a, H + 0.18 + 0.1 * a), tip, 0.24, "ivory", "wing.L", 0.1 - 0.06 * i, up=(-0.2, -0.45, 1), edge="gold")))
-    m.add(both(hull([(-0.28, 0.2, H + 0.12), (-0.62, 0.2, H + 0.16), (-0.3, 0.42, H + 0.24), (-0.62, 0.44, H + 0.3), (-0.34, 0.24, H + 0.28), (-0.6, 0.22, H + 0.36)], "mech_pale", 0.02).on("wing.L")))
-    # Four jets that point down.
-    for b, x, y in (("jetF.L", 0.34, 0.36), ("jetB.L", -0.56, 0.42)):
-        m.add(both(lathe([(-0.2, 0.07), (-0.16, 0.11), (-0.1, 0.1), (-0.1, 0.125), (0.0, 0.125), (0.06, 0.09), (0.08, 0)], 9, "mech", axis="z").move(x, y, H - 0.12), ring((x, y, H - 0.16), 0.14, 0.05, 9, axis="z", hole=0.1)), bone="body")
-        m.add(both(plume((x, y, H - 0.31), (-0.15, 0, -1), 0.19, 0.075, "#f2fbff", BLUE).on(b)))
-    m.info["air"] = True
-
-    def jets(t, k):
-        return {f"jet{a}.{s}": dict(s=(1, 1, k * (1 + 0.2 * wave(t, 6, i * 0.3)))) for i, (a, s) in enumerate((x, y) for x in "FB" for y in "LR")}
-
-    def idle(t):
-        w = wave(t, 1, -0.1)
-        return {"body": dict(p=(0, 0, 0.035 * wave(t)), r=(1.5 * wave(t, 1, 0.3), 0, 0)), "wing.L": (6 * w, 0, 0), "wing.R": (-6 * w, 0, 0), "lamp": dict(s=1 + 0.15 * wave(t, 5)), **jets(t, 0.9)}
-
-    def walk(t):
-        w = wave(t, 1, -0.1)
-        return {"body": dict(p=(0, 0, 0.03 * wave(t)), r=(2 * wave(t, 1, 0.25), 7, 0)), "wing.L": (-6 + 5 * w, 0, 10), "wing.R": (6 - 5 * w, 0, -10), "lamp": dict(s=1 + 0.15 * wave(t, 3)), **jets(t, 1.1)}
-
-    def heal(t):
-        return mix(idle(t), {"body": (0, 6, 0), "wing.L": (12, 0, -6), "wing.R": (-12, 0, 6), "lamp": dict(s=1.7 + 0.3 * wave(t, 4))})
-    fall = tumble(m, "death", 200, ("wing.L", "wing.R"))
-    m.clip("idle", 2.6, idle, True)
-    m.clip("walk", 1.2, walk, True)
-    m.clip("heal", 1.3, heal, True)
-    m.clip("death", 1.0, lambda t: {**fall(t), **{f"jet{a}.{s}": dict(s=0.01) for a in "FB" for s in "LR"}})
-    m.build()
-
-
 def bomber():
     m = Model("bomber", "humans", ground=False)
     H = 0.36

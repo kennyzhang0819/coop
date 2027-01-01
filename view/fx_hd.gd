@@ -736,6 +736,7 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 ## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
 func _on_cast(e: Dictionary) -> void:
 	units.casts[e.u] = e.a
+	units.cast_at[e.u] = world.tick
 	var u: RefCounted = world.unit(e.u)
 	for look: GDScript in [Humans]:
 		if u != null and look.has_method("cast_" + e.a):
@@ -750,6 +751,8 @@ func _over(p: Vector2) -> Vector3:
 	for team in 2:
 		for u: RefCounted in world.near(p, 0.05, team):
 			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+			if u.pos.distance_squared_to(p) < 0.01 and units.heals(u, world.tick):
 				return tip_of(u)
 	return super(p)
 

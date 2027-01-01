@@ -60,7 +60,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
 		"enemy": o["u"] = t.id
-		"ally": o["u"] = u.id
+		"ally": o["u"] = (w.spawn("archer", 0, MID + Vector2(1, 0)) if a == "load" else u).id
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
@@ -71,6 +71,11 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 		u.orders = [{"t": "hold"}]
 		var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
 		t.orders = [{"t": "hold"}]
+		if a == "unload": # somebody must be inside
+			var guest: RefCounted = w.spawn("archer", 0, MID + Vector2(1, 0))
+			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "cast", "a": "load", "u": guest.id}})
+			for i in 30:
+				_show()
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})
