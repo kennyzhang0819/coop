@@ -24,8 +24,10 @@ func play(me: String, map := "moor", go := true) -> World:
 	for b: RefCounted in w.units.duplicate():
 		if b.owner == 0 and b.structure and not b.d.makes.is_empty():
 			for k: String in b.d.makes:
-				if k in ["archer", "wolf", "thornblade"]:
-					w.command(0, {"c": "repeat", "b": [b.id], "k": k, "on": true})
+				if k in ["archer", "wolf"]:
+					w.command(0, {"c": "train", "b": [b.id], "k": k, "n": 5})
+				elif k == "thornblade":
+					w.command(0, {"c": "warp", "k": k, "p": b.pos + Vector2(0, b.r + 1.5)})
 	if go:
 		w.command(0, {"c": "order", "units": army(w), "o": {"t": "amove", "p": w.camps[0].at}})
 	return w
@@ -71,7 +73,7 @@ func _init() -> void:
 	board.open("moor")
 	var p: Node = board.play
 	ok(p.select.group(1).size() >= 8 and not p.select.group(2).is_empty(), "the squad and the houses are groups 1 and 2")
-	p.tell({"c": "repeat", "b": p.select.group(2), "k": "archer", "on": true})
+	p.tell({"c": "train", "b": p.select.group(2), "k": "archer", "n": 5})
 	p.tell({"c": "order", "units": p.select.group(1), "o": {"t": "amove", "p": board.world.camps[0].at}})
 	p.look(board.world.camps[0].at)
 	for i in 20 * 25:

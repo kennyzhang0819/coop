@@ -7,8 +7,7 @@
 | `c` | Fields | What |
 |---|---|---|
 | `order` | `units` ids, `o` an order, `q` true to queue it | see Orders |
-| `train` | `b` ids of houses, `k` kind | one, from the house with the shortest queue. Bowers: use `warp` |
-| `repeat` | `b` ids of houses, `k` kind, `on` | each makes it again and again, in turn with its other kinds (`b.repeat`), until told to stop. What it waits for: `b.lacks` |
+| `train` | `b` ids of houses, `k` kind, `n` how many, 1 if left out | each into the house that is free soonest, paid at once; "" if at least one went in. Five places a house (`PLACES`), dens as many as larvae. Bowers: use `warp` |
 | `warp` | `k`, `p` | grows a plant at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
 | `research` | `b` one id, `k` upgrade | |
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing or an unfinished building: all back. A unit in its egg: 75% back, it stays what it was |
@@ -224,4 +223,4 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 
 `u.face` is where the body looks; `world.aim_of(u, part)` where its weapon does, `part` of a tick later, the same as `face` for who has no turret.
 
-`hp`, `hp_max`, `shield`, `shield_max`, `extra`, `energy`, `energy_max`; `d` its data; `built` 0 to 1; `channel` `{a, from, end, p, u}` what it is casting or changing into; `ab_cd[a]` the tick an ability is ready again; `queue` of a house `[{k, t, total, cost}]`; `larvae`, `warp_t`, `repeat`, `lacks`, `rally`, `rally_u`; `cargo` ids, `inside` id of its host; `hidden` seconds inside a gas building; `mirage`; `dies` the tick its time is up; `cloaked` and `seen` (`cloaked and not seen` cannot be attacked).
+`hp`, `hp_max`, `shield`, `shield_max`, `extra`, `energy`, `energy_max`; `d` its data; `built` 0 to 1; `channel` `{a, from, end, p, u}` what it is casting or changing into; `ab_cd[a]` the tick an ability is ready again; `queue` of a house `[{k, t, total, cost}]`; `larvae`, `warp_t`, `rally`, `rally_u`; `cargo` ids, `inside` id of its host; `hidden` seconds inside a gas building; `mirage`; `dies` the tick its time is up; `cloaked` and `seen` (`cloaked and not seen` cannot be attacked).

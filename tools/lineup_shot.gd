@@ -2,11 +2,10 @@ extends SceneTree
 ## Units side by side on a real map at the game's camera, no game running: one start, many pictures.
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/lineup_shot.gd -- map=moor pack=0 <out.png>:<x>,<y>[,<distance>] <unit>[@<clip>,<t>] ...
 ## from=<folder> takes baked ones from there first. grey=1 adds the same in grey below. turned=1 adds a second row, turned by 180 degrees.
-## one=<yaw>: nobody but these, all at that yaw. gap=<cells>
+## team=<hex>: another owner's colour for the badges. one=<yaw>: nobody but these, all at that yaw. gap=<cells>
 
 const Hd := preload("res://view/hd.gd")
 const Units := preload("res://view/units3d.gd")
-const COLORS: Array[Color] = [Color("2f7ff0"), Color("d8402f"), Color("35c46a")]
 
 
 func _init() -> void:
@@ -15,11 +14,14 @@ func _init() -> void:
 	var rows := 1
 	var gap := 2.9
 	var yaw := 1000.0
+	var team: Color = Units.OWNERS[0]
 	var who: Array[String] = []
 	var shots: Array[String] = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("from="):
 			from = a.substr(5).trim_suffix("/") + "/"
+		elif a.begins_with("team="):
+			team = Color(a.substr(5))
 		elif a == "grey=1":
 			grey = true
 		elif a == "turned=1":
@@ -59,7 +61,7 @@ func _init() -> void:
 				if from != "" and FileAccess.file_exists(from + name + ".json"):
 					Hd.PAINTED_DIR = from
 				Hd.facts.erase(name)
-				var c := COLORS[(i + r) % 2]
+				var c: Color = Units.Dyes.of(name, team)
 				var m: Node3D = Hd.make(name, c) if Hd.has(name) else Units.body(name)
 				Hd.PAINTED_DIR = kept
 				var p := mid + Vector2((i - (who.size() - 1) / 2.0) * gap, (r - (rows - 1) / 2.0) * 3.4)

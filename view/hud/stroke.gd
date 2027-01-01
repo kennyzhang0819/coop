@@ -162,8 +162,14 @@ func draw_top(ci: Control) -> void:
 	for i in all.size():
 		var q: Array = all[i]
 		var r := Rect2(x, box.position.y, ws[i], box.size.y)
+		var miss: int = short.get(q[0], -1) if over._said_t > 0.0 else -1
+		var bad: bool = q[2] or miss > 0 or miss == 0 and q[0] == "army"
+		if bad and miss >= 0:
+			Brush.frame(ci, "a_dab_white", Rect2(x - px(4), y - px(15), ws[i] - px(4), px(30)), Color(Brush.BAD, 0.38))
 		Brush.picture(ci, Brush.icon(q[0]), Rect2(x, y - px(11), px(22), px(22)))
-		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if q[2] else Brush.CREAM, -1, true)
+		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if bad else Brush.CREAM, -1, true)
+		if miss > 0:
+			Brush.text(ci, Vector2(x + px(26), y + px(25)), "-%d" % miss, font_px(18), Brush.BAD, -1, true, true)
 		spot(ci, r, {"id": "stock_" + q[0], "tip": func() -> Dictionary: return {"name": q[3]}})
 		x += ws[i]
 	var a := ally()
@@ -259,12 +265,13 @@ func draw_panel(ci: Control) -> void:
 	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14), many) + px(20))
 	var rows: Array = [] if many else rows_of(lead)
 	var singly := many and all.size() <= SINGLY
+	var houses: bool = singly and all.all(func(u: RefCounted) -> bool: return not work_of(u).is_empty())
 	var things := 0
 	var each := px(40)
 	if singly:
 		words = maxf(px(84), Brush.wide(lead.d.name, font_px(20), true) + px(12)) # no bars under the name
 		things = all.size()
-		each = px(38)
+		each = px(58) if houses else px(38)
 	elif kinds.size() > 1:
 		things = kinds.size()
 	elif many:
@@ -278,9 +285,9 @@ func draw_panel(ci: Control) -> void:
 	var lines := 1
 	if things * each > room and things > 0:
 		each = room / things
-		if each < px(32):
+		if each < px(48 if houses else 32):
 			lines = 2
-			each = minf(px(38), room / ceili(things / 2.0))
+			each = minf(px(58) if houses else px(38), room / ceili(things / 2.0))
 	var per := maxi(1, ceili(float(things) / lines))
 	var cell := func(i: int) -> Vector2: return Vector2(i % per * each, i / per * px(34))
 	var high := px(48) if lines == 1 else px(33)
@@ -309,8 +316,10 @@ func draw_panel(ci: Control) -> void:
 	x += words
 	var from := Vector2(x, y + (px(12) if lines == 1 else px(2)))
 	for i in things:
-		var r := Rect2(from + cell.call(i), Vector2(minf(px(37), each - px(1)), high))
-		if singly:
+		var r := Rect2(from + cell.call(i), Vector2(minf(px(54 if houses else 37), each - px(1)), high))
+		if houses:
+			_busy(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
+		elif singly:
 			_one(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
 		elif many:
 			_kind(ci, r, kinds[i])
@@ -380,6 +389,9 @@ func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
 	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
 	Brush.text(ci, Vector2(r.end.x, r.end.y - px(17 if r.size.y > px(40) else 12)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
+	var idle: int = k.us.filter(func(u: RefCounted) -> bool: return work_of(u).get("idle", false)).size() if k.d.has("structure") else 0
+	if idle > 0:
+		Brush.text(ci, r.position + Vector2(px(1), px(7)), str(idle), font_px(15), Brush.WARN, -1, true, true)
 	ci.spots.append({"r": r, "id": id, "wants": true, "act": pick_kind.bind(k.kind), "tip": null})
 	_opens(ci, r, k)
 
@@ -444,9 +456,40 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(7), r.size.x - px(2), px(6)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
 	if o.shield_max > 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(11), r.size.x - px(2), px(4)), o.shield / o.shield_max, Brush.SHIELD)
-	if o.structure and not o.queue.is_empty():
-		ci.draw_circle(r.position + Vector2(r.size.x - px(4), px(4)), px(3.5), Brush.GOLD, true, -1.0, true)
 	ci.spots.push_front({"r": r, "id": id, "wants": true, "act": _pick_one.bind(o.id), "tip": null if _open != "" else func() -> Dictionary: return {"name": o.d.name}})
+
+
+## One of several houses: what it makes, and its five places as a bar of five. Who has nothing to do is lit in amber: that is what one looks for.
+func _busy(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
+	var id := "u%d" % o.id
+	var st := state(id, r)
+	var work := work_of(o)
+	var b := minf(r.size.y - px(9), px(30))
+	var mine := Rect2(r.position + Vector2(0, (r.size.y - px(9) - b) / 2.0), Vector2(b, b))
+	var makes := Rect2(Vector2(r.end.x - b, mine.position.y), Vector2(b, b))
+	if work.idle:
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.WARN, 0.8))
+	elif st > 0 or lit:
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.ENERGY, 0.5) if st > 0 else Color(Brush.GOLD, 0.26))
+	Brush.picture(ci, Brush.kind(o.d.art), mine)
+	if work.idle:
+		Brush.picture(ci, Brush.icon("time"), makes.grow(-px(4)))
+	else:
+		for i in range(mini(work.pics.size(), 2) - 1, -1, -1): # the second at work looks out from behind the first
+			Brush.picture(ci, work.pics[i], makes if i == 0 else Rect2(makes.position - Vector2(px(8), px(4)), makes.size), Color.WHITE if i == 0 else Color(0.72, 0.7, 0.82))
+	if o.hp < o.hp_max * 0.99:
+		Brush.bar(ci, Rect2(mine.position.x, r.end.y - px(13), b, px(4)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
+	var n: int = work.places if work.parts.size() + work.waits <= work.places else work.parts.size() + work.waits
+	var w := (r.size.x - px(1)) / n
+	for i in n:
+		var q := Rect2(r.position.x + i * w, r.end.y - px(7), maxf(1.0, w - px(1.5)), px(5))
+		ci.draw_rect(q, Color(0.02, 0.01, 0.06, 0.75) if not work.idle else Color(Brush.WARN, 0.45))
+		if i < work.parts.size():
+			ci.draw_rect(Rect2(q.position, Vector2(q.size.x * maxf(0.08, work.parts[i]), q.size.y)), Brush.GOLD)
+		elif i < work.parts.size() + work.waits:
+			ci.draw_rect(q, Color(Brush.CREAM, 0.8))
+	ci.spots.push_front({"r": r, "id": id, "wants": true, "act": _pick_one.bind(o.id), "tip": func() -> Dictionary:
+		return {"name": o.d.name, "text": "Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits])}})
 
 
 func _pick_one(e: InputEventMouseButton, id: int) -> void:
@@ -479,6 +522,10 @@ func solid(p: Vector2) -> bool:
 
 
 func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
+	if q.has("empty"):
+		var s := _in(r)
+		Brush.frame(ci, "a_dab_white", Rect2(r.position + s * 0.16, s * 0.68), Color(Brush.DIM, 0.5 if q.live else 0.3))
+		return
 	var st := state(q.id, r)
 	Brush.picture(ci, q.pic, Rect2(r.position, _in(r)), Color.WHITE if q.live else Color(0.66, 0.64, 0.78))
 	if q.part >= 0.0:

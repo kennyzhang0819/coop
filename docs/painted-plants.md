@@ -7,6 +7,38 @@ How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](
 - **`grow`** (3.6 s) is a clip of the Plants: it plays while a unit unfolds in a field (`_growing` in `view/units3d.gd`). Who has none is only made bigger.
 - Look at them: `tools/lineup_shot.gd` (side by side on the moor, one start for many pictures), `tools/act_clip.gd` (what the sim lets them do, as frames).
 
+## Colours and badges
+
+Each has colours of its own, taken from a real plant, and wears its owner's only as a badge in one place, 8 to 12 percent of what the camera sees (`tools/team_share.gd`): one dominant colour and one accent, and the badge where one sees it from above whatever the unit does. The sheet shows the first two, before and after.
+
+![Kite Bloom and Glaive Fern before and after, in blue and in red, near by and at the game's distance](images/units/badge-trial.jpg)
+
+| Unit | Its own colour | The owner's badge | Share |
+| --- | --- | --- | --- |
+| Glaive Fern | fern green with copper edges, copper young fronds | the scarf | 11.5 |
+| Kite Bloom | apricot coral and cream, teal back | the plume on its head | 8.2 |
+| Snapvine | pale lime, wine at every rim | the saddle cloth | 11.6 |
+| Pollen Mother | silver-white down, hop green | the ribbon round her hair | 12.5 |
+
+Planned, not done yet; until then these wear too much of their owner's:
+
+| Unit | Its own colour | The owner's badge |
+| --- | --- | --- |
+| Thornblade | honey wood and bone horns | the cloth at his hips |
+| Ironbark | oak brown, dark pine | one saddle leaf behind the neck |
+| Dew Lens | jade in ivory petals | the two leaves at its tail |
+| Sun Reed | sunflower gold | a garland under the flower |
+| Nightthorn | moonflower white, night blue-grey | the two streamers at his neck, narrower |
+| Sporecaller | mushroom cream, mint gills | the stole; the cap is his own |
+| Storm Lotus | lotus rose, thunder grey | the leaves at the ends of its long roots |
+| Burstpod | chestnut, ice-blue cracks | the cap |
+| Elder Bloom | magnolia white, rose light, black-brown wood | the two long leaves down its back |
+| Bramble Strider | bone white, silver-sage leaves on blackberry canes | the ruff |
+| Bulb Ward | garlic pearl with mauve streaks | a ribbon round the neck |
+| Seed Gate | birch white with black marks | its sail |
+| Watchpod | paper lantern, translucent silver | a tassel below |
+| Canopy Ark | banyan emerald with white blossom | the banners |
+
 ## Ironbark
 
 ![Near by, in the game, and its shot](images/units/ironbark.jpg)
@@ -37,7 +69,7 @@ A seed that sprouted and dug itself out: the halves of its coat lie on its back 
 
 ![Near by, in the game, and her throw](images/units/glaive_fern.jpg)
 
-A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Her own side sees the Shade as green glass; a foe's looks like herself (`_body` in `view/states3d.gd`). Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
+A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, fern green with copper edges and two young ones copper all over, the owner's scarf about her neck with its end down her back, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Her own side sees the Shade as green glass; a foe's looks like herself (`_body` in `view/states3d.gd`). Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
 
 A leaf with teeth is longer than its path, and what lay beyond the end was painted as midrib: `where_on` in `plants_brush.py` measures it.
 
@@ -77,6 +109,26 @@ Two old ones who became one, nearly all light: a column of rose light in a cage 
 
 ![Near by, in the game, and how it lifts](images/units/kite_bloom.jpg)
 
-A hummingbird that a flower has become: wings of petals, coral at the root, pale, and their ends the owner's; a body of green leaves, a beak like a thorn, the owner's mantle on its back and two long streamers. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
+A hummingbird that a flower has become: wings of cream petals with broad apricot-coral ends, a body of teal leaves, a beak like a thorn, two long tail feathers; the plume on its head is the owner's. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
 
 ![In colour and in grey: Sporecaller, Burstpod, Elder Bloom, Storm Lotus, Kite Bloom](images/units/plants-grey-2.jpg)
+
+## Bramble Strider
+
+![Near by, in the game, and how it strikes](images/units/bramble.jpg)
+
+A hunting cat that the briars wove: canes wind round a dark inside, pale thorns stand along its back, a skull of dead wood with lit eyes looks out of a ruff of the owner's leaves, two more lie over each flank. Its tail is a cane that arches over it and strikes over the head; the bud at its end opens and throws the thorn. It trots low with the head held level, and at rest it stretches, breast down. `blink`: it drops out of the air rolled up like a tumbleweed, turns over once and lands on its paws; the clip plays over its steps too (`upper`). Deaths: its forelegs fail and it falls on its side, the tail uncoils; blown apart; it rolls itself up against the fire and burns as a tumbleweed. Weak: the strike is small beside the long tail, and nothing of its own is left behind where it blinked from.
+
+A `limb` whose path passes the upright turns its rings half round there and pinches: such ones are `grown`.
+
+## Snapvine
+
+![Near by, in the game, and how it reveals](images/units/snapvine.jpg)
+
+A flytrap that has let go of the ground: two lime lobes with wine freckles and long lashes are all its head, wine-red within, two beads on stalks look about, and green light stands in the throat. Lime leaves row it like a ray, vines trail behind, two with little traps of their own; on its back lies the owner's saddle cloth. At rest it follows something small with its whole head and has it. Its beam leaves the open throat and shakes it. `reveal`: it rears, gapes at the sky and its light comes up; `stasis`: its cheeks fill, it whips its head down and spits the trap below; both play over its flight too (`upper`), and their wind-up is short, as the sim casts at once. Deaths: it goes over on its side, and the jaws snap once more on the ground; its lobes fly apart; it bites at its own flames. Weak: from behind the eyes are two dark knobs.
+
+## Pollen Mother
+
+![Near by, in the game, and how she fights](images/units/pollen_mother.jpg)
+
+A dandelion clock grown old and kind: her white hair is the whole ball of seeds on their parachutes, a round face of nut wood dozes before it, a gown of green bracts hangs under it; the owner's ribbon with its bow goes round the hair. At rest she nods off, wakes, and catches a seed that got away. To fight she leans out and blows, and eight seeds after one another come loose, sail off and grow again (`attack` is a loop, as her drones never rest). She grows as a bud whose bracts turn back one by one. Deaths: the wind takes her hair lock by lock; one gust, and the whole clock is in the air; down burns in one breath, and she is bald. What flies to the foe is still a golden spine of the effects. Weak: from behind she is a ball with a bow, and the face is seen only from in front.

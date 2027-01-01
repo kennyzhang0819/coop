@@ -1,6 +1,6 @@
 extends SceneTree
 ## Share of what the game's camera sees of each painted unit that takes the owner's colour, in percent; the goal is 8 to 12, 15 at most (docs/painted.md):
-## xvfb-run -a -s "-screen 0 640x480x24" godot --path . --resolution 320x240 -s tools/team_share.gd -- pack=0 [only=wolf,ghoul]
+## xvfb-run -a -s "-screen 0 640x480x24" godot --path . --resolution 320x240 -s tools/team_share.gd -- pack=0 [only=wolf,ghoul] [units=<folder of drafts>/]
 const Hd := preload("res://view/hd.gd")
 func _init() -> void:
 	var vp := SubViewport.new()
@@ -15,9 +15,13 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			only = a.substr(5).split(",")
+		if a.begins_with("units="):
+			Hd.drafts = a.substr(6)
 	for f in DirAccess.get_files_at("res://art3d/units_painted/"):
 		if f.ends_with(".json") and (only.is_empty() or f.trim_suffix(".json") in only):
 			names.append(f.trim_suffix(".json"))
+	if not Hd.drafts.is_empty() and not only.is_empty():
+		names.assign(only)
 	for n in names:
 		var m: Node3D = Hd.make(n, Color.BLUE)
 		vp.add_child(m)
