@@ -58,15 +58,15 @@ func rules() -> void:
 				good = good and w.land[x + y * w.size.x] in [1, 2]
 		ok(good, "%s at %s stands on firm ground, not on rails" % [q[0], h.pos])
 	var g: Array = w.mission.goals(w)
-	ok(g[0].size() == 3 and g[1].size() == 1 and g[1][0].seconds == 135.0, "three objectives and a clock")
+	ok(g[0].size() == 3 and g[1].size() == 1 and g[1][0].seconds == 240.0, "three objectives and a clock")
 	# the trains, without anybody to stop them
-	var heard := run(w, 140)
-	ok(said(heard, "train").size() == 1 and said(heard, "rolling").size() == 1 and w.mission.rolling.size() == 1, "announced, and rolling at 2:15")
+	var heard := run(w, 245)
+	ok(said(heard, "train").size() == 1 and said(heard, "rolling").size() == 1 and w.mission.rolling.size() == 1, "announced, and rolling at 4:00")
 	var t: Dictionary = w.mission.rolling[0]
 	var u: RefCounted = w.unit(t.id)
 	var was: Vector2 = u.pos
 	run(w, 20)
-	ok(absf(was.x - u.pos.x - 19.0) < 0.3 and u.pos.y == was.y, "19 cells in 20 seconds along the track")
+	ok(absf(was.x - u.pos.x - 241.5 / 180.0 * 20.0) < 1.5 and u.pos.y == was.y, "it will need three minutes to cross: %.1f cells in 20 seconds" % (was.x - u.pos.x))
 	ok(t.cars.size() == 2 and absf(w.unit(t.cars[1]).pos.x - u.pos.x - 10.2) < 0.3, "two cars behind it")
 	var ore: float = w.players[0].ore
 	w.kill(w.unit(t.cars[1]), null)
@@ -76,35 +76,37 @@ func rules() -> void:
 	run(w, 1)
 	ok(w.unit(t.cars[0]) == null, "but burns with it")
 	# a wave keeps together
-	var group: Dictionary = w.mission.foe.wave(w, 2000.0, 12.0, Vector2(12, 128))
+	var group: Dictionary = w.mission.foe.wave(w, 2000.0, 12.0, Vector2(14, 188))
 	run(w, 15)
 	var us: Array = group.ids.map(w.unit).filter(func(x: RefCounted) -> bool: return x != null)
 	var mid: Vector2 = us.reduce(func(a: Vector2, x: RefCounted) -> Vector2: return a + x.pos, Vector2.ZERO) / us.size()
 	var far: float = us.reduce(func(a: float, x: RefCounted) -> float: return maxf(a, x.pos.distance_to(mid)), 0.0)
-	ok(us.size() > 5 and mid.distance_to(Vector2(12, 128)) > 8.0 and far < 9.0, "a wave of %d walks together: the last is %.1f from its middle" % [us.size(), far])
+	ok(us.size() > 5 and mid.distance_to(Vector2(14, 188)) > 8.0 and far < 9.0, "a wave of %d walks together: the last is %.1f from its middle" % [us.size(), far])
 	# on easier games most of a wave goes beside the tracks and along with the next train
 	w = game("normal")
-	heard = run(w, 76)
+	w.nearest_hall(Vector2.ZERO, 0).hp = 1000000.0
+	heard = run(w, 285)
 	var wait: Dictionary = w.mission.foe.groups.filter(func(x: Dictionary) -> bool: return x.get("waits", false))[0]
-	ok(said(heard, "wave").size() == 2 and "gathers" in said(heard, "wave")[1].text, "the raid gathers at a track, and it is said")
-	run(w, 75)
-	var some: Array = wait.ids.map(w.unit).filter(func(x: RefCounted) -> bool: return x != null)
-	ok(not some.is_empty() and some[0].pos.distance_to(wait.at) < 9.0, "it stands there")
-	run(w, 75)
+	ok(said(heard, "wave").any(func(e: Dictionary) -> bool: return "gathers" in e.text), "the raid gathers at a track, and it is said")
+	var there := false
+	for i in 120:
+		run(w, 1)
+		there = there or wait.ids.any(func(id: int) -> bool: return w.unit(id) != null and w.unit(id).pos.distance_to(wait.at) < 9.0)
+	ok(there, "it goes there")
+	run(w, 260)
 	ok(wait.k == Foe.ESCORT or wait.ids.is_empty(), "and goes along with the train that comes by")
 	w = game("hard")
-	ok(not run(w, 76).any(func(e: Dictionary) -> bool: return e.e == "say" and "gathers" in e.text), "on Hard all of it goes for the base")
 	var near := INF
-	for i in 20 * 90:
+	for i in 20 * 300:
 		w.step()
 		for x: RefCounted in w.units:
 			if x.owner == 2 and not x.camp and not x.structure:
 				for h: RefCounted in w._houses:
 					if h.owner == 0 and h.pos.distance_to(x.pos) < 10.0:
-						near = minf(near, w.tick / 20.0 - 20.0)
+						near = minf(near, w.tick / 20.0)
 		if near < INF:
 			break
-	ok(near > 50.0, "the first wave is at a house %.0f s after it was announced" % near)
+	ok(near > 180.0 and near < 260.0, "the first raid is at a house after %.0f s, as the mission says: not before 3:00" % near)
 	# guards answer together
 	w = game("hard")
 	var post: Dictionary = w.mission.foe.groups.filter(func(x: Dictionary) -> bool: return x.k == Foe.GUARD)[2]

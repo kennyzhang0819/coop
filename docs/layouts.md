@@ -44,7 +44,7 @@ Orange a Bull, violet a Hexer, red the Brothers.
 - For who paints, in the JSON: `lanes` [{name, wide, line}], where armies go; `places` [{name, kind, at, r, what}], all that deserves a floor and a story (`start`, `expansion`, `crossroads`, `objective`, `camp`, `bridge`, `ramp foot`, `ruin`); `islands` [[x0, y0, x1, y1]], boxes of rock of at least 5x5 near starts and lanes, where tall things may stand. Pale lines and pink circles on the plans.
 - What a tick costs with 200 units a side walking across and fighting: 5.2, 5.0, 5.0 ms against 4.7 on the old ones, 11.9 at worst (50 are allowed). Measured in the cloud, headless.
 
-`python3 tools/maps_wide.py [moor|foundry|mesa] [compare]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/wide_check.gd`. Night Freight still runs on the old foundry.
+`python3 tools/maps_wide.py [moor|foundry|mesa] [compare]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/wide_check.gd`. Night Freight runs on `foundry_wide`.
 
 ## What the JSON holds besides the known
 
