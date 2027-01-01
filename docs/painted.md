@@ -150,6 +150,7 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Tufts and flowers** are written by `ground.py` (`tufts_*.bin`), drawn in `near/blades.webp`, and sway.
 - **Meadow and earth** get blades and strokes from `near/soil.webp` as one comes near.
 - `light.webp` is the light painted on the ground; all of these take it from there. Marks lie at 0.07, nothing here is higher than 0.06.
+- A large map is laid out by `rules.py` from its JSON (`lanes`, `places`, ramps, blocked islands): roads, floors, steps, where paving is whole, pools of light. The plan script of a map takes that and mends the finest places by hand.
 - After a change: `near.py` (the three pictures, for all maps), `ground.py`, `bodies.py <map>`.
 
 ### Props
