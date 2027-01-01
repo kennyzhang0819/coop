@@ -69,3 +69,25 @@ One corner, done well, before anything is done everywhere: a stretch of the moor
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/minimap.gd`; `Dresser.plan_of` says whether a map is shown painted.
 - Outside the corner the land is only ground, cliffs and water.
+
+## How to paint a unit, step by step
+
+Written by the maker of the first five and of the two Beasts.
+
+1. Look at the HD unit near by, at the game's camera and in grey. Note what tells it apart from afar (one or two things), and where head and weapon are.
+2. Write `tools/models_painted/<name>.py`, ten to thirty lines; `archer.py` is the one to copy, it also makes a new face. `m = take("<name>")` gives the HD unit unbuilt, with its clips (the HD script stays as it is). `without(m, "strap", ...)` leaves parts out: straps, rivets, second plates, small bones go first. `swell(m, {"head": 1.13, "hand.L": 1.25})` makes all that hangs on a bone bigger, soft over the joint; other bones of the same limb or head need the root: `"jaw": (1.16, "head")`. Heads 1.1 to 1.2, hands 1.2 to 1.3, feet 1.1 to 1.2, weapons 1.1 to 1.2. `grow(m, {"blade": (1.25, 1.5, 1.0)})` does it for single parts about their own middle. `m.add(...)` for a part of your own, before `swell`, on its bone. Then `m.build(textures)` and return m.
+3. Draft, outside the repo: `python3.13 tools/models_hd/build.py <name> paint draft to=<folder>`, 10 to 25 seconds.
+4. Look: `tools/hd_shot.gd -- <out.png> <name> paint=1 from=<folder> size=640 close`; then on the painted moor at the game's camera, in the sun and in a tree's shade, turned by 180 degrees, and in grey.
+5. Write down the three worst things, mend them, draft again. Three rounds are usual.
+6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
+7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then hd, clips and view3d checks.
+
+**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a quarter of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
+
+**Commonest mistakes.** Judged near by: what looks rich there is mush at the game's distance, and in grey it shows at once. Made by adding: folds, marks and extra plates look stuck on; take away first, then make what is left bigger. Pale warm places turn golden, as saturation is raised twice: keep bone and pale hide nearly grey in the skin (`bony` in `brute.py`). Also: a longer weapon reaches under the ground (make it broader); a bigger head hides in what hangs before it; a part made bigger alone leaves its neighbour.
+
+**Fur, manes, quills.** Fur is a smooth body with about a dozen big locks where it would stand off (cheek, chest, elbow, ham, tail); baked clumps look like crumpled paper. Mane, ruff and quills are broad flat blades laid like tiles, `brush.blades(rows, skin, name)`; melted into one shape they look like bubble gum. `brush.hair`: dark root, one clean step, light point. Coats darker and less saturated than in HD, in three clean zones. Pale blades need a dark body under them.
+
+**History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
+
+**Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.
