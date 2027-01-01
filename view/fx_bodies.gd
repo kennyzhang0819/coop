@@ -54,6 +54,8 @@ static func _make(name: String) -> Mesh:
 				var k := i / 7.0
 				rows.append([-0.2 * cos(PI * k), 0.2 * sin(PI * k), Color(0.9, 0.9, 0.9, 0.45)])
 			_turn(s, rows, 9)
+		"lamp": # a light of the Blight, torn off: white before, violet behind, drawn out to a tail
+			_turn(s, [[-0.62, 0.0, Color(0.30, 0.12, 0.62, 0.0)], [-0.30, 0.075, Color(0.44, 0.18, 0.86, 0.06)], [-0.10, 0.165, Color(0.56, 0.24, 0.98, 0.16)], [0.06, 0.20, Color(0.66, 0.34, 1.0, 0.28)], [0.17, 0.15, Color(0.86, 0.70, 1.0, 0.55)], [0.23, 0.0, Color(1, 1, 1, 0.8)]], 8)
 		"thorn":
 			_turn(s, [[-0.40, 0.0, Color(0.25, 0.4, 0.2, 0.0)], [-0.30, 0.05, Color(0.3, 0.5, 0.25, 0.0)], [0.0, 0.055, Color(0.7, 0.95, 0.85, 0.5)], [0.55, 0.0, Color(1, 1, 1, 1.0)]], 5)
 		"blade":

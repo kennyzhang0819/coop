@@ -41,6 +41,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 		_models[name] = load_plain(name)
 		if _models[name] != null:
 			_steps(_models[name])
+			_stance(_models[name])
 			_lods(name, _models[name])
 	if _models[name] == null:
 		return null
@@ -121,6 +122,37 @@ static func _steps(model: Node3D) -> void:
 			for t in a.get_track_count():
 				if str(a.track_get_path(t).get_concatenated_subnames()).begins_with("tread"):
 					a.track_set_interpolation_type(t, Animation.INTERPOLATION_NEAREST)
+
+
+## Godot fills a cross-fade up with the bones' rest. Whose rest is no pose of his (the Flamer's is a car) brings a clip `RESET`: how he
+## stands is then the rest, which the mesh does not mind, as it is bound by its skin. What a clip left out as being at rest it is told.
+static func _stance(model: Node3D) -> void:
+	var p: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+	if not p.has_animation("RESET"):
+		return
+	var s: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0]
+	var how := p.get_animation("RESET")
+	var types := [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]
+	for t in how.get_track_count():
+		var path := how.track_get_path(t)
+		var type := how.track_get_type(t)
+		var b := s.find_bone(path.get_concatenated_subnames())
+		if b < 0 or not type in types:
+			continue
+		var was := s.get_bone_rest(b)
+		for clip in p.get_animation_list():
+			var a := p.get_animation(clip)
+			if clip != "RESET" and a.find_track(path, type) < 0:
+				var n := a.add_track(type)
+				a.track_set_path(n, path)
+				a.track_insert_key(n, 0.0, [was.origin, was.basis.get_rotation_quaternion(), Vector3.ONE][types.find(type)])
+		var to: Variant = how.track_get_key_value(t, 0)
+		match type:
+			Animation.TYPE_POSITION_3D: was.origin = to
+			Animation.TYPE_ROTATION_3D: was.basis = Basis(to).scaled_local(was.basis.get_scale())
+			Animation.TYPE_SCALE_3D: was.basis = Basis(was.basis.get_rotation_quaternion()).scaled_local(to)
+		s.set_bone_rest(b, was)
+	s.reset_bone_poses()
 
 
 static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
