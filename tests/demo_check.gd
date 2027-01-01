@@ -44,6 +44,7 @@ func fresh() -> void:
 	stage.place = "Open ground"
 	stage.one = "humans"
 	stage.two = "blight"
+	stage.armies = Roster.ARMY
 	stage.many = 60
 	stage.endless = true
 	stage.shooter = "archer"
@@ -216,6 +217,13 @@ func scenes() -> void:
 	ok(stage.shooter != was, "an arrow takes the next one")
 
 
+	for f: String in Roster.FACTIONS:
+		var cast := {}
+		for k: String in Roster.ARMY[f]:
+			cast[k] = true
+		ok(cast.size() >= 8 and cast.keys().any(func(k: String) -> bool: return board.world.Defs.UNITS[k].air), "%d kinds of the %s fight, some in the air" % [cast.size(), f])
+
+
 func tools() -> void:
 	await press("scene_base")
 	await press("clear")
@@ -318,6 +326,7 @@ func measure() -> void:
 		await process_frame
 		if m.file != "":
 			break
+	ok(stage.armies == Roster.MEASURED, "it counts with the armies it always had")
 	ok(m.rows.size() == board.SHOWN.size() and m.table().count("\n") >= m.rows.size() + 4 and FileAccess.file_exists(m.file), "measure=1 makes one table")
 	print(m.table())
 	m.queue_free()

@@ -3,7 +3,8 @@ extends SceneTree
 ## bytes with its clips, pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
-const FORMS := {"howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const FORMS := {"pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}} # bodies of what is no unit: view/brood3d.gd
 const BIG := {"hulk": 25000} # a boss may cost more
 var bad := 0
 
@@ -20,6 +21,8 @@ func _init() -> void:
 	for k: String in units:
 		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
 			arts[units[k].get("art", k)] = units[k]
+	for odd: String in ODD:
+		arts[odd] = ODD[odd]
 	for name in names:
 		var art := name.trim_suffix("_2").trim_suffix("_3") # looks of one kind
 		_want(Hd.has(name), name + ": no .json beside it")

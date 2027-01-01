@@ -8,13 +8,13 @@
 
 One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
-**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak.
+**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak, [drop pod](images/units/pod.jpg).
 
 **Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg).
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg), [larva](images/units/maggot.jpg).
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
@@ -200,6 +200,7 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
 | Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
 | Warren | old tortoise shells, olive to chestnut | six painted plates, the washing |
+| Larva | cream rings, a brown head | its bib, on back to front |
 | Moss Bulb, egg | amber in moss leaves | the ribbon and its bow |
 
 ## The Humans, painted

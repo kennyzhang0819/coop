@@ -105,32 +105,6 @@
    }
   }
  },
- "maggot": {
-  "faction": "beasts",
-  "height": 0.31,
-  "wide": 1.01,
-  "tris": 1546,
-  "stride": 0.16,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.5,
-    "loop": false,
-    "hit": 0.15
-   },
-   "death": {
-    "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
  "mirror_court": {
   "faction": "plants",
   "height": 2.62,
@@ -164,26 +138,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "pod": {
-  "faction": "humans",
-  "height": 1.54,
-  "wide": 0.93,
-  "tris": 1322,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "open": {
-    "seconds": 0.7,
-    "loop": false
-   },
-   "death": {
-    "seconds": 0.7,
     "loop": false
    }
   }
