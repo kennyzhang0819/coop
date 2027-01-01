@@ -191,10 +191,6 @@ func _tabbed(wide: float, tall: float) -> Array:
 	return [s[0], s[1], y + hud.px(56)]
 
 
-static func _full() -> bool:
-	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
-
-
 func _settings() -> void:
 	var rows: Array = ROWS[page]
 	var s := _tabbed(560, ROWS.display.size() * 38)
@@ -203,7 +199,7 @@ func _settings() -> void:
 	var y: float = s[2]
 	for q: Array in rows:
 		var k: String = q[0]
-		var v: Variant = _full() if k == "full" else Settings.value(k)
+		var v: Variant = hud.play.is_full() if k == "full" else Settings.value(k)
 		Brush.text(self, Vector2(x, y), q[1], hud.font_px(18), s[1][0])
 		var a := Vector2(hud.px(34), hud.px(34))
 		var wide: float = hud.px(164)
