@@ -70,6 +70,8 @@ func _init() -> void:
 	ok(bar.shown[1].on, "who is out of sight keeps his bar for a while")
 	one.alive = false
 	bar.age(0.05)
+	ok(bar.shown[0].life > 0.0 and not bar.shown[0].on, "who slips away only fades")
+	bar.fell(one.id)
 	ok(bar.shown[0].life == 0.0, "who falls has nothing left")
 	for i in 200:
 		bar.age(0.05)

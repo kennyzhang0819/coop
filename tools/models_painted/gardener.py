@@ -8,10 +8,11 @@ import os
 from brush import *
 from model import Model
 from plants_brush import *
+from people_kit import even
 from plants_kit import V, chain, follow
 from shapes import loft
 
-SKIN, SKIN_DARK, SKIN_LIT, ROSE = "#4b342b", "#261a1a", "#745547", "#5f3832"
+SKIN, SKIN_DARK, SKIN_LIT, ROSE = "#5a3f33", "#35241f", "#8a6651", "#6e4239"
 HAIR, HAIR_DARK, HAIR_LIT = "#97928a", "#4a4442", "#d6d2c6"
 MOSS, MOSS_DARK, MOSS_LIT = "#465f38", "#22362a", "#7b9456"
 GREENS = ((MOSS, MOSS_DARK, MOSS_LIT), ("#55643a", "#2a3a28", "#8b995c"), ("#3b5a41", "#1d3330", "#6f9163"))
@@ -40,17 +41,24 @@ def flesh(c):
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
     ay = np.abs(y)
     n = hand(c.P, 0.14, 3)
-    a = mix(tile(c, SKIN_DARK), tile(c, SKIN), step(-0.60, -0.15, c.N[:, 2] + 0.4 * n + 0.35))
+    a = mix(tile(c, SKIN_DARK), tile(c, SKIN), step(-0.60, -0.15, c.N[:, 2] + 0.4 * n + 0.42))
     a = mix(a, tile(c, SKIN_LIT), step(0.30, 0.52, c.N[:, 2] + 0.25 * n + 0.22 * c.N[:, 0]) * 0.85)
     bone_ = step(1.0, 0.35, np.sqrt(((x - 0.13) / 0.09) ** 2 + ((ay - 0.135) / 0.062) ** 2 + ((z + 0.055) / 0.040) ** 2))
-    a = mix(a, tile(c, "#86634f"), bone_ * 0.65)
+    a = mix(a, tile(c, "#9a735b"), bone_ * 0.65)
     warm = step(1.0, 0.4, np.sqrt(((x - 0.235) / 0.07) ** 2 + (y / 0.060) ** 2 + ((z + 0.080) / 0.045) ** 2))
-    a = mix(a, tile(c, "#744a3c"), warm * 0.5)
+    a = mix(a, tile(c, "#865645"), warm * 0.5)
     socket = step(1.0, 0.55, np.sqrt(((x - 0.14) / 0.10) ** 2 + ((ay - 0.092) / 0.085) ** 2 + ((z - 0.014) / 0.066) ** 2))
-    a = mix(a, tile(c, SKIN_DARK), socket * 0.50)
-    lips = step(1.0, 0.86, np.hypot(y / 0.066, (z + 0.193 - 0.11 * y - 0.35 * ay * ay / 0.066) / (0.026 - 0.006 * (ay / 0.06)))) * step(0.13, 0.15, x)
-    a = mix(a, mix(tile(c, "#4f2a29"), tile(c, "#84493f"), step(0.0, 0.4, c.N[:, 2] + 0.2)), lips * 0.9)
-    lines = step(0.0065, 0.0025, np.abs(z + 0.1935 - 0.11 * y - 0.40 * ay ** 2 / 0.066)) * step(0.074, 0.066, ay) * step(0.12, 0.14, x) * 1.4
+    a = mix(a, tile(c, SKIN_DARK), socket * 0.40)
+    mouth = -0.1935 + 0.11 * y + 0.62 * ay ** 2 / 0.066          # its corners go up, his left one more
+    up = z - mouth
+    full = np.sqrt(np.clip(1 - (ay / 0.052) ** 2, 0, 1)) * step(0.13, 0.15, x)
+    upper = step(0.0, 0.003, up) * step(0.016, 0.012, up / np.maximum(full, 0.05) + 0.004 * step(0.010, 0.0, ay)) * step(0.0, 0.1, full)
+    lower = step(0.0, -0.003, up) * step(-0.021, -0.017, up / np.maximum(full, 0.05)) * step(0.0, 0.1, full)
+    a = mix(a, tile(c, "#4a2a28"), upper * 0.85)
+    a = mix(a, mix(tile(c, "#5e3531"), tile(c, "#7b4a42"), step(-0.005, -0.009, up) * step(0.032, 0.022, ay)), lower * 0.85)
+    parting = step(0.0050, 0.0024, np.abs(up)) * step(0.076, 0.066, ay) * step(0.10, 0.13, x)
+    a = mix(a, tile(c, "#1f1315"), parting * 0.85)
+    lines = parting
     front = step(0.05, 0.10, x)
     for k in range(2):          # the forehead
         lines = np.maximum(lines, 0.55 * step(0.0060, 0.0030, np.abs(z - 0.150 - 0.036 * k + 0.5 * y * y)) * step(0.120, 0.095, ay) * front)
@@ -58,10 +66,28 @@ def flesh(c):
         r, t = np.hypot(ay - 0.142, z - 0.006), np.arctan2(z - 0.006, ay - 0.142)
         lines = np.maximum(lines, 0.8 * step(0.085, 0.040, np.abs(t - (0.16 - 0.42 * k)) * np.clip(r / 0.05, 0.6, 2)) * step(0.022, 0.030, r) * step(0.085, 0.060, r) * step(0.0, 0.04, x))
     lines = np.maximum(lines, 0.7 * step(0.0080, 0.0035, np.abs(ay - 0.064 - 0.42 * np.clip(-0.085 - z, 0, 1))) * step(-0.080, -0.100, z) * step(-0.195, -0.170, z) * front)
-    a = mix(a, tile(c, "#1f1315"), np.clip(lines, 0, 1) * 0.52)
-    d = plain(c, a, 0.7, 0.0, 0.0, edge="#8f6d5a", edgy=0.3)
+    a = mix(a, tile(c, "#1f1315"), np.clip(lines, 0, 1) * 0.48)
+    d = plain(c, a, 0.7, 0.0, 0.0, edge="#8f6d5a", edgy=0.05)
     d["h"] = (-0.005 * lines).astype(np.float32)
     return d
+
+
+def planes(part, laps=260):
+    """Cheeks, brow and jaw as clean planes: the light has three hard tones, and every dent there would be a blot."""
+    from scipy.sparse import coo_matrix, diags
+    g = part.hi
+    F = np.array(g.f)
+    a, b = np.r_[F[:, 0], F[:, 1], F[:, 2]], np.r_[F[:, 1], F[:, 2], F[:, 0]]
+    A = coo_matrix((np.ones(len(a) * 2), (np.r_[a, b], np.r_[b, a])), (len(g.v), len(g.v))).tocsr()
+    A.data[:] = 1
+    W = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+    p = g.v - H
+    y, z = np.abs(p[:, 1]), p[:, 2]
+    keep = lambda y0, z0, ry, rz: step(1.0, 1.35, np.sqrt(((y - y0) / ry) ** 2 + ((z - z0) / rz) ** 2))
+    k = keep(0.092, 0.016, 0.070, 0.046) * keep(0, -0.050, 0.040, 0.085) * keep(0, -0.190, 0.062, 0.030) * step(-0.36, -0.28, z) * 0.9
+    for _ in range(laps):
+        g.v = g.v + k[:, None] * (W @ g.v - g.v) * 0.8
+    return part
 
 
 def head():
@@ -71,6 +97,7 @@ def head():
          L([(0.168, -0.046, -0.210), (0.198, 0, -0.212), (0.168, 0.046, -0.199)], [0.013, 0.025, 0.013])]
     for q in (1, -1):
         l.append(L([(0.112, q * 0.118, -0.050), (0.030, q * 0.172, -0.020)], [0.062, 0.046]))          # cheekbones, high
+        l.append(L([(0.116, q * 0.098, -0.075), (0.102, q * 0.080, -0.165)], [0.055, 0.050]))         # and what is under them, full
         l.append(L([(0.062, q * 0.072, -0.215), (-0.040, q * 0.122, -0.125)], [0.050, 0.058]))         # jaw
         l.append(L([(0.186, q * 0.022, 0.078), (0.168, q * 0.100, 0.098), (0.088, q * 0.176, 0.054)], [0.028, 0.034, 0.024]))
         l.append(L([(0.206, q * 0.032, -0.080), (0.196, q * 0.046, -0.090)], [0.027, 0.021]))
@@ -78,10 +105,12 @@ def head():
         l.append(L([(0.164, q * 0.050, -0.188 + 0.0055 * q), (0.200, q * 0.016, -0.172 + 0.0018 * q), (0.197, 0, -0.178)], [0.009, 0.0185, 0.015]))
 
     def cut(x):
-        """Hollows for the eyes."""
+        """Hollows for the eyes, flat below: their rim must lie behind the lid, or the cheek takes its light."""
         p = x - H
-        return BALL * 1.05 - np.sqrt((p[:, 0] - EYE[0]) ** 2 + (np.abs(p[:, 1]) - EYE[1]) ** 2 + (p[:, 2] - EYE[2]) ** 2)
+        z = p[:, 2] - EYE[2]
+        return BALL * 1.05 - np.sqrt((p[:, 0] - EYE[0]) ** 2 + (np.abs(p[:, 1]) - EYE[1]) ** 2 + np.where(z < 0, z / 0.70, z) ** 2)
     out = [grown(l, 8200, 0.018, 0.0054, flesh, cut=cut).on(follow({"head": ((0.05, 0, 2.3), (0.02, 0, 1.80), 0.15), "chest": ((-0.02, 0, 1.52), (-0.02, 0, 1.40), 0.02)}, 0.06)).set(name="face", dens=2.6, reach=0.03)]
+    planes(even(out[0], 20))
     for q, s in ((1, "L"), (-1, "R")):
         m = H + EYE * (1, q, 1)
         ahead = norm(V(1, -0.02 * q, -0.02))
@@ -118,7 +147,7 @@ def head():
             """The lower one, which does not move."""
             a = (0.5 - u) * 3.42
             b = math.pi - 0.30 - (0.84 + 0.05 * np.cos(a * 1.6)) * v
-            r = BALL * 1.135 + 0.002 * np.sin(v * math.pi)
+            r = BALL * (1.125 - 0.24 * (1 - v) ** 1.5) + 0.002 * np.sin(v * math.pi)        # its foot runs into the cheek
             return m + np.stack([np.cos(a) * np.sin(b), np.sin(a) * np.sin(b), np.cos(b) + 0 * a], -1) * np.asarray(r)[..., None]
         out.append(sheet(under, (13, 6), (70, 40), 0.009, flesh).on("head").set(name="lower lid", dens=2.4))
         e = H + V(-0.065, q * 0.188, -0.020)
@@ -229,13 +258,13 @@ def hair():
         g = np.sin((np.abs(p[:, 1]) * 0.5 + p[:, 2] * 0.9) * 150 + 9 * hand(c.P, 0.16, 5) + 20 * p[:, 0])
         col = mix(tile(c, HAIR_DARK), tile(c, HAIR), step(-0.7, -0.2, g))
         return plain(c, mix(col, tile(c, HAIR_LIT), step(0.5, 0.85, g + 0.3 * c.N[:, 2])), 0.9, edgy=0.1)
-    out.append(ball(1.0, 18, 70, combed).scale(0.238, 0.238, 0.212).move(*(H + V(-0.064, 0, 0.158))).on("head").set(name="scalp", dens=1.1))
+    out.append(ball(1.0, 18, 70, combed).scale(0.258, 0.258, 0.224).move(*(H + V(-0.084, 0, 0.156))).on("head").set(name="scalp", dens=1.1))
     for q, s in ((1, "L"), (-1, "R")):
         # parted in the middle, brushed back over the temples
         for k in range(9):
             f = k / 8
             o = H + V(0.168 - 0.16 * f, q * (0.004 + 0.050 * f), 0.212 + 0.085 * f)
-            p = [o, o + (-0.005 + 0.005 * f, q * (0.085 - 0.02 * f), -0.030), o + (-0.075, q * (0.165 - 0.045 * f), -0.110), o + (-0.160 + 0.04 * f, q * (0.195 - 0.06 * f), -0.245)]
+            p = [o, o + (-0.005 + 0.005 * f, q * (0.085 - 0.02 * f), -0.030), o + (-0.075, q * (0.182 - 0.045 * f), -0.110), o + (-0.160 + 0.04 * f, q * (0.214 - 0.06 * f), -0.245)]
             out.append(tress(p, 0.036 + 0.010 * f, [V(0.8, q * 0.3, 0.9), V(0.6, q * 0.8, 0.6), V(0.2, q * 1, 0.2), V(0, q * 1, 0.1)], f"hair.{s}", name="hair", lo=(6, 7), flat=0.62, many=5, prof=(0.6, 0.95, 1.0, 0.95, 0.8, 0.6)))
         for k in range(6):          # brows: fine, white
             f = k / 5
@@ -244,7 +273,7 @@ def hair():
             out.append(tress([o - d * 0.018, o + d * 0.022 + (0.006, 0, 0.004), o + d * 0.058], 0.0120, V(1, q * 0.3, 0.6), f"brow.{s}", name="brow", lo=(5, 4), flat=0.6, many=3))
         # the great braid before the shoulder, a small one behind it
         o = H + V(-0.05, q * 0.205, -0.19)
-        out += braid([o + (0, 0, 0.07), o + (0.05, q * 0.045, -0.14), o + (0.19, q * 0.035, -0.42), o + (0.30, q * 0.005, -0.74), o + (0.315, q * -0.020, -1.02)], 0.088, 4.6, [f"braid.{s}", f"braid2.{s}"], 1 if q > 0 else 4)
+        out += braid([o + (0, 0, 0.07), o + (0.05, q * 0.045, -0.14), o + (0.19, q * 0.035, -0.42), o + (0.30, q * 0.005, -0.67), o + (0.315, q * -0.020, -0.89)], 0.088, 4.6, [f"braid.{s}", f"braid2.{s}"], 1 if q > 0 else 4)
         o = H + V(-0.15, q * 0.200, -0.16)
         out += braid([o, o + (-0.01, q * 0.10, -0.18), o + (0.03, q * 0.235, -0.38), o + (0.10, q * 0.290, -0.62)], 0.052, 3.4, [f"hair.{s}", f"hair2.{s}"], 7 if q > 0 else 9)
     return out
@@ -260,7 +289,7 @@ def hat_at(a, r, z):
 
 def hat():
     """Woven reeds, a low crown; the sun before it, and the owner's band."""
-    row = np.array([(0.015, 0.285), (0.15, 0.280), (0.255, 0.235), (0.300, 0.130), (0.325, 0.045), (0.42, 0.030), (0.70, -0.012), (0.945, -0.085), (0.970, -0.105), (0.935, -0.108), (0.66, -0.048), (0.34, -0.010), (0.27, 0.030), (0.08, 0.050)])
+    row = np.array([(0.015, 0.285), (0.15, 0.280), (0.255, 0.235), (0.300, 0.130), (0.325, 0.045), (0.42, 0.030), (0.62, -0.006), (0.785, -0.068), (0.805, -0.087), (0.775, -0.091), (0.58, -0.042), (0.34, -0.010), (0.27, 0.030), (0.08, 0.050)])
 
     def fn(u, v):
         a = TAU * u
@@ -283,7 +312,7 @@ def hat():
         col = mix(col, tile(c, REED_LIT), step(0.55, 0.30, g) * np.where(over, 0.75, 0.35))
         col = mix(col, tile(c, REED_DARK), step(0.80, 0.94, g))
         col = col * (1 + 0.14 * hand(c.P, 0.22, 6))[:, None]
-        rim = step(0.925, 0.935, r)
+        rim = step(0.768, 0.776, r)
         col = mix(col, mix(tile(c, REED_DARK), tile(c, REED_LIT), step(-0.2, 0.3, np.sin(a * 90 + r * 60))), rim)
         below = (c.N[:, 2] < -0.2) * (r > 0.20)
         col = np.where(below[:, None], col * 0.62, col)
@@ -300,7 +329,7 @@ def hat():
     mid = hat_at(0, 0, 0.078)
     out.append(strap(ring, [norm(p - mid) for p in ring], 0.075, 0.020, cloth, closed=True, lo=34, hi=170).on("hat").set(name="band", dens=1.0))
     for w1, w2, long in ((0.0, 0.10, 0.62), (0.06, 0.20, 0.50)):       # its ends fall from the brim behind her shoulder
-        k = [hat_at(math.radians(-118) + w1, r_, z_) for r_, z_ in ((0.34, 0.08), (0.62, 0.035), (0.93, -0.055))]
+        k = [hat_at(math.radians(-118) + w1, r_, z_) for r_, z_ in ((0.34, 0.08), (0.56, 0.030), (0.775, -0.040))]
         p = [*k, k[2] + (-0.01, -0.030, -0.13), k[2] + (0.03, 0.01 + w2 * 0.3, -long * 0.62), k[2] + (-0.01, 0.02 + w2 * 0.6, -long)]
         out.append(leaf(p, 0.040, [(0, 0, 1), (0, 0, 1), (-0.4, -0.8, 0.9), (0.3, -1, 0.1), (0.5, -1, 0), (0.5, -1, 0)], cup=0.25, profile=[0.8, 1.0, 1.0, 1.0, 1.0, 1.0], thick=0.012, lo=(4, 11), puff=0, hi=(30, 120), skin=lambda c, info: cloth(c)).on(chain(["hat", "ribbon"], [p[0], p[2], p[5]])).set(name="ribbon", dens=0.9, ghost=True))
     # the sun
@@ -581,7 +610,7 @@ def guest():
     spec = importlib.util.spec_from_file_location("painted_bower", os.path.join(os.path.dirname(os.path.abspath(__file__)), "bower.py"))
     bower = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bower)
-    at, K = hat_at(math.radians(62), 0.60, 0.012), 0.50
+    at, K = hat_at(math.radians(62), 0.545, 0.016), 0.48
     out = []
     for p in bower.mouse():
         b = p.bone if isinstance(p.bone, str) else "tail"
@@ -602,10 +631,10 @@ def _turned(c, f, at, k, home):
     return d
 
 
-def _small(c, f, neck, big):
+def _small(c, f, back):
     """Paints a part of the head as if it stood where its script thinks."""
     was = c.P
-    c.P = (was + V(0, 0, 0.04) - neck) / big + neck
+    c.P = back(was)
     d = f(c)
     c.P = was
     return d
@@ -619,11 +648,11 @@ def gardener(textures=True):
     b("chest", (0, 0, 0.80), "hips")
     b("head", (-0.02, 0, 1.70), "chest")
     b("hat", H + V(-0.10, 0, 0.20), "head")
-    b("ribbon", hat_at(math.radians(-118), 0.93, -0.055), "hat")
+    b("ribbon", hat_at(math.radians(-118), 0.775, -0.040), "hat")
     for q, s in ((1, "L"), (-1, "R")):
         R = V(1, q, 1)
         for n, at, up in ((f"eye.{s}", H + EYE * R, "head"), (f"lid.{s}", H + EYE * R, "head"), (f"brow.{s}", H + V(0.18, 0.09, 0.09) * R, "head"), (f"hair.{s}", H + V(-0.10, 0.18, 0.02) * R, "head"),
-                          (f"hair2.{s}", H + V(-0.12, 0.36, -0.50) * R, f"hair.{s}"), (f"braid.{s}", H + V(-0.05, 0.205, -0.14) * R, "head"), (f"braid2.{s}", H + V(0.17, 0.24, -0.64) * R, f"braid.{s}")):
+                          (f"hair2.{s}", H + V(-0.12, 0.36, -0.50) * R, f"hair.{s}"), (f"braid.{s}", H + V(-0.05, 0.205, -0.14) * R, "head"), (f"braid2.{s}", H + V(0.17, 0.24, -0.58) * R, f"braid.{s}")):
             m.bones[n] = (tuple(at), up)
         sh, el, wr = (SHOULDER, ELBOW_L, WRIST_L) if q > 0 else (mirror(SHOULDER), ELBOW_R, WRIST_R)
         m.bones[f"arm.{s}"] = (tuple(sh), "chest")
@@ -644,19 +673,28 @@ def gardener(textures=True):
     b("guesthead", at + V(0, 0, 0.32 * bower.BIG * K), "guest")
     b("guesteye", at + V(0, 0, 0.388 * bower.BIG * K), "guesthead")
     b("guesttail", at + V(0, 0, 0.08 * bower.BIG * K), "guest")
-    top = [*head(), *hair(), *hat(), *mouse]
-    NECK, BIG = V(-0.05, 0, 1.70), 1.08         # the head a little larger than life
-    grow_ = lambda v: (np.asarray(v, float) - NECK) * BIG + NECK - V(0, 0, 0.04)
-    for p in top:
-        p.warp(grow_)
-        if callable(p.bone):        # weights along the path it was built on
-            p.bone = lambda v, f=p.bone: f((v + V(0, 0, 0.04) - NECK) / BIG + NECK)
-        p.skins = [(lambda c, f=f: _small(c, f, NECK, BIG)) if f is not None else None for f in p.skins]
-    kin = {"head"}
+    NECK, BIG = V(-0.05, 0, 1.70), 1.22         # the head larger than life, the hat less so, her eyes where the other two have theirs
+    DOWN = V(0, 0, 0.35 * BIG - 0.338)
+    CROWN, HAT = V(*m.bones["hat"][0]), 0.82
+    grow_ = lambda v: (np.asarray(v, float) - NECK) * BIG + NECK - DOWN
+    back = lambda v: (np.asarray(v, float) + DOWN - NECK) / BIG + NECK
+    grow_hat = lambda v: grow_((np.asarray(v, float) - CROWN) * HAT + CROWN)
+    back_hat = lambda v: (back(v) - CROWN) / HAT + CROWN
+    top = []
+    for parts, to, fro in (([*head(), *hair()], grow_, back), ([*hat(), *mouse], grow_hat, back_hat)):
+        for p in parts:
+            p.warp(to)
+            if callable(p.bone):        # weights along the path it was built on
+                p.bone = lambda v, f=p.bone, fro=fro: f(fro(v))
+            p.skins = [(lambda c, f=f, fro=fro: _small(c, f, fro)) if f is not None else None for f in p.skins]
+            top.append(p)
+    kin, worn = {"head"}, {"hat"}
     for n, (at, up) in list(m.bones.items()):
         if up in kin:
             kin.add(n)
-            m.bones[n] = (tuple(grow_(at)), up)
+            if up in worn:
+                worn.add(n)
+            m.bones[n] = (tuple((grow_hat if n in worn else grow_)(at)), up)
     m.add(top, robe(), collar(), mantle(), arms(), seedling(), shears())
     for p in m.parts:       # she hardly moves: all shade each other, and a bake takes minutes, not ten
         p.ghost, p.alone = False, p.name in ("eye", "lid", "bead")
