@@ -11,40 +11,40 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 
 | A minute, one base | StarCraft II | Ours, measured |
 |---|---|---|
-| Ore, 8 patches, 16 workers | 925 | 930 |
-| Ore, 8 patches, 24 workers | 1140 | 1120 |
-| Ore, more than that | no more | 1155 with 30 |
-| Oil, one pump, 3 workers | 163 | 156 |
+| Ore, 8 patches, 16 workers | 925 | 920 |
+| Ore, 8 patches, 24 workers | 1140 | 1140 |
+| Ore, more than that | no more | 1170 with 30 |
+| Oil, one pump, 3 workers | 163 | 158 |
 | Oil, a camp's vent | 163 for one geyser | 162, without workers |
 | A patch, a vent | 1800 and 900, 2250 | the same |
 | A start | 12 workers, 50 ore | the same |
 
-StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, hall and ore as far apart as there; on the mesa, whose ore lies north of the hall, a tenth more.
+StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, and within 2% on the others.
 
-To get there workers mine at 0.4 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
+To get there workers mine at 0.35 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
 
 **Not StarCraft II's, by the owner's decision**: no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
+`tools/opening.gd` on the large moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
 
 | A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
 |---|---|---|---|---|
-| Marshal | 960 with 21 workers | 1610 with 37 | 2850 with 52 | 4160 with 66 |
-| Shepherd | 1180 with 29 | 2410 with 52 | 3690 with 66 | 4930 with 66 |
-| Gardener | 970 with 21 | 1590 with 37 | 2910 with 55 | 4450 with 66 |
+| Marshal | 830 with 20 workers | 1330 with 35 | 2360 with 50 | 3090 with 66 |
+| Shepherd | 1040 with 27 | 1920 with 42 | 2990 with 60 | 4340 with 70 |
+| Gardener | 840 with 20 | 1320 with 35 | 2440 with 52 | 3220 with 66 |
 
 Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
 
-- **The army is full after 6 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
-- First great unit: Cruiser 6:04, Rhino 6:39, Pollen Mother 7:48.
+- **The army is full after 7 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
+- First great unit: Cruiser 6:58, Brood Moth 6:49, Pollen Mother 7:43.
 
 ## Humans: units
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SCV | Mechanic `mechanic` | 50 | 0 | 1 | 12 | 45 | 0 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
+| SCV | Mechanic `mechanic` | 50 | 0 | 1 | 12 | 45 | 0 | 0 | 3.94 | - | - | Mines at 0.35 of its speed near a hall: see The economy |
 | Marine | Archer `archer` | 50 | 0 | 1 | 18 | 45 | 0 | 0 | 3.15 | 6, 0.61 s, range 5 | - |  |
 | Marauder | Sapper `sapper` | 100 | 25 | 2 | 21 | 125 | 0 | 1 | 3.15 | 10 +10 armored, 1.07 s, range 6 | - |  |
 | Reaper | Raider `raider` | 50 | 50 | 1 | 32 | 60 | 0 | 0 | 5.25 | 4 x2, 0.79 s, range 5 | - |  |
@@ -89,7 +89,7 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Drone | Ore Beetle `ore_beetle` | 50 | 0 | 1 | 12 | 40 | 0 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
+| Drone | Ore Beetle `ore_beetle` | 50 | 0 | 1 | 12 | 40 | 0 | 0 | 3.94 | - | - | Mines at 0.35 of its speed near a hall: see The economy |
 | Overlord | Blowfly `blowfly` | 100 | 0 | 0 | 18 | 200 | 0 | 0 | 0.9 | - | - | Out of the game; nobody can make one |
 | Zergling | Dire Wolf `wolf` | 25 | 0 | 0.5 | 17 | 35 | 0 | 0 | 4.13 | 5, 0.497 s, range 0.1 | speed, cooldown |  |
 | Baneling | Puffer `puffer` | 25 | 25 | 0.5 | 14 | 30 | 0 | 0 | 3.5 | 16 +19 light +64 structure, 0.6 s, range 0.25 | ore, oil, time, army, health, speed |  |
@@ -99,10 +99,10 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Hydralisk | Quillback `quillback` | 100 | 50 | 2 | 24 | 90 | 0 | 0 | 3.15 | 12, 0.59 s, range 5 | - |  |
 | Lurker | Burrower `croc` | 150 | 150 | 3 | 18 | 190 | 0 | 1 | 4.13 | - | health, armor |  |
 | Lurker | Burrower `croc_set` | 150 | 150 | 3 | 18 | 190 | 0 | 1 | 4.13 | 20 +10 armored, 1.43 s, range 8 | damage |  |
-| Queen | Nurse Bee `nurse` | 175 | 0 | 2 | 36 | 175 | 0 | 1 | 1.31 | 4 x2, 0.71 s, range 5<br>9, 0.71 s, range 7 (air) | ore, health |  |
+| Queen | Nurse Bee `nurse` | 175 | 0 | 2 | 36 | 175 | 0 | 1 | 2.62 (1.31) | 4 x2, 0.71 s, range 5<br>9, 0.71 s, range 7 (air) | ore, health | We have no creep: she walks twice as fast, and begins with 50 energy instead of 25 |
 | Infestor | Sporecap `sporecap` | 100 | 150 | 2 | 36 | 90 | 0 | 0 | 3.15 | - | - |  |
 | Swarm Host | Brood Nest `nest` | 100 | 75 | 3 | 29 | 160 | 0 | 1 | 3.15 | - | - |  |
-| Locust | Locust `locust` | 0 | 0 | 0 | 1 | 50 | 0 | 0 | 2.62 | 10, 0.43 s, range 3 | - |  |
+| Locust | Locust `locust` | 0 | 0 | 0 | 1 | 50 | 0 | 0 | 3.15 (2.62) | 10, 0.43 s, range 3 | - | We have no creep, on which theirs is 40% faster |
 | Ultralisk | Rhino `rhino` | 275 | 200 | 6 | 39 | 500 | 0 | 2 | 4.13 | 35, 0.61 s, range 1 | ore, oil, army |  |
 | Mutalisk | Glaive Bat `bat` | 100 | 100 | 2 | 24 | 120 | 0 | 0 | 5.6 | 9, 1.09 s, range 3 | - |  |
 | Corruptor | Blightwing `blightwing` | 150 | 100 | 2 | 29 | 200 | 0 | 2 | 4.72 | 14 +6 massive, 1.36 s, range 6 (air) | - |  |
@@ -130,13 +130,12 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Ultralisk Cavern | Rhino Cavern `tunnel_worm` | 150 | 200 | 46 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
 | Spine Crawler | Whip Worm `whip_worm` | 100 | 0 | 36 | 300 | 0 | 2 | 25 +5 armored, 1.32 s, range 7 | - | On the shelf: nobody can build it for now. |
 | Spore Crawler | Dart Nest `drill_nest` | 75 | 0 | 21 | 400 | 0 | 1 | 20 +10 bio, 0.61 s, range 7 (air) | damage | On the shelf: nobody can build it for now. |
-| Creep Tumor | Moss Bulb `tumor` | 0 | 0 | 11 | 50 | 0 | 0 | - | - | Moss |
 
 ## Plants: units
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Probe | Root Mole `root_mole` | 50 | 0 | 1 | 12 | 20 | 20 | 0 | 3.94 | - | - | Mines at 0.4 of its speed near a hall: see The economy |
+| Probe | Root Mole `root_mole` | 50 | 0 | 1 | 12 | 20 | 20 | 0 | 3.94 | - | - | Mines at 0.35 of its speed near a hall: see The economy |
 | Zealot | Thornblade `thornblade` | 100 | 0 | 2 | 20 | 100 | 50 | 1 | 3.15 | 8 x2, 0.86 s, range 0.1 | speed, range, cooldown |  |
 | Stalker | Bramble Strider `bramble` | 125 | 50 | 2 | 23 | 80 | 80 | 1 | 4.13 | 13 +5 armored, 1.34 s, range 6 | - |  |
 | Sentry | Bulb Ward `bulb` | 50 | 100 | 2 | 23 | 40 | 40 | 1 | 3.15 | 6, 0.71 s, range 5 | - |  |
@@ -262,8 +261,6 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Become a Burrower `to_croc` | - | - | - | - | - | 50/100 | - |  |
 | Burrow `burrow_croc` | - | - | - | 2 | - | - | - |  |
 | Unburrow `unburrow_croc` | - | - | - | 0.8 | - | - | - |  |
-| Moss Bulb `tumor` | 25 | - | 1 | - | - | - | - |  |
-| Spread `tumor_spread` | - | 14 | 10 | - | - | - | - |  |
 | Transfuse `transfuse` | 50 | - | 7 | - | - | - | - |  |
 | Fungus `fungus` | 75 | - | 10 | 2.9 | 30 | - | - | Holds, theirs only slows |
 | Dominate `dominate` | 100 | - | 9 | - | - | - | - |  |

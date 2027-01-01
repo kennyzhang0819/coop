@@ -11,7 +11,6 @@ const States := preload("res://view/states3d.gd")
 const Brood := preload("res://view/brood3d.gd")
 const Quality := preload("res://view/quality3d.gd")
 const Bars := preload("res://view/bars3d.gd")
-const Moss := preload("res://view/moss3d.gd")
 const LIGHTS := 8
 const THICK := {"low": 0.5, "medium": 0.8, "high": 1.0} # how much of each effect, by the level in quality3d.gd
 const LIT := {"low": 0, "medium": 6, "high": 8} # lights at once
@@ -31,7 +30,6 @@ var materials: Array[ShaderMaterial] = [] # those that lie in the fog
 var bars: Bars
 var zones: Zones
 var states: States
-var moss: Moss
 var brood: Brood
 var reveal := false
 var rich := 1.0 # less when much goes on
@@ -89,7 +87,6 @@ func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 	flat.size = Vector2.ONE
 	flat.subdivide_width = 5
 	flat.subdivide_depth = 5
-	moss = Moss.new(self)
 	marks = Pool.new(flat, "fx_mark", 320, false, 1)
 	marks_now = Pool.new(flat, "fx_mark", 256, true, 2)
 	zones = Zones.new(self)
@@ -105,16 +102,11 @@ func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 	bars = Bars.new()
 	brood = Brood.new(self)
 	add_child(brood)
-	add_child(moss)
 	for p: Pool in _pools():
 		add_child(p)
 		p.mat.set_shader_parameter("grain", grain)
 		p.mat.set_shader_parameter("heights", land)
 		p.mat.set_shader_parameter("heights_at", land_at)
-	moss.mat.set_shader_parameter("grain", grain)
-	moss.mat.set_shader_parameter("heights", land)
-	moss.mat.set_shader_parameter("heights_at", land_at)
-	materials = [moss.mat]
 	add_child(bars)
 	for i in LIGHTS:
 		var l := OmniLight3D.new()
@@ -937,8 +929,8 @@ func _on_power(e: Dictionary) -> void:
 			if ship:
 				puff(Looks.FLASH, Vector3(e.pos.x, g.y + Units.FLY + 1.2, e.pos.y), Vector3.ZERO, 3.2, 3.8, 0.35, Looks.tone("gold"), 0, 1, 0, 0, 0.24)
 				jolt(g, 0.5, 0.25)
-		"p_moss", "p_field":
-			var tone := Looks.tone("bile") if e.k == "p_moss" else Looks.tone("cyan")
+		"p_honey", "p_field":
+			var tone := Looks.tone("gold") if e.k == "p_honey" else Looks.tone("cyan")
 			streak(Looks.PILLAR, g + Vector3(0, 20, 0), g, 0.9, 0.7, tone)
 			for i in 22:
 				puff(Looks.PETAL, g + spread(1.0, 0.4), spread(r * 0.9, 4.0), 0.24, 0.14, _rng.randf_range(0.8, 1.4), tone.lerp(Color(0.4, 0.7, 0.3), luck()), 3.0, 1.4, 5)
@@ -1075,7 +1067,6 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	for p in _every:
 		p.show_now(now)
 	bars.show_all(w, units, cam)
-	moss.show_all(w, now, delta)
 	for i in LIGHTS:
 		var l: Dictionary = _lit[i]
 		var k: float = (now - l.born) / maxf(l.life, 0.001)

@@ -36,8 +36,6 @@ func cast_error(u: Unit, a: String) -> String:
 			return "The army is full"
 	if a == "unload" and u.cargo.is_empty():
 		return "Nobody inside"
-	if ab.has("once") and u.ab_cd.has(a + "_used"):
-		return "Already used"
 	return ""
 
 
@@ -65,11 +63,6 @@ func point_error(u: Unit, a: String, at: Vector2) -> String:
 		at = u.pos + (at - u.pos).limit_length(range_of(u, a))
 	if ab.has("sight") and u.team == 0 and not seen_at(at):
 		return "Needs sight there"
-	if ab.has("on_moss"):
-		if not on_moss(at):
-			return "Must stand on moss"
-		if not free_at(at):
-			return "No room there"
 	return ""
 
 
@@ -472,13 +465,6 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			emit("boom", at, {"r": 2.0, "tone": "cyan"})
 		"bile":
 			_zone("bile", u, at, ab, {"until": tick + Defs.ticks(ab.fuse), "start": u.pos})
-		"tumor", "tumor_spread":
-			var c := at.floor() + Vector2(0.5, 0.5)
-			if on_moss(c) and free_at(c):
-				var b := spawn("tumor", u.owner, c)
-				b.ab_cd["tumor_spread"] = tick + 14 * TICK
-				if a == "tumor_spread":
-					u.ab_cd["tumor_spread_used"] = 1
 		"transfuse":
 			t.hp = minf(t.hp_max, t.hp + ab.heal)
 			add_buff(t, "heal", 7.0, 50.0 / 7.0)
@@ -694,8 +680,6 @@ func _zones() -> void:
 				_zone_more(z, over)
 		if not over:
 			keep.append(z)
-		elif z.k == "moss":
-			_renew_grounds()
 	zones = keep
 
 

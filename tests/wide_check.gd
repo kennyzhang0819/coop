@@ -26,10 +26,11 @@ func _init() -> void:
 		var start := at(m.starts[0])
 		var home: int = w._part_of(1, Vector2i(w.near_free(start + Vector2(0, 5)))) # as large bodies walk
 		var lost: Array = []
-		for q: Array in m.expands + m.objectives + m.camps + m.enemy.halls + m.enemy.spines + m.enemy.spores + m.waves.map(func(v: Dictionary) -> Array: return v.from) + [m.starts[1]]:
+		for q: Array in m.expands + m.objectives + m.camps + m.enemy.halls + m.enemy.spines + m.enemy.spores + m.waves.map(func(v: Dictionary) -> Array: return v.from):
 			if w.land_at(at(q)) == World.VOID or w._part_of(1, w._nearest_in(1, -1, at(q))) != home or w._spot(1, w._nearest_in(1, -1, at(q))).distance_to(at(q)) > 2.0:
 				lost.append(q)
 		ok(lost.is_empty(), "large units get to every place %s" % [lost])
+		ok(m.starts.size() == 1 and m.expands.size() == 2 and m.ore.size() == 24 and m.vents.size() == 6, "one start and two expansions, eight patches and two vents each")
 		var steep := 0
 		for y in range(1, n - 1):
 			for x in range(1, n - 1):

@@ -36,8 +36,6 @@
 "to_croc":{"cost":[50,100],"name":"Become a Burrower","icon":"bore","k":"C","req":"hive1","grow":"croc","text":"Tears lines from under the ground."},
 "burrow_croc":{"name":"Burrow","icon":"burrow","k":"D","to":"croc_set","time":2.0,"text":"Hides and attacks in a line."},
 "unburrow_croc":{"name":"Unburrow","icon":"rise","k":"D","to":"croc","time":0.8},
-"tumor":{"name":"Moss Bulb","icon":"grows","k":"C","aim":"point","range":1,"energy":25,"text":"Spreads moss. Beasts on it are 30% faster.","on_moss":true},
-"tumor_spread":{"name":"Spread","icon":"grows","k":"C","aim":"point","range":10,"cd":14,"once":true,"text":"One more bulb.","on_moss":true},
 "transfuse":{"name":"Transfuse","icon":"mend","k":"T","aim":"ally","only":"bio","range":7,"energy":50,"heal":75,"text":"Heals 75 at once and 50 more over 7 s.","houses":true},
 "fungus":{"name":"Fungus","icon":"fungus","k":"F","aim":"point","range":10,"energy":75,"r":2.25,"dmg":30,"time":2.9,"text":"30 damage and holds everybody in it for 3 s."},
 "dominate":{"name":"Dominate","icon":"dominate","k":"E","aim":"enemy","only":"unit","range":9,"energy":100,"text":"An enemy fights for you for up to 11 s, while the Sporecap holds still.","channel":11},

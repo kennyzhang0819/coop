@@ -49,7 +49,7 @@ func begin(o: Dictionary) -> void:
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
 	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
-		if players[i].plays():
+		if players[i].plays() and i < map.starts.size(): # the newer maps have no place for a second one
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
 		_lay_camps(land_of)
@@ -125,7 +125,7 @@ func step() -> void:
 	if tick % 6 == 0:
 		_show_sight()
 	if probing: probe.call("sight")
-	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
+	if fields_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
@@ -471,7 +471,7 @@ func _reap() -> void:
 	for u in fallen:
 		if u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
-			moss_changed = tick
+			fields_changed = tick
 		_houses.erase(u)
 		by_id.erase(u.id)
 		units.erase(u)

@@ -22,34 +22,34 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 
 | A minute, one base | StarCraft II | Ours, measured |
 |---|---|---|
-| Ore, 8 patches, 16 workers | 925 | 930 |
-| Ore, 8 patches, 24 workers | 1140 | 1120 |
-| Ore, more than that | no more | 1155 with 30 |
-| Oil, one pump, 3 workers | 163 | 156 |
+| Ore, 8 patches, 16 workers | 925 | 920 |
+| Ore, 8 patches, 24 workers | 1140 | 1140 |
+| Ore, more than that | no more | 1170 with 30 |
+| Oil, one pump, 3 workers | 163 | 158 |
 | Oil, a camp's vent | 163 for one geyser | 162, without workers |
 | A patch, a vent | 1800 and 900, 2250 | the same |
 | A start | 12 workers, 50 ore | the same |
 
-StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, hall and ore as far apart as there; on the mesa, whose ore lies north of the hall, a tenth more.
+StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, and within 2% on the others.
 
-To get there workers mine at 0.4 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
+To get there workers mine at 0.35 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
 
 **Not StarCraft II's, by the owner's decision**: no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
+`tools/opening.gd` on the large moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
 
 | A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
 |---|---|---|---|---|
-| Marshal | 960 with 21 workers | 1610 with 37 | 2850 with 52 | 4160 with 66 |
-| Shepherd | 1180 with 29 | 2410 with 52 | 3690 with 66 | 4930 with 66 |
-| Gardener | 970 with 21 | 1590 with 37 | 2910 with 55 | 4450 with 66 |
+| Marshal | 830 with 20 workers | 1330 with 35 | 2360 with 50 | 3090 with 66 |
+| Shepherd | 1040 with 27 | 1920 with 42 | 2990 with 60 | 4340 with 70 |
+| Gardener | 840 with 20 | 1320 with 35 | 2440 with 52 | 3220 with 66 |
 
 Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
 
-- **The army is full after 6 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
-- First great unit: Cruiser 6:04, Rhino 6:39, Pollen Mother 7:48.
+- **The army is full after 7 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
+- First great unit: Cruiser 6:58, Brood Moth 6:49, Pollen Mother 7:43.
 """
 
 # what a search gave back from Liquipedia or Blizzard's notes; all else is from memory
@@ -69,9 +69,11 @@ READ = {
 }
 # key -> {field: theirs}, and the reason
 DIFF = {
-    'mechanic': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
-    'ore_beetle': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
-    'root_mole': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
+    'nurse': ({'speed': 1.31}, 'We have no creep: she walks twice as fast, and begins with 50 energy instead of 25'),
+    'locust': ({'speed': 2.62}, 'We have no creep, on which theirs is 40% faster'),
+    'mechanic': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
+    'ore_beetle': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
+    'root_mole': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
     'rover': ({}, 'The range is the least certain number of the page'),
     'thunderer': ({}, 'Keeps the older stun gun (Barrage)'),
     'gazer': ({'ore': 150, 'time': 30}, 'Theirs is an Overlord (100 ore, 18 s) and its change (50/50, 12 s). Ours hatches directly: half of the Overlord\'s ore was for supply, which we do not have'),
@@ -83,7 +85,6 @@ DIFF = {
     'cellar': ({'ore': 100}, 'No supply: nobody builds one'),
     'glass_bud': ({'ore': 100}, 'No supply; comes only from Seed a Field'),
     'great_den': ({}, 'Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker'),
-    'tumor': ({}, 'Moss'),
     'p_attack': ({}, 'One line for all weapons, theirs has ground and air apart'),
     'h_attack': ({}, 'One line for all weapons. Infantry\'s price; their vehicles and ships pay more'),
     'h_armor': ({}, 'One line for all. Infantry\'s price'),

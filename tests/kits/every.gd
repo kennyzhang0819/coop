@@ -57,7 +57,7 @@ func t_every_ability_takes_its_price() -> void:
 	for pair: Array in casters():
 		var a: String = pair[1]
 		var ab: Dictionary = Defs.ABILITIES[a]
-		if a in ["unload", "merge", "tumor", "tumor_spread"]:
+		if a in ["unload", "merge"]:
 			continue # have tests of their own
 		field("gardener" if Defs.UNITS[pair[0]].race == "plants" else "marshal")
 		open(a)

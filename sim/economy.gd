@@ -2,7 +2,7 @@ extends "res://sim/casts.gd"
 ## Workers, buildings, training, research. Workers mine as in StarCraft II: one at a time digs at a patch or is in a pump, the next waits
 ## or takes a free patch; so two a patch are worth twice one, a third a little, and more nothing.
 
-const ORE_TIME := 1.8 # 1.99 in StarCraft II, where the next one begins without a pause; held against its income by tools/income.gd
+const ORE_TIME := 1.99 # in seconds at Faster, as all times here; held against StarCraft II's income by tools/income.gd
 const GAS_TIME := 1.48
 const MINES := 13.0 # how far from a hall its ore and vents lie
 
@@ -296,7 +296,6 @@ func _work(b: Unit, dt := DT) -> void:
 			b.shield = minf(b.shield_max, b.shield + b.shield_max * step)
 		if b.built >= 1.0:
 			b.built = 1.0
-			b.born = tick # moss spreads from now on
 			emit("built", b.pos, {"u": b.id, "owner": b.owner, "kind": b.kind})
 			_renew_grounds()
 			recount()
@@ -434,8 +433,8 @@ func place_error(owner: int, kind: String, center: Vector2, known := true) -> St
 	return ""
 
 
-## Why a player cannot put up a building there, or "". Halls go wherever one sees; all else near a hall or a pump one holds, Beasts
-## also wherever there is moss, Plants in any field.
+## Why a player cannot put up a building there, or "". Halls go wherever one sees; all else near a hall or a pump one holds, Plants
+## in any field as well.
 func build_error(owner: int, kind: String, center: Vector2) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
 	if d.race != players[owner].c.race or not d.has("structure") or d.cost[0] <= 0 or d.has("shelf"):
@@ -456,13 +455,7 @@ func near_base(owner: int, kind: String, center: Vector2) -> bool:
 		if b.owner == owner and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node") and b.hp > 0.0:
 			if b.pos.distance_to(center) <= float(Defs.RULES.build_near if b.tag != "node" else Defs.RULES.build_near_node):
 				return true
-	match Defs.UNITS[kind].race:
-		"beasts":
-			var r := plot(kind, center)
-			return on_moss(Vector2(r.position) + Vector2(0.5, 0.5)) and on_moss(Vector2(r.end) - Vector2(0.5, 0.5))
-		"plants":
-			return in_field(center)
-	return false
+	return Defs.UNITS[kind].race == "plants" and in_field(center)
 
 
 ## Why a house cannot be put up there just now, or "": the place first, then the money.

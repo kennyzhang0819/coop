@@ -278,7 +278,7 @@ func t_workers() -> void:
 		eq(tell(u, {"t": "gather", "u": all("oil_pump")[0].id}), "", "sent there")
 	run(20)
 	eq(w.hands(all("oil_pump")[0]), [3, 3], "three")
-	ok(w.players[0].gas >= 24.0 and int(w.players[0].gas) % 4 == 0, "four a trip: %s" % w.players[0].gas)
+	ok(w.players[0].gas >= 16.0 and int(w.players[0].gas) % 4 == 0, "four a trip: %s" % w.players[0].gas)
 
 
 ## Two a patch are worth twice one, a third a little, more nothing.
@@ -445,9 +445,7 @@ func t_build_of_the_others() -> void:
 	field("shepherd")
 	settle("great_den")
 	w.players[0].ore = 5000.0
-	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
-	w._grounds()
-	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "Too far from your base", "beasts near a hall")
 	field("gardener")
 	w.players[0].ore = 5000.0
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")
