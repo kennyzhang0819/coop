@@ -59,10 +59,13 @@ def wing():
         n = c.noise(0.24, 2, 11)
         hem = step(0.80, 0.86, v + 0.10 * (n - 0.5))                                  # its edge has lain in the earth
         fold = np.abs(np.sin(u * 31 + 2.0 * n)) ** 3 * step(0.15, 0.6, v)
-        a = mix(tile(c, "#9a9498"), tile(c, "#57504f"), hem) * (0.94 + 0.22 * n - 0.20 * fold)[:, None]
+        a = tile(c, "#dccdb2") * (0.92 + 0.16 * n - 0.24 * fold)[:, None]                  # the winding sheet he was buried in
+        a = mix(a, tile(c, "#a5845e"), step(0.56, 0.84, v + 0.26 * (n - 0.5)) * 0.9)     # drawn brown from below
+        a = mix(a, tile(c, "#4d4034"), hem)
+        mould_ = c.noise(0.13, 2, 23)
+        a = mix(a, tile(c, "#8d8e78"), step(0.72, 0.76, mould_) * (1 - hem) * 0.85)
         under = c.q[:, 2] < -0.5
-        d = plain(c, a * np.where(under, 0.7, 1.0)[:, None], 0.95, edgy=0.2)
-        d["team"] = (1 - hem).astype(np.float32)
+        d = plain(c, a * np.where(under, 0.66, 1.0)[:, None], 0.95, edge="#ddd3b4", edgy=0.45)
         return d
     out = []
     sheet_ = sheet(lambda u, v: membrane(1 - u, v), (17, 5), (120, 60), 0.014, dyed)
@@ -78,7 +81,7 @@ def wing():
         mid = [membrane(np.array([[x]]), np.array([[y]]))[0, 0] for x, y in ((0.5 + (u1 - 0.5) * 0.5, 0.5 if i else 0.02), (0.5 + (u1 - 0.5) * 0.85, 0.8 if i else 0.0))]
         path = [WRIST, mid[0], mid[1], end + (end - mid[1]) * 0.10] if i else [WRIST, lead(np.array([0.72]))[0], lead(np.array([0.88]))[0], end + (-0.04, 0.03, -0.01)]
         out += both(limb([p + up for p in path], [r * 1.25, r, r * 0.8, 0.004], (5, 6), (24, 70), spar).on(who).set(name="wing finger", soft=75, dens=0.8))
-    for top, low, name in ((WRIST, WR + (0.0, 0.0, 0.03), "hand"), (FINGERS[2], ANKLE + (-0.01, 0, 0.02), "shin")):        # the strings he hangs by
+    for top, low, name in ((WRIST, WR + (0.0, 0.0, 0.03), "hand"),):        # the strings he hangs by
         top, low = V(*top), V(*low)
 
         def tied(P, top=top, low=low, name=name):
@@ -115,7 +118,7 @@ def body():
 
 def flesh(c):
     sick = [((-0.04, 0, 0.98), 0.17)]
-    skin = hide("#4a4e50", "#2f3236", "#6d6e68", sick=sick, wounds=[((0.17, 0, 0.91), 0.035), ((-0.16, 0.05, 0.70), 0.045)], veins=0.0, rot=0.0, fold=0.2, size=0.9)
+    skin = hide("#7d8078", "#555853", "#a5a596", sick=sick, wounds=[((0.17, 0, 0.91), 0.035), ((-0.16, 0.05, 0.70), 0.045)], veins=0.0, rot=0.0, fold=0.2, size=0.9)
     out = [mould(c, 1700, 0.0075, skin, reach=0.022, bind=0.018).set(name="flesh")]
     palm = WR + (0.05, 0, -0.045)
     for y, l in ((0.030, 0.9), (0.0, 1.08), (-0.030, 0.95)):
@@ -188,9 +191,9 @@ def rags():
     """What he was dressed in hangs from his hips, in the owner's colour, for who looks from the side."""
     def fn(u, v):
         s = (u - 0.5) * 2
-        w = 0.085 * (1 - 0.25 * v) * (1 + 0.1 * np.cos(v * 8))
+        w = (0.155 + 0.080 * v) * (1 + 0.1 * np.cos(v * 8))
         tip = 1 - 0.28 * np.abs(((u * 3.0) % 1) * 2 - 1)
-        return np.stack([-0.255 - 0.36 * v * tip, s * w, 0.695 - 0.13 * v * tip + 0.015 * np.cos(s * 4 + v * 5)], -1)
+        return np.stack([-0.235 - 0.545 * v * tip, s * w, 0.715 - 0.15 * v * tip + 0.015 * np.cos(s * 4 + v * 5)], -1)
 
     def skin(c):
         d = plain(c, tile(c, "#9a9498") * (0.95 + 0.2 * c.noise(0.2, 2, 5))[:, None], 0.95, edgy=0.2)

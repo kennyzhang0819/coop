@@ -1,4 +1,4 @@
-"""The Dread Hulk, painted: a hill that walks. Turf and five big gravestones on his back in place of many small things, one spire of
+"""The Dread Hulk, painted: a hill that walks. Turf and four big gravestones on his back in place of many small things, one spire of
 growth, a grave slab for a pauldron, and the bell half as large again."""
 from blight_brush import *
 
@@ -25,7 +25,7 @@ def yard(c):
     g = drape(c, 0.10, region, 900, 0.021, turf(), folds=lump, reach=0.06, soft=60, inner=0.05, q=lambda P: np.column_stack([region(P), P[:, 0], P[:, 1]]))
     g.bone = "chest"
     out = [g.set(name="turf", dens=0.8)]
-    for at, w, h, kind, lean, turn in (((-0.16, 0.66), 0.31, 0.84, "round", (18, 12), 10), ((-0.18, -0.52), 0.32, 0.80, "peak", (22, -10), -10), ((-0.78, 0.52), 0.27, 0.62, "broken", (6, 16), 14),
+    for at, w, h, kind, lean, turn in (((-0.16, 0.66), 0.31, 0.84, "round", (18, 12), 10), ((-0.18, -0.52), 0.32, 0.80, "peak", (22, -10), -10), 
                                        ((-0.74, -0.74), 0.36, 1.05, "cross", (8, -14), -14)):
         out.append(stand(headstone(w, h, kind, 0.16), c, at, lean, turn, -0.05).on("chest"))
     return out

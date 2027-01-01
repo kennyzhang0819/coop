@@ -115,7 +115,7 @@ func _init(f: Node3D) -> void:
 		p.mat.set_shader_parameter("films", films())
 	stains.mat.set_shader_parameter("lies", true)
 	for n: String in Bodies.ALL:
-		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 0)
+		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 3 if n == "ice" else 0) # ice lets the land through: after what lies there
 	for n: String in ["humans", "beasts", "plants", "blight", "states"]:
 		who.append(load("res://view/spells/%s.gd" % n))
 	for g in who:
@@ -162,7 +162,9 @@ func film_now(which: int, paint: int, at: Vector3, r: float, p: float, seed_ := 
 func flash(at: Vector3, r: float, paint: int, wait := 0.0) -> void:
 	fx.puff(fx.Looks.GLOW, at, Vector3.ZERO, r * 1.1, r * 1.3, 0.11, color(paint).lerp(Color.WHITE, 0.45), 0, 1, 0, 0, wait)
 	film(STAR, paint, at, r * 0.7, r * 0.9, 0.13, wait, Vector3.ZERO, FACE, fx.luck() * TAU)
-	lay(LIGHT, paint, fx.land_at(Vector2(at.x, at.z)), r * 1.9, r * 2.0, 0.30, 9.0, wait)
+	var g: Vector3 = fx.land_at(Vector2(at.x, at.z))
+	if at.y - g.y < 2.2: # from high up it would be a spot that belongs to nobody
+		lay(LIGHT, paint, g, r * 1.9, r * 2.0, 0.30, 9.0, wait)
 
 
 ## A pool of something thick that dries up at its end.

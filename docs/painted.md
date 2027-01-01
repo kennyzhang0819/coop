@@ -14,7 +14,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest | - | Blowfly, Sporecap, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom | - | Bramble Strider, Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
+| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider | - | Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
 | Blight and the missions' | Buildings | Wound, Blight Den | - | Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
@@ -160,7 +160,7 @@ Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/
 
 Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
 
-![Dire Wolf and Impostor, before and after](images/units/badge_trial.jpg)
+![Dire Wolf and Impostor, before and after](images/units/badge_trial_beasts.jpg)
 
 | | Its own | The owner's | |
 | --- | --- | --- | --- |
@@ -224,3 +224,27 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
 - New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
 - See it cast in the game: `tools/act_shot.gd`.
+
+## The Blight: who they were, and what they wear
+
+The badge is small, 5 to 10 percent: they are the foe wherever one meets them, known by violet light and their dead. All else is what they were buried in. [Ghoul and Blight Den before and after](images/units/badge_trial.jpg). Done: Ghoul (5), Blight Den (6 from the gate's side, 3 from all sides); the others follow when the two are approved.
+
+| | In life | Colour of their own | The badge |
+| --- | --- | --- | --- |
+| Shambler, hair and shawl | a widow | black wool gone rusty, ash grey hair | the ribbon round her hips |
+| Shambler, sack | hanged for a thief | undyed hemp and a pale sack | a rag tied round the arm |
+| Shambler, split skull | a drowned fisherman | sea green oilcloth, salt at the edges | the neckerchief |
+| Brute | a smith | scorched leather apron, soot | the belt sash |
+| Dread Hulk | a giant who carries the churchyard | slate skin, turf, pale stones | a strip of altar cloth at the loins |
+| Runner | a hunting hound | rust brown hide, ribs showing | the collar |
+| Ghoul | somebody who was never given a coffin | winding sheet: yellowed linen, brown at the hem, mould | the rag at the hip |
+| Bloater | an innkeeper | wine red gone brown, oak and hoop iron | the towel over the shoulder |
+| Slinger | an old soldier | buff coat, tin hat | the band round the hat and one cuff |
+| Hex Warlord | a bishop | moth-eaten ivory and tarnished brass on iron | the lining of the cape's collar and the tabard |
+| Night Freight | a giant's skull on an engine | rust, soot, chapel roof of wet slate | the cloth on the boiler |
+| Freight Car | those nobody fetched | tar black tarpaulin, pale coffins | one pennant on the tail board |
+| Wound | the churchyard itself | turf, torn earth, grave cloths in old linen | two of the cloths |
+| Blight Den | a giant who was mourned | charcoal shroud, candle wax, moss | the tongue and two pennants |
+| Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
+| Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
+| Grub Hole | a well | wet stone and pale grub | the rag on the well rope |

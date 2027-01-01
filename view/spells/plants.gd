@@ -35,6 +35,7 @@ static func area_storm(s: S, z: Dictionary, at: Vector3, r: float, _gone: float,
 			s.film_now(S.PUFF, S.SMOKE, at_, l[2] * r * 1.12 * k, 0.05, float(l[0] > 0.0), Color(l[3] * 1.35, l[3] * 1.65, l[3] * 2.5, 0.97))
 	if left < 0.2:
 		return
+	_fence(s, z, r * k, S.BLUE if night else S.ROT)
 	if s.fx.luck() < delta * (11.0 if night else 7.0):
 		var p: Vector3 = at + s.fx.spread(r * 0.85, 0.0)
 		for o: RefCounted in s.fx.world.near(z.pos, r, 1 - z.team):
@@ -52,6 +53,28 @@ static func area_storm(s: S, z: Dictionary, at: Vector3, r: float, _gone: float,
 		var w: float = s.fx.luck() * TAU
 		var p := at + Vector3(cos(w) * r * 0.8, 0.3, sin(w) * r * 0.8)
 		s.fx.puff(s.fx.Looks.SPLINTER, p, Vector3(-sin(w), 0.55, cos(w)) * 2.8, 0.17, 0.09, 0.7, Color(0.74, 0.42, 1.0), 0.0, 0.8, 7.0)
+
+
+## How far a storm hurts: lightning runs round on the land, and sparks stand up from it. It is drawn on
+## the line from the eye to its place but nearer, so that it is where it belongs and no body of a crowd hides it.
+static func _fence(s: S, z: Dictionary, r: float, paint: int) -> void:
+	var beat := int(s.fx.now * 11.0)
+	var n := 26
+	var was := Vector3.ZERO
+	for i in n + 1:
+		var j := i % n
+		var wild := fposmod(sin((j + 1) * 12.9898 + beat * 78.233) * 43758.5453, 1.0) # holds still for a beat
+		var d := Vector2.from_angle(TAU * j / n) * (r - 0.02 - 0.20 * wild)
+		var p: Vector3 = s.fx.land_at(z.pos + d, 0.10)
+		var eye: Vector3 = s.fx.cam.global_position
+		var near: float = 3.2 / maxf(p.distance_to(eye), 4.0)
+		var top := p + Vector3(d.x * 0.03, 0.45 + 0.95 * (wild - 0.45), d.y * 0.03)
+		p = p.lerp(eye, near)
+		if i > 0:
+			s.stroke_now(S.BLOOD if z.team != 0 else paint, was, p, 0.045, 0.045, 3, 0.8)
+		if i < n and wild > 0.45:
+			s.stroke_now(paint, p, top.lerp(eye, near), 0.06, 0.006, 0, 0.8)
+		was = p
 
 
 # --- the Bramble Strider and the Nightthorn ---

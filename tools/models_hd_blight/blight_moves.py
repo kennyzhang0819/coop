@@ -8,28 +8,6 @@ from model import Pose, ease, frame, hang, settle, wave
 from shapes import smooth
 
 
-def _reach(self, upper, lower, end, target, pole):
-    """Pose.reach, but a limb folded past a right angle does not turn over about its own length (there its `side` changes sign)."""
-    A, B, C = self.rest(upper), self.rest(lower), self.rest(end)
-    at = self.world(upper)[1]
-    l1, l2 = (B - A).length, (C - B).length
-    way = Vector(target) - at
-    d = min(max(way.length, abs(l1 - l2) + 1e-3), (l1 + l2) * 0.999)
-    way = way.normalized() if way.length > 1e-6 else Vector((0, 0, -1))
-    pole = Vector(pole)
-    side = (pole - way * pole.dot(way)).normalized()
-    a = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
-    x, y = math.cos(a) * l1, math.sin(a) * l1
-    full = (C - A).normalized()
-    bent = (B - A) - full * (B - A).dot(full)
-    self.to(upper, frame(way * x + side * y, side * x - way * y) @ frame(B - A, bent).transposed())
-    self.to(lower, frame(way * (d - x) - side * y, side * (d - x) + way * y) @ frame(C - B, bent).transposed())
-    return self
-
-
-Pose.reach = _reach          # for the Blight's own scripts: the kit's stays as the other factions know it
-
-
 def turn(x=0, y=0, z=0):
     r = lambda a, d: Matrix.Rotation(math.radians(d), 3, a)
     return r("Z", z) @ r("Y", y) @ r("X", x)

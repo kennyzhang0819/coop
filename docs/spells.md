@@ -73,7 +73,7 @@ The ten largest, twice as large:
 
 | Ability | What one sees |
 | --- | --- |
-| `storm` | a thundercloud hangs over the place, lightning strikes out of it on who stands in its shade |
+| `storm` | a thundercloud hangs over the place, lightning strikes out of it on who stands in its shade; it also runs round the edge, drawn in front of the bodies (red for the enemy's) |
 | `blink`, `blink_dark` | the air is torn from top to bottom where he was and where he is, a thread between the two |
 | `align` | the sun's face, a ring with long and short rays, stands about the lens; rays run into it |
 | `ward` | a band woven of two strands of sunlight; nothing within it is hidden |
@@ -85,7 +85,7 @@ The ten largest, twice as large:
 | `nova_ball` | a seed of light that rolls; a burst as large as it hurts |
 | `lift` | bands of wind hold him up over his shade |
 | `reveal` | an eye opens in the middle, rings as on water |
-| `stasis` | a shard of ice in a star of rime; it bursts into plates of ice to the edge; whom it holds stands among crystals |
+| `stasis` | a shard of ice in a star of rime; it bursts into plates of ice to the edge; whom it holds stands in a block of ice of his own, with cut edges |
 | `canopy` | a wreath of leaves, their shade, leaves that fall |
 | `timewarp` | a dial: twelve strokes, and a hand that goes round too slowly |
 | `recall` | roots break open under those who are called, and again under the Ark |
@@ -99,12 +99,11 @@ The ten largest, twice as large:
 
 | Ability | What one sees |
 | --- | --- |
-| `slam` | the ground glows and breaks outwards until it reaches the edge; then earth is thrown up |
+| `slam` | the ground glows and breaks outwards until it reaches the edge; then earth is thrown up, most under the Moor Bull's forefeet |
 | `call_pack` | waves run inwards to him, ever faster, and the land swells where three will come out; broken off, it falls to splinters |
 | `storm_hex` | the whirl in violet, with splinters, between crystals |
 
 ## Still weak
 
-- In a thick crowd of large bodies a dial or a ring on the ground is half hidden; the storm is seen by its bolts.
-- The ice of several held units runs together into one block.
+- In a thick crowd of large bodies a dial or a ring on the ground is half hidden (not the storm's).
 - Nothing has been seen on a real graphics card; the cloud draws in software.
