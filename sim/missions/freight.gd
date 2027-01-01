@@ -27,7 +27,8 @@ func _begin(w: RefCounted) -> void:
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
 	if next_wave < d.waves.size() and s >= int(d.waves[next_wave][0]):
-		_send(w, int(d.waves[next_wave][1]), s / 60.0)
+		var q: Array = d.waves[next_wave]
+		_send(w, int(q[1]), s / 60.0, q[2] if q.size() > 2 else 1.0)
 		next_wave += 1
 	if next < d.trains.size():
 		var t: Dictionary = d.trains[next]
@@ -48,10 +49,11 @@ func _second(w: RefCounted) -> void:
 		finish(w, "won")
 
 
-func _send(w: RefCounted, from: int, minute: float) -> void:
+## A raid is a share of a wave, for the quiet between two others.
+func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 	var q: Array = w.map.waves[from].from
-	foe.wave(w, foe.budget(w, minute), minute, Vector2(q[0], q[1]))
-	say(w, "An attack is on its way", "wave", Vector2(q[0], q[1]), true)
+	foe.wave(w, foe.budget(w, minute) * share, minute, Vector2(q[0], q[1]))
+	say(w, "An attack is on its way" if share == 1.0 else "A small raid is on its way", "wave", Vector2(q[0], q[1]), true)
 
 
 static func _side(track: int) -> String:
