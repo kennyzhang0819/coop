@@ -18,7 +18,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
-**Plants, buildings.** Painted: -. HD, to be painted: Bloomwood. Simple, to be made: Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light.
+**Plants, buildings.** Painted: [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg). HD, to be painted: Bloomwood. Simple, to be made: Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine.
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
 

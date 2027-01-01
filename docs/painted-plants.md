@@ -149,3 +149,12 @@ A paper lantern of a husk, smoke-grey with dark veins and moonlight in it, and u
 ![Near by, in the game, and how it calls](images/units/canopy_ark.jpg)
 
 An old whale of silvered driftwood that carries a wood on its back: five crowns in different greens, every fifth leaf cream, as on the handkerchief tree. Its flukes are leaves, and the two big side fins are the owner's. Six jade knots along its flanks light one after the other when it shoots. Each ability has its own act: for the canopy the whole wood spreads wide, for the slowing of time it makes one long stroke of the tail, and to call its own it sings, with its mouth opening three times. Deaths: it goes out and sinks to the ground with its wood; the wood flies off in crowns and the bare hull comes down flat; it burns to a black trunk. Weak: from above the wood hides the knots on the far side, and the slow stroke of the tail is a quiet sign beside the clock on the ground.
+
+## The Plants' houses
+
+Nobody builds them: they have grown, open, wilt and dream. Each is one plant as large as a house. `tools/models_painted/plants_houses_wild.py` holds the cushion of moss and earth they stand on (`mound`), roots that run out of it (`runner`) and moths (`moth`); bark, leaf and wood are those of `plants_brush.py`. The owner's colour sits in two or three whole leaves, 5 to 15 percent. Each has something alive on it that keeps its own time. What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
+
+| House | What it is | Clips |
+| --- | --- | --- |
+| [First Light](images/units/first_light.jpg) | an arum as high as a tower that once opened at dawn and has not let the morning go; moths go round its spike. The owner's are three leaves at its foot | `idle`: it breathes with its light. `death`: one last bright breath, then it wilts from the lip down, and the moths do not know where to go |
+| [Sundial](images/units/sundial.jpg) | the stump of a tree so old that one counts its years as hours, with twelve flowers round the rim; the hour is a snail. The owner's is the leaf of the new shoot, which is the hand | `idle`, 24 s: the snail goes once round, the flowers open before it and close behind. `work`: a day in four seconds. `death`: all hours strike at once, then they shut for good |

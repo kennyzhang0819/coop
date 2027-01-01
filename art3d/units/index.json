@@ -94,22 +94,6 @@
    }
   }
  },
- "first_light": {
-  "faction": "plants",
-  "height": 3.46,
-  "wide": 3.0,
-  "tris": 2464,
-  "clips": {
-   "idle": {
-    "seconds": 16.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
@@ -330,22 +314,6 @@
   "height": 2.47,
   "wide": 3.0,
   "tris": 3616,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "sundial": {
-  "faction": "plants",
-  "height": 3.22,
-  "wide": 3.0,
-  "tris": 2404,
   "clips": {
    "idle": {
     "seconds": 5.0,
