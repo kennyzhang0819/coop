@@ -3,6 +3,7 @@ extends RefCounted
 
 const S := preload("res://view/fx_spells.gd")
 const LEAP := 0.26 # seconds he is in the air
+const HEAVE := 0.3 # seconds until the toad lets go, `hit` of his clip `bile`
 
 
 # --- the Pack Alpha ---
@@ -96,7 +97,10 @@ static func _well(s: S, u: RefCounted, n: int) -> void:
 # --- spit and bile ---
 
 ## A lump of bile high over the field; its shade tells where.
-static func area_bile(s: S, z: Dictionary, at: Vector3, _r: float, gone: float, _left: float, _lasts: float, delta: float) -> void:
+static func area_bile(s: S, z: Dictionary, at: Vector3, _r: float, gone: float, _left: float, lasts: float, delta: float) -> void:
+	gone = clampf((gone * lasts - HEAVE) / maxf(lasts - HEAVE, 0.1), 0.0, 1.0)
+	if gone <= 0.0:
+		return
 	var from: Vector3 = s.fx.land_at(z.start, 0.8)
 	var p := _high(from, at, gone)
 	var way := (_high(from, at, minf(1.0, gone + 0.02)) - p).normalized()
@@ -112,8 +116,8 @@ static func _high(from: Vector3, to: Vector3, k: float) -> Vector3:
 
 static func cast_bile(s: S, u: RefCounted, e: Dictionary) -> void:
 	var a: Vector3 = s.fx.body_of(u, 1.0)
-	s.film(S.SPLASH, S.BILE, a, 0.35, 0.7, 0.4, 0.0, Vector3(0, 1.5, 0))
-	s.film(S.RING, S.DUST, s.fx.land_at(e.pos, 0.08), 0.5, 1.1, 0.5, 0.0, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(a))
+	s.film(S.SPLASH, S.BILE, a, 0.35, 0.7, 0.4, HEAVE, Vector3(0, 1.5, 0))
+	s.film(S.RING, S.DUST, s.fx.land_at(e.pos, 0.08), 0.5, 1.1, 0.5, HEAVE, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(a))
 
 
 static func over_bile(s: S, z: Dictionary) -> void:

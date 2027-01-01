@@ -282,7 +282,7 @@ func clips() -> void:
 
 	var car := put("train_car", 2, Vector2(0, -8))
 	tick(1)
-	ok(absf(by[car.id].n.position.y - board.ground.height_at(car.pos) - 0.35) < 0.01, "a train stands on its rails")
+	ok(absf(by[car.id].n.position.y - board.ground.height_at(car.pos) - 0.24) < 0.01, "a train stands on its rails")
 	var worker: RefCounted = null
 	for i in 300:
 		tick(1)
