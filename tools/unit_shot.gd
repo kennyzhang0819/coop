@@ -7,7 +7,7 @@ extends SceneTree
 const Hd := preload("res://view/hd.gd")
 const Units := preload("res://view/units3d.gd")
 const RED := Color("d8343a")
-const BLUE := Color("2f7ff0")
+const BLUE := Color("c8323c")
 var stage: SubViewport
 var camera: Camera3D
 var S := 600

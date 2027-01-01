@@ -1,6 +1,7 @@
 extends RefCounted
 ## Areas of the sim (`world.zones`), and the fields of plants while `fields_shown`. One draw call for all that lies on the ground.
 
+const PERIL := Color("de5d4e") # ground to leave
 const Pool := preload("res://view/fx_pool.gd")
 const Looks := preload("res://view/fx_looks.gd")
 const Units := preload("res://view/units3d.gd")
@@ -64,7 +65,7 @@ func show_all(part: float, delta: float) -> void:
 			kind = Looks.SUNNY
 		elif z.k in ["slam", "charge", "bile"] and z.team != 0:
 			kind = Looks.DANGER
-			tint = Units.OWNERS[2].lerp(Color.WHITE, 0.15)
+			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
 		put(kind, at, r, gone, lasts, lasts - left, tint, 1.0, 0, paint_of(z), z.team != 0)
