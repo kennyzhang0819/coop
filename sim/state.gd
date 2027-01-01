@@ -489,9 +489,9 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and u.thin <= tick and not (u.worker and _soft(u)):
+		elif not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
-		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis")):
+		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis") and not u.buffs.has("leap")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
 	_rad[s] = u.r
 	_mask[s] = m

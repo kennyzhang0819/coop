@@ -68,7 +68,7 @@ const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT,
 
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
 const TAKES := {
-	"leap": ["blink", "boom"], "blink": ["blink"], "blink_dark": ["blink"], "roar": ["ring"], "fungus": ["fungus"], "nuke": ["nuke"], "yamato": ["beam", "boom"], "yamato_free": ["beam", "boom"],
+	"blink": ["blink"], "blink_dark": ["blink"], "roar": ["ring"], "fungus": ["fungus"], "nuke": ["nuke"], "yamato": ["beam", "boom"], "yamato_free": ["beam", "boom"],
 	"snipe": ["beam"], "slam": ["boom"], "call_pack": ["ring"], "charge": ["boom"], "trap": ["boom"], "nova": ["boom"], "bile": ["boom"],
 	"corrode": ["boom"], "blackout": ["boom"], "jump": ["blink", "boom"], "p_repair": ["ring"], "devour": ["mend"], "gum": ["fungus"], "transfuse": ["mend"], "dominate": ["beam"], "abduct": ["tongue"],
 	"plague": ["boom"], "backfire": ["boom"], "recall": ["ring"], "p_field": ["built"],
@@ -289,6 +289,11 @@ func fly(u: RefCounted, from: Vector2, seconds: float, high: float) -> void:
 	flying[u.id] = {"from": from, "born": fx.now, "life": seconds, "high": high}
 
 
+## As fly(), for who is on his way in the sim as well.
+func hop(u: RefCounted, seconds: float, high: float) -> void:
+	fly(u, Vector2.INF, seconds, high)
+
+
 ## A stimulant glows under his skin and his haste draws light behind him: told anew each frame while it lasts.
 func fire_up(u: RefCounted) -> void:
 	if not _veins.has(u.id):
@@ -407,6 +412,9 @@ func show_all(_delta: float) -> void:
 			flying.erase(id)
 			continue
 		var to: Vector3 = o.n.position
+		if f.from == Vector2.INF: # the sim itself takes him there, only the height is missing
+			o.n.position.y += 4.0 * k * (1.0 - k) * f.high
+			continue
 		var from: Vector3 = fx.land_at(f.from)
 		from.y = lerpf(from.y, to.y, k)
 		o.n.position = from.lerp(to, smoothstep(0.0, 1.0, k)) + Vector3(0, 4.0 * k * (1.0 - k) * f.high, 0)
