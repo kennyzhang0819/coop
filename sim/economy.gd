@@ -3,11 +3,10 @@ extends "res://sim/casts.gd"
 
 const ORE_TIME := 2.786
 const GAS_TIME := 1.98
-const NEXT_MINER := 12.0
 const MINES := 13.0 # how far from a hall its ore and vents lie
 
 var crews := {} # hall -> {patch or pump: miner}; each place has one, each miner one place
-var _due := {} # patch or pump whose miner died -> when the next one comes
+var _manned := {} # where a patch or pump is that had its first miner; the next one is bought
 
 var _have := [{}, {}, {}] # per owner: kind of building -> how many are finished
 
@@ -92,6 +91,16 @@ func train(b: Unit, kind: String) -> String:
 		for u in units:
 			if u.owner == b.owner and not u.mirage and (u.kind == kind or u.queue.any(func(q: Dictionary) -> bool: return q.k == kind)):
 				return "Only one at a time"
+	if d.has("worker"):
+		var on_way := 0
+		for h in _houses:
+			if h.owner == b.owner:
+				on_way += h.queue.filter(func(q: Dictionary) -> bool: return Defs.UNITS.has(q.k) and Defs.UNITS[q.k].has("worker")).size()
+		for u in _doers: # those without a place take the next one that is free
+			if u.worker and u.owner == b.owner and u.hp > 0.0 and not u.mirage and _place_of(u).is_empty():
+				on_way += 1
+		if _free_places(b.owner).size() <= on_way:
+			return "Every patch has its miner"
 	if b.d.has("larva"):
 		if b.larvae <= 0:
 			return "No larvae"
@@ -313,16 +322,17 @@ func _work(b: Unit, dt := DT) -> void:
 			if b.larva_t >= 11.0:
 				b.larva_t = 0.0
 				b.larvae += 1
-	var slots := 99 if b.d.has("larva") else int(b.d.get("slots", 1))
+	var desks := int(b.d.get("desks", 1)) # how many things are studied side by side
+	var slots := 99 if b.d.has("larva") else maxi(desks, int(b.d.get("slots", 1)))
 	var i := 0
-	var studies := false # one at a time, also where beasts hatch side by side
+	var studies := 0
 	while i < mini(slots, b.queue.size()):
 		var q: Dictionary = b.queue[i]
 		if q.has("up"):
-			if studies:
+			if studies >= desks:
 				i += 1
 				continue
-			studies = true
+			studies += 1
 		q.t += dt
 		if q.t >= q.total:
 			b.queue.remove_at(i)
@@ -369,7 +379,10 @@ func deliver(b: Unit, kind: String) -> Unit:
 ## Fights its way to the rally point, or to the unit that stands for it, wherever that is by then.
 func _send_to_rally(b: Unit, u: Unit) -> void:
 	var what := unit(b.rally_u)
-	if b.rally == Vector2.INF or b.rally.distance_to(u.pos) < 2.0 and not (u.worker and what != null):
+	if b.rally == Vector2.INF:
+		return
+	u.away = u.worker # told where to stand, unless it is work that is there
+	if b.rally.distance_to(u.pos) < 2.0 and not (u.worker and what != null):
 		return
 	# room round it, or the last would push for ever to stand where others do
 	var o := {"t": "amove" if u.d.armed else "move", "p": b.rally, "g": b.rally, "room": 2.0 + (what.r if what != null else 0.0)}
@@ -432,7 +445,7 @@ func place_error(owner: int, kind: String, center: Vector2, known := true) -> St
 ## also wherever there is moss, Plants in any field.
 func build_error(owner: int, kind: String, center: Vector2) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
-	if d.race != players[owner].c.race or not d.has("structure") or d.cost[0] <= 0:
+	if d.race != players[owner].c.race or not d.has("structure") or d.cost[0] <= 0 or d.has("shelf"):
 		return "Cannot build that"
 	var miss := lacks(owner, d)
 	if miss != "":
@@ -504,7 +517,7 @@ func raise(owner: int, kind: String, center: Vector2) -> Unit:
 
 # --- miners ---
 
-## Once a second: who of a hall's miners is missing or has nothing to do, and which vents have no pump yet.
+## Once a second: pumps rise on vents, a place that never had a miner gets one, and whoever has nothing to do goes to work.
 func _crew_up(now := false) -> void:
 	_strike_off()
 	for h in _houses.duplicate():
@@ -519,11 +532,14 @@ func _crew_up(now := false) -> void:
 					b.built = 1.0
 					b.hp = b.hp_max
 					b.shield = b.shield_max
-		for t in _nodes + _houses:
-			if (t.d.get("resource", "") == "ore" or t.owner == h.owner and t.d.has("gas") and t.tag != "node") and t.hp > 0.0 and t.built >= 1.0 and t.pos.distance_to(h.pos) < MINES and not crew.has(t.id) and tick >= _due.get(t.id, 0) and _nearest_any_hall(t.pos) == h:
-				var m := _spare(c.worker, h.owner, t.pos)
-				if m == null:
-					m = spawn(c.worker, h.owner, near_free(h.pos + (t.pos - h.pos).normalized() * (h.r + 0.6)))
+		for t in _places_by(h):
+			if crew.has(t.id):
+				continue
+			var m := _spare(c.worker, h.owner, t.pos)
+			if m == null and not _manned.has(t.pos):
+				m = spawn(c.worker, h.owner, near_free(h.pos + (t.pos - h.pos).normalized() * (h.r + 0.6)))
+			if m != null:
+				_manned[t.pos] = true
 				crew[t.id] = m.id
 		for t: int in crew:
 			var m := unit(crew[t])
@@ -531,12 +547,28 @@ func _crew_up(now := false) -> void:
 				_to_work(m, h.id, t)
 
 
+## The patches and pumps a hall mines: what lies near it and nearer to no other.
+func _places_by(h: Unit) -> Array[Unit]:
+	return (_nodes + _houses).filter(func(t: Unit) -> bool:
+		return (t.d.get("resource", "") == "ore" or t.owner == h.owner and t.d.has("gas") and t.tag != "node") and t.hp > 0.0 and t.built >= 1.0 and t.pos.distance_to(h.pos) < MINES and _nearest_any_hall(t.pos) == h)
+
+
+## [hall, patch or pump] of all that wait for a miner.
+func _free_places(owner: int) -> Array:
+	var out: Array = []
+	for h in _houses:
+		if h.owner == owner and h.d.get("hall", false) and h.built >= 1.0 and h.hp > 0.0:
+			for t in _places_by(h):
+				if unit(crews.get(h.id, {}).get(t.id, 0)) == null:
+					out.append([h.id, t.id])
+	return out
+
+
 ## Takes out of the lists who is dead, and which places are gone.
 func _strike_off() -> void:
 	for id: int in crews.keys():
 		for t: int in crews[id].keys():
 			if unit(crews[id][t]) == null:
-				_due[t] = tick + Defs.ticks(NEXT_MINER)
 				crews[id].erase(t)
 			elif unit(id) == null or unit(t) == null:
 				crews[id].erase(t)
@@ -583,7 +615,16 @@ func _tell_gather(them: Array[Unit], o: Dictionary, add: bool) -> String:
 		return "Only workers mine"
 	_strike_off()
 	var goal := unit(o.get("u", 0))
-	if goal != null:
+	var open := _free_places(men[0].owner)
+	if goal != null and open.any(func(q: Array) -> bool: return q[1] == goal.id):
+		var first: Unit = men.reduce(func(a: Unit, u: Unit) -> Unit: return u if u.pos.distance_squared_to(goal.pos) < a.pos.distance_squared_to(goal.pos) else a)
+		var had := _place_of(first)
+		if not had.is_empty():
+			crews[had[0]].erase(had[1])
+		var q: Array = open.filter(func(x: Array) -> bool: return x[1] == goal.id)[0]
+		crews.get_or_add(q[0], {})[q[1]] = first.id
+		_manned[goal.pos] = true
+	elif goal != null and not goal.d.get("hall", false):
 		var at := 0
 		for h: int in crews:
 			if crews[h].has(goal.id) and unit(h) != null and unit(h).owner == men[0].owner:
@@ -605,6 +646,13 @@ func _tell_gather(them: Array[Unit], o: Dictionary, add: bool) -> String:
 	var err := "Every patch has its miner"
 	for u: Unit in men:
 		var place := _place_of(u)
+		if place.is_empty():
+			open = _free_places(u.owner)
+			if not open.is_empty():
+				open.sort_custom(func(a: Array, b: Array) -> bool: return unit(a[1]).pos.distance_squared_to(u.pos) < unit(b[1]).pos.distance_squared_to(u.pos))
+				place = open[0]
+				crews.get_or_add(place[0], {})[place[1]] = u.id
+				_manned[unit(place[1]).pos] = true
 		if place.is_empty():
 			u.away = false # the next place that is free is his
 			continue

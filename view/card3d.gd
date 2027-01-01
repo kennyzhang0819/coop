@@ -8,9 +8,7 @@ const Houses := preload("res://view/houses.gd")
 const CELLS := 12
 const BACK := 11
 # what a hall builds from its first page, in this order; the rest lies behind More
-const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower", "gun_locker", "motor_pool", "smelter", "drill_yard", "vault",
-	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
-	"bloomwood", "bower", "spore_house", "lattice", "pitcher_pit", "dew_still", "loom", "ring_dock", "mirror_court"]
+const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bone_altar", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
@@ -119,10 +117,10 @@ func in_egg(u: RefCounted) -> bool:
 ## All a race builds, in the order of FIRST.
 func _houses(race: String) -> Array:
 	var all: Dictionary = play.world.Defs.UNITS
-	var out := FIRST.filter(func(k: String) -> bool: return all.has(k) and all[k].race == race)
+	var out := FIRST.filter(func(k: String) -> bool: return all.has(k) and all[k].race == race and not all[k].has("shelf"))
 	for k: String in all:
 		var d: Dictionary = all[k]
-		if d.race == race and d.has("structure") and d.cost[0] > 0 and not k in out:
+		if d.race == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and not k in out:
 			out.append(k)
 	return out.filter(func(k: String) -> bool: return not all[k].has("nobuild"))
 

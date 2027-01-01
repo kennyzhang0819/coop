@@ -31,7 +31,7 @@ func t_long_coats() -> void:
 	rich()
 	var a := mine("archer")
 	a.hp = 20.0
-	var b := w.spawn("gun_locker", 0, Vector2(20, 20))
+	var b := w.spawn("counting_house", 0, Vector2(20, 20))
 	w.spawn("archer_range", 0, Vector2(12, 20))
 	w.recount()
 	eq(w.command(0, {"c": "research", "b": b.id, "k": "long_coats"}), "", "is researched")
@@ -236,8 +236,8 @@ func t_buggy() -> void:
 	give("blue_flame")
 	run(1.8)
 	eq(a.hp, 36.0 - 19.0, "blue flame +5")
-	eq(cast(b, "to_flamer"), "Needs Smelter", "needs a smelter")
-	w.spawn("smelter", 0, Vector2(10, 10))
+	eq(cast(b, "to_flamer"), "Needs War College", "needs its house")
+	w.spawn("counting_house", 0, Vector2(10, 10))
 	w.recount()
 	b.hp = 45.0
 	eq(cast(b, "to_flamer"), "", "changes")

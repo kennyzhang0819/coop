@@ -27,9 +27,9 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 | Oil, a camp's vent | 163 for one geyser | 162, for each of the two players | 120 |
 | Ore, rich patches | 7 a trip instead of 5 | we have none; further bases are as the first | |
 
-The first two lines are Liquipedia's (Resources). Ours never runs out, needs no workers bought and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
+The first two lines are Liquipedia's (Resources). Ours never runs out, comes with its workers and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
 
-**Not StarCraft II's, by the owner's decision**: no supply houses, no workers bought, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. Build times are all as there, and the quick start stands that.
+**Not StarCraft II's, by the owner's decision**: no supply houses, workers that come with the hall and are bought only when one fell, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence. Build times of units are all as there, and the quick start stands that.
 
 ## Twelve minutes, by a script
 
@@ -58,14 +58,14 @@ READ = {
     'citadel': 'ore, time, health', 'gun_locker': 'ore, oil, time, health', 'motor_pool': 'ore, oil, time, health, armor', 'vault': 'ore, oil, time',
     'great_den': 'ore, health', 'flue': 'ore, oil, time, health', 'loom': 'ore, oil, time, health, shield', 'dew_still': 'health, shield', 'drill_nest': 'damage',
     'h_attack': 'cost', 'h_armor': 'cost', 'h_range': 'cost, time', 'fast_rotors': 'cost, time', 'big_guns': 'cost, time', 'b_armor': 'cost',
-    'p_attack': 'time', 'p_armor': 'cost, time', 'p_shield': 'cost of the first, time', 'hive1': 'cost, time', 'puffer_roll': 'cost, time', 'plating': 'cost, time',
+    'p_attack': 'time', 'p_armor': 'cost, time', 'p_shield': 'cost of the first, time', 'puffer_roll': 'cost, time', 'plating': 'cost, time',
     'storm': 'all', 'stasis': 'life', 'lock_on': 'range, wait, time', 'snipe': 'damage, energy, range',
 }
 # key -> {field: theirs}, and the reason
 DIFF = {
-    'mechanic': ({'ore': 50, 'army': 1}, 'Comes by itself and cannot be bought, so no price'),
-    'ore_beetle': ({'ore': 50, 'army': 1}, 'Comes by itself and cannot be bought, so no price'),
-    'root_mole': ({'ore': 50, 'army': 1}, 'Comes by itself and cannot be bought, so no price'),
+    'mechanic': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
+    'ore_beetle': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
+    'root_mole': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
     'rover': ({}, 'The range is the least certain number of the page'),
     'thunderer': ({}, 'Keeps the older stun gun (Barrage)'),
     'gazer': ({'ore': 150, 'time': 30}, 'Theirs is an Overlord (100 ore, 18 s) and its change (50/50, 12 s). Ours hatches directly: half of the Overlord\'s ore was for supply, which we do not have'),
@@ -88,6 +88,10 @@ DIFF = {
     'b_armor': ({}, 'One line for all, theirs has ground and air apart'),
     'p_armor': ({}, 'One line for all'),
     'big_guns': ({}, 'Ours lets it be set 2 farther off; theirs 3, if the source is right'),
+    'hive1': ({}, 'Theirs 150/100, 57 s. With it the Hydralisk Den, Infestation Pit and Spire, which we do not build any more'),
+    'hive2': ({}, 'Theirs 200/150, 71 s. With it the Ultralisk Cavern'),
+    'h_heavy': ({}, 'Ours: in place of Armory and Fusion Core'),
+    'p_old': ({}, 'Ours: in place of Robotics Bay and Fleet Beacon'),
     'bat_speed': ({}, 'Ours: they have none like it'),
 }
 AB_DIFF = {
@@ -139,6 +143,8 @@ def row(k, house=False):
         if house and f in ('army', 'speed'):
             continue
         cells.append(n(mine[f]) + (f' ({n(theirs[f])})' if f in theirs else ''))
+    if d.get('shelf'):
+        why = ('On the shelf: nobody can build it for now. ' + why).strip()
     return cells + [weapons(d), READ.get(k) or '-', why]
 
 
@@ -156,7 +162,7 @@ def main():
     for k, d in UP.items():
         cost = [d['cost']] + [[c + s * i for c, s in zip(d['cost'], d.get('step', [0, 0]))] for i in range(1, d.get('levels', 1))]
         time = [d['time'] + d.get('step_time', 0) * i for i in range(d.get('levels', 1))]
-        ups.append([f'{d["name"]} `{k}`', ', '.join(f'{n(c[0])}/{n(c[1])}' for c in cost), ', '.join(n(t) for t in time), READ.get(k) or '-', DIFF.get(k, ({}, ''))[1]])
+        ups.append([f'{d["name"]} `{k}`', ', '.join(f'{n(c[0])}/{n(c[1])}' for c in cost), ', '.join(n(t) for t in time), READ.get(k) or '-', 'On the shelf' if d.get('shelf') else DIFF.get(k, ({}, ''))[1]])
     out += ['## Upgrades', ''] + table(['Ours', 'Ore/oil', 'Seconds', 'Read', 'Why different'], ups)
     rows = []
     for k, d in AB.items():

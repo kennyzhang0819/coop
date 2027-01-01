@@ -292,7 +292,7 @@ func as_marshal() -> void:
 	await key(KEY_1)
 	await look(home + Vector2(5, 0))
 	await key(KEY_B)
-	ok(spot("archer_range").x > 0.0 and spot("vault").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
+	ok(spot("archer_range").x > 0.0 and spot("drill_yard").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
 	await key(KEY_ESCAPE)
 	ok(sel.ids.size() == 6, "Escape: back to who was selected")
 	await key(KEY_M)
@@ -332,8 +332,15 @@ func as_marshal() -> void:
 	await look(range_.pos)
 	await click(on(range_.pos))
 	ok(sel.ids == [range_.id], "the Archery Hall is selected")
+	var college: RefCounted = mine("counting_house")[0]
+	college.built = 0.99
+	college.stunned = true
+	world.recount()
+	await frame()
 	await key(KEY_G)
-	ok(hud.over.said == "Needs Gun Locker" and range_.queue.is_empty(), "what is locked says what it needs")
+	college.built = 1.0
+	college.stunned = false
+	ok(hud.over.said == "Needs War College" and range_.queue.is_empty(), "what is locked says what it needs")
 	await right(on(range_.pos + Vector2(3, 4)))
 	ok(range_.rally.distance_to(range_.pos + Vector2(3, 4)) < 0.3, "a right click sets the rally point")
 	await key(KEY_A)
@@ -362,12 +369,14 @@ func as_marshal() -> void:
 	ok(range_.rally_u == ore_.id and range_.rally == ore_.pos, "on ore: there")
 	play.orders.smart(range_, range_.pos)
 	ok(range_.rally == Vector2.INF, "on the house itself: nowhere")
-	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(6, 6)))
+	var locker: RefCounted = mine("counting_house")[0]
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
-	await key(KEY_Q)
-	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "Q researches Stim")
+	await key(KEY_A)
+	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
+	await frame()
+	ok(spot("stim").x < 0.0 and spot("big_guns").x > 0.0, "what is being learned makes room for the twelfth")
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0
@@ -605,7 +614,7 @@ func as_shepherd() -> void:
 	await key(KEY_B)
 	await key(KEY_V)
 	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))
-	ok(mine("bone_altar").size() == 1, "B, V and a click: a Bone Altar")
+	ok(mine("bone_altar").size() == 2, "B, V and a click: a Bone Altar more")
 
 
 # --- growing plants in a field ---

@@ -12,9 +12,9 @@ const MAKES := {"archer_range": ["sapper", "archer"], "motor_pool": ["thunderer"
 	"bower": ["bramble", "thornblade"], "loom": ["sun_reed", "ironbark"], "ring_dock": ["pollen_mother", "storm_lotus", "dew_lens"], "bloomwood": ["canopy_ark"]}
 const MOST := {"ambulance": 4, "sporecap": 4}
 const ORDER := {
-	"marshal": ["counting_house", "gun_locker", "drill_yard", "smelter", "vault", "motor_pool", "drill_yard"],
-	"shepherd": ["bone_altar", "kennel", "milk_den", "great_den", "tunnel_worm", "great_den", "flue"],
-	"gardener": ["spore_house", "loom", "ring_dock", "mirror_court", "sundial", "first_light", "ring_dock"]}
+	"marshal": ["counting_house", "drill_yard", "motor_pool", "drill_yard"],
+	"shepherd": ["great_den", "great_den"],
+	"gardener": ["loom", "ring_dock", "ring_dock"]}
 const MORE := {"marshal": ["drill_yard", "motor_pool"], "shepherd": ["great_den"], "gardener": ["ring_dock", "loom"]}
 const DEAR := 300 # ore and oil together: from here on a unit counts as dear
 var w: World
@@ -54,6 +54,9 @@ func _reset() -> void:
 
 ## What he does in one second of the game.
 func _second(me: String, s: int) -> void:
+	if s % 5 == 0: # whoever mined and fell
+		for h: RefCounted in _ours(func(u: RefCounted) -> bool: return u.d.get("hall", false) and u.built >= 1.0):
+			w.command(0, {"c": "train", "b": [h.id], "k": w.players[0].c.worker})
 	if s % int(o.looks) == 0:
 		kept = [0.0, 0.0]
 		var late: bool = next >= ORDER[me].size()
@@ -66,7 +69,7 @@ func _second(me: String, s: int) -> void:
 			elif not late and s > 40:
 				_keep(w.Defs.UNITS[want].cost)
 		if s > 60:
-			_learn(["hive1", "hive2"], true)
+			_learn(["hive1", "hive2", "h_heavy", "p_old"], true)
 		_grow_up()
 		_train(true)
 		if s > 120:

@@ -16,9 +16,9 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 | Oil, a camp's vent | 163 for one geyser | 162, for each of the two players | 120 |
 | Ore, rich patches | 7 a trip instead of 5 | we have none; further bases are as the first | |
 
-The first two lines are Liquipedia's (Resources). Ours never runs out, needs no workers bought and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
+The first two lines are Liquipedia's (Resources). Ours never runs out, comes with its workers and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
 
-**Not StarCraft II's, by the owner's decision**: no supply houses, no workers bought, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. Build times are all as there, and the quick start stands that.
+**Not StarCraft II's, by the owner's decision**: no supply houses, workers that come with the hall and are bought only when one fell, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence. Build times of units are all as there, and the quick start stands that.
 
 ## Twelve minutes, by a script
 
@@ -38,7 +38,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SCV | Mechanic `mechanic` | 0 (50) | 0 | 0 (1) | 12 | 45 | 0 | 0 | 3.94 | - | - | Comes by itself and cannot be bought, so no price |
+| SCV | Mechanic `mechanic` | 50 | 0 | 0 (1) | 12 | 45 | 0 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
 | Marine | Archer `archer` | 50 | 0 | 1 | 18 | 45 | 0 | 0 | 3.15 | 6, 0.61 s, range 5 | - |  |
 | Marauder | Sapper `sapper` | 100 | 25 | 2 | 21 | 125 | 0 | 1 | 3.15 | 10 +10 armored, 1.07 s, range 6 | - |  |
 | Reaper | Raider `raider` | 50 | 50 | 1 | 32 | 60 | 0 | 0 | 5.25 | 4 x2, 0.79 s, range 5 | - |  |
@@ -71,19 +71,19 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 | Refinery | Oil Pump `oil_pump` | 0 (75) | 0 | 21 | 500 | 0 | 1 | - | - | Rises by itself (the owner's rule) |
 | Barracks | Archery Hall `archer_range` | 150 | 0 | 46 | 1000 | 0 | 1 | - | - |  |
 | Engineering Bay | War College `counting_house` | 125 | 0 | 25 | 850 | 0 | 1 | - | - |  |
-| Bunker | Safehouse `safehouse` | 100 | 0 | 29 | 400 | 0 | 1 | - | - |  |
-| Ghost Academy | Gun Locker `gun_locker` | 150 | 50 | 29 | 1250 | 0 | 1 | - | ore, oil, time, health |  |
-| Missile Turret | Guard Tower `guard_tower` | 100 | 0 | 18 | 250 | 0 | 0 | 12 x2, 0.61 s, range 7 (air) | - |  |
+| Bunker | Safehouse `safehouse` | 100 | 0 | 29 | 400 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Ghost Academy | Gun Locker `gun_locker` | 150 | 50 | 29 | 1250 | 0 | 1 | - | ore, oil, time, health | On the shelf: nobody can build it for now. |
+| Missile Turret | Guard Tower `guard_tower` | 100 | 0 | 18 | 250 | 0 | 0 | 12 x2, 0.61 s, range 7 (air) | - | On the shelf: nobody can build it for now. |
 | Factory | Motor Pool `motor_pool` | 150 | 100 | 43 | 1250 | 0 | 1 | - | ore, oil, time, health, armor |  |
-| Armory | Smelter `smelter` | 150 | 50 | 46 | 750 | 0 | 1 | - | - |  |
+| Armory | Smelter `smelter` | 150 | 50 | 46 | 750 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
 | Starport | Sky Yard `drill_yard` | 150 | 100 | 36 | 1300 | 0 | 1 | - | - |  |
-| Fusion Core | Vault `vault` | 150 | 150 | 46 | 750 | 0 | 1 | - | ore, oil, time |  |
+| Fusion Core | Vault `vault` | 150 | 150 | 46 | 750 | 0 | 1 | - | ore, oil, time | On the shelf: nobody can build it for now. |
 
 ## Beasts: units
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Drone | Ore Beetle `ore_beetle` | 0 (50) | 0 | 0 (1) | 12 | 40 | 0 | 0 | 3.94 | - | - | Comes by itself and cannot be bought, so no price |
+| Drone | Ore Beetle `ore_beetle` | 50 | 0 | 0 (1) | 12 | 40 | 0 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
 | Overlord | Blowfly `blowfly` | 100 | 0 | 0 | 18 | 200 | 0 | 0 | 0.9 | - | - | Out of the game; nobody can make one |
 | Zergling | Dire Wolf `wolf` | 25 | 0 | 0.5 | 17 | 35 | 0 | 0 | 4.13 | 5, 0.497 s, range 0.1 | speed, cooldown |  |
 | Baneling | Puffer `puffer` | 25 | 25 | 0.5 | 14 | 30 | 0 | 0 | 3.5 | 16 +19 light +64 structure, 0.6 s, range 0.25 | ore, oil, time, army, health, speed |  |
@@ -114,23 +114,23 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 |---|---|---|---|---|---|---|---|---|---|---|
 | Hatchery | Great Den `great_den` | 275 | 0 | 71 | 1500 | 0 | 1 | - | ore, health | Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker |
 | Extractor | Bile Pump `bile_pump` | 0 (25) | 0 | 21 | 500 | 0 | 1 | - | - | Rises by itself (the owner's rule) |
-| Spawning Pool | Brood Pit `brood_pit` | 200 | 0 | 46 | 1000 | 0 | 1 | - | - |  |
+| Spawning Pool | Brood Pit `brood_pit` | 200 | 0 | 46 | 1000 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
 | Evolution Chamber | Bone Altar `bone_altar` | 75 | 0 | 25 | 750 | 0 | 1 | - | - |  |
-| Baneling Nest | Puffer Pit `puffer_pit` | 100 | 50 | 43 | 850 | 0 | 1 | - | - |  |
-| Roach Warren | Warren `warren` | 150 | 0 | 39 | 850 | 0 | 1 | - | - |  |
-| Hydralisk Den | Kennel `kennel` | 100 | 100 | 29 | 850 | 0 | 1 | - | - |  |
-| Infestation Pit | Milk Den `milk_den` | 100 | 100 | 36 | 850 | 0 | 1 | - | - |  |
-| Spire | Flue `flue` | 150 | 150 | 66 | 850 | 0 | 1 | - | ore, oil, time, health |  |
-| Ultralisk Cavern | Rhino Cavern `tunnel_worm` | 150 | 200 | 46 | 850 | 0 | 1 | - | - |  |
-| Spine Crawler | Whip Worm `whip_worm` | 100 | 0 | 36 | 300 | 0 | 2 | 25 +5 armored, 1.32 s, range 7 | - |  |
-| Spore Crawler | Dart Nest `drill_nest` | 75 | 0 | 21 | 400 | 0 | 1 | 20 +10 bio, 0.61 s, range 7 (air) | damage |  |
+| Baneling Nest | Puffer Pit `puffer_pit` | 100 | 50 | 43 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Roach Warren | Warren `warren` | 150 | 0 | 39 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Hydralisk Den | Kennel `kennel` | 100 | 100 | 29 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Infestation Pit | Milk Den `milk_den` | 100 | 100 | 36 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Spire | Flue `flue` | 150 | 150 | 66 | 850 | 0 | 1 | - | ore, oil, time, health | On the shelf: nobody can build it for now. |
+| Ultralisk Cavern | Rhino Cavern `tunnel_worm` | 150 | 200 | 46 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Spine Crawler | Whip Worm `whip_worm` | 100 | 0 | 36 | 300 | 0 | 2 | 25 +5 armored, 1.32 s, range 7 | - | On the shelf: nobody can build it for now. |
+| Spore Crawler | Dart Nest `drill_nest` | 75 | 0 | 21 | 400 | 0 | 1 | 20 +10 bio, 0.61 s, range 7 (air) | damage | On the shelf: nobody can build it for now. |
 | Creep Tumor | Moss Bulb `tumor` | 0 | 0 | 11 | 50 | 0 | 0 | - | - | Moss |
 
 ## Plants: units
 
 | Theirs | Ours | Ore | Oil | Army | Time | Health | Shield | Armor | Speed | Weapon | Read | Why different |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Probe | Root Mole `root_mole` | 0 (50) | 0 | 0 (1) | 12 | 20 | 20 | 0 | 3.94 | - | - | Comes by itself and cannot be bought, so no price |
+| Probe | Root Mole `root_mole` | 50 | 0 | 0 (1) | 12 | 20 | 20 | 0 | 3.94 | - | - | Does not count toward the army; comes with the hall and is bought only when one fell |
 | Zealot | Thornblade `thornblade` | 100 | 0 | 2 | 20 | 100 | 50 | 1 | 3.15 | 8 x2, 0.86 s, range 0.1 | speed, range, cooldown |  |
 | Stalker | Bramble Strider `bramble` | 125 | 50 | 2 | 23 | 80 | 80 | 1 | 4.13 | 13 +5 armored, 1.34 s, range 6 | - |  |
 | Sentry | Bulb Ward `bulb` | 50 | 100 | 2 | 23 | 40 | 40 | 1 | 3.15 | 6, 0.71 s, range 5 | - |  |
@@ -162,16 +162,16 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 | Assimilator | Sap Tap `sap_tap` | 0 (75) | 0 | 21 | 300 | 300 | 1 | - | - | Rises by itself (the owner's rule) |
 | Gateway | Bower `bower` | 150 | 0 | 46 | 500 | 500 | 1 | - | - |  |
 | Forge | Spore House `spore_house` | 150 | 0 | 32 | 400 | 400 | 1 | - | - |  |
-| Cybernetics Core | Lattice `lattice` | 150 | 0 | 36 | 550 | 550 | 1 | - | - |  |
-| Photon Cannon | Pitcher `pitcher_pit` | 150 | 0 | 29 | 150 | 150 | 1 | 20, 0.89 s, range 7 | - |  |
-| Shield Battery | Dew Still `dew_still` | 100 | 0 | 29 | 200 | 200 | 1 | - | health, shield |  |
+| Cybernetics Core | Lattice `lattice` | 150 | 0 | 36 | 550 | 550 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Photon Cannon | Pitcher `pitcher_pit` | 150 | 0 | 29 | 150 | 150 | 1 | 20, 0.89 s, range 7 | - | On the shelf: nobody can build it for now. |
+| Shield Battery | Dew Still `dew_still` | 100 | 0 | 29 | 200 | 200 | 1 | - | health, shield | On the shelf: nobody can build it for now. |
 | Robotics Facility | Loom `loom` | 150 | 100 | 46 | 450 | 450 | 1 | - | ore, oil, time, health, shield |  |
 | Stargate | Ring Dock `ring_dock` | 150 | 150 | 43 | 600 | 600 | 1 | - | - |  |
-| Twilight Council | Mirror Court `mirror_court` | 150 | 100 | 36 | 500 | 500 | 1 | - | - |  |
-| Templar Archives | Recall Lotus `recall_lotus` | 150 | 200 | 36 | 500 | 500 | 1 | - | - |  |
-| Dark Shrine | Halo Shrine `halo_shrine` | 150 | 150 | 71 | 500 | 500 | 1 | - | - |  |
-| Robotics Bay | Sundial `sundial` | 150 | 150 | 46 | 500 | 500 | 1 | - | - |  |
-| Fleet Beacon | First Light `first_light` | 300 | 200 | 43 | 500 | 500 | 1 | - | - |  |
+| Twilight Council | Mirror Court `mirror_court` | 150 | 100 | 36 | 500 | 500 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Templar Archives | Recall Lotus `recall_lotus` | 150 | 200 | 36 | 500 | 500 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Dark Shrine | Halo Shrine `halo_shrine` | 150 | 150 | 71 | 500 | 500 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Robotics Bay | Sundial `sundial` | 150 | 150 | 46 | 500 | 500 | 1 | - | - | On the shelf: nobody can build it for now. |
+| Fleet Beacon | First Light `first_light` | 300 | 200 | 43 | 500 | 500 | 1 | - | - | On the shelf: nobody can build it for now. |
 
 ## Upgrades
 
@@ -179,7 +179,8 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 |---|---|---|---|---|
 | Human Weapons `h_attack` | 100/100, 150/150, 200/200 | 114, 135.5, 157 | cost | One line for all weapons. Infantry's price; their vehicles and ships pay more |
 | Human Plating `h_armor` | 100/100, 150/150, 200/200 | 114, 135.5, 157 | cost | One line for all. Infantry's price |
-| Watch Drills `h_range` | 100/100 | 57 | cost, time |  |
+| Heavy Works `h_heavy` | 150/150 | 60 | - | Ours: in place of Armory and Fusion Core |
+| Watch Drills `h_range` | 100/100 | 57 | cost, time | On the shelf |
 | Stim `stim` | 100/100 | 100 | - |  |
 | Long Coats `long_coats` | 100/100 | 79 | - |  |
 | Tar Shells `concussive` | 50/50 | 43 | - |  |
@@ -191,8 +192,8 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 | Long Barrels `big_guns` | 150/150 | 79 | cost, time | Ours lets it be set 2 farther off; theirs 3, if the source is right |
 | Beast Claws `b_attack` | 100/100, 150/150, 200/200 | 114, 135.5, 157 | - | One line for all weapons, theirs has three |
 | Beast Hide `b_armor` | 150/150, 200/200, 250/250 | 114, 135.5, 157 | cost | One line for all, theirs has ground and air apart |
-| Deep Den `hive1` | 150/100 | 57 | cost, time |  |
-| Ancient Den `hive2` | 200/150 | 71 | - |  |
+| Deep Den `hive1` | 200/150 | 80 | - | Theirs 150/100, 57 s. With it the Hydralisk Den, Infestation Pit and Spire, which we do not build any more |
+| Ancient Den `hive2` | 300/300 | 115 | - | Theirs 200/150, 71 s. With it the Ultralisk Cavern |
 | Bigger Wings `fly_speed` | 75/75 | 43 | - |  |
 | Long Legs `wolf_speed` | 100/100 | 79 | - |  |
 | Rage `wolf_rage` | 200/200 | 93 | - |  |
@@ -206,6 +207,7 @@ The first two lines are Liquipedia's (Resources). Ours never runs out, needs no 
 | Plant Thorns `p_attack` | 100/100, 150/150, 200/200 | 121.6, 144.6, 167.6 | time | One line for all weapons, theirs has ground and air apart |
 | Plant Bark `p_armor` | 100/100, 150/150, 200/200 | 121.6, 144.6, 167.6 | cost, time | One line for all |
 | Dew Skin `p_shield` | 150/150, 225/225, 300/300 | 121.6, 144.6, 167.6 | cost of the first, time |  |
+| Old Growth `p_old` | 150/150 | 60 | - | Ours: in place of Robotics Bay and Fleet Beacon |
 | Fast Growth `fast_growth` | 50/50 | 100 | - |  |
 | Charge `charge` | 100/100 | 100 | - |  |
 | Blink `blink` | 150/150 | 121 | - |  |

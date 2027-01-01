@@ -25,6 +25,8 @@ static func opens_of(defs: GDScript, k: String) -> Array:
 	var out: Array = []
 	for all: Dictionary in [defs.UNITS, defs.UPGRADES, defs.ABILITIES]:
 		for x: String in all:
+			if all[x].has("shelf"):
+				continue
 			var q: Variant = all[x].get("req", [])
 			if k in (q if q is Array else [q]):
 				var name: String = defs.UNITS[all[x].grow].name if all[x].has("grow") else defs.UNITS[all[x].to].name if all[x].has("to") else all[x].name

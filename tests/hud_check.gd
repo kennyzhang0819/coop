@@ -131,8 +131,11 @@ func _try(size: String) -> void:
 	await _key(KEY_S)
 	ok(play.hud.card.spots.size() >= 9 and den.queue.size() > 9 and _tidy(), "a den with all its larvae and %d growing fits" % den.queue.size())
 	# what cannot be had says why
+	for u: RefCounted in world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.kind in ["motor_pool", "bower"]):
+		world.gone(u)
+	_run(0.6)
 	play.select.put([play.select.halls()[0].id])
-	await _key(KEY_V)
+	await _frames()
 	var locked: Array = play.hud.card.spots.filter(func(s: Dictionary) -> bool: return s.tip.call().bad != "")
 	ok(not locked.is_empty() and locked[0].tip.call().costs.size() > 0, "a house that cannot be had yet tells its cost and why")
 	for n in 10:
