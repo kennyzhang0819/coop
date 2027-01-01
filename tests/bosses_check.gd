@@ -30,6 +30,8 @@ func _init() -> void:
 		if art != kind:
 			continue
 		var clips: Dictionary = Hd.facts[art].clips if Hd.has(art) else {}
+		if told[kind].has("burst"):
+			ok(absf(float(Hd.facts[art].clips.death.get("bursts", 0.0)) - float(told[kind].burst.wait)) < 0.06, "%s bursts in the clip when the circle does" % kind)
 		for i in told[kind].acts.size():
 			var wait: float = told[kind].acts[i].wait
 			var clip := "act%d" % i
