@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUDs of docs/hud-ideas.md over the same moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_ideas_shot.gd -- pack=0 map=moor hd=1 paint=1 [keep=<dir>] <hud>,<scene>[,tip][,clean]:<out.png> ...
-## hud: today a b c. Scenes: idle one army house worker. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
+## hud: today a b c. Scenes: idle one army house worker alike foe ore crowd. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen each HUD covers.
 
 const Ideas := preload("res://view/hud_ideas/pick.gd")
@@ -16,6 +16,7 @@ var man := 0
 var keep := ""
 var back := TextureRect.new()
 var now_hud := ""
+var crowd: Array = []
 
 
 func _init() -> void:
@@ -63,7 +64,7 @@ func _init() -> void:
 		if "tip" in q: # on the last square of the card, and a power
 			for part: Control in play.hud._parts:
 				for s: Dictionary in part.spots:
-					if s.id in ["stim", "siege", "archer", "archer_range"]:
+					if s.id in ["stim", "snipe", "archer", "archer_range"]:
 						play.orders.mouse = s.r.get_center()
 			play.hud.stale()
 			play.hud.update(0.0)
@@ -207,6 +208,19 @@ func _select(scene: String) -> void:
 			play.select.put(ours)
 		"house":
 			play.select.put([hall])
+		"alike": # one kind only
+			play.select.put(ours.filter(func(id: int) -> bool: return world.unit(id).kind == "archer"))
+		"foe":
+			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
+		"ore":
+			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.d.has("resource"))[0].id])
+		"crowd": # far more than fits: eleven kinds, all ten groups
+			if crowd.is_empty():
+				for k: String in ["raider", "hacker", "flamer", "rover", "skyhawk", "bomber", "cruiser", "chopper"]:
+					crowd.append_array(_put(k, 5, MID + Vector2(-40, -10), 0))
+			for n in 10:
+				play.select.groups[n] = crowd.slice(n * 3)
+			play.select.put(ours + crowd)
 		"worker":
 			play.select.put([man])
 			play.card.page = "basic"

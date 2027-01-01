@@ -14,7 +14,7 @@ func place_all() -> void:
 	var k := px(MAP_W) / WINDOW.size.x
 	var s := (PICTURE * k).round()
 	_map_frame = Rect2(px(2), view.y - s.y - px(1), s.x, s.y)
-	map_box = Rect2(_map_frame.position + WINDOW.position * k, WINDOW.size * k)
+	map_box = Rect2((_map_frame.position + WINDOW.position * k).round(), (WINDOW.size * k).round())
 	minimap.white()
 	minimap.aged(Color.WHITE, 0.0)
 	mid_box = Rect2(_map_frame.end.x, view.y - px(88), px(300), px(88))
@@ -125,7 +125,9 @@ func _stone(ci: Control, r: Rect2, i: int, s: Dictionary, dull := false) -> void
 	if st == 2:
 		q.position.y += px(1.5)
 	Brush.frame(ci, "b_stone%d" % (1 + i * 7 % 3), q, tint)
-	Brush.picture(ci, s.pic, q.grow(-q.size.x * 0.17), Color(0.6, 0.6, 0.7) if dull else tint_of(s))
+	if "/kinds/" in s.pic and s.err == "": # a light behind it: most of them are as dark as the stone
+		ci.draw_circle(q.get_center(), q.size.x * 0.31, Color(0.66, 0.74, 0.95, 0.42), true, -1.0, true)
+	Brush.picture(ci, s.pic, q.grow(-q.size.x * (0.13 if "/kinds/" in s.pic else 0.17)), Color(0.6, 0.6, 0.7) if dull else tint_of(s))
 	if s.get("on", false) or st == 1 and s.err == "":
 		Brush.frame(ci, "b_stone_lit", q, Color.WHITE if s.get("on", false) else Color(1, 1, 1, 0.55))
 
@@ -203,7 +205,7 @@ func draw_panel(ci: Control) -> void:
 				Brush.text(ci, Vector2(x + px(25), q.get_center().y), m[1], font_px(16), Brush.CREAM, -1, true, true)
 				spot(ci, q, {"id": m[3], "tip": func() -> Dictionary: return m[2]})
 				x += q.size.x
-			for m: Array in facts.slice(0, 2):
+			for m: Array in facts.slice(0, 1):
 				Brush.text(ci, Vector2(x + px(3), y + px(12)), m[0], font_px(14), Brush.DIM, -1, false, true)
 				x += Brush.wide(m[0], font_px(14)) + px(7)
 				x += Brush.text(ci, Vector2(x + px(3), y + px(12)), m[1], font_px(15), Brush.CREAM, -1, true, true) + px(10)

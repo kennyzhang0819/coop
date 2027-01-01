@@ -129,6 +129,9 @@ func draw_panel(ci: Control) -> void:
 	var lead: RefCounted = sel.some()[0]
 	var cmds := commands()
 	var many := all.size() > 1
+	var aside := side_of(lead)
+	if not many and not facts_of(lead).is_empty():
+		aside = " ".join(facts_of(lead)[0])
 	# how long it has to be
 	var face := px(92)
 	var words := px(132)
@@ -138,7 +141,7 @@ func draw_panel(ci: Control) -> void:
 	if kinds.size() > 1:
 		middle = (kinds.size() - 1) * each + px(6)
 	elif not many:
-		words = maxf(words, Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(side_of(lead), font_px(14)) + px(20))
+		words = maxf(words, Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14)) + px(20))
 		middle = mini(rows.size(), 8) * px(38) + (px(6) if not rows.is_empty() else 0.0)
 	var c := px(CMD)
 	var gap := px(4)
@@ -146,7 +149,11 @@ func draw_panel(ci: Control) -> void:
 	var need := face + px(8) + words + middle + tail + px(74)
 	var left := map_box.end.x + px(10)
 	var room := view.x - left - px(4)
-	if need > room: # the squares give way, the words stay
+	if need > room and kinds.size() > 1: # the kinds move together first, then the squares give way; the words stay
+		var less := minf(each - px(24), (need - room) / (kinds.size() - 1))
+		each -= less
+		need -= less * (kinds.size() - 1)
+	if need > room:
 		c = floorf((room - (need - tail)) / maxf(1, cmds.size()) - gap)
 		need = room
 	var x := clampf((view.x - need) / 2.0, left, view.x - need)
@@ -165,15 +172,15 @@ func draw_panel(ci: Control) -> void:
 	Brush.text(ci, Vector2(x, y + px(17)), lead.d.name, font_px(20), Brush.GOLD, -1, true)
 	if many:
 		Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), "%d" % sel.some().size() if kinds.size() == 1 else "%d/%d" % [sel.some().size(), all.size()], font_px(15), Brush.DIM, -1, true)
-		_crowd(ci, sel.some(), Rect2(x, y + px(31), words - px(10), px(30)))
+		crowd(ci, sel.some(), Rect2(x, y + px(31), words - px(10), px(30)))
 	else:
-		Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), side_of(lead), font_px(14), Brush.DIM)
-		_numbers(ci, lead, Rect2(x, y + px(30), px(122), px(38)))
+		Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), aside, font_px(14), Brush.DIM)
+		_numbers(ci, lead, Rect2(x, y + px(28), px(122), px(38)))
 	x += words
 	if kinds.size() > 1:
 		for k: Dictionary in kinds:
 			if not k.active:
-				_kind(ci, Rect2(x, y + px(12), px(36), px(48)), k)
+				_kind(ci, Rect2(x, y + px(12), minf(px(36), each), px(48)), k)
 				x += each
 	for i in mini(rows.size(), 8):
 		_made(ci, Rect2(x, y + px(14), px(35), px(44)), rows[i])
@@ -182,26 +189,6 @@ func draw_panel(ci: Control) -> void:
 	card_box = Rect2(box.end.x - tail - px(44), y, tail, box.size.y)
 	card.queue_redraw()
 	card.set_meta("c", c)
-
-
-## Everybody of the active kind as a small bar, as full as he has life: who is hurt is seen at once.
-func _crowd(ci: Control, us: Array, r: Rect2) -> void:
-	var n := us.size()
-	var lines := 3 if n > 8 else (2 if n > 4 else 1)
-	var per := maxi(4, ceili(float(n) / lines))
-	var w := r.size.x / per
-	var h := minf(r.size.y / lines, px(11))
-	for i in n:
-		var o: RefCounted = us[i]
-		var q := Rect2(r.position + Vector2(i % per * w, i / per * h), Vector2(maxf(2.0, w - px(2.5)), h - px(3)))
-		_life(ci, q, o.hp / o.hp_max, o.shield / o.shield_max if o.shield_max > 0.0 else 0.0)
-
-
-func _life(ci: Control, q: Rect2, part: float, shield: float) -> void:
-	ci.draw_rect(q.grow(px(1)), Color(Brush.INK, 0.9))
-	ci.draw_rect(Rect2(q.position, Vector2(q.size.x * part, q.size.y)), Brush.life(part))
-	if shield > 0.0:
-		ci.draw_rect(Rect2(q.position, Vector2(q.size.x * shield, q.size.y * 0.4)), Brush.SHIELD)
 
 
 func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
@@ -226,9 +213,6 @@ func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
 			Brush.text(ci, Vector2(x + px(18), q.get_center().y), m[1], font_px(14), Brush.CREAM, -1, true)
 			spot(ci, q, {"id": m[3], "tip": func() -> Dictionary: return m[2]})
 			x += q.size.x
-		if o.structure:
-			for m: Array in facts_of(o).slice(0, 1):
-				Brush.text(ci, Vector2(x + px(4), r.end.y - px(9)), m[0] + "  " + m[1], font_px(14), Brush.DIM)
 
 
 func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:

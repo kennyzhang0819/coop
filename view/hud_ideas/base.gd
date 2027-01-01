@@ -10,6 +10,7 @@ const MenuPart := preload("res://view/hud_ideas/menu.gd")
 const GoalsPart := preload("res://view/hud_ideas/goals.gd")
 
 var walls := {} # part -> [Rect2]: where the HUD is, besides what can be pressed
+var dull := Color(0.66, 0.66, 0.80, 0.62) # a picture of what cannot be had
 var squares := {} # square of the card -> Rect2
 
 
@@ -397,6 +398,26 @@ func commands() -> Array:
 	return out
 
 
+## Everybody of the active kind as a small bar, as full as he has life: who is hurt is seen at once.
+func crowd(ci: Control, us: Array, r: Rect2) -> void:
+	var n := us.size()
+	var lines := 3 if n > 8 else (2 if n > 4 else 1)
+	var per := maxi(4, ceili(float(n) / lines))
+	var w := r.size.x / per
+	var h := minf(r.size.y / lines, px(11))
+	for i in n:
+		var o: RefCounted = us[i]
+		var q := Rect2(r.position + Vector2(i % per * w, i / per * h), Vector2(maxf(2.0, w - px(2.5)), h - px(3)))
+		_life(ci, q, o.hp / o.hp_max, o.shield / o.shield_max if o.shield_max > 0.0 else 0.0)
+
+
+func _life(ci: Control, q: Rect2, part: float, shield: float) -> void:
+	ci.draw_rect(q.grow(px(1)), Color(Brush.INK, 0.9))
+	ci.draw_rect(Rect2(q.position, Vector2(q.size.x * part, q.size.y)), Brush.life(part))
+	if shield > 0.0:
+		ci.draw_rect(Rect2(q.position, Vector2(q.size.x * shield, q.size.y * 0.4)), Brush.SHIELD)
+
+
 ## Lists what can be pressed there.
 func spot(ci: Control, r: Rect2, q: Dictionary) -> void:
 	var s := {"r": r, "id": q.id, "tip": q.get("tip")}
@@ -413,9 +434,9 @@ func command_spot(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 
 
 ## How a command's picture is tinted: what cannot be had is dull and dim, what cannot be paid has a red cast.
-static func tint_of(s: Dictionary) -> Color:
+func tint_of(s: Dictionary) -> Color:
 	if s.err != "" and not s.has("cd"):
-		return Color(0.42, 0.42, 0.52, 0.62)
+		return dull
 	return Color(1.0, 0.62, 0.56) if s.get("poor", false) else Color.WHITE
 
 

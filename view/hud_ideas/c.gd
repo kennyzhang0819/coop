@@ -15,9 +15,10 @@ func place_all() -> void:
 	var k := px(MAP_W) / WINDOW.size.x
 	var s := (PICTURE * k).round()
 	_sheet = Rect2(view.x - s.x - px(2), px(1), s.x, s.y)
-	map_box = Rect2(_sheet.position + WINDOW.position * k, WINDOW.size * k)
+	map_box = Rect2((_sheet.position + WINDOW.position * k).round(), (WINDOW.size * k).round())
 	minimap.edge(Brush.tex("frames/a_map"))
 	minimap.aged(Color("ecd6a6"), 0.5)
+	dull = Color(0.42, 0.42, 0.52, 0.62)
 	mid_box = Rect2(view.x * 0.3, view.y - px(110), view.x * 0.4, px(110))
 	card_box = Rect2(view.x - px(260), view.y - px(150), px(260), px(150))
 
@@ -167,12 +168,12 @@ func draw_panel(ci: Control) -> void:
 		var r := Rect2(places[i] - s.x / 2, low, s.x, s.y)
 		if state(id, r) > 0 and not k.active:
 			r.position.y -= px(7)
-		_card(ci, r, k.d, k.us[0], str(k.us.size()), k.life, k.shield, 0.0 if k.active else off * 0.22, k.active)
+		_card(ci, r, k.d, k.us[0], str(k.us.size()), k.life, k.shield, 0.0 if k.active else off * 0.22, k.active, lap < small.x * 0.8 and not k.active)
 		ci.spots.push_front({"r": r, "id": id, "wants": true, "act": pick_kind.bind(k.kind), "tip": func() -> Dictionary: return {"name": k.d.name, "key": "Tab"}})
 		walls[ci].append(r)
 
 
-func _card(ci: Control, r: Rect2, d: Dictionary, o: RefCounted, count: String, life_: float, shield: float, turn: float, on: bool) -> void:
+func _card(ci: Control, r: Rect2, d: Dictionary, o: RefCounted, count: String, life_: float, shield: float, turn: float, on: bool, close := false) -> void:
 	var foot := Vector2(r.get_center().x, r.end.y)
 	ci.draw_set_transform(foot, turn)
 	var q := Rect2(r.position - foot, r.size)
@@ -188,7 +189,7 @@ func _card(ci: Control, r: Rect2, d: Dictionary, o: RefCounted, count: String, l
 	Brush.fitted(ci, q.position + Vector2(w * 0.5, w * 1.14), d.name, font_px(16) if on else font_px(13), w * 0.80, Brush.PEN, 0, true)
 	if count != "":
 		var b := px(27) if on else px(23)
-		var at := q.position + Vector2(w - b * 0.95, -b * 0.18)
+		var at := q.position + Vector2(-b * 0.1 if close else w - b * 0.95, -b * 0.18) # where the next card does not cover it
 		Brush.frame(ci, "c_seal", Rect2(at, Vector2(b, b)))
 		Brush.text(ci, at + Vector2(b, b) * 0.49, count, font_px(16) if on else font_px(14), Brush.CREAM, 0, true, true)
 	ci.draw_set_transform(Vector2.ZERO)
@@ -204,6 +205,8 @@ func _single(ci: Control, k: Dictionary, from: float, to: float, s: Vector2) -> 
 	var page := Vector2(px(178), px(78))
 	if many:
 		page.x = px(190)
+	elif o.d.has("resource"):
+		page = Vector2(px(120), px(62))
 	elif not rows.is_empty():
 		page.x = maxf(page.x, mini(rows.size(), 8) * px(36) + px(36))
 	elif facts.size() > 1:
@@ -219,14 +222,7 @@ func _single(ci: Control, k: Dictionary, from: float, to: float, s: Vector2) -> 
 	x = p.position.x + px(20)
 	var y := p.position.y + px(17)
 	if many:
-		# everybody of them, a stroke of the pen each
-		var w := clampf((p.size.x - px(36)) / k.us.size(), px(4), px(11))
-		var per := int((p.size.x - px(36)) / w)
-		for i: int in mini(k.us.size(), per * 2):
-			var part: float = k.us[i].hp / k.us[i].hp_max
-			var q := Rect2(x + i % per * w, y - px(6) + i / per * px(28), w - px(2), px(24))
-			ci.draw_rect(q, Color(Brush.PEN, 0.45))
-			ci.draw_rect(Rect2(q.position.x, q.end.y - q.size.y * part, q.size.x, q.size.y * part), Brush.life(part).darkened(0.12))
+		crowd(ci, k.us, Rect2(x, y - px(5), p.size.x - px(38), px(40)))
 		return
 	if not rows.is_empty():
 		for i in mini(rows.size(), 8):
@@ -239,6 +235,9 @@ func _single(ci: Control, k: Dictionary, from: float, to: float, s: Vector2) -> 
 				Brush.picture(ci, Kit.icon("cancel"), Rect2(q.position + Vector2(q.size.x * 0.5, 0), q.size * 0.5))
 			spot(ci, q, it)
 		Brush.text(ci, Vector2(x, y + px(39)), busy[0], font_px(15), Brush.PEN, -1, true)
+		return
+	if o.d.has("resource"):
+		Brush.text(ci, Vector2(x, y + px(8)), side_of(o), font_px(17), Brush.PEN, -1, true)
 		return
 	for b: Array in bars_of(o):
 		var n := "%d / %d" % [ceili(b[0]), roundi(b[1])]
@@ -269,54 +268,47 @@ func _single(ci: Control, k: Dictionary, from: float, to: float, s: Vector2) -> 
 
 # --- the tickets ---
 
-## In the card's five columns, so that everything is always found in the same place; lines with nothing in them are left out.
+## The lines of the card, each without its gaps: what a kind can do is always found in the same place, and there is no empty paper.
 func draw_card(ci: Control) -> void:
 	var all := commands()
 	if all.is_empty():
 		card_box = Rect2(view, Vector2.ZERO)
 		return
-	# one that would stand in a line by itself goes to the end of the first with room there
-	var at_ := {}
-	var lines := {}
+	var lines: Array = [[], [], []]
 	for q: Array in all:
-		lines[q[0] / 5] = lines.get(q[0] / 5, 0) + 1
-	for q: Array in all:
-		var to: int = q[0]
-		if lines[q[0] / 5] == 1 and q[0] % 5 == 4:
-			for l: int in lines:
-				if l < q[0] / 5 and lines[l] > 0 and not at_.values().has(l * 5 + 4) and all.all(func(o: Array) -> bool: return o[0] != l * 5 + 4):
-					lines[q[0] / 5] = 0
-					to = l * 5 + 4
-					break
-		at_[q[0]] = to
-	for l: int in lines.keys():
-		if lines[l] == 0:
-			lines.erase(l)
-	var has: Array = lines.keys()
-	has.sort()
+		lines[q[0] / 5].append(q)
+	lines = lines.filter(func(l: Array) -> bool: return not l.is_empty())
+	for i in range(lines.size() - 1, 0, -1): # two short ones make one
+		if lines[i].size() + lines[i - 1].size() <= 5:
+			lines[i - 1].append_array(lines[i])
+			lines.remove_at(i)
 	var b := px(TICKET)
 	var g := px(2)
-	var left := view.x - 5 * (b + g) - px(4)
-	var top_ := view.y - has.size() * (b + g) - px(3)
-	card_box = Rect2(left, top_, 5 * (b + g), view.y - top_)
-	for q: Array in all:
-		var i: int = q[0]
-		var s: Dictionary = q[1]
-		var r := Rect2(left + at_[i] % 5 * (b + g), top_ + has.find(at_[i] / 5) * (b + g), b, b)
-		var st := state(s.id, r)
-		var off: bool = s.err != "" and not s.has("cd")
-		var at := r.grow(px(1.5))
-		if st == 1 and s.err == "":
-			at.position.y -= px(2)
-		Brush.frame(ci, "c_ticket%d" % (1 + i % 2), at, Color(1.0, 0.86, 0.5) if s.get("on", false) else (Color(0.66, 0.64, 0.72, 0.9) if off else (Color.WHITE if st != 2 else Color(0.85, 0.82, 0.8))))
-		Brush.picture(ci, s.pic, at.grow(-px(6)), tint_of(s))
-		if s.has("cd"):
-			Brush.pie(ci, at.get_center(), b * 0.42, s.cd, Color(0.16, 0.10, 0.18, 0.6))
-			Brush.text(ci, at.get_center(), str(ceili(s.secs)), font_px(18), Brush.CREAM, 0, true, true)
-		if s.get("auto", false):
-			Brush.frame(ci, "a_ring", at, Color("d9663c"))
-		if s.k != "" and s.k != "Escape":
-			Brush.text(ci, at.position + Vector2(px(9), px(10)), s.k, font_px(15), Brush.DIM if off else Brush.GOLD, 0, true, true)
-		if s.get("badge", "") != "":
-			Brush.text(ci, at.end - Vector2(px(6), px(10)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
-		command_spot(ci, r, i, s)
+	var most: int = lines.map(func(l: Array) -> int: return l.size()).max()
+	var left := view.x - most * (b + g) - px(4)
+	var top_ := view.y - lines.size() * (b + g) - px(3)
+	card_box = Rect2(left, top_, most * (b + g), view.y - top_)
+	walls[ci] = [card_box]
+	for y in lines.size():
+		for x: int in lines[y].size():
+			_ticket(ci, Rect2(left + x * (b + g), top_ + y * (b + g), b, b), lines[y][x][0], lines[y][x][1])
+
+
+func _ticket(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
+	var st := state(s.id, r)
+	var off: bool = s.err != "" and not s.has("cd")
+	var at := r.grow(px(1.5))
+	if st == 1 and s.err == "":
+		at.position.y -= px(2)
+	Brush.frame(ci, "c_ticket%d" % (1 + i % 2), at, Color(1.0, 0.86, 0.5) if s.get("on", false) else (Color(0.66, 0.64, 0.72, 0.9) if off else (Color.WHITE if st != 2 else Color(0.85, 0.82, 0.8))))
+	Brush.picture(ci, s.pic, at.grow(-px(6)), tint_of(s))
+	if s.has("cd"):
+		Brush.pie(ci, at.get_center(), r.size.x * 0.42, s.cd, Color(0.16, 0.10, 0.18, 0.6))
+		Brush.text(ci, at.get_center(), str(ceili(s.secs)), font_px(18), Brush.CREAM, 0, true, true)
+	if s.get("auto", false):
+		Brush.frame(ci, "a_ring", at, Color("d9663c"))
+	if s.k != "" and s.k != "Escape":
+		Brush.text(ci, at.position + Vector2(px(9), px(10)), s.k, font_px(15), Brush.DIM if off else Brush.GOLD, 0, true, true)
+	if s.get("badge", "") != "":
+		Brush.text(ci, at.end - Vector2(px(6), px(10)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
+	command_spot(ci, r, i, s)
