@@ -61,10 +61,18 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.button_index == MOUSE_BUTTON_MIDDLE:
 			_drag = e.pressed
 		elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			want = clampf(want * (0.89 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12), NEAR, FURTHEST)
+			zoom(0.89 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.12)
+	elif e is InputEventPanGesture: # two fingers on a trackpad, which is no wheel on a Mac
+		zoom(1.0 + clampf(e.delta.y * 0.04, -0.2, 0.2))
+	elif e is InputEventMagnifyGesture:
+		zoom(1.0 / clampf(e.factor, 0.5, 2.0))
 	elif e is InputEventMouseMotion and _drag:
 		var per := 2.0 * dist * tan(deg_to_rad(LENS / 2.0)) / get_viewport().get_visible_rect().size.y
 		target -= Vector2(e.relative.x, e.relative.y / sin(deg_to_rad(PITCH))) * per
+
+
+func zoom(by: float) -> void:
+	want = clampf(want * by, NEAR, FURTHEST)
 
 
 ## How much further away than usual, for what goes by how much one sees.

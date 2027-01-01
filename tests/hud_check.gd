@@ -135,7 +135,6 @@ func _try(size: String) -> void:
 	await _key(KEY_V)
 	var locked: Array = play.hud.card.spots.filter(func(s: Dictionary) -> bool: return s.tip.call().bad != "")
 	ok(not locked.is_empty() and locked[0].tip.call().costs.size() > 0, "a house that cannot be had yet tells its cost and why")
-	await _key(KEY_ESCAPE)
 	for n in 10:
 		play.select.groups[n] = us.slice(n, n + 3)
 	# the corners
