@@ -165,3 +165,15 @@ An old tree whose two boughs have grown into a heart, and between them hangs its
 ![Near by, in the game, and how it ends](images/units/sap_tap.jpg)
 
 A cask that grew: nine staves of bark round a well of sap, held by hoops of vine and a ribbon of the owner's; through a spout it drips into a cup of leaves. Who taps it is a woodpecker on the last dead bough, with a crest of the owner's: a burst of blows, a look round, another burst, a shake of its wings. Death: the sap swells, the bird flies off, and the staves fall open like a flower. Weak: its feet are plain pegs.
+
+### First Light and Sundial
+
+Two that are one plant each. They stand on a cushion of moss and earth (`mound` in `plants_houses_wild.py`, with `runner` for roots and `moth`). What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
+
+![First Light near by, in the game beside others, and how it ends](images/units/first_light.jpg)
+
+First Light is an arum as high as a tower that once opened at dawn and has not let the morning go; its spike glows and three moths go round it. The owner's are three leaves at its foot. Death: one last bright breath, then it wilts from the lip down, and the moths do not know where to go. Weak: in the game the moths are only flecks, and now and then one hides the spike.
+
+![Sundial near by, in the game, and its clips](images/units/sundial.jpg)
+
+Sundial is the stump of a tree so old that one counts its years as hours, with twelve flowers round the rim; the hour is a snail. The owner's is the leaf of the new shoot, which is the hand, and two at the foot. `idle`, 24 seconds: the snail goes once round, the flowers open before it and close behind. `work`: a day in four seconds. Death: all hours strike at once, then they shut for good. Weak: the snail is small in the game; one reads the open flowers first.
