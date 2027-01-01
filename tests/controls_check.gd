@@ -445,6 +445,39 @@ func as_marshal_army() -> void:
 	await right(on(at + Vector2(8, 3)), "shift")
 	await right(on(at + Vector2(0, 5)), "shift")
 	ok(us.all(func(u: RefCounted) -> bool: return u.orders.size() == 3), "Shift queues two more")
+
+	# empty ground lets go of everybody
+	var bare := on(at + Vector2(-9, 5))
+	ok(sel.at(bare) == null and not hud.solid(bare), "there is bare ground to click")
+	await click(bare, "shift")
+	ok(sel.ids.size() == 9, "Shift and a click on bare ground keeps them")
+	await click(bare)
+	ok(sel.ids.is_empty(), "a click alone lets them go")
+	sel.put(sel.ids_of(us))
+	await drag(bare, bare + Vector2(20, 14) * hud.scale_of)
+	ok(sel.ids.is_empty(), "and so does a box round nobody")
+	sel.put(sel.ids_of(us))
+
+	# over the lake, where only flyers go
+	var lake := Vector2.INF
+	for i in board.ground.cells.size():
+		var q := Vector2(i % board.ground.size.x + 0.5, i / board.ground.size.x + 0.5)
+		if [-3, 0, 3].all(func(d: int) -> bool: return board.ground.height_at(q + Vector2(d, 0)) == board.ground.deep and board.ground.height_at(q + Vector2(0, d)) == board.ground.deep):
+			lake = q
+			if q.x > 20 and q.y > 20:
+				break
+	var hawk: RefCounted = put("skyhawk", 1, lake + Vector2(-2, 0))[0]
+	run(0.1)
+	sel.put([hawk.id])
+	await look(lake)
+	var wet := Vector3(lake.x, board.ground.over, lake.y)
+	await right(board.cam.unproject_position(wet))
+	ok(first(hawk).get("t", "") == "move" and hawk.orders[0].p.distance_to(lake) < 0.2, "a flyer is sent where one points on the water, not at its bed")
+	var mark: Dictionary = play.marks.spots[-1]
+	ok(mark.air and play.marks._at(mark.p).y > wet.y, "and the marker lies on the water, with one in the air")
+	world.gone(hawk)
+	sel.put(sel.ids_of(us))
+	await look(at + Vector2(4, 0))
 	await key(KEY_P)
 	await click(on(at + Vector2(3, 4)))
 	ok(first(us[0]).get("t", "") == "patrol", "P patrols")

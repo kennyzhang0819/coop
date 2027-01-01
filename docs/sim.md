@@ -115,7 +115,7 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 
 **Body and rock.** A unit's radius `r` is for other bodies. From rock and houses its middle keeps `u.keep`: `r`, but 0.45 at most for small ones, and 0.85 `r` for large ones, whose shoulders may hang over an edge. `_out` puts back who comes nearer, so bodies slide along walls and round corners.
 
-**Three girths** (`u.girth`): `r` to 0.5 passes a hole one cell wide, to 1.0 two cells, above that three. Each has a net of its own (`_nets`): cells, corners of cells, cells with free neighbours. `block` mends the nets round what changed.
+**Three girths** (`u.girth`): `r` to 0.5 passes a hole one cell wide, to 1.0 two cells, above that three. Each has a net of its own (`_nets`): cells, corners of cells, cells with free neighbours. `block` mends the nets round what changed. Who appears in, or is walled into, a yard between houses that is too tight for its girth is put out into the open land (`_way_out`), or a large one would stand there for good.
 
 **Ways.** Which places hang together is known beforehand (`_part_of`, from the free stretches of each row, sorted anew when walls change and somebody asks), so a goal nobody can reach costs no search: they go to the nearest point they can reach (`reachable`). The path on the net is pulled taut as far as the body sees. All who go from about here to there share it (docs/speed.md). When a house comes or goes, everybody looks for his way anew, a few ticks at most after it.
 

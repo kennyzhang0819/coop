@@ -271,12 +271,12 @@ func luck() -> float:
 # --- places ---
 
 func land_at(p: Vector2, over := 0.0) -> Vector3:
-	return Vector3(p.x, ground.height_at(p) + over, p.y)
+	return Vector3(p.x, ground.face_at(p) + over, p.y)
 
 
 ## The middle of a body, or another share of its height.
 func body_of(u: RefCounted, share := 0.5) -> Vector3:
-	var base := ground.height_at(u.pos) + (Units.FLY if u.air else 0.0)
+	var base := ground.face_at(u.pos) + (Units.FLY if u.air else 0.0)
 	var p: Vector2 = u.pos
 	if units.by_id.has(u.id):
 		var n: Vector3 = units.by_id[u.id].n.position

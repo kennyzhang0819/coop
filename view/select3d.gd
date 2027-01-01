@@ -170,7 +170,7 @@ func shown(u: RefCounted) -> bool:
 
 func foot(u: RefCounted) -> Vector3:
 	var p: Vector2 = u.was.lerp(u.pos, play.board.clock.part())
-	return Vector3(p.x, play.board.ground.height_at(p) + (Units.FLY if u.air else 0.0), p.y)
+	return Vector3(p.x, play.board.ground.face_at(p) + (Units.FLY if u.air else 0.0), p.y)
 
 
 func on_screen(p: Vector3) -> Vector2:
