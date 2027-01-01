@@ -33,15 +33,16 @@ float rough_noise(vec2 p) {
 vec3 dyed(vec4 c) {
 	float grey = paint_grey(owner);
 	vec3 dye = max(mix(vec3(grey), owner, 1.25), vec3(0.01));
-	return mix(c.rgb, dye * c.rgb * 2.3, c.a);
+	return mix(c.rgb, dye * c.rgb * 2.0, c.a);
 }
 
 void fragment() {
 	vec4 c = texture(skin, UV);
 	vec4 s = texture(stuff, UV);
 	NORMAL_MAP = vec3(texture(bumps, UV).xy, 1.0);
-	NORMAL_MAP_DEPTH = 1.0;
+	NORMAL_MAP_DEPTH = 1.5;
 	vec3 col = dyed(c);
+	col = max(mix(vec3(paint_grey(col)), col, 1.12), vec3(0.0)) * 1.34; // units are a step louder than the land
 	col = mix(vec3(paint_grey(col)) * vec3(0.66, 0.56, 0.50), col, life) * tone;
 	float soot = 0.0, crumb = 0.0;
 	if (charred > 0.0) {
