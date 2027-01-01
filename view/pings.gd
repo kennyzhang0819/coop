@@ -99,13 +99,12 @@ func _draw_land() -> void:
 			_dab(at - Vector2(0, b * (1.25 + 0.12 * absf(sin(t * 5.0)))), b, "ping_" + q.k, q.col, a)
 		else:
 			_at_edge(q.p, b, "ping_" + q.k, q.col, a)
+	for m: Dictionary in play.mission.places():
+		if m.state == "on":
+			_goal(m, now)
 	if play.world.mission != null: # trains, and where the next comes in: only while one does not see them anyway
 		for m: Dictionary in play.world.mission.marks(play.world):
-			if m.what == "wave": # the minimap tells of them
-				continue
-			if m.what in ["boss", "goal", "bonus"]:
-				if m.state == "on":
-					_goal(m, now)
+			if not m.what in ["train", "mail", "gate"]:
 				continue
 			var gate: bool = m.what == "gate"
 			var at := on_screen(m.p)
@@ -118,17 +117,17 @@ func _draw_land() -> void:
 
 ## A boss or a place that counts now: over it, or at the edge with a tip toward it.
 func _goal(m: Dictionary, now: int) -> void:
-	var b: float = play.hud.px(32 if m.what == "boss" else 26)
-	var col: Color = play.hud.minimap.MARK[m.what]
-	var life: float = m.get("life", -1.0)
+	var b: float = play.hud.px(32 if m.k == "boss" else 26)
+	var col: Color = play.hud.minimap.MARK[m.k]
+	var life: float = m.life
 	var at := on_screen(m.p)
 	if at == Vector2.INF:
-		_at_edge(m.p, b, "mark_" + m.what, Brush.life(life) if life >= 0.0 else col, 1.0, life if life >= 0.0 else 1.0)
+		_at_edge(m.p, b, "mark_" + m.k, Brush.life(life) if life >= 0.0 else col, 1.0, life if life >= 0.0 else 1.0)
 		return
-	var land := Vector3(m.p.x, play.board.ground.face_at(m.p) + m.get("high", 4.0), m.p.y)
+	var land := Vector3(m.p.x, play.board.ground.face_at(m.p) + 4.0, m.p.y)
 	at = play.board.cam.unproject_position(land) - Vector2(0, b * (0.5 + 0.08 * sin(now * 0.004)))
 	_land.draw_colored_polygon(PackedVector2Array([at + Vector2(0, b * 0.95), at + Vector2(-b * 0.2, b * 0.62), at + Vector2(b * 0.2, b * 0.62)]), col)
-	_dab(at, b, "mark_" + m.what, Brush.life(life) if life >= 0.0 else col, 1.0, life if life >= 0.0 else 1.0)
+	_dab(at, b, "mark_" + m.k, Brush.life(life) if life >= 0.0 else col, 1.0, life if life >= 0.0 else 1.0)
 
 
 ## Where a place of the land is on the screen, INF if it is beyond its edge.
@@ -207,7 +206,7 @@ func _taken() -> Array:
 		out.append_array(list)
 	for part: Control in [hud.top, hud.minimap, hud.card, hud.over]:
 		for s: Dictionary in part.spots:
-			out.append(s.r)
+			out.append(s.r if s.id != "stock_ore" else s.r.grow_side(SIDE_LEFT, hud.px(60))) # the clock stands left of the ore
 	return out.filter(func(r: Rect2) -> bool: return r.has_area())
 
 

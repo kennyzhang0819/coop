@@ -6,15 +6,54 @@ const Brush := preload("res://view/hud/brush.gd")
 const Defs := preload("res://sim/defs.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
-	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
+	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
+	"won": ["army", true], "hall": ["building", true]}
+
+## Marks of a mission that are places: what they look like, how loud, and whether their life counts.
+const PLACES := {"nest": ["goal", "waits", false], "bell": ["goal", "on", true], "feeder": ["bonus", "on", false], "lair": ["boss", "waits", false]}
 
 const NEAR := 30.0 # cells from a train to a signal it lights
 
 var play: Node
+var _since := {}
 
 
 func _init(p: Node) -> void:
 	play = p
+
+
+## Attacks on their way, from their announcement on, also in the fog: [{p, to, size 1..3, since}]. `since`: when they were first heard of, in ticks.
+func waves() -> Array:
+	var w: RefCounted = play.world
+	if w.mission == null or not w.mission.has_method("attacks"):
+		return []
+	return w.mission.attacks(w).map(func(a: Dictionary) -> Dictionary:
+		return {"p": a.p, "to": a.to, "size": clampi(a.strength, 1, 3), "since": _first("wave%s" % (a.id if a.id != 0 else a.p))})
+
+
+## Bosses and places of a mission: [{k: boss, goal or bonus, p, life: -1 for no ring, state: waits, on or done, since}].
+func places() -> Array:
+	var w: RefCounted = play.world
+	if w.mission == null:
+		return []
+	var out: Array = []
+	if w.mission.has_method("strongholds"):
+		for s: Dictionary in w.mission.strongholds(w):
+			var state := "done" if not s.alive else ("on" if s.active else "waits")
+			out.append({"k": "boss" if s.kind == "boss" else "goal", "p": s.p, "life": s.life if s.active else -1.0, "state": state, "since": _first("%s%s" % [s.id, state])})
+	for m: Dictionary in w.mission.marks(w):
+		if PLACES.has(m.what):
+			out.append({"k": PLACES[m.what][0], "p": m.p, "life": m.get("life", -1.0) if PLACES[m.what][2] else -1.0, "state": PLACES[m.what][1], "since": _first(m.what + str(m.p))})
+	return out
+
+
+## The tick at which something was first asked for.
+func _first(key: String) -> int:
+	return _since.get_or_add(key, play.world.tick)
+
+
+func begin() -> void:
+	_since.clear()
 
 
 func show_goals() -> void:

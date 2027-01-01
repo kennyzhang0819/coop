@@ -18,6 +18,7 @@ const LANDS := {
 }
 const Camps := preload("res://sim/camps.gd")
 const Dyes := preload("res://view/dyes.gd")
+const WAVE := [5.5, 7.5, 10.0] # how large the arrow of a small, a middling and a large attack is
 const PULSE := 6.0 # seconds a new wave or an opened place draws rings
 const MARK := {"boss": Color("ff5a48"), "goal": Color("ffe08a"), "bonus": Color("86dc5c")}
 const TRACK := Color("3d3836")
@@ -28,7 +29,8 @@ var land := Rect2() # where the map itself is drawn
 var shown := Rect2() # the whole square
 
 var _ground := TextureRect.new()
-var _dots := Control.new()
+var _dots := Control.new() # in the same places as everything else, but cut at the edge of the map
+var _window := Control.new()
 var _paint := ShaderMaterial.new()
 var _moss_at := -1
 var _moss: ImageTexture
@@ -44,7 +46,10 @@ func _init(h: CanvasLayer) -> void:
 	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dots.draw.connect(_draw_dots)
 	add_child(_ground)
-	add_child(_dots)
+	_window.clip_contents = true
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_window)
+	_window.add_child(_dots)
 
 
 func begin() -> void:
@@ -106,6 +111,9 @@ func lay_out() -> void:
 	_ground.size = shown.size
 	_paint.set_shader_parameter("shown", Vector4((shown.position.x - land.position.x) / land.size.x, (shown.position.y - land.position.y) / land.size.y, shown.size.x / land.size.x, shown.size.y / land.size.y))
 	_paint.set_shader_parameter("beyond", Vector2.ONE * Ground.PAD / n)
+	_window.position = shown.position
+	_window.size = shown.size
+	_dots.position = -shown.position
 	_dots.size = size
 
 
@@ -191,14 +199,12 @@ func _marks(w: RefCounted) -> void:
 		return
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
 	var all: Array = w.mission.marks(w)
+	for m: Dictionary in hud.play.mission.places():
+		_place_mark(w, m)
+	for m: Dictionary in hud.play.mission.waves():
+		_wave(w, m)
 	for m: Dictionary in all:
-		if m.what in ["boss", "goal", "bonus"]:
-			_place_mark(w, m)
-	for m: Dictionary in all:
-		if m.what == "wave":
-			_wave(w, m)
-	for m: Dictionary in all:
-		if m.what in ["boss", "goal", "bonus", "wave"]:
+		if not m.what in ["train", "mail", "gate"]:
 			continue
 		var gate: bool = m.what == "gate"
 		var b: float = hud.px(17)
@@ -232,29 +238,25 @@ func _wave(w: RefCounted, m: Dictionary) -> void:
 	var to: Vector2 = (m.to - m.p).normalized()
 	if to == Vector2.ZERO:
 		to = Vector2.DOWN
-	var s: float = hud.px(wave_size(m.army))
+	var s: float = hud.px(WAVE[m.size - 1])
 	_pulse(w, mid, m.since, s * 1.3, Brush.BAD)
 	var side := to.orthogonal()
-	for q: Array in [[1.35, Color(Brush.INK, 0.95)], [1.0, Color("ff4a3c")]]:
+	for q: Array in [[1.3, Color(Brush.INK, 0.95)], [1.0, Color("ff4a3c")]]:
 		var k: float = s * q[0]
-		_dots.draw_colored_polygon(PackedVector2Array([mid + to * k, mid - to * k * 0.75 + side * k * 0.82, mid - to * k * 0.28, mid - to * k * 0.75 - side * k * 0.82]), q[1])
-	_dots.draw_colored_polygon(PackedVector2Array([mid + to * s * 0.78, mid - to * s * 0.52 + side * s * 0.58, mid - to * s * 0.16]), Color("ff9a78")) # lit on one side
-
-
-static func wave_size(army: float) -> float:
-	return clampf(4.5 + sqrt(maxf(0.0, army)) * 0.55, 5.0, 11.0)
+		_dots.draw_colored_polygon(PackedVector2Array([mid + to * k * 1.35, mid - to * k * 0.85 + side * k * 0.72, mid - to * k * 0.4, mid - to * k * 0.85 - side * k * 0.72]), q[1])
+	_dots.draw_colored_polygon(PackedVector2Array([mid + to * s * 1.1, mid - to * s * 0.62 + side * s * 0.52, mid - to * s * 0.28]), Color("ff9a78")) # lit on one side
 
 
 ## A boss or a place of the mission: quiet before its time, strong while it counts, grey when it is done.
 func _place_mark(w: RefCounted, m: Dictionary) -> void:
-	var b: float = hud.px({"boss": 24.0, "goal": 19.0, "bonus": 14.0}[m.what])
+	var b: float = hud.px({"boss": 24.0, "goal": 19.0, "bonus": 14.0}[m.k])
 	var on: bool = m.state == "on"
 	if not on:
 		b *= 0.72
 	var mid := at(m.p).clamp(land.position + Vector2.ONE * b * 0.5, land.end - Vector2.ONE * b * 0.5)
 	if on:
-		_pulse(w, mid, m.since, b * 0.7, MARK[m.what])
-	Brush.picture(_dots, Brush.icon("mark_" + m.what), Rect2(mid - Vector2(b, b) / 2.0, Vector2(b, b)), tint_of(m.state))
+		_pulse(w, mid, m.since, b * 0.7, MARK[m.k])
+	Brush.picture(_dots, Brush.icon("mark_" + m.k), Rect2(mid - Vector2(b, b) / 2.0, Vector2(b, b)), tint_of(m.state))
 	if on and m.get("life", -1.0) >= 0.0:
 		_ring(mid, b * 0.6, m.life)
 

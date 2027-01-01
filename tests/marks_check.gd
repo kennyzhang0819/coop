@@ -28,7 +28,12 @@ func _init() -> void:
 		play._process(0.05)
 		await process_frame
 	ok(["boss", "goal", "bonus"].all(func(k: String) -> bool: return Brush.tex("icons/mark_" + k) != null and map.MARK.has(k)), "each has its picture")
-	ok(map.wave_size(10) < map.wave_size(40) and map.wave_size(40) < map.wave_size(100) and map.wave_size(100000) <= 11.0 and map.wave_size(0) >= 5.0, "a larger wave has a larger arrow, within bounds")
+	var waves: Array = play.mission.waves()
+	ok(waves.size() == 2 and map.WAVE[waves[0].size - 1] < map.WAVE[waves[1].size - 1], "a larger attack has a larger arrow")
+	w.tick += 100
+	ok(play.mission.waves()[0].since == waves[0].since, "and is new only once")
+	var places: Array = play.mission.places()
+	ok(places.map(func(m: Dictionary) -> String: return m.k + " " + m.state) == ["boss on", "boss waits", "goal done", "goal on", "goal waits", "bonus on"], "bosses, places, the bell, a nest, a feeder: each in its state")
 	ok(map.tint_of("on") == Color.WHITE and map.tint_of("done").v < map.tint_of("waits").v, "what counts is bright, what is done the dullest")
 	# over the land and at the edge only what counts now
 	play.look(Vector2(w.size) * Vector2(0.1, 0.1))
@@ -37,10 +42,10 @@ func _init() -> void:
 		play._process(0.05)
 		await process_frame
 	ok(play.words._boxes.size() - play.words._taken().size() == 3, "at the edge the three that count: no wave, none that waits or is done")
-	for m: Dictionary in w.mission.list:
-		m.life = 0.0
+	for m: Dictionary in w.mission.coming + w.mission.holds + w.mission.more:
 		m.p = Vector2(-5, 9999)
-		m.to = m.p
+		if m.has("to"):
+			m.to = m.p
 	for i in 3:
 		play._process(0.05)
 		await process_frame
