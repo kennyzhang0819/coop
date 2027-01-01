@@ -87,6 +87,10 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 	var skinned := false
 	var ground_y: float = at.y - (Units.FLY if u.air else 0.0)
 	for name: String in u.buffs:
+		var drawn: Callable = fx.spells.sign_of(name)
+		if drawn.is_valid():
+			drawn.call(fx.spells, u, at, tick, delta)
+			continue
 		var s: Variant = Looks.STATES.get(name)
 		if s == null:
 			if name == "locking":
@@ -149,6 +153,8 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 	var ab: Dictionary = fx.world.Defs.ABILITIES[c.a]
 	var k := clampf((tick - c.from) / maxf(1.0, c.end - c.from), 0.0, 1.0)
 	var t: RefCounted = fx.world.unit(c.u)
+	if fx.spells.say("held_" + c.a, [fx.spells, u, at, k, t, delta]):
+		return
 	match c.a:
 		"snipe":
 			if t != null:
@@ -191,7 +197,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost") and not u.worker:
+	elif u.d.has("ghost") and not u.worker and u.team == 0: # a foe's shade does not say that it is none of flesh
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"
@@ -269,8 +275,8 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		var k := clampf(1.0 - left / 3.6, 0.0, 1.0)
 		var tall: float = fx.units.tall(u)
 		var wide: float = (u.r * 1.25 + 0.2) * (0.4 + 0.6 * k)
-		fx.skin_now(2, at + Vector3(0, tall * 0.4 * k + 0.2, 0), Vector3(wide, (tall * 0.7 + 0.2) * (0.4 + 0.6 * k), wide), Looks.tone("cyan"))
-		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
+		fx.spells.body("bud", fx.spells.LEAF, at, Basis(Vector3.UP, u.id * 1.3).scaled(Vector3(wide * 2.2, (tall * 1.1 + 0.3) * (0.5 + 0.5 * k), wide * 2.2)), 0.0, 0.05)
+		fx.spells.lay_now(fx.spells.WREATH, fx.spells.DEW, at, u.r + 0.45, 0.4, 9.0, fx.now * 0.7, Color.WHITE, 0.5, u.air)
 		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
 	if fx.brood.egg(u, at, big * 1.15, left):

@@ -57,6 +57,7 @@ var _lights: Array[OmniLight3D] = []
 var _lit: Array = [] # per light {born, life, power}
 var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
+var _every: Array[Pool] = [] # all pools
 
 
 static var _grain: ImageTexture # kept, as the demo makes new effects whenever the style changes
@@ -868,7 +869,11 @@ func _on_spray(e: Dictionary) -> void:
 
 func _on_tongue(e: Dictionary) -> void:
 	if sees(e.pos) or sees(e.to):
-		streak(Looks.TONGUE, _over(e.pos), land_at(e.to, 0.8), 0.4, 0.5, Color(0.92, 0.35, 0.45))
+		var from := _over(e.pos)
+		for u: RefCounted in world.units:
+			if u.d.abilities.has("abduct") and u.pos.distance_to(e.pos) < 0.2 and units.tip_of(u.id) != Vector3.INF:
+				from = units.tip_of(u.id)
+		streak(Looks.TONGUE, from, land_at(e.to, 0.8), 0.2, 0.5, Color(0.86, 0.24, 0.32))
 		_dust(land_at(e.to), 6, 0.6)
 
 
@@ -1086,7 +1091,9 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	world = w
 	reveal = all
 	now += delta
-	for p: Pool in _pools():
+	if _every.is_empty():
+		_every.assign(_pools())
+	for p in _every:
 		if p.held:
 			p.start()
 	zones.show_all(part, delta)
@@ -1095,7 +1102,7 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	_show_shots(part)
 	_show_beams(delta)
 	_show_falls()
-	for p: Pool in _pools():
+	for p in _every:
 		p.show_now(now)
 	bars.show_all(w, units, cam)
 	moss.show_all(w, now, delta)
@@ -1139,7 +1146,7 @@ func _show_falls() -> void:
 		var up: Vector3 = (f.from - f.to).normalized()
 		var side := up.cross(Vector3.FORWARD).normalized()
 		solids.put(Transform3D(Basis(side, up, side.cross(up)).scaled(Vector3.ONE * f.size), at), Color(0, 0, 0.5, 0), _shell_tint(f.race))
-		streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, at + up * 7.0, at, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
+		_fall_tail(at + up * 6.0, at, f)
 	_falls = keep
 	for id: int in landing.keys():
 		var u: Variant = units.by_id.get(id)
@@ -1149,6 +1156,10 @@ func _show_falls() -> void:
 				u.n.visible = true
 		else:
 			u.n.visible = false
+
+
+func _fall_tail(a: Vector3, b: Vector3, f: Dictionary) -> void:
+	streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, a, b, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
 
 
 func _shake(delta: float) -> void:

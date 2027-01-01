@@ -5,7 +5,7 @@ extends SceneTree
 const Packer := preload("res://view/hd/packer.gd")
 const Kit := preload("res://view/hd/kit.gd")
 const Lod := preload("res://view/lod3d.gd")
-const FxHd := preload("res://view/fx_hd.gd")
+const Spells := preload("res://view/fx_spells.gd")
 const TO := "user://start_check/"
 
 var bad := 0
@@ -55,6 +55,6 @@ func _init() -> void:
 		some[n] = Kit.pieces("mesa/stones")[n]
 	var all := Lod.all(some)
 	ok(all.keys() == some.keys() and some.keys().all(func(n: String) -> bool: return all[n].surface_get_arrays(0) == Lod.bare(some[n]).surface_get_arrays(0)), "coarser forms made side by side are those made one by one")
-	ok(FxHd.art().films == FxHd.art().films and FxHd.art().films.get_layers() == FxHd.FILMS.size(), "the pictures of effects are read once")
+	ok(Spells.films() == Spells.films() and Spells.films().get_layers() == Spells.FILMS.size(), "the pictures of effects are read once")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

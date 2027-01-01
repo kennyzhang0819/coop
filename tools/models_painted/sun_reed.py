@@ -8,7 +8,7 @@ from plants_kit import V, chain
 R = V(1, -1, 1)
 BODY = V(-0.10, 0, 2.70)
 LEGS = {"F": (V(0.30, 0.22, 2.70), V(0.84, 0.74, 2.62), V(0.86, 0.72, 0.15)), "B": (V(-0.52, 0.22, 2.70), V(-1.04, 0.74, 2.58), V(-1.02, 0.72, 0.15))}
-NECK = [V(0.46, 0, 2.74), V(0.82, 0, 2.92), V(0.80, 0, 3.30), V(0.56, 0, 3.60)]
+NECK = [V(0.54, 0, 2.72), V(0.70, 0, 2.98), V(0.70, 0, 3.32), V(0.52, 0, 3.60)]
 FACE = norm(V(1.0, 0, 0.92))
 FLOWER = NECK[3] + FACE * 0.12
 PETALS = 11
@@ -129,7 +129,7 @@ def neck():
         return plain(c, mix(a, tile(c, "#b79f6c"), np.exp(-((u - 0.5) / 0.09) ** 2) * 0.6), 0.85, edgy=0.3)
     out = [limb([NECK[0] + (0.10, 0, 0.03), NECK[1], NECK[2], NECK[3] + FACE * -0.06], [0.120, 0.112, 0.098, 0.115], (8, 9), (44, 120), skin, up=(0, 1, 0)).on(chain(["neck1", "neck2", "nape"], [NECK[0], NECK[1] * 0.5 + NECK[2] * 0.5, NECK[3], NECK[3] + FACE * 0.1])).set(name="neck", soft=80)]
     for q in (1, -1):
-        out += fronds([(tuple(NECK[1] + (-0.02, q * 0.07, 0.0)), (0.45, q * 0.9, 0.25), 0.58, 0.16, (0.1, 0, 1), blade(lit=q), "neck1", 0.26)], "neck leaf")
+        out += fronds([(tuple(NECK[1] + (-0.02, q * 0.07, 0.02)), (0.45, q * 0.9, 0.25), 0.58, 0.16, (0.1, 0, 1), blade(lit=q), "neck1", 0.26)], "neck leaf")
     return out
 
 
@@ -148,7 +148,8 @@ def lamps():
 def sun_reed(textures=True):
     m = Model("sun_reed", "plants")
     m.bone("hull", BODY)
-    m.bone("neck1", NECK[0], "hull")
+    m.bone("turret", (0.58, 0, 2.80), "hull")
+    m.bone("neck1", NECK[0], "turret")
     m.bone("neck2", NECK[1] * 0.5 + NECK[2] * 0.5, "neck1")
     m.bone("nape", NECK[3], "neck2")
     m.bone("flower", NECK[3], "nape")

@@ -1,15 +1,15 @@
 """The Ironbark, painted: an old stag of a tree. Bare boughs for antlers, a carved face with lit eyes under a heavy brow and a beard
-of roots; the owner's leaves lie over him like a saddle; the log he carries ends in a bud of wood that blooms with each shot."""
+of roots; the log, the face and the pine behind turn on a stump of four legs; the owner's leaves lie over him like a saddle; the log he carries ends in a bud of wood that blooms with each shot."""
 from brush import *
 from model import Model
 from paint import lay
 from plants_brush import *
 
-Z = 1.02                                   # the gun's height
-LEGS = {"F": (V(0.34, 0.38, 1.00), V(0.70, 0.66, 0.82), V(0.62, 0.68, 0.20)), "B": (V(-0.38, 0.38, 0.96), V(-0.74, 0.66, 0.80), V(-0.70, 0.68, 0.20))}
+Z = 1.36                                   # the gun's height
+LEGS = {"F": (V(0.36, 0.38, 0.86), V(0.74, 0.68, 0.76), V(0.68, 0.70, 0.20)), "B": (V(-0.38, 0.38, 0.84), V(-0.76, 0.68, 0.74), V(-0.74, 0.70, 0.20))}
 TOES = ((0.10, 0.36), (1.00, 0.31), (-0.80, 0.31), (2.7, 0.22))
-HEAD = V(0.19, 0, 1.58)
-CROWNS = [("crown0", V(-0.62, 0.10, 1.66), 0.47, 0.27, V(-0.42, 0.04, 1.28)), ("crown1", V(-0.50, -0.30, 1.98), 0.33, 0.20, V(-0.44, -0.10, 1.40))]
+HEAD = V(0.19, 0, 1.90)
+CROWNS = [("crown0", V(-0.84, 0.14, 1.52), 0.44, 0.25, V(-0.34, 0.06, 1.36)), ("crown1", V(-0.72, -0.34, 1.74), 0.30, 0.18, V(-0.32, -0.12, 1.44))]
 BOUGHS = [("bough", V(0.06, 0.15, 1.78))]
 LIPS = 7
 MOUTH = V(1.36, 0, Z)
@@ -17,12 +17,13 @@ R = V(1, -1, 1)
 
 
 def body():
+    """A stump on four roots, and the trunk that twists on it with all he carries."""
     l = []
-    seg = {"hull": ((-0.34, 0, 0.98), (0.3, 0, 1.02), 0.36)}
+    seg = {"hull": ((-0.34, 0, 0.84), (0.3, 0, 0.86), 0.36)}
     for q, s in ((V(1, 1, 1), "L"), (R, "R")):
         for n, (a, b, c) in LEGS.items():
             sx = 1 if n == "F" else -1
-            l.append(Limb([(a + (0, -0.14, 0.04)) * q, (a * 0.45 + b * 0.55 + (0, 0, 0.12)) * q, b * q], [0.27, 0.235, 0.175], 0.040, 1.4, 0.15))
+            l.append(Limb([(a + (0, -0.14, 0.0)) * q, (a * 0.45 + b * 0.55 + (0, 0, 0.09)) * q, b * q], [0.25, 0.225, 0.175], 0.040, 1.4, 0.15))
             l.append(Limb([(b + (0, 0, 0.03)) * q, (b * 0.5 + c * 0.5 + (sx * 0.05, 0.03, 0)) * q, c * q], [0.175, 0.185, 0.165], 0.040, -1.4, 0.15))
             for ang, long in TOES:
                 d = V(math.cos(ang) * sx, math.sin(ang), 0)
@@ -31,17 +32,21 @@ def body():
             seg[f"leg{n}.{s}"] = ((a + (0, 0.06, 0)) * q, b * q, 0.05)
             seg[f"shin{n}.{s}"] = (b * q, c * q, 0.0)
             seg[f"foot{n}.{s}"] = ((c + (0, 0, -0.08)) * q, (c + (sx * 0.08, 0, -0.14)) * q, 0.08)
-    l.append(Limb([(-0.48, 0, 0.94), (0.0, 0, 0.92), (0.42, 0, 0.96)], [0.36, 0.41, 0.33], 0.045, 1, 0.17))
-    # the trunk leans back out of the rump and carries the crown
-    l.append(Limb([(-0.20, 0, 1.0), (-0.42, 0.02, 1.26), (-0.58, 0.08, 1.58)], [0.34, 0.22, 0.10], 0.040, 1.6, 0.15))
-    l.append(Limb([(-0.40, 0, 1.22), (-0.46, -0.16, 1.56), (-0.50, -0.28, 1.90)], [0.17, 0.10, 0.06], 0.026, 2, 0.12))
-    # the neck
-    l.append(Limb([(0.02, 0, 1.06), (0.10, 0, 1.34), (0.19, 0, 1.62)], [0.34, 0.26, 0.20], 0.034, 1.4, 0.15))
-    for q in (1, -1):       # two roots that hold the log like arms
-        l.append(Limb([(-0.20, q * 0.30, 1.16), (0.18, q * 0.40, 1.20), (0.50, q * 0.33, 1.02)], [0.12, 0.125, 0.07], 0.024, 3, 0.10))
+    l.append(Limb([(-0.44, 0, 0.82), (0.0, 0, 0.84), (0.42, 0, 0.82)], [0.32, 0.37, 0.31], 0.045, 1, 0.17))
+    l.append(Limb([(0, 0, 0.80), (0, 0, 1.02)], [0.36, 0.33], 0.034, 1, 0.17))
     floor = lambda x: 0.004 - x[:, 2]
-    sap = lambda P: step(0.52, 0.60, noise(P, 0.30, 1, 73)) * step(0.55, 0.85, P[:, 2]) * step(1.62, 1.40, P[:, 2])
-    return grown(l, 6000, 0.05, 0.0125, wood(moss=0.5, sap=sap, foot=0.7), cut=floor).on(follow(seg, 0.06)).set(name="body", dens=0.66, reach=0.09)
+    sap = lambda P: step(0.50, 0.58, noise(P, 0.30, 1, 73)) * step(0.45, 0.75, P[:, 2])
+    out = [grown(l, 4400, 0.05, 0.0125, wood(moss=0.5, sap=sap, foot=0.7), cut=floor).on(follow(seg, 0.06)).set(name="body", dens=0.66, reach=0.09)]
+    t = [Limb([(0, 0, 1.00), (-0.01, 0, 1.18), (0.0, 0, 1.40)], [0.345, 0.325, 0.345], 0.040, 1.8, 0.16),
+         Limb([(-0.34, 0, 1.34), (0.02, 0, 1.36), (0.34, 0, 1.36)], [0.31, 0.37, 0.31], 0.040, 1, 0.16),
+         Limb([(0.02, 0, 1.44), (0.10, 0, 1.66), (HEAD[0], 0, HEAD[2] + 0.04)], [0.32, 0.25, 0.20], 0.034, 1.4, 0.15)]
+    for n, at, r, h, base in CROWNS:       # low branches behind for the pine
+        t.append(Limb([base, base * 0.45 + at * 0.55 + (0, 0, -0.08), at + (0, 0, -0.06)], [0.20, 0.13, 0.07] if n == "crown0" else [0.13, 0.09, 0.05], 0.030, 1.6, 0.13))
+    for q in (1, -1):       # two roots that hold the log like arms
+        t.append(Limb([(-0.20, q * 0.30, 1.50), (0.18, q * 0.41, 1.53), (0.50, q * 0.33, 1.36)], [0.12, 0.125, 0.07], 0.024, 3, 0.10))
+    sap2 = lambda P: step(0.50, 0.58, noise(P, 0.30, 1, 73)) * step(1.85, 1.65, P[:, 2])
+    out.append(grown(t, 2300, 0.05, 0.0125, wood(moss=0.5, sap=sap2)).on("turret").set(name="trunk", dens=0.66, reach=0.09))
+    return out
 
 
 def claws():
@@ -71,7 +76,7 @@ def gun():
             c.q = np.column_stack([r, np.zeros(c.n), np.zeros(c.n)])
             return skin(c)
         return loft(fn, lo, (160, 110), worn, caps=(True, False), bump=lambda u, v: deep * (ridge(u, v) - 0.6)).set(reach=0.07, soft=75)
-    out = [strands([0.32, 0.375, 0.365, 0.31], 0.16, 0.74, 8, 0.030, wood()).move(0, 0, Z).on("hull").set(name="sleeve")]
+    out = [strands([0.32, 0.375, 0.365, 0.31], 0.16, 0.74, 8, 0.030, wood()).move(0, 0, Z).on("turret").set(name="sleeve")]
     out.append(strands([0.235, 0.250, 0.245, 0.255, 0.290], 0.45, 1.42, 7, 0.026, wood("#7a5a45", "#41292b", "#b39672")).move(0, 0, Z).on("barrel").set(name="log", dens=1.0, alone=True))
     # the bud at its mouth: petals of split wood round the light
     for k in range(LIPS):
@@ -135,9 +140,9 @@ def head():
 
 def boughs():
     """Antlers: dead wood, broad enough to be seen from above, a sprig of the owner's leaves near one end."""
-    l = [Limb([(0.10, 0.10, 1.80), (-0.02, 0.38, 2.02), (-0.02, 0.66, 2.16), (0.14, 0.88, 2.42)], [0.085, 0.070, 0.055, 0.014], 0.012, 1, 0.09),
-         Limb([(-0.02, 0.38, 2.02), (0.18, 0.50, 2.18), (0.32, 0.52, 2.38)], [0.060, 0.045, 0.012], 0.010, 1, 0.08),
-         Limb([(-0.02, 0.62, 2.14), (-0.20, 0.76, 2.28), (-0.28, 0.80, 2.48)], [0.052, 0.038, 0.012], 0.010, 1, 0.08)]
+    l = [Limb([(0.10, 0.10, 2.12), (-0.02, 0.38, 2.34), (-0.02, 0.66, 2.48), (0.14, 0.88, 2.74)], [0.085, 0.070, 0.055, 0.014], 0.012, 1, 0.09),
+         Limb([(-0.02, 0.38, 2.34), (0.18, 0.50, 2.50), (0.32, 0.52, 2.70)], [0.060, 0.045, 0.012], 0.010, 1, 0.08),
+         Limb([(-0.02, 0.62, 2.46), (-0.20, 0.76, 2.60), (-0.28, 0.80, 2.80)], [0.052, 0.038, 0.012], 0.010, 1, 0.08)]
     p = grown(l, 420, 0.016, 0.0075, wood(DEAD, DEAD_DARK, "#d6ccb6"))
     return both(p.on("bough.L").set(name="bough", dens=1.0, reach=0.03))
 
@@ -147,10 +152,10 @@ def leaves():
     out = []
     for q, lit in ((1, 1), (-1, -1)):
         s = "L" if q > 0 else "R"
-        out += fronds([((0.16, q * 0.20, 1.40), (0.34, q * 0.86, 0.05), 0.92, 0.315, (0.25, q * 0.35, 1), blade(team=1.0, lit=lit), f"leafF.{s}", 0.36),
-                       ((-0.12, q * 0.20, 1.42), (-0.40, q * 0.88, 0.08), 0.90, 0.300, (-0.2, q * 0.35, 1), blade(team=1.0, lit=lit), f"leafB.{s}", 0.30)], "mantle", lo=(6, 7), dens=0.9)
-        out += fronds([((-0.56, q * 0.24, 1.10), (-0.62, q * 0.66, 0.06), 0.74, 0.250, (-0.4, q * 0.4, 1), blade(team=1.0, lit=-lit), f"leafH.{s}", 0.34)], "haunch leaf")
-        out += fronds([((0.02, q * 0.22, 1.33), (0.0, q * 1.0, 0.0), 0.86, 0.20, (0, q * 0.4, 1), blade(lit=lit), f"leafB.{s}", 0.40)], "under leaf")
+        out += fronds([((0.16, q * 0.20, 1.74), (0.34, q * 0.86, 0.05), 0.92, 0.315, (0.25, q * 0.35, 1), blade(team=1.0, lit=lit), f"leafF.{s}", 0.36),
+                       ((-0.10, q * 0.20, 1.75), (-0.40, q * 0.88, 0.08), 0.90, 0.300, (-0.2, q * 0.35, 1), blade(team=1.0, lit=lit), f"leafB.{s}", 0.30)], "mantle", lo=(6, 7), dens=0.9)
+        out += fronds([((-0.46, q * 0.28, 1.00), (-0.62, q * 0.66, 0.06), 0.74, 0.250, (-0.4, q * 0.4, 1), blade(team=1.0, lit=-lit), f"leafH.{s}", 0.34)], "haunch leaf")
+        out += fronds([((0.02, q * 0.22, 1.66), (0.0, q * 1.0, 0.0), 0.86, 0.20, (0, q * 0.4, 1), blade(lit=lit), f"leafB.{s}", 0.40)], "under leaf")
     return out
 
 
@@ -178,23 +183,25 @@ def crowns():
 
 def ironbark(textures=True):
     m = Model("ironbark", "plants")
-    m.bone("hull", (0, 0, 0.95))
-    m.bone("barrel", (0.45, 0, Z), "hull")
+    m.zoom = 0.92
+    m.bone("hull", (0, 0, 0.84))
+    m.bone("turret", (0, 0, 1.02), "hull")
+    m.bone("barrel", (0.45, 0, Z), "turret")
     m.bone("tip", (1.62, 0, Z), "barrel")
     m.bone("forge", MOUTH, "barrel")
     for k in range(LIPS):
         a = TAU * (k + 0.5) / LIPS
         m.bone(f"lip{k}", MOUTH + V(-0.04, 0.235 * math.cos(a), 0.235 * math.sin(a)), "barrel")
-    m.bone("burl", (-0.45, 0, Z), "hull")
-    m.bone("head", HEAD, "hull")
+    m.bone("burl", (-0.45, 0, Z), "turret")
+    m.bone("head", HEAD, "turret")
     for k, y in enumerate((0, 0.13, -0.13)):
         m.bone(f"beard{k}", HEAD + V(0.34, y, -0.08), "head")
-    m.bone("bough.L", (0.10, 0.10, 1.80), "head")
+    m.bone("bough.L", (0.10, 0.10, 2.12), "head")
     for n, at, r, h, base in CROWNS:
-        m.bone(n, base, "hull")
-    m.bone("leafF.L", (0.16, 0.20, 1.40), "hull")
-    m.bone("leafB.L", (-0.10, 0.20, 1.42), "hull")
-    m.bone("leafH.L", (-0.56, 0.24, 1.10), "hull")
+        m.bone(n, base, "turret")
+    m.bone("leafF.L", (0.16, 0.20, 1.74), "turret")
+    m.bone("leafB.L", (-0.10, 0.20, 1.75), "turret")
+    m.bone("leafH.L", (-0.46, 0.28, 1.00), "hull")
     for n, (a, b, c) in LEGS.items():
         m.bone(f"leg{n}.L", a, "hull")
         m.bone(f"shin{n}.L", b, f"leg{n}.L")
