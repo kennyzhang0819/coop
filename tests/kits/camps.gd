@@ -1,0 +1,170 @@
+extends "res://tests/kits/bench.gd"
+## Camps: sim/camps.gd, data/camps.json.
+
+const Camps := preload("res://sim/camps.gd")
+
+
+func camp(kind: String) -> Dictionary:
+	var c := w.add_camp(kind, MID)
+	run(0.5)
+	return c
+
+
+func them(kind: String, n: int, at: Vector2) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append(mine(kind, at.x + i % 6, at.y + i / 6))
+	return out
+
+
+func t_they_mind_nobody() -> void:
+	var c := camp("bull")
+	var a := them("archer", 6, Vector2(-13, 0))
+	run(4)
+	eq(c.state, Camps.ASLEEP, "nobody near, nobody cares")
+	eq(w.players[0].kills, 0, "and ours leave them alone too, close as they are")
+	ok(all("moor_bull")[0].hp == all("moor_bull")[0].hp_max, "not a scratch")
+	tell(a[0], {"t": "attack", "u": all("moor_bull")[0].id})
+	run(3)
+	ok(heard.any(func(e: Dictionary) -> bool: return e.e == "roused"), "one shot wakes the whole camp")
+
+
+func t_who_comes_near_wakes_them() -> void:
+	var c := camp("bull")
+	var a := mine("archer", 0, 12)
+	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	run(4)
+	ok(c.state != Camps.ASLEEP, "walked into")
+
+
+func t_go_home() -> void:
+	var c := camp("bull")
+	var a := tough_one(mine("raider", 0, 9))
+	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	run(2.5)
+	eq(c.state, Camps.ANGRY, "awake")
+	var bull: Unit = all("moor_bull")[0]
+	bull.hp = 200.0
+	tell(a, {"t": "move", "p": MID + Vector2(0, 30)})
+	run(20)
+	eq(c.state, Camps.ASLEEP, "back to sleep when he is gone")
+	ok(bull.pos.distance_to(c.posts[bull.id]) < 2.0, "at their places")
+	eq(bull.hp, bull.hp_max, "and whole again")
+
+
+## Stands where it is put, whatever hits it.
+func post(u: Unit) -> Unit:
+	tough_one(still(u))
+	tell(u, {"t": "hold"})
+	return u
+
+
+func tough_one(u: Unit) -> Unit:
+	u.hp_max = 5000.0
+	u.hp = 5000.0
+	return u
+
+
+func t_pays_both_and_comes_back() -> void:
+	w.players[0].ore = 0.0
+	w.players[1].ore = 0.0
+	var c := camp("bull")
+	for u: Unit in all("moor_bull") + all("moor_wolf"):
+		w.kill(u, null)
+	run(0.5)
+	eq(c.state, Camps.CLEARED, "cleared")
+	eq(w.players[0].ore, 100.0, "paid at once")
+	eq(w.players[1].ore, 100.0, "and the ally as much")
+	var a := mine("archer", 0, 3)
+	run(float(c.d.back) + 2.0)
+	eq(c.state, Camps.CLEARED, "nobody comes back while one stands there")
+	w.gone(a)
+	run(1.5)
+	eq(c.state, Camps.ASLEEP, "then they do")
+	ok(all("moor_bull")[0].hp_max > 420.0, "a little stronger")
+
+
+func t_slam() -> void:
+	camp("bull")
+	for u: Unit in all("moor_wolf"):
+		w.gone(u)
+	var a := post(mine("archer", 0, 4))
+	for i in 100:
+		run(0.1)
+		if count("cast") > 0:
+			break
+	eq(w.zones.filter(func(z: Dictionary) -> bool: return z.k == "slam").size(), 1, "the circle shows")
+	var hp := a.hp
+	a.pos += Vector2(3.5, 3.5)
+	a.home = a.pos
+	run(1.5)
+	eq(count("boom"), 1, "he slams")
+	eq(a.hp, hp, "who stepped out is not hurt")
+	a.pos = MID + Vector2(0, 4)
+	a.home = a.pos
+	heard.clear()
+	for i in 150:
+		tell(a, {"t": "hold"})
+		run(0.1)
+		if count("boom") > 0:
+			break
+	ok(a.hp <= hp - 40.0, "who stands in it is")
+
+
+func t_call_is_broken() -> void:
+	var c := camp("hexer")
+	for u: Unit in all("slinger") + all("moor_wolf"):
+		w.gone(u)
+	var h: Unit = all("bog_hexer")[0]
+	tough_one(h)
+	post(mine("archer", 0, 4))
+	run(4)
+	ok(not h.channel.is_empty(), "he calls")
+	run(4.2)
+	eq(all("runner").size(), 3, "left alone, three come")
+	eq(c.ids.size(), 9, "and belong to the camp")
+	run(12)
+	ok(not h.channel.is_empty(), "again")
+	w.hurt(h, 130.0, all("archer")[0])
+	run(0.2)
+	ok(h.channel.is_empty() and h.stunned, "a hard blow breaks it off, and he staggers")
+	run(4)
+	eq(all("runner").size(), 3, "nobody came")
+
+
+func t_brothers() -> void:
+	camp("brothers")
+	var b: Array = all("stone_brother")
+	var a := post(mine("archer", 0, 4))
+	run(1)
+	ok(b.all(func(u: Unit) -> bool: return u.buff("bond")), "side by side")
+	var hp: float = b[0].hp
+	w.hurt(b[0], 100.0, a)
+	eq(hp - b[0].hp, 35.0, "a third gets through", 0.1)
+	b[0].pos += Vector2(-9, 0)
+	run(0.6)
+	hp = b[0].hp
+	w.hurt(b[0], 100.0, a)
+	eq(hp - b[0].hp, 100.0, "pulled apart, all of it", 0.1)
+
+
+func t_node() -> void:
+	var c := camp("brothers")
+	var gas: float = w.players[1].gas
+	mine("archer", 12, 12)
+	for u: Unit in all("stone_brother"):
+		w.kill(u, null)
+	run(24)
+	var pump: Unit = w.unit(c.pump)
+	ok(pump != null and pump.built >= 1.0 and pump.owner == 0, "a pump rises for who cleared it")
+	run(10)
+	eq(w.players[1].gas - gas, 200.0 + 2.0 * 12.0, "and pays both", 5.0)
+	ok(w.near_base(0, "guard_tower", pump.pos + Vector2(4, 0)), "one may build beside it")
+	run(140)
+	eq(count("stirs"), 1, "a warning before they come back")
+	run(20)
+	eq(c.state, Camps.ANGRY, "they come for the pump")
+	run(40)
+	ok(w.unit(pump.id) == null and c.pump == 0, "and tear it down if nobody holds it")
+	ok(all("vent").size() == 1 and all("vent")[0].tag == "node", "the vent is there for the next time")
+	eq(count("lost_node"), 1, "told")

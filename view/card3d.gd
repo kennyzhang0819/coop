@@ -4,10 +4,10 @@ extends RefCounted
 
 const Brush := preload("res://view/hud/brush.gd")
 const BACK := 14
-# where a worker finds each house, as in StarCraft II; what is in neither is put on the second page
-const BASIC: Array[String] = ["citadel", "oil_pump", "cellar", "archer_range", "counting_house", "safehouse", "guard_tower",
-	"great_den", "bile_pump", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
-	"bloomwood", "sap_tap", "glass_bud", "bower", "spore_house", "lattice", "pitcher_pit", "dew_still"]
+# which page of the hall has a house; what is not in here is on the second
+const BASIC: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower",
+	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
+	"bloomwood", "bower", "spore_house", "lattice", "pitcher_pit", "dew_still"]
 
 var play: Node
 var page := "" # basic, advanced, larvae
@@ -41,6 +41,13 @@ func by_key(key: String) -> Dictionary:
 	return {}
 
 
+func by_id(id: String) -> Dictionary:
+	for s: Dictionary in squares():
+		if not s.is_empty() and s.id == id:
+			return s
+	return {"once": func() -> void: pass}
+
+
 func _put(out: Array, from: int, s: Dictionary) -> void:
 	for i in 15:
 		var at := (from + i) % 15
@@ -64,14 +71,6 @@ func _back() -> Dictionary:
 # --- those who walk ---
 
 func _men(out: Array, us: Array, d: Dictionary) -> void:
-	if d.has("worker") and page in ["basic", "advanced"]:
-		var i := 0
-		for k: String in _houses(d.race):
-			if (k in BASIC) == (page == "basic"):
-				out[i] = _to_build(k)
-				i += 1
-		out[BACK] = _back()
-		return
 	var stays: bool = d.has("rooted") or d.speed <= 0.0
 	if not stays:
 		out[0] = _aim("move", "move", "M", "Move", "Units ignore enemies on the way.")
@@ -81,16 +80,6 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 		out[3] = _aim("patrol", "patrol", "P", "Patrol", "To a point and back, attacking what is near.")
 	if d.armed:
 		out[4] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
-	if d.has("worker"):
-		out[5] = _aim("gather", "dig", "G", "Gather", "")
-		out[6] = _plain("return", "copper", "C", "Return Cargo", "", func() -> void: play.orders.give({"t": "return"}))
-		if not us.any(func(u: RefCounted) -> bool: return u.carry > 0):
-			out[6].err = "Nothing to return"
-		if d.race == "humans":
-			out[7] = _aim("repair", "scrap", "R", "Repair", "A structure or a mechanical unit, for a little ore.")
-		if us.any(func(u: RefCounted) -> bool: return u.dies == 0):
-			out[10] = _plain("basic", "building", "B", "Build", "", func() -> void: page = "basic")
-			out[11] = _plain("advanced", "rampart", "V", "Build Advanced", "", func() -> void: page = "advanced")
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, us))
 	if d.has("auto") and d.auto.has("heal"):
@@ -124,7 +113,7 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[k]
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time, "gives": d.gives,
+	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
@@ -177,6 +166,17 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 				i += 1
 		out[BACK] = _back()
 		return
+	if d.get("hall", false) and page in ["basic", "advanced"]:
+		var i := 0
+		for k: String in _houses(d.race):
+			if (k in BASIC) == (page == "basic"):
+				out[i] = _to_build(k)
+				i += 1
+		out[BACK] = _back()
+		return
+	if d.get("hall", false):
+		out[10] = _plain("basic", "building", "B", "Build", "It rises by itself, near your base.", func() -> void: page = "basic")
+		out[11] = _plain("advanced", "rampart", "V", "Build Advanced", "", func() -> void: page = "advanced")
 	var next := 0
 	if d.has("larva"):
 		var n := 0
@@ -203,10 +203,10 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 	if d.armed:
 		_put(out, 0, _plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})))
 		_put(out, 0, _aim("amove", "attack", "A", "Attack", "An enemy in range."))
-	if not d.makes.is_empty() and not d.has("warps"):
-		_put(out, 9, _aim("rally", "rally", "Y", "Set Rally Point", "New units go there."))
 	if not play.orders.aim.is_empty():
 		out[BACK] = _plain("back", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.quit_aim())
+	elif us.any(func(u: RefCounted) -> bool: return not u.repeat.is_empty()):
+		out[BACK] = _plain("halt", "cancel", "Escape", "Stop Production", "What is begun is still finished.", play.orders.stop_making)
 	elif us.any(func(u: RefCounted) -> bool: return not u.queue.is_empty()):
 		out[BACK] = _plain("cancel", "cancel", "Escape", "Cancel Last", "The whole cost comes back.", play.orders.cancel_last)
 
@@ -217,27 +217,31 @@ func _to_train(k: String, us: Array) -> Dictionary:
 	var n := 2 if d.has("pair") else 1
 	var miss: String = w.lacks(0, d)
 	var cost: Array = [d.cost[0] * n, d.cost[1] * n]
-	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time, "gives": d.gives,
+	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, cost) != "", "on": play.orders.aim.get("k", "") == k,
-		"act": func() -> void: play.orders.train(k)}
+		"act": func() -> void: play.orders.make(k), "once": func() -> void: play.orders.train(k),
+		"auto": us.any(func(u: RefCounted) -> bool: return k in u.repeat), "more": "Shift or right click: only one"}
+	var going: int = us.filter(func(u: RefCounted) -> bool: return k in u.repeat).size()
+	s.text += ("  Made again and again; press to stop." if going > 0 else "  Press once, and they are made until you stop it.")
+	if going > 0 and going < us.size():
+		s.badge = "%d/%d" % [going, us.size()]
 	if us[0].d.has("warps"):
-		s.act = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
+		s.once = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
+		s.more = "Shift or right click: only one, where you point"
 		var ready: int = w.warps_ready(0)
 		if ready > 0:
-			s.badge = str(ready)
-		elif s.err == "":
+			if going == 0:
+				s.badge = str(ready)
+		elif going == 0 and s.err == "":
 			var low := INF
 			var top := 1.0
 			for u: RefCounted in us:
-				if u.powered:
-					_warp_top[u.id] = maxf(u.warp_t, _warp_top.get(u.id, 0.0)) if u.warp_t > 0.0 else 0.0
-					if u.warp_t < low:
-						low = u.warp_t
-						top = maxf(1.0, _warp_top[u.id])
-			s.err = "Needs a field" if low == INF else "No Bower is ready"
-			if low < INF:
-				s.secs = low
-				s.cd = low / top
+				_warp_top[u.id] = maxf(u.warp_t, _warp_top.get(u.id, 0.0)) if u.warp_t > 0.0 else 0.0
+				if u.warp_t < low:
+					low = u.warp_t
+					top = maxf(1.0, _warp_top[u.id])
+			s.secs = low
+			s.cd = low / top
 	return s
 
 

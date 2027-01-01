@@ -23,6 +23,8 @@ static var ABILITIES := {}
 static var UPGRADES := {}
 static var COMMANDERS := {}
 static var POWERS := {}
+static var CAMPS := {}
+static var RULES := {} # army cap, income, distances: data/rules.json
 
 
 static func load_all() -> void:
@@ -32,9 +34,11 @@ static func load_all() -> void:
 	UPGRADES = read("res://data/upgrades.json")
 	COMMANDERS = read("res://data/commanders.json")
 	POWERS = read("res://data/powers.json")
+	RULES = read("res://data/rules.json")
+	CAMPS = read("res://data/camps.json")
 	var raw := read("res://data/units.json")
-	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "amount": 1800, "src": "Mineral Field"}
-	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "amount": 2250, "src": "Vespene Geyser"}
+	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "src": "Mineral Field"}
+	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "src": "Vespene Geyser"}
 	for k: String in raw:
 		var d: Dictionary = raw[k]
 		if d.has("like"):
@@ -45,7 +49,7 @@ static func load_all() -> void:
 			base["base"] = d.like
 			d = base
 		var full := {"art": k, "pre": "", "scale": 1.0, "armor": 0, "shield": 0, "attrs": [], "speed": 0.0, "sight": 9, "cost": [0, 0], "supply": 0,
-			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": "", "gives": 0}
+			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": ""}
 		full.merge(d, true)
 		if full.has("b"):
 			full["structure"] = true

@@ -37,7 +37,6 @@
 "to_croc":{"cost":[50,100],"name":"Become a Burrower","icon":"bore","k":"C","req":"hive1","grow":"croc","text":"Tears lines from under the ground."},
 "burrow_croc":{"name":"Burrow","icon":"burrow","k":"D","to":"croc_set","time":2.0,"text":"Hides and attacks in a line."},
 "unburrow_croc":{"name":"Unburrow","icon":"rise","k":"D","to":"croc","time":0.8},
-"inject":{"name":"Feed the Den","icon":"feeds","k":"V","aim":"hall","range":0.5,"energy":25,"text":"3 more larvae after 21 s. More than one waits its turn."},
 "tumor":{"name":"Moss Bulb","icon":"grows","k":"C","aim":"point","range":1,"energy":25,"text":"Spreads moss. Beasts on it are 30% faster.","on_moss":true},
 "tumor_spread":{"name":"Spread","icon":"grows","k":"C","aim":"point","range":10,"cd":14,"once":true,"text":"One more bulb.","on_moss":true},
 "transfuse":{"name":"Transfuse","icon":"mend","k":"T","aim":"ally","only":"bio","range":7,"energy":50,"heal":75,"text":"Heals 75 at once and 50 more over 7 s.","houses":true},
@@ -78,7 +77,7 @@
 "canopy":{"name":"Canopy","icon":"grove","k":"C","cd":50,"time":20,"r":5,"text":"Allies near cannot be seen for 20 s."},
 "timewarp":{"name":"Time Warp","icon":"timewarp","k":"W","aim":"point","range":9,"energy":100,"r":3.5,"time":7,"text":"Enemies in it are half as fast for 7 s."},
 "recall":{"name":"Recall","icon":"recall","k":"R","aim":"point","range":999,"cd":89,"energy":50,"r":6.5,"text":"Brings your units in an area to the Ark."},
-"mule":{"name":"Loaders","icon":"hire","k":"E","energy":50,"time":64,"text":"Two free Mechanics for 64 s that carry twice as much."},
 "scan":{"name":"Scan","icon":"reveal","k":"C","aim":"point","range":999,"energy":50,"r":13,"time":9,"text":"Shows and detects an area for 9 s."},
-"quicken":{"name":"Quicken","icon":"sun","k":"C","aim":"own_building","range":999,"energy":50,"time":20,"text":"A building works 50% faster for 20 s."}
+"slam":{"name":"Slam","icon":"heavy","aim":"point","range":6,"cd":6,"channel":1.4,"dmg":40,"r":2.2,"text":"40 damage in a circle after 1.4 s, and throws off their feet who stand in it."},
+"call_pack":{"name":"Call","icon":"breeds","cd":15,"channel":4,"breaks":120,"kind":"runner","n":3,"text":"Three Runners come after 4 s, unless 120 damage in that time breaks it off."}
 }

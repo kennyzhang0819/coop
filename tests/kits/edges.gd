@@ -131,7 +131,6 @@ func t_cancel_a_pump() -> void:
 	w.command(0, {"c": "cancel", "b": b.id, "i": -1})
 	run(0.1)
 	eq(all("vent").size(), 1, "back")
-	eq(all("vent")[0].amount, 2250, "untouched")
 	ok(not w.free_at(v.pos), "and in the way")
 
 

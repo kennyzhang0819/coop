@@ -74,18 +74,7 @@ func _base(f: String, owner: int, at: Vector2) -> void:
 	hall.larvae = 3
 	hall.born = -30 * World.TICK
 	_homes.append({"p": at, "f": f, "owner": owner, "id": hall.id})
-	var node := world.nearest_ore(at, owner)
-	if node == null or node.pos.distance_to(at) > 16.0:
-		return
-	var way := (node.pos - at).normalized()
-	for i in 12:
-		var m := world.spawn(Roster.BASE[f][1], owner, world.near_free(at + way.rotated((i - 5.5) * 0.12) * (hall.r + 1.4)))
-		var to := world.nearest_ore(m.pos, owner)
-		m.orders = [{"t": "gather", "u": to.id, "s": 0}]
-		to.stuck += 1
-	for u in world.units:
-		if u.d.has("resource"):
-			u.stuck = 0
+	world._crew_up(true)
 
 
 ## The place with most room round it, the middle of the map preferred.
@@ -328,7 +317,7 @@ func _march() -> void:
 	_way = [mid]
 	for q: Array in (world.map.starts + world.map.get("expands", [])):
 		var at := Vector2(q[0], q[1])
-		var ore := world.nearest_ore(at, 0)
+		var ore := world.nearest_ore(at)
 		_way.append(_clear("hulk", at + ((at - ore.pos).normalized() * 9.0 if ore != null and ore.pos.distance_to(at) < 16.0 else Vector2(0, 7)))) # not through its ore
 	if _way.size() < 3:
 		_way.append(world.near_free(_homes[0].p + Vector2(10, 9)))

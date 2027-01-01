@@ -1,0 +1,145 @@
+extends CanvasLayer
+## What floats over the land for the player: over a house what it makes and what it waits for, over a camp its name, what it pays and
+## when it is back, over a guard who calls for help how much is left to break it off.
+
+const Brush := preload("res://view/hud/brush.gd")
+const Camps := preload("res://sim/camps.gd")
+
+var play: Node
+var paid: Array = [] # {p, t, ore, oil}
+var _face := Control.new()
+
+
+func _init(p: Node) -> void:
+	play = p
+	layer = 0
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_face.draw.connect(_draw)
+	add_child(_face)
+
+
+func begin() -> void:
+	paid.clear()
+
+
+func update() -> void:
+	_face.size = play.hud.view
+	_face.queue_redraw()
+
+
+func pay(p: Vector2, ore: float, oil: float) -> void:
+	paid.append({"p": p, "t": Time.get_ticks_msec(), "ore": ore, "oil": oil})
+
+
+func _draw() -> void:
+	var w: RefCounted = play.world
+	if w == null or play.menu_open():
+		return
+	for u: RefCounted in w.units:
+		if u.hp <= 0.0:
+			continue
+		if u.owner == 0 and u.structure and u.built >= 1.0 and (not u.queue.is_empty() or not u.repeat.is_empty()):
+			_house(u)
+		elif u.camp and not u.channel.is_empty() and w.spot(u.channel.a).has("breaks") and play.select.shown(u):
+			_calling(u)
+	for c: Dictionary in w.camps:
+		_camp(c)
+	var now := Time.get_ticks_msec()
+	paid = paid.filter(func(q: Dictionary) -> bool: return now - q.t < 2600)
+	for q: Dictionary in paid:
+		var t: float = (now - q.t) / 2600.0
+		var at := _on(q.p, 1.5 + t * 2.0)
+		if at != Vector2.INF:
+			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+
+
+## A place on the screen over the land, INF if it is not on it.
+func _on(p: Vector2, high: float) -> Vector2:
+	var at := Vector3(p.x, play.board.ground.height_at(p) + high, p.y)
+	if play.board.cam.is_position_behind(at):
+		return Vector2.INF
+	var s: Vector2 = play.board.cam.unproject_position(at)
+	return s if _face.get_rect().grow(60).has_point(s) else Vector2.INF
+
+
+func _house(u: RefCounted) -> void:
+	var at := _on(u.pos - Vector2(0, u.r * 0.5), u.r * 1.7)
+	if at == Vector2.INF:
+		return
+	var w: RefCounted = play.world
+	var b: float = play.hud.px(24)
+	var list: Array = [] # [picture, part or -1]
+	var at_once := 8 if u.d.has("larva") else int(u.d.get("slots", 1))
+	var made := {}
+	for i in mini(u.queue.size(), at_once):
+		var q: Dictionary = u.queue[i]
+		made[q.k] = true
+		list.append([Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art), q.t / q.total])
+	for k: String in u.repeat:
+		if not made.has(k):
+			list.append([Brush.kind(w.Defs.UNITS[k].art), -1.0])
+	var step: float = b + play.hud.px(3)
+	at -= Vector2(step * list.size() / 2.0, b)
+	for q: Array in list:
+		var r := Rect2(at, Vector2(b, b))
+		_face.draw_rect(r.grow(play.hud.px(1.5)), Color(Brush.INK, 0.72))
+		Brush.picture(_face, q[0], r, Color.WHITE if q[1] >= 0.0 else Color(0.6, 0.6, 0.66, 0.9))
+		if q[1] >= 0.0:
+			_face.draw_rect(Rect2(r.position.x, r.end.y - play.hud.px(3), b, play.hud.px(3)), Brush.INK)
+			_face.draw_rect(Rect2(r.position.x, r.end.y - play.hud.px(3), b * clampf(q[1], 0.0, 1.0), play.hud.px(3)), Brush.GOLD)
+		at.x += step
+	if not u.repeat.is_empty(): # a ring of two arrows would be lost at this size: a gold edge says that it goes on
+		_face.draw_rect(Rect2(at - Vector2(step * list.size(), 0), Vector2(step * list.size() - play.hud.px(3), b)).grow(play.hud.px(2.5)), Brush.GOLD, false, maxf(1.0, play.hud.px(1.3)))
+	if u.lacks != "":
+		var why: String = u.lacks.trim_prefix("Not enough ").capitalize()
+		_loud(at + Vector2(play.hud.px(3), b / 2.0), "Waits for " + why.to_lower() if u.lacks.begins_with("Not enough") else u.lacks, play.hud.font_px(14), Brush.WARN, -1)
+
+
+func _calling(u: RefCounted) -> void:
+	var at := _on(u.pos, 4.2)
+	if at == Vector2.INF:
+		return
+	var w: RefCounted = play.world
+	var wide: float = play.hud.px(90)
+	var left: float = 1.0 - clampf((w.tick - u.channel.from) / float(u.channel.end - u.channel.from), 0.0, 1.0)
+	var need: float = w.spot(u.channel.a).breaks
+	var done: float = clampf((u.channel.get("hp", u.hp) - u.hp) / need, 0.0, 1.0)
+	var r := Rect2(at - Vector2(wide / 2.0, 0), Vector2(wide, play.hud.px(9)))
+	_face.draw_rect(r.grow(play.hud.px(1.5)), Brush.INK)
+	_face.draw_rect(Rect2(r.position, Vector2(wide * left, r.size.y)), Color("a45cff"))
+	_face.draw_rect(Rect2(r.position, Vector2(wide * done, r.size.y * 0.5)), Brush.GOLD)
+	_loud(at - Vector2(0, play.hud.px(10)), "He calls! Hit him", play.hud.font_px(16), Brush.WARN, 0)
+
+
+func _camp(c: Dictionary) -> void:
+	var w: RefCounted = play.world
+	if not w.known_at(c.at) or c.state in [Camps.ANGRY, Camps.GOING_HOME]:
+		return
+	var at := _on(c.at + Vector2(0, 4.2), 0.0)
+	if at == Vector2.INF:
+		return
+	if c.state == Camps.CLEARED:
+		_loud(at, "Back in " + Brush.clock(ceilf(maxf(0.0, (c.back - w.tick) * w.DT))), play.hud.font_px(14), Brush.DIM, 0)
+		return
+	_loud(at, c.d.name, play.hud.font_px(16), Brush.GOLD, 0)
+	for i in int(c.d.level):
+		_face.draw_circle(at + Vector2((i - (c.d.level - 1) / 2.0) * play.hud.px(9), -play.hud.px(13)), play.hud.px(3), Brush.GOLD, true, -1.0, true)
+	_prices(at + Vector2(0, play.hud.px(17)), [["ore", c.d.pays[0]], ["oil", c.d.pays[1]]], play.hud.font_px(15), "", 1.0)
+
+
+func _prices(at: Vector2, list: Array, f: int, sign_: String, a: float) -> void:
+	var b := f * 1.15
+	var wide := 0.0
+	for q: Array in list:
+		wide += b + Brush.wide(sign_ + str(int(q[1])), f, true) + f * 0.7
+	var x := at.x - wide / 2.0
+	for q: Array in list:
+		Brush.picture(_face, Brush.icon(q[0]), Rect2(x, at.y - b / 2.0, b, b), Color(1, 1, 1, a))
+		x += b
+		_loud(Vector2(x, at.y), sign_ + str(int(q[1])), f, Color(Brush.CREAM, a), -1)
+		x += Brush.wide(sign_ + str(int(q[1])), f, true) + f * 0.7
+
+
+func _loud(at: Vector2, s: String, size: int, col: Color, way := 0) -> void:
+	Brush.text(_face, at, s, size, col, way, true, true)

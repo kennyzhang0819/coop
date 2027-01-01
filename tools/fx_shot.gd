@@ -253,9 +253,9 @@ func _shots_enemy() -> Dictionary:
 
 
 func _melee() -> Dictionary:
-	duel(["mechanic", "wolf", "rhino", "pack_alpha", "root_mole", "thornblade"], "shambler", 1.5, 2.9)
+	duel(["raider", "wolf", "rhino", "pack_alpha", "nightthorn", "thornblade"], "shambler", 1.5, 2.9)
 	for i in 4:
-		var k: String = ["nightthorn", "ore_beetle", "wolf", "thornblade"][i]
+		var k: String = ["nightthorn", "rhino", "wolf", "thornblade"][i]
 		var a := put(k, 0, (i - 1.5) * 2.9, 5.2)
 		var b := put("shambler", 2, (i - 1.5) * 2.9, 4.0)
 		a.cds.fill(0.0)
@@ -497,7 +497,7 @@ func _fields() -> Dictionary:
 	put("glass_bud", 1, 1, -6)
 	put("spore_house", 1, -2, 0)
 	var u := put("bower", 1, 12, 5)
-	u.powered = false
+	w.add_buff(u, "stop_work", 99)
 	w._renew_grounds()
 	board.fx.zones.fields_shown = true
 	return {"at": [0.6], "dist": 34.0}

@@ -162,7 +162,7 @@ func check(name: String, board: Board) -> void:
 	click.button_index = MOUSE_BUTTON_RIGHT
 	click.pressed = true
 	click.position = cam.unproject_position(Vector3(cam.target.x + 2.0, g.height_at(cam.target + Vector2(2, 0)), cam.target.y))
-	var mine: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure)
+	var mine: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.ghost)
 	board.play.select.put(board.play.select.ids_of(mine))
 	board.play.orders._unhandled_input(click)
 	ok(mine.all(func(u: RefCounted) -> bool: return not u.orders.is_empty() and u.orders[0].t == "move" and u.orders[0].p.distance_to(cam.target) < 12.0), "a right click sends %d units there" % mine.size())
