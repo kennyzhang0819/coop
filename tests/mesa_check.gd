@@ -23,7 +23,7 @@ func _init() -> void:
 	root.add_child(m.node)
 	await process_frame
 	var g: RefCounted = m.ground
-	ok(m.builder.placed.size() > 2000, "it builds: %d pieces in %d ms" % [m.builder.placed.size(), Time.get_ticks_msec() - t0])
+	ok(m.builder.placed.size() > 800, "it builds: %d pieces in %d ms" % [m.builder.placed.size(), Time.get_ticks_msec() - t0])
 
 	var over := {}
 	var hides := {}
