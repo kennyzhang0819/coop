@@ -69,7 +69,7 @@ def nest(textures=True):
     b("comb", tuple(COMB), "seg3")
     for i, x in enumerate(LEGS):
         b(f"leg{i}.L", (x, 0.250, 0.270), f"seg{(0, 1, 2, 4, 5, 6)[i]}")
-    dark, slate_, pale = "#3c3634", "#655a52", "#a5957d"
+    dark, slate_, pale = "#38292a", "#5f4742", "#ab9374"
 
     def shield(i):
         def s(t):
@@ -79,10 +79,10 @@ def nest(textures=True):
             wob = 0.03 * np.sin(k * 23 + i)
             a = mix(tile(dark, t.n), tile(slate_, t.n), step(0.18, 0.30, v + wob))
             a = a * (1 - 0.26 * step(0.050, 0.020, np.abs(v - 0.41 - wob)))[:, None]
-            # a band of the owner's over the back of each, and a row of pale warts behind it
+            # a paler band over the back of each, and a row of pale warts behind it
             side = step(0.80, 0.76, k + 0.02 * np.sin(v * 30))
             team = step(0.45, 0.48, v + 0.5 * wob) * step(0.81, 0.78, v + 0.5 * wob) * side
-            a = mix(a, tile((0.45, 0.44, 0.46), t.n) * (1.10 - 0.22 * step(0.30, 0.55, k))[:, None], team)
+            a = mix(a, tile("#785a4c", t.n) * (1.10 - 0.22 * step(0.30, 0.55, k))[:, None], team)
             rim = np.maximum(step(0.86, 0.90, v + 0.02 * np.sin(k * 40)), step(0.955, 0.970, k))
             a = mix(a, tile(pale, t.n), rim)
             wart = step(0.34, 0.24, np.hypot(((k * 11) % 1) - 0.5, (v - 0.845) * 9)) * side
@@ -90,7 +90,6 @@ def nest(textures=True):
             under = (t.q[:, 2] < -0.5).astype(np.float32)
             a = mix(a, tile("#2c2426", t.n), under)
             d = paint.plain(t, a, 0.85, 0.0, 0.0, edgy=0.9)
-            d["team"] = (team * (1 - rim) * (1 - under)).astype(np.float32)
             return d
         return s
     for i in range(7):
@@ -155,6 +154,28 @@ def nest(textures=True):
         at = COMB + np.array((c * 0.340, q * 0.355, 0.045))
         out = np.array((c, q, 0))
         m.add(horn([at - (0, 0, 0.05), at + out * l * 0.42 + (0, 0, l * 0.38), at + out * l * 0.52 + (0, 0, l * 0.95)], 0.042, ivory(l * 1.3), (5, 4), (16, 24), rings=0.002, blunt=1.8 if j % 5 else 4.0).on("comb").set(dens=0.9))
+
+    # somebody has crowned her: a garland of twisted cloth, woven through the fence
+    def cloth(t):
+        s = t.q[:, 0]
+        twist = np.sin(s * 42 + np.arctan2(t.N[:, 2], t.N[:, 0] * 0.7 + t.N[:, 1] * 0.7) * 1.0)
+        d = paint.plain(t, tile((0.46, 0.45, 0.47), t.n) * (1.02 + 0.20 * step(-0.2, 0.2, twist))[:, None], 0.95, 0.0, 0.0, edgy=0.5)
+        d["team"][:] = 1.0
+        return d
+
+    def round_(a):
+        return COMB + np.array((math.cos(a) * 0.435, math.sin(a) * 0.450, 0.125 - 0.075 * math.sin(a) ** 2 - 0.01 * math.cos(a * 2)))
+    m.add(limb([round_(a) for a in np.linspace(0, 2 * math.pi, 25)], [0.038 + 0.009 * (i % 2) for i in range(25)], (6, 30), (24, 170), cloth, up=(0, 0, 1)).on("comb").set(ghost=True))
+
+    def tail(side, x0):
+        def fn(u, v):
+            w = 0.048 + 0.022 * v
+            notch = 0.05 * np.abs((u - 0.5) * 2) * step(0.85, 1.0, v)
+            y = 0.470 + 0.250 * np.sin(v * 1.35)
+            z = 0.625 - 0.335 * v ** 1.5 + 0.03 * np.sin(v * 3.1)
+            return np.stack([x0 - 0.05 * v + (u - 0.5) * 2 * w, side * y, z - notch], -1)
+        return sheet(fn if side > 0 else (lambda u, v: fn(1 - u, v)), (3, 7), (30, 70), 0.014, cloth).on("comb").set(ghost=True)
+    m.add(tail(1, 0.06), tail(1, -0.14), tail(-1, 0.06), tail(-1, -0.14))
 
     # head
     def face(t):

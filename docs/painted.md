@@ -12,7 +12,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun | - | Cruiser |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest | - | Blowfly, Sporecap, Mothling, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother | - | Bulb Ward, Watchpod, Seed Gate, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
@@ -145,7 +145,7 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
-Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg), [Locust](images/units/locust.jpg), [Brood Nest](images/units/nest.jpg),
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg), [Locust](images/units/locust.jpg), [Brood Nest](images/units/nest.jpg), [Mothling](images/units/mothling.jpg), [Sporecap](images/units/sporecap.jpg), [Sporeling](images/units/sporeling.jpg), [Pack Alpha](images/units/pack_alpha.jpg),
 
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
@@ -205,12 +205,12 @@ Each Beast has one colour that no other Beast has, and its owner's in one place 
 | Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
 | Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
 | Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
-| Locust | straw green | one stripe over the back | to do |
-| Brood Nest | clay, with the comb's amber | a garland round the comb | to do |
-| Mothling | chalk and silver | a collar | to do |
+| Locust | straw green | a band over the wing cases | done, 8 % |
+| Brood Nest | clay, with the comb's amber | a garland round the comb | done, 12 % |
+| Mothling | chalk and silver | a ribbon, tied in a bow | done, 10 % |
 | Blowfly | bottle green, shining | a ribbon at the waist | to do |
-| Sporecap, Sporeling | lilac caps on pale stems | a band round the cap's foot | to do |
-| Pack Alpha | bone white, old scars | a torn collar with the teeth of others | to do |
+| Sporecap, Sporeling | mauve hats, pale warts | the hatband | done, 11 and 13 % |
+| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others | done, 12 % |
 
 ## The Humans, painted
 

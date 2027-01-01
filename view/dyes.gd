@@ -10,7 +10,7 @@ const OF := {
 	"bomber": "c9b07a",
 	"quillback": "9a6236", "rhino": "a5482c", "moth": "d9c08a", "ore_beetle": "8c6a2f", "snapper": "3f9a78", "puffer": "5f6a34",
 	"toad": "d07a26", "gazer": "b5622f", "nurse": "a8642c", "croc": "2f7a74", "mosquito": "7c2436", "bat": "7d4530", "blightwing": "8f9a5a",
-	"locust": "b3a640", "nest": "a8623c", 
+	 
 	"thornblade": "3f9a4a", "ironbark": "b5532a", "dew_lens": "7fbf9a", "sun_reed": "4c9a3f", "root_mole": "7fb13c", 
 	"nightthorn": "a9bdd0", "sporecaller": "c4553a", "storm_lotus": "c23d78", "burstpod": "6d9a3a", "elder_bloom": "d98aa6", 
 	"bramble": "7f2f4a",
