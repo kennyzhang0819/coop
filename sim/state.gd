@@ -47,6 +47,7 @@ var _houses: Array[Unit] = [] # the buildings
 var _who: Array[Unit] = [] # per slot
 var _free: Array[int] = []
 var _head := PackedInt32Array() # per bucket, first ours and then theirs: the first slot in it
+var _gone: Array[int] = [] # slots free from the next tick on
 var _next := PackedInt32Array() # per slot: the next one in its bucket
 var _px := PackedVector2Array()
 var _rad := PackedFloat32Array()
@@ -356,7 +357,7 @@ func _leave(u: Unit) -> void:
 	_layer[s] = 0
 	_go[s] = Vector2.ZERO
 	_px[s] = Vector2(-999.0, -999.0)
-	_free.append(s)
+	_gone.append(s) # still in its bucket: taken anew before the next _fill_buckets, it would point at itself
 
 
 ## Renews what the packed arrays say of a unit; every fourth tick for each.
@@ -389,6 +390,8 @@ func _soft(_u: Unit) -> bool:
 
 ## Where everybody stands as the tick begins.
 func _fill_buckets() -> void:
+	_free.append_array(_gone)
+	_gone.clear()
 	_head.fill(-1)
 	var most := _cells - 1
 	for u in _doers:
