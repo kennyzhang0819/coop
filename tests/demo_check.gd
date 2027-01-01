@@ -308,6 +308,8 @@ func maps() -> void:
 
 
 func measure() -> void:
+	# new pictures of the land take minutes of all cores to pack, once: that is land_check's part, and not what is asked here
+	board.Meter.Pictures.packs = false
 	var m: Node = board.Meter.new(board)
 	m.seconds = 0.3
 	board.meter = m
@@ -320,3 +322,4 @@ func measure() -> void:
 	print(m.table())
 	m.queue_free()
 	board.meter = null
+	board.Meter.Pictures.packs = true

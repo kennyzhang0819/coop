@@ -52,6 +52,37 @@ func t_go_home() -> void:
 	eq(bull.hp, bull.hp_max, "and whole again")
 
 
+func t_go_home_smoothly() -> void:
+	# lured off to one side: they take whichever place of their kind is near, shove nobody, and look outward
+	for kind: String in ["bull", "hexer"]:
+		for d in 2:
+			field()
+			var c := w.add_camp(kind, MID)
+			run(0.5)
+			var way := Vector2.from_angle(d * 2.4 + 0.2)
+			var a := tough_one(mine("raider", way.x * 4, way.y * 4))
+			tell(a, {"t": "move", "p": MID + way * 12.0})
+			run(1.5)
+			tell(a, {"t": "move", "p": MID + way * 30.0})
+			for i in 300:
+				if c.state == Camps.GOING_HOME:
+					break
+				run(0.05)
+			var us: Array = w._of_camp(c)
+			var deep := 0.0
+			for i in 100:
+				run(0.05)
+				for u: Unit in us:
+					for o: Unit in us:
+						if o.id > u.id:
+							deep = maxf(deep, 1.0 - u.pos.distance_to(o.pos) / (u.r + o.r))
+			var name := "%s %d: " % [kind, d]
+			eq(c.state, Camps.ASLEEP, name + "asleep five seconds later")
+			ok(deep < 0.3, name + "nobody walks through another: %.2f" % deep)
+			ok(us.all(func(u: Unit) -> bool: return u.pos.distance_to(c.posts[u.id]) < 0.7 and not u.moving), name + "each stands at a place")
+			ok(us.all(func(u: Unit) -> bool: return c.posts[u.id].distance_to(MID) < 0.8 or Vector2.from_angle(u.face).dot((c.posts[u.id] - MID).normalized()) > 0.7), name + "and looks outward")
+
+
 ## Stands where it is put, whatever hits it.
 func post(u: Unit) -> Unit:
 	tough_one(still(u))
@@ -183,6 +214,28 @@ func t_dominated_is_not_gone() -> void:
 	w.gone(s)
 	run(30)
 	ok(wolves[0].team == 1 and wolves[0].tame and wolves[0].pos.distance_to(c.posts[wolves[0].id]) < 2.0, "set free, he goes home")
+
+
+func t_called_and_dominated_when_they_go_home() -> void:
+	# one of the called pack is ours for a while as the others go home: he has no place in the camp to come back to
+	var c := camp("hexer")
+	for u: Unit in all("slinger") + all("moor_wolf"):
+		w.gone(u)
+	tough_one(all("bog_hexer")[0])
+	var a := post(mine("archer", 0, 4))
+	run(8.2)
+	var r: Unit = all("runner")[0]
+	eq(r.id in c.more, true, "he was called")
+	w.gone(a)
+	w.add_buff(r, "control", 9.0, 2)
+	r.owner = 0
+	r.team = 0
+	w._send_home(c, w._of_camp(c))
+	r.owner = 2
+	r.team = 1
+	r.buffs.erase("control")
+	run(40)
+	ok(c.state == Camps.ASLEEP and all("runner").is_empty(), "the camp falls asleep without him")
 
 
 func t_camps_do_not_help_each_other() -> void:
