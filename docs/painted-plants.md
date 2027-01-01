@@ -1,6 +1,6 @@
 # The painted Plants
 
-How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
+How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4), [Sun Reed and Root Mole](images/units/sun_reed-root_mole.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
 
 - Everything is a step greyer and darker in the scripts than it should look: saturation is raised twice on the way.
 - Against the green of the moor: bark darker than the grass, leaves blue as pines are, pale dead wood and the owner's leaves on top.
@@ -26,3 +26,9 @@ An eye that flies: a drop of dew with an amber seed in it that looks about, in a
 A sunflower that wades like a heron: four dark knotted reeds, a seed boat under broad leaves of the owner's, and on a bent neck a golden flower as wide as the unit, whose heart is a small sun. The sepals behind it are the owner's, for one sees it from the back as often. It closes its petals round the sun, throws them open, and follows its own light from left to right over the ground. At rest it turns its face to the sky and drinks, or lifts a foot. Deaths: the flower closes and the reeds fold; felled, the flower rolls off; burns like a torch. Weak: from the front the flower hides its body, and the shins are rather straight.
 
 Long shins on short thighs need `reach` of `plants_moves.py`: that of the kit turns the thigh half round its own axis for one frame.
+
+## Root Mole
+
+![Near by, in the game, and how it sprouts](images/units/root_mole.jpg)
+
+A seed that sprouted and dug itself out: the halves of its coat lie on its back like a beetle's cases, between them stands the sprout, two leaves of the owner's. A striped drill for a nose, lit eyes, hands like spades. It bounds rather than runs (3.0 steps a second), digs with its whole body, airs its coat and rubs its nose when idle. It grows as a seed that rocks, splits and lets out first the sprout, then hands and nose. Weak: small as it is, the eyes are lost from behind; while it digs its claws go through the ground.
