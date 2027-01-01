@@ -290,32 +290,6 @@
    }
   }
  },
- "buggy": {
-  "faction": "humans",
-  "height": 1.2,
-  "wide": 1.84,
-  "tris": 2726,
-  "stride": 1.759,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "bulb": {
   "faction": "plants",
   "height": 1.37,
@@ -671,32 +645,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "flamer": {
-  "faction": "humans",
-  "height": 1.59,
-  "wide": 1.92,
-  "tris": 2196,
-  "stride": 1.462,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }
@@ -1317,33 +1265,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "raider": {
-  "faction": "humans",
-  "height": 1.38,
-  "wide": 1.3,
-  "tris": 2256,
-  "stride": 1.235,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.3,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.16
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }

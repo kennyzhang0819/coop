@@ -86,7 +86,8 @@ func _init() -> void:
 	# coarser forms
 	var u := Units.new(a)
 	var fine := 0
-	for art: String in ["raider", "buggy", "vault"]:
+	var simple: Array = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/units/index.json")).keys() # fewer with every unit that is painted
+	for art: String in [simple[0], simple[simple.size() / 2], simple[-1]]:
 		var node: Node3D = Units._model(art)
 		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			var bones := true

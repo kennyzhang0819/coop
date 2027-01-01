@@ -520,6 +520,19 @@ func loose_gatling(o: Dictionary, a: Vector3, way: Vector3) -> void:
 		bit(splints, a - way * 0.4, Vector3(-way.z, 1.6, way.x) * _rng.randf_range(1.2, 2.0), 0.06, floor_y, 1.6, Color(0.82, 0.62, 0.28), 0.9, 0.2, i * 0.07)
 
 
+## First the one in his right hand, then the other: a flash and a round puff of powder from each.
+func loose_pistols(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	for i in 2:
+		later(0.16 * i, func() -> void:
+			var u: RefCounted = o.s.u
+			var at := a
+			if u != null:
+				var tip: Vector3 = units.tip_of(u.id, i == 1)
+				at = tip if tip != Vector3.INF else a
+			_gun(at, way, 0.42)
+			film(PUFF, at + way * 0.15, 0.12, 0.34, 0.55, Color(0.82, 0.80, 0.78, 0.5), DUST, 0.03, way * 1.1 + Vector3(0, 0.5, 0), FACE, luck() * TAU, 2.4))
+
+
 func loose_quills(_o: Dictionary, a: Vector3, way: Vector3) -> void:
 	film(PUFF, a, 0.15, 0.4, 0.4, earth(a, 0.5), DUST, 0.0, way * 1.2, FACE, luck() * TAU)
 	throw_(splints, a, 2, way * 0.6, 2.0, 0.05, Color(0.85, 0.76, 0.58), 0.0, 0.0, 1.5)

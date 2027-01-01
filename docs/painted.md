@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman | - | Raider, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer | - | Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer | - | Blowfly, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -149,6 +149,9 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Skyhawk](images/units/skyhawk.jpg)
 ![Mechanic](images/units/mechanic.jpg)
 ![Marksman](images/units/marksman.jpg)
+![Raider](images/units/raider.jpg)
+![Buggy](images/units/buggy.jpg)
+![Flamer](images/units/flamer.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -157,6 +160,8 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Skyhawk | a gilt beak | one feather, of copper | an iron hawk: feathers are bones of their own, spread and beat as it lands, lie folded while it walks; `death3`, `s_death2` |
 | Mechanic | his wrench | the sack on his back | `carry`: the claws of his cutter hold the load; blown apart he loses his cap |
 | Marksman | the brass glass on his arbalest | its stock, in strips of hide | `snipe` (on a knee, fires as the wait ends), `nuke` (a loop, with a red thread from his glass), `blackout`, `cloak` (a turn on his heel) |
+| Raider | the springs under his boots | one of them, with a cuff of copper | `blast_charge` (underhand, the bomb flies from his hand), `leap` (played by `_leap` in `view/units3d.gd` when the ground steps up or down under who walks over cliffs) |
+| Buggy, Flamer | the brass salamander that spits the fire | the tank | one machine and one man, two bodies from one script: `to_flamer`, `to_buggy` fold wheels, prow and tank onto him and back, so that nothing is swapped. `RESET` holds how each stands |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
