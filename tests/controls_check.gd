@@ -290,7 +290,15 @@ func as_marshal() -> void:
 	await key(KEY_1)
 	await look(home + Vector2(5, 0))
 	await key(KEY_B)
-	ok(play.card.page == "basic" and sel.ids == [hall.id], "B opens the houses, whoever is selected")
+	ok(spot("archer_range").x > 0.0 and spot("vault").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
+	await key(KEY_ESCAPE)
+	ok(sel.ids.size() == 6, "Escape: back to who was selected")
+	await key(KEY_M)
+	ok(play.orders.aim.get("t", "") == "move" and spot("move").x < 0.0, "Move has a key and no cell")
+	await key(KEY_P)
+	ok(play.orders.aim.get("t", "") == "patrol", "Patrol too")
+	await key(KEY_ESCAPE)
+	await key(KEY_B)
 	await key(KEY_E)
 	ok(play.orders.aim.get("k", "") == "counting_house", "E takes a War College in hand")
 	move(on(home))
@@ -484,8 +492,7 @@ func as_marshal_army() -> void:
 	run(6)
 	ok(ship.cargo.is_empty(), "D and a click: all get out")
 
-	await key(KEY_E)
-	ok(not world.auto_of(ship).heal, "E switches its healing off")
+	ok(spot("load").x < 0.0, "Load has no cell: a right click does it")
 
 	# alarms
 	await look(home + Vector2(50, -40))

@@ -229,7 +229,7 @@ func _keys() -> void:
 		groups.get_or_add(Keys.ACTIONS[id][1], []).append(id)
 	var columns := [["Units", "Base"], ["Army", "Powers"], ["View", "Game"]]
 	if Keys.by_place:
-		groups["Units"] = []
+		groups["Units"] = ["move", "patrol"]
 	var row: float = hud.px(25)
 	var each: float = hud.px(246)
 	var s := _tabbed(246 * columns.size() + 40, 15 * 25 + 50)
@@ -241,7 +241,7 @@ func _keys() -> void:
 			y += row
 			if g == "Units" and Keys.by_place:
 				_grid(Vector2(x, y - row / 2))
-				y += row * 5
+				y += row * 5.2
 			for id: String in groups[g]:
 				var r := Rect2(x - hud.px(4), y - row / 2, each - hud.px(8), row)
 				var on := waits == id
@@ -267,9 +267,9 @@ func _keys() -> void:
 ## The grid of commands as it lies in the corner, each cell with its key.
 func _grid(at: Vector2) -> void:
 	var c: float = hud.px(40)
-	for i in 15:
+	for i in Keys.PLACES + 1:
 		var id := "place%d" % (i + 1)
-		var r := Rect2(at + Vector2(i % 5, i / 5) * c, Vector2(c, c)).grow(-hud.px(2))
+		var r := Rect2(at + Vector2(i % 4, i / 4) * c, Vector2(c, c)).grow(-hud.px(2))
 		var on := waits == id
 		var last: bool = i == Keys.PLACES
 		Brush.frame(self, "a_dab", r, Color(1.5, 1.4, 1.6) if not last and hud.state("key_" + id, r) > 0 else Color.WHITE)

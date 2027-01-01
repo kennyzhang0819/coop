@@ -4,7 +4,7 @@ extends "res://view/hud/base.gd"
 
 const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
-const CELL := 51.0 # of the grid, five by three
+const CELL := 51.0 # of the grid, four by three
 const FACE := 92.0
 const SINGLY := 36 # up to so many are shown one by one
 const WET := 0.20 # seconds it takes to be painted
@@ -20,7 +20,6 @@ var _gone := -9999 # when it began to dry
 var _who := Color.WHITE
 var _lead := "" # whose splash it is
 var _splash := -9999
-var _row_end := 0.0 # where the groups end
 var _ready_at := {} # power -> when it became ready
 var _was_ready := {}
 
@@ -77,7 +76,7 @@ func place_all() -> void:
 	var s := px(MAP)
 	map_box = Rect2(px(10), view.y - s - px(10), s, s)
 	var c := px(CELL)
-	card_box = Rect2(view.x - c * 5 - px(8), view.y - c * 3 - px(8), c * 5, c * 3)
+	card_box = Rect2(view.x - c * 4 - px(8), view.y - c * 3 - px(8), c * 4, c * 3)
 	mid_box = Rect2(map_box.end.x + px(10), view.y - px(LINE) - px(3), maxf(0.0, card_box.position.x - map_box.end.x - px(18)), px(LINE))
 	_ink.size = view
 
@@ -97,7 +96,7 @@ func news_from() -> Array:
 
 
 func error_at() -> Vector2:
-	return Vector2(view.x / 2, view.y - px(LINE) - px(54))
+	return Vector2(view.x / 2, groups_top() - px(18))
 
 
 func draw_under_map(ci: Control) -> void:
@@ -105,7 +104,7 @@ func draw_under_map(ci: Control) -> void:
 	Brush.frame(ci, "a_glow", map_box.grow_individual(g.x, g.y, g.x, g.y))
 
 
-## Groups and helpers: small dabs over the map, each there only while there is something in it.
+## Helpers over the map and the groups over the stroke: small dabs, each there only while there is something in it.
 func draw_row(ci: Control) -> void:
 	var b := px(34)
 	var at := Vector2(map_box.position.x - px(2), map_box.position.y - b - px(7))
@@ -120,8 +119,11 @@ func draw_row(ci: Control) -> void:
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), h.text, font_px(15), h.col, 1, true, true)
 		spot(ci, r, h)
 		at.x += b + px(3)
-	at.x += px(6)
-	for g: Dictionary in group_list():
+	# the groups, in the middle over the stroke, where they stay whoever is selected
+	var groups := group_list()
+	var w := px(44)
+	at = Vector2(roundf((view.x - w * groups.size()) / 2.0), groups_top())
+	for g: Dictionary in groups:
 		var r := Rect2(at, Vector2(px(40), b))
 		var st := state(g.id, r)
 		Brush.frame(ci, "a_dab", r.grow(px(2)), Color(1.9, 1.5, 0.9) if g.on else (Color.WHITE if st == 0 else Color(1.5, 1.4, 1.6)))
@@ -129,19 +131,23 @@ func draw_row(ci: Control) -> void:
 		Brush.text(ci, r.position + Vector2(px(5), px(9)), str(g.n), font_px(16), Brush.GOLD, 0, true, true)
 		Brush.text(ci, r.end - Vector2(px(2), px(7)), str(g.count), font_px(14), Brush.CREAM, 1, true, true)
 		spot(ci, r, g)
-		at.x += r.size.x + px(4)
-	_row_end = at.x
+		at.x += w
+
+
+## Clear of the portrait, which looks out over the stroke.
+func groups_top() -> float:
+	return view.y - px(FACE) - px(48)
 
 
 func draw_top(ci: Control) -> void:
 	# the menu
-	var m := Rect2(px(8), px(7), px(28), px(28))
+	var m := Rect2(view.x - px(36), px(6), px(28), px(28))
 	Brush.picture(ci, Brush.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
 	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": Keys.says(Keys.of("menu"))}})
 	# what there is, from the right edge inward: floating letters with a dark rim, nothing behind them (the owner's wish)
 	var f := font_px(18)
 	var all := stock()
-	var wide_ := px(14)
+	var wide_ := px(44)
 	var ws: Array = []
 	for q: Array in all:
 		ws.append(px(27) + maxf(Brush.wide(q[1], f, true), px(30)) + px(10))
@@ -245,7 +251,7 @@ func draw_panel(ci: Control) -> void:
 	var houses: bool = singly and all.size() <= 12 and all.all(func(u: RefCounted) -> bool: return not work_of(u).is_empty())
 	var aside := side_of(lead)
 	if many:
-		aside = str(all.size()) if kinds.size() == 1 else "%d/%d" % [sel.some().size(), all.size()]
+		aside = ""
 	var rows: Array = [] if many else rows_of(lead)
 	var facts: Array = [] if many else marks_of(lead)
 	var told: Array = [] if many else facts_of(lead)
@@ -346,16 +352,14 @@ func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
 		Brush.fitted(ci, Vector2(r.position.x, r.end.y - px(8)), busy[0], font_px(14), r.size.x + px(4), Brush.CREAM)
 
 
-## A kind: its picture, how many and how well they are. Lit: the one the grid speaks for; Tab goes on to the next.
+## A kind: its picture and how well they are, amber behind it while one of them is idle. Lit: the one the grid speaks for; Tab goes on to the next.
 func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
 	if k.active:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.45))
+	elif k.d.has("structure") and k.us.any(func(u: RefCounted) -> bool: return work_of(u).get("idle", false)):
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.WARN, 0.8))
 	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)), Color.WHITE if k.active else Color(0.86, 0.84, 0.92))
-	Brush.text(ci, Vector2(r.end.x, r.end.y - px(17 if r.size.y > px(40) else 12)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
-	var idle: int = k.us.filter(func(u: RefCounted) -> bool: return work_of(u).get("idle", false)).size() if k.d.has("structure") else 0
-	if idle > 0:
-		Brush.text(ci, r.position + Vector2(px(1), px(7)), str(idle), font_px(15), Brush.WARN, -1, true, true)
 	spot(ci, r, {"id": "k_" + k.kind, "tip": func() -> Dictionary: return {"name": k.d.name}})
 
 
@@ -418,22 +422,19 @@ func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 
 # --- the grid ---
 
-## Five by three. Everything has its cell, whoever is selected; an empty one stays as a breath of ink, so that the grid is seen.
+## Four by three. Everything has its cell, whoever is selected; an empty one is not there at all, and the land behind it is the land's.
 func draw_card(ci: Control) -> void:
 	if play.select.ids.is_empty():
 		return
 	var all: Array = play.card.squares()
-	if all.all(func(s: Dictionary) -> bool: return s.is_empty()):
-		return
-	walls[ci] = [card_box]
 	var step := px(CELL)
+	var solid_: Array = []
 	for i in all.size():
-		var s: Dictionary = all[i]
-		var r := Rect2(card_box.position + Vector2(i % 5, i / 5) * step, Vector2(step, step)).grow(-px(2))
-		if s.is_empty():
-			Brush.frame(ci, "a_dab", r.grow(-px(3)), Color(1, 1, 1, 0.48))
-			continue
-		_cell(ci, r, i, s)
+		if not all[i].is_empty():
+			var r := Rect2(card_box.position + Vector2(i % 4, i / 4) * step, Vector2(step, step))
+			solid_.append(r)
+			_cell(ci, r.grow(-px(2)), i, all[i])
+	walls[ci] = solid_
 
 
 func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:

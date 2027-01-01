@@ -35,7 +35,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | A S H P M | F X Z P M | attack, stop, hold, patrol, move |
 | Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
 | G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
-| B, V | B, N | the houses to build, two pages, whoever is selected; afterwards he is selected again |
+| B | B | the nearest hall, whose grid is the build menu; afterwards who was selected is selected again |
 | W | Y | all Bowers, unless the card has that key |
 | Alt+Q W E R | Alt+Q F E R | the commander's powers |
 | G | G | workers: back to work. So does a right click on ore, a pump or the hall |
@@ -51,7 +51,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
 | Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
 
-**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R T, A S D F G, Z X C V and Escape; with WASD what is left of each row, Q E R T F, Y G H J K, Z X C V (attack is F either way). Move, Stop, Hold, Patrol and Attack go by their cells too, Build Advanced is N, Bowers U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
+**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R, A S D F, Z X C and Escape. With WASD: F X Z V, Q E R T, C G Y: attack, stop and hold as by letter, and the nearest keys for the abilities. Bowers are U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
 
 `view/keys.gd` holds all of it: a new action is a line in `ACTIONS` and one in `_act` of `orders3d.gd`; whoever shows a key asks `Keys.says(Keys.of(id))`. `tests/keys_check.gd` opens every card in all four sets and fails on a clash.
 

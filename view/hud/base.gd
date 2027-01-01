@@ -386,14 +386,10 @@ func group_list() -> Array:
 	return out
 
 
-## Building, the houses that make units, the army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## The army, idle workers, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
-	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": Keys.says(Keys.of("build"))}})
-	var makers: int = play.select.makers().size()
-	if makers > 0:
-		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": Keys.says(Keys.of("makers"))}})
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
@@ -573,7 +569,7 @@ func busy_of(o: RefCounted) -> Array:
 func commands() -> Array:
 	var all: Array = play.card.squares()
 	var out: Array = []
-	for i in 15:
+	for i in all.size():
 		if not all[i].is_empty():
 			out.append([i, all[i]])
 	return out

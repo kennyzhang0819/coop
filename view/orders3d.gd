@@ -49,16 +49,18 @@ func quit_aim() -> void:
 		_end_building()
 
 
-## B from anywhere: the hall's houses, and afterwards back to who was selected.
-func build_page(advanced := false) -> void:
+## B from anywhere: the nearest hall, whose grid holds all one can build; and afterwards back to who was selected.
+func build_page() -> void:
 	var all: Array = play.select.halls().filter(func(u: RefCounted) -> bool: return u.built >= 1.0)
 	if all.is_empty():
 		return
 	var was: Array = play.select.ids.duplicate()
 	if not (was.size() == 1 and play.world.unit(was[0]) in all):
+		var near: Vector2 = play.board.cam.target
+		all.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.pos.distance_squared_to(near) < b.pos.distance_squared_to(near))
 		play.select.put([all[0].id])
 		_back_to = was
-	play.card.page = "advanced" if advanced else "basic"
+	play.card.page = ""
 
 
 func _end_building() -> void:
@@ -570,8 +572,11 @@ func _act(what: String, back: bool) -> void:
 			play.last_event()
 		"base":
 			next_hall()
-		"build", "advanced":
-			build_page(what == "advanced")
+		"build":
+			build_page()
+		"move", "patrol":
+			if movers().any(func(u: RefCounted) -> bool: return not u.d.has("rooted") and u.d.speed > 0.0):
+				take_aim({"t": what})
 		"bowers":
 			if not play.select.warpers().is_empty():
 				play.select.put(play.select.warpers())
@@ -616,10 +621,10 @@ func _escape() -> void:
 	var s: Dictionary = play.card.by_key("Escape")
 	if not aim.is_empty():
 		quit_aim()
+	elif s.get("id", "") != "back" and not _back_to.is_empty() and play.select.ids.size() == 1 and play.select.them()[0].d.get("hall", false):
+		_end_building()
 	elif not s.is_empty():
 		do(s)
-		if s.id == "back" and not _back_to.is_empty():
-			_end_building()
 	elif play.select.ids.is_empty():
 		play.hud.menu.open(true)
 

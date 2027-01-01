@@ -39,7 +39,7 @@ func _init() -> void:
 	var rows: Array = hud.rows_of(a)
 	ok(rows.size() == 5 and rows[2].live == false and rows[3].has("empty"), "two at work, one waits, two places are free")
 	var ore: float = world.players[0].ore
-	play.card.squares()[14].act.call()
+	play.card.squares()[11].act.call()
 	ok(a.queue.size() == 2 and world.players[0].ore == ore + 50.0, "the last cell of the grid takes the last out, and all of it comes back")
 	# two together
 	play.select.put([a.id, b.id])
