@@ -136,6 +136,9 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 | High ground | nobody below sees up, but for flyers, who stands on a ramp, and zones with sight. Who fires from above shows himself. The enemy sees all |
 | Suicide | ours wait when idle and go for a building only when told; the enemy's take it last |
 | Workers | never by themselves |
+| Call for help | who is hit and sees by whom: idle armed friends within 6 go for him, the ally's too, if they can hurt him and he is within 15 of their place; then home. Not who holds, works or has any order, and never against one's own side |
+| Stepping away | idle ones without a weapon and idle workers, hit by a foe: 4 cells away from him, and they stay there. Not one who is healing |
+| Turrets | `turret` in `data/units.json`, degrees a second: Howitzer (set too), Thunderer, Rover, Buggy, Ironbark, Sun Reed, Auto-gun, Guard Tower. It turns to the target by itself and fires once it is within 12 degrees; the body stays as it stands. Without a target it looks forward. Only who shoots on the move (the Rover) also fires while it drives |
 | Healers | the worst off in reach, soldiers before workers, one healer each; idle or on an attack walk they fly to the hurt within 9 and back |
 | Repairing by itself | the nearest damaged building or machine within 8 |
 
@@ -157,5 +160,7 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it unless told to, no splash hurts it, and `world.near` does not find it.
 
 ## A unit
+
+`u.face` is where the body looks; `world.aim_of(u, part)` where its weapon does, `part` of a tick later, the same as `face` for who has no turret.
 
 `hp`, `hp_max`, `shield`, `shield_max`, `extra`, `energy`, `energy_max`; `d` its data; `built` 0 to 1; `channel` `{a, from, end, p, u}` what it is casting or changing into; `ab_cd[a]` the tick an ability is ready again; `queue` of a house `[{k, t, total, cost}]`; `larvae`, `warp_t`, `powered`; `cargo` ids, `inside` id of its host; `hidden` seconds inside a gas building; `mirage`; `dies` the tick its time is up; `cloaked` and `seen` (`cloaked and not seen` cannot be attacked).

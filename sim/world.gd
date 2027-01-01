@@ -180,6 +180,8 @@ func _think(u: Unit) -> void:
 		u.moving = false
 	else:
 		_act(u)
+	if u.aim_to != INF and u.tgt == 0 and u.channel.is_empty() and not u.buff("locking"):
+		swing(u, Vector2.INF)
 	u.last = tick
 	if u.dies != 0 and u.wake > u.dies:
 		u.wake = u.dies
@@ -207,7 +209,10 @@ func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
 				u.tgt = 0
 		elif tick >= u.wake:
 			_rest(u)
-			engage(u, 0.0)
+			if not engage(u, 0.0) and u.turret > 0.0 and u.aim_to != INF:
+				u.aim = aim_of(u) # it stays as it stood
+				u.face = u.aim
+				swing(u, Vector2.INF)
 	if not u.cargo.is_empty() and u.d.has("bunker"):
 		var goal: Unit = unit(u.orders[0].u) if not u.orders.is_empty() and u.orders[0].t == "attack" else null
 		if goal != null and not may_hit(u, goal):
@@ -299,7 +304,7 @@ func _act(u: Unit) -> void:
 			var t := unit(o.u)
 			if t == null or t.hp <= 0.0:
 				over = true
-			elif gap(u, t) > 1.5:
+			elif gap(u, t) > (0.8 if u.moving and t.moving else 1.5): # or it would stop and start behind who walks
 				go(u, t.pos)
 			else:
 				u.moving = false
@@ -402,8 +407,11 @@ func _idle(u: Unit) -> void:
 		if go(u, u.home, 0.6):
 			u.stray = false
 			u.home = u.pos
-	elif u.pos.distance_squared_to(u.home) > 1.0 and _wait[u.slot] < tick - TICK: # it stepped aside for somebody, and comes back
-		u.stray = true
+	elif u.pos.distance_squared_to(u.home) > 0.0025:
+		if _wait[u.slot] < tick - TICK * 8: # pushed aside, it stays there
+			u.home = u.home.lerp(u.pos, 0.2)
+		elif _wait[u.slot] < tick - TICK and u.pos.distance_squared_to(u.home) > 1.0: # it stepped far aside for somebody, and comes back
+			u.stray = true
 
 
 func _reap() -> void:

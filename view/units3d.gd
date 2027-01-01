@@ -13,6 +13,8 @@ const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
+var aims: RefCounted # the world, asked where turrets look
+var part_of := 0.0 # what part of a tick is shown, less one
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
@@ -40,6 +42,8 @@ func _init(g: Ground) -> void:
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
+	aims = world
+	part_of = part - 1.0
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -162,31 +166,39 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
-	o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+	o.look_at = lerp_angle(o.look_at, -aims.aim_of(u, part_of), 1.0 - exp(-(40.0 if u.turret > 0.0 else 10.0) * delta))
 	if o.head != null:
 		o.head.angle = o.look_at
 	else:
 		o.n.rotation.y = o.look_at
 
 
-## HD units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
+## and who stands but is pushed along walks too.
+func _walks(o: Dictionary, u: RefCounted) -> bool:
+	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var now: float = u.was.distance_to(u.pos) * 20.0
+	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
+	var did: bool = o.get("walks", false)
+	o["walks"] = now > 0.05 and (o.speed > (0.15 if did else 0.3) if u.moving else o.speed > (0.5 if did else 0.8))
+	return o.walks
+
+
+## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
+## while it stands.
 func _steer(o: Dictionary, u: RefCounted) -> void:
 	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
+	var hull: float = aim if u.turret > 0.0 and o.turret == null and not u.moving else -u.face
 	if not o.has("steered"):
 		o["steered"] = true
-		o.n.rotation.y = -u.face
-		o.look_at = -u.face
+		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp(-16.0 * dt))
 		return
-	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
-	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
-		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
-	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
-
-
-static func fine_turn(o: Dictionary) -> bool:
-	return o.get("fine", false)
+	o.n.rotation.y = rotate_toward(o.n.rotation.y, hull, 3.6 * dt)
+	o.look_at = aim
+	o.turret.angle = angle_difference(o.n.rotation.y, aim)
 
 
 ## How high a unit stands, in metres.
@@ -238,7 +250,7 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.bones = b
 				o.tip = b.find_bone("tip")
 				o.tip2 = b.find_bone("tip2")
-			if fine and b.find_bone("turret") >= 0:
+			if b.find_bone("turret") >= 0:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)
@@ -253,22 +265,19 @@ func _stand(u: RefCounted) -> Dictionary:
 
 
 func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
-	var clip := "walk" if u.moving else "idle"
+	var clip := "walk" if _walks(o, u) else "idle"
 	if u.d.has("rail"): # the track says where it looks
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
 	elif not u.structure: # a hall's gate looks at the camera
-		if fine_turn(o):
-			_steer(o, u)
-		else:
-			o.n.rotation.y = -u.face
+		_steer(o, u)
 	if o.play == null:
 		return
 	if _turning(o, u):
 		return
 	if _special(o, u, tick):
 		return
-	if tick - u.fire_tick < 12:
+	if tick - u.fire_tick < (12 if clip == "idle" or u.d.has("move_fire") else 4): # who walks on does not glide through the rest of his blow
 		clip = "attack"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
@@ -286,9 +295,9 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
 			elif clip == "charge":
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick

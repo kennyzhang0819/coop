@@ -4,13 +4,6 @@ extends "res://sim/ways.gd"
 const STRIDE := 4 # a power of two; 5 or 6 gain nothing worth having
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
-static func _en(n: String, d: float) -> float:
-	return float(OS.get_environment(n)) if OS.has_environment(n) else d
-static var K1 := _en("K1", 0.4)
-static var K2 := _en("K2", 12)
-static var K3 := _en("K3", 0.3)
-static var CL := _en("CL", 0.04)
-static var WY := int(_en("WY", 5))
 var _shoved := PackedInt32Array() # slots with a push not yet spent
 var _pairs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
@@ -87,8 +80,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
-			var see := u.worker or _each(u, 6)
-			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (see and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
+			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (_each(u, 6) and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
 			if u.path_i < n - 1:
@@ -99,7 +91,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			elif brake == 0.0 and at.distance_to(aim) < (0.3 if not held else u.r + 1.0 + (u.orders[0].room if _has_point(u, dest) else 0.0)): # as near as one can come
 				u.moving = false
 				return true
-	if brake > 0.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
+	if brake > 0.0 and brake < u.r + 3.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
 		aim = _beside(u, dest, brake)
 		if aim == Vector2.INF: # no room round it for now
 			u.moving = false
@@ -122,7 +114,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	_want[s] = dir * step
 	_far[s] = 1 if dist > 6.0 else 0
 	if _wait[s] >= tick - 4:
-		dir += _lean[s] * K1
+		dir += _lean[s] * 0.4
 		full = minf(dir.length(), 1.0)
 		dir = dir / full if full > 0.01 else Vector2.ZERO
 		least = 2
@@ -155,7 +147,15 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.stuck_at = at
 		u.stuck_t = tick
 		u.stuck_d = dist
+		u.hemmed_t = tick
+		u.hemmed_d = dist
 	elif tick - u.stuck_t >= 10:
+		if tick - u.hemmed_t >= TICK * 6: # friends shut it in, holding or not: in the end it goes through them
+			if held and dist > u.hemmed_d - 1.0 and _foe[s] < tick - TICK * 6:
+				u.thin = tick + TICK * 2
+				_layer[s] = 0
+			u.hemmed_t = tick
+			u.hemmed_d = dist
 		var since := mini(tick - u.stuck_t, 20)
 		var gone := u.stuck_d - dist if last and dist < 8.0 and u.stuck_d < 12.0 else u.pos.distance_to(u.stuck_at)
 		if gone < u.pace * DT * since * 0.25:
@@ -168,7 +168,9 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			if u.stuck >= 3:
 				u.stuck = 0
 				u.path_to = Vector2.INF
-				if held and _foe[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
+				if _has_point(u, dest):
+					u.orders[0].erase("mid") # no lane of its own on the next try
+				if held and _foe[s] < tick - TICK * 2 and _held[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
 					u.thin = tick + TICK * 3 / 2
 					_layer[s] = 0
 		else:
@@ -223,7 +225,7 @@ func _beside(u: Unit, mid: Vector2, reach: float) -> Vector2:
 			return Vector2.INF if off.length() < reach + u.r * 4.0 else mid
 		u.ring = best
 		u.ring_of = u.tgt
-		u.ring_t = tick + 10
+		u.ring_t = tick + 14
 		_bump[u.slot] = -99
 	var turn := angle_difference(mine, u.ring)
 	if absf(turn) < 0.5:
@@ -348,25 +350,27 @@ func _part() -> void:
 				if ga != Vector2.ZERO:
 					if foes:
 						part = 1.0
-					if foes or _heft[b] > _rad[b] * _rad[b] * 40.0:
 						_foe[a] = tick
+					elif _heft[b] > _rad[b] * _rad[b] * 40.0:
+						_held[a] = tick
 					if ga.dot(away) < 0.0: # b stands in the way of a, who goes round
 						if not foes and _far[a] and _heft[b] < _rad[b] * _rad[b] * 0.8:
 							_shoo(a, b, ga, away)
 						else:
 							_halt[a] = tick
-							_slip(a, ga, away, true)
+							_slip(a, ga, away)
 			elif ga == Vector2.ZERO:
 				if foes:
 					part = 0.0
-				if foes or _heft[a] > _rad[a] * _rad[a] * 40.0:
 					_foe[b] = tick
+				elif _heft[a] > _rad[a] * _rad[a] * 40.0:
+					_held[b] = tick
 				if gb.dot(away) > 0.0:
 					if not foes and _far[b] and _heft[a] < _rad[a] * _rad[a] * 0.8:
 						_shoo(b, a, gb, -away)
 					else:
 						_halt[b] = tick
-						_slip(b, gb, -away, true)
+						_slip(b, gb, -away)
 			else:
 				var wa := _want[a]
 				var wb := _want[b]
@@ -375,13 +379,13 @@ func _part() -> void:
 				if wa.dot(wb) < -0.5 * wa.length() * wb.length(): # they meet, and each steps aside
 					if ahead > 0.0:
 						_halt[a] = tick
-						_slip(a, wa, away, false)
+						_aside(a, wa, away)
 					if behind > 0.0:
 						_halt[b] = tick
-						_slip(b, wb, -away, false)
+						_aside(b, wb, -away)
 				else:
-					var close := (gb - ga).dot(away) * minf(deep / need * K2, K3)
-					if close <= CL:
+					var close := (gb - ga).dot(away) * minf(deep / need * 12.0, 0.3)
+					if close <= 0.04:
 						pass
 					elif ahead > behind: # who has the other before him waits for him
 						_yield(a, ga, away * close)
@@ -398,10 +402,10 @@ func _part() -> void:
 		var push := _push[s]
 		var u := _who[s]
 		_push[s] = Vector2.ZERO
-		if push == Vector2.ZERO or u == null or u.inside != 0 or u.d.has("rail"):
+		if push == Vector2.ZERO or u == null or u.inside != 0 or u.railed:
 			continue
 		var now := (push * 0.5).limit_length(0.2)
-		if push.length_squared() > 0.0004:
+		if push.length_squared() > 0.001:
 			_push[s] = (push - now).limit_length(0.3)
 			still.append(s)
 		else:
@@ -428,11 +432,30 @@ func _shoo(s: int, idle: int, way: Vector2, away: Vector2) -> void:
 	_yield(s, way, away * (-0.2 * way.dot(away)))
 
 
-## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
-func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
+## Somebody comes towards `s`: it sidesteps without stopping.
+func _aside(s: int, way: Vector2, away: Vector2) -> void:
 	var t := away.orthogonal()
 	var side := way.dot(t)
-	if _bump[s] >= tick - (25 if stands else 6): # it keeps to a side it once took, or it would go to and fro before a row of them
+	if _meet[s] >= tick - 10:
+		side = _hand[s]
+	elif absf(side) < 0.02:
+		side = 1.0 # both to the same hand, so that they pass
+	t *= signf(side)
+	if not free_at(_px[s] + t * 0.8) and _layer[s] == 1:
+		t = Vector2.ZERO
+	else:
+		_hand[s] = signf(side)
+		_meet[s] = tick
+	if _push[s] == Vector2.ZERO:
+		_shoved.append(s)
+	_push[s] += t * way.length()
+
+
+## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
+func _slip(s: int, way: Vector2, away: Vector2) -> void:
+	var t := away.orthogonal()
+	var side := way.dot(t)
+	if _bump[s] >= tick - 25: # it keeps to a side it once took, or it would go to and fro before a row of them
 		side = _hand[s]
 	elif absf(side) < 0.02:
 		side = 1.0 if s & 1 else -1.0
@@ -445,9 +468,9 @@ func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
 			side = -side
 		_hand[s] = signf(side)
 		_round[s] = t
-		_off[s] = away if stands else Vector2.ZERO
+		_off[s] = away
 		u.vel = t * way.length()
-		u.wake = mini(u.wake, tick + 3)
+		u.wake = mini(u.wake, tick + 4)
 		_go[s] = u.vel
 
 
@@ -459,7 +482,7 @@ func _yield(s: int, way: Vector2, much: Vector2) -> void:
 	_wait[s] = tick
 	_lean[s] = much / maxf(u.pace * DT, 0.01)
 	u.vel = way + much
-	u.wake = mini(u.wake, tick + WY)
+	u.wake = mini(u.wake, tick + 5)
 	_go[s] = u.vel
 
 

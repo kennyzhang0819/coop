@@ -287,7 +287,17 @@ func clips() -> void:
 	var tower := put("guard_tower", 0, Vector2(-14, 6))
 	put("ghoul", 2, Vector2(-14, 1)) # it only reaches flyers
 	tick(40)
-	ok(tower.fire_tick > 0 and absf(tower.face) > 0.3 and absf(angle_difference(by[tower.id].look_at, -tower.face)) < 0.3 and by[tower.id].n.rotation.y == 0.0, "a Guard Tower turns its head and nothing else (%.2f, %.2f)" % [by[tower.id].look_at, tower.face])
+	ok(tower.fire_tick > 0 and absf(w.aim_of(tower)) > 0.3 and absf(angle_difference(by[tower.id].look_at, -w.aim_of(tower))) < 0.3 and by[tower.id].n.rotation.y == 0.0, "a Guard Tower turns its head and nothing else (%.2f, %.2f)" % [by[tower.id].look_at, w.aim_of(tower)])
+	for k: String in ["howitzer", "rover"]:
+		var gun := put(k, 0, Vector2(14, 6))
+		var mark := put("brute", 2, Vector2(14, 1))
+		w.add_buff(mark, "stun", 99.0)
+		tick(40)
+		var shown: Dictionary = by[gun.id]
+		ok(gun.fire_tick > 0 and shown.turret != null and absf(angle_difference(shown.n.rotation.y + shown.turret.angle, -w.aim_of(gun))) < 0.05 and absf(shown.turret.angle) > 1.0, "the turret of a %s looks where the sim says, its hull does not turn" % k)
+		w.gone(gun)
+		w.gone(mark)
+		tick(2)
 
 	var den := put("great_den", 0, Vector2(12, 10))
 	den.larvae = 4

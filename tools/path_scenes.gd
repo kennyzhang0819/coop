@@ -93,7 +93,7 @@ func send(them: Array, to: Vector2, how := "move", place := Vector2.INF) -> void
 		if not u in who:
 			who.append(u)
 		goal[u.id] = place if place != Vector2.INF else to
-		near[u.id] = sqrt(area * 1.8) + 1.0 + u.r if them.size() > 1 else 0.5
+		near[u.id] = sqrt(area * 2.2) + 1.0 + u.r if them.size() > 1 else 0.5
 
 
 func order(them: Array, o: Dictionary) -> void:
@@ -195,6 +195,7 @@ func _base(n: int) -> void:
 		if y != 24:
 			w.spawn("cellar", 0, Vector2(15, y + 1))
 	send(crowd(MIX, n, Vector2(25, 25), 6, 1.4), Vector2(60, 28))
+	limit = 40.0
 
 
 func _pocket(n: int) -> void:
@@ -214,7 +215,7 @@ func _inrock(n: int) -> void:
 	land(80, 56, [Vector3(44, 28, 9)])
 	send(crowd(MIX, n, Vector2(16, 24), 4), Vector2(42, 28), "move", Vector2(34, 27.5))
 	for u: Unit in who:
-		near[u.id] = 7.0
+		near[u.id] = 8.0
 
 
 func _wall(n: int) -> void:

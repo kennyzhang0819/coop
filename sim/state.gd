@@ -61,9 +61,11 @@ var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
 var _bump := PackedInt32Array() # tick a body was last in its way
 var _halt := PackedInt32Array() # tick a standing one was
-var _foe := PackedInt32Array() # tick a foe was last in its way, or a friend who does not give way
+var _foe := PackedInt32Array() # tick a foe was last in its way
+var _held := PackedInt32Array() # tick a friend was who does not give way
 var _round := PackedVector2Array() # and the way round it
 var _want := PackedVector2Array() # where it would go if nobody were in its way
+var _meet := PackedInt32Array() # tick somebody last came towards it
 var _hand := PackedFloat32Array() # 1 or -1: on which hand it has it
 var _off := PackedVector2Array() # and straight away from it
 var _far := PackedByteArray() # whether it still has some way to go
@@ -279,6 +281,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.home = at
 	u.born = tick
 	u.face = 0.0 if u.team == 0 else PI
+	u.aim = u.face
+	u.aim_t = tick
 	_wear(u, kind)
 	u.seen = not u.cloaked
 	u.hp_max = max_hp(u)
@@ -337,6 +341,7 @@ func _facts(u: Unit) -> void:
 	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
+	u.railed = u.d.has("rail")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
 	u.each_tick = u.structure or u.helps
@@ -367,6 +372,7 @@ func _facts(u: Unit) -> void:
 	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
 	u.mends = u.d.has("heal")
 	u.planted = u.d.has("rooted")
+	u.turret = deg_to_rad(u.d.get("turret", 0.0))
 	u.strafes = u.d.has("move_fire")
 	u.sight = u.d.sight
 	u.pen = 0.0
@@ -428,6 +434,8 @@ func _put(u: Unit) -> void:
 		_bump.resize(n)
 		_halt.resize(n)
 		_round.resize(n)
+		_held.resize(n)
+		_meet.resize(n)
 		_far.resize(n)
 		_hand.resize(n)
 		_off.resize(n)
@@ -443,6 +451,8 @@ func _put(u: Unit) -> void:
 	_push[u.slot] = Vector2.ZERO
 	_bump[u.slot] = -99
 	_halt[u.slot] = -99
+	_held[u.slot] = -99
+	_meet[u.slot] = -99
 	_foe[u.slot] = -99
 	_wait[u.slot] = -99
 	_enlist(u)
