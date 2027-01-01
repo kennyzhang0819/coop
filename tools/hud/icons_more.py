@@ -90,7 +90,7 @@ def phase(c): # here and there
 def lift(c): # a wing
     for i, (x, y, L) in enumerate(((88, 78, 52), (82, 62, 64), (74, 46, 68), (64, 30, 62), (52, 16, 48))[::-1]):
         c.form(c.blob([(12 + i * 2, 18 + i * 13), (x - 20, y - 12), (x + 6, y - 2), (x - 14, y + 7), (16 + i * 2, 34 + i * 12)]), '#cfd8ea', 7, 1, seed=i)
-    c.form(c.blob([(8, 10), (20, 8), (30, 40), (30, 84), (18, 94), (8, 70)]), BLUE, 8, 1.1)
+    c.form(c.blob([(8, 10), (20, 8), (30, 40), (30, 84), (18, 94), (8, 70)]), OURS, 8, 1.1)
 
 
 def yamato(c): # the great gun
@@ -120,7 +120,7 @@ def sprout(c):
 
 
 def bond(c): # two become one
-    c.form(c.disc(34, 50, 30), '#4f8ae0', 20, 1)
+    c.form(c.disc(34, 50, 30), OURS, 20, 1)
     c.form(c.disc(66, 50, 30), '#a46ae0', 20, 1)
     c.lay(np.minimum(c.disc(34, 50, 29), c.disc(66, 50, 29)), rgb('#e8d8ff'), .9)
     c.glow(50, 50, 20, '#ffffff', .9)
@@ -138,14 +138,14 @@ def fuel(c): # a jet
     flame(c, .62, (-20, 22))
     c.form(c.poly(turned([(34, 22), (84, 26), (96, 50), (84, 74), (34, 78)], -38), 4), STEEL, 14, 1.2, shine=.9)
     c.form(c.poly(turned([(24, 30), (38, 24), (38, 76), (24, 70)], -38), 1), GOLD, 6, 1.1)
-    c.form(c.poly(turned([(50, 24), (62, 6), (74, 26)], -38), 1), BLUE, 6, 1.1)
+    c.form(c.poly(turned([(50, 24), (62, 6), (74, 26)], -38), 1), OURS, 6, 1.1)
 
 
 def defend(c): # dug in, with a long barrel
     for p in ([(50, 58), (22, 94)], [(50, 58), (78, 94)], [(50, 58), (50, 96)]):
         c.form(c.line(p, 8), WOOD, 4, 1.1, grain=1)
     c.form(c.line([(26, 56), (95, 22)], 13), STEEL, 7, 1.2, shine=.9)
-    c.form(c.blob([(12, 52), (34, 38), (58, 42), (58, 64), (34, 74), (14, 70)]), BLUE, 11, 1.1)
+    c.form(c.blob([(12, 52), (34, 38), (58, 42), (58, 64), (34, 74), (14, 70)]), OURS, 11, 1.1)
     c.form(c.poly(turned([(86, 18), (97, 12), (102, 24), (91, 30)], 0), 1), GOLD, 4, 1.1)
 
 
@@ -336,7 +336,7 @@ def figure(c, x, y, k, col, tones=None):
 def mirage(c):
     figure(c, 26, 26, .76, '#bcd8f0')
     figure(c, 74, 26, .76, '#bcd8f0')
-    figure(c, 50, 22, .88, '#4f8ae0')
+    figure(c, 50, 22, .88, OURS)
 
 
 def shade(c): # one that is not there
@@ -392,7 +392,7 @@ def dew(c): # a drop on a leaf
 
 def barbs(c):
     for i, d in enumerate((-52, -26, 0, 26, 52)):
-        c.form(c.poly(turned([(44, 84), (48, 8), (50, 2), (52, 8), (56, 84)], d, (50, 92)), .6), ['#3a72d8', '#e6d6b0'][i % 2], 4, 1.2, seed=i)
+        c.form(c.poly(turned([(44, 84), (48, 8), (50, 2), (52, 8), (56, 84)], d, (50, 92)), .6), [OURS, '#e6d6b0'][i % 2], 4, 1.2, seed=i)
     c.form(c.blob([(22, 88), (50, 76), (78, 88), (70, 97), (30, 97)]), BARK, 7, 1)
 
 
@@ -407,7 +407,7 @@ def charge(c): # a ram's head, lowered
 
 def ping_look(c): # an open eye
     c.form(c.blob([(3, 50), (22, 26), (50, 16), (78, 26), (97, 50), (78, 74), (50, 84), (22, 74)]), '#f6ead0', 12, 1, ink=2)
-    c.form(c.disc(50, 50, 25), '#3f8fd8', 10, 1)
+    c.form(c.disc(50, 50, 25), '#d8922e', 10, 1)
     c.lay(c.disc(50, 50, 12), rgb('#1d1228'))
     c.lay(c.disc(41, 40, 6), rgb('#ffffff'))
 

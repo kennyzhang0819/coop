@@ -98,7 +98,7 @@ const SUNNY := 15
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone"]
 const EVENTS_NONE := {"error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
-	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD"}
+	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {
@@ -138,7 +138,7 @@ const STATES := {
 }
 const STATES_SPECIAL := {"cloak": "a ghost", "egg": "an egg or a bud", "locking": "a line of aim", "canopy": "a ghost"}
 const STATES_NONE := {"ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "warping": "the bud of `egg` shows it",
-	"shaded": "his shade shows it"}
+	"shaded": "his shade shows it", "leap": "one sees him fly"}
 
 
 static func tone(name: String) -> Color:

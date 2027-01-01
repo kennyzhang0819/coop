@@ -52,7 +52,7 @@
 "drink":{"name":"Drink","icon":"blood","k":"D","aim":"own_building","range":7,"cd":1,"text":"50 energy from your own building's 200 health.","channel":14.3},
 "impostor":{"name":"Impostor","icon":"changeling","k":"C","aim":"point","range":2,"energy":50,"time":107,"text":"A spy nobody attacks."},
 "gum":{"name":"Gum","icon":"tangle","k":"G","aim":"enemy","only":"structure","range":9,"energy":125,"time":21,"text":"A structure cannot work for 21 s."},
-"leap":{"name":"Leap","icon":"hop","k":"Q","aim":"point","range":9,"cd":10,"dmg":60,"r":2.5,"text":"60 damage where he lands.","jumps":true,"sight":true},
+"leap":{"name":"Leap","icon":"hop","k":"Q","aim":"point","range":9,"cd":10,"dmg":60,"r":2.5,"flight":0.45,"text":"60 damage where he lands. Nothing hits him in the air.","jumps":true,"sight":true},
 "roar":{"name":"Roar","icon":"fear","k":"W","energy":25,"cd":20,"r":7,"time":3,"text":"Enemies near him flee for 3 s."},
 "devour":{"name":"Devour","icon":"devour","k":"E","aim":"enemy","only":"unit","range":1.5,"energy":50,"cd":30,"dmg":400,"text":"Eats an enemy, 400 damage to massive ones. Heals him."},
 "blink":{"name":"Blink","icon":"phase","k":"B","up":"blink","aim":"point","range":8,"clamp":true,"cd":7,"text":"Jumps up to 8.","jumps":true,"sight":true},
