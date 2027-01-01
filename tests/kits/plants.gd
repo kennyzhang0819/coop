@@ -146,12 +146,6 @@ func t_mirage() -> void:
 
 
 func t_mirage_rules() -> void:
-	var fly := mine("blowfly")
-	w.recount()
-	var had: int = w.players[0].supply_max
-	fly.mirage = true
-	w.recount()
-	eq(w.players[0].supply_max, had - 8, "gives no supply")
 	var g := mine("seed_gate_set", 4)
 	g.mirage = true
 	w._grounds()
@@ -171,10 +165,6 @@ func t_mirage_rules() -> void:
 	var t := foe("brute", 1, -9)
 	w.kill(p, null)
 	eq(t.hp, 275.0, "does not burst")
-	var wk := mine("root_mole", 0, 12)
-	wk.mirage = true
-	rich()
-	eq(w.command(0, {"c": "build", "units": [wk.id], "k": "glass_bud", "p": MID + Vector2(0, 14)}), "Needs a worker", "builds nothing")
 	var am := mine("ambulance", -12)
 	am.mirage = true
 	var a := mine("archer", -12, 1)
@@ -561,7 +551,6 @@ func t_plant_upgrades() -> void:
 
 
 func t_dew_still() -> void:
-	w.spawn("glass_bud", 0, Vector2(30, 36))
 	var b := w.spawn("dew_still", 0, Vector2(34, 36))
 	run(0.2)
 	var a := mine("ironbark", 0, 1)
@@ -570,8 +559,3 @@ func t_dew_still() -> void:
 	run(1)
 	eq(a.shield, 50.4, "50 a second", 4.0)
 	eq(b.energy, 100.0 - 16.0, "1 energy for 3", 2.0)
-	w.kill(all("glass_bud")[0], null)
-	run(0.3)
-	var had := a.shield
-	run(0.5)
-	eq(a.shield, had, "nothing without a field")

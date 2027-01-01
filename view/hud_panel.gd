@@ -169,7 +169,7 @@ func _one(o: RefCounted, box: Rect2, u: float) -> void:
 	y += hud.px(22)
 	var f: int = hud.font_px(16)
 	if res:
-		Kit.text(self, Vector2(x, y), "%d left" % o.amount, f, Kit.TEXT)
+		Kit.text(self, Vector2(x, y), "Never runs out", f, Kit.TEXT)
 		return
 	if o.built < 1.0:
 		_progress(Rect2(x, y - hud.px(4), hud.px(260), hud.px(16)), o.built, "Being built, %d s" % ceili((1.0 - o.built) * o.d.time), u)
@@ -180,9 +180,6 @@ func _one(o: RefCounted, box: Rect2, u: float) -> void:
 			attrs.append(NAMES[a])
 	Kit.text(self, Vector2(x, y), ", ".join(attrs), hud.font_px(15), Kit.DIM)
 	y += hud.px(15)
-	if o.structure and o.owner == 0 and not o.powered:
-		Kit.text(self, Vector2(x, y + hud.px(10)), "Needs a field", f, Kit.BAD)
-		return
 	if o.owner == 0 and not o.queue.is_empty():
 		_queue(o, Vector2(x, y), u)
 		return
@@ -201,24 +198,13 @@ func _house(o: RefCounted, at: Vector2, f: int, u: float) -> void:
 	var w: RefCounted = hud.play.world
 	var rows: Array = []
 	if o.d.get("hall", false):
-		var men := 0
-		for m: RefCounted in w.units:
-			if m.owner == 0 and m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather":
-				var t: RefCounted = w.unit(m.orders[0].u)
-				if t != null and t.d.has("resource") and t.pos.distance_to(o.pos) < 13.0:
-					men += 1
-		var ore: int = w.units.filter(func(t: RefCounted) -> bool: return t.d.get("resource", "") == "ore" and t.pos.distance_to(o.pos) < 13.0).size()
-		rows.append(["Workers on ore", "%d / %d" % [men, ore * 2]])
+		rows.append(["Miners", str(w.crews.get(o.id, {}).size())])
 	if o.d.has("larva"):
 		rows.append(["Larvae", str(o.larvae)])
-	if o.d.has("gas"):
-		var men: int = w.units.filter(func(m: RefCounted) -> bool: return m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather" and m.orders[0].u == o.id).size()
-		rows.append(["Workers", "%d / 3" % men])
-		rows.append(["Oil left", str(o.amount)])
+	if o.tag == "node":
+		rows.append(["Oil a minute", "%d for each of you" % (w.Defs.RULES.node_oil * 60)])
 	if o.d.has("warps"):
 		rows.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
-	if o.d.gives > 0:
-		rows.append(["Supply", "+%d" % o.d.gives])
 	for r: Array in rows:
 		Kit.text(self, at, r[0], f, Kit.DIM)
 		Kit.text(self, at + Vector2(hud.px(112), 0), r[1], f, Kit.TEXT, -1, true)

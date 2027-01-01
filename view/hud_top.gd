@@ -29,7 +29,7 @@ func _draw() -> void:
 func _stock(u: float) -> void:
 	var p: RefCounted = hud.play.me()
 	var f: int = hud.font_px(19)
-	var tight: bool = p.supply + 0.01 >= p.supply_max and p.supply_max < 200
+	var tight: bool = p.supply + 0.01 >= p.supply_max
 	var all := [["ore", str(int(p.ore)), Kit.TEXT, "Ore", 78], ["oil", str(int(p.gas)), Kit.TEXT, "Oil", 72],
 		["supply", "%s/%d" % [str(ceili(p.supply)), p.supply_max], Kit.BAD if tight else Kit.TEXT, "Supply", 88]]
 	var wide := 0.0

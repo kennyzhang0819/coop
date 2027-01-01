@@ -7,9 +7,9 @@ const Unit := preload("res://sim/unit.gd")
 const ALL: Array[String] = ["battle", "goal", "march", "economy", "idle", "waves"]
 const WHAT := {
 	"battle": "300 units fight without end, two armies of 150, the fallen replaced",
-	"goal": "the same battle with two bases of 40 workers behind it",
+	"goal": "the same battle with two bases with their miners behind it",
 	"march": "300 units from the high ground down the ramps and through the pass, in five orders",
-	"economy": "two bases of 40 workers that train and build up",
+	"economy": "two bases with their miners that train and build up",
 	"idle": "300 units stand about on their own side, a few enemies far off",
 	"waves": "a defended base, 60 enemies from the far side every 12 seconds, all with a way to look for",
 }
@@ -114,7 +114,7 @@ func _put(kind: String, owner: int, p: Vector2) -> Unit:
 	return world.spawn(kind, owner, p if Defs.UNITS[kind].air else world.near_free(p))
 
 
-## Takes the starting workers away.
+## Takes the miners away.
 func _strip() -> void:
 	for u: Unit in world.units:
 		if u.d.has("worker"):
@@ -127,10 +127,7 @@ func _base(owner: int) -> void:
 	p.ore = 100000.0
 	p.gas = 100000.0
 	var hall: Unit = world.nearest_hall(Vector2(world.map.starts[owner][0], world.map.starts[owner][1]), owner)
-	for i in 28:
-		var w := _put(p.c.worker, owner, hall.pos + Vector2.from_angle(i * 0.224) * (hall.r + 1.5))
-		w.orders = [{"t": "gather", "u": world.nearest_ore(w.pos, owner).id, "s": 0}]
-	var kinds: Array = {"marshal": ["cellar", "cellar", "cellar", "archer_range", "motor_pool", "guard_tower"], "gardener": ["glass_bud", "loom", "ring_dock", "pitcher_pit", "loom", "pitcher_pit"]}[p.commander]
+	var kinds: Array = {"marshal": ["archer_range", "motor_pool", "guard_tower"], "gardener": ["loom", "ring_dock", "pitcher_pit", "loom", "pitcher_pit"]}[p.commander]
 	for k: String in kinds:
 		if not Defs.UNITS.has(k):
 			continue

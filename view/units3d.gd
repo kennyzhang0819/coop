@@ -313,7 +313,7 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 				return false
 		o["ringing"] = false
 		return true
-	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["gather", "construct", "repair"] and not u.moving:
+	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["mine"] and not u.moving:
 		return _loop(p, "work")
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")

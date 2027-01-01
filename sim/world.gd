@@ -296,6 +296,8 @@ func _act(u: Unit) -> void:
 				pass
 			elif not engage(u, minf(u.sight, 9.0) - 3.0):
 				over = go(u, o.p) or u.planted
+				if over and o.has("u") and unit(o.u) != null and unit(o.u).moving: # he only came by
+					over = false
 			elif u.strafes and u.moving:
 				strafe(u)
 		"attack":

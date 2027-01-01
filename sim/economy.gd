@@ -266,7 +266,7 @@ func _work(b: Unit, dt := DT) -> void:
 		return
 	if b.stunned or b.team == 1:
 		return
-	if b.hp < b.hp_max and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
+	if b.hp < b.hp_max and not b.buffs.has("melt") and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
 		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * (2.0 if players[b.owner].commander == "marshal" else 1.0) * dt)
 	if b.warp_t > 0.0:
 		b.warp_t -= dt
@@ -559,7 +559,7 @@ func _crew_up(now := false) -> void:
 		if h.owner >= 2 or not h.d.get("hall", false) or h.built < 1.0 or h.hp <= 0.0:
 			continue
 		var crew: Dictionary = crews.get_or_add(h.id, {})
-		var c: Dictionary = players[h.owner].c
+		var c := _folk(h)
 		for v in _nodes:
 			if v.d.get("resource", "") == "gas" and v.hp > 0.0 and v.pos.distance_to(h.pos) < MINES and v.tag != "node" and _nearest_any_hall(v.pos) == h:
 				var b := raise(h.owner, c.gas, v.pos)
@@ -581,6 +581,22 @@ func _crew_up(now := false) -> void:
 				crews[id].erase(t)
 		if h == null:
 			crews.erase(id)
+
+
+## Whose pumps and miners belong to a hall.
+func _folk(h: Unit) -> Dictionary:
+	for c: Dictionary in Defs.COMMANDERS.values():
+		if c.hall == h.kind:
+			return c
+	return players[h.owner].c
+
+
+func nearest_ore(p: Vector2) -> Unit:
+	var best: Unit = null
+	for t in _nodes:
+		if t.d.get("resource", "") == "ore" and (best == null or t.pos.distance_squared_to(p) < best.pos.distance_squared_to(p)):
+			best = t
+	return best
 
 
 ## Two halls never mine the same patch.

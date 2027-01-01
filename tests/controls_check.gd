@@ -183,27 +183,28 @@ func room(kind: String, near: Vector2) -> Vector2:
 	return Vector2.INF
 
 
-# --- the marshal: workers and houses ---
+# --- the marshal: a squad and houses ---
 
 func as_marshal() -> void:
 	await start("marshal")
 	var hall: RefCounted = sel.halls()[0]
 	var home: Vector2 = hall.pos
-	ok(sel.ids == [hall.id], "a game starts with the hall selected")
-	var man: RefCounted = mine("mechanic")[0]
-	for m: RefCounted in mine("mechanic"):
-		world.command(0, {"c": "order", "units": [m.id], "o": {"t": "stop"}})
-	var row := mine("mechanic")
+	var range_: RefCounted = mine("archer_range")[0]
+	ok(sel.ids.size() == 2 and range_.id in sel.ids, "a game starts with the houses that make units in hand")
+	ok(sel.group(1).size() == 8 and sel.group(2).size() == 2, "the squad is group 1, the houses group 2")
+	var row := mine("archer")
+	for u: RefCounted in mine("sapper"):
+		world.gone(u)
 	for i in row.size():
-		row[i].pos = home + Vector2(5 + (i % 6) * 1.6, 2 + i / 6 * 1.8)
+		row[i].pos = home + Vector2(5 + (i % 6) * 1.6, 6)
 		row[i].was = row[i].pos
 		row[i].home = row[i].pos
 	run(0.3)
 	await look(home + Vector2(4, 0))
 
 	# selecting
-	await click(body(man))
-	ok(sel.ids == [man.id], "a click selects a worker")
+	await click(body(row[0]))
+	ok(sel.ids == [row[0].id], "a click selects an Archer")
 	await click(on(home))
 	ok(sel.ids == [hall.id], "and the hall")
 	await click(body(row[0]))
@@ -215,7 +216,7 @@ func as_marshal() -> void:
 	await drag(body(row[0]) - Vector2(30, 40) * hud.scale_of, body(row[2]) + Vector2(20, 20) * hud.scale_of)
 	ok(sel.ids.size() == 3, "a box selects three (%d)" % sel.ids.size())
 	await click(body(row[3]), "ctrl")
-	ok(sel.ids.size() == 12, "Ctrl+click takes all of a kind on the screen")
+	ok(sel.ids.size() == 6, "Ctrl+click takes all of a kind on the screen")
 	await key(KEY_ESCAPE)
 	ok(not hud.menu.visible, "Escape opens no menu in the middle of play")
 	await click(on(home))
@@ -225,7 +226,7 @@ func as_marshal() -> void:
 	button(body(row[0]), MOUSE_BUTTON_LEFT, true)
 	button(body(row[0]), MOUSE_BUTTON_LEFT, false)
 	await frame()
-	ok(sel.ids.size() == 12, "a double click too")
+	ok(sel.ids.size() == 6, "a double click too")
 	move(body(row[5]))
 	OS.delay_msec(60)
 	await frame()
@@ -234,95 +235,95 @@ func as_marshal() -> void:
 	# groups
 	await key(KEY_1, "ctrl")
 	await click(on(home))
-	await key(KEY_2, "ctrl")
+	await key(KEY_3, "ctrl")
 	await key(KEY_1)
-	ok(sel.ids.size() == 12, "group 1 comes back")
+	ok(sel.ids.size() == 6, "group 1 comes back")
 	await click(body(row[0]))
-	await key(KEY_2, "shift")
-	await key(KEY_2)
-	ok(sel.ids.size() == 2 and sel.kinds() == ["mechanic", "citadel"], "Shift+2 adds to group 2")
+	await key(KEY_3, "shift")
+	await key(KEY_3)
+	ok(sel.ids.size() == 2 and sel.kinds() == ["archer", "citadel"], "Shift+3 adds to group 3")
 	await key(KEY_TAB)
 	ok(sel.kind() == "citadel", "Tab goes to the next kind")
 	await click(spot("group1"))
-	ok(sel.ids.size() == 12, "a group's tab selects it")
+	ok(sel.ids.size() == 6, "a group's tab selects it")
 	await look(home + Vector2(30, -10))
 	OS.delay_msec(420)
 	await key(KEY_1)
 	await key(KEY_1)
 	ok(board.cam.target.distance_to(sel.middle(sel.ids)) < 8.0, "its key twice goes there")
-	await look(home + Vector2(4, 0))
-
-	# idle workers, the hall
-	await key(KEY_F1)
-	var one: int = sel.ids[0]
-	await key(KEY_F1)
-	ok(sel.ids.size() == 1 and sel.ids[0] != one, "F1 goes through idle workers")
 	await look(home + Vector2(30, -10))
 	await key(KEY_BACKSPACE)
 	ok(board.cam.target.distance_to(home) < 6.0, "Backspace goes to the hall")
+	await key(KEY_F1)
+	ok(sel.ids.size() == 2 and sel.kinds().size() == 2, "F1 takes the houses that make units")
+	var miner: RefCounted = mine("mechanic")[0]
+	await click(body(miner))
+	ok(not miner.id in sel.ids, "a miner cannot be taken in hand")
 
-	# gathering
+	# building, from whoever is selected
 	await key(KEY_1)
-	var ore: RefCounted = world.nearest_ore(home, 0)
-	await look(home)
-	await right(on(ore.pos) - Vector2(0, 4) * hud.scale_of)
-	ok(row.all(func(u: RefCounted) -> bool: return first(u).get("t", "") == "gather"), "a right click on ore: all gather")
-
-	# building
 	await look(home + Vector2(5, 0))
-	await click(body(row[0]))
-	if not row[0].id in sel.ids:
-		sel.put([row[0].id])
 	await key(KEY_B)
-	ok(play.card.page == "basic", "B opens the houses")
-	await key(KEY_S)
-	ok(play.orders.aim.get("k", "") == "cellar", "S takes a cellar in hand")
+	ok(play.card.page == "basic" and sel.ids == [hall.id], "B opens the houses, whoever is selected")
+	await key(KEY_E)
+	ok(play.orders.aim.get("k", "") == "counting_house", "E takes a War College in hand")
 	move(on(home))
 	await frame()
 	await click(on(home))
 	ok(hud.over.said == "Cannot build there" and not play.orders.aim.is_empty(), "on the hall it says why not, and stays in hand")
-	var at := room("cellar", home + Vector2(9, 2))
+	var ore: float = world.players[0].ore
+	var at := room("counting_house", home + Vector2(4, -8))
 	await click(on(at))
-	ok(play.orders.aim.is_empty() and first(row[0]).get("t", "") == "build", "a click on free ground orders it")
-	run(35)
-	await frame()
-	ok(mine("cellar").size() == 1 and world.has_built(0, "cellar"), "and it stands")
-	sel.put([row[0].id])
-	await frame()
-	await click(spot("basic"))
+	ok(mine("counting_house").size() == 1 and world.players[0].ore < ore, "a click on free ground and it rises")
+	ok(sel.ids.size() == 6, "and who was selected is selected again")
+	await key(KEY_B)
+	await key(KEY_E)
+	await key(KEY_ESCAPE)
+	ok(play.orders.aim.is_empty() and sel.ids.size() == 6, "Escape puts it away, and goes back as well")
+	await key(KEY_B)
 	await click(spot("archer_range"))
 	ok(play.orders.aim.get("k", "") == "archer_range", "the same with the mouse on the card")
-	await key(KEY_ESCAPE)
-	ok(play.orders.aim.is_empty(), "Escape puts it away")
-	await key(KEY_B)
-	shift_click_houses(home)
-	await frame()
-	ok(row[0].orders.filter(func(o: Dictionary) -> bool: return o.t == "build").size() == 2, "with Shift two are ordered one after the other")
-	run(2)
-	world.command(0, {"c": "order", "units": [row[0].id], "o": {"t": "stop"}})
+	for i in 2:
+		var p := room("archer_range", home + Vector2(-2 + i * 8, 9))
+		await click(on(p), "shift")
+	ok(mine("archer_range").size() == 3 and not play.orders.aim.is_empty(), "with Shift one after the other")
+	await shift(false)
+	ok(play.orders.aim.is_empty(), "until the key goes up")
+	run(26)
+	ok(world.has_built(0, "counting_house"), "it stands, and nobody had to help")
 
-	# training
-	var range_: RefCounted = world.spawn("archer_range", 0, room("archer_range", home + Vector2(10, -2)))
-	run(0.5)
+	# making units
 	await look(range_.pos)
 	await click(on(range_.pos))
 	ok(sel.ids == [range_.id], "the Archery Hall is selected")
 	await key(KEY_G)
-	ok(hud.over.said == "Needs Gun Locker" and range_.queue.is_empty(), "what is locked says what it needs")
+	ok(hud.over.said == "Needs Gun Locker" and range_.repeat.is_empty(), "what is locked says what it needs")
 	await right(on(range_.pos + Vector2(3, 4)))
 	ok(range_.rally.distance_to(range_.pos + Vector2(3, 4)) < 0.3, "a right click sets the rally point")
-	for i in 3:
-		await key(KEY_A)
+	await key(KEY_A)
+	run(0.5)
+	ok(range_.repeat == ["archer"] and range_.queue.size() == 2, "A once: Archers, two at a time")
+	run(19)
+	ok(mine("archer").size() == 8 and range_.queue.size() == 2, "two stand, and the next are begun by themselves")
+	ok(mine("archer")[7].pos.distance_to(range_.rally) < 3.0, "at the rally point")
 	await key(KEY_D)
-	ok(range_.queue.size() == 4, "A A A D fills the queue")
+	ok(range_.repeat == ["archer", "sapper"], "D: Sappers in turn with them")
+	await key(KEY_A)
+	ok(range_.repeat == ["sapper"], "A again: no more Archers")
+	await key(KEY_ESCAPE)
+	ok(range_.repeat.is_empty() and range_.queue.size() == 2, "Escape stops it, and what is begun goes on")
+	await key(KEY_D, "shift")
+	ok(range_.repeat.is_empty() and range_.queue.size() == 3, "with Shift only one")
+	await right(spot("sapper"))
+	ok(range_.queue.size() == 4, "or with a right click on it")
 	var oil: float = world.players[0].gas
 	await click(spot("q%d_3" % range_.id))
 	ok(range_.queue.size() == 3 and world.players[0].gas > oil, "a press on the queue takes one out, paid back")
 	await key(KEY_ESCAPE)
 	ok(range_.queue.size() == 2, "Escape takes out the last")
-	run(19)
-	ok(mine("archer").size() == 2 and mine("archer")[0].pos.distance_to(range_.rally) < 3.0, "two archers stand at the rally point")
-	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(-1, 6)))
+	await right(body(mine("archer")[7]))
+	ok(range_.rally_u == mine("archer")[7].id, "a right click on a unit: new ones join it")
+	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(6, 6)))
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
@@ -333,8 +334,6 @@ func as_marshal() -> void:
 	hall.energy = 100.0
 	await key(KEY_BACKSPACE)
 	await click(on(home))
-	await key(KEY_E)
-	ok(mine("mechanic").filter(func(u: RefCounted) -> bool: return u.tag == "loader").size() == 2, "E calls Loaders")
 	await key(KEY_C)
 	await click(hud.minimap.at(Vector2(66, 57)))
 	run(0.5)
@@ -363,28 +362,16 @@ func as_marshal() -> void:
 	ok(board.cam.target.distance_to(Vector2(80, 53)) < 1.5, "a press on the minimap looks there")
 
 
-func shift_click_houses(home: Vector2) -> void:
-	for i in 2:
-		var e := InputEventKey.new()
-		e.keycode = KEY_S
-		e.pressed = true
-		e.shift_pressed = true
-		if i == 0:
-			root.push_input(e, true)
-		var p := room("cellar", home + Vector2(9, -4 + i * 9))
-		move(on(p))
-		button(on(p), MOUSE_BUTTON_LEFT, true, "shift")
-		button(on(p), MOUSE_BUTTON_LEFT, false, "shift")
-	var up := InputEventKey.new()
-	up.keycode = KEY_SHIFT
-	root.push_input(up, true)
-
-
 # --- the marshal's army ---
 
 func as_marshal_army() -> void:
 	await start("marshal")
 	var home: Vector2 = sel.halls()[0].pos
+	for id: int in sel.army():
+		world.gone(world.unit(id))
+	for u: RefCounted in mine("archer_range") + mine("motor_pool"): # room to walk
+		world.kill(u, null)
+	run(0.1)
 	var at := home + Vector2(8, -2)
 	world.players[0].ups["stim"] = 1
 	var us := put("archer", 5, at) + put("sapper", 2, at + Vector2(0, 2)) + put("marksman", 2, at + Vector2(5, 2))
@@ -476,11 +463,6 @@ func as_marshal_army() -> void:
 
 	await key(KEY_E)
 	ok(not world.auto_of(ship).heal, "E switches its healing off")
-	var man: RefCounted = mine("mechanic")[0]
-	sel.put([man.id])
-	await frame()
-	await right(spot("repair"))
-	ok(world.auto_of(man).repair and play.orders.aim.is_empty(), "a right click on Repair: it repairs by itself")
 
 	# alarms
 	await look(home + Vector2(50, -40))
@@ -525,7 +507,8 @@ func as_marshal_army() -> void:
 func as_shepherd() -> void:
 	await start("shepherd")
 	var den: RefCounted = sel.halls()[0]
-	world.spawn("brood_pit", 0, den.pos + Vector2(8, 0))
+	for id: int in sel.army():
+		world.gone(world.unit(id))
 	run(0.5)
 	await look(den.pos)
 	await click(on(den.pos))
@@ -533,19 +516,17 @@ func as_shepherd() -> void:
 	ok(play.card.page == "larvae", "S: the larvae")
 	var n: int = den.larvae
 	await key(KEY_Z)
-	await key(KEY_D)
-	ok(den.queue.size() == 2 and den.larvae == n - 2, "Z and D: two larvae grow")
+	run(0.5)
+	ok(den.repeat == ["wolf"] and den.larvae < n and not den.queue.is_empty(), "Z: every larva a pair of wolves")
 	run(20)
-	ok(mine("wolf").size() == 2 and mine("ore_beetle").size() == 13, "a pair of Dire Wolves and a worker hatch")
+	ok(mine("wolf").size() >= 2, "they hatch")
 	await frame()
 	await key(KEY_F2)
 	ok(sel.kinds() == ["wolf"], "F2 leaves the Blowfly at home")
-	var man: RefCounted = mine("ore_beetle")[0]
-	sel.put([man.id])
 	await key(KEY_B)
 	await key(KEY_V)
-	await click(on(den.pos + Vector2(0, 5)))
-	ok(first(man).get("t", "") == "build" or hud.over.said != "", "a Bone Altar is placed on moss, or it says why not")
+	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))
+	ok(mine("bone_altar").size() == 1, "B, V and a click: a Bone Altar")
 
 
 # --- growing plants in a field ---
@@ -553,21 +534,21 @@ func as_shepherd() -> void:
 func as_gardener() -> void:
 	await start("gardener")
 	var home: Vector2 = sel.halls()[0].pos
-	var bud: RefCounted = world.spawn("glass_bud", 0, home + Vector2(9, 2))
-	world.spawn("bower", 0, home + Vector2(12.5, 0.5))
-	world.spawn("bower", 0, home + Vector2(12.5, 4.5))
+	for id: int in sel.army():
+		world.gone(world.unit(id))
+	var bud: RefCounted = world.spawn("glass_bud", 0, world.near_free(home + Vector2(17, 2)))
 	run(2.5)
 	await look(bud.pos)
 	await key(KEY_W)
 	ok(sel.ids.size() == 2 and sel.kind() == "bower", "W takes all Bowers")
-	await key(KEY_Z)
-	ok(play.orders.aim.get("t", "") == "warp", "Z takes a Thornblade in hand")
-	await click(on(bud.pos + Vector2(-2, -9)))
+	await key(KEY_Z, "shift")
+	ok(play.orders.aim.get("t", "") == "warp", "Shift and Z take a Thornblade in hand")
+	await click(on(bud.pos + Vector2(2, -9)), "shift")
 	ok(hud.over.said == "Must be in a field", "outside a field it says so")
-	await click(on(bud.pos + Vector2(-3, 1)), "shift")
-	await click(on(bud.pos + Vector2(-3, 3)), "shift")
+	await click(on(bud.pos + Vector2(3, 1)), "shift")
+	await click(on(bud.pos + Vector2(3, 3)), "shift")
 	ok(mine("thornblade").size() == 2, "with Shift two grow")
-	await click(on(bud.pos + Vector2(-3, 5)), "shift")
+	await click(on(bud.pos + Vector2(3, 5)), "shift")
 	ok(hud.over.said == "No Bower is ready", "the third has to wait")
 	await shift(false)
 	ok(play.orders.aim.is_empty(), "and the key lets go")

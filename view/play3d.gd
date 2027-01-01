@@ -8,6 +8,7 @@ const Orders := preload("res://view/orders3d.gd")
 const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
 const Hud := preload("res://view/hud.gd")
+const Signs := preload("res://view/signs.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
@@ -18,6 +19,7 @@ var orders: Orders
 var card: Card
 var marks: Marks
 var hud: Hud
+var signs: Signs
 var pointer: Pointer
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
@@ -42,7 +44,9 @@ func _ready() -> void:
 	marks = Marks.new(self)
 	hud = Hud.new(self)
 	pointer = Pointer.new(self)
+	signs = Signs.new(self)
 	add_child(marks)
+	add_child(signs)
 	add_child(hud)
 	add_child(orders)
 
@@ -57,14 +61,21 @@ func begin() -> void:
 	_pruned = -1
 	select.clear_all()
 	hud.begin()
+	signs.begin()
 	marks.begin()
-	var hall: RefCounted = select.halls()[0]
-	look(hall.pos)
-	select.put([hall.id])
+	# the squad is group 1 and the houses group 2; one begins with the houses in hand
+	select.put(select.army())
+	select.set_group(1, false, false)
+	select.put(select.makers())
+	select.set_group(2, false, false)
+	var squad: Vector2 = select.middle(select.army())
+	var home: Vector2 = select.halls()[0].pos
+	look(home if squad == Vector2.INF else home.lerp(squad, 0.55))
 
 
 func show_all(on: bool) -> void:
 	hud.visible = on
+	signs.visible = on
 	marks.visible = on
 	orders.set_process_unhandled_input(on)
 
@@ -139,6 +150,20 @@ func heard() -> void:
 			"power":
 				if e.owner == 1 and world.Defs.POWERS[e.k].aim:
 					ping(e.pos, Kit.OIL)
+			"cleared":
+				var name_: String = world.Defs.CAMPS.kinds[e.k].name
+				signs.pay(e.pos, e.ore, e.oil)
+				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Kit.icon("coin"), Kit.GOOD, e.pos)
+				note(e.pos)
+			"stirs":
+				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Kit.icon("fear"), Kit.WARN, e.pos)
+				ping(e.pos, Kit.WARN)
+				note(e.pos)
+			"lost_node":
+				hud.tell("A vent is lost", Kit.icon("building"), Kit.BAD, e.pos)
+				ping(e.pos, Kit.BAD)
+			"broke":
+				hud.tell("The call is broken off", Kit.icon("volley"), Kit.GOOD, e.pos)
 			"nuke":
 				ping(e.pos, Kit.BAD)
 	if world.tick % 5 == 0:
@@ -161,7 +186,7 @@ func _alarm() -> void:
 		if u.owner == 1:
 			hud.tell("Your ally is under attack", Kit.icon("shelter"), Kit.WARN, u.pos)
 		elif not select.in_sight(u):
-			var home: bool = u.structure or u.d.has("worker")
+			var home: bool = u.structure
 			hud.tell("Your base is under attack" if home else "Your forces are under attack", Kit.icon("building" if home else "attack"), Kit.BAD, u.pos)
 
 
@@ -182,4 +207,5 @@ func _process(delta: float) -> void:
 		pointer.update(u)
 	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < 4000)
 	marks.draw(delta)
+	signs.update()
 	hud.update(delta)

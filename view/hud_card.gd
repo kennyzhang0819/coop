@@ -93,8 +93,6 @@ static func tip(s: Dictionary) -> Dictionary:
 	if s.get("wait", 0) > 0:
 		costs.append(["time", str(s.wait).trim_suffix(".0")])
 	var more := PackedStringArray()
-	if s.get("gives", 0) > 0:
-		more.append("+%d supply" % s.gives)
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
+	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}

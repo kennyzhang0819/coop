@@ -6,6 +6,7 @@ const Units := preload("res://view/units3d.gd")
 const OWN := Color("78f06a")
 const ALLY := Color("ffd75e")
 const FOE := Color("ff5a3c")
+const TAME := Color("f2e3b0") # guards who mind nobody yet
 const GO := Color("7dfc6e")
 const HIT := Color("ff5238")
 const CELL_OK := Color(0.35, 1.0, 0.4, 0.34)
@@ -99,7 +100,7 @@ func draw(_delta: float) -> void:
 # --- rings ---
 
 static func colour(u: RefCounted) -> Color:
-	return OWN if u.owner == 0 else (FOE if u.owner == 2 else ALLY)
+	return OWN if u.owner == 0 else TAME if u.tame else (FOE if u.owner == 2 else ALLY)
 
 
 static func reach(u: RefCounted) -> float:
@@ -227,10 +228,16 @@ func _paths() -> void:
 	for u: RefCounted in sel.mine():
 		if u.structure:
 			if u.rally != Vector2.INF:
-				_line(u.pos, u.rally, 0.09, Color(GO, 0.6))
-				_flag(u.rally)
+				var mate: RefCounted = play.world.unit(u.rally_u)
+				if mate != null:
+					var f: Vector3 = sel.foot(mate)
+					_line(u.pos, Vector2(f.x, f.z), 0.09, Color(GO, 0.6))
+					_circle(Vector2(f.x, f.z), mate.r + 0.45, 0.1, Color(GO, 0.9))
+				else:
+					_line(u.pos, u.rally, 0.09, Color(GO, 0.6))
+					_flag(u.rally)
 			continue
-		var many: bool = u.orders.size() > 1 and not (u.orders.size() == 2 and u.orders[1].t in ["gather", "amove"] and u.orders[0].t == "cast")
+		var many: bool = u.orders.size() > 1 and not (u.orders.size() == 2 and u.orders[1].t in ["amove"] and u.orders[0].t == "cast")
 		if n >= 30 or not (many or play.orders.shift) or u.orders.is_empty():
 			continue
 		n += 1
@@ -246,16 +253,10 @@ func _paths() -> void:
 				ends[key] = true
 				_circle(to, 0.3, 0.1, Color(col, 0.9))
 			from = to
-	for u: RefCounted in play.world.units: # what is ordered to be built and does not stand yet
-		if u.owner == 0 and u.d.has("worker"):
-			for o: Dictionary in u.orders:
-				if o.t == "build" and play.world.unit(o.get("u", 0)) == null:
-					var r: Rect2i = play.world.plot(o.k, o.p)
-					_edge(Rect2(r), Color(GO, 0.7))
 
 
 func _goal(o: Dictionary) -> Vector2:
-	if o.has("u") and o.t != "build":
+	if o.has("u") and o.t != "mine":
 		var t: RefCounted = play.world.unit(o.u)
 		if t != null and play.select.shown(t):
 			return t.pos
@@ -330,11 +331,15 @@ func _fields() -> void:
 func _place(kind: String, mid: Vector2) -> void:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[kind]
-	var err: String = w.place_error(0, kind, mid)
-	if d.has("needs_power") or d.has("power"):
+	var err: String = w.place_error(0, kind, mid) if d.has("power") else w.build_error(0, kind, mid)
+	if d.race == "plants":
 		_fields()
 	if d.has("power"):
 		_circle(mid, d.power, 0.12, Color(Kit.SHIELD, 0.9))
+	if not d.get("hall", false) and not d.has("power"):
+		for b: RefCounted in w.units:
+			if b.owner == 0 and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node"):
+				_circle(b.pos, float(w.Defs.RULES.build_near if b.tag != "node" else w.Defs.RULES.build_near_node), 0.1, Color(GO, 0.45))
 	var plot: Rect2i = w.plot(kind, mid)
 	if d.race == "beasts" and not d.get("hall", false):
 		for y in range(plot.position.y - 9, plot.end.y + 9):
@@ -355,12 +360,10 @@ func _place(kind: String, mid: Vector2) -> void:
 ## Whether one cell alone is good ground for it.
 func _fits(d: Dictionary, x: int, y: int) -> bool:
 	var w: RefCounted = play.world
-	if d.has("gas"):
-		return true
 	if not w.inside_map(Vector2i(x, y)):
 		return false
 	var i: int = x + y * w.size.x
-	return w.blocked[i] == 0 and w.land[i] in [w.LOW, w.HIGH] and w.knows[i] != 0 and (d.race != "beasts" or d.get("hall", false) or w.moss_map[i] > 0)
+	return w.blocked[i] == 0 and w.land[i] in [w.LOW, w.HIGH] and w.knows[i] != 0
 
 
 func _cell(x: int, y: int, col: Color) -> void:

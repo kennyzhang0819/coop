@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/foundation_check.gd
-## The data hangs together, every map opens, workers earn, units train, fight and walk, and the same game comes out the same.
+## The data hangs together, every map opens, miners earn, units train, fight and walk, and the same game comes out the same.
 
 const World := preload("res://sim/world.gd")
 const Defs := preload("res://sim/defs.gd")
@@ -58,20 +58,17 @@ func _init() -> void:
 
 	var w := game("trains", ["marshal", "gardener"])
 	var hall: RefCounted = w.nearest_hall(Vector2.ZERO, 0)
-	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "", "a hall takes an order")
-	run(w, 13)
-	ok(w.units.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic").size() == 13, "a worker is trained")
+	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) != "", "nobody trains a miner")
 	w.players[0].ore = 1000.0
 	var at := Vector2.INF
 	for i in 400:
 		var p: Vector2 = (hall.pos + Vector2.from_angle(i * 2.4) * (4.0 + i * 0.03)).floor()
-		if w.place_error(0, "cellar", p) == "":
+		if w.build_error(0, "counting_house", p) == "":
 			at = p
 			break
-	var workers: Array = w.units.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic").map(func(u: RefCounted) -> int: return u.id)
-	ok(w.command(0, {"c": "build", "units": workers, "k": "cellar", "p": at}) == "", "a building is ordered")
+	ok(w.command(0, {"c": "build", "k": "counting_house", "p": at}) == "", "a building is ordered")
 	run(w, 35)
-	ok(w.has_built(0, "cellar"), "and stands")
+	ok(w.has_built(0, "counting_house"), "and stands")
 
 	w = game("trains", ["marshal", "gardener"])
 	var us: Array = []
