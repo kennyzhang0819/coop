@@ -227,7 +227,21 @@ def square(put, r, x, y, half, turn, gone):
         out_ = max(abs(a0 + a1), abs(b0 + b1)) / 2 / half
         if soft(u, v, 2.8, 96)[0] * 0.8 + r.random() * 0.2 < gone * step(0.45, 1.0, out_) - hold:
             return
-        put(np.array([(x + t[0] * a + s[0] * b, y + t[1] * a + s[1] * b) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]), tone, what)
+        p = np.array([(a0, b0), (a1, b0), (a1, b1), (a0, b1)])
+        mid = p.mean(0)
+        n = mid / max(1e-6, np.hypot(*mid))
+        if (p @ n).min() < 2.10 and np.hypot(*np.clip(0, p.min(0), p.max(0))) < 2.10:  # it gives way to the ring in the middle
+            side = p @ n - 2.10
+            if side.max() < 0.35:
+                return
+            q = []
+            for i in range(4):
+                j = (i + 1) % 4
+                q += [p[i]] if side[i] >= 0 else []
+                if side[i] * side[j] < 0:
+                    q.append(p[i] + (p[j] - p[i]) * side[i] / (side[i] - side[j]))
+            p = np.array(q)
+        put(np.stack([x + t[0] * p[:, 0] + s[0] * p[:, 1], y + t[1] * p[:, 0] + s[1] * p[:, 1]], 1), tone, what)
     for k in range(4):  # both borders, side by side round the square
         q = -half
         while q < half - 0.46:
@@ -301,6 +315,26 @@ def carving(what, u, v, size):
     return np.minimum(np.where(np.abs(u) < 0.24, np.abs(np.abs(v) - w), 9), np.where(np.abs(u) < 0.15, np.abs(v), 9))
 
 
+def outline(p, what, seed, x, y):
+    """Of a stone at places: these places as its edge wobbles, how far out of it they are, which way out is, its dice, its waves."""
+    r = np.random.default_rng(seed + 5000)
+    k = r.random(6) * 6.28
+    x = x + 0.016 * np.sin(y * 8 + k[0]) + 0.009 * np.sin(y * 21 + k[1])
+    y = y + 0.016 * np.sin(x * 8 + k[2]) + 0.009 * np.sin(x * 21 + k[3])
+    n, h = planes(p)
+    if what not in ("step", "wheel", "plate", "over", "iron", "tread", "board", "sett") and r.random() < 0.30:  # a corner is off
+        i = r.integers(0, len(p))
+        mid = p.mean(0)
+        o = (p[i] - mid) / np.hypot(*(p[i] - mid))
+        n, h = np.vstack([n, o]), np.append(h, (o * p[i]).sum() - r.uniform(0.10, 0.24))
+    e = x[..., None] * n[:, 0] + y[..., None] * n[:, 1] - h
+    top = e.max(-1, keepdims=True)
+    w = np.exp((e - top) * 22)
+    d = top[..., 0] + np.log(w.sum(-1)) / 22 + r.choice((0.012, 0.028, 0.036, 0.048))
+    w = w @ n / w.sum(-1, keepdims=True)
+    return x, y, d, (w[..., 0], w[..., 1]), r, k
+
+
 def lay(c, img, hard):
     """Draws the stones that touch this canvas; `hard` is 1 where there is one."""
     here = []
@@ -312,23 +346,8 @@ def lay(c, img, hard):
             here.append((s, slice(max(0, e), min(c.h, f)), slice(max(0, a), min(c.w, b))))
     made = []
     for (p, tone, what, seed), ys, xs in here:
-        r = np.random.default_rng(seed + 5000)
-        x, y = c.x[ys, xs], c.y[ys, xs]
-        k = r.random(6) * 6.28
-        x = x + 0.016 * np.sin(y * 8 + k[0]) + 0.009 * np.sin(y * 21 + k[1])
-        y = y + 0.016 * np.sin(x * 8 + k[2]) + 0.009 * np.sin(x * 21 + k[3])
-        n, h = planes(p)
-        if what not in ("step", "wheel", "plate", "over") and r.random() < 0.30:  # a corner is off
-            i = r.integers(0, len(p))
-            mid = p.mean(0)
-            o = (p[i] - mid) / np.hypot(*(p[i] - mid))
-            n, h = np.vstack([n, o]), np.append(h, (o * p[i]).sum() - r.uniform(0.10, 0.24))
-        e = x[..., None] * n[:, 0] + y[..., None] * n[:, 1] - h
-        top = e.max(-1, keepdims=True)
-        w = np.exp((e - top) * 22)
-        d = top[..., 0] + np.log(w.sum(-1)) / 22 + r.choice((0.012, 0.028, 0.036, 0.048))
-        w /= w.sum(-1, keepdims=True)
-        made.append((x, y, d, (w @ n) @ SUN, r))
+        x, y, d, (nx, ny), r, k = outline(p, what, seed, c.x[ys, xs], c.y[ys, xs])
+        made.append((x, y, d, nx * SUN[0] + ny * SUN[1], r))
         under = step(0.15, 0.0, d) * 0.80  # the gap: brown, with moss in it
         sub = img[ys, xs]
         sub += (mix(np.broadcast_to(BED, sub.shape), MOSS * 0.80, step(0.35, 0.7, np.sin(x * 3.1 + k[0]) * np.sin(y * 2.7 + k[1]) * 0.5 + 0.5)) - sub) * under[..., None]
@@ -434,6 +453,7 @@ def grow(c, img, hard, f):
     petals = [col("#cfcbb8"), col("#a9a3cf"), col("#cdb878")]
     import ground as G
     n_edge = n_open = 0
+    c.tufts = []  # for tufts.bin (bodies.py)
     for y, x, luck, form, size, own, hand in sorted(todo):
         i, j = int((y - c.y0) * c.ppm), int((x - c.x0) * c.ppm)
         if not (0 <= i < c.h and 0 <= j < c.w) or f["near"][i, j] < 0.9 or f["rock"][i, j] > 0.3 or f["trod"][i, j] > 0.4:
@@ -461,6 +481,8 @@ def grow(c, img, hard, f):
         much = (0.55, 0.75, 0.95, 1.0)[z] * (1.0 if edge else 0.75)
         if mass:
             much = 0.60
+        if not mass:
+            c.tufts.append((x, y, SIZES[z], int(form * 6) * 3 + int(hand * 3), own > 0.5, *np.clip(here * f["light"][i, j], 0, 1), much))
         m = on.shape[0] // 2
         y0, y1, x0, x1 = max(0, i - m), min(c.h, i + m + 1), max(0, j - m), min(c.w, j + m + 1)
         cut = (slice(y0 - i + m, y1 - i + m), slice(x0 - j + m, x1 - j + m))
@@ -471,7 +493,9 @@ def grow(c, img, hard, f):
         if edge and own < 0.05 and k > 0.60:
             r = c.r = np.random.default_rng((int(x * 50) + 9000, int(y * 50) + 9000))
             for _ in range(r.integers(5, 11)):
-                G.flower(c, img, x + r.normal(0, 0.45), y + r.normal(0, 0.30), r.uniform(0.07, 0.12), petals[int((x + y) // 9) % 3])
+                u, v, big, petal = x + r.normal(0, 0.45), y + r.normal(0, 0.30), r.uniform(0.07, 0.12), petals[int((x + y) // 9) % 3]
+                G.flower(c, img, u, v, big, petal)
+                c.tufts.append((u, v, big, 18 + int(r.integers(0, 6)), 0, *np.clip(petal * f["light"][i, j], 0, 1), 0.0))
     print("tufts at edges", n_edge, "in the open", n_open, flush=True)
 
 

@@ -31,6 +31,14 @@ const ALL := {
 }
 
 
+## A map's look. The maps of 240x240 (`moor_wide`) look as the old ones do in the simple art until they are painted.
+static func of(name: String) -> Dictionary:
+	var l: Dictionary = ALL[name.trim_suffix("_wide")].duplicate()
+	if name.ends_with("_wide"):
+		l["title"] = "Large " + name.trim_suffix("_wide")
+	return l
+
+
 ## The boxes of a map where rock falls away: its look's, and what its scenery calls chasm or water.
 static func sunk(look: Dictionary, map: Dictionary) -> Array:
 	var out: Array = look.get("sunk", []).duplicate()
