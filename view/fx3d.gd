@@ -1070,7 +1070,7 @@ func _on_morph(e: Dictionary) -> void:
 		return
 	var g := land_at(e.pos)
 	match race_of(u):
-		"beasts":
+		"beasts" when u.d.pre == "" and not world.Defs.UNITS.has(u.kind + "_set"): # into another beast, not in or out of the ground
 			burst(g + Vector3(0, 0.4, 0), 0.6 + u.r * 0.6, "bile")
 		"plants":
 			puff(Looks.HOOP, body_of(u), Vector3.ZERO, u.r * 0.5, u.r * 1.9, 0.4, Looks.tone("cyan"))

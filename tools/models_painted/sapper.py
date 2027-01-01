@@ -112,6 +112,7 @@ def sapper(textures=True):
     swell(m, {"head": 1.16, "hand.L": 1.16, "hand.R": 1.16, "foot.L": 1.14, "foot.R": 1.14, "pad.L": 1.10, "pad.R": 1.10, "gun": 1.08, "drum": (1.08, "gun"), "tip": (1.08, "gun")})
     trailing(m, lambda n, loop: [([("skirt", end(m, "skirt", -0.05, 0, -0.18)), ("skirt2", end(m, "skirt2", -0.06, 0, -0.2))],
                                   dict(stiff=62, damp=7, weight=6, wind=(-7, 0, 0) if n == "walk" else (0, 0, 0), limit=50, floor=0.02))])
+    m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m
 

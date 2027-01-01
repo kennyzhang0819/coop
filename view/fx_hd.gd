@@ -57,7 +57,7 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
@@ -520,6 +520,19 @@ func loose_gatling(o: Dictionary, a: Vector3, way: Vector3) -> void:
 		bit(splints, a - way * 0.4, Vector3(-way.z, 1.6, way.x) * _rng.randf_range(1.2, 2.0), 0.06, floor_y, 1.6, Color(0.82, 0.62, 0.28), 0.9, 0.2, i * 0.07)
 
 
+## First the one in his right hand, then the other: a flash and a round puff of powder from each.
+func loose_pistols(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	for i in 2:
+		later(0.16 * i, func() -> void:
+			var u: RefCounted = o.s.u
+			var at := a
+			if u != null:
+				var tip: Vector3 = units.tip_of(u.id, i == 1)
+				at = tip if tip != Vector3.INF else a
+			_gun(at, way, 0.42)
+			film(PUFF, at + way * 0.15, 0.12, 0.34, 0.55, Color(0.82, 0.80, 0.78, 0.5), DUST, 0.03, way * 1.1 + Vector3(0, 0.5, 0), FACE, luck() * TAU, 2.4))
+
+
 func loose_quills(_o: Dictionary, a: Vector3, way: Vector3) -> void:
 	film(PUFF, a, 0.15, 0.4, 0.4, earth(a, 0.5), DUST, 0.0, way * 1.2, FACE, luck() * TAU)
 	throw_(splints, a, 2, way * 0.6, 2.0, 0.05, Color(0.85, 0.76, 0.58), 0.0, 0.0, 1.5)
@@ -732,6 +745,15 @@ func _on_cast(e: Dictionary) -> void:
 	super(e)
 
 
+## The beam of who aims leaves from his weapon, not from his belly.
+func _over(p: Vector2) -> Vector3:
+	for team in 2:
+		for u: RefCounted in world.near(p, 0.05, team):
+			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+	return super(p)
+
+
 func _on_land(e: Dictionary) -> void:
 	for o: Dictionary in _shots:
 		if o.s.p == e.pos:
@@ -843,6 +865,10 @@ func _on_fire(e: Dictionary) -> void:
 	if units.by_id.has(e.u):
 		units.by_id[e.u]["blow"] = e.w
 	var u: RefCounted = world.unit(e.u)
+	if u == null and e.kind != "bloater" and sees(e.pos): # who blows himself up is gone by now; the Bloater has _light_out
+		var last := Looks.read(e.w.fx)
+		if last.how == "x":
+			boom(land_at(e.pos, 0.35), last.boom, last.tone)
 	if u == null or not (sees(e.pos) or sees(e.to)):
 		return
 	var t: RefCounted = world.unit(e.t)
@@ -1047,6 +1073,25 @@ func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := fa
 		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
 
 
+## The light a Bloater had swallowed gets out: a white heart, rings that run as far as it hurts, and what he was made of.
+func _light_out(g: Vector3, reach: float) -> void:
+	var at := g + Vector3(0, 0.8, 0)
+	var violet := Color(0.66, 0.30, 1.0)
+	puff(Looks.GLOW, at, Vector3.ZERO, 1.5, 2.6, 0.20, Color(0.96, 0.86, 1.0, 0.95))
+	light(at, Color(0.74, 0.42, 1.0), 9.0, reach * 2.6, 0.5)
+	film(RING, g + Vector3(0, 0.14, 0), reach * 0.45, reach, 0.34, Color(violet, 0.95), P_ROT, 0.0, Vector3.ZERO, FLAT, luck() * TAU)
+	for i in 2:
+		film(WISP, at, 1.2, reach * 0.85, 0.55 + 0.15 * i, violet, P_ROT, 0.04 * i, Vector3(0, 0.7, 0), FACE, luck() * TAU)
+	for i in 7: # and it is thrown about him, as far as it reaches
+		var a := TAU * (i + 0.5 * luck()) / 7.0
+		var out := Vector3(cos(a), 0, sin(a))
+		film(GUSH, g + out * reach * 0.38 + Vector3(0, 0.3, 0), 0.35, 0.85, 0.5, Color(ICHOR, 0.95), LIQUID, 0.02 + 0.05 * luck(), out * 3.0 + Vector3(0, 0.8, 0))
+		scar(GOO, land_at(Vector2(g.x, g.z) + Vector2(out.x, out.z) * reach * _rng.randf_range(0.5, 0.85)), _rng.randf_range(0.25, 0.5), 9.0, luck() * TAU, ICHOR * 0.8, 1.0, 1.0, 0.22)
+	sparks(at, Vector3.UP * 0.5, 16, 8.0, Color(0.86, 0.62, 1.0))
+	thump(g, 1.9)
+	jolt(g, 0.14)
+
+
 ## The ground breaks open where somebody climbs out of it (clip `rise`).
 func _show_risen() -> void:
 	for r: Array in units.risen:
@@ -1172,6 +1217,8 @@ func _on_die(e: Dictionary) -> void:
 	if units.how.size() > 200:
 		units.how.clear()
 	units.how[e.id] = how
+	if e.kind == "bloater":
+		_light_out(g, 3.0)
 	if how == "blast":
 		_hurl(e, way, stuff_of(d))
 	if how in ["burn", "blast"]:

@@ -10,6 +10,7 @@ const Turn := preload("res://view/turn3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
+const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.35 # how high their heads lie
 const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
@@ -79,6 +80,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var p: Vector2 = u.was.lerp(u.pos, part)
 		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
+		if u.d.has("cliff"):
+			_leap(o, y, delta)
 		o.fresh = false
 		var node: Node3D = o.n
 		node.position = Vector3(p.x, o.y + height_of(o, u, world.tick + part - 1.0) + (RAILS if u.d.has("rail") else 0.0), p.y)
@@ -112,7 +115,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
-					end = pre + "death"
+					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.fine:
@@ -127,6 +130,23 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_sink(o)
 			else:
 				_drop(id)
+
+
+## Who walks over cliffs does it in one bound: as the ground steps up or down under him he flies from one height to the other, in his
+## clip `leap` if he has one.
+func _leap(o: Dictionary, y: float, delta: float) -> void:
+	var was: float = o.get("sole", y)
+	o["sole"] = y
+	if absf(y - was) > 0.5 or o.has("leap") and absf(y - float(o.leap.to)) > 0.5:
+		o["leap"] = {"from": o.get("high", was), "to": y, "k": 0.0}
+	if o.has("leap"):
+		o.leap.k += delta / 0.46
+		if o.leap.k >= 1.0:
+			o.erase("leap")
+		else:
+			var k: float = o.leap.k
+			o.y = lerpf(o.leap.from, o.leap.to, smoothstep(0.0, 1.0, k)) + 3.2 * k * (1.0 - k)
+	o["high"] = o.y
 
 
 ## Colour and light go out of it from one second of its death to another.
@@ -306,6 +326,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
+	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
+		clip = "close"
+	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
+		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	var mood := ""
@@ -319,17 +343,18 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					if name == o.play.current_animation: # the same blow again; into another clip it blends
+					var fresh: bool = name == o.play.current_animation or o.play.current_animation == ""
+					if fresh: # the same blow again, or the first clip of all: with nothing to blend from it would come out of the rest pose
 						o.play.stop(true)
-					o.play.play(name, slow)
+					o.play.play(name, 0.0 if fresh else slow)
 					o["mood"] = mood
-					if loop: # or a crowd would march in step
+					if loop and not (fresh and str(casts.get(u.id, "")).begins_with("to_")): # or a crowd would march in step; who just changed goes on where his change ended
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
-			if clip == "walk" and facts.has(step): # so that feet do not slide
+			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
 				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
-			elif clip == "charge":
-				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+			elif clip in ["charge", "close"]:
+				pace = o.speed / float(facts.clips[clip].stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
@@ -359,6 +384,11 @@ func ring(id: int) -> void:
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if o.has("leap") and p.has_animation("leap"):
+		if p.current_animation != "leap":
+			p.speed_scale = 1.0
+			p.play("leap", 0.06)
+		return true
 	if o.has("rises"): # out of the ground, unless there is something to do
 		if o.rises and not u.moving and tick - u.fire_tick >= 12:
 			o["rises"] = false
@@ -437,9 +467,11 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
 			o.layer.start(p.get_animation(clip), facts.upper)
 		if not busy:
-			p.stop(true)
+			var again := p.current_animation == clip
+			if again:
+				p.stop(true)
 			p.speed_scale = 1.0
-			p.play(clip, 0.1)
+			p.play(clip, 0.0 if again else 0.1)
 	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()
@@ -460,9 +492,11 @@ func _growing(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	if not u.buff("egg") or not o.play.has_animation("grow"):
 		return false
 	if o.play.current_animation != "grow":
+		var long: float = o.play.get_animation("grow").length
+		var left := maxf(0.05, (u.buffs.egg.until - tick) / 20.0)
 		o.play.speed_scale = 1.0
-		o.play.play("grow", 0.0)
-		o.play.seek(maxf(0.0, o.play.get_animation("grow").length - (u.buffs.egg.until - tick) / 20.0))
+		o.play.play("grow", 0.0, minf(1.0, long / left)) # who takes longer grows slower
+		o.play.seek(maxf(0.0, long - left))
 	return true
 
 

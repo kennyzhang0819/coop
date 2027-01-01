@@ -99,6 +99,7 @@ var bomb := false
 var keeps := false # goes on shooting further than it begins
 var picky := false # its weapon does not reach whom is near
 var railed := false
+var holds := false # told to, and does
 var heavy := false # does not give way
 var helps := false # heals or charges others, or locks on by itself
 var each_tick := false # a building, or helps

@@ -1,0 +1,49 @@
+{
+ "faction": "blight",
+ "height": 1.77,
+ "wide": 1.59,
+ "tris": 6636,
+ "parts": 31,
+ "bones": 21,
+ "stride": 0.95,
+ "look": {
+  "chest": 0.2,
+  "head": 0.4
+ },
+ "clips": {
+  "idle": {
+   "seconds": 4.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.4,
+   "loop": true
+  },
+  "close": {
+   "seconds": 0.4,
+   "loop": true,
+   "stride": 0.95
+  },
+  "attack": {
+   "seconds": 0.5,
+   "loop": false,
+   "hit": 0.12
+  },
+  "rise": {
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.8,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.8,
+   "loop": false
+  }
+ }
+}

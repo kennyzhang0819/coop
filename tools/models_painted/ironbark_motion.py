@@ -5,6 +5,7 @@ import math
 from mathutils import Matrix, Vector
 
 from model import ease, hang, settle, tear, wave
+from plants_moves import reach
 
 FEET = [(n, s, sx, q) for n, sx in (("F", 1), ("B", -1)) for s, q in (("L", 1), ("R", -1))]
 ALL = [f"{n}.{s}" for n, s, _, _ in FEET]
@@ -33,7 +34,7 @@ def clips(m):
         for n, s, sx, q in FEET:
             k = f"{n}.{s}"
             x, y, z, pitch = (at or {}).get(k, (0, 0, 0, 0))
-            p.reach(f"leg{k}", f"shin{k}", f"foot{k}", rest[f"foot{k}"] + Vector((x, y, z)), (sx * 0.8, q * 0.7, 0.9))
+            reach(p, f"leg{k}", f"shin{k}", f"foot{k}", rest[f"foot{k}"] + Vector((x, y, z)), (sx * 0.8, q * 0.7, 0.9))
             p.to(f"foot{k}", turn(y=pitch))
 
     def bud(p, open_, each=0.0, t=0.0):
