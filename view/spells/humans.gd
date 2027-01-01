@@ -376,43 +376,6 @@ static func zone_reveal(s: S, z: Dictionary) -> void:
 		s.lay(S.LIGHT, S.DEW, g, z.r * 0.6, z.r * 0.7, 0.6)
 
 
-## The Standard comes down and bites into the ground.
-static func cast_p_standard(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	var r: float = s.fx.world.Defs.POWERS.p_standard.r
-	s.stroke(S.SUN, g + Vector3(0, 16, 0), g, 0.02, 0.28, 0.28, 0.0, 0, 0.1, 0.8)
-	s.film(S.RING, S.DUST, g + Vector3(0, 0.1, 0), 0.6, 2.4, 0.7, 0.1, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
-	s.lay(S.WAVE, S.SUN, g, 0.5, r, 0.6, 9.0, 0.1)
-
-
-## Its pole and its cloth, in the owner's colour, for as long as it stands. Gold crosses rise where it mends.
-static func area_standard(s: S, z: Dictionary, at: Vector3, r: float, _gone: float, left: float, lasts: float, delta: float) -> void:
-	var up := clampf((lasts - left) * 6.0 - 0.4, 0.0, 1.0) * clampf(left * 2.0, 0.0, 1.0)
-	if up <= 0.0:
-		return
-	var own: Color = s.fx.zones.side(z.owner)
-	var tall := 4.2 * up
-	var x: Vector3 = s.fx.cam.basis.x
-	s.stroke_now(S.EARTH, at, at + Vector3(0, tall, 0), 0.11, 0.09, 0, 0.0)
-	s.stroke_now(S.SUN, at + Vector3(0, tall, 0), at + Vector3(0, tall + 0.4, 0), 0.16, 0.02, 0, 0.6)
-	for row in 5: # the cloth, in strokes side by side that roll with the wind
-		var high := tall - 0.25 - row * 0.3 * up
-		var was := at + Vector3(0, high, 0)
-		for i in range(1, 7):
-			var k := i / 6.0
-			var p := at + x * 2.3 * k * up + Vector3(0, high - 0.22 * k * k + sin(s.fx.now * 5.0 - k * 5.0) * 0.17 * k, 0)
-			s.stroke_now(S.DUST, was, p, 0.19, 0.19, 3, 0.0, own if row != 2 else Color("ffd24a"), 0.2 + 0.1 * row)
-			was = p
-	if s.fx.luck() < delta * 7.0:
-		s.fx.puff(s.fx.Looks.CROSS, at + s.fx.spread(r * 0.85, 0.3), Vector3(0, 1.2, 0), 0.15, 0.11, 0.9, Color(1.0, 0.85, 0.35), 0, 1)
-
-
-static func cast_p_barrage(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	var r: float = s.fx.world.Defs.POWERS.p_barrage.r
-	s.lay(S.COG, S.SUN, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
-
-
 ## They come in from behind the Marshal on tails of steam.
 static func cast_p_gunships(s: S, _u: Variant, e: Dictionary) -> void:
 	_arrive(s, e, 5, 0.9, 0.30)
@@ -438,6 +401,10 @@ static func _arrive(s: S, e: Dictionary, n: int, apart: float, wide: float) -> v
 
 ## A shell of the guns behind the field.
 static func strike_fire(s: S, e: Dictionary) -> void:
+	if s.fx.leaders.is_tar(e.pos):
+		s.fx.leaders.tarred(e.pos, e.r)
+		s.fx.spells.say("tar", [s, e])
+		return
 	var g: Vector3 = s.fx.land_at(e.pos)
 	s.lay(S.BURNT, S.EARTH, g, 0.2, 0.7, 0.16, 9.0, 0.0, 0.0, Color(0.25, 0.25, 0.35, 0.6))
 	s.stroke(S.FIRE, g + Vector3(-3.5, 15, -2.5), g, 0.03, 0.22, 0.20, 0.0, 0, 0.13, 0.8)

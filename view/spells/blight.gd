@@ -76,3 +76,50 @@ static func broke_call_pack(s: S, u: RefCounted, _c: Dictionary) -> void:
 	s.film(S.PUFF, S.SMOKE, p, 0.5, 0.9, 0.6, 0.0, Vector3(0, 0.8, 0))
 	for i in 5:
 		s.fx.puff(s.fx.Looks.SPLINTER, p, s.fx.spread(3.0, 3.0), 0.16, 0.08, 0.6, Color(0.66, 0.95, 0.46), 9.0, 0.8, 6.0)
+
+
+# --- those with a name (sim/missions/bosses.gd), and the temple's bell ---
+
+static func area_doom(s: S, z: Dictionary, at: Vector3, r: float, gone: float, left: float, lasts: float, delta: float) -> void:
+	area_slam(s, z, at, r, gone, left, lasts, delta)
+
+
+## Where he struck the land is broken; rot only splashes.
+static func over_doom(s: S, z: Dictionary) -> void:
+	var g: Vector3 = s.fx.land_at(z.pos)
+	var r: float = z.r
+	var wet: bool = z.ab.get("tone", "") == "leaf"
+	s.lay(S.WAVE, S.LEAF if wet else S.BONE, g, r * 0.3, r * 1.02, 0.32, 7.0)
+	if wet:
+		s.film(S.SPLASH, S.MIRE, g + Vector3(0, 0.4, 0), r * 0.9, r * 1.3, 0.6)
+		s.lay(S.WET, S.MIRE, g, r * 0.7, r * 0.95, 3.0, 7.0)
+		return
+	s.film(S.STAR, S.BONE, g + Vector3(0, 0.3, 0), r * 0.7, r * 0.9, 0.18)
+	s.lay(S.CRACKS, S.FIRE, g, r, r, 3.5, 11.0)
+	s.spikes("rock", S.EARTH, g, r * 0.78, 10, 1.2, 1.4, 0.0, 0.55, 0.85)
+	s.film(S.RING, S.DUST, g + Vector3(0, 0.1, 0), r * 0.8, r * 1.22, 0.8, 0.02, Vector3.ZERO, S.FLAT, s.fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
+	s.fx.throw_(s.fx.chips, g, int(4 + r * 3), Vector3.UP, 5.0, 0.12, s.fx.earth(g) * 0.75)
+	s.fx.jolt(g, 0.06 * r)
+
+
+## The sound goes over the land three times, as the bell is struck three times, each fainter.
+static func _toll(s: S, u: RefCounted, paint: int, r: float) -> void:
+	var g: Vector3 = s.fx.land_at(u.pos)
+	s.fx.units.ring(u.id)
+	for i in 3:
+		s.lay(S.WAVE, paint, g, 2.0, r, 1.1, 11.0, 0.5 * i, 0.0, Color(1, 1, 1, 1.0 - 0.28 * i))
+	s.lay(S.RAYS, paint, g, 3.0, r * 0.7, 0.9, 20.0, 0.05, 0.0, Color(1, 1, 1, 0.5))
+
+
+static func cast_toll_stone(s: S, u: RefCounted, _e: Dictionary) -> void:
+	var r: float = s.fx.world.Defs.ABILITIES.toll_stone.r
+	_toll(s, u, S.BONE, r)
+	s.fx.jolt(s.fx.land_at(u.pos), 0.2)
+
+
+static func cast_toll_mend(s: S, u: RefCounted, _e: Dictionary) -> void:
+	_toll(s, u, S.SUN, s.fx.world.Defs.ABILITIES.toll_mend.r)
+
+
+static func cast_toll_call(s: S, u: RefCounted, _e: Dictionary) -> void:
+	_toll(s, u, S.DEW, 24.0)

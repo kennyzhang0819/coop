@@ -12,10 +12,10 @@ Each is a character with a way to play of its own, as in StarCraft II's co-op: s
 
 Forty years on the border, and he still walks every post himself before he sleeps. He chooses the ground, plants the Standard, and lets the enemy come to it.
 
-**The Standard**: While it stands, new troops land beside it. Within 8 cells allies heal 3% a second, machines too, and attack 20% faster.
+**The Standard**: While it stands, new troops land beside it. Within range 8 allies heal 3% a second, machines too, and attack 20% faster.
 
-- New troops land at the Standard, or by pod at the rally point
-- Soldiers and machines earn up to three stripes by their kills: each +10% damage and health, and heals 30%
+- New troops drop in at the Standard or the rally point
+- Up to 3 stripes by kills: each +10% damage and health
 - Archery Halls train two at a time
 
 **Strong**: Holds any ground he chooses; the best guns at range. **Weak**: Slow on the move, and weak where the Standard is not. **Units that shine**: Archer, Howitzer, Ambulance, Thunderer.
@@ -34,7 +34,7 @@ Forty years on the border, and he still walks every post himself before he sleep
 | Field Dressings `m_kit` | 1 | Archers, Sappers and Raiders heal by themselves: 2.8 health a second, once nobody has hit them for 7 s. |
 | Old Hands `m_stripe` | 1 | New Archers, Sappers and Marksmen come with one stripe already: +10% damage and health. |
 | Planted Deep `m_planted` | 1 | The Standard has no end: it stands until you plant it elsewhere, which you can every 30 s. |
-| Nobody Left Behind `m_nobody` | 2 | Archers, Sappers and Marksmen who fall within 8 cells of the Standard drop back in after 12 s, with their stripes. Each of them once. |
+| Nobody Left Behind `m_nobody` | 2 | Archers, Sappers and Marksmen who fall near the Standard drop back in after 12 s, with their stripes. Each of them once. |
 
 **The Works.** Machines: more of them, sooner, mended in the field.
 
@@ -49,7 +49,7 @@ Forty years on the border, and he still walks every post himself before he sleep
 
 | Node | Points | |
 | --- | --- | --- |
-| Hot Landing `m_hot` | 1 | New troops that drop from the sky deal 25 damage to all foes within 2 cells. |
+| Hot Landing `m_hot` | 1 | New troops that drop from the sky deal 25 damage to all foes within range 2. |
 | Doctors Aboard `m_wings` | 1 | Gunship Strike also brings two Ambulances, which heal your soldiers for 25 s. |
 | Tar Rain `m_tar` | 1 | Shelling drops 30 shells instead of 20, and whom they hit is half as fast for 3 s. |
 | The Daybreak Stays `m_flag` | 2 | The Daybreak stays 120 s instead of 60 s, and can jump anywhere on the map. |
@@ -58,9 +58,9 @@ Forty years on the border, and he still walks every post himself before he sleep
 
 Nobody tamed the beasts; the Shepherd only asked, and went hungry with them one winter. The Alpha goes first, the pack follows, and there are always more of them.
 
-**Pack Alpha**: A hero, there after 45 s. Beasts within 8 cells of him move and attack 15% faster. Every kill of yours makes him grow, up to level 10.
+**Pack Alpha**: A hero, there after 45 s. Beasts within range 8 of him move and attack 15% faster. Every kill of yours makes him grow, up to level 10.
 
-- Beasts within 8 cells of Pack Alpha move and attack 15% faster
+- Beasts near Pack Alpha move and attack 15% faster
 - Pack Alpha comes back 45 s after he falls
 - Dens keep six larvae instead of three
 
@@ -79,7 +79,7 @@ Nobody tamed the beasts; the Shepherd only asked, and went hungry with them one 
 | --- | --- | --- |
 | Spring in His Legs `s_spring` | 1 | If Pack Alpha kills somebody with Leap, he can leap again at once. |
 | Answered Roar `s_howl` | 1 | Pack Alpha's Roar, which makes foes flee, also calls four Dire Wolves for 20 s. |
-| Feast `s_feast` | 1 | Pack Alpha heals 15 health for each foe that falls within 8 cells of him. |
+| Feast `s_feast` | 1 | Pack Alpha heals 15 health for each foe that falls within range 8 of him. |
 | The Mate `s_mate` | 2 | A second Pack Alpha hunts beside the first. They share one level, and each comes back 45 s after it falls. |
 
 **The Pack.** Small beasts, and more of them than anybody can count.
@@ -107,8 +107,8 @@ The last of the sun's gardeners planted a forest to hide a village in, and then 
 **Fields**: Seed a Field works anywhere you see. Units grow in any field, and your shields come back in it, 5 a second, even in a fight.
 
 - Units grow beside any hall or Bower, and in any field
-- In your fields your units' shields come back, 5 a second, even under fire
-- Who would die gets a 100 shield for 5 s, once a minute
+- Shields come back in your fields, even in a fight
+- Who would die gets a 100 shield, once a minute
 
 **Strong**: Few, strong units that appear anywhere and rarely fall. **Weak**: Each one is dear, and far from a field they wear down. **Units that shine**: Thornblade, Bramble Strider, Ironbark, Sporecaller.
 
@@ -133,9 +133,9 @@ The last of the sun's gardeners planted a forest to hide a village in, and then 
 | Node | Points | |
 | --- | --- | --- |
 | Born Running `g_charge` | 1 | Thornblades run at foes and are faster, without the research Charge. |
-| Morning Step `g_blink` | 1 | Bramble Striders can jump 8 cells without the research Blink, and each jump gives back 40 shield. |
-| Under the Branches `g_shelter` | 1 | When an Ironbark is hit and its barrier comes up, your units within 4 cells get a 50 shield for 5 s. |
-| The Oath `g_oath` | 2 | The shield that saves a dying unit is ready again after 30 s instead of 60 s, and whom it saves deals 60 damage to all foes within 3 cells. |
+| Morning Step `g_blink` | 1 | Bramble Striders can jump without the research Blink, and each jump gives back 40 shield. |
+| Under the Branches `g_shelter` | 1 | When an Ironbark is hit and its barrier comes up, your units within range 4 get a 50 shield for 5 s. |
+| The Oath `g_oath` | 2 | The shield that saves a dying unit is ready again after 30 s instead of 60 s, and whom it saves deals 60 damage to all foes within range 3. |
 
 **The Sun.** Storms, dew and the First Beam.
 
@@ -168,17 +168,17 @@ The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything 
 
 ## Measured
 
-Night Freight by the scripted player, who only attacks on the way and calls each power as it is ready (1 January 2027; with the Standard at 2% and 15%, before it was made stronger):
+Night Freight as it is now (the large foundry, from one hall and twelve workers), by the scripted player: he attacks on the way, leaves a third of the army at home, calls each power as it is ready. 1 January 2027, seeds 1 to 3, games won of three:
 
-| Seed 1 | Normal | Hard | Hard, all nodes | Cruel | Cruel, all nodes |
-| --- | --- | --- | --- | --- | --- |
-| Marshal | won | lost | won | won | lost |
-| Shepherd | won | won | won | lost | won |
-| Gardener | won | won | won | lost | won |
+| | Normal | Hard | Hard, all nodes |
+| --- | --- | --- | --- |
+| Marshal | 3 | 2 | 3 |
+| Shepherd | 3 | 3 | 2 |
+| Gardener | 3 | 1 | 3 |
 
-Seeds 2 and 3 on Hard: the Marshal and the Shepherd won both, the Gardener one.
+So Normal stands without nodes. Three games are few, and say about Hard only where to look: the Gardener has the smallest losses and is late at the trains; the Shepherd with all nodes fills his 200 with wolves that come for nothing (They Stay, Endless Tide), where dear units would do more.
 
-The Marshal on Hard, seeds 1 to 10:
+The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 
 | | Won | Units lost a game | Foes killed |
 | --- | --- | --- | --- |
@@ -186,11 +186,11 @@ The Marshal on Hard, seeds 1 to 10:
 | with the Standard at 2% and 15% | 8 | 195 | 424 |
 | as it is now: 3%, 20%, stripes sooner | 9 | 187 | 431 |
 
-That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge. He falls on Hard when his hall does, while the army is at a train.
+That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
 
 ## Decided on the way
 
-- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals.
+- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals 30% at once.
 - Field Repairs went into the Standard; houses of the Marshal no longer mend twice as fast; the Gardener's twice the energy became a node (Storm Season): each was a rule nobody would have missed.
 - Stripes are for who was built, not for who is called from the top bar.
 - There is one Standard at a time; a new one takes the old one's place.

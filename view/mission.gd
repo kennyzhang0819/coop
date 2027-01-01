@@ -3,6 +3,7 @@ extends RefCounted
 ## on the minimap and at the edge of the screen, and the numbers of the last page. In the sandbox there is nothing.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Daylight := preload("res://view/daylight.gd")
 const Defs := preload("res://sim/defs.gd")
 const Profile := preload("res://view/profile.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
@@ -99,6 +100,14 @@ func heard(e: Dictionary) -> void:
 	if e.pos != Vector2.ZERO:
 		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
+
+
+## Night comes over the land as the mission says.
+func daylight() -> void:
+	if play.world.mission != null:
+		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
+	elif Daylight.night > 0.0:
+		Daylight.show(play.get_tree(), 0.0)
 
 
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.
