@@ -317,19 +317,19 @@ func _shift(u: Unit, to: Vector2) -> void:
 		u.path_to = Vector2.INF
 
 
-## Who was caught under a new house slips out on the nearest side.
+## Who was caught under a new house, or shut in by it, slips out on the nearest side.
 func _free_caught() -> void:
 	for i in range(_caught.size() - 1, -1, -1):
 		var u := _caught[i]
-		if u.hp <= 0.0 or u.inside != 0 or u.flies or free_at(u.pos):
+		var to := _way_out(u)
+		if u.hp <= 0.0 or u.inside != 0 or u.flies or free_at(u.pos) and to == u.pos:
 			_caught.remove_at(i)
 			if u.hp > 0.0 and u.inside == 0 and not u.flies:
 				u.pos = _out(u.pos, u.keep)
 				u.home = u.pos
 				u.path_to = Vector2.INF
 			continue
-		var k := u.girth
-		u.pos = u.pos.move_toward(_spot(k, _nearest_in(k, -1, u.pos)), 0.3)
+		u.pos = u.pos.move_toward(to if to != u.pos else _spot(u.girth, _nearest_in(u.girth, -1, u.pos)), 0.3)
 
 
 ## Bodies on one another push apart. A quarter of the bodies look for their neighbours each tick, and half of the pairs are

@@ -641,7 +641,9 @@ func t_no_way_to_it() -> void:
 	wall(Vector2(6, 2), Vector2(12, 3))
 	wall(Vector2(6, -3), Vector2(7, 3))
 	wall(Vector2(11, -3), Vector2(12, 3))
-	tough(meek(foe("slinger", 9, 0, false)))
+	var shut := foe("slinger", 9, 0, false)
+	tough(meek(shut))
+	shut.pos = MID + Vector2(9, 0) # nobody is left in such a yard by himself
 	var z := mine("wolf")
 	tell(z, {"t": "amove", "p": MID + Vector2(0, 12)})
 	run(14)

@@ -199,6 +199,9 @@ func let_out(u: Unit, at: Vector2) -> void:
 ## Somebody is somewhere else at once.
 func put_at(u: Unit, at: Vector2) -> void:
 	u.pos = at
+	if not u.flies and not u.structure and free_at(at):
+		u.pos = _way_out(u)
+		at = u.pos
 	u.was = at
 	u.home = at
 	u.stray = false
