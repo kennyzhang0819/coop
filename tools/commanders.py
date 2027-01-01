@@ -43,6 +43,25 @@ Night Freight as it is now (the large foundry, from one hall and twelve workers)
 
 So Normal stands without nodes. Three games are few, and say about Hard only where to look: the Gardener has the smallest losses and is late at the trains; the Shepherd with all nodes fills his 200 with wolves that come for nothing (They Stay, Endless Tide), where dear units would do more.
 
+The Long Night and The Old Bell, the same script with its whole army in the field, games won; on Hard without nodes, on Cruel with all of them:
+
+| | Long Night, Hard | Old Bell, Hard | Long Night, Cruel | Old Bell, Cruel |
+| --- | --- | --- | --- | --- |
+| Marshal | 2 of 4 | 2 of 4 | 1 of 3 | 0 of 3 |
+| Shepherd | 4 of 4 | 4 of 4 | 0 of 3 | 3 of 3 |
+| Gardener | 0 of 4 | 0 of 4 | 0 of 3 | 0 of 3 |
+
+Two of the four Hard games of The Long Night are of the missions session ([missions.md](missions.md)); Normal was won by all three in both, in each game played.
+
+This script saves for houses and dear units before it buys a cheap one, and that hurts the Gardener most: her Bower stands at 1:40, her first Thornblade came at 6:00. With `early=1` it keeps a small army from 2:30 on. Hard again, no nodes, seeds 1 to 4, in brackets without `early`:
+
+| | Night Freight | Long Night | Old Bell |
+| --- | --- | --- | --- |
+| Marshal | 4 (3) | 3 (2) | 2 (2) |
+| Gardener | 3 (2) | 3 (0) | 0 (0) |
+
+So in The Long Night she was held back by the script. **In The Old Bell she was not only that**: with early units she gets through seven assaults of eight and loses the bell to the last in all four games, with an army of 170 to 200 and few losses. Why is not known: too weak against that assault, or standing elsewhere. Cruel was not played with `early=1`.
+
 The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 
 | | Won | Units lost a game | Foes killed |
