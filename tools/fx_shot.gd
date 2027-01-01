@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/fx_shot.gd -- map=bell [out=docs/images/fx] <scene> ...
+## godot --path . -s tools/fx_shot.gd -- map=moor [out=shots] <scene> ...
 ## A picture of each family of effects at its height: `scenes` below. No scene named takes all of them. Runs under xvfb-run.
 ## `strips` is motion: a row of frames for each of some units, 0.2 s apart. It needs --fixed-fps 20 before the `--`.
 ## `at=0.1,0.3` for other moments. `--resolution 1200x675` before the `--` for a quicker look. See docs/effects.md.
@@ -9,7 +9,7 @@ const HERE := Vector2(62, 58)
 
 var board: Node
 var w: RefCounted
-var out := "docs/images/fx"
+var out := "shots"
 var mid := HERE
 var times := {} # seconds after which each picture is taken
 var only: Array = []
@@ -60,20 +60,7 @@ func _fresh() -> void:
 	w = board.World.new() # the land stays, which saves two seconds a scene
 	w.begin({"mission": board.name_of, "commanders": ["marshal", "gardener"], "seed": 1})
 	board.world = w
-	for id: int in board.units.by_id.keys():
-		board.units._drop(id)
-	for n: Node in board.units.get_children(): # and the fallen of the scene before
-		if not board.pixel and n != board.units._rings:
-			n.queue_free()
-	for m: ShaderMaterial in board.fx.materials:
-		board.fogged.erase(m)
-	board.fx.free()
-	board.fx = board.Fx.new(board.ground, board.units, board.cam)
-	board.land.add_child(board.fx)
-	board.fogged.append_array(board.fx.materials)
-	for m: ShaderMaterial in board.fx.materials:
-		m.set_shader_parameter("land", Vector2(board.ground.size))
-		m.set_shader_parameter("void_col", board.Looks.ALL[board.name_of].void)
+	board.people()
 	for u: RefCounted in w.units:
 		if u.owner == 3 or u.structure:
 			continue
@@ -83,8 +70,9 @@ func _fresh() -> void:
 	w.step()
 	board.look_now()
 	board.look_now()
-	mid = {"bell": Vector2(62, 58), "nights": Vector2(62, 59), "trains": Vector2(66, 57)}[board.name_of]
-	board.cam.target = mid
+	mid = {"nights": Vector2(62, 59), "trains": Vector2(66, 57), "moor": Vector2(68.5, 51.5), "mesa": Vector2(80, 128), "foundry": Vector2(34, 132)}.get(board.name_of, HERE)
+	board.cam.look_at_place(mid)
+	board.units.thrifty = false # nobody waits to be in the picture
 
 
 const FRAMES := 11
@@ -185,6 +173,7 @@ func _take(name: String, dist: float, at: Vector2) -> void:
 	for i in 2:
 		await process_frame
 	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(out)
 	var path := "%s/%s.png" % [out, name]
 	root.get_texture().get_image().save_png(path)
 	var with_it: int = board.draws(root.get_viewport_rid())

@@ -1,7 +1,6 @@
 extends CanvasLayer
 ## The demo's own small menu at the left, its messages, and the names on parade.
 
-const Lines := preload("res://view/pixel3d/batch.gd")
 const Kit := preload("res://view/hud_kit.gd")
 const Stage := preload("res://view/demo/stage.gd")
 const Roster := preload("res://view/demo/roster.gd")
@@ -109,11 +108,7 @@ func _rows() -> Array:
 	var st: RefCounted = b.stage
 	var out: Array = []
 	var row := func(title: String, all: Array) -> void: out.append([title, all])
-	var lacks: Array = [] if "smooth" in b.styles() else [["no_smooth", b.STYLE_NAMES.smooth, func() -> void: say("%s has no Smooth: its land is only made in HD and Pixel" % b.name_of.capitalize()), false]]
-	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]) + lacks)
-	if b.style == "pixel":
-		row.call("", [["lines", "Coloured lines", _turn_lines, Lines.lines]])
-	row.call("Map", b.maps().map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
+	row.call("Map", b.SHOWN.map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
 	row.call("Scene", Stage.SCENES.slice(0, 3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]))
 	row.call("", Stage.SCENES.slice(3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]) + [["again", "Again  F4", b.restart, false]])
 	var name := func(k: String) -> String: return Roster.name_of(k, st.Defs)
@@ -145,11 +140,6 @@ func _rows() -> Array:
 	row.call("Camera", [["eye", "Free  F8", func() -> void: b.free_eye(not b.eye.on), b.eye.on and b.eye.tour.is_empty()], ["tour", "Tour  F3", b.tour, not b.eye.tour.is_empty()]])
 	row.call("", [["bare", "Hide  F9", func() -> void: b.set_bare(true), false], ["picture", "Picture  F12", b.picture, false]])
 	return out
-
-
-func _turn_lines() -> void:
-	Lines.lines = not Lines.lines
-	board.show_style(board.style)
 
 
 func _set_one(k: String) -> void:
@@ -195,8 +185,8 @@ func _draw_all() -> void:
 	if not board.placing.is_empty():
 		Kit.picture(_face, Kit.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
 	var rows := _rows() if open else []
-	var wrong: Array = board.fault()
-	var said_wrong := Kit.lines(wrong[1], f(14), px(WIDE - 18.0)) if not wrong.is_empty() else PackedStringArray()
+	var wrong: String = board.fault()
+	var said_wrong := Kit.lines(wrong, f(14), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
 	var h := px(28) + said_wrong.size() * px(17)
 	for r: Array in rows:
 		h += px(30.0 if r[0] == "#" else LINE + 2.0)
@@ -209,10 +199,10 @@ func _draw_all() -> void:
 	Kit.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(14), Kit.WARN, -1, true)
 	var y := box.position.y + px(28)
 	for l in said_wrong:
-		Kit.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Kit.BAD if wrong[0] == "bad" else Kit.DIM, -1, wrong[0] == "bad")
+		Kit.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Kit.BAD, -1, true)
 		y += px(17)
-	if not wrong.is_empty() and wrong[0] == "bad":
-		Kit.loud(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong[1], f(20), Kit.BAD)
+	if wrong != "":
+		Kit.loud(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong, f(20), Kit.BAD)
 	for r: Array in rows:
 		if r[0] == "#":
 			_kinds(r[1], y)
@@ -237,7 +227,7 @@ func _line(all: Array, r: Rect2) -> void:
 
 func _button(r: Rect2, id: String, text: String, act: Callable, on: bool) -> void:
 	Kit.button(_face, r, _u, 3 if on else _state(id, r))
-	Kit.text(_face, r.get_center(), text, f(14), Kit.BRASS_LIT if on else Kit.DIM if id == "no_smooth" else Kit.TEXT, 0, on)
+	Kit.text(_face, r.get_center(), text, f(14), Kit.BRASS_LIT if on else Kit.TEXT, 0, on)
 	spots.append({"r": r, "id": id, "act": act})
 
 

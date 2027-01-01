@@ -1,5 +1,5 @@
 """Bodies: clay. Round shapes run into one another (Soft), are sculpted on, and come out as a Part like any other, with the
-weights at the joints blended. Then what grows on them: locks of fur, leaves, horns. See docs/art-units.md, "Something soft".
+weights at the joints blended. Then what grows on them: locks of fur, leaves, horns. See docs/models.md, "Something soft".
 """
 import math
 

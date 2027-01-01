@@ -68,7 +68,7 @@ func show_all(world: RefCounted, units: Node3D, cam: Camera3D) -> void:
 			going = clampf(float(world.tick - u.channel.from) / (u.channel.end - u.channel.from), 0.0, 1.0)
 		elif mine and u.dies != 0 and u.dies > u.born:
 			going = clampf(float(u.dies - world.tick) / (u.dies - u.born), 0.0, 1.0)
-		var at: Vector3 = units.top_of(u, 0.3, cam)
+		var at: Vector3 = units.top_of(u, 0.3)
 		if rising:
 			at.y = maxf(at.y, units.ground.height_at(u.pos) + 1.0)
 		put(Transform3D(Vector3(wide, line, 0), Vector3.ZERO, Vector3.ZERO, at), Color(part, shield, energy, going), tint)

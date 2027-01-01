@@ -1,6 +1,5 @@
 extends "res://view/hd/dresser.gd"
-## The moor by day, painted by hand as it were: docs/painted.md. map=moor hd=1 paint=1. Same cells as the night moor, art of its
-## own in art3d/hd/painted/, plan in data/land/painted/moor.json.
+## The moor by day, painted by hand as it were: docs/painted.md. Art in art3d/hd/painted/, plan in data/land/painted/moor.json.
 
 const PaintedLand := preload("res://view/hd_painted/land.gd")
 const PaintedBuilder := preload("res://view/hd_painted/builder.gd")
@@ -8,7 +7,6 @@ const PaintedAir := preload("res://view/hd_painted/air.gd")
 
 
 func _steps() -> void:
-	Kit.smooth = false
 	look["painted"] = true
 	_tell("Land", 0.05)
 	var t := Time.get_ticks_msec()
@@ -21,7 +19,7 @@ func _steps() -> void:
 	land = l
 	builder = b
 	var fresh := [false]
-	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_moor/", "res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]), func() -> Dictionary:
+	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]), func() -> Dictionary:
 		fresh[0] = true
 		_build()
 		return {"land": Kept.state(l), "builder": Kept.state(b, ["theme"])})
@@ -52,43 +50,36 @@ func _build() -> void:
 	var l: PaintedLand = land
 	var b: PaintedBuilder = builder
 	l.shape()
-	for q: Array in look.get("held", []):
-		b.held.append(Vector3(q[0], q[1], q[2]))
 	b.listed(look.get("listed", []))
 	b.trees(look.get("trees", []))
+	b.forest(look.get("forest", []))
 	b.edges()
 	b.cliffs()
 
 
 ## The painted shade as one small picture of the map, for units to stand in (view/shaders3d/painted_light.gdshaderinc).
 func _sunny() -> void:
-	var all := Kit.image("painted/open_land").duplicate() as Image
-	var corner := Kit.image("painted/open_corner")
-	var box: Array = look.land
-	corner = corner.duplicate() as Image
-	for i: Image in [all, corner]: # from the second start on they come compressed (Kit.image)
-		if i.is_compressed():
-			i.decompress()
-		i.clear_mipmaps()
-	all.convert(Image.FORMAT_RGB8)
-	corner.convert(Image.FORMAT_RGB8)
-	all.blit_rect(corner, Rect2i(Vector2i.ZERO, corner.get_size()), Vector2i(look.corner[0] - box[0], look.corner[1] - box[1]) * 5)
-	all.convert(Image.FORMAT_L8)
-	look["open_map"] = ImageTexture.create_from_image(all)
-	look["open_box"] = Vector4(box[0], box[1], box[2], box[3])
+	var i := Kit.image("painted/open").duplicate() as Image
+	if i.is_compressed(): # from the second start on (Kit.image)
+		i.decompress()
+	i.clear_mipmaps()
+	i.convert(Image.FORMAT_L8)
+	look["open_map"] = ImageTexture.create_from_image(i)
+	look["open_box"] = Vector4(-8, -16, 184, 176) # as tools/hd_map/painted/ground.py has it
 
 
 func _water() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_water.gdshader")
-	m.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
+	m.set_shader_parameter("tiles", (land as PaintedLand).tiles())
 	m.set_shader_parameter("shore", (land as PaintedLand).shore)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
 	var stones := PackedVector3Array()
 	for q: Array in look.get("stones", []):
 		stones.append(Vector3(q[0], q[1], q[2]))
-	stones.resize(12)
+	stones.resize(32)
 	m.set_shader_parameter("stones", stones)
 	var p := PlaneMesh.new()
 	p.size = Vector2(ground.size) + Vector2.ONE * Ground.PAD * 2.0

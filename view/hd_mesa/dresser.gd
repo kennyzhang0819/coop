@@ -1,7 +1,7 @@
 extends "res://view/hd/dresser.gd"
 ## Dresses the mesa: data/land/themes/mesa.json names this script. Rock as beds that rise in tables, sand that climbs up what
 ## stands in it, stairs, and all pieces of a region in one mesh. Art: art3d/hd/mesa/, written by tools/hd_mesa/build.py.
-## See docs/art-maps.md, The mesa.
+## See docs/land.md, The mesa.
 
 const Cache := preload("res://view/cache3d.gd")
 const Looks := preload("res://view/looks3d.gd")

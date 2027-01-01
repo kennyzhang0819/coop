@@ -10,6 +10,7 @@ const FROM := [0.011, 0.03] # how large a pixel must be, in cells, for each to b
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	Hd.DIR = args[0].trim_suffix("/") + "/"
+	Hd.PAINTED_DIR = Hd.DIR
 	for name in args.slice(1):
 		var bytes := 0
 		for t: String in ["a", "n", "m"]:

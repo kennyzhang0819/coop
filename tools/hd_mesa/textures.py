@@ -1,6 +1,6 @@
 """Paints the mesa's ground: eight tiles of 9 m as art3d/hd/mesa/ground_<name>.webp and ..._n.webp, laid out as those of
 tools/hd_map/textures.py, whose brushes it uses. python3.13 tools/hd_mesa/textures.py [name ...]
-Broad and calm: nothing below 5 cm in colour, or it crawls under units (docs/art-units.md)."""
+Broad and calm: nothing below 5 cm in colour, or it crawls under units (docs/models.md)."""
 import os
 import sys
 

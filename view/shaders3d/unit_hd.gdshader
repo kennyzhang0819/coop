@@ -1,5 +1,5 @@
 shader_type spatial;
-// Units of tools/models_hd: one surface, three pictures. See docs/art-units.md.
+// Units of tools/models_hd: one surface, three pictures. See docs/models.md.
 
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic; // colour, a = where the owner's goes
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic;

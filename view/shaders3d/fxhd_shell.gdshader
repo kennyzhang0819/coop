@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled;
-// Skins of light round a body in the HD look: a shield is hardly there until it is struck, and then where it is struck.
+// Skins of light round a body: a shield is hardly there until it is struck, and then where it is struck.
 // The transform is one. custom: seconds old, kind, seed (kind 6: from where the blow came, in turns), share of it left
 
 uniform float now = 0.0;

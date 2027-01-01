@@ -1,13 +1,8 @@
 """How the painted pieces are coloured: light in two or three clear tones, tops warm, undersides cool, one light edge, no grain.
-Shapes and baking are tools/hd_map/moor/sculpt.py's."""
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "moor"))
+Shapes and baking are sculpt.py's."""
 import sculpt
 from sculpt import Nodes, bpy, kit, lin
 
-kit.target("painted")
 sculpt.SOFT = 9
 # top, body, under, edge, moss (or none), its light
 ROCK = ("#a89d84", "#777674", "#4f5370", "#cdbf9f", "#5f8244", "#96ac54")
@@ -46,9 +41,9 @@ def paint(mat, spec, what):
     c = k.mix(c, k.mix(lin("#e4e0ea"), lin("#fffaf0"), tone), 1.0, "MULTIPLY")
     c = k.mix(c, lin(edge), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
     if moss:
-        grows = k.math("ADD", k.range(up, 0.45, 0.95, 0.0, 0.55), k.math("MULTIPLY", k.noise(0.75, 1.0), 0.80))
+        grows = k.math("ADD", k.range(up, 0.45, 0.95, 0.0, 0.55), k.math("ADD", k.math("MULTIPLY", k.noise(0.42, 1.0), 0.80), k.math("MULTIPLY", k.range(k.ao(0.6), 0.55, 0.95, 1.0, 0.0), 0.22)))  # large and few, and in the joints
         green = k.mix(lin(moss), lin(mosslit), k.range(k.noise(3.0, 1.5), 0.47, 0.57))
-        c = k.mix(c, green, k.range(grows, 0.985, 1.01))
+        c = k.mix(c, green, k.range(grows, 0.95, 0.985))
     if HIGH:
         p = k.n("SeparateXYZ")
         k.put(g.outputs["Position"], p.inputs[0])

@@ -1,5 +1,5 @@
 """Shapes of the HD kit. Every shape is made twice from one description: `lo` goes into the game, `hi` is only
-baked from. Axes: x is the front, y the left, z up; a unit is a cell. Read docs/art-units.md first.
+baked from. Axes: x is the front, y the left, z up; a unit is a cell. Read docs/models.md first.
 
 A vertex also carries q: where it lies on its own shape (along, across, ...). Skins paint trim, rivets and weave by it.
 """

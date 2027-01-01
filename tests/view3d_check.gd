@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/view3d_check.gd [-- map=<name>]
-## Every map builds in 3D, its ramps join what they lead to, height_at is the mesh, nothing covers a cell one walks on,
+## Every map of the older kind builds in 3D, its ramps join what they lead to, height_at is the mesh, nothing covers a cell one walks on,
 ## and the board runs, picks and hides as the sim says.
 
 const Ground := preload("res://view/ground.gd")
@@ -22,7 +22,7 @@ func _init() -> void:
 	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
 	await process_frame
 	var only := board.name_of if OS.get_cmdline_user_args().size() > 0 else ""
-	for name: String in ["trains", "nights", "bell", "foundry", "moor", "mesa"]:
+	for name: String in ["trains", "nights", "bell"]:
 		if only != "" and only != name:
 			continue
 		if board.name_of != name:

@@ -1,9 +1,11 @@
-extends "res://view/hd_moor/builder.gd"
+extends "res://view/hd/builder.gd"
 ## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
 const ROCKS := "painted/rocks/"
 const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
+
+var _whole := {} # piece -> all its points
 
 
 func material(set_name: String) -> ShaderMaterial:
@@ -15,10 +17,8 @@ func material(set_name: String) -> ShaderMaterial:
 			m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
 		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" else 0.0)
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
-		for k: String in ["corner", "land"]:
-			var q: Array = _land.look[k]
-			m.set_shader_parameter("pic_" + k, Kit.texture("painted/ground_" + k))
-			m.set_shader_parameter("box_" + k, Vector4(q[0], q[1], q[2], q[3]))
+		if set_name == "painted/turf":
+			m.set_shader_parameter("tiles", _land.tiles())
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]
@@ -28,12 +28,8 @@ func flush() -> void:
 	super()
 	for m: Node in node.get_children():
 		if m is MultiMeshInstance3D:
+			m.layers = 4 # the light from behind is for units only
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # painted into the ground
-
-
-## Nothing is mirrored: the water is painted too.
-func _mirror() -> void:
-	pass
 
 
 func listed(all: Array) -> void:
@@ -51,6 +47,16 @@ func trees(all: Array) -> void:
 		put("painted/leaves/" + String(q.piece).get_file(), at, tone)
 
 
+## The forest nobody walks in: crowns alone, on the height of the rock.
+func forest(all: Array) -> void:
+	for q: Array in all:
+		var p := Vector2(q[1], q[2])
+		var north := smoothstep(44.0, 16.0, p.y) # leaves turn there
+		var tone := _tone(0.10) * Color.WHITE.lerp(Color(1.22, 0.92, 0.66), north * _rng.randf_range(0.2, 1.0))
+		tone.a = 1.0
+		put("painted/leaves/" + String(q[0]), Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])).scaled(Vector3.ONE * float(q[3])), Vector3(p.x, _land.top_at(p) - 0.35, p.y)), tone)
+
+
 func _tone(spread := 0.05) -> Color:
 	var v := _rng.randf_range(1.0 - spread, 1.0 + spread)
 	var warm := _rng.randf_range(-0.02, 0.02)
@@ -59,6 +65,76 @@ func _tone(spread := 0.05) -> Color:
 
 func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 	put(TURF[_rng.randi() % 4], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
+
+
+func edges() -> void:
+	for l: Dictionary in _land.lines[Ground.UPPER]:
+		_edge(l, false)
+	for l: Dictionary in _land.lines["rim"]:
+		_edge(l, true)
+
+
+## Runs of an outline where it shows.
+func _edge(l: Dictionary, wet: bool) -> void:
+	var g := _land.ground
+	var line: PackedVector2Array = l.line
+	var n := line.size() - (1 if l.ring else 0)
+	if n < 3:
+		return
+	var kind := PackedByteArray() # 1 where it shows
+	var tops := PackedFloat32Array()
+	for i in n:
+		var p := line[i]
+		var y := g.sample(g.top[Ground.UPPER], p)
+		var good := _land.ground.sample(_land.into, p) < 0.3 and Rect2(-13, -13, g.size.x + 26, g.size.y + 26).has_point(p)
+		if wet:
+			y = Ground.HIGH if g.sample(g.field[Ground.UPPER], p) > 0.0 else 0.0
+		else:
+			good = good and y > 0.15 and g.sample(_land.real.open, p) > 0.08 and g.sample(g.rim, p) > 0.1
+		kind.append(int(good))
+		tops.append(y)
+	var first := 0
+	if l.ring:
+		for i in n:
+			if kind[i] != kind[(i + n - 1) % n]:
+				first = i
+				break
+	var i := 0
+	while i < n:
+		var what := kind[(first + i) % n]
+		var run := PackedVector2Array()
+		var high := PackedFloat32Array()
+		while i < n and kind[(first + i) % n] == what:
+			run.append(line[(first + i) % n])
+			high.append(tops[(first + i) % n])
+			i += 1
+		if i < n or l.ring:
+			run.append(line[(first + i) % n])
+			high.append(tops[(first + i) % n])
+		if what == 0 or run.size() < 3:
+			continue
+		_banked(run, high, wet)
+
+
+func _outward(p: Vector2, wet: bool) -> Vector2:
+	var g := _land.ground
+	var f: PackedFloat32Array = g.rim if wet else g.field[Ground.UPPER]
+	var e := 0.7
+	return -Vector2(g.sample(f, p + Vector2(e, 0)) - g.sample(f, p - Vector2(e, 0)), g.sample(f, p + Vector2(0, e)) - g.sample(f, p - Vector2(0, e))).normalized()
+
+
+## As the check sees it: nothing higher than a knee inside a cell one walks on.
+func _off(piece: String, at: Transform3D) -> bool:
+	var g := _land.real
+	if not _whole.has(piece):
+		_whole[piece] = Kit.mesh(piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for p: Vector3 in _whole[piece]:
+		var q := at * p
+		if g.cell(floori(q.x), floori(q.z)) == 0 or minf(minf(fposmod(q.x, 1.0), 1.0 - fposmod(q.x, 1.0)), minf(fposmod(q.z, 1.0), 1.0 - fposmod(q.z, 1.0))) < 0.11:
+			continue
+		if q.y > g.height_at(Vector2(q.x, q.z)) + 0.32 and g.sample(g.open, Vector2(q.x, q.z)) <= 0.0:
+			return false
+	return true
 
 
 func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
@@ -108,6 +184,9 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 
 ## A great block that fills the gap between high ground and low.
 func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
+	for q: Array in _land.look.get("gates", []): # something else stands in the cliff there
+		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
+			return false
 	var g := _land.real
 	var gap := 0.0
 	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
@@ -195,8 +274,6 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
 		if room(ROCKS + kind[0], at) > 0.06 and _off(ROCKS + kind[0], at):
 			put(ROCKS + kind[0], at, _tone())
-			for side: float in [-0.75, 0.75]:
-				_hang(p + out.orthogonal() * side * size - out * (0.16 * step + 0.02), foot + tall - 0.12, out, 1.05)
 			return 2.7 * size
 		if step == 5:
 			size *= 0.72

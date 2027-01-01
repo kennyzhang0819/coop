@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Writes data/maps/<mission>.json and art/maps/<mission>.png: python3 tools/maps.py [mission]
+"""Writes data/maps/<mission>.json, and for the large maps a plan, docs/images/maps/<mission>-plan.png: python3 tools/maps.py [mission]
 Cells: 0 rock, 1 low ground, 2 high ground, 3 ramp, 4 rails."""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PX = 24
 VOID, LOW, HIGH, RAMP, RAIL = range(5)
 
 
@@ -126,18 +125,17 @@ class Map:
             else:
                 self.more[k] = [y(q) for q in v]
 
-    def save(self, name, tone, rails=()):
+    def save(self, name):
         for q in self.ore:
             assert self.c[int(q[1]), int(q[0])] != VOID, (name, q)
         self.check(name)
         d = {"size": [self.w, self.h], "rows": ["".join(map(str, r)) for r in self.c], "ore": self.ore, "vents": self.vents, "starts": self.starts, "expands": self.expands}
         d.update(self.more)
         json.dump(d, open(f"{HERE}/data/maps/{name}.json", "w"), separators=(",", ":"))
-        self.paint(tone, rails).save(f"{HERE}/art/maps/{name}.png", optimize=True)
         print(name, self.c.shape, (self.c > 0).mean().round(2))
 
     def save_plan(self, name):
-        """The big maps have no 2D picture, only a plan with their names on it."""
+        """The large maps come with a plan that has their names on it."""
         for q in self.ore + self.vents:
             assert self.c[int(q[1]), int(q[0])] in (LOW, HIGH), (name, q)
         self.plan(name)
@@ -219,105 +217,6 @@ class Map:
             for q in qs:
                 assert seen[int(q[1]), int(q[0])], (name, what, q, "cannot be reached")
 
-    def paint(self, tone, rails):
-        W, H = self.w * PX, self.h * PX
-        rng = self.rng
-        big = np.kron(self.c, np.ones((PX, PX), int))
-        def ramp_of(cols, v):
-            cols = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in cols])
-            return cols[np.clip((v * len(cols)).astype(int), 0, len(cols) - 1)]
-        # ground: broad patches of a few near shades, broken up by a dither
-        v = noise(W, H, 170, rng) * 0.5 + noise(W, H, 60, rng) * 0.32 + noise(W, H, 16, rng) * 0.18
-        dith = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.5
-        v = (v - 0.5) * 1.7 + 0.5 + np.tile(dith, (H // 4 + 1, W // 4 + 1))[:H, :W] * 0.09
-        img = ramp_of(tone["low"], v)
-        img = np.where((big == HIGH)[..., None], ramp_of(tone["high"], v), img)
-        # stones and tufts
-        for _ in range(self.w * self.h // 5):
-            x, y = int(rng.integers(6, W - 10)), int(rng.integers(6, H - 10))
-            lvl = big[y, x]
-            if lvl not in (LOW, HIGH):
-                continue
-            cols = [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in tone["bits"]]
-            k = rng.integers(0, 4)
-            if k == 0:
-                a = int(rng.integers(3, 6))
-                img[y:y + 3, x:x + a] = cols[0]; img[y, x:x + a - 1] = cols[1]
-            elif k == 1:
-                for i in range(4):
-                    img[y - int(rng.integers(1, 4)):y + 1, x + i * 2] = cols[2]
-            elif k == 2:
-                img[y, x:x + 2] = cols[3]
-            else:
-                n = int(rng.integers(5, 14)); yy = y
-                for i in range(n):
-                    if x + i < W and 0 < yy < H: img[yy, x + i] = cols[4]
-                    yy += int(rng.integers(-1, 2))
-        # flagstones where bases are
-        for (hx, hy) in self.starts + self.expands:
-            for ty in range(int(hy) - 4, int(hy) + 5):
-                for tx in range(int(hx) - 4, int(hx) + 5):
-                    if math.hypot(tx + .5 - hx, ty + .5 - hy) > 4.6 or rng.random() < 0.12: continue
-                    X, Y = tx * PX, ty * PX
-                    img[Y + 1:Y + PX - 1, X + 1:X + PX - 1] = img[Y + 1:Y + PX - 1, X + 1:X + PX - 1] * 0.4 + np.array(ramp_of(tone["stone"], np.array([rng.random()]))[0]) * 0.6
-                    img[Y + 1, X + 1:X + PX - 1] = np.minimum(255, img[Y + 1, X + 1:X + PX - 1] + 10)
-        # ramps: steps
-        rmask = big == RAMP
-        steps = ((np.arange(H)[:, None] + np.arange(W)[None, :] // 3) % 12)
-        rcol = ramp_of(tone["stone"], np.clip(v, 0, 1))
-        img = np.where(rmask[..., None], rcol + np.where(steps < 2, -22, np.where(steps < 4, 12, 0))[..., None], img)
-        # rock: dark on top, a lit rim, a face to the south
-        void = big == VOID
-        top = ramp_of(tone["rock"], v)
-        img = np.where(void[..., None], top, img)
-        depth = np.zeros((H, W), int)  # pixels up to the rock's south edge
-        run = np.full(W, 99)
-        for y in range(H - 1, -1, -1):
-            run = np.where(void[y], run + 1, 0)
-            depth[y] = run
-        jag = (noise(W, H, 5, rng) * 6).astype(int)
-        face = void & (depth <= 30 + jag) & (depth > 0)
-        south_open = face
-        fshade = np.clip(depth / 36, 0, 1)
-        crack = (noise(W, H, 4, rng) > 0.68) | ((np.arange(W)[None, :] + jag * 3) % 13 == 0)
-        fcol = ramp_of(tone["face"], np.clip(fshade * 0.8 + (noise(W, H, 9, rng) - .5) * .5, 0, .999)) - np.where(crack, 12, 0)[..., None]
-        img = np.where(south_open[..., None], fcol, img)
-        rim = void & (depth > 30 + jag) & (depth <= 33 + jag)
-        img = np.where(rim[..., None], np.array([int(tone["rim"][i:i + 2], 16) for i in (0, 2, 4)]), img)
-        # rim of light on the other sides, shade on the ground below a wall
-        up = np.roll(void, 1, 0); lf = np.roll(void, 1, 1); rt = np.roll(void, -1, 1); dn = np.roll(void, -1, 0)
-        edge = void & (~lf | ~rt | ~up)
-        img = np.where(edge[..., None], np.array([int(tone["rim"][i:i + 2], 16) for i in (0, 2, 4)]) * 0.8, img)
-        for i in range(1, 14):
-            sh = ~void & np.roll(void, i, 0)
-            img = np.where(sh[..., None], img * 0.955, img)
-        img = img.clip(0, 255).astype(np.uint8)
-        # rails
-        for pts in rails:
-            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-                L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
-                n = int(L * PX)
-                for i in range(n):
-                    cx, cy = (ax + ux * i / PX) * PX, (ay + uy * i / PX) * PX
-                    if i % 14 < 5:
-                        for j in range(-22, 23):
-                            X, Y = int(cx - uy * j), int(cy + ux * j)
-                            if 0 <= X < W and 0 <= Y < H: img[Y, X] = (74, 52, 38) if i % 14 else (98, 70, 50)
-                for i in range(n):
-                    cx, cy = (ax + ux * i / PX) * PX, (ay + uy * i / PX) * PX
-                    for j, col in ((-15, (150, 150, 160)), (-14, (92, 92, 104)), (-13, (60, 58, 66)), (13, (150, 150, 160)), (14, (92, 92, 104)), (15, (60, 58, 66))):
-                        X, Y = int(cx - uy * j), int(cy + ux * j)
-                        if 0 <= X < W and 0 <= Y < H: img[Y, X] = col
-        return Image.fromarray(img).quantize(160).convert("RGB")
-
-
-DUSK = {"low": ["2c2522", "322a26", "382f2a", "3e342e", "433931"], "high": ["3a332c", "413930", "483f35", "4f463a", "554b3e"], "stone": ["4a443e", "544d46", "5c554d"],
-        "bits": ["544a42", "6a5e52", "4a5236", "6b5a48", "241e1c"], "rock": ["17131a", "1a161d", "1d1921"], "face": ["2a2430", "38303e", "463c4a", "554957"], "rim": "76667a"}
-MOOR = {"low": ["1f2a26", "24302a", "29362e", "2e3c32", "334236"], "high": ["2f3a30", "354136", "3b483b", "415040", "475745"], "stone": ["454a46", "4e544f", "575d57"],
-        "bits": ["4a544c", "5e6a5e", "4f7040", "7a6a4a", "18211e"], "rock": ["10151a", "13191e", "161d22"], "face": ["1f2a30", "2a3840", "35464e", "42555c"], "rim": "5f7a80"}
-SAND = {"low": ["3b2f24", "42352a", "493b2e", "504133", "574738"], "high": ["4b3e2f", "534535", "5b4c3b", "635341", "6b5a47"], "stone": ["5a5044", "645a4c", "6e6354"],
-        "bits": ["6a5a46", "836f56", "56602f", "8a7350", "2e241c"], "rock": ["1c1512", "201815", "241c18"], "face": ["3a2a22", "4b372b", "5d4535", "705441"], "rim": "94765a"}
-
 
 def trains():
     m = Map(132, 108, 11)
@@ -339,7 +238,7 @@ def trains():
               "camps": [[72, 22, 1.0], [100, 60, 1.0], [40, 25, .8], [112, 72, .9], [108, 24, 1.6], [88, 24, 1.0]],
               "enemy": {"halls": [[114, 18]], "spines": [[98, 22], [104, 32], [66, 32], [82, 54], [96, 52], [36, 32]], "spores": [[108, 14], [72, 32], [100, 66]]}}
     m.mirror() # so that ramps and cliffs face the camera
-    m.save("trains", DUSK, m.more["tracks"])
+    m.save("trains")
 
 
 def nights():
@@ -365,7 +264,7 @@ def nights():
             huts.append([x, y]); n -= 1
     m.more = {"huts": huts, "waves": [{"from": [62, 16], "to": 0}, {"from": [62, 99], "to": 1}, {"from": [12, 40], "to": 0}, {"from": [116, 80], "to": 1}],
               "camps": [], "enemy": {"halls": [], "spines": [], "spores": []}, "lairs": [[18, 40], [112, 98]]}
-    m.save("nights", MOOR)
+    m.save("nights")
 
 
 def bell():
@@ -383,7 +282,7 @@ def bell():
               "camps": [[30, 20, .9], [94, 20, .9], [62, 18, 1.4]], "wounds": [[16, 16], [108, 16], [62, 14]],
               "enemy": {"halls": [], "spines": [[56, 24], [68, 24], [20, 26], [104, 26]], "spores": [[62, 20]]}}
     m.mirror()
-    m.save("bell", SAND)
+    m.save("bell")
 
 
 def sight(name, x, y, what, shot=False):
