@@ -288,7 +288,7 @@ busy = [(x, y, 11) for x, y in m["starts"] + m["expands"]] + [(x, y, 4.0) for x,
 busy += [(q["foot"][0], q["foot"][1], 6.0) for q in land.ramps] + [(x, y, 9.0) for a, b, c, d in decks for x in ((a + c) / 2,) for y in range(b, d + 1, 6)] + [(x, y, 6) for x, y in props.taken]
 GROUPS = ((B + "mould", B + "mould", B + "bars"), (B + "coil", B + "coil", B + "chain"), (B + "hook", B + "chain"), ("low_lunch", "low_buckets"), (B + "gear", B + "gear", B + "bars"), ("low_wheels", "low_buckets"), (B + "cart", B + "chain"), ("low_lanterns", "low_lunch"), (B + "mould", B + "hook"), (B + "cart", B + "bars", B + "gear"), ("low_wheels", B + "chain"))
 groups = strew.groups(r, C.tolist(), k["roads"], busy, 11.0)
-for n, (x, y) in enumerate(groups):
+for n, (x, y) in zip(strew.spread(len(GROUPS), groups), groups):
     up = 2.0 if C[int(y)][int(x)] == 2 else 0.0
     for q, a, b in strew.about(r, x, y, GROUPS[n % len(GROUPS)]):
         full = q if "/" in q else "painted_props/things/" + q
@@ -323,7 +323,7 @@ for a, b, c, d, *_ in flats:
         k["lights"].append([(a + c) / 2, (b + d) / 2 + 0.8, 5.0, 0.75])
 for name, y in TRACKS.items():
     k["lights"] += [[x, y, 7.0, 0.6] for x in range(24, W - 10, 38)] + [[6, y, 6, 0.85], [W - 7, y, 6, 0.85]]
-plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.44, 1]], "boards": boards, "setts": True,
+plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.60, 1]], "boards": boards, "setts": True,
         "paving": k["paving"], "lights": k["lights"], "ramps": ramps, "decks": decks, "camps": camps, "blight": blight, "roots": roots, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": [[int(y - 1.5), int(y + 1.5)] for y in TRACKS.values()],
         "sunk": [[-20, CHASM[1], W + 20, CHASM[3]], [-20, PIT[1], W + 20, H + 20]], "abyss": [-20, CHASM[1] - 2, W + 20, H + 20], "course": [[mid, 3.4, 13], [PIT[1] + 8, 2.6, 8]], "mouths": mouths, "nooks": [f for f in flats if f[1] > 8], "built_on": [],
         "rings": rings, "drags": drags, "flats": flats, "gates": gates, "molten": molten, "casts": [], "glow": glows, "lamps": props.lamps, "listed": props.listed, "blocks": blocks,

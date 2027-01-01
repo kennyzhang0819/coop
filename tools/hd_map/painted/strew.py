@@ -48,3 +48,13 @@ def about(r, x, y, kinds, near=1.0, far=1.35):
         a, q = a0 + i * 6.28 / len(kinds), r.uniform(near, far)
         out.append((k, round(x + math.cos(a) * q, 2), round(y + math.sin(a) * q, 2)))
     return out
+
+
+def spread(many, spots):
+    """Which of so many kinds goes where, so that the same stands as far from itself as can be."""
+    last, out = [[] for _ in range(many)], []
+    for x, y in spots:
+        k = max(range(many), key=lambda i: (min([math.hypot(x - a, y - b) for a, b in last[i]] + [999.0 - len(last[i]) - i * 0.01])))
+        last[k].append((x, y))
+        out.append(k)
+    return out

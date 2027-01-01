@@ -9,6 +9,7 @@ import random
 import numpy as np
 from scipy import ndimage as nd
 
+import moor_groups
 import rules
 import scenes
 import strew
@@ -54,6 +55,27 @@ def put(piece, x, y, up=0.0, size=1.0, turn=0, foot=None, tip=0):
         props.listed[-1]["tip"] = tip
 
 
+def large(name, x, y, turn=0, but=()):
+    """A group of moor_groups.py, as far to the south as its greatest piece has to be."""
+    for i in range(12):
+        first = moor_groups.placed(name, x, y + i * 0.5, turn)
+        if not props.may(*first[0][:3], first[0][3], first[0][4], FOOT):
+            break
+    for piece, a, b, t, q, up in first:
+        if piece.split("/")[-1] in but:
+            continue
+        n_ = len(props.listed)
+        props.one(piece, a, b, t, q, FOOT + up, FOOT)
+        if len(props.listed) == n_:
+            continue
+        if piece in moor_groups.FIRES:
+            props.listed.append({"piece": "painted/lit/wick", "at": [round(a, 2), round(b, 2), round(FOOT + moor_groups.FIRES[piece][2] * q, 2)], "size": q, "turn": 0, "tip": 0})
+            props.lamps.append([round(a, 2), round(b + 0.3, 2), 3.0, "#d09a34", FOOT + 0.05])
+        if piece in moor_groups.SMOKE:
+            u, v, h = moor_groups.SMOKE[piece]
+            smokes.append([round(a + u, 1), round(b - v, 1), round(FOOT + h, 1), 5, 9, 2.4, 1.1, "c9c6c0", 0.5])
+
+
 def tree(kind, x, y, size, foot, turn=None):
     t = r.randrange(-35, 36) if turn is None else turn
     trees.append({"piece": ("painted/elder/" if kind == "hollow" else "painted/trees/") + kind, "at": [round(x, 2), round(y, 2)], "size": round(size, 2), "turn": t, "foot": foot})
@@ -85,7 +107,7 @@ b = floor_of("the fallen abbey")
 courts.append([b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1])
 for i, p in enumerate(("arch", "arch", "arch_b", "arch")):
     put("painted/abbey/" + p, x - 9.6 + 4.4 * i, y - n * 0.30)
-put("painted/abbey/tower", x + 9.0, y - 0.2, 0, 1.0)
+put("painted/abbey/tower", x + 9.0, y - 0.2, 0, 0.78)
 for i, (p, u, v, t) in enumerate((("low_a", -7.4, 3.6, 182), ("low_b", -1.0, 4.0, 4), ("low_a", 4.6, 3.8, 178), ("low_b", -11.0, 0.6, 92))):
     put("painted/abbey/" + p, x + u, y + v, 0, 1.0, t)
 for u, v, q, t in ((-5.0, 1.2, 0.6, 5), (-2.8, 1.6, 0.55, -12), (1.4, 1.4, 0.6, 9), (3.2, 1.0, 0.5, -6)):
@@ -97,10 +119,7 @@ props.taken.append((x, y))
 # the mill, burnt out, its wheel still stands; somebody lives beside it again
 x, y, w, n, e, s = own("the mill")
 floor_of("the mill")
-put(O + "mill", x - 3.4, y - 3.6, 0, 1.25)
-put("painted/hamlet/sails", x - 3.4, y - 3.6, 0, 1.25)
-put("painted/hamlet/hut", x + 4.2, y - 2.6, 0, 1.05, -8)
-smokes.append([round(x + 5.0, 1), round(y - 2.8, 1), 3.9, 5, 9, 2.4, 1.1, "c9c6c0", 0.5])
+large("mill", x - 1.0, y - 2.4)
 for name, u, v in (("well", -3.8, 5.6), ("trader", 4.4, 4.6)):
     props.scene(name, x + u, y + v, 0, FOOT)
 # the drowned wood: bare trees over a black floor, one hollow giant among them
@@ -125,9 +144,11 @@ for i in range(13):
 # the cairn: graves under the one old tree
 x, y, w, n, e, s = own("the cairn")
 floor_of("the cairn")
-put("painted/snags/snag_a", x, y + 0.6, -0.1, 0.8, 30)
+put("painted/large/cairn", x, y - 0.3, 0, 0.72)
 for i in range(11):
     a = i * 0.571 + 0.2
+    if math.sin(a) > 0.6:
+        continue
     put(O + ("menhir_a", "menhir_b")[i % 2], x + math.cos(a) * w * 0.7, y + math.sin(a) * n * 0.7, -0.3, r.uniform(0.5, 0.66), r.randrange(-25, 25))
 for u, v, p in ((-1.6, 1.8, "painted/caps/cap_a"), (1.9, 1.5, L + "fern_a"), (0.2, 2.9, P + "milestone"), (-3.2, 3.4, L + "fern_b")):
     put(p, x + u, y + v, 0, 1.0)
@@ -160,16 +181,15 @@ props.taken.append((x, y))
 # the ferryman's house: half in the mud, his boats beside it, nets to dry
 x, y, w, n, e, s = own("the ferryman's house")
 floor_of("the ferryman's house")
-put("painted/hamlet/hut", x - 1.6, y - 1.8, -0.35, 1.05, 9)
-for p, u, v, t, up in ((T + "boat", 4.8, 0.6, 62, 0.05), (T + "boat", 2.8, 2.9, 12, 0.05), (P + "net", -5.2, 1.8, 8, 0), (P + "traps", 0.4, 2.0, 0, 0), (P + "barrels", -2.8, 2.2, 0, 0), (P + "crate_open", 5.4, -2.0, 20, 0), (L + "bush_a", -6.0, -1.4, 0, 0)):
+large("shepherd", x - 2.4, y - 1.6, 0, ("fence_a", "fence_b", "hay", "campfire", "bench"))
+for p, u, v, t, up in ((T + "boat", 4.8, 0.6, 62, 0.05), (T + "boat", 2.8, 2.9, 12, 0.05), (P + "net", -4.4, 3.0, 8, 0), (P + "traps", -0.6, 3.2, 0, 0), (P + "crate_open", 5.4, -2.0, 20, 0), (L + "bush_a", -6.0, -1.4, 0, 0)):
     put(p, x + u, y + v, up, 1.0, t)
 props.put("lamp", x + 1.4, y + 0.4, 0, 1.0, 0.0)
-smokes.append([round(x - 0.8, 1), round(y - 2.0, 1), 3.4, 4, 8, 2.2, 1.0, "c9c6c0", 0.45])
 props.taken.append((x, y))
 # the leaning tower, that gives way to the east
 x, y, w, n, e, s = own("the leaning tower")
 floor_of("the leaning tower")
-put("painted/abbey/tower", x - 0.6, y - 0.6, -0.35, 1.1, 90, tip=9)
+put("painted/abbey/tower", x - 0.6, y - 0.6, -0.35, 0.88, 90, tip=9)
 for p, u, v, q in ((S + "scree_a", 3.6, 1.6, 1.2), (S + "scree_b", 4.2, -1.0, 1.1), ("painted/abbey/low_b", -3.4, 2.6, 1.0), (P + "drums", 2.4, 3.2, 0.9), (L + "fern_b", -3.0, 0.6, 1.0)):
     put(p, x + u, y + v, 0, q)
 props.taken.append((x, y))
@@ -300,6 +320,24 @@ for n_, (x, y) in enumerate(strew.groups(q_, C.tolist(), k["roads"], busy, 8.5, 
     for kind, a, b in strew.about(q_, x, y, kinds, 0.9, 1.5):
         props.listed.append({"piece": "painted/" + kind, "at": [a, b, 2.0 if C[int(y)][int(x)] == 2 else 0.0], "size": round(q_.uniform(0.85, 1.0), 2), "turn": q_.randrange(360), "tip": 0})
 
+# --- the lawns: footpaths to what stands off the road, grass of other kinds, drifts of flowers
+q_ = random.Random(77)
+trails = land.trails(props.taken, k["floors"])
+room = [(a, b, 3.0) for a, b in props.taken] + [(q[0], q[1], q[2]) for q in k["floors"] + k["squares"]] + [(x, y, 7) for x, y in m["starts"] + m["expands"]] + [(x, y, 4.5) for _, x, y in camps]
+lawns = land.lawns(room)
+swards = [[("dry", "clover", "mown")[i % 3], round(x, 1), round(y, 1), round(min(13.0, d * 1.1 + 4.5), 1)] for i, (x, y, d) in enumerate(lawns)]
+drifts = 0
+for i, (x, y, d) in enumerate(lawns + [(a + 4, b + 9, 5) for a, b in m["starts"]]):
+    kinds = (("posies/bed_a", "posies/bed_a", "bells/bed_a"), ("bells/bed_a", "bells/bed_b"), ("posies/bed_b", "posies/bed_a"))[i % 3]
+    a, long = q_.uniform(-0.5, 0.5) + q_.choice((0.3, 2.6)), min(10.0, d + 3)
+    for _ in range(q_.randint(9, 15)):  # long and thin, dense in its middle, bent a little
+        t, s_ = max(-1.3, min(1.3, q_.gauss(0, 0.55))) * long, q_.gauss(0, 0.9)
+        u, v = x + math.cos(a) * t - math.sin(a) * (s_ + 0.06 * t * t / 2), y + math.sin(a) * t * 0.8 + math.cos(a) * (s_ + 0.06 * t * t / 2)
+        if 2 < u < W - 2 and 2 < v < H - 2 and C[int(v), int(u)] in (1, 2) and strew.open_(props.list, u, v, 1.0) and strew.to_road(k["roads"], u, v) > 0.4 and all(math.hypot(u - q[0], v - q[1]) > q[2] + 0.5 for q in k["floors"] + k["squares"]):
+            props.listed.append({"piece": "painted/" + q_.choice(kinds), "at": [round(u, 2), round(v, 2), 2.0 if C[int(v), int(u)] == 2 else 0.0], "size": round(q_.uniform(0.75, 1.05), 2), "turn": q_.randrange(360), "tip": 0})
+            drifts += 1
+print(len(trails), "footpaths,", len(lawns), "lawns,", drifts, "flowers in drifts")
+
 # --- the forest all round, and on wide rock between
 crowns = json.load(open(R + "art3d/hd/painted/crowns.json"))
 g = random.Random(12)
@@ -341,12 +379,12 @@ for x, y, _ in props.rooms:
 plates = [[round(q["at"][0] + 2.6, 1), round(q["at"][1] + 1.8, 1), r.randrange(-35, 35), 0.8] for q in props.listed if q["piece"].endswith(("low_face", "low_column")) and C[int(q["at"][1] + 1.8), int(q["at"][0] + 2.6)]]
 plan = {"theme": "painted", "ground": "painted_moor/", "seed": 18, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates,
         "stairs": [[*b[:4], 1.24, 1.0] for b in k["boards"]], "paving": k["paving"], "lights": k["lights"], "moods": [[q[0]] + [round(float(v), 1) for v in q[1:]] for q in moods], "smokes": smokes, "trees": trees, "forest": forest, "crowns": crowns,
-        "listed": props.listed, "courts": courts, "dark": dark, "camps": camps, "glow": glow, "blight": blight, "roots": roots, "level": [], "nooks": [n_ for n_ in props.nooks] + flats, "flats": props.nooks + flats, "slabs": [], "bare": [],
+        "trails": trails, "swards": swards, "listed": props.listed, "courts": courts, "dark": dark, "camps": camps, "glow": glow, "blight": blight, "roots": roots, "level": [], "nooks": [n_ for n_ in props.nooks] + flats, "flats": props.nooks + flats, "slabs": [], "bare": [],
         "gates": [[x, y, min(q + 0.4, 6.0)] for x, y, q in props.rooms], "lamps": props.lamps, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": [], "paths": []}
 text = []
 for a, v in plan.items():
     many = isinstance(v, list) and v and isinstance(v[0], (list, dict))
     text.append(' "%s": %s' % (a, "[\n  " + ",\n  ".join(json.dumps(q) for q in v) + "\n ]" if many else json.dumps(v)))
 open(R + "data/land/painted/%s.json" % NAME, "w").write("{\n" + ",\n".join(text) + "\n}\n")
-by_hand = [o for o in props.out if "painted" in o or o.split(" ")[0] in ("arch", "arch_b", "tower", "mill", "sails", "hut", "low_a", "low_b", "rotunda") or o.startswith(("menhir", "snag"))]
+by_hand = [o for o in props.out if "painted" in o or o.split(" ")[0] in ("arch", "arch_b", "tower", "mill", "sails", "hut", "low_a", "low_b", "rotunda") or o.startswith(("menhir", "snag", "cairn", "grave", "wheel"))]
 print(len(props.listed), "pieces,", len(forest), "crowns,", len(props.out), "left out; by hand:", by_hand)

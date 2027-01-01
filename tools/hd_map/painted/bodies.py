@@ -20,7 +20,8 @@ if not WHICH.startswith("moor"):
 import drawn as D  # noqa: E402
 
 RIM, IN = 0.045, 0.165  # where the bevel ends, and the painted rim
-CELLS = {"plain": (0, 1, 2, 3, 4, 5), "crack": (6, 7, 8, 9), "moss": (10, 11), "leaf": (12,), "wheel": (13,)}
+CELLS = {"plain": (0, 1, 2, 3), "crack": (6, 7, 8, 9), "moss": (10, 11), "leaf": (12,), "star": (14,), "spiral": (15,)}
+SIGNS = {"leaves": 13, "gear": 4, "sun": 5}  # of near.py
 
 
 def far(p, what, seed, mid, a, level):
@@ -74,10 +75,10 @@ def main():
         _, _, _, (nx, ny), _, _ = D.outline(p, what, seed, mid[0] + np.cos(a) * r0, mid[1] + np.sin(a) * r0)
         long = np.roll(p, -1, 0) - p
         turn, scale = r.uniform(0, 6.283), 1 / 2.4
-        if what == "wheel":
-            cell, turn, scale = CELLS["wheel"][0], 0.0, 1 / 3.1
+        if what in ("wheel", "star", "spiral"):
+            cell, turn, scale = SIGNS[D.EMBLEM] if what == "wheel" else CELLS[what][0], 0.0, 1 / 3.1
         elif what == "plate":
-            cell, turn, scale = CELLS["wheel"][0], math.atan2(*long[0][::-1]), 1 / (np.hypot(*long[1]) * 1.05)
+            cell, turn, scale = SIGNS[D.EMBLEM], math.atan2(*long[0][::-1]), 1 / (np.hypot(*long[1]) * 1.05)
         elif what == "carved":
             cell, turn, scale = CELLS["leaf"][0], math.atan2(*long[np.argmax(np.hypot(*long.T))][::-1]), 1 / 0.95
         else:
@@ -87,7 +88,7 @@ def main():
         c = np.clip(tone * 255, 0, 255).astype(int)
         sunk, tilt, to = D.mood(seed, what)
         c = (c * (0.86 if sunk else 1)).astype(int)
-        out.append(struct.pack("<4f8B", mid[0], mid[1], turn, scale, *c, cell, len(a), {"wheel": 22, "over": 14}.get(what, 0), 255 if sunk else round(tilt * 800), round(to / (2 * math.pi) * 255)))
+        out.append(struct.pack("<4f8B", mid[0], mid[1], turn, scale, *c, cell, len(a), {"over": 14, **{k: 22 for k in D.MIDDLES}}.get(what, 0), 255 if sunk else round(tilt * 800), round(to / (2 * math.pi) * 255)))
         q = np.zeros(len(a), [("a", "<u2"), ("r", "<u2", 3), ("n", "u1"), ("f", "u1")])
         q["a"], q["r"] = np.round((a % (2 * math.pi)) / (2 * math.pi) * 65535), np.round(np.stack([r0, r1, r2], 1) * 1000)
         q["n"] = np.round((np.arctan2(ny, nx) % (2 * math.pi)) / (2 * math.pi) * 255)

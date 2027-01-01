@@ -170,6 +170,12 @@ class Land:
             x, y, turn = self.along(q, 12.0)
             squares.append([round(x, 2), round(y, 2), 4.2, round((turn + 45) % 90 - 45), 0.36])
         k["roads"], k["floors"], k["squares"] = self.roads, [f for f in floors if all(math.hypot(f[0] - s[0], f[1] - s[1]) > f[2] + s[2] - 1 or [f[0], f[1]] in m["starts"] for s in squares)], squares
+        r = np.random.default_rng(len(k["floors"]))
+        keep = {tuple(q) for q in m["starts"] + m["expands"] + m["enemy"]["halls"]}
+        for f in list(k["floors"]):  # every third or so is a square, its corners no further out than the ring was
+            if f[2] > 4.4 and (f[0], f[1]) not in keep and r.random() < 0.42:
+                k["floors"].remove(f)
+                squares.append([f[0], f[1], round(f[2] * 0.78, 2), int(r.integers(-44, 45)), round(f[3] + 0.04, 2)])
         k["boards"] = [[[round(r["foot"][0] - r["up"][0] * 0.3, 2), round(r["foot"][1] - r["up"][1] * 0.3, 2)], r["up"], r["long"] + 0.6, r["wide"], 1.2] for r in self.ramps]
         k["paving"] = [[self.w / 2, self.h / 2, 900, 0.42]] + [[f[0], f[1], round(f[2] * 2.9, 1), 0.86] for f in floors] + [[s[0], s[1], 13, 0.9] for s in squares] + [[*r["head"], 11, 0.8] for r in self.ramps]
         k["lights"] = [[f[0], f[1] + 0.8, round(f[2] * 1.55, 1), 1.0 if f[2] > 5 else 0.9] for f in floors] + [[s[0], s[1], 7.5, 0.95] for s in squares] + [[(r["foot"][0] + r["head"][0]) / 2, (r["foot"][1] + r["head"][1]) / 2, 7.5, 0.75] for r in self.ramps]
@@ -184,6 +190,48 @@ class Land:
         for x, y in r.uniform(0, 1, (4000, 2)) * [self.w, self.h]:
             if self.free[int(y), int(x)] > 5 and all(math.hypot(x - q[0], y - q[1]) > apart + q[2] * 0.4 for q in lights + out):
                 out.append([round(float(x), 1), round(float(y), 1), round(float(r.uniform(5.5, 7.5)), 1), 0.55])
+        return out
+
+    def trails(self, spots, floors, seed=5, apart=11):
+        """Footpaths from places off the road to the nearest road, over open ground of one height: [{wide, line}]."""
+        r, out = np.random.default_rng(seed), []
+        dots = [p for q in self.roads for p in self._dense(q)]
+        for x, y in spots:
+            near = sorted(dots, key=lambda p: math.hypot(p[0] - x, p[1] - y))[:1]
+            if not near:
+                continue
+            a, b = near[0]
+            far = math.hypot(a - x, b - y)
+            if not 7 < far < 30:
+                continue
+            side = r.uniform(0.10, 0.26) * r.choice((-1, 1)) * far
+            line = [(x, y), (x + (a - x) * 0.35 - (b - y) / far * side, y + (b - y) * 0.35 + (a - x) / far * side), (x + (a - x) * 0.70 - (b - y) / far * side * 0.4, y + (b - y) * 0.70 + (a - x) / far * side * 0.4), (a, b)]
+            dense = self._dense({"line": line})
+            while dense and self.cell(*dense[0]) == 0:  # begins where the rock ends
+                dense.pop(0)
+            if len(dense) < 9 or len({self.cell(*p) for p in dense}) != 1 or min(self.free[int(v), int(u)] for u, v in dense[3:]) < 1.5:
+                continue
+            mid = dense[len(dense) // 2]
+            if any(math.hypot(mid[0] - q["line"][len(q["line"]) // 2][0], mid[1] - q["line"][len(q["line"]) // 2][1]) < apart for q in out):
+                continue
+            out.append({"wide": 0.42, "line": [[round(u, 2), round(v, 2)] for u, v in dense[::4] + [dense[-1]]], "lost": round(float(r.choice((0.15, 0.3, 0.55, 1.0))), 2)})
+        return out
+
+    def lawns(self, keep_off, apart=17):
+        """The middles of wide ground with nothing on it: [(x, y, how far to the nearest thing)], the widest first."""
+        y, x = np.mgrid[0:self.h, 0:self.w] + 0.5
+        d = np.minimum(self.free, 30.0)
+        for a, b, q in keep_off:
+            d = np.minimum(d, np.hypot(x - a, y - b) - q)
+        for r in self.roads:
+            for a, b in self._dense(r)[::3]:
+                d = np.minimum(d, np.hypot(x - a, y - b) - r["wide"])
+        out = []
+        d = d.copy()
+        while d.max() > 4.5:
+            v, u = np.unravel_index(d.argmax(), d.shape)
+            out.append((float(u) + 0.5, float(v) + 0.5, float(d[v, u])))
+            d[np.hypot(x - u, y - v) < apart] = 0
         return out
 
     def islands(self, most=420):
