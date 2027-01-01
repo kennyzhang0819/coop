@@ -42,7 +42,7 @@ func _painted(m: RefCounted, w: World) -> void:
 		roots += int(g.cell(floori(p.x), floori(p.y)) != 0)
 		var before := low
 		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(p.x, q.foot, p.y))
-		for v: Vector3 in Kit.mesh("painted/crowns/" + String(q.piece).get_file().replace("oak", "crown")).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		for v: Vector3 in Kit.mesh("painted/leaves/" + String(q.piece).get_file()).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			var c := at * v
 			low += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
 		if low > before:
