@@ -63,6 +63,8 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Mission frame: objectives, bonus, timers, win and lose, score
 - [x] Night Freight: stop the trains; to be played and balanced by hand
 - [x] Menu: commander, mission, difficulty
+- [x] Larger maps, 240x240: plans, and to be walked in the simple art ([layouts.md](layouts.md))
+- [ ] The larger maps painted, and Night Freight moved onto the large foundry; before any second mission (the owner)
 
 ### Before any further mission (the owner, 1 January 2027)
 

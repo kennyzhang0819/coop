@@ -7,7 +7,7 @@ const FILE := "user://settings.cfg"
 const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"]}
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
-const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa"]}
+const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa", "moor_wide"]}
 const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto"}
 
 static var hud := 1.0 # how large the HUD is

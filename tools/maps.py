@@ -458,6 +458,7 @@ def mesa():
     m.save_plan("mesa")
 
 
-for f in (trains, nights, bell, foundry, moor, mesa):
-    if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
-        f()
+if __name__ == "__main__":
+    for f in (trains, nights, bell, foundry, moor, mesa):
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
+            f()
