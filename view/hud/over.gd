@@ -137,7 +137,7 @@ func _note(t: Dictionary, near: Rect2) -> void:
 		var me: RefCounted = hud.play.me()
 		for c: Array in costs:
 			Brush.picture(self, Brush.icon(c[0]), Rect2(cx - hud.px(2), y - hud.px(10), hud.px(20), hud.px(20)))
-			var poor: bool = c[0] == "ore" and me.ore < float(c[1]) or c[0] == "oil" and me.gas < float(c[1]) or c[0] == "supply" and me.supply + float(c[1]) > me.supply_max
+			var poor: bool = c[0] == "ore" and me.ore < float(c[1]) or c[0] == "oil" and me.gas < float(c[1]) or c[0] == "army" and me.supply + float(c[1]) > me.supply_max
 			cx += hud.px(21)
 			cx += Brush.text(self, Vector2(cx, y), c[1], f, ink[3] if poor else ink[0], -1, true) + hud.px(12)
 		y += hud.px(22)

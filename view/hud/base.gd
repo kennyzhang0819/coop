@@ -279,7 +279,7 @@ func error_at() -> Vector2:
 func stock() -> Array:
 	var p: RefCounted = play.me()
 	var tight: bool = p.supply + 0.01 >= p.supply_max
-	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["supply", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
 
 
 func clock_text() -> String:
@@ -579,7 +579,7 @@ static func tip_of(s: Dictionary) -> Dictionary:
 		if s.cost[1] > 0:
 			costs.append(["oil", str(int(s.cost[1]))])
 	if s.get("supply", 0) > 0:
-		costs.append(["supply", str(s.supply).trim_suffix(".0")])
+		costs.append(["army", str(s.supply).trim_suffix(".0")])
 	if s.get("energy", 0) > 0:
 		costs.append(["energy", str(int(s.energy))])
 	if s.get("time", 0) > 0:
