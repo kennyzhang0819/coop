@@ -12,6 +12,7 @@ const Signs := preload("res://view/signs.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
+const SAYS := {"start": "bell", "train": "time", "wave": "attack", "mail": "copper", "stopped": "hold", "escaped": "ping_danger", "won": "army", "hall": "building"} # what a mission says -> its picture
 
 var board: Node
 var world: RefCounted
@@ -70,6 +71,7 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	_show_goals()
 	words.away()
 	marks.begin()
 	# the squad is group 1 and the houses group 2; one begins with the houses in hand
@@ -80,6 +82,12 @@ func begin() -> void:
 	var squad: Vector2 = select.middle(select.army())
 	var home: Vector2 = select.halls()[0].pos
 	look(home if squad == Vector2.INF else home.lerp(squad, 0.55))
+
+
+func _show_goals() -> void:
+	if world.mission != null:
+		var g: Array = world.mission.goals(world)
+		hud.goals.put(g[0], g[1])
 
 
 func show_all(on: bool) -> void:
@@ -194,6 +202,13 @@ func heard() -> void:
 				signs.pay(e.pos, e.ore, e.oil)
 				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Brush.icon("copper"), Brush.GOOD, e.pos)
 				note(e.pos)
+			"goals":
+				_show_goals()
+			"say":
+				hud.tell(e.text, Brush.icon(SAYS.get(e.k, "bell")), Brush.WARN if e.bad else Brush.GOOD, e.pos)
+				if e.pos != Vector2.ZERO:
+					ping(e.pos, Brush.BAD if e.bad else Brush.WARN)
+					note(e.pos)
 			"stirs":
 				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Brush.icon("bell"), Brush.WARN, e.pos)
 				ping(e.pos, Brush.WARN)

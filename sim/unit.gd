@@ -132,6 +132,7 @@ var larva_t := 0.0
 var warp_t := 0.0
 var carry := 0
 var carry_gas := false
+var in_step := 0.0 # the most it walks at, to stay with the others; 0: as fast as it can. Whoever changes it sets `wet`
 var away := false # a worker who was told to do something else: nobody calls it back
 var cargo: Array = []
 var inside := 0

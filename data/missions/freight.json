@@ -1,0 +1,31 @@
+{
+"name": "Night Freight",
+"map": "foundry",
+"solo": true,
+"text": "The Blight moves its stock by night, over our own rails. Stop the trains.",
+"lives": {"casual": 4, "normal": 3, "hard": 2, "brutal": 2},
+"warn": 30,
+"hp": {"casual": 0.35, "normal": 0.6, "hard": 1.0, "brutal": 1.5},
+"speed": 0.95,
+"gap": 4.4,
+"trains": [
+{"at": 165, "track": 0, "hp": 2200, "cars": 2, "guard": 150},
+{"at": 285, "track": 0, "hp": 3600, "cars": 2, "guard": 350},
+{"at": 405, "track": 1, "hp": 5000, "cars": 3, "guard": 550},
+{"at": 525, "track": 0, "hp": 7000, "cars": 3, "guard": 850},
+{"at": 645, "track": 1, "hp": 9000, "cars": 3, "guard": 1200},
+{"at": 765, "track": 0, "hp": 8000, "cars": 3, "guard": 1100},
+{"at": 795, "track": 1, "hp": 8000, "cars": 3, "guard": 1100},
+{"at": 900, "track": 0, "hp": 14000, "cars": 4, "guard": 2400}
+],
+"pays": {"train": [150, 100], "car": [40, 25], "mail": [300, 200]},
+"mails": [
+{"at": 465, "track": 1, "hp": 2600, "speed": 1.9},
+{"at": 720, "track": 0, "hp": 5000, "speed": 2.2}
+],
+"waves": [[75, 3], [210, 0], [330, 3], [450, 1], [570, 0], [690, 2], [810, 3], [930, 0]],
+"houses": [["blight_hall", 152.5, 142.5], ["blight_hut", 161.5, 145.5], ["blight_shop", 160.5, 137.5], ["blight_spine", 144, 136], ["blight_spine", 144, 146], ["blight_spore", 148, 150],
+["blight_hall", 24.5, 142.5], ["blight_hut", 15.5, 145.5], ["blight_shop", 16.5, 137.5], ["blight_spine", 33, 138], ["blight_spine", 33, 146], ["blight_spore", 28, 150],
+["blight_spine", 112, 124], ["blight_spine", 46, 124], ["blight_spine", 160, 83]],
+"posts": [[152, 137, 700, 8], [25, 136, 700, 8], [113, 132, 400, 4], [44, 132, 400, 4], [160, 72, 300, 2]]
+}

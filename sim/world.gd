@@ -3,6 +3,8 @@ extends "res://sim/camps.gd"
 
 const Player := preload("res://sim/player.gd")
 
+const Mission := preload("res://sim/missions/mission.gd")
+
 const HEAL_LOOK := 9.0
 const PINGS: Array[String] = ["look", "danger", "coming"]
 
@@ -15,7 +17,10 @@ func begin(o: Dictionary) -> void:
 	difficulty = o.get("difficulty", "normal")
 	mutator = o.get("mutator", "none")
 	diff = Defs.DIFF[difficulty]
-	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % o.mission))
+	if o.has("game"):
+		mission = Mission.make(o.game)
+	var land_of: String = o.get("mission", "") if mission == null else mission.d.map
+	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
 	for i in 3:
 		var p := Player.new()
 		p.id = i
@@ -34,12 +39,15 @@ func begin(o: Dictionary) -> void:
 		spawn("ore", 3, Vector2(q[0], q[1]))
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
-	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
+	var alone: bool = mission != null and mission.d.get("solo", false) # then the second base is free land
+	for i in (1 if alone else 2) if not map.has("bare") else 0: # tests put up what they need themselves
 		_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("squad", true))
 	if not map.has("bare"):
 		_crew_up(true)
 	if o.get("camps", true):
-		_lay_camps(o.get("mission", ""))
+		_lay_camps(land_of)
+	if mission != null:
+		mission.begin(self)
 	recount()
 	_grounds()
 	_fill_buckets()
@@ -137,6 +145,8 @@ func step() -> void:
 	if probing: probe.call("shots")
 	_zones()
 	_keep_camps()
+	if mission != null:
+		mission.step(self)
 	if probing: probe.call("zones")
 	_heroes()
 	_reap()
@@ -347,6 +357,8 @@ func _act(u: Unit) -> void:
 				u.moving = false
 		"cast":
 			over = run_cast(u, o)
+		"rail":
+			over = _roll(u, o)
 		"mine":
 			over = _mine(u, o)
 	if over and not u.orders.is_empty() and u.orders[0] == o:
@@ -458,7 +470,7 @@ func _reap() -> void:
 
 
 func _lost_all() -> void:
-	if tick % TICK != 0 or state != "playing":
+	if tick % TICK != 0 or state != "playing" or mission != null:
 		return
 	if not units.any(func(u: Unit) -> bool: return u.owner < 2 and u.structure):
 		state = "lost"
@@ -790,6 +802,8 @@ func print_of() -> int:
 	var all: Array = [tick, rng.state, units.size()]
 	for p: RefCounted in players:
 		all.append_array([p.ore, p.gas, p.supply])
+	if mission != null:
+		all.append_array(mission.print_of())
 	for u in units:
 		all.append_array([u.id, u.pos, u.hp])
 	return hash(all)
