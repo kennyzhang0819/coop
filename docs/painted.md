@@ -69,7 +69,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- **The owner's colour** covers about a quarter of a unit at most, as the game's camera sees it, in few large pieces; beside it a unit has colours of its own (`tools/team_share.gd` measures). Owners' colours (`OWNERS` in `view/units3d.gd`): the player crimson, the ally gold, the Blight violet, and no blue: the owner of the game does not like it. For some hours on 1 January 2027 it was to be a badge of a tenth only; they took that back. The Blight's cloth has colours of its own (`view/dyes.gd`).
+- **The owner's colour** covers about a quarter of a unit at most, as the game's camera sees it, in few large pieces; beside it a unit has colours of its own (`tools/team_share.gd` measures). Owners' colours (`view/dyes.gd`): the player's as he chooses it in the settings, [gold or one of six others](images/hud/colours.jpg) (`tools/colours_shot.gd`), the ally crimson, the Blight violet, and no blue: the owner of the game does not like it. For some hours on 1 January 2027 it was to be a badge of a tenth only; they took that back. The Blight's cloth has colours of its own (`view/dyes.gd`).
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -144,6 +144,17 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
 - **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`).
 
+### From near
+
+[At 15, 24 and 34 m, before and now](images/painted/stones_far.jpg); [a piece of it, dot for dot as a Retina screen shows it](images/painted/stones_near.jpg). The picture of the ground has 42 dots a metre, a screen shows up to 300. So what has an edge is a body over the same thing in the picture, and from beyond 58 m the picture is enough.
+
+- **Stones**: `bodies.py` writes every outline of `drawn.py` to `stones.bin`, `view/hd_painted/stones.gd` makes regions of 16 m of them, 3 cm high. Their rim is worked out in `painted_stone.gdshader` from how far a dot is from the edge. Cracks, carvings, moss and the brush come from `near/stones.webp`.
+- **Tufts and flowers** are written by `ground.py` (`tufts_*.bin`), drawn in `near/blades.webp`, and sway.
+- **Meadow and earth** get blades and strokes from `near/soil.webp` as one comes near.
+- `light.webp` is the light painted on the ground; all of these take it from there. Marks lie at 0.07, nothing here is higher than 0.06.
+- A large map is laid out by `rules.py` from its JSON (`lanes`, `places`, ramps, blocked islands): roads, floors, steps, where paving is whole, pools of light. The plan script of a map takes that and mends the finest places by hand.
+- After a change: `near.py` (the three pictures, for all maps), `ground.py`, `bodies.py <map>`.
+
 ### Props
 
 - **One picture a map**: `props.py` makes all of a map's things into one set of many materials (`MADE_OF`; `Work.of("iron")` says what the next shapes are made of), merged by region. Forty-six kinds cost 2 to 8 draws a view. Colours stay duller than units, without crimson, gold or violet.
@@ -211,7 +222,7 @@ Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/
 
 ## The colours of the Beasts
 
-The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is crimson, gold or violet. Measured with `tools/team_share.gd`.
+The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is a colour a player can choose, or violet. Measured with `tools/team_share.gd`.
 
 | | Its own | The owner's |
 | --- | --- | --- |

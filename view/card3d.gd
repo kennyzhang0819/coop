@@ -4,7 +4,6 @@ extends RefCounted
 
 const Brush := preload("res://view/hud/brush.gd")
 const Keys := preload("res://view/keys.gd")
-const Houses := preload("res://view/houses.gd")
 const CELLS := 12
 const BACK := 11
 # what a hall builds, in this order; anything else a race builds comes after
@@ -83,6 +82,34 @@ func _back() -> Dictionary:
 	return _plain("back", "cancel", "Escape", "Back", "", func() -> void: page = "")
 
 
+## What only this kind learns, in the bottom row, for all of them at once. The house of research does the work wherever it stands. Returns what is not known yet.
+func _own_ups(out: Array, kind: String) -> Array:
+	var w: RefCounted = play.world
+	var all: Dictionary = w.Defs.UPGRADES
+	var open: Array = []
+	kind = w.Defs.UNITS[kind].get("base", kind) # a Howitzer that has dug in is one
+	for k: String in all:
+		var d: Dictionary = all[k]
+		if not kind in d.get("for", []) or w.players[0].up(k) >= int(d.get("levels", 1)):
+			continue
+		open.append(k)
+		var school: String = play.orders.school_of(k)
+		var s := _to_learn(k, [])
+		if gone(s): # under way: how long still
+			s = _plain(k, d.icon, d.k, d.name, d.text, func() -> void: pass)
+			s.err = "Being researched"
+			for b: RefCounted in w.units:
+				if b.owner == 0 and b.structure:
+					for q: Dictionary in b.queue:
+						if q.k == k:
+							s.secs = (q.total - q.t)
+							s.cd = clampf(1.0 - q.t / q.total, 0.0, 1.0)
+		elif play.orders.schools(k).is_empty():
+			s.err = "Needs " + w.Defs.UNITS[school].name
+		_put(out, 8, s)
+	return open
+
+
 # --- those who walk ---
 
 ## What one clicks: attack, stop, hold, and what this one can do. Move and Patrol have only their keys.
@@ -96,8 +123,9 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 		out[2] = _common(_plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"})), "hold")
 	if d.has("worker"):
 		out[4] = _plain("gather", "dig", "G", "Back to Work", "To its patch or pump. Right click on ore or a pump to choose one.", func() -> void: play.orders.give({"t": "gather"}))
+	var learn := _own_ups(out, us[0].kind)
 	for a: String in d.abilities:
-		if not a in NO_CELL:
+		if not a in NO_CELL and not play.world.Defs.ABILITIES[a].get("up", "") in learn: # its own research stands there until it is known
 			_put(out, 4, _ability(a, us))
 	for s: Dictionary in out:
 		if not s.is_empty() and d.get("auto", {}).has(s.id):
@@ -129,7 +157,7 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[k]
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": Houses.text_of(w.Defs, k), "cost": d.cost, "time": d.time,
+	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
@@ -224,7 +252,8 @@ func _work(out: Array, done: Array, d: Dictionary) -> void:
 	for i in d.makes.size():
 		out[i] = _to_train(d.makes[i], done)
 	var next: int = ceili(d.makes.size() / 4.0) * 4
-	_school(out, next, d.ups.map(func(k: String) -> Dictionary: return _to_learn(k, done)))
+	_school(out, next, d.ups.filter(func(k: String) -> bool: return not play.world.Defs.UPGRADES[k].has("for")).map(func(k: String) -> Dictionary: return _to_learn(k, done)))
+	_own_ups(out, done[0].kind)
 	for a: String in d.abilities:
 		if not a in NO_CELL:
 			_put(out, 4, _ability(a, done))
@@ -282,4 +311,4 @@ func _to_learn(k: String, _us: Array) -> Dictionary:
 		return _gone(d.k)
 	var cost: Array = w.up_cost(0, k)
 	return {"id": k, "pic": Brush.icon(d.icon), "k": d.k, "name": d.name + (" " + "I".repeat(n + 1) if most > 1 else ""), "text": d.text, "cost": cost, "time": d.time,
-		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}
+		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "learn": true, "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}

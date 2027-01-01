@@ -1,6 +1,6 @@
 # The game: what we play
 
-Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, nobody who has to look after workers, farming as in League of Legends' jungle, production by hand with a queue, a rally point set by hand, and no slow first minutes. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
+Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, nobody who has to look after workers, farming as in League of Legends' jungle, production by hand with a queue, a rally point set by hand, and no slow first minutes. One plays alone for now ("u can build it as single player for now"): no second commander, his place on each map is a free expansion. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
 
 Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`, `map=foundry`). Each of the three maps has ten camps: four Bulls, three Hexers, three pairs of Brothers.
 
@@ -52,7 +52,7 @@ Guards mind nobody until somebody hits them or casts at them, then the whole cam
 | **Bog Hexer**, imps and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
-The Brothers' vent gets a pump by itself, 160 oil a minute for both players, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
+The Brothers' vent gets a pump by itself, 160 oil a minute, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
 
 ![Five Mechanics sent out of the base](images/gameplay/workers.jpg)
 

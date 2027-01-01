@@ -16,12 +16,13 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 | over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
 | over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
-| several, up to 200 | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds. In one row to four; the more, the smaller. Among the smallest only who is hurt has a bar. No numbers of how many |
+| several | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds, all of one size. Two rows are a page; for more there are numbered tabs at the side, a red bar under one on whose page somebody has less than half his life. Tab, to the next kind, turns to its page. No numbers of how many |
 
 ## The grid
 
 Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells. Little of it (the owner: "do less"): a cell with nothing in it is not there, and the land behind it is the land's.
 
+- **What only one kind learns is on that kind's own card**, in the bottom row (`for` in data/upgrades.json); the house of research does the work wherever it stands, and teaches itself only what all have. Texts speak of the kind in the plural, so that nobody takes it for this one alone.
 - **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and a twelfth stands in the last cell until Cancel needs it, then where something is known or on its way. Nothing is ever left out ([halls and research buildings](images/hud/cards.jpg)). Last cell: back, cancel, the last one out of the queue.
 - **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then, from the next row, its own things (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
 - **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot.
@@ -30,20 +31,35 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 ## The stroke tells
 
-No picture in it can be pressed, and a press on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+
+## Three other grounds, to choose from
+
+The owner is no longer sure of the brush strokes (1 January 2027). Until he has chosen, the setting HUD ground, or `-- skin=a`, `b`, `c` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
+
+- **a, oak and brass**: dark wood with a thin worn edge, icons in round wells.
+- **b, glass**: dark, clear and soft, a hair line of warm light along the top. The quietest.
+- **c, leather**: stitched round the edge, icons on round patches, the portrait on a square one.
+
+What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
+
+## The player's colour
+
+Chosen under Display in the settings, kept, and taken up at once: `Settings.colour`, `Dyes.CHOICE`. Gold unless he chooses; then teal, green, orange, white, pink or crimson, never blue or violet. Bodies and houses are made anew (`dye_anew` in `view/units3d.gd`); dots on the map, what lies behind a portrait and the page before the game ask `Dyes.owner`.
+
+Portraits and icons have their cloth in a picture of its own, in white, `art/hud/faces/dye/` and `art/hud/icons/dye/`, and `Brush.picture` lays it over the rest in his colour. `faces.gd` and `icons.py` make both out of two pictures, one with black cloth and one with grey. In `icons.py` the cloth is `OURS`. To try one: `-- colour=teal`. `tests/colour_check.gd`.
 
 ## The map
 
-Always a square, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
+Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
 
 ## Ornament
 
-In five places, and nothing moves without a cause:
+In four places, and nothing moves without a cause:
 
 - the **edge of the stroke**: painted from left to right in 0.2 s when something is selected, dries in 0.28 s when nothing is;
 - the **splash** of the owner's colour behind the portrait, which lands when another kind leads;
 - a few **drops of gold** where the brush left the paper;
-- the **torn edge of the map**;
 - the **rings of the powers**, painted round while they wait, and one splash when they are ready.
 
 Input never waits for it. It can be switched off in the settings.

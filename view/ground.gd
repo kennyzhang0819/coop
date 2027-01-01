@@ -179,7 +179,7 @@ func _build(look: Dictionary) -> void:
 		for x in range(-PAD, size.x + PAD):
 			var falls := false
 			if cell(x, y) == 0:
-				for q: Array in look.sunk:
+				for q: Array in look.get("sunk", []):
 					falls = falls or (x >= q[0] and y >= q[1] and x < q[2] and y < q[3])
 			sinks = sinks or falls
 			if not falls:

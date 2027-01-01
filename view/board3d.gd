@@ -22,7 +22,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
-const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell"]
+const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "moor_wide", "foundry_wide", "mesa_wide"]
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -43,7 +43,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": ""} # mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -122,7 +122,7 @@ func open(name: String) -> void:
 			o[k] = float(setup[k])
 	world.begin(o)
 	clock.take(world)
-	var wait := Loading.over(self, Looks.ALL[name_of].get("title", name_of.capitalize()), world.map, Looks.ALL[name_of])
+	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of))
 	dress()
 	Units.warm(_who_may_come(), wait.say)
 	wait.done()
@@ -131,9 +131,9 @@ func open(name: String) -> void:
 		stress.begin()
 
 
-## What these look like: the units and buildings of both commanders, the foes of a mission, and who stands here already.
+## What these look like: the units and buildings of who plays, the foes of a mission, and who stands here already.
 func _who_may_come() -> Array:
-	var races := [World.Defs.COMMANDERS[setup.me].race, World.Defs.COMMANDERS[setup.ally].race]
+	var races: Array = world.players.filter(func(p: RefCounted) -> bool: return p.commander != "").map(func(p: RefCounted) -> String: return p.c.race)
 	if setup.mission != "":
 		races.append("blight")
 	var arts := {}
@@ -152,7 +152,7 @@ func dress() -> void:
 		land.free()
 	land = Node3D.new()
 	add_child(land)
-	look = Looks.ALL[name_of].duplicate()
+	look = Looks.of(name_of)
 	terrain = null
 	scenery = null
 	dresser = null

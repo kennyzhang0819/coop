@@ -48,7 +48,7 @@ Milestone: a test per ability. Side by side, one agent per faction.
 
 ## Gate: the owner verifies (opened for the first mission)
 
-The owner on 1 January 2027: "yes, start the first mission." **That opens stage 3 and Night Freight only: no ally AI, no online play, no second mission** until they say so. What they have still to play and judge:
+The owner on 1 January 2027: "yes, start the first mission." **That opened stage 3 and Night Freight; since the night of that day further missions may start as well. Still no ally AI and no online play** until they say so. What they have still to play and judge:
 
 - [ ] The new economy, camps and quick start, a first version to play: [gameplay.md](gameplay.md)
 - [ ] Mechanics: controls, economy, every unit and ability, played by hand
@@ -63,6 +63,20 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Mission frame: objectives, bonus, timers, win and lose, score
 - [x] Night Freight: stop the trains; to be played and balanced by hand
 - [x] Menu: commander, mission, difficulty
+- [x] Larger maps, 240x240: plans, and to be walked in the simple art ([layouts.md](layouts.md))
+- [ ] The larger maps painted, and Night Freight moved onto the large foundry; before any second mission (the owner)
+
+### The night of 1 January 2027, the owner's list
+
+"1. commander design. and also the page's design. after i click start it should be a screen for me to pick mission, commander with portraits, abilities previews and per commander upgrade nodes. Reference the sc2 prepare screen 2. extra missions can start. 3. tweak the beast a bit. no more creep.larva system is ok. 4. minimap fog of war / darkness, and minimap icons for enemy attack waves moving, and minimap boss icon 5. for hud, do glass for now."
+
+- [ ] The three commanders anew, with nodes to lay and experience (claude/commanders)
+- [ ] Their portraits; pictures of the missions (claude/units-beasts, claude/units-plants)
+- [ ] The prepare screen (claude/hud-ideas)
+- [ ] The Long Night on the large moor, The Old Bell on the large mesa (claude/missions)
+- [ ] Beasts without creep
+- [ ] Minimap: fog, waves on their way, bosses and goals
+- [ ] Glass as the HUD's ground
 
 ### Before any further mission (the owner, 1 January 2027)
 
@@ -71,10 +85,14 @@ Milestone: Night Freight won and lost, start to finish.
 - [ ] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
 - [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
 - [ ] Night Freight fitted to the larger foundry
-- [ ] Single player for now: the second commander is a switch, off by default
-- [ ] The player's colour: gold, others in Settings
+- [x] Single player for now: the second commander is a switch, off by default; no map keeps a place for him
+- [ ] Two proper expansions a map
+- [ ] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
+- [x] The player's colour: gold, others in Settings
 
 ## Stage 4: An ally
+
+Not now: the owner wants one player alone for the time being (1 January 2027). The rules for two stay in the sim and are tested; `ally=gardener` puts up his base (`tests/alone_check.gd`).
 
 Milestone: a scripted ally who builds, fights and helps with the objective. He also takes over when a person leaves.
 

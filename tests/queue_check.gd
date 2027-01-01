@@ -49,28 +49,17 @@ func _init() -> void:
 	ok(hud.work_of(b).idle, "the other is idle")
 	ok(_spots("u%d" % b.id).size() == 1 and _spots("u%d" % b.id)[0].tip.call().text == "Idle", "and says so")
 	ok(hud.work_of(world.unit(play.select.army()[0])).is_empty() and hud.work_of(play.select.halls()[0]).get("idle", false) == false, "units and a hall that makes none are not idle")
-	# more to learn than there are cells
+	# what all have is learned at the house, three side by side
 	var school: RefCounted = world.spawn("counting_house", 0, a.pos + Vector2(0, 9))
-	var was: Array = school.d.ups
 	play.select.put([school.id])
-	var ids := func() -> Array: return play.card.squares().map(func(s: Dictionary) -> String: return s.get("id", ""))
-	var first: Array = ids.call()
-	ok(was.size() == 12 and first == was, "twelve upgrades in twelve cells")
-	var keys: Array = play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k)
-	var free: Array = was.filter(func(k: String) -> bool: return world.research_error(0, k) == "").slice(0, 4)
-	for k: String in free:
+	var ids := func() -> Array: return play.card.squares().map(func(s: Dictionary) -> String: return s.get("id", "")).filter(func(s: String) -> bool: return s != "")
+	ok(ids.call() == ["h_attack", "h_armor", "h_heavy"], "three upgrades at the War College")
+	for k: String in ["h_attack", "h_armor", "h_heavy", "stim"]:
 		ok(world.command(0, {"c": "research", "b": school.id, "k": k}) == "", "%s is ordered" % k)
-	ok(hud.rows_of(school).map(func(r: Dictionary) -> bool: return r.get("live", false)) == [true, true, true, false], "three are studied side by side, the fourth waits")
-	var then: Array = ids.call()
-	ok(then[11] == "cancel" and then[0] == was[11], "Cancel takes the last cell, and who stood there that of the first on its way")
-	ok(was.all(func(k: String) -> bool: return k in then or k in free), "nobody is missing")
+	ok(hud.rows_of(school).map(func(r: Dictionary) -> bool: return r.get("live", false)).slice(0, 4) == [true, true, true, false], "three are studied side by side, the fourth waits")
+	ok(ids.call() == ["cancel"], "what is on its way leaves its cell")
 	while not school.queue.is_empty():
 		world.command(0, {"c": "cancel", "b": school.id, "i": -1})
-	world.players[0].ups[first[3]] = 1
-	then = ids.call()
-	ok(then[3] == was[11] and then.slice(4, 11) == first.slice(4, 11), "one is known: the twelfth takes its cell, the others stay")
-	ok(play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k) == keys, "and keep their letters")
-	world.players[0].ups.erase(first[3])
 	world.players[0].ups["h_attack"] = 1
 	ok(play.card.squares()[0].id == "h_attack" and play.card.squares()[0].badge == "II", "the next level is in the same cell")
 	world.players[0].ups.erase("h_attack")

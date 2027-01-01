@@ -1,5 +1,5 @@
 extends Control
-## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with a torn edge;
+## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with straight edges;
 ## the land keeps its shape in the middle of it, and where there is none it is black.
 ## The land is painted from its shape (view/ground.gd).
 
@@ -17,8 +17,8 @@ const LANDS := {
 	"foundry": [Color("6f6070"), Color("92808c"), Color("3b3240"), Color("c2481c"), Color("f0923c")],
 }
 const Camps := preload("res://sim/camps.gd")
+const Dyes := preload("res://view/dyes.gd")
 const TRACK := Color("3d3836")
-const DOTS: Array[Color] = [Color("ff5a5f"), Color("ffc83d"), Color("a877ff"), Color("cfc6b8")]
 
 var hud: CanvasLayer
 var spots: Array = []
@@ -35,7 +35,6 @@ var _moss: ImageTexture
 func _init(h: CanvasLayer) -> void:
 	hud = h
 	_paint.shader = load("res://view/hud/map.gdshader")
-	_paint.set_shader_parameter("edge", Brush.tex("frames/a_map"))
 	_ground.material = _paint
 	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -50,7 +49,7 @@ func begin() -> void:
 	var w: RefCounted = hud.play.world
 	var g: Ground = hud.play.board.ground
 	var name_: String = hud.play.board.name_of
-	var tones: Array = LANDS.get(name_, LANDS.get(Looks.ALL.get(name_, {}).get("skin", ""), LANDS.trains))
+	var tones: Array = LANDS.get(name_, LANDS.get(name_.trim_suffix("_wide"), LANDS.trains))
 	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/hud/map.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
 	_moss_at = -1
@@ -152,7 +151,7 @@ func _draw_dots() -> void:
 			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))
-			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else DOTS[mini(o.owner, 3)])
+			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else Dyes.dot(o.owner))
 			if turn == 2:
 				col = Color.WHITE
 			var r := Rect2((at(o.pos) - Vector2(s, s) / 2.0).round(), Vector2(s, s).round())

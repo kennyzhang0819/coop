@@ -25,8 +25,17 @@ ROWS = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["rows"]
 CELLS = np.array([[int(c) for c in r] for r in ROWS])
 SCENERY = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["scenery"]
 
-FROM, SIDE, MANY = (-8, -16), 48, 4  # first cell of the first picture, cells a picture, pictures a row; known to view/hd_painted/land.gd
-PPM, EDGE, MORE = 42, 16, 112  # dots a cell; dots over the edge that a picture keeps, and more that only paint sees
+MANY, MORE = 4, 112  # pictures a row, however large the map; dots that only paint sees
+FROM, SIDE, PPM, EDGE = (-8, -16), 48, 42, 16  # first cell, cells a picture, dots a cell, dots over the edge that a picture keeps: see fit
+
+
+def fit(wide, high):
+    """The grid of pictures over a map, each 2048 dots, at least 8 cells beyond the map all round; view/hd_painted/land.gd, `box_of`, has the same."""
+    global FROM, SIDE, PPM, EDGE
+    SIDE = math.ceil((max(wide, high) + 16) / MANY / 8) * 8
+    FROM = ((wide - MANY * SIDE) // 2, (high - MANY * SIDE) // 2)
+    PPM = 2016 // SIDE
+    EDGE = (2048 - SIDE * PPM) // 2
 
 
 def col(h):
@@ -443,6 +452,8 @@ def open_():
     seen, sun, f = shapes(c)
     if "day" in f:  # for what stands on the ground (painted_piece.gdshader), half of it a whole
         Image.fromarray((np.clip(f["day"][4::10, 4::10] / 2, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "day.webp"), lossless=True)
+        half = np.clip(nd.zoom(f["light"], (0.5, 0.5, 1), order=1) / 2, 0, 1)  # all of it, for stones and blades (bodies.py)
+        Image.fromarray((half * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "light.webp"), quality=94, method=5)
     hard = getattr(c, "crisp", np.zeros_like(sun))  # cut stone and iron, where a shell leaves no crater
     dust = np.dstack([np.clip(seen, 0, 1), (hard > 0.7).astype(float)])[5::10, 5::10]
     Image.fromarray((dust * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, "dust.webp"), lossless=True, exact=True)  # a dot a cell
@@ -470,6 +481,9 @@ def tile(row, column):
         hard = np.zeros_like(c.x)
         drawn.lay(c, img, hard)
         drawn.grow(c, img, hard, f)
+        x0, y0 = FROM[0] + column * SIDE, FROM[1] + row * SIDE
+        mine = [q for q in c.tufts if x0 <= q[0] < x0 + SIDE and y0 <= q[1] < y0 + SIDE]
+        np.array(mine, "<f4").reshape(-1, 9).tofile(os.path.join(OUT, f"tufts_{row}{column}.bin"))
         img = img * f["light"]
     return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
@@ -529,6 +543,7 @@ def save(name, a):
 
 
 def main(script):
+    fit(CELLS.shape[1], CELLS.shape[0])
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
         from concurrent.futures import ThreadPoolExecutor

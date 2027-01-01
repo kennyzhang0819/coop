@@ -5,11 +5,13 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
+from PIL import Image
+import paint
 from paint import Canvas, save, rgb, spline
 
 SIZE = 128
-# OURS is the player's crimson, as OWNERS in view/units3d.gd
-STEEL, GOLD, WOOD, OURS, RED, LEAF, BONE, VIOLET, CYAN = '#8f97a8', '#dca338', '#9a6238', '#c8323c', '#cf4536', '#6aa63e', '#e6d6b0', '#8a5cc8', '#4cc4e0'
+# OURS is the cloth in the player's own colour: it goes into a picture of its own, dye/<name>.webp, and the HUD lays it on
+STEEL, GOLD, WOOD, OURS, RED, LEAF, BONE, VIOLET, CYAN = '#8f97a8', '#dca338', '#9a6238', 'ours', '#cf4536', '#6aa63e', '#e6d6b0', '#8a5cc8', '#4cc4e0'
 
 
 def turned(pts, deg, at=(50, 50), scale=1.0, move=(0, 0)):
@@ -58,7 +60,7 @@ def stop(c): # an open gauntlet
 
 def shield_(c, face=OURS, sign=True):
     out = [(50, 6), (70, 11), (88, 12), (87, 44), (76, 72), (50, 95), (24, 72), (13, 44), (12, 12), (30, 11)]
-    c.form(c.blob(out), GOLD, 5, 1.2)
+    c.form(c.blob(out), STEEL if face == OURS else GOLD, 5, 1.2) # steel, or a golden player's would be all gold
     c.form(c.blob(turned(out, 0, (50, 48), 0.80)), face, 16, 0.9, ink=1.0)
     if sign:
         c.form(c.poly([(45, 22), (55, 22), (55, 38), (70, 38), (70, 48), (55, 48), (55, 74), (50, 79), (45, 74), (45, 48), (30, 48), (30, 38), (45, 38)], 0.8), BONE, 4, 1.0, ink=1.0)
@@ -244,7 +246,7 @@ def cloak(c):
 
 
 def army(c): # a helm with a plume
-    c.form(c.blob([(34, 20), (20, 8), (38, 2), (66, 3), (88, 16), (96, 40), (90, 62), (80, 48), (72, 28), (54, 18)]), RED, 9, 1.0, rough=1.8)
+    c.form(c.blob([(34, 20), (20, 8), (38, 2), (66, 3), (88, 16), (96, 40), (90, 62), (80, 48), (72, 28), (54, 18)]), OURS, 9, 1.0, rough=1.8)
     c.form(c.blob([(20, 50), (26, 28), (46, 17), (66, 23), (78, 42), (80, 70), (74, 90), (54, 88), (50, 95), (28, 90), (20, 72)]), STEEL, 18, 1.15, shine=0.9)
     c.lay(c.wobble(c.poly([(19, 50), (54, 54), (53, 63), (20, 59)], 0.6), 0.4), rgb('#2a1a34'), 1)
     c.form(c.line([(50, 20), (55, 50), (51, 90)], 7, True), GOLD, 4, 1.1, ink=1.2)
@@ -349,9 +351,30 @@ ALL = [move, stop, hold, shield, attack, patrol, rally, cancel, building, rampar
 def one(job):
     f, out = job
     small = {'watch': 0.9, 'yamato': 0.9, 'fuel': 0.95, 'barbs': 0.95}.get(f.__name__, 1.0) # those that reach over the right or lower edge
-    c = Canvas(SIZE, unit=SIZE / 100 * small, seed=sum(map(ord, f.__name__)))
-    f(c)
-    save(c.done(), '%s/%s.webp' % (out, f.__name__))
+    two = []
+    for own in ('#000000', '#9e9e9e'):
+        paint.OWN[0] = own
+        c = Canvas(SIZE, unit=SIZE / 100 * small, seed=sum(map(ord, f.__name__)))
+        f(c)
+        two.append(c.done())
+    base, cloth = apart(*two)
+    save(base, '%s/%s.webp' % (out, f.__name__))
+    if cloth:
+        save(cloth, '%s/dye/%s.webp' % (out, f.__name__))
+
+
+def apart(black, grey):
+    """As apart() in faces.gd: the picture without the cloth, and the cloth in white."""
+    b, g = np.array(black) / 255, np.array(grey) / 255
+    p = np.clip((g - b)[..., :3] / (0x9e / 255), 0, None)
+    a = np.clip(p.max(2), 0, 1) * (b[..., 3] > 0.02)
+    a[a < 0.03] = 0
+    if (a > 0).sum() < 20:
+        return black, None
+    a = a[..., None]
+    rest = np.dstack([np.clip(b[..., :3] / np.maximum(0.02, 1 - a), 0, 1), b[..., 3:]])
+    cloth = np.dstack([np.where(a > 0, p / np.maximum(a, 1e-6), 1), a * b[..., 3:]])
+    return [Image.fromarray((np.clip(q, 0, 1) * 255 + 0.5).astype('uint8'), 'RGBA') for q in (rest, cloth)]
 
 
 if __name__ == '__main__':
@@ -359,7 +382,7 @@ if __name__ == '__main__':
     from icons_more import MORE
     ALL += MORE
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '../../art/hud/icons')
-    os.makedirs(out, exist_ok=True)
+    os.makedirs(out + '/dye', exist_ok=True)
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else None
     with ProcessPoolExecutor() as p:
         list(p.map(one, [(f, out) for f in ALL if not only or f.__name__ in only]))
