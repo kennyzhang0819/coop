@@ -603,6 +603,8 @@ func _let_go(o: Dictionary) -> void:
 			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
 				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
 				o.from = o.tips[0]
+		if o.style.has("from"):
+			o.from = units.place_of(u.id, o.style.from, o.from)
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
 
 

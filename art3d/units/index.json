@@ -104,45 +104,6 @@
    }
   }
  },
- "bomber": {
-  "faction": "humans",
-  "height": 0.82,
-  "wide": 2.34,
-  "tris": 3824,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "set": {
-    "seconds": 1.4,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.0
-   }
-  }
- },
  "bone_altar": {
   "faction": "beasts",
   "height": 3.15,
