@@ -3,6 +3,7 @@ extends SceneTree
 ## -s tools/clip3d.gd -- map=moor hd=1 pack=0 <folder>:<x>,<y>[,<x to>,<y to>] [frames=48] [army=<x>,<y>] [held=<seconds>]
 ## [share=<from>-<to>: only these frames, so that several runs can work on one clip] [distance=<metres>]
 ## [fight=<x>,<y>: painted Archers from the left, Brutes and Shamblers from the right]
+## [stroll=<x>,<y>,<x to>,<y to>: three Archers and a Thornblade walk there]
 ## The camera glides from the first cell to the second. Then: ffmpeg -framerate 12 -i <folder>/%03d.jpg out.mp4
 
 func _init() -> void:
@@ -27,6 +28,12 @@ func _init() -> void:
 		if a.begins_with("distance="):
 			board.cam.loose = false
 			board.cam.dist = float(a.substr(9))
+		if a.begins_with("stroll="):
+			var q := a.substr(7).split_floats(",")
+			var ids: Array = []
+			for i in 4:
+				ids.append(board.world.spawn("archer" if i < 3 else "thornblade", 0, board.world.near_free(Vector2(q[0] + i % 2 * 1.5, q[1] + i / 2 * 1.5))).id)
+			board.world.command(0, {"c": "order", "units": ids, "o": {"t": "move", "p": Vector2(q[2], q[3])}})
 		if a.begins_with("fight="):
 			var m := Vector2(float(a.substr(6).split(",")[0]), float(a.split(",")[1]))
 			for side in 2:

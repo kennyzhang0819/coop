@@ -35,6 +35,7 @@ func _steps() -> void:
 	b.flush()
 	node.add_child(b.node)
 	t = _note("dress", t)
+	_sunny()
 	var a := PaintedAir.new(look)
 	air = a
 	node.add_child(a)
@@ -57,6 +58,20 @@ func _build() -> void:
 	b.trees(look.get("trees", []))
 	b.edges()
 	b.cliffs()
+
+
+## The painted shade as one small picture of the map, for units to stand in (view/shaders3d/painted_light.gdshaderinc).
+func _sunny() -> void:
+	var all := Kit.image("painted/open_land").duplicate() as Image
+	var corner := Kit.image("painted/open_corner")
+	var box: Array = look.land
+	all.convert(Image.FORMAT_RGB8)
+	corner = corner.duplicate() as Image
+	corner.convert(Image.FORMAT_RGB8)
+	all.blit_rect(corner, Rect2i(Vector2i.ZERO, corner.get_size()), Vector2i(look.corner[0] - box[0], look.corner[1] - box[1]) * 5)
+	all.convert(Image.FORMAT_L8)
+	look["open_map"] = ImageTexture.create_from_image(all)
+	look["open_box"] = Vector4(box[0], box[1], box[2], box[3])
 
 
 func _water() -> void:

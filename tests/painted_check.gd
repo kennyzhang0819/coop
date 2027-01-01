@@ -35,6 +35,10 @@ func _painted(m: RefCounted, w: World) -> void:
 			same = same and g.cell(x, y) == w.land[x + y * g.size.x]
 	ok(same, "its cells are the sim's")
 	ok(m.materials.all(func(k: ShaderMaterial) -> bool: return k.shader.code.contains("painted_mist.gdshaderinc") or k.shader.code.contains("fog.gdshaderinc")), "fog lies on all %d materials" % m.materials.size())
+	var open: Image = m.look.open_map.get_image()
+	var box: Vector4 = m.look.open_box
+	var sun := func(x: float, y: float) -> float: return open.get_pixelv(Vector2i((Vector2(x, y) - Vector2(box.x, box.y)) / Vector2(box.z - box.x, box.w - box.y) * Vector2(open.get_size()))).r
+	ok(sun.call(53.2, 60.0) < 0.4 and sun.call(70.0, 53.0) > 0.9, "shade at the cliff's foot (%.2f of the sun), none on the meadow (%.2f)" % [sun.call(53.2, 60.0), sun.call(70.0, 53.0)])
 	var roots := 0
 	var low := 0
 	for q: Dictionary in m.look.trees:
