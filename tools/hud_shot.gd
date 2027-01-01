@@ -1,18 +1,25 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
-## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60]:<out.png> ...
-## Scenes: idle one small army house queue worker alike foe ore crowd lost. tip: with a tooltip; open: with a kind
+## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
+## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
 const MID := Vector2(62, 56)
+## A spell in hand: who casts it, where he stands, what, where the pointer is (both from MID).
+const SPELLS := {
+	"ground": ["hacker", Vector2(-3, 1), "corrode", Vector2(4.5, -2.5)],
+	"line": ["", Vector2(-4, 3), "nova_ball", Vector2(5.5, -2.5)],
+	"unit": ["marksman", Vector2(-3, 2), "snipe", null],
+	"far": ["hacker", Vector2(-9, 2), "corrode", Vector2(9, -3.5)],
+	"no": ["marksman", Vector2(-3, 2), "snipe", Vector2.INF],
+}
 
 var board: Node
 var play: Node
 var world: RefCounted
 var ours: Array = []
 var hall := 0
-var man := 0
 var keep := ""
 var back := TextureRect.new()
 var crowd: Array = []
@@ -46,7 +53,8 @@ func _init() -> void:
 		await _land(q[0])
 		_select(q[0])
 		play.hud.visible = not "clean" in q
-		play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
+		if not q[0] in SPELLS:
+			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
 		play.hud.over.clear()
 		if q[0] != "idle":
 			play.hud.tell("Your ally is under attack", play.Brush.icon("shelter"), play.Brush.WARN, MID)
@@ -82,7 +90,25 @@ func _init() -> void:
 			play.hud.stale()
 			play.hud.update(0.0)
 			await process_frame
+		var arrow := TextureRect.new()
+		if q.has("foe_aimed") or q.has("friend_aimed") or q.has("ground_aimed"): # an attack in hand, with the pointer over one of them
+			play.orders.take_aim({"t": "amove"})
+			var of := "brute" if q.has("foe_aimed") else "howitzer"
+			var b: Vector3 = play.select.body(world.units.filter(func(u: RefCounted) -> bool: return u.kind == of and play.select.in_sight(u))[0])
+			play.orders.mouse = Vector2(b.x, b.y) if not q.has("ground_aimed") else Vector2(root.size) * Vector2(0.5, 0.66)
+			play.pointer.update(play.orders.target(play.orders.mouse))
+			arrow.texture = play.pointer.picture(play.pointer.shape, roundi(play.hud.scale_of * 34))
+			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
+			play.hud.over.add_child(arrow)
+			print("  pointer: ", play.pointer.shape)
+		if q[0] in SPELLS:
+			play.pointer.update(play.orders.target(play.orders.mouse))
+			arrow.texture = play.pointer.picture(play.pointer.shape, roundi(play.hud.scale_of * 34))
+			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
+			play.hud.over.add_child(arrow)
+			print("  pointer: ", play.pointer.shape, " ", play.marks.planned.get("state"))
 		await _shoot(a.get_slice(":", 1))
+		arrow.queue_free()
 		print("%-22s %s" % [a.get_slice(":", 0), _covered()])
 	quit()
 
@@ -157,8 +183,6 @@ func _fight() -> void:
 	var friends := _put("thornblade", 4, MID + Vector2(0, 2.5), 1)
 	var foes := _put("brute", 4, MID + Vector2(9, -3), 2) + _put("shambler", 14, MID + Vector2(7, -5), 2, 7) + _put("slinger", 4, MID + Vector2(12, -3), 2)
 	world.spawn("gun_locker", 0, MID + Vector2(-44, -14))
-	for i in 8:
-		world.spawn("cellar", 0, Vector2(18 + i % 4 * 3, 44 + i / 4 * 3))
 	world.players[0].ore = 1900.0
 	world.players[0].gas = 800.0
 	for i in 20:
@@ -189,9 +213,6 @@ func _fight() -> void:
 	board.units.show_all(world, 1.0, true, 0.05)
 	# a game that has been going for a while
 	world.players[0].power_at = {"p_gunships": 0, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
-	for id: int in world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker")).map(func(u: RefCounted) -> int: return u.id).slice(0, 2):
-		world.command(0, {"c": "order", "units": [id], "o": {"t": "stop"}})
-		man = id
 	world.tick += 20 * 760
 	for k: String in world.players[0].power_at:
 		if world.players[0].power_at[k] > 0:
@@ -208,9 +229,50 @@ func _fight() -> void:
 	play.news.clear()
 
 
+var _mage := {}
+
+
+func _spell(scene: String) -> void:
+	var q: Array = SPELLS[scene]
+	if not _mage.has(scene):
+		for id: int in _mage.values():
+			world.unit(id).pos = Vector2(6, 6)
+		var kind: String = q[0]
+		if kind == "":
+			kind = world.Defs.UNITS.keys().filter(func(k: String) -> bool: return q[2] in world.Defs.UNITS[k].get("abilities", []))[0]
+		var u: RefCounted = world.spawn(kind, 0, world.near_free(MID + q[1]))
+		u.energy = 150.0
+		_mage[scene] = u.id
+		board.units.show_all(world, 1.0, true, 0.05)
+	play.select.put([_mage[scene]])
+	play.orders.take_aim({"t": "cast", "a": q[2]})
+	var p: Vector2 = MID + (q[3] if q[3] is Vector2 and q[3] != Vector2.INF else Vector2.ZERO)
+	play.orders.mouse = board.cam.unproject_position(Vector3(p.x, board.ground.height_at(p), p.y))
+	if q[3] == null or q[3] == Vector2.INF:
+		var of := "brute" if q[3] == null else "howitzer"
+		var b: Vector3 = play.select.body(world.units.filter(func(o: RefCounted) -> bool: return o.kind == of and play.select.in_sight(o))[0])
+		play.orders.mouse = Vector2(b.x, b.y)
+
+
 func _select(scene: String) -> void:
+	play.orders.quit_aim()
+	if scene in SPELLS:
+		_spell(scene)
+		return
 	var of := func(k: String) -> int: return ours.filter(func(id: int) -> bool: return world.unit(id).kind == k)[0]
 	match scene:
+		"theirs":
+			play.select.put([])
+			if not _mage.has("theirs"):
+				for o: int in [2, 0]:
+					var u: RefCounted = world.spawn("hacker", o, MID + Vector2(-12 if o == 0 else 14, 8))
+					_mage["theirs"] = u.id
+					for q: Array in [["bile", 1.0], ["blast_charge", 5.5], ["storm", 9.0]]:
+						world._effect(u, q[0], MID + Vector2(-9 if o == 0 else 6, q[1]), null)
+				for i in 10:
+					world.step()
+					board.fx.take(world)
+					board.fx.show_all(world, 1.0, true, 0.05)
 		"idle":
 			play.select.put([])
 		"one":
@@ -231,10 +293,22 @@ func _select(scene: String) -> void:
 			for i in 5 * 2 - world.unit(hall).queue.size():
 				world.unit(hall).queue.append(world.unit(hall).queue[2].duplicate())
 			play.select.put([hall])
+		"settings", "keys":
+			play.hud.menu.open(true)
+			play.hud.menu.turn(scene)
 		"lost":
 			world.state = "lost"
 		"alike": # one kind only
 			play.select.put(ours.filter(func(id: int) -> bool: return world.unit(id).kind == "archer"))
+		"spread": # one by one over path, grass and the dark moss under the trees, with a way to go
+			for i in ours.size():
+				var u: RefCounted = world.unit(ours[i])
+				u.pos = MID + Vector2(-16 + i % 8 * 3.4, 2.5 + i / 8 * 2.6)
+				u.was = u.pos
+			play.select.put(ours)
+			for p: Vector2 in [Vector2(-6, 11), Vector2(4, 9)]:
+				world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "move", "p": MID + p}, "q": true})
+			world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "amove", "p": MID + Vector2(12, 7)}, "q": true})
 		"foe":
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
 		"ore":
@@ -246,6 +320,5 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"worker":
-			play.select.put([man])
-			play.card.page = "basic"
+		"build":
+			play.orders.build_page()

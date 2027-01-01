@@ -1,12 +1,13 @@
 extends RefCounted
-## The mouse pointer: a golden arrow, a green one over what is ours, a red one over a foe; blades when an attack is aimed, a star when
-## something is cast. Painted by tools/hud/pointers.py.
+## The mouse pointer: a golden arrow, a green one over what is ours, a red one over a foe; blades when an attack is aimed, others when
+## somebody is under them whom it would hit, dim if it cannot; a star when something is cast. Painted by tools/hud/pointers.py.
 
 const Brush := preload("res://view/hud/brush.gd")
 const SIZE := 34.0 # of a 1280x720 window
 const TIP := Vector2(0.08, 0.06) # where an arrow points, of its picture
 
 var play: Node
+var shape := "arrow" # what it looks like, for tests
 var _now := ""
 var _made := {}
 
@@ -21,12 +22,21 @@ func update(u: RefCounted) -> void:
 	var foe: bool = u != null and play.select.foe(u)
 	if not a.is_empty() and not play.hud.solid(play.orders.mouse):
 		want = "none" if a.t == "build" else ("aim_red" if a.t == "amove" or foe else "aim_green")
+		if a.t == "amove" and u != null:
+			want = "aim_hit" if play.orders.can_attack(u) else "aim_dim"
+		if a.t == "cast" and u != null:
+			var us: Array = play.orders.casters()
+			if not us.any(func(c: RefCounted) -> bool: return play.world.good_target(c, a.a, u)):
+				want = "aim_dim"
+			elif play.world.Defs.ABILITIES[a.a].get("aim", "") == "enemy":
+				want = "aim_hit"
 		if a.t == "cast" and u == null and play.world.Defs.ABILITIES[a.a].get("aim", "") != "point":
 			want = "aim_dim"
 	elif u != null:
 		want = "arrow_red" if foe else ("arrow_green" if u.owner == 0 else "arrow_gold")
 	if want == "aim_green" and a.t in ["cast", "power", "warp"]:
 		want = "aim_cast"
+	shape = want
 	want += ":%d" % clampi(roundi(play.hud.scale_of * SIZE), 24, 128)
 	if want == _now or DisplayServer.get_name() == "headless":
 		return

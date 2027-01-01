@@ -1,6 +1,6 @@
 # Coop
 
-A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is and where; docs/plan.md the stages. Tick off there what you finish.
+A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is and where; docs/plan.md the stages, docs/gameplay.md the rules of play. Tick off there what you finish.
 
 ## Never
 
@@ -19,13 +19,15 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 
 - Godot 4.8, GDScript. No `class_name`: `const X := preload("res://...")`. Static typing. Keep `.tscn` files minimal, build nodes in code. If Godot is missing: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
 - `sim/` is all game state at a fixed 20 ticks a second (`TICK` in `sim/defs.gd`): plain `RefCounted`, no Node, input or clock, only the sim's seeded `rng`. The same commands on the same ticks must give the same game, since two machines will play in lockstep.
-- The sim is one object in floors, each extending the one below: `state` (map, units, sight), `move`, `combat`, `casts` (abilities), `economy`, `powers` (top bar), `world` (tick and commands). A function a lower floor needs from a higher one is a stub there.
+- The sim is one object in floors, each extending the one below: `state` (map, units, sight), `ways` (finding ways), `move`, `combat`, `casts` (abilities), `economy` (miners, building, production), `powers` (top bar), `camps` (neutral guards), `world` (tick and commands). A function a lower floor needs from a higher one is a stub there.
 - `view/` only reads the sim. Everything a player or an AI does goes through `World.command(owner, {...})`, which returns why it cannot be, or "". What happened in a tick is in `world.events`. `view/clock.gd` runs the ticks, one of them beside the drawing; never call `world.step()` from the view.
 - Owners: 0 and 1 are allies (team 0), 2 is the enemy (team 1), 3 is neutral.
 - Units think every fourth tick, not each: in what a unit does by itself use `_each(u, n)`, never `tick % n`, and after changing `u.d` call `_facts(u)` (docs/speed.md).
 - Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). A unit's other form is a kind of its own (`howitzer_set`, with `like`). Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
 - `art/` and `art3d/` have a `.gdignore` and are read as bytes.
+- Whom a unit shoots at, and shooting at one's own side: docs/sim.md, `tests/kits/targets.gd`, `tests/targeting_check.gd`. What a unit does by itself asks `may_attack`, what it is told `may_hit`.
 - The HUD is `view/hud/`, docs/hud.md. Every ability, upgrade and power needs a painted icon (a function in `tools/hud/icons_more.py`), every kind a portrait (`tools/hud/faces.gd`, again when its model changes).
+- How units walk, and bodies of three widths: docs/sim.md, How units move; `sim/ways.gd`, `sim/move.gd`. After a change there: `tests/paths_check.gd`, and `tools/paths_bench.sh` for the numbers.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Checks

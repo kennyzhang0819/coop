@@ -196,7 +196,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
-- HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
+- Units turn instead of jumping round. Who has a turret is said by the sim (`turret` in `data/units.json`, degrees a second) and where it looks by `world.aim_of(u)`; a model shows it with a bone named `turret` that carries all that turns with the weapon, `tip` and `tip2` too, and turns about the upright axis. The hull looks where it drives. The Howitzer and the Rover have that bone, the Guard Tower one named `head`. **Still wanted on: Thunderer (all above the hips), Buggy, Ironbark (the trunk with its arms), Sun Reed (the head), Auto-gun.** Until then these turn whole to their target while they stand, and a turret that turns on the move is not seen. (`_steer` in `view/units3d.gd`, which finds the bone by its name.)
 - A landed form may have a death of its own: `s_death`.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
 
@@ -212,7 +212,7 @@ Steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) is dark and warm: pale blue steel ou
 | --- | --- |
 | `blight_sculpt.py` | `Clay`: tubes, eggs and holes blended in a grid, then cut out fine (to bake from) and thinned (for the game). Which lump a point lies next to gives its bones. `mould` makes a part of it, `drape` lays cloth on it that follows its form, `crystal`, `spur` (horns, ribs, claws), `lace` (stitches) |
 | `blight_skins.py` | `hide` with wounds, seams and the bruise round the growth; `growth`, `ember` (light), `bone`, `rust`, `stone`, `timber`, `shroud` |
-| `blight_moves.py` | feet and hands that go where they are put, a twist shared by hand and forearm, `fly` for pieces torn off |
+| `blight_moves.py` | feet and hands that go where they are put (with a `reach` of its own: the kit's turns a limb about its length when it folds past a right angle), a twist shared by hand and forearm, `fly` for pieces torn off |
 
 What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
 
@@ -221,8 +221,8 @@ A third death, `death3` (burnt): who has all three dies by what killed him (`uni
 | | The idea | |
 | --- | --- | --- |
 | Brute | carries his own headstone on a beam and drags it behind him | |
-| Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet | three looks from one file (`basic.py`, `_2`, `_3`): hair and shawl; a sack and noose; a split skull. All must have the same clips, seconds and stride. Only the first is painted |
-| Runner | on all fours, on blades of bone; its spine has burst into a sail | `walk` is a gallop of 1.9 cells; `death` goes head over heels in the direction it ran |
+| Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet, and is pulled out of the ground by it | three looks from one file (`basic.py`, `_2`, `_3`), a habit each when they stand: the drowned one bats his light away; the hanged one, a sack over his head, is hitched up by his strings; the split one shoves his fallen head back. All must have the same clips, seconds and stride |
+| Runner | on all fours, on blades of bone; a rod grows from its neck and holds the light a hand's breadth before its nose: it runs because it never gets there | `walk` is a gallop of 1.9 cells; standing, it snaps at the light; `death` goes head over heels in the direction it ran |
 | Dread Hulk | a hill that walks: a graveyard has grown together on his back; he leans on the bell that tolled for all of it, and drags it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s; at flyers he spits (`attack_air`, 0.3 s) |
 
 **`rise`**: who comes into the world near by climbs out of his grave, unless he has to walk or fight at once; the ground breaks open (`risen`, `_show_risen` in `fx_hd.gd`). **`attack_air`**: played in place of `attack` when the weapon that fired is one against flyers only. Any kind may have either; `tests/blight_check.gd` holds the Blight's to them. In every plain death the light goes out first, and only then does the body drop: it is a puppet.

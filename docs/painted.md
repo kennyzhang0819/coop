@@ -6,20 +6,20 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 are simple.
+One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper | Mechanic, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf | Ore Beetle, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle | - | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole | - | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk | Runner | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner | - | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
-Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler is to get two more painted looks, `basic_2` and `basic_3`: `Hd.pick` gives the n-th unit its look as soon as the files are there.
+Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
 | Land | |
 | --- | --- |
@@ -128,11 +128,12 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg),
+
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
 **Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.
 
-**Drafts so far**, not in the game yet: [Quillback](images/painted/quillback-draft.jpg).
 
 ## Painting a piece of land
 

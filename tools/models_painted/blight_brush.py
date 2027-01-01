@@ -131,3 +131,13 @@ def fang(col="#a59c8a", root="#6c6058"):
         t = c.q[:, 0] / max(float(np.percentile(c.q[:, 0], 98)), 1e-6)
         return plain(c, mix(tile(c, root), tile(c, col), step(0.05, 0.30, t)), 0.7, edge="#d8d0bd", edgy=0.6)
     return f
+
+
+def paws(m, sizes):
+    """swell for hands that stand on the ground: they grow from it, as feet do."""
+    was = {b: m.bones[b] for b in sizes}
+    for b in sizes:
+        (x, y, _), up = was[b]
+        m.bones[b] = ((x, y, 0.0), up)
+    swell(m, sizes)
+    m.bones.update(was)

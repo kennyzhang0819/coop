@@ -1,11 +1,17 @@
 extends Control
-## The pause menu, and the page at the end of a game.
+## The pause menu with its pages Settings and Keys, and the page at the end of a game.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Settings := preload("res://view/settings.gd")
+const KEYS := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another"],
+	["Ctrl + digit", "make a group"], ["Digit", "select it; twice: go there"], ["Tab", "next kind in the selection"], ["Escape", "cancel, back"],
+	["F2", "the whole army"], ["Space", "where something happened"], ["Backspace", "next base"], ["Alt + Q W E R", "powers"], ["Alt + click", "ping"],
+	["Wheel, arrows", "zoom, move the camera"], ["F5 to F8", "places; Ctrl keeps one"], ["Pause, F11", "stop, full screen"]]
 
 var hud: CanvasLayer
 var spots: Array = []
 var over := "" # won or lost
+var page := "" # settings or keys
 
 
 func _init(h: CanvasLayer) -> void:
@@ -19,8 +25,23 @@ func lay_out() -> void:
 
 func open(on: bool) -> void:
 	visible = on
+	page = ""
 	hud.play.paused = on
 	hud.held = ""
+	spots.clear()
+	queue_redraw()
+
+
+## Escape: from a page back to the menu, from there back to the game.
+func back() -> void:
+	if page == "":
+		open(false)
+	else:
+		turn("")
+
+
+func turn(to: String) -> void:
+	page = to
 	spots.clear()
 	queue_redraw()
 
@@ -34,22 +55,77 @@ func end(how: String) -> void:
 func _draw() -> void:
 	spots.clear()
 	draw_rect(Rect2(Vector2.ZERO, hud.view), Color(Brush.INK, 0.5))
-	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	var rows := [["resume", "Resume", open.bind(false)], ["full", "Window" if full else "Full Screen", hud.play.fullscreen],
-		["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
-	if over != "":
-		rows[0][1] = "Look Around"
-	var b := Vector2(hud.px(230), hud.px(40))
-	var box := Rect2(Vector2.ZERO, Vector2(b.x + hud.px(60), rows.size() * b.y + hud.px(100)))
+	match page:
+		"settings": _settings()
+		"keys": _keys()
+		_: _main()
+
+
+## The sheet with its title; gives back [where the rows begin, the colours].
+func _sheet(title: String, wide: float, tall: float) -> Array:
+	var box := Rect2(Vector2.ZERO, Vector2(hud.px(wide), hud.px(tall)))
 	box.position = ((hud.view - box.size) / 2.0).round()
 	var ink: Array = hud.draw_box(self, box)
-	Brush.text(self, Vector2(box.get_center().x, box.position.y + hud.px(38)), {"won": "Victory", "lost": "Defeat"}.get(over, "Paused"), hud.font_px(28), ink[2], 0, true)
-	var y: float = box.position.y + hud.px(68)
+	Brush.text(self, Vector2(box.get_center().x, box.position.y + hud.px(38)), title, hud.font_px(28), ink[2], 0, true)
+	return [box, ink]
+
+
+func _button(r: Rect2, id: String, s: String, act: Callable, ink: Color, size_ := 20) -> void:
+	var st: int = hud.state(id, r)
+	if st > 0:
+		Brush.bar(self, r.grow_individual(-hud.px(2), -hud.px(4), -hud.px(2), -hud.px(4)), 1.0, Color(Brush.GOLD, 0.35), Color.TRANSPARENT)
+	Brush.text(self, r.get_center() + Vector2(0, hud.u if st == 2 else 0.0), s, hud.font_px(size_), ink, 0, true)
+	spots.append({"r": r, "id": id, "act": act})
+
+
+func _main() -> void:
+	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	var rows := [["resume", "Resume" if over == "" else "Look Around", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["keys", "Keys", turn.bind("keys")],
+		["full", "Window" if full else "Full Screen", hud.play.fullscreen], ["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
+	var s := _sheet({"won": "Victory", "lost": "Defeat"}.get(over, "Paused"), 290, rows.size() * 40 + 100)
+	var y: float = s[0].position.y + hud.px(68)
 	for q: Array in rows:
-		var r := Rect2(Vector2(box.position.x + hud.px(30), y), b)
-		var st: int = hud.state(q[0], r)
-		if st > 0:
-			Brush.bar(self, r.grow_individual(-hud.px(20), -hud.px(4), -hud.px(20), -hud.px(4)), 1.0, Color(Brush.GOLD, 0.35), Color.TRANSPARENT)
-		Brush.text(self, r.get_center() + Vector2(0, hud.u if st == 2 else 0.0), q[1], hud.font_px(20), ink[0], 0, true)
-		spots.append({"r": r, "id": q[0], "act": q[2]})
-		y += b.y
+		_button(Rect2(Vector2(s[0].get_center().x - hud.px(95), y), Vector2(hud.px(190), hud.px(40))), q[0], q[1], q[2], s[1][0])
+		y += hud.px(40)
+
+
+func _settings() -> void:
+	var rows := [["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters"], ["quick", "Quick cast: on letting go of the key"], ["camera", "Camera speed"], ["edges", "Screen edge moves the camera"]]
+	var s := _sheet("Settings", 460, rows.size() * 38 + 140)
+	var x: float = s[0].position.x + hud.px(36)
+	var right: float = s[0].end.x - hud.px(36)
+	var y: float = s[0].position.y + hud.px(88)
+	for q: Array in rows:
+		var v: Variant = Settings.value(q[0])
+		Brush.text(self, Vector2(x, y), q[1], hud.font_px(18), s[1][0])
+		var a := Vector2(hud.px(34), hud.px(34))
+		if v is bool:
+			_button(Rect2(right - hud.px(124), y - a.y / 2, hud.px(124), a.y), q[0], "On" if v else "Off", _change.bind(q[0], not v), Brush.GOLD if v else s[1][1], 18)
+		else:
+			var all: Array = Settings.CHOICES[q[0]]
+			for by: int in [-1, 1]:
+				if all.find(v) + by >= 0 and all.find(v) + by < all.size():
+					_button(Rect2(Vector2(right - hud.px(124) if by < 0 else right - a.x, y - a.y / 2), a), q[0] + ("-" if by < 0 else "+"), "<" if by < 0 else ">", _step.bind(q[0], by), s[1][2])
+			Brush.text(self, Vector2(right - hud.px(62), y), "%d%%" % roundi(v * 100), hud.font_px(18), Brush.GOLD, 0, true)
+		y += hud.px(38)
+	_button(Rect2(s[0].get_center().x - hud.px(60), y - hud.px(6), hud.px(120), hud.px(38)), "back", "Back", turn.bind(""), s[1][0])
+
+
+func _keys() -> void:
+	var half := ceili(KEYS.size() / 2.0)
+	var s := _sheet("Keys", 690, half * 27 + 130)
+	for i in KEYS.size():
+		var at := Vector2(s[0].position.x + hud.px(34 + i / half * 318), s[0].position.y + hud.px(80 + i % half * 27))
+		Brush.text(self, at, KEYS[i][0], hud.font_px(17), s[1][2], -1, true)
+		Brush.text(self, at + Vector2(hud.px(112), 0), KEYS[i][1], hud.font_px(17), s[1][0])
+	_button(Rect2(s[0].get_center().x - hud.px(60), s[0].end.y - hud.px(52), hud.px(120), hud.px(38)), "back", "Back", turn.bind(""), s[1][0])
+
+
+func _change(k: String, v: Variant) -> void:
+	Settings.set_to(k, v)
+	hud.settle()
+
+
+func _step(k: String, by: int) -> void:
+	Settings.step(k, by)
+	hud.settle()

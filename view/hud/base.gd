@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
+const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
 const MenuPart := preload("res://view/hud/menu.gd")
@@ -11,7 +12,7 @@ const NAMES := {"light": "Light", "armored": "Armored", "bio": "Biological", "me
 
 var play: Node
 var view := Vector2(1280, 720)
-var scale_of := 1.0 # 1 at 1280x720
+var scale_of := 1.0 # 1 at 1280x720, times what the player has set
 var u := 1.0 # the thickness of a line
 var panel: PanelPart
 var card: CardPart
@@ -80,6 +81,7 @@ class TopPart extends Part:
 func _init(p: Node) -> void:
 	play = p
 	layer = 5
+	Settings.load_all()
 
 
 func _ready() -> void:
@@ -102,7 +104,7 @@ func _ready() -> void:
 
 func _lay_out() -> void:
 	view = get_viewport().get_visible_rect().size
-	scale_of = clampf(minf(view.x / 1280.0, view.y / 720.0), 0.6, 6.0)
+	scale_of = clampf(minf(view.x / 1280.0, view.y / 720.0) * Settings.hud, 0.6, 6.0)
 	u = maxf(1.0, floorf(scale_of + 0.01))
 	walls.clear()
 	place_all()
@@ -111,6 +113,12 @@ func _lay_out() -> void:
 		p.size = view
 		p.lay_out()
 		p.queue_redraw()
+
+
+## After a change of the settings.
+func settle() -> void:
+	_lay_out()
+	stale()
 
 
 func solid(p: Vector2) -> bool:
@@ -278,8 +286,8 @@ func error_at() -> Vector2:
 ## Ore, oil, supply: [icon, text, too little, name, id].
 func stock() -> Array:
 	var p: RefCounted = play.me()
-	var tight: bool = p.supply + 0.01 >= p.supply_max and p.supply_max < 200
-	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["supply", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Supply"]]
+	var tight: bool = p.supply + 0.01 >= p.supply_max
+	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
 
 
 func clock_text() -> String:
@@ -328,14 +336,14 @@ func group_list() -> Array:
 	return out
 
 
-## Idle workers, the army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## Building, the houses that make units, the army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
-	var many: int = play.select.idle().size()
-	var who: Dictionary = w.Defs.UNITS[play.me().c.worker]
-	if many > 0:
-		out.append({"id": "idle", "pic": Brush.kind(who.art), "text": str(many), "col": Brush.WARN, "act": play.orders.idle_worker, "tip": func() -> Dictionary: return {"name": "Idle " + who.name + ("s" if many > 1 else ""), "key": "F1"}})
+	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": "B"}})
+	var makers: int = play.select.makers().size()
+	if makers > 0:
+		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": "F1"}})
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": "F2"}})
@@ -410,7 +418,7 @@ func side_of(o: RefCounted) -> String:
 	elif o.kills > 0:
 		s.append("%d kill%s" % [o.kills, "s" if o.kills > 1 else ""])
 	if o.d.has("resource"):
-		s.append("%d left" % o.amount)
+		s.append("Never runs out")
 	return "  ".join(s)
 
 
@@ -451,22 +459,14 @@ func facts_of(o: RefCounted) -> Array:
 	var out: Array = []
 	if not o.structure or o.owner != 0:
 		return out
-	if not o.powered:
-		return [["Needs a field", ""]]
 	if o.d.get("hall", false):
-		var near := func(t: RefCounted) -> bool: return t != null and t.d.get("resource", "") == "ore" and t.pos.distance_to(o.pos) < 13.0
-		var men: int = w.units.filter(func(m: RefCounted) -> bool: return m.owner == 0 and m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather" and near.call(w.unit(m.orders[0].u))).size()
-		out.append(["Workers on ore", "%d/%d" % [men, w.units.filter(near).size() * 2]])
+		out.append(["Miners", str(w.crews.get(o.id, {}).size())])
 	if o.d.has("larva"):
 		out.append(["Larvae", str(o.larvae)])
-	if o.d.has("gas"):
-		var men: int = w.units.filter(func(m: RefCounted) -> bool: return m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather" and m.orders[0].u == o.id).size()
-		out.append(["Workers", "%d/3" % men])
-		out.append(["Oil left", str(o.amount)])
+	if o.tag == "node":
+		out.append(["Oil a minute for each of you", str(w.Defs.RULES.node_oil * 60)])
 	if o.d.has("warps"):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
-	if o.d.gives > 0:
-		out.append(["Supply", "+%d" % o.d.gives])
 	return out
 
 
@@ -495,6 +495,8 @@ func rows_of(o: RefCounted) -> Array:
 func busy_of(o: RefCounted) -> Array:
 	if o.built < 1.0:
 		return ["Being built, %d s" % ceili((1.0 - o.built) * o.d.time), o.built]
+	if o.owner == 0 and o.queue.is_empty() and o.lacks != "":
+		return [o.lacks, 0.0]
 	if o.owner == 0 and not o.queue.is_empty():
 		var q: Dictionary = o.queue[0]
 		return ["%s, %d s" % [play.world.name_of(q.k), ceili(q.total - q.t)], q.t / q.total]
@@ -585,7 +587,7 @@ static func tip_of(s: Dictionary) -> Dictionary:
 		if s.cost[1] > 0:
 			costs.append(["oil", str(int(s.cost[1]))])
 	if s.get("supply", 0) > 0:
-		costs.append(["supply", str(s.supply).trim_suffix(".0")])
+		costs.append(["army", str(s.supply).trim_suffix(".0")])
 	if s.get("energy", 0) > 0:
 		costs.append(["energy", str(int(s.energy))])
 	if s.get("time", 0) > 0:
@@ -593,8 +595,6 @@ static func tip_of(s: Dictionary) -> Dictionary:
 	if s.get("wait", 0) > 0:
 		costs.append(["time", str(s.wait).trim_suffix(".0")])
 	var more := PackedStringArray()
-	if s.get("gives", 0) > 0:
-		more.append("+%d supply" % s.gives)
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
+	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}

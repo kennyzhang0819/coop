@@ -10,10 +10,6 @@ func settle(kind: String, owner := 0) -> Unit:
 	return h
 
 
-func near_done(b: Unit) -> void:
-	b.built = 0.999
-
-
 func t_train() -> void:
 	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
 	w.recount()
@@ -36,186 +32,6 @@ func t_train() -> void:
 	eq(w.players[0].supply, 2.0, "supply too")
 
 
-func t_supply() -> void:
-	w.players[0].ore = 5000.0
-	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
-	w.recount()
-	for i in 8:
-		eq(w.command(0, {"c": "train", "b": [b.id], "k": "archer"}), "", "8 fit")
-	eq(w.command(0, {"c": "train", "b": [b.id], "k": "archer"}), "Not enough supply", "no ninth")
-	w.spawn("cellar", 0, Vector2(10, 10))
-	w.recount()
-	for i in 2:
-		w.command(0, {"c": "train", "b": [b.id], "k": "archer"})
-	eq(w.command(0, {"c": "train", "b": [b.id], "k": "archer"}), "Queue is full", "ten in two rows")
-	w.kill(b, null)
-	run(0.1)
-	w.recount()
-	eq(w.players[0].supply, 0.0, "a lost house frees it")
-
-
-func t_called_ones_cost_no_supply() -> void:
-	var h := settle("citadel")
-	var had: float = w.players[0].supply
-	eq(cast(h, "mule"), "", "Loaders")
-	w._call(0, "rhino", 2, MID + Vector2(9, 9), 20.0, false)
-	w.recount()
-	eq(w.players[0].supply, had, "take no supply")
-	run(65)
-	eq(all("mechanic").size() + all("rhino").size(), 0, "and go")
-	eq(w.players[0].lost, 0, "nobody lost them")
-
-
-func t_gather() -> void:
-	var h := settle("citadel")
-	var o := w.spawn("ore", 3, MID + Vector2(7, 0))
-	var m := mine("mechanic", 4)
-	w.players[0].ore = 0.0
-	eq(tell(m, {"t": "gather", "u": o.id}), "", "digs")
-	run(12)
-	ok(w.players[0].ore >= 5.0, "brings 5")
-	eq(fmod(w.players[0].ore, 5.0), 0.0, "each time")
-	ok(o.amount < 1800, "from the ore")
-	o.amount = 3
-	var had: float = w.players[0].ore
-	run(12)
-	ok(m.orders.is_empty(), "stops when there is none")
-	eq(fmod(w.players[0].ore - had, 5.0), 3.0, "never more than there was")
-	eq(cast(h, "mule"), "", "Loaders with nothing to dig")
-	run(1)
-	eq(all("mechanic").size(), 3, "just stand there")
-
-
-func t_loaders() -> void:
-	var h := settle("citadel")
-	var o := w.spawn("ore", 3, MID + Vector2(7, 0))
-	w.spawn("ore", 3, MID + Vector2(7, 2))
-	w.players[0].ore = 0.0
-	cast(h, "mule")
-	run(64)
-	ok(w.players[0].ore > 150.0 and w.players[0].ore < 300.0, "about 225: %s" % w.players[0].ore)
-	ok(o.amount < 1800, "dig")
-
-
-func t_gas() -> void:
-	rich()
-	settle("citadel")
-	var v := w.spawn("vent", 3, MID + Vector2(8.5, 0.5))
-	var m := mine("mechanic", 5)
-	tell(m, {"t": "gather", "u": v.id})
-	run(4)
-	eq(m.carry, 0, "nothing from a bare vent")
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "oil_pump", "p": v.pos + Vector2(0.4, 0.3)}), "", "a pump on it")
-	run(3)
-	var b: Unit = all("oil_pump")[0]
-	eq(b.pos, v.pos, "exactly")
-	ok(w.blocked[int(b.pos.x) + int(b.pos.y) * 64] == 2, "in the way of who walks")
-	run(22)
-	ok(b.built >= 1.0, "21 s")
-	run(12)
-	ok(w.players[0].gas > 5000.0, "digs there by itself")
-	var ally := mine("mechanic", 6, 3, 1)
-	tell(ally, {"t": "gather", "u": b.id})
-	run(4)
-	eq(ally.carry, 0, "not for the other player")
-	var left := b.amount
-	w.kill(b, null)
-	run(0.2)
-	eq(all("vent").size(), 1, "the vent is there again")
-	eq(all("vent")[0].amount, left, "with what was left")
-	eq(w.place_error(0, "oil_pump", b.pos), "", "for another")
-
-
-func t_build_humans() -> void:
-	w.players[0].ore = 150.0
-	settle("citadel")
-	var m := mine("mechanic", -6)
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "archer_range", "p": MID + Vector2(-9, 0)}), "", "ordered")
-	eq(w.players[0].ore, 150.0, "paid when it is begun")
-	run(3)
-	eq(w.players[0].ore, 0.0, "then")
-	var b: Unit = all("archer_range")[0]
-	var hp := b.hp
-	run(10)
-	ok(b.hp > hp + 100.0, "grows")
-	tell(m, {"t": "move", "p": MID + Vector2(-20, 9)})
-	run(1)
-	var done := b.built
-	run(5)
-	eq(b.built, done, "stands still without a Mechanic")
-	eq(w.command(0, {"c": "train", "b": [b.id], "k": "archer"}), "Cannot train that", "does nothing yet")
-	eq(tell(m, {"t": "construct", "u": b.id}), "", "goes on")
-	run(8)
-	ok(b.built > done, "")
-	w.command(0, {"c": "cancel", "b": b.id, "i": -1})
-	eq(w.players[0].ore, 112.5, "75% back")
-	run(0.1)
-	ok(all("archer_range").is_empty() and w.free_at(b.pos), "gone")
-
-
-func t_build_corner() -> void: # a worker at the corner of a big one still counts
-	w.players[0].ore = 5000.0
-	var b := w.raise(0, "citadel", MID + Vector2(0.5, 0.5))
-	var m := mine("mechanic", 3.6, 3.6)
-	tell(m, {"t": "construct", "u": b.id})
-	run(1)
-	var done := b.built
-	run(2)
-	ok(b.built > done, "it goes on")
-
-
-func t_build_beasts() -> void:
-	field("shepherd")
-	rich()
-	settle("great_den")
-	var m := mine("ore_beetle", -4)
-	w.recount()
-	var had: float = w.players[0].supply
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "brood_pit", "p": MID + Vector2(-20, 0)}), "Must stand on moss", "only on moss")
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "brood_pit", "p": MID + Vector2(-7, 0)}), "", "ordered")
-	run(3)
-	ok(m.hp <= 0.0, "the beetle is the house now")
-	w.recount()
-	eq(w.players[0].supply, had - 1.0, "and frees supply")
-	eq(w.players[0].lost, 0, "nobody was lost")
-	eq(count("gone"), 1, "gone, not dead")
-	var b: Unit = all("brood_pit")[0]
-	run(5)
-	ok(b.built > 0.1, "grows alone")
-	w.command(0, {"c": "cancel", "b": b.id, "i": -1})
-	run(0.1)
-	eq(all("ore_beetle").size(), 1, "called off, the beetle is back")
-	eq(w.players[0].ore, 5000.0 - 50.0, "and 75%")
-
-
-func t_build_plants() -> void:
-	field("gardener")
-	rich()
-	var m := mine("root_mole", -4)
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "bower", "p": MID}), "Needs Glass Bud", "in order")
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "glass_bud", "p": MID}), "", "ordered")
-	run(3)
-	ok(m.orders.is_empty() and m.hp > 0.0, "the mole is free at once")
-	run(18)
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "bower", "p": MID + Vector2(12, 0)}), "Must stand in a field", "in a field")
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "bower", "p": MID + Vector2(4, 0)}), "", "in it")
-	eq(w.command(0, {"c": "build", "units": [m.id], "k": "archer_range", "p": MID + Vector2(4, 0)}), "Cannot build that", "nothing of others")
-	run(5)
-	eq(all("bower").size(), 1, "grows")
-
-
-func t_build_fails_late() -> void:
-	w.players[0].ore = 150.0
-	w.players[0].hero_back = 1 << 40
-	settle("citadel")
-	var m := mine("mechanic", -6)
-	w.command(0, {"c": "build", "units": [m.id], "k": "archer_range", "p": MID + Vector2(-9, 0)})
-	w.players[0].ore = 20.0
-	run(3)
-	eq(count("error"), 1, "says so if the ore is gone when it arrives")
-	eq(all("archer_range").size(), 0, "nothing for nothing")
-
-
 func t_place_rules() -> void:
 	rich()
 	w.spawn("ore", 3, MID + Vector2(7, 0))
@@ -223,52 +39,6 @@ func t_place_rules() -> void:
 	eq(w.place_error(0, "cellar", Vector2(3, 3)), "Cannot build there", "not on another")
 	eq(w.place_error(0, "cellar", Vector2(0, 0)), "Cannot build there", "not off the map")
 	eq(w.place_error(0, "oil_pump", MID), "Must stand on a vent", "pumps on vents")
-
-
-func t_repair() -> void:
-	settle("citadel")
-	var m := mine("mechanic", -5)
-	var t := mine("howitzer", -6)
-	w.players[0].ore = 100.0
-	w.players[0].gas = 100.0
-	t.hp = 87.5
-	eq(tell(m, {"t": "repair", "u": t.id}), "", "repairs")
-	run(17)
-	eq(t.hp, 175.0, "half in half the time it takes to build")
-	eq(100.0 - w.players[0].ore, 150.0 * 0.125, "for a quarter of its price", 0.6)
-	eq(100.0 - w.players[0].gas, 125.0 * 0.125, "oil too", 0.6)
-	var other := still(mine("bramble", -7, 1, 1))
-	other.hp = 40.0
-	w.players[0].ore = 100.0
-	tell(m, {"t": "repair", "u": other.id})
-	run(6)
-	ok(other.hp > 50.0, "the ally's machines")
-	w.players[0].ore = 0.0
-	other.hp = 40.0
-	run(0.2)
-	tell(m, {"t": "repair", "u": other.id})
-	run(2)
-	eq(other.hp, 40.0, "not for nothing", 0.6)
-	var f := foe("cruiser", -5, 4)
-	f.hp = 100.0
-	w.players[0].ore = 100.0
-	tell(m, {"t": "repair", "u": f.id})
-	run(2)
-	eq(f.hp, 100.0, "never the enemy's")
-
-
-func t_repair_by_itself() -> void:
-	settle("citadel")
-	var m := mine("mechanic", -5)
-	var t := mine("howitzer", -8)
-	w.players[0].ore = 500.0
-	w.players[0].gas = 500.0
-	t.hp = 100.0
-	run(3)
-	eq(t.hp, 100.0, "not unless told to")
-	w.command(0, {"c": "auto", "units": [m.id], "a": "repair", "on": true})
-	run(5)
-	ok(t.hp > 105.0, "then by itself")
 
 
 func t_research() -> void:
@@ -333,7 +103,7 @@ func t_warp() -> void:
 	eq(w.command(0, {"c": "train", "b": [b.id], "k": "thornblade"}), "Pick a place in a field", "grown, not trained")
 	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": Vector2(50, 50)}), "Must be in a field", "in a field")
 	eq(w.command(0, {"c": "warp", "k": "bramble", "p": at}), "Needs Lattice", "in order")
-	eq(w.command(0, {"c": "warp", "k": "ironbark", "p": at}), "Needs a powered Bower", "not what a Bower does not grow")
+	eq(w.command(0, {"c": "warp", "k": "ironbark", "p": at}), "Needs a Bower", "not what a Bower does not grow")
 	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": at}), "", "grows")
 	eq(w.players[0].ore, 4900.0, "pays")
 	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": at + Vector2(1, 1)}), "No Bower is ready", "one each")
@@ -372,20 +142,6 @@ func t_warp_loses_field() -> void:
 	run(0.5)
 	eq(all("thornblade").size(), 0, "withers with its field")
 	eq(w.players[0].ore, 5000.0, "paid back")
-	w.kill(g, null)
-	run(0.2)
-	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": Vector2(20, 26)}), "Needs a powered Bower", "a Bower without a field does nothing")
-
-
-func t_quicken() -> void:
-	field("gardener")
-	rich()
-	var h := settle("bloomwood")
-	eq(cast(h, "quicken", h), "Not a target for that" if false else "", "quickens itself")
-	run(0.05)
-	w.command(0, {"c": "train", "b": [h.id], "k": "root_mole"})
-	run(8.2)
-	eq(all("root_mole").size(), 1, "12 s of work in 8")
 
 
 func t_only_one_ark() -> void:
@@ -456,7 +212,7 @@ func t_marshal() -> void:
 	run(4.9)
 	eq(b.hp, 100.0, "not in combat")
 	run(1.1)
-	eq(b.hp, 108.0, "8 a second", 1.0)
+	eq(b.hp, 112.0, "12 a second, twice what others do", 1.5)
 
 
 func t_neutral() -> void:
@@ -465,6 +221,203 @@ func t_neutral() -> void:
 	var f := foe("slinger", 8, 5, false)
 	run(3)
 	eq(bell.hp, 5000.0, "nobody shoots at what is nobody's")
-	w.hurt(bell, 50.0, f)
-	eq(bell.hp, 5000.0, "or hurts it")
-	ok(not w.may_attack(a, bell), "")
+	ok(not w.may_attack(a, bell), "by himself")
+	ok(w.may_hit(a, bell), "but he can be told to")
+
+
+func t_army_cap() -> void:
+	rich()
+	var b := w.spawn("motor_pool", 0, Vector2(32.5, 32.5))
+	w.spawn("smelter", 0, Vector2(20, 20))
+	w.recount()
+	var cap: int = Defs.RULES.army_cap
+	eq(w.players[0].supply_max, cap, "one cap from the start, whatever stands")
+	for i in cap - 1:
+		mine("archer", i % 20 - 10, 8 + i / 20)
+	w.recount()
+	eq(w.command(0, {"c": "train", "b": [b.id], "k": "howitzer"}), "The army is full", "no more than that")
+	settle("citadel", 0)
+	eq(w.players[0].supply_max, cap, "a hall gives no room either")
+
+
+func t_miners() -> void:
+	w.players[0].ore = 0.0
+	w.players[0].gas = 0.0
+	var v := w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
+	for i in 3:
+		w.spawn("ore", 3, MID + Vector2(7.5, i * 1.5))
+	w.spawn("ore", 3, MID + Vector2(25, 0))
+	var h := settle("citadel")
+	run(1.2)
+	eq(all("mechanic").size(), 3, "one for each patch near the hall, the far one is left")
+	eq(all("oil_pump").size(), 1, "a pump rises on the vent by itself")
+	run(22)
+	eq(all("mechanic").size(), 4, "and has a miner when it stands")
+	ok(w.players[0].ore >= 50.0, "they bring ore: %s" % w.players[0].ore)
+	run(12)
+	ok(w.players[0].gas >= 10.0, "and oil: %s" % w.players[0].gas)
+	var m: Unit = all("mechanic")[0]
+	eq(tell(m, {"t": "move", "p": MID}), "", "nobody orders one")
+	eq(m.orders[0].t, "mine", "it goes on")
+	w.hurt(m, 500.0, foe("brute", -9))
+	ok(m.hp > 0.0 and not w.may_hit(all("brute")[0], m), "nobody hurts one")
+	w.kill(all("oil_pump")[0], null)
+	run(1.5)
+	eq(all("mechanic").size(), 3, "without its pump one is gone")
+	eq(all("oil_pump").size(), 1, "the next pump rises")
+	eq(all("oil_pump")[0].pos, v.pos, "on the same vent")
+	w.kill(h, null)
+	run(1.5)
+	eq(all("mechanic").size(), 0, "a hall that falls takes its miners along")
+
+
+func t_build() -> void:
+	settle("citadel")
+	w.players[0].ore = 200.0
+	w.players[0].gas = 0.0
+	eq(w.command(0, {"c": "build", "k": "bower", "p": MID + Vector2(-8, 0)}), "Cannot build that", "nothing of others")
+	eq(w.command(0, {"c": "build", "k": "cellar", "p": MID + Vector2(-8, 0)}), "Cannot build that", "no supply houses")
+	eq(w.command(0, {"c": "build", "k": "motor_pool", "p": MID + Vector2(-8, 0)}), "Needs Archery Hall", "in order")
+	eq(w.command(0, {"c": "build", "k": "archer_range", "p": MID + Vector2(-20, 0)}), "Too far from your base", "near the hall")
+	eq(w.command(0, {"c": "build", "k": "archer_range", "p": MID}), "Cannot build there", "not on it")
+	eq(w.command(0, {"c": "build", "k": "archer_range", "p": MID + Vector2(-8, 0)}), "", "there")
+	eq(w.players[0].ore, 50.0, "paid at once")
+	eq(w.command(0, {"c": "build", "k": "archer_range", "p": MID + Vector2(-8, 6)}), "Not enough ore", "no second one")
+	var b: Unit = all("archer_range")[0]
+	eq(w.command(0, {"c": "train", "b": [b.id], "k": "archer"}), "Cannot train that", "does nothing yet")
+	run(20)
+	w.command(0, {"c": "cancel", "b": b.id, "i": -1})
+	eq(w.players[0].ore, 200.0, "called off, all comes back")
+	run(0.1)
+	ok(all("archer_range").is_empty() and w.free_at(b.pos), "gone")
+	w.command(0, {"c": "build", "k": "archer_range", "p": MID + Vector2(-8, 0)})
+	run(46.2)
+	ok(w.has_built(0, "archer_range"), "rises by itself")
+	b = all("archer_range")[0]
+	b.hp = 500.0
+	run(10)
+	ok(b.hp > 540.0, "and mends itself when nobody hits it")
+
+
+func t_build_of_the_others() -> void:
+	field("shepherd")
+	settle("great_den")
+	w.players[0].ore = 5000.0
+	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
+	w._grounds()
+	eq(w.command(0, {"c": "build", "k": "brood_pit", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	field("gardener")
+	w.players[0].ore = 5000.0
+	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")
+	w.spawn("glass_bud", 0, MID + Vector2(4, 0))
+	run(0.1)
+	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "", "but in any field")
+
+
+func t_repeat() -> void:
+	w.players[0].ore = 150.0
+	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
+	w.recount()
+	eq(w.command(0, {"c": "repeat", "b": [b.id], "k": "marksman", "on": true}), "Needs Gun Locker", "what cannot be made cannot be repeated")
+	eq(w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": true}), "", "told once")
+	run(1)
+	eq(b.queue.size(), 2, "two at a time")
+	eq(w.players[0].ore, 50.0, "paid one by one, as they are begun")
+	run(18)
+	eq(all("archer").size(), 2, "two stand")
+	eq(b.queue.size(), 1, "money for one more")
+	eq(b.lacks, "Not enough ore", "and it says what it waits for")
+	w.players[0].ore = 1000.0
+	run(0.5)
+	eq(b.queue.size(), 2, "goes on by itself when there is some")
+	eq(b.lacks, "", "")
+	w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": false})
+	run(40)
+	eq(all("archer").size(), 4, "told to stop, what is begun is finished and no more")
+
+
+func t_repeat_in_turn() -> void:
+	rich()
+	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
+	w.recount()
+	for k: String in ["archer", "sapper"]:
+		w.command(0, {"c": "repeat", "b": [b.id], "k": k, "on": true})
+	run(65)
+	var a := all("archer").size()
+	var s := all("sapper").size()
+	ok(a >= 2 and absi(a - s) <= 1, "one after the other: %d and %d" % [a, s])
+
+
+func t_repeat_saves_up() -> void: # a cheap one must not eat what a dear one waits for
+	w.players[0].ore = 0.0
+	w.players[0].gas = 5000.0
+	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
+	var m := w.spawn("motor_pool", 0, Vector2(40.5, 32.5))
+	w.spawn("smelter", 0, Vector2(20, 20))
+	w.recount()
+	w.command(0, {"c": "repeat", "b": [m.id], "k": "howitzer", "on": true})
+	run(0.5)
+	w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": true})
+	for i in 60:
+		w.players[0].ore += 5.0
+		run(0.5)
+	eq(all("howitzer").size() + m.queue.size(), 1, "who waited longest is served first")
+	ok(all("archer").size() + b.queue.size() >= 1, "and then the other")
+
+
+func t_repeat_dens_and_bowers() -> void:
+	field("shepherd")
+	rich()
+	var d := settle("great_den")
+	w.spawn("brood_pit", 0, Vector2(20, 20))
+	w.recount()
+	w.command(0, {"c": "repeat", "b": [d.id], "k": "wolf", "on": true})
+	run(40)
+	ok(all("wolf").size() >= 8, "every larva a pair: %d" % all("wolf").size())
+	eq(d.larvae, 0, "none lies about")
+	field("gardener")
+	rich()
+	var b := w.spawn("bower", 0, Vector2(20.5, 20.5))
+	w.recount()
+	w.command(0, {"c": "rally", "b": [b.id], "p": Vector2(30, 30)})
+	w.command(0, {"c": "repeat", "b": [b.id], "k": "thornblade", "on": true})
+	run(50)
+	eq(all("thornblade").size(), 3, "a Bower grows them beside it by itself")
+	ok(all("thornblade")[0].pos.distance_to(Vector2(30, 30)) < 3.0, "and sends them on")
+
+
+func t_rally_follows() -> void:
+	field("shepherd")
+	rich()
+	var d := settle("great_den")
+	w.spawn("brood_pit", 0, Vector2(20, 20))
+	w.recount()
+	var lead := mine("snapper", 6)
+	d.larvae = 3
+	eq(w.command(0, {"c": "rally", "b": [d.id], "p": lead.pos, "u": lead.id}), "", "to one of us")
+	w.command(0, {"c": "train", "b": [d.id], "k": "wolf"})
+	tell(lead, {"t": "move", "p": MID + Vector2(20, 12)})
+	run(17.3)
+	tell(lead, {"t": "move", "p": MID + Vector2(-20, 12)})
+	run(22)
+	ok(all("wolf").size() == 2 and all("wolf")[0].pos.distance_to(lead.pos) < 5.0, "they find him where he is by then")
+	w.kill(lead, null)
+	run(0.5)
+	eq(d.rally_u, 0, "if he falls")
+	ok(d.rally.distance_to(lead.pos) < 2.0, "it is where he fell")
+	w.command(0, {"c": "rally", "b": [d.id], "p": MID + Vector2(0, 9), "u": foe("brute", 20).id})
+	eq(d.rally_u, 0, "never an enemy")
+
+
+func t_mend_near_home() -> void:
+	settle("citadel")
+	var near_by := mine("howitzer", 9)
+	var far := mine("howitzer", 28)
+	near_by.hp = 50.0
+	far.hp = 50.0
+	near_by.hit_tick = w.tick
+	run(4)
+	eq(near_by.hp, 50.0, "not at once")
+	run(11)
+	ok(near_by.hp > 100.0, "near the hall they mend: %s" % near_by.hp)
+	eq(far.hp, 50.0, "out there not")

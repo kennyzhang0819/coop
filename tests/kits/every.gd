@@ -118,7 +118,7 @@ func t_wrong_targets() -> void:
 		ok(not w.good_target(u, a, w.spawn("ore", 3, Vector2(50, 50))), a + " ore")
 		ok(not w.good_target(u, a, w.spawn("old_bell", 3, Vector2(50, 40))), a + " neutral")
 		if aim == "enemy":
-			ok(not w.good_target(u, a, friend), a + " a friend")
+			ok(w.good_target(u, a, friend) == (Defs.ABILITIES[a].has("friend") and not Defs.ABILITIES[a].get("only", "") in ["energy", "structure"]), a + " a friend")
 			enemy.cloaked = true
 			enemy.seen = false
 			ok(not w.good_target(u, a, enemy), a + " one unseen")
@@ -181,7 +181,7 @@ func t_every_unit_is_made_somewhere() -> void:
 	var free := ["elder_bloom", "autogun", "daybreak", "locust", "mothling", "changeling", "sporeling", "pack_alpha", "fern_shade"]
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
-		if not d.has("structure") and d.race != "blight" and not k in free:
+		if not d.has("structure") and d.race != "blight" and not k in free and not d.has("worker"):
 			ok(made.has(k), k)
 	var known := {}
 	for k: String in Defs.UNITS:
