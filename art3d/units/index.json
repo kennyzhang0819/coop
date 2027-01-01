@@ -1,20 +1,4 @@
 {
- "archer_range": {
-  "faction": "humans",
-  "height": 2.95,
-  "wide": 2.94,
-  "tris": 1876,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "bile_pump": {
   "faction": "beasts",
   "height": 2.97,
@@ -456,22 +440,6 @@
   "clips": {
    "idle": {
     "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "motor_pool": {
-  "faction": "humans",
-  "height": 3.14,
-  "wide": 2.94,
-  "tris": 1980,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
     "loop": true
    },
    "death": {

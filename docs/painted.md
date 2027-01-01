@@ -11,7 +11,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
-| Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
+| Humans | Buildings | Archery Hall, Motor Pool | Citadel | Cellar, Oil Pump, War College, Safehouse, Gun Locker, Guard Tower, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
@@ -230,6 +230,19 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
 - New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
 - See it cast in the game: `tools/act_shot.gd`.
+
+## The Humans' houses
+
+`tools/models_painted/humans_houses.py` holds what they share: courses of stone and brick, boards, shingles, lit windows, a gable roof, banners, a pennant. Each is one big thing that says what it is from far away. The owner's colour is cloth: a flag and banners, never the roof. A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
+
+![Archery Hall](images/units/archer_range.jpg)
+![Motor Pool](images/units/motor_pool.jpg)
+<!--houses-->
+| House | What it is | Proud of, mended | Clips |
+| --- | --- | --- | --- |
+| Archery Hall | a low oak hall whose tower is a quiver, with arrows as long as masts | the quiver; a hole in the roof, with a shield | `work`: arrows strike the target and the two doors open in turn. `death`: the quiver topples and spills |
+| Motor Pool | a brick shop under one great cogwheel that carries the crane | the wheel; one of its teeth | `idle`: the wheel goes on by a tooth a second. `work`: it turns steadily, the crane fetches, the portcullis is drawn up. `death`: the wheel tears loose and leans against the front |
+<!--rows-->
 
 ## The Blight: who they were, and what they wear
 
