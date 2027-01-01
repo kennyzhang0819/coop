@@ -164,65 +164,6 @@ def nest():
     m.build()
 
 
-# A grasshopper: thighs like masts, a thin body, pale wings folded, long feelers, red eyes. The team's: the wing cases.
-def locust():
-    m = Model("locust", "beasts")
-    m.bone("body", (0, 0, 0.26))
-    m.bone("head", (0.22, 0, 0.3), "body")
-    m.bone("jaw.L", (0.35, 0.04, 0.2), "head")
-    m.bone("wing.L", (0.1, 0.05, 0.4), "body")
-    m.bone("legA.L", (0.14, 0.08, 0.22), "body")
-    m.bone("legB.L", (-0.06, 0.1, 0.24), "body")
-    m.bone("shinB.L", (-0.28, 0.24, 0.56), "legB.L")
-    m.bone("tip", (0.45, 0, 0.26), "head")
-    g = "b_rust"
-    for i in range(6):   # tail end in rings
-        x, r = 0.02 - 0.085 * i, 0.13 - 0.017 * i
-        m.add(tube([(x + 0.02, 0, 0.26 - 0.012 * i), (x - 0.06, 0, 0.255 - 0.012 * i), (x - 0.1, 0, 0.25 - 0.012 * i)], [(r, r), (r * 1.03, r * 1.03), (r * 0.8, r * 0.8)], 10, g, smooth=30).set(lift=0.06 if i % 2 else -0.05), bone="body")
-    m.add(hull([(0.2, 0.1, 0.16), (0.22, 0.11, 0.32), (0.2, 0.05, 0.43), (0.02, 0.13, 0.17), (0.0, 0.14, 0.33), (-0.06, 0.05, 0.45)], "b_tan", 0.018, both=True).set(lift=0.08), bone="body")
-    m.add(hull([(0.2, 0.09, 0.2), (0.2, 0.09, 0.4), (0.24, 0.04, 0.46), (0.33, 0.09, 0.36), (0.37, 0.05, 0.4), (0.38, 0.07, 0.17), (0.41, 0.03, 0.28), (0.28, 0.08, 0.14)], g, 0.016, both=True).set(lift=0.06), bone="head")
-    for s in (1, -1):
-        m.add(ell((0.31, 0.085 * s, 0.355), (0.065, 0.045, 0.06), n=8, rings=6, smooth=70).glow("#ffb070", "#d8220c", (0.35, 0.13 * s, 0.4), 0.09), bone="head")
-        m.add(tube([(0.32, 0.03 * s, 0.43), (0.42, 0.09 * s, 0.56), (0.4, 0.17 * s, 0.68), (0.28, 0.23 * s, 0.72)], [0.016, 0.013, 0.011, 0.004], 5, "b_wing_pale"), bone="head")
-    m.add(both(horn([(0.37, 0.06, 0.2), (0.45, 0.085, 0.16), (0.47, 0.02, 0.12)], 0.03, n=5)), bone="jaw.L")
-    # Cases like roofs along the back, pale wings showing under them.
-    case = wing((0.13, 0.05, 0.44), (-0.5, 0.2, 0.42), 0.1, 0.05, "b_wing_pale", (6, 2), 0.05, 0.035)
-    m.add(both(case.team()), bone="wing.L")
-    under = wing((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "b_wing_pale", (6, 2), 0.03, 0.015)
-    m.add(both(under, *veins((0.08, 0.06, 0.4), (-0.56, 0.25, 0.37), 0.12, 0.08, "b_wing_pale", 0.008, 2, 0.03)), bone="wing.L")
-    m.add(both(*limb("legA.L", [(0.14, 0.08, 0.22), (0.2, 0.22, 0.26), (0.26, 0.27, 0.0)], [0.034, 0.03, 0], g, "b_tan")))
-    m.add(both(*limb("legA.L", [(0.05, 0.08, 0.22), (0.02, 0.24, 0.25), (0.0, 0.3, 0.0)], [0.034, 0.03, 0], g, "b_tan")))
-    m.add(both(tube([(-0.02, 0.1, 0.22), (-0.1, 0.16, 0.36), (-0.2, 0.21, 0.5), (-0.28, 0.24, 0.6)], [(0.05, 0.065), (0.06, 0.085), (0.045, 0.055), (0.035, 0.04)], 8, g, smooth=45).set(lift=0.1)), bone="legB.L")
-    m.add(both(tube([(-0.28, 0.24, 0.59), (-0.36, 0.265, 0.3), (-0.42, 0.28, 0.03)], [0.032, 0.026, 0.024], 6, "b_tan")), bone="shinB.L")
-    m.add(both(*[horn([(-0.31 - 0.05 * i, 0.25 + 0.01 * i, 0.46 - 0.15 * i), (-0.38 - 0.05 * i, 0.255 + 0.01 * i, 0.47 - 0.15 * i)], 0.02, n=4) for i in range(3)]), bone="shinB.L")
-    m.add(both(horn([(-0.44, 0.28, 0.03), (-0.34, 0.285, 0.035), (-0.27, 0.285, 0.0)], 0.03, "b_tan", 5)), bone="shinB.L")
-    m.info["stride"] = 0.8
-
-    def idle(t):
-        return {"body": dict(p=(0, 0, 0.008 * wave(t))), "head": (0, 4 * wave(t, 1, 0.2), 8 * wave(t, 1, 0.35)), "jaw.L": (0, 0, 14 * max(0, wave(t, 3))), "jaw.R": (0, 0, -14 * max(0, wave(t, 3))), "wing.L": (4 * max(0, wave(t, 2)), 0, 0), "wing.R": (-4 * max(0, wave(t, 2)), 0, 0)}
-
-    def walk(t):   # small leaps with the wings half open
-        h = math.sin(math.pi * min(1, t / 0.7)) if t < 0.7 else 0
-        q = curve(t, (0, 1), (0.2, -1), (0.7, 0.2), (0.85, 1), (1, 1))
-        f = 20 * h + 12 * h * wave(t, 4)
-        return {"body": dict(p=(0, 0, 0.14 * h), r=(0, -8 * wave(t), 0)), "legB.L": (0, 26 - 26 * q, 0), "legB.R": (0, 26 - 26 * q, 0), "shinB.L": (0, 40 * max(0, -q), 0), "shinB.R": (0, 40 * max(0, -q), 0), "legA.L": (0, 24 * h, 0), "legA.R": (0, 24 * h, 0),
-                "wing.L": (f, 0, -26 * h), "wing.R": (-f, 0, 26 * h)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.15, -0.6), (0.3, 1), (0.55, 0.5), (1, 0))
-        o = curve(t, (0, 0), (0.25, 1), (0.6, 0))
-        return {"body": dict(p=(0.04 * k, 0, 0), r=(0, -10 * k, 0)), "head": (0, 14 * k - 10 * o, 0), "jaw.L": (0, 0, 36 * o), "jaw.R": (0, 0, -36 * o), "wing.L": (16 * o, 0, 0), "wing.R": (-16 * o, 0, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1), (0.75, 0.93), (1, 1))
-        return {"root": dict(r=(98 * k, 0, 30 * k), p=(0, 0.05 * k, 0.24 * k + 0.12 * math.sin(math.pi * k))), "head": (0, 24 * k, 0), "wing.L": (30 * k, 0, -30 * k), "wing.R": (-10 * k, 0, 24 * k), "legB.L": (0, 30 * k, 0), "shinB.L": (0, 50 * k, 0), "legB.R": (0, -20 * k, 0), "legA.L": (-30 * k, 0, 0), "legA.R": (30 * k, 0, 0)}
-    m.clip("idle", 1.8, idle, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 0.43, attack, hit=0.1)
-    m.clip("death", 0.7, death)
-    m.build()
-
-
 def flap(t, bones, size, turns=1, phase=0.0, sweep=0.0, base=0.0):
     """Wings that beat together: up for the left is a positive turn about x."""
     d = {}
@@ -718,5 +659,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (sporecap, nest, locust, blowfly, 
+UNITS = (sporecap, nest, blowfly, 
          mothling, sporeling, maggot, hive_egg, pack_alpha)

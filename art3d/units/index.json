@@ -643,32 +643,6 @@
    }
   }
  },
- "locust": {
-  "faction": "beasts",
-  "height": 0.72,
-  "wide": 1.03,
-  "tris": 1768,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.45,
-    "loop": false,
-    "hit": 0.1
-   },
-   "death": {
-    "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
  "loom": {
   "faction": "plants",
   "height": 2.75,
