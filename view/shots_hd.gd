@@ -28,6 +28,7 @@ const WHO := {
 	"warlord": {"body": "lamp", "size": 1.5, "spin": 2.4, "glow": Color(0.66, 0.28, 1.0), "power": 1.3, "trail": "drip", "wide": 0.26, "life": 0.5, "tint": Color(0.68, 0.36, 1.0), "arc": 0.10, "loose": "spit", "hit": "goo", "r": 1.3},
 	"bog_hexer": {"body": "wisp", "size": 1.1, "spin": 2.0, "glow": Color(0.62, 0.95, 0.42), "power": 1.1, "trail": "drip", "wide": 0.18, "life": 0.45, "tint": Color(0.62, 0.90, 0.40), "arc": 0.16, "loose": "leaf", "hit": "wisp"},
 	"bog_imp": {"body": "reed", "size": 1.15, "spin": 1.5, "glow": Color(0.72, 0.88, 0.50), "power": 0.15, "trail": "light", "wide": 0.035, "life": 0.10, "tint": Color(0.74, 0.86, 0.56, 0.7), "arc": 0.06, "loose": "leaf", "hit": "mud"},
+	"blight_spore": {"body": "thorn", "size": 1.25, "spin": 4.0, "glow": Color(0.62, 0.28, 1.0), "power": 0.6, "trail": "light", "wide": 0.06, "life": 0.16, "tint": Color(0.66, 0.40, 1.0), "arc": 0.03, "volley": 3, "loose": "quills", "hit": "quill"},
 	"stone_brother": {"body": "boulder", "size": 1.3, "spin": 2.5, "tumble": true, "glow": AMBER, "power": 0.3, "trail": "smoke", "wide": 0.14, "life": 0.45, "tint": SMOKE, "arc": 0.14, "loose": "hand", "hit": "rock", "r": 0.8},
 	"hulk": {"body": "lamp", "size": 1.9, "spin": 1.0, "glow": Color(0.62, 0.22, 0.9), "power": 1.1, "trail": "drip", "wide": 0.22, "life": 0.6, "tint": Color(0.62, 0.30, 0.78), "arc": 0.22, "loose": "spit", "hit": "goo", "r": 1.0},
 }

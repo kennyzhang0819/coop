@@ -7,13 +7,14 @@ const Brush := preload("res://view/hud/brush.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Cache := preload("res://view/cache3d.gd")
-const Dresser := preload("res://view/hd/dresser.gd")
-## Floor, upper ground, rock, what is below (and right at its edge), by the textures a map wears.
+## Floor, upper ground, rock, what is below (and right at its edge): a row for each map, else for the textures it wears.
 const LANDS := {
 	"trains": [Color("6e4c37"), Color("8d828a"), Color("4b4454"), Color("37405f"), Color("56617f")],
 	"nights": [Color("4b5c33"), Color("668a45"), Color("2d4845"), Color("17405a"), Color("2f6f86")],
 	"bell": [Color("9c6c49"), Color("bd946c"), Color("714632"), Color("56445a"), Color("7a5a5c")],
-	"painted": [Color("6d8747"), Color("92a354"), Color("8a8272"), Color("2d5d72"), Color("6a9f98")],
+	"moor": [Color("6d8747"), Color("92a354"), Color("8a8272"), Color("2d5d72"), Color("6a9f98")],
+	"mesa": [Color("bb9c6c"), Color("d9bd8a"), Color("99553a"), Color("3f7f86"), Color("7fb0a0")],
+	"foundry": [Color("6f6070"), Color("92808c"), Color("3b3240"), Color("c2481c"), Color("f0923c")],
 }
 const Camps := preload("res://sim/camps.gd")
 const TRACK := Color("3d3836")
@@ -48,11 +49,8 @@ func _init(h: CanvasLayer) -> void:
 func begin() -> void:
 	var w: RefCounted = hud.play.world
 	var g: Ground = hud.play.board.ground
-	var look: Dictionary = Looks.ALL.get(hud.play.board.name_of, Looks.ALL.trains)
-	var wears: String = look.get("skin", hud.play.board.name_of)
-	if Dresser.plan_of(hud.play.board.name_of) != hud.play.board.name_of:
-		wears = "painted"
-	var tones: Array = LANDS.get(wears, LANDS.trains)
+	var name_: String = hud.play.board.name_of
+	var tones: Array = LANDS.get(name_, LANDS.get(Looks.ALL.get(name_, {}).get("skin", ""), LANDS.trains))
 	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/hud/map.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
 	_moss_at = -1
@@ -194,7 +192,7 @@ func _camp_tip(c: Dictionary) -> Dictionary:
 	var left: float = (c.back - w.tick) * w.DT
 	var away: bool = c.state == Camps.CLEARED
 	return {"name": c.d.name, "costs": [["ore", str(int(c.d.pays[0]))], ["oil", str(int(c.d.pays[1]))]], "text": "" if away else c.d.text,
-		"more": "" if not away else ("Back in " + Brush.clock(ceilf(left)) if left > 0.0 else "Back when you have left")}
+		"more": "" if not away else ("Back in " + Brush.clock(ceilf(left)) if left > 0.0 else "Returns when you leave")}
 
 
 ## The part of the land the camera sees, cut at the map's edge.

@@ -308,6 +308,15 @@ func clips() -> void:
 	put("ghoul", 2, Vector2(-14, 1)) # it only reaches flyers
 	tick(40)
 	ok(tower.fire_tick > 0 and absf(w.aim_of(tower)) > 0.3 and absf(angle_difference(by[tower.id].look_at, -w.aim_of(tower))) < 0.3 and by[tower.id].n.rotation.y == 0.0, "a Guard Tower turns its head and nothing else (%.2f, %.2f)" % [by[tower.id].look_at, w.aim_of(tower)])
+	for k: String in ["blight_spine", "blight_spore"]:
+		var at := Vector2(-14 if k == "blight_spine" else 2, 24)
+		var post := put(k, 2, at)
+		tick(2)
+		ok(absf(by[post.id].look_at + PI / 2.0) < 0.01, k + " looks at the camera before it has shot")
+		var mark := put("archer" if k == "blight_spine" else "skyhawk", 0, at + Vector2(4, 2))
+		w.add_buff(mark, "stun", 99.0)
+		tick(40)
+		ok(post.fire_tick > 0 and absf(angle_difference(by[post.id].look_at, -w.aim_of(post))) < 0.3 and by[post.id].n.rotation.y == 0.0, "%s turns to whom it strikes, its ground stays (%.2f, %.2f)" % [k, by[post.id].look_at, w.aim_of(post)])
 	for k: String in ["howitzer", "rover"]:
 		var gun := put(k, 0, Vector2(14, 6))
 		var mark := put("brute", 2, Vector2(14, 1))

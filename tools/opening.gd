@@ -1,5 +1,5 @@
 extends SceneTree
-## A game of each commander in numbers: godot --headless --path . -s tools/opening.gd [-- me=marshal seed=1 minutes=12 farm=0 looks=5]
+## A game of each commander in numbers: godot --headless --path . -s tools/opening.gd [-- me=marshal seed=1 minutes=12 farm=0 looks=5 map=foundry]
 ## One plays who looks at his houses every `looks` seconds: first comes the next house of
 ## his list, then the beasts' tiers, then the dearest units he can have, then cheap ones and upgrades. What he cannot pay yet he saves
 ## for. When the list is done and 600 ore lie about, he puts up one more house that makes dear units.
@@ -19,7 +19,7 @@ const MORE := {"marshal": ["drill_yard", "motor_pool"], "shepherd": ["great_den"
 const DEAR := 300 # ore and oil together: from here on a unit counts as dear
 var w: World
 var kept := [0.0, 0.0] # what is saved for something better
-var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5"}
+var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor"}
 
 
 func _init() -> void:
@@ -41,7 +41,7 @@ func _army() -> Array:
 
 func _play(me: String) -> void:
 	w = World.new()
-	w.begin({"mission": "moor", "commanders": [me, "marshal"], "seed": int(o.seed)})
+	w.begin({"mission": o.map, "commanders": [me, "marshal"], "seed": int(o.seed)})
 	var built := PackedStringArray()
 	var next := 0
 	var more := 0

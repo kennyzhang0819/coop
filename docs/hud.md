@@ -2,7 +2,7 @@
 
 Three places along the lower edge, as the owner wants it ("the sc2 way ... laid out in a grid format on the right side", 1 January 2027): a square map at the left, a grid of commands at the right, and between them one stroke of ink that tells of who is selected and is never pressed. With nobody selected only the map is there. All of ink and brush, no console: where nothing is said, one sees the land.
 
-[Nobody selected](images/hud/stroke-idle-1600x900.jpg), [one](images/hud/stroke-one-1600x900.jpg), [eleven](images/hud/stroke-small-1600x900.jpg), [a house with its queue](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [what one can build](images/hud/stroke-build-1280x720.jpg); as on a 16:10 MacBook [an army](images/hud/stroke-army-1728x1117.jpg). ([stroke-clip.mp4](images/hud/stroke-clip.mp4) shows the layout before.)
+[Nobody selected](images/hud/stroke-idle-1600x900.jpg), [one](images/hud/stroke-one-1600x900.jpg), [eleven](images/hud/stroke-small-1600x900.jpg), [a house with its queue](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [what one can build](images/hud/stroke-build-1280x720.jpg); as on a 16:10 MacBook [an army](images/hud/stroke-army-1728x1117.jpg).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -32,7 +32,7 @@ No picture in it can be pressed, and a press on it does not reach the land. Lit 
 
 ## The map
 
-Always a square, whatever the map: [moor and mesa](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge.
+Always a square, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
 
 ## Ornament
 
