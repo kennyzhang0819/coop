@@ -19,11 +19,17 @@ def clips(m, flag, teeth):
         p.turn("crane", z=yaw)
         p.turn("hook", y=more * 5 * wave(t, 3), x=more * 4 * wave(t, 3, 0.2))
 
+    def fire(p, smoke, glow, spark=0.0):
+        """How much comes out of the chimneys, over the fire and off the anvil: the effects read it off the size of these bones."""
+        for b, k in (("smoke", smoke), ("smoke2", smoke * 0.7), ("glow", glow), ("spark", spark)):
+            p.size(b, max(k, 0.001))
+
     def idle(p, t):
         """A notch a second, all the way round, or the spokes would jump as it begins again."""
         u = t * teeth % 1.0
         p.turn("wheel", z=one * (int(t * teeth + 1e-6) + ease(u, (0.5, 0), (0.68, 1.12, "out"), (0.80, 1))))
         swing(p, t, -52 + 2 * wave(t, 2), 0.5)
+        fire(p, 0.7, 0.6)
         puff = ease(t * 2 % 1.0, (0.14, 0), (0.17, 1, "out"), (0.30, 0))
         for i in (0, 1):
             p.size(f"stack{i}", (1 + 0.05 * puff, 1 + 0.05 * puff, 1 - 0.03 * puff))
@@ -43,11 +49,13 @@ def clips(m, flag, teeth):
             p.size(f"stack{k % 2}", (1 + 0.10 * b, 1 + 0.10 * b, 1 - 0.07 * b))
         q = math.sin(t * 2 * math.pi * 26) * ease(t, (0.40, 0), (0.44, 1), (0.66, 1), (0.72, 0))
         p.move("job", 0, 0, 0.012 * q)
+        fire(p, 1.0, 1.0, ease(t, (0.40, 0), (0.43, 1.2), (0.66, 1.2), (0.70, 0)))
         p.turn("job", z=1.2 * q)
 
     def death(p, t):
         """The wheel tears loose, tilts over the front wall and grinds to a stop against the ground; stacks and crane go after it."""
         s = t * 2.2
+        fire(p, 1 - ease(s, (0.6, 0), (1.2, 1)), 1 - ease(s, (1.2, 0), (2.0, 1)))
         spin = ease(s, (0, 0), (1.3, 1, "out"))
         slip = ease(s, (0.25, 0), (1.0, 1, "in"))
         j = settle(s, 1.0, 1, 4, 6)

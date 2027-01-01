@@ -115,44 +115,6 @@ def cellar():
     m.build()
 
 
-def oil_pump():
-    m = Model("oil_pump", "humans")
-    m.bone("house", (0, 0, 0))
-    m.bone("piston", (0, -0.1, 1.5), "house")
-    m.bone("lever", (0, 0.45, 1.75), "house")
-    m.bone("steam", (0, 0.62, 2.45), "house")
-    z = base(m, 3)
-    # Two tanks of glass in cages, full of what it draws.
-    for q in (1, -1):
-        m.add(lathe([(z, 0.46), (z + 0.1, 0.5), (z + 0.16, 0.44), (1.3, 0.44), (1.36, 0.5), (1.46, 0.46), (1.6, 0.3), (1.64, 0)], 12, "mech", axis="z", smooth=30).bevel(0.02, 45).move(0.86 * q, -0.18, 0), bone="house")
-        m.add(lathe([(z + 0.18, 0.462), (1.28, 0.462)], 12, "teal", axis="z", smooth=40).move(0.86 * q, -0.18, 0).set(lift=0.1), bone="house")
-        m.add(lathe([(z + 0.24, 0.47), (0.86, 0.47)], 12, axis="z").move(0.86 * q, -0.18, 0).glow("#6fe6dc", "#12808e", (0.86 * q, -0.62, 0.9), 0.75), bone="house")
-        for a in range(0, 360, 60):
-            c, s = math.cos(math.radians(a + 30)), math.sin(math.radians(a + 30))
-            m.add(block((0.86 * q + 0.48 * c, -0.18 + 0.48 * s, (z + 1.36) / 2), (0.08, 0.08, 1.36 - z), "mech_pale", 0.012), bone="house")
-        m.add(lathe([(1.47, 0.44), (1.6, 0.32), (1.66, 0.3), (1.7, 0.16), (1.7, 0)], 12, axis="z", smooth=30).bevel(0.015, 45).move(0.86 * q, -0.18, 0).team(), bone="house")
-        m.add(tube([(0.86 * q, 0.2, 0.5), (0.86 * q, 0.75, 0.5), (0.3 * q, 0.8, 0.8)], [0.12, 0.13, 0.12], 8, "mech_dark", smooth=35), bone="house")
-    # The pump between them: a gold head that goes down and up, a chimney behind.
-    m.add(hull([(0.3, -0.62, z), (0.3, 0.3, z), (0.26, -0.5, 0.95), (0.26, 0.25, 0.95)] + [(-0.3, -0.62, z), (-0.3, 0.3, z), (-0.26, -0.5, 0.95), (-0.26, 0.25, 0.95)], "mech", 0.04), oblong(0, -0.76, 1.9, 0.42, z, 0.44, "mech_dark"), bone="house")
-    m.add(block((0, -0.76, 0.42), (1.66, 0.26, 0.09), bevel=0).glow("#5fd8d2", "#12808e", (0, -0.8, 0.45), 0.9), bone="house")
-    m.add(rod((0, -0.12, 0.7), (0, -0.12, 1.75), 0.13, None, "mech_pale", 8), oblong(0, -0.12, 0.62, 0.6, 1.5, 1.86, "gold", 0.045), oblong(0, -0.12, 0.42, 0.4, 1.86, 2.0, "mech_dark", 0.03), bone="piston")
-    for q in (1, -1):
-        m.add(oblong(0.34 * q, 0.45, 0.14, 0.3, z, 1.86, "mech", 0.03, (0.8, 0.7)), bone="house")
-    m.add(rod((-0.36, 0.45, 1.75), (0.36, 0.45, 1.75), 0.07, None, "gold", 8), hull([(0.09, 0.7, 1.68), (0.09, 0.7, 1.84), (0.08, -0.22, 1.98), (0.08, -0.22, 2.12), (-0.09, 0.7, 1.68), (-0.09, 0.7, 1.84), (-0.08, -0.22, 1.98), (-0.08, -0.22, 2.12), (0, 0.45, 1.98)], "mech_dark", 0.02).set(lift=0.15), bone="lever")
-    m.add(lathe([(z, 0.36), (0.5, 0.3), (2.05, 0.24), (2.05, 0.36), (2.35, 0.36), (2.35, 0.24), (2.2, 0)], 10, "mech_pale", axis="z", smooth=30).bevel(0.025, 45).move(0, 1.0, 0), ring((0, 1.0, 1.5), 0.3, 0.12, 10, axis="z", hole=0.2), bone="house")
-    m.add(rock((0, 1.0, 2.52), (0.2, 0.2, 0.18), 3, "white", 0, 12), bone="steam")
-    for q in (1, -1):
-        m.add(oblong(1.05 * q, 0.95, 0.55, 0.5, z, 0.72, "mech_dark"), oblong(1.05 * q, 0.95, 0.4, 0.36, 0.72, 0.8, "gold", 0.02), bone="house")
-
-    def idle(t):
-        k = curve(t, (0, 0), (0.4, 1), (0.55, 1), (1, 0))
-        puff = (t + 0.45) % 1.0
-        return {"piston": dict(p=(0, 0, -0.42 * k)), "lever": (17 * k, 0, 0), "steam": dict(p=(0.1 * puff, 0, 0.75 * puff), s=max(0.01, math.sin(math.pi * puff) * (0.5 + 1.1 * puff)))}
-    m.clip("idle", 2.0, idle, True)
-    ruin(m, "house", (), 1.9, 5, 1.6)
-    m.build()
-
-
 def counting_house():
     m = Model("counting_house", "humans")
     m.bone("house", (0, 0, 0))
