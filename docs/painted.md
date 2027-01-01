@@ -114,6 +114,7 @@ Written by the maker of the first five and of the two Beasts.
 5. Write down the three worst things, mend them, draft again. Three rounds are usual.
 6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
 7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then delete its files in `art3d/units_hd/` (the script stays), move it in the table above, and run `bash tests/all.sh`.
+8. Its portrait in the HUD comes from the model: `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=<art>`, half a minute, and commit `art/hud/faces/<art>.webp`.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
