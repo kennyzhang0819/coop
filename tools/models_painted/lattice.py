@@ -147,7 +147,7 @@ def butterfly():
 
 def lattice(textures=True):
     m = Model("lattice", "plants", size=1024)
-    m.zoom = 1.0
+    m.zoom = 0.97
     m.bone("cage", MID + (0, 0, 0.34))
     m.bone("berry", BERRY)
     m.bone("glow", BERRY + (0, -0.3, 0), "berry")
