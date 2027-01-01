@@ -188,7 +188,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost") and not u.worker:
+	elif u.d.has("ghost") and not u.worker and u.team == 0: # a foe's shade does not say that it is none of flesh
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"

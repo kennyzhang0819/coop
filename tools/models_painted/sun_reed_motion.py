@@ -207,7 +207,6 @@ def clips(m):
                 p.size(f"flap{i}.{side}", 1 - 0.34 * late)
 
     m.info["stride"] = stride
-    m.info["look"] = {"neck1": 0.15, "neck2": 0.25, "flower": 0.35}      # the flower turns to whom it is after
     m.clip("idle", 7.0, idle, True, trail(True, (-0.6, 0.4, 0)))
     m.clip("walk", 0.9667, walk, True, trail(True, (-3.5, 0, 0)))
     m.clip("attack", 1.07, attack, False, trail(False), hit=SHOT)
