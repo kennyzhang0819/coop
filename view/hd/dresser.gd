@@ -41,6 +41,8 @@ static func read(path: String) -> Dictionary:
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
 static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
+	if "paint=1" in OS.get_cmdline_user_args() and has("painted/" + name): # docs/painted.md
+		name = "painted/" + name
 	var theme_name: String = read(DIR + name + ".json").theme
 	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
 	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd/dresser.gd")
