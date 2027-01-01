@@ -93,6 +93,7 @@ func _init() -> void:
 			"pinged":
 				for p: Dictionary in play.pings:
 					p.t = Time.get_ticks_msec() - 700
+				play.words._marks.layer = 5 # over the picture of the land
 				play.words.update()
 				play.hud.minimap._dots.queue_redraw()
 				await process_frame
@@ -174,7 +175,6 @@ func _land(scene: String) -> void:
 			board.fx.show_all(world, 1.0, board.reveal, 0.01)
 			play.select.them()
 			play.marks.draw(0.01)
-			play.words.update()
 			await process_frame
 		if keep == "":
 			path = "user://hud_ideas.png"
