@@ -68,7 +68,7 @@ func _gate(w: RefCounted, track: int) -> Vector2:
 func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 	var at := _gate(w, t.track)
 	var end := Vector2(w.map.tracks[t.track][1][0] + 1.5, at.y)
-	var u := _put(w, "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
+	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
