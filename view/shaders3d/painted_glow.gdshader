@@ -12,6 +12,6 @@ void vertex() {
 
 void fragment() {
 	float d = length(UV - 0.5) * 2.0;
-	float k = 0.20 * smoothstep(1.0, 0.35, d) + 0.16 * smoothstep(0.55, 0.15, d);
+	float k = 0.15 * smoothstep(1.0, 0.35, d) + 0.12 * smoothstep(0.55, 0.15, d);
 	ALBEDO = fogged(lamp * k, at);
 }

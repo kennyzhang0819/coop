@@ -35,7 +35,7 @@
    ],
    "depth": 0.85,
    "push": 0.3,
-   "slack": 0.16
+   "slack": 0.28
   },
   "rim": {
    "style": "walls",
@@ -62,7 +62,8 @@
    "deep": [
     "painted_foundry/brick/deep_a",
     "painted_foundry/brick/deep_b"
-   ]
+   ],
+   "slack": 0.3
   },
   "rock": {
    "style": "cliffs",
@@ -75,8 +76,8 @@
   }
  },
  "art": "painted_foundry/",
- "mist": "3b3a5c",
- "steep": "34304f",
+ "mist": "33404c",
+ "steep": "3a3538",
  "overhead": [],
  "ore": {
   "pieces": [
@@ -102,9 +103,9 @@
     0.92
    ],
    "shade": [
-    0.26,
-    0.36,
-    0.74
+    0.24,
+    0.42,
+    0.6
    ],
    "soft": 0.16,
    "floor": 0.02,
@@ -125,11 +126,11 @@
   ],
   "fill": "cfe0ff",
   "fill_power": 0.25,
-  "sky": "8f9ad6",
+  "sky": "86a6c4",
   "bounce": "8a7f96",
   "ambient_power": 0.52,
   "exposure": 1.0,
-  "void": "3b3a5c",
+  "void": "33404c",
   "tint_low": [
    1,
    1,
@@ -146,9 +147,5 @@
   "brass",
   "lit"
  ],
- "haze": [
-  "2a2450",
-  "4f3a66",
-  "d8622e"
- ]
+ "under": "7a3526"
 }

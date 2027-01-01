@@ -26,7 +26,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | --- | --- |
 | moor | painted, the whole map |
 | mesa | painted, all of it |
-| foundry | one corner, a trial |
+| foundry | painted, all of it |
 | trains, nights, bell | built by rule with older textures |
 
 Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
@@ -123,11 +123,16 @@ Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three mi
 
 ## The foundry
 
-A trial: one corner, the casting floor and its ramp ([a fight before it](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg)), by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool blue shade, and only windows and molten iron are warm.
+[A fight at the casting floor](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg), [twelve views](images/painted/foundry_places.jpg); by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool shade that leans to teal, and only windows and molten iron are warm.
 
-- **Walls are built, not grown**: the straight walls, posts and chasm walls of the baked kit (`edges.upper.style` is `walls` in the theme), with painted pieces. Each is made in layers of one name, sets with a paint of their own: `brick`, and on it `iron`, `brass` and `lit`, which glows. `put` in `view/hd_painted/builder.gd` sets them together.
-- **Floors**: iron in large calm plates on high ground and bridges (`decks`), trodden cinders with islands of old plates below, treads on the ramps with a brass line at each side. `molten` in the plan are gutters of iron that runs, with plates across where one walks.
-- **Light on the ground** before windows is `painted_glow.gdshader`; the chasm is the mesa's abyss in other colours (`haze` in the theme), burning far below.
+- **Walls are built, not grown**: the straight walls, posts and chasm walls of the baked kit (`edges.upper.style` is `walls` in the theme), with painted pieces. Each thing is made in layers of one name, sets with a paint of their own: `brick`, and on it `iron`, `brass` and `lit`, which glows. `put` in `view/hd_painted/builder.gd` sets them together, and sees to it that there is one lamp a bend.
+- **Three grounds in large areas**: weathered iron with a breath of brown and verdigris, cinders from umber to plum, and copper-brown treads on ramps and bridges. Plates lie in fields, each cut its own way; seams fade under dust, one is missing here and there. Large areas keep clear of crimson, gold and violet, which are the owners' colours.
+- **In the plan**: `ramps` (found from the cells, with the way they go), `decks` (bridges), `molten` (gutters of iron that runs, with plates across), `rings`, `drags`, `blocks` (what stands there and how high, for its shade), `course` and `mouths` (the river of iron in the chasm and what feeds it).
+- **The chasm** (`painted_molten.gdshader`): a dark bed, a river with a clear edge and a bright middle that drifts, crusts that float on it. It is drawn whole in the shader; a stream needs its mouth in the wall too (`brick/mouth`).
+- **Light on the ground** before windows is `painted_glow.gdshader`.
+- **Places**: casting floor, steelworks, crane yard, the great chimney, the wreck, the north works.
+
+Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (five minutes).
 
 ## How to paint a unit, step by step
 

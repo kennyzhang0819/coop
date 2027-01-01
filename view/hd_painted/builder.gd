@@ -8,6 +8,8 @@ const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painte
 
 const HAZE := -4.8 # where the abyss is closed by haze
 
+var _posts: Array[Vector2] = []
+var _lamps: Array[Vector2] = []
 var _whole := {} # piece -> all its points
 
 
@@ -28,8 +30,10 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
-		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.55 if set_name.ends_with("/lit") else 0.0))
+		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.85 if set_name.ends_with("/lit") else 0.0))
 		m.set_shader_parameter("sinks", 1.0 if theme.has("steep") else 0.0)
+		if theme.has("under"):
+			m.set_shader_parameter("under_col", Color(String(theme.under)))
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]
@@ -85,6 +89,19 @@ func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 
 ## A wall is made in layers, sets of one name: brick, and on it iron, brass and what glows.
 func put(piece: String, at: Transform3D, tint := Color.WHITE) -> void:
+	if theme.has("layers") and piece.get_file().begins_with("post_"): # one lamp a bend, and none crowds another
+		var p := Vector2(at.origin.x, at.origin.z)
+		var near := 99.0
+		for q: Vector2 in _posts:
+			near = minf(near, p.distance_to(q))
+		if near < 2.4:
+			return
+		_posts.append(p)
+		if piece.ends_with("post_lamp"):
+			if _lamps.any(func(q: Vector2) -> bool: return p.distance_to(q) < 7.0):
+				piece = piece.replace("post_lamp", "post_plain")
+			else:
+				_lamps.append(p)
 	super(piece, at, tint)
 	if theme.has("layers") and piece.get_base_dir().ends_with("/brick"):
 		for l: String in theme.layers:

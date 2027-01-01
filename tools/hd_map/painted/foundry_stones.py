@@ -11,11 +11,11 @@ from sculpt import Vector, bmesh, hewn, hull, limb
 
 sculpt.kit.target("painted_foundry")
 brush.EVEN = True
-BRICK = ("#8d6a72", "#744c56", "#2f2a52", "#b48a86", None, None)
-IRON = ("#7c8aa6", "#4c5876", "#23264a", "#a9b8d0", None, None)
+BRICK = ("#946a5e", "#7c4c44", "#2c3650", "#c0937c", None, None)
+IRON = ("#7f8a88", "#4d5a60", "#22304a", "#b4bfb6", None, None)
 BRASS = ("#e2b562", "#b07a38", "#5a3550", "#ffe3a0", None, None)
 GLOW = ("#ffc25a", "#ff9a3a", "#ff7a2a", "#ffe29a", None, None)
-SLAG = ("#6f7690", "#4e5272", "#292a50", "#97a0b8", None, None)
+SLAG = ("#66737c", "#465461", "#22324a", "#94a4a6", None, None)
 WALLS = ("wall_plain", "wall_window", "wall_pipe", "wall_gate")
 
 
@@ -81,6 +81,215 @@ def furnace(layer):
     return bm
 
 
+TEETH = ((-2.2, 0.0), (0.0, 2.2))  # a hall's roof in two rows, glass towards the camera
+
+
+def hall(layer):
+    """A works' hall, 10.4 wide, its front at y = -2.2, 3.7 high."""
+    r = random.Random(4)
+    bm = bmesh.new()
+    windows = [(-4.0 + 2.0 * i, 0.52, 2.0) for i in range(5)]
+    if layer == "brick":
+        box(bm, -5.0, 5.0, -1.9, 2.1, 0, 2.5)
+        courses(bm, r, -5.2, 5.2, 0.0, 2.5, -2.2, 0.42, 0.95, [(x, w, t) for x, w, t in windows])
+        for s in (-1, 1):
+            for i in range(5):
+                for k in range(6):
+                    hewn(bm, r, (s * 5.02, -1.75 + 0.86 * i, 0.21 + 0.42 * k), (0.4, 0.84, 0.40), 0, 0.004, 0.25, 0.04)
+    elif layer == "iron":
+        for a, b in TEETH:
+            hull(bm, [Vector((x, y, z)) for x in (-5.35, 5.35) for y, z in ((a + 0.35, 3.62), (b + 0.05, 2.62), (a + 0.30, 3.45), (b + 0.05, 2.42))])
+            box(bm, -5.35, 5.35, a - 0.12, a + 0.14, 2.42, 2.68)
+            box(bm, -5.35, 5.35, a + 0.20, a + 0.48, 3.50, 3.74)
+            for i in range(7):
+                x = -5.1 + 1.7 * i
+                box(bm, x - 0.06, x + 0.06, a - 0.02, a + 0.30, 2.6, 3.6)
+            for s in (-1, 1):
+                hull(bm, [Vector((s * 5.25 + q, y, z)) for q in (-0.08, 0.08) for y, z in ((a, 2.5), (b, 2.5), (a + 0.3, 3.6))])
+        for x, w, t in windows:
+            box(bm, x - 0.04, x + 0.04, -2.26, -2.0, 0.4, t)
+            box(bm, x - w, x + w, -2.26, -2.0, 1.0, 1.08)
+        for x in (-5.0, -3.0, -1.0, 1.0, 3.0, 5.0):
+            box(bm, x - 0.15, x + 0.15, -2.42, -2.0, 0, 2.5)
+    elif layer == "brass":
+        limb(bm, [Vector((-5.3, -2.42, 2.24)), Vector((5.3, -2.42, 2.24))], [0.13, 0.13], 9)
+        for x in (-2.6, 2.6):
+            limb(bm, [Vector((x, 1.0, z)) for z in (2.9, 3.5, 3.62)], [0.34, 0.34, 0.46], 12)
+    else:
+        for x, w, t in windows:
+            hull(bm, arch(x, w, 0.4, t, -2.12, -1.9))
+        for a, b in TEETH:
+            hull(bm, [Vector((x, y, z)) for x in (-5.15, 5.15) for y, z in ((a, 2.62), (a + 0.25, 3.52), (a + 0.3, 2.62))])
+    return bm
+
+
+def chimney(layer):
+    r = random.Random(6)
+    bm = bmesh.new()
+    wide = lambda z: 1.75 - 0.075 * z
+    if layer == "brick":
+        limb(bm, [Vector((0, 0, z)) for z in (0, 9.4)], [wide(0) - 0.3, wide(9.4) - 0.3], 14)
+        z = 0.0
+        while z < 9.2:
+            n = 11
+            for i in range(n):
+                a = (i + 0.5 * (int(z / 0.58) % 2)) * 6.28319 / n
+                hewn(bm, r, (math.cos(a) * (wide(z) - 0.2), math.sin(a) * (wide(z) - 0.2), z + 0.28), (0.48, 6.15 * wide(z) / n, 0.56), a, 0.004, 0.25, 0.04)
+            z += 0.58
+        hewn(bm, r, (0, 0, 0.35), (4.3, 4.3, 0.9), 0, 0.003, 0.3, 0.04)
+    elif layer == "iron":
+        for z in (1.6, 4.2, 6.8, 9.0):
+            limb(bm, [Vector((0, 0, z - 0.12)), Vector((0, 0, z + 0.12))], [wide(z) + 0.10] * 2, 18)
+        limb(bm, [Vector((0, 0, z)) for z in (9.2, 9.5, 9.8)], [1.20, 1.42, 1.34], 16)
+    elif layer == "brass":
+        limb(bm, [Vector((1.95, -1.3, z)) for z in (0.6, 3.0)] + [Vector((1.5, -1.0, 3.7))], [0.24, 0.24, 0.24], 10)
+    else:
+        limb(bm, [Vector((0, 0, 9.62)), Vector((0, 0, 9.84))], [1.05, 1.0], 14)
+        hull(bm, arch(0, 0.55, 0.9, 2.3, -1.78, -1.4))
+    return bm
+
+
+def crane(layer):
+    """A gantry 11 wide over the yard, its crab half way along."""
+    r = random.Random(2)
+    bm = bmesh.new()
+    if layer == "brick":
+        for x in (-5.0, 5.0):
+            for y in (-1.3, 1.3):
+                hewn(bm, r, (x, y, 0.2), (1.1, 1.0, 0.6), 0, 0.01, 0.3, 0.04)
+    elif layer == "iron":
+        for x in (-5.0, 5.0):
+            for y in (-1, 1):
+                hull(bm, [Vector((x + a * w, y * q + b * w, z)) for a in (-1, 1) for b in (-1, 1) for z, q, w in ((0.3, 1.3, 0.22), (4.2, 0.62, 0.17))])
+            box(bm, x - 0.16, x + 0.16, -1.1, 1.1, 1.5, 1.8)
+        for y in (-0.62, 0.62):
+            box(bm, -6.2, 6.2, y - 0.17, y + 0.17, 4.15, 4.6)
+        for i in range(8):
+            box(bm, -5.6 + 1.6 * i - 0.1, -5.6 + 1.6 * i + 0.1, -0.7, 0.7, 4.3, 4.5)
+        box(bm, 0.72, 0.82, -0.08, 0.02, 2.5, 4.2)
+        box(bm, 1.38, 1.48, -0.08, 0.02, 2.5, 4.2)
+    elif layer == "brass":
+        box(bm, 0.45, 1.75, -0.95, 0.95, 4.5, 5.0)
+        limb(bm, [Vector((1.1, 0.0, z)) for z in (2.55, 2.3, 1.95)], [0.42, 0.36, 0.10], 10)
+        box(bm, -3.9, -2.5, -1.35, -0.45, 3.1, 4.1)
+    else:
+        box(bm, -3.75, -2.65, -1.42, -1.3, 3.45, 3.95)
+    return bm
+
+
+def crate(layer):
+    bm = bmesh.new()
+    if layer == "brick":
+        box(bm, -1.6, 1.6, -0.72, 0.72, 0.06, 1.30)
+        for i in range(8):
+            box(bm, -1.42 + 0.4 * i, -1.22 + 0.4 * i, -0.79, 0.79, 0.14, 1.36)
+    elif layer == "iron":
+        for x in (-1.6, 1.6):
+            for y in (-0.72, 0.72):
+                box(bm, x - 0.10, x + 0.10, y - 0.10, y + 0.10, 0, 1.42)
+        for y in (-0.72, 0.72):
+            box(bm, -1.6, 1.6, y - 0.09, y + 0.09, 1.28, 1.42)
+            box(bm, -1.6, 1.6, y - 0.09, y + 0.09, 0, 0.14)
+    else:
+        return None
+    return bm
+
+
+def wheel(bm, at, q, thick=0.16):
+    """Upright, its axle along y."""
+    x, y, z = at
+    limb(bm, [Vector((x, y - thick / 2, z)), Vector((x, y + thick / 2, z))], [q, q], 14)
+    limb(bm, [Vector((x, y - thick * 0.9, z)), Vector((x, y - thick * 0.3, z))], [q * 0.3, q * 0.3], 8)
+
+
+def engine(layer):
+    """An old engine, 5.6 long, standing; the plan lays it on its side."""
+    bm = bmesh.new()
+    if layer == "brick":
+        limb(bm, [Vector((x, 0, 1.45)) for x in (-0.9, 2.5)], [0.78, 0.78], 14)
+        box(bm, -2.6, -0.9, -0.95, 0.95, 0.75, 2.5)
+    elif layer == "iron":
+        for x in (-0.3, 0.7, 1.7, 2.55):
+            limb(bm, [Vector((x - 0.07, 0, 1.45)), Vector((x + 0.07, 0, 1.45))], [0.85, 0.85], 14)
+        box(bm, -2.8, 2.8, -0.85, 0.85, 0.55, 0.80)
+        box(bm, -2.8, -0.7, -1.1, 1.1, 2.45, 2.68)
+        limb(bm, [Vector((2.0, 0, z)) for z in (2.1, 2.85, 3.05)], [0.24, 0.26, 0.40], 10)
+        for s in (-1, 1):
+            for x, q in ((-1.9, 0.62), (-0.5, 0.62), (0.9, 0.62), (2.1, 0.40)):
+                wheel(bm, (x, s * 0.95, q), q)
+        hull(bm, [Vector((x, y, z)) for x, y, z in ((2.8, -0.9, 0.75), (2.8, 0.9, 0.75), (3.5, 0, 0.1), (2.8, -0.9, 0.1), (2.8, 0.9, 0.1))])
+    elif layer == "brass":
+        limb(bm, [Vector((0.6, 0, z)) for z in (2.15, 2.5, 2.7)], [0.36, 0.34, 0.08], 12)
+        limb(bm, [Vector((2.58, 0, 1.45)), Vector((2.74, 0, 1.45))], [0.55, 0.42], 14)
+        for s in (-1, 1):
+            box(bm, -1.9, 2.0, s * 1.08 - 0.05, s * 1.08 + 0.05, 0.56, 0.72)
+    else:
+        return None
+    return bm
+
+
+def wagon(layer):
+    bm = bmesh.new()
+    if layer == "brick":
+        for s in (-1, 1):
+            hull(bm, [Vector((x, s * y, z)) for x in (-1.7, 1.7) for y, z in ((0.62, 0.6), (0.72, 0.6), (0.98, 1.6), (1.08, 1.6))])
+            hull(bm, [Vector((s * x, y, z)) for y in (-0.95, 0.95) for x, z in ((1.5, 0.6), (1.6, 0.6), (1.75, 1.6), (1.85, 1.6))])
+        box(bm, -1.6, 1.6, -0.7, 0.7, 0.5, 0.68)
+    elif layer == "iron":
+        box(bm, -2.0, 2.0, -0.5, 0.5, 0.42, 0.56)
+        for s in (-1, 1):
+            for x in (-1.1, 1.1):
+                wheel(bm, (x, s * 0.72, 0.36), 0.36)
+            box(bm, -1.9, 1.9, s * 1.05 - 0.07, s * 1.05 + 0.07, 1.52, 1.68)
+    else:
+        return None
+    return bm
+
+
+def tank(layer):
+    bm = bmesh.new()
+    if layer == "brick":
+        limb(bm, [Vector((0, 0, 0)), Vector((0, 0, 0.45))], [1.55, 1.45], 12)
+    elif layer == "iron":
+        for z in (0.9, 2.3):
+            limb(bm, [Vector((0, 0, z - 0.09)), Vector((0, 0, z + 0.09))], [1.33, 1.33], 18)
+    elif layer == "brass":
+        limb(bm, [Vector((0, 0, z)) for z in (0.4, 2.45, 2.95, 3.15)], [1.25, 1.25, 0.80, 0.15], 18)
+        limb(bm, [Vector((1.2, 0, 0.9)), Vector((2.2, 0, 0.9)), Vector((2.2, 0, 0.0))], [0.17, 0.17, 0.17], 9)
+    else:
+        return None
+    return bm
+
+
+def ingots(layer):
+    r = random.Random(5)
+    bm = bmesh.new()
+    if layer == "brick":
+        box(bm, -1.5, 1.5, -0.8, 0.8, -0.1, 0.10)
+    elif layer == "iron":
+        for s in (-1, 1):
+            box(bm, -1.6, 1.6, s * 0.85 - 0.08, s * 0.85 + 0.08, -0.05, 0.28)
+    elif layer == "lit":
+        for k, n in ((0, 4), (1, 3)):
+            for i in range(n):
+                hewn(bm, r, (-1.08 + 0.72 * i + 0.36 * k, 0, 0.27 + 0.34 * k), (0.58, 1.35, 0.32), r.gauss(0, 0.03), 0.004, 0.3, 0.07)
+    else:
+        return None
+    return bm
+
+
+THINGS = {"furnace": (1500, 900, 500, 160), "hall": (1300, 900, 260, 260), "chimney": (1500, 700, 160, 120), "crane": (200, 900, 240, 30), "crate": (360, 260), "engine": (420, 1300, 300), "wagon": (260, 520), "tank": (120, 160, 420), "ingots": (60, 90, 0, 420)}
+
+
+def things(layer, made):
+    """What stands by itself, each layer of it."""
+    k = ("brick", "iron", "brass", "lit").index(layer)
+    for name, tris in THINGS.items():
+        bm = globals()[name](layer)
+        if bm:
+            made.append((name, bm, tris[k], plain, 0.045 if tris[0] > 1000 else 0.034, True))
+
+
 def arch(x, w, z0, z1, y0, y1, n=6):
     """A pointed window's outline, as points."""
     top = z1 - w * 1.1
@@ -94,12 +303,18 @@ WINDOWS = {"wall_window": ((-0.72, 0.34, -0.42), (0.72, 0.34, -0.42)), "wall_gat
 def brick():
     sculpt.SOFT, brush.HIGH = 1, [-2.3, -0.9]
     made = []
-    for k, name in enumerate(WALLS + ("short", "post_plain", "post_lamp", "deep_a", "deep_b")):
+    for k, name in enumerate(WALLS + ("short", "post_plain", "post_lamp", "deep_a", "deep_b", "mouth")):
         r = random.Random(k + 3)
         bm = bmesh.new()
         if name.startswith("post"):
             hewn(bm, r, (0, 0.18, -1.95), (1.12, 1.12, 0.8), 0, 0.003, 0.3, 0.04)
             hewn(bm, r, (0, 0.18, -1.0), (0.84, 0.84, 1.5), 0, 0.003, 0.3, 0.03)
+        elif name == "mouth":  # where iron comes out of the wall of the chasm: y = 0 is the wall's face
+            for s in (-1, 1):
+                hewn(bm, r, (s * 1.55, -0.55, -4.9), (0.95, 1.5, 4.8), 0, 0.004, 0.3, 0.04)
+            for i in range(7):  # its vault, stone by stone
+                a = math.pi * (i + 0.5) / 7
+                hewn(bm, r, (math.cos(a) * 1.5, -0.6, -2.95 + math.sin(a) * 1.15), (0.78, 1.6, 0.62), 0, 0.01, 0.3, 0.04)
         elif name.startswith("deep"):
             holes = ((0.0, 0.75, -3.4),) if name == "deep_a" else ()
             box(bm, -1.68, 1.68, 0.35, 0.72, -7.2, -2.0)
@@ -113,7 +328,7 @@ def brick():
             courses(bm, r, -w, w, -1.95, -0.10, 0.06, 0.37, 0.75, holes)
             hewn(bm, r, (0, 0.12, -2.15), (w * 2.01, 0.72, 0.46), 0, 0.002, 0.2, 0.03)
         made.append((name, bm, {"short": 260, "post_plain": 200, "post_lamp": 200}.get(name, 760), plain, 0.032, True))
-    made.append(("furnace", furnace("brick"), 1500, plain, 0.045, True))
+    things("brick", made)
     sculpt.bake("brick", made, BRICK, 2048, 8, 0.07)
 
 
@@ -156,7 +371,7 @@ def iron():
                 for z in (-1.35,) if name == "wall_window" else (-1.5, -1.05):
                     box(bm, x - q, x + q, 0.04, 0.2, z - 0.035, z + 0.035)
         made.append((name, bm, {"short": 160, "post_lamp": 360, "post_plain": 160}.get(name, 420), plain, 0.026, True))
-    made.append(("furnace", furnace("iron"), 900, plain, 0.035, True))
+    things("iron", made)
     sculpt.bake("iron", made, IRON, 2048, 8, 0.05)
 
 
@@ -179,7 +394,7 @@ def brass():
     limb(bm, [Vector((0, 0.18, z)) for z in (0.50, 0.58)], [0.31, 0.27], 8)
     limb(bm, [Vector((0, 0.18, z)) for z in (1.26, 1.34, 1.42)], [0.07, 0.09, 0.02], 8)
     made.append(("post_lamp", bm, 200, plain, 0.022, True))
-    made.append(("furnace", furnace("brass"), 500, plain, 0.035, True))
+    things("brass", made)
     sculpt.bake("brass", made, BRASS, 1024, 8, 0.05)
 
 
@@ -197,7 +412,12 @@ def lit():
     bm = bmesh.new()
     hull(bm, arch(0, 0.77, -7.2, -3.4, 0.28, 0.5))
     made.append(("deep_a", bm, 60, plain, 0.04, True))
-    made.append(("furnace", furnace("lit"), 160, plain, 0.035, True))
+    bm = bmesh.new()  # the iron that falls out of it
+    path = [Vector((0, 0.5, -2.75)), Vector((0, -0.5, -2.85)), Vector((0, -1.15, -3.3)), Vector((0, -1.45, -4.2)), Vector((0, -1.55, -5.4))]
+    for p, q in zip(path, path[1:]):
+        hull(bm, [o + Vector((s * w, 0, d)) for o in (p, q) for s, w in ((-1, 0.95), (1, 0.95)) for d in (0, -0.25)] + [o + Vector((0, -0.12, 0.10)) for o in (p, q)])
+    made.append(("mouth", bm, 120, plain, 0.03, True))
+    things("lit", made)
     sculpt.bake("lit", made, GLOW, 512, 8, 0.05)
 
 

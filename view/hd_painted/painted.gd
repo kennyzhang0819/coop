@@ -102,9 +102,14 @@ func _abyss(q: Array) -> void:
 	var tones: Array = theme.get("haze", [])
 	for i in tones.size():
 		m.set_shader_parameter(["deep_col", "haze_col", "lit_col"][i], Color(String(tones[i])))
-	if theme.has("layers"): # furnaces down there
-		m.set_shader_parameter("lit_at", Vector2(0.50, 0.66))
-		m.set_shader_parameter("core", 0.85)
+	if look.has("course"): # iron runs down there
+		m.shader = load("res://view/shaders3d/painted_molten.gdshader")
+		for what: String in ["course", "mouths"]:
+			var all := PackedVector3Array()
+			for v: Array in look[what]:
+				all.append(Vector3(v[0], v[1], v[2]))
+			all.resize(2 if what == "course" else 16)
+			m.set_shader_parameter(what, all)
 	_plane("abyss", m, Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1]), PaintedBuilder.HAZE)
 
 
