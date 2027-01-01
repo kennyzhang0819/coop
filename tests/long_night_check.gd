@@ -74,6 +74,7 @@ func rules() -> void:
 	ok(m.is_night and m.dark(w) == 1.0 and said(heard, "night").size() == 1, "it is dark")
 	var swarm: Array = m.foe.groups.filter(func(g: Dictionary) -> bool: return g.has("night") and not g.ids.is_empty())
 	ok(swarm.size() > 0, "and %d crowds are on their way" % swarm.size())
+	ok(m.attacks(w).size() > 0 and m.attacks(w).size() <= swarm.size(), "%d attacks on the map" % m.attacks(w).size())
 	# daybreak
 	var some: Array = []
 	for g: Dictionary in swarm:
@@ -84,7 +85,7 @@ func rules() -> void:
 	# monsters
 	var x: Dictionary = m.monsters[0]
 	leap(w, m.until)
-	heard = run(w, 2)
+	heard = run(w, 6)
 	ok(x.out and w.unit(x.id).pos.distance_to(x.at) > 5.0 and said(heard, "boss").size() == 1, "in the second night the first of them is out")
 	ok(m.strongholds(w).any(func(b: Dictionary) -> bool: return b.kind == "boss" and b.active), "and the map shows it")
 	w.kill(w.unit(x.id), null)

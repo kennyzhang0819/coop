@@ -13,8 +13,12 @@ var worst := 0.0
 var spent := 0.0
 
 
-func _run() -> void:
+func _defaults() -> void:
 	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40"})
+
+
+func _run() -> void:
+	_defaults()
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)

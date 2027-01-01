@@ -13,6 +13,8 @@ static func show(tree: SceneTree, dark: float) -> void:
 	for l: Node in tree.get_nodes_in_group("light"):
 		if l.get_meta("night", 0.0) != dark:
 			_turn(l, dark)
+	if night != dark:
+		RenderingServer.global_shader_parameter_set("paint_night", dark) # for the painted ground, which has its light in its picture
 	night = dark
 
 

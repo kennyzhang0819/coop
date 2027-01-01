@@ -15,6 +15,7 @@ var bosses := Bosses.new()
 var score := {} # from the end on: see finish()
 var bonus := 0
 var bonus_of := 0
+var _later: Array = [] # what is said in a while: [tick, text, k, at, bad, note]
 
 
 static func make(what: String) -> RefCounted:
@@ -27,6 +28,8 @@ static func make(what: String) -> RefCounted:
 func begin(w: RefCounted) -> void:
 	foe = Foe.new(w)
 	_begin(w)
+	for n: Dictionary in d.get("notes", []):
+		_later.append([w.tick + Defs.ticks(n.at), n.text, "note", at(w, n.place[0], n.place[1], n.place[2]) if n.has("place") else Vector2.ZERO, false, n])
 	w.emit("goals", Vector2.ZERO)
 
 
@@ -34,6 +37,11 @@ func step(w: RefCounted) -> void:
 	foe.step(w)
 	bosses.step(w)
 	_step(w)
+	for q: Array in _later.duplicate():
+		if w.tick >= q[0]:
+			_later.erase(q)
+			if _still(w, q[5]):
+				say(w, q[1], q[2], q[3], q[4])
 	if w.tick % TICK == 0:
 		_second(w)
 		if w.state == "playing" and not w._houses.any(func(u: RefCounted) -> bool: return u.owner == 0 and u.hp > 0.0 and u.d.get("hall", false)):
@@ -130,6 +138,15 @@ func march(w: RefCounted, from: Vector2) -> float:
 
 func say(w: RefCounted, text: String, k: String, at: Vector2, bad := false) -> void:
 	w.emit("say", at, {"text": text, "k": k, "bad": bad})
+
+
+func later(w: RefCounted, seconds: float, text: String, k: String, at_: Vector2, bad := false) -> void:
+	_later.append([w.tick + Defs.ticks(seconds), text, k, at_, bad, {}])
+
+
+## Whether a note of the JSON (`notes`: what a newcomer is told, and when) still says something new.
+func _still(_w: RefCounted, _note: Dictionary) -> bool:
+	return true
 
 
 func pay(w: RefCounted, what: Array) -> void:
