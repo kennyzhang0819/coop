@@ -373,16 +373,20 @@ func as_marshal() -> void:
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
-	await key(KEY_A)
-	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
+	ok(spot("stim").x < 0.0 and spot("h_attack").x > 0.0, "the War College teaches what all have")
+	sel.put([mine("archer")[0].id])
 	await frame()
-	ok(spot("stim").x < 0.0 and spot("big_guns").x > 0.0, "what is being learned makes room for the twelfth")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups[k] = 3
+	ok(play.card.squares()[8].get("id", "") == "stim" and play.card.squares()[9].get("id", "") == "long_coats", "what only Archers learn is in their bottom row")
+	ok(play.card.squares().filter(func(q: Dictionary) -> bool: return q.get("name", "") == "Stim").size() == 1, "and Stim is there once")
+	await click(spot("stim"))
 	await frame()
-	ok(spot("fast_rotors").x > 0.0 and spot("big_guns").x > 0.0, "and take those of what is known")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups.erase(k)
+	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "a click there and the War College learns it")
+	ok(play.card.squares()[8].err == "Being researched" and play.card.squares()[8].has("cd"), "the cell tells how far it is")
+	world.players[0].ups["stim"] = 1
+	world.command(0, {"c": "cancel", "b": locker.id, "i": -1})
+	await frame()
+	ok(play.card.squares()[8].get("id", "") != "stim" and play.card.squares().any(func(q: Dictionary) -> bool: return q.get("name", "") == "Stim" and q.has("energy")), "known: the cell goes, and the ability is there")
+	world.players[0].ups.erase("stim")
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0
@@ -445,6 +449,39 @@ func as_marshal_army() -> void:
 	await right(on(at + Vector2(8, 3)), "shift")
 	await right(on(at + Vector2(0, 5)), "shift")
 	ok(us.all(func(u: RefCounted) -> bool: return u.orders.size() == 3), "Shift queues two more")
+
+	# empty ground lets go of everybody
+	var bare := on(at + Vector2(-9, 5))
+	ok(sel.at(bare) == null and not hud.solid(bare), "there is bare ground to click")
+	await click(bare, "shift")
+	ok(sel.ids.size() == 9, "Shift and a click on bare ground keeps them")
+	await click(bare)
+	ok(sel.ids.is_empty(), "a click alone lets them go")
+	sel.put(sel.ids_of(us))
+	await drag(bare, bare + Vector2(20, 14) * hud.scale_of)
+	ok(sel.ids.is_empty(), "and so does a box round nobody")
+	sel.put(sel.ids_of(us))
+
+	# over the lake, where only flyers go
+	var lake := Vector2.INF
+	for i in board.ground.cells.size():
+		var q := Vector2(i % board.ground.size.x + 0.5, i / board.ground.size.x + 0.5)
+		if [-3, 0, 3].all(func(d: int) -> bool: return board.ground.height_at(q + Vector2(d, 0)) == board.ground.deep and board.ground.height_at(q + Vector2(0, d)) == board.ground.deep):
+			lake = q
+			if q.x > 20 and q.y > 20:
+				break
+	var hawk: RefCounted = put("skyhawk", 1, lake + Vector2(-2, 0))[0]
+	run(0.1)
+	sel.put([hawk.id])
+	await look(lake)
+	var wet := Vector3(lake.x, board.ground.over, lake.y)
+	await right(board.cam.unproject_position(wet))
+	ok(first(hawk).get("t", "") == "move" and hawk.orders[0].p.distance_to(lake) < 0.2, "a flyer is sent where one points on the water, not at its bed")
+	var mark: Dictionary = play.marks.spots[-1]
+	ok(mark.air and play.marks._at(mark.p).y > wet.y, "and the marker lies on the water, with one in the air")
+	world.gone(hawk)
+	sel.put(sel.ids_of(us))
+	await look(at + Vector2(4, 0))
 	await key(KEY_P)
 	await click(on(at + Vector2(3, 4)))
 	ok(first(us[0]).get("t", "") == "patrol", "P patrols")
@@ -479,8 +516,9 @@ func as_marshal_army() -> void:
 	foe.hp_max = 5000.0
 	foe.hp = 5000.0
 	run(0.4)
-	await key(KEY_C)
-	ok(hud.over.said == "Needs Veil", "a locked ability says why")
+	ok(play.card.by_key("F").get("id", "") == "veil" and spot("cloak").x < 0.0, "instead of an ability nobody has learned stands its upgrade")
+	await key(KEY_F)
+	ok(hud.over.said == "Needs War College", "which says what it lacks")
 	await key(KEY_R)
 	await click(on(at + Vector2(2, -5)))
 	ok(hud.over.said == "Needs a target", "a shot needs a target")

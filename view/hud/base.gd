@@ -303,7 +303,7 @@ func stock() -> Array:
 ## The other player: {pic, col, act, tip}, {} without one.
 func ally() -> Dictionary:
 	var w: RefCounted = play.world
-	if w.players.size() < 2 or w.players[1].team != 0 or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
+	if w.players[1].commander == "" or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
 		return {}
 	var p: RefCounted = w.players[1]
 	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
@@ -404,21 +404,6 @@ func helpers() -> Array:
 		var left: float = (play.me().hero_back - w.tick) * w.DT
 		out.append({"id": "hero", "pic": Brush.kind("pack_alpha"), "text": str(ceili(maxf(0.0, left))) if h == null else "", "col": Brush.CREAM, "act": func() -> void: minimap._hero(h),
 			"tip": func() -> Dictionary: return {"name": "Pack Alpha, level %d" % play.me().hero_level}, "life": h.hp / h.hp_max if h != null else 0.0})
-	return out
-
-
-## The selection by kind: {kind, d, us, life, shield, active}.
-func kind_list() -> Array:
-	var sel: RefCounted = play.select
-	var out: Array = []
-	for k: String in sel.kinds():
-		var us: Array = sel.them().filter(func(o: RefCounted) -> bool: return o.kind == k)
-		var hp := 0.0
-		var sh := 0.0
-		for o: RefCounted in us:
-			hp += o.hp / o.hp_max / us.size()
-			sh += o.shield / maxf(1.0, o.shield_max) / us.size()
-		out.append({"kind": k, "d": us[0].d, "us": us, "life": hp, "shield": sh if us[0].shield_max > 0.0 else -1.0, "active": k == sel.kind()})
 	return out
 
 
@@ -574,26 +559,6 @@ func commands() -> Array:
 		if not all[i].is_empty():
 			out.append([i, all[i]])
 	return out
-
-
-## Everybody of the active kind as a small bar, as full as he has life: who is hurt is seen at once.
-func crowd(ci: Control, us: Array, r: Rect2) -> void:
-	var n := us.size()
-	var lines := 3 if n > 8 else (2 if n > 4 else 1)
-	var per := maxi(4, ceili(float(n) / lines))
-	var w := r.size.x / per
-	var h := minf(r.size.y / lines, px(11))
-	for i in n:
-		var o: RefCounted = us[i]
-		var q := Rect2(r.position + Vector2(i % per * w, i / per * h), Vector2(maxf(2.0, w - px(2.5)), h - px(3)))
-		_life(ci, q, o.hp / o.hp_max, o.shield / o.shield_max if o.shield_max > 0.0 else 0.0)
-
-
-func _life(ci: Control, q: Rect2, part: float, shield: float) -> void:
-	ci.draw_rect(q.grow(px(1)), Color(Brush.INK, 0.9))
-	ci.draw_rect(Rect2(q.position, Vector2(q.size.x * part, q.size.y)), Brush.life(part))
-	if shield > 0.0:
-		ci.draw_rect(Rect2(q.position, Vector2(q.size.x * shield, q.size.y * 0.4)), Brush.SHIELD)
 
 
 ## Lists what can be pressed there.

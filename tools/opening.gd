@@ -81,7 +81,7 @@ func _second(me: String, s: int) -> void:
 
 func _play(me: String) -> void:
 	w = World.new()
-	w.begin({"mission": o.map, "commanders": [me, "marshal"], "seed": int(o.seed)})
+	w.begin({"mission": o.map, "commanders": [me], "seed": int(o.seed)})
 	_reset()
 	var full := 0
 	var first := {}

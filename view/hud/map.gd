@@ -1,5 +1,5 @@
 extends Control
-## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with a torn edge;
+## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with straight edges;
 ## the land keeps its shape in the middle of it, and where there is none it is black.
 ## The land is painted from its shape (view/ground.gd).
 
@@ -35,7 +35,6 @@ var _moss: ImageTexture
 func _init(h: CanvasLayer) -> void:
 	hud = h
 	_paint.shader = load("res://view/hud/map.gdshader")
-	_paint.set_shader_parameter("edge", Brush.tex("frames/a_map"))
 	_ground.material = _paint
 	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

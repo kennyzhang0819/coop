@@ -72,7 +72,7 @@ func _in_hand() -> void:
 
 ## A place on the screen over the land, INF if it is not on it.
 func _on(p: Vector2, high: float) -> Vector2:
-	var at := Vector3(p.x, play.board.ground.height_at(p) + high, p.y)
+	var at := Vector3(p.x, play.board.ground.face_at(p) + high, p.y)
 	if play.board.cam.is_position_behind(at):
 		return Vector2.INF
 	var s: Vector2 = play.board.cam.unproject_position(at)

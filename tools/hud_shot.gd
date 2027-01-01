@@ -31,6 +31,7 @@ var crowd: Array = []
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ally = "gardener" # for `allied`, and the two sides of a fight
 	root.add_child(board)
 	await process_frame
 	play = board.play
@@ -104,7 +105,7 @@ func _init() -> void:
 				await process_frame
 		if "open" in q:
 			for s: Dictionary in play.hud.panel.spots:
-				if s.id == "k_archer":
+				if s.id.begins_with("u"):
 					play.orders.mouse = s.r.get_center()
 			for i in 3:
 				play.hud.stale()

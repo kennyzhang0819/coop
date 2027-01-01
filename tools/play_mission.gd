@@ -19,7 +19,7 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me, "marshal"], "seed": int(o.seed), "difficulty": o.difficulty})
+	w.begin({"game": o.game, "commanders": [me], "seed": int(o.seed), "difficulty": o.difficulty})
 	_reset()
 	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0

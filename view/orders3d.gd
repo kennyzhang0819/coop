@@ -115,8 +115,21 @@ func train(k: String) -> void:
 
 
 ## In the house of the group that has the least to do.
+## The kind of house where it is learned.
+func school_of(k: String) -> String:
+	var all: Dictionary = play.world.Defs.UNITS
+	for kind: String in all:
+		if k in all[kind].get("ups", []) and not all[kind].has("shelf"):
+			return kind
+	return ""
+
+
+func schools(k: String) -> Array:
+	return play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and u.built >= 1.0 and u.hp > 0.0 and k in u.d.ups)
+
+
 func research(k: String) -> void:
-	var them: Array = play.select.some().filter(func(u: RefCounted) -> bool: return u.built >= 1.0)
+	var them := schools(k)
 	if not them.is_empty():
 		them.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.queue.size() < b.queue.size() if a.queue.size() != b.queue.size() else a.id < b.id)
 		play.tell({"c": "research", "b": them[0].id, "k": k})
@@ -483,14 +496,16 @@ func _let_go(e: InputEventMouseButton) -> void:
 		if e.shift_pressed:
 			if not who.is_empty():
 				sel.add(who)
-		elif not who.is_empty():
-			sel.put(who)
+		else:
+			sel.put(who) # nobody in it: nobody selected, as by a click on empty ground
 		return
 	var u: RefCounted = sel.at(e.position)
 	var now := Time.get_ticks_msec()
 	if u == null:
 		_click_id = 0
 		_click_kind = ""
+		if not (e.shift_pressed or e.ctrl_pressed or e.meta_pressed):
+			sel.put([])
 		return
 	var twice: bool = now - _click_at < 350 and (u.id == _click_id or u.kind == _click_kind and u.owner == _click_owner and e.position.distance_to(_click_spot) < play.hud.px(8)) # they walk on between the two
 	_click_at = now

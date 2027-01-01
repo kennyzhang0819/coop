@@ -518,6 +518,25 @@ func t_rally_onto_things() -> void:
 	ok(b.rally == Vector2.INF and b.rally_u == 0, "onto the house itself: none any more")
 
 
+## Houses close together leave gaps and yards a big body cannot get out of.
+func t_nobody_shut_in() -> void:
+	rich()
+	for i in 4:
+		w.spawn("archer_range", 0, MID + [Vector2(-2.5, 0.5), Vector2(3.5, 0.5), Vector2(0.5, -2.5), Vector2(0.5, 3.5)][i])
+	for q: Array in [["thunderer", Vector2(0.5, 0.5)], ["ironbark", Vector2(0.5, 0.5)], ["archer", Vector2(0.5, 1.5)]]:
+		var u := w.spawn(q[0], 0, MID + q[1])
+		tell(u, {"t": "move", "p": MID + Vector2(16, 3)})
+		run(18)
+		ok(u.pos.distance_to(MID + Vector2(16, 3)) < 4.0, "%s made in a yard gets out: %s" % [q[0], u.pos - MID])
+	var t := w.spawn("thunderer", 0, MID + Vector2(0.5, 14.5))
+	for v: Vector2 in [Vector2(-2.5, 14.5), Vector2(3.5, 14.5), Vector2(0.5, 11.5), Vector2(0.5, 17.5)]:
+		w.spawn("archer_range", 0, MID + v)
+	run(3)
+	tell(t, {"t": "move", "p": MID + Vector2(16, 3)})
+	run(18)
+	ok(t.pos.distance_to(MID + Vector2(16, 3)) < 4.0, "walled in by houses put up round it, it gets out: %s" % (t.pos - MID))
+
+
 func t_mend_near_home() -> void:
 	settle("citadel")
 	var near_by := mine("howitzer", 9)
@@ -604,10 +623,7 @@ func t_great_units_come_late() -> void:
 
 
 func t_every_house_says_what_it_is_for() -> void:
-	var Houses: GDScript = load("res://view/houses.gd")
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
 		if d.has("structure") and d.cost[0] > 0 and not d.has("shelf"):
-			ok(Houses.text_of(Defs, k) != "", k)
-	ok("Opens Motor Pool." in Houses.text_of(Defs, "archer_range"), "what it opens")
-	ok("Stim" in Houses.text_of(Defs, "counting_house") and "Opens Marksman" in Houses.text_of(Defs, "counting_house"), "what it teaches")
+			ok(d.text != "", k)

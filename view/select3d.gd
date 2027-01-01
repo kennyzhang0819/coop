@@ -11,6 +11,7 @@ var sub := 0 # which of kinds() the command card is for
 var hover := 0
 var groups := {} # digit -> ids
 var changed := 0 # goes up with every change
+var turned := 0 # and this only when the player selects or goes on to another kind, not when somebody dies
 var has := {} # id -> true, the same as ids
 
 var _as_of := Vector3i(-1, -1, -1) # what the lists below were made for: they are asked for many times a frame
@@ -112,6 +113,7 @@ func put(who: Array) -> void:
 	ids.assign(who)
 	sub = 0
 	changed += 1
+	turned += 1
 	play.orders.quit()
 
 
@@ -138,6 +140,7 @@ func next_sub(back := false) -> void:
 	if n > 0:
 		sub = posmod(clampi(sub, 0, n - 1) + (-1 if back else 1), n)
 		changed += 1
+		turned += 1
 		play.orders.quit()
 
 
@@ -170,7 +173,7 @@ func shown(u: RefCounted) -> bool:
 
 func foot(u: RefCounted) -> Vector3:
 	var p: Vector2 = u.was.lerp(u.pos, play.board.clock.part())
-	return Vector3(p.x, play.board.ground.height_at(p) + (Units.FLY if u.air else 0.0), p.y)
+	return Vector3(p.x, play.board.ground.face_at(p) + (Units.FLY if u.air else 0.0), p.y)
 
 
 func on_screen(p: Vector3) -> Vector2:
