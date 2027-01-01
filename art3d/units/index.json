@@ -533,22 +533,6 @@
    }
   }
  },
- "dragon_nest": {
-  "faction": "blight",
-  "height": 4.0,
-  "wide": 4.99,
-  "tris": 6930,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 2.0,
-    "loop": false
-   }
-  }
- },
  "drill_nest": {
   "faction": "beasts",
   "height": 2.12,
