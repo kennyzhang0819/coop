@@ -22,7 +22,8 @@ Four styles were tried on the same maps and battles (plain, smooth, pixel, HD), 
 - [x] The owner picks a style: painted ([painted.md](painted.md))
 - [x] Five units (Archer, Howitzer, Thornblade, Shambler, Brute) and the ford road on the moor in it
 - [ ] The 17 kinds that stand in as HD painted, the demo's armies first
-- [ ] The rest of the moor, then mesa and foundry
+- [x] The rest of the moor
+- [ ] Mesa and foundry
 - [ ] The 93 simple kinds baked and painted; effects, moss, ore, vents and the HUD's portraits to match
 - [ ] trains, nights and bell redone in it, or dropped
 
