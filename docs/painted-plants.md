@@ -194,12 +194,24 @@ Two traps: a profile for `loft` that runs to radius 0 crashes the baker where th
 
 ### First Light and Sundial
 
-Two that are one plant each. They stand on a cushion of moss and earth (`mound` in `plants_houses_wild.py`, with `runner` for roots and `moth`). What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
+Two that are one plant each. They stand on roots on bare ground (`rootwork` in `plants_houses_wild.py`, which also has `moth`). What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
 
 ![First Light near by, in the game beside others, and how it ends](images/units/first_light.jpg)
 
-First Light is an arum as high as a tower that once opened at dawn and has not let the morning go; its spike glows and three moths go round it. The owner's are three leaves at its foot. Death: one last bright breath, then it wilts from the lip down, and the moths do not know where to go. Weak: in the game the moths are only flecks, and now and then one hides the spike.
+First Light is an arum as high as a tower that once opened at dawn and has not let the morning go; its spike glows and three moths go round it. The owner's are three leaves at its foot. Death: one last bright breath, then it wilts from the lip down, and the moths do not know where to go. The moths fly in a wide ring that is low in front, so that none stands before the spike. Weak: in the game they are only flecks.
 
 ![Sundial near by, in the game, and its clips](images/units/sundial.jpg)
 
 Sundial is the stump of a tree so old that one counts its years as hours, with twelve flowers round the rim; the hour is a snail. The owner's is the leaf of the new shoot, which is the hand, and two at the foot. `idle`, 24 seconds: the snail goes once round, the flowers open before it and close behind. `work`: a day in four seconds. Death: all hours strike at once, then they shut for good. Weak: the snail is small in the game; one reads the open flowers first.
+
+### Halo Shrine
+
+![Near by, in the game, and how it ends](images/units/halo_shrine.jpg)
+
+A hollow snag in which an owl sleeps; behind its head stands a night flower, pale and dark petals by turns round a ring of light, like a halo. The owner's are two long leaves that hang like the ends of a stole. `idle`, 14 seconds: it opens one eye, then both, turns its head nearly all the way round, shakes its wings and sleeps again. `work`, as the Shadow Step is learnt: the flower shuts, the owl is gone, and then it is there again. Death: the ring goes out first, the owl wakes, looks round and flies off, the petals fall and the snag breaks down. Weak: from far away the dark petals are lost against the grass and only the pale ones tell.
+
+### Recall Lotus
+
+![Near by, in the game, and at work](images/units/recall_lotus.jpg)
+
+Its flower is long over; what it has kept of it is the pod, so that nobody takes it for the Storm Lotus. Sixteen seeds sleep in their holes with a dull side up; when it remembers one, that one lifts and rolls over to the side that shines. A frog on its leaf keeps count: it turns its head to each, puffs up its throat and once hops. The owner's are the last petals, under the pod. `work`, as the storm is learnt: light runs round the pod ring by ring. Death: one seed after another goes out, the pod nods to the ground, the frog leaves in two leaps. Weak: many holes side by side are a pattern some people dislike; cream rims and seeds soften it, but at the end the holes are empty.

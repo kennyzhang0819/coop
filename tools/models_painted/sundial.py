@@ -2,6 +2,7 @@
 comes; the hour itself is a snail that goes round the rings and has never been late. From the heart of the wood a new shoot has come up, which
 is the hand. The owner's are its leaf and two more on the bark."""
 from model import Model
+from blight_sculpt import Clay, mould
 from plants_houses_wild import *
 import sundial_motion
 
@@ -20,7 +21,7 @@ def edge(a):
 
 def stump():
     c = Clay()
-    feet = np.radians([-70, -12, 48, 118, 172, 232])
+    feet = np.radians([-76, -30, 14, 62, 112, 160, 206, 248])
 
     def fn(P):
         a, q, z = np.arctan2(P[:, 1], P[:, 0]), np.hypot(P[:, 0], P[:, 1]), P[:, 2]
@@ -38,8 +39,8 @@ def stump():
         a, q = np.arctan2(y, x), np.hypot(x, y)
         h = hand(c_.P, 0.3, 4)
         k = np.abs(np.sin(a * 21 + 2.5 * noise(c_.P, 0.5, 2, 3)))
-        b = mix(tile(c_, "#35281f"), tile(c_, "#5f4b3c"), step(0.20, 0.42, k + 0.15 * h))
-        b = mix(b, tile(c_, "#8a7160"), step(0.80, 0.94, k + 0.1 * h) * 0.8)
+        b = mix(tile(c_, "#30241e"), tile(c_, OLD), step(0.20, 0.42, k + 0.15 * h))
+        b = mix(b, tile(c_, OLD_PALE), step(0.80, 0.94, k + 0.1 * h) * 0.8)
         b = mix(b, tile(c_, MOSS), step(0.30, 0.16, z + 0.12 * h) * 0.85)
         # the cut: rings that are not quite round, a pale rim, a dark heart
         w = np.hypot(x - HEART[0], y - HEART[1]) / edge(a) + 0.018 * np.sin(4 * a + 1) + 0.012 * h
@@ -139,12 +140,12 @@ def sundial(textures=True):
     b = m.bone
     b("ground", (0, 0, 0))
     b("stump", (0, 0, 0.06), "ground")
-    m.add(mound(1.40, 0.14, 6), stump(), flowers(m), shoot(m), snail(m))
+    m.add(rootwork([(a, 0.80, r, w, 0.36, e) for a, r, w, e in ((-76, 1.44, 0.165, 0.10), (-30, 1.46, 0.15, 0.14), (14, 1.46, 0.165, 0.12), (62, 1.40, 0.15, 0.12), (112, 1.44, 0.165, 0.12), (160, 1.46, 0.15, 0.14), (206, 1.46, 0.165, 0.12), (-112, 1.40, 0.14, 0.10))], tris=1300), stump(), flowers(m), shoot(m), snail(m))
     out = []
     for i, (a, mine, l) in enumerate(((-118, True, 0.62), (-62, True, 0.70), (20, False, 0.60), (150, False, 0.64), (-90, False, 0.52))):
         k = math.radians(a)
         d = V(math.cos(k), math.sin(k), 0)
-        o = d * 1.10 + V(0, 0, 0.16)
+        o = d * 1.08 + V(0, 0, 0.12)
         b(f"leaf{i}", o, "ground")
         out.append(leaf([o, o + d * 0.14 + V(0, 0, 0.30), o + d * 0.26 + V(0, 0, 0.36 * l / 0.6), o + d * 0.33 + V(0, 0, 0.14)], 0.235, [norm(d * -0.2 + V(0, 0, 1)), norm(d * 0.2 + V(0, 0, 1)), norm(d * 0.7 + V(0, 0, 1)), norm(d + V(0, 0, 0.3))], cup=0.3, keel=0.12, profile=[0.14, 0.85, 1.0, 0.60, 0.04], thick=0.022, lo=(5, 6), hi=(54, 60), puff=0.0, skin=blade(team=1.0) if mine else blade("#48604a", "#2b3b36", "#7c8f62")).on(f"leaf{i}").set(name="leaf", dens=0.9, through=0.3))
     m.add(out)

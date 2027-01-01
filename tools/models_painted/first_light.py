@@ -100,7 +100,8 @@ def first_light(textures=True):
     for i, (a, *_ ) in enumerate(rows):
         k = math.radians(a)
         b(f"leaf{i}", FOOT + V(math.cos(k), math.sin(k), 0) * 0.20 + V(0, 0, 0.06), "ground")
-    m.add(mound(1.38, 0.20, 3), [runner(a, 0.22, r, w, 0.17, e) for a, r, w, e in ((-92, 1.16, 0.085, 0.2), (24, 1.20, 0.09, -0.2), (146, 1.22, 0.095, 0.2), (-150, 1.05, 0.07, -0.16))], green, lily())
+    m.add(rootwork([(a, 0.10, r, w, 0.30, e) for a, r, w, e in ((-90, 1.34, 0.135, 0.12), (-32, 1.44, 0.14, 0.14), (22, 1.42, 0.13, 0.16), (80, 1.30, 0.13, 0.14), (141, 1.44, 0.14, 0.14), (200, 1.44, 0.14, 0.16), (-146, 1.40, 0.125, 0.12))],
+                   ([FOOT - V(0, 0, 0.14), FOOT + V(0, 0, 0.26)], [0.42, 0.30])), green, lily())
     m.add([moth(m, f"moth{i}", (0.0, 0.25, 2.5), k) for i, k in enumerate((0.95, 0.75, 0.85))])
     first_light_motion.clips(m, rows)
     m.build(textures)
