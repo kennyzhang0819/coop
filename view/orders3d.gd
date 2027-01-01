@@ -99,24 +99,9 @@ func give(o: Dictionary, who: Array = []) -> String:
 	return play.tell({"c": "order", "units": play.select.ids_of(them), "o": o, "q": shift})
 
 
-## Goes on making these until told to stop; with Shift only one.
-func make(k: String) -> void:
-	if shift:
-		play.card.by_id(k).once.call()
-		return
-	var us: Array = play.select.some()
-	var on := not us.any(func(u: RefCounted) -> bool: return k in u.repeat)
-	play.tell({"c": "repeat", "b": play.select.ids_of(us), "k": k, "on": on})
-
-
-func stop_making() -> void:
-	for u: RefCounted in play.select.some():
-		for k: String in u.repeat.duplicate():
-			play.tell({"c": "repeat", "b": [u.id], "k": k, "on": false})
-
-
+## One into the queue of whichever house is free soonest; with Shift five.
 func train(k: String) -> void:
-	play.tell({"c": "train", "b": play.select.ids_of(play.select.some()), "k": k})
+	play.tell({"c": "train", "b": play.select.ids_of(play.select.some()), "k": k, "n": 5 if shift else 1})
 
 
 ## In the house of the group that has the least to do.
@@ -148,9 +133,6 @@ func use(a: String) -> void:
 
 ## What a unit does by itself is switched: on for all unless all have it on.
 func switch_auto(a: String) -> void:
-	if play.world.Defs.UNITS.has(a):
-		play.card.by_id(a).once.call()
-		return
 	var us: Array = play.select.mine().filter(func(u: RefCounted) -> bool: return play.world.auto_of(u).has(a))
 	var on := not us.all(func(u: RefCounted) -> bool: return play.world.auto_of(u)[a])
 	play.tell({"c": "auto", "units": play.select.ids_of(us), "a": a, "on": on})
@@ -252,7 +234,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 
 ## Where new units go: a place, or one of ours, whom they join wherever he is by then.
 func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
-	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty())
+	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not u.d.has("warps"))
 	if them.is_empty():
 		return
 	var mate: bool = t != null and t.team == 0 and not t.structure and not t.d.has("resource")
@@ -569,8 +551,8 @@ func _key_down(e: InputEventKey) -> void:
 		return
 	var s: Dictionary = play.card.by_key(OS.get_keycode_string(code))
 	if not s.is_empty():
-		if not e.echo:
-			do(s)
+		if not e.echo or s.has("supply"): # a key held down goes on training, nothing else
+			do(s, e.echo)
 	elif code in [KEY_B, KEY_V] and not e.echo:
 		build_page(code == KEY_V)
 	elif code == KEY_W and not e.echo:

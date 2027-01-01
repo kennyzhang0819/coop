@@ -678,32 +678,6 @@
    }
   }
  },
- "pollen_mother": {
-  "faction": "plants",
-  "height": 1.81,
-  "wide": 3.76,
-  "tris": 5840,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.1,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
  "puffer_pit": {
   "faction": "beasts",
   "height": 1.72,
@@ -834,32 +808,6 @@
    }
   }
  },
- "snapvine": {
-  "faction": "plants",
-  "height": 0.67,
-  "wide": 2.26,
-  "tris": 1520,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": true,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "spore_house": {
   "faction": "plants",
   "height": 2.47,
@@ -940,22 +888,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "tavern": {
-  "faction": "blight",
-  "height": 3.16,
-  "wide": 3.02,
-  "tris": 4294,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.7,
     "loop": false
    }
   }
