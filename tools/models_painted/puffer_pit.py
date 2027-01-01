@@ -131,10 +131,10 @@ def puffer_pit(textures=True):
     def belt(u, v):
         a = 2 * np.pi * u
         x = 0.055 + 0.085 * (v - 0.5) * 2
-        h = np.sqrt(1 - (x / 0.50) ** 2) + 0.045
+        h = np.sqrt(1 - (x / 0.50) ** 2) + 0.075
         return PUFF + np.stack([x, np.sin(a) * PR[1] * h, np.cos(a) * PR[2] * h], -1)
     m.add(sheet(lambda u, v: belt(1 - u, v), (22, 2), (140, 20), 0.016, dyed()).on("puff").set(ghost=True))      # it has been let out twice
-    m.add(globe((0.075, 0.085, 0.045), (8, 5), (22, 16), dyed()).move(*(PUFF + (0.055, 0, 0.505))).on("puff").set(ghost=True))
+    m.add(globe((0.075, 0.085, 0.045), (8, 5), (22, 16), dyed()).move(*(PUFF + (0.055, 0, 0.535))).on("puff").set(ghost=True))
     for i, (x, y, z, r) in enumerate(DOZE):
         m.add(pup((x, y, z), (r, r * 0.96, r * 0.92), f"doze{i}", f"doze{i}", f"doze{i}", False, (0.5, -0.4)[i]))
 

@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 COMB, R = np.array((0.0, 0.0, 1.62)), np.array((0.56, 0.56, 0.60))
 GRUBS = ((12, 1.0), (-48, 0.94), (72, 0.97), (-108, 1.03), (132, 0.95))      # where each lies, how large it is
-RIBS = (-19, 42, 103, 166, -78, -142)
+RIBS = (103, 166, -78, -142)      # none toward the camera
 MILK = 0.47
 
 
@@ -71,27 +71,25 @@ def milk_den(textures=True):
     m.add(globe((0.045, 0.045, 0.065), (9, 6), (24, 18), white).move(*(COMB - (0, 0, 0.74))).on("drop").set(ghost=True))
 
     # the comb
-    k = np.arange(92) + 0.5
-    ph, th = np.arccos(1 - 2 * k / 92), np.pi * (1 + 5 ** 0.5) * k
-    CELLS = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], -1)
+    CELLS = _combs(3)
     tree = cKDTree(CELLS)
-    kind = (np.sin(k * 78.233) * 43758.5453) % 1
+    kind = (np.sin((np.arange(len(CELLS)) + 0.5) * 78.233) * 43758.5453) % 1
 
     def wax(t):
         q = norm((t.P - COMB) / R)
         d, i = tree.query(q, k=2)
         wall = (d[:, 1] - d[:, 0]) / 0.215
         who = kind[i[:, 0]]
-        a = mix(tile("#6a4a2c", t.n), tile("#94703f", t.n), step(-0.5, 0.2, q[:, 2]))
-        a = mix(a, tile("#b8955c", t.n), step(0.22, 0.10, wall) * step(-0.3, 0.3, q[:, 2] + 0.4))
+        a = mix(tile("#6a4a2c", t.n), tile("#80603c", t.n), step(-0.5, 0.2, q[:, 2]))
+        a = mix(a, tile("#a88a5e", t.n), step(0.22, 0.10, wall) * step(-0.3, 0.3, q[:, 2] + 0.4))
         in_ = step(0.24, 0.34, wall)
-        full, shut = in_ * (who > 0.62), in_ * (who < 0.25)
-        a = mix(a, tile("#33221a", t.n), in_ * (1 - (who > 0.62) - (who < 0.25)))
-        a = mix(a, tile("#d9cfb6", t.n), full)
-        a = mix(a, tile("#f4efdf", t.n), full * step(0.62, 0.72, wall))
-        a = mix(a, tile("#a98a60", t.n), shut)
+        full, empty = in_ * (who > 0.86), in_ * (who < 0.14)
+        a = mix(a, tile("#8c6a46", t.n), in_ * (1 - (who > 0.86) - (who < 0.14)))
+        a = mix(a, tile("#33221a", t.n), empty)
+        a = mix(a, tile("#d9a850", t.n), full)
+        a = mix(a, tile("#f6dc98", t.n), full * step(0.62, 0.72, wall))
         e = paint.plain(t, a, 0.8, 0.0, 0.0, edgy=0.4)
-        e["emit"] = (0.25 * full).astype(np.float32)
+        e["emit"] = (0.55 * full).astype(np.float32)
         e["h"] += 0.02 * step(0.34, 0.15, wall) - 0.01 * in_
         return e
     m.add(globe(tuple(R), (20, 13), (150, 110), wax).move(*COMB).on("comb").set(ghost=True, dens=1.5))
@@ -158,6 +156,16 @@ def milk_den(textures=True):
     milk_den_moves.clips(m)
     m.build(textures)
     return m
+
+
+def _combs(n):
+    """Middles of six-sided cells on a ball: the points of an icosahedron, each side cut in n."""
+    g = (1 + 5 ** 0.5) / 2
+    V = norm(np.array([(s, t * g, 0) for s in (1, -1) for t in (1, -1)] + [(0, s, t * g) for s in (1, -1) for t in (1, -1)] + [(t * g, 0, s) for s in (1, -1) for t in (1, -1)], float))
+    near = lambda a, b: np.linalg.norm(V[a] - V[b]) < 1.1
+    P = [norm((V[a] * i + V[b] * j + V[c] * (n - i - j))[None])[0]
+         for a in range(12) for b in range(a) for c in range(b) if near(a, b) and near(b, c) and near(a, c) for i in range(n + 1) for j in range(n + 1 - i)]
+    return np.unique(np.round(P, 6), axis=0)
 
 
 def _between(i, o):

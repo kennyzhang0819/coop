@@ -31,6 +31,8 @@ def clips(m):
         wings(p, 9 + 6 * b + quiver * (1 - row) + 48 * flap + 40 * fall * (1 - cling) - 20 * cling + 16 * proud, 6 * wave(t, 4, 0.15) + quiver + 30 * math.sin(s * 34 - 0.8) * row - 30 * cling)
         p.turn("khead", y=-8 * proud + 10 * cling + 4 * b, z=22 * wave(t, 1, 0.1) * (1 - abs(gust)) * (1 - proud))
         p.size("steam", (1 + 1.2 * ease(s, (3.8, 0), (4.1, 1), (4.7, 1), (5.2, 0)),) * 3)
+        p.size("steam2", (0.45 + 0.35 * ease(s, (3.6, 0), (3.9, 1), (4.5, 1), (5.0, 0)),) * 3)
+        p.size("steam3", (0.35,) * 3)
         for i, (x, y, z, k) in enumerate(SLEEP):
             w = wave(t, 2, 0.17 * i) + 0.4 * wave(t, 5, 0.3 * i)
             g = settle(s, 4.15 + 0.07 * i, 1, 1.5, 1.6) * (s > 4.15 + 0.07 * i) * (1 - ease(s, (7.5, 0), (8.9, 1)))
@@ -62,6 +64,8 @@ def clips(m):
         p.turn("sock", x=-50 * k)
         p.turn("sock2", x=-25 * k)
         p.size("steam", (1 + 2 * ease(s, (0.2, 0), (0.5, 1), (1.6, -0.45)),) * 3)
+        for q in ("steam2", "steam3"):
+            p.size(q, (max(0.001, 0.4 - k),) * 3)
         p.size("glow", (max(0.001, 1 - k),) * 3)
 
     m.clip("idle", 9.0, idle, True)
