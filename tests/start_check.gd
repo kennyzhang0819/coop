@@ -18,7 +18,7 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	await process_frame
-	var from := "res://art3d/hd/moor/clouds.webp"
+	var from := "res://art3d/hd/painted/clouds.webp"
 	var i := Packer.plain(FileAccess.get_file_as_bytes(from))
 	var bands := Packer.pack(i, func() -> bool: return false)
 	var whole: Image = i.duplicate()
@@ -42,16 +42,17 @@ func _init() -> void:
 	for n in DirAccess.get_files_at(TO):
 		DirAccess.remove_absolute(TO + n)
 
+	var field := Packer.plain(FileAccess.get_file_as_bytes("res://art3d/hd/mesa/field.webp"))
 	Kit.packs = false
-	Kit.begin("moor", FileAccess.get_file_as_string("res://data/land/themes/moor.json"))
-	ok("moor/clouds" in Kit._names and "moor/ground_rock_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
-	ok(Kit.image("moor/clouds").get_data() == i.get_data() and not "moor/clouds" in Kit._names, "and are what is asked for")
+	Kit.begin("mesa", FileAccess.get_file_as_string("res://data/land/themes/mesa.json"))
+	ok("mesa/field" in Kit._names and "mesa/ground_rock_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
+	ok(Kit.image("mesa/field").get_data() == field.get_data() and not "mesa/field" in Kit._names, "and are what is asked for")
 	Kit.end()
-	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("moor/clouds").get_data() == i.get_data(), "afterwards they are read as ever")
+	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("mesa/field").get_data() == field.get_data(), "afterwards they are read as ever")
 
 	var some := {}
-	for n: String in Kit.pieces("moor/rocks"):
-		some[n] = Kit.pieces("moor/rocks")[n]
+	for n: String in Kit.pieces("mesa/stones"):
+		some[n] = Kit.pieces("mesa/stones")[n]
 	var all := Lod.all(some)
 	ok(all.keys() == some.keys() and some.keys().all(func(n: String) -> bool: return all[n].surface_get_arrays(0) == Lod.bare(some[n]).surface_get_arrays(0)), "coarser forms made side by side are those made one by one")
 	ok(FxHd.art().films == FxHd.art().films and FxHd.art().films.get_layers() == FxHd.FILMS.size(), "the pictures of effects are read once")

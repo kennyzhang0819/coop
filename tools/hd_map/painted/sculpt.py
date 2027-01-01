@@ -1,5 +1,5 @@
-"""Shapes of the moor that are worn and grown, not built: parts melted into one, weathered, then baked onto a light mesh.
-A set is a list of (name, bmesh, triangles, how it weathers); see stones.py, ruins.py, trees.py. Blender's axes: the camera is at -y."""
+"""Shapes that are worn and grown, not built: parts melted into one, weathered, then baked onto a light mesh.
+A set is a list of (name, bmesh, triangles, how it weathers); see stones.py, flora.py. How they are coloured: brush.py. Blender's axes: the camera is at -y."""
 import math
 import os
 import random
@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import kit
 from kit import Nodes, lin
 
-kit.target("moor")
+kit.target("painted")
 
 SOFT = 2  # how round everything is worn
 FINE = 0.055 if kit.QUICK else 0.034
@@ -76,34 +76,6 @@ def limb(bm, path, radii, sides=9, flat=1.0):
 
 # --- weather: how far out a point of the fine mesh is moved ---
 
-def slate(v, n):  # thin beds, joints, grain
-    warp = noise.noise(v * 0.7) * 0.6
-    z = (v.z + warp * 0.5 + v.x * 0.10) * 4.6
-    bed = z % 1
-    who = noise.noise(Vector((math.floor(z) * 7.3, v.x * 0.9, v.y * 0.9)))
-    joint = abs(noise.noise(Vector((v.x * 1.7, v.y * 1.7, math.floor(z) * 0.6))))
-    side = 1 - 0.7 * abs(n.z)
-    return side * (0.075 * who - 0.055 * max(0, 1 - min(bed, 1 - bed) * 9) - 0.05 * max(0, 1 - joint * 14)) + 0.022 * noise.fractal(v * 3.0, 1.0, 2.0, 4)
-
-
-def smooth_stone(v, n):
-    return 0.03 * noise.fractal(v * 1.6, 1.0, 2.0, 5) - 0.03 * max(0, 1 - abs(noise.noise(v * 1.3 + Vector((3, 8, 1)))) * 22)
-
-
-def masonry(v, n):
-    return 0.016 * noise.fractal(v * 3.4, 1.0, 2.0, 4) - 0.02 * max(0, 1 - abs(noise.noise(v * 1.5 + Vector((5, 2, 7)))) * 30)
-
-
-def bark(v, n):  # twisted cords; what is long and thin runs up the trunk
-    a = math.atan2(v.y, v.x)
-    q = Vector((math.cos(a + v.z * 0.25) * 2.6, math.sin(a + v.z * 0.25) * 2.6, v.z * 0.45))
-    return 0.055 * (abs(noise.noise(q)) * 2 - 0.5) + 0.02 * (abs(noise.noise(Vector((v.x * 7, v.y * 7, v.z * 1.3)))) * 2 - 0.5)
-
-
-def earth(v, n):
-    return 0.05 * noise.fractal(v * 2.2, 1.0, 2.0, 4)
-
-
 def finish(name, bm, tris, weather, fine=None, keep_under=False):
     """The fine mesh and the light one."""
     me = bpy.data.meshes.new(name)
@@ -148,61 +120,7 @@ def finish(name, bm, tris, weather, fine=None, keep_under=False):
 
 
 # colours: body, its other tone, its third, worn edge, crack, how much moss grows, how wet it runs
-STONE = ("#4f565e", "#747b80", "#73695b", "#a9aeab", "#23272d", 0.55, 0.8)
-HEWN = ("#5d6064", "#7c7d79", "#776c5c", "#aeb0a8", "#262a2f", 0.60, 0.55)
-BARK = ("#4d463f", "#6b6156", "#565d4a", "#958b7b", "#1d1b1a", 0.55, 0.3)
-
-
-def paint(mat, spec, what):
-    a, b, c3, worn, crack, moss, wet = spec
-    k = Nodes(mat)
-    out = k.n("OutputMaterial")
-    g = k.n("NewGeometry")
-    n2 = k.noise(7.0, 6)
-    if what == "normal":
-        s = k.n("BsdfDiffuse")
-        bump = k.n("Bump")
-        bump.inputs["Strength"].default_value = 0.4
-        bump.inputs["Distance"].default_value = 0.03
-        k.put(k.math("ADD", k.math("MULTIPLY", k.noise(7.0, 5), 0.7), k.math("MULTIPLY", k.noise(26.0, 3), 0.25)), bump.inputs["Height"])
-        k.put(bump.outputs[0], s.inputs["Normal"])
-        k.put(s.outputs[0], out.inputs[0])
-        return
-    z = k.n("SeparateXYZ")
-    k.put(g.outputs["Normal"], z.inputs[0])
-    up = z.outputs[2]
-    near, far = k.ao(0.30), k.ao(1.5)
-    grows = k.math("ADD", k.range(up, 0.25, 0.85, 0.0, 0.52), k.math("ADD", k.math("MULTIPLY", k.noise(1.1, 4), 0.75), k.math("MULTIPLY", k.noise(6.0, 4), 0.25)))
-    mossy = k.math("MULTIPLY", k.range(grows, 0.84, 0.98), moss)
-    runs = k.math("MULTIPLY", k.math("MULTIPLY", k.range(k.noise(1.6, 4, (2.6, 2.6, 0.22)), 0.50, 0.62), k.range(up, 0.55, 0.15)), wet)
-    if what == "rough":
-        q = k.n("CombineColor")
-        r = k.math("SUBTRACT", k.math("ADD", 0.70, k.math("MULTIPLY", n2, 0.12)), k.math("MULTIPLY", runs, 0.40))
-        k.put(k.math("ADD", r, k.math("MULTIPLY", mossy, 0.2)), q.inputs[0])
-        e = k.n("Emission")
-        k.put(q.outputs[0], e.inputs[0])
-        k.put(e.outputs[0], out.inputs[0])
-        return
-    bed = k.noise(1.0, 5, (0.3, 0.3, 2.6) if spec is not BARK else (3.0, 3.0, 0.3))
-    c = k.mix(lin(a), lin(b), k.range(bed, 0.38, 0.62))
-    c = k.mix(c, lin(c3), k.math("MULTIPLY", k.range(k.noise(0.9, 3), 0.5, 0.66), 0.7))
-    c = k.mix(c, lin(worn), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.515, 0.60), 0.75))
-    c = k.mix(c, lin(crack), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.49, 0.43), 0.75))
-    c = k.mix(c, lin("#9aa08a"), k.math("MULTIPLY", k.range(k.noise(3.2, 6), 0.62, 0.68), 0.45))  # lichen
-    c = k.mix(c, k.mix(lin("#ffffff"), lin("#3a424c"), k.math("MULTIPLY", runs, 0.75)), 1.0, "MULTIPLY")
-    green = k.mix(lin("#434c2e"), lin("#62693d"), k.range(k.noise(3.0, 5), 0.35, 0.68))
-    c = k.mix(c, green, k.math("MULTIPLY", mossy, 0.92))
-    c = k.mix(c, k.mix(lin("#ffffff"), lin("#000000"), k.range(n2, 0.75, 0.25, 0.0, 0.18)), 1.0, "MULTIPLY")
-    shade = k.math("MULTIPLY", k.range(near, 0.0, 1.0, 0.25, 1.0), k.range(far, 0.0, 0.9, 0.42, 1.0))
-    shade = k.math("MULTIPLY", shade, k.range(up, -0.6, 0.9, 0.62, 1.0))
-    m = k.n("CombineColor")
-    for i in range(3):
-        k.put(k.math("POWER", shade, (1.15, 1.0, 0.85)[i]), m.inputs[i])
-    c = k.mix(c, m.outputs[0], 1.0, "MULTIPLY")
-    e = k.n("Emission")
-    k.put(c, e.inputs[0])
-    k.put(e.outputs[0], out.inputs[0])
-
+paint = None  # brush.py puts its own here
 
 
 def join(obs):

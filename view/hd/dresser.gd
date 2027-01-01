@@ -30,7 +30,7 @@ var _say := Callable()
 
 
 static func has(name: String) -> bool:
-	return FileAccess.file_exists(DIR + name + ".json")
+	return FileAccess.file_exists(DIR + plan_of(name) + ".json")
 
 
 static func read(path: String) -> Dictionary:
@@ -41,7 +41,7 @@ static func read(path: String) -> Dictionary:
 
 ## The plan a map is dressed by: the painted one, where there is one (docs/painted.md).
 static func plan_of(name: String) -> String:
-	return "painted/" + name if has("painted/" + name) else name
+	return "painted/" + name if FileAccess.file_exists(DIR + "painted/" + name + ".json") else name
 
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.

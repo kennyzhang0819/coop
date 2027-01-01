@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art3d", "hd", "painted")
+os.makedirs(OUT, exist_ok=True)
 N, M, S = 8, 256, 3
 # deep, middle, light, sun
 GREEN = ("#31594f", "#4f7d47", "#7ba24d", "#b2c862")
@@ -292,6 +293,5 @@ def pieces():
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "moor"))
     for s in [a for a in sys.argv[1:] if a != "see"] or ("sheet", "pieces"):
         globals()[s]()

@@ -1,6 +1,5 @@
 extends "res://view/hd/dresser.gd"
-## The moor by day, painted by hand as it were: docs/painted.md. map=moor hd=1 paint=1. Same cells as the night moor, art of its
-## own in art3d/hd/painted/, plan in data/land/painted/moor.json.
+## The moor by day, painted by hand as it were: docs/painted.md. Art in art3d/hd/painted/, plan in data/land/painted/moor.json.
 
 const PaintedLand := preload("res://view/hd_painted/land.gd")
 const PaintedBuilder := preload("res://view/hd_painted/builder.gd")
@@ -20,7 +19,7 @@ func _steps() -> void:
 	land = l
 	builder = b
 	var fresh := [false]
-	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_moor/", "res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]), func() -> Dictionary:
+	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]), func() -> Dictionary:
 		fresh[0] = true
 		_build()
 		return {"land": Kept.state(l), "builder": Kept.state(b, ["theme"])})
@@ -51,8 +50,6 @@ func _build() -> void:
 	var l: PaintedLand = land
 	var b: PaintedBuilder = builder
 	l.shape()
-	for q: Array in look.get("held", []):
-		b.held.append(Vector3(q[0], q[1], q[2]))
 	b.listed(look.get("listed", []))
 	b.trees(look.get("trees", []))
 	b.edges()
@@ -80,7 +77,7 @@ func _sunny() -> void:
 func _water() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_water.gdshader")
-	m.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
 	m.set_shader_parameter("shore", (land as PaintedLand).shore)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)

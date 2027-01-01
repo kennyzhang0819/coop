@@ -1,13 +1,8 @@
 """How the painted pieces are coloured: light in two or three clear tones, tops warm, undersides cool, one light edge, no grain.
-Shapes and baking are tools/hd_map/moor/sculpt.py's."""
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "moor"))
+Shapes and baking are sculpt.py's."""
 import sculpt
 from sculpt import Nodes, bpy, kit, lin
 
-kit.target("painted")
 sculpt.SOFT = 9
 # top, body, under, edge, moss (or none), its light
 ROCK = ("#a89d84", "#777674", "#4f5370", "#cdbf9f", "#5f8244", "#96ac54")

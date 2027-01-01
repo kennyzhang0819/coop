@@ -6,8 +6,8 @@ const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 const PAINTED := preload("res://view/shaders3d/unit_painted.gdshader")
 const INK := preload("res://view/shaders3d/unit_ink.gdshader")
 
-const DIR := "res://art3d/units_hd/"
-const PAINTED_DIR := "res://art3d/units_painted/"
+static var DIR := "res://art3d/units_hd/" # tools look elsewhere
+static var PAINTED_DIR := "res://art3d/units_painted/"
 static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]

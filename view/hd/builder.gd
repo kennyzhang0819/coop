@@ -1,6 +1,6 @@
 extends RefCounted
 ## Stands pieces on the land: cliffs along its outlines by the rules of a theme, the rest from the plan of a map.
-## A piece is named by its file and its own name: "walls/wall_fan", "moor/rocks/cliff_a". See docs/art-maps.md.
+## A piece is named by its file and its own name: "walls/wall_fan", "painted/rocks/wall_a". See docs/art-maps.md.
 
 const Kit := preload("res://view/hd/kit.gd")
 const Ground := preload("res://view/ground.gd")
