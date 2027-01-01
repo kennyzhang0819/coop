@@ -3,6 +3,7 @@ extends RefCounted
 ## A square: {id, pic, k, name, text, act, err (why not, greyed), cost, supply, time, poor, cd (0..1 left), secs, on, badge}.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Houses := preload("res://view/houses.gd")
 const BACK := 14
 # which page of the hall has a house; what is not in here is on the second
 const BASIC: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower",
@@ -113,7 +114,7 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[k]
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": Houses.text_of(w.Defs, k), "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
