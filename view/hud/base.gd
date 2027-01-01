@@ -513,8 +513,8 @@ func work_of(o: RefCounted) -> Dictionary:
 	if o.d.has("warps"): # a Bower rests after each
 		var top: float = maxf(o.warp_t, play.card._warp_top.get(o.id, 0.0))
 		return {"parts": [1.0 - o.warp_t / top] if o.warp_t > 0.0 else [], "waits": 0, "places": 1, "pics": [Brush.icon("sprout")] if o.warp_t > 0.0 else [], "idle": o.warp_t <= 0.0}
-	var at_once: int = 99 if o.d.has("larva") else int(o.d.get("slots", 1))
-	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not o.d.has("larva") or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and w.lacks(0, w.Defs.UNITS[k]) == "")}
+	var at_once: int = 99 if o.d.has("larva") else maxi(int(o.d.get("slots", 1)), int(o.d.get("desks", 1)))
+	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not o.d.has("larva") or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and not w.Defs.UNITS[k].has("worker") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
 		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))

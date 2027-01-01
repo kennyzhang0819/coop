@@ -182,7 +182,7 @@ func t_dies_while_it_learns_and_trains() -> void:
 	field("shepherd")
 	rich()
 	var d := w.spawn("great_den", 0, MID + Vector2(0.5, 0.5))
-	w.spawn("brood_pit", 0, Vector2(20, 20))
+	w.spawn("bone_altar", 0, Vector2(20, 20))
 	w.recount()
 	d.larvae = 3
 	var had: float = w.players[0].supply

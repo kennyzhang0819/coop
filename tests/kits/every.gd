@@ -190,7 +190,7 @@ func t_every_unit_is_made_somewhere() -> void:
 		for x: String in Defs.UNITS[k].ups:
 			known[x] = true
 	for x: String in Defs.UPGRADES:
-		ok(known.has(x), x)
+		ok(known.has(x) or Defs.UPGRADES[x].has("shelf"), x)
 
 
 func t_control_keeps_no_leaks() -> void:

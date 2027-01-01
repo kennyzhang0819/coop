@@ -39,7 +39,7 @@ func _fresh(me: String) -> void:
 func _all(me: String) -> void:
 	await _fresh(me)
 	var at: Vector2 = play.select.halls()[0].pos
-	var kind: String = {"marshal": "archer_range", "shepherd": "brood_pit", "gardener": "bower"}[me]
+	var kind: String = {"marshal": "archer_range", "shepherd": "bone_altar", "gardener": "bower"}[me]
 	var d: Dictionary = world.Defs.UNITS[kind]
 	var seen := {}
 	var wrong := 0
