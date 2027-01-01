@@ -173,22 +173,6 @@
    }
   }
  },
- "chop_shop": {
-  "faction": "blight",
-  "height": 3.34,
-  "wide": 3.02,
-  "tris": 3954,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.7,
-    "loop": false
-   }
-  }
- },
  "counting_house": {
   "faction": "humans",
   "height": 2.78,
@@ -333,22 +317,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "grub_hole": {
-  "faction": "blight",
-  "height": 2.0,
-  "wide": 1.95,
-  "tris": 2994,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.4,
     "loop": false
    }
   }
