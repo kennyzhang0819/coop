@@ -1,0 +1,44 @@
+# The painted look: a try
+
+The owner likes 3D more than pixels and asked to try the look of League of Legends, for the map and the units. We take the way it is made, never its designs: no champion, monster, building, map shape, icon or texture of Riot's is copied, traced or built to resemble one. Our units keep their own designs (docs/art-units.md).
+
+## What Riot says of it
+
+Read through search excerpts only, as the pages themselves cannot be opened from our machines; not checked against the originals.
+
+- The map is "hand-painted, yet graphic". Clarity "for art, means creating art that minimizes visual clutter": shapes and values are simplified. The environment is the background, so that champions and effects stand out ([Defining the Rift's Visual Style](https://wiki.polycount.com/wiki/Defining_the_Rift%E2%80%99s_Visual_Style), [Surrender at 20](https://www.surrenderat20.net/2014/06/update-to-summoners-rift-headed-to-pbe.html)).
+- What does not move has its shadows baked into its textures. What moves has a real shadow and, by default, an ink line from a Sobel filter over depth ([A Trip Down the LoL Graphics Pipeline](https://www.riotgames.com/en/news/trip-down-lol-graphics-pipeline), 2017).
+- Champions have about 6,000 to 10,000 triangles ([Little Demon Tristana](https://nexus.leagueoflegends.com/en-us/2019/04/little-demon-trist-model-sfx/)). Detail and contrast sit at the head and the weapon ([PC Gamer](https://pcgamer.com/league-of-legends-mass-texture-update-brings-new-hotness-to-old-champions)).
+- A champion is told by silhouette first ([Clarity in League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)).
+- Effects have a wider range of value and saturation than map and units, less than the HUD; never pure black or white. What matters in an effect has high value, a clear edge and strong movement, the rest is faint and soft. A plain shot never looks louder than a great spell ([VFX style guide](https://nexus.leagueoflegends.com/en-us/2017/10/dev-leagues-vfx-style-guide/)).
+
+## Our rules
+
+These are ours, drawn from that and from looking at where our HD look differs: it is dark, busy with fine noise, and shines like real metal.
+
+| | HD now | Painted |
+| --- | --- | --- |
+| Light | real materials, dark shade | light painted into the colour: top lit warm, underside cool, soft shade in every fold |
+| Surface | grain, scratches, rust | broad clean strokes, two or three tones a surface, one highlight along an edge; no photo-like noise |
+| Metal | mirrors the sky | painted highlights; nothing mirrors, roughness near 1 |
+| Shape | many small parts | fewer, larger, rounder, a little exaggerated: big hands, heads, weapons, bevels one can see from the game's camera |
+| Shadow | deep | never black, tinted blue to violet |
+| Outline | none | a thin dark ink line round what moves, none on the land |
+
+**Who may be loud**, value from 0 to 1, saturation from 0 to 1, as seen on the screen in daylight:
+
+| | value | saturation | contrast |
+| --- | --- | --- | --- |
+| ground one walks on | 0.35 to 0.55 | up to 0.40 | lowest, soft edges only |
+| cliffs, trees, ruins | 0.20 to 0.65 | up to 0.50 | middle, calm tops |
+| units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
+| effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
+
+- The owner's colour covers about a quarter of a unit as the game's camera sees it, in few large pieces.
+- The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
+- Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
+- As light as HD now or lighter: no more triangles, 1024 pictures at most for a unit, one material.
+
+## The try
+
+One corner, done well, before anything is done everywhere: a stretch of the moor by day (the ford road, its cliff and the shore of the lake, about 50 by 35 cells) and five units (Archer, Howitzer, Thornblade, Shambler, Brute). `paint=1` beside `hd=1` shows it; HD stays as it is. Map: `claude/painted-map`. Units and ink line: `claude/painted-units`.
