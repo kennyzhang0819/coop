@@ -1,0 +1,176 @@
+extends "res://view/hd_moor/builder.gd"
+## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
+## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
+
+const ROCKS := "painted/rocks/"
+const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
+
+
+func material(set_name: String) -> ShaderMaterial:
+	if not _skins.has(set_name):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://view/shaders3d/painted_piece.gdshader")
+		m.set_shader_parameter("skin", Kit.texture(set_name))
+		m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
+		m.set_shader_parameter("sway", 1.0 if set_name in ["painted/green", "painted/crowns"] else 0.0)
+		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
+		for k: String in ["corner", "land"]:
+			var q: Array = _land.look[k]
+			m.set_shader_parameter("pic_" + k, Kit.texture("painted/ground_" + k))
+			m.set_shader_parameter("box_" + k, Vector4(q[0], q[1], q[2], q[3]))
+		_skins[set_name] = m
+		materials.append(m)
+	return _skins[set_name]
+
+
+func flush() -> void:
+	super()
+	for m: Node in node.get_children():
+		if m is MultiMeshInstance3D:
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # painted into the ground
+
+
+## Nothing is mirrored: the water is painted too.
+func _mirror() -> void:
+	pass
+
+
+func listed(all: Array) -> void:
+	for q: Dictionary in all:
+		var b := Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size))
+		put(q.piece, Transform3D(b, Vector3(q.at[0], q.at[2], q.at[1])), _tone(0.08))
+
+
+## Trunk and crown; their shade is in the picture of the ground.
+func trees(all: Array) -> void:
+	for q: Dictionary in all:
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(q.at[0], q.foot, q.at[1]))
+		var tone := _tone(0.06)
+		put(q.piece, at, tone)
+		put("painted/crowns/" + String(q.piece).get_file().replace("oak", "crown"), at, Color(tone.r * q.tone[0], tone.g * q.tone[1], tone.b * q.tone[2], 1.0))
+
+
+func _tone(spread := 0.05) -> Color:
+	var v := _rng.randf_range(1.0 - spread, 1.0 + spread)
+	var warm := _rng.randf_range(-0.02, 0.02)
+	return Color(v + warm, v, v - warm, 1.0)
+
+
+func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
+	put(TURF[_rng.randi() % 4], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
+
+
+func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
+	var next := 0.7
+	var turf := 0.4
+	var gone := 0.0
+	var turn := _rng.randi() % 5
+	for i in range(1, run.size()):
+		gone += run[i].distance_to(run[i - 1])
+		var p := run[i]
+		var y := high[i]
+		var out := _outward(p, wet)
+		if out == Vector2.ZERO:
+			continue
+		if gone >= turf and y > 0.5 and not wet:
+			turf = gone + 1.9
+			_hang(p - out * _rng.randf_range(0.02, 0.16), y, out, _rng.randf_range(0.88, 1.12))
+			if _rng.randf() < 0.13:
+				var bush := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 0.95)), Vector3(p.x + out.x * 0.5, y - 0.35, p.y + out.y * 0.5))
+				var kind: String = "painted/green/" + ["bush_a", "bush_b", "fern_b"][_rng.randi() % 3]
+				if _off(kind, bush):
+					put(kind, bush, _tone(0.08))
+		if gone < next:
+			continue
+		turn += 1 + _rng.randi() % 2
+		next = gone + 2.0
+		if wet:
+			var at := Transform3D(Basis(basis_of(out.rotated(_rng.randf_range(-0.1, 0.1)))), Vector3(p.x, y - 1.62, p.y) + Vector3(out.x, 0, out.y) * 0.10)
+			if y > 1.0:
+				at = Transform3D(at.basis, Vector3(at.origin.x, -1.05, at.origin.z))
+				put(ROCKS + "wall_a", at, _tone())
+			elif _off(ROCKS + "bank_a", at):
+				put(ROCKS + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
+		elif y < 0.55:
+			next = gone + 1.5
+			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
+		else:
+			next = gone + (1.95 if _block(p, out, y, turn) else 0.6)
+			if _rng.randf() < 0.55:
+				_scree(p, out)
+
+
+## A great block that fills the gap between high ground and low.
+func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
+	var g := _land.real
+	var gap := 0.0
+	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
+		gap += 0.1
+	var piece: String = ROCKS + "block_" + ["a", "b", "c", "d", "e"][turn % 5]
+	var b := basis_of(out.rotated(_rng.randf_range(-0.09, 0.09)))
+	for shrink: float in [1.0, 0.85, 0.7, 0.55, 0.4]:
+		for wide: float in [1.0, 0.75]:
+			var at := Transform3D(Basis(b.x * wide, b.y * (y / 2.0), b.z * clampf(gap * shrink / 1.6, 0.22, 1.4)), Vector3(p.x, 0.0, p.y))
+			if _off(piece, at):
+				put(piece, at, _tone())
+				return true
+	return false
+
+
+## Fallen stones at the foot.
+func _scree(p: Vector2, out: Vector2) -> void:
+	var g := _land.real
+	var gap := 0.0
+	while gap < 4.0 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
+		gap += 0.1
+	var piece: String = "painted/stones/scree_" + ["a", "b", "c"][_rng.randi() % 3]
+	var b := basis_of(out.rotated(_rng.randf_range(-0.3, 0.3)))
+	for size: float in [1.0, 0.8, 0.62]:
+		for back: float in [0.1, 0.4, 0.7]:
+			var q := p + out * (gap - back)
+			var at := Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(q.x, -0.05, q.y))
+			if _off(piece, at):
+				put(piece, at, _tone())
+				return
+
+
+func _stone_at(p: Vector2, y: float, size: float) -> void:
+	var piece: String = "painted/stones/" + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
+	var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.04, p.y))
+	if _off(piece, at):
+		put(piece, at, _tone())
+
+
+## The walls of what nobody walks on.
+func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
+	var g := _land.ground
+	var p := line[i]
+	if not Rect2(-12, -12, g.size.x + 24, g.size.y + 24).has_point(p):
+		return 1.0
+	var e := 0.8
+	var way := Vector2(g.sample(_land.into, p + Vector2(e, 0)) - g.sample(_land.into, p - Vector2(e, 0)), g.sample(_land.into, p + Vector2(0, e)) - g.sample(_land.into, p - Vector2(0, e)))
+	if way.length() < 0.01:
+		return 1.0
+	var out := -way.normalized()
+	var foot := g.sample(_land.base, p) if tier == 0 else g.sample(_land.heap, p + out) - 0.4
+	var behind := 0.0
+	for d: float in [0.9, 1.6, 2.3]:
+		behind = maxf(behind, g.sample(_land.heap, p - out * d))
+	var tall := behind - foot + 0.15
+	if tall < 0.9:
+		_stone_at(p, foot, _rng.randf_range(0.7, 1.1))
+		return 1.6
+	var kind: Array = [["wall_c", 2.4], ["wall_a", 3.0]][_rng.randi() % 2] if tall < 3.0 else ([["wall_a", 3.0], ["wall_b", 3.8]][_rng.randi() % 2] if tall < 4.2 else ["wall_d", 5.4])
+	var rise: float = tall / kind[1]
+	var size := clampf(rise, 0.75, 1.1)
+	var turn := basis_of(out.rotated(_rng.randf_range(-0.12, 0.12)))
+	for step in 9:
+		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
+		if room(ROCKS + kind[0], at) > 0.06 and _off(ROCKS + kind[0], at):
+			put(ROCKS + kind[0], at, _tone())
+			for side: float in [-0.75, 0.75]:
+				_hang(p + out.orthogonal() * side * size - out * (0.16 * step + 0.02), foot + tall - 0.12, out, 1.05)
+			return 2.7 * size
+		if step == 5:
+			size *= 0.72
+	return 0.8

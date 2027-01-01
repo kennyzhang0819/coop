@@ -17,6 +17,7 @@ from kit import Nodes, lin
 
 kit.target("moor")
 
+SOFT = 2  # how round everything is worn
 FINE = 0.055 if kit.QUICK else 0.034
 
 
@@ -113,7 +114,7 @@ def finish(name, bm, tris, weather, fine=None, keep_under=False):
     m = ob.modifiers.new("r", "REMESH")
     m.mode, m.voxel_size, m.adaptivity = "VOXEL", (fine or FINE) * (1 if not kit.QUICK or not fine else 1.6), 0
     s = ob.modifiers.new("s", "SMOOTH")
-    s.factor, s.iterations = 0.5, 2
+    s.factor, s.iterations = 0.5, SOFT
     d = bpy.context.evaluated_depsgraph_get()
     hi = bpy.data.meshes.new_from_object(ob.evaluated_get(d))
     ob.modifiers.clear()
