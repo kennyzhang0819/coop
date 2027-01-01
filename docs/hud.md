@@ -1,8 +1,8 @@
 # The HUD: One Stroke
 
-Nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge, as long as what there is to say. Chosen from three: docs/hud-ideas.md.
+Three places along the lower edge, as the owner wants it ("the sc2 way ... laid out in a grid format on the right side", 1 January 2027): a square map at the left, a grid of commands at the right, and between them one stroke of ink that tells of who is selected and is never pressed. With nobody selected only the map is there. All of ink and brush, no console: where nothing is said, one sees the land.
 
-Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses one can build](images/hud/stroke-build-1280x720.jpg).
+[Nobody selected](images/hud/stroke-idle-1600x900.jpg), [one](images/hud/stroke-one-1600x900.jpg), [eleven](images/hud/stroke-small-1600x900.jpg), [a house with its queue](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [what one can build](images/hud/stroke-build-1280x720.jpg); as on a 16:10 MacBook [an army](images/hud/stroke-army-1728x1117.jpg). ([stroke-clip.mp4](images/hud/stroke-clip.mp4) shows the layout before.)
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -11,15 +11,28 @@ Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures:
 | | |
 | --- | --- |
 | always | map, clock, ore, oil, the army and its cap, the powers, the menu |
-| over the land | over a house what it makes, with a gold edge while it goes on, and what it waits for; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
-| only while there are any | the build button, the houses that make units, the army, ready bowers, control groups (over the map); news above them |
-| a unit or a house | portrait, life, weapon, armour, speed; the queue (ten, then +n), passengers; its commands |
-| up to 12 units | each by himself, with his life |
-| more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
+| over the land | over a house what it makes; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
+| only while there are any | the build button, the houses that make units, the army, idle workers, ready bowers, control groups (over the map); news above them |
+| one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
+| up to 36 | each by himself, with his life |
+| more | their kinds, how many and how well |
 
-- On a single one: a press takes only him, Shift leaves him out, twice or Ctrl takes his kind. On a kind: a press makes it the one commanded (as Tab), Shift leaves it out, Ctrl keeps only it.
-- Commands never move: Move, Stop, Hold, Patrol and Attack have the first five places from the middle of the screen to the right, also where a unit lacks one of them (then there is a gap); what only some can do stands beside them in the order of the card. What is to the left, who is selected, grows and shrinks, in two lines if need be. Only with more than twelve commands do all stand closer.
-- What cannot be had is dull, what cannot be paid is reddish; the tooltip says why.
+## The grid
+
+Five by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells.
+
+- **A command has one cell.** First row: Move, Stop, Hold, Patrol, Attack. Third row, then the second: abilities. Houses: units from the upper left, upgrades from the next row; one that is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
+- Empty cells stay as a breath of ink. A press on them is not one on the land.
+- In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, how many, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
+- The tooltip stands over the grid, never on it.
+
+## The stroke tells
+
+No picture in it can be pressed, and a press on it does not reach the land. Lit in gold is the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+
+## The map
+
+Always a square, whatever the map: [moor and mesa](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge.
 
 ## Ornament
 
@@ -35,7 +48,7 @@ Input never waits for it. It can be switched off in the settings.
 
 ## Settings
 
-The one place for how the game behaves; the pause menu only has Resume, Settings, Restart and Quit, and the title leads there too. [Display](images/hud/settings-display.jpg): full screen, quality, render scale, HUD size, motion, letters. [Controls](images/hud/settings-controls.jpg): arrows or WASD, speed, screen edge, keys by letter or by place, quick cast. [Keys](images/hud/settings-keys.jpg): docs/controls.md. Mouse: what it does.
+The one place for how the game behaves; the pause menu only has Resume, Settings, Restart and Quit, and the title leads there too. [Display](images/hud/settings-display.jpg): full screen, quality, render scale, HUD size, motion, letters. [Controls](images/hud/settings-controls.jpg): arrows or WASD, speed, screen edge, keys by letter or by grid, quick cast. [Keys](images/hud/settings-keys.jpg), and [with the grid](images/hud/settings-grid.jpg): docs/controls.md. Mouse: what it does.
 
 `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `ROWS` of `view/hud/menu.gd`. Quality and scale change at once (`again` of `view/light3d.gd`), but lamps on the land only with the next game; `quality=` and `scale=` on the command line go before them. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
@@ -81,7 +94,7 @@ Pages of `view/hud/menu.gd`. The title (`greet`) shows only when the game is sta
 
 [Six houses, three of them idle, and a press refused for want of ore](images/hud/queues.jpg). `work_of(house)` in `base.gd` says how busy a house is, for all that shows it:
 
-- **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. A press takes one out, all it cost comes back.
+- **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. Cancel, the last cell of the grid, takes the last one out, each press one more; all it cost comes back.
 - **Up to twelve**: the house, what it makes, and its five places as a bar of five: gold at work, pale waiting. Who is idle is lit in amber with an hourglass. More than twelve are shown by kind, with the number of idle ones in amber.
 - **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
 - **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.

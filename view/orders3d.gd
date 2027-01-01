@@ -560,6 +560,8 @@ func _act(what: String, back: bool) -> void:
 			makers()
 		"idle":
 			next_idle()
+		"idlers":
+			idlers()
 		"army":
 			army()
 		"kind":
