@@ -145,7 +145,7 @@ for n,(kind,x,y) in enumerate(camps):
         a=w.uniform(0,6.283) if a is None else a; q=w.uniform(q0,q1); return x+math.cos(a)*q*1.1,y+math.sin(a)*q*0.9
     if kind=="bull":
         lies("painted/bones/ribs",*about(3.6,4.0,2.5+n),0.85,w.randrange(360),-.16); lies("painted/bones/skull",*about(3.4,3.8,5.6+n),0.8,w.randrange(-40,40),-.08)
-        for _ in range(3): lies("painted/bones/bones",*about(2.6,4.4),w.uniform(.7,1.0),w.randrange(360))
+        for _ in range(2): lies("painted/bones/bones",*about(2.8,4.2),w.uniform(.9,1.05),w.randrange(360))
         lies("painted/nest/nest",*about(3.8,4.2,4.1+n),0.8,w.randrange(360))
     elif kind=="hexer":
         for i in range(6): lies("painted/bones/totem",*about(3.7,3.9,i*1.047+.4),0.84,w.randrange(-30,30))

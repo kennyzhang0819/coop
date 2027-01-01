@@ -248,6 +248,41 @@ ROCK, MOSS = col("#68716f"), col("#62773f")
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 
+def cast(c, up, n2, n3):
+    """The shade the plan's sun throws: of high ground on low, of trees, and the pools under drifting clouds."""
+    sx, sy = PLAN["shade"]  # how far a metre of height throws it
+    small = step(-0.05, 0.15, up)[::4, ::4]
+    shade = np.zeros_like(small)
+    for i in range(1, 9):
+        k = i / 8 * 2.6 * c.ppm / 4
+        shade = np.maximum(shade, nd.shift(small, (sy * k, sx * k), order=1, mode="nearest"))
+    shade = nd.zoom(shade, 4, order=1)
+    shade = shade * step(0.05, -0.15, up)
+    shade = nd.gaussian_filter(shade, 0.14 * c.ppm)
+    pool = c.noise(12.0, 9) * 0.7 + n2 * 0.3  # large pools of sun and shade, as under drifting clouds and far crowns
+    shade = np.maximum(shade, step(0.50, 0.36, pool) * 0.42)
+    dark = np.zeros_like(c.x)
+    holes = step(0.60, 0.68, c.noise(0.60, 7, 1)) * 0.85  # light that falls through the leaves
+    woods = [{"piece": k, "at": [x, y], "size": s, "turn": t} for k, x, y, s, t in PLAN.get("forest", [])]
+    for q in PLAN.get("trees", []) + woods:
+        x, y, size = q["at"][0], q["at"][1], q.get("size", 1.0)
+        w = c.window(x, y, 9.0 * size)
+        cx, cy = c.x[w], c.y[w]
+        if cx.size == 0:
+            continue
+        lay = np.zeros_like(cx)
+        for bx, by, bz, br in PLAN["crowns"][q["piece"].split("/")[-1]]:  # its clumps, seen from the sun
+            a = math.radians(q.get("turn", 0))
+            px, pz = (bx * math.cos(a) + by * math.sin(a)) * size, (-bx * math.sin(a) + by * math.cos(a)) * size
+            h = bz * size
+            lay = np.maximum(lay, step(1.12, 0.80, np.hypot(cx - x - px - sx * h, cy - y - pz - sy * h) / (br * size) + (n3[w] - 0.5) * 0.35))
+        lay = np.maximum(lay * (1 - holes[w]), step(1.5 * size, 0.3, np.hypot(cx - x, cy - y)) * 0.8)
+        dark[w] = np.maximum(dark[w], lay)
+    shade = np.maximum(shade, dark * 0.9)
+    contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
+    return shade, dark, contact, pool
+
+
 def shapes(c):
     """All that lies there in large soft shapes: the coloured guide for the brush, and what else it goes by."""
     walk = CELLS > 0
@@ -346,37 +381,7 @@ def shapes(c):
         else:
             g = mix(g, col("#5c5750"), step(0.56, 0.66, c.noise(0.8, 41)) * bare * 0.45)
 
-    # --- shade: of the high ground on the low, of trees, and where things meet
-    sx, sy = PLAN["shade"]  # how far a metre of height throws it
-    small = step(-0.05, 0.15, up)[::4, ::4]
-    shade = np.zeros_like(small)
-    for i in range(1, 9):
-        k = i / 8 * 2.6 * c.ppm / 4
-        shade = np.maximum(shade, nd.shift(small, (sy * k, sx * k), order=1, mode="nearest"))
-    shade = nd.zoom(shade, 4, order=1)
-    shade = shade * step(0.05, -0.15, up)
-    shade = nd.gaussian_filter(shade, 0.14 * c.ppm)
-    pool = c.noise(12.0, 9) * 0.7 + n2 * 0.3  # large pools of sun and shade, as under drifting clouds and far crowns
-    shade = np.maximum(shade, step(0.50, 0.36, pool) * 0.42)
-    dark = np.zeros_like(c.x)
-    holes = step(0.60, 0.68, c.noise(0.60, 7, 1)) * 0.85  # light that falls through the leaves
-    woods = [{"piece": k, "at": [x, y], "size": s, "turn": t} for k, x, y, s, t in PLAN.get("forest", [])]
-    for q in PLAN.get("trees", []) + woods:
-        x, y, size = q["at"][0], q["at"][1], q.get("size", 1.0)
-        w = c.window(x, y, 9.0 * size)
-        cx, cy = c.x[w], c.y[w]
-        if cx.size == 0:
-            continue
-        lay = np.zeros_like(cx)
-        for bx, by, bz, br in PLAN["crowns"][q["piece"].split("/")[-1]]:  # its clumps, seen from the sun
-            a = math.radians(q.get("turn", 0))
-            px, pz = (bx * math.cos(a) + by * math.sin(a)) * size, (-bx * math.sin(a) + by * math.cos(a)) * size
-            h = bz * size
-            lay = np.maximum(lay, step(1.12, 0.80, np.hypot(cx - x - px - sx * h, cy - y - pz - sy * h) / (br * size) + (n3[w] - 0.5) * 0.35))
-        lay = np.maximum(lay * (1 - holes[w]), step(1.5 * size, 0.3, np.hypot(cx - x, cy - y)) * 0.8)
-        dark[w] = np.maximum(dark[w], lay)
-    shade = np.maximum(shade, dark * 0.9)
-    contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
+    shade, dark, contact, pool = cast(c, up, n2, n3)
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
     shade *= 1 - 0.55 * gap  # plants stand there
     g = g * mix(np.ones(c.x.shape + (3,)), np.array([1.16, 1.10, 0.86]), step(0.52, 0.66, pool))
@@ -474,12 +479,12 @@ def save(name, a):
     Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=90, method=5)
 
 
-if __name__ == "__main__":
+def main(script):
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(3) as them:
-            list(them.map(lambda n: subprocess.run([sys.executable, os.path.abspath(__file__), n], check=True), asked))
+            list(them.map(lambda n: subprocess.run([sys.executable, os.path.abspath(script), n], check=True), asked))
     else:
         t0 = time.time()
         if asked[0] == "open":
@@ -487,3 +492,7 @@ if __name__ == "__main__":
         else:
             save(asked[0], tile(int(asked[0][0]), int(asked[0][1])))
         print(f"{asked[0]} {time.time() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main(__file__)
