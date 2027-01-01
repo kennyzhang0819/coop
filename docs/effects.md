@@ -72,7 +72,7 @@ What an ability or a power shows beside the body of who casts is painted, and so
 - **On the ground** the strength is at the rim, the middle lets the land through.
 - **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
 - **Violet is the Blight's alone** (paint `ROT`, tone `purple`). The Plants' night is moonlight, navy and silver (`NIGHT`); the Kite Bloom lifts in coral (`CORAL`). `tests/arms_check.gd` looks at the paints.
-- **Red on the land is what hurts us**, and nothing else: `DANGER` in `PERIL` for what is about to strike, a red rim for what lasts. Ours never wears its owner's colour, which may be crimson: it has the spell's own paint, and sun where that would be fire or blood (`zones3d.paint_of`).
+- **Red on the land is what hurts us**, and nothing else: `DANGER` in `PERIL` for what is about to strike, a red rim for what lasts. Ours never wears its owner's colour, which may be crimson or orange: it has the spell's own paint, and sun where that would be fire or blood (`zones3d.paint_of`).
 - **In a crowd**: when more than twenty fight, `fx_hd.plain` falls from 1 to a half at forty: ordinary hits, trails, beams, cuts and shells get smaller, shorter and fewer (`few`), what a spell draws does not. So the spells stand out.
 - **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.

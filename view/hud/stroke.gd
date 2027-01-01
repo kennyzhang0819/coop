@@ -83,6 +83,7 @@ func place_all() -> void:
 	card_box = Rect2(view.x - c * 4 - px(8), view.y - c * 3 - px(8), c * 4, c * 3)
 	mid_box = Rect2(map_box.end.x + px(10), view.y - px(LINE) - px(3), maxf(0.0, card_box.position.x - map_box.end.x - px(18)), px(LINE))
 	_ink.size = view
+	_ink.queue_redraw()
 
 
 ## What is said of a command stands over the grid, of anything in the stroke over the stroke.
@@ -201,7 +202,7 @@ func _powers(ci: Control) -> void:
 		if ready:
 			var new := 1.0 - clampf((now - _ready_at.get(p.k, -9999)) / 600.0, 0.0, 1.0) if Settings.motion else 0.0
 			if new > 0.0: # a splash, once, as it becomes ready
-				Brush.frame(ci, "a_dab_white", r.grow(px(4) + px(16) * (1.0 - new)), Color(Brush.GOLD, new * 0.8))
+				Brush.frame(ci, "a_dab_white" if Brush.skin == "" else "a_splash", r.grow(px(4) + px(16) * (1.0 - new)), Color(Brush.GOLD, new * 0.8))
 			Brush.frame(ci, "a_dab", r.grow(px(3)), Color(1.9, 1.5, 0.9) if p.aimed else (Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE))
 			Brush.frame(ci, "a_ring", r.grow(px(3) if p.aimed or st > 0 else px(2)), Brush.GOLD)
 			Brush.picture(ci, p.pic, r.grow(-px(6)))
@@ -223,7 +224,7 @@ func _draw_ink() -> void:
 	var box := _said
 	Brush.long(_ink, "a_stroke", box.grow_individual(px(10), px(4), px(10), px(4)), 150, 330)
 	# where the brush left the paper: a few drops of gold
-	for d: Array in [[-26.0, -62.0, 2.6], [-12.0, -47.0, 3.6], [-3.0, -56.0, 1.8], [-16.0, -14.0, 2.2]]:
+	for d: Array in [] if Brush.skin != "" else [[-26.0, -62.0, 2.6], [-12.0, -47.0, 3.6], [-3.0, -56.0, 1.8], [-16.0, -14.0, 2.2]]:
 		var g := px(d[2])
 		Brush.frame(_ink, "a_dab_white", Rect2(box.end + Vector2(px(d[0]), px(d[1])) - Vector2(g, g), Vector2(g, g) * 2.0), Brush.GOLD)
 	if not _alone:
@@ -231,6 +232,10 @@ func _draw_ink() -> void:
 	var f := _face_box()
 	# the splash lands a little larger than it stays
 	var t := clampf((_ms() - _splash) / 180.0, 0.0, 1.0) if Settings.motion else 1.0
+	if Brush.skin != "":
+		Brush.frame(_ink, "a_face", f.grow(px(3)), _who)
+		Brush.frame(_ink, "a_face_rim", f.grow(px(3)))
+		return
 	Brush.frame(_ink, "a_dab_white", f.grow(px(3) + px(7) * (1.0 - t) * (1.0 - t)), _who)
 	for d: Array in [[-0.03, 0.30, 7.0], [0.10, 0.06, 5.0], [0.96, 0.10, 4.0], [-0.06, 0.52, 3.5]]: # and some drops of it beside
 		var s := px(d[2])
@@ -371,7 +376,7 @@ func _paint(box: Rect2, lead: RefCounted, alone := true) -> void:
 	if key != _lead:
 		_lead = key
 		_splash = now
-	var who := colour_of(lead).lerp(Color("2c2850"), 0.25) if not lead.d.has("resource") else Color("6c6a88")
+	var who := colour_of(lead).lerp(Color("2c2038"), 0.5) if not lead.d.has("resource") else Color("6c6a88")
 	if box != _said or who != _who or alone != _alone or now - _splash < 200:
 		_alone = alone
 		_said = box
@@ -468,7 +473,7 @@ func draw_card(ci: Control) -> void:
 
 func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 	var st := state(s.id, r)
-	Brush.frame(ci, "a_dab", r.grow(px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
+	Brush.frame(ci, "a_plate" if s.has("learn") and Brush.skin != "" else "a_dab", r.grow(px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
 	if s.get("on", false):
 		Brush.frame(ci, "a_dab_white", r, Color(Brush.GOLD, 0.55))
 	Brush.picture(ci, s.pic, r.grow(-px(3) if st != 2 else -px(5)), tint_of(s))

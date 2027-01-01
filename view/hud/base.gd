@@ -327,7 +327,7 @@ func _to_ally() -> void:
 
 
 func colour_of_owner(i: int) -> Color:
-	return Units.OWNERS[mini(i, 3)]
+	return Units.Dyes.owner(i)
 
 
 func clock_text() -> String:
@@ -408,7 +408,7 @@ func helpers() -> Array:
 
 
 func colour_of(o: RefCounted) -> Color:
-	return Units.OWNERS[mini(o.owner, 3)]
+	return Units.Dyes.owner(o.owner)
 
 
 func face_of(o: RefCounted) -> String:
