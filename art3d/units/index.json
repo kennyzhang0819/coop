@@ -105,32 +105,6 @@
    }
   }
  },
- "bulb": {
-  "faction": "plants",
-  "height": 1.37,
-  "wide": 1.35,
-  "tris": 2028,
-  "stride": 0.5,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": true,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,
@@ -670,40 +644,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "seed_gate": {
-  "faction": "plants",
-  "height": 1.93,
-  "wide": 2.09,
-  "tris": 2210,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.9,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   },
-   "set": {
-    "seconds": 1.2,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.1,
     "loop": false
    }
   }
