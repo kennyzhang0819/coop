@@ -9,7 +9,7 @@ const FILE := "user://settings.cfg"
 const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"], "colour": ["gold", "teal", "green", "orange", "white", "pink", "crimson"], "ground": ["stroke", "oak", "glass", "leather"]} # colour: as Dyes.CHOICE
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
-const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa", "moor_wide"]}
+const START_ONE_OF := {"me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa", "moor_wide"]}
 const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "glass"}
 const SAVED_AS := {"ground": "hud_ground"} # who had kept the stroke gets the glass once, as the owner chose on 1 January 2027
 const SKINS := {"stroke": "", "oak": "a", "glass": "b", "leather": "c"}
@@ -26,6 +26,7 @@ static var colour := "gold" # of one's own units
 static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
 static var start := START.duplicate() # what was played last
+static var won := {} # mission -> the hardest it was won at
 static var edges := true # the screen's edge moves it
 static var all_nodes := false # every commander has all his nodes, to try them: view/profile.gd
 
@@ -41,9 +42,11 @@ static func load_all() -> void:
 		var was: Variant = c.get_value("play", "start", {})
 		start = START.duplicate()
 		for k: String in START:
-			if was is Dictionary and was.get(k) in START_ONE_OF[k]:
+			if was is Dictionary and (was.get(k) in START_ONE_OF.get(k, [])) or k == "game" and was is Dictionary and was.get(k) is String and (was.game == "" or FileAccess.file_exists("res://data/missions/%s.json" % was.game)):
 				start[k] = was[k]
 		Keys.take(c.get_value("play", "keys", {}))
+		var of: Variant = c.get_value("play", "won", {})
+		won = of if of is Dictionary else {}
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
@@ -64,6 +67,15 @@ static func load_all() -> void:
 static func set_to(k: String, v: Variant) -> void:
 	_take(k, v)
 	_keep(k, v)
+
+
+## A mission was won: only the hardest is remembered.
+static func win(mission: String, level: String) -> void:
+	var all: Array = START_ONE_OF.level
+	if all.find(level) > all.find(won.get(mission, "")):
+		won = won.duplicate()
+		won[mission] = level
+		_keep("won", won)
 
 
 ## After a change in keys.gd.
