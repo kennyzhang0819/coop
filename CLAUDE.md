@@ -23,7 +23,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - `view/` only reads the sim. Everything a player or an AI does goes through `World.command(owner, {...})`, which returns why it cannot be, or "". What happened in a tick is in `world.events`. `view/clock.gd` runs the ticks, one of them beside the drawing; never call `world.step()` from the view.
 - Owners: 0 and 1 are allies (team 0), 2 is the enemy (team 1), 3 is neutral.
 - Units think every fourth tick, not each: in what a unit does by itself use `_each(u, n)`, never `tick % n`, and after changing `u.d` call `_facts(u)` (docs/speed.md).
-- Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). A unit's other form is a kind of its own (`howitzer_set`, with `like`). Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
+- Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). A unit's other form is a kind of its own (`howitzer_set`, with `like`). Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Numbers beside their originals: docs/values.md, after a change to the data run `tools/values.py`; how units behave differently: docs/units.md.
 - `art/` and `art3d/` have a `.gdignore` and are read as bytes.
 - Whom a unit shoots at, and shooting at one's own side: docs/sim.md, `tests/kits/targets.gd`, `tests/targeting_check.gd`. What a unit does by itself asks `may_attack`, what it is told `may_hit`.
 - The HUD is `view/hud/`, docs/hud.md. Every ability, upgrade and power needs a painted icon (a function in `tools/hud/icons_more.py`), every kind a portrait (`tools/hud/faces.gd`, again when its model changes).
