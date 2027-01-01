@@ -285,6 +285,13 @@ for n_, (kind, x, y) in enumerate(camps):
         for i in range(9):
             lies(S + g.choice(["stone_a", "stone_c", "scree_a", "scree_b"]), about(3.6, 4.9, i * 0.698 + g.uniform(-0.2, 0.2)), g.uniform(0.45, 0.8), g.randrange(360), -0.05)
     k["lights"].append([x, y + 0.5, 5.5, 0.6])
+# where the named monsters of The Long Night sleep: a ring of bones, the middle free
+for n_, (x, y) in enumerate([(126, 104), (147, 169), (36, 200), (152, 73), (101, 155), (166, 140), (117, 213)]):
+    g = random.Random(n_ + 70)
+    for p, a, b in strew.about(g, x, y, ("painted/bones/ribs", "painted/bones/bones", "painted/bones/skull", "painted/bones/bones", "painted/nest/nest"), 3.3, 4.1):
+        if C[int(b), int(a)] in (1, 2):
+            sink = {"ribs": -0.16, "skull": -0.08}.get(p.split("/")[-1], 0.0)
+            props.listed.append({"piece": p, "at": [a, b, round((2.0 if C[int(b), int(a)] == 2 else 0.0) + sink, 2)], "size": round(g.uniform(0.75, 0.9), 2), "turn": g.randrange(360), "tip": 0})
 # small flowers and ferns in the wide meadows
 q_ = random.Random(31)
 busy = strew.busy(m, camps) + [(a, b, 4.5) for a, b in props.taken] + [(q[0], q[1], q[2] + 1) for q in k["floors"]]

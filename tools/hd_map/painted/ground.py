@@ -490,6 +490,8 @@ def tile(row, column):
         mine = [q for q in c.tufts if x0 <= q[0] < x0 + SIDE and y0 <= q[1] < y0 + SIDE]
         np.array(mine, "<f4").reshape(-1, 9).tofile(os.path.join(OUT, f"tufts_{row}{column}.bin"))
         img = img * f["light"]
+        if "after" in f:  # what shines by itself
+            img = f["after"](img)
     return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
 

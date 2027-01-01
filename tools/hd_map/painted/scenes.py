@@ -266,3 +266,31 @@ class Places:
             self.scene(r.choice(names), cx, cy, {"north": 0, "west": 25, "east": -25}[side], 2.0 if self.C[y, x] == 2 else 0.0, (w, h), r.random() < 0.5)
             made += 1
         return made
+
+
+def fits(props, placed, names, box, foot, folder, full=(), last=(), turns=(-6, 0, 5), worth=0.62):
+    """The group out of `names`, and its place in `box`, of which most may stand: [score, name, x, y, turn, size], or None. `placed` is
+    that of the artist's groups, `full` what stands there already ([x, y, r]), `last` the groups nobody wants to see again at once."""
+    x0, y0, x1, y1 = box
+    best = None
+    spots = [(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8) for i in range(1, 8) for j in range(1, 8)]
+    for name in names:
+        for size in (1.0, 0.88):
+            for turn in turns:
+                for x, y in spots:
+                    if props.cell(x, y) or any(math.hypot(x - a, y - b) < c + 1.2 for a, b, c in full):
+                        continue
+                    ok = room = 0.0
+                    for piece, a, b, t, q, up in placed(name, x, y, turn, size):
+                        p = folder + piece
+                        z = SIZES.get(p, [-0.5, -0.5, 0.5, 0.5, 0.5])
+                        area = (z[2] - z[0]) * (z[3] - z[1]) * max(0.5, z[4])
+                        room += area
+                        if up < 1 and not any(math.hypot(a - u, b - v) < w for u, v, w in full) and not props.may(p, a, b, t, q, foot):
+                            ok += area
+                        elif up >= 1:
+                            room -= area
+                    got = ok / room + 0.02 * math.sqrt(ok) - 0.03 * (math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2)) - (0.5 if name in last else 0.0) + (0.02 if size == 1.0 else 0)
+                    if ok / room >= worth and (best is None or got > best[0]):
+                        best = [got, name, x, y, turn, size]
+    return best

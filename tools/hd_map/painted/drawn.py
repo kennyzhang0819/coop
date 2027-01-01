@@ -21,7 +21,7 @@ STRAW = col("#a49660")
 MOSS, BED = col("#50683f"), col("#45473a")
 
 
-EMBLEM = "leaves"  # what the builders of the land cut into their floors: "gear" in the foundry
+EMBLEM = "leaves"  # what the builders of the land cut into their floors: "gear" in the foundry, "sun" on the mesa
 WEEDS = 1.0  # how much grows at edges
 IRON = [col(h) for h in ("#8d8f8c", "#82898a", "#969389", "#7c8988")]
 COPPER = [col(h) for h in ("#8f6c56", "#866552", "#987560")]
@@ -414,6 +414,11 @@ def carving(what, u, v, size):
         k = (a / (2 * math.pi / 6)) % 1 - 0.5
         spoke = np.where((q > 0.24) & (q < 0.58), np.abs(np.abs(k) * 2 * math.pi / 6 * q - 0.06), 9)
         return np.minimum(np.minimum(np.abs(q - 0.24), np.abs(q - 0.58)), np.minimum(np.abs(q - tooth), spoke)) * size
+    if what in ("wheel", "plate") and EMBLEM == "sun":  # a disc with sixteen rays, long and short
+        q, a = np.hypot(u, v) / size, np.arctan2(v, u) / (2 * math.pi / 16)
+        k, far = a % 1 - 0.5, np.where(np.floor(a) % 2 == 0, 0.78, 0.60)
+        ray = np.where((q > 0.40) & (q < far), np.abs(np.abs(k) * 2 * math.pi / 16 * q - 0.070 * (far - q) / (far - 0.40)), 9)
+        return np.minimum(np.minimum(np.abs(q - 0.17), np.abs(q - 0.31)), np.minimum(np.abs(q - 0.87), ray)) * size
     if what in ("wheel", "plate"):
         q, a = np.hypot(u, v) / size, np.arctan2(v, u)
         k = (a / (2 * math.pi / 8)) % 1 - 0.5
