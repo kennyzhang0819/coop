@@ -8,6 +8,7 @@ const Hd := preload("res://view/hd.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
 const Arms := preload("res://view/fx_arms.gd")
+const Trains := preload("res://view/fx_trains.gd")
 const Wrecks := preload("res://view/fx_wrecks.gd")
 const Hearths := preload("res://view/hearths3d.gd")
 
@@ -79,6 +80,7 @@ const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
 var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
+var trains := Trains.new(self)
 var hearths := Hearths.new(self) ## smoke and sparks of houses
 var ribbons: Pool
 var rays: Pool
@@ -1442,6 +1444,8 @@ func _on_die(e: Dictionary) -> void:
 	var way: Vector3 = c[1] if how != "" else Vector3.ZERO
 	var g := land_at(e.pos)
 	var r: float = e.r
+	if d.has("rail") and trains.fell(e):
+		return
 	if e.structure and ENDS.has(e.kind):
 		_house_of_the_dead(g, r, ENDS[e.kind][0], ENDS[e.kind][1], e.kind == "wound")
 		return
@@ -1726,13 +1730,14 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_runs(get_process_delta_time())
 	_show_during(get_process_delta_time())
 	hearths.show_all(world, _passed)
+	trains.show_all(world, _passed)
 	spells.show_all(get_process_delta_time())
 	super()
 
 
 func count() -> Dictionary:
 	var c := super()
-	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size()})
+	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size(), "wrecks": trains.count()})
 	c.merge(spells.count())
 	return c
 

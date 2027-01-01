@@ -13,8 +13,8 @@ const ROWS := {
 }
 const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "Grid"]}
 const MOUSE := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another; five units at once"],
-	["Ctrl + digit", "make a group; Shift adds to it, Alt takes them from others"], ["Digit", "select it; twice: go there"], ["Alt + click", "ping; hold for more words"], ["Wheel, middle button", "zoom, drag the view"],
-	["Escape", "cancel, back"]]
+	["Ctrl + digit", "make a group; Shift adds to it, Alt takes them from others"], ["Digit", "select it; twice: go there"], ["Alt + click", "ping; hold for more words"], ["Wheel, two fingers, pinch", "zoom; the middle button drags the view"],
+	["Escape", "cancel, back; else this menu"]]
 
 var hud: CanvasLayer
 var spots: Array = []
