@@ -1,0 +1,48 @@
+extends SceneTree
+## The screen before a game: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/prepare_shot.gd -- pack=0 map=moor marshal,freight,powers:a.png shepherd,freight,army,unit_wolf:b.png
+## Who, which mission, which tab, and what is pointed at or, with a + before it, clicked.
+
+func _init() -> void:
+	RenderingServer.render_loop_enabled = false
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.cam.set_process(false)
+	board.cam.usual()
+	var play: Node = board.play
+	var menu: Control = play.hud.menu
+	board.look_now()
+	board.units.show_all(board.world, 1.0, board.reveal, 0.05)
+	menu.leave()
+	for a: String in OS.get_cmdline_user_args():
+		if not a.ends_with(".png"):
+			continue
+		play.orders.mouse = Vector2(-9, -9)
+		var q := a.get_slice(":", 0).split(",")
+		menu.Settings.start = {"game": q[1] if q[1] != "sandbox" else "", "me": q[0], "level": "normal", "land": "moor"}
+		menu.start.turn(q[2])
+		menu.start.pinned = ""
+		await _frames(play, 4)
+		for id: String in q.slice(3):
+			var s: Array = menu.spots.filter(func(o: Dictionary) -> bool: return o.id == id.trim_prefix("+"))
+			if s.is_empty():
+				print("no ", id)
+				continue
+			if id.begins_with("+"):
+				s[0].act.call()
+			else:
+				play.orders.mouse = s[0].r.get_center()
+			await _frames(play, 2)
+		RenderingServer.render_loop_enabled = true
+		await _frames(play, 14)
+		await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
+		root.get_texture().get_image().save_png(a.get_slice(":", 1))
+	quit()
+
+
+func _frames(play: Node, n: int) -> void:
+	for i in n:
+		play._process(0.05)
+		await process_frame

@@ -20,6 +20,7 @@ var play: Node
 var gained := {} # what Profile.earned said of the game that is over
 var _paid: RefCounted # and which game that was
 var _since := {}
+var _life := {} # place -> [its life, when it last fell]
 
 
 func _init(p: Node) -> void:
@@ -35,7 +36,7 @@ func waves() -> Array:
 		return {"p": a.p, "to": a.to, "size": clampi(a.strength, 1, 3), "since": _first("wave%s" % (a.id if a.id != 0 else a.p))})
 
 
-## Bosses and places of a mission: [{k: boss, goal or bonus, p, life: -1 for no ring, state: waits, on or done, since}].
+## Bosses and places of a mission: [{k: boss, goal or bonus, p, life: -1 for no ring, state: waits, on or done, since, edge: whether it is told of at the edge of the screen}].
 func places() -> Array:
 	var w: RefCounted = play.world
 	if w.mission == null:
@@ -44,11 +45,21 @@ func places() -> Array:
 	if w.mission.has_method("strongholds"):
 		for s: Dictionary in w.mission.strongholds(w):
 			var state := "done" if not s.alive else ("on" if s.active else "waits")
-			out.append({"k": "boss" if s.kind == "boss" else "goal", "p": s.p, "life": s.life if s.active else -1.0, "state": state, "since": _first("%s%s" % [s.id, state])})
+			out.append({"k": "boss" if s.kind == "boss" else "goal", "p": s.p, "life": s.life if s.active else -1.0, "state": state, "since": _first("%s%s" % [s.id, state]), "edge": s.active})
 	for m: Dictionary in w.mission.marks(w):
 		if PLACES.has(m.what):
-			out.append({"k": PLACES[m.what][0], "p": m.p, "life": m.get("life", -1.0) if PLACES[m.what][2] else -1.0, "state": PLACES[m.what][1], "since": _first(m.what + str(m.p))})
+			out.append({"k": PLACES[m.what][0], "p": m.p, "life": m.get("life", -1.0) if PLACES[m.what][2] else -1.0, "state": PLACES[m.what][1], "since": _first(m.what + str(m.p)), "edge": m.what == "bell" and _falls(m)})
 	return out
+
+
+## Whether its life has fallen in the last five seconds.
+func _falls(m: Dictionary) -> bool:
+	var now: int = play.world.tick
+	var was: Array = _life.get(m.p, [m.life, -999])
+	if m.life < was[0] - 0.0001:
+		was = [m.life, now]
+	_life[m.p] = [m.life, was[1]]
+	return now - was[1] < 100
 
 
 ## The tick at which something was first asked for.
@@ -58,6 +69,7 @@ func _first(key: String) -> int:
 
 func begin() -> void:
 	_since.clear()
+	_life.clear()
 
 
 func show_goals() -> void:

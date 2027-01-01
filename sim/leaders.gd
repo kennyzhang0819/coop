@@ -3,7 +3,7 @@ extends "res://sim/powers.gd"
 ## nodes one learns from mission to mission. A node is an upgrade known from the start (`up("m_kit")`); what it changes in numbers stands in
 ## data/nodes.json, what it changes in the rules is asked for where the rule is. See docs/commanders.md.
 
-const STRIPES := [3.0, 8.0, 16.0] # worth of kills for each, times what the unit itself counts in the army
+const STRIPES := [2.0, 5.0, 10.0] # worth of kills for each, times what the unit itself counts in the army
 const EVERY := 10 # ticks between two looks at who stands near what
 const FOOT: Array[String] = ["archer", "sapper", "marksman"]
 

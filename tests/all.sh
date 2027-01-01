@@ -10,6 +10,7 @@ list() {
 		n=$(basename "$f" _check.gd)
 		case $n in
 			speed) ;;
+			nodes) for p in marshal shepherd gardener; do echo "$n me=$p"; done ;;
 			abilities) for p in humans beasts plants economy powers targets edges every camps leaders; do echo "$n part=$p"; done ;;
 			controls) for p in marshal army beasts plants; do for s in 1280x720 2560x1440; do echo "$n part=$p size=$s"; done; done ;;
 			demo) for p in scenes maps measure tools battle; do echo "$n part=$p"; done ;;

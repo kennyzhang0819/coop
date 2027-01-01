@@ -17,7 +17,7 @@
  "title":"Keeper of the Last Road",
  "who":["Forty years on the border, and he still walks every post himself before he sleeps.","He chooses the ground, plants the Standard, and lets the enemy come to it."],
  "portrait":["A broad man past sixty with a grey moustache, a broken nose and tired, kind eyes; he has seen every kind of night and still makes the tea.","A long, worn coat of brick-red wool with brass buttons, a fur collar, a bandolier of signal horns, one leather glove, and a folded banner over his shoulder."],
- "signature":{"name":"The Standard","icon":"standard","text":"While it stands, new troops land beside it. Within 8 cells allies heal 2% a second, machines too, and attack 15% faster."},
+ "signature":{"name":"The Standard","icon":"standard","text":"While it stands, new troops land beside it. Within 8 cells allies heal 3% a second, machines too, and attack 20% faster."},
  "strong":"Holds any ground he chooses; the best guns at range.",
  "weak":"Slow on the move, and weak where the Standard is not.",
  "shine":["archer","howitzer","ambulance","thunderer"],
@@ -43,7 +43,7 @@
  "signature":{"name":"Pack Alpha","icon":"devour","text":"A hero, there after 45 s. Beasts within 8 cells of him move and attack 15% faster. Every kill of yours makes him grow, up to level 10."},
  "strong":"Fast, cheap, and never out of bodies. Strongest while the Alpha lives.",
  "weak":"Thin skins. Without the Alpha the pack is only many.",
- "shine":["pack_alpha","wolf","snapper","rhino"],
+ "shine":["wolf","snapper","quillback","rhino"],
  "branches":[["alpha","The Alpha","The hero: more leaps, more teeth, and a mate."],["pack","The Pack","Small beasts, and more of them than anybody can count."],["wilds","The Wilds","Nurses, honey, and the great old beasts."]]},
 "gardener":{
  "name":"The Gardener",
