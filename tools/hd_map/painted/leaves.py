@@ -266,6 +266,17 @@ def bush(seed, clumps, color):
     return m
 
 
+# crowns seen from above only, without trunks, for where nobody walks: x, y, z, radius
+WOODS = {"wood_a": (0, [(0, 0, 1.7, 1.75), (2.3, 0.7, 1.1, 1.35), (-1.6, 1.7, 0.9, 1.3)]), "wood_b": (1, [(0.2, 0, 1.4, 1.6), (-2.1, 0.5, 1.0, 1.35), (1.3, -1.9, 0.8, 1.25)])}
+
+
+def wood(seed, clumps, color):
+    m = Mesh(seed)
+    for c in clumps:
+        m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], 1.15, 4)
+    return m
+
+
 def pieces():
     import sculpt
     from sculpt import bpy, kit
@@ -286,6 +297,9 @@ def pieces():
     made.append(bush(32, [(0, 0, 0.30, 0.52), (-0.50, 0.12, 0.20, 0.40)], 1).made("bush_b", bpy))
     made.append(fern(41, 10, 1.15, False).made("fern_a", bpy))
     made.append(fern(42, 8, 0.95, True).made("fern_b", bpy))
+    for i, (name, (color, clumps)) in enumerate(WOODS.items()):
+        made.append(wood(50 + i, clumps, color).made(name, bpy))
+        kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]
     kit.export("leaves", made)
     json.dump(kept, open(os.path.join(OUT, "crowns.json"), "w"))
     print("pieces done")

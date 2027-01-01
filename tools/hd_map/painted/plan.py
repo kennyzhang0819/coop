@@ -63,11 +63,39 @@ for q in [["painted/ruin/shrine",59.9,39.0,0.0,0.95,0,0],["painted/ruin/fallen",
 # at the foot of the cliff, by the last cell one cannot walk on
 for kind,x,y,size in [["caps/cap_b",52.0,50.6,0.85],["leaves/fern_b",52.2,46.2,0.9],["leaves/fern_b",51.9,57.0,0.8],["leaves/fern_b",53.2,66.4,0.9],["leaves/fern_a",53.0,70.6,0.8],["caps/cap_a",53.9,73.8,0.8]]:
     listed.append(["painted/"+kind,x,y,0.0,size,r.randrange(360),0])
+# the forest all round and in the old wood: [kind, x, y, size, turn], on the rock nobody walks on
+w=random.Random(12); H,W=C.shape
+B=np.pad(C,16,mode="edge"); walk=nd.distance_transform_edt(B==0)
+places=[q["box"] for q in m["scenery"] if q["kind"]=="ruin"]  # these get sights of their own
+lakes=np.pad(np.zeros_like(C),16)
+for q in m["scenery"]:
+    if q["kind"]=="water":
+        x0,y0,x1,y1=q["box"]; y1=H+16 if y1>=H else y1; x0=-16 if x0<=0 else x0; x1=W+16 if x1>=W else x1
+        lakes[y0+16:y1+16,x0+16:x1+16]=B[y0+16:y1+16,x0+16:x1+16]==0
+water=nd.distance_transform_edt(lakes==0)
+forest=[]; crowns=json.load(open(R+"art3d/hd/painted/crowns.json"))
+for _ in range(60000):
+    x,y=w.uniform(-11,W+11),w.uniform(-11,H+11); i,j=int(y)+16,int(x)+16
+    d=walk[i,j]
+    if d<2.6 or water[i,j]<3.0 or any(a-1<x<c+1 and b-1<y<e+1 for a,b,c,e in places): continue
+    if (B[max(0,i-6):i,j-2:j+3]>0).any(): continue  # its crown would hide who walks north of it
+    gap=2.7 if d<7 else 3.5
+    if any(abs(x-q[1])<gap and math.hypot(x-q[1],y-q[2])<gap for q in forest): continue
+    deep=y>105 or 80<x<124 and y>118
+    kind=w.choices(["wood_a","wood_b","fir_a","fir_b"],(2,4,2,2) if deep else (4,2,1,2))[0]
+    size,turn=round(w.uniform(.85,1.2)*(0.85 if kind[0]=="f" else 1),2),w.randrange(-35,36)
+    a=math.radians(turn)
+    def room(bx,by,bz,br):  # from the end of a clump to where one walks
+        u,v=x+(bx*math.cos(a)+by*math.sin(a))*size,y+(-bx*math.sin(a)+by*math.cos(a))*size
+        return walk[min(H+31,max(0,int(v)+16)),min(W+31,max(0,int(u)+16))]-br*size
+    if min(room(*q) for q in crowns[kind])<0.75: continue
+    forest.append([kind,round(x,2),round(y,2),size,turn])
 listed=[{"piece":q[0],"at":[q[1],q[2],q[3]],"size":q[4],"turn":q[5]%360,"tip":q[6]} for q in listed]
-plan={"theme":"painted","seed":18,"corner":[40,30,96,86],"land":[-16,-24,192,184],"shade":[0.667,-0.48],"roads":roads,
+plan={"theme":"painted","seed":18,"shade":[0.667,-0.48],"roads":roads,
  "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":"painted/trees/"+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
+ "forest":forest,
  "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"slabs":[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
 o=[]
 for k,v in plan.items():
     o.append(' "%s": %s'%(k,json.dumps(v) if not(isinstance(v,list) and v and isinstance(v[0],(list,dict))) else '[\n  '+',\n  '.join(json.dumps(x) for x in v)+'\n ]'))
-open(R+'data/land/painted/moor.json','w').write('{\n'+',\n'.join(o)+'\n}\n'); print(len(roads))
+open(R+'data/land/painted/moor.json','w').write('{\n'+',\n'.join(o)+'\n}\n'); print(len(roads),len(forest))
