@@ -236,7 +236,7 @@ func _ghost(look: String, u: RefCounted) -> ShaderMaterial:
 		var m: ShaderMaterial = ghosts[look].duplicate()
 		m.set_shader_parameter("skin", Units.Hd._map(u.d.art + "_a"))
 		m.set_shader_parameter("skinned", 1.0)
-		m.set_shader_parameter("owner", Units.OWNERS[mini(u.owner, 3)])
+		m.set_shader_parameter("owner", Units.dye_of(u.d.art, u.d.race, u.owner))
 		if OWN.has(look):
 			m.set_shader_parameter("solid", OWN[look][0])
 			m.set_shader_parameter("own", OWN[look][1])

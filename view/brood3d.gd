@@ -21,7 +21,7 @@ func _make(art: String, owner: int, shade := true) -> Dictionary:
 	if m == null:
 		return {}
 	var n: Node3D = m.duplicate()
-	fx.units._dress(n, owner)
+	fx.units._dress(n, Units.dye_of(art, "beasts", owner))
 	var play: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false)[0]
 	play.deterministic = true
 	if not shade:
