@@ -16,6 +16,7 @@ list() {
 			effects) for p in tables clips; do echo "$n part=$p"; done ;; # shots has its other parts, and more
 			shots) for p in battle kinds data; do echo "$n part=$p"; done ;;
 			view3d) for m in trains nights bell; do echo "$n map=$m"; done ;;
+			targeting) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
 			*) echo "$n" ;;
 		esac
 	done

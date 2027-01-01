@@ -29,7 +29,8 @@ The machine is shared and drifts by a fifth from run to run: compare two version
 - **What a kind says is copied** into the unit by `_facts` (`armed`, `aims`, `lively`). Whoever changes `u.d` himself calls it. Speed and reach (`pace`, `reach`) are renewed in `_wane`, every 32 ticks or while buffs cling.
 - **Finding a target** goes ring by ring of buckets from the inside and stops when nothing further out can be nearer.
 - **Ways are shared** by all who go from the same 8 by 8 cells to the same place (`_routes`, dropped when a building comes or goes). Only the corners are kept, and a group passes them side by side. `EFFORT` limits the search in a tick; the rest wait, a few ticks at most. The search runs from the goal, so that a goal walled in does not cost a search of the whole map.
-- **Sight** is drawn over six ticks, each unit once.
+- **Sight** is drawn over six ticks, each unit once. Who stands below high ground draws rows without it (`_from_below`), kept for each cell and radius.
+- **The class of a target** (docs/sim.md) lies in `_pen` and `_hurts`, renewed with the rest by `_enlist`; who shoots at a dangerous one in reach does not look again.
 
 ## Crowds
 
