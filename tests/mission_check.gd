@@ -89,12 +89,13 @@ func rules() -> void:
 	var wait: Dictionary = w.mission.foe.groups.filter(func(x: Dictionary) -> bool: return x.get("waits", false))[0]
 	ok(said(heard, "wave").any(func(e: Dictionary) -> bool: return "gathers" in e.text), "the raid gathers at a track, and it is said")
 	var there := false
-	for i in 120:
+	var along := false
+	for i in 330:
 		run(w, 1)
 		there = there or wait.ids.any(func(id: int) -> bool: return w.unit(id) != null and w.unit(id).pos.distance_to(wait.at) < 9.0)
+		along = along or there and wait.k == Foe.ESCORT
 	ok(there, "it goes there")
-	run(w, 260)
-	ok(wait.k == Foe.ESCORT or wait.ids.is_empty(), "and goes along with the train that comes by")
+	ok(along, "and goes along with the train that comes by")
 	w = game("hard")
 	var near := INF
 	for i in 20 * 300:
