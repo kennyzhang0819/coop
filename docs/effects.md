@@ -43,6 +43,7 @@ What an ability or a power shows beside the body of who casts is painted, and so
 - **One silhouette each**, that one could draw from memory: a cloud, a tear, a dial, ice, roots, an eye, the sun's face. Petals only for Plants' healing and growing. The wave that runs out has a form by its paint: torn arcs of bone and earth, blades of grass, splinters of the Blight, a lip of bile, a struck double line of the Humans, a stroke of fire.
 - **On the ground** the strength is at the rim, the middle lets the land through.
 - **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
+- **In a crowd**: when more than twenty fight, `fx_hd.plain` falls from 1 to a half at forty: ordinary hits, trails, beams, cuts and shells get smaller, shorter and fewer (`few`), what a spell draws does not. So the spells stand out.
 - **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
 - **The clip** of who casts, and what comes off his body, is the unit artist's (`cast_<ability>` in `view/fx_<faction>.gd`); both are drawn.

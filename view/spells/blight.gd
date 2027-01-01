@@ -26,6 +26,12 @@ static func area_slam(s: S, z: Dictionary, at: Vector3, r: float, gone: float, _
 
 static func done_slam(s: S, u: RefCounted, c: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(c.p)
+	for paw: String in ["pawF.L", "pawF.R"]: # his forefeet come down in this moment
+		var p: Vector3 = s.fx.units.place_of(u.id, paw, s.fx.body_of(u, 0.0) + Vector3(cos(u.face), 0, sin(u.face)) * u.r)
+		p = s.fx.land_at(Vector2(p.x, p.z))
+		s.film(S.DIRT, S.DUST, p, 0.8, 1.25, 0.6, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(p))
+		s.film(S.RING, S.DUST, p + Vector3(0, 0.1, 0), 0.5, 1.5, 0.6, 0.0, Vector3.ZERO, S.FLAT, s.fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(p))
+		s.fx.throw_(s.fx.chips, p, 7, Vector3.UP * 0.9, 4.2, 0.12, s.fx.earth(p) * 0.7)
 	var r: float = s.fx.world.Defs.ABILITIES.slam.r
 	s.film(S.STAR, S.BONE, g + Vector3(0, 0.3, 0), r * 0.7, r * 0.9, 0.18)
 	s.lay(S.CRACKS, S.FIRE, g, r, r, 3.5, 11.0)

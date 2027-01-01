@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}
@@ -24,6 +24,16 @@ static func _make(name: String) -> Mesh:
 			_turn(s, [[0.0, 0.10, 0.1], [0.3, 0.13, 0.4], [0.65, 0.08, 0.7], [1.0, 0.0, 1.0]], 6, func(y: float) -> Vector2: return Vector2(0.55 * y * (y - 0.35), 0.0))
 		"crystal":
 			_turn(s, [[-0.1, 0.10, 0.1], [0.55, 0.19, 0.45], [1.0, 0.0, 1.0]], 6, func(_y: float) -> Vector2: return Vector2.ZERO, true)
+		"ice": # a block about a body, one metre about and high; every edge is cut and catches the light
+			var rings: Array = []
+			for row: Array in [[0.0, 0.94, 0.0], [0.62, 1.04, 0.05], [1.0, 0.56, 0.22]]:
+				rings.append(range(6).map(func(j: int) -> Vector3:
+					var a: float = TAU * (j + 0.22 * sin(j * 2.4)) / 6.0
+					return Vector3(cos(a) * row[1] + row[2], row[0] + 0.10 * sin(j * 1.9) * row[0], sin(a) * row[1])))
+			for i in 2:
+				for j in 6:
+					_facet(s, [rings[i][j], rings[i + 1][j], rings[i + 1][(j + 1) % 6], rings[i][(j + 1) % 6]], 0.16 + 0.16 * (j % 2) + 0.14 * i)
+			_facet(s, [rings[2][0], rings[2][5], rings[2][4], rings[2][3], rings[2][2], rings[2][1]], 0.62)
 		"bud": # closed petals, each with a rib
 			for i in 6:
 				_petal(s, i * TAU / 6.0, 0.36, 1.0, i % 2)
@@ -118,3 +128,19 @@ static func _petal(s: SurfaceTool, turn: float, wide: float, tall: float, back: 
 			_tri(s, [v[0], v[1], v[2]], [rib, rib, blade], -1, side > 0.0)
 			if a[2] > 0.001:
 				_tri(s, [v[0], v[2], v[3]], [rib, blade, blade], -1, side > 0.0)
+
+
+## A flat face with a light border, for what has cut edges.
+static func _facet(s: SurfaceTool, v: Array, light: float) -> void:
+	var mid := Vector3.ZERO
+	for p: Vector3 in v:
+		mid += p / v.size()
+	var step := func(far: float) -> Array: return v.map(func(p: Vector3) -> Vector3: return p + (mid - p).normalized() * minf(far, p.distance_to(mid) * far * 4.0))
+	var rim: Array = step.call(0.035)
+	var inner: Array = step.call(0.115)
+	for i in v.size():
+		var j := (i + 1) % v.size()
+		for q: Array in [[v, rim, 0.0], [rim, inner, 1.0]]: # a dark seam towards the next block, then the light edge
+			_tri(s, [q[0][i], q[0][j], q[1][j]], [q[2], q[2], q[2]])
+			_tri(s, [q[0][i], q[1][j], q[1][i]], [q[2], q[2], q[2]])
+		_tri(s, [inner[i], inner[j], mid], [light, light, light + 0.1])
