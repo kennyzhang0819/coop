@@ -5,9 +5,10 @@ extends "res://view/fx3d.gd"
 const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
 const Hd := preload("res://view/hd.gd")
+const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
 
-const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush", "slash", "claws", "spall", "ichor", "sap"]
+# what a fight asks for; PAINTED says which painted film answers
 const BOOM := 0
 const DIRT := 2
 const PUFF := 3
@@ -37,6 +38,10 @@ const FACE := 0.0
 const ALONG := 1.0
 const FLAT := 2.0
 
+# film of fx_spells.gd for each of the above
+const PAINTED: Array[int] = [Spells.BLAST, Spells.BLAST, Spells.DIRT, Spells.PUFF, Spells.PUFF, Spells.SPURT, Spells.FLAME, Spells.RING, Spells.STAR, Spells.SPLASH, Spells.SPLASH, Spells.CUT, Spells.CLAW, Spells.STAR, Spells.SPLASH, Spells.SPLASH]
+const PAINT: Array[int] = [Spells.FIRE, Spells.SUN, Spells.BLUE, Spells.LEAF, Spells.ROT, Spells.BLOOD, Spells.BONE, Spells.DUST]
+
 const LIGHT := 0
 const HAZE := 1
 const SWOOSH := 2
@@ -62,7 +67,6 @@ const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
 const EARTH := Color(0.53, 0.45, 0.38)
-const FULL: Array[float] = [1.75, 1.6, 1.5, 1.6, 1.15, 1.2, 1.2, 1.15, 1.2, 1.2, 1.25, 1.1, 1.35, 1.3, 1.1, 1.1] # a mark's picture has a margin
 const RESIN_TINT := Color(0.86, 0.60, 0.12)
 const ICHOR_STAIN := Color(1.0, 0.72, 1.6)
 const LAG := 0.35 # of its way the first of two missiles is ahead
@@ -70,12 +74,9 @@ const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
-static var _art := {}
-
-var films: Pool
+var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
 var ribbons: Pool
 var rays: Pool
-var scars: Pool
 var shards: Pool
 var splints: Pool
 var leaves: Pool
@@ -95,24 +96,17 @@ var _todo: Array = [] # [when, what to do]
 
 func _init(g: Ground, u: Units, c: Camera3D) -> void:
 	super(g, u, c)
-	materials.append(scars.mat)
-	films.mat.set_shader_parameter("films", art().films)
-	scars.mat.set_shader_parameter("marks", art().marks)
-	scars.mat.set_shader_parameter("leans", art().marks_n)
+	materials.append_array(spells.in_fog())
 
 
 func _pools() -> Array:
-	if films == null:
+	if spells == null:
+		spells = Spells.new(self)
+	if ribbons == null:
 		var quad := QuadMesh.new()
-		var flat := PlaneMesh.new()
-		flat.size = Vector2.ONE
-		flat.subdivide_width = 7
-		flat.subdivide_depth = 7
-		scars = Pool.new(flat, "fxhd_scar", 256, false, -1)
 		ribbons = Pool.new(quad, "fxhd_trail", 1536, false, 5)
 		ribbons.trails = true
 		rays = Pool.new(quad, "fxhd_trail", 96, true, 6)
-		films = Pool.new(quad, "fxhd_sprite", 768, false, 4)
 		shards = Pool.new(Bodies.get_mesh("shard"), "fx_chip", 256)
 		splints = Pool.new(Bodies.get_mesh("splint"), "fx_chip", 256)
 		leaves = Pool.new(Bodies.get_mesh("leaf"), "fx_chip", 256)
@@ -121,49 +115,35 @@ func _pools() -> Array:
 	var old := super()
 	if shells.mat.shader.resource_path.ends_with("fx_shell.gdshader"):
 		shells.mat.shader = load("res://view/shaders3d/fxhd_shell.gdshader")
-	return old + [scars, ribbons, rays, films, shards, splints, leaves] + bodies.values()
-
-
-static func _picture(name: String) -> Image:
-	var i := _plain(name)
-	_pack(i)
-	return i
-
-
-static func _plain(name: String) -> Image:
-	var i := Image.new()
-	i.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://art3d/fx/%s.webp" % name))
-	i.generate_mipmaps()
-	return i
-
-
-static func _pack(i: Image) -> void:
-	if RenderingServer.has_os_feature("s3tc") and not "pack=0" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
-		i.compress(Image.COMPRESS_S3TC)
-
-
-## The pictures of all effects, read once: a new board of effects is made with every scene and style.
-static func art() -> Dictionary:
-	if _art.is_empty():
-		var names: Array = FILMS + ["marks", "marks_n"]
-		var all: Array[Image] = []
-		all.resize(names.size())
-		var id := WorkerThreadPool.add_group_task(func(n: int) -> void: all[n] = _plain(names[n]), names.size(), -1, true, "pictures of effects")
-		WorkerThreadPool.wait_for_group_task_completion(id)
-		for i in all:
-			_pack(i)
-		_art["marks_n"] = ImageTexture.create_from_image(all.pop_back())
-		_art["marks"] = ImageTexture.create_from_image(all.pop_back())
-		var t := Texture2DArray.new()
-		t.create_from_images(all)
-		_art["films"] = t
-	return _art
+	return old + [ribbons, rays, shards, splints, leaves] + bodies.values() + spells.pools()
 
 
 # --- the small things ---
 
 func film(sheet: int, at: Vector3, s0: float, s1: float, life: float, tint: Color, burns := P_FIRE, wait := 0.0, way := Vector3.ZERO, stands := FACE, angle := 0.0, drag := 2.0, fall := 0.0) -> void:
-	films.put(Transform3D(way, Vector3(s0, s1, fall), Vector3(angle, drag, stands), at), Color(now + wait, life, sheet + 16 * burns, luck()), tint)
+	var paint: int = _liquid(tint) if burns == LIQUID else PAINT[burns]
+	var c := Color(1, 1, 1, minf(1.0, tint.a * 1.3 + 0.15))
+	if sheet in [DIRT, RING, PUFF, PUFF + 1]:
+		paint = Spells.DUST
+		if burns != DUST: # smoke, by how light it is
+			paint = Spells.SMOKE if tint.v < 0.62 else Spells.STEAM
+		else:
+			c = Color(spells.tinted(tint), c.a)
+		angle = angle if stands == FLAT else 0.25 * sin(angle) # the light comes from above
+	elif sheet == BOOM or sheet == BOOM + 1:
+		angle *= 0.3
+	spells.film(PAINTED[sheet], paint, at, s0, s1, life, wait, way, stands, angle, drag, fall, Spells.SMOKE, c)
+
+
+## The paint of something thick, by its colour.
+static func _liquid(c: Color) -> int:
+	if c.b > c.g * 1.25 and c.b > c.r:
+		return Spells.ROT
+	if c.r > c.g * 2.0:
+		return Spells.BLOOD
+	if c.b > c.r:
+		return Spells.DEW
+	return Spells.BILE if c.g > c.r else Spells.SUN
 
 
 ## A piece of a ribbon from a to b, passed at `ta` and `tb`.
@@ -175,9 +155,25 @@ func ray(a: Vector3, b: Vector3, wide: float, tint: Color, heat: float, seed_ :=
 	rays.put(Transform3D(b - a, Vector3(wide, 0, a.distance_to(b)), Vector3(RAY, heat, 0), a), Color(now - 0.1, now - 0.1, 1.0, seed_), tint)
 
 
-func scar(which: int, g: Vector3, r: float, life: float, turn := 0.0, tint := Color.WHITE, long := 1.0, wet := 0.0, wait := 0.0) -> void:
-	r *= FULL[which]
-	scars.put(Transform3D(Vector3(r, turn, long), Vector3.ZERO, Vector3.ZERO, g), Color(now + wait, life, which, wet), tint)
+## What a fight leaves on the land. `long` is how much longer than wide.
+func scar(which: int, g: Vector3, r: float, life: float, turn := 0.0, tint := Color.WHITE, long := 1.0, _wet := 0.0, wait := 0.0) -> void:
+	r *= sqrt(long)
+	var soil := Color(clampf(tint.r, 0.6, 1.4), clampf(tint.g, 0.6, 1.4), clampf(tint.b, 0.6, 1.4), minf(tint.a, 1.0))
+	match which:
+		BLOOD, BLOOD + 1, GOO, WET:
+			spells.stain(Spells.ROT if tint.b > 1.3 else (Spells.BLOOD if which != GOO else _liquid(tint)), g, r * 1.15, life, turn, wait)
+		CRATER:
+			spells.lay(Spells.HOLE, Spells.EARTH, g, r, r, life, 9.0, wait, turn, soil)
+		CRACKED, SLAB, FURROW:
+			spells.lay(Spells.CRACKS, Spells.EARTH, g, r, r, life, 9.0, wait, turn, soil * Color(0.8, 0.8, 0.8))
+		GOUGES:
+			spells.lay(Spells.CLAWS, Spells.EARTH, g, r, r, life, 3.0, wait, turn - PI / 2.0, soil)
+		LITTER:
+			spells.petals(g + Vector3(0, 0.3, 0), Color(0.40, 0.60, 0.22), int(5 * r), 1.4, 0.13, wait)
+		POCKS:
+			pass
+		_:
+			spells.lay(Spells.BURNT, Spells.EARTH, g, r, r, life * 0.7, 9.0, wait, turn, Color(0.58, 0.54, 0.60, 0.66 * minf(tint.a, 1.0)))
 
 
 func bit(pool: Pool, at: Vector3, way: Vector3, size: float, floor_y: float, life: float, tint: Color, long := 1.0, hot := 0.0, wait := 0.0, fall := 14.0) -> void:
@@ -334,22 +330,22 @@ func _shared() -> float:
 
 
 func light(at: Vector3, tint: Color, power: float, reach: float, life: float, wait := 0.0) -> void:
-	super(at, tint, power / sqrt(maxf(1.0, _glare * 0.6)), reach, life, wait)
+	super(at, tint, 0.5 * power / sqrt(maxf(1.0, _glare * 0.6)), reach, life, wait) # the paint is bright by itself
 
 
 func fireball(at: Vector3, r: float, wait := 0.0, way := Vector3.ZERO) -> void:
 	var g := land_at(Vector2(at.x, at.z))
 	var low := at.y - g.y < r * 1.1
 	var n := sqrt(r)
-	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.5, r * 1.7, 0.13 + 0.03 * r, Color(1.0, 0.72, 0.38, 0.75 * _shared()), 0, 1, 0, 0, wait)
-	film(BOOM + _rng.randi() % 2, at + Vector3(0, r * 0.12, 0), r * 0.85, r * 1.2, 0.46 + r * 0.13, Color(SOOT, 0.8), P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, _rng.randf_range(-0.6, 0.6))
-	if r > 0.9:
-		film(BOOM + _rng.randi() % 2, at + spread(r * 0.5, r * 0.2), r * 0.45, r * 0.75, 0.42 + r * 0.1, Color(SOOT, 0.75), P_FIRE, wait + 0.05, Vector3(0, 0.8, 0) + way, FACE, luck() * TAU)
-		film(PUFF + _rng.randi() % 2, at + Vector3(0, r * 0.4, 0), r * 0.5, r * 1.0, 0.6 + r * 0.1, Color(SMOKY, 0.3), P_FIRE, wait + 0.22, Vector3(0.35, 1.0 + 0.25 * r, 0), FACE, luck() * TAU, 0.9)
-	sparks(at, Vector3.UP * 0.4 + way * 0.5, int(6 + 5 * n), 4.0 + 2.5 * n, Color(1.0, 0.74, 0.36), wait)
-	light(at, Color(1.0, 0.62, 0.30), 3.0 + r * 2.2, r * 3.4, 0.24 + r * 0.10, wait)
+	if r > 0.5:
+		film(SPALL, at, r * 0.9, r * 1.15, 0.16, Color.WHITE, P_FIRE, wait, way * 0.5, FACE, luck() * TAU)
+	film(BOOM, at + Vector3(0, r * 0.15, 0), r * 0.9, r * 1.25, 0.46 + r * 0.14, Color.WHITE, P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, luck() * 2.0)
+	if r > 1.3:
+		film(BOOM, at + spread(r * 0.5, r * 0.2), r * 0.45, r * 0.75, 0.42 + r * 0.1, Color.WHITE, P_FIRE, wait + 0.08, Vector3(0, 0.8, 0) + way, FACE, luck() * 2.0)
+	sparks(at, Vector3.UP * 0.4 + way * 0.5, int(3 + 3 * n), 4.0 + 2.5 * n, Color(1.0, 0.74, 0.36), wait)
+	light(at, Color(1.0, 0.62, 0.30), 1.6 + r * 1.2, r * 3.0, 0.20 + r * 0.08, wait)
 	if low:
-		scar(SCORCHED + _rng.randi() % 2, g, r * 0.95, 9.0 + r * 2.0, luck() * TAU, Color.WHITE, 1.0, 0.0, wait + 0.02)
+		scar(SCORCHED, g, r * 0.85, 8.0 + r * 2.0, luck() * TAU, Color.WHITE, 1.0, 0.0, wait + 0.02)
 		throw_(chips, at, int(3 + 4 * n), way * 0.4 + Vector3.UP * 0.4, 3.4 + n, 0.07 * n, Color(0.30, 0.25, 0.21), 0.5, wait)
 
 
@@ -367,11 +363,10 @@ func gore(at: Vector3, r: float, tint: Color, wait := 0.0, pool := false) -> voi
 
 ## Light bursts, for plants and spirits.
 func glimmer(at: Vector3, r: float, burns: int, tint: Color, wait := 0.0) -> void:
-	puff(Looks.GLOW, at, Vector3.ZERO, r * 1.1, r * 1.4, 0.16, Color(tint, 0.65), 0, 1, 0, 0, wait)
-	film(WISP, at, r * 0.8, r * 1.5, 0.55 + 0.12 * r, tint, burns, wait, Vector3(0, 0.4, 0), FACE, luck() * TAU)
-	if r > 0.8:
-		film(WISP, at, r * 0.5, r * 1.1, 0.7 + 0.12 * r, tint, burns, wait + 0.06, Vector3(0, 0.8, 0), FACE, luck() * TAU)
-	sparks(at, Vector3.UP * 0.3, int(5 + 4 * r), 3.4 + r, tint.lerp(Color.WHITE, 0.25), wait)
+	film(WISP, at, r * 0.8, r * 1.25, 0.30 + 0.08 * r, tint, burns, wait, Vector3(0, 0.4, 0), FACE, luck() * TAU)
+	if r > 0.5:
+		spells.petals(at, tint.lerp(Color.WHITE, 0.25), int(2 + 3 * r), 1.8 + r, 0.12, wait)
+	sparks(at, Vector3.UP * 0.3, int(3 + 2 * r), 3.4 + r, tint.lerp(Color.WHITE, 0.25), wait)
 	light(at, tint, 2.0 + r * 1.4, r * 3.0, 0.3, wait)
 
 
@@ -431,11 +426,6 @@ func _wear() -> void:
 	for role: String in ["earth", "loose", "crust", "dark", "rock", "floor", "paving", "junk"]:
 		var m: Array = means.get(_worn.theme.ground[role], [0.09, 0.06, 0.045])
 		_grounds.append(Vector3(m[0] * tint.r, m[1] * tint.g, m[2] * tint.b) * float(_worn.look.get("calm", 0.8)))
-	for k: String in ["sun", "sky"]: # and the light it hangs in
-		var v: Variant = _worn.look.get(k)
-		if v != null:
-			var c := Color(v) if v is String else (v as Color)
-			films.mat.set_shader_parameter(k, c.lerp(Color(1.0, 0.97, 0.92), 0.55) if k == "sun" else c.lerp(Color(0.52, 0.51, 0.52), 0.6)) # the ground's own colour leads
 
 
 ## True if dust still hangs here from another blow, or enough of it elsewhere: then a new one gets sparks and stones only.
@@ -458,6 +448,12 @@ func _dust(g: Vector3, n: int, size: float, wait := 0.0, tint := Color(0.55, 0.4
 func thump(g: Vector3, r: float, wait := 0.0, strong := 1.0) -> void:
 	film(RING, g + Vector3(0, 0.12, 0), r * 0.7, r * 1.35, 0.42 + 0.08 * r, earth(g, 0.5 * strong), DUST, wait, Vector3.ZERO, FLAT, luck() * TAU)
 	throw_(chips, g + Vector3(0, 0.1, 0), int(3 + 2 * r), Vector3.UP * 0.5, 2.2 + 0.5 * r, 0.05 + 0.015 * r, Color(0.42, 0.36, 0.30), 0.0, wait)
+
+
+func take(w: RefCounted) -> void:
+	world = w
+	spells.hear(w)
+	super(w)
 
 
 # --- letting go ---
@@ -719,19 +715,88 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 	call("hit_" + o.style.hit, o, at, way, t)
 
 
-## For what came and went within a tick.
 ## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
 func _on_cast(e: Dictionary) -> void:
 	units.casts[e.u] = e.a
 	var u: RefCounted = world.unit(e.u)
+	var drawn := false
+	if u != null and (sees(e.pos) or sees(e.to)):
+		drawn = spells.say("cast_" + e.a, [spells, u, e])
 	for look: GDScript in [Humans]:
 		if u != null and look.has_method("cast_" + e.a):
 			if sees(e.pos) or sees(e.to):
 				look.call("cast_" + e.a, self, u, e)
 			return
-	super(e)
+	if drawn or u == null or spells.has("done_" + e.a) or spells.has("held_" + e.a):
+		return
+	if (world.Defs.ABILITIES[e.a].has("to") or world.Defs.ABILITIES[e.a].has("grow")) and (sees(e.pos) or sees(e.to)):
+		spells.say("change_" + race_of(u), [spells, u, e])
+	elif not world.Defs.ABILITIES[e.a].has("to"):
+		super(e)
 
 
+func _on_morph(e: Dictionary) -> void:
+	var u: RefCounted = world.unit(e.u)
+	if u != null and sees(e.pos) and not spells.say("changed_" + race_of(u), [spells, u]):
+		super(e)
+
+
+func _on_power(e: Dictionary) -> void:
+	if (sees(e.pos) or e.k == "p_dewfall") and not spells.say("cast_" + e.k, [spells, null, e]):
+		super(e)
+
+
+func _on_strike(e: Dictionary) -> void:
+	if sees(e.pos) and not spells.say("strike_" + e.tone, [spells, e]):
+		super(e)
+
+
+func _on_spray(_e: Dictionary) -> void: # held_caustic draws the stream
+	pass
+
+
+func _on_tongue(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_mend(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+## What belongs to a spell is drawn by it.
+func _on_boom(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_blink(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_ring(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_beam(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_nuke(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+func _on_fungus(e: Dictionary) -> void:
+	if not spells.mine(e):
+		super(e)
+
+
+## For what came and went within a tick.
 func _on_land(e: Dictionary) -> void:
 	for o: Dictionary in _shots:
 		if o.s.p == e.pos:
@@ -847,6 +912,9 @@ func _on_fire(e: Dictionary) -> void:
 		return
 	var t: RefCounted = world.unit(e.t)
 	var look := Looks.read(e.w.fx)
+	if t != null and u.channel.get("a", "") == "barrage":
+		spells.say("shot_barrage", [spells, u, t])
+		return
 	if look.how in ["p", "s"]:
 		return # its shot does the rest
 	var b := body_of(t) if t != null else land_at(e.to, 0.6)
@@ -1125,6 +1193,30 @@ func _show_runs(delta: float) -> void:
 			_runs[u.id] = [p, now, w[2] + p.distance_to(w[0])]
 		else:
 			_runs[u.id] = [p, now, 0.0]
+
+
+## Something comes down out of the sky: its shade grows, a streak, the blow.
+func _on_pod(e: Dictionary) -> void:
+	var u: RefCounted = world.unit(e.u)
+	if u == null or not sees(e.pos):
+		return
+	var g := land_at(e.pos)
+	var race := race_of(u)
+	landing[u.id] = now + POD
+	var size: float = 0.75 + u.r * 0.75
+	if (race != "humans" or not brood.pod(u.owner, g + Vector3(-7, 26, -5), g, POD)) and _falls.size() < FALLS:
+		_falls.append({"born": now, "from": g + Vector3(-7, 26, -5), "to": g + Vector3(0, size * 0.5, 0), "size": size, "race": race, "life": POD})
+	spells.lay(Spells.BURNT, Spells.EARTH, g, size * 0.3, size * 1.2, POD, 9.0, 0.0, 0.0, Color(0.25, 0.25, 0.35, 0.6))
+	film(SPALL, g + Vector3(0, 0.4, 0), size * 0.8, size * 1.1, 0.16, Color.WHITE, P_GOLD if race == "humans" else P_BONE, POD)
+	film(RING, g + Vector3(0, 0.08, 0), size * 0.9, size * 1.7, 0.55, earth(g, 0.9), DUST, POD, Vector3.ZERO, FLAT)
+	film(DIRT, g, size * 0.6, size * 0.9, 0.5, earth(g, 0.9), DUST, POD)
+	spells.lay(Spells.CRACKS, Spells.EARTH, g, size * 1.2, size * 1.25, 3.5, 9.0, POD, luck() * TAU, Color(0.8, 0.8, 0.8))
+	_debris(g + Vector3(0, 0.6, 0), g.y, some(6), 4.2, _shell_tint(race), 0.24, 0.35, POD, 1.6)
+	jolt(g, 0.16, POD)
+
+
+func _fall_tail(a: Vector3, b: Vector3, f: Dictionary) -> void:
+	spells.stroke_now(Spells.OF_RACE[f.race], a, b, 0.02, f.size * 0.42, 1, 0.6)
 
 
 # --- deaths ---
@@ -1412,10 +1504,12 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_swings()
 	_show_risen()
 	_show_runs(get_process_delta_time())
+	spells.show_all(get_process_delta_time())
 	super()
 
 
 func count() -> Dictionary:
 	var c := super()
 	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size()})
+	c.merge(spells.count())
 	return c

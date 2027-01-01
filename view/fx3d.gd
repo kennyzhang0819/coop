@@ -1139,7 +1139,7 @@ func _show_falls() -> void:
 		var up: Vector3 = (f.from - f.to).normalized()
 		var side := up.cross(Vector3.FORWARD).normalized()
 		solids.put(Transform3D(Basis(side, up, side.cross(up)).scaled(Vector3.ONE * f.size), at), Color(0, 0, 0.5, 0), _shell_tint(f.race))
-		streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, at + up * 7.0, at, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
+		_fall_tail(at + up * 6.0, at, f)
 	_falls = keep
 	for id: int in landing.keys():
 		var u: Variant = units.by_id.get(id)
@@ -1149,6 +1149,10 @@ func _show_falls() -> void:
 				u.n.visible = true
 		else:
 			u.n.visible = false
+
+
+func _fall_tail(a: Vector3, b: Vector3, f: Dictionary) -> void:
+	streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, a, b, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
 
 
 func _shake(delta: float) -> void:

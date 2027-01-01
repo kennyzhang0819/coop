@@ -1,4 +1,4 @@
-"""The mean colour of each painted ground, for the dust that flies from it: python3 tools/fx_hd/ground.py
+"""The mean colour of each painted ground, for the dust that flies from it: python3 tools/fx_painted/ground.py
 Reads art3d/hd/**/ground_*.webp, writes art3d/fx/ground.json (linear light). Run it after a change to a ground."""
 import glob, json, os
 import numpy as np
