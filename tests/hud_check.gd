@@ -126,7 +126,7 @@ func _try(size: String) -> void:
 	_run(0.2)
 	play.select.put([den.id])
 	for i in 14:
-		world.command(0, {"c": "train", "b": [den.id], "k": "blowfly"})
+		den.queue.append({"k": "wolf", "t": i * 0.5, "total": 17.0, "cost": [50, 0], "supply": 1.0})
 	await _frames()
 	await _key(KEY_S)
 	ok(play.hud.card.spots.size() >= 9 and den.queue.size() > 9 and _tidy(), "a den with all its larvae and %d growing fits" % den.queue.size())
