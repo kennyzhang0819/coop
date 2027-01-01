@@ -73,27 +73,6 @@
    }
   }
  },
- "drill_nest": {
-  "faction": "beasts",
-  "height": 2.12,
-  "wide": 2.02,
-  "tris": 2322,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.05
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "first_light": {
   "faction": "plants",
   "height": 3.46,
@@ -353,40 +332,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "whip_worm": {
-  "faction": "beasts",
-  "height": 2.59,
-  "wide": 2.0,
-  "tris": 3230,
-  "clips": {
-   "set": {
-    "seconds": 1.2,
-    "loop": false
-   },
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.27
-   },
-   "s_idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.27
-   },
-   "death": {
-    "seconds": 1.5,
     "loop": false
    }
   }
