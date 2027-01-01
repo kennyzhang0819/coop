@@ -36,6 +36,16 @@ Input never waits for it. It can be switched off in the settings.
 
 Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
+## Marks on the ground
+
+`view/marks3d.gd`. Quiet on purpose: they say who and where, and never outshine the fight. Green ours, sand the ally's, red the foe's.
+
+- **Selected**: a thin ring on the ground under the bodies, a little over half clear, softer on its far side. Where rings meet only the outline of them all is drawn: `select_in.gdshader` marks the inside in the stencil buffer, `select.gdshader` draws where it has not. The kind that is commanded is a little clearer.
+- **Under the pointer**: the same ring, fainter. **Just pointed at**: bright, and gone in 0.4 s, as the answer to an order is.
+- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
+
+[Before and now](images/hud/rings.jpg)
+
 ## The pointer
 
 Painted too: a golden arrow, green over what is ours, teal over the ally's, red over a foe; a red ring of blades when an attack is aimed, closed (`aim_hit`) when a click would hit somebody; a green ring for what is peaceful; a violet star for an ability or a power; a grey ring with a stroke through it where it cannot be. `view/pointer.gd` says which, `tools/hud/pointers.py` paints them.
