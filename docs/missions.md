@@ -20,27 +20,29 @@ Numbers: `data/missions/freight.json`, times in seconds.
 
 ### How hard it is, by a script
 
-`tools/play_mission.gd` builds without a pause and sends its whole army to the train nearest to getting away. It steps out of no circle, casts nothing, uses no powers, never rebuilds a house and leaves the dens alone: better than a person with the economy, worse in a fight. Three games each, one against each mix (seeds 2, 3, 5), so this is a rough picture.
+`tools/play_mission.gd` builds without a pause and sends its whole army to the train nearest to getting away. It steps out of no circle, casts nothing, uses no powers, buys fallen workers again but no fallen houses, and leaves the dens alone: better than a person with the economy, worse in a fight. Three games each, one against each mix (seeds 2, 3, 5), so this is a rough picture.
 
 | Won | Marshal | Shepherd | Gardener |
 | --- | --- | --- | --- |
-| Normal | 3 of 3 | 3 of 3 | 3 of 3, one train missed |
-| Hard | 1 of 3 | 3 of 3 | 2 of 3 |
 | Easy | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
-| Cruel | 0 of 3 | 0 of 3 | 0 of 3 |
+| Normal | 3 of 3, none | 3 of 3, none | 3 of 3, none |
+| Hard | 1 of 3 | 2 of 3 | 3 of 3 |
+| Cruel | 0 of 3 | 1 of 3 | 0 of 3 |
 
-- **Needed**: a player who never goes for a train has lost at 9:45 on Normal. Who does nothing at all: after 11:45, 7:39, 5:52 and 4:35 from Easy to Cruel. A won game takes 15 to 18 minutes.
-- **Quiet**: at most 48 s in which nobody is hit, on Normal and Hard, with the camps. Who leaves the camps alone waits 80 to 135 s for the first fight, and up to 57 s later on.
-- **Overrun**: on Normal the base loses 1 to 5 houses and never the hall. On Hard the hall fell in one game of nine.
+Measured after the houses of learning became one and the towers went (both make it easier), with a stronger Blight to match. Easy was measured with slightly weaker late waves.
+
+- **Needed**: an army that stays at home has lost by the third train on Normal. Who does nothing at all: after 10:30, 8:44, 7:01 and 5:44 from Easy to Cruel. A won game takes 15 to 18 minutes.
+- **Quiet**: at most 57 s in which nobody is hit, with the camps.
+- **The base** has no towers: on Normal it loses 4 to 16 houses while the army is away, never the hall. On Hard all three lost games were lost by the hall, not by the trains. Somebody has to come home in time.
 - **The escort is a fight of its own**: nearly always all of it falls before the engine does.
-- **Mixes**: the Bile and the Giants are harder than the Flood.
+- **Mixes**: the Bile is the hardest.
 - A tick takes 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
 
 ## The enemy
 
 `foe.gd`, for every mission. It gets nothing beyond its budget.
 
-- **Budget** in ore: `grow` of `data/missions/armies.json`, 60 + 70 a minute + 16 a minute squared, times the difficulty's `budget` (`DIFF` in `sim/defs.gd`).
+- **Budget** in ore: `grow` of `data/missions/armies.json`, 60 + 70 a minute + 20 a minute squared, times the difficulty's `budget` (`DIFF` in `sim/defs.gd`).
 - **Mix**: one of three for the whole game, drawn by the seed: the Flood, the Bile, the Giants. Each kind has a weight and a minute from which it comes; the difficulty's `tier` moves that minute.
 - **Waves** walk at the pace of the slowest until they meet somebody, then go for the nearest house.
 - **Guards** keep a place. If one is hit or sees somebody, all come, up to 17 cells from it; when nobody is left there they go home and mend slowly.
