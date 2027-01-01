@@ -253,9 +253,10 @@ func tall(u: RefCounted) -> float:
 	return float(f.height) * _larger(u) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
 
 
-## The Daybreak is a Cruiser, only larger; who has a body of his own was built at his size.
+## Who has a body of his own was built at his size, or his facts say how much larger he is (`larger`, the Daybreak).
 static func _larger(u: RefCounted) -> float:
-	return u.d.scale if u.air and u.d.art != u.kind and u.d.pre == "" else 1.0
+	var own: float = facts_of(u.d.art).get("larger", 1.0)
+	return own if own != 1.0 else u.d.scale if u.air and u.d.art != u.kind and u.d.pre == "" else 1.0
 
 
 ## A place over its head.

@@ -157,44 +157,6 @@ def smelter():
     m.build()
 
 
-def drill_yard():
-    m = Model("drill_yard", "humans")
-    m.bone("house", (0, 0, 0))
-    m.bone("dummy", (-0.42, 0.45, 0.6), "house")
-    m.bone("cloth", (0.8, 1.02, 3.0), "house")
-    z = base(m, 3, "stone", 0.16, 0.5)
-    # A round yard of planks in a ring of stone: ships come down on it. The mark is the team's.
-    m.add(lathe([(z - 0.02, 1.2), (z + 0.1, 1.2), (z + 0.1, 0)], 18, "wood", axis="z", smooth=20), lathe([(z, 1.32), (z + 0.24, 1.3), (z + 0.24, 1.14), (z, 1.14)], 18, "stone", axis="z", smooth=20, hoop=True).bevel(0.02, 45), bone="house")
-    for i in range(7):
-        y = -0.9 + 0.3 * i
-        w = math.sqrt(1.12 ** 2 - y * y)
-        m.add(oblong(0, y, 2 * w, 0.27, z + 0.08, z + 0.13, "leather" if i % 2 else "wood", 0).set(lift=-0.06 + 0.04 * (i % 3)), bone="house")
-    m.add(hoop((0, -0.1, z + 0.15), 0.78, 0.035, "gold", 0.07, 18), bone="house")
-    for q in (1, -1):
-        m.add(slab([(0, -0.52), (0.5 * q, -0.06), (0.5 * q, 0.22), (0, -0.2)], 0.035, bevel=0, plane="xy").move(0, -0.02, z + 0.15).team(), slab([(0, -0.08), (0.36 * q, 0.24), (0.36 * q, 0.44), (0, 0.14)], 0.035, bevel=0, plane="xy").move(0, -0.02, z + 0.15).team(), bone="house")
-    for i in range(14):
-        a = 360 / 14 * i - 90
-        if abs((a + 270) % 360 - 180) < 20:
-            continue
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        hi = 0.62 if s > 0.2 else 0.0
-        m.add(hull([(sx * 0.12, sy * 0.19, h) for sx in (1, -1) for sy in (1, -1) for h in (z, z + 0.46 + hi)], "stone", 0.03).rot("z", a).move(1.28 * c, 1.28 * s, 0).set(lift=0.04 * (i % 3) - 0.02), bone="house")
-        if i % 2:
-            m.add(lathe([(0, 0.07), (0.06, 0.08), (0.14, 0)], 7, axis="z").move(1.28 * c, 1.28 * s, z + 0.48 + hi).glow(HOT, AMBER, (1.28 * c, 1.28 * s, z + 0.6 + hi), 0.14), bone="house")
-        else:
-            m.add(lathe([(0, 0.15), (0.05, 0.16), (0.16, 0.08), (0.18, 0)], 7, "mech_pale", axis="z").move(1.28 * c, 1.28 * s, z + 0.44 + hi), bone="house")
-    # A knight of straw, and a banner higher than anything about.
-    x, y = -0.62, 0.72
-    m.add(rod((x, y, z), (x, y, 1.0), 0.1, None, "wood", 7), rod((x - 0.62, y, 1.25), (x + 0.62, y, 1.25), 0.075, None, "leather", 7), hull([(x + sx * a, y + sy * b, h) for sx in (1, -1) for sy in (1, -1) for h, a, b in ((0.86, 0.17, 0.13), (1.3, 0.3, 0.19), (1.46, 0.16, 0.13))], "mech", 0.035), bone="dummy")
-    m.add(lathe([(1.4, 0.19), (1.46, 0.22), (1.72, 0.21), (1.9, 0.12), (1.98, 0)], 8, "mech_pale", axis="z", turn=0.5).bevel(0.015, 45).move(x, y, 0), block((x, y - 0.21, 1.62), (0.3, 0.05, 0.045), "ink", 0), lathe([(1.95, 0.03), (2.02, 0.05), (2.1, 0)], 6, "gold", axis="z").move(x, y, 0),
-          hull([(x + 0.34, y - 0.14, 1.5), (x + 0.82, y - 0.14, 1.5), (x + 0.34, y - 0.14, 1.16), (x + 0.82, y - 0.14, 1.16), (x + 0.58, y - 0.14, 0.78), (x + 0.58, y - 0.24, 1.3), (x + 0.58, y - 0.1, 1.2)], "gold", 0.02), hull([(x + 0.4, y - 0.18, 1.45), (x + 0.76, y - 0.18, 1.45), (x + 0.4, y - 0.18, 1.18), (x + 0.76, y - 0.18, 1.18), (x + 0.58, y - 0.18, 0.88), (x + 0.58, y - 0.29, 1.3), (x + 0.58, y - 0.1, 1.2)], bevel=0.012).team(), bone="dummy")
-    m.add(rod((0.8, 1.1, z), (0.8, 1.1, 3.25), 0.07, 0.045, "mech_pale", 7), lathe([(0, 0.05), (0.06, 0.1), (0.14, 0.09), (0.3, 0)], 7, "gold", axis="z").move(0.8, 1.1, 3.22), rod((0.32, 1.04, 3.02), (1.28, 1.04, 3.02), 0.045, None, "gold", 6), bone="house")
-    m.add(slab([(0.38, 3.0), (1.22, 3.0), (1.22, 1.75), (0.8, 2.0), (0.38, 1.75)], 0.04, bevel=0.01).move(0, 1.0, 0).team(), slab([(0.46, 2.42), (0.8, 2.66), (1.14, 2.42), (1.14, 2.26), (0.8, 2.5), (0.46, 2.26)], 0.06, "gold", 0.008).move(0, 1.0, 0), bone="cloth")
-    m.clip("idle", 3.0, lambda t: {"cloth": (5 * wave(t, 2), 0, 2 * wave(t)), "dummy": (0, 0, 5 * wave(t))}, True)
-    ruin(m, "house", ("dummy",), 1.0, 3)
-    m.build()
-
-
 def vault():
     m = Model("vault", "humans")
     m.bone("house", (0, 0, 0))

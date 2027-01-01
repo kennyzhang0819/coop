@@ -8,9 +8,9 @@
 
 One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
-**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser.
+**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak.
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College. Simple, to be made: Cellar, Smelter, Sky Yard, Vault.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard. Simple, to be made: Cellar, Smelter, Vault.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
@@ -213,6 +213,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Hacker](images/units/hacker.jpg)
 ![Autogun](images/units/autogun.jpg)
 ![Cruiser](images/units/cruiser.jpg)
+![Daybreak](images/units/daybreak.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -231,7 +232,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
 | Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
 | Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
-| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak is the same ship, 1.35 times as large, and fires the mortars in the keep (`pipe`) |
+| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak (`daybreak.py`) is the same ship in ivory and pale gold with white oars and a sun behind the king's head, 1.35 times as large (`larger` in her facts), and fires the mortars in the keep (`pipe`) |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
@@ -258,6 +259,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 ![Citadel](images/units/citadel.jpg)
 ![Safehouse](images/units/safehouse.jpg)
 ![War College](images/units/counting_house.jpg)
+![Sky Yard](images/units/drill_yard.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
@@ -269,6 +271,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
+| Sky Yard | a tower that grew wings, before a round yard with a hatch | the wings; one feather, which is a board | `idle`: it ruffles its feathers. `work`: the hatch opens and the wings beat until the new ship hangs over the light. `death`: two beats, then a wing breaks off |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear
