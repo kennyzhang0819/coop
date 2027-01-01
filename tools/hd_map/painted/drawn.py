@@ -9,7 +9,6 @@ from scipy import ndimage as nd
 from scipy.spatial import Voronoi
 
 SUN = np.array([-0.81, 0.58])  # towards it, on the ground
-GAP = 0.05  # half of what is between two stones
 
 
 def col(h):
@@ -18,7 +17,7 @@ def col(h):
 
 STONE = [col(h) for h in ("#7f8a86", "#8b9089", "#74827f", "#8f8c7d", "#7a8878")]
 PALE, DARK = col("#a19d8a"), col("#66756f")
-MOSS, BED = col("#4a6340"), col("#2f3f38")
+MOSS, BED = col("#50683f"), col("#45473a")
 
 
 def step(a, b, x):
@@ -89,15 +88,17 @@ def stones(of):
         while q < size:
             left = size - q
             border = n_ring % 4 == 1
-            wide = 0.50 if border else r.uniform(0.85, 1.10)
-            n = max(6, round(2 * math.pi * (q + wide / 2) / (0.75 if border else r.uniform(1.1, 1.4))))
+            wide = 0.42 if border else (1.55, 0.80, 1.15, 0.60)[n_ring % 5 % 4] * r.uniform(0.92, 1.08)
+            n = max(6, round(2 * math.pi * (q + wide / 2) / (0.62 if border else min(1.9, wide * r.uniform(1.15, 1.6)))))
             n += n % 2 if border else 0
             turn = r.uniform(0, 6.28)
-            cuts = turn + (np.arange(n + 1) + np.append(r.uniform(-0.16, 0.16, n), 0) * (not border)) / n * 2 * math.pi
+            cuts = turn + (np.arange(n + 1) + np.append(r.uniform(-0.34, 0.34, n), 0) * (not border)) / n * 2 * math.pi
             cuts[n] = cuts[0] + 2 * math.pi
             for i in range(n):
                 a = (cuts[i] + cuts[i + 1]) / 2
                 u, v = x + math.cos(a) * (q + wide / 2), y + math.sin(a) * (q + wide / 2)
+                if in_floor([], u, v, 0.35):
+                    continue
                 lost = soft(u, v, 3.6, 91)[0] * 0.8 + r.random() * 0.2
                 if lost < gone * (0.45 + 0.75 * step(0.35, 1.0, q / size)):
                     continue
@@ -108,7 +109,7 @@ def stones(of):
         for i in range(n):  # the kerb
             a = (i + 0.5) / n * 2 * math.pi
             u, v = x + math.cos(a) * size, y + math.sin(a) * size
-            if off_road(np.array([u]), np.array([v]), roads)[0] > -0.2 and soft(u, v, 3.0, 92)[0] > gone * 0.95:
+            if not in_floor([], u, v, 0.35) and off_road(np.array([u]), np.array([v]), roads)[0] > -0.2 and soft(u, v, 3.0, 92)[0] > gone * 0.95:
                 put(sector(x, y, size + 0.05, size + 0.48, a - math.pi / n, a + math.pi / n), PALE)
     for x0, y0, x1, y1, every, bulge in P.get("steps", []):  # broad steps down to the right, bowed
         x, mid = x0, (y0 + y1) / 2
@@ -116,7 +117,7 @@ def stones(of):
             bow = lambda y: x + bulge * (1 - ((y - mid) / (y1 - y0) * 2) ** 2)
             y = y0 + r.uniform(0, 0.4)
             while y < y1 - 0.4:
-                l = min(r.uniform(1.0, 1.7), y1 - y)
+                l = min(r.choice((0.7, 1.1, 1.6, 2.5)) * r.uniform(0.9, 1.1), y1 - y)
                 if soft(x, y, 3.0, 93)[0] > 0.20:
                     put(np.array([(bow(y) - every, y), (bow(y), y), (bow(y + l), y + l), (bow(y + l) - every, y + l)]), PALE * 0.97, "step")
                 y += l
@@ -145,15 +146,7 @@ def stones(of):
             continue
         u, v = t * long / 2, np.array([-t[1], t[0]]) * r.uniform(0.18, 0.24)
         put(np.array([q - u - v, q + u - v, q + u + v, q - u + v]), PALE * 0.95)
-    y, x = np.mgrid[-4:170:0.84, -4:180:0.98]  # flags of the roads, no two alike
-    x = x + (np.arange(x.shape[0]) % 2)[:, None] * 0.49
-    x, y = (x + r.uniform(-0.27, 0.27, x.shape)).ravel(), (y + r.uniform(-0.24, 0.24, y.shape)).ravel()
-    good = paved(P, x, y)
-    near = np.flatnonzero(good > 0.02)
-    x, y, good = x[near], y[near], good[near]
-    d = off_road(x, y, roads)
-    near = d < 1.6
-    x, y, good, d = x[near], y[near], good[near], d[near]
+    x, y, good, d = darts(r, P, roads)  # flags of the roads, great ones beside small
     if len(x) > 4:
         vor = Voronoi(np.stack([x, y], 1))
         lost = soft(x, y, 2.9, 95) * 0.78 + r.random(len(x)) * 0.22
@@ -162,12 +155,115 @@ def stones(of):
             if -1 in c or not c or in_floor(floors, x[i], y[i], 0.75) or any(a - 1 < x[i] < e and b < y[i] < g for a, b, e, g, *_ in P.get("steps", [])):
                 continue
             p = vor.vertices[c]
-            if np.ptp(p, 0).max() < 2.2:
+            if np.ptp(p, 0).max() < 3.0:
                 put(p, some(), "carved" if r.random() < 0.02 else "")
+    n = 2600  # sunk in the grass beside what was built, one here, three there
+    x, y = r.uniform(0, 176, n * 8), r.uniform(0, 160, n * 8)
+    d = off_road(x, y, roads)
+    for a, b, q, _ in floors:
+        d = np.minimum(d, np.hypot(x - a, y - b) - q)
+    good, lump = paved(P, x, y), soft(x, y, 3.0, 97)
+    laid = []
+    for i in np.flatnonzero((good > 0.05) & (d > 0.9) & (d < 7.0) & (lump > 0.62) & (r.random(n * 8) < 0.55)):
+        q = float(r.choice((0.26, 0.38, 0.58), p=(0.5, 0.35, 0.15)))
+        if in_floor([], x[i], y[i], 0.9) or any((x[i] - a) ** 2 + (y[i] - b) ** 2 < (q + e + 0.25) ** 2 for a, b, e in laid):
+            continue
+        laid.append((x[i], y[i], q))
+        m = int(r.integers(5, 7))
+        a = r.uniform(0, 6.28) + (np.arange(m) + r.uniform(-0.2, 0.2, m)) / m * 2 * math.pi
+        put(np.stack([x[i] + np.cos(a) * q, y[i] + np.sin(a) * q * 0.9], 1), some() * 0.94, "sunk")
+    for x, y, half, turn, gone in P.get("squares", []):
+        square(put, r, x, y, half, math.radians(turn), gone)
+    for x, y, turn, size in P.get("plates", []):  # lying apart, with a carving
+        a = math.radians(turn)
+        c, e = np.array([math.cos(a), math.sin(a)]) * size, np.array([-math.sin(a), math.cos(a)]) * size * 0.72
+        q = np.array([x, y])
+        put(np.array([q - c - e, q + c - e, q + c + e, q - c + e]), PALE * 0.97, "plate")
     return out
 
 
+def darts(r, P, roads):
+    """Middles of stones on the roads: thrown until none fits, each with the room it wants."""
+    n = 60000
+    x, y = r.uniform(-4, 180, n), r.uniform(-4, 166, n)
+    good = paved(P, x, y)
+    on = np.flatnonzero(good > 0.02)
+    extra = 9 * len(on)  # more where it counts
+    x, y = np.append(x[on], np.repeat(x[on], 9) + r.uniform(-1.5, 1.5, extra)), np.append(y[on], np.repeat(y[on], 9) + r.uniform(-1.5, 1.5, extra))
+    d = off_road(x, y, roads)
+    on = d < 1.6
+    x, y, d = x[on], y[on], d[on]
+    want = np.sort(r.choice((0.66, 0.44, 0.27), len(x), p=(0.05, 0.35, 0.60)))[::-1]  # great ones first
+    grid, keep = {}, []
+    for i in range(len(x)):
+        a, b, free = int(x[i]), int(y[i]), True
+        for u in range(a - 2, a + 3):
+            for v in range(b - 2, b + 3):
+                for j in grid.get((u, v), ()):
+                    if (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2 < (want[i] + want[j]) ** 2:
+                        free = False
+                        break
+                if not free:
+                    break
+            if not free:
+                break
+        if free:
+            grid.setdefault((a, b), []).append(i)
+            keep.append(i)
+    x, y, d = x[keep], y[keep], d[keep]
+    return x, y, paved(P, x, y), d
+
+
+def square(put, r, x, y, half, turn, gone):
+    """An open square: a border of long stones, a band in two colours, slabs of all sizes, and the wheel in the middle."""
+    t, s = np.array([math.cos(turn), math.sin(turn)]), np.array([-math.sin(turn), math.cos(turn)])
+
+    def rect(a0, b0, a1, b1, tone, what="", hold=0.0):
+        u, v = x + t[0] * (a0 + a1) / 2 + s[0] * (b0 + b1) / 2, y + t[1] * (a0 + a1) / 2 + s[1] * (b0 + b1) / 2
+        out_ = max(abs(a0 + a1), abs(b0 + b1)) / 2 / half
+        if soft(u, v, 2.8, 96)[0] * 0.8 + r.random() * 0.2 < gone * step(0.45, 1.0, out_) - hold:
+            return
+        put(np.array([(x + t[0] * a + s[0] * b, y + t[1] * a + s[1] * b) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]), tone, what)
+    for k in range(4):  # both borders, side by side round the square
+        q = -half
+        while q < half - 0.46:
+            l = min(r.uniform(1.1, 1.9), half - 0.45 - q)
+            l = l if half - 0.45 - q - l > 0.4 else half - 0.45 - q
+            box = [(q, -half, q + l, -half + 0.45), (half - 0.45, q, half, q + l), (-q - l, half - 0.45, -q, half), (-half, -q - l, -half + 0.45, -q)][k]
+            rect(*box, PALE * 0.98)
+            q += l
+        m, e = half - 0.45, 0.50
+        n = max(3, round((2 * m - e) / 0.62))
+        for i in range(n):
+            a, b = -m + (2 * m - e) * i / n, -m + (2 * m - e) * (i + 1) / n
+            box = [(a, -m, b, -m + e), (m - e, a, m, b), (-b, m - e, -a, m), (-m, -b, -m + e, -a)][k]
+            rect(*box, DARK * 0.92 if i % 2 else PALE * 1.04, "" if i % 2 else "carved")
+    m, b = half - 0.95, -(half - 0.95)
+    rows = []
+    while b < m - 0.01:
+        h = float(r.choice((0.62, 1.0, 1.45)))
+        h = m - b if m - b - h < 0.45 else h
+        rows.append((b, h))
+        b += h
+    for b, h in rows:
+        a = -m
+        while a < m - 0.01:
+            l = h * r.uniform(0.9, 1.9)
+            l = m - a if m - a - l < 0.5 else l
+            rect(a, b, a + l, b + h, STONE[r.integers(0, len(STONE))], "", 0.1)
+            a += l
+    n = 14
+    for i in range(n):
+        put(sector(x, y, 1.5, 2.05, turn + i / n * 2 * math.pi, turn + (i + 1) / n * 2 * math.pi), DARK if i % 2 else PALE, "over")
+    put(np.array([(x + math.cos(a) * 1.5, y + math.sin(a) * 1.5) for a in np.arange(16) * math.pi / 8]), PALE, "wheel")
+
+
 def in_floor(floors, x, y, more):
+    import ground as G
+    for a, b, half, turn, _ in G.PLAN.get("squares", []):
+        t = math.radians(turn)
+        if max(abs((x - a) * math.cos(t) + (y - b) * math.sin(t)), abs(-(x - a) * math.sin(t) + (y - b) * math.cos(t))) < half + more:
+            return True
     return any(math.hypot(x - a, y - b) < q + more for a, b, q, _ in floors)
 
 
@@ -191,7 +287,7 @@ def planes(p):
 
 def carving(what, u, v, size):
     """Lines cut into a stone, as a distance: a wheel of leaves, of those who built the old road, and a leaf between two dots."""
-    if what == "wheel":
+    if what in ("wheel", "plate"):
         q, a = np.hypot(u, v) / size, np.arctan2(v, u)
         k = (a / (2 * math.pi / 8)) % 1 - 0.5
         leaf = np.abs(np.abs(k) * 2 * math.pi / 8 * q - 0.16 * np.sin(np.clip((q - 0.26) / 0.48, 0, 1) * math.pi))
@@ -218,7 +314,7 @@ def lay(c, img, hard):
         x = x + 0.016 * np.sin(y * 8 + k[0]) + 0.009 * np.sin(y * 21 + k[1])
         y = y + 0.016 * np.sin(x * 8 + k[2]) + 0.009 * np.sin(x * 21 + k[3])
         n, h = planes(p)
-        if what not in ("step", "wheel") and r.random() < 0.30:  # a corner is off
+        if what not in ("step", "wheel", "plate", "over") and r.random() < 0.30:  # a corner is off
             i = r.integers(0, len(p))
             mid = p.mean(0)
             o = (p[i] - mid) / np.hypot(*(p[i] - mid))
@@ -226,12 +322,12 @@ def lay(c, img, hard):
         e = x[..., None] * n[:, 0] + y[..., None] * n[:, 1] - h
         top = e.max(-1, keepdims=True)
         w = np.exp((e - top) * 22)
-        d = top[..., 0] + np.log(w.sum(-1)) / 22 + GAP
+        d = top[..., 0] + np.log(w.sum(-1)) / 22 + r.choice((0.012, 0.028, 0.036, 0.048))
         w /= w.sum(-1, keepdims=True)
         made.append((x, y, d, (w @ n) @ SUN, r))
-        under = step(0.13, 0.03, d) * 0.90  # the gap: dark, with moss in it
+        under = step(0.15, 0.0, d) * 0.80  # the gap: brown, with moss in it
         sub = img[ys, xs]
-        sub += (mix(np.broadcast_to(BED, sub.shape), MOSS * 0.72, step(0.5, 0.8, np.sin(x * 3.1 + k[0]) * np.sin(y * 2.7 + k[1]) * 0.5 + 0.5)) - sub) * under[..., None]
+        sub += (mix(np.broadcast_to(BED, sub.shape), MOSS * 0.80, step(0.35, 0.7, np.sin(x * 3.1 + k[0]) * np.sin(y * 2.7 + k[1]) * 0.5 + 0.5)) - sub) * under[..., None]
     for ((p, tone, what, seed), ys, xs), (x, y, d, sun, r) in zip(here, made):
         k = r.random(6) * 6.28
         mid = p.mean(0)
@@ -247,11 +343,11 @@ def lay(c, img, hard):
         luck = r.random()
         if what == "step":  # its riser on the side away from the sun
             t = mix(t, tone * np.array([0.50, 0.58, 0.68]), step(-0.24, -0.20, d) * step(0.55, 0.75, -sun))
-        if what in ("carved", "wheel"):
+        if what in ("carved", "wheel", "plate"):
             a = math.atan2(*(np.roll(p, -1, 0) - p)[np.argmax(np.hypot(*(np.roll(p, -1, 0) - p).T))][::-1]) if what == "carved" else 0.0
             U, V = u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)
-            cut, by = carving(what, U, V, 1.5), 0.030
-            lit = carving(what, U + by * (SUN[0] * math.cos(a) + SUN[1] * math.sin(a)), V + by * (-SUN[0] * math.sin(a) + SUN[1] * math.cos(a)), 1.5)
+            cut, by = carving(what, U, V, 1.5 if what == "wheel" else np.ptp(p, 0).min() * 0.42), 0.030
+            lit = carving(what, U + by * (SUN[0] * math.cos(a) + SUN[1] * math.sin(a)), V + by * (-SUN[0] * math.sin(a) + SUN[1] * math.cos(a)), 1.5 if what == "wheel" else np.ptp(p, 0).min() * 0.42)
             t = mix(t, np.minimum(1, t * 1.25), step(0.035, 0.015, lit) * 0.8)
             t = mix(t, tone * np.array([0.52, 0.60, 0.64]), step(0.038, 0.016, cut) * 0.85)
         elif luck < 0.20:  # a crack, light along one side
@@ -261,86 +357,118 @@ def lay(c, img, hard):
             runs = step(-0.25, -0.05, U + 0.2 * math.sin(k[4]))
             t = mix(t, np.minimum(1, t * 1.20), step(0.022, 0.008, np.abs(line - 0.030)) * runs)
             t = mix(t, tone * np.array([0.45, 0.53, 0.56]), step(0.024, 0.008, np.abs(line)) * runs * 0.9)
-        elif luck < 0.34:  # moss over one side
+        elif luck < 0.34 or what == "sunk" and luck < 0.75:  # moss over one side
             a = r.uniform(0, 6.28)
             t = mix(t, MOSS * 1.05, step(0.05, 0.16, u * math.cos(a) + v * math.sin(a) + 0.05 * np.sin(u * 17 + k[3]) * np.cos(v * 15) - 0.10) * 0.8)
         sub = img[ys, xs]
+        if what in ("over", "wheel"):  # lies over others: its gap once more
+            sub += (BED * 0.9 - sub) * (step(0.06, 0.02, d) * 0.85)[..., None]
         sub += (t - sub) * on[..., None]
         hard[ys, xs] = np.maximum(hard[ys, xs], on)
 
 
+FORMS = ((9, 2.9, 1.0, 0.0, 0.085), (5, 1.5, 1.15, 0.35, 0.095), (7, 1.9, 0.75, -0.30, 0.125), (4, 1.0, 1.2, -0.45, 0.075), (11, 3.3, 0.70, 0.1, 0.080), (6, 2.3, 0.95, 0.5, 0.115))
+SIZES = (0.24, 0.36, 0.54, 0.80)
+
+
 @functools.lru_cache(None)
 def sheaves(ppm):
-    """Tufts of grass seen from above and the south, in three sizes and sixteen hands: [how much, how light, its shade]."""
-    out = []
-    for size in (0.34, 0.46, 0.62):
-        for hand in range(16):
-            r = np.random.default_rng(hand + int(size * 1000))
-            n = int(size * ppm * 1.25) + 2
-            y, x = np.mgrid[-n:n + 1, -n:n + 1] / ppm / size
-            a_, t_ = np.zeros_like(x), np.zeros_like(x)
-            many = int(r.integers(6, 10))
-            for i in r.permutation(many):
-                a = -math.pi / 2 + (i - (many - 1) / 2) * 2.7 / many + r.normal(0, 0.12)
-                l, bend = r.uniform(0.65, 1.0) * (1 - 0.25 * abs(i / (many - 1) - 0.5)), (i / (many - 1) - 0.5) * 0.7
-                u, v = x * math.cos(a) + (y - 0.35) * math.sin(a), -x * math.sin(a) + (y - 0.35) * math.cos(a)
-                q = np.clip(u / l, 0, 1)
-                v = v - bend * q * q * 0.55
-                wide = 0.105 * np.sin(np.clip(q * 0.80 + 0.20, 0, 1) * math.pi) ** 0.8 * (1.15 - 0.5 * q)
-                on = step(wide + 0.022, wide - 0.022, np.abs(v)) * (u > 0) * (u < l)
-                lit = np.clip(0.10 + 0.75 * q + 0.30 * step(0.01, -0.03, v) - 0.12 + r.normal(0, 0.06), 0, 1)
-                t_ = t_ * (1 - on) + lit * on
-                a_ = np.maximum(a_, on)
-            s = step(0.85, 0.15, np.hypot((x - 0.18) * 0.95, (y - 0.22) * 1.5)) * 0.50
-            out.append((a_, t_, s))
+    """Tufts of grass: six forms (blades, spread, length, lean, width) in four sizes, three hands: [how much, how light, its shade]."""
+    out = {}
+    for z, size in enumerate(SIZES):
+        for m, (many, spread, long, lean, fat) in enumerate(FORMS):
+            for hand in range(3):
+                r = np.random.default_rng(hand + 10 * m + 100 * z)
+                n = int(size * ppm * 1.45) + 2
+                y, x = np.mgrid[-n:n + 1, -n:n + 1] / ppm / size
+                a_, t_ = np.zeros_like(x), np.zeros_like(x)
+                for i in r.permutation(many):
+                    e = i / (many - 1) - 0.5
+                    a = -math.pi / 2 + lean + e * spread + r.normal(0, 0.10)
+                    l, bend = r.uniform(0.60, 1.0) * long * (1 - 0.35 * abs(e)), e * 0.8 + lean * 0.8
+                    u, v = (x - e * 0.25) * math.cos(a) + (y - 0.35) * math.sin(a), -(x - e * 0.25) * math.sin(a) + (y - 0.35) * math.cos(a)
+                    q = np.clip(u / l, 0, 1)
+                    v = v - bend * q * q * 0.5
+                    wide = fat * np.sin(np.clip(q * 0.80 + 0.20, 0, 1) * math.pi) ** 0.8 * (1.15 - 0.5 * q)
+                    on = step(wide + 0.022, wide - 0.022, np.abs(v)) * (u > 0) * (u < l)
+                    lit = np.clip(0.75 * q + 0.28 * step(0.01, -0.03, v) + r.normal(0, 0.05), 0, 1)
+                    t_ = t_ * (1 - on) + lit * on
+                    a_ = np.maximum(a_, on)
+                out[z, m, hand] = (a_ * step(0.0, 0.16, t_), t_, step(0.9, 0.1, np.hypot((x - 0.14) * 0.95, (y - 0.24) * 1.6)) * 0.5)
     return out
 
 
+def cushions(c, img, hard, f):
+    """The meadow as a mass: soft swells in the sun and out of it, darker beneath where it meets stone."""
+    meadow = (1 - hard) * (1 - f["on_way"]) * (1 - f["trod"]) * (f["near"] > 0.9)
+    swell = c.noise(1.9, 71, 2) * 0.65 + c.noise(0.85, 72, 1) * 0.35
+    k = max(1, int(0.16 * c.ppm))
+    lean = nd.shift(swell, (k * SUN[1], k * SUN[0]), order=1, mode="nearest") - nd.shift(swell, (-k * SUN[1], -k * SUN[0]), order=1, mode="nearest")
+    lean = nd.gaussian_filter(lean, 0.05 * c.ppm)
+    much = 0.35 + 0.65 * step(0.40, 0.62, c.noise(6.5, 73, 1))  # whole stretches stay calm
+    img *= 1 + (meadow * much * (0.13 * step(0.05, 0.085, -lean) - 0.14 * step(0.05, 0.09, lean)))[..., None]
+
+
 def grow(c, img, hard, f):
-    """Tufts hang over every edge of stone and road; in the open they stand in groups, with calm grass between."""
+    """Blades where grass ends, thick in corners and gone elsewhere; in the open hardly any, in a few groups."""
     kit = sheaves(c.ppm)
-    around = nd.zoom(nd.gaussian_filter(hard[::4, ::4], 0.42 * c.ppm / 4), 4, order=1)[:c.h, :c.w]
-    around = np.pad(around, ((0, c.h - around.shape[0]), (0, c.w - around.shape[1])), mode="edge")
-    groups = c.noise(3.2, 61, 2)
+    cushions(c, img, hard, f)
+
+    def wide(a, q):
+        a = nd.zoom(nd.gaussian_filter(a[::4, ::4], q * c.ppm / 4), 4, order=1)[:c.h, :c.w]
+        return np.pad(a, ((0, c.h - a.shape[0]), (0, c.w - a.shape[1])), mode="edge")
+    around, thick, groups = wide(hard, 0.34), c.noise(2.3, 61, 2), c.noise(5.5, 62, 2)
+    grass = (1 - hard) * (1 - f["on_way"])
+    beside = wide(grass, 0.30)
+    img *= 1 - (0.30 * np.array([1.0, 0.86, 0.74])) * (step(0.10, 0.55, around) * grass * (1 - f["trod"]))[..., None]  # deep grass by the stones
     todo = []
     for bx, by in c.patches(1.0):
         r = np.random.default_rng((bx + 1000, by + 1000, 9))
-        for x, y, a, b, e, g in r.random((150, 6)).tolist():
-            todo.append(((by + y) * 4, (bx + x) * 4, a, b, e, g))
+        for q in r.random((170, 7)).tolist():
+            todo.append(((by + q[1]) * 4, (bx + q[0]) * 4, *q[2:]))
     built = hard.copy()
     petals = [col("#cfcbb8"), col("#a9a3cf"), col("#cdb878")]
     import ground as G
-    for y, x, luck, which, size, own in sorted(todo):
+    n_edge = n_open = 0
+    for y, x, luck, form, size, own, hand in sorted(todo):
         i, j = int((y - c.y0) * c.ppm), int((x - c.x0) * c.ppm)
-        if not (0 <= i < c.h and 0 <= j < c.w):
+        if not (0 <= i < c.h and 0 <= j < c.w) or f["near"][i, j] < 0.9 or f["rock"][i, j] > 0.3 or f["trod"][i, j] > 0.4:
             continue
-        w, s = f["way"][i, j], around[i, j]
-        if f["near"][i, j] < 0.9 or f["rock"][i, j] > 0.3 or built[i, j] > 0.5 and s > 0.72:
-            continue
-        edge = s > 0.06 or abs(w) < 0.55
-        if f["on_way"][i, j] > 0.5 or built[i, j] > 0.5:
-            p = 0.55 * step(0.75, 0.35, s) * (s > 0.06) + 0.45 * step(-0.55, -0.05, w) * (built[i, j] < 0.5)
+        w, s, k, g = f["way"][i, j], around[i, j], thick[i, j], beside[i, j]
+        stony = built[i, j] > 0.5
+        mass = False
+        edge = (s > 0.10 or abs(w) < 0.35) and g > 0.14
+        if edge:
+            p = (0.10 + 0.90 * step(0.46, 0.66, k)) * (0.55 if stony else 1.0)
+        elif s > 0.05 or stony or f["on_way"][i, j] > 0.5:
+            p = 0.0
         else:
-            p = 0.95 if edge else 0.10 + 0.80 * step(0.44, 0.60, groups[i, j])
-        if f["trod"][i, j] > 0.4:
-            p *= 0.08
-        if luck > p:
+            p = 0.30 * step(0.64, 0.78, groups[i, j]) * step(0.5, 0.7, k)
+            if luck > p and luck < p + 0.85 * step(0.38, 0.52, k):
+                mass = True  # of the meadow itself: hardly seen one by one
+        if luck > p and not mass:
             continue
-        here = f["grass"][i, j] * (0.93 + 0.14 * own)
-        n = min(2, int(size * (3 if edge else 2.5)))
-        on, lit, under = kit[n * 16 + int(which * 16)]
-        k = on.shape[0] // 2
-        y0, y1, x0, x1 = max(0, i - k), min(c.h, i + k + 1), max(0, j - k), min(c.w, j + k + 1)
-        cut = (slice(y0 - i + k, y1 - i + k), slice(x0 - j + k, x1 - j + k))
-        sub, much = img[y0:y1, x0:x1], 1.0 if edge else 0.72
-        sub *= 1 - (under[cut] * (0.75 if edge else 0.45))[..., None] * np.array([0.72, 0.58, 0.48])
-        t = mix(np.broadcast_to(here * (1 - 0.34 * much) * np.array([0.88, 0.98, 1.08]), sub.shape), np.minimum(1, here * (1 + 0.40 * much) * np.array([1.05, 1.02, 0.86])), lit[cut])
+        n_edge, n_open = n_edge + edge, n_open + (not edge and not mass)
+        z = (0 if size < 0.42 else 1 if size < 0.78 else 2 if size < 0.95 or k < 0.66 else 3) if edge else (0 if size < 0.5 else 1 if size < 0.9 else 2)
+        on, lit, under = kit[z, int(form * 6), int(hand * 3)]
+        if own > 0.5:
+            on, lit, under = on[:, ::-1], lit[:, ::-1], under
+        here = f["grass"][i, j] * (0.92 + 0.14 * own)
+        much = (0.55, 0.75, 0.95, 1.0)[z] * (1.0 if edge else 0.75)
+        if mass:
+            much = 0.60
+        m = on.shape[0] // 2
+        y0, y1, x0, x1 = max(0, i - m), min(c.h, i + m + 1), max(0, j - m), min(c.w, j + m + 1)
+        cut = (slice(y0 - i + m, y1 - i + m), slice(x0 - j + m, x1 - j + m))
+        sub = img[y0:y1, x0:x1]
+        sub *= 1 - (under[cut] * (0.30 if mass else 0.8 * much))[..., None] * np.array([0.72, 0.58, 0.48])
+        t = mix(np.broadcast_to(here * (1 - 0.36 * much) * np.array([0.88, 0.98, 1.08]), sub.shape), np.minimum(1, here * (1 + 0.34 * much) * np.array([1.05, 1.02, 0.86])), lit[cut])
         sub += (t - sub) * on[cut][..., None]
-        if edge and own < 0.030 and groups[i, j] > 0.45 or own < 0.012 and groups[i, j] > 0.60:
-            r = np.random.default_rng((i % 48 + 7, int(x * 50) + 9000, int(y * 50) + 9000))
-            for _ in range(r.integers(4, 9)):
-                c.r = r
-                G.flower(c, img, x + r.normal(0, 0.45), y + r.normal(0, 0.30), r.uniform(0.07, 0.115), petals[int((x + y) // 9) % 3])
+        if edge and own < 0.05 and k > 0.60:
+            r = c.r = np.random.default_rng((int(x * 50) + 9000, int(y * 50) + 9000))
+            for _ in range(r.integers(5, 11)):
+                G.flower(c, img, x + r.normal(0, 0.45), y + r.normal(0, 0.30), r.uniform(0.07, 0.12), petals[int((x + y) // 9) % 3])
+    print("tufts at edges", n_edge, "in the open", n_open, flush=True)
 
 
 def lights(c, P, n2):

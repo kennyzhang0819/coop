@@ -132,14 +132,15 @@ Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three mi
 
 ## Drawn ground
 
-A trial on the moor, for the owner to look at: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before on the left. Four of the sixteen pictures are made so (rows 0 and 1, columns 0 and 1, cells -8 to 88 by -16 to 80); a border shows where the others begin.
+A trial on the moor, for the owner to look at: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before, the first round and now from left to right; [the rim](images/painted/drawn_rim.jpg) by the crossroads. Four of the sixteen pictures are made so (rows 0 and 1, columns 0 and 1, cells -8 to 88 by -16 to 80); a border shows where the others begin.
 
 `drawn.py` draws things one by one into the pictures of the ground, after the brush and before the light, so they cost no draw and no memory of their own.
 
 - **Stones** have a dark gap with moss, a light rim to the sun, a tone of their own; some have a crack, a lost corner, moss, or a carving of the old road's builders: our own, a wheel of eight leaves and a leaf.
-- **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `steps` go down a ramp, `paving` says where roads are still whole. Stones are missing in places, never evenly.
-- **Grass** hangs in tufts over every edge; in the open it stands in groups, calm between.
-- **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it.
+- **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
+- **Grass** is a mass, darker where it meets stone; single blades, six forms in four sizes, only at edges and thick in corners. No patches with a hard border: they look like camouflage.
+- **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
+- **The rim** tells something: here the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`, `lamps` in the plan).
 
 ## The foundry
 

@@ -247,7 +247,7 @@ SAND, SANDLIT, SANDEDGE = col("#877c64"), col("#988b6e"), col("#655d4c")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
 WATER = [col(h) for h in ("#86b8a4", "#4c9096", "#3c7486", "#2c5870", "#68a3a6")]  # shoal, near, far, deep, where the wind runs
 ROCK, MOSS = col("#68716f"), col("#62773f")
-COOL, WARM = np.array([0.47, 0.64, 0.68]), np.array([1.27, 1.15, 0.86])  # the light of the day, and of the places that matter
+COOL, FAR, WARM = np.array([0.47, 0.64, 0.68]), np.array([0.34, 0.52, 0.61]), np.array([1.40, 1.25, 0.92])  # the light of the day, and of the places that matter
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 
@@ -349,7 +349,7 @@ def shapes(c):
         for name, k in part.items():
             t = mix(t, col(MOODS[name][i]), k)
         tones.append(t)
-    g = mix(mix(tones[0], tones[1], step(0.565, 0.60, n1 + (n3 - 0.5) * 0.14) * 0.75), tones[2], step(0.42, 0.385, n1 + (n3 - 0.5) * 0.14) * 0.8)
+    g = mix(mix(tones[0], tones[1], step(0.54, 0.68, n1 + (n3 - 0.5) * 0.14) * 0.70), tones[2], step(0.45, 0.33, n1 + (n3 - 0.5) * 0.14) * 0.75)
     g = mix(g, RIDGE, step(-0.3, 0.5, up) * 0.45 * (1 - 0.6 * part["north"]))
     wild = np.maximum(step(3.2, 0.3, -rock + (n2 - 0.5) * 2.0) * (up < 0.3), 0)
     g = mix(g, mix(np.broadcast_to(WILD, g.shape), tones[2] * 0.85, np.maximum(part["north"], part["south"]) * 0.8), wild * 0.70)
@@ -409,14 +409,18 @@ def shapes(c):
     shade, dark, contact, pool = cast(c, up, n2, n3)
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
     shade *= 1 - 0.55 * gap  # plants stand there
-    warm = np.maximum(drawn.lights(c, PLAN, n2), step(0.60, 0.72, pool) * 0.45)
+    warm = np.maximum(drawn.lights(c, PLAN, n2), step(0.58, 0.78, pool) * 0.22)
     deep = step(2.2, 0.2, -up) * step(0.05, -0.1, up)  # the foot of the cliff: darker than it is, so that it drops
     low_end = np.zeros_like(walk)  # where a ramp runs out into low ground nothing drops
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         low_end |= low & np.roll(ramp, (dy, dx), (0, 1))
     falls = step(-0.8, -3.0, c.field(low_end, 0.6))
     shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
-    light = mix(np.broadcast_to(COOL, g.shape), WARM, warm) * mix(np.ones(g.shape), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(g.shape), SHADE, shade)
+    off = way
+    for x0, y0, q, *_ in PLAN.get("floors", []) + PLAN.get("squares", []):
+        off = np.minimum(off, np.hypot(c.x - x0, c.y - y0) - q)
+    day = mix(mix(np.broadcast_to(COOL, g.shape), FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)  # darker only away from roads and floors, where fights are
+    light = day * mix(np.ones(g.shape), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(g.shape), SHADE, shade)
     shaded = g * light
     shaded = mix(shaded, sea * mix(np.ones(g.shape), SHADE, dark * 0.5), wet_)
     for x0, y0, q in PLAN.get("glow", []):  # a pale light on the ground, from nobody knows where
@@ -425,13 +429,15 @@ def shapes(c):
     lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)  # along the road on it, downwards in the grass
     lie = np.where(wet_ > 0.5, 0.24 + (n2 - 0.5) * 0.5, lie)
     return shaded, sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie,
-                         "base": mix(g, shaded, wet_), "light": mix(light, np.ones(g.shape), wet_), "grass": meadow, "trod": trod}
+                         "base": mix(g, shaded, wet_), "light": mix(light, np.ones(g.shape), wet_), "grass": meadow, "trod": trod, "day": day}
 
 
 def open_():
     """How much sun is left, five dots a cell: who walks there darkens by it. And what colour dust has there."""
     c = Canvas(*FROM, (SIDE * MANY * 10,) * 2, 10)
-    seen, sun, _ = shapes(c)
+    seen, sun, f = shapes(c)
+    if "day" in f:  # for what stands on the ground (painted_piece.gdshader), half of it a whole
+        Image.fromarray((np.clip(f["day"][4::10, 4::10] / 2, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "day.webp"), lossless=True)
     hard = getattr(c, "crisp", np.zeros_like(sun))  # cut stone and iron, where a shell leaves no crater
     dust = np.dstack([np.clip(seen, 0, 1), (hard > 0.7).astype(float)])[5::10, 5::10]
     Image.fromarray((dust * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, "dust.webp"), lossless=True, exact=True)  # a dot a cell
