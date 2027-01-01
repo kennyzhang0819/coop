@@ -18,6 +18,7 @@ func _init() -> void:
 			said[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	RenderingServer.render_loop_enabled = false
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)

@@ -20,6 +20,7 @@ func _init() -> void:
 		elif a.has(k):
 			a[k] = s.substr(k.length() + 1)
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	RenderingServer.render_loop_enabled = false

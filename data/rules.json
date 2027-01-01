@@ -1,10 +1,13 @@
 {
 "army_cap": 200,
-"start": {"ore": 450, "oil": 150},
+"start": {"ore": 50, "oil": 0, "workers": 12},
 "build_near": 15,
 "build_near_node": 7,
-"ore_trip": 8,
-"oil_trip": 8,
+"ore_trip": 5,
+"oil_trip": 4,
+"patch": [1800, 900],
+"vent": 2250,
+"mine_pace": 0.40,
 "node_oil": 2.7,
 "mend": {"wait": 5, "units": 0.04, "units_near": 12, "houses": 6}
 }
