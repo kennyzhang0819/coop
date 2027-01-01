@@ -252,6 +252,10 @@ def shapes(c):
     """All that lies there in large soft shapes: the coloured guide for the brush, and what else it goes by."""
     walk = CELLS > 0
     low, high = (CELLS == 1) | (CELLS == 4), CELLS == 2
+    for x0, y0, x1, y1 in PLAN.get("level", []):  # nobody walks there, but it is meadow like all round it
+        high[y0:y1, x0:x1] = True
+        walk = walk.copy()
+        walk[y0:y1, x0:x1] = True
     ramp = CELLS == 3
     wet = np.zeros_like(walk)
     for s in SCENERY:
@@ -318,6 +322,12 @@ def shapes(c):
         lies = step(0.0, 1.2, edge + (n2 - 0.5) * 2.0) * step(0.30, 0.42, own * 0.55 + n3 * 0.45)
         g = mix(g, tones[0] * 0.92, step(-1.5, 0.5, edge) * forest)
         g = mix(g, flag, lies)
+
+    for x0, y0, q in PLAN.get("rounds", []):  # trodden earth under round pavings; their stones are `slabs`
+        u, v = c.x - x0, c.y - y0
+        d = np.hypot(u, v) + (n3 - 0.5) * 0.25
+        g = mix(g, tones[0], step(q + 2.5, q + 0.5, d) * step(-0.1, 0.25, rock))
+        g = mix(g, s, step(q, q - 1.5, d + (n2 - 0.5) * 2) * 0.55)
 
     # --- shade: of the high ground on the low, of trees, and where things meet
     sx, sy = PLAN["shade"]  # how far a metre of height throws it

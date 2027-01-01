@@ -45,7 +45,7 @@ func _painted(m: RefCounted, w: World) -> void:
 		var p := Vector2(q.at[0], q.at[1])
 		roots += int(g.cell(floori(p.x), floori(p.y)) != 0)
 		var before := low
-		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(p.x, q.foot, p.y))
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(p.x, m.builder._foot(q.foot, p.x, p.y), p.y))
 		for v: Vector3 in Kit.mesh("painted/leaves/" + String(q.piece).get_file()).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			var c := at * v
 			low += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
@@ -63,7 +63,7 @@ func _painted(m: RefCounted, w: World) -> void:
 	ok(m.look.forest.size() > 300 and over == 0, "%d crowns of the forest, %d leaves low over ground one walks on" % [m.look.forest.size(), over])
 	var in_way: Array[String] = []
 	for q: Dictionary in m.look.listed:
-		var at := Transform3D(Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size)), Vector3(q.at[0], q.at[2], q.at[1]))
+		var at := Transform3D(Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size)), Vector3(q.at[0], m.builder._foot(q.at[2], q.at[0], q.at[1]), q.at[1]))
 		if g.cell(floori(at.origin.x), floori(at.origin.z)) != 0 and Kit.mesh(q.piece).get_aabb().size.y * float(q.size) > 1.0:
 			in_way.append("%s at %s" % [q.piece.get_file(), q.at])
 	ok(in_way.is_empty(), "nothing tall among %d listed pieces stands where one walks %s" % [m.look.listed.size(), in_way])

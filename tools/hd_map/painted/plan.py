@@ -35,7 +35,7 @@ for a,b in old['paths']:
             run=[]
         else: run.append(p)
 # trees stand where nobody walks: [kind, x, y, size, turn, height of their foot]
-trees=[["oak_a",49.2,41.8,1.0,20,1.0],["fir_a",49.6,46.6,0.95,0,0.9],["fir_b",49.9,49.7,0.78,40,0.7],["oak_b",50.4,53.0,0.86,10,1.3],["oak_c",46.4,38.9,0.95,0,1.2],["oak_c",79.9,61.4,0.9,25,-0.45],["oak_a",56.0,80.9,0.85,-10,0.9],["oak_d",98.4,23.6,0.95,0,0.0],["oak_d",126.9,43.0,0.85,20,1.0],["willow",132.8,112.2,1.0,0,-0.45],["willow",154.4,114.7,0.95,30,-0.45],["willow",143.4,124.0,1.05,-25,-0.45],["oak_b",95.8,59.5,0.9,10,-0.3],["fir_a",94.2,66.5,0.9,-15,-0.4]]
+trees=[["oak_a",49.2,41.8,1.0,20,1.0],["fir_a",49.6,46.6,0.95,0,0.9],["fir_b",49.9,49.7,0.78,40,0.7],["oak_b",50.4,53.0,0.86,10,1.3],["oak_c",46.4,38.9,0.95,0,1.2],["oak_c",79.9,61.4,0.9,25,-0.45],["oak_a",56.0,80.9,0.85,-10,0.9],["oak_d",98.4,23.6,0.95,0,0.0],["oak_d",126.9,43.0,0.85,20,1.0],["willow",132.8,112.2,1.0,0,-0.45],["willow",154.4,114.7,0.95,30,-0.45],["willow",143.4,124.0,1.05,-25,-0.45],["oak_c",5.6,23.5,0.62,0,None],["oak_c",5.9,29.5,0.56,30,None],["oak_c",5.2,35.5,0.64,-20,None],["hollow",70.0,134.0,1.0,0,0.0],["oak_b",95.8,59.5,0.9,10,-0.3],["fir_a",94.2,66.5,0.9,-15,-0.4]]
 islets=[(79.9,61.6),(95.7,59.7),(94.1,66.7),(132.7,112.4),(154.3,114.9),(143.3,124.2)]  # a tree by the water stands on stones
 r=random.Random(4)
 listed=[["painted/ruin/ring",75.2,67.6,0.35,1.0,-20,-24],["painted/ruin/steps",75.9,69.9,-0.85,1.0,-20,0],["painted/ruin/pillar_a",71.2,70.4,-1.1,1.0,15,6],["painted/ruin/pillar_b",79.6,68.3,-1.0,1.0,50,-9]]
@@ -72,6 +72,21 @@ for q in [[O+"pier_c",77.2,75.3,-.7,1.0,5,0],[O+"pier_b",82.2,74.7,-.7,1.0,5,0],
   ["painted/abbey/arch",102.2,24.6,0,1.0,0,0],["painted/abbey/arch",106.6,24.6,0,1.0,0,0],["painted/abbey/arch_b",111.0,24.6,0,1.0,0,0],["painted/abbey/tower",115.9,25.0,0,1.0,0,0],["painted/abbey/low_a",101.2,28.3,0,1.0,182,0],["painted/abbey/low_b",107.9,28.5,0,1.0,4,0],["painted/abbey/low_a",97.3,26.6,0,0.9,92,0],
   ["painted/stones/scree_a",112.6,27.6,0,1.1,0,0],["painted/stones/scree_b",104.5,26.6,0,1.0,60,0],["painted/leaves/fern_a",99.8,26.2,0,1.1,0,0],["painted/leaves/bush_a",110.0,27.2,0,1.1,0,0],["painted/leaves/fern_b",113.2,23.0,0,1.1,0,0],["painted/leaves/bush_b",104.4,22.9,0,1.2,0,0]]:
     listed.append(q)
+G="painted/giants/"; H_="painted/hamlet/"; E_="painted/elder/"
+for q in [["painted/temple/rotunda",113.5,78.5,-.5,1.0,0,0],
+# the old tree over its graves
+  [O+"menhir_b",64.6,132.8,-.2,0.62,10,0],[O+"menhir_a",66.0,135.2,-.3,0.55,-20,8],[O+"menhir_b",75.9,132.2,-.2,0.58,40,-6],[O+"menhir_a",77.4,134.0,-.3,0.60,5,0],[O+"menhir_b",73.9,135.4,-.3,0.5,90,10],["painted/leaves/fern_a",67.3,132.2,0,1.1,0,0],["painted/leaves/fern_b",73.0,132.2,0,1.0,0,0],["painted/caps/cap_a",64.0,134.8,0,1.1,0,0],["painted/caps/cap_b",76.4,135.3,0,1.2,0,0],["painted/leaves/bush_a",63.2,133.7,0,1.0,0,0],
+# the bog
+  [H_+"planks_a",38.6,124.6,-.62,1.0,62,0],[H_+"planks_b",43.2,122.6,-.62,1.0,76,0],[G+"cap_d",29.8,126.6,-.8,1.0,0,0],[G+"cap_e",46.6,123.7,-.8,1.0,80,0],[G+"cap_e",34.0,130.4,-.8,0.9,200,0],[E_+"snag_a",45.0,128.3,-.5,1.0,0,0],[E_+"snag_b",32.6,123.0,-.5,0.9,90,0],[E_+"snag_a",51.2,126.6,-.5,0.8,200,0],[T_+"log",37.0,128.9,-.75,1.0,-15,0],[T_+"log",46.9,125.4,-.8,0.8,70,0],
+# the mill and the woodcutter stand on the rim, the landing on the southern water
+  [O+"mill",6.6,76.0,None,0.95,0,0],[H_+"sails",6.6,76.0,None,0.95,0,0],[H_+"hut",71.5,6.2,None,1.0,0,0],
+  [H_+"planks_a",66.2,153.0,-.62,1.0,2,0],[T_+"boat",69.0,153.4,-.62,1.1,98,0],[T_+"lantern",64.9,150.9,-.3,1.0,0,0],[T_+"boat",98.0,154.2,-.62,1.0,20,0]]:
+    listed.append(q)
+for i in range(9):  # the stone ring between the bases
+    a=i*.698+.35; listed.append([O+"menhir_"+"abcab"[i%5],round(19.6+math.cos(a)*5.0,2),round(59.5+math.sin(a)*2.9,2),None,round(r.uniform(.78,.95),2),round(math.degrees(-a))+90,0])
+listed+=[["painted/ruin/steps",19.6,59.6,1.95,0.62,8,0],["painted/caps/cap_b",16.2,58.2,None,0.9,0,0],["painted/leaves/fern_a",23.6,60.9,None,0.9,0,0]]
+wild(["painted/green/reed_a","painted/green/reed_b"],46,30,150,140,157,-.75,(1.0,1.6),2.0,shore(0.9,1.9))
+wild(["painted/green/pad_a","painted/green/pad_b"],18,30,150,140,157,-.68,(0.9,1.3),3.5,shore(1.0,3.4))
 wild(["painted/bloom/lily_a","painted/bloom/lily_b"],16,126,104,160,128,-.68,(0.9,1.3),3.0,shore(1.0,6.0))
 wild(["painted/bloom/lily_b"],6,62,56,86,98,-.68,(0.9,1.1),5.0,shore(1.0,3.5))
 for (x0,y0,x1,y1),n,k in [((94,54,134,100),12,26),((125,103,161,129),14,34),((22,118,54,137),12,34)]:
@@ -96,6 +111,7 @@ for _ in range(60000):
     d=walk[i,j]
     if d<2.6 or water[i,j]<3.0 or any(a-1<x<c+1 and b-1<y<e+1 for a,b,c,e in places): continue
     if (B[max(0,i-6):i,j-2:j+3]>0).any(): continue  # its crown would hide who walks north of it
+    if any(math.hypot(x-a,y-b)<c for a,b,c in ((6.6,75.5,5.6),(72,6,5.8),(5.6,29.5,0),(5.6,23.5,3.2),(5.9,29.5,3.2),(5.2,35.5,3.2))): continue
     gap=2.7 if d<7 else 3.5
     if any(abs(x-q[1])<gap and math.hypot(x-q[1],y-q[2])<gap for q in forest): continue
     deep=y>105 or 80<x<124 and y>118
@@ -109,10 +125,19 @@ for _ in range(60000):
     forest.append([kind,round(x,2),round(y,2),size,turn])
 listed=[{"piece":q[0],"at":[q[1],q[2],q[3]],"size":q[4],"turn":q[5]%360,"tip":q[6]} for q in listed]
 roads.append({"wide":1.0,"line":[[125.5,62.5],[128,59.5],[131,57.2],[131.8,55.0]]})
+paved=[]  # round places, stone by stone
+for x,y,q in [(88.7,104.6,3.3),(19.6,59.6,2.6)]:
+    k=0.0
+    while k<q:
+        n=max(1,round(k*6.283/1.02))
+        for i in range(n):
+            a=(i+r.uniform(-.12,.12))/n*6.283+k
+            if r.random()<0.9-0.45*(k/q)**2: paved.append([round(x+math.cos(a)*k,2),round(y+math.sin(a)*k,2),round(r.uniform(.50,.60),2)])
+        k+=0.94
 plan={"theme":"painted","seed":18,"shade":[0.667,-0.48],"roads":roads,
- "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":"painted/trees/"+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
+ "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":("painted/elder/" if k=="hollow" else "painted/trees/")+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
  "forest":forest,
- "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"courts":[[97,21.5,118.5,29.5]],"dark":[[125,103,161,129],[22,118,54,137]],"gates":[[132.6,53.0,2.6]],"slabs":[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[77.2,75.3,1.3],[82.2,74.7,1.5],[95.7,73.9,1.5],[100.9,73.4,1.5],[106.3,72.9,1.3],[142.2,113.2,.6],[145.3,114.5,.7],[143.0,116.5,.7],[137.6,120.6,.9],[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
+ "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"rounds":[[88.7,104.6,3.4],[19.6,59.6,2.8]],"level":[[11,54,30,66]],"courts":[[97,21.5,118.5,29.5]],"dark":[[125,103,161,129],[22,118,54,137]],"gates":[[132.6,53.0,2.6]],"slabs":paved+[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[77.2,75.3,1.3],[82.2,74.7,1.5],[95.7,73.9,1.5],[100.9,73.4,1.5],[106.3,72.9,1.3],[113.5,78.5,5.0],[142.2,113.2,.6],[145.3,114.5,.7],[143.0,116.5,.7],[137.6,120.6,.9],[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
 o=[]
 for k,v in plan.items():
     o.append(' "%s": %s'%(k,json.dumps(v) if not(isinstance(v,list) and v and isinstance(v[0],(list,dict))) else '[\n  '+',\n  '.join(json.dumps(x) for x in v)+'\n ]'))

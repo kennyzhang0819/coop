@@ -34,16 +34,21 @@ func _mirror() -> void:
 	pass
 
 
+## The height it is given, or none: then on the rock there.
+func _foot(y: Variant, x: float, z: float) -> float:
+	return float(y) if y != null else _land.top_at(Vector2(x, z)) - 0.25
+
+
 func listed(all: Array) -> void:
 	for q: Dictionary in all:
 		var b := Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size))
-		put(q.piece, Transform3D(b, Vector3(q.at[0], q.at[2], q.at[1])), _tone(0.08))
+		put(q.piece, Transform3D(b, Vector3(q.at[0], _foot(q.at[2], q.at[0], q.at[1]), q.at[1])), _tone(0.08))
 
 
 ## Trunk and crown; their shade is in the picture of the ground.
 func trees(all: Array) -> void:
 	for q: Dictionary in all:
-		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(q.at[0], q.foot, q.at[1]))
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(q.at[0], _foot(q.foot, q.at[0], q.at[1]), q.at[1]))
 		var tone := _tone(0.06)
 		put(q.piece, at, tone)
 		put("painted/leaves/" + String(q.piece).get_file(), at, tone)
