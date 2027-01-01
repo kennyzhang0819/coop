@@ -1,4 +1,4 @@
-"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [lit|rocks|growth]
+"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [lit|growth]
 -> art3d/hd/painted_foundry/. A wall is told in layers of one name: brick, iron and brass, which foundry_built.py bakes as one, and what
 glows. Measures of a wall: 3 wide, its top edge at z = 0, its face at y = 0, its foot at -2.35; deep_* hang from -2 to -7.2."""
 import math
@@ -15,7 +15,6 @@ BRICK = ("#946a5e", "#7c4c44", "#2c3650", "#c0937c", None, None)
 IRON = ("#7f8a88", "#4d5a60", "#22304a", "#b4bfb6", None, None)
 BRASS = ("#e2b562", "#b07a38", "#5a3550", "#ffe3a0", None, None)
 GLOW = ("#ffc25a", "#ff9a3a", "#ff7a2a", "#ffe29a", None, None)
-SLAG = ("#66737c", "#465461", "#22324a", "#94a4a6", None, None)
 WALLS = ("wall_plain", "wall_window", "wall_pipe", "wall_gate")
 
 
@@ -622,14 +621,7 @@ def lit():
     sculpt.bake("lit", made, GLOW, 512, 8, 0.05)
 
 
-def rocks():
-    from stones import chunks
-    sculpt.SOFT, brush.HIGH = 4, [0.0, 1.5]
-    rough = lambda v, n: 0.03 * sculpt.noise.noise(v * 0.9) - 0.05 * max(0, 1 - abs(sculpt.noise.noise(v * 1.1 + Vector((3, 8, 1)))) * 14)
-    sculpt.bake("rocks", [(f"wall_{n}", chunks(s, 3.6, h, rows, 0.7, 1.9), 560, rough, 0.06) for n, s, h, rows in (("a", 11, 3.0, (1.5, 1)), ("b", 12, 3.8, (1.6, 1.2)), ("c", 13, 2.4, (1,)), ("d", 14, 5.4, (1.9, 1.5, 1.1)))], SLAG, 2048, 8, 0.16)
-
-
 if __name__ == "__main__":  # brick, iron and brass are baked by foundry_built.py
-    for s in sys.argv[1:] or ("lit", "rocks", "growth"):
+    for s in sys.argv[1:] or ("lit", "growth"):
         sculpt.begin()
         globals()[s]()

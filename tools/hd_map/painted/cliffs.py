@@ -1,7 +1,7 @@
 """The rock of the moor's edges, sharp as what stands on it: python3.13 tools/hd_map/painted/cliffs.py -> art3d/hd/painted/rocks.*
 block_* step down from high ground over the gap before it (their top edge at y = 0, their foot 1.5 m before it, 2 m high); wall_*
 rise behind; bank_* hold the water back. view/hd_painted/builder.gd sets them 1.1 to 2 m apart and stretches them: how large each is
-stays as in SIZE, its ends run out to the back so that none looks cut, and its back is never seen."""
+stays as in SIZE, and its ends run out to the back so that none looks cut."""
 import random
 import sys
 
@@ -135,11 +135,10 @@ SETS = {
     "bank_c": lambda: bank(23, ((-1.24, -0.62, 0.30, 1.42), (-0.70, 0.30, 0.44, 1.57), (0.22, 1.24, 0.34, 1.50)), ((0.55, -0.48, 0.36, 0.95), (-0.95, -0.44, 0.28, 1.0)))}
 
 
-def fitted(name):
+def fitted(t, size):
     """In the room the piece has always had."""
-    t = SETS[name]()
     p = [v.co for _, bm in t.parts for v in bm.verts]
-    x0, x1, front, back, h = SIZE[name]
+    x0, x1, front, back, h = size
     a0, a1, f, top = min(v.x for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p)
     for _, bm in t.parts:
         for v in bm.verts:
@@ -150,16 +149,16 @@ def fitted(name):
     return t
 
 
-def bake(target, names, paints, size=2048):
+def bake(target, sets, sizes, paints, moss=None):
     kit.target(target)
     crisp.GRAIN.update({k: -1 for k in paints})
     crisp.PAINTED = {}
-    crisp.MOSSY = {"rock": 1.0, "warm": 0.9, "cool": 1.0, "low": 1.0}
-    crisp.LOOKS = [v for v in crisp.LOOKS if v.y < 0.45]  # its back is under the ground
-    crisp.DEEP.update({n: -0.05 for n in names})
+    crisp.MOSSY = moss or {}
+    crisp.LOOKS_OF.update({n: [v for v in crisp.LOOKS if v.y < 0.45] for n in sets if n.startswith(("block", "bank"))})  # of a wall one sees the back where the ground behind it is lower
+    crisp.DEEP.update({n: -0.05 for n in sets})
     crisp.INK = 0.013
-    crisp.bake_all("rocks", {n: (lambda n=n: fitted(n), 0) for n in names}, paints, size, None, True)
+    crisp.bake_all("rocks", {n: (lambda n=n: fitted(sets[n](), sizes[n]), 0) for n in sets}, paints, 2048, None, True)
 
 
 if __name__ == "__main__":
-    bake("painted", SETS, PAINTS)
+    bake("painted", SETS, SIZE, PAINTS, {"rock": 1.0, "warm": 0.9, "cool": 1.0, "low": 1.0})

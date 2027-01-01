@@ -4,27 +4,7 @@ import sys
 
 import brush
 from brush import TURF, plain, sculpt
-from sculpt import Vector, bmesh, hewn
-
-
-def chunks(seed, w, h, rows, lean, deep=1.3, n=None):
-    """One to three great blocks, no two as wide, some leaning, in rows that step back."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    z = -0.25
-    for i, t in enumerate(rows):
-        t = t * h / sum(rows) + (0.25 if i == 0 else 0)
-        m = n or r.choice((1, 2, 2))
-        cuts = sorted([0, 1] + [(j + r.uniform(-0.24, 0.24)) / m for j in range(1, m)])
-        for a, b in zip(cuts, cuts[1:]):
-            l = (b - a) * w
-            k = i / max(1, len(rows) - 1)
-            front = lean * k - lean + r.uniform(-0.16, 0.04)
-            top = z + t + (r.uniform(-0.20, 0.10) if i < len(rows) - 1 else r.uniform(-0.12, 0.05))
-            hewn(bm, r, ((a + b) / 2 * w - w / 2, front + deep / 2, (z + top) / 2), (l * 1.06, deep, (top - z) * 1.04), r.gauss(0, 0.13), 0.09, 0.7, 0.13)
-        z += t
-    sculpt.hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.30 - lean * 0.2, -0.2), (deep, -0.2), (0.35, h - 0.30), (deep, h - 0.22))])  # so that no gap is a hole
-    return bm
+from sculpt import Vector, bmesh
 
 
 def lip(seed, w=2.3):

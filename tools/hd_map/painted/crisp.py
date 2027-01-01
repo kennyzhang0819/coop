@@ -12,6 +12,7 @@ import sculpt
 from sculpt import BVHTree, Matrix, Nodes, Vector, bmesh, bpy, kit, lin
 
 INK = 0.010  # metres
+VARY = 1.0  # how unlike each other two parts of one paint are
 GRAIN = {"wood": 1.0, "pale": 0.9, "bone": 0.5, "rope": 0.5, "cloth": -1, "sack": -1, "cream": -1}
 PAINTED = {"blue": 1.0, "green": 1.0, "red": 0.9, "ochre": 0.9, "iron": 0.55, "dark": 0.3, "rust": 0.3}  # where rust comes through
 MOSSY = {}  # how much moss grows on what
@@ -19,7 +20,10 @@ MOSS = ("#56754a", "#82995a")  # in its hollows, and in the light
 LOOKS = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) for e, n in ((0.35, 14), (0.75, 12), (1.15, 8), (1.5, 2)) for a in [i * math.tau / n + e for i in range(n)]]
 
 
-def seen(pieces, floor=-0.01):
+LOOKS_OF = {}  # of a piece one sees from one side only, or from all when the rest are not
+
+
+def seen(pieces, floor=-0.01, looks=LOOKS):
     """Of each part the faces that somebody can see from above."""
     vs, fs, rng = [], [], random.Random(1)
     for bm in pieces:
@@ -39,7 +43,7 @@ def seen(pieces, floor=-0.01):
                 i, a, b = rng.randrange(1, len(v) - 1), rng.random(), rng.random()
                 a, b = (a, b) if a + b < 1 else (1 - a, 1 - b)
                 spots.append(v[0] + (v[i] - v[0]) * a + (v[i + 1] - v[0]) * b)
-            if not any(p.z > floor and d.dot(n) > 0.02 and tree.ray_cast(p + n * 0.0015, d)[0] is None for p in spots for d in LOOKS):
+            if not any(p.z > floor and d.dot(n) > 0.02 and tree.ray_cast(p + n * 0.0015, d)[0] is None for p in spots for d in looks):
                 gone.append(f)
         bmesh.ops.delete(bm, geom=gone, context="FACES")
 
@@ -96,7 +100,7 @@ def body(name, parts, soft, paints, ink):
     for k, bm in parts:
         shape(bm, soft if len(bm.faces) > 1000 else 0)
         bms.append(bm)
-    seen(bms, DEEP.get(name, -0.01))
+    seen(bms, DEEP.get(name, -0.01), LOOKS_OF.get(name, LOOKS))
     whole, hull = bmesh.new(), bmesh.new()
     L = {n: whole.verts.layers.float_vector.new(n) for n in ("t_top", "t_body", "t_under", "t_edge", "own", "how")}
     L["lot"] = whole.verts.layers.float_vector.new("lot")
@@ -107,7 +111,7 @@ def body(name, parts, soft, paints, ink):
             continue
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         c, ax, size = frame(bm)
-        lot = Vector((rng.uniform(-1, 1), rng.uniform(0, 40), rng.uniform(0, 1)))
+        lot = Vector((rng.uniform(-1, 1) * VARY, rng.uniform(0, 40), rng.uniform(0, 1)))
         skin = skins[k]
         rows = [Vector(tuple(lin(q))[:3]) for q in paints[skin]]
         how = Vector((GRAIN.get(skin, 0.0), PAINTED.get(skin, 0.0), MOSSY.get(skin, 0.0)))

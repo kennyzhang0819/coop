@@ -1,5 +1,5 @@
-"""Sandstone of the painted mesa, in beds, and what people once put there: python3.13 tools/hd_map/painted/mesa_stones.py
-[rocks|dark] -> art3d/hd/painted_mesa/. Names and measures as in stones.py. The shapes of what was built are baked by mesa_built.py."""
+"""What people once put on the painted mesa: python3.13 tools/hd_map/painted/mesa_stones.py -> art3d/hd/painted_mesa/dark.*
+The shapes of what was built are baked by mesa_built.py, the cliffs by mesa_cliffs.py."""
 import math
 import random
 import sys
@@ -10,77 +10,7 @@ from sculpt import Vector, bmesh, hewn, hull, limb
 
 sculpt.kit.target("painted_mesa")
 brush.EVEN = True
-BEDS = ("#c8754c", "#9a4532", "#4d3454", "#efbd88", None, None)
 CUT = ("#f0d9ab", "#d2a67a", "#74608a", "#fdefc8", None, None)
-
-
-BREAKS = (0.0, 1.25, 2.04, 3.25, 4.1, 5.4)  # every cliff parts at these heights, so that beds run on from piece to piece
-
-
-def worn(v, n):
-    """Broken, not rubbed: a little uneven, a crack here and there."""
-    return 0.025 * sculpt.noise.noise(v * 0.9) - 0.055 * max(0, 1 - abs(sculpt.noise.noise(v * 0.62 + Vector((3, 8, 1)))) * 22)
-
-
-def beds(seed, w, h, lean, deep=1.5, split=0.35):
-    """Large slabs on each other, each a step back from the one below, their fronts broken square."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    at = [z for z in BREAKS if z < h - 0.3] + [h]
-    n = len(at) - 1
-    for i, (a, b) in enumerate(zip(at, at[1:])):
-        k = i / max(1, n - 1) if n > 1 else 1.0
-        front = -lean * (1 - k) + r.uniform(-0.12, 0.08)
-        low = a - (0.25 if i == 0 else 0.03)
-        cuts = [0, 1] if r.random() > split else [0, 0.5 + r.uniform(-0.18, 0.18), 1]
-        for p, q in zip(cuts, cuts[1:]):
-            o = r.uniform(-0.16, 0.10) if len(cuts) > 2 else 0.0
-            hewn(bm, r, ((p + q) / 2 * w - w / 2, front + o + deep / 2, (low + b) / 2), ((q - p) * w * 1.05, deep, b - low), r.gauss(0, 0.05), 0.014, 0.6, 0.075)
-    hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.35, -0.2), (deep, -0.2), (0.40, h - 0.30), (deep, h - 0.22))])
-    return bm
-
-
-def long_bed(seed, w, h, lean, deep):
-    """Two or three pieces grown into one: each bed has its own length, and breaks at a place of its own."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    at = [z for z in BREAKS if z < h - 0.3] + [h]
-    for i, (a, b) in enumerate(zip(at, at[1:])):
-        k = i / max(1, len(at) - 2)
-        low = a - (0.25 if i == 0 else 0.03)
-        cut = r.uniform(0.30, 0.70)
-        for p, q in ((0, cut), (cut, 1)):
-            front = -lean * (1 - k) + r.uniform(-0.22, 0.14)
-            hewn(bm, r, ((p + q) / 2 * w - w / 2, front + deep / 2, (low + b) / 2), ((q - p) * w * 1.04, deep, b - low), r.gauss(0, 0.02), 0.01, 0.6, 0.045)
-    x = r.uniform(-0.2, 0.2) * w  # a slab that came off the top and lies on it
-    hewn(bm, r, (x, 0.75, h + 0.12), (w * 0.30, 0.95, 0.30), 0.35, 0.03, 0.7, 0.08)
-    hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.35, -0.2), (deep, -0.2), (0.40, h - 0.30), (deep, h - 0.22))])
-    return bm
-
-
-def needle(seed):
-    """It stands in the abyss, its head in the sun: 7 m, its foot is never seen."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    z, w = 0.0, 3.4
-    for t in (1.5, 1.2, 1.5, 0.9, 1.3, 0.7):
-        hewn(bm, r, (r.uniform(-0.15, 0.15), r.uniform(-0.1, 0.1), z + t / 2), (w, w * 0.85, t * 1.05), r.gauss(0, 0.12), 0.02, 0.6, 0.07)
-        z += t
-        w *= r.choice((0.72, 0.90, 1.06))
-    return bm
-
-
-def rocks():
-    brush.BANDS = "#7d3638"
-    brush.HIGH = [0.0, 1.3]
-    brush.TOP = [0.42, 0.62]
-    sculpt.SOFT = 2
-    made = [(f"block_{n}", beds(s, w, 2.04, 1.35, 1.4), 460, worn, 0.05) for n, s, w in (("a", 1, 2.6), ("b", 2, 3.0), ("c", 3, 2.8), ("d", 4, 2.5), ("e", 5, 3.1))]
-    made += [(f"wall_{n}", beds(s, 3.6, h, lean, 1.9), t, worn, 0.06) for n, s, h, lean, t in (("a", 11, 3.0, 0.7, 560), ("b", 12, 3.8, 0.8, 620), ("c", 13, 2.4, 0.6, 500), ("d", 14, 5.4, 1.0, 760))]
-    made += [("block_l", long_bed(51, 5.4, 2.04, 1.35, 1.4), 820, worn, 0.055), ("wall_l", long_bed(52, 6.6, 3.8, 0.8, 1.9), 1100, worn, 0.065)]
-    made.append(("needle", needle(31), 1100, worn, 0.07))
-    made += [(f"bank_{n}", beds(s, 2.4, 1.72, 0.55, 1.2), 360, worn, 0.05) for n, s in (("a", 21), ("b", 22), ("c", 23))]
-    sculpt.bake("rocks", made, BEDS, 2048, 8, 0.16)
 
 
 def pylon(seed, h=4.6, whole=True):
@@ -280,6 +210,6 @@ def dark():
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("rocks", "dark"):
+    for s in sys.argv[1:] or ("dark",):
         sculpt.begin()
         globals()[s]()
