@@ -67,70 +67,6 @@ def ruin(m, sink, *loose, squash=0.35, lean=5):
     m.clip("death", 1.8, death)
 
 
-# A round altar of grey stone with a burning bowl under two great tusks that nearly meet. The team's: two hangings behind the fire.
-def bone_altar():
-    m = Model("bone_altar", "beasts")
-    m.bone("mass", (0, 0, 0))
-    m.bone("pad", (0, 0, 0))
-    m.bone("tusk.L", (1.15, 0.15, 0.2), "pad")
-    m.bone("fire", (0, -0.1, 1.42), "mass")
-    m.bone("fire2", (0, -0.1, 1.42), "mass")
-    m.bone("cloth.L", (0.72, 0.62, 2.2), "pad")
-    m.bone("rune", (0, -0.98, 0.62), "mass")
-    pad(m, 1.4, 5, stones=13, skip=(270,))
-    m.add(lathe([(0.0, 1.08), (0.16, 1.1), (0.2, 1.0)], 10, "b_slate", 25, "z", 0.5).bevel(0.03).set(lift=-0.05), bone="mass")
-    drum = lathe([(0.18, 0.9), (0.55, 0.76), (0.9, 0.86)], 10, "b_slate", 25, "z", 0.5).bevel(0.03)
-    m.add(drum, bone="mass")
-    m.add(lathe([(0.88, 0.98), (0.94, 1.08), (1.08, 1.08), (1.13, 0.98), (1.13, 0)], 10, "b_slate", 25, "z", 0.5).bevel(0.03).set(lift=0.1), bone="mass")
-    for k in range(10):   # slits
-        a = 36 * k + 18
-        if abs((a - 270 + 180) % 360 - 180) < 10:
-            continue
-        m.add(hull([(0.02, y, z) for y, z in ((-0.045, -0.13), (0.045, -0.13), (-0.045, 0.13), (0.045, 0.13))] + [(-0.1, 0, 0)], "ink", 0).rot("z", a).move(*polar(0.775, a, 0.58)), bone="mass")
-    # The rune in front.
-    m.add(hull([(0.0, y, z) for y, z in ((-0.26, 0), (0, -0.29), (0.26, 0), (0, 0.29))] + [(0.1, y, z) for y, z in ((-0.2, 0), (0, -0.23), (0.2, 0), (0, 0.23))], "b_chitin", 0.02).rot("z", -90).move(0, -0.76, 0.58), bone="mass")
-    m.add(hull([(0.0, y, z) for y, z in ((-0.14, 0), (0, -0.17), (0.14, 0), (0, 0.17))] + [(0.05, 0, 0)], bevel=0).rot("z", -90).move(0, -0.87, 0.58).glow("#fff8c0", "#ff9e18", (0, -0.9, 0.58), 0.17), bone="rune")
-    # Bowl and fire.
-    m.add(lathe([(1.12, 0.3), (1.2, 0.36), (1.42, 0.62), (1.5, 0.64), (1.47, 0.52), (1.38, 0.42), (1.38, 0)], 14, "bone", 35, "z").move(0, -0.1, 0).set(lift=-0.12), bone="mass")
-    for k in range(7):
-        a = 360 / 7 * k + 12
-        m.add(rock(polar(0.36, a, 1.44, (0, -0.1)), (0.15, 0.13, 0.1), k, "ink", 0.01, 10).set(lift=0.25), bone="mass")
-    flames = (((0, 0), 1.15, 0.27, 0), ((0.24, 0.02), 0.72, 0.17, 1), ((-0.24, 0.05), 0.8, 0.18, 1), ((0.06, -0.24), 0.6, 0.16, 1), ((-0.08, 0.26), 0.7, 0.17, 0), ((0.2, 0.24), 0.5, 0.14, 0), ((-0.24, -0.2), 0.5, 0.14, 0))
-    for (x, y), h, w, b in flames:
-        p = Vector((x, y - 0.1, 1.4))
-        path = [p, p + Vector((x * 0.5, y * 0.5, h * 0.25)), p + Vector((x * 0.55 + 0.05, y * 0.5, h * 0.6)), p + Vector((x * 0.2 - 0.05, y * 0.2, h))]
-        m.add(tube(path, [w * 0.8, w, w * 0.6, 0], 8, smooth=60).glow("#ffe27a", "#e23c06", p + Vector((0, 0, h * 0.1)), h * 0.85), bone="fire2" if b else "fire")
-    for x, y, z in ((0.3, -0.1, 2.5), (-0.2, 0.1, 2.72), (0.05, -0.2, 2.9)):
-        m.add(rock((x, y, z), (0.04, 0.04, 0.05), 1, "gold", 0, 7).glow("#ffe080", "#ff7a14"), bone="fire2")
-    for x, l in ((-0.24, 0.5), (0.24, 0.5), (0.0, 0.64)):   # a runner over the edge of the table
-        m.add(sheet([[(x + w, y, z) for w in (-0.16, 0, 0.16)] for y, z in ((-0.42, 1.17), (-0.85, 1.165), (-1.09, 1.13), (-1.14, 1.0), (-1.15, 1.15 - l))], thick=0.04, smooth=35).team(), bone="mass")
-    # The tusks.
-    t = tusk([(1.02, 0.1, 0.0), (1.3, 0.1, 0.55), (1.38, 0.08, 1.3), (1.22, 0.05, 2.1), (0.82, 0.0, 2.75), (0.28, -0.08, 3.15)], 0.27, 9)
-    m.add(twin(t.on("tusk.L"), *[b.on("tusk.L") for z in (0.75, 1.02) for b in binding((1.35, 0.1, z), (0.1, 0, 1), 0.27)]))
-    for s, a in ((0.3, 0), (0.24, 38), (0.24, -38)):   # stones at their feet
-        m.add(twin(rock((1.13 + 0.18 * math.cos(math.radians(a)), 0.1 + 0.5 * math.sin(math.radians(a)), 0.14), (s, s * 0.9, s * 0.8), a + 60, "b_wart", 0.03, 13)), bone="pad")
-    # Hangings on a bar of bone behind the fire.
-    m.add(tube([(-1.25, 0.62, 2.22), (-1.05, 0.62, 2.26), (1.05, 0.62, 2.26), (1.25, 0.62, 2.22)], [0.09, 0.055, 0.055, 0.09], 7, "bone").set(lift=-0.05), bone="pad")
-    m.add(twin(tube([(1.0, 0.64, 0.05), (1.03, 0.64, 2.3)], [0.075, 0.06], 6, "bone")), bone="pad")
-    for x0, bone in ((0.72, "cloth.L"), (-0.72, "cloth.R")):
-        rows = []
-        for i in range(6):
-            z = 2.24 - 0.29 * i
-            rows.append([(x0 + x, 0.55 - 0.03 * i + 0.03 * math.sin(i * 1.4 + x * 9), z - (0.0 if i < 5 else 0.18 * (1 - abs(x) / 0.27))) for x in (-0.27, 0, 0.27)])
-        m.add(sheet([r[::-1] for r in rows], thick=0.05, smooth=30).team(), bone=bone)
-        m.add(hull([(x0 + x, 0.44, 1.52 + z) for x, z in ((-0.13, 0), (0, -0.17), (0.13, 0), (0, 0.17))] + [(x0, 0.4, 1.52), (x0, 0.5, 1.52)], "bone", 0), bone=bone)
-
-    def idle(t):
-        return {"fire": dict(r=(3 * wave(t, 5), 4 * wave(t, 3), 0), s=(1 + 0.05 * wave(t, 7), 1, 1 + 0.13 * wave(t, 6))), "fire2": dict(r=(4 * wave(t, 4, 0.3), 5 * wave(t, 5, 0.5), 0), s=(1, 1 + 0.06 * wave(t, 6), 1 + 0.18 * wave(t, 7, 0.4))), "rune": dict(s=1 + 0.08 * wave(t, 2)),
-                "cloth.L": (5 * wave(t, 2), 0, 3 * wave(t, 2, 0.2)), "cloth.R": (5 * wave(t, 2, 0.3), 0, 3 * wave(t, 2, 0.5))}
-    for q in m.parts:
-        q.scale(0.91, 1, 1)
-    m.bones = {n: ((x * 0.91, y, z), up) for n, ((x, y, z), up) in m.bones.items()}
-    m.clip("idle", 4.0, idle, True)
-    ruin(m, 0.9, ("tusk.L", (0, 62, 10), 0.1), ("tusk.R", (0, -70, 0), 0.1), ("cloth.L", (30, 0, 0), 1.5), ("cloth.R", (20, 0, 0), 1.5), ("fire", (0, 0, 0), 2.2), ("fire2", (0, 0, 0), 2.4))
-    m.build()
-
-
 # A ring of boulders with three young puffers asleep in it, tusks between the stones. The team's: hides thrown over the rim and tied to the tusks.
 def puffer_pit():
     m = Model("puffer_pit", "beasts")
@@ -267,82 +203,6 @@ def warren():
         return {"ice": dict(s=1 + 0.012 * wave(t, 2)), "eggs": dict(s=(1, 1, 1 + 0.05 * wave(t, 3))), "eyes": dict(p=(0.05 * wave(t), 0, 0), s=(1, 1, blink)), **{f"hide{i}": (2.5 * wave(t, 2, 0.3 * i), 2.5 * wave(t, 2, 0.3 * i + 0.2), 0) for i in range(3)}}
     m.clip("idle", 5.0, idle, True)
     ruin(m, 1.15, ("ice", (18, 24, 0), 0.6), ("eyes", (0, 0, 0), 1.0), ("hide0", (20, 0, 0), 0.0), ("hide1", (20, 0, 0), 0.0), ("hide2", (-20, 0, 0), 0.0))
-    m.build()
-
-
-# A long house of bone under a stitched hide, two doors: a wolf looks out of one, eyes out of the other. The team's: the broad band of hide over the ridge.
-def kennel():
-    m = Model("kennel", "beasts")
-    m.bone("mass", (0, 0, 0))
-    m.bone("pad", (0, 0, 0))
-    m.bone("roof", (0, 0, 1.4), "mass")
-    m.bone("dog", (-0.6, -0.7, 0.55), "pad")
-    m.bone("jaw", (-0.6, -1.05, 0.5), "dog")
-    m.bone("eyes", (0.6, -1.0, 0.75), "mass")
-    rnd = random.Random(17)
-    m.add(box(2.8, 2.55, 0.14, "dirt", 0.05, (0.94, 0.94)).set(noise=0.12), bone="pad")
-    for x, y in ((-1.3, -1.05), (-1.32, 0.1), (-1.25, 1.1), (1.3, -1.08), (1.33, 0.2), (1.24, 1.12), (0.0, -1.2), (0.45, 1.2), (-0.5, 1.22), (0.95, -1.22), (-0.95, -1.24)):
-        s = rnd.uniform(0.15, 0.22)
-        m.add(rock((x * 0.98, y * 0.98, 0.14), (s, s * 0.9, s * 0.85), int(x * 90 + y * 7), "b_wart", 0.02, 12), bone="pad")
-    m.add(box(2.3, 1.9, 1.35, "bark_dark", 0.05).move(0, 0.12, 0.1).set(lift=-0.05), bone="mass")
-    door = [(-0.4, 0.0), (-0.42, 0.55), (-0.27, 0.92), (0, 1.02), (0.27, 0.92), (0.42, 0.55), (0.4, 0.0)]
-    for x in (-0.6, 0.6):
-        m.add(slab([(a * 1.14, b * 1.08) for a, b in door], 0.16, "mane", 0.0).move(x, -0.82, 0.12).set(lift=-0.18), bone="mass")
-        m.add(slab(door, 0.2, "ink", 0).move(x, -0.815, 0.12), bone="mass")
-    for x in (-1.16, 0.0, 1.16):   # posts with knuckles, a lintel of one long bone
-        m.add(tube([(x, -0.95, 0.1), (x, -0.95, 0.24), (x, -0.95, 1.22), (x, -0.95, 1.38)], [0.17, 0.115, 0.105, 0.16], 8, "bone", smooth=45), bone="mass")
-    m.add(tube([(-1.4, -1.0, 1.46), (-1.24, -1.0, 1.44), (1.24, -1.0, 1.44), (1.4, -1.0, 1.46)], [0.2, 0.125, 0.125, 0.2], 9, "bone", smooth=45).set(lift=0.05), bone="mass")
-    for x in (-1.16, 1.16):
-        m.add(tube([(x, 1.05, 0.1), (x, 1.05, 1.3)], [0.13, 0.11], 8, "bone"), bone="mass")
-    # Roof: strips of hide over a round ridge that runs left to right, bone rafters between.
-    prof = [(-1.14, 1.34), (-1.02, 1.62), (-0.72, 1.96), (-0.3, 2.2), (0.15, 2.26), (0.6, 2.1), (0.98, 1.74), (1.24, 1.34)]
-    edges = (-1.3, -0.82, -0.36, 0.36, 0.82, 1.3)
-    for i in range(5):
-        a, b = edges[i], edges[i + 1]
-        lift = 0.07 if i == 2 else (0.0 if i in (1, 3) else -0.05)
-        rows = []
-        for y, z in prof:
-            rows.append([(x, y * (1 + 0.02 * (i == 2)), z + lift + rnd.uniform(-0.02, 0.02)) for x in (a - 0.03, (a + b) / 2, b + 0.03)])
-        q = sheet([r[::-1] for r in rows], "leather", 0.09, 25).set(noise=0.1)
-        m.add(q.team() if i in (0, 2, 4) else q.set(lift=-0.05), bone="roof")
-        for k, x in enumerate((a + 0.1, (a + b) / 2, b - 0.1)):   # frayed edge
-            m.add(tuft((x, -1.12, 1.4 + lift), (0, -0.25, -1), 0.26, (b - a) * 0.42, "leather", 10, (0, -1, 0), 0.04, 0.5).set(lift=-0.1) if i in (1, 3) else tuft((x, -1.12, 1.4 + lift), (0, -0.25, -1), 0.28, (b - a) * 0.42, "white", 10, (0, -1, 0), 0.04, 0.5).team(), bone="roof")
-    for x in (-1.12, 1.12):   # gables
-        m.add(slab([(y * 0.9, z - 0.03) for y, z in prof], 0.1, "bark_dark", 0).rot("z", 90).move(x, 0, 0), bone="roof")
-    for x in (-0.84, 0.84, -0.36, 0.36):
-        big = abs(x) > 0.5
-        path = [(x, y * 1.03, z + 0.09) for y, z in prof[(0 if big else 1):(8 if big else 7)]]
-        m.add(tube(path, [0.075 if big else 0.035] * len(path), 6, "bone" if big else "leather", smooth=50).set(lift=0.0 if big else -0.15), bone="roof")
-    m.add(twin(tusk([(1.32, -0.95, 1.4), (1.42, -1.02, 1.8), (1.34, -1.0, 2.2), (1.08, -0.92, 2.48)], 0.12, 7)), bone="roof")
-    for i in range(3):   # stitches down the band
-        y, z = prof[1 + i]
-        y2, z2 = prof[2 + i]
-        c = Vector((0, (y + y2) / 2, (z + z2) / 2 + 0.12))
-        for s in (1, -1):
-            m.add(tube([c + Vector((-0.12, -0.05 * s, -0.05 * s)), c + Vector((0.12, 0.05 * s, 0.05 * s))], [0.024, 0.024], 5, "bone"), bone="roof")
-    # The dog in the left door.
-    g = "hide_grey"
-    D = Vector((-0.6, -0.92, 0.62))
-    m.add(ell(D + Vector((0, 0.18, -0.08)), (0.3, 0.32, 0.36), "b_slate", 10, 7).set(lift=-0.15), bone="dog")
-    m.add(hull([D + Vector(p) for x, y, z in ((0.16, 0.05, -0.12), (0.19, 0.08, 0.1), (0.13, 0.0, 0.24), (0.18, -0.1, 0.08), (0.11, -0.14, 0.18), (0.16, -0.12, -0.1)) for p in ((x, y, z), (-x, y, z))], g, 0.022).set(lift=0.12), bone="dog")
-    m.add(hull([D + Vector(p) for x, y, z in ((0.1, -0.1, -0.1), (0.1, -0.1, 0.1), (0.07, -0.42, -0.06), (0.06, -0.4, 0.04), (0.02, -0.12, 0.14)) for p in ((x, y, z), (-x, y, z))], g, 0.018).set(lift=0.25), bone="dog")
-    m.add(hull([D + Vector(p) for x, y, z in ((0.045, -0.4, -0.01), (0.04, -0.4, 0.06), (0.04, -0.47, 0.0), (0.03, -0.45, 0.05)) for p in ((x, y, z), (-x, y, z))], "ink", 0.006), bone="dog")
-    m.add(hull([D + Vector(p) for x, y, z in ((0.09, -0.05, -0.12), (0.08, -0.05, -0.2), (0.05, -0.38, -0.12), (0.04, -0.36, -0.16)) for p in ((x, y, z), (-x, y, z))], g, 0.014), bone="jaw")
-    for s in (1, -1):
-        m.add(hull([D + Vector((x * s, y, z)) for x, y, z in ((0.06, 0.0, 0.2), (0.18, 0.02, 0.16), (0.12, 0.08, 0.2), (0.17, 0.02, 0.46))], g, 0.012).set(lift=0.05), bone="dog")
-        m.add(eye(D + Vector((0.115 * s, -0.17, 0.115)), (0.06, 0.042), (0.5 * s, -1, 0.5)), bone="dog")
-        m.add(horn([D + Vector((0.055 * s, -0.37, -0.06)), D + Vector((0.065 * s, -0.4, -0.12)), D + Vector((0.06 * s, -0.38, -0.19))], 0.026, n=5), bone="dog")
-        m.add(eye((0.6 + 0.15 * s, -0.97, 0.75), (0.1, 0.062), (0.1 * s, -1, 0.35)), bone="eyes")
-    # A gnawed bone before the door.
-    m.add(tube([(-0.36, -1.16, 0.2), (-0.26, -1.16, 0.2), (0.26, -1.2, 0.2), (0.36, -1.2, 0.2)], [0.1, 0.055, 0.055, 0.1], 7, "bone"), bone="pad")
-
-    def idle(t):
-        look = curve(t, (0, 0), (0.15, 24), (0.35, 24), (0.5, -18), (0.7, -18), (0.85, 0))
-        blink = curve(t, (0.3, 1), (0.33, 0.05), (0.36, 1), (0.8, 1), (0.83, 0.05), (0.86, 1))
-        return {"dog": dict(r=(3 * wave(t, 2), 0, look), p=(0, 0.02 * wave(t, 2), 0)), "jaw": (10 + 8 * wave(t, 6), 0, 0), "eyes": dict(p=(0.05 * wave(t), 0, 0), s=(1, 1, blink)), "roof": dict(s=(1, 1, 1 + 0.008 * wave(t, 2)))}
-    fit(m, 0.98)
-    m.clip("idle", 6.0, idle, True)
-    ruin(m, 0.95, ("roof", (0, 8, 4), 0.35), ("dog", (0, 0, 0), 1.6), ("eyes", (0, 0, 0), 1.0))
     m.build()
 
 
@@ -699,4 +559,4 @@ def drill_nest():
     m.build()
 
 
-UNITS = (bone_altar, puffer_pit, warren, kennel, milk_den, flue, tunnel_worm, whip_worm, drill_nest)
+UNITS = (puffer_pit, warren, milk_den, flue, tunnel_worm, whip_worm, drill_nest)
