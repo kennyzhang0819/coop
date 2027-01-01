@@ -28,6 +28,7 @@
 | `attack` | `u` | anybody who can be hit, also one's own, the ally's and what is nobody's but has health; also for armed structures, set units and a safehouse with people in it, if it is in reach. `world.attack_error(u, t)` says why not |
 | `hold`, `stop` | | `stop` empties the queue and breaks off a channel, not a change of form |
 | `follow`, `board` | `u` | `board` a transport or safehouse of one's own |
+| `gather` | `u` ore or a pump, or nothing | workers only: back to their places; with `u` the nearest of them gets that one and changes places with who had it. `world.crews` {hall: {patch or pump: miner}}. `u.away`: told to do something else, nobody calls it back |
 | `cast` | `a`, and `p` or `u` as the ability's `aim` says | `world.cast_error(u, a)`, `world.good_target(u, a, t)`, `world.point_error(u, a, p)`, `world.range_of(u, a)` |
 
 The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 going, 1 digging, 2 carrying home) itself. An `amove` may have `u`: to join somebody who walks about.

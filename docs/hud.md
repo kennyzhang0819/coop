@@ -35,7 +35,9 @@ Input never waits for it. It can be switched off in the settings.
 
 ## Settings
 
-Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, quick cast, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
+The one place for how the game behaves; the pause menu only has Resume, Settings, Restart and Quit, and the title leads there too. [Display](images/hud/settings-display.jpg): full screen, quality, render scale, HUD size, motion, letters. [Controls](images/hud/settings-controls.jpg): arrows or WASD, speed, screen edge, keys by letter or by place, quick cast. [Keys](images/hud/settings-keys.jpg): docs/controls.md. Mouse: what it does.
+
+`view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `ROWS` of `view/hud/menu.gd`. Quality and scale change at once (`again` of `view/light3d.gd`), but lamps on the land only with the next game; `quality=` and `scale=` on the command line go before them. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
 ## Marks on the ground
 

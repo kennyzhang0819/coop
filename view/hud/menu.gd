@@ -3,15 +3,24 @@ extends Control
 
 const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
-const KEYS := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another"],
-	["Ctrl + digit", "make a group"], ["Digit", "select it; twice: go there"], ["Tab", "next kind in the selection"], ["Escape", "cancel, back"],
-	["F2", "the whole army"], ["Space", "where something happened"], ["Backspace", "next base"], ["Alt + Q W E R", "powers"], ["Alt + click", "ping; hold for more words"],
-	["Wheel, arrows", "zoom, move the camera"], ["F5 to F8", "places; Ctrl keeps one"], ["Pause, F11", "stop, full screen"]]
+const Keys := preload("res://view/keys.gd")
+const Quality := preload("res://view/quality3d.gd")
+const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
+const ROWS := {
+	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
+	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"]],
+}
+const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "By place"]}
+const MOUSE := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another; five units at once"],
+	["Ctrl + digit", "make a group; Shift adds to it, Alt takes them from others"], ["Digit", "select it; twice: go there"], ["Alt + click", "ping; hold for more words"], ["Wheel, middle button", "zoom, drag the view"],
+	["Escape", "cancel, back"]]
 
 var hud: CanvasLayer
 var spots: Array = []
 var over := "" # won or lost
-var page := "" # settings or keys
+var page := "" # one of TABS, or the first page
+var waits := "" # the action that is to get the next key pressed
+var said := "" # what came of the last one
 var greeting := false # the title, before the first game
 
 
@@ -26,6 +35,7 @@ func lay_out() -> void:
 
 func open(on: bool) -> void:
 	visible = on
+	_forget()
 	if greeting and not on:
 		greeting = false
 		hud.bare(false)
@@ -45,7 +55,8 @@ func back() -> void:
 
 
 func turn(to: String) -> void:
-	page = to
+	page = "display" if to == "settings" else to
+	_forget()
 	spots.clear()
 	queue_redraw()
 
@@ -55,6 +66,37 @@ func greet() -> void:
 	greeting = true
 	open(true)
 	hud.bare(true)
+
+
+func _forget() -> void:
+	waits = ""
+	said = ""
+	Keys.catching = false
+
+
+## A key was pressed while an action waits for one.
+func caught(e: InputEventKey) -> void:
+	if e.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]: # the other half is still to come
+		return
+	if e.keycode == KEY_ESCAPE:
+		_forget()
+		return
+	var id := waits
+	var why := Keys.why_not(Keys.combo(e))
+	var told := Keys.bind(id, Keys.combo(e))
+	_forget()
+	said = told
+	if why != "": # it goes on waiting
+		_wait(id)
+		said = why
+	Settings.keep_keys()
+	hud.stale()
+
+
+func _wait(id: String) -> void:
+	waits = id
+	said = ""
+	Keys.catching = true
 
 
 ## The game is over. Who closes the page looks on; it does not come back.
@@ -67,8 +109,9 @@ func _draw() -> void:
 	spots.clear()
 	draw_rect(Rect2(Vector2.ZERO, hud.view), Color(Brush.INK, 0.5 if not greeting else 0.25))
 	match page:
-		"settings": _settings()
+		"display", "controls": _settings()
 		"keys": _keys()
+		"mouse": _mouse()
 		_: _title() if greeting else (_main() if over == "" else _end())
 
 
@@ -90,9 +133,8 @@ func _button(r: Rect2, id: String, s: String, act: Callable, ink: Color, size_ :
 
 
 func _main() -> void:
-	var full: bool = hud.play.is_full()
-	var rows := [["resume", "Resume", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["keys", "Keys", turn.bind("keys")],
-		["full", "Window" if full else "Full Screen", hud.play.fullscreen], ["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
+	var rows := [["resume", "Resume", open.bind(false)], ["settings", "Settings", turn.bind("settings")],
+		["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
 	var s := _sheet("Paused", 290, rows.size() * 40 + 100)
 	var y: float = s[0].position.y + hud.px(68)
 	for q: Array in rows:
@@ -108,7 +150,7 @@ func _title() -> void:
 	Brush.long(self, "a_stroke", Rect2(mid - Vector2(wide / 2.0 + hud.px(150), hud.px(72)), Vector2(wide + hud.px(300), hud.px(144))), 150, 330)
 	Brush.text(self, mid, name_, big, Brush.GOLD, 0, true)
 	var y: float = mid.y + hud.px(104)
-	for q: Array in [["play", "Play", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["keys", "Keys", turn.bind("keys")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
+	for q: Array in [["play", "Play", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
 		var r := Rect2(mid.x - hud.px(105), y, hud.px(210), hud.px(44))
 		Brush.long(self, "a_slip", r, 60, 60)
 		_button(r, q[0], q[1], q[2], Brush.CREAM, 24 if q[0] == "play" else 20)
@@ -133,43 +175,117 @@ func _end() -> void:
 		y += hud.px(40)
 
 
+## The sheet of a page of the settings with its tabs; gives back [sheet, colours, where the rows begin].
+func _tabbed(wide: float, tall: float) -> Array:
+	var s := _sheet("Settings", wide, tall + 166)
+	var each: float = hud.px(112)
+	var x: float = s[0].get_center().x - each * TABS.size() / 2.0
+	var y: float = s[0].position.y + hud.px(62)
+	for t: Array in TABS:
+		var r := Rect2(x, y, each, hud.px(32))
+		if page == t[0]:
+			Brush.bar(self, r.grow_individual(-hud.px(6), -hud.px(3), -hud.px(6), -hud.px(3)), 1.0, Color(Brush.GOLD, 0.3), Color.TRANSPARENT)
+		_button(r, "tab_" + t[0], t[1], turn.bind(t[0]), Brush.GOLD if page == t[0] else s[1][0], 18)
+		x += each
+	_button(Rect2(s[0].get_center().x - hud.px(60), s[0].end.y - hud.px(50), hud.px(120), hud.px(38)), "back", "Back", turn.bind(""), s[1][0])
+	return [s[0], s[1], y + hud.px(56)]
+
+
 func _settings() -> void:
-	var rows := [["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters"], ["quick", "Quick cast: on letting go of the key"], ["camera", "Camera speed"], ["edges", "Screen edge moves the camera"]]
-	var s := _sheet("Settings", 460, rows.size() * 38 + 140)
+	var rows: Array = ROWS[page]
+	var s := _tabbed(560, ROWS.display.size() * 38)
 	var x: float = s[0].position.x + hud.px(36)
 	var right: float = s[0].end.x - hud.px(36)
-	var y: float = s[0].position.y + hud.px(88)
+	var y: float = s[2]
 	for q: Array in rows:
-		var v: Variant = Settings.value(q[0])
+		var k: String = q[0]
+		var v: Variant = hud.play.is_full() if k == "full" else Settings.value(k)
 		Brush.text(self, Vector2(x, y), q[1], hud.font_px(18), s[1][0])
 		var a := Vector2(hud.px(34), hud.px(34))
+		var wide: float = hud.px(164)
 		if v is bool:
-			_button(Rect2(right - hud.px(124), y - a.y / 2, hud.px(124), a.y), q[0], "On" if v else "Off", _change.bind(q[0], not v), Brush.GOLD if v else s[1][1], 18)
+			var words: Array = WORDS.get(k, ["Off", "On"])
+			var act: Callable = hud.play.fullscreen if k == "full" else _change.bind(k, not v)
+			_button(Rect2(right - wide, y - a.y / 2, wide, a.y), k, words[int(v)], act, Brush.GOLD if v or WORDS.has(k) else s[1][1], 18)
 		else:
-			var all: Array = Settings.CHOICES[q[0]]
+			var all: Array = Settings.CHOICES[k]
 			for by: int in [-1, 1]:
 				if all.find(v) + by >= 0 and all.find(v) + by < all.size():
-					_button(Rect2(Vector2(right - hud.px(124) if by < 0 else right - a.x, y - a.y / 2), a), q[0] + ("-" if by < 0 else "+"), "<" if by < 0 else ">", _step.bind(q[0], by), s[1][2])
-			Brush.text(self, Vector2(right - hud.px(62), y), "%d%%" % roundi(v * 100), hud.font_px(18), Brush.GOLD, 0, true)
+					_button(Rect2(Vector2(right - wide if by < 0 else right - a.x, y - a.y / 2), a), k + ("-" if by < 0 else "+"), "<" if by < 0 else ">", _step.bind(k, by), s[1][2])
+			var word: String = "%d%%" % roundi(float(v) * 100) if v is float or v.is_valid_float() else {"auto": "Automatic", "dynamic": "Adapts"}.get(v, v.capitalize())
+			Brush.text(self, Vector2(right - wide / 2.0, y), word, hud.font_px(18 if word.length() < 14 else 14), Brush.GOLD, 0, true)
 		y += hud.px(38)
-	_button(Rect2(s[0].get_center().x - hud.px(60), y - hud.px(6), hud.px(120), hud.px(38)), "back", "Back", turn.bind(""), s[1][0])
 
 
+## Every key, in columns by what it is for. A press on one, then the new key.
 func _keys() -> void:
-	var half := ceili(KEYS.size() / 2.0)
-	var s := _sheet("Keys", 690, half * 27 + 130)
-	for i in KEYS.size():
-		var at := Vector2(s[0].position.x + hud.px(34 + i / half * 318), s[0].position.y + hud.px(80 + i % half * 27))
-		Brush.text(self, at, KEYS[i][0], hud.font_px(17), s[1][2], -1, true)
-		Brush.text(self, at + Vector2(hud.px(112), 0), KEYS[i][1], hud.font_px(17), s[1][0])
-	_button(Rect2(s[0].get_center().x - hud.px(60), s[0].end.y - hud.px(52), hud.px(120), hud.px(38)), "back", "Back", turn.bind(""), s[1][0])
+	var groups := {}
+	for id: String in Keys.ACTIONS:
+		groups.get_or_add(Keys.ACTIONS[id][1], []).append(id)
+	var columns := [["Units", "Base"], ["Army", "Powers"], ["View", "Game"]]
+	if Keys.by_place:
+		groups["On the card"] = range(Keys.PLACES).map(func(i: int) -> String: return "place%d" % (i + 1))
+		columns.append(["On the card"])
+	var row: float = hud.px(25)
+	var each: float = hud.px(246)
+	var s := _tabbed(246 * columns.size() + 40, 14 * 25 + 54)
+	for c in columns.size():
+		var x: float = s[0].position.x + hud.px(24) + c * each
+		var y: float = s[2] - hud.px(8)
+		for g: String in columns[c]:
+			Brush.text(self, Vector2(x, y), g, hud.font_px(16), s[1][2], -1, true)
+			y += row
+			for id: String in groups[g]:
+				var r := Rect2(x - hud.px(4), y - row / 2, each - hud.px(8), row)
+				var on := waits == id
+				var st: int = hud.state("key_" + id, r)
+				if on or st > 0:
+					Brush.bar(self, r.grow_individual(0, -hud.px(1), 0, -hud.px(1)), 1.0, Color(Brush.GOLD, 0.45 if on else 0.22), Color.TRANSPARENT)
+				var name_: String = Keys.name_of(id) if not id.begins_with("place") else "Place " + id.trim_prefix("place")
+				var key := "?" if on else Keys.says(Keys.of(id))
+				Brush.fitted(self, Vector2(x + hud.px(2), y), name_, hud.font_px(16), each - hud.px(26) - Brush.wide(key, hud.font_px(16), true), s[1][0])
+				Brush.text(self, Vector2(r.end.x - hud.px(6), y), key, hud.font_px(16), Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD, 1, true)
+				spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
+				y += row
+			y += hud.px(8)
+	var foot: float = s[0].end.y - hud.px(72)
+	var word := said
+	if waits != "" and said == "":
+		word = "Press the new key for %s. Escape leaves it" % Keys.name_of(waits)
+	elif waits == "" and said == "":
+		word = "Press a line, then the new key"
+	Brush.text(self, Vector2(s[0].position.x + hud.px(24), foot), word, hud.font_px(16), Brush.WARN if said != "" else s[1][1])
+	_button(Rect2(s[0].end.x - hud.px(150), foot - hud.px(17), hud.px(130), hud.px(34)), "usual", "All defaults", _usual, s[1][2], 17)
+
+
+func _usual() -> void:
+	_forget()
+	Keys.reset()
+	Settings.keep_keys()
+	hud.stale()
+
+
+func _mouse() -> void:
+	var s := _tabbed(620, MOUSE.size() * 30)
+	for i in MOUSE.size():
+		var at := Vector2(s[0].position.x + hud.px(34), s[2] + hud.px(30) * i)
+		Brush.text(self, at, MOUSE[i][0], hud.font_px(17), s[1][2], -1, true)
+		Brush.text(self, at + Vector2(hud.px(165), 0), MOUSE[i][1], hud.font_px(17), s[1][0])
 
 
 func _change(k: String, v: Variant) -> void:
 	Settings.set_to(k, v)
-	hud.settle()
+	_take_up(k)
 
 
 func _step(k: String, by: int) -> void:
 	Settings.step(k, by)
+	_take_up(k)
+
+
+func _take_up(k: String) -> void:
+	if k in ["quality", "scale"]:
+		Quality.level = Settings.quality
+		Quality.scale = Settings.scale
+		get_tree().call_group("light", "again")
 	hud.settle()

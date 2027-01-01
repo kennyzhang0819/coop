@@ -541,4 +541,4 @@ func _pair(quarter: int) -> void:
 
 
 func _soft(u: Unit) -> bool:
-	return u.worker and not u.orders.is_empty() and u.orders[0].t in ["gather", "build"]
+	return u.worker and not u.orders.is_empty() and u.orders[0].t == "mine"
