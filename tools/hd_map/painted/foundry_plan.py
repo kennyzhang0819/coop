@@ -74,7 +74,7 @@ put("tank", 73.7, 153.5)
 put("ingots", 66.3, 149.8)
 put("ingots", 73.7, 149.8)
 # the crane yard
-for x in (114.6, 126.6):
+for x in (114.6, 125.6):
     put("crane", x, 117.2)
 for x, y, up, t in ((110.4, 114.2, 0, 0), (110.4, 114.2, 1.36, 3), (114.2, 114.4, 0, 0), (118.4, 118.9, 0, 90), (121.2, 114.3, 0, 0), (124.9, 114.3, 0, 0), (123.1, 114.3, 1.36, -2), (129.6, 115.2, 0, 90), (112.2, 119.4, 0, 0), (126.0, 119.5, 0, 0), (129.9, 119.4, 0, 0)):
     put("crate", x, y, float(up), t)
@@ -82,9 +82,9 @@ put("ingots", 122.2, 118.6)
 put("ingots", 115.6, 119.5)
 # the great chimney between the two starts, a furnace behind it
 put("chimney", 43.6, 22.6, 2.0)
-put("furnace", 43.9, 14.6, 2.0, 0, 0, 0.84)
+put("furnace", 43.5, 15.8, 2.0, 0, 0, 0.84)
 # the wreck: an engine on its side, its wagons after it
-put("engine", 64.2, 64.6, 0.95, -18, 84)
+put("engine", 63.3, 64.4, 0.95, -18, 84)
 put("wagon", 59.2, 65.6, 0.55, 24, 70)
 put("wagon", 58.6, 62.4, 0.0, -38)
 put("wagon", 65.4, 62.0, 0.0, 12, 0, 0.95)
