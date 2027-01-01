@@ -2,8 +2,8 @@
  "faction": "beasts",
  "height": 0.95,
  "wide": 2.35,
- "tris": 6605,
- "parts": 73,
+ "tris": 5929,
+ "parts": 68,
  "bones": 30,
  "stride": 0.62,
  "look": {

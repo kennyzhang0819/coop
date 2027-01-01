@@ -61,7 +61,7 @@ func _init() -> void:
 				if from != "" and FileAccess.file_exists(from + name + ".json"):
 					Hd.PAINTED_DIR = from
 				Hd.facts.erase(name)
-				var c: Color = Units.Dyes.of(name, "", team, Hd.has(name))
+				var c: Color = Units.Dyes.of(name, team)
 				var m: Node3D = Hd.make(name, c) if Hd.has(name) else Units.body(name)
 				Hd.PAINTED_DIR = kept
 				var p := mid + Vector2((i - (who.size() - 1) / 2.0) * gap, (r - (rows - 1) / 2.0) * 3.4)

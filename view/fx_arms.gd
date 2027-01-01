@@ -76,3 +76,31 @@ static func strike(fx: Node3D, o: Dictionary, at: Vector3, t: RefCounted) -> voi
 	if t == null or not t.air:
 		s.lay(S.CRACKS, S.BLUE, fx.land_at(Vector2(at.x, at.z)), 0.7, 1.3, 1.6, 7.0, 0.02, fx.luck() * TAU)
 	fx.light(at, Color(0.5, 0.78, 1.0), 6.0, 5.0, 0.22)
+
+
+## The Pollen Mother's: two dandelion seeds that sail over, a tuft of white down above a small brown seed, and come apart where they land.
+static func seeds(fx: Node3D, a: Vector3, b: Vector3, t: RefCounted) -> void:
+	var s: S = fx.spells
+	var side: Vector3 = (b - a).cross(Vector3.UP).normalized()
+	for i in 2:
+		var from: Vector3 = a + fx.spread(0.6, 0.3)
+		var end: Vector3 = fx.spread(0.3, 0.25)
+		var bend: float = (fx.luck() - 0.5) * 2.4
+		var fly: float = 0.42 + 0.08 * i
+		fx.during(0.07 * i, fly, func(age: float, _delta: float) -> void:
+			var k := age / fly
+			var to: Vector3 = (fx.body_of(t) if t != null and t.hp > 0.0 else b) + end
+			var p := from.lerp(to, k) + side * bend * sin(PI * k) + Vector3(0, 0.9 * sin(PI * k), 0)
+			var lean: Vector3 = (fx.cam.basis.y * 0.9 - (to - from).normalized() * 0.5).normalized()
+			var tuft := p + lean * 0.42
+			s.stroke_now(S.EARTH, p - lean * 0.16, p, 0.075, 0.045)
+			s.stroke_now(S.STEAM, p, tuft, 0.022, 0.016, 0, 0.8)
+			for j in 9: # the down, a fan of fine hairs
+				var w := (j - 4) * 0.36
+				var hair: Vector3 = lean * cos(w) + fx.cam.basis.x * sin(w)
+				s.stroke_now(S.NIGHT, tuft, tuft + hair * 0.40, 0.014, 0.048, 0, 0.9))
+		fx.later(0.07 * i + fly, func() -> void:
+			var at: Vector3 = (fx.body_of(t) if t != null else b) + end
+			s.film(S.STAR, S.NIGHT, at, 0.25, 0.45, 0.16)
+			fx.throw_(fx.leaves, at, 3, Vector3.UP * 0.5, 1.4, 0.07, Color(0.95, 0.96, 0.92), 0.0, 0.0, 1.0, 1.6)
+			fx.hurt(t, at, (b - a).normalized(), 1.0))

@@ -22,7 +22,7 @@ func _init() -> void:
 	board.reveal = true
 	board.cam.look_at_place(MID)
 	var w: RefCounted = board.world
-	for q: Array in [["flamer", "during", 2.0], ["buggy", "during", 4.0], ["croc_set", "stands", 6.0], ["storm_lotus", "during", 8.0], ["nurse", "during", 4.0]]:
+	for q: Array in [["flamer", "during", 2.0], ["buggy", "during", 4.0], ["croc_set", "stands", 6.0], ["storm_lotus", "during", 8.0], ["nurse", "during", 4.0], ["pollen_mother", "during", 6.0]]:
 		var u: RefCounted = w.spawn(q[0], 0, MID)
 		var t: RefCounted = w.spawn("rhino", 0 if q[0] == "nurse" else 2, MID + Vector2(q[2], 0))
 		u.orders = [{"t": "hold"}]
@@ -42,6 +42,8 @@ func _init() -> void:
 		for i in 60:
 			show(board, w)
 		ok(board.fx.count()[q[1]] == 0, "%s: and it is over" % q[0])
+	for k: String in board.fx.zones.PAINT:
+		ok(not board.fx.zones.paint_of({"k": k, "team": 0}) in [Spells.FIRE, Spells.BLOOD], "our %s is not painted as a danger" % k)
 	var text := FileAccess.get_file_as_string("res://view/shaders3d/spell_tones.gdshaderinc")
 	var of_paint := 0
 	var violet: Array[String] = []

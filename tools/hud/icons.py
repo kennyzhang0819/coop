@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from paint import Canvas, save, rgb, spline
 
 SIZE = 128
-STEEL, GOLD, WOOD, BLUE, RED, LEAF, BONE, VIOLET, CYAN = '#8f97a8', '#dca338', '#9a6238', '#3a72d8', '#cf4536', '#6aa63e', '#e6d6b0', '#8a5cc8', '#4cc4e0'
+# OURS is the player's crimson, as OWNERS in view/units3d.gd
+STEEL, GOLD, WOOD, OURS, RED, LEAF, BONE, VIOLET, CYAN = '#8f97a8', '#dca338', '#9a6238', '#c8323c', '#cf4536', '#6aa63e', '#e6d6b0', '#8a5cc8', '#4cc4e0'
 
 
 def turned(pts, deg, at=(50, 50), scale=1.0, move=(0, 0)):
@@ -51,11 +52,11 @@ def stop(c): # an open gauntlet
     c.form(c.line([(86, 45), (76, 56), (64, 68)], 12.5, True), STEEL, 6, 1.15)
     c.form(c.blob([(28, 46), (50, 41), (71, 46), (72, 64), (64, 76), (36, 76), (28, 64)]), STEEL, 12, 1.1)
     c.stroke([(36, 54), (50, 58), (64, 53)], '#5b6078', 2.2, a=0.75)
-    c.form(c.blob([(31, 74), (50, 71), (69, 74), (74, 93), (50, 97), (26, 93)]), BLUE, 9, 1.0)
+    c.form(c.blob([(31, 74), (50, 71), (69, 74), (74, 93), (50, 97), (26, 93)]), OURS, 9, 1.0)
     c.form(c.line([(29, 76), (50, 73), (71, 76)], 6, True), GOLD, 3, 1.1, ink=1.1)
 
 
-def shield_(c, face=BLUE, sign=True):
+def shield_(c, face=OURS, sign=True):
     out = [(50, 6), (70, 11), (88, 12), (87, 44), (76, 72), (50, 95), (24, 72), (13, 44), (12, 12), (30, 11)]
     c.form(c.blob(out), GOLD, 5, 1.2)
     c.form(c.blob(turned(out, 0, (50, 48), 0.80)), face, 16, 0.9, ink=1.0)
@@ -86,7 +87,7 @@ def patrol(c): # round and back
 
 def rally(c):
     c.form(c.line([(27, 12), (30, 94)], 7), WOOD, 4, 1.1, grain=1, way=90)
-    c.form(c.blob([(29, 15), (45, 12), (62, 20), (92, 17), (80, 35), (90, 54), (62, 57), (45, 49), (30, 54)]), BLUE, 12, 0.9, rough=1.6)
+    c.form(c.blob([(29, 15), (45, 12), (62, 20), (92, 17), (80, 35), (90, 54), (62, 57), (45, 49), (30, 54)]), OURS, 12, 0.9, rough=1.6)
     c.form(c.blob(turned([(50, 50), (60, 44), (70, 50), (60, 58)], 0, (60, 50), 1, (-3, -15))), BONE, 4, 1, ink=1)
     c.form(c.disc(27, 9, 7), GOLD, 5, 1.1)
     c.form(c.blob([(12, 92), (30, 84), (48, 92), (30, 97)]), LEAF, 5, 1)
@@ -156,7 +157,7 @@ def copper(c): # a sack with something blue in it
 
 def supply(c): # a house one can live in
     c.form(c.box(22, 44, 56, 50, 3), '#dcc08c', 10, 0.9)
-    c.form(c.poly([(50, 5), (95, 48), (88, 57), (12, 57), (5, 48)], 1.6), BLUE, 12, 1.1)
+    c.form(c.poly([(50, 5), (95, 48), (88, 57), (12, 57), (5, 48)], 1.6), OURS, 12, 1.1)
     for y, a, b in ((34, 30, 70), (45, 18, 82)):
         c.stroke([(a, y), (50, y + 2), (b, y)], '#1d3c8c', 2.2, a=0.6)
     c.form(c.blob([(40, 95), (40, 72), (50, 64), (60, 72), (60, 95)]), '#6a3e2c', 6, 1)
@@ -193,7 +194,7 @@ def siege(c): # spades driven into the ground
         c.form(c.line([(50, 30), (50 + s * 26, 44), (50 + s * 31, 76)], 10, True), STEEL, 6, 1.1)
         c.form(c.poly([(50 + s * 20, 66), (50 + s * 42, 66), (50 + s * 31, 90)], 1), GOLD, 6, 1.1)
     c.form(c.poly([(37, 56), (63, 56), (50, 90)], 1), GOLD, 7, 1.1)
-    c.form(c.box(33, 8, 34, 21, 5), BLUE, 8, 1.1)
+    c.form(c.box(33, 8, 34, 21, 5), OURS, 8, 1.1)
 
 
 def mend(c): # a heart, bandaged
@@ -256,7 +257,7 @@ def arrow(c, deg, at, s, flame=False):
     t = lambda p: turned(p, deg, (50, 50), s, at)
     c.form(c.line(t([(50, 10), (50, 76)]), 5.5 * s), WOOD, 3, 1.1, ink=1.3)
     for q in (-1, 1):
-        c.form(c.poly(t([(50, 30), (50 + q * 13, 16), (50 + q * 13, 2), (50, 12)]), 0.5), BLUE, 4, 1, ink=1.2)
+        c.form(c.poly(t([(50, 30), (50 + q * 13, 16), (50 + q * 13, 2), (50, 12)]), 0.5), OURS, 4, 1, ink=1.2)
     c.form(c.poly(t([(36, 68), (50, 98), (64, 68), (50, 74)]), 0.5), '#b8c0d0', 6, 1.2, ink=1.4)
 
 

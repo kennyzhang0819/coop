@@ -63,7 +63,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- **A unit has colours of its own, and wears its owner's only as a badge** (the owner of the game, 1 January 2027: "the whole units design is just a color that can change ... units should still have identity"). 8 to 12 percent of what the camera sees, 15 at most, in ONE place that is a thing somebody would dye: a scarf, a sail, a plume, a stripe of war paint. Never the mane, the wings, the whole cloak or the body. What is left gets the unit's own colour, so that one could name it from a patch of it. Test: in blue and in red it is plainly the same creature. Measure: `tools/team_share.gd`. Owners' colours (`OWNERS` in `view/units3d.gd`): the player crimson, the ally gold, the Blight violet, and no blue: the owner of the game does not like it. Who is not repainted yet has a colour of his own for all of his alpha in `view/dyes.gd`; repaint him and take his line out. The foe is always the Blight, known by its violet and its dead, so sides are told apart without more.
+- **The owner's colour** covers about a quarter of a unit at most, as the game's camera sees it, in few large pieces; beside it a unit has colours of its own (`tools/team_share.gd` measures). Owners' colours (`OWNERS` in `view/units3d.gd`): the player crimson, the ally gold, the Blight violet, and no blue: the owner of the game does not like it. For some hours on 1 January 2027 it was to be a badge of a tenth only; they took that back. The Blight's cloth has colours of its own (`view/dyes.gd`).
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -135,7 +135,7 @@ Written by the maker of the first five and of the two Beasts.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
-**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a tenth of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
+**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a quarter of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
 
 **Commonest mistakes.** Judged near by: what looks rich there is mush at the game's distance, and in grey it shows at once. Made by adding: folds, marks and extra plates look stuck on; take away first, then make what is left bigger. Pale warm places turn golden, as saturation is raised twice: keep bone and pale hide nearly grey in the skin (`bony` in `brute.py`). Also: a longer weapon reaches under the ground (make it broader); a bigger head hides in what hangs before it; a part made bigger alone leaves its neighbour.
 
@@ -184,33 +184,16 @@ Each has one colour by which one could name it from a patch; the owner's is a ba
 
 ## The colours of the Beasts
 
-Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
+The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is crimson, gold or violet. Measured with `tools/team_share.gd`.
 
-![Dire Wolf and Impostor, before and after](images/units/badge_trial_beasts.jpg)
-
-| | Its own | The owner's | |
-| --- | --- | --- | --- |
-| Dire Wolf | ash black, embers deep in the mane | war paint: brow, spine, three fingers over each haunch | done, 8 % |
-| Impostor | a cloak sewn of moss, ochre and plum, over fox red | the scarf | done, 12 % |
-| Quillback | chestnut, quills ringed cream and dark brown | a rag knotted round the quills | to do |
-| Rhino | basalt grey, a mane of rust | the flag and the cloth under it | to do |
-| Brood Moth | ivory wings with golden eyes | a silk sash round the breast | to do |
-| Ore Beetle | polished bronze | one stripe over the shell | to do |
-| Snapper | jade skin, a shell of dark stone | the ring of shields along the ridge | to do |
-| Puffer | olive, the gas shining through | a kerchief | to do |
-| Bile Toad | aubergine, a pale throat | the strap round his vat | to do |
-| Gazer | copper, scales of the eye | a scarf behind the eye | to do |
-| Nurse Bee | white wool and honey | the apron over her honey | to do |
-| Burrower | mud gold | the cloth between the ribs of his back | to do |
-| Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
-| Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
-| Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
-| Locust | straw green | a band over the wing cases | done, 8 % |
-| Brood Nest | clay, with the comb's amber | a garland round the comb | done, 12 % |
-| Mothling | chalk and silver | a ribbon, tied in a bow | done, 10 % |
-| Blowfly | bottle green, shining | a ribbon at the waist | to do |
-| Sporecap, Sporeling | mauve hats, pale warts | the hatband | done, 11 and 13 % |
-| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others | done, 12 % |
+| | Its own | The owner's |
+| --- | --- | --- |
+| Mothling | chalk and silver | a ribbon, tied in a bow |
+| Sporecap, Sporeling | sea-teal hats with cream warts | the hatband |
+| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others |
+| Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
+| Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
+| Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 
 ## The Humans, painted
 

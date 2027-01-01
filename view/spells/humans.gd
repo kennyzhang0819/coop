@@ -56,8 +56,8 @@ static func done_snipe(s: S, u: RefCounted, c: Dictionary) -> void:
 
 
 ## The bomb when it comes. The thread of light from his glass is in states3d.gd.
-static func area_nuke(s: S, _z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
-	s.lay_now(S.WAVE, S.BLOOD, at, r * (1.0 - fposmod(gone * 10.0, 1.0)) + 0.3, 0.35, 24.0, 0.0, Color(1, 1, 1, 0.55))
+static func area_nuke(s: S, z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
+	s.lay_now(S.WAVE, s.fx.zones.paint_of(z), at, r * (1.0 - fposmod(gone * 10.0, 1.0)) + 0.3, 0.35, 24.0, 0.0, Color(1, 1, 1, 0.55))
 	if left < 0.9:
 		var p := at + Vector3(-left * 7.0, left * 26.0, -left * 3.0)
 		var up := Vector3(-7.0, 26.0, -3.0).normalized()
@@ -392,7 +392,7 @@ static func cast_p_repair(s: S, _u: Variant, e: Dictionary) -> void:
 static func cast_p_barrage(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
 	var r: float = s.fx.world.Defs.POWERS.p_barrage.r
-	s.lay(S.COG, S.FIRE, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
+	s.lay(S.COG, S.SUN, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
 
 
 ## They come in from behind the Marshal on tails of steam.
