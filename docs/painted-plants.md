@@ -214,7 +214,7 @@ Two saplings bent toward each other, a bough tied across them, and a cloth of le
 
 ![Near by, in the game, and how the dew is handed down](images/units/dew_still.jpg)
 
-A winding stalk with three bells of lily of the valley, and four cupped leaves that hand the dew on, one to the next, down into a bowl of light: each bends under the drop and lets it slide. Dew is the point here, so its light is pale mint instead of amber. At the bowl drinks a fat ladybird, its wing cases in the owner's colour, as are the two ribbons at the top; it starts back when a drop falls and shakes its wings. Death: all drops come down at once, the stalk sinks winding, and the ladybird opens its wings and is gone. Weak: nothing in the model shows how full it is, or that it is giving.
+A winding stalk with three bells of lily of the valley, and four cupped leaves that hand the dew on, one to the next, down into a bowl of light: each bends under the drop and lets it slide. Dew is the point here, so its light is pale mint instead of amber. At the bowl drinks a fat ladybird, its wing cases in the owner's colour, as are the two ribbons at the top; it starts back when a drop falls and shakes its wings. Death: all drops come down at once, the stalk sinks winding, and the ladybird opens its wings and is gone. How full it is shows (`fills`): the dew on the leaves comes one leaf after the other from below, the light spreads over a dull bowl, and it flares while it fills somebody's shield.
 
 ### Pitcher
 
