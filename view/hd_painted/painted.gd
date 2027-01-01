@@ -76,13 +76,14 @@ func _water() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_water.gdshader")
 	m.set_shader_parameter("clouds", Kit.texture("moor/clouds"))
+	m.set_shader_parameter("tiles", (land as PaintedLand).tiles())
 	m.set_shader_parameter("shore", (land as PaintedLand).shore)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
 	var stones := PackedVector3Array()
 	for q: Array in look.get("stones", []):
 		stones.append(Vector3(q[0], q[1], q[2]))
-	stones.resize(12)
+	stones.resize(32)
 	m.set_shader_parameter("stones", stones)
 	var p := PlaneMesh.new()
 	p.size = Vector2(ground.size) + Vector2.ONE * Ground.PAD * 2.0

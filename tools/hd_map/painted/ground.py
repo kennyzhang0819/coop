@@ -61,13 +61,13 @@ class Canvas:
         c, d = int((y - reach - self.y0) * self.ppm), int((y + reach - self.y0) * self.ppm) + 1
         return slice(max(0, c), max(0, min(self.h, d))), slice(max(0, a), max(0, min(self.w, b)))
 
-    def noise(self, metres, seed, octaves=2):
+    def noise(self, metres, seed, octaves=2, x=None, y=None):
         """Soft noise, 0 to 1; the same place gets the same value on every canvas."""
         out, amp, total = 0, 1.0, 0
         for o in range(octaves):
             g = np.random.default_rng(seed * 101 + o).random((420, 420))
             s = metres / 2 ** o
-            out = out + amp * nd.map_coordinates(g, [(self.y + 60) / s, (self.x + 60) / s], order=3, mode="wrap")
+            out = out + amp * nd.map_coordinates(g, [((self.y if y is None else y) + 60) / s, ((self.x if x is None else x) + 60) / s], order=3, mode="wrap")
             total += amp
             amp *= 0.5
         return np.clip((out / total - 0.5) * 1.5 + 0.5, 0, 1)
@@ -239,8 +239,11 @@ def flower(c, img, x, y, size, tone):
 
 GRASS, LIT, DEEP = col("#7a914c"), col("#9bac58"), col("#4c7558")
 RIDGE, WILD = col("#8fa252"), col("#416a5a")
+# grass, in the sun, in the deep, of each part of the map: the west has the three above
+MOODS = {"north": ("#94894a", "#bd9c50", "#6c6a4b"), "middle": ("#5f9166", "#88b06c", "#3f766c"), "south": ("#647e40", "#84973f", "#3b5d42")}
 SAND, SANDLIT, SANDEDGE = col("#a38b65"), col("#b89f74"), col("#7c674b")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
+WATER = [col(h) for h in ("#86b8a4", "#4c9096", "#3c7486", "#2c5870", "#68a3a6")]  # shoal, near, far, deep, where the wind runs
 ROCK, MOSS = col("#68716f"), col("#62773f")
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
@@ -263,10 +266,18 @@ def shapes(c):
     way = way + (n2 - 0.5) * 1.1 + (n3 - 0.5) * 0.5
 
     # --- large shapes, soft
-    g = mix(mix(np.broadcast_to(GRASS, c.x.shape + (3,)), LIT, step(0.50, 0.72, n1) * 0.75), DEEP, step(0.46, 0.25, n1) * 0.7)
-    g = mix(g, RIDGE, step(-0.3, 0.5, up) * 0.45)
+    wx, wy = c.x + (c.noise(17, 21) - 0.5) * 26, c.y + (c.noise(17, 22) - 0.5) * 26  # no straight border between the moods
+    part = {"north": step(52, 30, wy) * step(64, 82, wx), "middle": step(80, 98, wx) * step(38, 54, wy) * step(108, 92, wy), "south": step(96, 116, wy)}
+    tones = []
+    for i, own in enumerate((GRASS, LIT, DEEP)):
+        t = np.broadcast_to(own, c.x.shape + (3,))
+        for name, k in part.items():
+            t = mix(t, col(MOODS[name][i]), k)
+        tones.append(t)
+    g = mix(mix(tones[0], tones[1], step(0.50, 0.72, n1) * 0.75), tones[2], step(0.46, 0.25, n1) * 0.7)
+    g = mix(g, RIDGE, step(-0.3, 0.5, up) * 0.45 * (1 - 0.6 * part["north"]))
     wild = np.maximum(step(3.2, 0.3, -rock + (n2 - 0.5) * 2.0) * (up < 0.3), 0)
-    g = mix(g, WILD, wild * 0.70)
+    g = mix(g, mix(np.broadcast_to(WILD, g.shape), tones[2] * 0.85, np.maximum(part["north"], part["south"]) * 0.8), wild * 0.70)
     for q in PLAN.get("clear", []):
         g = mix(g, LIT, step(q[2], q[2] * 0.3, np.hypot(c.x - q[0], c.y - q[1]) + (n2 - 0.5) * 3) * 0.6)
     near = -water + 0.6  # the bank stands that far beyond the last dry cell
@@ -278,7 +289,16 @@ def shapes(c):
     g = mix(g, SHORE, step(1.15, 0.45, near + (n3 - 0.5) * 0.8))
     for q in PLAN.get("bare", []):
         g = mix(g, GRASS, step(q[2] * 1.1, q[2] * 0.5, np.hypot(c.x - q[0], c.y - q[1]) + (n3 - 0.5) * 1.5) * step(-0.1, 0.3, near))
-    g = mix(g, MUD, step(0.15, -0.7, near))
+    g = mix(g, MUD, step(0.15, -0.3, near))
+    # the water lies over this part of the land and shows it (painted_water.gdshader): paler by the shore, lanes of wind further out
+    far = -near - 0.3
+    sea = mix(mix(np.broadcast_to(WATER[0], g.shape), WATER[1], step(0.5, 1.5, far + (n3 - 0.5) * 0.5)), WATER[2], step(1.7, 3.6, far + (n2 - 0.5) * 1.6))
+    sea = mix(sea, WATER[3], step(4.0, 13.0, far + (n1 - 0.5) * 6))
+    u, v = c.x * 0.97 + c.y * 0.24 + (n1 - 0.5) * 5, -c.x * 0.24 + c.y * 0.97 + (n1 - 0.5) * 7
+    lanes = step(0.56, 0.70, c.noise(1.0, 31, 2, u / 11.0, v / 1.9)) * step(0.42, 0.62, c.noise(15, 32))
+    sea = mix(sea, WATER[4], lanes * step(1.5, 3.0, far) * 0.55)
+    sea = mix(sea, WATER[3], step(0.42, 0.28, c.noise(1.0, 33, 2, u / 13.0, v / 3.0)) * step(2.5, 5.0, far) * 0.5)
+    wet_ = step(0.0, 0.25, far)
     gap = step(-0.1, 0.25, rock) * (1 - step(-0.15, 0.25, up))  # under the cliffs
     g = mix(g, mix(np.broadcast_to(ROCK * 0.82, c.x.shape + (3,)), MOSS * 0.8, n2), gap)
     forest = step(0.6, 1.8, rock)
@@ -325,15 +345,18 @@ def shapes(c):
     falls = step(-0.8, -3.0, c.field(low_end, 0.6))
     shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
     shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
+    shaded = mix(shaded, sea * mix(np.ones(g.shape), SHADE, dark * 0.5), wet_)
     sun = 1 - np.maximum(np.maximum(shade, deep * 0.8), wild * 0.6)  # the dark grass under cliffs counts as half in shade
     lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)  # along the road on it, downwards in the grass
-    return shaded, sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie}
+    lie = np.where(wet_ > 0.5, 0.24 + (n2 - 0.5) * 0.5, lie)
+    return shaded, sun, {"grass": tones[1], "way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie}
 
 
 def open_():
     """How much sun is left, five dots a cell: who walks there darkens by it."""
     c = Canvas(*FROM, (SIDE * MANY * 10,) * 2, 10)
-    sun = nd.gaussian_filter(shapes(c)[1], 1.6)
+    sun = shapes(c)[1]
+    sun = nd.gaussian_filter(sun, 1.6)
     im = Image.fromarray((np.clip(sun, 0, 1) * 255 + 0.5).astype(np.uint8))
     im.resize((SIDE * MANY * 5,) * 2, Image.BOX).convert("RGB").save(os.path.join(OUT, "open.webp"), quality=90, method=5)
 
@@ -348,6 +371,7 @@ def tile(row, column):
     calm = 1 - 0.55 * step(0.3, -1.2, f["way"])
     strokes(c, img, guide, 3, 0.60, 1.5, 0.50, 0.042, f["lie"], calm * 0.9, 0.45, 0.014)
     strokes(c, img, guide * 1.04, 4, 0.34, 0.5, 0.45, 0.045, f["lie"], calm * 0.5 * (1 - f["on_way"]), 0.4, 0.014)
+    c.grass = f["grass"]
     details(c, img, f["way"], f["near"], f["rock"], f["up"], f["shade"], f["n1"])
     return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
@@ -391,7 +415,7 @@ def details(c, img, way, near, rock, up, shade, n1):
         k = mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3)
         if kind == "tuft":
             own = r.uniform(0.92, 1.06)
-            tuft(c, img, x, y, s, col("#587a4b") * k * own, col("#abbd66") * k * own, int(r.integers(5, 8)))
+            tuft(c, img, x, y, s, (col("#587a4b") * 0.3 + at(c.grass, x, y) * 0.48) * k * own, (col("#abbd66") * 0.3 + at(c.grass, x, y) * 0.80) * k * own, int(r.integers(5, 8)))
         elif kind == "stone":
             stone(c, img, x, y, s, (col("#8b8a80") if at(near, x, y) > 2 else col("#7c8785")) * k * r.uniform(0.9, 1.08))
         else:

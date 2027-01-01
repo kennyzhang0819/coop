@@ -46,9 +46,9 @@ def paint(mat, spec, what):
     c = k.mix(c, k.mix(lin("#e4e0ea"), lin("#fffaf0"), tone), 1.0, "MULTIPLY")
     c = k.mix(c, lin(edge), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
     if moss:
-        grows = k.math("ADD", k.range(up, 0.45, 0.95, 0.0, 0.55), k.math("MULTIPLY", k.noise(0.75, 1.0), 0.80))
+        grows = k.math("ADD", k.range(up, 0.45, 0.95, 0.0, 0.55), k.math("ADD", k.math("MULTIPLY", k.noise(0.42, 1.0), 0.80), k.math("MULTIPLY", k.range(k.ao(0.6), 0.55, 0.95, 1.0, 0.0), 0.22)))  # large and few, and in the joints
         green = k.mix(lin(moss), lin(mosslit), k.range(k.noise(3.0, 1.5), 0.47, 0.57))
-        c = k.mix(c, green, k.range(grows, 0.985, 1.01))
+        c = k.mix(c, green, k.range(grows, 0.95, 0.985))
     if HIGH:
         p = k.n("SeparateXYZ")
         k.put(g.outputs["Position"], p.inputs[0])
