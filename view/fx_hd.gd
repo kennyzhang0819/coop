@@ -839,8 +839,18 @@ func _on_blink(e: Dictionary) -> void:
 
 
 func _on_ring(e: Dictionary) -> void:
-	if not spells.mine(e):
+	if e.r >= 10.0: # a howl: so wide that dust and light would hide the whole battle
+		if sees(e.pos):
+			_wide_howl(land_at(e.pos), e.r)
+	elif not spells.mine(e):
 		super(e)
+
+
+## Sound that runs over the land: thin waves, one after the other, and rings of breath out of the pipes.
+func _wide_howl(g: Vector3, r: float) -> void:
+	for i in 4:
+		spells.lay(Spells.WAVE, Spells.ROT, g, 1.5, r * (1.0 - 0.12 * i), 0.95, 9.0, i * 0.17, luck() * TAU, Color(1, 1, 1, 0.5 - 0.08 * i))
+		spells.film(Spells.RING, Spells.ROT, g + Vector3(-0.6, 4.2, 0), 0.4, 2.0 + 0.3 * i, 0.6, i * 0.17, Vector3(0, 2.2, 0), Spells.FACE, luck() * TAU, 2.0, 0.0, Spells.SMOKE, Color(1, 1, 1, 0.7))
 
 
 func _on_grew(e: Dictionary) -> void:
