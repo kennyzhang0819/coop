@@ -8,6 +8,7 @@ const Orders := preload("res://view/orders3d.gd")
 const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
 const Hud := preload("res://view/hud.gd")
+const Ideas := preload("res://view/hud_ideas/pick.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
@@ -40,7 +41,7 @@ func _ready() -> void:
 	select = Select.new(self)
 	card = Card.new(self)
 	marks = Marks.new(self)
-	hud = Hud.new(self)
+	hud = Ideas.make(self)
 	pointer = Pointer.new(self)
 	add_child(marks)
 	add_child(hud)
