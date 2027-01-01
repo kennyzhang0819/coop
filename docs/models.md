@@ -35,6 +35,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 - `tests/models_check.gd` reads from `data/units.json` which clips a model needs.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
 - The facts (`index.json` for simple ones, a `.json` beside each baked one): `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
+- **An ability may have a clip that bears its name** (`stim_heavy`, `snipe`); without one `cast` is played. Who waits for it (channel) plays it so that `hit` falls as the wait ends, a loop goes round till then. `upper` in its facts names a bone: then the clip also plays over walking and shooting, on that bone and all that hangs from it (`view/layer3d.gd`). Its effect is `cast_<ability>` in `view/fx_humans.gd`, or a file like it for another faction. `tests/casts_check.gd` tries each.
 - Trains (`battle_bus`, `freighter`) have `idle`, `walk` and `death`, no `attack`. They look along +X and stand on the rails, not on the ground: the rails' heads are 0.35 up and 0.72 from the middle (`RAIL`, `GAUGE` in `blight_town.py`, as in `view/scenery.gd`). `long` in `index.json` is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
 - Burrowed (Snapper, Croc) `set` digs in. The heap of earth is a bone `dirt` that is tiny in every other clip; a part with `ghost=True` throws no painted shade. The Whip Worm has its clips with and without `s_`, as data/units.json gives it that prefix; `set` lets it rise out of the ground. The view turns it and the Dart Nest whole, toward whom they shoot.
 - **A clip leaves out bones that do not move in it**, and Godot leaves those as the last clip had them: a wolf that stops keeps his legs in mid-step. Set `deterministic = true` on the AnimationPlayer, then they go back to rest.
@@ -186,8 +187,8 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 
 | Unit | Triangles | Clips beside the four | Shots |
 | --- | --- | --- | --- |
-| Archer | 10.4k | `death2`, `death3` | `tip`, 0.14 s |
-| Sapper | 10.1k | `death2`, `death3` | `tip`, 0.17 s |
+| Archer | 10.4k | `death2`, `death3`, painted `stim` | `tip`, 0.14 s |
+| Sapper (painted 11.3k) | 10.1k | `death2`, `death3`, painted `stim_heavy` | `tip`, 0.17 s |
 | Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
 | Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
