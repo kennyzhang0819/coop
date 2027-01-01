@@ -418,7 +418,7 @@ func battle() -> void:
 	board.open("bell")
 	w = board.world
 	var twin: RefCounted = board.World.new() # the same game with nobody looking
-	twin.begin({"mission": "bell", "commanders": ["marshal", "gardener"], "seed": 1})
+	twin.begin({"mission": "bell", "commanders": ["marshal"], "seed": 1})
 	board.cam.look_at_place(MID)
 	var bare: Dictionary = board.fx.count()
 	var most := {}

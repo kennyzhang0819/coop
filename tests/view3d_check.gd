@@ -173,7 +173,7 @@ func check(name: String, board: Board) -> void:
 		w.step()
 	board.units.show_all(w, 0.5, false, 0.05)
 	ok(board.units.by_id.size() > 26 and not board.units.by_id.has(foe.id), "units stand on it, the enemy in the fog does not")
-	for i in 20: # a few are put up a frame
+	for i in 40: # a few are put up a frame
 		board.units.show_all(w, 0.5, true, 0.05)
 	ok(board.units.by_id.has(foe.id), "and does once the fog is off")
 

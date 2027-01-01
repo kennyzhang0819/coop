@@ -4,7 +4,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 
 ## Night Freight
 
-The Blight moves its stock by night over our rails. On the foundry, alone: the second base is free land with ore and vents.
+The Blight moves its stock by night over our rails. On the foundry, alone, as the sandbox: the place of a second base is a free expansion with ore and vents (`ally=gardener` puts him there).
 
 - **Stop the trains.** Eight of them, the first at 2:15, then one about every two minutes, on the upper or the lower track, announced 30 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
 - **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
@@ -53,7 +53,7 @@ Numbers: `data/missions/freight.json`, times in seconds.
 
 `World.begin({"game": "freight", ...})`. What the view needs, all of it in docs/sim.md: the events `goals`, `say` and `over`; `world.mission.goals(world)` gives objectives and clocks as `view/hud/goals.gd` takes them, `marks(world)` what the minimap shows besides what one sees (`what`: `train`, `mail`, `gate`; `p`, `life`), `score` what the page at the end shows.
 
-A new mission: a JSON with at least `name`, `map`, `text`, and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`. If it ever brings units of a race other than the two commanders' and `blight`, add that race to `_who_may_come` in `view/board3d.gd`, which loads their looks behind the loading picture; else the game halts when each is first seen.
+A new mission: a JSON with at least `name`, `map`, `text`, and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`. If it ever brings units of a race other than the commanders' and `blight`, add that race to `_who_may_come` in `view/board3d.gd`, which loads their looks behind the loading picture; else the game halts when each is first seen.
 
 ## Trying it
 

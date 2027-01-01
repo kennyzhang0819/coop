@@ -17,7 +17,7 @@ func ok(yes: bool, what: String) -> void:
 
 func game(difficulty := "normal", seed_ := 1, me := "marshal") -> World:
 	var w := World.new()
-	w.begin({"game": "freight", "commanders": [me, "gardener"], "seed": seed_, "difficulty": difficulty})
+	w.begin({"game": "freight", "commanders": [me], "seed": seed_, "difficulty": difficulty})
 	return w
 
 

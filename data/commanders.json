@@ -15,7 +15,7 @@
  "order":["great_den","great_den"]},
 "gardener":{"name":"The Gardener","race":"plants","face":"face_gardener","src":"Artanis","color":"7fd36a","worker":"root_mole","hall":"bloomwood","gas":"sap_tap",
  "blurb":"Strong units that grow anywhere in a field, and a guard that saves whoever would die.",
- "rules":["Units grow beside any hall or Bower, also the ally's, and in any field","Who would die gets a 100 shield once a minute","Units keep twice the energy to start"],
+ "rules":["Units grow beside any hall or Bower, and in any field","Who would die gets a 100 shield once a minute","Units keep twice the energy to start"],
  "powers":["p_field","p_sunstrike","p_dewfall","p_sunbeam"],
  "comp":[["thornblade",6],["bramble",5],["bulb",1],["ironbark",3],["sporecaller",2],["dew_lens",3],["sun_reed",2],["storm_lotus",2]],
  "start":{"houses":["bower","bower","spore_house"],"squad":[["thornblade",4],["glaive_fern",1]]},
