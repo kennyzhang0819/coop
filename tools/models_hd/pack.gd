@@ -26,7 +26,8 @@ func _init() -> void:
 					_fail(name + ": cannot compress " + t)
 					return
 				DirAccess.remove_absolute(raw)
-			bytes += FileAccess.get_file_as_bytes(Hd.DIR + "%s_%s.dds" % [name, t]).size()
+			if FileAccess.file_exists(Hd.DIR + "%s_%s.dds" % [name, t]): # the painted look has no normals
+				bytes += FileAccess.get_file_as_bytes(Hd.DIR + "%s_%s.dds" % [name, t]).size()
 		var model := Hd.load_plain(name)
 		if model == null:
 			_fail(name + ": does not load")

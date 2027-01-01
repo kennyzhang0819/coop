@@ -31,8 +31,14 @@ _ASKEW = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))[0].astype(np
 _vol = np.random.default_rng(11).random((64, 64, 64)).astype(np.float32)
 
 
+PAINTED = False    # the painted look (tools/models_painted/): no grain, only broad soft spots
+
+
 def noise(p, scale, octaves=3, seed=0, stretch=(1, 1, 1)):
     """0 to 1, about 0.5; scale is the size of a spot in cells."""
+    if PAINTED:
+        x = np.asarray(p, np.float32) / (max(scale, 0.17) * np.array(stretch, np.float32)) + seed * 7.31
+        return np.clip((ndimage.map_coordinates(_soft_vol(), x.T, order=3, mode="grid-wrap", prefilter=False) - 0.5) * 1.3 + 0.5, 0, 1)
     out, amp, tot = np.zeros(len(p), np.float32), 1.0, 0.0
     x = np.asarray(p, np.float32) / (scale * np.array(stretch, np.float32)) + seed * 7.31
     for o in range(octaves):
@@ -132,7 +138,19 @@ def emblem(d, c, at, size, flip=1):
 STEEL, STEEL_PALE, STEEL_DARK, GOLD = "#454348", "#5a544f", "#2d2c32", "#c98d30"
 
 
+_soft = None
+
+
+def _soft_vol():
+    global _soft
+    if _soft is None:
+        _soft = ndimage.spline_filter(_vol, order=3, mode="grid-wrap", output=np.float32)
+    return _soft
+
+
 def steel(col=STEEL, trim=0.0, trim_col=GOLD, line=0.0, rivets=None, grooves=None, team=0.0, rough=0.42, more=None, wear=0.5, ribs=None, bolts=0.0):
+    if PAINTED:
+        trim, line, rivets, bolts, wear = trim * 1.45, 0.0, None, 0.0, 0.0
     """Painted plate. trim: a raised rim so wide; line: an engraved line so far from the edge; rivets: places in q;
     grooves: f(q) -> distance to cut lines; team: where the owner's colour goes, a number or f(c)."""
     def skin(c):
@@ -228,7 +246,7 @@ def cloth(col="#6b6872", team=0.0, more=None, worn=0.5):
         a = np.tile(rgb(col), (c.n, 1))
         a = mix(a, np.tile(np.array((0.55, 0.54, 0.55), np.float32), (c.n, 1)), t)
         a *= (0.78 + 0.44 * n)[:, None]
-        d = plain(c, a, 0.88, 0.0, 0.0, edgy=0.5, dirt=1.2)
+        d = plain(c, a, 0.88, 0.0, 0.0, edgy=0.0 if PAINTED else 0.5, dirt=1.2)
         d["team"] = t
         d["h"] += 0.0009 * (c.noise(0.012, 2, 52) - 0.5)
         # long soft streaks, as old cloth has
@@ -242,6 +260,7 @@ def cloth(col="#6b6872", team=0.0, more=None, worn=0.5):
 
 
 def leather(col="#7a4a2a", stitch=None, rough=0.55, team=0.0, line=0.0):
+    stitch = None if PAINTED else stitch
     """stitch: half the width of the strap; seams run near both edges of q.y."""
     def skin(c):
         n = c.noise(0.09, 4, 12)
