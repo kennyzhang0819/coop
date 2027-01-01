@@ -10,20 +10,23 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 
 | | |
 | --- | --- |
-| always | map, clock, ore, oil, the army and its cap, the powers, the menu |
+| always | map, clock, ore, oil, the army and its cap, the powers, the menu (upper right, outermost) |
+| in a mission | its goals and clocks at the upper left: floating letters with a dark rim, nothing behind them. The main ones first, the bonus smaller below, each with its progress or its time; done ones ticked and dim. `view/hud/goals.gd` |
 | over the land | over a house what it makes; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
-| only while there are any | the build button, the houses that make units, the army, idle workers, ready bowers, control groups (over the map); news above them |
+| over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
+| over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
 | up to 36 | each by himself, with his life |
-| more | their kinds, how many and how well |
+| more | their kinds and how well they are. No numbers of how many |
 
 ## The grid
 
-Five by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells.
+Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells. Little of it (the owner: "do less"): a cell with nothing in it is not there, and the land behind it is the land's.
 
-- **A command has one cell.** First row: Move, Stop, Hold, Patrol, Attack. Third row, then the second: abilities. Houses: units from the upper left, upgrades from the next row; one that is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
-- Empty cells stay as a breath of ink. A press on them is not one on the land.
-- In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, how many, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
+- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; what is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
+- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then its own things (scan; the nurse, larvae and the next hive; the Canopy Ark). Beasts and plants have more houses than cells: the late ones lie behind More.
+- **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot. The Shepherd's Fly Speed lies behind More.
+- In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
 
 ## The stroke tells
@@ -86,9 +89,16 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 [Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; one's own green, the ally's gold, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.
 
-## Title and end
+## Around a game
 
-Pages of `view/hud/menu.gd`. The title (`greet`) shows only when the game is started without words after `--`, so that tools and checks go straight in. No choice of commander or mission there yet: that belongs to stage 3 of docs/plan.md.
+[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/mission_shot.gd`.
+
+- **Title** (`greet` in `view/hud/menu.gd`): only when the game is started without words after `--`, so that tools and checks go straight in. Play leads to the
+- **start page** (`view/hud/start.gd`): mission or sandbox, commander, difficulty or land. What was chosen last is kept in the settings. It fills `board.setup` and opens the game.
+- **In a mission** (`view/mission.gd`): its goals ([upper left](images/hud/goals.jpg)); what it says, large in the middle (`over.announce`) or as news, by the table `SAYS`; a mark on the minimap and at the edge of the screen; the trains on the minimap wherever they are, in a ring of their life, and a beating ring where the next comes in (`marks`).
+- **Last page**: how it went, each goal with its number, Again, Back to the start page, Look Around. Leave in the pause menu goes to the start page too.
+
+`tests/pages_check.gd` plays through all of it.
 
 ## Queues
 

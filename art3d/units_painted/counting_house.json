@@ -2,9 +2,9 @@
  "faction": "humans",
  "height": 3.15,
  "wide": 3.0,
- "tris": 3056,
- "parts": 27,
- "bones": 11,
+ "tris": 3208,
+ "parts": 28,
+ "bones": 18,
  "clips": {
   "idle": {
    "seconds": 8.0,

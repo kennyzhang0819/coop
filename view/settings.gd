@@ -6,6 +6,8 @@ const Keys := preload("res://view/keys.gd")
 const FILE := "user://settings.cfg"
 const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"]}
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
+const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
+const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa"]}
 const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto"}
 
 static var hud := 1.0 # how large the HUD is
@@ -17,6 +19,7 @@ static var quality := "medium" # as LEVELS of quality3d.gd
 static var scale := "auto" # of the 3D view, as there
 static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
+static var start := START.duplicate() # what was played last
 static var edges := true # the screen's edge moves it
 
 static var file := FILE
@@ -28,6 +31,11 @@ static func load_all() -> void:
 	if _keeps and c.load(file) == OK:
 		for k: String in ["quick", "wasd", "by_place"]:
 			_take(k, bool(c.get_value("play", k, false)))
+		var was: Variant = c.get_value("play", "start", {})
+		start = START.duplicate()
+		for k: String in START:
+			if was is Dictionary and was.get(k) in START_ONE_OF[k]:
+				start[k] = was[k]
 		Keys.take(c.get_value("play", "keys", {}))
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
@@ -58,7 +66,7 @@ static func _keep(k: String, v: Variant) -> void:
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "quality": quality, "scale": scale, "wasd": wasd, "by_place": by_place}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "wasd": wasd, "by_place": by_place}[k]
 
 
 ## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
@@ -83,6 +91,7 @@ static func _take(k: String, v: Variant) -> void:
 		"camera": camera = v
 		"edges": edges = v
 		"quick": quick = v
+		"start": start = v
 		"quality": quality = v
 		"scale": scale = v
 		"wasd", "by_place":

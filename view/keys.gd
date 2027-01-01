@@ -5,12 +5,12 @@ extends RefCounted
 ## and `deal` finds another letter for what would clash on a card. Kept by settings.gd.
 
 const VIEW: Array[String] = ["W", "A", "S", "D"]
-const PLACES := 14 # cells of the grid with a key of their own; the last is always Escape
+const PLACES := 11 # cells of the grid with a key of their own; the last is always Escape
 const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest first
 ## id: [name, group, key]. `soft`: a card may have that key for itself while it shows it.
 const ACTIONS := {
 	"amove": ["Attack", "Units", "A"], "stop": ["Stop", "Units", "S"], "hold": ["Hold Position", "Units", "H"], "move": ["Move", "Units", "M"], "patrol": ["Patrol", "Units", "P"],
-	"build": ["Build", "Base", "B"], "advanced": ["Build Advanced", "Base", "V"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
+	"build": ["Build: the nearest hall", "Base", "B"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
 	"idlers": ["Idle workers", "Base", "F4"],
 	"base": ["Next base", "Base", "Backspace"],
 	"army": ["Whole army", "Army", "F2"], "kind": ["Next kind in the selection", "Army", "Tab"], "event": ["Where something happened", "Army", "Space"], "ping": ["Ping, hold for more", "Army", "Alt+G"],
@@ -18,10 +18,10 @@ const ACTIONS := {
 	"look1": ["Kept view 1, Ctrl keeps it", "View", "F5"], "look2": ["Kept view 2", "View", "F6"], "look3": ["Kept view 3", "View", "F7"], "look4": ["Kept view 4", "View", "F8"],
 	"menu": ["Menu", "Game", "F10"], "full": ["Full screen", "Game", "F11"], "pause": ["Pause", "Game", "Pause"],
 }
-const SOFT: Array[String] = ["build", "advanced", "bowers"]
-const ON_CARD: Array[String] = ["amove", "stop", "hold", "move", "patrol"] # mean something only while the card has them
-const WASD := {"amove": "F", "stop": "X", "hold": "Z", "advanced": "N", "bowers": "Y", "power2": "Alt+F"}
-const PLACE_KEYS := {false: "QWERTASDFGZXCV", true: "QERTFYGHJKZXCV"} # row by row as the keyboard has them; with WASD what is left of each row, but attack, the fifth cell, is F as by letter
+const SOFT: Array[String] = ["build", "bowers", "move", "patrol"]
+const ON_CARD: Array[String] = ["amove", "stop", "hold"] # the first cells of the grid; they mean something only while it has them
+const WASD := {"amove": "F", "stop": "X", "hold": "Z", "bowers": "Y", "power2": "Alt+F"}
+const PLACE_KEYS := {false: "QWERASDFZXC", true: "FXZVQERTCGY"} # row by row as the keyboard has them; with WASD attack, stop and hold as by letter, and what the hand reaches best for the second row, the abilities
 const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "BracketLeft": "[", "BracketRight": "]", "BackSlash": "\\", "Minus": "-", "Equal": "=",
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 
@@ -47,7 +47,6 @@ static func usual() -> Dictionary:
 		for id in ON_CARD: # they go by their cell too
 			out.erase(id)
 		out.bowers = "U"
-		out.advanced = "N"
 		for i in PLACES:
 			out["place%d" % (i + 1)] = PLACE_KEYS[wasd][i]
 	return out
@@ -74,7 +73,7 @@ static func of(id: String) -> String:
 
 
 static func name_of(id: String) -> String:
-	return ACTIONS[id][0] if ACTIONS.has(id) else "Row %d, cell %d" % [(int(id.trim_prefix("place")) - 1) / 5 + 1, (int(id.trim_prefix("place")) - 1) % 5 + 1]
+	return ACTIONS[id][0] if ACTIONS.has(id) else "Row %d, cell %d" % [(int(id.trim_prefix("place")) - 1) / 4 + 1, (int(id.trim_prefix("place")) - 1) % 4 + 1]
 
 
 ## Who has this key, or "".
@@ -134,7 +133,7 @@ static func reset_all() -> void:
 
 ## The key of a command of the first row, in whichever set.
 static func of_command(id: String) -> String:
-	return of(id) if not by_place else of("place%d" % (["move", "stop", "hold", "patrol", "amove"].find(id) + 1))
+	return of(id) if not by_place else of("place%d" % (ON_CARD.find(id) + 1))
 
 
 static func kept() -> Dictionary:
@@ -198,11 +197,14 @@ static func deal(squares: Array) -> void:
 			taken[s.k] = true
 		else:
 			rest.append(s)
-	for s: Dictionary in rest:
-		if taken.has(s.k):
-			s.k = ""
-		elif s.k != "":
-			taken[s.k] = true
+	for first: bool in [true, false]:
+		for s: Dictionary in rest:
+			if s.has("first") != first:
+				continue
+			if taken.has(s.k):
+				s.k = ""
+			elif s.k != "":
+				taken[s.k] = true
 	for s: Dictionary in rest:
 		if s.k == "":
 			for k in SPARE:

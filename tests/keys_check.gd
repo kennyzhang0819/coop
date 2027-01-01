@@ -122,7 +122,7 @@ func _cards(me: String) -> void:
 		if u == null:
 			continue
 		play.select.put([u.id])
-		for page: String in (["", "basic", "advanced", "larvae"] if d.get("hall", false) else [""]):
+		for page: String in (["", "more", "larvae"] if d.get("hall", false) else [""]):
 			for q: Array in SETS:
 				Keys.use(q[0], q[1])
 				play.card.page = page
@@ -137,7 +137,7 @@ func _cards(me: String) -> void:
 		world.gone(u)
 	play.card.page = ""
 	Keys.use(false, false)
-	ok(wrong.is_empty() and n > 300, "%s: %d squares, each with a key of its own %s" % [me, n, ", ".join(wrong.slice(0, 6))])
+	ok(wrong.is_empty() and n > 200, "%s: %d squares, each with a key of its own %s" % [me, n, ", ".join(wrong.slice(0, 6))])
 
 
 func _key(code: Key, down := true, alt := false) -> void:
@@ -226,7 +226,7 @@ func _page() -> void:
 	play.select.put(play.select.army())
 	hud.menu.open(true)
 	await _frames()
-	ok(hud.menu.spots.map(func(s: Dictionary) -> String: return s.id) == ["resume", "settings", "restart", "quit"], "the pause menu is four lines")
+	ok(hud.menu.spots.map(func(s: Dictionary) -> String: return s.id) == ["resume", "settings", "restart", "leave", "quit"], "the pause menu is five lines")
 	_spot("settings").act.call()
 	await _frames()
 	ok(not _spot("full").is_empty() and not _spot("quality+").is_empty(), "full screen and quality are in the settings")

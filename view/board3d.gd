@@ -1,5 +1,6 @@
 extends Node3D
 ## The sandbox: the land, who stands on it, and one who plays (play3d.gd, docs/controls.md).
+## godot --path . -- mission=freight difficulty=normal me=shepherd plays a mission (data/missions/).
 ## godot --path . -- map=mesa me=shepherd ally=gardener ore=5000 oil=5000. stress=200 is a battle that never ends.
 ## Ctrl+Shift with F1 to F3 and F6 to F8 changes the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
 
@@ -42,7 +43,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": ""} # ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": ""} # mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -96,11 +97,26 @@ func _heard() -> void:
 	play.heard()
 
 
+## What was chosen on the page before the game (view/hud/start.gd).
+func start(pick: Dictionary) -> void:
+	setup.me = pick.me
+	setup.difficulty = pick.level
+	setup.mission = pick.game
+	open(pick.land)
+
+
 func open(name: String) -> void:
+	if setup.mission != "": # a mission brings its own map
+		name = World.Defs.read("res://data/missions/%s.json" % setup.mission).map
 	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
-	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1}
+	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
+	if setup.mission != "":
+		o["game"] = setup.mission
+		o["difficulty"] = setup.difficulty
+		if setup.seed == "": # another mix of foes each time
+			o.seed = randi() % 1000000
 	for k: String in ["ore", "oil"]:
 		if setup[k] != "":
 			o[k] = float(setup[k])

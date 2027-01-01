@@ -1,0 +1,176 @@
+extends "res://sim/missions/mission.gd"
+## Night Freight: trains of the Blight cross the map on two tracks. Stop them; who lets too many through has lost. docs/missions.md
+
+var rolling: Array = [] # {id, n, cars: [ids], left: how many are still to come in, dir, mail}
+var next := 0 # the next train, in the order of the data
+var next_mail := 0
+var next_wave := 0
+var stopped := 0
+var escaped := 0
+var _warned_of := -1
+
+
+func lives(w: RefCounted) -> int:
+	return int(d.lives[w.difficulty])
+
+
+func _begin(w: RefCounted) -> void:
+	bonus_of = d.mails.size()
+	for q: Array in d.houses:
+		w.spawn(q[0], 2, Vector2(q[1], q[2]))
+	foe.halls = foe.standing(w)
+	for q: Array in d.posts:
+		foe.guard(w, q[2] * float(w.diff.camp), q[3], Vector2(q[0], q[1]))
+	say(w, "Night Freight: stop the trains", "start", Vector2.ZERO)
+
+
+func _second(w: RefCounted) -> void:
+	var s: int = w.tick / TICK
+	if next_wave < d.waves.size() and s >= int(d.waves[next_wave][0]):
+		_send(w, int(d.waves[next_wave][1]), s / 60.0)
+		next_wave += 1
+	if next < d.trains.size():
+		var t: Dictionary = d.trains[next]
+		if _warned_of < next and s >= int(t.at) - int(d.warn):
+			_warned_of = next
+			say(w, "A train in %d seconds, on the %s track" % [int(t.at) - s, _side(t.track)], "train", _gate(w, t.track), true)
+			w.emit("goals", Vector2.ZERO)
+		if s >= int(t.at):
+			_start(w, t, next, false)
+			next += 1
+	if next_mail < d.mails.size() and s >= int(d.mails[next_mail].at):
+		_start(w, d.mails[next_mail], next_mail, true)
+		next_mail += 1
+	for t: Dictionary in rolling.duplicate():
+		_watch(w, t)
+	if w.state == "playing" and next >= d.trains.size() and rolling.all(func(t: Dictionary) -> bool: return t.mail):
+		say(w, "The last train is stopped", "won", Vector2.ZERO)
+		finish(w, "won")
+
+
+func _send(w: RefCounted, from: int, minute: float) -> void:
+	var q: Array = w.map.waves[from].from
+	foe.wave(w, foe.budget(w, minute), minute, Vector2(q[0], q[1]))
+	say(w, "An attack is on its way", "wave", Vector2(q[0], q[1]), true)
+
+
+static func _side(track: int) -> String:
+	return "upper" if track == 0 else "lower"
+
+
+## Where a track comes in, just inside the map.
+func _gate(w: RefCounted, track: int) -> Vector2:
+	return Vector2(w.map.tracks[track][0][0] - 1.5, w.map.tracks[track][0][1])
+
+
+func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
+	var at := _gate(w, t.track)
+	var end := Vector2(w.map.tracks[t.track][1][0] + 1.5, at.y)
+	var u := _put(w, "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
+	u.tag = "mail" if mail else "train"
+	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
+	if mail:
+		say(w, "Bonus: the night mail is on the %s track, and it is fast" % _side(t.track), "mail", at)
+	else:
+		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "train", at, true)
+		var minute: float = w.tick / float(TICK) / 60.0
+		if t.guard > 0:
+			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-3, 3))
+	w.emit("goals", Vector2.ZERO)
+
+
+func _put(w: RefCounted, kind: String, at: Vector2, o: Dictionary, hp: float) -> RefCounted:
+	var u: RefCounted = w.spawn(kind, 2, at)
+	u.pos = at
+	u.was = at
+	u.home = at
+	u.face = (Vector2(o.p) - at).angle()
+	u.hp_max = hp
+	u.hp = hp
+	u.orders = [o]
+	return u
+
+
+func _step(w: RefCounted) -> void:
+	if w.tick % 4 != 0:
+		return
+	for t: Dictionary in rolling: # the cars come in one after the other
+		var u: RefCounted = w.unit(t.id)
+		if t.left > 0 and u != null and u.pos.distance_to(t.at) >= d.gap * (t.cars.size() + 1):
+			var back: float = d.gap * (t.cars.size() + 1)
+			var car := _put(w, "train_car", t.at, {"t": "rail", "p": t.end, "v": u.orders[0].v, "lead": u.id, "gap": back}, u.hp_max * 0.2)
+			car.tag = "car"
+			t.cars.append(car.id)
+			t.left -= 1
+
+
+func _watch(w: RefCounted, t: Dictionary) -> void:
+	var u: RefCounted = w.unit(t.id)
+	if u == null or u.hp <= 0.0 or not u.orders.is_empty():
+		return
+	rolling.erase(t)
+	for id: int in [t.id] + t.cars:
+		if w.unit(id) != null:
+			w.gone(w.unit(id))
+	if t.mail:
+		say(w, "The night mail got away", "mail", u.pos)
+	else:
+		escaped += 1
+		var left := lives(w) - escaped
+		say(w, "A train got through. " + ("%d more and it is over" % left if left > 0 else "That was one too many"), "escaped", u.pos, true)
+		if left <= 0:
+			finish(w, "lost")
+	w.emit("goals", Vector2.ZERO)
+
+
+func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
+	if tag == "car":
+		pay(w, d.pays.car)
+		return
+	if not tag in ["train", "mail"]:
+		return
+	for t: Dictionary in rolling.duplicate():
+		if t.id != u.id:
+			continue
+		rolling.erase(t)
+		for id: int in t.cars: # what is still coupled to it burns with it and pays nothing
+			var car: RefCounted = w.unit(id)
+			if car != null and car.hp > 0.0:
+				car.tag = ""
+				w.kill(car, null)
+	if tag == "mail":
+		bonus += 1
+		pay(w, d.pays.mail)
+		say(w, "Bonus: the night mail is ours, +%d ore, +%d oil" % d.pays.mail, "mail", u.pos)
+	else:
+		stopped += 1
+		pay(w, d.pays.train)
+		say(w, "Train stopped, +%d ore, +%d oil" % d.pays.train, "stopped", u.pos)
+	w.emit("goals", Vector2.ZERO)
+
+
+func goals(w: RefCounted) -> Array:
+	var s: float = w.tick / float(TICK)
+	var list: Array = [
+		{"text": "Stop the trains", "progress": "%d/%d" % [stopped, d.trains.size()], "state": "done" if w.state == "won" else "open"},
+		{"text": "Let fewer than %d through" % lives(w), "progress": str(escaped), "state": "failed" if escaped >= lives(w) else "done" if w.state == "won" else "open"},
+		{"text": "Catch the night mail", "progress": "%d/%d" % [bonus, bonus_of], "bonus": true, "state": "done" if bonus == bonus_of else "open"}]
+	var clocks: Array = []
+	if next < d.trains.size():
+		clocks.append({"text": "Next train, %s track" % _side(d.trains[next].track), "seconds": d.trains[next].at - s, "bad": true})
+	return [list, clocks]
+
+
+func marks(w: RefCounted) -> Array:
+	var out: Array = []
+	for t: Dictionary in rolling:
+		var u: RefCounted = w.unit(t.id)
+		if u != null:
+			out.append({"what": "mail" if t.mail else "train", "p": u.pos, "life": u.hp / u.hp_max})
+	if next < d.trains.size() and _warned_of == next:
+		out.append({"what": "gate", "p": _gate(w, d.trains[next].track), "life": 1.0})
+	return out
+
+
+func print_of() -> Array:
+	return super() + [next, next_mail, next_wave, stopped, escaped, rolling.size()]
