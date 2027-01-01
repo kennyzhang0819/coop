@@ -4,7 +4,6 @@ extends CanvasLayer
 
 const Brush := preload("res://view/hud/brush.gd")
 const Camps := preload("res://sim/camps.gd")
-const Economy := preload("res://sim/economy.gd")
 
 var play: Node
 var paid: Array = [] # {p, t, ore, oil}
@@ -40,7 +39,7 @@ func _draw() -> void:
 	for u: RefCounted in w.units:
 		if u.hp <= 0.0:
 			continue
-		if u.owner == 0 and u.structure and u.built >= 1.0 and (not u.queue.is_empty() or not u.repeat.is_empty()):
+		if u.owner == 0 and u.structure and not play.hud.work_of(u).is_empty() and (not u.queue.is_empty() or play.hud.work_of(u).idle):
 			_house(u)
 		elif u.camp and not u.channel.is_empty() and w.spot(u.channel.a).has("breaks") and play.select.shown(u):
 			_calling(u)
@@ -84,43 +83,27 @@ func _house(u: RefCounted) -> void:
 	var at := _on(u.pos - Vector2(0, u.r * 0.5), u.r * 1.7)
 	if at == Vector2.INF:
 		return
-	var w: RefCounted = play.world
+	var work: Dictionary = play.hud.work_of(u)
+	if work.idle: # a quiet word, and none when nobody could be made anyway
+		if play.me().supply < play.me().supply_max:
+			var s: float = play.hud.px(15)
+			var q := Rect2(at - Vector2(s, s) / 2.0, Vector2(s, s))
+			Brush.frame(_face, "a_dab", q.grow(play.hud.px(4)), Color(1, 1, 1, 0.75))
+			Brush.picture(_face, Brush.icon("time"), q, Color(1, 1, 1, 0.9))
+		return
 	var b: float = play.hud.px(24)
-	var list: Array = [] # [picture, part or -1, whether it goes on]
-	var at_once := 8 if u.d.has("larva") else int(u.d.get("slots", 1))
-	var made := {}
-	for i in mini(u.queue.size(), at_once):
-		var q: Dictionary = u.queue[i]
-		made[q.k] = true
-		list.append([Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art), q.t / q.total, q.k in u.repeat])
-	for k: String in u.repeat:
-		if not made.has(k):
-			list.append([Brush.kind(w.Defs.UNITS[k].art), -1.0, true])
+	var n := mini(work.pics.size(), 4)
 	var step: float = b + play.hud.px(9)
-	at += Vector2(step * (1 - list.size()) / 2.0, -b * 0.6)
-	for q: Array in list: # as on the card: a golden ring goes on until it is stopped; the bright part of it is how far he is
+	at += Vector2(step * (1 - n) / 2.0, -b * 0.6)
+	for i in n:
 		var r := Rect2(at - Vector2(b, b) / 2.0, Vector2(b, b))
-		var ring := r.grow(play.hud.px(5))
 		Brush.frame(_face, "a_dab", r.grow(play.hud.px(3)))
-		Brush.picture(_face, q[0], r, Color.WHITE if q[1] >= 0.0 else Color(0.6, 0.6, 0.66, 0.9))
-		if q[2]:
-			Brush.frame(_face, "a_ring", ring, Color(Brush.GOLD, 0.38))
-		Brush.part_ring(_face, "a_ring", ring, q[1], Brush.GOLD if q[2] else Brush.CREAM)
+		Brush.picture(_face, work.pics[i], r)
+		Brush.part_ring(_face, "a_ring", r.grow(play.hud.px(5)), work.parts[i], Brush.GOLD)
 		at.x += step
-	if u.lacks != "":
-		_missing(at - Vector2(play.hud.px(3), 0), u.lacks, b)
-
-
-## What a house waits for: what is missing, ringed in red. What has no picture is said.
-func _missing(at: Vector2, why: String, b: float) -> void:
-	for q: Array in [["Not enough ore", "ore"], ["Not enough oil", "oil"], [Economy.FULL, "army"]]:
-		if why == q[0]:
-			var r := Rect2(at - Vector2(b, b) * 0.4, Vector2(b, b) * 0.8)
-			Brush.frame(_face, "a_dab", r.grow(play.hud.px(3)))
-			Brush.picture(_face, Brush.icon(q[1]), r)
-			Brush.frame(_face, "a_ring", r.grow(play.hud.px(4)), Brush.BAD)
-			return
-	_loud(at - Vector2(b * 0.5, 0), why, play.hud.font_px(14), Brush.WARN, -1)
+	var more: int = work.waits + work.pics.size() - n
+	if more > 0:
+		_loud(at - Vector2(step * 0.5 - play.hud.px(2), 0), "+%d" % more, play.hud.font_px(15), Brush.CREAM, -1)
 
 
 func _calling(u: RefCounted) -> void:
