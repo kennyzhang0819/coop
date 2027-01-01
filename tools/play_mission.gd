@@ -4,6 +4,7 @@ extends "res://tools/opening.gd"
 ## brief=1: one line; houses lost are those of the base. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
 ## was first hit, and when it fell.
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
+## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 var worst := 0.0
@@ -11,7 +12,7 @@ var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "ring": "1", "feeders": "1", "most": "40"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
@@ -28,7 +29,7 @@ func _mission(me: String) -> void:
 	var houses := 0
 	var low := 999.0 # the smallest army after five minutes
 	var guards := {} # engine -> [its group, how many at first, at the first hit, at its fall]
-	while w.state == "playing" and w.tick < 40 * 60 * 20:
+	while w.state == "playing" and w.tick < int(o.most) * 1200:
 		if o.idle != "1" and w.tick % 20 == 0:
 			_second(me, w.tick / 20)
 		var t0 := Time.get_ticks_usec()
@@ -103,7 +104,36 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 				least = far
 				best = q.p if v.is_empty() else w.unit(v[0].ids[0]).pos
 		return best
-	return Vector2.INF
+	var b: RefCounted = w.unit(m.bell)
+	if b == null:
+		return home
+	var foes: Array = w.near(b.pos, 15.0, 1).filter(func(u: RefCounted) -> bool: return not u.structure and not u.tame)
+	if o.ring == "1": # as somebody would who looks at it now and then
+		var crowd: float = foes.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.cost[0], 0.0)
+		var hurt_: float = us.filter(func(u: RefCounted) -> bool: return u.pos.distance_to(b.pos) < 16.0).reduce(func(a: float, u: RefCounted) -> float: return a + u.hp_max - u.hp, 0.0)
+		var toll := "toll_call" if not foes.is_empty() and mid.distance_to(b.pos) > 45.0 and army > 20.0 else "toll_stone" if crowd > 900.0 else "toll_mend" if hurt_ > 1500.0 else ""
+		if toll != "" and b.hp > b.hp_max * 0.35:
+			w.command(0, {"c": "order", "units": [b.id], "o": {"t": "cast", "a": toll}})
+	if not foes.is_empty():
+		return foes[0].pos
+	for q: Dictionary in m.sent: # meet them on their way, near the bell
+		for g: Dictionary in q.groups:
+			var some: Array = g.ids.map(w.unit).filter(func(u: RefCounted) -> bool: return u != null)
+			if not some.is_empty():
+				return b.pos + (some[0].pos - b.pos).limit_length(9.0)
+	var left: float = m.d.assaults[m.next].at - w.tick / 20.0 if m.next < m.d.assaults.size() else 0.0
+	if left < mid.distance_to(b.pos) / 2.8 - 20.0:
+		return b.pos
+	if o.feeders == "1":
+		for i in [0, 2, 1]:
+			if m._standing(w, i):
+				var f: Dictionary = m.feeders[i]
+				var guard: float = f.group.ids.reduce(func(a: float, id: int) -> float: return a + (w.unit(id).d.cost[0] if w.unit(id) != null else 0.0), 0.0)
+				if army > guard / 16.0 + 15.0 and (mid.distance_to(f.at) < 25.0 or left > mid.distance_to(f.at) / 3.0):
+					return f.at
+	if army < 12.0 and left > 60.0:
+		return Vector2.INF
+	return b.pos
 
 
 func _march(us: Array, mid: Vector2) -> void:

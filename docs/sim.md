@@ -73,13 +73,27 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | `error` | `text`, `owner` | an order failed when it was its turn |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |
 | `goals` | | a mission's objectives or clocks changed: ask `world.mission.goals(world)` again |
-| `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall` |
+| `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair` |
 
 ## Zones
 
 `world.zones`: areas that stay. `k`, `pos`, `r`, `from`, `until` (ticks), `team`, `owner`, `src` (id), and `on` (id) if it follows somebody.
 
-`slam` (a guard's blow falls at `until`), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `moss`, `rain` and `burn` (powers, with `tone`).
+`slam` (a guard's blow falls at `until`), `doom` (the same of one with a name, `ab` {r, dmg, house: times that for houses, ground: not for flyers}), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `moss`, `rain` and `burn` (powers, with `tone`).
+
+## What a mission tells
+
+`world.mission`, or null in the sandbox. Ask, and change nothing:
+
+| | |
+|---|---|
+| `goals(w)` | `[[{text, state, progress, bonus}], [{text, seconds, bad}]]` |
+| `marks(w)` | places that show on the map wherever they are: `{what, p, life, name}`; `what`: `train`, `mail`, `gate`, `nest` (a hamlet still to burn), `lair`, `bell`, `feeder` |
+| `attacks(w)` | foes on their way, and those announced: `{id, p, to, strength, n, when, home}`. `id` stays from the announcement to the last one's fall, `strength` 1 to 3, `when` seconds until they set out (0: under way), `home`: for the base |
+| `strongholds(w)` | bosses and strong points: `{id, name, p, kind, alive, active, life}`, `kind` `boss` or `place` |
+| `dark(w)` | 0 day to 1 night |
+
+The abilities `toll_stone`, `toll_mend`, `toll_call` of the `temple_bell` are done by the mission (`cast`).
 
 ## Buffs
 

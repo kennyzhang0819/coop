@@ -3,10 +3,12 @@ extends RefCounted
 ## on the minimap and at the edge of the screen, and the numbers of the last page. In the sandbox there is nothing.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Daylight := preload("res://view/daylight.gd")
 const Defs := preload("res://sim/defs.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
-	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
+	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true],
+	"night": ["bell", true], "day": ["sun", true], "assault": ["attack", true], "boss": ["fear", true], "nest": ["blaze", false], "lair": ["copper", false]}
 
 const NEAR := 30.0 # cells from a train to a signal it lights
 
@@ -45,6 +47,14 @@ func heard(e: Dictionary) -> void:
 	if e.pos != Vector2.ZERO:
 		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
+
+
+## Night comes over the land as the mission says.
+func daylight() -> void:
+	if play.world.mission != null:
+		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
+	elif Daylight.night > 0.0:
+		Daylight.show(play.get_tree(), 0.0)
 
 
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.

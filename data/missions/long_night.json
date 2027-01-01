@@ -29,7 +29,7 @@
 {"name": "the barrow", "at": ["the barrow", 8, 2], "road": 0, "guard": 1500, "houses": [["blight_hut", 0, 0], ["blight_shop", 0, 5], ["wound", 6, 2], ["blight_spine", -4, 3]]},
 {"name": "the causeway", "at": ["the causeway's west end", 0, 14], "road": 1, "guard": 400, "houses": [["blight_hut", 0, 0], ["blight_shop", 4, 2]]},
 {"name": "the heath", "at": ["the heath cross", 4, 8], "road": 1, "guard": 1100, "houses": [["blight_hut", 0, 0], ["blight_shop", -5, 0], ["grub_hole", 4, 2], ["blight_spine", -3, -4]]},
-{"name": "the black pool", "at": ["expansion 5", -6, 24], "road": 1, "guard": 2200, "houses": [["blight_hall", 0, 0], ["blight_hut", 6, 4], ["blight_shop", -6, 3], ["blight_spine", -5, -4], ["blight_spore", 5, -3]]},
+{"name": "the black pool", "at": ["the heath cross", 36, 26], "road": 1, "guard": 2200, "houses": [["blight_hall", 0, 0], ["blight_hut", 6, 4], ["blight_shop", -6, 3], ["blight_spine", -5, -4], ["blight_spore", 5, -3]]},
 {"name": "the bog", "at": ["the bog cross", 4, 6], "road": 2, "guard": 450, "houses": [["blight_hut", 0, 0], ["blight_shop", 5, 1]]},
 {"name": "gallows hill", "at": ["gallows hill", 4, -4], "road": 2, "guard": 1000, "houses": [["blight_hut", 0, 0], ["blight_shop", 5, 0], ["grub_hole", 0, 5], ["blight_spine", -5, 1]]},
 {"name": "the lower bridge", "at": ["the lower bridge", 14, -2], "road": 2, "guard": 1500, "houses": [["blight_hut", 0, 0], ["blight_shop", 5, 0], ["wound", 0, -6], ["blight_spine", -4, 0]]},
@@ -37,6 +37,6 @@
 {"name": "the heart of the Blight", "at": ["the heart of the Blight", 2, 2], "road": -1, "guard": 3500, "houses": [["blight_hall", 0, 0], ["wound", -7, 2], ["wound", 7, 1], ["blight_hut", -3, 7], ["blight_shop", 4, 7], ["blight_spine", -5, -6], ["blight_spine", 5, -6], ["blight_spore", 0, -6]]}
 ],
 "monsters": ["swollen_one", "howler", "gravekite", "tall_one"],
-"lairs": [["the isle", 4, -6], ["the ford", 14, 0], ["expansion 4", 14, -4], ["expansion 3", -12, 4], ["the abbey's yard", 20, 8], ["the lower bridge", -18, 2]],
+"lairs": [["the isle", 4, -6], ["the ford", 14, 0], ["gallows hill", -34, 3], ["the drowned wood", 0, 0], ["the cairn's bluff", -2, 2], ["the heath's bluff", -2, 2], ["the lower bridge", -18, 2]],
 "lair_guard": 200
 }

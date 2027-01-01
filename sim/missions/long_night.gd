@@ -33,7 +33,7 @@ func _begin(w: RefCounted) -> void:
 	for i in bonus_of:
 		var k: String = kinds.pop_at(w.rng.randi() % kinds.size())
 		var n: int = lairs.pop_at(w.rng.randi() % lairs.size())
-		var m := {"k": k, "at": w.near_free(at(w, d.lairs[n][0], d.lairs[n][1], d.lairs[n][2])), "life": 1.0, "from": i + 2, "id": 0, "slain": false, "known": false, "out": false}
+		var m := {"k": k, "at": w.near_free(at(w, d.lairs[n][0], d.lairs[n][1], d.lairs[n][2])), "life": 1.0, "from": i + 2, "id": 0, "slain": false, "known": false, "out": false, "lair": n + 1}
 		monsters.append(m)
 		_to_lair(w, m)
 		foe.guard(w, float(d.lair_guard) * float(w.diff.camp), 5.0, w.near_free(m.at + Vector2(3, 3)))
@@ -181,7 +181,7 @@ func _monster(w: RefCounted, m: Dictionary, at: Vector2, active: bool) -> RefCou
 
 func _to_lair(w: RefCounted, m: Dictionary) -> void:
 	var u := _monster(w, m, m.at, false)
-	foe.groups.append({"k": Foe.GUARD, "ids": [u.id], "at": m.at, "posts": {u.id: u.pos}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF})
+	foe.groups.append({"k": Foe.GUARD, "ids": [u.id], "at": m.at, "posts": {u.id: u.pos}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF, "uid": -m.lair})
 
 
 func _step(w: RefCounted) -> void:
@@ -269,7 +269,7 @@ func _announced(w: RefCounted) -> Array:
 		return []
 	return roads().map(func(i: int) -> Dictionary:
 		var q: Array = d.roads[i].foot[0]
-		return {"id": 0, "p": at(w, q[0], q[1], q[2]), "to": Vector2(w.map.starts[0][0], w.map.starts[0][1]), "strength": clampi(night + 1, 1, 3), "n": 0, "when": maxf(0.0, left), "home": true})
+		return {"id": 10000 + night * 10 + i, "p": at(w, q[0], q[1], q[2]), "to": Vector2(w.map.starts[0][0], w.map.starts[0][1]), "strength": clampi(night + 1, 1, 3), "n": 0, "when": maxf(0.0, left), "home": true})
 
 
 func print_of() -> Array:

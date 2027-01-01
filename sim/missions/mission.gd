@@ -57,8 +57,8 @@ func dark(_w: RefCounted) -> float:
 	return 0.0
 
 
-## Foes on their way, for the minimap: [{id, p, to, strength 1..3, n, when: seconds until they set out, home}]. Who is only announced has
-## the id 0 and stands where he will come in.
+## Foes on their way, for the minimap: [{id, p, to, strength 1..3, n, when: seconds until they set out, home}]. An id stays from the
+## announcement to the last one's fall; who is only announced stands where he will come in.
 func attacks(w: RefCounted) -> Array:
 	return foe.marching(w) + _announced(w)
 

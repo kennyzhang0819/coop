@@ -15,6 +15,7 @@ var armies: Dictionary
 var mix := "" # drawn for the whole game
 var groups: Array = [] # {k, ids, at, posts, with, angry, loose, to}; a wave may have `aim`: whom it goes for, or `hunt`: it goes where the army is
 var halls := 0 # how many bases it began with
+var _born := 1 # the number the next group gets, which the minimap knows it by
 var army := Vector2.INF # where most of the player's fighters stand, renewed every second
 
 
@@ -59,7 +60,8 @@ func buy(w: RefCounted, points: float, minute: float) -> Array:
 
 
 func muster(w: RefCounted, k: int, kinds: Array, at: Vector2) -> Dictionary:
-	var g := {"k": k, "ids": [], "at": at, "posts": {}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF}
+	var g := {"k": k, "ids": [], "at": at, "posts": {}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF, "uid": _born}
+	_born += 1
 	for i in kinds.size():
 		var q := at + Vector2.from_angle(i * 2.39996) * 0.9 * sqrt(i)
 		q = q.clamp(Vector2(3, 3), Vector2(w.size) - Vector2(3, 3))
@@ -96,7 +98,7 @@ func marching(w: RefCounted) -> Array:
 			continue
 		var worth: float = us.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.cost[0], 0.0)
 		var to: Vector2 = g.at if g.k == GATHER else w.unit(g.with).pos if g.k == ESCORT and w.unit(g.with) != null else g.to
-		out.append({"id": g.ids[0], "p": _mid(us), "to": to if to != Vector2.INF else _mid(us), "strength": 1 if worth < usual * 0.4 else 2 if worth < usual * 1.1 else 3, "n": us.size(),
+		out.append({"id": g.uid, "p": _mid(us), "to": to if to != Vector2.INF else _mid(us), "strength": 1 if worth < usual * 0.4 else 2 if worth < usual * 1.1 else 3, "n": us.size(),
 			"when": 0.0, "home": g.k == WAVE and not g.has("aim") and not g.has("hunt")})
 	return out
 

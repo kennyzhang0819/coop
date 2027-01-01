@@ -119,9 +119,10 @@ func _send(w: RefCounted, a: Dictionary) -> void:
 	var q := {"n": next, "groups": [], "boss": 0}
 	var minute := float(a.at) / 60.0
 	for i: int in _sides[next]:
-		var points := _points(w, minute) * float(a.size) / _sides[next].size() * (1.0 if _standing(w, i) else 0.5)
+		var points: float = _points(w, minute) * float(a.size) / _sides[next].size() * (1.0 if _standing(w, i) else 0.5)
 		var g: Dictionary = foe.wave(w, maxf(points, 75.0), minute, _gate(w, i))
 		g["aim"] = bell
+		g.uid = 10000 + next * 10 + i
 		q.groups.append(g)
 	if a.has("boss"):
 		var u: RefCounted = w.spawn(a.boss, 2, w.near_free(at(w, d.boss_from[0], d.boss_from[1], d.boss_from[2])))
@@ -256,7 +257,7 @@ func _announced(w: RefCounted) -> Array:
 		return []
 	var to: Vector2 = w.unit(bell).pos
 	return _sides[next].map(func(i: int) -> Dictionary:
-		return {"id": 0, "p": _gate(w, i), "to": to, "strength": clampi(roundi(float(d.assaults[next].size) * 1.5 / _sides[next].size()), 1, 3), "n": 0, "when": maxf(0.0, d.assaults[next].at - w.tick / float(TICK)), "home": false})
+		return {"id": 10000 + next * 10 + i, "p": _gate(w, i), "to": to, "strength": clampi(roundi(float(d.assaults[next].size) * 1.5 / _sides[next].size()), 1, 3), "n": 0, "when": maxf(0.0, d.assaults[next].at - w.tick / float(TICK)), "home": false})
 
 
 func print_of() -> Array:
