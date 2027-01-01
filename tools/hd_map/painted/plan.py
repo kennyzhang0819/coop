@@ -161,7 +161,13 @@ for n,(x,y) in enumerate(strew.groups(q_,C.tolist(),roads,strew.busy(m,camps)+[(
     for k,a,b in strew.about(q_,x,y,kinds,0.9,1.5):
         up=2.0 if C[int(y)][int(x)]==2 else 0.0
         listed.append({"piece":"painted/"+k,"at":[a,b,round(up-(0.14 if "stone" in k else 0.0),2)],"size":round(q_.uniform(.52,.66) if "stone" in k else q_.uniform(.85,1.0),2),"turn":q_.randrange(360),"tip":0})
-plan={"smokes":[[72.3,5.6,7.4,6,12,3.6,1.5,"c9c6c0",0.6]],"theme":"painted","seed":18,"shade":[0.667,-0.48],"roads":roads,
+# the drawn floor (drawn.py): round floors [x, y, size, how much of it is gone], steps [box, depth, bow], where roads are still paved
+# [x, y, reach, how whole], pools of warm light [x, y, reach, how strong]
+floors=[[60.5,50.2,6.6,0.42],[25.5,35.0,9.4,0.34]]
+steps=[[44.6,30.1,61.6,37.9,1.24,1.0]]
+paving=[[60.0,52.0,20,0.86],[30.0,38.0,24,0.90],[58.0,35.0,14,0.8]]
+lights=[[61.0,51.0,10.5,1.0],[25.5,36.0,11.5,0.95],[53.0,34.0,8,0.75],[75.0,48.0,6,0.6],[58.0,66.0,6,0.6],[35.0,47.0,6,0.5]]
+plan={"floors":floors,"steps":steps,"paving":paving,"lights":lights,"smokes":[[72.3,5.6,7.4,6,12,3.6,1.5,"c9c6c0",0.6]],"theme":"painted","seed":18,"shade":[0.667,-0.48],"roads":roads,
  "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":("painted/elder/" if k=="hollow" else "painted/trees/")+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
  "forest":forest,
  "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"bare":[[71.2,62.6,3.0],[84.2,70.5,2.6]],"rounds":[[88.7,104.6,3.4],[19.6,59.6,2.8]],"level":[[11,54,30,66]],"courts":[[97,21.5,118.5,29.5]],"dark":[[125,103,161,129],[22,118,54,137]],"camps":camps,"glow":[[70.0,134.0,1.7]],"gates":[[132.6,53.0,2.6]],"slabs":paved+[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[77.2,75.3,1.3],[82.2,74.7,1.5],[95.7,73.9,1.5],[100.9,73.4,1.5],[106.3,72.9,1.3],[113.5,78.5,5.0],[142.2,113.2,.6],[145.3,114.5,.7],[143.0,116.5,.7],[137.6,120.6,.9],[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
