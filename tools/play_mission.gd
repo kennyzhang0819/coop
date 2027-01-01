@@ -5,7 +5,7 @@ extends "res://tools/opening.gd"
 ## was first hit, and when it fell.
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
-## guard=0.3: that share of the army stays at home and meets what comes there (in The Old Bell 0, as nobody comes).
+## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
 ## nodes=all or nodes=m_kit,...: with those of the commander. powers=0: he calls nothing down from the top bar.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
@@ -14,7 +14,7 @@ var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0" if o.get("game", "") == "old_bell" else "0.3", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
