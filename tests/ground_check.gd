@@ -24,7 +24,10 @@ func _init() -> void:
 	var hud: CanvasLayer = board.play.hud
 	ok(Settings.ground == "glass" and Brush.skin == "b", "glass, unless one chooses")
 	var names: Array = Array(DirAccess.get_files_at("res://art/hud/frames")).map(func(f: String) -> String: return f.get_basename())
-	var army: Array = board.play.select.army()
+	var army: Array = [] # a start has none
+	for i in 8:
+		army.append(board.world.spawn("archer", 0, board.world.near_free(board.play.select.halls()[0].pos + Vector2(8, i - 4))).id)
+	board.world.step()
 	var was: Rect2
 	# who kept the stroke before gets the glass once, and then keeps what he takes
 	var c := ConfigFile.new()
