@@ -42,6 +42,13 @@ def base(m):
     return [foot.on("base").set(name="foot"), post.on("post").set(name="post", ghost=True)]
 
 
+def canopy(c):
+    """Waxed leather with one broad stripe, which is all it wears of its owner."""
+    x = np.abs(c.q[:, 0])
+    d = lay(leather("#5a3f28")(c), cloth(team=1.0)(c), (x < 0.140).astype(np.float32))
+    return lay(d, gold()(c), (np.abs(x - 0.146) < 0.009).astype(np.float32))
+
+
 def gun(m):
     m.bone("turret", (0, 0, 0.44), "post")
     m.bone("house", UP, "turret")
@@ -62,7 +69,7 @@ def gun(m):
     balls = [lathe([(-0.034, 0.0), (-0.022, 0.026), (0, 0.034), (0.022, 0.026), (0.034, 0.0)], 6, 20, steel("#55535f"), 0.01, "z").move(0.02 + 0.042 * math.cos(a), 0.042 * math.sin(a), z + 0.272 + 0.012 * k) for k, a in enumerate((0.3, 2.4, 4.5))]
     # one eye over the barrels, a lid of steel over it in the owner's colour
     eye = lathe([(-0.10, 0.0), (-0.10, 0.045), (0.02, 0.055), (0.035, 0.055), (0.035, 0.042), (0.030, 0.0)], 10, 44, lambda c: lay(gold()(c), light(*BLUE, by=lambda c: smooth(1.3 - c.q[:, 2] / 0.038))(c), ((c.q[:, 2] < 0.043) & (c.q[:, 0] > 0)).astype(np.float32)), 0.004).move(0.20, 0, z + 0.160)
-    roof = sheet(lambda u, v: np.stack([-0.30 + 0.53 * v, (0.5 - u) * (0.34 + 0.06 * v), z + 0.165 + 0.0 * v - 0.50 * (u - 0.5) ** 2 + 0.045 * np.sin(v * np.pi)], -1), (5, 4), (40, 40), 0.024, steel(IRON_PALE, trim=0.020, team=1.0))
+    roof = sheet(lambda u, v: np.stack([-0.30 + 0.53 * v, (0.5 - u) * (0.34 + 0.06 * v), z + 0.165 + 0.0 * v - 0.50 * (u - 0.5) ** 2 + 0.045 * np.sin(v * np.pi)], -1), (5, 4), (40, 40), 0.024, canopy)
     crank = [lathe([(-0.02, 0.0), (-0.02, 0.040), (0.045, 0.036), (0.045, 0.0)], 8, 32, gold(), 0.005, "y").move(-0.10, 0.145, z), limb([(-0.10, 0.185, z), (-0.10, 0.19, z + 0.055), (-0.10, 0.19, z + 0.115)], [(0.016, 0.014)] * 3, (5, 3), (18, 24), steel(IRON_PALE)), lathe([(0.0, 0.0), (0.0, 0.024), (0.07, 0.027), (0.09, 0.0)], 7, 28, leather("#7a4a2c"), 0.006, "y").move(-0.10, 0.19, z + 0.115)]
     # the fork it nods in
     cheek = both(plate([(-0.085, -0.17), (-0.065, 0.05), (0.0, 0.08), (0.065, 0.05), (0.085, -0.17)], 0.030, corner=0.014, rim=0.007, lo=0.08, hi=0.011, skin=steel(IRON, trim=0.014)).face((0, 1, 0), (0, 0, 1), (0.02, 0.172, z)))

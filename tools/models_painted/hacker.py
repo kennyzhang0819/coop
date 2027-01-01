@@ -28,7 +28,7 @@ def rings(m):
     inner = ring(lathe([(-0.030, 0.395), (-0.030, 0.420), (0.030, 0.420), (0.030, 0.395), (-0.0299, 0.395)], 22, 110, lambda c: lay(steel("#8c5a30")(c), gold()(c), (np.abs(c.q[:, 0]) > 0.019).astype(np.float32)), 0.004, "z"))
     out = [outer.on("equator").set(name="equator", ghost=True, alone=True)]
     beads = []
-    for a, r, col in ((20, 0.052, light(*BLUE, by=lambda c: 0.25 + 0 * c.ao)), (150, 0.040, gold()), (260, 0.062, steel("#b9b3ad", team=1.0))):
+    for a, r, col in ((20, 0.052, light(*BLUE, by=lambda c: 0.25 + 0 * c.ao)), (150, 0.040, gold()), (260, 0.062, gold("#9a6420"))):
         p = V(0.408 * math.cos(math.radians(a)), 0.408 * math.sin(math.radians(a)), 0)
         beads.append(lathe([(-r, 0.0), (-r * 0.7, r * 0.72), (0, r), (r * 0.7, r * 0.72), (r, 0.0)], 9, 36, col, r * 0.3, "z").move(*p))
     for p, n in ((inner, "orbit"), *[(b, "planet") for b in beads]):
@@ -54,6 +54,19 @@ def soul(m):
     return [socket.on("eye").set(name="socket", ghost=True), lens.on("eye").set(name="lens", dens=1.5), lid.on("lid").set(name="lid", ghost=True)] + [p.on("soul").set(name="pin") for p in pins]
 
 
+def velvet(c):
+    """Black, sewn with golden stars, as he who reads them wears it."""
+    d = cloth("#2a2630")(c)
+    u, v = c.q[:, 0] / 0.115, c.q[:, 1] / 0.100
+    u = u + 0.5 * (np.floor(v) % 2)
+    i, j = np.floor(u), np.floor(v)
+    x, y = (u % 1 - 0.5) * 0.115 + 0.018 * np.sin(i * 7 + j * 3), (v % 1 - 0.5) * 0.100 + 0.015 * np.sin(i * 5 + j * 11)
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    big = 0.016 + 0.007 * np.sin(i * 3 + j * 5)
+    d = lay(d, gold("#e0b050")(c), ((r < big * (0.55 + 0.75 * np.abs(np.cos(a * 2 + i)) ** 3)) & (v > 0.8)).astype(np.float32))
+    return lay(d, gold()(c), (c.q[:, 1] < 0.030).astype(np.float32))
+
+
 def hood(m):
     m.bone("hood", MID + (-0.10, 0, 0.05), "soul")
 
@@ -64,7 +77,7 @@ def hood(m):
         top = np.cos(a)
         z = MID[2] + top * r * np.where(top > 0, 1.08 - 0.25 * v, 1.0) + 0.05 * np.sin(np.pi * v) * np.maximum(top, 0) - 0.17 * v ** 2
         return np.stack([x - 0.03 * np.cos(u * 22) * v, -np.sin(a) * r, z + 0.015 * np.cos(u * 30) * v], -1)
-    cl = sheet(cowl, (14, 7), (110, 70), 0.020, cloth(team=1.0, more=lambda c, d: lay(d, gold()(c), ((c.q[:, 1] < 0.030)).astype(np.float32))))
+    cl = sheet(cowl, (14, 7), (110, 70), 0.020, velvet)
     at, o = spot(cl, (-0.35, -0.55, 0.8))
     patch = bolted([(-0.06, -0.055), (0.06, -0.05), (0.065, 0.055), (-0.055, 0.05)], at, o, (1, 0, 0), onto=cl, turn=14, col="#a9874f", thick=0.010)
     # the robe below: a narrow bell of cloth that ends in rags
@@ -79,7 +92,7 @@ def hood(m):
     rob = sheet(robe, (12, 7), (100, 70), 0.016, lambda c: lay(cloth("#3b3546")(c), gold()(c), (np.abs(c.q[:, 1] - 0.10) < 0.016).astype(np.float32)))
     t = lambda q: np.clip((MID[2] - 0.17 - q[:, 2]) / 0.50, 0, 1)
     rob.on(lambda q: {"robe0": 1 - smooth((t(q) - 0.30) / 0.4), "robe1": smooth((t(q) - 0.30) / 0.4)})
-    ends, chain = streamers(m, MID + (-0.24, 0, 0.0), [(0.58, 0.08, 0.3), (0.46, -0.08, -0.3)], wide=0.075, up="hood")
+    ends, chain = streamers(m, MID + (-0.26, 0, 0.05), [(0.66, 0.085, 0.35), (0.54, -0.085, -0.35)], wide=0.125, up="hood")
     return [cl.on("hood").set(name="hood", dens=1.1, ghost=True), patch.on("hood"), rob.set(name="robe", ghost=True), *ends], chain + [("robe0", Vector(MID + (-0.07, 0, -0.42))), ("robe1", Vector(MID + (-0.10, 0, -0.70)))]
 
 

@@ -156,6 +156,32 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
 
+### Colours of their own: the Humans
+
+Each has one colour by which one could name it from a patch; the owner's is a badge in one place (8 to 12 percent, `tools/team_share.gd`). Steel and gold edges hold the faction together. Done: Skyhawk, Thunderer, Hacker, Auto-gun. The others are a plan and still wear too much of their owner; the Howitzer is the measure.
+
+| Unit | Its own colour | Where the badge sits |
+| --- | --- | --- |
+| Archer | loden, a dull hunter's green, over grey steel | the scarf |
+| Marksman | bone grey, like lichen on stone | the hood's lining and edge |
+| Sapper | ochre leather, soot, iron | one shoulder plate |
+| Mechanic | brown leather and brass | the neckerchief |
+| Raider | a highwayman's plum | the sash |
+| Buggy, Flamer | oven red gone to rust, brass | the fin on his helmet |
+| Howitzer | gun metal | the stripe on its tower, as it is |
+| Rover | oak and russet leather, a falconer's | the flag and the falcon's plume |
+| Thunderer | old copper, green with brown runs, and bell bronze | the pennant on the tower, the banner between its legs |
+| Snap Mine | raw iron, teeth of bone | one stripe over the shells |
+| Skyhawk | bronze feathers with cream bars, tips of dark steel | the tail |
+| Ambulance | hospital cream and sea green | the three fins |
+| Gunship | pike silver, olive back | the rider's hood |
+| Bomber | the gold of the ram, horn, sailcloth | the rudder |
+| Hacker | black velvet with golden stars | the long ends of its scarf |
+| Auto-gun | a crate of oak, waxed leather | the stripe on its canopy |
+| Cruiser | to be made: walnut and white lead paint, a ship's | the ensign |
+
+![Skyhawk and Thunderer, before and after](images/units/own_colours.jpg)
+
 ## The Humans, painted
 
 What makes them: heavy steel with gold edges, draped cloth, a little gothic and a little steam, light that is blue and fire that is orange. Everyone has something a craftsman is proud of and something that is mended.
