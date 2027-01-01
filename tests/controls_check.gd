@@ -373,16 +373,20 @@ func as_marshal() -> void:
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
-	await key(KEY_A)
-	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
+	ok(spot("stim").x < 0.0 and spot("h_attack").x > 0.0, "the War College teaches what all have")
+	sel.put([mine("archer")[0].id])
 	await frame()
-	ok(spot("stim").x < 0.0 and spot("big_guns").x > 0.0, "what is being learned makes room for the twelfth")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups[k] = 3
+	ok(play.card.squares()[8].get("id", "") == "stim" and play.card.squares()[9].get("id", "") == "long_coats", "what only Archers learn is in their bottom row")
+	ok(play.card.squares().filter(func(q: Dictionary) -> bool: return q.get("name", "") == "Stim").size() == 1, "and Stim is there once")
+	await click(spot("stim"))
 	await frame()
-	ok(spot("fast_rotors").x > 0.0 and spot("big_guns").x > 0.0, "and take those of what is known")
-	for k: String in ["h_attack", "h_armor", "long_coats"]:
-		world.players[0].ups.erase(k)
+	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "a click there and the War College learns it")
+	ok(play.card.squares()[8].err == "Being researched" and play.card.squares()[8].has("cd"), "the cell tells how far it is")
+	world.players[0].ups["stim"] = 1
+	world.command(0, {"c": "cancel", "b": locker.id, "i": -1})
+	await frame()
+	ok(play.card.squares()[8].get("id", "") != "stim" and play.card.squares().any(func(q: Dictionary) -> bool: return q.get("name", "") == "Stim" and q.has("energy")), "known: the cell goes, and the ability is there")
+	world.players[0].ups.erase("stim")
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0
@@ -512,8 +516,9 @@ func as_marshal_army() -> void:
 	foe.hp_max = 5000.0
 	foe.hp = 5000.0
 	run(0.4)
-	await key(KEY_C)
-	ok(hud.over.said == "Needs Veil", "a locked ability says why")
+	ok(play.card.by_key("F").get("id", "") == "veil" and spot("cloak").x < 0.0, "instead of an ability nobody has learned stands its upgrade")
+	await key(KEY_F)
+	ok(hud.over.said == "Needs War College", "which says what it lacks")
 	await key(KEY_R)
 	await click(on(at + Vector2(2, -5)))
 	ok(hud.over.said == "Needs a target", "a shot needs a target")

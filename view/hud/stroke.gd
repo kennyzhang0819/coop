@@ -1,12 +1,13 @@
 extends "res://view/hud/base.gd"
 ## One Stroke: in the corners a square map and a grid of commands, and between them a stroke of ink as long as what there is to say of who is
-## selected. Only the grid is pressed; the stroke tells. docs/hud.md
+## selected. Only the grid is pressed, and in the stroke the tabs of its pages. docs/hud.md
 
 const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
 const CELL := 51.0 # of the grid, four by three
 const FACE := 92.0
-const ROWS := [[46.0, 56.0], [32.0, 33.0], [25.0, 26.0], [21.0, 21.0]] # several selected, in one row to four: how wide and high each is
+const ONE := Vector2(32, 33) # several selected: the picture of each, two rows a page
+const TAB := Vector2(30, 33) # of a page
 const WET := 0.20 # seconds it takes to be painted
 const DRY := 0.28
 
@@ -15,6 +16,8 @@ var film := -1 # milliseconds, set by tools/hud_clip.gd, which draws slower than
 var _ink := Control.new() # the stroke itself, so that it can be painted and dry apart from what lies on it
 var _wet := ShaderMaterial.new()
 var _alone := true # one is selected, and has his portrait
+var page := 0 # of the list of those selected
+var _paged := Vector2i(-1, -1) # for which selection and kind it was turned
 var _said := Rect2() # where the stroke lies, or lay
 var _born := -9999 # when it began to be painted
 var _gone := -9999 # when it began to dry
@@ -101,8 +104,7 @@ func error_at() -> Vector2:
 
 
 func draw_under_map(ci: Control) -> void:
-	var g := map_box.size * 0.075
-	Brush.frame(ci, "a_glow", map_box.grow_individual(g.x, g.y, g.x, g.y))
+	Brush.edge(ci, map_box.grow(maxf(1.0, px(1))), Color(Brush.INK, 0.9), maxf(1.0, px(1))) # a hair line
 
 
 ## Helpers over the map and the groups over the stroke: small dabs, each there only while there is something in it.
@@ -296,23 +298,53 @@ func _middle(wide: float, high: float) -> Rect2:
 	return Rect2(clampf(roundf((view.x - wide) / 2.0), mid_box.position.x, maxf(mid_box.position.x, mid_box.end.x - wide)), mid_box.end.y - high, wide, high)
 
 
-## Several: everybody, each his picture and his life, by kinds. The more, the smaller: in one row to four, and in the fourth they stand close.
+## Several: everybody, each his picture and his life, by kinds, two rows to a page. Tabs at the side turn the page: the only thing in the stroke that is pressed.
 func _several(ci: Control, all: Array) -> void:
-	var room := maxf(px(40), mid_box.size.x - px(44))
-	var rows := 1
-	while rows < ROWS.size() and ceili(float(all.size()) / rows) * px(ROWS[rows - 1][0]) > room:
-		rows += 1
-	var wide := px(ROWS[rows - 1][0])
-	var high := px(ROWS[rows - 1][1])
-	var per := ceili(float(all.size()) / rows)
-	var step := minf(wide, room / per)
-	_paint(_middle(per * step + px(44), maxf(px(LINE), rows * high + px(8))), all[0], false)
+	var sel: RefCounted = play.select
+	var one := Vector2(px(ONE.x), px(ONE.y))
+	var tab := Vector2(px(TAB.x), px(TAB.y))
+	var room := maxf(px(80), mid_box.size.x - px(44))
+	var pages := 1
+	var beside := 0.0
+	var per := maxi(1, int(room / one.x)) # in a row
+	while pages < ceili(all.size() / 2.0 / per):
+		pages = ceili(all.size() / 2.0 / per)
+		beside = ceili(pages / 2.0) * tab.x + px(8)
+		per = maxi(1, int((room - beside) / one.x))
+	var lead: String = sel.kind()
+	var as_of := Vector2i(sel.turned, per)
+	if as_of != _paged: # somebody else selected, or Tab: to the page of the kind the grid speaks for
+		_paged = as_of
+		page = all.find_custom(func(u: RefCounted) -> bool: return u.kind == lead) / (per * 2)
+	page = clampi(page, 0, pages - 1)
+	var here := all.slice(page * per * 2, (page + 1) * per * 2)
+	var wide := per if pages > 1 else (here.size() if here.size() <= 12 else maxi(12, ceili(here.size() / 2.0)))
+	_paint(_middle(beside + wide * one.x + px(44), px(LINE)), all[0], false)
 	walls[ci] = [_said]
-	var from := _said.position + Vector2(px(18), (_said.size.y - rows * high) / 2.0)
-	var lead: String = play.select.kind()
-	var mixed: bool = play.select.kinds().size() > 1
-	for i in all.size():
-		_one(ci, Rect2(from + Vector2(i % per * step, i / per * high), Vector2(step, high)), all[i], wide, mixed and all[i].kind == lead, mixed)
+	var from := _said.position + Vector2(px(18), (_said.size.y - 2 * one.y) / 2.0)
+	var across := ceili(pages / 2.0)
+	for i in pages if pages > 1 else 0:
+		_page_tab(ci, Rect2(from + Vector2(i % across * tab.x, i / across * tab.y), tab), i, all.slice(i * per * 2, (i + 1) * per * 2))
+	from.x += beside
+	if pages == 1 and here.size() <= wide:
+		from.y += one.y / 2.0
+	var mixed: bool = sel.kinds().size() > 1
+	for i in here.size():
+		_one(ci, Rect2(from + Vector2(i % wide, i / wide) * one, one), here[i], mixed and here[i].kind == lead, mixed)
+
+
+func _page_tab(ci: Control, r: Rect2, i: int, who: Array) -> void:
+	var q := {"id": "page%d" % (i + 1), "act": func() -> void:
+		page = i
+		stale()}
+	var st := state(q.id, r)
+	var on := i == page
+	if on or st > 0:
+		Brush.frame(ci, "a_dab_white", r.grow(-px(2)), Color(Brush.GOLD, 0.5 if on else 0.22))
+	Brush.text(ci, r.get_center() - Vector2(0, px(1)), str(i + 1), font_px(18), Brush.CREAM if on else Brush.DIM, 0, true, true)
+	if not on and who.any(func(u: RefCounted) -> bool: return u.hp < u.hp_max * 0.5):
+		Brush.bar(ci, Rect2(r.position.x + px(7), r.end.y - px(7), r.size.x - px(14), px(4)), 1.0, Brush.BAD)
+	spot(ci, r, q)
 
 
 ## Weapon, armour and speed of one alone, two lines of them, or what a house has to say.
@@ -370,13 +402,11 @@ func _in(r: Rect2) -> Vector2:
 	return Vector2(r.size.x, minf(r.size.x, r.size.y - px(6)))
 
 
-## One of several. Lit: the grid speaks for his kind; Tab goes on to the next. Under a house its five places; who has nothing to do is lit in amber.
-func _one(ci: Control, r: Rect2, o: RefCounted, wide: float, lit: bool, dull: bool) -> void:
-	var small := wide < px(24)
+## One of several. Lit: the grid speaks for his kind; Tab goes on to the next. Over the life of a house its five places; who has nothing to do is lit in amber.
+func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool, dull: bool) -> void:
 	var work := work_of(o)
-	var thick := px(5) if wide > px(40) else (px(4) if not small else px(3))
-	var y := r.end.y - px(1)
-	var pic := Rect2(r.position.x + (r.size.x - wide) / 2.0, r.position.y, wide, _high(r, work, thick)).grow(-px(0.5))
+	var thick := px(4)
+	var pic := Rect2(r.position, Vector2(r.size.x, r.size.y - thick * (2.0 if not work.is_empty() else 1.0))).grow(-px(0.5))
 	if work.get("idle", false):
 		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.WARN, 0.8))
 	elif lit:
@@ -384,20 +414,15 @@ func _one(ci: Control, r: Rect2, o: RefCounted, wide: float, lit: bool, dull: bo
 	Brush.picture(ci, Brush.kind(o.d.art), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
 	if lit: # one line over all of them, since they stand side by side
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, maxf(1.0, px(1.6)))), Brush.GOLD)
-	var line := Rect2(r.position.x + px(1), y - thick, r.size.x - px(2), thick)
-	if not small or o.hp < o.hp_max * 0.99:
-		Brush.bar(ci, line, o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
-	if o.shield_max > 0.0 and not small:
+	var line := Rect2(r.position.x + px(1), r.end.y - px(1) - thick, r.size.x - px(2), thick)
+	Brush.bar(ci, line, o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
+	if o.shield_max > 0.0:
 		line.position.y -= thick - px(1)
 		Brush.bar(ci, Rect2(line.position, Vector2(line.size.x, thick - px(1))), o.shield / o.shield_max, Brush.SHIELD)
-	if not work.is_empty() and not small:
+	if not work.is_empty():
 		_places(ci, Rect2(line.position - Vector2(0, thick), Vector2(line.size.x, thick - px(1))), work)
 	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary:
 		return {"name": o.d.name, "text": "" if work.is_empty() else ("Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits]))}})
-
-
-func _high(r: Rect2, work: Dictionary, thick: float) -> float:
-	return minf(r.size.x * 1.3, r.size.y - thick * (2.0 if not work.is_empty() else 1.0))
 
 
 ## The places of a house's queue as one bar: gold at work, pale waiting.

@@ -99,7 +99,7 @@ func _try(size: String) -> void:
 		var kind: String = play.select.kind()
 		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center(), _spot("u%d" % us[7]) if who.size() > 1 else play.hud.walls[play.hud.panel][0].end - Vector2(12, 12)]:
 			await _click(at)
-		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act")), "%d selected: a press on the stroke changes nothing, and does not reach the land" % who.size())
+		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act") or s.id.begins_with("page")), "%d selected: a press on the stroke changes nothing, and does not reach the land" % who.size())
 	var few: Array = us.slice(0, 5) + us.slice(12, 15) + us.slice(18, 22)
 	play.select.put(us)
 	await _frames()
@@ -110,8 +110,30 @@ func _try(size: String) -> void:
 		lot.append(world.spawn("archer", 0, world.near_free(home + Vector2(lot.size() % 20, lot.size() / 20))).id)
 	play.select.put(lot)
 	await _frames()
-	ok(lot.all(func(id: int) -> bool: return _spot("u%d" % id).x > 0.0) and _tidy() and not play.hud._alone, "two hundred too, and a house among them; no portrait")
-	for id: int in lot.slice(us.size() + 1):
+	var tabs: Array = play.hud.panel.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("page"))
+	var seen := {}
+	var wide := 0.0
+	for t: Dictionary in tabs:
+		await _click(t.r.get_center())
+		await _frames()
+		for s: Dictionary in play.hud.panel.spots:
+			if s.id.begins_with("u"):
+				seen[s.id] = true
+				wide = s.r.size.x
+	ok(tabs.size() > 1 and seen.size() == 200 and play.select.ids.size() == 200 and _tidy() and not play.hud._alone, "two hundred on %d pages, a house among them, and turning them lets nobody go" % tabs.size())
+	var open: int = play.hud.page
+	ok(open == tabs.size() - 1, "the last is open")
+	world.kill(world.unit(lot[-1]), null)
+	world.step()
+	await _frames()
+	ok(play.hud.page == open, "somebody dies: the page stays")
+	await _key(KEY_TAB)
+	await _frames()
+	ok(play.select.them().any(func(u: RefCounted) -> bool: return u.kind == play.select.kind() and _spot("u%d" % u.id).x > 0.0), "Tab turns to the page of the next kind")
+	play.select.put(us.slice(0, 5))
+	await _frames()
+	ok(play.hud.panel.spots.any(func(s: Dictionary) -> bool: return s.id == "u%d" % us[0] and is_equal_approx(s.r.size.x, wide)) and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.id.begins_with("page")), "five are as large, with no tab")
+	for id: int in lot.slice(us.size() + 1, -1):
 		world.kill(world.unit(id), null)
 	world.step()
 	# commands stand still, whoever is selected
