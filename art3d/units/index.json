@@ -252,22 +252,6 @@
    }
   }
  },
- "milk_den": {
-  "faction": "beasts",
-  "height": 3.35,
-  "wide": 2.8,
-  "tris": 7588,
-  "clips": {
-   "idle": {
-    "seconds": 4.8,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "mirror_court": {
   "faction": "plants",
   "height": 2.62,
@@ -276,22 +260,6 @@
   "clips": {
    "idle": {
     "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "oil_pump": {
-  "faction": "humans",
-  "height": 2.68,
-  "wide": 2.94,
-  "tris": 2638,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
     "loop": true
    },
    "death": {
@@ -337,22 +305,6 @@
    },
    "death": {
     "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
- "puffer_pit": {
-  "faction": "beasts",
-  "height": 1.72,
-  "wide": 2.85,
-  "tris": 5732,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }

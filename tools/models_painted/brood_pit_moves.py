@@ -65,4 +65,5 @@ def clips(m):
         p.move("lid", 0.012 * late, 0, -0.050 * late)
 
     m.clip("idle", 10.0, idle, True, after)
+    m.clip("work", 6.0, idle, True, after)
     m.clip("death", 2.2, death)
