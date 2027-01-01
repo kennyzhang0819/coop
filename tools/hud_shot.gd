@@ -343,11 +343,12 @@ func _select(scene: String) -> void:
 			for i in 5 * 2 - world.unit(hall).queue.size():
 				world.unit(hall).queue.append(world.unit(hall).queue[2].duplicate())
 			play.select.put([hall])
-		"settings", "keys", "controls", "mouse", "keys_places", "keys_wasd", "swapped", "paused":
+		"settings", "keys", "controls", "controls_wasd", "mouse", "keys_places", "keys_wasd", "swapped", "paused":
 			play.hud.menu.open(true)
-			play.hud.Keys.use(scene == "keys_wasd", scene == "keys_places")
+			play.hud.Settings.wasd = scene in ["keys_wasd", "controls_wasd"]
+			play.hud.Keys.use(scene in ["keys_wasd", "controls_wasd"], scene in ["keys_places", "keys_wasd"])
 			if scene != "paused":
-				play.hud.menu.turn("keys" if scene.begins_with("keys") or scene == "swapped" else scene)
+				play.hud.menu.turn("keys" if scene.begins_with("keys") or scene == "swapped" else scene.trim_suffix("_wasd"))
 			if scene == "swapped":
 				play.hud.Keys.reset()
 				play.hud.menu.said = play.hud.Keys.bind("amove", "S")

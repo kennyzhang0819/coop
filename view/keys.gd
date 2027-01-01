@@ -21,7 +21,7 @@ const ACTIONS := {
 const SOFT: Array[String] = ["build", "advanced", "bowers"]
 const ON_CARD: Array[String] = ["amove", "stop", "hold", "move", "patrol"] # mean something only while the card has them
 const WASD := {"amove": "F", "stop": "X", "hold": "Z", "advanced": "N", "bowers": "Y", "power2": "Alt+F"}
-const PLACE_KEYS := {false: "QWERTASDFGZXCV", true: "QERTYFGHJKZXCV"} # row by row as the keyboard has them; with WASD what is left of each row
+const PLACE_KEYS := {false: "QWERTASDFGZXCV", true: "QERTFYGHJKZXCV"} # row by row as the keyboard has them; with WASD what is left of each row, but attack, the fifth cell, is F as by letter
 const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "BracketLeft": "[", "BracketRight": "]", "BackSlash": "\\", "Minus": "-", "Equal": "=",
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 
@@ -124,6 +124,17 @@ static func bind(id: String, key: String) -> String:
 static func reset() -> void:
 	_changed.erase(which())
 	_now = {}
+
+
+## Every set as it was.
+static func reset_all() -> void:
+	_changed = {}
+	_now = {}
+
+
+## The key of a command of the first row, in whichever set.
+static func of_command(id: String) -> String:
+	return of(id) if not by_place else of("place%d" % (["move", "stop", "hold", "patrol", "amove"].find(id) + 1))
 
 
 static func kept() -> Dictionary:

@@ -5,6 +5,7 @@ extends RefCounted
 const Keys := preload("res://view/keys.gd")
 const FILE := "user://settings.cfg"
 const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"]}
+const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto"}
 
 static var hud := 1.0 # how large the HUD is
@@ -58,6 +59,14 @@ static func _keep(k: String, v: Variant) -> void:
 
 static func value(k: String) -> Variant:
 	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "quality": quality, "scale": scale, "wasd": wasd, "by_place": by_place}[k]
+
+
+## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
+static func usual_controls() -> void:
+	for k: String in CONTROLS:
+		set_to(k, CONTROLS[k])
+	Keys.reset_all()
+	keep_keys()
 
 
 ## The next of its choices, and round again from the last.
