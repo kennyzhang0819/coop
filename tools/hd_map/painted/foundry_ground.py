@@ -193,11 +193,12 @@ def shapes(c):
     day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
     light = day * mix(full, G.SHADE, shade)
     molten = np.zeros_like(rock)
-    hot = []
+    hot, cool = [], np.full(rock.shape, 9.0)
     for q in G.PLAN.get("molten", []):
         d, run = G.road(c, [{"wide": q["wide"], "line": q["line"]}])
         hot.append((q, d, run))
         molten = np.maximum(molten, step(1.9, 0.0, d))
+        cool = np.minimum(cool, d)
 
     def after(shaded):
         """What shines by itself."""
@@ -220,7 +221,7 @@ def shapes(c):
     sun = np.maximum(1 - np.maximum(shade, deep * 0.6), molten * 0.9)
     lie = np.where(worn > 0.5, ang, 0.3 + (n1 - 0.5) * 1.2)
     c.crisp = 0.35 + 0.53 * crisp
-    return shaded, sun, {"way": way, "near": np.full(c.x.shape, 9.0), "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": worn, "lie": lie,
+    return shaded, sun, {"way": way, "near": cool + 0.3, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": worn, "lie": lie,
                          "base": g, "light": light, "after": after, "day": day, "trod": trod, "grass": mix(col("#5f6a4f") * full, col("#74764e"), n1)}
 
 

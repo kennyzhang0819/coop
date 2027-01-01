@@ -69,7 +69,7 @@ def main():
         edge = np.concatenate([p + (np.roll(p, -1, 0) - p) * t for t in np.linspace(0, 1, 24, endpoint=False)[:, None]])
         a = np.unique(np.round(np.arctan2(edge[:, 1] - mid[1], edge[:, 0] - mid[0]), 4))
         r0 = far(p, what, seed, mid, a, 0.0)
-        k = simpler(np.stack([np.cos(a) * r0, np.sin(a) * r0], 1), a, 0.018 if what in ("iron", "tread", "board", "sett") else 0.007)
+        k = simpler(np.stack([np.cos(a) * r0, np.sin(a) * r0], 1), a, 0.018 if what in ("iron", "tread", "board", "sett") else 0.009)
         a, r0 = a[k], r0[k]
         deep = -float(d[0])
         r1, r2 = far(p, what, seed, mid, a, -min(RIM, deep * 0.35)), far(p, what, seed, mid, a, -min(IN, deep * 0.8))

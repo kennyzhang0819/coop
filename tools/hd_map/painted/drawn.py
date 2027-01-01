@@ -85,8 +85,12 @@ def stones(of):
         walk[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
     free = nd.distance_transform_edt(walk)
 
+    hot = np.array([np.array(a) + (np.array(b) - a) * t for q in P.get("molten", []) for a, b in zip(q["line"], q["line"][1:]) for t in np.linspace(0, 1, 40)]).reshape(-1, 2)
+
     def put(p, tone, what=""):
         x, y = p.mean(0)
+        if len(hot) and ((hot > p.min(0) - 0.55) & (hot < p.max(0) + 0.55)).all(1).any():
+            return  # nothing is laid over a runnel
         if 0 <= x < walk.shape[1] and 0 <= y < walk.shape[0] and free[int(y), int(x)] > 0.9:
             out.append((p, tone * r.uniform(0.90, 1.10) * np.array([1 + r.normal(0, 0.02), 1, 1 - r.normal(0, 0.02)]), what, len(out)))
 
@@ -242,7 +246,7 @@ def iron(put, r, box, free, floors, roads, P):
                     x, y = (a + c) / 2, (b + d) / 2
                     ins = [(a + 0.5, b + 0.5), (c - 0.5, b + 0.5), (a + 0.5, d - 0.5), (c - 0.5, d - 0.5), (x, y)]
                     here = [int(G.CELLS[min(159, max(0, int(q))), min(175, max(0, int(p)))]) for p, q in ins]
-                    if not (x0 <= x < x1 and y0 <= y < y1) or here.count(tier) < 2 or 3 in here or in_floor(floors, x, y, 0.2):
+                    if not (x0 <= x < x1 and y0 <= y < y1) or here.count(tier) < 2 or 3 in here or any(in_floor(floors, p, q, 0.2) for p, q in ins):
                         continue
                     if soft(x, y, 9.0, 101)[0] * 0.75 + soft(x, y, 2.6, 102)[0] * 0.25 > how or r.random() < 0.025:
                         continue
