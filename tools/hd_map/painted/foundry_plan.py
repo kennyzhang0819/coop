@@ -112,12 +112,20 @@ for n, (kind, x, y) in enumerate(camps):
             listed.append({"piece": p, "at": [a, b, round(up - (0.14 if k in ("ribs", "skull") else 0.03), 2)], "size": size.get(k, 1.0), "turn": w.randrange(360), "tip": 0})
 DECKS = [[26, 87, 40, 111], [84, 87, 99, 111], [150, 87, 156, 111]]
 busy = strew.busy(MAP, camps) + [(q["foot"][0], q["foot"][1], 6.0) for q in ramps] + [(144, 45, 9.0), (61.5, 113, 6.5)] + [(x, y, 9.0) for a, b, c, d in DECKS for x in (a + 3, c - 3) for y in range(b, d + 1, 6)]
-GROUPS = (("mould", "mould", "bars"), ("slag", "slag", "slag"), ("coil", "coil", "chain"), ("hook", "chain"), ("gear", "gear", "bars"), ("cart", "slag"), ("mould", "hook", "slag"), ("cart", "bars", "gear"), ("coil", "bars", "slag"))
-groups = strew.groups(r, C, roads, busy, 13.5)
+GROUPS = (("mould", "mould", "bars"), ("coil", "coil", "chain"), ("hook", "chain"), ("gear", "gear", "bars"), ("cart", "chain"), ("mould", "hook"), ("cart", "bars", "gear"), ("coil", "bars"))
+# slag is tipped near the works: three heaps, and nowhere else
+for x, y in ((90.5, 140.5), (52.0, 146.0), (144.0, 23.5)):
+    x, y = min(((u + 0.5, v + 0.5) for v in range(int(y) - 12, int(y) + 13) for u in range(int(x) - 12, int(x) + 13) if strew.open_(C, u + 0.5, v + 0.5, 2.6) and not any(math.hypot(u - a, v - b) < c for a, b, c in busy)), key=lambda q: math.hypot(q[0] - x, q[1] - y))
+    for i in range(7):
+        a, q = i * 2.4, 0.8 * math.sqrt(i)
+        listed.append({"piece": "painted_foundry/brick/slag", "at": [round(x + math.cos(a) * q, 2), round(y + math.sin(a) * q * 0.85, 2), 0.0], "size": round(1.0 - 0.05 * i, 2), "turn": i * 77 % 360, "tip": 0})
+    glows.append([x, y, 3.6])
+    busy.append((x, y, 7.0))
+groups = strew.groups(r, C, roads, busy, 14.5)
 for n, (x, y) in enumerate(groups):
     for k, a, b in strew.about(r, x, y, GROUPS[n % len(GROUPS)]):
         listed.append({"piece": "painted_foundry/brick/" + k, "at": [a, b, 2.0 if C[int(y)][int(x)] == 2 else 0.0], "size": round(r.uniform(0.92, 1.0), 2), "turn": r.randrange(360), "tip": 0})
-        if k in ("mould", "slag"):
+        if k == "mould":
             glows.append([a, b, 1.7])
 grates = [(math.floor(x) + 0.5, math.floor(y) + 0.5) for x, y in strew.groups(r, C, roads, busy + [(x, y, 5) for x, y in groups], 22, 1.0, 2, 1.0)[:11]]
 up_ = lambda x, y: 2.0 if C[int(y)][int(x)] == 2 else 0.0
