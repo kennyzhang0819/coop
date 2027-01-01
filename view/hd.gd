@@ -54,7 +54,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 ## Some come in several looks: <name>, <name>_2, <name>_3. Which one the n-th of them has.
 static func pick(name: String, n: int) -> String:
 	if not _looks.has(name):
-		_looks[name] = [name, name + "_2", name + "_3"].filter(has)
+		_looks[name] = [name, name + "_2", name + "_3"].filter(func(n: String) -> bool: return has(n) and _is_painted(n) == _is_painted(name))
 	return _looks[name][n % _looks[name].size()]
 
 
@@ -81,13 +81,13 @@ static func _lods(name: String, model: Node3D) -> void:
 	if _is_painted(name):
 		_outward(arrays)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], d.lods)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], d.lods, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT if _is_painted(name) else 0)
 	mesh.surface_set_material(0, old.surface_get_material(0))
 	m.mesh = mesh
 
 
-## The painted look has no normal map, so its tangents are free: they say which way the ink line stands off, the same for all
-## points of a place, or the line would gape at hard edges. Bones turn tangents as they turn normals.
+## Which way the ink line stands off, the same for all points of a place, or it would gape at hard edges. Told in the frame of
+## normal and tangent, which bones turn.
 static func _outward(arrays: Array) -> void:
 	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -101,13 +101,16 @@ static func _outward(arrays: Array) -> void:
 		for q: Array in [[a, b, c], [b, c, a], [c, a, b]]:
 			var wide: float = (q[1] - q[0]).angle_to(q[2] - q[0])
 			out[q[0]] = out.get(q[0], Vector3.ZERO) + face * wide
-	var tangents := PackedFloat32Array()
+	var t4: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	var ways := PackedFloat32Array()
 	for i in at.size():
 		var v: Vector3 = (out.get(at[i], n[i]) as Vector3).normalized()
 		if v.dot(n[i]) < 0.1:
 			v = n[i]
-		tangents.append_array([v.x, v.y, v.z, 1.0])
-	arrays[Mesh.ARRAY_TANGENT] = tangents
+		var t := Vector3(t4[i * 4], t4[i * 4 + 1], t4[i * 4 + 2])
+		var b := n[i].cross(t) * t4[i * 4 + 3]
+		ways.append_array([v.dot(n[i]), v.dot(t), v.dot(b)])
+	arrays[Mesh.ARRAY_CUSTOM0] = ways
 
 
 ## Treads go one link and start again: between the last picture of a link and the first they must not run back.
@@ -128,9 +131,10 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 		if _is_painted(name):
 			mat.next_pass = ShaderMaterial.new()
 			mat.next_pass.shader = INK
+			mat.next_pass.set_shader_parameter("skin", _map(name + "_a"))
+			mat.next_pass.set_shader_parameter("owner", owner)
 		mat.set_shader_parameter("skin", _map(name + "_a"))
-		if not _is_painted(name):
-			mat.set_shader_parameter("bumps", _map(name + "_n"))
+		mat.set_shader_parameter("bumps", _map(name + "_n"))
 		mat.set_shader_parameter("stuff", _map(name + "_m"))
 		mat.set_shader_parameter("owner", owner)
 		mat.set_shader_parameter("tone", tone)

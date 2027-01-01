@@ -95,9 +95,6 @@ def grow(m, sizes):
     return m
 
 
-SHADE, WARM, COOL = np.array((0.46, 0.44, 0.74), np.float32), np.array((1.20, 1.12, 0.94), np.float32), np.array((0.30, 0.27, 0.50), np.float32)
-
-
 def _hand(P, size, seed):
     """Where a brush wavers."""
     was, paint.PAINTED = paint.PAINTED, True
@@ -108,10 +105,10 @@ def _hand(P, size, seed):
 
 
 def finish(low, m, top, floor=0.0):
-    """Skins, then the light of a picture: three soft tones, warm above and cool below, a bright edge, calm feet.
-    Gives (colour + team, nothing, shade + rough + thin + light)."""
+    """Skins, and of the light only what does not turn with the unit: soft hollows, edge strokes, calm feet. Sun and shade are the
+    map's (view/shaders3d/painted_light.gdshaderinc). Gives (colour + team, the larger forms as normals, hollows + metal + thin + light)."""
     n = len(m.at)
-    keys = dict(col=3, edge=3, rough=1, metal=1, h=1, emit=1, team=1, edgy=1, seamy=1)
+    keys = dict(col=3, edge=3, metal=1, h=1, emit=1, team=1, edgy=1, seamy=1)
     a = {k: np.zeros((n, 3) if w == 3 else n, np.float32) for k, w in keys.items()}
     for k, p in enumerate(low.base):
         mine = m.part == k
@@ -136,43 +133,41 @@ def finish(low, m, top, floor=0.0):
     fine, wide = _blur(m, bend, 2.2 * k), _blur(m, bend, 6.0 * k)
     edge = np.clip(step(9, 34, fine) * 0.9 + step(6, 22, wide) * 0.5, 0, 1)
     seam = np.clip(step(9, 40, -fine) * 0.8 + step(5, 24, -wide) * 0.6, 0, 1)
-    S = norm(np.stack([_blur(m, N[:, i], 3.5 * k) for i in range(3)], 1))      # the forms, without what lies on them
-    ao, sky = _blur(m, m.ao, 3.0 * k), _blur(m, np.clip(m.sky / np.percentile(m.sky, 97), 0, 1.05), 3.0 * k)
+    S = norm(np.stack([_blur(m, N[:, i], 6.0 * k) for i in range(3)], 1))      # the forms, without what lies on them
+    ao, sky = _blur(m, m.ao, 4.0 * k), _blur(m, np.clip(m.sky / np.percentile(m.sky, 97), 0, 1.05), 5.0 * k)
     high = np.clip((m.P[:, 2] - floor) / (top - floor), 0, 1)
-    hand = _hand(m.P, 0.17, 5) * 0.16 + _hand(m.P, 0.42, 6) * 0.12
-    # from above and a little from ahead; what lies in a fold or under something gets less
-    light = (0.5 + 0.5 * (0.84 * S[:, 2] + 0.30 * S[:, 0] + 0.10 * np.abs(S[:, 1]))) * (0.45 + 0.55 * sky) * (0.55 + 0.45 * step(0.1, 0.8, ao)) + hand
-    mid, up = step(0.20, 0.38, light), step(0.60, 0.76, light)
-    col = a["col"] * 1.12
+    hand = _hand(m.P, 0.20, 5) * 0.20 + _hand(m.P, 0.45, 6) * 0.14
+    team = np.clip(a["team"], 0, 1)
+    col = a["col"] * 1.06
     grey = col.mean(1, keepdims=True)
-    col = np.clip(grey + (col - grey) * 1.28, 0.02, 0.86)
-    dark = col * SHADE + grey * COOL * 0.35 + 0.012
-    out = mix(dark, col * 0.94, mid)
-    lift = 1.0 - 0.45 * step(0.45, 0.85, grey[:, 0])            # what is pale already is not bleached
-    out = mix(out, np.clip(col * (1 + (WARM * 1.12 - 1) * lift[:, None]) + 0.03 * lift[:, None], 0, 0.93), up)
-    # within a tone it still turns a little
-    out = out * (0.90 + 0.22 * np.clip(light, 0, 1))[:, None]
-    # metal: a bright band where the sky would stand in it, a dark one under it
-    metal = np.clip(a["metal"] * 2.6, 0, 1)
-    v = S[:, 2] * 0.9 + 0.25 * S[:, 0] + hand * 0.7
-    band = np.exp(-((v - 0.60) / 0.13) ** 2) * step(0.25, 0.7, sky)
-    under = np.exp(-((v - 0.16) / 0.16) ** 2)
-    out = mix(out, np.clip(out * 1.5 + 0.13, 0, 1), band * metal * 0.75)
-    out = mix(out, out * np.array((0.62, 0.62, 0.78), np.float32), under * metal * 0.7)
-    # one clean bright edge above, one dark line in the seams
-    bright = np.clip(a["edge"] * 0.55 + col * 0.75 + 0.10, 0, 1)
-    out = mix(out, bright, edge * step(0.28, 0.62, light) * np.clip(0.10 + 1.2 * a["edgy"], 0, 1) * 0.85)
-    out = mix(out, out * np.array((0.42, 0.38, 0.55), np.float32), seam * a["seamy"] * 0.75)
-    # calm and cooler toward the feet
-    low_ = step(0.62, 0.0, high)
+    col = np.clip(grey + (col - grey) * 1.25, 0.0, 1)
+    # no base colour is black, none is white: into 0.17 .. 0.74, the brightness alone
+    v = np.maximum(col.max(1, keepdims=True), 1e-3)
+    v2 = 0.17 + np.clip(v, 0, 1) * 0.57
+    col = col * (v2 / v) * (1 - 0.35 * step(0.16, 0.0, v[:, 0]))[:, None] + np.array((0.055, 0.052, 0.075), np.float32) * step(0.16, 0.0, v[:, 0])[:, None]
+    # broad strokes a little lighter and darker, and deep places in a deeper tone of the same colour
+    out = col * (1.0 + 0.55 * hand)[:, None]
+    hollow = np.clip(0.55 * step(0.15, 0.85, ao) + 0.45 * sky + 0.5 * hand, 0, 1)
+    out = mix(out * np.array((0.74, 0.70, 0.80), np.float32), out, step(0.12, 0.52, hollow))
+    bright = np.clip(a["edge"] * 0.35 + col * 0.95 + 0.07, 0, 0.86)
+    out = mix(out, bright, edge * np.clip(0.10 + 1.2 * a["edgy"], 0, 1) * (0.25 + 0.60 * step(0.1, 0.5, high)))
+    out = mix(out, out * np.array((0.58, 0.54, 0.66), np.float32), seam * a["seamy"] * 0.75)
+    low_ = step(0.55, 0.0, high)
     g2 = out.mean(1, keepdims=True)
-    out = mix(out, (g2 + (out - g2) * 0.75) * np.array((0.66, 0.66, 0.78), np.float32), low_ * 0.75)
+    out = mix(out, (g2 + (out - g2) * 0.78) * np.array((0.76, 0.76, 0.84), np.float32), low_ * 0.8)
     shine = a["emit"] > 0.02
     out = np.where(shine[:, None], a["col"], out)
     thru = np.zeros(n, np.float32)
     for i, p in enumerate(low.base):
         if p.through:
             thru[m.part == i] = p.through
-    one = _picture(m, np.column_stack([np.clip(out, 0, 1), np.clip(a["team"], 0, 1)]))
-    three = _picture(m, np.column_stack([np.clip(0.4 + 0.6 * ao, 0, 1), np.full(n, 0.95, np.float32), 0.5 - 0.5 * np.clip(thru, 0, 1), np.clip(a["emit"], 0, 1)]))
-    return one, None, three
+    T, N0 = m.T0, m.N0
+    B = np.cross(N0, T) * m.sign[:, None]
+    t = np.stack([(S * T).sum(1), (S * B).sum(1), (S * N0).sum(1)], 1)
+    t = norm(np.maximum(t, (-1, -1, 0.25)) * (0.9, 0.9, 1.0))
+    one = _picture(m, np.column_stack([np.clip(out, 0, 1), team]))
+    two = _picture(m, t * 0.5 + 0.5)
+    three = _picture(m, np.column_stack([hollow, np.clip(a["metal"] * 1.8, 0, 1), 0.5 - 0.5 * np.clip(thru, 0, 1), np.clip(a["emit"], 0, 1)]))
+    h = two.shape[0]
+    two = two.reshape(h // 2, 2, h // 2, 2, -1).mean((1, 3)).astype(np.uint8)
+    return one, two, three

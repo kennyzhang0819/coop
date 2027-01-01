@@ -21,6 +21,7 @@ func _init(look: Dictionary) -> void:
 	sun.shadow_blur = 1.0
 	add_child(sun)
 	sun.look_at_from_position(look.sun_way, Vector3.ZERO)
+	_brush(look)
 	var rim := DirectionalLight3D.new() # from behind, so that edges stand out
 	rim.light_color = look.fill
 	rim.light_energy = look.fill_power
@@ -59,6 +60,18 @@ func _init(look: Dictionary) -> void:
 	var w := WorldEnvironment.new()
 	w.environment = env
 	add_child(w)
+
+
+## The light of all that is painted (view/shaders3d/painted_light.gdshaderinc): "paint" in a map's theme.
+func _brush(look: Dictionary) -> void:
+	var p: Dictionary = look.get("paint", {})
+	var v := func(k: String, other: Vector3) -> Vector3: return Vector3(p[k][0], p[k][1], p[k][2]) if p.has(k) else other
+	RenderingServer.global_shader_parameter_set("paint_sun", (look.sun_way as Vector3).normalized())
+	RenderingServer.global_shader_parameter_set("paint_lit", v.call("lit", Vector3(0.98, 0.93, 0.82)))
+	RenderingServer.global_shader_parameter_set("paint_shade", v.call("shade", Vector3(0.36, 0.43, 0.58)))
+	RenderingServer.global_shader_parameter_set("paint_how", Vector4(p.get("soft", 0.16), p.get("floor", 0.02), p.get("hollow", 0.5), 0.0))
+	if p.has("blur"):
+		sun.shadow_blur = p.blur
 
 
 func _enter_tree() -> void:

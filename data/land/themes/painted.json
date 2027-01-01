@@ -8,5 +8,5 @@
  "vent": {"piece": "painted/stones/stone_b", "gas": "8fe0b050", "light": "8fe8b8"},
  "lamp": "ffc878",
  "acts": {},
- "light": {"deep": -2.6, "water": -0.7, "calm": 1.0, "tall": 2.3, "sun": "fff0d2", "sun_power": 0.74, "sun_way": [-0.64, 0.96, 0.46], "fill": "cfe0ff", "fill_power": 0.25, "sky": "b4c4ea", "bounce": "c9c0a0", "ambient_power": 0.52, "exposure": 1.0, "void": "9fb4b8", "tint_low": [1, 1, 1], "tint_high": [1, 1, 1]}
+ "light": {"paint": {"lit": [0.98, 0.93, 0.82], "shade": [0.36, 0.45, 0.58], "soft": 0.16, "floor": 0.02, "hollow": 0.5, "blur": 2.2}, "deep": -2.6, "water": -0.7, "calm": 1.0, "tall": 2.3, "sun": "fff0d2", "sun_power": 0.74, "sun_way": [-0.64, 0.96, 0.46], "fill": "cfe0ff", "fill_power": 0.25, "sky": "b4c4ea", "bounce": "c9c0a0", "ambient_power": 0.52, "exposure": 1.0, "void": "9fb4b8", "tint_low": [1, 1, 1], "tint_high": [1, 1, 1]}
 }
