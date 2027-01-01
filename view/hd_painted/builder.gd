@@ -12,11 +12,11 @@ func material(set_name: String) -> ShaderMaterial:
 		m.shader = load("res://view/shaders3d/painted_piece.gdshader")
 		m.set_shader_parameter("skin", Kit.texture(set_name))
 		m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
-		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" else 0.0)
+		m.set_shader_parameter("sway", 1.0 if set_name in ["painted/green", "painted/crowns"] else 0.0)
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		for k: String in ["corner", "land"]:
 			var q: Array = _land.look[k]
-			m.set_shader_parameter("pic_" + k, Kit.texture("painted/" + k))
+			m.set_shader_parameter("pic_" + k, Kit.texture("painted/ground_" + k))
 			m.set_shader_parameter("box_" + k, Vector4(q[0], q[1], q[2], q[3]))
 		_skins[set_name] = m
 		materials.append(m)
@@ -33,6 +33,21 @@ func flush() -> void:
 ## Nothing is mirrored: the water is painted too.
 func _mirror() -> void:
 	pass
+
+
+func listed(all: Array) -> void:
+	for q: Dictionary in all:
+		var b := Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size))
+		put(q.piece, Transform3D(b, Vector3(q.at[0], q.at[2], q.at[1])), _tone(0.08))
+
+
+## Trunk and crown; their shade is in the picture of the ground.
+func trees(all: Array) -> void:
+	for q: Dictionary in all:
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(q.at[0], q.foot, q.at[1]))
+		var tone := _tone(0.06)
+		put(q.piece, at, tone)
+		put("painted/crowns/" + String(q.piece).get_file().replace("oak", "crown"), at, Color(tone.r * q.tone[0], tone.g * q.tone[1], tone.b * q.tone[2], 1.0))
 
 
 func _tone(spread := 0.05) -> Color:
@@ -59,7 +74,13 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			continue
 		if gone >= turf and y > 0.5 and not wet:
 			turf = gone + 1.55
-			_hang(p + out * 0.06, y, out)
+			if _rng.randf() < 0.86:
+				_hang(p + out * _rng.randf_range(-0.10, 0.14), y, out, _rng.randf_range(0.78, 1.22))
+			if _rng.randf() < 0.13:
+				var bush := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 0.95)), Vector3(p.x + out.x * 0.5, y - 0.35, p.y + out.y * 0.5))
+				var kind: String = "painted/green/" + ["bush_a", "bush_b", "fern_b"][_rng.randi() % 3]
+				if _off(kind, bush):
+					put(kind, bush, _tone(0.08))
 		if gone < next:
 			continue
 		turn += 1 + _rng.randi() % 2

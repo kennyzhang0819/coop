@@ -54,6 +54,7 @@ func _build() -> void:
 	for q: Array in look.get("held", []):
 		b.held.append(Vector3(q[0], q[1], q[2]))
 	b.listed(look.get("listed", []))
+	b.trees(look.get("trees", []))
 	b.edges()
 	b.cliffs()
 
@@ -65,6 +66,11 @@ func _water() -> void:
 	m.set_shader_parameter("shore", (land as PaintedLand).shore)
 	m.set_shader_parameter("lies_from", -Vector2.ONE * (Ground.PAD + Ground.STEP / 2.0))
 	m.set_shader_parameter("lies_size", Vector2(ground.w, ground.h) * Ground.STEP)
+	var stones := PackedVector3Array()
+	for q: Array in look.get("stones", []):
+		stones.append(Vector3(q[0], q[1], q[2]))
+	stones.resize(12)
+	m.set_shader_parameter("stones", stones)
 	var p := PlaneMesh.new()
 	p.size = Vector2(ground.size) + Vector2.ONE * Ground.PAD * 2.0
 	var i := MeshInstance3D.new()

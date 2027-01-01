@@ -28,6 +28,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. Stages and what is done: docs
 - Shots, hits and deaths in the HD look (`view/fx_hd.gd`, `view/shots_hd.gd`, `view/shaders3d/fxhd_*`): docs/effects-hd.md. `art3d/fx/` is written by `tools/fx_hd/`. After a change there: `tests/shots_check.gd`, and strips with `tools/shots_shot.gd`.
 - The pixel style (`style=pixel`, `view/pixel3d/`): docs/art-pixel3d.md. After a change there, or to what `units3d`, `fx3d`, `marks3d` or `camera3d` offer others: `tests/pixel3d_check.gd` and `tests/controls_check.gd -- style=pixel`.
 - More views of the pixel units (`art/views/`, written by `tools/pixel/views/build.py`): docs/art-views.md. After a change there: `tests/views_check.gd`.
+- The painted moor by day (`map=moor hd=1 paint=1`, `view/hd_painted/`, `tools/hd_map/painted/`, plan `data/land/painted/moor.json`): docs/painted.md; `tests/painted_check.gd -- paint=1` after a change there. `art3d/hd/painted/` is written by its tools.
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Working side by side

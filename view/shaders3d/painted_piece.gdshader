@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
-#include "fog.gdshaderinc"
+#include "painted_mist.gdshaderinc"
 
 // a piece whose light is painted on: the sun only turns it a little. COLOR tints it
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -34,7 +34,7 @@ void fragment() {
 		float lit = smoothstep(-0.30, -0.05, own.z) * (1.0 - smoothstep(-0.02, 0.08, own.z));
 		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.22 * lit);
 	}
-	ALBEDO = fogged(c, at.xz);
+	ALBEDO = misted(c, at.xz);
 	ROUGHNESS = 1.0;
 }
 

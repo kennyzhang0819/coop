@@ -1,6 +1,6 @@
 {
  "dresser": "res://view/hd_painted/painted.gd",
- "ground": {"earth": "painted/land", "loose": "painted/land", "crust": "painted/land", "dark": "painted/land", "rock": "painted/land", "floor": "painted/land", "paving": "painted/land", "junk": "painted/land"},
+ "ground": {"earth": "painted/ground_land", "loose": "painted/ground_land", "crust": "painted/ground_land", "dark": "painted/ground_land", "rock": "painted/ground_land", "floor": "painted/ground_land", "paving": "painted/ground_land", "junk": "painted/ground_land"},
  "edges": {"upper": {"style": "cliffs", "pieces": [["painted/rocks/block_a", 2.0]]}, "rim": {"style": "none"}, "rock": {"style": "cliffs", "pieces": [["painted/rocks/wall_a", 3.0]]}},
  "growth": ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c"],
  "overhead": [],

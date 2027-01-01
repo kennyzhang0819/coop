@@ -14,7 +14,33 @@ ROCK = ("#a6a493", "#7b8080", "#565a74", "#cfc9b0", "#62793c", "#93a04e")
 HEWN = ("#b3a98f", "#8b8577", "#62607a", "#dccfae", "#6a7f40", "#97a351")
 TURF = ("#97a552", "#6d8444", "#42604a", "#b3bd66", None, None)
 LEAF = ("#9fb058", "#64874a", "#3a5f56", "#c0c66c", None, None)
+CROWN = ("#a3b85c", "#658a4c", "#35595a", "#c3cc72", None, None)
 BARK = ("#a58d6a", "#7a654f", "#4e4560", "#c9b083", "#64793f", "#8f9c50")
+CAP = ("#c79a58", "#cbbd9c", "#77688a", "#e6c88d", None, None)
+TOP = [0.70, 0.98]  # how far up a side looks that has the top's colour
+BALLS = []  # clumps (x, y, z, radius): each is lit as one ball, its leaves only ripple that
+SUN = (-0.50, -0.36, 0.79)
+HIGH = []  # from which height to which a piece grows lighter
+
+
+def ball(k, g):
+    """How far the clump nearest to a point turns to the sun there."""
+    near, lit = 9.0, 0.0
+    for x, y, z, r in BALLS:
+        d = k.n("VectorMath", operation="SUBTRACT")
+        k.put(g.outputs["Position"], d.inputs[0])
+        d.inputs[1].default_value = (x, y, z)
+        l = k.n("VectorMath", operation="LENGTH")
+        k.put(d.outputs[0], l.inputs[0])
+        s = k.n("VectorMath", operation="DOT_PRODUCT")
+        k.put(d.outputs[0], s.inputs[0])
+        s.inputs[1].default_value = SUN
+        far = k.math("DIVIDE", l.outputs["Value"], r)
+        here = k.math("LESS_THAN", far, near)
+        mine = k.math("DIVIDE", s.outputs["Value"], r)
+        lit = k.math("ADD", k.math("MULTIPLY", here, mine), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, here), lit))
+        near = k.math("MINIMUM", far, near)
+    return lit
 
 
 def paint(mat, spec, what):
@@ -34,10 +60,12 @@ def paint(mat, spec, what):
     z = k.n("SeparateXYZ")
     k.put(g.outputs["Normal"], z.inputs[0])
     up = z.outputs[2]
+    if BALLS:
+        up = k.math("ADD", k.math("MULTIPLY", ball(k, g), 0.95), k.math("MULTIPLY", up, 0.16))
     hand = k.noise(2.6, 1.5, (0.7, 0.7, 1.8))  # where the brush changed its tone
     wob = k.math("MULTIPLY", hand, 0.55)
     c = k.mix(lin(under), lin(body), k.range(k.math("ADD", up, wob), -0.28, 0.12))
-    c = k.mix(c, lin(top), k.range(k.math("ADD", up, wob), 0.70, 0.98))
+    c = k.mix(c, lin(top), k.range(k.math("ADD", up, wob), *TOP))
     tone = k.range(k.noise(1.1, 1.0), 0.44, 0.56)
     c = k.mix(c, k.mix(lin("#e4e0ea"), lin("#fffaf0"), tone), 1.0, "MULTIPLY")
     c = k.mix(c, lin(edge), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
@@ -45,6 +73,10 @@ def paint(mat, spec, what):
         grows = k.math("ADD", k.range(up, 0.30, 0.95, 0.0, 0.60), k.math("MULTIPLY", k.noise(1.5, 2), 0.70))
         green = k.mix(lin(moss), lin(mosslit), k.range(k.noise(3.0, 1.5), 0.47, 0.57))
         c = k.mix(c, green, k.range(grows, 0.90, 0.945))
+    if HIGH:
+        p = k.n("SeparateXYZ")
+        k.put(g.outputs["Position"], p.inputs[0])
+        c = k.mix(c, k.mix(lin("#9fa9c4"), lin("#ffffff"), k.range(p.outputs[2], *HIGH)), 1.0, "MULTIPLY")
     shade = k.math("MULTIPLY", k.range(k.ao(0.35), 0.15, 0.95, 0.55, 1.0), k.range(k.ao(1.4), 0.1, 0.9, 0.62, 1.0))
     m = k.n("CombineColor")
     for i in range(3):

@@ -42,3 +42,14 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 ## The try
 
 One corner, done well, before anything is done everywhere: a stretch of the moor by day (the ford road, its cliff and the shore of the lake, about 50 by 35 cells) and five units (Archer, Howitzer, Thornblade, Shambler, Brute). `paint=1` beside `hd=1` shows it; HD stays as it is. Map: `claude/painted-map`. Units and ink line: `claude/painted-units`.
+
+### The map, as tried
+
+`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/.
+
+- **Ground**: two pictures painted stroke by stroke by `tools/hd_map/painted/ground.py`, a fine one of the corner (`corner`: 56 cells on 2048) and a broad one of everything. Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint, so the ground costs two reads a pixel and what stands still casts no shadow.
+- **Pieces**: `stones.py` and `flora.py`, coloured by `brush.py`: two or three tones by how far a side looks up, a light edge, shade that leans to violet. Each clump of a crown is lit as one ball (`BALLS`), its leaves only ripple that. Turf takes the ground's own colour on top, so only what hangs is seen.
+- **Places**: `plan.py` writes the plan. Order: `flora.py crowns` (keeps the clumps), `plan.py`, `ground.py`. A tree stands where nobody walks, and not so that its crown hides who walks north of it.
+- **Measured** on the screen: grass value 0.42 to 0.50, saturation 0.38 to 0.42; path 0.47 to 0.57, 0.33 to 0.34; crowns 0.29 to 0.68, 0.45 to 0.52.
+- **Tried and dropped**: shafts of light through the crowns (from this steep a camera they are scratches across the ground), turf of a colour of its own (cushions).
+- Outside the corner the land is only ground, cliffs and water.

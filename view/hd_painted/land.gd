@@ -7,7 +7,7 @@ func paint() -> void:
 	m.shader = load("res://view/shaders3d/painted_ground.gdshader")
 	for k: String in ["corner", "land"]:
 		var q: Array = look[k]
-		m.set_shader_parameter("pic_" + k, Kit.texture("painted/" + k))
+		m.set_shader_parameter("pic_" + k, Kit.texture("painted/ground_" + k))
 		m.set_shader_parameter("box_" + k, Vector4(q[0], q[1], q[2], q[3]))
 	shore = ImageTexture.create_from_image(shore_image)
 	materials = [m]

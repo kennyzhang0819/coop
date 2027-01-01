@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode specular_disabled;
-#include "fog.gdshaderinc"
+#include "painted_mist.gdshaderinc"
 
 // one picture of the whole map, and a finer one of a corner; both hold their own shade. Two reads a pixel at most
 uniform sampler2D pic_land : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -29,6 +29,6 @@ void fragment() {
 	}
 	c = mix(rock, c, smoothstep(0.35, 0.60, way.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALBEDO = fogged(c, p);
+	ALBEDO = misted(c, p);
 	ROUGHNESS = 1.0;
 }

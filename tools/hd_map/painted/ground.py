@@ -1,5 +1,5 @@
-"""Paints the ground of the moor by day as one picture, stroke by stroke: art3d/hd/painted/corner.webp (the ford road, fine) and
-land.webp (the whole map, broad). python3.13 tools/hd_map/painted/ground.py [corner|land]
+"""Paints the ground of the moor by day as one picture, stroke by stroke: art3d/hd/painted/ground_corner.webp (the ford road, fine) and
+ground_land.webp (the whole map, broad). python3.13 tools/hd_map/painted/ground.py [corner|land]
 What lies where comes from the cells of data/maps/moor.json and from data/land/painted/moor.json (`roads`, `trees`, `clear`).
 Shade of cliffs and trees is painted in, as the sun of that plan throws it. Look: docs/painted.md."""
 import json
@@ -257,12 +257,13 @@ def paint(box, size, seed, fine):
             px, pz = (bx * math.cos(a) + by * math.sin(a)) * size, (-bx * math.sin(a) + by * math.cos(a)) * size
             h = bz * size
             lay = np.maximum(lay, step(1.12, 0.80, np.hypot(c.x - x - px - sx * h, c.y - y - pz - sy * h) / (br * size) + (n3 - 0.5) * 0.35))
-        holes = step(0.70, 0.80, c.noise(0.85, 7, 1)) * 0.75  # light that falls through the leaves
+        holes = step(0.60, 0.68, c.noise(0.60, 7, 1)) * 0.85  # light that falls through the leaves
         dark = np.maximum(dark, lay * (1 - holes))
         dark = np.maximum(dark, step(1.5 * size, 0.3, np.hypot(c.x - x, c.y - y)) * 0.8)
     shade = np.maximum(shade, dark * 0.9)
     contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
+    shade *= 1 - 0.55 * gap  # plants stand there
     shaded = g * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     print(f"  shapes {time.time() - t0:.0f}s", flush=True)
 
@@ -323,7 +324,7 @@ def save(name, a):
     os.makedirs(OUT, exist_ok=True)
     grey = a.mean(2, keepdims=True)
     a = np.clip(grey + (a - grey) * 0.90, 0, 1)  # units are to have the strong colours
-    Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, name + ".webp"), quality=92, method=5)
+    Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=92, method=5)
 
 
 if __name__ == "__main__":
