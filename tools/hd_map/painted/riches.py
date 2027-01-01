@@ -161,6 +161,37 @@ def bog():
     brush.PALE = []
 
 
-for s in sys.argv[1:] or ("ore", "seep", "wild", "bog"):
+def cushion(seed, n, wide):
+    """Low leaves, and flowers that stand a hand above them: nothing over 0.32."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(n):
+        a, d = i * 2.4, wide * math.sqrt((i + 0.5) / n)
+        c = Vector((math.cos(a) * d, math.sin(a) * d * 0.8, 0))
+        for k in range(3):  # leaves
+            b = a + k * 2.1 + r.uniform(-0.4, 0.4)
+            e = Vector((math.cos(b), math.sin(b), 0))
+            hull(bm, [c + Vector((0, 0, 0.02)), c + e * 0.14 + Vector((-e.y * 0.07, e.x * 0.07, 0.10)), c + e * 0.14 + Vector((e.y * 0.07, -e.x * 0.07, 0.10)), c + e * 0.27 + Vector((0, 0, 0.07)), c + e * 0.14 + Vector((0, 0, 0.04))])
+        if i % 3 != 2:  # a flower: five broad petals
+            h = Vector((r.uniform(-0.05, 0.05), r.uniform(-0.05, 0.05), r.uniform(0.24, 0.28)))
+            limb(bm, [c, c + h], [0.018, 0.015], 4)
+            for k in range(5):
+                b = k * 1.257 + a
+                e = Vector((math.cos(b), math.sin(b), 0))
+                hull(bm, [c + h + e * q + Vector((-e.y * s * w, e.x * s * w, z)) for q, w, z in ((0.01, 0.02, 0), (0.08, 0.05, 0.02), (0.13, 0.03, 0.015)) for s in (-1, 1)] + [c + h + e * 0.08 - Vector((0, 0, 0.02))])
+    return bm
+
+
+def posies():
+    """Flowers for the meadow in two colours."""
+    for name, tone in (("posies", "#f3e6b4"), ("bells", "#e39a9a")):
+        sculpt.begin()
+        sculpt.SOFT = 0
+        brush.PALE = [0.235, 0.255, tone]
+        sculpt.bake(name, [("bed_a", cushion(1, 17, 0.95), 900, plain, 0.016), ("bed_b", cushion(2, 10, 0.6), 560, plain, 0.016)], LEAF, 512, 8, 0.04)
+    brush.PALE = []
+
+
+for s in sys.argv[1:] or ("ore", "seep", "wild", "bog", "posies"):
     sculpt.begin()
     globals()[s]()

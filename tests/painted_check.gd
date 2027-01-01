@@ -75,6 +75,8 @@ func _painted(m: RefCounted, w: World, at_: Array) -> void:
 	_hides(m)
 	var in_way: Array[String] = []
 	for q: Dictionary in m.look.listed:
+		if not Kit.has(q.piece): # of iron alone: tests/land_check.gd measures every piece that is set
+			continue
 		var at := Transform3D(Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3(q.size[0], q.size[1], q.size[2]) if q.size is Array else Vector3.ONE * float(q.size)), Vector3(q.at[0], m.builder._foot(q.at[2], q.at[0], q.at[1]), q.at[1]))
 		if g.cell(floori(at.origin.x), floori(at.origin.z)) != 0 and Kit.mesh(q.piece).get_aabb().size.y * at.basis.y.length() > 1.0:
 			in_way.append("%s at %s" % [q.piece.get_file(), q.at])

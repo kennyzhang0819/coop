@@ -4,6 +4,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 
 ![States](images/fx/states.jpg)
 ![Areas](images/fx/zones.jpg)
+![Buggy, Howitzer, Gunship: how each bursts, before above, now below](images/fx/wrecks.jpg)
 ![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
 | File | What |
@@ -19,6 +20,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
 | `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning, the Pollen Mother's seeds. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
+| `view/fx_wrecks.gd` | how machines burst: a small one pops at one side, a tank spits fire from its seams before it goes up, a ship burns along its hull as it falls and goes up where it lands. Always behind or beside the body as the camera sees it, so that its clip is seen; `past_the_dead` does the same for the shell that killed |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 
@@ -94,7 +96,7 @@ The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d
 - **The trail of a blade** follows the real tip while the clip swings it, and breaks off when he turns fast, is moved, or the blade comes back; a single piece is never drawn.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
 - **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
-- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_painted/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`).
+- **Dust** (`earth`) has the colour of the ground it flies from: `dust` of a painted land, a picture with a dot a cell (docs/painted.md). Elsewhere it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`).
 - **Clouds are capped** (`_dusty`): a shell that falls where dust still hangs, or while four clouds hang, gives fire and stones only. Smoke without fire never covers more than 62 %, and bars are drawn over all of it.
 - **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
 - **Burnt** bodies of baked units go black in patches (`charred` in their shaders), with crumbs of coal that come up and go out within two seconds (`coals`); those blown up half so, and hardly glowing. One number each per mesh.

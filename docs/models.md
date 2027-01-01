@@ -116,7 +116,7 @@ What a `Part` can be told with `set(...)`: `dens` (more texels a cell: 1.3 for a
 
 - One surface and one material a unit, so one draw and one more for its shadow. `view/hd.gd` loads it, `unit_hd.gdshader` or `unit_painted.gdshader` with `unit_ink.gdshader` draws it.
 - Three pictures beside the `.glb`: `_a` colour, with the owner's mask in alpha (BC7); `_n` normal (BC5); `_m` at half the size: soft shade, roughness, metal over 0.5 and light that comes through under it, light (BC7).
-- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out.
+- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out. The coarsest of a unit is cut to 1500 triangles by leaving out its smallest loose parts; houses are not cut, or they would lose roof and head. To make only these again, without baking: `godot --headless --path . -s tools/models_hd/pack.gd -- art3d/units_painted <name> ...`.
 - `death2` is a second death, picked by the unit's number. `hit` of the Archer is 0.14 s: he draws first.
 - Bones named `tread...` step from picture to picture instead of gliding (`Hd._steps`), or treads would run back at each link.
 - The board has no reflections, and metal without any is black, so the shader brings a small sky of its own.

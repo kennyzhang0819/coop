@@ -8,6 +8,7 @@ const Hd := preload("res://view/hd.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
 const Arms := preload("res://view/fx_arms.gd")
+const Wrecks := preload("res://view/fx_wrecks.gd")
 const Hearths := preload("res://view/hearths3d.gd")
 
 # what a fight asks for; PAINTED says which painted film answers
@@ -94,7 +95,6 @@ const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut":
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
-var _grounds: Array[Vector3] = [] # linear, by role
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
 var plain := 1.0 ## how large ordinary blows are: half when forty or more fight, so that the spells stand out
@@ -407,29 +407,7 @@ func earth(g: Vector3, much := 1.0) -> Color:
 	if _painted != null:
 		var on: Color = _painted.dust(Vector2(g.x, g.z))
 		return Color(on.lerp(Color.WHITE * on.get_luminance(), 0.2).lightened(0.08), much)
-	if _grounds.is_empty():
-		return Color(EARTH, much)
-	var land: RefCounted = _worn.land
-	var p := Vector2(g.x, g.z)
-	if _deck(p):
-		return Color(sqrt(_grounds[5].x * 1.9), sqrt(_grounds[5].y * 1.9), sqrt(_grounds[5].z * 1.9), much)
-	var x := clampi(int((p.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1)
-	var y := clampi(int((p.y + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1)
-	var a: Color = land.weights[0].get_pixel(x, y)
-	var b: Color = land.weights[1].get_pixel(x, y)
-	var c := Vector3.ZERO
-	var all := 0.0
-	for l: Array in [[0, 0.5], [1, a.r], [2, a.g], [3, a.b], [4, a.a], [5, b.r * 1.6], [6, b.g * 1.6], [7, b.b]]: # floors lie over the rest
-		c += _grounds[l[0]] * float(l[1])
-		all += l[1]
-	c /= all
-	c = c.lerp(Vector3.ONE * (c.x * 0.3 + c.y * 0.6 + c.z * 0.1), 0.25) * 2.1 + Vector3.ONE * 0.012
-	return Color(sqrt(c.x), sqrt(c.y), sqrt(c.z), much)
-
-
-## A bridge: one walks here, and without what was built there would be nothing.
-func _deck(p: Vector2) -> bool:
-	return _worn.solid != null and _worn.solid != ground and _worn.solid.cell(floori(p.x), floori(p.y)) != ground.cell(floori(p.x), floori(p.y))
+	return Color(EARTH, much)
 
 
 ## Iron or stone lies here, not earth.
@@ -437,33 +415,18 @@ func _hard(g: Vector3) -> bool:
 	earth(g)
 	if _painted != null:
 		return _painted.dust(Vector2(g.x, g.z)).a > 0.5
-	if _grounds.is_empty():
-		return false
-	if _deck(Vector2(g.x, g.z)):
-		return true
-	var b: Color = _worn.land.weights[1].get_pixel(clampi(int((g.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1), clampi(int((g.z + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1))
-	return b.r + b.g > 0.5
+	return false
 
 
 ## What a mark on this ground is tinted with: its picture is painted for foundry's earth.
 func _soil(g: Vector3) -> Color:
 	var c := earth(g)
-	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if _painted != null or not _grounds.is_empty() else Color.WHITE
+	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if _painted != null else Color.WHITE
 
 
 func _wear() -> void:
 	_worn = units.dresser
-	_grounds.clear()
 	_painted = _worn.land if _worn != null and "land" in _worn and _worn.land != null and _worn.land.has_method("dust") else null
-	if _painted != null:
-		return
-	if _worn == null or not "theme" in _worn or not "land" in _worn or _worn.land.weights.is_empty():
-		return
-	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))
-	var tint: Color = _worn.look.tint_low
-	for role: String in ["earth", "loose", "crust", "dark", "rock", "floor", "paving", "junk"]:
-		var m: Array = means.get(_worn.theme.ground[role], [0.09, 0.06, 0.045])
-		_grounds.append(Vector3(m[0] * tint.r, m[1] * tint.g, m[2] * tint.b) * float(_worn.look.get("calm", 0.8)))
 
 
 ## True if dust still hangs here from another blow, or enough of it elsewhere: then a new one gets sparks and stones only.
@@ -939,13 +902,21 @@ func hit_slowing(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> voi
 	hurt(t, at, way, 1.6)
 
 
+## Where a shell bursts: behind whom it has just killed, as the camera sees it.
+func past_the_dead(at: Vector3) -> Vector3:
+	for e: Dictionary in world.events:
+		if e.e == "die" and not e.structure and e.pos.distance_squared_to(Vector2(at.x, at.z)) < (e.r + 0.9) * (e.r + 0.9):
+			return at + (-cam.basis.z * (e.r + 1.2) if e.air else Vector3(0, 0.15, -e.r - 0.8))
+	return at
+
+
 func hit_shell(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
-	fireball(at, o.style.get("r", 1.0) * (0.4 + 0.6 * plain), 0.0, way)
+	fireball(past_the_dead(at), o.style.get("r", 1.0) * (0.4 + 0.6 * plain), 0.0, way)
 	hurt(t, at, way, 3.0)
 
 
 func hit_missile(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
-	fireball(at, o.style.get("r", 0.7) * (0.4 + 0.6 * plain), 0.0, way)
+	fireball(past_the_dead(at), o.style.get("r", 0.7) * (0.4 + 0.6 * plain), 0.0, way)
 	if plain > 0.75:
 		later(0.07, func() -> void: fireball(at + spread(0.4, 0.4), 0.55, 0.0, way))
 	hurt(t, at, way, 2.0)
@@ -1112,7 +1083,9 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 			scar(SCORCHED + 1, g, 1.25, 26.0, luck() * TAU, Color.WHITE, 1.0, 0.0, fly + 0.03)
 		else:
 			scar(CRATER, g, 1.5, 26.0, luck() * TAU, _soil(g), 1.0, 0.0, fly + 0.03)
-	fireball(g + Vector3(0, 0.45, 0) + cam.basis.z * 0.9, 0.85 if thick else 1.1, fly)
+	var mid := g + Vector3(0, 0.45, 0)
+	var past := past_the_dead(mid)
+	fireball(past if past != mid else mid + cam.basis.z * 0.9, 0.85 if thick else 1.1, fly)
 	throw_(chips, g + Vector3(0, 0.3, 0), 13, Vector3.UP * 0.7, 6.0, 0.13, earth(g) * 0.75, 0.5, fly)
 	jolt(b, 0.24, fly)
 	if t != null:
@@ -1502,7 +1475,7 @@ func _on_die(e: Dictionary) -> void:
 			_die_stone(at, g, r)
 		_:
 			if "mech" in d.attrs:
-				_die_iron(at, g, r, way, e.air)
+				Wrecks.burst(self, e, d.art, at, g, r, way)
 			else:
 				_die_mail(at, g, r, way, how)
 	if how == "burn":
@@ -1566,22 +1539,6 @@ func _die_mail(at: Vector3, g: Vector3, r: float, way: Vector3, how: String) -> 
 
 
 ## A machine: it bursts, burns on and smokes, its plates fly and land hot.
-func _die_iron(at: Vector3, g: Vector3, r: float, way: Vector3, air: bool) -> void:
-	fireball(at, 0.75 + r * 0.95, 0.0, way * 0.5)
-	later(0.16, func() -> void: fireball(at + spread(r * 0.7, r * 0.5), 0.5 + r * 0.45))
-	throw_(shards, at, int(6 + 7 * r), way * 0.4 + Vector3.UP * 0.3, 4.8, 0.13 + r * 0.07, Color(0.40, 0.41, 0.45), 0.55)
-	throw_(splints, at, int(2 + 2 * r), Vector3.UP * 0.3, 4.2, 0.10, Color(0.70, 0.54, 0.26), 0.4, 0.0, 1.5)
-	for i in 2 + int(r): # some of them drag smoke through the air
-		_burning_piece(at, g.y, 4.4 + r)
-	var wait := 0.1 if not air else Units.falls("skyhawk")
-	for i in 2 + int(r * 2.0):
-		film(FLAME, g + spread(r * 0.7, 0.0), 0.35 + 0.15 * r, 0.5 + 0.25 * r, _rng.randf_range(1.8, 3.2), Color(SOOT, 0.9), P_FIRE, wait + 0.25 + i * 0.1)
-	for i in 3: # a column that stands a while
-		film(PUFF + i % 2, g + Vector3(0, 0.6, 0) + spread(r * 0.3, 0.2), 0.35 + 0.2 * r, 0.9 + 0.5 * r, 1.6, Color(SOOT, 0.5), P_FIRE, wait + 0.3 + i * 0.42, Vector3(0.35, 1.35, 0), FACE, luck() * TAU, 0.5)
-	scar(SCORCHED, g, 0.8 + r * 0.9, 16.0, luck() * TAU, Color.WHITE, 1.0, 0.0, wait)
-	jolt(g, 0.12 + 0.06 * r)
-
-
 func _burning_piece(at: Vector3, floor_y: float, force: float) -> void:
 	var v := spread(force * 0.75, 0.0) + Vector3(0, force * _rng.randf_range(0.8, 1.25), 0)
 	var lasts := (v.y + sqrt(v.y * v.y + 28.0 * maxf(0.1, at.y - floor_y))) / 14.0
