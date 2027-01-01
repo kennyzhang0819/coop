@@ -11,7 +11,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
-| Humans | Buildings | Archery Hall, Motor Pool | Citadel | Cellar, Oil Pump, War College, Safehouse, Gun Locker, Guard Tower, Smelter, Sky Yard, Vault |
+| Humans | Buildings | Archery Hall, Motor Pool, Guard Tower, Gun Locker | Citadel | Cellar, Oil Pump, War College, Safehouse, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
 | Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg) | - | Puffer Pit, Warren, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
@@ -242,11 +242,15 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 
 ![Archery Hall](images/units/archer_range.jpg)
 ![Motor Pool](images/units/motor_pool.jpg)
+![Guard Tower](images/units/guard_tower.jpg)
+![Gun Locker](images/units/gun_locker.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
 | Archery Hall | a low oak hall whose tower is a quiver, with arrows as long as masts | the quiver; a hole in the roof, with a shield | `work`: arrows strike the target and the two doors open in turn. `death`: the quiver topples and spills |
 | Motor Pool | a brick shop under one great cogwheel that carries the crane | the wheel; one of its teeth | `idle`: the wheel goes on by a tooth a second. `work`: it turns steadily, the crane fetches, the portcullis is drawn up. `death`: the wheel tears loose and leans against the front |
+| Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
+| Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear
