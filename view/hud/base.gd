@@ -520,7 +520,7 @@ func facts_of(o: RefCounted) -> Array:
 	return out
 
 
-const PLACES := 5 # in the queue of a house
+const PLACES := Economy.PLACES
 
 ## How a house is busy, for a small picture of it: {parts: how far each of those at work is, waits: how many behind them, places, pics: of
 ## those at work, idle: it could make units and makes none}. {} for what makes nothing.
