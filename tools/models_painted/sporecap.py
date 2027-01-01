@@ -43,7 +43,7 @@ def body():
     return c.fire()
 
 
-T_ = ("#3c2b3c", "#644a60", "#927589", "#cbbfa8")      # the cap: shade, flesh, light, warts
+T_ = ("#163331", "#275650", "#6d9a8a", "#dccdaa")      # the cap: shade, flesh, light, warts
 
 
 def hat():
@@ -76,7 +76,7 @@ def hat():
             a = mix(a, T(T_[0]), step(1.34, 1.14, e) * 0.6)
             a = mix(a, T(T_[3]), step(1.05, 0.95, e))
         gill = np.abs(np.sin(ang * 30))
-        g = mix(T("#5d4a52"), T("#b9a79a"), step(0.35, 0.6, gill))
+        g = mix(T("#56504a"), T("#b9ab98"), step(0.35, 0.6, gill))
         a = mix(a, g, u)
         return paint.plain(t, a, 0.9, 0.0, 0.0, edgy=0.35)
 
@@ -177,7 +177,7 @@ def sporecap(textures=True):
     def pale(t):
         fib = np.sin(np.arctan2(t.P[:, 1], t.P[:, 0] - CX) * 14 + t.P[:, 2] * 9)
         a = mix(tile("#93887a", t.n), tile("#bdb29e", t.n), step(-0.3, 0.3, fib))
-        a = mix(a, tile("#6c5c60", t.n), step(0.44, 0.39, t.P[:, 2]))
+        a = mix(a, tile("#625a52", t.n), step(0.44, 0.39, t.P[:, 2]))
         return paint.plain(t, a, 0.95, 0.0, 0.0, edgy=0.3)
     m.add(limb([(CX + 0.02, 0, 0.365), (CX + 0.01, 0, 0.480), (CX, 0, 0.620), (CX, 0, 0.730)], [0.185, 0.125, 0.105, 0.150], (9, 6), (48, 40), pale, up=(1, 0, 0)).on("stem").set(ghost=True))
 
@@ -190,7 +190,7 @@ def sporecap(textures=True):
     # what does the thinking: one long stalk and two short ones, each with a bead of light
     def stalk(t):
         s = t.q[:, 0]
-        a = mix(tile("#8d7a80", t.n), tile("#c9bba8", t.n), step(0.05, 0.30, s))
+        a = mix(tile("#6f7a70", t.n), tile("#c9bba8", t.n), step(0.05, 0.30, s))
         a = a * (1 - 0.20 * step(0.7, 0.9, np.abs(np.sin(s * 55))))[:, None]
         return paint.plain(t, a, 0.9, 0.0, 0.0, edgy=0.3)
 
