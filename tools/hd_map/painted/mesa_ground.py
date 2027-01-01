@@ -163,9 +163,9 @@ def details(c, img, way, near, rock, up, shade, n1):
         if not inside(x, y) or at(rock, x, y) > -0.2 or abs(at(up, x, y)) < 0.3 or at(near, x, y) < 0.7:
             continue
         w, k, luck = at(way, x, y), at(rock, x, y), r.random()
-        if k > -1.1 and luck < 0.22 and w > 0.6:
+        if k > -1.1 and luck < 0.12 and w > 0.6:
             todo.append((y, "stone", x, r.uniform(0.10, 0.30)))
-        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.03:
+        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.02:
             todo.append((y, "tuft", x, r.uniform(0.32, 0.55)))
     for y, kind, x, s in sorted(todo):
         r = c.r = np.random.default_rng((int((x + 100) * 1000), int((y + 100) * 1000)))
