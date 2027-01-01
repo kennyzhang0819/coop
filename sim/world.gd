@@ -310,6 +310,8 @@ func _act(u: Unit) -> void:
 					o.p = mate.pos
 			if _mind(u):
 				pass
+			elif o.has("camp") and _hunt(u, o.camp):
+				pass
 			elif not engage(u, minf(u.sight, 9.0) - 3.0):
 				over = go(u, o.p) or u.planted
 				if over and o.has("u") and unit(o.u) != null and unit(o.u).moving: # he only came by
@@ -385,7 +387,7 @@ func _mind(u: Unit) -> bool:
 			return true
 	if _each(u, 5):
 		var foes := near(u.pos, 8.0, 1 - u.team)
-		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and may_attack(u, f)) else 0
+		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and not f.tame and may_attack(u, f)) else 0
 	if u.heat > 0:
 		u.moving = false
 		return true
@@ -501,8 +503,8 @@ func command(owner: int, c: Dictionary) -> String:
 			for id: int in c.b:
 				var b := unit(id)
 				if b != null and b.owner == owner and b.structure:
-					b.rally = c.p
-					b.rally_u = mate.id if mate != null and not mate.structure and mate.team == b.team and not mate.ghost else 0
+					b.rally = c.p if mate != b else Vector2.INF # on itself: none
+					b.rally_u = mate.id if mate != null and mate != b and not mate.ghost and (mate.team == b.team or mate.d.has("resource")) else 0
 			return ""
 		"power":
 			return power(owner, c.k, c.p)
@@ -569,6 +571,7 @@ func _order(owner: int, c: Dictionary) -> String:
 	var mid := Vector2.ZERO
 	for u in them:
 		mid += u.pos / them.size()
+	var camp := camp_at(o.p) if o.t == "amove" and owner < 2 else -1
 	if o.has("p"):
 		slots = _slots(them, o.p)
 	for u in them:
@@ -591,6 +594,8 @@ func _order(owner: int, c: Dictionary) -> String:
 			u.stray = false
 			continue
 		var mine := o.duplicate()
+		if camp >= 0:
+			mine["camp"] = camp
 		match o.t:
 			"attack":
 				var t := unit(o.u)

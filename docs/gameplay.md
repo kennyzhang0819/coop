@@ -32,7 +32,7 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
 | A second base | A hall can stand anywhere one sees now, 400 ore. Miners and pumps come with it. The good places lie behind camps |
 | Production | By hand, with a queue, as in StarCraft II (the owner's decision, in place of production that repeats). Each press puts one unit into the queue, Shift+key five. Five places a house, units and research together; an Archery Hall works at two at once. Paid as it is queued, taken out all comes back. What cannot be paid is refused and says what is missing. Of several houses the one that is free soonest takes it. Each unit of a den needs a larva |
-| Rally | Right click with houses selected: a place, or a unit, which the new ones join wherever it is by then |
+| Rally | Right click with houses selected: a place, a unit, which the new ones join wherever it is by then, or a thing: ore, a vent, a pump, a house; they go and stand beside it, workers go to work there. On the house itself: no rally point. What falls leaves the point where it was |
 | Bowers | Have no queue: the key takes a unit in hand, a click grows it beside any hall or Bower, or in a field; Shift several. Then the Bower rests |
 
 ## What ore and oil buy
@@ -41,7 +41,7 @@ Units, houses and upgrades, and nothing else: late in the game they go into dear
 
 ## Camps
 
-Guards mind nobody until one hits them or comes within 4.5 cells, and ours do not shoot at them by themselves. Who leaves is let go: they walk home **with the wounds they have**, and heal slowly at their post, 1% a second once nobody has hit them for 5 s: from nearly dead to whole in about a minute and a half. So a camp can be worn down in several goes. Hit on the way home they turn and fight, and whoever shoots from beyond their reach is gone after up to 22 cells from the camp. **Both players are paid**, whoever did it. They come back stronger by 12% each time, double at most.
+Guards mind nobody until somebody hits them or casts at them, then the whole camp wakes (the owner's decision); one can walk right through. Ours do not shoot at them by themselves either: attack one, or attack-move to a point in the camp, within 6 cells of its middle. An attack-move that only passes lets them be. Who leaves is let go: they walk home **with the wounds they have**, and heal slowly at their post, 1% a second once nobody has hit them for 5 s: from nearly dead to whole in about a minute and a half. So a camp can be worn down in several goes. Hit on the way home they turn and fight, and whoever shoots from beyond their reach is gone after up to 22 cells from the camp. **Both players are paid**, whoever did it. They come back stronger by 12% each time, double at most.
 
 | | Pays | Back after | What to do |
 | --- | --- | --- | --- |

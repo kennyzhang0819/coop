@@ -453,6 +453,33 @@ func t_rally_follows() -> void:
 	eq(d.rally_u, 0, "never an enemy")
 
 
+func t_rally_onto_things() -> void:
+	rich()
+	var h := settle("citadel")
+	var patch := w.spawn("ore", 3, MID + Vector2(7.5, 0.5))
+	var b := w.spawn("archer_range", 0, MID + Vector2(-9.5, 0.5))
+	b.born = -2000
+	for q: Array in [[patch, "ore"], [h, "a house"]]:
+		var t: Unit = q[0]
+		eq(w.command(0, {"c": "rally", "b": [b.id], "p": t.pos + Vector2(0.4, 0.3), "u": t.id}), "", "onto " + q[1])
+		run(0.5)
+		ok(b.rally_u == t.id and b.rally == t.pos, "the point is the thing itself")
+		var before := all("archer")
+		w.command(0, {"c": "train", "b": [b.id], "k": "archer", "n": 4})
+		run(50)
+		var new := all("archer").filter(func(u: Unit) -> bool: return not u in before)
+		ok(new.size() == 4 and new.all(func(u: Unit) -> bool: return not u.moving and u.orders.is_empty() and w.gap(u, t) < 4.0), "they stand beside %s and have stopped: %s" % [q[1], new.map(func(u: Unit) -> String: return "%.1f %s" % [w.gap(u, t), u.orders])])
+	var vent := w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
+	w.command(0, {"c": "rally", "b": [b.id], "p": vent.pos, "u": vent.id})
+	run(2)
+	eq(w.unit(b.rally_u).kind, "oil_pump", "a vent that got its pump")
+	w.kill(w.unit(b.rally_u), null)
+	run(1)
+	ok(w.unit(b.rally_u) != null and b.rally == vent.pos, "and lost it again: the point stays")
+	w.command(0, {"c": "rally", "b": [b.id], "p": b.pos, "u": b.id})
+	ok(b.rally == Vector2.INF and b.rally_u == 0, "onto the house itself: none any more")
+
+
 func t_mend_near_home() -> void:
 	settle("citadel")
 	var near_by := mine("howitzer", 9)

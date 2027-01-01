@@ -66,8 +66,8 @@ func _gate(w: RefCounted, track: int) -> Vector2:
 
 
 func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
-	var at := _gate(w, t.track)
-	var end := Vector2(w.map.tracks[t.track][1][0] + 1.5, at.y)
+	var at := _gate(w, t.track) + Vector2(8.5, 0) # in the tunnel, where nobody sees it
+	var end := Vector2(w.map.tracks[t.track][1][0] - 7.0, at.y)
 	var u := _put(w, "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
@@ -77,7 +77,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
-			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-3, 3))
+			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-11.5, 3))
 	w.emit("goals", Vector2.ZERO)
 
 
@@ -98,8 +98,8 @@ func _step(w: RefCounted) -> void:
 		return
 	for t: Dictionary in rolling: # the cars come in one after the other
 		var u: RefCounted = w.unit(t.id)
-		if t.left > 0 and u != null and u.pos.distance_to(t.at) >= d.gap * (t.cars.size() + 1):
-			var back: float = d.gap * (t.cars.size() + 1)
+		var back: float = d.hitch + d.gap * t.cars.size()
+		if t.left > 0 and u != null and u.pos.distance_to(t.at) >= back:
 			var car := _put(w, "train_car", t.at, {"t": "rail", "p": t.end, "v": u.orders[0].v, "lead": u.id, "gap": back}, u.hp_max * 0.2)
 			car.tag = "car"
 			t.cars.append(car.id)
