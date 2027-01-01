@@ -18,3 +18,11 @@ An old stag of a tree: bare boughs for antlers, a carved face with a beard of ro
 ![Near by, in the game, and how it aligns](images/units/dew_lens.jpg)
 
 An eye that flies: a drop of dew with an amber seed in it that looks about, in a lily of pale petals which are its lids. Four leaves of the owner's row it along, old wood holds it from below, the tail is a fern's curl. When it casts Align the lily swings up before the drop and becomes the barrel of a lens, the wings lie back; while the buff lasts it has clips of its own (`a_idle`, `a_walk`, `a_attack`; `MOODS` in `view/units3d.gd`). Deaths: the drop runs out and the empty cradle turns down; bursts; boils away. Weak: turquoise is near the blue owner's colour from afar; the lids do not quite meet when it blinks.
+
+## Sun Reed
+
+![Near by, in the game, and its sweep](images/units/sun_reed.jpg)
+
+A sunflower that wades like a heron: four dark knotted reeds, a seed boat under broad leaves of the owner's, and on a bent neck a golden flower as wide as the unit, whose heart is a small sun. The sepals behind it are the owner's, for one sees it from the back as often. It closes its petals round the sun, throws them open, and follows its own light from left to right over the ground. At rest it turns its face to the sky and drinks, or lifts a foot. Deaths: the flower closes and the reeds fold; felled, the flower rolls off; burns like a torch. Weak: from the front the flower hides its body, and the shins are rather straight.
+
+Long shins on short thighs need `reach` of `plants_moves.py`: that of the kit turns the thigh half round its own axis for one frame.
