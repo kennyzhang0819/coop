@@ -2,6 +2,9 @@
 import json
 import math
 import os
+import random
+
+import strew
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "")
 MAP = json.load(open(R + "data/maps/foundry.json"))
@@ -46,7 +49,7 @@ roads = [{"wide": 2.6, "line": [[37, 30], [37, 44], [37, 62], [34, 74], [33, 98]
     {"wide": 3.0, "line": [[144, 40], [144, 60], [144, 74], [124, 82], [92, 82], [34, 82]]}, {"wide": 2.2, "line": [[144, 74], [153, 84], [153, 114]]}, {"wide": 2.4, "line": [[8, 118], [92, 119], [168, 119]]}]
 edge = lambda x, y0: next(y for y in range(y0, H) if all(C[y][u] == 0 for u in range(int(x) - 2, int(x) + 3)))
 MOUTHS = [(x, edge(x, y0) + 0.25) for x, y0 in ((10, 86), (50, 86), (70, 86), (108, 86), (124, 86), (141, 86), (166, 86), (96, 146), (122, 146), (160, 146))]
-listed, blocks = [], []
+listed, blocks, glows = [], [], []
 SIZE = {"furnace": (3.7, 2.3, 4.6), "hall": (5.3, 2.3, 3.4), "chimney": (2.0, 2.0, 7.0), "crane": (0, 0, 0), "crate": (1.7, 0.85, 1.3), "engine": (2.9, 1.4, 1.6), "wagon": (1.9, 1.1, 1.3), "tank": (1.4, 1.4, 2.6), "ingots": (1.6, 0.9, 0.5), "mouth": (0, 0, 0)}
 
 
@@ -93,15 +96,38 @@ for x, up in ((16, 2.0), (29, 2.0), (56, 2.0), (69, 2.0), (92, 0.0), (106, 0.0))
     put("hall", x, 3.0, up)
 for x, up in ((22.5, 2.0), (62.5, 2.0), (99, 0.0)):
     put("chimney", x, 1.4, up, 0, 0, 0.8)
-plan = {"theme": "painted_foundry", "seed": 13, "shade": [0.80, -0.42], "roads": roads, "ramps": ramps, "decks": [[26, 87, 40, 111], [84, 87, 99, 111], [150, 87, 156, 111]], "rails": rails, "sunk": [[-20, 86, 196, 110], [84, 146, 196, 180]], "abyss": [-20, 84, 196, 180],
+# small things in groups, off the ways, by walls and rails rather than in the middle; none higher than one steps over
+r = random.Random(21)
+DECKS = [[26, 87, 40, 111], [84, 87, 99, 111], [150, 87, 156, 111]]
+busy = strew.busy(MAP) + [(q["foot"][0], q["foot"][1], 6.0) for q in ramps] + [(144, 45, 9.0), (61.5, 113, 6.5)] + [(x, y, 9.0) for a, b, c, d in DECKS for x in (a + 3, c - 3) for y in range(b, d + 1, 6)]
+GROUPS = (("mould", "mould", "bars"), ("slag", "slag", "slag"), ("coil", "coil", "chain"), ("hook", "chain"), ("gear", "gear", "bars"), ("cart", "slag"), ("mould", "hook", "slag"), ("cart", "bars", "gear"), ("coil", "bars", "slag"))
+groups = strew.groups(r, C, roads, busy, 13.5)
+for n, (x, y) in enumerate(groups):
+    for k, a, b in strew.about(r, x, y, GROUPS[n % len(GROUPS)]):
+        listed.append({"piece": "painted_foundry/brick/" + k, "at": [a, b, 2.0 if C[int(y)][int(x)] == 2 else 0.0], "size": round(r.uniform(0.92, 1.0), 2), "turn": r.randrange(360), "tip": 0})
+        if k in ("mould", "slag"):
+            glows.append([a, b, 1.7])
+grates = [(math.floor(x) + 0.5, math.floor(y) + 0.5) for x, y in strew.groups(r, C, roads, busy + [(x, y, 5) for x, y in groups], 22, 1.0, 2, 1.0)[:11]]
+up_ = lambda x, y: 2.0 if C[int(y)][int(x)] == 2 else 0.0
+smokes = [[x, y, up_(x, y) + 0.1, 5, 4.6, 2.0, 0.8, "c9cfc8", 0.5] for x, y in grates]
+for q in listed:
+    what, (x, y, z), s = q["piece"].split("/")[-1], q["at"], q["size"]
+    if what == "chimney":
+        smokes.append([x, y, round(z + 9.9 * s, 2), 7, 13, 5.0, 2.6, "77747a", 0.72])
+    elif what == "furnace":
+        smokes.append([x, y, round(z + 5.9 * s, 2), 4, 8, 2.4, 1.2, "948e88", 0.6])
+sparks = [[x, y, 2.1, 5, 2.6 + i * 0.13, 0.8, 0.9] for i, (x, y) in enumerate([(133, 36), (133, 44), (133, 52), (155, 40), (155, 48), (155, 56)])]
+sparks += [[x, y + 2.0, -3.4, 12, 1.5, 1.3, 1.6] for x, y in MOUTHS]
+sparks += [[q["at"][0], q["at"][1] + 2.6, q["at"][2] + 0.7, 9, 1.7, 1.0, 1.1] for q in listed if q["piece"].endswith("/furnace")]
+plan = {"theme": "painted_foundry", "seed": 13, "shade": [0.80, -0.42], "roads": roads, "ramps": ramps, "decks": DECKS, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": rails, "sunk": [[-20, 86, 196, 110], [84, 146, 196, 180]], "abyss": [-20, 84, 196, 180],
     "built_on": [q["box"] for q in MAP["scenery"] if q["kind"] == "ruin" and q["box"][1] > 5],
     "rings": [[144, 45, 7.4, 0.30], [144, 45, 6.7, 0.12], [61.5, 113, 4.6, 0.26]], "drags": [{"wide": 0.9, "line": [[133, 59], [136, 60.5], [141, 62], [142, 74]]}, {"wide": 0.8, "line": [[155, 59], [151, 61], [147, 62], [146.5, 75]]}, {"wide": 0.8, "line": [[133, 44], [122, 40], [108, 40]]}],
     "flats": [[9, 0, 76, 6, 2], [85, 0, 113, 8, 0], [127, 12, 139, 20, 0], [149, 12, 161, 20, 0]], "gates": [[x, 3, 6.5] for x in (16, 29, 56, 69, 92, 106)] + [[133, 18, 4.6], [155, 18, 4.6]], "molten": [*[{"wide": 0.42, "every": 90.0, "plate": 0.1, "line": [[x, 149.4], [x, 152.0], [x + d, 156], [x + d, 162]]} for x, d in ((62.6, 1.2), (70.0, 0.0), (77.4, -1.2))],
         {"wide": 0.34, "every": 4.0, "plate": 1.9, "line": [[133, 31.5], [133, 40], [133, 50], [133, 59.5]]}, {"wide": 0.34, "every": 4.0, "plate": 1.9, "line": [[155, 31.5], [155, 40], [155, 50], [155, 59.5]]}],
-    "casts": [], "course": [[98, 3.0, 13], [154.5, 2.6, 8]], "mouths": [[x, y, 1.15] for x, y in MOUTHS], "glow": [[133, 20.6, 5.0], [155, 20.6, 5.0]], "listed": listed, "blocks": blocks, "trees": [], "forest": [], "crowns": {}, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": []}
+    "casts": [], "course": [[98, 3.0, 13], [154.5, 2.6, 8]], "mouths": [[x, y, 1.15] for x, y in MOUTHS], "glow": glows + [[133, 20.6, 5.0], [155, 20.6, 5.0]], "listed": listed, "blocks": blocks, "trees": [], "forest": [], "crowns": {}, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": []}
 rows = []
 for k, v in plan.items():
     many = isinstance(v, list) and v and isinstance(v[0], (list, dict))
     rows.append(' "%s": %s' % (k, "[\n  " + ",\n  ".join(json.dumps(q) for q in v) + "\n ]" if many else json.dumps(v)))
 open(R + "data/land/painted/foundry.json", "w").write("{\n" + ",\n".join(rows) + "\n}\n")
-print(len(ramps), "ramps", rails)
+print(len(groups), "groups,", len(grates), "grates,", len(ramps), "ramps", rails)

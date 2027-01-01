@@ -50,6 +50,8 @@ func _steps() -> void:
 	else:
 		_pool(Rect2(Vector2.ZERO, Vector2(ground.size)).grow(Ground.PAD))
 	_fires(look.get("fires", []))
+	_drift("smoke", look.get("smokes", []))
+	_drift("spark", look.get("sparks", []))
 	if theme.has("layers"):
 		_pools(b.lamps)
 	if theme.has("mist"): # what the land ends in
@@ -68,6 +70,7 @@ func _build() -> void:
 	b.forest(look.get("forest", []))
 	b.edges()
 	b.cliffs()
+	b.merge()
 
 
 ## The painted shade as one small picture of the map, for units to stand in (view/shaders3d/painted_light.gdshaderinc).
@@ -133,6 +136,40 @@ func _fires(all: Array) -> void:
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.extra_cull_margin = 2.0
 	node.add_child(n)
+	materials.append(m)
+
+
+## Smoke and steam, or sparks: each [x, y, height, how many, seconds, how high, size or reach(, colour, how dense)].
+func _drift(what: String, all: Array) -> void:
+	var n := 0
+	for q: Array in all:
+		n += int(q[3])
+	if n == 0:
+		return
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.use_custom_data = true
+	many.mesh = QuadMesh.new()
+	many.instance_count = n
+	n = 0
+	for q: Array in all:
+		for i in int(q[3]):
+			many.set_instance_transform(n, Transform3D(Basis(), Vector3(q[0], q[2] if q[2] != null else (land as PaintedLand).top_at(Vector2(q[0], q[1])), q[1])))
+			many.set_instance_custom_data(n, Color(float(i) / float(q[3]) + fposmod(n * 0.137, 0.05), q[4] * (1.0 + 0.1 * sin(n * 1.7) if what == "spark" else 1.0), q[5], q[6]))
+			many.set_instance_color(n, Color(Color(String(q[7])) if q.size() > 7 else Color.WHITE, q[8] if q.size() > 8 else 1.0))
+			n += 1
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_%s.gdshader" % what)
+	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
+	m.render_priority = 2
+	var to := MultiMeshInstance3D.new()
+	to.multimesh = many
+	to.name = what
+	to.material_override = m
+	to.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	to.extra_cull_margin = 12.0
+	node.add_child(to)
 	materials.append(m)
 
 

@@ -90,7 +90,7 @@ void fragment() {
 	c = mix(c, warm_col * 1.5, smoothstep(-1.0, 0.0, d) * 0.6);
 	vec3 glow = vec3(0.0);
 	if (d > 0.0) {
-		float t = TIME * 0.55;
+		float t = TIME * 0.95;
 		float s = texture(clouds, vec2(along / 15.0 - t / 15.0, across * 0.16 + 0.3)).r;
 		float fine = texture(clouds, vec2(along / 6.5 - t / 5.2, across * 0.30 + 0.7)).g;
 		vec3 hot = mix(EDGE, BODY, smoothstep(0.18, 0.30, d));

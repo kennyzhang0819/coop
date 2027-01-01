@@ -129,7 +129,6 @@ func edges() -> void:
 		_wall(l, false)
 	for l: Dictionary in _land.lines["rim"]:
 		_wall(l, true)
-	cliffs()
 
 
 func _wall(l: Dictionary, over_deep: bool) -> void:

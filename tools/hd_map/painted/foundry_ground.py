@@ -71,11 +71,22 @@ def shapes(c):
     sheet = mix(sheet, IRONLIT * 1.05, step(-0.18, -0.10, seam) * 0.40 * seen)
     sheet = mix(sheet, SEAM, step(-0.075, -0.035, seam) * 0.80 * seen)
     sheet = mix(sheet, SEAM * 1.1, step(0.085, 0.055, rivet) * 0.6 * seen)
-    gone_ = ((own > 0.945) & (size < 15)).astype(float)  # a plate that is missing, one that sank
+    gone_ = ((own > 0.985) & (size < 9)).astype(float)  # a plate that is missing, one that sank
     sheet = mix(sheet, mix(DEEP * full, CINDER, n3) * mix(full, np.array([0.55, 0.60, 0.68]), step(-0.45, -0.05, seam) * 0.8), gone_ * step(-0.03, -0.07, seam))
-    sank = ((own < 0.05) & (size < 20)).astype(float)
+    sank = ((own < 0.03) & (size < 20)).astype(float)
     sheet = sheet * mix(full, np.array([0.80, 0.84, 0.88]), sank * (0.6 + 0.4 * step(-0.5, -0.1, seam)))
-    old = step(0.55, 0.551, c.noise(1.0, 71, 2, mx / 17.0, my / 15.0) * 0.86 + own * 0.14) * step(-0.2, 0.3, -rock)  # whole fields, a few sheets lost at their rims
+    lies = c.noise(25, 71) * 0.85 + n2 * 0.15 + 0.10 * worn - 0.52  # where old floor lies open, in few large fields
+    drift = (c.noise(2.6, 77) - 0.5) * 0.16 + (n3 - 0.5) * 0.05  # cinders blown over its rim
+    old = step(-0.015, 0.035, lies + drift) * step(-0.2, 0.3, -rock)
+    c.lies, c.drift, c.open = lies, drift, step(-0.4, -0.8, rock) * (up < -1.2) * step(-0.4, -0.8, void)
+    crisp = old * (up < 0)
+    for x0, y0 in G.PLAN["grates"]:  # steam comes out of these
+        u_, v_ = np.abs(c.x - x0), np.abs(c.y - y0)
+        grate = mix(SEAM * 0.75 * full, IRONLIT, step(0.20, 0.27, np.abs(((c.x - x0) / 0.36) % 1 - 0.5)))
+        grate = mix(grate, IRON * 1.05, step(0.78, 0.82, np.maximum(u_, v_)))
+        c.grates = np.maximum(getattr(c, "grates", 0), step(1.0, 0.96, np.maximum(u_, v_)))
+        sheet = mix(sheet, grate, step(1.0, 0.96, np.maximum(u_, v_)))
+        old = np.maximum(old, step(1.0, 0.96, np.maximum(u_, v_)))
     crisp = old * (up < 0)
     g = mix(g, sheet * 0.96, crisp)
     on_high = step(-0.02, 0.02, up)
@@ -132,6 +143,12 @@ def shapes(c):
         g = mix(g, plank, inside)
         bed = inside
         crisp = np.maximum(crisp, bed)
+    for y0, y1 in G.PLAN["rails"]:
+        c.open = c.open * step(1.4, 1.8, np.abs(c.y - (y0 + y1) / 2) - (y1 - y0) / 2)
+    for x0, y0, x1, y1 in G.PLAN["decks"]:
+        c.open = c.open * (1 - step(-1.5, -1.2, np.minimum(np.minimum(c.x - x0, x1 - c.x), np.minimum(c.y - y0, y1 - c.y))))
+    for x0, y0, x1, y1 in G.PLAN["built_on"]:
+        c.open = c.open * (1 - step(-1.5, -1.2, np.minimum(np.minimum(c.x - x0, x1 - c.x), np.minimum(c.y - y0, y1 - c.y))))
     foot = step(1.6, 0.1, -rock + (n2 - 0.5) * 1.2) * (up < 0)
     g = mix(g, DEEP * 0.9, foot * 0.6)
     g = mix(g, mix(ROCK * full, ROCK * 0.82, step(0.45, 0.60, n2)), step(-0.1, 0.35, rock))
@@ -174,7 +191,35 @@ def shapes(c):
 
 
 def details(c, img, way, near, rock, up, shade, n1):
+    """Loose plates at the rim of the old floors: askew, half buried."""
     img[:] = mix(img, c.guide, c.crisp)
+    at = lambda f, x, y: f[min(c.h - 1, max(0, int((y - c.y0) * c.ppm))), min(c.w - 1, max(0, int((x - c.x0) * c.ppm)))]
+    for bx, by, i in [(bx, by, i) for bx, by in c.patches() for i in range(7)]:
+        r = np.random.default_rng((bx + 1000, by + 1000, i, 5))
+        x, y = (bx + r.random()) * 4, (by + r.random()) * 4
+        if not (c.x0 - 2 < x < c.x0 + c.w / c.ppm + 2 and c.y0 - 2 < y < c.y0 + c.h / c.ppm + 2):
+            continue
+        l = at(c.lies, x, y)
+        if not -0.075 < l < 0.03 or at(c.open, x, y) < 0.5 or r.random() > 0.45:
+            continue
+        w, h, turn = r.uniform(0.9, 2.1), r.uniform(0.7, 1.4), r.normal(0, 0.30) + (1.571 if r.random() < 0.3 else 0)
+        tone = (IRON if r.random() < 0.6 else GREEN) * r.uniform(0.92, 1.06)
+        cut = r.uniform(0.0, 0.5)
+        m = int(c.ppm * 2.0)
+        px, py = int((x - c.x0) * c.ppm), int((y - c.y0) * c.ppm)
+        a0, a1, b0, b1 = max(0, py - m), min(c.h, py + m), max(0, px - m), min(c.w, px + m)
+        if a1 <= a0 or b1 <= b0:
+            continue
+        u, v = c.x[a0:a1, b0:b1] - x, c.y[a0:a1, b0:b1] - y
+        box = lambda u, v: (lambda p, q: np.maximum(np.maximum(np.abs(p) - w / 2, np.abs(q) - h / 2), (p / w + q / h - 1 + cut) * 0.7))(u * np.cos(turn) + v * np.sin(turn), -u * np.sin(turn) + v * np.cos(turn))
+        d = box(u, v)
+        bury = step(-0.02, 0.05, c.drift[a0:a1, b0:b1] + 0.03 + 0.05 * (d < -0.25))  # cinders lie over part of it
+        here = img[a0:a1, b0:b1]
+        k = mix(np.ones(3), G.SHADE, at(shade, x, y)).reshape(3)
+        here[:] = here * mix(np.ones(d.shape + (3,)), np.array([0.62, 0.64, 0.70]), step(0.10, -0.06, box(u - 0.10, v + 0.05)) * bury)
+        face = mix(tone * k * np.ones(d.shape + (3,)), IRONLIT * 1.06 * k, step(-0.10, -0.04, d) * step(0.05, -0.05, u + v))
+        face = mix(face, SEAM * k, step(-0.035, -0.01, d) * 0.8)
+        here[:] = mix(here, face, step(0.01, -0.02, d) * bury)
 
 
 G.shapes, G.details = shapes, details
