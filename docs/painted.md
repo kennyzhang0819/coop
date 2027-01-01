@@ -163,8 +163,21 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Large groups** for islands are in `moor_groups.py`: mill, ruin, well, shepherd, wreck, graves; `placed`, `FIRES`, `TURNS`, `SMOKE` as in `foundry_groups.py`.
 - A piece looks to -y (the camera), stands on z = 0, in metres. `low_*` are under 0.35 and may lie where one walks, all else stands where nobody walks. `cloth_*` blows. A flame is `painted/lit/wick`, its light on the ground `lamps`.
 - **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `strips` sets lamps and banners on narrow rock, `low` what one steps over. Each piece is asked by its size in `props.json`, which `moor_props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
+- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `feet` breaks the line of cliffs with rock and ferns, `strips` sets lamps and banners on narrow rock, `fill` puts scenes on blocked islands, `shores` boats, nets and jetties where water lies south of land, `low` what one steps over. Each piece is asked by its size in `props.json`, which `props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
 - **Nooks** are flat ground cut into the rock for a scene (`flats`, `nooks`). No cell of the sim changes.
 - After a change: `moor_props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
+
+### The large maps
+
+The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
+
+| Map | Plan | Ground | Stones and tufts |
+| --- | --- | --- | --- |
+| moor | `moor_wide_plan.py` | `LAND=moor_wide ground.py` | `LAND=moor_wide bodies.py moor_wide` |
+| foundry | `foundry_wide_plan.py` | `LAND=foundry_wide foundry_ground.py` | `LAND=foundry_wide bodies.py foundry_wide` |
+| mesa | `mesa_wide_plan.py` | `LAND=mesa_wide mesa_ground.py` | `LAND=mesa_wide bodies.py mesa_wide` |
+
+A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`).
 
 ## The foundry
 

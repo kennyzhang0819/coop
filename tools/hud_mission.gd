@@ -13,12 +13,17 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("me="):
 			me = a.substr(3)
-	o.merge({"difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0"})
+		if a.begins_with("mission="):
+			o["game"] = a.substr(8)
+		if a.begins_with("difficulty="):
+			o["difficulty"] = a.substr(11)
+	_defaults()
 	board = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame
 	play = board.play
 	w = board.world
+	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	board.set_process(false)
 	board.cam.set_process(false)
 	board.cam.usual()
@@ -41,7 +46,7 @@ func _init() -> void:
 				board.units.show_all(w, 1.0, board.reveal, 0.05)
 				board.fx.take(w)
 				board.fx.show_all(w, 1.0, board.reveal, 0.05)
-		print("%s: %d:%02d %s, army %d, %s" % [q[0], w.tick / 1200, w.tick / 20 % 60, w.state, w.players[0].supply, w.mission.goals(w)[0].map(func(g: Dictionary) -> String: return g.progress)])
+		print("%s: %d:%02d %s, army %d, %s" % [q[0], w.tick / 1200, w.tick / 20 % 60, w.state, w.players[0].supply, w.mission.goals(w)[0].map(func(g: Dictionary) -> String: return g.get("progress", ""))])
 		play.select.put(play.select.army() if "army" in q else play.select.makers().slice(0, 12))
 		var marks: Array = w.mission.marks(w).filter(func(m: Dictionary) -> bool: return m.what != "gate")
 		if "train" in q and not marks.is_empty():

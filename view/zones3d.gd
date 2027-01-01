@@ -26,7 +26,7 @@ func _init(f: Node3D) -> void:
 
 
 # the paint of an area, by what it is; `PAINT_BY` says it for what several factions do, or for the tone of a power
-const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "bile": Spells.BILE,
+const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "doom": Spells.FIRE, "bile": Spells.BILE,
 	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "standard": Spells.SUN}
 
 
@@ -66,12 +66,12 @@ func show_all(part: float, delta: float) -> void:
 		var r: float = z.r
 		if z.k == "burn" and z.tone == "gold":
 			kind = Looks.SUNNY
-		elif z.k in ["slam", "charge", "bile"] and z.team != 0:
+		elif z.k in ["slam", "doom", "charge", "bile"] and z.team != 0:
 			kind = Looks.DANGER
 			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
-		put(kind, at, r, gone, lasts, lasts - left, tint, 0.4 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
+		put(kind, at, r, gone, lasts, lasts - left, tint, 0.6 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
 		fx.spells.say("area_" + z.k, [fx.spells, z, at, r, gone, left, lasts, delta])
 	var least := FAINT if w.players[0].commander == "gardener" else 0.0 # they give shields back, so one sees where they end
 	_see_fields = move_toward(_see_fields, 1.0 if fields_shown else least, delta * 5.0)

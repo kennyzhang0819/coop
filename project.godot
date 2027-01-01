@@ -33,6 +33,10 @@ paint_shade={
 "type": "vec3",
 "value": Vector3(0.36, 0.43, 0.58)
 }
+paint_night={
+"type": "float",
+"value": 0.0
+}
 paint_how={
 "type": "vec4",
 "value": Vector4(0.16, 0.02, 0.5, 0)

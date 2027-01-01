@@ -183,6 +183,8 @@ func _ability(a: String, us: Array) -> Dictionary:
 	if ab.has("cost"):
 		s.cost = ab.cost
 	s.energy = ab.get("energy", 0)
+	if ab.has("hp"):
+		s.life = ab.hp
 	s.wait = ab.get("cd", 0)
 	if ab.has("range") and ab.range < 100:
 		s.range = ab.range

@@ -3,11 +3,12 @@ extends RefCounted
 ## on the minimap and at the edge of the screen, and the numbers of the last page. In the sandbox there is nothing.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Daylight := preload("res://view/daylight.gd")
 const Defs := preload("res://sim/defs.gd")
 const Profile := preload("res://view/profile.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
-	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
+	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", true], "note": ["ping_look", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
 	"won": ["army", true], "hall": ["building", true]}
 
 ## Marks of a mission that are places: what they look like, how loud, and whether their life counts.
@@ -99,6 +100,26 @@ func heard(e: Dictionary) -> void:
 	if e.pos != Vector2.ZERO:
 		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
+
+
+## Night comes over the land as the mission says.
+func daylight() -> void:
+	if play.world.mission != null:
+		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
+	elif Daylight.night > 0.0:
+		Daylight.show(play.get_tree(), 0.0)
+
+
+## The ground of the Blight lies where its dens stand, mission or not.
+func dens(delta: float) -> void:
+	var land: Object = play.board.dresser
+	if land == null or not "dens" in land or land.dens.is_empty():
+		return
+	var at: Array = []
+	for u: RefCounted in play.world._houses:
+		if u.kind == "blight_hall" and u.hp > 0.0:
+			at.append(u.pos)
+	land.show_dens(at, delta)
 
 
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.

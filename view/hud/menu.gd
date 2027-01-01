@@ -115,7 +115,8 @@ func end(how: String) -> void:
 func _draw() -> void:
 	spots.clear()
 	if page != "start":
-		draw_rect(Rect2(Vector2.ZERO, hud.view), Color(Brush.INK, 0.5 if not greeting else 0.25))
+		if not greeting or not start.backdrop(Color(0.78, 0.75, 0.74) if page == "" else Color(0.5, 0.48, 0.48)):
+			draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.05, 0.045, 0.04, 0.55))
 	match page:
 		"display", "controls": _settings()
 		"keys": _keys()
@@ -152,7 +153,8 @@ func _main() -> void:
 
 
 func _title() -> void:
-	var mid := Vector2(hud.view.x / 2.0, hud.view.y * 0.30)
+	var mid := Vector2(hud.view.x * 0.5, hud.view.y * 0.24)
+	mid.x = maxf(hud.px(250), hud.view.x * 0.21) # in the sky of the picture, which has its heroes in the middle
 	var big: int = hud.font_px(92)
 	var name_: String = ProjectSettings.get_setting("application/config/name")
 	var wide: float = maxf(Brush.wide(name_, big, true), hud.px(200))
@@ -177,6 +179,12 @@ func leave() -> void:
 	turn("start")
 
 
+## To the page before a game, where the new point can be laid.
+func learn() -> void:
+	leave()
+	start.turn("ups")
+
+
 ## How it went: the numbers of the mission if it has any, else what the sandbox can tell.
 func _end() -> void:
 	var w: RefCounted = hud.play.world
@@ -189,6 +197,9 @@ func _end() -> void:
 		score = [["Foes slain", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
 	facts.append_array(score)
 	var rows := [["restart", "Again", again], ["leave", "Back", leave], ["resume", "Look Around", open.bind(false)]]
+	var more: Dictionary = hud.play.mission.gained
+	if not more.is_empty() and more.level_after > more.level_before and not hud.play.mission.score().is_empty():
+		rows.push_front(["learn", "Learn Something New", learn]) # a level, and with it a point
 	var s := _sheet("Victory" if over == "won" else "Defeat", 370, facts.size() * 27 + rows.size() * 40 + 140)
 	Brush.text(self, Vector2(s[0].get_center().x, s[0].position.y + hud.px(66)), hud.play.mission.named(), hud.font_px(16), s[1][1], 0)
 	var y: float = s[0].position.y + hud.px(100)
@@ -197,7 +208,7 @@ func _end() -> void:
 		Brush.text(self, Vector2(s[0].end.x - hud.px(50), y), q[1], hud.font_px(18), s[1][2], 1, true)
 		y += hud.px(27)
 	for q: Array in rows:
-		_button(Rect2(Vector2(s[0].get_center().x - hud.px(95), y), Vector2(hud.px(190), hud.px(40))), q[0], q[1], q[2], s[1][0])
+		_button(Rect2(Vector2(s[0].get_center().x - hud.px(95), y), Vector2(hud.px(190), hud.px(40))), q[0], q[1], q[2], s[1][0] if q[0] != "learn" else s[1][2])
 		y += hud.px(40)
 
 

@@ -1,0 +1,41 @@
+{
+"name": "The Old Bell",
+"order": 3,
+"map": "mesa_wide",
+"minutes": "15 to 20",
+"text": "An old bell keeps the Blight out of the valley, and it has come to break it. Hold the temple, and choose well when to ring.",
+"aims": ["Beat eight assaults on the bell", "Do not let the bell break", "Bonus: destroy the three feeders"],
+"picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
+"notes": [
+{"at": 9, "text": "The bell stands in the middle of the land. The first assault sets out at 4:30", "place": ["the temple's front", 0, 0]},
+{"at": 110, "text": "Four Shamblers stand at the temple. Drive them off and make the place yours", "place": ["the temple's north yard", 2, 8], "picket": true}
+],
+"bell": ["the temple's front", 0, 0],
+"mend": 1.5,
+"by": {"casual": 1.0, "normal": 1.0, "hard": 1.05, "brutal": 0.85},
+"warn": 60,
+"picket": [["shambler", 4], ["the temple's north yard", 2, 8]],
+"assaults": [
+{"at": 270, "sides": 1, "size": 0.35},
+{"at": 375, "sides": 1, "size": 0.65},
+{"at": 480, "sides": 2, "size": 1.0},
+{"at": 585, "sides": 1, "size": 1.5},
+{"at": 690, "sides": 2, "size": 1.7},
+{"at": 795, "sides": 3, "size": 2.0},
+{"at": 900, "sides": 2, "size": 2.3},
+{"at": 1005, "sides": 3, "size": 2.2, "boss": "bellbreaker"}
+],
+"boss_from": ["the heart of the Blight", -4, -4],
+"boss_hp": {"casual": 0.5, "normal": 1.0, "hard": 1.4, "brutal": 1.9},
+"raids": {"hard": [[430, 0.3], [600, 0.35], [800, 0.35]], "brutal": [[430, 0.35], [505, 0.35], [600, 0.35], [700, 0.35], [800, 0.35], [900, 0.35]]},
+"raid_side": 2,
+"sides": [
+{"name": "west", "from": ["the canyon's bend", -4, 10], "at": ["the canyon's bend", -8, 22], "guard": 450},
+{"name": "south", "from": ["the river's den", -10, -2], "at": ["the river's den", 0, 0], "guard": 600},
+{"name": "east", "from": ["the eastern gate", -2, 2], "at": ["the eastern gate", 2, 8], "guard": 600}
+],
+"feeder": [["blight_hall", 0, 0], ["blight_spine", -4, -4], ["blight_spine", 4, -4]],
+"grows": {"every": 90, "share": 0.18},
+"pays": {"feeder": [200, 150], "assault": [100, 50]},
+"gives_back": 0.15
+}

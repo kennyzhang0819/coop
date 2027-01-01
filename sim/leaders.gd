@@ -112,7 +112,7 @@ func _stripe(u: Unit, n: int) -> void:
 
 ## Who fell near the Standard comes back; to the nearest hall if it stands no more.
 func _bring_back(p: RefCounted) -> void:
-	while not p.coming.is_empty() and p.coming[0][0] <= tick:
+	while not p.coming.is_empty() and p.coming[0][0] <= tick and _army_has_room(p, p.coming[0][1]): # or he waits for it
 		var who: Array = p.coming.pop_front()
 		var z := _running(p.id, "p_standard")
 		var hall := nearest_hall(Vector2.ZERO, p.id)
@@ -121,6 +121,7 @@ func _bring_back(p: RefCounted) -> void:
 		var at: Vector2 = z.pos if not z.is_empty() else hall.pos + Vector2(0, hall.r + 1.5)
 		var u := spawn(who[1], p.id, near_free(at + Vector2.from_angle(rng.randf() * TAU)))
 		u.returned = true
+		p.supply += float(u.d.supply)
 		if who[2] > 0:
 			_stripe(u, who[2])
 		add_buff(u, "stun", 0.7)
@@ -191,6 +192,11 @@ func _tend(p: RefCounted) -> void:
 
 # --- who falls ---
 
+## Nobody comes for nothing beyond what the army may count.
+func _army_has_room(p: RefCounted, kind: String) -> bool:
+	return p.supply + float(Defs.UNITS[kind].supply) <= p.supply_max
+
+
 func _fell(t: Unit, u: Unit, tag: String) -> void:
 	if u != null and u.team != t.team and u.owner < 2 and not t.mirage and not t.d.has("ghost"):
 		var his: RefCounted = players[u.owner]
@@ -220,4 +226,5 @@ func _fell(t: Unit, u: Unit, tag: String) -> void:
 				var hall := nearest_hall(t.pos, p.id)
 				if hall != null:
 					for i in 2:
-						deliver(hall, "wolf")
+						if _army_has_room(p, "wolf"):
+							p.supply += float(deliver(hall, "wolf").d.supply)

@@ -53,6 +53,11 @@ func _draw_back() -> void:
 		_f[Ground.UPPER][i] = minf(_f[Ground.UPPER][i], 0.22 - du[i])
 
 
+## Folder of the pictures of this land's ground: its plan's own, or its theme's.
+func ground_art() -> String:
+	return look.get("ground", theme.get("art", "painted/"))
+
+
 ## Where the pictures of a land of this size lie: first cell, how many cells they cover, how much of each is its own. `fit` in
 ## tools/hd_map/painted/ground.py.
 static func box_of(size: Vector2i) -> Vector4:
@@ -66,7 +71,7 @@ var _dust: Image
 ## What dust has for a colour here; alpha 1 where the ground is iron or cut stone (`open_` in tools/hd_map/painted/ground.py).
 func dust(p: Vector2) -> Color:
 	if _dust == null:
-		_dust = Kit.image(theme.get("art", "painted/") + "dust").duplicate() as Image
+		_dust = Kit.image(ground_art() + "dust").duplicate() as Image
 		if _dust.is_compressed():
 			_dust.decompress()
 	var box := box_of(ground.size)
@@ -78,7 +83,7 @@ func paint() -> void:
 	m.shader = load("res://view/shaders3d/painted_ground.gdshader")
 	m.set_shader_parameter("tiles", tiles())
 	if theme.has("day"):
-		m.set_shader_parameter("day", Kit.texture(theme.day))
+		m.set_shader_parameter("day", Kit.texture(ground_art() + "day"))
 		m.set_shader_parameter("has_day", 1.0)
 	if theme.has("day"):
 		m.set_shader_parameter("soil", Kit.texture("near/soil"))
@@ -99,7 +104,7 @@ func tiles() -> Texture2DArray:
 		return _tiles
 	var all: Array[Image] = []
 	for n in 16:
-		var i := Kit.image(theme.get("art", "painted/") + "ground_%d%d" % [n / 4, n % 4])
+		var i := Kit.image(ground_art() + "ground_%d%d" % [n / 4, n % 4])
 		if Kit._can_pack() and not i.is_compressed():
 			i = i.duplicate()
 			i.clear_mipmaps()
