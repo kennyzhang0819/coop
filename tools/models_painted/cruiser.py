@@ -198,13 +198,20 @@ def ensign(m):
 
 
 def cruiser(textures=True):
-    m = Model("cruiser", "humans", ground=False)
+    return build("cruiser", textures)
+
+
+def build(name, textures, more=None, **facts):
+    m = Model(name, "humans", ground=False)
     m.zoom = 1.0
     m.add(hull(m), castle(m), awning(m), oars(m), king(m))
+    if more:                                       # a sister ship
+        m.add(more(m))
     flag, chain = ensign(m)
     m.add(flag)
     cruiser_moves.clips(m, chain, len(OARS))
     m.info["air"] = True
+    m.info.update(facts)
     m.info["down"] = 1.7
     m.info["look"] = {"head": 0.35}
     m.build(textures)

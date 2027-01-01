@@ -10,6 +10,7 @@ import ambulance_moves
 BAG = V(-0.10, 0, 1.235)                       # the middle of the balloon
 LONG, WIDE, HIGH = 0.95, 0.60, 0.50
 BOAT = V(0.0, 0, 0.42)
+SHORT, LIFT, BIG, WAIST = 0.88, 0.10, 1.28, V(0, 0, 0.60)        # seen from above the balloon comes first: it is shorter than drawn, the boat larger
 SAIL, WOOD = "#a79f8c", "#6a4630"
 LIFE = ("#f2fff0", "#2fd489")                   # the light that heals
 
@@ -31,7 +32,7 @@ def balloon():
         return np.stack([v[:, 0], v[:, 1] * k, v[:, 2] * k], -1)
 
     def skin(c):
-        x, z, y = c.P[:, 0] - BAG[0], c.P[:, 2] - BAG[2], c.P[:, 1]
+        x, z, y = (c.P[:, 0] - BAG[0]) / SHORT, c.P[:, 2] - BAG[2] - LIFT, c.P[:, 1]
         a = np.arctan2(y / WIDE, z / HIGH)                  # 0 on the crown
         n = np.abs(np.round(a / (TAU / 10))).astype(int)
         seam = np.abs((a / (TAU / 10) + 0.5) % 1 - 0.5)
@@ -50,7 +51,7 @@ def balloon():
     b.move(*BAG)
     out = [b.on("bag").set(name="bag", dens=1.0)]
     # a cap of steel on the nose and one at the tail, and the hoops that hold the net
-    rim = lambda at, w: (lambda c: lay(steel(IRON_MID)(c), gold()(c), (np.abs(c.P[:, 0] - BAG[0] - at) < w).astype(np.float32)))
+    rim = lambda at, w: (lambda c: lay(steel(IRON_MID)(c), gold()(c), (np.abs((c.P[:, 0] - BAG[0]) / SHORT - at) < w).astype(np.float32)))
     nose = lathe([(0.80, 0.0), (0.80, 0.395), (0.845, 0.395), (0.94, 0.235), (1.02, 0.10), (1.08, 0.050), (1.17, 0.0)], 14, 80, rim(0.825, 0.034), 0.012)
     tail = lathe([(-1.10, 0.0), (-1.03, 0.10), (-0.92, 0.225), (-0.865, 0.285), (-0.82, 0.285), (-0.82, 0.0)], 14, 80, rim(-0.85, 0.036), 0.012)
     for p, n in ((nose, "nose"), (tail, "tail")):
@@ -96,18 +97,23 @@ def ropes():
     return out
 
 
+def drawn(c):
+    """Where a place of the boat was before it was made larger: skins see it as it ends up."""
+    return (c.P - WAIST) / BIG + WAIST
+
+
 def boat(m):
     x, y, z = BOAT
     form = [(-0.86, 0.0, 0.50), (-0.80, 0.15, 0.55), (-0.55, 0.255, 0.55), (0.0, 0.300, 0.53), (0.50, 0.240, 0.56), (0.82, 0.110, 0.63), (0.98, 0.0, 0.70), (-0.74, 0.09, 0.27), (-0.5, 0.16, 0.20), (0.0, 0.19, 0.17), (0.45, 0.14, 0.20), (0.74, 0.05, 0.32), (0.90, 0.0, 0.48)]
 
     def planks(c):
         d = leather(WOOD)(c)
-        line = np.abs((c.P[:, 2] / 0.085) % 1 - 0.5) > 0.44
+        line = np.abs((drawn(c)[:, 2] / 0.085) % 1 - 0.5) > 0.44
         d["col"] = d["col"] * np.where(line, 0.60, 1.0)[:, None]
         d["h"] -= 0.004 * line
         deck = c.N[:, 2] > 0.75
         d = lay(d, leather("#8a6a48")(c), deck.astype(np.float32))
-        return lay(d, steel(IRON_MID)(c), (c.P[:, 2] < 0.225).astype(np.float32))
+        return lay(d, steel(IRON_MID)(c), (drawn(c)[:, 2] < 0.225).astype(np.float32))
     hull = block(form, 0.02, planks, both=True)
     rail = [(-0.86, 0.0, 0.535), (-0.80, 0.16, 0.575), (-0.55, 0.265, 0.575), (0.0, 0.312, 0.555), (0.50, 0.25, 0.585), (0.82, 0.118, 0.655), (0.99, 0.0, 0.725)]
     gun = limb(rail, [0.024, 0.030, 0.030, 0.030, 0.030, 0.030, 0.034], (6, 12), (28, 120), gold(), power=3)
@@ -116,8 +122,8 @@ def boat(m):
         out += both(limb([(x0, y0, zt), (x0, y0 * 0.84, (zt + zb) / 2 - 0.02), (x0, y0 * 0.55, zb - 0.012)], [(0.030, 0.020)] * 3, (4, 4), (16, 40), steel(IRON_MID), power=3).set(name="frame"))
     # beds on deck: two rolls of linen under a blanket in the owner's colour, a chest with the heart on it
     for q in (1, -1):
-        out.append(block([(a, b * q, c_) for a in (-0.46, 0.02) for b in (0.035, 0.205) for c_ in (0.54, 0.615)], 0.020, lambda c: lay(cloth("#a8a294")(c), cloth(team=1.0)(c), (c.P[:, 0] < -0.10).astype(np.float32))).set(name="bed"))
-    chest = block([(a, b, c_) for a in (0.16, 0.42) for b in (-0.12, 0.12) for c_ in (0.55, 0.70)], 0.014, lambda c: lay(leather("#7a5434")(c), gold()(c), ((heart(c.P[:, 0] - 0.28, c.P[:, 1], 0.085) < 0) & (c.N[:, 2] > 0.6) | (np.abs(c.P[:, 2] - 0.655) < 0.012)).astype(np.float32)))
+        out.append(block([(a, b * q, c_) for a in (-0.46, 0.02) for b in (0.035, 0.205) for c_ in (0.54, 0.615)], 0.020, lambda c: lay(cloth("#a8a294")(c), cloth(team=1.0)(c), (drawn(c)[:, 0] < -0.10).astype(np.float32))).set(name="bed"))
+    chest = block([(a, b, c_) for a in (0.16, 0.42) for b in (-0.12, 0.12) for c_ in (0.55, 0.70)], 0.014, lambda c: lay(leather("#7a5434")(c), gold()(c), ((heart(drawn(c)[:, 0] - 0.28, drawn(c)[:, 1], 0.085) < 0) & (c.N[:, 2] > 0.6) | (np.abs(drawn(c)[:, 2] - 0.655) < 0.012)).astype(np.float32)))
     out.append(chest.set(name="chest"))
     stove = lathe([(0.0, 0.085), (0.02, 0.105), (0.14, 0.105), (0.17, 0.075), (0.26, 0.055), (0.27, 0.070), (0.30, 0.070), (0.30, 0.0)], 11, 56, lambda c: lay(lay(steel(IRON_MID)(c), gold()(c), ((np.abs(c.q[:, 0] - 0.155) < 0.018) | (c.q[:, 0] > 0.265)).astype(np.float32)), light(*EMBER)(c), ((c.q[:, 0] > 0.04) & (c.q[:, 0] < 0.11) & (np.abs(np.sin(c.q[:, 1] / 0.105 * 3)) > 0.72)).astype(np.float32)), 0.006, "z").move(-0.64, 0, 0.55)
     out.append(stove.set(name="stove"))
@@ -185,7 +191,19 @@ def ambulance(textures=True):
     m.bone("fin", (-0.72, 0, BAG[2] + 0.2), "bag")
     m.bone("fins.L", (-0.72, 0.22, BAG[2]), "bag")
     m.bone("boat", (0, 0, 1.00), "ship")
-    m.add(balloon(), ropes(), boat(m), lantern(m), basket(m))
+    bag, cords, below = balloon(), ropes(), [*boat(m), *lantern(m), *basket(m)]
+    high = lambda v: (np.asarray(v, float) - BAG) * (SHORT, 1, 1) + BAG + (0, 0, LIFT)
+    big = lambda v: (np.asarray(v, float) - WAIST) * BIG + WAIST
+    for p in bag:
+        p.warp(high)
+    for p in below:
+        p.warp(big)
+    for p in cords:
+        p.warp(lambda v: (lambda t: high(v) * t + big(v) * (1 - t))(np.clip((np.asarray(v, float)[:, 2:] - 0.57) / 0.45, 0, 1)))
+    for b in m.bones:
+        if b not in ("root", "ship", "boat"):
+            m.bones[b] = (tuple((high if b in ("bag", "fin", "fins.L", "fins.R") else big)(m.bones[b][0])), *m.bones[b][1:])
+    m.add(bag, cords, below)
     ambulance_moves.clips(m)
     m.info["air"] = True
     m.info["down"] = 1.0

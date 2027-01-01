@@ -27,7 +27,7 @@ def case(m):
     def skin(c):
         x, y, z = c.P[:, 0] - C[0], c.P[:, 1] - C[1], c.P[:, 2]
         r, a = np.hypot(x, y), np.arctan2(y, x)
-        d = steel("#a8783a")(c)
+        d = steel("#85828e")(c)
         d["col"] = d["col"] * (0.88 + 0.16 * (np.abs(((a / math.tau * 72) % 1) - 0.5) < 0.30) * ((z < 0.27) | (z > 0.69)))[:, None]   # milled edges
         d = lay(d, gold()(c), ((np.abs(z - 0.285) < 0.016) | (np.abs(z - 0.675) < 0.016) | (z > WALL - 0.02)).astype(np.float32))
         outer = (r > R - 0.06) & (z < 0.66)
@@ -148,8 +148,8 @@ def lid(m):
     out = [put(dial).on("lid").set(name="dial", dens=1.4)]
     n = 41
     P = [FACE + side * (1.055 * math.sin(a)) + UP * (1.055 * math.cos(a)) - OUT * 0.01 for a in np.linspace(0, math.tau, n)]
-    out.append(limb(P, [(0.075, 0.085)] * n, (8, 40), (26, 190), lambda c: lay(steel("#a8783a")(c), gold()(c), (np.abs((c.q[:, 0] / 0.0905) % 1 - 0.5) < 0.22).astype(np.float32)), up=tuple(OUT)).on("lid").set(name="rim", dens=1.0))
-    back = lathe([(0.0, 0.0), (0.0, 1.04), (0.05, 1.02), (0.13, 0.72), (0.16, 0.0)], 26, 110, lambda c: lay(steel("#a8783a")(c), gold()(c), ((np.abs(c.q[:, 2] - 0.55) < 0.02) | (np.abs(c.q[:, 2] - 0.90) < 0.02)).astype(np.float32)), 0.008)
+    out.append(limb(P, [(0.075, 0.085)] * n, (8, 40), (26, 190), lambda c: lay(steel("#85828e")(c), gold()(c), (np.abs((c.q[:, 0] / 0.0905) % 1 - 0.5) < 0.10).astype(np.float32)), up=tuple(OUT)).on("lid").set(name="rim", dens=1.0))
+    back = lathe([(0.0, 0.0), (0.0, 1.04), (0.05, 1.02), (0.13, 0.72), (0.16, 0.0)], 26, 110, lambda c: lay(steel("#85828e")(c), gold()(c), ((np.abs(c.q[:, 2] - 0.55) < 0.02) | (np.abs(c.q[:, 2] - 0.90) < 0.02)).astype(np.float32)), 0.008)
     k = math.radians(LEAN)
     out.append(back.rot("y", 90 - LEAN + 0).rot("z", 90).move(*(FACE - OUT * 0.03)).on("lid").set(name="back", dens=0.6))
     for dy, t in ((0.20, 25), (0.42, 5), (0.62, 20)):                                   # staples over the crack
