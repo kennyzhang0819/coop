@@ -9,6 +9,7 @@ const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
+const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -274,14 +275,21 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "charge"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
-	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
+	var mood := ""
+	for b: String in MOODS:
+		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
+			mood = MOODS[b]
+	var slow := 0.12 if mood == o.get("mood", "") else 0.45
+	for name: String in [mood + u.d.pre + clip, u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
 			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					o.play.stop(true)
-					o.play.play(name, 0.12)
+					if name == o.play.current_animation: # else it would snap instead of blending
+						o.play.stop(true)
+					o.play.play(name, slow)
+					o["mood"] = mood
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
@@ -315,6 +323,12 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 		return true
 	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["gather", "construct", "repair"] and not u.moving:
 		return _loop(p, "work")
+	if p.has_animation("align") and tick - u.cast_tick < float(facts_of(u.d.art).clips.align.seconds) * 20.0:
+		if p.current_animation != "align":
+			p.speed_scale = 1.0
+			p.play("align", 0.1)
+			o["mood"] = "a_"
+		return true
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
 	if p.has_animation("cast"):

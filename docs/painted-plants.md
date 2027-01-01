@@ -12,3 +12,9 @@ How each was made and what is weak about it. The look and its rules: [painted.md
 ![Near by, in the game, and its shot](images/units/ironbark.jpg)
 
 An old stag of a tree: bare boughs for antlers, a carved face with a beard of roots, the owner's leaves like a saddle, a pine on his rump. The log he carries ends in a bud: it closes round the light and bursts open with the shot, 0.17 s after the sim fires. He shakes his antlers and sets a root anew when idle. Deaths: kneels and withers; log, crown and antlers blown off; rears burning and falls on his side. Weak: from behind and far the pine hides the face; feet turn on the spot without stepping.
+
+## Dew Lens
+
+![Near by, in the game, and how it aligns](images/units/dew_lens.jpg)
+
+An eye that flies: a drop of dew with an amber seed in it that looks about, in a lily of pale petals which are its lids. Four leaves of the owner's row it along, old wood holds it from below, the tail is a fern's curl. When it casts Align the lily swings up before the drop and becomes the barrel of a lens, the wings lie back; while the buff lasts it has clips of its own (`a_idle`, `a_walk`, `a_attack`; `MOODS` in `view/units3d.gd`). Deaths: the drop runs out and the empty cradle turns down; bursts; boils away. Weak: turquoise is near the blue owner's colour from afar; the lids do not quite meet when it blinks.

@@ -7,7 +7,7 @@ import numpy as np
 from brush import _hand as hand
 from paint import mix, noise, plain, rgb, step
 from plants_kit import V, _where, cushion, leaf, grown, Limb, limb, follow
-from shapes import TAU, ball, both, lathe, loft, norm, sheet, spline
+from shapes import TAU, ball, both, lathe, loft, norm, sheet, smooth, spline
 
 WOOD, WOOD_DARK, WOOD_PALE = "#4b3833", "#241a22", "#83695a"      # a step greyer than it should look: saturation is raised twice
 DEAD, DEAD_DARK = "#b9ad97", "#6d5f58"                            # boughs without bark, thorns, claws

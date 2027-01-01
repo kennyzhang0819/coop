@@ -34,7 +34,8 @@ func _init() -> void:
 			u.pos = Vector2(4, 4)
 	for up in a.have.split(",", false):
 		w.players[0].ups[up] = 3
-	board.cam.look_at_place(at)
+	var first: String = a.who.get_slice(",", 0)
+	board.cam.look_at_place(at - Vector2(0, 3.6 if Defs.UNITS[first].get("air", false) else 0.0)) # flyers are drawn that much higher up the screen
 	var mine: Array = []
 	var foes: Array = []
 	for side in 2:
