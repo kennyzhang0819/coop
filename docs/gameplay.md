@@ -27,12 +27,27 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | --- | --- |
 | Army | At most 80, from the first second to the last (`army_cap`). An Archer counts 1, a Howitzer 3, a Cruiser 6 |
 | Ore and oil | Each hall has its miners and pumps, and mines by itself: about 800 ore and 200 oil a minute. It never runs out. Miners are not selected, ordered or hurt; one harms the income only by bringing down a pump or the hall. A lost pump comes back by itself |
-| Building | `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Beasts also wherever there is moss, Plants in any field. Called off: all comes back |
+| Building | The player places the houses himself (the owner's decision, 1 January 2027). `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Beasts also wherever there is moss, Plants in any field. Called off: all comes back |
 | Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
 | A second base | A hall can stand anywhere one sees now, 400 ore. Miners and pumps come with it. The good places lie behind camps |
 | Production | Press a unit once: the house makes it again and again. Press again: it stops. Several kinds take turns. With Shift or the right button only one. What a house cannot pay is kept aside for it, who has waited longest first, so that cheap units do not eat up the dear ones |
 | Rally | Right click with houses selected: a place, or a unit, which the new ones join wherever it is by then |
 | Bowers | Grow at the rally point if that lies in a field, else beside them, and send the units on. Shift and the key: one, where one points |
+
+## The first five minutes in numbers
+
+Played by a script (`tools/opening.gd`), whose army walks from camp to camp without any finer play. "Looks now and then": every house goes on making units, and it looks at its purse every ten seconds.
+
+| Looks now and then | Second new house | Third | Fifth | Army after 1, 3, 5 min | Camps |
+| --- | --- | --- | --- | --- | --- |
+| Marshal | 0:30 | 1:30 | 1:50 | 21, 13 to 23, 35 to 46 | 10 to 11 |
+| Shepherd | 0:10 | 0:30 | 1:20 | 18, 54 to 57, 80 | 12 to 13 |
+| Gardener | 0:10 | 0:20 | 1:10 | 26, 64, 80 | 14 |
+
+- The first new house can be paid at once, from the 450 ore at the start. Nobody has to stop his units to build: who does has the third house up to 50 s sooner.
+- About 1,600 ore and oil a minute with camps, 1,000 without. Ore is hardly ever left over until the army is full.
+- The cap of 80 is reached after four to five minutes by the Shepherd and the Gardener, and by the Marshal if he loses few; from then on ore piles up.
+- The Marshal loses about 50 units in five minutes when he only attack-walks, the Gardener 8: fine play pays most for the Marshal.
 
 ## Camps
 
@@ -55,7 +70,7 @@ Workers and all they did (gathering, building, repairing); Cellars, Blowflies as
 ## Open
 
 - [ ] Is 80 the right cap? 60 is easier to steer, 100 gives bigger battles
-- [ ] A building is placed by the player. Or should the base come finished, and ore go into units and upgrades only?
+- [ ] Miners: walking workers, as now, or one machine that stays at the ore?
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
 - [ ] Camps on foundry and mesa
 - [ ] Models of their own for the guards: they borrow the Rhino, Dire Wolf, Hex Warlord and Dread Hulk
