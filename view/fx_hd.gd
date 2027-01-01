@@ -1468,10 +1468,11 @@ func _on_die(e: Dictionary) -> void:
 			else:
 				_die_mail(at, g, r, way, how)
 	if how == "burn":
+		var down := Units.falls(d.art) if e.air else 0.0 # the ground burns where he lands, when he lands
 		for i in 1 + int(r * 2.0):
-			film(FLAME, g + spread(r * 0.6, 0.0), 0.28 + 0.12 * r, 0.42 + 0.2 * r, _rng.randf_range(1.2, 2.2), Color(SOOT, 0.85), P_FIRE, i * 0.08)
-		film(PUFF, g + Vector3(0, 0.4, 0), 0.3, 0.8 + 0.4 * r, 1.8, Color(SOOT, 0.55), P_FIRE, 0.1, Vector3(0.2, 1.1, 0), FACE, luck() * TAU, 0.8)
-		scar(SCORCHED, g, 0.6 + 0.6 * r, 10.0, luck() * TAU)
+			film(FLAME, g + spread(r * 0.6, 0.0), 0.28 + 0.12 * r, 0.42 + 0.2 * r, _rng.randf_range(1.2, 2.2), Color(SOOT, 0.85), P_FIRE, down + i * 0.08)
+		film(PUFF, g + Vector3(0, 0.4, 0), 0.3, 0.8 + 0.4 * r, 1.8, Color(SOOT, 0.55), P_FIRE, down + 0.1, Vector3(0.2, 1.1, 0), FACE, luck() * TAU, 0.8)
+		scar(SCORCHED, g, 0.6 + 0.6 * r, 10.0, luck() * TAU, Color.WHITE, 1.0, 0.0, down)
 
 
 static func stuff_of(d: Dictionary) -> String:

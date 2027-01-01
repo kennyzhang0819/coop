@@ -28,11 +28,11 @@ func _init() -> void:
 		if u.d.race == "wild":
 			w.kill(u, null)
 	ok(drawn(40) == 0, "an empty field shows nothing")
-	for kind: String in ["bone_altar", "blight_hut"]:
+	for kind: String in ["bone_altar", "blight_hut", "smelter"]:
 		var u := house(kind)
 		ok(drawn(60) > 0, "%s: lives when whole" % kind)
 		gone(u)
-	for kind: String in ["smelter", "great_den", "bower", "blight_shop"]:
+	for kind: String in ["counting_house", "great_den", "bower", "blight_shop"]: # who smokes by himself cannot show that it stops
 		var u := house(kind)
 		var whole := drawn(60)
 		u.hp = u.hp_max * 0.5

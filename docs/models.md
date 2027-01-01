@@ -44,7 +44,7 @@ It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`
 - Trains (`battle_bus`, `freighter`) have `idle`, `walk` and three deaths, no `attack`. They look along +X and stand with their flanges at 0; `RAILS` in `view/units3d.gd` lifts them onto the rails, which lie 0.72 from the middle (`GAUGE` in `tools/models_painted/blight_rails.py`, as in `view/scenery.gd`). `long` in their facts is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
 - An `attack` with `upper` in its facts goes over `walk` too, for who fires from a turret as he drives (Rover): name a bone under `turret`, not `turret` itself, which the view turns.
 - `MOODS` in `view/units3d.gd`: while a buff lasts, clips with its letter before the name are played instead (`l_idle`, `l_walk`, `l_attack` while the Rover is locked on). `stagger`, if there is one, is played while a unit is stunned.
-- `Pose.reach` in `tools/models_hd/model.py` used to turn a limb over when it was folded past a right angle. Mended; still baked with the fault, to be built again with `fast` (clips only) when their makers pass by: Howitzer `set`, Skyhawk `set`, Raider `walk`, Dire Wolf and Moor Wolf `walk` (left hind leg), Nurse Bee `born`, `tumor`, `death`, `death3`, Snapper `born`.
+- `Pose.reach` in `tools/models_hd/model.py` used to turn a limb over when it was folded past a right angle. Mended; still baked with the fault, to be built again with `fast` (clips only) when their makers pass by: Dire Wolf and Moor Wolf `walk` (left hind leg), Nurse Bee `born`, `tumor`, `death`, `death3`, Snapper `born`.
 - Burrowed (Snapper, Croc) `set` digs in. The heap of earth is a bone `dirt` that is tiny in every other clip; a part with `ghost=True` throws no painted shade. The Whip Worm has its clips with and without `s_`, as data/units.json gives it that prefix; `set` lets it rise out of the ground. The view turns it and the Dart Nest whole, toward whom they shoot.
 - **A clip leaves out bones that do not move in it**, and Godot leaves those as the last clip had them: a wolf that stops keeps his legs in mid-step. Set `deterministic = true` on the AnimationPlayer, then they go back to rest.
 - The Maggot is no kind in data/units.json; it is a model for the larvae round a den.
@@ -116,7 +116,7 @@ What a `Part` can be told with `set(...)`: `dens` (more texels a cell: 1.3 for a
 
 - One surface and one material a unit, so one draw and one more for its shadow. `view/hd.gd` loads it, `unit_hd.gdshader` or `unit_painted.gdshader` with `unit_ink.gdshader` draws it.
 - Three pictures beside the `.glb`: `_a` colour, with the owner's mask in alpha (BC7); `_n` normal (BC5); `_m` at half the size: soft shade, roughness, metal over 0.5 and light that comes through under it, light (BC7).
-- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out.
+- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out. The coarsest of a unit is cut to 1500 triangles by leaving out its smallest loose parts; houses are not cut, or they would lose roof and head. To make only these again, without baking: `godot --headless --path . -s tools/models_hd/pack.gd -- art3d/units_painted <name> ...`.
 - `death2` is a second death, picked by the unit's number. `hit` of the Archer is 0.14 s: he draws first.
 - Bones named `tread...` step from picture to picture instead of gliding (`Hd._steps`), or treads would run back at each link.
 - The board has no reflections, and metal without any is black, so the shader brings a small sky of its own.
@@ -167,7 +167,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it |
 | Sun Reed | a sunflower whose heart is a sun, on four reeds |
 | Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between |
-| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom |
+| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom (made anew: [painted-plants.md](painted-plants.md)) |
 
 **What makes them one side.** Dark bark in strands, polished husks with a pale rim, ivory thorns, few large leaves with veins, amber light in seeds and sap. The owner's colour is always on leaves or petals that lie flat on top.
 
@@ -182,7 +182,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
 | `thorn`, `vine`, `stem`, `sappy` | the rest |
 
-- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- The Bloomwood's pictures are 2048 (8 MB on the card), and its full bake takes five minutes; the others one or two.
 - What shines is painted a step darker than seems right in `unit_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
 - In the withering deaths (`death`) colour and light go out: `fades` in the clip's facts says from and to which second, and the view does it.
 - `tests/plants_check.gd` looks after the charge in a running board. The drop of the Dew Lens is turquoise like its beam: in blue it was lost among the owner's leaves.
