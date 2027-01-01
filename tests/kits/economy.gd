@@ -548,6 +548,20 @@ func t_build_says_why() -> void:
 	eq(w.build_why(0, "motor_pool", p), "Not enough oil", "ore and oil apart")
 
 
+func t_no_pump_into_a_fight() -> void:
+	w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
+	settle("citadel")
+	run(1.5)
+	var b := foe("brute", 4, 9, false)
+	b.hp = 9000.0
+	w.kill(all("oil_pump")[0], b)
+	run(5)
+	eq(all("oil_pump").size(), 0, "none rises while a foe stands there")
+	w.gone(b)
+	run(1.5)
+	eq(all("oil_pump").size(), 1, "but when he is gone")
+
+
 func t_one_house_of_learning() -> void:
 	for q: Array in [["marshal", "citadel", "counting_house", 4], ["shepherd", "great_den", "bone_altar", 2], ["gardener", "bloomwood", "spore_house", 5]]:
 		field(q[0])

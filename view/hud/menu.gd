@@ -287,18 +287,16 @@ func _keys() -> void:
 ## The grid of commands as it lies in the corner, each cell with its key.
 func _grid(at: Vector2) -> void:
 	var c: float = hud.px(40)
-	for i in Keys.PLACES + 1:
+	for i in Keys.PLACES:
 		var id := "place%d" % (i + 1)
 		var r := Rect2(at + Vector2(i % 4, i / 4) * c, Vector2(c, c)).grow(-hud.px(2))
 		var on := waits == id
-		var last: bool = i == Keys.PLACES
-		Brush.frame(self, "a_dab", r, Color(1.5, 1.4, 1.6) if not last and hud.state("key_" + id, r) > 0 else Color.WHITE)
+		Brush.frame(self, "a_dab", r, Color(1.5, 1.4, 1.6) if hud.state("key_" + id, r) > 0 else Color.WHITE)
 		if on:
 			Brush.frame(self, "a_dab_white", r, Color(Brush.GOLD, 0.45))
-		var key := "Esc" if last else ("?" if on else Keys.says(Keys.of(id)))
-		Brush.text(self, r.get_center(), key, hud.font_px(17 if key.length() == 1 else 13), Brush.DIM if last else (Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD), 0, true)
-		if not last:
-			spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
+		var key := "?" if on else Keys.says(Keys.of(id))
+		Brush.text(self, r.get_center(), key, hud.font_px(17 if key.length() == 1 else 13), Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD, 0, true)
+		spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
 
 
 func _usual_controls() -> void:

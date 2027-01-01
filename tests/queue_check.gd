@@ -52,21 +52,28 @@ func _init() -> void:
 	# more to learn than there are cells
 	var school: RefCounted = world.spawn("counting_house", 0, a.pos + Vector2(0, 9))
 	var was: Array = school.d.ups
-	school.d.ups = world.Defs.UPGRADES.keys().slice(0, 12)
 	play.select.put([school.id])
 	var ids := func() -> Array: return play.card.squares().map(func(s: Dictionary) -> String: return s.get("id", ""))
 	var first: Array = ids.call()
-	ok(first.slice(0, 11) == school.d.ups.slice(0, 11) and first[11] == "", "eleven upgrades, and the last cell stays for Cancel")
+	ok(was.size() == 12 and first == was, "twelve upgrades in twelve cells")
 	var keys: Array = play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k)
-	world.players[0].ups[first[3]] = 1
+	var free: Array = was.filter(func(k: String) -> bool: return world.research_error(0, k) == "").slice(0, 4)
+	for k: String in free:
+		ok(world.command(0, {"c": "research", "b": school.id, "k": k}) == "", "%s is ordered" % k)
+	ok(hud.rows_of(school).map(func(r: Dictionary) -> bool: return r.get("live", false)) == [true, true, true, false], "three are studied side by side, the fourth waits")
 	var then: Array = ids.call()
-	ok(then[3] == school.d.ups[11] and then.slice(4, 11) == first.slice(4, 11), "one is known: the twelfth takes its cell, the others stay")
+	ok(then[11] == "cancel" and then[0] == was[11], "Cancel takes the last cell, and who stood there that of the first on its way")
+	ok(was.all(func(k: String) -> bool: return k in then or k in free), "nobody is missing")
+	while not school.queue.is_empty():
+		world.command(0, {"c": "cancel", "b": school.id, "i": -1})
+	world.players[0].ups[first[3]] = 1
+	then = ids.call()
+	ok(then[3] == was[11] and then.slice(4, 11) == first.slice(4, 11), "one is known: the twelfth takes its cell, the others stay")
 	ok(play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k) == keys, "and keep their letters")
 	world.players[0].ups.erase(first[3])
 	world.players[0].ups["h_attack"] = 1
 	ok(play.card.squares()[0].id == "h_attack" and play.card.squares()[0].badge == "II", "the next level is in the same cell")
 	world.players[0].ups.erase("h_attack")
-	school.d.ups = was
 	play.select.put([a.id, b.id])
 	# refused
 	world.players[0].ore = 20.0

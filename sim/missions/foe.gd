@@ -7,6 +7,8 @@ const TICK := Defs.TICK
 const WAVE := 0 # goes for the player's houses
 const GUARD := 1 # keeps a place
 const ESCORT := 2 # walks beside somebody
+const GATHER := 3 # goes to a place and keeps it; whoever comes by on rails it goes along with
+const PACE := 2.4 # no wave walks faster, so that one can be home before it
 const LEASH := 17.0
 
 var armies: Dictionary
@@ -105,6 +107,7 @@ func _lead(w: RefCounted, g: Dictionary) -> void:
 		WAVE: _march(w, g, us)
 		GUARD: _watch(w, g, us)
 		ESCORT: _beside(w, g, us)
+		GATHER: _gather(w, g, us)
 
 
 func _mid(us: Array) -> Vector2:
@@ -131,7 +134,7 @@ func _march(w: RefCounted, g: Dictionary, us: Array) -> void:
 
 
 func _bind(g: Dictionary, us: Array) -> void:
-	var slow: float = us.reduce(func(a: float, u: RefCounted) -> float: return minf(a, u.d.speed), 9.0)
+	var slow: float = us.reduce(func(a: float, u: RefCounted) -> float: return minf(a, u.d.speed), PACE)
 	g.loose = false
 	for u: RefCounted in us:
 		u.in_step = slow
@@ -168,6 +171,33 @@ func _watch(w: RefCounted, g: Dictionary, us: Array) -> void:
 		for u: RefCounted in us:
 			if u.orders.is_empty() and w.tick - u.hit_tick > 5 * TICK:
 				u.hp = minf(u.hp_max, u.hp + u.hp_max * 0.01)
+
+
+## To its place; there it is a guard, until a train comes by.
+func _gather(w: RefCounted, g: Dictionary, us: Array) -> void:
+	if not g.loose and us.any(func(u: RefCounted) -> bool: return u.tgt != 0 or w.tick - u.hit_tick < TICK):
+		_free(g, us)
+	var idle := us.filter(func(u: RefCounted) -> bool: return u.orders.is_empty() and u.tgt == 0)
+	if idle.size() * 2 < us.size():
+		return
+	if _mid(us).distance_to(g.at) > 6.0:
+		if idle.size() == us.size():
+			_bind(g, us)
+		w.command(2, {"c": "order", "units": idle.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": g.at}})
+		return
+	_free(g, us)
+	g.k = GUARD
+	for u: RefCounted in us:
+		g.posts[u.id] = u.pos
+
+
+## Those who wait beside a track go along with whoever rolls by.
+func join(w: RefCounted, lead: RefCounted) -> void:
+	for g: Dictionary in groups:
+		if g.get("waits", false) and g.k == GUARD and g.angry < 0 and lead.pos.distance_to(g.at) < 12.0:
+			g.k = ESCORT
+			g.with = lead.id
+			g.erase("waits")
 
 
 ## Beside somebody until he falls; then for the houses.

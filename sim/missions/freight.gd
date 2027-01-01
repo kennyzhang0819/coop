@@ -8,6 +8,7 @@ var next_wave := 0
 var stopped := 0
 var escaped := 0
 var _warned_of := -1
+var _gathered := 0
 
 
 func lives(w: RefCounted) -> int:
@@ -52,8 +53,23 @@ func _second(w: RefCounted) -> void:
 ## A raid is a share of a wave, for the quiet between two others.
 func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 	var q: Array = w.map.waves[from].from
-	foe.wave(w, foe.budget(w, minute) * share, minute, Vector2(q[0], q[1]))
-	say(w, "An attack is on its way" if share == 1.0 else "A small raid is on its way", "wave", Vector2(q[0], q[1]), true)
+	var at := Vector2(q[0], q[1])
+	var points: float = foe.budget(w, minute) * share
+	# easier games: most of it goes where the army fights, not to the houses; small raids all of it, and only the first comes whole
+	var home: float = float(d.home[w.difficulty]) if next_wave > 0 else 1.0
+	if home < 1.0:
+		if share < 1.0:
+			home = 0.0
+		var spot: Array = d.gather[_gathered % d.gather.size()]
+		_gathered += 1
+		var g: Dictionary = foe.muster(w, Foe.GATHER, foe.buy(w, points * (1.0 - home), minute), at)
+		g.at = Vector2(spot[0], spot[1])
+		g["waits"] = true
+		if home == 0.0:
+			say(w, "The Blight gathers at the %s track" % ("upper" if spot[1] < 100 else "lower"), "wave", g.at, true)
+	if home > 0.0:
+		foe.wave(w, points * home, minute, at)
+		say(w, "An attack on your base, about a minute away" if share == 1.0 else "A small raid on your base, about a minute away", "wave", at, true)
 
 
 static func _side(track: int) -> String:
@@ -66,9 +82,10 @@ func _gate(w: RefCounted, track: int) -> Vector2:
 
 
 func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
+	var more: float = t.get("more", {}).get(w.difficulty, 1.0) # the last ones, where the army is full by then
 	var at := _gate(w, t.track) + Vector2(8.5, 0) # in the tunnel, where nobody sees it
 	var end := Vector2(w.map.tracks[t.track][1][0] - 7.0, at.y)
-	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
+	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]) * more)
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
@@ -77,7 +94,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
-			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-11.5, 3))
+			foe.escort(w, t.guard * float(w.diff.budget) * more, minute, u, at + Vector2(-11.5, 3))
 	w.emit("goals", Vector2.ZERO)
 
 
@@ -108,6 +125,8 @@ func _step(w: RefCounted) -> void:
 
 func _watch(w: RefCounted, t: Dictionary) -> void:
 	var u: RefCounted = w.unit(t.id)
+	if u != null and not t.mail:
+		foe.join(w, u)
 	if u == null or u.hp <= 0.0 or not u.orders.is_empty():
 		return
 	rolling.erase(t)
