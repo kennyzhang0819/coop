@@ -83,17 +83,6 @@ def a_ring(): # one turn of a loaded brush, white
     return Image.fromarray((np.dstack([np.ones((s, s, 3)) * (0.9 + 0.1 * np.clip(n, -1, 1))[..., None].clip(0, 1), a]) * 255 + 0.5).astype('uint8'), 'RGBA')
 
 
-def a_map(): # where the map shows: the painting stops before the edge of the sheet
-    w, h = 528, 480
-    y, x = np.mgrid[0:h, 0:w]
-    d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)).astype(float)
-    side = np.minimum(x, w - 1 - x) < np.minimum(y, h - 1 - y)
-    hx, hy = noise((h, w), 1.0, 41, (34, 1.6)), noise((h, w), 1.0, 42, (1.6, 34))
-    n = noise((h, w), 16, 43)
-    a = smooth(0, 5, d - 9 - 4.2 * np.where(side, hx, hy) - 2.4 * n)
-    return Image.fromarray((np.dstack([np.ones((h, w, 3)), a]) * 255 + 0.5).astype('uint8'), 'RGBA')
-
-
 def a_page(): # nine parts, 40 px at each edge
     w, h = 320, 240
     y, x = np.mgrid[0:h, 0:w]
@@ -103,14 +92,6 @@ def a_page(): # nine parts, 40 px at each edge
     tone = np.clip(0.5 - (y / h - 0.5) * 0.6 + 0.10 * hx, 0, 1)[..., None]
     col = rgb('#171429') + (rgb('#332f58') - rgb('#171429')) * tone
     return Image.fromarray((np.dstack([col, a * 0.93]) * 255 + 0.5).clip(0, 255).astype('uint8'), 'RGBA')
-
-
-def a_glow(): # lies under the map, so that it comes off the land
-    w, h = 300, 272
-    m = np.zeros((h, w))
-    m[18:-18, 18:-18] = 1
-    a = nd.gaussian_filter(m, 7) * 0.72
-    return Image.fromarray((np.dstack([np.ones((h, w, 3)) * rgb('#171429'), a]) * 255 + 0.5).astype('uint8'), 'RGBA')
 
 
 ALL = [v for k, v in list(globals().items()) if k[:2] == 'a_' and callable(v)]
