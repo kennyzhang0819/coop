@@ -7,13 +7,19 @@ import numpy as np
 from brush import _hand as hand
 from paint import mix, noise, plain, rgb, step
 from plants_kit import V, _where, cushion, leaf, grown, Limb, limb, follow
-from shapes import TAU, ball, both, lathe, loft, norm, sheet, smooth, spline
+from shapes import TAU, around, ball, both, lathe, loft, norm, sheet, smooth, spline, strap
 
 WOOD, WOOD_DARK, WOOD_PALE = "#4b3833", "#241a22", "#83695a"      # a step greyer than it should look: saturation is raised twice
 DEAD, DEAD_DARK = "#b9ad97", "#6d5f58"                            # boughs without bark, thorns, claws
 HUSK, HUSK_DARK, HUSK_RIM = "#7d5740", "#4a3236", "#c9ab82"
 AMBER, AMBER_CORE = "#ff9320", "#fff0b4"
 PINE, PINE_DARK, PINE_TIP = "#27493f", "#17282f", "#5d7a4c"
+
+
+def where_on(c, info):
+    """How far along a leaf (0 to 1), how far from its middle (0 to 1), and how wide it is there. By its true length: teeth and waves
+    make a leaf longer than its path, and what lies beyond the end would be all midrib."""
+    return _where(c, dict(info, long=max(info["long"], float(np.percentile(c.q[:, 1], 99.8)))))
 
 
 def tile(c, h):
@@ -45,7 +51,7 @@ def wood(col=WOOD, dark=WOOD_DARK, pale=WOOD_PALE, moss=0.0, sap=None, foot=0.0)
 def husk(col=HUSK, dark=HUSK_DARK, rim=HUSK_RIM, line=0.024, sap=0.0, lit=1.0):
     """A plate of old wood shaped like a leaf: one half in the light, a few long strokes of grain, a broad pale rim. lit: which side is the light one."""
     def skin(c, info):
-        t, s, w = _where(c, info)
+        t, s, w = where_on(c, info)
         side = np.sign(c.q[:, 0]) * lit
         g = np.sin(c.q[:, 0] / 0.030 + 2.2 * np.sin(c.q[:, 1] * 5) + 5 * hand(c.P, 0.25, 4))
         a = mix(tile(c, dark), tile(c, col), 0.55 + 0.45 * step(-0.2, 0.2, side * s * 4))
@@ -71,7 +77,7 @@ def husk(col=HUSK, dark=HUSK_DARK, rim=HUSK_RIM, line=0.024, sap=0.0, lit=1.0):
 def blade(base=PINE, dark=PINE_DARK, tip=PINE_TIP, team=0.0, lit=1.0, veins=0.5, rim=0.35, root=0.62):
     """A leaf or petal: darker at its root, one half a tone lighter than the other, a clear midrib and a few broad veins."""
     def skin(c, info):
-        t, s, w = _where(c, info)
+        t, s, w = where_on(c, info)
         x = s * w
         side = step(-0.06, 0.06, c.q[:, 0] / np.maximum(w, 1e-3) * lit)
         h = hand(c.P, 0.28, 31)
@@ -90,7 +96,7 @@ def blade(base=PINE, dark=PINE_DARK, tip=PINE_TIP, team=0.0, lit=1.0, veins=0.5,
         a = mix(a, a * 1.28, line * 0.8)
         a = mix(a, tile(c, "#d9cdaa" if team else tip), mid * (0.55 if team else 0.7))
         team_ = team_ * (1 - 0.55 * mid)
-        edge = step(w - 0.016, w - 0.009, x)
+        edge = step(w - 0.016, w - 0.009, x) * step(0.025, 0.055, w)      # not over a whole tip
         a = mix(a, np.clip(a * 1.5 + 0.05, 0, 1), edge * rim)
         behind = c.q[:, 2] < -0.5
         a = np.where(behind[:, None], a * 0.62, a)

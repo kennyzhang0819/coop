@@ -99,6 +99,15 @@ func _more(z: Dictionary, at: Vector3, r: float, gone: float, left: float, lasts
 		"trap":
 			fx.crystals.put(Transform3D(Basis(Vector3.UP, fx.now * 1.2).scaled(Vector3.ONE * 0.8), at + Vector3(0, 0.55 + 0.1 * sin(fx.now * 2.0), 0)), Color(0, 2, 0, 0), Color(0.3, 0.7, 1.0))
 		"charge":
+			var flown := clampf(((fx.world.tick - z.from) / 20.0 - 0.15) / 0.34, 0.0, 1.0)
+			if flown < 1.0: # still on its way from his hand, in the clip until it leaves it
+				var by: RefCounted = fx.world.unit(z.src)
+				if flown <= 0.0 or by == null:
+					return
+				at = fx.Humans.bone(fx, by, "hand.R", fx.body_of(by)).lerp(at, flown) + Vector3(0, 6.0 * flown * (1.0 - flown), 0)
+				fx.solids.put(Transform3D(Basis(Vector3.RIGHT, flown * 9.0).scaled(Vector3.ONE * 0.42), at + Vector3(0, 0.2, 0)), Color.BLACK, Color(0.2, 0.17, 0.16))
+				fx.puff(Looks.SPARK, at + Vector3(0, 0.3, 0), fx.spread(0.6, 0.6), 0.05, 0.02, 0.25, Looks.tone("gold"), 4, 1, 0, 0.5)
+				return
 			fx.solids.put(Transform3D(Basis.from_scale(Vector3.ONE * 0.42), at + Vector3(0, 0.2, 0)), Color.BLACK, Color(0.2, 0.17, 0.16))
 			if fmod(left * (2.0 + gone * 8.0), 1.0) < 0.5:
 				fx.puff_now(Looks.GLOW, at + Vector3(0, 0.5, 0), 0.55, Looks.tone("red"))

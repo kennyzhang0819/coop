@@ -6,6 +6,8 @@ const Looks := preload("res://view/fx_looks.gd")
 const Units := preload("res://view/units3d.gd")
 const Unit := preload("res://sim/unit.gd") # typed, for this runs over everybody each frame
 
+const OWN := {"cloak": [0.60, 0.85], "seen": [0.55, 0.6]} # baked bodies: how solid, and how much of their own colours
+
 var fx: Node3D
 var mirages := {} # those there are, so that they die like one
 var ghosts := {} # name -> material
@@ -195,7 +197,7 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 	if o.get("look", "") != look:
 		o["look"] = look
 		for m: MeshInstance3D in o.get("meshes", []):
-			m.material_override = ghosts.get(look)
+			m.material_override = _ghost(look, u) if look != "" else null
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look in ["", "stasis"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# lifted off its feet, and set down again
 	var up: float = o.get("up", 0.0)
@@ -213,6 +215,24 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		o["size"] = size
 		node.scale = size
 	o.changed = look != "" or up > 0.0 or size != Vector3.ONE # so that it is set right again
+
+
+## What one sees through: of a baked body its own skin shines through a little, or a unit that is always cloaked would never show
+## its paint. One material a look, kind and owner.
+func _ghost(look: String, u: RefCounted) -> ShaderMaterial:
+	if not Units.Hd.has(u.d.art):
+		return ghosts[look]
+	var key := "%s|%s|%d" % [look, u.d.art, u.owner]
+	if not ghosts.has(key):
+		var m: ShaderMaterial = ghosts[look].duplicate()
+		m.set_shader_parameter("skin", Units.Hd._map(u.d.art + "_a"))
+		m.set_shader_parameter("skinned", 1.0)
+		m.set_shader_parameter("owner", Units.OWNERS[mini(u.owner, 3)])
+		if OWN.has(look):
+			m.set_shader_parameter("solid", OWN[look][0])
+			m.set_shader_parameter("own", OWN[look][1])
+		ghosts[key] = m
+	return ghosts[key]
 
 
 func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:

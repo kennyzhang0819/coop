@@ -61,32 +61,6 @@
    }
   }
  },
- "basic_b": {
-  "faction": "blight",
-  "height": 1.26,
-  "wide": 0.99,
-  "tris": 1214,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   }
-  }
- },
  "bat": {
   "faction": "beasts",
   "height": 1.06,
@@ -312,32 +286,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "buggy": {
-  "faction": "humans",
-  "height": 1.2,
-  "wide": 1.84,
-  "tris": 2726,
-  "stride": 1.759,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
     "loop": false
    }
   }
@@ -701,32 +649,6 @@
    }
   }
  },
- "flamer": {
-  "faction": "humans",
-  "height": 1.59,
-  "wide": 1.92,
-  "tris": 2196,
-  "stride": 1.462,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "flue": {
   "faction": "beasts",
   "height": 3.65,
@@ -761,32 +683,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "glaive_fern": {
-  "faction": "plants",
-  "height": 1.54,
-  "wide": 1.7,
-  "tris": 2888,
-  "stride": 1.23,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }
@@ -1196,32 +1092,6 @@
    }
   }
  },
- "nightthorn": {
-  "faction": "plants",
-  "height": 1.8,
-  "wide": 1.19,
-  "tris": 1698,
-  "stride": 1.34,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.95,
-    "loop": false,
-    "hit": 0.22
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "nurse": {
   "faction": "beasts",
   "height": 1.31,
@@ -1260,37 +1130,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "orc_warlord": {
-  "faction": "blight",
-  "height": 3.53,
-  "wide": 3.93,
-  "tris": 5202,
-  "stride": 1.9,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.1,
-    "loop": false,
-    "hit": 0.05
-   },
-   "cast": {
-    "seconds": 1.8,
-    "loop": false,
-    "hit": 1.3
-   },
-   "death": {
-    "seconds": 1.9,
     "loop": false
    }
   }
@@ -1400,33 +1239,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "raider": {
-  "faction": "humans",
-  "height": 1.38,
-  "wide": 1.3,
-  "tris": 2256,
-  "stride": 1.235,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.3,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.16
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }

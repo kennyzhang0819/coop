@@ -21,58 +21,6 @@ def wheel(at, r, w, bone, spokes=4, tyre="mech_dark", hub="gold", light=None, st
     return [p.move(x, y, z).on(bone) for p in out]
 
 
-def buggy():
-    m = Model("buggy", "humans")
-    r1, r2 = 0.25, 0.31
-    m.bone("hull", (0, 0, 0.34))
-    m.bone("rider", (-0.18, 0, 0.5), "hull")
-    m.bone("gun", (0.28, 0, 0.66), "hull")
-    m.bone("tip", (0.86, 0, 0.68), "gun")
-    m.bone("axleF", (0.47, 0, r1))
-    m.bone("axleB", (-0.44, 0, r2))
-    m.bone("flame", (-0.72, 0, 0.5), "hull")
-    m.add(both(*wheel((0.47, 0.4, r1), r1, 0.15, "axleF", studs=10), *wheel((-0.44, 0.43, r2), r2, 0.19, "axleB", studs=12)))
-    m.add(rod((0.47, -0.36, r1), (0.47, 0.36, r1), 0.045, None, "mech_dark", 6), bone="axleF")
-    m.add(rod((-0.44, -0.36, r2), (-0.44, 0.36, r2), 0.055, None, "mech_dark", 6), bone="axleB")
-    # A chariot: long low prow, high sides behind.
-    m.add(hull([(0.86, 0.06, 0.32), (0.84, 0.07, 0.4), (0.3, 0.2, 0.22), (0.3, 0.22, 0.52), (-0.62, 0.22, 0.24), (-0.66, 0.25, 0.56), (-0.1, 0.25, 0.54)], "mech", 0.025, both=True), bone="hull")
-    m.add(hull([(0.78, 0.045, 0.41), (0.32, 0.15, 0.525), (0.78, 0.035, 0.445), (0.3, 0.12, 0.565), (0.14, 0.15, 0.555), (0.14, 0.11, 0.59)], bevel=0.012, both=True).team(), bone="hull")
-    m.add(both(hull([(0.0, 0.2, 0.5), (-0.6, 0.2, 0.52), (0.0, 0.27, 0.5), (-0.6, 0.29, 0.52), (-0.08, 0.22, 0.66), (-0.72, 0.23, 0.8), (-0.08, 0.27, 0.65), (-0.72, 0.28, 0.79)], "mech_pale", 0.018),
-               tube([(0.0, 0.25, 0.665), (-0.4, 0.26, 0.74), (-0.74, 0.265, 0.82)], [0.025] * 3, 5, "gold"), block((0.12, 0.245, 0.43), (0.9, 0.03, 0.045), "gold", 0.008)), bone="hull")
-    m.add(both(lathe([(-0.12, 0.05), (0.06, 0.07), (0.06, 0.05), (0.02, 0)][::-1], 7, "mech_dark").scale(-1, 1, 1).move(-0.68, 0.11, 0.46)), bone="hull")
-    m.add(both(plume((-0.7, 0.11, 0.46), (-1, 0, 0.1), 0.28, 0.055)), bone="flame")
-    # Its driver: a brass bullet of a helmet and little else.
-    m.add(hull([(0.0, 0.12, 0.5), (-0.24, 0.13, 0.5), (0.02, 0.15, 0.74), (-0.24, 0.15, 0.76), (-0.05, 0.07, 0.82), (-0.18, 0.08, 0.82)], "leather", 0.025, both=True), bone="rider")
-    m.add(both(tube([(-0.08, 0.17, 0.74), (0.04, 0.23, 0.63), (0.2, 0.12, 0.64)], [0.065, 0.06, 0.045], 6, "leather")), bone="rider")
-    m.add(hull([(0.07, 0.06, 0.8), (0.1, 0.07, 0.94), (0.0, 0.14, 0.82), (0.0, 0.14, 0.98), (-0.2, 0.12, 0.8), (-0.21, 0.12, 0.98), (-0.02, 0.07, 1.13), (-0.17, 0.06, 1.12)], "brass", 0.02, both=True), bone="rider")
-    m.add(hull([(0.085, 0.06, 0.915), (0.115, 0.0, 0.915), (0.09, 0.06, 0.965), (0.118, 0.0, 0.965), (0.0, 0.147, 0.92), (0.0, 0.147, 0.955)], bevel=0, both=True).glow(HOT, FIRE, (0.11, 0, 0.94), 0.16), bone="rider")
-    m.add(hull([(0.08, 0.016, 1.0), (-0.05, 0.016, 1.12), (-0.24, 0.016, 1.0), (-0.05, 0.016, 1.2), (-0.28, 0.016, 1.1)], bevel=0.008, both=True).team(), bone="rider")
-    # The burner over the prow.
-    m.add(lathe([(-0.14, 0.05), (-0.12, 0.09), (0.18, 0.08), (0.18, 0.055), (0.42, 0.055), (0.46, 0.09), (0.58, 0.1), (0.58, 0.07), (0.48, 0)], 8, "mech_dark", turn=0.5).move(0.28, 0, 0.68), ring((0.52, 0, 0.68), 0.09, 0.06, 8), bone="gun")
-    m.add(lathe([(-0.05, 0.095), (0.05, 0.095)], 8).move(0.38, 0, 0.68).glow(FIRE), block((0.26, 0, 0.6), (0.12, 0.1, 0.12), "mech", 0.015), bone="gun")
-    m.info["stride"] = round(2 * math.pi * 0.28, 3)
-
-    def jet(t, k):
-        return {"flame": dict(s=(k * (1 + 0.15 * wave(t, 5)), 1, 1))}
-
-    def walk(t):
-        return {"axleF": (0, 360 * t, 0), "axleB": (0, 360 * t, 0), "hull": dict(p=(0, 0, 0.014 * wave(t, 2)), r=(1.2 * wave(t), -1.5 + 1.2 * wave(t, 2, 0.2), 0)), "rider": (0, 9 + 2 * wave(t, 2), 0), **jet(t, 1.4)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.06, 1), (0.3, 0.8), (0.5, 0))
-        return {"gun": dict(r=(0, -2 * k, 0), p=(-0.05 * k, 0, 0)), "hull": dict(r=(0, -2.5 * k, 0), p=(-0.03 * k, 0, 0)), "rider": (0, -6 * k, 0), **jet(t, 0.5)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.55, 1), (0.7, 0.94), (1, 1))
-        u = curve(t, (0, 0), (0.25, 0.3), (0.55, 0))
-        return {"root": dict(r=(96 * k, 0, 24 * k), p=(0.15 * k, -0.2 * k, 0.32 * k + u)), "axleF": dict(p=(0.5 * k, 0, 0), r=(0, 200 * t, 0)), "rider": dict(p=(0.1 * k, 0, 0.35 * k), r=(20 * k, 50 * k, 0)), "flame": dict(s=0.01)}
-    m.clip("idle", 1.6, lambda t: {"hull": dict(p=(0, 0, 0.005 * wave(t, 4))), "rider": (0, 0, 7 * wave(t, 1)), "gun": (0, 0, 3 * wave(t, 1, 0.1)), **jet(t, 0.5)}, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 1.0, attack, hit=0.0)
-    m.clip("death", 1.0, death)
-    m.build()
-
-
 def rover():
     m = Model("rover", "humans")
     r = 0.24
