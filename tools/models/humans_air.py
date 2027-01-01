@@ -171,69 +171,6 @@ def hacker():
     m.build()
 
 
-def chopper():
-    m = Model("chopper", "humans", ground=False)
-    H = 0.42
-    m.bone("body", (0, 0, H))
-    m.bone("sail", (-0.05, 0, H + 0.52), "body")
-    m.bone("flag", (-0.62, 0, H + 0.52), "sail")
-    m.bone("pilot", (0.02, 0, H + 0.08), "body")
-    m.bone("rotor.L", (0.02, 0.72, H + 0.12), "body")
-    m.bone("tip", (0.4, 0, H - 0.2), "body")
-    # A raft of a hull with a carved bow.
-    m.add(tube([(-0.62, 0, H + 0.1), (-0.5, 0, H + 0.02), (0.0, 0, H - 0.02), (0.5, 0, H + 0.0), (0.74, 0, H + 0.14), (0.8, 0, H + 0.3)], [(0.05, 0.05), (0.18, 0.09), (0.24, 0.1), (0.17, 0.09), (0.06, 0.07), (0.02, 0.02)], 8, "wood", smooth=35), bone="body")
-    m.add(hull([(0.42, 0.16, H + 0.05), (-0.44, 0.18, H + 0.05), (0.38, 0.2, H + 0.13), (-0.42, 0.22, H + 0.13), (0.4, 0.13, H + 0.13), (-0.42, 0.15, H + 0.13)], "leather", 0.014, both=True).set(lift=-0.1), bone="body")
-    for x in (-0.3, 0.3):
-        m.add(block((x, 0, H + 0.0), (0.07, 0.5, 0.22), "brass", 0.014), bone="body")
-    # Rotors on outriggers, in brass hoops with a blue glint.
-    m.add(both(rod((0.02, 0.18, H + 0.04), (0.02, 0.44, H + 0.1), 0.05, 0.04, "wood", 6), hoop((0.02, 0.72, H + 0.12), 0.35, 0.09, "wood"), hoop((0.02, 0.72, H + 0.175), 0.34, 0.03, "gold"), rod((0.02, 0.42, H + 0.1), (0.02, 1.02, H + 0.1), 0.022, None, "mech_dark", 5)), bone="body")
-    for i in range(3):
-        b = hull([(0.03, 0.02, -0.012), (0.03, -0.03, 0.012), (0.27, 0.05, -0.016), (0.27, -0.05, 0.02), (0.03, 0.02, 0.0), (0.27, 0.05, 0.0)], "mech_pale", 0).set(lift=0.1)
-        m.add(both(b.rot("z", 120 * i).move(0.02, 0.72, H + 0.15).on("rotor.L")))
-    m.add(both(lathe([(0.0, 0.06), (0.05, 0.05), (0.08, 0)], 7, axis="z").move(0.02, 0.72, H + 0.14).glow(WHITE, BLUE, (0.02, 0.72, H + 0.2), 0.08).on("rotor.L")))
-    # Pilot, bent over the stick.
-    m.add(hull([(0.1, 0.09, H + 0.12), (-0.12, 0.1, H + 0.12), (0.12, 0.11, H + 0.3), (-0.08, 0.12, H + 0.32), (0.02, 0.06, H + 0.37)], "cloth", 0.02, both=True), both(tube([(0.04, 0.12, H + 0.31), (0.16, 0.14, H + 0.2), (0.27, 0.05, H + 0.2)], [0.045, 0.04, 0.03], 5, "leather")), bone="pilot")
-    m.add(hull([(0.17, 0.05, H + 0.4), (0.15, 0.06, H + 0.52), (-0.02, 0.09, H + 0.38), (-0.04, 0.09, H + 0.52), (0.1, 0.05, H + 0.6), (0.0, 0.05, H + 0.6)], "skin", 0.016, both=True), hull([(0.16, 0.07, H + 0.51), (-0.07, 0.1, H + 0.42), (-0.06, 0.1, H + 0.56), (0.06, 0.05, H + 0.64), (0.18, 0.03, H + 0.55)], "leather", 0.014, both=True), bone="pilot")
-    # The sail: a kite of canvas over the back half, a stripe and a torn tail in the team's colour.
-    for x, y in ((0.2, 0.2), (-0.42, 0.2)):
-        m.add(both(rod((x, y * 0.9, H + 0.1), (x - 0.08, y * 0.5, H + 0.74), 0.026, 0.02, "wood", 5)), bone="body")
-    def canvas(o, low=0.0, thick=0.03):
-        """Cloth hung over a ridge along x."""
-        p = slab(o, thick, "canvas", 0, plane="xy")
-        p.v = p.v.copy()
-        return p.warp(lambda x, y, z: (x, y, H + 0.84 + z + low - 0.55 * abs(y) + 0.12 * x))
-    for q in (1, -1):
-        m.add(canvas([(0.42, 0), (0.2, 0.36 * q), (-0.26, 0.5 * q), (-0.74, 0.44 * q), (-0.6, 0.2 * q), (-0.72, 0)]).set(lift=0.05), bone="sail")
-        m.add(canvas([(0.02, 0), (-0.08, 0.455 * q), (-0.27, 0.51 * q), (-0.2, 0)], 0.022).team(), bone="sail")
-        m.add(canvas([(-0.62, 0), (-0.55, 0.2 * q), (-0.72, 0.42 * q), (-0.98, 0.34 * q), (-0.8, 0.2 * q), (-0.94, 0.02 * q)], 0.015).team(), bone="flag")
-    m.add(rod((0.48, 0, H + 0.9), (-0.74, 0, H + 0.76), 0.028, None, "wood", 5), bone="sail")
-    # Rockets, a bundle under the keel.
-    for i in range(6):
-        y, z = -0.13 + 0.13 * (i % 3), H - 0.16 - 0.12 * (i // 3)
-        m.add(rod((-0.28, y, z), (0.2, y, z), 0.05, None, "parchment", 6).set(lift=-0.05), lathe([(0.2, 0.052), (0.36, 0)], 6, "red").move(0, y, z), bone="body")
-    m.add(block((-0.15, 0, H - 0.22), (0.05, 0.42, 0.27), "leather", 0.01), block((0.08, 0, H - 0.22), (0.05, 0.42, 0.27), "leather", 0.01), bone="body")
-    m.info["air"] = True
-
-    def spin(t, n):
-        return {"rotor.L": (0, 0, 360 * n * t), "rotor.R": (0, 0, -360 * n * t)}
-
-    def idle(t):
-        return {**spin(t, 4), "body": dict(p=(0, 0, 0.03 * wave(t)), r=(2 * wave(t, 1, 0.3), 0, 0)), "sail": (0, 2 * wave(t, 2), 0), "flag": (4 * wave(t, 2, 0.1), 8 * wave(t, 2, -0.2), 0), "pilot": (0, 0, 7 * wave(t, 1, 0.1))}
-
-    def walk(t):
-        return {**spin(t, 3), "body": dict(p=(0, 0, 0.02 * wave(t)), r=(2 * wave(t, 1, 0.3), 9, 0)), "sail": (0, 4 + 2 * wave(t, 2), 0), "flag": (4 * wave(t, 2, 0.1), 14 * wave(t, 2, -0.2), 0), "pilot": (0, 8, 0)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.07, 1), (0.45, 0)) + 0.8 * curve(t, (0.2, 0), (0.27, 1), (0.6, 0))
-        return {**spin(t, 2), "body": dict(r=(0, -6 * k, 0), p=(-0.07 * k, 0, 0.01 * k)), "sail": (0, -4 * k, 0), "flag": (0, 10 * wave(t), 0), "pilot": (0, -6 * k, 0)}
-    fall = tumble(m, "death", 240, ("rotor.L", "rotor.R"))
-    m.clip("idle", 2.0, idle, True)
-    m.clip("walk", 1.5, walk, True)
-    m.clip("attack", 0.88, attack, hit=0.0, hit2=0.18)
-    m.clip("death", 1.0, lambda t: {**fall(t), "sail": dict(r=(0, -60 * t, 0), p=(-0.3 * t, 0, 0.3 * t))})
-    m.build()
-
-
 def cruiser():
     m = Model("cruiser", "humans", ground=False)
     H = 0.85
