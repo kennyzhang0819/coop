@@ -33,7 +33,27 @@ func speed_of(u: Unit) -> float:
 			if p.up("charge"): s *= 1.3
 	if u.team == 1 and mutator == "fast" and not u.d.has("rail"):
 		s *= 1.8
+	if u.in_step > 0.0:
+		s = minf(s, u.in_step)
 	return s * u.m_speed
+
+
+## Along a track, whatever is in the way; a car keeps behind its engine. True at the end of it.
+func _roll(u: Unit, o: Dictionary) -> bool:
+	var way: Vector2 = (o.p - u.pos).normalized()
+	var to: Vector2 = u.pos.move_toward(o.p, float(o.v) * DT)
+	if o.has("lead"):
+		var lead := unit(o.lead)
+		if lead == null:
+			u.moving = false
+			return false
+		to = u.pos.move_toward(lead.pos - way * float(o.gap), float(o.v) * DT * 1.5)
+	u.vel = to - u.pos
+	u.moving = u.vel != Vector2.ZERO
+	u.pos = to
+	if u.moving:
+		u.face = way.angle()
+	return not o.has("lead") and to.distance_to(o.p) < 0.01
 
 
 ## Whether a multiple of `n` ticks has gone by since a unit last thought.

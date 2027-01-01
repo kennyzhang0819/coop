@@ -89,9 +89,16 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 [Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; one's own green, the ally's gold, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.
 
-## Title and end
+## Around a game
 
-Pages of `view/hud/menu.gd`. The title (`greet`) shows only when the game is started without words after `--`, so that tools and checks go straight in. No choice of commander or mission there yet: that belongs to stage 3 of docs/plan.md.
+[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/mission_shot.gd`.
+
+- **Title** (`greet` in `view/hud/menu.gd`): only when the game is started without words after `--`, so that tools and checks go straight in. Play leads to the
+- **start page** (`view/hud/start.gd`): mission or sandbox, commander, difficulty or land. What was chosen last is kept in the settings. It fills `board.setup` and opens the game.
+- **In a mission** (`view/mission.gd`): its goals ([upper left](images/hud/goals.jpg)); what it says, large in the middle (`over.announce`) or as news, by the table `SAYS`; a mark on the minimap and at the edge of the screen; the trains on the minimap wherever they are, in a ring of their life, and a beating ring where the next comes in (`marks`).
+- **Last page**: how it went, each goal with its number, Again, Back to the start page, Look Around. Leave in the pause menu goes to the start page too.
+
+`tests/pages_check.gd` plays through all of it.
 
 ## Queues
 

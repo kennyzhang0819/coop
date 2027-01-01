@@ -18,6 +18,9 @@ const ORDER := {
 const MORE := {"marshal": ["drill_yard", "motor_pool"], "shepherd": ["great_den"], "gardener": ["ring_dock", "loom"]}
 const DEAR := 300 # ore and oil together: from here on a unit counts as dear
 var w: World
+var built := PackedStringArray()
+var next := 0 # of the list of houses
+var more := 0 # houses beyond it
 var kept := [0.0, 0.0] # what is saved for something better
 var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor"}
 
@@ -25,10 +28,14 @@ var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "ma
 func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	_run()
+	quit()
+
+
+func _run() -> void:
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_play(me)
-	quit()
 
 
 func _ours(f: Callable) -> Array:
@@ -39,36 +46,45 @@ func _army() -> Array:
 	return _ours(func(u: RefCounted) -> bool: return not u.structure and not u.ghost and not u.worker)
 
 
+func _reset() -> void:
+	built.clear()
+	next = 0
+	more = 0
+
+
+## What he does in one second of the game.
+func _second(me: String, s: int) -> void:
+	if s % int(o.looks) == 0:
+		kept = [0.0, 0.0]
+		var late: bool = next >= ORDER[me].size()
+		var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 8 else "")
+		if want != "" and w.lacks(0, w.Defs.UNITS[want]) == "":
+			if _can(w.Defs.UNITS[want].cost) and _build(want):
+				built.append("%s %d:%02d" % [w.name_of(want), s / 60, s % 60])
+				next += 0 if late else 1
+				more += 1 if late else 0
+			elif not late and s > 40:
+				_keep(w.Defs.UNITS[want].cost)
+		if s > 60:
+			_learn(["hive1", "hive2"], true)
+		_grow_up()
+		_train(true)
+		if s > 120:
+			_learn([], false)
+		_train(false)
+	if s % 3 == 0 and o.farm == "1":
+		_farm()
+
+
 func _play(me: String) -> void:
 	w = World.new()
 	w.begin({"mission": o.map, "commanders": [me, "marshal"], "seed": int(o.seed)})
-	var built := PackedStringArray()
-	var next := 0
-	var more := 0
+	_reset()
 	var full := 0
 	var first := {}
 	print("== ", me)
 	for s in int(o.minutes) * 60:
-		if s % int(o.looks) == 0:
-			kept = [0.0, 0.0]
-			var late: bool = next >= ORDER[me].size()
-			var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 8 else "")
-			if want != "" and w.lacks(0, w.Defs.UNITS[want]) == "":
-				if _can(w.Defs.UNITS[want].cost) and _build(want):
-					built.append("%s %d:%02d" % [w.name_of(want), s / 60, s % 60])
-					next += 0 if late else 1
-					more += 1 if late else 0
-				elif not late and s > 40:
-					_keep(w.Defs.UNITS[want].cost)
-			if s > 60:
-				_learn(["hive1", "hive2"], true)
-			_grow_up()
-			_train(true)
-			if s > 120:
-				_learn([], false)
-			_train(false)
-		if s % 3 == 0 and o.farm == "1":
-			_farm()
+		_second(me, s)
 		for i in 20:
 			w.step()
 			for e: Dictionary in w.events:

@@ -5,7 +5,6 @@ extends CanvasLayer
 const Brush := preload("res://view/hud/brush.gd")
 const BY: Array[Color] = [Brush.GOOD, Color("ffc83d")] # who says it: green for oneself, since crimson would read as danger
 const SAYS := {"look": "Look here", "danger": "Danger", "coming": "On my way"}
-const LASTS := 4.0
 const OPENS := 160 # ms after which a held button shows the wheel
 
 var play: Node
@@ -87,7 +86,7 @@ func _draw_land() -> void:
 		if q.k == "":
 			continue
 		var t: float = (now - q.t) / 1000.0
-		var a := clampf(minf(t * 6.0, (LASTS - t) * 2.0), 0.0, 1.0)
+		var a := clampf(minf(t * 6.0, (q.lasts - t) * 2.0), 0.0, 1.0)
 		var land := Vector3(q.p.x, play.board.ground.height_at(q.p), q.p.y)
 		var cam: Camera3D = play.board.cam
 		var at := cam.unproject_position(land)
@@ -111,10 +110,15 @@ func _draw_land() -> void:
 			_dab(e, b, q, a)
 
 
+## What a player says has a picture of its own; the mission's marks are called as theirs.
+static func pic_of(k: String) -> String:
+	return "ping_" + k if SAYS.has(k) else k
+
+
 func _dab(mid: Vector2, b: float, q: Dictionary, a: float) -> void:
 	var r := Rect2(mid - Vector2(b, b) / 2.0, Vector2(b, b))
 	Brush.frame(_land, "a_dab", r.grow(play.hud.px(3)), Color(1, 1, 1, a))
-	Brush.picture(_land, Brush.icon("ping_" + q.k), r.grow(-play.hud.px(3)), Color(1, 1, 1, a))
+	Brush.picture(_land, Brush.icon(pic_of(q.k)), r.grow(-play.hud.px(3)), Color(1, 1, 1, a))
 	Brush.frame(_land, "a_ring", r.grow(play.hud.px(4)), Color(q.col, a))
 
 

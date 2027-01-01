@@ -2,11 +2,13 @@ extends Control
 ## What floats over the land: the selection box, what is wrong, alarms and news, and the tooltip of what the pointer is on.
 
 const Brush := preload("res://view/hud/brush.gd")
+const LOUD := 5.0
 
 var hud: CanvasLayer
 var spots: Array = []
 var said := "" # the error showing
 var news: Array = [] # {s, pic, col, at, t}
+var loud := {} # what is announced: {s, more, pic, col, t}
 
 var _said_t := 0.0
 
@@ -20,6 +22,7 @@ func lay_out() -> void:
 
 
 func clear() -> void:
+	loud = {}
 	news.clear()
 	said = ""
 	spots.clear()
@@ -37,7 +40,30 @@ func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
 		news.pop_front()
 
 
+## Large, in the middle under the powers, for what nobody may miss. One at a time.
+func announce(s: String, more: String, pic: String, col := Brush.CREAM) -> void:
+	loud = {"s": s, "more": more, "pic": pic, "col": col, "t": LOUD}
+
+
+func _call() -> void:
+	var t: float = LOUD - loud.t
+	var a := clampf(minf(t * 5.0, loud.t * 1.6), 0.0, 1.0)
+	var f: int = hud.font_px(30)
+	var b: float = hud.px(46)
+	var wide: float = b + hud.px(10) + Brush.wide(loud.s, f, true)
+	var y: float = hud.view.y * 0.20 - (hud.px(10) * pow(1.0 - clampf(t * 4.0, 0.0, 1.0), 2.0) if hud.Settings.motion else 0.0)
+	var x: float = (hud.view.x - wide) / 2.0
+	Brush.picture(self, loud.pic, Rect2(x, y - b / 2.0, b, b), Color(1, 1, 1, a))
+	Brush.text(self, Vector2(x + b + hud.px(10), y), loud.s, f, Color(loud.col, a), -1, true, true)
+	if loud.more != "":
+		Brush.text(self, Vector2(hud.view.x / 2.0, y + hud.px(32)), loud.more, hud.font_px(18), Color(Brush.CREAM, a), 0, true, true)
+
+
 func age(delta: float) -> void:
+	if not loud.is_empty():
+		loud.t -= delta
+		if loud.t <= 0.0:
+			loud = {}
 	_said_t -= delta
 	if _said_t <= 0.0:
 		said = ""
@@ -58,6 +84,8 @@ func _draw() -> void:
 	if play.paused and not hud.menu.visible:
 		Brush.text(self, Vector2(hud.view.x / 2, hud.view.y * 0.3), "Paused", hud.font_px(30), Brush.GOLD, 0, true, true)
 	_papers()
+	if not loud.is_empty() and not hud.menu.visible:
+		_call()
 	if not play.orders.boxing and not hud.menu.visible:
 		var s: Dictionary = hud.spot_at(play.orders.mouse)
 		if s.get("tip") != null:
@@ -90,7 +118,7 @@ func _papers() -> void:
 		var bad: bool = n.col == Brush.BAD or n.col == Brush.WARN
 		var pic: String = Brush.icon("bell") if bad else n.pic
 		Brush.picture(self, pic, Rect2(r.position + Vector2(hud.px(3), 0), Vector2(h, h)).grow(hud.px(1)), Color(1, 1, 1, a))
-		Brush.text(self, Vector2(r.position.x + h + hud.px(8), r.get_center().y), n.s, f, Color(ink, a), -1, true)
+		Brush.text(self, Vector2(r.position.x + h + hud.px(8), r.get_center().y), n.s, f, Color(ink, a), -1, true, true)
 		spots.append({"r": r, "id": "news" + n.s, "act": func() -> void: hud.play.look(n.at)})
 		y += h + gap
 

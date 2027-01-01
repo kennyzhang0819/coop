@@ -601,7 +601,7 @@ func kill(t: Unit, u: Unit) -> void:
 		players[t.owner].hero = 0
 		players[t.owner].hero_back = tick + 45 * TICK
 	if mission != null:
-		mission.fell(t, tag)
+		mission.fell(self, t, tag)
 
 
 ## Leaves without dying: nobody lost it, nobody killed it.

@@ -1,0 +1,61 @@
+extends RefCounted
+## What the player is told of a mission (sim/missions/): its goals at the upper left, what it says in large letters or as news, with a mark
+## on the minimap and at the edge of the screen, and the numbers of the last page. In the sandbox there is nothing.
+
+const Brush := preload("res://view/hud/brush.gd")
+const Defs := preload("res://sim/defs.gd")
+## What it says: picture, and whether in large letters. What is not in here is news.
+const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
+	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
+
+var play: Node
+
+
+func _init(p: Node) -> void:
+	play = p
+
+
+func show_goals() -> void:
+	if play.world.mission != null:
+		var g: Array = play.world.mission.goals(play.world)
+		play.hud.goals.put(g[0], g[1])
+
+
+func heard(e: Dictionary) -> void:
+	var says: Array = SAYS.get(e.k, ["bell", false])
+	var col := Brush.WARN if e.bad else Brush.GOOD
+	if e.k in ["start", "mail"] and not e.bad:
+		col = Brush.GOLD
+	if e.k in ["escaped", "hall"]:
+		col = Brush.BAD
+	if says[1]: # the first half of the sentence large, the rest under it
+		var cut: int = e.text.length()
+		for mark: String in [". ", ", ", ": "]:
+			var i: int = e.text.find(mark)
+			if i > 0:
+				cut = mini(cut, i)
+		var more: String = e.text.substr(cut).lstrip(".,: ")
+		play.hud.over.announce(e.text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col)
+	else:
+		play.hud.tell(e.text, Brush.icon(says[0]), col, e.pos)
+	if e.pos != Vector2.ZERO:
+		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, says[0] if says[0] in ["train", "copper"] else "", 10.0 if e.k == "train" else 5.0)
+		play.note(e.pos)
+
+
+## The lines of the last page: [[words, number]], [] in the sandbox.
+func score() -> Array:
+	var m: RefCounted = play.world.mission if play.world != null else null
+	if m == null or m.score.is_empty():
+		return []
+	var out: Array = []
+	for g: Dictionary in m.goals(play.world)[0]:
+		if g.get("progress", "") != "":
+			out.append([g.text, g.progress])
+	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]]
+
+
+## What was played and how hard, for under the title of that page.
+func named() -> String:
+	var m: RefCounted = play.world.mission if play.world != null else null
+	return "%s, %s" % [m.d.name, Defs.DIFF[play.world.difficulty].name] if m != null else ""
