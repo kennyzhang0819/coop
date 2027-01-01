@@ -12,7 +12,7 @@
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
-| Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, or a unit that new ones join |
+| Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, ore or a pump, or a unit that new ones join |
 | Alt+click | a ping: look here. Held, a wheel opens: pulled left danger, right on my way; the right button puts it away. On the minimap too |
 | The ally in his colour, top right | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |

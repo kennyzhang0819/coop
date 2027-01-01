@@ -23,7 +23,7 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 
 Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells. Little of it (the owner: "do less"): a cell with nothing in it is not there, and the land behind it is the land's.
 
-- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; what is known leaves its cell empty. Last cell: back, cancel, the last one out of the queue.
+- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and where a house teaches more than eleven the rest come in there. Last cell: back, cancel, the last one out of the queue.
 - **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then its own things (scan; the nurse, larvae and the next hive; the Canopy Ark). Beasts and plants have more houses than cells: the late ones lie behind More.
 - **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot. The Shepherd's Fly Speed lies behind More.
 - In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
@@ -61,7 +61,7 @@ The one place for how the game behaves; the pause menu only has Resume, Settings
 
 - **Selected**: a thin ring on the ground under the bodies, a little over half clear, softer on its far side. Where rings meet only the outline of them all is drawn: `select_in.gdshader` marks the inside in the stencil buffer, `select.gdshader` draws where it has not. The kind that is commanded is a little clearer.
 - **Under the pointer**: the same ring, fainter. **Just pointed at**: bright, and gone in 0.4 s, as the answer to an order is.
-- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
+- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack. On ore and a pump it ends at a thin ring round them.
 
 [Before and now](images/hud/rings.jpg)
 

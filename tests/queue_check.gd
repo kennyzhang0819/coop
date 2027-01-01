@@ -49,6 +49,25 @@ func _init() -> void:
 	ok(hud.work_of(b).idle, "the other is idle")
 	ok(_spots("u%d" % b.id).size() == 1 and _spots("u%d" % b.id)[0].tip.call().text == "Idle", "and says so")
 	ok(hud.work_of(world.unit(play.select.army()[0])).is_empty() and hud.work_of(play.select.halls()[0]).get("idle", false) == false, "units and a hall that makes none are not idle")
+	# more to learn than there are cells
+	var school: RefCounted = world.spawn("counting_house", 0, a.pos + Vector2(0, 9))
+	var was: Array = school.d.ups
+	school.d.ups = world.Defs.UPGRADES.keys().slice(0, 12)
+	play.select.put([school.id])
+	var ids := func() -> Array: return play.card.squares().map(func(s: Dictionary) -> String: return s.get("id", ""))
+	var first: Array = ids.call()
+	ok(first.slice(0, 11) == school.d.ups.slice(0, 11) and first[11] == "", "eleven upgrades, and the last cell stays for Cancel")
+	var keys: Array = play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k)
+	world.players[0].ups[first[3]] = 1
+	var then: Array = ids.call()
+	ok(then[3] == school.d.ups[11] and then.slice(4, 11) == first.slice(4, 11), "one is known: the twelfth takes its cell, the others stay")
+	ok(play.card.squares().slice(4, 11).map(func(s: Dictionary) -> String: return s.k) == keys, "and keep their letters")
+	world.players[0].ups.erase(first[3])
+	world.players[0].ups["h_attack"] = 1
+	ok(play.card.squares()[0].id == "h_attack" and play.card.squares()[0].badge == "II", "the next level is in the same cell")
+	world.players[0].ups.erase("h_attack")
+	school.d.ups = was
+	play.select.put([a.id, b.id])
 	# refused
 	world.players[0].ore = 20.0
 	play.tell({"c": "train", "b": [b.id], "k": "archer"})

@@ -7,7 +7,6 @@ const Keys := preload("res://view/keys.gd")
 const Houses := preload("res://view/houses.gd")
 const CELLS := 12
 const BACK := 11
-const GONE := {"id": "gone", "k": "Escape"}
 # what a hall builds from its first page, in this order; the rest lies behind More
 const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower", "gun_locker", "motor_pool", "smelter", "drill_yard", "vault",
 	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
@@ -36,11 +35,20 @@ func squares() -> Array:
 		_house(out, us, d)
 	else:
 		_men(out, us, d)
-	for i in CELLS:
-		if out[i] == GONE:
-			out[i] = {}
 	Keys.deal(out)
+	for i in CELLS:
+		if gone(out[i]):
+			out[i] = {}
 	return out
+
+
+## What is known leaves its cell empty and its letter to nobody, so that the others stay as they are.
+static func gone(s: Dictionary) -> bool:
+	return s.get("id", "") == "gone"
+
+
+static func _gone(k: String) -> Dictionary:
+	return {"id": "gone", "k": k}
 
 
 ## The square of a key, or {}.
@@ -116,7 +124,7 @@ func _houses(race: String) -> Array:
 		var d: Dictionary = all[k]
 		if d.race == race and d.has("structure") and d.cost[0] > 0 and not k in out:
 			out.append(k)
-	return out
+	return out.filter(func(k: String) -> bool: return not all[k].has("nobuild"))
 
 
 func _to_build(k: String) -> Dictionary:
@@ -190,7 +198,6 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 func _hall(out: Array, done: Array, d: Dictionary) -> void:
 	var w: RefCounted = play.world
 	var houses := _houses(d.race)
-	var rest := houses.filter(func(k: String) -> bool: return not k in FIRST)
 	var own: Array = []
 	if d.has("larva"):
 		own.append(_to_train("nurse", done))
@@ -199,28 +206,28 @@ func _hall(out: Array, done: Array, d: Dictionary) -> void:
 			n += u.larvae
 		own.append(_plain("larvae", "lays", "S", "Larvae", "Each grows into a unit.", func() -> void: page = "larvae"))
 		own[-1].badge = str(n)
-		var up := _to_learn("hive2" if w.players[0].up("hive1") > 0 else "hive1", done)
-		own.append(up if not up.is_empty() else GONE)
+		if "hive1" in d.ups:
+			own.append(_to_learn("hive2" if w.players[0].up("hive1") > 0 else "hive1", done))
 	else:
 		for k: String in d.makes:
 			own.append(_to_train(k, done))
 	for a: String in d.abilities:
 		own.append(_ability(a, done))
 	for s: Dictionary in own:
-		if s != GONE:
-			s.first = true # its letter goes before that of a house
+		s.first = true # its letter goes before that of a house
+	var all_fit: bool = houses.size() + own.size() <= BACK and d.ups.all(func(k: String) -> bool: return k in ["hive1", "hive2"])
+	var rest := houses.filter(func(k: String) -> bool: return not all_fit and not k in FIRST)
 	if page == "more":
 		for i in rest.size():
 			out[i] = _to_build(rest[i])
 		for k: String in d.ups:
 			if not k in ["hive1", "hive2"]:
-				var s := _to_learn(k, done)
-				_put(out, rest.size(), s if not s.is_empty() else GONE)
+				_put(out, rest.size(), _to_learn(k, done))
 		out[BACK] = _back()
 		return
 	var i := 0
 	for k: String in houses:
-		if k in FIRST:
+		if not k in rest:
 			out[i] = _to_build(k)
 			i += 1
 	for s: Dictionary in own:
@@ -235,14 +242,34 @@ func _work(out: Array, done: Array, d: Dictionary) -> void:
 	for i in d.makes.size():
 		out[i] = _to_train(d.makes[i], done)
 	var next: int = ceili(d.makes.size() / 4.0) * 4
-	for k: String in d.ups:
-		var s := _to_learn(k, done)
-		_put(out, next, s if not s.is_empty() else GONE) # what is known leaves its cell empty, and the others stay where they are
+	_school(out, next, d.ups.map(func(k: String) -> Dictionary: return _to_learn(k, done)))
 	for a: String in d.abilities:
 		if not a in NO_CELL:
 			_put(out, 4, _ability(a, done))
 	if d.armed:
 		out[0] = _aim("amove", "attack", "A", "Attack", "An enemy in range.")
+
+
+## Each upgrade has a cell of its own. Those that find none come later: where something is known already, or in place of the last that cannot be had yet.
+func _school(out: Array, from: int, all: Array) -> void:
+	var late: Array = []
+	for s: Dictionary in all:
+		if range(from, BACK).any(func(i: int) -> bool: return out[i].is_empty()):
+			_put(out, from, s)
+		else:
+			late.append(s)
+	for s: Dictionary in late:
+		if gone(s):
+			continue
+		var at := -1
+		for i in range(from, BACK):
+			if gone(out[i]):
+				at = i
+				break
+			if s.err == "" and out[i].get("err", "") != "":
+				at = i
+		if at >= 0:
+			out[at] = s
 
 
 func _to_train(k: String, us: Array) -> Dictionary:
@@ -278,7 +305,7 @@ func _to_learn(k: String, _us: Array) -> Dictionary:
 	var n: int = w.players[0].up(k)
 	var most := int(d.get("levels", 1))
 	if n >= most or w.players[0].busy_ups.has(k):
-		return {}
+		return _gone(d.k)
 	var cost: Array = w.up_cost(0, k)
 	return {"id": k, "pic": Brush.icon(d.icon), "k": d.k, "name": d.name + (" " + "I".repeat(n + 1) if most > 1 else ""), "text": d.text, "cost": cost, "time": d.time,
 		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}

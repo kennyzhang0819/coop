@@ -371,6 +371,22 @@ func _select(scene: String) -> void:
 			play.select.put([hall])
 			play.hud.goals.put([{"text": "Stop the trains", "progress": "2/8"}, {"text": "Lose no more than three", "progress": "1/3"}, {"text": "Find the signal box", "state": "done"},
 				{"text": "Hold the bridge", "bonus": true, "seconds": 95.0}, {"text": "Blow up the coal store", "bonus": true, "state": "failed"}], [{"text": "The next train", "seconds": 24.0, "bad": true}])
+		"school": # the house with the most to learn, one thing known, one on its way
+			var best: RefCounted = null
+			for k: String in world.Defs.UNITS:
+				var d: Dictionary = world.Defs.UNITS[k]
+				if d.race == world.players[0].c.race and d.has("structure") and (best == null or d.ups.size() > best.d.ups.size()):
+					best = world.spawn(k, 0, MID + Vector2(-5, -5))
+			play.select.put([best.id])
+			world.players[0].ups[best.d.ups[1]] = 1
+			world.command(0, {"c": "research", "b": best.id, "k": best.d.ups[0]})
+		"ore_rally":
+			var ores: Array = world.units.filter(func(u: RefCounted) -> bool: return u.d.has("resource"))
+			ores.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.pos.distance_to(MID) < b.pos.distance_to(MID))
+			play.select.put([hall])
+			world.unit(hall).rally = ores[0].pos
+			world.unit(hall).rally_u = ores[0].id
+			play.look(ores[0].pos)
 		"hall":
 			play.select.put([play.select.halls()[0].id])
 		"end":
