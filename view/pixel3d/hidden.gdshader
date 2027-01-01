@@ -15,6 +15,8 @@ varying flat vec4 team;
 varying flat float lean;
 varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
+// 1: not in their owner's colour, but a dim shape, as a shadow on whatever hides them.
+#define QUIET 0
 varying flat float giant; // behind a building or a landmark
 varying vec2 u; // texels from the top left
 
@@ -72,6 +74,10 @@ void fragment() {
 	}
 	vec4 c = color_at(ivec2(box.xy + q));
 	bool edge = c.a > 0.3 && c.a < 0.75;
+	if (QUIET == 1 && c.a > 0.25) {
+		ALBEDO = vec3(0.006, 0.006, 0.014);
+		ALPHA = (edge ? 0.55 : 0.38) * step(0.01, team.a) * fog_at(foot.xz).r;
+	} else {
 	if (c.a < 0.25 || !edge && (giant < 0.5 || mod(q.x + q.y, 2.0) > 0.5)) {
 		discard;
 	}
@@ -81,4 +87,5 @@ void fragment() {
 	}
 	ALBEDO = edge ? team.rgb * 1.2 + 0.05 : c.rgb * 0.8;
 	ALPHA = 0.9 * step(0.01, team.a) * fog_at(foot.xz).r;
+	}
 }

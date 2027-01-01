@@ -90,7 +90,17 @@ const LIVE := [ # shader, order, stencil, defines
 	["sprite", -2, "read, compare_greater_or_equal, 2", {"PART": 2}],
 	["sprite", -2, "read, compare_less_or_equal, 3", {"PART": 3}],
 ]
+const PLAIN := [ # without lines in the owner's colour: a unit is drawn once, with a line of ink
+	["cast", 0, "", {}],
+	["mark", -6, "read, write, compare_not_equal, 1", {"RINGS": 0}],
+	["mark", -5, "read, compare_not_equal, 1", {"RINGS": 1}],
+	["sprite", -4, "write, 3", {"INK": 1, "WHOM": 2}],
+	["sprite", -4, "write, 4", {"INK": 1, "WHOM": 1}],
+	["hidden", -3, "", {"QUIET": 1}],
+]
 const PROPS := [["sprite", -7, "write, 2", {}], ["cast", 0, "", {}]]
+static var lines := "lines=1" in OS.get_cmdline_user_args() # round units, in their owner's colour; for units made from now on
+static var strong := "rings=2" in OS.get_cmdline_user_args() # a try: rings twice as wide, the ground in them tinted
 static var _made := {}
 
 
@@ -117,7 +127,7 @@ static func shader(name: String, stencil: String, defines: Dictionary) -> Shader
 static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 	Atlas.open()
 	var out := []
-	for w: Array in (LIVE if live else PROPS):
+	for w: Array in ((LIVE if lines else PLAIN) if live else PROPS):
 		var i := MultiMeshInstance3D.new()
 		i.multimesh = mm
 		var m := ShaderMaterial.new()
@@ -128,6 +138,7 @@ static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 		if w[0] == "sprite" and not live:
 			m.set_shader_parameter("sway", 1.0)
 		if w[0] == "mark":
+			m.set_shader_parameter("strong", 1.0 if strong else 0.0)
 			if owner.marks == null:
 				owner.marks = m
 			m.set_shader_parameter("splat_from", -Vector2.ONE * Ground.PAD - Vector2.ONE * Ground.STEP / 2.0)

@@ -8,6 +8,8 @@ uniform float line = 1.0; // outlines in the owner's colour
 // Whom: 0 everybody, 1 units, 2 what else is in the batch: buildings, ore, who has fallen.
 #define PART 0
 #define WHOM 0
+// 1: the line is ink.
+#define INK 0
 
 varying flat vec4 box; // in the atlas
 varying flat vec3 foot;
@@ -111,7 +113,7 @@ void fragment() {
 			if (line < 0.5 || PART == 1 || PART == 4) {
 				continue;
 			}
-			c.rgb = team.rgb * 1.1;
+			c.rgb = INK == 1 ? vec3(0.004, 0.003, 0.008) : team.rgb * 1.1;
 			edge += w;
 		}
 		vec3 b = vec3(bump_at(ivec2(box.xy + q)), glow_at(ivec2(box.xy + q)));
@@ -182,7 +184,7 @@ void fragment() {
 	} else {
 		c = mix(c, vec3(1.0), more.z <= 1.0 ? pow(max(more.z, 0.0), 2.2) : 0.0);
 		ALBEDO = fogged(c, foot.xz);
-		EMISSION = ALBEDO * (bump.z * 0.32 + edge * 0.6);
+		EMISSION = ALBEDO * (bump.z * 0.32 + edge * (INK == 1 ? 0.0 : 0.6));
 	}
 	ROUGHNESS = 1.0;
 #endif

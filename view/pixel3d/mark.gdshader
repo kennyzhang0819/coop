@@ -9,6 +9,7 @@ uniform sampler2D heights : filter_linear, repeat_disable;
 uniform vec2 splat_from;
 uniform vec2 splat_size;
 uniform float ring = 1.0;
+uniform float strong = 0.0; // rings twice as wide, and their ground tinted
 varying vec2 p;
 varying flat vec3 mid; // middle, radius
 varying flat vec4 team;
@@ -49,7 +50,11 @@ void fragment() {
 		shade = d < r * 0.8 ? 0.62 : 0.0;
 	}
 	vec3 c = vec3(0.015, 0.01, 0.03);
-	float on = step(abs(d - r - 0.05), T * 0.8) * ring;
+	float on = step(abs(d - r - 0.05 - strong * T * 0.7), T * (0.8 + strong * 0.8)) * ring;
+	if (strong > 0.5 && fly < 0.5 && house < 0.5 && d < r) {
+		c = mix(c, team.rgb * 0.55, 0.75);
+		shade = 0.55;
+	}
 	if (fly > 0.5) {
 		on = step(abs(d - r * 0.3), T * 0.8) * ring;
 	}

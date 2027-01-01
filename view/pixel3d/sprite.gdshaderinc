@@ -33,12 +33,17 @@ vec2 bump_at(ivec2 p) {
 }
 uniform sampler2D crowd : filter_nearest, repeat_disable; // crowd.gd: white where a body is, a pixel a texel
 
+uniform float crowded = 0.0; // 0: there is none, and all is open
+
 bool free_at(vec2 p) {
 	return texture(crowd, p).r < 0.5;
 }
 
 // Whether the ground beside a place on the screen is open: some way from it some eight texels by seven are free.
 bool open_at(vec2 uv) {
+	if (crowded < 0.5) {
+		return true;
+	}
 	vec2 one = 1.0 / vec2(textureSize(crowd, 0));
 	for (int i = 0; i < 8; i++) {
 		float a = float(i) * 0.7854;

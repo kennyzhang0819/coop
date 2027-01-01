@@ -47,10 +47,12 @@ func _init(g: Ground, tops: ImageTexture) -> void:
 	heights = tops
 	for i: Node3D in Batch.nodes(_mm, self, true):
 		add_child(i)
-	var crowd := Crowd.new(_mm)
-	add_child(crowd)
-	for m in materials:
-		m.set_shader_parameter("crowd", crowd.get_texture())
+	if Batch.lines:
+		var crowd := Crowd.new(_mm)
+		add_child(crowd)
+		for m in materials:
+			m.set_shader_parameter("crowd", crowd.get_texture())
+			m.set_shader_parameter("crowded", 1.0)
 
 
 func _exit_tree() -> void:

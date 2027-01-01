@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The demo's own small menu at the left, its messages, and the names on parade.
 
+const Lines := preload("res://view/pixel3d/batch.gd")
 const Kit := preload("res://view/hud_kit.gd")
 const Stage := preload("res://view/demo/stage.gd")
 const Roster := preload("res://view/demo/roster.gd")
@@ -110,6 +111,8 @@ func _rows() -> Array:
 	var row := func(title: String, all: Array) -> void: out.append([title, all])
 	var lacks: Array = [] if "smooth" in b.styles() else [["no_smooth", b.STYLE_NAMES.smooth, func() -> void: say("%s has no Smooth: its land is only made in HD and Pixel" % b.name_of.capitalize()), false]]
 	row.call("Style", b.styles().map(func(s: String) -> Array: return ["style_" + s, b.STYLE_NAMES[s], func() -> void: b.show_style(s), b.style == s]) + lacks)
+	if b.style == "pixel":
+		row.call("", [["lines", "Coloured lines", _turn_lines, Lines.lines]])
 	row.call("Map", b.maps().map(func(m: String) -> Array: return ["map_" + m, m.capitalize(), func() -> void: b.open(m), b.name_of == m]))
 	row.call("Scene", Stage.SCENES.slice(0, 3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]))
 	row.call("", Stage.SCENES.slice(3).map(func(s: String) -> Array: return ["scene_" + s, Stage.TITLES[s], func() -> void: b.set_scene(s), st.scene == s]) + [["again", "Again  F4", b.restart, false]])
@@ -142,6 +145,11 @@ func _rows() -> Array:
 	row.call("Camera", [["eye", "Free  F8", func() -> void: b.free_eye(not b.eye.on), b.eye.on and b.eye.tour.is_empty()], ["tour", "Tour  F3", b.tour, not b.eye.tour.is_empty()]])
 	row.call("", [["bare", "Hide  F9", func() -> void: b.set_bare(true), false], ["picture", "Picture  F12", b.picture, false]])
 	return out
+
+
+func _turn_lines() -> void:
+	Lines.lines = not Lines.lines
+	board.show_style(board.style)
 
 
 func _set_one(k: String) -> void:

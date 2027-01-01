@@ -21,7 +21,7 @@ const POD := 0.42 # seconds a pod falls
 const BIG := 1.3 # shots are bigger than life, or they are lost at the game's distance
 const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel"}
 
-var shake := true ## for the settings
+static var shake := "shake=1" in OS.get_cmdline_user_args() ## whether hits move the camera; nothing else does
 var now := 0.0
 var world: RefCounted
 var ground: Ground
