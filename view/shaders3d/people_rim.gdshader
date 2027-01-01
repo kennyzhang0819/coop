@@ -9,5 +9,5 @@ uniform float power = 0.55;
 void fragment() {
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float side = dot(normalize(NORMAL.xy + vec2(0.0001)), normalize(way));
-	ALBEDO = color * power * smoothstep(0.66, 0.80, edge) * smoothstep(0.25, 0.60, side);
+	ALBEDO = color * power * smoothstep(0.74, 0.86, edge) * smoothstep(0.25, 0.60, side);
 }
