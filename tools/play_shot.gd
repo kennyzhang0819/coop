@@ -21,10 +21,7 @@ func _init() -> void:
 	board.cam.usual()
 	play.orders.mouse = Vector2(root.size) * Vector2(0.62, 0.30)
 	var houses: Array = play.select.makers()
-	for id: int in houses:
-		for k: String in world.unit(id).d.makes:
-			if k in ["archer", "sapper", "howitzer", "wolf", "snapper", "thornblade", "glaive_fern"]:
-				play.tell({"c": "repeat", "b": [id], "k": k, "on": true})
+	_order_units()
 	play.tell({"c": "rally", "b": houses, "p": world.unit(play.select.army()[0]).pos, "u": 0})
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("clip="):
@@ -54,11 +51,24 @@ func _init() -> void:
 	quit()
 
 
+## What a person would press now and then.
+func _order_units() -> void:
+	for id: int in play.select.makers():
+		var b: RefCounted = world.unit(id)
+		for k: String in b.d.makes:
+			if k in ["archer", "sapper", "howitzer", "wolf", "snapper"] and b.queue.size() < 4:
+				world.command(0, {"c": "train", "b": [id], "k": k})
+			elif k == "thornblade" and b.warp_t <= 0.0:
+				world.command(0, {"c": "warp", "k": k, "p": world.near_free(b.pos + Vector2(world.tick / 20 % 5 - 2, b.r + 1.5))})
+
+
 func _go() -> void:
 	world.step()
 	play.heard()
 	if world.tick % 20 == 0:
 		_lead()
+	if world.tick % 100 == 0:
+		_order_units()
 	_dodge()
 
 

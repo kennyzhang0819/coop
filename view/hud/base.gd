@@ -533,8 +533,6 @@ func rows_of(o: RefCounted) -> Array:
 func busy_of(o: RefCounted) -> Array:
 	if o.built < 1.0:
 		return ["Being built, %d s" % ceili((1.0 - o.built) * o.d.time), o.built]
-	if o.owner == 0 and o.queue.is_empty() and o.lacks != "":
-		return [o.lacks, 0.0]
 	if o.owner == 0 and not o.queue.is_empty():
 		var q: Dictionary = o.queue[0]
 		return ["%s, %d s" % [play.world.name_of(q.k), ceili(q.total - q.t)], q.t / q.total]

@@ -13,6 +13,16 @@ Milliseconds a tick. Before is `main` at 8322467, measured right before this bra
 | `idle`: 300 stand about | 8.5, 12.8, 18.0 | 1.7, 2.1, 2.5 |
 | `waves`: 60 enemies every 12 s across the map | 12.9, 18.0, 30.0 | 1.7, 2.5, 3.8 |
 
+With a cap of 200 a player, 1 January 2027, `goal` with more on each side (`side=250`; two bases, all fight), four cores:
+
+| Units in all | mean, p95, worst |
+|---|---|
+| 370 | 5.3, 6.3, 7.1 |
+| 469 | 7.3, 8.7, 10.0 |
+| 567 | 9.4, 11.2, 13.3 |
+
+568 who march 6.2, 8.5, 10.6; 588 who stand about 3.6, 4.8, 6.2. 400 who walk in one order: 5.3 ms, 95% there after 15 s (200: 2.4 ms, 12 s). A tick may take 50.
+
 The machine is shared and drifts by a fifth from run to run: compare two versions by turns, never with a number from yesterday.
 
 ## Measuring
