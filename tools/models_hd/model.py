@@ -219,6 +219,8 @@ def hang(poses, seconds, chain, loop, stiff=60.0, damp=9.0, weight=9.0, wind=(0,
 
 
 class Model:
+    finish = None      # what paints the pictures, unless it is paint.finish
+
     def __init__(self, name, faction, ground=True, size=1024):
         """size: of the finished pictures; they are baked twice as large."""
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -270,9 +272,11 @@ class Model:
               f"high {sum(sum(len(f) - 2 for f in p.hi.f) for p in self.parts)}, {len(self.bones)} bones")
         if textures:
             m = bake.bake(low, self.size, self.ground, rays=32 if DRAFT else 96)
-            pics = paint.finish(low, m, V[:, 2].max())
+            pics = (self.finish or paint.finish)(low, m, V[:, 2].max())
             os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
             for tag, x in zip("anm", pics):   # pack.gd makes of them what the card reads
+                if x is None:
+                    continue
                 im = Image.fromarray(np.flipud(x))
                 if tag == "m":
                     im = Image.fromarray(np.asarray(im).reshape(im.height // 2, 2, im.width // 2, 2, 4).mean((1, 3)).astype(np.uint8))

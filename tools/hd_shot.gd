@@ -18,6 +18,10 @@ func _init() -> void:
 	for a in args:
 		if a.begins_with("from="):
 			Hd.DIR = a.substr(5).trim_suffix("/") + "/"
+		if a == "paint=1": # with from=: where the painted ones lie
+			Hd.painted = true
+	if Hd.painted and Hd.DIR != "res://art3d/units_hd/":
+		Hd.PAINTED_DIR = Hd.DIR
 	if not Hd.has(name):
 		printerr("FAIL no unit ", name, " in ", Hd.DIR)
 		quit(1)

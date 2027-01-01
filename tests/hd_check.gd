@@ -30,7 +30,22 @@ func _init() -> void:
 		_one(name, model, Hd.facts[name], arts[art])
 		print("%s: %d triangles, loaded in %d ms" % [name, Hd.facts[name].tris, Time.get_ticks_msec() - t0])
 		model.free()
-	print("hd: %d units, %d wrong" % [names.size(), bad])
+	var hd := {} # the painted ones: lighter, with the same clips, and back to HD for who has none
+	for f in DirAccess.get_files_at(Hd.PAINTED_DIR):
+		if f.ends_with(".json"):
+			var name := f.get_basename()
+			hd[name] = Hd.facts[name] if Hd.has(name) else {}
+	Hd.painted = true
+	for name: String in hd:
+		var model := Hd.make(name, Color.RED)
+		_want(model != null and not hd[name].is_empty(), name + ": painted, does not load or has no HD self")
+		if model != null and not hd[name].is_empty() and Hd.has(name):
+			_one(name, model, Hd.facts[name], arts[name])
+			_want(Hd.facts[name].tris <= hd[name].tris, "%s: painted it has %d triangles, %d in HD" % [name, Hd.facts[name].tris, hd[name].tris])
+			_want(Hd.facts[name].clips == hd[name].clips, name + ": painted, its clips are others")
+			model.free()
+	_want(Hd.has("skyhawk") and Hd.make("skyhawk", Color.RED) != null, "who is not painted stays in HD")
+	print("hd: %d units and %d painted, %d wrong" % [names.size(), hd.size(), bad])
 	quit(1 if bad else 0)
 
 func _want(ok: bool, what: String) -> void:
@@ -48,7 +63,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	_want(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, name + ": no uv or tangents")
 	var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
 	_want(tris >= 1500 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
-	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd.DIR + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
+	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd._dir(name) + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
 	_want(far.lods.size() == 2 and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
 	var box := m.mesh.get_aabb()
 	_want(absf(box.position.y) < 0.05 or kind.get("air", false) or house, "%s: stands at %.3f" % [name, box.position.y])
@@ -62,7 +77,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 		_want(slim >= 1.2 * float(kind.r) and slim <= 3.0 * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
 	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	var bytes := 0
-	for p: String in ["skin", "bumps", "stuff"]:
+	for p: String in (["skin", "stuff"] if Hd._is_painted(name) else ["skin", "bumps", "stuff"]):
 		var t: Texture2D = mat.get_shader_parameter(p)
 		_want(t != null, "%s: no picture %s" % [name, p])
 		if t == null:

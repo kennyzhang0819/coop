@@ -62,6 +62,8 @@ func _ready() -> void:
 			pixel = true
 		elif a == "hd=1":
 			Units.hd = true
+		elif a == "paint=1": # beside hd=1
+			Units.Hd.painted = true
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
 			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Light.Quality.from_args()

@@ -1,7 +1,7 @@
 """python3.13 tools/models_hd/build.py <name> ... [draft] [fast] [check]: one command a unit. It looks for <name>.py with a function
 <name>() in tools/models_hd/ and in every tools/models_hd_*/ beside it, bakes, compresses, writes the levels of detail and
 checks the outcome.
-draft: baked at half the size with few rays, a fifth of the time. fast: keeps the pictures, only mesh and clips. to=<folder>:
+paint: the painted look, from tools/models_painted/ to art3d/units_painted/. draft: baked at half the size with few rays, a fifth of the time. fast: keeps the pictures, only mesh and clips. to=<folder>:
 somewhere else than art3d/units_hd/ (look at it with `tools/hd_shot.gd ... from=<folder>`)."""
 import glob
 import importlib.util
@@ -30,7 +30,13 @@ def find(name):
 
 
 def main(args):
-    words = {"fast", "draft"}
+    words = {"fast", "draft", "paint"}
+    if "paint" in args:          # the painted look: tools/models_painted/<name>.py
+        sys.path.extend(sorted(glob.glob(os.path.join(os.path.dirname(HERE), "models_hd_*"))))
+        sys.path.append(os.path.join(os.path.dirname(HERE), "models_painted"))      # last: a name means the HD script
+        model.OUT = os.path.join(model.ROOT, "art3d", "units_painted")
+        import brush
+        brush.on()
     model.DRAFT = "draft" in args
     names = [a for a in args if a not in words and "=" not in a]
     for a in args:
@@ -39,7 +45,7 @@ def main(args):
     if not names:
         sys.exit(__doc__)
     for name in names:
-        find(name)(textures="fast" not in args)
+        (brush.find(name) if "paint" in args else find(name))(textures="fast" not in args)
     godot = os.environ.get("GODOT", "godot")
     r = subprocess.run([godot, "--headless", "--path", model.ROOT, "-s", "tools/models_hd/pack.gd", "--", model.OUT, *names], capture_output=True, text=True, timeout=300)
     said = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith(("  ", "FAIL", "SCRIPT")) and "at:" not in l]
