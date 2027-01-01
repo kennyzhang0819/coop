@@ -6,6 +6,7 @@
  "parts": 80,
  "bones": 26,
  "air": true,
+ "down": 1.02,
  "clips": {
   "idle": {
    "seconds": 3.2,

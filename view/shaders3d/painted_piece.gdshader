@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled;
 #include "painted_mist.gdshaderinc"
+#include "painted_tiles.gdshaderinc"
 
 // a piece whose light is painted on: the sun only turns it a little. COLOR tints it
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -9,10 +10,6 @@ uniform float relief = 0.7;
 uniform float sway = 0.0;
 // turf takes the ground's own colour on top, so that only what hangs is seen
 uniform float turf = 0.0;
-uniform sampler2D pic_land : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform sampler2D pic_corner : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform vec4 box_land;
-uniform vec4 box_corner;
 varying vec3 at;
 varying vec3 own; // where on the ground behind it, and how far it hangs
 
@@ -28,9 +25,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = relief;
 	vec3 c = texture(skin, UV).rgb * COLOR.rgb;
 	if (turf > 0.5) {
-		vec2 a = min(own.xy - box_corner.xy, box_corner.zw - own.xy);
-		vec3 g = min(a.x, a.y) > 1.5 ? texture(pic_corner, (own.xy - box_corner.xy) / (box_corner.zw - box_corner.xy)).rgb
-				: texture(pic_land, (own.xy - box_land.xy) / (box_land.zw - box_land.xy)).rgb;
+		vec3 g = painted_ground(own.xy);
 		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.40 * smoothstep(0.02, -0.12, own.z));
 	}
 	lay(c, at.xz, 1.0, ALBEDO, EMISSION);

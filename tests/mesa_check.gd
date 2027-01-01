@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/mesa_check.gd
-## The mesa in the detailed style builds from its cells; nothing large stands on a cell one walks on, or on another thing's
-## place in the list; what is listed hides little of the ground behind it; and it keeps to its budget.
+## The mesa builds from its cells; nothing large stands on a cell one walks on, or on another thing's
+## place in the list; what is listed hides little of the ground behind it; and it keeps to its budget of triangles (land_check.gd weighs the textures).
 
 const Dresser := preload("res://view/hd/dresser.gd")
 const Looks := preload("res://view/looks3d.gd")
@@ -85,6 +85,5 @@ func _init() -> void:
 	ok(tris.values().max() < 900000 and draws.values().max() < 160, "at the sights: at most %d draws and %d triangles without shadows, before coarser forms" % [draws.values().max(), tris.values().max()])
 	print("      ", tris)
 	ok(m.air.lights <= 16, "%d lights without shadows" % m.air.lights)
-	ok(m.Kit.bytes < 330 * 1048576, "%d MB of textures, a quarter when packed" % (m.Kit.bytes / 1048576))
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

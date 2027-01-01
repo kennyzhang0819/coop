@@ -1,0 +1,229 @@
+"""What makes the places of the painted moor: python3.13 tools/hd_map/painted/places.py [old|abbey|bloom|timber].
+All stand at z = 0 and look to y < 0, which is the viewer. Bridge piers stand 1.1 deep in water."""
+import math
+import random
+import sys
+
+import brush
+from brush import HEWN, WOOD, plain, sculpt, worn
+from sculpt import Vector, bmesh, hewn, hull, limb
+
+
+def box(bm, r, x0, x1, y0, y1, z0, z1, turn=0.0, lean=0.015, wear=0.06, cut=0.35):
+    hewn(bm, r, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), turn, lean, cut, wear)
+
+
+def prism(bm, pts, z0, z1, inset=0.10):
+    """A block over a flat outline, its upper edge worn."""
+    mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    small = [(mx + (x - mx) * (1 - inset), my + (y - my) * (1 - inset)) for x, y in pts]
+    hull(bm, [Vector((x, y, z)) for x, y in pts for z in (z0, z1 - 0.14)] + [Vector((x, y, z1)) for x, y in small])
+
+
+def voussoirs(bm, r, centre, q, thick, deep, a0, a1, n, y=0.0):
+    for i in range(n):
+        a, b = a0 + (a1 - a0) * (i + 0.03) / n, a0 + (a1 - a0) * (i + 0.97) / n
+        o, k = q + thick + r.uniform(-0.06, 0.06), q + r.uniform(-0.03, 0.03)
+        d = deep / 2 * r.uniform(0.95, 1.08)
+        pts = []
+        for e in (-1, 1):
+            for s, t, u in ((o - 0.07, a, d), (o - 0.07, b, d), (k + 0.05, a, d), (k + 0.05, b, d), (o, a + 0.02 * (a1 > a0), d - 0.09), (o, b, d - 0.09)):
+                pts.append(Vector((centre[0] + math.cos(t) * s, y + e * u, centre[1] + math.sin(t) * s)))
+        hull(bm, pts)
+
+
+def pier(seed, left, right, tall=2.2):
+    """Of a bridge that fell: a long foot with a nose against the stream, and what is left of the arches on its sides."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    nose = lambda l, w: [(-w, -l), (0, -l - w * 0.9), (w, -l), (w, l), (0, l + w * 0.9), (-w, l)]
+    prism(bm, nose(1.55, 1.15), -1.4, 0.30)
+    prism(bm, nose(1.35, 0.95), 0.26, 0.95)
+    for z0, z1 in ((0.92, 1.55), (1.52, tall)):
+        box(bm, r, -0.90, 0.02, -1.30, 1.30, z0, z1)
+        box(bm, r, -0.02, 0.90, -1.28, 1.32, z0, z1)
+    for side, n in ((-1, left), (1, right)):
+        for i in range(n):
+            x0 = 0.85 + i * 0.52
+            lift = 0.10 + 0.30 * i - 0.05 * i * i
+            box(bm, r, *(sorted((side * x0, side * (x0 + 0.56)))), -1.20, 1.20, tall - 0.75 + lift, tall + 0.05 + lift * 0.45, r.gauss(0, 0.02))
+    if left + right > 2:
+        box(bm, r, -0.9, 0.55, -1.34, -1.02, tall, tall + 0.42)
+        box(bm, r, -0.3, 0.95, 1.02, 1.32, tall, tall + 0.36)
+    return bm
+
+
+def door(seed):
+    """Into the barrow: two great uprights, a lintel, the round stone rolled half aside, two steps."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    box(bm, r, -1.75, -0.82, -0.10, 1.10, -0.2, 2.05, 0.03, 0.02, 0.10)
+    box(bm, r, 0.82, 1.75, -0.10, 1.10, -0.2, 2.00, -0.04, 0.02, 0.10)
+    box(bm, r, -2.05, 2.10, -0.28, 1.15, 1.98, 2.62, 0.01, 0.01, 0.10)
+    box(bm, r, -0.95, 0.95, 0.85, 1.20, -0.2, 2.05)
+    hull(bm, [Vector((0.72 + math.cos(a) * q, y, 0.92 + math.sin(a) * q)) for a in [i * 0.3927 for i in range(16)] for y, q in ((-0.42, 0.86), (-0.34, 0.95), (-0.14, 0.95))])
+    for q in (0.30, 0.62):  # rings cut into it
+        pts = [Vector((0.72 + math.cos(a) * q, -0.44, 0.92 + math.sin(a) * q)) for a in [i * 0.3927 for i in range(17)]]
+        limb(bm, pts, [0.055] * 17, 6)
+    box(bm, r, -1.9, 1.9, -1.05, 0.0, -0.2, 0.20)
+    box(bm, r, -2.3, 2.2, -1.80, -0.9, -0.2, 0.08)
+    return bm
+
+
+def menhir(seed, h, w, lean):
+    r = random.Random(seed)
+    bm = bmesh.new()
+    pts = []
+    for z, k in ((-0.3, 1.0), (h * 0.35, 1.05), (h * 0.75, 0.86), (h, 0.46)):
+        for i in range(7):
+            a = i * 0.898 + r.uniform(-0.15, 0.15)
+            pts.append(Vector((math.cos(a) * w * k * r.uniform(0.9, 1.08) + lean * z, math.sin(a) * w * 0.66 * k, z + math.cos(a) * 0.16 * (z > h * 0.9))))
+    hull(bm, pts)
+    return bm
+
+
+def arch(seed, broken=False):
+    """Pointed, two bays tall, on clustered piers."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    h, half = 2.9, 1.55
+    for side in (-1, 1):
+        top = h if not (broken and side > 0) else 1.5
+        x = side * (half + 0.42)
+        box(bm, r, x - 0.68, x + 0.68, -0.68, 0.68, -0.3, 0.42)
+        z = 0.36
+        while z < top - 0.1:
+            t = min(r.uniform(0.60, 0.80), top - z)
+            box(bm, r, x - 0.44, x + 0.44, -0.46, 0.46, z, z + t * 1.02, r.uniform(-0.02, 0.02))
+            z += t
+        if top == h:
+            box(bm, r, x - 0.60, x + 0.60, -0.58, 0.58, h - 0.02, h + 0.30)
+    q = half * 1.75
+    b = math.acos((q - half) / q)
+    voussoirs(bm, r, (q - half, h + 0.25), q, 0.62, 0.86, math.pi, math.pi - b * (1.0 if not broken else 0.66), 6 if not broken else 4)
+    if not broken:
+        voussoirs(bm, r, (half - q, h + 0.25), q, 0.62, 0.86, 0.0, b, 6)
+        box(bm, r, -0.34, 0.34, -0.50, 0.50, h + 0.25 + q * math.sin(b) - 0.05, h + 0.25 + q * math.sin(b) + 0.72)
+    return bm
+
+
+def tower(seed):
+    """Its corner still stands, the rest went down like stairs."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    a = 2.05
+    box(bm, r, -a - 0.25, a + 0.25, -a - 0.25, a + 0.25, -0.3, 0.45, 0, 0, 0.03)
+    t = 0.80
+    for i in range(7):
+        z = 0.42 + i * t
+        for side in range(4):
+            for j in range(4):
+                u = -a + (j + 0.5) * a / 2 + (0.25 if i % 2 else -0.25) * (0 < j < 3)
+                x, y = ((u, -a), (a, u), (-u, a), (-a, -u))[side]
+                high = 5.4 - 1.35 * max(0, (x + a) / 2) - 0.55 * max(0, (a - y) / 2) + r.uniform(-0.35, 0.35)
+                if z > high or (side == 0 and j in (1, 2) and i < 2 and abs(u) < 0.9) or (side == 0 and i in (3, 4) and j == 1):
+                    continue
+                l, d = a / 2 * 1.04, 0.62
+                size = (l, d, t * 1.03) if side % 2 == 0 else (d, l, t * 1.03)
+                hewn(bm, r, (x, y, z + t / 2), size, r.uniform(-0.02, 0.02), 0.01, 0.3, 0.05)
+    box(bm, r, -1.1, 1.1, -a - 0.38, -a + 0.3, 2.0, 2.45)  # over the door
+    return bm
+
+
+def low_wall(seed, l=4.2):
+    r = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(3):
+        x = -l / 2
+        while x < l / 2 - 0.2:
+            w = min(r.uniform(0.7, 1.15), l / 2 - x)
+            if i * 0.62 < 2.1 - 1.3 * (x + l / 2) / l + r.uniform(-0.35, 0.35):
+                box(bm, r, x, x + w, -0.38, 0.38, -0.2 + i * 0.62, 0.45 + i * 0.62, r.uniform(-0.03, 0.03))
+            x += w
+    return bm
+
+
+def boat(seed):
+    bm = bmesh.new()
+    n = 9
+    rim = []
+    for i in range(n):
+        u = i / (n - 1) * 2 - 1
+        w = 0.62 * (1 - abs(u) ** 2.4) + 0.05
+        rim.append((u * 1.75, w, 0.42 + 0.26 * u * u))
+    for (x0, w0, z0), (x1, w1, z1) in zip(rim, rim[1:]):
+        for s in (-1, 1):
+            hull(bm, [Vector(p) for p in ((x0, s * w0, z0), (x1, s * w1, z1), (x0, s * (w0 - 0.10), z0), (x1, s * (w1 - 0.10), z1), (x0 * 0.94, s * w0 * 0.55, -0.12), (x1 * 0.94, s * w1 * 0.55, -0.12), (x0 * 0.94, s * max(0, w0 * 0.55 - 0.10), -0.08), (x1 * 0.94, s * max(0, w1 * 0.55 - 0.10), -0.08))])
+        hull(bm, [Vector((x * 0.94, s * w * 0.56, z)) for x, w in ((x0, w0), (x1, w1)) for s in (-1, 1) for z in (-0.14, -0.04)])
+    for x in (-0.65, 0.55):
+        hull(bm, [Vector((x + a, y, z)) for a in (-0.14, 0.14) for y in (-0.52, 0.52) for z in (0.24, 0.33)])
+    limb(bm, [Vector((-0.9, -0.3, 0.42)), Vector((1.1, 0.35, 0.50))], [0.045, 0.045], 6)
+    hull(bm, [Vector((1.1 + a, 0.35 + b, 0.50 + z)) for a in (0, 0.5) for b in (-0.10, 0.16) for z in (-0.03, 0.03)])
+    return bm
+
+
+def lantern(seed):
+    """A bent post and a lamp."""
+    bm = bmesh.new()
+    limb(bm, [Vector((0, 0, -0.2)), Vector((0.04, 0, 1.1)), Vector((-0.02, 0, 2.05))], [0.13, 0.10, 0.09], 7)
+    limb(bm, [Vector((-0.10, 0, 1.90)), Vector((0.40, 0, 2.08)), Vector((0.78, 0, 1.98))], [0.07, 0.06, 0.05], 6)
+    for z, q in ((1.84, 0.10), (1.72, 0.24), (1.36, 0.19), (1.28, 0.10)):
+        hull(bm, [Vector((0.74 + math.cos(a) * q, math.sin(a) * q, z + d)) for a in [i * 1.047 for i in range(6)] for d in (0, 0.07)])
+    for i in range(4):
+        a = i * 1.571 + 0.78
+        limb(bm, [Vector((0.74 + math.cos(a) * 0.19, math.sin(a) * 0.19, 1.34)), Vector((0.74 + math.cos(a) * 0.21, math.sin(a) * 0.21, 1.74))], [0.035, 0.035], 5)
+    hull(bm, [Vector((0.74 + math.cos(a) * 0.12, math.sin(a) * 0.12, z)) for a in [i * 1.047 for i in range(6)] for z in (1.38, 1.70)])
+    return bm
+
+
+def log(seed):
+    r = random.Random(seed)
+    bm = bmesh.new()
+    limb(bm, [Vector((-2.2, 0, 0.05)), Vector((-0.6, 0.15, 0.22)), Vector((1.0, 0, 0.30)), Vector((2.1, -0.2, 0.15))], [0.42, 0.40, 0.33, 0.22], 10)
+    for x, y, z, q in ((-0.4, 0.75, 0.85, 0.12), (0.9, -0.7, 0.70, 0.10), (1.5, 0.45, 0.95, 0.08)):
+        limb(bm, [Vector((x - 0.3, 0.05, 0.25)), Vector((x, y * 0.6, z * 0.7)), Vector((x + 0.25, y, z))], [q * 1.3, q, q * 0.5], 7)
+    for i in range(6):
+        a = i * 1.047
+        limb(bm, [Vector((-2.0, 0, 0.1)), Vector((-2.45, math.cos(a) * 0.45, 0.12 + math.sin(a) * 0.40)), Vector((-2.6, math.cos(a) * 0.95, 0.15 + math.sin(a) * 0.75))], [0.20, 0.13, 0.05], 6)
+    return bm
+
+
+def lilies(seed, n):
+    r = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(n):
+        a, d = i * 2.4 + r.random(), 0 if i == 0 else r.uniform(0.5, 1.1)
+        c, s = Vector((math.cos(a) * d, math.sin(a) * d, 0.05)), r.uniform(0.20, 0.30)
+        for ring, (m, up, k) in enumerate(((8, 0.35, 1.0), (6, 0.85, 0.72))):
+            for j in range(m):
+                b = j * 6.283 / m + ring * 0.4
+                w = Vector((math.cos(b), math.sin(b), 0))
+                side = Vector((-w.y, w.x, 0))
+                tip = c + w * s * k + Vector((0, 0, s * up * k))
+                mid = c + w * s * k * 0.55 + Vector((0, 0, s * up * k * 0.35))
+                hull(bm, [c, c + Vector((0, 0, 0.05)), mid + side * s * 0.22, mid - side * s * 0.22, mid + Vector((0, 0, 0.04)), tip, tip + Vector((0, 0, 0.02))])
+    return bm
+
+
+def old():
+    sculpt.bake("old", [("pier_a", pier(1, 3, 2), 900, worn, 0.045), ("pier_b", pier(2, 1, 4), 900, worn, 0.045), ("pier_c", pier(3, 0, 0, 1.5), 600, worn, 0.045), ("door", door(4), 1100, worn, 0.035),
+        ("menhir_a", menhir(5, 2.6, 0.62, 0.05), 180, worn, 0.045), ("menhir_b", menhir(6, 1.9, 0.72, -0.10), 170, worn, 0.045), ("menhir_c", menhir(7, 3.1, 0.55, 0.02), 190, worn, 0.045)], HEWN, 2048, 8, 0.12)
+
+
+def abbey():
+    sculpt.bake("abbey", [("arch", arch(1), 1100, worn, 0.045), ("arch_b", arch(2, True), 750, worn, 0.045), ("tower", tower(3), 1900, worn, 0.05), ("low_a", low_wall(4), 520, worn, 0.045), ("low_b", low_wall(5, 3.0), 400, worn, 0.045)], HEWN, 2048, 8, 0.12)
+
+
+def bloom():
+    sculpt.SOFT = 1
+    sculpt.bake("bloom", [("lily_a", lilies(1, 4), 420, plain, 0.016), ("lily_b", lilies(2, 2), 240, plain, 0.016)], ("#f2ecd8", "#d8c3cc", "#8f7f9c", "#fff8e6", None, None), 512, 8, 0.05)
+
+
+def timber():
+    sculpt.SOFT = 1
+    sculpt.bake("timber", [("boat", boat(1), 700, plain, 0.022), ("lantern", lantern(2), 520, plain, 0.018), ("log", log(3), 620, plain, 0.03)], WOOD, 1024, 8, 0.06)
+
+
+for s in sys.argv[1:] or ("old", "abbey", "bloom", "timber"):
+    sculpt.begin()
+    globals()[s]()

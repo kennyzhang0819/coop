@@ -1,7 +1,6 @@
 extends Node3D
-## Units on the 3D board: res://art3d/units/<art>.glb if there is one, else the 2D picture standing up.
+## Units on the 3D board: painted, or the HD or simple model that stands in until it is (docs/painted.md, Who is painted).
 
-const Art := preload("res://view/art.gd")
 const Ground := preload("res://view/ground.gd")
 const Hd := preload("res://view/hd.gd")
 const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
@@ -23,16 +22,13 @@ var materials: Array[ShaderMaterial] = []
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
-static var hd := false # the units of art3d/units_hd/ where there are any (`hd=1`)
-static var _facts := {} # art3d/units/index.json: how long a step is, which clips go round
+static var _facts := {} # art3d/units/index.json, for the simple models
 static var _models := {}
 static var _paints := {}
-var _rings := MultiMeshInstance3D.new()
 var _ore := ShaderMaterial.new()
 var _vent := ShaderMaterial.new()
 var _gas := ShaderMaterial.new()
 var _made := {}
-var hushed := {} # who wears the ring of a selection instead of his owner's
 
 
 func _init(g: Ground) -> void:
@@ -41,26 +37,10 @@ func _init(g: Ground) -> void:
 	_vent.shader = load("res://view/shaders3d/prop.gdshader")
 	_gas.shader = load("res://view/shaders3d/gas.gdshader")
 	materials = [_ore, _vent, _gas]
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var q := PlaneMesh.new()
-	q.size = Vector2(2, 2)
-	mm.mesh = q
-	mm.instance_count = 1024
-	mm.visible_instance_count = 0
-	_rings.multimesh = mm
-	_rings.custom_aabb = AABB(Vector3(-50, -5, -50), Vector3(400, 30, 400))
-	_rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := ShaderMaterial.new()
-	m.shader = load("res://view/shaders3d/ring.gdshader")
-	_rings.material_override = m
-	add_child(_rings)
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
 	var here := {}
-	var n := 0
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
 	_begun = true
@@ -104,12 +84,6 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		_pose(o, u, world.tick)
 		if u.structure and u.d.armed and o.play != null:
 			_look(o, u, delta)
-		if n < 1024 and o.sprite != null and not u.structure and not hushed.has(u.id):
-			var mm := _rings.multimesh
-			mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (u.r + 0.12)), Vector3(p.x, o.y + 0.05, p.y)))
-			mm.set_instance_color(n, OWNERS[mini(u.owner, 3)])
-			n += 1
-	_rings.multimesh.visible_instance_count = n
 	for id: int in by_id.keys():
 		if not here.has(id):
 			var o: Dictionary = by_id[id]
@@ -170,7 +144,8 @@ func _sink(o: Dictionary) -> void:
 
 ## Seconds a flyer takes to come down when it dies.
 static func falls(art: String) -> float:
-	return clampf(float(_facts.get(art, {}).get("clips", {}).get("death", {}).get("seconds", 0.5)) * 0.85, 0.35, 1.4)
+	var f := facts_of(art)
+	return float(f.down) if f.has("down") else clampf(float(f.get("clips", {}).get("death", {}).get("seconds", 0.5)) * 0.85, 0.35, 1.4)
 
 
 ## How high over the land it flies: less and less while it lands.
@@ -216,14 +191,14 @@ static func fine_turn(o: Dictionary) -> bool:
 
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
-	var f: Dictionary = _facts.get(u.d.art, {})
+	var f := facts_of(u.d.art)
 	return float(f.height) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
 
 
-## A place over its head. A picture leans back with the camera, so what is over it does too.
-func top_of(u: RefCounted, over: float, cam: Camera3D) -> Vector3:
+## A place over its head.
+func top_of(u: RefCounted, over: float) -> Vector3:
 	var o: Dictionary = by_id[u.id]
-	return o.n.position + (cam.basis.y if o.sprite != null else Vector3.UP) * (tall(u) + over)
+	return o.n.position + Vector3.UP * (tall(u) + over)
 
 
 ## Where the shots of a unit leave, or INF if its model does not say.
@@ -243,62 +218,42 @@ func tip_of(id: int, second := false) -> Vector3:
 
 
 func _stand(u: RefCounted) -> Dictionary:
-	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": hd and Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "tip2": -1, "y": 0.0, "fresh": true, "play": null, "sprite": null, "shown": true}
+	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "tip2": -1, "y": 0.0, "fresh": true, "play": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
-		var fine: bool = hd and Hd.has(u.d.art)
+		var fine: bool = o.fine
 		var m := Hd.make(Hd.pick(u.d.art, u.id), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
-		if m != null:
-			o.n = m if fine else m.duplicate()
-			if not fine:
-				_dress(o.n, u.owner)
-			var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
-			o.play = ps[0] if not ps.is_empty() else null
-			if o.play != null:
-				o.play.deterministic = true # a bone a clip does not move goes back to rest
-			o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
-			for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
-				if b.find_bone("tip") >= 0:
-					o.bones = b
-					o.tip = b.find_bone("tip")
-					o.tip2 = b.find_bone("tip2")
-				if fine and b.find_bone("turret") >= 0:
-					o.turret = Turn.new()
-					o.turret.bone = b.find_bone("turret")
-					b.add_child(o.turret)
-				if u.d.art == "guard_tower":
-					o.head = Turn.new()
-					o.head.bone = b.find_bone("head")
-					b.add_child(o.head)
-			if u.d.has("rail"):
-				o.n.rotation.y = -u.face
-		else:
-			var s := Sprite3D.new()
-			s.texture = Art.tex("res://art/kinds/%s_sheet.png" % u.d.art)
-			s.region_enabled = true
-			s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			s.pixel_size = float(u.d.scale) / 24.0
-			s.offset = Vector2(0, u.r * 0.75 / s.pixel_size)
-			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			o.sprite = s
-			o.n = s
+		assert(m != null, "no model of " + u.d.art)
+		o.n = m if fine else m.duplicate()
+		if not fine:
+			_dress(o.n, u.owner)
+		var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
+		o.play = ps[0] if not ps.is_empty() else null
+		if o.play != null:
+			o.play.deterministic = true # a bone a clip does not move goes back to rest
+		o.meshes = o.n.find_children("*", "MeshInstance3D", true, false)
+		for b: Skeleton3D in o.n.find_children("*", "Skeleton3D", true, false):
+			if b.find_bone("tip") >= 0:
+				o.bones = b
+				o.tip = b.find_bone("tip")
+				o.tip2 = b.find_bone("tip2")
+			if fine and b.find_bone("turret") >= 0:
+				o.turret = Turn.new()
+				o.turret.bone = b.find_bone("turret")
+				b.add_child(o.turret)
+			if u.d.art == "guard_tower":
+				o.head = Turn.new()
+				o.head.bone = b.find_bone("head")
+				b.add_child(o.head)
+		if u.d.has("rail"):
+			o.n.rotation.y = -u.face
 	add_child(o.n)
 	return o
 
 
 func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	var clip := "walk" if u.moving else "idle"
-	if o.sprite != null:
-		if Art.info.is_empty():
-			Art.info = JSON.parse_string(FileAccess.get_file_as_string("res://art/kinds.json"))
-		var i: Dictionary = Art.info[u.d.art]
-		var a: Array = i.anims[u.d.pre + clip] if i.anims.has(u.d.pre + clip) else i.anims.values()[0]
-		o.sprite.region_rect = Rect2((int(a[0]) + int(tick / 3.0) % int(a[1])) * float(i.cell), 0, i.cell, i.cell)
-		o.sprite.flip_h = cos(u.face) < -0.05
-		return
 	if u.d.has("rail"): # the track says where it looks
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
@@ -317,7 +272,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "attack"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
-	var facts: Dictionary = (Hd.facts if hd and Hd.has(u.d.art) else _facts).get(u.d.art, {})
+	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
@@ -327,7 +282,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				if name != o.play.current_animation or not loop:
 					o.play.stop(true)
 					o.play.play(name, 0.12)
-					if loop and hd: # or a crowd would march in step
+					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
@@ -363,7 +318,7 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
 	if p.has_animation("cast"):
-		var facts: Dictionary = _facts[u.d.art].clips.cast
+		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
 			if p.current_animation != "cast":
 				p.speed_scale = 1.0
@@ -409,20 +364,32 @@ func _turning(o: Dictionary, u: RefCounted) -> bool:
 
 
 ## Loads what these kinds of unit look like, so that nobody's first coming stops the game.
-static func warm(arts: Array, fine: bool, say := Callable()) -> void:
+static func warm(arts: Array, say := Callable()) -> void:
 	for i in arts.size():
 		if say.is_valid() and i % 3 == 0:
 			say.call("Units", float(i) / arts.size())
-		if fine and Hd.has(arts[i]):
+		if Hd.has(arts[i]):
 			for j in 3:
 				Hd.make(Hd.pick(arts[i], j), OWNERS[0]).free()
 		else:
 			_model(arts[i])
 
 
-static func _model(art: String) -> Node3D:
-	if _facts.is_empty() and FileAccess.file_exists("res://art3d/units/index.json"):
+## What is known of a model: its height, how long a step is, which clips go round.
+static func facts_of(art: String) -> Dictionary:
+	if Hd.has(art):
+		return Hd.facts[art]
+	if _facts.is_empty():
 		_facts = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/units/index.json"))
+	return _facts.get(art, {})
+
+
+## One of its own to show, without an owner.
+static func body(art: String) -> Node3D:
+	return Hd.make(art, OWNERS[3]) if Hd.has(art) else _model(art).duplicate()
+
+
+static func _model(art: String) -> Node3D:
 	if not _models.has(art):
 		_models[art] = null
 		var path := "res://art3d/units/%s.glb" % art

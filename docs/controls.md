@@ -1,8 +1,8 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
-![An army](images/hud/army-1600x900.jpg)
+![An army](images/hud/army.jpg)
 
 ## Mouse
 
@@ -38,7 +38,7 @@ Cmd does what Ctrl does.
 | F5 to F8, with Ctrl | goes to a kept place, keeps it |
 | Alt+Q W E R | the commander's powers |
 | F10, Pause, F11 | menu, pause, full screen |
-| Ctrl+Shift+F1 to F5 | for us: the three maps, fog off, what a frame costs |
+| Ctrl+Shift+F1 to F8 | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 to F8 trains, nights, bell |
 
 ## How it is made
 

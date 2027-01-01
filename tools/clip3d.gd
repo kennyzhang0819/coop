@@ -1,6 +1,6 @@
 extends SceneTree
 ## Frames of the board in motion, for ffmpeg: xvfb-run -a -s "-screen 0 1280x720x24" godot --fixed-fps 12 --resolution 1280x720 --path .
-## -s tools/clip3d.gd -- map=moor hd=1 pack=0 <folder>:<x>,<y>[,<x to>,<y to>] [frames=48] [army=<x>,<y>] [held=<seconds>]
+## -s tools/clip3d.gd -- map=moor pack=0 <folder>:<x>,<y>[,<x to>,<y to>] [frames=48] [army=<x>,<y>] [held=<seconds>]
 ## [share=<from>-<to>: only these frames, so that several runs can work on one clip] [distance=<metres>]
 ## [fight=<x>,<y>: Archers, Thornblades and Howitzers from the left, Brutes and Shamblers from the right]
 ## [stroll=<x>,<y>,<x to>,<y to>: three Archers and a Thornblade walk there]

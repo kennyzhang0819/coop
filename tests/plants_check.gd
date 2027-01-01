@@ -14,13 +14,11 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	Units.thrifty = false
-	Units.hd = true
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
 	board.open("bell")
-	Units.hd = true
 	var w: RefCounted = board.world
 	var u: RefCounted = w.spawn("thornblade", 0, Vector2(62, 58))
 	var plays := func() -> String:

@@ -2,5 +2,5 @@
 *.import
 *.uid
 __pycache__/
-art3d/units_hd/lifted/
+shots/
 art3d/units_hd/raw/

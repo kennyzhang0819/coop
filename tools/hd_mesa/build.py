@@ -1,5 +1,5 @@
 """Builds all the mesa's look is made of: python3.13 tools/hd_mesa/build.py [ground decals cliffs ...], two at a time.
-QUICK=1 bakes at half the size, for trying things out. Needs bpy numpy scipy pillow scikit-image. See docs/art-maps.md, The mesa."""
+QUICK=1 bakes at half the size, for trying things out. Needs bpy numpy scipy pillow scikit-image. See docs/land.md, The mesa."""
 import os
 import subprocess
 import sys

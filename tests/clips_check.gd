@@ -39,13 +39,21 @@ func pose(s: Skeleton3D) -> Array:
 	return range(s.get_bone_count()).map(func(i: int) -> Transform3D: return s.get_bone_pose(i))
 
 
+## Whatever a unit may look like.
+func arts() -> Array:
+	var out := {}
+	for k: String in Defs.UNITS:
+		if not Defs.UNITS[k].has("resource"):
+			out[Defs.UNITS[k].art] = true
+	return out.keys()
+
+
 ## Idle after any other clip is the same as idle from the start.
 func bones() -> void:
 	var off: Array = []
 	var n := 0
-	Units._model("wolf") # reads the index
-	for art: String in Units._facts:
-		var clips: Dictionary = Units._facts[art].clips
+	for art: String in arts():
+		var clips: Dictionary = Units.facts_of(art).clips
 		var kind := art
 		for k: String in Defs.UNITS:
 			if Defs.UNITS[k].art == art:
@@ -109,9 +117,9 @@ func states() -> void:
 	var tried := {}
 	for kind: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[kind]
-		if d.has("resource") or not Units._facts.has(d.art) and Units._model(d.art) == null:
+		if d.has("resource"):
 			continue
-		var clips: Dictionary = Units._facts[d.art].clips
+		var clips: Dictionary = Units.facts_of(d.art).clips
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.pos = MID
 		var want := func(clip: String, when: String) -> void:
@@ -168,8 +176,8 @@ func states() -> void:
 func others() -> void:
 	var fx: Node3D = board.fx
 	var none: Array = []
-	for art: String in Units._facts:
-		if not Units._facts[art].clips.has("death"):
+	for art: String in arts():
+		if not Units.facts_of(art).clips.has("death"):
 			none.append(art)
 	ok(none.is_empty(), "everybody has a death %s" % [none])
 

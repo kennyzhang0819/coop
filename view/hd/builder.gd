@@ -1,6 +1,6 @@
 extends RefCounted
 ## Stands pieces on the land: cliffs along its outlines by the rules of a theme, the rest from the plan of a map.
-## A piece is named by its file and its own name: "walls/wall_fan", "moor/rocks/cliff_a". See docs/art-maps.md.
+## A piece is named by its file and its own name: "walls/wall_fan", "painted/rocks/wall_a". See docs/land.md.
 
 const Kit := preload("res://view/hd/kit.gd")
 const Ground := preload("res://view/ground.gd")
@@ -679,15 +679,13 @@ func litter() -> void:
 					var q := p + Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5))
 					put(grown[_rng.randi() % grown.size()], Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.55, 1.0)), Vector3(q.x, g.height_at(q), q.y)), Color(1, 1, 1, 0.0).darkened(_rng.randf() * 0.2))
 			if not free:
-				if roll < (0.10 if Kit.smooth else 0.22):
+				if roll < 0.22:
 					decal(12, p, Vector2.ONE * _rng.randf_range(0.5, 1.0), turn, 0.6)
-				elif roll < 0.4 and not Kit.smooth:
+				elif roll < 0.4:
 					decal(10 + _rng.randi() % 2, p, Vector2.ONE * _rng.randf_range(0.8, 1.6), turn, 0.45)
 				continue
-			if Kit.smooth and roll >= 0.006: # few marks, each plain to see
-				continue
 			if roll < 0.022:
-				decal([0, 1, 15][_rng.randi() % 3], p, Vector2.ONE * _rng.randf_range(0.8, 1.8), turn, 0.45 if Kit.smooth else 0.7)
+				decal([0, 1, 15][_rng.randi() % 3], p, Vector2.ONE * _rng.randf_range(0.8, 1.8), turn, 0.7)
 			elif roll < 0.040:
 				decal(2 + _rng.randi() % 2, p, Vector2(_rng.randf_range(0.8, 2.2), _rng.randf_range(0.8, 1.6)), turn, 0.6)
 			elif roll < 0.058:

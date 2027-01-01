@@ -119,6 +119,7 @@ def clips(m):
         p.turn("tail", z=-30 * boom + 14 * jolt)
 
     m.info["air"] = True
+    m.info["down"] = 0.85  # seconds until it meets the ground in `death`
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", 2.8, walk, True, trail(True, (-7, 0, 0)))
     m.clip("attack", 0.7, attack, True, trail(True), hit=0.0)
