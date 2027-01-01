@@ -18,6 +18,8 @@ const LANDS := {
 }
 const Camps := preload("res://sim/camps.gd")
 const Dyes := preload("res://view/dyes.gd")
+const PULSE := 6.0 # seconds a new wave or an opened place draws rings
+const MARK := {"boss": Color("ff5a48"), "goal": Color("ffe08a"), "bonus": Color("86dc5c")}
 const TRACK := Color("3d3836")
 
 var hud: CanvasLayer
@@ -182,12 +184,22 @@ func _draw_dots() -> void:
 			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
 
 
-## What a mission shows wherever it is, since everybody hears a train: its engine in a ring of its life, and where the next one comes in.
+## What a mission shows wherever it is: trains, which everybody hears, in a ring of their life, and where the next comes in; waves from their
+## announcement on, also in the fog; and its places and bosses.
 func _marks(w: RefCounted) -> void:
 	if w.mission == null:
 		return
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
-	for m: Dictionary in w.mission.marks(w):
+	var all: Array = w.mission.marks(w)
+	for m: Dictionary in all:
+		if m.what in ["boss", "goal", "bonus"]:
+			_place_mark(w, m)
+	for m: Dictionary in all:
+		if m.what == "wave":
+			_wave(w, m)
+	for m: Dictionary in all:
+		if m.what in ["boss", "goal", "bonus", "wave"]:
+			continue
 		var gate: bool = m.what == "gate"
 		var b: float = hud.px(17)
 		var r := Rect2(at(m.p).clamp(land.position, land.end) - Vector2(b, b) / 2.0, Vector2(b, b))
@@ -196,8 +208,59 @@ func _marks(w: RefCounted) -> void:
 			r = r.grow(-hud.px(2))
 		Brush.picture(_dots, Brush.icon("copper" if m.what == "mail" else "train"), r, Color(1, 1, 1, 0.75) if gate else Color.WHITE)
 		if not gate:
-			_dots.draw_arc(r.get_center(), b * 0.62, -PI / 2.0, -PI / 2.0 + TAU, 24, Color(Brush.INK, 0.8), maxf(1.0, hud.px(2.5)), true)
-			_dots.draw_arc(r.get_center(), b * 0.62, -PI / 2.0, -PI / 2.0 + TAU * clampf(m.life, 0.0, 1.0), 24, Brush.life(m.life), maxf(1.0, hud.px(1.6)), true)
+			_ring(r.get_center(), b * 0.62, m.life)
+
+
+func _ring(mid: Vector2, r: float, life: float) -> void:
+	_dots.draw_arc(mid, r, -PI / 2.0, -PI / 2.0 + TAU, 24, Color(Brush.INK, 0.8), maxf(1.0, hud.px(2.5)), true)
+	_dots.draw_arc(mid, r, -PI / 2.0, -PI / 2.0 + TAU * clampf(life, 0.0, 1.0), 24, Brush.life(life), maxf(1.0, hud.px(1.6)), true)
+
+
+## Rings that run out from a place for the first seconds, so that one looks there.
+func _pulse(w: RefCounted, mid: Vector2, since: int, r: float, col: Color) -> void:
+	var t: float = (w.tick - since) * w.DT
+	if t < 0.0 or t > PULSE:
+		return
+	for i in 2:
+		var q := fposmod(t * 0.9 + i * 0.5, 1.0)
+		_dots.draw_arc(mid, r * (0.6 + 1.9 * q), 0, TAU, 28, Color(col, (1.0 - q) * minf(1.0, PULSE - t)), maxf(1.0, hud.px(2)), true)
+
+
+## Foes on their way: an arrowhead that goes with them and points where they go, larger the more they are.
+func _wave(w: RefCounted, m: Dictionary) -> void:
+	var mid := at(m.p).clamp(land.position + Vector2.ONE * hud.px(5), land.end - Vector2.ONE * hud.px(5))
+	var to: Vector2 = (m.to - m.p).normalized()
+	if to == Vector2.ZERO:
+		to = Vector2.DOWN
+	var s: float = hud.px(wave_size(m.army))
+	_pulse(w, mid, m.since, s * 1.3, Brush.BAD)
+	var side := to.orthogonal()
+	for q: Array in [[1.35, Color(Brush.INK, 0.95)], [1.0, Color("ff4a3c")]]:
+		var k: float = s * q[0]
+		_dots.draw_colored_polygon(PackedVector2Array([mid + to * k, mid - to * k * 0.75 + side * k * 0.82, mid - to * k * 0.28, mid - to * k * 0.75 - side * k * 0.82]), q[1])
+	_dots.draw_colored_polygon(PackedVector2Array([mid + to * s * 0.78, mid - to * s * 0.52 + side * s * 0.58, mid - to * s * 0.16]), Color("ff9a78")) # lit on one side
+
+
+static func wave_size(army: float) -> float:
+	return clampf(4.5 + sqrt(maxf(0.0, army)) * 0.55, 5.0, 11.0)
+
+
+## A boss or a place of the mission: quiet before its time, strong while it counts, grey when it is done.
+func _place_mark(w: RefCounted, m: Dictionary) -> void:
+	var b: float = hud.px({"boss": 24.0, "goal": 19.0, "bonus": 14.0}[m.what])
+	var on: bool = m.state == "on"
+	if not on:
+		b *= 0.72
+	var mid := at(m.p).clamp(land.position + Vector2.ONE * b * 0.5, land.end - Vector2.ONE * b * 0.5)
+	if on:
+		_pulse(w, mid, m.since, b * 0.7, MARK[m.what])
+	Brush.picture(_dots, Brush.icon("mark_" + m.what), Rect2(mid - Vector2(b, b) / 2.0, Vector2(b, b)), tint_of(m.state))
+	if on and m.get("life", -1.0) >= 0.0:
+		_ring(mid, b * 0.6, m.life)
+
+
+static func tint_of(state: String) -> Color:
+	return Color.WHITE if state == "on" else (Color(0.62, 0.6, 0.66, 0.85) if state == "waits" else Color(0.34, 0.34, 0.36, 0.7))
 
 
 func _camp(c: Dictionary) -> Rect2:

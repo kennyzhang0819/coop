@@ -96,7 +96,7 @@ func _init() -> void:
 				play.orders.mouse += Vector2(root.size.x * 0.04, 0)
 				play.words.update()
 				await process_frame
-			"pinged", "train":
+			"pinged", "train", "marks":
 				for p: Dictionary in play.pings:
 					p.t = Time.get_ticks_msec() - 700
 				play.words._marks.layer = 5 # over the picture of the land
@@ -368,6 +368,9 @@ func _select(scene: String) -> void:
 			play.mission.heard({"e": "say", "k": "train", "bad": true, "pos": Vector2(174, 70), "text": "A train in 30 seconds, on the upper track"})
 			play.pings[-1].t -= 700
 			play.hud.over.loud.t = 3.0
+		"marks": # one of every mark of a mission
+			play.select.put(ours)
+			world.mission = load("res://tools/hud/some_marks.gd").of(world)
 		"goals":
 			play.select.put([hall])
 			play.hud.goals.put([{"text": "Stop the trains", "progress": "2/8"}, {"text": "Lose no more than three", "progress": "1/3"}, {"text": "Find the signal box", "state": "done"},
