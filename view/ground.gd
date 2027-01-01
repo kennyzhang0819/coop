@@ -24,6 +24,7 @@ var rim := PackedFloat32Array()
 var field: Array[PackedFloat32Array] = []
 var top: Array[PackedFloat32Array] = []
 var deep := -7.0 # how far down the land falls
+var over := 0.0 # where one points at nothing but water or a chasm: the water, or as high as low ground
 var steep: Array[Rect2i] = []
 
 var _noise := FastNoiseLite.new()
@@ -38,6 +39,7 @@ func _init(map: Dictionary, look: Dictionary) -> void:
 		for i in row.length():
 			cells.append(row.unicode_at(i) - 48)
 	deep = look.get("deep", -7.0)
+	over = look.get("water", 0.0)
 	_noise.seed = int(look.get("seed", 1))
 	_noise.frequency = 0.09
 	_noise.fractal_octaves = 3
@@ -74,6 +76,11 @@ func height_at(p: Vector2) -> float:
 		if _tri(field[l], x, y, g) > 0.0:
 			return _tri(top[l], x, y, g)
 	return 0.0
+
+
+## The same for the pointer, marks and whoever flies: never the bed of a lake or a chasm.
+func face_at(p: Vector2) -> float:
+	return height_at(p) if cell(floori(p.x), floori(p.y)) != 0 else maxf(height_at(p), over)
 
 
 func sample(a: PackedFloat32Array, p: Vector2) -> float:

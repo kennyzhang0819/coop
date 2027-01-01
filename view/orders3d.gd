@@ -483,14 +483,16 @@ func _let_go(e: InputEventMouseButton) -> void:
 		if e.shift_pressed:
 			if not who.is_empty():
 				sel.add(who)
-		elif not who.is_empty():
-			sel.put(who)
+		else:
+			sel.put(who) # nobody in it: nobody selected, as by a click on empty ground
 		return
 	var u: RefCounted = sel.at(e.position)
 	var now := Time.get_ticks_msec()
 	if u == null:
 		_click_id = 0
 		_click_kind = ""
+		if not (e.shift_pressed or e.ctrl_pressed or e.meta_pressed):
+			sel.put([])
 		return
 	var twice: bool = now - _click_at < 350 and (u.id == _click_id or u.kind == _click_kind and u.owner == _click_owner and e.position.distance_to(_click_spot) < play.hud.px(8)) # they walk on between the two
 	_click_at = now

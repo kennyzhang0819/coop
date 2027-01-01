@@ -87,9 +87,10 @@ func begin() -> void:
 	_lit_id = 0
 
 
-## A marker where an order goes.
+## A marker where an order goes. With somebody in the air under that order also one up there, and a beam between them.
 func order(p: Vector2, go: bool) -> void:
-	spots.append({"p": p, "t": Time.get_ticks_msec(), "col": GO if go else HIT})
+	var air: bool = play.select.mine().any(func(u: RefCounted) -> bool: return u.air and not u.structure)
+	spots.append({"p": p, "t": Time.get_ticks_msec(), "col": GO if go else HIT, "air": air})
 	if spots.size() > 24:
 		spots.pop_front()
 
@@ -107,6 +108,9 @@ func draw(_delta: float) -> void:
 	spots = spots.filter(func(s: Dictionary) -> bool: return now - s.t < ANSWER)
 	for s: Dictionary in spots:
 		_arrows(s.p, (now - s.t) / float(ANSWER), s.col)
+		if s.air:
+			_arrows(s.p, (now - s.t) / float(ANSWER), s.col, Units.FLY)
+			_beam(s.p, (now - s.t) / float(ANSWER), s.col)
 	_paths()
 	_aim()
 	paint.clear_surfaces()
@@ -199,7 +203,7 @@ func _shine(u: RefCounted) -> void:
 
 func _at(p: Vector2) -> Vector3:
 	var g: RefCounted = play.board.ground
-	return Vector3(p.x, g.height_at(p.clamp(Vector2.ZERO, Vector2(g.size) - Vector2(0.01, 0.01))) + LIFT, p.y)
+	return Vector3(p.x, g.face_at(p.clamp(Vector2.ZERO, Vector2(g.size) - Vector2(0.01, 0.01))) + LIFT, p.y)
 
 
 func _tri(a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
@@ -251,13 +255,30 @@ func _disc(p: Vector2, r: float, col: Color) -> void:
 
 
 ## Four darts that close in on the place.
-func _arrows(p: Vector2, t: float, col: Color) -> void:
+func _arrows(p: Vector2, t: float, col: Color, up := 0.0) -> void:
 	var c := Color(col, 0.9 * (1.0 - t * t))
 	var off := lerpf(0.8, 0.15, 1.0 - pow(1.0 - t, 2.0))
 	for i in 4:
 		var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0)
 		var s := d.orthogonal() * 0.15
-		_tri(_at(p + d * off), _at(p + d * (off + 0.42) + s), _at(p + d * (off + 0.42) - s), c)
+		if up > 0.0:
+			var m := _at(p) + Vector3(0, up, 0)
+			var tip := func(q: Vector2) -> Vector3: return m + Vector3(q.x, 0, q.y)
+			_tri(tip.call(d * off), tip.call(d * (off + 0.42) + s), tip.call(d * (off + 0.42) - s), c)
+		else:
+			_tri(_at(p + d * off), _at(p + d * (off + 0.42) + s), _at(p + d * (off + 0.42) - s), c)
+
+
+## From the land, or the water, up to where they fly. The camera never turns, so it is flat toward it.
+func _beam(p: Vector2, t: float, col: Color) -> void:
+	var a := _at(p)
+	var b := a + Vector3(0, Units.FLY, 0)
+	for q: Array in [[0.11, 0.22], [0.035, 0.8]]:
+		var side := Vector3(q[0], 0, 0)
+		var c := Color(col, q[1] * (1.0 - t * t))
+		var low := Color(c, c.a * 0.35)
+		_verts.append_array([a - side, a + side, b + side, a - side, b + side, b - side])
+		_cols.append_array([low, low, c, low, c, c])
 
 
 # --- where they are going ---

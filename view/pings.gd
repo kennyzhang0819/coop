@@ -112,7 +112,7 @@ func _draw_land() -> void:
 
 ## Where a place of the land is on the screen, INF if it is beyond its edge.
 func on_screen(p: Vector2) -> Vector2:
-	var land := Vector3(p.x, play.board.ground.height_at(p), p.y)
+	var land := Vector3(p.x, play.board.ground.face_at(p), p.y)
 	var cam: Camera3D = play.board.cam
 	if cam.is_position_behind(land):
 		return Vector2.INF
