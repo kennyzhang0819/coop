@@ -41,32 +41,6 @@
    }
   }
  },
- "canopy_ark": {
-  "faction": "plants",
-  "height": 3.6,
-  "wide": 5.45,
-  "tris": 5954,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.5,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 2.0,
-    "loop": false
-   }
-  }
- },
  "cellar": {
   "faction": "humans",
   "height": 0.8,
@@ -592,40 +566,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "watchpod": {
-  "faction": "plants",
-  "height": 1.1,
-  "wide": 1.04,
-  "tris": 1606,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.0
-   },
-   "set": {
-    "seconds": 0.9,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }
