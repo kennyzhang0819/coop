@@ -20,6 +20,10 @@
    "loop": false,
    "hit": 0.43
   },
+  "rise": {
+   "seconds": 2.3,
+   "loop": false
+  },
   "death": {
    "seconds": 1.7,
    "loop": false
