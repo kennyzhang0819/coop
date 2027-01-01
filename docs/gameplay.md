@@ -58,6 +58,5 @@ Workers and all they did (gathering, building, repairing); Cellars, Blowflies as
 - [ ] A building is placed by the player. Or should the base come finished, and ore go into units and upgrades only?
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
 - [ ] Camps on foundry and mesa
-- [x] Models of their own for Bog Hexer and Stone Brothers
-- [ ] Models of their own for Moor Bull and Moor Wolf: they borrow the Rhino and the Dire Wolf
+- [x] Models of their own for the guards
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

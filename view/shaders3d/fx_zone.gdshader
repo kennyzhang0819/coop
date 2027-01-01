@@ -64,33 +64,43 @@ void fragment() {
 	float seam = smoothstep(aa, -aa, abs(m - r * grown + 0.07) - 0.11 * smoothstep(0.34, 0.60, stroke));
 	int seam_hue = more.y > 0.5 ? 13 : hue;
 	float seam_a = 0.95;
-	if (shape == 0) { // storm: a flower that whirls
+	if (shape == 0) { // storm: under the cloud it is dark, and light runs round; that of the Blight is a whirl
 		float w = an + 3.4 / (d + 0.45) + now * 2.6;
 		float arm = abs(fract(w / 6.2832 * 5.0) - 0.5) * 2.0 + (n - 0.5) * 0.9;
-		float t = 0.16 + 0.62 * smoothstep(0.35, 1.0, arm) * smoothstep(0.02, 0.45, d) + 0.35 * smoothstep(0.30, 0.0, d);
-		c = paint(hue, t, 0.05);
-		float tongues = scallop(an + now * 1.5, d, 11.0, 0.84, 1.0, 0.8);
-		a = smoothstep(-0.03, 0.03, tongues) * step(d, 1.0) * mix(0.50, 0.92, smoothstep(0.4, 0.75, t)) * grown;
+		float edge = 1.0 - d + (g(vec2(an * 0.8 + now * 0.2, seed)) - 0.5) * 0.16;
+		if (hue == 9) {
+			float t = 0.16 + 0.62 * smoothstep(0.35, 1.0, arm) * smoothstep(0.02, 0.45, d) + 0.35 * smoothstep(0.30, 0.0, d);
+			c = paint(hue, t, 0.05);
+			a = smoothstep(0.0, 0.03, edge) * step(d, 1.0) * mix(0.30, 0.90, smoothstep(0.4, 0.75, t)) * grown;
+		} else {
+			c = paint(hue, 0.10 + 0.25 * smoothstep(0.55, 0.95, arm) * smoothstep(0.25, 0.9, d), 0.05);
+			a = smoothstep(0.0, 0.03, edge) * step(d, 1.0) * (0.34 + 0.34 * smoothstep(0.55, 0.95, d)) * grown;
+		}
 		seam *= 0.0;
-	} else if (shape == 1) { // ward: a ring of petals that turns slowly, the middle left clear
-		float petal = scallop(an + now * 0.16, d, 16.0, 0.80, 0.995 * grown, 0.55), inner = scallop(an - now * 0.10 + 0.2, d, 16.0, 0.72, 0.90 * grown, 0.6);
-		float e = d > 0.80 ? petal : -1.0, e2 = d > 0.72 ? inner : -1.0;
-		c = paint(hue, e2 > 0.0 ? 0.70 + 0.25 * e2 : 0.40 + 0.3 * step(fract((an + now * 0.16) / 6.2832 * 16.0), 0.5), 0.04);
-		a = max(smoothstep(0.0, 0.05, e), smoothstep(0.0, 0.05, e2)) * 0.9;
-		float wash = in_it * 0.13;
+	} else if (shape == 1) { // ward: a band woven of two strands of sunlight; within it nothing is hidden
+		float turn = an + now * 0.12, x = turn / 6.2832 * 15.0 * 2.0 * 3.1416;
+		float y = (d - 0.925 * grown) / 0.058, s1 = abs(y - sin(x)), s2 = abs(y + sin(x));
+		bool over = cos(x) * sin(x * 0.5 + 0.8) > 0.0;
+		float st = over ? s1 : s2, su = over ? s2 : s1, wd = 0.36 * sqrt(1.0 + 0.9 * cos(x) * cos(x));
+		float ea = smoothstep(wd, wd - 0.10, st), eb = smoothstep(wd, wd - 0.10, su);
+		c = ea > 0.05 ? paint(hue, 0.95 - st / wd * 0.75, 0.05) : paint(hue, 0.60 - su / wd * 0.5, 0.05);
+		a = max(ea, eb) * 0.95;
+		float wash = in_it * (0.05 + 0.13 * smoothstep(0.55, 0.92, d));
 		c = mix(paint(hue, 0.9, 0.05), c, step(0.01, a));
 		a = max(a, wash);
 		seam *= 0.0;
-	} else if (shape == 2) { // time warp: a sundial of petals, its shade going round too slowly
-		float petal = d > 0.78 ? scallop(an, d, 12.0, 0.78, 0.99, 0.6) : -1.0;
-		float k = fract(d * 2.6 + now * 0.22), ring = smoothstep(0.10, 0.06, abs(k - 0.5)) * smoothstep(0.75, 0.6, d);
-		float hand = abs(fract((an - now * 0.55) / 6.2832 + 0.5) - 0.5) * 6.2832 * d;
-		float shade = smoothstep(0.02, 0.0, hand - 0.16 * smoothstep(0.80, 0.0, d)) * step(d, 0.80);
-		float trail = fract((now * 0.55 - an) / 6.2832);
-		float t = 0.28 + ring * 0.35 + 0.18 * smoothstep(0.35, 0.0, trail) * step(d, 0.78);
-		t = petal > 0.0 ? 0.40 + 0.28 * step(0.25, petal) : mix(t, 0.74, shade);
-		c = paint(hue, t, 0.05);
-		a = petal > 0.0 ? 0.95 : in_it * step(d, 0.80) * mix(0.42, 0.9, max(shade, ring * 0.5));
+	} else if (shape == 2) { // time warp: a dial. Twelve strokes, two lines, and a hand that goes round too slowly
+		float h12 = fract(an / 6.2832 * 12.0 + 0.5) - 0.5, quarter = step(abs(fract(an / 6.2832 * 4.0 + 0.5) - 0.5), 0.13);
+		float mark = smoothstep(0.012, 0.0, abs(h12) * 6.2832 / 12.0 * d - mix(0.013, 0.026, quarter)) * step(mix(0.80, 0.74, quarter), d) * step(d, 0.90);
+		float l1 = smoothstep(0.014, 0.008, abs(d - 0.965 * grown)), l2 = smoothstep(0.008, 0.003, abs(d - 0.715)) * step(0.3, grown);
+		float a1 = (an - now * 0.35), side1 = fract(a1 / 6.2832 + 0.5) - 0.5, hand = abs(side1) * 6.2832 * d;
+		float blade = smoothstep(0.014, 0.0, hand - 0.062 * smoothstep(0.70, 0.10, d) * smoothstep(0.02, 0.10, d)) * step(d, 0.70) * step(abs(side1), 0.25);
+		float trail = pow(1.0 - fract((now * 0.35 - an) / 6.2832), 7.0) * step(d, 0.715);
+		float hub = smoothstep(0.014, 0.006, abs(d - 0.07));
+		float line = max(max(mark, blade), max(l1, max(l2 * 0.8, hub)));
+		c = paint(hue, max(0.10, line * 0.90 + 0.0), 0.06);
+		c = mix(c, paint(hue, 0.60, 0.06), (1.0 - line) * smoothstep(0.1, 0.9, trail));
+		a = max(line * 0.95, in_it * (0.12 + 0.34 * trail + 0.24 * smoothstep(0.70, 0.96, d)));
 		seam *= 0.0;
 	} else if (shape == 3) { // murk: lumps of fog that roll, each with a lit back
 		vec2 q = p * 0.095 + vec2(now * 0.022, seed);
@@ -106,11 +116,11 @@ void fragment() {
 		a = in_it * mix(0.22, 0.85, band) * step(d, 1.0);
 		seam *= 0.0;
 	} else if (shape == 5) { // trap: a few leaves that lie in a ring, hardly seen
-		float e = scallop(an + 0.12 * sin(now * 0.7), d, 9.0, 0.88, 0.985, 0.7) * step(0.88, d);
-		c = paint(hue, 0.45 + 0.3 * step(0.3, e), 0.05);
-		a = smoothstep(0.0, 0.05, e) * 0.5;
-		float near = scallop(an - now * 0.1, m / 1.5, 7.0, 0.35, 1.0, 0.6);
-		a = max(a, smoothstep(0.0, 0.04, near) * step(m, 1.5) * 0.42);
+		float six = abs(fract(an / 6.2832 * 6.0 + 0.5) - 0.5) / 6.0 * 6.2832; // rime in six branches, as far as he must come; and points at the edge
+		float stem = smoothstep(0.03, 0.01, abs(sin(six)) * m - 0.02) * step(m, 1.5), twig = smoothstep(0.03, 0.01, abs(fract((m * cos(six) - abs(sin(six)) * m * 0.9) * 2.0) - 0.5) * 0.5 - 0.03) * step(abs(sin(six)) * m, 0.34 * (1.5 - m)) * step(m, 1.5);
+		float tip = scallop(an, d, 12.0, 0.95, 1.0, 1.0);
+		c = paint(hue, 0.85, 0.05);
+		a = max(max(stem, twig) * 0.5, smoothstep(0.0, 0.1, tip) * step(0.95, d) * 0.55);
 		seam *= 0.0;
 	} else if (shape == 6 || shape == 18) { // a charge (6) or a blow of hooves and fists (18) to come: the ground glows and breaks outwards
 		float full = gone * 1.04;
@@ -205,7 +215,7 @@ void fragment() {
 			}
 		}
 		c = paint(hue, t, 0.05);
-		a = leaf > 0.0 ? 0.88 : in_it * step(d, 0.9) * (0.16 + 0.26 * smoothstep(0.50, 0.53, f));
+		a = leaf > 0.0 ? 0.88 : in_it * step(d, 0.9) * (0.05 + 0.20 * smoothstep(0.50, 0.53, f) * smoothstep(0.1, 0.8, d));
 		seam *= 0.0;
 	} else if (shape == 13) { // under the rolling ball: as far as it will burst
 		float e = scallop(an + now * 1.2, d, 9.0, 0.70, 1.0, 0.7) * step(0.70, d);
@@ -237,8 +247,9 @@ void fragment() {
 		seam = 0.0;
 	}
 	if (more.y > 0.5 && shape != 14 && shape != 17) { // the enemy's: its outer border is red
-		c = mix(c, paint(13, 0.45 + 0.35 * step(0.96, d), 0.05), smoothstep(0.88, 0.91, d));
-		a = max(a, 0.55 * smoothstep(0.93, 0.95, d) * in_it);
+		float band = min(0.16, 0.26 / r), red = smoothstep(1.0 - band, 1.0 - band * 0.85, d) * step(d, 1.0) * grown;
+		c = mix(c, paint(13, 0.45 + 0.35 * step(1.0 - band * 0.5, d), 0.05), red);
+		a = max(a, 0.92 * red);
 	}
 	c = mix(c, paint(seam_hue, 0.72, 0.05), seam * seam_a);
 	a = max(a, seam * seam_a) * alive;

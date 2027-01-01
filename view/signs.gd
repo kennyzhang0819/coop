@@ -46,6 +46,7 @@ func _draw() -> void:
 			_calling(u)
 	for c: Dictionary in w.camps:
 		_camp(c)
+	_in_hand()
 	var now := Time.get_ticks_msec()
 	paid = paid.filter(func(q: Dictionary) -> bool: return now - q.t < 2600)
 	for q: Dictionary in paid:
@@ -53,6 +54,21 @@ func _draw() -> void:
 		var at := _on(q.p, 1.5 + t * 2.0)
 		if at != Vector2.INF:
 			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+
+
+## Why the building in hand cannot stand where it is held, or what is missing for it.
+func _in_hand() -> void:
+	var q: Dictionary = play.marks.place.now
+	if q.is_empty() or q.err == "":
+		return
+	var at := _on(Vector2(q.mid.x, q.plot.end.y), 0.0)
+	if at == Vector2.INF:
+		return
+	at.y += play.hud.px(16)
+	_loud(at, q.err, play.hud.font_px(18), Brush.WARN if q.state == "poor" else Brush.BAD)
+	if q.state == "poor":
+		var list: Array = [["ore", q.ore], ["oil", q.oil]].filter(func(c: Array) -> bool: return c[1] > 0)
+		_prices(at + Vector2(0, play.hud.px(21)), list, play.hud.font_px(16), "-", 1.0, Brush.WARN)
 
 
 ## A place on the screen over the land, INF if it is not on it.
@@ -142,7 +158,7 @@ func _camp(c: Dictionary) -> void:
 	_prices(at + Vector2(0, play.hud.px(17)), [["ore", c.d.pays[0]], ["oil", c.d.pays[1]]], play.hud.font_px(15), "", 1.0)
 
 
-func _prices(at: Vector2, list: Array, f: int, sign_: String, a: float) -> void:
+func _prices(at: Vector2, list: Array, f: int, sign_: String, a: float, col := Brush.CREAM) -> void:
 	var b := f * 1.15
 	var wide := 0.0
 	for q: Array in list:
@@ -151,7 +167,7 @@ func _prices(at: Vector2, list: Array, f: int, sign_: String, a: float) -> void:
 	for q: Array in list:
 		Brush.picture(_face, Brush.icon(q[0]), Rect2(x, at.y - b / 2.0, b, b), Color(1, 1, 1, a))
 		x += b
-		_loud(Vector2(x, at.y), sign_ + str(int(q[1])), f, Color(Brush.CREAM, a), -1)
+		_loud(Vector2(x, at.y), sign_ + str(int(q[1])), f, Color(col, a), -1)
 		x += Brush.wide(sign_ + str(int(q[1])), f, true) + f * 0.7
 
 

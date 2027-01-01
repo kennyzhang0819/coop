@@ -232,7 +232,7 @@ def clips(m, q):
         fist(p, home + Vector((0.06, 0, 0.62 * beat)), -30 * beat)
         for r in ("runes", "runes2"):
             p.size(r, 1.0 if s < 1.35 else 0.02)
-        p.size("heart", max(0.02, 1 + 0.9 * mad + 0.2 * mad * math.sin(s * 25) - 1.0 * ease(s, (1.3, 0), (1.5, 1))))
+        p.size("heart", max(0.02, 1 + 0.22 * mad + 0.10 * mad * math.sin(s * 25) - 1.0 * ease(s, (1.3, 0), (1.5, 1))))
         for i in range(N):
             M(p, f"stub{i}", 0.10 * math.sin(s * 11 + i) * mad, 0.14 * (i + 1) * 0.5 * mad, 0.12 * math.sin(s * 13 + 2 * i) * mad)
         for b_, w in (("stub0", 1.20), ("stub1", 1.26), ("stub2", 1.32), ("fist", 1.42), ("fore", 1.48), ("arm", 1.54), ("head", 1.70)):

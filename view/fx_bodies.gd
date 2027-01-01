@@ -65,6 +65,14 @@ static func _make(name: String) -> Mesh:
 		"blade":
 			for i in 3:
 				_fin(s, i * TAU / 3.0, [Vector2(-0.06, 0.05), Vector2(-0.16, 0.42), Vector2(0.10, 0.52), Vector2(0.10, 0.10)], Color(0.9, 0.95, 0.9, 0.4))
+		"moon": # the Glaive Bat's crescent of bone, lying flat
+			for i in 8:
+				var q: Array = []
+				for j: int in [i, i + 1]:
+					var a := (j / 8.0 - 0.5) * 4.1
+					var w := 0.17 * pow(maxf(0.0, cos((j / 8.0 - 0.5) * PI)), 0.55) + 0.004
+					q.append_array([Vector3(cos(a), 0, sin(a)) * (0.34 - w * 0.5), Vector3(cos(a), 0, sin(a)) * (0.34 + w * 0.5)])
+				_plate(s, [q[0], q[1], q[3], q[2]], 0.03)
 		"shard": # a bent plate torn from armour
 			_plate(s, [Vector3(-0.5, 0.05, -0.32), Vector3(0.42, -0.02, -0.40), Vector3(0.55, 0.03, 0.18), Vector3(0.05, 0.14, 0.42), Vector3(-0.45, 0.02, 0.30)], 0.05)
 		"splint":

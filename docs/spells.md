@@ -8,13 +8,24 @@ Five of them, as they were and as they are:
 
 ![Storm, leap, roar, siege shell, blink: before above, after below](images/fx/spells_five.jpg)
 
-`~` is what is still weak, said below.
+The ten largest, twice as large:
+
+![Nuke](images/fx/large/nuke.jpg)
+![Recall](images/fx/large/recall.jpg)
+![Stasis](images/fx/large/stasis.jpg)
+![Storm](images/fx/large/storm.jpg)
+![Time warp](images/fx/large/timewarp.jpg)
+![Blink](images/fx/large/blink.jpg)
+![Great Cannon](images/fx/large/yamato.jpg)
+![Sunstrike](images/fx/large/p_sunstrike.jpg)
+![Ward](images/fx/large/ward.jpg)
+![Leap](images/fx/large/leap.jpg)
 
 ## Humans: blue light, orange fire, steam and cogs
 
 | Ability | What one sees |
 | --- | --- |
-| `stim`, `stim_heavy` | the artist's clip; for as long as it lasts a ring of small flames at the feet, sparks behind who runs |
+| `stim`, `stim_heavy` | the artist's clip; for as long as it lasts a glow runs under the skin, and light trails behind who runs |
 | the siege gun's shell | a tongue of fire, a streak that hops over the field, a ball of fire, a hole that stays |
 | `siege`, `land`, `defend`, `to_flamer` ... and back | a cog of light and steam from the joints; as it locks, sparks and dust |
 | `blast_charge` | a bomb with its fuse; the ground glows and cracks outwards to the edge; the ball of fire, as large as it hurts |
@@ -28,7 +39,7 @@ Five of them, as they were and as they are:
 | `blackout` | a bell of lightning that falls shut, as wide as it takes |
 | `cloak`, `cloak_ship` | steam closes round him |
 | `boost` | a blue flame and steam behind |
-| `autogun`, `load`, `unload` ~ | threads of blue light and a small cog |
+| `autogun`, `load`, `unload` | a flash, steam and a cog where the gun is set down; a cone of blue light with a cog at its foot for who goes in or out |
 | `jump` | a ball of light grows round the ship, a cog turns where it will be; waves and steam at both ends |
 | `scan` | a ray from the sky, a wave, rings as on water |
 | `p_gunships`, `p_daybreak` | they come in on tails of blue light and steam |
@@ -44,8 +55,8 @@ Five of them, as they were and as they are:
 | `devour` | two rows of fangs shut; blood; leaves of health under him |
 | `bile` | a drop high over the field, its shade grows, a splash |
 | `fungus` | three sacks burst; a mat as wide as it holds, toadstools on it, drops at the feet, until it is over |
-| `dominate` | two threads of spore that wind from him to whom he leads |
-| `sprout`, `hatch`, `impostor` ~ | earth and a splash |
+| `dominate` | an eye opens under him; two threads of spore wind from him to whom he leads |
+| `sprout`, `hatch`, `impostor` | earth flies, a splash, toadstools round the sporeling, a puff round the spy |
 | `transfuse` | sap in an arc, a flower of leaves, crosses |
 | `caustic`, `gum` | a stream that bends and boils where it meets; lumps on the roof and a pool round the house |
 | `abduct` | the tongue, and he flies with it |
@@ -58,29 +69,29 @@ Five of them, as they were and as they are:
 | `p_moss` | two waves of green, thorns that come and go, leaves |
 | `p_bile_rain` | pools that run into each other and boil; drops as thick as an arm |
 
-## Plants: petals, leaves, sun and dew; indigo for what is strange
+## Plants: sun, dew, leaves and roots; indigo for what is strange. Petals only for what heals and grows
 
 | Ability | What one sees |
 | --- | --- |
-| `storm` | a dark flower that whirls, lightning on who stands in it, petals |
-| `blink`, `blink_dark` | a blossom shuts here and opens there |
-| `align` | a sunflower opens under it, rays run into the lens; a small wreath of sun stays |
-| `ward` | a ring of golden petals, the middle left clear |
+| `storm` | a thundercloud hangs over the place, lightning strikes out of it on who stands in its shade |
+| `blink`, `blink_dark` | the air is torn from top to bottom where he was and where he is, a thread between the two |
+| `align` | the sun's face, a ring with long and short rays, stands about the lens; rays run into it |
+| `ward` | a band woven of two strands of sunlight; nothing within it is hidden |
 | `wall_in` | a hedge of thorns in two rows out of broken earth |
-| `mirage` | his light runs out to both sides, a flower under each copy |
+| `mirage` | strokes of light are drawn up through him and each copy, as a mirror would be |
 | `shade` | a wreath under him and under his shade, that shrinks with the time left |
-| `backfire` | his own light blossoms out of him |
+| `backfire` | his own lightning is torn out of him to all sides |
 | `merge`, and who grows in | a green bud that swells and opens |
-| `nova_ball` | a seed of light that rolls and tears petals; a burst as large as it hurts |
-| `lift` | bands of wind hold him, leaves go round |
-| `reveal` | rings as on water, petals at the edge |
-| `stasis` | a bud under leaves; a flower to the edge; whom it holds stands in a bud of ice-blue petals |
+| `nova_ball` | a seed of light that rolls; a burst as large as it hurts |
+| `lift` | bands of wind hold him up over his shade |
+| `reveal` | an eye opens in the middle, rings as on water |
+| `stasis` | a shard of ice in a star of rime; it bursts into plates of ice to the edge; whom it holds stands among crystals |
 | `canopy` | a wreath of leaves, their shade, leaves that fall |
-| `timewarp` | a sundial of petals, its hand goes round too slowly |
-| `recall` | a blossom shuts over them and opens under the Ark |
-| `watch`, `phase` and back | petals open |
+| `timewarp` | a dial: twelve strokes, and a hand that goes round too slowly |
+| `recall` | roots break open under those who are called, and again under the Ark |
+| `watch`, `phase` and back | an eye opens; roots go down and hold it |
 | `p_field` | a drop of dew falls, a flower, a wave of green |
-| `p_sunstrike` | a blade of sun, a burst, a scorched flower |
+| `p_sunstrike` | the sun's face on the ground, a blade of sun, a burst, burnt ground |
 | `p_dewfall` | a drop on each, and a wreath of dew while the shield holds |
 | `p_sunbeam` | the ray walks over ground that cracks and glows, and leaves it burnt |
 
@@ -94,9 +105,6 @@ Five of them, as they were and as they are:
 
 ## Still weak
 
-- The same wave runs out from many of them. It tells how far a spell reaches, but it is the one shape one gets tired of.
-- `autogun`, `load`, `unload`, `sprout` and `impostor` are small and get lost in a crowd.
-- The mark of a stimulated soldier is a closed ring and sits where the ring of who is selected does.
-- Smoke of several shells at once still looks lumpy.
-- The red border of an enemy's storm is thin under its petals.
+- In a thick crowd of large bodies a dial or a ring on the ground is half hidden; the storm is seen by its bolts.
+- The ice of several held units runs together into one block.
 - Nothing has been seen on a real graphics card; the cloud draws in software.

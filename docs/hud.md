@@ -59,6 +59,14 @@ Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of
 
 Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`). **Danger**: whatever of the foe or a guard is about to strike a place (slam, charge, bile) has one mark, `DANGER`: a red turn of the brush, and red that runs out to it; when it is there, it strikes. A new one of that sort goes into the same line of `show_all`.
 
+## A building in hand
+
+`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
+
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; moss for Beasts, fields for Plants. **Not enough**: amber on good ground, with what is missing.
+- What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
+- The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
+
 ## The other player
 
 [Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; in the colour of who says it, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.

@@ -36,32 +36,6 @@
    }
   }
  },
- "bat": {
-  "faction": "beasts",
-  "height": 1.06,
-  "wide": 1.95,
-  "tris": 1774,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.65,
-    "loop": false,
-    "hit": 0.18
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "bile_pump": {
   "faction": "beasts",
   "height": 2.97,
@@ -349,33 +323,6 @@
    },
    "death": {
     "seconds": 1.7,
-    "loop": false
-   }
-  }
- },
- "chopper": {
-  "faction": "humans",
-  "height": 1.35,
-  "wide": 2.12,
-  "tris": 1540,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.18
-   },
-   "death": {
-    "seconds": 1.0,
     "loop": false
    }
   }
@@ -848,32 +795,6 @@
    }
   }
  },
- "mosquito": {
-  "faction": "beasts",
-  "height": 1.29,
-  "wide": 2.1,
-  "tris": 3078,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.3
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "mothling": {
   "faction": "beasts",
   "height": 0.53,
@@ -1337,33 +1258,6 @@
    },
    "death": {
     "seconds": 1.7,
-    "loop": false
-   }
-  }
- },
- "thunderer": {
-  "faction": "humans",
-  "height": 2.48,
-  "wide": 1.96,
-  "tris": 3630,
-  "stride": 1.5,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.22
-   },
-   "death": {
-    "seconds": 1.5,
     "loop": false
    }
   }
