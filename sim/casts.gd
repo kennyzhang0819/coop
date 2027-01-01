@@ -415,6 +415,8 @@ func _zone(k: String, u: Unit, at: Vector2, ab: Dictionary, more := {}) -> Dicti
 
 func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 	var ab := spot(a)
+	if t != null and t.tame and t.team != u.team: # a spell wakes a camp, whether it hurts or not
+		t.hit_tick = tick
 	match a:
 		"stim", "stim_heavy":
 			add_buff(u, "stim", ab.time)

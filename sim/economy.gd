@@ -368,22 +368,29 @@ func deliver(b: Unit, kind: String) -> Unit:
 
 ## Fights its way to the rally point, or to the unit that stands for it, wherever that is by then.
 func _send_to_rally(b: Unit, u: Unit) -> void:
-	if b.rally == Vector2.INF or b.rally.distance_to(u.pos) < 2.0:
+	var what := unit(b.rally_u)
+	if b.rally == Vector2.INF or b.rally.distance_to(u.pos) < 2.0 and not (u.worker and what != null):
 		return
-	var o := {"t": "amove" if u.d.armed else "move", "p": b.rally}
-	if b.rally_u != 0:
-		o["u"] = b.rally_u
+	# room round it, or the last would push for ever to stand where others do
+	var o := {"t": "amove" if u.d.armed else "move", "p": b.rally, "g": b.rally, "room": 2.0 + (what.r if what != null else 0.0)}
+	if what != null and not what.structure and not what.d.has("resource"):
+		o["u"] = what.id
+	elif what != null and u.worker and _tell_gather([u] as Array[Unit], {"u": what.id}, false) == "":
+		return
 	u.orders = [o]
 
 
-## A rally point that stands for a unit goes where it goes, and stays where it fell.
+## A rally point that stands for a unit goes where it goes, and stays where it fell. A vent becomes the pump on it, and the other way round.
 func _follow_rally() -> void:
 	for b in _houses:
 		if b.rally_u == 0:
 			continue
 		var t := unit(b.rally_u)
-		if t == null or t.hp <= 0.0 or t.team != b.team:
+		if t == null or t.hp <= 0.0 or t.team != b.team and not t.d.has("resource"):
 			b.rally_u = 0
+			for o: Unit in _nodes + _houses:
+				if o.hp > 0.0 and o.pos.distance_to(b.rally) < 0.1 and (o.d.has("gas") and o.team == b.team or o.d.get("resource", "") == "gas"):
+					b.rally_u = o.id
 		elif t.inside == 0:
 			b.rally = t.pos
 
