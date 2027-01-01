@@ -274,6 +274,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "attack"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
+	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
+		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
@@ -287,7 +289,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
-			if clip == "walk" and facts.has(step): # so that feet do not slide
+			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
 				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
 			elif clip == "charge":
 				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length

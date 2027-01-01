@@ -6,11 +6,11 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 7 are painted, 15 are HD, 93 are simple.
+One body a kind; the view takes the best there is. 8 are painted, 14 are HD, 93 are simple.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk | Mechanic | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic | - | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | - | Ore Beetle, Dire Wolf, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -130,12 +130,14 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 
 ![Sapper](images/units/sapper.jpg)
 ![Skyhawk](images/units/skyhawk.jpg)
+![Mechanic](images/units/mechanic.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
 | Archer | the bow | - | `stim`: an arrow of light into his breast |
 | Sapper | a cannon that ends in battlements | a shoulder, a chimney | `stim_heavy`: he beats his breast and the furnace on his back gives him a dose |
 | Skyhawk | a gilt beak | one feather, of copper | an iron hawk: feathers are bones of their own, spread and beat as it lands, lie folded while it walks; `death3`, `s_death2` |
+| Mechanic | his wrench | the sack on his back | `carry`: the claws of his cutter hold the load; blown apart he loses his cap |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.

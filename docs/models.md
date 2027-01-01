@@ -191,7 +191,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Sapper (painted 11.3k) | 10.1k | `death2`, `death3`, painted `stim_heavy` | `tip`, 0.17 s |
 | Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
 | Skyhawk (painted 7.8k, a hawk) | 6.6k | `death2`, painted `death3`, `s_death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
-| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
+| Mechanic (painted 10.5k) | 11.5k | `death2`, `work`, painted `death3`, `carry` (the walk with a load) | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
