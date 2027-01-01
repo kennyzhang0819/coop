@@ -69,7 +69,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			return true
 		if at.distance_to(o.g) < o.room + u.r * 2.0: # among those who stand already: it does not try for long
 			if not o.has("late"):
-				o["late"] = tick + TICK * 2
+				o["late"] = tick + TICK
 			elif tick > o.late:
 				u.moving = false
 				return true
@@ -80,7 +80,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
-			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (_each(u, 6) and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
+			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (at.distance_squared_to(aim) < 25.0 and _each(u, 6) and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
 			if u.path_i < n - 1:
@@ -457,6 +457,8 @@ func _slip(s: int, way: Vector2, away: Vector2) -> void:
 	var side := way.dot(t)
 	if _bump[s] >= tick - 25: # it keeps to a side it once took, or it would go to and fro before a row of them
 		side = _hand[s]
+	elif _held[s] == tick and _far[s]:
+		side = _short_side(s, way) * signf(way.normalized().orthogonal().dot(t) + 0.0001)
 	elif absf(side) < 0.02:
 		side = 1.0 if s & 1 else -1.0
 	t *= signf(side)
@@ -472,6 +474,26 @@ func _slip(s: int, way: Vector2, away: Vector2) -> void:
 		u.vel = t * way.length()
 		u.wake = mini(u.wake, tick + 4)
 		_go[s] = u.vel
+
+
+## Friends who hold stand in the way of `s`, shoulder to shoulder: 1 or -1, on which side of its way the row of them ends sooner.
+func _short_side(s: int, way: Vector2) -> float:
+	var u := _who[s]
+	var across := way.normalized().orthogonal()
+	var left := 0.0
+	var right := 0.0
+	var seen := {}
+	var open: Array[Unit] = near(u.pos + way.normalized() * u.r, u.r + 0.3, u.team)
+	while not open.is_empty() and seen.size() < 40:
+		var o: Unit = open.pop_back()
+		if seen.has(o.id) or o == u or o.moving or o.structure or o.flies != u.flies:
+			continue
+		seen[o.id] = true
+		var off := (o.pos - u.pos).dot(across)
+		left = maxf(left, off + o.r)
+		right = maxf(right, o.r - off)
+		open.append_array(near(o.pos, o.r + u.r * 2.0, u.team)) # it does not fit between these two
+	return 1.0 if left < right else -1.0
 
 
 ## Somebody slower goes before `s`, or comes from the side: it slows down and keeps beside him.
@@ -511,7 +533,7 @@ func _pair(quarter: int) -> void:
 							if p.distance_squared_to(_px[b]) < (need + MARGIN) * (need + MARGIN):
 								pairs.append(a)
 								pairs.append(b)
-								needs.append(need if _who[b].team == team else -need)
+								needs.append(need if side == team else -need)
 						b = _next[b]
 	_pairs[quarter] = pairs
 	_needs[quarter] = needs

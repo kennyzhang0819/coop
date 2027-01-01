@@ -319,6 +319,7 @@ func _act(u: Unit) -> void:
 				u.tgt = 0
 		"hold":
 			u.moving = false
+			u.holds = true
 			_rest(u)
 			engage(u, 0.0)
 		"patrol":
@@ -568,6 +569,7 @@ func _order(owner: int, c: Dictionary) -> String:
 				u.orders.append({"t": "attack", "u": o.u})
 			continue
 		u.wake = 0
+		u.holds = false
 		if o.t == "stop":
 			u.orders.clear()
 			stop_cast(u)

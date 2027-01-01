@@ -113,7 +113,7 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 
 **Ways.** Which places hang together is known beforehand (`_part_of`, from the free stretches of each row, sorted anew when walls change and somebody asks), so a goal nobody can reach costs no search: they go to the nearest point they can reach (`reachable`). The path on the net is pulled taut as far as the body sees. All who go from about here to there share it (docs/speed.md). When a house comes or goes, everybody looks for his way anew, a few ticks at most after it.
 
-**Groups.** Everybody gets a place round the goal by where he stands in the group (`_slots`). At a corner who is on the left stays on the left (`mid` and `room` of the order say where in the group it is). Who came round corners takes the furthest place still free when he arrives (`lot`, `_claim`), so nobody has to get past those who stand; who finds no room near his place stops after two seconds.
+**Groups.** Everybody gets a place round the goal by where he stands in the group (`_slots`). At a corner who is on the left stays on the left (`mid` and `room` of the order say where in the group it is). Who came round corners takes the furthest place still free when he arrives (`lot`, `_claim`), so nobody has to get past those who stand; who finds no room near his place stops after a second.
 
 **Crowds** (`_part`). What bodies do that touch:
 
@@ -122,7 +122,7 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 | both walk, about the same way | who has the other before him slows down and keeps beside him (`_yield`) |
 | they meet | each sidesteps without stopping, to the side it is on already (`_aside`) |
 | one stands idle, the other has far to go | the idle one steps aside (`_shoo`); moved more than a cell, he comes back a second later |
-| one stands and fights, or holds, or the walker is nearly there | the walker goes round him and keeps to the side it took (`_slip`). Who holds does not move |
+| one stands and fights, or holds, or the walker is nearly there | the walker goes round him and keeps to the side it took (`_slip`). Who holds does not move; before a row of them it takes the side on which the row ends sooner (`_short_side`) |
 | foes | never push one another aside |
 | claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
 
@@ -144,17 +144,17 @@ Before this was rewritten (`main` at 02d97be) and after, means of two runs:
 | a gate opens on the way | 20.7 → 15.2 | 25.8 → 16.7 | 1.53 → 1.14 | 0.77 → 0.15 | 0.42 → 0.00 | 0.0 → 0.0 |
 | ordered anew every half second | 16.4 → 15.9 | 17.9 → 18.2 | 1.09 → 1.04 | 1.73 → 0.29 | 0.78 → 0.00 | 0.0 → 0.0 |
 | 20 through idle friends | 17.7 → 14.2 | 19.1 → 16.0 | 1.09 → 1.01 | 0.77 → 0.11 | 0.00 → 0.00 | 0.0 → 0.0 |
-| 20 past friends who hold | 17.7 → 21.3 | 19.1 → 23.1 | 1.09 → 1.16 | 0.77 → 1.32 | 0.00 → 0.00 | 0.0 → 0.0 |
+| 20 past friends who hold | 17.7 → 16.6 | 19.1 → 19.0 | 1.09 → 1.09 | 0.77 → 0.51 | 0.00 → 0.00 | 0.0 → 0.0 |
 | one across each of the six maps | 38.9 → 38.9 | 39.0 → 39.1 | 1.00 → 1.00 | 0.02 → 0.02 | 0.21 → 0.00 | 0.0 → 0.0 |
 | 12 across each of the six maps | 39.6 → 40.1 | 41.2 → 41.3 | 1.03 → 1.03 | 0.51 → 0.14 | 0.61 → 0.07 | 0.0 → 0.0 |
 | 40 across each of the six maps | 40.4 → 41.4 | 45.5 → 44.4 | 1.08 → 1.06 | 1.88 → 0.32 | 0.87 → 0.30 | 0.0 → 0.0 |
 | 100 across each of the six maps | 41.9 → 42.6 | 61.4 → 51.9 | 1.20 → 1.11 | 4.40 → 0.84 | 0.85 → 0.36 | 0.0 → 0.1 |
 
-Claws round a target: as many bite as before and they jump direction half as often, but the eighth begins 0.3 to 1.2 s later. Two bases of 22 workers bring 740 ore in half a minute instead of 695. Cost of a tick, the new targeting included: a battle of 200 3.0 ms instead of 2.8, 300 who only walk 3.8 instead of 3.3, two bases of 40 workers 1.0 instead of 0.7.
+Claws round a target: as many bite as before and they jump direction half as often, but the eighth begins 0.3 to 1.2 s later. Cost of a tick beside the same sim without it (medians of four, by turns): a battle of 300 3 % more, 300 who only walk 11 %, 300 who stand about 9 %. That buys pushes spread over ticks, bodies kept out of rock, and friends who step aside and come back.
 
 Decided on the way: bodies may be slowed by one another but never sped up; the 0.85 for large bodies (theirs in StarCraft II are smaller against rock too); two groups of friends that meet pass through each other by sidestepping, not by one group waiting.
 
-Not as it should be yet: a hundred out of a base through a gap two cells wide still jostle before it; the last of a large group comes 1.1 to 1.9 times later than alone; a walker among many who hold may press in between them before it finds its way round.
+Not as it should be yet: a hundred out of a base through a gap two cells wide still jostle before it; the last of a large group comes 1.1 to 1.9 times later than alone.
 
 ## Whom a unit shoots at
 
