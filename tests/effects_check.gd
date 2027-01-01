@@ -328,6 +328,18 @@ func clips() -> void:
 		w.gone(mark)
 		tick(2)
 
+	var worm := put("whip_worm", 0, Vector2(14, 6))
+	var prey := put("brute", 2, Vector2(14, 1))
+	w.add_buff(prey, "stun", 99.0)
+	tick(40)
+	var stands: Node3D = by[worm.id].n
+	var aside := absf(angle_difference(stands.rotation.y, 0.0))
+	w.gone(prey)
+	tick(160)
+	ok(worm.fire_tick > 0 and aside > 0.5 and absf(angle_difference(stands.rotation.y, 0.0)) < 0.05, "a house that shot turns its front to the camera again (%.2f, %.2f)" % [aside, stands.rotation.y])
+	w.gone(worm)
+	tick(2)
+
 	var den := put("great_den", 0, Vector2(12, 10))
 	den.larvae = 4
 	tick(2)
