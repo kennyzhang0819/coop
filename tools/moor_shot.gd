@@ -18,6 +18,7 @@ func _init() -> void:
 		if a.begins_with("near="):
 			near = float(a.substr(5))
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	RenderingServer.render_loop_enabled = false # software drawing is slow: only what is saved is drawn

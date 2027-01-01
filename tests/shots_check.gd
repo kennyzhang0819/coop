@@ -86,6 +86,7 @@ func kinds() -> void:
 	ok(hits == [false, true, false, false, false, true], "shells on one spot raise one cloud, and there are four at most %s" % [hits])
 	board.free()
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)

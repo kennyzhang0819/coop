@@ -20,30 +20,36 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 
 ## The economy
 
-| A minute, one base | StarCraft II | Ours, measured | Before |
-|---|---|---|---|
-| Ore, 8 patches | 925 with 16 workers, 1140 with 24 | 932 to 944 with our 8 | 800 |
-| Oil, 2 pumps | 325 with 6 workers | 336 with our 2 | 200 |
-| Oil, a camp's vent | 163 for one geyser | 162, for each of the two players | 120 |
-| Ore, rich patches | 7 a trip instead of 5 | we have none; further bases are as the first | |
+| A minute, one base | StarCraft II | Ours, measured |
+|---|---|---|
+| Ore, 8 patches, 16 workers | 925 | 930 |
+| Ore, 8 patches, 24 workers | 1140 | 1120 |
+| Ore, more than that | no more | 1155 with 30 |
+| Oil, one pump, 3 workers | 163 | 156 |
+| Oil, a camp's vent | 163 for one geyser | 162, without workers |
+| A patch, a vent | 1800 and 900, 2250 | the same |
+| A start | 12 workers, 50 ore | the same |
 
-The first two lines are Liquipedia's (Resources). Ours never runs out, comes with its workers and starts full: a start of StarCraft II has 12 workers, 50 ore and no gas, ours 450 ore, 150 oil and the first houses. So we are some three minutes ahead from the first second; that is the quick start the owner asked for.
+StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, hall and ore as far apart as there; on the mesa, whose ore lies north of the hall, a tenth more.
 
-**Not StarCraft II's, by the owner's decision**: no supply houses, workers that come with the hall and are bought only when one fell, an army of 200 from the start, houses at the start, pumps that rise by themselves, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence. Build times of units are all as there, and the quick start stands that.
+To get there workers mine at 0.4 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
+
+**Not StarCraft II's, by the owner's decision**: no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd`, seed 1: it attack-walks from camp to camp and has no enemy but the camps. Moor, mesa, foundry.
+`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
 
-| | First great one | Army at 4 min | 8 min | 12 min | Units lost | Ore lying about at the end |
-|---|---|---|---|---|---|---|
-| Marshal | Cruiser 7:39, 6:13, 7:03 | 33, 39, 31 | 90, 77, 88 | 140, 150, 131 | 101, 75, 88 | 500, 110, 270 |
-| Shepherd | Brood Moth 7:19, 7:14, 7:09 | 71, 80, 81 | 139, 162, 158 | 198, 200, 200 | 120, 53, 93 | 1430, 2560, 1920 |
-| Gardener | Pollen Mother 4:28, 4:59, 4:53 | 42, 42, 48 | 82, 96, 110 | 168, 176, 190 | 36, 31, 27 | 230, 150, 180 |
+| A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
+|---|---|---|---|---|
+| Marshal | 960 with 21 workers | 1610 with 37 | 2850 with 52 | 4160 with 66 |
+| Shepherd | 1180 with 29 | 2410 with 52 | 3690 with 66 | 4930 with 66 |
+| Gardener | 970 with 21 | 1590 with 37 | 2910 with 55 | 4450 with 66 |
 
-- **The Marshal falls behind**: the smallest army at the end, and he loses two to three times the Gardener's units. Nobody heals in this script, and it never steps out of a circle; so not plainly broken, but the first to look at.
-- **The Shepherd is full after nine to ten minutes**, and then ore and oil pile up.
-- Before, with 200 oil a minute, only one Cruiser was ever built, at 10:33 on the mesa.
+Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
+
+- **The army is full after 6 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
+- First great unit: Cruiser 6:04, Rhino 6:39, Pollen Mother 7:48.
 """
 
 # what a search gave back from Liquipedia or Blizzard's notes; all else is from memory
@@ -63,9 +69,9 @@ READ = {
 }
 # key -> {field: theirs}, and the reason
 DIFF = {
-    'mechanic': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
-    'ore_beetle': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
-    'root_mole': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
+    'mechanic': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
+    'ore_beetle': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
+    'root_mole': ({}, 'Mines at 0.4 of its speed near a hall: see The economy'),
     'rover': ({}, 'The range is the least certain number of the page'),
     'thunderer': ({}, 'Keeps the older stun gun (Barrage)'),
     'gazer': ({'ore': 150, 'time': 30}, 'Theirs is an Overlord (100 ore, 18 s) and its change (50/50, 12 s). Ours hatches directly: half of the Overlord\'s ore was for supply, which we do not have'),
@@ -76,9 +82,6 @@ DIFF = {
     'elder_bloom': ({}, 'Price is that of two Sporecallers'),
     'cellar': ({'ore': 100}, 'No supply: nobody builds one'),
     'glass_bud': ({'ore': 100}, 'No supply; comes only from Seed a Field'),
-    'oil_pump': ({'ore': 75}, 'Rises by itself (the owner\'s rule)'),
-    'bile_pump': ({'ore': 25}, 'Rises by itself (the owner\'s rule)'),
-    'sap_tap': ({'ore': 75}, 'Rises by itself (the owner\'s rule)'),
     'great_den': ({}, 'Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker'),
     'tumor': ({}, 'Moss'),
     'p_attack': ({}, 'One line for all weapons, theirs has ground and air apart'),

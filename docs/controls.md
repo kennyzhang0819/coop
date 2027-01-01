@@ -13,7 +13,7 @@
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
 | Click on empty ground, or a box round nobody | lets go of whoever is selected; with Shift or Ctrl it keeps them |
-| Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, ore, a pump, a house, or a unit that new ones join |
+| Right click | what makes sense: move, attack, board, load; workers on ore or a pump: work there; with houses selected the rally point: a place, ore, a pump, a house, or a unit that new ones join |
 | Alt+click | a ping: look here. Held, a wheel opens: pulled left danger, right on my way; the right button puts it away. On the minimap too |
 | The ally in his colour, top right, if there is one | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |

@@ -28,6 +28,7 @@ func _init() -> void:
 		elif a.begins_with("part="):
 			part = [int(a.substr(5).get_slice("/", 0)), int(a.get_slice("/", 1))]
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	play = board.play

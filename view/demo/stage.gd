@@ -75,7 +75,12 @@ func _base(f: String, owner: int, at: Vector2) -> void:
 	hall.larvae = 3
 	hall.born = -30 * World.TICK
 	_homes.append({"p": at, "f": f, "owner": owner, "id": hall.id})
-	world._crew_up(true)
+	world.man(hall, 16)
+	for v: RefCounted in world.units.filter(func(u: RefCounted) -> bool: return u.d.get("resource", "") == "gas" and u.pos.distance_to(at) < world.MINES):
+		var b: RefCounted = world.raise(owner, world._folk(hall).gas, v.pos)
+		b.built = 1.0
+		b.hp = b.hp_max
+		b.shield = b.shield_max
 
 
 ## The place with most room round it, the middle of the map preferred.
