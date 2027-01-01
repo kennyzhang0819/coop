@@ -1,7 +1,9 @@
 """Props as sharp as units: every part keeps its own hard shape and is painted at the picture's own fineness, and a hull seen from
 behind draws the ink line, in the same mesh, so that it costs no draw. For things made of parts with a paint each (`Thing.parts` in
-foundry_props.py); cliffs and stones stay with sculpt.py. bake(set, {name: (parts, triangles of its soft parts)}, paints, size)."""
+parts.py); cliffs and stones stay with sculpt.py. bake(set, {name: (parts, triangles of its soft parts)}, paints, size)."""
+import json
 import math
+import os
 import random
 import time
 
@@ -9,7 +11,7 @@ import numpy as np
 import sculpt
 from sculpt import BVHTree, Matrix, Nodes, Vector, bmesh, bpy, kit, lin
 
-INK = 0.011  # metres
+INK = 0.010  # metres
 GRAIN = {"wood": 1.0, "pale": 0.9, "bone": 0.5, "rope": 0.5, "cloth": -1, "sack": -1, "cream": -1}
 PAINTED = {"blue": 1.0, "green": 1.0, "red": 0.9, "ochre": 0.9, "iron": 0.55, "dark": 0.3, "rust": 0.3}  # where rust comes through
 METAL = ("iron", "dark", "brass", "copper", "bronze", "pale_bronze", "rust")
@@ -18,7 +20,7 @@ LOOKS = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(
 
 def seen(pieces):
     """Of each part the faces that somebody can see from above."""
-    vs, fs = [], []
+    vs, fs, rng = [], [], random.Random(1)
     for bm in pieces:
         n = len(vs)
         bm.verts.index_update()
@@ -31,6 +33,11 @@ def seen(pieces):
         for f in bm.faces:
             c, n = f.calc_center_median(), f.normal
             spots = [c] + [c.lerp(v.co, q) for v in f.verts for q in (0.55, 0.93)] + [c.lerp((a.co + b.co) / 2, 0.9) for a, b in ((e.verts[0], e.verts[1]) for e in f.edges)]
+            v = [q.co for q in f.verts]
+            for _ in range(min(60, int(f.calc_area() / 0.008))):  # a rug is seen between what stands on it
+                i, a, b = rng.randrange(1, len(v) - 1), rng.random(), rng.random()
+                a, b = (a, b) if a + b < 1 else (1 - a, 1 - b)
+                spots.append(v[0] + (v[i] - v[0]) * a + (v[i + 1] - v[0]) * b)
             if not any(p.z > floor and d.dot(n) > 0.02 and tree.ray_cast(p + n * 0.0015, d)[0] is None for p in spots for d in LOOKS):
                 gone.append(f)
         bmesh.ops.delete(bm, geom=gone, context="FACES")
@@ -112,7 +119,7 @@ def body(name, parts, soft, paints, ink):
         for e in bm.edges:
             if frozenset(e.verts) in sharp:
                 whole.edges.get((new[e.verts[0]], new[e.verts[1]])).smooth = False
-        if ink and size[1] > 0.045:
+        if ink and size[1] > 0.045 and size[0] > 0.02:  # none round what is laid on as a pattern
             off = min(INK, size[1] * 0.10)
             out = {}
             for v in bm.verts:
@@ -126,6 +133,7 @@ def body(name, parts, soft, paints, ink):
             for f in bm.faces:
                 hull.faces.new([out[v] for v in reversed(f.verts)])[tint] = k
     for b in (whole, hull):
+        b.normal_update()  # or a hollow side is filled by its chord
         bmesh.ops.triangulate(b, faces=b.faces)
     return whole, hull
 
@@ -301,7 +309,7 @@ def bake(set_name, all_, paints, size=4096, samples=12, ink=True):
     skins = list(paints)
     if ink:
         for i, s in enumerate(skins):
-            dark = np.array([int(paints[s][2][j:j + 2], 16) / 255 for j in (1, 3, 5)]) * 0.62
+            dark = np.array([int(paints[s][2][j:j + 2], 16) / 255 for j in (1, 3, 5)]) * 0.78
             c[-20:, i * 24:i * 24 + 24] = dark
         n[-12:] = (0.5, 0.5, 1.0, 1.0)
     kit.write(set_name, np.dstack([c, np.zeros(c.shape[:2])]))
@@ -323,3 +331,20 @@ def bake(set_name, all_, paints, size=4096, samples=12, ink=True):
         b.free()
     kit.export(set_name, obs)
     print(f"{set_name} done {time.time() - t0:.0f}s", flush=True)
+
+
+def bake_all(name, all_, paints, size, sizes_to=None):
+    """all_: name -> (make, triangles of its soft parts). How large each is goes to sizes_to, y to the south."""
+    sculpt.begin()
+    made, sizes = {}, {}
+    for n, (make, soft) in all_.items():
+        parts = make().parts
+        p = [v.co for _, bm in parts for v in bm.verts]
+        sizes[n] = [round(float(q), 2) for q in (min(v.x for v in p), -max(v.y for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p))]
+        if n.startswith("low_") and sizes[n][4] > 0.35:
+            raise SystemExit("%s is %.2f high: one walks there" % (n, sizes[n][4]))
+        made[n] = (parts, soft)
+    if sizes_to:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), sizes_to), "w") as f:
+            f.write("{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(q) for n, q in sizes.items()) + "\n}\n")
+    bake(name, made, paints, size, ink=sizes_to is not None)

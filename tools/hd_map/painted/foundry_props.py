@@ -2,17 +2,14 @@
 Two sets for all of it, so that a region costs two draws however much stands there: `things`, and `lit`, what glows on them, by the same names.
 Every part has a paint of its own. low_*: under 0.35, for one walks over them; cloth_*: blows in the wind. Metres; a front looks at the
 camera (-y). What stands together: foundry_groups.py. Sizes go to foundry_props.json: [x0, y0, x1, y1, height], y to the south."""
-import json
 import math
-import os
 import random
 import sys
 
 import crisp
-import sculpt
-from sculpt import Matrix, Vector, bmesh, hewn, kit
-from sculpt import hull as hull_
-from sculpt import limb as limb_
+import parts
+from parts import ball, crate, draped
+from sculpt import Matrix, kit
 
 kit.target("painted_props")
 # top, body, under, edge: duller and darker than any unit
@@ -25,95 +22,14 @@ PAINTS = {
     "bronze": ("#839a86", "#5b7469", "#2a3c4a", "#b0c2a8"), "stone": ("#8f9390", "#697073", "#333f57", "#b3b6ac"),
     "rope": ("#a1906d", "#786950", "#3c3a4a", "#c2b18a"), "cream": ("#bdb396", "#958b74", "#4b4a58", "#d6cdb0"),
     "crust": ("#a87f54", "#7f5b40", "#433547", "#caa272"), "glass": ("#5f7f74", "#3f5c58", "#1e3144", "#9fc0ae"),
+    "sail": ("#5f8f95", "#456f7b", "#263f56", "#93bab4"),
     "blue": ("#748690", "#4e616d", "#26344a", "#aebcbd"), "green": ("#7a9385", "#526e64", "#263d48", "#a9bfae"),
-    "pale_bronze": ("#b4c4aa", "#8ba391", "#3a5259", "#d3dcc2"), "ochre": ("#a08458", "#765e44", "#3b364a", "#c4a878"), "red": ("#9a5f48", "#744536", "#352c42", "#bd8464"), "bone": ("#bfb394", "#938a75", "#474a5c", "#dcd2b2"),
+    "pale_bronze": ("#b4c4aa", "#8ba391", "#3a5259", "#d3dcc2"), "ochre": ("#a08458", "#765e44", "#3b364a", "#c4a878"), "red": ("#ad5f42", "#863f31", "#3b2a42", "#d08a62"), "bone": ("#bfb394", "#938a75", "#474a5c", "#dcd2b2"),
     "water": ("#54707a", "#3c5560", "#223448", "#7f9aa0"), "glow": ("#ffc25a", "#ff9a3a", "#ff7a2a", "#ffe29a")}
-SKINS = list(PAINTS)
 
 
-class Thing:
-    """Shapes, each in its paint."""
-
-    def __init__(self):
-        self.parts = []
-        self.m = Matrix()
-
-    def _add(self, paint, make):
-        bm = bmesh.new()
-        make(bm)
-        bm.transform(self.m)
-        self.parts.append((SKINS.index(paint), bm))
-
-    def box(self, paint, x0, x1, y0, y1, z0, z1):
-        self._add(paint, lambda bm: hull_(bm, [Vector((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]))
-
-    def hull(self, paint, pts):
-        self._add(paint, lambda bm: hull_(bm, [Vector(p) for p in pts]))
-
-    def limb(self, paint, path, radii, sides=9, flat=1.0):
-        q = radii if isinstance(radii, (list, tuple)) else [radii] * len(path)
-        self._add(paint, lambda bm: limb_(bm, [Vector(p) for p in path], q, sides, flat))
-
-    def hewn(self, paint, r, *a):
-        self._add(paint, lambda bm: hewn(bm, r, *a))
-
-    def ring(self, paint, at, q, t, axis="z", n=18, sides=7):
-        x, y, z = at
-        n, sides = max(8, n * 4 // 5), min(sides, 5 if t < 0.05 else 6)
-        c = [(math.cos(i * math.tau / n) * q, math.sin(i * math.tau / n) * q) for i in range(n + 1)]
-        self.limb(paint, [{"z": (x + a, y + b, z), "x": (x, y + a, z + b), "y": (x + a, y, z + b)}[axis] for a, b in c], t, sides)
-
-    def solid(self, paint, top, x0, x1, y0, y1, n=(36, 28)):
-        """All that lies under a height: top(x, y)."""
-        def make(bm):
-            at = lambda i, k: (x0 + (x1 - x0) * i / n[0], y0 + (y1 - y0) * k / n[1])
-            up = [[bm.verts.new((*at(i, k), (lambda h: h if h > 0.035 else -0.07)(top(*at(i, k))))) for k in range(n[1] + 1)] for i in range(n[0] + 1)]
-            low = [[bm.verts.new((*at(i, k), -0.08)) for k in range(n[1] + 1)] for i in range(n[0] + 1)]
-            for i in range(n[0]):
-                for k in range(n[1]):
-                    bm.faces.new((up[i][k], up[i + 1][k], up[i + 1][k + 1], up[i][k + 1]))
-                    bm.faces.new((low[i][k], low[i][k + 1], low[i + 1][k + 1], low[i + 1][k]))
-            for a, b in [((i, 0), (i + 1, 0)) for i in range(n[0])] + [((i + 1, n[1]), (i, n[1])) for i in range(n[0])] + [((0, k + 1), (0, k)) for k in range(n[1])] + [((n[0], k), (n[0], k + 1)) for k in range(n[1])]:
-                bm.faces.new((low[a[0]][a[1]], low[b[0]][b[1]], up[b[0]][b[1]], up[a[0]][a[1]]))
-        self._add(paint, make)
-
-    def sheet(self, paint, at, n=(14, 5), thick=0.03):
-        """A cloth that hangs: at(u, v) -> (x, y, z), u along the line, v downwards, both 0 to 1."""
-        def make(bm):
-            a, b = ([[bm.verts.new(Vector(at(i / n[0], k / n[1])) + Vector((0, d, 0))) for k in range(n[1] + 1)] for i in range(n[0] + 1)] for d in (-thick / 2, thick / 2))
-            rim = [(i, 0) for i in range(n[0])] + [(n[0], k) for k in range(n[1])] + [(i, n[1]) for i in range(n[0], 0, -1)] + [(0, k) for k in range(n[1], 0, -1)]
-            for i in range(n[0]):
-                for k in range(n[1]):
-                    for g in (a, b):
-                        bm.faces.new((g[i][k], g[i + 1][k], g[i + 1][k + 1], g[i][k + 1]))
-            for (i, k), (j, l) in zip(rim, rim[1:] + rim[:1]):
-                bm.faces.new((a[i][k], a[j][l], b[j][l], b[i][k]))
-        self._add(paint, make)
-
-    def at(self, x=0.0, y=0.0, z=0.0, turn=0.0, tip=0.0, lean=0.0, size=1.0):
-        """What is added from now on stands here. tip: over its front; lean: over its side."""
-        self.m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(tip), 4, "X") @ Matrix.Rotation(math.radians(lean), 4, "Y") @ Matrix.Scale(size, 4)
-        return self
-
-
-def crate(t, r, w, d, h, wood="wood"):
-    """Boards between posts, its foot at z = 0."""
-    t.box(wood, -w + 0.04, w - 0.04, -d + 0.04, d - 0.04, 0.03, h - 0.03)
-    n = max(3, round(h / 0.22))
-    for i in range(n):
-        z0, z1 = h * i / n + 0.015, h * (i + 1) / n - 0.015
-        for s in (-1, 1):
-            t.box(wood, -w, w, min(s * (d - 0.06), s * d), max(s * (d - 0.06), s * d), z0, z1)
-            t.box(wood, min(s * (w - 0.06), s * w), max(s * (w - 0.06), s * w), -d, d, z0, z1)
-    m = max(3, round(w * 2 / 0.26))
-    for i in range(m):
-        x = -w + 2 * w * i / m
-        t.box(wood, x + 0.015, x + 2 * w / m - 0.015, -d, d, h - 0.07, h + r.uniform(-0.005, 0.015))
-    for x in (-w, w):
-        for y in (-d, d):
-            t.box("pale", x - 0.07, x + 0.07, y - 0.07, y + 0.07, 0, h + 0.03)
-    for s in (-1, 1):
-        t.hull("pale", [(x + q, s * (d + 0.03), z) for x, z in ((-w + 0.1, 0.08), (w - 0.1, h - 0.1)) for q in (-0.07, 0.07)] + [(x + q, s * (d - 0.02), z) for x, z in ((-w + 0.1, 0.08), (w - 0.1, h - 0.1)) for q in (-0.07, 0.07)])
+class Thing(parts.Thing):
+    skins = list(PAINTS)
 
 
 # --- middle ---
@@ -155,20 +71,6 @@ def coils():
     return t
 
 
-def draped(boxes, edge=0.34):
-    """The height of a cloth over boxes (x, y, half w, half d, height): it falls from their edges in folds."""
-    def top(x, y):
-        h = 0.0
-        for bx, by, w, d, z in boxes:
-            q = math.hypot(max(0, abs(x - bx) - w), max(0, abs(y - by) - d))
-            a = math.atan2(y - by, x - bx)
-            fold = 1 + 0.30 * math.sin(a * 11 + bx * 7)
-            fall = max(0.0, 1 - q / (edge * fold * (0.6 + 0.5 * z)))
-            h = max(h, z * fall ** 0.62 + 0.045 * (q > 0))
-        return h + 0.012 * math.sin(x * 9) * math.sin(y * 8)
-    return top
-
-
 def covered():
     """Crates under a cloth that is roped down; where it is thrown back one sees them."""
     t, r = Thing(), random.Random(8)
@@ -178,7 +80,7 @@ def covered():
     t.at()
     boxes = [(0.20, 0.38, 1.10, 0.74, 1.03), (-0.06, 0.38, 0.72, 0.66, 1.70)]
     f = draped(boxes)
-    t.solid("cloth", lambda x, y: f(x, y) if x > -0.98 - 0.10 * math.sin(y * 9) else 0.0, -1.1, 1.75, -0.85, 1.55, (57, 48))
+    t.solid("sail", lambda x, y: f(x, y) if x > -0.98 - 0.10 * math.sin(y * 9) else 0.0, -1.1, 1.75, -0.85, 1.55, (57, 48))
     for x0, lean in ((0.05, 0.10), (0.62, -0.08)):  # two ropes over it, pegged to the floor
         t.limb("rope", [(x0 + lean * y, y, f(x0 + lean * y, y) + 0.025) for y in [-0.78 + 0.085 * i for i in range(27)]], 0.040, 6)
         t.limb("iron", [(x0 - 0.08, -0.84, 0), (x0 - 0.08, -0.80, 0.14)], [0.05, 0.07], 6)
@@ -232,7 +134,7 @@ def rack():
     t.box("wood", -1.30, 1.30, -0.52, 0.22, 0.28, 0.38)
     for s in (-1, 1):
         t.box("wood", s * 1.18 - 0.08, s * 1.18 + 0.08, -0.48, 0.10, 0, 0.30)
-    t.box("rust", -1.10, -0.50, -0.44, -0.08, 0.38, 0.62)
+    t.box("red", -1.10, -0.50, -0.44, -0.08, 0.38, 0.62)
     t.box("brass", -0.86, -0.74, -0.47, -0.42, 0.48, 0.58)
     t.limb("brass", [(-0.18, -0.28, 0.38), (-0.18, -0.28, 0.66), (-0.18, -0.28, 0.70), (-0.06, -0.38, 0.78)], [0.15, 0.13, 0.06, 0.03], 10)  # an oil can
     for i in range(3):
@@ -329,11 +231,6 @@ def wheels():
 
 
 # --- large and middle, for islands: seen from all sides ---
-
-def ball(t, paint, at, q, flat=1.0, n=12):
-    x, y, z = at
-    t.limb(paint, [(x, y, z + q * flat * math.sin(a)) for a in [-1.5 + 3.0 * i / 8 for i in range(9)]], [q * math.cos(-1.5 + 3.0 * i / 8) for i in range(9)], n)
-
 
 def jib():
     """A crane that one man turns: a mast on a stone foot, a jib of two beams, a winch, a cabin in worn blue. Its hook is a piece of its own."""
@@ -652,22 +549,7 @@ THINGS = {"drum": (drum, 0), "coils": (coils, 0), "covered": (covered, 700), "he
 LIT = {"low_lanterns": (lanterns_lit, 0), "signalbox": (signalbox_lit, 0)}
 
 
-def bake(name, all_, size):
-    sculpt.begin()
-    made, sizes = {}, {}
-    for n, (make, soft) in all_.items():
-        parts = make().parts
-        p = [v.co for _, bm in parts for v in bm.verts]
-        sizes[n] = [round(float(q), 2) for q in (min(v.x for v in p), -max(v.y for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p))]
-        if n.startswith("low_") and sizes[n][4] > 0.35:
-            raise SystemExit("%s is %.2f high: one walks there" % (n, sizes[n][4]))
-        made[n] = (parts, soft)
-    if name == "things":
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foundry_props.json"), "w") as f:
-            f.write("{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(q) for n, q in sizes.items()) + "\n}\n")
-    crisp.bake(name, made, PAINTS, size, ink=name == "things")
-
-
 if __name__ == "__main__":
     for s in sys.argv[1:] or ("things", "lit"):
-        bake(s, THINGS if s == "things" else LIT, 4096 if s == "things" else 128)
+        crisp.GRAIN["sail"] = -1
+        crisp.bake_all(s, THINGS if s == "things" else LIT, PAINTS, 4096 if s == "things" else 128, "foundry_props.json" if s == "things" else None)

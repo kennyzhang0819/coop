@@ -20,7 +20,7 @@ LAMPS = {"low_lanterns": ((-0.22, 0.05, 0.15), (0.24, -0.12, 0.13)), "signalbox"
 STEAM = {"boiler": ((-0.86, 0.0, 2.42),), "hammer": ((0.55, 0.1, 3.5),)}
 
 
-def placed(name, x, y, turn=0, size=1.0):
+def placed(name, x, y, turn=0, size=1.0, groups=GROUPS):
     """A group as the map has it, y to the south: [(piece, x, y, turn, size, height)]."""
     import math
     out = []
@@ -28,7 +28,7 @@ def placed(name, x, y, turn=0, size=1.0):
     def spin(a, b, deg):
         c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         return a * c - b * s, a * s + b * c
-    for piece, a, b, t, k, *up in GROUPS[name][1]:
+    for piece, a, b, t, k, *up in groups[name][1]:
         if piece == "jib_hook":  # hung below, where its crane is
             continue
         u, v = spin(a * size, b * size, turn)

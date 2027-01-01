@@ -128,7 +128,9 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 - **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
 - **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
-Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+- **What people and giants left there** ([near by, and all ten groups from the game's height](images/painted/mesa_props.jpg); `mesa_props.py`, eight minutes): twenty pieces in `painted_props_mesa/things` and `/lit`, made as the foundry's (`crisp.py`, shapes from `parts.py`). Cooler than the rock and darker than the sand, but bone and cream, which are paler than both; patterns are laid on as thin parts of their own. Ten groups in `mesa_groups.py`, sizes in `mesa_props.json`.
+
+Order: `mesa_props.py`, `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
 ## Drawn ground
 
