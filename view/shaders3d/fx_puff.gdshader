@@ -143,6 +143,17 @@ void fragment() {
 		c = mix(vec3(0.05), c, smoothstep(-0.1, -0.2, lid));
 		c = mix(c, vec3(0.05), smoothstep(0.32, 0.24, d));
 		add = a;
+	} else if (shape == 15) { // the stripes of a veteran, as many as the seed says
+		float best = -1.0, n = floor(seed * 4.0 + 0.5);
+		for (float i = 0.0; i < 2.5; i++) {
+			if (i < n) {
+				float y = q.y - (i - (n - 1.0) * 0.5) * 0.58 + abs(q.x) * 0.50 - 0.20;
+				best = max(best, min(0.27 - abs(y), 0.86 - abs(q.x)));
+			}
+		}
+		a = smoothstep(0.0, 0.05, best) * tint.a;
+		c = mix(vec3(0.16, 0.07, 0.05), mix(c * vec3(0.86, 0.66, 0.38), c, step(q.x, 0.0)), smoothstep(0.08, 0.12, best));
+		add = a;
 	} else if (shape == 14) { // no power: a struck-out leaf
 		float w = (1.0 - q.y * q.y) * 0.5 - abs(q.x);
 		a = smoothstep(0.0, 0.08, w);

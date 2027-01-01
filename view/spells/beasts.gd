@@ -352,18 +352,6 @@ static func cast_p_stampede(s: S, _u: Variant, e: Dictionary) -> void:
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.1, 0), 3.0, 6.0, 1.0, 0.1, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 
 
-## Gold wells up from the middle.
-static func cast_p_honey(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	var r: float = s.fx.world.Defs.POWERS.p_honey.r
-	s.lay(S.WAVE, S.SUN, g, 0.4, r, 0.8, 9.0)
-	for i in 14:
-		var w := i * 2.4
-		var p: Vector3 = s.fx.land_at(e.pos + Vector2.from_angle(w) * r * sqrt((i + 0.5) / 14.0))
-		s.film(S.SPLASH, S.SUN, p + Vector3(0, 0.2, 0), 0.4, 0.8, 0.45, 0.05 * i)
-	s.petals(g + Vector3(0, 0.4, 0), Color(0.95, 0.72, 0.25), 16, 5.0, 0.16)
-
-
 static func cast_p_bile_rain(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
 	s.lay(S.WAVE, S.BILE, g, 1.0, s.fx.world.Defs.POWERS.p_bile_rain.r, 0.7, 9.0)

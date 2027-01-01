@@ -441,8 +441,11 @@ static func area_burn(s: S, z: Dictionary, at: Vector3, r: float, _gone: float, 
 			s.fx.puff(s.fx.Looks.DROP, at + s.fx.spread(r * 0.95), Vector3(0, 1.0, 0), 0.07, 0.15, 0.6, Color(0.70, 0.86, 0.2), 2.0, 1.0)
 		return
 	var w: float = s.fx.now * 1.3
-	var p: Vector3 = s.fx.land_at(z.pos + Vector2(cos(w), sin(w * 1.7)) * r * 0.58)
 	var k := minf(1.0, minf((lasts - left) * 4.0, left * 4.0))
+	var goes: bool = z.has("to") and z.pos.distance_to(z.to) > 0.4
+	var p: Vector3 = s.fx.land_at(z.pos + Vector2(cos(w), sin(w * 1.7)) * r * (0.2 if goes else 0.58)) # on its way it stays in the middle
+	if goes:
+		s.say("beam_goes", [s, z, at, k])
 	s.stroke_now(S.SUN, p + Vector3(1.0, 26, 0), p, 0.55 * k + 0.02, 0.85 * k + 0.02, 0, 0.5)
 	s.stroke_now(S.SUN, p + Vector3(1.0, 26, 0), p, 1.15 * k + 0.02, 1.5 * k + 0.02, 1, 0.0, Color(1, 1, 1, 0.35), 0.5 + 0.1 * sin(s.fx.now * 9.0))
 	s.lay_now(S.CORONA, S.SUN, p, 2.6 * k, 0.3, 16.0, s.fx.now * 2.0)
