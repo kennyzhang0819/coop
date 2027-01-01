@@ -10,11 +10,11 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak.
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard. Simple, to be made: Cellar, Smelter, Vault.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg). Simple, to be made: Warren, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb.
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg). Simple, to be made: Warren, Whip Worm, Dart Nest, Moss Bulb.
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
@@ -192,6 +192,8 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Kennel | chestnut and cream quills | the striped awning |
 | Milk Den | wax, bone and milk | the cloth over the comb, five bibs |
 | Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
+| Flue | baked earth, warm within | the band, the wind-sock, a scarf |
+| Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
 
 ## The Humans, painted
 
@@ -260,6 +262,8 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 ![Safehouse](images/units/safehouse.jpg)
 ![War College](images/units/counting_house.jpg)
 ![Sky Yard](images/units/drill_yard.jpg)
+![Smelter](images/units/smelter.jpg)
+![Vault](images/units/vault.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
@@ -272,6 +276,8 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
 | Sky Yard | a tower that grew wings, before a round yard with a hatch | the wings; one feather, which is a board | `idle`: it ruffles its feathers. `work`: the hatch opens and the wings beat until the new ship hangs over the light. `death`: two beats, then a wing breaks off |
+| Smelter | an anvil for giants on a brick furnace, and a hammer that a cogwheel lifts | the anvil; the hammer's shaft, with rope | `work`: a blow every 1.3 s on a red shield plate (bone `spark`), the bellows breathe between. `death`: the furnace bursts and the anvil goes through it nose first |
+| Vault | the field marshal's pocket watch, open on its back; its works turn round the light that is kept there | that it has never been late; a crack in the enamel, with staples | `idle`: it ticks, a tooth a second. `work`: the wheels run, the hands fly round, the light swells. `death`: the mainspring leaps out and the lid falls shut |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear
