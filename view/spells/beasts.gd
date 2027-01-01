@@ -199,12 +199,14 @@ static func cast_tumor_spread(s: S, u: RefCounted, e: Dictionary) -> void:
 
 ## Something small comes up through the land.
 static func cast_sprout(s: S, _u: RefCounted, e: Dictionary) -> void:
-	_come_up(s, s.fx.land_at(e.to), 0.9, S.BILE)
+	_come_up(s, s.fx.land_at(e.to), 1.5, S.BILE)
+	s.spikes("cap", S.SUN, s.fx.land_at(e.to), 0.95, 6, 0.8, 1.1, 0.04, 0.5, 0.9)
 
 
 static func cast_impostor(s: S, u: RefCounted, e: Dictionary) -> void:
-	s.lob(S.PETAL, s.fx.body_of(u, 0.3), s.fx.land_at(e.to), 0.5, 0.16, 0.12, 0.12)
-	_come_up(s, s.fx.land_at(e.to), 0.8, S.PETAL)
+	s.lob(S.PETAL, s.fx.body_of(u, 0.3), s.fx.land_at(e.to), 0.8, 0.24, 0.14, 0.16)
+	_come_up(s, s.fx.land_at(e.to), 1.4, S.PETAL)
+	s.film(S.PUFF, S.STEAM, s.fx.land_at(e.to, 0.6), 0.8, 1.25, 0.7, 0.12, Vector3(0, 0.5, 0), S.FACE, 0.0, 2.0, 0.0, S.SMOKE, Color(1.0, 0.85, 0.92))
 
 
 static func cast_hatch(s: S, u: RefCounted, e: Dictionary) -> void:
@@ -228,7 +230,7 @@ static func cast_dominate(s: S, u: RefCounted, e: Dictionary) -> void:
 	if t != null:
 		var b: Vector3 = s.fx.body_of(t, 0.9)
 		s.film(S.STAR, S.PETAL, b + s.fx.cam.basis.z * t.r, 0.6, 0.9 + t.r * 0.4, 0.28, 0.06)
-		s.lay(S.PETALS, S.PETAL, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r + 1.3, t.r + 0.2, 0.5, 8.0, 0.0, 0.0, Color.WHITE, 3.0, t.air)
+		s.lay(S.EYE, S.PETAL, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r + 1.6, t.r + 1.3, 0.8, 8.0, 0.0, 0.0, Color.WHITE, 0.0, t.air)
 		s.film(S.SWIRL, S.PETAL, s.fx.body_of(u, 1.0), 0.5, 0.9, 0.4)
 
 

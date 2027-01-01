@@ -129,6 +129,9 @@ func film(sheet: int, at: Vector3, s0: float, s1: float, life: float, tint: Colo
 		paint = Spells.DUST
 		if burns == P_FIRE: # smoke, by how light it is
 			paint = Spells.SMOKE if tint.v < 0.62 else Spells.STEAM
+		elif burns != DUST and sheet != RING: # what goes up from the dead: gas with a breath of their colour
+			paint = Spells.SMOKE
+			c = Color(1.25, 0.95, 1.5, c.a) if burns == P_ROT else c
 		elif burns != DUST:
 			paint = PAINT[burns]
 		else:
@@ -344,9 +347,11 @@ func fireball(at: Vector3, r: float, wait := 0.0, way := Vector3.ZERO) -> void:
 	var g := land_at(Vector2(at.x, at.z))
 	var low := at.y - g.y < r * 1.1
 	var n := sqrt(r)
-	if r > 0.5:
+	if r > 0.8:
+		spells.flash(at, r * 1.25, Spells.FIRE, wait)
+	elif r > 0.5:
 		film(SPALL, at, r * 0.9, r * 1.15, 0.16, Color.WHITE, P_FIRE, wait, way * 0.5, FACE, luck() * TAU)
-	film(BOOM, at + Vector3(0, r * 0.15, 0), r * 0.9, r * 1.25, 0.46 + r * 0.14, Color.WHITE, P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, luck() * 2.0)
+	film(BOOM, at + Vector3(0, r * 0.15, 0), r * 0.9, r * 1.25, 0.62 + r * 0.18, Color.WHITE, P_FIRE, wait, Vector3(0, 0.5 + 0.2 * r, 0) + way * 0.6, FACE, luck() * 2.0)
 	if r > 1.3:
 		film(BOOM, at + spread(r * 0.5, r * 0.2), r * 0.45, r * 0.75, 0.42 + r * 0.1, Color.WHITE, P_FIRE, wait + 0.08, Vector3(0, 0.8, 0) + way, FACE, luck() * 2.0)
 	sparks(at, Vector3.UP * 0.4 + way * 0.5, int(3 + 3 * n), 4.0 + 2.5 * n, Color(1.0, 0.74, 0.36), wait)
@@ -1033,6 +1038,15 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 		later(fly, func() -> void: hurt(t, skin_of(t, b, flat), Vector3(0, 0.6, 0), 3.0))
 
 
+## The paint nearest to the colour of a beam, for its light on the land.
+static func _shine_of(c: Color) -> int:
+	if c.r > c.g * 1.6:
+		return Spells.BLOOD if c.b < c.g * 1.5 else Spells.PETAL
+	if c.b > c.r * 1.15:
+		return Spells.BLUE
+	return Spells.SUN if c.r > c.g * 0.95 else Spells.LEAF
+
+
 func _show_beams(delta: float) -> void:
 	for id: int in _beams.keys():
 		var o: Dictionary = _beams[id]
@@ -1048,7 +1062,9 @@ func _show_beams(delta: float) -> void:
 		var way := (b - a).normalized()
 		b = skin_of(t, b, way)
 		var hot := clampf((now - float(o.get("since", now))) / 2.2, 0.0, 1.0)
-		ray(a, b, o.w * (0.75 + 0.75 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
+		ray(a, b, o.w * (1.15 + 0.85 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
+		if not t.air:
+			spells.lay_now(Spells.LIGHT, _shine_of(o.tone), land_at(t.pos), t.r + 0.8 + 0.7 * hot + 0.12 * sin(now * 39.0 + id), 0.25, 9.0)
 		puff_now(Looks.GLOW, a, 0.35 + 0.2 * hot, Color(o.tone, 0.8))
 		puff_now(Looks.GLOW, b, 0.30 + 0.28 * hot + 0.05 * sin(now * 47.0), Color(o.tone.lerp(Color(1.0, 0.72, 0.42), hot * 0.8), 0.9))
 		if luck() < delta * (5.0 + 5.0 * hot): # it eats in: sparks spray off, whiter to orange as it heats
@@ -1078,7 +1094,8 @@ func _show_sweeps() -> void:
 			continue
 		var p: Vector3 = s.a.lerp(s.b, smoothstep(0.0, 1.0, k))
 		p.y = ground.height_at(Vector2(p.x, p.z)) + 0.12
-		ray(a, p, 0.21, s.tint, 0.55, 0.3)
+		ray(a, p, 0.30, s.tint, 0.55, 0.3)
+		spells.lay_now(Spells.LIGHT, _shine_of(s.tint), p, 1.7 + 0.2 * sin(now * 41.0), 0.15, 9.0)
 		puff_now(Looks.GLOW, a, 0.7, Color(s.tint, 0.9))
 		puff_now(Looks.GLOW, p, 0.95, Color(1.0, 0.8, 0.45, 0.9))
 		if s.last == Vector3.INF:
