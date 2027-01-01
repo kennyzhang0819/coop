@@ -122,6 +122,8 @@ func _goal(m: Dictionary, now: int) -> void:
 	var life: float = m.life
 	var at := on_screen(m.p)
 	if at == Vector2.INF:
+		if not m.edge:
+			return
 		_at_edge(m.p, b, "mark_" + m.k, Brush.life(life) if life >= 0.0 else col, 1.0, life if life >= 0.0 else 1.0)
 		return
 	var land := Vector3(m.p.x, play.board.ground.face_at(m.p) + 4.0, m.p.y)
