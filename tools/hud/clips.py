@@ -12,10 +12,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 W, H, COLS, ROWS = 400, 225, 6, 5
 HOW = {
-    'p_standard': (0.0, 4.0, 1.5), 'p_gunships': (0.0, 5.0, 1.8), 'p_barrage': (0.2, 4.6, 1.5), 'p_daybreak': (0.0, 5.0, 2.0),
-    'p_wolves': (0.0, 3.6, 1.6), 'p_honey': (0.0, 4.0, 1.5), 'p_bile_rain': (0.2, 5.0, 1.6), 'p_stampede': (0.0, 4.0, 1.8),
-    'p_field': (0.0, 4.0, 1.5), 'p_sunstrike': (0.0, 3.0, 1.4), 'p_dewfall': (0.0, 3.0, 1.5), 'p_sunbeam': (0.0, 5.0, 1.8),
-    'call_pack': (0.0, 5.0, 1.8)}
+    'p_standard': (0.0, 4.0, 1.25), 'p_gunships': (0.0, 5.0, 1.45), 'p_barrage': (0.2, 4.6, 1.5), 'p_daybreak': (0.0, 5.0, 1.7),
+    'p_wolves': (0.0, 3.6, 1.15), 'p_honey': (0.0, 4.0, 1.25), 'p_bile_rain': (0.2, 5.0, 1.6), 'p_stampede': (0.0, 4.0, 1.25),
+    'p_field': (0.0, 3.0, 1.15), 'p_sunstrike': (0.0, 3.0, 1.15), 'p_dewfall': (0.0, 3.0, 1.1), 'p_sunbeam': (0.0, 5.0, 1.8),
+    'roar': (0.0, 1.7, 1.35)}
 
 
 def film(name):

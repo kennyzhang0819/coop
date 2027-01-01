@@ -13,7 +13,7 @@ const TABS := [["powers", "Powers"], ["army", "Army"], ["ups", "Upgrades"]]
 const PROFILE := "res://view/profile.gd" # levels and nodes; without it there is no third tab
 const CLIP := Vector2i(6, 5) # frames in a picture of art/hud/clips/, made by tools/hud/clips.py
 const PACE := 12.0 # of them a second
-const SIGN := {"marshal": "p_standard", "shepherd": "call_pack", "gardener": "p_field"} # what shows off what only he can do
+const SIGN := {"marshal": "p_standard", "shepherd": "roar", "gardener": "p_field"} # what shows off what only he can do
 const M := 24.0 # from the edge of the window, and from one thing to the next
 
 static var tab := "powers"

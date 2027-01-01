@@ -82,7 +82,7 @@ func _init() -> void:
 		for p: String in c.powers:
 			if Brush.tex("icons/" + Defs.POWERS[p].icon) == null or Brush.tex("clips/" + p) == null:
 				none.append(p)
-	ok(none.size() <= 4, "every power has its icon and its clip, every unit that shines can be had; still without: %s" % ", ".join(none))
+	ok(none.is_empty(), "every power has its icon and its clip, every unit that shines can be had %s" % ", ".join(none))
 	if menu.start._profile != null:
 		await _nodes()
 	menu.Settings.won = {}
