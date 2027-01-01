@@ -25,6 +25,7 @@ var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
+var _dt := 1.0 # seconds since the last picture
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
@@ -48,6 +49,7 @@ func _init(g: Ground) -> void:
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
 	aims = world
 	part_of = part - 1.0
+	_dt = delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -182,7 +184,7 @@ func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 ## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
 ## and who stands but is pushed along walks too.
 func _walks(o: Dictionary, u: RefCounted) -> bool:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
 	var now: float = u.was.distance_to(u.pos) * 20.0
 	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
 	var did: bool = o.get("walks", false)
@@ -193,7 +195,7 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 ## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
 ## while it stands.
 func _steer(o: Dictionary, u: RefCounted) -> void:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
 	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
 	var hull: float = aim if u.turret > 0.0 and o.turret == null and not u.moving else -u.face
 	if not o.has("steered"):
@@ -298,7 +300,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	var blow := attack_clip(u)
 	if blow == "attack":
 		blow = Habits.blow(o, u, tick)
-	if tick - u.fire_tick < (_lasts(u, blow) if clip == "idle" else 12 if u.d.has("move_fire") else 4): # who walks on does not glide through the rest of his blow
+	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
+	if tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"

@@ -30,7 +30,11 @@ In five places, and nothing moves without a cause:
 - the **torn edge of the map**;
 - the **rings of the powers**, painted round while they wait, and one splash when they are ready.
 
-Input never waits for it. `motion=0` on the command line turns it off; there is no page of settings yet.
+Input never waits for it. It can be switched off in the settings.
+
+## Settings
+
+Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
 ## The pointer
 

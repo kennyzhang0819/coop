@@ -54,7 +54,7 @@ func _init() -> void:
 			foe.buffs["stun"] = {"until": 99999, "v": 1.0, "by": 0}
 			for i in 10:
 				board.world.step()
-			send(crowd(["wolf", "thornblade"], 18, Vector2(56, 108), 4, 1.2), {"t": "attack", "u": foe.id})
+			send(crowd(["wolf", "thornblade"], 18, Vector2(56, 108), 4, 1.2), {"t": "amove", "p": foe.pos})
 		"idle":
 			crowd(["archer", "wolf", "thornblade"], 15, Vector2(66, 110), 3, 1.1)
 			send(crowd(MIX, 16, Vector2(54, 110), 4), {"t": "move", "p": Vector2(80, 108)})

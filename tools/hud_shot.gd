@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60]:<out.png> ...
-## Scenes: idle one small army house queue worker alike foe ore crowd lost. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue worker alike foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -231,6 +231,9 @@ func _select(scene: String) -> void:
 			for i in 5 * 2 - world.unit(hall).queue.size():
 				world.unit(hall).queue.append(world.unit(hall).queue[2].duplicate())
 			play.select.put([hall])
+		"settings", "keys":
+			play.hud.menu.open(true)
+			play.hud.menu.turn(scene)
 		"lost":
 			world.state = "lost"
 		"alike": # one kind only
