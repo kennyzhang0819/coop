@@ -53,7 +53,7 @@ static func missions() -> Array:
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
 		if d.has("name") and d.has("map"):
-			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", []), "minutes": str(d.get("minutes", "")), "open": d.get("open", true), "order": d.get("order", 1)})
+			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "minutes": str(d.get("minutes", "")), "open": d.get("open", true), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
 
@@ -136,7 +136,7 @@ func draw() -> void:
 		_mouse = hud.play.orders.mouse
 		focus = ""
 	var pick: Dictionary = Settings.start
-	if not fill("missions/" + pick.game, Rect2(Vector2.ZERO, hud.view), Color(0.42, 0.40, 0.40), 0.4):
+	if not fill(_picture(pick.game), Rect2(Vector2.ZERO, hud.view), Color(0.42, 0.40, 0.40), 0.4):
 		menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.03, 0.027, 0.024, 0.55))
 	menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.03, 0.027, 0.024, 0.30))
 	var foot := size.y - 72.0
@@ -166,6 +166,10 @@ func _left(x: float, y: float, w: float, bottom: float) -> void:
 			y = _card(m, x, y, w) + 10.0
 
 
+static func _picture(id: String) -> String:
+	return "missions/" + (id if id != "" else "sandbox")
+
+
 func _card(m: Dictionary, x: float, y: float, w: float) -> float:
 	var h := 64.0 if m.id != "" else 42.0
 	var r := R(x, y, w, h)
@@ -174,8 +178,8 @@ func _card(m: Dictionary, x: float, y: float, w: float) -> float:
 	glass(x, y, w, h)
 	var inner := r.grow(-2.0 * k)
 	var col := Color(0.62, 0.6, 0.6) if st == 0 else Color(0.9, 0.88, 0.86)
-	if m.id != "" and fill("missions/" + m.id, inner, Color(0.3, 0.3, 0.32) if locked else col):
-		menu.draw_rect(inner, Color(0.03, 0.027, 0.024, 0.38))
+	if fill(_picture(m.id), inner, Color(0.3, 0.3, 0.32) if locked else col):
+		menu.draw_rect(inner, Color(0.03, 0.027, 0.024, 0.30))
 	elif st > 0:
 		lit(inner)
 	text(x + 16, y + h / 2.0 - (8.0 if locked else 0.0), m.name, 20, Brush.DIM if locked else Brush.CREAM, -1, true, true)
@@ -244,23 +248,25 @@ func _leader(x: float, w: float, bottom: float) -> void:
 	var me: String = Settings.start.me
 	var c: Dictionary = Defs.COMMANDERS[me]
 	var mid := x + w / 2.0
-	var faces := 78.0
+	var faces := 74.0
 	# what is said of him, from below up
-	var said := PackedStringArray(c.get("who", [c.blurb]))
+	var said := PackedStringArray(c.get("who", [c.blurb])).slice(0, 1) # one sentence: the figure tells the rest
+	x += 12
+	w -= 24
 	var tall := 20.0
 	for s in said:
 		tall += Brush.lines(s, font(15), (w - 40) * k).size() * 18.3 + 3
 	for s: String in c.rules:
 		tall += Brush.lines(s, font(15), (w - 58) * k).size() * 18.3 + 3
 	tall += 92.0 if _profile != null else 64.0
-	var top := bottom - faces - 14 - tall
+	var top := bottom - faces - 12 - tall
 	# the portrait, its lower edge behind the glass
 	var path := "people/" + me
 	var t := Brush.tex(path)
 	var box := R(x, 4, w, top + 34)
 	if t != null:
 		var s := t.get_size()
-		var q := minf((top - 8.0) * k / (s.y * 0.80), box.size.x * 1.25 / s.x) # the lowest fifth is hidden by the glass
+		var q := minf((top - 18.0) * k / (s.y * 0.80), box.size.x * 1.4 / s.x) # the lowest fifth is hidden by the glass
 		var show := Rect2(Vector2(box.get_center().x - s.x * q / 2.0, top * k - s.y * q * 0.80), s * q)
 		var breath := sin(Time.get_ticks_msec() * 0.0011) * 0.004 if Settings.motion else 0.0
 		show = show.grow_individual(show.size.x * breath * 0.5, show.size.y * breath, show.size.x * breath * 0.5, 0)
@@ -356,11 +362,11 @@ func _powers(me: String, x: float, y: float, w: float, h: float) -> void:
 		rows.append({"id": "sign", "clip": me + "_own" if FileAccess.file_exists("res://art/hud/clips/%s_own.webp" % me) else SIGN.get(me, ""), "name": c.signature.name, "icon": c.signature.icon, "text": c.signature.text})
 	for p: String in c.powers:
 		var d: Dictionary = Defs.POWERS[p]
-		rows.append({"id": p, "clip": p, "name": d.name, "icon": d.icon, "text": d.text, "cd": d.cd, "big": d.name == c.get("signature", {}).get("name", "")})
+		rows.append({"id": p, "clip": p, "name": d.name, "icon": d.icon, "text": d.text, "cd": d.cd, "first": d.get("first", 0), "big": d.name == c.get("signature", {}).get("name", "")})
 	var now: Dictionary = {} # whose clip is shown: who is pointed at, or was clicked, or the first
 	var held := false
 	var at := y
-	var film := minf(w * 9.0 / 16.0, h - 300.0)
+	var film := minf((w + 24.0) * 9.0 / 16.0, h - 292.0)
 	at += film + 12
 	var need := 0.0
 	for q: Dictionary in rows:
@@ -387,15 +393,17 @@ func _powers(me: String, x: float, y: float, w: float, h: float) -> void:
 		if big:
 			Brush.frame(menu, "a_ring", pic.grow(3 * k), Brush.GOLD)
 		text(x + 52, at + 13, q.name, 17, Brush.GOLD if big else Brush.CREAM, -1, true)
-		if q.has("cd"):
-			text(x + w - 2, at + 13, Brush.clock(q.cd), 14, Brush.DIM, 1)
-			Brush.picture(menu, Brush.icon("time"), R(x + w - 17 - Brush.wide(Brush.clock(q.cd), font(14)) / k, at + 6.5, 12, 12), Color(1, 1, 1, 0.8))
+		if q.has("cd"): # how long it takes to come back, and when it is there for the first time
+			var right := x + w - 6 - text(x + w - 2, at + 13, Brush.clock(q.cd), 14, Brush.CREAM, 1)
+			Brush.picture(menu, Brush.icon("time"), R(right - 11, at + 6.5, 12, 12), Color(1, 1, 1, 0.8))
+			if q.first > 0:
+				text(right - 18, at + 13, "first after " + Brush.clock(q.first), 13, Color(Brush.DIM, 0.8), 1)
 		words(x + 52, at + 23, q.text, 14, w - 62, Brush.DIM, 3)
 		at += tall + gap
 	if now.id != _shown:
 		_shown = now.id
 		_since = Time.get_ticks_msec()
-	_film(now, R(x, y, w, film))
+	_film(now, R(x - 12, y, w + 24, film))
 
 
 ## A clip out of the game itself, going round and round; the icon where there is none.
@@ -428,7 +436,7 @@ func _army(me: String, x: float, y: float, w: float, h: float) -> void:
 		_parade = Parade.new()
 		menu.add_child(_parade)
 	_parade.put(shine, Defs.UNITS)
-	var film := minf(330.0, h - 190.0)
+	var film := minf(w * 1.05, h - 186.0)
 	var r := R(x, y, w, film)
 	var looked := -1
 	for i in 4:
@@ -447,22 +455,38 @@ func _army(me: String, x: float, y: float, w: float, h: float) -> void:
 		var cell := Rect2(r.position + Vector2(i % 2, i / 2) * r.size / 2.0, r.size / 2.0)
 		Brush.text(menu, Vector2(cell.get_center().x, cell.end.y - 14 * k), Defs.UNITS[shine[i]].name, font(16), Brush.GOLD if i == looked else Brush.CREAM, 0, true, true)
 	y += film + 12
-	if looked >= 0:
-		var d: Dictionary = Defs.UNITS[shine[looked]]
-		text(x + 2, y + 9, d.name, 17, Brush.GOLD, -1, true)
-		y = words(x + 2, y + 20, d.text, 15, w - 4, Brush.CREAM, 3)
-	else:
-		for q: Array in [["Strong", c.get("strong", ""), Brush.GOOD], ["Weak", c.get("weak", ""), Brush.WARN]]:
-			if q[1] != "":
-				text(x + 2, y + 9, q[0], 15, q[2], -1, true)
-				y = words(x + 62, y, q[1], 15, w - 64, Brush.CREAM, 2) + 5
-	# and all the others, small
+	# all the others, small
 	var rest := others(c, shine)
-	var b := minf(38.0, (w - 4) / ceilf(rest.size() / 2.0))
-	var at := Vector2(x + 2, size.y - 72.0 - M - 14 - b * 2)
+	var per := maxi(1, ceili(rest.size() / 2.0))
+	var b := minf(44.0, w / per)
+	var at := Vector2(x + (w - per * b) / 2.0, size.y - 72.0 - M - 12 - b * 2)
+	var told: String = shine[looked] if looked >= 0 else ""
 	for i in rest.size():
-		var per := ceili(rest.size() / 2.0)
-		Brush.picture(menu, Brush.kind(Defs.UNITS[rest[i]].art), R(at.x + i % per * b, at.y + i / per * b, b - 2, b - 2), Color(0.86, 0.84, 0.86))
+		var q := R(at.x + i % per * b, at.y + i / per * b, b, b)
+		var st := spot(q, "small_" + rest[i], func() -> void: focus = "small_" + rest[i])
+		if st > 0:
+			told = rest[i]
+			lit(q, Brush.GOLD, 0.2)
+		Brush.picture(menu, Brush.kind(Defs.UNITS[rest[i]].art), q.grow((-1.0 if st == 0 else 1.5) * k), Color(0.86, 0.84, 0.86) if st == 0 else Color.WHITE)
+	if told != "":
+		var d: Dictionary = Defs.UNITS[told]
+		text(x + 2, y + 9, d.name, 17, Brush.GOLD, -1, true)
+		_price(d, x + w - 2, y + 9)
+		words(x + 2, y + 20, d.text, 15, w - 4, Brush.CREAM, 3)
+		return
+	for q: Array in [["Strong", c.get("strong", ""), Brush.GOOD], ["Weak", c.get("weak", ""), Brush.WARN]]:
+		if q[1] != "":
+			text(x + 2, y + 9, q[0], 15, q[2], -1, true)
+			y = words(x + 62, y, q[1], 15, w - 64, Brush.CREAM, 2) + 5
+
+
+## What a unit costs, ending at x.
+func _price(d: Dictionary, x: float, y: float) -> void:
+	for q: Array in [["army", d.supply], ["oil", d.cost[1]], ["ore", d.cost[0]]]:
+		if q[1] > 0:
+			x -= text(x, y, str(q[1]).trim_suffix(".0"), 15, Brush.CREAM, 1) + 18
+			Brush.picture(menu, Brush.icon(q[0]), R(x, y - 8, 16, 16))
+			x -= 8
 
 
 ## All he can make besides, in the order of units.json.
@@ -491,11 +515,12 @@ func _upgrades(me: String, x: float, y: float, w: float, h: float) -> void:
 		lit(r.grow(-2 * k))
 	Brush.text(menu, r.get_center(), "Reset", font(16), Brush.CREAM if any else Color(Brush.DIM, 0.5), 0, true)
 	y += 30
-	var foot := 104.0 # what the node in question does
 	var each := w / 3.0
-	var tall := h - 30 - foot - 62
+	var tall := h - 30 - 62 - 20
 	var step := tall / 4.0
+	var big := clampf((step - 24.0) / 2.0, 24.0, 40.0) # of the large one; the others are three quarters of it
 	var about := ""
+	var beside := 0.0
 	for i in 3:
 		var b: Array = c.branches[i]
 		var mid := x + (i + 0.5) * each
@@ -506,42 +531,63 @@ func _upgrades(me: String, x: float, y: float, w: float, h: float) -> void:
 			ly += 13
 		var mine: Array = _nodes.keys().filter(func(n: String) -> bool: return _nodes[n].of == me and _nodes[n].branch == b[0])
 		mine.sort_custom(func(p: String, q: String) -> bool: return _nodes[p].place < _nodes[q].place)
-		for j in mine.size(): # lines first, they lie beneath
-			var id: String = mine[j]
-			var at := Vector2(mid, y + 62 + (j + 0.5) * step) * k
-			if j > 0:
-				var on: bool = _profile.has(me, id)
-				menu.draw_line(at - Vector2(0, step * k), at, Color(Brush.GOLD if on else Brush.DIM, 0.95 if on else 0.35), (3.2 if on else 1.8) * k, true)
+		for j in range(1, mine.size()): # lines first, they lie beneath; they begin under the name of the one before
+			var from := Vector2(mid, y + 58 + (j - 0.5) * step - 8 + _round(mine[j - 1], big) + 18) * k
+			var to := Vector2(mid, y + 58 + (j + 0.5) * step - 8 - _round(mine[j], big) - 3) * k
+			var on: bool = _profile.has(me, mine[j])
+			if to.y > from.y:
+				if on:
+					menu.draw_line(from, to, Color(Brush.GOLD, 0.25), 9.0 * k, true)
+				menu.draw_line(from, to, Brush.GOLD if on else Color(Brush.DIM, 0.4), (3.6 if on else 1.8) * k, true)
 		for j in mine.size():
-			if _node(me, mine[j], Vector2(mid, y + 62 + (j + 0.5) * step)):
+			var at := Vector2(mid, y + 58 + (j + 0.5) * step - 8)
+			if _node(me, mine[j], at, _round(mine[j], big), each):
 				about = mine[j]
-	y += 62 + tall + 4
-	menu.draw_rect(R(x, y, w, 1), Color(Brush.CREAM, 0.16))
-	if about == "":
-		words(x + 2, y + 12, "A click takes a node, another gives it back. The large ones cost two points.", 15, w - 4, Brush.DIM)
-		return
-	var n: Dictionary = _nodes[about]
-	text(x + 2, y + 17, n.name, 18, Brush.GOLD, -1, true)
-	var why: String = "" if _profile.has(me, about) else _profile.why_not(me, about)
-	text(x + w - 2, y + 17, "Taken" if _profile.has(me, about) else (why if why != "" else "%d point%s" % [n.cost, "" if n.cost == 1 else "s"]), 14, Brush.GOOD if _profile.has(me, about) else (Brush.BAD if why != "" else Brush.DIM), 1, true)
-	words(x + 2, y + 30, n.text, 15, w - 4, Brush.CREAM, 4)
+				beside = at.y
+	text(x + w / 2.0, y + 58 + tall + 8, "A click takes one, another gives it back. The last of a branch costs two points.", 13, Color(Brush.DIM, 0.8), 0)
+	if about != "":
+		_told(me, about, x - 14, beside)
 
 
-func _node(me: String, id: String, at: Vector2) -> bool:
+func _round(id: String, big: float) -> float:
+	return big if _nodes[id].cost > 1 else big * 0.76
+
+
+## What a node does, in a box that opens at the left of the tree, as high as the node.
+func _told(me: String, id: String, right: float, mid: float) -> void:
 	var n: Dictionary = _nodes[id]
-	var b := 31.0 if n.cost > 1 else 21.0
-	var r := R(at.x - b - 6, at.y - b - 3, b * 2 + 12, b * 2 + 6)
+	var w := 290.0
+	var lines := Brush.lines(n.text, font(16), (w - 32) * k)
+	var h := 66.0 + lines.size() * 19.5
+	var x := right - w - 10
+	var y := clampf(mid - h / 2.0, M, size.y - 72.0 - M - h)
+	glass(x, y, w, h)
+	glass(x, y, w, h) # twice: it lies over the portrait
+	text(x + 16, y + 21, n.name, 19, Brush.GOLD, -1, true)
+	var has: bool = _profile.has(me, id)
+	var why: String = "" if has else _profile.why_not(me, id)
+	text(x + 16, y + 41, "Taken" if has else (why if why != "" else "%d point%s" % [n.cost, "" if n.cost == 1 else "s"]), 15, Brush.GOOD if has else (Brush.BAD if why != "" else Brush.DIM))
+	words(x + 16, y + 52, n.text, 16, w - 32, Brush.CREAM)
+
+
+func _node(me: String, id: String, at: Vector2, b: float, wide: float) -> bool:
+	var n: Dictionary = _nodes[id]
+	var r := R(at.x - wide / 2.0 + 6, at.y - b - 4, wide - 12, b * 2 + 22)
 	var st := spot(r, "node_" + id, _toggle.bind(me, id), func() -> void: _profile.give_back(me, id))
 	var on: bool = _profile.has(me, id)
 	var can: bool = on or _profile.why_not(me, id) == ""
 	if st > 0:
 		b += 1.5
 	var box := R(at.x - b, at.y - b, b * 2, b * 2)
-	Brush.frame(menu, "a_dab_white" if on else "a_dab", box.grow(4 * k if on else 3 * k), Color(Brush.GOLD, 0.5) if on else Color.WHITE)
+	if on: # light round it
+		for q: Array in [[9.0, 0.16], [5.0, 0.30]]:
+			menu.draw_circle(box.get_center(), (b + q[0]) * k, Color(Brush.GOLD, q[1]), true, -1.0, true)
+	Brush.frame(menu, "a_dab", box.grow(3 * k))
 	if on:
-		Brush.frame(menu, "a_dab", box.grow(2 * k))
-	Brush.picture(menu, Brush.icon(n.icon), box.grow(-b * 0.2 * k), Color.WHITE if on else (Color(0.86, 0.84, 0.86) if can else Color(0.42, 0.41, 0.46, 0.85)))
-	Brush.frame(menu, "a_ring", box.grow(3 * k), Brush.GOLD if on else (Color(Brush.CREAM, 0.95 if st > 0 else 0.6) if can else Color(Brush.DIM, 0.28)))
+		menu.draw_circle(box.get_center(), b * k, Color(Brush.GOLD.darkened(0.35), 0.55), true, -1.0, true)
+	Brush.picture(menu, Brush.icon(n.icon), box.grow(-b * 0.2 * k), Color.WHITE if on else (Color(0.86, 0.84, 0.86) if can else Color(0.45, 0.44, 0.48, 0.85)))
+	Brush.frame(menu, "a_ring", box.grow(3 * k), Brush.GOLD if on else (Color(Brush.CREAM, 0.95 if st > 0 else 0.65) if can else Color(Brush.DIM, 0.3)))
+	Brush.fitted(menu, Vector2(at.x, at.y + b + 11) * k, n.name, font(14.5), (wide - 6) * k, Brush.GOLD if on else (Brush.CREAM if can or st > 0 else Color(Brush.DIM, 0.75)), 0, true, true)
 	return st > 0
 
 
@@ -630,7 +676,7 @@ static func _next(all: Array, now: String, by: int) -> String:
 
 ## To the nearest thing at the right that lies that way.
 func _move(way: Vector2) -> void:
-	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "unit"])
+	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "unit", "small"])
 	if all.is_empty():
 		return
 	var from: Array = all.filter(func(s: Dictionary) -> bool: return s.id == focus)
