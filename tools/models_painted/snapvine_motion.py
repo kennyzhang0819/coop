@@ -84,11 +84,14 @@ def clips(m):
         p.size("throat", 1.35 + 0.16 * math.sin(4 * u))
         little(p, 20 + 10 * math.sin(3 * u))
 
-    HIT = 0.42
+    HIT, FALLS = 0.42, 0.22         # the sim casts at once: the wind-up is played in half its time
+
+    def quick(s, long):
+        return s * HIT / FALLS if s < FALLS else HIT + (s - FALLS) * (long - HIT) / (long - FALLS)
 
     def reveal(p, t):
         """It rears, gapes at the sky, and its light goes up."""
-        s = t * 1.5
+        s = quick(t * 1.5, 1.5)
         up = ease(s, (0, 0), (0.30, 1), (0.85, 1), (1.35, 0))
         gape = ease(s, (0.10, 0), (0.28, -0.25), (HIT, 1, "out"), (0.90, 0.85), (1.20, 0))
         sh = settle(s, HIT, 1, 4, 5)
@@ -102,7 +105,7 @@ def clips(m):
 
     def stasis(p, t):
         """Its cheeks fill, it whips its head down and spits the trap below."""
-        s = t * 1.4
+        s = quick(t * 1.4, 1.4)
         rear = ease(s, (0, 0), (0.24, 1), (HIT - 0.04, 0.9), (HIT + 0.04, 0))
         spit = ease(s, (HIT - 0.06, 0), (HIT + 0.02, 1, "out"), (0.62, 0.9), (1.10, 0))
         gulp = math.sin(s * 40) * ease(s, (0.05, 0), (0.15, 1), (HIT - 0.08, 0.8), (HIT, 0))
@@ -204,8 +207,8 @@ def clips(m):
     m.clip("idle", 6.0, idle, True, trail(True))
     m.clip("walk", 0.9, walk, True, trail(True, (-14, 0, 0)))
     m.clip("attack", 0.8, attack, True, trail(True, (-4, 0, 0)), hit=0.0)
-    m.clip("reveal", 1.5, reveal, False, trail(False), hit=HIT, upper="body")
-    m.clip("stasis", 1.4, stasis, False, trail(False), hit=HIT, upper="body")
+    m.clip("reveal", 1.5, reveal, False, trail(False), hit=FALLS, upper="body")
+    m.clip("stasis", 1.4, stasis, False, trail(False), hit=FALLS, upper="body")
     m.clip("grow", 3.4, grow, False, trail(False))
     m.clip("death", 2.6, wither, False, trail(False, heavy=6), fades=[0.3, 2.1])
     m.clip("death2", 2.0, shatter, False, trail(False, heavy=6))
