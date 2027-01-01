@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| Click, box | selects; a box takes units before buildings |
+| Click, box | selects; a box takes troops, or else workers, or else buildings |
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
@@ -33,6 +33,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | --- | --- | --- |
 | A S H P M | F X Z P M | attack, stop, hold, patrol, move |
 | Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
+| G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
 | B, V | B, N | the houses to build, two pages, whoever is selected; afterwards he is selected again |
 | W | Y | all Bowers, unless the card has that key |
 | Alt+Q W E R | Alt+Q F E R | the commander's powers |

@@ -1,6 +1,6 @@
 extends "res://sim/powers.gd"
 ## Camps: guards who mind their own business until somebody hits them or comes near, and go home when he leaves. Who clears one is
-## paid, and so is his ally; after a while they are back, a little stronger. What each does: data/camps.json.
+## paid, and so is his ally; after a while they are back, a little stronger. Wounds stay when they go home, and heal slowly there. What each does: data/camps.json.
 
 const ASLEEP := 0
 const ANGRY := 1
@@ -68,7 +68,7 @@ func _of_camp(c: Dictionary) -> Array[Unit]:
 
 
 func _callers(p: Vector2, reach: float) -> Array[Unit]:
-	return near(p, reach, 0).filter(func(u: Unit) -> bool: return not u.ghost and not u.odd)
+	return near(p, reach, 0).filter(func(u: Unit) -> bool: return not u.ghost and not u.odd and not _soft(u))
 
 
 func _keep_camps() -> void:
@@ -103,25 +103,37 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 				_send_home(c, us)
 			elif us.any(func(u: Unit) -> bool: return u.hit_tick > c.since) or _warned(1, c.at) and us.any(func(u: Unit) -> bool: return not _callers(u.pos, Defs.CAMPS.wake).is_empty()):
 				_rouse(c)
+			else:
+				_heal_guards(c, us)
 		ANGRY:
 			_fight(c, us)
 		GOING_HOME:
+			if us.any(func(u: Unit) -> bool: return u.hit_tick > c.since + TICK / 2 and u.pos.distance_to(c.at) < Defs.CAMPS.leash): # not by what was still in the air
+				_rouse(c)
+				return
 			var there := true
 			for u in us:
 				if not c.posts.has(u.id): # called, and not there when the others were sent home
 					c.ids.erase(u.id)
 					gone(u)
 					continue
-				u.hp = minf(u.hp_max, u.hp + u.hp_max * 0.06)
 				var post: Vector2 = c.posts[u.id]
 				if u.pos.distance_to(post) > 0.6 and u.orders.is_empty() and tick - c.since < 20 * TICK:
 					u.orders = [{"t": "move", "p": post}]
 				elif u.orders.is_empty() and not u.moving:
 					u.face = _outward(c, post)
-				there = there and u.orders.is_empty() and u.hp >= u.hp_max
+				there = there and u.orders.is_empty()
 			if there:
 				c.state = ASLEEP
 				c.since = tick
+
+
+## Slowly, each at his post, when nobody has hit him for a while.
+func _heal_guards(c: Dictionary, us: Array[Unit]) -> void:
+	var m: Dictionary = Defs.CAMPS.mend
+	for u in us:
+		if c.posts.has(u.id) and not u.moving and tick - u.hit_tick > float(m.wait) * TICK:
+			u.hp = minf(u.hp_max, u.hp + u.hp_max * float(m.rate) * 5.0 / TICK)
 
 
 func _rouse(c: Dictionary) -> void:
@@ -130,17 +142,19 @@ func _rouse(c: Dictionary) -> void:
 	_temper(c, false)
 	for u in _of_camp(c):
 		u.orders.clear()
-		u.ab_cd["slam"] = tick + 2 * TICK
-		u.ab_cd["call_pack"] = tick + 3 * TICK
+		u.ab_cd["slam"] = maxi(u.ab_cd.get("slam", 0), tick + 2 * TICK)
+		u.ab_cd["call_pack"] = maxi(u.ab_cd.get("call_pack", 0), tick + 3 * TICK)
 	emit("roused", c.at, {"k": c.k})
 
 
 func _fight(c: Dictionary, us: Array[Unit]) -> void:
 	var leash: float = Defs.CAMPS.leash
+	if us.any(func(u: Unit) -> bool: return tick - u.hit_tick < 2 * TICK): # who shoots from beyond it is gone after as well
+		leash += float(Defs.CAMPS.chase)
 	var foes := _callers(c.at, leash)
 	if not foes.is_empty():
 		c.since = tick
-	if tick - c.since > 2 * TICK or us.any(func(u: Unit) -> bool: return u.pos.distance_to(c.at) > leash + 4.0):
+	if tick - c.since > 2 * TICK or us.any(func(u: Unit) -> bool: return u.pos.distance_to(c.at) > Defs.CAMPS.leash + 4.0):
 		_send_home(c, us)
 		return
 	if foes.is_empty():

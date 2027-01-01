@@ -266,6 +266,13 @@ func smart(t: RefCounted, p: Vector2) -> void:
 		play.marks.order(p, true)
 		return
 	play.marks.flash(t, t.team == 0 or t.d.has("resource"))
+	if t.d.get("resource", "") == "ore" or t.owner == 0 and (t.d.has("gas") or t.d.get("hall", false)):
+		var men := them.filter(func(u: RefCounted) -> bool: return u.worker)
+		if not men.is_empty():
+			give({"t": "gather"} if t.d.get("hall", false) else {"t": "gather", "u": t.id}, men)
+			them = them.filter(func(u: RefCounted) -> bool: return not u.worker)
+			if them.is_empty():
+				return
 	if t.d.has("resource"):
 		give({"t": "move", "p": p}, them)
 	elif play.select.foe(t):
@@ -652,6 +659,14 @@ func makers() -> void:
 	play.select.put(who)
 	if _twice(-1):
 		play.look(play.select.middle(who))
+
+
+func idlers() -> void:
+	var who: Array = play.select.idlers()
+	if who.is_empty():
+		return
+	play.select.put(who)
+	play.look(play.select.middle(who))
 
 
 func army() -> void:
