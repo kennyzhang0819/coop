@@ -90,10 +90,6 @@ func _cast(kind: String, a: String, facts: Dictionary, clip: String) -> void:
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
-		elif a == "tumor": # only where moss grows
-			w.spawn("tumor", 0, MID + Vector2(-2, 2))
-			for i in 200:
-				w.step()
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})
@@ -124,6 +120,7 @@ func _cast(kind: String, a: String, facts: Dictionary, clip: String) -> void:
 
 ## Who casts in a fight: a beam goes on beside the whole clip, a shot of its own ends it.
 func _shooting(kind: String, a: String, whole: bool) -> void:
+	w.zones.clear() # a Stasis Trap of the casts before would hold the foe, and an attack on him ends
 	var u: RefCounted = w.spawn(kind, 0, MID)
 	var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
 	t.orders = [{"t": "hold"}]

@@ -18,7 +18,6 @@ const ANSWER := 400 # milliseconds a click is answered
 const CELL_OK := Color(0.35, 1.0, 0.4, 0.34)
 const CELL_BAD := Color(1.0, 0.22, 0.15, 0.42)
 const LIFT := 0.07
-const MOSS := 0.2 # how thick it lies, or it would hide the ring
 
 var play: Node
 var aim: Aim
@@ -168,7 +167,7 @@ func ringed_at(u: RefCounted) -> Vector3:
 	var f: Vector3 = known.n.position if not known.is_empty() and not u.structure and not u.d.has("resource") else play.select.foot(u)
 	if u.air:
 		f.y -= u.r * 0.5
-	return f + Vector3(0, LIFT + (MOSS if not u.air and play.world.on_moss(u.pos) else 0.0), 0)
+	return f + Vector3(0, LIFT, 0)
 
 
 func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:

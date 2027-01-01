@@ -69,6 +69,8 @@ READ = {
 }
 # key -> {field: theirs}, and the reason
 DIFF = {
+    'nurse': ({'speed': 1.31}, 'We have no creep: she walks twice as fast, and begins with 50 energy instead of 25'),
+    'locust': ({'speed': 2.62}, 'We have no creep, on which theirs is 40% faster'),
     'mechanic': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
     'ore_beetle': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
     'root_mole': ({}, 'Mines at 0.35 of its speed near a hall: see The economy'),
@@ -83,7 +85,6 @@ DIFF = {
     'cellar': ({'ore': 100}, 'No supply: nobody builds one'),
     'glass_bud': ({'ore': 100}, 'No supply; comes only from Seed a Field'),
     'great_den': ({}, 'Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker'),
-    'tumor': ({}, 'Moss'),
     'p_attack': ({}, 'One line for all weapons, theirs has ground and air apart'),
     'h_attack': ({}, 'One line for all weapons. Infantry\'s price; their vehicles and ships pay more'),
     'h_armor': ({}, 'One line for all. Infantry\'s price'),
