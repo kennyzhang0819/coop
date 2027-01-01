@@ -32,7 +32,7 @@ Textures: `tools/ground3d.py` writes `art3d/ground/` in ten seconds. Change it a
 | Map | Art | Plan |
 | --- | --- | --- |
 | foundry | `tools/hd_map/build.py` (some twelve minutes) | `tools/hd_map/foundry_plan.py` writes `data/land/foundry.json` |
-| mesa | `tools/hd_mesa/build.py` (six minutes) | `data/land/mesa.json`, by hand |
+| mesa | `tools/hd_map/painted/mesa_*.py`, see [painted.md](painted.md) | `tools/hd_map/painted/mesa_plan.py` |
 | moor | `tools/hd_map/painted/build.py` | `tools/hd_map/painted/plan.py`, from `ways.json` and the crowns |
 
 `tools/hd_map/kit.py` models with boxes, lathes, prisms and pipes; Cycles paints soft shadow, worn edges, rust and dirt into a sheet a set, all from the shape. `view/hd/kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7, keeps them in `user://` and lets go of what only the map before had. A piece is named by file and name: `"painted/rocks/wall_a"`. Blender: x right, y away from the camera, z up, metres; a piece's front looks at the camera (-y). `tools/piece_shot.gd` shows pieces side by side.
@@ -44,7 +44,7 @@ Textures: `tools/ground3d.py` writes `art3d/ground/` in ten seconds. Change it a
 | `ground` | a tile for each role: `earth` (under all), `loose` (gravel, at cliffs and rails), `crust`, `dark`, `rock` (heaped rock), `floor` (lies in whole plates of 1.5 m whose last ones are broken), `paving`, `junk` |
 | `lay` | `low` and `high`: role -> [from, to, amount, always] of a slow noise from -1 to 1. `ramp`, `pad` (round halls): a role. `edge`, `ways`: [role, amount] on high ground. `foot`: loose at the foot of cliffs |
 | `ground_look` | shader values: `lamp_col`, `wet` (0 to 1, puddles), `puddle`, `plate` |
-| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the painted moor, the mesa) |
+| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the painted moor and mesa) |
 | `overhead` | pieces one walks under, from 1.6 m up |
 | `edges.upper` | the cliff between high and low. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light). `style` `cliffs`: `pieces` [[name, its height], ...], scaled to the cliff's height; `size` across, `depth`, `step` metres apart |
 | `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
@@ -122,31 +122,3 @@ What still gives it away, worst first: the coal heaps are lumps; round shapes ha
 Bending modules along the curve looks soft, and cells are not on a grid of modules. So the outline is thinned to straight runs within 0.32 m of the curve, each run gets whole modules stretched to fit, and an eight-sided post stands at each bend: one shape for inner and outer corners of any angle. Beside a ramp the same modules are sheared to its slope. Natural cliffs are chunks set along the curve that overlap, each pushed back until no point of it is over a cell one walks on, or left out.
 
 The sim's cells decide everything, and nothing here changes them. Rock south of ground is kept below the sight line, so that it hides nothing.
-
-# The mesa
-
-A desert canyon in late sun: beds of sandstone, an old temple whose bell still hangs in its gate, a dry river, the edge of the land. Check: `tests/mesa_check.gd`.
-
-It speaks the language above (plan, spots, listed, decals, flats) but has a dresser of its own: `"dresser"` in `data/land/themes/mesa.json` names `view/hd_mesa/dresser.gd`, which extends the general one, so who shows a land need not know. What it does differently, and what others could take:
-
-| | |
-| --- | --- |
-| **Carved, not assembled** | `tools/hd_mesa/sculpt.py`: a form is a distance field in numpy (how far is a point outside it?), marching cubes make the fine mesh, Cycles bakes it onto a light one. Overhangs, split blocks, chipped corners, fluted columns, faces and ribs all come from adding and taking away such fields. A new piece is 5 to 30 lines, a few seconds |
-| **Beds go through** | the table of beds (`BEDS`) hangs on height alone, so neighbouring cliffs carry on each other's lines |
-| **Rock in tables** | `view/hd_mesa/land.gd` lifts the land behind a cliff in up to three steps, each with cliffs along its edge, never above the line of sight to ground one walks on |
-| **Sand ties it together** | `mesa_sand.gdshaderinc`: every piece knows the land's height under it from a picture, so sand climbs a hand's width up its foot and lies on what is level, laid as the ground's own: no seam between a cliff's top and the land |
-| **Steps** | a ramp inside a `stairs` box is flat ground to the sim; the ground's shader cuts it into slabs by height |
-| **One mesh a set and region** | pieces of 24 x 24 m become one mesh with coarser forms: a sight takes 30 to 60 draws of land |
-
-`python3.13 tools/hd_mesa/build.py [ground decals cliffs ledges stones walls temple bones yard cloth green]` writes `art3d/hd/mesa/` (some six minutes, `QUICK=1` one; `pip install scikit-image` besides the rest).
-
-Keys of its plan beyond the general ones: `strokes` ([skin, half its width, points]: roads, the river's bed), `masonry` and `stairs` (boxes where the edge of high ground is built and its ramps have steps), `free` (boxes where nothing is strewn and no cliff stands), `bare` (no growth), `birds` ([x, y, height, radius, how many]), `blown` ([x, y, height, size]: sand off an edge). Skins: `pan`, `ripple`, `clay`, `gravel`, `rock`, `court`, `bed`, `red`.
-
-Learnt in nine rounds: greyer beds and earth than one thinks; the tops of cliffs never set back more than a metre, or thin fins tear off; pieces read the ground's own sand at the ground's own place, or cliff tops look glued on; bare rock only by its true distance from cliffs; beams and gates thin enough not to hide units; birds smaller than any flyer.
-
-## What still gives it away
-
-1. On some mesas the slope behind a cliff shows bare, with its picture drawn out.
-2. The abyss's lowest floor is still a sheet, seen between the shelves.
-3. The court's flags repeat every 9 m, which shows where much of it lies open.
-4. Statues and columns are simple shapes, well worn; near by they lack a sculptor.

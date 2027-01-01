@@ -321,7 +321,22 @@ def column(seed, h):
 
 def temple():
     brush.BANDS, brush.HIGH, brush.TOP, sculpt.SOFT = "", [], [0.70, 0.98], 2
-    sculpt.bake("temple", [("mount", mount(), 3600, worn, 0.06), ("gate", gate(), 700, worn, 0.045), ("column_a", column(1, 2.6), 380, worn, 0.04), ("column_b", column(2, 1.3), 300, worn, 0.04)], CUT, 2048, 8, 0.12)
+    sculpt.bake("temple", [("mount", mount(), 3600, worn, 0.06), ("gate", gate(), 700, worn, 0.045), ("column_a", column(1, 2.6), 380, worn, 0.04), ("column_b", column(2, 1.3), 300, worn, 0.04), ("altar", altar(), 420, worn, 0.035)], CUT, 2048, 8, 0.12)
+
+
+def altar():
+    """Sunk in the sand to its rim: one may walk over it."""
+    r = random.Random(8)
+    bm = bmesh.new()
+    for i in range(9):
+        a0, a1 = i * 0.698 + 0.03, (i + 1) * 0.698 - 0.03
+        if i in (2, 6):
+            continue
+        t = 0.20 + r.uniform(-0.05, 0.04)
+        hull(bm, [Vector((math.cos(a) * q, math.sin(a) * q, z)) for a in (a0, (a0 + a1) / 2, a1) for q in (0.95, 1.55) for z in (-0.2, t)])
+    hull(bm, [Vector((math.cos(k * 0.785) * 0.82, math.sin(k * 0.785) * 0.82, z)) for k in range(8) for z in (-0.2, 0.26)])
+    hull(bm, [Vector((math.cos(k * 0.785) * q, math.sin(k * 0.785) * q * 0.6, z)) for k in range(8) for q, z in ((0.42, 0.24), (0.30, 0.32))])
+    return bm
 
 
 def front(seed, w, h, posts):
