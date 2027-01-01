@@ -110,6 +110,18 @@ func daylight() -> void:
 		Daylight.show(play.get_tree(), 0.0)
 
 
+## The ground of the Blight lies where its dens stand, mission or not.
+func dens(delta: float) -> void:
+	var land: Object = play.board.dresser
+	if land == null or not "dens" in land or land.dens.is_empty():
+		return
+	var at: Array = []
+	for u: RefCounted in play.world._houses:
+		if u.kind == "blight_hall" and u.hp > 0.0:
+			at.append(u.pos)
+	land.show_dens(at, delta)
+
+
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.
 func signals() -> void:
 	var land: Object = play.board.dresser
