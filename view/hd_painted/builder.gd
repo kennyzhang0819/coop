@@ -19,6 +19,7 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
+		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else 0.0)
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]

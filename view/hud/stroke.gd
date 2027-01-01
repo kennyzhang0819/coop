@@ -166,6 +166,13 @@ func draw_top(ci: Control) -> void:
 		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if q[2] else Brush.CREAM, -1, true)
 		spot(ci, r, {"id": "stock_" + q[0], "tip": func() -> Dictionary: return {"name": q[3]}})
 		x += ws[i]
+	var a := ally()
+	if not a.is_empty(): # the other player in his colour, under one's own stock
+		var r := Rect2(view.x - px(40), box.end.y + px(7), px(30), px(30))
+		Brush.frame(ci, "a_dab", r.grow(px(3)), Color.WHITE if state("ally", r) == 0 else Color(1.5, 1.4, 1.6))
+		Brush.picture(ci, a.pic, r.grow(-px(2)))
+		Brush.frame(ci, "a_ring", r.grow(px(3)), a.col.lightened(0.15))
+		spot(ci, r, a)
 	_powers(ci)
 
 

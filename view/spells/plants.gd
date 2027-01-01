@@ -224,6 +224,8 @@ static func cast_mirage(s: S, u: RefCounted, e: Dictionary) -> void:
 # --- the Glaive Fern ---
 
 static func cast_shade(s: S, u: RefCounted, e: Dictionary) -> void:
+	if u.team != 0:
+		return
 	var g: Vector3 = s.fx.land_at(u.pos)
 	s.lay(S.PETALS, S.DEW, g, 0.4, u.r + 0.9, 0.6, 7.0)
 	s.film(S.SWIRL, S.DEW, g + Vector3(0, 0.6, 0), 0.5, 1.0, 0.4)
@@ -235,7 +237,7 @@ static func state_shaded(s: S, u: RefCounted, at: Vector3, tick: float, _delta: 
 	var t: RefCounted = s.fx.world.unit(u.buffs.shaded.v)
 	var left: float = clampf((u.buffs.shaded.until - tick) / 160.0, 0.0, 1.0)
 	s.lay_now(S.WREATH, S.DEW, Vector3(at.x, s.fx.ground.height_at(u.pos), at.z), u.r + 0.2 + 0.5 * left, 0.4, 7.0, s.fx.now * 0.6)
-	if t != null:
+	if t != null and u.team == 0: # a foe's shade does not give itself away
 		s.lay_now(S.WREATH, S.DEW, s.fx.land_at(t.pos), t.r + 0.2 + 0.5 * left, 0.4, 7.0, -s.fx.now * 0.6)
 
 

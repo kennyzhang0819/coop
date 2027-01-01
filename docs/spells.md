@@ -98,4 +98,5 @@ Five of them, as they were and as they are:
 - `autogun`, `load`, `unload`, `sprout` and `impostor` are small and get lost in a crowd.
 - The mark of a stimulated soldier is a closed ring and sits where the ring of who is selected does.
 - Smoke of several shells at once still looks lumpy.
+- The red border of an enemy's storm is thin under its petals.
 - Nothing has been seen on a real graphics card; the cloud draws in software.

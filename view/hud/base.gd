@@ -141,6 +141,14 @@ func begin() -> void:
 	_lay_out()
 
 
+## Only the menu's page over the land, without the rest: the title.
+func bare(on: bool) -> void:
+	for p: Control in _parts:
+		if p != menu:
+			p.visible = not on
+	play.marks.visible = not on
+
+
 func px(v: float) -> float:
 	return roundf(v * scale_of)
 
@@ -288,6 +296,36 @@ func stock() -> Array:
 	var p: RefCounted = play.me()
 	var tight: bool = p.supply + 0.01 >= p.supply_max
 	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+
+
+## The other player: {pic, col, act, tip}, {} without one.
+func ally() -> Dictionary:
+	var w: RefCounted = play.world
+	if w.players.size() < 2 or w.players[1].team != 0 or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
+		return {}
+	var p: RefCounted = w.players[1]
+	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
+		return {"name": "Your ally, " + p.c.name, "lines": [["Ore", str(int(p.ore))], ["Oil", str(int(p.gas))], ["Army", "%d/%d" % [ceili(p.supply), p.supply_max]]]}}
+
+
+## Where most of his army is, else his hall.
+func _to_ally() -> void:
+	var us: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 1 and u.hp > 0.0 and not u.d.has("ghost"))
+	var army: Array = us.filter(func(u: RefCounted) -> bool: return not u.structure and not u.d.has("worker"))
+	var them: Array = army if not army.is_empty() else us.filter(func(u: RefCounted) -> bool: return u.kind == play.world.players[1].c.hall)
+	var best := Vector2.INF
+	var most := -1
+	for u: RefCounted in them:
+		var n: int = them.filter(func(o: RefCounted) -> bool: return o.pos.distance_squared_to(u.pos) < 64.0).size()
+		if n > most:
+			most = n
+			best = u.pos
+	if best != Vector2.INF:
+		play.look(best)
+
+
+func colour_of_owner(i: int) -> Color:
+	return Units.OWNERS[mini(i, 3)]
 
 
 func clock_text() -> String:

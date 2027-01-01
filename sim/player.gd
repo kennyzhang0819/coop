@@ -22,6 +22,7 @@ var hero_level := 1
 var kills := 0
 var lost := 0
 var mined := 0.0
+var pinged := -99 # the tick of the last ping
 
 
 func up(what: String) -> int:

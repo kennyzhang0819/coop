@@ -115,53 +115,6 @@ class Man:
         m.build()
 
 
-def raider():
-    a = Man("raider", 0.98)
-    m = a.m
-    for s in "LR":
-        m.bone(f"gun.{s}", (0.36, 0.17 if s == "L" else -0.17, 0.66), "arms")
-    m.bone("tip", (0.62, -0.17, 0.68), "arms")
-    m.bone("jet", (-0.3, 0, 0.44), "back")
-    a.ready = (0, 22, 0)
-    a.legs("cloth_dark", "leather")
-    a.coat("leather", "leather", 0.32, "cloth_dark")
-    m.add(slab([(0.15, 0.55), (0.21, 0.62), (0.19, 0.76), (0.12, 0.8)], 0.13, "mech", 0.012), bone="chest")
-    # Scarf in the team's colour, blown back.
-    m.add(tube([(0.02, 0, 0.76), (0.02, 0, 0.86)], [(0.19, 0.17), (0.15, 0.14)], 8, smooth=30).bevel(0.015, 40).team(), bone="chest")
-    a.head()
-    # White hair standing up in spikes.
-    m.add(hull([(0.1, 0.12, 1.1), (0.13, 0.05, 1.14), (-0.13, 0.15, 0.95), (-0.14, 0.13, 1.13), (0.0, 0.15, 1.05), (0.02, 0.08, 1.21), (-0.1, 0.08, 1.21)], "snow", 0.02, both=True), bone="head")
-    for x, y, z, d, l in ((0.1, 0.0, 1.17, (0.35, 0, 1), 0.2), (0.06, 0.09, 1.16, (0.1, 0.6, 1), 0.19), (0.06, -0.09, 1.16, (0.1, -0.6, 1), 0.19), (-0.05, 0.0, 1.19, (-0.4, 0, 1), 0.24), (-0.09, 0.1, 1.12, (-0.8, 0.6, 0.8), 0.21),
-                          (-0.09, -0.1, 1.12, (-0.8, -0.6, 0.8), 0.21), (-0.13, 0.0, 1.08, (-1, 0, 0.45), 0.22)):
-        d = np.array(d, float) / np.linalg.norm(d)
-        p = np.array((x, y, z))
-        m.add(tube([p - d * 0.04, p + d * l * 0.4, p + d * l], [0.075, 0.06, 0], 5, "snow", smooth=30), bone="head")
-    # Rocket pack: two bottles and a pair of vanes that no other soldier has.
-    m.add(block((-0.2, 0, 0.68), (0.12, 0.2, 0.3), "mech_dark", 0.02), bone="back")
-    m.add(both(lathe([(-0.2, 0.05), (-0.17, 0.085), (-0.12, 0.07), (-0.1, 0.09), (0.16, 0.09), (0.26, 0.03)], 8, "mech", axis="z").move(-0.29, 0.115, 0.66), ring((-0.29, 0.115, 0.7), 0.1, 0.05, 8, axis="z", hole=0.06)), bone="back")
-    vane = hull([(-0.24, 0.16, 0.76), (-0.36, 0.15, 0.68), (-0.24, 0.18, 0.8), (-0.62, 0.5, 1.12), (-0.52, 0.52, 1.18), (-0.72, 0.56, 1.1), (-0.38, 0.2, 0.7)], "mech_pale", 0.014)
-    stripe = hull([(-0.36, 0.215, 0.86), (-0.42, 0.21, 0.76), (-0.56, 0.45, 1.1), (-0.64, 0.45, 1.02), (-0.35, 0.235, 0.88), (-0.56, 0.47, 1.12), (-0.44, 0.235, 0.77), (-0.66, 0.47, 1.03), (-0.42, 0.27, 0.935), (-0.5, 0.29, 0.83)], bevel=0.008).move(0, 0.0, 0.025).team()
-    m.add(both(vane, stripe), bone="back")
-    m.add(both(plume((-0.29, 0.115, 0.47), (-0.2, 0, -1), 0.3, 0.07)), bone="jet")
-    # A pistol in each hand.
-    for s, q in (("L", 1), ("R", -1)):
-        a.arm(q, (0.34, 0.17 * q, 0.64), (0.12, 0.27 * q, 0.58))
-        m.add(hull([(0.3, 0.035, 0.66), (0.3, 0.035, 0.76), (0.62, 0.028, 0.68), (0.62, 0.028, 0.75), (0.5, 0.035, 0.65)], "mech", 0.012, both=True).move(0, 0.17 * q, 0), block((0.44, 0.17 * q, 0.71), (0.05, 0.085, 0.13), "gold", 0.01), bone=f"gun.{s}")
-
-    def jet(t, k):
-        return {"jet": dict(s=(1, 1, k * (1 + 0.25 * wave(t, 5))))}
-    idle, walk = a.idle, a.walk
-    a.idle = lambda t: {**idle(t), **jet(t, 0.35)}
-    a.walk = lambda t: {**walk(t, 46, 80, 24), **jet(t, 1.3), "arms": (0, 46, 0)}
-
-    def shoot(t):
-        l, r = curve(t, (0, 0), (0.05, 1), (0.25, 0)), curve(t, (0.2, 0), (0.26, 1), (0.45, 0))
-        return {**mix(a.aim(0.3 * l + 0.3 * r), {"gun.R": dict(r=(0, -26 * l, 0), p=(-0.06 * l, 0, 0)), "gun.L": dict(r=(0, -26 * r, 0), p=(-0.06 * r, 0, 0)), "chest": (0, 0, 7 * l - 7 * r)}), **jet(t, 0.35)}
-    fall = a.fall
-    a.fall = lambda t: {**fall(t), "jet": dict(s=0.01)}
-    a.clips((0.79, shoot), 0.3, hit2=0.16)
-
-
 def _bow(L, hot, cold, wood="mech_pale", glow=True, thick=0.05):
     """A bow standing on its grip at the origin, back to +x, L tall; the light runs along its inside."""
     out = [hull([(-0.03, 0.03, -0.12), (-0.03, 0.03, 0.12), (0.07, 0.025, -0.16), (0.07, 0.025, 0.16), (0.1, 0.02, 0)], wood, 0.012, both=True)]
@@ -226,64 +179,6 @@ def _archery(a, bow, shaft, slow=0.0, tilt=62):
                 "pull": dict(p=(-0.18 * pull - 0.2 * reach, -0.06 * pull, 0.12 * reach), r=(0, -34 * reach, -14 * pull)),
                 "arrow": dict(p=(-0.18 * pull, 0, 0), s=0.001 if 0.0 < t < 0.5 else 1.0), "hem": (0, 6 * kick, 0)}
     return attack
-
-
-def marksman():
-    a = Man("marksman", 1.08, 0.88)
-    m = a.m
-    a.sleeve = "cloth_dark"
-    a.ready = (0, 24, 0)
-    a.legs("cloth_dark", "cloth_dark")
-    a.coat("cloth_dark", "mech_dark", 0.2, "cloth_dark")
-    m.add(tube([(0, 0, 0.455), (0, 0, 0.505)], [(0.18, 0.18)] * 2, 8, smooth=30).bevel(0.01, 40).team(), bone="hips")
-    # Night all over: a tall cowl, a long cape split by a stripe, one red eye.
-    _hood(m, "cloth_dark", tall=0.16)
-    _eyes(m, PINK, RED, True)
-    _cape(m, "cloth_dark", 0.1, 1.12)
-    m.add(slab([(-0.05, 0.78), (0.05, 0.78), (0.075, 0.44), (-0.075, 0.44)], 0.03, bevel=0, plane="xz").rot("z", 90).rot("y", 21).move(-0.03, 0, -0.03).team(), bone="back")
-    m.add(tube([(-0.03, 0, 0.7), (0, 0, 0.84)], [(0.24, 0.23), (0.15, 0.14)], 9, "cloth_dark", smooth=25).bevel(0.012, 40).set(lift=0.12), bone="chest")
-    m.add(both(hull([(0.05, 0.16, 0.84), (-0.1, 0.17, 0.84), (0.04, 0.29, 0.75), (-0.08, 0.3, 0.75), (-0.02, 0.24, 0.87)], bevel=0.012).team()), bone="chest")
-    attack = _archery(a, _bow(1.38, PINK, RED, "mech_dark", thick=0.055), _shaft(PINK, RED, 0.85))
-    a.clips((1.07, attack))
-
-
-def flamer():
-    a = Man("flamer", 1.16, 1.3)
-    m = a.m
-    m.bone("tip", (0.78, 0, 0.62), "arms")
-    m.bone("fire", (0.74, 0, 0.62), "arms")
-    a.ready = (0, 12, 0)
-    a.legs("cloth", "leather", 1.25)
-    a.coat("cloth", "leather", 0.3, "leather", 1.1)
-    m.add(tube([(0.0, 0, 0.74), (0.02, 0, 0.88)], [(0.23, 0.2), (0.17, 0.16)], 8, smooth=30).bevel(0.015, 40).team(), bone="chest")
-    a.head()
-    # A kettle hat with a brim as wide as his shoulders.
-    m.add(lathe([(1.03, 0.2), (1.02, 0.36), (1.05, 0.37), (1.12, 0.23), (1.27, 0.18), (1.36, 0.08), (1.37, 0)], 10, "brass", axis="z", smooth=30).bevel(0.014, 40).move(0.02, 0, 0), bone="head")
-    m.add(lathe([(1.13, 0.225), (1.13, 0.245), (1.19, 0.225), (1.19, 0.2)], 10, "gold", axis="z").move(0.02, 0, 0), gem((0.255, 0, 1.17), (0.05, 0.05, 0.06), (1, 0, 0.3), HOT, FIRE), bone="head")
-    m.add(hull([(0.17, 0.09, 0.96), (0.22, 0.03, 0.95), (0.15, 0.1, 0.85), (0.24, 0.03, 0.87), (0.05, 0.13, 0.9)], "mech_dark", 0.012, both=True), bone="head")
-    # The drum on his back, in the team's colour, banded in brass.
-    drum = lathe([(-0.25, 0.14), (-0.21, 0.24), (-0.1, 0.275), (0.1, 0.275), (0.21, 0.24), (0.25, 0.14)], 10, axis="y", smooth=40).team()
-    m.add(drum.move(-0.4, 0, 0.7), bone="back")
-    for y in (-0.14, 0.14):
-        m.add(ring((-0.4, y, 0.7), 0.29, 0.06, 10, axis="y", hole=0.22), bone="back")
-    m.add(both(lathe([(0.24, 0.12), (0.29, 0.09), (0.3, 0)], 8, "mech_dark", axis="y").move(-0.4, 0, 0.7)), rod((-0.4, 0, 0.94), (-0.4, 0, 1.06), 0.05, 0.07, "brass", 6), bone="back")
-    m.add(tube([(-0.35, -0.29, 0.66), (-0.05, -0.38, 0.5), (0.18, -0.2, 0.55)], [0.035] * 3, 5, "mech_dark"), bone="back")
-    # Thrower: a bell of brass at the end of a pipe.
-    m.add(tube([(0.0, -0.03, 0.62), (0.3, 0, 0.62), (0.52, 0, 0.62)], [0.075, 0.075, 0.06], 7, "mech_dark", smooth=30), lathe([(0.5, 0.07), (0.62, 0.09), (0.74, 0.17), (0.76, 0.15), (0.64, 0.05), (0.62, 0)], 9, "brass").move(0, 0, 0.62), ring((0.3, 0, 0.62), 0.1, 0.06, 8, hole=0.06), bone="arms")
-    m.add(plume((0.66, 0, 0.62), (1, 0, 0.12), 0.32, 0.09), bone="fire")
-    a.arm(-1, (0.12, -0.13, 0.6), (-0.04, -0.36, 0.56), "cloth", "leather", 1.15)
-    a.arm(1, (0.4, 0.09, 0.57), (0.16, 0.33, 0.54), "cloth", "leather", 1.15)
-    idle, walk = a.idle, a.walk
-    a.idle = lambda t: {**idle(t), "fire": dict(s=0.8 + 0.12 * wave(t, 5))}
-    a.walk = lambda t: {**walk(t), "fire": dict(s=0.7 + 0.12 * wave(t, 3))}
-
-    def burn(t):
-        k = curve(t, (0, 0.6), (0.06, 1), (0.5, 1), (0.65, 0))
-        w = curve(t, (0, -1), (0.5, 1), (0.8, 0))
-        return {**mix(a.aim(0.45 * k), {"chest": (0, 0, 14 * w)}), "fire": dict(s=(1 + 1.5 * k + 0.25 * wave(t, 9), 1 + 0.9 * k, 1 + 0.9 * k))}
-    fall = a.fall
-    a.fall = lambda t: {**fall(t, 0.36), "fire": dict(s=0.01)}
-    a.clips((1.2, burn), 0.42)
 
 
 ramp("hood", "#1f1d26 #35323d #544f5b #75707b #a39da8")

@@ -54,7 +54,7 @@ void fragment() {
 	vec2 p = at * r; // metres
 	float grown = 1.0 - pow(1.0 - clamp(age * 4.0, 0.0, 1.0), 3.0); // it opens from the middle
 	float in_it = smoothstep(r * grown, r * grown - 0.05, m);
-	float alive = smoothstep(0.0, 0.06, age) * (shape == 6 || shape == 7 || shape == 8 || shape == 13 || shape == 17 ? 1.0 : smoothstep(0.0, 0.3, left)) * kind.w; // what is to come stays until it comes
+	float alive = smoothstep(0.0, 0.06, age) * (shape == 6 || shape == 7 || shape == 8 || shape == 13 || shape == 17 || shape == 18 ? 1.0 : smoothstep(0.0, 0.3, left)) * kind.w; // what is to come stays until it comes
 	float n = g(p * 0.045 + seed * 3.0), fine = g(p * 0.16 - seed);
 	vec3 c = vec3(0.0); // as seen
 	float a = 0.0;
@@ -112,7 +112,7 @@ void fragment() {
 		float near = scallop(an - now * 0.1, m / 1.5, 7.0, 0.35, 1.0, 0.6);
 		a = max(a, smoothstep(0.0, 0.04, near) * step(m, 1.5) * 0.42);
 		seam *= 0.0;
-	} else if (shape == 6 || shape == 17) { // a charge (6) or a blow of hooves and fists (17) to come: the ground glows and breaks outwards
+	} else if (shape == 6 || shape == 18) { // a charge (6) or a blow of hooves and fists (18) to come: the ground glows and breaks outwards
 		float full = gone * 1.04;
 		float k = an / 6.2832 * 11.0 + (g(p * 0.13 + seed) - 0.5) * 2.4 + seed, off = abs(fract(k) - 0.5), i = fract(sin(floor(k) * 91.7) * 43.1);
 		float crack = smoothstep(0.02, 0.0, (off - 0.15 * smoothstep(full * (0.82 + 0.18 * i), 0.0, d)) * d) * step(d, full);
@@ -125,6 +125,14 @@ void fragment() {
 		float tooth = scallop(an, d, 22.0, 0.90, 0.99, 1.0) * step(0.90, d); // teeth that point outwards: this far
 		a = max(a, smoothstep(0.0, 0.08, tooth) * 0.85);
 		c = mix(c, paint(hue, 0.7, 0.05), smoothstep(0.0, 0.08, tooth));
+		seam *= 0.0;
+	} else if (shape == 17) { // the foe is about to strike here: one turn of the brush, and red that runs out to it
+		float full = smoothstep(gone * r + 0.10, gone * r - 0.10, m), inner = smoothstep(0.55, 0.0, r - m);
+		float wide = 0.13 * (1.0 + 0.45 * sin(an * 2.0 + seed * 6.0) + 0.25 * sin(an * 5.0 + 2.0));
+		float dry = g(vec2(an * r * 0.10, m * 0.9) + seed);
+		float rim = smoothstep(r - wide - 0.05, r - wide, m) * smoothstep(r + 0.01, r - 0.03, m) * smoothstep(0.18, 0.34, dry + 0.1);
+		c = mix(vec3(0.95, 0.16, 0.08), side.rgb, rim);
+		a = max(in_it * (0.10 + 0.26 * full + 0.14 * inner) * (0.8 + 0.4 * dry), rim);
 		seam *= 0.0;
 	} else if (shape == 7) { // something falls here: its shade grows, drops run together
 		float full = 0.25 + 0.75 * gone, e = full - d + (n - 0.5) * 0.25;
@@ -228,7 +236,7 @@ void fragment() {
 		a = max((0.10 + 0.22 * inner + 0.09 * net) * mine, rim * 0.8);
 		seam = 0.0;
 	}
-	if (more.y > 0.5 && shape != 14) { // the enemy's: its outer border is red
+	if (more.y > 0.5 && shape != 14 && shape != 17) { // the enemy's: its outer border is red
 		c = mix(c, paint(13, 0.45 + 0.35 * step(0.96, d), 0.05), smoothstep(0.88, 0.91, d));
 		a = max(a, 0.55 * smoothstep(0.93, 0.95, d) * in_it);
 	}

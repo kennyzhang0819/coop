@@ -5,6 +5,7 @@ import math
 from mathutils import Matrix, Vector
 
 from model import ease, hang, settle, tear, wave
+from plants_moves import reach
 
 FEET = [(n, s, sx, q) for n, sx in (("F", 1), ("B", -1)) for s, q in (("L", 1), ("R", -1))]
 ALL = [f"{n}.{s}" for n, s, _, _ in FEET]
@@ -19,7 +20,7 @@ def clips(m):
     LIPS = sum(b.startswith("lip") for b in m.bones)
     rest = {k: Vector(v[0]) for k, v in m.bones.items()}
     leaves = [(f"leaf{k}.{s}", rest[f"leaf{k}.{s}"] + Vector(v)) for s, q in (("L", 1), ("R", -1)) for k, v in (("F", (0.28, q * 0.66, -0.2)), ("B", (-0.32, q * 0.66, -0.2)), ("H", (-0.46, q * 0.44, -0.2)))]
-    crown = [("crown0", Vector((-0.64, 0.10, 1.80))), ("crown1", Vector((-0.50, -0.30, 2.05)))]
+    crown = [("crown0", Vector((-0.90, 0.14, 1.60))), ("crown1", Vector((-0.78, -0.36, 1.80)))]
     beard = [(f"beard{k}", rest[f"beard{k}"] + Vector((0.05, 0, -0.36))) for k in range(3)]
 
     def trail(loop, wind=(0, 0, 0), loose=1.0):
@@ -33,7 +34,7 @@ def clips(m):
         for n, s, sx, q in FEET:
             k = f"{n}.{s}"
             x, y, z, pitch = (at or {}).get(k, (0, 0, 0, 0))
-            p.reach(f"leg{k}", f"shin{k}", f"foot{k}", rest[f"foot{k}"] + Vector((x, y, z)), (sx * 0.8, q * 0.7, 0.9))
+            reach(p, f"leg{k}", f"shin{k}", f"foot{k}", rest[f"foot{k}"] + Vector((x, y, z)), (sx * 0.8, q * 0.7, 0.9))
             p.to(f"foot{k}", turn(y=pitch))
 
     def bud(p, open_, each=0.0, t=0.0):
@@ -43,6 +44,7 @@ def clips(m):
             p.r[f"lip{k}"] = Matrix.Rotation(math.radians(open_ + each * math.sin(2 * math.pi * t + 2.1 * k)), 3, Vector((0, -math.sin(a), math.cos(a))))
 
     def idle(p, t):
+        p.turn("turret", z=7 * ease(t, (0, 0), (0.10, 1), (0.26, 1), (0.44, -1), (0.56, -1), (0.70, 0.4), (0.94, 0)))      # the trunk creaks round a little after his look
         b, s = wave(t, 2), wave(t, 2, 0.20)
         # he shakes his antlers once, later he lifts a root and sets it anew
         shake = math.sin(2 * math.pi * 7.0 * (t - 0.20) * 1.6) * ease(t, (0.20, 0), (0.24, 1), (0.30, 0.55), (0.37, 0))
@@ -211,7 +213,6 @@ def clips(m):
             p.turn(f"foot{n}.{s_}", x=40 * fall, y=sx * 30 * curl)
 
     m.info["stride"] = stride
-    m.info["look"] = {"head": 0.55}      # he looks at whom he is after before he turns
     m.clip("idle", 6.0, idle, True, trail(True, (-0.5, 0.3, 0)))
     m.clip("walk", 0.6, walk, True, trail(True, (-3, 0, 0)))
     m.clip("attack", 1.04, attack, False, trail(False), hit=SHOT)

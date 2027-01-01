@@ -37,7 +37,7 @@ What an ability or a power shows beside the body of who casts is painted, and so
 | `art3d/fx/painted/`, by `tools/fx_painted/films.py` | 13 films of 32 frames. They hold no colours but how light, how deep inside and how hot; the shader cuts that into tones, so an edge stays sharp at any size and one film serves every paint. Change the script, never the files; ten seconds |
 
 - **Whose it is**: Humans blue light, orange fire, steam and cogs; Beasts bone, claws, bile, dust; Plants petals, leaves, sun and dew, indigo for what is strange; the Blight violet and pointed.
-- **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. An enemy's area has a red border.
+- **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
 - **The clip** of who casts, and what comes off his body, is the unit artist's (`cast_<ability>` in `view/fx_<faction>.gd`); both are drawn.
 - A new ability makes `tests/effects_check.gd` fail until it has a function.

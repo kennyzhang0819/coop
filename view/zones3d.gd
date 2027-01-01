@@ -62,6 +62,9 @@ func show_all(part: float, delta: float) -> void:
 		var r: float = z.r
 		if z.k == "burn" and z.tone == "gold":
 			kind = Looks.SUNNY
+		elif z.k in ["slam", "charge", "bile"] and z.team != 0:
+			kind = Looks.DANGER
+			tint = Units.OWNERS[2].lerp(Color.WHITE, 0.15)
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
 		put(kind, at, r, gone, lasts, lasts - left, tint, 1.0, 0, paint_of(z), z.team != 0)

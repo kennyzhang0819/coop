@@ -2,7 +2,7 @@
 
 Nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge, as long as what there is to say. Chosen from three: docs/hud-ideas.md.
 
-Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses a worker builds](images/hud/stroke-build-1280x720.jpg).
+Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses one can build](images/hud/stroke-build-1280x720.jpg).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -35,7 +35,7 @@ Input never waits for it. It can be switched off in the settings.
 
 ## Settings
 
-Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
+Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, quick cast, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
 ## Marks on the ground
 
@@ -46,6 +46,30 @@ Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of
 - **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
 
 [Before and now](images/hud/rings.jpg)
+
+## A spell in hand
+
+`view/aim3d.gd` says what a click would do, from the sim's own numbers; `_spell` in `view/marks3d.gd` draws it. [How it looks](images/hud/aim.jpg)
+
+- **Who and how far**: a thin circle round the one who would cast it (the one `World._tell_cast` takes), soft at its edge and empty in the middle.
+- **What**: at the pointer a disc as large as the area; a lane to where it ends for what flies or walks there (nova ball, hatch, shade); for a spell on a unit no disc, he himself gets the ring. Nothing in the sim hits along a line or in a cone; a spell that did would need its shape here.
+- **Too far**: dimmed, with a thread from the edge of the circle: a click sends him there and he casts. **Cannot be**: red.
+- **Whom**: a faint ring under everybody it would touch. The table `TOUCHES` holds who that is; `tests/aim_check.gd` fails for an area that is not in it, and holds shape and marks against what the sim does.
+- **Quick cast** (settings, off at first): the key shows it while it is held and casts at the pointer when it is let go. Escape or a right click puts it away. With Shift it is queued and stays in hand.
+
+Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`). **Danger**: whatever of the foe or a guard is about to strike a place (slam, charge, bile) has one mark, `DANGER`: a red turn of the brush, and red that runs out to it; when it is there, it strikes. A new one of that sort goes into the same line of `show_all`.
+
+## The other player
+
+[Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; in the colour of who says it, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.
+
+## Title and end
+
+Pages of `view/hud/menu.gd`. The title (`greet`) shows only when the game is started without words after `--`, so that tools and checks go straight in. No choice of commander or mission there yet: that belongs to stage 3 of docs/plan.md.
+
+## Over a house that makes units
+
+`view/signs.gd`: a dab for each kind, as on the card. A golden ring: goes on until it is stopped; its bright part is how far he is. In pale ink: only this one. Ringed in red beside them what the house waits for: ore, oil, or the army is full; anything else is said in words.
 
 ## The pointer
 

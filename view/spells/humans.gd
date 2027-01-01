@@ -55,11 +55,8 @@ static func done_snipe(s: S, u: RefCounted, c: Dictionary) -> void:
 		s.fx.hurt(t, b, way, 3.0)
 
 
-## The point he paints with light, and the bomb when it comes.
-static func area_nuke(s: S, z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
-	var u: RefCounted = s.fx.world.unit(z.src)
-	if u != null and s.fx.sees(u.pos):
-		s.stroke_now(S.BLOOD, s.fx.tip_of(u), at + Vector3(0, 0.1, 0), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
+## The bomb when it comes. The thread of light from his glass is in states3d.gd.
+static func area_nuke(s: S, _z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
 	s.lay_now(S.WAVE, S.BLOOD, at, r * (1.0 - fposmod(gone * 10.0, 1.0)) + 0.3, 0.35, 24.0, 0.0, Color(1, 1, 1, 0.55))
 	if left < 0.9:
 		var p := at + Vector3(-left * 7.0, left * 26.0, -left * 3.0)
@@ -148,11 +145,18 @@ static func done_yamato_free(s: S, u: RefCounted, c: Dictionary) -> void:
 
 # --- the Raider ---
 
-static func area_charge(s: S, _z: Dictionary, at: Vector3, _r: float, gone: float, left: float, lasts: float, delta: float) -> void:
+static func area_charge(s: S, z: Dictionary, at: Vector3, _r: float, gone: float, left: float, lasts: float, delta: float) -> void:
 	var beat := 1.0 + 0.10 * gone * sin((lasts - left) * (lasts - left) * 9.0)
-	var k := minf(1.0, (lasts - left) * 9.0) # it is thrown, and rolls
-	s.body("bomb", S.SMOKE, at + Vector3(0, 0.9 * (1.0 - k), 0), Basis(Vector3.UP, 0.6).scaled(Vector3.ONE * 1.35 * beat))
-	var tip := at + Vector3(0, 0.98 * beat, 0)
+	var flown := clampf((lasts - left - 0.15) / 0.34, 0.0, 1.0) # in the clip until it leaves his hand
+	var turn := Basis(Vector3.UP, 0.6)
+	if flown < 1.0:
+		var by: RefCounted = s.fx.world.unit(z.src)
+		if flown <= 0.0 or by == null:
+			return
+		at = s.fx.Humans.bone(s.fx, by, "hand.R", s.fx.body_of(by)).lerp(at, flown) + Vector3(0, 6.0 * flown * (1.0 - flown), 0)
+		turn = Basis(Vector3.RIGHT, flown * 9.0)
+	s.body("bomb", S.SMOKE, at, turn.scaled(Vector3.ONE * lerpf(0.75, 1.2, flown) * beat))
+	var tip := at + Vector3(0, 0.86 * beat, 0)
 	s.film(S.STAR, S.FIRE, tip, 0.30, 0.30, 0.08, 0.0, Vector3.ZERO, S.FACE, s.fx.luck() * TAU)
 	if s.fx.luck() < delta * 22.0:
 		s.fx.sparks(tip, Vector3.UP, 1, 2.4, Color(1.0, 0.8, 0.4))
@@ -206,10 +210,9 @@ static func cast_corrode(s: S, u: RefCounted, e: Dictionary) -> void:
 
 
 ## A bell of blue light falls shut: shields, energy and cloaks go out in it.
-static func cast_blackout(s: S, u: RefCounted, e: Dictionary) -> void:
+static func cast_blackout(s: S, _u: RefCounted, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.to)
 	var r: float = s.fx.world.Defs.ABILITIES.blackout.r
-	s.lob(S.BLUE, s.fx.tip_of(u), g, 1.0, 0.10, 0.12, 0.10)
 	s.film(S.STAR, S.BLUE, g + Vector3(0, 0.5, 0), r * 0.8, r * 1.1, 0.24, 0.11)
 	s.lay(S.COG, S.BLUE, g, r * 0.5, r * 1.02, 0.60, 12.0, 0.11, 0.0, Color.WHITE, 2.0)
 	s.lay(S.BURNT, S.EARTH, g, r, r, 1.6, 9.0, 0.14, 0.0, Color(0.35, 0.4, 0.75, 0.6))

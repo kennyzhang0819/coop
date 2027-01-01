@@ -6,6 +6,8 @@ const Looks := preload("res://view/fx_looks.gd")
 const Units := preload("res://view/units3d.gd")
 const Unit := preload("res://sim/unit.gd") # typed, for this runs over everybody each frame
 
+const OWN := {"cloak": [0.60, 0.85], "seen": [0.55, 0.6]} # baked bodies: how solid, and how much of their own colours
+
 var fx: Node3D
 var mirages := {} # those there are, so that they die like one
 var ghosts := {} # name -> material
@@ -155,6 +157,10 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 			if t != null:
 				fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.035 + 0.05 * k, Color(1.0, 0.85, 0.4, 0.5 + 0.5 * k))
 				fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.7 - 0.35 * k, Looks.tone("gold"))
+		"nuke": # the red thread from his glass to where it will fall
+			var eye: Vector3 = fx.Humans.bone(fx, u, "glass", fx.tip_of(u))
+			fx.streak_now(Looks.AIM, eye, fx.land_at(c.p, 0.1), 0.05 + 0.02 * sin(fx.now * 9.0), Color(1.0, 0.16, 0.10, 0.85))
+			fx.puff_now(Looks.GLOW, eye, 0.20 + 0.03 * sin(fx.now * 9.0), Color(1.0, 0.25, 0.15))
 		"yamato", "yamato_free":
 			var p: Vector3 = fx.tip_of(u)
 			fx.puff_now(Looks.GLOW, p, 0.6 + 2.0 * k, Looks.tone("fire"))
@@ -188,14 +194,16 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost") and not u.worker:
+	elif u.d.has("ghost") and not u.worker and u.team == 0: # a foe's shade does not say that it is none of flesh
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"
+		if look == "cloak" and u.d.pre != "" and Units.facts_of(u.d.art).get("dug", false) and not u.buff("cloak"):
+			look = "" # the heap of earth he lies under says it
 	if o.get("look", "") != look:
 		o["look"] = look
 		for m: MeshInstance3D in o.get("meshes", []):
-			m.material_override = ghosts.get(look)
+			m.material_override = _ghost(look, u) if look != "" else null
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look in ["", "stasis"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# lifted off its feet, and set down again
 	var up: float = o.get("up", 0.0)
@@ -213,6 +221,24 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		o["size"] = size
 		node.scale = size
 	o.changed = look != "" or up > 0.0 or size != Vector3.ONE # so that it is set right again
+
+
+## What one sees through: of a baked body its own skin shines through a little, or a unit that is always cloaked would never show
+## its paint. One material a look, kind and owner.
+func _ghost(look: String, u: RefCounted) -> ShaderMaterial:
+	if not Units.Hd.has(u.d.art):
+		return ghosts[look]
+	var key := "%s|%s|%d" % [look, u.d.art, u.owner]
+	if not ghosts.has(key):
+		var m: ShaderMaterial = ghosts[look].duplicate()
+		m.set_shader_parameter("skin", Units.Hd._map(u.d.art + "_a"))
+		m.set_shader_parameter("skinned", 1.0)
+		m.set_shader_parameter("owner", Units.OWNERS[mini(u.owner, 3)])
+		if OWN.has(look):
+			m.set_shader_parameter("solid", OWN[look][0])
+			m.set_shader_parameter("own", OWN[look][1])
+		ghosts[key] = m
+	return ghosts[key]
 
 
 func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
