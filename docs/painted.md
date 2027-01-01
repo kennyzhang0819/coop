@@ -8,17 +8,23 @@
 
 One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
-| | | Painted | HD, to be painted | Simple, to be made |
-| --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
-| Humans | Buildings | Archery Hall, Motor Pool, Oil Pump, Citadel | - | Cellar, War College, Safehouse, Gun Locker, Guard Tower, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
-| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg) | - | Puffer Pit, Warren, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
-| Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
-| Blight and the missions' | Buildings | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell | - | - |
-| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg) | - | - |
+**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser.
+
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Oil Pump, Citadel. Simple, to be made: Cellar, War College, Safehouse, Gun Locker, Guard Tower, Smelter, Sky Yard, Vault.
+
+**Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
+
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg). Simple, to be made: Puffer Pit, Warren, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb.
+
+**Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
+
+**Plants, buildings.** Painted: -. HD, to be painted: Bloomwood. Simple, to be made: Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light.
+
+**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
+
+**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
+
+**Guards of the camps, units.** Painted: Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg).
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
@@ -278,3 +284,5 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
 | Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
 | Grub Hole | a well | wet stone and pale grub | the rag on the well rope |
+| Tower against who walks | a fisherman | sea green oilskin, grey planks, pond water | the sou'wester |
+| Tower against who flies | a scarecrow | brown checks, straw, a gourd, old felt | the scarf |
