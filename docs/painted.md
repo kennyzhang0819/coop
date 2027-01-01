@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun | - | Cruiser |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest | - | Blowfly, Sporecap, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -205,6 +205,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Bomber](images/units/bomber.jpg)
 ![Hacker](images/units/hacker.jpg)
 ![Autogun](images/units/autogun.jpg)
+![Cruiser](images/units/cruiser.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -223,6 +224,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
 | Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
 | Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
+| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak is the same ship, 1.35 times as large, and fires the mortars in the keep (`pipe`) |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.

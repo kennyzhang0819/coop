@@ -97,7 +97,7 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 
 ## It draws the light in, until the ball is as large as its bow.
 static func held_yamato(s: S, u: RefCounted, _at: Vector3, k: float, t: RefCounted, delta: float) -> void:
-	var p: Vector3 = s.fx.tip_of(u)
+	var p: Vector3 = s.fx.units.place_of(u.id, "mouth", s.fx.tip_of(u))
 	s.film(S.ORB, S.FIRE, p, 0.1 + 0.85 * k, 0.1 + 0.85 * k, 0.06)
 	s.fx.puff_now(s.fx.Looks.GLOW, p, 0.5 + 1.1 * k, S.color(S.FIRE) * Color(1, 1, 1, 0.5))
 	if s.fx.luck() < delta * 34.0:
@@ -115,7 +115,7 @@ static func held_yamato_free(s: S, u: RefCounted, at: Vector3, k: float, t: RefC
 
 static func done_yamato(s: S, u: RefCounted, c: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(c.u)
-	var a: Vector3 = s.fx.tip_of(u)
+	var a: Vector3 = s.fx.units.place_of(u.id, "mouth", s.fx.tip_of(u))
 	var b: Vector3 = s.fx.body_of(t) if t != null else s.fx.land_at(c.p, 0.6)
 	var way := (b - a).normalized()
 	s.film(S.STAR, S.FIRE, a, 1.1, 1.5, 0.22)
