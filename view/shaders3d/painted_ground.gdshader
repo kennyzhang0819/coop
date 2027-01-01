@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode specular_disabled, ambient_light_disabled;
 #include "painted_mist.gdshaderinc"
 
 // one picture of the whole map, and a finer one of a corner; both hold their own shade. Two reads a pixel at most
@@ -29,6 +29,10 @@ void fragment() {
 	}
 	c = mix(rock, c, smoothstep(0.35, 0.60, way.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALBEDO = misted(c, p);
+	lay(c, p, 1.0, ALBEDO, EMISSION);
 	ROUGHNESS = 1.0;
+}
+
+void light() {
+	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 }

@@ -57,14 +57,15 @@ One corner, done well, before anything is done everywhere: a stretch of the moor
 
 ### The map, as tried
 
-`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/.
+`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/map_*; the clip is `tools/clip3d.gd` with `fight=64,53`.
 
 - **Ground**: two pictures painted stroke by stroke by `tools/hd_map/painted/ground.py`, a fine one of the corner (`corner`: 56 cells on 2048) and a broad one of everything. Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint, so the ground costs two reads a pixel and what stands still casts no shadow.
 - **Leaves** (`leaves.py`): crowns, firs, bushes and ferns are tiers of cut-out cards, each a shingle of pointed leaves painted with its own light: three colours in four tones from deep shade to sun, and where a card hangs on its clump picks the tone. No normal map, no baking; 570 to 1400 triangles a tree.
 - **Stone, wood, turf** (`stones.py`, `flora.py`, coloured by `brush.py`): two or three tones by how far a side looks up, a light edge, shade that leans to violet. Turf takes the ground's own colour and hangs in single tufts, bare rock between them.
+- **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow, so a unit under a tree stays lit.
 - **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py`, `ground.py`. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
-- **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these. The screen shows a painted colour at 0.77 of its light, alike in all three channels: neither tone mapping nor mist changes its hue.
+- **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/minimap.gd`; `Dresser.plan_of` says whether a map is shown painted.
 - Outside the corner the land is only ground, cliffs and water.

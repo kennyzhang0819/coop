@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode specular_disabled, ambient_light_disabled;
 #include "painted_mist.gdshaderinc"
 
 // a piece whose light is painted on: the sun only turns it a little. COLOR tints it
@@ -33,11 +33,10 @@ void fragment() {
 				: texture(pic_land, (own.xy - box_land.xy) / (box_land.zw - box_land.xy)).rgb;
 		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.40 * smoothstep(0.02, -0.12, own.z));
 	}
-	ALBEDO = misted(c, at.xz);
+	lay(c, at.xz, 1.0, ALBEDO, EMISSION);
 	ROUGHNESS = 1.0;
 }
 
 void light() {
-	float k = dot(NORMAL, LIGHT) * 0.5 + 0.5; // wraps round, so that no side falls dark
-	DIFFUSE_LIGHT += k * k * 1.15 * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 }
