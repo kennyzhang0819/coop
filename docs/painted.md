@@ -20,7 +20,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg), [Glass Bud](images/units/glass_bud.jpg), [Lattice](images/units/lattice.jpg).
 
-**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg). Foes with a name: [Bellbreaker](images/units/bellbreaker.jpg), [Tall One](images/units/tall_one.jpg), [Gravekite](images/units/gravekite.jpg), [Swollen One](images/units/swollen_one.jpg).
+**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg). Foes with a name: [Bellbreaker](images/units/bellbreaker.jpg), [Tall One](images/units/tall_one.jpg), [Gravekite](images/units/gravekite.jpg), [Swollen One](images/units/swollen_one.jpg), [Howler](images/units/howler.jpg).
 
 **Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
 
@@ -377,6 +377,7 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | The Tall One | the grave digger, who sends back whoever got out | a good black coat gone moth grey, white cuffs, his own coffin | none: his cloth is painted |
 | The Gravekite | a dead giant made into a kite, and whoever flew it | old bone over patched winding sheets, dun, cream and plum | none: the cloth is painted |
 | The Swollen One | the guest of every funeral, for the meal after it | pale mauve fat, a pinstriped brown waistcoat, a stained napkin, table silver | none: his cloth is painted |
+| The Howler | the chapel's dog, which still waits for the organist | umber fur, pale ribs, tin pipes, a cream altar cloth | none: its cloth is painted |
 | Hex Warlord | a bishop | moth-eaten ivory and tarnished brass on iron | the lining of the cape's collar and the tabard |
 | Night Freight | a giant's skull on an engine | rust, soot, chapel roof of wet slate | the cloth on the boiler |
 | Night Mail | a horse after its carrot | bone, pale linen, sacks of letters, one yellow lamp | the blanket, the hood |

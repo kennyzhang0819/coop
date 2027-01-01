@@ -1,13 +1,13 @@
 extends SceneTree
 ## A foe with a name among a few of ours, as the game shows it: xvfb-run -a -s "-screen 0 1280x720x24" godot --fixed-fps 20 --resolution 1280x720
 ## --path . -s tools/boss_shot.gd -- pack=0 map=mesa who=bellbreaker out=<folder> [at=88,60] [act=0: only this one, -1 none] [walk=1] [kill=2.0]
-## [from=0] [to=100] [every=1] [distance=34] [foes=8] [away=6: cells between them]. A tick a frame.
+## [from=0] [to=100] [every=1] [distance=34] [foes=8] [away=6: cells between them] [kinds=archer,skyhawk] [ahead=2: how far before him the picture's middle is]. A tick a frame.
 
 const Bosses := preload("res://sim/missions/bosses.gd")
 
 
 func _init() -> void:
-	var said := {"who": "bellbreaker", "out": "/tmp/boss", "at": "", "act": "", "walk": "0", "kill": "", "from": "0", "to": "100", "every": "1", "distance": "34", "foes": "8", "away": "6", "face": "0.6"}
+	var said := {"who": "bellbreaker", "out": "/tmp/boss", "at": "", "act": "", "walk": "0", "kill": "", "from": "0", "to": "100", "every": "1", "distance": "34", "foes": "8", "away": "6", "kinds": "archer,archer,marksman", "ahead": "2", "face": "0.6"}
 	for a in OS.get_cmdline_user_args():
 		if said.has(a.get_slice("=", 0)):
 			said[a.get_slice("=", 0)] = a.get_slice("=", 1)
@@ -36,17 +36,17 @@ func _init() -> void:
 	if said.walk == "1":
 		boss.orders = [{"t": "move", "p": mid + way * 30.0}]
 	for i in int(said.foes):
-		var f: RefCounted = w.spawn(["archer", "archer", "marksman"][i % 3], 0, mid + way * (float(said.away) + 1.4 * (i / 4)) + way.orthogonal() * (1.5 * (i % 4) - 2.2))
+		var f: RefCounted = w.spawn(said.kinds.split(",")[i % said.kinds.split(",").size()], 0, mid + way * (float(said.away) + 1.4 * (i / 4)) + way.orthogonal() * (1.5 * (i % 4) - 2.2))
 		f.hp_max = 9000.0
 		f.hp = 9000.0
 		f.face = way.angle() + PI
 		f.orders = [{"t": "hold"}]
 		f.cds.fill(99999.0)
-	board.cam.look_at_place(mid + way * 2.0)
+	board.cam.look_at_place(mid + way * float(said.ahead))
 	board.look_now()
 	board.look_now()
 	board.cam.dist = float(said.distance)
-	board.cam.look_at_place(mid + way * 2.0)
+	board.cam.look_at_place(mid + way * float(said.ahead))
 	DirAccess.make_dir_recursive_absolute(said.out)
 	for i in int(said.to):
 		w.sees.fill(255)

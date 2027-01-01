@@ -12,6 +12,7 @@ const Fills := preload("res://view/fills3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const Acts := preload("res://view/acts3d.gd")
+const Ahead := preload("res://view/ahead3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -414,6 +415,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if _growing(o, u, tick) or _turning(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
+		return
+	if aims != null and Ahead.play(o, u, aims, facts_of(u.d.art).get("clips", {}), clip == "walk"):
 		return
 	var blow := attack_clip(u)
 	if blow == "attack":

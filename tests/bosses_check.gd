@@ -73,5 +73,38 @@ func _init() -> void:
 			w.gone(mark)
 			w.zones.clear()
 			w.step()
+	for kind: String in ["brute", "hulk"] + told.keys(): # a heavy blow is begun before its cooldown ends, and lands with the damage
+		var foe: RefCounted = w.spawn(kind, 2, mid)
+		var mark: RefCounted = w.spawn("archer", 0, mid + Vector2(foe.r + 0.6, 0))
+		mark.hp_max = 99999.0
+		mark.hp = 99999.0
+		mark.orders = [{"t": "hold"}]
+		mark.cds.fill(99999.0)
+		foe.orders = [{"t": "hold"}]
+		var p: AnimationPlayer = null
+		var last: int = foe.fire_tick
+		var blows := 0
+		var worst := 0.0
+		for n in 160:
+			w.sees.fill(255)
+			w.step()
+			board.fx.take(w)
+			board.units.show_all(w, 1.0, true, 0.05)
+			board.fx.show_all(w, 1.0, true, 0.05)
+			if p == null and board.units.by_id.has(foe.id):
+				p = board.units.by_id[foe.id].play
+				p.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			if foe.fire_tick != last:
+				last = foe.fire_tick
+				blows += 1
+				if blows > 1:
+					var here: String = p.current_animation
+					worst = maxf(worst, absf(p.current_animation_position - float(Hd.facts[foe.d.art].clips[here].hit)) if here.begins_with("attack") else 9.0)
+			if p != null:
+				p.advance(0.05)
+		ok(blows > 2 and worst < 0.12, "%s: %d plain blows, the worst %.2f s beside the damage" % [kind, blows, worst])
+		w.gone(foe)
+		w.gone(mark)
+		w.step()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
