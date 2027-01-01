@@ -346,6 +346,13 @@ func banner(z: Dictionary, at: Vector3, _r: float, age: float, left: float) -> v
 		fx.add_child(q.n)
 		_flags.append(q)
 	q["seen"] = fx.now
+	var behind := 0.0
+	for o: Array in _warm:
+		var d: Vector2 = o[0].pos - z.pos
+		if absf(d.x) < 1.2 and d.y < -0.5 and d.y > -3.6:
+			behind = 1.0
+	q["hides"] = move_toward(q.get("hides", 0.0), behind, 0.08)
+	q.mat.set_shader_parameter("hides", q.hides)
 	var k := clampf(age / Show.DROPS, 0.0, 1.0)
 	var after := age - Show.DROPS
 	var shiver := 0.10 * exp(-after * 5.0) * sin(after * 38.0) if after > 0.0 else 0.0 # the pole trembles, not the screen

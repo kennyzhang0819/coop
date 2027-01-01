@@ -10,29 +10,30 @@ const MID := Vector2(68.5, 51.5)
 
 # whose, what his side has, what the foe sends from where, when the power is called and where, when the film begins
 const SCENES := {
-	"marshal_own": {"of": "marshal", "call": "p_standard", "when": 0.2, "ours": ["archer", "archer", "marksman", "sapper"], "foes": [["shambler", 8], ["runner", 3]], "from": [9, -1], "train": ["archer", "sapper", "archer"], "weak": 0.3, "rank": 2.0},
-	"p_standard": {"of": "marshal", "when": 0.5, "ours": ["archer", "archer", "sapper", "marksman", "archer", "raider"], "foes": [["shambler", 5]], "from": [11, 0], "hurt": 0.5},
-	"p_gunships": {"of": "marshal", "when": 0.3, "foes": [["shambler", 9], ["brute", 1]], "from": [3, 0], "at": [-1, 0]},
-	"p_barrage": {"of": "marshal", "when": 0.3, "foes": [["shambler", 12], ["runner", 6]], "from": [2, 0], "slow": true},
-	"p_daybreak": {"of": "marshal", "when": 0.3, "foes": [["shambler", 8], ["brute", 2]], "from": [4, 0], "at": [-2, 0]},
-	"shepherd_own": {"of": "shepherd", "alpha": [-2, 0], "ours": ["wolf", "wolf", "wolf", "wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 9]], "from": [6, 0], "weak": 0.3, "grow": 1.9},
+	"marshal_own": {"of": "marshal", "call": "p_standard", "when": 0.2, "ours": ["archer", "archer", "marksman", "sapper"], "foes": [["shambler", 8], ["runner", 3]], "from": [9, -1], "train": ["archer", "sapper", "archer"], "weak": 0.3, "rank": 2.0, "dist": 17.0},
+	"p_standard": {"of": "marshal", "when": 0.5, "ours": ["archer", "archer", "howitzer_set", "marksman", "archer", "raider"], "foes": [["shambler", 9]], "from": [8, 0], "hurt": 0.5, "train": ["sapper"], "dist": 17.0},
+	"p_gunships": {"of": "marshal", "when": 0.3, "foes": [["shambler", 9], ["brute", 1]], "from": [4, 0], "at": [-2.5, 0.5], "look": [0.6, -2.6], "dist": 19.0},
+	"p_barrage": {"of": "marshal", "when": 0.3, "foes": [["shambler", 12], ["runner", 6]], "from": [1, -0.5], "slow": true, "dist": 18.0},
+	"p_daybreak": {"of": "marshal", "when": 0.3, "foes": [["shambler", 8], ["brute", 2]], "from": [4, 0], "at": [-1, 0], "look": [0.5, -4.2], "dist": 25.0},
+	"shepherd_own": {"of": "shepherd", "alpha": [-2, 0], "ours": ["wolf", "wolf", "wolf", "wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 11]], "from": [5.5, 0], "weak": 0.35, "grow": 1.7, "go": [6, 0], "dist": 18.0},
 	"p_wolves": {"of": "shepherd", "when": 0.3, "foes": [["shambler", 8]], "from": [4, 0], "at": [-1, 0], "weak": 0.5},
-	"p_honey": {"of": "shepherd", "when": 0.3, "ours": ["wolf", "wolf", "snapper", "wolf", "rhino"], "foes": [["shambler", 7]], "from": [8, 0], "hurt": 0.4, "at": [0.5, 0]},
-	"p_bile_rain": {"of": "shepherd", "when": 0.3, "foes": [["shambler", 8], ["blight_hut", 1]], "from": [1, 0]},
-	"p_stampede": {"of": "shepherd", "when": 0.3, "ours": ["wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 9]], "from": [5, 0], "at": [-2, 0], "weak": 0.6},
-	"gardener_own": {"of": "gardener", "field": [-1, -1.5], "ours": ["thornblade", "thornblade", "bramble", "thornblade"], "foes": [["shambler", 7]], "from": [8, 0], "dry": true},
+	"p_honey": {"of": "shepherd", "when": 0.3, "ours": ["wolf", "wolf", "snapper", "wolf", "rhino"], "foes": [["shambler", 7]], "from": [8, 0], "hurt": 0.5, "at": [0.5, -0.8], "dist": 18.0},
+	"p_bile_rain": {"of": "shepherd", "when": 0.3, "foes": [["shambler", 8], ["blight_hut", 1]], "from": [0.5, -0.5], "dist": 18.0, "house_hp": 260.0},
+	"p_stampede": {"of": "shepherd", "when": 0.3, "ours": ["wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 11]], "from": [5, 0], "at": [-2, 0], "weak": 0.5, "go": [6, 0], "dist": 18.0},
+	"gardener_own": {"of": "gardener", "field": [-1, -1.5], "ours": ["thornblade", "thornblade", "bramble", "thornblade"], "foes": [["shambler", 6]], "from": [6, 0], "dry": true, "grows": ["thornblade", "ironbark"], "dist": 17.0},
 	"p_field": {"of": "gardener", "when": 0.3, "ours": ["thornblade", "thornblade", "bramble"], "dry": true, "grows": ["thornblade", "thornblade"]},
-	"p_sunstrike": {"of": "gardener", "when": 0.3, "foes": [["shambler", 8]], "from": [1, 0], "slow": true},
-	"p_dewfall": {"of": "gardener", "when": 0.6, "ours": ["thornblade", "thornblade", "bramble", "ironbark", "thornblade"], "foes": [["shambler", 8]], "from": [4, 0]},
-	"p_sunbeam": {"of": "gardener", "when": 0.2, "foes": [["shambler", 12], ["brute", 2]], "from": [2, 0], "at": [-1, 0], "then": [1.5, 4, 1], "slow": true},
+	"p_sunstrike": {"of": "gardener", "when": 0.3, "foes": [["shambler", 10]], "from": [1.6, -0.2], "at": [0.6, -0.2], "slow": true, "tight": 0.7},
+	"p_dewfall": {"of": "gardener", "when": 1.1, "ours": ["thornblade", "thornblade", "bramble", "ironbark", "thornblade"], "foes": [["shambler", 8]], "from": [4, 0], "go": [3, 0]},
+	"p_sunbeam": {"of": "gardener", "when": 0.2, "foes": [["shambler", 12], ["brute", 2]], "from": [2, 0], "at": [-1, 0], "then": [1.5, 4, 1], "slow": true, "dist": 20.0},
 	"x_ranks": {"of": "marshal", "ours": ["archer", "archer", "marksman", "sapper", "thunderer", "howitzer", "raider", "ambulance", "archer"], "rank": 0.3},
+	"x_flag": {"of": "marshal", "call": "p_standard", "when": 0.1, "at": [-2.6, 1.6], "ours": ["archer", "archer", "marksman", "sapper", "archer", "raider", "archer", "archer", "sapper"]},
 	"x_oath": {"of": "gardener", "field": [-1, -1.5], "ours": ["thornblade", "bramble", "thornblade"], "foes": [["shambler", 8]], "from": [2, 0], "dry": true, "hits": 0.5},
 	"x_den": {"of": "shepherd", "house": ["warren", 2, 2], "alpha": [-3, 1], "ours": ["wolf", "wolf", "wolf", "rhino", "wolf", "wolf", "wolf", "wolf"], "foes": [["shambler", 9]], "from": [1, -2], "hits": 0.5, "weak": 0.3},
 }
 
 var board: Node
 var w: RefCounted
-var said := {"out": "/tmp/stage", "nodes": "", "at": "0.3,0.8,1.4,2.2,3.2", "clip": "", "dist": "18", "cost": "0", "pack": "0", "map": "moor"}
+var said := {"out": "/tmp/stage", "nodes": "", "at": "0.3,0.8,1.4,2.2,3.2", "clip": "", "dist": "", "cost": "0", "pack": "0", "map": "moor"}
 
 
 func _init() -> void:
@@ -95,8 +96,8 @@ func _play(s: String, d: Dictionary) -> void:
 	board.look_now()
 	board.units.thrifty = false
 	board.fx.bars.layers = 0 # no bars in a picture
-	board.cam.dist = float(said.dist)
-	board.cam.look_at_place(MID)
+	board.cam.dist = float(said.dist) if said.dist != "" else float(d.get("dist", 16.0))
+	board.cam.look_at_place(_v(d.get("look", [0.6, -0.9])))
 	var i := 0
 	for k: String in d.get("ours", []):
 		var u := _put(k, 0, MID + Vector2(-1.5 - 1.4 * (i % 3), -2.0 + 1.5 * (i / 3) + 0.5 * (i % 2)))
@@ -104,7 +105,7 @@ func _play(s: String, d: Dictionary) -> void:
 		u.hp *= 1.0 - float(d.get("hurt", 0.0))
 		if d.get("dry", false):
 			u.shield = 0.0
-		u.orders = [{"t": "hold"}]
+		u.orders = [{"t": "amove", "p": _v(d.go)}] if d.has("go") else [{"t": "hold"}]
 		i += 1
 	if d.has("field"):
 		var bud: RefCounted = w.raise(0, "glass_bud", _v(d.field).floor())
@@ -123,11 +124,13 @@ func _play(s: String, d: Dictionary) -> void:
 	i = 0
 	for f: Array in d.get("foes", []):
 		for k in int(f[1]):
-			var at := _v(d.from) + Vector2.from_angle(i * 2.4 + 0.5) * sqrt(i) * 1.15
+			var at := _v(d.from) + Vector2.from_angle(i * 2.4 + 0.5) * sqrt(i) * 1.15 * float(d.get("tight", 1.0))
 			var u := _put(f[0], 2, at)
 			u.face = PI
 			u.hp *= float(d.get("weak", 1.0))
-			if not u.structure:
+			if u.structure:
+				u.hp = float(d.get("house_hp", u.hp))
+			else:
 				u.orders = [{"t": "move" if d.get("slow", false) else "amove", "p": at - Vector2(2.0, 0) if d.get("slow", false) else _v([-2, 0])}]
 			i += 1
 	w._fill_buckets()
@@ -174,10 +177,10 @@ func _run(seconds: float, s: String, d: Dictionary, from: float) -> void:
 			if _now(t, 0.9 + 0.45 * k):
 				w.deliver(w.nearest_hall(MID, 0), d.train[k])
 		for k in d.get("grows", []).size():
-			if _now(t, 1.0 + 0.3 * k):
+			if _now(t, 0.4 + 0.3 * k):
 				var u: RefCounted = w.spawn(d.grows[k], 0, w.near_free(MID + Vector2(-2.0 + 4.0 * k, 2.2)))
-				w.add_buff(u, "egg", 3.6)
-				w.add_buff(u, "warping", 3.6)
+				w.add_buff(u, "egg", 1.7)
+				w.add_buff(u, "warping", 1.7)
 				w._came(u, false)
 		if d.has("rank") and _now(t, d.rank):
 			for u: RefCounted in w.units.duplicate():
