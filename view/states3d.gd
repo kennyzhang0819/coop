@@ -52,9 +52,9 @@ func show_all(part: float, delta: float) -> void:
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
 		if u.structure and u.built >= 1.0 and not u.powered:
-			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7, fx.cam), 0.5, Looks.tone("cyan"))
+			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7), 0.5, Looks.tone("cyan"))
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
-			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45, fx.cam), 0.28, Looks.tone("red"))
+			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45), 0.28, Looks.tone("red"))
 
 
 ## Once a tick: who has anything to show at all. Most have not.
@@ -93,11 +93,11 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 				var t: RefCounted = fx.world.unit(u.buffs.locking.v)
 				if t != null:
 					fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
-					fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5, fx.cam), 0.45, Looks.tone("red"))
+					fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.45, Looks.tone("red"))
 			continue
 		if s.has("over"):
 			var tint := Looks.tone(s.over[1])
-			var p: Vector3 = fx.units.top_of(u, 0.55 + top * 0.5, fx.cam)
+			var p: Vector3 = fx.units.top_of(u, 0.55 + top * 0.5)
 			if s.over[0] == Looks.STAR:
 				for i in 3:
 					var a: float = fx.now * 4.0 + i * TAU / 3.0
@@ -150,7 +150,7 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 		"snipe":
 			if t != null:
 				fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.035 + 0.05 * k, Color(1.0, 0.85, 0.4, 0.5 + 0.5 * k))
-				fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5, fx.cam), 0.7 - 0.35 * k, Looks.tone("gold"))
+				fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.7 - 0.35 * k, Looks.tone("gold"))
 		"yamato", "yamato_free":
 			var p: Vector3 = fx.tip_of(u)
 			fx.puff_now(Looks.GLOW, p, 0.6 + 2.0 * k, Looks.tone("fire"))
@@ -193,10 +193,6 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		for m: MeshInstance3D in o.get("meshes", []):
 			m.material_override = ghosts.get(look)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look in ["", "stasis"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if o.sprite != null:
-			var m: Variant = ghosts.get(look)
-			o.sprite.modulate = Color.WHITE if m == null else Color(m.get_shader_parameter("tone"), 0.6)
-			o.sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD if m == null else SpriteBase3D.ALPHA_CUT_DISABLED
 	# lifted off its feet, and set down again
 	var up: float = o.get("up", 0.0)
 	if u.lifted or up > 0.0:

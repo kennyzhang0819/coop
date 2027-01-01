@@ -1,6 +1,6 @@
 extends SceneTree
 ## Where a frame's time goes on a real card: land, units, ink and the rest, in one run of about a minute.
-##   godot --path . -s tools/split3d.gd -- map=moor hd=1 paint=1 [units=60] [at=61,52] [short=1]
+##   godot --path . -s tools/split3d.gd -- map=moor [units=60] [at=61,52] [short=1]
 ## Fills the screen, lets go of the frame limit and takes one part away at a time, in turns with the whole picture, so that a
 ## machine that grows warm does not blame one of them. Whole frames by the clock: what a card says of itself is not to be had
 ## everywhere. Parts overlap (who hides units hides their ink too), so they do not add up to the whole.

@@ -23,7 +23,7 @@ def route(a,b):
     while o[-1]!=a: o.append(P[o[-1]])
     o=o[::-1][::7]+[b]
     return [[x+.5,y+.5] for x,y in o]
-old=json.load(open(R+'data/land/moor.json'))
+old=json.load(open(R+'tools/hd_map/painted/ways.json')) # the moor's paths and its level places
 roads=[{"wide":1.9,"line":[[62,34.5],[60,41],[57.6,47],[58.6,54],[56.6,62],[58.6,70],[58,78],[62,86]]},{"wide":1.7,"line":[[58.4,52.5],[66,51],[75,48.5],[84,50],[88.6,49],[88,57],[86.3,65],[88.5,74],[89.5,82],[88,104]]}]
 for a,b in old['paths']:
     inside=lambda p:46<p[0]<92 and 36<p[1]<80

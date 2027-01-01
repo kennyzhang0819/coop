@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git worktree:*)",
+      "Bash(git push origin claude/*)",
+      "Bash(git push -u origin claude/*)",
+      "Bash(git push origin HEAD:claude/*)",
+      "Bash(godot:*)",
+      "Bash(xvfb-run:*)",
+      "Bash(timeout:*)",
+      "Bash(python3:*)",
+      "Bash(python3.13:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(bash tests/*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin --delete:*)"
+    ]
+  }
+}

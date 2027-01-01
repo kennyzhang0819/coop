@@ -1,6 +1,6 @@
 """Paints what bursts, burns and splashes, by simulating it: python3 tools/fx_hd/sheets.py [name ...] (numpy, scipy, pillow).
 Writes art3d/fx/<name>.webp: 8 x 8 pictures of 128. Red is heat, green how much covers, blue the light that falls on it.
-Half a minute for all. Never edit the pictures. See docs/effects-hd.md."""
+Half a minute for all. Never edit the pictures. See docs/effects.md."""
 import os, sys
 import numpy as np
 from multiprocessing import Pool

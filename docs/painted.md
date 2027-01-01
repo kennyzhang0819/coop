@@ -1,6 +1,33 @@
-# The painted look: a try
+# The painted look
 
-The owner likes 3D more than pixels and asked to try the look of League of Legends, for the map and the units. We take the way it is made, never its designs: no champion, monster, building, map shape, icon or texture of Riot's is copied, traced or built to resemble one. Our units keep their own designs (docs/art-units.md).
+**This is the look of the game** (the owner, 1 January 2027: "looks great and runs like 90fps on my mac. we can roll with this"). Everything that is not painted yet is a stand-in. It is made the way League of Legends is made, never after its designs: no champion, monster, building, map shape, icon or texture of Riot's is copied, traced or built to resemble one. Our units keep their own designs ([models.md](models.md)).
+
+![The ford road on the moor](images/painted/ford-road.jpg)
+
+## Who is painted
+
+One body a kind; the view takes the best there is. 5 are painted, 17 are HD, 93 are simple.
+
+| | | Painted | HD, to be painted | Simple, to be made |
+| --- | --- | --- | --- | --- |
+| Humans | Units | Archer, Howitzer | Mechanic, Sapper, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
+| Beasts | Units | - | Ore Beetle, Dire Wolf, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
+| Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
+| Plants | Units | Thornblade | Root Mole, Ironbark, Sun Reed, Dew Lens | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
+| Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
+| Blight and the missions' | Units | Shambler, Brute | Runner, Dread Hulk | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
+
+Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler is to get two more painted looks, `basic_2` and `basic_3`: `Hd.pick` gives the n-th unit its look as soon as the files are there.
+
+| Land | |
+| --- | --- |
+| moor | painted: in full round the ford road (cells 40 to 96 by 30 to 86), outside of it only ground, cliffs and water |
+| foundry, mesa | HD |
+| trains, nights, bell | built by rule with older textures |
+
+Effects, moss, ore and vents are shared by all and not painted yet.
 
 ## What Riot says of it
 
@@ -16,7 +43,7 @@ Read through search excerpts only, as the pages themselves cannot be opened from
 
 These are ours, drawn from that and from looking at where our HD look differs: it is dark, busy with fine noise, and shines like real metal.
 
-| | HD now | Painted |
+| | HD | Painted |
 | --- | --- | --- |
 | Light | real materials, dark shade | light painted into the colour: top lit warm, underside cool, soft shade in every fold |
 | Surface | grain, scratches, rust | broad clean strokes, two or three tones a surface, one highlight along an edge; no photo-like noise |
@@ -37,15 +64,13 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 - The owner's colour covers about a quarter of a unit as the game's camera sees it, in few large pieces.
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
-- As light as HD now or lighter: no more triangles, 1024 pictures at most for a unit, one material.
-
-## The try
-
-One corner, done well, before anything is done everywhere: a stretch of the moor by day (the ford road, its cliff and the shore of the lake, about 50 by 35 cells) and five units (Archer, Howitzer, Thornblade, Shambler, Brute). `paint=1` beside `hd=1` shows it; HD stays as it is. Map: `claude/painted-map`. Units and ink line: `claude/painted-units`.
+- As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
 
 ## How the units are made
 
-`python3.13 tools/models_hd/build.py <name> paint [draft]` takes the unit's HD script, unbuilt, and hands it to `tools/models_painted/<name>.py`; the outcome goes to `art3d/units_painted/`. HD is not touched. Who has no script there stays in HD.
+`python3.13 tools/models_hd/build.py <name> paint [draft] [to=<folder>]` takes the unit's HD script, unbuilt, and hands it to `tools/models_painted/<name>.py`; the outcome goes to `art3d/units_painted/`. The HD scripts are the source of the shapes and clips, so they stay when a unit is painted; its HD art is deleted then. Look at it with `tools/unit_shot.gd`.
+
+![The five, at the game's distance](images/painted/units-game.jpg)
 
 - **Shapes** (`brush.py`): `without` leaves small parts out, `swell` makes what hangs on a bone bigger, soft over the joint (heads 1.1 to 1.2, hands 1.2 to 1.3, weapons 1.1 to 1.2), `grow` does so for single parts. Clips are the HD ones.
 - **Skins** are the HD ones with `paint.PAINTED` on: every noise finer than 0.17 cells becomes one soft broad spot, rivets, stitches, scratches and engraved lines go, gilt rims are half as wide again.
@@ -53,23 +78,53 @@ One corner, done well, before anything is done everywhere: a stretch of the moor
 - **One light** (`view/shaders3d/painted_light.gdshaderinc`) for units, ground, stone, leaves and water, from `paint` in the map's theme, set by `view/light3d.gd`: `lit` and `shade` are what a colour is multiplied with in the sun and out of it (linear), `soft` the border between the three tones, `floor` the darkest thing, `hollow` how much a fold dims, `blur` the edge of cast shadows. A cast shadow falls back to the same `shade`. The lamps' strength and the sky do not count, so a unit looks as the map's maker wants it, not as the lamp happens to be.
 - **Ink line** (`unit_ink.gdshader`): a hull, seen from behind, 1.45 pixels wide at 1080 lines whatever the distance, less than half of that toward the sun; a dark tone of the surface it goes round, never black. A filter over the screen's depth would draw the land too, or need a mask, and flickers where a unit is a few pixels wide. Price: a unit is drawn twice; not measured on a real card. Which way is out is told in each point's own frame (`hd.gd`, `_outward`), which bones turn.
 
-`tests/hd_check.gd` holds the painted ones against their HD selves: no more triangles, the same clips.
+`tests/hd_check.gd` holds them to the contract, and every kind to one body.
 
-### The map, as tried
+## How the land is made
 
-`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/map_*; the clip is `tools/clip3d.gd` with `fight=66,51 stroll=62,58,53.2,51.4`.
+`view/hd_painted/`, from the plan `data/land/painted/moor.json`. `python3.13 tools/hd_map/painted/build.py` makes its art and the plan. A clip: `tools/clip3d.gd -- map=moor fight=66,51 stroll=62,58,53.2,51.4 <folder>:62,52`.
+
+![The lake](images/painted/map_lake.jpg)
 
 - **Ground**: the whole map is painted stroke by stroke by `tools/hd_map/painted/ground.py`, in 4 x 4 pictures of 48 cells, 42 dots a cell, two minutes in all. Every stroke hangs on the world, not on its picture, and comes at the same turn in each, so neighbours agree on the dots they share (they differ by 1 of 255, which is the file format). Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint; what stands still casts no shadow. On the card they are one array and one read a pixel (`painted_tiles.gdshaderinc`): 90 MB packed. Until they are packed, at the first start, they go in at half size, which is also what a low setting could use: only tufts and small stones get softer. Half size with a finer brush sheet laid over was tried: one even grain everywhere, against our rules.
 - **Forest**: `wood_a` and `wood_b` are crowns without trunks for where nobody walks (600 triangles for three); `plan.py` strews them and firs over the rock all round, never so that one hides who walks north of it. Towards the north their leaves turn.
 - **Leaves** (`leaves.py`): crowns, firs, bushes and ferns are tiers of cut-out cards, each a shingle of pointed leaves painted with its own light: three colours in four tones from deep shade to sun, and where a card hangs on its clump picks the tone. No normal map, no baking; 570 to 1400 triangles a tree.
 - **Stone, wood, turf** (`stones.py`, `flora.py`, coloured by `brush.py`): two or three tones by how far a side looks up, a light edge, shade that leans to violet. Turf takes the ground's own colour and hangs in single tufts, bare rock between them.
-- **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open.webp`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
-- **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py`, `ground.py`. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
+- **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open_corner`, `open_land`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
+- **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/minimap.gd`; `Dresser.plan_of` says whether a map is shown painted.
 - **Moods**: the meadow has other greens in each part of the map, blended without a straight border (`MOODS` in `ground.py`): the west fresh, the north gold, the lakes blue-green, the south deep moss.
 - **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
-- **Places** (`places.py`, pictures `place_*.jpg`): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
+- **Places** (`places.py`; [all on one sheet](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
+
+## Painting the next one
+
+1. A unit: a script in `tools/models_painted/` (13 to 44 lines so far), `draft`, `tools/unit_shot.gd` at the game's distance, then whole. Then delete its files in `art3d/units_hd/` and move it in the table above. A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
+2. A piece of land: names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
+3. `bash tests/all.sh`, and a picture in a crowd beside the others.
+
+## How to paint a unit, step by step
+
+Written by the maker of the first five and of the two Beasts.
+
+1. Look at the HD unit near by, at the game's camera and in grey. Note what tells it apart from afar (one or two things), and where head and weapon are.
+2. Write `tools/models_painted/<name>.py`, ten to thirty lines; `archer.py` is the one to copy, it also makes a new face. `m = take("<name>")` gives the HD unit unbuilt, with its clips (the HD script stays as it is). `without(m, "strap", ...)` leaves parts out: straps, rivets, second plates, small bones go first. `swell(m, {"head": 1.13, "hand.L": 1.25})` makes all that hangs on a bone bigger, soft over the joint; other bones of the same limb or head need the root: `"jaw": (1.16, "head")`. Heads 1.1 to 1.2, hands 1.2 to 1.3, feet 1.1 to 1.2, weapons 1.1 to 1.2. `grow(m, {"blade": (1.25, 1.5, 1.0)})` does it for single parts about their own middle. `m.add(...)` for a part of your own, before `swell`, on its bone. Then `m.build(textures)` and return m.
+3. Draft, outside the repo: `python3.13 tools/models_hd/build.py <name> paint draft to=<folder>`, 10 to 25 seconds.
+4. Look: `tools/unit_shot.gd -- <out.png> <name> from=<folder> paint=1 size=640 close`; then on the painted moor at the game's camera, in the sun and in a tree's shade, turned by 180 degrees, and in grey.
+5. Write down the three worst things, mend them, draft again. Three rounds are usual.
+6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
+7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then hd, clips and view3d checks.
+
+**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a quarter of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
+
+**Commonest mistakes.** Judged near by: what looks rich there is mush at the game's distance, and in grey it shows at once. Made by adding: folds, marks and extra plates look stuck on; take away first, then make what is left bigger. Pale warm places turn golden, as saturation is raised twice: keep bone and pale hide nearly grey in the skin (`bony` in `brute.py`). Also: a longer weapon reaches under the ground (make it broader); a bigger head hides in what hangs before it; a part made bigger alone leaves its neighbour.
+
+**Fur, manes, quills.** Fur is a smooth body with about a dozen big locks where it would stand off (cheek, chest, elbow, ham, tail); baked clumps look like crumpled paper. Mane, ruff and quills are broad flat blades laid like tiles, `brush.blades(rows, skin, name)`; melted into one shape they look like bubble gum. `brush.hair`: dark root, one clean step, light point. Coats darker and less saturated than in HD, in three clean zones. Pale blades need a dark body under them.
+
+**History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
+
+**Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.

@@ -1,9 +1,11 @@
-extends "res://view/hd_moor/builder.gd"
+extends "res://view/hd/builder.gd"
 ## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
 const ROCKS := "painted/rocks/"
 const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
+
+var _whole := {} # piece -> all its points
 
 
 func material(set_name: String) -> ShaderMaterial:
@@ -26,12 +28,8 @@ func flush() -> void:
 	super()
 	for m: Node in node.get_children():
 		if m is MultiMeshInstance3D:
+			m.layers = 4 # the light from behind is for units only
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # painted into the ground
-
-
-## Nothing is mirrored: the water is painted too.
-func _mirror() -> void:
-	pass
 
 
 ## The height it is given, or none: then on the rock there.
@@ -72,6 +70,76 @@ func _tone(spread := 0.05) -> Color:
 
 func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 	put(TURF[_rng.randi() % 4], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
+
+
+func edges() -> void:
+	for l: Dictionary in _land.lines[Ground.UPPER]:
+		_edge(l, false)
+	for l: Dictionary in _land.lines["rim"]:
+		_edge(l, true)
+
+
+## Runs of an outline where it shows.
+func _edge(l: Dictionary, wet: bool) -> void:
+	var g := _land.ground
+	var line: PackedVector2Array = l.line
+	var n := line.size() - (1 if l.ring else 0)
+	if n < 3:
+		return
+	var kind := PackedByteArray() # 1 where it shows
+	var tops := PackedFloat32Array()
+	for i in n:
+		var p := line[i]
+		var y := g.sample(g.top[Ground.UPPER], p)
+		var good := _land.ground.sample(_land.into, p) < 0.3 and Rect2(-13, -13, g.size.x + 26, g.size.y + 26).has_point(p)
+		if wet:
+			y = Ground.HIGH if g.sample(g.field[Ground.UPPER], p) > 0.0 else 0.0
+		else:
+			good = good and y > 0.15 and g.sample(_land.real.open, p) > 0.08 and g.sample(g.rim, p) > 0.1
+		kind.append(int(good))
+		tops.append(y)
+	var first := 0
+	if l.ring:
+		for i in n:
+			if kind[i] != kind[(i + n - 1) % n]:
+				first = i
+				break
+	var i := 0
+	while i < n:
+		var what := kind[(first + i) % n]
+		var run := PackedVector2Array()
+		var high := PackedFloat32Array()
+		while i < n and kind[(first + i) % n] == what:
+			run.append(line[(first + i) % n])
+			high.append(tops[(first + i) % n])
+			i += 1
+		if i < n or l.ring:
+			run.append(line[(first + i) % n])
+			high.append(tops[(first + i) % n])
+		if what == 0 or run.size() < 3:
+			continue
+		_banked(run, high, wet)
+
+
+func _outward(p: Vector2, wet: bool) -> Vector2:
+	var g := _land.ground
+	var f: PackedFloat32Array = g.rim if wet else g.field[Ground.UPPER]
+	var e := 0.7
+	return -Vector2(g.sample(f, p + Vector2(e, 0)) - g.sample(f, p - Vector2(e, 0)), g.sample(f, p + Vector2(0, e)) - g.sample(f, p - Vector2(0, e))).normalized()
+
+
+## As the check sees it: nothing higher than a knee inside a cell one walks on.
+func _off(piece: String, at: Transform3D) -> bool:
+	var g := _land.real
+	if not _whole.has(piece):
+		_whole[piece] = Kit.mesh(piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for p: Vector3 in _whole[piece]:
+		var q := at * p
+		if g.cell(floori(q.x), floori(q.z)) == 0 or minf(minf(fposmod(q.x, 1.0), 1.0 - fposmod(q.x, 1.0)), minf(fposmod(q.z, 1.0), 1.0 - fposmod(q.z, 1.0))) < 0.11:
+			continue
+		if q.y > g.height_at(Vector2(q.x, q.z)) + 0.32 and g.sample(g.open, Vector2(q.x, q.z)) <= 0.0:
+			return false
+	return true
 
 
 func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:

@@ -1,6 +1,6 @@
 extends SceneTree
-## godot --headless --path . -s tests/painted_check.gd -- paint=1
-## The moor by day: same cells as the sim's, nothing in the way of who walks, and the night moor as it was without paint=1.
+## godot --headless --path . -s tests/painted_check.gd
+## The moor: same cells as the sim's, nothing in the way of who walks.
 
 const World := preload("res://sim/world.gd")
 const Looks := preload("res://view/looks3d.gd")
@@ -17,11 +17,9 @@ func ok(yes: bool, what: String) -> void:
 func _init() -> void:
 	var w := World.new()
 	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 1})
-	var painted := "paint=1" in OS.get_cmdline_user_args()
 	var m := Dresser.of(w.map, "moor", Looks.ALL.moor.duplicate())
-	ok(m.get_script().resource_path.contains("hd_painted") == painted, "paint=1 %s, %s ms" % ["gives the painted moor" if painted else "is not asked for: the night moor", m.took])
-	if painted:
-		_painted(m, w)
+	ok(m.get_script().resource_path.contains("hd_painted"), "the moor is painted, %s ms" % m.took)
+	_painted(m, w)
 	m.node.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

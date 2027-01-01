@@ -39,11 +39,6 @@ def wheel(x, r, bone, hub=True):
     return both(*[p.on(bone) for p in out])
 
 
-def shine(p, inner, outer, at, reach):
-    """For a mirrored pair: both sides burn alike."""
-    return p.glow(inner, outer, at, reach)
-
-
 def flames(at, w, h, n=(0, 1, 0)):
     """A pointed window with a fire behind bars, on a wall that looks along n."""
     frame = slab([(-w * 0.68, -0.05), (w * 0.68, -0.05), (w * 0.68, h * 0.72), (0, h * 1.18), (-w * 0.68, h * 0.72)], 0.1, "brass", 0.015)

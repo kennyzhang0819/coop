@@ -11,7 +11,6 @@ uniform sampler2D lies_2 : filter_linear, repeat_disable; // ways, scorch, light
 uniform vec2 lies_from;
 uniform vec2 lies_size;
 uniform float calm = 0.82; // how bright ground is beside units
-uniform float even = 0.0; // 1: hardly any stains, the smooth look
 uniform bool fine = true; // reads normals; off at quality low
 uniform vec3 lamp_col : source_color = vec3(1.0, 0.70, 0.42);
 #ifdef COUNT
@@ -73,7 +72,7 @@ void fragment() {
 	float rim = min(min(in_.x, 1.0 - in_.x), min(in_.y, 1.0 - in_.y));
 	float bite = (1.0 - smoothstep(0.42, 0.85, paved)) * 0.62;
 	vec2 far = in_ - vec2(luck(q + 3.1), luck(q + 7.7));
-	float torn = even > 0.5 ? 1.0 : length(far) + (fray - 0.5) * 0.7 - bite * 1.15;
+	float torn = length(far) + (fray - 0.5) * 0.7 - bite * 1.15;
 	torn += smoothstep(0.55, 0.80, paved); // whole where the floor is meant to be whole
 	float iron = step(0.42, paved) * smoothstep(0.0, 0.035, torn);
 	float lip = step(0.42, paved) * smoothstep(-0.12, 0.0, torn) * (1.0 - smoothstep(0.0, 0.06, torn));
@@ -144,15 +143,15 @@ void fragment() {
 		READ
 		vec4 k = textureGrad(skin, vec3(uv[5], 5.0), dx, dy);
 		vec4 m = fine ? textureGrad(bump, vec3(uv[5], 5.0), dx, dy) : n;
-		float dusty = smoothstep(0.60, 0.88, broad + (1.0 - k.a) * 0.22 + fray * 0.15) * 0.75 * (1.0 - even * 0.7);
+		float dusty = smoothstep(0.60, 0.88, broad + (1.0 - k.a) * 0.22 + fray * 0.15) * 0.75;
 		k.rgb = mix(k.rgb * (0.8 + 0.4 * luck(q + 1.7)), albedo * 0.9, dusty);
 		albedo = mix(albedo * (1.0 - lip * 0.75), k.rgb * (1.0 + 0.9 * lip * iron), iron);
 		n = mix(n, mix(m, n, dusty * 0.6), iron);
 		metal = iron * (1.0 - dusty) * 0.45;
 	}
-	albedo *= mix(tint_low, tint_high, kind.x) * calm * mix(0.70 + broad * 0.60, 0.92 + broad * 0.16, even);
+	albedo *= mix(tint_low, tint_high, kind.x) * calm * (0.70 + broad * 0.60);
 	albedo *= mix(vec3(1.0), vec3(0.52, 0.52, 0.62), kind.y); // heaped rock keeps back
-	albedo = mix(albedo, albedo * mix(1.18, 1.10, even) + 0.008, c.r * (1.0 - iron) * smoothstep(0.35, 0.6, fray));
+	albedo = mix(albedo, albedo * 1.18 + 0.008, c.r * (1.0 - iron) * smoothstep(0.35, 0.6, fray));
 	albedo *= 1.0 - 0.72 * c.g * smoothstep(0.2, 0.6, fray + c.g * 0.4);
 	albedo *= mix(vec3(1.0), vec3(0.36, 0.36, 0.44), b.a * (0.75 + 0.25 * fray));
 	float pool = wet > 0.0 ? smoothstep(0.62, 0.70, broad + wet * 0.35 - fray * 0.18 - col_top * 0.16) * (1.0 - kind.y) * smoothstep(0.97, 0.995, way.y) : 0.0;

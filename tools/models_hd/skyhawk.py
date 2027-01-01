@@ -146,6 +146,7 @@ def skyhawk(textures=True):
     m.add(flame((-0.88, 0, Z + 0.035), 0.125, 0.55, "flame"), both(flame(POD - (0.56, 0, 0), 0.07, 0.3, "jet.L")))
     clips(m)
     m.info["air"] = True
+    m.info["down"] = 0.85  # seconds until it meets the ground in `death`
     m.build(textures)
     return m
 

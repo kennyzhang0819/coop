@@ -115,83 +115,6 @@ class Man:
         m.build()
 
 
-def mechanic():
-    a = Man("mechanic", 1.0)
-    m = a.m
-    m.bone("crane", (-0.27, 0.0, 0.98), "back")
-    m.bone("claw", (-0.1, 0, 1.52), "crane")
-    m.bone("spark", (0.62, -0.08, 0.6), "arms")
-    m.bone("tip", (0.62, -0.08, 0.6), "arms")
-    a.legs("cloth", "leather")
-    a.coat("cloth", "cloth", 0.3)
-    # Apron, straps, a pack as big as he is.
-    m.add(slab([(0.16, 0.78), (0.215, 0.62), (0.2, 0.46), (0.25, 0.28), (0.21, 0.28), (0.15, 0.46)], 0.24, "leather", 0.012), bone="chest")
-    m.add(hull([(-0.12, 0.17, 0.48), (-0.12, 0.2, 0.86), (-0.42, 0.16, 0.46), (-0.44, 0.19, 0.82), (-0.38, 0.13, 0.96), (-0.16, 0.13, 0.95), (-0.47, 0.1, 0.64)], "leather", 0.03, both=True), bone="back")
-    m.add(rod((-0.28, -0.27, 0.99), (-0.28, 0.27, 0.99), 0.09, None, "cloth", 8, 0.015).team(), bone="back")
-    m.add(both(tube([(-0.28, 0.1, 1.08), (-0.18, 0.1, 1.05), (-0.13, 0.1, 0.9)], [0.022] * 3, 4, "gold")), bone="back")
-    m.add(both(block((-0.3, 0.215, 0.66), (0.17, 0.07, 0.2), "leather", 0.018).set(lift=-0.12)), bone="back")
-    # Head: bare face under a brass cap with goggles.
-    a.head()
-    m.add(hull([(0.16, 0.12, 1.06), (0.04, 0.18, 1.04), (-0.14, 0.15, 0.98), (0.13, 0.08, 1.2), (0.0, 0.12, 1.25), (-0.13, 0.09, 1.2), (0.2, 0.0, 1.08)], "brass", 0.02, both=True), bone="head")
-    m.add(slab([(0.17, 1.2), (0.0, 1.285), (-0.15, 1.22), (-0.17, 1.02), (-0.1, 1.05), (0.0, 1.2), (0.14, 1.14)], 0.09, bevel=0.012).team(), bone="head")
-    m.add(both(lathe([(0, 0.062), (0.05, 0.055), (0.05, 0.04), (0.035, 0.0)], 8, "gold").aim((1, 0.25, 0.15)).move(0.145, 0.07, 1.115), gem((0.19, 0.082, 1.122), (0.025, 0.036, 0.036), (1, 0.25, 0.15))), bone="head")
-    # The crane over his head: his mark in a crowd.
-    m.add(rod((-0.29, 0, 0.95), (-0.42, 0, 1.36), 0.06, 0.052, "mech", 6, 0.01), rod((-0.42, 0, 1.36), (-0.1, 0, 1.56), 0.06, 0.05, "mech", 6, 0.01).set(lift=0.1),
-          lathe([(-0.08, 0.05), (-0.05, 0.085), (0.05, 0.085), (0.08, 0.05)], 8, "gold", axis="y").move(-0.42, 0, 1.36), bone="crane")
-    m.add(rod((-0.1, 0, 1.56), (0.12, 0, 1.55), 0.06, 0.075, "mech_dark", 6, 0.01), both(tube([(0.08, 0.05, 1.55), (0.2, 0.13, 1.54), (0.34, 0.07, 1.5)], [0.036, 0.038, 0.012], 5, "mech_pale")),
-          gem((0.17, 0, 1.55), (0.09, 0.05, 0.05)), bone="claw")
-    # Torch.
-    m.add(tube([(0.12, -0.12, 0.62), (0.34, -0.1, 0.61), (0.36, -0.1, 0.61), (0.56, -0.08, 0.6)], [0.07, 0.085, 0.06, 0.1], 7, "mech", smooth=30).bevel(0.01, 45), ring((0.34, -0.1, 0.61), 0.1, 0.05, 7, hole=0.05), bone="arms")
-    a.arm(-1, (0.24, -0.15, 0.58), (0.04, -0.29, 0.56))
-    a.arm(1, (0.4, 0.02, 0.55), (0.16, 0.24, 0.56))
-    m.add(lathe([(-0.05, 0.05), (0.05, 0.075), (0.2, 0)], 6).move(0.57, -0.08, 0.6).glow(WHITE, CYAN, (0.57, -0.08, 0.6), 0.17), bone="spark")
-
-    idle = a.idle
-    a.idle = lambda t: {**idle(t), "crane": (0, 4 * wave(t, 1, 0.1), 7 * wave(t, 1, 0.3)), "claw": (0, 5 * wave(t, 1, 0.2), 0), "spark": dict(s=0.5 + 0.12 * wave(t, 4))}
-    walk = a.walk
-    a.walk = lambda t: {**walk(t), "crane": (0, 6 + 5 * wave(t, 2, -0.1), 0), "spark": dict(s=0.5)}
-
-    def hit(t):
-        k = curve(t, (0, 0), (0.18, 1), (0.42, 0.75), (0.7, 0))
-        return mix(a.aim(0), {"hips": dict(p=(0.09 * k, 0, 0)), "chest": (0, 10 * k, 12 * k), "arms": dict(r=(0, 6 - 6 * k, 0), p=(0.1 * k, 0, 0)), "crane": (0, 30 * k, 0), "claw": (0, 22 * k, 0), "spark": dict(s=0.5 + 1.1 * k)})
-
-    def work(t):
-        a1 = 0.5 + 0.5 * wave(t, 2)
-        return mix(a.aim(0), {"chest": (0, 15 + 2 * wave(t, 2), 5 * wave(t)), "arms": (0, 14, 4 * wave(t, 2, 0.25)), "head": (0, 6, 4 * wave(t)), "crane": (0, 26 + 16 * a1, 12 * wave(t)), "claw": (0, 40 - 14 * a1, 0), "spark": dict(s=1.1 + 0.5 * wave(t, 7) * wave(t, 3))})
-    m.clip("work", 1.6, work, True)
-    a.clips((0.8, hit), hit=0.14)
-
-
-def sapper():
-    a = Man("sapper", 1.28, 1.35)
-    m = a.m
-    m.bone("tip", (0.66, 0, 0.62), "arms")
-    a.ready = (0, 14, 0)
-    a.legs("mech_dark", "mech_dark", 1.35, "mech")
-    m.add(both(block((0.1, 0.14, 0.31), (0.12, 0.17, 0.045), "gold", 0.012).on("shin.L")))
-    # Plate from the hips up; the shoulders are wider than all of him is tall in the leg.
-    m.add(tube([(0, 0, 0.33), (0, 0, 0.44), (0, 0, 0.54)], [(0.29, 0.23), (0.27, 0.21), (0.25, 0.2)], 8, "mech_dark", smooth=30).bevel(0.015, 40), bone="hips")
-    m.add(tube([(0, 0, 0.45), (0, 0, 0.51)], [(0.285, 0.23)] * 2, 8, "gold", smooth=30).bevel(0.01, 40), bone="hips")
-    m.add(hull([(0.22, 0.12, 0.52), (0.29, 0.0, 0.66), (0.24, 0.18, 0.78), (0.12, 0.22, 0.88), (-0.2, 0.18, 0.5), (-0.24, 0.24, 0.84), (0.0, 0.28, 0.68)], "mech", 0.028, both=True), bone="chest")
-    for q in (1, -1):
-        m.add(hull([(0.2, 0.27, 0.66), (-0.22, 0.27, 0.66), (0.17, 0.5, 0.62), (-0.18, 0.52, 0.62), (0.19, 0.2, 0.9), (-0.2, 0.2, 0.92), (0.12, 0.42, 0.88), (-0.14, 0.43, 0.89), (0, 0.54, 0.72), (0, 0.3, 0.97)], "mech_pale", 0.03).scale(1, q, 1), bone="chest")
-        m.add(hull([(0.13, 0.22, 0.93), (-0.14, 0.22, 0.95), (0.09, 0.46, 0.86), (-0.1, 0.47, 0.87), (0, 0.33, 1.0), (0.0, 0.52, 0.79), (0.06, 0.54, 0.76), (-0.06, 0.55, 0.76)], bevel=0.015).scale(1, q, 1).team(), bone="chest")
-        m.add(hull([(0.2, 0.26, 0.645), (-0.22, 0.26, 0.645), (0.185, 0.51, 0.6), (-0.19, 0.53, 0.6), (0.2, 0.26, 0.69), (-0.22, 0.26, 0.69), (0.185, 0.51, 0.645), (-0.19, 0.53, 0.645)], "gold", 0.01).scale(1, q, 1), bone="chest")
-    # Helm: a closed bucket with one slit.
-    m.add(hull([(0.2, 0.05, 0.86), (0.215, 0.05, 1.05), (0.1, 0.15, 0.84), (0.1, 0.155, 1.06), (-0.12, 0.13, 0.86), (-0.12, 0.14, 1.06), (0.1, 0.07, 1.22), (-0.06, 0.09, 1.23), (0.04, 0.0, 1.27)], "mech_pale", 0.022, both=True), bone="head")
-    m.add(hull([(0.19, 0.1, 1.0), (0.225, 0.0, 1.0), (0.19, 0.1, 1.045), (0.225, 0.0, 1.045), (0.08, 0.162, 1.0), (0.08, 0.162, 1.04)], bevel=0, both=True).glow("#fff0c0", FIRE, (0.22, 0, 1.02), 0.2), bone="head")
-    m.add(hull([(0.21, 0.018, 0.86), (0.235, 0.018, 1.06), (0.12, 0.018, 1.25), (-0.13, 0.018, 1.1), (0.0, 0.018, 1.3), (0.2, 0.018, 1.14)], "gold", 0.008, both=True), bone="head")
-    # Two furnaces on the back.
-    m.add(hull([(-0.18, 0.22, 0.52), (-0.18, 0.22, 0.9), (-0.42, 0.17, 0.54), (-0.42, 0.18, 0.88)], "mech_dark", 0.025, both=True), bone="back")
-    m.add(both(lathe([(0, 0.09), (0.3, 0.09), (0.3, 0.11), (0.37, 0.11), (0.37, 0.07), (0.33, 0)], 8, "mech", axis="z").move(-0.35, 0.13, 0.72), lathe([(0.0, 0.07), (0.05, 0.07), (0.1, 0)], 7, axis="z").move(-0.35, 0.13, 1.04).glow(HOT, FIRE, (-0.35, 0.13, 1.14), 0.12)), bone="back")
-    # The mortar: a drum of a gun held at the hip in both fists.
-    m.add(lathe([(-0.18, 0.09), (-0.16, 0.13), (0.1, 0.13), (0.1, 0.1), (0.3, 0.1), (0.3, 0.15), (0.5, 0.17), (0.52, 0.15), (0.52, 0.11), (0.36, 0.0)], 8, "mech_dark", turn=0.5).bevel(0.012, 45).move(0.16, 0, 0.62), ring((0.62, 0, 0.62), 0.19, 0.06, 8, hole=0.12).rot("x", 22.5, (0.62, 0, 0.62)),
-          ring((0.3, 0, 0.62), 0.15, 0.06, 8, hole=0.1), lathe([(0, 0.105), (0.06, 0.09), (0.09, 0)], 8).move(0.6, 0, 0.62).glow(HOT, FIRE, (0.68, 0, 0.62), 0.13), bone="arms")
-    a.arm(-1, (0.12, -0.17, 0.62), (-0.06, -0.38, 0.6), "mech_dark", "mech", 1.25)
-    a.arm(1, (0.38, 0.13, 0.58), (0.14, 0.36, 0.56), "mech_dark", "mech", 1.25)
-    a.clips((1.07, lambda t: a.aim(curve(t, (0, 0), (0.07, 1), (0.45, 0)))), 0.5)
-
-
 def raider():
     a = Man("raider", 0.98)
     m = a.m
@@ -361,29 +284,6 @@ def flamer():
     fall = a.fall
     a.fall = lambda t: {**fall(t, 0.36), "fire": dict(s=0.01)}
     a.clips((1.2, burn), 0.42)
-
-
-def archer():
-    a = Man("archer", 1.14)
-    m = a.m
-    a.sleeve = "cloth"
-    a.ready = (0, 10, 0)
-    a.legs()
-    a.coat("cloth", "mech", 0.3)
-    m.add(box(0.05, 0.12, 0.09, "gold", 0.014).move(0.175, 0, 0.44), bone="hips")
-    # Mantle in the team's colour over the shoulders, a dark hood drawn to a point behind, two lights in it.
-    mantle = tube([(-0.03, 0, 0.62), (-0.03, 0, 0.73), (0, 0, 0.84)], [(0.37, 0.3), (0.3, 0.24), (0.15, 0.15)], 9, "cloth", smooth=25).bevel(0.012, 40).team()
-    m.add(mantle.warp(lambda x, y, z: (x, y, z - 0.12 * max(0, -x) + 0.05 * abs(math.sin(4.5 * math.atan2(y, x))) * (z < 0.66))), bone="chest")
-    _hood(m, "hood", tall=0.05)
-    m.add(both(tube([(0.225, 0.05, 1.17), (0.21, 0.14, 1.03), (0.155, 0.13, 0.87)], [0.016, 0.02, 0.016], 4, "gold")), bone="head")
-    _eyes(m, WHITE, CYAN)
-    m.add(hull([(0.225, 0.0, 0.97), (0.19, 0.09, 0.96), (0.17, 0.08, 0.86), (0.2, 0.0, 0.84)], "mech", 0.012, both=True), bone="head")
-    _cape(m, "cloth")
-    q = [lathe([(0, 0.06), (0.36, 0.085), (0.38, 0.095), (0.42, 0.095), (0.42, 0.06), (0.4, 0)], 8, "leather", axis="z"), ring((0, 0, 0.4), 0.1, 0.05, 8, axis="z", hole=0.07)]
-    q += [lathe([(0.35, 0.02), (0.5, 0.02), (0.5, 0.045), (0.6, 0.0)], 4, axis="z").move(x, y, 0).glow(WHITE, CYAN, (x, y, 0.6), 0.16) for x, y in ((0.03, 0.03), (-0.03, 0.02), (0, -0.04))]
-    m.add([p.rot("x", 28).rot("y", -16).move(-0.17, 0.12, 0.5) for p in q], bone="chest")
-    attack = _archery(a, _bow(1.3, "#e2ffff", CYAN, thick=0.06), _shaft(WHITE, CYAN))
-    a.clips((0.6, attack))
 
 
 ramp("hood", "#1f1d26 #35323d #544f5b #75707b #a39da8")

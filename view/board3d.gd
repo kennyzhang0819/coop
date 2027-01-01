@@ -1,7 +1,7 @@
 extends Node3D
 ## The sandbox: the land, who stands on it, and one who plays (play3d.gd, docs/controls.md).
-## godot --path . -- map=nights me=shepherd ally=gardener ore=5000 oil=5000. stress=200 is a battle that never ends.
-## Ctrl+Shift with F1 F2 F3 changes the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
+## godot --path . -- map=mesa me=shepherd ally=gardener ore=5000 oil=5000. stress=200 is a battle that never ends.
+## Ctrl+Shift with F1 to F3 and F6 to F8 changes the map, F4 takes the fog away, F5 shows what a frame costs. See docs/3d.md.
 
 const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
@@ -15,35 +15,35 @@ const Fog := preload("res://view/fog3d.gd")
 const Loading := preload("res://view/loading3d.gd")
 const Roads := preload("res://view/roads3d.gd")
 const Stress := preload("res://view/stress.gd")
-const Fx := preload("res://view/fx3d.gd")
-const FxHd := preload("res://view/fx_hd.gd")
+const Fx := preload("res://view/fx_hd.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
-const Pixel := preload("res://view/pixel3d/style.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
+const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell"]
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
-var name_of := "trains"
+var name_of := "moor"
 var world: World
 var ground: Ground
 var terrain: Terrain
 var scenery: Scenery
-var units: Node3D # units3d.gd, or units.gd of the pixel style
-var dresser: Dresser # with hd=1 on a map that has a plan in data/land/; then terrain and scenery are null
+var units: Units
+var dresser: Dresser # on a map that has a plan in data/land/; then terrain and scenery are null
 var fx: Fx
 var cam := Cam.new()
 var clock := Clock.new()
 var reveal := false
 var land: Node3D
 var fogged: Array[ShaderMaterial] = []
+var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var pixel := false # the other style, view/pixel3d/style.gd: `style=pixel`, Ctrl+Shift+F6
 var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
 
+var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
 var _fog_layer: FogLayer
 var _fog_at := 0.0:
@@ -58,12 +58,6 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("map="):
 			name_of = a.substr(4)
-		elif a == "style=pixel":
-			pixel = true
-		elif a == "hd=1":
-			Units.hd = true
-		elif a == "paint=1": # beside hd=1
-			Units.Hd.painted = true
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
 			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Light.Quality.from_args()
@@ -97,10 +91,10 @@ func _heard() -> void:
 
 
 func open(name: String) -> void:
-	name_of = name
+	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
-	world.begin({"mission": name, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	world.begin({"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
 	clock.take(world)
 	dress()
 	play.begin()
@@ -108,31 +102,35 @@ func open(name: String) -> void:
 		stress.begin()
 
 
-## Builds all that shows the world as it is now, in the style that is on.
+## Builds all that shows the world as it is now.
 func dress() -> void:
-	var name := name_of
 	if land != null:
 		land.free()
 	land = Node3D.new()
 	add_child(land)
-	var look: Dictionary = Looks.ALL[name].duplicate()
+	look = Looks.ALL[name_of].duplicate()
 	terrain = null
 	scenery = null
 	dresser = null
-	if pixel:
-		lay(name, look, true)
-		Pixel.dress(self, look)
-	elif Units.hd and Dresser.has(name):
-		_open_hd(name, look)
+	if Dresser.has(name_of):
+		var wait := Loading.over(self, look.get("title", name_of.capitalize()), world.map, look)
+		dresser = Dresser.of(world.map, name_of, look, wait.say)
+		look = dresser.look
+		ground = dresser.ground
+		land.add_child(dresser.node)
+		_of_land = dresser.materials
+		wait.done()
 	else:
-		lay(name, look)
-		_people(look, fogged)
+		lay(name_of)
 		land.add_child(Light.new(look))
-		_start(look)
+		_of_land = fogged
+	people()
+	cam.ground = ground
+	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
 
 
-## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`; `bare`: only the heights.
-func lay(name: String, look: Dictionary, bare := false) -> void:
+## Ground, cliffs, props and what is below them, into `land`, with the textures of `name`.
+func lay(name: String) -> void:
 	var wears: String = look.get("skin", name)
 	look["sunk"] = Looks.sunk(look, world.map)
 	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
@@ -147,9 +145,6 @@ func lay(name: String, look: Dictionary, bare := false) -> void:
 	ground = Ground.new(world.map, look)
 	terrain = Terrain.new(ground, look)
 	wait.say("Cliffs", 0.4)
-	if bare:
-		wait.done()
-		return
 	var skins: Array[Image] = []
 	var bumps: Array[Image] = []
 	for l in LAYERS:
@@ -166,34 +161,22 @@ func lay(name: String, look: Dictionary, bare := false) -> void:
 	scenery = Scenery.new(ground, look, wears, world.map, wall)
 	land.add_child(scenery.node)
 	fogged = terrain.materials + scenery.materials
-	_below(look, wears)
+	_below(wears)
 	wait.done()
 
 
-## The land of view/hd/, which brings its own light, water and mist.
-func _open_hd(name: String, look: Dictionary) -> void:
-	var wait := Loading.over(self, look.get("title", name.capitalize()), world.map, look)
-	dresser = Dresser.of(world.map, name, look, wait.say)
-	ground = dresser.ground
-	land.add_child(dresser.node)
-	wait.say("Units", 0.9)
-	_people(dresser.look, dresser.materials)
-	units.dresser = dresser
-	_start(dresser.look)
-	wait.done()
-
-
-func _people(look: Dictionary, of_land: Array[ShaderMaterial]) -> void:
+## Units and effects anew, for the world as it is now.
+func people() -> void:
+	for n: Node in [units, fx]:
+		if is_instance_valid(n):
+			n.free()
 	units = Units.new(ground)
 	units.tone = look.units
-	land.add_child(units)
-	Pixel.leave(self)
-	fx = (FxHd if Units.hd else Fx).new(ground, units, cam)
-	land.add_child(fx)
-	fogged = of_land + units.materials + fx.materials
-
-
-func _start(look: Dictionary) -> void:
+	units.dresser = dresser
+	add_child(units)
+	fx = Fx.new(ground, units, cam)
+	add_child(fx)
+	fogged = _of_land + units.materials + fx.materials
 	_fog.clear()
 	for i in 2:
 		_fog.append(ImageTexture.create_from_image(_fog_image()))
@@ -201,8 +184,6 @@ func _start(look: Dictionary) -> void:
 		m.set_shader_parameter("land", Vector2(ground.size))
 		m.set_shader_parameter("void_col", look.void)
 	_set_fog()
-	cam.ground = ground
-	cam.look_at_place(cam.target if cam.target != Vector2.ZERO else look.pads[0])
 
 
 func ground_width() -> int:
@@ -219,7 +200,7 @@ static func _image(name: String) -> Image:
 
 
 ## Water, or haze at the bottom of a chasm.
-func _below(look: Dictionary, name: String) -> void:
+func _below(name: String) -> void:
 	var m := ShaderMaterial.new()
 	var wet := look.has("water")
 	m.shader = load("res://view/shaders3d/%s.gdshader" % ("water" if wet else "abyss"))
@@ -270,16 +251,20 @@ func look_now() -> void:
 	_fog_at = 0.0
 
 
+func show_all(part: float, delta: float) -> void:
+	units.show_all(world, part, reveal, delta)
+	fx.bars.selected = play.select.has
+	fx.bars.hold(Input.is_key_pressed(KEY_ALT), Input.is_anything_pressed() and _with_alt(), delta)
+	fx.show_all(world, part, reveal, 0.0 if play.paused else delta)
+
+
 func _process(delta: float) -> void:
 	var ticks := clock.advance(delta, play.paused)
 	var t1 := Time.get_ticks_usec()
 	if world.tick / 6 != _fog_tick / 6:
 		look_now()
 	_fog_at = minf(1.0, _fog_at + delta / LOOK)
-	units.show_all(world, clock.part(), reveal, delta)
-	fx.bars.selected = play.select.has
-	fx.bars.hold(Input.is_key_pressed(KEY_ALT), Input.is_anything_pressed() and _with_alt(), delta)
-	fx.show_all(world, clock.part(), reveal, 0.0 if play.paused else delta)
+	show_all(clock.part(), delta)
 	if stress != null:
 		stress.note(delta, clock.cost, ticks, (Time.get_ticks_usec() - t1) / 1000.0)
 	if cost.visible:
@@ -293,17 +278,12 @@ static func draws(v: RID) -> int:
 
 func debug_key(code: int) -> void:
 	match code:
-		KEY_F1:
-			open("trains")
-		KEY_F2:
-			open("nights")
-		KEY_F3:
-			open("bell")
+		KEY_F1, KEY_F2, KEY_F3:
+			open(MAPS[code - KEY_F1])
 		KEY_F4:
 			reveal = not reveal
 			look_now()
 		KEY_F5:
 			cost.visible = not cost.visible
-		KEY_F6:
-			pixel = not pixel
-			dress()
+		KEY_F6, KEY_F7, KEY_F8:
+			open(MAPS[3 + code - KEY_F6])

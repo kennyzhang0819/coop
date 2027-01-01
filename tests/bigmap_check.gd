@@ -6,7 +6,6 @@ extends SceneTree
 const Cache := preload("res://view/cache3d.gd")
 const Fog := preload("res://view/fog3d.gd")
 const Lod := preload("res://view/lod3d.gd")
-const Skins := preload("res://view/skins3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
@@ -87,7 +86,7 @@ func _init() -> void:
 	# coarser forms
 	var u := Units.new(a)
 	var fine := 0
-	for art: String in ["archer", "howitzer", "citadel"]:
+	for art: String in ["raider", "buggy", "vault"]:
 		var node: Node3D = Units._model(art)
 		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			var bones := true
