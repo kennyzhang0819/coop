@@ -1,6 +1,6 @@
 extends SceneTree
 ## Pictures of one unit: xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/unit_shot.gd -- <out.png> <art> <what> ...
-## what: close (four sides, big), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>[,<yaw>[,<cells>]]]],
+## what: close (four sides, big), both (blue and red, from before and behind), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>[,<yaw>[,<cells>]]]],
 ## game (real size at the game's camera, and three times as big), maps=1 (the three pictures of a baked one). size=<pixels> of one picture.
 ## from=<folder> takes a baked one from elsewhere, paint=1 says that it is painted. Several whats stand below each other.
 
@@ -31,6 +31,7 @@ func _init() -> void:
 		match a.get_slice("=", 0):
 			"size": S = int(v[0])
 			"close": rows.append(await _close(name))
+			"both": rows.append(await _both(name))
 			"turn": rows.append(await _turn(name, v))
 			"strip": rows.append(await _strip(name, v))
 			"game": rows.append(await _game(name))
@@ -150,6 +151,19 @@ func _close(name: String) -> Image:
 		_look(Vector3(0, f.height * 0.48, 0), v.x, v.y, maxf(f.height, f.wide * 0.85) * 1.18)
 		pics.append(await _picture(Vector2i(S, S)))
 	_drop(m)
+	return _row(pics)
+
+## Blue and red side by side, from before and from behind, as the game's camera tilts.
+func _both(name: String) -> Image:
+	var f: Dictionary = Units.facts_of(name)
+	var pics: Array[Image] = []
+	for yaw: float in [40.0, -130.0]:
+		for color: Color in [BLUE, RED]:
+			var m := _put(name, color)
+			_pose(m, "idle", 0.0)
+			_look(Vector3(0, f.height * 0.48, 0), yaw, 38, maxf(f.height, f.wide * 0.85) * 1.18)
+			pics.append(await _picture(Vector2i(S, S)))
+			_drop(m)
 	return _row(pics)
 
 func _turn(name: String, v: PackedStringArray) -> Image:
