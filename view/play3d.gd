@@ -73,6 +73,7 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	mission.begin()
 	mission.show_goals()
 	words.away()
 	marks.begin()

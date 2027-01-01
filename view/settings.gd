@@ -10,7 +10,8 @@ const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
 const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa", "moor_wide"]}
-const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "stroke"}
+const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "glass"}
+const SAVED_AS := {"ground": "hud_ground"} # who had kept the stroke gets the glass once, as the owner chose on 1 January 2027
 const SKINS := {"stroke": "", "oak": "a", "glass": "b", "leather": "c"}
 
 static var hud := 1.0 # how large the HUD is
@@ -20,7 +21,7 @@ static var camera := 1.0 # how fast arrows and edges move it
 static var quick := false # an ability is cast when its key is let go
 static var quality := "medium" # as LEVELS of quality3d.gd
 static var scale := "auto" # of the 3D view, as there
-static var ground := "stroke" # what the HUD lies on, until the owner has chosen one: SKINS
+static var ground := "glass" # what the HUD lies on: SKINS
 static var colour := "gold" # of one's own units
 static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
@@ -45,7 +46,7 @@ static func load_all() -> void:
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
-			var v: Variant = c.get_value("play", k, USUAL[k])
+			var v: Variant = c.get_value("play", SAVED_AS.get(k, k), USUAL[k])
 			_take(k, v if v in CHOICES[k] else USUAL[k])
 	if "motion=0" in OS.get_cmdline_user_args():
 		motion = false
@@ -72,7 +73,7 @@ static func _keep(k: String, v: Variant) -> void:
 		return
 	var c := ConfigFile.new()
 	c.load(file)
-	c.set_value("play", k, v)
+	c.set_value("play", SAVED_AS.get(k, k), v)
 	c.save(file)
 
 

@@ -33,15 +33,15 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
-## Three other grounds, to choose from
+## What it lies on
 
-The owner is no longer sure of the brush strokes (1 January 2027). Until he has chosen, the setting HUD ground, or `-- skin=a`, `b`, `c` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
+Glass, for now (the owner, 1 January 2027), in place of the brush stroke. The setting HUD ground, or `-- skin=a`, `b`, `c` or nothing after the `=` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
 
 - **a, oak and brass**: dark wood with a thin worn edge, icons in round wells.
 - **b, glass**: dark, clear and soft, a hair line of warm light along the top. The quietest.
 - **c, leather**: stitched round the edge, icons on round patches, the portrait on a square one.
 
-What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
+What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen for good, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
 
 ## The player's colour
 
@@ -52,6 +52,16 @@ Portraits and icons have their cloth in a picture of its own, in white, `art/hud
 ## The map
 
 Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
+
+**Fog**: bright where one sees now, dark where somebody has been, and where nobody has, nearly black with the outline of the land. Foes show only where they are seen, their houses where they were seen last.
+
+**What a mission marks** ([all of it](images/hud/marks.jpg)), brought into one form by `waves()` and `places()` of `view/mission.gd`, from `attacks`, `strongholds` and `marks` of the mission:
+
+- an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
+- a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself and at the edge of the screen; grey when done;
+- what is new draws rings for six seconds. Trains keep their engine.
+
+`tests/marks_check.gd`, with `tools/hud/some_marks.gd` in place of a mission.
 
 ## Ornament
 
@@ -121,6 +131,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 - **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. Cancel, the last cell of the grid, takes the last one out, each press one more; all it cost comes back.
 - **In the stroke**: over the life of each house its five places as a thin bar of five, gold at work, pale waiting. Who is idle is lit in amber.
+- **Over a hall and a pump** (`view/signs.gd`): who works there and how many it has work for, 14/16, 3/3; red when there are too many (`World.hands`, asked every eight ticks).
 - **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
 - **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.
 
