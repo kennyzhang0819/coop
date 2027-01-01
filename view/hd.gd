@@ -54,7 +54,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 ## Some come in several looks: <name>, <name>_2, <name>_3. Which one the n-th of them has.
 static func pick(name: String, n: int) -> String:
 	if not _looks.has(name):
-		_looks[name] = [name, name + "_2", name + "_3"].filter(has)
+		_looks[name] = [name, name + "_2", name + "_3"].filter(func(n: String) -> bool: return has(n) and _is_painted(n) == _is_painted(name))
 	return _looks[name][n % _looks[name].size()]
 
 

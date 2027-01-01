@@ -42,3 +42,16 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 ## The try
 
 One corner, done well, before anything is done everywhere: a stretch of the moor by day (the ford road, its cliff and the shore of the lake, about 50 by 35 cells) and five units (Archer, Howitzer, Thornblade, Shambler, Brute). `paint=1` beside `hd=1` shows it; HD stays as it is. Map: `claude/painted-map`. Units and ink line: `claude/painted-units`.
+
+## How the units are made
+
+`python3.13 tools/models_hd/build.py <name> paint [draft]` takes the unit's HD script, unbuilt, and hands it to `tools/models_painted/<name>.py`; the outcome goes to `art3d/units_painted/`. HD is not touched. Who has no script there stays in HD.
+
+- **Shapes** (`brush.py`): `without` leaves small parts out, `swell` makes what hangs on a bone bigger, soft over the joint (heads 1.1 to 1.2, hands 1.2 to 1.3, weapons 1.1 to 1.2), `grow` does so for single parts. Clips are the HD ones.
+- **Skins** are the HD ones with `paint.PAINTED` on: every noise finer than 0.17 cells becomes one soft broad spot, rivets, stitches, scratches and engraved lines go, gilt rims are half as wide again.
+- **Light** (`brush.finish`) goes into the colour: three tones with a soft, slightly wavering border, warm above and blue-violet below; a bright band on metal where the sky would stand in it; one bright edge above, one dark line in seams; darker and greyer to the feet. Nothing gets brighter than about 0.8 but what shines.
+- **Pictures**: colour with the owner's mask at 1024, shade and glow at 512. No normal map.
+- **Shader** (`unit_painted.gdshader`): lamps add a wrapped, soft half, a shadow takes about half of that away, and a cool floor keeps it from black. Strong lamps are held back, so that a unit looks alike on every map. `life`, `charred` and `coals` work as in HD.
+- **Ink line** (`unit_ink.gdshader`): a hull, seen from behind, 1.35 pixels wide at 1080 lines whatever the distance. A filter over the screen's depth would draw the land too, or need a mask, and flickers where a unit is a few pixels wide. Price: a unit is drawn twice; not measured on a real card. The way out of the hull lies in the tangents (`hd.gd`, `_outward`), which bones turn.
+
+`tests/hd_check.gd` holds the painted ones against their HD selves: no more triangles, the same clips.

@@ -95,7 +95,7 @@ def grow(m, sizes):
     return m
 
 
-SHADE, WARM, COOL = np.array((0.46, 0.44, 0.74), np.float32), np.array((1.20, 1.12, 0.94), np.float32), np.array((0.30, 0.27, 0.50), np.float32)
+SHADE, WARM, COOL = np.array((0.47, 0.44, 0.66), np.float32), np.array((1.20, 1.12, 0.94), np.float32), np.array((0.27, 0.24, 0.40), np.float32)
 
 
 def _hand(P, size, seed):
@@ -148,7 +148,7 @@ def finish(low, m, top, floor=0.0):
     col = np.clip(grey + (col - grey) * 1.28, 0.02, 0.86)
     dark = col * SHADE + grey * COOL * 0.35 + 0.012
     out = mix(dark, col * 0.94, mid)
-    lift = 1.0 - 0.45 * step(0.45, 0.85, grey[:, 0])            # what is pale already is not bleached
+    lift = (1.0 - 0.45 * step(0.45, 0.85, grey[:, 0])) * (1 - 0.55 * np.clip(a["team"], 0, 1))      # what is pale is not bleached, and dye stays dye
     out = mix(out, np.clip(col * (1 + (WARM * 1.12 - 1) * lift[:, None]) + 0.03 * lift[:, None], 0, 0.93), up)
     # within a tone it still turns a little
     out = out * (0.90 + 0.22 * np.clip(light, 0, 1))[:, None]
@@ -161,12 +161,14 @@ def finish(low, m, top, floor=0.0):
     out = mix(out, out * np.array((0.62, 0.62, 0.78), np.float32), under * metal * 0.7)
     # one clean bright edge above, one dark line in the seams
     bright = np.clip(a["edge"] * 0.55 + col * 0.75 + 0.10, 0, 1)
-    out = mix(out, bright, edge * step(0.28, 0.62, light) * np.clip(0.10 + 1.2 * a["edgy"], 0, 1) * 0.85)
+    out = mix(out, bright, edge * step(0.28, 0.62, light) * np.clip(0.10 + 1.2 * a["edgy"], 0, 1) * (0.25 + 0.65 * step(0.1, 0.5, high)))
     out = mix(out, out * np.array((0.42, 0.38, 0.55), np.float32), seam * a["seamy"] * 0.75)
     # calm and cooler toward the feet
     low_ = step(0.62, 0.0, high)
     g2 = out.mean(1, keepdims=True)
-    out = mix(out, (g2 + (out - g2) * 0.75) * np.array((0.66, 0.66, 0.78), np.float32), low_ * 0.75)
+    out = mix(out, (g2 + (out - g2) * 0.75) * np.array((0.62, 0.60, 0.68), np.float32), low_ * 0.8)
+    bright = out.max(1, keepdims=True)                         # the head and the weapon may be loud, not white
+    out = out * np.where(bright > 0.66, (0.66 + (bright - 0.66) * 0.45) / np.maximum(bright, 1e-3), 1)
     shine = a["emit"] > 0.02
     out = np.where(shine[:, None], a["col"], out)
     thru = np.zeros(n, np.float32)
