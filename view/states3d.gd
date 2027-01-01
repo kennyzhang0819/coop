@@ -279,6 +279,8 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		fx.spells.lay_now(fx.spells.WREATH, fx.spells.DEW, at, u.r + 0.45, 0.4, 9.0, fx.now * 0.7, Color.WHITE, 0.5, u.air)
 		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
+	if not u.channel.is_empty(): # the buff outlasts the change by a second
+		left -= 1.0
 	if fx.brood.egg(u, at, big * 1.15, left):
 		return Vector3.ONE * 0.01
 	fx.solids.put(Transform3D(Basis.from_scale(Vector3(big, big * 1.05, big)), at + Vector3(0, big * 0.5, 0)), Color(0, 1, fposmod(u.id * 0.37, 1.0), 0), Color(0.72, 0.5, 0.3))

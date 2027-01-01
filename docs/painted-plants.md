@@ -219,3 +219,21 @@ A hollow snag in which an owl sleeps; behind its head stands a night flower, pal
 ![Near by, in the game, and at work](images/units/recall_lotus.jpg)
 
 Its flower is long over; what it has kept of it is the pod, so that nobody takes it for the Storm Lotus. Sixteen seeds sleep in their holes with a dull side up; when it remembers one, that one lifts and rolls over to the side that shines. A frog on its leaf keeps count: it turns its head to each, puffs up its throat and once hops. The owner's are the last petals, under the pod. `work`, as the storm is learnt: light runs round the pod ring by ring. Death: one seed after another goes out, the pod nods to the ground, the frog leaves in two leaps. Weak: many holes side by side are a pattern some people dislike; cream rims and seeds soften it, but at the end the holes are empty.
+
+### Loom
+
+![Near by, in the game, and how it ends](images/units/loom.jpg)
+
+Two saplings bent toward each other, a bough tied across them, and a cloth of leaf that comes down over a roll and runs out over the ground like a path; its broad borders are the owner's. Who weaves it is a fat caterpillar on the upper bough, humping there and back under elder blossom. `work`: the shuttle flies, the threads change, and something behind the cloth presses a knee and a fist against it. Death: the saplings spring apart, the cloth sinks, and out of the caterpillar comes a moth and flies away. Each sapling is a `grown` of its own: melted into one they would stretch like rubber as they part. Weak: there is no opening for who comes out; he simply stands before it.
+
+### Dew Still
+
+![Near by, in the game, and how the dew is handed down](images/units/dew_still.jpg)
+
+A winding stalk with three bells of lily of the valley, and four cupped leaves that hand the dew on, one to the next, down into a bowl of light: each bends under the drop and lets it slide. Dew is the point here, so its light is pale mint instead of amber. At the bowl drinks a fat ladybird, its wing cases in the owner's colour, as are the two ribbons at the top; it starts back when a drop falls and shakes its wings. Death: all drops come down at once, the stalk sinks winding, and the ladybird opens its wings and is gone. Weak: nothing in the model shows how full it is, or that it is giving.
+
+### Pitcher
+
+![Near by, in the game, and as it spits](images/units/pitcher_pit.jpg)
+
+A pitcher plant with a fat lip of the owner's colour and sap inside. In its mouth sits a tree frog and holds on to the lip: its eyes are why nobody hides here. `idle`: it breathes, he looks left and right, and once the lid claps at a fly. `attack`: it is already full as the clip begins (the shot leaves at once), spits with its whole body, and the frog ducks. It turns to whom it shoots (`TURNS` in `view/units3d.gd`). Death: it sags like a sack, and the frog leaps out. Weak: from behind one sees only the lid and the belly.

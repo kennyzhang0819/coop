@@ -27,45 +27,4 @@ def hull_limb(a, b, ra, rb, r="mech", n=6):
     return tube([a, a + (b - a) * 0.12, a + (b - a) * 0.55, b], [ra * 0.75, ra * 1.1, (ra + rb) * 0.55, rb], n, r, smooth=30)
 
 
-def pod():
-    m = Model("pod", "humans")
-    for i in range(4):
-        a = math.radians(45 + 90 * i)
-        m.bone(f"petal{i}", (0.3 * math.cos(a), 0.3 * math.sin(a), 0.14))
-    m.bone("cap", (0, 0, 1.25))
-    m.add(lathe([(0, 0.44), (0.06, 0.46), (0.16, 0.36), (0.18, 0)], 8, "mech_dark", axis="z", turn=0.5).bevel(0.02, 40), lathe([(0.16, 0.2), (0.24, 0.17), (0.3, 0)], 8, axis="z").glow(WHITE, CYAN, (0, 0, 0.3), 0.25), bone="root")
-    for i in range(4):
-        def q(a, r, z):
-            a = math.radians(45 + 90 * i + a)
-            return (r * math.cos(a), r * math.sin(a), z)
-        shell = hull([q(a, r, z) for z, r in ((0.12, 0.42), (0.7, 0.42), (1.02, 0.33), (1.24, 0.2)) for a in (-43, 0, 43)] + [q(a, r - 0.09, z) for z, r in ((0.12, 0.42), (0.7, 0.42), (1.02, 0.33), (1.24, 0.2)) for a in (-43, 43)], "mech_pale", 0.02)
-        band = hull([q(a, r, z) for z in (0.64, 0.73) for a in (-43, 0, 43) for r in (0.45, 0.36)], "gold", 0.01)
-        sign = hull([q(a, r, z) for z, w in ((0.24, 14), (0.42, 22), (0.6, 14)) for a in (-w, w) for r in (0.445, 0.36)] + [q(0, 0.45, z) for z in (0.24, 0.42, 0.6)], bevel=0.01).team()
-        slit = hull([q(a, r, z) for z in (0.82, 1.0) for a in (-5, 5) for r in (0.42 if z < 0.9 else 0.365, 0.28)], bevel=0).glow(CYAN)
-        fin = hull([q(0, 0.4, 0.4), q(0, 0.42, 0.1), q(-6, 0.62, 0.0), q(6, 0.62, 0.0), q(-6, 0.4, 0.05), q(6, 0.4, 0.05), q(0, 0.6, 0.14)], "mech_dark", 0.014).set(lift=0.08)
-        m.add(shell, band, sign, slit, fin, bone=f"petal{i}")
-    m.add(lathe([(1.2, 0.21), (1.26, 0.2), (1.44, 0.1), (1.54, 0)], 8, "gold", axis="z", turn=0.5).bevel(0.015, 40), bone="cap")
-
-    def opened(k):
-        d = {"cap": dict(p=(-0.75 * k, 0.45 * k, -1.18 * k * k + 0.7 * math.sin(math.pi * k)), r=(0, -130 * k, 0))}
-        for i in range(4):
-            a = math.radians(45 + 90 * i)
-            z = 82 * k
-            d[f"petal{i}"] = dict(r=(0, 0, 0), p=(0, 0, 0), turn=(math.cos(a), math.sin(a), z))
-        return d
-
-    def pose(k, fall=0.0):
-        d = opened(k)
-        for i in range(4):
-            c, q, z = d[f"petal{i}"].pop("turn")
-            e = Matrix.Rotation(math.radians(z), 3, Vector((-q, c, 0))).to_euler()   # over its own outer edge
-            d[f"petal{i}"]["r"] = tuple(math.degrees(x) for x in e)
-            d[f"petal{i}"]["p"] = (0, 0, -0.06 * k)
-        return d
-    m.clip("idle", 2.0, lambda t: {"cap": dict(p=(0, 0, 0.02 + 0.02 * wave(t)))}, True)
-    m.clip("open", 0.7, lambda t: pose(curve(t, (0, 0), (0.6, 1), (0.75, 0.94), (1, 1))))
-    m.clip("death", 0.7, lambda t: {k: ({**v, "p": tuple(x - (0.5 * t if j == 2 else 0) for j, x in enumerate(v["p"]))}) for k, v in pose(1).items()})
-    m.build()
-
-
 ramp("red", "#5a1220 #942230 #cc3a38 #ee6a52 #ffb89a")

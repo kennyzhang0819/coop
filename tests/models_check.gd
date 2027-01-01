@@ -4,9 +4,9 @@ extends SceneTree
 
 const Units := preload("res://view/units3d.gd")
 const DIR := "res://art3d/units/"
-const MORE := {"pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
+const MORE := {"orc_warlord": ["cast"], "last_bell": ["ring"],
 	"hive_egg": ["hatch"]}
-const ODD := {"pod": {"r": 0.5, "rooted": true}, "maggot": {"r": 0.26}} # models of what is no unit
+const ODD := {} # models of what is no unit
 const LOOPS := ["idle", "walk", "s_idle", "s_walk", "work"]
 var bad := 0
 

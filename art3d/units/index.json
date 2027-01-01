@@ -41,84 +41,6 @@
    }
   }
  },
- "dew_still": {
-  "faction": "plants",
-  "height": 1.76,
-  "wide": 2.0,
-  "tris": 1758,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "hive_egg": {
-  "faction": "beasts",
-  "height": 0.86,
-  "wide": 1.01,
-  "tris": 1988,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "hatch": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "death": {
-    "seconds": 0.6,
-    "loop": false
-   }
-  }
- },
- "loom": {
-  "faction": "plants",
-  "height": 2.75,
-  "wide": 3.0,
-  "tris": 2252,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "maggot": {
-  "faction": "beasts",
-  "height": 0.31,
-  "wide": 1.01,
-  "tris": 1546,
-  "stride": 0.16,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.5,
-    "loop": false,
-    "hit": 0.15
-   },
-   "death": {
-    "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
  "mirror_court": {
   "faction": "plants",
   "height": 2.62,
@@ -135,47 +57,6 @@
    }
   }
  },
- "pitcher_pit": {
-  "faction": "plants",
-  "height": 2.18,
-  "wide": 2.0,
-  "tris": 1606,
-  "clips": {
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.0
-   },
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "pod": {
-  "faction": "humans",
-  "height": 1.54,
-  "wide": 0.93,
-  "tris": 1322,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "open": {
-    "seconds": 0.7,
-    "loop": false
-   },
-   "death": {
-    "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
  "ring_dock": {
   "faction": "plants",
   "height": 2.56,
@@ -188,22 +69,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "warren": {
-  "faction": "beasts",
-  "height": 3.25,
-  "wide": 2.8,
-  "tris": 4400,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }
