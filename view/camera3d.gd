@@ -113,11 +113,11 @@ func pick(screen: Vector2) -> Vector2:
 	var last := t
 	while t < 400.0:
 		var p := o + d * t
-		if p.y <= ground.height_at(Vector2(p.x, p.z)) or p.y <= ground.deep:
+		if p.y <= ground.face_at(Vector2(p.x, p.z)):
 			for i in 12:
 				var mid := (last + t) / 2.0
 				var q := o + d * mid
-				if q.y <= ground.height_at(Vector2(q.x, q.z)):
+				if q.y <= ground.face_at(Vector2(q.x, q.z)):
 					t = mid
 				else:
 					last = mid
