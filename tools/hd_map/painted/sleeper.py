@@ -1,11 +1,11 @@
 """The last of the old road's builders, asleep by the moor's crossroads with his lamp still lit, and what travellers left at his feet:
-python3.13 tools/hd_map/painted/sleeper.py [sleeper|lit|wares]. He looks to -y, his feet reach to y = -2.9, he is 4.7 m high."""
+python3.13 tools/hd_map/painted/sleeper.py [sleeper|lit]. He looks to -y, his feet reach to y = -2.9, he is 4.7 m high."""
 import math
 import random
 import sys
 
 import brush
-from brush import HEWN, WOOD, plain, sculpt, worn
+from brush import HEWN, plain, sculpt, worn
 from sculpt import Vector, bmesh, hewn, hull, limb
 
 LAMP = Vector((0, -1.30, 1.18))
@@ -63,7 +63,7 @@ def flame():
 
 
 def wares():
-    """Two barrels, a chest, a sack and a wheel."""
+    """Two barrels, a chest and a sack; baked with the cart (flora.py wood)."""
     r = random.Random(3)
     bm = bmesh.new()
     for x, y, h in ((-0.55, 0.15, 0.95), (0.15, 0.40, 0.85)):
@@ -87,12 +87,7 @@ def lit():
     sculpt.bake("lit", [("flame", flame(), 160, plain, 0.022)], ("#ffe9a8", "#ffc25e", "#ff9a3c", "#fff3cc", None, None), 256, 8, 0.05)
 
 
-def wares_():
-    brush.HIGH, sculpt.SOFT = [], 2
-    sculpt.bake("wares", [("heap", wares(), 1300, plain, 0.022)], WOOD, 1024, 8, 0.06)
-
-
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("sleeper", "lit", "wares"):
+    for s in sys.argv[1:] or ("sleeper", "lit"):
         sculpt.begin()
-        {"sleeper": sleeper, "lit": lit, "wares": wares_}[s]()
+        {"sleeper": sleeper, "lit": lit}[s]()

@@ -236,7 +236,8 @@ def ruin():
 
 def wood():
     sculpt.SOFT = 1
-    sculpt.bake("wood", [("cart", cart(1), 1300, plain, 0.022)], WOOD, 1024, 8, 0.06)
+    import sleeper
+    sculpt.bake("wood", [("cart", cart(1), 1300, plain, 0.022), ("heap", sleeper.wares(), 1300, plain, 0.022)], WOOD, 1024, 8, 0.06)
 
 
 if __name__ == "__main__":
