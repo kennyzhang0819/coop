@@ -74,6 +74,8 @@ func _ready() -> void:
 			stress = Stress.new(self, int(a.substr(7)))
 			add_child(stress)
 			play.show_all(false)
+	if get_tree().current_scene == self and OS.get_cmdline_user_args().is_empty(): # a tool, a check or a start with words goes straight in
+		play.hud.menu.greet()
 
 
 ## Whether something is pressed besides Alt: then it is a ping or a power.

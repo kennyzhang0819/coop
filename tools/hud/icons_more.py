@@ -405,6 +405,40 @@ def charge(c): # a ram's head, lowered
         c.lay(c.disc(50 + s * 9, 54, 3.6), rgb('#ffe27a'))
 
 
-MORE = [rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+def ping_look(c): # an open eye
+    c.form(c.blob([(3, 50), (22, 26), (50, 16), (78, 26), (97, 50), (78, 74), (50, 84), (22, 74)]), '#f6ead0', 12, 1, ink=2)
+    c.form(c.disc(50, 50, 25), '#3f8fd8', 10, 1)
+    c.lay(c.disc(50, 50, 12), rgb('#1d1228'))
+    c.lay(c.disc(41, 40, 6), rgb('#ffffff'))
+
+
+def ping_danger(c): # what a child would shout
+    c.form(c.poly([(50, 4), (97, 90), (3, 90)], 5), '#e0402c', 9, 1.1, ink=2)
+    c.form(c.poly([(42, 32), (58, 32), (55, 64), (45, 64)], 2), '#fff0c8', 3, .6, ink=.8)
+    c.form(c.disc(50, 76, 6.5), '#fff0c8', 3, .6, ink=.8)
+
+
+def ping_coming(c): # this way
+    c.form(c.poly([(52, 8), (96, 50), (52, 92), (52, 67), (5, 67), (5, 33), (52, 33)], 2), LEAF, 9, 1.1, ink=2)
+
+
+def camp_bull(c): # seen at the size of a pea on the minimap: a head, and what one fears of it
+    for s in (-1, 1):
+        c.form(c.line([(50 + s * 16, 42), (50 + s * 40, 38), (50 + s * 42, 8)], 17, True, 3), '#fff0c8', 6, 1, ink=3)
+    c.form(c.blob([(50, 26), (78, 38), (72, 66), (62, 94), (38, 94), (28, 66), (22, 38)]), '#ffcf5a', 10, .9, ink=3)
+
+
+def camp_hexer(c): # a flame with an eye
+    c.form(c.blob([(50, 2), (62, 24), (84, 44), (88, 72), (68, 95), (32, 95), (12, 72), (16, 44), (38, 30)]), '#d99aff', 12, .9, ink=3)
+    c.lay(c.disc(50, 64, 17, 13), rgb('#2a1240'))
+    c.lay(c.disc(50, 64, 6), rgb('#fff0c8'))
+
+
+def camp_brothers(c): # two stones, side by side
+    for s in (-1, 1):
+        c.form(c.blob([(50 + s * 26, 14 + s * 4), (50 + s * 46, 30), (50 + s * 46, 92), (50 + s * 5, 92), (50 + s * 6, 30)]), '#a8e8d8', 9, .9, ink=3, seed=s + 2)
+
+
+MORE = [ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]

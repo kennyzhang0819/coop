@@ -15,6 +15,7 @@
 | `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_error(owner, k, p)` says beforehand; `place_error` is only about the ground |
 | `rally` | `b` ids, `p`, `u` id of a unit of ours or 0 | new units attack their way to `p`, or join `u` |
 | `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand |
+| `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
 | `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
 | `auto` | `units` ids, `a`, `on` | what a unit does by itself: `heal`, `lock_on`. `world.auto_of(u)` gives `{name: on}` of all it has |
 
@@ -66,6 +67,7 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | `stirs`, `lost_node` | `k` | the guards of a vent we hold are back in 15 s; the pump on it is lost |
 | `broke` | `u` | a hard blow broke off what a guard was calling |
 | `power` | `k`, `owner` | |
+| `ping` | `k`, `owner` | one player shows the other a place |
 | `error` | `text`, `owner` | an order failed when it was its turn |
 | `over` | | the game is lost or won |
 

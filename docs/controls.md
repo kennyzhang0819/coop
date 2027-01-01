@@ -13,7 +13,9 @@
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
 | Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, or a unit that new ones join |
-| Alt+click | a ping |
+| Alt+click | a ping: look here. Held, a wheel opens: pulled left danger, right on my way; the right button puts it away. On the minimap too |
+| The ally in his colour, top right | his ore, oil and army; a click goes to his army |
+| A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
 | Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
 | Queue, passengers | click takes it out |
@@ -63,7 +65,7 @@ Cmd does what Ctrl does.
 - The layout is in units of a 1280x720 window (`hud.px(n)`); wider screens leave more land free.
 - The HUD is drawn 20 times a second, one part a frame, and at once after a key or a button.
 - Objectives: `board.play.hud.goals.put([{"text": "Stop the trains", "progress": "2/5"}], [{"text": "Next train", "seconds": 84}])`; its header says the rest.
-- News: `board.play.hud.tell(text, picture, colour, place)`, errors `hud.error(text)`, pings `play.ping(place)`.
+- News: `board.play.hud.tell(text, picture, colour, place)`, errors `hud.error(text)`, pings of the game `play.ping(place)`, of a player `play.words.say(place, "danger")`.
 
 In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "let_out", "b": carrier, "u": passenger}`.
 
