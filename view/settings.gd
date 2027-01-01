@@ -28,6 +28,7 @@ static var by_place := false # keys of the card go by place, not by letter
 static var start := START.duplicate() # what was played last
 static var won := {} # mission -> the hardest it was won at
 static var edges := true # the screen's edge moves it
+static var all_nodes := false # every commander has all his nodes, to try them: view/profile.gd
 
 static var file := FILE
 static var _keeps := DisplayServer.get_name() != "headless"
@@ -36,7 +37,7 @@ static var _keeps := DisplayServer.get_name() != "headless"
 static func load_all() -> void:
 	var c := ConfigFile.new()
 	if _keeps and c.load(file) == OK:
-		for k: String in ["quick", "wasd", "by_place"]:
+		for k: String in ["quick", "wasd", "by_place", "all_nodes"]:
 			_take(k, bool(c.get_value("play", k, false)))
 		var was: Variant = c.get_value("play", "start", {})
 		start = START.duplicate()
@@ -53,6 +54,8 @@ static func load_all() -> void:
 			_take(k, v if v in CHOICES[k] else USUAL[k])
 	if "motion=0" in OS.get_cmdline_user_args():
 		motion = false
+	if "all_nodes=1" in OS.get_cmdline_user_args():
+		all_nodes = true
 	Brush.dye_with(Dyes.owner(0))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("colour=") and a.substr(7) in CHOICES.colour: # for that start only
@@ -90,7 +93,7 @@ static func _keep(k: String, v: Variant) -> void:
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place, "all_nodes": all_nodes}[k]
 
 
 ## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
@@ -111,6 +114,7 @@ static func _take(k: String, v: Variant) -> void:
 	match k:
 		"hud": hud = v
 		"motion": motion = v
+		"all_nodes": all_nodes = v
 		"letters": letters = v
 		"camera": camera = v
 		"edges": edges = v

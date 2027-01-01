@@ -43,7 +43,7 @@ The ten largest, twice as large:
 | `jump` | a ball of light grows round the ship, a cog turns where it will be; waves and steam at both ends |
 | `scan` | a ray from the sky, a wave, rings as on water |
 | `p_gunships`, `p_daybreak` | they come in on tails of blue light and steam |
-| `p_repair` | a cog as wide as it reaches, one in gold under each who is mended |
+| `p_standard` | a stroke of light, dust, a wave of gold; then a pole with a cloth in the owner's colour that rolls in the wind, a woven ring, gold crosses |
 | `p_barrage` | shells with a tail, a burst each |
 
 ## Beasts: bone, claws, bile, dust

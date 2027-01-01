@@ -61,7 +61,7 @@ func _init() -> void:
 	play.heard()
 	await _frames()
 	ok(hud.menu.visible and hud.menu.over == "won" and play.mission.named() == "Night Freight, Hard", "the last page")
-	ok(play.mission.score().size() == 6 and not _spot("restart").is_empty() and not _spot("leave").is_empty(), "with its numbers, Again and Back")
+	ok(play.mission.score().size() == 7 and not _spot("restart").is_empty() and not _spot("leave").is_empty(), "with its numbers, what he learned, Again and Back")
 	_spot("restart").act.call()
 	await _frames()
 	ok(board.world != w and board.world.mission != null and board.world.difficulty == "hard" and not hud.menu.visible, "Again: the same once more")

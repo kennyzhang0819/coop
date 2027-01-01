@@ -332,6 +332,8 @@ func damage_of(u: Unit, w: Dictionary, t: Unit) -> float:
 		d += 12 if u.kind == "flamer" else 5
 	if u.buff("aligned") and t.attr("armored"):
 		d += 6
+	if u.level > 0:
+		d *= 1.0 + 0.1 * u.level
 	if u.d.has("hero"):
 		d *= 1.0 + 0.08 * (players[u.owner].hero_level - 1)
 	return d
@@ -436,7 +438,10 @@ func strike(u: Unit, w: Dictionary, t: Unit, share := 1.0) -> void:
 	var d := damage_of(u, w, t) * share
 	if t.buff("ward") and w.r > 2.0:
 		d -= 2.0
-	hurt(t, _through(t, d, int(w.n)), u)
+	var took := _through(t, d, int(w.n))
+	hurt(t, took, u)
+	if (u.kind == "rhino" or u.d.has("hero")) and players[u.owner].up("s_blood"):
+		u.hp = minf(u.hp_max, u.hp + took * 0.5)
 
 
 ## What `n` hits of `d` come to: shields are worn down first and have an armor of their own, the body's counts after that.
@@ -476,6 +481,10 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 	if t.d.has("barrier") and t.barrier_t <= tick and amount > 0.0:
 		t.barrier_t = tick + Defs.ticks(t.d.barrier[2])
 		cover(t, "barrier", t.d.barrier[1], t.d.barrier[0])
+		if players[t.owner].up("g_shelter"):
+			for o in near(t.pos, 4.0, t.team):
+				if o != t and not o.structure and o.hp > 0.0:
+					cover(o, "bloom", 5.0, 50.0)
 	if t.team == 1 and mutator == "tough" and t.barrier_t == 0 and not t.structure:
 		t.barrier_t = 1
 		t.extra += t.hp_max * 0.5
@@ -502,10 +511,15 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		_step_away(t, u)
 	if t.hp <= 0.0:
 		if t.team == 0 and not t.structure and not t.worker and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
-			t.guard_t = tick + 60 * TICK
+			var oath: bool = players[t.owner].up("g_oath") > 0
+			t.guard_t = tick + (30 if oath else 60) * TICK
 			t.hp = 1.0
 			cover(t, "saved", 5.0, 100.0)
 			emit("saved", t.pos, {"u": t.id})
+			if oath:
+				emit("boom", t.pos, {"r": 3.0, "tone": "gold"})
+				for o in near(t.pos, 3.0, 1 - t.team):
+					hurt(o, 60.0, t)
 			return
 		kill(t, u)
 
@@ -597,11 +611,22 @@ func kill(t: Unit, u: Unit) -> void:
 		emit("boom", t.pos, {"r": 1.5, "tone": "leaf"})
 		for o in near(t.pos, 1.5, 0):
 			hurt(o, 12.0 + t.hp_max * 0.05, null)
-	if t.owner < 2 and players[t.owner].hero == t.id:
-		players[t.owner].hero = 0
-		players[t.owner].hero_back = tick + 45 * TICK
+	if t.owner < 2 and t.d.has("hero"):
+		var his: RefCounted = players[t.owner]
+		if his.hero == t.id:
+			his.hero = 0
+			his.hero_back = tick + 45 * TICK
+		elif his.mate == t.id:
+			his.mate = 0
+			his.mate_back = tick + 45 * TICK
+	_fell(t, u, tag)
 	if mission != null:
 		mission.fell(self, t, tag)
+
+
+## What commanders make of it: leaders.gd.
+func _fell(_t: Unit, _u: Unit, _tag: String) -> void:
+	pass
 
 
 ## Leaves without dying: nobody lost it, nobody killed it.
@@ -628,11 +653,12 @@ func _left(t: Unit) -> void:
 
 
 func _hero_grew(p: RefCounted) -> void:
-	var h := unit(p.hero)
-	if h != null:
-		h.hp_max = float(h.d.hp) * (1.0 + 0.1 * (p.hero_level - 1))
-		h.hp = minf(h.hp_max, h.hp + h.hp_max * 0.3)
-		emit("grew", h.pos, {"u": h.id})
+	for id: int in [p.hero, p.mate]:
+		var h := unit(id)
+		if h != null:
+			h.hp_max = float(h.d.hp) * (1.0 + 0.1 * (p.hero_level - 1))
+			h.hp = minf(h.hp_max, h.hp + h.hp_max * 0.3)
+			emit("grew", h.pos, {"u": h.id})
 
 
 func _fly_shots() -> void:
@@ -682,7 +708,7 @@ func add_buff(u: Unit, name: String, seconds: float, v: Variant = 1.0, by := 0) 
 	u.buffs[name] = {"until": until, "v": v, "by": by}
 
 
-const COVERS := ["barrier", "dewfall", "saved"]
+const COVERS := ["barrier", "dewfall", "saved", "bloom"]
 
 
 ## A shield on top for a while. Each kind counts once; what one leaves goes with it and spares the others.
@@ -751,8 +777,8 @@ func _clings(u: Unit) -> void:
 	u.rooted = false
 	u.disarmed = false
 	u.lifted = false
-	u.m_speed = 1.0
-	u.m_attack = 1.0
+	u.m_speed = u.spur_walk
+	u.m_attack = u.spur
 	u.m_armor = 0.0
 	u.cloaked = u.d.get("cloaked", false) and not (u.kind == "snapmine_set" and u.cds[0] > 0.0 and not players[u.owner].up("quick_mines")) or (u.team == 1 and mutator == "cloaked" and not u.structure)
 	if u.kind == "wolf" and players[u.owner].up("wolf_rage"):

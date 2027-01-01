@@ -259,6 +259,7 @@ func _grow(from: Unit, kind: String, at: Vector2) -> Unit:
 	add_buff(u, "warping", 3.6, from.id)
 	p.supply += float(d.supply)
 	emit("grow", at, {"u": u.id})
+	_came(u, false)
 	return u
 
 
@@ -303,7 +304,7 @@ func _work(b: Unit, dt := DT) -> void:
 	if b.stunned or b.team == 1:
 		return
 	if b.hp < b.hp_max and not b.buffs.has("melt") and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
-		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * (2.0 if players[b.owner].commander == "marshal" else 1.0) * dt)
+		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * dt)
 	if b.warp_t > 0.0:
 		b.warp_t -= dt
 	if b.d.has("larva"):
@@ -345,7 +346,7 @@ func _done(b: Unit, q: Dictionary) -> void:
 					if u.kind in ["archer", "puffer"]: u.hp_max = top
 		emit("known", b.pos, {"k": q.k, "owner": b.owner})
 		return
-	for i in 2 if Defs.UNITS[q.k].has("pair") else 1:
+	for i in int(d_of(b.owner, q.k).get("litter", 2)) if Defs.UNITS[q.k].has("pair") else 1:
 		var u := deliver(b, q.k)
 		emit("trained", u.pos, {"u": u.id, "owner": b.owner, "kind": q.k})
 	recount()
@@ -353,7 +354,8 @@ func _done(b: Unit, q: Dictionary) -> void:
 
 ## A new unit leaves its house, or drops in where the Marshal wants it.
 func deliver(b: Unit, kind: String) -> Unit:
-	var to := b.rally
+	var post := _post(b, kind)
+	var to := b.rally if post == Vector2.INF else post
 	var air: bool = Defs.UNITS[kind].air
 	var pod: bool = players[b.owner].commander == "marshal" and to != Vector2.INF and not Defs.UNITS[kind].has("worker")
 	var dir := (to - b.pos).normalized() if to != Vector2.INF else Vector2.DOWN
@@ -363,8 +365,19 @@ func deliver(b: Unit, kind: String) -> Unit:
 	if pod:
 		add_buff(u, "stun", 0.7)
 		emit("pod", u.pos, {"u": u.id})
-	_send_to_rally(b, u)
+	_came(u, pod)
+	if post == Vector2.INF:
+		_send_to_rally(b, u)
 	return u
+
+
+## Where a commander has new ones come instead of the rally point, and what he makes of them: leaders.gd.
+func _post(_b: Unit, _kind: String) -> Vector2:
+	return Vector2.INF
+
+
+func _came(_u: Unit, _by_pod: bool) -> void:
+	pass
 
 
 ## Fights its way to the rally point, or to the unit that stands for it, wherever that is by then.

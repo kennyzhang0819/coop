@@ -1,8 +1,8 @@
 extends "res://tests/kits/bench.gd"
 
 
-func field(_first := "", _second := "", difficulty := "hard") -> void:
-	super("shepherd", "gardener", difficulty)
+func field(_first := "", _second := "", difficulty := "hard", nodes: Variant = []) -> void:
+	super("shepherd", "gardener", difficulty, nodes)
 
 
 func den(x := -8.0, y := 0.0, owner := 0) -> Unit:

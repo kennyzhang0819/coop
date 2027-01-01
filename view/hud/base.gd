@@ -351,8 +351,8 @@ func powers() -> Array:
 	var out: Array = []
 	for i in p.c.powers.size():
 		var k: String = p.c.powers[i]
-		var d: Dictionary = w.Defs.POWERS[k]
-		var left: float = maxf(0.0, (p.power_at.get(k, 0) - w.tick) * w.DT)
+		var d: Dictionary = w.power_data(0, k)
+		var left: float = w.power_left(0, k)
 		out.append({"id": k, "k": k, "pic": Brush.icon(d.icon), "left": left, "part": left / float(d.cd if left <= d.cd and w.tick * w.DT > d.first else maxf(d.first, left)),
 			"aimed": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.call_power(k), "tip": func() -> Dictionary:
 			return {"name": d.name, "key": Keys.says(Keys.of("power%d" % (i + 1))), "costs": [["time", str(int(d.cd))]], "text": d.text, "bad": "Ready in " + Brush.clock(ceilf(left)) if left > 0.0 else ""}})
@@ -434,6 +434,8 @@ func side_of(o: RefCounted) -> String:
 		s.append("%d s left" % ceili((o.dies - play.world.tick) * play.world.DT))
 	if o.d.has("hero"):
 		s.append("Level %d" % play.world.players[0].hero_level)
+	if o.level > 0:
+		s.append("%d stripe%s" % [o.level, "s" if o.level > 1 else ""])
 	if o.owner == 1:
 		s.append("Ally")
 	elif o.kills > 0:
