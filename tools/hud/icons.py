@@ -347,12 +347,16 @@ ALL = [move, stop, hold, shield, attack, patrol, rally, cancel, building, rampar
 
 def one(job):
     f, out = job
-    c = Canvas(SIZE, seed=sum(map(ord, f.__name__)))
+    small = {'watch': 0.9, 'yamato': 0.9, 'fuel': 0.95, 'barbs': 0.95}.get(f.__name__, 1.0) # those that reach over the right or lower edge
+    c = Canvas(SIZE, unit=SIZE / 100 * small, seed=sum(map(ord, f.__name__)))
     f(c)
     save(c.done(), '%s/%s.webp' % (out, f.__name__))
 
 
 if __name__ == '__main__':
+    sys.modules['icons'] = sys.modules['__main__']
+    from icons_more import MORE
+    ALL += MORE
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '../../art/hud/icons')
     os.makedirs(out, exist_ok=True)
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else None

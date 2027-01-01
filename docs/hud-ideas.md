@@ -1,6 +1,6 @@
 # Three ideas for the HUD
 
-Today's HUD is pixel art in dark brick and covers a quarter of the screen, also when nothing is selected. Here are three that are painted like the land and the units (docs/painted.md). All three can be played, with today's mouse and keys: `godot --path . -- map=moor hd=1 paint=1 hud=a` (or `hud=b`, `hud=c`; without it, today's).
+Today's HUD is pixel art in dark brick and covers a quarter of the screen, also when nothing is selected. Here are three that are painted like the land and the units (docs/painted.md). The owner chose **A, One Stroke** (docs/hud.md). B and C are only pictures here; their code and art are in commit d860f70, where `hud=b` and `hud=c` still play.
 
 ![The same moment](images/hud/ideas-side-by-side.jpg)
 
@@ -11,7 +11,7 @@ Today's HUD is pixel art in dark brick and covers a quarter of the screen, also 
 | an army of 24, six kinds | 26.4% | 12.1% | 12.6% | 13.0% |
 | a building with a queue | 26.4% | 10.7% | 10.4% | 10.0% |
 
-Measured as the share of pixels the HUD changes, groups and one alarm included; `tools/hud_ideas_shot.gd` prints it.
+Measured as the share of pixels the HUD changes, groups and one alarm included.
 
 ## A, One Stroke
 
@@ -44,13 +44,3 @@ Measured as the share of pixels the HUD changes, groups and one alarm included; 
 ## Recommendation
 
 **C, with one thing of A.** It has the strongest idea of its own, shows an army best at a glance, and keeps the commands in the corner where the hand expects them. What should come from A: letters under the pictures or smaller, and quieter paper for the commands, so that they do not outshine the fight. If calm matters most, take A: it is the one that leaves the picture alone. B is the prettiest still life and the least clear in a fight.
-
-## How it is made
-
-- `view/hud_ideas/pick.gd` chooses; `base.gd` extends today's `view/hud.gd` and lists what there is to show; `a.gd`, `b.gd` and `c.gd` only say where it lies and how it looks. Commands, tooltips and what can be pressed are today's, so a change to `view/card3d.gd` reaches all four.
-- `art/hud/faces/`: portraits of all 115 kinds, drawn from their own models by `tools/hud_ideas_faces.gd`. Only what is painted in the game is in the painted look there; the others follow when their model does.
-- `art/hud/icons/`: 37 painted by `tools/hud/icons.py`. `old_*` are the pixel icons nobody has painted yet, redrawn with smooth edges by `tools/hud/repaint.py`.
-- `art/hud/frames/`: ink, stone, wood and paper by `tools/hud/frames.py`. All three use the painter in `tools/hud/paint.py`. Together 2.5 MB.
-- Checks: `tests/hud_ideas_check.gd` (opens, selects, orders, nothing on top of anything else, at three sizes) and the whole of `tests/controls_check.gd -- hud=a`. Pictures: `tools/hud_ideas_shot.gd`, then `tools/hud/sheet.py`.
-- Drawing one costs what today's does: 0.2 to 0.6 ms a part on a cloud machine.
-- Not done: hints for a finger or a controller, colours for the colour-blind, motion (the stroke and the cards appear at once), the mouse pointer, which is still pixel art.
