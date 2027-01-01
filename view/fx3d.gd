@@ -290,7 +290,8 @@ func tip_of(u: RefCounted) -> Vector3:
 	if t != Vector3.INF:
 		return t
 	var b := body_of(u, 0.55)
-	return b + Vector3(cos(u.face), 0, sin(u.face)) * (u.r * 0.8)
+	var way: float = world.aim_of(u) if world != null else u.face
+	return b + Vector3(cos(way), 0, sin(way)) * (u.r * 0.8)
 
 
 func sees(p: Vector2) -> bool:

@@ -10,6 +10,7 @@ uniform float relief = 0.7;
 uniform float sway = 0.0;
 // turf takes the ground's own colour on top, so that only what hangs is seen
 uniform float turf = 0.0;
+uniform float glow = 0.0; // ore shines a little by itself, more where it is pale, and a glint wanders over it
 varying vec3 at;
 varying vec3 own; // where on the ground behind it, and how far it hangs
 
@@ -29,6 +30,10 @@ void fragment() {
 		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.40 * smoothstep(0.02, -0.12, own.z));
 	}
 	lay(c, at.xz, 1.0, ALBEDO, EMISSION);
+	if (glow > 0.0) {
+		float glint = pow(max(0.0, sin(at.x * 1.7 + at.z * 1.1 + at.y * 1.4 - TIME * 0.8)), 18.0);
+		EMISSION += fogged(c * (0.35 * glow + glow * smoothstep(0.35, 0.8, c.g) * (0.35 + glint)), at.xz);
+	}
 	ROUGHNESS = 1.0;
 }
 

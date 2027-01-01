@@ -123,6 +123,7 @@ func states() -> void:
 		var clips: Dictionary = Units.facts_of(d.art).clips
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.pos = MID
+		u.born = -99 # or it would climb out of the ground first
 		var want := func(clip: String, when: String) -> void:
 			tried[when] = tried.get(when, 0) + 1
 			var is_: String = plays(u)
@@ -150,10 +151,9 @@ func states() -> void:
 			want.call("born", "is born")
 			calm(u)
 		if d.has("worker"):
-			for o: String in ["gather", "construct", "repair"]:
-				u.orders = [{"t": o, "s": 1, "u": 0}]
-				u.fire_tick = w.tick
-				want.call("work", "works")
+			u.orders = [{"t": "mine", "s": 1, "u": 0, "h": 0}]
+			u.fire_tick = w.tick
+			want.call("work", "works")
 			calm(u)
 		if clips.has("heal"):
 			u.cast_tick = w.tick

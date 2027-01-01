@@ -223,10 +223,43 @@ def clips(m):
                 burn.hand, burn.R = p.world("hand.R")[1].copy(), p.r["hand.R"].copy()
         let_go(p, s, 0.034, (0.1, -0.5, 0.2), (0, 10, -30), 0.09)
 
+    def rise(p, t):
+        """A headstone comes up out of the ground and stands there as on any grave; then it falls over, and he who holds it from
+        below hauls himself out by it."""
+        s = t * 2.3
+        dz = ease(s, (0, -2.75), (0.60, -2.35), (1.02, -1.62), (1.18, -1.58), (1.62, -0.34), (1.84, 0.05), (1.98, 0))
+        climb = ease(s, (0.5, 0), (0.85, 1), (1.45, 1), (1.95, 0))
+        slam = settle(s, 0.96, 1, 5, 8)
+        jar = settle(s, 1.90, 1, 4.5, 7)
+        heave = math.sin((s - 1.0) * 8) * climb
+        p.move("hips", -0.28 * climb, 0.05 * heave, -0.07 + dz - 0.03 * jar)
+        p.turn("hips", x=4 * heave, y=3 + 24 * climb, z=-6)
+        p.turn("chest", x=-7 * heave, y=5 + 9 * climb + 3 * jar, z=2 + 10 * heave)
+        p.turn("head", y=-2 - 34 * climb + 5 * jar, z=-8 * heave)
+        p.turn("jaw", y=5 + 26 * climb + 4 * jar)
+        zl = ease(s, (0, dz), (1.20, dz), (1.52, 0.24), (1.66, 0, "in"))
+        zr = ease(s, (0, dz), (1.50, dz), (1.78, 0.16), (1.92, 0, "in"))
+        rig.feet(p, {"L": (0.12, 0.42, zl, 20 * (zl > 0), 12), "R": (-0.16, -0.40, zr, 20 * (zr > 0), -20)}, (1, 0.3, 0.1))
+        up = ease(s, (0, 0), (0.34, 1, "out"))
+        fall = min(max((s - 0.66) / 0.30, 0), 1) ** 2
+        end = ease(s, (1.62, 0), (1.95, 1))
+        a = math.radians(90 - 97 * fall + 5 * max(slam, 0))
+        d = Vector((math.cos(a) * 0.92, math.cos(a) * -0.39, math.sin(a)))
+        at = Vector((0.55, -0.72, -1.75)).lerp(Vector((0.55, -0.72, -0.22)), up).lerp(Vector((0.50, -0.74, 0.24)), fall)
+        stone(p, at.lerp(Vector((0.42, -0.97, 0.46)), end), d.lerp(Vector((0.92, -0.12, -0.36)), end).normalized(), pole=(-0.7, -0.8, 0.4 * (1 - end)))
+        k, off = ease(s, (0.86, 0), (1.10, 1)), ease(s, (1.55, 0), (1.92, 1))
+        under = p.point("chest", rest["hand.L"] + Vector((0.3, 0.1, 0.5)))
+        edge = Vector((0.62, 0.66, 0.16 + 0.34 * math.sin(math.pi * min(max((s - 0.86) / 0.3, 0), 1))))
+        rig.arm(p, "L", under.lerp(edge, k).lerp(p.point("chest", rest["hand.L"] + Vector((0, 0.02, -0.04))), off), (-0.6, 0.9, 0.5 * (1 - off) + 0.1))
+        p.turn("hand.L", y=-18 * k * (1 - off))
+        swell(p, 2 * jar)
+
     m.info["stride"] = stride
+    m.info["look"] = {"head": 0.8}
     m.clip("idle", 4.0, idle, True, trail(True, (-0.4, 0.3, 0)))
     m.clip("walk", 0.8, walk, True, trail(True, (-4, 0, 0)))
     m.clip("attack", 0.95, attack, False, trail(False), hit=0.43)
+    m.clip("rise", 2.3, rise, False, trail(False))
     m.clip("death", 1.7, topple, False, trail(False))
     m.clip("death2", 1.6, burst, False, trail(False))
     m.clip("death3", 2.0, burn, False, trail(False))

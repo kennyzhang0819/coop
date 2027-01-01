@@ -5,6 +5,7 @@ extends "res://view/fx3d.gd"
 const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
 const Hd := preload("res://view/hd.gd")
+const Humans := preload("res://view/fx_humans.gd")
 
 const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush", "slash", "claws", "spall", "ichor", "sap"]
 const BOOM := 0
@@ -238,8 +239,7 @@ func facts_of(u: RefCounted) -> Dictionary:
 
 ## Seconds from the order to fire until the clip lets go.
 func delay(u: RefCounted, most := 0.3) -> float:
-	var clips: Dictionary = facts_of(u).get("clips", {})
-	return minf(float(clips.get(u.d.pre + "attack", clips.get("attack", {})).get("hit", 0.0)), most)
+	return minf(float(facts_of(u).get("clips", {}).get(units.attack_clip(u), {}).get("hit", 0.0)), most)
 
 
 func _note(t: RefCounted, how: String, way: Vector3) -> void:
@@ -720,6 +720,27 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 
 
 ## For what came and went within a tick.
+## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
+func _on_cast(e: Dictionary) -> void:
+	units.casts[e.u] = e.a
+	var u: RefCounted = world.unit(e.u)
+	for look: GDScript in [Humans]:
+		if u != null and look.has_method("cast_" + e.a):
+			if sees(e.pos) or sees(e.to):
+				look.call("cast_" + e.a, self, u, e)
+			return
+	super(e)
+
+
+## The beam of who aims leaves from his weapon, not from his belly.
+func _over(p: Vector2) -> Vector3:
+	for team in 2:
+		for u: RefCounted in world.near(p, 0.05, team):
+			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+	return super(p)
+
+
 func _on_land(e: Dictionary) -> void:
 	for o: Dictionary in _shots:
 		if o.s.p == e.pos:
@@ -828,6 +849,8 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 # --- weapons that throw nothing ---
 
 func _on_fire(e: Dictionary) -> void:
+	if units.by_id.has(e.u):
+		units.by_id[e.u]["blow"] = e.w
 	var u: RefCounted = world.unit(e.u)
 	if u == null and sees(e.pos): # who blows himself up is gone by now
 		var last := Looks.read(e.w.fx)
@@ -1037,6 +1060,43 @@ func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := fa
 		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
 
 
+## The light a Bloater had swallowed gets out: a white heart, rings that run as far as it hurts, and what he was made of.
+func _light_out(g: Vector3, reach: float) -> void:
+	var at := g + Vector3(0, 0.8, 0)
+	var violet := Color(0.66, 0.30, 1.0)
+	puff(Looks.GLOW, at, Vector3.ZERO, 1.5, 2.6, 0.20, Color(0.96, 0.86, 1.0, 0.95))
+	light(at, Color(0.74, 0.42, 1.0), 9.0, reach * 2.6, 0.5)
+	film(RING, g + Vector3(0, 0.14, 0), reach * 0.45, reach, 0.34, Color(violet, 0.95), P_ROT, 0.0, Vector3.ZERO, FLAT, luck() * TAU)
+	for i in 2:
+		film(WISP, at, 1.2, reach * 0.85, 0.55 + 0.15 * i, violet, P_ROT, 0.04 * i, Vector3(0, 0.7, 0), FACE, luck() * TAU)
+	for i in 7: # and it is thrown about him, as far as it reaches
+		var a := TAU * (i + 0.5 * luck()) / 7.0
+		var out := Vector3(cos(a), 0, sin(a))
+		film(GUSH, g + out * reach * 0.38 + Vector3(0, 0.3, 0), 0.35, 0.85, 0.5, Color(ICHOR, 0.95), LIQUID, 0.02 + 0.05 * luck(), out * 3.0 + Vector3(0, 0.8, 0))
+		scar(GOO, land_at(Vector2(g.x, g.z) + Vector2(out.x, out.z) * reach * _rng.randf_range(0.5, 0.85)), _rng.randf_range(0.25, 0.5), 9.0, luck() * TAU, ICHOR * 0.8, 1.0, 1.0, 0.22)
+	sparks(at, Vector3.UP * 0.5, 16, 8.0, Color(0.86, 0.62, 1.0))
+	thump(g, 1.9)
+	jolt(g, 0.14)
+
+
+## The ground breaks open where somebody climbs out of it (clip `rise`).
+func _show_risen() -> void:
+	for r: Array in units.risen:
+		var u: RefCounted = world.unit(r[0])
+		if u == null or not sees(u.pos):
+			continue
+		var g := land_at(u.pos)
+		var wide: float = u.r * 1.15
+		for i in 2: # under half its strength a mark has no embers in it
+			scar(CRATER, g, wide, 10.0 + float(r[1]), luck() * TAU, Color(_soil(g), 0.49), 1.0, 0.0, 0.05)
+		for i in 5:
+			later(float(r[1]) * (0.04 + 0.14 * i), func() -> void:
+				var at := g + spread(wide * 0.7, 0.0)
+				film(DIRT, at, wide * 0.45, wide * 0.75, 0.6, earth(at, 0.8), DUST)
+				throw_(chips, at, 3, Vector3.UP * 0.9, 2.6, 0.06 + 0.03 * u.r, Color(0.36, 0.30, 0.25)))
+	units.risen.clear()
+
+
 static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
 	var p := Vector2(a.x - mid.x, a.z - mid.z)
 	var q := Vector2(b.x - mid.x, b.z - mid.z)
@@ -1144,6 +1204,8 @@ func _on_die(e: Dictionary) -> void:
 	if units.how.size() > 200:
 		units.how.clear()
 	units.how[e.id] = how
+	if e.kind == "bloater":
+		_light_out(g, 3.0)
 	if how == "blast":
 		_hurl(e, way, stuff_of(d))
 	if how in ["burn", "blast"]:
@@ -1382,6 +1444,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_ripples()
 	_show_sweeps()
 	_show_swings()
+	_show_risen()
 	_show_runs(get_process_delta_time())
 	super()
 

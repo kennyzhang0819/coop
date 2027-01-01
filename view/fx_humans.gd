@@ -1,0 +1,56 @@
+extends RefCounted
+## What the abilities of the Humans look like, beside the clips of who casts them: cast_<ability>(fx, unit, event), called by fx_hd.gd.
+
+const STEAM := Color(0.86, 0.84, 0.84, 0.62)
+
+
+## Where a bone of a unit is now, or `other`.
+static func bone(fx: Node3D, u: RefCounted, name: String, other: Vector3) -> Vector3:
+	var o: Variant = fx.units.by_id.get(u.id)
+	if o == null or o.bones == null or o.bones.find_bone(name) < 0:
+		return other
+	return (o.bones.global_transform * o.bones.get_bone_global_pose(o.bones.find_bone(name))).origin
+
+
+## The furnace opens: both chimneys blow out steam and sparks as the fist falls.
+static func cast_stim_heavy(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
+	fx.later(0.30, func() -> void:
+		if fx.world.unit(u.id) == null:
+			return
+		var back := Vector3(-cos(u.face), 0.0, -sin(u.face))
+		for name: String in ["vent", "vent2"]:
+			var p := bone(fx, u, name, fx.body_of(u))
+			var way := Vector3(0, 1.5, 0) + back * 1.1
+			fx.film(fx.MUZZLE, p + Vector3(0, 0.15, 0), 0.34, 0.42, 0.34, Color(1, 1, 1, 0.9), fx.P_FIRE, 0.0, Vector3(0, 1, 0), fx.ALONG)
+			for i in 3:
+				fx.film(fx.PUFF, p + way * 0.03, 0.14, 0.42 + 0.10 * i, 0.7 + 0.15 * i, STEAM, fx.DUST, 0.06 * i, way * (1.0 - 0.28 * i) + fx.spread(0.35, 0.3), fx.FACE, fx.luck() * TAU, 2.6)
+			fx.sparks(p, Vector3.UP, 5, 3.4, Color(1.0, 0.62, 0.22))
+		fx.light(fx.body_of(u), Color(1.0, 0.45, 0.2), 2.2, 3.0, 0.3))
+
+
+## The arrow goes into his breast: a flash of its light there, and it runs out of him again.
+static func cast_stim(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
+	fx.later(0.40, func() -> void:
+		if fx.world.unit(u.id) == null:
+			return
+		var way := Vector3(cos(u.face), 0.0, sin(u.face))
+		var at: Vector3 = fx.body_of(u) + way * (u.r * 0.55) + Vector3(0, 0.15, 0)
+		fx.puff(fx.Looks.FLASH, at, Vector3.ZERO, 0.28, 0.40, 0.14, Color(0.72, 0.96, 1.0))
+		fx.sparks(at, way + Vector3(0, 0.8, 0), 8, 2.6, Color(0.45, 0.88, 1.0))
+		fx.light(at, Color(0.4, 0.85, 1.0), 2.0, 2.4, 0.25))
+
+
+## From his open hand: a flash, and the light goes out of all that stands there.
+static func cast_blackout(fx: Node3D, u: RefCounted, e: Dictionary) -> void:
+	fx.later(0.05, func() -> void:
+		var from := bone(fx, u, "hand.L", fx.body_of(u))
+		var to: Vector3 = fx.land_at(e.to, 0.5)
+		fx.puff(fx.Looks.FLASH, from, Vector3.ZERO, 0.30, 0.45, 0.16, Color(0.72, 0.96, 1.0))
+		fx.streak(fx.Looks.BOLT, from, to, 0.30, 0.28, Color(0.45, 0.85, 1.0), 0.0)
+		fx.sparks(from, (to - from).normalized(), 7, 3.0, Color(0.55, 0.9, 1.0))
+		fx.light(from, Color(0.4, 0.85, 1.0), 2.5, 3.0, 0.2))
+
+
+static func cast_cloak(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
+	var g: Vector3 = fx.land_at(u.pos, 0.1)
+	fx.film(fx.RING, g, 0.5, 1.1, 0.45, Color(0.55, 0.80, 0.95, 0.5), fx.DUST, 0.05, Vector3.ZERO, fx.FLAT, fx.luck() * TAU)

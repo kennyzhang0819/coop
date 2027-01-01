@@ -10,7 +10,7 @@ const FLY: Array[String] = ["skyhawk", "dew_lens", "bat", "chopper"]
 
 static func fresh(seed_ := 1) -> World:
 	var w := World.new()
-	w.begin({"mission": "trains", "commanders": ["marshal", "gardener"], "seed": seed_})
+	w.begin({"mission": "trains", "commanders": ["marshal", "gardener"], "seed": seed_, "squad": false})
 	return w
 
 

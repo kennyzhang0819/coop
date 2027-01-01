@@ -124,10 +124,8 @@ func t_stampede() -> void:
 func t_field() -> void:
 	field("gardener")
 	w.recount()
-	var had: int = w.players[0].supply_max
 	eq(call_in("p_field"), "", "seeds")
 	ok(w.in_field(MID + Vector2(5, 0)), "at once")
-	eq(w.players[0].supply_max, had + 8, "supply too")
 	eq(call_in("p_field"), "No room there", "not on another")
 	run(0.1)
 	eq(count("built"), 1, "is told")

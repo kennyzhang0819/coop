@@ -1,0 +1,80 @@
+# The HUD: One Stroke
+
+Nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge, as long as what there is to say. Chosen from three: docs/hud-ideas.md.
+
+Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses one can build](images/hud/stroke-build-1280x720.jpg).
+
+![An army](images/hud/stroke-army-1600x900.jpg)
+
+## What shows when
+
+| | |
+| --- | --- |
+| always | map, clock, ore, oil, the army and its cap, the powers, the menu |
+| over the land | over a house what it makes, with a gold edge while it goes on, and what it waits for; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
+| only while there are any | the build button, the houses that make units, the army, ready bowers, control groups (over the map); news above them |
+| a unit or a house | portrait, life, weapon, armour, speed; the queue (ten, then +n), passengers; its commands |
+| up to 12 units | each by himself, with his life |
+| more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
+
+- On a single one: a press takes only him, Shift leaves him out, twice or Ctrl takes his kind. On a kind: a press makes it the one commanded (as Tab), Shift leaves it out, Ctrl keeps only it.
+- Commands never move: Move, Stop, Hold, Patrol and Attack have the first five places from the middle of the screen to the right, also where a unit lacks one of them (then there is a gap); what only some can do stands beside them in the order of the card. What is to the left, who is selected, grows and shrinks, in two lines if need be. Only with more than twelve commands do all stand closer.
+- What cannot be had is dull, what cannot be paid is reddish; the tooltip says why.
+
+## Ornament
+
+In five places, and nothing moves without a cause:
+
+- the **edge of the stroke**: painted from left to right in 0.2 s when something is selected, dries in 0.28 s when nothing is;
+- the **splash** of the owner's colour behind the portrait, which lands when another kind leads;
+- a few **drops of gold** where the brush left the paper;
+- the **torn edge of the map**;
+- the **rings of the powers**, painted round while they wait, and one splash when they are ready.
+
+Input never waits for it. It can be switched off in the settings.
+
+## Settings
+
+Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, quick cast, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
+
+## Marks on the ground
+
+`view/marks3d.gd`. Quiet on purpose: they say who and where, and never outshine the fight. Green ours, sand the ally's, red the foe's.
+
+- **Selected**: a thin ring on the ground under the bodies, a little over half clear, softer on its far side. Where rings meet only the outline of them all is drawn: `select_in.gdshader` marks the inside in the stencil buffer, `select.gdshader` draws where it has not. The kind that is commanded is a little clearer.
+- **Under the pointer**: the same ring, fainter. **Just pointed at**: bright, and gone in 0.4 s, as the answer to an order is.
+- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
+
+[Before and now](images/hud/rings.jpg)
+
+## A spell in hand
+
+`view/aim3d.gd` says what a click would do, from the sim's own numbers; `_spell` in `view/marks3d.gd` draws it. [How it looks](images/hud/aim.jpg)
+
+- **Who and how far**: a thin circle round the one who would cast it (the one `World._tell_cast` takes), soft at its edge and empty in the middle.
+- **What**: at the pointer a disc as large as the area; a lane to where it ends for what flies or walks there (nova ball, hatch, shade); for a spell on a unit no disc, he himself gets the ring. Nothing in the sim hits along a line or in a cone; a spell that did would need its shape here.
+- **Too far**: dimmed, with a thread from the edge of the circle: a click sends him there and he casts. **Cannot be**: red.
+- **Whom**: a faint ring under everybody it would touch. The table `TOUCHES` holds who that is; `tests/aim_check.gd` fails for an area that is not in it, and holds shape and marks against what the sim does.
+- **Quick cast** (settings, off at first): the key shows it while it is held and casts at the pointer when it is let go. Escape or a right click puts it away. With Shift it is queued and stays in hand.
+
+Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`). **Danger**: whatever of the foe or a guard is about to strike a place (slam, charge, bile) has one mark, `DANGER`: a red turn of the brush, and red that runs out to it; when it is there, it strikes. A new one of that sort goes into the same line of `show_all`.
+
+## Over a house that makes units
+
+`view/signs.gd`: a dab for each kind, as on the card. A golden ring: goes on until it is stopped; its bright part is how far he is. In pale ink: only this one. Ringed in red beside them what the house waits for: ore, oil, or the army is full; anything else is said in words.
+
+## The pointer
+
+Painted too: a golden arrow, green over what is ours, teal over the ally's, red over a foe; a red ring of blades when an attack is aimed, closed (`aim_hit`) when a click would hit somebody; a green ring for what is peaceful; a violet star for an ability or a power; a grey ring with a stroke through it where it cannot be. `view/pointer.gd` says which, `tools/hud/pointers.py` paints them.
+
+The box that selects is four strokes that cross at the corners (`_lasso` in `over.gd`).
+
+## How it is made
+
+- `view/hud/stroke.gd` says where things lie and how they look; `base.gd` asks the game what there is, in lists; `over.gd` tooltips, news, errors; `menu.gd` pause and the end; `map.gd`, `goals.gd`. Commands come from `view/card3d.gd`.
+- Laid out in units of a 1280x720 window (`px`); text is at least 11 pixels high.
+- Art is made by scripts, never by hand, and lies in `art/hud/`:
+  - `python3 tools/hud/icons.py [dir] [names]`: 85 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
+  - `python3 tools/hud/frames.py`: the washes of ink.
+  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. **After a unit is painted, run this once with its `art`** and commit the picture; without `only` it draws all 115.
+- Checks: `tests/hud_check.gd` and `tests/controls_check.gd`. Pictures: `tools/hud_shot.gd`, `tools/hud_clip.gd`.

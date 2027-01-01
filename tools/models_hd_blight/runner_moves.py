@@ -6,35 +6,43 @@ def clips(m):
     rig = Rig(m)
     rest = rig.rest
 
-    def trail(loop, wind=(0, 0, 0), stiff=26, floor=0.03):
+    def trail(loop, wind=(0, 0, 0), stiff=26, floor=0.03, rod=190):
         def after(poses, seconds):
-            hang(poses, seconds, [("tail1", rest["tail2"]), ("tail2", rest["tail3"]), ("tail3", rest["tail3"] + Vector((-0.19, 0, -0.05)))], loop, stiff=stiff, damp=4.5, weight=9, wind=wind, limit=70, floor=floor)
+            hang(poses, seconds, [("tail1", rest["tail2"]), ("tail2", rest["tail3"]), ("tail3", rest["tail3"] + Vector((-0.14, 0, -0.05)))], loop, stiff=stiff, damp=4.5, weight=9, wind=wind, limit=70, floor=floor)
+            hang(poses, seconds, [("rod1", rest["rod2"]), ("rod2", rest["bud"])], loop, stiff=rod, damp=7, weight=0, limit=22)
+            hang(poses, seconds, [("bud", rest["bud"] + Vector((0.05, 0, -0.16)))], loop, stiff=12, damp=2.2, weight=14, wind=(wind[0] * 0.5, wind[1], 0), limit=80, floor=0.08)
         return after
 
     def paw(p, s, x, y, z, bend=0.0):
         """The wrist over a place: x, y of the blades' points, z how high they are."""
         q = 1 if s == "L" else -1
-        p.reach(f"arm.{s}", f"fore.{s}", f"hand.{s}", (x - 0.10, q * y, 0.15 + z), (-0.75, q * 0.7, 0.75))
+        p.reach(f"arm.{s}", f"fore.{s}", f"hand.{s}", (x - 0.10, q * y, 0.15 + z), (-0.6, q * 1.0, 0.6))
         p.to(f"hand.{s}", turn(y=bend, z=-q * 6))
 
     def hind(p, s, x, y, z, pitch=0.0):
         q = 1 if s == "L" else -1
-        p.reach(f"thigh.{s}", f"shin.{s}", f"foot.{s}", (x - 0.09, q * y, 0.15 + z), (1, q * 0.8, 0.25))
+        p.reach(f"thigh.{s}", f"shin.{s}", f"foot.{s}", (x - 0.09, q * y, 0.15 + z), (0.45, q * 0.8, 1.0))
         p.to(f"foot.{s}", turn(y=pitch, z=q * 6))
 
     def idle(p, t):
-        """It cannot stand still: rocks, sniffs, and starts at nothing."""
+        """It cannot stand still: it rocks, its eyes on the light, and twice a turn it snaps at it like a dog at a fly; the rod
+        springs, the light is gone, and it shakes its head."""
         b = wave(t, 3)
-        jerk = ease(t, (0.30, 0), (0.33, 1, "out"), (0.42, 0.9), (0.47, -0.7, "out"), (0.60, -0.6), (0.68, 0))
         low = 0.5 + 0.5 * wave(t, 1, 0.1)
-        p.move("hips", 0.012 * wave(t, 1), 0.015 * wave(t, 2, 0.2), -0.05 - 0.02 * low)
-        p.turn("hips", x=4 * wave(t, 1, 0.3), y=-3 + 3 * low, z=5 * wave(t, 1, 0.6))
-        p.turn("chest", x=-5 * wave(t, 1, 0.3), y=9 + 2.5 * b - 6 * abs(jerk), z=8 * jerk)
-        p.turn("head", x=22 * jerk, y=-8 - 4 * b - 10 * abs(jerk), z=30 * jerk)
-        p.turn("jaw", y=14 + 7 * b + 10 * abs(jerk))
-        tap = max(0, math.sin(2 * math.pi * (t * 6))) * (1 if 0.72 < t < 0.89 else 0)
-        paw(p, "L", 0.40, 0.25, 0.05 * tap, 12 * tap)
-        paw(p, "R", 0.27, 0.27, 0)
+        bite = crouch = 0.0
+        for at in (0.30, 0.46):
+            crouch += ease(t, (at - 0.10, 0), (at - 0.03, 1), (at, 0, "in"))
+            bite += ease(t, (at - 0.03, 0), (at + 0.012, 1, "in"), (at + 0.04, 0.9), (at + 0.10, 0))
+        shut = sum(ease(t, (at - 0.02, 0), (at - 0.005, 1), (at + 0.012, 0, "in")) for at in (0.30, 0.46))
+        shake = ease(t, (0.58, 0), (0.62, 1), (0.70, 1), (0.76, 0)) * math.sin(t * 2 * math.pi * 11)
+        p.move("hips", 0.012 * wave(t, 1) - 0.05 * crouch + 0.06 * bite, 0.012 * wave(t, 2, 0.2), -0.05 - 0.02 * low - 0.03 * crouch)
+        p.turn("hips", x=4 * wave(t, 1, 0.3), y=-3 + 3 * low - 8 * bite + 3 * crouch, z=4 * wave(t, 1, 0.6))
+        p.turn("chest", x=-5 * wave(t, 1, 0.3) + 8 * shake, y=9 + 2.5 * b - 20 * bite + 8 * crouch, z=5 * shake)
+        p.turn("head", x=16 * shake, y=-10 - 4 * b - 14 * bite + 6 * crouch, z=5 * wave(t, 1, 0.45) + 20 * shake)
+        p.turn("jaw", y=10 + 5 * b + 44 * shut + 10 * crouch)
+        hop = max(bite, 0)
+        paw(p, "L", 0.40, 0.25, 0.10 * hop, 20 * hop)
+        paw(p, "R", 0.27 + 0.05 * hop, 0.27, 0.07 * hop, 16 * hop)
         hind(p, "L", -0.30, 0.17, 0)
         hind(p, "R", -0.19, 0.19, 0)
 
@@ -110,6 +118,7 @@ def clips(m):
         p.turn("chest", y=26 * math.sin(math.pi * roll) - 14 * roll, z=12 * roll)
         p.turn("head", y=36 * math.sin(math.pi * roll) - 24 * roll, z=-24 * roll)
         p.turn("jaw", y=26)
+        p.size("bud", ease(s, (0.30, 1), (0.42, 0.5), (0.48, 1.1), (0.62, 0.25)))
         curl(p, roll, 0.45 * math.sin(math.pi * min(s / 0.6, 1)))
 
     def burst(p, t):
@@ -144,10 +153,34 @@ def clips(m):
             p.turn(f"shin.{sd}", y=18 * w * mad)
         curl(p, max(0.4 * over, k), 0.35 * (1 - k))
 
+    def rise(p, t):
+        """Two bundles of blades break the ground, and it comes after them in one leap."""
+        s = t * 1.2
+        dz = ease(s, (0, -1.7), (0.24, -0.66, "out"), (0.30, -0.64), (0.42, -0.72), (0.62, 0.30, "out"), (0.80, 0.0, "in"))
+        out_ = ease(s, (0.42, 0), (0.60, 1))
+        land = settle(s, 0.80, 1, 3.4, 6)
+        deep = ease(s, (0.80, 0), (0.88, 1, "out"), (1.12, 0))
+        p.move("hips", -0.24 + 0.24 * ease(s, (0.42, 0), (0.80, 1)), 0, -0.05 + dz - 0.09 * deep)
+        p.turn("hips", y=-3 - 46 * (1 - ease(s, (0.50, 0), (0.78, 1))) + 4 * deep)
+        p.turn("chest", x=9 * math.sin(s * 22) * (s < 0.42), y=9 - 12 * (1 - out_) + 5 * land)
+        p.turn("head", y=-10 - 12 * (1 - out_) + 12 * deep - 8 * land, z=10 * math.sin(s * 22) * (s < 0.42))
+        p.turn("jaw", y=12 + 34 * ease(s, (0.40, 0), (0.55, 1), (0.95, 1), (1.15, 0)))
+        for side, q, late in (("L", 1, 0.0), ("R", -1, 0.09)):
+            u = ease(s - late, (0.02, 0), (0.16, 1, "out"), (0.24, 1), (0.30, 0.0, "in"))
+            x = ease(s, (0, 0.20), (0.3, 0.34), (0.5, 0.30), (0.68, 0.50), (0.82, 0.40 if q > 0 else 0.27))
+            z = ease(s - late, (0, -0.9), (0.12, 0.20, "out"), (0.24, 0.16), (0.30, 0, "in")) + 0.26 * math.sin(math.pi * min(max((s - 0.46) / 0.34, 0), 1))
+            paw(p, side, x, 0.24, z, -40 * u + 30 * math.sin(math.pi * min(max((s - 0.46) / 0.34, 0), 1)))
+            k = ease(s, (0, 0), (0.50, 0), (0.80, 1))
+            under = p.world(f"thigh.{side}")[1] + Vector((-0.20, 0, -0.34))
+            foot = Vector((under.x + 0.09, 0.18 * 1, under.z - 0.15)).lerp(Vector((-0.30 if q > 0 else -0.19, 0.18, 0)), k)
+            hind(p, side, foot.x, foot.y, foot.z, 50 * (1 - k))
+
     m.info["stride"] = stride
+    m.info["look"] = {"chest": 0.25, "head": 0.6}
     m.clip("idle", 3.0, idle, True, trail(True))
     m.clip("walk", 0.4333, walk, True, trail(True, (-26, 0, 1.0), 14))
     m.clip("attack", 0.5, attack, False, trail(False), hit=0.18)
+    m.clip("rise", 1.2, rise, False, trail(False, floor=-2.0))
     m.clip("death", 1.0, tumble, False, trail(False))
     m.clip("death2", 1.0, burst, False, trail(False))
     m.clip("death3", 1.4, burn, False, trail(False))

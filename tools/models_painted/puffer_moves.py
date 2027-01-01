@@ -76,6 +76,15 @@ def clips(m):
             p.turn(f"ear.{e}", y=-40)
         plant(p, 0, 1.0)
 
+    def close(p, t):
+        """The last stretch of his way: he rolls no more, he throbs; each landing blows him up a little further than he can bear."""
+        walk(p, t)
+        k = 0.17 + 0.07 * math.sin(2 * math.pi * t * 4)
+        bag(p, 1 + k, 1 + k, 1 + k)
+        p.turn("jaw", y=26)
+        p.size("head", 0.95)
+        p.move("body", 0, 0, 0.045)
+
     def attack(p, t):
         """He holds his breath: the last thing one sees of him."""
         s = t * 0.3
@@ -170,6 +179,7 @@ def clips(m):
     m.info["stride"] = STRIDE
     m.clip("idle", 3.6, idle, True, trail(True))
     m.clip("walk", STRIDE / 3.5, walk, True)
+    m.clip("close", STRIDE / 3.5, close, True, stride=STRIDE)
     m.clip("attack", 0.3, attack, False, hit=0.2)
     m.clip("born", 1.5, born, False, trail(False))
     m.clip("death", 1.2, death, False, fades=[0.10, 0.55])

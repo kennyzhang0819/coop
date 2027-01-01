@@ -1,0 +1,34 @@
+# The painted Plants
+
+How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4), [Sun Reed and Root Mole](images/units/sun_reed-root_mole.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
+
+- Everything is a step greyer and darker in the scripts than it should look: saturation is raised twice on the way.
+- Against the green of the moor: bark darker than the grass, leaves blue as pines are, pale dead wood and the owner's leaves on top.
+- **`grow`** (3.6 s) is a clip of the Plants: it plays while a unit unfolds in a field (`_growing` in `view/units3d.gd`). Who has none is only made bigger.
+- Look at them: `tools/lineup_shot.gd` (side by side on the moor, one start for many pictures), `tools/act_clip.gd` (what the sim lets them do, as frames).
+
+## Ironbark
+
+![Near by, in the game, and its shot](images/units/ironbark.jpg)
+
+An old stag of a tree: bare boughs for antlers, a carved face with a beard of roots, the owner's leaves like a saddle, a pine on his rump. The log he carries ends in a bud: it closes round the light and bursts open with the shot, 0.17 s after the sim fires. He shakes his antlers and sets a root anew when idle. Deaths: kneels and withers; log, crown and antlers blown off; rears burning and falls on his side. Weak: from behind and far the pine hides the face; feet turn on the spot without stepping.
+
+## Dew Lens
+
+![Near by, in the game, and how it aligns](images/units/dew_lens.jpg)
+
+An eye that flies: a drop of dew with an amber seed in it that looks about, in a lily of pale petals which are its lids. Four leaves of the owner's row it along, old wood holds it from below, the tail is a fern's curl. When it casts Align the lily swings up before the drop and becomes the barrel of a lens, the wings lie back; while the buff lasts it has clips of its own (`a_idle`, `a_walk`, `a_attack`; `MOODS` in `view/units3d.gd`). Deaths: the drop runs out and the empty cradle turns down; bursts; boils away. Weak: turquoise is near the blue owner's colour from afar; the lids do not quite meet when it blinks.
+
+## Sun Reed
+
+![Near by, in the game, and its sweep](images/units/sun_reed.jpg)
+
+A sunflower that wades like a heron: four dark knotted reeds, a seed boat under broad leaves of the owner's, and on a bent neck a golden flower as wide as the unit, whose heart is a small sun. The sepals behind it are the owner's, for one sees it from the back as often. It closes its petals round the sun, throws them open, and follows its own light from left to right over the ground. At rest it turns its face to the sky and drinks, or lifts a foot. Deaths: the flower closes and the reeds fold; felled, the flower rolls off; burns like a torch. Weak: from the front the flower hides its body, and the shins are rather straight.
+
+Long shins on short thighs need `reach` of `plants_moves.py`: that of the kit turns the thigh half round its own axis for one frame.
+
+## Root Mole
+
+![Near by, in the game, and how it sprouts](images/units/root_mole.jpg)
+
+A seed that sprouted and dug itself out: the halves of its coat lie on its back like a beetle's cases, between them stands the sprout, two leaves of the owner's. A striped drill for a nose, lit eyes, hands like spades. It bounds rather than runs (3.0 steps a second), digs with its whole body, airs its coat and rubs its nose when idle. It grows as a seed that rocks, splits and lets out first the sprout, then hands and nose. Weak: small as it is, the eyes are lost from behind; while it digs its claws go through the ground.

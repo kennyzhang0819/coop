@@ -15,6 +15,11 @@
    "seconds": 0.667,
    "loop": true
   },
+  "close": {
+   "seconds": 0.667,
+   "loop": true,
+   "stride": 2.324778563656447
+  },
   "attack": {
    "seconds": 0.3,
    "loop": false,

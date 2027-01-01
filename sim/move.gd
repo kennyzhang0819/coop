@@ -1,15 +1,10 @@
-extends "res://sim/state.gd"
+extends "res://sim/ways.gd"
 ## Walking and flying, and making room. Who walks thinks every STRIDE ticks and goes straight on in between (docs/speed.md).
 
 const STRIDE := 4 # a power of two; 5 or 6 gain nothing worth having
-const EFFORT := 2600 # what may be spent on finding ways in one tick, in steps of clear_way
-const SEARCH := 8.0 # what a search costs of it for each cell of the distance
-const LANES := 3.0 # how far apart they pass a corner
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
-var _effort := EFFORT
-var _routes := {} # start and goal -> the corners of the way, each followed by the room beside it
-var _routes_of := -1
+var _shoved := PackedInt32Array() # slots with a push not yet spent
 var _pairs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 
@@ -48,28 +43,6 @@ func _each(u: Unit, n: int) -> bool:
 	return (tick + u.id) / n != (u.last + u.id) / n
 
 
-## Whether one can walk straight from a to b; only the first `far` cells of it are looked at.
-func clear_way(a: Vector2, b: Vector2, far := 999.0) -> bool:
-	var to := b - a
-	var n := ceili(minf(to.length(), far) * 2.5)
-	if n == 0:
-		return true
-	_effort -= n
-	var step := to / (to.length() * 2.5) if to.length() > far else to / n
-	var side := to.normalized().orthogonal() * 0.35
-	var p := a + side
-	var q := a - side
-	if minf(minf(a.x, b.x), minf(a.y, b.y)) < 0.4 or maxf(a.x, b.x) > size.x - 0.4 or maxf(a.y, b.y) > size.y - 0.4:
-		return false
-	var w := size.x
-	for i in n:
-		p += step
-		q += step
-		if blocked[int(p.x) + int(p.y) * w] != 0 or blocked[int(q.x) + int(q.y) * w] != 0:
-			return false
-	return true
-
-
 ## A step towards `dest`; true once it is within `near_by` of it. Goes on by itself for up to STRIDE ticks, but thinks again
 ## when it is `brake` away.
 func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
@@ -81,36 +54,72 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		return true
 	if u.rooted or u.stunned or u.stays:
 		return false
+	if brake == 0.0 and dist < 14.0 and not u.orders.is_empty() and u.orders[0].has("lot") and u.orders[0].p == dest and dist < u.orders[0].room + 4.0:
+		dest = _claim(u, u.orders[0])
+		dist = at.distance_to(dest)
 	var aim := dest
 	var left := dist - maxf(near_by, brake)
 	var last := true
 	var s := u.slot
 	var held := _halt[s] >= tick - 5
-	if held and dist < u.r + 1.0 and brake == 0.0 and _has_point(u, dest): # its place is taken, this one is as good
-		u.moving = false
-		return true
+	if held and brake == 0.0 and _has_point(u, dest):
+		var o: Dictionary = u.orders[0]
+		if dist < u.r + 1.0: # its place is taken, this one is as good
+			u.moving = false
+			return true
+		if at.distance_to(o.g) < o.room + u.r * 2.0: # among those who stand already: it does not try for long
+			if not o.has("late"):
+				o["late"] = tick + TICK
+			elif tick > o.late:
+				u.moving = false
+				return true
 	if not u.flies:
-		if u.path_to.distance_squared_to(dest) > 1.0 and not _find(u, dest) and u.path_to == Vector2.INF:
+		if (u.laid != walls or u.path_to.distance_squared_to(dest) > maxf(2.0, dist * dist * 0.01)) and not _find(u, dest) and u.path_to.distance_squared_to(dest) > 64.0:
 			u.moving = false # waits for its turn
 			return false
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
-			var see := u.worker or _each(u, 6)
-			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.36 or (see and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0))):
+			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (at.distance_squared_to(aim) < 25.0 and _each(u, 6) and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
 			if u.path_i < n - 1:
 				last = false
-				left = minf(left, at.distance_to(aim) - 0.5)
+				left = minf(left, at.distance_to(aim) - 0.1)
+			elif not u.short:
+				aim = dest
+			elif brake == 0.0 and at.distance_to(aim) < (0.3 if not held else u.r + 1.0 + (u.orders[0].room if _has_point(u, dest) else 0.0)): # as near as one can come
+				u.moving = false
+				return true
+	if brake > 0.0 and brake < u.r + 3.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
+		aim = _beside(u, dest, brake)
+		if aim == Vector2.INF: # no room round it for now
+			u.moving = false
+			u.coast = 0
+			u.wake = tick + STRIDE * 2
+			return false
+		left = at.distance_to(aim)
 	var step := (speed_of(u) if u.mossy else u.pace) * DT
 	var way := aim - at
 	var far := way.length()
 	var dir := way / far if far > 0.001 else Vector2.ZERO
 	var least := 1
 	if _bump[s] >= tick - 4:
-		dir = (dir * 0.6 + _round[s]).normalized()
+		dir = dir * 0.6 + _round[s]
+		var into := dir.dot(_off[s])
+		dir = (dir - _off[s] * into if into < 0.0 else dir).normalized()
 		least = 2
+	var full := 1.0
+	var look := dir
+	_want[s] = dir * step
+	_far[s] = 1 if dist > 6.0 else 0
+	if _wait[s] >= tick - 4:
+		dir += _lean[s] * 0.4
+		full = minf(dir.length(), 1.0)
+		dir = dir / full if full > 0.01 else Vector2.ZERO
+		least = 2
+	elif least == 2:
+		look = dir
 	var turn := _until_turn(u)
 	if far < 0.05 and brake > 0.0: # at the end of a way that does not lead all the way
 		u.moving = false
@@ -120,16 +129,17 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	if brake > 0.0 and left > 2.0 and turn <= STRIDE and not u.worker: # still far from whom it goes for
 		turn = STRIDE * 2 - ((tick + s) & (STRIDE * 2 - 1))
 	var ticks := mini(maxi(int(minf(left, far) / step), least), turn)
+	step *= full
 	u.vel = dir * step
 	u.coast = ticks - 1
 	u.wake = tick + ticks
 	at += dir * minf(step, far)
-	if u.flies or blocked[int(at.x) + int(at.y) * size.x] != 0:
+	if u.flies or _rim[int(at.x) + int(at.y) * size.x] != 0:
 		_shift(u, at)
 	else:
 		u.pos = at
 	if far > 0.001:
-		u.face = dir.angle()
+		u.face = look.angle()
 	u.moving = true
 	if u.stuck_to.distance_squared_to(dest) > 4.0: # off to somewhere else
 		u.stuck = 0
@@ -137,12 +147,20 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.stuck_at = at
 		u.stuck_t = tick
 		u.stuck_d = dist
+		u.hemmed_t = tick
+		u.hemmed_d = dist
 	elif tick - u.stuck_t >= 10:
+		if tick - u.hemmed_t >= TICK * 6: # friends shut it in, holding or not: in the end it goes through them
+			if held and dist > u.hemmed_d - 1.0 and _foe[s] < tick - TICK * 6:
+				u.thin = tick + TICK * 2
+				_layer[s] = 0
+			u.hemmed_t = tick
+			u.hemmed_d = dist
 		var since := mini(tick - u.stuck_t, 20)
 		var gone := u.stuck_d - dist if last and dist < 8.0 and u.stuck_d < 12.0 else u.pos.distance_to(u.stuck_at)
-		if gone < step * since * 0.25:
+		if gone < u.pace * DT * since * 0.25:
 			u.stuck += 1
-			if u.stuck >= 2 and dist < 3.5 or held and _has_point(u, dest) and at.distance_to(u.orders[0].g) < u.orders[0].room + u.r:
+			if u.stuck >= 2 and dist < 3.5 or held and _has_point(u, dest) and at.distance_to(u.orders[0].g) < u.orders[0].room + u.r * 2.0:
 				u.stuck = 0
 				u.moving = false
 				u.coast = 0
@@ -150,6 +168,11 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			if u.stuck >= 3:
 				u.stuck = 0
 				u.path_to = Vector2.INF
+				if _has_point(u, dest):
+					u.orders[0].erase("mid") # no lane of its own on the next try
+				if held and _foe[s] < tick - TICK * 2 and _held[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
+					u.thin = tick + TICK * 3 / 2
+					_layer[s] = 0
 		else:
 			u.stuck = 0
 		u.stuck_at = u.pos
@@ -157,6 +180,90 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.stuck_d = dist
 		u.stuck_to = dest
 	return false
+
+
+## Friends stand before the one it goes for: the next free place round him, by the shorter side, or INF if there is none.
+func _beside(u: Unit, mid: Vector2, reach: float) -> Vector2:
+	var t: Unit = by_id.get(u.tgt)
+	if t == null or t.pos != mid:
+		return mid
+	var off := u.pos - mid
+	var mine := off.angle()
+	if u.ring_t <= tick or u.ring_of != u.tgt:
+		u.ring_t = 0
+		var who: Array[Unit] = near(mid, reach + u.r, u.team)
+		who.append_array(near(mid, reach + u.r, 1 - u.team))
+		var spots := PackedVector2Array()
+		var wide := PackedFloat32Array()
+		for o in who:
+			if o == u or o == t or o.structure or o.flies != u.flies:
+				continue
+			if o.ring_t > tick and o.ring_of == u.tgt: # it is on its way there
+				spots.append(mid + Vector2.from_angle(o.ring) * _ring_at(o.ring, t, reach))
+			elif not o.moving:
+				spots.append(o.pos)
+			else:
+				continue
+			wide.append((u.r + o.r) * (u.r + o.r) * 0.9)
+		var far := reach
+		var fine := u.r * 0.6 / reach
+		var best := INF
+		for i in int(PI / fine) * 2:
+			var turn := mine + fine * ((i + 1) / 2) * (1 if i & 1 else -1)
+			var p := mid + Vector2.from_angle(turn) * _ring_at(turn, t, far)
+			if not free_at(p):
+				continue
+			var open := true
+			for k in spots.size():
+				if p.distance_squared_to(spots[k]) < wide[k]:
+					open = false
+					break
+			if open:
+				best = turn
+				break
+		if best == INF:
+			return Vector2.INF if off.length() < reach + u.r * 4.0 else mid
+		u.ring = best
+		u.ring_of = u.tgt
+		u.ring_t = tick + 14
+		_bump[u.slot] = -99
+	var turn := angle_difference(mine, u.ring)
+	if absf(turn) < 0.5:
+		return mid + Vector2.from_angle(u.ring) * (_ring_at(u.ring, t, reach) - 0.05)
+	return mid + Vector2.from_angle(mine + clampf(turn, -0.6, 0.6)) * maxf(off.length(), reach + u.r * 2.0 + 0.1)
+
+
+## How far from the middle of `t` one stands who reaches `reach` to it; round a house it is a square with round corners.
+func _ring_at(turn: float, t: Unit, reach: float) -> float:
+	if not t.structure:
+		return reach
+	var x := absf(cos(turn))
+	var y := absf(sin(turn))
+	var h := t.r
+	if reach * minf(x, y) <= h * maxf(x, y):
+		return reach / maxf(x, y)
+	var on := h * (x + y)
+	return on + sqrt(maxf(on * on - 2.0 * h * h + (reach - h) * (reach - h), 0.0))
+
+
+## Who comes to where a group was told to go takes the furthest place still free, so that nobody has to get past those who stand.
+func _claim(u: Unit, o: Dictionary) -> Vector2:
+	var lot: Dictionary = o.lot
+	o.erase("lot")
+	var way: Vector2 = (o.g - u.pos).normalized()
+	var best: int = o.place
+	var high := INF if lot.gone[best] == 0 and not o.has("bent") else -INF # who came straight keeps the place it had in the group
+	for i: int in lot.at.size() if high < INF else 0:
+		if not lot.gone[i]:
+			var off: Vector2 = lot.at[i] - u.pos
+			var score := off.dot(way) - absf(off.cross(way)) * 0.7
+			if score > high:
+				high = score
+				best = i
+	if high > -INF:
+		lot.gone[best] = 1
+		o.p = lot.at[best] if u.flies else _out(lot.at[best], u.keep)
+	return o.p
 
 
 ## Ticks until it is a unit's turn to think: every STRIDE ticks, and half as often if no foe is anywhere near.
@@ -173,187 +280,45 @@ func _has_point(u: Unit, dest: Vector2) -> bool:
 	return not u.orders.is_empty() and u.orders[0].has("room") and u.orders[0].p == dest
 
 
-## Finds the way, or false if too many are looking for one in this tick. All who go from about here to there share it.
-func _find(u: Unit, dest: Vector2) -> bool:
-	if _effort <= 0:
-		return false
-	var at := u.pos
-	var goal := dest
-	if not u.orders.is_empty() and u.orders[0].has("g") and u.orders[0].get("p") == dest:
-		goal = u.orders[0].g
-	if _routes_of != walls or _routes.size() > 4000:
-		_routes.clear()
-		_routes_of = walls
-	var end := int(goal.x) + int(goal.y) * size.x
-	var mine := (int(at.x) + int(at.y) * size.x + 65536) * 1048576 + end
-	var key := mine if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096) * 1048576 + end
-	var crooked: bool = _routes.has(key) and _routes[key].size() > 4
-	if not (crooked and at.distance_squared_to(dest) > 144.0) and clear_way(at, dest):
-		u.path = PackedVector2Array([dest])
-		u.path_i = 0
-		u.path_to = dest
-		return true
-	if _effort <= 0:
-		return false
-	var route := _route(key, at, goal)
-	var n := route.size() / 2
-	var from := mini(1, n - 1)
-	while from > 0 and not clear_way(at, route[from * 2], 8.0):
-		from -= 1
-	if from == 0 and n > 1 and not clear_way(at, route[0]):
-		if _effort <= 0:
-			return false
-		route = _route(mine, at, goal)
-		n = route.size() / 2
-		from = mini(1, n - 1)
-	var path := PackedVector2Array()
-	var part := fposmod(u.id * 0.618034, 1.0) if goal != dest else 0.0 # only a group spreads out
-	for i in range(maxi(from, 0), n):
-		path.append(route[i * 2] + route[i * 2 + 1] * part)
-	if n > 0:
-		var tail := path[-1]
-		if tail.distance_squared_to(dest) > 0.0001:
-			if goal != dest and tail == goal: # _slots saw to it that one can walk there from the middle
-				if path.size() > 1 and path[-2].distance_squared_to(dest) < 144.0 and clear_way(path[-2], dest):
-					path[-1] = dest
-				else:
-					path.append(dest)
-			elif Vector2i(tail.floor()) == Vector2i(dest.floor()):
-				path[-1] = dest
-	u.path = path
-	u.path_i = 0
-	u.path_to = dest
-	return true
-
-
-## The corners of the way from here to there, the start among them, and beside each how far the ground is open.
-func _route(key: int, from: Vector2, goal: Vector2) -> PackedVector2Array:
-	if _routes.has(key):
-		return _routes[key]
-	_effort -= 40 + int(from.distance_to(goal) * SEARCH)
-	var a := Vector2i(near_free(from).floor())
-	var b := _beside(goal, from)
-	var raw := _search(a, b)
-	var pts := PackedVector2Array()
-	var n := raw.size()
-	if n > 0:
-		pts.append(raw[0])
-		var i := 0
-		while i < n - 1:
-			var j := i + 1 # the furthest one can see from here, more or less
-			var over := mini(n, i + 40)
-			while over - j > 1:
-				var k := (j + over) / 2
-				if clear_way(raw[i], raw[k]):
-					j = k
-				else:
-					over = k
-			pts.append(raw[j])
-			i = j
-	if n > 0 and Vector2i(raw[-1].floor()) == Vector2i(goal.floor()):
-		pts[-1] = goal
-	var out := PackedVector2Array()
-	var before := Vector2.ZERO
-	for i in pts.size():
-		var room := Vector2.ZERO
-		if i > 0 and i < pts.size() - 1:
-			var side := (pts[i + 1] - pts[i - 1]).normalized().orthogonal()
-			var best := 0.0
-			for s: float in [1.0, -1.0]:
-				var wide := 0.0
-				while wide < LANES and free_at(pts[i] + side * s * (wide + 0.9)):
-					wide += 0.5
-				if wide > best:
-					best = wide
-					room = side * s * wide
-			while room != Vector2.ZERO and not (clear_way(pts[i - 1] + before, pts[i] + room) and clear_way(pts[i] + room, pts[i + 1])):
-				room = room * 0.5 if room.length() > 0.5 else Vector2.ZERO
-		out.append(pts[i])
-		out.append(room)
-		before = room
-	_routes[key] = out
-	return out
-
-
-## The free cell at a place, or beside what stands there on the side one comes from.
-func _beside(goal: Vector2, from: Vector2) -> Vector2i:
-	var c := Vector2i(goal.floor())
-	if free_at(goal):
-		return c
-	for ring in range(1, 20):
-		var best := c
-		var low := INF
-		for y in range(-ring, ring + 1):
-			for x in range(-ring, ring + 1, 1 if absi(y) == ring else ring * 2):
-				var q := Vector2(c.x + x + 0.5, c.y + y + 0.5)
-				var d := q.distance_to(from) + q.distance_to(goal)
-				if d < low and free_at(q):
-					low = d
-					best = c + Vector2i(x, y)
-		if best != c:
-			return best
-	return c
-
-
-## From cell to cell. It is looked for from the goal, since a goal walled in is found out at once that way; the other way
-## round the whole map would be searched. Then the nearest place outside will do.
-func _search(a: Vector2i, b: Vector2i) -> PackedVector2Array:
-	var raw := astar.get_point_path(b, a)
-	if raw.is_empty():
-		if _pocket(a):
-			return astar.get_point_path(a, b, true)
-		var there := _outside(b)
-		raw = astar.get_point_path(there, a)
-		if raw.is_empty():
-			return astar.get_point_path(a, b, true)
-	raw.reverse()
-	return raw
-
-
-func _outside(c: Vector2i) -> Vector2i:
-	for ring in range(1, 12):
-		for y in range(-ring, ring + 1):
-			for x in range(-ring, ring + 1, 1 if absi(y) == ring else ring * 2):
-				var q := c + Vector2i(x, y)
-				if inside_map(q) and blocked[q.x + q.y * size.x] == 0 and not _pocket(q):
-					return q
-	return c
-
-
-## Whether a cell is walled in with few others.
-func _pocket(c: Vector2i) -> bool:
-	var seen := {c: true}
-	var open: Array[Vector2i] = [c]
-	while not open.is_empty():
-		var at: Vector2i = open.pop_back()
-		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var q := at + step
-			if inside_map(q) and blocked[q.x + q.y * size.x] == 0 and not seen.has(q):
-				if seen.size() > 60:
-					return false
-				seen[q] = true
-				open.append(q)
-	return true
-
-
 ## Moves a body as far as walls let it, along them if need be.
 func _shift(u: Unit, to: Vector2) -> void:
 	to = to.clamp(Vector2(0.3, 0.3), Vector2(size) - Vector2(0.3, 0.3))
-	if u.flies or free_at(to) or not free_at(u.pos):
+	if u.flies:
 		u.pos = to
+	elif free_at(to):
+		u.pos = _out(to, u.keep)
+	elif not free_at(u.pos): # a house stands on it: _free leads it out
+		if not u in _caught:
+			_caught.append(u)
 	elif free_at(Vector2(to.x, u.pos.y)):
-		u.pos.x = to.x
+		u.pos = _out(Vector2(to.x, u.pos.y), u.keep)
 	elif free_at(Vector2(u.pos.x, to.y)):
-		u.pos.y = to.y
+		u.pos = _out(Vector2(u.pos.x, to.y), u.keep)
 	else:
 		u.path_to = Vector2.INF
 
 
-## Bodies on one another push apart; who stands in a fight yields least. A quarter of the bodies look for their neighbours
-## each tick, and half of the pairs are dealt with.
+## Who was caught under a new house slips out on the nearest side.
+func _free_caught() -> void:
+	for i in range(_caught.size() - 1, -1, -1):
+		var u := _caught[i]
+		if u.hp <= 0.0 or u.inside != 0 or u.flies or free_at(u.pos):
+			_caught.remove_at(i)
+			if u.hp > 0.0 and u.inside == 0 and not u.flies:
+				u.pos = _out(u.pos, u.keep)
+				u.home = u.pos
+				u.path_to = Vector2.INF
+			continue
+		var k := u.girth
+		u.pos = u.pos.move_toward(_spot(k, _nearest_in(k, -1, u.pos)), 0.3)
+
+
+## Bodies on one another push apart. A quarter of the bodies look for their neighbours each tick, and half of the pairs are
+## dealt with; what comes of it is spread over the ticks between, or they would shake.
 func _part() -> void:
+	if not _caught.is_empty():
+		_free_caught()
 	_pair(tick & 3)
-	var moved := PackedInt32Array()
 	for quarter: int in [tick & 3, (tick + 2) & 3]:
 		var pairs := _pairs[quarter]
 		var needs := _needs[quarter]
@@ -361,6 +326,9 @@ func _part() -> void:
 			var a := pairs[k * 2]
 			var b := pairs[k * 2 + 1]
 			var need := needs[k]
+			var foes := need < 0.0
+			if foes:
+				need = -need
 			var away := _px[a] - _px[b]
 			var d2 := away.length_squared()
 			if d2 >= need * need:
@@ -373,65 +341,171 @@ func _part() -> void:
 			var ga := _go[a]
 			var gb := _go[b]
 			var deep := need - sqrt(d2)
-			var still := ga == Vector2.ZERO and gb == Vector2.ZERO
-			if still and deep < 0.04:
+			var stands := gb == Vector2.ZERO
+			if ga == Vector2.ZERO and stands and deep < 0.04:
 				continue
-			var ha := _heft[a]
-			var part := _heft[b] / (ha + _heft[b])
 			away /= d
-			var pa := away * (deep * part)
-			var pb := away * (deep * (part - 1.0))
-			if gb == Vector2.ZERO:
-				if ga.dot(away) < 0.0: # b stands in the way of a, who goes round
-					_halt[a] = tick
-					_slip(a, ga, away)
+			var part := _heft[b] / (_heft[a] + _heft[b])
+			if stands:
+				if ga != Vector2.ZERO:
+					if foes:
+						part = 1.0
+						_foe[a] = tick
+					elif _heft[b] > _rad[b] * _rad[b] * 40.0:
+						_held[a] = tick
+					if ga.dot(away) < 0.0: # b stands in the way of a, who goes round
+						if not foes and _far[a] and _heft[b] < _rad[b] * _rad[b] * 0.8:
+							_shoo(a, b, ga, away)
+						else:
+							_halt[a] = tick
+							_slip(a, ga, away)
 			elif ga == Vector2.ZERO:
+				if foes:
+					part = 0.0
+					_foe[b] = tick
+				elif _heft[a] > _rad[a] * _rad[a] * 40.0:
+					_held[b] = tick
 				if gb.dot(away) > 0.0:
-					_halt[b] = tick
-					_slip(b, gb, -away)
-			elif ga.dot(gb) <= 0.0 and (_halt[a] > tick - 20 or _halt[b] > tick - 20): # both go round somebody
-				if ga.dot(away) < 0.0:
-					_slip(a, ga, away)
-				if gb.dot(away) > 0.0:
-					_slip(b, gb, -away)
-			elif ga.dot(gb) <= 0.0: # they meet: each steps aside
-				var t := away.orthogonal()
-				pa += t * (ga.dot(away) if ga.dot(t) < (0.0 if a & 1 else 0.02) else -ga.dot(away))
-				pb += t * (gb.dot(away) if gb.dot(t) > (0.0 if b & 1 else 0.02) else -gb.dot(away))
+					if not foes and _far[b] and _heft[a] < _rad[a] * _rad[a] * 0.8:
+						_shoo(b, a, gb, -away)
+					else:
+						_halt[b] = tick
+						_slip(b, gb, -away)
+			else:
+				var wa := _want[a]
+				var wb := _want[b]
+				var ahead := -wa.dot(away) # how much b is in the way of a
+				var behind := wb.dot(away)
+				if wa.dot(wb) < -0.5 * wa.length() * wb.length(): # they meet, and each steps aside
+					if ahead > 0.0:
+						_halt[a] = tick
+						_aside(a, wa, away)
+					if behind > 0.0:
+						_halt[b] = tick
+						_aside(b, wb, -away)
+				else:
+					var close := (gb - ga).dot(away) * minf(deep / need * 12.0, 0.3)
+					if close <= 0.04:
+						pass
+					elif ahead > behind: # who has the other before him waits for him
+						_yield(a, ga, away * close)
+					else:
+						_yield(b, gb, away * -close)
 			if _push[a] == Vector2.ZERO:
-				moved.append(a)
+				_shoved.append(a)
 			if _push[b] == Vector2.ZERO:
-				moved.append(b)
-			_push[a] += pa
-			_push[b] += pb
-	for s in moved:
+				_shoved.append(b)
+			_push[a] += away * (deep * part)
+			_push[b] += away * (deep * (part - 1.0))
+	var still := PackedInt32Array()
+	for s in _shoved:
 		var push := _push[s]
-		if push == Vector2.ZERO:
-			continue
-		_push[s] = Vector2.ZERO
 		var u := _who[s]
-		if u == null or u.inside != 0 or u.d.has("rail"):
+		_push[s] = Vector2.ZERO
+		if push == Vector2.ZERO or u == null or u.inside != 0 or u.railed:
 			continue
-		_shift(u, u.pos + push.limit_length(0.4))
-		_px[s] = u.pos
+		var now := (push * 0.5).limit_length(0.2)
+		if push.length_squared() > 0.001:
+			_push[s] = (push - now).limit_length(0.3)
+			still.append(s)
+		else:
+			now = push
+		now += u.pos
+		if u.flies or _rim[int(now.x) + int(now.y) * size.x] != 0:
+			_shift(u, now)
+			now = u.pos
+		else:
+			u.pos = now
+		_px[s] = now
+	_shoved = still
+
+
+## An idle friend stands in the way of `s`, who still has far to go: he steps aside, to the side he is on already.
+func _shoo(s: int, idle: int, way: Vector2, away: Vector2) -> void:
+	var t := way.orthogonal()
+	if t.dot(away) > 0.0:
+		t = -t
+	if _push[idle] == Vector2.ZERO:
+		_shoved.append(idle)
+	_wait[idle] = tick
+	_push[idle] += t * 1.5 + way * 0.5
+	_yield(s, way, away * (-0.2 * way.dot(away)))
+
+
+## Somebody comes towards `s`: it sidesteps without stopping.
+func _aside(s: int, way: Vector2, away: Vector2) -> void:
+	var t := away.orthogonal()
+	var side := way.dot(t)
+	if _meet[s] >= tick - 10:
+		side = _hand[s]
+	elif absf(side) < 0.02:
+		side = 1.0 # both to the same hand, so that they pass
+	t *= signf(side)
+	if not free_at(_px[s] + t * 0.8) and _layer[s] == 1:
+		t = Vector2.ZERO
+	else:
+		_hand[s] = signf(side)
+		_meet[s] = tick
+	if _push[s] == Vector2.ZERO:
+		_shoved.append(s)
+	_push[s] += t * way.length()
 
 
 ## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
 func _slip(s: int, way: Vector2, away: Vector2) -> void:
 	var t := away.orthogonal()
 	var side := way.dot(t)
-	if _bump[s] >= tick - 6: # it keeps to a side it once took
-		side = _round[s].dot(t)
+	if _bump[s] >= tick - 25: # it keeps to a side it once took, or it would go to and fro before a row of them
+		side = _hand[s]
+	elif _held[s] == tick and _far[s]:
+		side = _short_side(s, way) * signf(way.normalized().orthogonal().dot(t) + 0.0001)
 	elif absf(side) < 0.02:
 		side = 1.0 if s & 1 else -1.0
 	t *= signf(side)
-	_bump[s] = tick
-	_round[s] = t
 	var u := _who[s]
+	_bump[s] = tick
 	if u != null:
+		if not u.flies and not free_at(_px[s] + t * (u.keep + 0.3)): # not into the rock
+			t = -t
+			side = -side
+		_hand[s] = signf(side)
+		_round[s] = t
+		_off[s] = away
 		u.vel = t * way.length()
-		u.wake = mini(u.wake, tick + 3)
+		u.wake = mini(u.wake, tick + 4)
 		_go[s] = u.vel
+
+
+## Friends who hold stand in the way of `s`, shoulder to shoulder: 1 or -1, on which side of its way the row of them ends sooner.
+func _short_side(s: int, way: Vector2) -> float:
+	var u := _who[s]
+	var across := way.normalized().orthogonal()
+	var left := 0.0
+	var right := 0.0
+	var seen := {}
+	var open: Array[Unit] = near(u.pos + way.normalized() * u.r, u.r + 0.3, u.team)
+	while not open.is_empty() and seen.size() < 40:
+		var o: Unit = open.pop_back()
+		if seen.has(o.id) or o == u or o.moving or o.structure or o.flies != u.flies:
+			continue
+		seen[o.id] = true
+		var off := (o.pos - u.pos).dot(across)
+		left = maxf(left, off + o.r)
+		right = maxf(right, o.r - off)
+		open.append_array(near(o.pos, o.r + u.r * 2.0, u.team)) # it does not fit between these two
+	return 1.0 if left < right else -1.0
+
+
+## Somebody slower goes before `s`, or comes from the side: it slows down and keeps beside him.
+func _yield(s: int, way: Vector2, much: Vector2) -> void:
+	var u := _who[s]
+	if u == null:
+		return
+	_wait[s] = tick
+	_lean[s] = much / maxf(u.pace * DT, 0.01)
+	u.vel = way + much
+	u.wake = mini(u.wake, tick + 5)
+	_go[s] = u.vel
 
 
 ## Who of a quarter of all bodies has whom beside it.
@@ -443,6 +517,7 @@ func _pair(quarter: int) -> void:
 		if layer == 0 or layer == 3:
 			continue
 		var p := _px[a]
+		var team := _who[a].team
 		var ra := _rad[a]
 		var span := ra + 1.0 + MARGIN
 		var x0 := maxi(int(p.x - span) / BUCKET, 0)
@@ -458,7 +533,7 @@ func _pair(quarter: int) -> void:
 							if p.distance_squared_to(_px[b]) < (need + MARGIN) * (need + MARGIN):
 								pairs.append(a)
 								pairs.append(b)
-								needs.append(need)
+								needs.append(need if side == team else -need)
 						b = _next[b]
 	_pairs[quarter] = pairs
 	_needs[quarter] = needs

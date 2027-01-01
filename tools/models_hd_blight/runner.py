@@ -1,5 +1,6 @@
 """The Runner: it goes on all fours, on bone where its hands were. Its spine has burst into a sail of growth, and what it
-was buried in streams out behind it."""
+was buried in streams out behind it. What steers it is a rod that grows from its neck and holds the light a hand's breadth before
+its nose: it runs because it never gets there."""
 import math
 
 import numpy as np
@@ -15,6 +16,8 @@ SH, EL, WR = V(0.15, 0.12, 0.52), V(0.04, 0.285, 0.44), V(0.24, 0.30, 0.15)
 HIP, KNEE, ANKLE = V(-0.29, 0.08, 0.44), V(-0.13, 0.19, 0.31), V(-0.35, 0.185, 0.15)
 HEAD, JAW = V(0.30, 0, 0.565), V(0.35, 0, 0.545)
 SPINE = [(-0.36, 0, 0.475), (-0.22, 0, 0.53), (-0.06, 0, 0.575), (0.10, 0, 0.625), (0.22, 0, 0.615), (0.31, 0, 0.585)]
+ROD = [(0.06, 0.0, 0.60), (0.04, 0.02, 0.80), (0.16, 0.05, 0.985), (0.40, 0.065, 1.04), (0.62, 0.06, 0.97), (0.745, 0.05, 0.855)]
+LURE = V(0.79, 0.05, 0.70)
 SICK = [((-0.06, 0, 0.58), 0.12), ((0.08, 0, 0.62), 0.15), ((0.2, 0, 0.61), 0.1)]
 
 
@@ -124,6 +127,24 @@ def head():
     return out
 
 
+def lure():
+    pts = np.array(ROD, float)
+
+    def who(P):
+        t = np.array([np.argmin(np.linalg.norm(spline(pts, np.linspace(0, 1, 41)) - p, axis=1)) / 40 for p in P])
+        a, b = 1 - smooth((t - 0.04) / 0.2), smooth((t - 0.45) / 0.3)
+        return {"chest": a, "rod1": (1 - a) * (1 - b), "rod2": (1 - a) * b}
+
+    def cane(c):
+        t = np.clip(c.q[:, 0] / 1.1, 0, 1)
+        return plain(c, mix(np.tile(rgb("#3a1d78"), (c.n, 1)), np.tile(rgb("#7c45d0"), (c.n, 1)), step(0.1, 0.9, t)), 0.5, edge="#b48cf0", edgy=0.5)
+    out = [limb(pts, [0.046, 0.040, 0.034, 0.028, 0.021, 0.014], (5, 14), (30, 150), cane, up=(0, 1, 0)).on(who).set(name="rod", dens=1.0, reach=0.02, soft=75)]
+    out.append(limb([pts[-1], (pts[-1] + LURE) / 2 + (0.012, 0, 0.01), LURE + (0, 0, 0.03)], [0.013, 0.008, 0.009], (4, 3), (16, 20), cane).on("bud").set(name="thread", dens=0.7, ghost=True))
+    lamp = lathe([(-0.085, 0.0), (-0.060, 0.044), (-0.012, 0.066), (0.034, 0.046), (0.062, 0.0)], 7, 30, ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(LURE[2] + 0.06, LURE[2] - 0.045, c.P[:, 2])), 0.0, "z")
+    out.append(lamp.move(*LURE).on("bud").set(name="lamp", dens=1.0, soft=80, ghost=True))
+    return out
+
+
 def winding(c):
     """The owner's colour: a sheet wound round the loins that runs out into three long tails."""
     def edge(c, d):
@@ -152,7 +173,7 @@ def winding(c):
             return {"hips": h, "tail1": (1 - h) * a, "tail2": (1 - h) * (1 - a) * (1 - b), "tail3": (1 - h) * (1 - a) * b}
         flat = lambda c, d: {**d, "col": np.clip(d["col"] * 1.6, 0, 1) * (1 - 0.45 * step(0.03, 0.0, wide * 0.95 - np.abs(c.q[:, 0])))[:, None]}
         return sheet(fn, (4, 9), (40, 110), 0.008, shroud(team=1.0, stripe=flat), bump=lambda u, v: 0.004 * np.sin(u * 14 + v * 5)).on(who)
-    out += [tail(0.0, 0.03, 0.56, 0.062, 0.05, 0.0).set(name="tail", dens=0.9), tail(0.05, 0.14, 0.42, 0.04, 0.02, 2.0).set(name="tail 2", dens=0.8), tail(-0.055, -0.13, 0.36, 0.042, 0.03, 4.0).set(name="tail 3", dens=0.8)]
+    out += [tail(0.0, 0.03, 0.44, 0.075, 0.05, 0.0).set(name="tail", dens=0.9), tail(0.05, 0.14, 0.36, 0.050, 0.02, 2.0).set(name="tail 2", dens=0.8), tail(-0.055, -0.13, 0.32, 0.050, 0.03, 4.0).set(name="tail 3", dens=0.8)]
     return out
 
 
@@ -171,10 +192,13 @@ def runner(textures=True):
     b("shin.L", KNEE, "thigh.L")
     b("foot.L", ANKLE, "shin.L")
     b("tail1", (-0.36, 0, 0.485), "hips")
-    b("tail2", (-0.55, 0, 0.5), "tail1")
-    b("tail3", (-0.74, 0, 0.47), "tail2")
+    b("tail2", (-0.51, 0, 0.5), "tail1")
+    b("tail3", (-0.66, 0, 0.47), "tail2")
+    b("rod1", ROD[0], "chest")
+    b("rod2", ROD[3], "rod1")
+    b("bud", ROD[5], "rod2")
     c = body()
-    m.add(flesh(c), sail(), head(), winding(c))
+    m.add(flesh(c), sail(), head(), lure(), winding(c))
     import runner_moves
     runner_moves.clips(m)
     m.build(textures)

@@ -40,5 +40,8 @@ def archer(textures=True):
     swell(m, {"head": 1.13, "hand.L": 1.24, "hand.R": 1.30, "foot.L": 1.16, "foot.R": 1.16, "pad.L": 1.12, "pad.R": 1.14,
               "bow": (1.10, "hand.L"), "limbT": (1.16, "hand.L"), "limbB": (1.16, "hand.L"), "string": (1.16, "hand.L"), "quiver": 1.15})
     grow(m, {"blade": (1.25, 1.5, 1.0), "knee": 1.08, "buckle": 1.25})
+    import archer_stim
+    archer_stim.more(m)
+    m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m
