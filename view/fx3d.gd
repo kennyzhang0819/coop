@@ -987,6 +987,10 @@ func _at_ore(p: Vector2) -> bool:
 	return _ore.has(p)
 
 
+func _on_act(e: Dictionary) -> void:
+	units.acts.begin(e, world.tick)
+
+
 func _on_trained(e: Dictionary) -> void:
 	if not sees(e.pos):
 		return
