@@ -2,7 +2,7 @@ extends SceneTree
 ## Frames of the board in motion, for ffmpeg: xvfb-run -a -s "-screen 0 1280x720x24" godot --fixed-fps 12 --resolution 1280x720 --path .
 ## -s tools/clip3d.gd -- map=moor hd=1 pack=0 <folder>:<x>,<y>[,<x to>,<y to>] [frames=48] [army=<x>,<y>] [held=<seconds>]
 ## [share=<from>-<to>: only these frames, so that several runs can work on one clip] [distance=<metres>]
-## [fight=<x>,<y>: painted Archers from the left, Brutes and Shamblers from the right]
+## [fight=<x>,<y>: Archers, Thornblades and Howitzers from the left, Brutes and Shamblers from the right]
 ## [stroll=<x>,<y>,<x to>,<y to>: three Archers and a Thornblade walk there]
 ## The camera glides from the first cell to the second. Then: ffmpeg -framerate 12 -i <folder>/%03d.jpg out.mp4
 
@@ -39,7 +39,7 @@ func _init() -> void:
 			for side in 2:
 				var ids: Array = []
 				for i in 10:
-					var kind: String = "archer" if side == 0 else ("brute" if i % 10 < 4 else "shambler")
+					var kind: String = ("howitzer" if i == 7 or i == 9 else "thornblade" if i == 0 or i == 4 else "archer") if side == 0 else ("brute" if i < 4 else "shambler")
 					var at := m + Vector2((-9.0 - i / 5 * 1.8) if side == 0 else (7.0 + i / 4 * 2.2), (i % 5 - 2) * 1.9 if side == 0 else (i % 4 - 1.5) * 2.4)
 					ids.append(board.world.spawn(kind, side * 2, board.world.near_free(at)).id)
 				board.world.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": m}})

@@ -57,7 +57,7 @@ One corner, done well, before anything is done everywhere: a stretch of the moor
 
 ### The map, as tried
 
-`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/map_*; the clip is `tools/clip3d.gd` with `fight=65,52 stroll=67,60,53.4,56.5`.
+`map=moor hd=1 paint=1` (`view/hd/dresser.gd` then reads `data/land/painted/moor.json`). Cells and play are the night moor's. Pictures: docs/images/painted/map_*; the clip is `tools/clip3d.gd` with `fight=66,51 stroll=62,58,53.2,51.4`.
 
 - **Ground**: two pictures painted stroke by stroke by `tools/hd_map/painted/ground.py`, a fine one of the corner (`corner`: 56 cells on 2048) and a broad one of everything. Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint, so the ground costs two reads a pixel and what stands still casts no shadow.
 - **Leaves** (`leaves.py`): crowns, firs, bushes and ferns are tiers of cut-out cards, each a shingle of pointed leaves painted with its own light: three colours in four tones from deep shade to sun, and where a card hangs on its clump picks the tone. No normal map, no baking; 570 to 1400 triangles a tree.
