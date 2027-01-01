@@ -14,7 +14,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg). Simple, to be made: Warren, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb.
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg). Simple, to be made: Warren, Whip Worm, Dart Nest, Moss Bulb.
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
@@ -192,6 +192,8 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Kennel | chestnut and cream quills | the striped awning |
 | Milk Den | wax, bone and milk | the cloth over the comb, five bibs |
 | Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
+| Flue | baked earth, warm within | the band, the wind-sock, a scarf |
+| Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
 
 ## The Humans, painted
 
