@@ -817,32 +817,6 @@
    }
   }
  },
- "ghoul": {
-  "faction": "blight",
-  "height": 0.92,
-  "wide": 1.39,
-  "tris": 1854,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.26
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "glaive_fern": {
   "faction": "plants",
   "height": 1.54,
