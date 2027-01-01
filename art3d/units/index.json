@@ -87,28 +87,6 @@
    }
   }
  },
- "battle_bus": {
-  "faction": "blight",
-  "height": 4.29,
-  "wide": 5.59,
-  "tris": 5730,
-  "stride": 3.9,
-  "long": 5.6,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 2.0,
-    "loop": false
-   }
-  }
- },
  "bile_pump": {
   "faction": "beasts",
   "height": 2.97,
@@ -657,28 +635,6 @@
   "clips": {
    "idle": {
     "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "freighter": {
-  "faction": "blight",
-  "height": 3.1,
-  "wide": 4.8,
-  "tris": 5448,
-  "stride": 2.26,
-  "long": 4.8,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
     "loop": true
    },
    "death": {

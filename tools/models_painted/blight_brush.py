@@ -177,3 +177,34 @@ def tight(a, b, r, skin):
     ring = [x * math.cos(t) * r + y * math.sin(t) * r for t in np.radians((90, 210, 330))]
     v = [V(*a) + q for q in ring] + [V(*b) + q for q in ring]
     return poly(np.array(v), [(0, 2, 1), (3, 4, 5)] + [(i, (i + 1) % 3, 3 + (i + 1) % 3) for i in range(3)] + [(i, 3 + (i + 1) % 3, 3 + i) for i in range(3)], 0.0, skin, cut=0)
+
+
+IRON = "#3c3d49"
+
+
+def iron(col=IRON, rusty=0.35, team=None):
+    """Dull plate with few large patches of rust. team(c): where it wears the owner's colour."""
+    def f(c):
+        n = c.noise(0.34, 2, 9)
+        a = mix(tile(c, col), tile(c, "#6a4536"), step(0.72 - 0.25 * rusty, 0.80 - 0.25 * rusty, n))
+        d = plain(c, a * (0.92 + 0.2 * c.noise(0.5, 1, 3))[:, None], 0.5, 0.2, edge="#a6a8b6", edgy=0.9)
+        if team is not None:
+            k = team(c).astype(np.float32)
+            d["col"] = mix(d["col"], tile(c, "#a29ca0"), k)
+            d["team"] = np.maximum(d["team"], k)
+        return d
+    return f
+
+
+def dyed(hem=None, more=None):
+    """Cloth or paint in the owner's colour. hem(c): where it is worn to grey; more(c, d): what is drawn on it."""
+    def f(c):
+        n = c.noise(0.4, 2, 11)
+        a = tile(c, "#9a9498") * (0.92 + 0.22 * n)[:, None]
+        k = np.zeros(c.n, np.float32) if hem is None else hem(c).astype(np.float32)
+        d = plain(c, mix(a, tile(c, "#4c444c"), k), 0.95, edgy=0.2)
+        d["team"] = 1 - k
+        if more is not None:
+            d = more(c, d) or d
+        return d
+    return f
