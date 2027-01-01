@@ -151,22 +151,30 @@ def clips(m):
         p.move("tread_tail.L", -0.10 * sag, 0.05 * sag)
         p.turn("tread_tail.L", z=16 * sag)
 
+    lost = {}
+
     def stopped(p, t):
-        """Shot through: lurches, sinks on its right tracks, the gun drops and a wheel rolls off."""
-        s = t * 1.4
+        """Shot through: it heaves, sinks on its right tracks; the helm slides off its ring, the gun strikes the ground, a wheel rolls off."""
+        s = t * 1.5
         a = settle(s, 0.0, 1, 3.5, 7)
-        sag = ease(s, (0.12, 0), (0.6, 1, "in"))
-        thud = settle(s, 0.6, 1, 5, 9)
-        p.move("hull", -0.05 * ease(s, (0, 0), (0.12, 1, "out")), 0, 0.04 * max(a, 0) - 0.085 * sag + 0.012 * thud)
-        p.turn("hull", x=8 * sag + 2.5 * a + 1.2 * thud, y=-3 * a + 2.5 * sag)
-        p.turn("turret", x=3 * sag, z=ease(s, (0.05, 0), (0.7, -24, "out")))
-        p.turn("gun", y=ease(s, (0, 0), (0.1, -7, "out"), (0.62, 13, "in"), (0.72, 9.5), (0.82, 12)))
-        p.turn("skirt.R", x=-ease(s, (0.05, 0), (0.3, 48, "out"), (0.7, 20)))
+        sag = ease(s, (0.10, 0), (0.50, 1, "in"))
+        slide = ease(s, (0.30, 0), (0.88, 1, "in"))
+        thud = settle(s, 0.5, 1, 5, 9) + 0.8 * settle(s, 0.88, 1, 5, 9)
+        p.move("hull", -0.10 * ease(s, (0, 0), (0.12, 1, "out")), 0, 0.06 * max(a, 0) - 0.06 * sag + 0.014 * thud)
+        p.turn("hull", x=13 * sag + 3 * a + 1.4 * thud, y=-5 * a + 3 * sag)
+        p.turn("turret", x=17 * slide + 1.5 * thud, y=6 * slide, z=ease(s, (0.05, 0), (0.88, -46, "in")))
+        p.move("turret", 0.10 * slide, -0.34 * slide, -0.10 * slide)
+        p.turn("gun", y=ease(s, (0, 0), (0.1, -14, "out"), (0.50, 4), (0.90, 17, "in"), (1.0, 13), (1.1, 16)))
+        p.turn("skirt.R", x=-ease(s, (0.05, 0), (0.3, 70, "out"), (0.7, 34)))
         for side, q in (("L", 1), ("R", -1)):
-            p.turn(f"lid.{side}", x=-q * ease(s, (0, 0), (0.09, 60, "out"), (0.5, 24)))
+            p.turn(f"lid.{side}", x=-q * ease(s, (0, 0), (0.09, 120, "out"), (0.5, 96)))
         for i in range(5):
-            p.move(f"tread_wheel{i}.R", 0, -0.02 * sag, -0.03 * sag)
-        p.move("tread_nose.R", 0.10 * sag, 0, -0.05 * sag)
+            p.move(f"tread_wheel{i}.R", 0, -0.03 * sag, -0.02 * sag)
+        p.move("tread_nose.R", 0.14 * sag, -0.04 * sag, -0.05 * sag)
+        p.turn("tread_nose.R", z=-12 * sag)
+        tear(p, s, lost, [("tread_wheel0.L", (1.5, 1.3, 1.6), (40, 640, 30), 0.06, turn(x=86))])
+        for n, side, q, k in (("F", "L", 1, 48), ("B", "R", -1, 62)):
+            p.turn(f"leg{n}.{side}", x=-q * k * ease(s, (0.12, 0), (0.42, 1, "in"), (0.50, 0.86), (0.60, 1)))
 
     def s_idle(p, t):
         sieged(p, 2.7)
@@ -182,7 +190,7 @@ def clips(m):
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", 0.4, walk, True, trail(True, (-3, 0, 0)))
     m.clip("attack", 0.74, lambda p, t: shot(p, t * 0.74, 1.0, False), False, trail(False), hit=0.0)
-    m.clip("death", 1.4, stopped, False, trail(False))
+    m.clip("death", 1.5, stopped, False, trail(False))
     m.clip("death2", 1.5, blown, False, trail(False))
     m.clip("death3", 1.8, burnt, False, trail(False))
     m.clip("set", 2.7, lambda p, t: sieged(p, t * 2.7), False, trail(False))
