@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every check, four side by side; about two minutes on four cores. sh tests/all.sh [word ...]: only those whose name has one of the words.
+# Every check, four side by side; about a minute on four cores, three the very first time, which packs the pictures of the land. sh tests/all.sh [word ...]: only those whose name has one of the words.
 # A script error, or a file that cannot be loaded, fails a check, whatever the check itself says. speed_check measures time, so it runs alone at the end.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
