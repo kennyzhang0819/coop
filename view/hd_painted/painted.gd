@@ -62,6 +62,9 @@ func _steps() -> void:
 	for q: Array in look.get("signals", []):
 		_signal(q[0], Vector2(q[1], q[2]))
 	_lamplight(look.get("lamps", []))
+	var box := PaintedLand.box_of(ground.size)
+	for m: ShaderMaterial in materials:
+		m.set_shader_parameter("painted_box", box)
 	if theme.has("mist"): # what the land ends in
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
@@ -89,7 +92,8 @@ func _sunny() -> void:
 	i.clear_mipmaps()
 	i.convert(Image.FORMAT_L8)
 	look["open_map"] = ImageTexture.create_from_image(i)
-	look["open_box"] = Vector4(-8, -16, 184, 176) # as tools/hd_map/painted/ground.py has it
+	var box := PaintedLand.box_of(ground.size)
+	look["open_box"] = Vector4(box.x, box.y, box.x + box.z, box.y + box.z)
 
 
 func _plane(named: String, m: ShaderMaterial, box: Rect2, y: float) -> void:

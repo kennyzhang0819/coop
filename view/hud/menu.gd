@@ -8,7 +8,7 @@ const Quality := preload("res://view/quality3d.gd")
 const Start := preload("res://view/hud/start.gd")
 const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
-	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
+	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["colour", "Unit colour"], ["ground", "HUD ground"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
 	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"]],
 }
 const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "Grid"]}
@@ -223,7 +223,9 @@ func _settings() -> void:
 		Brush.text(self, Vector2(x, y), q[1], hud.font_px(18), s[1][0])
 		var a := Vector2(hud.px(34), hud.px(34))
 		var wide: float = hud.px(164)
-		if v is bool:
+		if k == "colour":
+			_swatches(Vector2(right, y), v)
+		elif v is bool:
 			var words: Array = WORDS.get(k, ["Off", "On"])
 			var act: Callable = hud.play.fullscreen if k == "full" else _change.bind(k, not v)
 			_button(Rect2(right - wide, y - a.y / 2, wide, a.y), k, words[int(v)], act, Brush.GOLD if v or WORDS.has(k) else s[1][1], 18)
@@ -240,6 +242,22 @@ func _settings() -> void:
 		if Settings.wasd:
 			Brush.text(self, Vector2(x, foot), "W A S D only move the view. Attack is %s" % Keys.says(Keys.of_command("amove")), hud.font_px(16), s[1][1])
 		_button(Rect2(s[0].end.x - hud.px(164), foot - hud.px(17), hud.px(130), hud.px(34)), "usual_controls", "All defaults", _usual_controls, s[1][2], 17)
+
+
+## The colours one's units can have, the chosen one in a ring.
+func _swatches(at: Vector2, now: String) -> void:
+	var all: Array = Settings.CHOICES.colour
+	var each: float = hud.px(34)
+	for i in all.size():
+		var mid := at - Vector2((all.size() - i - 0.5) * each, 0)
+		var r := Rect2(mid - Vector2.ONE * each / 2.0, Vector2.ONE * each)
+		var c: Color = Settings.Dyes.CHOICE[all[i]]
+		var st: int = hud.state("colour_" + all[i], r)
+		draw_circle(mid, hud.px(12 if st > 0 or all[i] == now else 10), Brush.INK, true, -1.0, true)
+		draw_circle(mid, hud.px(10.5 if st > 0 or all[i] == now else 8.5), c, true, -1.0, true)
+		if all[i] == now:
+			draw_arc(mid, hud.px(14), 0.0, TAU, 40, Brush.CREAM, hud.px(2), true)
+		spots.append({"r": r, "id": "colour_" + all[i], "act": _change.bind("colour", all[i])})
 
 
 ## Every key, in columns by what it is for. A press on one, then the new key.
@@ -334,4 +352,6 @@ func _take_up(k: String) -> void:
 		Quality.level = Settings.quality
 		Quality.scale = Settings.scale
 		get_tree().call_group("light", "again")
+	if k == "colour":
+		hud.play.board.units.dye_anew()
 	hud.settle()

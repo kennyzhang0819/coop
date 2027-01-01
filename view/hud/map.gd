@@ -17,8 +17,8 @@ const LANDS := {
 	"foundry": [Color("6f6070"), Color("92808c"), Color("3b3240"), Color("c2481c"), Color("f0923c")],
 }
 const Camps := preload("res://sim/camps.gd")
+const Dyes := preload("res://view/dyes.gd")
 const TRACK := Color("3d3836")
-const DOTS: Array[Color] = [Color("ff5a5f"), Color("ffc83d"), Color("a877ff"), Color("cfc6b8")]
 
 var hud: CanvasLayer
 var spots: Array = []
@@ -151,7 +151,7 @@ func _draw_dots() -> void:
 			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))
-			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else DOTS[mini(o.owner, 3)])
+			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else Dyes.dot(o.owner))
 			if turn == 2:
 				col = Color.WHITE
 			var r := Rect2((at(o.pos) - Vector2(s, s) / 2.0).round(), Vector2(s, s).round())

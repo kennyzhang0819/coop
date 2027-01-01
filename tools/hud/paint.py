@@ -8,7 +8,12 @@ INK = (0.17, 0.11, 0.20)
 LIGHT = np.array([-0.52, -0.62, 0.59])
 
 
+OWN = ['#c8323c'] # what 'ours' stands for while it is painted
+
+
 def rgb(h):
+    if h == 'ours':
+        h = OWN[0]
     h = h.lstrip('#')
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 

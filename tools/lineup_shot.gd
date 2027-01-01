@@ -14,7 +14,7 @@ func _init() -> void:
 	var rows := 1
 	var gap := 2.9
 	var yaw := 1000.0
-	var team: Color = Units.OWNERS[0]
+	var team: Color = Units.Dyes.owner(0)
 	var who: Array[String] = []
 	var shots: Array[String] = []
 	for a in OS.get_cmdline_user_args():

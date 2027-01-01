@@ -1,7 +1,7 @@
 extends SceneTree
 ## Frames of the board in motion, for ffmpeg: xvfb-run -a -s "-screen 0 1280x720x24" godot --fixed-fps 12 --resolution 1280x720 --path .
 ## -s tools/clip3d.gd -- map=moor pack=0 <folder>:<x>,<y>[,<x to>,<y to>] [frames=48] [army=<x>,<y>]
-## [share=<from>-<to>: only these frames, so that several runs can work on one clip] [distance=<metres>]
+## [share=<from>-<to>: only these frames, so that several runs can work on one clip] [distance=<metres>] [flat=1]
 ## [fight=<x>,<y>: Archers, Thornblades and Howitzers from the left, Brutes and Shamblers from the right]
 ## [stroll=<x>,<y>,<x to>,<y to>: three Archers and a Thornblade walk there]
 ## The camera glides from the first cell to the second. Then: ffmpeg -framerate 12 -i <folder>/%03d.jpg out.mp4
@@ -22,6 +22,10 @@ func _init() -> void:
 			frames = int(a.substr(7))
 		if a.begins_with("share="):
 			share = [int(a.substr(6).get_slice("-", 0)), int(a.get_slice("-", 1))]
+		if a == "flat=1": # the painted ground without its bodies, to compare
+			var bodies := root.find_child("stones", true, false)
+			if bodies != null:
+				bodies.visible = false
 		if a.begins_with("distance="):
 			board.cam.loose = false
 			board.cam.dist = float(a.substr(9))

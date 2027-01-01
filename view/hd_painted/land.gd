@@ -53,6 +53,13 @@ func _draw_back() -> void:
 		_f[Ground.UPPER][i] = minf(_f[Ground.UPPER][i], 0.22 - du[i])
 
 
+## Where the pictures of a land of this size lie: first cell, how many cells they cover, how much of each is its own. `fit` in
+## tools/hd_map/painted/ground.py.
+static func box_of(size: Vector2i) -> Vector4:
+	var side := ceili((maxi(size.x, size.y) + 16) / 4.0 / 8.0) * 8
+	return Vector4(floori((size.x - 4 * side) / 2.0), floori((size.y - 4 * side) / 2.0), 4 * side, side * floorf(2016.0 / side) / 2048.0)
+
+
 var _dust: Image
 
 
@@ -62,7 +69,8 @@ func dust(p: Vector2) -> Color:
 		_dust = Kit.image(theme.get("art", "painted/") + "dust").duplicate() as Image
 		if _dust.is_compressed():
 			_dust.decompress()
-	return _dust.get_pixel(clampi(int(p.x) + 8, 0, _dust.get_width() - 1), clampi(int(p.y) + 16, 0, _dust.get_height() - 1))
+	var box := box_of(ground.size)
+	return _dust.get_pixel(clampi(int(p.x - box.x), 0, _dust.get_width() - 1), clampi(int(p.y - box.y), 0, _dust.get_height() - 1))
 
 
 func paint() -> void:

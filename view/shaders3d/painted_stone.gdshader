@@ -20,6 +20,7 @@ void fragment() {
 	float d = UV2.x;
 	float px = max(fwidth(d), 0.0005);
 	float sun = length(out_) > 0.01 ? dot(normalize(out_), SUN) : 0.0;
+	sun *= mix(1.0, -0.8, step(0.5, UV2.y)); // sunk: shade falls in on the side of the sun
 	vec4 s = texture(sheet, UV);
 	vec3 t = COLOR.rgb;
 	t *= 1.0 + (s.b - 0.5) * 0.50;
