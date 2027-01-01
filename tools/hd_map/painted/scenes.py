@@ -11,7 +11,7 @@ LOW = 0.36  # one steps over it
 TAN = 0.6745  # of the camera: metres north hidden by a metre of height (tests/painted_check.gd)
 THIN = ("signpost", "banner", "cloth_banner", "lamp_post", "line", "wick")
 L, O, S = "painted/leaves/", "painted/old/", "painted/stones/"
-# [piece, x, y to the south, turn, size, up]; a name without a path is one of props.py
+# [piece, x, y to the south, turn, size, up]; a name without a path is one of moor_props.py
 SCENES = {
     "well": [("well", 0, -0.3, 8), ("fence_a", -0.4, -1.75, 3), ("handcart", 2.45, 0.35, -18), ("barrels", -2.1, -0.2, 0), ("sacks", -1.5, 1.1, 20), ("pots", 1.5, 1.35, 0, 0.9), (L + "fern_a", -3.0, 0.9, 0), (L + "bush_a", 2.2, -1.5, 0)],
     "trader": [("stall", 0, -0.4, 4), ("cloth_awning", 0, -0.4, 4), ("crates", -2.55, -0.3, 15), ("barrels", 2.5, -0.5, 30), ("pots", 2.2, 1.0, 0), ("sacks", -1.9, 1.15, 0), ("crate_open", 0.3, 1.4, -12, 0.9), (L + "bush_b", -2.6, -1.8, 0), ("lamp", 1.75, 0.45, 0)],

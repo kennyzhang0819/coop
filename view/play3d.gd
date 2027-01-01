@@ -257,6 +257,7 @@ func _process(delta: float) -> void:
 	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < p.lasts * 1000.0)
 	mission.signals()
 	mission.dens(delta)
+	mission.daylight()
 	marks.draw(delta)
 	signs.update()
 	words.update()

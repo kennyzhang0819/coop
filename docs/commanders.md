@@ -168,17 +168,17 @@ The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything 
 
 ## Measured
 
-Night Freight by the scripted player, who only attacks on the way and calls each power as it is ready (1 January 2027; with the Standard at 2% and 15%, before it was made stronger):
+Night Freight as it is now (the large foundry, from one hall and twelve workers), by the scripted player: he attacks on the way, leaves a third of the army at home, calls each power as it is ready. 1 January 2027, seeds 1 to 3, games won of three:
 
-| Seed 1 | Normal | Hard | Hard, all nodes | Cruel | Cruel, all nodes |
-| --- | --- | --- | --- | --- | --- |
-| Marshal | won | lost | won | won | lost |
-| Shepherd | won | won | won | lost | won |
-| Gardener | won | won | won | lost | won |
+| | Normal | Hard | Hard, all nodes |
+| --- | --- | --- | --- |
+| Marshal | 3 | 2 | 3 |
+| Shepherd | 3 | 3 | 2 |
+| Gardener | 3 | 1 | 3 |
 
-Seeds 2 and 3 on Hard: the Marshal and the Shepherd won both, the Gardener one.
+So Normal stands without nodes. Three games are few, and say about Hard only where to look: the Gardener has the smallest losses and is late at the trains; the Shepherd with all nodes fills his 200 with wolves that come for nothing (They Stay, Endless Tide), where dear units would do more.
 
-The Marshal on Hard, seeds 1 to 10:
+The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 
 | | Won | Units lost a game | Foes killed |
 | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ The Marshal on Hard, seeds 1 to 10:
 | with the Standard at 2% and 15% | 8 | 195 | 424 |
 | as it is now: 3%, 20%, stripes sooner | 9 | 187 | 431 |
 
-That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge. He falls on Hard when his hall does, while the army is at a train.
+That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
 
 ## Decided on the way
 
