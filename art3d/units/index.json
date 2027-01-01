@@ -259,32 +259,6 @@
    }
   }
  },
- "changeling": {
-  "faction": "beasts",
-  "height": 1.06,
-  "wide": 0.9,
-  "tris": 1538,
-  "stride": 0.62,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.45,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.2
-   },
-   "death": {
-    "seconds": 0.8,
-    "loop": false
-   }
-  }
- },
  "chop_shop": {
   "faction": "blight",
   "height": 3.34,
