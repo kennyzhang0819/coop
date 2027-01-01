@@ -12,7 +12,7 @@ Everything a fight shows, in 3D. Pictures: [images/fx](images/fx), above all `ba
 | `view/zones3d.gd` | `world.zones`, and the fields of plants |
 | `view/states3d.gd` | buffs, long casts, loads, eggs, ghosts, buildings that rise |
 | `view/brood3d.gd` | models that are no units: eggs, larvae round a den, pods (16 at once) |
-| `view/bars3d.gd`, `view/moss3d.gd` | bars, with a square in the owner's colour; moss |
+| `view/bars3d.gd`, `view/moss3d.gd` | bars, the whole width for health, with nothing of whose it is; moss |
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
 
 The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md](speed.md)) and `fx.show_all(...)` once a frame, after `units.show_all`.
