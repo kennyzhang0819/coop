@@ -1,7 +1,6 @@
 """Rock and turf of the painted moor: python3.13 tools/hd_map/painted/stones.py [rocks|stones|turf]. block_* step down from high ground
 over the gap before it (top edge at y = 0, foot 1.6 m before it, 2 m high); wall_* rise behind; bank_* hold the water back, their
 top at 1.6; lip_* is turf that hangs over an edge at z = 0."""
-import math
 import random
 import sys
 
@@ -27,25 +26,6 @@ def chunks(seed, w, h, rows, lean, deep=1.3, n=None):
             hewn(bm, r, ((a + b) / 2 * w - w / 2, front + deep / 2, (z + top) / 2), (l * 1.06, deep, (top - z) * 1.04), r.gauss(0, 0.13), 0.09, 0.7, 0.13)
         z += t
     sculpt.hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.30 - lean * 0.2, -0.2), (deep, -0.2), (0.35, h - 0.30), (deep, h - 0.22))])  # so that no gap is a hole
-    return bm
-
-
-def scree(seed, n):
-    """Stones that fell, the great ones by the cliff (y > 0), the small ones far."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    for i in range(n):
-        k = i / (n - 1)
-        s = 0.95 - 0.68 * k
-        hewn(bm, r, (r.uniform(-1.0, 1.0) * (0.5 + 0.6 * k), 0.45 - 1.25 * k, s * 0.20), (s * 1.15, s, s * 0.8), r.random() * 3, 0.25, 0.9, 0.17)
-    return bm
-
-
-def round_stone(seed, flat=0.75, long=1.0):
-    r = random.Random(seed)
-    bm = bmesh.new()
-    hewn(bm, r, (0, 0, flat * 0.34), (1.35 * long, 1.15, flat), r.random(), 0.08, 1.0, 0.17)
-    hewn(bm, r, (0.62 * long, -0.28, 0.13), (0.62, 0.55, 0.42), r.random() * 3, 0.15, 1.0, 0.18)
     return bm
 
 
@@ -84,13 +64,6 @@ def rocks():
     sculpt.bake("rocks", made, ROCK, 2048, 8, 0.16)
 
 
-def stones():
-    brush.HIGH = []
-    made = [("stone_a", round_stone(31), 170, worn), ("stone_b", round_stone(32, 1.0), 180, worn), ("stone_c", round_stone(33, 0.5, 1.4), 170, worn)]
-    made += [("scree_a", scree(41, 8), 420, worn, 0.035), ("scree_b", scree(42, 6), 340, worn, 0.035), ("scree_c", scree(43, 10), 480, worn, 0.035)]
-    sculpt.bake("stones", made, ROCK, 1024, 8, 0.12)
-
-
 def turf():
     brush.HIGH = []
     sculpt.SOFT = 2
@@ -98,6 +71,6 @@ def turf():
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("rocks", "stones", "turf"):
+    for s in sys.argv[1:] or ("rocks", "turf"):
         sculpt.begin()
         globals()[s]()

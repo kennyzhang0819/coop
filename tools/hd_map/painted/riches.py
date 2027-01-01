@@ -6,7 +6,7 @@ import random
 import sys
 
 import brush
-from brush import LEAF, BARK, ROCK, plain, sculpt, worn
+from brush import LEAF, BARK, plain, sculpt, worn
 from sculpt import Vector, bmesh, hewn, hull, limb
 
 
@@ -67,57 +67,6 @@ def seep():
     sculpt.bake("oil", [("pool", bm, 260, plain, 0.03)], ("#4b3b56", "#33283f", "#201a2c", "#c39a72", None, None), 512, 8, 0.05)
 
 
-def ribs(seed):
-    """Of something large that lies half in the ground."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    limb(bm, [Vector((-1.5, 0, 0.12)), Vector((-0.5, 0.05, 0.22)), Vector((0.7, 0, 0.18)), Vector((1.7, -0.15, 0.02))], [0.17, 0.21, 0.20, 0.09], 8)
-    for i in range(4):  # few and thick: thin ones are lines from above
-        x = -1.05 + i * 0.64
-        h = (0.66, 0.88, 0.86, 0.60)[i]
-        for s in (-1, 1):
-            if (i, s) in ((3, 1),):
-                continue
-            limb(bm, [Vector((x, 0.03 * s, 0.20)), Vector((x - 0.05, s * h * 0.62, h * 0.80)), Vector((x - 0.02, s * h * 0.95, h * 0.55)), Vector((x + 0.08, s * h * 0.80, -0.08))], [0.15, 0.16, 0.14, 0.10], 7)
-    return bm
-
-
-def skull(seed):
-    """Horned, it looks at whoever comes."""
-    bm = bmesh.new()
-    hull(bm, [Vector(p) for p in ((-0.34, 0.15, 0.40), (0.34, 0.15, 0.40), (-0.30, 0.45, 0.10), (0.30, 0.45, 0.10), (-0.36, -0.10, 0.30), (0.36, -0.10, 0.30), (-0.16, -0.78, 0.10), (0.16, -0.78, 0.10), (-0.14, -0.74, 0.24), (0.14, -0.74, 0.24), (0, 0.10, 0.52), (-0.20, -0.2, 0.0), (0.20, -0.2, 0.0))])
-    for s in (-1, 1):
-        limb(bm, [Vector((s * 0.26, 0.18, 0.36)), Vector((s * 0.72, 0.30, 0.46)), Vector((s * 1.02, 0.02, 0.62)), Vector((s * 1.05, -0.35, 0.78))], [0.18, 0.16, 0.12, 0.04], 7)
-        limb(bm, [Vector((s * 0.13, -0.05, 0.50)), Vector((s * 0.33, -0.08, 0.44))], [0.07, 0.07], 6)
-    return bm
-
-
-def bones(seed):
-    r = random.Random(seed)
-    bm = bmesh.new()
-    for x, y, t, l in ((0, 0, 0.4, 1.25), (0.25, 0.45, 2.3, 0.95)):
-        d = Vector((math.cos(t), math.sin(t), 0)) * l / 2
-        c = Vector((x, y, 0.09))
-        limb(bm, [c - d, c, c + d], [0.14, 0.105, 0.14], 7)
-        for e in (-1, 1):
-            for s in (-1, 1):
-                o = c + d * e + Vector((-d.y, d.x, 0)).normalized() * 0.13 * s
-                hull(bm, [o + Vector((math.cos(k * 1.05) * 0.16, math.sin(k * 1.05) * 0.16, z)) for k in range(6) for z in (-0.10, 0.12)])
-    return bm
-
-
-def totem(seed):
-    """A hexer's mark: a crooked stake, a small skull, two cross sticks with rags."""
-    bm = bmesh.new()
-    limb(bm, [Vector((0, 0, -0.2)), Vector((0.05, 0, 0.35)), Vector((-0.02, 0, 0.74))], [0.085, 0.07, 0.06], 6)
-    hull(bm, [Vector((x, y, z)) for x, y, z in ((-0.13, 0.08, 0.74), (0.13, 0.08, 0.74), (-0.15, -0.03, 0.86), (0.15, -0.03, 0.86), (0, 0, 0.97), (-0.07, -0.20, 0.72), (0.07, -0.20, 0.72), (0, 0.12, 0.90))])
-    for z, w in ((0.58, 0.34), (0.38, 0.24)):
-        limb(bm, [Vector((-w, -0.02, z - 0.05)), Vector((w, 0.02, z + 0.04))], [0.045, 0.04], 5)
-        for s in (-1, 1):
-            hull(bm, [Vector((s * w * 0.9 + a, y, z + b)) for a in (-0.06, 0.06) for y in (-0.02, 0.02) for b in (0.02, -0.26 - 0.05 * s)])
-    return bm
-
-
 def nest(seed):
     r = random.Random(seed)
     bm = bmesh.new()
@@ -132,7 +81,6 @@ def nest(seed):
 
 def wild():
     sculpt.SOFT = 2
-    sculpt.bake("bones", [("ribs", ribs(1), 620, plain, 0.024), ("skull", skull(2), 380, plain, 0.024), ("bones", bones(3), 260, plain, 0.020), ("totem", totem(4), 320, plain, 0.016)], ("#dccfae", "#b3a58c", "#6d6680", "#efe5c8", None, None), 1024, 8, 0.06)
     sculpt.begin()
     sculpt.bake("nest", [("nest", nest(5), 900, plain, 0.026)], BARK, 1024, 8, 0.08)
 
