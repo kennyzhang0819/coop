@@ -69,6 +69,7 @@ const SAP := Color(0.80, 0.66, 0.24)
 const EARTH := Color(0.53, 0.45, 0.38)
 const RESIN_TINT := Color(0.86, 0.60, 0.12)
 const ICHOR_STAIN := Color(1.0, 0.72, 1.6)
+const STAYS := 6.0 # seconds, at most, that a mark lies on the land
 const LAG := 0.35 # of its way the first of two missiles is ahead
 const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
@@ -162,6 +163,7 @@ func ray(a: Vector3, b: Vector3, wide: float, tint: Color, heat: float, seed_ :=
 ## What a fight leaves on the land. `long` is how much longer than wide.
 func scar(which: int, g: Vector3, r: float, life: float, turn := 0.0, tint := Color.WHITE, long := 1.0, _wet := 0.0, wait := 0.0) -> void:
 	r *= sqrt(long)
+	life = minf(life, STAYS) # or a long fight paints the whole field
 	var soil := Color(clampf(tint.r, 0.6, 1.4), clampf(tint.g, 0.6, 1.4), clampf(tint.b, 0.6, 1.4), minf(tint.a, 1.0))
 	match which:
 		BLOOD, BLOOD + 1, GOO, WET:
@@ -1148,7 +1150,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 ## The air behind the real tip of what swings, while the clip swings it.
 func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := false) -> void:
 	if units.tip_of(u.id) != Vector3.INF and _swings.size() < 48:
-		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
+		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows, "held": [], "way": Vector3.ZERO, "yaw": 0.0, "base": Vector3.ZERO})
 
 
 ## The light a Bloater had swallowed gets out: a white heart, rings that run as far as it hurts, and what he was made of.
@@ -1197,6 +1199,18 @@ static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
 	return Vector3(mid.x + o.x, lerpf(a.y, b.y, k), mid.z + o.y)
 
 
+func _sweep_piece(s: Dictionary, o: Array) -> void:
+	var mid := body_of(world.unit(s.id), 0.5) if world.unit(s.id) != null else (o[1] as Vector3)
+	var was: Vector3 = o[0]
+	var far: float = was.distance_to(o[1])
+	var n := clampi(int(far * 7.0), 3, 14)
+	for i in range(1, n + 1): # round the body, for it swings
+		var k := i / float(n)
+		var p := _round(o[0], o[1], mid, k)
+		ribbon(LIGHT if s.glows else SWOOSH, was, p, s.wide * (0.5 if s.glows else 1.0), lerpf(o[2], o[3], k - 1.0 / n), lerpf(o[2], o[3], k), 0.17, o[5], 0.0, o[4] + far * (k - 1.0 / n), o[4] + far * k)
+		was = p
+
+
 func _show_swings() -> void:
 	var keep: Array = []
 	for s: Dictionary in _swings:
@@ -1204,20 +1218,28 @@ func _show_swings() -> void:
 		if now >= s.until or tip == Vector3.INF:
 			continue
 		keep.append(s)
+		var node: Node3D = units.by_id[s.id].n
+		var dt := maxf(now - s.then, 0.005)
 		if s.last != Vector3.INF:
 			var far: float = tip.distance_to(s.last)
-			var fast := far / maxf(now - s.then, 0.005)
-			if fast > 2.5 and far < 3.0:
-				var c := Color(s.tint, s.tint.a * clampf(fast / 9.0, 0.25, 1.0))
-				var mid := body_of(world.unit(s.id), 0.5) if world.unit(s.id) != null else tip
-				var was: Vector3 = s.last
-				var n := clampi(int(far * 7.0), 3, 14)
-				for i in range(1, n + 1): # round the body, for it swings
-					var k := i / float(n)
-					var p := _round(s.last, tip, mid, k)
-					ribbon(LIGHT if s.glows else SWOOSH, was, p, s.wide * (0.5 if s.glows else 1.0), lerpf(s.then, now, k - 1.0 / n), lerpf(s.then, now, k), 0.17, c, 0.0, s.u + far * (k - 1.0 / n), s.u + far * k)
-					was = p
+			var way: Vector3 = (tip - s.last).normalized()
+			var torn: bool = absf(angle_difference(node.rotation.y, s.yaw)) / dt > 9.0 or node.position.distance_to(s.base) / dt > 9.0 or far > 3.0
+			if torn or far / dt < 2.5 or (s.held.size() > 0 and way.dot(s.way) < 0.3): # he turned or was moved, or the blade came back: no line across the field
+				s.held = []
+			if not torn and far / dt > 2.5:
+				var c := Color(s.tint, s.tint.a * clampf(far / dt / 9.0, 0.25, 1.0))
+				var piece := [s.last, tip, s.then, now, s.u, c]
+				if s.held.is_empty(): # a single piece is no swing: it waits until the next goes on from it
+					s.held = [piece]
+				else:
+					if s.held.size() == 1:
+						_sweep_piece(s, s.held[0])
+						s.held.append(0)
+					_sweep_piece(s, piece)
+			s.way = way
 			s.u += far
+		s.yaw = node.rotation.y
+		s.base = node.position
 		s.last = tip
 		s.then = now
 	_swings = keep

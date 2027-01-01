@@ -72,8 +72,8 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 	var r: float = s.fx.world.Defs.ABILITIES.nuke.r
 	s.fx.light(g + Vector3(0, 3, 0), Color(1, 0.8, 0.5), 9.0, r * 2.2, 0.9)
 	s.film(S.STAR, S.SUN, g + Vector3(0, 1.2, 0), 4.0, 5.5, 0.22)
-	s.lay(S.BURNT, S.EARTH, g, r * 0.96, r * 0.96, 14.0, 9.0, 0.06, 0.4, Color(0.5, 0.46, 0.52, 0.8))
-	s.lay(S.CRACKS, S.FIRE, g, r * 0.78, r * 0.80, 9.0, 13.0, 0.08, 1.0)
+	s.lay(S.BURNT, S.EARTH, g, r * 0.96, r * 0.96, 8.0, 9.0, 0.06, 0.4, Color(0.5, 0.46, 0.52, 0.8))
+	s.lay(S.CRACKS, S.FIRE, g, r * 0.78, r * 0.80, 6.0, 13.0, 0.08, 1.0)
 	s.lay(S.RAYS, S.FIRE, g, r * 0.3, r * 0.98, 0.42, 26.0)
 	for i in 3: # it stops where it no longer hurts
 		s.lay(S.WAVE, [S.FIRE, S.SUN, S.DUST][i], g, r * 0.15, r * (1.0 - 0.04 * i), 0.55 + 0.16 * i, 9.0, 0.07 * i)
