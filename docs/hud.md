@@ -57,7 +57,7 @@ Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of
 - **Whom**: a faint ring under everybody it would touch. The table `TOUCHES` holds who that is; `tests/aim_check.gd` fails for an area that is not in it, and holds shape and marks against what the sim does.
 - **Quick cast** (settings, off at first): the key shows it while it is held and casts at the pointer when it is let go. Escape or a right click puts it away. With Shift it is queued and stays in hand.
 
-Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`).
+Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`). **Danger**: whatever of the foe or a guard is about to strike a place (slam, charge, bile) has one mark, `DANGER`: a red turn of the brush, and red that runs out to it; when it is there, it strikes. A new one of that sort goes into the same line of `show_all`.
 
 ## Over a house that makes units
 
