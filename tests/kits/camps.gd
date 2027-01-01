@@ -144,7 +144,7 @@ func t_slam() -> void:
 
 func t_call_is_broken() -> void:
 	var c := camp("hexer")
-	for u: Unit in all("slinger") + all("moor_wolf"):
+	for u: Unit in all("bog_imp") + all("moor_wolf"):
 		w.gone(u)
 	var h: Unit = all("bog_hexer")[0]
 	tough_one(h)
@@ -219,7 +219,7 @@ func t_dominated_is_not_gone() -> void:
 func t_called_and_dominated_when_they_go_home() -> void:
 	# one of the called pack is ours for a while as the others go home: he has no place in the camp to come back to
 	var c := camp("hexer")
-	for u: Unit in all("slinger") + all("moor_wolf"):
+	for u: Unit in all("bog_imp") + all("moor_wolf"):
 		w.gone(u)
 	tough_one(all("bog_hexer")[0])
 	var a := post(mine("archer", 0, 4))

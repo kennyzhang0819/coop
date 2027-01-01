@@ -51,7 +51,7 @@ const TONES := {
 	"fire": Color(1.0, 0.5, 0.12), "gold": Color(1.0, 0.78, 0.25), "cyan": Color(0.35, 0.88, 1.0), "leaf": Color(0.62, 0.92, 0.16),
 	"purple": Color(0.72, 0.32, 1.0), "pink": Color(1.0, 0.5, 0.78), "red": Color(1.0, 0.22, 0.14), "steel": Color(0.85, 0.9, 1.0),
 	"bone": Color(0.94, 0.88, 0.72), "bile": Color(0.68, 0.9, 0.12), "rot": Color(0.66, 0.24, 0.86), "green": Color(0.45, 1.0, 0.45),
-	"night": Color(0.52, 0.3, 0.95), "blue": Color(0.35, 0.6, 1.0),
+	"night": Color(0.45, 0.68, 0.95), "coral": Color(1.0, 0.55, 0.43), "blue": Color(0.35, 0.6, 1.0),
 }
 
 # What flies: shape, tone, half width, length; muzzle 0 to 3, hit, what it leaves behind it
@@ -112,8 +112,8 @@ const CASTS := {
 # over: puff shape and tone; feet: mark shape and tone; skin: shell kind and tone; off: puff shape, tone, times a second
 const STATES := {
 	"stun": {"over": [STAR, "gold"]},
-	"lift": {"skin": [2, "night"], "off": [SPARK, "night", 6.0]},
-	"stasis": {"skin": [4, "cyan"]},
+	"lift": {"skin": [2, "coral"], "off": [SPARK, "coral", 6.0]},
+	"stasis": {}, # the ice: state_stasis
 	"jam": {"over": [SHACKLE, "cyan"], "off": [SPARK, "cyan", 7.0]},
 	"fungus_hold": {"feet": [ROOTS, "bile"], "off": [DROP, "bile", 3.0]},
 	"slow": {"feet": [ROOTS, "blue"]},
@@ -126,8 +126,8 @@ const STATES := {
 	"melt": {"off": [DROP, "red", 8.0]},
 	"drinking": {"off": [CROSS, "red", 4.0]},
 	"heal": {"off": [CROSS, "green", 5.0]},
-	"control": {"over": [EYE, "purple"], "feet": [HASTE, "purple"]},
-	"fear": {"over": [CHEVRON, "purple"], "off": [DROP, "blue", 5.0]},
+	"control": {"over": [EYE, "pink"], "feet": [HASTE, "pink"]},
+	"fear": {"over": [CHEVRON, "bone"], "off": [DROP, "blue", 5.0]},
 	"stop_work": {"over": [SHACKLE, "leaf"], "off": [DROP, "leaf", 8.0]},
 	"barrier": {"skin": [0, "gold"]},
 	"bond": {"skin": [0, "gold"], "off": [SPARK, "fire", 5.0]},

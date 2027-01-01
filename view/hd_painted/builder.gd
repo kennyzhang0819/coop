@@ -199,7 +199,8 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			next = gone + 1.5
 			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
 		else:
-			next = gone + (1.95 if _block(p, out, y, turn) else 0.6)
+			var long := _long(p, out, y, _ahead(run, i))
+			next = gone + (4.6 if long else (1.95 if _block(p, out, y, turn) else 0.6))
 			if _rng.randf() < 0.55:
 				_scree(p, out)
 
@@ -215,6 +216,37 @@ func _gate(p: Vector2) -> bool:
 func _falls(p: Vector2) -> bool:
 	var q: Array = _land.look.get("abyss", [])
 	return not q.is_empty() and p.y > q[1] - 3.0
+
+
+## Where an outline stands two and a half cells further on.
+func _ahead(run: PackedVector2Array, i: int) -> Vector2:
+	var far := 0.0
+	while i < run.size() - 1 and far < 2.4:
+		far += run[i].distance_to(run[i + 1])
+		i += 1
+	return run[i] if far >= 2.4 else Vector2.INF
+
+
+## One long bed instead of two or three pieces, where the edge runs straight and the rock has one.
+func _long(p: Vector2, out: Vector2, y: float, ahead: Vector2) -> bool:
+	var piece := _rocks + "block_l"
+	if not theme.has("steep") or ahead == Vector2.INF or _gate(ahead) or _rng.randf() < 0.3:
+		return false
+	var side := (ahead - p).normalized()
+	if absf(side.dot(out)) > 0.10 or _outward(ahead, false).dot(out) < 0.97:
+		return false
+	var mid := (p + ahead) / 2.0
+	var g := _land.real
+	var gap := 0.0
+	while gap < 2.8 and g.sample(g.open, mid + out * (gap + 0.1)) > 0.0:
+		gap += 0.1
+	var b := basis_of(out)
+	for shrink: float in [1.0, 0.8, 0.6]:
+		var at := Transform3D(Basis(b.x, b.y * (y / 2.0), b.z * clampf(gap * shrink / 1.6, 0.22, 1.4)), Vector3(ahead.x, 0.0, ahead.y))
+		if _off(piece, at) and not _juts(piece, at):
+			put(piece, at, _tone())
+			return true
+	return false
 
 
 ## A great block that fills the gap between high ground and low.
@@ -305,6 +337,17 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var kind: Array = [["wall_c", 2.4], ["wall_a", 3.0]][_rng.randi() % 2] if tall < 3.0 else ([["wall_a", 3.0], ["wall_b", 3.8]][_rng.randi() % 2] if tall < 4.2 else ["wall_d", 5.4])
 	var rise: float = tall / kind[1]
 	var size := clampf(rise, 0.75, 1.1)
+	if theme.has("steep") and tall > 2.6 and _rng.randf() < 0.6 and i + 6 < line.size():
+		var q := line[i + 6] # a step of the outline is half a cell or so
+		var along := p.distance_to(q)
+		if along > 2.2 and absf((q - p).normalized().dot(out)) < 0.14:
+			var wide := clampf(along * 2.0 / 6.0, 0.8, 1.05)
+			var b := basis_of(out)
+			for step in 4:
+				var at := Transform3D(Basis(b.x * wide, b.y * (tall / 3.8), b.z), Vector3(q.x, foot, q.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
+				if room(_rocks + "wall_l", at) > 0.06 and _off(_rocks + "wall_l", at):
+					put(_rocks + "wall_l", at, _tone())
+					return 5.6 * wide
 	var turn := basis_of(out.rotated(_rng.randf_range(-0.12, 0.12)))
 	for step in 9:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))

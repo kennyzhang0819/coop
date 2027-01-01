@@ -34,10 +34,10 @@ def hided(old, base, much=0.9, dark=1.0):
     return f
 
 
-def dimmed(old, k):
+def dimmed(old, k, tint=(1, 1, 1)):
     def f(c):
         d = old(c)
-        d["col"] = np.where((d["emit"] > 0.1)[:, None], d["col"], np.clip(d["col"] * k, 0, 1))
+        d["col"] = np.where((d["emit"] > 0.1)[:, None], d["col"], np.clip(d["col"] * k * np.array(tint, np.float32), 0, 1))
         return d
     return f
 
@@ -60,7 +60,10 @@ def shambler(name, k, textures=True):
         if p.name in ("flesh", "finger", "thumb", "toe", "head", "jaw"):                # limbs dark, the face light: he is small
             p.skins = [hided(s, base, dark=1.25 if p.name in ("head", "jaw") else 0.42) for s in p.skins]
         if p.name in ("hair", "lock"):
-            p.skins = [dimmed(s, 0.45) for s in p.skins]
+            p.skins = [dimmed(s, 1.0, (1.06, 1.0, 0.76)) for s in p.skins]
+        if p.name == "rags":                                                       # shorter, so that one sees legs under him
+            top = p.hi.v[:, 2].max()
+            p.warp(lambda v, top=top: np.column_stack([v[:, 0], v[:, 1], top - (top - v[:, 2]) * 0.70]))
         if p.name == "sack":
             p.skins = [dimmed(s, 1.35) for s in p.skins]
     grow(m, {"lamp": 1.12, "spike": (1.35, 1.9, 1.9), "skull splinter": (1.5, 1.5, 1.35), "stump splinter": 1.3})

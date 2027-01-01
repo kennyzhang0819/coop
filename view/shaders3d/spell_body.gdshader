@@ -15,10 +15,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (tint.a < 0.99 && kind.x > 15.5 && !FRONT_FACING) { // one sees into the ice, not its back
+		discard;
+	}
 	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	float lit = dot(n, normalize(vec3(-0.50, 0.68, 0.53))) * 0.42 + 0.42;
 	float rim = pow(1.0 - abs(dot(n, VIEW)), 3.0);
 	float t = mix(lit * 0.8 + own.x * 0.45 - 0.12, 0.55 + own.x * 0.3 + rim * 0.4, kind.y) + kind.z;
 	ALBEDO = pow(paint(int((own.y > 0.5 ? own.z : kind.x) + 0.5), clamp(t, 0.0, 1.0), 0.05) * tint.rgb, vec3(2.2));
-	ALPHA = tint.a;
+	ALPHA = tint.a < 0.99 && (own.x > 0.97 || own.x < 0.03) ? 0.96 : tint.a; // the edges of ice do not let through
 }

@@ -95,6 +95,7 @@ var _worn: RefCounted # the land whose colours these are
 var _grounds: Array[Vector3] = [] # linear, by role
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
+var plain := 1.0 ## how large ordinary blows are: half when forty or more fight, so that the spells stand out
 var _during: Array = [] # [from, seconds, what to draw(age, delta)]
 
 
@@ -195,19 +196,24 @@ func bit(pool: Pool, at: Vector3, way: Vector3, size: float, floor_y: float, lif
 ## Pieces thrown about, more the way it came.
 func throw_(pool: Pool, at: Vector3, n: int, way: Vector3, force: float, size: float, tint: Color, hot := 0.0, wait := 0.0, long := 1.0, fall := 14.0) -> void:
 	var floor_y := ground.height_at(Vector2(at.x, at.z))
-	for i in some(n):
+	for i in few(n):
 		var v := spread(force * 0.7, force * 1.1) + Vector3(0, force * 0.35, 0) + way * force * _rng.randf_range(0.1, 0.8)
 		bit(pool, at + spread(0.2, 0.2), v, size * _rng.randf_range(0.5, 1.4), floor_y, _rng.randf_range(1.4, 2.8), tint * _rng.randf_range(0.7, 1.25), long * _rng.randf_range(0.8, 1.4), hot, wait, fall)
 
 
 func sparks(at: Vector3, way: Vector3, n: int, force: float, tint: Color, wait := 0.0) -> void:
-	for i in some(n):
+	for i in few(n):
 		puff(Looks.SPARK, at, spread(force * 0.8, force * 0.8) + way * force * _rng.randf_range(0.1, 0.9), _rng.randf_range(0.016, 0.034), 0.012, _rng.randf_range(0.16, 0.42), tint, 13.0, 1.3, 0.0, 1.3, wait)
 
 
 ## The more was put in since the last frame, the less the next thing gets.
 func some(n: float) -> int:
 	return maxi(1, roundi(n * rich * clampf(260.0 / maxf(Pool.lately, 1.0), 0.25, 1.0)))
+
+
+## The same for crumbs of ordinary blows: in a crowd there may be none.
+func few(n: float) -> int:
+	return some(n) if plain > 0.95 else int(some(n) * plain * plain + luck())
 
 
 func later(seconds: float, what: Callable) -> void:
@@ -271,13 +277,15 @@ func hurt(t: RefCounted, at: Vector3, way: Vector3, power: float, wait := 0.0) -
 		film(WISP, at - way * 0.15, 0.25 + 0.1 * power, 0.6 + 0.2 * power, 0.35, c, P_CYAN, wait, Vector3.ZERO, FACE, luck() * TAU)
 		sparks(at, -way, 3, 3.0, c, wait)
 		return
+	if size < 2 and luck() > (plain * plain if size == 0 else plain):
+		return
 	splash(stuff(t), at, way, size, wait)
 
 
 ## What flies off, by what is struck, small, middle or big.
 func splash(of: String, at: Vector3, way: Vector3, size: int, wait := 0.0) -> void:
-	var s: float = [0.58, 0.85, 1.25][size]
-	var life: float = [0.38, 0.52, 0.72][size]
+	var s: float = [0.58, 0.85, 1.25][size] * (0.4 + 0.6 * plain)
+	var life: float = [0.38, 0.52, 0.72][size] * (0.4 + 0.6 * plain)
 	var turn := luck() * TAU
 	match of:
 		"metal": # sparks, and scales of it
@@ -310,7 +318,7 @@ func splash(of: String, at: Vector3, way: Vector3, size: int, wait := 0.0) -> vo
 
 
 func _drops(at: Vector3, way: Vector3, c: Color, n: int, wait: float) -> void:
-	for i in some(n):
+	for i in few(n):
 		puff(Looks.DROP, at, way * 3.0 + spread(2.0, 2.4), 0.07, 0.04, 0.45, c, 11.0, 0.8, 0, 0, wait)
 
 
@@ -467,6 +475,11 @@ func thump(g: Vector3, r: float, wait := 0.0, strong := 1.0) -> void:
 
 
 func take(w: RefCounted) -> void:
+	if w.tick % 10 == 0:
+		var n := 0
+		for u: RefCounted in w.units:
+			n += int(u.fire_tick > 0 and w.tick - u.fire_tick < 40)
+		plain = lerpf(1.0, 0.5, clampf((n - 20) / 20.0, 0.0, 1.0))
 	world = w
 	spells.hear(w)
 	super(w)
@@ -718,7 +731,7 @@ func _put_body(o: Dictionary, p: Vector3, way: Vector3, i: int) -> void:
 	else:
 		b = Basis(way, turn) * b
 	bodies[st.body].put(Transform3D(b.scaled(Vector3.ONE * float(st.get("size", 1.0))), p), Color(o.tint.r, o.tint.g, o.tint.b, st.get("power", 1.0)), Color.WHITE)
-	if float(st.get("power", 1.0)) > 1.0:
+	if float(st.get("power", 1.0)) > 1.0 and plain > 0.75:
 		puff_now(Looks.GLOW, p - way * 0.12, 0.26 + 0.12 * float(st.get("size", 1.0)), Color(o.tint, 0.55))
 
 
@@ -728,8 +741,8 @@ func _tail(o: Dictionary, a: Vector3, b: Vector3, before: float, i: int, until :
 	if a.distance_to(b) < 0.02:
 		return
 	var st: Dictionary = o.style
-	var w: float = st.get("wide", 0.1)
-	var life: float = st.get("life", 0.2)
+	var w: float = st.get("wide", 0.1) * (0.4 + 0.6 * plain)
+	var life: float = st.get("life", 0.2) * plain
 	while o.long.size() <= i:
 		o.long.append(0.0)
 	var u0: float = o.long[i]
@@ -738,6 +751,8 @@ func _tail(o: Dictionary, a: Vector3, b: Vector3, before: float, i: int, until :
 	match st.get("trail", ""):
 		"light":
 			ribbon(LIGHT, a, b, w, before, until, life, whose(o.team, st.get("tint", o.tint)), 0.0, u0, u1, o.seed)
+		"both" when plain < 0.75: # the light of it is enough
+			ribbon(LIGHT, a, b, w * 0.95, before, until, 0.10, o.tint, 0.0, u0, u1, o.seed)
 		"smoke", "both":
 			ribbon(HAZE, a, b, w * 1.5, before, until, life, Color(st.get("tint", Shots.SMOKE), 0.62), st.get("heat", 0.0), u0, u1, fmod(o.seed + i * 0.37, 1.0))
 			if st.trail == "both":
@@ -895,13 +910,14 @@ func hit_slowing(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> voi
 
 
 func hit_shell(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
-	fireball(at, o.style.get("r", 1.0), 0.0, way)
+	fireball(at, o.style.get("r", 1.0) * (0.4 + 0.6 * plain), 0.0, way)
 	hurt(t, at, way, 3.0)
 
 
 func hit_missile(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
-	fireball(at, o.style.get("r", 0.7), 0.0, way)
-	later(0.07, func() -> void: fireball(at + spread(0.4, 0.4), 0.55, 0.0, way))
+	fireball(at, o.style.get("r", 0.7) * (0.4 + 0.6 * plain), 0.0, way)
+	if plain > 0.75:
+		later(0.07, func() -> void: fireball(at + spread(0.4, 0.4), 0.55, 0.0, way))
 	hurt(t, at, way, 2.0)
 
 
@@ -958,7 +974,7 @@ func hit_thorn(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 
 
 func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
-	glimmer(at, o.style.get("r", 0.7), P_GOLD if o.team == 0 else P_RED, o.tint)
+	glimmer(at, o.style.get("r", 0.7) * (0.4 + 0.6 * plain), P_GOLD if o.team == 0 else P_RED, o.tint)
 	hurt(t, at, way, 1.5)
 
 
@@ -1007,7 +1023,7 @@ func _on_fire(e: Dictionary) -> void:
 				var since: float = now
 				if _beams.has(u.id) and _beams[u.id].t == e.t:
 					since = _beams[u.id].since
-				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, Color("#" + look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
+				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, _ray_tone(race_of(u), look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
 		"w":
 			_note(t, "burn", way)
 			var across := way.cross(Vector3.UP).normalized() * float(e.w.sweep[0])
@@ -1063,6 +1079,14 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 		later(fly, func() -> void: hurt(t, skin_of(t, b, flat), Vector3(0, 0.6, 0), 3.0))
 
 
+## Violet is the Blight's alone: who else has it in his numbers shines in moonlight or coral.
+static func _ray_tone(race: String, hex: String) -> Color:
+	var c := Color("#" + hex)
+	if race == "blight" or c.s < 0.2 or c.h < 0.66 or c.h > 0.95:
+		return c
+	return Color(0.72, 0.87, 1.0) if c.h < 0.80 else Color(1.0, 0.62, 0.48)
+
+
 ## The paint nearest to the colour of a beam, for its light on the land.
 static func _shine_of(c: Color) -> int:
 	if c.r > c.g * 1.6:
@@ -1087,20 +1111,20 @@ func _show_beams(delta: float) -> void:
 		var way := (b - a).normalized()
 		b = skin_of(t, b, way)
 		var hot := clampf((now - float(o.get("since", now))) / 2.2, 0.0, 1.0)
-		ray(a, b, o.w * (1.15 + 0.85 * hot), o.tone, hot, fmod(id * 0.37, 1.0))
+		ray(a, b, o.w * (1.15 + 0.85 * hot) * (0.2 + 0.8 * plain), o.tone, hot, fmod(id * 0.37, 1.0))
 		if not t.air:
 			spells.lay_now(Spells.LIGHT, _shine_of(o.tone), land_at(t.pos), t.r + 0.8 + 0.7 * hot + 0.12 * sin(now * 39.0 + id), 0.25, 9.0)
-		puff_now(Looks.GLOW, a, 0.35 + 0.2 * hot, Color(o.tone, 0.8))
-		puff_now(Looks.GLOW, b, 0.30 + 0.28 * hot + 0.05 * sin(now * 47.0), Color(o.tone.lerp(Color(1.0, 0.72, 0.42), hot * 0.8), 0.9))
-		if luck() < delta * (5.0 + 5.0 * hot): # it eats in: sparks spray off, whiter to orange as it heats
-			film(SPALL, b, 0.45 + 0.35 * hot, 0.65 + 0.5 * hot, 0.3, Color.WHITE, P_CYAN if hot < 0.45 else P_FIRE, 0.0, -way * 0.8, FACE, luck() * TAU)
-		if luck() < delta * (10.0 + 22.0 * hot):
+		puff_now(Looks.GLOW, a, plain * (0.35 + 0.2 * hot), Color(o.tone, 0.8))
+		puff_now(Looks.GLOW, b, plain * (0.30 + 0.28 * hot + 0.05 * sin(now * 47.0)), Color(o.tone.lerp(Color(1.0, 0.72, 0.42), hot * 0.8), 0.9))
+		if luck() < plain * delta * (5.0 + 5.0 * hot): # it eats in: sparks spray off, whiter to orange as it heats
+			film(SPALL, b, plain * (0.45 + 0.35 * hot), plain * (0.65 + 0.5 * hot), 0.3, Color.WHITE, P_CYAN if hot < 0.45 else P_FIRE, 0.0, -way * 0.8, FACE, luck() * TAU)
+		if luck() < plain * delta * (10.0 + 22.0 * hot):
 			sparks(b, -way * 0.5, 2, 3.0 + 2.5 * hot, o.tone.lerp(Color(1.0, 0.9, 0.7), hot))
-		if luck() < delta * (3.0 + 8.0 * hot):
+		if luck() < plain * delta * (3.0 + 8.0 * hot):
 			film(PUFF + _rng.randi() % 2, b, 0.15, 0.42 + 0.3 * hot, 0.8, Color(0.72, 0.74, 0.78, 0.42), P_CYAN, 0.0, Vector3(0, 1.1, 0) - way * 0.4, FACE, luck() * TAU, 1.2)
-		if hot > 0.35 and luck() < delta * 3.0:
+		if hot > 0.35 and luck() < plain * delta * 3.0:
 			hurt(t, b, way, 1.0)
-		if luck() < delta * 9.0:
+		if luck() < plain * delta * 9.0:
 			light(b, o.tone, 1.4 + 2.4 * hot, 2.6 + 1.6 * hot, 0.14)
 
 
@@ -1150,12 +1174,12 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	var heavy: bool = u.r >= 0.85
 	match u.kind:
 		"thornblade", "nightthorn":
-			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.62, 0.42, 1.0))
+			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.66, 0.84, 1.0))
 			_swing(u, 0.42, c, 0.2, true)
 			for i in 2:
 				later(h + i * 0.17, func() -> void:
 					if t != null:
-						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_ROT) if u.team == 0 else P_RED)
+						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_CYAN) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
 		"rhino", "pack_alpha":
 			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
@@ -1169,10 +1193,11 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 				hurt(t, b, way, 3.0)
 				jolt(g2, 0.07))
 		"wolf", "mothling", "ore_beetle":
+			var jaw := 0.55 if u.kind == "mothling" else 1.0
 			later(h, func() -> void: # two rows of teeth close
-				film(NAILS, b, 0.62, 0.72, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
-				film(NAILS, b, 0.52, 0.60, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
-				hurt(t, b, way, 1.3, 0.07)
+				film(NAILS, b, 0.62 * jaw, 0.72 * jaw, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.52 * jaw, 0.60 * jaw, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
+				hurt(t, b, way, 1.3 * jaw, 0.07)
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else ICHOR_STAIN, 1.0, 0.8))
 		_:
@@ -1200,7 +1225,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 ## The air behind the real tip of what swings, while the clip swings it.
 func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := false) -> void:
 	if units.tip_of(u.id) != Vector3.INF and _swings.size() < 48:
-		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows, "held": [], "way": Vector3.ZERO, "yaw": 0.0, "base": Vector3.ZERO})
+		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide * plain, "u": luck(), "glows": glows, "held": [], "way": Vector3.ZERO, "yaw": 0.0, "base": Vector3.ZERO})
 
 
 ## The light a Bloater had swallowed gets out: a white heart, rings that run as far as it hurts, and what he was made of.
@@ -1315,6 +1340,7 @@ func _show_swings() -> void:
 
 ## A cut across a body: a bow of streaks that runs from one side to the other, a little tilted.
 func _slash(b: Vector3, turn: float, r: float, burns: int, tint := Color.WHITE) -> void:
+	r *= 0.4 + 0.6 * plain
 	film(ARC, b - Vector3(cos(turn), -0.1, sin(turn)) * r * 0.62, r * 1.05, r * 1.25, 0.27, tint, burns, 0.0, Vector3.ZERO, FLAT, -turn)
 
 

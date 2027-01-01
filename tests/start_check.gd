@@ -42,17 +42,17 @@ func _init() -> void:
 	for n in DirAccess.get_files_at(TO):
 		DirAccess.remove_absolute(TO + n)
 
-	var field := Packer.plain(FileAccess.get_file_as_bytes("res://art3d/hd/mesa/field.webp"))
+	var field := Packer.plain(FileAccess.get_file_as_bytes("res://art3d/hd/painted_mesa/ground_11.webp"))
 	Kit.packs = false
-	Kit.begin("mesa", FileAccess.get_file_as_string("res://data/land/themes/mesa.json"))
-	ok("mesa/field" in Kit._names and "mesa/ground_rock_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
-	ok(Kit.image("mesa/field").get_data() == field.get_data() and not "mesa/field" in Kit._names, "and are what is asked for")
+	Kit.begin("painted_mesa", FileAccess.get_file_as_string("res://data/land/themes/painted_mesa.json"))
+	ok("painted_mesa/ground_11" in Kit._names and "painted_mesa/rocks_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
+	ok(Kit.image("painted_mesa/ground_11").get_data() == field.get_data() and not "painted_mesa/ground_11" in Kit._names, "and are what is asked for")
 	Kit.end()
-	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("mesa/field").get_data() == field.get_data(), "afterwards they are read as ever")
+	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("painted_mesa/ground_11").get_data() == field.get_data(), "afterwards they are read as ever")
 
 	var some := {}
-	for n: String in Kit.pieces("mesa/stones"):
-		some[n] = Kit.pieces("mesa/stones")[n]
+	for n: String in Kit.pieces("painted_mesa/stones"):
+		some[n] = Kit.pieces("painted_mesa/stones")[n]
 	var all := Lod.all(some)
 	ok(all.keys() == some.keys() and some.keys().all(func(n: String) -> bool: return all[n].surface_get_arrays(0) == Lod.bare(some[n]).surface_get_arrays(0)), "coarser forms made side by side are those made one by one")
 	ok(Spells.films() == Spells.films() and Spells.films().get_layers() == Spells.FILMS.size(), "the pictures of effects are read once")
