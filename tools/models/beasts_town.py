@@ -67,81 +67,6 @@ def ruin(m, sink, *loose, squash=0.35, lean=5):
     m.clip("death", 1.8, death)
 
 
-# A ring of boulders with three young puffers asleep in it, tusks between the stones. The team's: hides thrown over the rim and tied to the tusks.
-def puffer_pit():
-    m = Model("puffer_pit", "beasts")
-    m.bone("mass", (0, 0, 0))
-    m.bone("pad", (0, 0, 0))
-    where = ((-0.44, 0.34), (0.5, 0.3), (0.0, -0.5))
-    for i, (x, y) in enumerate(where):
-        m.bone(f"ball{i}", (x, y, 0.3), "pad")
-    for i, a in enumerate((90, 205, 335)):
-        m.bone(f"hide{i}", polar(1.0, a, 0.85)[:], "mass")
-    rnd = random.Random(9)
-    m.add(lathe([(-0.02, 1.35), (0.1, 1.2), (0.16, 0.0)], 16, "dirt", 25, "z").set(lift=-0.05), bone="pad")
-    for k in range(12):
-        a = 30 * k + 15
-        s = rnd.uniform(0.33, 0.4)
-        m.add(rock(polar(1.12, a, 0.28), (s * 0.86, s * 1.0, s * rnd.uniform(1.05, 1.35)), k + 5, "b_wart", 0.05).rot("z", 0).set(lift=rnd.uniform(-0.04, 0.12)), bone="mass")
-    for k in range(5):
-        a = 72 * k + 18
-        m.add(tusk([polar(1.12, a, 0.4), polar(1.2, a, 0.95), polar(1.1, a, 1.4), polar(0.82, a, 1.72)], 0.13, 7), bone="mass")
-        m.add(ring_of(polar(1.19, a, 0.84), (0.1, 0, 1), 0.16, "mane"), bone="mass")
-    for i, a in enumerate((90, 205, 335)):
-        d = polar(1, a)
-        for k, (da, l) in enumerate(((-13, 0.56), (13, 0.52), (0, 0.66))):
-            q = polar(0.86, a + da, 0.86 + 0.03 * k)
-            m.add(tuft(q, polar(1, a + da * 1.4) + Vector((0, 0, -0.35)), l, 0.46, "white", 66, (0, 0, 1), 0.05, 0.42).team(), bone=f"hide{i}")
-        m.add(tuft(polar(0.96, a, 0.9), -d + Vector((0, 0, -0.5)), 0.3, 0.5, "white", 30, (0, 0, 1), 0.05, 0.4).team(), bone=f"hide{i}")
-    for i, ((x, y), R) in enumerate(zip(where, (0.42, 0.44, 0.45))):
-        c = Vector((x, y, 0.16 + R * 0.82))
-        ball = ell(c, (R, R, R * 0.92), "b_flesh", 14, 10, smooth=60)
-        ball.paint = lambda p, n: ("b_flesh", 0.06 * math.sin(p[0] * 15) * math.cos(p[1] * 13))
-        m.add(ball, bone=f"ball{i}")
-        look = (-60, -125, -80)[i]
-        for a, e, s in ((look + 95, 45, 0.18), (look - 95, 48, 0.17), (look + 180, 40, 0.19), (look + 150, 72, 0.13), (look + 50, 8, 0.12), (look - 48, 10, 0.12)):
-            a, e = math.radians(a), math.radians(e)
-            d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-            p = c + d * R * 0.93
-            m.add(lathe([(-0.03, s * 1.1), (0.03, s * 1.12), (0.045, s * 0.9), (0.0, s * 0.8)], 9, "b_flesh", 30).aim(d).move(*p).set(lift=-0.12), bone=f"ball{i}")
-            m.add(lathe([(0, s * 0.92), (s * 0.35, s * 0.75), (s * 0.58, s * 0.4), (s * 0.64, 0)], 9, smooth=60).aim(d).move(*p).glow(SAC, SAC_RIM, p + d * s * 0.7, s * 0.85), bone=f"ball{i}")
-        d = (polar(1, look) + Vector((0, 0, 0.75))).normalized()
-        w = polar(1, look + 90)
-        f = c + d * R * 0.9
-        m.add(hull([f + w * (a * 0.17) + Vector((0, 0, z)) + d * o for a, z, o in ((-1, -0.1, 0), (1, -0.1, 0), (-0.9, 0.16, -0.04), (0.9, 0.16, -0.04), (-0.6, -0.12, 0.17), (0.6, -0.12, 0.17), (-0.6, 0.04, 0.16), (0.6, 0.04, 0.16))], "b_flesh", 0.02).set(lift=0.1), bone=f"ball{i}")
-        for s in (1, -1):
-            e = f + w * 0.1 * s + d * 0.13 + Vector((0, 0, 0.08))
-            m.add(eye(e, (0.05, 0.035), d + w * 0.4 * s + Vector((0, 0, 0.7))), bone=f"ball{i}")
-            q = f + w * 0.09 * s + d * 0.17 - Vector((0, 0, 0.1))
-            m.add(horn([q, q + d * 0.05 + w * 0.02 * s + Vector((0, 0, 0.07)), q + d * 0.03 + Vector((0, 0, 0.17))], 0.03, n=5), bone=f"ball{i}")
-        for a, e in ((look + 40, 58), (look - 40, 58), (look + 140, 66), (look - 140, 12), (look + 138, 10)):
-            a, e = math.radians(a), math.radians(e)
-            d2 = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-            p = c + d2 * R * 0.93
-            m.add(horn([p, p + d2 * 0.12, p + d2 * 0.23 + Vector((0, 0, 0.03))], 0.055, n=6), bone=f"ball{i}")
-
-    def idle(t):
-        d = {}
-        for i in range(3):
-            b = wave(t, 2, 0.3 * i)
-            d[f"ball{i}"] = dict(s=(1 + 0.025 * b, 1 + 0.025 * b, 1 + 0.04 * b), r=(0, 0, 7 * wave(t, 1, 0.33 * i)))
-            d[f"hide{i}"] = (2 * wave(t, 2, 0.2 * i), 2 * wave(t, 1, 0.2 * i), 0)
-        return d
-    m.clip("idle", 5.0, idle, True)
-
-    def death(t):
-        k = curve(t, (0.35, 0), (1, 1)) ** 1.3
-        d = {"mass": dict(p=(0, 0, -0.55 * k), s=(1 + 0.05 * k, 1 + 0.05 * k, 1 - 0.3 * k), r=(4 * k, -4 * k, 0))}
-        for i in range(3):   # the young burst one after the other
-            a = 0.12 + 0.16 * i
-            up, gone = curve(t, (a - 0.12, 0), (a, 1)), curve(t, (a, 0), (a + 0.1, 1))
-            d[f"ball{i}"] = dict(s=(1 + 0.3 * up - 0.1 * gone, 1 + 0.3 * up - 0.1 * gone, 1 + 0.3 * up - 1.15 * gone))
-            d[f"hide{i}"] = dict(r=(20 * k, 0, 0), p=(0, 0, -0.1 * k))
-        return d
-    m.clip("death", 1.8, death)
-    m.build()
-
-
 # A crystal of cold blue standing out of a rocky mound, ribs of bone round it, eggs at the mouth of the burrow. The team's: hides that run down the mound.
 def warren():
     m = Model("warren", "beasts")
@@ -203,79 +128,6 @@ def warren():
         return {"ice": dict(s=1 + 0.012 * wave(t, 2)), "eggs": dict(s=(1, 1, 1 + 0.05 * wave(t, 3))), "eyes": dict(p=(0.05 * wave(t), 0, 0), s=(1, 1, blink)), **{f"hide{i}": (2.5 * wave(t, 2, 0.3 * i), 2.5 * wave(t, 2, 0.3 * i + 0.2), 0) for i in range(3)}}
     m.clip("idle", 5.0, idle, True)
     ruin(m, 1.15, ("ice", (18, 24, 0), 0.6), ("eyes", (0, 0, 0), 1.0), ("hide0", (20, 0, 0), 0.0), ("hide1", (20, 0, 0), 0.0), ("hide2", (-20, 0, 0), 0.0))
-    m.build()
-
-
-# A comb of honey as tall as a man hangs from an arch of tusks under a cap of stone, and drips into a bowl. The team's: the cloth over the stones and round the bowl.
-def milk_den():
-    m = Model("milk_den", "beasts")
-    m.bone("mass", (0, 0, 0))
-    m.bone("pad", (0, 0, 0))
-    m.bone("comb", (0, 0.05, 2.7), "mass")
-    m.bone("drop", (0, -0.02, 0.95), "mass")
-    m.bone("milk", (0, 0, 0.5), "mass")
-    for i in range(4):
-        m.bone(f"flap{i}", polar(0.42, 90 * i + 45, 2.95, (0, 0.05))[:], "mass")
-    pad(m, 1.4, 12, stones=0)
-    rnd = random.Random(19)
-    # Four tusks lean together.
-    for a in (35, 145, 215, 325):
-        m.add(tusk([polar(1.2, a, 0.0), polar(1.3, a, 0.7), polar(1.22, a, 1.55), polar(0.9, a, 2.35), polar(0.35, a, 2.85)], 0.2, 9), bone="mass")
-        for z in (0.62, 0.86):
-            m.add(ring_of(polar(1.29, a, z), (0, 0, 1), 0.235, "mane").set(lift=-0.05), bone="mass")
-        for k, da in enumerate((-13, 12, 0)):
-            s = 0.26 - 0.03 * k
-            m.add(rock(polar(1.22 - 0.0 * k, a + da, 0.14), (s, s * 0.9, s * 0.8), int(a) + k, "b_wart", 0.03, 12), bone="pad")
-    # The comb: a skin of cells laid in rows.
-    c = Vector((0, 0.05, 0))
-    prof = [(1.12, 0.12), (1.3, 0.34), (1.55, 0.58), (1.85, 0.74), (2.15, 0.78), (2.45, 0.68), (2.7, 0.46)]
-    core = lathe([(1.08, 0.0)] + [(z, r * 0.93) for z, r in prof] + [(2.78, 0.0)], 14, "b_honey", 60, "z").move(*c)
-    m.add(core.set(lift=-0.3), bone="comb")
-
-    def width(z):
-        for (a, x), (b, y) in zip(prof, prof[1:]):
-            if z <= b:
-                return x + (y - x) * (z - a) / (b - a), (y - x) / (b - a)
-        return prof[-1][1], -1
-    for i, z in enumerate((1.3, 1.52, 1.74, 1.96, 2.18, 2.4, 2.6)):
-        r, slope = width(z)
-        n = max(5, round(2 * math.pi * r / 0.37))
-        for k in range(n):
-            a = 360 / n * (k + 0.5 * (i % 2))
-            d = Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), -slope)).normalized()
-            hot = rnd.random() < 0.34
-            s = 0.185
-            cell = lathe([(-0.04, s), (0.05, s * 0.94), (0.075, s * 0.68), (0.04, s * 0.55), (0.045, 0.0)], 6, "b_honey", 25, turn=0.5).aim(d)
-            m.add(cell.move(*(c + polar(r, a, z))).set(lift=rnd.uniform(-0.04, 0.12)), bone="comb")
-            if hot:
-                p = c + polar(r, a, z) + d * 0.052
-                m.add(lathe([(0, s * 0.62), (0.03, s * 0.4), (0.035, 0)], 6, turn=0.5, smooth=60).aim(d).move(*p).glow("#fff8c0", "#ffb020", p, s * 0.6), bone="comb")
-    for x, y, z, l in ((0.0, -0.05, 1.18, 0.34), (-0.38, -0.12, 1.36, 0.22), (0.38, -0.08, 1.36, 0.24), (0.05, 0.4, 1.38, 0.2)):   # teats
-        m.add(tube([(x, y, z + 0.08), (x, y, z - l * 0.3), (x, y, z - l * 0.75), (x, y, z - l)], [0.1, 0.12, 0.07, 0.05], 8, "b_flesh"), bone="comb")
-    m.add(tube([(0, -0.05, 0.96), (0, -0.05, 0.86), (0, -0.05, 0.78), (0, -0.05, 0.72)], [0, 0.045, 0.06, 0.0], 8, smooth=70).glow("#fff8c8", "#ffc030", (0, -0.05, 0.8), 0.12), bone="drop")
-    # The bowl.
-    m.add(lathe([(0.08, 0.34), (0.16, 0.42), (0.32, 0.74), (0.52, 0.88), (0.6, 0.86), (0.56, 0.76), (0.46, 0.68), (0.46, 0)], 16, "bone", 35, "z").set(lift=-0.12), bone="mass")
-    milk = lathe([(0.5, 0.75), (0.515, 0.4), (0.52, 0.0)], 16, axis="z", smooth=60)
-    m.add(milk.glow("#fff0b0", "#ee9a18", (0, -0.1, 0.5), 0.78), bone="milk")
-    for k in range(10):   # cloth under its rim
-        a = 36 * k + 18
-        d = polar(1, a)
-        m.add(tuft(polar(0.84, a, 0.55), d * 0.7 + Vector((0, 0, -0.8)), 0.36, 0.42, "white", 20, (d.x, d.y, 0.5), 0.045, 0.45).team(), bone="mass")
-    # The cap: cloth, and stones that weigh it down.
-    for i in range(4):
-        a = 90 * i + 45
-        for da, l in ((-24, 0.6), (24, 0.6), (0, 0.74)):
-            m.add(tuft(polar(0.24, a + da, 2.98 + (0.03 if da == 0 else 0), c[:2]), polar(1, a + da) + Vector((0, 0, -0.25)), l, 0.52, "white", 50, (0, 0, 1), 0.05, 0.42).team(), bone=f"flap{i}")
-    m.add(rock((0, 0.05, 2.98), (0.5, 0.48, 0.2), 3, "b_slate", 0.04).set(lift=0.05), bone="mass")
-    m.add(rock((0.03, 0.06, 3.2), (0.32, 0.3, 0.16), 8, "b_slate", 0.03).set(lift=0.12), bone="mass")
-
-    def idle(t):
-        u = (t * 3) % 1
-        fall = curve(u, (0, 0), (0.5, 0.0), (0.62, 1)) ** 1.6 if u < 0.62 else 1.0
-        size = curve(u, (0, 0.05), (0.45, 1.0), (0.6, 1.0), (0.64, 0.05))
-        return {"comb": dict(r=(1.6 * wave(t), 1.6 * wave(t, 1, 0.25), 0)), "drop": dict(p=(0, 0, -0.3 * fall * (size > 0.06)), s=size), "milk": dict(s=(1, 1, 1 + 0.03 * wave(t, 3, 0.4))), **{f"flap{i}": (2.5 * wave(t, 2, 0.25 * i), 2.5 * wave(t, 2, 0.25 * i + 0.2), 0) for i in range(4)}}
-    m.clip("idle", 4.8, idle, True)
-    ruin(m, 1.3, ("comb", (24, 12, 0), 1.0), ("drop", (0, 0, 0), 1.0), ("milk", (0, 0, 0), 0.3), ("flap0", (0, 20, 0), 0.0), ("flap1", (0, -20, 0), 0.0))
     m.build()
 
 
@@ -559,4 +411,4 @@ def drill_nest():
     m.build()
 
 
-UNITS = (puffer_pit, warren, milk_den, flue, tunnel_worm, whip_worm, drill_nest)
+UNITS = (warren, flue, tunnel_worm, whip_worm, drill_nest)

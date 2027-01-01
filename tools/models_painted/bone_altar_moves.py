@@ -30,10 +30,29 @@ def clips(m):
         p.turn("armA", x=-3 * press - 42 * hold - 14 * test + 1.2 * sing + 16 * ouch, z=6 * math.sin(s * 2.1) * press)
         p.turn("armB", x=-2 * press - 8 * hold - 18 * test + 1.2 * sing - 78 * ouch, z=5 * math.sin(s * 2.1) * press - 16 * test + 26 * math.sin(s * 24) * ouch)
         p.turn("apron", x=2 * press - 4 * ouch)
+        p.size("spark", (max(press, 0.001),) * 3)
         fire(p, t)
         p.move("strip.L", 0, 0, 0)
         for q, d in (("L", 1), ("R", -1)):
             p.turn(f"strip.{q}", x=3 * wave(t, 3, 0.2 * d), y=4 * wave(t, 4, 0.3 * d))
+
+    def work(p, t):
+        """Somebody is waiting for it: he does not look up."""
+        s = t * 3.0
+        sway = wave(t, 2)
+        sing = math.sin(s * 44)
+        p.turn("wheel", y=-360 * 6 * t)
+        p.turn("mole", x=9 + 2 * wave(t, 4), z=5 * sway)
+        p.move("mole", 0, -0.02, 0.003 * sing + 0.008 * abs(wave(t, 2, 0.1)))
+        p.turn("mhead", x=12 + 3 * wave(t, 4, 0.1), z=8 * wave(t, 2, 0.12))
+        for a in "AB":
+            p.turn(f"arm{a}", x=-4 + 1.5 * sing, z=8 * sway)
+        p.turn("apron", x=3 * wave(t, 4, 0.2))
+        p.size("spark", (1.3 + 0.3 * sway,) * 3)
+        p.size("glow", (1.5, 1.5, 1.5))
+        fire(p, t, 1.18)
+        for q, d in (("L", 1), ("R", -1)):
+            p.turn(f"strip.{q}", x=4 * wave(t, 1, 0.2 * d), y=5 * wave(t, 2, 0.3 * d))
 
     def death(p, t):
         """The fire goes out of it, the skull sinks over the jaw. He is under his stone; nobody has ever hurt a mole."""
@@ -50,8 +69,11 @@ def clips(m):
         p.turn("jaw", x=-4 * k)
         p.move("mole", 0, 0, -0.95 * dig if dig > 0 else -0.5 * dig)
         p.turn("mole", x=20 * max(dig, 0), z=180 * max(dig, 0))
+        p.size("spark", (0.001,) * 3)
+        p.size("glow", (max(out, 0.001),) * 3)
         p.turn("wheel", y=-300 * ease(s, (0, 0), (1.6, 1, "out")))
         p.size("base", (1 + 0.03 * k, 1 + 0.03 * k, 1 - 0.18 * k))
 
     m.clip("idle", 9.0, idle, True)
+    m.clip("work", 3.0, work, True)
     m.clip("death", 2.2, death)
