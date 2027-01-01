@@ -188,13 +188,13 @@ func _try(size: String) -> void:
 	# the menu and the end
 	await _click(_spot("menu"))
 	ok(play.hud.menu.visible, "the menu opens")
-	await _click(_spot("keys"))
-	ok(play.hud.menu.page == "keys" and _tidy(), "it lists the keys")
 	await _key(KEY_ESCAPE)
 	await _click(_spot("settings"))
-	ok(play.hud.menu.page == "settings" and _tidy(), "and has the settings")
-	for id: String in ["hud+", "camera+", "motion", "letters", "edges"]:
+	ok(play.hud.menu.page == "display" and _tidy(), "and has the settings")
+	for id: String in ["hud+", "motion", "letters", "tab_mouse", "tab_keys", "tab_controls", "camera+", "edges"]:
 		await _click(_spot(id))
+		if not _tidy():
+			ok(false, "after " + id)
 	ok(Settings.hud == 1.1 and Settings.camera == 1.25 and not Settings.motion and not Settings.letters and not Settings.edges, "each can be changed")
 	await _key(KEY_ESCAPE)
 	await _key(KEY_ESCAPE)
