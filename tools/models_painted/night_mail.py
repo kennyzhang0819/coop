@@ -110,12 +110,12 @@ def boiler():
         return np.stack([-0.92 + 1.52 * u, r * np.cos(a), AXIS + r * np.sin(a)], -1)
 
     def sign(c_, d):
-        x, z = c_.P[:, 0] + 0.16, c_.P[:, 2] - 1.50
-        sheet_ = np.maximum(np.abs(x) - 0.27, np.abs(z) - 0.17)
+        x, z = c_.P[:, 0] + 0.16, c_.P[:, 2] - 1.73
+        sheet_ = np.maximum(np.abs(x) - 0.27, np.abs(z) - 0.145)
         k = step(0.010, -0.006, sheet_)
-        fold = step(0.030, 0.016, np.abs(np.abs(x) * 0.62 + z - 0.02 - 0.0)) * (z > -0.15) * (z < 0.16) * step(0.01, -0.01, sheet_ + 0.02)
+        fold = step(0.022, 0.010, np.abs(z + 0.02 - 0.56 * np.abs(x))) * step(0.01, -0.01, sheet_ + 0.02)
         d["col"] = mix(mix(d["col"], tile(c_, "#f0e6cc"), k), tile(c_, "#6d5f58"), fold * 0.9)
-        seal = step(0.072, 0.060, np.hypot(x, z - 0.0))
+        seal = step(0.072, 0.060, np.hypot(x, z + 0.01))
         d["col"] = mix(d["col"], tile(c_, "#7a35d8"), seal)
         d["team"] = d["team"] * (1 - np.maximum(k, seal))
         return d

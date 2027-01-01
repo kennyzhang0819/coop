@@ -20,7 +20,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg), [Glass Bud](images/units/glass_bud.jpg), [Lattice](images/units/lattice.jpg).
 
-**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
+**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg).
 
 **Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
 
@@ -309,6 +309,7 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | Slinger | an old soldier | buff coat, tin hat | the band round the hat and one cuff |
 | Hex Warlord | a bishop | moth-eaten ivory and tarnished brass on iron | the lining of the cape's collar and the tabard |
 | Night Freight | a giant's skull on an engine | rust, soot, chapel roof of wet slate | the cloth on the boiler |
+| Night Mail | a horse after its carrot | bone, pale linen, sacks of letters, one yellow lamp | the blanket, the hood |
 | Freight Car | those nobody fetched | tar black tarpaulin, pale coffins | one pennant on the tail board |
 | Wound | the churchyard itself | turf, torn earth, grave cloths in old linen | two of the cloths |
 | Blight Den | a giant who was mourned | charcoal shroud, candle wax, moss | the tongue and two pennants |
