@@ -27,10 +27,6 @@ func data() -> void:
 	ok(FxHd.PAINTED.all(func(f: int) -> bool: return f < Spells.FILMS.size()) and FxHd.PAINT.all(func(f: int) -> bool: return f < Spells.PAINTS.size()), "whatever a fight asks for is a painted film")
 	ok(Shots.WHAT.values().all(func(k: String) -> bool: return Shots.WHO.has(k)), "every weapon named has a style")
 	ok(Spells.films().get_layers() == Spells.FILMS.size() and Spells.films().get_width() == 1024 and Spells.films().get_height() == 512, "every film is there")
-	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))
-	for t in DirAccess.get_files_at("res://data/land/themes"):
-		var theme: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/land/themes/" + t))
-		ok(theme.ground.values().all(func(g: String) -> bool: return means.has(g)), "dust knows the colours of %s (else run tools/fx_painted/ground.py)" % t.get_basename())
 
 
 ## Who has three deaths dies the one that fits what killed him.

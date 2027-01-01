@@ -1,5 +1,5 @@
 """Sandstone of the painted mesa, in beds, and what people once put there: python3.13 tools/hd_map/painted/mesa_stones.py
-[rocks|stones|old|sun|cloth|palms|dry|cactus|temple|tombs|dark] -> art3d/hd/painted_mesa/. Names and measures as in stones.py."""
+[rocks|stones|old|sun|cloth|palms|dry|cactus|temple|tombs|dark|relics] -> art3d/hd/painted_mesa/. Names and measures as in stones.py."""
 import math
 import random
 import sys
@@ -339,6 +339,29 @@ def altar():
     return bm
 
 
+def relic(name):
+    """What sand has half covered: nothing stands higher than 0.34."""
+    r = random.Random(len(name))
+    bm = bmesh.new()
+    if name == "drum":  # of a column, on its side, sunk to a third
+        for x, t in ((-0.75, 0.12), (0.45, -0.20)):
+            limb(bm, [Vector((x - 0.42, t, -0.10)), Vector((x + 0.42, t + 0.06, -0.12))], [0.43, 0.42], 12)
+    elif name == "tiles":
+        for i in range(4):
+            a, q = i * 1.7, 0.45 + 0.22 * i
+            hewn(bm, r, (math.cos(a) * q, math.sin(a) * q * 0.75, 0.0), (r.uniform(0.95, 1.25), r.uniform(0.7, 0.9), 0.26), r.uniform(-0.3, 0.3), 0.10, 0.6, 0.06)
+    else:  # jars: a belly and some shards
+        limb(bm, [Vector((x, 0, 0.02)) for x in (-0.42, -0.30, 0.0, 0.25, 0.34, 0.44)], [0.12, 0.24, 0.31, 0.22, 0.13, 0.17], 12)
+        for i in range(5):
+            hewn(bm, r, (0.75 + 0.2 * (i % 3), -0.4 + 0.25 * i, 0.05), (0.30, 0.22, 0.10), i, 0.3, 0.6, 0.1)
+    return bm
+
+
+def relics():
+    brush.BANDS, brush.HIGH, brush.TOP, sculpt.SOFT = "", [], [0.60, 0.90], 2
+    sculpt.bake("relics", [(n, relic(n), 260, worn, 0.03) for n in ("drum", "tiles", "jars")], CUT, 1024, 8, 0.08)
+
+
 def front(seed, w, h, posts):
     """A tomb's front, cut from the cliff: a dark door between posts under steps of stone. Its back is at y = 0.9."""
     r = random.Random(seed)
@@ -423,6 +446,6 @@ def cactus():
     sculpt.bake("cactus", made, ("#9dbb6c", "#5f9168", "#2c5f6c", "#d3e097", None, None), 1024, 8, 0.07)
 
 
-for s in sys.argv[1:] or ("rocks", "stones", "old", "sun", "cloth", "palms", "dry", "cactus", "temple", "tombs", "dark"):
+for s in sys.argv[1:] or ("rocks", "stones", "old", "sun", "cloth", "palms", "dry", "cactus", "temple", "tombs", "dark", "relics"):
     sculpt.begin()
     globals()[s]()

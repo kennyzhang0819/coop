@@ -1,5 +1,5 @@
 extends RefCounted
-## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/land.md.
+## Baked pieces of the land: Kit.mesh("painted/rocks/wall_a"). Files of art3d/hd/ are read as bytes. See docs/land.md.
 
 const Lod := preload("res://view/lod3d.gd")
 const DIR := "res://art3d/hd/"
@@ -190,7 +190,7 @@ static func sets_of(text: String) -> Array[String]:
 	return out
 
 
-## "walls/wall_fan": the file art3d/hd/walls.glb, the piece wall_fan in it.
+## "painted/rocks/wall_a": the file art3d/hd/painted/rocks.glb, the piece wall_a in it.
 static func has(name: String) -> bool:
 	return FileAccess.file_exists(DIR + name.get_base_dir() + ".glb") and pieces(name.get_base_dir()).has(name.get_file())
 
@@ -202,14 +202,7 @@ static func mesh(name: String) -> Mesh:
 
 static func material(set_name: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://view/shaders3d/hd_piece.gdshader")
+	m.shader = load("res://view/shaders3d/painted_piece.gdshader")
 	m.set_shader_parameter("skin", texture(set_name))
 	m.set_shader_parameter("bump", texture(set_name + "_n"))
-	m.set_shader_parameter("grain", texture("ground_dirt"))
-	m.set_shader_parameter("grainy", 0.3)
-	m.set_shader_parameter("dusty", 1.0)
-	if set_name.get_file() == "rocks":
-		m.set_shader_parameter("grain", texture("ground_rock"))
-		m.set_shader_parameter("grainy", 0.35)
-		m.set_shader_parameter("grain_size", 2.5)
 	return m

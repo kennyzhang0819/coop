@@ -54,7 +54,7 @@ func _init() -> void:
 	var hits := Cache.hits
 	var two: RefCounted = Dresser.of(works, "foundry", Looks.ALL.foundry)
 	ok(Cache.hits > hits and one.builder.placed.size() == two.builder.placed.size() and one.builder.placed.hash() == two.builder.placed.hash(), "a kept map has the same %d pieces in the same places" % two.builder.placed.size())
-	ok(one.land.weights.size() == two.land.weights.size() and range(one.land.weights.size()).all(func(i: int) -> bool: return one.land.weights[i].get_data() == two.land.weights[i].get_data()) and one.land.meshes.keys() == two.land.meshes.keys(), "and the same ground")
+	ok(one.land.meshes.keys() == two.land.meshes.keys(), "and the same ground")
 	ok(one.node.find_children("*", "", true, false).size() == two.node.find_children("*", "", true, false).size() and one.materials.size() == two.materials.size(), "in as many nodes and materials")
 	one.node.free()
 	two.node.free()

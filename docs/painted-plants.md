@@ -179,3 +179,15 @@ A nursery. Two boughs bend to each other and make an arbour, grown over with jad
 A smithy under a parasol. The foot of the great mushroom is the furnace, its cap the bellows: it breathes, and lets spores go. Before it a stag beetle works at an anvil of ironwood on a blade of leaf, red hot; his hammer is a walnut, finished thorns stand in a tub of leaves. His wing cases are the owner's, and the skirt round the mushroom's neck. `work`: four blows a round, the cap is pressed out with each, sparks at the anvil (bone `spark`). In `idle` he leans on the hammer, turns the blade over, looks up at the cap. Death: one breath too many, the spores burst out, the cap folds down over the foot, and the beetle opens his wing cases and flies. Weak: from above the cap is most of the house; the smith's face is hidden behind his antlers.
 
 Two traps: a profile for `loft` that runs to radius 0 crashes the baker where the curve overshoots (0.02 is enough), and blue-greens come out bluer than written.
+
+### First Light and Sundial
+
+Two that are one plant each. They stand on a cushion of moss and earth (`mound` in `plants_houses_wild.py`, with `runner` for roots and `moth`). What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
+
+![First Light near by, in the game beside others, and how it ends](images/units/first_light.jpg)
+
+First Light is an arum as high as a tower that once opened at dawn and has not let the morning go; its spike glows and three moths go round it. The owner's are three leaves at its foot. Death: one last bright breath, then it wilts from the lip down, and the moths do not know where to go. Weak: in the game the moths are only flecks, and now and then one hides the spike.
+
+![Sundial near by, in the game, and its clips](images/units/sundial.jpg)
+
+Sundial is the stump of a tree so old that one counts its years as hours, with twelve flowers round the rim; the hour is a snail. The owner's is the leaf of the new shoot, which is the hand, and two at the foot. `idle`, 24 seconds: the snail goes once round, the flowers open before it and close behind. `work`: a day in four seconds. Death: all hours strike at once, then they shut for good. Weak: the snail is small in the game; one reads the open flowers first.
