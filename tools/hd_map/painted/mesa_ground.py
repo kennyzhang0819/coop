@@ -16,8 +16,8 @@ G.OUT = os.path.join(G.ROOT, "art3d", "hd", G.PLAN.get("ground", "painted_mesa/"
 D.STONE = [col(h) for h in ("#cfae88", "#c6a480", "#d5b892", "#b99674", "#c9ab8e")]  # sandstone
 D.PALE, D.DARK, D.STRAW = col("#e0c89e"), col("#a58468"), col("#c2ab72")
 D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#a5894f"), col("#8d6c52"), "sun", 0.22
-D.MASS = 0.03
-COOL, FAR, WARM = np.array([0.87, 0.80, 0.76]), np.array([0.79, 0.73, 0.73]), np.array([1.14, 1.03, 0.86])
+D.MASS, D.SWELL = 0.03, 0.12
+COOL, FAR, WARM = np.array([0.87, 0.80, 0.76]), np.array([0.79, 0.73, 0.73]), np.array([1.06, 0.965, 0.82])
 
 SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
 CLAY = col("#d3ab86")

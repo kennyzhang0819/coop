@@ -24,6 +24,7 @@ MOSS, BED = col("#50683f"), col("#45473a")
 MIDDLES = ("wheel", "star", "spiral", "blank")  # of round floors
 EMBLEM = "leaves"  # what the builders of the land cut into their floors: "gear" in the foundry, "sun" on the mesa
 WEEDS = 1.0  # how much grows at edges
+SWELL = 1.0  # how much a meadow rises and falls
 MASS = None  # and in the open, if not as much
 IRON = [col(h) for h in ("#8d8f8c", "#82898a", "#969389", "#7c8988")]
 COPPER = [col(h) for h in ("#8f6c56", "#866552", "#987560")]
@@ -641,7 +642,7 @@ def cushions(c, img, hard, f):
     lean = nd.shift(swell, (k * SUN[1], k * SUN[0]), order=1, mode="nearest") - nd.shift(swell, (-k * SUN[1], -k * SUN[0]), order=1, mode="nearest")
     lean = nd.gaussian_filter(lean, 0.05 * c.ppm)
     much = 0.35 + 0.65 * step(0.40, 0.62, c.noise(6.5, 73, 1))  # whole stretches stay calm
-    img *= 1 + (meadow * much * (0.13 * step(0.05, 0.085, -lean) - 0.14 * step(0.05, 0.09, lean)))[..., None]
+    img *= 1 + (SWELL * meadow * much * (0.13 * step(0.05, 0.085, -lean) - 0.14 * step(0.05, 0.09, lean)))[..., None]
 
 
 def grow(c, img, hard, f):
