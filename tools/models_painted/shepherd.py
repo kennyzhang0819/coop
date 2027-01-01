@@ -11,7 +11,7 @@ import shepherd_moves
 from scipy.spatial import cKDTree
 
 RINGS = np.array([(0.00, 0.31, 0.39), (0.18, 0.265, 0.325), (0.34, 0.245, 0.300), (0.62, 0.285, 0.350), (0.85, 0.325, 0.415), (1.02, 0.295, 0.420), (1.14, 0.220, 0.340), (1.23, 0.165, 0.220), (1.28, 0.140, 0.170)])
-SKIN = dict(base="#a5806a", deep="#735448", high="#cba88f", red="#a8685a", lip="#8a5248")
+SKIN = dict(base="#b58a6e", deep="#85614f", high="#dcb799", red="#bb7a62", lip="#96594b")
 PUP = V(0.540, 0.400, 1.000)
 BIG = 1.38      # the pup
 
@@ -54,7 +54,7 @@ def shepherd(textures=True):
     b = m.bone
     b("hips", (0, 0, 0.10))
     b("chest", (0, 0, 0.45), "hips")
-    f = Face(m, wide=0.96, heavy=1.06, nose=1.0, hook=0.45, chin=0.98, lips=0.85, neck=0.120, eye=0.062, smile=1.0, hollow=0.5)
+    f = Face(m, wide=0.96, heavy=1.06, nose=1.0, hook=0.45, chin=0.98, lips=0.85, neck=0.120, eye=0.062, smile=0.72, hollow=0.35)
     o = f.at
     H = lambda x, y, z: o + V(x, y, z)
 
@@ -62,11 +62,12 @@ def shepherd(textures=True):
         """Across the nose and both cheeks with two fingers; freckles round it."""
         x, y, z = q.T
         w = 0.5 * np.sin(y * 60) * 0.004
-        band = step(0.0245, 0.0205, np.abs(z + 0.058 + 0.10 * y + w)) * step(0.178, 0.168, y) * step(0.03, 0.06, x)
+        band = step(0.0235, 0.0215, np.abs(z + 0.058 + 0.10 * y + w)) * step(0.178, 0.168, y) * step(0.03, 0.06, x)
         two = step(0.0090, 0.0070, np.abs(z + 0.104 + 0.10 * y + w)) * step(0.160, 0.150, y) * step(0.072, 0.080, y)
         k = np.maximum(band, two)
-        return lay(d, stuff("", team=1.0)(t), k.astype(np.float32))
-    face = flesh(f, **SKIN, age=0.75, more=war)
+        d = lay(d, dab(t, 0.62), np.maximum(step(0.0275, 0.0250, np.abs(z + 0.058 + 0.10 * y + w)) * step(0.181, 0.177, y) * step(0.03, 0.06, x), k).astype(np.float32))      # its edge
+        return lay(d, dab(t), k.astype(np.float32))
+    face = flesh(f, **SKIN, age=0.40, more=war)
     m.add(f.parts(face, iris="#b87a2c", lid_rest=17, lash=0.6))
 
     # hair: back from the brow, heavy, one grey lock she calls Winter
@@ -86,17 +87,32 @@ def shepherd(textures=True):
     for lap, (n, r_, z0, l, w, bulge) in enumerate(((4, 0.215, 0.120, 0.50, 0.280, 0.11), (5, 0.235, 0.170, 0.62, 0.330, 0.17), (5, 0.215, 0.215, 0.70, 0.350, 0.22))):
         for s_ in (1, -1):
             for i in range(n):
-                a = (0.95 + 0.30 * lap + i * (2.15 - 0.2 * lap) / n + rnd.uniform(-0.08, 0.08))
+                a = (1.62 + 0.10 * lap + i * 1.50 / n + rnd.uniform(-0.08, 0.08))
                 c_, q_ = math.cos(a), math.sin(a) * s_
                 p = H(-0.045 + r_ * c_, r_ * 0.93 * q_, z0 - 0.03 * i * 0.3)
                 k = l * rnd.uniform(0.80, 1.18)
-                side_.append(([p, p + V(c_ * bulge * 0.75, q_ * bulge * 0.85, -0.16 * k), p + V(c_ * bulge * 0.9 + rnd.uniform(-0.03, 0.03), q_ * bulge * 1.25, -0.55 * k), p + V(c_ * bulge * 1.0 + rnd.uniform(-0.06, 0.06), q_ * bulge * (1.25 + rnd.uniform(-0.2, 0.55)), -0.95 * k)], w * rnd.uniform(0.85, 1.15), (c_, q_, 0.15), "mane"))
+                side_.append(([p, p + V(c_ * bulge * 0.75, q_ * bulge * 0.85, -0.16 * k), p + V(c_ * bulge * 0.9 - 0.10, q_ * bulge * 1.55 + 0.05 * s_, -0.50 * k), p + V(c_ * bulge * 1.0 - 0.20, q_ * bulge * (1.9 + rnd.uniform(-0.2, 0.6)) + 0.08 * s_, -0.86 * k)], w * rnd.uniform(0.85, 1.15), (c_, q_, 0.15), "mane"))
     m.bones["mane"] = (tuple(H(-0.08, 0, 0.0)), "head")
     m.add(tufts(back, dark, "hair", seed=1, split=0.20, strands=7, lo=(7, 11), thick=0.30, taper=1.7, root=0.85))
     m.add(tufts(side_, dark, "mane", seed=2, split=0.16, strands=7, lo=(7, 11), thick=0.27, taper=1.7, root=0.9))
     m.add(tufts([([H(0.180, -0.050, 0.188), H(0.140, -0.075, 0.370), H(-0.030, -0.130, 0.430), H(-0.230, -0.190, 0.300)], 0.120, (0.3, -0.3, 0.9), "head")], hair("#b3a797", tip=1.35, root=0.6), "winter", seed=5, strands=4, lo=(7, 9), thick=0.5, taper=1.5))
-    m.add(tufts([([H(0.172, 0.075, 0.165), H(0.262, 0.100, 0.150), H(0.265, 0.135, 0.070), H(0.225, 0.165, -0.005)], 0.062, (1, 0.3, 0.3), "head")], dark, "forelock", seed=9, strands=3, lo=(7, 8), thick=0.5, taper=1.5))
-    for P, r_ in ((H(0.045, 0.335, -0.170), 0.034), (H(-0.060, -0.395, -0.020), 0.038), (H(0.030, -0.335, -0.300), 0.030), (H(0.020, -0.190, 0.400), 0.030)):
+    m.add(tufts([([H(0.150, 0.110, 0.165), H(0.215, 0.160, 0.140), H(0.205, 0.215, 0.060), H(0.165, 0.245, -0.040)], 0.058, (1, 0.3, 0.3), "head")], dark, "forelock", seed=9, strands=3, lo=(7, 8), thick=0.5, taper=1.5))
+    # one lock over the far shoulder, tied three times
+    T_ = spline(np.array([H(-0.020, 0.215, -0.030), H(0.030, 0.265, -0.190), V(0.215, 0.290, 1.330), V(0.350, 0.255, 1.130), V(0.395, 0.215, 0.930)]), np.linspace(0, 1, 13))
+    for k, w_ in ((0, 0.105), (1, 0.085), (2, 0.085)):
+        off = [V(0, 0, 0), V(0.012, 0.030, 0), V(0.010, -0.030, 0)][k]
+        q = rows([([tuple(x + off * math.sin(math.pi * min(1, i / 10))) for i, x in enumerate(T_)], w_, (1, 0.3, 0.3), "mane")], dark, "tied lock", one=True, strands=5, seed=80 + k, lo=(8, 14), thick=0.75, taper=2.6, root=0.9)[0]
+        q.bone = lambda P: (lambda h: {"mane": h, "chest": 1 - h})(step(1.26, 1.50, P[:, 2]))
+        m.add(q)
+    for i in (4, 7, 10):
+        d = norm((T_[i + 1] - T_[i - 1])[None])[0]
+        for j in (-1, 0, 1):
+            a1 = norm(np.cross(d, V(0, 1, 0))[None])[0]
+            a2 = np.cross(d, a1)
+            R_ = 0.060 - 0.0035 * (i - 4)
+            ring = [T_[i] + d * 0.018 * j + a1 * R_ * 0.9 * math.cos(a) + a2 * R_ * math.sin(a) for a in np.linspace(0, 2 * math.pi, 15)]
+            m.add(limb(ring, [0.0115] * 15, (6, 14), (12, 50), stuff("", team=1.0, seed=j + 2)).on("chest" if i > 5 else "mane").set(name="tie"))
+    for P, r_ in ((H(-0.090, 0.345, -0.120), 0.034), (H(-0.100, -0.370, -0.060), 0.036), (H(0.020, -0.190, 0.390), 0.028)):
         m.add(globe((r_, r_, r_), (9, 7), (26, 20), stuff("#6d5a34", 1.3, 0.6)).move(*P).on("mane").set(name="burr"))
         for i in range(12):
             z_, a = 1 - 2 * (i + 0.5) / 12, i * 2.4
@@ -327,7 +343,7 @@ def props(m):
     k = 2.05
     up = norm((path[3] - path[1])[None])[0]
     nail = lambda t: paint.plain(t, tile("#c9a88e", t.n), 0.5, 0.0, 0.0, edgy=0.1)
-    m.add(put(grip(m.bare, nail), k, way, tuple(up), at - way * 0.055 * k - np.cross(up, way) * 0.016 * k, "hand.R", flip=True))
+    m.add(put(grip(m.bare, nail, index=0.45), k, way, tuple(up), at - way * 0.055 * k - np.cross(up, way) * 0.016 * k, "hand.R", flip=True))
     m.add(limb([W - way * 0.10, W - way * 0.02, W + way * 0.03], [0.064, 0.060, 0.058], (12, 4), (50, 30), m.bare).on("hand.R").set(name="wrist"))
 
     # her left lies under the pup
