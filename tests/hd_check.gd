@@ -77,7 +77,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 		_want(slim >= 1.2 * float(kind.r) and slim <= 3.0 * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
 	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	var bytes := 0
-	for p: String in (["skin", "stuff"] if Hd._is_painted(name) else ["skin", "bumps", "stuff"]):
+	for p: String in ["skin", "bumps", "stuff"]:
 		var t: Texture2D = mat.get_shader_parameter(p)
 		_want(t != null, "%s: no picture %s" % [name, p])
 		if t == null:

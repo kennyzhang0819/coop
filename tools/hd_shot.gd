@@ -73,6 +73,7 @@ func _stage() -> void:
 	w.environment = e
 	stage.add_child(w)
 	_sun(Vector3(-50, 38, 0), Color("fff1d8"), 1.25, true)
+	RenderingServer.global_shader_parameter_set("paint_sun", Basis.from_euler(Vector3(deg_to_rad(-50), deg_to_rad(38), 0)).z)
 	_sun(Vector3(-35, 200, 0), Color("8fb0ff"), 0.4, false)
 	var floor := MeshInstance3D.new()
 	var plane := PlaneMesh.new()

@@ -18,3 +18,22 @@ textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.07, 0.06, 0.08, 1)
+
+[shader_globals]
+
+paint_sun={
+"type": "vec3",
+"value": Vector3(-0.52, 0.77, 0.37)
+}
+paint_lit={
+"type": "vec3",
+"value": Vector3(0.98, 0.93, 0.82)
+}
+paint_shade={
+"type": "vec3",
+"value": Vector3(0.36, 0.43, 0.58)
+}
+paint_how={
+"type": "vec4",
+"value": Vector4(0.16, 0.02, 0.5, 0)
+}
