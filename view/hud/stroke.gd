@@ -371,7 +371,7 @@ func _paint(box: Rect2, lead: RefCounted, alone := true) -> void:
 	if key != _lead:
 		_lead = key
 		_splash = now
-	var who := colour_of(lead).lerp(Color("2c2850"), 0.25) if not lead.d.has("resource") else Color("6c6a88")
+	var who := colour_of(lead).lerp(Color("2c2038"), 0.5) if not lead.d.has("resource") else Color("6c6a88")
 	if box != _said or who != _who or alone != _alone or now - _splash < 200:
 		_alone = alone
 		_said = box

@@ -3,7 +3,6 @@ extends Node3D
 
 const Ground := preload("res://view/ground.gd")
 const Hd := preload("res://view/hd.gd")
-const OWNERS: Array[Color] = [Color("c8323c"), Color("e0a82e"), Color("7d48c8"), Color("9a9a9a")] # no blue: the owner of the game does not like it; violet is the Blight's
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Dyes := preload("res://view/dyes.gd")
@@ -173,6 +172,13 @@ func _wither(o: Dictionary, fades: Array) -> void:
 		var t := m.create_tween()
 		t.tween_interval(maxf(float(fades[0]), 0.001))
 		t.tween_method(func(k: float) -> void: m.set_instance_shader_parameter("life", k), 1.0, 0.0, maxf(float(fades[1]) - float(fades[0]), 0.05))
+
+
+## The player has chosen another colour: everybody is made anew.
+func dye_anew() -> void:
+	for o: Dictionary in by_id.values():
+		if o.owner < 2:
+			o.owner = -1
 
 
 func _drop(id: int) -> void:
@@ -676,7 +682,7 @@ static func _model(art: String) -> Node3D:
 
 
 static func dye_of(look: String, owner: int) -> Color:
-	return Dyes.of(look, OWNERS[mini(owner, 3)])
+	return Dyes.of(look, Dyes.owner(owner))
 
 
 ## The material called "team" takes the dye; the rest is toned to the map's light.

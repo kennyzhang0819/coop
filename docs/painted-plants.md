@@ -9,7 +9,7 @@ How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](
 
 ## Colours
 
-Each has colours of its own, taken from a real plant, and beside them wears its owner's (the player crimson, the ally gold): a quarter of what the camera sees at most (`tools/team_share.gd`), where one sees it from above whatever the unit does. No own colour is crimson or gold; yellow is the Sun Reed's.
+Each has colours of its own, taken from a real plant, and beside them wears its owner's (the player's choice, gold at first): a quarter of what the camera sees at most (`tools/team_share.gd`), where one sees it from above whatever the unit does. No own colour is crimson or gold; yellow is the Sun Reed's.
 
 | Unit | Its own colour | The owner's |
 | --- | --- | --- |

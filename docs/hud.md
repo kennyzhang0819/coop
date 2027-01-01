@@ -33,6 +33,12 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
+## The player's colour
+
+Chosen under Display in the settings, kept, and taken up at once: `Settings.colour`, `Dyes.CHOICE`. Gold unless he chooses; then teal, green, orange, white, pink or crimson, never blue or violet. Bodies and houses are made anew (`dye_anew` in `view/units3d.gd`); dots on the map, what lies behind a portrait and the page before the game ask `Dyes.owner`.
+
+Portraits and icons have their cloth in a picture of its own, in white, `art/hud/faces/dye/` and `art/hud/icons/dye/`, and `Brush.picture` lays it over the rest in his colour. `faces.gd` and `icons.py` make both out of two pictures, one with black cloth and one with grey. In `icons.py` the cloth is `OURS`. To try one: `-- colour=teal`. `tests/colour_check.gd`.
+
 ## The map
 
 Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
