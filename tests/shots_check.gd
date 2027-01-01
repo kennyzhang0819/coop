@@ -1,6 +1,6 @@
 extends "res://tests/effects_check.gd"
 ## godot --headless --path . -s tests/shots_check.gd [-- part=data|kinds|battle]
-## The effects of the HD look (view/fx_hd.gd): the same as effects_check.gd, and its own data.
+## Shots, hits and deaths (view/fx_hd.gd): the same as effects_check.gd, and its own data.
 
 const Units := preload("res://view/units3d.gd")
 const FxHd := preload("res://view/fx_hd.gd")

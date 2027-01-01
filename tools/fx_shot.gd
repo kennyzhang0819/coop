@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/fx_shot.gd -- map=bell [out=docs/images/fx] <scene> ...
+## godot --path . -s tools/fx_shot.gd -- map=moor [out=shots] <scene> ...
 ## A picture of each family of effects at its height: `scenes` below. No scene named takes all of them. Runs under xvfb-run.
 ## `strips` is motion: a row of frames for each of some units, 0.2 s apart. It needs --fixed-fps 20 before the `--`.
 ## `at=0.1,0.3` for other moments. `--resolution 1200x675` before the `--` for a quicker look. See docs/effects.md.
@@ -9,7 +9,7 @@ const HERE := Vector2(62, 58)
 
 var board: Node
 var w: RefCounted
-var out := "docs/images/fx"
+var out := "shots"
 var mid := HERE
 var times := {} # seconds after which each picture is taken
 var only: Array = []
@@ -61,6 +61,18 @@ func _fresh() -> void:
 	w.begin({"mission": board.name_of, "commanders": ["marshal", "gardener"], "seed": 1})
 	board.world = w
 	board.people()
+	for u: RefCounted in w.units:
+		if u.owner == 3 or u.structure:
+			continue
+		u.hp = 0.0
+		u.tag = "dead"
+	board.reveal = true
+	w.step()
+	board.look_now()
+	board.look_now()
+	mid = {"nights": Vector2(62, 59), "trains": Vector2(66, 57), "moor": Vector2(68.5, 51.5), "mesa": Vector2(80, 128), "foundry": Vector2(34, 132)}.get(board.name_of, HERE)
+	board.cam.look_at_place(mid)
+	board.units.thrifty = false # nobody waits to be in the picture
 
 
 const FRAMES := 11

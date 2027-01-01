@@ -1,6 +1,6 @@
 extends "res://view/fx3d.gd"
-## The same fights in the HD look: films of fire and smoke, ribbons along the way a thing really took, shots with a body, scars
-## with relief, debris. What it does not draw anew falls through to fx3d.gd. docs/effects-hd.md
+## The same fights with films of fire and smoke, ribbons along the way a thing really took, shots with a body, scars
+## with relief, debris. What it does not draw anew falls through to fx3d.gd. docs/effects.md
 
 const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
@@ -1340,7 +1340,7 @@ func mark(shape: int, at: Vector3, r0: float, r1: float, life: float, tint: Colo
 		super(shape, at, r0, r1, life, tint, turn, level, wait)
 
 
-## The dashes at the feet stay under what the HD look says by itself.
+## The dashes at the feet stay under what the fight says by itself.
 func mark_now(shape: int, at: Vector3, r: float, tint: Color, p := 0.0, turn := 0.0) -> void:
 	super(shape, at, r, tint * Color(1, 1, 1, 0.12) if shape == Looks.HASTE else tint, p, turn)
 

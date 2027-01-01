@@ -1,4 +1,4 @@
-"""What the pieces of the land are modelled and baked with. See docs/art-maps.md.
+"""What the pieces of the land are modelled and baked with. See docs/land.md.
 
 A Piece is parts in a few of the MATERIALS below. `bake` lays all pieces of a set on one sheet, lets Cycles paint it (soft
 shadow, worn edges, rust, dirt, all from the shape) and writes art3d/hd/<set>.glb, <set>.webp (colour, glow in alpha)

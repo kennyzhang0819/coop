@@ -1,6 +1,6 @@
 # The three large maps
 
-`foundry`, `moor`, `mesa`: 176x160 cells each, written by `tools/maps.py` (`python3 tools/maps.py foundry`, two seconds). Plans with every name on them: [images/maps](images/maps) (`<name>-plan.png`), and as the plain board shows them (`<name>.jpg`). Check: `tests/layouts_check.gd`.
+`foundry`, `moor`, `mesa`: 176x160 cells each, written by `tools/maps.py` (`python3 tools/maps.py foundry`, two seconds). Plans with every name on them: [images/maps](images/maps) (`<name>-plan.png`). Check: `tests/layouts_check.gd`.
 
 | | foundry | moor | mesa |
 | --- | --- | --- | --- |
@@ -19,8 +19,6 @@
 
 Whatever stands on `ruin` or `rock` south of a road hides it: height x 0.7 is how far it covers the ground behind. Tall things belong in the north of a region.
 
-## In the board
+## Changing them
 
-`godot --path . -- map=foundry`. Until a map has its own look it wears an older one's textures and props (`skin` in `view/looks3d.gd`).
-
-Cells changed later would move everybody's work: change only what is broken, and say so.
+Cells changed later would move everybody's work: change only what is broken, and say so. What stands on them is in [land.md](land.md) and [painted.md](painted.md).

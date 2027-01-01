@@ -1,9 +1,39 @@
 # coop
 
-A co-op real-time strategy game for two, in Godot 4.8: how close can agents get to StarCraft II's co-op mode, with units of other names and another style? The 49 units come from Pixel Bonk (`screep`), where each was made to do the job of one StarCraft II unit.
+A co-op real-time strategy game for two, in Godot 4.8: how close can agents get to StarCraft II's co-op mode, with names, art and maps of our own? The 49 units come from Pixel Bonk (`screep`), where each was made to do the job of one StarCraft II unit.
 
-**Status:** the sim, its data and three 3D maps are in and run, with a 3D model for every unit and building. You can build, train and fight in a sandbox ([docs/controls.md](docs/controls.md)). There is no enemy or mission yet: see [docs/plan.md](docs/plan.md).
+![The ford road on the moor](docs/images/painted/ford-road.jpg)
 
-    godot --path .                                             # look at it (-- map=nights, map=bell)
-    godot --path . res://scenes/main3d.tscn -- stress=200      # 200 units in an endless battle, with frame times
-    godot --headless --path . -s tests/foundation_check.gd     # check it
+## Start
+
+With [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable) (on a Mac without a `godot` command: `/Applications/Godot.app/Contents/MacOS/Godot`), in this folder:
+
+    godot --path .                                  # the game's sandbox: build, train, fight. -- map=mesa me=shepherd ore=5000 oil=5000
+    godot --path . res://scenes/demo.tscn           # the showcase: battles, parades and bases at the press of a button
+    sh tests/all.sh                                 # every check, about a minute
+
+Nothing has to be imported or built. The first time a map opens it is built and kept, which takes some seconds; later it takes two or three.
+
+## Play
+
+The keys are StarCraft II's: drag a box, right click, A and click to attack-move, Ctrl and a digit for a group. All of them: [docs/controls.md](docs/controls.md). What to look at in the showcase: [docs/demo-guide.md](docs/demo-guide.md).
+
+## State
+
+- **In:** every unit, building, ability and upgrade of three commanders; economy; controls and HUD; six maps; effects. About 90 frames a second in the painted demo on a MacBook M3 Pro.
+- **The look is decided:** painted ([docs/painted.md](docs/painted.md)). Five units and one stretch of the moor are painted so far; all else are stand-ins.
+- **Not in, on purpose:** missions, enemy waves, an ally, online play. The owner first verifies what is there ([docs/plan.md](docs/plan.md), Gate).
+
+## Where things are
+
+| | |
+| --- | --- |
+| `sim/` | the whole game state, without a single node: the same commands give the same game |
+| `view/` | everything one sees and presses; `view/demo/` is the showcase |
+| `data/` | numbers, maps, and what stands where on them |
+| `art/`, `art3d/` | pictures of the HUD; models, land and effects, read as bytes |
+| `tools/` | the scripts that make the art, and those that take pictures and times |
+| `tests/` | one file a check |
+| `docs/` | [the plan](docs/plan.md); the sim: [sim](docs/sim.md), [units](docs/units.md), [speed](docs/speed.md), [layouts](docs/layouts.md); the view: [board](docs/3d.md), [painted](docs/painted.md), [models](docs/models.md), [land](docs/land.md), [effects](docs/effects.md), [controls](docs/controls.md) |
+
+An earlier state with other styles (pixel, smooth, HD) is on the branch `claude/archive-all-styles`.

@@ -1,6 +1,6 @@
 extends "res://view/terrain3d.gd"
 ## The mesa's land from its cells: floor, high ground, rock that rises in tables, what lies where, and the lines cliffs
-## stand along. Everything it finds out is plain data, so that it can be kept (cache3d.gd). See docs/art-maps.md, The mesa.
+## stand along. Everything it finds out is plain data, so that it can be kept (cache3d.gd). See docs/land.md, The mesa.
 
 const SKINS: Array[String] = ["pan", "ripple", "clay", "gravel", "rock", "court", "bed", "red"]
 const TIERS := [0.45, 3.4, 8.2] # metres into the rock where each table begins

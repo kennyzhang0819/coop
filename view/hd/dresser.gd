@@ -1,7 +1,7 @@
 extends RefCounted
 ## Dresses a map in the detailed look. Reads data/land/<map>.json, the plan, and data/land/themes/<theme>.json.
 ##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
-## See docs/art-maps.md.
+## See docs/land.md.
 
 const Kept := preload("res://view/cache3d.gd")
 const Ground := preload("res://view/ground.gd")

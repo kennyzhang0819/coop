@@ -1,5 +1,5 @@
 extends RefCounted
-## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/art-maps.md.
+## Baked pieces of the land: Kit.mesh("walls/wall_fan"). Files of art3d/hd/ are read as bytes. See docs/land.md.
 
 const Lod := preload("res://view/lod3d.gd")
 const DIR := "res://art3d/hd/"

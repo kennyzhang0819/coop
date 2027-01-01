@@ -1,4 +1,4 @@
-"""The other Plants: one main colour and one shape each, so that they are told apart in a crowd. docs/models-plants.md."""
+"""The other Plants: one main colour and one shape each, so that they are told apart in a crowd. docs/models.md."""
 from plants import *
 
 

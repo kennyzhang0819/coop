@@ -1,6 +1,6 @@
 extends Node
 ## Packs pictures of the land into user:// while the game goes on, so that the first start need not wait for it. A band at a
-## time: a tick of the sim uses the same workers and must not wait for a whole picture. See docs/speed-maps.md.
+## time: a tick of the sim uses the same workers and must not wait for a whole picture. See docs/3d.md.
 
 const BAND := 128 # rows, a multiple of 4
 const REST := 4 # ms after each

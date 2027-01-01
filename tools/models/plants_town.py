@@ -1,4 +1,4 @@
-"""The Plants' buildings. They do not turn: their front is -y here, where the camera is. docs/models-plants.md."""
+"""The Plants' buildings. They do not turn: their front is -y here, where the camera is. docs/models.md."""
 from plants_units import *
 
 ramp("brass", "#542e08 #965c10 #d59724 #f6cb50 #fff4bc")

@@ -1,5 +1,5 @@
 """Builds the pieces and pictures of foundry: python3.13 tools/hd_map/build.py [textures decals ore rocks walls works yard foundry foundry_plan]
-QUICK=1 bakes at half the size in a minute, for trying things out. See docs/art-maps.md."""
+QUICK=1 bakes at half the size in a minute, for trying things out. See docs/land.md."""
 import os
 import subprocess
 import sys
