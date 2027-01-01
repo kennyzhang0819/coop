@@ -49,6 +49,7 @@ func _init(g: Ground, tops: ImageTexture) -> void:
 		add_child(i)
 	if Batch.lines:
 		var crowd := Crowd.new(_mm)
+		crowd.name = "crowd"
 		add_child(crowd)
 		for m in materials:
 			m.set_shader_parameter("crowd", crowd.get_texture())

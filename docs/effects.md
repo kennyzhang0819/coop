@@ -27,7 +27,7 @@ The board sets the first two from Alt and the selection, `marks3d.gd` sets `fiel
 | `board.fx.bars.selected` | id -> true: whoever is selected has a bar, energy and training included |
 | `board.fx.bars.hurt` | the wounded show theirs (on) |
 | `board.fx.zones.fields_shown` | the outline of plants' fields, while placing |
-| `board.fx.shake` | the ground shakes (on). It moves only the lens (`h_offset`, `v_offset`) |
+| `Fx.shake` | hits shake the camera, in every style (off; `shake=1`). It moves only the lens (`h_offset`, `v_offset`) |
 
 ## How it stays cheap
 

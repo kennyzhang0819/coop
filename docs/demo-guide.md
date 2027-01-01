@@ -36,6 +36,8 @@ It helps to write down for each style: what you liked at once, the three worst t
 - **Plain** is what the game looks like today, to see how far both have come. **Smooth** is HD land painted plainer with today's models, a side road. Moor does not have it; the menu says so. **Yard** is a small first piece of HD land; in Pixel it borrows another map's.
 - "Not made yet" in the menu names what a style still borrows. Red letters mean something is broken: please send a picture (F12).
 
+In Pixel the button Coloured lines draws units with a line in their owner's colour, as it was before. `lines=1` does so from the start, `shake=1` lets hits shake the camera in every style.
+
 ## Keys
 
 | | |

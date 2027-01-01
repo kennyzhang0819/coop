@@ -98,6 +98,17 @@ func behind(board: Board) -> void:
 	var units: Units = board.units
 	var home: RefCounted = w.units.filter(func(u: RefCounted) -> bool: return u.structure and u.owner == 0)[0]
 	ok(not units._behind(Vector3(ours.pos.x, 0, ours.pos.y)) and units._behind(Vector3(home.pos.x, 0, home.pos.y - 2.0)) and not units._behind(Vector3(home.pos.x, 0, home.pos.y + 3.0)), "buildings show whom they hide, units do not")
+	ok(not Batch.lines and Batch.PLAIN.all(func(q: Array) -> bool: return not q[3].has("PART")) and not units.has_node("crowd"), "no lines in the owner's colour, and nothing is drawn for them")
+	board.fx.jolt(board.fx.ground.up(board.cam.target) if board.fx.ground.has_method("up") else Vector3(board.cam.target.x, 0, board.cam.target.y), 1.0)
+	frame(board)
+	ok(not board.fx.shake and board.cam.h_offset == 0.0 and board.cam.v_offset == 0.0, "the camera does not shake")
+	Batch.lines = true
+	board.dress()
+	frame(board)
+	units = board.units
+	ok(units.has_node("crowd"), "and with lines there is the picture of all bodies")
+	Batch.lines = false
+	board.dress()
 	var bodies := Batch.LIVE.filter(func(q: Array) -> bool: return q[3].get("PART", 0) == 1)
 	var lines := Batch.LIVE.filter(func(q: Array) -> bool: return q[3].get("PART", 0) > 1)
 	ok(bodies.size() == 2 and lines.size() == 2 and bodies.all(func(b: Array) -> bool: return lines.all(func(l: Array) -> bool: return l[1] > b[1] and l[2].begins_with("read, compare"))), "lines are drawn after all bodies, and ask what is there")
