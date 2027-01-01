@@ -71,7 +71,8 @@ The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d
 - **Films**: `film(...)` in `fx_hd.gd` asks for a kind of thing (BOOM, DIRT, SPLASH) and a palette; `PAINTED` and `PAINT` say which painted film and paint answer.
 - **A wind-up** is the clip's `hit` time: the shot is held until the clip lets go, then flies faster, so that it arrives when the sim says. A blow waits up to 0.7 s for its clip, though the sim has long done the damage. The sim is not touched.
 - **Trails** are pieces between where a thing was and is, each with the times it was passed, so they lie on the way it really took. `ribbons.trails` tells the pool that its columns are times.
-- **Marks** (`scar`) are given by the radius they fill, and answered by painted shapes: a hole, cracks, burnt earth, a stain.
+- **Marks** (`scar`) are given by the radius they fill, and answered by painted shapes: a hole, cracks, burnt earth, a stain. None stays longer than `STAYS`, 6 s.
+- **The trail of a blade** follows the real tip while the clip swings it, and breaks off when he turns fast, is moved, or the blade comes back; a single piece is never drawn.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
 - **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
 - **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_painted/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`).
