@@ -7,13 +7,13 @@ const Keys := preload("res://view/keys.gd")
 const Houses := preload("res://view/houses.gd")
 const CELLS := 12
 const BACK := 11
-# what a hall builds from its first page, in this order; the rest lies behind More
+# what a hall builds, in this order; anything else a race builds comes after
 const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bone_altar", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
 var play: Node
-var page := "" # of a hall: more, larvae
+var page := "" # of a hall: larvae
 var _warp_top := {} # bower -> the longest wait seen, for its sweep
 
 
@@ -122,7 +122,7 @@ func _houses(race: String) -> Array:
 		var d: Dictionary = all[k]
 		if d.race == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and not k in out:
 			out.append(k)
-	return out.filter(func(k: String) -> bool: return not all[k].has("nobuild"))
+	return out
 
 
 func _to_build(k: String) -> Dictionary:
@@ -213,26 +213,10 @@ func _hall(out: Array, done: Array, d: Dictionary) -> void:
 		own.append(_ability(a, done))
 	for s: Dictionary in own:
 		s.first = true # its letter goes before that of a house
-	var all_fit: bool = houses.size() + own.size() <= BACK and d.ups.all(func(k: String) -> bool: return k in ["hive1", "hive2"])
-	var rest := houses.filter(func(k: String) -> bool: return not all_fit and not k in FIRST)
-	if page == "more":
-		for i in rest.size():
-			out[i] = _to_build(rest[i])
-		for k: String in d.ups:
-			if not k in ["hive1", "hive2"]:
-				_put(out, rest.size(), _to_learn(k, done))
-		out[BACK] = _back()
-		return
-	var i := 0
-	for k: String in houses:
-		if not k in rest:
-			out[i] = _to_build(k)
-			i += 1
+	for i in houses.size():
+		out[i] = _to_build(houses[i])
 	for s: Dictionary in own:
-		out[i] = s
-		i += 1
-	if not rest.is_empty():
-		out[BACK - 1] = _plain("more", "rampart", "V", "More", "What comes later.", func() -> void: page = "more")
+		_put(out, ceili(houses.size() / 4.0) * 4, s)
 
 
 ## Any other house: what it makes, then what it teaches, then what it can do.
@@ -248,7 +232,7 @@ func _work(out: Array, done: Array, d: Dictionary) -> void:
 		out[0] = _aim("amove", "attack", "A", "Attack", "An enemy in range.")
 
 
-## Each upgrade has a cell of its own. Those that find none come later: where something is known already, or in place of the last that cannot be had yet.
+## Each upgrade has a cell of its own. A twelfth stands in the last cell, and when that is needed for Cancel, where something is known or on its way.
 func _school(out: Array, from: int, all: Array) -> void:
 	var late: Array = []
 	for s: Dictionary in all:
@@ -257,17 +241,9 @@ func _school(out: Array, from: int, all: Array) -> void:
 		else:
 			late.append(s)
 	for s: Dictionary in late:
-		if gone(s):
-			continue
-		var at := -1
-		for i in range(from, BACK):
-			if gone(out[i]):
-				at = i
-				break
-			if s.err == "" and out[i].get("err", "") != "":
-				at = i
-		if at >= 0:
-			out[at] = s
+		var free := range(from, CELLS).filter(func(i: int) -> bool: return gone(out[i]) or out[i].is_empty())
+		if not gone(s) and not free.is_empty():
+			out[free[0]] = s
 
 
 func _to_train(k: String, us: Array) -> Dictionary:

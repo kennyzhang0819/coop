@@ -178,6 +178,8 @@ func _learn(only: Array, save: bool) -> void:
 
 func _build(k: String) -> bool:
 	var hall: RefCounted = w.nearest_hall(Vector2(w.map.starts[0][0], w.map.starts[0][1]), 0)
+	if hall == null:
+		return false
 	for i in range(30, 900):
 		var p: Vector2 = w.on_grid(k, hall.pos + Vector2.from_angle(i * 2.39996) * 0.45 * sqrt(i))
 		if w._clear_round(k, p) and w.command(0, {"c": "build", "k": k, "p": p}) == "":
