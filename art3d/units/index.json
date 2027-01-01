@@ -73,32 +73,6 @@
    }
   }
  },
- "canopy_ark": {
-  "faction": "plants",
-  "height": 3.6,
-  "wide": 5.45,
-  "tris": 5954,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.5,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 2.0,
-    "loop": false
-   }
-  }
- },
  "cellar": {
   "faction": "humans",
   "height": 0.8,

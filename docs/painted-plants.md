@@ -30,6 +30,7 @@ Each has colours of its own, taken from a real plant, and beside them wears its 
 | Bulb Ward | garlic pearl with rosy streaks | the tuft on his crown |
 | Seed Gate | birch white with black marks, parchment keys | a band over each blade |
 | Watchpod | smoke-grey paper, white berries on coral stalks | the crown of leaves |
+| Canopy Ark | silvered driftwood, a wood of jade green with cream leaves | the two big side fins |
 
 ## Ironbark
 
@@ -142,3 +143,9 @@ A pod of white birch bark that flies under three maple keys, as they have always
 ![Near by, in the game, and how it watches](images/units/watchpod.jpg)
 
 A paper lantern of a husk, smoke-grey with dark veins and moonlight in it, and under it seven berries of a real plant that people call doll's eyes: white, with a black pupil, each on a coral stalk. Each looks somewhere else, in jumps, as eyes move, and now and then all of them follow the same thing. The crown of leaves is the owner's. To watch (`set`, 0.7 s) the husk flies open round the light and the stalks reach out to all sides; then it turns slowly (`s_idle`). Deaths, with a set of their own for the open form: the lantern goes out and the eyes look down one after the other; eyes everywhere; it goes up like a burning paper lantern and only its wire comes down. Its owner sees it cloaked nearly always, and the pale husk and the eyes carry it then. Weak: cloaked, the coral of the stalks is nearly gone.
+
+## Canopy Ark
+
+![Near by, in the game, and how it calls](images/units/canopy_ark.jpg)
+
+An old whale of silvered driftwood that carries a wood on its back: five crowns in different greens, every fifth leaf cream, as on the handkerchief tree. Its flukes are leaves, and the two big side fins are the owner's. Six jade knots along its flanks light one after the other when it shoots. Each ability has its own act: for the canopy the whole wood spreads wide, for the slowing of time it makes one long stroke of the tail, and to call its own it sings, with its mouth opening three times. Deaths: it goes out and sinks to the ground with its wood; the wood flies off in crowns and the bare hull comes down flat; it burns to a black trunk. Weak: from above the wood hides the knots on the far side, and the slow stroke of the tail is a quiet sign beside the clock on the ground.
