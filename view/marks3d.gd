@@ -126,10 +126,6 @@ func _rings(now: int) -> void:
 		n = _ring(mm, n, h, Color(HIT if aimed else colour(h), 0.75), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
-	var hushed: Dictionary = play.board.units.hushed
-	hushed.clear()
-	for id: int in sel.ids:
-		hushed[id] = true
 
 
 func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:
@@ -149,20 +145,13 @@ func _shine(u: RefCounted) -> void:
 		return
 	for m: Variant in _lit:
 		if is_instance_valid(m):
-			if m is Sprite3D:
-				m.modulate = Color.WHITE
-			else:
-				m.material_overlay = null
+			m.material_overlay = null
 	_lit.clear()
 	_lit_id = id
 	if u == null or not play.board.units.by_id.has(id):
 		return
 	var node: Node3D = play.board.units.by_id[id].n
 	_glow.albedo_color = Color(colour(u).lerp(Color.WHITE, 0.6), 0.055) # more, and light walls bloom
-	if node is Sprite3D:
-		node.modulate = Color(1.35, 1.35, 1.35)
-		_lit.append(node)
-		return
 	var all: Array = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
 		all.append(node)
@@ -392,30 +381,16 @@ func _ghost(kind: String, mid: Vector2, ok: bool) -> void:
 		_no_ghost()
 		_ghost_of = kind
 		_ghost_ok = 2
-		var d: Dictionary = play.world.Defs.UNITS[kind]
-		var model: Node3D = Units._model(d.art)
-		if model != null:
-			ghost = model.duplicate()
-		else:
-			var s := Sprite3D.new()
-			s.texture = Kit.Art.tex(Kit.kind(d.art))
-			s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			s.pixel_size = float(d.scale) / 24.0
-			s.offset = Vector2(0, d.r * 0.75 / s.pixel_size)
-			ghost = s
+		ghost = Units.body(play.world.Defs.UNITS[kind].art)
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != int(ok):
 		_ghost_ok = int(ok)
 		var tint := Color(0.7, 1.0, 0.7, 0.5) if ok else Color(1.0, 0.45, 0.4, 0.5)
-		if ghost is Sprite3D:
-			ghost.modulate = tint
-		else:
-			var m := StandardMaterial3D.new()
-			m.albedo_color = tint
-			m.vertex_color_use_as_albedo = true
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-			for i: MeshInstance3D in ghost.find_children("*", "MeshInstance3D", true, false):
-				i.material_override = m
-				i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.albedo_color = tint
+		m.vertex_color_use_as_albedo = true
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		for i: MeshInstance3D in ghost.find_children("*", "MeshInstance3D", true, false):
+			i.material_override = m
+			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

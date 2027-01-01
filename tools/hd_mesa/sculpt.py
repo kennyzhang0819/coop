@@ -1,5 +1,5 @@
 """Stone carved from distance fields: a form says how far a point lies outside it, marching cubes turn it into a fine mesh, a
-light copy of that goes into the game and Cycles bakes the fine one onto it. See docs/art-maps.md, The mesa.
+light copy of that goes into the game and Cycles bakes the fine one onto it. See docs/land.md, The mesa.
 Blender's axes: x right, y away from the camera, z up. A field is negative inside."""
 import os
 import sys

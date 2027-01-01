@@ -1,6 +1,6 @@
 extends SceneTree
-## godot --headless --path . -s tests/hd_check.gd [-- <name> ...]: every unit of art3d/units_hd loads from bytes with its clips,
-## pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
+## godot --headless --path . -s tests/hd_check.gd [-- <name> ...]: every unit of art3d/units_painted/ and art3d/units_hd/ loads from
+## bytes with its clips, pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
@@ -11,9 +11,11 @@ func _init() -> void:
 	var units: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/units.json"))
 	var names := OS.get_cmdline_user_args()
 	if names.is_empty():
-		for f in DirAccess.get_files_at(Hd.DIR):
-			if f.ends_with(".glb"):
-				names.append(f.get_basename())
+		for dir: String in [Hd.PAINTED_DIR, Hd.DIR]:
+			for f in DirAccess.get_files_at(dir):
+				if f.ends_with(".glb"):
+					_want(not f.get_basename() in names, f + " is painted and in HD too")
+					names.append(f.get_basename())
 	var arts := {}
 	for k: String in units:
 		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
@@ -30,22 +32,10 @@ func _init() -> void:
 		_one(name, model, Hd.facts[name], arts[art])
 		print("%s: %d triangles, loaded in %d ms" % [name, Hd.facts[name].tris, Time.get_ticks_msec() - t0])
 		model.free()
-	var hd := {} # the painted ones: lighter, with the same clips, and back to HD for who has none
-	for f in DirAccess.get_files_at(Hd.PAINTED_DIR):
-		if f.ends_with(".json"):
-			var name := f.get_basename()
-			hd[name] = Hd.facts[name] if Hd.has(name) else {}
-	Hd.painted = true
-	for name: String in hd:
-		var model := Hd.make(name, Color.RED)
-		_want(model != null and not hd[name].is_empty(), name + ": painted, does not load or has no HD self")
-		if model != null and not hd[name].is_empty() and Hd.has(name):
-			_one(name, model, Hd.facts[name], arts[name])
-			_want(Hd.facts[name].tris <= hd[name].tris, "%s: painted it has %d triangles, %d in HD" % [name, Hd.facts[name].tris, hd[name].tris])
-			_want(Hd.facts[name].clips == hd[name].clips, name + ": painted, its clips are others")
-			model.free()
-	_want(Hd.has("skyhawk") and Hd.make("skyhawk", Color.RED) != null, "who is not painted stays in HD")
-	print("hd: %d units and %d painted, %d wrong" % [names.size(), hd.size(), bad])
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/units/index.json"))
+	for art: String in arts: # one body each: painted, or what stands in for it
+		_want(Hd.has(art) != index.has(art), art + (": a simple model beside the better one" if Hd.has(art) else ": no model at all"))
+	print("%d units of %d baked, %d of them painted, %d wrong" % [names.size(), arts.size(), Array(names).filter(Hd._is_painted).size(), bad])
 	quit(1 if bad else 0)
 
 func _want(ok: bool, what: String) -> void:
@@ -113,5 +103,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 				var x: Variant = clip.track_get_key_value(t, 0)
 				var y: Variant = clip.track_get_key_value(t, last)
 				_want(x.distance_to(y) < 0.02 if x is Vector3 else x.angle_to(y) < 0.05, "%s: %s jumps at %s" % [name, c, clip.track_get_path(t)])
+	if kind.get("air", false):
+		_want(facts.has("down") and float(facts.down) < float(facts.clips.death.seconds), name + ": does not say when it meets the ground in its death (`down`)")
 	if kind.has("w"):
 		_want(model.find_children("*", "Skeleton3D", true, false)[0].find_bone("tip") >= 0, name + ": no tip to shoot from")

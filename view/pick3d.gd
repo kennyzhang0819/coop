@@ -2,7 +2,6 @@ extends RefCounted
 ## What lies under a point of the screen, by the size and height of the models as they stand there.
 ## He is meant whose model is hit first; where none is, he whose middle is nearest, a hand's breadth off at most.
 
-const Units := preload("res://view/units3d.gd")
 const SOLID := 0.5 # so far out from its middle, of 1, a body is meant even where one looks between its legs
 const RING := 8
 
@@ -37,7 +36,7 @@ static func _within(m: Node3D, node: Node3D) -> Transform3D:
 ## Where a body stands and its box in there.
 func _stand(u: RefCounted) -> Array:
 	var known: Dictionary = play.board.units.by_id.get(u.id, {})
-	if not known.is_empty() and known.get("n") is Node3D and not known.n is Sprite3D:
+	if not known.is_empty() and known.get("n") is Node3D:
 		var key := "%s%s" % [u.d.art, known.get("fine", false)]
 		if not _boxes.has(key):
 			_boxes[key] = box_of(known.n)
@@ -91,7 +90,7 @@ func _out(s: Dictionary, p: Vector2) -> float:
 ## How far along a ray its model is hit, or INF.
 func _hit(u: RefCounted, from: Vector3, way: Vector3) -> float:
 	var known: Dictionary = play.board.units.by_id.get(u.id, {})
-	if known.is_empty() or not known.get("n") is Node3D or known.n is Sprite3D:
+	if known.is_empty() or not known.get("n") is Node3D:
 		return INF
 	var low := INF
 	var all: Array = known.n.find_children("*", "MeshInstance3D", true, false)

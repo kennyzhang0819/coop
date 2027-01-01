@@ -11,7 +11,6 @@ const Top := preload("res://view/hud_top.gd")
 const Goals := preload("res://view/hud_goals.gd")
 const Menu := preload("res://view/hud_menu.gd")
 const Over := preload("res://view/hud_over.gd")
-const PixelCam := preload("res://view/pixel3d/camera.gd")
 const SMALL := 13
 const BODY := 15
 const BIG := 20
@@ -72,14 +71,6 @@ func begin() -> void:
 	_lay_out()
 
 
-## Lines as big as the texels of the pixel style, or as fine as they are meant.
-func in_texels(on: bool) -> void:
-	if Kit.texels != on:
-		Kit.texels = on
-		if is_inside_tree():
-			_lay_out()
-
-
 func px(v: float) -> float:
 	return roundf(v * scale_of)
 
@@ -91,7 +82,7 @@ func font_px(v: float) -> int:
 func _lay_out() -> void:
 	view = get_viewport().get_visible_rect().size
 	scale_of = clampf(minf(view.x / 1280.0, view.y / 720.0), 0.6, 6.0)
-	u = maxf(1.0, floorf(scale_of + 0.01)) if not Kit.texels else PixelCam.texel_of(view.y)
+	u = maxf(1.0, floorf(scale_of + 0.01))
 	var m := px(212)
 	map_box = Rect2(0, view.y - m, m, m)
 	var c := card.want()

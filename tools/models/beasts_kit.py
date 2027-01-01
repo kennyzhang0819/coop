@@ -19,7 +19,7 @@ class Model(Model):
         return parts[0] if len(parts) == 1 else parts
 
     def build(self):
-        for p in self.parts:   # the game's light is brighter than models_shot.gd's and would burn what glows to cream
+        for p in self.parts:   # the game's light is brighter than that of a picture and would burn what glows to cream
             if p.flat_glow:
                 p.flat_glow = lambda q, f=p.flat_glow: 0.8 * np.asarray(f(q)) ** 1.5
         super().build()

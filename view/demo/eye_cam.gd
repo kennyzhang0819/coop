@@ -1,5 +1,5 @@
 extends "res://view/camera3d.gd"
-## The free camera of the 3D looks: round a place on the land, from any side.
+## The free camera of the showcase: round a place on the land, from any side.
 
 var yaw := 0.0 # degrees
 var pitch := 56.0

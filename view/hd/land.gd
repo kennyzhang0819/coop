@@ -1,6 +1,6 @@
 extends "res://view/terrain3d.gd"
 ## The land of a map in the detailed look: floor and upper ground cut out of a Ground, rock heaped up behind where one
-## walks, what lies where, and the lines cliffs are built along. See docs/art-maps.md.
+## walks, what lies where, and the lines cliffs are built along. See docs/land.md.
 
 const Kit := preload("res://view/hd/kit.gd")
 const ROLES: Array[String] = ["earth", "loose", "crust", "dark", "rock", "floor", "paving", "junk"] # what the eight pictures of ground are for
@@ -48,7 +48,6 @@ func build_hd() -> ShaderMaterial:
 	m.set_shader_parameter("bump", bump)
 	for i in 3:
 		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
-	m.set_shader_parameter("even", float(Kit.smooth))
 	m.set_shader_parameter("calm", look.get("calm", 0.82))
 	for k: String in theme.get("ground_look", {}): # lamp_col, wet, slab ...
 		var v: Variant = theme.ground_look[k]

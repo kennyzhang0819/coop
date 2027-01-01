@@ -26,6 +26,7 @@ def chunks(seed, w, h, rows, lean, deep=1.3, n=None):
             top = z + t + (r.uniform(-0.20, 0.10) if i < len(rows) - 1 else r.uniform(-0.12, 0.05))
             hewn(bm, r, ((a + b) / 2 * w - w / 2, front + deep / 2, (z + top) / 2), (l * 1.06, deep, (top - z) * 1.04), r.gauss(0, 0.13), 0.09, 0.7, 0.13)
         z += t
+    sculpt.hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.30 - lean * 0.2, -0.2), (deep, -0.2), (0.35, h - 0.30), (deep, h - 0.22))])  # so that no gap is a hole
     return bm
 
 
@@ -84,12 +85,14 @@ def rocks():
 
 
 def stones():
+    brush.HIGH = []
     made = [("stone_a", round_stone(31), 170, worn), ("stone_b", round_stone(32, 1.0), 180, worn), ("stone_c", round_stone(33, 0.5, 1.4), 170, worn)]
     made += [("scree_a", scree(41, 8), 420, worn, 0.035), ("scree_b", scree(42, 6), 340, worn, 0.035), ("scree_c", scree(43, 10), 480, worn, 0.035)]
     sculpt.bake("stones", made, ROCK, 1024, 8, 0.12)
 
 
 def turf():
+    brush.HIGH = []
     sculpt.SOFT = 2
     sculpt.bake("turf", [(f"lip_{n}", lip(s), 560, plain, 0.024) for n, s in zip("abcd", (1, 2, 3, 4))], TURF, 1024, 8, 0.06)
 

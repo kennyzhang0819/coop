@@ -279,5 +279,6 @@ def moth(textures=True):
     for i, x in enumerate((0.40, 0.24, 0.08)):      # hooks on the feet
         m.add(both(horn([(x - 0.03, 0.25, 0.44), (x - 0.02, 0.24, 0.36), (x + 0.05, 0.23, 0.33)], 0.018, q, (4, 3), (12, 14)).on("legs")))
     m.info["air"] = True
+    m.info["down"] = 1.02  # seconds until it meets the ground in `death`
     moth_moves.clips(m)
     m.build(textures)

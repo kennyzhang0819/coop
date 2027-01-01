@@ -1,7 +1,7 @@
 extends RefCounted
 ## Keeps what is slow to build in user://built/: Cache.keep("land", [map.rows, "res://view/ground.gd"], func() -> Dictionary: ...)
 ## What it hangs on is the key: values, and files (strings that begin with res://) by their contents. Change one and it is built anew.
-## The Dictionary may hold numbers, arrays, images, textures and meshes (without materials). cache=no builds always. See docs/speed-maps.md.
+## The Dictionary may hold numbers, arrays, images, textures and meshes (without materials). cache=no builds always. See docs/3d.md.
 
 const DIR := "user://built/"
 const MOST := 40 # files; the oldest go

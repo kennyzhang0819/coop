@@ -2,7 +2,7 @@
 <name>() in tools/models_hd/ and in every tools/models_hd_*/ beside it, bakes, compresses, writes the levels of detail and
 checks the outcome.
 paint: the painted look, from tools/models_painted/ to art3d/units_painted/. draft: baked at half the size with few rays, a fifth of the time. fast: keeps the pictures, only mesh and clips. to=<folder>:
-somewhere else than art3d/units_hd/ (look at it with `tools/hd_shot.gd ... from=<folder>`)."""
+somewhere else than art3d/units_hd/ (look at it with `tools/unit_shot.gd ... from=<folder>`)."""
 import glob
 import importlib.util
 import os

@@ -7,6 +7,7 @@ const Roster := preload("res://view/demo/roster.gd")
 const Defs := World.Defs
 const SCENES: Array[String] = ["base", "march", "battle", "parade", "range"]
 const TITLES := {"base": "Base", "march": "March", "battle": "Battle", "parade": "Parade", "range": "Range"}
+const OPEN := "Open ground"
 const SIZES: Array[int] = [20, 60, 120, 200]
 const ROW := 3.1 # cells from one kind on parade to the next
 const TURN := 12.0 # seconds to turn once round on parade
@@ -22,7 +23,7 @@ var shooter := "archer"
 var target := "brute"
 var shooters := 3
 var lasting := true # targets do not run out of health
-var place := "Open ground" # one of places()
+var place := OPEN # one of places()
 var mid := Vector2.ZERO # the widest open place
 var room := 0.0 # cells from there to the nearest edge
 var turning := true # who stands on parade turns slowly, to be seen from every side
@@ -42,12 +43,8 @@ var _way: Array[Vector2] = []
 var _leg := 0
 
 
-## The map a name stands for: its own, the small art map, or an old one of the same kind.
 static func cells(name: String) -> Dictionary:
-	for path: String in ["res://data/maps/%s.json" % name, "res://data/art_maps/%s.json" % name]:
-		if FileAccess.file_exists(path):
-			return Defs.read(path)
-	return {}
+	return Defs.read("res://data/maps/%s.json" % name)
 
 
 func fresh(map: Dictionary) -> World:
@@ -124,10 +121,25 @@ func _widest() -> void:
 	if place in places().slice(1) and scene == "battle":
 		for s: Dictionary in world.map.sights:
 			if _title(s.name) == place:
-				mid = world.near_free(Vector2(s.cell[0], s.cell[1]))
+				var at := Vector2(s.cell[0], s.cell[1])
+				mid = world.near_free(at)
+				best = -INF
+				for i in w * h: # both armies need level ground beside it
+					var p := Vector2(i % w + 0.5, i / w + 0.5)
+					if far[i] <= 0.0 or p.distance_to(at) > 14.0:
+						continue
+					var score := minf(far[i], 11.0) - p.distance_to(at) * 0.3
+					var off := clampf(far[i] - 1.0, 5.0, 11.0)
+					for x: float in [-off - 6.0, -off - 3.0, -off, off, off + 3.0, off + 6.0]:
+						for y: float in [-5.0, 0.0, 5.0]:
+							var q := p + Vector2(x, y)
+							score -= float(not world.free_at(q) or world.land_at(q) != world.land_at(p))
+					if score > best:
+						best = score
+						mid = p
 				room = maxf(5.0, far[int(mid.x) + int(mid.y) * w])
 	else:
-		place = "Open ground"
+		place = OPEN
 
 
 ## The nearest place to p where a body of this kind touches nobody, no ore and no building.
@@ -219,7 +231,7 @@ static func _title(s: String) -> String:
 
 ## Where scenes can be put: the widest place, and the sights the map says are good for a fight.
 func places() -> Array:
-	return ["Open ground"] + world.map.get("sights", []).filter(func(s: Dictionary) -> bool: return s.get("shot", false)).map(func(s: Dictionary) -> String: return _title(s.name))
+	return [OPEN] + world.map.get("sights", []).filter(func(s: Dictionary) -> bool: return s.get("shot", false)).map(func(s: Dictionary) -> String: return _title(s.name))
 
 
 func _ramp() -> Vector2:

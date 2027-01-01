@@ -1,6 +1,6 @@
 extends SceneTree
 ## What a map is made of, in draw calls and triangles, part by part: godot --headless is no use, it needs a renderer.
-## xvfb-run -a godot --path . -s tools/cost3d.gd -- map=moor hd=1 [army=40] [at=x,y]     Looks from each of the map's sights at the game's distance.
+## xvfb-run -a godot --path . -s tools/cost3d.gd -- map=moor [army=40] [at=x,y]     Looks from each of the map's sights at the game's distance.
 ## Each part is taken away once; "shadow" is what the sun's shadow map takes of it. time=1 adds the renderer's
 ## time and what light and smoothing take of it: on a software renderer only good to hold parts against each other.
 

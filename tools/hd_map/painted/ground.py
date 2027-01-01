@@ -1,10 +1,14 @@
-"""Paints the ground of the moor by day as one picture, stroke by stroke: art3d/hd/painted/ground_corner.webp (the ford road, fine) and
-ground_land.webp (the whole map, broad). python3.13 tools/hd_map/painted/ground.py [corner|land]
+"""Paints the ground of the moor by day, stroke by stroke, in 4 x 4 pictures of 48 cells (art3d/hd/painted/ground_00.webp ..
+ground_33.webp, row and column) and, as open.webp, how much sun its shade leaves. python3.13 tools/hd_map/painted/ground.py
+[open] [00 01 ..]; without a name all of it, three at a time, some four minutes.
+Everything hangs on the world: a stroke is drawn by the patch of land it lies in and comes at the same turn in every picture, and
+all pictures share one grid of dots, so that none shows where the next begins.
 What lies where comes from the cells of data/maps/moor.json and from data/land/painted/moor.json (`roads`, `trees`, `clear`).
 Shade of cliffs and trees is painted in, as the sun of that plan throws it. Look: docs/painted.md."""
 import json
 import math
 import os
+import subprocess
 import sys
 import time
 
@@ -18,6 +22,9 @@ PLAN = json.load(open(os.path.join(ROOT, "data", "land", "painted", "moor.json")
 ROWS = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["rows"]
 CELLS = np.array([[int(c) for c in r] for r in ROWS])
 SCENERY = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["scenery"]
+
+FROM, SIDE, MANY = (-8, -16), 48, 4  # first cell of the first picture, cells a picture, pictures a row; known to view/hd_painted/land.gd
+PPM, EDGE, MORE = 42, 16, 112  # dots a cell; dots over the edge that a picture keeps, and more that only paint sees
 
 
 def col(h):
@@ -34,23 +41,33 @@ def mix(a, b, t):
 
 
 class Canvas:
-    """`box` in cells, `ppm` pixels a cell."""
+    """Lands at `x0, y0` cells with `ppm` dots a cell."""
 
-    def __init__(self, box, size, seed):
-        self.x0, self.y0, x1, y1 = box
+    def __init__(self, x0, y0, size, ppm):
+        self.x0, self.y0, self.ppm = x0, y0, ppm
         self.w, self.h = size
-        self.ppm = self.w / (x1 - self.x0)
-        self.r = np.random.default_rng(seed)
         y, x = np.mgrid[0:self.h, 0:self.w]
         self.x, self.y = self.x0 + (x + 0.5) / self.ppm, self.y0 + (y + 0.5) / self.ppm
+        self.r = None
 
-    def noise(self, metres, seed, octaves=2):
+    def patches(self, reach=0.0, span=4):
+        """The patches of the world that can touch this canvas."""
+        x0, y0 = math.floor((self.x0 - reach) / span), math.floor((self.y0 - reach) / span)
+        x1, y1 = math.ceil((self.x0 + self.w / self.ppm + reach) / span), math.ceil((self.y0 + self.h / self.ppm + reach) / span)
+        return [(x, y) for y in range(y0, y1) for x in range(x0, x1)]
+
+    def window(self, x, y, reach):
+        a, b = int((x - reach - self.x0) * self.ppm), int((x + reach - self.x0) * self.ppm) + 1
+        c, d = int((y - reach - self.y0) * self.ppm), int((y + reach - self.y0) * self.ppm) + 1
+        return slice(max(0, c), max(0, min(self.h, d))), slice(max(0, a), max(0, min(self.w, b)))
+
+    def noise(self, metres, seed, octaves=2, x=None, y=None):
         """Soft noise, 0 to 1; the same place gets the same value on every canvas."""
         out, amp, total = 0, 1.0, 0
         for o in range(octaves):
             g = np.random.default_rng(seed * 101 + o).random((420, 420))
             s = metres / 2 ** o
-            out = out + amp * nd.map_coordinates(g, [(self.y + 60) / s, (self.x + 60) / s], order=3, mode="wrap")
+            out = out + amp * nd.map_coordinates(g, [((self.y if y is None else y) + 60) / s, ((self.x if x is None else x) + 60) / s], order=3, mode="wrap")
             total += amp
             amp *= 0.5
         return np.clip((out / total - 0.5) * 1.5 + 0.5, 0, 1)
@@ -58,7 +75,7 @@ class Canvas:
     def field(self, mask, blur=0.7):
         """Signed distance to a set of cells in metres, above 0 inside, its stairs rounded."""
         k = 4
-        big = np.kron(np.pad(mask, 24), np.ones((k, k))) > 0
+        big = np.kron(np.pad(mask, 24, mode="edge"), np.ones((k, k))) > 0  # what lies at the rim goes on
         d = nd.distance_transform_edt(big) - nd.distance_transform_edt(~big)
         d = nd.gaussian_filter(d / k, blur * k)
         return nd.map_coordinates(d, [(self.y + 24) * k - 0.5, (self.x + 24) * k - 0.5], order=1, mode="nearest")
@@ -103,26 +120,27 @@ def brushes(r, px):
     return out
 
 
-def strokes(c, img, guide, length, cover, strength, tone, angle, where=None, loose=0.5, warm=0.0):
+def strokes(c, img, guide, layer, length, cover, strength, tone, angle, where=None, loose=0.5, warm=0.0):
     """Lays dabs of the guide's colour: `cover` times over, each `tone` lighter or darker, turned to `angle`."""
     px = length * c.ppm / 2
-    if px < 1.5:
-        return
-    kit = brushes(c.r, px)
-    n = int(cover * (c.w * c.h) / (px * px * 1.2))
-    xs, ys = c.r.integers(0, c.w, n), c.r.integers(0, c.h, n)
+    kit = brushes(np.random.default_rng(layer), px)
+    span = 4
+    n = int(round(cover * span * span / ((length / 2) ** 2 * 1.2)))
+    all_ = []
+    for bx, by in c.patches(length):
+        r = np.random.default_rng((layer, bx + 1000, by + 1000))
+        all_.append(np.stack([(bx + r.random(n)) * span, (by + r.random(n)) * span, r.normal(0, tone, n), r.normal(0, loose, n), r.integers(0, 3, n), r.normal(0, warm, n), r.random(n), r.random(n)], 1))
+    all_ = np.concatenate(all_)
+    all_ = all_[np.argsort(all_[:, 7])]  # one order for the whole world
     k = kit[0].shape[0] // 2
-    jit, turn, hand = c.r.normal(0, tone, n), c.r.normal(0, loose, n), c.r.integers(0, 3, n)
-    hue = c.r.normal(0, warm, n)
-    luck = c.r.random(n)
-    for i in range(n):
-        x, y = xs[i], ys[i]
-        if where is not None and where[y, x] < luck[i]:
+    xs, ys = np.floor((all_[:, 0] - c.x0) * c.ppm).astype(int), np.floor((all_[:, 1] - c.y0) * c.ppm).astype(int)
+    for x, y, (_, _, jit, turn, hand, hue, luck, _) in zip(xs.tolist(), ys.tolist(), all_.tolist()):
+        if x < 0 or y < 0 or x >= c.w or y >= c.h or (where is not None and where[y, x] < luck):
             continue
-        b = kit[int(round((angle[y, x] + turn[i]) / (math.pi / 12))) % 24 * 3 % 72 + hand[i]]
+        b = kit[int(round((angle[y, x] + turn) / (math.pi / 12))) % 24 * 3 % 72 + int(hand)]
         x0, y0, x1, y1 = max(0, x - k), max(0, y - k), min(c.w, x + k + 1), min(c.h, y + k + 1)
         a = (b[y0 - y + k:y1 - y + k, x0 - x + k:x1 - x + k] * strength)[..., None]
-        g = guide[y, x] * (1 + jit[i]) * np.array([1 + hue[i], 1.0, 1 - hue[i]])
+        g = guide[y, x] * (1 + jit) * np.array([1 + hue, 1.0, 1 - hue])
         img[y0:y1, x0:x1] += (g - img[y0:y1, x0:x1]) * a
 
 
@@ -221,15 +239,17 @@ def flower(c, img, x, y, size, tone):
 
 GRASS, LIT, DEEP = col("#7a914c"), col("#9bac58"), col("#4c7558")
 RIDGE, WILD = col("#8fa252"), col("#416a5a")
+# grass, in the sun, in the deep, of each part of the map: the west has the three above
+MOODS = {"north": ("#94894a", "#bd9c50", "#6c6a4b"), "middle": ("#5f9166", "#88b06c", "#3f766c"), "south": ("#647e40", "#84973f", "#3b5d42")}
 SAND, SANDLIT, SANDEDGE = col("#a38b65"), col("#b89f74"), col("#7c674b")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
+WATER = [col(h) for h in ("#86b8a4", "#4c9096", "#3c7486", "#2c5870", "#68a3a6")]  # shoal, near, far, deep, where the wind runs
 ROCK, MOSS = col("#68716f"), col("#62773f")
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 
-def paint(box, size, seed, fine):
-    t0 = time.time()
-    c = Canvas(box, size, seed)
+def shapes(c):
+    """All that lies there in large soft shapes: the coloured guide for the brush, and what else it goes by."""
     walk = CELLS > 0
     low, high = (CELLS == 1) | (CELLS == 4), CELLS == 2
     ramp = CELLS == 3
@@ -246,10 +266,18 @@ def paint(box, size, seed, fine):
     way = way + (n2 - 0.5) * 1.1 + (n3 - 0.5) * 0.5
 
     # --- large shapes, soft
-    g = mix(mix(np.broadcast_to(GRASS, c.x.shape + (3,)), LIT, step(0.50, 0.72, n1) * 0.75), DEEP, step(0.46, 0.25, n1) * 0.7)
-    g = mix(g, RIDGE, step(-0.3, 0.5, up) * 0.45)
+    wx, wy = c.x + (c.noise(17, 21) - 0.5) * 26, c.y + (c.noise(17, 22) - 0.5) * 26  # no straight border between the moods
+    part = {"north": step(52, 30, wy) * step(64, 82, wx), "middle": step(80, 98, wx) * step(38, 54, wy) * step(108, 92, wy), "south": step(96, 116, wy)}
+    tones = []
+    for i, own in enumerate((GRASS, LIT, DEEP)):
+        t = np.broadcast_to(own, c.x.shape + (3,))
+        for name, k in part.items():
+            t = mix(t, col(MOODS[name][i]), k)
+        tones.append(t)
+    g = mix(mix(tones[0], tones[1], step(0.50, 0.72, n1) * 0.75), tones[2], step(0.46, 0.25, n1) * 0.7)
+    g = mix(g, RIDGE, step(-0.3, 0.5, up) * 0.45 * (1 - 0.6 * part["north"]))
     wild = np.maximum(step(3.2, 0.3, -rock + (n2 - 0.5) * 2.0) * (up < 0.3), 0)
-    g = mix(g, WILD, wild * 0.70)
+    g = mix(g, mix(np.broadcast_to(WILD, g.shape), tones[2] * 0.85, np.maximum(part["north"], part["south"]) * 0.8), wild * 0.70)
     for q in PLAN.get("clear", []):
         g = mix(g, LIT, step(q[2], q[2] * 0.3, np.hypot(c.x - q[0], c.y - q[1]) + (n2 - 0.5) * 3) * 0.6)
     near = -water + 0.6  # the bank stands that far beyond the last dry cell
@@ -261,11 +289,35 @@ def paint(box, size, seed, fine):
     g = mix(g, SHORE, step(1.15, 0.45, near + (n3 - 0.5) * 0.8))
     for q in PLAN.get("bare", []):
         g = mix(g, GRASS, step(q[2] * 1.1, q[2] * 0.5, np.hypot(c.x - q[0], c.y - q[1]) + (n3 - 0.5) * 1.5) * step(-0.1, 0.3, near))
-    g = mix(g, MUD, step(0.15, -0.7, near))
+    g = mix(g, MUD, step(0.15, -0.3, near))
+    # the water lies over this part of the land and shows it (painted_water.gdshader): paler by the shore, lanes of wind further out
+    far = -near - 0.3
+    sea = mix(mix(np.broadcast_to(WATER[0], g.shape), WATER[1], step(0.5, 1.5, far + (n3 - 0.5) * 0.5)), WATER[2], step(1.7, 3.6, far + (n2 - 0.5) * 1.6))
+    sea = mix(sea, WATER[3], step(4.0, 13.0, far + (n1 - 0.5) * 6))
+    u, v = c.x * 0.97 + c.y * 0.24 + (n1 - 0.5) * 5, -c.x * 0.24 + c.y * 0.97 + (n1 - 0.5) * 7
+    lanes = step(0.56, 0.70, c.noise(1.0, 31, 2, u / 11.0, v / 1.9)) * step(0.42, 0.62, c.noise(15, 32))
+    sea = mix(sea, WATER[4], lanes * step(1.5, 3.0, far) * 0.55)
+    sea = mix(sea, WATER[3], step(0.42, 0.28, c.noise(1.0, 33, 2, u / 13.0, v / 3.0)) * step(2.5, 5.0, far) * 0.5)
+    for x0, y0, x1, y1 in PLAN.get("dark", []):  # peat water
+        inside = (c.x > x0) & (c.x < x1) & (c.y > y0) & (c.y < y1)
+        sea = np.where(inside[..., None], sea * mix(np.array([0.80, 0.84, 0.76]) * np.ones(g.shape), np.array([0.52, 0.55, 0.60]), step(0.8, 6.0, far + (n2 - 0.5) * 2)), sea)
+    wet_ = step(0.0, 0.25, far)
     gap = step(-0.1, 0.25, rock) * (1 - step(-0.15, 0.25, up))  # under the cliffs
     g = mix(g, mix(np.broadcast_to(ROCK * 0.82, c.x.shape + (3,)), MOSS * 0.8, n2), gap)
     forest = step(0.6, 1.8, rock)
     g = mix(g, col("#3f5a41"), forest * 0.85)
+    for x0, y0, x1, y1 in PLAN.get("courts", []):  # old flags, grass where they are gone
+        edge = np.minimum(np.minimum(c.x - x0, x1 - c.x), np.minimum(c.y - y0, y1 - c.y))
+        u, v = c.x / 1.5 + (n3 - 0.5) * 0.10, c.y / 1.15 + (n2 - 0.5) * 0.10
+        u = u + 0.5 * (np.floor(v) % 2)
+        own = np.sin(np.floor(u) * 12.9898 + np.floor(v) * 78.233) * 43758.5453
+        own = own - np.floor(own)
+        fu, fv = np.abs(u - np.floor(u) - 0.5), np.abs(v - np.floor(v) - 0.5)
+        joint = np.maximum(step(0.43, 0.49, fu), step(0.42, 0.485, fv))
+        flag = mix(np.broadcast_to(col("#8f8570"), g.shape) * (0.86 + 0.26 * own)[..., None], col("#56574f"), joint * 0.85)
+        lies = step(0.0, 1.2, edge + (n2 - 0.5) * 2.0) * step(0.30, 0.42, own * 0.55 + n3 * 0.45)
+        g = mix(g, tones[0] * 0.92, step(-1.5, 0.5, edge) * forest)
+        g = mix(g, flag, lies)
 
     # --- shade: of the high ground on the low, of trees, and where things meet
     sx, sy = PLAN["shade"]  # how far a metre of height throws it
@@ -280,17 +332,22 @@ def paint(box, size, seed, fine):
     pool = c.noise(12.0, 9) * 0.7 + n2 * 0.3  # large pools of sun and shade, as under drifting clouds and far crowns
     shade = np.maximum(shade, step(0.50, 0.36, pool) * 0.42)
     dark = np.zeros_like(c.x)
-    for q in PLAN.get("trees", []):
+    holes = step(0.60, 0.68, c.noise(0.60, 7, 1)) * 0.85  # light that falls through the leaves
+    woods = [{"piece": k, "at": [x, y], "size": s, "turn": t} for k, x, y, s, t in PLAN.get("forest", [])]
+    for q in PLAN.get("trees", []) + woods:
         x, y, size = q["at"][0], q["at"][1], q.get("size", 1.0)
-        lay = np.zeros_like(c.x)
+        w = c.window(x, y, 9.0 * size)
+        cx, cy = c.x[w], c.y[w]
+        if cx.size == 0:
+            continue
+        lay = np.zeros_like(cx)
         for bx, by, bz, br in PLAN["crowns"][q["piece"].split("/")[-1]]:  # its clumps, seen from the sun
             a = math.radians(q.get("turn", 0))
             px, pz = (bx * math.cos(a) + by * math.sin(a)) * size, (-bx * math.sin(a) + by * math.cos(a)) * size
             h = bz * size
-            lay = np.maximum(lay, step(1.12, 0.80, np.hypot(c.x - x - px - sx * h, c.y - y - pz - sy * h) / (br * size) + (n3 - 0.5) * 0.35))
-        holes = step(0.60, 0.68, c.noise(0.60, 7, 1)) * 0.85  # light that falls through the leaves
-        dark = np.maximum(dark, lay * (1 - holes))
-        dark = np.maximum(dark, step(1.5 * size, 0.3, np.hypot(c.x - x, c.y - y)) * 0.8)
+            lay = np.maximum(lay, step(1.12, 0.80, np.hypot(cx - x - px - sx * h, cy - y - pz - sy * h) / (br * size) + (n3[w] - 0.5) * 0.35))
+        lay = np.maximum(lay * (1 - holes[w]), step(1.5 * size, 0.3, np.hypot(cx - x, cy - y)) * 0.8)
+        dark[w] = np.maximum(dark[w], lay)
     shade = np.maximum(shade, dark * 0.9)
     contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
@@ -303,36 +360,47 @@ def paint(box, size, seed, fine):
     falls = step(-0.8, -3.0, c.field(low_end, 0.6))
     shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
     shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
-    print(f"  shapes {time.time() - t0:.0f}s", flush=True)
+    shaded = mix(shaded, sea * mix(np.ones(g.shape), SHADE, dark * 0.5), wet_)
+    sun = 1 - np.maximum(np.maximum(shade, deep * 0.8), wild * 0.6)  # the dark grass under cliffs counts as half in shade
+    lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)  # along the road on it, downwards in the grass
+    lie = np.where(wet_ > 0.5, 0.24 + (n2 - 0.5) * 0.5, lie)
+    return shaded, sun, {"grass": tones[1], "way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie}
 
-    # how much sun is left, five dots a metre: who walks there darkens by it; the dark grass under cliffs counts as half in shade
-    small_ = (round(c.w / c.ppm * 5), round(c.h / c.ppm * 5))
-    sun = nd.gaussian_filter(1 - np.maximum(np.maximum(shade, deep * 0.8), wild * 0.6), 0.16 * c.ppm)
-    os.makedirs(OUT, exist_ok=True)
-    Image.fromarray((np.clip(sun, 0, 1) * 255 + 0.5).astype(np.uint8)).resize(small_, Image.BOX).convert("RGB").save(os.path.join(OUT, "open_%s.webp" % ("corner" if fine else "land")), quality=90, method=5)
 
-    # --- strokes, large to small; along the road on it, downwards in the grass
-    lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)
-    img = shaded.copy()
-    strokes(c, img, shaded, 2.4, 2.0, 0.75, 0.035, lie, None, 0.6, 0.012)
-    strokes(c, img, shaded, 1.2, 2.2, 0.60, 0.040, lie, None, 0.5, 0.014)
-    if fine:
-        calm = 1 - 0.55 * step(0.3, -1.2, way)
-        strokes(c, img, shaded, 0.60, 1.5, 0.50, 0.042, lie, calm * 0.9, 0.45, 0.014)
-        strokes(c, img, shaded * 1.04, 0.34, 0.5, 0.45, 0.045, lie, calm * 0.5 * (1 - on_way), 0.4, 0.014)
-        print(f"  strokes {time.time() - t0:.0f}s", flush=True)
-        details(c, img, way, near, rock, up, shade, n1)
-    print(f"  done {time.time() - t0:.0f}s", flush=True)
-    return np.clip(img, 0, 1)
+def open_():
+    """How much sun is left, five dots a cell: who walks there darkens by it."""
+    c = Canvas(*FROM, (SIDE * MANY * 10,) * 2, 10)
+    sun = shapes(c)[1]
+    sun = nd.gaussian_filter(sun, 1.6)
+    im = Image.fromarray((np.clip(sun, 0, 1) * 255 + 0.5).astype(np.uint8))
+    im.resize((SIDE * MANY * 5,) * 2, Image.BOX).convert("RGB").save(os.path.join(OUT, "open.webp"), quality=90, method=5)
+
+
+def tile(row, column):
+    size = SIDE * PPM + 2 * (EDGE + MORE)
+    c = Canvas(FROM[0] + column * SIDE - (EDGE + MORE) / PPM, FROM[1] + row * SIDE - (EDGE + MORE) / PPM, (size, size), PPM)
+    guide, _, f = shapes(c)
+    img = guide.copy()
+    strokes(c, img, guide, 1, 2.4, 2.0, 0.75, 0.035, f["lie"], None, 0.6, 0.012)
+    strokes(c, img, guide, 2, 1.2, 2.2, 0.60, 0.040, f["lie"], None, 0.5, 0.014)
+    calm = 1 - 0.55 * step(0.3, -1.2, f["way"])
+    strokes(c, img, guide, 3, 0.60, 1.5, 0.50, 0.042, f["lie"], calm * 0.9, 0.45, 0.014)
+    strokes(c, img, guide * 1.04, 4, 0.34, 0.5, 0.45, 0.045, f["lie"], calm * 0.5 * (1 - f["on_way"]), 0.4, 0.014)
+    c.grass = f["grass"]
+    details(c, img, f["way"], f["near"], f["rock"], f["up"], f["shade"], f["n1"])
+    return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
 
 def details(c, img, way, near, rock, up, shade, n1):
     """At borders, hardly any where one walks: tufts over the road's edge, stones beside it, flowers in the open."""
-    r = c.r
     at = lambda f, x, y: f[min(c.h - 1, max(0, int((y - c.y0) * c.ppm))), min(c.w - 1, max(0, int((x - c.x0) * c.ppm)))]
+    inside = lambda x, y: c.x0 <= x < c.x0 + c.w / c.ppm and c.y0 <= y < c.y0 + c.h / c.ppm
     todo = []
-    for _ in range(9000):
-        x, y = r.uniform(c.x0, c.x0 + c.w / c.ppm), r.uniform(c.y0, c.y0 + c.h / c.ppm)
+    for bx, by, i in [(bx, by, i) for bx, by in c.patches() for i in range(46)]:
+        r = np.random.default_rng((bx + 1000, by + 1000, i))
+        x, y = (bx + r.random()) * 4, (by + r.random()) * 4
+        if not inside(x, y):
+            continue
         w, n, k, u = at(way, x, y), at(near, x, y), at(rock, x, y), at(up, x, y)
         if n < 0.9 or k > -0.25 or abs(u) < 0.3:
             continue
@@ -350,17 +418,19 @@ def details(c, img, way, near, rock, up, shade, n1):
         elif w > 0.8 and at(n1, x, y) > 0.66 and luck < 0.05:
             for _ in range(r.integers(3, 8)):
                 fx, fy = x + r.normal(0, 0.5), y + r.normal(0, 0.35)
-                if at(way, fx, fy) > 0.5:
+                if inside(fx, fy) and at(way, fx, fy) > 0.5:
                     todo.append((fy, "flower", fx, r.uniform(0.07, 0.12)))
     for x, y, s in PLAN.get("slabs", []):
-        if c.x0 < x < c.x0 + c.w / c.ppm and c.y0 < y < c.y0 + c.h / c.ppm:
+        if inside(x, y):
+            c.r = np.random.default_rng((int(x * 100), int(y * 100)))
             slab(c, img, x, y, s, (col("#9c917a") * c.r.uniform(0.88, 1.08)) * mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3))
     petal = [col("#c9c3b4"), col("#b9a4bd"), col("#c9b070")]
     for y, kind, x, s in sorted(todo):
+        r = c.r = np.random.default_rng((int((x + 100) * 1000), int((y + 100) * 1000)))
         k = mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3)
         if kind == "tuft":
             own = r.uniform(0.92, 1.06)
-            tuft(c, img, x, y, s, col("#587a4b") * k * own, col("#abbd66") * k * own, int(r.integers(5, 8)))
+            tuft(c, img, x, y, s, (col("#587a4b") * 0.3 + at(c.grass, x, y) * 0.48) * k * own, (col("#abbd66") * 0.3 + at(c.grass, x, y) * 0.80) * k * own, int(r.integers(5, 8)))
         elif kind == "stone":
             stone(c, img, x, y, s, (col("#8b8a80") if at(near, x, y) > 2 else col("#7c8785")) * k * r.uniform(0.9, 1.08))
         else:
@@ -371,12 +441,19 @@ def save(name, a):
     os.makedirs(OUT, exist_ok=True)
     grey = a.mean(2, keepdims=True)
     a = np.clip((grey + (a - grey) * 0.94) * 0.84 + 0.03, 0, 1)  # units are to have the strong colours
-    Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=92, method=5)
+    Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=90, method=5)
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("corner", "land"):
-        if s == "corner":
-            save(s, paint(PLAN["corner"], (2048, 2048), 5, True))
+    asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
+    if len(asked) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(3) as them:
+            list(them.map(lambda n: subprocess.run([sys.executable, os.path.abspath(__file__), n], check=True), asked))
+    else:
+        t0 = time.time()
+        if asked[0] == "open":
+            open_()
         else:
-            save(s, paint(PLAN["land"], (2048, 2048), 6, False))
+            save(asked[0], tile(int(asked[0][0]), int(asked[0][1])))
+        print(f"{asked[0]} {time.time() - t0:.0f}s", flush=True)

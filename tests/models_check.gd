@@ -2,14 +2,11 @@ extends SceneTree
 ## godot --headless --path . -s tests/models_check.gd: every art3d/units/*.glb loads from bytes and keeps the contract
 ## of docs/models.md.
 
-const Shot := preload("res://tools/models_shot.gd")
+const Units := preload("res://view/units3d.gd")
 const DIR := "res://art3d/units/"
-const MORE := {"mechanic": ["work"], "root_mole": ["work"], "pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
-	"ore_beetle": ["work"], "hive_egg": ["hatch"]}
-const ODD := {"pod": {"r": 0.5, "rooted": true}, "pollen_drone": {"r": 0.25, "air": true, "w": []}, "maggot": {"r": 0.26}} # models of what is no unit
-const BEASTS := ["wolf", "quillback", "rhino", "great_den", "ore_beetle", "blowfly", "puffer", "snapper", "toad", "croc", "nurse", "sporecap", "nest", "locust",
-	"bat", "blightwing", "moth", "mothling", "mosquito", "gazer", "changeling", "sporeling", "pack_alpha", "maggot", "hive_egg",
-	"bile_pump", "brood_pit", "bone_altar", "puffer_pit", "warren", "kennel", "milk_den", "flue", "tunnel_worm", "whip_worm", "drill_nest"]
+const MORE := {"pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
+	"hive_egg": ["hatch"]}
+const ODD := {"pod": {"r": 0.5, "rooted": true}, "maggot": {"r": 0.26}} # models of what is no unit
 const LOOPS := ["idle", "walk", "s_idle", "s_walk", "work"]
 var bad := 0
 
@@ -21,8 +18,6 @@ func _init() -> void:
 		if file.ends_with(".glb"):
 			seen += 1
 			_one(file.get_basename(), units, index)
-	for name: String in BEASTS:
-		_want(index.has(name), name + ": no model")
 	_want(seen > 0 and seen == index.size(), "index.json has %d models, the folder %d" % [index.size(), seen])
 	print("models: %d checked, %d wrong" % [seen, bad])
 	quit(1 if bad else 0)
@@ -62,7 +57,7 @@ func _clips(units: Dictionary, name: String, kind: Dictionary) -> Array[String]:
 func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 	var kind := _find(units, name)
 	_want(not kind.is_empty(), name + ": no such unit in data/units.json")
-	var model := Shot.load_model(name)
+	var model := Units._model(name)
 	_want(model != null, name + ": does not load")
 	if model == null or kind.is_empty() or not index.has(name):
 		_want(index.has(name), name + ": not in index.json")

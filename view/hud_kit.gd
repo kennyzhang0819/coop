@@ -25,7 +25,6 @@ const CRYSTAL := ["....kk......", "...kwck.....", "..kwcck.kk..", "..kwcbkkwck."
 const DROP := ["....kk....", "....kgk...", "...kggk...", "...kwggk..", "..kwgggk..", ".kwggggdk.", ".kwgggddk.", ".kgggdddk.", "..kgdddk..", "...kkkk..."]
 const INKS := {"k": INK, "w": Color("eafcff"), "c": Color("63cfe8"), "b": Color("2a7fa8"), "g": Color("4fd18a"), "d": Color("22805a")}
 
-static var texels := false # lines and stones as big as the texels of the pixel style
 static var plain: FontFile
 static var bold: FontFile
 static var _cut := {}
@@ -181,7 +180,7 @@ static func frame(ci: CanvasItem, r: Rect2, c: Color, w: float) -> void:
 
 ## How many pixels a grain of stone has.
 static func grain(u: float) -> int:
-	return int(u) if texels else int(u) + 1
+	return int(u) + 1
 
 
 ## A block of the console: stone in a brass band, with plates at the corners.
@@ -191,15 +190,6 @@ static func block(ci: CanvasItem, r: Rect2, u: float) -> void:
 
 
 static func band(ci: CanvasItem, r: Rect2, u: float) -> void:
-	if texels: # a plain one, or it would be twice as thick
-		frame(ci, r, INK, u)
-		frame(ci, r.grow(-u), BRASS, u)
-		ci.draw_rect(Rect2(r.position + Vector2(u, u), Vector2(r.size.x - u * 2, u)), BRASS_LIT)
-		frame(ci, r.grow(-u * 2), INK, u)
-		for c: Vector2 in [r.position, Vector2(r.end.x - u * 4, r.position.y), Vector2(r.position.x, r.end.y - u * 4), r.end - Vector2(u, u) * 4]:
-			ci.draw_rect(Rect2(c, Vector2(u, u) * 4), INK)
-			ci.draw_rect(Rect2(c + Vector2(u, u), Vector2(u, u) * 2), BRASS_LIT)
-		return
 	frame(ci, r, INK, u)
 	frame(ci, r.grow(-u), BRASS_DARK, u * 3)
 	frame(ci, r.grow(-u), BRASS, u * 2)
