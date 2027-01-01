@@ -29,7 +29,7 @@ void painted(vec3 col, float hollow, float metal, out vec3 albedo, out vec3 emis
 // 0 away from the sun, 0.62 beside it, 1 toward it, with soft borders.
 float paint_side(float d) {
 	float s = paint_how.x;
-	return 0.62 * smoothstep(-0.02 - s, -0.02 + s, d) + 0.38 * smoothstep(0.52 - s, 0.52 + s, d);
+	return 0.60 * smoothstep(0.10 - s, 0.10 + s, d) + 0.40 * smoothstep(0.58 - s, 0.58 + s, d);
 }
 
 // Lamps that are not the sun (a shot, a vent) add what they always did; the map's fill light adds nothing.
