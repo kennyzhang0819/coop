@@ -618,6 +618,8 @@ func _let_go(o: Dictionary) -> void:
 			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
 				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
 				o.from = o.tips[0]
+		if o.style.has("from"):
+			o.from = units.place_of(u.id, o.style.from, o.from)
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
 
 
@@ -977,7 +979,10 @@ func _on_fire(e: Dictionary) -> void:
 		return
 	var t: RefCounted = world.unit(e.t)
 	var look := Looks.read(e.w.fx)
-	if t != null and (u.buff("locking") or u.channel.get("a", "") == "barrage"): # the sim sends no shot for these
+	if t != null and u.channel.get("a", "") == "barrage":
+		spells.say("shot_barrage", [spells, u, t])
+		return
+	if u.buff("locking") and t != null: # the sim sends no shot for these
 		Humans.locked(self, u, t, e)
 		return
 	if look.how in ["p", "s"]:

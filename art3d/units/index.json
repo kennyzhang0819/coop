@@ -78,45 +78,6 @@
    }
   }
  },
- "bomber": {
-  "faction": "humans",
-  "height": 0.82,
-  "wide": 2.34,
-  "tris": 3824,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "set": {
-    "seconds": 1.4,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.0
-   }
-  }
- },
  "bone_altar": {
   "faction": "beasts",
   "height": 3.15,
@@ -994,40 +955,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "snapmine": {
-  "faction": "humans",
-  "height": 0.69,
-  "wide": 1.06,
-  "tris": 1478,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "set": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 1.4,
-    "loop": false,
-    "hit": 0.1
-   },
-   "death": {
-    "seconds": 0.8,
     "loop": false
    }
   }
