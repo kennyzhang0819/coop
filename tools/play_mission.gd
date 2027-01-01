@@ -89,14 +89,14 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 			return h.pos
 	if o.game == "long_night":
 		var left: float = float(m.until) - w.tick / 20.0
-		var strong: bool = army > minf(130.0, 45.0 * (m.night + 1) + 20.0)
+		var strong: bool = m.night >= int(m.d.last) or army > minf(130.0, 45.0 * (m.night + 1) + 20.0)
 		if not strong and (m.is_night and left > 8.0 or not m.is_night and left < mid.distance_to(home) / 2.6 + 8.0):
 			return home
 		var best := Vector2.INF
 		var least := INF
 		for q: Dictionary in m.marks(w):
 			var v: Array = m.hamlets.filter(func(x: Dictionary) -> bool: return x.at == q.p)
-			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(w.diff.camp) / 20.0 + 5.0
+			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(m.d.guards[w.difficulty]) / 20.0 + 5.0
 			if army < need or q.what == "lair" and m.is_night:
 				continue
 			var far: float = q.p.distance_to(mid) + (0.0 if v.is_empty() or v[0].d.road < 0 else 25.0 * v[0].d.road)

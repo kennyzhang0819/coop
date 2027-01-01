@@ -8,6 +8,7 @@
 "picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
 "bell": ["the temple's front", 0, 0],
 "mend": 1.5,
+"by": {"casual": 1.0, "normal": 1.0, "hard": 0.86, "brutal": 0.85},
 "warn": 60,
 "picket": [["shambler", 4], ["the temple's north yard", 2, 8]],
 "assaults": [
@@ -30,7 +31,7 @@
 {"name": "east", "from": ["the eastern gate", -2, 2], "at": ["the eastern gate", 2, 8], "guard": 600}
 ],
 "feeder": [["blight_hall", 0, 0], ["blight_spine", -4, -4], ["blight_spine", 4, -4]],
-"grows": {"every": 90, "share": 0.22},
+"grows": {"every": 90, "share": 0.18},
 "pays": {"feeder": [200, 150], "assault": [100, 50]},
 "gives_back": 0.15
 }

@@ -65,7 +65,7 @@ func _standing(w: RefCounted, side: int) -> bool:
 ## What a feeder takes along is only what comes from its side, so this does not count them as foe.budget does.
 func _points(w: RefCounted, minute: float) -> float:
 	var g: Array = foe.armies.grow
-	return (g[0] + g[1] * minute + g[2] * minute * minute) * float(w.diff.budget)
+	return (g[0] + g[1] * minute + g[2] * minute * minute) * float(w.diff.budget) * float(d.by[w.difficulty])
 
 
 func _second(w: RefCounted) -> void:

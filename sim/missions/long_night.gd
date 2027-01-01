@@ -3,11 +3,14 @@ extends "res://sim/missions/mission.gd"
 
 const TOWERS: Array[String] = ["blight_spine", "blight_spore"] # fall with the last house beside them, and are not counted
 
+const NEVER := 99999
+
 var hamlets: Array = [] # {d, at, ids, towers, all}
 var monsters: Array = [] # {k, lair: number, at, life, from: first night, id, guards: group, slain, known}
 var night := 0 # how many have begun
 var is_night := false
 var until := 0 # second in which day or night ends
+var since := 0 # and in which the last night began
 var burned := 0
 var houses := 0
 var _warned := false
@@ -26,7 +29,7 @@ func _begin(w: RefCounted) -> void:
 		v.all = v.ids.size()
 		houses += v.all
 		hamlets.append(v)
-		foe.guard(w, q.guard * float(w.diff.camp), 4.0 + q.guard / 150.0, w.near_free(at + Vector2(1, 4)))
+		foe.guard(w, q.guard * float(d.guards[w.difficulty]), 4.0 + q.guard / 150.0, w.near_free(at + Vector2(1, 4)))
 	var kinds: Array = d.monsters.duplicate()
 	var lairs: Array = range(d.lairs.size())
 	bonus_of = 3
@@ -36,7 +39,7 @@ func _begin(w: RefCounted) -> void:
 		var m := {"k": k, "at": w.near_free(at(w, d.lairs[n][0], d.lairs[n][1], d.lairs[n][2])), "life": 1.0, "from": i + 2, "id": 0, "slain": false, "known": false, "out": false, "lair": n + 1}
 		monsters.append(m)
 		_to_lair(w, m)
-		foe.guard(w, float(d.lair_guard) * float(w.diff.camp), 5.0, w.near_free(m.at + Vector2(3, 3)))
+		foe.guard(w, float(d.lair_guard) * float(d.guards[w.difficulty]), 5.0, w.near_free(m.at + Vector2(3, 3)))
 	say(w, "The Long Night: burn the Blight's houses while it is day", "start", Vector2.ZERO)
 
 
@@ -63,8 +66,8 @@ func _second(w: RefCounted) -> void:
 			_daybreak(w)
 		else:
 			_nightfall(w)
-	var from := until - int(d.warn) / 4 if not is_night else until - int(d.night[mini(night, d.night.size()) - 1]) # the first ones rise at dusk
-	if (is_night and s < until - 15 or not is_night and s >= from) and s % int(d.every) == 0:
+	# the first ones rise at dusk
+	if (s < until - 15 if is_night else s >= until - int(d.warn) / 4) and s % int(d.every) == 0:
 		_rise(w, s)
 	for m: Dictionary in monsters:
 		if not m.known and not m.slain and m.id != 0 and w.unit(m.id) != null and w.can_see(0, w.unit(m.id)):
@@ -85,6 +88,8 @@ func worth(w: RefCounted, n: int) -> float:
 ## A handful more, up one of the roads that are still fed.
 func _rise(w: RefCounted, s: int) -> void:
 	var n := night if is_night else night + 1
+	if until == NEVER: # with every minute as if another night had passed
+		n += (s - since) / int(d.last_grows)
 	var open := roads()
 	var feet: Array = d.roads[open[_turn % open.size()]].foot if not open.is_empty() else d.heart
 	_turn += 1
@@ -114,8 +119,13 @@ func _nightfall(w: RefCounted) -> void:
 	night += 1
 	is_night = true
 	_warned = false
-	until += int(d.night[mini(night, d.night.size()) - 1])
-	say(w, "Night %d" % night, "night", Vector2.ZERO, true)
+	if night >= int(d.last):
+		since = until
+		until = NEVER
+		say(w, "The long night. The sun will not rise again, and the swarm only grows", "night", Vector2.ZERO, true)
+	else:
+		until += int(d.night[mini(night, d.night.size()) - 1])
+		say(w, "Night %d" % night, "night", Vector2.ZERO, true)
 	for m: Dictionary in monsters:
 		if m.slain or night < m.from:
 			continue
@@ -239,7 +249,7 @@ func goals(w: RefCounted) -> Array:
 		{"text": "Burn the Blight's houses", "progress": "%d/%d" % [burned, houses], "state": "done" if w.state == "won" else "open"},
 		{"text": "Keep a hall standing", "state": over},
 		{"text": "Slay the night's monsters in their lairs", "progress": "%d/%d" % [bonus, bonus_of], "bonus": true, "state": "done" if bonus == bonus_of else "open"}],
-		[{"text": "Night %d, daybreak in" % night if is_night else "Night %d falls in" % (night + 1), "seconds": until - s, "bad": not is_night}]]
+		[{"text": "Night %d, daybreak in" % night if is_night else "Night %d falls in" % (night + 1) if night + 1 < int(d.last) else "The long night falls in", "seconds": until - s, "bad": not is_night}] if until != NEVER else []]
 
 
 func marks(w: RefCounted) -> Array:

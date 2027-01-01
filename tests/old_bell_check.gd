@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/old_bell_check.gd -- part=rules | part=idle
+## godot --headless --path . -s tests/old_bell_check.gd -- part=rules | part=idle | part=won
 ## The Old Bell: what stands where, assaults that are announced and go for the bell, the three tolls and what they cost, feeders; who does
 ## nothing loses, and the same seed is the same game.
 
@@ -35,6 +35,8 @@ func _init() -> void:
 	await process_frame
 	if "part=idle" in OS.get_cmdline_user_args():
 		idle()
+	elif "part=won" in OS.get_cmdline_user_args():
+		won()
 	else:
 		rules()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -132,3 +134,10 @@ func idle() -> void:
 		while w.state == "playing" and w.tick < 26 * 60 * 20:
 			w.step()
 		ok(w.state == "lost", "%s: who does nothing has lost after %d:%02d" % [difficulty, w.tick / 1200, w.tick / 20 % 60])
+
+
+func won() -> void:
+	var out: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "game=old_bell", "me=shepherd", "difficulty=normal"], out)
+	ok("WON" in out[0], "a scripted player wins on Normal")
+	ok(not "SCRIPT ERROR" in out[0], "without errors")

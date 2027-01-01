@@ -73,7 +73,7 @@ Milestone: Night Freight won and lost, start to finish.
 - [ ] The three commanders anew, with nodes to lay and experience (claude/commanders)
 - [ ] Their portraits; pictures of the missions (claude/units-beasts, claude/units-plants)
 - [ ] The prepare screen (claude/hud-ideas)
-- [ ] The Long Night on the large moor, The Old Bell on the large mesa (claude/missions)
+- [x] The Long Night on the large moor, The Old Bell on the large mesa ([missions.md](missions.md)); to be played by hand
 - [ ] Beasts without creep
 - [ ] Minimap: fog, waves on their way, bosses and goals
 - [ ] Glass as the HUD's ground
@@ -105,7 +105,7 @@ Milestone: a full mission between two machines.
 
 ## Stage 6: More of it
 
-- [ ] The Long Night (day and night, blighted houses) and The Old Bell (hold the line)
+- [x] The Long Night (day and night, blighted houses) and The Old Bell (hold the line), first versions
 - [ ] Four difficulties balanced, mutators
 - [ ] Sound and music
 - [ ] Levels, masteries, prestige; more commanders and missions
