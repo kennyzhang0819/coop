@@ -277,7 +277,7 @@ func _paths() -> void:
 				var fixed: bool = mate != null and (mate.structure or mate.d.has("resource"))
 				var end: Vector2 = to - (to - u.pos).limit_length(reach(mate)) if fixed else to
 				_thread(u.pos + (to - u.pos).limit_length(u.r), end, 0.06, Color(GO, 0.42))
-				if fixed: # ore or a pump: a thin ring round it, since its middle lies under it
+				if fixed: # ore, a pump, a house: a thin ring round it, since its middle lies under it
 					_circle(to, reach(mate), 0.07, Color(GO, 0.55))
 				elif mate != null:
 					_disc(to, 0.13, Color(GO, 0.7))

@@ -61,7 +61,7 @@ The one place for how the game behaves; the pause menu only has Resume, Settings
 
 - **Selected**: a thin ring on the ground under the bodies, a little over half clear, softer on its far side. Where rings meet only the outline of them all is drawn: `select_in.gdshader` marks the inside in the stencil buffer, `select.gdshader` draws where it has not. The kind that is commanded is a little clearer.
 - **Under the pointer**: the same ring, fainter. **Just pointed at**: bright, and gone in 0.4 s, as the answer to an order is.
-- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack. On ore and a pump it ends at a thin ring round them.
+- **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack. On ore, a pump or a house it ends at a thin ring round them.
 
 [Before and now](images/hud/rings.jpg)
 
