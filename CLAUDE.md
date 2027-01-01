@@ -7,7 +7,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - **No missions, enemy waves, ally or online play yet**: the owner first verifies mechanics, art and foundation (docs/plan.md, Gate).
 - Never use Blizzard's or Riot's names, art, text or maps in the game. `src` in `data/units.json` names the StarCraft II original: docs only, never show it to a player.
 - Never go back from Forward+ (Metal or Vulkan): Compatibility draws 200 units at 7 fps on a MacBook M3 Pro. There is no browser version.
-- Never edit what a script writes: `data/maps/` (`tools/maps.py`), `data/land/foundry.json`, `data/land/painted/` (their `plan` scripts), `art/` (`tools/import_art.py`, from the screep repo), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
+- Never edit what a script writes: `data/maps/` (`tools/maps.py`), `data/land/foundry.json`, `data/land/painted/` (their `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
 
 ## The look
 
@@ -25,6 +25,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - Units think every fourth tick, not each: in what a unit does by itself use `_each(u, n)`, never `tick % n`, and after changing `u.d` call `_facts(u)` (docs/speed.md).
 - Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). A unit's other form is a kind of its own (`howitzer_set`, with `like`). Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Units beside their originals: docs/units.md.
 - `art/` and `art3d/` have a `.gdignore` and are read as bytes.
+- The HUD is `view/hud/`, docs/hud.md. Every ability, upgrade and power needs a painted icon (a function in `tools/hud/icons_more.py`), every kind a portrait (`tools/hud/faces.gd`, again when its model changes).
 - Comments: only where a dev would otherwise break something, one short plain line.
 
 ## Checks
@@ -35,7 +36,8 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 
 | To see | Tool |
 | --- | --- |
-| a scene of the showcase, any cell of a map, the HUD | `tools/demo_shot.gd`, `tools/shot3d.gd`, `tools/hud_shot.gd` |
+| a scene of the showcase, any cell of a map | `tools/demo_shot.gd`, `tools/shot3d.gd` |
+| the HUD, ten seconds of playing | `tools/hud_shot.gd`, `tools/hud_clip.gd` |
 | one unit, pieces of the land, effects | `tools/unit_shot.gd`, `tools/piece_shot.gd`, `tools/fx_shot.gd` |
 | something in motion | `tools/clip3d.gd` |
 | what it costs | `demo.tscn -- measure=1`, `-- stress=200`, `tools/cost3d.gd` (draws and triangles), `tools/split3d.gd` (which part takes the time); the sim: `tools/sim_bench.sh`, `tools/crowd_bench.gd` |

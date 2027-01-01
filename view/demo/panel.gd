@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The demo's own small menu at the left, its messages, and the names on parade.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Stage := preload("res://view/demo/stage.gd")
 const Roster := preload("res://view/demo/roster.gd")
 const WIDE := 250.0
@@ -177,38 +177,38 @@ func _draw_all() -> void:
 	_u = board.play.hud.u
 	_labels()
 	if _said_t > 0.0:
-		Kit.loud(_face, Vector2(view.x / 2.0, view.y * (0.16 if board.play.hud.visible else 0.95)), said, f(17), Color(Kit.BRASS_LIT, clampf(_said_t, 0.0, 1.0)))
+		Brush.text(_face, Vector2(view.x / 2.0, view.y * (0.16 if board.play.hud.visible else 0.95)), said, f(17), Color(Brush.GOLD, clampf(_said_t, 0.0, 1.0)), 0, true, true)
 	if board.eye.name_now != "":
-		Kit.loud(_face, Vector2(view.x / 2.0, view.y * 0.86), board.eye.name_now, f(30), Kit.TEXT)
+		Brush.text(_face, Vector2(view.x / 2.0, view.y * 0.86), board.eye.name_now, f(30), Brush.CREAM, 0, true, true)
 	if not _all or board.meter != null:
 		return
 	if not board.placing.is_empty():
-		Kit.picture(_face, Kit.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
+		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
 	var rows := _rows() if open else []
 	var wrong: String = board.fault()
-	var said_wrong := Kit.lines(wrong, f(14), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
+	var said_wrong := Brush.lines(wrong, f(14), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
 	var h := px(28) + said_wrong.size() * px(17)
 	for r: Array in rows:
 		h += px(30.0 if r[0] == "#" else LINE + 2.0)
 	box = Rect2(px(6), px(34), px(WIDE), h + px(4))
-	_face.draw_rect(box, Color(Kit.DEEP, 0.86))
-	Kit.frame(_face, box, Kit.INK, _u)
-	Kit.frame(_face, box.grow(-_u), Kit.BRASS_DARK, _u)
+	_face.draw_rect(box, Color(Brush.INK, 0.86))
+	Brush.edge(_face, box, Brush.INK, _u)
+	Brush.edge(_face, box.grow(-_u), Color(Brush.GOLD, 0.35), _u)
 	var head := Rect2(box.end.x - px(24), box.position.y + px(4), px(20), px(20))
 	_button(head, "open", "-" if open else "+", func() -> void: open = not open, false)
-	Kit.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(14), Kit.WARN, -1, true)
+	Brush.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(14), Brush.WARN, -1, true)
 	var y := box.position.y + px(28)
 	for l in said_wrong:
-		Kit.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Kit.BAD, -1, true)
+		Brush.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Brush.BAD, -1, true)
 		y += px(17)
 	if wrong != "":
-		Kit.loud(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong, f(20), Kit.BAD)
+		Brush.text(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong, f(20), Brush.BAD, 0, true, true)
 	for r: Array in rows:
 		if r[0] == "#":
 			_kinds(r[1], y)
 			y += px(30)
 			continue
-		Kit.text(_face, Vector2(box.position.x + px(9), y + px(LINE / 2.0)), r[0], f(14), Kit.DIM)
+		Brush.text(_face, Vector2(box.position.x + px(9), y + px(LINE / 2.0)), r[0], f(14), Brush.DIM)
 		_line(r[1], Rect2(box.position.x + px(58), y, box.size.x - px(64), px(LINE)))
 		y += px(LINE + 2.0)
 
@@ -226,8 +226,8 @@ func _line(all: Array, r: Rect2) -> void:
 
 
 func _button(r: Rect2, id: String, text: String, act: Callable, on: bool) -> void:
-	Kit.button(_face, r, _u, 3 if on else _state(id, r))
-	Kit.text(_face, r.get_center(), text, f(14), Kit.BRASS_LIT if on else Kit.TEXT, 0, on)
+	Brush.button(_face, r, 3 if on else _state(id, r))
+	Brush.text(_face, r.get_center(), text, f(14), Brush.GOLD if on else Brush.CREAM, 0, on)
 	spots.append({"r": r, "id": id, "act": act})
 
 
@@ -242,12 +242,12 @@ func _kinds(kinds: Array, y: float) -> void:
 	for k: String in kinds:
 		var r := Rect2(x, y, px(29), px(28))
 		var on: bool = board.placing.get("kind", "") == k
-		Kit.button(_face, r, _u, 3 if on else _state("put_" + k, r))
-		Kit.picture(_face, Kit.kind(board.stage.Defs.UNITS[k].art), r.grow(-_u * 2))
+		Brush.button(_face, r, 3 if on else _state("put_" + k, r))
+		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[k].art), r.grow(-_u * 2))
 		if k.ends_with("_set"): # the same picture, another form
-			_face.draw_rect(Rect2(r.end - Vector2(px(8), px(8)), Vector2(px(5), px(5))), Kit.WARN)
+			_face.draw_rect(Rect2(r.end - Vector2(px(8), px(8)), Vector2(px(5), px(5))), Brush.WARN)
 		if r.has_point(mouse):
-			Kit.text(_face, Vector2(box.position.x + px(9), box.end.y + px(12)), Roster.name_of(k, board.stage.Defs), f(16), Kit.BRASS_LIT, -1, true)
+			Brush.text(_face, Vector2(box.position.x + px(9), box.end.y + px(12)), Roster.name_of(k, board.stage.Defs), f(16), Brush.GOLD, -1, true)
 		spots.append({"r": r, "id": "put_" + k, "act": func() -> void: board.placing = {} if on else {"kind": k, "owner": side}})
 		x += px(31)
 
@@ -258,4 +258,4 @@ func _labels() -> void:
 	for l: Dictionary in board.stage.labels:
 		var at := Vector3(l.p.x, board.ground.height_at(board.stage.mid if l.head else l.p) + 0.3, l.p.y)
 		if not cam.is_position_behind(at):
-			Kit.loud(_face, cam.unproject_position(at), l.text, f(19 if l.head else 17), Kit.BRASS_LIT if l.head else Kit.TEXT, l.way)
+			Brush.text(_face, cam.unproject_position(at), l.text, f(19 if l.head else 17), Brush.GOLD if l.head else Brush.CREAM, l.way, true, true)
