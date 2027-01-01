@@ -27,6 +27,8 @@ Each has colours of its own, taken from a real plant, and beside them wears its 
 | Bramble Strider | briar brown, bone white | ruff and saddle leaves |
 | Snapvine | pale lime, wine at every rim | the saddle cloth |
 | Pollen Mother | silver-white down, hop green | the ribbon round her hair |
+| Bulb Ward | garlic pearl with rosy streaks | the tuft on his crown |
+| Seed Gate | birch white with black marks, parchment keys | a band over each blade |
 
 ## Ironbark
 
@@ -121,3 +123,15 @@ A flytrap that has let go of the ground: two lime lobes with wine freckles and l
 ![Near by, in the game, and how she fights](images/units/pollen_mother.jpg)
 
 A dandelion clock grown old and kind: her white hair is the whole ball of seeds on their parachutes, a round face of nut wood dozes before it, a gown of green bracts hangs under it; the owner's ribbon with its bow goes round the hair. At rest she nods off, wakes, and catches a seed that got away. To fight she leans out and blows, and eight seeds after one another come loose, sail off and grow again (`attack` is a loop, as her drones never rest). She grows as a bud whose bracts turn back one by one. Deaths: the wind takes her hair lock by lock; one gust, and the whole clock is in the air; down burns in one breath, and she is bald. What flies to the foe is still a golden spine of the effects. Weak: from behind she is a ball with a bow, and the face is seen only from in front.
+
+## Bulb Ward
+
+![Near by, in the game, and how he shelters](images/units/bulb.jpg)
+
+A shy little monk of garlic: a robe of papery skins with rosy streaks from the neck to the ground, two lit eyes in a clove of a head, a clove of light between his hands; the tuft of leaves on his crown is the owner's. At a noise he draws his head in and looks out with one eye. `ward`: the robe flies up and stands over him like a parasol, the light in the middle of it; `wall_in`: hands into the ground to the wrists, and up with it; `mirage`: twice round on his heel with the skins flat out. All three play over his steps too (`upper`). Deaths: he kneels and the skins fall open one after the other; they fly, and a naked clove is left; dry paper burns in a breath. Weak: who casts while he shoots is cut short after a third of a second, as his beam never rests.
+
+## Seed Gate
+
+![Near by, in the game, and how it roots](images/units/seed_gate.jpg)
+
+A pod of white birch bark that flies under three maple keys, as they have always flown. The scars in birch bark look like eyes; one of them is awake, and it is its face. The owner's is a band over each blade. `load`: it opens below, draws in and shuts with a gulp; `unload`: the husks fly open; both play over its flight (`upper`). To root (`set`, 1.4 s, backwards to fly again) the keys brake, four roots strike down to the ground three cells below, and the husks open like a lantern round the light (`s_idle`). The roots are one bone each, curled up under the pod and drawn out nine times as long. Deaths, with a set of their own for the rooted form, whose roots let go first: it spins down as a key does and its husks fall open; it is blown apart; the keys burn like paper and it drops. It has no weapon, so its `attack` is never played. Weak: from above the husks hide most of the light when it is rooted.

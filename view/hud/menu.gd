@@ -90,7 +90,7 @@ func _button(r: Rect2, id: String, s: String, act: Callable, ink: Color, size_ :
 
 
 func _main() -> void:
-	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	var full: bool = hud.play.is_full()
 	var rows := [["resume", "Resume", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["keys", "Keys", turn.bind("keys")],
 		["full", "Window" if full else "Full Screen", hud.play.fullscreen], ["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
 	var s := _sheet("Paused", 290, rows.size() * 40 + 100)
