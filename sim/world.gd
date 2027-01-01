@@ -49,7 +49,7 @@ func begin(o: Dictionary) -> void:
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
 	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
-		if players[i].plays():
+		if players[i].plays() and i < map.starts.size(): # the newer maps have no place for a second one
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
 		_lay_camps(land_of)
