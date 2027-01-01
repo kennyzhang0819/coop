@@ -10,7 +10,7 @@ from sculpt import Nodes, bpy, kit, lin
 kit.target("painted")
 sculpt.SOFT = 9
 # top, body, under, edge, moss (or none), its light
-ROCK = ("#bdb8a0", "#838888", "#565b78", "#e4dcc0", "#5f8244", "#96ac54")
+ROCK = ("#a89d84", "#777674", "#4f5370", "#cdbf9f", "#5f8244", "#96ac54")
 HEWN = ("#b3a98f", "#8b8577", "#62607a", "#dccfae", "#6a7f40", "#97a351")
 TURF = ("#9fb058", "#759149", "#42694e", "#bccb6c", None, None)
 LEAF = ("#86a854", "#5f8a4c", "#355f56", "#a9c068", None, None)
@@ -52,7 +52,7 @@ def paint(mat, spec, what):
     if HIGH:
         p = k.n("SeparateXYZ")
         k.put(g.outputs["Position"], p.inputs[0])
-        c = k.mix(c, k.mix(lin("#9fa9c4"), lin("#ffffff"), k.range(p.outputs[2], *HIGH)), 1.0, "MULTIPLY")
+        c = k.mix(c, k.mix(lin("#838cab"), lin("#ffffff"), k.range(p.outputs[2], *HIGH)), 1.0, "MULTIPLY")
     shade = k.math("MULTIPLY", k.range(k.ao(0.35), 0.15, 0.95, 0.55, 1.0), k.range(k.ao(1.4), 0.1, 0.9, 0.62, 1.0))
     m = k.n("CombineColor")
     for i in range(3):

@@ -56,7 +56,7 @@ shore=lambda a,b:lambda x,y:a<wet[int(y)][int(x)]<=b
 wild(["painted/green/pad_a","painted/green/pad_b"],15,66,57,88,86,-0.68,(0.9,1.3),2.0,shore(1.0,3.0))
 wild(["painted/green/reed_a","painted/green/reed_b"],34,62,55,90,88,-0.75,(1.0,1.5),1.3,shore(0.9,1.6))
 # groups where one cannot walk: the strips by the ramps, the cliff's gap, the shore
-for q in [["painted/ruin/shrine",59.9,39.0,0.0,0.95,0,0],["painted/ruin/fallen",55.6,39.2,0.0,0.95,8,0],["painted/leaves/fern_a",58.3,39.3,0.0,1.0,40,0],["painted/caps/cap_b",57.4,39.6,0.0,0.9,10,0],["painted/leaves/bush_a",53.2,38.9,0.0,1.0,20,0],
+for q in [["painted/ruin/shrine",59.9,39.0,0.0,0.95,0,0],["painted/ruin/fallen",71.9,67.6,-0.95,1.0,38,0],["painted/leaves/fern_a",58.3,39.3,0.0,1.0,40,0],["painted/caps/cap_b",57.4,39.6,0.0,0.9,10,0],["painted/leaves/bush_a",53.2,38.9,0.0,1.0,20,0],
   ["painted/trees/roots_a",50.2,44.2,0.5,1.0,0,0],["painted/leaves/fern_b",50.9,45.4,0.2,1.0,70,0],["painted/leaves/fern_a",50.6,49.6,0.4,1.0,10,0],["painted/leaves/bush_b",50.3,51.0,0.9,1.0,0,0],["painted/leaves/fern_a",48.2,44.4,1.3,1.0,120,0],
   ["painted/wood/cart",60.4,80.9,0.0,1.0,12,0],["painted/leaves/fern_b",57.7,81.3,0.0,1.1,0,0],["painted/trees/roots_b",54.4,81.0,0.4,0.9,30,0],["painted/leaves/bush_a",50.8,81.1,0.8,1.1,0,0],["painted/leaves/fern_a",48.6,81.0,0.9,1.2,0,0],["painted/leaves/bush_b",46.8,80.8,1.2,1.1,90,0]]:
     listed.append(q)
@@ -66,7 +66,7 @@ for kind,x,y,size in [["caps/cap_b",52.0,50.6,0.85],["leaves/fern_b",52.2,46.2,0
 listed=[{"piece":q[0],"at":[q[1],q[2],q[3]],"size":q[4],"turn":q[5]%360,"tip":q[6]} for q in listed]
 plan={"theme":"painted","seed":18,"corner":[40,30,96,86],"land":[-16,-24,192,184],"shade":[0.667,-0.48],"roads":roads,
  "clear":[[62,46,5],[53,58,0.1],[64,57,5]],"trees":[{"piece":"painted/trees/"+k,"at":[x,y],"size":s,"turn":t,"foot":h} for k,x,y,s,t,h in trees],
- "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"slabs":[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[71.2,70.4,0.5],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
+ "crowns":json.load(open(R+"art3d/hd/painted/crowns.json")),"listed":listed,"slabs":[[round(x+r.uniform(-.7,.7),2),round(y+r.uniform(-.35,.35),2),round(r.choice((.34,.46,.62,.80))*r.uniform(.9,1.1),2)] for x,y in [[59.9,43.2],[59.2,44.1],[58.4,45.0],[58.6,46.0],[57.7,46.9],[57.3,48.2],[58.2,49.0],[62.4,51.6],[63.6,51.3],[64.9,51.4],[76.6,48.8],[77.8,49.0],[57.6,71.2],[58.3,72.3],[57.6,73.4],[88.0,58.6],[87.4,59.8]]],"stones":[[x,y,1.9] for x,y in islets]+[[71.2,70.4,0.5],[71.2,68.1,0.6],[72.7,66.9,0.6],[79.6,68.3,0.5],[72.6,66.7,0.45],[77.8,68.5,0.45],[74.6,69.5,0.8],[76.0,70.1,0.9],[77.4,70.6,0.7]],"paths":old['paths'],"spots":[],"built":[],"flats":old.get('flats',[]),"held":[],"decals":[],"forms":[]}
 o=[]
 for k,v in plan.items():
     o.append(' "%s": %s'%(k,json.dumps(v) if not(isinstance(v,list) and v and isinstance(v[0],(list,dict))) else '[\n  '+',\n  '.join(json.dumps(x) for x in v)+'\n ]'))

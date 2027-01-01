@@ -66,4 +66,5 @@ One corner, done well, before anything is done everywhere: a stretch of the moor
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these. The screen shows a painted colour at 0.77 of its light, alike in all three channels: neither tone mapping nor mist changes its hue.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
+- The minimap has a row of its own, `painted` in `view/minimap.gd`; `Dresser.plan_of` says whether a map is shown painted.
 - Outside the corner the land is only ground, cliffs and water.

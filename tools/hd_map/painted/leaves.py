@@ -208,7 +208,7 @@ class Mesh:
 
 def fir_tiers(h, spread, n):
     """z of the edge, radius, height of each skirt, from below."""
-    return [(h * (0.24 + 0.68 * i / n), spread * (1 - 0.86 * i / n), h * 0.34 * (1 - 0.30 * i / n)) for i in range(n)]
+    return [(h * (0.24 + 0.68 * i / n), spread * (1 - 0.86 * i / n), h * 0.30 * (1 - 0.25 * i / n)) for i in range(n)]
 
 
 def fir(seed, h, spread, n):
@@ -226,7 +226,7 @@ def fir(seed, h, spread, n):
                 l = r.uniform(0.92, 1.10)
                 foot, tip = w * q * k * 0.12, w * q * k * l
                 zt, zb = z + t * (0.62 + o), z + t * (o * 0.9) - r.uniform(0, 0.10)
-                lit = w[0] * SUN[0] + w[1] * SUN[1] + 0.52 - 0.22 * ring + r.gauss(0, 0.09)
+                lit = w[0] * SUN[0] + w[1] * SUN[1] + 0.56 - 0.62 * ring + r.gauss(0, 0.09)
                 tone = 3 if lit > 0.74 else 2 if lit > 0.40 else 1 if lit > 0.08 else 0
                 mid = (foot + tip) / 2
                 rows = [(foot + (0, 0, zt) - s * 0.6, foot + (0, 0, zt) + s * 0.6), (mid + (0, 0, zb + (zt - zb) * 0.55) - s, mid + (0, 0, zb + (zt - zb) * 0.55) + s), (tip + (0, 0, zb) - s, tip + (0, 0, zb) + s)]
