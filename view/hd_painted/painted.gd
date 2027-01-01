@@ -65,8 +65,12 @@ func _sunny() -> void:
 	var all := Kit.image("painted/open_land").duplicate() as Image
 	var corner := Kit.image("painted/open_corner")
 	var box: Array = look.land
-	all.convert(Image.FORMAT_RGB8)
 	corner = corner.duplicate() as Image
+	for i: Image in [all, corner]: # from the second start on they come compressed (Kit.image)
+		if i.is_compressed():
+			i.decompress()
+		i.clear_mipmaps()
+	all.convert(Image.FORMAT_RGB8)
 	corner.convert(Image.FORMAT_RGB8)
 	all.blit_rect(corner, Rect2i(Vector2i.ZERO, corner.get_size()), Vector2i(look.corner[0] - box[0], look.corner[1] - box[1]) * 5)
 	all.convert(Image.FORMAT_L8)
