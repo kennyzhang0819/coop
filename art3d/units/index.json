@@ -357,22 +357,6 @@
    }
   }
  },
- "smelter": {
-  "faction": "humans",
-  "height": 2.85,
-  "wide": 2.94,
-  "tris": 2452,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "spore_house": {
   "faction": "plants",
   "height": 2.47,
@@ -417,22 +401,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "vault": {
-  "faction": "humans",
-  "height": 4.02,
-  "wide": 2.94,
-  "tris": 2672,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
     "loop": false
    }
   }

@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser.
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College. Simple, to be made: Cellar, Smelter, Sky Yard, Vault.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Smelter, Vault. Simple, to be made: Cellar, Sky Yard.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
@@ -258,6 +258,8 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 ![Citadel](images/units/citadel.jpg)
 ![Safehouse](images/units/safehouse.jpg)
 ![War College](images/units/counting_house.jpg)
+![Smelter](images/units/smelter.jpg)
+![Vault](images/units/vault.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
@@ -269,6 +271,8 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
+| Smelter | an anvil for giants on a brick furnace, and a hammer that a cogwheel lifts | the anvil; the hammer's shaft, with rope | `work`: a blow every 1.3 s on a red shield plate (bone `spark`), the bellows breathe between. `death`: the furnace bursts and the anvil goes through it nose first |
+| Vault | the field marshal's pocket watch, open on its back; its works turn round the light that is kept there | that it has never been late; a crack in the enamel, with staples | `idle`: it ticks, a tooth a second. `work`: the wheels run, the hands fly round, the light swells. `death`: the mainspring leaps out and the lid falls shut |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear
