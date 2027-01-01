@@ -7,6 +7,7 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
+const Ripe := preload("res://view/ripe3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
@@ -100,6 +101,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			if not near:
 				continue
 		_pose(o, u, world.tick)
+		if o.has("ripe"):
+			o.ripe.watch(u, world.tick, delta)
 		if u.structure and u.d.armed and o.play != null:
 			_look(o, u, delta)
 	for id: int in by_id.keys():
@@ -325,6 +328,7 @@ func _stand(u: RefCounted) -> Dictionary:
 	add_child(o.n)
 	if o.fine:
 		Habits.on(o, facts_of(u.d.art))
+		Ripe.on(o, facts_of(u.d.art))
 	return o
 
 

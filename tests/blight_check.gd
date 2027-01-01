@@ -30,7 +30,7 @@ func _init() -> void:
 		w.step()
 	for kind: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[kind]
-		if d.race == "blight" and not d.has("structure") and not d.has("resource"):
+		if d.race in ["blight", "wild"] and not d.has("structure") and not d.has("resource"):
 			one(kind, Units.facts_of(d.art).clips)
 	guards()
 	board.free()
