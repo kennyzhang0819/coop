@@ -5,6 +5,7 @@ const GIRTHS := 3 # fits through a hole one cell wide, two, three
 const KEEP: Array[float] = [0.45, 0.85, 1.45] # how far each keeps from rock on its way
 const EFFORT := 4000 # what may be spent on finding ways in one tick, in steps of clear_way
 const SEARCH := 8.0 # what a search costs of it for each cell of the distance
+const YARD := 60 # a part of the land with fewer places than this is a yard, nobody is left shut in there
 const LANES := 6.0 # how far apart a large group passes a corner
 
 var _effort := EFFORT
@@ -16,7 +17,7 @@ var _rows: Array[PackedInt32Array] = [] # free stretches of each row: from, to, 
 var _spans: Array = [[], [], []] # per girth and row: where the middle of such a body can be
 var _parts: Array = [[], [], []] # per girth and row: which part of the land each of those belongs to
 var _parts_of := PackedInt32Array([-1, -1, -1])
-var _main := PackedInt32Array([-1, -1, -1]) # per girth: the largest part
+var _lands: Array = [[], [], []] # per girth: the parts that are more than a yard
 var _caught: Array[Unit] = [] # a house was put up on them, or shut them in
 
 
@@ -290,10 +291,7 @@ func _sort_parts(k: int) -> void:
 	for y in rows.size():
 		for i in range(0, rows[y].size(), 2):
 			wide[out[y][i / 2]] = wide.get(out[y][i / 2], 0) + rows[y][i + 1] - rows[y][i]
-	_main[k] = -1
-	for part: int in wide:
-		if _main[k] < 0 or wide[part] > wide[_main[k]]:
-			_main[k] = part
+	_lands[k] = wide.keys().filter(func(part: int) -> bool: return wide[part] >= YARD)
 
 
 func _part_of(k: int, c: Vector2i) -> int:
@@ -333,14 +331,20 @@ func _nearest_in(k: int, part: int, p: Vector2) -> Vector2i:
 	return best
 
 
-## Where a body shut in between houses or rock comes out into the open land, or where it is if it is free to go or far from any way out.
+## Where a body shut in a yard between houses or rock comes out into the open land, or where it is if it is free to go or far from any way out.
 func _way_out(u: Unit) -> Vector2:
 	var k := u.girth
 	var c := _nearest_in(k, -1, u.pos)
-	if c.x < 0 or _part_of(k, c) == _main[k] and _spot(k, c).distance_to(u.pos) < 1.0:
+	if c.x < 0 or _part_of(k, c) in _lands[k] and _spot(k, c).distance_to(u.pos) < 1.0:
 		return u.pos
-	var to := _spot(k, _nearest_in(k, _main[k], u.pos))
-	return to if to.distance_to(u.pos) < 12.0 else u.pos
+	var best := u.pos
+	var low := 12.0
+	for part: int in _lands[k]:
+		var to := _spot(k, _nearest_in(k, part, u.pos))
+		if to.distance_to(u.pos) < low:
+			low = to.distance_to(u.pos)
+			best = to
+	return best
 
 
 func _spot(k: int, c: Vector2i) -> Vector2:
