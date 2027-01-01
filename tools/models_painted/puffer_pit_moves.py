@@ -62,7 +62,7 @@ def clips(m):
         p.move("puff", 0.02 * math.sin(s * 31) * rush, 0.02 * math.sin(s * 37) * rush, 0.13 * lift + 0.01 * wave(t, 3))
         p.turn("puff", x=3 * wave(t, 2) + 5 * math.sin(s * 23) * rush, y=-8 * lift + 4 * down * (s < 5), z=6 * math.sin(s * 19) * rush)
         p.size("phead", (1 / q ** 0.8,) * 3)
-        p.turn("phead", y=-12 * full + 10 * burp * (s < 6.3), z=9 * math.sin(s * 2.2) * (1 - full))
+        p.turn("phead", y=-12 * full + 10 * burp * (s < 6.3), z=9 * wave(t, 3) * (1 - full))
         p.turn("pjaw", y=4 + 30 * ease(s, (5.14, 0), (5.20, 1), (6.1, 0.8), (6.4, 0)) + 8 * ease(s, (3.0, 0), (3.1, 1), (3.5, 0)))
         for i in range(2):
             z = 1 + 0.06 * wave(t, 3, 0.5 * i)

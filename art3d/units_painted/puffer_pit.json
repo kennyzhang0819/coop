@@ -4,10 +4,14 @@
  "wide": 2.93,
  "tris": 9697,
  "parts": 91,
- "bones": 22,
+ "bones": 23,
  "clips": {
   "idle": {
    "seconds": 9.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 5.6,
    "loop": true
   },
   "death": {

@@ -10,6 +10,10 @@
    "seconds": 9.0,
    "loop": true
   },
+  "work": {
+   "seconds": 5.4,
+   "loop": true
+  },
   "death": {
    "seconds": 2.0,
    "loop": false

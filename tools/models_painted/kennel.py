@@ -160,6 +160,7 @@ def kennel(textures=True):
         p = np.array((x, y, z))
         m.add(limb([p - d, p - d * 0.72, p, p + d * 0.72, p + d], [0.056, 0.032, 0.026, 0.032, 0.056], (6, 6), (20, 36), bone_).on("hut"))
     swell(m, {"guest": 1.20, **{k: (1.20, "guest") for k in ("nose", "jaw", "lid")}})
+    m.zoom = 0.985      # no wider than its plot
     kennel_moves.clips(m)
     m.build(textures)
     return m
