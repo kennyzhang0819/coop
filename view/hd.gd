@@ -133,6 +133,7 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 			mat.next_pass.shader = INK
 			mat.next_pass.set_shader_parameter("skin", _map(name + "_a"))
 			mat.next_pass.set_shader_parameter("owner", owner)
+			mat.set_shader_parameter("tall", float(facts[name].height) if has(name) else 2.0)
 		mat.set_shader_parameter("skin", _map(name + "_a"))
 		mat.set_shader_parameter("bumps", _map(name + "_n"))
 		mat.set_shader_parameter("stuff", _map(name + "_m"))
