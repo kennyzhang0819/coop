@@ -8,7 +8,7 @@ const Dresser := preload("res://view/hd/dresser.gd")
 const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
 const Kit := preload("res://view/hd/kit.gd")
-const LOOK_AT := {"moor": [Vector2(53.2, 60.0), Vector2(70.0, 53.0), 300], "mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0]} # a place in shade, one in the sun, crowns at least
+const LOOK_AT := {"moor": [Vector2(53.2, 60.0), Vector2(70.0, 53.0), 300], "mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0], "foundry": [Vector2(166.3, 45.0), Vector2(144.0, 36.0), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
 
 
@@ -55,7 +55,7 @@ func _painted(m: RefCounted, w: World, at_: Array) -> void:
 			low += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
 		if low > before:
 			print("      %s at %s: %d" % [q.piece.get_file(), q.at, low - before])
-	ok(m.look.trees.size() > 2 and roots == 0, "%d trees, %d rooted where one walks" % [m.look.trees.size(), roots])
+	ok((m.look.trees.size() > 2 or m.theme.has("layers")) and roots == 0, "%d trees, %d rooted where one walks" % [m.look.trees.size(), roots])
 	ok(low == 0, "%d leaves hang lower than 1.4 m over ground one walks on" % low)
 	var over := 0
 	for q: Array in m.look.forest:
@@ -93,7 +93,7 @@ func _hides(m: RefCounted) -> void:
 	var all := 0
 	for q: Dictionary in m.builder.placed:
 		var piece: String = q.piece
-		if piece.get_base_dir() in ["painted/turf", "painted/green", "painted/rocks", "painted_mesa/rocks"]: # low, or the cliff itself
+		if piece.get_file().begins_with("wall_") or piece.get_base_dir() in ["painted/turf", "painted/green", "painted/rocks", "painted_mesa/rocks", "painted_foundry/rocks"]: # low, or the cliff itself
 			continue
 		if not shapes.has(piece):
 			shapes[piece] = _dots(Kit.mesh(piece))

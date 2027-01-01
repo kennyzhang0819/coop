@@ -1,15 +1,14 @@
 extends "res://view/hud/base.gd"
-## One Stroke: nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge,
-## as long as what there is to say. Commands begin in the middle of the screen and stay where they are, whoever is selected; he is shown to the left of them. docs/hud.md
+## One Stroke: in the corners a square map and a grid of commands, and between them a stroke of ink as long as what there is to say of who is
+## selected. Only the grid is pressed; the stroke tells. docs/hud.md
 
-const MAP_H := 138.0
+const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
-const CMD := 44.0
+const CELL := 48.0 # of the grid, five by three
 const FACE := 92.0
-const SINGLY := 12 # up to so many are shown one by one
+const SINGLY := 36 # up to so many are shown one by one
 const WET := 0.20 # seconds it takes to be painted
 const DRY := 0.28
-const REST := 160 # milliseconds on another kind before that one opens
 
 var film := -1 # milliseconds, set by tools/hud_clip.gd, which draws slower than it plays
 
@@ -21,15 +20,9 @@ var _gone := -9999 # when it began to dry
 var _who := Color.WHITE
 var _lead := "" # whose splash it is
 var _splash := -9999
-var _open := "" # the kind whose single units are shown
-var _twig := Rect2()
 var _row_end := 0.0 # where the groups end
-var _wants := "" # the kind the pointer is on
-var _want_at: Array = [] # its place and what kind_list says of it
-var _since := 0 # when it was last on the one that is open
 var _ready_at := {} # power -> when it became ready
 var _was_ready := {}
-var _last_click := [0, -9999]
 
 
 func _ms() -> int:
@@ -53,7 +46,6 @@ func begin() -> void:
 	_said = Rect2()
 	_born = -9999
 	_gone = -9999
-	_open = ""
 	_was_ready.clear()
 	_ready_at.clear()
 
@@ -74,7 +66,7 @@ func update(delta: float) -> void:
 	card.modulate.a = shown
 	if now - _splash < 200:
 		_ink.queue_redraw()
-	if now - _born < 400 or _open != "": # whoever rests on a kind sees it open at once
+	if now - _born < 400:
 		panel.queue_redraw()
 	for k: String in _ready_at:
 		if now - _ready_at[k] < 700:
@@ -82,14 +74,17 @@ func update(delta: float) -> void:
 
 
 func place_all() -> void:
-	var n := Vector2(176, 160)
-	if play.world != null:
-		n = Vector2(play.world.size)
-	var h := px(MAP_H)
-	map_box = Rect2(px(10), view.y - h - px(10), roundf(h * n.x / n.y), h)
-	mid_box = Rect2(map_box.end.x + px(14), view.y - px(LINE) - px(4), maxf(0.0, view.x - map_box.end.x - px(22)), px(LINE))
-	card_box = mid_box
+	var s := px(MAP)
+	map_box = Rect2(px(10), view.y - s - px(10), s, s)
+	var c := px(CELL)
+	card_box = Rect2(view.x - c * 5 - px(8), view.y - c * 3 - px(8), c * 5, c * 3)
+	mid_box = Rect2(map_box.end.x + px(10), view.y - px(LINE) - px(3), maxf(0.0, card_box.position.x - map_box.end.x - px(18)), px(LINE))
 	_ink.size = view
+
+
+## What is said of a command stands over the grid, of anything in the stroke over the stroke.
+func tip_above(near: Rect2) -> float:
+	return card_box.position.y if card_box.has_point(near.get_center()) else 0.0
 
 
 func draw_box(ci: Control, r: Rect2) -> Array:
@@ -142,7 +137,7 @@ func draw_top(ci: Control) -> void:
 	# the menu
 	var m := Rect2(px(8), px(7), px(28), px(28))
 	Brush.picture(ci, Brush.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
-	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": "F10"}})
+	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": Keys.says(Keys.of("menu"))}})
 	# what there is, from the right edge inward; the stroke runs dry toward the middle
 	var f := font_px(18)
 	var all := stock()
@@ -241,82 +236,60 @@ func _face_box() -> Rect2:
 func draw_panel(ci: Control) -> void:
 	var sel: RefCounted = play.select
 	var all: Array = sel.sorted()
-	_twig = Rect2()
-	_wants = ""
 	if all.is_empty():
-		if mid_box.size.x > 0.0 and _gone < _born:
+		if _gone < _born:
 			_gone = _ms()
-		mid_box.size.x = 0.0
-		card_box.size.x = 0.0
-		_open = ""
 		_lead = ""
 		return
 	var kinds := kind_list()
 	var lead: RefCounted = sel.some()[0]
-	var cmds := commands()
 	var many := all.size() > 1
-	var aside := side_of(lead)
-	if not many and not facts_of(lead).is_empty():
-		aside = " ".join(facts_of(lead)[0])
-	elif many:
-		aside = str(sel.some().size()) if kinds.size() == 1 else "%d/%d" % [sel.some().size(), all.size()]
-	# Commands have their places, whoever is selected; what is to the left of them makes do with the room there is, in two lines if need be.
-	var start := roundf(view.x / 2.0)
-	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14), many) + px(20))
-	var rows: Array = [] if many else rows_of(lead)
 	var singly := many and all.size() <= SINGLY
-	var houses: bool = singly and all.all(func(u: RefCounted) -> bool: return not work_of(u).is_empty())
-	var things := 0
-	var each := px(40)
-	if singly:
-		words = maxf(px(84), Brush.wide(lead.d.name, font_px(20), true) + px(12)) # no bars under the name
-		things = all.size()
-		each = px(58) if houses else px(38)
-	elif kinds.size() > 1:
-		things = kinds.size()
-	elif many:
-		words = maxf(words, px(190))
-	else:
-		things = mini(rows.size(), 10)
-		each = px(38)
-	var more := px(28) if rows.size() > 10 else 0.0
-	var fixed := px(FACE) + px(22) + words + more
-	var room := start - map_box.end.x - px(14) - fixed
+	var houses: bool = singly and all.size() <= 12 and all.all(func(u: RefCounted) -> bool: return not work_of(u).is_empty())
+	var aside := side_of(lead)
+	if many:
+		aside = str(all.size()) if kinds.size() == 1 else "%d/%d" % [sel.some().size(), all.size()]
+	var rows: Array = [] if many else rows_of(lead)
+	var facts: Array = [] if many else marks_of(lead)
+	var told: Array = [] if many else facts_of(lead)
+	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14), many) + px(20))
+	# the cells behind the words, in two lines if need be
+	var things := rows.size() if not many else (all.size() if singly else kinds.size())
+	var each := px(58 if houses else (38 if singly or not many else 44))
+	var fixed := px(FACE) + px(28) + words
+	var room := mid_box.size.x - fixed
 	var lines := 1
 	if things * each > room and things > 0:
-		each = room / things
-		if each < px(48 if houses else 32):
-			lines = 2
-			each = minf(px(58) if houses else px(38), room / ceili(things / 2.0))
+		lines = 2
+		each = maxf(px(12), minf(each, floorf(room / ceili(things / 2.0))))
 	var per := maxi(1, ceili(float(things) / lines))
-	var cell := func(i: int) -> Vector2: return Vector2(i % per * each, i / per * px(34))
 	var high := px(48) if lines == 1 else px(33)
-	var need := fixed + per * each * (1 if things > 0 else 0)
-	var tail := _step(slots(cmds)) * slots(cmds)
-	var end := px(44) if not cmds.is_empty() else px(20)
-	var box := Rect2(start - need, view.y - px(LINE) - px(3), minf(need + tail + end, view.x - px(4) - start + need), px(LINE))
+	var beside := 0.0
+	if not many:
+		beside = ceili(facts.size() / 2.0) * px(58)
+		for q: Array in told:
+			beside = maxf(beside, Brush.wide(q[0] + "  " + q[1], font_px(15)) + px(14))
+		beside = minf(beside, maxf(0.0, room - per * each * mini(things, 1)))
+	var need := fixed + per * each * mini(things, 1) + beside
+	var box := Rect2(clampf(roundf((view.x - need) / 2.0), mid_box.position.x, maxf(mid_box.position.x, mid_box.end.x - need)), mid_box.position.y, need, px(LINE))
 	_paint(box, lead)
-	mid_box = box
 	walls[ci] = [box, _face_box()]
 	Brush.picture(ci, face_of(lead), _face_box().grow(-px(5)))
 	var x := box.position.x + px(FACE) + px(8)
 	var y := box.position.y
 	Brush.text(ci, Vector2(x, y + px(17)), lead.d.name, font_px(20), Brush.GOLD, -1, true)
-	if not singly or kinds.size() == 1:
-		Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), aside, font_px(14), Brush.DIM, -1, many)
-	if singly:
-		aside = "%d of %d" % [sel.some().size(), all.size()] if kinds.size() > 1 else ""
-		Brush.text(ci, Vector2(x, y + px(38)), aside, font_px(14), Brush.CREAM)
-	if many and not singly:
-		crowd(ci, sel.some(), Rect2(x + px(1), y + px(32), (words if kinds.size() == 1 else px(132)) - px(12), px(30)))
-		if kinds.size() == 1:
-			_opens(ci, Rect2(x, y + px(28), words - px(10), px(38)), kinds[0])
-	elif not many:
+	Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), aside, font_px(14), Brush.DIM, -1, many)
+	if many:
+		crowd(ci, sel.some(), Rect2(x + px(1), y + px(32), px(120), px(30)))
+	else:
 		_numbers(ci, lead, Rect2(x, y + px(28), px(122), px(38)))
 	x += words
+	if beside > 0.0:
+		_facts(ci, Vector2(x, y + px(10)), facts, told)
+		x += beside
 	var from := Vector2(x, y + (px(12) if lines == 1 else px(2)))
 	for i in things:
-		var r := Rect2(from + cell.call(i), Vector2(minf(px(54 if houses else 37), each - px(1)), high))
+		var r := Rect2(from + Vector2(i % per * each, i / per * px(34)), Vector2(minf(px(54 if houses else 37), each - px(1)), high))
 		if houses:
 			_busy(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
 		elif singly:
@@ -325,16 +298,21 @@ func draw_panel(ci: Control) -> void:
 			_kind(ci, r, kinds[i])
 		else:
 			_made(ci, r, rows[i])
-	if more > 0.0:
-		Brush.text(ci, Vector2(x + per * each + px(2), y + px(34)), "+%d" % (rows.size() - 10), font_px(16), Brush.CREAM, -1, true)
-	_settle()
-	if not singly and not kinds.any(func(k: Dictionary) -> bool: return k.kind == _open):
-		_open = ""
-	if _open != "" and not singly:
-		_unfold(ci, kinds.filter(func(k: Dictionary) -> bool: return k.kind == _open)[0])
-	# and what he can do
-	card_box = Rect2(start, y, tail, box.size.y)
-	card.queue_redraw()
+
+
+## Weapon, armour and speed of one alone, two lines of them, or what a house has to say.
+func _facts(ci: Control, at: Vector2, marks: Array, told: Array) -> void:
+	for i in told.size():
+		var n := Brush.text(ci, at + Vector2(0, px(12 + 20 * i)), told[i][0], font_px(15), Brush.DIM)
+		Brush.text(ci, at + Vector2(Brush.wide(told[i][0] + "  ", font_px(15)), px(12 + 20 * i)), told[i][1], font_px(15), Brush.CREAM, -1, true)
+	if not told.is_empty():
+		return
+	for i in marks.size():
+		var s := px(24)
+		var r := Rect2(at + Vector2(i / 2 * px(58), i % 2 * px(28)), Vector2(px(56), s))
+		Brush.picture(ci, marks[i][0], Rect2(r.position, Vector2(s, s)))
+		Brush.text(ci, Vector2(r.position.x + s + px(3), r.get_center().y), marks[i][1], font_px(16), Brush.CREAM, -1, true)
+		spot(ci, r, {"id": marks[i][3], "tip": func() -> Dictionary: return marks[i][2]})
 
 
 ## The ink goes where it is needed: painted anew when there was none, only longer or shorter when there was.
@@ -369,63 +347,19 @@ func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
 		y += h
 	if not busy.is_empty():
 		Brush.fitted(ci, Vector2(r.position.x, r.end.y - px(8)), busy[0], font_px(14), r.size.x + px(4), Brush.CREAM)
-	elif bars.size() < 3:
-		var s := px(18) if bars.size() == 1 else px(14)
-		var x := r.position.x - px(2)
-		for m: Array in marks_of(o):
-			var q := Rect2(x, r.end.y - s, s + Brush.wide(m[1], font_px(14), true) + px(6), s)
-			Brush.picture(ci, m[0], Rect2(q.position, Vector2(s, s)))
-			Brush.text(ci, Vector2(x + s + px(1), q.get_center().y), m[1], font_px(14), Brush.CREAM, -1, true)
-			spot(ci, q, {"id": m[3], "tip": func() -> Dictionary: return m[2]})
-			x += q.size.x
 
 
-## A kind: a press makes it the one commanded, and as long as the pointer rests on it its single units are shown above it.
+## A kind: its picture, how many and how well they are. Lit: the one the grid speaks for; Tab goes on to the next.
 func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
-	var id: String = "k_" + k.kind
-	var st := state(id, r)
 	if k.active:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.38))
-	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.45))
+	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)), Color.WHITE if k.active else Color(0.86, 0.84, 0.92))
 	Brush.text(ci, Vector2(r.end.x, r.end.y - px(17 if r.size.y > px(40) else 12)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
 	var idle: int = k.us.filter(func(u: RefCounted) -> bool: return work_of(u).get("idle", false)).size() if k.d.has("structure") else 0
 	if idle > 0:
 		Brush.text(ci, r.position + Vector2(px(1), px(7)), str(idle), font_px(15), Brush.WARN, -1, true, true)
-	ci.spots.append({"r": r, "id": id, "wants": true, "act": pick_kind.bind(k.kind), "tip": null})
-	_opens(ci, r, k)
-
-
-## Opens a kind while the pointer is on `r` and on what it opened. Another one opens, and it closes, only after REST: on the way to
-## a single unit the pointer brushes others.
-func _opens(_ci: Control, r: Rect2, k: Dictionary) -> void:
-	if r.grow(px(2)).has_point(play.orders.mouse) and not play.orders.boxing:
-		_wants = k.kind
-		_want_at = [r, k]
-	if _open == k.kind:
-		_spread(r, k)
-
-
-func _spread(r: Rect2, k: Dictionary) -> void:
-	var per := mini(k.us.size(), 10)
-	var lines := mini(4, ceili(k.us.size() / 10.0))
-	var s := Vector2(per * px(37) + px(44), lines * px(46) + px(30))
-	s.x = maxf(s.x, Brush.wide(k.d.name, font_px(16), true) + px(70))
-	var y := mid_box.position.y - s.y + px(3)
-	var low := _row_end + px(8) if y < map_box.position.y - px(7) else px(4) # not over the groups
-	_twig = Rect2(Vector2(clampf(r.get_center().x - s.x / 2.0, low, maxf(low, view.x - s.x - px(4))), y), s)
-
-
-func _settle() -> void:
-	var now := _ms()
-	if _wants == _open or _twig.has_area() and _twig.grow_individual(px(4), px(6), px(4), px(8)).has_point(play.orders.mouse):
-		_since = now
-	elif _open == "" or now - _since > REST:
-		_open = _wants
-		_since = now
-		_twig = Rect2()
-		if _open != "":
-			_spread(_want_at[0], _want_at[1])
+	spot(ci, r, {"id": "k_" + k.kind, "tip": func() -> Dictionary: return {"name": k.d.name}})
 
 
 ## The room for a picture in a cell, over its bar.
@@ -433,44 +367,26 @@ func _in(r: Rect2) -> Vector2:
 	return Vector2(r.size.x, minf(r.size.x, r.size.y - px(6)))
 
 
-func _unfold(ci: Control, k: Dictionary) -> void:
-	if not _twig.has_area():
-		return
-	draw_box(ci, _twig)
-	walls[ci].append(_twig)
-	var x := _twig.position.x + px(20)
-	var y := _twig.position.y + px(24)
-	Brush.text(ci, Vector2(x, y - px(8)), k.d.name, font_px(16), Brush.GOLD, -1, true)
-	Brush.text(ci, Vector2(_twig.end.x - px(20), y - px(8)), str(k.us.size()), font_px(15), Brush.DIM, 1, true)
-	for i in mini(k.us.size(), 40):
-		_one(ci, Rect2(x + i % 10 * px(37), y + px(3) + i / 10 * px(46), px(35), px(43)), k.us[i], false)
-
-
-## One of them. A press: only he, with Shift: not he, twice or with Ctrl: his kind.
 func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
-	var id := "u%d" % o.id
-	var st := state(id, r)
-	if st > 0 or lit:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(6)), Color(Brush.ENERGY, 0.5) if st > 0 else Color(Brush.GOLD, 0.32))
+	if lit:
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(6)), Color(Brush.GOLD, 0.42))
 	Brush.picture(ci, Brush.kind(o.d.art), Rect2(r.position, _in(r)))
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(7), r.size.x - px(2), px(6)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
 	if o.shield_max > 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(11), r.size.x - px(2), px(4)), o.shield / o.shield_max, Brush.SHIELD)
-	ci.spots.push_front({"r": r, "id": id, "wants": true, "act": _pick_one.bind(o.id), "tip": null if _open != "" else func() -> Dictionary: return {"name": o.d.name}})
+	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary: return {"name": o.d.name}})
 
 
 ## One of several houses: what it makes, and its five places as a bar of five. Who has nothing to do is lit in amber: that is what one looks for.
 func _busy(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
-	var id := "u%d" % o.id
-	var st := state(id, r)
 	var work := work_of(o)
 	var b := minf(r.size.y - px(9), px(30))
 	var mine := Rect2(r.position + Vector2(0, (r.size.y - px(9) - b) / 2.0), Vector2(b, b))
 	var makes := Rect2(Vector2(r.end.x - b, mine.position.y), Vector2(b, b))
 	if work.idle:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.WARN, 0.8))
-	elif st > 0 or lit:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.ENERGY, 0.5) if st > 0 else Color(Brush.GOLD, 0.26))
+	elif lit:
+		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.GOLD, 0.26))
 	Brush.picture(ci, Brush.kind(o.d.art), mine)
 	if work.idle:
 		Brush.picture(ci, Brush.icon("time"), makes.grow(-px(4)))
@@ -488,37 +404,8 @@ func _busy(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
 			ci.draw_rect(Rect2(q.position, Vector2(q.size.x * maxf(0.08, work.parts[i]), q.size.y)), Brush.GOLD)
 		elif i < work.parts.size() + work.waits:
 			ci.draw_rect(q, Color(Brush.CREAM, 0.8))
-	ci.spots.push_front({"r": r, "id": id, "wants": true, "act": _pick_one.bind(o.id), "tip": func() -> Dictionary:
+	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary:
 		return {"name": o.d.name, "text": "Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits])}})
-
-
-func _pick_one(e: InputEventMouseButton, id: int) -> void:
-	var o: RefCounted = play.world.unit(id)
-	if o == null:
-		return
-	var now := _ms()
-	# the first of two presses has left only him selected, so that his kind is taken from those who were with him
-	if not e.shift_pressed and _last_click[0] == id and now - _last_click[1] < 350:
-		play.select.put(_last_click[2].filter(func(i: int) -> bool: return play.world.unit(i) != null and play.world.unit(i).kind == o.kind))
-		_last_click = [0, -9999]
-		return
-	_last_click = [id, now, play.select.ids.duplicate()]
-	pick(e, id)
-
-
-## A second press lands where the first was, though what stood there is gone.
-func press(p: Vector2, down: bool, e: InputEventMouseButton) -> void:
-	if down and _last_click[0] != 0 and _ms() - _last_click[1] < 350 and p.distance_to(_last_click[3] if _last_click.size() > 3 else Vector2.INF) < px(6):
-		_pick_one(e, _last_click[0])
-		held = ""
-		return
-	super(p, down, e)
-	if not down and _last_click.size() == 3:
-		_last_click.append(p)
-
-
-func solid(p: Vector2) -> bool:
-	return super(p) or _last_click.size() > 3 and _ms() - _last_click[1] < 350 and p.distance_to(_last_click[3]) < px(6)
 
 
 func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
@@ -526,61 +413,56 @@ func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 		var s := _in(r)
 		Brush.frame(ci, "a_dab_white", Rect2(r.position + s * 0.16, s * 0.68), Color(Brush.DIM, 0.5 if q.live else 0.3))
 		return
-	var st := state(q.id, r)
 	Brush.picture(ci, q.pic, Rect2(r.position, _in(r)), Color.WHITE if q.live else Color(0.66, 0.64, 0.78))
 	if q.part >= 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), q.part, q.col)
-	if st > 0:
-		Brush.picture(ci, Brush.icon("cancel"), Rect2(r.position + Vector2(r.size.x * 0.5, 0), Vector2(r.size.x, r.size.x) * 0.5))
 	spot(ci, r, q)
 
 
-## Where each command stands, counted from the middle of the screen: what everybody can do (Move, Stop, Hold, Patrol, Attack) always on its own
-## of the first five places, also where one of them is missing; what only some can do beside them, in the order of the card.
-func places_of(cmds: Array) -> Array:
-	var walks: bool = cmds.any(func(q: Array) -> bool: return q[1].id == "stop") and not cmds.any(func(q: Array) -> bool: return q[1].has("supply"))
-	var out: Array = []
-	var next := 5 if walks else 0
-	for q: Array in cmds:
-		var own := ["move", "stop", "hold", "patrol", "amove"].find(q[1].id) if walks else -1
-		out.append(own if own >= 0 else next)
-		next += 0 if own >= 0 else 1
-	return out
+# --- the grid ---
 
-
-## From one command to the next: the same for all up to twelve, on a narrow screen and with a large HUD too.
-func _step(n: int) -> float:
-	return minf(px(CMD + 4), floorf((view.x / 2.0 - px(30)) / maxi(n, 12)))
-
-
-func slots(cmds: Array) -> int:
-	return 0 if cmds.is_empty() else places_of(cmds).max() + 1
-
-
+## Five by three. Everything has its cell, whoever is selected; an empty one stays as a breath of ink, so that the grid is seen.
 func draw_card(ci: Control) -> void:
 	if play.select.ids.is_empty():
 		return
-	var cmds := commands()
-	var where := places_of(cmds)
-	# up to twelve keep their places; only who has more moves together
-	var step := _step(slots(cmds))
-	var c := step - px(4)
-	for i in cmds.size():
-		var s: Dictionary = cmds[i][1]
-		var r := Rect2(card_box.position.x + where[i] * step, card_box.position.y + px(5), c, c)
-		var st := state(s.id, r)
-		if s.get("on", false):
-			Brush.frame(ci, "a_dab_white", r.grow(px(2)), Color(Brush.GOLD, 0.55))
-		elif st > 0:
-			Brush.frame(ci, "a_dab_white", r.grow(px(2)), Color(Brush.ENERGY, 0.35))
-		Brush.picture(ci, s.pic, r.grow(-px(3) if st != 2 else -px(5)), tint_of(s))
-		if s.has("cd"):
-			Brush.pie(ci, r.get_center(), c * 0.48, s.cd)
-			Brush.text(ci, r.get_center(), str(ceili(s.secs)), font_px(18), Brush.CREAM, 0, true, true)
-		if s.get("auto", false):
-			Brush.frame(ci, "a_ring", r.grow(px(1)), Brush.GOLD)
-		if s.get("badge", "") != "":
-			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
-		if s.k != "" and Settings.letters:
-			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else (Brush.BAD if s.get("poor", false) else Brush.GOLD), 0, true)
-		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)
+	var all: Array = play.card.squares()
+	if all.all(func(s: Dictionary) -> bool: return s.is_empty()):
+		return
+	walls[ci] = [card_box]
+	var step := px(CELL)
+	for i in all.size():
+		var s: Dictionary = all[i]
+		var r := Rect2(card_box.position + Vector2(i % 5, i / 5) * step, Vector2(step, step)).grow(-px(2))
+		if s.is_empty():
+			Brush.frame(ci, "a_dab", r.grow(-px(3)), Color(1, 1, 1, 0.48))
+			continue
+		_cell(ci, r, i, s)
+
+
+func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
+	var st := state(s.id, r)
+	Brush.frame(ci, "a_dab", r.grow(px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
+	if s.get("on", false):
+		Brush.frame(ci, "a_dab_white", r, Color(Brush.GOLD, 0.55))
+	Brush.picture(ci, s.pic, r.grow(-px(5) if st != 2 else -px(7)), tint_of(s))
+	if s.has("cd"):
+		Brush.pie(ci, r.get_center(), r.size.x * 0.46, s.cd)
+		Brush.text(ci, r.get_center(), str(ceili(s.secs)), font_px(18), Brush.CREAM, 0, true, true)
+	if s.get("auto", false):
+		Brush.frame(ci, "a_ring", r.grow(px(1)), Brush.GOLD)
+	if s.get("badge", "") != "":
+		Brush.text(ci, Vector2(r.end.x - px(1), r.position.y + px(8)), s.badge, font_px(14), Brush.CREAM, 1, true, true)
+	if s.k != "" and Settings.letters:
+		Brush.text(ci, r.position + Vector2(px(2), px(8)), Keys.says(s.k), font_px(15) if s.k.length() == 1 else font_px(12), Color(Brush.DIM, 0.75) if s.err != "" else (Brush.BAD if s.get("poor", false) else Brush.GOLD), -1, true, true)
+	if s.has("cost") and s.err == "" and not s.has("cd"):
+		var x := r.get_center().x
+		var ore := str(int(s.cost[0])) if s.cost[0] > 0 else ""
+		var oil := str(int(s.cost[1])) if s.cost[1] > 0 else ""
+		var f := font_px(12)
+		var w := Brush.wide(ore, f, true) + Brush.wide(oil, f, true) + (px(3) if ore != "" and oil != "" else 0.0)
+		x -= w / 2.0
+		for q: Array in [[ore, Color("a8ecff")], [oil, Brush.OIL]]:
+			if q[0] != "":
+				Brush.text(ci, Vector2(x, r.end.y - px(5)), q[0], f, q[1], -1, true, true)
+				x += Brush.wide(q[0], f, true) + px(3)
+	command_spot(ci, r, i, s)

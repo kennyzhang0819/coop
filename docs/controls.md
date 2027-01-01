@@ -8,7 +8,7 @@
 
 | | |
 | --- | --- |
-| Click, box | selects; a box takes units before buildings |
+| Click, box | selects; a box takes troops, or else workers, or else buildings |
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
@@ -17,34 +17,41 @@
 | The ally in his colour, top right | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
-| Queue, passengers | click takes it out |
+| The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |
 | A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
-| Right click on the card | what a unit does by itself on and off: Heal, Lock On |
+| Right click in the grid | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
 Cmd does what Ctrl does.
 
 ## Keys
 
-| | |
-| --- | --- |
-| A S H P M | attack, stop, hold, patrol, move |
-| Letters on the card | whatever stands there; `k` in the data. S is a den's larvae |
-| B, V | the houses to build, two pages, whoever is selected; afterwards he is selected again |
-| Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
-| An ability's key, with Quick cast on | shows it while held, casts at the pointer when let go |
-| Escape | puts away what is aimed, closes a page, cancels the last in the queue |
-| Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
-| Tab, Shift+Tab | next kind in the selection |
-| F1 | the houses that make units, twice goes there |
-| F2 | the army, twice goes there |
-| W | all Bowers, unless the card has a W |
-| Space, Backspace | last event and the ones before, next hall |
-| F5 to F8, with Ctrl | goes to a kept place, keeps it |
-| Alt+Q W E R | the commander's powers |
-| F10, Pause, F11 | menu (settings, list of keys), pause, full screen |
-| Ctrl+Shift+F1 to F8 | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 to F8 trains, nights, bell |
+All of them can be changed: Settings, Keys. Press a line, then the new key; whoever had it gets the old one. Escape, the digits, Shift and the arrows stay as they are.
+
+| Arrow keys | WASD and arrows | |
+| --- | --- | --- |
+| A S H P M | F X Z P M | attack, stop, hold, patrol, move |
+| Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
+| G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
+| B, V | B, N | the houses to build, two pages, whoever is selected; afterwards he is selected again |
+| W | Y | all Bowers, unless the card has that key |
+| Alt+Q W E R | Alt+Q F E R | the commander's powers |
+| G | G | workers: back to work. So does a right click on ore, a pump or the hall |
+| F1, F2, F3, F4 | the same | the houses that make units, the army (twice goes there), the next idle house, the workers who stand about |
+| Tab, Shift+Tab | | next kind in the selection |
+| Space, Backspace | | last event and the ones before, next hall |
+| Alt+G | | a ping at the pointer; held, the wheel |
+| F5 to F8, with Ctrl | | goes to a kept view, keeps it |
+| F10, F11, Pause | | menu, full screen, pause |
+| Ctrl+digit, Shift+digit, Alt+digit, digit | | make a group, add to it, take them for it from other groups, select it; twice goes there |
+| Shift | | queues; what is aimed stays until Shift is let go (several buildings, several units in a field). Five units at once |
+| An ability's key, with Quick cast on | | shows it while held, casts at the pointer when let go |
+| Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
+| Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
+
+**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R T, A S D F G, Z X C V and Escape; with WASD what is left of each row, Q E R T Y, F G H J K, Z X C V. Move, Stop, Hold, Patrol and Attack go by their cells too, Build Advanced is N, Bowers U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
+
+`view/keys.gd` holds all of it: a new action is a line in `ACTIONS` and one in `_act` of `orders3d.gd`; whoever shows a key asks `Keys.says(Keys.of(id))`. `tests/keys_check.gd` opens every card in all four sets and fails on a clash.
 
 ## How it is made
 

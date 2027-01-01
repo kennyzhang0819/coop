@@ -352,8 +352,6 @@ func _channel(u: Unit) -> bool:
 	if ab.has("grow"):
 		_become(u, ab.grow)
 		u.buffs.erase("egg")
-		if ab.grow == "gazer":
-			_renew_grounds()
 	elif ab.has("to"):
 		_become(u, ab.to)
 		if ab.has("aim"):
@@ -565,7 +563,7 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			emit("ring", at, {"r": ab.r, "color": "9ad8ff"})
 			var i := 0
 			for o in near(at, ab.r, u.team):
-				if o.owner == u.owner and not o.structure and o != u and not o.d.has("rail"):
+				if o.owner == u.owner and not o.structure and o != u and not o.d.has("rail") and not _soft(o):
 					var q := u.pos + Vector2.from_angle(i * 2.4) * 0.7 * sqrt(i + 1.0)
 					put_at(o, q if o.air else near_free(q))
 					i += 1

@@ -256,19 +256,94 @@ func t_miners() -> void:
 	ok(w.players[0].ore >= 50.0, "they bring ore: %s" % w.players[0].ore)
 	run(12)
 	ok(w.players[0].gas >= 10.0, "and oil: %s" % w.players[0].gas)
-	var m: Unit = all("mechanic")[0]
-	eq(tell(m, {"t": "move", "p": MID}), "", "nobody orders one")
-	eq(m.orders[0].t, "mine", "it goes on")
-	w.hurt(m, 500.0, foe("brute", -9))
-	ok(m.hp > 0.0 and not w.may_hit(all("brute")[0], m), "nobody hurts one")
 	w.kill(all("oil_pump")[0], null)
 	run(1.5)
-	eq(all("mechanic").size(), 3, "without its pump one is gone")
 	eq(all("oil_pump").size(), 1, "the next pump rises")
 	eq(all("oil_pump")[0].pos, v.pos, "on the same vent")
+	eq(all("mechanic").size(), 4, "its miner waits")
+	run(24)
+	eq(all("mechanic").size(), 4, "and takes the new one")
+	ok(all("mechanic").all(works), "all work again")
 	w.kill(h, null)
 	run(1.5)
-	eq(all("mechanic").size(), 0, "a hall that falls takes its miners along")
+	ok(all("mechanic").size() == 4 and not all("mechanic").any(works), "without a hall they stand about")
+	settle("citadel")
+	run(1.5)
+	eq(all("mechanic").size(), 4, "the next hall takes them")
+	ok(all("mechanic").filter(works).size() >= 3, "and they work")
+
+
+func works(u: Unit) -> bool:
+	return not u.orders.is_empty() and u.orders[0].t == "mine"
+
+
+## Three patches and a pump, each with its miner.
+func mines() -> Array[Unit]:
+	w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
+	for i in 3:
+		w.spawn("ore", 3, MID + Vector2(7.5, i * 1.5))
+	settle("citadel")
+	run(25)
+	return all("mechanic")
+
+
+func t_miners_are_sent() -> void:
+	var us := mines()
+	eq(us.size(), 4, "four")
+	var m := us[0]
+	eq(tell(m, {"t": "move", "p": MID + Vector2(-12, 0)}), "", "one is sent away")
+	run(8)
+	ok(m.pos.distance_to(MID + Vector2(-12, 0)) < 1.0 and m.orders.is_empty() and m.away, "goes there and stays")
+	run(15)
+	ok(m.pos.distance_to(MID + Vector2(-12, 0)) < 1.0 and all("mechanic").size() == 4, "nobody calls him back or takes his place")
+	for o: Dictionary in [{"t": "hold"}, {"t": "patrol", "p": MID + Vector2(-12, 5)}, {"t": "stop"}]:
+		eq(tell(m, o), "", "takes " + o.t)
+		run(0.5)
+		eq(m.orders.is_empty(), o.t == "stop", "and does it")
+	eq(tell(m, {"t": "gather"}), "", "back to work")
+	run(10)
+	ok(works(m) and not m.away and w._place_of(m)[1] == m.orders[0].u, "to his own patch")
+	# another patch: they change places
+	var other := us[1]
+	var his: int = w._place_of(m)[1]
+	var its: int = w._place_of(other)[1]
+	eq(tell(m, {"t": "gather", "u": its}), "", "to another patch")
+	ok(w._place_of(m)[1] == its and w._place_of(other)[1] == his and other.orders[0].u == his, "who had it takes his")
+	eq(w.command(0, {"c": "order", "units": us.map(func(u: Unit) -> int: return u.id), "o": {"t": "gather", "u": all("oil_pump")[0].id}}), "", "all to the pump")
+	eq(us.map(func(u: Unit) -> int: return w._place_of(u)[1]).reduce(func(a: Array, t: int) -> Array: return a if t in a else a + [t], []).size(), 4, "still one a place")
+	ok(tell(m, {"t": "gather", "u": w.spawn("ore", 3, MID + Vector2(-22, -14)).id}) != "", "not to a patch without a base")
+	ok(tell(mine("archer", -3, 0), {"t": "gather"}) != "", "nor an Archer")
+	# queued: he brings home what he digs, walks, and comes back
+	w.command(0, {"c": "order", "units": [m.id], "o": {"t": "move", "p": MID + Vector2(-8, 0)}, "q": true})
+	w.command(0, {"c": "order", "units": [m.id], "o": {"t": "gather"}, "q": true})
+	run(20)
+	ok(works(m) and m.orders.size() == 1, "there and back")
+
+
+func t_miners_die_and_come_back() -> void:
+	var us := mines()
+	var m := us[0]
+	var b := foe("brute", -9)
+	ok(w.may_hit(b, m), "a foe may hit one")
+	w.hurt(m, 500.0, b)
+	w.gone(b)
+	run(8)
+	eq(all("mechanic").size(), 3, "dead")
+	run(7)
+	eq(all("mechanic").size(), 4, "after 12 seconds another comes, for nothing")
+	ok(all("mechanic").all(works), "and works")
+
+
+func t_miners_come_after_fighters() -> void:
+	var m := still(mine("mechanic", 2, 0))
+	m.away = true
+	var a := still(mine("archer", 4, 0))
+	var b := foe("slinger", -1, 0, false)
+	run(0.6)
+	eq(b.tgt, a.id, "the Archer first, though he is farther off")
+	w.gone(a)
+	run(1)
+	eq(b.tgt, m.id, "then the worker")
 
 
 func t_build() -> void:

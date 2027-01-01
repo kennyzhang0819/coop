@@ -10,6 +10,7 @@ const Scenery := preload("res://view/scenery.gd")
 const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Light := preload("res://view/light3d.gd")
+const Settings := preload("res://view/settings.gd")
 const FogLayer := preload("res://view/fog_layer3d.gd")
 const Fog := preload("res://view/fog3d.gd")
 const Loading := preload("res://view/loading3d.gd")
@@ -60,6 +61,9 @@ func _ready() -> void:
 			name_of = a.substr(4)
 		elif setup.has(a.get_slice("=", 0)) and "=" in a:
 			setup[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	Settings.load_all()
+	Light.Quality.level = Settings.quality
+	Light.Quality.scale = Settings.scale
 	Light.Quality.from_args()
 	add_child(cam)
 	cost.position = Vector2(12, 8)
@@ -82,7 +86,7 @@ func _ready() -> void:
 static func _with_alt() -> bool:
 	if Input.get_mouse_button_mask() != 0:
 		return true
-	return [KEY_Q, KEY_W, KEY_E, KEY_R].any(func(k: Key) -> bool: return Input.is_physical_key_pressed(k))
+	return preload("res://view/keys.gd").alt_down()
 
 
 ## After every tick.
