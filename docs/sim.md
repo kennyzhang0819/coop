@@ -71,6 +71,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | `power` | `k`, `owner` | |
 | `ping` | `k`, `owner` | one player shows the other a place |
 | `error` | `text`, `owner` | an order failed when it was its turn |
+| `act` | `u`, `i`, `to`, `wait` | one with a name begins what he does (number `i` of his `acts` in data/missions/bosses.json); it falls after `wait` s, and he stands until then |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |
 | `goals` | | a mission's objectives or clocks changed: ask `world.mission.goals(world)` again |
 | `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair`, `toll`, `note` (a word for a newcomer) |
