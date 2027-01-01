@@ -26,6 +26,12 @@ func update(u: RefCounted) -> void:
 		want = "none" if a.t == "build" else ("aim_red" if a.t == "amove" or foe else "aim_green")
 		if a.t == "amove" and u != null:
 			want = "aim_hit" if play.orders.can_attack(u) else "aim_dim"
+		if a.t == "cast" and u != null:
+			var us: Array = play.orders.casters()
+			if not us.any(func(c: RefCounted) -> bool: return play.world.good_target(c, a.a, u)):
+				want = "aim_dim"
+			elif play.world.Defs.ABILITIES[a.a].get("aim", "") == "enemy":
+				want = "aim_hit"
 		if a.t == "cast" and u == null and play.world.Defs.ABILITIES[a.a].get("aim", "") != "point":
 			want = "aim_dim"
 	elif u != null:

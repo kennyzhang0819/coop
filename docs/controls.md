@@ -11,7 +11,7 @@
 | Click, box | selects; a box takes units before buildings |
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
-| A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend |
+| A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
 | Right click | what makes sense: move, attack a foe, follow a friend, gather, return cargo, repair, help build, board, load, set the rally point |
 | Alt+click | a ping |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
@@ -48,7 +48,8 @@ Cmd does what Ctrl does.
 | | |
 | --- | --- |
 | `play3d.gd` | holds the rest together; alarms, pings, last events |
-| `select3d.gd` | who is selected, groups, who is under a point of the screen. `play.select.has`, `.hover` for whoever wants to draw something by it |
+| `pick3d.gd` | who is under a point of the screen: whose model is hit first, else whose middle is nearest, a little beside it at most; a building also by its footprint |
+| `select3d.gd` | who is selected, groups. `play.select.has`, `.hover` for whoever wants to draw something by it |
 | `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
 | `card3d.gd` | what the fifteen squares hold. A new building goes on a worker's second page unless it is in `BASIC` |
 | `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
@@ -70,9 +71,11 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 - One key turns a mode on and off (E for Siege Mode and back).
 - A sieged and an unsieged Howitzer are two kinds for Tab.
 - Escape opens the menu when nothing is selected.
+- A double click also counts when the unit walked on and another of its kind is under the pointer.
+- What an ability cannot go to is said: `world.target_error(u, a, t)`.
 
 ## Checks
 
-`tests/targeting_check.gd` (`-- map=moor part=friends size=1280x720`): attacks and picking on moor, foundry and mesa.
+`tests/targeting_check.gd` (`-- map=moor size=1280x720`): attacks and picking on moor, foundry and mesa; `part=friends|pick|smart`.
 
 `godot --headless --path . -s tests/controls_check.gd` plays with real mouse and key events at 1280x720 and 2560x1440 (`-- part=army size=1280x720` for a share). Pictures: `tools/hud_shot.gd`; its header lists the scenes.

@@ -76,6 +76,10 @@ var _ah := 0
 var walls := 0 # counts changes of what is blocked
 var sight := Image.new() # what our team sees now
 var _fresh := Image.new() # what it will see next
+var _stamp_low := PackedInt32Array() # as _stamp, of who stands below high ground
+var _high_sum := PackedInt32Array() # how many cells above and left of one are high ground
+var _high_run := PackedInt32Array() # how many more cells of its kind, high or not, follow one in its row
+var _below := {} # cell and radius -> what one sees from there
 var _window := 1
 var _stamp := PackedInt32Array()
 var explored := Image.new()
@@ -118,11 +122,58 @@ func load_map(m: Dictionary) -> void:
 	_aw = size.x / COARSE + 1
 	_ah = size.y / COARSE + 1
 	_stamp.resize(size.x * size.y)
+	_stamp_low.resize(size.x * size.y)
 	_fresh = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
+	_heights()
 	sight = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	explored = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	sees.resize(size.x * size.y)
 	knows.resize(size.x * size.y)
+
+
+## Where the high ground is, for what is seen from below it.
+func _heights() -> void:
+	var w := size.x + 1
+	_below.clear()
+	_high_sum.resize(w * (size.y + 1))
+	_high_run.resize(size.x * size.y)
+	for y in size.y:
+		for x in range(size.x - 1, -1, -1):
+			var i := x + y * size.x
+			_high_run[i] = _high_run[i + 1] + 1 if x < size.x - 1 and (land[i] == HIGH) == (land[i + 1] == HIGH) else 1
+		for x in size.x:
+			_high_sum[x + 1 + (y + 1) * w] = _high_sum[x + (y + 1) * w] + _high_sum[x + 1 + y * w] - _high_sum[x + y * w] + (1 if land[x + y * size.x] == HIGH else 0)
+
+
+## What one on low ground sees of a round spot, without the high ground in it; empty if there is none.
+func _from_below(c: Vector2i, radius: float) -> Array[Rect2i]:
+	var key := (c.x + c.y * size.x) * 64 + int(radius)
+	if _below.has(key):
+		return _below[key]
+	var out: Array[Rect2i] = []
+	var n := int(radius)
+	var x0 := maxi(c.x - n, 0)
+	var x1 := mini(c.x + n + 1, size.x)
+	var y0 := maxi(c.y - n, 0)
+	var y1 := mini(c.y + n + 1, size.y)
+	var w := size.x + 1
+	if _high_sum[x1 + y1 * w] - _high_sum[x0 + y1 * w] - _high_sum[x1 + y0 * w] + _high_sum[x0 + y0 * w] > 0:
+		for y in range(y0, y1):
+			var half := int(sqrt(radius * radius - (y - c.y) * (y - c.y)))
+			var x := maxi(c.x - half, 0)
+			var end := mini(c.x + half + 1, size.x)
+			while x < end:
+				var i := x + y * size.x
+				var run := mini(_high_run[i], end - x)
+				if land[i] != HIGH:
+					var last := out.size() - 1
+					if last >= 0 and out[last].position.x == x and out[last].size.x == run and out[last].end.y == y:
+						out[last].size.y += 1
+					else:
+						out.append(Rect2i(x, y, run, 1))
+				x += run
+	_below[key] = out
+	return out
 
 
 func emit(what: String, at: Vector2, more := {}) -> void:
@@ -317,6 +368,9 @@ func _facts(u: Unit) -> void:
 	u.hurts = u.aims if u.armed else 7
 	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
 	u.mends = u.d.has("heal")
+	u.planted = u.d.has("rooted")
+	u.strafes = u.d.has("move_fire")
+	u.sight = u.d.sight
 	u.pen = 0.0
 	if u.structure:
 		u.pen = 0.0 if u.armed else CLASS * 3.0
@@ -424,7 +478,7 @@ func _enlist(u: Unit) -> void:
 			layer = 3
 		elif not u.lifted and not u.ghost and u.thin <= tick and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
-		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and not u.buffs.has("stasis"):
+		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
 	_rad[s] = u.r
 	_mask[s] = m
@@ -451,10 +505,12 @@ func _judge(u: Unit) -> void:
 				_hurts[s] = 7
 		elif not u.cargo.is_empty() and u.d.has("bunker"):
 			_pen[s] = 0.0
-	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
-		_pen[s] = 0.0
-		_hurts[s] = 7 if u.orders[0].t == "repair" else u.aims
-	if u.buffs.has("egg"):
+	elif u.worker and not u.orders.is_empty():
+		var does: String = u.orders[0].t
+		if does != "gather" and does in ["attack", "amove", "hold", "patrol", "repair"]:
+			_pen[s] = 0.0
+			_hurts[s] = 7 if does == "repair" else u.aims
+	if not u.buffs.is_empty() and u.buffs.has("egg"):
 		_pen[s] = CLASS * 2.0
 		_hurts[s] = 7
 
@@ -577,11 +633,26 @@ func _peek(u: Unit) -> void:
 	if not inside_map(c):
 		return
 	var i := c.x + c.y * size.x
-	var radius: float = u.d.sight if u.built >= 1.0 else 5.0
+	var radius := u.sight if u.built >= 1.0 else 5.0
 	var mark := _window * 64 + int(radius)
-	var known := u.spot == i
-	if _stamp[i] >= mark and known:
+	var at := -2 - i if u.air else i
+	var known := u.spot == at
+	if known and _stamp[i] >= mark:
 		return
+	var here := land[i]
+	if not u.air and here != HIGH and here != RAMP: # flyers, and who stands up there or on the way, see up
+		var part := _from_below(c, radius)
+		if not part.is_empty():
+			if _stamp_low[i] < mark and _stamp[i] < mark:
+				_stamp_low[i] = mark
+				for r in part:
+					_fresh.fill_rect(r, Color.WHITE)
+			if not known:
+				if u.built >= 1.0:
+					u.spot = at
+				for r in part:
+					explored.fill_rect(r, Color.WHITE)
+			return
 	var disc := _disc(radius)
 	if _stamp[i] < mark:
 		_stamp[i] = mark
@@ -589,7 +660,7 @@ func _peek(u: Unit) -> void:
 			_fresh.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 	if not known:
 		if u.built >= 1.0:
-			u.spot = i
+			u.spot = at
 		for r in disc:
 			explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 

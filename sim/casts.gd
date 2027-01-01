@@ -109,6 +109,46 @@ func good_target(u: Unit, a: String, t: Unit) -> bool:
 	return true
 
 
+## Why an ability cannot go to somebody, in words for the player, or "".
+func target_error(u: Unit, a: String, t: Unit) -> String:
+	if good_target(u, a, t):
+		return ""
+	var ab := spot(a)
+	if t == null or t.hp <= 0.0:
+		return "It is gone"
+	if t == u:
+		return "Not on itself"
+	if t.d.has("resource") or t.team > 1 or not ab.has("aim"):
+		return "Not a target for that"
+	if t.buff("stasis"):
+		return "Nothing can reach it now"
+	if t.team != u.team and not can_see(u.team, t):
+		return "Cannot be seen"
+	match ab.aim:
+		"enemy":
+			if t.team == u.team and not ab.has("friend"): return "Only on an enemy"
+		"ally":
+			if t.team != u.team: return "Only on a friend"
+		"hall":
+			return "Only on a den"
+		"own_building":
+			return "Only on your own building"
+		"unit":
+			if t.structure: return "Not on structures"
+			if t.team == u.team: return "Not on your ally's units"
+	match ab.get("only", ""):
+		"bio": return "Only on the living" if not t.attr("bio") else "Not on structures"
+		"structure": return "Only on structures"
+		"mech_psi": return "Only on machines and psionics"
+		"air": return "Only on flyers"
+		"energy": return "It has no energy"
+		"liftable": return "It is in the air" if t.air or t.lifted else "Too heavy"
+		"unit": return "Not on structures" if t.attr("structure") else "Not on that one"
+	if a == "load":
+		return "Not your unit" if t.owner != u.owner else ("No room" if not t.air and not t.structure and not room_for(u, t) else "Cannot be carried")
+	return "Not a target for that"
+
+
 func cargo_size(t: Unit) -> int:
 	return int(t.d.get("size", clampi(ceili(float(t.d.supply)), 1, 8)))
 
