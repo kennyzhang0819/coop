@@ -115,44 +115,6 @@ def cellar():
     m.build()
 
 
-def oil_pump():
-    m = Model("oil_pump", "humans")
-    m.bone("house", (0, 0, 0))
-    m.bone("piston", (0, -0.1, 1.5), "house")
-    m.bone("lever", (0, 0.45, 1.75), "house")
-    m.bone("steam", (0, 0.62, 2.45), "house")
-    z = base(m, 3)
-    # Two tanks of glass in cages, full of what it draws.
-    for q in (1, -1):
-        m.add(lathe([(z, 0.46), (z + 0.1, 0.5), (z + 0.16, 0.44), (1.3, 0.44), (1.36, 0.5), (1.46, 0.46), (1.6, 0.3), (1.64, 0)], 12, "mech", axis="z", smooth=30).bevel(0.02, 45).move(0.86 * q, -0.18, 0), bone="house")
-        m.add(lathe([(z + 0.18, 0.462), (1.28, 0.462)], 12, "teal", axis="z", smooth=40).move(0.86 * q, -0.18, 0).set(lift=0.1), bone="house")
-        m.add(lathe([(z + 0.24, 0.47), (0.86, 0.47)], 12, axis="z").move(0.86 * q, -0.18, 0).glow("#6fe6dc", "#12808e", (0.86 * q, -0.62, 0.9), 0.75), bone="house")
-        for a in range(0, 360, 60):
-            c, s = math.cos(math.radians(a + 30)), math.sin(math.radians(a + 30))
-            m.add(block((0.86 * q + 0.48 * c, -0.18 + 0.48 * s, (z + 1.36) / 2), (0.08, 0.08, 1.36 - z), "mech_pale", 0.012), bone="house")
-        m.add(lathe([(1.47, 0.44), (1.6, 0.32), (1.66, 0.3), (1.7, 0.16), (1.7, 0)], 12, axis="z", smooth=30).bevel(0.015, 45).move(0.86 * q, -0.18, 0).team(), bone="house")
-        m.add(tube([(0.86 * q, 0.2, 0.5), (0.86 * q, 0.75, 0.5), (0.3 * q, 0.8, 0.8)], [0.12, 0.13, 0.12], 8, "mech_dark", smooth=35), bone="house")
-    # The pump between them: a gold head that goes down and up, a chimney behind.
-    m.add(hull([(0.3, -0.62, z), (0.3, 0.3, z), (0.26, -0.5, 0.95), (0.26, 0.25, 0.95)] + [(-0.3, -0.62, z), (-0.3, 0.3, z), (-0.26, -0.5, 0.95), (-0.26, 0.25, 0.95)], "mech", 0.04), oblong(0, -0.76, 1.9, 0.42, z, 0.44, "mech_dark"), bone="house")
-    m.add(block((0, -0.76, 0.42), (1.66, 0.26, 0.09), bevel=0).glow("#5fd8d2", "#12808e", (0, -0.8, 0.45), 0.9), bone="house")
-    m.add(rod((0, -0.12, 0.7), (0, -0.12, 1.75), 0.13, None, "mech_pale", 8), oblong(0, -0.12, 0.62, 0.6, 1.5, 1.86, "gold", 0.045), oblong(0, -0.12, 0.42, 0.4, 1.86, 2.0, "mech_dark", 0.03), bone="piston")
-    for q in (1, -1):
-        m.add(oblong(0.34 * q, 0.45, 0.14, 0.3, z, 1.86, "mech", 0.03, (0.8, 0.7)), bone="house")
-    m.add(rod((-0.36, 0.45, 1.75), (0.36, 0.45, 1.75), 0.07, None, "gold", 8), hull([(0.09, 0.7, 1.68), (0.09, 0.7, 1.84), (0.08, -0.22, 1.98), (0.08, -0.22, 2.12), (-0.09, 0.7, 1.68), (-0.09, 0.7, 1.84), (-0.08, -0.22, 1.98), (-0.08, -0.22, 2.12), (0, 0.45, 1.98)], "mech_dark", 0.02).set(lift=0.15), bone="lever")
-    m.add(lathe([(z, 0.36), (0.5, 0.3), (2.05, 0.24), (2.05, 0.36), (2.35, 0.36), (2.35, 0.24), (2.2, 0)], 10, "mech_pale", axis="z", smooth=30).bevel(0.025, 45).move(0, 1.0, 0), ring((0, 1.0, 1.5), 0.3, 0.12, 10, axis="z", hole=0.2), bone="house")
-    m.add(rock((0, 1.0, 2.52), (0.2, 0.2, 0.18), 3, "white", 0, 12), bone="steam")
-    for q in (1, -1):
-        m.add(oblong(1.05 * q, 0.95, 0.55, 0.5, z, 0.72, "mech_dark"), oblong(1.05 * q, 0.95, 0.4, 0.36, 0.72, 0.8, "gold", 0.02), bone="house")
-
-    def idle(t):
-        k = curve(t, (0, 0), (0.4, 1), (0.55, 1), (1, 0))
-        puff = (t + 0.45) % 1.0
-        return {"piston": dict(p=(0, 0, -0.42 * k)), "lever": (17 * k, 0, 0), "steam": dict(p=(0.1 * puff, 0, 0.75 * puff), s=max(0.01, math.sin(math.pi * puff) * (0.5 + 1.1 * puff)))}
-    m.clip("idle", 2.0, idle, True)
-    ruin(m, "house", (), 1.9, 5, 1.6)
-    m.build()
-
-
 def counting_house():
     m = Model("counting_house", "humans")
     m.bone("house", (0, 0, 0))
@@ -228,81 +190,6 @@ def safehouse():
           block((0, y - 0.23, 0.44), (0.6, 0.06, 0.07), "gold", 0.01), block((0.17, y - 0.25, 0.62), (0.06, 0.08, 0.2), "mech_pale", 0.012), bone="house")
     m.clip("idle", 3.0, lambda t: {"lock": (0, 0, 2.5 * wave(t))}, True)
     ruin(m, "house", ("lock",), 1.35, 4, 1.4)
-    m.build()
-
-
-def gun_locker():
-    m = Model("gun_locker", "humans")
-    m.bone("house", (0, 0, 0))
-    m.bone("arms", (0, 0, 1.0), "house")
-    z = base(m, 3)
-    # A cabinet with its doors thrown open: a back wall, two wings, velvet steps in the team's colour.
-    m.add(oblong(0, 1.05, 2.5, 0.5, z, 2.2, "mech_dark", 0.05), oblong(0, 1.05, 2.68, 0.66, 2.2, 2.34, "gold", 0.035), oblong(0, 1.05, 2.5, 0.5, 2.34, 2.46, "mech_pale", 0.04), bone="house")
-    m.add(oblong(0, 0.76, 1.9, 0.1, 0.5, 2.1, "white", 0.02).team().set(lift=-0.12), bone="house")
-    for i, (y, h) in enumerate(((0.45, 0.98), (-0.05, 0.7), (-0.55, 0.42))):
-        m.add(oblong(0, y, 1.94, 0.54, z, h, "white", 0.03).team().set(lift=-0.05 * i), oblong(0, y - 0.255, 1.98, 0.05, h - 0.08, h + 0.02, "gold", 0.012), bone="house")
-    for q in (1, -1):
-        for y, h in ((1.0, 2.5), (0.2, 1.75), (-0.66, 1.1)):
-            m.add(hull([(sx * w, sy * w, k) for k, w in ((z, 0.24), (h, 0.2)) for sx in (1, -1) for sy in (1, -1)], "mech", 0.035).move(1.16 * q, y, 0), bone="house")
-            for k in (z + 0.16, h * 0.62, h - 0.06):
-                m.add(oblong(1.16 * q, y, 0.52, 0.52, k, k + 0.1, "gold", 0.02), bone="house")
-            m.add(lathe([(0, 0.2), (0.05, 0.22), (0.14, 0.12), (0.16, 0)], 8, "mech_pale", axis="z").move(1.16 * q, y, h), bone="house")
-        m.add(oblong(1.18 * q, 0.6, 0.22, 0.7, z, 1.6, "mech_dark", 0.03), oblong(1.18 * q, -0.24, 0.22, 0.7, z, 0.98, "mech_dark", 0.03), bone="house")
-    # What is kept there: an axe, a breastplate, a cannon, a row of shells.
-    ax = [rod((0, 0, 0), (0, 0, 1.75), 0.06, None, "wood", 7), hull([(0.05, 0.05, 1.32), (0.05, 0.05, 1.56), (0.42, 0.02, 1.12), (0.46, 0.02, 1.44), (0.36, 0.02, 1.7), (0.52, 0.0, 1.4)], "mech_pale", 0.015, both=True), hull([(-0.05, 0.05, 1.34), (-0.05, 0.05, 1.56), (-0.34, 0.02, 1.24), (-0.34, 0.02, 1.62), (-0.42, 0, 1.44)], "mech_pale", 0.015, both=True),
-          lathe([(1.72, 0.09), (1.8, 0.06), (2.02, 0)], 6, "mech_pale", axis="z"), ring((0, 0, 1.44), 0.11, 0.3, 7, axis="z", hole=0.05)]
-    m.add([p.rot("x", -16).move(-0.62, 0.2, 0.7) for p in ax], bone="arms")
-    plate = [hull([(0.14, -0.24, 0), (0.24, -0.1, 0), (0.24, 0.14, 0), (0.24, -0.3, 0.34), (0.36, -0.16, 0.5), (0.38, 0.12, 0.6), (0.2, -0.28, 0.56), (0.16, -0.2, 0.72), (0.12, 0.14, 0.76)] + [(-0.14, -0.24, 0), (-0.24, -0.1, 0), (-0.24, 0.14, 0), (-0.24, -0.3, 0.34), (-0.36, -0.16, 0.5), (-0.38, 0.12, 0.6), (-0.2, -0.28, 0.56), (-0.16, -0.2, 0.72), (-0.12, 0.14, 0.76)], "mech_pale", 0.035).set(lift=0.08),
-             oblong(0, -0.02, 0.56, 0.5, -0.06, 0.05, "gold", 0.02), block((0, -0.31, 0.4), (0.09, 0.05, 0.4), "gold", 0.012), lathe([(0, 0.14), (0.05, 0.15), (0.07, 0.1)], 8, "gold", axis="z").move(0, 0.02, 0.74)]
-    m.add([p.scale(1.15).move(0.3, 0.42, 1.05) for p in plate], bone="arms")
-    gun = [lathe([(-0.55, 0), (-0.5, 0.12), (-0.42, 0.17), (0.3, 0.13), (0.3, 0.17), (0.5, 0.18), (0.52, 0.12), (0.4, 0)], 9, "mech"), ring((-0.2, 0, 0), 0.185, 0.08, 9, hole=0.1), ring((0.22, 0, 0), 0.165, 0.07, 9, hole=0.1)]
-    m.add([p.rot("z", -12).move(0.3, -0.12, 0.88) for p in gun], bone="house")
-    for i in range(6):
-        m.add(lathe([(0, 0.075), (0.2, 0.075), (0.36, 0)], 7, "gold", axis="z").move(-0.75 + 0.3 * i, -0.6, 0.42), bone="house")
-    m.add(lathe([(0, 0.12), (0.1, 0.16), (0.2, 0.1), (0.24, 0)], 8, axis="z").move(0, 1.05, 2.5).glow(HOT, AMBER, (0, 1.0, 2.7), 0.25), bone="house")
-    m.clip("idle", 3.0, lambda t: {"arms": (0.8 * wave(t), 0, 0.8 * wave(t, 1, 0.3))}, True)
-    ruin(m, "house", (), 2.1)
-    m.build()
-
-
-def guard_tower():
-    m = Model("guard_tower", "humans")
-    m.bone("house", (0, 0, 0))
-    m.bone("head", (0, 0, 1.95), "house")
-    m.bone("gun", (0, 0, 2.3), "head")
-    m.bone("bow", (0.32, 0, 2.3), "gun")
-    m.bone("bolt", (0.4, 0, 2.34), "gun")
-    m.bone("tip", (0.95, 0, 2.3), "gun")
-    m.bone("flag", (-0.42, 0, 2.95), "head")
-    # A foot of rough stone, a waist with lit windows, a crown wider than the foot.
-    for i in range(8):
-        a = math.radians(45 * i + 22.5)
-        m.add(rock((0.72 * math.cos(a), 0.72 * math.sin(a), 0.16), (0.3, 0.3, 0.22), i + 2, "stone", 0.03, 12).set(lift=-0.12), bone="house")
-    m.add(lathe([(0, 0.8), (0.3, 0.68), (0.62, 0.52), (1.4, 0.44)], 8, "stone", axis="z", turn=0.5, smooth=20).bevel(0.03), bone="house")
-    m.add(lathe([(0.6, 0.53), (0.62, 0.58), (0.78, 0.58), (0.8, 0.5)], 8, "wood", axis="z", turn=0.5, smooth=20), lathe([(1.36, 0.45), (1.6, 0.68), (1.66, 0.68)], 8, "wood", axis="z", turn=0.5, smooth=20).set(lift=-0.05),
-          lathe([(1.64, 0.7), (1.7, 0.74), (1.76, 0.74)], 8, "gold", axis="z", turn=0.5), lathe([(1.74, 0.72), (1.92, 0.76), (1.92, 0.6), (1.9, 0)], 8, "stone", axis="z", turn=0.5, smooth=20).bevel(0.02), bone="house")
-    for i in range(8):
-        m.add(block((0.69, 0, 2.0), (0.14, 0.27, 0.2), "stone", 0.025, (0.8, 0.8)).rot("z", 45 * i).set(lift=0.1), bone="house")
-    for a in (-90, 0, 90, 180):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.add(window((0.46 * c, 0.46 * s, 0.92), 0.16, 0.42, turn=a + 90), bone="house")
-    m.add(slab([(-0.17, 0), (-0.17, 0.34), (0, 0.48), (0.17, 0.34), (0.17, 0)], 0.3, "wood", 0.015).move(0, -0.68, 0.04), slab([(-0.12, 0), (-0.12, 0.3), (0, 0.41), (0.12, 0.3), (0.12, 0)], 0.34, "ink", 0).move(0, -0.685, 0.04), bone="house")
-    # A crossbow of a cannon on a turning foot.
-    m.add(lathe([(1.88, 0.34), (1.96, 0.34), (2.02, 0.2), (2.16, 0.14)], 8, "mech_dark", axis="z"), bone="head")
-    m.add(lathe([(-0.5, 0.08), (-0.46, 0.15), (-0.1, 0.16), (0.28, 0.13), (0.3, 0.1)], 8, "mech", turn=0.5).bevel(0.012, 45).move(0, 0, 2.3), ring((-0.26, 0, 2.3), 0.18, 0.07, 8, hole=0.12), ring((0.18, 0, 2.3), 0.165, 0.07, 8, hole=0.1), block((0.42, 0, 2.27), (0.7, 0.1, 0.1), "wood", 0.015), bone="gun")
-    m.add(hull([(-0.36, 0.13, 2.44), (0.02, 0.13, 2.44), (-0.36, 0.13, 2.68), (0.02, 0.13, 2.68), (-0.4, 0.09, 2.56)], bevel=0.02, both=True).team(), both(block((-0.17, 0.135, 2.56), (0.3, 0.03, 0.05), "parchment", 0)), bone="gun")
-    m.add(both(tube([(0.52, 0.04, 2.3), (0.56, 0.24, 2.3), (0.44, 0.46, 2.3), (0.22, 0.6, 2.3)], [0.05, 0.055, 0.045, 0.02], 6, "mech_pale").set(lift=0.12), rod((0.24, 0.58, 2.3), (0.05, 0.02, 2.33), 0.012, None, "parchment", 4)), bone="bow")
-    m.add(rod((0.05, 0, 2.36), (0.78, 0, 2.36), 0.028, None, "gold", 5), lathe([(0, 0.08), (0.24, 0)], 5, "mech_pale").move(0.76, 0, 2.36).set(lift=0.2), bone="bolt")
-    m.add(rod((-0.42, 0, 2.3), (-0.42, 0, 3.0), 0.026, None, "wood", 5), bone="head")
-    m.add(slab([(-0.42, 2.98), (-0.62, 3.0), (-0.92, 2.9), (-0.8, 2.82), (-0.9, 2.7), (-0.62, 2.68), (-0.42, 2.64)], 0.026, bevel=0).team(), bone="flag")
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.05, 1), (0.4, 0))
-        l = curve(t, (0, 1), (0.05, 0), (0.3, 0), (0.85, 1))
-        return {"gun": dict(r=(0, -5 * k, 0), p=(-0.09 * k, 0, 0)), "bow": dict(p=(0.05 * (1 - l), 0, 0)), "bolt": dict(p=(-0.28 * (1 - l), 0, 0), s=0.01 if 0.02 < t < 0.3 else 1), "flag": (0, 0, 12 * wave(t))}
-    m.clip("idle", 5.0, lambda t: {"head": (0, 0, 22 * wave(t)), "gun": (0, -8 - 6 * wave(t, 2), 0), "flag": (0, 0, 14 * wave(t, 3))}, True)
-    m.clip("attack", 0.6, attack, hit=0.0)
-    ruin(m, "house", ("head",), 1.7, 14, 1.3)
     m.build()
 
 
