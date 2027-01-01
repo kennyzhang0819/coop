@@ -101,6 +101,10 @@ func _nodes() -> void:
 	menu.start._choose("me", "marshal")
 	await _frames()
 	var spots: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("node_"))
+	for s: Dictionary in spots: # what each does opens beside it, inside the window
+		play.orders.mouse = s.r.get_center()
+		await process_frame
+		play._process(0.05)
 	ok(spots.size() == 12, "twelve nodes")
 	p.clear("marshal")
 	var first: Array = spots.filter(func(s: Dictionary) -> bool: return menu.start._nodes[s.id.trim_prefix("node_")].needs.is_empty())

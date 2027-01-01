@@ -1,15 +1,16 @@
-"""The Marshal (commander of the Humans): has won more wars than he has ironed shirts. A hat as wide as his shoulders, a breastplate
-that runs on clockwork, a cane that is a telescope and a map he does not need. What he is proud of: the moustache. What is mended: the
-third medal is a button."""
+"""The Marshal, Keeper of the Last Road (commander of the Humans): past sixty, his nose broken twice, has seen every kind of night and
+still makes the tea. A hat as wide as his shoulders, a breastplate that runs on clockwork under a long brick coat, a cane that is a
+telescope, the folded banner on his shoulder, a tin mug in the hand without a glove. What he is proud of: the moustache. What is mended:
+the third medal is a button."""
 from people_kit import *
 from humans_kit import EMBER, IRON, IRON_MID, IRON_PALE
 from model import Model
 from paint import cloth, lay, leather, light, steel
-from shapes import box, lathe, slab, strap
+from shapes import box, lathe, strap
 import marshal_moves
 import paint
 
-COAT = "#3c4a38"
+COAT = "#77493a"
 
 
 def gold(col="#86683f"):
@@ -45,8 +46,12 @@ def marshal(textures=True):
     b = m.bone
     b("hips", (0, 0, 0.10))
     b("chest", (0, 0, 0.45), "hips")
-    f = Face(m, wide=1.14, heavy=1.22, nose=1.10, hook=0.8, chin=1.22, lips=0.7, neck=0.145)
-    m.add(f.parts(flesh(f, "#aa8068", "#7a594c", "#cba68c", "#b06c58", age=1.0), iris="#77704a", lid_rest=20))
+    f = Face(m, wide=1.14, heavy=1.22, nose=1.10, hook=0.8, chin=1.22, lips=0.7, neck=0.150)
+    face = f.parts(flesh(f, "#ab826b", "#735b50", "#cfae95", "#b4705c", age=1.0), iris="#77704a", lid_rest=13, lash=0.35)
+    for q in face:
+        if q.name == "face":      # broken, and not set by a doctor
+            q.warp(lambda v: v + np.stack([0 * v[:, 0], 0.024 * np.exp(-((v[:, 2] - EYE + 0.040) / 0.034) ** 2) * step(0.17, 0.25, v[:, 0] - f.at[0]) - 0.010 * np.exp(-((v[:, 2] - EYE + 0.110) / 0.030) ** 2) * step(0.20, 0.26, v[:, 0] - f.at[0]), 0 * v[:, 0]], -1))
+    m.add(face)
     o = f.at
     H = lambda x, y, z: o + V(x, y, z)
 
@@ -99,9 +104,12 @@ def marshal(textures=True):
     def brim(t):
         v = (t.q[:, 1] - t.q[:, 1].min()) / np.ptp(t.q[:, 1])
         d = stuff(felt, 1.25, 0.75)(t)
-        d = lay(d, gold()(t), ((v > 0.90) | (np.abs(v - 0.06) < 0.045)).astype(np.float32))
+        d = lay(d, gold()(t), (v > 2).astype(np.float32))
         return lay(d, gold("#a8803c")(t), (np.abs(v - 0.80 - 0.016 * np.sin(t.P[:, 1] * 75)) < 0.014).astype(np.float32))
     m.add(sheet(flap(True), (26, 5), (180, 60), 0.022, brim).on("hat").set(name="hat", dens=1.3), sheet(lambda u, v: flap(False)(1 - u, v), (22, 4), (160, 50), 0.022, brim).on("hat").set(name="hat back"))
+    for front, v0 in ((True, 1.0), (False, 1.0), (True, 0.0)):
+        U = np.linspace(0.01, 0.99, 41)
+        m.add(limb([tuple(x) for x in flap(front)(U, np.full(41, v0))], [0.0165] * 41, (7, 40), (18, 240), gold(), bump=lambda u, v: 0.0022 * np.sin(v * 260 + u * 6.28)).on("hat").set(name="braid"))
     m.add(globe((0.262, 0.250, 0.200), (18, 10), (80, 50), stuff(felt)).move(*H(-0.045, 0, 0.190)).on("hat").set(name="crown"))
     # a cockade, and the plume behind it
     C = H(0.215, -0.215, 0.285)
@@ -149,12 +157,20 @@ def marshal(textures=True):
             g.add(box(0.014, r * 0.34, r * 0.30, 0.003, iron(col)).move(0, 0, r * 0.88).rot("x", 360 * i / teeth))
         m.add(g.aim(n, tuple(up), tuple(at)).on(name).set(name=name, dens=1.3))
 
-    # sash, medals
+    # a strap of signal horns, medals
     A = np.linspace(-0.95, 0.80, 14)
     zs = np.linspace(1.12, 0.33, 14)
-    path = [trunk(z, a, 0.022) for z, a in zip(zs, A)]
+    path = [trunk(z, a, 0.020) for z, a in zip(zs, A)]
     outs = [(math.cos(a), math.sin(a), 0.1) for a in A]
-    m.add(strap(path, outs, 0.165, 0.016, dyed_band(), lo=14).on(_waist).set(name="sash", dens=1.2))
+    m.add(strap(path, outs, 0.100, 0.016, lambda t: lay(stuff("#5a3a28", 1.25, 0.7)(t), stuff("#b39a70")(t), (np.abs(np.abs(t.q[:, 1] - (t.q[:, 1].max() + t.q[:, 1].min()) / 2) - 0.038) < 0.005).astype(np.float32)), lo=14).on(_waist).set(name="bandolier", dens=1.2))
+    for k, i in enumerate((4.0, 6.3, 8.6)):
+        a, z = np.interp(i, range(14), A), np.interp(i, range(14), zs)
+        at, d = trunk(z, a, 0.060), norm(V(math.cos(a), math.sin(a), 0)[None])[0]
+        b(f"horn{k}", tuple(at + (0, 0, 0.05)), "chest")
+        P = [at + (0, -0.030, 0.085), at + (0, -0.010, 0.030), at + (0, 0.020, -0.030), at + d * 0.022 + V(0, 0.050, -0.085)]
+        m.add(limb(P, [0.011, 0.017, 0.027, 0.046], (14, 9), (50, 60), lambda t: lay(gold("#8f6b3c")(t), gold("#5f4a30")(t), ((np.abs(t.q[:, 0] - 0.03) < 0.006) | (np.abs(t.q[:, 0] - 0.06) < 0.006)).astype(np.float32))).on(f"horn{k}").set(name="signal horn", dens=1.3),
+              limb([P[3] - (P[3] - P[2]) * 0.05, P[3] + (P[3] - P[2]) * 0.03], [0.036, 0.038], (14, 2), (40, 4), lambda t: paint.plain(t, tile("#2a1c18", t.n), 0.9, 0.0, 0.0, edgy=0.0)).on(f"horn{k}").set(name="signal horn mouth"),
+              lathe([(-0.014, 0.0), (-0.014, 0.030), (0.014, 0.030), (0.014, 0.0)], 10, 30, stuff("#5a3a28"), 0.004).aim(norm((P[2] - P[1])[None])[0], (0, 0, 1), tuple((P[1] + P[2]) / 2)).on(f"horn{k}").set(name="loop"))
     for k, (a, z) in enumerate(((0.27, 1.030), (0.47, 1.035), (0.68, 1.040))):
         at = trunk(z, a, 0.022)
         d = norm(V(math.cos(a), math.sin(a), 0)[None])[0]
@@ -165,10 +181,21 @@ def marshal(textures=True):
 
     # collar and neckcloth
     def collar(u, v):
-        a = (u - 0.5) * 2 * 2.72 + math.pi
-        r = 0.205 + 0.040 * v
-        return np.stack([-0.065 + r * np.cos(a) * 1.02, r * np.sin(a) * 1.05, 1.205 + 0.215 * v - 0.05 * np.cos(a) * v], -1)
-    m.add(sheet(collar, (22, 4), (140, 50), 0.022, lambda t: lay(stuff(COAT)(t), gold()(t), (((t.q[:, 1] - t.q[:, 1].min()) / np.ptp(t.q[:, 1]) > 0.86) | (t.q[:, 0] < t.q[:, 0].min() + 0.035) | (t.q[:, 0] > t.q[:, 0].max() - 0.035)).astype(np.float32))).on("chest").set(name="collar"))
+        a = (u - 0.5) * 2 * 2.62 + math.pi
+        rr = 0.195 + 0.055 * v
+        return np.stack([-0.065 + rr * np.cos(a) * 1.02, rr * np.sin(a) * 1.05, 1.205 + 0.185 * v - 0.04 * np.cos(a) * v], -1)
+    m.add(sheet(collar, (22, 4), (140, 50), 0.022, stuff(COAT)).on("chest").set(name="collar"))
+    items = []
+    rnd = np.random.default_rng(3)
+    for lap, (n_, r0, z0, l, w_) in enumerate(((15, 0.215, 1.375, 0.185, 0.150), (17, 0.270, 1.300, 0.215, 0.165))):
+        for i in range(n_):
+            a = math.pi + (i + 0.5 * lap - (n_ - 1) / 2) * 2 * 2.55 / n_
+            out_ = norm(V(math.cos(a), math.sin(a), 0.5)[None])[0]
+            P = V(-0.065 + r0 * math.cos(a), r0 * 1.08 * math.sin(a), z0 - 0.05 * math.cos(a) * (1 - lap * 0.4))
+            k = l * rnd.uniform(0.8, 1.25)
+            dn = V(math.cos(a) * 0.75, math.sin(a) * 0.85, -0.55 - 0.2 * lap) + V(0, 0, rnd.uniform(-0.15, 0.15))
+            items.append(([P, P + dn * k * 0.35 + out_ * 0.050, P + dn * k * 0.72 + out_ * 0.045, P + dn * k], w_ * rnd.uniform(0.8, 1.2), tuple(out_), "chest"))
+    m.add(tufts(items, hair("#6e6257", tip=1.5, root=0.5, vary=0.3), "fur collar", seed=2, strands=5, lo=(6, 6), thick=0.5, taper=1.3, root=0.85))
     linen = stuff("#c4b79f", 1.12, 0.80)
     m.add(limb([(-0.06 + 0.185 * math.cos(a), 0.185 * math.sin(a), 1.315 + 0.014 * math.sin(3 * a)) for a in np.linspace(0, 2 * math.pi, 21)], [(0.036, 0.058)] * 21, (8, 20), (30, 130), linen, up=(0, 0, 1)).on("chest").set(name="neckcloth"))
     m.add(rows([([V(0.125, 0.004, 1.305), V(0.215, 0.030, 1.235), V(0.270, 0.045, 1.130)], 0.115, (1, 0.1, 0.4), "chest"), ([V(0.125, -0.01, 1.300), V(0.235, -0.015, 1.225), V(0.295, -0.030, 1.090)], 0.120, (1, -0.1, 0.4), "chest")], linen, "jabot", one=True, taper=3.0, strands=4))
@@ -176,7 +203,8 @@ def marshal(textures=True):
     # arms
     arms(m)
     props(m)
-    cape(m)
+    coat(m)
+    banner(m)
     marshal_moves.clips(m)
     together(m).build(textures)
     return m
@@ -207,10 +235,10 @@ def dyed_band():
 def block_buckle():
     from shapes import plate
     at = trunk(0.245, 0.0, 0.045)
-    return plate([(-0.085, -0.062), (0.085, -0.062), (0.085, 0.062), (-0.085, 0.062)], 0.022, corner=0.018, rim=0.010, lo=0.06, back=False, skin=lambda t: lay(gold()(t), steel(IRON)(t), ((np.abs(t.q[:, 0]) < 0.050) & (np.abs(t.q[:, 1]) < 0.030)).astype(np.float32))).face((1, 0, 0), (0, 0, 1), tuple(at)).on("hips").set(name="buckle")
+    return plate([(-0.085, -0.062), (0.085, -0.062), (0.085, 0.062), (-0.085, 0.062)], 0.022, corner=0.018, rim=0.010, lo=0.06, back=False, skin=lambda t: lay(gold()(t), stuff("#4a3024")(t), ((np.abs(t.q[:, 0]) < 0.050) & (np.abs(t.q[:, 1]) < 0.030)).astype(np.float32))).face((1, 0, 0), (0, 0, 1), tuple(at)).on("hips").set(name="buckle")
 
 
-JOINTS = {"L": [V(-0.03, 0.535, 1.085), V(-0.05, 0.745, 0.680), V(0.330, 0.520, 0.500)], "R": [V(-0.03, -0.535, 1.085), V(0.000, -0.770, 0.700), V(0.410, -0.500, 0.690)]}
+JOINTS = {"L": [V(-0.03, 0.520, 1.060), V(0.010, 0.720, 0.640), V(0.400, 0.440, 0.610)], "R": [V(-0.03, -0.530, 1.120), V(0.060, -0.800, 0.790), V(0.400, -0.560, 0.930)]}
 
 
 def arms(m):
@@ -224,7 +252,18 @@ def arms(m):
         m.add(limb([S_ + (0, -0.06 * q, 0.03), (S_ + E) / 2 + (0.0, 0.015 * q, 0), E, E * 0.72 + W * 0.28], [0.150, 0.140, 0.118, 0.115], (14, 9), (80, 90), wool, bump=lambda u, v: 0.010 * np.sin(v * 30 + 3 * np.sin(u * 6.28))).on(lambda P, S_=S_, E=E, s=s: (lambda k: {f"arm.{s}": 1 - k, f"fore.{s}": k})(step(0.80, 1.02, (P - S_) @ (E - S_) / ((E - S_) @ (E - S_))))).set(name="sleeve", ghost=True))
         d = norm((W - E)[None])[0]
         L = np.linalg.norm(W - E)
-        m.add(limb([E + d * L * 0.22, E + d * L * 0.45, E + d * L * 0.80, W - d * 0.005], [0.138, 0.140, 0.108, 0.100], (16, 6), (90, 70), lambda t, L=L: lay(iron()(t), gold()(t), ((t.q[:, 0] < 0.035) | (t.q[:, 0] > L * 0.70) | (np.abs(t.q[:, 0] - L * 0.30) < 0.012)).astype(np.float32)), up=(0, 0, 1)).on(f"fore.{s}").set(name="vambrace", ghost=True))
+        if s == "R":
+            m.add(limb([E + d * L * 0.18, E + d * L * 0.45, E + d * L * 0.80, W - d * 0.005], [0.138, 0.142, 0.110, 0.100], (18, 6), (100, 70), iron(), up=(0, 0, 1)).on(f"fore.{s}").set(name="vambrace", ghost=True))
+            for k_, r_ in ((0.18, 0.141), (0.44, 0.145), (0.94, 0.106)):
+                m.add(hoop(E + d * L * k_, d, r_, 0.0125, gold()).on(f"fore.{s}").set(name="vambrace rim"))
+        else:      # a wide cuff, turned back; brass buttons on it
+            m.add(limb([E + d * L * 0.20, E + d * L * 0.55, E + d * L * 0.78], [0.120, 0.112, 0.106], (14, 5), (70, 50), wool, bump=lambda u, v: 0.008 * np.sin(v * 16 + 3 * np.sin(u * 6.28))).on(f"fore.{s}").set(name="lower sleeve"))
+            m.add(limb([E + d * L * 0.50, E + d * L * 0.52, E + d * L * 0.84, E + d * L * 0.86], [0.118, 0.140, 0.134, 0.112], (18, 4), (90, 50), stuff("#8d5a46", 1.2, 0.7), power=2.3).on(f"fore.{s}").set(name="cuff"))
+            for k_ in (-0.06, 0.0, 0.06):
+                up_ = norm(np.cross(d, V(0, 0, 1))[None])[0]
+                o_ = norm((-up_ * 0.9 + V(0, 0, 0.5))[None])[0]
+                m.add(button(E + d * (L * 0.68 + k_) + o_ * 0.136, o_).on(f"fore.{s}"))
+            continue
         # shoulder: a dome and two lames
         axis = norm(V(0.05, 0.80 * q, 0.72)[None])[0]
         a1 = norm(np.cross(V(1, 0, 0), axis)[None])[0]
@@ -244,72 +283,125 @@ def arms(m):
             u = (t.q[:, 0] - t.q[:, 0].min()) / np.ptp(t.q[:, 0])
             dot = np.hypot(((u * 26) % 1 - 0.5) * 1.1, (v - 0.74) * 5.5)
             d = lay(d, gold()(t), (dot < 0.30).astype(np.float32))
-            return lay(d, gold()(t), (v > 0.86).astype(np.float32))
+            return d
         for k, drop, lo_, hi_ in ((0.98, 1.55, 38, 86), (1.0, 0.80, 34, 84), (1.04, 0.0, 1, 80)):
             fn = dome(k, drop, lo_, hi_)
             g = sheet(fn if q < 0 else (lambda u, v, fn=fn: fn(1 - u, v)), (24, 5), (130, 50), 0.020, plate_)
             m.add(g.on(f"pad.{s}").set(name="pauldron", ghost=True, soft=50))
+            U = np.linspace(0, 1, 33)
+            m.add(limb([tuple(x) for x in fn(U, np.full(33, 1.0))], [0.0150] * 33, (7, 32), (18, 200), gold()).on(f"pad.{s}").set(name="pauldron rim"))
         boss = lathe([(-0.01, 0.0), (-0.01, 0.060), (0.014, 0.055), (0.030, 0.030), (0.036, 0.0)], 14, 50, gold(), 0.004).aim(axis, (1, 0, 0), tuple(C + axis * 0.250))
         m.add(boss.on(f"pad.{s}").set(name="boss", ghost=True))
+
+
+def hoop(at, d, r_, thick, skin, squash=1.0):
+    """A ring of metal round a limb: an edge one can see."""
+    d = norm(np.asarray(d, float)[None])[0]
+    a1 = norm(np.cross(d, V(0, 0, 1) if abs(d[2]) < 0.9 else V(1, 0, 0))[None])[0]
+    a2 = np.cross(a1, d)
+    return limb([at + a1 * r_ * math.cos(a) + a2 * r_ * squash * math.sin(a) for a in np.linspace(0, 2 * math.pi, 29)], [thick] * 29, (7, 28), (16, 130), skin)
+
+
+def button(at, out_, r_=0.021):
+    return lathe([(-0.012, 0.0), (-0.012, r_), (0.004, r_ * 1.05), (0.010, r_ * 0.70), (0.007, r_ * 0.5), (0.007, 0.0)], 12, 40, gold("#9a743f"), 0.002).aim(tuple(out_), (0, 0, 1), tuple(at)).set(name="button", dens=1.2)
+
+
+def coat(m):
+    """Open over the breastplate, long, worn at the edges."""
+    def fn(u, v):
+        a = 0.72 + (2 * math.pi - 1.44) * u
+        z = 1.215 - 1.235 * v
+        p = trunk(np.maximum(z, 0.0), a, 0.0)
+        k = np.clip((0.34 - z) / 0.40, 0, 1)
+        out_ = 0.030 + 0.13 * k + 0.020 * k * np.sin(u * 40)
+        c, s_ = np.cos(a), np.sin(a)
+        lap = np.exp(-(np.minimum(u, 1 - u) / 0.05) ** 2)
+        return p + np.stack([c * out_ + 0.035 * lap, s_ * out_ - np.sign(s_) * 0.0 * lap, 0 * u], -1)
+
+    def skin(t):
+        u, v = ((t.q[:, i] - t.q[:, i].min()) / np.ptp(t.q[:, i]) for i in (0, 1))
+        d = stuff(COAT, 1.25, 0.66, size=0.2)(t)
+        e = np.minimum(u, 1 - u)
+        d = lay(d, stuff("#9a6852", 1.2, 0.72)(t), (e < 0.020).astype(np.float32))
+        d = lay(d, stuff("#3e2a26")(t), (t.q[:, 2] < -0.5).astype(np.float32))
+        worn = step(0.62, 0.66, paint.noise(t.P, 0.13, 2, 31)) * step(0.05, 0.03, e)
+        return lay(d, stuff("#a98570")(t), worn.astype(np.float32))
+    c = sheet(lambda u, v: fn(1 - u, v), (44, 12), (240, 130), 0.026, skin)
+    c.bone = _waist
+    m.add(c.set(name="coat", dens=0.9))
+    for z in (0.98, 0.80, 0.62, 0.44):
+        for a in (0.80, -0.80):
+            at = trunk(z, a, 0.075)
+            m.add(button(at, norm(V(math.cos(a) + 0.2, math.sin(a), 0)[None])[0], 0.024).on(_waist))
+
+
+def banner(m):
+    """The one he plants in the field, folded over his left shoulder: a bundle of cloth, two cords, a fringe."""
+    path = spline(np.array([(0.385, 0.330, 0.640), (0.400, 0.345, 0.820), (0.330, 0.370, 1.060), (0.140, 0.395, 1.255), (-0.080, 0.410, 1.290), (-0.270, 0.410, 1.160), (-0.360, 0.410, 0.860), (-0.370, 0.410, 0.600)]), np.linspace(0, 1, 25))
+    wide = V(0, 1, 0)
+    d = norm(np.gradient(path, axis=0))
+    nrm = norm(np.cross(d, wide))
+    nrm = np.where((nrm[:, 2:] + nrm[:, :1] * 0.3) * np.where(path[:, :1] < -0.1, -1, 1) < 0, nrm, nrm)
+    flip = 1 if nrm[12][2] > 0 else -1
+    nrm = nrm * flip
+    for lap, (w, lift, a, b_) in enumerate(((0.255, 0.030, 0.0, 1.0), (0.225, 0.062, 0.10, 0.96), (0.165, 0.092, 0.20, 0.92))):
+        def fn(u, v, w=w, lift=lift, a=a, b_=b_, lap=lap):
+            k = (a + (b_ - a) * v) * (len(path) - 1)
+            at = lambda g: np.stack([np.interp(k, range(len(path)), g[:, i]) for i in range(3)], -1)
+            x = (u - 0.5) * 2
+            bulge = lift * (1 - np.abs(x) ** 3.0) + 0.010 * np.sin(u * 21 + lap * 2) * (1 - x ** 2)
+            return at(path) + wide * (x * w * 0.5 + 0.012 * np.sin(v * 9 + lap))[..., None] + at(nrm) * bulge[..., None]
+
+        def dye(t, lap=lap):
+            u = (t.q[:, 0] - t.q[:, 0].min()) / np.ptp(t.q[:, 0])
+            v = (t.q[:, 1] - t.q[:, 1].min()) / np.ptp(t.q[:, 1])
+            d_ = stuff("", team=1.0, size=0.14, seed=lap)(t)
+            fold = step(0.030, 0.018, np.abs((u * 3 + 0.5 * lap) % 1 - 0.5) / 3)
+            d_["col"] = (d_["col"] * (1 - 0.30 * fold)[:, None]).astype(np.float32)
+            return lay(d_, stuff("#b9a47c", 1.2, 0.7)(t), ((np.abs(u - 0.5) > 0.455) & (lap == 2) | (np.minimum(v, 1 - v) < 0.022)).astype(np.float32))
+        m.add(sheet(fn if flip * 1 > 0 else (lambda u, v, fn=fn: fn(1 - u, v)), (10, 24), (70, 200), 0.016, dye).on("chest").set(name="banner", dens=1.1))
+    for i in (4, 19):
+        P = path[i] + nrm[i] * 0.040
+        ring = [P + wide * 0.112 * math.cos(a) + nrm[i] * 0.060 * math.sin(a) for a in np.linspace(0, 2 * math.pi, 21)]
+        m.add(limb(ring, [0.016] * 21, (7, 20), (16, 100), stuff("#b9a47c", 1.25, 0.65), bump=lambda u, v: 0.004 * np.sin(v * 130 + u * 6.28)).on("chest").set(name="cord"))
+    for k in range(7):
+        P = path[0] + V(0.020, (k - 3) * 0.034, 0.008)
+        m.add(limb([P, P + (0.006, 0, -0.045), P + (0.004, 0.003 * (k % 3 - 1), -0.105)], [0.013, 0.019, 0.011], (7, 5), (18, 30), stuff("#b9a47c", 1.25, 0.65, seed=k)).on("chest").set(name="fringe"))
 
 
 def props(m):
     hide_ = stuff("#6e4a34", 1.2, 0.75)
     # right: the cane; it is a telescope
     W = JOINTS["R"][2]
-    top, foot_ = V(0.500, -0.405, 1.250), V(0.560, -0.400, -0.04)
+    top, foot_ = V(0.520, -0.440, 1.130), V(0.640, -0.420, -0.16)
     d = norm((top - foot_)[None])[0]
     L = np.linalg.norm(top - foot_)
-    m.bones["cane"] = (tuple(V(0.53, -0.402, 0.69)), "root")
+    m.bones["cane"] = (tuple(V(0.538, -0.437, 0.935)), "chest")
     brass = lathe([(0.0, 0.0), (0.0, 0.034), (0.44, 0.036), (0.45, 0.046), (0.48, 0.046), (0.49, 0.040), (0.83, 0.042), (0.84, 0.054), (0.88, 0.054), (0.89, 0.048), (1.16, 0.050), (1.17, 0.066), (L - 0.05, 0.070), (L, 0.078), (L, 0.058), (L - 0.02, 0.050), (L - 0.02, 0.0)], 16, 90,
                   lambda t: lay(lay(leather("#4e3226")(t), gold("#b8863a")(t), (t.q[:, 0] > 0.46).astype(np.float32)), gold()(t), (((t.q[:, 0] > 0.44) & (t.q[:, 0] < 0.495)) | ((t.q[:, 0] > 0.83) & (t.q[:, 0] < 0.895)) | (t.q[:, 0] > 1.165)).astype(np.float32)), 0.006)
     m.add(brass.aim(d, (1, 0, 0), tuple(foot_)).on("cane").set(name="cane", ghost=True, dens=1.2))
-    way = norm((V(0.530, -0.402, 0.690) - W)[None])[0]
+    way = norm((V(0.538, -0.437, 0.935) - W)[None])[0]
     k = 2.35
-    at = V(0.530, -0.402, 0.690) - way * 0.055 * k
+    at = V(0.538, -0.437, 0.935) - way * 0.055 * k
     m.add(put(grip(hide_), k, way, tuple(d), at + np.cross(d, way) * 0.016 * k * -1, "hand.R", flip=True))
     m.add(lathe([(-0.05, 0.085), (-0.05, 0.125), (0.05, 0.110), (0.05, 0.080)], 16, 70, hide_, 0.010).aim(way, (0, 0, 1), tuple(W + way * 0.01)).on("hand.R").set(name="cuff", ghost=True))
 
-    # left: the map
+    # left, bare: the tea
     W = JOINTS["L"][2]
-    way = norm(V(0.85, -0.45, 0.10)[None])[0]
-    roll = norm(V(0.10, 0.50, 0.86)[None])[0]
-    roll = norm((roll - way * (roll @ way))[None])[0]
+    skin_ = lambda t: paint.plain(t, mix(mix(tile("#735b50", t.n), tile("#ab826b", t.n), step(-0.35, -0.20, t.N[:, 2] + 0.35 * t.N[:, 0])), tile("#cfae95", t.n), step(0.45, 0.55, t.N[:, 2] + 0.35 * t.N[:, 0])), 0.7, 0.0, 0.0, edgy=0.3)
+    nail = lambda t: paint.plain(t, tile("#d8bda8", t.n), 0.5, 0.0, 0.0, edgy=0.1)
+    way = norm(V(0.90, -0.42, 0.06)[None])[0]
+    up = norm((V(0.02, 0.06, 1.0) - way * (V(0.02, 0.06, 1.0) @ way))[None])[0]
     at = W + way * 0.02
-    m.add(put(grip(hide_), k, way, tuple(roll), at, "hand.L"))
-    m.add(lathe([(-0.05, 0.085), (-0.05, 0.125), (0.05, 0.110), (0.05, 0.080)], 16, 70, hide_, 0.010).aim(way, (0, 0, 1), tuple(at)).on("hand.L").set(name="cuff", ghost=True))
-    mid = at + (way * 0.050 + np.cross(roll, way) * -0.016) * k
-
-    def chart(t):
-        s, a = t.q[:, 0], t.q[:, 1]
-        d_ = stuff("#bfa982", 1.14, 0.82)(t)
-        x = t.P @ np.cross(roll, way)
-        line = np.abs(np.sin(s * 9 + 2.0 * np.sin(x * 22)))
-        ink_ = step(0.10, 0.05, line)
-        d_["col"] = mix(d_["col"], tile("#6b5136", t.n), ink_ * 0.9).astype(np.float32)
-        return d_
-    m.add(limb([mid - roll * 0.34, mid - roll * 0.10, mid, mid + roll * 0.14, mid + roll * 0.46], [0.072, 0.064, 0.055, 0.064, 0.074], (16, 8), (70, 110), chart, up=tuple(way)).on("hand.L").set(name="map", ghost=True, dens=1.3))
-    for e in (-0.345, 0.465):
-        m.add(limb([mid + roll * (e - 0.004), mid + roll * (e + 0.004)], [0.050, 0.050], (14, 2), (50, 6), stuff("#6b5136"), up=tuple(way)).on("hand.L").set(name="map end", ghost=True))
-
-
-def cape(m):
-    for i, z in enumerate((1.20, 0.72)):
-        m.bones[f"cape{i}"] = ((-0.30, 0, z), f"cape{i - 1}" if i else "chest")
-
-    def fn(u, v):
-        a = math.pi + (u - 0.5) * 2 * 1.95
-        k = v ** 0.8
-        rx, ry = 0.265 + 0.20 * k, 0.420 + 0.42 * k
-        fold = 0.032 * k * np.sin(u * 44) + 0.02 * k * np.sin(u * 17 + 1)
-        return np.stack([np.cos(a) * (rx + fold) - 0.06 - 0.10 * k, np.sin(a) * (ry + fold), 1.245 - 1.29 * v], -1)
-
-    def dye(t):
-        v = (t.q[:, 1] - t.q[:, 1].min()) / np.ptp(t.q[:, 1])
-        u = (t.q[:, 0] - t.q[:, 0].min()) / np.ptp(t.q[:, 0])
-        d = stuff("", team=1.0, size=0.2)(t)
-        d = lay(d, stuff("#4a3d36")(t), (t.q[:, 2] < -0.5).astype(np.float32))
-        return lay(d, gold()(t), ((np.minimum(u, 1 - u) < 0.020) | (v > 0.965)).astype(np.float32))
-    c = sheet(lambda u, v: fn(1 - u, v), (34, 9), (220, 110), 0.020, dye)
-    c.bone = lambda P: (lambda k: {"chest": step(1.10, 1.22, P[:, 2]), "cape0": (1 - step(1.10, 1.22, P[:, 2])) * (1 - k), "cape1": k})(step(0.85, 0.55, P[:, 2]))
-    m.add(c.set(name="cape", ghost=True, dens=0.8))
+    m.add(put(grip(skin_, nail, 0.25), k, way, tuple(up), at, "hand.L"))
+    m.add(limb([W - way * 0.06, W + way * 0.01, W + way * 0.05], [0.082, 0.070, 0.066], (12, 4), (50, 30), skin_).on("hand.L").set(name="wrist"))
+    mid = at + (way * 0.060 + np.cross(up, way) * -0.030) * k
+    b = m.bone
+    b("mug", tuple(mid), "hand.L")
+    tin = lathe([(-0.105, 0.0), (-0.105, 0.088), (-0.085, 0.096), (0.110, 0.104), (0.120, 0.112), (0.124, 0.104), (0.112, 0.094), (0.060, 0.090), (0.060, 0.0)], 24, 110,
+                lambda t: lay(lay(stuff("#b9b1a2", 1.15, 0.62)(t), stuff("#6a3d22", 1.3, 0.8)(t), ((t.q[:, 0] < 0.064) & (t.q[:, 2] < 0.088) & (t.q[:, 0] > 0.03)).astype(np.float32)), stuff("#5c5a56")(t), ((t.q[:, 0] > 0.113) | (step(0.66, 0.68, paint.noise(t.P, 0.10, 2, 4)) > 0.5) & (t.q[:, 2] > 0.09)).astype(np.float32)), 0.003)
+    m.add(tin.aim(tuple(up), tuple(way), tuple(mid)).on("mug").set(name="mug", dens=1.4))
+    side = np.cross(up, way)
+    hd = [mid + way * (0.100 + 0.070 * math.sin(a)) + up * (0.012 + 0.066 * math.cos(a)) for a in np.linspace(0, math.pi, 9)]
+    m.add(limb(hd, [0.0125] * 9, (8, 10), (20, 60), stuff("#8f887c", 1.2, 0.7), up=tuple(side)).on("mug").set(name="mug handle"))
+    b("steam", tuple(mid + up * 0.16), "mug")
