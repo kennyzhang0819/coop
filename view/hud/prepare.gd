@@ -52,7 +52,7 @@ static func missions() -> Array:
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
 		if d.has("name") and d.has("map"):
-			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "minutes": str(d.get("minutes", "")), "open": d.get("open", true), "order": d.get("order", 1)})
+			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "minutes": str(d.get("minutes", "")).trim_suffix(".0"), "open": d.get("open", true), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
 
