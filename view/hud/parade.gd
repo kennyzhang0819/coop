@@ -2,10 +2,12 @@ extends SubViewport
 ## Units alive on a page: four bodies side by side in a small world of their own, two rows of two. The one looked at turns and strikes.
 
 const Units := preload("res://view/units3d.gd")
-const Person := preload("res://view/hud/person.gd")
+const SUN := Vector3(-0.55, 0.65, 0.6) # where the light stands, seen from the camera
 const CELL := 10.0 # metres from one to the next, so that none is in another's picture
 
 const REST := -0.9 # how they stand when nobody looks at them
+
+static var _white: ImageTexture
 
 var _kinds: Array = []
 var _stands: Array = [] # {n, play, attack, turn}
@@ -60,6 +62,19 @@ func put(kinds: Array, defs: Dictionary) -> void:
 	render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 
+## What is painted takes its light from values all of the game shares: here that of a page. The land is not drawn meanwhile, and its shade must
+## not fall on them. light3d.gd puts its own back with repaint().
+static func lights() -> void:
+	if _white == null:
+		var i := Image.create(1, 1, false, Image.FORMAT_L8)
+		i.fill(Color.WHITE)
+		_white = ImageTexture.create_from_image(i)
+	RenderingServer.global_shader_parameter_set("paint_open_map", _white)
+	RenderingServer.global_shader_parameter_set("paint_lit", Vector3(1.20, 1.08, 0.90))
+	RenderingServer.global_shader_parameter_set("paint_shade", Vector3(0.36, 0.325, 0.37))
+	RenderingServer.global_shader_parameter_set("paint_how", Vector4(0.07, 0.02, 0.60, 0))
+
+
 func stop() -> void:
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 
@@ -91,17 +106,17 @@ func step(delta: float, looked: int, wide: Vector2i) -> void:
 	if size != wide:
 		size = wide
 	var pitch := deg_to_rad(24.0)
-	var from := Person.side()
-	var round_ := atan2(from.x, from.z)
-	var away := Vector3(0, sin(pitch), cos(pitch)).rotated(Vector3.UP, round_)
+	var away := Vector3(0, sin(pitch), cos(pitch))
 	_eye.look_at_from_position(away * 60.0, Vector3.ZERO)
-	_sun.look_at_from_position(Person.sunward(), Vector3.ZERO)
+	var way := _eye.global_basis * SUN
+	_sun.look_at_from_position(way, Vector3.ZERO)
+	RenderingServer.global_shader_parameter_set("paint_sun", way.normalized())
 	var half := CELL * size.x / float(maxi(1, size.y)) * 0.5
 	for i in _stands.size():
 		var s: Dictionary = _stands[i]
 		s.n.position = _eye.global_basis * Vector3((i % 2 * 2 - 1) * half, (1 - i / 2 * 2) * CELL * 0.5, 0)
 		s.turn = lerp_angle(s.turn, s.turn + 1.4 * delta, 1.0) if i == looked else lerp_angle(s.turn, REST, minf(1.0, delta * 4.0))
-		s.n.rotation.y = s.turn + round_
+		s.n.rotation.y = s.turn
 		if s.play != null and i == looked and _looked != i:
 			_play(s.play, [s.pre + "attack", "attack", "cast", "walk"])
 		elif s.play != null and (i != looked and _looked == i or not s.play.is_playing()):
