@@ -188,6 +188,8 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"
+		if look == "cloak" and u.d.pre != "" and Units.facts_of(u.d.art).get("dug", false) and not u.buff("cloak"):
+			look = "" # the heap of earth he lies under says it
 	if o.get("look", "") != look:
 		o["look"] = look
 		for m: MeshInstance3D in o.get("meshes", []):
