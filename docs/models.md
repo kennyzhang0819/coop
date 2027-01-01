@@ -221,7 +221,9 @@ A third death, `death3` (burnt): who has all three dies by what killed him (`uni
 | Brute | carries his own headstone on a beam and drags it behind him | |
 | Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet | three looks from one file (`basic.py`, `_2`, `_3`): hair and shawl; a sack and noose; a split skull. All must have the same clips, seconds and stride. Only the first is painted |
 | Runner | on all fours, on blades of bone; its spine has burst into a sail | `walk` is a gallop of 1.9 cells; `death` goes head over heels in the direction it ran |
-| Dread Hulk | a hill that walks: a graveyard has grown together on his back; he drags the bell that tolled for all of it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s |
+| Dread Hulk | a hill that walks: a graveyard has grown together on his back; he leans on the bell that tolled for all of it, and drags it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s; at flyers he spits (`attack_air`, 0.3 s) |
+
+**`rise`**: who comes into the world near by climbs out of his grave, unless he has to walk or fight at once; the ground breaks open (`risen`, `_show_risen` in `fx_hd.gd`). **`attack_air`**: played in place of `attack` when the weapon that fired is one against flyers only. Any kind may have either; `tests/blight_check.gd` holds the Blight's to them. In every plain death the light goes out first, and only then does the body drop: it is a puppet.
 
 Loops start at a place of their own by the unit's number (`view/units3d.gd`), so nobody is in step. On small bodies the folds of `hide` close into rings like cracked glaze; `fold=0.2` puts grain there instead. Creases only in places, muscles instead: everywhere they look like bark.
 

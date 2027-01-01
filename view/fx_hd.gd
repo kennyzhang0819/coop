@@ -238,8 +238,7 @@ func facts_of(u: RefCounted) -> Dictionary:
 
 ## Seconds from the order to fire until the clip lets go.
 func delay(u: RefCounted, most := 0.3) -> float:
-	var clips: Dictionary = facts_of(u).get("clips", {})
-	return minf(float(clips.get(u.d.pre + "attack", clips.get("attack", {})).get("hit", 0.0)), most)
+	return minf(float(facts_of(u).get("clips", {}).get(units.attack_clip(u), {}).get("hit", 0.0)), most)
 
 
 func _note(t: RefCounted, how: String, way: Vector3) -> void:
@@ -828,6 +827,8 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 # --- weapons that throw nothing ---
 
 func _on_fire(e: Dictionary) -> void:
+	if units.by_id.has(e.u):
+		units.by_id[e.u]["blow"] = e.w
 	var u: RefCounted = world.unit(e.u)
 	if u == null or not (sees(e.pos) or sees(e.to)):
 		return
@@ -1031,6 +1032,24 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := false) -> void:
 	if units.tip_of(u.id) != Vector3.INF and _swings.size() < 48:
 		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
+
+
+## The ground breaks open where somebody climbs out of it (clip `rise`).
+func _show_risen() -> void:
+	for r: Array in units.risen:
+		var u: RefCounted = world.unit(r[0])
+		if u == null or not sees(u.pos):
+			continue
+		var g := land_at(u.pos)
+		var wide: float = u.r * 1.15
+		for i in 2: # under half its strength a mark has no embers in it
+			scar(CRATER, g, wide, 10.0 + float(r[1]), luck() * TAU, Color(_soil(g), 0.49), 1.0, 0.0, 0.05)
+		for i in 5:
+			later(float(r[1]) * (0.04 + 0.14 * i), func() -> void:
+				var at := g + spread(wide * 0.7, 0.0)
+				film(DIRT, at, wide * 0.45, wide * 0.75, 0.6, earth(at, 0.8), DUST)
+				throw_(chips, at, 3, Vector3.UP * 0.9, 2.6, 0.06 + 0.03 * u.r, Color(0.36, 0.30, 0.25)))
+	units.risen.clear()
 
 
 static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
@@ -1378,6 +1397,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_ripples()
 	_show_sweeps()
 	_show_swings()
+	_show_risen()
 	_show_runs(get_process_delta_time())
 	super()
 

@@ -122,6 +122,7 @@ func states() -> void:
 		var clips: Dictionary = Units.facts_of(d.art).clips
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.pos = MID
+		u.born = -99 # or it would climb out of the ground first
 		var want := func(clip: String, when: String) -> void:
 			tried[when] = tried.get(when, 0) + 1
 			var is_: String = plays(u)
