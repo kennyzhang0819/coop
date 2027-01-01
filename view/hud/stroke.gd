@@ -497,4 +497,6 @@ func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 			if q[0] != "":
 				Brush.text(ci, Vector2(x, r.end.y - px(5)), q[0], f, q[1], -1, true, true)
 				x += Brush.wide(q[0], f, true) + px(3)
+	if s.has("life") and s.err == "" and not s.has("cd"): # paid with the life of who does it
+		Brush.text(ci, Vector2(r.get_center().x, r.end.y - px(5)), "-%d" % s.life, font_px(12), Color("ff9c86"), 0, true, true)
 	command_spot(ci, r, i, s)
