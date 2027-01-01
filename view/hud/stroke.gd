@@ -349,7 +349,7 @@ func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
 		Brush.text(ci, q.get_center(), "%d / %d" % [ceili(b[0]), roundi(b[1])], font_px(13), Brush.CREAM, 0, true, true)
 		y += h
 	if not busy.is_empty():
-		Brush.fitted(ci, Vector2(r.position.x, r.end.y - px(8)), busy[0], font_px(14), r.size.x + px(4), Brush.CREAM)
+		Brush.fitted(ci, Vector2(r.position.x, maxf(r.end.y - px(8), y + px(9))), busy[0], font_px(14), r.size.x + px(4), Brush.CREAM)
 
 
 ## A kind: its picture and how well they are, amber behind it while one of them is idle. Lit: the one the grid speaks for; Tab goes on to the next.

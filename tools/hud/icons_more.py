@@ -405,6 +405,58 @@ def charge(c): # a ram's head, lowered
         c.lay(c.disc(50 + s * 9, 54, 3.6), rgb('#ffe27a'))
 
 
+def paw(c, at, k, deg, col='#8a5a3c'):
+    t = lambda p: turned([(50 + (x - 50) * k + at[0], 50 + (y - 50) * k + at[1]) for x, y in p], deg, (50 + at[0], 50 + at[1]))
+    for x, y, r in ((18, 42, 12), (38, 21, 13), (63, 21, 13), (83, 42, 12)):
+        q = t([(x, y)])[0]
+        c.form(c.disc(q[0], q[1], r * k, r * k * 1.2), col, 7 * k, 1.1, seed=x)
+    c.form(c.blob(t([(50, 46), (72, 58), (80, 78), (66, 92), (50, 86), (34, 92), (20, 78), (28, 58)])), col, 14 * k, 1.1)
+
+
+def dash(c): # paws, one before the other, in a hurry
+    paw(c, (-20, 20), 0.52, 40, '#6e4636')
+    paw(c, (20, -14), 0.66, 40, '#b07848')
+    for a in ((4, 34, 34, 20), (14, 50, 40, 38), (56, 92, 84, 78)):
+        c.stroke([(a[0], a[1]), (a[2], a[3])], '#f6e7bd', 4.6, ends=1.5)
+
+
+def wet_shell(c): # a shell, and water off it
+    c.form(c.blob([(8, 70), (12, 44), (30, 24), (54, 18), (76, 28), (90, 50), (92, 70), (50, 78)]), '#5f8f4a', 20, 1.1)
+    c.form(c.blob([(4, 68), (28, 74), (50, 76), (74, 74), (96, 68), (90, 84), (50, 90), (10, 84)]), '#c8a868', 7, 1)
+    for p in ([(34, 26), (30, 48), (32, 70)], [(58, 20), (60, 46), (58, 72)], [(12, 52), (46, 47), (88, 52)]):
+        c.stroke(p, '#2f5236', 3.6, a=.8)
+    for x, y, s in ((20, 16, 13), (84, 14, 15), (48, 6, 9)):
+        drop(c, x, y + 4, s, ICE)
+
+
+def leap(c): # a strong hind leg
+    c.form(c.blob([(50, 58), (64, 62), (52, 80), (46, 92), (30, 92), (36, 74)]), '#8a5230', 8, 1.1)
+    c.form(c.blob([(28, 82), (46, 80), (70, 84), (82, 90), (72, 97), (40, 97), (26, 94)]), '#8a5230', 6, 1.1)
+    c.form(c.blob([(8, 8), (40, 2), (68, 16), (78, 42), (72, 64), (56, 72), (44, 56), (24, 46), (8, 30)]), '#b07848', 18, 1.1)
+    for x in (62, 72, 82):
+        claw(c, (x - 6, 88), (x + 5, 87), (x + 11, 96), 6)
+    for a in ((4, 58, 24, 64), (4, 74, 20, 78)):
+        c.stroke([(a[0], a[1]), (a[2], a[3])], '#f6e7bd', 4.6, ends=1.5)
+
+
+def wings(c): # a pair, spread
+    for side in (1, -1):
+        t = lambda p: [(50 + side * (x - 50), y) for x, y in p]
+        c.form(c.blob(t([(50, 46), (62, 22), (84, 8), (98, 18), (96, 46), (86, 42), (84, 62), (73, 54), (68, 72), (58, 62), (50, 66)])), '#c85a4a', 10, 1.1, seed=side + 2)
+        for q in ([(56, 46), (76, 28), (95, 42)], [(56, 50), (74, 42), (83, 58)], [(55, 54), (64, 56), (68, 68)]):
+            c.stroke(t(q), '#6a2430', 3, a=.7)
+    c.form(c.blob([(50, 28), (62, 44), (60, 74), (50, 92), (40, 74), (38, 44)]), '#8a5a3c', 11, 1.1)
+
+
+def shadow_step(c): # out of the dark, blade first
+    c.form(c.blob([(38, 4), (58, 12), (66, 36), (70, 94), (54, 84), (42, 97), (28, 84), (10, 94), (10, 38), (18, 12)]), '#3c2c5c', 16, 1.1, tones=('#1c1230', '#3c2c60', '#9a80d0'))
+    c.lay(c.disc(40, 38, 17, 20), rgb('#140c22'))
+    for x in (34, 48):
+        c.lay(c.disc(x, 38, 4, 5), rgb('#c8a0ff'))
+    c.form(c.poly([(50, 78), (92, 20), (98, 10), (94, 32), (60, 86)], 1), '#b48cf6', 7, 1.1)
+    c.stroke([(48, 68), (68, 88)], GOLD, 6)
+
+
 def ping_look(c): # an open eye
     c.form(c.blob([(3, 50), (22, 26), (50, 16), (78, 26), (97, 50), (78, 74), (50, 84), (22, 74)]), '#f6ead0', 12, 1, ink=2)
     c.form(c.disc(50, 50, 25), '#d8922e', 10, 1)
@@ -452,6 +504,6 @@ def train(c): # an engine from the front, as one meets it at night
         c.stroke([(x, 74), (x - (50 - x) * .12, 86)], '#3a1a20', 2.4)
 
 
-MORE = [train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+MORE = [dash, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]
