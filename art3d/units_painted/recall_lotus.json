@@ -1,10 +1,10 @@
 {
  "faction": "plants",
- "height": 2.61,
+ "height": 2.63,
  "wide": 2.84,
- "tris": 7646,
- "parts": 40,
- "bones": 32,
+ "tris": 7110,
+ "parts": 31,
+ "bones": 23,
  "clips": {
   "idle": {
    "seconds": 16.0,

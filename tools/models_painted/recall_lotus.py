@@ -1,5 +1,5 @@
-"""The Recall Lotus: its flower is long over, and what it has kept of it is the pod. In every hole lies a seed, and every seed is something it
-has seen; when it thinks of one, that one lights up and lifts. On its leaf sits a frog who keeps the order and has not yet forgotten one. Here
+"""The Recall Lotus: its flower is long over, and what it has kept of it is the pod. On it lie seven seeds, large and round, and every seed is
+something it has seen; when it thinks of one, that one lights up and lifts. On its leaf sits a frog who keeps the order and has not yet forgotten one. Here
 the Sporecallers learn the storm. The owner's are the last petals, which hang from under the pod."""
 from model import Model
 from plants_houses_wild import *
@@ -15,8 +15,8 @@ PAD = V(-0.58, -0.86, 0.50)                              # the frog's leaf
 FROG, BIG = PAD + V(0, -0.02, 0.05), 1.15
 OCHRE, OCHRE_DARK, OCHRE_PALE = "#6b6446", "#39362a", "#a29a72"
 CREAM = "#c2b48c"
-SEEDS = [(0.0, 0.0)] + [(0.40, TAU * k / 5 + 0.3) for k in range(5)] + [(0.765, TAU * k / 10) for k in range(10)]
-HOLE = 0.145
+SEEDS = [(0.0, 0.0)] + [(0.635, TAU * k / 6 + 0.26) for k in range(6)]          # few, large, in low pale cups: many small holes side by side are a picture that people cannot bear
+SEED, CUP = 0.205, 0.255                                 # the bead, and how far its cup reaches
 
 
 def on(r, a, d=0.0):
@@ -40,10 +40,9 @@ def pod():
         r = np.interp(h, [-0.05, 0.10, 0.30, 0.55, 0.76, 0.86, 0.95], [0.20, 0.30, 0.56, 0.86, 1.00, 1.02, 0.96])
         r = r * (1 + (0.030 * np.cos(10 * a + 0.4)) * np.clip(h / 0.5, 0, 1))
         top = DEEP + 0.07 * (1 - q ** 2) + 0.045 * np.exp(-((q - 0.99) / 0.05) ** 2)
-        f = np.maximum(np.maximum((q - r) * 0.8, h - top), -h - 0.05)
-        for i in range(len(SEEDS)):
-            f = np.maximum(f, HOLE - np.linalg.norm(P - spot(i), axis=1))
-        return f
+        d = np.min([np.hypot(x - sr * math.cos(sa), y - sr * math.sin(sa)) for sr, sa in SEEDS], axis=0)
+        top = top + 0.040 * np.exp(-((d - CUP) / 0.055) ** 2) - 0.055 * np.exp(-(d / 0.17) ** 4)
+        return np.maximum(np.maximum((q - r) * 0.8, h - top), -h - 0.05)
     m = WIDE + 0.15
     mid = NECK + N * 0.45
     c.field(fn, tuple(mid - m), tuple(mid + m), "pod")
@@ -59,10 +58,9 @@ def pod():
         side = mix(side, tile(c_, OCHRE_PALE), step(0.5, 0.95, h / DEEP + 0.15 * n) * 0.45)
         face = mix(tile(c_, "#665d42"), tile(c_, "#8b8160"), step(-0.25, 0.25, n + 0.6 * (1 - q) - 0.1))
         near = np.min([np.linalg.norm(c_.P - spot(i), axis=1) for i in range(len(SEEDS))], axis=0)
-        face = mix(face, tile(c_, CREAM), step(HOLE + 0.060, HOLE + 0.045, near) * 0.85)
+        face = mix(face, tile(c_, CREAM), step(CUP + 0.060, CUP + 0.020, near) * 0.9)
         up = step(0.3, 0.5, c_.N @ N.astype(np.float32)) * step(DEEP - 0.07, DEEP - 0.04, h)
         col = mix(side, face, up)
-        col = mix(col, tile(c_, "#2a2018"), step(HOLE + 0.018, HOLE + 0.004, near))
         col = mix(col, tile(c_, CREAM), step(0.94, 0.97, q) * up)
         return plain(c_, col, 0.85, edge="#efe0b0", edgy=0.4)
     return mould(c, 2000, 0.017, skin, reach=0.06).on("pod").set(name="pod", dens=1.15)
@@ -75,14 +73,14 @@ def seeds():
         col = (AMBER, "#ffb347", "#f0a050")[i % 3]
 
         def skin(c, o=o, col=col):
-            k = (c.P - o) @ N.astype(np.float32) / 0.12
-            a = mix(tile(c, "#7d4322"), tile(c, "#b5743c"), step(0.35, 0.65, k + 0.12 * hand(c.P, 0.06, i)))      # the side it sleeps on top
-            low = step(0.02, -0.10, k)                                                                              # and the one that shines: a clip rolls it over
-            a = mix(a, mix(tile(c, col), tile(c, AMBER_CORE), step(-0.35, -0.65, k)), low)
+            k = (c.P - o) @ N.astype(np.float32) / SEED
+            a = mix(tile(c, "#7d4322"), tile(c, "#b5743c"), step(0.35, 0.65, k + 0.12 * hand(c.P, 0.10, i)))      # the side it sleeps on top
+            low = step(0.08, -0.04, k)                                                                              # and the one that shines: a clip rolls it over
+            a = mix(a, mix(tile(c, col), tile(c, AMBER_CORE), step(-0.10, -0.45, k)), low)
             d = plain(c, a, 0.35, edgy=0.0)
             d["emit"] = 0.06 + 0.84 * low
             return d
-        out.append(ball(0.118, 9, 32, skin).move(*(o + N * 0.02)).on(f"seed{i}").set(name="seed", dens=0.9, alone=True))
+        out.append(ball(SEED, 11, 44, skin).move(*(o + N * 0.11)).on(f"seed{i}").set(name="seed", dens=0.9, alone=True))
     return out
 
 
@@ -173,7 +171,7 @@ def recall_lotus(textures=True):
     b("stem", (0, 0.18, 0.12), "ground")
     b("pod", NECK, "stem")
     for i in range(len(SEEDS)):
-        b(f"seed{i}", spot(i), "pod")
+        b(f"seed{i}", spot(i) + N * 0.11, "pod")
     for i, a in enumerate((-158, -112, -66, -22, 28, 152)):
         k = math.radians(a)
         b(f"petal{i}", NECK + N * 0.16 + (X * math.cos(k) + U * math.sin(k)) * 0.30, "pod")
