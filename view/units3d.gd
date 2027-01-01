@@ -264,7 +264,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			o.n.rotation.y = -u.face
 	if o.play == null:
 		return
-	if _turning(o, u):
+	if _growing(o, u, tick) or _turning(o, u):
 		return
 	if _special(o, u, tick):
 		return
@@ -341,6 +341,17 @@ func _loop(p: AnimationPlayer, clip: String) -> bool:
 		p.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		p.speed_scale = 1.0
 		p.play(clip, 0.12)
+	return true
+
+
+## Plants with a clip `grow` unfold while the field lets them in; its end is the moment they are ready.
+func _growing(o: Dictionary, u: RefCounted, tick: int) -> bool:
+	if not u.buff("egg") or not o.play.has_animation("grow"):
+		return false
+	if o.play.current_animation != "grow":
+		o.play.speed_scale = 1.0
+		o.play.play("grow", 0.0)
+		o.play.seek(maxf(0.0, o.play.get_animation("grow").length - (u.buffs.egg.until - tick) / 20.0))
 	return true
 
 

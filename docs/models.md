@@ -154,7 +154,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | | The idea one remembers |
 | --- | --- |
 | Thornblade | a cloven seed for a helm, lit from within, between two horns; his blade is a leaf of light |
-| Ironbark | a hollow log with a forge in it, under foliage cut in tiers |
+| Ironbark | a hollow log with a forge in it, under foliage cut in tiers (painted anew: [painted-plants.md](painted-plants.md)) |
 | Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it |
 | Sun Reed | a sunflower whose heart is a sun, on four reeds |
 | Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between |
