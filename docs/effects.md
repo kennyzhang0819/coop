@@ -4,6 +4,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 
 ![States](images/fx/states.jpg)
 ![Areas](images/fx/zones.jpg)
+![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
 | File | What |
 | --- | --- |
