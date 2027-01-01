@@ -5,7 +5,7 @@ extends SceneTree
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
-const MID := Vector2(62, 56)
+const MID := Vector2(96, 36)
 ## A building in hand: what, and where from the middle of the hall.
 const PLACES := {"fits": ["archer_range", Vector2(7, 7)], "poor": ["archer_range", Vector2(7, 7)], "ground_bad": ["archer_range", Vector2(7, 1)], "too_far": ["archer_range", Vector2(17, 8)],
 	"again": ["counting_house", Vector2(8, 7)]}

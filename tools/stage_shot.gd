@@ -6,7 +6,7 @@ extends SceneTree
 
 const Defs := preload("res://sim/defs.gd")
 const DT := 0.05
-const MID := Vector2(68.5, 51.5)
+const MID := Vector2(96, 36)
 
 # whose, what his side has, what the foe sends from where, when the power is called and where, when the film begins
 const SCENES := {

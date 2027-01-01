@@ -127,7 +127,7 @@ func on(p: Vector2) -> Vector2:
 func battle() -> void:
 	board.open("moor")
 	await frames()
-	ok(stage.place == "The ford road" and stage.mid.distance_to(Vector2(58, 60)) < 14.0 and Rect2(44, 34, 48, 48).has_point(stage.mid), "the demo opens at the painted ford road, %s" % stage.mid)
+	ok(stage.place == "The north bridge" and stage.mid.distance_to(Vector2(119, 42)) < 14.0, "the demo opens at the north bridge, %s" % stage.mid)
 	var high: Array = board.world.units.filter(func(u: RefCounted) -> bool: return u.d.armed and not u.d.has("worker") and not u.structure and not u.air and board.world.land_at(u.pos) != board.world.land_at(stage.mid))
 	ok(high.is_empty(), "and nobody of it stands on the cliff")
 	ok(board.fault() == "", "with nothing missing")

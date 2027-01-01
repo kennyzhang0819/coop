@@ -13,7 +13,7 @@ const FLY: Array[String] = ["skyhawk", "dew_lens", "bat", "chopper"]
 const SHORT: Array[String] = ["open1", "open12", "open40", "open100", "big12", "huge9", "tight6", "near40", "corner40", "gap1", "gap12", "gap40", "twogaps", "bridge40", "headon", "lane10", "lake1", "lake40", "base30", "pocket12",
 	"inrock12", "wall12", "idle20", "hold20", "melee", "blades", "swarm", "house", "workers", "built", "shut", "gate", "again", "chase", "follow", "flyers", "heap", "heapfly", "free"]
 const MAPS := { # from, to
-	"foundry": [Vector2(20, 36), Vector2(152, 136)], "moor": [Vector2(33, 36), Vector2(150, 92)], "mesa": [Vector2(64, 33), Vector2(146, 140)],
+	"foundry": [Vector2(40, 44), Vector2(206, 204)], "moor": [Vector2(42, 40), Vector2(206, 196)], "mesa": [Vector2(44, 42), Vector2(206, 196)],
 	"trains": [Vector2(20, 27), Vector2(110, 86)], "nights": [Vector2(40, 64), Vector2(22, 90)], "bell": [Vector2(36, 24), Vector2(104, 100)],
 }
 const WHAT := {
@@ -283,7 +283,7 @@ func _bite(them: Array, foe: Unit, how := "attack") -> void:
 
 func _workers(_n: int) -> void:
 	w = World.new()
-	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
+	w.begin({"mission": "trains", "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	who = w.units.filter(func(u: Unit) -> bool: return u.d.has("worker"))
 	till = 30.0
 	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined + w.players[1].mined
@@ -393,7 +393,7 @@ func _map(m: String, n: int) -> void:
 	w.begin({"mission": m, "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	w.step()
 	send(crowd(MIX, n, MAPS[m][0], ceili(sqrt(n)), 1.3), w.near_free(MAPS[m][1]))
-	limit = 110.0
+	limit = 150.0
 
 
 # --- playing and counting ---

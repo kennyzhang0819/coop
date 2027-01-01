@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless --path . -s tools/fx_bench.gd -- map=moor [spells=0]. CPU only; draws and triangles: run it under xvfb with look=1.
 
 const Defs := preload("res://sim/defs.gd")
-const MID := Vector2(68.5, 51.5)
+const MID := Vector2(96, 36)
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "quillback", "howitzer", "ironbark", "rhino", "bramble", "bat", "flamer", "slinger", "dew_lens"]
 
 

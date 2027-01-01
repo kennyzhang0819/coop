@@ -6,7 +6,7 @@ extends SceneTree
 
 const Defs := preload("res://sim/defs.gd")
 const DT := 0.05
-const AT := Vector2(68.5, 51.5)
+const AT := Vector2(96, 36)
 
 # who casts it, if not the first who has it; where he stands and where it goes, from the middle; who is there; how much is seen
 const HOW := {

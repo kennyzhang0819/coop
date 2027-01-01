@@ -5,7 +5,7 @@ extends SceneTree
 ## ffmpeg -framerate 15 -i <folder>/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 23 clip.mp4
 
 const FPS := 15
-const MID := Vector2(62, 56)
+const MID := Vector2(96, 36)
 
 var board: Node
 var play: Node

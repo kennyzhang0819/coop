@@ -28,7 +28,8 @@ func _init() -> void:
 		for i in 20 * 30:
 			w.step()
 		ok(his(w) == 0 and w.players[1].ore == 0.0 and w.players[1].supply == 0.0 and w.state == "playing", "%s: nobody in the second place" % m)
-		var at := Vector2(w.map.starts[1][0], w.map.starts[1][1])
+		ok(w.map.starts.size() == 1, "%s has one start" % m)
+		var at := Vector2(w.map.expands[0][0], w.map.expands[0][1])
 		var near := func(what: String) -> int: return w.units.filter(func(u: RefCounted) -> bool: return u.d.get("resource", "") == what and u.pos.distance_to(at) < w.MINES).size()
 		w.players[0].ore = 5000.0
 		ok(near.call("ore") >= 8 and near.call("gas") >= 2 and w.place_error(0, "citadel", at, false) == "", "%s: a free expansion there, %d ore and %d vents %s" % [m, near.call("ore"), near.call("gas"), w.place_error(0, "citadel", at, false)])
@@ -40,7 +41,7 @@ func _init() -> void:
 				w._cleared(c)
 				ok(w.players[0].mined - had >= c.d.pays[0] and w.players[1].ore == 0.0 and w.players[1].mined == 0.0, "%s: a camp pays the player and nobody else" % m)
 				break
-	ok(his(game({"mission": "moor", "commanders": ["marshal", "gardener"]})) > 10, "with an ally he has his base")
+	ok(his(game({"mission": "trains", "commanders": ["marshal", "gardener"]})) > 10, "with an ally he has his base, on a map with a place for him")
 	ok(his(game({"game": "freight", "commanders": ["marshal", "gardener"]})) == 0, "but the large maps have no place for him")
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
@@ -50,7 +51,7 @@ func _init() -> void:
 		board.setup.ally = ally
 		for mission: String in ["", "freight"]:
 			board.setup.mission = mission
-			board.open("moor")
+			board.open("trains")
 			var there := ally != "" and mission == ""
 			ok((his(board.world) > 0) == there and board.play.hud.ally().is_empty() != there and ("bloomwood" in board._who_may_come()) == (ally != ""), "%s, %s: on the land, on the HUD and loaded" % ["freight" if mission != "" else "sandbox", "with him" if there else "without him nothing of him"])
 	board.free()

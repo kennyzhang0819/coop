@@ -3,7 +3,7 @@ extends SceneTree
 ## map=moor <folder>:<headon|turn|melee|idle> [frames=60] [from=<seconds into it>]. Then: ffmpeg -framerate 12 -i <folder>/%03d.jpg out.mp4
 
 const MIX: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "thornblade", "archer", "rhino"]
-const LOOK := {"headon": [Vector2(90, 76), 36.0, 5.5], "turn": [Vector2(66, 95), 34.0, 1.5], "melee": [Vector2(64, 110), 22.0, 1.5], "idle": [Vector2(66, 110), 30.0, 1.5]}
+const LOOK := {"headon": [Vector2(128, 64), 36.0, 5.5], "turn": [Vector2(82, 104), 34.0, 1.5], "melee": [Vector2(92, 36), 22.0, 1.5], "idle": [Vector2(96, 36), 30.0, 1.5]}
 
 var board: Node
 
@@ -44,21 +44,21 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	match what:
 		"headon":
-			send(crowd(MIX, 18, Vector2(91, 50), 5), {"t": "move", "p": Vector2(90, 104)})
-			send(crowd(MIX, 18, Vector2(91, 102), 5), {"t": "move", "p": Vector2(91, 48)})
+			send(crowd(MIX, 18, Vector2(128, 48), 5), {"t": "move", "p": Vector2(128, 82)})
+			send(crowd(MIX, 18, Vector2(128, 82), 5), {"t": "move", "p": Vector2(129, 46)})
 		"turn":
-			send(crowd(MIX, 40, Vector2(60, 82), 6), {"t": "move", "p": Vector2(84, 102)})
+			send(crowd(MIX, 40, Vector2(64, 98), 6), {"t": "move", "p": Vector2(92, 118)})
 		"melee":
-			var foe: RefCounted = board.world.spawn("brute", 2, Vector2(68, 110))
+			var foe: RefCounted = board.world.spawn("brute", 2, Vector2(96, 36))
 			foe.hp_max = 1e6
 			foe.hp = 1e6
 			foe.buffs["stun"] = {"until": 99999, "v": 1.0, "by": 0}
 			for i in 10:
 				board.world.step()
-			send(crowd(["wolf", "thornblade"], 18, Vector2(56, 108), 4, 1.2), {"t": "amove", "p": foe.pos})
+			send(crowd(["wolf", "thornblade"], 18, Vector2(84, 36), 4, 1.2), {"t": "amove", "p": foe.pos})
 		"idle":
-			crowd(["archer", "wolf", "thornblade"], 15, Vector2(66, 110), 3, 1.1)
-			send(crowd(MIX, 16, Vector2(54, 110), 4), {"t": "move", "p": Vector2(80, 108)})
+			crowd(["archer", "wolf", "thornblade"], 15, Vector2(96, 36), 3, 1.1)
+			send(crowd(MIX, 16, Vector2(84, 36), 4), {"t": "move", "p": Vector2(110, 36)})
 	board.cam.dist = LOOK[what][1]
 	board.cam.look_at_place(LOOK[what][0])
 	RenderingServer.render_loop_enabled = false

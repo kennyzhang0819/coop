@@ -11,7 +11,7 @@ func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	var out := "colours.png"
 	var map := "moor"
-	var at := Vector2(62, 56)
+	var at := Vector2(96, 36)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			out = a.substr(4)
