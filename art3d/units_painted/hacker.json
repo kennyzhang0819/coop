@@ -1,0 +1,51 @@
+{
+ "faction": "humans",
+ "height": 1.1,
+ "wide": 1.09,
+ "tris": 3652,
+ "parts": 28,
+ "bones": 23,
+ "air": true,
+ "down": 0.9,
+ "clips": {
+  "RESET": {
+   "seconds": 0.1,
+   "loop": false
+  },
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "jam": {
+   "seconds": 1.2,
+   "loop": false,
+   "hit": 0.12
+  },
+  "corrode": {
+   "seconds": 1.3,
+   "loop": false,
+   "hit": 0.12
+  },
+  "autogun": {
+   "seconds": 1.0,
+   "loop": false,
+   "hit": 0.1
+  },
+  "death": {
+   "seconds": 1.7,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.8,
+   "loop": false
+  }
+ }
+}
