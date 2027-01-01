@@ -5,7 +5,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
 const SANDBOX := "No goals, no clock: a land, its camps, and all there is to build."
-const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"]]
+const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"], ["moor_wide", "Large moor"]]
 
 var menu: Control
 var _told := {} # the mission, as its file tells it

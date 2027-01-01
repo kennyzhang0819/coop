@@ -47,7 +47,7 @@ func _ready() -> void:
 
 ## On a map just opened.
 func begin() -> void:
-	_mid = SPOTS[board.name_of]
+	_mid = SPOTS.get(board.name_of, Vector2(board.world.size) / 2.0)
 	_ids = [[], []]
 	_next = 0
 	board.cam.look_at_place(_mid)
