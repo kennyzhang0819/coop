@@ -34,7 +34,7 @@ func _steps() -> void:
 	b.flush()
 	node.add_child(b.node)
 	t = _note("dress", t)
-	var near := Stones.new(theme.get("art", "painted/"), ground)
+	var near := Stones.new(l.ground_art(), ground)
 	near.stand(near.build())
 	node.add_child(near.node)
 	t = _note("stones", t)
@@ -86,7 +86,7 @@ func _build() -> void:
 
 ## The painted shade as one small picture of the map, for units to stand in (view/shaders3d/painted_light.gdshaderinc).
 func _sunny() -> void:
-	var i := Kit.image(theme.get("art", "painted/") + "open").duplicate() as Image
+	var i := Kit.image((land as PaintedLand).ground_art() + "open").duplicate() as Image
 	if i.is_compressed(): # from the second start on (Kit.image)
 		i.decompress()
 	i.clear_mipmaps()

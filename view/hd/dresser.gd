@@ -46,7 +46,7 @@ static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) 
 	var theme_name: String = read(DIR + name + ".json").theme
 	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
 	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd_painted/painted.gd")
-	Kit.begin(theme_name, words)
+	Kit.begin(theme_name, words + str(read(DIR + name + ".json").get("ground", "")))
 	var d: RefCounted = (load(own) as GDScript).new(m, name, old, say)
 	Kit.end()
 	return d

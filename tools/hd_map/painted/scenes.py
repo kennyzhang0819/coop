@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import struct
 
 LOW = 0.36  # one steps over it
 TAN = 0.6745  # of the camera: metres north hidden by a metre of height (tests/painted_check.gd)
@@ -38,9 +39,26 @@ SCENES = {
     "boards": [("planks", 0, 0, 0), ("sherds", 1.2, 0.5, 0)],
 }
 MORE = {"lamp": [("painted/props/lamp_post", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 0.95, 2.28)], "fire": [("painted/props/campfire", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 1.0, 0.12)]}
-SIZES = {("painted/props/" + k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "props.json"))).items()}
-SIZES.update({"painted/lit/wick": [-0.2, -0.2, 0.2, 0.2, 0.5], L + "fern_a": [-0.7, -0.6, 0.7, 0.6, 1.2], L + "fern_b": [-0.6, -0.5, 0.6, 0.5, 0.7], L + "bush_a": [-0.8, -0.7, 0.8, 0.7, 1.2], L + "bush_b": [-0.8, -0.7, 0.8, 0.7, 1.2],
-              "painted/timber/log": [-2.6, -0.9, 2.2, 0.9, 1.0], "painted/caps/cap_a": [-0.5, -0.5, 0.5, 0.5, 0.8], "painted/caps/cap_b": [-0.5, -0.5, 0.5, 0.5, 0.6], "painted/posies/bed_a": [-0.8, -0.6, 0.8, 0.6, 0.3], "painted/timber/boat": [-2, -0.9, 2, 0.9, 0.9]})
+
+
+def sizes(root):
+    """Of every baked piece: [x0, y0, x1, y1, height], y to the south, from the files themselves."""
+    out = {}
+    for folder, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".glb"):
+                raw = open(os.path.join(folder, f), "rb").read()
+                j = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+                name = os.path.relpath(os.path.join(folder, f[:-4]), root).replace(os.sep, "/")
+                for n in j["nodes"]:
+                    if "mesh" in n:
+                        q = [j["accessors"][p["attributes"]["POSITION"]] for p in j["meshes"][n["mesh"]]["primitives"]]
+                        lo, hi = [min(a["min"][k] for a in q) for k in range(3)], [max(a["max"][k] for a in q) for k in range(3)]
+                        out[name + "/" + n["name"]] = [round(v, 2) for v in (lo[0], lo[2], hi[0], hi[2], hi[1])]
+    return out
+
+
+SIZES = sizes(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art3d", "hd"))
 
 
 P_, T_ = "painted/props/", "painted/timber/"
@@ -70,7 +88,7 @@ class Places:
             if any(self.cell(*p) for p in core):
                 return "stands where one walks"
         else:
-            return "" if all(self.cell(*p) == self.cell(x, y) for p in pts) else "lies over an edge"
+            return "" if "fern" in name or all(self.cell(*p) == self.cell(x, y) for p in pts) else "lies over an edge"
         if name in THIN:
             return ""
         hit = set()
