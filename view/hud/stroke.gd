@@ -4,7 +4,7 @@ extends "res://view/hud/base.gd"
 
 const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
-const CELL := 48.0 # of the grid, five by three
+const CELL := 51.0 # of the grid, five by three
 const FACE := 92.0
 const SINGLY := 36 # up to so many are shown one by one
 const WET := 0.20 # seconds it takes to be painted
@@ -444,7 +444,7 @@ func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 	Brush.frame(ci, "a_dab", r.grow(px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
 	if s.get("on", false):
 		Brush.frame(ci, "a_dab_white", r, Color(Brush.GOLD, 0.55))
-	Brush.picture(ci, s.pic, r.grow(-px(5) if st != 2 else -px(7)), tint_of(s))
+	Brush.picture(ci, s.pic, r.grow(-px(3) if st != 2 else -px(5)), tint_of(s))
 	if s.has("cd"):
 		Brush.pie(ci, r.get_center(), r.size.x * 0.46, s.cd)
 		Brush.text(ci, r.get_center(), str(ceili(s.secs)), font_px(18), Brush.CREAM, 0, true, true)
