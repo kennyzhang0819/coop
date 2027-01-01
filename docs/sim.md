@@ -150,7 +150,7 @@ Before this was rewritten (`main` at 02d97be) and after, means of two runs:
 | 40 across each of the six maps | 40.4 → 41.4 | 45.5 → 44.4 | 1.08 → 1.06 | 1.88 → 0.32 | 0.87 → 0.30 | 0.0 → 0.0 |
 | 100 across each of the six maps | 41.9 → 42.6 | 61.4 → 51.9 | 1.20 → 1.11 | 4.40 → 0.84 | 0.85 → 0.36 | 0.0 → 0.1 |
 
-Claws round a target: as many bite as before, and turn about half as often. Two bases of 22 workers bring 740 ore in half a minute instead of 695. A battle of 300 costs the sim what it did; 300 who only walk, an eighth more.
+Claws round a target: as many bite as before and they jump direction half as often, but the eighth begins 0.3 to 1.2 s later. Two bases of 22 workers bring 740 ore in half a minute instead of 695. Cost of a tick, the new targeting included: a battle of 200 3.0 ms instead of 2.8, 300 who only walk 3.8 instead of 3.3, two bases of 40 workers 1.0 instead of 0.7.
 
 Decided on the way: bodies may be slowed by one another but never sped up; the 0.85 for large bodies (theirs in StarCraft II are smaller against rock too); two groups of friends that meet pass through each other by sidestepping, not by one group waiting.
 

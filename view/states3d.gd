@@ -242,7 +242,7 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		var wide: float = (u.r * 1.25 + 0.2) * (0.4 + 0.6 * k)
 		fx.skin_now(2, at + Vector3(0, tall * 0.4 * k + 0.2, 0), Vector3(wide, (tall * 0.7 + 0.2) * (0.4 + 0.6 * k), wide), Looks.tone("cyan"))
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
-		return Vector3.ONE * lerpf(0.15, 1.0, k)
+		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
 	if fx.brood.egg(u, at, big * 1.15, left):
 		return Vector3.ONE * 0.01

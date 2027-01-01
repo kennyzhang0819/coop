@@ -524,7 +524,7 @@ func _cry(t: Unit, u: Unit) -> void:
 		return
 	_cries[cell] = tick
 	for o in near(t.pos, HELP, t.team):
-		if o == t or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.worker or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
+		if o == t or o.tame or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.worker or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
 			continue
 		if u.pos.distance_to(o.home) > LEASH and not _can_now(o, u):
 			continue
