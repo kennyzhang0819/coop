@@ -50,6 +50,9 @@ func _steps() -> void:
 	else:
 		_pool(Rect2(Vector2.ZERO, Vector2(ground.size)).grow(Ground.PAD))
 	_fires(look.get("fires", []))
+	if theme.has("mist"): # what the land ends in
+		for m: ShaderMaterial in materials:
+			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
 	_note("rest", t)
 
 

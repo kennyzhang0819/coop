@@ -69,7 +69,7 @@ The ten largest, twice as large:
 | `p_moss` | two waves of green, thorns that come and go, leaves |
 | `p_bile_rain` | pools that run into each other and boil; drops as thick as an arm |
 
-## Plants: sun, dew, leaves and roots; indigo for what is strange. Petals only for what heals and grows
+## Plants: sun, dew, leaves and roots; navy and silver, moonlight, for what is strange, coral for the Kite Bloom. Petals only for what heals and grows
 
 | Ability | What one sees |
 | --- | --- |
