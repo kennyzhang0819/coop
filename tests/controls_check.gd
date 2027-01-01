@@ -364,16 +364,23 @@ func as_marshal() -> void:
 	ok(range_.queue.size() == 2, "and so on")
 	await right(body(mine("archer")[7]))
 	ok(range_.rally_u == mine("archer")[7].id, "a right click on a unit: new ones join it")
+	var ore_: RefCounted = world.units.filter(func(u: RefCounted) -> bool: return u.d.get("resource", "") == "ore")[0]
+	play.orders.smart(ore_, ore_.pos)
+	ok(range_.rally_u == ore_.id and range_.rally == ore_.pos, "on ore: there")
+	play.orders.smart(range_, range_.pos)
+	ok(range_.rally == Vector2.INF, "on the house itself: nowhere")
 	var locker: RefCounted = mine("counting_house")[0]
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
 	await key(KEY_A)
 	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
-	await key(KEY_V)
-	ok(play.card.page == "more" and spot("big_guns").x > 0.0 and spot("stim").x < 0.0, "V: what did not fit on the first page")
-	await key(KEY_ESCAPE)
-	ok(play.card.page == "" and locker.queue.size() == 1, "Escape goes back and cancels nothing")
+	for k: String in ["h_attack", "h_armor", "long_coats"]:
+		world.players[0].ups[k] = 3
+	await frame()
+	ok(spot("fast_rotors").x > 0.0 and spot("big_guns").x > 0.0, "and take those of what is known")
+	for k: String in ["h_attack", "h_armor", "long_coats"]:
+		world.players[0].ups.erase(k)
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0

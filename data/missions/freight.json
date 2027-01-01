@@ -5,7 +5,7 @@
 "text": "The Blight moves its stock by night, over our own rails. Stop the trains.",
 "lives": {"casual": 4, "normal": 3, "hard": 2, "brutal": 2},
 "warn": 30,
-"hp": {"casual": 0.35, "normal": 0.6, "hard": 0.92, "brutal": 1.5},
+"hp": {"casual": 0.35, "normal": 0.7, "hard": 1.2, "brutal": 2.0},
 "speed": 0.95,
 "hitch": 5.3,
 "gap": 4.9,

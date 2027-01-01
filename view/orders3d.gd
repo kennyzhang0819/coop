@@ -242,7 +242,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 		_used()
 
 
-## Where new units go: a place, or one of ours, whom they join wherever he is by then.
+## Where new units go: a place, ore, a pump or a house, or one of ours, whom they join wherever he is by then.
 func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
 	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not u.d.has("warps"))
 	if them.is_empty():
