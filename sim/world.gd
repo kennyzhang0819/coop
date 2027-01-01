@@ -4,6 +4,7 @@ extends "res://sim/camps.gd"
 const Player := preload("res://sim/player.gd")
 
 const HEAL_LOOK := 9.0
+const PINGS: Array[String] = ["look", "danger", "coming"]
 
 var probe := Callable() # told after each part of a tick, by tools/sim_bench.gd
 
@@ -319,6 +320,7 @@ func _act(u: Unit) -> void:
 				u.tgt = 0
 		"hold":
 			u.moving = false
+			u.holds = true
 			_rest(u)
 			engage(u, 0.0)
 		"patrol":
@@ -506,6 +508,14 @@ func command(owner: int, c: Dictionary) -> String:
 			return power(owner, c.k, c.p)
 		"build":
 			return _tell_build(owner, c)
+		"ping": # a word to the other player, nothing in the game
+			if not c.get("k", "") in PINGS or not Rect2(Vector2.ZERO, Vector2(size)).has_point(c.p):
+				return "No room there"
+			if tick - players[owner].pinged < TICK / 2:
+				return "Not so fast"
+			players[owner].pinged = tick
+			emit("ping", c.p, {"k": c.k, "owner": owner})
+			return ""
 		"let_out": # one passenger; the ability unload lets out all
 			var b := unit(c.b)
 			if b != null and b.owner == owner and c.u in b.cargo:
@@ -568,6 +578,7 @@ func _order(owner: int, c: Dictionary) -> String:
 				u.orders.append({"t": "attack", "u": o.u})
 			continue
 		u.wake = 0
+		u.holds = false
 		if o.t == "stop":
 			u.orders.clear()
 			stop_cast(u)

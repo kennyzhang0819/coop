@@ -1,6 +1,6 @@
 {
 "army_cap": 80,
-"start": {"ore": 250, "oil": 75},
+"start": {"ore": 450, "oil": 150},
 "build_near": 15,
 "build_near_node": 7,
 "ore_trip": 7,

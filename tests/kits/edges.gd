@@ -230,3 +230,17 @@ func t_recall_from_a_field_of_eggs() -> void:
 	ok(g.pos.distance_to(c.pos) < 4.0 and in_gate.inside == g.id, "carriers come with their load")
 	run(0.6) # until nobody is pushed aside any more
 	ok(in_gate.pos == g.pos and a.pos.distance_to(c.pos) < 4.0, "")
+
+
+func t_ping() -> void:
+	var before: int = w.print_of()
+	var from: int = w.events.size()
+	eq(w.command(0, {"c": "ping", "k": "danger", "p": MID}), "", "said")
+	eq(w.command(1, {"c": "ping", "k": "coming", "p": MID}), "", "the other can speak at the same time")
+	var said: Array = w.events.slice(from).filter(func(e: Dictionary) -> bool: return e.e == "ping")
+	ok(said.size() == 2 and said[0].k == "danger" and said[0].owner == 0 and said[1].owner == 1 and said[0].pos == MID, "both are heard")
+	ok(w.command(0, {"c": "ping", "k": "look", "p": MID}) != "", "not twice at once")
+	eq(w.print_of(), before, "nothing changes in the game")
+	run(0.6)
+	ok(w.command(0, {"c": "ping", "k": "insult", "p": MID}) != "" and w.command(0, {"c": "ping", "k": "look", "p": Vector2(-3, 5)}) != "", "no other words, no place off the land")
+	eq(w.command(0, {"c": "ping", "k": "look", "p": MID}), "", "and after half a second again")

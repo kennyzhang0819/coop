@@ -149,6 +149,10 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 			if t != null:
 				fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.035 + 0.05 * k, Color(1.0, 0.85, 0.4, 0.5 + 0.5 * k))
 				fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.7 - 0.35 * k, Looks.tone("gold"))
+		"nuke": # the red thread from his glass to where it will fall
+			var eye: Vector3 = fx.Humans.bone(fx, u, "glass", fx.tip_of(u))
+			fx.streak_now(Looks.AIM, eye, fx.land_at(c.p, 0.1), 0.05 + 0.02 * sin(fx.now * 9.0), Color(1.0, 0.16, 0.10, 0.85))
+			fx.puff_now(Looks.GLOW, eye, 0.20 + 0.03 * sin(fx.now * 9.0), Color(1.0, 0.25, 0.15))
 		"yamato", "yamato_free":
 			var p: Vector3 = fx.tip_of(u)
 			fx.puff_now(Looks.GLOW, p, 0.6 + 2.0 * k, Looks.tone("fire"))
@@ -242,7 +246,7 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		var wide: float = (u.r * 1.25 + 0.2) * (0.4 + 0.6 * k)
 		fx.skin_now(2, at + Vector3(0, tall * 0.4 * k + 0.2, 0), Vector3(wide, (tall * 0.7 + 0.2) * (0.4 + 0.6 * k), wide), Looks.tone("cyan"))
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
-		return Vector3.ONE * lerpf(0.15, 1.0, k)
+		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
 	if fx.brood.egg(u, at, big * 1.15, left):
 		return Vector3.ONE * 0.01

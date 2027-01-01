@@ -168,3 +168,37 @@ func t_node() -> void:
 	ok(w.unit(pump.id) == null and c.pump == 0, "and tear it down if nobody holds it")
 	ok(all("vent").size() == 1 and all("vent")[0].tag == "node", "the vent is there for the next time")
 	eq(count("lost_node"), 1, "told")
+
+
+func t_dominated_is_not_gone() -> void:
+	var c := camp("bull")
+	var wolves := all("moor_wolf")
+	for u: Unit in wolves.slice(1) + all("moor_bull"):
+		w.gone(u)
+	var s := mine("sporecap", 0, 9)
+	eq(cast(s, "dominate", wolves[0]), "", "takes over the last one")
+	run(3)
+	eq(wolves[0].team, 0, "he is ours")
+	ok(c.state != Camps.CLEARED and count("cleared") == 0, "that does not clear the camp")
+	w.gone(s)
+	run(30)
+	ok(wolves[0].team == 1 and wolves[0].tame and wolves[0].pos.distance_to(c.posts[wolves[0].id]) < 2.0, "set free, he goes home")
+
+
+func t_camps_do_not_help_each_other() -> void:
+	camp("bull")
+	var other := w.add_camp("bull", MID + Vector2(0, -8))
+	run(0.5)
+	var a := mine("archer", 0, 12)
+	w.hurt(all("moor_bull")[0], 5.0, a)
+	run(0.2)
+	ok(other.ids.all(func(id: int) -> bool: return w.unit(id).tgt == 0 and w.unit(id).tame), "the one next to it sleeps on")
+
+
+func t_nobody_is_shot_from_outside() -> void:
+	var c := camp("bull")
+	var h := mine("howitzer_set", 0, 16.5)
+	tell(h, {"t": "attack", "u": all("moor_wolf")[2].id})
+	run(40)
+	eq(c.state == Camps.CLEARED, false, "a Howitzer beyond their leash does not clear a camp")
+

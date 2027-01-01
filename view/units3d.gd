@@ -12,6 +12,7 @@ const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.35 # how high their heads lie
+const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -112,7 +113,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
-					end = pre + "death"
+					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.fine:
@@ -294,7 +295,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
-	if _turning(o, u):
+	if _growing(o, u, tick) or _turning(o, u):
 		return
 	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
@@ -308,9 +309,16 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
 		clip = "close"
+	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
+		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
-	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
+	var mood := ""
+	for b: String in MOODS:
+		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
+			mood = MOODS[b]
+	var slow := 0.12 if mood == o.get("mood", "") else 0.45
+	for name: String in [mood + u.d.pre + clip, u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
 			if o.play.current_animation != name or (clip.begins_with("attack") and u.fire_tick != o.get("fired", -1)):
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
@@ -318,11 +326,12 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				if name != o.play.current_animation or not loop:
 					if name == o.play.current_animation: # the same blow again; into another clip it blends
 						o.play.stop(true)
-					o.play.play(name, 0.12)
+					o.play.play(name, slow)
+					o["mood"] = mood
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
-			if clip == "walk" and facts.has(step): # so that feet do not slide
+			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
 				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
 			elif clip in ["charge", "close"]:
 				pace = o.speed / float(facts.clips[clip].stride) * o.play.get_animation(name).length
@@ -376,6 +385,12 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 		return true
 	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["mine"] and not u.moving:
 		return _loop(p, "work")
+	if p.has_animation("align") and tick - u.cast_tick < float(facts_of(u.d.art).clips.align.seconds) * 20.0:
+		if p.current_animation != "align":
+			p.speed_scale = 1.0
+			p.play("align", 0.1)
+			o["mood"] = "a_"
+		return true
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
 	var spell := _spell(u)
@@ -442,6 +457,17 @@ func _loop(p: AnimationPlayer, clip: String) -> bool:
 		p.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 		p.speed_scale = 1.0
 		p.play(clip, 0.12)
+	return true
+
+
+## Plants with a clip `grow` unfold while the field lets them in; its end is the moment they are ready.
+func _growing(o: Dictionary, u: RefCounted, tick: int) -> bool:
+	if not u.buff("egg") or not o.play.has_animation("grow"):
+		return false
+	if o.play.current_animation != "grow":
+		o.play.speed_scale = 1.0
+		o.play.play("grow", 0.0)
+		o.play.seek(maxf(0.0, o.play.get_animation("grow").length - (u.buffs.egg.until - tick) / 20.0))
 	return true
 
 

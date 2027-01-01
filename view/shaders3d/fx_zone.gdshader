@@ -92,6 +92,14 @@ void fragment() {
 		add = in_it * (0.14 + full * (0.35 + 0.3 * beat));
 		float cross_ = smoothstep(0.05, 0.03, min(abs(at.x), abs(at.y)) * r) * step(0.75, d);
 		add = max(add, cross_ * in_it);
+	} else if (shape == 17) { // the foe is about to strike here: one turn of the brush, and red that runs out to it
+		float full = smoothstep(gone * r + 0.10, gone * r - 0.10, m);
+		float wide = 0.13 * (1.0 + 0.45 * sin(an * 2.0 + seed * 6.0) + 0.25 * sin(an * 5.0 + 2.0));
+		float dry = g(vec2(an * r * 0.10, m * 0.9) + seed);
+		body = vec3(0.95, 0.16, 0.08);
+		rim = smoothstep(r - wide - 0.05, r - wide, m) * smoothstep(r + 0.01, r - 0.03, m) * smoothstep(0.18, 0.34, dry + 0.1);
+		a = in_it * (0.10 + 0.26 * full + 0.14 * inner) * (0.8 + 0.4 * dry);
+		add = a;
 	} else if (shape == 8) { // nuke: the ring closes on a red dot
 		float close_ = mix(r, 0.3, gone);
 		float ring = smoothstep(0.16, 0.08, abs(m - close_));
@@ -161,7 +169,7 @@ void fragment() {
 	}
 	// a dark line inside the bright one, so that it holds on any ground
 	float dark = smoothstep(r - 0.24, r - 0.16, m) * smoothstep(r - 0.1, r - 0.13, m);
-	if (shape == 14 || shape == 5) {
+	if (shape == 14 || shape == 5 || shape == 17) {
 		dark = 0.0;
 	}
 	vec3 c = pow(body, vec3(2.2)) * add; // colours are written as seen

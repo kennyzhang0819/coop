@@ -500,7 +500,7 @@ func _enlist(u: Unit) -> void:
 	_hurts[s] = u.hurts
 	if u.varies or not u.buffs.is_empty():
 		_judge(u)
-	if u.heavy or (not u.orders.is_empty() and u.orders[0].t == "hold"):
+	if u.heavy or (u.holds and not u.moving):
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:
 		_heft[s] = u.r * u.r
