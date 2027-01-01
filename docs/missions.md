@@ -40,7 +40,7 @@ The large moor, alone. **By day one goes out and burns, by night one holds.** `d
 - **Won** when every house of the Blight is burned: 31, in ten hamlets and its heart. **Lost** when the last hall falls.
 - **Three roads lead to the base, and each is fed by the hamlets beside it.** When the last house beside a road is burned, nobody comes that way any more. So one chooses which side falls silent first: the north is rich and far, the east short, the south winding.
 - **By night** the swarm rises at the feet of the three roads, in a stream and not in one wave. Most of it goes where the army is, a part for the houses. At daybreak whatever is left of it burns. Burned houses take up to half of a night away, yet each night is worse than the one before.
-- **The fifth night does not end** (20:20). The sun stays down, and with every minute the swarm grows as with a night before. So a game is over by about 23 minutes, one way or the other.
+- **The fifth night does not end** (20:20). The sun stays down, and with every minute the swarm grows as with a night before. So a game is mostly decided by 25 minutes, one way or the other; only a Shepherd on Cruel still held out at 26.
 - When all three roads are silent the heart still sends its own, half as many.
 - **The night's monsters.** Four there are, three come in a game, in an order the seed draws: one from the second night on, one more each night. Driven off by night it is back the next one, with the wounds it had. By day it sleeps in its lair, which the map shows once it has come: who goes there kills it for good, 200 ore and 150 oil. **That is the bonus, 3 of 3.**
 
@@ -114,7 +114,7 @@ With the commanders of 1 January 2027, their powers used and no nodes. Two games
 | Long Night, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 14:46 to 17:21 |
 | Normal | 2 of 2 | 2 of 2 | 2 of 2 | 16:19 to 19:22 |
 | Hard | 1 of 2 | 2 of 2 | 0 of 2 | 15:32 to 17:53 |
-| Cruel | 0 of 1 | CRUELS | CRUELG | |
+| Cruel | 0 of 1 | undecided at 26:00 | 0 of 1 | |
 | Old Bell, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 17:45, the bell at 85 to 87% |
 | Normal | 2 of 2 | 2 of 2 | 2 of 2 | 17:50, the bell at 50 to 85% |
 | Hard | 1 of 2 | 2 of 2 | 0 of 2 | 18:00 to 18:25 |
