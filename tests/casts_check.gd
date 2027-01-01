@@ -1,0 +1,94 @@
+extends SceneTree
+## godot --headless --path . -s tests/casts_check.gd
+## Who has a clip for an ability plays it when the sim casts it: whole while he stands, over his steps when he walks.
+
+const Defs := preload("res://sim/defs.gd")
+const Units := preload("res://view/units3d.gd")
+const MID := Vector2(62, 58)
+var bad := 0
+var board: Node
+var w: RefCounted
+
+
+func ok(yes: bool, what: String) -> void:
+	print("ok    " if yes else "FAIL  ", what)
+	bad += 0 if yes else 1
+
+
+func _init() -> void:
+	Units.thrifty = false
+	board = load("res://scenes/main3d.tscn").instantiate()
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.open("bell")
+	w = board.world
+	for up: String in Defs.UPGRADES:
+		w.players[0].ups[up] = 1
+	for i in 40:
+		w.step()
+	var tried := 0
+	for kind: String in Defs.UNITS:
+		var d: Dictionary = Defs.UNITS[kind]
+		if d.has("resource") or d.has("b"):
+			continue
+		var clips: Dictionary = Units.facts_of(d.art).clips
+		for a: String in d.abilities:
+			if clips.has(a):
+				tried += 1
+				_cast(kind, a, clips[a])
+	ok(tried >= 2, "%d abilities have clips of their own" % tried)
+	board.free()
+	print("all good" if bad == 0 else "%d failed" % bad)
+	quit(1 if bad > 0 else 0)
+
+
+func _show() -> void:
+	w.step()
+	board.fx.take(w)
+	board.units.show_all(w, 1.0, true, 0.05)
+
+
+func _order(u: RefCounted, a: String, t: RefCounted) -> String:
+	var ab: Dictionary = Defs.ABILITIES[a]
+	var o := {"t": "cast", "a": a}
+	match ab.get("aim", ""):
+		"point": o["p"] = u.pos + Vector2(1.5, 0)
+		"enemy": o["u"] = t.id
+		"ally": o["u"] = u.id
+	return w.command(0, {"c": "order", "units": [u.id], "o": o})
+
+
+func _cast(kind: String, a: String, facts: Dictionary) -> void:
+	for walks in ([false, true] if facts.has("upper") else [false]):
+		var u: RefCounted = w.spawn(kind, 0, MID)
+		u.energy = u.energy_max
+		u.orders = [{"t": "hold"}]
+		var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
+		t.orders = [{"t": "hold"}]
+		_show()
+		if walks:
+			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})
+			for i in 6:
+				_show()
+		var why := _order(u, a, t)
+		var seen := false
+		var over := false
+		for i in 40:
+			_show()
+			var o: Variant = board.units.by_id.get(u.id)
+			if o == null:
+				break
+			seen = seen or o.play.current_animation == a
+			over = over or (o.get("layer") != null and o.layer.clip != null)
+			if seen or (walks and over):
+				if walks and over and not Defs.ABILITIES[a].has("channel"):
+					ok(o.play.current_animation != a, "%s casts %s walking, and his legs go on" % [kind, a])
+				break
+		ok(seen or (walks and over), "%s casts %s %s%s" % [kind, a, "walking" if walks else "standing", "" if why == "" else ": " + why])
+		for x: RefCounted in [u, t]:
+			if w.by_id.has(x.id):
+				w.gone(x)
+				w.units.erase(x)
+				w.by_id.erase(x.id)
+			board.units._drop(x.id)

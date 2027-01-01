@@ -31,6 +31,12 @@
   "death3": {
    "seconds": 1.5,
    "loop": false
+  },
+  "stim": {
+   "seconds": 1.0,
+   "loop": false,
+   "hit": 0.4,
+   "upper": "chest"
   }
  }
 }

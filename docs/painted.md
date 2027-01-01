@@ -6,11 +6,11 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 5 are painted, 17 are HD, 93 are simple.
+One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 are simple.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer | Mechanic, Sapper, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper | Mechanic, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | - | Ore Beetle, Dire Wolf, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -133,3 +133,18 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 ## Painting a piece of land
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
+
+## The Humans, painted
+
+What makes them: heavy steel with gold edges, draped cloth, a little gothic and a little steam, light that is blue and fire that is orange. Everyone has something a craftsman is proud of and something that is mended.
+
+![Sapper](images/units/sapper.jpg)
+
+| | Proud of | Mended | Clips of his own |
+| --- | --- | --- | --- |
+| Archer | the bow | - | `stim`: an arrow of light into his breast |
+| Sapper | a cannon that ends in battlements | a shoulder, a chimney | `stim_heavy`: he beats his breast and the furnace on his back gives him a dose |
+
+- `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
+- New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
+- See it cast in the game: `tools/act_shot.gd`.
