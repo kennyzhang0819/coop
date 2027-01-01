@@ -9,6 +9,7 @@ FLOOR, SIDE = 0.90, 1.32
 # at, yaw, roll, length: the heap, from below
 HEAP = [((-1.10, -0.42, FLOOR), 2, 0, 1.62), ((-1.08, 0.42, FLOOR), 177, 0, 1.58), ((0.62, -0.42, FLOOR), -3, 0, 1.66), ((0.66, 0.42, FLOOR), 182, 0, 1.60),
         ((-0.98, -0.28, FLOOR + 0.43), 4, 3, 1.40), ((-0.94, 0.30, FLOOR + 0.42), 176, -3, 1.36), ((-0.92, 0.02, FLOOR + 0.80), 3, 0, 1.50)]
+LOOSE = (6, 4, 5, 2)                                  # of these each has bones of its own: box0 ..., its lid boxlid0 ...
 OPEN = V(0.98, -0.14, FLOOR + 0.43)                  # the one with somebody at home
 STANDING = V(1.52, 0.52, FLOOR)
 CORNERS = [(2.02, 0.90, "L1"), (2.02, -0.90, "R1"), (-2.02, 0.90, "L2"), (-2.02, -0.90, "R2")]
@@ -32,11 +33,27 @@ def waggon():
     return out + coupling(-2.40) + coupling(2.40, False)
 
 
+def sleeper(l, k):
+    """Who lies in it, in his linen: no higher than the lid is thick."""
+    h = l * 0.19
+    dark = coffin(l * 0.90, lambda c: plain(c, "#1b1420", 0.9, edgy=0.05), False)[0].scale(1, 1, 0.10).move(0, 0, h - 0.012)
+    linen = lambda c: plain(c, mix(tile(c, "#a79f8e"), tile(c, "#6f685f"), step(0.25, 0.10, np.abs((c.P[:, 0] * 7 + 2 * c.P[:, 1]) % 1 - 0.5))), 0.9, edge="#d8d0bc", edgy=0.5)
+    body = limb([(-l * 0.36, 0, h + 0.02), (-l * 0.10, 0, h + 0.03), (l * 0.12, 0, h + 0.035), (l * 0.24, 0, h + 0.02)], [(0.06, 0.035), (0.10, 0.045), (0.14, 0.050), (0.08, 0.035)], (7, 6), (28, 50), linen, up=(0, 0, 1))
+    bone = lambda c: plain(c, mix(tile(c, "#b9b1a0"), tile(c, "#241a24"), step(0.030, 0.022, np.hypot(np.abs(c.q[:, 1]) - 0.032, c.q[:, 0] + 0.005)) * (c.N[:, 2] > 0.1)), 0.7, edge="#e0d8c6", edgy=0.5)
+    skull = ball(0.085, 7, 26, bone).scale(1.1, 0.95, 0.60).move(l * 0.33, 0, h + 0.04)
+    return [dark.set(name="dark", dens=0.3), body.set(name="linen", dens=0.7), skull.set(name="skull", dens=1.0)]
+
+
 def heap():
     out = []
     tones = ("#7d6a58", "#5c4a42", "#85745f", "#6b574a")
     for i, (at, yaw, roll, l) in enumerate(HEAP):
-        out += [p.on("heap") for p in turned(coffin(l, wood(tones[i % 4], wide=0.13, across=1)), at, yaw, 0, roll)]
+        case, lid = turned(coffin(l, wood(tones[i % 4], wide=0.13, across=1)), at, yaw, 0, roll)
+        if i not in LOOSE:
+            out += [case.on("heap"), lid.on("heap")]
+            continue
+        k = LOOSE.index(i)
+        out += [case.on(f"box{k}"), lid.on(f"boxlid{k}")] + [p.on(f"box{k}") for p in turned(sleeper(l, k), at, yaw, 0, roll)]
     # the open one: what is in it pushes at its lid
     l = 1.62
     case, lid = turned(coffin(l, wood("#94826b", "#5a4a40", wide=0.16, across=1)), OPEN, -7, 0, 3)
@@ -123,6 +140,10 @@ def freighter(textures=True):
     b("heap", (0, 0, FLOOR), "body")
     b("tarp", (-1.05, 0, 1.40), "heap")
     b("lid", tuple(OPEN + (-0.76, 0.10, 0.31)), "heap")
+    for k, i in enumerate(LOOSE):
+        at, yaw, _, l = HEAP[i]
+        b(f"box{k}", tuple(V(*at) + (0, 0, 0.12)), "heap")
+        b(f"boxlid{k}", tuple(V(*at) + (0, l * 0.19, l * 0.19)), f"box{k}")          # hinged on its left side
     b("hand", tuple(OPEN + (0.30, -0.16, 0.16)), "heap")
     b("upright", (1.70, 0.52, FLOOR), "heap")
     for x, y, n in CORNERS:

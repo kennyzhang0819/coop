@@ -231,7 +231,9 @@ func as_marshal() -> void:
 	await click(body(row[3]), "ctrl")
 	ok(sel.ids.size() == 6, "Ctrl+click takes all of a kind on the screen")
 	await key(KEY_ESCAPE)
-	ok(not hud.menu.visible, "Escape opens no menu in the middle of play")
+	ok(hud.menu.visible and sel.ids.size() == 6, "Escape with nothing to cancel: the menu, whoever is selected")
+	await key(KEY_ESCAPE)
+	ok(not hud.menu.visible and sel.ids.size() == 6, "and back")
 	await click(on(home))
 	OS.delay_msec(360)
 	button(body(row[0]), MOUSE_BUTTON_LEFT, true)
@@ -549,6 +551,18 @@ func as_marshal_army() -> void:
 	var want: float = board.cam.want
 	button(on(board.cam.target), MOUSE_BUTTON_WHEEL_UP, true)
 	ok(board.cam.want < want, "and the wheel zooms")
+	want = board.cam.want
+	var two := InputEventPanGesture.new()
+	two.position = on(board.cam.target)
+	two.delta = Vector2(0, 3)
+	root.push_input(two, true)
+	ok(board.cam.want > want, "two fingers on a trackpad too")
+	want = board.cam.want
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.position = two.position
+	pinch.factor = 1.3
+	root.push_input(pinch, true)
+	ok(board.cam.want < want, "and a pinch")
 	was = board.cam.target
 	button(Vector2(300, 200), MOUSE_BUTTON_MIDDLE, true)
 	var m := InputEventMouseMotion.new()

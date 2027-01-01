@@ -1,5 +1,6 @@
 """How the Freight Car moves: it rolls and rattles; its freight does not want to lie still."""
 from blight_moves import *
+from blight_wrecks import toss
 
 
 def clips(m):
@@ -112,10 +113,65 @@ def clips(m):
             p.turn(f"wheel{n}", x=8 * q * a)
             p.move(f"wheel{n}", 0.05 * q * a, 0, 0)
 
+    def wreck(q, leans=False):
+        """It runs into the one before it. q: to which side it falls, 1 is its left; leans: it runs up on the other and stays there."""
+        held = {}
+        KEEP = ("tarp", "lid", "upright", "hand", "box0", "box1", "box2", "box3")
+
+        def f(p, t):
+            s = t * 2.2
+            jolt = ease(s, (0, 0), (0.05, 1, "out"), (0.16, 0.15), (0.3, 0))
+            tail = ease(s, (0.02, 0), (0.24, 1, "out"), (0.60, 0, "in"))
+            if leans:
+                climb = ease(s, (0.04, 0), (0.55, 1, "out"))
+                j = settle(s, 0.62, 1, 3.0, 4.5)
+                p.move("body", -0.10 * jolt, 0.30 * q * climb, 0.56 * climb - 0.05 * max(-j, 0))
+                p.turn("body", y=7 * jolt - 21 * climb - 2.5 * j, x=-19 * q * climb + 4 * j, z=15 * q * climb)
+                away = 0.58
+            else:
+                fall = ease(s, (0.22, 0), (0.85, 1, "in"))
+                j = settle(s, 0.85, 1, 3.4, 5)
+                p.move("body", -0.12 * jolt, 0.80 * q * fall, 0.34 * tail + 0.16 * fall + 0.06 * max(j, 0))
+                p.turn("body", y=11 * tail - 2 * fall, x=(-88 * fall + 6 * j) * q, z=(24 if q > 0 else 30) * q * fall)
+                away = 0.66
+            up = p.world("body")
+            for n in "ABCD":
+                p.put(f"wheel{n}", up[1] + up[0] @ (rest[f"wheel{n}"] - rest["body"]), up[0] @ Matrix.Rotation(math.radians(70 * ease(s, (0, 0), (0.9, 1, "out")) * (1 if n in "AB" else -0.6)), 3, "Y"))
+            p.turn("lid", y=-16 * jolt - 14 * tail)
+            p.turn("heap", y=4 * jolt)
+            feel = ease(s, (0.05, 0), (0.25, 1))
+            p.move("hand", 0, -0.05 * feel, -0.34 + 0.40 * feel)
+            for i, b in enumerate(lamps):
+                o = 0.75 + 0.17 * ((i * 3) % 4)
+                p.size(b, ease(s, (o, 1), (o + 0.05, 1.35), (o + 0.16, 0.4), (o + 0.24, 0.8), (o + 0.5 + 0.1 * i, 0.001)))
+            if s <= away:
+                held.clear()
+                held.update({b: (p.world(b)[1].copy(), p.world(b)[0].copy()) for b in KEEP})
+                return
+            if leans:
+                rows = (("box0", (-1.5, 1.5, 2.6), (-60, 60, 50), -0.10, turn(y=3, z=40)), ("box1", (-2.3, 1.1, 2.0), (-50, 40, -30), -0.10, turn(x=-4, z=-28)), ("box2", (-1.0, 2.5, 2.4), (-90, 30, 60), 0.06, turn(x=-82, z=18)), ("box3", (-1.9, -1.3, 2.2), (70, 40, 30), -0.10, turn(x=5, z=12)),
+                        ("lid", (-0.4, 2.4, 2.8), (150, 90, 60), -0.18, turn(x=180, z=50)), ("upright", (1.1, 1.9, 2.2), (-40, 60, 30), -0.06, turn(y=88, z=52)), ("hand", (0.8, 2.3, 3.6), (200, 200, 60), -0.10, turn(x=-88, z=20)))
+            else:
+                rows = (("box0", (0.5, 2.9, 1.9), (-70, 50, 60), -0.10, turn(y=4, z=48)), ("box1", (-0.9, 2.3, 1.5), (-50, 20, -40), -0.10, turn(x=-5, z=-22)), ("box2", (0.0, 1.5, 2.5), (-120, 30, 40), 0.06, turn(x=-84 * q, z=10)), ("box3", (1.8, 2.3, 1.8), (-60, 60, 50), -0.10, turn(x=3, z=78)),
+                        ("lid", (1.1, 2.0, 3.0), (160, 90, 60), -0.18, turn(x=180, z=50)), ("upright", (1.6, 2.6, 2.4), (-60, 90, 40), -0.06, turn(y=86, z=30)), ("hand", (1.3, 3.1, 3.6), (200, 200, 60), -0.10, turn(x=-88, z=20)),
+                        ("tarp", (-1.5, 1.5, 3.3), (-60, 30, 30), 0.34, turn(x=-7, y=4, z=26)))
+            for b, v, spin, fl, end in rows:
+                at, R = held[b]
+                e = end if q > 0 else Matrix(((1, 0, 0), (0, -1, 0), (0, 0, 1))) @ end @ Matrix(((1, 0, 0), (0, -1, 0), (0, 0, 1)))      # the same seen in a mirror
+                toss(p, b, s, away, at, (v[0], v[1] * q, v[2]), (spin[0] * q, spin[1], spin[2] * q), fl, R, e)
+            for k, (o, a) in enumerate(((1.30, 128), (1.18, 112), (1.34, 150), (1.24, 138))):                                                       # they spring open where they land
+                w = ease(s, (o, 0), (o + 0.20, 1.08, "out"), (o + 0.34, 0.95), (o + 0.46, 1))
+                p.turn(f"boxlid{k}", x=-a * w)
+                p.move(f"boxlid{k}", 0, 0.05 * w, 0.04 * w)
+        return f
+
     m.info["stride"] = round(2 * math.pi * F.R, 2)
     m.info["long"] = 4.8
     m.clip("idle", 6.6, idle, True, dangles(True, (-0.4, 0.3, 0)))
     m.clip("walk", 1.2, walk, True, dangles(True, (-3.0, 0, 0)))
+    m.clip("wreck", 2.2, wreck(1), False, dangles(False, floor=-0.02))
+    m.clip("wreck2", 2.2, wreck(-1), False, dangles(False, floor=-0.02))
+    m.clip("wreck3", 2.2, wreck(1, True), False, dangles(False, floor=-0.02))
     m.clip("death", 2.4, topple, False, dangles(False, floor=0.1))
     m.clip("death2", 2.0, burst, False, dangles(False, floor=0.1))
     m.clip("death3", 2.6, burn, False, dangles(False, floor=0.1))
