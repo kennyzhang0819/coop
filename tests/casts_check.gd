@@ -59,8 +59,8 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	var o := {"t": "cast", "a": a}
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
-		"enemy": o["u"] = t.id
-		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a == "load" else u.id
+		"enemy", "unit", "own_building": o["u"] = t.id
+		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a in ["load", "transfuse"] else u.id
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
@@ -69,12 +69,21 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.energy = u.energy_max
 		u.orders = [{"t": "hold"}]
-		var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
+		var t: RefCounted = w.spawn({"energy": "sporecaller"}.get(Defs.ABILITIES[a].get("only", ""), "brute"), 2, MID + Vector2(4, 0)) # whom it may be cast on
+		t.energy = t.energy_max
 		t.orders = [{"t": "hold"}]
-		if a == "gum": # only on a structure
+		if a == "plague": # only on a flyer
+			t = w.spawn("moth", 2, MID + Vector2(4, 0))
+		elif a == "drink":
+			t = w.spawn("warren", 0, MID + Vector2(5, 0))
+		elif a == "gum": # only on a structure
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
+		elif a == "tumor": # only where moss grows
+			w.spawn("tumor", 0, MID + Vector2(-2, 2))
+			for i in 200:
+				w.step()
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})

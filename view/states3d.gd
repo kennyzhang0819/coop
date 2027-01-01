@@ -96,7 +96,7 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 			if name == "locking":
 				var t: RefCounted = fx.world.unit(u.buffs.locking.v)
 				if t != null:
-					fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
+					fx.streak_now(Looks.AIM, fx.units.place_of(u.id, "eye", fx.tip_of(u)), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
 					fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.45, Looks.tone("red"))
 			continue
 		if s.has("over"):
@@ -130,6 +130,9 @@ func _drift(shape: int, tint: Color, at: Vector3, u: RefCounted, tall: float) ->
 			fx.puff(shape, p, Vector3(0, 2.2, 0), 0.05, 0.04, 0.5, tint, 0, 0.6, 0, 0.5)
 		Looks.CROSS:
 			fx.puff(shape, p, Vector3(0, 1.2, 0), 0.16, 0.13, 0.8, tint, 0, 0.8)
+		Looks.FIRE when fx.Humans.bone(fx, u, "jet", Vector3.INF) != Vector3.INF: # out of its own pipes
+			for name: String in ["jet", "jet2"]:
+				fx.puff(shape, fx.Humans.bone(fx, u, name, at), Vector3(-cos(u.face), 0, -sin(u.face)) * 2.4, 0.16, 0.34, 0.3, tint, 0, 2, 1)
 		Looks.FIRE:
 			fx.puff(shape, at + Vector3(-cos(u.face) * u.r, tall * 0.4, -sin(u.face) * u.r), Vector3(-cos(u.face), 0, -sin(u.face)) * 2.0, 0.22, 0.4, 0.35, tint, 0, 2, 1)
 		_:

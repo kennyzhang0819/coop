@@ -62,7 +62,7 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
@@ -87,6 +87,7 @@ var _cause := {} # who was last hit -> {how, way, at}
 var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
+const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35]} # when the light of a painted house of the Blight bursts, and when it has come down
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
@@ -742,6 +743,7 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 ## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
 func _on_cast(e: Dictionary) -> void:
 	units.casts[e.u] = e.a
+	units.cast_at[e.u] = world.tick
 	var u: RefCounted = world.unit(e.u)
 	var drawn := false
 	if u != null and (sees(e.pos) or sees(e.to)):
@@ -825,6 +827,8 @@ func _over(p: Vector2) -> Vector3:
 	for team in 2:
 		for u: RefCounted in world.near(p, 0.05, team):
 			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+			if u.pos.distance_squared_to(p) < 0.01 and units.heals(u, world.tick):
 				return tip_of(u)
 	return super(p)
 
@@ -951,6 +955,9 @@ func _on_fire(e: Dictionary) -> void:
 	var look := Looks.read(e.w.fx)
 	if t != null and u.channel.get("a", "") == "barrage":
 		spells.say("shot_barrage", [spells, u, t])
+		return
+	if u.buff("locking") and t != null: # the sim sends no shot for these
+		Humans.locked(self, u, t, e)
 		return
 	if look.how in ["p", "s"]:
 		return # its shot does the rest
@@ -1183,6 +1190,23 @@ func _light_out(g: Vector3, reach: float) -> void:
 	jolt(g, 0.14)
 
 
+## A house of the Blight ends beside its clip: its light bursts, then it comes down; into the Wound the earth falls after the roots.
+func _house_of_the_dead(g: Vector3, r: float, burst: float, down: float, hole: bool) -> void:
+	later(burst, func() -> void: _light_out(g, r * 1.5))
+	for i in 9 if hole else 0:
+		later(0.75 + 0.11 * i, func() -> void:
+			var a := luck() * TAU
+			var out := Vector3(cos(a), 0, sin(a))
+			film(DIRT, g + out * r * 0.9 + Vector3(0, 0.3, 0), r * 0.35, r * 0.65, 0.7, earth(g, 0.8), DUST)
+			throw_(chips, g + out * r * 0.8 + Vector3(0, 0.4, 0), 4, Vector3.UP * 1.1 - out * 0.6, 3.0, 0.13, Color(0.36, 0.30, 0.25)))
+	later(down, func() -> void:
+		thump(g, 2.6)
+		jolt(g, 0.20)
+		_dust(g, 11, r * 1.2)
+		for i in 2: # under half its strength a mark has no embers in it
+			scar(CRACKED, g, r * 1.5, 20.0, luck() * TAU, Color(_soil(g), 0.49)))
+
+
 ## The ground breaks open where somebody climbs out of it (clip `rise`).
 func _show_risen() -> void:
 	for r: Array in units.risen:
@@ -1346,6 +1370,9 @@ func _on_die(e: Dictionary) -> void:
 	var way: Vector3 = c[1] if how != "" else Vector3.ZERO
 	var g := land_at(e.pos)
 	var r: float = e.r
+	if e.structure and ENDS.has(e.kind):
+		_house_of_the_dead(g, r, ENDS[e.kind][0], ENDS[e.kind][1], e.kind == "wound")
+		return
 	if e.structure:
 		_collapse(g, r, d.race)
 		return

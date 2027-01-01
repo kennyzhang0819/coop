@@ -1,0 +1,57 @@
+{
+ "faction": "humans",
+ "height": 1.49,
+ "wide": 1.99,
+ "tris": 6914,
+ "parts": 56,
+ "bones": 18,
+ "stride": 3.142,
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.9,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.6,
+   "loop": false,
+   "hit": 0.05,
+   "upper": "house"
+  },
+  "lock_on": {
+   "seconds": 0.7,
+   "loop": false,
+   "hit": 0.16,
+   "upper": "house"
+  },
+  "l_idle": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "l_attack": {
+   "seconds": 0.4,
+   "loop": false,
+   "hit": 0.03,
+   "upper": "house"
+  },
+  "l_walk": {
+   "seconds": 0.9,
+   "loop": true
+  },
+  "death": {
+   "seconds": 1.7,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.9,
+   "loop": false
+  }
+ }
+}

@@ -12,7 +12,7 @@ const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
-const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
+const MOODS := {"aligned": "a_", "locking": "l_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -23,6 +23,7 @@ var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has i
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var casts := {} # who cast what last, set by fx3d.gd
+var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
 var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
@@ -257,9 +258,19 @@ func tip_of(id: int, second := false) -> Vector3:
 	var o: Variant = by_id.get(id)
 	if o == null or o.bones == null:
 		return Vector3.INF
-	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip)).origin
+	return _place(o, o.tip2 if second and o.tip2 >= 0 else o.tip)
+
+
+## Where a bone is, with what the view turns after the clip.
+func place_of(id: int, bone: String, other: Vector3) -> Vector3:
+	var o: Variant = by_id.get(id)
+	return other if o == null or o.bones == null or o.bones.find_bone(bone) < 0 else _place(o, o.bones.find_bone(bone))
+
+
+func _place(o: Dictionary, bone: int) -> Vector3:
+	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(bone)).origin
 	if o.get("turret") != null:
-		var pose: Vector3 = o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip).origin
+		var pose: Vector3 = o.bones.get_bone_global_pose(bone).origin
 		var pivot: Vector3 = o.bones.get_bone_global_pose(o.turret.bone).origin
 		return o.bones.global_transform * (pivot + (pose - pivot).rotated(Vector3.UP, o.turret.angle))
 	if o.head != null: # turned after the clip, so the pose does not know
@@ -322,8 +333,18 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if blow == "attack":
 		blow = Habits.blow(o, u, tick)
 	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
-	if tick - u.fire_tick < shown:
-		clip = blow.trim_prefix(u.d.pre)
+	var mood := ""
+	for b: String in MOODS:
+		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
+			mood = MOODS[b]
+	if mood != "" and o.play.has_animation(mood + blow):
+		blow = mood + blow
+	var over: String = facts_of(u.d.art).get("clips", {}).get(blow, {}).get("upper", "")
+	if clip == "walk" and over != "": # who fires from a turret as he drives: his wheels go on
+		if u.fire_tick > 0 and u.fire_tick != o.get("fired", -1) and tick - u.fire_tick < 4:
+			_layer(o).start(o.play.get_animation(blow), over)
+	elif tick - u.fire_tick < shown:
+		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
@@ -332,10 +353,6 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
-	var mood := ""
-	for b: String in MOODS:
-		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
-			mood = MOODS[b]
 	var slow := 0.12 if mood == o.get("mood", "") else 0.45
 	for name: String in [mood + u.d.pre + clip, u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
@@ -416,11 +433,13 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 			p.play("align", 0.1)
 			o["mood"] = "a_"
 		return true
-	if u.d.has("heal") and tick - u.cast_tick < 6:
-		return _loop(p, "heal")
 	var spell := _spell(u)
 	if p.has_animation(spell) and spell != "cast":
-		return _cast(o, u, tick, spell)
+		if _cast(o, u, tick, spell):
+			return true
+		return heals(u, tick) and _loop(p, "heal")
+	if heals(u, tick):
+		return _loop(p, "heal")
 	if p.has_animation("cast"):
 		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
@@ -443,6 +462,17 @@ func _spell(u: RefCounted) -> String:
 	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
 
 
+func _layer(o: Dictionary) -> Layer:
+	if o.get("layer") == null:
+		o["layer"] = Layer.new()
+		o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
+	return o.layer
+
+
+func heals(u: RefCounted, tick: int) -> bool:
+	return u.d.has("heal") and tick - u.cast_tick < 6 and u.cast_tick > int(cast_at.get(u.id, -1))
+
+
 ## An ability with a clip of its own. Who waits for it (channel) plays it so that `hit` falls as the wait ends, or round and round
 ## if it is a loop. Who casts at once plays it whole while he stands, and over his steps and shots if it has `upper`.
 func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
@@ -456,23 +486,21 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 			p.speed_scale = 1.0
 			p.play(clip, 0.12, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
 		return true
-	if u.cast_tick <= 0 or tick - u.cast_tick >= float(facts.seconds) * 20.0:
+	var since: int = cast_at.get(u.id, u.cast_tick) if u.d.has("heal") else u.cast_tick
+	if since <= 0 or tick - since >= float(facts.seconds) * 20.0:
 		return false
-	var busy: bool = u.moving or u.fire_tick > u.cast_tick
-	if o.get("cast", -1) != u.cast_tick:
-		o["cast"] = u.cast_tick
+	var busy: bool = u.moving or u.fire_tick > since
+	if o.get("cast", -1) != since:
+		o["cast"] = since
 		if facts.has("upper"):
-			if o.get("layer") == null:
-				o["layer"] = Layer.new()
-				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
-			o.layer.start(p.get_animation(clip), facts.upper)
+			_layer(o).start(p.get_animation(clip), facts.upper)
 		if not busy:
 			var again := p.current_animation == clip
 			if again:
 				p.stop(true)
 			p.speed_scale = 1.0
 			p.play(clip, 0.0 if again else 0.1)
-	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+	if u.fire_tick > since and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()
 

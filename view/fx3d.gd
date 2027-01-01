@@ -869,7 +869,11 @@ func _on_spray(e: Dictionary) -> void:
 
 func _on_tongue(e: Dictionary) -> void:
 	if sees(e.pos) or sees(e.to):
-		streak(Looks.TONGUE, _over(e.pos), land_at(e.to, 0.8), 0.4, 0.5, Color(0.92, 0.35, 0.45))
+		var from := _over(e.pos)
+		for u: RefCounted in world.units:
+			if u.d.abilities.has("abduct") and u.pos.distance_to(e.pos) < 0.2 and units.tip_of(u.id) != Vector3.INF:
+				from = units.tip_of(u.id)
+		streak(Looks.TONGUE, from, land_at(e.to, 0.8), 0.2, 0.5, Color(0.86, 0.24, 0.32))
 		_dust(land_at(e.to), 6, 0.6)
 
 
