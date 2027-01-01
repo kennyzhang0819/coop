@@ -46,6 +46,11 @@ static func tex(name: String) -> Texture2D:
 	return _kept[name]
 
 
+## Lets go of one that is large and not needed any more.
+static func forget(name: String) -> void:
+	_kept.erase(name)
+
+
 ## A picture of art/hud/, in the middle of a box, as large as it may be.
 static func picture(ci: CanvasItem, path: String, box: Rect2, tint := Color.WHITE) -> void:
 	var t := tex(path)

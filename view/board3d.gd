@@ -98,7 +98,7 @@ func _heard() -> void:
 	play.heard()
 
 
-## What was chosen on the page before the game (view/hud/start.gd).
+## What was chosen on the page before the game (view/hud/prepare.gd).
 func start(pick: Dictionary) -> void:
 	setup.me = pick.me
 	setup.difficulty = pick.level

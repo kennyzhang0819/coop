@@ -1,5 +1,5 @@
 {
-"p_standard":{"name":"The Standard","icon":"standard","aim":true,"cd":75,"first":20,"r":8,"time":60,"heal":0.02,"haste":1.15,"text":"Stands for 60 s. New troops land there. Allies near it heal 2% a second, machines too, and attack 15% faster."},
+"p_standard":{"name":"The Standard","icon":"standard","aim":true,"cd":75,"first":20,"r":8,"time":60,"heal":0.03,"haste":1.2,"text":"Stands for 60 s. New troops land there. Allies near it heal 3% a second, machines too, and attack 20% faster."},
 "p_gunships":{"name":"Gunship Strike","icon":"volley","aim":true,"cd":150,"first":120,"time":25,"text":"Five Gunships fight there for 25 s."},
 "p_barrage":{"name":"Shelling","icon":"barrage","aim":true,"cd":120,"first":180,"r":5,"time":5,"text":"Twenty shells, 50 damage each."},
 "p_daybreak":{"name":"The Daybreak","icon":"army","aim":true,"cd":300,"first":300,"time":60,"text":"A flagship fights there for 60 s."},
