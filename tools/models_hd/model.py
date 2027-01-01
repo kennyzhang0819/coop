@@ -117,7 +117,8 @@ class Pose:
         return self
 
     def reach(self, upper, lower, end, target, pole):
-        """Two bones that bring `end` (a bone) to `target`; the joint points toward `pole` (a direction)."""
+        """Two bones that bring `end` (a bone) to `target`; the joint points toward `pole` (a direction). Folded past a right angle a limb
+        does not turn over about its own length: the side of each bone is worked out, not taken from the pole."""
         A, B, C = self.rest(upper), self.rest(lower), self.rest(end)
         at = self.world(upper)[1]
         l1, l2 = (B - A).length, (C - B).length
@@ -127,12 +128,11 @@ class Pose:
         pole = Vector(pole)
         side = (pole - way * pole.dot(way)).normalized()
         a = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
-        joint = at + way * (math.cos(a) * l1) + side * (math.sin(a) * l1)
-        # the bones' own plane at rest: toward where the joint already points
+        x, y = math.cos(a) * l1, math.sin(a) * l1
         full = (C - A).normalized()
         bent = (B - A) - full * (B - A).dot(full)
-        self.to(upper, frame(joint - at, side) @ frame(B - A, bent).transposed())
-        self.to(lower, frame(at + way * d - joint, side) @ frame(C - B, bent).transposed())
+        self.to(upper, frame(way * x + side * y, side * x - way * y) @ frame(B - A, bent).transposed())
+        self.to(lower, frame(way * (d - x) - side * y, side * (d - x) + way * y) @ frame(C - B, bent).transposed())
         return self
 
 
