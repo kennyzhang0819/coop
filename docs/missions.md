@@ -18,16 +18,17 @@ Numbers: `data/missions/freight.json`, times in seconds. Trains have `cross`, th
 
 ### How hard it is, by a script
 
-`tools/play_mission.gd` trains workers without a pause, takes a second base at 1:40 and a third at about 5:00, keeps three tenths of its army at home and sends the rest to the train nearest to getting away. It steps out of no circle, casts nothing, uses no powers and leaves the dens alone: better than a person with the economy, worse in a fight. Seeds 2, 3, 5, one against each mix.
+`tools/play_mission.gd` trains workers without a pause, takes a second base at 1:40 and a third at about 5:00, keeps three tenths of its army at home and sends the rest to the train nearest to getting away. It calls each power as it is ready, steps out of no circle, casts nothing and leaves the dens alone: better than a person with the economy, worse in a fight. No nodes. Two games each, against the Bile and the Flood (seeds 2 and 3); the Marshal four on Hard.
 
 | Won | Marshal | Shepherd | Gardener | Houses lost in a game |
 | --- | --- | --- | --- | --- |
-| Easy (two seeds) | 2 of 2 | 2 of 2 | 2 of 2 | none |
-| Normal | 3 of 3 | 3 of 3 | 3 of 3 | 0 to 2 |
-| Hard | 0 of 3 | 3 of 3 | 2 or 3 of 3 | 0 to 6 |
-| Cruel | 0 of 3 | 0 of 3, two of them at the last trains | 0 of 3 | 3 to 12 |
+| Easy, before the commanders were made anew | 2 of 2 | 2 of 2 | 2 of 2 | none |
+| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 1 to 3 |
+| Hard | 3 of 4 | 2 of 2 | 1 of 2 | 1 to 9 |
+| Cruel | 0 of 2 | 0 of 2, both at the last trains | 0 of 2 | 2 to 12 |
 
-- **The Marshal is behind**: on Hard he lets the third to sixth train through with 200 army. His army is the slowest, and the way from one track to the other is 80 cells; his pods and powers, which the script does not use, are made for that.
+- **The Marshal** lost every game on Hard before he had his Standard, with 200 army: his is the slowest, and the tracks lie 80 cells apart. Troops that land where he fights were the answer.
+- **The Bile**, which shoots, is the hardest mix.
 - **One army cannot be everywhere**: a script that took all of it to each alarm lost on Normal. Some have to stay at home.
 - **Who does nothing at all** has lost after 7:45, 5:53, 5:32 and 4:56 from Easy to Cruel.
 - **Quiet**: nobody is hit in the first three and a half minutes, unless one goes for a camp; later at most 68 s.
