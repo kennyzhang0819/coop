@@ -110,22 +110,6 @@
    }
   }
  },
- "drill_yard": {
-  "faction": "humans",
-  "height": 3.52,
-  "wide": 2.94,
-  "tris": 2326,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "first_light": {
   "faction": "plants",
   "height": 3.46,
