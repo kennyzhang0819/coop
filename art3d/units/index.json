@@ -680,40 +680,6 @@
    }
   }
  },
- "seed_gate": {
-  "faction": "plants",
-  "height": 1.93,
-  "wide": 2.09,
-  "tris": 2210,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.9,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   },
-   "set": {
-    "seconds": 1.2,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.1,
-    "loop": false
-   }
-  }
- },
  "smelter": {
   "faction": "humans",
   "height": 2.85,

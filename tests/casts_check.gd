@@ -60,7 +60,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
 		"enemy", "unit", "own_building": o["u"] = t.id
-		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a in ["load", "transfuse"] else u.id
+		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id # nobody is his own ally
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
