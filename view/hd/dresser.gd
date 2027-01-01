@@ -1,7 +1,7 @@
 extends RefCounted
 ## Dresses a map in the detailed look. Reads data/land/<map>.json, the plan, and data/land/themes/<theme>.json.
 ##   var d := Dresser.of(map, name, look); land.add_child(d.node); d.ground is what one walks on; d.materials take the fog.
-## See docs/art-maps.md.
+## See docs/land.md.
 
 const Kept := preload("res://view/cache3d.gd")
 const Ground := preload("res://view/ground.gd")
@@ -30,7 +30,7 @@ var _say := Callable()
 
 
 static func has(name: String) -> bool:
-	return FileAccess.file_exists(DIR + name + ".json")
+	return FileAccess.file_exists(DIR + plan_of(name) + ".json")
 
 
 static func read(path: String) -> Dictionary:
@@ -39,9 +39,9 @@ static func read(path: String) -> Dictionary:
 	return d
 
 
-## The plan a map is dressed by: with paint=1 the painted one, where there is one (docs/painted.md).
+## The plan a map is dressed by: the painted one, where there is one (docs/painted.md).
 static func plan_of(name: String) -> String:
-	return "painted/" + name if "paint=1" in OS.get_cmdline_user_args() and has("painted/" + name) else name
+	return "painted/" + name if FileAccess.file_exists(DIR + "painted/" + name + ".json") else name
 
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
@@ -148,7 +148,7 @@ func _steps() -> void:
 
 ## All that the look of a built map hangs on, for the key it is kept under. A dresser of its own adds its own folder.
 func built_from(key: String, own: Array[String] = []) -> Array:
-	var out: Array = [key, ground.key, map, look, theme, Kit.smooth, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
+	var out: Array = [key, ground.key, map, look, theme, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
 	for dir: String in ["res://view/hd/"] + own:
 		out.append_array(Kept.files(dir, [".gd"]))
 	for name: String in Kit.sets_of(var_to_str([theme, look])):

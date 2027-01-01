@@ -1,5 +1,5 @@
 extends RefCounted
-## Who is in the demo (docs/demo.md), and in what numbers they fight.
+## Who is in the demo (docs/demo-guide.md), and in what numbers they fight.
 
 const FACTIONS: Array[String] = ["humans", "beasts", "plants", "blight"]
 const NAMES := {"humans": "Humans", "beasts": "Beasts", "plants": "Plants", "blight": "Blight"}

@@ -1,6 +1,6 @@
 # Three ideas for the HUD
 
-Today's HUD is pixel art in dark brick and covers a quarter of the screen, also when nothing is selected. Here are three that are painted like the land and the units (docs/painted.md). The owner chose **A, One Stroke** (docs/hud.md). B and C are only pictures here; their code and art are in commit d860f70, where `hud=b` and `hud=c` still play.
+The first HUD was pixel art in dark brick and covered a quarter of the screen, also when nothing was selected. Here are three that were painted like the land and the units (docs/painted.md). The owner chose **A, One Stroke** (docs/hud.md). B and C are only pictures here; their code and art are in commit d860f70, where `hud=b` and `hud=c` still play.
 
 ![The same moment](images/hud/ideas-side-by-side.jpg)
 
@@ -20,7 +20,7 @@ Measured as the share of pixels the HUD changes, groups and one alarm included.
 - **Saves**: no boxes at all. All commands stand in one line, the letter under the picture and not on it. A power that is not ready shrinks to a dab with its time.
 - **Charm**: the torn edge of the brush, the selected one stepping out of a dab of his owner's colour, a gold line under it.
 - **Worse at**: a single unit of an army cannot be picked in it, only its kind (small bars show who is hurt). The stroke grows and shrinks, so a command is not always in the same place. It lies in the middle of the lower edge.
-- Pictures: [idle](images/hud/ideas-a-idle.jpg), [one](images/hud/ideas-a-one.jpg), [army](images/hud/ideas-a-army.jpg), [building](images/hud/ideas-a-house.jpg)
+- It has gone on since: docs/hud.md.
 
 ## B, The Cairn
 

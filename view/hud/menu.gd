@@ -1,13 +1,28 @@
-extends "res://view/hud_menu.gd"
+extends Control
 ## The pause menu, and the page at the end of a game.
 
 const Brush := preload("res://view/hud/brush.gd")
 
+var hud: CanvasLayer
+var spots: Array = []
 var over := "" # won or lost
 
 
 func _init(h: CanvasLayer) -> void:
-	super(h)
+	hud = h
+	visible = false
+
+
+func lay_out() -> void:
+	pass
+
+
+func open(on: bool) -> void:
+	visible = on
+	hud.play.paused = on
+	hud.held = ""
+	spots.clear()
+	queue_redraw()
 
 
 ## The game is over. Who closes the page looks on; it does not come back.

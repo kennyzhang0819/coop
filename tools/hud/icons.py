@@ -1,4 +1,4 @@
-"""python3 tools/hud/icons.py [out dir] [name,name]: the painted icons of the HUD, art/hud/icons/<name>.webp. Names are those of art/icons/."""
+"""python3 tools/hud/icons.py [out dir] [name,name]: the painted icons of the HUD, art/hud/icons/<name>.webp. Names are the `icon` in data/."""
 import math
 import sys
 import os

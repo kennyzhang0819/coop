@@ -90,7 +90,6 @@ func place_all() -> void:
 		n = Vector2(play.world.size)
 	var h := px(MAP_H)
 	map_box = Rect2(px(10), view.y - h - px(10), roundf(h * n.x / n.y), h)
-	minimap.edge(Brush.tex("frames/a_map"))
 	mid_box = Rect2(map_box.end.x + px(14), view.y - px(LINE) - px(4), maxf(0.0, view.x - map_box.end.x - px(22)), px(LINE))
 	card_box = mid_box
 	_ink.size = view
@@ -145,7 +144,7 @@ func draw_row(ci: Control) -> void:
 func draw_top(ci: Control) -> void:
 	# the menu
 	var m := Rect2(px(8), px(7), px(28), px(28))
-	Brush.picture(ci, Kit.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
+	Brush.picture(ci, Brush.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
 	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": "F10"}})
 	# what there is, from the right edge inward; the stroke runs dry toward the middle
 	var f := font_px(18)
@@ -166,7 +165,7 @@ func draw_top(ci: Control) -> void:
 	for i in all.size():
 		var q: Array = all[i]
 		var r := Rect2(x, box.position.y, ws[i], box.size.y)
-		Brush.picture(ci, Kit.icon(q[0]), Rect2(x, y - px(11), px(22), px(22)))
+		Brush.picture(ci, Brush.icon(q[0]), Rect2(x, y - px(11), px(22), px(22)))
 		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if q[2] else Brush.CREAM, -1, true)
 		spot(ci, r, {"id": "stock_" + q[0], "tip": func() -> Dictionary: return {"name": q[3]}})
 		x += ws[i]
@@ -212,7 +211,10 @@ func _draw_ink() -> void:
 		return
 	var box := _said
 	Brush.long(_ink, "a_stroke", box.grow_individual(px(10), px(4), px(10), px(4)), 150, 330)
-	Brush.long(_ink, "a_line", Rect2(box.position.x + px(70), box.end.y - px(6), box.size.x - px(150), px(5)), 60, 200, Color(1, 1, 1, 0.9))
+	# where the brush left the paper: a few drops of gold
+	for d: Array in [[-26.0, -62.0, 2.6], [-12.0, -47.0, 3.6], [-3.0, -56.0, 1.8], [-16.0, -14.0, 2.2]]:
+		var g := px(d[2])
+		Brush.frame(_ink, "a_dab_white", Rect2(box.end + Vector2(px(d[0]), px(d[1])) - Vector2(g, g), Vector2(g, g) * 2.0), Brush.GOLD)
 	var f := _face_box()
 	# the splash lands a little larger than it stays
 	var t := clampf((_ms() - _splash) / 180.0, 0.0, 1.0) if moves else 1.0
@@ -371,7 +373,7 @@ func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
 	var st := state(id, r)
 	if k.active:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.38))
-	Brush.picture(ci, Kit.kind(k.d.art), Rect2(r.position, _in(r)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
+	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)).grow(px(1) if st > 0 else 0.0), Color.WHITE if st > 0 or k.active else Color(0.86, 0.84, 0.92))
 	Brush.text(ci, Vector2(r.end.x, r.end.y - px(17 if r.size.y > px(40) else 12)), str(k.us.size()), font_px(15), Brush.CREAM, 1, true, true)
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
 	ci.spots.append({"r": r, "id": id, "wants": true, "act": pick_kind.bind(k.kind), "tip": null})
@@ -434,7 +436,7 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
 	var st := state(id, r)
 	if st > 0 or lit:
 		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(6)), Color(Brush.ENERGY, 0.5) if st > 0 else Color(Brush.GOLD, 0.32))
-	Brush.picture(ci, Kit.kind(o.d.art), Rect2(r.position, _in(r)))
+	Brush.picture(ci, Brush.kind(o.d.art), Rect2(r.position, _in(r)))
 	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(7), r.size.x - px(2), px(6)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
 	if o.shield_max > 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(11), r.size.x - px(2), px(4)), o.shield / o.shield_max, Brush.SHIELD)
@@ -454,7 +456,7 @@ func _pick_one(e: InputEventMouseButton, id: int) -> void:
 		_last_click = [0, -9999]
 		return
 	_last_click = [id, now, play.select.ids.duplicate()]
-	panel.pick(e, id)
+	pick(e, id)
 
 
 ## A second press lands where the first was, though what stood there is gone.
@@ -478,7 +480,7 @@ func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 	if q.part >= 0.0:
 		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), q.part, q.col)
 	if st > 0:
-		Brush.picture(ci, Kit.icon("cancel"), Rect2(r.position + Vector2(r.size.x * 0.5, 0), Vector2(r.size.x, r.size.x) * 0.5))
+		Brush.picture(ci, Brush.icon("cancel"), Rect2(r.position + Vector2(r.size.x * 0.5, 0), Vector2(r.size.x, r.size.x) * 0.5))
 	spot(ci, r, q)
 
 
@@ -512,7 +514,7 @@ func draw_card(ci: Control) -> void:
 	var c := step - px(4)
 	for i in cmds.size():
 		var s: Dictionary = cmds[i][1]
-		var r := Rect2(card_box.position.x + where[i] * step, card_box.position.y + px(7), c, c)
+		var r := Rect2(card_box.position.x + where[i] * step, card_box.position.y + px(5), c, c)
 		var st := state(s.id, r)
 		if s.get("on", false):
 			Brush.frame(ci, "a_dab_white", r.grow(px(2)), Color(Brush.GOLD, 0.55))
@@ -527,5 +529,5 @@ func draw_card(ci: Control) -> void:
 		if s.get("badge", "") != "":
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
 		if s.k != "":
-			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(8)), "Esc" if s.k == "Escape" else s.k, font_px(14) if s.k != "Escape" else font_px(12), Color(Brush.DIM, 0.6) if s.err != "" else Brush.GOLD, 0, true)
+			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else Brush.GOLD, 0, true)
 		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)

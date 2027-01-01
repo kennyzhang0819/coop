@@ -1,5 +1,5 @@
 extends RefCounted
-## Cheaper forms of things for further off, made when they are loaded. Any style may use these; docs/speed-maps.md.
+## Cheaper forms of things for further off, made when they are loaded. See docs/3d.md.
 
 static var _made := {}
 static var before := 0 # triangles of what went through here, and of its coarsest forms

@@ -1,7 +1,6 @@
 extends RefCounted
 ## What the HUD is drawn with: the painted pictures of art/hud/ (made by tools/hud/) and text.
 
-const Kit := preload("res://view/hud_kit.gd")
 const DIR := "res://art/hud/"
 const INK := Color("1d1730")
 const CREAM := Color("fbf0d6")
@@ -12,8 +11,10 @@ const WARN := Color("ffc545")
 const BAD := Color("ff7358")
 const SHIELD := Color("78ccff")
 const ENERGY := Color("c795ff")
-const PEN := Color("3c2433") # writes on paper
-const PALE := Color("7d5c50")
+const OIL := Color("8df0b4")
+
+static var plain: FontFile
+static var bold: FontFile
 
 static var _kept := {}
 
@@ -33,19 +34,10 @@ static func tex(name: String) -> Texture2D:
 	return _kept[name]
 
 
-## The painted picture for a path of the old icons and portraits.
-static func painted(path: String) -> Texture2D:
-	var name := path.get_file().get_basename()
-	if "/kinds/" in path and not name.begins_with("face_"):
-		return tex("faces/" + name)
-	return tex("icons/" + name)
-
-
-## In the middle of a box, as large as it may be.
+## A picture of art/hud/, in the middle of a box, as large as it may be.
 static func picture(ci: CanvasItem, path: String, box: Rect2, tint := Color.WHITE) -> void:
-	var t := painted(path)
+	var t := tex(path)
 	if t == null:
-		Kit.picture(ci, path, box, tint)
 		return
 	var k := minf(box.size.x / t.get_width(), box.size.y / t.get_height())
 	var s := t.get_size() * k
@@ -132,13 +124,9 @@ static func pie(ci: CanvasItem, mid: Vector2, r: float, left: float, col := Colo
 	ci.draw_colored_polygon(pts, col)
 
 
-static func wide(s: String, size: int, heavy := false) -> float:
-	return Kit.wide(s, size, heavy)
-
-
 ## Text whose middle line is at at.y; way: -1 starts at x, 0 is centred on it, 1 ends there. `edge`: an outline, for what lies on a picture.
 static func text(ci: CanvasItem, at: Vector2, s: String, size: int, col := CREAM, way := -1, heavy := false, edge := false) -> float:
-	var f := Kit.font(heavy)
+	var f := font(heavy)
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var p := Vector2(at.x - w * (way + 1) / 2.0, at.y + (f.get_ascent(size) - f.get_descent(size)) / 2.0).round()
 	if edge:
@@ -152,3 +140,63 @@ static func fitted(ci: CanvasItem, at: Vector2, s: String, size: int, room: floa
 	while size > 10 and wide(s, size, heavy) > room:
 		size -= 1
 	text(ci, at, s, size, col, way, heavy, edge)
+
+
+static func font(heavy: bool) -> FontFile:
+	if plain == null:
+		plain = _font("500")
+		bold = _font("600")
+	return bold if heavy else plain
+
+
+static func _font(w: String) -> FontFile:
+	var f := FontFile.new()
+	f.data = FileAccess.get_file_as_bytes("res://art/fonts/barlow-condensed-%s.ttf" % w)
+	return f
+
+
+static func wide(s: String, size: int, heavy := false) -> float:
+	return font(heavy).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+
+static func lines(s: String, size: int, width: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var now := ""
+	for w in s.split(" ", false):
+		var more := w if now == "" else now + " " + w
+		if now != "" and wide(more, size) > width:
+			out.append(now)
+			now = w
+		else:
+			now = more
+	if now != "":
+		out.append(now)
+	return out
+
+
+static func clock(seconds: float) -> String:
+	var s := maxi(0, int(seconds))
+	return "%d:%02d" % [s / 60, s % 60] if s < 3600 else "%d:%02d:%02d" % [s / 3600, s / 60 % 60, s % 60]
+
+
+## The name of a picture, for picture(): an icon, or the portrait of a kind.
+static func icon(name: String) -> String:
+	return "icons/" + name
+
+
+static func kind(art: String) -> String:
+	return "faces/" + art
+
+
+## Lines round a box.
+static func edge(ci: CanvasItem, r: Rect2, c: Color, w: float) -> void:
+	ci.draw_rect(Rect2(r.position, Vector2(r.size.x, w)), c)
+	ci.draw_rect(Rect2(r.position.x, r.end.y - w, r.size.x, w), c)
+	ci.draw_rect(Rect2(r.position.x, r.position.y + w, w, r.size.y - w * 2), c)
+	ci.draw_rect(Rect2(r.end.x - w, r.position.y + w, w, r.size.y - w * 2), c)
+
+
+## A plain one, for the showcase: 0 at rest, 1 under the pointer, 2 held down, 3 switched on.
+static func button(ci: CanvasItem, r: Rect2, state := 0) -> void:
+	ci.draw_rect(r, [Color("38335a"), Color("4b4575"), Color("26223f"), Color("6b5226")][state])
+	edge(ci, r, GOLD if state == 3 else Color(DIM, 0.35), 1.0)

@@ -95,6 +95,36 @@ def grow(m, sizes):
     return m
 
 
+def hair(col, tip=1.35, root=0.55, team=0.0, vary=0.16):
+    """For big locks (beasts_kit.lock) and blades: dark at the root, one clean step to the body, a light point, each blade a tone
+    of its own. q = (the blade's number, across -1 .. 1, root 0 to tip 1)."""
+    def skin(c):
+        a = col(c.P) if callable(col) else np.tile(rgb(col) if isinstance(col, str) else np.asarray(col, np.float32), (c.n, 1))
+        a = mix(a, np.tile(np.array((0.58, 0.57, 0.59), np.float32), (c.n, 1)), np.full(c.n, team, np.float32))
+        s, x = c.q[:, 2], c.q[:, 1]
+        t = s + 0.10 * (1 - np.abs(x)) - 0.05
+        k = root + (1 - root) * step(0.16, 0.30, t) + (tip - 1) * step(0.66, 0.80, t)
+        k = k * (1 + vary * (c.q[:, 0] - 0.5)) * (1 - 0.16 * step(0.10, 0.0, np.abs(x)))        # a parting down the middle
+        d = paint.plain(c, np.clip(a * k[:, None], 0, 1), 0.9, 0.0, 0.0, edgy=0.35)
+        d["team"][:] = team
+        return d
+    return skin
+
+
+def blades(rows, skin, name, thick=0.34, bow=0.03, lo=(4, 5), root=0.8):
+    """Hair, mane, ruff, quills, feathers: few broad pointed blades that lie over each other like tiles, in place of many thin
+    ones. Melted into one shape they look like bubble gum. rows: (root, way, length, width, where the flat side looks, bone);
+    a root with y above 0 stands on both sides."""
+    from beasts_kit import lock
+    from shapes import both
+    out = []
+    for i, (p, d, l, w, o, bone) in enumerate(rows):
+        p, d, o = np.array(p, float), norm(np.array(d, float)[None])[0], norm(np.array(o, float)[None])[0]
+        q = lock([p - d * 0.04 - o * 0.02, p + d * l * 0.35 + o * bow * 1.1, p + d * l * 0.70 + o * bow, p + d * l], w, o, thick, skin, lo, strands=2, seed=i, root=root).on(bone).set(name=name)
+        out += [q] if p[1] == 0 else both(q)
+    return out
+
+
 def _hand(P, size, seed):
     """Where a brush wavers."""
     was, paint.PAINTED = paint.PAINTED, True

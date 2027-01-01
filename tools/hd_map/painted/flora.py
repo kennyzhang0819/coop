@@ -8,7 +8,7 @@ import brush
 from brush import BARK, CAP, HEWN, LEAF, WOOD, plain, sculpt, worn
 from sculpt import Vector, bmesh, hewn, hull, limb
 
-from leaves import FIRS, OAKS
+from leaves import FIRS, OAKS, WILLOWS
 
 
 def oak(seed, h, w, clumps):
@@ -215,7 +215,7 @@ def cart(seed):
 
 def trees():
     sculpt.SOFT = 4
-    sculpt.bake("trees", [(n, oak(i + 3, h, w, q), 620, plain, 0.05) for i, (n, (h, w, _, q)) in enumerate(OAKS.items())] + [(n, fir_trunk(h, w), 260, plain, 0.04) for n, (h, w, _, _) in FIRS.items()] + [("roots_a", roots(5), 620, plain, 0.035), ("roots_b", roots(9), 620, plain, 0.035)], BARK, 1024, 8, 0.12)
+    sculpt.bake("trees", [(n, oak(i + 3, h, w, q), 620, plain, 0.05) for i, (n, (h, w, _, q)) in enumerate({**OAKS, **WILLOWS}.items())] + [(n, fir_trunk(h, w), 260, plain, 0.04) for n, (h, w, _, _) in FIRS.items()] + [("roots_a", roots(5), 620, plain, 0.035), ("roots_b", roots(9), 620, plain, 0.035)], BARK, 1024, 8, 0.12)
 
 
 def green():

@@ -37,11 +37,10 @@ func ends(w: World) -> bool:
 
 func _init() -> void:
 	Defs.load_all()
-	var art: Dictionary = Defs.read("res://art/kinds.json")
 	var gone: Array = []
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
-		if not d.has("resource") and not art.has(d.art):
+		if not d.has("resource") and not d.has("ghost") and not FileAccess.file_exists("res://art/hud/faces/%s.webp" % d.art):
 			gone.append(k)
 		for x: String in d.makes + d.req:
 			if not Defs.UNITS.has(x) and not Defs.UPGRADES.has(x):

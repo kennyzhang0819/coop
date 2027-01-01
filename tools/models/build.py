@@ -1,13 +1,14 @@
 """python3.13 tools/models/build.py [name ...]: writes art3d/units/<name>.glb, all of them without names.
-Every function of a file in this folder that bears the name of a picture in art/kinds is a model."""
+Every function of a file in this folder that bears the name of a kind (its `art`) in data/units.json is a model."""
 import glob
+import json
 import importlib
 import inspect
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KINDS = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(HERE, "..", "..", "art", "kinds", "*.png"))} | {"pollen_drone"}
+KINDS = {d.get("art", k) for k, d in json.load(open(os.path.join(HERE, "..", "..", "data", "units.json"))).items()} | {"pollen_drone"}
 
 
 def units():

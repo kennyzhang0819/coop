@@ -65,14 +65,6 @@ def window(at, w, h, hot="#fff0b0", cold=AMBER, turn=0, frame="gold"):
     return out
 
 
-def banner(at, w, h, turn=0, sign=True):
-    out = [slab([(-w / 2, 0), (w / 2, 0), (w / 2, -h * 0.8), (0, -h), (-w / 2, -h * 0.8)], 0.035, bevel=0.008).team()]
-    if sign:
-        out.append(slab([(0, -h * 0.2), (w * 0.22, -h * 0.42), (0, -h * 0.68), (-w * 0.22, -h * 0.42)], 0.05, "gold", 0.006))
-    out.append(rod((-w * 0.62, 0, 0.0), (w * 0.62, 0, 0.0), 0.025, None, "gold", 5))
-    return [p.rot("z", turn).move(*at) for p in out]
-
-
 def barrel(at, r=0.2, h=0.46, turn=0, sign=True):
     out = [lathe([(0, r * 0.78), (h * 0.25, r * 0.97), (h * 0.5, r), (h * 0.75, r * 0.97), (h, r * 0.78), (h, r * 0.66), (h * 0.95, 0)], 10, "wood", axis="z", smooth=40).set(lift=0.06)]
     for z in (h * 0.2, h * 0.8):

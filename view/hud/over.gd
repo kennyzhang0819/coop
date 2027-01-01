@@ -1,11 +1,49 @@
-extends "res://view/hud_over.gd"
-## What floats over the land.
+extends Control
+## What floats over the land: the selection box, what is wrong, alarms and news, and the tooltip of what the pointer is on.
 
 const Brush := preload("res://view/hud/brush.gd")
 
+var hud: CanvasLayer
+var spots: Array = []
+var said := "" # the error showing
+var news: Array = [] # {s, pic, col, at, t}
+
+var _said_t := 0.0
+
 
 func _init(h: CanvasLayer) -> void:
-	super(h)
+	hud = h
+
+
+func lay_out() -> void:
+	pass
+
+
+func clear() -> void:
+	news.clear()
+	said = ""
+	spots.clear()
+
+
+func error(s: String) -> void:
+	said = s
+	_said_t = 2.6
+
+
+func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
+	news = news.filter(func(n: Dictionary) -> bool: return n.s != s)
+	news.append({"s": s, "pic": pic, "col": col, "at": at, "t": 7.0})
+	if news.size() > 5:
+		news.pop_front()
+
+
+func age(delta: float) -> void:
+	_said_t -= delta
+	if _said_t <= 0.0:
+		said = ""
+	for n: Dictionary in news:
+		n.t -= delta
+	news = news.filter(func(n: Dictionary) -> bool: return n.t > 0.0)
 
 
 func _draw() -> void:
@@ -14,9 +52,7 @@ func _draw() -> void:
 	if play.orders.boxing:
 		var r: Rect2 = play.orders.box()
 		if r.size.length() > hud.px(7):
-			draw_rect(r, Color(Brush.GOOD, 0.10))
-			Kit.frame(self, r.grow(1), Color(Brush.INK, 0.5), hud.u + 2)
-			Kit.frame(self, r, Brush.GOOD, hud.u)
+			_lasso(r)
 	if said != "":
 		Brush.text(self, hud.error_at(), said, hud.font_px(20), Color(Brush.BAD.lightened(0.15), clampf(_said_t * 2.0, 0.0, 1.0)), 0, true, true)
 	if play.paused and not hud.menu.visible:
@@ -26,6 +62,19 @@ func _draw() -> void:
 		var s: Dictionary = hud.spot_at(play.orders.mouse)
 		if s.get("tip") != null:
 			_note(s.tip.call(), s.r)
+
+
+## The box that selects: four strokes that cross at the corners, as one draws a frame.
+func _lasso(r: Rect2) -> void:
+	draw_rect(r, Color(Brush.GOOD, 0.10))
+	var w: float = hud.px(6)
+	var o: float = hud.px(5)
+	for q: Array in [[r.position + Vector2(-o, 0), r.size.x + o * 2, 0.0], [Vector2(r.position.x - o, r.end.y), r.size.x + o * 2, 0.0],
+			[r.position + Vector2(0, -o), r.size.y + o * 2, PI / 2], [Vector2(r.end.x, r.position.y - o), r.size.y + o * 2, PI / 2]]:
+		draw_set_transform(q[0], q[2])
+		Brush.long(self, "a_bar", Rect2(-hud.px(1), -w * 0.75, q[1] + hud.px(2), w * 1.5), 60, 90, Color(Brush.INK, 0.75))
+		Brush.long(self, "a_bar", Rect2(0, -w / 2, q[1], w), 60, 90, Color("a6ee7c"))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _papers() -> void:
@@ -38,21 +87,21 @@ func _papers() -> void:
 		var f: int = hud.font_px(16)
 		var r := Rect2(from[0].x, y, h + Brush.wide(n.s, f, true) + hud.px(18), h)
 		var ink: Color = hud.draw_news(self, r, a)
-		var bad: bool = n.col == Kit.BAD or n.col == Kit.WARN
-		var pic: String = Kit.icon("bell") if bad else n.pic
+		var bad: bool = n.col == Brush.BAD or n.col == Brush.WARN
+		var pic: String = Brush.icon("bell") if bad else n.pic
 		Brush.picture(self, pic, Rect2(r.position + Vector2(hud.px(3), 0), Vector2(h, h)).grow(hud.px(1)), Color(1, 1, 1, a))
 		Brush.text(self, Vector2(r.position.x + h + hud.px(8), r.get_center().y), n.s, f, Color(ink, a), -1, true)
 		spots.append({"r": r, "id": "news" + n.s, "act": func() -> void: hud.play.look(n.at)})
 		y += h + gap
 
 
-## The tooltip: {name, key, costs, text, more, bad, lines} as in hud_over.gd.
+## The tooltip: {name, key, costs, text, more, bad, lines}.
 func _note(t: Dictionary, near: Rect2) -> void:
 	var pad: float = hud.px(13)
 	var f: int = hud.font_px(16)
 	var big: int = hud.font_px(18)
 	var row: float = hud.px(19)
-	var body := Kit.lines(t.get("text", ""), f, hud.px(250))
+	var body := Brush.lines(t.get("text", ""), f, hud.px(250))
 	var costs: Array = t.get("costs", [])
 	var lines: Array = t.get("lines", [])
 	var key: String = t.get("key", "")
@@ -87,7 +136,7 @@ func _note(t: Dictionary, near: Rect2) -> void:
 		var cx := x
 		var me: RefCounted = hud.play.me()
 		for c: Array in costs:
-			Brush.picture(self, Kit.icon(c[0]), Rect2(cx - hud.px(2), y - hud.px(10), hud.px(20), hud.px(20)))
+			Brush.picture(self, Brush.icon(c[0]), Rect2(cx - hud.px(2), y - hud.px(10), hud.px(20), hud.px(20)))
 			var poor: bool = c[0] == "ore" and me.ore < float(c[1]) or c[0] == "oil" and me.gas < float(c[1]) or c[0] == "supply" and me.supply + float(c[1]) > me.supply_max
 			cx += hud.px(21)
 			cx += Brush.text(self, Vector2(cx, y), c[1], f, ink[3] if poor else ink[0], -1, true) + hud.px(12)

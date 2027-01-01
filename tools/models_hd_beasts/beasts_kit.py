@@ -172,6 +172,8 @@ class Clay:
                 F[s] = np.maximum(f, -d) + h * h * k / 4
         self.F = ndimage.gaussian_filter(F, 0.8)
         self.G = np.stack(np.gradient(self.F, c), 0).astype(np.float32)
+        if paint.PAINTED:      # on a smooth hide the steps of the grid show as rings
+            self.G = np.stack([ndimage.gaussian_filter(g, 1.6) for g in self.G], 0)
         return self
 
     def at(self, P):
@@ -394,6 +396,8 @@ class Clay:
     def fur(self, count, length, width, lift=0.02, where=None, seed=0, seg=6, flow=None, wild=0.25, sink=0.004):
         """Clumps over the skin along the flow, roots under tips like tiles. length, width, lift: numbers or f(P);
         where(P, N): 0 to 1, how thick it grows. q = (a number per clump, across -1..1, root 0 to tip 1)."""
+        if paint.PAINTED:      # clumps laid over each other leave seams everywhere: the painted body is smooth, big locks say fur
+            count, length, width, lift, sink = 20, 0.004, 0.004, 0.0, 0.03
         rnd = np.random.default_rng(seed)
         v, f = self._march(self.F, 2)
         a = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
@@ -514,7 +518,7 @@ def horn(path, r, skin=None, lo=(7, 5), hi=(28, 40), rings=0.0, flat=1.0, tip=0.
         def b(u, v):
             x = np.abs(np.sin(v * math.pi * 9 + 0.6 * np.sin(u * 2 * math.pi)))
             return -rings * (1 - x) ** 3 * (1 - v) + rings * 0.5 * np.sin(u * 2 * math.pi * 5 + v * 3) * (1 - v)
-    return limb(path, rr, lo, hi, skin, up=up, caps=(False, False), bump=b).set(soft=80, reach=0.02)
+    return limb(path, rr, lo, hi, skin, up=up, caps=(False, False), bump=b).set(soft=80, reach=0.02, name="horn")
 
 
 def egg(r, lo=8, hi=26, skin=None):
@@ -581,7 +585,7 @@ def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands
             g.uv = uvs
         return g
     p = Part(make(*lo, False), make(*hi, True), skin)
-    p.soft, p.reach = 85, width * 0.3
+    p.soft, p.reach, p.name = 85, width * 0.3, "lock"
     return p
 
 
@@ -593,6 +597,8 @@ def _ramp(c, deep, mid, tip, t):
 
 def fur(col, tip=1.16, root=0.76, team=0.0, vary=0.16, rough=0.86, streak=0.22, calm=0.85):
     """col: a colour or f(P) -> colours. Reads q of Clay.fur and lock."""
+    if paint.PAINTED:
+        vary, streak, tip = vary * 0.55, 0.0, 1 + (tip - 1) * 0.6
     def skin(c):
         a = col(c.P) if callable(col) else np.tile(rgb(col) if isinstance(col, str) else col, (c.n, 1))
         t = team(c.P) if callable(team) else np.full(c.n, float(team), np.float32)
@@ -617,7 +623,7 @@ def hide(col, rough=0.7, folds=0.0015, spots=0.3, dirt=0.7, edge=1.3, grain=0.00
         a = col(c.P) if callable(col) else np.tile(rgb(col) if isinstance(col, str) else col, (c.n, 1))
         n = c.noise(0.12, 4, 71)
         f = c.noise(0.012, 2, 72)
-        cr = 1 - np.abs(c.noise(0.035, 2, 73, (1, 1, 0.5)) * 2 - 1)
+        cr = 1 - np.abs(c.noise(0.035, 2, 73, (1, 1, 0.5)) * 2 - 1) if not paint.PAINTED else np.zeros(c.n, np.float32)
         a = np.clip(a * (1 - spots * 0.5 + spots * n)[:, None] * (0.92 + 0.16 * f)[:, None], 0, 1)
         a = a * (1 - 0.25 * step(0.86, 1.0, cr))[:, None]
         d = plain(c, a, rough + 0.1 * (f - 0.5), 0.0, 0.0, edge=np.clip(a * edge + 0.04, 0, 1), edgy=0.5, dirt=dirt)

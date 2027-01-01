@@ -1,6 +1,6 @@
 extends RefCounted
 ## Stands pieces on the mesa's land: cliffs along its lines and what lies about by rule, the rest from a list. All of one set
-## in one region becomes one mesh, so what stands still costs a draw for each set. See docs/art-maps.md, The mesa.
+## in one region becomes one mesh, so what stands still costs a draw for each set. See docs/land.md, The mesa.
 
 const Kit := preload("res://view/hd/kit.gd")
 const Ground := preload("res://view/ground.gd")

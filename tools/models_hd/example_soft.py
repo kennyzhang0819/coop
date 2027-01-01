@@ -1,4 +1,4 @@
-"""The worked example of docs/art-units.md for something soft: a horned hog of the woods. Not a unit of the game.
+"""The worked example of docs/models.md for something soft: a horned hog of the woods. Not a unit of the game.
 python3.13 tools/models_hd/build.py example_soft to=/tmp/hog"""
 from model import *
 from paint import *

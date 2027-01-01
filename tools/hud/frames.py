@@ -51,10 +51,6 @@ def a_bar(): # white: takes the colour of what it measures
     return Image.fromarray(im)
 
 
-def a_line(): # a gold line under all
-    return wash(900, 20, 5, 0.05, 0.3, '#f3c868', '#c98a34', 0.96, 1.4)
-
-
 def dab(size, seed, col, rough=1.0, strength=0.95):
     y, x = np.mgrid[0:size, 0:size] / size * 2 - 1
     t = np.arctan2(y, x)

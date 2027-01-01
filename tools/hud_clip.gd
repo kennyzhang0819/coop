@@ -1,6 +1,6 @@
 extends SceneTree
 ## Ten seconds of playing as numbered pictures, with real mouse and key events: select, attack, one of many, a power, build.
-## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/hud_clip.gd -- pack=0 map=moor hd=1 paint=1 out=<folder> [part=0/3]
+## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/hud_clip.gd -- pack=0 map=moor out=<folder> [part=0/3]
 ## Every picture takes a second or two in software, so part=0/3 draws every third and three can work side by side. Then:
 ## ffmpeg -framerate 15 -i <folder>/%03d.png -c:v libx264 -pix_fmt yuv420p -crf 23 clip.mp4
 

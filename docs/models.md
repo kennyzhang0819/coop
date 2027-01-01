@@ -1,40 +1,241 @@
-# 3D models
+# Units as models
 
-Finer ones are tried in [art-units.md](art-units.md), with a kit of their own.
+Every unit and house is made by a script. Three kinds of body, and the view takes the best there is ([painted.md](painted.md) says who has which):
 
-Every unit and house is made by a script in Blender. All the Beasts are done too: `*-beasts.jpg` and `*-beasts-town.jpg`, `forms-beasts.jpg` (burrowing, work, the houses that attack), `game-beasts*.jpg` (in the game), `pack_alpha.jpg`. All the Humans are done; `*-humans.jpg` and `*-humans-town.jpg` in the folder of pictures show them, `forms-humans.jpg` their second forms and special clips. Pictures of the first trial: [images/3d-units](images/3d-units), above all `beside-2d.jpg` (each next to its drawing) and `line-up.jpg` (the game's camera at its real size, 1080 lines).
+| | Made by | Lies in | |
+| --- | --- | --- | --- |
+| **painted** | `tools/models_painted/<name>.py` over the HD script | `art3d/units_painted/` | the look of the game |
+| **HD** | `tools/models_hd/` and a folder a faction: `models_hd_beasts`, `_plants`, `_blight` | `art3d/units_hd/` | a stand-in, and the source of the painted shapes and clips |
+| **simple** | `tools/models/` | `art3d/units/` | a stand-in |
 
-## Building
+`view/hd.gd` loads the first two, `view/units3d.gd` the third and decides. `Units.facts_of(art)` is what is known of any: height, stride, clips.
 
-- `python3.13 -m pip install bpy`, then `python3.13 tools/models/build.py [name ...]`. It writes `art3d/units/<art>.glb` and its lines in `art3d/units/index.json`, a second a model. Never edit those files.
-- `godot --headless --path . -s tests/models_check.gd` holds every file to the contract below.
-- `xvfb-run -a godot --path . -s tools/models_shot.gd -- sheet out.png howitzer` shows one from all sides and in its clips; `line`, `beside` and `play` (with `clip=walk`) show many. Judge in these, never in Blender: Godot lights and colours differently.
+## Building a baked unit
 
-- `build.py` finds models by itself: any function in a file of `tools/models/` that bears the name of a picture in `art/kinds/`. A faction may have as many files as it likes.
-- The Humans: `humans.py` (howitzer, skyhawk, citadel), `humans_units.py` (soldiers on one shared body, `Man`), `humans_machines.py`, `humans_air.py`, `humans_town.py`.
+One command a unit, about a minute: `python3.13 tools/models_hd/build.py archer`. Once before: `python3.13 -m pip install bpy numpy scipy pillow embreex scikit-image xatlas`, and `godot` on the path (or `GODOT=`).
 
-- The Beasts: `beasts.py` (wolf, quillback, rhino, great_den), `beasts_units.py`, `beasts_town.py`, and what they share in `beasts_kit.py`: ramps, `shell`, `ell`, `wing`, `sheet`, `limb` and `scuttle` for insects' legs, `earth` and `dug` for burrows. Ramps are known by name in all files at once, so theirs begin with `b_`.
-- The Plants: `plants.py`, `plants_units.py`, `plants_town.py`: [models-plants.md](models-plants.md).
+It bakes, compresses, makes the levels of detail and writes to `art3d/units_hd/`: `<name>.glb` (mesh, bones, clips), `.json` (facts), `.lod` and three `.dds`. About 5 MB on disk, 3 MB on the graphics card. Never edit those.
+
+- `draft`: half the size and few rays, 10 to 15 s, for looking at shapes. `fast`: keeps the pictures, only mesh and clips. If shapes changed, build whole.
+- `to=/tmp/x`: somewhere else; the picture tool finds it with `from=/tmp/x`.
+- `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/unit_shot.gd -- out.jpg wolf close strip=walk game`: pictures of any unit; its header lists the rest. `game` is real size at the game's camera, and is the one to judge by.
+- `godot --headless --path . -s tests/hd_check.gd -- wolf`: the contract.
+- `paint`: the painted look.
 
 ## The contract
 
 - Y is up, a unit is a cell, the origin is on the ground in the middle, the front is +X. Flyers have their own bottom at 0 and the view lifts them.
 - Halls do not turn. Their gate looks at +Z, toward the camera, so the view puts them down unturned.
-- Up to three materials: `body` and `team` (lit), `glow` (unlit). The colour is in the vertices; `team` is near white there, times its `albedo_color`, which the view replaces per owner.
-- **Vertex colours are stored as sRGB**, against the letter of glTF, so whoever loads a model sets `vertex_color_is_srgb` on each of its materials (`view/units3d.gd`, `tools/models_shot.gd`), or it looks washed out.
-- One mesh on one skeleton: 2 or 3 surfaces, 6 to 18 bones.
+- A simple model has up to three materials: `body` and `team` (lit), `glow` (unlit). The colour is in the vertices; `team` is near white there, times its `albedo_color`, which the view replaces per owner.
+- **Vertex colours are stored as sRGB**, against the letter of glTF, so whoever loads a model sets `vertex_color_is_srgb` on each of its materials (`view/units3d.gd`), or it looks washed out.
+- One mesh on one skeleton. Simple: 2 or 3 surfaces, 6 to 18 bones. Baked: one surface, up to 20000 triangles (small units 6000 to 9000), 4.5 MB of pictures.
 - Units have `idle`, `walk`, `attack`, `death`; halls `idle` and `death`. The Howitzer has `set` (play it backwards to pack up), `s_idle` and `s_attack` too. The Dew Lens's `attack` loops, as its beam goes on.
 - A second form (`pre: "s_"` in `data/units.json`) adds `set`, `s_idle`, and `s_attack` and `s_walk` where it fires and walks (then `s_stride` in the index too). The Skyhawk's `set` begins at the height of a flyer and ends on the ground with its legs out: the view brings the node down to the ground while it plays.
 - Clips only one has: `work` (Mechanic, Ore Beetle; a loop), `hatch` (the egg, `hive_egg`), `heal` (Ambulance, a loop), `cast` (Cruiser, the colossal shot at `hit`), `open` (Pod). The Cruiser's `attack` loops. The Guard Tower attacks, and its bone `head` can be turned to its target.
 - `tests/models_check.gd` reads from `data/units.json` which clips a model needs.
 - glTF has no loop flag: the view sets `loop_mode` from `index.json`.
-- `index.json`: `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
+- The facts (`index.json` for simple ones, a `.json` beside each baked one): `height`, `wide`, `air`, `stride` (cells one `walk` covers: play it at speed / stride x its seconds, or feet slide), and per clip `seconds`, `loop`, `hit` (when the blow or shot falls, `hit2` the second).
 - Trains (`battle_bus`, `freighter`) have `idle`, `walk` and `death`, no `attack`. They look along +X and stand on the rails, not on the ground: the rails' heads are 0.35 up and 0.72 from the middle (`RAIL`, `GAUGE` in `blight_town.py`, as in `view/scenery.gd`). `long` in `index.json` is the length from coupling to coupling (5.6 and 4.8): put the middles half of both apart and they touch. `stride` is one turn of the wheels.
 - Burrowed (Snapper, Croc) `set` digs in. The heap of earth is a bone `dirt` that is tiny in every other clip; a part with `ghost=True` throws no painted shade. The Whip Worm has its clips with and without `s_`, as data/units.json gives it that prefix; `set` lets it rise out of the ground. The view turns it and the Dart Nest whole, toward whom they shoot.
 - **A clip leaves out bones that do not move in it**, and Godot leaves those as the last clip had them: a wolf that stops keeps his legs in mid-step. Set `deterministic = true` on the AnimationPlayer, then they go back to rest.
 - The Maggot is no kind in data/units.json; it is a model for the larvae round a den.
 - The Hex Warlord has `cast` too, the Old Bell `ring` (three strokes, a wave of light with each).
 - A bone named `tip` is where shots leave; the Thornblade's is the end of its blade, the Rhino's the end of its horn. The Wolf and the halls have none.
+
+## Making a baked unit
+
+**Where.** `tools/models_hd/` is the kit: use it, do not change it (ask instead, or keep what you need beside your units). A faction has a folder of its own, `tools/models_hd_beasts/`, `_plants/`, `_blight/`, with a file a unit: `wolf.py` holding a function `wolf(textures=True)` that ends in `m.build(textures)`. `build.py wolf` finds it. Nothing has to be registered anywhere, so nobody meets in one file.
+
+**The contract** is that of the chapter above: Y up, a unit is a cell, on the ground in the middle, front +x (in the scripts z is up). Clips `idle`, `walk`, `attack`, `death`, and `death2` if you can; `hit=` seconds on every attack; `m.info["stride"]` cells a `walk` covers. A bone `tip` where shots leave, `tip2` for a second barrel. It is read as the shot goes off, before any recoil. `fades=[from, to]` on a death: colour and light go out of the body between those seconds (`life` in the shader). At most 20000 triangles, for small units rather 6000 to 9000; one surface; 4.5 MB of pictures.
+
+**In this order.** Big shapes in `draft`, until the outline reads at the game's camera. Then values: which third is light, which dark. Only then detail. Then clips. After each round the three worst things.
+
+### Something soft: the worked example
+
+`tools/models_hd/example_soft.py`, 130 lines from nothing to two clips, uses all of what follows. ![What comes out](images/models/example-soft.jpg) It shows the way, not the standard: a unit wants a better idea of its shape.
+
+1. **Clay** (`soft.py`): `Soft(blend)`, then `tube(path, radii, bones)` for limbs and trunks and `egg(at, radii, bone)` for muscles, skulls and bellies; `cut=True` takes away. They melt together, and the weights at the joints with them. `blend` is how far apart they begin to: 0.09 for a belly, 0.02 for a jaw that must stay apart.
+2. **Sculpting**: `part(skin, tris, sculpt=fn)`, with `fn(p, n)` a height a point from `crease` and `ridge` along paths, `swell`, `wrinkles` (say `where`), `lumps`. A few long forms that lead the eye; folds only where skin folds.
+   Cloth and crusts lie on clay with `Soft.drape(skin, over, region, tris, folds=fn)`: the body's skin lifted a little, only where `region(p)` is below 0. `bell(rings)` under it makes a hem hang free. The Archer's hood and mantle (one piece), the Mechanic's apron, scarf and cap are made so, the way the Brute's rag is. `snap(points)` finds places on the skin for stitches and studs, `hit(points, way)` where a line from outside meets it.
+   Plates sit in a body with `Soft.fit(plate(...), out, up, at, rx, lift=)`: the flat plate is beaten onto the clay and keeps its outline, its thickness and its clean edges. So a man is made: one body of clay (`suit()` in `archer.py`, `clothes()` in `mechanic.py`, `suit()` in `sapper.py`), plates beaten onto it, cloth draped over both. Few, large folds: twelve small ones look like bark.
+3. **Skin**: one or more of the stuffs below, mixed by any rule with `lay(a(c), b(c), where)`; `c.P` and `c.N` are each texel's place and normal, `c.noise` and `c.streak` (along the grain) its noise.
+4. **What grows on it**: `scatter` strews places, `coat` lays copies of a tuft on them along the grain. Copies cost triangles but no texture. `seat(part, near)` finds the skin under an eye, ear or horn: without it they end up inside.
+5. **Clips**: `stride_foot` gives a foot that does not slide, `reach` puts it there, `turn` and `move` the rest, `hang` lets tails, ears and cloth trail by themselves.
+
+| Stuff (`paint.py`) | For |
+| --- | --- |
+| `fur(col, tip, root, below)` | hair along the grain; `team=1` for a mane in the owner's colour. For the outline add `lock`s |
+| `hide(col, dark, below, size, veins, spots)` | bare skin, folds and pores |
+| `flesh(col, dark, sore, rot, wet)` | the Blight's: sores, wet hollows |
+| `bone`, `shell(col, dark, rings, gloss)` | tusks, horns, skulls; carapace and scales (on a `plate`, rings follow its outline) |
+| `bark(col, dark, size, depth, moss, glow)`, `moss_` | trunks and roots; light in the cracks if wished |
+| `foliage`, `petal` | on `leaf(length, width, bend, fold, curl, teeth)` |
+| `steel`, `gold`, `raw`, `leather`, `cloth`, `rubber`, `light`, `ink` | what is made; `light` shines |
+
+![The stuffs, on lumps](images/models/stuffs.jpg)
+
+Seen on lumps: behind flesh twice, shell, bone, scales; bark, bark with moss, with light, moss, hide; in front leaves and petals.
+
+| Shape | For |
+| --- | --- |
+| `Soft`, `lock`, `leaf`, `horn`, `claw` (`soft.py`) | what lives |
+| `plate(outline, ...)` | armour, scales, shields: bent by `rx`, `ry`, folded by `keel` |
+| `limb`, `loft`, `sheet`, `strap` | soft tubes, any closed or open skin, bands |
+| `block`, `box`, `slab`, `lathe`, `ball`, `rivet` | what is made |
+
+What a `Part` can be told with `set(...)`: `dens` (more texels a cell: 1.3 for a face, 0.5 for what is hidden), `use` (how much it is worn, a number or `f(points)`: paws, a snout, the rim of a shield), `through` (light through leaves, ears, wings: 0 to 1), `ghost` (throws no baked shade: what moves away), `alone` (takes none: what slides out). `add` melts hard parts into one; `lo=False` only bakes them on. `both` mirrors, and shares the texture; so does `copy().set(twin=first)`.
+
+`Model(name, faction, size=1024)`: the size of the pictures. 512 is enough for what is smaller than a cell, 2048 only for a hall.
+
+### Mistakes already made
+
+- Small detail with strong contrast: the first fur looked like planks, the first weave flickered. The stuffs are tuned now; if something is too weak near by, look at `game` before making it stronger.
+- Everything equally light. From above a unit needs one light mass, one dark one, and the owner's colour on top.
+- Eyes, ears and horns lost inside the clay: `seat`.
+- Thin things that stand upright (a bow, a blade, a wing) are a line from above: lay them over.
+
+## How it works
+
+| File in `tools/models_hd/` | |
+| --- | --- |
+| `shapes.py` | Every shape is made twice from one description: `lo` for the game, `hi` to bake from. `plate` (armour from an outline, bent, folded, with a rim), `limb`, `sheet` (cloth), `lathe`, `strap`, `block`, `slab` |
+| `bake.py` | uv, packing, and rays from the low to the high version: place, normal, soft shade and light from above for every texel |
+| `paint.py` | Skins (`steel`, `gold`, `leather`, `cloth`, `rubber`, `light`) with trim, rivets, engraved lines and seams as heights; then `finish` lays painted light, dirt, rain and dust over everything; edges wear where they stand out into the open, most where the part is used |
+| `model.py` | Bones, clips, the file. `Pose.reach` puts a hand or foot where it belongs, `hang` lets cloth, pouches and aerials trail by themselves |
+| `soft.py` | Clay that melts together, sculpting, fur, leaves, horns |
+| `pack.gd` | Compression and levels of detail |
+
+- One surface and one material a unit, so one draw and one more for its shadow. `view/hd.gd` loads it, `unit_hd.gdshader` or `unit_painted.gdshader` with `unit_ink.gdshader` draws it.
+- Three pictures beside the `.glb`: `_a` colour, with the owner's mask in alpha (BC7); `_n` normal (BC5); `_m` at half the size: soft shade, roughness, metal over 0.5 and light that comes through under it, light (BC7).
+- Two coarser meshes share the points of the full one. Godot takes them once a pixel covers 0.011 and 0.03 cells, that is about at the game's distance and when zoomed far out.
+- `death2` is a second death, picked by the unit's number. `hit` of the Archer is 0.14 s: he draws first.
+- Bones named `tread...` step from picture to picture instead of gliding (`Hd._steps`), or treads would run back at each link.
+- The board has no reflections, and metal without any is black, so the shader brings a small sky of its own.
+
+Baked with Embree directly: this way every texel's place, normal and position on its own plate come back as arrays, and trim and wear are painted from them. Only packing and tangents are Blender's.
+
+The view plays `set`, 2.7 s as in the rules, when a Howitzer digs in, and backwards when it packs up (in the game).
+
+## The Beasts
+
+`tools/models_hd_beasts/`: wolf, quillback, rhino, moth, ore_beetle and great_den, a file for the shape and one for the moves each. All six are built with `build.py <name>`.
+
+| | The one idea |
+| --- | --- |
+| Dire Wolf | its own ribs have grown out through its back; one broke and never healed |
+| Quillback | a sunburst of quills behind a golden digger, a mask of bone grown over its face |
+| Rhino | a horn as long as its shoulder is high, a back of slates, a flag on a rib |
+| Brood Moth | wings that stare back, a belly hung with glowing young; the shot is one of them |
+| Ore Beetle | a head that is a shovel, ore glowing in its shell |
+| Great Den | something in the dark looks out of it; ribs through the roof as on the wolf |
+
+What `beasts_kit.py` adds to the kit:
+
+- `Clay`: lumps, muscles and boulders as one distance field, each with its bone and the way its hair runs. `part` cuts the left half out as the game mesh, unwraps it by limb, and mirrors it; normals come from the field, so the middle line does not show.
+- `Clay.fur`: 2000 to 3500 clumps of hair laid along that flow like tiles, as real shapes, and baked. `lock` is a clump for the outline, in the game mesh.
+- A skin may be `calm`: light then lies on the mass and not on each hair. Without it fur is salt and pepper from the game's distance.
+- `beasts_gait.py`: feet led by their toes, one function for a foot in any gait, bodies that roll over on the ground.
+
+**Three deaths**: wolf and rhino topple (`death`), are blown apart (`death2`) or burn (`death3`). Clay is not torn: what flies is what was stuck on, each on a bone of its own, the ribs and jaw of the one, the slates and great horn of the other. The rest have two, picked by number. A flyer says in `m.info["down"]` at which second of its `death` it meets the ground: the view lets it fall just so long.
+
+What was learnt:
+
+1. Fur needs shapes, not a texture; and then two thirds of its contrast taken out again.
+2. The Quillback's quills stood all over its back, with three bands each. Alone it was the best picture so far, ten together were noise. Fewer rows, broader quills, one band and a bare golden front half cured it; and since pale shafts still looked like flowers in blue, they are now dark at the root and tan above. Judge packs before details.
+3. What hangs over a moving leg (a mane) must be a `ghost`, or its painted shadow stays on the leg.
+4. A horn whose path runs along its `up` turns inside out there; `horn` picks the axis by itself.
+5. A dark mouth is not seen from above unless it has a black floor, and eyes in it have to lie at the sill and look up.
+6. `ball(1).scale(...)` takes as much of the picture as a ball a cell wide, and everything else turns soft. `egg` does not.
+
+## The Plants
+
+Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, Bloomwood. Scripts in `tools/models_hd_plants/`, a file for shapes and one for clips each, and what they share in `plants_kit.py`.
+
+| | The idea one remembers |
+| --- | --- |
+| Thornblade | a cloven seed for a helm, lit from within, between two horns; his blade is a leaf of light |
+| Ironbark | a hollow log with a forge in it, under foliage cut in tiers |
+| Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it |
+| Sun Reed | a sunflower whose heart is a sun, on four reeds |
+| Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between |
+| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom |
+
+**What makes them one side.** Dark bark in strands, polished husks with a pale rim, ivory thorns, few large leaves with veins, amber light in seeds and sap. The owner's colour is always on leaves or petals that lie flat on top.
+
+`plants_kit.py`:
+
+| | |
+| --- | --- |
+| `Limb`, `grown` | roots, trunks and arms melted into one body; only the high version has bark, whose strands wind round each limb. The marched shape is kept in the temporary folder, so a second draft is quicker |
+| `follow`, `chain` | weights by the nearest bones, and along a leaf with several |
+| `leaf(path, wide, out)` | leaves, petals, husks and blades along a path. Skins for it: `leafy` (`team=1` for the owner's), `heartwood` (rim, cut line, `sap` light in it) |
+| `seed` | a pod with a lit cleft: the faction's face |
+| `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
+| `thorn`, `vine`, `stem`, `sappy` | the rest |
+
+- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- What shines is painted a step darker than seems right in `unit_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
+- In the withering deaths (`death`) colour and light go out: `fades` in the clip's facts says from and to which second, and the view does it.
+- `tests/plants_check.gd` looks after the charge in a running board. The drop of the Dew Lens is turquoise like its beam: in blue it was lost among the owner's leaves.
+- The Thornblade has a clip of his own, `charge`: `view/units3d.gd` plays it instead of `walk` while the buff `charging` is on him. `stride` stands in the clip's own facts.
+- The Bloomwood's gate looks along +Z (-y in the scripts). Seven petals fall in its `idle` for ever, each a bone.
+
+## The Humans
+
+`tools/models_hd/` itself holds them.
+
+| Unit | Triangles | Clips beside the four | Shots |
+| --- | --- | --- | --- |
+| Archer | 10.4k | `death2`, `death3` | `tip`, 0.14 s |
+| Sapper | 10.1k | `death2`, `death3` | `tip`, 0.17 s |
+| Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
+| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
+| Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
+
+- `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
+- HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
+- A landed form may have a death of its own: `s_death`.
+- `m.zoom` makes a finished unit larger, its clips and stride with it.
+
+**Blown apart**: `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper). `wound(at)` paints a red core with an end of bone, `torn(radius)` a hole in metal that still glows, both only where the whole body hides them: in the socket of a joint, inside a tube, under the turret.
+
+Steel (`STEEL`, `STEEL_PALE`, `STEEL_DARK`) is dark and warm: pale blue steel outshone the owner's colour.
+
+## The Blight
+
+`tools/models_hd_blight/`: a file a unit and one for its clips, and what they share.
+
+| File | |
+| --- | --- |
+| `blight_sculpt.py` | `Clay`: tubes, eggs and holes blended in a grid, then cut out fine (to bake from) and thinned (for the game). Which lump a point lies next to gives its bones. `mould` makes a part of it, `drape` lays cloth on it that follows its form, `crystal`, `spur` (horns, ribs, claws), `lace` (stitches) |
+| `blight_skins.py` | `hide` with wounds, seams and the bruise round the growth; `growth`, `ember` (light), `bone`, `rust`, `stone`, `timber`, `shroud` |
+| `blight_moves.py` | feet and hands that go where they are put, a twist shared by hand and forearm, `fly` for pieces torn off |
+
+What holds them together: dark green-grey hide with calm places in it, a violet growth out of the back that is the brightest and most saturated thing on them, torn cloth in the owner's colour on the side seen from above, pale bone at the head. Each carries something of its own grave.
+
+A third death, `death3` (burnt): who has all three dies by what killed him (`units.how`, set by `fx_hd.gd`): blown apart by `death2`, burnt by `death3`, else `death`. With two the unit's number picks.
+
+| | The idea | |
+| --- | --- | --- |
+| Brute | carries his own headstone on a beam and drags it behind him | |
+| Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet | three looks from one file (`basic.py`, `_2`, `_3`): hair and shawl; a sack and noose; a split skull. All must have the same clips, seconds and stride. Only the first is painted |
+| Runner | on all fours, on blades of bone; its spine has burst into a sail | `walk` is a gallop of 1.9 cells; `death` goes head over heels in the direction it ran |
+| Dread Hulk | a hill that walks: a graveyard has grown together on his back; he drags the bell that tolled for all of it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s |
+
+Loops start at a place of their own by the unit's number (`view/units3d.gd`), so nobody is in step. On small bodies the folds of `hide` close into rings like cracked glaze; `fold=0.2` puts grain there instead. Creases only in places, muscles instead: everywhere they look like bark.
+
+## What was learnt
+
+1. The first build, with every part in place, already looked better than expected; most of what followed was proportion and value, not detail.
+2. Weave, bolts close together and spots of rust look rich near and flicker far off. All three were taken out or thinned.
+3. The Howitzer's sixth round was finer than the old model near and busier than it at the game's distance. What cured it was taking light away: a dark base, a middling hull, light only on turret, glacis and muzzle.
+4. The bow had to lie across him in idle, or from above it was a line.
+5. What slides out of or folds onto something must be baked `alone` or as a `ghost`, or it carries a black shadow about.
+
+# Simple models
+
+`python3.13 tools/models/build.py [name ...]` writes `art3d/units/<art>.glb` and its lines in `index.json`, a second a model; never edit those. It finds models by itself: any function in a file of `tools/models/` that bears the name of a kind (its `art`) in `data/units.json`. Only kinds without a baked body are left. `tests/models_check.gd` holds them to the contract.
 
 ## The kit (`tools/models/kit.py`)
 
@@ -56,30 +257,37 @@ A clip is a function of t from 0 to 1 giving each bone a turn in degrees, a move
 
 What makes it look painted is done for every part in `Model._mesh`: the tone comes from how far a face looks up, from soft shadow measured with rays (28 a corner), and cut edges take the ramp's lightest tone. So there are no textures.
 
-## The Blight and the missions' things
+## Designs worth keeping when they are made anew
 
-`blight_units.py` and `blight_town.py`. What makes all of it one side: rotten yellow-green skin, violet growth on every back and roof with a violet light in it, broken bone, eyes as red slits, the team's colour in torn cloth over the shoulders. From above it is the growth and the cloth that tell it from the three player factions, on grass too. The Bloater alone glows amber: it bursts. Acid green is for what it throws and for lit windows.
+- Look at the 2D drawing first and list its five features. Those are the model; leave the rest out.
+- Seen from above, a head, a back and shoulders are the unit. Heads a fifth too big are right, and the team's colour belongs up there.
+- Flat things (blades, bows, wings) must lie rather than stand, or from above they are a line. The Dew Lens's hoop lies for the same reason, though it stands in 2D.
+- A light needs a white core in a coloured rim, as two shapes; one gradient over few points shows nothing.
+- Many like plates in rows make a roof. Vary size, turn and tone.
+- Soldiers in one army differ by one thing that is too big: a crane over the head, a hat's brim, a cowl's point, vanes. Colours come second, since the team's colour is the same on all.
+- A house is told by its trade, not by its walls: put the sign of it (a target, scales, a padlock, a pot of iron) on the roof or lean it back in front of the door. What stands upright under an eave is not seen.
+- A mask, an eye, a mouth that matters must look up at 30 degrees or more, or the player never sees it.
 
-Shambler and Slinger come by the hundred: 1000 and 1200 triangles, 8 and 10 bones, no elbows or knees.
+The five features of each stand in the docstring of its function. What keeps them apart in a crowd is one main colour and one outline each:
 
-Pictures: `blight-beside-2d`, `blight-line`, `blight-walk`, `blight-attack`, `blight-death`, `blight-crowd`, `blight-town`, `blight-train` in [images/3d-units](images/3d-units).
-
-`models_shot.gd` has softer light than the game: pale things (the bell's marble) burn out on a real map, so look at them there too.
-
-## What was learnt
-
-1. Look at the 2D drawing first and list its five features. Those are the model; leave the rest out.
-2. Seen from above, a head, a back and shoulders are the unit. Heads a fifth too big are right, and the team's colour belongs up there.
-3. Flat things (blades, bows, wings) must lie rather than stand, or from above they are a line. The Dew Lens's hoop lies for the same reason, though it stands in 2D.
-4. Bevel everything that was made by hands, with the edge lit. It does more than any detail.
-5. Dark ramps look better than they seem in the numbers: at first all came out as pale toys.
-6. A light needs a white core in a coloured rim, as two shapes; one gradient over few points shows nothing.
-7. Many like plates in rows make a roof. Vary size, turn and tone.
-8. Parts that move apart (a barrel that slides out) need something in between that is hidden at rest.
-9. Shapes that stick out far decide `wide`; the body has to fit `r`, weapons and tails may reach over.
-10. Soldiers in one army differ by one thing that is too big: a crane over the head, a hat's brim, a cowl's point, vanes. Colours come second, since the team's colour is the same on all.
-11. A house is told by its trade, not by its walls: put the sign of it (a target, scales, a padlock, a pot of iron) on the roof or lean it back in front of the door. What stands upright under an eave is not seen.
-12. Turn what leans about its own axle: work the turn out with `Matrix.Rotation(...).to_euler()`.
-13. A foot that must reach farther in a second form can be a bone that grows (`s`): the Skyhawk's legs are 1.6 times as long on the ground as under its belly.
-14. What glows burns to cream in the game's light, though it looks right in `models_shot.gd`: make its colours deeper than seems good there (`Model.build` in `beasts_kit.py` does it for all).
-15. A mask, an eye, a mouth that matters must look up at 30 degrees or more, or the player never sees it.
+| Unit | Main colour | Outline from above | The team's colour |
+| --- | --- | --- | --- |
+| Root Mole | brown | small, striped nose, two leaves | flower on the rump |
+| Thornblade | brown and green | horns, long bright blade | mantle |
+| Bramble Strider | dark red briar | four wide legs, a gun | leaves on the back |
+| Bulb Ward | pale husk | a star | the crown of petals |
+| Glaive Fern | lime | long fronds behind, amber crescent in front | shoulders |
+| Sporecaller | plum, pale spots | a round cap | its rim |
+| Nightthorn | night grey | a teal blade wider than the body | scarf |
+| Burstpod | wood | spines behind, a shining ball in front | two leaves |
+| Ironbark | green and bark | a bush with a gun | flowers |
+| Elder Bloom | wine red | a flower as wide as the unit | the middle ring of petals |
+| Sun Reed | reed green, orange | four stilts, a sunflower | leaves on the back |
+| Watchpod | amber | three turning leaves; set, a flower | heart of the rotor |
+| Seed Gate | cream with red tips | a cocoon under four leaves; set, a star round an egg | collar, leaves |
+| Kite Bloom | orange | a bird with a long beak | shoulders, tufts of the tail |
+| Dew Lens | blue | a ball in a claw | fins |
+| Snapvine | green and red | a bat with teeth | shoulders |
+| Storm Lotus | lilac | a lotus between two horns | inner petals |
+| Pollen Mother | gold | an enormous sunflower | petals round the seeds, leaves |
+| Canopy Ark | green on brown | a ship under a tree | shields, blossoms, deck |

@@ -1,5 +1,5 @@
 extends RefCounted
-## What flies in the HD look, by who shoots it, else by the weapon's `fx`. Data for view/fx_hd.gd; docs/effects-hd.md.
+## What flies, by who shoots it, else by the weapon's `fx`. Data for view/fx_hd.gd; docs/effects.md.
 ## body: a mesh of fx_bodies.gd, or "" for a drop of liquid; size, spin (turns a second), glow; trail: light, smoke or none,
 ## its half width, seconds and colour; arc: how high it hops for its way; twin: two of them, that far apart; hit: hit_<name>
 

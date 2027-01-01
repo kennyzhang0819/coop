@@ -6,7 +6,7 @@ render_mode specular_schlick_ggx;
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D bump : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D grain : source_color, filter_linear_mipmap_anisotropic, repeat_enable; // what is too fine for the sheet
-uniform float grainy = 0.3; // 0 is the smooth look
+uniform float grainy = 0.3;
 uniform float dusty = 1.0;
 uniform float grain_size = 7.0;
 uniform vec3 dust : source_color = vec3(0.33, 0.24, 0.18);

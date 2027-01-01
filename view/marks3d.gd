@@ -1,7 +1,7 @@
 extends Node3D
 ## All that lies on the ground for the player alone: rings, orders, waypoints, rally lines, what is aimed and where a building fits.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const OWN := Color("78f06a")
 const ALLY := Color("ffd75e")
@@ -125,10 +125,6 @@ func _rings(now: int) -> void:
 		n = _ring(mm, n, h, Color(colour(h), 0.75), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
-	var hushed: Dictionary = play.board.units.hushed
-	hushed.clear()
-	for id: int in sel.ids:
-		hushed[id] = true
 
 
 func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:
@@ -148,20 +144,13 @@ func _shine(u: RefCounted) -> void:
 		return
 	for m: Variant in _lit:
 		if is_instance_valid(m):
-			if m is Sprite3D:
-				m.modulate = Color.WHITE
-			else:
-				m.material_overlay = null
+			m.material_overlay = null
 	_lit.clear()
 	_lit_id = id
 	if u == null or not play.board.units.by_id.has(id):
 		return
 	var node: Node3D = play.board.units.by_id[id].n
 	_glow.albedo_color = Color(colour(u).lerp(Color.WHITE, 0.6), 0.055) # more, and light walls bloom
-	if node is Sprite3D:
-		node.modulate = Color(1.35, 1.35, 1.35)
-		_lit.append(node)
-		return
 	var all: Array = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
 		all.append(node)
@@ -314,8 +303,8 @@ func _aim() -> void:
 				return
 			var ok: bool = w.power_error(0, a.k, p) == ""
 			var r: float = d.get("r", 6.0 if a.k == "p_moss" else 2.5)
-			_disc(p, r, Color(Kit.BRASS_LIT if ok else HIT, 0.16))
-			_circle(p, r, 0.12, Color(Kit.BRASS_LIT if ok else HIT, 0.9))
+			_disc(p, r, Color(Brush.GOLD if ok else HIT, 0.16))
+			_circle(p, r, 0.12, Color(Brush.GOLD if ok else HIT, 0.9))
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[a.a]
 			var us: Array = play.orders.casters()
@@ -324,7 +313,7 @@ func _aim() -> void:
 			if ab.get("range", 999) < 100:
 				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
 				for u: RefCounted in us.slice(0, 1):
-					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Kit.BRASS_LIT, 0.65))
+					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Brush.GOLD, 0.65))
 			if not over and ab.aim == "point":
 				var r: float = ab.get("r", 5.0 if a.a == "defend" else 0.45)
 				var col := GO if us.any(func(u: RefCounted) -> bool: return w.point_error(u, a.a, p) == "") else HIT
@@ -344,7 +333,7 @@ func _place(kind: String, mid: Vector2) -> void:
 	if d.has("needs_power") or d.has("power"):
 		_fields()
 	if d.has("power"):
-		_circle(mid, d.power, 0.12, Color(Kit.SHIELD, 0.9))
+		_circle(mid, d.power, 0.12, Color(Brush.SHIELD, 0.9))
 	var plot: Rect2i = w.plot(kind, mid)
 	if d.race == "beasts" and not d.get("hall", false):
 		for y in range(plot.position.y - 9, plot.end.y + 9):
@@ -391,30 +380,16 @@ func _ghost(kind: String, mid: Vector2, ok: bool) -> void:
 		_no_ghost()
 		_ghost_of = kind
 		_ghost_ok = 2
-		var d: Dictionary = play.world.Defs.UNITS[kind]
-		var model: Node3D = Units._model(d.art)
-		if model != null:
-			ghost = model.duplicate()
-		else:
-			var s := Sprite3D.new()
-			s.texture = Kit.Art.tex(Kit.kind(d.art))
-			s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			s.pixel_size = float(d.scale) / 24.0
-			s.offset = Vector2(0, d.r * 0.75 / s.pixel_size)
-			ghost = s
+		ghost = Units.body(play.world.Defs.UNITS[kind].art)
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != int(ok):
 		_ghost_ok = int(ok)
 		var tint := Color(0.7, 1.0, 0.7, 0.5) if ok else Color(1.0, 0.45, 0.4, 0.5)
-		if ghost is Sprite3D:
-			ghost.modulate = tint
-		else:
-			var m := StandardMaterial3D.new()
-			m.albedo_color = tint
-			m.vertex_color_use_as_albedo = true
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-			for i: MeshInstance3D in ghost.find_children("*", "MeshInstance3D", true, false):
-				i.material_override = m
-				i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.albedo_color = tint
+		m.vertex_color_use_as_albedo = true
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+		for i: MeshInstance3D in ghost.find_children("*", "MeshInstance3D", true, false):
+			i.material_override = m
+			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

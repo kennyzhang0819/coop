@@ -1,6 +1,6 @@
 extends SceneTree
 ## Portraits for the HUDs of docs/hud-ideas.md, drawn from the units' own models into art/hud/faces/<art>.webp:
-## xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor hd=1 paint=1 out=<dir> [only=archer,brute] [part=0/3]
+## xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor out=<dir> [only=archer,brute] [part=0/3]
 
 const SIZE := 192
 const TURN := {"default": 48.0}

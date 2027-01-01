@@ -1,8 +1,8 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
-![An army](images/hud/army-1600x900.jpg)
+![An army](images/hud/stroke-army-1600x900.jpg)
 
 ## Mouse
 
@@ -14,9 +14,9 @@
 | Right click | what makes sense: move, attack, gather, return cargo, repair, help build, board, load, set the rally point |
 | Alt+click | a ping |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| Portraits of a group | click: only that one, Shift: not that one, Ctrl: only its kind |
+| Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
 | Queue, passengers | click takes it out |
-| Right click on the card | what a unit does by itself on and off: Repair, Heal, Lock On (bright corners: on) |
+| Right click on the card | what a unit does by itself on and off: Repair, Heal, Lock On (a golden ring: on) |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
 Cmd does what Ctrl does.
@@ -38,7 +38,7 @@ Cmd does what Ctrl does.
 | F5 to F8, with Ctrl | goes to a kept place, keeps it |
 | Alt+Q W E R | the commander's powers |
 | F10, Pause, F11 | menu, pause, full screen |
-| Ctrl+Shift+F1 to F5 | for us: the three maps, fog off, what a frame costs |
+| Ctrl+Shift+F1 to F8 | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 to F8 trains, nights, bell |
 
 ## How it is made
 
@@ -51,11 +51,11 @@ Cmd does what Ctrl does.
 | `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
 | `card3d.gd` | what the fifteen squares hold. A new building goes on a worker's second page unless it is in `BASIC` |
 | `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
-| `hud.gd` and `hud_*.gd`, `minimap.gd` | the HUD. A part draws itself and lists what can be pressed in `spots` |
-| `hud_kit.gd` | colours, fonts, stone and brass, pictures |
+| `hud/` | the HUD, docs/hud.md. A part draws itself and lists what can be pressed in `spots` |
+| `hud/brush.gd` | colours, fonts, pictures |
 | `pointer.gd` | the mouse pointer |
 
-- The layout is in units of a 1280x720 window (`hud.px(n)`); on wider screens the middle grows. Pixel art is drawn at whole-number scales; what is a little too big for its box is cut, what is much too big is shrunk.
+- The layout is in units of a 1280x720 window (`hud.px(n)`); wider screens leave more land free.
 - The HUD is drawn 20 times a second, one part a frame, and at once after a key or a button.
 - Objectives: `board.play.hud.goals.put([{"text": "Stop the trains", "progress": "2/5"}], [{"text": "Next train", "seconds": 84}])`; its header says the rest.
 - News: `board.play.hud.tell(text, picture, colour, place)`, errors `hud.error(text)`, pings `play.ping(place)`.
