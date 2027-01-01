@@ -59,7 +59,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	var o := {"t": "cast", "a": a}
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
-		"enemy": o["u"] = t.id
+		"enemy", "unit", "own_building": o["u"] = t.id
 		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a in ["load", "transfuse"] else u.id
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
@@ -72,7 +72,11 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 		var t: RefCounted = w.spawn({"energy": "sporecaller"}.get(Defs.ABILITIES[a].get("only", ""), "brute"), 2, MID + Vector2(4, 0)) # whom it may be cast on
 		t.energy = t.energy_max
 		t.orders = [{"t": "hold"}]
-		if a == "gum": # only on a structure
+		if a == "plague": # only on a flyer
+			t = w.spawn("moth", 2, MID + Vector2(4, 0))
+		elif a == "drink":
+			t = w.spawn("warren", 0, MID + Vector2(5, 0))
+		elif a == "gum": # only on a structure
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
