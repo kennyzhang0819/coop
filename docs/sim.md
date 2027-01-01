@@ -73,7 +73,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | `error` | `text`, `owner` | an order failed when it was its turn |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |
 | `goals` | | a mission's objectives or clocks changed: ask `world.mission.goals(world)` again |
-| `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair` |
+| `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair`, `toll`, `note` (a word for a newcomer) |
 
 ## Zones
 

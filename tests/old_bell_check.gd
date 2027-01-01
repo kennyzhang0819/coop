@@ -54,6 +54,12 @@ func rules() -> void:
 	ok(b.owner == 0 and b.hp == 4000.0 and m.feeders.size() == 3, "the bell is ours, and three feeders stand")
 	ok(m.goals(w)[0].size() == 3 and m.strongholds(w).size() == 3, "three objectives, three strong points")
 	ok(range(8).all(func(i: int) -> bool: return m._sides[i].size() == int(m.d.assaults[i].sides)), "sides are drawn for each assault")
+	# what a newcomer is told
+	var told := run(w, 12)
+	ok(said(told, "note").size() == 1 and said(told, "toll").is_empty(), "a first note says where the bell stands")
+	var guest: RefCounted = w.spawn("archer", 0, w.near_free(b.pos + Vector2(10, 0)))
+	ok(said(run(w, 2), "toll").size() == 1, "who comes near is told that he can ring, once")
+	w.gone(guest)
 	# the tolls
 	var near_: RefCounted = w.spawn("brute", 2, w.near_free(b.pos + Vector2(8, 0)))
 	var great: RefCounted = w.spawn("hulk", 2, w.near_free(b.pos + Vector2(-9, 0)))

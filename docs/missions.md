@@ -85,6 +85,8 @@ The large mesa, alone. **Hold the temple in the middle, strike at what feeds the
 | **of Mending** | 8% | all of ours within 16, flesh, wood and iron, get back 40% of their life in 8 s |
 | **of Calling** | 5% | the whole army stands by the bell, wherever it was. So one may dare to be far away |
 
+Select the bell and press Q, W or E: what each costs of its 4000 health stands red under it. The first time a fighter comes near, the player is told so. ([picture](images/gameplay/old_bell_tolls.jpg))
+
 - **Three feeders**, a den with a garrison in each canyon's depth. A feeder destroyed halves everything that comes from its side, gives the bell 15% of its life back, and pays 200 ore and 150 oil. **All three: the bonus.** They grow stronger with the clock, so early is cheaper, and the army is away meanwhile.
 - **The Bellbreaker** strikes the ground (a wide circle, 1.6 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell.
 
@@ -145,7 +147,11 @@ A new mission: a JSON with at least `name`, `map`, `text`, `aims`, `minutes`, `o
 
 ## Foes with a name
 
+![The Tall One, the Swollen One, the Gravekite, and the Bellbreaker: each marks a circle before the blow](images/gameplay/monsters.jpg)
+
 `bosses.gd`, `data/missions/bosses.json`: what each does beside its weapon, `circle` (a mark on the ground, the blow after `wait`; `n` 1 under the thickest crowd, more under as many single ones) or `howl`; `back`: it keeps so far off; `burst`: where it falls. They are units of `data/units.json` with `like`, painted as the one they are like, and larger. The mission adds them (`bosses.add`), sends them and says what their death means.
+
+`notes` in a mission's JSON tell a newcomer something at a second of the game, with a place the map shows; `_still` says whether it is still worth saying.
 
 Places are named after the map's `places` with an offset (`mission.at`), and houses look for firm ground themselves (`mission.stand`), so a map can be changed without the mission's numbers.
 

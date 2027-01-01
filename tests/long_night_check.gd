@@ -85,7 +85,7 @@ func rules() -> void:
 	# monsters
 	var x: Dictionary = m.monsters[0]
 	leap(w, m.until)
-	heard = run(w, 2)
+	heard = run(w, 6)
 	ok(x.out and w.unit(x.id).pos.distance_to(x.at) > 5.0 and said(heard, "boss").size() == 1, "in the second night the first of them is out")
 	ok(m.strongholds(w).any(func(b: Dictionary) -> bool: return b.kind == "boss" and b.active), "and the map shows it")
 	w.kill(w.unit(x.id), null)
