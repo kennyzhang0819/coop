@@ -242,6 +242,7 @@ def clips(m):
         p.turn("tail", y=-26 * late)
 
     m.info["air"] = True
+    m.info["look"] = {"drop": 0.7}       # the eye goes first
     m.info["down"] = 1.0       # seconds until it meets the ground in every death
     m.clip("idle", 6.0, idle, True, trail(True))
     m.clip("walk", 1.9, walk, True, trail(True, (-7, 0, 0)))

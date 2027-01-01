@@ -211,6 +211,7 @@ def clips(m):
             p.turn(f"foot{n}.{s_}", x=40 * fall, y=sx * 30 * curl)
 
     m.info["stride"] = stride
+    m.info["look"] = {"head": 0.55}      # he looks at whom he is after before he turns
     m.clip("idle", 6.0, idle, True, trail(True, (-0.5, 0.3, 0)))
     m.clip("walk", 0.6, walk, True, trail(True, (-3, 0, 0)))
     m.clip("attack", 1.04, attack, False, trail(False), hit=SHOT)

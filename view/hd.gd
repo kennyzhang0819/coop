@@ -8,6 +8,7 @@ const INK := preload("res://view/shaders3d/unit_ink.gdshader")
 
 static var DIR := "res://art3d/units_hd/" # tools look elsewhere
 static var PAINTED_DIR := "res://art3d/units_painted/"
+static var drafts := "" # a folder of painted ones that go before these: tools/act_shot.gd
 static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]
@@ -23,11 +24,15 @@ static func has(name: String) -> bool:
 
 
 static func _is_painted(name: String) -> bool:
-	return FileAccess.file_exists(PAINTED_DIR + name + ".json")
+	return _is_draft(name) or FileAccess.file_exists(PAINTED_DIR + name + ".json")
+
+
+static func _is_draft(name: String) -> bool:
+	return drafts != "" and FileAccess.file_exists(drafts + name + ".json")
 
 
 static func _dir(name: String) -> String:
-	return PAINTED_DIR if _is_painted(name) else DIR
+	return drafts if _is_draft(name) else PAINTED_DIR if _is_painted(name) else DIR
 
 
 ## A new one, in its owner's colour.

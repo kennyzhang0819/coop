@@ -7,6 +7,8 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
+const Layer := preload("res://view/layer3d.gd")
+const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
@@ -17,7 +19,9 @@ var ground: Ground
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
+var casts := {} # who cast what last, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
+var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 var _begun := false # the first time everybody is put up at once
@@ -61,6 +65,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				more -= 1
 				_drop(u.id)
 				by_id[u.id] = _stand(u)
+				if world.tick - u.born < 10 and not u.moving and by_id[u.id].play != null and by_id[u.id].play.has_animation("rise"):
+					by_id[u.id]["rises"] = true
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
@@ -178,12 +184,22 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o.n.rotation.y = -u.face
 		o.look_at = -u.face
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		if o.has("habit"):
+			Habits.watch(o, u, _foe(u), dt)
 		return
 	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
 	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
 		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
 	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+
+
+## Where whom it is after stands, or INF.
+func _foe(u: RefCounted) -> Vector2:
+	if u.tgt <= 0 or not by_id.has(u.tgt):
+		return Vector2.INF
+	var p: Vector3 = by_id[u.tgt].n.position
+	return Vector2(p.x, p.z)
 
 
 static func fine_turn(o: Dictionary) -> bool:
@@ -250,6 +266,8 @@ func _stand(u: RefCounted) -> Dictionary:
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
 	add_child(o.n)
+	if o.fine:
+		Habits.on(o, facts_of(u.d.art))
 	return o
 
 
@@ -267,10 +285,13 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _growing(o, u, tick) or _turning(o, u):
 		return
-	if _special(o, u, tick):
+	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
-	if tick - u.fire_tick < 12:
-		clip = "attack"
+	var blow := attack_clip(u)
+	if blow == "attack":
+		blow = Habits.blow(o, u, tick)
+	if tick - u.fire_tick < (12 if u.moving else _lasts(u, blow)):
+		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	var facts: Dictionary = facts_of(u.d.art)
@@ -282,11 +303,11 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	var slow := 0.12 if mood == o.get("mood", "") else 0.45
 	for name: String in [mood + u.d.pre + clip, u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
-			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
-				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
+			if o.play.current_animation != name or (clip.begins_with("attack") and u.fire_tick != o.get("fired", -1)):
+				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					if name == o.play.current_animation: # else it would snap instead of blending
+					if name == o.play.current_animation: # the same blow again; into another clip it blends
 						o.play.stop(true)
 					o.play.play(name, slow)
 					o["mood"] = mood
@@ -302,6 +323,21 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	o["fired"] = u.fire_tick
 
 
+## Which clip its last blow or shot is: who strikes on the ground and spits at flyers has an `attack_air` beside its `attack`.
+## The weapon is written into `blow` by fx_hd.gd as it is fired.
+func attack_clip(u: RefCounted) -> String:
+	var clips: Dictionary = facts_of(u.d.art).get("clips", {})
+	if by_id.get(u.id, {}).get("blow", {}).get("t", "") == "a" and clips.has(u.d.pre + "attack_air"):
+		return u.d.pre + "attack_air"
+	return u.d.pre + "attack" if clips.has(u.d.pre + "attack") else "attack"
+
+
+## Ticks a blow is shown: one who stands still follows through.
+func _lasts(u: RefCounted, clip: String) -> int:
+	var f: Dictionary = facts_of(u.d.art).get("clips", {}).get(clip, {})
+	return 12 if f.is_empty() or f.loop else maxi(12, int(float(f.seconds) * 20.0) - 2)
+
+
 ## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
 func ring(id: int) -> void:
 	if by_id.has(id):
@@ -311,6 +347,15 @@ func ring(id: int) -> void:
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if o.has("rises"): # out of the ground, unless there is something to do
+		if o.rises and not u.moving and tick - u.fire_tick >= 12:
+			o["rises"] = false
+			p.speed_scale = 1.0
+			p.play("rise")
+			risen.append([u.id, p.get_animation("rise").length])
+		if p.current_animation == "rise" and p.is_playing() and not u.moving and tick - u.fire_tick >= 12:
+			return true
+		o.erase("rises")
 	if o.has("ringing"):
 		if p.current_animation != "ring":
 			if o.ringing and p.has_animation("ring"):
@@ -331,6 +376,9 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 		return true
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
+	var spell := _spell(u)
+	if p.has_animation(spell) and spell != "cast":
+		return _cast(o, u, tick, spell)
 	if p.has_animation("cast"):
 		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
@@ -346,6 +394,43 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 					p.play("cast", 0.1, 1.0)
 			return p.current_animation == "cast" and p.is_playing()
 	return false
+
+
+## The clip of what it casts, or cast just now: one that bears the ability's name, else `cast`.
+func _spell(u: RefCounted) -> String:
+	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
+
+
+## An ability with a clip of its own. Who waits for it (channel) plays it so that `hit` falls as the wait ends, or round and round
+## if it is a loop. Who casts at once plays it whole while he stands, and over his steps and shots if it has `upper`.
+func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
+	var p: AnimationPlayer = o.play
+	var facts: Dictionary = facts_of(u.d.art).clips[clip]
+	if not u.channel.is_empty():
+		if facts.loop:
+			return _loop(p, clip)
+		if p.current_animation != clip and p.assigned_animation != clip or o.get("cast", -1) != u.channel.from:
+			o["cast"] = u.channel.from
+			p.speed_scale = 1.0
+			p.play(clip, 0.12, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
+		return true
+	if u.cast_tick <= 0 or tick - u.cast_tick >= float(facts.seconds) * 20.0:
+		return false
+	var busy: bool = u.moving or u.fire_tick > u.cast_tick
+	if o.get("cast", -1) != u.cast_tick:
+		o["cast"] = u.cast_tick
+		if facts.has("upper"):
+			if o.get("layer") == null:
+				o["layer"] = Layer.new()
+				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
+			o.layer.start(p.get_animation(clip), facts.upper)
+		if not busy:
+			p.stop(true)
+			p.speed_scale = 1.0
+			p.play(clip, 0.1)
+	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+		o.layer.stop() # his shot is not to come from a gun that points elsewhere
+	return not busy and p.current_animation == clip and p.is_playing()
 
 
 func _loop(p: AnimationPlayer, clip: String) -> bool:

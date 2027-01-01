@@ -6,6 +6,9 @@
  "parts": 28,
  "bones": 24,
  "air": true,
+ "look": {
+  "drop": 0.7
+ },
  "down": 1.0,
  "clips": {
   "idle": {
