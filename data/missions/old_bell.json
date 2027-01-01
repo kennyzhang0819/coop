@@ -11,18 +11,18 @@
 "warn": 60,
 "picket": [["shambler", 4], ["the temple's north yard", 2, 8]],
 "assaults": [
-{"at": 225, "sides": 1, "size": 0.5},
-{"at": 330, "sides": 1, "size": 0.9},
-{"at": 435, "sides": 2, "size": 1.2},
-{"at": 540, "sides": 1, "size": 1.5},
-{"at": 645, "sides": 2, "size": 1.7},
-{"at": 750, "sides": 3, "size": 2.0},
-{"at": 855, "sides": 2, "size": 2.3},
-{"at": 960, "sides": 3, "size": 2.2, "boss": "bellbreaker"}
+{"at": 270, "sides": 1, "size": 0.35},
+{"at": 375, "sides": 1, "size": 0.65},
+{"at": 480, "sides": 2, "size": 1.0},
+{"at": 585, "sides": 1, "size": 1.5},
+{"at": 690, "sides": 2, "size": 1.7},
+{"at": 795, "sides": 3, "size": 2.0},
+{"at": 900, "sides": 2, "size": 2.3},
+{"at": 1005, "sides": 3, "size": 2.2, "boss": "bellbreaker"}
 ],
 "boss_from": ["the heart of the Blight", -4, -4],
 "boss_hp": {"casual": 0.5, "normal": 1.0, "hard": 1.4, "brutal": 2.0},
-"raids": {"hard": [[400, 0.35], [600, 0.35], [800, 0.35]], "brutal": [[280, 0.3], [400, 0.35], [505, 0.35], [600, 0.35], [700, 0.35], [800, 0.35], [900, 0.35]]},
+"raids": {"hard": [[430, 0.3], [600, 0.35], [800, 0.35]], "brutal": [[430, 0.35], [505, 0.35], [600, 0.35], [700, 0.35], [800, 0.35], [900, 0.35]]},
 "raid_side": 2,
 "sides": [
 {"name": "west", "from": ["the canyon's bend", -4, 10], "at": ["the canyon's bend", -8, 22], "guard": 450},

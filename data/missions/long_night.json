@@ -12,6 +12,7 @@
 "warn": 60,
 "swarm": [300, 1500, 4000, 8000, 14000],
 "grows": 1.6,
+"by": {"casual": 0.5, "normal": 1.0, "hard": 1.2, "brutal": 1.9},
 "spared": 0.5,
 "every": 7,
 "home": {"casual": 0.2, "normal": 0.3, "hard": 0.45, "brutal": 0.55},
