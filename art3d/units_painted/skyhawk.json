@@ -8,9 +8,6 @@
  "s_stride": 1.4,
  "air": true,
  "down": 0.85,
- "look": {
-  "head": 0.8
- },
  "clips": {
   "idle": {
    "seconds": 2.4,
