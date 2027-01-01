@@ -2,7 +2,7 @@ extends SceneTree
 ## Units doing things in the running game, for judging clips where they are seen: xvfb-run -a -s "-screen 0 1600x900x24" godot
 ## --fixed-fps 20 --resolution 800x600 --path . -s tools/act_shot.gd -- pack=0 map=moor at=66,51 out=<folder> <unit> ... <order> ...
 ## unit:  <kind>,<owner>,<dx>,<dy>[,<degrees it looks: 0 right, 90 down>]     they are numbered from 0
-## order: <seconds>!<unit>!<t>[,<ability>][,u<unit> | ,<dx>,<dy>]      t: move, amove, attack, hold, cast, kill (its death: ,blast or ,burn)
+## order: <seconds>!<unit>!<t>[,<ability>][,u<unit> | ,<dx>,<dy>]      t: move, amove, attack, hold, cast, gather (the nearest ore), repair, kill (its death: ,blast or ,burn)
 ## frames=40 from=0 (frames before it are played but not drawn) every=1 (draw each n-th) distance=34 follow=<unit>
 ## units=<folder>: painted drafts from there. Every frame is one tick. Undrawn frames cost next to nothing.
 
@@ -81,6 +81,8 @@ func _order(board: Node, w: RefCounted, ids: Array, n: int, q: PackedStringArray
 		o["u"] = ids[int(rest[0].substr(1))]
 	elif rest.size() == 2:
 		o["p"] = at + Vector2(float(rest[0]), float(rest[1]))
+	if q[0] == "gather":
+		o["u"] = w.nearest_ore(u.pos, u.owner).id
 	var why: String = w.command(u.owner, {"c": "order", "units": [u.id], "o": o})
 	if why != "":
 		print("no: ", q, " ", why)

@@ -191,13 +191,13 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Archer | 10.4k | `death2`, `death3`, painted `stim` | `tip`, 0.14 s |
 | Sapper (painted 11.3k) | 10.1k | `death2`, `death3`, painted `stim_heavy` | `tip`, 0.17 s |
 | Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
-| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
-| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
+| Skyhawk (painted 7.8k, a hawk) | 6.6k | `death2`, painted `death3`, `s_death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Mechanic (painted 10.5k) | 11.5k | `death2`, `work`, painted `death3`, `carry` (the walk with a load) | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
 - Units turn instead of jumping round. Who has a turret is said by the sim (`turret` in `data/units.json`, degrees a second) and where it looks by `world.aim_of(u)`; a model shows it with a bone named `turret` that carries all that turns with the weapon, `tip` and `tip2` too, and turns about the upright axis. The hull looks where it drives. The Howitzer and the Rover have that bone, the Guard Tower one named `head`. **Still wanted on: Thunderer (all above the hips), Buggy, Ironbark (the trunk with its arms), Sun Reed (the head), Auto-gun.** Until then these turn whole to their target while they stand, and a turret that turns on the move is not seen. (`_steer` in `view/units3d.gd`, which finds the bone by its name.)
-- A landed form may have a death of its own: `s_death`.
+- A landed form may have deaths of its own: `s_death`, and `s_death2` and `s_death3` by what killed it.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
 
 **Blown apart**: `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper). `wound(at)` paints a red core with an end of bone, `torn(radius)` a hole in metal that still glows, both only where the whole body hides them: in the socket of a joint, inside a tube, under the turret.
