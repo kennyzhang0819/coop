@@ -177,32 +177,6 @@
    }
   }
  },
- "bloater": {
-  "faction": "blight",
-  "height": 1.59,
-  "wide": 1.47,
-  "tris": 2788,
-  "stride": 0.75,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.32
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
