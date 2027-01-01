@@ -438,8 +438,8 @@ func side_of(o: RefCounted) -> String:
 		s.append("Ally")
 	elif o.kills > 0:
 		s.append("%d kill%s" % [o.kills, "s" if o.kills > 1 else ""])
-	if o.d.has("resource"):
-		s.append("Never runs out")
+	if o.d.has("resource") or o.d.has("gas") and o.tag != "node" and o.built >= 1.0:
+		s.append("%d left" % o.left if o.left > 0 else "Used up")
 	return "  ".join(s)
 
 
@@ -481,7 +481,7 @@ func facts_of(o: RefCounted) -> Array:
 	if not o.structure or o.owner != 0:
 		return out
 	if o.tag == "node":
-		out.append(["Oil a minute for each of you", str(roundi(w.Defs.RULES.node_oil * 60))])
+		out.append(["Oil a minute", str(roundi(w.Defs.RULES.node_oil * 60))])
 	if o.d.has("warps"):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
 	return out

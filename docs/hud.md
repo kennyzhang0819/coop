@@ -53,6 +53,16 @@ Portraits and icons have their cloth in a picture of its own, in white, `art/hud
 
 Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
 
+**Fog**: bright where one sees now, dark where somebody has been, and where nobody has, nearly black with the outline of the land. Foes show only where they are seen, their houses where they were seen last.
+
+**What a mission marks** ([all of it](images/hud/marks.jpg)), brought into one form by `waves()` and `places()` of `view/mission.gd`, from `attacks`, `strongholds` and `marks` of the mission:
+
+- an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
+- a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself and at the edge of the screen; grey when done;
+- what is new draws rings for six seconds. Trains keep their engine.
+
+`tests/marks_check.gd`, with `tools/hud/some_marks.gd` in place of a mission.
+
 ## Ornament
 
 In four places, and nothing moves without a cause:
@@ -121,6 +131,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 - **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. Cancel, the last cell of the grid, takes the last one out, each press one more; all it cost comes back.
 - **In the stroke**: over the life of each house its five places as a thin bar of five, gold at work, pale waiting. Who is idle is lit in amber.
+- **Over a hall and a pump** (`view/signs.gd`): who works there and how many it has work for, 14/16, 3/3; red when there are too many (`World.hands`, asked every eight ticks).
 - **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
 - **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.
 
