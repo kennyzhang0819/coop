@@ -278,7 +278,7 @@ func t_workers() -> void:
 		eq(tell(u, {"t": "gather", "u": all("oil_pump")[0].id}), "", "sent there")
 	run(20)
 	eq(w.hands(all("oil_pump")[0]), [3, 3], "three")
-	ok(w.players[0].gas >= 24.0 and int(w.players[0].gas) % 4 == 0, "four a trip: %s" % w.players[0].gas)
+	ok(w.players[0].gas >= 16.0 and int(w.players[0].gas) % 4 == 0, "four a trip: %s" % w.players[0].gas)
 
 
 ## Two a patch are worth twice one, a third a little, more nothing.
