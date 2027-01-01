@@ -166,10 +166,22 @@ static func cast_transfuse(s: S, u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t == null:
 		return
-	var a: Vector3 = s.fx.tip_of(u)
 	var b: Vector3 = s.fx.body_of(t)
-	for i in 3:
-		s.lob(S.LEAF, a, b + s.fx.spread(t.r * 0.4, 0.2), 0.7 + 0.35 * i, 0.15 - 0.03 * i, 0.18, 0.22, 0.05 * i)
+	var ends: Array = [s.fx.spread(t.r * 0.4, 0.2), s.fx.spread(t.r * 0.4, 0.2), s.fx.spread(t.r * 0.4, 0.2)]
+	s.fx.during(0.08, 0.6, func(age: float, _delta: float) -> void: # she still turns to him: from her mouth as it is now
+		var a: Vector3 = s.fx.tip_of(u)
+		var to: Vector3 = s.fx.body_of(t)
+		for i in 3:
+			var head := clampf((age - 0.04 * i) / 0.16, 0.0, 1.0)
+			var tail := clampf((age - 0.34 - 0.04 * i) / 0.18, 0.0, 1.0)
+			var was := Vector3.INF
+			for j in 9:
+				var k := lerpf(tail, head, j / 8.0)
+				var p := a.lerp(to + ends[i], k) + Vector3(0, 4.0 * k * (1.0 - k) * (0.5 + 0.3 * i), 0)
+				if j > 0 and head > tail:
+					var wide := 0.16 - 0.03 * i
+					s.stroke_now(S.LEAF, was, p, wide * (0.25 + 0.75 * sin(PI * (j - 1) / 8.0)), wide * (0.25 + 0.75 * sin(PI * j / 8.0)), 3, 0.2, Color.WHITE, 0.3 + 0.2 * i)
+				was = p)
 	s.film(S.SPLASH, S.LEAF, b, 0.5, 0.9 + t.r * 0.3, 0.45, 0.17)
 	s.lay(S.PETALS, S.LEAF, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r * 0.5, t.r + 0.9, 0.8, 9.0, 0.17, 0.0, Color.WHITE, 0.0, t.air)
 	_well(s, t, 8)
@@ -199,12 +211,14 @@ static func cast_tumor_spread(s: S, u: RefCounted, e: Dictionary) -> void:
 
 ## Something small comes up through the land.
 static func cast_sprout(s: S, _u: RefCounted, e: Dictionary) -> void:
-	_come_up(s, s.fx.land_at(e.to), 0.9, S.BILE)
+	_come_up(s, s.fx.land_at(e.to), 1.5, S.BILE)
+	s.spikes("cap", S.SUN, s.fx.land_at(e.to), 0.95, 6, 0.8, 1.1, 0.04, 0.5, 0.9)
 
 
 static func cast_impostor(s: S, u: RefCounted, e: Dictionary) -> void:
-	s.lob(S.PETAL, s.fx.body_of(u, 0.3), s.fx.land_at(e.to), 0.5, 0.16, 0.12, 0.12)
-	_come_up(s, s.fx.land_at(e.to), 0.8, S.PETAL)
+	s.lob(S.PETAL, s.fx.body_of(u, 0.3), s.fx.land_at(e.to), 0.8, 0.24, 0.14, 0.16)
+	_come_up(s, s.fx.land_at(e.to), 1.4, S.PETAL)
+	s.film(S.PUFF, S.STEAM, s.fx.land_at(e.to, 0.6), 0.8, 1.25, 0.7, 0.12, Vector3(0, 0.5, 0), S.FACE, 0.0, 2.0, 0.0, S.SMOKE, Color(1.0, 0.85, 0.92))
 
 
 static func cast_hatch(s: S, u: RefCounted, e: Dictionary) -> void:
@@ -228,7 +242,7 @@ static func cast_dominate(s: S, u: RefCounted, e: Dictionary) -> void:
 	if t != null:
 		var b: Vector3 = s.fx.body_of(t, 0.9)
 		s.film(S.STAR, S.PETAL, b + s.fx.cam.basis.z * t.r, 0.6, 0.9 + t.r * 0.4, 0.28, 0.06)
-		s.lay(S.PETALS, S.PETAL, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r + 1.3, t.r + 0.2, 0.5, 8.0, 0.0, 0.0, Color.WHITE, 3.0, t.air)
+		s.lay(S.EYE, S.PETAL, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r + 1.6, t.r + 1.3, 0.8, 8.0, 0.0, 0.0, Color.WHITE, 0.0, t.air)
 		s.film(S.SWIRL, S.PETAL, s.fx.body_of(u, 1.0), 0.5, 0.9, 0.4)
 
 

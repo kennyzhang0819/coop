@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
 #include "spell_tones.gdshaderinc"
 // A stroke of the brush from one place to another: dark edge, body, light core, round ends.
 // columns: way to the end, (half width at the start, at the end, seconds it takes to be drawn), (kind: 0 plain, 1 rough, 2 a stream, 3 a piece of a longer one, whose ends are not rounded; how deep the core, 0), start
@@ -24,7 +24,7 @@ void vertex() {
 		vec3 way = MODEL_MATRIX[0].xyz, s = MODEL_MATRIX[1].xyz, more = MODEL_MATRIX[2].xyz, a = MODEL_MATRIX[3].xyz;
 		vec3 va = (VIEW_MATRIX * vec4(a, 1.0)).xyz, vb = (VIEW_MATRIX * vec4(a + way, 1.0)).xyz;
 		vec3 d = vb - va;
-		float len = max(length(d), 0.001), w = max(s.x, s.y) * 1.1;
+		float len = max(length(d), 0.001), w = max(s.x, s.y) * (SHINES[int(INSTANCE_CUSTOM.z + 0.5)] > 0.5 && more.x < 0.5 ? 2.2 : 1.1);
 		vec3 dir = d / len, side = normalize(cross(d, -(va + vb) * 0.5) + vec3(0.00001));
 		at = vec2(VERTEX.x * (len + 2.0 * w) + len * 0.5, VERTEX.y * 2.0 * w);
 		vec3 v = va + dir * at.x + side * at.y;
@@ -52,13 +52,18 @@ void fragment() {
 	float e = (w - off) / max(max(size.x, size.y), 0.001);
 	float aa = max(fwidth(e), 0.01);
 	float cover = smoothstep(0.0, aa * 1.5, e) * tint.a;
-	if (cover < 0.01) {
+	int which = int(kind.y + 0.5);
+	float halo = k == 0 && SHINES[which] > 0.5 ? pow(clamp(1.0 + e * 0.85, 0.0, 1.0), 2.5) * 0.45 * (1.0 - gone) * tint.a : 0.0;
+	if (max(cover, halo) < 0.01) {
 		discard;
 	}
-	float t = 0.10 + e * (0.85 + 0.35 * kind.w) * max(size.x, size.y) / max(mix(size.x, size.y, s), 0.02) - gone * 0.10;
+	float t = 0.10 + clamp((w - off) / max(w, 0.001), 0.0, 1.0) * (0.85 + 0.35 * kind.w) - gone * 0.10;
 	if (k == 2) {
 		t = 0.2 + e * 0.5 + (at.y < 0.0 ? 0.0 : 0.28) + (n - 0.5) * 0.7;
 	}
-	ALBEDO = pow(paint(int(kind.y + 0.5), clamp(t, 0.0, 1.0), 0.05) * tint.rgb, vec3(2.2));
+	t = clamp(t, 0.0, 1.0);
+	vec3 c = shine(pow(paint(which, t, 0.05) * tint.rgb, vec3(2.2)), which, t, 1.0);
+	ALBEDO = c * cover + pow(PAINT[which * 4 + 1] * tint.rgb, vec3(2.2)) * halo * (1.0 - cover);
 	ALPHA = cover;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

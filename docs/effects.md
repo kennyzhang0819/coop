@@ -4,6 +4,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 
 ![States](images/fx/states.jpg)
 ![Areas](images/fx/zones.jpg)
+![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
 | File | What |
 | --- | --- |
@@ -17,6 +18,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
 | `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
+| `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 
@@ -32,11 +34,15 @@ What an ability or a power shows beside the body of who casts is painted, and so
 | `view/spells/humans.gd`, `beasts.gd`, `plants.gd`, `blight.gd` | `cast_<ability or power>`, `done_<ability>` when a long cast is through, `broke_`, `held_` each frame while it lasts; `zone_<area>`, `area_` each frame, `over_`; `change_<race>` and `changed_<race>` for changes of form; `strike_<tone>` |
 | `view/spells/states.gd` | `state_<buff>`: the sign on whom a spell still holds, small, at the feet |
 | `view/spells/bodies.gd` | thorn, crystal, bud, bomb, toadstool, rock ... |
-| `view/shaders3d/spell_tones.gdshaderinc` | the 16 paints, in the order of `Spells.PAINTS` |
+| `view/shaders3d/spell_tones.gdshaderinc` | the 17 paints, and which of them shine, in the order of `Spells.PAINTS` |
 | `view/shaders3d/spell_air`, `spell_ground`, `spell_stroke`, `spell_body`, `fx_zone` | films, flat shapes, strokes, bodies, areas |
-| `art3d/fx/painted/`, by `tools/fx_painted/films.py` | 13 films of 32 frames. They hold no colours but how light, how deep inside and how hot; the shader cuts that into tones, so an edge stays sharp at any size and one film serves every paint. Change the script, never the files; ten seconds |
+| `art3d/fx/painted/`, by `tools/fx_painted/films.py` | 14 films of 32 frames. They hold no colours but how light, how deep inside and how hot; the shader cuts that into tones, so an edge stays sharp at any size and one film serves every paint. Change the script, never the files; ten seconds |
 
 - **Whose it is**: Humans blue light, orange fire, steam and cogs; Beasts bone, claws, bile, dust; Plants petals, leaves, sun and dew, indigo for what is strange; the Blight violet and pointed.
+- **Light**: what is light and not matter (`SHINES`) has a core over 1, which blooms; a beam has a saturated edge, a narrow core and a flicker. `flash` is the beat of a blow, a tenth of a second, the brightest thing on the screen; `lay(LIGHT, ...)` adds its light to the ground. Areas that stay do not shine.
+- **One silhouette each**, that one could draw from memory: a cloud, a tear, a dial, ice, roots, an eye, the sun's face. Petals only for Plants' healing and growing. The wave that runs out has a form by its paint: torn arcs of bone and earth, blades of grass, splinters of the Blight, a lip of bile, a struck double line of the Humans, a stroke of fire.
+- **On the ground** the strength is at the rim, the middle lets the land through.
+- **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
 - **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
 - **The clip** of who casts, and what comes off his body, is the unit artist's (`cast_<ability>` in `view/fx_<faction>.gd`); both are drawn.
@@ -62,7 +68,7 @@ The board sets the first two from Alt and the selection, `marks3d.gd` sets `fiel
 - Caps: 2560 small things and 512 held, 512 streaks and 512 held, 320 marks and 256 held, 512 lumps, 256 skins, 64 areas, 768 bars, 8 lights without shadow. Above ten shots in a tick each effect gets thinner (`rich`).
 - Who has a state or a bar to show is sorted out once a tick, not once a frame.
 
-Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.4; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 28 draws (24 before). What they take of a real graphics card has not been measured apart.
+Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 129,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
 
 The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d.gd` are how much of each and how many lights (0, 6, 8). `some` thins what comes after the 260th small thing of a frame.
 

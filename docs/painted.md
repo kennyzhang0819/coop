@@ -14,7 +14,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust | - | Blowfly, Sporecap, Brood Nest, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod | - | Bramble Strider, Bulb Ward, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Pollen Mother, Canopy Ark |
+| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom | - | Bramble Strider, Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
 | Blight and the missions' | Buildings | Wound, Blight Den | - | Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
@@ -25,7 +25,8 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | Land | |
 | --- | --- |
 | moor | painted, the whole map |
-| foundry, mesa | HD |
+| mesa | painted, all of it |
+| foundry | HD |
 | trains, nights, bell | built by rule with older textures |
 
 Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
@@ -105,6 +106,19 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
 - **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
 - **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
+
+## The mesa
+
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole and its places](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+
+- **Walked ground is pale and calm, rock is red and dark**: in grey one still sees where one can walk. Long quiet sand with a few painted ripples, small stones only under the cliffs. Two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`).
+- **Sandstone** lies in few thick beds, broken square, each a step back from the one below; rust and wine at the sides, a narrow light edge, a crack or two on the flat tops. All pieces part at the same heights (`BREAKS`), so that beds run on from one to the next.
+- **In the plan**: `river` (lanes of silt along its bed), `steps` (a stair), `casts` (the shadow of what stands alone), `glow` (firelight), `fires` (flat tongues in three tones, `painted_fire.gdshader`), `built_on` (paved up to what stands there), `gates` (no cliff there), `pools` (where water lies; else it lies everywhere).
+- **The abyss** (`abyss` in the plan, `painted_abyss.gdshader`): the cliff goes down 5 m into violet haze, and needles of rock stand in it with their heads in the sun.
+- **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
+- **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river. No camps: `data/camps.json` has none for the mesa.
+
+Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
 ## How to paint a unit, step by step
 

@@ -1,11 +1,14 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
 const MID := Vector2(62, 56)
+## A building in hand: what, and where from the middle of the hall.
+const PLACES := {"fits": ["archer_range", Vector2(7, 7)], "poor": ["archer_range", Vector2(7, 7)], "ground_bad": ["archer_range", Vector2(7, 1)], "too_far": ["archer_range", Vector2(17, 8)],
+	"again": ["counting_house", Vector2(8, 7)]}
 ## A spell in hand: who casts it, where he stands, what, where the pointer is (both from MID).
 const SPELLS := {
 	"ground": ["hacker", Vector2(-3, 1), "corrode", Vector2(4.5, -2.5)],
@@ -53,7 +56,7 @@ func _init() -> void:
 		await _land(q[0])
 		_select(q[0])
 		play.hud.visible = not "clean" in q
-		if not q[0] in SPELLS:
+		if not q[0] in SPELLS and not q[0] in PLACES:
 			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
 		play.hud.over.clear()
 		if not q[0] in ["idle", "pinged"]:
@@ -175,6 +178,7 @@ func _land(scene: String) -> void:
 			board.fx.show_all(world, 1.0, board.reveal, 0.01)
 			play.select.them()
 			play.marks.draw(0.01)
+			play.signs.update()
 			await process_frame
 		if keep == "":
 			path = "user://hud_ideas.png"
@@ -277,8 +281,28 @@ func _spell(scene: String) -> void:
 		play.orders.mouse = Vector2(b.x, b.y)
 
 
+func _building(scene: String) -> void:
+	var at: Vector2 = play.select.halls()[0].pos
+	play.look(at + Vector2(8, 3))
+	play.select.put([])
+	world.players[0].ore = 105.0 if scene == "poor" else 685.0
+	if scene == "again" and not _mage.has("again"):
+		_mage["again"] = 0
+		world.players[0].ore = 2000.0
+		for p: Vector2 in [Vector2(4, 11), Vector2(4, 7)]:
+			print("  built: ", world.command(0, {"c": "build", "k": "counting_house", "p": at + p}))
+		board.units.show_all(world, 1.0, true, 0.05)
+	play.orders.take_aim({"t": "build", "k": PLACES[scene][0]})
+	var p: Vector2 = at + PLACES[scene][1]
+	play.orders.mouse = board.cam.unproject_position(Vector3(p.x, board.ground.height_at(p), p.y))
+
+
 func _select(scene: String) -> void:
 	play.orders.quit_aim()
+	if scene in PLACES:
+		_building(scene)
+		return
+	play.look(MID)
 	play.words.away()
 	if scene in SPELLS:
 		_spell(scene)

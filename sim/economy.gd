@@ -512,11 +512,15 @@ func near_base(owner: int, kind: String, center: Vector2) -> bool:
 	return false
 
 
+## Why a house cannot be put up there just now, or "": the place first, then the money.
+func build_why(owner: int, kind: String, center: Vector2) -> String:
+	var err := build_error(owner, kind, center)
+	return err if err != "" else can_pay(owner, Defs.UNITS[kind].cost)
+
+
 func _tell_build(owner: int, c: Dictionary) -> String:
 	var p := on_grid(c.k, c.p)
-	var err := build_error(owner, c.k, p)
-	if err == "":
-		err = can_pay(owner, Defs.UNITS[c.k].cost)
+	var err := build_why(owner, c.k, p)
 	if err != "":
 		return err
 	pay(owner, Defs.UNITS[c.k].cost)

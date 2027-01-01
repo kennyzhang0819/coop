@@ -100,7 +100,7 @@ func _init() -> void:
 	var n := 0
 	for k: String in Defs.UNITS:
 		if not Defs.UNITS[k].has("structure") and not Defs.UNITS[k].has("resource") and not Defs.UNITS[k].has("rail"):
-			w.spawn(k, 2 if Defs.UNITS[k].race == "blight" else n % 2, Vector2(50 + n % 12 * 2, 52 + n / 12 * 2))
+			w.spawn(k, 2 if Defs.UNITS[k].race in ["blight", "wild"] else n % 2, Vector2(50 + n % 12 * 2, 52 + n / 12 * 2))
 			n += 1
 	run(w, 20)
 	ok(w.tick == 400, "%d kinds of unit share a field" % n)

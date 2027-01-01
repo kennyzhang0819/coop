@@ -421,3 +421,29 @@ func t_mend_near_home() -> void:
 	run(11)
 	ok(near_by.hp > 100.0, "near the hall they mend: %s" % near_by.hp)
 	eq(far.hp, 50.0, "out there not")
+
+
+func t_build_says_why() -> void:
+	settle("citadel")
+	var p := MID + Vector2(-8, 0)
+	w.players[0].ore = 200.0
+	w.players[0].gas = 0.0
+	eq(w.build_why(0, "archer_range", p), "", "it fits, and there is ore")
+	eq(w.build_why(0, "archer_range", MID + Vector2(-25, 0)), "Too far from your base", "the place first")
+	w.players[0].ore = 20.0
+	eq(w.build_why(0, "archer_range", MID + Vector2(-25, 0)), "Too far from your base", "also for who has no ore")
+	eq(w.build_why(0, "archer_range", p), "Not enough ore", "then the money")
+	w.players[0].ore = 200.0
+	w.spawn("archer_range", 0, MID + Vector2(0, 9))
+	w.recount()
+	eq(w.build_why(0, "gun_locker", p), "Not enough oil", "ore and oil apart")
+
+
+func t_every_house_says_what_it_is_for() -> void:
+	var Houses: GDScript = load("res://view/houses.gd")
+	for k: String in Defs.UNITS:
+		var d: Dictionary = Defs.UNITS[k]
+		if d.has("structure") and d.cost[0] > 0:
+			ok(Houses.text_of(Defs, k) != "", k)
+	ok("Opens Safehouse, Gun Locker and Motor Pool." in Houses.text_of(Defs, "archer_range"), "what it opens")
+	ok("Learns Stim" in Houses.text_of(Defs, "gun_locker") and "Opens Marksman." in Houses.text_of(Defs, "gun_locker"), "what it teaches")

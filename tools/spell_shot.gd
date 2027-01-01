@@ -2,7 +2,7 @@ extends SceneTree
 ## Every ability and power as one sees it in the game: a strip of moments each, at the game's distance. Runs under xvfb-run:
 ## xvfb-run -a -s "-screen 0 480x360x24" godot --resolution 480x360 --path . -s tools/spell_shot.gd -- pack=0 map=moor out=<folder> <spell> ...
 ## No spell named takes all of them; part=1/4 every fourth. at=0.1,0.5 for other moments, in seconds after the order; wide=2 sees twice as far;
-## foe=1: the enemy casts it, on ours. clip=<seconds> writes each tick of it to <out>/<spell>/ for ffmpeg instead. See docs/spells.md.
+## big=2 with twice the resolution: the same, twice as large. foe=1: the enemy casts it, on ours. clip=<seconds> writes each tick of it to <out>/<spell>/ for ffmpeg instead. See docs/spells.md.
 
 const Defs := preload("res://sim/defs.gd")
 const DT := 0.05
@@ -30,7 +30,7 @@ const SHOOTS: Array[String] = ["siege", "align", "stim", "stim_heavy", "barrage"
 
 var board: Node
 var w: RefCounted
-var said := {"out": "/tmp/spells", "part": "1/1", "at": "", "wide": "", "foe": "", "clip": "", "map": "moor"}
+var said := {"out": "/tmp/spells", "part": "1/1", "at": "", "wide": "", "foe": "", "clip": "", "map": "moor", "big": "1"}
 
 
 func _init() -> void:
@@ -189,7 +189,7 @@ func _show(s: String) -> void:
 	board.fx.bars.visible = false
 	var cam: Camera3D = board.cam
 	var wide := float(said.wide) if said.wide != "" else float(how.get("wide", 1.0))
-	cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(13.9)) * root.size.y / 900.0 * wide))
+	cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(13.9)) * root.size.y / 900.0 / float(said.big) * wide))
 	cam.look_at_place(seen - (Vector2(0, 2.0) if t != null and t.air else Vector2.ZERO))
 	var c: float = ab.get("channel", ab.get("fuse", ab.get("time", 0.0) if ab.has("to") else Defs.UNITS[ab.grow].time if ab.has("grow") else 0.0))
 	var long: float = ab.get("time", 1.5)
