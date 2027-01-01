@@ -1118,40 +1118,6 @@
    }
   }
  },
- "snapmine": {
-  "faction": "humans",
-  "height": 0.69,
-  "wide": 1.06,
-  "tris": 1478,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "set": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 1.4,
-    "loop": false,
-    "hit": 0.1
-   },
-   "death": {
-    "seconds": 0.8,
-    "loop": false
-   }
-  }
- },
  "snapvine": {
   "faction": "plants",
   "height": 0.67,
