@@ -82,27 +82,6 @@ def shamble(m, tint, glob=False):
     m.add(both(*fist((0.41, 0.2, 0.645), 0.085, "arm.L")))
 
 
-def basic():
-    m = Model("basic", "blight")
-    shamble(m, "rag")
-    m.add(rags(0.5, 0.24, (0.17, 0.15), (0.2, 0.2), 8, "rag", 3, 0.09), bone="hips")
-    m.add(hull([(0.13, 0.1, 0.42), (-0.15, 0.1, 0.42), (0.17, 0.13, 0.66), (-0.2, 0.15, 0.62), (0.07, 0.2, 0.75), (-0.12, 0.2, 0.76), (0.1, 0.08, 0.8), (-0.12, 0.08, 0.84)], "rag", 0.02, both=True), bone="chest")
-    # Ribs through the shirt, one side only: it is what the wound is.
-    m.add(*[tube([(0.13, 0.02, z), (0.19, 0.08, z + 0.01), (0.12, 0.17, z + 0.03)], [0.016, 0.02, 0.016], 4, "old_bone") for z in (0.5, 0.57)], bone="chest")
-    # A scarf in the team's colour, torn, over both shoulders.
-    m.add(rags(0.86, 0.66, (0.15, 0.17), (0.29, 0.33), 9, "white", 5, 0.09, -0.02, -0.04).team(), bone="chest")
-    head(m)
-    m.add(tube([(0.13, -0.02, 1.08), (0.1, -0.1, 1.06), (0.03, -0.15, 0.97)], [0.0, 0.03, 0.0], 4, "flesh"), bone="head")
-    # Violet growth out of the skull and down the back.
-    for at, d, l, r in (((-0.04, 0, 1.08), (-0.55, 0.1, 1), 0.3, 0.085), ((-0.12, 0.06, 1.0), (-1, 0.45, 0.6), 0.29, 0.08), ((-0.12, -0.07, 0.99), (-1, -0.5, 0.45), 0.25, 0.075), ((0.05, -0.07, 1.09), (-0.2, -0.5, 1), 0.2, 0.06)):
-        m.add(shard(at, d, l, r), bone="head")
-    m.add(tube([(-0.02, 0.0, 1.1), (-0.1, 0.0, 1.11), (-0.17, 0.01, 1.05)], [0, (0.055, 0.045), 0], 5).glow(CORE, HEX, (-0.1, 0, 1.15), 0.09), bone="head")
-    m.add(shard((-0.14, 0.05, 0.76), (-1, 0.3, 0.5), 0.27, 0.075), shard((-0.15, -0.08, 0.66), (-1, -0.35, 0.25), 0.24, 0.065), bone="chest")
-    shuffle(m)
-    m.clip("attack", 0.7, claw, hit=0.2)
-    m.build()
-
-
 def head(m, at=(0.08, 0, 0.82), s=1.0, ramp="rot", jaw="head", tusk=0.02, wide=1.0):
     """Too big, thrust forward, the brow a shelf over two burning slits, the jaw hanging. `at` is where the neck ends."""
     skull = [hull([(-0.18, 0.12, 0.02), (-0.21, 0.13, 0.18), (-0.13, 0.1, 0.28), (0.04, 0.1, 0.27), (0.16, 0.12, 0.18), (0.11, 0.15, 0.14), (0.18, 0.05, 0.04), (0.1, 0.12, 0.02), (-0.08, 0.16, 0.13)], ramp, 0.02, both=True).set(lift=0.06),
@@ -170,11 +149,6 @@ def shuffle(m):
     m.clip("death", 0.9, death)
 
 
-def claw(t):
-    a, b = curve(t, (0, 0), (0.18, -1), (0.34, 1), (0.6, 0.6), (1, 0)), curve(t, (0, 0), (0.3, -0.6), (0.5, 1), (0.7, 0.5), (1, 0))
-    return mix(LEAN, {"hips": dict(p=(0.07 * max(0, a), 0, 0)), "chest": (0, 12 * a, -20 * a + 14 * b), "head": (0, -10 * a, 10 * a), "arm.L": (0, 28 + 50 * a, -14 * a), "arm.R": (0, 8 + 46 * b, 14 * b), "leg.L": (0, -16 * a, 0), "leg.R": (0, 14 * a, 0)})
-
-
 def basic_b():
     m = Model("basic_b", "blight")
     shamble(m, "rot")
@@ -206,77 +180,6 @@ def basic_b():
     m.build()
 
 
-def runner():
-    m = Model("runner", "blight")
-    m.bone("body", (-0.12, 0, 0.44))
-    m.bone("chest", (0.08, 0, 0.5), "body")
-    m.bone("head", (0.24, 0, 0.56), "chest")
-    m.bone("jaw", (0.27, 0, 0.5), "head")
-    m.bone("gut", (-0.28, 0, 0.4), "body")
-    m.bone("gut2", (-0.46, 0, 0.26), "gut")
-    m.bone("legF.L", (0.14, 0.17, 0.52), "chest")
-    m.bone("shinF.L", (0.12, 0.27, 0.28), "legF.L")
-    m.bone("legB.L", (-0.22, 0.12, 0.4), "body")
-    m.bone("shinB.L", (-0.1, 0.24, 0.27), "legB.L")
-    g = "rot"
-    skin = fuse([
-        tube([(0.24, 0, 0.56), (0.1, 0, 0.54), (-0.02, 0, 0.5)], [(0.1, 0.09), (0.19, 0.15), (0.13, 0.12)], 10, g).on("chest"),
-        tube([(0.02, 0, 0.51), (-0.14, 0, 0.47), (-0.3, 0, 0.41)], [(0.13, 0.12), (0.095, 0.085), (0.12, 0.1)], 10, g).on("body"),
-        *both(tube([(0.12, 0.14, 0.56), (0.09, 0.25, 0.43), (0.12, 0.28, 0.27)], [0.09, 0.062, 0.05], 7, g).on("legF.L"),
-              tube([(0.12, 0.28, 0.29), (0.2, 0.27, 0.14), (0.26, 0.26, 0.05)], [0.052, 0.05, (0.07, 0.045)], 7, g).on("shinF.L"),
-              tube([(-0.26, 0.08, 0.42), (-0.17, 0.2, 0.38), (-0.08, 0.25, 0.27)], [0.1, 0.082, 0.05], 7, g).on("legB.L"),
-              tube([(-0.08, 0.25, 0.29), (-0.24, 0.24, 0.13), (-0.2, 0.24, 0.045)], [0.05, 0.04, (0.06, 0.042)], 7, g).on("shinB.L"))], 0.026, 760, 3)
-    skin.paint = lambda p, n: (g, (-0.16 if p[2] < 0.2 else 0) + 0.06 * math.sin(p[0] * 30))
-    m.add(skin)
-    m.add(both(*fist((0.29, 0.26, 0.05), 0.075, "shinF.L"), *[tube([(-0.17, 0.24 + a, 0.05), (-0.06, 0.24 + a * 1.5, 0.0)], [0.022, 0], 5, "old_bone").on("shinB.L") for a in (-0.03, 0.03)]))
-    head(m, (0.29, 0, 0.55), 0.95, jaw="jaw", tusk=0.024)
-    m.add(*gash([(0.33, -0.11, 0.8), (0.27, -0.05, 0.825), (0.2, 0.03, 0.835)], 0.04, (0, -0.2, 1), 2, False), bone="head")
-    # The spine is through the skin, violet spikes in place of ribs.
-    for x, z, l, r, b in ((0.16, 0.66, 0.2, 0.06, "chest"), (0.05, 0.65, 0.29, 0.07, "chest"), (-0.09, 0.57, 0.26, 0.062, "body"), (-0.2, 0.5, 0.2, 0.052, "body")):
-        m.add(shard((x, 0, z), (-0.75, 0.0, 1), l, r), bone=b)
-        m.add(both(shard((x - 0.01, 0.07, z - 0.03), (-0.6, 0.75, 0.6), l * 0.7, r * 0.75)), bone=b)
-    m.add(tube([(0.2, 0, 0.655), (0.03, 0, 0.68), (-0.12, 0, 0.59)], [0, (0.075, 0.03), 0], 6).glow(CORE, HEX, (0.03, 0, 0.7), 0.13), bone="chest")
-    # What is left of its shirt, and what it drags along.
-    m.add(tube([(0.02, 0, 0.51), (-0.08, 0, 0.49), (-0.14, 0, 0.47)], [(0.155, 0.135), (0.135, 0.115), (0.125, 0.105)], 9, "white", smooth=25).team(), bone="body")
-    for q in (1, -1):
-        m.add(tuft((-0.08, q * 0.11, 0.52), (-0.8, q * 0.55, -0.05), 0.24, 0.15, "white", 40, (0, q, 0.6)).team(), bone="body")
-    m.add(tube([(-0.3, 0, 0.42), (-0.4, 0.03, 0.36), (-0.48, 0, 0.26)], [0.085, 0.05, 0.062], 6, "flesh"), bone="gut")
-    m.add(tube([(-0.46, 0, 0.27), (-0.56, -0.05, 0.17), (-0.66, 0.0, 0.12), (-0.8, 0.03, 0.05)], [0.055, 0.042, 0.055, 0], 6, "flesh"), bone="gut2")
-    m.info["stride"] = 1.5
-
-    def legs(t, order, stride, lift):
-        d = {}
-        for n, ph in zip(("legF.L", "legF.R", "legB.L", "legB.R"), order):
-            a, k = step(t, ph, stride, lift, 0.45)
-            d[n], d[n.replace("leg", "shin")] = (0, a, 0), (0, k if "F" in n else k * 0.7, 0)
-        return d
-
-    def idle(t):   # it twitches
-        tw = curve(t, (0.5, 0), (0.54, 1), (0.6, -0.4), (0.66, 0))
-        b = wave(t, 2)
-        return {"chest": (0, 2 * b, 0), "head": (16 * tw + 5 * wave(t), 0, 12 * wave(t, 1, 0.3)), "jaw": (0, 8 + 6 * b, 0), "gut": (0, 0, 9 * wave(t)), "gut2": (0, 0, 14 * wave(t, 1, -0.2)), "body": dict(p=(0, 0, 0.006 * b))}
-
-    def walk(t):   # a gallop on its hands
-        d = legs(t, (0.0, 0.12, 0.5, 0.62), 42, 55)
-        d.update({"body": dict(p=(0, 0, 0.055 * wave(t, 1, 0.1)), r=(0, -10 * wave(t, 1, 0.3), 0)), "chest": (0, 13 * wave(t, 1, 0.3), 0), "head": (0, 6 - 8 * wave(t, 1, 0.3), 0), "jaw": (0, 20, 0), "gut": (0, 12 * wave(t, 1, 0.1), 10 * wave(t)), "gut2": (0, 14 * wave(t, 1, -0.1), 16 * wave(t, 1, -0.2))})
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.2, -1), (0.38, 1), (0.55, 0.8), (1, 0))
-        up, lo = max(0, k), max(0, -k)
-        return {"body": dict(p=(0.16 * k, 0, 0.1 * up - 0.05 * lo), r=(0, -20 * up + 5 * lo, 0)), "head": (0, 14 * up - 10 * lo, 0), "jaw": (0, 34 * abs(k), 0), "legF.L": (0, -70 * up, -14 * up), "legF.R": (0, -84 * up, 14 * up), "shinF.L": (0, 30 * up, 0),
-                "legB.L": (0, 26 * up, 0), "legB.R": (0, 20 * up, 0), "gut": (0, -20 * k, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.55, 1), (0.7, 0.93), (1, 1))
-        return {"root": dict(r=(-100 * k, 0, 16 * k), p=(0.1 * k, 0.1 * k, 0.17 * k)), "head": (0, 26 * k, 20 * k), "jaw": (0, 26 * k, 0), "legF.L": (0, -30 * k, 0), "legF.R": (0, -60 * k, 0), "shinF.R": (0, 50 * k, 0), "legB.L": (0, 30 * k, 0), "legB.R": (0, 10 * k, 0), "gut": (0, 0, -24 * k), "gut2": (0, 0, 30 * k)}
-    m.clip("idle", 2.0, idle, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 0.5, attack, hit=0.18)
-    m.clip("death", 0.8, death)
-    m.build()
-
-
 def giant_walk(t, stride=24, lift=30, sway=5, bob=0.04):
     """Legs and trunk of something heavy: it falls from one foot to the other."""
     d = {"hips": dict(p=(0, bob * wave(t, 1, 0.25), bob * wave(t, 2, 0.12)), r=(sway * wave(t, 1, 0.25), 0, sway * wave(t))),
@@ -290,91 +193,6 @@ def giant_walk(t, stride=24, lift=30, sway=5, bob=0.04):
 def toes(x, y, size, bone, count=3):
     return [tube([(x, y + (i - (count - 1) / 2) * size * 0.75, size * 0.4), (x + size * 0.55, y + (i - (count - 1) / 2) * size * 0.85, size * 0.38), (x + size * 1.15, y + (i - (count - 1) / 2) * size * 0.9, 0)],
                  [size * 0.3, size * 0.27, 0], 5, "old_bone").on(bone) for i in range(count)]
-
-
-def brute():
-    m = Model("brute", "blight")
-    m.bone("hips", (-0.05, 0, 0.72))
-    m.bone("chest", (0.0, 0, 0.92), "hips")
-    m.bone("head", (0.42, 0, 1.42), "chest")
-    m.bone("jaw", (0.5, 0, 1.36), "head")
-    m.bone("flap", (0.3, 0, 0.72), "hips")
-    m.bone("arm.L", (0.1, 0.62, 1.42), "chest")
-    m.bone("fore.L", (0.22, 0.88, 0.98), "arm.L")
-    m.bone("club", (0.56, -0.86, 0.6), "fore.R")
-    m.bone("leg.L", (0, 0.27, 0.68), "hips")
-    m.bone("shin.L", (0.1, 0.34, 0.38), "leg.L")
-    g = "rot_dark"
-    skin = fuse([
-        tube([(-0.08, 0, 0.55), (-0.04, 0, 0.75), (0.0, 0, 0.98)], [(0.33, 0.27), (0.42, 0.36), (0.46, 0.4)], 12, g).on("hips"),
-        tube([(0.0, 0, 0.92), (-0.02, 0, 1.2), (0.05, 0, 1.45), (0.18, 0, 1.58)], [(0.46, 0.4), (0.58, 0.46), (0.56, 0.36), (0.26, 0.2)], 12, g).on("chest"),
-        tube([(0.15, 0, 1.45), (0.42, 0, 1.46)], [0.3, 0.2], 9, g).on("head"),
-        *both(tube([(0.02, 0.5, 1.46), (0.12, 0.78, 1.26), (0.22, 0.89, 0.96)], [0.29, 0.25, 0.17], 9, g).on("arm.L"),
-              tube([(0.22, 0.89, 1.0), (0.4, 0.89, 0.78), (0.54, 0.86, 0.62)], [0.18, 0.21, 0.14], 9, g).on("fore.L"),
-              tube([(-0.02, 0.22, 0.74), (0.06, 0.32, 0.54), (0.1, 0.35, 0.36)], [0.23, 0.22, 0.17], 9, g).on("leg.L"),
-              tube([(0.1, 0.35, 0.42), (0.02, 0.36, 0.2), (0.06, 0.36, 0.06)], [0.17, 0.15, (0.2, 0.09)], 9, g).on("shin.L"))], 0.05, 1700, 3)
-    skin.paint = lambda p, n: ("rot_pale", -0.1) if p[0] > 0.24 and abs(p[1]) < 0.3 and p[2] < 1.2 and n.x > 0.5 else (g, 0.05 * math.sin(p[0] * 17 + p[2] * 11) + 0.04)
-    m.add(skin)
-    m.add(both(*toes(0.2, 0.36, 0.14, "shin.L")))
-    rnd = random.Random(4)
-    head(m, (0.52, 0, 1.4), 1.75, "rot", "jaw", 0.026, 1.05)
-    m.add(*gash([(0.72, -0.2, 1.84), (0.58, -0.12, 1.885), (0.4, 0.02, 1.9)], 0.06, (0, -0.25, 1), 3, False), bone="head")
-    # The back has burst: a long wound with violet light in it, bone and growth round it.
-    m.add(*gash([(0.1, 0.02, 1.8), (-0.12, 0.05, 1.76), (-0.36, 0.03, 1.55), (-0.52, 0.0, 1.22)], 0.15, (-0.6, 0, 1)), bone="chest")
-    for x, y, z, d, l, r in ((-0.05, 0.24, 1.74, (-0.4, 0.5, 1), 0.44, 0.1), (-0.05, -0.22, 1.75, (-0.5, -0.4, 1), 0.36, 0.09), (-0.33, 0.24, 1.55, (-1, 0.5, 0.7), 0.46, 0.11), (-0.33, -0.22, 1.54, (-1, -0.45, 0.8), 0.52, 0.11), (-0.48, 0.17, 1.22, (-1, 0.4, 0.3), 0.32, 0.09), (-0.48, -0.17, 1.24, (-1, -0.5, 0.2), 0.28, 0.085)):
-        m.add(shard((x, y, z), d, l, r), bone="chest")
-    for q, x, z in ((1, 0.24, 1.18), (1, 0.28, 1.05), (-1, 0.26, 1.12)):
-        m.add(tube([(x + 0.12, q * 0.12, z), (x + 0.16, q * 0.26, z + 0.03), (x - 0.02, q * 0.42, z + 0.07)], [0.03, 0.04, 0.03], 5, "old_bone"), bone="chest")
-    # Plates nailed onto one shoulder, the team's hide on the other.
-    for i, (y, z, a) in enumerate(((0.6, 1.72, 18), (0.84, 1.52, 48))):
-        plate = hull([(0.25, -0.17, 0), (0.25, 0.17, -0.02), (-0.25, -0.2, 0), (-0.27, 0.18, 0), (0.17, -0.12, 0.08), (0.17, 0.12, 0.08), (-0.18, -0.14, 0.09), (-0.18, 0.12, 0.09)], "iron", 0.022).set(lift=0.08)
-        rivets = [horn([(x, 0, 0.06), (x - 0.02, 0, 0.17), (x - 0.06, 0, 0.27)], 0.06, "old_bone", 5) for x in (-0.12, 0.12)]
-        m.add([p.rot("x", -a).move(0.07, y, z - 0.03) for p in (plate, *rivets)], bone="arm.L")
-    hide = tube([(0.05, -0.36, 1.74), (0.07, -0.62, 1.74), (0.1, -0.88, 1.57), (0.14, -1.06, 1.28)], [(0.2, 0.05), (0.32, 0.1), (0.36, 0.13), (0.3, 0.07)], 10, smooth=20)
-    hide.rough(0.022, 6).team()
-    m.add(hide, bone="arm.R")
-    for x, l in ((-0.12, 0.2), (0.05, 0.3), (0.22, 0.17), (0.36, 0.24)):
-        m.add(tuft((x + 0.02, -1.03, 1.34), (0.1, -0.35, -1), l, 0.2, "white", 12, (0, -1, 0.2), 0.05).team(), bone="arm.R")
-    for x, y, z in ((-0.1, -0.76, 1.74), (0.08, -0.79, 1.76), (0.27, -0.76, 1.735)):   # held by nails of bone
-        m.add(horn([(x, y, z - 0.05), (x, y - 0.05, z + 0.09), (x - 0.03, y - 0.13, z + 0.2)], 0.055, n=5), bone="arm.R")
-    # Belt of chain, and a loincloth.
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        l = box(0.15, 0.075, 0.075, "rust", 0.018).rot("x", 45 * (k % 2)).rot("z", math.degrees(a) + 90)
-        m.add(l.move(-0.04 + 0.41 * math.cos(a), 0.47 * math.sin(a), 0.68 + 0.03 * math.cos(a)), bone="hips")
-    m.add(slab([(-0.19, 0.0), (0.19, 0.02), (0.22, -0.3), (0.1, -0.44), (0.02, -0.33), (-0.09, -0.48), (-0.2, -0.32)], 0.04, bevel=0.01).rot("z", 90).rot("y", -10).move(0.38, 0, 0.72).team(), bone="flap")
-    m.add(slab([(-0.2, 0.0), (0.2, 0.02), (0.24, -0.3), (0.1, -0.4), (0.02, -0.3), (-0.12, -0.44), (-0.22, -0.3)], 0.04, "rag", 0.01).rot("z", 90).rot("y", 12).move(-0.44, 0, 0.72), bone="hips")
-    m.add(*fist((0.6, 0.85, 0.53), 0.17, "fore.L", g, d=(0.8, -0.05, -0.55), spread=1.1), *fist((0.58, -0.86, 0.56), 0.17, "fore.R", g, count=0))
-    # A tree for a club.
-    log = tube([(-0.35, 0, 0.03), (0.0, 0, 0), (0.55, 0, 0.0), (0.95, 0, 0), (1.12, 0, 0)], [0.07, 0.085, 0.14, 0.2, 0.17], 9, "bark_dark", ridge=(4, 0.07), smooth=30)
-    band = [lathe([(-0.06, 0.18), (-0.05, 0.225), (0.05, 0.235), (0.06, 0.18)], 9, "iron", 25).move(x).set(lift=0.12) for x in (0.68, 0.98)]
-    nails = [horn([(0.83, 0.14 * math.cos(a), 0.14 * math.sin(a)), (0.84, 0.27 * math.cos(a), 0.27 * math.sin(a)), (0.88, 0.38 * math.cos(a), 0.38 * math.sin(a))], 0.05, "old_bone", 5) for a in (0.4, 1.5, 2.7, 3.9, 5.2)]
-    m.add([p.scale(0.92).rot("y", 12).rot("z", 12).move(0.6, -0.87, 0.56) for p in (log, *band, *nails)], bone="club")
-    m.info["stride"] = 1.25
-
-    def idle(t):
-        b = wave(t)
-        return {"hips": dict(p=(0, 0, -0.012 * (1 + b))), "chest": (0, 3 + 2.4 * b, 0), "head": (0, -3 * b, 9 * wave(t, 1, 0.3)), "jaw": (0, 5 + 5 * b, 0), "arm.L": (0, -3 * b, 0), "fore.L": (0, 5 * wave(t, 1, 0.2), 0), "arm.R": (0, -2 * b, 0), "flap": (0, 4 * wave(t, 1, 0.1), 0)}
-
-    def walk(t):
-        return mix(giant_walk(t, 26, 34, 6, 0.045), {"chest": (0, 6, 0), "head": (-5 * wave(t, 1, 0.2), -5, 9 * wave(t)), "jaw": (0, 8, 0), "arm.L": (0, 24 * wave(t, 1, 0.5), 0), "fore.L": (0, -12, 0), "arm.R": (0, 14 * wave(t), 0), "fore.R": (0, -10, 0), "flap": (0, -14 + 12 * wave(t, 2), 0)})
-
-    def attack(t):   # over the head and down
-        up = curve(t, (0, 0), (0.26, 1), (0.34, 1), (0.46, 0))
-        hit = curve(t, (0.3, 0), (0.46, 1), (0.68, 1), (1, 0))
-        return {"hips": dict(p=(-0.06 * up + 0.14 * hit, 0, -0.05 * hit)), "chest": (0, -14 * up + 24 * hit, -26 * up + 22 * hit), "head": (0, 8 * up - 18 * hit, 16 * up - 12 * hit), "jaw": (0, 26 * up + 14 * hit, 0),
-                "arm.R": (0, -118 * up - 36 * hit, 0), "fore.R": (0, -46 * up + 14 * hit, 0), "club": (0, -20 * up + 6 * hit, 0), "arm.L": (0, 30 * up - 10 * hit, 0), "leg.L": (0, -20 * hit, 0), "shin.L": (0, 14 * hit, 0), "leg.R": (0, 14 * hit, 0)}
-
-    def death(t):
-        kn = curve(t, (0, 0), (0.3, 1), (1, 1))
-        k = curve(t, (0.3, 0), (0.7, 1), (0.8, 0.95), (1, 1))
-        return {"root": dict(r=(0, 74 * k, 0), p=(-0.5 * k, 0, 0.15 * k)), "hips": dict(p=(0, 0, -0.26 * kn * (1 - k)), r=(0, 0, 0)), "leg.L": (0, -46 * kn * (1 - k), 0), "shin.L": (0, 92 * kn * (1 - k), 0), "leg.R": (0, -46 * kn * (1 - k) + 8 * k, 0), "shin.R": (0, 92 * kn * (1 - k), 0),
-                "chest": (0, 10 * kn, 10 * k), "head": (0, 10 * kn - 44 * k, 14 * k), "jaw": (0, 20 * kn, 0), "arm.L": (0, 20 * kn - 60 * k, 20 * k), "arm.R": (0, 20 * kn - 128 * k, -24 * k), "club": (0, 34 * k - 16 * kn * (1 - k), -30 * k)}
-    m.clip("idle", 3.0, idle, True)
-    m.clip("walk", 0.9, walk, True)
-    m.clip("attack", 0.95, attack, hit=0.43)
-    m.clip("death", 1.3, death)
-    m.build()
 
 
 RAMPS.update({
@@ -544,111 +362,6 @@ def ghoul():
     m.clip("walk", 0.6, walk, True)
     m.clip("attack", 0.7, attack, hit=0.26)
     m.clip("death", 0.9, death)
-    m.build()
-
-
-def hulk():
-    m = Model("hulk", "blight")
-    m.bone("hips", (-0.35, 0, 1.3))
-    m.bone("chest", (-0.3, 0, 1.75), "hips")
-    m.bone("head", (0.55, 0.05, 2.5), "chest")
-    m.bone("jaw", (0.72, 0.05, 2.45), "head")
-    m.bone("tip", (1.2, 0.05, 2.5), "head")
-    m.bone("flap", (0.3, 0, 1.3), "hips")
-    m.bone("arm.L", (0.05, 0.95, 2.5), "chest")
-    m.bone("fore.L", (0.5, 1.38, 1.8), "arm.L")
-    m.bone("arm.R", (0.0, -1.0, 2.5), "chest")
-    m.bone("fore.R", (0.3, -1.5, 1.45), "arm.R")
-    m.bone("bell", (1.3, -1.32, 0.62), "fore.R")
-    m.bone("leg.L", (-0.35, 0.48, 1.2), "hips")
-    m.bone("shin.L", (-0.15, 0.62, 0.68), "leg.L")
-    g = "rot_dark"
-    skin = fuse([
-        tube([(-0.5, 0, 0.98), (-0.4, 0, 1.4), (-0.28, 0, 1.8)], [(0.55, 0.48), (0.74, 0.64), (0.82, 0.7)], 12, g).on("hips"),
-        tube([(-0.28, 0, 1.7), (-0.35, 0, 2.2), (-0.2, 0, 2.66), (0.1, 0, 2.75)], [(0.82, 0.7), (1.0, 0.84), (0.92, 0.62), (0.5, 0.36)], 13, g).on("chest"),
-        tube([(0.0, 0, 2.55), (0.55, 0.04, 2.5)], [0.42, 0.28], 9, g).on("head"),
-        tube([(-0.1, 0.75, 2.6), (0.2, 1.18, 2.32), (0.5, 1.4, 1.82)], [0.42, 0.33, 0.21], 9, g).on("arm.L"),
-        tube([(0.5, 1.4, 1.86), (0.85, 1.36, 1.68), (1.2, 1.22, 1.72)], [0.22, 0.24, 0.15], 9, g).on("fore.L"),
-        tube([(-0.15, -0.75, 2.6), (0.1, -1.3, 2.25), (0.3, -1.52, 1.42)], [0.58, 0.54, 0.34], 10, g).on("arm.R"),
-        tube([(0.3, -1.52, 1.5), (0.58, -1.5, 1.05), (0.85, -1.4, 0.6)], [0.36, 0.45, 0.32], 10, g).on("fore.R"),
-        *both(tube([(-0.4, 0.42, 1.3), (-0.2, 0.6, 0.95), (-0.15, 0.64, 0.62)], [0.42, 0.4, 0.29], 9, g).on("leg.L"),
-              tube([(-0.15, 0.64, 0.72), (-0.3, 0.64, 0.32), (-0.2, 0.64, 0.1)], [0.29, 0.25, (0.34, 0.14)], 9, g).on("shin.L"))], 0.085, 2100, 3)
-    skin.paint = lambda p, n: ("rot_pale", -0.08) if p[0] > 0.2 and abs(p[1]) < 0.6 and p[2] < 2.2 and n.x > 0.45 else (g, 0.05 * math.sin(p[0] * 9 + p[2] * 6 + p[1] * 4) + 0.05)
-    m.add(skin)
-    m.add(both(*toes(0.06, 0.64, 0.24, "shin.L", 4)))
-    head(m, (0.72, 0.05, 2.47), 2.25, "rot", "jaw", 0.024, 1.0)
-    m.add(hull([(0.62, 0.02, 3.07), (0.45, 0.2, 3.1), (0.36, 0.26, 2.98), (0.55, 0.3, 2.94), (0.7, 0.2, 3.0), (0.5, 0.12, 3.14)], "old_bone", 0.03), bone="head")
-    rnd = random.Random(12)
-    # A back like a hill, torn along the top; ribs stand out of the tear.
-    m.add(*gash([(0.02, 0.1, 3.08), (-0.4, 0.13, 3.1), (-0.85, 0.1, 2.85), (-1.17, 0.05, 2.35), (-1.2, 0, 1.85)], 0.24, (-0.6, 0, 1)), bone="chest")
-    for i, (x, z) in enumerate(((-0.28, 3.05), (-0.62, 2.95), (-0.94, 2.68), (-1.13, 2.3))):
-        for q in (1, -1):
-            a = Vector((x, 0.1 + q * 0.32, z - 0.05))
-            m.add(horn([a, a + Vector((-0.12 - 0.06 * i, q * 0.02, 0.3 - 0.04 * i)), a + Vector((-0.12 - 0.09 * i, -q * 0.19, 0.46 - 0.09 * i))], 0.075, n=6), bone="chest")
-    for x, y, z, d, l, r in ((-0.35, 0.68, 2.85, (-0.4, 0.6, 1), 0.7, 0.17), (-0.72, 0.62, 2.62, (-1, 0.6, 0.9), 0.85, 0.19), (-0.98, 0.48, 2.15, (-1, 0.5, 0.35), 0.6, 0.16), (-0.8, -0.6, 2.6, (-1, -0.45, 1), 0.7, 0.18), (-1.02, -0.45, 2.1, (-1, -0.5, 0.3), 0.55, 0.15), (-0.08, 0.6, 2.88, (0.0, 0.5, 1), 0.42, 0.12)):
-        m.add(shard((x, y, z), d, l, r), bone="chest")
-    # The great arm: a violet shoulder sewn on, plates, wounds.
-    m.add(tube([(-0.5, -1.0, 2.86), (-0.2, -1.08, 3.0), (0.16, -1.16, 2.9), (0.4, -1.2, 2.6)], [(0.14, 0.05), (0.42, 0.12), (0.42, 0.13), (0.16, 0.06)], 9, "violet", up=(0, -0.4, 1), smooth=25).rough(0.03, 2).set(lift=-0.05), bone="arm.R")
-    for k in range(5):
-        x = -0.4 + k * 0.18
-        m.add(tube([(x, -0.68 - 0.03 * k, 2.98 - 0.02 * k), (x + 0.02, -0.8, 3.08 - 0.03 * abs(k - 2)), (x + 0.03, -0.92, 3.05 - 0.03 * abs(k - 2))], [0.035] * 3, 4, "old_bone"), bone="arm.R")
-    m.add(*gash([(0.45, -1.55, 2.42), (0.52, -1.74, 2.05), (0.5, -1.8, 1.7)], 0.17, (0.75, -0.7, 0.35), 2, False), bone="arm.R")
-    m.add(*[horn([(x, y, z), (x + 0.06, y - 0.12, z + 0.22), (x - 0.02, y - 0.22, z + 0.42)], 0.09, n=6) for x, y, z in ((-0.25, -1.4, 2.72), (0.08, -1.55, 2.62))], bone="arm.R")
-    m.add(*[lathe([(-0.09, 0.38), (-0.06, 0.45), (0.06, 0.45), (0.09, 0.38)], 9, "iron", 25).aim((0.3, 0.1, -0.45)).move(x, y, z).set(lift=0.08) for x, y, z in ((0.76, -1.43, 0.79),)], bone="fore.R")
-    m.add(hull([(0.65, -1.7, 0.02), (0.65, -1.08, 0.02), (1.25, -1.72, 0.05), (1.25, -1.08, 0.05), (0.7, -1.68, 0.68), (0.7, -1.12, 0.68), (1.2, -1.68, 0.48), (1.2, -1.12, 0.48), (1.32, -1.4, 0.2)], "rot_dark", 0.07).set(lift=0.12), bone="fore.R")
-    for k in range(4):
-        y = -1.66 + k * 0.175
-        m.add(hull([(1.12, y - 0.075, 0.5), (1.12, y + 0.075, 0.5), (1.4, y - 0.07, 0.36), (1.4, y + 0.07, 0.36), (1.42, y - 0.07, 0.08), (1.42, y + 0.07, 0.08), (1.15, y, 0.1)], "rot_dark", 0.03).set(lift=0.16),
-              hull([(1.34, y - 0.05, 0.12), (1.34, y + 0.05, 0.12), (1.5, y, 0.02), (1.36, y, 0.22)], "old_bone", 0), bone="fore.R")
-    m.add(*fist((1.34, 1.2, 1.72), 0.24, "fore.L", g, d=(1, -0.15, 0.1), spread=1.25, count=4), bone="fore.L")
-    for z in (0, 1):
-        m.add(lathe([(-0.07, 0.2), (0.07, 0.21)], 8, smooth=25).aim((0.35, -0.12, 0.05)).move(0.88 + 0.17 * z, 1.35 - 0.06 * z, 1.68 + 0.01 * z).scale(1, 1, 1).team(), bone="fore.L")
-    # The bell it tore down, cracked, on a chain.
-    bell = lathe([(0.0, 0.5), (-0.06, 0.52), (0.04, 0.46), (0.2, 0.37), (0.5, 0.3), (0.62, 0.24), (0.7, 0.1), (0.7, 0.0)], 12, "brass", 30, "z").bevel(0.012, 40)
-    bell.paint = lambda p, n: ("ink", 0) if n.z < -0.6 else ("brass", 0.02)
-    crack = tube([(0.29, 0.02, 0.62), (0.345, -0.04, 0.45), (0.39, 0.05, 0.28), (0.45, -0.02, 0.12), (0.53, 0.03, 0.0)], [0, (0.035, 0.03), (0.05, 0.03), (0.06, 0.03), (0.07, 0.03)], 4, "ink", up=(1, 0, 0.4))
-    band = lathe([(-0.03, 0.4), (-0.02, 0.445), (0.03, 0.43), (0.04, 0.38)], 12, "brass", 25, "z").move(z=0.15).set(lift=0.15)
-    tong = lathe([(-0.2, 0), (-0.16, 0.09), (-0.05, 0.1), (0.1, 0.03)], 7, "iron", 30, "z")
-    loop = lathe([(-0.05, 0.08), (0, 0.13), (0.05, 0.08)], 8, "iron", 30, "y").move(z=0.78)
-    m.add([p.rot("y", 28).rot("z", -18).move(1.95, -1.3, 0.28) for p in (bell, crack, band, tong, loop)], bone="bell")
-    for i, (x, z) in enumerate(((1.38, 0.62), (1.54, 0.76), (1.72, 0.86), (1.9, 0.92))):
-        m.add(box(0.2, 0.1, 0.1, "iron", 0.02).rot("x", 45 * (i % 2)).rot("y", (-40, -35, -25, -10)[i]).move(x, -1.34, z).set(lift=0.1), bone="bell")
-    # Cloth: a hood of rags round the neck, a loincloth, both in the team's colour.
-    hood = tube([(0.62, 0.04, 2.36), (0.42, 0.03, 2.44), (0.12, 0, 2.5), (-0.08, 0, 2.45)], [(0.34, 0.38), (0.5, 0.5), (0.7, 0.63), (0.8, 0.68)], 13, smooth=22).rough(0.03, 5).team()
-    m.add(hood, bone="chest")
-    m.add(slab([(-0.42, 0.05), (0.42, 0.05), (0.46, -0.45), (0.26, -0.78), (0.12, -0.55), (-0.05, -0.85), (-0.22, -0.6), (-0.4, -0.75)], 0.07, bevel=0.015).rot("z", 90).rot("y", -14).move(0.36, 0, 1.25).team(), bone="flap")
-    m.add(slab([(-0.5, 0.05), (0.5, 0.05), (0.52, -0.5), (0.2, -0.7), (0.05, -0.5), (-0.2, -0.8), (-0.5, -0.5)], 0.07, "rag", 0.015).rot("z", 90).rot("y", 12).move(-1.0, 0, 1.22), bone="hips")
-    for k in range(14):
-        a = 2 * math.pi * k / 14
-        m.add(box(0.28, 0.12, 0.12, "rust", 0.025).rot("x", 45 * (k % 2)).rot("z", math.degrees(a) + 90).move(-0.42 + 0.76 * math.cos(a), 0.82 * math.sin(a), 1.24 + 0.07 * math.cos(a)), bone="hips")
-    for q, x, z in ((1, 0.34, 1.98), (1, 0.4, 1.8), (-1, 0.36, 1.92)):
-        m.add(tube([(x + 0.08, q * 0.16, z), (x + 0.12, q * 0.4, z + 0.04), (x - 0.18, q * 0.7, z + 0.08)], [0.045, 0.06, 0.045], 5, "old_bone"), bone="chest")
-    m.info["stride"] = 2.1
-
-    def idle(t):
-        b = wave(t)
-        return {"hips": dict(p=(0, 0, -0.02 * (1 + b))), "chest": (0, 1.8 * b, 0), "head": (0, -3 * b, 10 * wave(t, 1, 0.3)), "jaw": (0, 5 + 5 * b, 0), "arm.L": (0, 5 * wave(t, 1, 0.2), 4 * b), "fore.L": (0, 7 * wave(t, 1, 0.3), 0), "arm.R": (0, -1.8 * b, 0), "flap": (0, 3 * b, 0)}
-
-    def walk(t):
-        drag = curve((t + 0.1) % 1.0, (0, 0), (0.4, 1), (1, 0))
-        return mix(giant_walk(t, 22, 30, 4, 0.07), {"chest": (0, 5, 0), "head": (-4 * wave(t, 1, 0.2), -4, 8 * wave(t)), "jaw": (0, 10, 0), "arm.L": (0, 14 * wave(t, 1, 0.5), 0), "arm.R": (0, 8 - 20 * drag, 0), "fore.R": (0, -8 - 12 * drag, 0), "bell": (0, 14 * drag, 9 * wave(t)), "flap": (0, -8 + 10 * wave(t, 2), 0)})
-
-    def attack(t):   # the bell comes over its head
-        up = curve(t, (0, 0), (0.32, 1), (0.4, 1), (0.52, 0))
-        hit = curve(t, (0.38, 0), (0.52, 1), (0.7, 1), (1, 0))
-        return {"hips": dict(p=(-0.16 * up + 0.25 * hit, 0, -0.1 * hit)), "chest": (0, -15 * up + 20 * hit, -22 * up + 16 * hit), "head": (0, 8 * up - 14 * hit, 14 * up - 8 * hit), "jaw": (0, 28 * up + 16 * hit, 0),
-                "arm.R": (0, -130 * up - 38 * hit, 0), "fore.R": (0, -40 * up + 16 * hit, 0), "bell": (0, -60 * up + 6 * hit, 0), "arm.L": (0, 26 * up - 8 * hit, 0), "leg.L": (0, -14 * hit, 0), "shin.L": (0, 10 * hit, 0), "leg.R": (0, 10 * hit, 0)}
-
-    def death(t):
-        kn = curve(t, (0, 0), (0.12, -0.2), (0.38, 1), (1, 1))
-        k = curve(t, (0.42, 0), (0.74, 1), (0.82, 0.95), (0.9, 1))
-        f = kn * (1 - k)
-        return {"root": dict(r=(0, 70 * k, 0), p=(-0.9 * k, 0, 0.35 * k)), "hips": dict(p=(0, 0, -0.45 * f)), "leg.L": (0, -44 * f, 0), "shin.L": (0, 90 * f, 0), "leg.R": (0, -44 * f + 10 * k, 0), "shin.R": (0, 90 * f, 0), "chest": (0, 8 * kn, -8 * k), "head": (0, 12 * kn - 40 * k, -20 * k), "jaw": (0, 24 * abs(kn), 0),
-                "arm.L": (0, 20 * f - 60 * k, 10 * k), "fore.L": (0, -20 * k, 0), "arm.R": (0, 6 * f - 122 * k, -16 * k), "fore.R": (0, 14 * k, 0), "bell": (0, 20 * f + 20 * k, 30 * k)}
-    m.clip("idle", 3.6, idle, True)
-    m.clip("walk", 1.2, walk, True)
-    m.clip("attack", 1.2, attack, hit=0.6)
-    m.clip("death", 2.0, death)
     m.build()
 
 

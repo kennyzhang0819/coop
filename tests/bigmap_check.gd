@@ -87,7 +87,7 @@ func _init() -> void:
 	# coarser forms
 	var u := Units.new(a)
 	var fine := 0
-	for art: String in ["archer", "howitzer", "citadel"]:
+	for art: String in ["raider", "buggy", "vault"]:
 		var node: Node3D = Units._model(art)
 		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			var bones := true

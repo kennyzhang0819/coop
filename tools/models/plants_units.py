@@ -115,68 +115,6 @@ def fit(m, k, at=(0, 0, 0)):
     m.bones = {n: (tuple((np.array(b) - (0 if n == "root" else at)) * k), up) for n, (b, up) in m.bones.items()}
 
 
-def root_mole():
-    """Drill of a striped seed, digging paws, a sprout of two leaves, a flower on the rump, a back of bent root."""
-    m = Model("root_mole", "plants")
-    m.bone("body", (0, 0, 0.24))
-    m.bone("nose", (0.27, 0, 0.25), "body")
-    m.bone("tip", (0.62, 0, 0.17), "nose")
-    m.bone("sprout", (-0.02, 0, 0.45), "body")
-    m.bone("tail", (-0.3, 0, 0.36), "body")
-    m.bone("paw.L", (0.16, 0.2, 0.22), "body")
-    m.bone("foot.L", (-0.2, 0.18, 0.18), "body")
-    m.add(tube([(-0.42, 0, 0.2), (-0.36, 0, 0.27), (-0.18, 0, 0.32), (0.05, 0, 0.32), (0.22, 0, 0.27), (0.3, 0, 0.24)], [(0.08, 0.07), (0.19, 0.17), (0.26, 0.22), (0.25, 0.22), (0.19, 0.17), (0.15, 0.13)], 15, "bark", ridge=(5, 0.07), twist=14, smooth=45), bone="body")
-    for x, a in ((-0.24, -8), (0.0, 4), (0.17, 12)):   # rings of root over the back
-        m.add(tube([(x, 0.25, 0.22), (x - 0.03, 0.2, 0.44), (x - 0.05, 0, 0.55), (x - 0.03, -0.2, 0.44), (x, -0.25, 0.22)], [0.03, 0.05, 0.06, 0.05, 0.03], 7, "bark", ridge=(3, 0.1)).set(lift=0.05).rot("y", a, (x, 0, 0.3)).scale(1, 0.95, 0.95), bone="body")
-    drill = lathe([(0, 0.13), (0.03, 0.165), (0.1, 0.155), (0.105, 0.14), (0.18, 0.12), (0.185, 0.105), (0.25, 0.085), (0.255, 0.07), (0.36, 0)], 12, "cream", smooth=30)
-    drill.paint = lambda p, n: "ember" if any(a < p[0] - 0.27 < b for a, b in ((0.05, 0.103), (0.183, 0.252))) else "cream"
-    m.add(drill.rot("y", 12).move(0.27, 0, 0.25), bone="nose")
-    m.add(both(gem_of((0.3, 0.13, 0.39), 0.045)), bone="body")
-    m.add(both(limb((0.14, 0.17, 0.27), (0.25, 0.31, 0.14), 0.08, 0.085, "bark_dark", 6).on("paw.L"),
-               hull([(0.2, 0.24, 0.02), (0.2, 0.42, 0.02), (0.2, 0.25, 0.17), (0.2, 0.4, 0.15), (0.36, 0.25, 0.02), (0.36, 0.41, 0.02), (0.34, 0.27, 0.12), (0.34, 0.39, 0.11)], "bark_dark", 0.015).on("paw.L"),
-               *[tube([(0.33, y, 0.07), (0.42, y * 1.03, 0.075), (0.5, y * 1.04, 0.0)], [0.04, 0.035, 0], 5, "bone").on("paw.L") for y in (0.265, 0.33, 0.395)],
-               limb((-0.2, 0.16, 0.24), (-0.24, 0.26, 0.08), 0.08, 0.07, "bark_dark", 6).on("foot.L"), *toes((-0.24, 0.26, 0.08), 0.13, "foot.L", (-30, 30), False)))
-    m.add(tube([(0.0, 0, 0.48), (0.03, 0, 0.6), (0.0, 0, 0.72)], [0.055, 0.042, 0.035], 6, "leaf_dark"), bone="sprout")
-    for a, l, r in ((68, 0.5, "leaf"), (-68, 0.5, "leaf"), (170, 0.36, "leaf_dark")):
-        m.add(leaf(l, 0.27, r, 0.03, 52, 0.2, 5, 0.75).rot("y", -28).rot("z", a).move(0, 0, 0.68), bone="sprout")
-    m.add(team(whorl((-0.31, 0, 0.42), (-0.45, 0, 1), 6, 0.23, 0.2, 66, bend=22, thick=0.03)), bone="tail")
-    m.add(lathe([(0, 0.075), (0.06, 0.06), (0.09, 0)], 6).aim((-0.45, 0, 1)).move(-0.31, 0, 0.42).glow(HOT, SAP, (-0.34, 0, 0.51), 0.09), bone="tail")
-    m.info["stride"] = 0.62
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(p=(0, 0, -0.008 * (1 + b))), "nose": (0, 4 * wave(t, 2), 6 * wave(t)), "sprout": (4 * wave(t, 1, 0.2), 5 * b, 0), "tail": (0, 3 * wave(t, 1, 0.4), 0)}
-
-    def walk(t):
-        d = {"body": dict(p=(0, 0, 0.02 * wave(t, 2)), r=(4 * wave(t), 3 * wave(t, 2, 0.2), 5 * wave(t, 1, 0.25))), "sprout": (-8 * wave(t), 14 + 8 * wave(t, 2), 0), "nose": (0, -4, -5 * wave(t, 1, 0.25)), "tail": (0, 5 * wave(t, 2, 0.3), 0)}
-        for b, ph in (("paw.L", 0), ("foot.R", 0.1), ("paw.R", 0.5), ("foot.L", 0.6)):
-            a, k = step(t, ph, 30, 0.045)
-            d[b] = dict(r=(0, a, 0), p=(0, 0, k))
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.18, -0.6), (0.34, 1), (0.6, 0.4), (1, 0))
-        return {"body": dict(p=(0.12 * k, 0, 0.03 * abs(k)), r=(0, 10 * k, 0)), "nose": (360 * curve(t, (0.1, 0), (0.6, 1)), 0, 0), "sprout": (0, -18 * k, 0), "paw.L": (0, -40 * k, 0), "paw.R": (0, -40 * k, 0)}
-
-    def work(t):   # nose down in the ore, paws throwing it back by turns
-        d = {"body": dict(p=(0.02, 0, 0.03 + 0.012 * wave(t, 4)), r=(2 * wave(t, 2), 20, 0)), "nose": (720 * t, 0, 0), "sprout": (5 * wave(t, 4), 8 * wave(t, 4, 0.2) - 6, 0), "tail": (0, 6 * wave(t, 4), 0)}
-        for s, ph in (("L", 0.0), ("R", 0.5)):
-            a, k = step(t * 2, ph, 42, 0.07)
-            d["paw." + s] = dict(r=(0, a - 14, 0), p=(0.02, 0, k))
-        d["foot.L"] = d["foot.R"] = dict(r=(0, -20, 0), p=(0, 0, -0.03))
-        return d
-
-    def death(t):
-        k = curve(t, (0, 0), (0.5, 1), (0.65, 0.92), (1, 1))
-        return {"root": dict(r=(100 * k, 0, 0), p=(0, 0.1 * k, 0.24 * k)), "paw.L": (0, -40 * k, 0), "paw.R": (0, 30 * k, 0), "foot.L": (0, 30 * k, 0), "sprout": (-40 * k, 0, 0), "nose": (0, 16 * k, 0)}
-    m.clip("idle", 2.2, idle, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 0.7, attack, hit=0.22)
-    m.clip("work", 1.0, work, True)
-    m.clip("death", 0.8, death)
-    m.build()
-
-
 def bramble():
     """Four high arched legs, a gun of a pod slung in front, a back of thorns, one amber slit, dark red briar."""
     m = Model("bramble", "plants")
@@ -524,86 +462,6 @@ def nightthorn():
     m.clip("walk", 0.4, walk, True)
     m.clip("attack", 0.95, attack, hit=0.22)
     m.clip("death", 1.0, death)
-    m.build()
-
-
-def sun_reed():
-    """Four reeds for legs as high as a tree, a burning sunflower for a head, a small woody body high up, roots with lamps below it, thorns and leaves on the back."""
-    m = Model("sun_reed", "plants")
-    H = 2.75
-    m.bone("body", (0, 0, H))
-    m.bone("neck", (0.42, 0, H + 0.12), "body")
-    m.bone("head", (0.72, 0, H + 0.62), "neck")
-    m.bone("tip", (1.0, 0, H + 0.7), "head")
-    m.bone("petals", (0.74, 0, H + 0.64), "head")
-    m.bone("lamps", (-0.05, 0, H - 0.2), "body")
-    m.bone("tail", (-0.45, 0, H + 0.15), "body")
-    for n, x, kx, fx in (("fore", 0.3, 0.62, 0.72), ("hind", -0.36, -0.66, -0.8)):
-        s = 1 if x > 0 else -1
-        hip, knee, foot = np.array((x, 0.26, H + 0.02)), np.array((kx, 0.74, 1.62)), np.array((fx, 0.98, 0.12))
-        m.bone(n + ".L", hip, "body")
-        m.bone(n + "k.L", knee, n + ".L")
-        for a, b, r0, r1, bone, k in ((hip, knee, 0.13, 0.1, n + ".L", 4), (knee, foot, 0.1, 0.07, n + "k.L", 5)):
-            path, rad = [], []   # a reed: joint after joint
-            for i in range(k):
-                for f, g in ((0.0, 1.28), (0.09, 0.95), (0.88, 0.88)):
-                    u = (i + f) / k
-                    path.append(a + (b - a) * u + np.array((0.06 * s, 0.05, 0)) * math.sin(math.pi * u))
-                    rad.append((r0 + (r1 - r0) * u) * g)
-            path.append(b), rad.append(r1)
-            r = tube(path, rad, 7, "reed", smooth=40)
-            m.add(both(r.on(bone)))
-        m.add(both(*toes(foot, 0.32, n + "k.L", (-40, 0, 40), True, "reed", "bone"), tube([knee + (0, 0, -0.05), knee + (0.1 * s, 0.12, 0.05), knee + (0.14 * s, 0.2, 0.26)], [0.1, 0.07, 0], 5, "bone").on(n + "k.L"),
-                   *[tuft(hip + (0.02 * s, 0.05, 0.12), (math.cos(math.radians(a)), math.sin(math.radians(a)), 0.25), 0.62, 0.3, r, 70, (0, 0, 1), 0.04, 0.7).on(n + ".L") for a, r in ((90 - 40 * s, "leaf"), (90 + 14 * s, "leaf_dark"))]))
-    m.add(tube([(-0.62, 0, H + 0.1), (-0.48, 0, H + 0.08), (-0.1, 0, H), (0.28, 0, H + 0.04), (0.48, 0, H + 0.16)], [(0.1, 0.1), (0.26, 0.2), (0.36, 0.28), (0.29, 0.24), (0.15, 0.15)], 12, "bark_dark", ridge=(5, 0.09), twist=14, smooth=45), bone="body")
-    for x, y, l, r in ((-0.38, 0.0, 0.5, 0.09), (-0.12, 0.13, 0.44, 0.08), (-0.12, -0.13, 0.44, 0.08), (0.14, 0, 0.36, 0.07)):
-        m.add(tube([(x, y, H + 0.2), (x - 0.06, y * 1.5, H + 0.26 + l * 0.5), (x - 0.22, y * 1.9, H + 0.26 + l)], [r, r * 0.7, 0], 6, "bone"), bone="body")
-    for a, l in ((180, 0.75), (138, 0.66), (222, 0.66)):   # the team's leaves on the back
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.add(tuft((-0.3 + c * 0.1, q * 0.14, H + 0.26), (c, q, 0.35), l, 0.42, "white", 50, (0, 0, 1), 0.045, 0.7).team(), bone="tail")
-    m.add(both(tuft((0.1, 0.16, H + 0.25), (0.3, 1, 0.3), 0.55, 0.4, "white", 55, (0, 0, 1), 0.045, 0.7).team()), bone="body")
-    for i, (x, y, l) in enumerate(((-0.25, 0.12, 0.62), (0.02, -0.14, 0.78), (0.2, 0.1, 0.5), (-0.1, 0.02, 0.4))):
-        m.add(tube([(x, y, H - 0.14), (x + 0.03, y * 1.2, H - 0.14 - l * 0.5), (x - 0.02, y, H - 0.14 - l)], [0.06, 0.04, 0.025], 5, "bark_dark"), bone="lamps")
-        if i < 3:
-            m.add(lathe([(-0.12, 0), (-0.04, 0.085), (0.04, 0.08), (0.11, 0)], 7, axis="z").move(x - 0.02, y, H - 0.2 - l).glow(HOT, SAP, (x, y, H - 0.2 - l), 0.14), bone="lamps")
-    # Neck and flower. It looks ahead and up, so that it shows from above.
-    m.add(tube([(0.36, 0, H + 0.12), (0.5, 0, H + 0.24), (0.58, 0, H + 0.42), (0.68, 0, H + 0.62)], [0.16, 0.12, 0.105, 0.12], 8, "reed", smooth=45), bone="neck")
-    m.add(both(tuft((0.5, 0.06, H + 0.26), (0.3, 1, 0.5), 0.4, 0.24, "leaf", 50)), bone="neck")
-    ax, at = Vector((0.8, 0, 0.6)).normalized(), Vector((0.72, 0, H + 0.68))
-    m.add(whorl(at - ax * 0.04, ax, 13, 0.62, 0.27, 84, "ember", -16, 0, 0.16, 0.035, 0.6), bone="petals")
-    m.add(whorl(at + ax * 0.02, ax, 13, 0.5, 0.23, 72, "sun", -14, 14, 0.15, 0.035, 0.6), bone="petals")
-    m.add(lathe([(-0.12, 0.06), (-0.1, 0.24), (0.04, 0.27), (0.1, 0.22), (0.08, 0.17), (0.0, 0.15)], 14, "bark_dark", 40).aim(ax).move(*at), bone="head")
-    m.add(lathe([(0, 0.17), (0.09, 0.14), (0.13, 0)], 10).aim(ax).move(*(at + ax * 0.03)).glow(HOT, "#ff9a1c", at + ax * 0.14, 0.2), bone="head")
-    m.info["stride"] = pace(2.7, 17, 0.55)
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(p=(0, 0, 0.03 * b), r=(1.2 * wave(t, 1, 0.25), 0, 0)), "neck": (0, 3 * wave(t, 1, 0.1), 5 * wave(t, 1, 0.3)), "petals": dict(s=1 + 0.02 * wave(t, 2)), "lamps": (5 * wave(t, 1, 0.2), 5 * wave(t), 0), "tail": (0, 4 * wave(t, 1, -0.2), 0),
-                **{f"{n}.{s}": (0, -0.7 * b, 0) for n in ("fore", "hind") for s in "LR"}, **{f"{n}k.{s}": (0, 1.2 * b, 0) for n in ("fore", "hind") for s in "LR"}}
-
-    def walk(t):
-        d = {"body": dict(p=(0, 0, 0.06 * wave(t, 2, 0.1) - 0.04), r=(2.5 * wave(t), 2 * wave(t, 2), 0)), "neck": (0, -4 * wave(t, 2, 0.1), 3 * wave(t)), "lamps": (6 * wave(t), 9 * wave(t, 2, -0.1), 0), "tail": (0, 6 * wave(t, 2, -0.2), 0)}
-        for b, ph in (("fore.L", 0), ("hind.R", 0.08), ("fore.R", 0.5), ("hind.L", 0.58)):
-            a, k = step(t, ph, 17, 1.0, 0.55)
-            d[b] = (0, a - 9 * k, 0)
-            d[b.replace(".", "k.")] = (0, 34 * k, 0)
-        return d
-
-    def attack(t):   # the beam sweeps from one side to the other
-        up = curve(t, (0, 1), (0.35, 0.9), (0.7, 0), (1, 0))
-        turn = curve(t, (0, -26), (0.32, 26), (0.75, 0), (1, 0))
-        return {"neck": (0, 14 * up, turn), "head": (0, 10 * up, turn * 0.4), "petals": dict(s=1 + 0.16 * up), "body": dict(p=(-0.06 * up, 0, 0), r=(0, -2 * up, 0)), "lamps": (0, 8 * wave(t), 0), "tail": (0, -7 * up, 0)}
-
-    def death(t):   # the reeds give way one after the other
-        k = curve(t, (0, 0), (0.7, 1), (0.8, 0.96), (1, 1))
-        e = curve(t, (0, 0), (0.4, 1))
-        return {"body": dict(p=(0.35 * k, 0.1 * k, -2.42 * k), r=(16 * k, 16 * k, 10 * k)), "neck": (0, 34 * k, 0), "head": (0, 10 * k, 24 * k), "lamps": dict(s=1 - 0.8 * k), "petals": dict(s=1 - 0.12 * k),
-                "fore.L": (66 * k, -40 * e, 0), "fore.R": (-60 * k, -30 * k, 0), "hind.L": (60 * k, 30 * k, 0), "hind.R": (-66 * k, 44 * e, 0),
-                "forek.L": (0, -26 * k, 0), "forek.R": (0, -34 * k, 0), "hindk.L": (0, 20 * k, 0), "hindk.R": (0, 26 * k, 0)}
-    m.clip("idle", 3.4, idle, True)
-    m.clip("walk", 1.0, walk, True)
-    m.clip("attack", 1.05, attack, hit=0.0)
-    m.clip("death", 1.6, death)
     m.build()
 
 
@@ -1246,28 +1104,6 @@ def bee(at, s, yaw=0.0):
     for p in body + wings:
         p.scale(s).rot("z", yaw).move(*at)
     return body, wings
-
-
-def pollen_drone():
-    m = Model("pollen_drone", "plants", ground=False)
-    m.bone("body", (0, 0, 0.25))
-    m.bone("wing.L", (-0.03, 0.05, 0.36), "body")
-    m.bone("tip", (0.36, 0, 0.22), "body")
-    body, wings = bee((0, 0, 0.25), 1.0)
-    m.add(body, bone="body")
-    for i, p in enumerate(wings):
-        m.add(p, bone="wing.R" if i % 2 else "wing.L")
-    m.add(both(tube([(-0.02, 0.06, 0.13), (-0.05, 0.1, 0.08), (-0.12, 0.1, 0.05)], [0.02, 0.016, 0], 4, "bark_dark")), bone="body")
-    m.info["air"] = True
-
-    def buzz(t, n, x=0.0):
-        a = 24 * wave(t, n)
-        return {"wing.L": (a, 0, x), "wing.R": (-a, 0, -x)}
-    m.clip("idle", 0.8, lambda t: {**buzz(t, 4), "body": dict(p=(0, 0, 0.03 * wave(t)), r=(4 * wave(t), 0, 0))}, True)
-    m.clip("walk", 0.4, lambda t: {**buzz(t, 2, 12), "body": dict(p=(0, 0, 0.015 * wave(t)), r=(0, 18, 0))}, True)
-    m.clip("attack", 0.4, lambda t: {**buzz(t, 2), "body": dict(p=(0.12 * curve(t, (0, 0), (0.3, 1), (1, 0)), 0, 0), r=(0, 20 * curve(t, (0, 0), (0.3, 1), (1, 0)), 0))}, hit=0.1)
-    m.clip("death", 0.6, lambda t: {"root": dict(p=(0.1 * t, 0, -0.2 * t * t), r=(300 * t, 60 * t, 0)), "body": dict(s=1 - 0.6 * t * t), "wing.L": (60 * t, 0, 0), "wing.R": (30 * t, 0, 0)})
-    m.build()
 
 
 def pollen_mother():
