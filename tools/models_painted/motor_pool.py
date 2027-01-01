@@ -27,6 +27,8 @@ def shop(m):
         d = lay(d, steel("#b5aca0")(c), bolt.astype(np.float32))
         return windows(d, c, [(-0.45, 0.50, (-1, 0)), (0.10, 0.50, (-1, 0)), (0.65, 0.50, (-1, 0)), (-0.45, 0.50, (1, 0)), (0.10, 0.50, (1, 0)), (0.65, 0.50, (1, 0)), (0.80, 0.50, (0, -1))], 0.22, 0.52)
     gx, gw, gh = GATE
+    m.bone("glow", (gx, -0.75, 0.35), "house")
+    m.bone("spark", (gx, -0.85, 0.72), "house")
     bits = []
     for a, b in ((x0, gx - gw / 2), (gx + gw / 2, x1)):            # left and right of the gate
         bits.append(block([(x, y, z) for x in (a, b) for y in (y0, -0.30) for z in (0.10, top)], 0.014, wall))
@@ -57,7 +59,7 @@ def shop(m):
     # chimneys at the back
     for i, (x, h, r) in enumerate(((1.02, 1.30, 0.155), (0.64, 1.02, 0.130))):
         m.bone(f"stack{i}", (x, 1.02, top), "house")
-        m.bone(f"vent{'' if i == 0 else 2}", (x, 1.02, top + h + 0.1), f"stack{i}")
+        m.bone("smoke" if i == 0 else "smoke2", (x, 1.02, top + h + 0.1), f"stack{i}")
         s = lathe([(-0.1, 0.0), (-0.1, r + 0.03), (0.06, r + 0.03), (0.10, r), (h - 0.12, r * 0.86), (h - 0.10, r + 0.035), (h + 0.04, r + 0.045), (h + 0.04, r - 0.02), (h - 0.1, r - 0.04), (h - 0.1, 0.0)], 12, 64,
                   lambda c, h=h, r=r: lay(lay(courses(c, BRICK, h=0.085, w=0.16, tone=0.2, gap=0.1), steel(IRONWORK)(c), ((c.q[:, 0] > h - 0.11) | (c.q[:, 0] < 0.09)).astype(np.float32)), light(*EMBER, by=lambda c: 0.25 + 0 * c.q[:, 0])(c), ((c.q[:, 2] < r - 0.025) & (c.q[:, 0] > h * 0.5)).astype(np.float32)), 0.008, "z").move(x, 1.02, top)
         out.append(s.on(f"stack{i}").set(name="stack", dens=0.9))

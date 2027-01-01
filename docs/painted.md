@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser.
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker. HD, to be painted: Citadel. Simple, to be made: Cellar, Oil Pump, War College, Safehouse, Smelter, Sky Yard, Vault.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel. Simple, to be made: Cellar, War College, Safehouse, Smelter, Sky Yard, Vault.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
@@ -244,12 +244,16 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 - One huge tool or thing is the silhouette and the part that moves: a quiver for a tower, a cogwheel for a roof. Gold only as an edge, a ridge or teeth; warm light in pointed windows; blue light only where the craft is magic.
 - A pennant on a pole at the back left, streaming to +x as in every house (the wind is one), two banners at most, and one thing that is visibly mended.
 
+Bones named `smoke`, `steam`, `spark` and `glow` say where the effects let something out, and their size in a clip says how much.
+
 A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
 
 ![Archery Hall](images/units/archer_range.jpg)
 ![Motor Pool](images/units/motor_pool.jpg)
 ![Guard Tower](images/units/guard_tower.jpg)
 ![Gun Locker](images/units/gun_locker.jpg)
+![Oil Pump](images/units/oil_pump.jpg)
+![Citadel](images/units/citadel.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
@@ -257,6 +261,8 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Motor Pool | a brick shop under one great cogwheel that carries the crane | the wheel; one of its teeth | `idle`: the wheel goes on by a tooth a second. `work`: it turns steadily, the crane fetches, the portcullis is drawn up. `death`: the wheel tears loose and leans against the front |
 | Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
 | Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
+| Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
+| Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear

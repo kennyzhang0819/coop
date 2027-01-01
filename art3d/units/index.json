@@ -300,22 +300,6 @@
    }
   }
  },
- "oil_pump": {
-  "faction": "humans",
-  "height": 2.68,
-  "wide": 2.94,
-  "tris": 2638,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "pitcher_pit": {
   "faction": "plants",
   "height": 2.18,
