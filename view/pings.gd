@@ -3,7 +3,7 @@ extends CanvasLayer
 ## right for on my way. They go through World.command, so that the other machine hears them too; here they are drawn on the land.
 
 const Brush := preload("res://view/hud/brush.gd")
-const DOTS := preload("res://view/hud/map.gd").DOTS
+const BY: Array[Color] = [Brush.GOOD, Color("ffc83d")] # who says it: green for oneself, since crimson would read as danger
 const SAYS := {"look": "Look here", "danger": "Danger", "coming": "On my way"}
 const LASTS := 4.0
 const OPENS := 160 # ms after which a held button shows the wheel
@@ -63,9 +63,9 @@ func say(p: Vector2, k := "look") -> void:
 func heard(e: Dictionary) -> void:
 	if play.world.players[e.owner].team != 0:
 		return
-	play.ping(e.pos, Brush.BAD if e.k == "danger" else DOTS[e.owner], e.k)
+	play.ping(e.pos, Brush.BAD if e.k == "danger" else BY[e.owner], e.k)
 	if e.owner != 0:
-		play.hud.tell("Your ally: " + SAYS[e.k], Brush.icon("ping_" + e.k), Brush.BAD if e.k == "danger" else DOTS[e.owner], e.pos)
+		play.hud.tell("Your ally: " + SAYS[e.k], Brush.icon("ping_" + e.k), Brush.BAD if e.k == "danger" else BY[e.owner], e.pos)
 		play.note(e.pos)
 
 
