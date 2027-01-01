@@ -600,32 +600,6 @@
    }
   }
  },
- "mothling": {
-  "faction": "beasts",
-  "height": 0.53,
-  "wide": 0.99,
-  "tris": 1854,
-  "stride": 0.55,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.3,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.45,
-    "loop": false,
-    "hit": 0.17
-   },
-   "death": {
-    "seconds": 0.6,
-    "loop": false
-   }
-  }
- },
  "motor_pool": {
   "faction": "humans",
   "height": 3.14,

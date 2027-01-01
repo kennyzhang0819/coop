@@ -182,65 +182,6 @@ def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="b_flesh", t
     return parts, q
 
 
-# A fat pale grub on six short legs with a moth's ears, gold eyes, tusks, wings that are not grown yet. The team's: the wing buds.
-def mothling():
-    m = Model("mothling", "beasts")
-    m.bone("body", (0, 0, 0.2))
-    m.bone("tail", (-0.16, 0, 0.18), "body")
-    m.bone("head", (0.18, 0, 0.24), "body")
-    m.bone("jaw.L", (0.34, 0.06, 0.16), "head")
-    m.bone("wing.L", (0.06, 0.07, 0.36), "body")
-    for i, x in enumerate((0.14, 0.0, -0.14)):
-        m.bone(f"leg{i}.L", (x, 0.12, 0.15), "body")
-    for i, (x, r, z) in enumerate(((0.12, 0.155, 0.23), (-0.02, 0.17, 0.235), (-0.16, 0.16, 0.225), (-0.29, 0.13, 0.2), (-0.4, 0.09, 0.17))):
-        m.add(tube([(x + 0.07, 0, z), (x + 0.04, 0, z), (x - 0.05, 0, z), (x - 0.09, 0, z)], [r * 0.8, r, r * 1.03, r * 0.82], 11, "b_tan" if i % 2 else "b_grub", smooth=32).set(lift=0.0 if i % 2 else -0.12), bone="body" if i < 2 else "tail")
-    m.add(hull([(0.18, 0.12, 0.17), (0.18, 0.14, 0.32), (0.22, 0.06, 0.42), (0.35, 0.11, 0.32), (0.37, 0.1, 0.17), (0.41, 0.04, 0.28), (0.4, 0.05, 0.15)], "b_chitin", 0.016, both=True).set(lift=0.1), bone="head")
-    for s in (1, -1):
-        m.add(ell((0.33, 0.11 * s, 0.3), (0.062, 0.045, 0.06), n=9, rings=6, smooth=70).glow("#fff2a0", "#f0a010", (0.37, 0.15 * s, 0.34), 0.09), bone="head")
-        m.add(tuft((0.26, 0.07 * s, 0.39), (0.35, 0.6 * s, 0.75), 0.17, 0.1, "b_honey", 25, (-1, 0, 0.6), 0.02).set(lift=0.05), bone="head")
-        m.add(tuft((0.24, 0.05 * s, 0.4), (-0.1, 0.4 * s, 0.9), 0.14, 0.08, "b_honey", 25, (-1, 0, 0.3), 0.02), bone="head")
-        for i in range(2):
-            a = Vector((0.08 - 0.07 * i, 0.06 * s, 0.38 - 0.02 * i))
-            b = a + Vector((-0.3 + 0.05 * i, (0.23 - 0.1 * i) * s, 0.12 - 0.08 * i))
-            w = wing(a, b, 0.07, 0.09, "b_wing_moth", (5, 2), 0.02, 0.022)
-            m.add(w.team() if i == 0 else w.set(lift=0.1), bone="wing.L")
-        a, b = Vector((0.08, 0.06 * s, 0.4)), Vector((-0.22, 0.29 * s, 0.52))
-        m.add(*[v.set(lift=-0.05) for v in veins(a, b, 0.07, 0.09, "b_wing_moth", 0.008, 3, 0.02)], bone="wing.L")
-    for k in range(7):   # a ruff
-        a = math.radians((k - 3) * 42)
-        q, z = math.sin(a), math.cos(a)
-        m.add(tuft((0.19, q * 0.12, 0.25 + z * 0.12), (-0.7, q * 0.6, z * 0.6), 0.16, 0.13, "b_wing_pale", 35, (0.2, q, z), 0.02), bone="body")
-    m.add(both(horn([(0.36, 0.07, 0.17), (0.46, 0.1, 0.13), (0.5, 0.05, 0.08)], 0.036, n=6)), bone="jaw.L")
-    for i, x in enumerate((0.14, 0.0, -0.14)):
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.11, 0.16), (x + 0.02 - 0.02 * i, 0.21, 0.17), (x + 0.05 - 0.05 * i, 0.25, 0.0)], [0.042, 0.036, 0], "b_chitin", "b_chitin")))
-    m.info["stride"] = 0.55
-
-    def idle(t):
-        w = 14 * max(0, wave(t, 2))
-        return {"body": dict(p=(0, 0, 0.006 * wave(t))), "head": (0, 4 * wave(t, 1, 0.2), 9 * wave(t, 1, 0.4)), "tail": (0, 6 * wave(t), 0), "wing.L": (w, 0, 0), "wing.R": (-w, 0, 0)}
-
-    def walk(t):
-        d = scuttle(t, tripod(), 30, 26)
-        w = 22 + 18 * wave(t, 3)
-        d.update({"body": dict(p=(0, 0, 0.02 * wave(t, 2)), r=(5 * wave(t), 0, 0)), "tail": (0, 7 * wave(t, 2), 9 * wave(t)), "wing.L": (w, 0, 0), "wing.R": (-w, 0, 0)})
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.2, -1), (0.4, 1), (0.6, 0.6), (1, 0))
-        o = curve(t, (0, 0), (0.25, 1), (0.42, 0))
-        return {"body": dict(p=(0.09 * k, 0, 0.03 * max(0, k)), r=(0, -10 * k, 0)), "head": (0, 12 * k - 16 * o, 0), "jaw.L": (0, 0, 34 * o), "jaw.R": (0, 0, -34 * o), "wing.L": (34 * o, 0, 0), "wing.R": (-34 * o, 0, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1), (0.75, 0.93), (1, 1))
-        c = {f"leg{i}.{s}": (-46 * k * (1 if s == "L" else -1), 0, 0) for i in range(3) for s in "LR"}
-        return {**c, "root": dict(r=(172 * k, 0, 20 * k), p=(0, 0, 0.42 * k + 0.15 * math.sin(math.pi * min(1, t / 0.6)))), "tail": (0, -26 * k, 0), "wing.L": (-20 * k, 0, 0), "wing.R": (24 * k, 0, 0)}
-    m.clip("idle", 1.6, idle, True)
-    m.clip("walk", 0.3, walk, True)
-    m.clip("attack", 0.44, attack, hit=0.17)
-    m.clip("death", 0.6, death)
-    m.build()
-
-
 # A mushroom that walks: a cap wider than its shoulders, a pale stump with embers for eyes, grey boots, a pod that spits held in one hand. The team's: the spots.
 def sporeling():
     m = Model("sporeling", "beasts")
@@ -579,4 +520,4 @@ def pack_alpha():
 
 
 UNITS = (sporecap, blowfly, 
-         mothling, sporeling, maggot, hive_egg, pack_alpha)
+         sporeling, maggot, hive_egg, pack_alpha)
