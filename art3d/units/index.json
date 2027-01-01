@@ -52,32 +52,6 @@
    }
   }
  },
- "blightwing": {
-  "faction": "beasts",
-  "height": 1.26,
-  "wide": 2.29,
-  "tris": 2352,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.24
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
