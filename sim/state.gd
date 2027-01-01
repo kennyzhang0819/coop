@@ -9,6 +9,7 @@ const DT := Defs.DT
 const BUCKET := 4
 
 const COARSE := 8
+const CLASS := 40.0 # further than anybody looks, so that whoever is of a better class of targets comes first
 const ALERT := 12.0 # COARSE * 2 less what two walk in 12 ticks
 
 const VOID := 0
@@ -54,14 +55,18 @@ var _rad := PackedFloat32Array()
 var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 4 a building, 0 none now
 var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
 var _pen := PackedFloat32Array()
+var _hurts := PackedByteArray() # whom it is a danger to: 1 ground, 2 air, 4 a building
 var _heft := PackedFloat32Array()
 var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
 var _bump := PackedInt32Array() # tick a body was last in its way
 var _halt := PackedInt32Array() # tick a standing one was
-var _foe := PackedInt32Array() # tick a foe was last in its way
+var _foe := PackedInt32Array() # tick a foe was last in its way, or a friend who does not give way
 var _round := PackedVector2Array() # and the way round it
 var _want := PackedVector2Array() # where it would go if nobody were in its way
+var _hand := PackedFloat32Array() # 1 or -1: on which hand it has it
+var _off := PackedVector2Array() # and straight away from it
+var _far := PackedByteArray() # whether it still has some way to go
 var _wait := PackedInt32Array() # tick it last had to wait for somebody who moves
 var _lean := PackedVector2Array() # and what that takes from its way
 var _alert := [PackedByteArray(), PackedByteArray()] # per team and coarse cell: whether a foe is within ALERT
@@ -287,8 +292,10 @@ func _facts(u: Unit) -> void:
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
 	u.reach.resize(u.d.w.size())
+	u.w_far = 0.0
 	for i in u.reach.size():
 		u.reach[i] = u.d.w[i].r
+		u.w_far = maxf(u.w_far, u.reach[i])
 	u.w_ground = -1
 	u.w_air = -1
 	u.w_house = -1
@@ -305,9 +312,26 @@ func _facts(u: Unit) -> void:
 		u.bomb = u.bomb or w.has("suicide")
 		u.keeps = u.keeps or w.has("keep")
 	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
+	u.hurts = u.aims if u.armed else 7
+	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
+	u.mends = u.d.has("heal")
 	u.pen = 0.0
-	if not u.armed:
-		u.pen = 30.0 if u.structure else (12.0 if not u.d.has("heal") and u.d.abilities.is_empty() else 0.0)
+	if u.structure:
+		u.pen = 0.0 if u.armed else CLASS * 3.0
+	elif u.worker or not (u.armed or _dangerous(u.d)):
+		u.pen = CLASS * 2.0
+		u.hurts = 7
+
+
+## Who has no weapon but heals, casts or can take a form that has one.
+func _dangerous(d: Dictionary) -> bool:
+	if d.has("heal") or d.has("energy"):
+		return true
+	for a: String in d.abilities:
+		var ab: Dictionary = Defs.ABILITIES[a]
+		if (ab.has("aim") and not a in ["load", "unload"]) or (ab.has("to") and not Defs.UNITS[ab.to].w.is_empty()):
+			return true
+	return false
 
 
 func max_hp(u: Unit) -> float:
@@ -343,12 +367,16 @@ func _put(u: Unit) -> void:
 		_mask.resize(n)
 		_layer.resize(n)
 		_pen.resize(n)
+		_hurts.resize(n)
 		_heft.resize(n)
 		_go.resize(n)
 		_push.resize(n)
 		_bump.resize(n)
 		_halt.resize(n)
 		_round.resize(n)
+		_far.resize(n)
+		_hand.resize(n)
+		_off.resize(n)
 		_foe.resize(n)
 		_wait.resize(n)
 		_lean.resize(n)
@@ -397,13 +425,34 @@ func _enlist(u: Unit) -> void:
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
-	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
+	_pen[s] = u.pen
+	_hurts[s] = u.hurts
+	if u.varies or not u.buffs.is_empty():
+		_judge(u)
 	if u.heavy or (not u.orders.is_empty() and u.orders[0].t == "hold"):
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:
 		_heft[s] = u.r * u.r
 	else: # who stands in a fight yields least
 		_heft[s] = u.r * u.r * (6.0 if tick - u.fire_tick < TICK * 2 else 0.7)
+
+
+## Whose danger depends on what it does just now.
+func _judge(u: Unit) -> void:
+	var s := u.slot
+	if u.structure:
+		if u.armed:
+			if u.built < 1.0 or not u.powered or u.stunned:
+				_pen[s] = CLASS * 3.0
+				_hurts[s] = 7
+		elif not u.cargo.is_empty() and u.d.has("bunker"):
+			_pen[s] = 0.0
+	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
+		_pen[s] = 0.0
+		_hurts[s] = 7 if u.orders[0].t == "repair" else u.aims
+	if u.buffs.has("egg"):
+		_pen[s] = CLASS * 2.0
+		_hurts[s] = 7
 
 
 func _soft(_u: Unit) -> bool:

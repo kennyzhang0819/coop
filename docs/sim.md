@@ -24,7 +24,7 @@
 | `t` | Fields | |
 |---|---|---|
 | `move`, `amove`, `patrol` | `p` | |
-| `attack` | `u` | an enemy; also for armed structures and set units, if it is in reach |
+| `attack` | `u` | anybody who can be hit, also one's own, the ally's and what is nobody's but has health; also for armed structures, set units and a safehouse with people in it, if it is in reach. `world.attack_error(u, t)` says why not |
 | `hold`, `stop` | | `stop` empties the queue and breaks off a channel, not a change of form |
 | `follow`, `board`, `repair`, `construct` | `u` | `board` a transport or safehouse of one's own; `construct` goes on with an unfinished human building |
 | `gather` | `u` | ore, or a finished gas building of one's own; `s` 0 going, 1 digging, 2 carrying home |
@@ -33,7 +33,7 @@
 
 The sim gives `build` and `flee` itself.
 
-`aim` of an ability: none (at once), `point`, `enemy`, `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
+`aim` of an ability: none (at once), `point`, `enemy` (with `friend` also one's own side, on purpose), `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
 
 ## Events
 
@@ -101,9 +101,22 @@ The sim gives `build` and `flee` itself.
 | `quicken`, `inject` (`v` how many are waiting) | on buildings |
 | `egg` | morphing, merging or growing in; `warping` with it for a plant that still needs its field |
 
+## Shooting at one's own side
+
+| | |
+|---|---|
+| On order | An `attack` on anybody of one's own side: followed and shot until he is dead, then on with the queue. Any other order ends it |
+| By himself | Never: not idle, not on the way, not when hit, not what a shot leaves behind (Mothlings) |
+| Who is shot by his own side | does not run, does not shoot back, and no alarm sounds |
+| Splash, lines, bounces | hurt whom they always hurt: foes. Of one's own side only he who is meant |
+| Armor, shields, bonuses, the Gardener's guard | as if a foe had done it |
+| Afterwards | a loss for its owner, no kill and no level for the hero |
+| Abilities on a foe | the ones that hurt may be cast on a friend: Steady Shot, Lock On, Barrage, Great Cannon, Caustic Spray, Backfire. Those that take over, lift, jam, eat or gum may not. No unit casts on a friend by itself |
+| A building that falls | tech and production are gone, what was in its queue is paid back in full, whoever killed it. The last hall: one plays on; the last building: lost |
+
 ## Teams
 
-0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it, nothing hurts it, and `world.near` does not find it.
+0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it unless told to, no splash hurts it, and `world.near` does not find it.
 
 ## A unit
 

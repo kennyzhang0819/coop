@@ -161,7 +161,7 @@ func _alarm() -> void:
 	var from := _hit_seen
 	_hit_seen = world.tick
 	for u: RefCounted in world.units:
-		if u.owner > 1 or u.hit_tick <= from or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
+		if u.owner > 1 or u.hit_tick <= from or u.sore == u.hit_tick or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
 			continue
 		if _alarms.any(func(a: Array) -> bool: return a[0].distance_to(u.pos) < 14.0 and world.tick - a[1] < QUIET * world.TICK):
 			continue

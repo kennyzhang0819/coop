@@ -99,7 +99,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			elif brake == 0.0 and at.distance_to(aim) < (0.3 if not held else u.r + 1.0 + (u.orders[0].room if _has_point(u, dest) else 0.0)): # as near as one can come
 				u.moving = false
 				return true
-	if brake > 0.0 and last and dist < brake + 4.0 and u.tgt != 0 and not u.worker and (held or u.ring_t > tick):
+	if brake > 0.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
 		aim = _beside(u, dest, brake)
 		if aim == Vector2.INF: # no room round it for now
 			u.moving = false
@@ -113,11 +113,14 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	var dir := way / far if far > 0.001 else Vector2.ZERO
 	var least := 1
 	if _bump[s] >= tick - 4:
-		dir = (dir * 0.6 + _round[s]).normalized()
+		dir = dir * 0.6 + _round[s]
+		var into := dir.dot(_off[s])
+		dir = (dir - _off[s] * into if into < 0.0 else dir).normalized()
 		least = 2
 	var full := 1.0
 	var look := dir
 	_want[s] = dir * step
+	_far[s] = 1 if dist > 6.0 else 0
 	if _wait[s] >= tick - 4:
 		dir += _lean[s] * K1
 		full = minf(dir.length(), 1.0)
@@ -228,9 +231,17 @@ func _beside(u: Unit, mid: Vector2, reach: float) -> Vector2:
 	return mid + Vector2.from_angle(mine + clampf(turn, -0.6, 0.6)) * maxf(off.length(), reach + u.r * 2.0 + 0.1)
 
 
-## How far from the middle of `t` one stands who reaches `reach` to it; round a house it is a square.
+## How far from the middle of `t` one stands who reaches `reach` to it; round a house it is a square with round corners.
 func _ring_at(turn: float, t: Unit, reach: float) -> float:
-	return reach / maxf(absf(cos(turn)), absf(sin(turn))) if t.structure else reach
+	if not t.structure:
+		return reach
+	var x := absf(cos(turn))
+	var y := absf(sin(turn))
+	var h := t.r
+	if reach * minf(x, y) <= h * maxf(x, y):
+		return reach / maxf(x, y)
+	var on := h * (x + y)
+	return on + sqrt(maxf(on * on - 2.0 * h * h + (reach - h) * (reach - h), 0.0))
 
 
 ## Who comes to where a group was told to go takes the furthest place still free, so that nobody has to get past those who stand.
@@ -337,17 +348,25 @@ func _part() -> void:
 				if ga != Vector2.ZERO:
 					if foes:
 						part = 1.0
+					if foes or _heft[b] > _rad[b] * _rad[b] * 40.0:
 						_foe[a] = tick
 					if ga.dot(away) < 0.0: # b stands in the way of a, who goes round
-						_halt[a] = tick
-						_slip(a, ga, away)
+						if not foes and _far[a] and _heft[b] < _rad[b] * _rad[b] * 0.8:
+							_shoo(a, b, ga, away)
+						else:
+							_halt[a] = tick
+							_slip(a, ga, away, true)
 			elif ga == Vector2.ZERO:
 				if foes:
 					part = 0.0
+				if foes or _heft[a] > _rad[a] * _rad[a] * 40.0:
 					_foe[b] = tick
 				if gb.dot(away) > 0.0:
-					_halt[b] = tick
-					_slip(b, gb, -away)
+					if not foes and _far[b] and _heft[a] < _rad[a] * _rad[a] * 0.8:
+						_shoo(b, a, gb, -away)
+					else:
+						_halt[b] = tick
+						_slip(b, gb, -away, true)
 			else:
 				var wa := _want[a]
 				var wb := _want[b]
@@ -356,10 +375,10 @@ func _part() -> void:
 				if wa.dot(wb) < -0.5 * wa.length() * wb.length(): # they meet, and each steps aside
 					if ahead > 0.0:
 						_halt[a] = tick
-						_slip(a, wa, away)
+						_slip(a, wa, away, false)
 					if behind > 0.0:
 						_halt[b] = tick
-						_slip(b, wb, -away)
+						_slip(b, wb, -away, false)
 				else:
 					var close := (gb - ga).dot(away) * minf(deep / need * K2, K3)
 					if close <= CL:
@@ -397,12 +416,24 @@ func _part() -> void:
 	_shoved = still
 
 
+## An idle friend stands in the way of `s`, who still has far to go: he steps aside, to the side he is on already.
+func _shoo(s: int, idle: int, way: Vector2, away: Vector2) -> void:
+	var t := way.orthogonal()
+	if t.dot(away) > 0.0:
+		t = -t
+	if _push[idle] == Vector2.ZERO:
+		_shoved.append(idle)
+	_wait[idle] = tick
+	_push[idle] += t * 1.5 + way * 0.5
+	_yield(s, way, away * (-0.2 * way.dot(away)))
+
+
 ## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
-func _slip(s: int, way: Vector2, away: Vector2) -> void:
+func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
 	var t := away.orthogonal()
 	var side := way.dot(t)
-	if _bump[s] >= tick - 6: # it keeps to a side it once took
-		side = _round[s].dot(t)
+	if _bump[s] >= tick - (25 if stands else 6): # it keeps to a side it once took, or it would go to and fro before a row of them
+		side = _hand[s]
 	elif absf(side) < 0.02:
 		side = 1.0 if s & 1 else -1.0
 	t *= signf(side)
@@ -411,7 +442,10 @@ func _slip(s: int, way: Vector2, away: Vector2) -> void:
 	if u != null:
 		if not u.flies and not free_at(_px[s] + t * (u.keep + 0.3)): # not into the rock
 			t = -t
+			side = -side
+		_hand[s] = signf(side)
 		_round[s] = t
+		_off[s] = away if stands else Vector2.ZERO
 		u.vel = t * way.length()
 		u.wake = mini(u.wake, tick + 3)
 		_go[s] = u.vel

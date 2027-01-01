@@ -85,7 +85,7 @@ func good_target(u: Unit, a: String, t: Unit) -> bool:
 	var house := t.attr("structure")
 	match ab.aim:
 		"enemy":
-			if not may_attack(u, t): return false
+			if not may_attack(u, t) and not (ab.has("friend") and may_hit(u, t)): return false
 		"ally":
 			if t.team != u.team or t == u: return false
 		"unit":
@@ -140,6 +140,7 @@ func board(u: Unit, t: Unit) -> void:
 	t.orders.clear()
 	t.moving = false
 	t.tgt = 0
+	t.wet = true # it shoots from the wall now
 	u.cargo.append(t.id)
 
 
@@ -679,7 +680,7 @@ func _live(u: Unit, dt := DT) -> void:
 		u.shield = minf(u.shield_max, u.shield + 2.8 * dt)
 	if u.buff("locking"):
 		var t := unit(u.buffs.locking.v)
-		if u.stunned or not may_attack(u, t) or gap(u, t) > spot("lock_on").keep:
+		if u.stunned or not may_hit(u, t) or gap(u, t) > spot("lock_on").keep:
 			u.buffs.erase("locking")
 		elif (u.buffs.locking.until - tick) % 8 == 0:
 			hurt(t, spot("lock_on").dmg / floorf((spot("lock_on").time * TICK - 1.0) / 8.0), u)
@@ -714,7 +715,7 @@ func _auto_lock(u: Unit) -> void:
 	if (tick + u.id) % 5 != 0 or u.buff("locking") or not (u.orders.is_empty() or u.orders[0].t in ["amove", "hold", "patrol"]):
 		return
 	var t := unit(u.tgt)
-	if t == null or t.attr("structure") or cast_error(u, "lock_on") != "" or not good_target(u, "lock_on", t) or gap(u, t) > spot("lock_on").range:
+	if t == null or t.team == u.team or t.attr("structure") or cast_error(u, "lock_on") != "" or not good_target(u, "lock_on", t) or gap(u, t) > spot("lock_on").range:
 		return
 	begin_cast(u, "lock_on", t.pos, t)
 

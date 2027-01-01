@@ -465,6 +465,5 @@ func t_neutral() -> void:
 	var f := foe("slinger", 8, 5, false)
 	run(3)
 	eq(bell.hp, 5000.0, "nobody shoots at what is nobody's")
-	w.hurt(bell, 50.0, f)
-	eq(bell.hp, 5000.0, "or hurts it")
-	ok(not w.may_attack(a, bell), "")
+	ok(not w.may_attack(a, bell), "by himself")
+	ok(w.may_hit(a, bell), "but he can be told to")
