@@ -1,0 +1,49 @@
+# The HUD: One Stroke
+
+Nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge, as long as what there is to say. Chosen from three: docs/hud-ideas.md.
+
+Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses a worker builds](images/hud/stroke-build-1280x720.jpg).
+
+![An army](images/hud/stroke-army-1600x900.jpg)
+
+## What shows when
+
+| | |
+| --- | --- |
+| always | map, clock, ore, oil, supply, the powers, the menu |
+| only while there are any | idle workers, the army, ready bowers, control groups (over the map); news above them |
+| a unit or a house | portrait, life, weapon, armour, speed; the queue (ten, then +n), passengers; its commands |
+| up to 12 units | each by himself, with his life |
+| more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
+
+- On a single one: a press takes only him, Shift leaves him out, twice or Ctrl takes his kind. On a kind: a press makes it the one commanded (as Tab), Shift leaves it out, Ctrl keeps only it.
+- Commands never move: Move, Stop, Hold, Patrol and Attack have the first five places from the middle of the screen to the right, also where a unit lacks one of them (then there is a gap); what only some can do stands beside them in the order of the card. What is to the left, who is selected, grows and shrinks, in two lines if need be. Only with more than twelve commands do all stand closer.
+- What cannot be had is dull, what cannot be paid is reddish; the tooltip says why.
+
+## Ornament
+
+In five places, and nothing moves without a cause:
+
+- the **edge of the stroke**: painted from left to right in 0.2 s when something is selected, dries in 0.28 s when nothing is;
+- the **splash** of the owner's colour behind the portrait, which lands when another kind leads;
+- a few **drops of gold** where the brush left the paper;
+- the **torn edge of the map**;
+- the **rings of the powers**, painted round while they wait, and one splash when they are ready.
+
+Input never waits for it. `motion=0` on the command line turns it off; there is no page of settings yet.
+
+## The pointer
+
+Painted too: a golden arrow, green over what is ours, teal over the ally's, red over a foe; a red ring of blades when an attack is aimed, closed (`aim_hit`) when a click would hit somebody; a green ring for what is peaceful; a violet star for an ability or a power; a grey ring with a stroke through it where it cannot be. `view/pointer.gd` says which, `tools/hud/pointers.py` paints them.
+
+The box that selects is four strokes that cross at the corners (`_lasso` in `over.gd`).
+
+## How it is made
+
+- `view/hud/stroke.gd` says where things lie and how they look; `base.gd` asks the game what there is, in lists; `over.gd` tooltips, news, errors; `menu.gd` pause and the end; `map.gd`, `goals.gd`. Commands come from `view/card3d.gd`.
+- Laid out in units of a 1280x720 window (`px`); text is at least 11 pixels high.
+- Art is made by scripts, never by hand, and lies in `art/hud/`:
+  - `python3 tools/hud/icons.py [dir] [names]`: 85 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
+  - `python3 tools/hud/frames.py`: the washes of ink.
+  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. Run it again when a model changes.
+- Checks: `tests/hud_check.gd` and `tests/controls_check.gd`. Pictures: `tools/hud_shot.gd`, `tools/hud_clip.gd`.

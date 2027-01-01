@@ -239,6 +239,7 @@ def wood():
     sculpt.bake("wood", [("cart", cart(1), 1300, plain, 0.022)], WOOD, 1024, 8, 0.06)
 
 
-for s in sys.argv[1:] or ("trees", "green", "caps", "ruin", "wood"):
-    sculpt.begin()
-    globals()[s]()
+if __name__ == "__main__":
+    for s in sys.argv[1:] or ("trees", "green", "caps", "ruin", "wood"):
+        sculpt.begin()
+        globals()[s]()

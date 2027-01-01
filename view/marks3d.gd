@@ -1,7 +1,7 @@
 extends Node3D
 ## All that lies on the ground for the player alone: rings, orders, waypoints, rally lines, what is aimed and where a building fits.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const OWN := Color("78f06a")
 const ALLY := Color("ffd75e")
@@ -123,7 +123,7 @@ func _rings(now: int) -> void:
 	var h: RefCounted = w.unit(sel.hover)
 	var aimed: bool = h != null and play.orders.aim.get("t", "") == "amove"
 	if h != null and (aimed or not sel.has.has(h.id)):
-		n = _ring(mm, n, h, Color(HIT if aimed else colour(h), 0.75), 0.0)
+		n = _ring(mm, n, h, Color(HIT if aimed and play.orders.can_attack(h) else colour(h), 0.75), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
 
@@ -304,8 +304,8 @@ func _aim() -> void:
 				return
 			var ok: bool = w.power_error(0, a.k, p) == ""
 			var r: float = d.get("r", 6.0 if a.k == "p_moss" else 2.5)
-			_disc(p, r, Color(Kit.BRASS_LIT if ok else HIT, 0.16))
-			_circle(p, r, 0.12, Color(Kit.BRASS_LIT if ok else HIT, 0.9))
+			_disc(p, r, Color(Brush.GOLD if ok else HIT, 0.16))
+			_circle(p, r, 0.12, Color(Brush.GOLD if ok else HIT, 0.9))
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[a.a]
 			var us: Array = play.orders.casters()
@@ -314,7 +314,7 @@ func _aim() -> void:
 			if ab.get("range", 999) < 100:
 				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
 				for u: RefCounted in us.slice(0, 1):
-					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Kit.BRASS_LIT, 0.65))
+					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Brush.GOLD, 0.65))
 			if not over and ab.aim == "point":
 				var r: float = ab.get("r", 5.0 if a.a == "defend" else 0.45)
 				var col := GO if us.any(func(u: RefCounted) -> bool: return w.point_error(u, a.a, p) == "") else HIT
@@ -334,7 +334,7 @@ func _place(kind: String, mid: Vector2) -> void:
 	if d.has("needs_power") or d.has("power"):
 		_fields()
 	if d.has("power"):
-		_circle(mid, d.power, 0.12, Color(Kit.SHIELD, 0.9))
+		_circle(mid, d.power, 0.12, Color(Brush.SHIELD, 0.9))
 	var plot: Rect2i = w.plot(kind, mid)
 	if d.race == "beasts" and not d.get("hall", false):
 		for y in range(plot.position.y - 9, plot.end.y + 9):

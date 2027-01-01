@@ -358,9 +358,10 @@ func as_marshal() -> void:
 		for x in range(0, seen.get_width(), 4):
 			dark += 1 if seen.get_pixel(x, y).get_luminance() < 0.12 else 0
 	ok(dark == 0, "nothing on the minimap is black")
-	ok(mini.shown.encloses(mini.land) and (absf(mini.shown.size.x - mini.shown.size.y) < 2.0), "the land fills the minimap to its frame")
+	var full: bool = mini.shown.is_equal_approx(hud.map_box)
+	ok(mini.shown.encloses(mini.land) and full, "the land fills the minimap to its frame")
 	await click(hud.minimap.at(Vector2(80, 50)))
-	ok(board.cam.target.distance_to(Vector2(80, 53)) < 1.5, "a press on the minimap looks there")
+	ok(board.cam.target.distance_to(Vector2(80, 51)) < 1.5, "a press on the minimap looks there")
 
 
 func shift_click_houses(home: Vector2) -> void:

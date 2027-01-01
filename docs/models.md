@@ -194,7 +194,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
-- HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
+- Units turn instead of jumping round. Who has a turret is said by the sim (`turret` in `data/units.json`, degrees a second) and where it looks by `world.aim_of(u)`; a model shows it with a bone named `turret` that carries all that turns with the weapon, `tip` and `tip2` too, and turns about the upright axis. The hull looks where it drives. The Howitzer and the Rover have that bone, the Guard Tower one named `head`. **Still wanted on: Thunderer (all above the hips), Buggy, Ironbark (the trunk with its arms), Sun Reed (the head), Auto-gun.** Until then these turn whole to their target while they stand, and a turret that turns on the move is not seen. (`_steer` in `view/units3d.gd`, which finds the bone by its name.)
 - A landed form may have a death of its own: `s_death`.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
 
@@ -235,7 +235,7 @@ Loops start at a place of their own by the unit's number (`view/units3d.gd`), so
 
 # Simple models
 
-`python3.13 tools/models/build.py [name ...]` writes `art3d/units/<art>.glb` and its lines in `index.json`, a second a model; never edit those. It finds models by itself: any function in a file of `tools/models/` that bears the name of a picture in `art/kinds/`. Only kinds without a baked body are left. `tests/models_check.gd` holds them to the contract.
+`python3.13 tools/models/build.py [name ...]` writes `art3d/units/<art>.glb` and its lines in `index.json`, a second a model; never edit those. It finds models by itself: any function in a file of `tools/models/` that bears the name of a kind (its `art`) in `data/units.json`. Only kinds without a baked body are left. `tests/models_check.gd` holds them to the contract.
 
 ## The kit (`tools/models/kit.py`)
 
