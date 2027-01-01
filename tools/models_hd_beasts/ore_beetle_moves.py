@@ -94,6 +94,39 @@ def clips(m):
                 p.turn(f"hip{i}.{s}", x=d * (46 * j + 7 * tw) * k)
                 p.turn(f"knee{i}.{s}", x=-d * (74 * j - 12 * tw) * k)
 
+    def born(p, t):
+        """Falls out of the egg on his back's edge, rights himself, lifts both cases and airs what lies under them."""
+        s = t * 1.5
+        over = ease(s, (0, 1), (0.34, -0.10, "in"), (0.50, 0))
+        air = ease(s, (0.50, 0), (0.68, 1, "out"), (1.05, 0.85), (1.25, 0))
+        buzz = ease(s, (0.66, 0), (0.72, 1), (1.02, 1), (1.10, 0)) * math.sin(s * 120)
+        p.turn("body", x=-64 * over, y=-5 * air)
+        p.move("body", 0, 0, 0.07 * over - 0.02 * air)
+        p.turn("head", y=-14 * air, x=18 * over, z=10 * over)
+        nip(p, 22 * over + 14 * air)
+        cases(p, 30 * air + 2.5 * buzz, 22 * air + 2 * buzz)
+        feet(p, {f"{i}.L": (0, 0.03 * over, 0.10 * max(0, over) * (1 + 0.5 * math.sin(s * 30 + i * 2))) for i in range(3)})
+
+    def death3(p, t):
+        """Burnt: he runs on the spot, the ore in him catches, his cases spring open and he sinks between his legs."""
+        s = t * 1.7
+        mad = ease(s, (0, 0), (0.06, 1), (0.70, 1), (0.95, 0))
+        pop = ease(s, (0.62, 0), (0.74, 1, "out"), (1.7, 0.75))
+        sink = ease(s, (0.80, 0), (1.25, 1, "in"))
+        thud = settle(s, 1.25, 1, 6, 7)
+        sw = math.sin(s * 17)
+        p.turn("root", z=70 * ease(s, (0, 0), (0.8, 1, "line")))
+        p.move("root", 0, 0, 0.02 * abs(math.sin(s * 30)) * mad - 0.125 * sink + 0.006 * thud)
+        p.turn("body", x=9 * sw * mad + 5 * sink, y=5 * math.sin(s * 23) * mad)
+        p.turn("head", y=-16 * mad * abs(sw) + 15 * sink, z=18 * math.sin(s * 13) * mad)
+        nip(p, 24 * mad * abs(math.sin(s * 20)) + 12 * sink)
+        cases(p, 6 * mad * abs(sw) + 44 * pop + 3 * thud, 34 * pop)
+        for i in range(3):
+            for q, d in (("L", 1), ("R", -1)):
+                u = math.sin(s * 34 + i * 2.1 + (d > 0) * 3.1) * mad * (1 - sink)
+                p.turn(f"hip{i}.{q}", x=d * (10 * u + 24 * sink), z=12 * u)
+                p.turn(f"knee{i}.{q}", x=d * (26 * sink + 8 * u))
+
     def death(p, t):
         """Flips over on its back and draws its legs in."""
         s = t * 1.2
@@ -132,5 +165,8 @@ def clips(m):
     m.clip("walk", 0.4, walk, True, trail(True))
     m.clip("attack", 0.6, attack, False, trail(False), hit=0.2)
     m.clip("work", 0.8, work, True, trail(True), hit=0.36)
+    m.clip("born", 1.5, born, False, trail(False))
+    m.clip("death3", 1.7, death3, False, trail(False))
+    m.info["look"] = {"head": 0.5}
     m.clip("death", 1.2, death, False, trail(False))
     m.clip("death2", 1.0, death2, False, trail(False))
