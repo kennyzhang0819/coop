@@ -63,7 +63,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- The owner's colour covers about a quarter of a unit as the game's camera sees it, in few large pieces.
+- **A unit has colours of its own, and wears its owner's only as a badge** (the owner of the game, 1 January 2027: "the whole units design is just a color that can change ... units should still have identity"). 8 to 12 percent of what the camera sees, 15 at most, in ONE place that is a thing somebody would dye: a scarf, a sail, a plume, a stripe of war paint. Never the mane, the wings, the whole cloak or the body. What is left gets the unit's own colour, so that one could name it from a patch of it. Test: in blue and in red it is plainly the same creature. Measure: `tools/team_share.gd`. The foe is always the Blight, known by its violet and its dead, so sides are told apart without more.
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -135,7 +135,7 @@ Written by the maker of the first five and of the two Beasts.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
-**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a quarter of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
+**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a tenth of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
 
 **Commonest mistakes.** Judged near by: what looks rich there is mush at the game's distance, and in grey it shows at once. Made by adding: folds, marks and extra plates look stuck on; take away first, then make what is left bigger. Pale warm places turn golden, as saturation is raised twice: keep bone and pale hide nearly grey in the skin (`bony` in `brute.py`). Also: a longer weapon reaches under the ground (make it broader); a bigger head hides in what hangs before it; a part made bigger alone leaves its neighbour.
 
@@ -194,3 +194,27 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
 - New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
 - See it cast in the game: `tools/act_shot.gd`.
+
+## The Blight: who they were, and what they wear
+
+The badge is small, 5 to 10 percent: they are the foe wherever one meets them, known by violet light and their dead. All else is what they were buried in. [Ghoul and Blight Den before and after](images/units/badge_trial.jpg). Done: Ghoul (5), Blight Den (6 from the gate's side, 3 from all sides); the others follow when the two are approved.
+
+| | In life | Colour of their own | The badge |
+| --- | --- | --- | --- |
+| Shambler, hair and shawl | a widow | black wool gone rusty, ash grey hair | the ribbon round her hips |
+| Shambler, sack | hanged for a thief | undyed hemp and a pale sack | a rag tied round the arm |
+| Shambler, split skull | a drowned fisherman | sea green oilcloth, salt at the edges | the neckerchief |
+| Brute | a smith | scorched leather apron, soot | the belt sash |
+| Dread Hulk | a giant who carries the churchyard | slate skin, turf, pale stones | a strip of altar cloth at the loins |
+| Runner | a hunting hound | rust brown hide, ribs showing | the collar |
+| Ghoul | somebody who was never given a coffin | winding sheet: yellowed linen, brown at the hem, mould | the rag at the hip |
+| Bloater | an innkeeper | wine red gone brown, oak and hoop iron | the towel over the shoulder |
+| Slinger | an old soldier | buff coat, tin hat | the band round the hat and one cuff |
+| Hex Warlord | a bishop | moth-eaten ivory and tarnished brass on iron | the lining of the cape's collar and the tabard |
+| Night Freight | a giant's skull on an engine | rust, soot, chapel roof of wet slate | the cloth on the boiler |
+| Freight Car | those nobody fetched | tar black tarpaulin, pale coffins | one pennant on the tail board |
+| Wound | the churchyard itself | turf, torn earth, grave cloths in old linen | two of the cloths |
+| Blight Den | a giant who was mourned | charcoal shroud, candle wax, moss | the tongue and two pennants |
+| Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
+| Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
+| Grub Hole | a well | wet stone and pale grub | the rag on the well rope |

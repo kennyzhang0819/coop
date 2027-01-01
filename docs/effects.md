@@ -43,6 +43,7 @@ What an ability or a power shows beside the body of who casts is painted, and so
 - **One silhouette each**, that one could draw from memory: a cloud, a tear, a dial, ice, roots, an eye, the sun's face. Petals only for Plants' healing and growing. The wave that runs out has a form by its paint: torn arcs of bone and earth, blades of grass, splinters of the Blight, a lip of bile, a struck double line of the Humans, a stroke of fire.
 - **On the ground** the strength is at the rim, the middle lets the land through.
 - **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
+- **In a crowd**: when more than twenty fight, `fx_hd.plain` falls from 1 to a half at forty: ordinary hits, trails, beams, cuts and shells get smaller, shorter and fewer (`few`), what a spell draws does not. So the spells stand out.
 - **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
 - **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
 - **The clip** of who casts, and what comes off his body, is the unit artist's (`cast_<ability>` in `view/fx_<faction>.gd`); both are drawn.
@@ -68,7 +69,7 @@ The board sets the first two from Alt and the selection, `marks3d.gd` sets `fiel
 - Caps: 2560 small things and 512 held, 512 streaks and 512 held, 320 marks and 256 held, 512 lumps, 256 skins, 64 areas, 768 bars, 8 lights without shadow. Above ten shots in a tick each effect gets thinner (`rich`).
 - Who has a state or a bar to show is sorted out once a tick, not once a frame.
 
-Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 129,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
+Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 125,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
 
 The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d.gd` are how much of each and how many lights (0, 6, 8). `some` thins what comes after the 260th small thing of a frame.
 

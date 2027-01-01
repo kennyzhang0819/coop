@@ -113,7 +113,7 @@ const CASTS := {
 const STATES := {
 	"stun": {"over": [STAR, "gold"]},
 	"lift": {"skin": [2, "night"], "off": [SPARK, "night", 6.0]},
-	"stasis": {"skin": [4, "cyan"]},
+	"stasis": {}, # the ice: state_stasis
 	"jam": {"over": [SHACKLE, "cyan"], "off": [SPARK, "cyan", 7.0]},
 	"fungus_hold": {"feet": [ROOTS, "bile"], "off": [DROP, "bile", 3.0]},
 	"slow": {"feet": [ROOTS, "blue"]},

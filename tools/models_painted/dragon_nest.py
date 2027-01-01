@@ -1,5 +1,5 @@
 """The Blight Den: a giant who went down on his knees here, died, and was never told. His ribs are the hall, his mouth is the gate, a
-light beats where the heart was; the owner's cloth is thrown over his back for a roof. He too has a lamp before his eyes: now and
+light beats where the heart was; somebody threw a shroud over his back, which is the roof. He too has a lamp before his eyes: now and
 then he tries to get up after it. He looks at the camera (-y)."""
 from blight_brush import *
 from blight_rails import cane
@@ -82,7 +82,7 @@ def back():
 
 
 def roof():
-    """The owner's cloth over four of the ribs, torn at the edge."""
+    """A shroud as large as a sail, long grey from the weather: moss where the rain stands, wax where they lit candles for him."""
     ys = np.array([b[0] for b in RIBS])[::-1]
     ws = np.array([b[1] for b in RIBS])[::-1]
     hs = np.array([spine_at(y)[2] for y in ys])
@@ -103,7 +103,7 @@ def roof():
         return np.stack([np.sign(s) * k * w * (1 - 0.3 * sag), y - 0.14 * a, h * z - sag + torn], -1)
 
     def sign(c, d):                                                                          # his own ribs, and the light in them
-        y, z = c.P[:, 1] - 0.48, c.P[:, 2] - 2.26
+        y, z = c.P[:, 1] - 0.42, c.P[:, 2] - 2.26
         e = np.hypot(y, z) - 0.10
         for q in (-1, 0, 1):
             bow = np.abs(np.hypot(y, (z - 0.17 * q) * 0.8 + 0.20) - 0.34)
@@ -112,8 +112,39 @@ def roof():
         d["col"] = mix(d["col"], tile(c, "#cfc3a4"), k)
         d["team"] = d["team"] * (1 - k)
         return d
-    hem = lambda c: np.maximum(step(1.44, 1.38, c.P[:, 2] + 0.05 * np.sin(c.P[:, 1] * 13)) * (np.abs(c.P[:, 0]) > 1.2), 0)
-    return [sheet(fn, (11, 23), (120, 190), 0.07, dyed(hem, sign), bump=lambda u, v: 0.010 * np.sin(u * 30)).on(roof_bones).set(name="roof", dens=1.0)]
+
+    def shroud(c):
+        n, x, y, z = c.noise(0.42, 2, 11), np.abs(c.P[:, 0]), c.P[:, 1], c.P[:, 2]
+        fold = np.abs(np.sin(y * 9.5 + 1.6 * n + 0.5 * x)) ** 4
+        a = mix(tile(c, "#33353e"), tile(c, "#4b4e58"), step(0.30, 0.70, n + 0.20 * (z - 2.3))) * (1 - 0.26 * fold)[:, None]
+        a = moss_(c, a, step(1.98, 1.86, z + 0.34 * (c.noise(0.34, 2, 27) - 0.5)) * (x > 1.0))        # moss climbs up from the edge
+        run = 0.34 + 0.46 * np.abs(np.sin(y * 7.3 + 0.8)) * np.abs(np.sin(y * 17.1))                  # wax that ran from his spine down both sides
+        k = step(0.03, -0.01, x - run * np.abs(np.sin(y * 11.0)) ** 0.5) * step(1.34, 1.30, y)
+        a = mix(a, tile(c, "#c9bfa2"), k)
+        d = plain(c, a, 0.95, edge="#8f929c", edgy=0.55)
+        d["h"] += 0.03 * k
+        d["team"] = np.zeros(c.n, np.float32)
+        return sign(c, d)
+    out = [sheet(fn, (11, 23), (120, 190), 0.07, shroud, bump=lambda u, v: 0.010 * np.sin(u * 30)).on(roof_bones).set(name="roof", dens=1.0)]
+    wax = lambda c: plain(c, mix(tile(c, "#a99e82"), tile(c, "#d8cfb4"), step(0.0, 0.16, c.P[:, 2] - c.P[:, 2].min())), 0.7, edge="#f4edd8", edgy=0.7)
+    fire = ember("#fff6ff", "#a24cff", 1.0, by=lambda c: step(0.12, 0.02, c.P[:, 2] - c.P[:, 2].min()))
+    for x, y, h, r in ((0.20, -0.30, 0.30, 0.075), (-0.22, -0.20, 0.22, 0.070), (0.26, 0.10, 0.20, 0.065), (-0.24, 0.34, 0.34, 0.075), (0.22, 0.62, 0.26, 0.070), (-0.20, 0.86, 0.20, 0.065), (-0.40, 0.06, 0.16, 0.060), (0.42, 0.40, 0.18, 0.060)):
+        z = spine_at(y)[2] + 0.27 - 0.10 * abs(x)
+        out.append(lathe([(0, 0.0), (0, r * 1.5), (0.05, r * 1.05), (h, r), (h + 0.01, r * 0.5), (h - 0.01, 0.0)], 7, 20, wax, 0.01, "z").move(x, y, z).on(roof_bones).set(name="candle", dens=0.7))
+        out.append(spur([(x, y, z + h - 0.02), (x + 0.012, y - 0.012, z + h + 0.07), (x + 0.03, y + 0.01, z + h + 0.17)], [0.022, 0.034, 0.004], fire, (5, 3), (10, 14)).on(roof_bones).set(name="flame", dens=0.6, ghost=True))
+    for q, s in ((1, "L"), (-1, "R")):                                                                # his owner's: two pennants by the gate
+        def flag(u, v, q=q):
+            w = (u - 0.5) * 0.66 * (1 - 0.12 * v)
+            cut = 1 - 0.30 * (1 - np.abs(u - 0.5) * 2)
+            return np.stack([q * 1.52 + w, -0.84 - 0.05 * np.sin(v * 5), 2.52 - 1.30 * v * cut], -1)
+        out.append(sheet(flag, (5, 6), (40, 70), 0.035, dyed(), bump=lambda u, v: 0.008 * np.sin(v * 15)).on(f"roof.{s}").set(name="pennant", dens=1.0))
+        out.append(box(0.80, 0.07, 0.07, 0.012, fang("#a49d90", "#6f6862")).move(q * 1.50, -0.78, 2.52).on(f"roof.{s}").set(name="bar", dens=0.5))
+    return out
+
+
+def moss_(c, a, k):
+    n = c.noise(0.24, 2, 31)
+    return mix(a, mix(tile(c, "#3c4034"), tile(c, "#565a42"), step(0.42, 0.62, n)), k)
 
 
 def roof_bones(P):
@@ -172,7 +203,7 @@ def skull():
     def tongue(u, v):
         s = (u - 0.5) * 2
         f = 0.30 + 0.92 * v * (1 - 0.09 * np.abs(((u * 3) % 1) * 2 - 1))
-        x, y = -s * (0.30 + 0.05 * v), O[1] - f
+        x, y = -s * (0.38 + 0.08 * v), O[1] - f
         z = np.interp(v, [0, 0.30, 0.50, 0.72, 0.91, 1.0], [0.44, 0.51, 0.54, 0.54, 0.44, 0.22]) + 0.02 * np.cos(s * 6)
         return np.stack([x, y * np.ones_like(x), z], -1)
     out.append(sheet(tongue, (7, 13), (60, 120), 0.07, dyed()).on("jaw").set(name="tongue", dens=1.0))
