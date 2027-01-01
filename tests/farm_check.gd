@@ -36,7 +36,7 @@ func play(me: String, map := "moor", go := true) -> World:
 func _init() -> void:
 	await process_frame
 	Defs.load_all()
-	for q: Array in [["marshal", "moor"], ["shepherd", "moor"], ["gardener", "moor"], ["marshal", "mesa"], ["gardener", "mesa"]]:
+	for q: Array in [["marshal", "moor"], ["shepherd", "moor"], ["gardener", "moor"], ["marshal", "mesa"], ["gardener", "mesa"], ["marshal", "foundry"], ["shepherd", "foundry"], ["gardener", "foundry"]]:
 		var me: String = q[0]
 		var w := play(me, q[1])
 		var twin := play(me, q[1])
@@ -65,6 +65,8 @@ func _init() -> void:
 		for c: Dictionary in v.camps:
 			var at: Vector2 = c.at
 			ok(v._of_camp(c).size() == c.d.guards.size() and v._of_camp(c).all(func(u: RefCounted) -> bool: return v.free_at(u.pos) and v.clear_way(at, u.pos)), "%s at %s has room" % [c.d.name, at])
+			ok(v.units.filter(func(u: RefCounted) -> bool: return u.owner < 2 and u.d.get("hall", false)).all(func(h: RefCounted) -> bool: return v.reachable(v.near_free(h.pos + Vector2(0, h.r + 1.0)), at).distance_to(at) < 1.0), "  both players can walk there")
+			ok(range(-5, 6).all(func(y: int) -> bool: return range(-5, 6).all(func(x: int) -> bool: return v.land_at(at + Vector2(x, y)) != v.RAIL)), "  no rails run through it")
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
