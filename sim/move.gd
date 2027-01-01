@@ -112,7 +112,8 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	var full := 1.0
 	var look := dir
 	_want[s] = dir * step
-	_far[s] = 1 if dist > 6.0 else 0
+	# near its goal one of a group goes round those who are there already; who walks alone still has them step aside
+	_far[s] = 1 if dist > 6.0 or (brake == 0.0 and dist > u.r + 1.0 and not u.orders.is_empty() and u.orders[0].t == "move" and u.orders[0].get("room", 0.0) == 0.0) else 0
 	if _wait[s] >= tick - 4:
 		dir += _lean[s] * 0.4
 		full = minf(dir.length(), 1.0)

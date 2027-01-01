@@ -10,38 +10,11 @@ HEAD, JAW = V(0.10, 0, 2.58), V(0.20, 0, 2.60)
 O = V(0.24, 0, 2.78)                                 # the middle of his skull
 WHEEL, RIM = V(0.02, 0, 3.16), 1.06                  # the crown: its middle and how wide
 LONG = 0.42                                          # how deep the lights hang under it
-IRON = "#3c3d49"
 
 
 def at_rim(i):
     a = math.radians(30 + 60 * i)
     return WHEEL + V(math.cos(a), math.sin(a), 0) * RIM
-
-
-def iron(col=IRON, rusty=0.35, team=None):
-    def f(c):
-        n = c.noise(0.34, 2, 9)
-        a = mix(tile(c, col), tile(c, "#6a4536"), step(0.72 - 0.25 * rusty, 0.80 - 0.25 * rusty, n))
-        d = plain(c, a * (0.92 + 0.2 * c.noise(0.5, 1, 3))[:, None], 0.5, 0.2, edge="#a6a8b6", edgy=0.9)
-        if team is not None:
-            k = team(c).astype(np.float32)
-            d["col"] = mix(d["col"], tile(c, "#a29ca0"), k)
-            d["team"] = np.maximum(d["team"], k)
-        return d
-    return f
-
-
-def dyed(hem=None, more=None):
-    def f(c):
-        n = c.noise(0.4, 2, 11)
-        a = tile(c, "#9a9498") * (0.92 + 0.22 * n)[:, None]
-        k = np.zeros(c.n, np.float32) if hem is None else hem(c).astype(np.float32)
-        d = plain(c, mix(a, tile(c, "#4c444c"), k), 0.95, edgy=0.2)
-        d["team"] = 1 - k
-        if more is not None:
-            d = more(c, d) or d
-        return d
-    return f
 
 
 def clay():

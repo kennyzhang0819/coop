@@ -4,13 +4,8 @@
  "wide": 2.99,
  "tris": 9114,
  "parts": 86,
- "bones": 38,
+ "bones": 39,
  "stride": 3.0,
- "look": {
-  "neck1": 0.15,
-  "neck2": 0.25,
-  "flower": 0.35
- },
  "clips": {
   "idle": {
    "seconds": 7.0,

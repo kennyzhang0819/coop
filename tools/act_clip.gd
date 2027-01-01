@@ -4,13 +4,14 @@ extends SceneTree
 ## [apart=7: cells between the sides] [do=<second>:<ability>[:<dx>,<dy>] ...: who casts it, on the first enemy, or dx, dy from himself] [move=<dx>,<dy>]
 ## [born=1: who unfolds as plants do] [kill=<second>:<blast|burn|plain>] [hp=<share of who>] [have=<upgrade>,...] [energy=200] [hold=1: vs does nothing]
 ## [gather=1: who digs at the ore nearest to `at`, and the camera looks there]
+## [fog=1: only what the first player may see] [state=<mirage|stasis>: in which `who` and `vs` are]
 ## `do` may come several times. Frames before `from` are played, not drawn.
 
 const Defs := preload("res://sim/defs.gd")
 
 
 func _init() -> void:
-	var a := {"at": "62,55", "who": "", "vs": "", "frames": "80", "from": "0", "every": "1", "dist": "14", "apart": "7", "move": "", "born": "", "kill": "", "hp": "1", "have": "", "out": "", "energy": "200", "hold": "", "gather": ""}
+	var a := {"at": "62,55", "who": "", "vs": "", "frames": "80", "from": "0", "every": "1", "dist": "14", "apart": "7", "move": "", "born": "", "kill": "", "hp": "1", "have": "", "out": "", "energy": "200", "hold": "", "gather": "", "fog": "", "state": ""}
 	var does: Array[PackedStringArray] = []
 	for s in OS.get_cmdline_user_args():
 		var k := s.get_slice("=", 0)
@@ -23,7 +24,7 @@ func _init() -> void:
 	await process_frame
 	RenderingServer.render_loop_enabled = false
 	board.play.show_all(false)
-	board.reveal = true
+	board.reveal = a.fog == ""
 	board.cam.set_process(false)
 	board.cam.loose = false
 	board.cam.dist = float(a.dist)
@@ -57,6 +58,10 @@ func _init() -> void:
 					u.energy = float(a.energy)
 				if a.born != "":
 					w.add_buff(u, "egg", 3.6)
+			if a.state == "mirage":
+				u.mirage = true
+			elif a.state != "":
+				w.add_buff(u, a.state, 30.0)
 			(mine if side == 0 else foes).append(u)
 	var ids := func(l: Array) -> Array: return l.map(func(u: RefCounted) -> int: return u.id)
 	if a.vs != "" and does.is_empty():
@@ -83,7 +88,7 @@ func _init() -> void:
 				print("do ", d, " ", why)
 		if a.kill != "" and f == int(float(a.kill.get_slice(":", 0)) * 20.0):
 			for u: RefCounted in mine:
-				board.units.how[u.id] = a.kill.get_slice(":", 1)
+				board.fx._note(u, a.kill.get_slice(":", 1), Vector3(1, 0, 0))
 				w.hurt(u, 99999.0, foes[0] if not foes.is_empty() else null)
 		var drawn: bool = f >= int(a.from) and (f - int(a.from)) % int(a.every) == 0
 		RenderingServer.render_loop_enabled = drawn

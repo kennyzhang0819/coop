@@ -24,7 +24,8 @@ Four styles were tried on the same maps and battles (plain, smooth, pixel, HD), 
 - [ ] The 17 kinds that stand in as HD painted, the demo's armies first
 - [x] The rest of the moor
 - [ ] Mesa and foundry
-- [ ] The 93 simple kinds baked and painted; effects, moss, ore, vents and the HUD's portraits to match
+- [x] Effects of every ability and power, shots, hits and deaths ([spells.md](spells.md))
+- [ ] The 93 simple kinds baked and painted; moss, ore, vents and the HUD's portraits to match
 - [ ] trains, nights and bell redone in it, or dropped
 
 ## Stage 1: Playable sandbox

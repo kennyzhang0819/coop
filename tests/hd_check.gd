@@ -84,6 +84,8 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	_want(team > 40, name + ": nothing in the owner's colour")
 	var p: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
 	var clips: Array = ["idle", "death"] if house else ["idle", "walk", "attack", "death"]
+	if not house and not kind.has("w"): # a healer, a carrier
+		clips.erase("attack")
 	clips = clips + FORMS.get(name, []) + (["work"] if kind.get("worker", false) else [])
 	for c: String in clips + facts.clips.keys():
 		_want(p.has_animation(c) and facts.clips.has(c), "%s: no clip %s" % [name, c])

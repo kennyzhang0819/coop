@@ -5,6 +5,7 @@ const Lod := preload("res://view/lod3d.gd")
 const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
 const Packer := preload("res://view/hd/packer.gd")
+const Loading := preload("res://view/loading3d.gd")
 
 static var _sets := {}
 static var _textures := {}
@@ -15,6 +16,8 @@ static var at_once := _measured() # pack before anything shows: for whoever meas
 static var packs := true # for tests
 static var _wholes := {} # folder -> whether all of it is packed, as it was when the map was opened
 static var _names: Array[String] = [] # read ahead
+static var _all: Array = [] # the pictures of the map that is being opened
+static var _unpacked := -1 # how many of them have yet to be packed, or -1 if nobody has looked
 static var _images: Array[Image] = []
 static var _task := -1
 
@@ -70,6 +73,11 @@ static func _kept(name: String) -> String:
 static func _packed(name: String) -> Image:
 	var kept := _kept(name)
 	if not FileAccess.file_exists(kept):
+		if _unpacked < 0:
+			_unpacked = _all.filter(func(n: String) -> bool: return not FileAccess.file_exists(_kept(n))).size()
+		_unpacked = maxi(_unpacked, 1)
+		Loading.whisper("Packing pictures, once after an update: %d left" % _unpacked)
+		_unpacked -= 1
 		var i := Packer.plain(_raw(name))
 		if i.compress(Image.COMPRESS_BPTC) != OK or i.get_format() != Image.FORMAT_BPTC_RGBA:
 			return i
@@ -112,6 +120,8 @@ static func begin(theme: String, text: String) -> void:
 		for name: String in [m.get_string(), m.get_string() + "_n", m.get_string().get_base_dir(), m.get_string().get_base_dir() + "_n"]:
 			if name != "" and name != "_n" and not names.has(name) and FileAccess.file_exists(DIR + name + ".webp"):
 				names[name] = true
+	_all = names.keys()
+	_unpacked = -1
 	_names.assign(names.keys().filter(func(n: String) -> bool: return not _textures.has(n) and not (_can_pack() and (at_once or _whole(n)))))
 	_images.clear()
 	_images.resize(_names.size())
