@@ -3,11 +3,13 @@ extends SceneTree
 ## Pictures as the graphics card reads them (BC7, BC5 for normals, with mipmaps), and two coarser meshes in <name>.lod.
 
 const Hd := preload("res://view/hd.gd")
+const Defs := preload("res://sim/defs.gd")
 const KEEP := [0.45, 0.16] # how many triangles are left in the coarser two
-const FAR := 1500 # triangles of the coarsest: what is over goes by its smallest parts
+const FAR := 1500 # triangles of the coarsest: what is over goes by its smallest parts. Not of houses: they would stand there without roof or head
 const FROM := [0.011, 0.03] # how large a pixel must be, in cells, for each to be shown
 
 func _init() -> void:
+	Defs.load_all()
 	var args := OS.get_cmdline_user_args()
 	Hd.DIR = args[0].trim_suffix("/") + "/"
 	Hd.PAINTED_DIR = Hd.DIR
@@ -40,13 +42,14 @@ func _init() -> void:
 		var full: int = arrays[Mesh.ARRAY_INDEX].size()
 		var out := {"points": arrays[Mesh.ARRAY_VERTEX].size(), "lods": {}}
 		var said: Array[int] = [full / 3]
+		var house := Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and d.has("b"))
 		for k in 2:
 			var best := PackedInt32Array()
 			for l in im.get_surface_lod_count(0):
 				var got := im.get_surface_lod_indices(0, l)
 				if best.is_empty() or absf(got.size() - full * KEEP[k]) < absf(best.size() - full * KEEP[k]):
 					best = got
-			if k == 1 and best.size() > FAR * 3:
+			if k == 1 and best.size() > FAR * 3 and not house:
 				best = _largest(arrays[Mesh.ARRAY_VERTEX], best, FAR)
 			if not best.is_empty() and best.size() < said[-1] * 3:
 				out.lods[FROM[k]] = best
