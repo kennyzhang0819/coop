@@ -20,7 +20,7 @@ def clips(m):
     def after(loop, wind=(0, 0, 0), held=True, floor=None):
         def do(poses, seconds):
             for i in range(4):
-                hang(poses, seconds, [(f"tail{i + 1}", Vector(B.TAIL[i + 1]))], loop, stiff=5, damp=2.6 if held else 6.5, weight=12, wind=wind, limit=60, floor=floor)
+                hang(poses, seconds, [(f"tail{i + 1}", Vector(B.TAIL[i + 1]))], loop, stiff=5, damp=(2.6 if loop else 7.0) if held else 6.5, weight=12, wind=wind, limit=60, floor=floor)
             hang(poses, seconds, [("bud", Vector(B.LAMP))], loop, stiff=16, damp=2.2, weight=13, wind=wind, limit=70, floor=floor)
             if not held:
                 return

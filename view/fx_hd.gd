@@ -262,6 +262,9 @@ func facts_of(u: RefCounted) -> Dictionary:
 
 ## Seconds from the order to fire until the clip lets go.
 func delay(u: RefCounted, most := 0.3) -> float:
+	var begun: float = Units.Ahead.wait(units.by_id.get(u.id, {}), facts_of(u).get("clips", {}))
+	if begun >= 0.0:
+		return minf(begun, most)
 	return minf(float(facts_of(u).get("clips", {}).get(units.attack_clip(u), {}).get("hit", 0.0)), most)
 
 
