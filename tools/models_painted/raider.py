@@ -8,7 +8,7 @@ import raider_moves
 J = joints(hips=0.600, chest=0.675, head=0.985, hip=0.085, knee=0.385, shoulder=(0.0, 0.190, 0.925), wrist_l=(0.285, 0.165, 0.800), wrist_r=(0.285, -0.165, 0.800), arm=0.195)
 J["fore.R"] = J["fore.L"] * (1, -1, 1)
 J["foot.L"] = V(-0.02, 0.120, 0.215)
-COAT, VEST, DARK = "#3b3340", "#6b4a2c", "#2a2730"
+COAT, VEST, DARK = "#46331f", "#7d5a34", "#33261a"            # warm browns: a black coat looks violet in this light, and violet is the Blight's
 
 
 def clothes(body):
@@ -64,7 +64,7 @@ def face():
         beard = (p[:, 2] < z + 0.072) & (np.abs(p[:, 1]) < 0.026 + 0.3 * np.maximum(0, p[:, 2] - z - 0.050)) & (p[:, 0] > 0.06)
         d = lay(d, leather("#3a2015")(c), beard.astype(np.float32))
         band = (p[:, 2] > z + 0.112) & (p[:, 2] < z + 0.185)
-        d = lay(d, ink("#17141d")(c), band.astype(np.float32))
+        d = lay(d, ink("#1c1410")(c), band.astype(np.float32))
         return lay(d, leather("#4a2c1b")(c), ((p[:, 0] < -0.005) & (p[:, 2] > z + 0.03)).astype(np.float32))
     head_ = nose.part(skin, tris=420, cell=0.005).set(name="face", dens=1.3)
     eye = block([(0.126, 0.014, z + 0.132), (0.100, 0.072, z + 0.150), (0.097, 0.070, z + 0.170), (0.124, 0.016, z + 0.154), (0.07, 0.04, z + 0.15)], 0.0, light(*BLUE, by=lambda c: smooth((0.065 - c.q[:, 1]) / 0.03)), cut=0)
@@ -87,10 +87,14 @@ def springs(m):
     bow = limb([(x + 0.13, y, z - 0.072), (x - 0.01, y, z - 0.082), (x - 0.135, y, z - 0.110), (x - 0.120, y, z - 0.172), (x + 0.02, y, 0.017), (x + 0.155, y, 0.012)], flat, (6, 12), (40, 110), raw("#b9bdc6", wear=0), up=(0, 0, 1), power=3.4)
     bow.warp(lambda v: np.column_stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], 0.0)]))
     t = np.linspace(0, 1, 40)
-    coil = limb(np.column_stack([x + 0.045 + 0.040 * np.cos(t * TAU * 3), y + 0.040 * np.sin(t * TAU * 3), 0.030 + t * 0.105]), [0.011] * 40, (4, 26), (10, 260), steel("#8a8f99"))
+    coil = limb(np.column_stack([x + 0.045 + 0.040 * np.cos(t * TAU * 3), y + 0.040 * np.sin(t * TAU * 3), 0.030 + t * 0.105]), [0.011] * 40, (4, 26), (10, 260), gold())
+    wide = lambda v: np.column_stack([x + (v[:, 0] - x) * 1.36 - 0.01, y + (v[:, 1] - y) * 1.42, v[:, 2]])          # what he is proud of has to be seen from above
+    coil.warp(lambda v: np.column_stack([x + 0.045 + (v[:, 0] - x - 0.045) * 1.5, y + (v[:, 1] - y) * 1.5, v[:, 2]]))
+    bow.warp(wide)
+    plate_.warp(lambda v: np.column_stack([x + (v[:, 0] - x) * 1.15, y + (v[:, 1] - y) * 1.25, v[:, 2]]))
     for p, n, b in ((shaft, "shaft", "shin.L"), (cuff, "cuff", "shin.L"), (shoe, "shoe", "foot.L"), (plate_, "sole", "foot.L"), (bow, "spring", "foot.L"), (coil, "coil", "foot.L")):
         out.append(p.on(b).set(name=n))
-    mend = lathe([(-0.030, 0.0), (-0.030, 0.030), (0.030, 0.030), (0.030, 0.0)], 8, 32, steel(BRASS), 0.005).scale(1, 2.0, 0.9).move(x - 0.05, -y, 0.030).on("foot.R").set(name="mend")
+    mend = lathe([(-0.030, 0.0), (-0.030, 0.030), (0.030, 0.030), (0.030, 0.0)], 8, 32, steel(BRASS), 0.005).scale(1.2, 2.8, 0.9).move(x - 0.05, -y, 0.030).on("foot.R").set(name="mend")
     return both(*out) + [mend]
 
 
@@ -144,9 +148,9 @@ def raider(textures=True):
     m.bone("tip2", V(*m.bones["gun.L"][0]) + (0.38, 0, 0.052), "gun.L")
 
     def wing(c):
-        d = lay(cloth(team=1.0)(c), cloth("#4a2f3a")(c), (c.q[:, 2] < -0.5).astype(np.float32))
+        d = lay(cloth(team=1.0)(c), cloth("#4a3022")(c), (c.q[:, 2] < -0.5).astype(np.float32))
         out = c.q[:, 2] > -0.5
-        d = lay(d, cloth("#2e2834")(c), ((c.q[:, 1] > 0.285) & out).astype(np.float32))
+        d = lay(d, cloth("#33241a")(c), ((c.q[:, 1] > 0.285) & out).astype(np.float32))
         return lay(d, gold()(c), ((np.abs(c.q[:, 1] - 0.285) < 0.011) & out).astype(np.float32))
     cloak, trail = cape(m, J, 0.40, 1.25, 0.17, wing, lo=(13, 6), n=2)
 
