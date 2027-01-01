@@ -60,7 +60,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
 		"enemy": o["u"] = t.id
-		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a == "load" else u.id
+		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a in ["load", "transfuse"] else u.id
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
@@ -75,6 +75,10 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
+		elif a == "tumor": # only where moss grows
+			w.spawn("tumor", 0, MID + Vector2(-2, 2))
+			for i in 200:
+				w.step()
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})

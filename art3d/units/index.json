@@ -447,45 +447,6 @@
    }
   }
  },
- "croc": {
-  "faction": "beasts",
-  "height": 1.28,
-  "wide": 2.55,
-  "tris": 4562,
-  "stride": 1.4,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.28
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   },
-   "set": {
-    "seconds": 1.2,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.1
-   }
-  }
- },
  "cruiser": {
   "faction": "humans",
   "height": 2.03,
@@ -1041,32 +1002,6 @@
     "seconds": 0.8,
     "loop": false,
     "hit": 0.34
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
- "nurse": {
-  "faction": "beasts",
-  "height": 1.31,
-  "wide": 1.99,
-  "tris": 3790,
-  "stride": 0.7,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.16
    },
    "death": {
     "seconds": 1.0,
