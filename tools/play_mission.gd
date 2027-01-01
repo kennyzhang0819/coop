@@ -4,8 +4,8 @@ extends "res://tools/opening.gd"
 ## brief=1: one line; houses lost are those of the base. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
 ## was first hit, and when it fell.
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
-## guard=0.3: that share of the army stays at home and meets what comes there.
 ## nodes=all or nodes=m_kit,...: with those of the commander. powers=0: he calls nothing down from the top bar.
+## guard=0.3: that share of the army stays at home and meets what comes there.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 var worst := 0.0
@@ -13,7 +13,7 @@ var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3", "nodes": "", "powers": "1"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "nodes": "", "powers": "1", "guard": "0.3"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
@@ -76,6 +76,22 @@ func _mission(me: String) -> void:
 	print("  %.2f ms a tick, worst %.1f, %d units at most, print %d" % [spent / w.tick, worst, most, w.print_of()])
 
 
+## Every power as it is ready: where most foes stand near the army; what helps his own goes to the army when it is hit.
+func _call(us: Array, mid: Vector2) -> void:
+	var p: RefCounted = w.players[0]
+	var foes: Array = w.near(mid, 16.0, 1).filter(func(f: RefCounted) -> bool: return not f.tame and w.can_see(0, f))
+	if foes.size() < 4:
+		return
+	var at := Vector2.ZERO
+	for f: RefCounted in foes:
+		at += f.pos / foes.size()
+	at = foes.reduce(func(a: RefCounted, f: RefCounted) -> RefCounted: return f if f.pos.distance_to(at) < a.pos.distance_to(at) else a).pos
+	var hurt_: bool = us.any(func(u: RefCounted) -> bool: return u.hit_tick > w.tick - 60)
+	for k: String in p.c.powers:
+		if w.power_left(0, k) <= 0.0 and (hurt_ or not k in ["p_dewfall", "p_honey"]):
+			w.command(0, {"c": "power", "k": k, "p": mid if k in ["p_standard", "p_honey", "p_field"] else at})
+
+
 ## A part of the army stays between the bases and goes wherever a house or a worker is hit. How many it is.
 func _keep_home(us: Array) -> int:
 	var all: float = us.reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0)
@@ -100,22 +116,6 @@ func _keep_home(us: Array) -> int:
 	if not who.is_empty():
 		w.command(0, {"c": "order", "units": who.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.reachable(mid, goal)}})
 	return n
-
-
-## Every power as it is ready: where most foes stand near the army; what helps his own goes to the army when it is hit.
-func _call(us: Array, mid: Vector2) -> void:
-	var p: RefCounted = w.players[0]
-	var foes: Array = w.near(mid, 16.0, 1).filter(func(f: RefCounted) -> bool: return not f.tame and w.can_see(0, f))
-	if foes.size() < 4:
-		return
-	var at := Vector2.ZERO
-	for f: RefCounted in foes:
-		at += f.pos / foes.size()
-	at = foes.reduce(func(a: RefCounted, f: RefCounted) -> RefCounted: return f if f.pos.distance_to(at) < a.pos.distance_to(at) else a).pos
-	var hurt_: bool = us.any(func(u: RefCounted) -> bool: return u.hit_tick > w.tick - 60)
-	for k: String in p.c.powers:
-		if w.power_left(0, k) <= 0.0 and (hurt_ or not k in ["p_dewfall", "p_honey"]):
-			w.command(0, {"c": "power", "k": k, "p": mid if k in ["p_standard", "p_honey", "p_field"] else at})
 
 
 ## Where the army goes: to a train that rolls or is announced, home if the base is hit, else to a camp.
