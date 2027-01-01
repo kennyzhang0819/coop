@@ -1,11 +1,11 @@
 extends SceneTree
-## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hd_shot.gd -- <out.png> <unit> <what> ...
+## Pictures of one unit: xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/unit_shot.gd -- <out.png> <art> <what> ...
 ## what: close (four sides, big), turn=<yaw>,<pitch>[,<clip>,<t>[,<zoom>]] one big picture, strip=<clip>[,<from>,<to>[,<count>[,<yaw>[,<cells>]]]],
-## game (real size at the game's camera, old beside new, and three times as big). size=<pixels> of one picture.
-## beside (old, new, each from the front and from above). maps=1 shows the three textures. from=<folder> takes them from elsewhere. Several whats stand below each other.
+## game (real size at the game's camera, and three times as big), maps=1 (the three pictures of a baked one). size=<pixels> of one picture.
+## from=<folder> takes a baked one from elsewhere, paint=1 says that it is painted. Several whats stand below each other.
 
 const Hd := preload("res://view/hd.gd")
-const Old := preload("res://tools/models_shot.gd")
+const Units := preload("res://view/units3d.gd")
 const RED := Color("d8343a")
 const BLUE := Color("2f7ff0")
 var stage: SubViewport
@@ -18,12 +18,9 @@ func _init() -> void:
 	for a in args:
 		if a.begins_with("from="):
 			Hd.DIR = a.substr(5).trim_suffix("/") + "/"
-		if a == "paint=1": # with from=: where the painted ones lie
-			Hd.painted = true
-	if Hd.painted and Hd.DIR != "res://art3d/units_hd/":
-		Hd.PAINTED_DIR = Hd.DIR
-	if not Hd.has(name):
-		printerr("FAIL no unit ", name, " in ", Hd.DIR)
+			Hd.PAINTED_DIR = Hd.DIR if "paint=1" in args else ""
+	if Units.facts_of(name).is_empty():
+		printerr("FAIL no unit ", name)
 		quit(1)
 		return
 	_stage()
@@ -37,7 +34,6 @@ func _init() -> void:
 			"turn": rows.append(await _turn(name, v))
 			"strip": rows.append(await _strip(name, v))
 			"game": rows.append(await _game(name))
-			"beside": rows.append(await _beside(name))
 			"maps": rows.append(_maps(name))
 	var wide := 0
 	var tall := 0
@@ -129,9 +125,16 @@ func _row(pics: Array[Image]) -> Image:
 	return out
 
 func _put(name: String, color := RED) -> Node3D:
-	Hd.has(name)
-	var m := Hd.make(name, color)
+	var m := Hd.make(name, color) if Hd.has(name) else Units.body(name)
 	stage.add_child(m)
+	if not Hd.has(name): # a simple one: its material "team" takes the colour
+		for i: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+			for k in i.mesh.get_surface_count():
+				var mat := i.mesh.surface_get_material(k) as BaseMaterial3D
+				if mat.resource_name.begins_with("team"):
+					mat = mat.duplicate()
+					mat.albedo_color = color
+					i.set_surface_override_material(k, mat)
 	return m
 
 func _drop(m: Node3D) -> void:
@@ -140,7 +143,7 @@ func _drop(m: Node3D) -> void:
 
 func _close(name: String) -> Image:
 	var m := _put(name)
-	var f: Dictionary = Hd.facts[name]
+	var f: Dictionary = Units.facts_of(name)
 	_pose(m, "idle", 0.0)
 	var pics: Array[Image] = []
 	for v: Vector2 in [Vector2(40, 25), Vector2(75, 12), Vector2(-20, 30), Vector2(-120, 30)]:
@@ -149,25 +152,9 @@ func _close(name: String) -> Image:
 	_drop(m)
 	return _row(pics)
 
-func _beside(name: String) -> Image:
-	var pics: Array[Image] = []
-	Hd.has(name)
-	var f: Dictionary = Hd.facts[name]
-	for v: Vector2 in [Vector2(45, 25), Vector2(-20, 56)]:
-		for old in [true, false]:
-			var m := Old.load_model(name) if old else _put(name)
-			if old:
-				stage.add_child(m)
-				Old.paint(m, RED)
-			_pose(m, "idle", 0.0)
-			_look(Vector3(0, f.height * 0.46, 0), v.x, v.y, maxf(f.height, f.wide * 0.85) * 1.2)
-			pics.append(await _picture(Vector2i(S, S)))
-			_drop(m)
-	return _row(pics)
-
 func _turn(name: String, v: PackedStringArray) -> Image:
 	var m := _put(name)
-	var f: Dictionary = Hd.facts[name]
+	var f: Dictionary = Units.facts_of(name)
 	_pose(m, v[2] if v.size() > 2 else "idle", float(v[3]) if v.size() > 3 else 0.0)
 	var up := float(v[5]) if v.size() > 5 else 0.48
 	_look(Vector3(0, f.height * up, 0), float(v[0]), float(v[1]), maxf(f.height, f.wide * 0.85) * 1.18 / (float(v[4]) if v.size() > 4 else 1.0))
@@ -177,7 +164,7 @@ func _turn(name: String, v: PackedStringArray) -> Image:
 
 func _strip(name: String, v: PackedStringArray) -> Image:
 	var m := _put(name)
-	var f: Dictionary = Hd.facts[name]
+	var f: Dictionary = Units.facts_of(name)
 	var a := float(v[1]) if v.size() > 1 else 0.0
 	var b := float(v[2]) if v.size() > 2 else 1.0
 	var n := int(v[3]) if v.size() > 3 else 8
@@ -189,21 +176,17 @@ func _strip(name: String, v: PackedStringArray) -> Image:
 	_drop(m)
 	return _row(pics)
 
-## 1080 lines hold the 34 metres of the game's camera. Old to the left, new to the right, five ways round.
+## 1080 lines hold the 34 metres of the game's camera. Five ways round.
 func _game(name: String) -> Image:
 	var all: Array[Node3D] = []
-	var step: float = Hd.facts[name].wide * 1.05 if Hd.has(name) else 2.0
-	for side in 2:
-		for i in 5:
-			var m := Old.load_model(name) if side == 0 else _put(name, [RED, BLUE][i % 2])
-			if side == 0:
-				stage.add_child(m)
-				Old.paint(m, [RED, BLUE][i % 2])
-			m.position = Vector3((i - 2) * step, 0, (side - 0.5) * step * 1.25)
-			m.rotation.y = deg_to_rad([-70, -35, 0, 40, 150][i])
-			_pose(m, ["idle", "walk", "attack", "walk", "idle"][i], [0.0, 0.1, 0.3, 0.6, 0.5][i])
-			all.append(m)
-	var tall := step * 3.4
+	var step: float = Units.facts_of(name).wide * 1.05
+	for i in 5:
+		var m := _put(name, [RED, BLUE][i % 2])
+		m.position = Vector3((i - 2) * step, 0, 0)
+		m.rotation.y = deg_to_rad([-70, -35, 0, 40, 150][i])
+		_pose(m, ["idle", "walk", "attack", "walk", "idle"][i], [0.0, 0.1, 0.3, 0.6, 0.5][i])
+		all.append(m)
+	var tall := step * 2.0
 	var at := Vector3(0, 0.4, 0)
 	camera.fov = rad_to_deg(2.0 * atan(tall / 2.0 / 34.0))
 	camera.position = at + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * 34.0
@@ -223,7 +206,7 @@ func _maps(name: String) -> Image:
 	var pics: Array[Image] = []
 	for t: String in ["a", "n", "m"]:
 		var i := Image.new()
-		i.load_dds_from_buffer(FileAccess.get_file_as_bytes(Hd.DIR + name + "_" + t + ".dds"))
+		i.load_dds_from_buffer(FileAccess.get_file_as_bytes(Hd._dir(name) + name + "_" + t + ".dds"))
 		i.decompress()
 		i.convert(Image.FORMAT_RGB8)
 		i.resize(S, S, Image.INTERPOLATE_LANCZOS)

@@ -1,6 +1,6 @@
 extends SceneTree
-## godot --path . -s tools/hd_sheet.gd -- <out.png> <set> [piece,piece,...] [turn in degrees] [columns]
-## Shows baked pieces side by side in the light of the art map.
+## godot --path . -s tools/piece_shot.gd -- <out.png> <set> [piece,piece,...] [turn in degrees] [columns]
+## Shows baked pieces side by side as foundry's are drawn.
 
 const Kit := preload("res://view/hd/kit.gd")
 

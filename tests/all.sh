@@ -1,6 +1,6 @@
 #!/bin/sh
 # Every check, four side by side; about two minutes on four cores. sh tests/all.sh [word ...]: only those whose name has one of the words.
-# A script error fails a check, whatever the check itself says. speed_check measures time, so it runs alone at the end.
+# A script error, or a file that cannot be loaded, fails a check, whatever the check itself says. speed_check measures time, so it runs alone at the end.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
 GODOT="${GODOT:-godot}"
@@ -28,11 +28,11 @@ log="$out/$(echo "$n $*" | tr ' /=' '___')"
 t=$(date +%s)
 timeout 100 "$GODOT" --headless --path . -s "tests/${n}_check.gd" -- "$@" > "$log" 2>&1
 code=$?
-if [ $code = 0 ] && ! grep -q 'SCRIPT ERROR\|Parse Error' "$log"; then
+if [ $code = 0 ] && ! grep -q 'SCRIPT ERROR\|Parse Error\|Cannot load' "$log"; then
 	echo "ok    $n $* ($(($(date +%s) - t)) s)"
 else
 	echo "FAIL  $n $* (code $code)"
-	grep '^FAIL\|SCRIPT ERROR\|Parse Error' "$log" | sort | uniq -c | head -12
+	grep '^FAIL\|SCRIPT ERROR\|Parse Error\|Cannot load' "$log" | sort | uniq -c | head -12
 	echo 1 > "$out/bad"
 fi
 ONE

@@ -60,31 +60,7 @@ func _fresh() -> void:
 	w = board.World.new() # the land stays, which saves two seconds a scene
 	w.begin({"mission": board.name_of, "commanders": ["marshal", "gardener"], "seed": 1})
 	board.world = w
-	for id: int in board.units.by_id.keys():
-		board.units._drop(id)
-	for n: Node in board.units.get_children(): # and the fallen of the scene before
-		if not board.pixel and n != board.units._rings:
-			n.queue_free()
-	for m: ShaderMaterial in board.fx.materials:
-		board.fogged.erase(m)
-	board.fx.free()
-	board.fx = board.Fx.new(board.ground, board.units, board.cam)
-	board.land.add_child(board.fx)
-	board.fogged.append_array(board.fx.materials)
-	for m: ShaderMaterial in board.fx.materials:
-		m.set_shader_parameter("land", Vector2(board.ground.size))
-		m.set_shader_parameter("void_col", board.Looks.ALL[board.name_of].void)
-	for u: RefCounted in w.units:
-		if u.owner == 3 or u.structure:
-			continue
-		u.hp = 0.0
-		u.tag = "dead"
-	board.reveal = true
-	w.step()
-	board.look_now()
-	board.look_now()
-	mid = {"bell": Vector2(62, 58), "nights": Vector2(62, 59), "trains": Vector2(66, 57)}[board.name_of]
-	board.cam.target = mid
+	board.people()
 
 
 const FRAMES := 11
@@ -185,6 +161,7 @@ func _take(name: String, dist: float, at: Vector2) -> void:
 	for i in 2:
 		await process_frame
 	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(out)
 	var path := "%s/%s.png" % [out, name]
 	root.get_texture().get_image().save_png(path)
 	var with_it: int = board.draws(root.get_viewport_rid())

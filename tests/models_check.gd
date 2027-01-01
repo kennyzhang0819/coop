@@ -2,7 +2,7 @@ extends SceneTree
 ## godot --headless --path . -s tests/models_check.gd: every art3d/units/*.glb loads from bytes and keeps the contract
 ## of docs/models.md.
 
-const Shot := preload("res://tools/models_shot.gd")
+const Units := preload("res://view/units3d.gd")
 const DIR := "res://art3d/units/"
 const MORE := {"pod": ["open"], "orc_warlord": ["cast"], "last_bell": ["ring"],
 	"hive_egg": ["hatch"]}
@@ -57,7 +57,7 @@ func _clips(units: Dictionary, name: String, kind: Dictionary) -> Array[String]:
 func _one(name: String, units: Dictionary, index: Dictionary) -> void:
 	var kind := _find(units, name)
 	_want(not kind.is_empty(), name + ": no such unit in data/units.json")
-	var model := Shot.load_model(name)
+	var model := Units._model(name)
 	_want(model != null, name + ": does not load")
 	if model == null or kind.is_empty() or not index.has(name):
 		_want(index.has(name), name + ": not in index.json")

@@ -1,7 +1,6 @@
 extends RefCounted
-## Pictures of units, read as bytes from art/ (it has a .gdignore), with the clips named in art/kinds.json.
+## Drawn pictures of units and icons for the HUD, read as bytes from art/ (it has a .gdignore).
 
-static var info := {}
 static var _tex := {}
 
 
