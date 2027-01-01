@@ -5,7 +5,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Keys := preload("res://view/keys.gd")
 const Quality := preload("res://view/quality3d.gd")
-const Start := preload("res://view/hud/start.gd")
+const Start := preload("res://view/hud/prepare.gd")
 const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["colour", "Unit colour"], ["ground", "HUD ground"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
@@ -37,6 +37,7 @@ func lay_out() -> void:
 
 func open(on: bool) -> void:
 	visible = on
+	start.gone()
 	_forget()
 	if greeting and not on:
 		greeting = false
@@ -57,6 +58,7 @@ func back() -> void:
 
 
 func turn(to: String) -> void:
+	start.gone()
 	page = "display" if to == "settings" else to
 	_forget()
 	spots.clear()
@@ -104,12 +106,16 @@ func _wait(id: String) -> void:
 ## The game is over. Who closes the page looks on; it does not come back.
 func end(how: String) -> void:
 	over = how
+	var w: RefCounted = hud.play.world
+	if how == "won" and w.mission != null:
+		Settings.win(w.mission.id, w.difficulty)
 	open(true)
 
 
 func _draw() -> void:
 	spots.clear()
-	draw_rect(Rect2(Vector2.ZERO, hud.view), Color(Brush.INK, 0.5 if not greeting else 0.25))
+	if page != "start":
+		draw_rect(Rect2(Vector2.ZERO, hud.view), Color(Brush.INK, 0.5 if not greeting else 0.25))
 	match page:
 		"display", "controls": _settings()
 		"keys": _keys()

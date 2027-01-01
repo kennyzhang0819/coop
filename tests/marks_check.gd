@@ -41,7 +41,12 @@ func _init() -> void:
 	for i in 3:
 		play._process(0.05)
 		await process_frame
-	ok(play.words._boxes.size() - play.words._taken().size() == 3, "at the edge the three that count: no wave, none that waits or is done")
+	ok(play.words._boxes.size() - play.words._taken().size() == 1, "at the edge only the boss that fights: no wave, no nest, no bell that is well")
+	w.mission.more[0].life -= 0.1
+	for i in 3:
+		play._process(0.05)
+		await process_frame
+	ok(play.words._boxes.size() - play.words._taken().size() == 2, "and the bell once it is struck")
 	for m: Dictionary in w.mission.coming + w.mission.holds + w.mission.more:
 		m.p = Vector2(-5, 9999)
 		if m.has("to"):
