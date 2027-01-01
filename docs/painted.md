@@ -12,7 +12,7 @@ One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper | Mechanic, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | - | Ore Beetle, Dire Wolf, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf | Ore Beetle, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade | Root Mole, Ironbark, Sun Reed, Dew Lens | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
@@ -124,11 +124,15 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 **Fur, manes, quills.** Fur is a smooth body with about a dozen big locks where it would stand off (cheek, chest, elbow, ham, tail); baked clumps look like crumpled paper. Mane, ruff and quills are broad flat blades laid like tiles, `brush.blades(rows, skin, name)`; melted into one shape they look like bubble gum. `brush.hair`: dark root, one clean step, light point. Coats darker and less saturated than in HD, in three clean zones. Pale blades need a dark body under them.
 
+**What the Beasts add** (`tools/models_painted/beasts_brush.py`). `Locks` and `locked` paint a coat of big locks that lie over each other on a smooth body, along the clay's flow, without a triangle; `furrows` draws a dark line where two muscles meet; `flames` are locks that end in points (a mane, a ruff, a brush), coloured by `strands`; `glare` is a slanted eye with black lids. An animal of its own is better than a swollen HD one: the Wolf has his own clay (`form`) on the old bones. Pictures of any unit on the moor, in sun, shade and grey, or in a real fight: `tools/moor_shot.gd`.
+
+![The Dire Wolf](images/units/wolf.jpg)
+
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
 **Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.
 
-**Drafts so far**, not in the game yet: [Dire Wolf](images/painted/wolf-draft.jpg), [Quillback](images/painted/quillback-draft.jpg).
+**Drafts so far**, not in the game yet: [Quillback](images/painted/quillback-draft.jpg).
 
 ## Painting a piece of land
 

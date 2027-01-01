@@ -529,9 +529,9 @@ def egg(r, lo=8, hi=26, skin=None):
     return p
 
 
-def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands=3, seed=0, root=0.6):
+def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands=3, seed=0, root=0.6, taper=1.7):
     """A thick lock of hair: a flat leaf that lies along a path, parted into strands. out: where its flat side looks.
-    q = (a number for this lock, across -1..1, root 0 to tip 1)."""
+    taper: under 1.3 a flame, over it a petal. q = (a number for this lock, across -1..1, root 0 to tip 1)."""
     path = np.asarray(path, float)
     rnd = np.random.default_rng(seed)
     ph = rnd.random(4) * 6.28
@@ -547,7 +547,7 @@ def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands
         V, Q = [], []
         for j in range(nv):
             x = v[j]
-            wd = width * 0.5 * (root + (1 - root) * smooth01(x / 0.3)) * max(1 - max(0, (x - 0.3) / 0.7) ** 1.7, 0.0)
+            wd = width * 0.5 * (root + (1 - root) * smooth01(x / 0.3)) * max(1 - max(0, (x - 0.3) / 0.7) ** taper, 0.0)
             if j == 0:      # closed at the root, or one sees into it
                 wd *= 0.12
             c, q = np.cos(u), np.sin(u)
@@ -580,7 +580,7 @@ def lock(path, width, out, thick=0.4, skin=None, lo=(4, 5), hi=(28, 28), strands
                 for c_ in q0:
                     jj, ii = divmod(c_, nu)
                     an = u[ii] if not (ii == 0 and i == nu - 1) else u[0] + 2 * math.pi
-                    m[c_] = (L[jj], (an - u[0]) / (2 * math.pi) * width * 2.0 * (0.25 + 0.75 * max(1 - max(0, (v[jj] - 0.3) / 0.7) ** 1.7, 0)))
+                    m[c_] = (L[jj], (an - u[0]) / (2 * math.pi) * width * 2.0 * (0.25 + 0.75 * max(1 - max(0, (v[jj] - 0.3) / 0.7) ** taper, 0)))
                 uvs.append([m[c_] for c_ in x])
             g.uv = uvs
         return g
