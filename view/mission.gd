@@ -8,6 +8,8 @@ const Defs := preload("res://sim/defs.gd")
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
 	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
 
+const NEAR := 30.0 # cells from a train to a signal it lights
+
 var play: Node
 
 
@@ -29,18 +31,31 @@ func heard(e: Dictionary) -> void:
 	if e.k in ["escaped", "hall"]:
 		col = Brush.BAD
 	if says[1]: # the first half of the sentence large, the rest under it
-		var cut: int = e.text.length()
+		var text: String = e.text.trim_prefix("Bonus: ")
+		text = text.left(1).to_upper() + text.substr(1)
+		var cut: int = text.length()
 		for mark: String in [". ", ", ", ": "]:
-			var i: int = e.text.find(mark)
+			var i: int = text.find(mark)
 			if i > 0:
 				cut = mini(cut, i)
-		var more: String = e.text.substr(cut).lstrip(".,: ")
-		play.hud.over.announce(e.text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col)
+		var more: String = text.substr(cut).lstrip(".,: ")
+		play.hud.over.announce(text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col)
 	else:
 		play.hud.tell(e.text, Brush.icon(says[0]), col, e.pos)
 	if e.pos != Vector2.ZERO:
-		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, says[0] if says[0] in ["train", "copper"] else "", 10.0 if e.k == "train" else 5.0)
+		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
+
+
+## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.
+func signals() -> void:
+	var land: Object = play.board.dresser
+	if land == null or play.world.mission == null or not "signals" in land:
+		return
+	var due: Array = play.world.mission.marks(play.world)
+	for name: String in land.signals:
+		var at: Vector2 = land.signals[name].at
+		land.signal_on(name, due.any(func(q: Dictionary) -> bool: return absf(q.p.y - at.y) < 8.0 and absf(q.p.x - at.x) < NEAR))
 
 
 ## The lines of the last page: [[words, number]], [] in the sandbox.

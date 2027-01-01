@@ -36,7 +36,22 @@ func _init() -> void:
 	var warned: float = w.mission.d.trains[0].at - w.mission.d.warn
 	_run(warned - w.tick * w.DT + 1.1)
 	ok(hud.over.loud.get("s", "").begins_with("A train in") and hud.over.loud.more.begins_with("On the"), "the train is announced: %s / %s" % [hud.over.loud.get("s", ""), hud.over.loud.get("more", "")])
-	ok(play.pings.any(func(p: Dictionary) -> bool: return p.k == "train") and w.mission.marks(w).any(func(m: Dictionary) -> bool: return m.what == "gate"), "with a mark where it comes in")
+	ok(w.mission.marks(w).any(func(m: Dictionary) -> bool: return m.what == "gate"), "with a mark where it comes in")
+	# the marks at the edge keep clear of whatever is there
+	await _frames()
+	play.words._boxes = play.words._taken()
+	var hit := 0
+	var b: float = hud.px(30)
+	for i in 72:
+		var e: Vector2 = play.words.edge(Vector2.from_angle(TAU * i / 72), b)
+		if play.words._boxes.any(func(r: Rect2) -> bool: return r.intersects(Rect2(e - Vector2(b, b) / 2, Vector2(b, b)))) or not Rect2(Vector2.ZERO, hud.view).has_point(e):
+			hit += 1
+	ok(hit == 0 and hud.goals.box.has_area(), "no mark at the edge lies on the goals, the stock, the map or the grid, whatever the way")
+	var ways: Array = [Vector2(40, 0), Vector2(0, 60), Vector2(-40, 0), Vector2(0, -60), Vector2(120, 50)].map(func(d: Vector2) -> bool:
+		var e: Vector2 = play.words.edge(play.words.toward(board.cam.target + d), b) - hud.view / 2
+		return e.dot(d) > 0.0)
+	ok(not false in ways, "and each points to where the place is, also behind the camera")
+	ok(play.words.on_screen(board.cam.target) != Vector2.INF and play.words.on_screen(w.mission.marks(w)[0].p) == Vector2.INF, "what one sees needs none")
 	hud.over.news.clear()
 	play.mission.heard({"e": "say", "k": "wave", "bad": true, "pos": Vector2(40, 40), "text": "An attack is on its way"})
 	ok(hud.over.loud.s.begins_with("A train in") and hud.over.news.size() == 1, "a wave is small news")

@@ -110,8 +110,36 @@ for n, (kind, x, y) in enumerate(camps):
         k = p.split("/")[-1]
         if C[int(b)][int(a)] in (1, 2) and not (kind == "brothers" and math.hypot(a - x, b - y + 4.5) < 2.6):  # their vent
             listed.append({"piece": p, "at": [a, b, round(up - (0.14 if k in ("ribs", "skull") else 0.03), 2)], "size": size.get(k, 1.0), "turn": w.randrange(360), "tip": 0})
+# the tracks: real rails, a tunnel at each end, and a signal before it that the view can light (painted.gd, signal_on)
+TRACKS = {"north": 78.5, "south": 127.5}
+signals = []
+for name, y in TRACKS.items():
+    for i in range(46):
+        listed.append({"piece": "painted_foundry/brick/rails", "at": [-2.0 + 4.0 * i, y, 0.0], "size": 1.0, "turn": 180 * (i % 2), "tip": 0})
+    for end, x, turn in (("in", 176.6, 270), ("out", -0.6, 90)):  # trains come from the east
+        listed.append({"piece": "painted_foundry/brick/portal", "at": [x, y, 0.0], "size": 1.0, "turn": turn, "tip": 0})
+    for end, x in (("in", 172.5), ("out", 3.2)):
+        at = [x, y - (3.1 if name == "north" else 3.2 if end == "in" else 4.2)]
+        if C[int(at[1])][int(at[0])]:
+            raise SystemExit("a signal where one walks: %s %s" % (name, at))
+        listed.append({"piece": "painted_foundry/brick/signal", "at": at + [0.0], "size": 1.0, "turn": 0, "tip": 0})
+        signals.append([name + "_" + end, at[0], at[1]])
+for x, y in ((34.0, 78.5), (91.0, 78.5), (144.0, 78.5), (153.0, 78.5), (35.0, 127.5), (92.0, 127.5), (146.0, 127.5)):
+    for d in (-2, 2):
+        listed.append({"piece": "painted_foundry/brick/crossing", "at": [x + d, y, 0.0], "size": 1.0, "turn": 0, "tip": 0})
+# the Blight's bases
+BLIGHT = [[x, y, 11.5] for x, y in MAP["enemy"]["halls"]]
+for n, (x, y, q0) in enumerate(BLIGHT):
+    w = random.Random(n + 50)
+    for i in range(8):  # roots from the hall, closer on one side than on the other
+        a = n * 2.0 + i * 0.785 + w.uniform(-0.30, 0.30)
+        q, big = w.uniform(2.5, 3.1), round(w.uniform(0.85, 1.1), 2)
+        on = [(x + math.cos(a) * (q + k), y + math.sin(a) * (q + k)) for k in (0.0, 2.0, 4.0, 5.5)]
+        k = {C[int(v)][int(u)] for u, v in on}
+        if k in ({1}, {2}):
+            listed.append({"piece": "painted_foundry/growth/creep_" + "abc"[i % 3], "at": [round(on[0][0], 2), round(on[0][1], 2), 2.0 if k == {2} else 0.0], "size": big, "turn": round(-math.degrees(a)) % 360, "tip": 0})
 DECKS = [[26, 87, 40, 111], [84, 87, 99, 111], [150, 87, 156, 111]]
-busy = strew.busy(MAP, camps) + [(q["foot"][0], q["foot"][1], 6.0) for q in ramps] + [(144, 45, 9.0), (61.5, 113, 6.5)] + [(x, y, 9.0) for a, b, c, d in DECKS for x in (a + 3, c - 3) for y in range(b, d + 1, 6)]
+busy = strew.busy(MAP, camps) + [(x, y, q + 1) for x, y, q in BLIGHT] + [(q["foot"][0], q["foot"][1], 6.0) for q in ramps] + [(144, 45, 9.0), (61.5, 113, 6.5)] + [(x, y, 9.0) for a, b, c, d in DECKS for x in (a + 3, c - 3) for y in range(b, d + 1, 6)]
 GROUPS = (("mould", "mould", "bars"), ("coil", "coil", "chain"), ("hook", "chain"), ("gear", "gear", "bars"), ("cart", "chain"), ("mould", "hook"), ("cart", "bars", "gear"), ("coil", "bars"))
 # slag is tipped near the works: three heaps, and nowhere else
 for x, y in ((90.5, 140.5), (52.0, 146.0), (144.0, 23.5)):
@@ -139,10 +167,10 @@ for q in listed:
 sparks = [[x, y, 2.1, 5, 2.6 + i * 0.13, 0.8, 0.9] for i, (x, y) in enumerate([(133, 36), (133, 44), (133, 52), (155, 40), (155, 48), (155, 56)])]
 sparks += [[x, y + 2.0, -3.4, 12, 1.5, 1.3, 1.6] for x, y in MOUTHS]
 sparks += [[q["at"][0], q["at"][1] + 2.6, q["at"][2] + 0.7, 9, 1.7, 1.0, 1.1] for q in listed if q["piece"].endswith("/furnace")]
-plan = {"theme": "painted_foundry", "seed": 13, "shade": [0.80, -0.42], "roads": roads, "ramps": ramps, "decks": DECKS, "camps": camps, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": rails, "sunk": [[-20, 86, 196, 110], [84, 146, 196, 180]], "abyss": [-20, 84, 196, 180],
+plan = {"theme": "painted_foundry", "seed": 13, "shade": [0.80, -0.42], "roads": roads, "ramps": ramps, "decks": DECKS, "camps": camps, "blight": BLIGHT, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": rails, "sunk": [[-20, 86, 196, 110], [84, 146, 196, 180]], "abyss": [-20, 84, 196, 180],
     "built_on": [q["box"] for q in MAP["scenery"] if q["kind"] == "ruin" and q["box"][1] > 5],
     "rings": [[144, 45, 7.4, 0.30], [144, 45, 6.7, 0.12], [61.5, 113, 4.6, 0.26]], "drags": [{"wide": 0.9, "line": [[133, 59], [136, 60.5], [141, 62], [142, 74]]}, {"wide": 0.8, "line": [[155, 59], [151, 61], [147, 62], [146.5, 75]]}, {"wide": 0.8, "line": [[133, 44], [122, 40], [108, 40]]}],
-    "flats": [[9, 0, 76, 6, 2], [85, 0, 113, 8, 0], [127, 12, 139, 20, 0], [149, 12, 161, 20, 0]], "gates": [[x, 3, 6.5] for x in (16, 29, 56, 69, 92, 106)] + [[133, 18, 4.6], [155, 18, 4.6]], "molten": [*[{"wide": 0.42, "every": 90.0, "plate": 0.1, "line": [[x, 149.4], [x, 152.0], [x + d, 156], [x + d, 162]]} for x, d in ((62.6, 1.2), (70.0, 0.0), (77.4, -1.2))],
+    "flats": [[x0, y - 2.6, x1, y + 2.6, 0] for y in TRACKS.values() for x0, x1 in ((-16, 1), (175, 192))] + [[9, 0, 76, 6, 2], [85, 0, 113, 8, 0], [127, 12, 139, 20, 0], [149, 12, 161, 20, 0]], "gates": [[x, y, 5.5] for y in TRACKS.values() for x in (-3.0, 0.5, 175.5, 179.0)] + [[x, 3, 6.5] for x in (16, 29, 56, 69, 92, 106)] + [[133, 18, 4.6], [155, 18, 4.6]], "molten": [*[{"wide": 0.42, "every": 90.0, "plate": 0.1, "line": [[x, 149.4], [x, 152.0], [x + d, 156], [x + d, 162]]} for x, d in ((62.6, 1.2), (70.0, 0.0), (77.4, -1.2))],
         {"wide": 0.34, "every": 4.0, "plate": 1.9, "line": [[133, 31.5], [133, 40], [133, 50], [133, 59.5]]}, {"wide": 0.34, "every": 4.0, "plate": 1.9, "line": [[155, 31.5], [155, 40], [155, 50], [155, 59.5]]}],
     "casts": [], "course": [[98, 3.0, 13], [154.5, 2.6, 8]], "mouths": [[x, y, 1.15] for x, y in MOUTHS], "glow": glows + [[133, 20.6, 5.0], [155, 20.6, 5.0]], "listed": listed, "blocks": blocks, "trees": [], "forest": [], "crowns": {}, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": []}
 rows = []

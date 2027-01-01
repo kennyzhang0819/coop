@@ -7,7 +7,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 The Blight moves its stock by night over our rails. On the foundry, alone: the second base is free land with ore and vents.
 
 - **Stop the trains.** Eight of them, the first at 2:45, then one every two minutes, on the upper or the lower track, announced 30 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
-- **Let too many through and it is lost**: the fourth on Casual, the third on Normal, the second on Hard and Brutal. So it is when the last hall falls.
+- **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
 - **Won** when the last train is down.
 - **Bonus**: two night mails at 7:45 and 12:00, twice as fast and hardly guarded. 300 ore and 200 oil each.
 - A train pays 150 ore and 100 oil. A car broken before its engine pays 40 and 25; what is still coupled when the engine falls burns with it.
@@ -27,7 +27,7 @@ Numbers: `data/missions/freight.json`, times in seconds.
 | Normal | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
 | Hard | 1 of 3 | 2 of 3 | 2 of 3 |
 
-An earlier, clumsier script won Casual with all three (one game each) and lost Brutal with all three (two games each). Who does nothing loses after 11:45, 8:06, 6:52 and 5:21 from Casual to Brutal. The Giants are the hardest mix. A game takes 16 to 18 minutes; a tick 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
+An earlier, clumsier script won Easy with all three (one game each) and lost Cruel with all three (two games each). Who does nothing loses after 11:45, 8:06, 6:52 and 5:21 from Easy to Cruel. The Giants are the hardest mix. A game takes 16 to 18 minutes; a tick 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
 
 ## The enemy
 

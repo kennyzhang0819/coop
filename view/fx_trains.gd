@@ -4,6 +4,8 @@ extends RefCounted
 
 const S := preload("res://view/fx_spells.gd")
 const VIOLET := Color(0.72, 0.42, 1.0)
+const CAR := "train_car" # what else has `rail` is an engine
+const GOLD := Color(1.0, 0.80, 0.42)
 const LOOK := 10 # ticks between two looks at who is near
 const REARS := 0.45 # seconds after its death: the engine goes up,
 const BURSTS := 1.10 # its boiler goes,
@@ -69,7 +71,7 @@ func _look(w: RefCounted) -> void:
 		if u.tag == "mail":
 			_mails[u.id] = true
 		if fx.units.by_id.has(u.id) and fx.sees(u.pos):
-			_near.append([u, fx.units.by_id[u.id], u.kind in ["tank_train", "night_mail"], _mails.has(u.id), _bones_of(fx.units.by_id[u.id]), was.get(u.id, Vector3.INF)])
+			_near.append([u, fx.units.by_id[u.id], u.kind != CAR, _mails.has(u.id), _bones_of(fx.units.by_id[u.id]), was.get(u.id, Vector3.INF)])
 
 
 static func _bones_of(o: Dictionary) -> Dictionary:
@@ -103,7 +105,7 @@ func _roll(n: Array, delta: float) -> void:
 	var side := Vector3(-ahead.z, 0, ahead.x)
 	var at: Vector3 = o.n.position
 	var fast: float = (u.pos - u.was).length() * 20.0
-	var glow: Color = Color(1.0, 0.80, 0.42) if mail else VIOLET
+	var glow: Color = GOLD if mail else VIOLET
 	var paint: int = S.SUN if mail else S.ROT
 	if fx.luck() < delta * fast * (9.0 if mail else 7.0) * (1.0 if n[2] else 0.5): # the wheels
 		var wheel: String = ["wheelA", "wheelB", "wheelC", "wheelD"][fx._rng.randi() % 4]
@@ -152,22 +154,22 @@ func fell(e: Dictionary) -> bool:
 	var o: Dictionary = fx.units.by_id.get(e.id, {})
 	if o.is_empty() or o.get("play") == null:
 		return false
-	var engine: bool = e.kind in ["tank_train", "night_mail"]
+	var engine: bool = e.kind != CAR
 	var nth := -1 # how many cars are between it and the engine; -1: alone
 	var cars := 0
 	if not engine:
 		for f: Dictionary in fx.world.events:
-			if f.e == "die" and f.kind in ["tank_train", "night_mail"] and absf(f.pos.y - e.pos.y) < 1.0 and f.pos.distance_to(e.pos) < 30.0:
+			if f.e == "die" and f.kind != CAR and fx.world.Defs.UNITS[f.kind].has("rail") and absf(f.pos.y - e.pos.y) < 1.0 and f.pos.distance_to(e.pos) < 30.0:
 				nth = 0
 				for g: Dictionary in fx.world.events:
-					if g.e == "die" and g.kind == "train_car" and absf(g.pos.y - e.pos.y) < 1.0 and g.pos.distance_to(f.pos) < 30.0:
+					if g.e == "die" and g.kind == CAR and absf(g.pos.y - e.pos.y) < 1.0 and g.pos.distance_to(f.pos) < 30.0:
 						cars += 1
 						nth += int(g.pos.distance_to(f.pos) < e.pos.distance_to(f.pos) - 0.1)
 	fx.units.by_id.erase(e.id)
 	o.n.visible = true
 	o.play.active = true
 	var dir := Vector3(cos(e.face), 0, sin(e.face))
-	_wrecks.append({"o": o, "n": o.n, "b": _bones_of(o), "engine": engine, "nth": nth, "age": 0.0, "from": o.n.position, "dir": dir, "yaw": o.n.rotation.y, "side": 1.0 if (nth if nth >= 0 else e.id) % 2 == 0 else -1.0,
+	_wrecks.append({"o": o, "n": o.n, "b": _bones_of(o), "engine": engine, "mail": _mails.has(e.id), "nth": nth, "age": 0.0, "from": o.n.position, "dir": dir, "yaw": o.n.rotation.y, "side": 1.0 if (nth if nth >= 0 else e.id) % 2 == 0 else -1.0,
 		"begins": 0.0 if engine or nth < 0 else FIRST + minf(NEXT, ALL / maxf(cars - 1, 1.0)) * nth, "lies": LIES if engine or nth >= 0 else 4.5, "did": {}, "own": o.play.has_animation("wreck"), "scorched": 0.0})
 	return true
 
@@ -242,6 +244,12 @@ func _engine(q: Dictionary, delta: float) -> void:
 		_boiler(q, at)
 	if _once(q, "down", DOWN):
 		_crash(at, 2.6)
+	if q.mail:
+		if _once(q, "letters", BURSTS + 0.05):
+			_letters(at + Vector3(0, 2.0, 0), 34, 5.0)
+		for i in 3: # its sacks burst where they land
+			if _once(q, "sack%d" % i, BURSTS + 0.75 + 0.15 * i):
+				_letters(_at(q.b, "stone%d" % i, at), 9, 2.4)
 
 
 ## Its light goes out last; the fire licks out of the hole the boiler tore.
@@ -249,14 +257,20 @@ func _lamp(q: Dictionary, delta: float) -> void:
 	var bud := _size(q.b, "bud") if q.own else 1.0 - smoothstep(2.0, 2.55, q.age) * 1.0
 	if bud > 0.05:
 		var p := _at(q.b, "bud", q.n.position + Vector3(0, 2.0, 0))
-		fx.puff_now(fx.Looks.GLOW, p, 1.1 * bud, Color(VIOLET, 0.55))
-		s.lay_now(S.LIGHT, S.ROT, fx.land_at(Vector2(p.x, p.z), 0.06), 1.9 * bud, 0.15, 9.0)
+		fx.puff_now(fx.Looks.GLOW, p, 1.1 * bud, Color(GOLD if q.mail else VIOLET, 0.55))
+		s.lay_now(S.LIGHT, S.SUN if q.mail else S.ROT, fx.land_at(Vector2(p.x, p.z), 0.06), 1.9 * bud, 0.15, 9.0)
 	var gash := _size(q.b, "gash") if q.b.has("gash") else 0.0
-	if gash > 0.05 and q.age < q.lies:
+	if gash > 0.05 and q.age > BURSTS and q.age < q.lies:
 		var p := _at(q.b, "gash", q.n.position)
 		fx.puff_now(fx.Looks.GLOW, p, (1.3 + 0.1 * sin(fx.now * 11.0)) * gash, Color(VIOLET, 0.45))
 		if fx.luck() < delta * 5.0 * gash:
 			s.film(S.FLAME, S.ROT, p + fx.spread(0.2, 0.05), 0.55 * gash, 0.95 * gash, 0.55, 0.0, Vector3(0.1, 0.6, 0))
+
+
+func _letters(at: Vector3, n: int, force: float) -> void:
+	for i in n:
+		var way: Vector3 = fx.spread(force * 0.55, force * 0.2) + Vector3(0, force * fx._rng.randf_range(0.35, 0.9), 0)
+		fx.bit(fx.leaves, at + fx.spread(0.4, 0.2), way, fx._rng.randf_range(0.32, 0.48), fx.land_at(Vector2(at.x, at.z)).y, fx._rng.randf_range(4.0, 6.5), Color(1.0, 0.95, 0.82), 0.8, 0.0, 0.0, 2.6)
 
 
 static func _size(b: Dictionary, name: String) -> float:
@@ -285,8 +299,7 @@ func _boiler(q: Dictionary, at: Vector3) -> void:
 		var a := PI + PI * (i + 0.5) / 5.0
 		s.film(S.SPURT, S.ROT, g + Vector3(cos(a) * 1.6, 1.4, sin(a) * 1.2), 1.6, 3.2, 0.46, 0.03 * i, Vector3(cos(a) * 2.4, 1.2, sin(a) * 1.2), S.ALONG)
 	s.lay(S.LIGHT, S.ROT, g, 4.5, 6.5, 0.8)
-	s.lay(S.RAYS, S.ROT, g, 1.2, 5.2, 0.40, 23.0)
-	s.lay(S.WAVE, S.ROT, g, 1.0, 5.6, 0.65, 15.0, 0.04)
+	s.film(S.RING, S.DUST, g + Vector3(0, 0.12, 0), 2.4, 5.8, 0.9, 0.03, Vector3.ZERO, S.FLAT, fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 	fx.light(mid, VIOLET, 9.0, 11.0, 0.6)
 	fx.throw_(fx.shards, g + Vector3(0, 1.6, 0), 22, Vector3.UP * 0.7, 7.5, 0.24, Color(0.34, 0.30, 0.36), 0.5)
 	fx.throw_(fx.splints, g + Vector3(0, 1.6, 0), 12, Vector3.UP * 0.7, 6.5, 0.20, Color(0.48, 0.36, 0.24), 0.2, 0.0, 1.8)
@@ -323,8 +336,6 @@ func _crash(at: Vector3, r: float) -> void:
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.12, 0), r * 0.8, r * 1.9, 0.9, 0.0, Vector3.ZERO, S.FLAT, fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 	for i in 3:
 		s.film(S.DIRT, S.DUST, g + Vector3((i - 1) * r * 0.75, 0, -0.5), r * 0.36, r * 0.55, 0.6, 0.03 * i, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
-	if r > 2.0:
-		s.lay(S.CRACKS, S.EARTH, g, r * 0.9, r * 1.25, 6.0, 11.0, 0.0, fx.luck() * TAU)
 	s.stain(S.EARTH, g, r * 1.05, 11.0, fx.luck() * TAU, 0.1)
 	fx.throw_(fx.chips, g + Vector3(0, 0.3, 0), 10, Vector3.UP * 0.7, 4.5, 0.14, fx.earth(g) * 0.7)
 
