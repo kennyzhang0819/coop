@@ -1,0 +1,36 @@
+{
+"name": "The Old Bell",
+"order": 3,
+"map": "mesa_wide",
+"minutes": "15 to 20",
+"text": "An old bell keeps the Blight out of the valley, and it has come to break it. Hold the temple, and choose well when to ring.",
+"goals_text": ["Beat eight assaults on the bell", "Do not let the bell break", "Bonus: destroy the three feeders"],
+"picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
+"bell": ["the temple's front", 0, 0],
+"mend": 1.5,
+"warn": 60,
+"picket": [["shambler", 4], ["the temple's north yard", 2, 8]],
+"assaults": [
+{"at": 225, "sides": 1, "size": 0.5},
+{"at": 330, "sides": 1, "size": 0.9},
+{"at": 435, "sides": 2, "size": 1.2},
+{"at": 540, "sides": 1, "size": 1.5},
+{"at": 645, "sides": 2, "size": 1.7},
+{"at": 750, "sides": 3, "size": 2.0},
+{"at": 855, "sides": 2, "size": 2.3},
+{"at": 960, "sides": 3, "size": 2.2, "boss": "bellbreaker"}
+],
+"boss_from": ["the heart of the Blight", -4, -4],
+"boss_hp": {"casual": 0.5, "normal": 1.0, "hard": 1.4, "brutal": 2.0},
+"raids": {"hard": [[400, 0.35], [600, 0.35], [800, 0.35]], "brutal": [[280, 0.3], [400, 0.35], [505, 0.35], [600, 0.35], [700, 0.35], [800, 0.35], [900, 0.35]]},
+"raid_side": 2,
+"sides": [
+{"name": "west", "from": ["the canyon's bend", -4, 20], "at": ["the canyon's bend", -8, 30], "guard": 450},
+{"name": "south", "from": ["the river's den", -10, -2], "at": ["the river's den", 0, 0], "guard": 600},
+{"name": "east", "from": ["the eastern gate", -2, 2], "at": ["the eastern gate", 2, 8], "guard": 600}
+],
+"feeder": [["blight_hall", 0, 0], ["blight_spine", -4, -4], ["blight_spine", 4, -4]],
+"grows": {"every": 90, "share": 0.22},
+"pays": {"feeder": [200, 150], "assault": [100, 50]},
+"gives_back": 0.15
+}

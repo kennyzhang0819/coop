@@ -74,7 +74,7 @@ func _mission(me: String) -> void:
 		return
 	print("== %s %s %s seed %s, %s: %s" % [o.game, me, o.difficulty, o.seed, m.foe.mix, w.state.to_upper()])
 	print("  ", m.score)
-	print("  ", m.goals(w)[0].map(func(g: Dictionary) -> String: return "%s %s" % [g.text, g.progress]), "  army %d" % w.players[0].supply)
+	print("  ", m.goals(w)[0].map(func(g: Dictionary) -> String: return "%s %s" % [g.text, g.get("progress", "")]), "  army %d" % w.players[0].supply)
 	print("  %.2f ms a tick, worst %.1f, %d units at most, print %d" % [spent / w.tick, worst, most, w.print_of()])
 
 
@@ -88,14 +88,14 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 			return h.pos
 	if o.game == "long_night":
 		var left: float = float(m.until) - w.tick / 20.0
-		var strong: bool = army > 45.0 * (m.night + 1) + 20.0
+		var strong: bool = army > minf(130.0, 45.0 * (m.night + 1) + 20.0)
 		if not strong and (m.is_night and left > 8.0 or not m.is_night and left < mid.distance_to(home) / 2.6 + 8.0):
 			return home
 		var best := Vector2.INF
 		var least := INF
 		for q: Dictionary in m.marks(w):
 			var v: Array = m.hamlets.filter(func(x: Dictionary) -> bool: return x.at == q.p)
-			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(w.diff.camp) / 11.0 + 4.0
+			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(w.diff.camp) / 20.0 + 5.0
 			if army < need or q.what == "lair" and m.is_night:
 				continue
 			var far: float = q.p.distance_to(mid) + (0.0 if v.is_empty() or v[0].d.road < 0 else 25.0 * v[0].d.road)
