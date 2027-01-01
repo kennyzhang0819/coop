@@ -1,5 +1,5 @@
 """The Kennel: a hut of earth and ribs, thatched with what its people shed. In front a nose comes out, smells who is there and goes back
-in; behind, out of the other hole, the tail that belongs to it gives away what it thinks of them."""
+in; at the side, out of the other hole, the tail that belongs to it gives away what it thinks of them."""
 import math
 
 import kennel_moves
@@ -8,6 +8,7 @@ from beasts_flies import both, globe, sheet, spline
 from beasts_houses import dyed, ivory, low, ring_of, rock, wood
 from brush import *
 
+TAIL = np.array((0.16, 1.00, 0.46))
 EYE, LOOK = np.array((1.005, 0.105, 0.535)), np.array((0.80, 0.45, 0.38))
 
 
@@ -23,8 +24,8 @@ def kennel(textures=True):
     b("nose", (0.95, 0, 0.44), "guest")
     b("jaw", (0.95, 0, 0.36), "guest")
     b("lid", (1.005, 0, 0.585), "guest")
-    b("tail", (-1.12, 0, 0.40), "hut")
-    b("tail2", (-1.32, 0, 0.46), "tail")
+    b("tail", tuple(TAIL), "hut")
+    b("tail2", tuple(TAIL + (0.06, 0.24, 0.10)), "tail")
     b("tip", (1.2, 0, 0.5), "hut")
     rnd = np.random.default_rng(7)
 
@@ -32,10 +33,10 @@ def kennel(textures=True):
     c = Clay(0.018)
     c.ball((-0.20, 0, 0.35), (1.06, 1.10, 1.02), k=0.05, bone="hut", tag="h")
     c.tube([(0.30, 0, 0.45), (0.78, 0, 0.44)], [(0.66, 0.62), (0.56, 0.54)], k=0.10, bone="hut", tag="h")
-    for k, (x, y, sz, hh) in enumerate(((0.92, 0.66, 0.26, 0.28), (0.55, 1.02, 0.30, 0.32), (0.05, 1.24, 0.28, 0.26), (-0.55, 1.12, 0.34, 0.36), (-1.02, 0.76, 0.32, 0.30), (-1.20, 0.40, 0.20, 0.20))):
+    for k, (x, y, sz, hh) in enumerate(((0.92, 0.66, 0.26, 0.28), (0.62, 1.04, 0.24, 0.22), (0.16, 1.22, 0.24, 0.13), (-0.24, 1.22, 0.24, 0.22), (-0.55, 1.12, 0.34, 0.36), (-1.02, 0.76, 0.32, 0.30), (-1.20, 0.40, 0.20, 0.20))):
         c.stone((x, y, hh * 0.35), (sz, sz, hh), 50 + k, k=0.02, bone="hut", tag="s", sides=True)
     c.tube([(0.10, 0, 0.42), (1.50, 0, 0.44)], [(0.40, 0.42), (0.42, 0.43)], k=0.05, bone="hut", cut=True)
-    c.tube([(-0.80, 0, 0.36), (-1.60, 0, 0.36)], [(0.20, 0.20), (0.24, 0.24)], k=0.04, bone="hut", cut=True)
+    c.tube([TAIL + (-0.02, -0.35, -0.02), TAIL + (0.06, 0.60, 0.02)], [(0.20, 0.20), (0.24, 0.24)], k=0.04, bone="hut", cut=True, sides=True)
     c.fire()
 
     def mud(t):
@@ -50,9 +51,9 @@ def kennel(textures=True):
         e = mix(e, T("#866a4c"), step(0.62, 0.68, n + 0.1 * t.N[:, 2]))
         a = mix(d["col"], e, earth)
         r = np.hypot(y / 0.42, (z - 0.43) / 0.44)
-        front, back = step(0.15, 0.2, x), step(-0.75, -0.85, x)
+        front, back = step(0.15, 0.2, x) * step(0.70, 0.60, y), step(0.60, 0.70, y)
         a = mix(a, T("#1c1210"), step(1.06, 0.97, r) * front * step(0.02, -0.02, x - 0.95))
-        a = mix(a, T("#1c1210"), step(1.10, 0.98, np.hypot(y, z - 0.36) / 0.23) * back)
+        a = mix(a, T("#1c1210"), step(1.10, 0.98, np.hypot(x - TAIL[0], z - TAIL[2]) / 0.235) * back)
         d["col"] = a.astype(np.float32)
         return d
     m.add(both(c.part(1700, [mud], off=0.004, regions=c.cuts).warp(low)))
@@ -79,8 +80,10 @@ def kennel(textures=True):
             o = np.array((0.0, math.sin(a), math.cos(a)))
             girth = math.sqrt(max(0.12, 1 - ((x + 0.20) / 1.14) ** 2)) if x < 0.3 else (0.86, 0.72)[int(x > 0.5)]
             at = np.array((x, 0, 0.35)) + o * np.array((1, 1.13, 1.06)) * girth
-            l = (0.74 - 0.03 * k) * rnd.uniform(0.90, 1.12) * (0.52, 0.72, 1, 1, 1, 1, 1)[j]
+            l = (0.74 - 0.03 * k) * rnd.uniform(0.90, 1.12) * (0.80, 1, 1, 1, 1, 1, 1)[j]
             lift = 0.34 if j > 1 else 0.10
+            if k > 3 and abs(x - 0.05) < 0.25:      # room for the hole
+                continue
             rows.append((tuple(at), (-0.95, (lift + 0.10) * math.sin(a), lift * math.cos(a) - 0.16 * math.sin(a)), l, 0.30, tuple(o * (1, 1, 1) + np.array((0.25, 0, 0))), "thatch"))
     m.add(flames(rows, quill, "quill", thick=0.20, hook=0.10, lo=(3, 5), root=0.62, taper=1.35, side=0))
 
@@ -133,11 +136,14 @@ def kennel(textures=True):
     m.add(flames(rows, quill, "quill", thick=0.22, lo=(3, 4), taper=1.4, side=0))
 
     # and its other end
-    m.add(limb([(-0.85, 0, 0.36), (-1.12, 0, 0.40), (-1.30, 0, 0.46)], [0.115, 0.085, 0.060], (8, 5), (28, 30), hide).on("tail").set(ghost=True))
+    m.add(limb([TAIL + (-0.03, -0.25, -0.05), TAIL, TAIL + (0.05, 0.20, 0.08)], [0.125, 0.100, 0.080], (8, 5), (28, 30), hide).on("tail").set(ghost=True))
     T = []
     for k, (y, z) in enumerate(((0.0, 1.0), (0.55, 0.75), (0.85, 0.15), (0.0, -0.5))):
-        T.append(((-1.27, 0.03 * y, 0.455 + 0.03 * z), (-1 + 0.35 * abs(z), 0.75 * y, 0.85 * z + 0.15), 0.27, 0.115, (0.2, y + 1e-3, z), "tail2"))
-    m.add(flames(T, quill, "quill", thick=0.22, lo=(3, 4), taper=1.4, side=0))
+        T += [(tuple(TAIL + (0.05 + 0.03 * y * s, 0.19, 0.08 + 0.03 * z)), (0.75 * y * s + 0.15, 1 - 0.35 * abs(z), 0.85 * z + 0.25), 0.40, 0.160, (y * s + 1e-3, -0.2, z), "tail2") for s in ((1, -1) if y else (1,))]
+    for q in T:      # one tail, on one side only
+        m.add(flames([q], quill, "quill", thick=0.22, lo=(3, 4), taper=1.4, side=0)[0])
+    lid = lambda u, v: np.stack([TAIL[0] + 0.30 * np.sqrt(v) * np.cos(2 * np.pi * u), -1.10 - 0.10 * (1 - 0) + 0.14 * np.sqrt(v) * np.sin(2 * np.pi * u) - 0.0 * v, TAIL[2] - 0.04 + 0.30 * np.sqrt(v) * np.sin(2 * np.pi * u)], -1)
+    m.add(sheet(lid, (12, 2), (60, 20), 0.05, lambda t: paint.plain(t, mix(tile("#4a3626", t.n), tile("#7c5f40", t.n), step(0.15, 0.35, np.abs(np.sin(t.P[:, 0] * 24)))), 0.95, 0.0, 0.0, edgy=0.8)).on("hut"))      # the other hole has a lid
 
     # before the door: a bowl, bones, one of them nearly finished
     def dish(u, v):

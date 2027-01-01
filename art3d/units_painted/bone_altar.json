@@ -4,7 +4,7 @@
  "wide": 2.91,
  "tris": 10012,
  "parts": 79,
- "bones": 20,
+ "bones": 21,
  "clips": {
   "idle": {
    "seconds": 9.0,
