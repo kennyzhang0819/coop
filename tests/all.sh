@@ -1,5 +1,5 @@
 #!/bin/sh
-# Every check, four side by side; about a minute on four cores, three the very first time, which packs the pictures of the land. sh tests/all.sh [word ...]: only those whose name has one of the words.
+# Every check, four side by side; about a minute on four cores, three the very first time on a machine, which packs the pictures of the land. sh tests/all.sh [word ...]: only those whose name has one of the words.
 # A script error, or a file that cannot be loaded, fails a check, whatever the check itself says. speed_check measures time, so it runs alone at the end.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
@@ -26,7 +26,7 @@ cat > "$out/one" <<'ONE'
 n=$1; shift
 log="$out/$(echo "$n $*" | tr ' /=' '___')"
 t=$(date +%s)
-timeout 100 "$GODOT" --headless --path . -s "tests/${n}_check.gd" -- "$@" > "$log" 2>&1
+timeout 250 "$GODOT" --headless --path . -s "tests/${n}_check.gd" -- "$@" > "$log" 2>&1
 code=$?
 if [ $code = 0 ] && ! grep -q 'SCRIPT ERROR\|Parse Error\|Cannot load' "$log"; then
 	echo "ok    $n $* ($(($(date +%s) - t)) s)"
