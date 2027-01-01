@@ -2,6 +2,7 @@ extends "res://view/hd/dresser.gd"
 ## The moor by day, painted by hand as it were: docs/painted.md. Art in art3d/hd/painted/, plan in data/land/painted/moor.json.
 
 const PaintedLand := preload("res://view/hd_painted/land.gd")
+const Stones := preload("res://view/hd_painted/stones.gd")
 const PaintedBuilder := preload("res://view/hd_painted/builder.gd")
 const PaintedAir := preload("res://view/hd_painted/air.gd")
 
@@ -33,6 +34,10 @@ func _steps() -> void:
 	b.flush()
 	node.add_child(b.node)
 	t = _note("dress", t)
+	var near := Stones.new(theme.get("art", "painted/"), ground)
+	near.stand(near.build())
+	node.add_child(near.node)
+	t = _note("stones", t)
 	_sunny()
 	var a := PaintedAir.new(look)
 	air = a
@@ -41,7 +46,7 @@ func _steps() -> void:
 	var art: String = theme.get("art", "painted/")
 	for k: String in [art + "rocks", art + "stones", "painted/ore", "painted/seep", "painted/oil"]: # made now, so that fog reaches what a unit brings along later
 		b.material(k)
-	materials = l.materials + b.materials + a.materials
+	materials = l.materials + b.materials + a.materials + near.materials
 	materials.append_array([_gas])
 	if look.has("abyss"):
 		_abyss(look.abyss)
