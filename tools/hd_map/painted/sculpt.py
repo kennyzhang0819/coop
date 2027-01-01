@@ -10,6 +10,7 @@ import bpy  # before bmesh, which it brings
 import bmesh
 import numpy as np
 from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import kit
@@ -78,6 +79,8 @@ def limb(bm, path, radii, sides=9, flat=1.0):
 
 def finish(name, bm, tris, weather, fine=None, keep_under=False):
     """The fine mesh and the light one."""
+    of = [f.material_index for f in bm.faces]  # what it is made of, kept through the new mesh by nearness
+    near = BVHTree.FromBMesh(bm) if any(of) else None
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -101,6 +104,9 @@ def finish(name, bm, tris, weather, fine=None, keep_under=False):
     hi.vertices.foreach_set("co", co.ravel())
     hi.update()
     hi.shade_smooth()
+    if near:
+        made = [of[near.find_nearest(p.center)[2]] for p in hi.polygons]
+        hi.polygons.foreach_set("material_index", made)
     lo = bpy.data.objects.new(name, hi.copy())
     bpy.context.scene.collection.objects.link(lo)
     k = lo.modifiers.new("d", "DECIMATE")
@@ -123,7 +129,7 @@ def finish(name, bm, tris, weather, fine=None, keep_under=False):
 paint = None  # brush.py puts its own here
 
 
-def join(obs):
+def join(obs, keep=False):
     bm = bmesh.new()
     l = bm.faces.layers.int.new("piece")
     for i, o in enumerate(obs):
@@ -134,7 +140,7 @@ def join(obs):
         for f in bm.faces[n:]:
             f[l] = i
             f.smooth = True
-            f.material_index = 0
+            f.material_index = f.material_index if keep else 0
         bpy.data.objects.remove(o)
     me = bpy.data.meshes.new("all")
     bm.to_mesh(me)
@@ -145,7 +151,8 @@ def join(obs):
 
 
 def bake(set_name, made, spec, size=2048, samples=8, reach=0.12):
-    """made: (name, bmesh, triangles, weather[, voxel])."""
+    """made: (name, bmesh, triangles, weather[, voxel]). spec: one palette, or a list of them, by material_index."""
+    specs = spec if isinstance(spec, list) else [spec]
     t0 = time.time()
     kit.engine(samples)
     if kit.QUICK:
@@ -156,11 +163,14 @@ def bake(set_name, made, spec, size=2048, samples=8, reach=0.12):
         hi.append(a)
         lo.append(b)
         print(f"  {name} {len(a.data.vertices)} -> {len(b.data.polygons)} {time.time() - t0:.0f}s", flush=True)
-    hi, lo = join(hi), join(lo)
+    hi, lo = join(hi, True), join(lo)
     lo.data.shade_smooth()
     kit.unwrap(lo, 0.0025)
-    mh, ml = bpy.data.materials.new("high"), bpy.data.materials.new("low")
-    hi.data.materials.append(mh)
+    mh, ml = [bpy.data.materials.new("high") for _ in specs], bpy.data.materials.new("low")
+    index = [p.material_index for p in hi.data.polygons]
+    for m in mh:
+        hi.data.materials.append(m)
+    hi.data.polygons.foreach_set("material_index", index)
     lo.data.materials.append(ml)
     b = bpy.context.scene.render.bake
     b.use_selected_to_active, b.cage_extrusion, b.max_ray_distance = True, reach, reach * 2.5
@@ -171,7 +181,8 @@ def bake(set_name, made, spec, size=2048, samples=8, reach=0.12):
         i = k.n("TexImage")
         i.image = img
         k.t.nodes.active = i
-        paint(mh, spec, what)
+        for m, s in zip(mh, specs):
+            paint(m, s, what)
         bpy.context.scene.cycles.samples = 1 if what == "rough" else (4 if kit.QUICK else samples)
         bpy.ops.object.select_all(action="DESELECT")
         hi.select_set(True)

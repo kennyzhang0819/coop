@@ -327,6 +327,11 @@ def shapes(c):
         high[y0:y1, x0:x1] = True
         walk = walk.copy()
         walk[y0:y1, x0:x1] = True
+    for x0, y0, x1, y1, tier in PLAN.get("nooks", []):  # cut into the rock for what stands there (scenes.py)
+        walk = walk.copy()
+        part = (slice(max(0, round(y0)), max(0, round(y1))), slice(max(0, round(x0)), max(0, round(x1))))
+        high[part] |= (tier == 2) & ~walk[part]
+        walk[part] = True
     ramp = CELLS == 3
     wet = np.zeros_like(walk)
     for s in SCENERY:

@@ -56,12 +56,7 @@ func _steps() -> void:
 		_pools(b.lamps)
 	for q: Array in look.get("signals", []):
 		_signal(q[0], Vector2(q[1], q[2]))
-	for q: Array in look.get("lamps", []): # [x, y, how wide, colour]: light on the ground round a flame
-		var glow := ShaderMaterial.new()
-		glow.shader = load("res://view/shaders3d/painted_glow.gdshader")
-		glow.set_shader_parameter("lamp", Color(String(q[3])))
-		_plane("lamp", glow, Rect2(q[0] - q[2], q[1] - q[2] * 0.8, q[2] * 2.0, q[2] * 1.6), 0.05)
-		materials.append(glow)
+	_lamplight(look.get("lamps", []))
 	if theme.has("mist"): # what the land ends in
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
@@ -231,6 +226,32 @@ func _signal(name: String, p: Vector2) -> void:
 
 
 ## The light that windows and lamps throw on the ground before them.
+## Light on the ground round flames: [x, y, how wide, colour, height]. All of one map have one colour.
+func _lamplight(all: Array) -> void:
+	if all.is_empty():
+		return
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_glow.gdshader")
+	m.set_shader_parameter("lamp", Color(String(all[0][3])))
+	m.set_shader_parameter("flicker", 1.0)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	var q := PlaneMesh.new()
+	q.size = Vector2(2.0, 1.6)
+	many.mesh = q
+	many.instance_count = all.size()
+	for i in all.size():
+		var l: Array = all[i]
+		many.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(l[2], 1.0, l[2])), Vector3(l[0], l[4], l[1])))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = many
+	n.name = "lamplight"
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(n)
+	materials.append(m)
+
+
 func _pools(all: Array) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_glow.gdshader")

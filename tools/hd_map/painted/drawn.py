@@ -72,6 +72,8 @@ def stones(of):
     P, r, out = G.PLAN, np.random.default_rng(77), []
     roads, floors = P["roads"], P.get("floors", [])
     walk = G.CELLS > 0
+    for x0, y0, x1, y1, *_ in P.get("nooks", []) + P.get("level", []):
+        walk[max(0, int(y0)):max(0, int(y1)), max(0, int(x0)):max(0, int(x1))] = True
     free = nd.distance_transform_edt(walk)
 
     def put(p, tone, what=""):
@@ -111,17 +113,19 @@ def stones(of):
             u, v = x + math.cos(a) * size, y + math.sin(a) * size
             if not in_floor([], u, v, 0.35) and off_road(np.array([u]), np.array([v]), roads)[0] > -0.2 and soft(u, v, 3.0, 92)[0] > gone * 0.95:
                 put(sector(x, y, size + 0.05, size + 0.48, a - math.pi / n, a + math.pi / n), PALE)
-    for x0, y0, x1, y1, every, bulge in P.get("steps", []):  # broad steps down to the right, bowed
-        x, mid = x0, (y0 + y1) / 2
-        while x < x1:
-            bow = lambda y: x + bulge * (1 - ((y - mid) / (y1 - y0) * 2) ** 2)
-            y = y0 + r.uniform(0, 0.4)
-            while y < y1 - 0.4:
-                l = min(r.choice((0.7, 1.1, 1.6, 2.5)) * r.uniform(0.9, 1.1), y1 - y)
-                if soft(x, y, 3.0, 93)[0] > 0.20:
-                    put(np.array([(bow(y) - every, y), (bow(y), y), (bow(y + l), y + l), (bow(y + l) - every, y + l)]), PALE * 0.97, "step")
-                y += l
-            x += every
+    for x0, y0, x1, y1, every, bulge, down in P.get("steps", []):  # broad steps, bowed; `down`: which way they go down
+        long, wide = (x1 - x0, y1 - y0) if down in "ew" else (y1 - y0, x1 - x0)
+        to = {"e": lambda a, b: (x0 + a, y0 + b), "w": lambda a, b: (x1 - a, y0 + b), "s": lambda a, b: (x0 + b, y0 + a), "n": lambda a, b: (x0 + b, y1 - a)}[down]
+        a = 0.0
+        while a < long:
+            bow = lambda b: a + bulge * (1 - ((b - wide / 2) / wide * 2) ** 2)
+            b = r.uniform(0, 0.4)
+            while b < wide - 0.4:
+                l = min(r.choice((0.7, 1.1, 1.6, 2.5)) * r.uniform(0.9, 1.1), wide - b)
+                if soft(*to(a, b), 3.0, 93)[0] > 0.20:
+                    put(np.array([to(bow(b) - every, b), to(bow(b), b), to(bow(b + l), b + l), to(bow(b + l) - every, b + l)]), PALE * 0.97, "step")
+                b += l
+            a += every
     kerbs = []
     for n, way in enumerate(roads):
         p = round_corners(way["line"])

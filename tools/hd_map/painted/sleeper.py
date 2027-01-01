@@ -1,4 +1,4 @@
-"""The last of the old road's builders, asleep by the moor's crossroads with his lamp still lit, and what travellers left at his feet:
+"""The last of the old road's builders, asleep by the moor's crossroads with his lamp still lit:
 python3.13 tools/hd_map/painted/sleeper.py [sleeper|lit]. He looks to -y, his feet reach to y = -2.9, he is 4.7 m high."""
 import math
 import random
@@ -56,24 +56,9 @@ def giant():
     return bm
 
 
-def flame():
+def flame(at=LAMP, s=1.0):
     bm = bmesh.new()
-    limb(bm, [LAMP + Vector((x, 0, z)) for x, z in ((0, -0.02), (0, 0.10), (0.02, 0.32), (-0.02, 0.56), (0.03, 0.84))], [0.24, 0.30, 0.24, 0.13, 0.01], 12)
-    return bm
-
-
-def wares():
-    """Two barrels, a chest and a sack; baked with the cart (flora.py wood)."""
-    r = random.Random(3)
-    bm = bmesh.new()
-    for x, y, h in ((-0.55, 0.15, 0.95), (0.15, 0.40, 0.85)):
-        limb(bm, [Vector((x, y, z * h)) for z in (0.0, 0.25, 0.5, 0.75, 1.0)], [0.27, 0.34, 0.36, 0.34, 0.27], 12)
-        for z in (0.16, 0.36, 0.66, 0.86):
-            limb(bm, [Vector((x, y, (z - 0.03) * h)), Vector((x, y, (z + 0.03) * h))], [0.375 - 0.28 * abs(z - 0.5) ** 1.5] * 2, 14)
-    hewn(bm, r, (0.85, -0.05, 0.27), (0.85, 0.58, 0.55), 0.35, 0, 0.1, 0.04)
-    for d in (-0.26, 0.26):
-        hewn(bm, r, (0.85 + d * math.cos(0.35), -0.05 + d * math.sin(0.35), 0.28), (0.09, 0.64, 0.61), 0.35, 0, 0, 0.02)
-    limb(bm, [Vector((-0.15, -0.45, z)) for z in (0.0, 0.14, 0.34, 0.46, 0.54)], [0.24, 0.31, 0.24, 0.09, 0.15], 10)
+    limb(bm, [at + Vector((x, 0, z)) * s for x, z in ((0, -0.02), (0, 0.10), (0.02, 0.32), (-0.02, 0.56), (0.03, 0.84))], [q * s for q in (0.24, 0.30, 0.24, 0.13, 0.01)], 12)
     return bm
 
 
@@ -84,7 +69,7 @@ def sleeper():
 
 def lit():
     brush.HIGH, sculpt.SOFT = [], 2
-    sculpt.bake("lit", [("flame", flame(), 160, plain, 0.022)], ("#ffe9a8", "#ffc25e", "#ff9a3c", "#fff3cc", None, None), 256, 8, 0.05)
+    sculpt.bake("lit", [("flame", flame(), 160, plain, 0.022), ("wick", flame(Vector((0, 0, 0.02)), 0.55), 120, plain, 0.015)], ("#ffe9a8", "#ffc25e", "#ff9a3c", "#fff3cc", None, None), 256, 8, 0.05)
 
 
 if __name__ == "__main__":

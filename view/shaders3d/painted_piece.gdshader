@@ -22,6 +22,7 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	own = vec3(at.xz - normalize(MODEL_MATRIX[2].xz) * 1.0 * smoothstep(-0.45, 0.25, VERTEX.z), VERTEX.y);
 	light_here = day_at(at);
+	VERTEX += (1.0 - COLOR.a) * vec3(0.03, 0.0, 0.05) * sin(TIME * 1.7 + at.x * 1.6 + at.y * 2.2); // cloth, see put() in builder.gd
 	float s = sway * 0.02 * clamp(at.y, 0.0, 4.0);
 	VERTEX.x += s * sin(TIME * 0.9 + at.x * 0.6 + at.z * 0.4);
 }

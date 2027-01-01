@@ -136,6 +136,8 @@ func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 
 ## A wall is made in layers, sets of one name: brick, and on it iron, brass and what glows.
 func put(piece: String, at: Transform3D, tint := Color.WHITE) -> void:
+	if piece.get_file().begins_with("cloth_"):
+		tint.a = 0.0 # it blows (painted_piece.gdshader)
 	if theme.has("layers") and piece.get_file().begins_with("post_"): # one lamp a bend, and none crowds another
 		var p := Vector2(at.origin.x, at.origin.z)
 		var near := 99.0
