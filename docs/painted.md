@@ -214,6 +214,18 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
 
+## The commanders
+
+![The Marshal and the Shepherd](images/commanders.jpg)
+
+People from the hips up, large, in `art3d/people/`: `python3.13 tools/models_hd/build.py shepherd paint to=art3d/people` (`draft` with `FINE=1` before it is as good and far quicker). They stand on `people_kit.py`: a head of clay with eyes, lids, brows and mouth on bones, hands with five fingers, hair in large locks. Three things hold them together as a set:
+
+- **One measure**: cut off at z 0, eyes at 1.72, nothing above 2.3 or wider than 0.95 to a side.
+- **One light and one camera**, in `view/people3d.gd`, which the prepare screen can show alive and `tools/hud/people.gd` takes the pictures from. The light is its own and not the map's.
+- **The stance is in the clip**, not in the model: hips turned, one shoulder up, head turned back to us (`TURN`, `LEAN` in `<name>_moves.py`).
+
+Skin has two clear tones laid by plain planes, lines of age are drawn, paint on it is opaque. Clips: `idle`, and `chosen`, the gesture. Check: `tests/people_check.gd`.
+
 ## The colours of the Beasts
 
 The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is a colour a player can choose, or violet. Measured with `tools/team_share.gd`.
@@ -223,7 +235,7 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Mothling | chalk and silver | a ribbon, tied in a bow |
 | Sporecap, Sporeling | sea-teal hats with cream warts | the hatband |
 | Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others |
-| Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
+| Great Den | boulders and dry lichen, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
 | Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
 | Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 | Bone Altar | old bone over embers | the runner over the skull, the mole's apron, two strips |
@@ -231,7 +243,7 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Milk Den | six-sided wax cells, bone and milk | the cloth over the comb, five bibs |
 | Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
 | Flue | baked earth in rings, many chimneys, warm within | the band, the wind-sock, a scarf |
-| Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
+| Rhino Cavern | slates and dry lichen | every other patch of two quilts, a ribbon on the horn |
 | Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
 | Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
 | Warren | old tortoise shells, olive to chestnut | six painted plates, the washing |
