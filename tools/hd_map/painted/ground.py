@@ -554,8 +554,14 @@ def main(script):
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
         from concurrent.futures import ThreadPoolExecutor
+        each = lambda n: subprocess.run([sys.executable, os.path.abspath(script), n]).returncode
+        if "open" in asked:  # four GB by itself on a large map
+            asked.remove("open")
+            assert each("open") == 0, "open"
         with ThreadPoolExecutor(3) as them:
-            list(them.map(lambda n: subprocess.run([sys.executable, os.path.abspath(script), n], check=True), asked))
+            lost = [n for n, bad in zip(asked, them.map(each, asked)) if bad]
+        for n in lost:  # most likely for lack of memory: once more, alone
+            assert each(n) == 0, n
     else:
         t0 = time.time()
         if asked[0] == "open":

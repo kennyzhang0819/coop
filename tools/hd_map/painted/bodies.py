@@ -16,7 +16,7 @@ sys.argv = sys.argv[:1]
 import ground as G  # noqa: E402
 
 if not WHICH.startswith("moor"):
-    __import__(WHICH + "_ground")
+    __import__(WHICH.removesuffix("_wide") + "_ground")
 import drawn as D  # noqa: E402
 
 RIM, IN = 0.045, 0.165  # where the bevel ends, and the painted rim

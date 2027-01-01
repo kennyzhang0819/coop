@@ -194,7 +194,7 @@ group("bench", x - 6.2, y1 - 1.9, up, free=True)
 x, y0, y1, up = ground_of("the coke ovens")
 for d in (-3.4, 3.4):
     put("furnace", x + d, y0 + 3.6, up, 0, 0, 0.72)
-group("siding", x - 1.0, y1 - 2.0, up, 0, 0.9, free=True)
+group("bench", x - 0.4, y1 - 1.3, up, free=True)
 
 x, y0, y1, up = ground_of("the pump house")
 put("tank", x - 2.0, y0 + 3.0, up, 0, 0, 0.95)
