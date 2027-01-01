@@ -8,15 +8,13 @@ import os
 import random
 import sys
 
-import brush
+import crisp
 import sculpt
-from brush import plain
-from sculpt import Matrix, Nodes, Vector, bmesh, bpy, hewn, kit, lin
+from sculpt import Matrix, Vector, bmesh, hewn, kit
 from sculpt import hull as hull_
 from sculpt import limb as limb_
 
 kit.target("painted_props")
-brush.EVEN = True
 # top, body, under, edge: duller and darker than any unit
 PAINTS = {
     "wood": ("#8d745f", "#68534a", "#33344a", "#b0967a"), "pale": ("#a8906f", "#80694f", "#413c4c", "#c9b48e"),
@@ -61,6 +59,7 @@ class Thing:
 
     def ring(self, paint, at, q, t, axis="z", n=18, sides=7):
         x, y, z = at
+        n, sides = max(8, n * 4 // 5), min(sides, 5 if t < 0.05 else 6)
         c = [(math.cos(i * math.tau / n) * q, math.sin(i * math.tau / n) * q) for i in range(n + 1)]
         self.limb(paint, [{"z": (x + a, y + b, z), "x": (x, y + a, z + b), "y": (x + a, y, z + b)}[axis] for a, b in c], t, sides)
 
@@ -76,6 +75,19 @@ class Thing:
                     bm.faces.new((low[i][k], low[i][k + 1], low[i + 1][k + 1], low[i + 1][k]))
             for a, b in [((i, 0), (i + 1, 0)) for i in range(n[0])] + [((i + 1, n[1]), (i, n[1])) for i in range(n[0])] + [((0, k + 1), (0, k)) for k in range(n[1])] + [((n[0], k), (n[0], k + 1)) for k in range(n[1])]:
                 bm.faces.new((low[a[0]][a[1]], low[b[0]][b[1]], up[b[0]][b[1]], up[a[0]][a[1]]))
+        self._add(paint, make)
+
+    def sheet(self, paint, at, n=(14, 5), thick=0.03):
+        """A cloth that hangs: at(u, v) -> (x, y, z), u along the line, v downwards, both 0 to 1."""
+        def make(bm):
+            a, b = ([[bm.verts.new(Vector(at(i / n[0], k / n[1])) + Vector((0, d, 0))) for k in range(n[1] + 1)] for i in range(n[0] + 1)] for d in (-thick / 2, thick / 2))
+            rim = [(i, 0) for i in range(n[0])] + [(n[0], k) for k in range(n[1])] + [(i, n[1]) for i in range(n[0], 0, -1)] + [(0, k) for k in range(n[1], 0, -1)]
+            for i in range(n[0]):
+                for k in range(n[1]):
+                    for g in (a, b):
+                        bm.faces.new((g[i][k], g[i + 1][k], g[i + 1][k + 1], g[i][k + 1]))
+            for (i, k), (j, l) in zip(rim, rim[1:] + rim[:1]):
+                bm.faces.new((a[i][k], a[j][l], b[j][l], b[i][k]))
         self._add(paint, make)
 
     def at(self, x=0.0, y=0.0, z=0.0, turn=0.0, tip=0.0, lean=0.0, size=1.0):
@@ -164,7 +176,7 @@ def covered():
         t.at(x, y, z, a)
         crate(t, r, w, d, h)
     t.at()
-    boxes = [(0.20, 0.38, 1.02, 0.66, 1.00), (-0.06, 0.38, 0.64, 0.58, 1.66)]
+    boxes = [(0.20, 0.38, 1.10, 0.74, 1.03), (-0.06, 0.38, 0.72, 0.66, 1.70)]
     f = draped(boxes)
     t.solid("cloth", lambda x, y: f(x, y) if x > -0.98 - 0.10 * math.sin(y * 9) else 0.0, -1.1, 1.75, -0.85, 1.55, (57, 48))
     for x0, lean in ((0.05, 0.10), (0.62, -0.08)):  # two ropes over it, pegged to the floor
@@ -183,7 +195,7 @@ def heap():
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         t.limb("sack", [(x + c * l * q, y + s * l * q, z + 0.03 * abs(q)) for q in (-1.15, -0.95, -0.5, 0, 0.5, 0.95, 1.15)], [0.07, 0.12, 0.21, 0.23, 0.21, 0.12, 0.07], 11)
         t.limb("rope", [(x + c * l * 1.0, y + s * l * 1.0, z + 0.03), (x + c * l * 1.06, y + s * l * 1.06, z + 0.03)], 0.125, 9)
-    f = draped([(0.55, 0.25, 0.60, 0.52, 0.76)], 0.26)
+    f = draped([(0.55, 0.25, 0.70, 0.62, 0.79)], 0.26)
     t.solid("cloth", lambda x, y: f(x, y) if y > 0.05 + 0.10 * math.sin(x * 8) else 0.0, -0.35, 1.45, -0.05, 1.10, (40, 28))
     return t
 
@@ -469,7 +481,7 @@ def founder():
     t.limb("bronze", [(-0.34, 0, 1.18), (-0.45, 0, 1.08)], [0.055, 0.085], 9)        # nose
     for s in (-1, 1):
         t.limb("dark", [(-0.24, s * 0.145, 1.20), (-0.345, s * 0.145, 1.20)], 0.078, 10)
-        t.hull("pale_bronze", [(x, s * y, z) for x in (-0.37, -0.28) for y, z in ((0.05, 1.265), (0.05, 1.33), (0.25, 1.26), (0.24, 1.315))])      # brows
+        t.hull("pale_bronze", [(x, s * y, z) for x in (-0.335, -0.26) for y, z in ((0.05, 1.285), (0.06, 1.325), (0.16, 1.325), (0.15, 1.36), (0.25, 1.27), (0.24, 1.305))])      # brows
         t.limb("pale_bronze", [(-0.38, s * 0.02, 1.00), (-0.41, s * 0.15, 0.94), (-0.34, s * 0.30, 0.96), (-0.27, s * 0.40, 1.06)], [0.085, 0.100, 0.070, 0.020], 9)
         t.limb("pale_bronze", [(-0.10, s * 0.34, 1.02), (-0.06, s * 0.36, 1.22)], [0.07, 0.06], 8)      # what hair he had
     t.hull("pale_bronze", [(x, y, z) for x in (-0.38, -0.16) for y, z in ((-0.25, 0.94), (0.25, 0.94), (-0.24, 0.72), (0.24, 0.72), (0, 0.46))])      # beard
@@ -515,25 +527,28 @@ def cloth_line():
     t = Thing()
     top = lambda x: 2.22 - 0.16 * math.sin(math.pi * (x + 1.23) / 2.46)
 
-    def sheet(paint, x0, x1, z1, flare=0.0):
-        n = 4
-        for i in range(n):                                                          # hung in folds
-            a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
-            k = 0.05 * (-1) ** i
-            m = (x0 + x1) / 2
-            t.hull(paint, [(x + (x - m) * flare * q, -0.10 + y + d * q * 1.6, z) for x, d in ((a, -k), (b, k)) for y in (-0.030, 0.030) for z, q in ((top(x), 0.3), (z1, 1.0))])
-    sheet("bone", -1.06, -0.34, 1.02, 0.12)
+    def hang(paint, x0, x1, z0, z1, flare=0.0, thick=0.03, n=(14, 5)):
+        """From z0 (None: the line) to z1, in folds that grow downwards; one over the other lies in the same folds."""
+        def at(u, v):
+            x = x0 + (x1 - x0) * u
+            a = top(x) if z0 is None else z0
+            z = a + (z1 - a) * v
+            down = min(1.0, max(0.0, (2.1 - z) / 1.0))
+            return x + (u - 0.5) * flare * down, -0.10 + 0.075 * down * math.sin(x * 21) - 0.03 * down, z
+        t.sheet(paint, at, n, thick)
+    hang("bone", -1.06, -0.34, None, 1.02, 0.12)
     for z in (1.16, 1.42, 1.68):
-        t.hull("red", [(x, y, z + q) for x in (-1.10, -0.30) for y in (-0.19, 0.0) for q in (-0.055, 0.055)])
-    for s, x in ((-1, -1.06), (1, -0.34)):
+        hang("red", -1.07, -0.33, z + 0.055, z - 0.055, 0.12, 0.045, (14, 1))
+    for s, x in ((-1, -1.05), (1, -0.35)):
         t.hull("bone", [(x - s * 0.08, y, top(x)) for y in (-0.16, -0.04)] + [(x + s * a, y, z) for a, z in ((0.20, 1.42), (0.04, 1.32), (-0.05, 1.66)) for y in (-0.16, -0.04)])
-    sheet("blue", -0.22, 0.38, 1.20)
+    hang("blue", -0.22, 0.38, None, 1.15)
     for x in (-0.24, 0.10):
-        t.hull("blue", [(x + q, -0.10 + y, z) for q in (0, 0.28) for y in (-0.065, 0.065) for z in (0.50, 1.30)])
-    t.box("ochre", -0.08, 0.24, -0.20, -0.10, 1.52, 1.80)
-    sheet("green", 0.52, 1.10, 1.14, 0.05)
+        t.hull("blue", [(x + q, -0.10 + y, z) for q in (0, 0.28) for y in (-0.065, 0.065) for z in (0.50, 1.22)])
+        t.hull("pale", [(x + q, -0.10 + y, z) for q in (-0.01, 0.29) for y in (-0.075, 0.075) for z in (0.50, 0.58)])
+    t.box("ochre", -0.08, 0.24, -0.22, -0.10, 1.52, 1.80)
+    hang("green", 0.52, 1.10, None, 1.14, 0.05)
     for z in (1.22, 1.36):
-        t.hull("cream", [(x, y, z + q) for x in (0.49, 1.13) for y in (-0.20, 0.0) for q in (-0.035, 0.035)])
+        hang("cream", 0.51, 1.11, z + 0.035, z - 0.035, 0.05, 0.045, (14, 1))
     return t
 
 
@@ -629,111 +644,30 @@ def coalheap():
     return t
 
 
-# name: (make, triangles, voxel)
-THINGS = {"drum": (drum, 620, 0.026), "coils": (coils, 640, 0.024), "covered": (covered, 760, 0.030), "heap": (heap, 480, 0.026), "rack": (rack, 820, 0.022),
-    "low_lunch": (lunch, 300, 0.014), "low_lanterns": (lanterns, 220, 0.012), "low_buckets": (buckets, 280, 0.014), "low_wheels": (wheels, 360, 0.016),
-    "jib": (jib, 1100, 0.026), "jib_hook": (jib_hook, 140, 0.018), "hammer": (hammer, 1000, 0.030), "wagons": (wagons, 1100, 0.026), "founder": (founder, 1300, 0.024), "line": (line, 260, 0.018), "cloth_line": (cloth_line, 320, 0.018),
-    "boiler": (boiler, 800, 0.024), "signalbox": (signalbox, 1000, 0.026), "coalheap": (coalheap, 620, 0.030)}
-LIT = {"low_lanterns": (lanterns_lit, 60, 0.014), "signalbox": (signalbox_lit, 40, 0.024)}
-
-
-def melt(t):
-    """Its parts as one, and as triangles which know their paint (merged, faces do not keep their order)."""
-    all_, points, tris, skins = bmesh.new(), [], [], []
-    for k, bm in t.parts:
-        me = bpy.data.meshes.new("p")
-        bm.to_mesh(me)
-        bm.free()
-        n = len(points)
-        points += [v.co.copy() for v in me.vertices]
-        for f in me.polygons:
-            v = [n + q for q in f.vertices]
-            tris += [(v[0], v[j], v[j + 1]) for j in range(1, len(v) - 1)]
-            skins += [k] * (len(v) - 2)
-        all_.from_mesh(me)
-        bpy.data.meshes.remove(me)
-    return all_, (points, tris, skins)
-
-
-_join = sculpt.join
-_forms = []  # of the set that is baked now: (points, triangles, skins)
-
-
-def join(obs, *_):
-    """The fine mesh has lost whose face is whose: each point asks the nearest face of what it was made from."""
-    from mathutils.bvhtree import BVHTree
-    import numpy as np
-    fine = obs[0].name.endswith("_high")
-    sizes = [len(o.data.vertices) for o in obs]
-    o = _join(obs)
-    if fine:
-        n = len(o.data.vertices)
-        co = np.empty(n * 3, np.float32)
-        o.data.vertices.foreach_get("co", co)
-        co = co.reshape(-1, 3)
-        skin, i = np.zeros(n, int), 0
-        for k, ((vs, fs, skins), m) in enumerate(zip(_forms, sizes)):
-            tree = BVHTree.FromPolygons(vs, fs, all_triangles=True)
-            for j in range(i, i + m):
-                f = tree.find_nearest(Vector((co[j][0] - kit.SPREAD * k, co[j][1], co[j][2])))[2]
-                skin[j] = skins[f]
-            i += m
-        for q, name in enumerate(("top", "body", "under", "edge")):
-            tones = np.array([tuple(lin(PAINTS[s][q]))[:3] + (1.0,) for s in SKINS], np.float32)
-            a = o.data.attributes.new("t_" + name, "FLOAT_COLOR", "POINT")
-            a.data.foreach_set("color", tones[skin].ravel())
-    return o
-
-
-def paint(mat, spec, what):
-    """brush.paint's light, with the tones of each part."""
-    if what != "colour":
-        return brush.paint(mat, spec, what)
-    k = Nodes(mat)
-    out, e = k.n("OutputMaterial"), k.n("Emission")
-    k.put(e.outputs[0], out.inputs[0])
-    tone = {}
-    for name in ("top", "body", "under", "edge"):
-        a = k.n("Attribute")
-        a.attribute_name = "t_" + name
-        tone[name] = a.outputs["Color"]
-    g, z = k.n("NewGeometry"), k.n("SeparateXYZ")
-    k.put(g.outputs["Normal"], z.inputs[0])
-    up = k.math("ADD", z.outputs[2], k.math("MULTIPLY", k.noise(2.6, 1.5, (0.7, 0.7, 1.8)), 0.55))
-    c = k.mix(tone["under"], tone["body"], k.range(up, -0.28, 0.12))
-    c = k.mix(c, tone["top"], k.range(up, *brush.TOP))
-    c = k.mix(c, k.mix(lin("#dcdbe2"), lin("#fffaf0"), k.range(k.noise(1.1, 1.0), 0.20, 0.80)), 1.0, "MULTIPLY")
-    c = k.mix(c, tone["edge"], k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
-    shade = k.math("MULTIPLY", k.range(k.ao(0.35), 0.15, 0.95, 0.38, 1.0), k.range(k.ao(1.4), 0.1, 0.9, 0.62, 1.0))
-    m = k.n("CombineColor")
-    for i in range(3):
-        k.put(k.math("POWER", shade, (1.25, 1.1, 0.72)[i]), m.inputs[i])
-    k.put(k.mix(c, m.outputs[0], 1.0, "MULTIPLY"), e.inputs[0])
-
-
-sculpt.join, sculpt.paint = join, paint
+# name: (make, triangles of a cloth or a heap in it)
+THINGS = {"drum": (drum, 0), "coils": (coils, 0), "covered": (covered, 700), "heap": (heap, 420), "rack": (rack, 0),
+    "low_lunch": (lunch, 0), "low_lanterns": (lanterns, 0), "low_buckets": (buckets, 0), "low_wheels": (wheels, 0),
+    "jib": (jib, 0), "jib_hook": (jib_hook, 0), "hammer": (hammer, 0), "wagons": (wagons, 300), "founder": (founder, 300), "line": (line, 0), "cloth_line": (cloth_line, 300),
+    "boiler": (boiler, 0), "signalbox": (signalbox, 0), "coalheap": (coalheap, 420)}
+LIT = {"low_lanterns": (lanterns_lit, 0), "signalbox": (signalbox_lit, 0)}
 
 
 def bake(name, all_, size):
     sculpt.begin()
-    sculpt.SOFT, brush.HIGH = 1, []
-    _forms.clear()
-    made, sizes = [], {}
-    for n, (make, tris, voxel) in all_.items():
-        bm, form = melt(make())
-        _forms.append(form)
-        p = form[0]
+    made, sizes = {}, {}
+    for n, (make, soft) in all_.items():
+        parts = make().parts
+        p = [v.co for _, bm in parts for v in bm.verts]
         sizes[n] = [round(float(q), 2) for q in (min(v.x for v in p), -max(v.y for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p))]
-        made.append((n, bm, tris, plain, voxel, True))
+        if n.startswith("low_") and sizes[n][4] > 0.35:
+            raise SystemExit("%s is %.2f high: one walks there" % (n, sizes[n][4]))
+        made[n] = (parts, soft)
     if name == "things":
-        for n, q in sizes.items():
-            if n.startswith("low_") and q[4] > 0.35:
-                raise SystemExit("%s is %.2f high: one walks there" % (n, q[4]))
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foundry_props.json"), "w") as f:
             f.write("{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(q) for n, q in sizes.items()) + "\n}\n")
-    sculpt.bake(name, made, PAINTS["iron"] + (None, None), size, 8, 0.05)
+    crisp.bake(name, made, PAINTS, size, ink=name == "things")
 
 
 if __name__ == "__main__":
     for s in sys.argv[1:] or ("things", "lit"):
-        bake(s, THINGS if s == "things" else LIT, 2048 if s == "things" else 128)
+        bake(s, THINGS if s == "things" else LIT, 4096 if s == "things" else 128)
