@@ -26,7 +26,7 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | | |
 | --- | --- |
 | Army | At most 200 a player, from the first second to the last (`army_cap`; the owner's decision). An Archer counts 1, a Howitzer 3, a Thunderer, Cruiser or Rhino 6, a Pollen Mother 6, the Canopy Ark 8 |
-| Ore and oil | Each hall has its miners and pumps, and mines by itself: about 800 ore and 200 oil a minute. It never runs out. A lost pump comes back by itself |
+| Ore and oil | Each hall has its miners and pumps, and mines by itself: about 940 ore and 336 oil a minute, as a full base of StarCraft II. It never runs out. A lost pump comes back by itself |
 | Workers | One a patch and pump; they start by themselves, and nobody ever has to look after them. But they can be selected and ordered like troops (the owner's decision), only not to attack, as they have no weapon. Who is sent away stays there, and his patch rests, until `G` (Back to Work) or a right click on ore, a pump or the hall. Sent to a patch that has a miner, the two change places, so the income cannot be raised that way. A box with troops in it takes only the troops, and Select Army never takes them. Foes and guards shoot them, after whoever fights; guards leave alone who is at work. One who dies is replaced for nothing after 12 s. If a hall falls they stand about until the next one takes them |
 | Building | The player places the houses himself (the owner's decision, 1 January 2027). `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Beasts also wherever there is moss, Plants in any field. Called off: all comes back |
 | Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
@@ -37,18 +37,7 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 
 ## What ore and oil buy
 
-Units, houses and upgrades, and nothing else: late in the game they go into dear units (the owner's decision). Whether that holds, in numbers, by a script (`tools/opening.gd`) that looks at its houses every five seconds, saves for the dearest unit it can have, attack-walks from camp to camp and has no enemy but the camps. Dear: 300 ore and oil or more.
-
-| To minute 12 | First dear unit | Army at 4, 8, 12 min | Of it dear at 8, 12 min | Ore lying about | Army at the end |
-| --- | --- | --- | --- | --- | --- |
-| Marshal | Thunderer 4:32 | 20, 49, 105 | 76%, 78% | 300 to 510 | 11 Thunderers, 18 Archers |
-| Shepherd | Rhino 7:03 | 61, 126, 198 | 26%, 58% | 240 to 740 | 19 Rhinos, 32 Snappers, 7 Quillbacks, 8 Dire Wolves, Pack Alpha |
-| Gardener | Canopy Ark 5:28 | 34, 60, 138 | 73%, 88% | 290 to 550 | 3 Sun Reeds, 3 Pollen Mothers, 6 Ironbarks, 4 Dew Lenses, 4 Storm Lotuses, 6 Thornblades |
-
-- **Only the Shepherd reaches 200**, after ten and a half minutes. Ore does not pile up, so costs and income are as they were.
-- **Oil is what is short**, not ore: 200 a minute from the base. A Cruiser needs 300, a Thunderer 200. In this game the Marshal never got to a Cruiser.
-- Tried and not taken: a miner's trip of 8 oil instead of 5 (320 a minute). Then the Marshal has the first Thunderer at 3:07 and a Cruiser at 6:53, and 150 in his army at minute 12, all of them dear; the Shepherd is full at 9:35, the Gardener at 11:05.
-- Who plays better loses fewer and is sooner full: this Marshal lost 109 units at the camps.
+Units, houses and upgrades, and nothing else: late in the game they go into dear units (the owner's decision). Prices, times and income are StarCraft II's to start with (the owner, 1 January 2027: "model after sc2 value, economy, and prices"); we balance from there. All of them, side by side, and what a script reaches in twelve minutes: [values.md](values.md). In short: the first Cruiser stands after 6 to 8 minutes, the first Brood Moth after 7, the first Pollen Mother before 5; the Shepherd fills his 200 after nine to ten minutes.
 
 ## Camps
 
@@ -60,7 +49,7 @@ Guards mind nobody until one hits them or comes within 4.5 cells, and ours do no
 | **Bog Hexer**, imps and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
-The Brothers' vent gets a pump by itself, 120 oil a minute for both players, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
+The Brothers' vent gets a pump by itself, 160 oil a minute for both players, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
 
 ![Five Mechanics sent out of the base](images/gameplay/workers.jpg)
 
@@ -80,6 +69,6 @@ What workers had to be told (gathering, building, repairing); Cellars, Blowflies
 
 ## Open
 
-- [ ] More oil, so that late armies are made of dear units sooner? See What ore and oil buy
+- [ ] The Marshal has the smallest army after twelve minutes and loses the most units: see values.md
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

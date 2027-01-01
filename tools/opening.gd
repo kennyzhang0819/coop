@@ -62,6 +62,7 @@ func _play(me: String) -> void:
 					_keep(w.Defs.UNITS[want].cost)
 			if s > 60:
 				_learn(["hive1", "hive2"], true)
+			_grow_up()
 			_train(true)
 			if s > 120:
 				_learn([], false)
@@ -73,6 +74,9 @@ func _play(me: String) -> void:
 			for e: Dictionary in w.events:
 				if e.e in ["trained", "grow"] and w.unit(e.u) != null and w.unit(e.u).owner == 0 and not first.has(w.unit(e.u).kind):
 					first[w.unit(e.u).kind] = "%d:%02d" % [s / 60, s % 60]
+			for u: RefCounted in w.units if not first.has("moth") and w.tick % 20 == 0 else []:
+				if u.owner == 0 and u.kind == "moth":
+					first["moth"] = "%d:%02d" % [s / 60, s % 60]
 		if full == 0 and w.players[0].supply >= w.players[0].supply_max - 8.0:
 			full = s
 		if s % 60 == 59 and (s / 60) % 2 == 1:
@@ -125,6 +129,20 @@ func _train(dear: bool) -> void:
 					_keep(cost)
 				saves = true
 				break
+
+
+## Two Brood Moths for the Shepherd as soon as he can: a Blightwing each, which becomes one.
+func _grow_up() -> void:
+	var dens: Array = _ours(func(u: RefCounted) -> bool: return u.d.has("larva") and u.built >= 1.0)
+	if not dens.is_empty() and w.players[0].up("hive2") and w.lacks(0, w.Defs.UNITS.blightwing) == "" and not dens.any(func(b: RefCounted) -> bool: return b.queue.any(func(q: Dictionary) -> bool: return q.k == "blightwing")) and _army().filter(func(u: RefCounted) -> bool: return u.kind in ["blightwing", "moth"]).size() < 2:
+		if w.command(0, {"c": "train", "b": dens.map(func(b: RefCounted) -> int: return b.id), "k": "blightwing", "n": 2}) != "":
+			_keep(w.Defs.UNITS.blightwing.cost)
+	for u: RefCounted in _army().filter(func(u: RefCounted) -> bool: return u.kind == "blightwing" and u.channel.is_empty()):
+		if _can(w.Defs.ABILITIES.to_moth.cost):
+			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "cast", "a": "to_moth"}})
+		elif w.players[0].up("hive2"):
+			_keep(w.Defs.ABILITIES.to_moth.cost)
+			return
 
 
 func _learn(only: Array, save: bool) -> void:

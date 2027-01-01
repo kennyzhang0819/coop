@@ -612,7 +612,7 @@ func _zones() -> void:
 		var over: bool = tick >= z.until
 		match z.k:
 			"storm":
-				if (tick - z.from) % 4 == 0:
+				if (tick - z.from) % 4 == 0 and not over:
 					for o in near(z.pos, z.r, 1 - z.team):
 						if not o.structure and o.ab_cd.get("_storm", -9) <= tick - 4: # storms do not add up
 							o.ab_cd["_storm"] = tick

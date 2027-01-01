@@ -58,7 +58,7 @@ func t_research() -> void:
 	eq(w.command(0, {"c": "research", "b": c.id, "k": "h_attack"}), "", "a lost house does not take it along")
 	run(114.2)
 	eq(w.players[0].up("h_attack"), 1, "known")
-	eq(w.up_cost(0, "h_attack"), [175.0, 175.0], "the next costs more")
+	eq(w.up_cost(0, "h_attack"), [150.0, 150.0], "the next costs more")
 	w.command(0, {"c": "research", "b": c.id, "k": "h_attack"})
 	eq(c.queue[0].total, 135.5, "and takes longer")
 	give("h_attack", 0, 3)

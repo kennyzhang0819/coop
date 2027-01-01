@@ -363,7 +363,7 @@ func t_lock_on() -> void:
 	run(7)
 	ok(t.hp < 1010.0 and t.hp > 985.0, "half of it after 7 s, also on the move, and nothing besides: %s" % t.hp)
 	run(7.5)
-	eq(t.hp, 800.0, "400 in 14 s", 12.0)
+	eq(t.hp, 800.0, "400 in 14 s", 15.0) # one shot of its own besides
 	run(5)
 	t.hp = 1200.0
 	r.pos = MID

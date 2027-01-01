@@ -504,7 +504,7 @@ func facts_of(o: RefCounted) -> Array:
 	if o.d.has("larva"):
 		out.append(["Larvae", str(o.larvae)])
 	if o.tag == "node":
-		out.append(["Oil a minute for each of you", str(w.Defs.RULES.node_oil * 60)])
+		out.append(["Oil a minute for each of you", str(roundi(w.Defs.RULES.node_oil * 60))])
 	if o.d.has("warps"):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
 	return out

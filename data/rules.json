@@ -3,8 +3,8 @@
 "start": {"ore": 450, "oil": 150},
 "build_near": 15,
 "build_near_node": 7,
-"ore_trip": 7,
-"oil_trip": 5,
-"node_oil": 2,
+"ore_trip": 8,
+"oil_trip": 8,
+"node_oil": 2.7,
 "mend": {"wait": 5, "units": 0.04, "units_near": 12, "houses": 6}
 }

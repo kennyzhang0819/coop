@@ -241,7 +241,7 @@ func t_node() -> void:
 	var pump: Unit = w.unit(c.pump)
 	ok(pump != null and pump.built >= 1.0 and pump.owner == 0, "a pump rises for who cleared it")
 	run(10)
-	eq(w.players[1].gas - gas, 200.0 + 2.0 * 12.0, "and pays both", 5.0)
+	eq(w.players[1].gas - gas, 200.0 + 2.7 * 12.0, "and pays both", 5.0)
 	ok(w.near_base(0, "guard_tower", pump.pos + Vector2(4, 0)), "one may build beside it")
 	run(140)
 	eq(count("stirs"), 1, "a warning before they come back")

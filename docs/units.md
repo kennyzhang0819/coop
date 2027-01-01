@@ -1,78 +1,75 @@
 # Units, held against their originals
 
-The numbers are those of `data/units.json` (cells, seconds at Faster), one line per unit: original, ours, what it costs, what differs. Change a number there and here. How the abilities behave is in `tests/kits/`, a test or more for each.
-
-They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagree with one another) mostly from memory: Liquipedia and the wiki could not be opened from the session that did it. A search confirmed the Burrower's range 8, +2 and 150/150 for it, and that Dominate cannot take a hero. Of the rest these are the least certain: the Rover's body and price, the Ark's, Blackout's radius 1.5 and whether it takes all energy, the starting energies, and research times.
-
+What differs in how they behave, one line per unit. **Their numbers, beside StarCraft II's, are in [values.md](values.md).** How the abilities behave is in `tests/kits/`, a test or more for each.
 
 ## Humans
 
-| Original | Ours | Cost | Supply | Time | Health, armor | Speed | Weapon | Abilities | Differs |
-|---|---|---|---|---|---|---|---|---|---|
-| SCV | Mechanic | 50/0 | 1 | 12 | 45 | 3.94 | 5, 1.07 s, range 0.1 | - | Repairs by itself if told to |
-| Marine | Archer | 50/0 | 1 | 18 | 45 | 3.15 | 6, 0.61 s, range 5 | Stim |  |
-| Marauder | Sapper | 100/25 | 2 | 21 | 125, 1 | 3.15 | 10 +10 armored, 1.07 s, range 6 | Stim |  |
-| Reaper | Raider | 50/50 | 1 | 32 | 60 | 5.25 | 4 x2, 0.79 s, range 5 | Blast Charge | Charge goes off after 2 s; it does not push its own side |
-| Ghost | Marksman | 150/125 | 3 | 29 | 125 | 3.94 | 10 +10 light, 1.07 s, range 6 | Cloak, Steady Shot, Blackout, Nuke | Nuke has no building to arm it: 100/100 and 120 s of waiting instead |
-| Hellion | Buggy | 100/0 | 2 | 21 | 90 | 5.95 | 8 +6 light, 1.79 s, range 5 | - |  |
-| Hellbat | Flamer | 100/0 | 2 | 21 | 135 | 3.15 | 18, 1.43 s, range 2 | - |  |
-| Widow Mine | Snap Mine | 75/25 | 2 | 21 | 90 | 3.94 | set: 125 +35 shield, 28.6 s, range 5 | - | No aiming time before it fires. Splash is one ring of 40, not three |
-| Siege Tank | Howitzer | 150/125 | 3 | 32 | 175, 1 | 3.15 | 15 +10 armored, 0.74 s, range 7<br>set: 40 +30 armored, 2.14 s, range 13 | - | Splash spares friends |
-| Cyclone | Rover | 125/50 | 3 | 23 | 130, 1 | 4.13 | 11 +3 armored, 0.71 s, range 6 | Lock On | The Cyclone of 5.0.11 for Lock On, a cheaper body |
-| Thor | Thunderer | 300/200 | 6 | 43 | 400, 2 | 2.62 | 30 x2, 0.91 s, range 7<br>6 +6 light x4, 2.14 s, range 10 (air) | Barrage | Has the old Strike Cannons (500, stuns). No switch to a high impact gun against flyers |
-| Viking | Skyhawk | 125/75 | 2 | 30 | 135 | 3.85 | 10 +4 armored x2, 1.43 s, range 9<br>set: 12 +8 mech, 0.71 s, range 6 | - |  |
-| Medivac | Ambulance | 100/100 | 2 | 30 | 150, 1 | 3.5 | - | Load, Unload, Boost | Lets everybody out at once, not one by one |
-| Liberator | Bomber | 150/125 | 3 | 43 | 180 | 4.72 | 5 x2, 1.29 s, range 5<br>set: 75, 1.14 s, range 13 | - | Long Barrels lets it be set 2 farther off |
-| Raven | Hacker | 100/150 | 2 | 34 | 140, 1 | 4.13 | - | Auto-gun, Jam, Corrode | Jam lasts 8 s |
-| Banshee | Gunship | 150/100 | 3 | 43 | 140 | 3.85 | 12 x2, 0.89 s, range 6 | Cloak |  |
-| Battlecruiser | Cruiser | 400/300 | 6 | 64 | 550, 3 | 2.62 | 8, 0.16 s, range 6<br>5, 0.16 s, range 6 (air) | Great Cannon, Far Jump | Far Jump takes 3 s; it can be hurt all the while |
+| Original | Ours | Abilities | Differs |
+|---|---|---|---|
+| SCV | Mechanic | - | Mines by itself; repairs and builds nothing |
+| Marine | Archer | Stim |  |
+| Marauder | Sapper | Stim |  |
+| Reaper | Raider | Blast Charge | Charge goes off after 2 s; it does not push its own side |
+| Ghost | Marksman | Cloak, Steady Shot, Blackout, Nuke | Nuke has no building to arm it: 100/100 and 120 s of waiting instead |
+| Hellion | Buggy | - |  |
+| Hellbat | Flamer | - |  |
+| Widow Mine | Snap Mine | - | No aiming time before it fires. Splash is one ring of 40, not three |
+| Siege Tank | Howitzer | - | Splash spares friends |
+| Cyclone | Rover | Lock On | The Cyclone of 5.0.11, to which 5.0.14 went back |
+| Thor | Thunderer | Barrage | Has the old Strike Cannons (500, stuns). No switch to a high impact gun against flyers |
+| Viking | Skyhawk | - |  |
+| Medivac | Ambulance | Load, Unload, Boost | Lets everybody out at once, not one by one |
+| Liberator | Bomber | - | Long Barrels lets it be set 2 farther off |
+| Raven | Hacker | Auto-gun, Jam, Corrode | Jam lasts 8 s |
+| Banshee | Gunship | Cloak |  |
+| Battlecruiser | Cruiser | Great Cannon, Far Jump | Far Jump takes 3 s; it can be hurt all the while |
 
 ## Beasts
 
-| Original | Ours | Cost | Supply | Time | Health, armor | Speed | Weapon | Abilities | Differs |
-|---|---|---|---|---|---|---|---|---|---|
-| Drone | Ore Beetle | 50/0 | 1 | 12 | 40 | 3.94 | 5, 1.07 s, range 0.1 | - |  |
-| Overlord | Blowfly | - | - | - | 200 | 0.9 | - | - | Gone from the game with supply: nobody makes one, only the body is left |
-| Zergling | Dire Wolf | 25/0 | 0.5 | 17 | 35 | 4.13 | 5, 0.497 s, range 0.1 | - |  |
-| Baneling | Puffer | 25/25 | 0.5 | 14 | 30 | 3.5 | 16 +19 light +64 structure, 0.6 s, range 0.25 | - | Does not go for structures unless told; idle, it waits for an order |
-| Roach | Snapper | 75/25 | 2 | 19 | 145, 1 | 3.15 | 16, 1.43 s, range 4 | - | Digs in without research; cannot crawl under the ground |
-| Ravager | Bile Toad | 100/100 | 3 | 12 | 120, 1 | 3.85 | 16, 1.14 s, range 6 | Bile | Bile lands after 2.5 s |
-| Hydralisk | Quillback | 100/50 | 2 | 24 | 90 | 3.15 | 12, 0.59 s, range 5 | - |  |
-| Lurker | Burrower | 150/150 | 3 | 18 | 190, 1 | 4.13 | set: 20 +10 armored, 1.43 s, range 8 | - |  |
-| Queen | Nurse Bee | 150/0 | 2 | 36 | 175, 1 | 1.31 | 4 x2, 0.71 s, range 5<br>9, 0.71 s, range 7 (air) | Feed the Den, Moss Bulb, Transfuse |  |
-| Infestor | Sporecap | 100/150 | 2 | 36 | 90 | 3.15 | - | Fungus, Dominate, Sprout | Fungus holds, not just slows. Sprout is the Infested Terran of older patches; no Microbial Shroud |
-| Swarm Host | Brood Nest | 100/75 | 3 | 29 | 160, 1 | 3.15 | - | Hatch | Locusts cannot fly |
-| Ultralisk | Rhino | 275/200 | 6 | 39 | 500, 2 | 4.13 | 35, 0.61 s, range 1 | - |  |
-| Mutalisk | Glaive Bat | 100/100 | 2 | 24 | 120 | 5.6 | 9, 1.09 s, range 3 | - | Sharp Glaives is ours |
-| Corruptor | Blightwing | 150/100 | 2 | 29 | 200, 2 | 4.72 | 14 +6 massive, 1.36 s, range 6 | Caustic Spray |  |
-| Brood Lord | Brood Moth | 150/150 | 4 | 24 | 225, 1 | 1.97 | 20, 1.79 s, range 10 | - | Mothlings live 5 s |
-| Viper | Bloodsucker | 100/200 | 3 | 29 | 150, 1 | 4.13 | - | Abduct, Murk, Plague, Drink | Yanks no units of the other player. Drinking never kills the house |
-| Overseer | Gazer | 100/50 | 0 | 21 | 200, 1 | 2.62 | - | Impostor, Gum, Load, Unload | Straight from a larva, once the den is a Deep Den. Carries 8, the job of the Overlord. Cannot stop to see farther |
-| Dehaka | Pack Alpha | 0/0 | 0 | 45 | 650, 2 | 3.94 | 45 +15 armored, 0.9 s, range 1.2 | Leap, Roar, Devour | The hero, Dehaka's part: ours to define |
+| Original | Ours | Abilities | Differs |
+|---|---|---|---|
+| Drone | Ore Beetle | - |  |
+| Overlord | Blowfly | - | Gone from the game with supply: nobody makes one, only the body is left |
+| Zergling | Dire Wolf | - |  |
+| Baneling | Puffer | - | Does not go for structures unless told; idle, it waits for an order |
+| Roach | Snapper | - | Digs in without research; cannot crawl under the ground |
+| Ravager | Bile Toad | Bile | Bile lands after 2.5 s |
+| Hydralisk | Quillback | - |  |
+| Lurker | Burrower | - |  |
+| Queen | Nurse Bee | Feed the Den, Moss Bulb, Transfuse |  |
+| Infestor | Sporecap | Fungus, Dominate, Sprout | Fungus holds, not just slows. Sprout is the Infested Terran of older patches; no Microbial Shroud |
+| Swarm Host | Brood Nest | Hatch | Locusts cannot fly |
+| Ultralisk | Rhino | - |  |
+| Mutalisk | Glaive Bat | - | Sharp Glaives is ours |
+| Corruptor | Blightwing | Caustic Spray |  |
+| Brood Lord | Brood Moth | - | Mothlings live 5 s |
+| Viper | Bloodsucker | Abduct, Murk, Plague, Drink | Yanks no units of the other player. Drinking never kills the house |
+| Overseer | Gazer | Impostor, Gum, Load, Unload | Straight from a larva, once the den is a Deep Den. Carries 8, the job of the Overlord. Cannot stop to see farther |
+| Dehaka | Pack Alpha | Leap, Roar, Devour | The hero, Dehaka's part: ours to define |
 
 ## Plants
 
-| Original | Ours | Cost | Supply | Time | Health, armor | Speed | Weapon | Abilities | Differs |
-|---|---|---|---|---|---|---|---|---|---|
-| Probe | Root Mole | 50/0 | 1 | 12 | 20/20 | 3.94 | 5, 1.07 s, range 0.1 | - |  |
-| Zealot | Thornblade | 100/0 | 2 | 20 | 100/50, 1 | 3.15 | 8 x2, 0.86 s, range 0.1 | - | Charge does no damage of its own |
-| Stalker | Bramble Strider | 125/50 | 2 | 23 | 80/80, 1 | 4.13 | 13 +5 armored, 1.34 s, range 6 | Blink |  |
-| Sentry | Bulb Ward | 50/100 | 2 | 23 | 40/40, 1 | 3.15 | 6, 0.71 s, range 5 | Ward, Wall, Mirage | Mirage copies one ally twice, it cannot make any kind it likes |
-| Adept | Glaive Fern | 100/25 | 2 | 20 | 70/70, 1 | 3.5 | 10 +12 light, 1.61 s, range 4 | Shade |  |
-| High Templar | Sporecaller | 50/150 | 2 | 32 | 40/40 | 2.82 | 4, 1.25 s, range 6 | Spore Storm, Backfire, Merge |  |
-| Dark Templar | Nightthorn | 125/125 | 2 | 32 | 40/80, 1 | 3.94 | 45, 1.21 s, range 0.1 | Shadow Step, Merge |  |
-| Immortal | Ironbark | 275/100 | 4 | 39 | 200/100, 1 | 3.15 | 20 +30 armored, 1.04 s, range 6 | - |  |
-| Colossus | Sun Reed | 300/200 | 6 | 54 | 200/150, 1 | 3.15 | 10 +5 light x2, 1.07 s, range 7 | - |  |
-| Disruptor | Burstpod | 150/150 | 3 | 36 | 100/100, 1 | 3.15 | - | Burst | The ball flies to a place, it is not steered; spares friends |
-| Archon | Elder Bloom | 100/300 | 4 | 9 | 10/350 | 3.94 | 25 +10 bio, 1.25 s, range 3 | - |  |
-| Observer | Watchpod | 25/75 | 1 | 21 | 40/30 | 2.63 | - | - |  |
-| Warp Prism | Seed Gate | 250/0 | 2 | 36 | 80/100 | 4.13 | - | Load, Unload | Rooted, it can load and unload too |
-| Phoenix | Kite Bloom | 150/100 | 2 | 25 | 120/60 | 5.95 | 5 +5 light x2, 0.79 s, range 5 | Lift | Range is not upgraded |
-| Void Ray | Dew Lens | 200/150 | 4 | 38 | 150/100 | 3.85 | 6 +4 armored, 0.36 s, range 6 | Align |  |
-| Oracle | Snapvine | 150/150 | 3 | 37 | 100/60 | 5.6 | 15 +7 light, 0.61 s, range 4 | Reveal, Stasis Trap | Beam costs no energy. Trap is no body one could shoot, it only runs out after 170 s |
-| Tempest | Storm Lotus | 250/175 | 5 | 43 | 200/100, 2 | 3.15 | 40, 2.36 s, range 10<br>30 +22 massive, 2.36 s, range 13 (air) | - |  |
-| Carrier | Pollen Mother | 350/250 | 6 | 64 | 300/150, 2 | 2.62 | 5 x2, 2.14 s, range 8 | - | Drones cannot be shot and are always 8 |
-| Mothership | Canopy Ark | 400/400 | 8 | 79 | 350/350, 2 | 2.62 | 6 x6, 1.58 s, range 7 | Canopy, Time Warp, Recall | Canopy is cast (20 s in 50), not always on; bigger body and price than after 5.0.12 |
+| Original | Ours | Abilities | Differs |
+|---|---|---|---|
+| Probe | Root Mole | - |  |
+| Zealot | Thornblade | - | Charge does no damage of its own |
+| Stalker | Bramble Strider | Blink |  |
+| Sentry | Bulb Ward | Ward, Wall, Mirage | Mirage copies one ally twice, it cannot make any kind it likes |
+| Adept | Glaive Fern | Shade |  |
+| High Templar | Sporecaller | Spore Storm, Backfire, Merge |  |
+| Dark Templar | Nightthorn | Shadow Step, Merge |  |
+| Immortal | Ironbark | - |  |
+| Colossus | Sun Reed | - |  |
+| Disruptor | Burstpod | Burst | The ball flies to a place, it is not steered; spares friends |
+| Archon | Elder Bloom | - |  |
+| Observer | Watchpod | - |  |
+| Warp Prism | Seed Gate | Load, Unload | Rooted, it can load and unload too |
+| Phoenix | Kite Bloom | Lift | Range is not upgraded |
+| Void Ray | Dew Lens | Align |  |
+| Oracle | Snapvine | Reveal, Stasis Trap | Beam costs no energy. Trap is no body one could shoot, it only runs out after 170 s |
+| Tempest | Storm Lotus | - |  |
+| Carrier | Pollen Mother | - | Drones cannot be shot and are always 8 |
+| Mothership | Canopy Ark | Canopy, Time Warp, Recall | Canopy is cast (20 s in 50), not always on |
 
 ## Different on purpose
 

@@ -61,7 +61,7 @@ Overlap is the mean over all bodies of how deep each stands in its worst neighbo
 ## What it changed in the game
 
 - **Workers earn more, and the same at every base**: 610 to 655 ore in the first minute on every map with every commander, where it was 385 to 675. The way to a patch used to end at any free cell beside it, for some bases on the far side.
-- Loaders carry 7 instead of 10, so that two still bring about 225 ore, as docs/units.md says.
+- Loaders carry 7 instead of 10, so that two still bring about 225 ore (no Loaders any more: docs/values.md has the income).
 - Units react up to 0.2 s later, and set out for a foe beyond their range up to 0.4 s later.
 
 ## The tick beside the drawing

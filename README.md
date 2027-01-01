@@ -34,6 +34,6 @@ The keys are StarCraft II's: drag a box, right click, A and click to attack-move
 | `art/`, `art3d/` | pictures of the HUD; models, land and effects, read as bytes |
 | `tools/` | the scripts that make the art, and those that take pictures and times |
 | `tests/` | one file a check |
-| `docs/` | [the plan](docs/plan.md); the sim: [sim](docs/sim.md), [units](docs/units.md), [speed](docs/speed.md), [layouts](docs/layouts.md); the view: [board](docs/3d.md), [painted](docs/painted.md), [models](docs/models.md), [land](docs/land.md), [effects](docs/effects.md), [controls](docs/controls.md) |
+| `docs/` | [the plan](docs/plan.md); the sim: [sim](docs/sim.md), [units](docs/units.md), [values](docs/values.md), [speed](docs/speed.md), [layouts](docs/layouts.md); the view: [board](docs/3d.md), [painted](docs/painted.md), [models](docs/models.md), [land](docs/land.md), [effects](docs/effects.md), [controls](docs/controls.md) |
 
 An earlier state with other styles (pixel, smooth, HD) is on the branch `claude/archive-all-styles`.
