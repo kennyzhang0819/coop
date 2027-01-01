@@ -71,7 +71,8 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(c.p)
 	var r: float = s.fx.world.Defs.ABILITIES.nuke.r
 	s.fx.light(g + Vector3(0, 3, 0), Color(1, 0.8, 0.5), 9.0, r * 2.2, 0.9)
-	s.film(S.STAR, S.SUN, g + Vector3(0, 1.2, 0), 4.0, 5.5, 0.22)
+	s.flash(g + Vector3(0, 1.2, 0), 6.0, S.FIRE)
+	s.lay(S.LIGHT, S.FIRE, g, r * 1.2, r * 1.3, 0.9)
 	s.lay(S.BURNT, S.EARTH, g, r * 0.96, r * 0.96, 8.0, 9.0, 0.06, 0.4, Color(0.5, 0.46, 0.52, 0.8))
 	s.lay(S.CRACKS, S.FIRE, g, r * 0.78, r * 0.80, 6.0, 13.0, 0.08, 1.0)
 	s.lay(S.RAYS, S.FIRE, g, r * 0.3, r * 0.98, 0.42, 26.0)
@@ -131,6 +132,7 @@ static func done_yamato(s: S, u: RefCounted, c: Dictionary) -> void:
 		was = p
 	if t != null:
 		b = s.fx.skin_of(t, b, way)
+	s.lay(S.LIGHT, S.FIRE, s.fx.land_at(Vector2(a.x, a.z)), 3.0, 3.2, 0.3)
 	s.burst(b, 1.9, S.FIRE, 0.05)
 	s.film(S.BLAST, S.FIRE, b + s.fx.spread(0.7, 0.5), 0.9, 1.3, 0.6, 0.16)
 	s.fx.throw_(s.fx.shards, b, 7, way * 0.4 + Vector3.UP * 0.4, 5.0, 0.13, Color(0.45, 0.43, 0.45), 0.6, 0.05)
@@ -282,17 +284,19 @@ static func cast_unload(s: S, u: RefCounted, e: Dictionary) -> void:
 
 
 static func _hatch(s: S, u: RefCounted, g: Vector3, up: bool) -> void:
-	var paint: int = {"beasts": S.PETAL, "plants": S.DEW}.get(u.d.race, S.BLUE)
+	var paint: int = {"beasts": S.BILE, "plants": S.DEW}.get(u.d.race, S.BLUE)
 	var top: Vector3 = s.fx.body_of(u, 0.3)
-	if top.distance_to(g) < 0.8:
-		g = s.fx.land_at(u.pos + Vector2.from_angle(u.face) * (u.r + 0.4))
-	s.lay(S.COG if u.d.race == "humans" else S.PETALS, paint, g, 1.0 if up else 0.3, 0.35 if up else 1.15, 0.5, 10.0)
-	for i in 5:
-		var d := Vector3(cos(i * TAU / 5.0), 0, sin(i * TAU / 5.0)) * 0.45
+	if top.distance_to(g) < 0.8 or u.pos.distance_to(Vector2(g.x, g.z)) < u.r + 0.3:
+		g = s.fx.land_at(u.pos + Vector2(0, u.r + 0.9))
+	s.lay(S.COG, paint, g, 1.9 if up else 0.5, 0.7 if up else 1.9, 0.6, 12.0, 0.0, 0.0, Color.WHITE, 2.5)
+	s.lay(S.LIGHT, paint, g, 2.0, 2.2, 0.6)
+	s.stroke(paint, top, g, 0.16, 0.62, 0.5, 0.0, 0, 0.10, -0.6, Color(1, 1, 1, 0.55)) # a cone of light
+	for i in 7:
+		var d := Vector3(cos(i * TAU / 7.0), 0, sin(i * TAU / 7.0)) * 0.75
 		var a := g + d + Vector3(0, 0.1, 0)
 		var b := top + d * 0.3
-		s.stroke(paint, a if up else b, b if up else a, 0.03, 0.09, 0.35, 0.03 * i, 0, 0.14, 0.8)
-	s.film(S.STAR, paint, top if up else g + Vector3(0, 0.3, 0), 0.5, 0.8, 0.22, 0.12)
+		s.stroke(paint, a if up else b, b if up else a, 0.03, 0.12, 0.42, 0.05 * i, 0, 0.16, 0.8)
+	s.film(S.STAR, paint, top if up else g + Vector3(0, 0.3, 0), 0.8, 1.3, 0.24, 0.14)
 
 
 ## The ship winds itself up; where it will be, a cog of light turns ever faster.
@@ -322,10 +326,14 @@ static func done_jump(s: S, u: RefCounted, c: Dictionary) -> void:
 ## It is set down with a clank, and unfolds.
 static func cast_autogun(s: S, u: RefCounted, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.to)
-	s.stroke(S.BLUE, s.fx.body_of(u, 0.3), g, 0.05, 0.12, 0.25, 0.0, 0, 0.08, 0.8)
-	s.lay(S.COG, S.BLUE, g, 0.4, 1.15, 0.5, 10.0, 0.06, 0.0, Color.WHITE, 2.5)
-	s.film(S.RING, S.DUST, g + Vector3(0, 0.08, 0), 0.6, 1.2, 0.55, 0.08, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
-	s.fx.sparks(g + Vector3(0, 0.4, 0), Vector3.UP, 6, 3.2, Color(1.0, 0.8, 0.4), 0.08)
+	s.stroke(S.BLUE, s.fx.body_of(u, 0.3), g, 0.06, 0.20, 0.28, 0.0, 0, 0.08, 0.8)
+	s.flash(g + Vector3(0, 0.4, 0), 1.3, S.BLUE, 0.07)
+	s.lay(S.COG, S.BLUE, g, 0.6, 1.9, 0.7, 12.0, 0.06, 0.0, Color.WHITE, 2.5)
+	s.film(S.RING, S.DUST, g + Vector3(0, 0.08, 0), 0.9, 1.8, 0.65, 0.08, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
+	for i in 4:
+		var d := Vector3(cos(i * 1.57 + 0.8), 0.3, sin(i * 1.57 + 0.8))
+		s.film(S.PUFF, S.STEAM, g + d * 0.5, 0.35, 0.75, 0.6, 0.1, d * 2.4)
+	s.fx.sparks(g + Vector3(0, 0.4, 0), Vector3.UP, 12, 4.2, Color(1.0, 0.8, 0.4), 0.08)
 
 
 # --- what changes its form ---
@@ -363,8 +371,8 @@ static func zone_reveal(s: S, z: Dictionary) -> void:
 		s.stroke(S.BLUE, g + Vector3(0, 22, 0), g, 0.10, 0.5, 0.45, 0.0, 0, 0.10, 0.5)
 		s.lay(S.COG, S.BLUE, g, 0.6, 2.4, 0.8, 12.0, 0.1, 0.0, Color.WHITE, 1.5)
 	else:
-		s.lay(S.PETALS, S.DEW, g, 0.5, 2.6, 0.9, 9.0)
-		s.petals(g + Vector3(0, 0.4, 0), Color(0.55, 0.95, 0.88), 8, 3.0)
+		s.lay(S.EYE, S.DEW, g, 2.4, 2.8, 1.4, 9.0)
+		s.lay(S.LIGHT, S.DEW, g, z.r * 0.6, z.r * 0.7, 0.6)
 
 
 ## A machine's blue cog opens over the field, and everybody in it is riveted.

@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 #include "fog.gdshaderinc"
 // The painted films of tools/fx_painted/films.py, cut into flat tones. One read a dot.
 // columns: way (m/s), (half its size at first, at last, fall), (angle, drag, how it stands: 0 faces the eye, 1 along its way, 2 flat on the ground), place
-// custom: born, life, film + 16 x paint + 256 x paint of what is burnt out, seed. color: what it is multiplied with, and how much covers
+// custom: born, life, film + 16 x paint + 512 x paint of what is burnt out, seed. color: what it is multiplied with, and how much covers
 
 uniform bool lies = false; // in the fog of war
 uniform float now = 0.0;
@@ -21,7 +21,7 @@ void vertex() {
 	p = age / max(INSTANCE_CUSTOM.y, 0.001);
 	int code = int(INSTANCE_CUSTOM.z + 0.5);
 	tint = COLOR;
-	kind = vec4(float(code % 16), float(code / 16 % 16), float(code / 256), step(0.5, INSTANCE_CUSTOM.w));
+	kind = vec4(float(code % 16), float(code / 16 % 32), float(code / 512), step(0.5, INSTANCE_CUSTOM.w));
 	if (p < 0.0 || p >= 1.0) {
 		VERTEX = vec3(0.0, 0.0, 1000.0);
 	} else {
@@ -85,7 +85,7 @@ void fragment() {
 	if (which == 0 || which == 9) {
 		c = mix(paint(int(kind.z + 0.5), t.r, 0.035), c, smoothstep(0.36, 0.42, t.b));
 	}
-	c = pow(c * tint.rgb, vec3(2.2));
+	c = shine(pow(c * tint.rgb, vec3(2.2)), int(kind.y + 0.5), t.r, lies ? 0.0 : (which == 0 || which == 9 ? smoothstep(0.36, 0.42, t.b) : 1.0) * (1.0 + 0.9 * exp(-p * 9.0)));
 	ALBEDO = lies ? fogged(c, spot) : c;
 	ALPHA = cover;
 }
