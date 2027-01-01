@@ -80,6 +80,9 @@ def clips(m):
             if i:
                 p.move(f"seg{i}", 0, 0, 0.03 * flare - 0.15 * gone)
                 p.turn(f"seg{i}", x=16 * gone, y=7 * gone)
+        dark = ease(s, (0, 1), (0.30, 1.035), (0.42, 1.035), (0.47, 0.80))
+        for i in range(4):
+            p.size(f"lit{i}", (dark, dark, 1))
         p.size("head", 1 / whole)                                                        # the head does not swell with the belly
         p.turn("head", x=-16 * flare + 26 * gone, z=14 * gone)
         open_ = 26 * flare + 14 * slack

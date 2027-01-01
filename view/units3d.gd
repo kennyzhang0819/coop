@@ -17,6 +17,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
+const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -329,9 +330,11 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)
-			if u.d.art == "guard_tower":
+			if u.d.art in HEADS:
 				o.head = Turn.new()
 				o.head.bone = b.find_bone("head")
+				o.look_at = HEADS[u.d.art]
+				o.head.angle = o.look_at
 				b.add_child(o.head)
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
@@ -371,6 +374,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			_layer(o).start(o.play.get_animation(blow), over)
 	elif tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
+	elif u.structure and not u.queue.is_empty() and o.play.has_animation("work"):
+		clip = "work"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
@@ -531,7 +536,8 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 				p.stop(true)
 			p.speed_scale = 1.0
 			p.play(clip, 0.0 if again else 0.1)
-	if u.fire_tick > since and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+	var beams: bool = facts_of(u.d.art).clips.get(attack_clip(u), {}).get("loop", false) # never rests, and has no blow of its own
+	if u.fire_tick > since and not beams and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()
 

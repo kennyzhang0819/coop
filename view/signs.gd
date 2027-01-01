@@ -133,7 +133,7 @@ func _camp(c: Dictionary) -> void:
 		if left > 0.0:
 			_loud(at, "Back in " + Brush.clock(ceilf(left)), play.hud.font_px(14), Brush.DIM, 0)
 		elif w.tick > c.back + w.TICK and not w.near(c.at, 9.0, 0).is_empty(): # they wait for that, _keep_camp in sim/camps.gd
-			_loud(at, "Back when you have left", play.hud.font_px(14), Brush.DIM, 0)
+			_loud(at, "Returns when you leave", play.hud.font_px(14), Brush.DIM, 0)
 		return
 	_loud(at, c.d.name, play.hud.font_px(16), Brush.GOLD, 0)
 	for i in int(c.d.level):
