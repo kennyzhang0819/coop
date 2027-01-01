@@ -228,7 +228,7 @@ func _keys() -> void:
 		columns.append(["On the card"])
 	var row: float = hud.px(25)
 	var each: float = hud.px(246)
-	var s := _tabbed(246 * columns.size() + 40, 14 * 25 + 54)
+	var s := _tabbed(246 * columns.size() + 40, 15 * 25 + 50)
 	for c in columns.size():
 		var x: float = s[0].position.x + hud.px(24) + c * each
 		var y: float = s[2] - hud.px(8)

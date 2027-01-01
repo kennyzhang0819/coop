@@ -397,6 +397,9 @@ func helpers() -> Array:
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
+	var idlers: int = play.select.idlers().size()
+	if idlers > 0:
+		out.append({"id": "idlers", "pic": Brush.icon("dig"), "text": str(idlers), "col": Brush.WARN, "act": play.orders.idlers, "tip": func() -> Dictionary: return {"name": "Idle workers", "key": Keys.says(Keys.of("idlers"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
 		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": Keys.says(Keys.of("bowers"))}})

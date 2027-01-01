@@ -11,6 +11,7 @@ const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest firs
 const ACTIONS := {
 	"amove": ["Attack", "Units", "A"], "stop": ["Stop", "Units", "S"], "hold": ["Hold Position", "Units", "H"], "move": ["Move", "Units", "M"], "patrol": ["Patrol", "Units", "P"],
 	"build": ["Build", "Base", "B"], "advanced": ["Build Advanced", "Base", "V"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
+	"idlers": ["Idle workers", "Base", "F4"],
 	"base": ["Next base", "Base", "Backspace"],
 	"army": ["Whole army", "Army", "F2"], "kind": ["Next kind in the selection", "Army", "Tab"], "event": ["Where something happened", "Army", "Space"], "ping": ["Ping, hold for more", "Army", "Alt+G"],
 	"power1": ["First power", "Powers", "Alt+Q"], "power2": ["Second power", "Powers", "Alt+W"], "power3": ["Third power", "Powers", "Alt+E"], "power4": ["Fourth power", "Powers", "Alt+R"],

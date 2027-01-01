@@ -12,7 +12,7 @@ Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures:
 | --- | --- |
 | always | map, clock, ore, oil, the army and its cap, the powers, the menu |
 | over the land | over a house what it makes, with a gold edge while it goes on, and what it waits for; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
-| only while there are any | the build button, the houses that make units, the army, ready bowers, control groups (over the map); news above them |
+| only while there are any | the build button, the houses that make units, the army, idle workers, ready bowers, control groups (over the map); news above them |
 | a unit or a house | portrait, life, weapon, armour, speed; the queue (ten, then +n), passengers; its commands |
 | up to 12 units | each by himself, with his life |
 | more | their kinds. While the pointer rests on one its single units stand above it, up to 40 |
