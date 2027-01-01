@@ -15,7 +15,7 @@
 "b_armor":{"name":"Beast Hide","icon":"hold","k":"W","levels":3,"cost":[150,150],"step":[75,75],"time":114,"text":"+1 armor.","step_time":21.5},
 "hive1":{"name":"Deep Den","icon":"rise","k":"K","cost":[150,100],"time":57,"req":"brood_pit","text":"Opens the second tier."},
 "hive2":{"name":"Ancient Den","icon":"rise","k":"L","cost":[200,150],"time":71,"req":"milk_den","text":"Opens the third tier."},
-"fly_speed":{"name":"Bigger Wings","icon":"move","k":"J","cost":[75,75],"time":43,"text":"Blowflies: three times as fast. Gazers: +80% speed."},
+"fly_speed":{"name":"Bigger Wings","icon":"move","k":"J","cost":[75,75],"time":43,"text":"Gazers: +80% speed."},
 "wolf_speed":{"name":"Long Legs","icon":"move","k":"Q","cost":[100,100],"time":79,"text":"Dire Wolves: +60% speed."},
 "wolf_rage":{"name":"Rage","icon":"blood","k":"W","cost":[200,200],"time":93,"req":"hive2","text":"Dire Wolves: +40% attack speed."},
 "puffer_roll":{"name":"Rolling","icon":"dig","k":"Q","cost":[100,100],"time":71,"req":"hive1","text":"Puffers: +18% speed, +5 health."},

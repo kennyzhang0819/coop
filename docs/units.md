@@ -32,7 +32,7 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 | Original | Ours | Cost | Supply | Time | Health, armor | Speed | Weapon | Abilities | Differs |
 |---|---|---|---|---|---|---|---|---|---|
 | Drone | Ore Beetle | 50/0 | 1 | 12 | 40 | 3.94 | 5, 1.07 s, range 0.1 | - |  |
-| Overlord | Blowfly | 100/0 | 0 | 18 | 200 | 0.9 | - | - | Carries nobody and drops no moss |
+| Overlord | Blowfly | - | - | - | 200 | 0.9 | - | - | Gone from the game with supply: nobody makes one, only the body is left |
 | Zergling | Dire Wolf | 25/0 | 0.5 | 17 | 35 | 4.13 | 5, 0.497 s, range 0.1 | - |  |
 | Baneling | Puffer | 25/25 | 0.5 | 14 | 30 | 3.5 | 16 +19 light +64 structure, 0.6 s, range 0.25 | - | Does not go for structures unless told; idle, it waits for an order |
 | Roach | Snapper | 75/25 | 2 | 19 | 145, 1 | 3.15 | 16, 1.43 s, range 4 | - | Digs in without research; cannot crawl under the ground |
@@ -47,7 +47,7 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 | Corruptor | Blightwing | 150/100 | 2 | 29 | 200, 2 | 4.72 | 14 +6 massive, 1.36 s, range 6 | Caustic Spray |  |
 | Brood Lord | Brood Moth | 150/150 | 4 | 24 | 225, 1 | 1.97 | 20, 1.79 s, range 10 | - | Mothlings live 5 s |
 | Viper | Bloodsucker | 100/200 | 3 | 29 | 150, 1 | 4.13 | - | Abduct, Murk, Plague, Drink | Yanks no units of the other player. Drinking never kills the house |
-| Overseer | Gazer | 50/50 | 0 | 12 | 200, 1 | 2.62 | - | Impostor, Gum, Load, Unload | Carries 8, the job of the Overlord. Cannot stop to see farther |
+| Overseer | Gazer | 100/50 | 0 | 21 | 200, 1 | 2.62 | - | Impostor, Gum, Load, Unload | Straight from a larva, once the den is a Deep Den. Carries 8, the job of the Overlord. Cannot stop to see farther |
 | Dehaka | Pack Alpha | 0/0 | 0 | 45 | 650, 2 | 3.94 | 45 +15 armored, 0.9 s, range 1.2 | Leap, Roar, Devour | The hero, Dehaka's part: ours to define |
 
 ## Plants

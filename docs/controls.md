@@ -32,6 +32,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | --- | --- | --- |
 | A S H P M | F X Z P M | attack, stop, hold, patrol, move |
 | Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
+| G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
 | B, V | B, N | the houses to build, two pages, whoever is selected; afterwards he is selected again |
 | W | Y | all Bowers, unless the card has that key |
 | Alt+Q W E R | Alt+Q F E R | the commander's powers |

@@ -13,7 +13,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
-| Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
+| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg) | - | Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
@@ -158,33 +158,16 @@ Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/
 
 ## The colours of the Beasts
 
-Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
+The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is crimson, gold or violet. Measured with `tools/team_share.gd`.
 
-![Dire Wolf and Impostor, before and after](images/units/badge_trial_beasts.jpg)
-
-| | Its own | The owner's | |
-| --- | --- | --- | --- |
-| Dire Wolf | ash black, embers deep in the mane | war paint: brow, spine, three fingers over each haunch | done, 8 % |
-| Impostor | a cloak sewn of moss, ochre and plum, over fox red | the scarf | done, 12 % |
-| Quillback | chestnut, quills ringed cream and dark brown | a rag knotted round the quills | to do |
-| Rhino | basalt grey, a mane of rust | the flag and the cloth under it | to do |
-| Brood Moth | ivory wings with golden eyes | a silk sash round the breast | to do |
-| Ore Beetle | polished bronze | one stripe over the shell | to do |
-| Snapper | jade skin, a shell of dark stone | the ring of shields along the ridge | to do |
-| Puffer | olive, the gas shining through | a kerchief | to do |
-| Bile Toad | aubergine, a pale throat | the strap round his vat | to do |
-| Gazer | copper, scales of the eye | a scarf behind the eye | to do |
-| Nurse Bee | white wool and honey | the apron over her honey | to do |
-| Burrower | mud gold | the cloth between the ribs of his back | to do |
-| Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
-| Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
-| Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
-| Locust | straw green | a band over the wing cases | done, 8 % |
-| Brood Nest | clay, with the comb's amber | a garland round the comb | done, 12 % |
-| Mothling | chalk and silver | a ribbon, tied in a bow | done, 10 % |
-| Blowfly | bottle green, shining | a ribbon at the waist | to do |
-| Sporecap, Sporeling | mauve hats, pale warts | the hatband | done, 11 and 13 % |
-| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others | done, 12 % |
+| | Its own | The owner's |
+| --- | --- | --- |
+| Mothling | chalk and silver | a ribbon, tied in a bow |
+| Sporecap, Sporeling | sea-teal hats with cream warts | the hatband |
+| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others |
+| Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
+| Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
+| Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 
 ## The Humans, painted
 

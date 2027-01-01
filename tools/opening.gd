@@ -36,7 +36,7 @@ func _ours(f: Callable) -> Array:
 
 
 func _army() -> Array:
-	return _ours(func(u: RefCounted) -> bool: return not u.structure and not u.ghost and not u.worker and u.kind != "blowfly")
+	return _ours(func(u: RefCounted) -> bool: return not u.structure and not u.ghost and not u.worker)
 
 
 func _play(me: String) -> void:
