@@ -24,7 +24,7 @@ static var _south := -1.0 # height of the map if it is the mirrored one, else 0
 ## A place on `trains` as first drawn, high ground in the south; the map was mirrored since, and old versions are measured too.
 static func at(x: float, y: float) -> Vector2:
 	if MIDS.has(mission):
-		return (MIDS[mission] + Vector2(x - 66.0, 57.0 - y)).clamp(Vector2(4, 4), Vector2(world.size) - Vector2(4, 4))
+		return (MIDS[mission] + Vector2(x - 66.0, 57.0 - y)).clamp(Vector2(4, 4), Vector2(236, 236))
 	if _south < 0.0:
 		var m := Defs.read("res://data/maps/trains.json")
 		_south = float(m.size[1]) if m.starts[0][1] < m.size[1] / 2.0 else 0.0

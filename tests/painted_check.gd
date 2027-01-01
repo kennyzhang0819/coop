@@ -28,14 +28,13 @@ func _init() -> void:
 		var m := Dresser.of(w.map, name, Looks.of(name))
 		ok(m.get_script().resource_path.contains("hd_painted"), "the %s is painted, %s ms" % [name, m.took])
 		_painted(m, w, LOOK_AT[name])
-		if name.ends_with("_wide"):
-			m.show_dens([], 1.0)
-			ok(m.dens.size() == 2 and not m.dens[0].node.visible, "no ground of the Blight where no den stands")
-			m.show_dens([m.dens[0].at], 0.1)
-			ok(m.dens[0].node.visible and not m.dens[1].node.visible, "where one stands it lies")
-			for i in 130:
-				m.show_dens([], 0.1)
-			ok(not m.dens[0].node.visible, "and it withers when he has fallen")
+		m.show_dens([], 1.0)
+		ok(m.dens.size() == 2 and not m.dens[0].node.visible, "no ground of the Blight where no den stands")
+		m.show_dens([m.dens[0].at], 0.1)
+		ok(m.dens[0].node.visible and not m.dens[1].node.visible, "where one stands it lies")
+		for i in 130:
+			m.show_dens([], 0.1)
+		ok(not m.dens[0].node.visible, "and it withers when he has fallen")
 		if name == "foundry":
 			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
 			m.signal_on("north_in", true)

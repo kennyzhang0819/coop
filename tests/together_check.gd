@@ -108,6 +108,8 @@ func _pings() -> void:
 
 
 func _ally() -> void:
+	world.spawn("bloomwood", 1, Vector2(92.5, 19.5)) # no map has a place for him now
+	world.step()
 	world.players[1].ore = 432.0
 	await _frames()
 	var s := _tip(play.hud.top, "ally")
