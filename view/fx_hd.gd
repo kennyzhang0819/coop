@@ -733,6 +733,15 @@ func _on_cast(e: Dictionary) -> void:
 	super(e)
 
 
+## The beam of who aims leaves from his weapon, not from his belly.
+func _over(p: Vector2) -> Vector3:
+	for team in 2:
+		for u: RefCounted in world.near(p, 0.05, team):
+			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+	return super(p)
+
+
 func _on_land(e: Dictionary) -> void:
 	for o: Dictionary in _shots:
 		if o.s.p == e.pos:

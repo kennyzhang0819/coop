@@ -1,0 +1,58 @@
+{
+ "faction": "humans",
+ "height": 1.41,
+ "wide": 1.45,
+ "tris": 8354,
+ "parts": 45,
+ "bones": 35,
+ "stride": 1.491,
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.433,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 1.067,
+   "loop": false,
+   "hit": 0.12
+  },
+  "snipe": {
+   "seconds": 2.1,
+   "loop": false,
+   "hit": 1.43
+  },
+  "nuke": {
+   "seconds": 2.4,
+   "loop": true,
+   "hit": 0.0
+  },
+  "blackout": {
+   "seconds": 0.9,
+   "loop": false,
+   "hit": 0.08,
+   "upper": "chest"
+  },
+  "cloak": {
+   "seconds": 0.8,
+   "loop": false,
+   "hit": 0.3,
+   "upper": "chest"
+  },
+  "death": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ }
+}
