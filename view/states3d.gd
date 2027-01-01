@@ -227,11 +227,11 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 
 
 ## What one sees through: of a baked body its own skin shines through a little, or a unit that is always cloaked would never show
-## its paint. One material a look, kind and owner.
+## its paint. One material a look, kind and colour.
 func _ghost(look: String, u: RefCounted) -> ShaderMaterial:
 	if not Units.Hd.has(u.d.art):
 		return ghosts[look]
-	var key := "%s|%s|%d" % [look, u.d.art, u.owner]
+	var key := "%s|%s|%s" % [look, u.d.art, Units.dye_of(u.d.art, u.owner).to_html()]
 	if not ghosts.has(key):
 		var m: ShaderMaterial = ghosts[look].duplicate()
 		m.set_shader_parameter("skin", Units.Hd._map(u.d.art + "_a"))

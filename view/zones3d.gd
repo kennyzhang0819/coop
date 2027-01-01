@@ -43,7 +43,7 @@ func paint_of(z: Dictionary) -> int:
 
 
 static func side(owner: int) -> Color:
-	return Units.OWNERS[mini(owner, 3)].lerp(Color.WHITE, 0.15)
+	return Units.Dyes.owner(owner).lerp(Color.WHITE, 0.15)
 
 
 func put(kind: int, at: Vector3, r: float, gone: float, lasts: float, age: float, tint: Color, strong := 1.0, index := 0, paint := 0, harms := false) -> void:

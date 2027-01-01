@@ -38,7 +38,7 @@ func draw() -> void:
 		var st: int = hud.state("me_" + k, r)
 		var face := Rect2(r.get_center().x - hud.px(48), r.position.y, hud.px(96), hud.px(96))
 		if on:
-			Brush.frame(menu, "a_dab_white", face.grow(hud.px(6)), Color("c8323c"))
+			Brush.frame(menu, "a_dab_white", face.grow(hud.px(6)), hud.colour_of_owner(0).lerp(Color("2c2038"), 0.4))
 		elif st > 0:
 			Brush.frame(menu, "a_dab_white", face.grow(hud.px(4)), Color(Brush.GOLD, 0.25))
 		Brush.picture(menu, Brush.kind(Defs.UNITS[c.hall].art), face.grow(-hud.px(2)), Color.WHITE if on or st > 0 else Color(0.66, 0.63, 0.74))

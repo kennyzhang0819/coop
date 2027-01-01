@@ -16,7 +16,18 @@ const OIL := Color("8df0b4")
 static var plain: FontFile
 static var bold: FontFile
 
+static var own := Color.WHITE # the player's colour, of the cloth in icons
+static var dye := Color.WHITE # and in portraits: what the unit's shader makes of it
+
 static var _kept := {}
+
+
+## The player's colour, as view/shaders3d/unit_painted.gdshader lays it on.
+static func dye_with(c: Color) -> void:
+	own = c
+	var l := c.srgb_to_linear()
+	var grey := l.r * 0.3 + l.g * 0.6 + l.b * 0.1
+	dye = (Color(maxf(0.01, lerpf(grey, l.r, 1.5)), maxf(0.01, lerpf(grey, l.g, 1.5)), maxf(0.01, lerpf(grey, l.b, 1.5))).linear_to_srgb()) * Color(1.05, 1.05, 1.05)
 
 
 ## A picture of art/hud/, or null. With mipmaps: it is drawn in many sizes.
@@ -41,7 +52,11 @@ static func picture(ci: CanvasItem, path: String, box: Rect2, tint := Color.WHIT
 		return
 	var k := minf(box.size.x / t.get_width(), box.size.y / t.get_height())
 	var s := t.get_size() * k
-	ci.draw_texture_rect(t, Rect2(box.position + (box.size - s) / 2.0, s), false, tint)
+	var r := Rect2(box.position + (box.size - s) / 2.0, s)
+	ci.draw_texture_rect(t, r, false, tint)
+	var cloth := tex(path.get_base_dir() + "/dye/" + path.get_file())
+	if cloth != null:
+		ci.draw_texture_rect(cloth, r, false, tint * (dye if path.begins_with("faces") else own))
 
 
 static func frame(ci: CanvasItem, name: String, r: Rect2, tint := Color.WHITE) -> void:

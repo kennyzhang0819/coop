@@ -69,7 +69,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- **The owner's colour** covers about a quarter of a unit at most, as the game's camera sees it, in few large pieces; beside it a unit has colours of its own (`tools/team_share.gd` measures). Owners' colours (`OWNERS` in `view/units3d.gd`): the player crimson, the ally gold, the Blight violet, and no blue: the owner of the game does not like it. For some hours on 1 January 2027 it was to be a badge of a tenth only; they took that back. The Blight's cloth has colours of its own (`view/dyes.gd`).
+- **The owner's colour** covers about a quarter of a unit at most, as the game's camera sees it, in few large pieces; beside it a unit has colours of its own (`tools/team_share.gd` measures). Owners' colours (`view/dyes.gd`): the player's as he chooses it in the settings, [gold or one of six others](images/hud/colours.jpg) (`tools/colours_shot.gd`), the ally crimson, the Blight violet, and no blue: the owner of the game does not like it. For some hours on 1 January 2027 it was to be a badge of a tenth only; they took that back. The Blight's cloth has colours of its own (`view/dyes.gd`).
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -205,7 +205,7 @@ Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/
 
 ## The colours of the Beasts
 
-The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is crimson, gold or violet. Measured with `tools/team_share.gd`.
+The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is a colour a player can choose, or violet. Measured with `tools/team_share.gd`.
 
 | | Its own | The owner's |
 | --- | --- | --- |

@@ -2,7 +2,9 @@ extends SceneTree
 ## Portraits for the HUDs of docs/hud-ideas.md, drawn from the units' own models into art/hud/faces/<art>.webp:
 ## xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor out=<dir> [only=archer,brute] [part=0/3]
 
+const Units := preload("res://view/units3d.gd")
 const SIZE := 192
+const GREY := 0.62
 ## Who would look like another at 30 pixels from where all are seen: yaw, pitch.
 const VIEWS := {"skyhawk": [-40.0, 62.0]}
 const LOW := {"orc_warlord": [3.0, 0.95]} # pitch and moment of the idle, where a crown would hide the face
@@ -13,13 +15,17 @@ func _init() -> void:
 	var out := "res://art/hud/faces"
 	var only: PackedStringArray = []
 	var part := [0, 1]
+	var real: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			out = a.substr(4)
 		elif a.begins_with("only="):
 			only = a.substr(5).split(",")
+		elif a.begins_with("real="):
+			real = a.substr(5).split(",")
 		elif a.begins_with("part="):
 			part = [int(a.substr(5).get_slice("/", 0)), int(a.get_slice("/", 1))]
+	DirAccess.make_dir_recursive_absolute(out + "/dye")
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame
@@ -73,6 +79,7 @@ func _init() -> void:
 				if o.play.has_animation(c):
 					o.play.play(c)
 					o.play.advance(LOW.get(d.art, [0, 0.3])[1])
+					o.play.speed_scale = 0.0 # the same moment in every picture of him
 					break
 		for m: MeshInstance3D in o.meshes:
 			m.set_instance_shader_parameter("life", 1.0)
@@ -99,8 +106,22 @@ func _init() -> void:
 			RenderingServer.render_loop_enabled = false
 			var img := vp.get_texture().get_image()
 			if turn == 2:
-				img.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
-				img.save_webp("%s/%s.webp" % [out, d.art], true, 0.86)
+				img = await _small(vp, img)
+				if u.owner != 0 or Units.Dyes.OF.has(d.art):
+					_save(img, out, d.art)
+					break
+				var two: Array = []
+				for c: Color in [Color.BLACK, Color(GREY, GREY, GREY)]:
+					_dye(o.meshes, c)
+					two.append(await _small(vp))
+				var parts := apart(two[0], two[1])
+				_save(parts[0], out, d.art)
+				if parts.size() > 1:
+					_save(parts[1], out + "/dye", d.art)
+				for c: String in real: # to hold against what the HUD makes of the two
+					_dye(o.meshes, Color(c))
+					(await _small(vp)).save_png("%s/%s_%s.png" % [out, d.art, c])
+				_dye(o.meshes, Units.Dyes.owner(0))
 				break
 			var used := img.get_used_rect()
 			if not used.has_area():
@@ -118,3 +139,49 @@ func _init() -> void:
 		await process_frame
 	print("%d portraits" % done.size())
 	quit()
+
+
+static func _save(img: Image, dir: String, art: String) -> void:
+	img.save_webp("%s/%s.webp" % [dir, art], true, 0.86)
+
+
+func _small(vp: SubViewport, img: Image = null) -> Image:
+	if img == null:
+		RenderingServer.render_loop_enabled = true
+		await process_frame
+		await process_frame
+		await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
+		img = vp.get_texture().get_image()
+	img.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+static func _dye(meshes: Array, c: Color) -> void:
+	for m: MeshInstance3D in meshes:
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i)
+			if mat is ShaderMaterial and mat.get_shader_parameter("owner") != null:
+				mat.set_shader_parameter("owner", c)
+
+
+## Out of one drawn with black cloth and one with grey: the picture without the cloth, and the cloth in white, which Brush.picture lays over it in the
+## owner's colour. Over each other they give both again.
+static func apart(black: Image, grey: Image) -> Array:
+	var base := black.duplicate() as Image
+	var cloth := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var any := 0
+	for y in SIZE:
+		for x in SIZE:
+			var b := black.get_pixel(x, y)
+			var g := grey.get_pixel(x, y)
+			var p := Vector3(g.r - b.r, g.g - b.g, g.b - b.b) / GREY
+			var a := clampf(maxf(p.x, maxf(p.y, p.z)), 0.0, 1.0)
+			if b.a < 0.02 or a < 0.03:
+				continue
+			any += 1
+			var k := 1.0 / maxf(0.02, 1.0 - a)
+			base.set_pixel(x, y, Color(minf(1.0, b.r * k), minf(1.0, b.g * k), minf(1.0, b.b * k), b.a))
+			cloth.set_pixel(x, y, Color(maxf(0.0, p.x) / a, maxf(0.0, p.y) / a, maxf(0.0, p.z) / a, a * b.a))
+	return [base, cloth] if any > 20 else [base]
