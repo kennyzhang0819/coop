@@ -118,7 +118,7 @@ func at(screen: Vector2, but := Callable(), sure := false) -> RefCounted:
 	var best: RefCounted = null
 	var low := INF
 	for u: RefCounted in play.world.units:
-		if u.hp <= 0.0 or absf(u.pos.x - land.x) > 7.0 or absf(u.pos.y - land.y) > 9.0 or not play.select.shown(u) or (but.is_valid() and not but.call(u)):
+		if u.hp <= 0.0 or u.ghost and u.d.has("worker") or absf(u.pos.x - land.x) > 7.0 or absf(u.pos.y - land.y) > 9.0 or not play.select.shown(u) or (but.is_valid() and not but.call(u)):
 			continue
 		var deep := INF
 		var out := INF

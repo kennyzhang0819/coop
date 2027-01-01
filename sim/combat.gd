@@ -471,6 +471,8 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount *= diff.dmg
 	if t.mirage:
 		amount *= 2.0
+	if t.buffs.has("bond"):
+		amount *= 0.35
 	if t.d.has("barrier") and t.barrier_t <= tick and amount > 0.0:
 		t.barrier_t = tick + Defs.ticks(t.d.barrier[2])
 		cover(t, "barrier", t.d.barrier[1], t.d.barrier[0])
@@ -490,13 +492,11 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount -= s
 	t.hp -= amount
 	if u != null and u.team == 1 - t.team and u.hp > 0.0 and u.inside == 0 and (t.tgt == 0 or _idles(t)):
-		if t.d.armed and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() and not t.worker or not t.orders.is_empty() and t.orders[0].t in ["amove", "guard", "patrol"]):
+		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() and not t.worker or not t.orders.is_empty() and t.orders[0].t in ["amove", "guard", "patrol"]):
 			t.tgt = u.id
 			t.mad = tick
 			t.near_d = INF
-		elif t.team == 1 and t.camp and t.orders.is_empty() and not t.structure:
-			t.orders = [{"t": "amove", "p": u.pos}]
-		if amount > 0.0 and can_see(t.team, u):
+		if amount > 0.0 and not t.tame and can_see(t.team, u):
 			_cry(t, u)
 	if u != null and u.team == 1 - t.team and t.hp > 0.0 and t.orders.is_empty() and t.tgt == 0:
 		_step_away(t, u)

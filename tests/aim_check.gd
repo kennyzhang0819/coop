@@ -18,10 +18,10 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
-	root.size = Vector2i(1600, 900)
 	board = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame
+	root.size = Vector2i(1600, 900)
 	play = board.play
 	_lists()
 	await _circles()

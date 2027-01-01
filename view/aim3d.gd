@@ -5,7 +5,7 @@ extends RefCounted
 ## Whom an area touches, as `near` is asked for it in sim/casts.gd and sim/powers.gd: foes or friends; what of them it passes over.
 const TOUCHES := {
 	"blast_charge": ["foe"], "blackout": ["foe"], "nuke": ["foe"], "corrode": ["foe"], "bile": ["foe"], "fungus": ["foe", "house"], "leap": ["foe"],
-	"storm": ["foe", "house"], "storm_hex": ["foe", "house"], "nova_ball": ["foe", "air"], "stasis": ["foe", "house"], "plague": ["foe", "ground"],
+	"storm": ["foe", "house"], "storm_hex": ["foe", "house"], "nova_ball": ["foe", "air"], "slam": ["foe", "air"], "stasis": ["foe", "house"], "plague": ["foe", "ground"],
 	"murk": ["foe", "air"], "timewarp": ["foe"], "wall_in": ["all", "house", "air"], "recall": ["own", "house"], "p_repair": ["friend"], "p_moss": ["friend"], "p_barrage": ["foe"], "p_sunstrike": ["foe"], "p_bile_rain": ["foe"], "p_sunbeam": ["foe"],
 }
 ## Each of them casts it, not only the nearest: the list in World._tell_cast.

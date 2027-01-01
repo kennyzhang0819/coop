@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue worker alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -20,7 +20,6 @@ var play: Node
 var world: RefCounted
 var ours: Array = []
 var hall := 0
-var man := 0
 var keep := ""
 var back := TextureRect.new()
 var crowd: Array = []
@@ -184,8 +183,6 @@ func _fight() -> void:
 	var friends := _put("thornblade", 4, MID + Vector2(0, 2.5), 1)
 	var foes := _put("brute", 4, MID + Vector2(9, -3), 2) + _put("shambler", 14, MID + Vector2(7, -5), 2, 7) + _put("slinger", 4, MID + Vector2(12, -3), 2)
 	world.spawn("gun_locker", 0, MID + Vector2(-44, -14))
-	for i in 8:
-		world.spawn("cellar", 0, Vector2(18 + i % 4 * 3, 44 + i / 4 * 3))
 	world.players[0].ore = 1900.0
 	world.players[0].gas = 800.0
 	for i in 20:
@@ -216,9 +213,6 @@ func _fight() -> void:
 	board.units.show_all(world, 1.0, true, 0.05)
 	# a game that has been going for a while
 	world.players[0].power_at = {"p_gunships": 0, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
-	for id: int in world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker")).map(func(u: RefCounted) -> int: return u.id).slice(0, 2):
-		world.command(0, {"c": "order", "units": [id], "o": {"t": "stop"}})
-		man = id
 	world.tick += 20 * 760
 	for k: String in world.players[0].power_at:
 		if world.players[0].power_at[k] > 0:
@@ -273,7 +267,7 @@ func _select(scene: String) -> void:
 				for o: int in [2, 0]:
 					var u: RefCounted = world.spawn("hacker", o, MID + Vector2(-12 if o == 0 else 14, 8))
 					_mage["theirs"] = u.id
-					for q: Array in [["nuke", -6.0], ["bile", 1.0], ["blast_charge", 5.5], ["storm", 9.0]]:
+					for q: Array in [["bile", 1.0], ["blast_charge", 5.5], ["storm", 9.0]]:
 						world._effect(u, q[0], MID + Vector2(-9 if o == 0 else 6, q[1]), null)
 				for i in 10:
 					world.step()
@@ -326,6 +320,5 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"worker":
-			play.select.put([man])
-			play.card.page = "basic"
+		"build":
+			play.orders.build_page()

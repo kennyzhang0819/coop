@@ -4,7 +4,7 @@ extends Node
 const Settings := preload("res://view/settings.gd")
 
 var play: Node
-var aim := {} # {t: move amove patrol gather repair rally cast build warp power ping, a: ability, k: kind}
+var aim := {} # {t: move amove patrol cast build warp power ping, a: ability, k: kind}
 var mouse := Vector2.ZERO
 var shift := false
 var alt := false
@@ -21,7 +21,7 @@ var _click_owner := 0
 var _click_spot := Vector2.ZERO
 var _key_at := -9999
 var _key := 0
-var _last_idle := 0
+var _back_to: Array = [] # who was selected when B was pressed
 var _last_hall := 0
 var _on_map := false # the left button went down on the minimap
 
@@ -39,8 +39,31 @@ func take_aim(a: Dictionary) -> void:
 
 
 func quit_aim() -> void:
+	var was: bool = aim.get("t", "") == "build"
 	aim = {}
 	_stuck = false
+	if was:
+		_end_building()
+
+
+## B from anywhere: the hall's houses, and afterwards back to who was selected.
+func build_page(advanced := false) -> void:
+	var all: Array = play.select.halls().filter(func(u: RefCounted) -> bool: return u.built >= 1.0)
+	if all.is_empty():
+		return
+	var was: Array = play.select.ids.duplicate()
+	if not (was.size() == 1 and play.world.unit(was[0]) in all):
+		play.select.put([all[0].id])
+		_back_to = was
+	play.card.page = "advanced" if advanced else "basic"
+
+
+func _end_building() -> void:
+	var who := _back_to.filter(func(id: int) -> bool: return play.world.unit(id) != null)
+	_back_to = []
+	play.card.page = ""
+	if not who.is_empty():
+		play.select.put(who)
 
 
 ## Everything open is closed: the aim and the page of the card.
@@ -54,10 +77,7 @@ func _used() -> void:
 	if shift:
 		_stuck = true
 	else:
-		var built: bool = aim.get("t", "") == "build"
 		quit_aim()
-		if built:
-			play.card.page = ""
 
 
 ## Who can do what is aimed: the selection changes while one aims.
@@ -77,6 +97,22 @@ func give(o: Dictionary, who: Array = []) -> String:
 	if them.is_empty():
 		return ""
 	return play.tell({"c": "order", "units": play.select.ids_of(them), "o": o, "q": shift})
+
+
+## Goes on making these until told to stop; with Shift only one.
+func make(k: String) -> void:
+	if shift:
+		play.card.by_id(k).once.call()
+		return
+	var us: Array = play.select.some()
+	var on := not us.any(func(u: RefCounted) -> bool: return k in u.repeat)
+	play.tell({"c": "repeat", "b": play.select.ids_of(us), "k": k, "on": on})
+
+
+func stop_making() -> void:
+	for u: RefCounted in play.select.some():
+		for k: String in u.repeat.duplicate():
+			play.tell({"c": "repeat", "b": [u.id], "k": k, "on": false})
 
 
 func train(k: String) -> void:
@@ -112,6 +148,9 @@ func use(a: String) -> void:
 
 ## What a unit does by itself is switched: on for all unless all have it on.
 func switch_auto(a: String) -> void:
+	if play.world.Defs.UNITS.has(a):
+		play.card.by_id(a).once.call()
+		return
 	var us: Array = play.select.mine().filter(func(u: RefCounted) -> bool: return play.world.auto_of(u).has(a))
 	var on := not us.all(func(u: RefCounted) -> bool: return play.world.auto_of(u)[a])
 	play.tell({"c": "auto", "units": play.select.ids_of(us), "a": a, "on": on})
@@ -180,20 +219,6 @@ func fire(t: RefCounted, p: Vector2) -> void:
 		"patrol":
 			err = give({"t": "patrol", "p": p})
 			play.marks.order(p, true)
-		"gather":
-			if t == null or not (t.d.has("resource") or t.d.has("gas")) or t.d.get("resource", "") == "gas":
-				play.hud.error("Must target ore or a pump")
-				return
-			err = give({"t": "gather", "u": t.id})
-			play.marks.flash(t, true)
-		"repair":
-			if t == null or t.team != 0 or not (t.structure or t.attr("mech")) or t.d.has("resource"):
-				play.hud.error("Must target a structure or a machine")
-				return
-			err = give({"t": "repair", "u": t.id}) if t.built >= 1.0 else give({"t": "construct", "u": t.id})
-			play.marks.flash(t, true)
-		"rally":
-			_rally(t, p, play.select.some())
 		"cast":
 			var ab: Dictionary = w.Defs.ABILITIES[aim.a]
 			if ab.aim == "point":
@@ -212,8 +237,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 				if err == "":
 					play.marks.flash(t, t.team == 0 and ab.aim != "enemy")
 		"build":
-			var men: Array = play.select.mine().filter(func(u: RefCounted) -> bool: return u.d.has("worker"))
-			err = play.tell({"c": "build", "units": play.select.ids_of(men), "k": aim.k, "p": snap(aim.k, p), "q": shift})
+			err = play.tell({"c": "build", "k": aim.k, "p": snap(aim.k, p)})
 		"warp":
 			err = play.tell({"c": "warp", "k": aim.k, "p": p})
 		"power":
@@ -226,13 +250,17 @@ func fire(t: RefCounted, p: Vector2) -> void:
 		_used()
 
 
+## Where new units go: a place, or one of ours, whom they join wherever he is by then.
 func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
-	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not u.d.has("warps"))
+	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty())
 	if them.is_empty():
 		return
-	var rich: bool = t != null and (t.d.has("resource") or t.d.has("gas"))
-	play.tell({"c": "rally", "b": play.select.ids_of(them), "p": t.pos if rich else p, "u": t.id if rich else 0})
-	play.marks.order(t.pos if rich else p, true)
+	var mate: bool = t != null and t.team == 0 and not t.structure and not t.d.has("resource")
+	play.tell({"c": "rally", "b": play.select.ids_of(them), "p": t.pos if mate else p, "u": t.id if mate else 0})
+	if mate:
+		play.marks.flash(t, true)
+	else:
+		play.marks.order(p, true)
 
 
 ## The right button: what makes most sense for each of them.
@@ -248,34 +276,18 @@ func smart(t: RefCounted, p: Vector2) -> void:
 	var them := movers()
 	if them.is_empty():
 		return
-	var men := them.filter(func(u: RefCounted) -> bool: return u.d.has("worker"))
-	var rest := them.filter(func(u: RefCounted) -> bool: return not u.d.has("worker"))
 	if t == null:
 		give({"t": "move", "p": p}, them)
 		play.marks.order(p, true)
 		return
 	play.marks.flash(t, t.team == 0 or t.d.has("resource"))
-	var gas: bool = t.d.has("gas") and t.built >= 1.0 and t.owner == 0
-	if t.d.has("resource") or gas:
-		if t.d.get("resource", "") == "gas":
-			give({"t": "move", "p": p}, them)
-			return
-		if not men.is_empty():
-			give({"t": "gather", "u": t.id}, men)
-		if not rest.is_empty():
-			give({"t": "move", "p": p}, rest)
+	if t.d.has("resource"):
+		give({"t": "move", "p": p}, them)
 	elif play.select.foe(t):
 		if them.any(func(u: RefCounted) -> bool: return play.world.weapon_for(u, t) >= 0):
 			give({"t": "attack", "u": t.id}, them)
 		else:
 			give({"t": "move", "p": t.pos}, them)
-	elif t.structure and t.built < 1.0:
-		var smiths := men.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic")
-		rest = them.filter(func(u: RefCounted) -> bool: return not u in smiths)
-		if not smiths.is_empty():
-			give({"t": "construct", "u": t.id}, smiths)
-		if not rest.is_empty():
-			give({"t": "move", "p": p}, rest)
 	else:
 		_to_friend(t, p, them)
 
@@ -288,11 +300,7 @@ func _to_friend(t: RefCounted, p: Vector2, them: Array) -> void:
 		if u == t:
 			continue
 		var o := go
-		if u.d.has("worker") and u.carry > 0 and t.d.get("hall", false) and t.owner == 0:
-			o = {"t": "return"}
-		elif u.kind == "mechanic" and t.hp < t.hp_max and (t.structure or t.attr("mech")):
-			o = {"t": "repair", "u": t.id}
-		elif t.d.has("hold") and t.owner == 0 and not u.air and w.room_for(t, u):
+		if t.d.has("hold") and t.owner == 0 and not u.air and w.room_for(t, u):
 			o = {"t": "board", "u": t.id}
 		elif "load" in u.d.abilities and w.good_target(u, "load", t):
 			o = {"t": "cast", "a": "load", "u": t.id}
@@ -337,10 +345,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_SHIFT:
 			shift = false
 			if _stuck:
-				var built: bool = aim.get("t", "") == "build"
 				quit_aim()
-				if built:
-					play.card.page = ""
 
 
 ## Quick cast: the key is let go, and it goes where the pointer is. Whatever put the ability away meanwhile keeps it away.
@@ -522,7 +527,7 @@ func _key_down(e: InputEventKey) -> void:
 			play.fullscreen()
 			return
 		KEY_F1:
-			idle_worker(cmd)
+			makers()
 			return
 		KEY_F2:
 			army()
@@ -555,8 +560,10 @@ func _key_down(e: InputEventKey) -> void:
 		return
 	var s: Dictionary = play.card.by_key(OS.get_keycode_string(code))
 	if not s.is_empty():
-		if not e.echo or s.has("supply"): # a key held down goes on training, nothing else
-			do(s, e.echo)
+		if not e.echo:
+			do(s)
+	elif code in [KEY_B, KEY_V] and not e.echo:
+		build_page(code == KEY_V)
 	elif code == KEY_W and not e.echo:
 		var who: Array = sel.warpers()
 		if not who.is_empty():
@@ -580,6 +587,8 @@ func _escape() -> void:
 		quit_aim()
 	elif not s.is_empty():
 		do(s)
+		if s.id == "back" and not _back_to.is_empty():
+			_end_building()
 	elif play.select.ids.is_empty():
 		play.hud.menu.open(true)
 
@@ -613,17 +622,14 @@ func recall(n: int) -> void:
 		play.look(sel.middle(who))
 
 
-func idle_worker(all := false) -> void:
-	var who: Array = play.select.idle()
+## Every house that makes units.
+func makers() -> void:
+	var who: Array = play.select.makers()
 	if who.is_empty():
 		return
-	if all:
-		play.select.put(who)
-		return
-	var next: Array = who.filter(func(id: int) -> bool: return id > _last_idle)
-	_last_idle = next[0] if not next.is_empty() else who[0]
-	play.select.put([_last_idle])
-	play.look(play.world.unit(_last_idle).pos)
+	play.select.put(who)
+	if _twice(KEY_F1):
+		play.look(play.select.middle(who))
 
 
 func army() -> void:
