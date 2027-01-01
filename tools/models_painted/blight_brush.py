@@ -141,3 +141,39 @@ def paws(m, sizes):
         m.bones[b] = ((x, y, 0.0), up)
     swell(m, sizes)
     m.bones.update(was)
+
+
+def lamp(at, r, bone_="bud"):
+    """The light: violet above, white below, in three hanging sepals."""
+    k = r / 0.08
+    at = V(*at)
+    p = lathe([(-0.105 * k, 0.0), (-0.075 * k, 0.052 * k), (-0.018 * k, r), (0.04 * k, 0.056 * k), (0.075 * k, 0.0)], 7, 30,
+              ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(at[2] + 0.07 * k, at[2] - 0.05 * k, c.P[:, 2])), 0.0, "z")
+    out = [p.move(*at).on(bone_).set(name="lamp", soft=80, ghost=True)]
+    for i in range(3):
+        a = TAU * i / 3 + 0.4
+        o = V(math.cos(a), math.sin(a), 0) * k
+        out.append(spur([at + (0, 0, 0.08 * k), at + o * 0.092 + (0, 0, 0.025 * k), at + o * 0.09 + (0, 0, -0.07 * k), at + o * 0.115 + (0, 0, -0.14 * k)], [0.022 * k, 0.027 * k, 0.018 * k, 0.003], growth(glow=0.4), (4, 3), (14, 24)).on(bone_).set(name="sepal", dens=0.7, ghost=True))
+    return out
+
+
+def bone_face(socket, size=(0.05, 0.03, 0.026), col="#9a9282", shade="#6c6558"):
+    """A skull: one pale tone, warmer below, black where the eyes lie. socket: the middle of the left one, or None."""
+    def f(c):
+        n = c.noise(0.2, 2, 7)
+        d = plain(c, mix(tile(c, shade), tile(c, col), step(0.2, 0.6, n + 0.5 * c.N[:, 2])), 0.7, edge="#e6dec9", edgy=0.7)
+        if socket is not None:
+            dd = np.linalg.norm((np.column_stack([c.P[:, 0], np.abs(c.P[:, 1]), c.P[:, 2]]) - socket) / size, axis=1)
+            d["col"] = mix(d["col"], tile(c, "#1a1218"), step(1.20, 0.85, dd))
+        return d
+    return f
+
+
+def tight(a, b, r, skin):
+    """A string from a to b with points at its ends alone: whatever bones hold them, it stays straight."""
+    d = norm(V(*b) - V(*a))
+    x = norm(np.cross(d, (0.3, 0.1, 1.0)))
+    y = np.cross(d, x)
+    ring = [x * math.cos(t) * r + y * math.sin(t) * r for t in np.radians((90, 210, 330))]
+    v = [V(*a) + q for q in ring] + [V(*b) + q for q in ring]
+    return poly(np.array(v), [(0, 2, 1), (3, 4, 5)] + [(i, (i + 1) % 3, 3 + (i + 1) % 3) for i in range(3)] + [(i, 3 + (i + 1) % 3, 3 + i) for i in range(3)], 0.0, skin, cut=0)

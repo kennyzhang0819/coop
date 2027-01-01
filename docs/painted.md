@@ -16,7 +16,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens | Root Mole, Sun Reed | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner | - | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater | - | Slinger, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
@@ -102,6 +102,8 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
 - **Places** (`places.py`; [all on one sheet](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
+- **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
+- **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
 
 ## How to paint a unit, step by step
 
