@@ -6,7 +6,7 @@ const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
 const CELL := 51.0 # of the grid, four by three
 const FACE := 92.0
-const SINGLY := 36 # up to so many are shown one by one
+const ROWS := [[46.0, 56.0], [32.0, 33.0], [25.0, 26.0], [21.0, 21.0]] # several selected, in one row to four: how wide and high each is
 const WET := 0.20 # seconds it takes to be painted
 const DRY := 0.28
 
@@ -14,6 +14,7 @@ var film := -1 # milliseconds, set by tools/hud_clip.gd, which draws slower than
 
 var _ink := Control.new() # the stroke itself, so that it can be painted and dry apart from what lies on it
 var _wet := ShaderMaterial.new()
+var _alone := true # one is selected, and has his portrait
 var _said := Rect2() # where the stroke lies, or lay
 var _born := -9999 # when it began to be painted
 var _gone := -9999 # when it began to dry
@@ -223,6 +224,8 @@ func _draw_ink() -> void:
 	for d: Array in [[-26.0, -62.0, 2.6], [-12.0, -47.0, 3.6], [-3.0, -56.0, 1.8], [-16.0, -14.0, 2.2]]:
 		var g := px(d[2])
 		Brush.frame(_ink, "a_dab_white", Rect2(box.end + Vector2(px(d[0]), px(d[1])) - Vector2(g, g), Vector2(g, g) * 2.0), Brush.GOLD)
+	if not _alone:
+		return
 	var f := _face_box()
 	# the splash lands a little larger than it stays
 	var t := clampf((_ms() - _splash) / 180.0, 0.0, 1.0) if Settings.motion else 1.0
@@ -244,63 +247,72 @@ func draw_panel(ci: Control) -> void:
 			_gone = _ms()
 		_lead = ""
 		return
-	var kinds := kind_list()
-	var lead: RefCounted = sel.some()[0]
-	var many := all.size() > 1
-	var singly := many and all.size() <= SINGLY
-	var houses: bool = singly and all.size() <= 12 and all.all(func(u: RefCounted) -> bool: return not work_of(u).is_empty())
+	if all.size() > 1:
+		_several(ci, all)
+	else:
+		_single(ci, all[0])
+
+
+## One alone: portrait, name, life, and what there is to say of him.
+func _single(ci: Control, lead: RefCounted) -> void:
 	var aside := side_of(lead)
-	if many:
-		aside = ""
-	var rows: Array = [] if many else rows_of(lead)
-	var facts: Array = [] if many else marks_of(lead)
-	var told: Array = [] if many else facts_of(lead)
-	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14), many) + px(20))
+	var rows := rows_of(lead)
+	var facts := marks_of(lead)
+	var told := facts_of(lead)
+	var words := maxf(px(132), Brush.wide(lead.d.name, font_px(20), true) + Brush.wide(aside, font_px(14)) + px(20))
 	# the cells behind the words, in two lines if need be
-	var things := rows.size() if not many else (all.size() if singly else kinds.size())
-	var each := px(58 if houses else (38 if singly or not many else 44))
+	var each := px(38)
 	var fixed := px(FACE) + px(28) + words
 	var room := mid_box.size.x - fixed
 	var lines := 1
-	if things * each > room and things > 0:
+	if rows.size() * each > room and not rows.is_empty():
 		lines = 2
-		each = maxf(px(12), minf(each, floorf(room / ceili(things / 2.0))))
-	var per := maxi(1, ceili(float(things) / lines))
+		each = maxf(px(12), minf(each, floorf(room / ceili(rows.size() / 2.0))))
+	var per := maxi(1, ceili(float(rows.size()) / lines))
 	var high := px(48) if lines == 1 else px(33)
-	var beside := 0.0
-	if not many:
-		beside = ceili(facts.size() / 2.0) * px(58)
-		for q: Array in told:
-			beside = maxf(beside, Brush.wide(q[0] + "  " + q[1], font_px(15)) + px(14))
-		beside = minf(beside, maxf(0.0, room - per * each * mini(things, 1)))
-	var need := fixed + per * each * mini(things, 1) + beside
-	var box := Rect2(clampf(roundf((view.x - need) / 2.0), mid_box.position.x, maxf(mid_box.position.x, mid_box.end.x - need)), mid_box.position.y, need, px(LINE))
-	_paint(box, lead)
+	var beside := ceili(facts.size() / 2.0) * px(58)
+	for q: Array in told:
+		beside = maxf(beside, Brush.wide(q[0] + "  " + q[1], font_px(15)) + px(14))
+	beside = minf(beside, maxf(0.0, room - per * each * mini(rows.size(), 1)))
+	_paint(_middle(fixed + per * each * mini(rows.size(), 1) + beside, px(LINE)), lead)
+	var box := _said
 	walls[ci] = [box, _face_box()]
 	Brush.picture(ci, face_of(lead), _face_box().grow(-px(5)))
 	var x := box.position.x + px(FACE) + px(8)
 	var y := box.position.y
 	Brush.text(ci, Vector2(x, y + px(17)), lead.d.name, font_px(20), Brush.GOLD, -1, true)
-	Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), aside, font_px(14), Brush.DIM, -1, many)
-	if many:
-		crowd(ci, sel.some(), Rect2(x + px(1), y + px(32), px(120), px(30)))
-	else:
-		_numbers(ci, lead, Rect2(x, y + px(28), px(122), px(38)))
+	Brush.text(ci, Vector2(x + Brush.wide(lead.d.name, font_px(20), true) + px(7), y + px(18)), aside, font_px(14), Brush.DIM)
+	_numbers(ci, lead, Rect2(x, y + px(28), px(122), px(38)))
 	x += words
 	if beside > 0.0:
 		_facts(ci, Vector2(x, y + px(10)), facts, told)
 		x += beside
 	var from := Vector2(x, y + (px(12) if lines == 1 else px(2)))
-	for i in things:
-		var r := Rect2(from + Vector2(i % per * each, i / per * px(34)), Vector2(minf(px(54 if houses else 37), each - px(1)), high))
-		if houses:
-			_busy(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
-		elif singly:
-			_one(ci, r, all[i], all[i].kind == sel.kind() and kinds.size() > 1)
-		elif many:
-			_kind(ci, r, kinds[i])
-		else:
-			_made(ci, r, rows[i])
+	for i in rows.size():
+		_made(ci, Rect2(from + Vector2(i % per * each, i / per * px(34)), Vector2(minf(px(37), each - px(1)), high)), rows[i])
+
+
+func _middle(wide: float, high: float) -> Rect2:
+	return Rect2(clampf(roundf((view.x - wide) / 2.0), mid_box.position.x, maxf(mid_box.position.x, mid_box.end.x - wide)), mid_box.end.y - high, wide, high)
+
+
+## Several: everybody, each his picture and his life, by kinds. The more, the smaller: in one row to four, and in the fourth they stand close.
+func _several(ci: Control, all: Array) -> void:
+	var room := maxf(px(40), mid_box.size.x - px(44))
+	var rows := 1
+	while rows < ROWS.size() and ceili(float(all.size()) / rows) * px(ROWS[rows - 1][0]) > room:
+		rows += 1
+	var wide := px(ROWS[rows - 1][0])
+	var high := px(ROWS[rows - 1][1])
+	var per := ceili(float(all.size()) / rows)
+	var step := minf(wide, room / per)
+	_paint(_middle(per * step + px(44), maxf(px(LINE), rows * high + px(8))), all[0], false)
+	walls[ci] = [_said]
+	var from := _said.position + Vector2(px(18), (_said.size.y - rows * high) / 2.0)
+	var lead: String = play.select.kind()
+	var mixed: bool = play.select.kinds().size() > 1
+	for i in all.size():
+		_one(ci, Rect2(from + Vector2(i % per * step, i / per * high), Vector2(step, high)), all[i], wide, mixed and all[i].kind == lead, mixed)
 
 
 ## Weapon, armour and speed of one alone, two lines of them, or what a house has to say.
@@ -319,7 +331,7 @@ func _facts(ci: Control, at: Vector2, marks: Array, told: Array) -> void:
 
 
 ## The ink goes where it is needed: painted anew when there was none, only longer or shorter when there was.
-func _paint(box: Rect2, lead: RefCounted) -> void:
+func _paint(box: Rect2, lead: RefCounted, alone := true) -> void:
 	var now := _ms()
 	if not (_gone < _born and _said.has_area()):
 		_born = now
@@ -328,7 +340,8 @@ func _paint(box: Rect2, lead: RefCounted) -> void:
 		_lead = key
 		_splash = now
 	var who := colour_of(lead).lerp(Color("2c2850"), 0.25) if not lead.d.has("resource") else Color("6c6a88")
-	if box != _said or who != _who or now - _splash < 200:
+	if box != _said or who != _who or alone != _alone or now - _splash < 200:
+		_alone = alone
 		_said = box
 		_who = who
 		_wet.set_shader_parameter("from_x", box.position.x)
@@ -352,61 +365,52 @@ func _numbers(ci: Control, o: RefCounted, r: Rect2) -> void:
 		Brush.fitted(ci, Vector2(r.position.x, maxf(r.end.y - px(8), y + px(9))), busy[0], font_px(14), r.size.x + px(4), Brush.CREAM)
 
 
-## A kind: its picture and how well they are, amber behind it while one of them is idle. Lit: the one the grid speaks for; Tab goes on to the next.
-func _kind(ci: Control, r: Rect2, k: Dictionary) -> void:
-	if k.active:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.GOLD, 0.45))
-	elif k.d.has("structure") and k.us.any(func(u: RefCounted) -> bool: return work_of(u).get("idle", false)):
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(8)), Color(Brush.WARN, 0.8))
-	Brush.picture(ci, Brush.kind(k.d.art), Rect2(r.position, _in(r)), Color.WHITE if k.active else Color(0.86, 0.84, 0.92))
-	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(8), r.size.x - px(2), px(6)), k.life, Brush.life(k.life))
-	spot(ci, r, {"id": "k_" + k.kind, "tip": func() -> Dictionary: return {"name": k.d.name}})
-
-
 ## The room for a picture in a cell, over its bar.
 func _in(r: Rect2) -> Vector2:
 	return Vector2(r.size.x, minf(r.size.x, r.size.y - px(6)))
 
 
-func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
-	if lit:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(2), px(1), -px(6)), Color(Brush.GOLD, 0.42))
-	Brush.picture(ci, Brush.kind(o.d.art), Rect2(r.position, _in(r)))
-	Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(7), r.size.x - px(2), px(6)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
-	if o.shield_max > 0.0:
-		Brush.bar(ci, Rect2(r.position.x + px(1), r.end.y - px(11), r.size.x - px(2), px(4)), o.shield / o.shield_max, Brush.SHIELD)
-	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary: return {"name": o.d.name}})
-
-
-## One of several houses: what it makes, and its five places as a bar of five. Who has nothing to do is lit in amber: that is what one looks for.
-func _busy(ci: Control, r: Rect2, o: RefCounted, lit: bool) -> void:
+## One of several. Lit: the grid speaks for his kind; Tab goes on to the next. Under a house its five places; who has nothing to do is lit in amber.
+func _one(ci: Control, r: Rect2, o: RefCounted, wide: float, lit: bool, dull: bool) -> void:
+	var small := wide < px(24)
 	var work := work_of(o)
-	var b := minf(r.size.y - px(9), px(30))
-	var mine := Rect2(r.position + Vector2(0, (r.size.y - px(9) - b) / 2.0), Vector2(b, b))
-	var makes := Rect2(Vector2(r.end.x - b, mine.position.y), Vector2(b, b))
-	if work.idle:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.WARN, 0.8))
+	var thick := px(5) if wide > px(40) else (px(4) if not small else px(3))
+	var y := r.end.y - px(1)
+	var pic := Rect2(r.position.x + (r.size.x - wide) / 2.0, r.position.y, wide, _high(r, work, thick)).grow(-px(0.5))
+	if work.get("idle", false):
+		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.WARN, 0.8))
 	elif lit:
-		Brush.frame(ci, "a_dab_white", r.grow_individual(px(1), px(1), px(1), -px(7)), Color(Brush.GOLD, 0.26))
-	Brush.picture(ci, Brush.kind(o.d.art), mine)
-	if work.idle:
-		Brush.picture(ci, Brush.icon("time"), makes.grow(-px(4)))
-	else:
-		for i in range(mini(work.pics.size(), 2) - 1, -1, -1): # the second at work looks out from behind the first
-			Brush.picture(ci, work.pics[i], makes if i == 0 else Rect2(makes.position - Vector2(px(8), px(4)), makes.size), Color.WHITE if i == 0 else Color(0.72, 0.7, 0.82))
-	if o.hp < o.hp_max * 0.99:
-		Brush.bar(ci, Rect2(mine.position.x, r.end.y - px(13), b, px(4)), o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
-	var n: int = work.places if work.parts.size() + work.waits <= work.places else work.parts.size() + work.waits
-	var w := (r.size.x - px(1)) / n
+		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.GOLD, 0.34))
+	Brush.picture(ci, Brush.kind(o.d.art), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
+	if lit: # one line over all of them, since they stand side by side
+		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, maxf(1.0, px(1.6)))), Brush.GOLD)
+	var line := Rect2(r.position.x + px(1), y - thick, r.size.x - px(2), thick)
+	if not small or o.hp < o.hp_max * 0.99:
+		Brush.bar(ci, line, o.hp / o.hp_max, Brush.life(o.hp / o.hp_max))
+	if o.shield_max > 0.0 and not small:
+		line.position.y -= thick - px(1)
+		Brush.bar(ci, Rect2(line.position, Vector2(line.size.x, thick - px(1))), o.shield / o.shield_max, Brush.SHIELD)
+	if not work.is_empty() and not small:
+		_places(ci, Rect2(line.position - Vector2(0, thick), Vector2(line.size.x, thick - px(1))), work)
+	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary:
+		return {"name": o.d.name, "text": "" if work.is_empty() else ("Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits]))}})
+
+
+func _high(r: Rect2, work: Dictionary, thick: float) -> float:
+	return minf(r.size.x * 1.3, r.size.y - thick * (2.0 if not work.is_empty() else 1.0))
+
+
+## The places of a house's queue as one bar: gold at work, pale waiting.
+func _places(ci: Control, r: Rect2, work: Dictionary) -> void:
+	var n: int = maxi(work.places, work.parts.size() + work.waits)
+	var w := r.size.x / n
 	for i in n:
-		var q := Rect2(r.position.x + i * w, r.end.y - px(7), maxf(1.0, w - px(1.5)), px(5))
-		ci.draw_rect(q, Color(0.02, 0.01, 0.06, 0.75) if not work.idle else Color(Brush.WARN, 0.45))
+		var q := Rect2(r.position.x + i * w, r.position.y, maxf(1.0, w - px(1)), r.size.y)
+		ci.draw_rect(q, Color(0.02, 0.01, 0.06, 0.75))
 		if i < work.parts.size():
-			ci.draw_rect(Rect2(q.position, Vector2(q.size.x * maxf(0.08, work.parts[i]), q.size.y)), Brush.GOLD)
+			ci.draw_rect(Rect2(q.position, Vector2(q.size.x * maxf(0.12, work.parts[i]), q.size.y)), Brush.GOLD)
 		elif i < work.parts.size() + work.waits:
 			ci.draw_rect(q, Color(Brush.CREAM, 0.8))
-	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary:
-		return {"name": o.d.name, "text": "Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits])}})
 
 
 func _made(ci: Control, r: Rect2, q: Dictionary) -> void:

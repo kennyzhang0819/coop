@@ -64,6 +64,16 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Night Freight: stop the trains; to be played and balanced by hand
 - [x] Menu: commander, mission, difficulty
 
+### Before any further mission (the owner, 1 January 2027)
+
+"the maps still feel too small ... make the map scale/art changes before coding more missions."
+
+- [ ] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
+- [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
+- [ ] Night Freight fitted to the larger foundry
+- [ ] Single player for now: the second commander is a switch, off by default
+- [ ] The player's colour: gold, others in Settings
+
 ## Stage 4: An ally
 
 Not now: the owner wants one player alone for the time being (1 January 2027). The rules for two stay in the sim and are tested; `ally=gardener` puts up his base (`tests/alone_check.gd`).
