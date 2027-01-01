@@ -88,7 +88,7 @@ var _cause := {} # who was last hit -> {how, way, at}
 var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
-const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50], "blight_shop": [0.42, 1.95], "grub_hole": [0.44, 1.35]} # when the light of a painted house of the Blight bursts, and when it has come down
+const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50], "blight_shop": [0.42, 1.95], "grub_hole": [0.44, 1.35], "blight_spine": [0.42, 1.25], "blight_spore": [0.42, 1.25]} # when the light of a painted house of the Blight bursts, and when it has come down
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
@@ -833,6 +833,22 @@ func _on_spray(_e: Dictionary) -> void: # held_caustic draws the stream
 func _on_tongue(e: Dictionary) -> void:
 	if not spells.mine(e):
 		super(e)
+
+
+## The Blight's angler casts: a thin line from his rod with the bait at its end, in step with his clip (there at 0.27 s, home at 0.56 s).
+func _line(u: RefCounted, a: Vector3, b: Vector3, what: String) -> void:
+	if u.kind != "blight_spine":
+		super(u, a, b, what)
+		return
+	during(0.16, 0.40, func(age: float, _delta: float) -> void:
+		var k := ease(age / 0.11, 2.0) if age < 0.11 else (1.0 if age < 0.19 else 1.0 - smoothstep(0.19, 0.40, age))
+		var from: Vector3 = units.place_of(u.id, "tip", a)
+		var p := from.lerp(b, k) + Vector3(0, 0.5 * sin(PI * k), 0)
+		ray(from, p, 0.045, Color(0.52, 0.30, 0.95), 0.0)
+		bodies.lamp.put(Transform3D(Basis(Vector3.UP, age * 9.0).scaled(Vector3.ONE * 0.95), p), Color(0.62, 0.28, 1.0, 1.3), Color.WHITE))
+	later(0.27, func() -> void:
+		film(SPLASH, b, 0.18, 0.55, 0.35, Color(0.60, 0.32, 0.95, 0.9), LIQUID, 0.0, Vector3.ZERO, FACE, luck() * TAU, 3.0, 2.0)
+		light(b, Color(0.62, 0.28, 1.0), 2.0, 3.5, 0.16))
 
 
 func _on_mend(e: Dictionary) -> void:

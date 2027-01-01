@@ -17,6 +17,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
+const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -329,9 +330,11 @@ func _stand(u: RefCounted) -> Dictionary:
 				o.turret = Turn.new()
 				o.turret.bone = b.find_bone("turret")
 				b.add_child(o.turret)
-			if u.d.art == "guard_tower":
+			if u.d.art in HEADS:
 				o.head = Turn.new()
 				o.head.bone = b.find_bone("head")
+				o.look_at = HEADS[u.d.art]
+				o.head.angle = o.look_at
 				b.add_child(o.head)
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
