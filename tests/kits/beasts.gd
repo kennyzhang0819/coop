@@ -51,8 +51,7 @@ func t_gazer_hatches() -> void:
 
 func t_egg() -> void:
 	rich()
-	w.spawn("puffer_pit", 0, Vector2(10, 10))
-	w.spawn("warren", 0, Vector2(15, 10))
+	w.spawn("bone_altar", 0, Vector2(10, 10))
 	w.recount()
 	var a := mine("wolf")
 	cast(a, "to_puffer")

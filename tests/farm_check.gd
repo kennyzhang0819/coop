@@ -42,7 +42,7 @@ func _init() -> void:
 		var twin := play(me, q[1])
 		print("-- ", q[1])
 		var houses: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure)
-		ok(houses.size() >= 5 and houses.all(func(u: RefCounted) -> bool: return u.built >= 1.0), "%s: %d houses stand" % [me, houses.size()])
+		ok(houses.size() >= 4 and houses.all(func(u: RefCounted) -> bool: return u.built >= 1.0), "%s: %d houses stand" % [me, houses.size()])
 		ok(army(w).size() >= 5, "with a squad of %d" % army(w).size())
 		var made := -1.0
 		var won := -1.0

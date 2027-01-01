@@ -58,7 +58,7 @@ func _init() -> void:
 
 	var w := game("trains", ["marshal", "gardener"])
 	var hall: RefCounted = w.nearest_hall(Vector2.ZERO, 0)
-	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) != "", "nobody trains a miner")
+	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "Every patch has its miner", "nobody needs more miners at the start")
 	w.players[0].ore = 1000.0
 	var at := Vector2.INF
 	for i in 400:

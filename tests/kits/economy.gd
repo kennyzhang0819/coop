@@ -19,7 +19,7 @@ func t_train() -> void:
 	eq(w.players[0].supply, 1.0, "holds supply")
 	eq(w.command(1, {"c": "train", "b": [b.id], "k": "archer"}), "Cannot train that", "not for the other player")
 	eq(w.command(0, {"c": "train", "b": [b.id], "k": "buggy"}), "Cannot train that", "not what it does not make")
-	eq(w.command(0, {"c": "train", "b": [b.id], "k": "marksman"}), "Needs Gun Locker", "needs its house")
+	eq(w.command(0, {"c": "train", "b": [b.id], "k": "marksman"}), "Needs War College", "needs its house")
 	w.command(0, {"c": "train", "b": [b.id], "k": "archer"})
 	run(17.5)
 	eq(all("archer").size(), 0, "18 s")
@@ -49,7 +49,7 @@ func t_research() -> void:
 	w.recount()
 	eq(w.command(0, {"c": "research", "b": b.id, "k": "h_attack"}), "", "begins")
 	eq(w.command(0, {"c": "research", "b": c.id, "k": "h_attack"}), "Being researched", "not twice")
-	eq(w.command(0, {"c": "research", "b": c.id, "k": "stim"}), "Cannot research that", "not here")
+	eq(w.command(0, {"c": "research", "b": c.id, "k": "b_attack"}), "Cannot research that", "not here")
 	w.command(0, {"c": "cancel", "b": b.id, "i": 0})
 	eq(w.players[0].ore, 5000.0, "all back")
 	w.command(0, {"c": "research", "b": b.id, "k": "h_attack"})
@@ -70,7 +70,7 @@ func t_larvae() -> void:
 	field("shepherd")
 	rich()
 	var d := settle("great_den")
-	w.spawn("brood_pit", 0, Vector2(20, 20))
+	w.spawn("bone_altar", 0, Vector2(20, 20))
 	w.recount()
 	eq(w.command(0, {"c": "train", "b": [d.id], "k": "wolf"}), "No larvae", "each needs a larva")
 	run(7.1)
@@ -82,13 +82,13 @@ func t_larvae() -> void:
 		eq(w.command(0, {"c": "train", "b": [d.id], "k": "wolf"}), "", "hatch side by side")
 	eq(w.players[0].ore, 5000.0 - 300.0, "50 a pair")
 	eq(w.players[0].supply, had + 6.0, "half a supply each")
-	eq(w.command(0, {"c": "research", "b": d.id, "k": "fly_speed"}), "", "a full nest does not keep it from learning")
-	eq(w.command(0, {"c": "research", "b": d.id, "k": "hive1"}), "", "")
+	eq(w.command(0, {"c": "research", "b": d.id, "k": "fly_speed"}), "Cannot research that", "what beasts learn they learn at the altar")
+	eq(w.command(0, {"c": "research", "b": d.id, "k": "hive1"}), "", "a full nest does not keep it from growing")
 	w.command(0, {"c": "cancel", "b": d.id, "i": 5})
 	eq(d.larvae, 1, "called off, the larva is back")
 	run(17.2)
 	eq(all("wolf").size(), 10, "two of each")
-	eq(d.queue[1].t, 0.0, "one thing learned at a time")
+	ok(d.queue.size() == 1 and d.queue[0].t > 17.0, "the den grows meanwhile")
 
 
 func t_warp() -> void:
@@ -102,7 +102,7 @@ func t_warp() -> void:
 	var at := Vector2(24, 25)
 	eq(w.command(0, {"c": "train", "b": [b.id], "k": "thornblade"}), "Pick a place in a field", "grown, not trained")
 	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": Vector2(50, 50)}), "Must be in a field", "in a field")
-	eq(w.command(0, {"c": "warp", "k": "bramble", "p": at}), "Needs Lattice", "in order")
+	eq(w.command(0, {"c": "warp", "k": "sporecaller", "p": at}), "Needs Spore House", "in order")
 	eq(w.command(0, {"c": "warp", "k": "ironbark", "p": at}), "Needs a Bower", "not what a Bower does not grow")
 	eq(w.command(0, {"c": "warp", "k": "thornblade", "p": at}), "", "grows")
 	eq(w.players[0].ore, 4900.0, "pays")
@@ -148,7 +148,8 @@ func t_only_one_ark() -> void:
 	field("gardener")
 	rich()
 	var h := settle("bloomwood")
-	w.spawn("first_light", 0, Vector2(10, 10))
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "canopy_ark"}), "Needs Old Growth", "late")
+	give("p_old")
 	w.recount()
 	eq(w.command(0, {"c": "train", "b": [h.id], "k": "canopy_ark"}), "", "an Ark")
 	eq(w.command(0, {"c": "train", "b": [h.id], "k": "canopy_ark"}), "Only one at a time", "not two")
@@ -228,7 +229,6 @@ func t_neutral() -> void:
 func t_army_cap() -> void:
 	rich()
 	var b := w.spawn("motor_pool", 0, Vector2(32.5, 32.5))
-	w.spawn("smelter", 0, Vector2(20, 20))
 	w.recount()
 	var cap: int = Defs.RULES.army_cap
 	eq(w.players[0].supply_max, cap, "one cap from the start, whatever stands")
@@ -320,18 +320,57 @@ func t_miners_are_sent() -> void:
 	ok(works(m) and m.orders.size() == 1, "there and back")
 
 
-func t_miners_die_and_come_back() -> void:
+func t_miners_are_bought() -> void:
+	rich()
 	var us := mines()
-	var m := us[0]
+	var h: Unit = all("citadel")[0]
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"}), "Every patch has its miner", "no more than there is work for")
 	var b := foe("brute", -9)
-	ok(w.may_hit(b, m), "a foe may hit one")
-	w.hurt(m, 500.0, b)
+	ok(w.may_hit(b, us[0]), "a foe may hit one")
+	w.hurt(us[0], 500.0, b)
+	w.hurt(us[1], 500.0, b)
 	w.gone(b)
-	run(8)
-	eq(all("mechanic").size(), 3, "dead")
-	run(7)
-	eq(all("mechanic").size(), 4, "after 12 seconds another comes, for nothing")
-	ok(all("mechanic").all(works), "and works")
+	run(15)
+	eq(all("mechanic").size(), 2, "the dead do not come back by themselves")
+	var ore: float = w.players[0].ore
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "mechanic", "n": 5}), "", "one buys them at the hall")
+	eq(h.queue.size(), 2, "as many as are missing")
+	eq(ore - w.players[0].ore, 100.0, "50 ore each", 30.0)
+	run(27)
+	ok(all("mechanic").size() == 4 and all("mechanic").all(works), "and they go to work by themselves")
+	# a new one where the rally says
+	w.kill(all("mechanic")[0], null)
+	w.kill(all("mechanic")[1], null)
+	run(0.5)
+	var free: Array = w._free_places(0)
+	eq(free.size(), 2, "two places wait")
+	w.command(0, {"c": "rally", "b": [h.id], "p": w.unit(free[1][1]).pos, "u": free[1][1]})
+	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
+	run(13)
+	eq(w._free_places(0).map(func(q: Array) -> int: return q[1]), [free[0][1]], "at the patch the rally point stands for")
+	w.command(0, {"c": "rally", "b": [h.id], "p": MID + Vector2(-12, 0), "u": 0})
+	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
+	run(20)
+	var far: Array = all("mechanic").filter(func(u: Unit) -> bool: return u.away)
+	ok(far.size() == 1 and far[0].pos.distance_to(MID + Vector2(-12, 0)) < 1.5, "or stands where the rally point is")
+	eq(tell(far[0], {"t": "gather"}), "", "until he is sent to work")
+	run(1)
+	eq(w._free_places(0).size(), 0, "which he finds")
+
+
+func t_every_hall_makes_workers() -> void:
+	for q: Array in [["marshal", "citadel", "mechanic"], ["shepherd", "great_den", "ore_beetle"], ["gardener", "bloomwood", "root_mole"]]:
+		field(q[0])
+		rich()
+		w.spawn("ore", 3, MID + Vector2(7.5, 0))
+		var h := settle(q[1])
+		h.larvae = 3
+		run(1.5)
+		w.kill(all(q[2])[0], null)
+		run(1.5)
+		eq(w.command(0, {"c": "train", "b": [h.id], "k": q[2]}), "", q[2])
+		run(13.5)
+		ok(all(q[2]).size() == 1 and works(all(q[2])[0]), "is there and works")
 
 
 func t_miners_come_after_fighters() -> void:
@@ -380,7 +419,7 @@ func t_build_of_the_others() -> void:
 	w.players[0].ore = 5000.0
 	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
 	w._grounds()
-	eq(w.command(0, {"c": "build", "k": "brood_pit", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
 	field("gardener")
 	w.players[0].ore = 5000.0
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")
@@ -434,7 +473,6 @@ func t_rally_follows() -> void:
 	field("shepherd")
 	rich()
 	var d := settle("great_den")
-	w.spawn("brood_pit", 0, Vector2(20, 20))
 	w.recount()
 	var lead := mine("snapper", 6)
 	d.larvae = 3
@@ -507,14 +545,55 @@ func t_build_says_why() -> void:
 	w.players[0].ore = 200.0
 	w.spawn("archer_range", 0, MID + Vector2(0, 9))
 	w.recount()
-	eq(w.build_why(0, "gun_locker", p), "Not enough oil", "ore and oil apart")
+	eq(w.build_why(0, "motor_pool", p), "Not enough oil", "ore and oil apart")
+
+
+func t_one_house_of_learning() -> void:
+	for q: Array in [["marshal", "citadel", "counting_house", 4], ["shepherd", "great_den", "bone_altar", 2], ["gardener", "bloomwood", "spore_house", 5]]:
+		field(q[0])
+		rich()
+		settle(q[1])
+		var can: Array = Defs.UNITS.keys().filter(func(k: String) -> bool: return w.build_error(0, k, MID + Vector2(-9, 0)) != "Cannot build that")
+		eq(can.filter(func(k: String) -> bool: return not Defs.UNITS[k].get("hall", false)).size(), q[3] - (1 if q[0] != "marshal" else 0), q[0] + ": so few houses besides the hall: %s" % [can])
+		ok(not can.any(func(k: String) -> bool: return Defs.UNITS[k].armed or Defs.UNITS[k].has("bunker")), "none of them for defence")
+		var b := w.spawn(q[2], 0, MID + Vector2(-9.5, 0.5))
+		b.born = -2000
+		w.recount()
+		var race: String = Defs.UNITS[q[1]].race
+		var taught: Array = b.d.ups + Defs.UNITS[q[1]].ups
+		for k: String in Defs.UNITS:
+			if Defs.UNITS[k].race == race and not Defs.UNITS[k].has("shelf"):
+				for r: String in Defs.UNITS[k].req:
+					ok(r in taught or Defs.UNITS.has(r) and not Defs.UNITS[r].has("shelf"), "%s needs %s, which one can have" % [k, r])
+		for x: String in b.d.ups:
+			give(x, 0, 0)
+		for i in 5:
+			w.players[0].busy_ups.clear()
+			b.queue.append({"k": b.d.ups[i], "up": true, "t": 0.0, "total": 30.0, "cost": [0, 0]})
+		run(10)
+		eq(b.queue.filter(func(x: Dictionary) -> bool: return x.t > 9.0).size(), 3, "three things are learned side by side")
+	field("marshal")
+	rich()
+	settle("citadel")
+	eq(w.command(0, {"c": "build", "k": "guard_tower", "p": MID + Vector2(-9, 0)}), "Cannot build that", "no towers for now")
+
+
+func t_great_units_come_late() -> void:
+	for q: Array in [["marshal", "drill_yard", "cruiser", "h_heavy"], ["marshal", "motor_pool", "thunderer", "h_heavy"], ["shepherd", "great_den", "rhino", "hive2"], ["gardener", "ring_dock", "pollen_mother", "p_old"]]:
+		field(q[0])
+		rich()
+		var b := settle(q[1])
+		b.larvae = 3
+		ok("Needs" in w.command(0, {"c": "train", "b": [b.id], "k": q[2]}), q[2] + " not at once")
+		give(q[3])
+		eq(w.command(0, {"c": "train", "b": [b.id], "k": q[2]}), "", "but when it is learned")
 
 
 func t_every_house_says_what_it_is_for() -> void:
 	var Houses: GDScript = load("res://view/houses.gd")
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
-		if d.has("structure") and d.cost[0] > 0:
+		if d.has("structure") and d.cost[0] > 0 and not d.has("shelf"):
 			ok(Houses.text_of(Defs, k) != "", k)
-	ok("Opens Safehouse, Gun Locker and Motor Pool." in Houses.text_of(Defs, "archer_range"), "what it opens")
-	ok("Learns Stim" in Houses.text_of(Defs, "gun_locker") and "Opens Marksman." in Houses.text_of(Defs, "gun_locker"), "what it teaches")
+	ok("Opens Motor Pool." in Houses.text_of(Defs, "archer_range"), "what it opens")
+	ok("Stim" in Houses.text_of(Defs, "counting_house") and "Opens Marksman" in Houses.text_of(Defs, "counting_house"), "what it teaches")

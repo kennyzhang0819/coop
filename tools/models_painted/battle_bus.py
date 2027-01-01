@@ -63,8 +63,8 @@ def boiler():
         a = mix(a, tile(c_, "#473832"), np.maximum(step(2.20, 2.13, c_.P[:, 2] + 0.10 * (n - 0.5)), step(0.30, 0.10, c_.N[:, 2])))
         return plain(c_, a, 1.0, edge="#8c9268", edgy=0.35)
     out.append(mould(c, 380, 0.024, earth, reach=0.07).on("boiler").set(name="turf", dens=0.8))
-    for at, lean, turn_, w, h, kind in (((-0.34, 0.16), (-6, 10), 12, 0.21, 0.66, "round"), ((0.02, -0.20), (8, -14), -14, 0.19, 0.58, "peak"), ((0.40, 0.18), (-8, 16), 20, 0.18, 0.56, "cross")):
-        out.append(stand(headstone(w, h, kind, 0.11), c, at, lean, turn_).on("boiler").set(dens=0.9))
+    for i, (at, lean, turn_, w, h, kind) in enumerate((((-0.34, 0.16), (-6, 10), 12, 0.21, 0.66, "round"), ((0.02, -0.20), (8, -14), -14, 0.19, 0.58, "peak"), ((0.40, 0.18), (-8, 16), 20, 0.18, 0.56, "cross"))):
+        out.append(stand(headstone(w, h, kind, 0.11), c, at, lean, turn_).on(f"stone{i}").set(dens=0.9))
     # the chimney, and what comes out of it
     out.append(lathe([(2.05, 0.30), (2.22, 0.23), (2.55, 0.22), (2.72, 0.30), (2.92, 0.38), (2.98, 0.38), (2.98, 0.28), (2.80, 0.20)], 12, 50, iron(rusty=0.3), 0.014, "z").move(STACK[0], 0, 0).on("boiler").set(name="chimney", dens=0.9))
     out.append(lathe([(2.64, 0.28), (2.66, 0.34), (2.76, 0.36), (2.78, 0.31)], 12, 40, brass(), 0.01, "z").move(STACK[0], 0, 0).on("boiler").set(name="ring", dens=0.6))
@@ -83,6 +83,7 @@ def boiler():
         P = [V(x, q * math.cos(math.radians(a)) * (ROUND + 0.04), AXIS + math.sin(math.radians(a)) * (ROUND + 0.04)) for x, a in pts if a <= 90] or None
         n = len(P)
         out.append(spur(P, [0.085 - 0.07 * (k / (n - 1)) ** 1.5 for k in range(n)], growth(glow=0.45), (5, 3 * n)).on("boiler").set(name="root", dens=0.7))
+    out += plates()
     # his colours over both flanks
     def flank(u, v):
         a = np.radians(66 - 92 * v * (1 - 0.14 * np.abs(((u * 3) % 1) * 2 - 1)))
@@ -99,6 +100,47 @@ def boiler():
         return d
     hem = lambda c_: step(1.36, 1.28, c_.P[:, 2] + 0.05 * np.sin(c_.P[:, 0] * 15))
     out += both(sheet(flank, (8, 8), (90, 90), 0.03, dyed(hem, sign), bump=lambda u, v: 0.012 * np.sin(u * 25) * v).on("boiler").set(name="cloth", dens=1.0))
+    return out
+
+
+PLATE = (0.78, 1.46, 2.0, 66.0)                       # from, to along the boiler; from, to over the flank in degrees
+
+
+def plates(r0=ROUND):
+    """One riveted plate on either flank. When the boiler bursts they fly, and under them it is torn open."""
+    x0, x1, a0, a1 = PLATE
+    out = []
+
+    def shell(u, v, q, r):
+        a = np.radians(a0 + (a1 - a0) * u)
+        return np.stack([x0 + (x1 - x0) * v, q * r * np.cos(a), AXIS + r * np.sin(a)], -1)
+
+    def riveted(c):
+        d = iron(rusty=0.6)(c)
+        a = np.degrees(np.arctan2(c.P[:, 2] - AXIS, np.abs(c.P[:, 1])))
+        u, v = (a - a0) / (a1 - a0), (c.P[:, 0] - x0) / (x1 - x0)
+        rim = np.minimum(np.minimum(u, 1 - u) * 0.8, np.minimum(v, 1 - v) * 0.68)
+        d["col"] = mix(d["col"], tile(c, "#2a2126"), step(0.035, 0.02, np.abs(rim - 0.115) - 0.0) * 0.5)
+        head = np.hypot(((a / 10.6) % 1 - 0.5) * 0.13, ((c.P[:, 0] / 0.17) % 1 - 0.5) * 0.17)
+        d["col"] = mix(d["col"], tile(c, "#a89a8c"), step(0.036, 0.026, head) * step(0.11, 0.09, rim) * 0.9)
+        return d
+
+    def torn(u, v, q):
+        """A star with seven points: fire inside, black at its edge."""
+        t, r = TAU * u, v * (0.62 + 0.38 * np.cos(7 * TAU * u))
+        return shell(0.5 + 0.47 * r * np.cos(t), 0.5 + 0.46 * r * np.sin(t), q, r0 + 0.022)
+
+    def fire(c, q):
+        a = np.degrees(np.arctan2(c.P[:, 2] - AXIS, np.abs(c.P[:, 1])))
+        r = np.hypot((a - (a0 + a1) / 2) / (a1 - a0), (c.P[:, 0] - (x0 + x1) / 2) / (x1 - x0)) * 2
+        d = plain(c, mix(mix(tile(c, "#f6e2ff"), tile(c, "#a040ff"), step(0.10, 0.42, r)), tile(c, "#241428"), step(0.50, 0.66, r)), 0.7, edgy=0.1)
+        d["emit"] = step(0.62, 0.40, r).astype(np.float32)
+        return d
+    for q, n in ((1, "L"), (-1, "R")):
+        f = (lambda u, v, q=q: shell(u, v, q, r0 + 0.062)) if q > 0 else (lambda u, v, q=q: shell(1 - u, v, q, r0 + 0.062))
+        out.append(sheet(f, (6, 4), (70, 70), 0.045, riveted).on(f"plate{n}").set(name="plate", dens=0.9))
+        g = (lambda u, v, q=q: torn(u, v, q)) if q > 0 else (lambda u, v, q=q: torn(1 - u, v, q))
+        out.append(sheet(g, (14, 2), (112, 24), 0.012, lambda c, q=q: fire(c, q)).on("gash").set(name="gash", dens=0.9, ghost=True))
     return out
 
 
@@ -159,8 +201,8 @@ def frame_():
     return out
 
 
-def battle_bus(textures=True):
-    m = Model("battle_bus", "blight")
+def bones(m):
+    """Shared with the night mail, and so are the clips."""
     b = m.bone
     b("body", (0, 0, 0.74))
     b("boiler", (0.0, 0, 1.0), "body")
@@ -169,11 +211,23 @@ def battle_bus(textures=True):
     b("stalk1", tuple(STACK + (0, 0, 0.05)), "boiler")
     b("stalk2", tuple(STACK + (0.85, 0, 0.95)), "stalk1")
     b("bud", tuple(TOP), "stalk2")
+    for i, (x, y) in enumerate(((-0.34, 0.16), (0.02, -0.20), (0.40, 0.18))):
+        b(f"stone{i}", (x, y, 2.34), "boiler")
+    for q, n in ((1, "L"), (-1, "R")):
+        b(f"plate{n}", ((PLATE[0] + PLATE[1]) / 2, q * 0.60, AXIS + 0.40), "boiler")
+    b("gash", ((PLATE[0] + PLATE[1]) / 2, 0, AXIS + 0.35), "boiler")
+    b("smoke", tuple(STACK), "boiler")
+    b("glow", (-0.70, 0, 0.72), "body")
     b("cab", (-1.82, 0, 0.86), "body")
     b("bell", (-0.80, 0, 2.70), "cab")
     for n, (x, r) in WHEELS.items():
         b(f"wheel{n}", (x, 0, FLANGE + r))
     b("rod", ((WHEELS["A"][0] + WHEELS["B"][0]) / 2, 0, FLANGE + R1 + 0.25))
+
+
+def battle_bus(textures=True):
+    m = Model("battle_bus", "blight")
+    bones(m)
     m.add(face(), boiler(), chapel(), frame_())
     import battle_bus_moves
     battle_bus_moves.clips(m)

@@ -9,9 +9,7 @@ const CELLS := 12
 const BACK := 11
 const GONE := {"id": "gone", "k": "Escape"}
 # what a hall builds from its first page, in this order; the rest lies behind More
-const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower", "gun_locker", "motor_pool", "smelter", "drill_yard", "vault",
-	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
-	"bloomwood", "bower", "spore_house", "lattice", "pitcher_pit", "dew_still", "loom", "ring_dock", "mirror_court"]
+const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bone_altar", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
@@ -111,10 +109,10 @@ func in_egg(u: RefCounted) -> bool:
 ## All a race builds, in the order of FIRST.
 func _houses(race: String) -> Array:
 	var all: Dictionary = play.world.Defs.UNITS
-	var out := FIRST.filter(func(k: String) -> bool: return all.has(k) and all[k].race == race)
+	var out := FIRST.filter(func(k: String) -> bool: return all.has(k) and all[k].race == race and not all[k].has("shelf"))
 	for k: String in all:
 		var d: Dictionary = all[k]
-		if d.race == race and d.has("structure") and d.cost[0] > 0 and not k in out:
+		if d.race == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and not k in out:
 			out.append(k)
 	return out
 
@@ -235,7 +233,11 @@ func _work(out: Array, done: Array, d: Dictionary) -> void:
 	for i in d.makes.size():
 		out[i] = _to_train(d.makes[i], done)
 	var next: int = ceili(d.makes.size() / 4.0) * 4
-	for k: String in d.ups:
+	var ups: Array = d.ups
+	if ups.size() > BACK: # more than fit beside Cancel: a second page
+		ups = ups.slice(BACK - 1) if page == "more" else ups.slice(0, BACK - 1)
+		out[BACK - 1] = _back() if page == "more" else _plain("more", "rampart", "V", "More", "What else can be learned.", func() -> void: page = "more")
+	for k: String in ups:
 		var s := _to_learn(k, done)
 		_put(out, next, s if not s.is_empty() else GONE) # what is known leaves its cell empty, and the others stay where they are
 	for a: String in d.abilities:

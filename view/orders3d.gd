@@ -630,7 +630,7 @@ func _escape() -> void:
 		_end_building()
 	elif not s.is_empty():
 		do(s)
-	elif play.select.ids.is_empty():
+	else:
 		play.hud.menu.open(true)
 
 

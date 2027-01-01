@@ -231,7 +231,9 @@ func as_marshal() -> void:
 	await click(body(row[3]), "ctrl")
 	ok(sel.ids.size() == 6, "Ctrl+click takes all of a kind on the screen")
 	await key(KEY_ESCAPE)
-	ok(not hud.menu.visible, "Escape opens no menu in the middle of play")
+	ok(hud.menu.visible and sel.ids.size() == 6, "Escape with nothing to cancel: the menu, whoever is selected")
+	await key(KEY_ESCAPE)
+	ok(not hud.menu.visible and sel.ids.size() == 6, "and back")
 	await click(on(home))
 	OS.delay_msec(360)
 	button(body(row[0]), MOUSE_BUTTON_LEFT, true)
@@ -290,7 +292,7 @@ func as_marshal() -> void:
 	await key(KEY_1)
 	await look(home + Vector2(5, 0))
 	await key(KEY_B)
-	ok(spot("archer_range").x > 0.0 and spot("vault").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
+	ok(spot("archer_range").x > 0.0 and spot("drill_yard").x > 0.0 and sel.ids == [hall.id], "B: the nearest hall, whose grid holds all the houses")
 	await key(KEY_ESCAPE)
 	ok(sel.ids.size() == 6, "Escape: back to who was selected")
 	await key(KEY_M)
@@ -330,8 +332,15 @@ func as_marshal() -> void:
 	await look(range_.pos)
 	await click(on(range_.pos))
 	ok(sel.ids == [range_.id], "the Archery Hall is selected")
+	var college: RefCounted = mine("counting_house")[0]
+	college.built = 0.99
+	college.stunned = true
+	world.recount()
+	await frame()
 	await key(KEY_G)
-	ok(hud.over.said == "Needs Gun Locker" and range_.queue.is_empty(), "what is locked says what it needs")
+	college.built = 1.0
+	college.stunned = false
+	ok(hud.over.said == "Needs War College" and range_.queue.is_empty(), "what is locked says what it needs")
 	await right(on(range_.pos + Vector2(3, 4)))
 	ok(range_.rally.distance_to(range_.pos + Vector2(3, 4)) < 0.3, "a right click sets the rally point")
 	await key(KEY_A)
@@ -355,12 +364,16 @@ func as_marshal() -> void:
 	ok(range_.queue.size() == 2, "and so on")
 	await right(body(mine("archer")[7]))
 	ok(range_.rally_u == mine("archer")[7].id, "a right click on a unit: new ones join it")
-	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(6, 6)))
+	var locker: RefCounted = mine("counting_house")[0]
 	run(0.5)
 	await look(locker.pos)
 	await click(on(locker.pos))
-	await key(KEY_Q)
-	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "Q researches Stim")
+	await key(KEY_A)
+	ok(locker.queue.size() == 1 and world.players[0].busy_ups.has("stim"), "A researches Stim")
+	await key(KEY_V)
+	ok(play.card.page == "more" and spot("big_guns").x > 0.0 and spot("stim").x < 0.0, "V: what did not fit on the first page")
+	await key(KEY_ESCAPE)
+	ok(play.card.page == "" and locker.queue.size() == 1, "Escape goes back and cancels nothing")
 
 	# a hall's own ability, the powers, the menu
 	hall.energy = 100.0
@@ -549,6 +562,18 @@ func as_marshal_army() -> void:
 	var want: float = board.cam.want
 	button(on(board.cam.target), MOUSE_BUTTON_WHEEL_UP, true)
 	ok(board.cam.want < want, "and the wheel zooms")
+	want = board.cam.want
+	var two := InputEventPanGesture.new()
+	two.position = on(board.cam.target)
+	two.delta = Vector2(0, 3)
+	root.push_input(two, true)
+	ok(board.cam.want > want, "two fingers on a trackpad too")
+	want = board.cam.want
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.position = two.position
+	pinch.factor = 1.3
+	root.push_input(pinch, true)
+	ok(board.cam.want < want, "and a pinch")
 	was = board.cam.target
 	button(Vector2(300, 200), MOUSE_BUTTON_MIDDLE, true)
 	var m := InputEventMouseMotion.new()
@@ -586,7 +611,7 @@ func as_shepherd() -> void:
 	await key(KEY_B)
 	await key(KEY_V)
 	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))
-	ok(mine("bone_altar").size() == 1, "B, V and a click: a Bone Altar")
+	ok(mine("bone_altar").size() == 2, "B, V and a click: a Bone Altar more")
 
 
 # --- growing plants in a field ---

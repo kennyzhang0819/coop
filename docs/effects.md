@@ -7,6 +7,8 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 ![Buggy, Howitzer, Gunship: how each bursts, before above, now below](images/fx/wrecks.jpg)
 ![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
+A fight as a film: [fight.mp4](images/fx/fight.mp4).
+
 | File | What |
 | --- | --- |
 | `view/fx3d.gd` | reads events, follows shots; bursts, deaths, powers, lights, shake. `_on_<event>` draws an event |
@@ -38,13 +40,17 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 
 ## Trains
 
+![Trains rolling, hurt and dying](images/fx/trains.jpg)
+
+The death of a freight of five cars as a film: [train.mp4](images/fx/train.mp4).
+
 `view/fx_trains.gd`. The sim lets an engine and all that is coupled to it fall in one tick; what one sees takes longer.
 
-- **Rolling**: a freight trails a violet pall, so many puffs to the cell however fast it is, and its lamp lights the track before it. The night mail (`tag` `mail`) has white steam, more sparks, a golden light, and letters fly out behind. Hurt under 66 and 33% both show what the houses of the Blight show.
-- **Death**: `fell` takes the bodies over from `units3d.gd`. 0 s the brakes lock, 0.45 the engine rears, 1.10 its boiler goes up in violet fire behind it, 1.50 it lies. The first car runs into it at 0.55, each of the others 0.4 s later, sooner in a long train. Who was in it goes free as pale lights. The wreck burns for ten seconds and sinks. No screen shake.
+- **Rolling**: a freight trails a violet pall, so many puffs to the cell however fast it is, and its lamp lights the track before it. The night mail (`night_mail`) has white steam, more sparks, a golden light, and letters fly out behind. Hurt under 66 and 33% both show what the houses of the Blight show.
+- **Death**: `fell` takes the bodies over from `units3d.gd`. 0 s the brakes lock, 0.45 the engine rears, 1.10 its boiler goes up in violet fire behind it, 1.50 it lies. The first car runs into it at 0.55, each of the others 0.4 s later, sooner in a long train. Who was in it goes free as pale lights. The wreck burns for ten seconds and sinks. Letters fly from the night mail. No screen shake.
 - **Bodies**: the clip `wreck` of the engine and `wreck`, `wreck2`, `wreck3` of the cars, by their place. They do not travel, `fx_trains.gd` slides them along the track. Bones by their scale: `bud` the lamp, `smoke`, `glow`, `gash` (the hole in the boiler), `box0` to `box3`.
 - A car shot off alone falls beside the track, for the rest rolls on, and is gone after six seconds.
-- Cost: 0.13 ms a frame for five cars, rolling or dying (`tests/trains_check.gd`). Pictures: `tools/train_shot.gd`.
+- Cost for five cars: 0.10 ms a frame rolling, 0.17 dying (at most 0.4), 0.26 badly hurt (`tests/trains_check.gd`). Pictures: `tools/train_shot.gd`, always with `--fixed-fps 20`, or the clips lag behind the effects.
 
 ## Spells
 

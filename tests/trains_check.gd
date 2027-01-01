@@ -65,7 +65,7 @@ func _init() -> void:
 func put(cars: int, mail: bool) -> Array:
 	var all: Array = []
 	for i in cars + 1:
-		var u: RefCounted = w.spawn("train_car" if i > 0 else "tank_train", 2, Vector2(60, 60))
+		var u: RefCounted = w.spawn("train_car" if i > 0 else "night_mail" if mail else "tank_train", 2, Vector2(60, 60))
 		u.pos = Vector2(100 + i * 4.4, Z)
 		u.was = u.pos
 		u.face = PI
