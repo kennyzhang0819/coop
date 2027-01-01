@@ -85,6 +85,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			continue
 		var p: Vector2 = u.was.lerp(u.pos, part)
 		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
+		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
+			y = 0.0
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
 		if u.d.has("cliff"):
 			_leap(o, y, delta)
