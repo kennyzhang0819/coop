@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -56,7 +56,7 @@ func _init() -> void:
 		if not q[0] in SPELLS:
 			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
 		play.hud.over.clear()
-		if q[0] != "idle":
+		if not q[0] in ["idle", "pinged"]:
 			play.hud.tell("Your ally is under attack", play.Brush.icon("shelter"), play.Brush.WARN, MID)
 		for i in 3:
 			play.hud.stale()
@@ -74,6 +74,29 @@ func _init() -> void:
 			play.hud._born = Time.get_ticks_msec() - wet
 			play.hud._splash = play.hud._born
 			play.hud.update(0.0)
+		match q[0]:
+			"allied", "camp":
+				for part: Control in play.hud._parts:
+					for s: Dictionary in part.spots:
+						if s.id == {"allied": "ally"}.get(q[0], "camp"):
+							play.orders.mouse = s.r.get_center()
+				play.hud.stale()
+				for i in 3:
+					play.hud.update(0.0)
+					await process_frame
+			"wheel":
+				play.words.press(Vector2(root.size) * Vector2(0.5, 0.35), MID)
+				play.words._since -= 500
+				play.orders.mouse += Vector2(root.size.x * 0.04, 0)
+				play.words.update()
+				await process_frame
+			"pinged":
+				for p: Dictionary in play.pings:
+					p.t = Time.get_ticks_msec() - 700
+				play.words._marks.layer = 5 # over the picture of the land
+				play.words.update()
+				play.hud.minimap._dots.queue_redraw()
+				await process_frame
 		if "open" in q:
 			for s: Dictionary in play.hud.panel.spots:
 				if s.id == "k_archer":
@@ -256,6 +279,7 @@ func _spell(scene: String) -> void:
 
 func _select(scene: String) -> void:
 	play.orders.quit_aim()
+	play.words.away()
 	if scene in SPELLS:
 		_spell(scene)
 		return
@@ -298,6 +322,22 @@ func _select(scene: String) -> void:
 			play.hud.menu.turn(scene)
 		"lost":
 			world.state = "lost"
+		"end":
+			play.hud.menu.end("lost")
+		"title":
+			play.select.put([])
+			play.hud.menu.greet()
+		"allied", "camp", "wheel":
+			play.select.put([])
+		"pinged":
+			play.select.put([])
+			play.pings.clear()
+			for o: Array in [[1, "danger", Vector2(6, -2)], [0, "coming", Vector2(-4, 4)], [1, "look", Vector2(60, 20)]]:
+				world.players[o[0]].pinged = -99
+				var n: int = world.events.size()
+				world.command(o[0], {"c": "ping", "k": o[1], "p": MID + o[2]})
+				play.words.heard(world.events[n])
+				play.pings[-1].t -= 700
 		"alike": # one kind only
 			play.select.put(ours.filter(func(id: int) -> bool: return world.unit(id).kind == "archer"))
 		"spread": # one by one over path, grass and the dark moss under the trees, with a way to go
