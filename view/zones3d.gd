@@ -71,7 +71,7 @@ func show_all(part: float, delta: float) -> void:
 			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
-		put(kind, at, r, gone, lasts, lasts - left, tint, 0.4 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
+		put(kind, at, r, gone, lasts, lasts - left, tint, 0.6 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
 		fx.spells.say("area_" + z.k, [fx.spells, z, at, r, gone, left, lasts, delta])
 	var least := FAINT if w.players[0].commander == "gardener" else 0.0 # they give shields back, so one sees where they end
 	_see_fields = move_toward(_see_fields, 1.0 if fields_shown else least, delta * 5.0)
