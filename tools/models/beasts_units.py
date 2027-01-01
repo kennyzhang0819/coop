@@ -322,91 +322,6 @@ def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="b_flesh", t
     return parts, q
 
 
-# Horned shell above, a red squid's mouth below: great bone mandibles, one burning eye, trailing arms, amber wings from under the cases. The team's: a broad stripe on each case.
-def blightwing():
-    m = Model("blightwing", "beasts", ground=False)
-    m.bone("body", (0, 0, 0.62))
-    m.bone("maw", (0.34, 0, 0.45), "body")
-    m.bone("jaw.L", (0.55, 0.16, 0.42), "maw")
-    m.bone("case.L", (0.18, 0.08, 0.86), "body")
-    m.bone("wing.L", (0.08, 0.14, 0.86), "body")
-    for i in range(3):
-        m.bone(f"arm{i}", (-0.15, (0.2, 0, -0.2)[i], 0.42), "body")
-        m.bone(f"arm{i}b", (-0.6, (0.28, 0, -0.28)[i], 0.36), f"arm{i}")
-    m.bone("tip", (0.8, 0, 0.42), "maw")
-    m.add(ell((-0.05, 0, 0.62), (0.52, 0.36, 0.24), "b_flesh", 12, 8).set(lift=-0.12), bone="body")
-    # Fore shield with three horns.
-    m.add(hull([(0.6, 0.16, 0.72), (0.56, 0.26, 0.6), (0.4, 0.38, 0.6), (0.38, 0.33, 0.78), (0.12, 0.42, 0.62), (0.12, 0.34, 0.86), (0.4, 0.14, 0.92), (0.14, 0.12, 0.98), (0.62, 0.0, 0.74)], "b_slate", 0.024, both=True).set(lift=0.04), bone="body")
-    m.add(hull([(0.42, 0.09, 0.93), (0.4, 0.13, 0.86), (0.14, 0.11, 0.99), (0.13, 0.27, 0.9), (0.2, 0.0, 1.03), (0.46, 0.0, 0.93), (0.1, 0.0, 1.0), (0.38, 0.2, 0.84), (0.15, 0.24, 0.84)], bevel=0.018, both=True).team(), bone="body")
-    m.add(horn([(0.5, 0, 0.84), (0.74, 0, 0.92), (0.92, 0, 1.08), (0.98, 0, 1.28)], 0.105, n=8), bone="body")
-    m.add(both(horn([(0.44, 0.26, 0.76), (0.64, 0.36, 0.84), (0.78, 0.36, 0.98)], 0.07, n=6), horn([(0.2, 0.36, 0.72), (0.26, 0.54, 0.8), (0.18, 0.62, 0.92)], 0.06, n=6)), bone="body")
-    # Wing cases, half open.
-    case = shell((-0.3, 0.02, 0.62), (0.56, 0.4, 0.34), "b_slate", (8, 172), (0, 80), (6, 3), 0.02)
-    m.add(both(case.rot("z", -9, (0.18, 0.08, 0)).rot("x", 7, (0, 0.08, 0.86))), bone="case.L")
-    stripe = hull([(0.1, 0.1, 0.96), (0.12, 0.2, 0.92), (-0.3, 0.16, 1.01), (-0.32, 0.3, 0.93), (-0.68, 0.17, 0.86), (-0.66, 0.26, 0.82), (-0.3, 0.22, 0.86), (0.05, 0.17, 0.84), (-0.6, 0.2, 0.74)], bevel=0.014).team()
-    m.add(both(stripe.rot("z", -6, (0.18, 0.08, 0)).move(0, 0.03, 0.005)), bone="case.L")
-    m.add(both(*[horn([(x, 0.34, z), (x - 0.06, 0.46, z + 0.05), (x - 0.15, 0.51, z + 0.1)], 0.045, n=5) for x, z in ((-0.12, 0.8), (-0.36, 0.78), (-0.58, 0.7))]), bone="case.L")
-    a, b = (0.06, 0.16, 0.88), (-0.62, 0.86, 1.1)
-    wg = wing(a, b, 0.13, 0.2, "b_honey", (7, 3), 0.05, 0.02)
-    m.add(both(wg.set(lift=-0.08), *veins(a, b, 0.13, 0.2, "b_wart", 0.013, 3, 0.06)), bone="wing.L")
-    # The maw: red folds, a ring of teeth, the eye in it.
-    m.add(tube([(0.2, 0, 0.5), (0.42, 0, 0.47), (0.6, 0, 0.44), (0.66, 0, 0.43)], [(0.27, 0.2), (0.27, 0.22), (0.21, 0.18), (0.16, 0.13)], 12, "b_flesh", smooth=40).set(lift=0.04), bone="maw")
-    m.add(ell((0.63, 0, 0.44), (0.09, 0.14, 0.125), n=11, rings=8, smooth=70).glow("#fff2b0", "#f0780c", (0.72, 0, 0.47), 0.15), bone="maw")
-    m.add(hull([(0.715, 0.018, 0.36), (0.715, 0.018, 0.52), (0.735, 0.0, 0.44), (0.66, 0.0, 0.44)], "ink", 0, both=True), bone="maw")
-    m.add(both(tube([(0.48, 0.17, 0.42), (0.66, 0.33, 0.38), (0.88, 0.32, 0.34), (1.03, 0.17, 0.33), (1.06, 0.03, 0.35)], [0.085, 0.09, 0.075, 0.05, 0], 8, "bone", smooth=45)), bone="jaw.L")
-    m.add(both(horn([(0.52, 0.12, 0.3), (0.68, 0.16, 0.24), (0.76, 0.1, 0.17)], 0.05, n=6)), bone="jaw.L")
-    # Arms that trail.
-    rnd = random.Random(7)
-    for i, y in enumerate((0.2, 0.0, -0.2)):
-        for j, dy in enumerate((0.0, 0.1) if y >= 0 else (0.0, -0.1)):
-            y0 = y + (dy if y else (0.09, -0.09)[j])
-            z = 0.42 - 0.08 * j - (0.05 if y == 0 else 0)
-            y1 = y0 * 1.55
-            x2 = -1.1 + 0.16 * j - (0.12 if y == 0 else 0)
-            z2 = max(0.12, z - 0.12 + rnd.uniform(-0.05, 0.12))
-            m.add(tube([(0.1, y0 * 0.7, z + 0.06), (-0.2, y0, z), (-0.62, y1, z - 0.06)], [0.095, 0.085, 0.066], 7, "b_flesh", smooth=50), bone=f"arm{i}")
-            m.add(tube([(-0.6, y1, z - 0.055), (-0.86, y1 * 1.12, z2 - 0.03), (x2, y1 * 1.05, z2 + 0.06)], [0.068, 0.05, 0.0], 7, "b_flesh", smooth=50), bone=f"arm{i}b")
-            for q in range(3):
-                x = -0.25 - 0.17 * q
-                m.add(rock((x, y0 + (y1 - y0) * (0.12 + 0.36 * q), z + 0.05 - 0.02 * q), (0.035, 0.035, 0.03), q, "b_flesh", 0, 7).glow("#ffe08a", "#f08a20", (x, y0, z + 0.1), 0.08), bone=f"arm{i}")
-    slim(m, 0.94)
-    m.info["air"] = True
-    low = min(p.v[:, 2].min() for p in m.parts)
-    for p in m.parts:
-        p.move(0, 0, 0.03 - low)
-        if p.flat_glow:
-            f = p.flat_glow
-            p.flat_glow = lambda q, f=f: f(np.array(q) - (0, 0, 0.03 - low))
-    m.bones = {n: ((x, y, z + 0.03 - low), up) for n, ((x, y, z), up) in m.bones.items()}
-
-    def drift(t, a, turns=1):
-        d = {}
-        for i in range(3):
-            d[f"arm{i}"] = (0, a * wave(t, turns, 0.3 * i), 0.6 * a * wave(t, turns, 0.3 * i + 0.2))
-            d[f"arm{i}b"] = (0, 1.5 * a * wave(t, turns, 0.3 * i - 0.2), a * wave(t, turns, 0.3 * i))
-        return d
-
-    def idle(t):
-        return {**flap(t, ("wing",), 14, 6), **drift(t, 9), "body": dict(p=(0, 0, 0.03 * wave(t))), "case.L": (3 * wave(t, 1, 0.1), 0, 0), "case.R": (-3 * wave(t, 1, 0.1), 0, 0), "jaw.L": (0, 0, 6 * wave(t, 2)), "jaw.R": (0, 0, -6 * wave(t, 2))}
-
-    def walk(t):
-        return {**flap(t, ("wing",), 20, 4), **drift(t, 7), "body": dict(p=(0, 0, 0.02 * wave(t)), r=(0, 8, 0)), "case.L": (8, 0, 0), "case.R": (-8, 0, 0), "maw": (0, -6, 0)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.22, -1), (0.36, 1), (0.6, 0.5), (1, 0))
-        o = curve(t, (0, 0), (0.25, 1), (0.6, 0.6), (1, 0))
-        return {**flap(t, ("wing",), 20, 4), "body": dict(p=(-0.07 * k, 0, 0), r=(0, -9 * o, 0)), "maw": dict(p=(0.07 * k, 0, 0), r=(0, -6 * o, 0)), "jaw.L": (0, 0, 34 * o), "jaw.R": (0, 0, -34 * o), **{f"arm{i}": (0, -14 * k, (8, 0, -8)[i] * k) for i in range(3)}, **{f"arm{i}b": (0, -18 * k, 0) for i in range(3)}}
-
-    def death(t):
-        k = t * t
-        return {"body": dict(p=(0.2 * t, 0, -0.35 * k), r=(170 * k, 20 * t, -30 * t)), "case.L": (50 * t, 0, 20 * t), "case.R": (-70 * t, 0, 0), "wing.L": (40 * t, 0, 0), "wing.R": (30 * t, 0, 0), "jaw.L": (0, 0, 40 * t), "jaw.R": (0, 0, -30 * t), **{f"arm{i}": (0, -40 * t, (30, 0, -30)[i] * t) for i in range(3)}, **{f"arm{i}b": (0, -50 * t, 0) for i in range(3)}}
-    m.clip("idle", 2.0, idle, True)
-    m.clip("walk", 1.2, walk, True)
-    m.clip("attack", 0.8, attack, hit=0.24)
-    m.clip("death", 1.0, death)
-    m.build()
-
-
 # A fat pale grub on six short legs with a moth's ears, gold eyes, tusks, wings that are not grown yet. The team's: the wing buds.
 def mothling():
     m = Model("mothling", "beasts")
@@ -463,81 +378,6 @@ def mothling():
     m.clip("walk", 0.3, walk, True)
     m.clip("attack", 0.44, attack, hit=0.17)
     m.clip("death", 0.6, death)
-    m.build()
-
-
-# A fox on its hind legs in somebody else's hood, a grinning green mask before its face, a brush too big to hide. The team's: the cloak, whose colour it takes to be let in.
-def changeling():
-    m = Model("changeling", "beasts")
-    m.bone("hips", (0, 0, 0.32))
-    m.bone("chest", (0, 0, 0.42), "hips")
-    m.bone("head", (0.02, 0, 0.62), "chest")
-    m.bone("mask", (0.2, 0, 0.7), "head")
-    m.bone("cloak", (-0.08, 0, 0.56), "chest")
-    m.bone("tail", (-0.12, 0, 0.3), "hips")
-    m.bone("tail2", (-0.36, 0, 0.36), "tail")
-    m.bone("arm.L", (0.02, 0.15, 0.52), "chest")
-    m.bone("leg.L", (0.0, 0.09, 0.3), "hips")
-    fur = "b_rust"
-    m.add(tube([(0, 0, 0.26), (0, 0, 0.36), (0.01, 0, 0.48), (0.0, 0, 0.6)], [(0.11, 0.1), (0.15, 0.13), (0.14, 0.12), (0.09, 0.08)], 10, "b_purple", smooth=40), bone="chest")
-    m.add(tube([(0, 0, 0.35), (0, 0, 0.4)], [(0.158, 0.138), (0.158, 0.138)], 10, "b_honey", smooth=30), bone="chest")
-    # Hood with the ears through it.
-    m.add(hull([(-0.14, 0.09, 0.6), (-0.16, 0.12, 0.76), (-0.1, 0.09, 0.9), (0.06, 0.12, 0.93), (0.1, 0.17, 0.78), (0.08, 0.14, 0.6), (0.14, 0.06, 0.88), (-0.2, 0.0, 0.72), (-0.1, 0.0, 0.94), (0.06, 0.0, 0.96)], "b_purple", 0.022, both=True).set(lift=0.02), bone="head")
-    for s in (1, -1):
-        m.add(hull([(0.05, 0.06 * s, 0.9), (0.0, 0.17 * s, 0.85), (-0.05, 0.1 * s, 0.88), (-0.02, 0.17 * s, 1.1), (0.04, 0.12 * s, 0.98)], fur, 0.01).set(lift=0.08), bone="head")
-        m.add(hull([(0.052, 0.085 * s, 0.91), (0.035, 0.15 * s, 0.88), (0.005, 0.165 * s, 1.05), (0.055, 0.12 * s, 0.96)], "ink", 0), bone="head")
-    m.add(hull([(0.06, 0.12, 0.62), (0.06, 0.14, 0.78), (0.17, 0.09, 0.8), (0.17, 0.09, 0.62), (0.08, 0.06, 0.86)], fur, 0.014, both=True), bone="head")
-    m.add(hull([(0.14, 0.055, 0.6), (0.14, 0.05, 0.655), (0.34, 0.03, 0.6), (0.33, 0.025, 0.63)], "b_wing_pale", 0.01, both=True), bone="head")
-    m.add(hull([(0.33, 0.022, 0.605), (0.33, 0.02, 0.64), (0.365, 0.015, 0.61), (0.36, 0.015, 0.635)], "ink", 0, both=True), bone="head")
-    # The mask, pushed up on the brow so that one sees it from above.
-    face = []
-    for z, w, x in ((0.0, 0.05, 0.02), (0.06, 0.12, 0.035), (0.15, 0.155, 0.04), (0.23, 0.13, 0.03), (0.28, 0.07, 0.01)):
-        face += [(x, w, z), (x - 0.045, w * 1.02, z)]
-    face += [(0.075, 0, 0.14), (0.07, 0, 0.06)]
-    tilt = lambda p: p.rot("y", -34).move(0.19, 0, 0.665)
-    m.add(tilt(hull(face, "leaf", 0.016, both=True).set(lift=-0.02)), bone="mask")
-    for s in (1, -1):
-        e = hull([(0.045, 0.03 * s, 0.16), (0.045, 0.115 * s, 0.215), (0.045, 0.105 * s, 0.15), (0.075, 0.06 * s, 0.175)], bevel=0)
-        m.add(tilt(e.glow("#fff6b0", "#ffc020", (0.07, 0.07 * s, 0.18), 0.07)), bone="mask")
-        m.add(tilt(hull([(0.03, 0.02 * s, 0.2), (0.03, 0.14 * s, 0.27), (0.035, 0.12 * s, 0.235), (0.07, 0.03 * s, 0.195), (0.06, 0.12 * s, 0.25)], "leaf_dark", 0.006)), bone="mask")
-        for i in range(3):
-            m.add(tilt(horn([(0.055 - 0.008 * i, (0.018 + 0.03 * i) * s, 0.085 + 0.006 * i), (0.075 - 0.01 * i, (0.018 + 0.03 * i) * s, 0.06), (0.06 - 0.01 * i, (0.018 + 0.03 * i) * s, 0.035)], 0.015, n=4)), bone="mask")
-    m.add(tilt(hull([(0.045, 0.09, 0.09), (0.05, 0.0, 0.09), (0.045, 0.07, 0.035), (0.05, 0.0, 0.03), (0.063, 0, 0.06)], "ink", 0, both=True)), bone="mask")
-    # Cloak: broad locks from the shoulders, a scarf.
-    for y, d, l, w in ((0.0, (-0.75, 0.0, -0.85), 0.44, 0.27), (0.1, (-0.6, 0.32, -0.8), 0.45, 0.25), (0.16, (-0.22, 0.6, -0.75), 0.36, 0.24)):
-        q = tuft((-0.08 + 0.06 * (y > 0.12), y, 0.6), d, l, w, "white", 20, (-0.6, y * 3, 0.7), 0.03, 0.45).team()
-        m.add(both(q) if y else q, bone="cloak")
-    for y, d, l in ((0.05, (-0.8, 0.15, -0.6), 0.28), (0.13, (-0.55, 0.6, -0.5), 0.27)):   # a shorter cape over it
-        m.add(both(tuft((-0.06, y, 0.63), d, l, 0.2, "white", 30, (-0.5, y * 3, 0.9), 0.03, 0.5).team()), bone="cloak")
-    for y in (-0.05, 0.0, 0.05):
-        m.add(tuft((0.13, y, 0.56), (0.5, y * 4, -0.8), 0.13, 0.07, "b_wing_pale", 20, (1, 0, 0.3), 0.02), bone="chest")
-    m.add(tube([(0.0, 0, 0.56), (0.0, 0, 0.6), (0.0, 0, 0.64)], [(0.15, 0.14), (0.18, 0.165), (0.14, 0.13)], 10, smooth=30).team(), bone="cloak")
-    m.add(both(tube([(0.02, 0.14, 0.53), (0.1, 0.21, 0.44), (0.2, 0.17, 0.41)], [0.052, 0.045, 0.036], 7, "b_purple"), rock((0.23, 0.155, 0.41), (0.045, 0.04, 0.035), 3, fur, 0, 9)), bone="arm.L")
-    m.add(both(tube([(0.0, 0.09, 0.3), (0.05, 0.11, 0.18), (-0.02, 0.11, 0.05)], [(0.07, 0.08), 0.055, 0.04], 7, "b_purple").on("leg.L"), tube([(-0.03, 0.11, 0.035), (0.06, 0.115, 0.045), (0.13, 0.115, 0.03)], [(0.04, 0.034), (0.05, 0.044), (0.04, 0.025)], 7, fur).on("leg.L"), *claws(0.13, 0.115, 0.045, "leg.L")))
-    m.add(tube([(-0.1, 0, 0.3), (-0.2, 0, 0.26), (-0.34, 0, 0.33)], [0.045, 0.085, 0.115], 9, fur, smooth=50), bone="tail")
-    m.add(tube([(-0.32, 0, 0.32), (-0.42, 0, 0.45), (-0.43, 0, 0.6), (-0.4, 0, 0.66)], [0.115, 0.125, 0.09, 0.07], 9, fur, smooth=50).set(lift=0.06), bone="tail2")
-    m.add(horn([(-0.415, 0, 0.62), (-0.38, 0, 0.73), (-0.3, 0, 0.8)], 0.088, "b_wing_pale", 9), bone="tail2")
-    m.info["stride"] = 0.62
-
-    def idle(t):   # looks round; now and then the mask slips
-        slip = curve(t, (0.55, 0), (0.62, 1), (0.8, 1), (0.88, 0))
-        return {"chest": dict(p=(0, 0, 0.006 * wave(t, 2))), "head": (0, 2 * wave(t), 20 * wave(t, 1, 0.1)), "mask": (10 * slip, 16 * slip, 0), "arm.R": (0, -44 * slip, 0), "tail": (0, 0, 14 * wave(t, 2)), "tail2": (0, 0, 12 * wave(t, 2, -0.15)), "cloak": (0, 3 * wave(t, 2), 0)}
-
-    def walk(t):   # on tiptoe
-        a, b = step(t, 0, 30, 0.05), step(t, 0.5, 30, 0.05)
-        return {"leg.L": dict(r=(0, a[0], 0), p=(0, 0, a[1])), "leg.R": dict(r=(0, b[0], 0), p=(0, 0, b[1])), "hips": dict(p=(0, 0, 0.02 * wave(t, 2, 0.1)), r=(0, 10, 0)), "head": (0, -8, 6 * wave(t)), "arm.L": (0, 22 * wave(t), 0), "arm.R": (0, -22 * wave(t), 0), "tail": (0, 12, 16 * wave(t)), "tail2": (0, 0, 14 * wave(t, 1, -0.15)), "cloak": (0, 14 + 5 * wave(t, 2), 0)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.3, 1), (0.6, 0.9), (1, 0))
-        return {"hips": dict(p=(0, 0, 0.05 * math.sin(math.pi * t))), "head": (0, -10 * k, 0), "mask": (0, -26 * k, 0), "arm.L": (0, -80 * k, 0), "arm.R": (0, -80 * k, 0), "tail": (0, -18 * k, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1), (0.75, 0.94), (1, 1))
-        return {"root": dict(r=(0, -84 * k, 10 * k), p=(0.1 * k, 0, 0.16 * k)), "mask": dict(p=(0.12 * math.sin(math.pi * k) - 0.04 * k, 0.26 * k, 0.05 * k), r=(0, 20 * k, 40 * k)), "head": (0, 24 * k, 20 * k), "arm.L": (-50 * k, 0, 0), "arm.R": (60 * k, 0, 0), "leg.L": (0, -30 * k, 0), "tail": (0, 40 * k, 30 * k), "tail2": (0, 30 * k, 0)}
-    m.clip("idle", 3.0, idle, True)
-    m.clip("walk", 0.45, walk, True)
-    m.clip("attack", 0.6, attack, hit=0.2)
-    m.clip("death", 0.8, death)
     m.build()
 
 
@@ -878,5 +718,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (sporecap, nest, locust, blowfly, blightwing, 
-         mothling, changeling, sporeling, maggot, hive_egg, pack_alpha)
+UNITS = (sporecap, nest, locust, blowfly, 
+         mothling, sporeling, maggot, hive_egg, pack_alpha)
