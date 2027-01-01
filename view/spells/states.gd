@@ -97,7 +97,7 @@ static func state_stasis(s: S, u: RefCounted, at: Vector3, tick: float, _delta: 
 	var tall: float = s.fx.units.tall(u)
 	var k := clampf(left * 4.0, 0.0, 1.0)
 	# one block a body, along it and hardly wider, so that it does not run into his neighbour's
-	s.body("ice", S.ICE, at - Vector3(0, 0.03, 0), Basis(Vector3.UP, -u.face) * Basis.from_scale(Vector3(u.r * 1.5 + 0.1, maxf((tall * 1.12 + 0.15) * k, 0.01), u.r * 1.1 + 0.08)), 0.35, 0.02, Color(1, 1, 1, 0.66))
+	s.body("ice", S.ICE, at - Vector3(0, 0.03, 0), Basis(Vector3.UP, -u.face) * Basis.from_scale(Vector3(u.r * 1.5 + 0.1, maxf((tall * 1.12 + 0.15) * k, 0.01), u.r * 1.1 + 0.08)), 0.35, 0.02, Color(1, 1, 1, 0.34))
 
 
 static func state_heal(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:

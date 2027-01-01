@@ -135,6 +135,8 @@ static func _facet(s: SurfaceTool, v: Array, light: float) -> void:
 	var mid := Vector3.ZERO
 	for p: Vector3 in v:
 		mid += p / v.size()
+	if ((v[2] - v[0]) as Vector3).cross(v[1] - v[0]).dot(mid - Vector3(0.05, 0.5, 0)) < 0.0: # it looks outwards
+		v.reverse()
 	var step := func(far: float) -> Array: return v.map(func(p: Vector3) -> Vector3: return p + (mid - p).normalized() * minf(far, p.distance_to(mid) * far * 4.0))
 	var rim: Array = step.call(0.035)
 	var inner: Array = step.call(0.115)
