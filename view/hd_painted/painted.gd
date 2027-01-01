@@ -54,6 +54,8 @@ func _steps() -> void:
 	_drift("spark", look.get("sparks", []))
 	if theme.has("layers"):
 		_pools(b.lamps)
+	for q: Array in look.get("signals", []):
+		_signal(q[0], Vector2(q[1], q[2]))
 	if theme.has("mist"): # what the land ends in
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
@@ -171,6 +173,52 @@ func _drift(what: String, all: Array) -> void:
 	to.extra_cull_margin = 12.0
 	node.add_child(to)
 	materials.append(m)
+
+
+var signals := {} # name -> {arm, lamp, pool}
+
+
+## Lights a signal by a track, or puts it out: "north_in", "north_out", "south_in", "south_out" in the foundry. Trains come in by
+## "in". Lit, its arm drops, its lens shines and blinks, and there is light on the ground.
+func signal_on(name: String, on: bool) -> void:
+	if not signals.has(name):
+		return
+	var s: Dictionary = signals[name]
+	s.lamp.set_shader_parameter("on", 1.0 if on else 0.0)
+	s.pool.visible = on
+	if s.arm.is_inside_tree():
+		s.arm.create_tween().tween_property(s.arm, "rotation:z", -0.85 if on else 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		s.arm.rotation.z = -0.85 if on else 0.0
+
+
+func _signal(name: String, p: Vector2) -> void:
+	var art: String = theme.art
+	var n := Node3D.new()
+	n.name = "signal_" + name
+	n.position = Vector3(p.x, 3.3, p.y + 0.12)
+	var arm := Node3D.new()
+	n.add_child(arm)
+	_piece(arm, art + "iron/signal_arm", Transform3D())
+	var lamp := ShaderMaterial.new()
+	lamp.shader = load("res://view/shaders3d/painted_lamp.gdshader")
+	_piece(n, art + "lit/signal_lens", Transform3D(), lamp)
+	var glow := ShaderMaterial.new()
+	glow.shader = load("res://view/shaders3d/painted_glow.gdshader")
+	glow.set_shader_parameter("lamp", Color(1.0, 0.35, 0.16))
+	glow.set_shader_parameter("beat", 1.0)
+	var q := PlaneMesh.new()
+	q.size = Vector2(9.0, 7.0)
+	var pool := MeshInstance3D.new()
+	pool.mesh = q
+	pool.material_override = glow
+	pool.position = Vector3(0, -3.24, 2.4)
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pool.visible = false
+	n.add_child(pool)
+	node.add_child(n)
+	materials.append_array([lamp, glow])
+	signals[name] = {"arm": arm, "lamp": lamp, "pool": pool}
 
 
 ## The light that windows and lamps throw on the ground before them.

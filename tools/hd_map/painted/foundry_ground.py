@@ -156,6 +156,16 @@ def shapes(c):
     g = G.camps(c, g, rock, n2, n3)
     for _, x0, y0 in G.PLAN["camps"]:  # the brush shows where the floor is gone
         crisp = crisp * (1 - 0.8 * step(4.2, 3.2, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
+    for x0, y0, r0 in G.PLAN["blight"]:  # where it has settled: the floor sickly pale and violet, feelers under it like veins
+        d = np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n2 - 0.5) * 5.0 + (n3 - 0.5) * 1.5
+        k = step(r0, r0 - 2.5, d) * step(0.1, -0.3, rock) * step(0.1, -0.3, void)
+        sick = mix(mix(col("#87748a") * full, col("#a08ca4"), step(0.48, 0.70, n1 * 0.5 + n2 * 0.5)), col("#6a5876"), step(0.44, 0.30, n2))
+        g = mix(g, sick, k * 0.88)
+        vein = np.minimum(np.abs(c.noise(5.0, 81, 2) - 0.5), np.abs(c.noise(3.1, 82, 2) - 0.5) * 1.4)
+        g = mix(g, col("#5b4570"), step(0.045, 0.020, vein) * k * 0.75)
+        g = mix(g, col("#b08ad8"), step(0.016, 0.006, vein) * k * 0.80)
+        g = mix(g, col("#594668"), step(0.9, 0.2, np.abs(d - r0 + 1.2)) * 0.35 * step(0.1, -0.3, rock))
+        crisp = crisp * (1 - 0.75 * k)
     shade, dark, contact, pool = G.cast(c, up, n2, n3)
     shade = shade * (0.45 + 0.55 * step(0.43, 0.60, shade))
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1) * (1 - 0.4 * step(0.0, 0.4, rock)) * step(0.3, -0.1, void)
