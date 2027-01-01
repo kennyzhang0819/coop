@@ -52,7 +52,7 @@ Milestone: a test per ability. Side by side, one agent per faction.
 
 - [ ] The new economy, camps and quick start, a first version to play: [gameplay.md](gameplay.md)
 - [ ] Mechanics: controls, economy, every unit and ability, played by hand
-- [ ] Art: the style is chosen; still to see: units and land all in it
+- [ ] Art: every unit and building that can be made is painted, and three maps (1 January 2027); the owner has yet to play them and say yes
 - [ ] Foundation: speed in a big battle (about 90 fps in the painted demo on the owner's M3 Pro, by eye), full screen, stability
 
 ## Stage 3: The first mission, alone
