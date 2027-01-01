@@ -115,14 +115,16 @@ With the commanders of 1 January 2027, their powers used and no nodes. Two games
 | --- | --- | --- | --- | --- |
 | Long Night, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 14:46 to 17:21 |
 | Normal | 2 of 2 | 2 of 2 | 2 of 2 | 16:19 to 19:22 |
-| Hard | 1 of 2 | 2 of 2 | 0 of 2 | 15:32 to 17:53 |
+| Hard | 1 of 2 | 2 of 2 | 2 of 2 | 15:45 to 22:41 |
 | Cruel | 0 of 1 | undecided at 26:00 | 0 of 1 | |
 | Old Bell, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 17:45, the bell at 85 to 87% |
 | Normal | 2 of 2 | 2 of 2 | 2 of 2 | 17:50, the bell at 50 to 85% |
 | Hard | 1 of 2 | 2 of 2 | 0 of 2 | 18:00 to 18:25 |
 | Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
 
-- **The Shepherd has it easiest, the Gardener hardest**: on Hard 4 of 4 against 0 of 4. Much of that is the script, which saves for dear houses and has hardly a unit of hers at the first assault (found by the commanders' session); with `early=1` of its tool she has 22 at 6:40, to be played again before Hard is changed for her.
+- Hard was played once more after bosses stand still while they draw back: The Long Night was then won 6 of 6, with its nights raised from 1.2 to 1.45 (`by`) 5 of 6. Six games say little; it is still on the easy side. Normal and Easy of both were won by every commander after it (The Long Night 15:52 to 19:19 on Normal, 14:33 to 17:06 on Easy; the bell at 85 to 87% on Easy). Cruel was not played again.
+- Cruel with all twelve nodes, three games each (the commanders' session, before that change): Long Night, Marshal 1; Old Bell, Shepherd 3; the others none.
+- **The Gardener loses The Old Bell on Hard, 8 of 8 counted over two sessions**, mostly to the last assault. Traced in one game: her bell is down to a quarter by then, and she has 16 to 21 dear units, some far off, against a crowd of cheap ones. It is the wear of the whole game and what the script builds, more than the last assault; nothing was changed for it.
 - **Nobody is hit in the first three to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.
 - On Normal 2 to 6 houses of the base are lost in The Long Night, at most one in The Old Bell. A script that keeps three tenths of its army at home (`guard=0.3`) needs 19 to more than 26 minutes for The Long Night.
 - A tick takes 2 to 3 ms, 15 to 40 at worst with four games side by side.

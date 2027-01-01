@@ -62,7 +62,7 @@ func update(delta: float) -> void:
 	var dry := clampf((now - _gone) / 1000.0 / DRY, 0.0, 1.0) if play.select.ids.is_empty() else 0.0
 	_wet.set_shader_parameter("to", to if Settings.motion else 1.0)
 	_wet.set_shader_parameter("dry", dry if Settings.motion else (1.0 if dry > 0.0 else 0.0))
-	_ink.visible = dry < 1.0 and _said.has_area()
+	_ink.visible = dry < 1.0 and _said.has_area() and panel.visible
 	# words come when the ink is under them
 	var shown := clampf(to * 2.2 - 0.9, 0.0, 1.0) if Settings.motion else 1.0
 	panel.modulate.a = shown

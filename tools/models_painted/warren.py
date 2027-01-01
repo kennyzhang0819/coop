@@ -52,7 +52,7 @@ def warren(textures=True):
         r_ = np.min([np.hypot(t.P[:, 0] - x, np.abs(t.P[:, 1]) - y) / r for x, y, r in ((-0.42, 0, 0.80), (0.52, 0.60, 0.50), (-0.64, 0.92, 0.40))], axis=0)
         n = paint.noise(t.P, 0.25, 2, 8)
         e = mix(tile("#4a3526", t.n), tile("#6e543c", t.n), step(0.42, 0.52, n + 0.3 * t.N[:, 2]))
-        e = mix(e, tile("#454a2a", t.n), step(0.60, 0.65, paint.noise(t.P, 0.30, 2, 19)) * step(0.5, 0.7, t.N[:, 2]))
+        e = mix(e, tile("#665c3e", t.n), step(0.60, 0.65, paint.noise(t.P, 0.30, 2, 19)) * step(0.5, 0.7, t.N[:, 2]))
         d["col"] = mix(d["col"], e, step(1.02, 0.94, r_)).astype(np.float32)
         return d
     m.add(both(c.part(1100, [earth], off=0.004, regions=c.cuts).warp(low)))
@@ -81,7 +81,7 @@ def warren(textures=True):
             rim = step(1.01, 1.03, np.hypot(x, y))
             a = mix(a, T("#a8987a"), rim)
             dye = dye * (1 - rim) * step(0.055, 0.075, wall)
-            a = mix(a, T("#454a2a"), step(0.66, 0.70, paint.noise(t.P, 0.22, 2, 40 + i)) * (1 - dye) * step(0.3, 0.5, t.N[:, 2]))
+            a = mix(a, T("#665c3e"), step(0.66, 0.70, paint.noise(t.P, 0.22, 2, 40 + i)) * (1 - dye) * step(0.3, 0.5, t.N[:, 2]))
             under = t.q[:, 2] < -0.5
             a = np.where(under[:, None], rgb("#2a1f1a"), a)
             e = paint.plain(t, a, 0.85, 0.0, 0.0, edgy=0.6)

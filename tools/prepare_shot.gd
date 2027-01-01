@@ -35,6 +35,8 @@ func _init() -> void:
 				play.orders.mouse = s[0].r.get_center()
 			await _frames(play, 2)
 		RenderingServer.render_loop_enabled = true
+		if FileAccess.file_exists("res://art3d/people/%s.glb" % q[0]): # until he stands there alive
+			await create_timer(1.5).timeout
 		await _frames(play, 14)
 		await RenderingServer.frame_post_draw
 		RenderingServer.render_loop_enabled = false

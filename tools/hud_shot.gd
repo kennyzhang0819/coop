@@ -62,7 +62,7 @@ func _init() -> void:
 			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
 		var was: Dictionary = play.hud.over.loud
 		play.hud.over.clear()
-		play.hud.over.loud = was if q[0] == "train" else {}
+		play.hud.over.loud = was if q[0] in ["train", "bosses"] else {}
 		if not q[0] in ["idle", "pinged"]:
 			play.hud.tell("Your ally is under attack", play.Brush.icon("shelter"), play.Brush.WARN, MID)
 		for i in 3:
@@ -372,6 +372,17 @@ func _select(scene: String) -> void:
 		"marks": # one of every mark of a mission
 			play.select.put(ours)
 			world.mission = load("res://tools/hud/some_marks.gd").of(world)
+		"bosses": # two at once, one of them just struck
+			play.select.put(ours)
+			world.mission = load("res://tools/hud/some_marks.gd").of(world)
+			world.mission.holds[1].fights = true
+			world.mission.holds[1].merge({"life": 0.35, "hp": 525.0}, true)
+			play.hud.bosses.age(0.3)
+			play.hud.bosses.age(0.3)
+			world.mission.holds[0].merge({"life": 0.5, "hp": 3000.0}, true)
+			play.hud.bosses.age(0.05)
+			play.hud.over.announce("The Warlord comes", "From the east", "icons/mark_boss", Color("ffc545"))
+			play.hud.over.loud.t = 3.0
 		"goals":
 			play.select.put([hall])
 			play.hud.goals.put([{"text": "Stop the trains", "progress": "2/8"}, {"text": "Lose no more than three", "progress": "1/3"}, {"text": "Find the signal box", "state": "done"},

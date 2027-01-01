@@ -38,10 +38,12 @@ Only the tabs of its pages can be pressed, and a press anywhere on it does not r
 `view/hud/prepare.gd`: [four of its pages](images/hud/prepare.jpg). It fills the window and has a measure of its own, whatever size the HUD is set to.
 
 - **Left, the missions**: every file in `data/missions/` with a `name` and a `map`, by `order`. The chosen one shows its picture (`art/hud/missions/<id>.webp`), `text`, `goals_text` (or `aims`) and `minutes`, and the hardest level it was won at; one with `"open": false` is grey. Last the sandbox, with its land. The picture of the mission also lies behind the whole screen.
-- **In the middle, who leads**: a portrait (`art/hud/people/<id>.webp`, his hall without one), name, title, level, who he is, his rules; beneath, all three.
+- **In the middle, who leads**: his figure alive (`art3d/people/`, `view/people3d.gd`: breathing, answering when picked), until it is read or without it or with motion off his portrait (`art/hud/people/<id>.webp`), name, title, level, who he is, his rules; beneath, all three.
 - **Right, what he has**: *Powers* with a clip of each out of the game (`art/hud/clips/`, 3.5 s in real time, filmed by `python3 tools/hud/clips.py <power>`, staged in `SCENES` of `tools/stage_shot.gd`; `<commander>_own` is what only he has; film again when a power changes); *Army*, four of it alive (`view/hud/parade.gd`), the rest small, each with its text and price when pointed at; *Upgrades*, the nodes, whose text opens beside the tree, out of `data/nodes.json`, kept by `view/profile.gd`. Without these two files there is no third tab.
 - **Below**: how hard, Start, Back. What was chosen is kept.
 - **Keys**: up and down the missions, left and right who leads, Tab the tabs, 1 to 4 how hard, W A S D among powers, units and nodes, Space takes, Enter starts, Escape goes back.
+
+While it is open the land behind is not drawn, and what is painted has the light of this page (`Parade.lights`). The title shows the picture of the mission chosen last; loading shows it with its aims (`view/loading3d.gd`); the last page offers the nodes when a level was gained. [The whole way](images/hud/way.jpg): `tools/way_shot.gd`.
 
 `tests/prepare_check.gd` opens every page at four sizes; `tools/prepare_shot.gd` takes pictures.
 
@@ -71,6 +73,8 @@ Always a square with straight edges, whatever the map: [moor, mesa and foundry](
 
 - an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
 - a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself; grey when done. At the edge of the screen only a boss that fights and a bell that is being struck;
+- a boss who is seen coming or fights has his name and a slim wide bar of his health on glass at the top under the powers, two under one another, until he falls or was out of sight for 8 s; who sleeps has none: `view/hud/bosses.gd`, scene `bosses` of `tools/hud_shot.gd`;
+- what is told in large letters is not told again in a note: none from within 18 cells while they stand (`view/hud/over.gd`);
 - what is new draws rings for six seconds. Trains keep their engine.
 
 `tests/marks_check.gd`, with `tools/hud/some_marks.gd` in place of a mission.
