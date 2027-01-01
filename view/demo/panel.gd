@@ -1,11 +1,11 @@
 extends CanvasLayer
-## The demo's own small menu at the left, its messages, and the names on parade.
+## The demo's own small menu at the left, its messages, and the names on parade. On ink, as the HUD.
 
 const Brush := preload("res://view/hud/brush.gd")
 const Stage := preload("res://view/demo/stage.gd")
 const Roster := preload("res://view/demo/roster.gd")
-const WIDE := 250.0
-const LINE := 21.0
+const WIDE := 212.0
+const LINE := 18.0
 
 var board: Node3D
 var spots: Array = [] # {r, id, act}
@@ -186,49 +186,53 @@ func _draw_all() -> void:
 		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
 	var rows := _rows() if open else []
 	var wrong: String = board.fault()
-	var said_wrong := Brush.lines(wrong, f(14), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
+	var said_wrong := Brush.lines(wrong, f(13), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
 	var h := px(28) + said_wrong.size() * px(17)
 	for r: Array in rows:
-		h += px(30.0 if r[0] == "#" else LINE + 2.0)
+		h += px(27.0 if r[0] == "#" else LINE + 1.0)
 	box = Rect2(px(6), px(34), px(WIDE), h + px(4))
-	_face.draw_rect(box, Color(Brush.INK, 0.86))
-	Brush.edge(_face, box, Brush.INK, _u)
-	Brush.edge(_face, box.grow(-_u), Color(Brush.GOLD, 0.35), _u)
-	var head := Rect2(box.end.x - px(24), box.position.y + px(4), px(20), px(20))
+	Brush.page(_face, "a_page", box.grow_individual(px(10), px(6), px(9), px(6)), px(18))
+	var head := Rect2(box.end.x - px(24), box.position.y + px(4), px(17), px(17))
 	_button(head, "open", "-" if open else "+", func() -> void: open = not open, false)
-	Brush.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(14), Brush.WARN, -1, true)
+	Brush.text(_face, box.position + Vector2(px(9), px(14)), "%d fps   %.1f ms   GPU %.1f ms" % [roundi(fps), frame, gpu], f(13), Brush.WARN, -1, true)
 	var y := box.position.y + px(28)
 	for l in said_wrong:
-		Brush.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(14), Brush.BAD, -1, true)
+		Brush.text(_face, Vector2(box.position.x + px(9), y + px(7)), l, f(13), Brush.BAD, -1, true)
 		y += px(17)
 	if wrong != "":
 		Brush.text(_face, Vector2(view.x / 2.0, view.y * 0.22), wrong, f(20), Brush.BAD, 0, true, true)
 	for r: Array in rows:
 		if r[0] == "#":
 			_kinds(r[1], y)
-			y += px(30)
+			y += px(27)
 			continue
-		Brush.text(_face, Vector2(box.position.x + px(9), y + px(LINE / 2.0)), r[0], f(14), Brush.DIM)
-		_line(r[1], Rect2(box.position.x + px(58), y, box.size.x - px(64), px(LINE)))
-		y += px(LINE + 2.0)
+		Brush.text(_face, Vector2(box.position.x + px(9), y + px(LINE / 2.0)), r[0], f(13), Brush.DIM)
+		_line(r[1], Rect2(box.position.x + px(46), y, box.size.x - px(52), px(LINE)))
+		y += px(LINE + 1.0)
 
 
 ## Buttons side by side over the whole width; arrows are narrow.
 func _line(all: Array, r: Rect2) -> void:
 	var arrows := all.filter(func(b: Array) -> bool: return b[1] in ["<", ">"]).size()
 	var gap := px(2)
-	var wide := (r.size.x - arrows * px(20) - gap * (all.size() - 1)) / maxi(1, all.size() - arrows)
+	var wide := (r.size.x - arrows * px(17) - gap * (all.size() - 1)) / maxi(1, all.size() - arrows)
 	var x := r.position.x
 	for b: Array in all:
-		var w := px(20) if b[1] in ["<", ">"] else floorf(wide)
+		var w := px(17) if b[1] in ["<", ">"] else floorf(wide)
 		_button(Rect2(x, r.position.y, w, r.size.y), b[0], b[1], b[2], b[3])
 		x += w + gap
 
 
 func _button(r: Rect2, id: String, text: String, act: Callable, on: bool) -> void:
-	Brush.button(_face, r, 3 if on else _state(id, r))
-	Brush.text(_face, r.get_center(), text, f(14), Brush.GOLD if on else Brush.CREAM, 0, on)
+	_dab(r, on, _state(id, r))
+	Brush.text(_face, r.get_center(), text, f(13), Brush.GOLD if on else Brush.CREAM, 0, on)
 	spots.append({"r": r, "id": id, "act": act})
+
+
+## What is on lies on gold, what the pointer is on is a little lighter than the ink.
+func _dab(r: Rect2, on: bool, state: int) -> void:
+	if on or state > 0:
+		Brush.bar(_face, r.grow_individual(0, -px(1), 0, -px(1)), 1.0, Color(Brush.GOLD, 0.30) if on else Color(Brush.ENERGY, 0.28 if state == 1 else 0.45), Color.TRANSPARENT)
 
 
 func _state(id: String, r: Rect2) -> int:
@@ -238,18 +242,18 @@ func _state(id: String, r: Rect2) -> int:
 
 
 func _kinds(kinds: Array, y: float) -> void:
-	var x := box.position.x + px(58)
+	var x := box.position.x + px(46)
 	for k: String in kinds:
-		var r := Rect2(x, y, px(29), px(28))
+		var r := Rect2(x, y, px(25), px(25))
 		var on: bool = board.placing.get("kind", "") == k
-		Brush.button(_face, r, 3 if on else _state("put_" + k, r))
-		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[k].art), r.grow(-_u * 2))
+		_dab(r, on, _state("put_" + k, r))
+		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[k].art), r)
 		if k.ends_with("_set"): # the same picture, another form
 			_face.draw_rect(Rect2(r.end - Vector2(px(8), px(8)), Vector2(px(5), px(5))), Brush.WARN)
 		if r.has_point(mouse):
 			Brush.text(_face, Vector2(box.position.x + px(9), box.end.y + px(12)), Roster.name_of(k, board.stage.Defs), f(16), Brush.GOLD, -1, true)
 		spots.append({"r": r, "id": "put_" + k, "act": func() -> void: board.placing = {} if on else {"kind": k, "owner": side}})
-		x += px(31)
+		x += px(26.5)
 
 
 ## The names of who is on parade, where they stand.

@@ -194,9 +194,3 @@ static func edge(ci: CanvasItem, r: Rect2, c: Color, w: float) -> void:
 	ci.draw_rect(Rect2(r.position.x, r.end.y - w, r.size.x, w), c)
 	ci.draw_rect(Rect2(r.position.x, r.position.y + w, w, r.size.y - w * 2), c)
 	ci.draw_rect(Rect2(r.end.x - w, r.position.y + w, w, r.size.y - w * 2), c)
-
-
-## A plain one, for the showcase: 0 at rest, 1 under the pointer, 2 held down, 3 switched on.
-static func button(ci: CanvasItem, r: Rect2, state := 0) -> void:
-	ci.draw_rect(r, [Color("38335a"), Color("4b4575"), Color("26223f"), Color("6b5226")][state])
-	edge(ci, r, GOLD if state == 3 else Color(DIM, 0.35), 1.0)

@@ -38,7 +38,7 @@ Cmd does what Ctrl does.
 | Space, Backspace | last event and the ones before, next hall |
 | F5 to F8, with Ctrl | goes to a kept place, keeps it |
 | Alt+Q W E R | the commander's powers |
-| F10, Pause, F11 | menu, pause, full screen |
+| F10, Pause, F11 | menu (settings, list of keys), pause, full screen |
 | Ctrl+Shift+F1 to F8 | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 to F8 trains, nights, bell |
 
 ## How it is made
