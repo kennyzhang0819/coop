@@ -97,8 +97,8 @@ def scythe():
     def skin(c, info):
         t, s, w = where_on(c, info)
         x = -c.q[:, 0] / np.maximum(w, 1e-3)         # the edge is on the inner side
-        d = plain(c, mix(tile(c, "#1d242b"), tile(c, "#4c5f66"), step(-0.55, -0.35, x)), 0.7, edge="#aeb9cc", edgy=0.5)
-        d["col"] = mix(d["col"], tile(c, "#8d9ab2"), step(-0.05, 0.02, x) * 0.8)
+        d = plain(c, mix(tile(c, "#46565c"), tile(c, "#93a8a6"), step(-0.55, -0.35, x)), 0.7, edge="#aeb9cc", edgy=0.5)
+        d["col"] = mix(d["col"], tile(c, "#c3d2ca"), step(-0.05, 0.02, x) * 0.8)
         lit = step(0.22, 0.32, x) * step(0.04, 0.12, t)
         d["emit"] = lit
         d["col"] = mix(d["col"], mix(tile(c, TEAL), tile(c, TEAL_CORE), step(0.52, 0.70, x)), lit)

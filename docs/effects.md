@@ -15,13 +15,36 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/brood3d.gd` | models that are no units: eggs, larvae round a den, pods (16 at once) |
 | `view/bars3d.gd`, `view/moss3d.gd` | bars, the whole width for health, with nothing of whose it is; moss |
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
-| `view/shots_hd.gd` | the table: what flies, by who shoots it, else by the weapon's `fx`. Look here first |
+| `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
-| `view/shaders3d/fxhd_*.gdshader` | sprite (films), trail (light, smoke, beam), scar (marks with relief), body, shell (shields) |
-| `art3d/fx/`, by `tools/fx_hd/sheets.py` and `marks.py` | 16 films of 64 frames, as many as the shader can tell apart, 16 marks with their relief. Change the scripts, never the files. They need numpy, scipy and pillow |
+| `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 
 The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md](speed.md)) and `fx.show_all(...)` once a frame, after `units.show_all`.
+
+## Spells
+
+What an ability or a power shows beside the body of who casts is painted, and so are all bursts, smoke, blood and marks of a fight: shapes one can name (a flower, a crescent, a cog, a crack), four flat tones each from dark edge to light core, quick in, one beat, gone. Each one of them: [spells.md](spells.md).
+
+| File | What |
+| --- | --- |
+| `view/fx_spells.gd` | the kit: `film`, `lay` (flat on the land), `stroke`, `bolt`, `lob` (a throw), `body`, `stand` (grows out of the land and sinks back), `spikes`, `petals`, `burst`, `stain`, `fly` (a body the sim moved at once is seen to go); `lay_now`, `stroke_now`, `body` for one frame. And who hears what |
+| `view/spells/humans.gd`, `beasts.gd`, `plants.gd`, `blight.gd` | `cast_<ability or power>`, `done_<ability>` when a long cast is through, `broke_`, `held_` each frame while it lasts; `zone_<area>`, `area_` each frame, `over_`; `change_<race>` and `changed_<race>` for changes of form; `strike_<tone>` |
+| `view/spells/states.gd` | `state_<buff>`: the sign on whom a spell still holds, small, at the feet |
+| `view/spells/bodies.gd` | thorn, crystal, bud, bomb, toadstool, rock ... |
+| `view/shaders3d/spell_tones.gdshaderinc` | the 17 paints, and which of them shine, in the order of `Spells.PAINTS` |
+| `view/shaders3d/spell_air`, `spell_ground`, `spell_stroke`, `spell_body`, `fx_zone` | films, flat shapes, strokes, bodies, areas |
+| `art3d/fx/painted/`, by `tools/fx_painted/films.py` | 14 films of 32 frames. They hold no colours but how light, how deep inside and how hot; the shader cuts that into tones, so an edge stays sharp at any size and one film serves every paint. Change the script, never the files; ten seconds |
+
+- **Whose it is**: Humans blue light, orange fire, steam and cogs; Beasts bone, claws, bile, dust; Plants petals, leaves, sun and dew, indigo for what is strange; the Blight violet and pointed.
+- **Light**: what is light and not matter (`SHINES`) has a core over 1, which blooms; a beam has a saturated edge, a narrow core and a flicker. `flash` is the beat of a blow, a tenth of a second, the brightest thing on the screen; `lay(LIGHT, ...)` adds its light to the ground. Areas that stay do not shine.
+- **One silhouette each**, that one could draw from memory: a cloud, a tear, a dial, ice, roots, an eye, the sun's face. Petals only for Plants' healing and growing. The wave that runs out has a form by its paint: torn arcs of bone and earth, blades of grass, splinters of the Blight, a lip of bile, a struck double line of the Humans, a stroke of fire.
+- **On the ground** the strength is at the rim, the middle lets the land through.
+- **At the feet** lies who is selected; a stimulant therefore shows in the body (`veins` in `unit_painted.gdshader`, `fire_up`).
+- **How large**: what hurts within `r` ends at `r`, as a shape of its own, without a drawn line. `marks3d.gd` draws the ring for aiming. What the enemy is about to strike (slam, charge, bile) has the HUD's one mark, `DANGER`; his other areas have a red border.
+- **Which events**: a spell names in `TAKES` what the sim tells in the same tick (a `boom`, a `ring`); those are then not drawn by anybody else.
+- **The clip** of who casts, and what comes off his body, is the unit artist's (`cast_<ability>` in `view/fx_<faction>.gd`); both are drawn.
+- A new ability makes `tests/effects_check.gd` fail until it has a function.
 
 ## Switches
 
@@ -43,19 +66,20 @@ The board sets the first two from Alt and the selection, `marks3d.gd` sets `fiel
 - Caps: 2560 small things and 512 held, 512 streaks and 512 held, 320 marks and 256 held, 512 lumps, 256 skins, 64 areas, 768 bars, 8 lights without shadow. Above ten shots in a tick each effect gets thinner (`rich`).
 - Who has a state or a bar to show is sorted out once a tick, not once a frame.
 
-200 fighting, headless in the cloud: about 1.0 ms for a tick's events, 2.5 to 2.9 ms for the first frame after it, 0.9 to 1.2 for each other; the worst of 1200 ticks 6 to 8 ms. 72 units fighting: 540 draws, about 14 of them effects. What they take of a real graphics card has not been measured apart.
+Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 129,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
 
 The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d.gd` are how much of each and how many lights (0, 6, 8). `some` thins what comes after the 260th small thing of a frame.
 
 ## Shots, hits and deaths
 
-- **Films** hold heat, cover and light in red, green and blue. The shader colours the heat by a palette (`P_FIRE` and so on) and the smoke by the instance's colour, so one film is fire, green light or dust.
+- **Films**: `film(...)` in `fx_hd.gd` asks for a kind of thing (BOOM, DIRT, SPLASH) and a palette; `PAINTED` and `PAINT` say which painted film and paint answer.
 - **A wind-up** is the clip's `hit` time: the shot is held until the clip lets go, then flies faster, so that it arrives when the sim says. A blow waits up to 0.7 s for its clip, though the sim has long done the damage. The sim is not touched.
 - **Trails** are pieces between where a thing was and is, each with the times it was passed, so they lie on the way it really took. `ribbons.trails` tells the pool that its columns are times.
-- **Marks** are given by the radius they should fill; `FULL` makes good for the margin of each picture.
+- **Marks** (`scar`) are given by the radius they fill, and answered by painted shapes: a hole, cracks, burnt earth, a stain. None stays longer than `STAYS`, 6 s.
+- **The trail of a blade** follows the real tip while the clip swings it, and breaks off when he turns fast, is moved, or the blade comes back; a single piece is never drawn.
 - **Who did it**: a death looks at `_what_killed`, since the sim tells of a death before the blow: `blast`, `burn`, `cut` or `pierce`.
 - **Splashes** (`splash`): sparks and scales off metal, blood from mail and flesh, chips and sap from wood, strings and bubbles from the Blight, stones from the rest; each in three sizes, by the `power` of the blow.
-- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_hd/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`), and smoke hangs in the light of the theme.
+- **Dust** (`earth`) has the mean colour of the ground it flies from, by what the land says lies there (`units.dresser.land.weights`) and `art3d/fx/ground.json`, which `tools/fx_painted/ground.py` writes; run it after a change to a painted ground. Without such land it is brown. On iron, stone and bridges (`_hard`) a shell leaves a broken, blackened plate, on earth a crater. Craters and gouges are tinted alike (`_soil`).
 - **Clouds are capped** (`_dusty`): a shell that falls where dust still hangs, or while four clouds hang, gives fire and stones only. Smoke without fire never covers more than 62 %, and bars are drawn over all of it.
 - **Shells** throw who dies of them (`_hurl`), the lighter the further, never over an edge.
 - **Burnt** bodies of baked units go black in patches (`charred` in their shaders), with crumbs of coal that come up and go out within two seconds (`coals`); those blown up half so, and hardly glowing. One number each per mesh.
