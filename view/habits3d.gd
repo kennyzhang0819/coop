@@ -59,9 +59,9 @@ static func newborn(o: Dictionary, u: RefCounted, tick: int) -> bool:
 
 
 ## Who has more than one blow takes them in turn.
-static func blow(o: Dictionary, u: RefCounted) -> String:
+static func blow(o: Dictionary, u: RefCounted, tick: int) -> String:
 	if not o.play.has_animation("attack2"):
 		return "attack"
-	if u.fire_tick != o.get("fired", -1):
+	if tick - u.fire_tick < 12 and u.fire_tick != o.get("fired", -1):
 		o["second"] = not o.get("second", true)
 	return "attack2" if o.get("second", false) else "attack"

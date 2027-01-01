@@ -288,7 +288,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	var blow := attack_clip(u)
 	if blow == "attack":
-		blow = Habits.blow(o, u)
+		blow = Habits.blow(o, u, tick)
 	if tick - u.fire_tick < (12 if u.moving else _lasts(u, blow)):
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
