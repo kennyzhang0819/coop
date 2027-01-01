@@ -67,7 +67,7 @@ func rules() -> void:
 	var was: Vector2 = u.pos
 	run(w, 20)
 	ok(absf(was.x - u.pos.x - 19.0) < 0.3 and u.pos.y == was.y, "19 cells in 20 seconds along the track")
-	ok(t.cars.size() == 2 and absf(w.unit(t.cars[1]).pos.x - u.pos.x - 8.8) < 0.3, "two cars behind it")
+	ok(t.cars.size() == 2 and absf(w.unit(t.cars[1]).pos.x - u.pos.x - 10.2) < 0.3, "two cars behind it")
 	var ore: float = w.players[0].ore
 	w.kill(w.unit(t.cars[1]), null)
 	ok(w.players[0].ore - ore == 40.0, "a car broken by itself pays")

@@ -1,5 +1,4 @@
 {
-"wake": 4.5,
 "leash": 15,
 "chase": 7,
 "mend": {"wait": 5, "rate": 0.01},

@@ -29,18 +29,54 @@ func t_they_mind_nobody() -> void:
 	ok(heard.any(func(e: Dictionary) -> bool: return e.e == "roused"), "one shot wakes the whole camp")
 
 
-func t_who_comes_near_wakes_them() -> void:
+func t_who_comes_near_is_let_be() -> void:
 	var c := camp("bull")
 	var a := mine("archer", 0, 12)
-	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	tell(a, {"t": "move", "p": MID + Vector2(0, 1)})
+	run(8)
+	ok(a.pos.distance_to(MID) < 3.0 and c.state == Camps.ASLEEP and a.hp == a.hp_max, "he stands among them and nothing happens")
+	# an attack-move that only passes, right through the camp
+	var us := them("archer", 6, Vector2(-15, 0))
+	tell_all(us, {"t": "amove", "p": MID + Vector2(18, 0)})
+	run(14)
+	ok(us[0].pos.x > MID.x + 14.0 and c.state == Camps.ASLEEP and w.players[0].kills == 0, "who attacks on his way to somewhere else passes by")
 	run(4)
-	ok(c.state != Camps.ASLEEP, "walked into")
+	ok(all("moor_bull")[0].pos.distance_to(c.posts[all("moor_bull")[0].id]) < 1.2, "who was shoved steps back to his place")
+
+
+func t_sent_at_the_camp() -> void:
+	var c := camp("bull")
+	var us := them("archer", 6, Vector2(-15, 0))
+	tell_all(us, {"t": "amove", "p": MID + Vector2(2, 2)})
+	run(5)
+	ok(c.state == Camps.ANGRY and w._of_camp(c).any(func(u: Unit) -> bool: return u.hp < u.hp_max), "an attack-move whose goal lies in the camp attacks it")
+
+
+func t_unarmed_wake_nobody() -> void:
+	var c := camp("bull")
+	var m := mine("mechanic", 0, 12)
+	tell(m, {"t": "amove", "p": MID})
+	run(8)
+	ok(m.pos.distance_to(MID) < 3.0 and c.state == Camps.ASLEEP and m.hp == m.hp_max, "a worker sent to attack only walks there")
+
+
+func t_spells_wake_them() -> void:
+	for a: String in ["abduct", "corrode", "dominate"]:
+		field()
+		var c := camp("bull")
+		var who: String = {"abduct": "mosquito", "corrode": "hacker", "dominate": "sporecap"}[a]
+		var u := tough_one(mine(who, 0, 9))
+		u.energy = 200.0
+		var wolf: Unit = all("moor_wolf")[2]
+		eq(cast(u, a, wolf if a != "corrode" else MID), "", a)
+		run(3)
+		eq(c.state, Camps.ANGRY, a + " wakes them, without a wound")
 
 
 func t_go_home() -> void:
 	var c := camp("bull")
 	var a := tough_one(mine("raider", 0, 9))
-	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	tell(a, {"t": "attack", "u": all("moor_bull")[0].id})
 	run(2.5)
 	eq(c.state, Camps.ANGRY, "awake")
 	var bull: Unit = all("moor_bull")[0]
@@ -73,7 +109,7 @@ func wait_for(c: Dictionary, state: int) -> void:
 func t_hit_on_the_way_home() -> void:
 	var c := camp("bull")
 	var a := tough_one(mine("raider", 0, 9))
-	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	tell(a, {"t": "attack", "u": all("moor_bull")[0].id})
 	run(2.5)
 	tell(a, {"t": "move", "p": MID + Vector2(0, 30)})
 	wait_for(c, Camps.GOING_HOME)
@@ -89,19 +125,6 @@ func t_hit_on_the_way_home() -> void:
 	ok(bull.hp < 300.0, "with the health he has")
 	run(4)
 	ok(b.hp < b.hp_max, "and fights")
-
-
-func t_miners_do_not_wake_a_camp() -> void:
-	var c := camp("bull")
-	var m := mine("mechanic", 0, 4)
-	m.orders = [{"t": "move", "p": MID + Vector2(0, 4)}]
-	m.orders = [{"t": "mine", "u": w.spawn("ore", 3, MID + Vector2(0, 5)).id, "h": w.spawn("citadel", 0, MID + Vector2(0, 16)).id, "s": 0}]
-	run(1)
-	eq(c.state, Camps.ASLEEP, "who works is left alone")
-	m.orders.clear()
-	m.away = true
-	run(0.5)
-	eq(c.state, Camps.ANGRY, "who strolls by is not")
 
 
 func t_go_home_smoothly() -> void:
@@ -172,6 +195,7 @@ func t_slam() -> void:
 	for u: Unit in all("moor_wolf"):
 		w.gone(u)
 	var a := post(mine("archer", 0, 4))
+	w._rouse(w.camps[0])
 	for i in 100:
 		run(0.1)
 		if count("cast") > 0:
@@ -201,6 +225,7 @@ func t_call_is_broken() -> void:
 	var h: Unit = all("bog_hexer")[0]
 	tough_one(h)
 	post(mine("archer", 0, 4))
+	w._rouse(w.camps[0])
 	run(4)
 	ok(not h.channel.is_empty(), "he calls")
 	run(4.2)
@@ -219,6 +244,7 @@ func t_brothers() -> void:
 	camp("brothers")
 	var b: Array = all("stone_brother")
 	var a := post(mine("archer", 0, 4))
+	w._rouse(w.camps[0])
 	run(1)
 	ok(b.all(func(u: Unit) -> bool: return u.buff("bond")), "side by side")
 	var hp: float = b[0].hp
@@ -275,6 +301,7 @@ func t_called_and_dominated_when_they_go_home() -> void:
 		w.gone(u)
 	tough_one(all("bog_hexer")[0])
 	var a := post(mine("archer", 0, 4))
+	w._rouse(w.camps[0])
 	run(8.2)
 	var r: Unit = all("runner")[0]
 	eq(r.id in c.more, true, "he was called")

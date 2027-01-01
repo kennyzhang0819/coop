@@ -247,7 +247,7 @@ func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
 	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not u.d.has("warps"))
 	if them.is_empty():
 		return
-	var mate: bool = t != null and t.team == 0 and not t.structure and not t.d.has("resource")
+	var mate: bool = t != null and (t.team == 0 or t.d.has("resource")) and not t.ghost
 	play.tell({"c": "rally", "b": play.select.ids_of(them), "p": t.pos if mate else p, "u": t.id if mate else 0})
 	if mate:
 		play.marks.flash(t, true)
