@@ -169,7 +169,18 @@ func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 		o.n.rotation.y = o.look_at
 
 
-## HD units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
+## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
+## and who stands but is pushed along walks too.
+func _walks(o: Dictionary, u: RefCounted) -> bool:
+	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var now: float = u.was.distance_to(u.pos) * 20.0
+	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
+	var did: bool = o.get("walks", false)
+	o["walks"] = now > 0.05 and (o.speed > (0.15 if did else 0.3) if u.moving else o.speed > (0.5 if did else 0.8))
+	return o.walks
+
+
+## Units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
 func _steer(o: Dictionary, u: RefCounted) -> void:
 	var dt := get_process_delta_time() if is_inside_tree() else 1.0
 	if not o.has("steered"):
@@ -183,10 +194,6 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
 		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
 	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
-
-
-static func fine_turn(o: Dictionary) -> bool:
-	return o.get("fine", false)
 
 
 ## How high a unit stands, in metres.
@@ -253,22 +260,19 @@ func _stand(u: RefCounted) -> Dictionary:
 
 
 func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
-	var clip := "walk" if u.moving else "idle"
+	var clip := "walk" if _walks(o, u) else "idle"
 	if u.d.has("rail"): # the track says where it looks
 		if u.pos.distance_squared_to(u.was) > 0.000001:
 			o.n.rotation.y = -(u.pos - u.was).angle()
 	elif not u.structure: # a hall's gate looks at the camera
-		if fine_turn(o):
-			_steer(o, u)
-		else:
-			o.n.rotation.y = -u.face
+		_steer(o, u)
 	if o.play == null:
 		return
 	if _turning(o, u):
 		return
 	if _special(o, u, tick):
 		return
-	if tick - u.fire_tick < 12:
+	if tick - u.fire_tick < (12 if clip == "idle" or u.d.has("move_fire") else 4): # who walks on does not glide through the rest of his blow
 		clip = "attack"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
@@ -286,9 +290,9 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip == "walk" and facts.has(step): # so that feet do not slide
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts[step]) * o.play.get_animation(name).length
+				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
 			elif clip == "charge":
-				pace = u.was.distance_to(u.pos) * 20.0 / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick
