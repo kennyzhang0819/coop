@@ -9,10 +9,11 @@ const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painte
 func material(set_name: String) -> ShaderMaterial:
 	if not _skins.has(set_name):
 		var m := ShaderMaterial.new()
-		m.shader = load("res://view/shaders3d/painted_piece.gdshader")
+		m.shader = load("res://view/shaders3d/painted_%s.gdshader" % ("leaf" if set_name == "painted/leaves" else "piece"))
 		m.set_shader_parameter("skin", Kit.texture(set_name))
-		m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
-		m.set_shader_parameter("sway", 1.0 if set_name in ["painted/green", "painted/crowns"] else 0.0)
+		if set_name != "painted/leaves":
+			m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
+		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" else 0.0)
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		for k: String in ["corner", "land"]:
 			var q: Array = _land.look[k]
@@ -47,7 +48,7 @@ func trees(all: Array) -> void:
 		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q.turn)).scaled(Vector3.ONE * float(q.size)), Vector3(q.at[0], q.foot, q.at[1]))
 		var tone := _tone(0.06)
 		put(q.piece, at, tone)
-		put("painted/crowns/" + String(q.piece).get_file().replace("oak", "crown"), at, Color(tone.r * q.tone[0], tone.g * q.tone[1], tone.b * q.tone[2], 1.0))
+		put("painted/leaves/" + String(q.piece).get_file(), at, tone)
 
 
 func _tone(spread := 0.05) -> Color:
@@ -74,12 +75,7 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			continue
 		if gone >= turf and y > 0.5 and not wet:
 			turf = gone + 1.9
-			_hang(p - out * _rng.randf_range(0.02, 0.16), y, out, _rng.randf_range(0.88, 1.12))
-			if _rng.randf() < 0.13:
-				var bush := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 0.95)), Vector3(p.x + out.x * 0.5, y - 0.35, p.y + out.y * 0.5))
-				var kind: String = "painted/green/" + ["bush_a", "bush_b", "fern_b"][_rng.randi() % 3]
-				if _off(kind, bush):
-					put(kind, bush, _tone(0.08))
+			_hang(p - out * _rng.randf_range(0.10, 0.34), y, out, _rng.randf_range(0.88, 1.12))
 		if gone < next:
 			continue
 		turn += 1 + _rng.randi() % 2

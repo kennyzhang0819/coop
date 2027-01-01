@@ -13,34 +13,12 @@ sculpt.SOFT = 9
 ROCK = ("#bdb8a0", "#838888", "#565b78", "#e4dcc0", "#5f8244", "#96ac54")
 HEWN = ("#b3a98f", "#8b8577", "#62607a", "#dccfae", "#6a7f40", "#97a351")
 TURF = ("#9fb058", "#759149", "#42694e", "#bccb6c", None, None)
-LEAF = ("#9fb058", "#64874a", "#3a5f56", "#c0c66c", None, None)
-CROWN = ("#a3b85c", "#658a4c", "#35595a", "#c3cc72", None, None)
+LEAF = ("#86a854", "#5f8a4c", "#355f56", "#a9c068", None, None)
+WOOD = ("#b3946a", "#86694f", "#54465e", "#d9bd8c", None, None)
 BARK = ("#a58d6a", "#7a654f", "#4e4560", "#c9b083", "#64793f", "#8f9c50")
-CAP = ("#c79a58", "#cbbd9c", "#77688a", "#e6c88d", None, None)
+CAP = ("#a8765a", "#c2b292", "#6f6386", "#cfa583", None, None)
 TOP = [0.70, 0.98]  # how far up a side looks that has the top's colour
-BALLS = []  # clumps (x, y, z, radius): each is lit as one ball, its leaves only ripple that
-SUN = (-0.50, -0.36, 0.79)
 HIGH = []  # from which height to which a piece grows lighter
-
-
-def ball(k, g):
-    """How far the clump nearest to a point turns to the sun there."""
-    near, lit = 9.0, 0.0
-    for x, y, z, r in BALLS:
-        d = k.n("VectorMath", operation="SUBTRACT")
-        k.put(g.outputs["Position"], d.inputs[0])
-        d.inputs[1].default_value = (x, y, z)
-        l = k.n("VectorMath", operation="LENGTH")
-        k.put(d.outputs[0], l.inputs[0])
-        s = k.n("VectorMath", operation="DOT_PRODUCT")
-        k.put(d.outputs[0], s.inputs[0])
-        s.inputs[1].default_value = SUN
-        far = k.math("DIVIDE", l.outputs["Value"], r)
-        here = k.math("LESS_THAN", far, near)
-        mine = k.math("DIVIDE", s.outputs["Value"], r)
-        lit = k.math("ADD", k.math("MULTIPLY", here, mine), k.math("MULTIPLY", k.math("SUBTRACT", 1.0, here), lit))
-        near = k.math("MINIMUM", far, near)
-    return lit
 
 
 def paint(mat, spec, what):
@@ -60,8 +38,6 @@ def paint(mat, spec, what):
     z = k.n("SeparateXYZ")
     k.put(g.outputs["Normal"], z.inputs[0])
     up = z.outputs[2]
-    if BALLS:
-        up = k.math("ADD", k.math("MULTIPLY", ball(k, g), 0.95), k.math("MULTIPLY", up, 0.16))
     hand = k.noise(2.6, 1.5, (0.7, 0.7, 1.8))  # where the brush changed its tone
     wob = k.math("MULTIPLY", hand, 0.55)
     c = k.mix(lin(under), lin(body), k.range(k.math("ADD", up, wob), -0.28, 0.12))
@@ -92,4 +68,4 @@ def plain(v, n):
 
 
 def worn(v, n):
-    return 0.035 * sculpt.noise.noise(v * 0.9) - 0.02 * max(0, 1 - abs(sculpt.noise.noise(v * 1.1 + sculpt.Vector((3, 8, 1)))) * 12)
+    return 0.035 * sculpt.noise.noise(v * 0.9) - 0.05 * max(0, 1 - abs(sculpt.noise.noise(v * 1.1 + sculpt.Vector((3, 8, 1)))) * 12)

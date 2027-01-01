@@ -175,6 +175,30 @@ def stone(c, img, x, y, size, tone):
     sub += (t - sub) * on[..., None]
 
 
+def slab(c, img, x, y, size, tone):
+    """A flat stone sunk in the path: an uneven plate, lit along its upper left, sand over a corner."""
+    n = int(size * c.ppm * 1.6) + 2
+    px, py = (x - c.x0) * c.ppm, (y - c.y0) * c.ppm
+    x0, y0, x1, y1 = int(max(0, px - n)), int(max(0, py - n)), int(min(c.w, px + n)), int(min(c.h, py + n))
+    if x1 <= x0 or y1 <= y0:
+        return
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    u, v = (xx - px) / c.ppm / size, (yy - py) / c.ppm / size
+    turn = c.r.uniform(0, 6.28)
+    d = np.zeros_like(u) - 9
+    for i in range(6):
+        a = turn + i * 1.047 + c.r.uniform(-0.22, 0.22)
+        d = np.maximum(d, u * math.cos(a) + v * 1.15 * math.sin(a) - c.r.uniform(0.58, 1.0))
+    sub = img[y0:y1, x0:x1]
+    sub += (sub * np.array([0.62, 0.62, 0.76]) - sub) * step(0.14, 0.0, d)[..., None]
+    t = np.broadcast_to(tone, u.shape + (3,)) * (1 + 0.05 * np.sin(u * 5 + v * 3 + turn))[..., None]
+    rim = step(-0.17, -0.06, d)
+    t = mix(t, tone * 1.25, rim * step(0.1, -0.4, u * 0.6 + v))
+    t = mix(t, tone * np.array([0.72, 0.72, 0.84]), rim * step(0.0, 0.5, u * 0.6 + v))
+    dust = step(0.25, 0.75, u * math.cos(turn) + v * math.sin(turn)) * 0.8
+    sub += (t - sub) * (step(0.02, -0.03, d) * (1 - dust))[..., None]
+
+
 def flower(c, img, x, y, size, tone):
     n = int(size * c.ppm) + 2
     px, py = (x - c.x0) * c.ppm, (y - c.y0) * c.ppm
@@ -194,10 +218,10 @@ def flower(c, img, x, y, size, tone):
 
 GRASS, LIT, DEEP = col("#7a914c"), col("#9bac58"), col("#4c7558")
 RIDGE, WILD = col("#8fa252"), col("#416a5a")
-SAND, SANDLIT, SANDEDGE = col("#a58a5f"), col("#bb9f6e"), col("#7c674b")
+SAND, SANDLIT, SANDEDGE = col("#a38b65"), col("#b89f74"), col("#7c674b")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
 ROCK, MOSS = col("#68716f"), col("#62773f")
-SHADE = np.array([0.56, 0.63, 0.80])  # what shade does to a colour: cool, never black
+SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 
 def paint(box, size, seed, fine):
@@ -266,8 +290,14 @@ def paint(box, size, seed, fine):
     contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
     shade *= 1 - 0.55 * gap  # plants stand there
-    g = g * mix(np.ones(c.x.shape + (3,)), np.array([1.13, 1.09, 0.94]), step(0.52, 0.66, pool))
-    shaded = g * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
+    g = g * mix(np.ones(c.x.shape + (3,)), np.array([1.16, 1.10, 0.86]), step(0.52, 0.66, pool))
+    deep = step(1.7, 0.15, -up) * step(0.05, -0.1, up)  # the foot of the cliff: darker than it is, so that it drops
+    low_end = np.zeros_like(walk)  # where a ramp runs out into low ground nothing drops
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        low_end |= low & np.roll(ramp, (dy, dx), (0, 1))
+    falls = step(-0.8, -3.0, c.field(low_end, 0.6))
+    shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
+    shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.60, 0.68, 0.82]), deep * 0.75) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     print(f"  shapes {time.time() - t0:.0f}s", flush=True)
 
     # --- strokes, large to small; along the road on it, downwards in the grass
@@ -311,6 +341,9 @@ def details(c, img, way, near, rock, up, shade, n1):
                 fx, fy = x + r.normal(0, 0.5), y + r.normal(0, 0.35)
                 if at(way, fx, fy) > 0.5:
                     todo.append((fy, "flower", fx, r.uniform(0.07, 0.12)))
+    for x, y, s in PLAN.get("slabs", []):
+        if c.x0 < x < c.x0 + c.w / c.ppm and c.y0 < y < c.y0 + c.h / c.ppm:
+            slab(c, img, x, y, s, (col("#9c917a") * c.r.uniform(0.88, 1.08)) * mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3))
     petal = [col("#c9c3b4"), col("#b9a4bd"), col("#c9b070")]
     for y, kind, x, s in sorted(todo):
         k = mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3)
@@ -326,7 +359,7 @@ def details(c, img, way, near, rock, up, shade, n1):
 def save(name, a):
     os.makedirs(OUT, exist_ok=True)
     grey = a.mean(2, keepdims=True)
-    a = np.clip((grey + (a - grey) * 0.84) * 0.84 + 0.03, 0, 1)  # units are to have the strong colours
+    a = np.clip((grey + (a - grey) * 0.94) * 0.84 + 0.03, 0, 1)  # units are to have the strong colours
     Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=92, method=5)
 
 

@@ -71,7 +71,7 @@ def lip(seed, w=2.3):
                     for cx, cz in ((-1, 0), (1, 0), (0, 0.045), (0, -0.03)):
                         pts.append(Vector((bx + side * d + cx * s * k, py - cz * (pz < -0.02), pz + cz * (pz >= -0.02))))
                 sculpt.hull(bm, pts)
-        x += wide * r.uniform(0.80, 1.0)
+        x += wide + r.uniform(0.10, 0.75)  # bare rock between the tufts
     return bm
 
 
@@ -91,7 +91,7 @@ def stones():
 
 def turf():
     sculpt.SOFT = 2
-    sculpt.bake("turf", [(f"lip_{n}", lip(s), 760, plain, 0.024) for n, s in zip("abcd", (1, 2, 3, 4))], TURF, 1024, 8, 0.06)
+    sculpt.bake("turf", [(f"lip_{n}", lip(s), 560, plain, 0.024) for n, s in zip("abcd", (1, 2, 3, 4))], TURF, 1024, 8, 0.06)
 
 
 for s in sys.argv[1:] or ("rocks", "stones", "turf"):
