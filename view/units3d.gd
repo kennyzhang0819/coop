@@ -125,6 +125,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
+				if o.get("look", "") in ["cloak", "seen", "stasis"]: # the dead are not veiled, or one would not see them wither or burn
+					for m: MeshInstance3D in o.meshes:
+						m.material_override = null
+						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				if o.fine:
 					_wither(o, Hd.facts[Hd.pick(o.art, id)].clips.get(end, {}).get("fades", []))
 				if o.air: # its clip tumbles, and the ground is below

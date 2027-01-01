@@ -178,6 +178,22 @@ A nursery. Two boughs bend to each other and make an arbour, grown over with jad
 
 A smithy under a parasol. The foot of the great mushroom is the furnace, its cap the bellows: it breathes, and lets spores go. Before it a stag beetle works at an anvil of ironwood on a blade of leaf, red hot; his hammer is a walnut, finished thorns stand in a tub of leaves. His wing cases are the owner's, and the skirt round the mushroom's neck. `work`: four blows a round, the cap is pressed out with each, sparks at the anvil (bone `spark`). In `idle` he leans on the hammer, turns the blade over, looks up at the cap. Death: one breath too many, the spores burst out, the cap folds down over the foot, and the beetle opens his wing cases and flies. Weak: from above the cap is most of the house; the smith's face is hidden behind his antlers.
 
+### Glass Bud
+
+![Near by, in the game, and how it ends](images/units/glass_bud.jpg)
+
+A bud of five glass petals closed round a light, on a root, held by green leaves of which two are the owner's. Glass is painted here, not seen through: the light shows warm in the middle of each petal, the rims are bright, one long gleam lies on it. It breathes and opens by a hair's breadth; five fireflies go round it, each its own way, and flash one after the other. Death: the light goes out, the petals fall outward one by one, the fireflies scatter. Weak: at the game's distance a firefly is two dots.
+
+### Lattice
+
+![Near by, in the game, and how it ends](images/units/lattice.jpg)
+
+What winter leaves of a lantern fruit: a cage of lace with the berry still in it, and the berry shines. Leaves of the husk are left at its foot, the owner's. On a twig before it sits a chameleon and studies how things change: it rocks before each step, as they do, and its eyes look about, each for itself. `work`: the berry turns and swells, the cage with it, both eyes are on the light, and the tongue shoots out. Death: the light goes out, the lace sinks together, it drops and runs. Weak: it is nearly the green of the grass; the cream line on its flank and its bars carry it.
+
+### Seen in a fight of 60
+
+At the game's distance, against the Blight and Beasts in its colour: one sees whose side everybody is on, and each kind by its outline. All deaths of all units, by all three causes, side by side: withered, in pieces and burnt are three different ends everywhere. What was mended after it: who died cloaked (Nightthorn, Watchpod) kept the blue veil and neither withered nor burnt (`tests/veil_check.gd`); the Canopy Ark still looked alive two seconds after its death. What stays: the great flyers (Canopy Ark, Pollen Mother, Storm Lotus) cover who fights under them.
+
 Two traps: a profile for `loft` that runs to radius 0 crashes the baker where the curve overshoots (0.02 is enough), and blue-greens come out bluer than written.
 
 ### First Light and Sundial
