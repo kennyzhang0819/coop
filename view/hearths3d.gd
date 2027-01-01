@@ -141,16 +141,16 @@ static func _large(u: RefCounted) -> float:
 	return clampf(0.45 + 0.42 * u.r, 0.7, 1.7)
 
 
-func _pall(u: RefCounted, at: Vector3, tint: Color) -> void:
-	var k := _large(u)
+func _pall(u: RefCounted, at: Vector3, tint: Color, much := 1.0) -> void:
+	var k := _large(u) * much
 	fx.spells.film(Spells.PUFF, Spells.SMOKE, at, 0.30 * k, 0.85 * k, 2.3, 0.0, Vector3(0.5, 1.5, 0.0) + fx.spread(0.2, 0.1), Spells.FACE, 0.0, 0.5, 0.0, Spells.SMOKE, tint)
 
 
 ## Smoke, then flames out of the roof.
 func _hurt_humans(u: RefCounted, o: Dictionary, bad: bool, much: float) -> void:
 	for i in 2:
-		if fx.luck() < much * (2.6 if bad else 1.7):
-			_pall(u, _sore(u, o, i), Color(0.72, 0.68, 0.68, 0.88))
+		if fx.luck() < much * 3.0:
+			_pall(u, _sore(u, o, i), Color(0.72, 0.68, 0.68, 0.94), 1.15 if bad else 1.35)
 	if bad:
 		_burn(u, o, Spells.FIRE, Color(1.0, 0.56, 0.22), much)
 

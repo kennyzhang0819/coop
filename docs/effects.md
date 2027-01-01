@@ -26,7 +26,7 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 
 ## Houses
 
-![Smelter, Great Den, Spore House, Blighted Tavern: whole, at work, hurt, nearly lost; the Bone Altar](images/fx/houses.jpg)
+![Motor Pool, Great Den, Spore House, Blighted Tavern: whole, at work, hurt, nearly lost; the Bone Altar](images/fx/houses.jpg)
 
 `view/hearths3d.gd` makes them live. Twice a second it looks which houses are in the picture and not in the fog, and only these cost anything.
 

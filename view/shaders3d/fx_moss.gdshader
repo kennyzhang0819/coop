@@ -56,11 +56,11 @@ void fragment() {
 	float vein = smoothstep(0.05, 0.0, abs(texture(grain, at.xz * 0.17 + 0.7).r - 0.5));
 	vec3 c = mix(vec3(0.035, 0.052, 0.018), vec3(0.13, 0.16, 0.045), smoothstep(0.35, 0.68, h0 * 0.85 + fine * 0.15));
 	c *= 0.65 + 0.7 * smoothstep(0.35, 0.65, texture(grain, at.xz * 0.035).r); // broad stains
-	c = mix(c, vec3(0.2, 0.06, 0.13), vein * 0.75);
+	c = mix(c, mix(vec3(0.115, 0.034, 0.010), vec3(0.27, 0.115, 0.018), smoothstep(0.55, 1.0, vein)), smoothstep(0.0, 0.5, vein) * 0.58); // sap: rust at its banks, amber in the middle. No violet, that is the Blight's
 	c = mix(c, vec3(0.3, 0.33, 0.1), smoothstep(0.12, 0.03, t) * 0.8); // young at the edge
 	float beat = 0.5 + 0.5 * sin(now * 1.3 - length(at.xz) * 0.6);
 	ALBEDO = fogged(c, at.xz);
-	EMISSION = fogged(vec3(0.25, 0.05, 0.14) * vein * beat * 0.35, at.xz);
+	EMISSION = fogged(vec3(0.30, 0.115, 0.012) * vein * vein * beat * 0.22, at.xz);
 	ROUGHNESS = mix(0.85, 0.42, smoothstep(0.5, 0.7, fine));
 	SPECULAR = 0.35 * fog_at(at.xz).r;
 }
