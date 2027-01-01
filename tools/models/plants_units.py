@@ -94,61 +94,6 @@ def fit(m, k, at=(0, 0, 0)):
     m.bones = {n: (tuple((np.array(b) - (0 if n == "root" else at)) * k), up) for n, (b, up) in m.bones.items()}
 
 
-def bulb():
-    """A pale bulb in layers of skin, a crown of petals open to the sky, a flame of sap in it, seams that shine, two leaves for hands."""
-    m = Model("bulb", "plants")
-    m.bone("body", (0, 0, 0.22))
-    m.bone("crown", (0, 0, 0.98), "body")
-    m.bone("flame", (0, 0, 1.1), "crown")
-    m.bone("tip", (0.12, 0, 1.3), "crown")
-    m.bone("hand.L", (0.02, 0.36, 0.56), "body")
-    for n, x, y in (("foot", 0.18, 0.2), ("heel", -0.18, 0.2)):
-        m.bone(n + ".L", (x, y, 0.2), "body")
-        m.add(both(*toes((x, y, 0.2), 0.24, n + ".L", (0, 60) if x > 0 else (180, 120), False)))
-    m.add(lathe([(0.12, 0.1), (0.17, 0.27), (0.32, 0.38), (0.5, 0.385), (0.7, 0.29), (0.86, 0.17), (1.0, 0.12), (1.06, 0.13)], 16, "husk", 45, "z"), bone="body")
-    # Skins: broad scales that lap from below, open in front, where the light comes through.
-    for z, r, n, l, w, st in ((0.17, 0.31, 6, 0.86, 0.46, 0), (0.14, 0.34, 6, 0.62, 0.42, 30), (0.1, 0.33, 6, 0.36, 0.3, 0)):
-        for k in range(n):
-            a = math.radians(360 * k / n + st)
-            c, q = math.cos(a), math.sin(a)
-            s = tuft((c * r, q * r, z), (c * 0.35, q * 0.35, 1), l, w, "cream" if (k + (st > 0)) % 2 else "husk", 56, (c, q, -0.35), 0.035, 0.55)
-            m.add(s.set(lift=0.04 if st else -0.02), bone="body")
-    for a in (-30, 30, 90, -90, 150, 210):
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        seam = tube([(c * 0.36, q * 0.36, 0.24), (c * 0.435, q * 0.435, 0.42), (c * 0.40, q * 0.40, 0.62), (c * 0.29, q * 0.29, 0.8)], [0.0, 0.04, 0.036, 0.0], 5)
-        m.add(seam.glow(HOT, SAP, (c * 0.45, q * 0.45, 0.48), 0.24), bone="body")
-    m.add(team(whorl((0, 0, 1.0), (0, 0, 1), 5, 0.5, 0.36, 50, bend=38, start=36, r=0.09, thick=0.035)), bone="crown")
-    m.add(whorl((0, 0, 0.98), (0, 0, 1), 5, 0.34, 0.24, 74, "leaf", bend=30, start=0, r=0.1), bone="crown")
-    m.add(lathe([(-0.02, 0.07), (0.07, 0.115), (0.18, 0.075), (0.34, 0)], 7, axis="z").move(0, 0, 1.03).glow(HOT, SAP, (0, 0, 1.13), 0.2), bone="flame")
-    for a, l, r in ((70, 0.36, "leaf_dark"), (112, 0.38, "leaf")):
-        m.add(both(tuft((0.02 if a > 80 else 0.12, 0.34, 0.6), (math.cos(math.radians(a)), math.sin(math.radians(a)), 0.55), l, 0.25, r, 60, (0, 0, 1), 0.035, 0.7).on("hand.L")))
-    m.info["stride"] = 0.5
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(s=(1 + 0.012 * b, 1 + 0.012 * b, 1 - 0.015 * b)), "crown": dict(r=(3 * wave(t, 1, 0.2), 3 * b, 0)), "flame": dict(s=(1, 1, 1 + 0.12 * wave(t, 3))), "hand.L": (8 * wave(t, 1, 0.1), 0, 0), "hand.R": (-8 * wave(t, 1, 0.1), 0, 0)}
-
-    def walk(t):
-        d = {"body": dict(p=(0, 0, 0.05 * abs(wave(t))), r=(8 * wave(t), 7, 0)), "crown": (-7 * wave(t, 1, -0.1), 6 * wave(t, 2), 0), "flame": dict(s=1 + 0.08 * wave(t, 2)), "hand.L": (-10 + 14 * wave(t, 2), 0, 0), "hand.R": (10 - 14 * wave(t, 2), 0, 0)}
-        for b, ph in (("foot.L", 0), ("heel.R", 0.0), ("foot.R", 0.5), ("heel.L", 0.5)):
-            a, k = step(t, ph, 34, 0.05)
-            d[b] = dict(r=(0, a, 0), p=(-0.003 * a, 0, k))
-        return d
-
-    def attack(t):   # a beam that goes on: it loops
-        w = wave(t, 2)
-        return {"body": dict(r=(0, 9 + w, 0)), "crown": dict(r=(0, 14, 0), s=1.06 + 0.03 * w), "flame": dict(s=1.35 + 0.2 * w), "hand.L": (28 + 4 * w, 0, 26), "hand.R": (-28 - 4 * w, 0, -26)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.5, 1), (0.64, 0.93), (1, 1))
-        return {"root": dict(r=(-82 * k, 0, 0), p=(0, -0.1 * k, 0.32 * k)), "crown": dict(r=(-14 * k, 0, 0), s=1 - 0.2 * k), "flame": dict(s=1 - 0.95 * k), "hand.L": (-40 * k, 0, 0), "hand.R": (30 * k, 0, 0)}
-    m.clip("idle", 2.8, idle, True)
-    m.clip("walk", 0.5, walk, True)
-    m.clip("attack", 0.7, attack, True, hit=0.0)
-    m.clip("death", 0.9, death)
-    m.build()
-
-
 def watchpod():
     """A lantern of a pod that hangs under a turning propeller of three leaves; set, it opens to a flower with one great eye of light."""
     m = Model("watchpod", "plants", ground=False)

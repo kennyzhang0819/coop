@@ -105,32 +105,6 @@
    }
   }
  },
- "bulb": {
-  "faction": "plants",
-  "height": 1.37,
-  "wide": 1.35,
-  "tris": 2028,
-  "stride": 0.5,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": true,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,
