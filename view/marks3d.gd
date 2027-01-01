@@ -4,6 +4,7 @@ extends Node3D
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const Aim := preload("res://view/aim3d.gd")
+const Place := preload("res://view/place3d.gd")
 const OWN := Color("aeea80") # of the land's greens, so that it is calm on them
 const ALLY := Color("f0d690")
 const FOE := Color("ea7a62")
@@ -21,6 +22,7 @@ const MOSS := 0.2 # how thick it lies, or it would hide the ring
 
 var play: Node
 var aim: Aim
+var place: Place
 var planned := {} # what aim3d.gd says of the spell in hand, {} without one
 var rings := MultiMeshInstance3D.new() # of who is selected, one outline where they meet
 var insides := MultiMeshInstance3D.new() # what lies in those, drawn before them
@@ -31,7 +33,7 @@ var spots: Array = [] # orders just given: {p, t, col}
 var struck: Array = [] # units just pointed at: {u, t, col}
 
 var _ghost_of := ""
-var _ghost_ok := 2
+var _ghost_ok := -1
 var _verts := PackedVector3Array()
 var _cols := PackedColorArray()
 var _lit: Array = [] # meshes that glow because the pointer is on them
@@ -42,6 +44,7 @@ var _glow := StandardMaterial3D.new()
 func _init(p: Node) -> void:
 	play = p
 	aim = Aim.new(p)
+	place = Place.new(self, p)
 	rings.multimesh = _many(600)
 	insides.multimesh = rings.multimesh
 	over.multimesh = _many(96)
@@ -316,17 +319,18 @@ func _edge(r: Rect2, col: Color) -> void:
 
 func _aim() -> void:
 	play.board.fx.zones.fields_shown = false
+	place.clear()
 	var a: Dictionary = play.orders.aim
 	var w: RefCounted = play.world
 	var over: bool = play.hud.solid(play.orders.mouse)
-	if a.is_empty() or a.t != "build" or over:
+	if a.is_empty() or not (a.t == "build" or a.get("k", "") == "p_field") or over:
 		_no_ghost()
 	if a.is_empty() or over and a.t != "cast":
 		return
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)
 	match a.t:
 		"build":
-			_place(a.k, play.orders.snap(a.k, p))
+			place.draw(a.k, play.orders.snap(a.k, p))
 		"warp":
 			_fields()
 			var d: Dictionary = w.Defs.UNITS[a.k]
@@ -335,7 +339,7 @@ func _aim() -> void:
 			_circle(p, d.r + 0.25, 0.08, GO if ok else HIT)
 		"power":
 			if a.k == "p_field":
-				_place("glass_bud", p.floor())
+				place.draw("glass_bud", p.floor())
 			else:
 				_spell(planned)
 		"cast":
@@ -432,44 +436,6 @@ func _fields() -> void:
 	play.board.fx.zones.fields_shown = true
 
 
-func _place(kind: String, mid: Vector2) -> void:
-	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.UNITS[kind]
-	var err: String = w.place_error(0, kind, mid) if d.has("power") else w.build_error(0, kind, mid)
-	if d.race == "plants":
-		_fields()
-	if d.has("power"):
-		_circle(mid, d.power, 0.12, Color(Brush.SHIELD, 0.9))
-	if not d.get("hall", false) and not d.has("power"):
-		for b: RefCounted in w.units:
-			if b.owner == 0 and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node"):
-				_circle(b.pos, float(w.Defs.RULES.build_near if b.tag != "node" else w.Defs.RULES.build_near_node), 0.1, Color(GO, 0.45))
-	var plot: Rect2i = w.plot(kind, mid)
-	if d.race == "beasts" and not d.get("hall", false):
-		for y in range(plot.position.y - 9, plot.end.y + 9):
-			for x in range(plot.position.x - 9, plot.end.x + 9):
-				if not plot.has_point(Vector2i(x, y)) and w.on_moss(Vector2(x + 0.5, y + 0.5)):
-					_cell(x, y, Color(0.75, 0.4, 0.95, 0.16))
-	var any := false
-	for y in range(plot.position.y, plot.end.y):
-		for x in range(plot.position.x, plot.end.x):
-			any = any or not _fits(d, x, y)
-	for y in range(plot.position.y, plot.end.y):
-		for x in range(plot.position.x, plot.end.x):
-			_cell(x, y, CELL_BAD if err != "" and (not any or not _fits(d, x, y)) else CELL_OK)
-	_edge(Rect2(plot), Color(GO if err == "" else HIT, 0.9))
-	_ghost(kind, mid, err == "")
-
-
-## Whether one cell alone is good ground for it.
-func _fits(d: Dictionary, x: int, y: int) -> bool:
-	var w: RefCounted = play.world
-	if not w.inside_map(Vector2i(x, y)):
-		return false
-	var i: int = x + y * w.size.x
-	return w.blocked[i] == 0 and w.land[i] in [w.LOW, w.HIGH] and w.knows[i] != 0
-
-
 func _cell(x: int, y: int, col: Color) -> void:
 	var o := 0.04
 	_quad(Vector2(x + o, y + o), Vector2(x + 1 - o, y + o), Vector2(x + 1 - o, y + 1 - o), Vector2(x + o, y + 1 - o), col)
@@ -482,18 +448,18 @@ func _no_ghost() -> void:
 		_ghost_of = ""
 
 
-## The building itself, see-through.
-func _ghost(kind: String, mid: Vector2, ok: bool) -> void:
+## The building itself, see-through: 0 it cannot stand here, 1 it can, 2 it could if it were paid, 3 the ground under it tells.
+func _ghost(kind: String, mid: Vector2, ok: int) -> void:
 	if _ghost_of != kind:
 		_no_ghost()
 		_ghost_of = kind
-		_ghost_ok = 2
+		_ghost_ok = -1
 		ghost = Units.body(play.world.Defs.UNITS[kind].art)
 		add_child(ghost)
 	ghost.position = _at(mid)
-	if _ghost_ok != int(ok):
-		_ghost_ok = int(ok)
-		var tint := Color(0.7, 1.0, 0.7, 0.5) if ok else Color(1.0, 0.45, 0.4, 0.5)
+	if _ghost_ok != ok:
+		_ghost_ok = ok
+		var tint: Color = [Color(1.0, 0.45, 0.4, 0.5), Color(0.7, 1.0, 0.7, 0.5), Color(1.0, 0.82, 0.45, 0.5), Color(0.95, 0.9, 0.85, 0.22)][ok]
 		var m := StandardMaterial3D.new()
 		m.albedo_color = tint
 		m.vertex_color_use_as_albedo = true
