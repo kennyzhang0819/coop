@@ -574,6 +574,9 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 					i += 1
 		"scan":
 			_zone("reveal", u, at, ab, {"detects": true, "sight": float(ab.r)})
+		_:
+			if mission != null:
+				mission.cast(self, u, a)
 
 
 func can_merge(u: Unit) -> bool:

@@ -311,7 +311,7 @@ func _work(b: Unit, dt := DT) -> void:
 		return
 	if b.stunned or b.team == 1:
 		return
-	if b.hp < b.hp_max and not b.buffs.has("melt") and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
+	if b.hp < b.hp_max and not b.buffs.has("melt") and not b.d.has("cracks") and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
 		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * (2.0 if players[b.owner].commander == "marshal" else 1.0) * dt)
 	if b.warp_t > 0.0:
 		b.warp_t -= dt

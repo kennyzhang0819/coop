@@ -78,5 +78,8 @@
 "recall":{"name":"Recall","icon":"recall","k":"R","aim":"point","range":999,"cd":89,"energy":50,"r":6.5,"text":"Brings your units in an area to the Ark."},
 "scan":{"name":"Scan","icon":"reveal","k":"C","aim":"point","range":999,"energy":50,"r":13,"time":9,"text":"Shows and detects an area for 9 s."},
 "slam":{"name":"Slam","icon":"heavy","aim":"point","range":6,"cd":6,"channel":1.4,"dmg":40,"r":2.2,"text":"40 damage in a circle after 1.4 s, and throws off their feet who stand in it."},
-"call_pack":{"name":"Call","icon":"breeds","cd":15,"channel":4,"breaks":120,"kind":"runner","n":3,"text":"Three Runners come after 4 s, unless 120 damage in that time breaks it off."}
+"call_pack":{"name":"Call","icon":"breeds","cd":15,"channel":4,"breaks":120,"kind":"runner","n":3,"text":"Three Runners come after 4 s, unless 120 damage in that time breaks it off."},
+"toll_stone":{"name":"Toll of Stone","icon":"stasis","k":"Q","hp":480,"cd":20,"r":16,"time":5,"stagger":2,"text":"Every foe within 16 stands still for 5 s, great ones for 2 s. Cracks the bell: 480 health."},
+"toll_mend":{"name":"Toll of Mending","icon":"mend","k":"W","hp":320,"cd":20,"r":16,"time":8,"part":0.4,"text":"All your units within 16 get back 40% of their health in 8 s. Cracks the bell: 320 health."},
+"toll_call":{"name":"Toll of Calling","icon":"recall","k":"E","hp":200,"cd":20,"wait":3,"text":"After 3 s your whole army stands by the bell, wherever it was. Cracks the bell: 200 health."}
 }

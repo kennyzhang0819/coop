@@ -64,6 +64,10 @@ func _mission(me: String) -> void:
 				print("  %2d:%02d %s   army %d" % [w.tick / 1200, w.tick / 20 % 60, e.text, w.players[0].supply])
 	var m: RefCounted = w.mission
 	var escorts: String = ", ".join(guards.values().map(func(q: Array) -> String: return "%d>%s>%s" % [q[1], q[2] if q[2] >= 0 else "-", q[3] if q[3] >= 0 else "-"]))
+	if o.brief == "1" and o.game != "freight":
+		print("%-7s %-8s %-6s seed %s %-4s %2d:%02d  %s  killed %d lost %d houses lost %d  army low %d end %d  quiet [%s]  %.1f ms worst %.1f" % [o.difficulty, me, m.foe.mix, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60,
+			" ".join(m.goals(w)[0].map(func(g: Dictionary) -> String: return g.get("progress", "-"))), w.players[0].kills, w.players[0].lost, houses, low, w.players[0].supply, ", ".join(quiet), spent / w.tick, worst])
+		return
 	if o.brief == "1":
 		print("%-7s %-8s %-6s %-4s %2d:%02d  stopped %d through %d mail %d dens %d  killed %d lost %d houses lost %d  army low %d end %d  quiet [%s]  escorts [%s]" % [o.difficulty, me, m.foe.mix, w.state, w.tick / 1200, w.tick / 20 % 60,
 			m.stopped, m.escaped, m.bonus, m.foe.standing(w), w.players[0].kills, w.players[0].lost, houses, low, w.players[0].supply, ", ".join(quiet), escorts])
@@ -74,6 +78,47 @@ func _mission(me: String) -> void:
 	print("  %.2f ms a tick, worst %.1f, %d units at most, print %d" % [spent / w.tick, worst, most, w.print_of()])
 
 
+## Where the army goes in the other missions; INF: to the camps.
+func _goal_of(us: Array, mid: Vector2) -> Vector2:
+	var m: RefCounted = w.mission
+	var home: Vector2 = w.players[0].get_meta("home")
+	var army: float = us.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.supply, 0.0)
+	for h: RefCounted in w._houses: # the hall is hit, and not by one or two
+		if h.owner == 0 and h.d.get("hall", false) and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and w.near(h.pos, 14.0, 1).size() > 4:
+			return h.pos
+	if o.game == "long_night":
+		var left: float = float(m.until) - w.tick / 20.0
+		var strong: bool = army > 45.0 * (m.night + 1) + 20.0
+		if not strong and (m.is_night and left > 8.0 or not m.is_night and left < mid.distance_to(home) / 2.6 + 8.0):
+			return home
+		var best := Vector2.INF
+		var least := INF
+		for q: Dictionary in m.marks(w):
+			var v: Array = m.hamlets.filter(func(x: Dictionary) -> bool: return x.at == q.p)
+			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(w.diff.camp) / 11.0 + 4.0
+			if army < need or q.what == "lair" and m.is_night:
+				continue
+			var far: float = q.p.distance_to(mid) + (0.0 if v.is_empty() or v[0].d.road < 0 else 25.0 * v[0].d.road)
+			if far < least:
+				least = far
+				best = q.p if v.is_empty() else w.unit(v[0].ids[0]).pos
+		return best
+	return Vector2.INF
+
+
+func _march(us: Array, mid: Vector2) -> void:
+	var goal := _goal_of(us, mid)
+	if goal == Vector2.INF:
+		super._farm()
+		return
+	var far := us.filter(func(u: RefCounted) -> bool: return u.pos.distance_to(mid) > 16.0)
+	if far.size() * 3 > us.size() and mid.distance_to(goal) > 20.0 and w.near(mid, 12.0, 1).is_empty(): # wait for those behind
+		var ahead: Array = us.filter(func(u: RefCounted) -> bool: return u.pos.distance_to(goal) < mid.distance_to(goal) - 8.0)
+		w.command(0, {"c": "order", "units": ahead.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.reachable(mid, mid)}})
+		us = us.filter(func(u: RefCounted) -> bool: return not u in ahead)
+	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.reachable(mid, goal)}})
+
+
 ## Where the army goes: to a train that rolls or is announced, home if the base is hit, else to a camp.
 func _farm() -> void:
 	var us: Array = _army().filter(func(u: RefCounted) -> bool: return u.d.armed or u.d.has("heal"))
@@ -82,6 +127,9 @@ func _farm() -> void:
 	var mid := Vector2.ZERO
 	for u: RefCounted in us:
 		mid += u.pos / us.size()
+	if o.game != "freight":
+		_march(us, mid)
+		return
 	var goal := Vector2.INF
 	var close := INF # the train that is nearest to getting away comes first, the mail only if there is no other
 	for m: Dictionary in w.mission.marks(w):

@@ -25,7 +25,7 @@ func _init(f: Node3D) -> void:
 
 
 # the paint of an area, by what it is; `PAINT_BY` says it for what several factions do, or for the tone of a power
-const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "bile": Spells.BILE,
+const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "doom": Spells.FIRE, "bile": Spells.BILE,
 	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE}
 
 
@@ -65,7 +65,7 @@ func show_all(part: float, delta: float) -> void:
 		var r: float = z.r
 		if z.k == "burn" and z.tone == "gold":
 			kind = Looks.SUNNY
-		elif z.k in ["slam", "charge", "bile"] and z.team != 0:
+		elif z.k in ["slam", "doom", "charge", "bile"] and z.team != 0:
 			kind = Looks.DANGER
 			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
