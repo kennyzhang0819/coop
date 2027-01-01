@@ -12,7 +12,7 @@ const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
-const MOODS := {"aligned": "a_", "locking": "l_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
+const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -279,13 +279,22 @@ func _place(o: Dictionary, bone: int) -> Vector3:
 	return at
 
 
+## Which of its looks: the n-th of a kind the n-th, but of two brothers the western one is broken on his left, so that the breaks meet.
+func _which(u: RefCounted) -> int:
+	if u.d.has("bond") and aims != null:
+		for o: RefCounted in aims.near(u.pos, 9.0, u.team):
+			if o.kind == u.kind and o != u:
+				return 0 if u.pos.x < o.pos.x else 1
+	return u.id
+
+
 func _stand(u: RefCounted) -> Dictionary:
 	var o := {"kind": u.kind, "art": u.d.art, "owner": u.owner, "gone": u.d.has("resource") or u.d.has("ghost"), "big": u.structure, "changed": false, "air": u.air, "head": null, "turret": null, "fine": Hd.has(u.d.art), "look_at": 0.0, "meshes": [], "bones": null, "tip": -1, "tip2": -1, "y": 0.0, "fresh": true, "play": null, "shown": true}
 	if u.d.has("resource"):
 		o.n = _resource(u)
 	else:
 		var fine: bool = o.fine
-		var m := Hd.make(Hd.pick(u.d.art, u.id), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
+		var m := Hd.make(Hd.pick(u.d.art, _which(u)), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
 		if not fine:
@@ -401,6 +410,11 @@ func ring(id: int) -> void:
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if u.buff("stun") and p.has_animation("stagger"): # what he was calling was broken off
+		if p.assigned_animation != "stagger":
+			p.speed_scale = 1.0
+			p.play("stagger", 0.06)
+		return true
 	if o.has("leap") and p.has_animation("leap"):
 		if p.current_animation != "leap":
 			p.speed_scale = 1.0

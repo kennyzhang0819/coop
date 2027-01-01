@@ -154,4 +154,18 @@ static func state_saved(s: S, u: RefCounted, at: Vector3, _tick: float, delta: f
 
 ## Two brothers of one stone.
 static func state_bond(s: S, u: RefCounted, at: Vector3, _tick: float, _delta: float) -> void:
-	_wreath(s, u, at, S.COG, S.BONE, 9.0, 0.45, 0.4)
+	_wreath(s, u, at, S.COG, S.SUN, 9.0, 0.45, 0.4)
+	if not u.d.has("bond"):
+		return
+	for o: RefCounted in s.fx.world.near(u.pos, float(u.d.bond) + 1.0, u.team): # light from one to the other: a broad band side by side, a thread before it breaks
+		if o.kind != u.kind or o.id <= u.id or not o.buff("bond"):
+			continue
+		var far: float = u.pos.distance_to(o.pos)
+		var k := clampf(1.0 - (far - 2.5) / (float(u.d.bond) - 2.5), 0.0, 1.0)
+		var b: Vector3 = s.fx.land_at(o.pos)
+		for i in 1 + int(round(2.0 * k)): # strands that wind about each other
+			var w: float = s.fx.now * 2.6 + i * 2.1
+			var h0: float = 1.55 + 0.32 * sin(w)
+			var h1: float = 1.55 + 0.32 * sin(w + 2.4)
+			var wide: float = 0.06 + 0.13 * k
+			s.stroke_now(S.SUN, at + Vector3(0, h0, 0), Vector3(b.x, b.y + h1, b.z), wide, wide, 1, 1.0)
