@@ -1,11 +1,15 @@
 {
  "faction": "beasts",
- "height": 1.28,
- "wide": 1.83,
- "tris": 9710,
- "parts": 103,
+ "height": 1.24,
+ "wide": 1.92,
+ "tris": 10816,
+ "parts": 115,
  "bones": 24,
  "stride": 1.16,
+ "look": {
+  "chest": 0.15,
+  "head": 0.65
+ },
  "clips": {
   "idle": {
    "seconds": 5.0,
@@ -18,7 +22,16 @@
   "attack": {
    "seconds": 0.6,
    "loop": false,
-   "hit": 0.05
+   "hit": 0.12
+  },
+  "attack2": {
+   "seconds": 0.6,
+   "loop": false,
+   "hit": 0.12
+  },
+  "born": {
+   "seconds": 1.6,
+   "loop": false
   },
   "death": {
    "seconds": 1.3,
@@ -26,6 +39,10 @@
   },
   "death2": {
    "seconds": 1.3,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.8,
    "loop": false
   }
  }

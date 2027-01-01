@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
-## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60]:<out.png> ...
-## Scenes: idle one small army house queue build alike foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
+## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
+## Scenes: idle one small army house queue build alike spread foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -81,7 +81,19 @@ func _init() -> void:
 			play.hud.stale()
 			play.hud.update(0.0)
 			await process_frame
+		var arrow := TextureRect.new()
+		if q.has("foe_aimed") or q.has("friend_aimed") or q.has("ground_aimed"): # an attack in hand, with the pointer over one of them
+			play.orders.take_aim({"t": "amove"})
+			var of := "brute" if q.has("foe_aimed") else "howitzer"
+			var b: Vector3 = play.select.body(world.units.filter(func(u: RefCounted) -> bool: return u.kind == of and play.select.in_sight(u))[0])
+			play.orders.mouse = Vector2(b.x, b.y) if not q.has("ground_aimed") else Vector2(root.size) * Vector2(0.5, 0.66)
+			play.pointer.update(play.orders.target(play.orders.mouse))
+			arrow.texture = play.pointer.picture(play.pointer.shape, roundi(play.hud.scale_of * 34))
+			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
+			play.hud.over.add_child(arrow)
+			print("  pointer: ", play.pointer.shape)
 		await _shoot(a.get_slice(":", 1))
+		arrow.queue_free()
 		print("%-22s %s" % [a.get_slice(":", 0), _covered()])
 	quit()
 
@@ -232,6 +244,15 @@ func _select(scene: String) -> void:
 			world.state = "lost"
 		"alike": # one kind only
 			play.select.put(ours.filter(func(id: int) -> bool: return world.unit(id).kind == "archer"))
+		"spread": # one by one over path, grass and the dark moss under the trees, with a way to go
+			for i in ours.size():
+				var u: RefCounted = world.unit(ours[i])
+				u.pos = MID + Vector2(-16 + i % 8 * 3.4, 2.5 + i / 8 * 2.6)
+				u.was = u.pos
+			play.select.put(ours)
+			for p: Vector2 in [Vector2(-6, 11), Vector2(4, 9)]:
+				world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "move", "p": MID + p}, "q": true})
+			world.command(0, {"c": "order", "units": ours.slice(0, 3), "o": {"t": "amove", "p": MID + Vector2(12, 7)}, "q": true})
 		"foe":
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
 		"ore":
