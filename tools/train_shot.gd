@@ -1,5 +1,5 @@
 extends SceneTree
-## A train on the foundry, rolling, hurt or dying, as pictures: xvfb-run -a -s "-screen 0 1200x675x24" godot --resolution 1200x675 --path .
+## A train on the foundry, rolling, hurt or dying, as pictures: xvfb-run -a -s "-screen 0 1200x675x24" godot --fixed-fps 20 --resolution 1200x675 --path .
 ## -s tools/train_shot.gd -- pack=0 map=foundry out=<folder> [cars=5] [mail=1] [life=1.0] [kill=2.0: seconds until the engine falls]
 ## [car=2.0: until the second car is shot off] [from=0] [to=60] [every=1] [distance=34] [cost=1: milliseconds a frame, no pictures]. A tick a frame.
 
@@ -21,17 +21,19 @@ func _init() -> void:
 	board.reveal = true
 	var w: RefCounted = board.world
 	w.knows.fill(255)
-	var gap: float = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions/freight.json")).gap
+	var of: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/missions/freight.json"))
+	var gap: float = of.gap
+	var more: float = of.hitch - of.gap # the first car keeps further off
 	var fast := 1.9 if said.mail == "1" else 0.95
 	var all: Array = []
 	for i in int(said.cars) + 1:
-		var u: RefCounted = w.spawn("tank_train" if i == 0 else "train_car", 2, Vector2(60, 60))
-		u.pos = Vector2(float(said.x) + i * gap, Z)
+		var u: RefCounted = w.spawn("train_car" if i > 0 else "night_mail" if said.mail == "1" else "tank_train", 2, Vector2(60, 60))
+		u.pos = Vector2(float(said.x) + i * gap + (more if i > 0 else 0.0), Z)
 		u.was = u.pos
 		u.face = PI
 		u.hp = u.hp_max * float(said.life)
 		u.tag = "car" if i > 0 else "mail" if said.mail == "1" else "train"
-		u.orders = [{"t": "rail", "p": Vector2(1, Z), "v": fast} if i == 0 else {"t": "rail", "p": Vector2(1, Z), "v": fast, "lead": all[0].id, "gap": gap * i}]
+		u.orders = [{"t": "rail", "p": Vector2(1, Z), "v": fast} if i == 0 else {"t": "rail", "p": Vector2(1, Z), "v": fast, "lead": all[0].id, "gap": gap * i + more}]
 		all.append(u)
 	board.look_now()
 	board.look_now()

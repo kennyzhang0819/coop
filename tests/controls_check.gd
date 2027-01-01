@@ -357,6 +357,11 @@ func as_marshal() -> void:
 	ok(range_.queue.size() == 2, "and so on")
 	await right(body(mine("archer")[7]))
 	ok(range_.rally_u == mine("archer")[7].id, "a right click on a unit: new ones join it")
+	var ore_: RefCounted = world.units.filter(func(u: RefCounted) -> bool: return u.d.get("resource", "") == "ore")[0]
+	play.orders.smart(ore_, ore_.pos)
+	ok(range_.rally_u == ore_.id and range_.rally == ore_.pos, "on ore: there")
+	play.orders.smart(range_, range_.pos)
+	ok(range_.rally == Vector2.INF, "on the house itself: nowhere")
 	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(6, 6)))
 	run(0.5)
 	await look(locker.pos)

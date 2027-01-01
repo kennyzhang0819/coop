@@ -1,14 +1,16 @@
 extends "res://tools/opening.gd"
 ## A mission played by a script, in seconds: godot --headless --path . -s tools/play_mission.gd -- game=freight me=marshal difficulty=normal seed=1 [idle=1] [say=1] [farm=0]
 ## It builds and trains as tools/opening.gd does, takes camps between the trains, and goes for a train as soon as one is announced.
-## idle=1: it does nothing at all. Prints what happened and the worst tick.
+## brief=1: one line. quiet: stretches of more than 40 s in which nobody is hit. escorts: how many of a train's guards still stood when its engine
+## was first hit, and when it fell.
+## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 var worst := 0.0
 var spent := 0.0
 
 
 func _run() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1"})
 	for me: String in ORDER:
 		if o.me in ["", me]:
 			_mission(me)
@@ -18,7 +20,13 @@ func _mission(me: String) -> void:
 	w = World.new()
 	w.begin({"game": o.game, "commanders": [me, "marshal"], "seed": int(o.seed), "difficulty": o.difficulty})
 	_reset()
+	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0
+	var quiet := PackedStringArray()
+	var hit := 0 # the last second in which somebody was
+	var houses := 0
+	var low := 999.0 # the smallest army after five minutes
+	var guards := {} # engine -> [its group, how many at first, at the first hit, at its fall]
 	while w.state == "playing" and w.tick < 40 * 60 * 20:
 		if o.idle != "1" and w.tick % 20 == 0:
 			_second(me, w.tick / 20)
@@ -28,10 +36,34 @@ func _mission(me: String) -> void:
 		spent += t
 		worst = maxf(worst, t)
 		most = maxi(most, w.units.size())
+		if w.tick % 20 == 0:
+			if w.units.any(func(u: RefCounted) -> bool: return u.hit_tick > w.tick - 20 and u.hit_tick > 0 and u.sore != u.hit_tick):
+				if w.tick / 20 - hit > 40:
+					quiet.append("%d:%02d %ds" % [hit / 60, hit % 60, w.tick / 20 - hit])
+				hit = w.tick / 20
+			if w.tick > 6000:
+				low = minf(low, w.players[0].supply)
+			for g: Dictionary in w.mission.foe.groups:
+				if g.with != 0 and not guards.has(g.with):
+					guards[g.with] = [g, g.ids.size(), -1, -1]
+			for id: int in guards:
+				var q: Array = guards[id]
+				var e: RefCounted = w.unit(id)
+				if q[2] < 0 and e != null and e.hit_tick > 0:
+					q[2] = q[0].ids.size()
+				if q[3] < 0 and e == null:
+					q[3] = q[0].ids.size()
 		for e: Dictionary in w.events:
+			if e.e == "die" and e.team == 0 and e.structure:
+				houses += 1
 			if e.e == "say" and o.say == "1":
 				print("  %2d:%02d %s   army %d" % [w.tick / 1200, w.tick / 20 % 60, e.text, w.players[0].supply])
 	var m: RefCounted = w.mission
+	var escorts: String = ", ".join(guards.values().map(func(q: Array) -> String: return "%d>%s>%s" % [q[1], q[2] if q[2] >= 0 else "-", q[3] if q[3] >= 0 else "-"]))
+	if o.brief == "1":
+		print("%-7s %-8s %-6s %-4s %2d:%02d  stopped %d through %d mail %d  killed %d lost %d houses lost %d  army low %d end %d  quiet [%s]  escorts [%s]" % [o.difficulty, me, m.foe.mix, w.state, w.tick / 1200, w.tick / 20 % 60,
+			m.stopped, m.escaped, m.bonus, w.players[0].kills, w.players[0].lost, houses, low, w.players[0].supply, ", ".join(quiet), escorts])
+		return
 	print("== %s %s %s seed %s, %s: %s" % [o.game, me, o.difficulty, o.seed, m.foe.mix, w.state.to_upper()])
 	print("  ", m.score)
 	print("  ", m.goals(w)[0].map(func(g: Dictionary) -> String: return "%s %s" % [g.text, g.progress]), "  army %d" % w.players[0].supply)
@@ -60,7 +92,10 @@ func _farm() -> void:
 				goal = h.pos
 				break
 	if goal == Vector2.INF:
-		super()
+		if o.camps == "1":
+			super()
+		elif mid.distance_to(w.players[0].get_meta("home")) > 10.0:
+			w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.players[0].get_meta("home")}})
 		return
 	var train: RefCounted = null
 	for q: Dictionary in w.mission.rolling:

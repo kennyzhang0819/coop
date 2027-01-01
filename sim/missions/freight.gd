@@ -27,7 +27,8 @@ func _begin(w: RefCounted) -> void:
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
 	if next_wave < d.waves.size() and s >= int(d.waves[next_wave][0]):
-		_send(w, int(d.waves[next_wave][1]), s / 60.0)
+		var q: Array = d.waves[next_wave]
+		_send(w, int(q[1]), s / 60.0, q[2] if q.size() > 2 else 1.0)
 		next_wave += 1
 	if next < d.trains.size():
 		var t: Dictionary = d.trains[next]
@@ -48,10 +49,11 @@ func _second(w: RefCounted) -> void:
 		finish(w, "won")
 
 
-func _send(w: RefCounted, from: int, minute: float) -> void:
+## A raid is a share of a wave, for the quiet between two others.
+func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 	var q: Array = w.map.waves[from].from
-	foe.wave(w, foe.budget(w, minute), minute, Vector2(q[0], q[1]))
-	say(w, "An attack is on its way", "wave", Vector2(q[0], q[1]), true)
+	foe.wave(w, foe.budget(w, minute) * share, minute, Vector2(q[0], q[1]))
+	say(w, "An attack is on its way" if share == 1.0 else "A small raid is on its way", "wave", Vector2(q[0], q[1]), true)
 
 
 static func _side(track: int) -> String:
@@ -64,9 +66,9 @@ func _gate(w: RefCounted, track: int) -> Vector2:
 
 
 func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
-	var at := _gate(w, t.track)
-	var end := Vector2(w.map.tracks[t.track][1][0] + 1.5, at.y)
-	var u := _put(w, "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
+	var at := _gate(w, t.track) + Vector2(8.5, 0) # in the tunnel, where nobody sees it
+	var end := Vector2(w.map.tracks[t.track][1][0] - 7.0, at.y)
+	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]))
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
@@ -75,7 +77,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
-			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-3, 3))
+			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-11.5, 3))
 	w.emit("goals", Vector2.ZERO)
 
 
@@ -96,8 +98,8 @@ func _step(w: RefCounted) -> void:
 		return
 	for t: Dictionary in rolling: # the cars come in one after the other
 		var u: RefCounted = w.unit(t.id)
-		if t.left > 0 and u != null and u.pos.distance_to(t.at) >= d.gap * (t.cars.size() + 1):
-			var back: float = d.gap * (t.cars.size() + 1)
+		var back: float = d.hitch + d.gap * t.cars.size()
+		if t.left > 0 and u != null and u.pos.distance_to(t.at) >= back:
 			var car := _put(w, "train_car", t.at, {"t": "rail", "p": t.end, "v": u.orders[0].v, "lead": u.id, "gap": back}, u.hp_max * 0.2)
 			car.tag = "car"
 			t.cars.append(car.id)

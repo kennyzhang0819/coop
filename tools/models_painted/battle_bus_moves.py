@@ -1,5 +1,6 @@
 """How Night Freight moves: like a beast on a lead. The lamp goes first, the skull snaps at it with every turn of the wheels."""
 from blight_moves import *
+from blight_wrecks import toss
 
 
 def clips(m):
@@ -115,10 +116,67 @@ def clips(m):
             p.move(f"wheel{n}", 0.06 * q * a, 0, 0)
             p.turn(f"wheel{n}", x=7 * q * a)
 
+    torn = {}
+
+    def wreck(p, t):
+        """The set piece. Its travel along the track is the view's. It locks its wheels and digs the jaw in, rears, the boiler bursts while it
+        is up, and it comes down on its side across the track; the chapel lands on its feet, and the light goes out last."""
+        s = t * 2.6
+        dig = ease(s, (0.0, 0), (0.36, 1, "out"), (0.58, 0))
+        up = ease(s, (0.42, 0), (1.02, 1, "out"), (1.10, 1), (1.50, 0, "in"))
+        down = ease(s, (1.06, 0), (1.50, 1, "in"))
+        j = settle(s, 1.50, 1, 3.2, 4.5)
+        shake = math.sin(s * 55) * ease(s, (0, 0), (0.06, 1), (0.45, 1), (0.6, 0))
+        p.move("body", 0, 0.62 * down, 1.16 * up - 0.10 * dig - 0.06 * down + 0.10 * max(j, 0) + 0.015 * shake)
+        p.turn("body", x=-86 * down + 5 * j - 5 * up * (1 - down) + 1.2 * shake, y=6 * dig - 28 * up, z=12 * ease(s, (0.5, 0), (1.05, 1)) + 38 * down)
+        p.turn("head", y=14 * dig + 12 * up)
+        p.turn("jaw", y=30 * ease(s, (0, 0.2), (0.12, 1), (0.30, 0.05, "in"), (0.55, 0.1), (0.95, 1.25), (2.6, 1.0)))
+        p.turn("stalk1", y=26 * dig - 24 * up * (1 - down) + 30 * down, x=-16 * down + 5 * j)
+        p.turn("stalk2", y=20 * dig - 16 * up * (1 - down) + 34 * down, x=-22 * down)
+        swell = ease(s, (0.90, 0), (1.10, 1, "in"), (1.16, -0.25), (1.3, 0))
+        p.size("boiler", (1, 1 + 0.15 * swell, 1 + 0.15 * swell))
+        p.turn("cab", y=5 * up, x=2 * shake)
+        p.turn("bell", y=50 * math.sin(s * 13) * ease(s, (0, 1), (1.1, 1)))
+        p.size("gash", ease(s, (1.08, 0.001), (1.12, 1.20), (1.3, 1.03), (2.6, 1.03)))
+        p.size("smoke", 0.001)
+        p.size("glow", ease(s, (0, 1), (1.1, 1.5), (1.5, 0.6), (2.6, 0.2)))
+        p.size("bud", ease(s, (0, 1), (1.08, 1.05), (1.14, 1.55, "out"), (1.5, 0.95), (1.62, 0.45), (1.72, 0.95), (1.92, 0.85), (1.99, 0.30), (2.07, 0.75), (2.28, 0.60), (2.36, 0.20), (2.42, 0.45), (2.55, 0.001)))
+        frame_at = p.world("body")
+        for n in ("A", "B", "C"):                                            # they are locked, and stay with the frame
+            p.put(f"wheel{n}", frame_at[1] + frame_at[0] @ (rest[f"wheel{n}"] - rest["body"]), frame_at[0] @ Matrix.Rotation(math.radians(4 * shake), 3, "Y"))
+        p.put("rod", frame_at[1] + frame_at[0] @ (rest["rod"] - rest["body"]), frame_at[0])
+        loose = ("head", "cab", "bell", "rod", "wheelC", "plateL", "plateR", "stone0", "stone1", "stone2")
+        if s <= 1.10:
+            torn.clear()
+            torn.update({b: (p.world(b)[1].copy(), p.world(b)[0].copy()) for b in loose})
+            return
+        for b, v, spin, fl, end in (("head", (2.2, 1.5, 2.6), (-40, 190, 60), 0.52, turn(x=-24, y=-10, z=74)), ("cab", (-0.9, 2.7, 4.6), (-50, 30, 40), 0.16, turn(x=-13, y=6, z=24)),
+                                    ("bell", (0.8, 2.3, 4.4), (200, 260, 60), 0.02, turn(x=-96, z=30)), ("rod", (0.6, -1.9, 4.2), (160, 60, 120), -0.14, turn(x=88, z=-40)),
+                                    ("plateR", (0.9, -1.8, 6.0), (240, 180, 90), -0.16, turn(x=70, y=6, z=20)), ("plateL", (1.7, 2.6, 3.4), (-260, 90, 60), -0.16, turn(x=-62, z=-24)),
+                                    ("stone0", (-0.5, 1.9, 4.9), (-90, 60, 40), -0.16, turn(x=-8, y=-9, z=70)), ("stone1", (0.5, 2.9, 4.2), (-120, 40, -30), -0.16, turn(x=6, y=-12, z=112)), ("stone2", (1.5, -1.5, 5.2), (100, 90, 20), -0.16, turn(x=9, y=5, z=-20))):
+            at, R = torn[b]
+            toss(p, b, s, 1.10, at, v, spin, fl, R, end)
+        # the small wheels on their axle bounce free and roll off toward the one who looks
+        at, R = torn["wheelC"]
+        low = B.R2 - 0.20
+        u = s - 1.10
+        tb = (1.4 + math.sqrt(1.4 ** 2 + 2 * 9 * max(at.z - low, 0))) / 9
+        z = at.z + 1.4 * u - 4.5 * u * u if u < tb else low + 0.16 * abs(math.sin(math.pi * min((u - tb) / 0.24, 1)))
+        k = ease(s, (1.10, 0), (2.45, 1, "out"))
+        p.put("wheelC", Vector((at.x + 1.9 * k, at.y + 2.0 * k, max(z, low))), Matrix.Rotation(math.radians(12 + 32 * k), 3, "Z") @ Matrix.Rotation(math.radians(560 * k), 3, "Y"))
+
+    def shut(f):
+        """The hole under the plates is there only in `wreck`: the coarse mesh would let it shine through."""
+        def g(p, t):
+            p.size("gash", 0.001)
+            f(p, t)
+        return g
+
     m.info["stride"] = round(2 * math.pi * B.R1, 2)
     m.info["long"] = 5.6
-    m.clip("idle", 6.0, idle, True, dangles(True))
-    m.clip("walk", 2.0, walk, True, dangles(True, (-3.0, 0, 0)))
-    m.clip("death", 2.8, derail, False, dangles(False, floor=0.1))
-    m.clip("death2", 2.2, burst, False, dangles(False, floor=0.1))
-    m.clip("death3", 2.8, burn, False, dangles(False, floor=0.1))
+    m.clip("idle", 6.0, shut(idle), True, dangles(True))
+    m.clip("walk", 2.0, shut(walk), True, dangles(True, (-3.0, 0, 0)))
+    m.clip("wreck", 2.6, wreck, False, dangles(False, floor=-0.02))
+    m.clip("death", 2.8, shut(derail), False, dangles(False, floor=0.1))
+    m.clip("death2", 2.2, shut(burst), False, dangles(False, floor=0.1))
+    m.clip("death3", 2.8, shut(burn), False, dangles(False, floor=0.1))
