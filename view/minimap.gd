@@ -1,14 +1,26 @@
 extends Control
 ## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings.
+## The land is painted from its shape (view/ground.gd) and runs on past the map's edge: rock, water and chasms, never bare black.
 ## Above it the clock and the buttons for idle workers, the army and the like.
 
 const Kit := preload("res://view/hud_kit.gd")
 const PAD := 10.0
+const Ground := preload("res://view/ground.gd")
+const Looks := preload("res://view/looks3d.gd")
+const Cache := preload("res://view/cache3d.gd")
+## Floor, upper ground, rock, what is below (and right at its edge), by the textures a map wears.
+const LANDS := {
+	"trains": [Color("6e4c37"), Color("8d828a"), Color("4b4454"), Color("37405f"), Color("56617f")],
+	"nights": [Color("4b5c33"), Color("668a45"), Color("2d4845"), Color("17405a"), Color("2f6f86")],
+	"bell": [Color("9c6c49"), Color("bd946c"), Color("714632"), Color("56445a"), Color("7a5a5c")],
+}
+const TRACK := Color("3d3836")
 const DOTS: Array[Color] = [Color("5fb4ff"), Color("5fe08a"), Color("ff5240"), Color("cfc6b8")]
 
 var hud: CanvasLayer
 var spots: Array = []
 var land := Rect2() # where the map itself is drawn
+var shown := Rect2() # with what is seen beyond its edge
 
 var _ground := TextureRect.new()
 var _dots := Control.new()
@@ -23,7 +35,7 @@ func _init(h: CanvasLayer) -> void:
 	_ground.material = _paint
 	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dots.draw.connect(_draw_dots)
 	add_child(_ground)
@@ -32,22 +44,50 @@ func _init(h: CanvasLayer) -> void:
 
 func begin() -> void:
 	var w: RefCounted = hud.play.world
-	var img := Image.create_empty(w.size.x, w.size.y, false, Image.FORMAT_RGB8)
-	for y in w.size.y:
-		for x in w.size.x:
-			var c: int = w.land[x + y * w.size.x]
-			var col: Color = [Color("17110f"), Color("5f4c3e"), Color("8b7159"), Color("76604c"), Color("4b423e")][c]
-			if c == w.HIGH and y + 1 < w.size.y and w.land[x + (y + 1) * w.size.x] != w.HIGH:
-				col = col.lightened(0.18)
-			elif c == w.VOID and y > 0 and w.land[x + (y - 1) * w.size.x] != w.VOID:
-				col = Color("2b201b")
-			elif (x + y) % 2 == 0:
-				col = col.darkened(0.035)
-			img.set_pixel(x, y, col)
+	var g: Ground = hud.play.board.ground
+	var look: Dictionary = Looks.ALL.get(hud.play.board.name_of, Looks.ALL.trains)
+	var wears: String = look.get("skin", hud.play.board.name_of)
+	var tones: Array = LANDS.get(wears, LANDS.trains)
+	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/minimap.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
 	_moss_at = -1
 	_moss = ImageTexture.create_from_image(Image.create_from_data(w.size.x, w.size.y, false, Image.FORMAT_L8, w.moss_map))
 	_paint.set_shader_parameter("moss", _moss)
+
+
+## The land from above, a texel a node of the ground, lit from the upper left.
+static func picture(g: Ground, tones: Array) -> Image:
+	var high := PackedFloat32Array()
+	high.resize(g.w * g.h)
+	var out := PackedByteArray()
+	out.resize(g.w * g.h * 3)
+	for y in g.h:
+		for x in g.w:
+			var i := x + y * g.w
+			var c := g.cell(floori(x * Ground.STEP) - Ground.PAD, floori(y * Ground.STEP) - Ground.PAD)
+			var t := 0.0
+			var col: Color = tones[0]
+			if c != 0:
+				t = g.walk[i]
+				col = TRACK if c == 4 else col.lerp(tones[1], clampf(t / Ground.HIGH, 0.0, 1.0))
+			elif g.rim[i] <= 0.0:
+				t = -1.5
+				col = tones[4].lerp(tones[3], clampf(-g.rim[i] / 3.0, 0.0, 1.0))
+			else:
+				col = tones[2]
+				for l in range(Ground.LAYERS - 1, 0, -1):
+					if g.field[l][i] > 0.0:
+						t = g.top[l][i]
+						break
+			high[i] = t
+			var before := high[i - g.w - 1] if x > 0 and y > 0 else t
+			var lit := 1.0 + clampf((t - before) * 0.22, -0.4, 0.3)
+			out[i * 3] = int(clampf(col.r * lit, 0.0, 1.0) * 255.0)
+			out[i * 3 + 1] = int(clampf(col.g * lit, 0.0, 1.0) * 255.0)
+			out[i * 3 + 2] = int(clampf(col.b * lit, 0.0, 1.0) * 255.0)
+	var img := Image.create_from_data(g.w, g.h, false, Image.FORMAT_RGB8, out)
+	img.generate_mipmaps()
+	return img
 
 
 func lay_out() -> void:
@@ -57,14 +97,19 @@ func lay_out() -> void:
 		n = Vector2(hud.play.world.size)
 	var k := minf(box.size.x / n.x, box.size.y / n.y)
 	land = Rect2((box.position + (box.size - n * k) / 2.0).round(), (n * k).round())
-	_ground.position = land.position
-	_ground.size = land.size
+	shown = box.intersection(land.grow(Ground.PAD * k))
+	_ground.position = shown.position
+	_ground.size = shown.size
+	var from := (shown.position - land.position) / land.size
+	var span := shown.size / land.size
+	_paint.set_shader_parameter("shown", Vector4(from.x, from.y, span.x, span.y))
+	_paint.set_shader_parameter("beyond", Vector2.ONE * Ground.PAD / n)
 	_dots.size = size
 
 
 ## The place on the land under a point of the screen, INF outside the minimap; `near` takes the nearest instead.
 func place(p: Vector2, near := false) -> Vector2:
-	if hud.play.world == null or not near and not land.has_point(p):
+	if hud.play.world == null or not near and not shown.has_point(p):
 		return Vector2.INF
 	return ((p - land.position) / land.size).clamp(Vector2.ZERO, Vector2(0.9999, 0.9999)) * Vector2(hud.play.world.size)
 
@@ -110,7 +155,7 @@ func _draw_dots() -> void:
 				_dots.draw_rect(r.grow(1.0), Color(Kit.INK, 0.8))
 			_dots.draw_rect(r, col)
 	var a: Dictionary = hud.play.orders.aim
-	if not a.is_empty() and land.has_point(hud.play.orders.mouse):
+	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Kit.GOOD, hud.u)
 	_camera()
 	var now := Time.get_ticks_msec()
