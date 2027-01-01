@@ -166,6 +166,20 @@ An old tree whose two boughs have grown into a heart, and between them hangs its
 
 A cask that grew: nine staves of bark round a well of sap, held by hoops of vine and a ribbon of the owner's; through a spout it drips into a cup of leaves. Who taps it is a woodpecker on the last dead bough, with a crest of the owner's: a burst of blows, a look round, another burst, a shake of its wings. Death: the sap swells, the bird flies off, and the staves fall open like a flower. Weak: its feet are plain pegs.
 
+### Bower
+
+![Near by, in the game, and while it rocks a pod](images/units/bower.jpg)
+
+A nursery. Two boughs bend to each other and make an arbour, grown over with jade vine, whose flowers are pale green in truth. From it hang three pods with light in them, and one sees who grows in each: curled up, asleep, two leaves on the head. Their caps are the owner's. A dormouse on the beam minds them; she sleeps, flicks an ear, and now and then looks whether all is well. `work`: she is awake and rocks the large pod, which swells and opens by a hand's breadth. Below is a bed of moss for whoever is ready. Death: the lights go out, the pods fall and lie open and empty, the boughs fall back, she runs. Weak: the sleepers are seen near by only, far off it is light in a pod; the bed is a plain spot of green.
+
+### Spore House
+
+![Near by, in the game, and four blows of the smith](images/units/spore_house.jpg)
+
+A smithy under a parasol. The foot of the great mushroom is the furnace, its cap the bellows: it breathes, and lets spores go. Before it a stag beetle works at an anvil of ironwood on a blade of leaf, red hot; his hammer is a walnut, finished thorns stand in a tub of leaves. His wing cases are the owner's, and the skirt round the mushroom's neck. `work`: four blows a round, the cap is pressed out with each, sparks at the anvil (bone `spark`). In `idle` he leans on the hammer, turns the blade over, looks up at the cap. Death: one breath too many, the spores burst out, the cap folds down over the foot, and the beetle opens his wing cases and flies. Weak: from above the cap is most of the house; the smith's face is hidden behind his antlers.
+
+Two traps: a profile for `loft` that runs to radius 0 crashes the baker where the curve overshoots (0.02 is enough), and blue-greens come out bluer than written.
+
 ### First Light and Sundial
 
 Two that are one plant each. They stand on a cushion of moss and earth (`mound` in `plants_houses_wild.py`, with `runner` for roots and `moth`). What is small is made of one piece: loose petals are lost in the coarser meshes of the game.
