@@ -8,7 +8,7 @@ const Quality := preload("res://view/quality3d.gd")
 
 const WHAT: Array[String] = ["smoke", "steam", "spark", "glow"]
 # bones of models made before there were names for it
-const STAND_IN := {"bone_altar": {"spark": "wheel", "glow": "fire0"}, "tavern": {"smoke": "chimney"}}
+const STAND_IN := {"bone_altar": {"spark": ["wheel"], "glow": ["fire0"]}, "tavern": {"smoke": ["chimney"]}, "motor_pool": {"smoke": ["vent", "vent2"]}}
 const HURT := 0.66 # share of its health under which one sees it
 const BAD := 0.33
 const LOOK := 10 # ticks between two looks at who is near
@@ -82,8 +82,11 @@ static func _bones_of(o: Dictionary) -> Array:
 			out.append([name, i, true, s])
 	var old: Dictionary = STAND_IN.get(o.art, {})
 	for what: String in old:
-		if not out.any(func(b: Array) -> bool: return b[0] == what) and s.find_bone(old[what]) >= 0:
-			out.append([what, s.find_bone(old[what]), false, s])
+		if out.any(func(b: Array) -> bool: return b[0] == what):
+			continue
+		for name: String in old[what]:
+			if s.find_bone(name) >= 0:
+				out.append([what, s.find_bone(name), false, s])
 	return out
 
 
