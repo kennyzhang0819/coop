@@ -852,7 +852,7 @@ func _on_fire(e: Dictionary) -> void:
 	if units.by_id.has(e.u):
 		units.by_id[e.u]["blow"] = e.w
 	var u: RefCounted = world.unit(e.u)
-	if u == null and sees(e.pos): # who blows himself up is gone by now
+	if u == null and e.kind != "bloater" and sees(e.pos): # who blows himself up is gone by now; the Bloater has _light_out
 		var last := Looks.read(e.w.fx)
 		if last.how == "x":
 			boom(land_at(e.pos, 0.35), last.boom, last.tone)
