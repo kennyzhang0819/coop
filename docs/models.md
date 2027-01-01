@@ -219,7 +219,7 @@ A third death, `death3` (burnt): who has all three dies by what killed him (`uni
 | | The idea | |
 | --- | --- | --- |
 | Brute | carries his own headstone on a beam and drags it behind him | |
-| Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet | three looks from one file (`basic.py`, `_2`, `_3`): hair and shawl; a sack and noose; a split skull. All must have the same clips, seconds and stride. Only the first is painted |
+| Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet, and is pulled out of the ground by it | three looks from one file (`basic.py`, `_2`, `_3`), a habit each when they stand: the drowned one bats his light away; the hanged one, a sack over his head, is hitched up by his strings; the split one shoves his fallen head back. All must have the same clips, seconds and stride |
 | Runner | on all fours, on blades of bone; a rod grows from its neck and holds the light a hand's breadth before its nose: it runs because it never gets there | `walk` is a gallop of 1.9 cells; standing, it snaps at the light; `death` goes head over heels in the direction it ran |
 | Dread Hulk | a hill that walks: a graveyard has grown together on his back; he leans on the bell that tolled for all of it, and drags it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s; at flyers he spits (`attack_air`, 0.3 s) |
 

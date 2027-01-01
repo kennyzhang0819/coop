@@ -19,7 +19,7 @@ One body a kind; the view takes the best there is. 7 are painted, 15 are HD, 93 
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner | - | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
-Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler is to get two more painted looks, `basic_2` and `basic_3`: `Hd.pick` gives the n-th unit its look as soon as the files are there.
+Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
 | Land | |
 | --- | --- |
