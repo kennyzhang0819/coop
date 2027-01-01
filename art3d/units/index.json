@@ -1274,32 +1274,6 @@
    }
   }
  },
- "nightthorn": {
-  "faction": "plants",
-  "height": 1.8,
-  "wide": 1.19,
-  "tris": 1698,
-  "stride": 1.34,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.95,
-    "loop": false,
-    "hit": 0.22
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "nurse": {
   "faction": "beasts",
   "height": 1.31,

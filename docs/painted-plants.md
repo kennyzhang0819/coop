@@ -1,6 +1,6 @@
 # The painted Plants
 
-How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4), [Sun Reed and Root Mole](images/units/sun_reed-root_mole.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
+How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4), [Sun Reed and Root Mole](images/units/sun_reed-root_mole.mp4), [Glaive Fern and Nightthorn](images/units/glaive_fern-nightthorn.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
 
 - Everything is a step greyer and darker in the scripts than it should look: saturation is raised twice on the way.
 - Against the green of the moor: bark darker than the grass, leaves blue as pines are, pale dead wood and the owner's leaves on top.
@@ -40,3 +40,9 @@ A seed that sprouted and dug itself out: the halves of its coat lie on its back 
 A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
 
 A leaf with teeth is longer than its path, and what lay beyond the end was painted as midrib: `where_on` in `plants_brush.py` measures it.
+
+## Nightthorn
+
+![Near by, in the game, and his stroke](images/units/nightthorn.jpg)
+
+A flower that opens only in the dark: a pale moonflower with one light in it for a face, a hood like a folded leaf, a bell of night petals instead of legs, an arm grown into a scythe, two leaves of the owner's streaming from his neck. His owner nearly always sees him cloaked, so he was made by his outline first. The cloak took all paint away; now a baked body keeps some of its own skin under it (`_ghost` in `view/states3d.gd`, `skinned` in `fx_ghost.gdshader`), his face, scarves and blade most. Shadow Step has a clip (`blink_dark`): he comes out of the dark as a closed bud and bursts open. Merging has none, as the sim takes both away at once: that is for the Elder Bloom's `grow`, which plays slower the longer it takes. Deaths: sinks into his petals; torn; goes up like a moth in a candle. Weak: in a crowd of cloaked ones blades and scarves tangle.
