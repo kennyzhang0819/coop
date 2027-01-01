@@ -71,6 +71,8 @@ var stays := false
 var lively := false # something of its own goes on each tick
 var aims := 0 # whom its weapons hit: 1 ground, 2 air, 4 a building
 var pen := 0.0 # how much nearer others count as targets: whole classes, see docs/sim.md
+var varies := false # and it depends on what it does
+var mends := false # heals
 var hurts := 7 # whom it is a danger to, as aims
 var odd := false # never a target
 var tall := false
@@ -89,6 +91,7 @@ var w_air := -1
 # renewed with the buffs
 var pace := 0.0 # cells a second
 var reach := PackedFloat32Array() # of each weapon
+var w_far := 0.0 # the longest of them
 
 # what buffs come to, renewed each tick
 var stunned := false

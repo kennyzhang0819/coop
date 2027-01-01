@@ -273,8 +273,10 @@ func _facts(u: Unit) -> void:
 	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
 	u.reach.resize(u.d.w.size())
+	u.w_far = 0.0
 	for i in u.reach.size():
 		u.reach[i] = u.d.w[i].r
+		u.w_far = maxf(u.w_far, u.reach[i])
 	u.w_ground = -1
 	u.w_air = -1
 	u.w_house = -1
@@ -292,6 +294,8 @@ func _facts(u: Unit) -> void:
 		u.keeps = u.keeps or w.has("keep")
 	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
 	u.hurts = u.aims if u.armed else 7
+	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
+	u.mends = u.d.has("heal")
 	u.pen = 0.0
 	if u.structure:
 		u.pen = 0.0 if u.armed else CLASS * 3.0
@@ -393,29 +397,34 @@ func _enlist(u: Unit) -> void:
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
-	var pen := u.pen
-	var hurts := u.hurts
-	if u.structure:
-		if u.armed:
-			if u.built < 1.0 or not u.powered or u.stunned:
-				pen = CLASS * 3.0
-				hurts = 7
-		elif not u.cargo.is_empty() and u.d.has("bunker"):
-			pen = 0.0
-	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
-		pen = 0.0
-		hurts = 7 if u.orders[0].t == "repair" else u.aims
-	if not u.buffs.is_empty() and u.buffs.has("egg"):
-		pen = CLASS * 2.0
-		hurts = 7
-	_pen[s] = pen
-	_hurts[s] = hurts
+	_pen[s] = u.pen
+	_hurts[s] = u.hurts
+	if u.varies or not u.buffs.is_empty():
+		_judge(u)
 	if u.heavy:
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:
 		_heft[s] = u.r * u.r
 	else: # who stands in a fight yields least
 		_heft[s] = u.r * u.r * (6.0 if tick - u.fire_tick < TICK * 2 else 0.7)
+
+
+## Whose danger depends on what it does just now.
+func _judge(u: Unit) -> void:
+	var s := u.slot
+	if u.structure:
+		if u.armed:
+			if u.built < 1.0 or not u.powered or u.stunned:
+				_pen[s] = CLASS * 3.0
+				_hurts[s] = 7
+		elif not u.cargo.is_empty() and u.d.has("bunker"):
+			_pen[s] = 0.0
+	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
+		_pen[s] = 0.0
+		_hurts[s] = 7 if u.orders[0].t == "repair" else u.aims
+	if u.buffs.has("egg"):
+		_pen[s] = CLASS * 2.0
+		_hurts[s] = 7
 
 
 func _soft(_u: Unit) -> bool:

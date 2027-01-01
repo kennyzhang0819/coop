@@ -187,7 +187,9 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 		return false
 	if u.penned > tick:
 		chase = minf(chase, 0.0)
-	var leash := chase + 10.0 if chase >= 0.0 and from != Vector2.INF else INF
+	if u.tgt == 0 and not u.alarmed and u.w_far + chase <= ALERT: # as acquire would find
+		return false
+	var leash := chase + 10.0 if from != Vector2.INF else INF
 	var t: Unit = by_id.get(u.tgt) if u.tgt != 0 else null
 	if t != null and (t.hp <= 0.0 or t.team != 1 - u.team or t.inside != 0 or _mask[t.slot] == 0 or (leash < INF and t.pos.distance_to(from) > leash)):
 		t = null
@@ -198,13 +200,10 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 		var fits := t != null and _can_now(u, t)
 		var rank := _class_of(u, t) if t != null else 9
 		if not fits or rank > 0:
-			var far := 0.0
-			for r in u.reach:
-				far = maxf(far, r)
-			far += maxf(chase, 0.0)
+			var far := u.w_far + maxf(chase, 0.0) + 0.05
 			if t != null and not fits:
 				var off := gap(u, t)
-				if leash == INF and off > far + 2.0 and tick - u.mad > TICK * 4: # got away
+				if leash == INF and off > far + 0.5 and tick - u.mad > TICK * 4: # got away
 					t = null
 					u.tgt = 0
 				elif off > u.near_d - 0.3 and off < 3.0 and (not u.moving or _halt[u.slot] >= tick - STRIDE * 4): # others stand in the way
@@ -220,6 +219,7 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 					t = n
 					u.near_d = INF
 	if t == null:
+		u.tgt = 0
 		return false
 	u.tgt = t.id
 	return attack(u, t, chase > 0.0)
@@ -245,6 +245,13 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	if u.kind == "thornblade" and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
 		u.ab_cd["charge"] = tick + 7 * TICK
 		add_buff(u, "charging", 2.5)
+	if t.structure and reach < 1.0 and not u.flies and gap(u, t) < 2.5: # the way to a house may end at its corner, where no claw reaches
+		var rect := Rect2(plot(t.kind, t.pos))
+		var edge := u.pos.clamp(rect.position, rect.end)
+		var foot := edge + (u.pos - edge).normalized() * u.r
+		if free_at(foot) and clear_way(u.pos, foot):
+			go(u, foot)
+			return true
 	go(u, t.pos, 0.1, reach + u.r + t.r)
 	if not u.moving and not u.flies and not u.rooted and not u.path.is_empty() and u.path_i >= u.path.size() - 1 and u.pos.distance_to(u.path[-1]) < 0.1:
 		u.penned = tick + TICK * 5 # this is as near as it gets
@@ -266,10 +273,7 @@ func strafe(u: Unit) -> void:
 		t = null
 	if (t == null or _class_of(u, t) > 0) and tick >= u.next_look:
 		u.next_look = tick + 4
-		var reach := 0.0
-		for r in u.reach:
-			reach = maxf(reach, r)
-		var n := acquire(u, reach, true)
+		var n := acquire(u, u.w_far + 0.05, true)
 		if t == null or (n != null and _class_of(u, n) < _class_of(u, t)):
 			t = n
 	u.tgt = t.id if t != null else 0
@@ -651,8 +655,10 @@ func _wane(u: Unit) -> void:
 	if not u.stays:
 		u.pace = speed_of(u)
 	if u.armed:
+		u.w_far = 0.0
 		for i in u.reach.size():
 			u.reach[i] = reach_of(u, u.d.w[i])
+			u.w_far = maxf(u.w_far, u.reach[i])
 
 
 func _clings(u: Unit) -> void:

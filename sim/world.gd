@@ -3,6 +3,8 @@ extends "res://sim/powers.gd"
 
 const Player := preload("res://sim/player.gd")
 
+const HEAL_LOOK := 9.0
+
 var probe := Callable() # told after each part of a tick, by tools/sim_bench.gd
 
 
@@ -328,6 +330,10 @@ func _mind(u: Unit) -> bool:
 		if t != null and t.team == u.team and t.hp < t.hp_max:
 			u.moving = false
 			return true
+		t = _hurt_near(u)
+		if t != null:
+			go(u, t.pos, 0.1, float(u.d.heal.r) * 0.8 + t.r + u.r)
+			return true
 	if _each(u, 5):
 		var foes := near(u.pos, 8.0, 1 - u.team)
 		u.heat = 1 if foes.any(func(f: Unit) -> bool: return f.d.armed and may_attack(u, f)) else 0
@@ -337,7 +343,34 @@ func _mind(u: Unit) -> bool:
 	return false
 
 
+## Whom a healer that has nobody in reach flies to: the worst off of those it can heal, or null.
+func _hurt_near(u: Unit) -> Unit:
+	if u.energy < 1.0 or u.mirage or not auto_of(u).get("heal", true):
+		return null
+	if _each(u, 10):
+		u.shun = 0
+		var low := INF
+		for o in near(u.pos, HEAL_LOOK, u.team):
+			if o != u and not o.structure and o.hp < o.hp_max and o.attr(u.d.heal.attr) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
+				var s: float = o.hp / o.hp_max + (1.0 if o.worker else 0.0)
+				if s < low:
+					low = s
+					u.shun = o.id
+	var t := unit(u.shun)
+	return t if t != null and t.hp > 0.0 and t.hp < t.hp_max and t.inside == 0 else null
+
+
 func _idle(u: Unit) -> void:
+	if u.mends:
+		var t := unit(u.tgt) if unit(u.tgt) != null else _hurt_near(u)
+		if t != null and gap(u, t) <= float(u.d.heal.r) * 0.9: # in its reach
+			u.moving = false
+			_rest(u, 0.3)
+			return
+		if t != null:
+			u.stray = true
+			go(u, t.pos, 0.1, float(u.d.heal.r) * 0.8 + t.r + u.r)
+			return
 	u.moving = false
 	_rest(u)
 	if u.d.has("worker") or u.d.has("ghost"):

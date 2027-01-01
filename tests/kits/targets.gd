@@ -279,3 +279,451 @@ func t_from_a_safehouse() -> void:
 	var hp := t.hp
 	run(1.5)
 	eq(t.hp, hp, "until it is told to stop")
+
+
+# --- whom a unit takes by itself ---
+
+## Kinds of targets in the order in which one who stands there shoots at them.
+func falls(u: Unit, seconds: float) -> Array:
+	var out: Array = []
+	for i in roundi(seconds * 20):
+		run(0.05)
+		for e: Dictionary in w.events:
+			if e.e == "die":
+				out.append(e.kind)
+	return out
+
+
+func tough(u: Unit, hp := 1e6) -> Unit:
+	u.hp_max = hp
+	u.hp = hp
+	return u
+
+
+func soft(u: Unit) -> Unit:
+	u.hp = 1.0
+	u.shield = 0.0
+	u.shield_max = 0.0
+	return u
+
+
+func wall(from: Vector2, to: Vector2) -> void:
+	w.block(Rect2i(Vector2i((MID + from).floor()), Vector2i((to - from).ceil())), true)
+
+
+func t_who_comes_first() -> void:
+	var a := mine("archer")
+	tell(a, {"t": "hold"})
+	soft(w.spawn("blight_hut", 2, MID + Vector2(-2.5, 0)))
+	soft(meek(foe("blowfly", 2, 2, false)))
+	soft(meek(foe("mechanic", 2, -1, false)))
+	soft(meek(foe("blightwing", 3, 1, false)))
+	soft(meek(foe("slinger", 5, 0, false)))
+	soft(meek(foe("slinger", 4.5, -2, false)))
+	eq(falls(a, 7), ["slinger", "slinger", "blightwing", "mechanic", "blowfly", "blight_hut"], "who can hurt it, who can hurt others, who can hurt nobody, houses; the nearest first")
+
+
+func t_workers_that_fight() -> void:
+	for what: Dictionary in [{"t": "hold"}, {"t": "amove", "p": MID + Vector2(3, 0)}]:
+		var a := mine("archer")
+		tell(a, {"t": "hold"})
+		var m := foe("mechanic", 3, 0, false)
+		tell(m, what)
+		meek(m)
+		w._enlist(m)
+		var s := soft(meek(foe("slinger", 4.5, 0, false)))
+		soft(m)
+		eq(falls(a, 2), ["mechanic", "slinger"], "as soldiers: " + what.t)
+		w.gone(a)
+	var tank := tough(meek(foe("howitzer", 4.5, 2, false)))
+	var r := soft(foe("mechanic", 3, 0, false))
+	w.players[2].ore = 1000.0
+	w.players[2].gas = 1000.0
+	tell(r, {"t": "repair", "u": tank.id})
+	tank.hp *= 0.5
+	run(1)
+	var b := mine("archer")
+	tell(b, {"t": "hold"})
+	run(1)
+	ok(r.hp <= 0.0, "who mends counts like whom he mends")
+
+
+func t_casters_and_healers() -> void:
+	for k: String in ["sporecap", "hacker", "ambulance", "burstpod", "nest", "croc"]:
+		var a := mine("archer")
+		tell(a, {"t": "hold"})
+		soft(meek(foe("slinger", 5, 0, false)))
+		soft(meek(foe(k, 3, 0, false)))
+		eq(falls(a, 1.5), [k, "slinger"], "as dangerous as who shoots: " + k)
+		w.gone(a)
+
+
+func t_towers_like_units() -> void:
+	var a := tough(mine("archer"))
+	tell(a, {"t": "hold"})
+	soft(w.spawn("blight_spine", 2, MID + Vector2(4, 0)))
+	soft(meek(foe("slinger", 5.5, 0, false)))
+	soft(w.spawn("blight_hut", 2, MID + Vector2(0, 3)))
+	eq(falls(a, 2.5), ["blight_spine", "slinger", "blight_hut"], "a tower that hits it is no house")
+	var t := w.spawn("blight_spine", 2, MID + Vector2(3, 0))
+	t.built = 0.5
+	t.d = t.d.duplicate()
+	t.d["time"] = 1e9
+	soft(t)
+	soft(meek(foe("blowfly", 5, 0, false)))
+	eq(falls(a, 1.5), ["blowfly", "blight_spine"], "one that is not done is")
+
+
+func t_safehouse_with_people() -> void:
+	var a := tough(mine("archer"))
+	tell(a, {"t": "hold"})
+	var b := tough(w.spawn("safehouse", 2, MID + Vector2(3, 0)))
+	var s := soft(meek(foe("blowfly", 5, 0, false)))
+	run(1)
+	eq(w.unit(s.id), null, "an empty one is a house")
+	w.board(b, foe("archer", 4, 3, false))
+	soft(meek(foe("slinger", 5.5, 0, false)))
+	run(2)
+	eq(a.tgt, b.id, "one with people in it is not")
+
+
+func t_keeps_whom_it_shoots() -> void:
+	for k: String in ["archer", "wolf", "howitzer", "cruiser"]:
+		var u := mine(k)
+		var t := tough(meek(foe("brute", 1.5 if k == "wolf" else 4.5, 0, false)))
+		run(1)
+		eq(u.tgt, t.id, k + " takes it")
+		var from := heard.size()
+		var nearer := tough(meek(foe("brute", -1.3 if k == "wolf" else 0, 0 if k == "wolf" else 2.2, false)))
+		run(3)
+		eq(shot_at(u, from), [t.id], k + " does not turn to who comes nearer")
+		t.hp = 0.01
+		run(2)
+		eq(u.tgt, nearer.id, "but when it is dead")
+		w.gone(nearer)
+		w.gone(u)
+		run(0.1)
+
+
+func t_turns_to_danger() -> void:
+	var u := tough(mine("archer"))
+	var h := tough(w.spawn("blight_hut", 2, MID + Vector2(4, 0)))
+	tell(u, {"t": "amove", "p": MID + Vector2(4, 3)})
+	run(1.5)
+	eq(u.tgt, h.id, "shoots at a house")
+	var s := tough(meek(foe("slinger", -7, 0, false)))
+	run(1.5)
+	eq(u.tgt, s.id, "until somebody dangerous is near")
+
+
+func t_takes_the_nearer_on_the_way() -> void:
+	var u := mine("wolf")
+	var far := tough(meek(foe("brute", 5, 0, false)))
+	run(0.9)
+	eq(u.tgt, far.id, "goes for one")
+	var near := tough(meek(foe("brute", u.pos.x - MID.x, 1.6, false)))
+	run(0.9)
+	eq(u.tgt, near.id, "and takes who is nearer before it is there")
+
+
+func t_idle_leash() -> void:
+	var u := mine("archer")
+	var out := tough(meek(foe("brute", 12.5, 0, false)))
+	run(2)
+	ok(u.pos.distance_to(MID) < 0.1, "stays when nobody is near")
+	w.gone(out)
+	var t := tough(foe("wolf", 9, 0, false)) # runs off, as fast as it can
+	t.d = t.d.duplicate()
+	t.d["speed"] = 3.15
+	t.d["w"] = []
+	t.d["armed"] = false
+	tell(t, {"t": "move", "p": MID + Vector2(31, 0)})
+	var most := 0.0
+	for i in 200:
+		run(0.05)
+		most = maxf(most, u.pos.distance_to(MID))
+	ok(most > 2.0 and most < 15.0, "follows a while (%.1f)" % most)
+	ok(u.pos.distance_to(MID) < 1.0, "and comes back (%.1f)" % u.pos.distance_to(MID))
+
+
+func t_leash_to_one_who_waits() -> void:
+	var u := mine("archer")
+	var t := tough(meek(foe("brute", 9, 0, false)))
+	run(1)
+	t.pos.x = MID.x + 16.5 # beyond the leash, but within its look from where it is by then
+	u.pos.x = MID.x + 9.0
+	u.stray = true
+	run(4)
+	ok(u.pos.distance_to(MID) < 1.0, "goes home and does not turn round on the way")
+
+
+func t_walking_does_not_shoot() -> void:
+	var a := mine("archer")
+	var c := mine("rover", 0, -2)
+	c.auto["lock_on"] = false
+	var t := tough(meek(foe("brute", 4, 1, false)))
+	tell_all([a, c], {"t": "move", "p": MID + Vector2(9, 0)})
+	run(1.5)
+	ok(shot_at(a).is_empty(), "a walk is a walk")
+	eq(shot_at(c), [t.id], "but for who shoots on the move")
+	run(3)
+	ok(c.pos.x > MID.x + 7.0, "without stopping")
+
+
+func t_attack_walk() -> void:
+	var a := mine("archer")
+	var t := soft(meek(foe("slinger", 6, 3, false)))
+	tell(a, {"t": "amove", "p": MID + Vector2(12, 0)})
+	run(8)
+	ok(t.hp <= 0.0 and a.pos.distance_to(MID + Vector2(12, 0)) < 0.5, "kills who is near, then goes on")
+	var f := tough(foe("runner", 17, 0, false))
+	f.d = f.d.duplicate()
+	f.d["w"] = []
+	f.d["armed"] = false
+	tell(a, {"t": "amove", "p": MID + Vector2(12, 12)})
+	tell(f, {"t": "move", "p": MID + Vector2(30, -28)})
+	run(13)
+	ok(a.pos.distance_to(MID + Vector2(12, 12)) < 0.5, "lets go of who runs off")
+
+
+func t_hold_and_two_weapons() -> void:
+	var t := mine("thunderer")
+	tell(t, {"t": "hold"})
+	var g := tough(meek(foe("brute", 9.5, 0, false)))
+	var f := tough(meek(foe("ghoul", 0, 10.5, false)))
+	run(2)
+	eq(shot_at(t), [f.id], "what the other gun reaches, though somebody is nearer")
+	ok(t.pos == MID, "without a step")
+	g.pos.x -= 2.0
+	f.pos.y += 2.0
+	run(2)
+	eq(t.tgt, g.id, "and turns when it can")
+
+
+func t_patrol_fights() -> void:
+	var a := mine("archer")
+	tell(a, {"t": "patrol", "p": MID + Vector2(6, 0)})
+	var t := soft(meek(foe("slinger", 6, 6, false)))
+	run(5)
+	ok(t.hp <= 0.0, "who is near its way")
+	run(5)
+	ok(a.orders[0].t == "patrol" and absf(a.pos.y - MID.y) < 1.5, "and goes on")
+
+
+func t_answers_fire() -> void:
+	var a := tough(mine("archer"))
+	var t := tough(foe("howitzer_set", 13, 0, false))
+	t.orders = [{"t": "attack", "u": a.id}]
+	run(5)
+	eq(a.tgt, t.id, "goes for who shoots from afar")
+	var z := mine("wolf", 0, 20)
+	w.hurt(z, 1.0, foe("ghoul", 2, 20))
+	run(0.3)
+	eq(z.tgt, 0, "not for whom it cannot bite")
+
+
+func t_reach() -> void:
+	# both bodies count, and a house to its edge, at the corner too
+	var a := mine("archer")
+	tell(a, {"t": "hold"})
+	var near := tough(meek(foe("hulk", 5.0 + 0.375 + 1.5, 0, false)))
+	run(1)
+	eq(a.tgt, near.id, "5 from skin to skin")
+	w.gone(near)
+	var far := tough(meek(foe("hulk", 5.1 + 0.375 + 1.5, 0, false)))
+	run(0.5)
+	eq(a.tgt, 0, "no further")
+	w.gone(far)
+	var h := tough(w.spawn("blight_hall", 2, MID + Vector2(1, 1) * (2.5 + 3.7)))
+	a.pos = h.pos - Vector2(1, 1) * (2.5 + 3.7)
+	run(0.5)
+	eq(a.tgt, h.id, "a great house over its corner")
+
+
+func t_set_forms() -> void:
+	var h := mine("howitzer_set")
+	var close := tough(meek(foe("brute", 2.5, 0, false)))
+	run(1)
+	eq(h.tgt, 0, "nobody under its barrel")
+	var t := tough(meek(foe("brute", 12, 0, false)))
+	run(1)
+	eq(h.tgt, t.id, "somebody further off")
+	t.pos = MID + Vector2(0, 2.0)
+	run(3)
+	eq(shot_at(h), [t.id], "not when he comes too near")
+	w.gone(h)
+	var b := mine("bomber_set", -14)
+	b.zone = MID + Vector2(-20, 0)
+	var out := tough(meek(foe("brute", -14, 4, false)))
+	run(1)
+	eq(b.tgt, 0, "one in its circle only")
+	var into := tough(meek(foe("brute", -22, 0, false)))
+	run(1)
+	eq(b.tgt, into.id, "")
+	ok(out.hp == out.hp_max, "")
+
+
+func t_ground_and_air() -> void:
+	var s := mine("sapper")
+	var k := mine("skyhawk", 0, 3)
+	var g := tough(meek(foe("brute", 5, 0, false)))
+	var f := tough(meek(foe("ghoul", 3, 1, false)))
+	run(3)
+	eq(shot_at(s), [g.id], "the one")
+	eq(shot_at(k), [f.id], "the other")
+	w.gone(f)
+	w.add_buff(g, "lift", 9.0, 1.0, 0)
+	g.buffs["lift"]["by"] = 0
+	g.lifted = true
+	ok(w.weapon_for(s, g) < 0 and w.weapon_for(k, g) >= 0, "who is lifted is a flyer")
+
+
+func t_who_is_no_target() -> void:
+	var a := mine("archer")
+	tell(a, {"t": "hold"})
+	var cloaked := foe("nightthorn", 3, 0, false)
+	meek(cloaked)
+	meek(foe("snapper_set", 3, 2, false))
+	meek(foe("changeling", 2, 0, false))
+	w.add_buff(foe("slinger", 3, -2), "stasis", 99.0)
+	var host := foe("ambulance", 20)
+	w.board(host, foe("slinger", 2, 2))
+	run(2)
+	eq(a.tgt, 0, "the cloaked, the dug in, spies, whom nothing hurts, who is inside")
+	w.add_buff(cloaked, "shown", 1.5)
+	run(1)
+	eq(a.tgt, cloaked.id, "seen, he is one")
+	run(1.5)
+	eq(a.tgt, 0, "and hidden again no more")
+	eq(tell(a, {"t": "attack", "u": cloaked.id}), "Cannot be seen", "")
+
+
+func t_copies_are_taken_for_real() -> void:
+	var a := mine("archer")
+	tell(a, {"t": "hold"})
+	var real := tough(meek(foe("slinger", 3, 0, false)))
+	var copy := tough(meek(foe("slinger", 3.3, 1, false)))
+	copy.mirage = true
+	run(1)
+	eq(a.tgt, real.id, "the nearer one")
+
+
+func t_the_dying() -> void:
+	var us: Array = []
+	for i in 6:
+		us.append(mine("archer", 0, i * 0.8 - 2))
+		tell(us[i], {"t": "hold"})
+	var a := tough(meek(foe("slinger", 3, 0, false)), 30.0)
+	var b := tough(meek(foe("slinger", 4.2, 0, false)))
+	run(2)
+	ok(a.hp <= 0.0 and b.hp < b.hp_max, "")
+	ok(us.all(func(u: Unit) -> bool: return u.tgt == b.id), "all go on to the next at once")
+	var n := heard.filter(func(e: Dictionary) -> bool: return e.e == "fire" and e.t == a.id).size()
+	ok(n <= 12, "few shots are lost (%d)" % n)
+
+
+func t_told_wins() -> void:
+	var a := tough(mine("archer"))
+	var h := tough(w.spawn("blight_hut", 2, MID + Vector2(5, 0)))
+	meek(foe("slinger", 2, 2, false))
+	tell(a, {"t": "attack", "u": h.id})
+	w.hurt(a, 1.0, foe("slinger", 3, -3))
+	run(3)
+	eq(shot_at(a), [h.id], "whom it is told, whoever else is there")
+
+
+func t_told_and_out_of_sight() -> void:
+	w.zones.clear() # the eye over the field
+	var a := mine("archer")
+	var t := foe("slinger", 7, 0)
+	run(0.5)
+	tell(a, {"t": "attack", "u": t.id})
+	tell(a, {"t": "move", "p": MID + Vector2(0, 5)}, true)
+	run(0.2)
+	t.pos = MID + Vector2(28, 0)
+	run(2)
+	ok(a.pos.x > MID.x + 4.0, "goes where he was last seen")
+	run(8)
+	ok(a.pos.distance_to(MID + Vector2(0, 5)) < 0.5, "and then on with the queue")
+
+
+func t_melee_that_cannot_reach() -> void:
+	# one foe stands in a ring of ours; the wolf outside takes another
+	var t := tough(meek(foe("slinger", 0, 0, false)))
+	for i in 7:
+		var b := still(mine("howitzer_set"))
+		b.pos = MID + Vector2.from_angle(TAU * i / 7) * 2.05
+		b.home = b.pos
+		tell(b, {"t": "hold"})
+	var z := mine("wolf", 4)
+	var other := tough(meek(foe("slinger", 5.0, 4.0, false)))
+	tell(z, {"t": "amove", "p": MID})
+	run(6)
+	ok(other.hp < other.hp_max, "goes for somebody it can get at")
+
+
+func t_no_way_to_it() -> void:
+	wall(Vector2(6, -3), Vector2(12, -2))
+	wall(Vector2(6, 2), Vector2(12, 3))
+	wall(Vector2(6, -3), Vector2(7, 3))
+	wall(Vector2(11, -3), Vector2(12, 3))
+	tough(meek(foe("slinger", 9, 0, false)))
+	var z := mine("wolf")
+	tell(z, {"t": "amove", "p": MID + Vector2(0, 12)})
+	run(14)
+	ok(z.pos.distance_to(MID + Vector2(0, 12)) < 1.0, "does not stand before the wall for ever")
+	var i := mine("wolf", 3)
+	run(6)
+	ok(i.pos.distance_to(MID + Vector2(3, 0)) < 3.6, "")
+
+
+func t_puffers() -> void:
+	var p := mine("puffer")
+	var h := w.spawn("blight_hut", 2, MID + Vector2(3.5, 0.5))
+	run(1)
+	ok(p.hp > 0.0 and p.pos == MID, "idle, it waits")
+	tell(p, {"t": "amove", "p": MID + Vector2(0, 8)})
+	run(4)
+	ok(p.hp > 0.0 and h.hp == h.hp_max, "on the way it spares houses")
+	tell(p, {"t": "attack", "u": h.id})
+	run(5)
+	ok(p.hp <= 0.0 and h.hp < h.hp_max, "but when told")
+
+
+func t_healer_goes_to_the_hurt() -> void:
+	var m := mine("ambulance")
+	var a := still(mine("archer", 8))
+	a.hp = 20.0
+	var tank := mine("howitzer", 2)
+	tank.hp = 20.0
+	run(6)
+	eq(a.hp, 45.0, "flies over and mends him")
+	eq(tank.hp, 20.0, "no machines")
+	run(4)
+	ok(m.pos.distance_to(MID) < 1.0, "and back")
+	m.auto["heal"] = false
+	a.hp = 20.0
+	run(3)
+	ok(m.pos.distance_to(MID) < 1.0 and a.hp == 20.0, "not if told not to")
+
+
+func t_claws_reach_houses() -> void:
+	var never: Array = []
+	for kind: String in ["cellar", "blight_hut", "blight_hall"]:
+		for i in 12:
+			var h := w.spawn(kind, 2, w.on_grid(kind, MID))
+			var us: Array = []
+			for k: String in ["wolf", "mechanic", "puffer"]:
+				var u := mine(k)
+				u.pos = h.pos + Vector2.from_angle(TAU * i / 12 + us.size() * 0.2) * 6.0
+				us.append(u)
+				tell(u, {"t": "attack", "u": h.id})
+			var from := heard.size()
+			run(3)
+			for u: Unit in us:
+				if shot_at(u, from).is_empty():
+					never.append([kind, u.kind, i])
+				w.gone(u)
+			w.kill(h, null)
+			run(0.1)
+	eq(never, [], "from every side")
