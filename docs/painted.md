@@ -10,11 +10,11 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser.
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool. HD, to be painted: Citadel. Simple, to be made: Cellar, Oil Pump, War College, Safehouse, Gun Locker, Guard Tower, Smelter, Sky Yard, Vault.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College. Simple, to be made: Cellar, Smelter, Sky Yard, Vault.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg). Simple, to be made: Puffer Pit, Warren, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb.
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg). Simple, to be made: Warren, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb.
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
@@ -190,6 +190,8 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 | Bone Altar | old bone over embers | the runner over the skull, the mole's apron, two strips |
 | Kennel | chestnut and cream quills | the striped awning |
+| Milk Den | wax, bone and milk | the cloth over the comb, five bibs |
+| Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
 
 ## The Humans, painted
 
@@ -244,15 +246,29 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 - One huge tool or thing is the silhouette and the part that moves: a quiver for a tower, a cogwheel for a roof. Gold only as an edge, a ridge or teeth; warm light in pointed windows; blue light only where the craft is magic.
 - A pennant on a pole at the back left, streaming to +x as in every house (the wind is one), two banners at most, and one thing that is visibly mended.
 
+Bones named `smoke`, `steam`, `spark` and `glow` say where the effects let something out, and their size in a clip says how much.
+
 A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
 
 ![Archery Hall](images/units/archer_range.jpg)
 ![Motor Pool](images/units/motor_pool.jpg)
+![Guard Tower](images/units/guard_tower.jpg)
+![Gun Locker](images/units/gun_locker.jpg)
+![Oil Pump](images/units/oil_pump.jpg)
+![Citadel](images/units/citadel.jpg)
+![Safehouse](images/units/safehouse.jpg)
+![War College](images/units/counting_house.jpg)
 <!--houses-->
 | House | What it is | Proud of, mended | Clips |
 | --- | --- | --- | --- |
 | Archery Hall | a low oak hall whose tower is a quiver, with arrows as long as masts | the quiver; a hole in the roof, with a shield | `work`: arrows strike the target and the two doors open in turn. `death`: the quiver topples and spills |
 | Motor Pool | a brick shop under one great cogwheel that carries the crane | the wheel; one of its teeth | `idle`: the wheel goes on by a tooth a second. `work`: it turns steadily, the crane fetches, the portcullis is drawn up. `death`: the wheel tears loose and leans against the front |
+| Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
+| Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
+| Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
+| Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
+| Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
+| War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
 <!--rows-->
 
 ## The Blight: who they were, and what they wear

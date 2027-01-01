@@ -420,6 +420,7 @@ func battle() -> void:
 		board.fx.show_all(w, 1.0, true, 0.05)
 	var now: Dictionary = board.fx.count()
 	ok(now == bare, "nothing is left of it %s" % [now])
+	board.fx.hearths._near.clear() # a whole house may smoke for ever; the world stands still now, so nobody looks again
 	for i in 700:
 		board.fx.show_all(w, 1.0, true, 0.05)
 	ok(board.fx.get_children().all(func(n: Node) -> bool: return not n is Pool or n.held or not n.visible), "and no pool draws anything")

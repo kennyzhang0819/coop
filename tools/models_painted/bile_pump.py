@@ -34,6 +34,7 @@ def bile_pump(textures=True):
     b("bag", (0.80, 0, 0.36), "wall")
     b("apron", (1.12, 0, 0.98), "bag")
     b("flag", (-0.98, -0.72, 1.72), "cage")
+    b("steam", (-0.36, 0, 0.45), "pool")
     b("tip", (0.8, 0, 1.0), "wall")
     rnd = np.random.default_rng(3)
 

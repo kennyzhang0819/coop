@@ -25,8 +25,8 @@ def clips(m):
         p.turn("armL", x=3.5 * wave(t, 2, 0.05) - 5, z=4 * wave(t, 1, 0.5))
         p.turn("armR", x=-3.5 * wave(t, 2, 0.25) + 9, z=4 * wave(t, 1, 0.15))
         look = ease(t, (0.20, 0), (0.25, 1), (0.42, 1), (0.48, -1), (0.68, -1), (0.74, 0))
-        p.turn("gourd", z=30 * look, x=7 * look + 3 * wave(t, 1, 0.3), y=-8 * abs(look) + 2 * b)
-        p.turn("stalk", y=4 * wave(t, 2, 0.15), x=5 * wave(t, 1, 0.4))
+        p.turn("gourd", z=30 * look, x=7 * look + 3 * wave(t, 1, 0.3), y=-30 - 6 * abs(look) + 2 * b)                    # it watches the sky
+        p.turn("stalk", y=24 + 4 * wave(t, 2, 0.15), x=5 * wave(t, 1, 0.4))
         for n in ("handL", "handR"):
             p.size(n, 1 + 0.04 * b)
         crows(p, t, (2, 3, 5))
@@ -40,8 +40,8 @@ def clips(m):
         for s_, n in ((1, "L"), (-1, "R")):
             p.turn(f"arm{n}", z=-s_ * (82 - 5 * kick), y=-(38 + 13 * kick))                 # forward and up, both
             p.size(f"hand{n}", (1, 0.55 + 0.45 * ease(s, (0.05, 1), (0.08, 0), (0.50, 1)), 1))     # the thorns are gone and grow again
-        p.turn("gourd", y=-20 - 9 * kick, x=4 * j)
-        p.turn("stalk", y=-16 * kick)
+        p.turn("gourd", y=-34 - 9 * kick, x=4 * j)
+        p.turn("stalk", y=24 - 16 * kick)
         crows(p, t, (1, 2, 3), kick)
 
     def death(p, t):
@@ -58,8 +58,8 @@ def clips(m):
         for q, n in ((1, "L"), (-1, "R")):
             p.turn(f"arm{n}", x=q * (26 * flare + 20 * back - 20 * fall), z=q * (16 * fall))
             p.size(f"hand{n}", 1 - 0.55 * fall)
-        p.turn("stalk", y=-20 * flare + 50 * fall)
-        p.turn("gourd", y=-14 * back)
+        p.turn("stalk", y=24 - 20 * flare + 26 * fall)
+        p.turn("gourd", y=-30 - 14 * back + 24 * fall)
         off = ease(s, (1.25, 0), (2.0, 1, "out"))
         p.turn("gourd", x=150 * off)
         p.move("gourd", 0, -0.34 * off, 0.0)

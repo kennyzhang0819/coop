@@ -15,6 +15,21 @@ def skin(old, base="#586663"):
     return f
 
 
+def folded(old, left):
+    """Night in the valleys of his cloth, a little light along the ridges; the same lines as `fold` and `f2` of the HD script."""
+    def f(c):
+        d = old(c)
+        P = c.P
+        if left:
+            x = np.arctan2(P[:, 1] - 1.25, P[:, 0] + 0.05) * 5.5 + 3 * noise(P, 0.6, 1, 79)
+        else:
+            x = (np.arctan2(P[:, 1] + 0.95, P[:, 0] - 0.02) * 0.9 + 0.35 * P[:, 2]) * 8.5 + 3.4 * noise(P, 0.7, 1, 75) + 0.9 * P[:, 1]
+        k = np.abs(np.sin(x))
+        d["col"] = np.clip(d["col"] * (1 - 0.48 * step(0.34, 0.08, k) + 0.14 * step(0.80, 0.97, k))[:, None], 0, 1)
+        return d
+    return f
+
+
 def yard(c):
     """The graveyard: turf over his back with a ragged edge, and what stands in it."""
     def region(P):
@@ -68,6 +83,8 @@ def hulk(textures=True):
             p.skins = [fang() if p.name in ("claw", "toe", "tusk", "door rib") else pale(s) for s in p.skins]
         if p.name == "altar cloth":
             big_piece(p)
+        if p.name in ("altar cloth", "sleeve"):
+            p.skins = [folded(s, p.name == "sleeve") for s in p.skins]
         if p.name == "bell":
             k = hd.BIG
             p.skins = [bronze(((0.16 * k, 0.045), (0.60 * k, 0.035)), drips)]

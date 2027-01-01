@@ -25,6 +25,8 @@ def bone_altar(textures=True):
         b(f"fire{i}", (x, y, 0.22), "base")
     b("strip.L", (-0.55, 1.18, 1.95), "horn.L")
     b("wheel", tuple(WHEEL), "base")
+    b("spark", tuple(WHEEL + (0.05, 0.08, 0.285)), "base")      # the game draws sparks and embers at these two
+    b("glow", (-0.02, 0, 0.42), "base")
     b("mole", tuple(MOLE), "base")
     b("mhead", tuple(MOLE + (0, -0.05, 0.50)), "mole")
     b("lens", tuple(MOLE + (0, -0.20, 0.60)), "mhead")
