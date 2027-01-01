@@ -61,27 +61,6 @@ def team(parts):
     return [p.team() for p in parts]
 
 
-def frond(at, d, l, w, ramp="fern", droop=50, n=7, up=(0, 0, 1), rib="reed", sweep=0.55):
-    """A fern's frond: a rib that arches over, with leaflets left and right."""
-    d, up = Vector(d).normalized(), Vector(up)
-    up = (up - d * up.dot(d)).normalized()
-    s = up.cross(d)
-    pts, dirs = [Vector(at)], []
-    for i in range(n + 1):
-        a = math.radians(droop) * i / n
-        e = d * math.cos(a) - up * math.sin(a)
-        dirs.append(e)
-        pts.append(pts[-1] + e * l / (n + 1))
-    out = [tube(pts, [0.035 * (1 - i / (n + 2)) + 0.008 for i in range(n + 2)], 4, rib, smooth=60)]
-    for i in range(1, n + 2):
-        e = dirs[min(i, n)]
-        k = w / 2 * math.sin(math.pi * (0.22 + 0.74 * i / (n + 1.6))) ** 0.7
-        for q in (1, -1):
-            out.append(leaf(k * 1.25, l / n * 0.95, ramp, 0.016, 18, 0.2, 2, 0.7).aim(e * sweep + s * q, up * 1 + e * 0.12).move(*pts[i]))
-    out.append(leaf(l / n * 1.5, l / n * 0.9, ramp, 0.016, 10, 0.2, 2, 0.7).aim(dirs[-1], up).move(*pts[-1]))
-    return out
-
-
 def leg(m, name, hip, knee, foot, ra, rk, rf, ramp="bark", low="bark_dark", bow=(0, 0, 0), claws=(0.16, (-35, 35), False), up="body"):
     """A leg on both sides with a joint: bones <name>.L and <name>k.L."""
     m.bone(name + ".L", hip, up)
@@ -237,105 +216,6 @@ def bulb():
     m.clip("attack", 0.7, attack, True, hit=0.0)
     m.clip("death", 0.9, death)
     m.build()
-
-
-def glaive_fern():
-    """A cloak of fronds that trails behind, a fiddlehead rolled over the brow, a crescent of amber held in front, crouched, lime green."""
-    m = Model("glaive_fern", "plants")
-    m.bone("hips", (-0.04, 0, 0.48))
-    m.bone("chest", (0.0, 0, 0.62), "hips")
-    m.bone("head", (0.12, 0, 0.92), "chest")
-    m.bone("curl", (0.02, 0, 1.12), "head")
-    m.bone("cloak", (-0.14, 0, 0.86), "chest")
-    m.bone("trail", (-0.42, 0, 0.72), "cloak")
-    m.bone("arm.L", (0.08, 0.2, 0.84), "chest")
-    m.bone("blade", (0.44, 0, 0.62), "chest")
-    m.bone("tip", (0.72, 0, 0.62), "chest")
-    leg(m, "leg", (-0.02, 0.13, 0.5), (0.16, 0.2, 0.32), (-0.03, 0.2, 0.08), 0.11, 0.085, 0.06, "bark", "bark_dark", claws=(0.17, (-32, 32), True), up="hips")
-    m.add(tube([(-0.05, 0, 0.42), (-0.02, 0, 0.58), (0.05, 0, 0.78), (0.09, 0, 0.94)], [(0.13, 0.11), (0.15, 0.13), (0.19, 0.15), (0.1, 0.1)], 9, "bark", ridge=(4, 0.08), twist=15), bone="chest")
-    m.add(both(limb((0.08, 0.2, 0.84), (0.2, 0.34, 0.66), 0.07, 0.06, "bark", 6).on("arm.L"), limb((0.2, 0.34, 0.68), (0.4, 0.2, 0.62), 0.06, 0.06, "bark", 6).on("arm.L")))
-    # Fronds: a long back, shorter sides, two over the shoulders in the team's colour.
-    for a, l, w, z, r in ((180, 1.0, 0.42, 0.98, "fern"), (152, 0.92, 0.38, 0.96, "fern"), (208, 0.92, 0.38, 0.96, "fern"), (124, 0.74, 0.34, 0.94, "leaf_dark"), (236, 0.74, 0.34, 0.94, "leaf_dark")):
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        f = frond((c * 0.08, q * 0.12, z), (c, q, 0.42), l, w, r, 78, 7)
-        for p in f:
-            p.on("trail" if p.v[:, 0].mean() < -0.5 else "cloak")
-        m.add(f)
-    for a in (82, 278):
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.add(tuft((0.04, q * 0.1, 0.98), (c, q, 0.3), 0.46, 0.34, "white", 62, (0, 0, 1), 0.035, 0.65).team(), bone="chest")
-    m.add(tuft((0.0, 0, 1.0), (-1, 0, 0.5), 0.55, 0.3, "white", 58, (0, 0, 1), 0.035, 0.7).team(), bone="cloak")
-    # Head and its curl.
-    m.add(hull([(0.32, 0, 0.9), (0.34, 0, 1.0), (0.24, 0.1, 0.9), (0.27, 0.13, 1.02), (0.2, 0.1, 1.15), (0.26, 0, 1.17), (0.02, 0.12, 0.96), (0.0, 0.1, 1.12), (-0.02, 0, 1.18)], "fern", 0.02, both=True), bone="head")
-    m.add(hull([(0.345, 0.03, 0.985), (0.34, 0.03, 0.94), (0.265, 0.135, 1.02), (0.265, 0.13, 0.96), (0.2, 0.05, 0.98)], bevel=0, both=True).glow(HOT, SAP, (0.36, 0, 0.97), 0.16), bone="head")
-    ring = [(0.08, 0, 1.12), (-0.03, 0, 1.26)] + [(0.13 + 0.2 * (1 - i / 13) * math.sin(math.radians(-100 + 48 * i)), 0.0, 1.36 + 0.2 * (1 - i / 13) * math.cos(math.radians(-100 + 48 * i))) for i in range(10)]
-    m.add(tube(ring, [0.1, 0.09] + [0.085 - 0.004 * i for i in range(10)], 7, "fern").set(lift=0.08).scale(1, 1.25, 1), bone="curl")
-    # The glaive: a crescent, lying, so that it is seen from above.
-    out = [(0.62 * math.cos(math.radians(a)), 0.5 * math.sin(math.radians(a))) for a in range(-105, 106, 21)]
-    inn = [(-0.16 + 0.58 * math.cos(math.radians(a)), 0.43 * math.sin(math.radians(a))) for a in range(86, -87, -21)]
-    shape = [(x * 0.62, y) for x, y in out] + [(x * 0.62, y) for x, y in inn]
-    m.add(crescent(0.36, 0.5, 0.15, 0.035).glow("#ffe9a0", "#f08a10", (0.36, 0, 0), 0.42).move(0.36, 0, 0.64), bone="blade")
-    m.add(crescent(0.31, 0.44, 0.07, 0.05).glow(HOT).move(0.36, 0, 0.64), bone="blade")
-    m.info["stride"] = pace(0.5, 38)
-
-    def idle(t):
-        b = wave(t)
-        return {"hips": dict(p=(0, 0, -0.012 * (1 + b))), "chest": (0, 2 * b, 0), "head": (0, -2 * b, 5 * wave(t, 1, 0.3)), "curl": (0, 5 * wave(t, 1, -0.2), 0), "cloak": (0, 3 * wave(t, 1, -0.2), 0), "trail": (0, 5 * wave(t, 1, -0.35), 3 * wave(t, 1, 0.1)),
-                "blade": (0, 3 * b, 5 * wave(t, 1, 0.1)), "leg.L": (0, -2 * (1 + b), 0), "leg.R": (0, -2 * (1 + b), 0), "legk.L": (0, 3 * (1 + b), 0), "legk.R": (0, 3 * (1 + b), 0)}
-
-    def walk(t):
-        d = {"hips": dict(p=(0, 0, 0.05 * abs(wave(t, 1, 0.12)) - 0.03), r=(0, 14, 0)), "chest": (0, 6, 10 * wave(t, 1, 0.25)), "head": (0, -16, -9 * wave(t, 1, 0.25)), "curl": (0, -8 + 8 * wave(t, 2), 0), "cloak": (0, 4 + 6 * wave(t, 2, -0.1), 0), "trail": (0, 6 + 9 * wave(t, 2, -0.25), 6 * wave(t)), "blade": (0, -10, 12 * wave(t, 1, 0.25))}
-        for s, ph in (("L", 0.0), ("R", 0.5)):
-            a, k = step(t, ph, 38, 66)
-            d[f"leg.{s}"], d[f"legk.{s}"] = (0, a - 12, 0), (0, k, 0)
-        return d
-
-    def attack(t):   # turns, lets the glaive fly, and it is back
-        turn = curve(t, (0, 0), (0.12, 40), (0.26, -34), (0.5, -14), (1, 0))
-        far = curve(t, (0.18, 0), (0.28, 1), (0.6, 1), (0.75, 0))
-        return {"chest": (0, curve(t, (0, 0), (0.12, -6), (0.26, 14), (1, 0)), turn), "head": (0, 0, -turn * 0.7), "cloak": (0, 0.2 * abs(turn), -turn * 0.5), "trail": (0, 0.3 * abs(turn), -turn * 0.4),
-                "blade": dict(p=(0.35 * far, 0, 0), r=(0, 0, -360 * curve(t, (0.12, 0), (0.75, 1))), s=max(0.02, 1 - 1.4 * curve(t, (0.24, 0), (0.32, 1), (0.58, 1), (0.8, 0)))), "arm.L": (0, 0, -turn * 0.4), "arm.R": (0, 0, -turn * 0.4),
-                "leg.L": (0, -14 * abs(turn) / 40, 0), "leg.R": (0, 14 * abs(turn) / 40, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.45, 1), (0.6, 0.93), (1, 1))
-        return {"root": dict(r=(-14 * k, 72 * k, 0), p=(-0.2 * k, 0, 0.16 * k)), "chest": (0, 10 * k, 0), "head": (0, -20 * k, 20 * k), "cloak": (0, 4 * k, 0), "trail": (0, 26 * k, 0), "blade": dict(r=(0, -60 * k, 40 * k), p=(0, 0.2 * k, 0)), "leg.L": (0, 30 * k, 0), "leg.R": (0, 44 * k, 0), "arm.L": (0, -50 * k, 0)}
-    m.clip("idle", 2.4, idle, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 1.0, attack, hit=0.25)
-    m.clip("death", 0.9, death)
-    fit(m, 0.96)
-    m.build()
-
-
-def crescent(front, half, wide, thick, n=9):
-    """A moon lying flat, its points back: front is how far its middle reaches, half how far its points stand out."""
-    out, inn = [], []
-    for i in range(n + 1):
-        a = -1 + 2 * i / n
-        x, y = front * (1 - abs(a) ** 2.2), half * math.sin(a * math.pi / 2) ** 1 if abs(a) < 1 else half * a
-        w = wide * (1 - abs(a) ** 1.8)
-        out.append((x, y))
-        if 0 < i < n:
-            inn.append((x - w, y * (1 - 0.35 * w / wide * abs(a))))
-    v, f = [], []
-    k = len(out)
-    pairs = [(out[0], out[0])] + list(zip(out[1:-1], inn)) + [(out[-1], out[-1])]
-    for (ox, oy), (ix, iy) in pairs:
-        mx, my = ox * 0.55 + ix * 0.45, oy * 0.55 + iy * 0.45
-        tip = (ox, oy) == (ix, iy)
-        z = 0 if tip else thick
-        v += [(ox, oy, 0), (mx, my, z), (ix, iy, 0), (mx, my, -z)]
-    for i in range(k - 1):
-        a, b = 4 * i, 4 * i + 4
-        for j in range(4):
-            q = (j + 1) % 4
-            f.append((a + j, b + j, b + q, a + q))
-    p = Part(v, f, "sun", 20)
-    bm = to_bm(p)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return from_bm(bm, "sun", 20)
 
 
 def sporecaller():

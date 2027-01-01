@@ -32,3 +32,11 @@ Long shins on short thighs need `reach` of `plants_moves.py`: that of the kit tu
 ![Near by, in the game, and how it sprouts](images/units/root_mole.jpg)
 
 A seed that sprouted and dug itself out: the halves of its coat lie on its back like a beetle's cases, between them stands the sprout, two leaves of the owner's. A striped drill for a nose, lit eyes, hands like spades. It bounds rather than runs (3.0 steps a second), digs with its whole body, airs its coat and rubs its nose when idle. It grows as a seed that rocks, splits and lets out first the sprout, then hands and nose. Weak: small as it is, the eyes are lost from behind; while it digs its claws go through the ground.
+
+## Glaive Fern
+
+![Near by, in the game, and her throw](images/units/glaive_fern.jpg)
+
+A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
+
+A leaf with teeth is longer than its path, and what lay beyond the end was painted as midrib: `where_on` in `plants_brush.py` measures it.

@@ -843,32 +843,6 @@
    }
   }
  },
- "glaive_fern": {
-  "faction": "plants",
-  "height": 1.54,
-  "wide": 1.7,
-  "tris": 2888,
-  "stride": 1.23,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.0,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
