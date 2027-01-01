@@ -1,0 +1,36 @@
+{
+ "faction": "blight",
+ "height": 4.01,
+ "wide": 6.28,
+ "tris": 11708,
+ "parts": 133,
+ "bones": 22,
+ "stride": 3.9,
+ "long": 5.6,
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 2.0,
+   "loop": true
+  },
+  "wreck": {
+   "seconds": 2.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 2.8,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 2.2,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 2.8,
+   "loop": false
+  }
+ }
+}
