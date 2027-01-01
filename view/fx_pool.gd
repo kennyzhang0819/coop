@@ -71,4 +71,6 @@ func show_now(now: float) -> void:
 		if not visible and at > 0:
 			at = 0
 			multimesh.visible_instance_count = 0
+	if not visible:
+		return
 	mat.set_shader_parameter("now", now)
