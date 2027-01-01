@@ -4,6 +4,11 @@ extends "res://sim/move.gd"
 const RACE_LETTER := {"humans": "h", "beasts": "b", "plants": "p", "blight": "b"}
 
 
+const LEASH := 15.0 # how far from its place a foe may be for whom an idle unit leaves it
+
+var _cries := PackedInt32Array()
+
+
 func can_hit(u: Unit, t: Unit, w: Dictionary) -> bool:
 	if w.has("units") and t.attr("structure"):
 		return false
@@ -34,8 +39,48 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 	return r
 
 
+## Whether it can be shot at when told to: also one's own, the ally's, and what is nobody's.
+func may_hit(u: Unit, t: Unit) -> bool:
+	return t != null and t != u and t.hp > 0.0 and t.inside == 0 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and can_see(u.team, t)
+
+
+## Whether it is a foe that can be shot at. Nobody goes for anybody else by himself.
 func may_attack(u: Unit, t: Unit) -> bool:
-	return t != null and t.hp > 0.0 and t.inside == 0 and t.team != u.team and t.team < 2 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and can_see(u.team, t)
+	return t != null and t.team == 1 - u.team and may_hit(u, t)
+
+
+## A building in the dark that was seen once: one can still be sent there.
+func remembered(u: Unit, t: Unit) -> bool:
+	return t.structure and (t.seen or not t.cloaked) and not can_see(u.team, t) and known_at(t.pos)
+
+
+## Why one cannot be told to attack another, or "".
+func attack_error(u: Unit, t: Unit, near_by := true) -> String:
+	if t == null or t.hp <= 0.0:
+		return "It is gone"
+	if t == u:
+		return "Cannot attack itself"
+	if t.d.has("resource") or t.d.has("ghost"):
+		return "Nothing to shoot at"
+	if t.buff("stasis"):
+		return "Nothing can hurt it now"
+	if not may_hit(u, t) and not remembered(u, t):
+		return "Cannot be seen"
+	var who := u
+	if u.d.has("bunker"):
+		var guns := u.cargo.map(unit).filter(func(c: Unit) -> bool: return c != null and c.armed and c.d.w[0].r >= 2.0)
+		if guns.is_empty():
+			return "Nobody inside to shoot"
+		var fit := guns.filter(func(c: Unit) -> bool: return weapon_for(c, t) >= 0)
+		who = guns[0] if fit.is_empty() else fit[0]
+	if not who.armed:
+		return "Has no weapon"
+	var wi := weapon_for(who, t)
+	if wi < 0:
+		return "Cannot hit flyers" if t.air or t.lifted else ("Cannot hit structures" if t.structure and who.w_ground >= 0 else "Only hits flyers")
+	if near_by and (u.stays or u.structure) and not in_reach(who, t, who.d.w[wi]):
+		return "Too close" if who.d.w[wi].min > 0.0 and gap(who, t) < who.d.w[wi].min else "Out of range"
+	return ""
 
 
 ## The weapon for this target, or -1.
@@ -65,13 +110,14 @@ func _within(u: Unit, t: Unit, w: Dictionary, reach: float) -> bool:
 	return d <= reach + 0.05 and (d >= 3.0 or w.min <= 0.0 or d >= w.min)
 
 
-## The best target within `look`: rings of buckets from the inside out, until nothing further away can be better.
-func acquire(u: Unit, look: float) -> Unit:
+## The best target within `look`, by class and then by nearness (docs/sim.md, Whom a unit shoots at): rings of buckets from the
+## inside out, until nothing further away can be better. `still`: only who can be shot from here.
+func acquire(u: Unit, look: float, still := false) -> Unit:
 	var team := 1 - u.team
 	if u.aims == 0 or (look <= ALERT and not u.alarmed):
 		return null
 	for again in 3:
-		var s := _nearest(u, look, team)
+		var s := _nearest(u, look, team, still or u.picky or u.stays)
 		if s < 0:
 			return null
 		var t := _who[s]
@@ -83,14 +129,16 @@ func acquire(u: Unit, look: float) -> Unit:
 	return null
 
 
-func _nearest(u: Unit, look: float, team: int) -> int:
+func _nearest(u: Unit, look: float, team: int, still: bool) -> int:
 	var p := u.pos
 	var r := u.r
 	var aims := u.aims if not u.bomb or u.team != 0 else u.aims & 3 # buildings only when told to
+	var me := 4 if u.structure else 3 if u.tall else 2 if u.air else 1
+	var shun := u.shun if u.shun_t > tick else 0
 	var best := -1
 	var low := INF
 	var reach := look + r
-	var cut := reach + 2.5 # whose middle is further away than this cannot be better
+	var cut := reach + (3.6 if aims & 4 else 2.5) # whose middle is further away than this cannot be better
 	var cx := clampi(int(p.x) / BUCKET, 0, _bw - 1)
 	var cy := clampi(int(p.y) / BUCKET, 0, _bh - 1)
 	var ex := p.x - cx * BUCKET
@@ -112,37 +160,71 @@ func _nearest(u: Unit, look: float, team: int) -> int:
 				while s >= 0:
 					var d := p.distance_to(_px[s])
 					if d < cut and _mask[s] & aims:
-						d -= _rad[s]
-						if d <= reach:
-							var t := _who[s]
-							var score := (d - r if _layer[s] != 3 else gap(u, t)) + _pen[s]
-							if score < low and (not u.picky or in_reach(u, t, u.d.w[weapon_for(u, t)])):
-								low = score
-								best = s
-								cut = minf(cut, low + r + 1.6)
+						d = d - _rad[s] - r if _layer[s] != 3 else gap(u, _who[s])
+						if d <= look:
+							var score := d + _pen[s]
+							if _hurts[s] & me == 0:
+								score += CLASS
+							if score < low:
+								var t := _who[s]
+								if t.id != shun and (not still or _can_now(u, t)):
+									low = score
+									best = s
+									cut = minf(cut, low + r + 1.6)
 					s = _next[s]
 	return best
 
 
-## Fights what is near; true while it has something to fight. `chase` is how far it goes for it.
+## Whether it could shoot at it from where it stands.
+func _can_now(u: Unit, t: Unit) -> bool:
+	var wi := weapon_for(u, t)
+	return wi >= 0 and _within(u, t, u.d.w[wi], u.reach[wi])
+
+
+## 0 is a danger to it, casts or heals; 1 a danger to others only; 2 does no harm; 3 is a building that does none.
+func _class_of(u: Unit, t: Unit) -> int:
+	return int(_pen[t.slot] / CLASS) + (0 if _hurts[t.slot] & (4 if u.structure else 3 if u.tall else 2 if u.air else 1) else 1)
+
+
+## Fights what is near; true while it has something to fight. `chase` is how far it goes for it, `from` where it belongs.
 func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 	if not u.armed or u.disarmed or u.stunned:
 		return false
+	if u.penned > tick:
+		chase = minf(chase, 0.0)
+	if u.tgt == 0 and not u.alarmed and u.w_far + chase <= ALERT: # as acquire would find
+		return false
+	var leash := LEASH if from != Vector2.INF else INF
 	var t: Unit = by_id.get(u.tgt) if u.tgt != 0 else null
-	if t != null and (t.hp <= 0.0 or t.team == u.team or t.inside != 0 or _mask[t.slot] == 0 or (chase >= 0.0 and from != Vector2.INF and t.pos.distance_to(from) > chase + 10.0)):
+	if t != null and (t.hp <= 0.0 or t.team != 1 - u.team or t.inside != 0 or _mask[t.slot] == 0 or (leash < INF and t.pos.distance_to(from) > leash)):
 		t = null
 		u.tgt = 0
 	if t == null or tick >= u.next_look:
 		# who looks further than it shoots has time
 		u.next_look = tick + (STRIDE * 4 if t != null else STRIDE * 2 if chase >= 3.0 else STRIDE)
-		if t == null or t.structure or gap(u, t) > 1.5 or weapon_for(u, t) < 0 or not _within(u, t, u.d.w[weapon_for(u, t)], u.reach[weapon_for(u, t)]):
-			var far := 0.0
-			for r in u.reach:
-				far = maxf(far, r)
-			var n := acquire(u, far + maxf(chase, 0.0))
-			if n != null:
-				t = n
+		var fits := t != null and _can_now(u, t)
+		var rank := _class_of(u, t) if t != null else 9
+		if not fits or rank > 0:
+			var far := u.w_far + maxf(chase, 0.0) + 0.05
+			if t != null and not fits:
+				var off := gap(u, t)
+				if leash == INF and off > far + 0.5 and tick - u.mad > TICK * 4: # got away
+					t = null
+					u.tgt = 0
+				elif off > u.near_d - 0.3 and off < 3.0 and (not u.moving or _halt[u.slot] >= tick - STRIDE * 4): # others stand in the way
+					u.shun = t.id
+					u.shun_t = tick + TICK * 2
+				u.near_d = off
+			var n := acquire(u, far, chase <= 0.0)
+			if n != null and leash < INF and n.pos.distance_to(from) > leash and not _can_now(u, n):
+				n = null
+			if n != null and n != t:
+				var other := _class_of(u, n)
+				if t == null or other < rank or (other == rank and not fits): # whom it shoots at it goes on shooting at
+					t = n
+					u.near_d = INF
 	if t == null:
+		u.tgt = 0
 		return false
 	u.tgt = t.id
 	return attack(u, t, chase > 0.0)
@@ -157,7 +239,13 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	var reach := u.reach[wi]
 	if _within(u, t, w, reach):
 		u.moving = false
-		u.face = (t.pos - u.pos).angle()
+		if u.turret == 0.0:
+			u.face = (t.pos - u.pos).angle()
+		else:
+			var left := swing(u, t.pos)
+			if left > 0:
+				u.wake = tick + mini(left, 8)
+				return true
 		if u.cds[wi] <= 0.0 and not u.disarmed and not u.buff("locking"):
 			fire(u, wi, t)
 		# whatever befalls the target, there is no shot before that
@@ -168,8 +256,39 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	if u.kind == "thornblade" and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
 		u.ab_cd["charge"] = tick + 7 * TICK
 		add_buff(u, "charging", 2.5)
+	if t.structure and reach < 1.0 and not u.flies and gap(u, t) < 2.5 and _halt[u.slot] < tick - 10 and u.ring_t <= tick: # the way to a house may end at its corner, where no claw reaches
+		var rect := Rect2(plot(t.kind, t.pos))
+		var edge := u.pos.clamp(rect.position, rect.end)
+		var foot := edge + (u.pos - edge).normalized() * u.r
+		if free_at(foot) and clear_way(u.pos, foot):
+			go(u, foot)
+			return true
 	go(u, t.pos, 0.1, reach + u.r + t.r)
+	if not u.moving and not u.flies and not u.rooted and not u.path.is_empty() and u.path_i >= u.path.size() - 1 and u.pos.distance_to(u.path[-1]) < 0.1:
+		u.penned = tick + TICK * 5 # this is as near as it gets
 	return true
+
+
+const BEARS := 0.2 # so far off, in radians, a turret may be when it fires
+
+
+## Where a unit looks with its weapon; `part` of a tick later for the view.
+func aim_of(u: Unit, part := 0.0) -> float:
+	if u.turret == 0.0:
+		return u.face
+	return rotate_toward(u.aim, u.face if u.aim_to == INF else u.aim_to, u.turret * (tick - u.aim_t + part) * DT)
+
+
+## Turns the turret to a place, and how many ticks that still takes before it can fire; INF lets it look forward again.
+func swing(u: Unit, at: Vector2) -> int:
+	var now := aim_of(u)
+	u.aim = now
+	u.aim_t = tick
+	if at == Vector2.INF:
+		u.aim_to = INF
+		return 0
+	u.aim_to = (at - u.pos).angle()
+	return maxi(0, ceili((absf(angle_difference(now, u.aim_to)) - BEARS) / (u.turret * DT) - 0.01))
 
 
 ## Nothing to do for a while but wait, `seconds` at most.
@@ -182,18 +301,18 @@ func strafe(u: Unit) -> void:
 	if u.stunned or u.disarmed or u.buff("locking"):
 		return
 	var t := unit(u.tgt)
-	if not may_attack(u, t) or weapon_for(u, t) < 0 or not in_reach(u, t, u.d.w[weapon_for(u, t)]):
-		if tick < u.next_look:
-			return
+	var fits := may_attack(u, t) and _can_now(u, t)
+	if not fits:
+		t = null
+	if (t == null or _class_of(u, t) > 0) and tick >= u.next_look:
 		u.next_look = tick + 4
-		var reach := 0.0
-		for w: Dictionary in u.d.w:
-			reach = maxf(reach, reach_of(u, w))
-		t = acquire(u, reach)
-		u.tgt = t.id if t != null else 0
+		var n := acquire(u, u.w_far + 0.05, true)
+		if t == null or (n != null and _class_of(u, n) < _class_of(u, t)):
+			t = n
+	u.tgt = t.id if t != null else 0
 	if t != null:
 		var wi := weapon_for(u, t)
-		if u.cds[wi] <= 0.0 and in_reach(u, t, u.d.w[wi]):
+		if (u.turret == 0.0 or swing(u, t.pos) == 0) and u.cds[wi] <= 0.0 and _can_now(u, t):
 			fire(u, wi, t)
 
 
@@ -235,6 +354,8 @@ func fire(u: Unit, wi: int, t: Unit) -> void:
 			var off := o.pos - t.pos
 			if can_hit(u, o, w) and not o.d.has("ghost") and absf(off.dot(across.orthogonal())) <= w.sweep[1] + o.r:
 				strike(u, w, o)
+		if t.team != 1 - u.team: # a friend is hit if he is meant, and nobody beside him but foes
+			strike(u, w, t)
 	elif w.fx.begins_with("p/") or w.fx.begins_with("s/"):
 		shots.append({"p": u.pos, "was": u.pos, "t": t.id, "to": t.pos, "v": 22.0 if w.fx.begins_with("p/") else 14.0, "w": w, "src": u.id, "u": u, "fx": w.fx, "left": w.bounce[0] if w.has("bounce") else 0, "share": 1.0, "hit": [], "arc": w.get("arc", false)})
 	else:
@@ -256,6 +377,8 @@ func _sweep_line(u: Unit, w: Dictionary, t: Unit) -> void:
 				strike(u, w, o)
 		elif off.dot(dir) > 0.0 and absf(off.dot(dir.orthogonal())) <= w.line + o.r:
 			strike(u, w, o)
+	if t.team != 1 - u.team:
+		strike(u, w, t)
 
 
 ## A hit arrives at `at`, on `t` if it still lives.
@@ -286,13 +409,16 @@ func land_hit(u: Unit, w: Dictionary, t: Unit, at: Vector2, share := 1.0) -> voi
 	if w.has("brood") and not u.mirage:
 		var b := spawn(w.brood, u.owner, near_free(at + Vector2.from_angle(rng.randf() * TAU) * 0.8))
 		b.dies = tick + Defs.ticks(5.0)
-		b.orders = [{"t": "attack", "u": t.id}]
+		if t.team == 1 - u.team:
+			b.orders = [{"t": "attack", "u": t.id}]
 	if w.has("slow") and not u.mirage and players[u.owner].up(w.slow) and not t.attr("massive"):
 		add_buff(t, "slow", 1.07, 0.5)
 
 
 func armor_of(t: Unit) -> float:
 	var a: float = t.d.armor + t.m_armor
+	if t.owner >= players.size():
+		return a
 	if t.structure:
 		if players[t.owner].up("h_range") and t.kind in ["safehouse", "guard_tower"]:
 			a += 2
@@ -318,7 +444,7 @@ func _through(t: Unit, d: float, n: int) -> float:
 	var top := t.extra
 	var skin := t.shield
 	var all := 0.0
-	var soft: float = players[t.owner].up("p_shield") + minf(t.m_armor, 0.0)
+	var soft: float = (players[t.owner].up("p_shield") if t.owner < players.size() else 0) + minf(t.m_armor, 0.0)
 	var hard := armor_of(t)
 	for i in n:
 		var x := maxf(0.5, d)
@@ -339,7 +465,7 @@ func _through(t: Unit, d: float, n: int) -> float:
 
 ## Takes health; every wound in the game comes through here.
 func hurt(t: Unit, amount: float, u: Unit = null) -> void:
-	if t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.buff("stasis") or t.d.has("ghost"):
+	if t.hp <= 0.0 or t.d.has("resource") or t.buff("stasis") or t.d.has("ghost"):
 		return
 	if u != null and u.team == 1:
 		amount *= diff.dmg
@@ -352,6 +478,8 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		t.barrier_t = 1
 		t.extra += t.hp_max * 0.5
 	t.hit_tick = tick
+	if u != null and u.team == t.team:
+		t.sore = tick
 	if t.extra > 0.0:
 		var e := minf(t.extra, amount)
 		t.extra -= e
@@ -361,11 +489,17 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		t.shield -= s
 		amount -= s
 	t.hp -= amount
-	if u != null and u.team != t.team and u.hp > 0.0 and t.tgt == 0 and u.inside == 0:
-		if t.d.armed and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() or t.orders[0].t in ["amove", "guard"]):
+	if u != null and u.team == 1 - t.team and u.hp > 0.0 and u.inside == 0 and (t.tgt == 0 or _idles(t)):
+		if t.d.armed and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() and not t.worker or not t.orders.is_empty() and t.orders[0].t in ["amove", "guard", "patrol"]):
 			t.tgt = u.id
+			t.mad = tick
+			t.near_d = INF
 		elif t.team == 1 and t.camp and t.orders.is_empty() and not t.structure:
 			t.orders = [{"t": "amove", "p": u.pos}]
+		if amount > 0.0 and can_see(t.team, u):
+			_cry(t, u)
+	if u != null and u.team == 1 - t.team and t.hp > 0.0 and t.orders.is_empty() and t.tgt == 0:
+		_step_away(t, u)
 	if t.hp <= 0.0:
 		if t.team == 0 and not t.structure and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			t.guard_t = tick + 60 * TICK
@@ -374,6 +508,54 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 			emit("saved", t.pos, {"u": t.id})
 			return
 		kill(t, u)
+
+
+const HELP := 6.0 # how far off a cry is heard
+const CRY := 10 # ticks between two cries from the same coarse cell
+
+
+## Idle friends near one who is hit go for who did it, if they can hurt him and he is not too far from their place.
+func _cry(t: Unit, u: Unit) -> void:
+	var cell := clampi(int(t.pos.x) / COARSE, 0, _aw - 1) + clampi(int(t.pos.y) / COARSE, 0, _ah - 1) * _aw + t.team * _aw * _ah
+	if _cries.size() != _aw * _ah * 2:
+		_cries.resize(_aw * _ah * 2)
+		_cries.fill(-99)
+	if _cries[cell] > tick - CRY:
+		return
+	_cries[cell] = tick
+	for o in near(t.pos, HELP, t.team):
+		if o == t or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.worker or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
+			continue
+		if u.pos.distance_to(o.home) > LEASH and not _can_now(o, u):
+			continue
+		o.tgt = u.id
+		o.mad = tick
+		o.near_d = INF
+		o.next_look = tick + STRIDE * 4
+		o.wake = 0
+
+
+## Idle, hit and with nothing to answer, it moves a little away. Idle workers too: they never fight by themselves.
+func _step_away(t: Unit, u: Unit) -> void:
+	if t.structure or t.stays or t.stunned or t.rooted or not t.channel.is_empty() or t.inside != 0 or t.mends and by_id.has(t.tgt):
+		return
+	if t.armed and not t.worker:
+		return
+	var way := (t.pos - u.pos).normalized()
+	if way == Vector2.ZERO:
+		way = Vector2.from_angle(t.id)
+	for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6]: # a wall behind it: along it
+		var at := t.pos + way.rotated(turn) * 4.0
+		if Rect2(Vector2.ONE, Vector2(size) - Vector2.ONE * 2.0).has_point(at) and (t.flies or clear_way(t.pos, at)):
+			t.orders = [{"t": "flee", "p": at, "until": tick + 2 * TICK}]
+			t.wake = 0
+			return
+
+
+## Whether it shoots at somebody who matters less than one who shoots at it.
+func _idles(t: Unit) -> bool:
+	var was: Unit = by_id.get(t.tgt)
+	return was == null or was.slot < 0 or was.team == t.team or _class_of(t, was) > 1
 
 
 func kill(t: Unit, u: Unit) -> void:
@@ -438,6 +620,8 @@ func _left(t: Unit) -> void:
 	for q: Dictionary in t.queue:
 		if q.has("up"):
 			players[t.owner].busy_ups.erase(q.k)
+		players[t.owner].ore += q.cost[0] # what was not done yet is paid back
+		players[t.owner].gas += q.cost[1]
 	t.queue = []
 	if t.buff("shaded") and unit(t.buffs.shaded.v) != null:
 		gone(unit(t.buffs.shaded.v))
@@ -550,8 +734,10 @@ func _wane(u: Unit) -> void:
 	if not u.stays:
 		u.pace = speed_of(u)
 	if u.armed:
+		u.w_far = 0.0
 		for i in u.reach.size():
 			u.reach[i] = reach_of(u, u.d.w[i])
+			u.w_far = maxf(u.w_far, u.reach[i])
 
 
 func _clings(u: Unit) -> void:

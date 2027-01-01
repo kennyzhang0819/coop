@@ -24,7 +24,7 @@
 | `t` | Fields | |
 |---|---|---|
 | `move`, `amove`, `patrol` | `p` | |
-| `attack` | `u` | an enemy; also for armed structures and set units, if it is in reach |
+| `attack` | `u` | anybody who can be hit, also one's own, the ally's and what is nobody's but has health; also for armed structures, set units and a safehouse with people in it, if it is in reach. `world.attack_error(u, t)` says why not |
 | `hold`, `stop` | | `stop` empties the queue and breaks off a channel, not a change of form |
 | `follow`, `board`, `repair`, `construct` | `u` | `board` a transport or safehouse of one's own; `construct` goes on with an unfinished human building |
 | `gather` | `u` | ore, or a finished gas building of one's own; `s` 0 going, 1 digging, 2 carrying home |
@@ -33,7 +33,7 @@
 
 The sim gives `build` and `flee` itself.
 
-`aim` of an ability: none (at once), `point`, `enemy`, `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
+`aim` of an ability: none (at once), `point`, `enemy` (with `friend` also one's own side, on purpose), `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
 
 ## Events
 
@@ -101,10 +101,66 @@ The sim gives `build` and `flee` itself.
 | `quicken`, `inject` (`v` how many are waiting) | on buildings |
 | `egg` | morphing, merging or growing in; `warping` with it for a plant that still needs its field |
 
+## Whom a unit shoots at
+
+As in StarCraft II, from memory where no source could be read; each line has its test in `tests/kits/targets.gd`. What is told goes before all of it.
+
+| Class | Who |
+|---|---|
+| 1 | can hurt the one who looks; casts, heals, or can take a form with a weapon; a worker that fights or repairs; a tower; a Safehouse with people in it |
+| 2 | has a weapon, but none that hits the one who looks |
+| 3 | does no harm: workers at work, Blowflies, Watchpods, carriers, eggs |
+| 4 | a building without a weapon, one that is not done, has no power or is gummed up |
+
+The best class within its look, in it the nearest from skin to skin. A copy of a Mirage counts as what it looks like.
+
+| It | looks | and then |
+|---|---|---|
+| stands idle | as far as its longest weapon and 5 more | goes for it, 15 from its place at most, and comes back |
+| attacks on the way (`amove`) | its weapon and up to 6 more | kills it, goes on; who runs out of its look is let go |
+| patrols | its weapon and 5 more | the same |
+| holds, or is a building, set up, or in a Safehouse | as far as each weapon reaches from there | does not stir |
+| walks (`move`) | not at all | only Rovers, Cruisers, Kite Blooms, Pollen Mothers and the Daybreak shoot on the way |
+| is told to attack | at nobody else | follows it. Lost in the dark: to where it was last seen, then the next order |
+| is hit | at who did it, if it can hit and see him and has nobody better | goes for him |
+
+| | |
+|---|---|
+| Keeps its target | as long as it can shoot at it; nobody who comes nearer changes that, only one of a better class |
+| Changes it | on the way to one, for a nearer one (every 0.8 s); at once when it dies, hides, gets in, or nothing can hurt it |
+| Claws that cannot get through | take somebody else after 0.8 s, for 2 s |
+| No way there at all | for 5 s only who is in reach; it goes on with its order |
+| Range | from skin to skin; to the edge of a building's square. Set Howitzers nobody nearer than 2, set Bombers only their circle |
+| Two weapons | the one that hits the target; holding, whoever one of them reaches |
+| Never by itself | the cloaked and dug in unseen, who is inside, in stasis, in the dark, spies, shades, one's own side, what is neutral. The lifted are flyers, the Sun Reed is both |
+| High ground | nobody below sees up, but for flyers, who stands on a ramp, and zones with sight. Who fires from above shows himself. The enemy sees all |
+| Suicide | ours wait when idle and go for a building only when told; the enemy's take it last |
+| Workers | never by themselves |
+| Call for help | who is hit and sees by whom: idle armed friends within 6 go for him, the ally's too, if they can hurt him and he is within 15 of their place; then home. Not who holds, works or has any order, and never against one's own side |
+| Stepping away | idle ones without a weapon and idle workers, hit by a foe: 4 cells away from him, and they stay there. Not one who is healing |
+| Turrets | `turret` in `data/units.json`, degrees a second: Howitzer (set too), Thunderer, Rover, Buggy, Ironbark, Sun Reed, Auto-gun, Guard Tower. It turns to the target by itself and fires once it is within 12 degrees; the body stays as it stands. Without a target it looks forward. Only who shoots on the move (the Rover) also fires while it drives |
+| Healers | the worst off in reach, soldiers before workers, one healer each; idle or on an attack walk they fly to the hurt within 9 and back |
+| Repairing by itself | the nearest damaged building or machine within 8 |
+
+## Shooting at one's own side
+
+| | |
+|---|---|
+| On order | An `attack` on anybody of one's own side: followed and shot until he is dead, then on with the queue. Any other order ends it |
+| By himself | Never: not idle, not on the way, not when hit, not what a shot leaves behind (Mothlings) |
+| Who is shot by his own side | does not run, does not shoot back, and no alarm sounds |
+| Splash, lines, bounces | hurt whom they always hurt: foes. Of one's own side only he who is meant |
+| Armor, shields, bonuses, the Gardener's guard | as if a foe had done it |
+| Afterwards | a loss for its owner, no kill and no level for the hero |
+| Abilities on a foe | the ones that hurt may be cast on a friend: Steady Shot, Lock On, Barrage, Great Cannon, Caustic Spray, Backfire. Those that take over, lift, jam, eat or gum may not. No unit casts on a friend by itself |
+| A building that falls | tech and production are gone, what was in its queue is paid back in full, whoever killed it. The last hall: one plays on; the last building: lost |
+
 ## Teams
 
-0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it, nothing hurts it, and `world.near` does not find it.
+0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it unless told to, no splash hurts it, and `world.near` does not find it.
 
 ## A unit
+
+`u.face` is where the body looks; `world.aim_of(u, part)` where its weapon does, `part` of a tick later, the same as `face` for who has no turret.
 
 `hp`, `hp_max`, `shield`, `shield_max`, `extra`, `energy`, `energy_max`; `d` its data; `built` 0 to 1; `channel` `{a, from, end, p, u}` what it is casting or changing into; `ab_cd[a]` the tick an ability is ready again; `queue` of a house `[{k, t, total, cost}]`; `larvae`, `warp_t`, `powered`; `cargo` ids, `inside` id of its host; `hidden` seconds inside a gas building; `mirage`; `dies` the tick its time is up; `cloaked` and `seen` (`cloaked and not seen` cannot be attacked).

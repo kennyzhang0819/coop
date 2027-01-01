@@ -76,7 +76,7 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 
 ## Different on purpose
 
-- **No friendly fire.** Nothing hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. Walls still stop everybody.
+- **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Bowers grow units from the start; Fast Growth makes them ready sooner. Growing takes 3.6 s in any field.
 - **Warping near a hall**: the Gardener's rule, near any finished hall of the two players.
@@ -107,7 +107,7 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 
 Small enough for a later turn, most wanted first:
 
-- High ground: who stands below should not see up. That belongs to the sight in `sim/state.gd`.
+- Armed idle units that are hit by somebody they cannot hit or see stay where they are.
 - Burrowing for all beasts, crawling Snappers; moving towers of beasts; Blowflies that carry and drop moss.
 - Lifting off human houses, lowering cellars, salvage of the Safehouse, orders to those inside it (stim).
 - The Thunderer's second gun against flyers; the Snapvine's beam that is switched on for energy.
