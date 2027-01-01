@@ -312,7 +312,7 @@ def relic(name):
     if name == "drum":
         for x, y in ((-0.75, 0.12), (0.45, -0.20)):
             from sculpt import Matrix
-            t.m = Matrix.Translation((x, y, -0.11)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+            t.m = Matrix.Translation((x, y, -0.155)) @ Matrix.Rotation(math.radians(90), 4, "Y")
             t.limb("cut", [(0, 0, -0.42), (0, 0, 0.42)], 0.40, 14)
             for k in range(12):
                 a = k * math.tau / 12
@@ -320,7 +320,7 @@ def relic(name):
                     t.hull("cut", [(math.cos(a + u) * q, math.sin(a + u) * q, z) for u, q in ((-0.13, 0.385), (0.13, 0.385), (0, 0.44)) for z in (-0.36, 0.36)])
         t.at()
         for i in range(4):
-            rock(t, r, "cut_dark", (-1.1 + 0.7 * i, -0.62 + 0.1 * (i % 2), 0), (0.28, 0.24, 0.2), i, 11)
+            rock(t, r, "cut_dark", (-1.05 + 0.6 * i, -0.55 + 0.1 * (i % 2), 0), (0.26, 0.22, 0.18), i, 11)
     elif name == "tiles":
         for i in range(4):
             a, q = i * 1.7, 0.45 + 0.22 * i
@@ -329,7 +329,7 @@ def relic(name):
             if i in (0, 3):
                 sunny(t, "teal" if i else "gilt", (x, y, 0.125), 0.26, 0.025, 8, "z")
     else:
-        t.at(0, 0, 0.02, 0, 0, 86)
+        t.at(0, 0, -0.02, 0, 0, 86)
         rows = ((-0.44, 0.12), (-0.30, 0.24), (0.0, 0.31), (0.25, 0.22), (0.34, 0.13), (0.44, 0.17))
         t.limb("clay", [(0, 0, h) for h, _ in rows], [q for _, q in rows], 13)
         belt(t, "cream", rows, -0.12, 0.10, 0.014, 13)
@@ -428,6 +428,7 @@ def lone(seed, flat, long):
 
 def scree(seed, n):
     t, r = start(seed)
+    t.at(size=0.88)
     for i in range(n):
         k = i / (n - 1)
         q = 0.95 - 0.68 * k
@@ -448,7 +449,7 @@ SETS = {
     "cactus": ({"cactus_a": lambda: cactus(2.5, ((0.9, 1, 1.0), (1.3, -1, 0.7))), "cactus_b": lambda: cactus(1.6, ((0.6, -1, 0.6),)), "barrel": round_ones}, 512)}
 
 if __name__ == "__main__":
-    crisp.DEEP.update({"banner": -9.0, "frieze": -9.0, "disc": -9.0, "eye": -9.0, "bell": -9.0})
+    crisp.DEEP.update({"banner": -9.0, "frieze": -9.0, "disc": -0.1, "eye": -9.0, "bell": -9.0})
     for what in sys.argv[1:] or SETS:
         all_, size = SETS[what]
         crisp.bake_all(what, {n: (f, 0) for n, f in all_.items()}, PAINTS, size, None, True)

@@ -10,7 +10,7 @@ import foundry_stones as fs
 import parts
 from foundry_props import PAINTS as PROPS
 from parts import rivet, rock, spokes, split
-from sculpt import kit
+from sculpt import Matrix, kit
 
 kit.target("painted_foundry")
 PAINTS = {**PROPS, "brick": ("#a87562", "#85503f", "#33384f", "#cf9d84"), "burnt": ("#8d6258", "#6b443e", "#2c3049", "#b58a7a"), "pale_brick": ("#b98a70", "#956850", "#3d3c50", "#dcb094"),
@@ -33,12 +33,23 @@ ELSE = {"engine": {"brick": "green", "iron": "dark"}, "wagon": {"brick": "red", 
 
 def built(name, make):
     t, r = Thing(), random.Random(len(name) * 7)
+    if name == "short":  # it stands in bends, where a brick more would lean over a cell one walks on
+        t.m = Matrix.Diagonal((0.975, 0.955, 1.0, 1.0))
     for layer, paint in OF.items():
         bm = make(layer)
         if bm is None or not bm.verts:
             continue
         paint = ELSE.get(name, {}).get(layer, paint)
         split(t, paint, bm, (("brick", "brick", "brick", "burnt", "pale_brick"), r) if paint == "brick" else None)
+    if name == "short":
+        for part in list(t.parts):
+            at = [v.co for v in part[1].verts]
+            if min(c.z for c in at) > -0.1 and max(abs(c.x) for c in at) < 0.35:  # the bolts of its beam
+                t.parts.remove(part)
+            elif max(c.z for c in at) < -1.7:  # its plinth, no higher than a knee
+                for c in at:
+                    c.z = -2.38 + (c.z + 2.38) * 0.6
+                    c.y *= 0.9
     if name in MORE:
         MORE[name](t, r)
     return t
