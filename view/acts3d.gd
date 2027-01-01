@@ -1,6 +1,7 @@
 extends RefCounted
 ## What a foe with a name does (event `act`, sim/missions/bosses.gd) as a clip of its own: `act0`, `act1` by its number. The clip's `hit` falls
-## when the blow falls, however long the wait. If it says when it `throws`, what it throws flies from there to the circles on the ground.
+## when the blow falls, however long the wait. If it says when it `throws`, what it throws (stones, or
+## `what`: "rot") flies from there to the circles on the ground.
 
 const Hd := preload("res://view/hd.gd")
 const AFTER := 7 # ticks after the blow in which he still stands
@@ -49,13 +50,14 @@ func show_all(fx: Node3D) -> void:
 			continue
 		if not a.has("from"):
 			a["from"] = fx.units.place_of(id, "rock0", fx.body_of(u))
+		var rot: bool = facts.get("what", "") == "rot"
 		var n := 0
 		for z: Dictionary in fx.world.zones:
 			if z.k != "doom" or int(z.src) != id:
 				continue
 			var to: Vector3 = fx.land_at(z.pos, 0.2)
 			var at: Vector3 = a.from.lerp(to, k) + Vector3.UP * 4.0 * k * (1.0 - k) * (2.2 + 0.9 * n)
-			fx.spells.body("rock", fx.spells.EARTH, at, Basis(Vector3(0.4, 0.3, 0.8 - 0.3 * n).normalized(), (5.0 + n) * k * 2.0).scaled(Vector3.ONE * (1.25 - 0.15 * n)), 0.0, 0.0)
+			fx.spells.body("rock", fx.spells.BILE if rot else fx.spells.EARTH, at, Basis(Vector3(0.4, 0.3, 0.8 - 0.3 * n).normalized(), (5.0 + n) * k * 2.0).scaled(Vector3.ONE * (1.25 - 0.15 * n)), 0.0, 0.0)
 			if fx.luck() < 0.5:
-				fx.puff(fx.Looks.SMOKE, at, fx.spread(0.3, 0.2), 0.22, 0.5, 0.5, Color(0.62, 0.50, 0.40, 0.45), 0.0, 1.2)
+				fx.puff(fx.Looks.SMOKE, at, fx.spread(0.3, 0.2), 0.22, 0.5, 0.5, Color(0.56, 0.66, 0.26, 0.5) if rot else Color(0.62, 0.50, 0.40, 0.45), 0.0, 1.2)
 			n += 1
