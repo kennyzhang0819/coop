@@ -465,9 +465,11 @@ func _growing(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	if not u.buff("egg") or not o.play.has_animation("grow"):
 		return false
 	if o.play.current_animation != "grow":
+		var long: float = o.play.get_animation("grow").length
+		var left := maxf(0.05, (u.buffs.egg.until - tick) / 20.0)
 		o.play.speed_scale = 1.0
-		o.play.play("grow", 0.0)
-		o.play.seek(maxf(0.0, o.play.get_animation("grow").length - (u.buffs.egg.until - tick) / 20.0))
+		o.play.play("grow", 0.0, minf(1.0, long / left)) # who takes longer grows slower
+		o.play.seek(maxf(0.0, long - left))
 	return true
 
 
