@@ -6,6 +6,12 @@
  "parts": 57,
  "bones": 23,
  "stride": 1.5,
+ "ripe": {
+  "bone": "seed",
+  "of": "nova_ball",
+  "from": 2.3,
+  "sinks": 0.34
+ },
  "look": {
   "neck": 0.35,
   "head": 0.55
