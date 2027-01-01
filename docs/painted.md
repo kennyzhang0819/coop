@@ -156,6 +156,36 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
 
+## The colours of the Beasts
+
+Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
+
+![Dire Wolf and Impostor, before and after](images/units/badge_trial.jpg)
+
+| | Its own | The owner's | |
+| --- | --- | --- | --- |
+| Dire Wolf | ash black, embers deep in the mane | war paint: brow, spine, three fingers over each haunch | done, 8 % |
+| Impostor | a cloak sewn of moss, ochre and plum, over fox red | the scarf | done, 12 % |
+| Quillback | chestnut, quills ringed cream and dark brown | a rag knotted round the quills | to do |
+| Rhino | basalt grey, a mane of rust | the flag and the cloth under it | to do |
+| Brood Moth | ivory wings with golden eyes | a silk sash round the breast | to do |
+| Ore Beetle | polished bronze | one stripe over the shell | to do |
+| Snapper | jade skin, a shell of dark stone | the ring of shields along the ridge | to do |
+| Puffer | olive, the gas shining through | a kerchief | to do |
+| Bile Toad | aubergine, a pale throat | the strap round his vat | to do |
+| Gazer | copper, scales of the eye | a scarf behind the eye | to do |
+| Nurse Bee | white wool and honey | the apron over her honey | to do |
+| Burrower | mud gold | the cloth between the ribs of his back | to do |
+| Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
+| Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
+| Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
+| Locust | straw green | one stripe over the back | to do |
+| Brood Nest | clay, with the comb's amber | a garland round the comb | to do |
+| Mothling | chalk and silver | a collar | to do |
+| Blowfly | bottle green, shining | a ribbon at the waist | to do |
+| Sporecap, Sporeling | lilac caps on pale stems | a band round the cap's foot | to do |
+| Pack Alpha | bone white, old scars | a torn collar with the teeth of others | to do |
+
 ## The Humans, painted
 
 What makes them: heavy steel with gold edges, draped cloth, a little gothic and a little steam, light that is blue and fire that is orange. Everyone has something a craftsman is proud of and something that is mended.
