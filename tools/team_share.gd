@@ -20,6 +20,8 @@ func _init() -> void:
 	for f in DirAccess.get_files_at("res://art3d/units_painted/"):
 		if f.ends_with(".json") and (only.is_empty() or f.trim_suffix(".json") in only):
 			names.append(f.trim_suffix(".json"))
+	if not Hd.drafts.is_empty() and not only.is_empty():
+		names.assign(only)
 	for n in names:
 		var m: Node3D = Hd.make(n, Color.BLUE)
 		vp.add_child(m)

@@ -47,6 +47,7 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | `cast` | `u`, `a`, `to`, `t` | an ability starts |
 | `morph` | `u` | a unit has its new form or kind |
 | `beam` | `to`, `color`, `wide` | a line for a moment |
+| `landed` | `u`, `a` | who leapt comes down |
 | `boom` | `r`, `tone` | a burst: `fire`, `cyan`, `purple`, `leaf`, `gold` |
 | `ring` | `r`, `color` | a ring that spreads |
 | `mend` | `r` | healing |
@@ -86,6 +87,7 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | `stasis` | cannot act and cannot be hurt |
 | `fungus_hold` | rooted and hurt, `v` a second |
 | `lift` | in the air, cannot act |
+| `leap` | on his way through the air, cannot act and cannot be hurt; `v` is `{from, to, a, since}`, he lands at `until` |
 | `slow`, `warp` | speed times `v`; `warp` slows attacks too |
 | `corrode` | -2 armor |
 | `murk` | range 1 |

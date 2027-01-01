@@ -80,7 +80,7 @@ func firm(t: Unit) -> bool:
 
 func good_target(u: Unit, a: String, t: Unit) -> bool:
 	var ab := spot(a)
-	if t == null or t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.d.has("ghost") or t.inside != 0 or t.hidden > 0.0 or t.buff("stasis"):
+	if t == null or t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.d.has("ghost") or t.inside != 0 or t.hidden > 0.0 or t.buff("stasis") or t.buff("leap"):
 		return false
 	var house := t.attr("structure")
 	match ab.aim:
@@ -205,6 +205,18 @@ func put_at(u: Unit, at: Vector2) -> void:
 	u.path_to = Vector2.INF
 	u.stuck_at = at
 	u.coast = 0
+
+
+## He comes down where he aimed, and what stands there feels it.
+func _landed(u: Unit, b: Dictionary) -> void:
+	var ab := spot(b.v.a)
+	put_at(u, b.v.to)
+	_enlist(u)
+	emit("landed", u.pos, {"u": u.id, "a": b.v.a})
+	for o in near(u.pos, ab.r, 1 - u.team):
+		hurt(o, ab.dmg * (1.0 + 0.1 * (players[u.owner].hero_level - 1)), u)
+		if not firm(o):
+			add_buff(o, "stun", 0.8)
 
 
 ## Runs a cast order; true when it is over.
@@ -499,13 +511,10 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			add_buff(t, "stop_work", ab.time)
 			emit("fungus", t.pos, {"r": t.r})
 		"leap":
-			emit("blink", u.pos, {"to": at})
-			put_at(u, near_free(at))
-			emit("boom", u.pos, {"r": ab.r, "tone": "gold"})
-			for o in near(u.pos, ab.r, 1 - u.team):
-				hurt(o, ab.dmg * (1.0 + 0.1 * (players[u.owner].hero_level - 1)), u)
-				if not firm(o):
-					add_buff(o, "stun", 0.8)
+			add_buff(u, "leap", ab.flight, {"from": u.pos, "to": near_free(at), "a": a, "since": tick})
+			u.stunned = true
+			u.moving = false
+			_enlist(u)
 		"roar":
 			emit("ring", u.pos, {"r": ab.r, "color": "ffb347"})
 			for o in near(u.pos, ab.r, 1 - u.team):

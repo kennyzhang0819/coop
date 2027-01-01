@@ -2,7 +2,6 @@ extends RefCounted
 ## The Beasts: bone, claws, spit and dust. See view/fx_spells.gd.
 
 const S := preload("res://view/fx_spells.gd")
-const LEAP := 0.26 # seconds he is in the air
 const HEAVE := 0.3 # seconds until the toad lets go, `hit` of his clip `bile`
 
 
@@ -11,17 +10,18 @@ const HEAVE := 0.3 # seconds until the toad lets go, `hit` of his clip `bile`
 ## He is seen to jump, and the land breaks where he comes down.
 static func cast_leap(s: S, u: RefCounted, e: Dictionary) -> void:
 	var a: Vector3 = s.fx.land_at(e.pos)
-	var b: Vector3 = s.fx.land_at(u.pos)
+	var b: Vector3 = s.fx.land_at(u.buffs.leap.v.to if u.buffs.has("leap") else e.to)
+	var air: float = s.fx.world.Defs.ABILITIES.leap.flight
 	var r: float = s.fx.world.Defs.ABILITIES.leap.r
 	var way := b - a
-	s.fly(u, e.pos, LEAP, minf(2.6, 1.0 + way.length() * 0.2))
+	s.hop(u, air, minf(2.6, 1.0 + way.length() * 0.2))
 	s.film(S.RING, S.DUST, a + Vector3(0, 0.08, 0), 0.7, 1.5, 0.5, 0.0, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(a))
 	s.lay(S.CLAWS, S.EARTH, a, 1.1, 1.1, 2.5, 3.0, 0.0, atan2(way.z, way.x) - PI / 2.0)
 	var side := way.cross(Vector3.UP).normalized()
 	for i in 3: # the air he tears
 		var off := side * (i - 1) * 0.5 + Vector3(0, 0.5 + 0.25 * (i % 2), 0)
-		s.lob(S.BONE, a + off, b + off, minf(2.6, 1.0 + way.length() * 0.2), 0.14 if i == 1 else 0.09, LEAP, 0.20)
-	s.fx.later(LEAP - 0.02, func() -> void:
+		s.lob(S.BONE, a + off, b + off, minf(2.6, 1.0 + way.length() * 0.2), 0.14 if i == 1 else 0.09, air, 0.20)
+	s.fx.later(air - 0.02, func() -> void:
 		s.lay(S.CRACKS, S.BONE, b, r * 0.98, r * 1.0, 3.0, 11.0, 0.0, s.fx.luck() * TAU, Color(1.0, 0.86, 0.66))
 		s.lay(S.WAVE, S.BONE, b, r * 0.35, r * 1.02, 0.34, 7.0)
 		s.film(S.RING, S.DUST, b + Vector3(0, 0.1, 0), r * 0.8, r * 1.22, 0.75, 0.03, Vector3.ZERO, S.FLAT, s.fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(b))

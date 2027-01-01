@@ -66,6 +66,12 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 
 func _cast(kind: String, a: String, facts: Dictionary) -> void:
 	for walks in ([false, true] if facts.has("upper") else [false]):
+		for x: RefCounted in w.units.duplicate(): # whom the one before called up would stand in the way
+			if not x.structure and x.pos.distance_to(MID) < 14.0:
+				w.gone(x)
+				w.units.erase(x)
+				w.by_id.erase(x.id)
+				board.units._drop(x.id)
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.energy = u.energy_max
 		u.orders = [{"t": "hold"}]
