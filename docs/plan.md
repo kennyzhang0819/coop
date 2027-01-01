@@ -73,8 +73,10 @@ Milestone: Night Freight won and lost, start to finish.
 - [ ] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
 - [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
 - [ ] Night Freight fitted to the larger foundry
-- [ ] Single player for now: the second commander is a switch, off by default
-- [ ] The player's colour: gold, others in Settings
+- [x] Single player for now: the second commander is a switch, off by default; no map keeps a place for him
+- [ ] Two proper expansions a map
+- [ ] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
+- [x] The player's colour: gold, others in Settings
 
 ## Stage 4: An ally
 
