@@ -13,6 +13,12 @@ instance uniform float life = 1.0; // to 0 as it withers, set by units3d.gd
 instance uniform float charred = 0.0; // burnt: 0 to 1, set by fx_hd.gd
 instance uniform float coals = 0.0; // what still glows in it: comes and goes
 
+varying float open_; // how much sun the painted shade lets through
+
+void vertex() {
+	open_ = paint_open((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+}
+
 float luck(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -57,8 +63,9 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
+	float seen = ATTENUATION * (LIGHT_IS_DIRECTIONAL ? open_ : 1.0);
+	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, seen, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 	if (LIGHT_IS_DIRECTIONAL) { // leaves let the sun through
-		DIFFUSE_LIGHT += BACKLIGHT * 0.5 * clamp(-dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+		DIFFUSE_LIGHT += BACKLIGHT * 0.5 * clamp(-dot(NORMAL, LIGHT), 0.0, 1.0) * seen;
 	}
 }

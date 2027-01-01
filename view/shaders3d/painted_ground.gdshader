@@ -10,10 +10,12 @@ uniform vec4 box_corner;
 uniform vec3 rock : source_color = vec3(0.34, 0.36, 0.40);
 varying vec3 at;
 varying vec3 way;
+varying float open_;
 
 void vertex() {
 	at = VERTEX;
 	way = NORMAL;
+	open_ = paint_open(vec3(at.x, 0.0, at.z));
 }
 
 void fragment() {
@@ -34,5 +36,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
+	// where shade is painted a real shadow adds only what is missing
+	float seen = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, open_) : ATTENUATION;
+	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, seen, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 }

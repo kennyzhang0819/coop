@@ -6,6 +6,7 @@ const Quality := preload("res://view/quality3d.gd")
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
 var _painted := false
+var _open: Texture2D
 
 
 func _init(look: Dictionary) -> void:
@@ -70,6 +71,14 @@ func _brush(look: Dictionary) -> void:
 	RenderingServer.global_shader_parameter_set("paint_lit", v.call("lit", Vector3(0.98, 0.93, 0.82)))
 	RenderingServer.global_shader_parameter_set("paint_shade", v.call("shade", Vector3(0.36, 0.43, 0.58)))
 	RenderingServer.global_shader_parameter_set("paint_how", Vector4(p.get("soft", 0.16), p.get("floor", 0.02), p.get("hollow", 0.5), 0.0))
+	var open: Texture2D = look.get("open_map")
+	if open == null:
+		var white := Image.create(1, 1, false, Image.FORMAT_L8)
+		white.fill(Color.WHITE)
+		open = ImageTexture.create_from_image(white)
+	_open = open # a global value does not hold on to it
+	RenderingServer.global_shader_parameter_set("paint_open_map", open)
+	RenderingServer.global_shader_parameter_set("paint_open_box", look.get("open_box", Vector4(0, 0, 1, 1)))
 	if p.has("blur"):
 		sun.shadow_blur = p.blur
 

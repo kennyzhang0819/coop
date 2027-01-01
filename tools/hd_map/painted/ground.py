@@ -305,6 +305,12 @@ def paint(box, size, seed, fine):
     shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     print(f"  shapes {time.time() - t0:.0f}s", flush=True)
 
+    # how much sun is left, five dots a metre: who walks there darkens by it; the dark grass under cliffs counts as half in shade
+    small_ = (round(c.w / c.ppm * 5), round(c.h / c.ppm * 5))
+    sun = nd.gaussian_filter(1 - np.maximum(np.maximum(shade, deep * 0.8), wild * 0.6), 0.16 * c.ppm)
+    os.makedirs(OUT, exist_ok=True)
+    Image.fromarray((np.clip(sun, 0, 1) * 255 + 0.5).astype(np.uint8)).resize(small_, Image.BOX).convert("RGB").save(os.path.join(OUT, "open_%s.webp" % ("corner" if fine else "land")), quality=90, method=5)
+
     # --- strokes, large to small; along the road on it, downwards in the grass
     lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)
     img = shaded.copy()

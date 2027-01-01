@@ -37,3 +37,11 @@ paint_how={
 "type": "vec4",
 "value": Vector4(0.16, 0.02, 0.5, 0)
 }
+paint_open_map={
+"type": "sampler2D",
+"value": ""
+}
+paint_open_box={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}

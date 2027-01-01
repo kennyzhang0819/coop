@@ -40,3 +40,13 @@ vec3 painted_sun(vec3 normal, vec3 light, vec3 color, float attenuation, bool di
 	}
 	return color / PI * attenuation * clamp(dot(normal, light) * 0.5 + 0.5, 0.0, 1.0);
 }
+
+// How much sun the painted shade of trees and cliffs leaves at a place: 1 all, 0 none. "open" of the map's look; white where a map
+// has no such picture. What flies high is above it. Cheap enough for each vertex.
+global uniform sampler2D paint_open_map : filter_linear, repeat_disable;
+global uniform vec4 paint_open_box; // x0, y0, x1, y1
+
+float paint_open(vec3 world) {
+	vec2 uv = (world.xz - paint_open_box.xy) / (paint_open_box.zw - paint_open_box.xy);
+	return mix(textureLod(paint_open_map, uv, 0.0).r, 1.0, smoothstep(4.0, 6.0, world.y));
+}
