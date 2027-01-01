@@ -68,7 +68,7 @@ Milestone: Night Freight won and lost, start to finish.
 
 "the maps still feel too small ... make the map scale/art changes before coding more missions."
 
-- [ ] Moor, foundry and mesa at about 256x224 cells, with new places, not stretched; plan first, walkable in simple art
+- [ ] Moor, foundry and mesa square, at 240x240 cells, with new places, not stretched; plan first, walkable in simple art
 - [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
 - [ ] Night Freight fitted to the larger foundry
 - [ ] Single player for now: the second commander is a switch, off by default
