@@ -1,4 +1,4 @@
-"""The Dire Wolf, painted: lean and all shoulder, a coat of big painted locks, the mane ash with embers in its depth, and the
+"""The Dire Wolf, painted: lean and all shoulder, a coat of big painted locks, the mane one flame in the owner's colour, and the
 bare ribs that stand out of his back a size up, for they are what one knows him by."""
 from beasts_brush import Locks, flames, furrows, glare, locked, strands, tile
 from brush import *
@@ -64,41 +64,6 @@ def form(hd):
     return c.fire()
 
 
-def embers():
-    """His mane: ash, black where it has burnt longest, pale at the points; and deep between the locks it still glows."""
-    hair = strands("#1c1a1a", tip=1.7, root=0.55, vary=0.30)
-
-    def skin(c):
-        d = hair(c)
-        t, no = c.q[:, 2], c.q[:, 0]
-        hot = step(0.40, 0.20, t + 0.10 * np.sin(c.q[:, 1] * 5 + no * 17))
-        a = mix(tile("#a8300c", c.n), tile("#f08a24", c.n), step(0.5, 0.9, hot))
-        d["col"] = mix(d["col"], a, hot).astype(np.float32)
-        d["col"] = mix(d["col"], tile("#8a7f74", c.n), step(0.80, 0.90, t + 0.05 * np.sin(c.q[:, 1] * 9 + no * 30)) * 0.8).astype(np.float32)
-        d["emit"] = (0.75 * hot).astype(np.float32)
-        return d
-    return skin
-
-
-def war(P):
-    """1 where somebody laid paint on him: with a whole hand down the spine, with three fingers over each haunch."""
-    x, y, z = P[:, 0], np.abs(P[:, 1]), P[:, 2]
-    wob = 0.010 * np.sin(x * 40) + 0.006 * np.sin(x * 95 + 1)
-    spine = step(0.100, 0.086, y + wob) * step(0.12, 0.10, x) * step(-0.37, -0.35, x) * step(0.50, 0.53, z)
-    s = x + 0.55 * (z - 0.45)
-    k = (s + 0.335) / 0.062
-    i = np.floor(k)
-    bars = step(0.37, 0.31, np.abs(k - i - 0.5) + 2.0 * np.clip(0.385 - z, 0, 1)) * (i >= 0) * (i <= 2) * step(0.055, 0.070, y) * step(0.31, 0.34, z + 0.02 * i) * step(0.03, 0.0, x)
-    return np.maximum(spine, bars)
-
-
-def brow(P):
-    """The same paint, one thumb wide at the nose and three at the brow."""
-    x, y, z = P[:, 0], np.abs(P[:, 1]), P[:, 2]
-    wide = 0.020 + 0.030 * step(0.60, 0.44, x) + 0.005 * np.sin(x * 90)
-    return step(wide + 0.005, wide - 0.003, y) * step(0.0, 0.02, z - (0.60 - 0.55 * np.clip(x - 0.44, 0, 1))) * step(0.66, 0.64, x)
-
-
 def coat(hd):
     """Four clean zones: a dark saddle, a slate flank, ash on belly, cheeks and the insides, dark socks."""
     def g(P):
@@ -146,17 +111,14 @@ def wolf(textures=True):
         a = mix(a, tile("#7a3a38", c.n), step(0.655, 0.640, q[:, 2]) * step(0.50, 0.53, q[:, 0]) * step(0.58, 0.60, q[:, 2]))
         a = mix(a, tile("#0a080a", c.n), nose(c.P))
         a = a * (1 - 0.40 * line(c.P) * (1 - head(c.P)))[:, None]
-        k = np.maximum(war(c.P) * (1 - head(c.P)), brow(c.P) * head(c.P))
-        a = mix(a, tile((0.46, 0.45, 0.47), c.n), k)
         d = paint.plain(c, a, 0.9, 0.0, 0.0, edgy=0.55)
-        d["team"] = k.astype(np.float32)
         return d
     trunk = m.parts[0]
     trunk.skins[0] = locked(skin, locks, lambda P, N: bare(P, N) * (1 - 0.25 * head(P)))
     stump = [p for p in m.parts if p.bone == "rib1.R"]
     assert len(stump) == 1
     stump[0].skins = [hd.bone("#dccba4", "#a08868", "#b89a78", 0.17, 0.5)]
-    m.add(flames(MANE, embers(), "mane", hook=0.16), flames(RUFF, strands("#7d736b"), "ruff"), flames(CHEEK, strands("#a39585"), "cheek"), flames(HAM, strands("#444043"), "ham"), flames(TAIL, strands("#3c383c", tip=2.1), "brush"))
+    m.add(flames(MANE, strands("#a0a0a0", team=1.0, tip=1.75, root=0.38), "mane", hook=0.16), flames(RUFF, strands("#7d736b"), "ruff"), flames(CHEEK, strands("#a39585"), "cheek"), flames(HAM, strands("#444043"), "ham"), flames(TAIL, strands("#3c383c", tip=2.1), "brush"))
     ribs = {f"rib{i}.{s}": 1.25 for i in range(4) for s in "LR"}
     swell(m, {"head": 1.14, "jaw": (1.14, "head"), "ear.L": (1.14, "head"), "ear.R": (1.14, "head"), "pawF.L": 1.22, "pawF.R": 1.22, "pawB.L": 1.18, "pawB.R": 1.18, "tip": (1.14, "head"), **ribs})
     for p in m.parts:

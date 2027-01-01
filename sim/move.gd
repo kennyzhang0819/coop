@@ -25,8 +25,6 @@ func speed_of(u: Unit) -> float:
 			if p.up("quill_speed"): s *= 1.25
 		"puffer":
 			if p.up("puffer_roll"): s *= 1.18
-		"blowfly":
-			if p.up("fly_speed"): s *= 2.92
 		"gazer":
 			if p.up("fly_speed"): s *= 1.8
 		"chopper":
@@ -541,4 +539,4 @@ func _pair(quarter: int) -> void:
 
 
 func _soft(u: Unit) -> bool:
-	return u.worker and not u.orders.is_empty() and u.orders[0].t in ["gather", "build"]
+	return u.worker and not u.orders.is_empty() and u.orders[0].t == "mine"

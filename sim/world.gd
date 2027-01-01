@@ -348,7 +348,7 @@ func _act(u: Unit) -> void:
 		"cast":
 			over = run_cast(u, o)
 		"mine":
-			_mine(u, o)
+			over = _mine(u, o)
 	if over and not u.orders.is_empty() and u.orders[0] == o:
 		u.orders.pop_front()
 		u.path_to = Vector2.INF
@@ -523,7 +523,7 @@ func command(owner: int, c: Dictionary) -> String:
 	return "?"
 
 
-const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "cast"]
+const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "cast", "gather"]
 
 
 func _order(owner: int, c: Dictionary) -> String:
@@ -534,7 +534,7 @@ func _order(owner: int, c: Dictionary) -> String:
 	var them: Array[Unit] = []
 	for id: int in c.units:
 		var u := unit(id)
-		if u != null and u.owner == owner and u.hp > 0.0 and u.inside == 0 and not u.d.has("rail") and not u.worker:
+		if u != null and u.owner == owner and u.hp > 0.0 and u.inside == 0 and not u.d.has("rail"):
 			them.append(u)
 	if them.is_empty():
 		return ""
@@ -542,6 +542,8 @@ func _order(owner: int, c: Dictionary) -> String:
 	var add: bool = c.get("q", false)
 	if o.t == "cast":
 		return _tell_cast(them, o, add)
+	if o.t == "gather":
+		return _tell_gather(them, o, add)
 	if o.t == "attack":
 		var err := ""
 		var goal := unit(o.u)
@@ -567,8 +569,10 @@ func _order(owner: int, c: Dictionary) -> String:
 			continue
 		u.wake = 0
 		u.holds = false
+		u.away = u.worker
 		if o.t == "stop":
 			u.orders.clear()
+			u.hidden = 0.0
 			stop_cast(u)
 			u.tgt = 0
 			u.home = u.pos
@@ -601,6 +605,7 @@ func _order(owner: int, c: Dictionary) -> String:
 			u.orders.append(mine)
 		else:
 			u.orders = [mine]
+			u.hidden = 0.0 # a miner steps out of the pump
 			u.path_to = Vector2.INF
 			u.tgt = 0
 			stop_cast(u)

@@ -1,6 +1,7 @@
 extends Control
-## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Its edge is torn.
-## The land is painted from its shape (view/ground.gd) and runs on past the map's edge: rock, water and chasms, never bare black.
+## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with a torn edge;
+## the land keeps its shape in the middle of it, and where there is none it is black.
+## The land is painted from its shape (view/ground.gd).
 
 const Brush := preload("res://view/hud/brush.gd")
 const Ground := preload("res://view/ground.gd")
@@ -21,7 +22,7 @@ const DOTS: Array[Color] = [Color("ff5a5f"), Color("ffc83d"), Color("a877ff"), C
 var hud: CanvasLayer
 var spots: Array = []
 var land := Rect2() # where the map itself is drawn
-var shown := Rect2() # with what is seen beyond its edge
+var shown := Rect2() # the whole square
 
 var _ground := TextureRect.new()
 var _dots := Control.new()
@@ -101,7 +102,7 @@ func lay_out() -> void:
 		n = Vector2(hud.play.world.size)
 	var k := minf(box.size.x / n.x, box.size.y / n.y)
 	land = Rect2((box.position + (box.size - n * k) / 2.0).round(), (n * k).round())
-	shown = box.intersection(land.grow(Ground.PAD * k))
+	shown = box
 	_ground.position = shown.position
 	_ground.size = shown.size
 	_paint.set_shader_parameter("shown", Vector4((shown.position.x - land.position.x) / land.size.x, (shown.position.y - land.position.y) / land.size.y, shown.size.x / land.size.x, shown.size.y / land.size.y))

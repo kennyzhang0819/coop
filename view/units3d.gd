@@ -249,7 +249,12 @@ func _foe(u: RefCounted) -> Vector2:
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
 	var f := facts_of(u.d.art)
-	return float(f.height) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
+	return float(f.height) * _larger(u) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
+
+
+## The Daybreak is a Cruiser, only larger; who has a body of his own was built at his size.
+static func _larger(u: RefCounted) -> float:
+	return u.d.scale if u.air and u.d.art != u.kind and u.d.pre == "" else 1.0
 
 
 ## A place over its head.
@@ -304,6 +309,8 @@ func _stand(u: RefCounted) -> Dictionary:
 		var m := Hd.make(look, dye, tone) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
+		if _larger(u) != 1.0:
+			o.n.scale = Vector3.ONE * _larger(u)
 		if u.d.art in CROWDS: # who comes in crowds is not of one size
 			o.n.scale = Vector3.ONE * (0.94 + 0.13 * fmod(u.id * 0.7548, 1.0))
 		if not fine:

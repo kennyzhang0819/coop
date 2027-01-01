@@ -3,9 +3,11 @@ extends "res://sim/casts.gd"
 
 const ORE_TIME := 2.786
 const GAS_TIME := 1.98
+const NEXT_MINER := 12.0
 const MINES := 13.0 # how far from a hall its ore and vents lie
 
-var crews := {} # hall -> {patch or pump: miner}
+var crews := {} # hall -> {patch or pump: miner}; each place has one, each miner one place
+var _due := {} # patch or pump whose miner died -> when the next one comes
 
 var _have := [{}, {}, {}] # per owner: kind of building -> how many are finished
 
@@ -209,7 +211,7 @@ func grow_error(owner: int, kind: String, at: Vector2) -> String:
 		return "No room there"
 	for t in 2:
 		for o in near(at, float(d.r) * 0.5, t):
-			if not o.air and not o.d.has("ghost"):
+			if not o.air and not o.d.has("ghost") and not _soft(o):
 				return "No room there"
 	return ""
 
@@ -495,8 +497,9 @@ func raise(owner: int, kind: String, center: Vector2) -> Unit:
 
 # --- miners ---
 
-## Once a second: who of a hall's miners is missing, and which vents have no pump yet.
+## Once a second: who of a hall's miners is missing or has nothing to do, and which vents have no pump yet.
 func _crew_up(now := false) -> void:
+	_strike_off()
 	for h in _houses.duplicate():
 		if h.owner >= 2 or not h.d.get("hall", false) or h.built < 1.0 or h.hp <= 0.0:
 			continue
@@ -510,19 +513,100 @@ func _crew_up(now := false) -> void:
 					b.hp = b.hp_max
 					b.shield = b.shield_max
 		for t in _nodes + _houses:
-			if (t.d.get("resource", "") == "ore" or t.owner == h.owner and t.d.has("gas") and t.tag != "node") and t.hp > 0.0 and t.built >= 1.0 and not crew.has(t.id) and t.pos.distance_to(h.pos) < MINES and _nearest_any_hall(t.pos) == h:
-				var m := spawn(c.worker, h.owner, near_free(h.pos + (t.pos - h.pos).normalized() * (h.r + 0.6)))
-				m.orders = [{"t": "mine", "u": t.id, "h": h.id, "s": 0}]
+			if (t.d.get("resource", "") == "ore" or t.owner == h.owner and t.d.has("gas") and t.tag != "node") and t.hp > 0.0 and t.built >= 1.0 and t.pos.distance_to(h.pos) < MINES and not crew.has(t.id) and tick >= _due.get(t.id, 0) and _nearest_any_hall(t.pos) == h:
+				var m := _spare(c.worker, h.owner, t.pos)
+				if m == null:
+					m = spawn(c.worker, h.owner, near_free(h.pos + (t.pos - h.pos).normalized() * (h.r + 0.6)))
 				crew[t.id] = m.id
+		for t: int in crew:
+			var m := unit(crew[t])
+			if m.orders.is_empty() and not m.away and m.owner == h.owner and m.inside == 0 and m.channel.is_empty():
+				_to_work(m, h.id, t)
+
+
+## Takes out of the lists who is dead, and which places are gone.
+func _strike_off() -> void:
 	for id: int in crews.keys():
-		var h := unit(id)
 		for t: int in crews[id].keys():
-			if h == null or unit(t) == null:
-				if unit(crews[id][t]) != null:
-					gone(unit(crews[id][t]))
+			if unit(crews[id][t]) == null:
+				_due[t] = tick + Defs.ticks(NEXT_MINER)
 				crews[id].erase(t)
-		if h == null:
+			elif unit(id) == null or unit(t) == null:
+				crews[id].erase(t)
+		if unit(id) == null:
 			crews.erase(id)
+
+
+## The nearest miner who stands about because his patch, pump or hall is gone.
+func _spare(kind: String, owner: int, p: Vector2) -> Unit:
+	var best: Unit = null
+	for u in _doers:
+		if u.worker and u.kind == kind and u.owner == owner and u.hp > 0.0 and not u.mirage and not u.away and u.inside == 0 and _place_of(u).is_empty() and (best == null or u.pos.distance_squared_to(p) < best.pos.distance_squared_to(p)):
+			best = u
+	return best
+
+
+## [hall, patch or pump] of a miner, or nothing.
+func _place_of(u: Unit) -> Array:
+	for h: int in crews:
+		for t: int in crews[h]:
+			if crews[h][t] == u.id:
+				return [h, t]
+	return []
+
+
+func _to_work(u: Unit, hall: int, place: int, add := false) -> void:
+	var o := {"t": "mine", "u": place, "h": hall, "s": 2 if u.carry > 0 else 0}
+	if add and not u.orders.is_empty() and u.orders[0].t != "mine":
+		u.orders.append(o)
+		return
+	u.away = false
+	u.orders = [o]
+	u.path_to = Vector2.INF
+	u.hidden = 0.0
+	u.holds = false
+	u.wake = 0
+
+
+## Miners go back to work: each to the place that is his, the nearest of them to `o.u` if that is named. Whoever had that one
+## takes his in exchange, so that no patch has two and none is left.
+func _tell_gather(them: Array[Unit], o: Dictionary, add: bool) -> String:
+	var men := them.filter(func(u: Unit) -> bool: return u.worker and not u.mirage)
+	if men.is_empty():
+		return "Only workers mine"
+	_strike_off()
+	var goal := unit(o.get("u", 0))
+	if goal != null:
+		var at := 0
+		for h: int in crews:
+			if crews[h].has(goal.id) and unit(h) != null and unit(h).owner == men[0].owner:
+				at = h
+		if at == 0:
+			return "None of your bases mines there"
+		var first: Unit = men[0]
+		for u: Unit in men:
+			if u.pos.distance_squared_to(goal.pos) < first.pos.distance_squared_to(goal.pos):
+				first = u
+		var was := _place_of(first)
+		var other := unit(crews[at][goal.id])
+		if other != first and (not was.is_empty() or other.away):
+			crews[at][goal.id] = first.id
+			if not was.is_empty():
+				crews[was[0]][was[1]] = other.id
+				if not other in men and not other.orders.is_empty() and other.orders[0].t == "mine":
+					_to_work(other, was[0], was[1])
+	var err := "Every patch has its miner"
+	for u: Unit in men:
+		var place := _place_of(u)
+		if place.is_empty():
+			u.away = false # the next place that is free is his
+			continue
+		err = ""
+		if not add:
+			stop_cast(u)
+			u.tgt = 0
+		_to_work(u, place[0], place[1], add)
+	return err
 
 
 ## Whose pumps and miners belong to a hall.
@@ -550,19 +634,23 @@ func _nearest_any_hall(p: Vector2) -> Unit:
 	return best
 
 
-## Ore and oil never run out.
-func _mine(u: Unit, o: Dictionary) -> void:
+## Ore and oil never run out. True when it is over: the place is gone, or something else waits in the queue.
+func _mine(u: Unit, o: Dictionary) -> bool:
 	var node := unit(o.u)
 	var hall := unit(o.h)
-	if node == null or hall == null:
-		u.moving = false
-		return
+	if node == null or hall == null or hall.owner != u.owner:
+		u.hidden = 0.0
+		return true
+	if int(o.s) == 0 and u.orders.size() > 1:
+		return true
+	if u.orders.size() == 1:
+		u.away = false
 	var gas: bool = node.d.has("gas")
 	match int(o.s):
 		0:
 			if gap(u, node) > 0.45:
 				go(u, node.pos, 0.5, node.r + u.r + 0.45)
-				return
+				return false
 			u.moving = false
 			o.s = 1
 			o["end"] = tick + Defs.ticks(GAS_TIME if gas else ORE_TIME)
@@ -575,7 +663,7 @@ func _mine(u: Unit, o: Dictionary) -> void:
 				emit("dig", node.pos)
 			if tick < o.end:
 				u.wake = mini(o.end, (tick / 8 + 1) * 8)
-				return
+				return false
 			u.hidden = 0.0
 			u.carry = int(Defs.RULES.oil_trip if gas else Defs.RULES.ore_trip)
 			u.carry_gas = gas
@@ -583,7 +671,7 @@ func _mine(u: Unit, o: Dictionary) -> void:
 		2:
 			if gap(u, hall) > 0.5:
 				go(u, hall.pos, 0.5, hall.r + u.r + 0.5)
-				return
+				return false
 			var p: RefCounted = players[u.owner]
 			if u.carry_gas:
 				p.gas += u.carry
@@ -592,6 +680,7 @@ func _mine(u: Unit, o: Dictionary) -> void:
 			p.mined += u.carry
 			u.carry = 0
 			o.s = 0
+	return false
 
 
 ## Near a hall, or a pump one holds, units mend when they have not been hit for a while. Every half second.

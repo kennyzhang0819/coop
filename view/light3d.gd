@@ -83,8 +83,14 @@ func _brush(look: Dictionary) -> void:
 		sun.shadow_blur = p.blur
 
 
-func _enter_tree() -> void:
+## Also when the player has chosen another quality.
+func again() -> void:
 	Quality.apply(get_viewport(), env, sun, _painted)
+
+
+func _enter_tree() -> void:
+	add_to_group("light")
+	again()
 	get_viewport().size_changed.connect(_fit)
 
 

@@ -28,7 +28,6 @@
 "yamato":{"name":"Great Cannon","icon":"yamato","k":"Y","aim":"enemy","friend":true,"range":10,"cd":71,"channel":2.1,"dmg":240,"text":"240 damage to one target.","back":true},
 "yamato_free":{"name":"Great Cannon","icon":"yamato","k":"Y","aim":"enemy","friend":true,"range":12,"cd":8,"channel":1.0,"dmg":300,"text":"300 damage to one target.","back":true},
 "jump":{"name":"Far Jump","icon":"recall","k":"T","aim":"point","range":999,"cd":71,"channel":3,"text":"Goes anywhere after 3 s.","jumps":true},
-"to_gazer":{"cost":[50,50],"name":"Become a Gazer","icon":"watch","k":"G","req":"hive1","grow":"gazer","text":"Detector, faster."},
 "to_puffer":{"cost":[25,25],"name":"Become a Puffer","icon":"sprout","k":"E","req":"puffer_pit","grow":"puffer","text":"Rolls in and bursts."},
 "burrow_snapper":{"name":"Burrow","icon":"burrow","k":"D","to":"snapper_set","time":0.8,"text":"Hides, heals 7 a second."},
 "unburrow_snapper":{"name":"Unburrow","icon":"rise","k":"D","to":"snapper","time":0.4},
