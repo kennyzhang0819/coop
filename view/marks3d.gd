@@ -3,12 +3,14 @@ extends Node3D
 
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
+const Aim := preload("res://view/aim3d.gd")
 const OWN := Color("aeea80") # of the land's greens, so that it is calm on them
 const ALLY := Color("f0d690")
 const FOE := Color("ea7a62")
 const GO := Color("b4ec88")
 const HIT := Color("f0654c")
 const CLEAR := 0.78 # a ring of the kind that is commanded
+const CAST := Color("ffdf9a") # a spell in hand
 const QUIET := 0.58 # and of the others
 const ANSWER := 400 # milliseconds a click is answered
 const CELL_OK := Color(0.35, 1.0, 0.4, 0.34)
@@ -17,6 +19,8 @@ const LIFT := 0.07
 const MOSS := 0.2 # how thick it lies, or it would hide the ring
 
 var play: Node
+var aim: Aim
+var planned := {} # what aim3d.gd says of the spell in hand, {} without one
 var rings := MultiMeshInstance3D.new() # of who is selected, one outline where they meet
 var insides := MultiMeshInstance3D.new() # what lies in those, drawn before them
 var over := MultiMeshInstance3D.new() # single ones on top
@@ -36,9 +40,10 @@ var _glow := StandardMaterial3D.new()
 
 func _init(p: Node) -> void:
 	play = p
+	aim = Aim.new(p)
 	rings.multimesh = _many(600)
 	insides.multimesh = rings.multimesh
-	over.multimesh = _many(8)
+	over.multimesh = _many(96)
 	for q: Array in [[insides, "select_in", 0], [rings, "select", 1], [over, "select_over", 2]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/shaders3d/%s.gdshader" % q[1])
@@ -93,6 +98,7 @@ func draw(_delta: float) -> void:
 	_verts.clear()
 	_cols.clear()
 	var now := Time.get_ticks_msec()
+	_plan()
 	_rings(now)
 	spots = spots.filter(func(s: Dictionary) -> bool: return now - s.t < ANSWER)
 	for s: Dictionary in spots:
@@ -140,6 +146,10 @@ func _rings(now: int) -> void:
 	var aimed: bool = h != null and play.orders.aim.get("t", "") == "amove"
 	if h != null and (aimed or not sel.has.has(h.id)):
 		n = _ring(mm, n, h, Color(HIT if aimed and play.orders.can_attack(h) else colour(h), 0.75 if aimed else 0.36), 0.0)
+	for u: RefCounted in planned.get("hits", []).slice(0, 80): # whom the spell in hand would touch
+		n = _ring(mm, n, u, Color(FOE if u.owner == 2 else OWN, 0.8), -0.1)
+	if planned.get("t") != null:
+		n = _ring(mm, n, planned.t, Color(HIT if planned.state == "no" else CAST, 0.9), 0.12)
 	mm.visible_instance_count = n
 	_shine(h)
 
@@ -321,28 +331,97 @@ func _aim() -> void:
 			_disc(p, d.r + 0.1, CELL_OK if ok else CELL_BAD)
 			_circle(p, d.r + 0.25, 0.08, GO if ok else HIT)
 		"power":
-			var d: Dictionary = w.Defs.POWERS[a.k]
 			if a.k == "p_field":
 				_place("glass_bud", p.floor())
-				return
-			var ok: bool = w.power_error(0, a.k, p) == ""
-			var r: float = d.get("r", 6.0 if a.k == "p_moss" else 2.5)
-			_disc(p, r, Color(Brush.GOLD if ok else HIT, 0.16))
-			_circle(p, r, 0.12, Color(Brush.GOLD if ok else HIT, 0.9))
+			else:
+				_spell(planned)
 		"cast":
-			var ab: Dictionary = w.Defs.ABILITIES[a.a]
-			var us: Array = play.orders.casters()
-			if us.is_empty():
-				return
-			if ab.get("range", 999) < 100:
-				us.sort_custom(func(x: RefCounted, y: RefCounted) -> bool: return x.pos.distance_squared_to(p) < y.pos.distance_squared_to(p))
-				for u: RefCounted in us.slice(0, 1):
-					_circle(u.pos, w.range_of(u, a.a) + u.r, 0.07, Color(Brush.GOLD, 0.65))
-			if not over and ab.aim == "point":
-				var r: float = ab.get("r", 5.0 if a.a == "defend" else 0.45)
-				var col := GO if us.any(func(u: RefCounted) -> bool: return w.point_error(u, a.a, p) == "") else HIT
-				_disc(p, r, Color(col, 0.14))
-				_circle(p, r, 0.09, Color(col, 0.9))
+			_spell(planned)
+
+
+func _plan() -> void:
+	planned = {}
+	var a: Dictionary = play.orders.aim
+	if a.get("t", "") == "cast" or a.get("t", "") == "power" and a.k != "p_field" and not play.hud.solid(play.orders.mouse):
+		planned = aim.plan(a, play.board.cam.pick(play.orders.mouse), play.orders.target(play.orders.mouse))
+		if play.hud.solid(play.orders.mouse): # only how far he reaches
+			planned.merge({"shape": "", "hits": [], "t": null}, true)
+
+
+## The reach of who casts, and at the pointer what will be, as large as it will be.
+func _spell(q: Dictionary) -> void:
+	if q.is_empty():
+		return
+	if q.reach < 100.0:
+		_reach(q.from, q.reach)
+	var col := HIT if q.state == "no" else CAST
+	var k := 0.5 if q.state == "far" else 1.0
+	if q.state == "far" and q.shape != "": # he will walk until he reaches it
+		var way: Vector2 = (q.at - q.from).normalized()
+		_thread(q.from + way * q.reach, q.at - way * minf(q.r, q.from.distance_to(q.at) - q.reach), 0.08, Color(CAST, 0.85))
+	match q.shape:
+		"circle":
+			_area(q.at, q.r, col, k)
+		"path":
+			var way: Vector2 = q.at - q.from
+			_lane(q.from + way.limit_length(q.who.r + 0.1), q.at - way.limit_length(q.r), 0.34, col, k)
+			if q.r > 0.0:
+				_area(q.at, q.r, col, k)
+			else:
+				_area(q.at, 0.45, col, k)
+		"spot":
+			_area(q.at, 0.45, col, k)
+
+
+## How far he reaches: a breath of light at the edge, nothing in the middle where the fight is.
+func _reach(p: Vector2, r: float) -> void:
+	_band(p, maxf(0.0, r - 1.6), r, Color(CAST, 0.0), Color(CAST, 0.13))
+	_brushed(p, r, 0.05, Color(CAST, 0.5))
+
+
+func _area(p: Vector2, r: float, col: Color, k: float) -> void:
+	_band(p, 0.0, r * 0.55, Color(col, 0.10 * k), Color(col, 0.15 * k))
+	_band(p, r * 0.55, r, Color(col, 0.15 * k), Color(col, 0.42 * k))
+	_brushed(p, r, clampf(r * 0.06, 0.07, 0.16), Color(col, 0.95 * k))
+
+
+## The way of something that flies or walks there, stronger toward its end.
+func _lane(a: Vector2, b: Vector2, wide: float, col: Color, k: float) -> void:
+	if a.distance_to(b) < 0.3:
+		return
+	var n := clampi(ceili(a.distance_to(b) / 0.8), 2, 50)
+	var side := (b - a).normalized().orthogonal() * wide
+	for i in n:
+		var p := a.lerp(b, float(i) / n)
+		var q := a.lerp(b, float(i + 1) / n)
+		var c := Color(col, k * lerpf(0.14, 0.5, float(i + 1) / n))
+		_quad(p + side, q + side, q - side, p - side, c)
+		for s: float in [-1.0, 1.0]:
+			_line(p + side * s, q + side * s, 0.05, Color(col, minf(1.0, c.a * 2.2)))
+
+
+## A ring between two circles whose colour goes over from the inner to the outer.
+func _band(p: Vector2, r0: float, r1: float, c0: Color, c1: Color) -> void:
+	var n := clampi(int(r1 * 9.0), 24, 96)
+	for i in n:
+		var a := Vector2.from_angle(TAU * i / n)
+		var b := Vector2.from_angle(TAU * (i + 1) / n)
+		var q := [_at(p + a * r0), _at(p + a * r1), _at(p + b * r1), _at(p + b * r0)]
+		_verts.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+		_cols.append_array([c0, c1, c1, c0, c1, c0])
+
+
+## A circle as of one turn of the brush: here broader, there thinner, its outer edge true.
+func _brushed(p: Vector2, r: float, wide: float, col: Color) -> void:
+	var n := clampi(int(r * 12.0), 32, 128)
+	for i in n:
+		var t0 := TAU * i / n
+		var t1 := TAU * (i + 1) / n
+		var w0 := wide * (0.8 + 0.35 * sin(t0 * 2.0 + 0.7) + 0.2 * sin(t0 * 5.0 + 2.0))
+		var w1 := wide * (0.8 + 0.35 * sin(t1 * 2.0 + 0.7) + 0.2 * sin(t1 * 5.0 + 2.0))
+		var a := Vector2.from_angle(t0)
+		var b := Vector2.from_angle(t1)
+		_quad(p + a * r, p + b * r, p + b * (r - w1), p + a * (r - w0), col)
 
 
 ## The land round plants on which they grow.

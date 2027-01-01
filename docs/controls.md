@@ -29,6 +29,7 @@ Cmd does what Ctrl does.
 | A S H P M | attack, stop, hold, patrol, move |
 | Letters on the card | whatever stands there; `k` in the data. B and V are a worker's two pages, S a den's larvae, Y the rally point |
 | Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
+| An ability's key, with Quick cast on | shows it while held, casts at the pointer when let go |
 | Escape | puts away what is aimed, closes a page, cancels the last in the queue |
 | Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
 | Tab, Shift+Tab | next kind in the selection |

@@ -1,11 +1,19 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue worker alike spread foe ore crowd settings keys lost. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue worker alike spread foe ore crowd settings keys lost, and a spell in hand: ground line unit far no; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
 const MID := Vector2(62, 56)
+## A spell in hand: who casts it, where he stands, what, where the pointer is (both from MID).
+const SPELLS := {
+	"ground": ["hacker", Vector2(-3, 1), "corrode", Vector2(4.5, -2.5)],
+	"line": ["", Vector2(-4, 3), "nova_ball", Vector2(5.5, -2.5)],
+	"unit": ["marksman", Vector2(-3, 2), "snipe", null],
+	"far": ["hacker", Vector2(-9, 2), "corrode", Vector2(9, -3.5)],
+	"no": ["marksman", Vector2(-3, 2), "snipe", Vector2.INF],
+}
 
 var board: Node
 var play: Node
@@ -46,7 +54,8 @@ func _init() -> void:
 		await _land(q[0])
 		_select(q[0])
 		play.hud.visible = not "clean" in q
-		play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
+		if not q[0] in SPELLS:
+			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
 		play.hud.over.clear()
 		if q[0] != "idle":
 			play.hud.tell("Your ally is under attack", play.Brush.icon("shelter"), play.Brush.WARN, MID)
@@ -93,6 +102,12 @@ func _init() -> void:
 			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
 			play.hud.over.add_child(arrow)
 			print("  pointer: ", play.pointer.shape)
+		if q[0] in SPELLS:
+			play.pointer.update(play.orders.target(play.orders.mouse))
+			arrow.texture = play.pointer.picture(play.pointer.shape, roundi(play.hud.scale_of * 34))
+			arrow.position = play.orders.mouse - arrow.texture.get_size() / 2.0
+			play.hud.over.add_child(arrow)
+			print("  pointer: ", play.pointer.shape, " ", play.marks.planned.get("state"))
 		await _shoot(a.get_slice(":", 1))
 		arrow.queue_free()
 		print("%-22s %s" % [a.get_slice(":", 0), _covered()])
@@ -220,9 +235,50 @@ func _fight() -> void:
 	play.news.clear()
 
 
+var _mage := {}
+
+
+func _spell(scene: String) -> void:
+	var q: Array = SPELLS[scene]
+	if not _mage.has(scene):
+		for id: int in _mage.values():
+			world.unit(id).pos = Vector2(6, 6)
+		var kind: String = q[0]
+		if kind == "":
+			kind = world.Defs.UNITS.keys().filter(func(k: String) -> bool: return q[2] in world.Defs.UNITS[k].get("abilities", []))[0]
+		var u: RefCounted = world.spawn(kind, 0, world.near_free(MID + q[1]))
+		u.energy = 150.0
+		_mage[scene] = u.id
+		board.units.show_all(world, 1.0, true, 0.05)
+	play.select.put([_mage[scene]])
+	play.orders.take_aim({"t": "cast", "a": q[2]})
+	var p: Vector2 = MID + (q[3] if q[3] is Vector2 and q[3] != Vector2.INF else Vector2.ZERO)
+	play.orders.mouse = board.cam.unproject_position(Vector3(p.x, board.ground.height_at(p), p.y))
+	if q[3] == null or q[3] == Vector2.INF:
+		var of := "brute" if q[3] == null else "howitzer"
+		var b: Vector3 = play.select.body(world.units.filter(func(o: RefCounted) -> bool: return o.kind == of and play.select.in_sight(o))[0])
+		play.orders.mouse = Vector2(b.x, b.y)
+
+
 func _select(scene: String) -> void:
+	play.orders.quit_aim()
+	if scene in SPELLS:
+		_spell(scene)
+		return
 	var of := func(k: String) -> int: return ours.filter(func(id: int) -> bool: return world.unit(id).kind == k)[0]
 	match scene:
+		"theirs":
+			play.select.put([])
+			if not _mage.has("theirs"):
+				for o: int in [2, 0]:
+					var u: RefCounted = world.spawn("hacker", o, MID + Vector2(-12 if o == 0 else 14, 8))
+					_mage["theirs"] = u.id
+					for q: Array in [["nuke", -6.0], ["bile", 1.0], ["blast_charge", 5.5], ["storm", 9.0]]:
+						world._effect(u, q[0], MID + Vector2(-9 if o == 0 else 6, q[1]), null)
+				for i in 10:
+					world.step()
+					board.fx.take(world)
+					board.fx.show_all(world, 1.0, true, 0.05)
 		"idle":
 			play.select.put([])
 		"one":

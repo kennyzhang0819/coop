@@ -34,7 +34,7 @@ Input never waits for it. It can be switched off in the settings.
 
 ## Settings
 
-Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
+Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, quick cast, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
 ## Marks on the ground
 
@@ -45,6 +45,18 @@ Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of
 - **Rally point and ways**: a thread that fades toward its middle and a small flag or dot at its end; red where they attack.
 
 [Before and now](images/hud/rings.jpg)
+
+## A spell in hand
+
+`view/aim3d.gd` says what a click would do, from the sim's own numbers; `_spell` in `view/marks3d.gd` draws it. [How it looks](images/hud/aim.jpg)
+
+- **Who and how far**: a thin circle round the one who would cast it (the one `World._tell_cast` takes), soft at its edge and empty in the middle.
+- **What**: at the pointer a disc as large as the area; a lane to where it ends for what flies or walks there (nova ball, hatch, shade); for a spell on a unit no disc, he himself gets the ring. Nothing in the sim hits along a line or in a cone; a spell that did would need its shape here.
+- **Too far**: dimmed, with a thread from the edge of the circle: a click sends him there and he casts. **Cannot be**: red.
+- **Whom**: a faint ring under everybody it would touch. The table `TOUCHES` holds who that is; `tests/aim_check.gd` fails for an area that is not in it, and holds shape and marks against what the sim does.
+- **Quick cast** (settings, off at first): the key shows it while it is held and casts at the pointer when it is let go. Escape or a right click puts it away. With Shift it is queued and stays in hand.
+
+Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`).
 
 ## The pointer
 

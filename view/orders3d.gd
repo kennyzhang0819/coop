@@ -1,6 +1,8 @@
 extends Node
 ## Mouse and keys, as in StarCraft II, turned into World.command. What is being aimed is `aim`.
 
+const Settings := preload("res://view/settings.gd")
+
 var play: Node
 var aim := {} # {t: move amove patrol gather repair rally cast build warp power ping, a: ability, k: kind}
 var mouse := Vector2.ZERO
@@ -10,6 +12,7 @@ var boxing := false # the left button went down on the land
 var from := Vector2.ZERO
 var places := [] # what F5 to F8 go back to
 
+var _held := 0 # with quick cast: the key whose ability is in hand until it is let go
 var _stuck := false # shift kept the aim after a use: it ends with the key
 var _click_at := -9999
 var _click_id := 0
@@ -324,7 +327,13 @@ func _unhandled_input(e: InputEvent) -> void:
 				play.look(p)
 	elif e is InputEventKey:
 		if e.pressed:
+			var was := aim
 			_key_down(e)
+			if not e.echo and aim != was:
+				_held = e.keycode if Settings.quick and aim.get("t", "") in ["cast", "power"] else 0
+		elif e.keycode == _held:
+			_held = 0
+			_cast_now()
 		elif e.keycode == KEY_SHIFT:
 			shift = false
 			if _stuck:
@@ -332,6 +341,19 @@ func _unhandled_input(e: InputEvent) -> void:
 				quit_aim()
 				if built:
 					play.card.page = ""
+
+
+## Quick cast: the key is let go, and it goes where the pointer is. Whatever put the ability away meanwhile keeps it away.
+func _cast_now() -> void:
+	if not aim.get("t", "") in ["cast", "power"]:
+		return
+	var spot: Vector2 = play.hud.minimap.place(mouse)
+	if spot != Vector2.INF:
+		fire(null, spot)
+	elif not play.hud.solid(mouse):
+		fire(target(mouse), play.board.cam.pick(mouse))
+	if not shift:
+		quit_aim()
 
 
 ## Whatever was pressed shows, and can be pressed again, with the next frame.
