@@ -22,7 +22,7 @@
 {"at": 1005, "sides": 3, "size": 2.2, "boss": "bellbreaker"}
 ],
 "boss_from": ["the heart of the Blight", -4, -4],
-"boss_hp": {"casual": 0.5, "normal": 1.0, "hard": 1.4, "brutal": 2.0},
+"boss_hp": {"casual": 0.5, "normal": 1.0, "hard": 1.15, "brutal": 1.8},
 "raids": {"hard": [[430, 0.3], [600, 0.35], [800, 0.35]], "brutal": [[430, 0.35], [505, 0.35], [600, 0.35], [700, 0.35], [800, 0.35], [900, 0.35]]},
 "raid_side": 2,
 "sides": [

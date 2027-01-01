@@ -12,7 +12,7 @@
 "warn": 60,
 "swarm": [300, 1500, 4000, 8000, 14000],
 "grows": 1.6,
-"by": {"casual": 0.5, "normal": 1.0, "hard": 1.1, "brutal": 1.8},
+"by": {"casual": 0.5, "normal": 1.0, "hard": 1.2, "brutal": 1.8},
 "guards": {"casual": 0.4, "normal": 0.65, "hard": 0.75, "brutal": 1.1},
 "last": 5,
 "last_grows": 60,
