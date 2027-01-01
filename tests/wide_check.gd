@@ -42,11 +42,22 @@ func _init() -> void:
 			for id: int in c.ids:
 				if not w.free_at(w.unit(id).pos):
 					ok(false, "a guard stands in rock at %s" % c.at)
+		var off := 0
+		for l: Dictionary in m.lanes:
+			for q: Array in l.line:
+				off += int(w.land_at(at(q)) == World.VOID)
+		var odd: Array = m.islands.filter(func(b: Array) -> bool:
+			for y in range(int(b[1]), int(b[3])):
+				for x in range(int(b[0]), int(b[2])):
+					if w.land[x + y * n] != World.VOID:
+						return true
+			return b[2] - b[0] < 5 or b[3] - b[1] < 5)
+		ok(off == 0 and odd.is_empty() and m.lanes.size() >= 7 and m.places.all(func(q: Dictionary) -> bool: return q.what != ""), "%d lanes over open land, %d places told of, %d islands of rock" % [m.lanes.size(), m.places.size(), m.islands.size()])
 		var bare := 0 # cells a house of 3x3 could stand on, within a screen or two of the hall
 		for y in range(int(start.y) - 34, int(start.y) + 34):
 			for x in range(int(start.x) - 34, int(start.x) + 34):
 				bare += int(w.place_error(0, "archer_range", Vector2(x + 0.5, y + 0.5), false) == "")
-		ok(bare > 2200, "room for houses at home: %d places" % bare)
+		ok(bare > 1900, "room for houses at home: %d places" % bare)
 		for c: Dictionary in w.camps: # out of the way: this is about the length of it
 			for id: int in c.ids:
 				w.gone(w.unit(id))

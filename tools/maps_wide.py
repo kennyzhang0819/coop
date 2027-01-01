@@ -2,7 +2,7 @@
 """The three large maps anew, 240x240: writes data/maps/<name>_wide.json and its plan, docs/images/maps/<name>_wide-plan.jpg, with
 the frame of a 1600x900 screen in it, and measures ways, lanes and empty screens: python3 tools/maps_wide.py [moor|foundry|mesa]
 `compare` beside a name: docs/images/maps/<name>_wide-beside.jpg, the old and the new map at one scale."""
-import json, math, os, sys
+import heapq, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
@@ -32,6 +32,52 @@ class Wide(Map):
         super().__init__(N, N, seed)
         self.guards = []   # [kind, x, y] for data/camps.json
         self.roads = []    # [name, from, to, seconds from, to]: what is promised about ways
+
+    def ramp(self, ax, ay, bx, by, r, cheek=1.8):
+        self.ramps = getattr(self, "ramps", []) + [(ax, ay, bx, by, r)]
+        super().ramp(ax, ay, bx, by, r, cheek)
+
+    def nooks(self, name, kind, *at):
+        """Blocked corners and strips beside starts and roads, where tall things may stand: [x, y, width, height] of each."""
+        for i, (x, y, w, h) in enumerate(at):
+            x0, y0 = int(x - w / 2), int(y - h / 2)
+            self.c[y0:y0 + h, x0:x0 + w] = VOID
+            self.blob(x0 + w / 2, y0 + h / 2, w / 2 + 0.6, h / 2 + 0.6, VOID)
+            self.more["scenery"].append({**scene(f"{name} nook {i + 1}", kind, [x0 - 2, y0 - 2, x0 + w + 2, y0 + h + 2], "a corner for tall things beside the way"), "quiet": True})
+
+    def tell(self, filler, lanes, places):
+        """For who paints: `lanes` where armies go, `places` that deserve a floor and a story, `islands` of rock at least 5x5 near them."""
+        self.fill(filler, keep=[(x, y, 9) for _, pts in lanes for x, y in pts] + [(q[2], q[3], q[4] + 4) for q in places])
+        free = self.c != VOID
+        free[0, :] = free[-1, :] = free[:, 0] = free[:, -1] = False
+        room = ndimage.distance_transform_edt(free)
+        out, near = [], np.zeros_like(free)
+        for name, pts in lanes:
+            line, wide = [], []
+            for a, b in zip(pts, pts[1:]):
+                way = roomy(a, b, room)
+                assert way, (name, a, b)
+                line += way
+            for x, y in line[::2]:
+                wide.append(room[y, x])
+                near |= np.hypot(self.x - x, self.y - y) < 16
+            wide = int(np.clip(2 * np.percentile(wide, 25), 6, 22))
+            out.append({"name": name, "wide": wide, "line": [[x + 0.5, y + 0.5] for x, y in thin(line)]})
+        told = [{"name": "the start", "kind": "start", "at": self.starts[0], "r": 14, "what": "the player's hall on high ground, its ore to one side, ways down in front"},
+                {"name": "the neighbour's place", "kind": "expansion", "at": self.starts[1], "r": 12, "what": "an empty yard as good as the first, given up in a hurry"}]
+        told += [{"name": f"expansion {i + 1}", "kind": "expansion", "at": q, "r": 10, "what": "ore and two vents, and nobody there any more"} for i, q in enumerate(self.expands)]
+        told += [{"name": n, "kind": k, "at": [x, y], "r": r, "what": w} for n, k, x, y, r, w in places]
+        words = {"bull": "trodden ground round a Moor Bull and his wolves", "hexer": "the fire of a Bog Hexer", "brothers": "two Stone Brothers beside an old vent"}
+        told += [{"name": f"camp {i + 1}", "kind": "camp", "at": q[1:], "r": 5, "what": words[q[0]]} for i, q in enumerate(self.guards)]
+        for i, (ax, ay, bx, by, r) in enumerate(self.ramps):
+            d = math.hypot(bx - ax, by - ay)
+            told.append({"name": f"foot of ramp {i + 1}", "kind": "ramp foot", "at": [round(ax - (bx - ax) / d * 3, 1), round(ay - (by - ay) / d * 3, 1)], "r": int(r), "what": "worn by everybody who goes up or comes down"})
+        for q in told:
+            assert self.c[int(q["at"][1]), int(q["at"][0])] != VOID or q["kind"] == "ruin", (q["name"], "stands in rock")
+        for s_ in self.starts:
+            near |= np.hypot(self.x - s_[0], self.y - s_[1]) < 34
+        self.more.update({"lanes": out, "places": told, "islands": boxes(~free & near)})
+        print(f"  {len(out)} lanes, {len(told)} places, {len(self.more['islands'])} islands of 5x5 and more near them")
 
     def camp(self, kind, x, y):
         self.guards.append([kind, x + 0.5, y + 0.5])
@@ -73,7 +119,7 @@ class Wide(Map):
         at = np.argwhere(n < 9)[:, ::-1] + [W // 2, H // 2]
         return at[np.array([min(math.hypot(x - q[0], y - q[1]) for q in self.starts) > 34 and min(math.hypot(x - q[0], y - q[1]) for q in self.more["enemy"]["halls"]) > 18 for x, y in at], bool)] if len(at) else at
 
-    def fill(self, name, kind="rock"):
+    def fill(self, name, kind="rock", keep=()):
         """Small islands for props where a screen would be empty, as far from everything as there is room."""
         spots = [q[1:] for q in self.guards] + self.expands + self.starts + self.more["enemy"]["halls"] + [w["from"] for w in self.more["waves"]]
         for i in range(60):
@@ -82,7 +128,7 @@ class Wide(Map):
                 return
             room = ndimage.distance_transform_edt(np.pad(self.c != VOID, 1))[1:-1, 1:-1]
             room = np.minimum(room, 13) + self.rng.random(room.shape) * 3
-            ok = [(room[y, x], x, y) for x, y in at if all(math.hypot(x - q[0], y - q[1]) > (17 if q in self.more["enemy"]["halls"] else 13) for q in spots) and self.c[y, x] in (LOW, HIGH)]
+            ok = [(room[y, x], x, y) for x, y in at if all(math.hypot(x - q[0], y - q[1]) > (17 if q in self.more["enemy"]["halls"] else 13) for q in spots) and all(math.hypot(x - a, y - b) > r for a, b, r in keep) and self.c[y, x] in (LOW, HIGH)]
             if not ok:
                 print("    no room to fill", at[:3].tolist())
                 return
@@ -144,6 +190,67 @@ class Wide(Map):
         im.save(f"{HERE}/docs/images/maps/{name}-plan.jpg", quality=82, optimize=True)
 
 
+def roomy(a, b, room):
+    """The way from cell a to cell b that armies would be drawn on: short, but rather in the middle than along a wall."""
+    a, b = (int(a[0]), int(a[1])), (int(b[0]), int(b[1]))
+    dear = 1 + 2.5 * np.clip(1 - room / 8, 0, 1)
+    far, came, todo = {a: 0.0}, {}, [(0.0, a)]
+    while todo:
+        d, q = heapq.heappop(todo)
+        if q == b:
+            out = [q]
+            while q != a:
+                q = came[q]
+                out.append(q)
+            return out[::-1]
+        if d > far[q]:
+            continue
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                x, y = q[0] + i, q[1] + j
+                if (i or j) and 0 <= x < N and 0 <= y < N and room[y, x] > 1 and room[q[1], x] > 0 and room[y, q[0]] > 0:
+                    k = d + math.hypot(i, j) * dear[y, x]
+                    if k < far.get((x, y), math.inf):
+                        far[(x, y)], came[(x, y)] = k, q
+                        heapq.heappush(todo, (k, (x, y)))
+    return []
+
+
+def thin(line, slack=1.3):
+    """A line of cells with as few points as keep within `slack` of it."""
+    if len(line) < 3:
+        return line
+    (ax, ay), (bx, by) = line[0], line[-1]
+    d = math.hypot(bx - ax, by - ay) or 1e-9
+    off = [abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / d if d > 1e-6 else math.hypot(x - ax, y - ay) for x, y in line]
+    i = int(np.argmax(off))
+    return [line[0], line[-1]] if off[i] <= slack else thin(line[:i + 1], slack)[:-1] + thin(line[i:], slack)
+
+
+def boxes(rock, least=5, most=24):
+    """Boxes of rock, the largest first, that do not overlap: [x0, y0, x1, y1]."""
+    rock, out = rock.copy(), []
+    while len(out) < 120:
+        best, up = (0,), np.zeros(rock.shape[1], int)
+        for y in range(rock.shape[0]):
+            up = np.where(rock[y], np.minimum(up + 1, most), 0)
+            for x in np.flatnonzero(up >= least):
+                low = up[x]
+                for k in range(x, max(x - most, -1), -1):
+                    low = min(low, up[k])
+                    if low < least:
+                        break
+                    w = x - k + 1
+                    if w >= least and w * low > best[0]:
+                        best = (int(w * low), int(k), int(y - low + 1), int(x + 1), int(y + 1))
+        if not best[0]:
+            break
+        _, x0, y0, x1, y1 = best
+        rock[y0:y1, x0:x1] = False
+        out.append([x0, y0, x1, y1])
+    return out
+
+
 def picture(m, guards, k, roads=(), frame=True):
     cells = np.array([[int(c) for c in r] for r in m["rows"]])
     big = np.kron(cells, np.ones((k, k), int))
@@ -166,6 +273,11 @@ def picture(m, guards, k, roads=(), frame=True):
     for q in m["enemy"]["halls"]: dot(q, 3, "#d8402f"); tag([q[0], q[1] + 5], "Blight", f, "#ff9080")
     for q in m["enemy"]["spines"] + m["enemy"]["spores"]: dot(q, 1, "#d8402f")
     for q in guards: dot(q[1:], 1.8, GUARDS[q[0]])
+    for l in m.get("lanes", []): d.line([(x * k, y * k) for x, y in l["line"]], fill="#f4e6b0", width=max(2, k // 2))
+    for q in m.get("places", []):
+        if q["kind"] in ("crossroads", "bridge", "objective"):
+            d.ellipse([(q["at"][0] - q["r"]) * k, (q["at"][1] - q["r"]) * k, (q["at"][0] + q["r"]) * k, (q["at"][1] + q["r"]) * k], outline="#ff60d0", width=2)
+            if k > 5: tag(q["at"], q["name"], small, "#ffb0e8")
     for t in m.get("tracks", []): d.line([t[0][0] * k, t[0][1] * k, t[1][0] * k, t[1][1] * k], fill="#e0a060", width=3)
     for s in m["scenery"]:
         if not s.get("quiet"):
@@ -204,7 +316,7 @@ def moor():
     m.path([(128, 132), (138, 156), (129, 182), (139, 206), (134, 244)], 5.5, VOID, 0.6)
     # over it
     m.path([(96, 38), (142, 38)], 8, LOW, 0.3)                       # the north bridge
-    m.path([(84, 114), (112, 107), (128, 114), (166, 110)], 6, LOW, 0.35)   # the causeway
+    m.path([(84, 114), (112, 107), (128, 114), (166, 110)], 7.5, LOW, 0.35)   # the causeway
     m.blob(122, 110, 13, 9, LOW)                                     # the isle
     m.path([(112, 169), (156, 169)], 9, LOW, 0.3)                    # the ford
     m.path([(112, 213), (158, 211)], 7, LOW, 0.3)                    # the lower bridge
@@ -225,7 +337,7 @@ def moor():
     m.poly([(190, 184), (226, 180), (231, 224), (196, 227), (186, 206)], HIGH, 0.7)
     m.border(4)
     m.part()
-    for r in ((84, 30, 64, 30, 6), (86, 98, 66, 98, 6), (34, 134, 34, 113, 6), (150, 42, 172, 42, 6), (196, 84, 196, 62, 7), (108, 196, 87, 195, 5.5), (40, 190, 57, 195, 5.5), (172, 194, 192, 196, 6), (170, 222, 192, 218, 6), (208, 164, 208, 186, 7)):
+    for r in ((84, 30, 64, 30, 6), (86, 98, 66, 98, 6), (34, 134, 34, 113, 6), (150, 42, 172, 42, 7), (196, 84, 196, 62, 7), (108, 196, 87, 195, 5.5), (40, 190, 57, 195, 5.5), (172, 194, 192, 196, 6), (170, 222, 192, 218, 6), (208, 164, 208, 186, 7)):
         m.ramp(*r)
     m.base(28, 36, "w", True); m.base(30, 94, "w", True)
     m.base(92, 19, "n"); m.base(78, 142, "s"); m.base(196, 32, "n"); m.base(24, 206, "w"); m.base(218, 92, "e")
@@ -250,7 +362,31 @@ def moor():
                   scene("the dead forest", "rock", [146, 179, 164, 203], "bare old trees, roots"),
                   scene("standing stones", "ruin", [12, 61, 35, 75], "a stone ring on the saddle of the ridge"),
                   scene("the southern mere", "water", [0, 226, 240, 240], "the land ends in water")]}
-    m.fill("grove")
+    m.nooks("ridge", "rock", (50, 15, 9, 7), (15, 52, 7, 8), (62, 69, 7, 8), (14, 80, 6, 8), (52, 110, 9, 6))
+    m.nooks("field", "rock", (70, 126, 9, 6), (108, 154, 7, 7), (159, 58, 9, 6), (168, 76, 8, 7), (150, 136, 9, 7), (184, 168, 8, 6), (209, 47, 7, 6))
+    m.tell("grove", [("the bridge road", [(40, 34), (74, 30), (119, 38), (134, 38), (147, 42), (182, 44)]),
+            ("the ridge road", [(40, 36), (46, 66), (50, 96), (88, 98), (94, 112)]),
+            ("the mill road", [(92, 36), (78, 60), (82, 84), (92, 100)]),
+            ("the causeway", [(90, 114), (122, 110), (160, 110)]),
+            ("the bog road", [(36, 104), (34, 137), (62, 156), (30, 180), (36, 190)]),
+            ("the ford road", [(94, 116), (98, 136), (118, 168), (156, 169), (186, 158)]),
+            ("the mere road", [(62, 158), (78, 174), (114, 186), (120, 211), (152, 211), (168, 221), (194, 218), (208, 210)]),
+            ("the east road", [(160, 110), (176, 92), (196, 88), (222, 110), (224, 140), (208, 160), (208, 190), (208, 202)])],
+           [("the north bridge", "bridge", 119, 38, 9, "an old stone bridge, broad enough for a wagon train, one rail gone"),
+            ("the isle", "objective", 122, 110, 10, "a green isle in the lake with the floor of a temple that sank"),
+            ("the causeway's west end", "bridge", 92, 113, 6, "two posts with dead lanterns where the stones go into the lake"),
+            ("the causeway's east end", "bridge", 160, 110, 6, "the same posts, torn out"),
+            ("the ford", "bridge", 133, 169, 9, "shallow water over flat stones, ruts on both sides"),
+            ("the lower bridge", "bridge", 135, 211, 7, "planks on piles, mended many times"),
+            ("the mill cross", "crossroads", 88, 46, 7, "the road from the ridge parts here for the bridge and the mill"),
+            ("the lake cross", "crossroads", 94, 106, 7, "ridge road, mill road and causeway meet at a stone with three names"),
+            ("the bog cross", "crossroads", 62, 158, 6, "a signpost that leans, one arm to the mere, one to the hill"),
+            ("the heath cross", "crossroads", 174, 94, 7, "where the barrow's road comes down, first violet growth in the cracks"),
+            ("the barrow", "objective", 194, 46, 10, "a king's grave under turf, its door to the south"),
+            ("gallows hill", "objective", 70, 197, 8, "a bare hill with a view over the bog and the mere"),
+            ("the gate of the ring", "crossroads", 184, 156, 8, "the gap in the Blight's rock, everything beyond it is sick"),
+            ("the heart of the Blight", "objective", 208, 204, 14, "its great hall on high ground, ground that breathes"),
+            ("the abbey's yard", "ruin", 148, 31, 7, "graves and a broken arch beside the bridge road")])
     s, heart = m.starts[0], [212, 206]
     m.roads = [["first camp", s, [46, 56], 3, 12], ["to the north bridge", s, [119, 38], 25, 35], ["to the isle", s, [122, 110], 25, 45], ["to the barrow", s, [194, 46], 40, 65],
                ["to the ford", s, [134, 169], 50, 75], ["to the eastern hall", s, [210, 120], 60, 85], ["to the Blight's heart", s, heart, 70, 95]]
@@ -309,7 +445,29 @@ def foundry():
                   scene("south pit", "chasm", [0, 228, 240, 240], "the great yard ends at a pit")]}
     m.blob(213, 52, 4, 2.6, VOID)
     m.more["scenery"].append({**scene("the cold ladle", "ruin", [206, 47, 220, 57], "tipped over where it was let go"), "quiet": True})
-    m.fill("pile")
+    m.nooks("plateau", "ruin", (13, 14, 8, 8), (48, 13, 8, 7), (14, 52, 7, 8), (104, 44, 8, 7), (72, 14, 7, 7))
+    m.nooks("yard", "ruin", (52, 74, 9, 6), (108, 84, 10, 7), (136, 74, 9, 7), (176, 84, 9, 6), (62, 120, 10, 7), (140, 120, 10, 6), (182, 120, 8, 6), (20, 150, 8, 8), (182, 164, 9, 7), (122, 228, 9, 6), (31, 112, 6, 6))
+    m.tell("pile", [
+        ("the works road", [(40, 36), (40, 60), (40, 90), (46, 110), (37, 124), (37, 158), (44, 174), (52, 190)]),
+        ("the plateau", [(42, 40), (70, 42), (104, 30), (132, 30), (126, 60), (118, 92)]),
+        ("the upper yard", [(20, 92), (56, 94), (114, 92), (164, 92), (206, 96), (224, 92)]),
+        ("the middle bridge", [(92, 54), (92, 82), (108, 108), (114, 124), (114, 158), (116, 176)]),
+        ("the eastern bridge", [(206, 76), (206, 96), (204, 124), (204, 158), (208, 176), (208, 200), (210, 208)]),
+        ("the casting road", [(130, 56), (164, 52), (190, 52), (204, 62), (206, 92)]),
+        ("the lower yard", [(20, 186), (62, 186), (118, 188), (158, 212), (190, 214), (206, 212)])],
+        [("the middle bridge", "bridge", 114, 140, 10, "iron plates over the chasm, wide enough for two wagons, warm air from below"),
+         ("the western bridge", "bridge", 37, 140, 9, "brick arches, the railing gone on one side"),
+         ("the eastern bridge", "bridge", 204, 140, 8, "a bridge of girders with a pipe along it"),
+         ("the catwalk", "bridge", 164, 140, 4, "a narrow way of gratings, for who knows it"),
+         ("the western crossing", "crossroads", 40, 100, 7, "planks between the rails, a dead signal beside them"),
+         ("the middle crossing", "crossroads", 110, 100, 7, "the widest crossing, black with oil"),
+         ("the eastern crossing", "crossroads", 206, 100, 7, "the last crossing before the tunnel"),
+         ("the lower crossing", "crossroads", 116, 180, 7, "rails sunk in slag, footprints of the Blight"),
+         ("the casting floor", "objective", 200, 60, 10, "a high floor with moulds still in the sand, furnaces behind"),
+         ("the loading stage", "objective", 74, 158, 9, "a raised stage over the lower track, cranes without loads"),
+         ("the coke dock", "crossroads", 130, 62, 7, "heaps of coke, carts left where they stood"),
+         ("the heart of the Blight", "objective", 210, 212, 14, "its great hall where the works' office was"),
+         ("the western den", "objective", 58, 200, 9, "a hall of the Blight between broken sheds")])
     s = m.starts[0]
     m.roads = [["first camp", s, [50, 48], 3, 12], ["to the upper track", s, [56, 96], 20, 35], ["to the middle bridge", s, [114, 140], 35, 60], ["to the casting floor", s, [200, 60], 50, 75],
                ["to the lower track", s, [114, 176], 50, 70], ["to the western hall", s, [58, 200], 50, 75], ["to the Blight's heart", s, [212, 214], 70, 105]]
@@ -359,7 +517,30 @@ def mesa():
                   scene("the eastern mesas", "rock", [168, 144, 198, 174], "steps of rock, dead trees"),
                   scene("the river rocks", "rock", [113, 206, 131, 218], "stones in the river's bed"),
                   scene("the abyss", "chasm", [0, 222, 240, 240], "south of the river the land ends")]}
-    m.fill("stones")
+    m.nooks("mesa", "rock", (17, 54, 8, 7), (46, 13, 8, 7), (78, 14, 8, 7), (60, 58, 9, 6), (112, 42, 7, 7), (114, 16, 7, 6))
+    m.nooks("canyon", "rock", (14, 94, 7, 8), (44, 152, 8, 6), (152, 156, 8, 6), (204, 112, 6, 7), (76, 212, 9, 5), (170, 38, 8, 6), (92, 158, 7, 6), (88, 151, 7, 6), (118, 162, 7, 5))
+    m.tell("stones", [
+        ("the western canyon", [(38, 42), (28, 62), (28, 92), (26, 118), (36, 146), (26, 176), (32, 204)]),
+        ("the slot", [(44, 40), (94, 50), (92, 82), (96, 106), (100, 122), (108, 124)]),
+        ("the eastern way", [(96, 38), (120, 30), (146, 34), (182, 36), (210, 48), (208, 80), (210, 112), (210, 140), (206, 156), (206, 182), (208, 194)]),
+        ("the second slot", [(148, 38), (146, 72), (150, 98), (144, 122)]),
+        ("the basin", [(36, 142), (70, 140), (96, 142), (120, 154), (150, 142), (180, 136), (208, 128)]),
+        ("the western steps", [(102, 156), (98, 180), (96, 202)]),
+        ("the eastern steps", [(146, 152), (150, 180), (156, 202)]),
+        ("the dry river", [(36, 210), (70, 202), (118, 204), (160, 205), (192, 204), (204, 200)]),
+        ("the western shelf", [(28, 104), (56, 104), (72, 98), (90, 98)]),
+        ("the eastern shelf", [(150, 86), (176, 88), (206, 88)])],
+        [("the temple's front", "objective", 110, 148, 10, "worn steps and a paved court, the sun on them in the evening"),
+         ("the temple's north yard", "crossroads", 104, 124, 7, "where the slot opens into the basin, fallen columns"),
+         ("the second yard", "crossroads", 144, 124, 7, "the same on the other side, half under sand"),
+         ("the western shelf", "objective", 62, 104, 9, "a high shelf with a look into two canyons"),
+         ("the eastern shelf", "objective", 180, 94, 9, "an old camp of who cut the tombs"),
+         ("the canyon's bend", "crossroads", 36, 142, 7, "strata on both sides, the way to the basin goes off here"),
+         ("the eastern gate", "crossroads", 212, 126, 8, "two pillars cut out of the rock, one fallen"),
+         ("the western landing", "crossroads", 96, 200, 7, "stairs end in the river's sand"),
+         ("the eastern landing", "crossroads", 156, 200, 7, "the same stairs, with the Blight's growth on them"),
+         ("the river's den", "objective", 146, 208, 8, "a hall of the Blight in the dry bed"),
+         ("the heart of the Blight", "objective", 210, 200, 14, "its great hall on a red mesa of its own")])
     s = m.starts[0]
     m.roads = [["first camp", s, [54, 50], 3, 12], ["to the western shelf", s, [62, 104], 25, 40], ["to the temple", s, [110, 128], 40, 60], ["to the eastern shelf", s, [180, 92], 55, 75],
                ["to the dry river", s, [96, 200], 55, 80], ["to the river's hall", s, [146, 208], 65, 90], ["to the Blight's heart", s, [212, 202], 75, 105]]
