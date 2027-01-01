@@ -73,5 +73,4 @@ Workers and all they did (gathering, building, repairing); Cellars, Blowflies as
 - [ ] Miners: walking workers, as now, or one machine that stays at the ore?
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
 - [ ] Camps on the foundry, when its land is painted
-- [ ] Models of their own for the Bog Hexer and the Stone Brothers; the Bull and the wolves have theirs
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you
