@@ -303,7 +303,7 @@ func stock() -> Array:
 ## The other player: {pic, col, act, tip}, {} without one.
 func ally() -> Dictionary:
 	var w: RefCounted = play.world
-	if w.players.size() < 2 or w.players[1].team != 0 or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
+	if w.players[1].commander == "" or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
 		return {}
 	var p: RefCounted = w.players[1]
 	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:

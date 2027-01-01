@@ -76,6 +76,8 @@ Milestone: Night Freight won and lost, start to finish.
 
 ## Stage 4: An ally
 
+Not now: the owner wants one player alone for the time being (1 January 2027). The rules for two stay in the sim and are tested; `ally=gardener` puts up his base (`tests/alone_check.gd`).
+
 Milestone: a scripted ally who builds, fights and helps with the objective. He also takes over when a person leaves.
 
 ## Stage 5: Two people

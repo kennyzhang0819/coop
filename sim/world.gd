@@ -25,9 +25,15 @@ func begin(o: Dictionary) -> void:
 		var p := Player.new()
 		p.id = i
 		p.team = 0 if i < 2 else 1
-		p.commander = o.commanders[i] if i < 2 else ""
+		p.commander = o.commanders[i] if i < mini(2, o.commanders.size()) else ""
 		p.c = Defs.COMMANDERS.get(p.commander, {"powers": [], "race": "blight"})
 		p.name = p.c.get("name", "The Blight")
+		if i == 1 and p.commander == "": # nobody plays him: his base is free land, and nothing is paid to him
+			p.c = {"powers": [], "race": ""}
+			p.name = ""
+			p.ore = 0.0
+			players.append(p)
+			continue
 		p.ore = float(o.get("ore", Defs.RULES.start.ore)) if i == 0 else float(Defs.RULES.start.ore)
 		p.gas = float(o.get("oil", Defs.RULES.start.oil)) if i == 0 else float(Defs.RULES.start.oil)
 		for k: String in p.c.powers:
@@ -39,9 +45,8 @@ func begin(o: Dictionary) -> void:
 		spawn("ore", 3, Vector2(q[0], q[1]))
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
-	var alone: bool = mission != null and mission.d.get("solo", false) # then the second base is free land
-	for i in (1 if alone else 2) if not map.has("bare") else 0: # tests put up what they need themselves
-		_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("squad", true))
+	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
+		if players[i].plays(): _settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("squad", true))
 	if not map.has("bare"):
 		_crew_up(true)
 	if o.get("camps", true):

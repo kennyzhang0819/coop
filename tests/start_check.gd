@@ -64,7 +64,7 @@ func _init() -> void:
 	await process_frame
 	var late := []
 	for d: Dictionary in board.World.Defs.UNITS.values():
-		if d.race in ["humans", "plants", "blight"] and not d.has("resource") and not Units.Hd._models.has(d.art) and not Units._models.has(d.art):
+		if d.race in ["humans", "blight"] and not d.has("resource") and not Units.Hd._models.has(d.art) and not Units._models.has(d.art):
 			late.append(d.art)
 	ok(late.is_empty(), "who may come to a mission is loaded before it starts: %s" % [late])
 	board.free()
