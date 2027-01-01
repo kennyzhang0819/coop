@@ -69,7 +69,7 @@ The board sets the first two from Alt and the selection, `marks3d.gd` sets `fiel
 - Caps: 2560 small things and 512 held, 512 streaks and 512 held, 320 marks and 256 held, 512 lumps, 256 skins, 64 areas, 768 bars, 8 lights without shadow. Above ten shots in a tick each effect gets thinner (`rich`).
 - Who has a state or a bar to show is sorted out once a tick, not once a frame.
 
-Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 129,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
+Measured with `tools/fx_bench.gd`: 200 fighting and four spells or powers a second on top, headless in the cloud. A tick's events 1.1 ms, the first frame after it 3.5, the next 2.7, 95 % of ticks under 6.2; before the spells were painted 1.0, 3.1, 2.3 and 5.6. What effects add: 27 draws and 125,000 triangles (24 and 163,000 before). What they take of a real graphics card has not been measured apart.
 
 The quality level (`quality3d.gd`) thins effects out: `THICK` and `LIT` in `fx3d.gd` are how much of each and how many lights (0, 6, 8). `some` thins what comes after the 260th small thing of a frame.
 
