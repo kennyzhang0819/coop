@@ -6,7 +6,7 @@ const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Stones := preload("res://view/hd_painted/stones.gd")
-const ART := {"moor_wide": "painted_moor/", "foundry_wide": "painted_foundry_ground/"}
+const ART := {"moor_wide": "painted_moor/", "foundry_wide": "painted_foundry_ground/", "mesa_wide": "painted_mesa_ground/"}
 const MARKS := 0.07 # marks3d.gd, LIFT
 var bad := 0
 

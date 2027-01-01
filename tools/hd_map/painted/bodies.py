@@ -89,7 +89,7 @@ def main():
             cell, turn, scale = CELLS["leaf"][0], math.atan2(*long[np.argmax(np.hypot(*long.T))][::-1]), 1 / 0.95
         else:
             kind = "crack" if luck < 0.20 else "moss" if luck < 0.34 or what == "sunk" and luck < 0.75 else "plain"
-            cell = int(r.choice(CELLS[kind]))
+            cell = int(r.choice(CELLS["plain" if kind == "moss" and D.EMBLEM == "sun" else kind]))  # no moss in the desert
             scale = min(scale, 0.92 / (2 * r0.max()))
         c = np.clip(tone * 255, 0, 255).astype(int)
         sunk, tilt, to = D.mood(seed, what)

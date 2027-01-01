@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/painted_check.gd
+## godot --headless --path . -s tests/painted_check.gd [-- map=moor_wide]
 ## The painted maps: same cells as the sim's, nothing in the way of who walks.
 
 const World := preload("res://sim/world.gd")
@@ -9,7 +9,7 @@ const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
 const Land := preload("res://view/hd_painted/land.gd")
 const Kit := preload("res://view/hd/kit.gd")
-const LOOK_AT := {"mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0], "moor_wide": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry_wide": [Vector2(217.5, 33.5), Vector2(92.5, 82.5), 0]} # a place in shade, one in the sun, crowns at least
+const LOOK_AT := {"mesa_wide": [Vector2(123.5, 176.5), Vector2(52.5, 92.5), 0], "moor_wide": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry_wide": [Vector2(217.5, 33.5), Vector2(92.5, 82.5), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
 
 
@@ -21,6 +21,8 @@ func ok(yes: bool, what: String) -> void:
 func _init() -> void:
 	ok(Land.box_of(Vector2i(176, 160)) == Vector4(-8, -16, 192, 2016.0 / 2048.0) and Land.box_of(Vector2i(240, 240)) == Vector4(-8, -8, 256, 1984.0 / 2048.0), "the pictures of a land follow its size")
 	for name: String in LOOK_AT:
+		if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("map=") and a != "map=" + name):
+			continue
 		var w := World.new()
 		w.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
 		var m := Dresser.of(w.map, name, Looks.of(name))

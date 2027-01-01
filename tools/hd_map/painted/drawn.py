@@ -551,7 +551,7 @@ def lay(c, img, hard):
             runs = step(-0.25, -0.05, U + 0.2 * math.sin(k[4]))
             t = mix(t, np.minimum(1, t * 1.20), step(0.022, 0.008, np.abs(line - 0.030)) * runs)
             t = mix(t, tone * np.array([0.45, 0.53, 0.56]), step(0.024, 0.008, np.abs(line)) * runs * 0.9)
-        elif luck < 0.34 or what == "sunk" and luck < 0.75:  # moss over one side
+        elif EMBLEM != "sun" and (luck < 0.34 or what == "sunk" and luck < 0.75):  # moss over one side
             a = r.uniform(0, 6.28)
             t = mix(t, MOSS * 1.05, step(0.05, 0.16, u * math.cos(a) + v * math.sin(a) + 0.05 * np.sin(u * 17 + k[3]) * np.cos(v * 15) - 0.10) * 0.8)
         sub = img[ys, xs]

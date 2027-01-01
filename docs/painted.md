@@ -169,7 +169,7 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 
 ### The large maps
 
-The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg), the foundry at [15](images/painted/wide-foundry-15.jpg), [24](images/painted/wide-foundry-24.jpg) and [34 m](images/painted/wide-foundry-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
+The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg), the foundry at [15](images/painted/wide-foundry-15.jpg), [24](images/painted/wide-foundry-24.jpg) and [34 m](images/painted/wide-foundry-34.jpg), the mesa at [15](images/painted/wide-mesa-15.jpg), [24](images/painted/wide-mesa-24.jpg) and [34 m](images/painted/wide-mesa-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
 
 | Map | Plan | Ground | Stones and tufts |
 | --- | --- | --- | --- |

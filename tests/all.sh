@@ -20,6 +20,7 @@ list() {
 			long_night|old_bell) for p in rules idle won; do echo "$n part=$p"; done ;;
 			paths) for p in open narrow fight maps view; do echo "$n part=$p"; done ;;
 			view3d) for m in trains nights bell; do echo "$n map=$m"; done ;;
+			painted) for m in moor_wide foundry_wide mesa_wide; do echo "$n map=$m"; done ;;
 			targeting) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
 			*) echo "$n" ;;
 		esac
@@ -43,7 +44,7 @@ fi
 ONE
 chmod +x "$out/one"
 words=$(echo "$*" | tr ' ' '|')
-list | grep -E "${words:-.}" | awk '{print (/^(paths part=maps|demo|shots|bigmap|effects)/ ? 0 : 1), $0}' | sort -s -n -k1,1 | cut -d' ' -f2- > "$out/list" # the long ones first
+list | grep -E "${words:-.}" | awk '{print (/^(paths part=maps|painted|demo|shots|bigmap|effects)/ ? 0 : 1), $0}' | sort -s -n -k1,1 | cut -d' ' -f2- > "$out/list" # the long ones first
 grep -v '^speed' "$out/list" | xargs -P "${JOBS:-4}" -L 1 "$out/one"
 grep -q '^speed' "$out/list" && "$out/one" speed
 if [ -f "$out/bad" ]; then echo "something failed"; rm -r "$out"; exit 1; fi

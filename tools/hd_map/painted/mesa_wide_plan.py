@@ -181,10 +181,12 @@ best(["market", "camp"], [a, b + 1, a + 6, d], up)
 put(T + "column_a", c - 3.2, b + 4.0, up, 0.9, 10, 0, True, up)
 put(M + "relics/drum", c - 2.6, b + 6.0, up, 1.0, 50, 0, True, up)
 a, b, c, d, up = level("the last well")
-full = best(["well"], [(a + c) / 2 - 3, (b + d) / 2 - 2, (a + c) / 2 + 3, (b + d) / 2 + 3], up)
-full += best(["camp"], [a, b + 2, (a + c) / 2 - 1, d], up, full)
-full += best(["weaver", "rugs"], [(a + c) / 2 + 1, b + 3, c, d - 2], up, full)
-for x, y, p, q in ((c - 4.5, b + 2.5, "palm_a", 0.9), (a + 5, b + 2.6, "palm_b", 1.0), (c - 2.2, b + 4.6, "palm_b", 0.9), ((a + c) / 2, b + 2.3, "palm_a", 1.0)):
+PALMS = ((c - 3.6, b + 5.4, "palm_a", 0.9), (a + 3.4, b + 5.6, "palm_b", 1.0), (c - 1.9, b + 7.2, "palm_b", 0.9), ((a + c) / 2 + 2.6, b + 5.0, "palm_b", 0.95))
+full = [(x, y, 0.5) for x, y, _, _ in PALMS]
+full += best(["well"], [(a + c) / 2 - 3, (b + d) / 2 - 1, (a + c) / 2 + 3, (b + d) / 2 + 4], up, full)
+full += best(["camp"], [a, b + 4, (a + c) / 2 - 1, d], up, full)
+full += best(["weaver", "rugs"], [(a + c) / 2 + 1, b + 4, c, d - 1], up, full)
+for x, y, p, q in PALMS:
     trees.append({"piece": M + "palms/" + p, "at": [round(x, 1), round(y, 1)], "size": q, "turn": 15, "foot": -0.15})
 for x, y, p in ((a + 4, b + 3.4, "fern_a"), (c - 5.4, b + 3.3, "bush_b"), (c - 3, b + 5.4, "fern_b")):
     put(L + p, x, y, 0.0, 1.0, r.randrange(360), 0, True)

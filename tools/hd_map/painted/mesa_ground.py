@@ -17,7 +17,7 @@ D.STONE = [col(h) for h in ("#cfae88", "#c6a480", "#d5b892", "#b99674", "#c9ab8e
 D.PALE, D.DARK, D.STRAW = col("#e0c89e"), col("#a58468"), col("#c2ab72")
 D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#a5894f"), col("#8d6c52"), "sun", 0.22
 D.MASS = 0.03
-COOL, FAR, WARM = np.array([0.81, 0.77, 0.80]), np.array([0.74, 0.71, 0.77]), np.array([1.14, 1.03, 0.86])
+COOL, FAR, WARM = np.array([0.87, 0.80, 0.76]), np.array([0.79, 0.73, 0.73]), np.array([1.14, 1.03, 0.86])
 
 SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
 CLAY = col("#d3ab86")
@@ -164,7 +164,7 @@ def shapes(c):
     lie = np.where(on_way > 0.5, ang, 0.40 + (n1 - 0.5) * 0.9)  # the brush goes with the wind
     lie = np.where((inside > 0.5) & (on_way < 0.5), run, lie)
     lie = np.where(far > 0.1, 0.2 + (n2 - 0.5) * 0.5, lie)
-    c.crisp = (0.68 + 0.22 * crisp) * step(0.3, -0.2, far)
+    c.crisp = (0.88 + 0.06 * crisp) * step(0.3, -0.2, far)
     trod = np.zeros_like(rock)
     for _, x0, y0 in G.PLAN["camps"]:
         trod = np.maximum(trod, step(4.3, 3.0, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
