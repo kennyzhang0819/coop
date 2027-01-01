@@ -58,7 +58,7 @@ const NIGHT := 12
 const BLOOD := 13
 const EARTH := 14
 const MIRE := 15
-const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE}
+const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE, "stone": BONE}
 
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
 const TAKES := {

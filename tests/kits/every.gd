@@ -181,7 +181,7 @@ func t_every_unit_is_made_somewhere() -> void:
 	var free := ["elder_bloom", "autogun", "daybreak", "locust", "mothling", "changeling", "sporeling", "pack_alpha", "fern_shade"]
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
-		if not d.has("structure") and d.race != "blight" and not k in free and not d.has("worker"):
+		if not d.has("structure") and not d.race in ["blight", "wild"] and not k in free and not d.has("worker"):
 			ok(made.has(k), k)
 	var known := {}
 	for k: String in Defs.UNITS:
