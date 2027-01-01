@@ -1162,10 +1162,11 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 				hurt(t, b, way, 3.0)
 				jolt(g2, 0.07))
 		"wolf", "mothling", "ore_beetle":
+			var jaw := 0.55 if u.kind == "mothling" else 1.0
 			later(h, func() -> void: # two rows of teeth close
-				film(NAILS, b, 0.62, 0.72, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
-				film(NAILS, b, 0.52, 0.60, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
-				hurt(t, b, way, 1.3, 0.07)
+				film(NAILS, b, 0.62 * jaw, 0.72 * jaw, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.52 * jaw, 0.60 * jaw, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
+				hurt(t, b, way, 1.3 * jaw, 0.07)
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else ICHOR_STAIN, 1.0, 0.8))
 		_:

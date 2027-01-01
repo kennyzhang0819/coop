@@ -12,7 +12,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer | - | Snap Mine, Bomber, Hacker, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust | - | Blowfly, Sporecap, Brood Nest, Mothling, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest | - | Blowfly, Sporecap, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom | - | Bramble Strider, Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
@@ -145,7 +145,7 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
-Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg), [Locust](images/units/locust.jpg),
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg), [Locust](images/units/locust.jpg), [Brood Nest](images/units/nest.jpg),
 
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 

@@ -707,32 +707,6 @@
    }
   }
  },
- "nest": {
-  "faction": "beasts",
-  "height": 1.28,
-  "wide": 1.81,
-  "tris": 3912,
-  "stride": 0.95,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.55,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.34
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "oil_pump": {
   "faction": "humans",
   "height": 2.68,
