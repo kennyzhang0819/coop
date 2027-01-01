@@ -27,7 +27,7 @@ To get there workers mine at 0.35 of their speed on the short way (`mine_pace`):
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd` on the large moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
+`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
 
 | A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
 |---|---|---|---|---|
@@ -299,3 +299,6 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Time Warp `timewarp` | 100 | - | 9 | 7 | - | - | - |  |
 | Recall `recall` | 50 | 89 | anywhere | - | - | - | - |  |
 | Scan `scan` | 50 | - | anywhere | 9 | - | - | - |  |
+| Toll of Stone `toll_stone` | - | 20 | - | 5 | - | - | - |  |
+| Toll of Mending `toll_mend` | - | 20 | - | 8 | - | - | - |  |
+| Toll of Calling `toll_call` | - | 20 | - | - | - | - | - |  |

@@ -4,8 +4,8 @@ extends SceneTree
 ## act=<folder>,<kind>,<foe>[,<how many>[,<foes>[,<frames>[,<ability>]]]]  they meet: a frame every second tick, cut round the fight; near=<metres> for the camera
 ## from=<folder> takes drafts from there. Frames of act: ffmpeg -framerate 10 -i <folder>/%03d.jpg out.mp4
 
-const SUN := Vector2(64, 57)
-const SHADE := Vector2(57.5, 61.5)
+const SUN := Vector2(96, 36)
+const SHADE := Vector2(66, 62)
 var board: Node
 var near := 0.0
 

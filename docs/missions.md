@@ -4,7 +4,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 
 ## Night Freight
 
-The Blight moves its stock by night over our rails. On the large foundry, alone, from a hall, twelve workers and 50 ore.
+The Blight moves its stock by night over our rails. On the foundry, alone, from a hall, twelve workers and 50 ore.
 
 - **Stop the trains.** Eight of them, the first at 4:00, then one about every two minutes, on the upper or the lower track, announced 40 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
 - **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
@@ -35,7 +35,7 @@ Numbers: `data/missions/freight.json`, times in seconds. Trains have `cross`, th
 
 ## The Long Night
 
-The large moor, alone. **By day one goes out and burns, by night one holds.** `data/missions/long_night.json`, `sim/missions/long_night.gd`.
+The moor, alone. **By day one goes out and burns, by night one holds.** `data/missions/long_night.json`, `sim/missions/long_night.gd`.
 
 - **Won** when every house of the Blight is burned: 31, in ten hamlets and its heart. **Lost** when the last hall falls.
 - **Three roads lead to the base, and each is fed by the hamlets beside it.** When the last house beside a road is burned, nobody comes that way any more. So one chooses which side falls silent first: the north is rich and far, the east short, the south winding.

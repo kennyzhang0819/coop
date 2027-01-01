@@ -6,7 +6,7 @@ The owner changed their mind about the first minutes later on 1 January 2027: "w
 
 **Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
 
-Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`, `map=foundry`). Each of the three maps has ten camps: four Bulls, three Hexers, three pairs of Brothers.
+Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`, `map=foundry`). Each of the three maps has fourteen camps.
 
 ## The first minutes
 
@@ -38,7 +38,7 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | Learning | One house a faction teaches everything, three things side by side, five places in its queue; a second one learns three more. What does not fit on its card takes the cell of something that is known or still locked. The Beasts' den itself grows twice (Deep Den, Ancient Den) |
 | Great units | Come late: Thunderer and Cruiser need Heavy Works, Sun Reed, Storm Lotus, Pollen Mother and Canopy Ark need Old Growth, each 150/150 and 60 s. Beasts' middle ones need the Deep Den (200/150, 80 s), Rhino, Brood Moth and Bloodsucker the Ancient Den (300/300, 115 s) |
 | Mending | Houses mend by themselves 5 s after the last hit. Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
-| A second base | Each of the large maps has two places for one: a first near home, a second further out. A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
+| A second base | Each map has two places for one: a first near home, a second further out. A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
 | Production | By hand, with a queue, as in StarCraft II (the owner's decision, in place of production that repeats). Each press puts one unit into the queue, Shift+key five. Five places a house, units and research together; an Archery Hall works at two at once. Paid as it is queued, taken out all comes back. What cannot be paid is refused and says what is missing. Of several houses the one that is free soonest takes it. Each unit of a den needs a larva |
 | Rally | Right click with houses selected: a place, a unit, which the new ones join wherever it is by then, or a thing: ore, a vent, a pump, a house; they go and stand beside it, workers go to work there. On the house itself: no rally point. What falls leaves the point where it was |
 | Bowers | Have no queue: the key takes a unit in hand, a click grows it beside any hall or Bower, or in a field; Shift several. Then the Bower rests |
@@ -53,7 +53,7 @@ Guards mind nobody until somebody hits them or casts at them, then the whole cam
 
 | | Pays | Back after | What to do |
 | --- | --- | --- | --- |
-| **Moor Bull** and wolves, 4 on each map | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
+| **Moor Bull** and wolves, 5 on each map | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
 | **Bog Hexer**, imps and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 

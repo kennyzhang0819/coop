@@ -71,7 +71,7 @@ func _fresh() -> void:
 	w.step()
 	board.look_now()
 	board.look_now()
-	mid = {"nights": Vector2(62, 59), "trains": Vector2(66, 57), "moor": Vector2(68.5, 51.5), "mesa": Vector2(80, 128), "foundry": Vector2(34, 132)}.get(board.name_of, HERE)
+	mid = {"nights": Vector2(62, 59), "trains": Vector2(66, 57), "moor": Vector2(90, 44), "mesa": Vector2(123, 154), "foundry": Vector2(112, 92)}.get(board.name_of, HERE)
 	board.cam.look_at_place(mid)
 	board.units.thrifty = false # nobody waits to be in the picture
 

@@ -110,6 +110,8 @@ func check(name_of: String, board: Node) -> void:
 	ok(scene.Kit.bytes < 250 * 1048576, "%d MB of textures held, packed, in %d sheets" % [scene.Kit.bytes / 1048576, scene.Kit._sizes.size()])
 	var old: Array = scene.Kit._textures.keys().filter(func(n: String) -> bool: return not scene.Kit._used.has(n))
 	ok(scene.Kit._textures.size() < 70 and old.is_empty(), "%d textures of its own and none of the maps before %s" % [scene.Kit._textures.size(), old])
+	var plan := FileAccess.get_file_as_string("res://data/land/painted/%s.json" % name_of)
+	plan += FileAccess.get_file_as_string("res://data/land/themes/%s.json" % JSON.parse_string(plan).theme)
 	for name: String in scene.Kit._textures:
-		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "painted_" + name_of, "moor", "near"]:
+		if "/" in name and name.get_slice("/", 0) != "near" and not name.get_slice("/", 0) in plan: # only from folders its plan or theme names
 			ok(false, "still holds " + name)

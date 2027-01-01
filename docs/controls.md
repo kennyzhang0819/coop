@@ -1,6 +1,6 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`, and the large `moor`, `foundry`, `mesa`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 

@@ -25,6 +25,7 @@ func _init() -> void:
 	board.reveal = true
 	board.cam.look_at_place(MID)
 	w = board.world
+	w.camps.clear() # or pumps rise where they stood
 	for u: RefCounted in w.units.duplicate():
 		if u.d.race == "wild":
 			w.kill(u, null)
@@ -45,7 +46,7 @@ func _init() -> void:
 		drawn(15)
 		ok(drawn(60) <= whole + 2, "%s: and mended it stops" % kind)
 		u.hp = u.hp_max * 0.2
-		board.cam.look_at_place(MID + Vector2(0, 90))
+		board.cam.look_at_place(MID + Vector2(80, 9))
 		drawn(15)
 		ok(board.fx.hearths.count() == 0, "%s: nothing for what is off the screen" % kind)
 		board.cam.look_at_place(MID)

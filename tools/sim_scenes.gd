@@ -15,7 +15,7 @@ const WHAT := {
 }
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
 const FOES: Array[String] = ["shambler", "runner", "shambler", "slinger", "brute", "shambler", "slinger", "ghoul", "bloater", "runner"]
-const MIDS := {"foundry": Vector2(90, 118), "moor": Vector2(150, 74), "mesa": Vector2(80, 118)} # where they meet on the large maps
+const MIDS := {"foundry": Vector2(112, 92), "moor": Vector2(90, 44), "mesa": Vector2(123, 154)} # where they meet on the large maps
 static var side_of := 150 # how many on each side; the sizes named above are for 150
 static var mission := "trains" # the map; on others than trains the places lie as far from the middle of the fight
 static var _south := -1.0 # height of the map if it is the mirrored one, else 0
@@ -24,7 +24,7 @@ static var _south := -1.0 # height of the map if it is the mirrored one, else 0
 ## A place on `trains` as first drawn, high ground in the south; the map was mirrored since, and old versions are measured too.
 static func at(x: float, y: float) -> Vector2:
 	if MIDS.has(mission):
-		return (MIDS[mission] + Vector2(x - 66.0, 57.0 - y)).clamp(Vector2(4, 4), Vector2(172, 156))
+		return (MIDS[mission] + Vector2(x - 66.0, 57.0 - y)).clamp(Vector2(4, 4), Vector2(world.size) - Vector2(4, 4))
 	if _south < 0.0:
 		var m := Defs.read("res://data/maps/trains.json")
 		_south = float(m.size[1]) if m.starts[0][1] < m.size[1] / 2.0 else 0.0

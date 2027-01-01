@@ -10,7 +10,7 @@ const EyeCam := preload("res://view/demo/eye_cam.gd")
 const Panel_ := preload("res://view/demo/panel.gd")
 const Meter := preload("res://view/demo/meter.gd")
 const SHOWN: Array[String] = ["moor", "foundry", "mesa"]
-const FIRST := {"moor": "The ford road"} # where the battle of a map opens: what is painted best
+const FIRST := {"moor": "The north bridge"} # where the battle of a map opens: what is painted best
 const SPEEDS: Array[float] = [0.25, 0.5, 1.0]
 
 var stage := Stage.new()

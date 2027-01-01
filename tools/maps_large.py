@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""The three large maps anew, 240x240: writes data/maps/<name>_wide.json and its plan, docs/images/maps/<name>_wide-plan.jpg, with
-the frame of a 1600x900 screen in it, and measures ways, lanes and empty screens: python3 tools/maps_large.py [moor|foundry|mesa]
-`compare` beside a name: docs/images/maps/<name>_wide-beside.jpg, the old and the new map at one scale."""
+"""The three large maps, 240x240: writes data/maps/<name>.json, its camps in data/camps.json and its plan, docs/images/maps/<name>-plan.jpg,
+with the frame of a 1600x900 screen in it, and measures ways, lanes and empty screens: python3 tools/maps_large.py [moor|foundry|mesa]"""
 import heapq, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -303,20 +302,6 @@ def picture(m, guards, k, roads=(), frame=True):
     return im
 
 
-def compare(name):
-    """Old and new at one scale, a screen's frame in both."""
-    k, pad = 4, 30
-    camps = json.load(open(f"{HERE}/data/camps.json"))["maps"]
-    ims = [picture(json.load(open(f"{HERE}/data/maps/{n}.json")), camps[n], k) for n in (name, name + "_wide")]
-    out = Image.new("RGB", (sum(i.width for i in ims) + pad * 3, max(i.height for i in ims) + pad * 2), (18, 16, 22))
-    d, x = ImageDraw.Draw(out), pad
-    for im, t in zip(ims, ("now: 176 x 160", "new: 240 x 240")):
-        out.paste(im, (x, pad))
-        d.text((x, 4), t, fill="white", font=ImageFont.load_default(20))
-        x += im.width + pad
-    out.save(f"{HERE}/docs/images/maps/{name}_wide-beside.jpg", quality=82, optimize=True)
-
-
 def moor():
     """A ridge in the west with the start on it, a river from north to south with a lake in the middle, and the Blight in the far corner."""
     m = Wide(212)
@@ -365,7 +350,18 @@ def moor():
               "camps": [[160, 88, .8], [184, 46, 1.2], [122, 110, 1.2], [110, 182, 1.0], [70, 197, 1.0]],
               "objectives": [[122, 110], [194, 46], [130, 169], [70, 197]],
               "enemy": {"halls": [[212, 206], [210, 120]], "spines": [[184, 158], [204, 172], [180, 206], [200, 100], [178, 136]], "spores": [[222, 190], [216, 128]]},
-              "sights": [], "scenery": [
+              "sights": [
+                  sight("the north bridge", 119, 42, "armies meet on the bridge over the river", True),
+                  sight("the isle", 122, 112, "a fight on the green isle, water on both sides", True),
+                  sight("the cairn's bluff", 105, 158, "attack up the ramp over the ford", True),
+                  sight("the upper base", 30, 38, "a base at work on the ridge"),
+                  sight("the ridge road", 50, 92, "the ridge between its chapel and the cliff"),
+                  sight("the drowned wood", 150, 74, "a terrace of dead trees"),
+                  sight("the barrow", 194, 48, "the king's grave under its stones"),
+                  sight("the ford", 133, 170, "shallow water over flat stones"),
+                  sight("gallows hill", 70, 197, "a bare hill over bog and mere"),
+                  sight("the gate of the ring", 184, 158, "where the Blight's land begins"),
+                  sight("the heart of the Blight", 208, 202, "its great hall")], "scenery": [
                   scene("the river", "water", [104, 0, 134, 88], "comes down from the north under one bridge"),
                   scene("the lake", "water", [88, 86, 160, 136], "a causeway over an isle"),
                   scene("the lower river", "water", [118, 136, 146, 240], "a wide ford, then a bridge"),
@@ -458,7 +454,18 @@ def foundry():
               "camps": [[114, 140, 1.0], [37, 138, .8], [200, 60, 1.4], [140, 186, 1.0], [74, 158, 1.0], [170, 200, 1.6]],
               "objectives": [[114, 140], [74, 158], [204, 140], [140, 90]],
               "enemy": {"halls": [[212, 214], [58, 200]], "spines": [[174, 200], [195, 186], [114, 170], [66, 190], [42, 166]], "spores": [[204, 204], [52, 206], [120, 168]]},
-              "sights": [], "scenery": [
+              "sights": [
+                  sight("the middle bridge", 114, 140, "two armies meet on a bridge over the chasm", True),
+                  sight("the middle crossing", 112, 102, "a fight across the upper track", True),
+                  sight("the casting floor", 200, 62, "attack up the wide ramp, furnaces behind", True),
+                  sight("the first base", 30, 34, "a base at work, ore to the west"),
+                  sight("the western crossing", 40, 98, "planks between the rails"),
+                  sight("the weighing platform", 140, 80, "high ground over the upper track"),
+                  sight("the chasm's terrace", 79, 113, "the drop at its back"),
+                  sight("the loading stage", 74, 160, "a raised stage over the great yard"),
+                  sight("the lower crossing", 116, 180, "rails sunk in slag"),
+                  sight("the slag bank", 138, 214, "a bank of old slag"),
+                  sight("the heart of the Blight", 210, 208, "its great hall")], "scenery": [
                   scene("great chasm", "chasm", [0, 122, 240, 158], "falls away right across the map; pipes and girders reach over"),
                   scene("steelworks", "ruin", [80, 196, 112, 240], "blast furnaces, chimneys, glowing windows"),
                   scene("crane yard", "ruin", [132, 156, 162, 170], "gantry cranes, stacked containers"),
@@ -543,7 +550,18 @@ def mesa():
               "camps": [[92, 94, .8], [62, 104, 1.0], [60, 141, 1.0], [190, 132, 1.0], [122, 160, 1.6], [150, 130, 1.2]],
               "objectives": [[122, 156], [62, 104], [120, 200], [180, 92]],
               "enemy": {"halls": [[212, 202], [146, 208]], "spines": [[204, 162], [164, 199], [128, 200], [150, 178], [218, 136]], "spores": [[200, 194], [138, 202], [160, 150]]},
-              "sights": [], "scenery": [
+              "sights": [
+                  sight("the temple's front", 123, 156, "a great fight before the temple steps", True),
+                  sight("the eastern gate", 207, 127, "two pillars, room for two armies", True),
+                  sight("the river's bend", 77, 203, "a fight in the dry river", True),
+                  sight("the first base", 34, 36, "a base at work"),
+                  sight("the western canyon", 27, 120, "strata on both sides, late sun"),
+                  sight("the slot", 92, 94, "a narrow canyon in deep shade"),
+                  sight("the western shelf", 62, 104, "a shelf with a look into two canyons"),
+                  sight("the eastern shelf", 180, 94, "an old camp of who cut the tombs"),
+                  sight("the canyon's bend", 36, 142, "the way to the basin goes off here"),
+                  sight("the river's den", 146, 208, "a hall of the Blight in the dry bed"),
+                  sight("the heart of the Blight", 210, 200, "its great hall on a red mesa")], "scenery": [
                   scene("the old temple", "ruin", [108, 121, 140, 140], "steps, columns, a broken roof; the heart of the map"),
                   scene("the spire", "rock", [53, 8, 71, 30], "a needle of rock on the mesa"),
                   scene("the western wall", "rock", [38, 66, 82, 84], "strata, arches"),
@@ -588,9 +606,5 @@ def mesa():
 
 
 if __name__ == "__main__":
-    names = [a for a in sys.argv[1:] if a != "compare"] or ["moor", "foundry", "mesa"]
-    for n in names:
-        if n in globals():
-            globals()[n]()
-            if "compare" in sys.argv:
-                compare(n)
+    for n in sys.argv[1:] or ["moor", "foundry", "mesa"]:
+        globals()[n]()

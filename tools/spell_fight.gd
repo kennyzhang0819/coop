@@ -3,7 +3,7 @@ extends SceneTree
 ## -s tools/spell_fight.gd -- pack=0 map=moor out=<folder> [from=0 to=180] [every=1]. A tick a frame; those before `from` are played, not drawn,
 ## so that several can share the work.
 
-const AT := Vector2(68.5, 51.5)
+const AT := Vector2(96, 36)
 const OURS: Array[String] = ["archer", "archer", "thornblade", "sapper", "dew_lens", "rhino", "archer", "sun_reed", "thornblade", "howitzer"]
 const THEIRS: Array[String] = ["shambler", "shambler", "runner", "brute", "slinger", "shambler", "ghoul", "shambler", "runner", "hulk"]
 # second, who, what, where he stands and where it goes, from the middle
