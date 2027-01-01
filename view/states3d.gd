@@ -92,7 +92,7 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 			if name == "locking":
 				var t: RefCounted = fx.world.unit(u.buffs.locking.v)
 				if t != null:
-					fx.streak_now(Looks.AIM, fx.tip_of(u), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
+					fx.streak_now(Looks.AIM, fx.units.place_of(u.id, "eye", fx.tip_of(u)), fx.body_of(t), 0.045, Color(1.0, 0.2, 0.12, 0.8))
 					fx.puff_now(Looks.SHACKLE, fx.units.top_of(t, 0.5), 0.45, Looks.tone("red"))
 			continue
 		if s.has("over"):

@@ -12,7 +12,7 @@ const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.35 # how high their heads lie
-const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
+const MOODS := {"aligned": "a_", "locking": "l_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -258,9 +258,19 @@ func tip_of(id: int, second := false) -> Vector3:
 	var o: Variant = by_id.get(id)
 	if o == null or o.bones == null:
 		return Vector3.INF
-	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip)).origin
+	return _place(o, o.tip2 if second and o.tip2 >= 0 else o.tip)
+
+
+## Where a bone is, with what the view turns after the clip.
+func place_of(id: int, bone: String, other: Vector3) -> Vector3:
+	var o: Variant = by_id.get(id)
+	return other if o == null or o.bones == null or o.bones.find_bone(bone) < 0 else _place(o, o.bones.find_bone(bone))
+
+
+func _place(o: Dictionary, bone: int) -> Vector3:
+	var at: Vector3 = (o.bones.global_transform * o.bones.get_bone_global_pose(bone)).origin
 	if o.get("turret") != null:
-		var pose: Vector3 = o.bones.get_bone_global_pose(o.tip2 if second and o.tip2 >= 0 else o.tip).origin
+		var pose: Vector3 = o.bones.get_bone_global_pose(bone).origin
 		var pivot: Vector3 = o.bones.get_bone_global_pose(o.turret.bone).origin
 		return o.bones.global_transform * (pivot + (pose - pivot).rotated(Vector3.UP, o.turret.angle))
 	if o.head != null: # turned after the clip, so the pose does not know
@@ -323,8 +333,18 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if blow == "attack":
 		blow = Habits.blow(o, u, tick)
 	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
-	if tick - u.fire_tick < shown:
-		clip = blow.trim_prefix(u.d.pre)
+	var mood := ""
+	for b: String in MOODS:
+		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
+			mood = MOODS[b]
+	if mood != "" and o.play.has_animation(mood + blow):
+		blow = mood + blow
+	var over: String = facts_of(u.d.art).get("clips", {}).get(blow, {}).get("upper", "")
+	if clip == "walk" and over != "": # who fires from a turret as he drives: his wheels go on
+		if u.fire_tick > 0 and u.fire_tick != o.get("fired", -1) and tick - u.fire_tick < 4:
+			_layer(o).start(o.play.get_animation(blow), over)
+	elif tick - u.fire_tick < shown:
+		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
@@ -333,10 +353,6 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
-	var mood := ""
-	for b: String in MOODS:
-		if u.buff(b) and o.play.has_animation(MOODS[b] + "idle"):
-			mood = MOODS[b]
 	var slow := 0.12 if mood == o.get("mood", "") else 0.45
 	for name: String in [mood + u.d.pre + clip, u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
@@ -446,6 +462,13 @@ func _spell(u: RefCounted) -> String:
 	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
 
 
+func _layer(o: Dictionary) -> Layer:
+	if o.get("layer") == null:
+		o["layer"] = Layer.new()
+		o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
+	return o.layer
+
+
 func heals(u: RefCounted, tick: int) -> bool:
 	return u.d.has("heal") and tick - u.cast_tick < 6 and u.cast_tick > int(cast_at.get(u.id, -1))
 
@@ -470,10 +493,7 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 	if o.get("cast", -1) != since:
 		o["cast"] = since
 		if facts.has("upper"):
-			if o.get("layer") == null:
-				o["layer"] = Layer.new()
-				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
-			o.layer.start(p.get_animation(clip), facts.upper)
+			_layer(o).start(p.get_animation(clip), facts.upper)
 		if not busy:
 			var again := p.current_animation == clip
 			if again:

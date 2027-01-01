@@ -21,60 +21,6 @@ def wheel(at, r, w, bone, spokes=4, tyre="mech_dark", hub="gold", light=None, st
     return [p.move(x, y, z).on(bone) for p in out]
 
 
-def rover():
-    m = Model("rover", "humans")
-    r = 0.24
-    m.bone("hull", (0, 0, 0.45))
-    m.bone("turret", (-0.18, 0, 0.78), "hull")
-    m.bone("barrel", (0.15, 0, 0.92), "turret")
-    m.bone("tip", (1.12, 0, 0.92), "barrel")
-    m.bone("flag", (-0.42, 0, 1.0), "turret")
-    xs = (-0.6, -0.02, 0.6)
-    for i, x in enumerate(xs):
-        m.bone(f"axle{i}", (x, 0, r))
-        m.add(both(*wheel((x, 0.5, r), r, 0.2, f"axle{i}", light=CYAN, studs=12)))
-    # Rocker arms, each wheel on its own.
-    for i, x in enumerate(xs):
-        m.add(both(hull([(x - 0.06, 0.32, r - 0.05), (x + 0.06, 0.32, r - 0.05), (x - 0.06, 0.4, r + 0.06), (x + 0.06, 0.4, r + 0.06), (x * 0.65 - 0.06, 0.3, 0.6), (x * 0.65 + 0.06, 0.3, 0.6), (x * 0.65, 0.4, 0.58)], "mech_dark", 0.014)), bone="hull")
-    # A slim hull, high in the middle, its nose cut like a chisel.
-    m.add(hull([(0.86, 0.13, 0.42), (0.8, 0.15, 0.52), (0.36, 0.28, 0.36), (0.3, 0.3, 0.7), (-0.66, 0.28, 0.38), (-0.74, 0.3, 0.68), (-0.1, 0.24, 0.8), (-0.6, 0.24, 0.78)], "mech", 0.025, both=True), bone="hull")
-    m.add(hull([(0.77, 0.12, 0.535), (0.33, 0.24, 0.695), (0.75, 0.09, 0.57), (0.3, 0.2, 0.735), (0.13, 0.22, 0.745), (0.13, 0.18, 0.775)], bevel=0.012, both=True).team(), bone="hull")
-    m.add(both(block((-0.18, 0.31, 0.66), (0.95, 0.03, 0.05), "gold", 0.008), hull([(0.12, 0.3, 0.62), (0.28, 0.3, 0.62), (0.4, 0.34, 0.42), (0.56, 0.32, 0.42), (0.12, 0.34, 0.6), (0.28, 0.34, 0.6)], bevel=0.008).team(),
-               lathe([(0, 0.06), (0.05, 0.075), (0.05, 0.05), (0, 0)], 8, "gold").scale(-1, 1, 1).move(-0.74, 0.17, 0.6), gem((-0.77, 0.17, 0.6), (0.05, 0.05, 0.05), (-1, 0, 0))), bone="hull")
-    # A small turret and a long rail of light.
-    m.add(hull([(0.18, 0.12, 0.8), (0.16, 0.1, 0.98), (0.0, 0.2, 0.8), (-0.3, 0.18, 0.8), (-0.42, 0.12, 0.84), (-0.02, 0.13, 1.06), (-0.34, 0.11, 1.03)], "mech_pale", 0.02, both=True), bone="turret")
-    m.add(gem((0.06, 0, 1.06), (0.1, 0.08, 0.07)), both(tube([(-0.05, 0.13, 1.06), (-0.4, 0.11, 1.05), (-0.52, 0.09, 1.0)], [0.022] * 3, 4, "gold")), bone="turret")
-    for q in (0.075, -0.075):
-        m.add(hull([(0.12, 0.03, 0.86), (0.12, 0.03, 0.98), (1.08, 0.022, 0.88), (1.08, 0.022, 0.96), (1.14, 0.015, 0.92)], "mech_dark", 0.01, both=True).move(0, q, 0), bone="barrel")
-    m.add(lathe([(0.1, 0.075), (1.04, 0.065), (1.12, 0)], 8).move(0, 0, 0.92).glow(WHITE, CYAN, (1.05, 0, 0.92), 0.8), bone="barrel")
-    for x in (0.28, 0.52, 0.76, 1.0):
-        m.add(ring((x, 0, 0.92), 0.135, 0.06, 8, hole=0.08), bone="barrel")
-    m.add(rod((-0.42, 0, 0.98), (-0.44, 0, 1.3), 0.018, None, "gold", 4), bone="turret")
-    m.add(slab([(-0.44, 1.29), (-0.62, 1.32), (-0.86, 1.24), (-0.74, 1.2), (-0.86, 1.1), (-0.62, 1.12), (-0.44, 1.08)], 0.025, bevel=0).team(), bone="flag")
-    m.info["stride"] = round(2 * math.pi * r, 3)
-
-    def walk(t):
-        d = {"hull": dict(p=(0, 0, 0.012 * wave(t, 2)), r=(1.5 * wave(t), 1.2 * wave(t, 2, 0.2), 0)), "turret": (0, -1.2 * wave(t, 2, 0.2), 0), "flag": (0, 0, 16 * wave(t, 2))}
-        for i in range(3):
-            d[f"axle{i}"] = dict(r=(0, 360 * t, 0), p=(0, 0, 0.012 * max(0, wave(t, 1, i / 3))))
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.07, 1), (0.6, 0))
-        return {"barrel": dict(p=(-0.16 * k, 0, 0), r=(0, -2 * k, 0)), "hull": dict(r=(0, -2.5 * k, 0), p=(-0.03 * k, 0, 0)), "flag": (0, 0, 12 * wave(t))}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1))
-        u = curve(t, (0, 0), (0.25, 0.4), (0.6, 0))
-        return {"hull": dict(p=(0, 0, -0.2 * k), r=(8 * k, 7 * k, 0)), "turret": dict(p=(-0.35 * k, -0.3 * k, u - 0.12 * k), r=(35 * k, -14 * k, -40 * k)), "barrel": (0, 14 * k, 0), "axle2": dict(p=(0.35 * k, 0, 0), r=(0, 140 * k, 0)),
-                "axle0": dict(p=(-0.15 * k, 0, 0), r=(0, -60 * k, 0))}
-    m.clip("idle", 3.0, lambda t: {"turret": (0, 0, 6 * wave(t)), "hull": dict(p=(0, 0, 0.004 * wave(t, 6))), "flag": (0, 0, 12 * wave(t, 2))}, True)
-    m.clip("walk", 0.4, walk, True)
-    m.clip("attack", 0.7, attack, hit=0.0)
-    m.clip("death", 1.1, death)
-    m.build()
-
-
 def snapmine():
     m = Model("snapmine", "humans")
     Z = 0.42

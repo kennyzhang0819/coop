@@ -1333,32 +1333,6 @@
    }
   }
  },
- "rover": {
-  "faction": "humans",
-  "height": 1.32,
-  "wide": 1.99,
-  "tris": 4022,
-  "stride": 1.508,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.1,
-    "loop": false
-   }
-  }
- },
  "safehouse": {
   "faction": "humans",
   "height": 2.85,

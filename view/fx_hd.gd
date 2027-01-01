@@ -876,6 +876,9 @@ func _on_fire(e: Dictionary) -> void:
 		return
 	var t: RefCounted = world.unit(e.t)
 	var look := Looks.read(e.w.fx)
+	if u.buff("locking") and t != null: # the sim sends no shot for these
+		Humans.locked(self, u, t, e)
+		return
 	if look.how in ["p", "s"]:
 		return # its shot does the rest
 	var b := body_of(t) if t != null else land_at(e.to, 0.6)
