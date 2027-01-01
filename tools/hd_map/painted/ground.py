@@ -257,7 +257,7 @@ SAND, SANDLIT, SANDEDGE = col("#877c64"), col("#988b6e"), col("#655d4c")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
 WATER = [col(h) for h in ("#86b8a4", "#4c9096", "#3c7486", "#2c5870", "#68a3a6")]  # shoal, near, far, deep, where the wind runs
 ROCK, MOSS = col("#68716f"), col("#62773f")
-COOL, FAR, WARM = np.array([0.47, 0.64, 0.68]), np.array([0.39, 0.57, 0.64]), np.array([1.40, 1.25, 0.92])  # the light of the day, and of the places that matter
+COOL, FAR, WARM = np.array([0.55, 0.73, 0.75]), np.array([0.50, 0.69, 0.73]), np.array([1.42, 1.27, 0.94])  # the light of the day, and of the places that matter
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 

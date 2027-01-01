@@ -59,6 +59,11 @@ def sizes(root):
 
 
 SIZES = sizes(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art3d", "hd"))
+for k_, v_ in list(SIZES.items()):  # the foundry's pieces come in layers of one name, listed as brick
+    if k_.startswith(("painted_foundry/iron/", "painted_foundry/brass/", "painted_foundry/lit/")) and not k_.endswith("crane"):
+        b_ = "painted_foundry/brick/" + k_.split("/")[-1]
+        o_ = SIZES.get(b_, v_)
+        SIZES[b_] = [min(o_[0], v_[0]), min(o_[1], v_[1]), max(o_[2], v_[2]), max(o_[3], v_[3]), max(o_[4], v_[4])]
 
 
 P_, T_ = "painted/props/", "painted/timber/"

@@ -62,6 +62,8 @@ func _steps() -> void:
 	for q: Array in look.get("signals", []):
 		_signal(q[0], Vector2(q[1], q[2]))
 	_lamplight(look.get("lamps", []))
+	for i: int in look.get("blight", []).size() if look.has("roots") else 0:
+		_den(i, look.blight[i])
 	var box := PaintedLand.box_of(ground.size)
 	for m: ShaderMaterial in materials:
 		m.set_shader_parameter("painted_box", box)
@@ -235,6 +237,59 @@ func _signal(name: String, p: Vector2) -> void:
 
 
 ## The light that windows and lamps throw on the ground before them.
+var dens: Array = [] # {at, node, patch, there, on}: the Blight's ground by the map's halls
+
+
+## Shows the ground of the Blight where its dens stand, and lets it wither where one has fallen: called each frame with where they are.
+func show_dens(halls: Array, delta: float) -> void:
+	for d: Dictionary in dens:
+		var on := halls.any(func(p: Vector2) -> bool: return p.distance_to(d.at) < 4.0)
+		var to := 1.0 if on else 0.0
+		if d.there == to:
+			continue
+		d.there = to if on else move_toward(d.there, 0.0, delta / 12.0)
+		d.node.visible = d.there > 0.0
+		d.patch.set_shader_parameter("there", d.there)
+		for r: Node3D in d.roots:
+			r.position.y = r.get_meta("up") - (1.0 - d.there) * 0.5
+
+
+func _den(i: int, q: Array) -> void:
+	var at := Vector2(q[0], q[1])
+	var up: float = ground.height_at(at)
+	var n := Node3D.new()
+	n.name = "den_%d" % i
+	n.visible = false
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_patch.gdshader")
+	m.render_priority = -20 # under rings, zones and marks
+	m.set_shader_parameter("skin", Kit.texture("near/blight"))
+	m.set_shader_parameter("there", 0.0)
+	if theme.has("day"):
+		m.set_shader_parameter("day", Kit.texture((land as PaintedLand).ground_art() + "day"))
+		m.set_shader_parameter("has_day", 1.0)
+	var p := PlaneMesh.new()
+	p.size = Vector2(24, 24)
+	var patch := MeshInstance3D.new()
+	patch.mesh = p
+	patch.material_override = m
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.position = Vector3(at.x, up + 0.02, at.y)
+	n.add_child(patch)
+	materials.append(m)
+	var roots: Array = []
+	for r: Dictionary in look.get("roots", []):
+		if int(r.den) == i:
+			var k := Node3D.new()
+			k.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(r.turn)).scaled(Vector3.ONE * float(r.size)), Vector3(r.at[0], r.at[2], r.at[1]))
+			k.set_meta("up", float(r.at[2]))
+			_piece(k, r.piece, Transform3D(), (builder as PaintedBuilder).material(String(r.piece).get_base_dir()))
+			n.add_child(k)
+			roots.append(k)
+	node.add_child(n)
+	dens.append({"at": at, "node": n, "patch": m, "there": 0.0, "roots": roots})
+
+
 ## Light on the ground round flames: [x, y, how wide, colour, height]. All of one map have one colour.
 func _lamplight(all: Array) -> void:
 	if all.is_empty():

@@ -171,7 +171,7 @@ class Land:
             squares.append([round(x, 2), round(y, 2), 4.2, round((turn + 45) % 90 - 45), 0.36])
         k["roads"], k["floors"], k["squares"] = self.roads, [f for f in floors if all(math.hypot(f[0] - s[0], f[1] - s[1]) > f[2] + s[2] - 1 or [f[0], f[1]] in m["starts"] for s in squares)], squares
         k["boards"] = [[[round(r["foot"][0] - r["up"][0] * 0.3, 2), round(r["foot"][1] - r["up"][1] * 0.3, 2)], r["up"], r["long"] + 0.6, r["wide"], 1.2] for r in self.ramps]
-        k["paving"] = [[self.w / 2, self.h / 2, 900, 0.32]] + [[f[0], f[1], round(f[2] * 2.9, 1), 0.86] for f in floors] + [[s[0], s[1], 13, 0.9] for s in squares] + [[*r["head"], 11, 0.8] for r in self.ramps]
+        k["paving"] = [[self.w / 2, self.h / 2, 900, 0.42]] + [[f[0], f[1], round(f[2] * 2.9, 1), 0.86] for f in floors] + [[s[0], s[1], 13, 0.9] for s in squares] + [[*r["head"], 11, 0.8] for r in self.ramps]
         k["lights"] = [[f[0], f[1] + 0.8, round(f[2] * 1.55, 1), 1.0 if f[2] > 5 else 0.9] for f in floors] + [[s[0], s[1], 7.5, 0.95] for s in squares] + [[(r["foot"][0] + r["head"][0]) / 2, (r["foot"][1] + r["head"][1]) / 2, 7.5, 0.75] for r in self.ramps]
         k["lights"] += self._rest(k["lights"])
         k["islands"] = self.islands()
