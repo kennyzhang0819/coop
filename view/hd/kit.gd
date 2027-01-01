@@ -110,7 +110,7 @@ static func begin(theme: String, text: String) -> void:
 			if _textures[name].get_format() == Image.FORMAT_RGBA8 and (at_once or _whole(name)):
 				_textures.erase(name)
 	var names := {}
-	for f in DirAccess.get_files_at(DIR + theme):
+	for f in DirAccess.get_files_at(DIR + theme) if DirAccess.dir_exists_absolute(DIR + theme) else PackedStringArray():
 		if f.ends_with(".webp"):
 			names[theme + "/" + f.get_basename()] = true
 	var r := RegEx.create_from_string("[a-z_0-9]+(/[a-z_0-9]+)*")

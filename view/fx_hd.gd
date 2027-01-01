@@ -233,7 +233,7 @@ func skin_of(t: RefCounted, at: Vector3, way: Vector3) -> Vector3:
 
 
 func facts_of(u: RefCounted) -> Dictionary:
-	return (Hd.facts if Units.hd and Hd.has(u.d.art) else Units._facts).get(u.d.art, {})
+	return Units.facts_of(u.d.art)
 
 
 ## Seconds from the order to fire until the clip lets go.

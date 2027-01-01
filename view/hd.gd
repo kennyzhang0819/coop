@@ -1,18 +1,13 @@
 extends RefCounted
-## Loads the units of tools/models_hd from their bytes: art3d/units_hd/<name>.glb, .json, .lod and three pictures.
+## Loads the baked units from their bytes, <name>.glb, .json, .lod and three pictures: the painted one of art3d/units_painted/, else the
+## HD one of art3d/units_hd/ that stands in for it.
 
 const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 const PAINTED := preload("res://view/shaders3d/unit_painted.gdshader")
 const INK := preload("res://view/shaders3d/unit_ink.gdshader")
 
-static var DIR := "res://art3d/units_hd/"
-static var PAINTED_DIR := "res://art3d/units_painted/"
-static var painted := false: # the painted look (`paint=1`, docs/painted.md), for whom there is one
-	set(on):
-		if on != painted:
-			painted = on
-			for kept: Dictionary in [facts, _models, _looks, _maps, _paints]:
-				kept.clear()
+const DIR := "res://art3d/units_hd/"
+const PAINTED_DIR := "res://art3d/units_painted/"
 static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]
@@ -28,7 +23,7 @@ static func has(name: String) -> bool:
 
 
 static func _is_painted(name: String) -> bool:
-	return painted and FileAccess.file_exists(PAINTED_DIR + name + ".json")
+	return FileAccess.file_exists(PAINTED_DIR + name + ".json")
 
 
 static func _dir(name: String) -> String:

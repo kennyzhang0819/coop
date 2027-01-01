@@ -9,7 +9,6 @@ const Bodies := preload("res://view/fx_bodies.gd")
 
 
 func _init() -> void:
-	Units.hd = true
 	if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a in ["part=kinds", "part=battle"]):
 		data()
 		if "part=data" in OS.get_cmdline_user_args():

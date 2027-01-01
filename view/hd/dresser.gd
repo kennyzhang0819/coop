@@ -39,9 +39,9 @@ static func read(path: String) -> Dictionary:
 	return d
 
 
-## The plan a map is dressed by: with paint=1 the painted one, where there is one (docs/painted.md).
+## The plan a map is dressed by: the painted one, where there is one (docs/painted.md).
 static func plan_of(name: String) -> String:
-	return "painted/" + name if "paint=1" in OS.get_cmdline_user_args() and has("painted/" + name) else name
+	return "painted/" + name if has("painted/" + name) else name
 
 
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
