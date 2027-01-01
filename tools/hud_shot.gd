@@ -31,6 +31,7 @@ var crowd: Array = []
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	board.setup.ally = "gardener" # for `allied`, and the two sides of a fight
 	root.add_child(board)
 	await process_frame

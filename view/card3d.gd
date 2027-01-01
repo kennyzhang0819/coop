@@ -7,7 +7,7 @@ const Keys := preload("res://view/keys.gd")
 const CELLS := 12
 const BACK := 11
 # what a hall builds, in this order; anything else a race builds comes after
-const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bone_altar", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
+const FIRST: Array[String] = ["citadel", "oil_pump", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bile_pump", "bone_altar", "bloomwood", "sap_tap", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
