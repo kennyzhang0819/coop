@@ -27,20 +27,6 @@ def dye(m, tones):
             p.skins = [skin(s, tones[p.name]) for s in p.skins]
 
 
-def own(m, colours):
-    """Takes the owner's colour off parts of the HD model and gives them one of their own: {name: colour}."""
-    def wrap(skin, col):
-        def f(c):
-            d = dict(skin(c))
-            d["col"] = mix(d["col"], steel(col)(c)["col"], d["team"])
-            d["team"] = np.zeros_like(d["team"])
-            return d
-        return f
-    for p in m.parts:
-        if p.name in colours:
-            p.skins = [wrap(s, colours[p.name]) if s else s for s in p.skins]
-
-
 def spot(part, toward, near=0.05):
     """The place on a part that lies farthest `toward` a direction from its middle, and which way is out there."""
     v = part.hi.v

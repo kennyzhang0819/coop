@@ -246,7 +246,7 @@ static func cast_lock_on(s: S, u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t != null:
 		s.lay(S.COG, S.BLOOD, s.fx.body_of(t, 0.0) + Vector3(0, 0.04, 0), t.r + 2.0, t.r + 0.4, 0.4, 8.0, 0.0, 0.0, Color.WHITE, -3.0, t.air)
-		s.stroke(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.05, 0.03, 0.3, 0.0, 0, 0.1, 0.6)
+		s.stroke(S.BLOOD, s.fx.units.place_of(u.id, "eye", s.fx.tip_of(u)), s.fx.body_of(t), 0.05, 0.03, 0.3, 0.0, 0, 0.1, 0.6)
 
 
 ## Who is locked on bears four red wedges, and a thread leads to the gun.
@@ -256,7 +256,7 @@ static func state_locking(s: S, u: RefCounted, _at: Vector3, _tick: float, _delt
 		return
 	var b: Vector3 = s.fx.body_of(t) + s.fx.cam.basis.z * (t.r + 0.3)
 	if s.fx.world.tick - u.fire_tick > 20: # then his tracers show it
-		s.stroke_now(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
+		s.stroke_now(S.BLOOD, s.fx.units.place_of(u.id, "eye", s.fx.tip_of(u)), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
 	var far: float = t.r * 0.8 + 0.45 + 0.05 * sin(s.fx.now * 8.0)
 	for i in 4:
 		var w: float = PI / 4.0 + i * PI / 2.0
