@@ -6,6 +6,6 @@
  "steep": "3a3538",
  "vent": {"piece": "painted/seep/lip_a", "gas": "e9c39a38", "light": "ffc890"},
  "light": {"paint": {"lit": [0.96, 0.9, 0.92], "shade": [0.24, 0.42, 0.6], "soft": 0.16, "floor": 0.02, "hollow": 0.5, "blur": 2.2}, "tiers": true, "deep": -7.2, "water": -0.7, "calm": 1.0, "tall": 2.6, "sun": "ffdcc0", "sun_power": 0.66, "sun_way": [-0.8, 0.86, 0.42], "fill": "cfe0ff", "fill_power": 0.25, "sky": "86a6c4", "bounce": "8a7f96", "ambient_power": 0.52, "exposure": 1.0, "void": "1e212c", "tint_low": [1, 1, 1], "tint_high": [1, 1, 1]},
- "layers": ["iron", "brass", "lit"],
+ "layers": ["lit"],
  "under": "7a3526"
 }

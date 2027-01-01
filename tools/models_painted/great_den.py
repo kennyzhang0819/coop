@@ -30,9 +30,9 @@ def rock(c):
     a = mix(T("#37302c"), T("#51463e"), step(-0.05, 0.05, up))
     a = mix(a, T("#6f6252"), step(0.48, 0.58, up))
     a = mix(a, T("#4a3a30"), step(0.34, 0.22, P[:, 2] + 0.22 * (n - 0.5)) * 0.85)
-    moss = step(0.52, 0.57, paint.noise(P, 0.45, 2, 13)) * step(0.42, 0.56, c.N[:, 2])
-    a = mix(a, T("#3c4026"), moss)
-    a = mix(a, T("#555732"), moss * step(0.62, 0.67, paint.noise(P, 0.30, 2, 13) + 0.1 * c.N[:, 2]))
+    moss = step(0.56, 0.61, paint.noise(P, 0.45, 2, 13)) * step(0.42, 0.56, c.N[:, 2]) * step(0.15, 0.35, P[:, 2])
+    a = mix(a, T("#57503a"), moss)
+    a = mix(a, T("#716745"), moss * step(0.62, 0.67, paint.noise(P, 0.30, 2, 13) + 0.1 * c.N[:, 2]))
     # the throat: warm at the lips, nothing behind
     r = np.hypot(P[:, 1] / 0.86, (P[:, 2] - 0.70) / 0.98)
     inside = step(1.10, 1.00, r) * step(0.2, 0.35, P[:, 0])

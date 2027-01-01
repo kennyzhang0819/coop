@@ -122,7 +122,7 @@ With the commanders of 1 January 2027, their powers used and no nodes. Two games
 | Hard | 1 of 2 | 2 of 2 | 0 of 2 | 18:00 to 18:25 |
 | Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
 
-- Hard was played once more after bosses stand still while they draw back: The Long Night was then won 6 of 6, with its nights raised from 1.2 to 1.45 (`by`) 5 of 6. Six games say little; it is still on the easy side. Normal of The Long Night, Easy and Cruel were not played again.
+- Hard was played once more after bosses stand still while they draw back: The Long Night was then won 6 of 6, with its nights raised from 1.2 to 1.45 (`by`) 5 of 6. Six games say little; it is still on the easy side. Normal and Easy of both were won by every commander after it (The Long Night 15:52 to 19:19 on Normal, 14:33 to 17:06 on Easy; the bell at 85 to 87% on Easy). Cruel was not played again.
 - Cruel with all twelve nodes, three games each (the commanders' session, before that change): Long Night, Marshal 1; Old Bell, Shepherd 3; the others none.
 - **The Gardener loses The Old Bell on Hard, 8 of 8 counted over two sessions**, mostly to the last assault. Traced in one game: her bell is down to a quarter by then, and she has 16 to 21 dear units, some far off, against a crowd of cheap ones. It is the wear of the whole game and what the script builds, more than the last assault; nothing was changed for it.
 - **Nobody is hit in the first three to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.

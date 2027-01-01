@@ -59,7 +59,7 @@ def tunnel_worm(textures=True):
             groove = np.maximum(step(0.018, 0.006, np.abs(line - 0.225)), step(0.018, 0.006, np.abs(line - 0.545)))
             a = a * (1 - 0.35 * groove)[:, None]
             a = mix(a, tile("#96866f", t.n), step(0.92, 0.95, v + 0.02 * np.sin(u * 31)))
-            a = mix(a, tile("#3c4226", t.n), step(0.67, 0.71, paint.noise(t.P, 0.22, 2, 30 + seed)) * step(0.3, 0.5, t.N[:, 2]))
+            a = mix(a, tile("#57503a", t.n), step(0.67, 0.71, paint.noise(t.P, 0.22, 2, 30 + seed)) * step(0.3, 0.5, t.N[:, 2]))
             return paint.plain(t, a, 0.95, 0.0, 0.0, edgy=0.8)
         return s
     MID = np.array((-0.42, 0, 0.30))

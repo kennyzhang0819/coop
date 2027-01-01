@@ -1,32 +1,10 @@
-"""Rock and turf of the painted moor: python3.13 tools/hd_map/painted/stones.py [rocks|stones|turf]. block_* step down from high ground
-over the gap before it (top edge at y = 0, foot 1.6 m before it, 2 m high); wall_* rise behind; bank_* hold the water back, their
-top at 1.6; lip_* is turf that hangs over an edge at z = 0."""
+"""The turf of the painted moor, python3.13 tools/hd_map/painted/stones.py: lip_* hangs over an edge at z = 0. Its rock is cliffs.py."""
 import random
 import sys
 
 import brush
-from brush import ROCK, TURF, plain, sculpt, worn
-from sculpt import Vector, bmesh, hewn
-
-
-def chunks(seed, w, h, rows, lean, deep=1.3, n=None):
-    """One to three great blocks, no two as wide, some leaning, in rows that step back."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    z = -0.25
-    for i, t in enumerate(rows):
-        t = t * h / sum(rows) + (0.25 if i == 0 else 0)
-        m = n or r.choice((1, 2, 2))
-        cuts = sorted([0, 1] + [(j + r.uniform(-0.24, 0.24)) / m for j in range(1, m)])
-        for a, b in zip(cuts, cuts[1:]):
-            l = (b - a) * w
-            k = i / max(1, len(rows) - 1)
-            front = lean * k - lean + r.uniform(-0.16, 0.04)
-            top = z + t + (r.uniform(-0.20, 0.10) if i < len(rows) - 1 else r.uniform(-0.12, 0.05))
-            hewn(bm, r, ((a + b) / 2 * w - w / 2, front + deep / 2, (z + top) / 2), (l * 1.06, deep, (top - z) * 1.04), r.gauss(0, 0.13), 0.09, 0.7, 0.13)
-        z += t
-    sculpt.hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.30 - lean * 0.2, -0.2), (deep, -0.2), (0.35, h - 0.30), (deep, h - 0.22))])  # so that no gap is a hole
-    return bm
+from brush import TURF, plain, sculpt
+from sculpt import Vector, bmesh
 
 
 def lip(seed, w=2.3):
@@ -56,14 +34,6 @@ def lip(seed, w=2.3):
     return bm
 
 
-def rocks():
-    brush.HIGH = [0.1, 1.5]  # cool and dark at the foot
-    made = [(f"block_{n}", chunks(s, w, 2.06, rows, 1.35, 1.35, m), 430, worn, 0.05) for n, s, w, rows, m in (("a", 1, 2.6, (1,), 1), ("b", 2, 3.0, (1.3, 0.8), 2), ("c", 3, 2.8, (1,), 2), ("d", 4, 2.5, (0.9, 1.3), 1), ("e", 5, 3.1, (1,), 3))]
-    made += [(f"wall_{n}", chunks(s, 3.6, h, rows, 0.7, 1.9), 560, worn, 0.06) for n, s, h, rows in (("a", 11, 3.0, (1.5, 1)), ("b", 12, 3.8, (1.6, 1.2)), ("c", 13, 2.4, (1,)), ("d", 14, 5.4, (1.9, 1.5, 1.1)))]
-    made += [(f"bank_{n}", chunks(s, 2.5, 1.58, (1,), 0.3, 1.0), 260, worn, 0.05) for n, s in zip("abc", (21, 22, 23))]
-    sculpt.bake("rocks", made, ROCK, 2048, 8, 0.16)
-
-
 def turf():
     brush.HIGH = []
     sculpt.SOFT = 2
@@ -71,6 +41,6 @@ def turf():
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("rocks", "turf"):
+    for s in sys.argv[1:] or ("turf",):
         sculpt.begin()
         globals()[s]()

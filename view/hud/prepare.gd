@@ -202,7 +202,7 @@ static func _picture(id: String) -> String:
 
 
 func _card(m: Dictionary, x: float, y: float, w: float) -> float:
-	var h := 64.0 if m.id != "" else 42.0
+	var h := 64.0
 	var r := R(x, y, w, h)
 	var locked: bool = not m.get("open", true)
 	var st := spot(r, "game_" + m.id, _choose.bind("game", m.id) if not locked else func() -> void: pass)
@@ -231,9 +231,9 @@ func _won(id: String, x: float, y: float) -> void:
 
 
 func _chosen(m: Dictionary, x: float, y: float, w: float) -> float:
-	var high := 150.0 if m.id != "" else 0.0
+	var high := 150.0
 	var lines: Array = m.get("goals", [])
-	var tall := high + (14.0 if high > 0.0 else 44.0)
+	var tall := high + 14.0
 	tall += Brush.lines(m.text, font(15), (w - 32) * k).size() * 18.3 + 8.0
 	for g: String in lines:
 		tall += Brush.lines(g, font(15), (w - 50) * k).size() * 18.3 + 2.0
@@ -241,19 +241,15 @@ func _chosen(m: Dictionary, x: float, y: float, w: float) -> float:
 	if m.id == "":
 		tall += 72.0
 	glass(x, y, w, tall)
-	spot(R(x, y, w, tall if m.id != "" else 40.0), "game_" + m.id, func() -> void: pass)
+	spot(R(x, y, w, tall if m.id != "" else high), "game_" + m.id, func() -> void: pass)
 	var at := y
-	if high > 0.0:
-		var r := R(x + 2, y + 2, w - 4, high)
-		if not fill("missions/" + m.id, r):
-			fade(r, Color("3a3430"), Color("1c1816"))
-		fade(Rect2(r.position + Vector2(0, r.size.y * 0.55), Vector2(r.size.x, r.size.y * 0.45)), Color(0.05, 0.045, 0.04, 0.0), Color(0.05, 0.045, 0.04, 0.92))
-		text(x + 16, y + high - 16, m.name, 24, Brush.GOLD, -1, true, true)
-		_won(m.id, x + w - 14, y + high - 16)
-		at += high + 12
-	else:
-		text(x + 16, y + 21, m.name, 20, Brush.GOLD, -1, true)
-		at += 40
+	var top := R(x + 2, y + 2, w - 4, high)
+	if not fill(_picture(m.id), top):
+		fade(top, Color("3a3430"), Color("1c1816"))
+	fade(Rect2(top.position + Vector2(0, top.size.y * 0.55), Vector2(top.size.x, top.size.y * 0.45)), Color(0.05, 0.045, 0.04, 0.0), Color(0.05, 0.045, 0.04, 0.92))
+	text(x + 16, y + high - 16, m.name, 24, Brush.GOLD, -1, true, true)
+	_won(m.id, x + w - 14, y + high - 16)
+	at += high + 12
 	at = words(x + 16, at, m.text, 15, w - 32, Brush.CREAM) + 6
 	for g: String in lines:
 		var more := g.begins_with("Bonus")

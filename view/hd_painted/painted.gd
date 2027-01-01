@@ -214,7 +214,7 @@ func _signal(name: String, p: Vector2) -> void:
 	n.position = Vector3(p.x, 3.3, p.y + 0.12)
 	var arm := Node3D.new()
 	n.add_child(arm)
-	_piece(arm, art + "iron/signal_arm", Transform3D())
+	_piece(arm, art + "brick/signal_arm", Transform3D())
 	var lamp := ShaderMaterial.new()
 	lamp.shader = load("res://view/shaders3d/painted_lamp.gdshader")
 	_piece(n, art + "lit/signal_lens", Transform3D(), lamp)

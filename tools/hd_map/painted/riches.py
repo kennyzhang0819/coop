@@ -1,12 +1,12 @@
-"""What one comes for: ore, the seep oil is pumped from, and what lies about a camp of wild ones. python3.13
-tools/hd_map/painted/riches.py [ore|seep|wild]. Ore covers two cells by one, a seep three by three; all of a camp is lower than
+"""What one comes for: ore, the seep oil is pumped from, and what grows about a camp of wild ones (bones, nest: moor_props.py). python3.13
+tools/hd_map/painted/riches.py [ore|seep|bog|posies]. Ore covers two cells by one, a seep three by three; all of a camp is lower than
 a soldier, since it lies on ground one walks on."""
 import math
 import random
 import sys
 
 import brush
-from brush import LEAF, BARK, plain, sculpt, worn
+from brush import LEAF, plain, sculpt, worn
 from sculpt import Vector, bmesh, hewn, hull, limb
 
 
@@ -67,24 +67,6 @@ def seep():
     sculpt.bake("oil", [("pool", bm, 260, plain, 0.03)], ("#4b3b56", "#33283f", "#201a2c", "#c39a72", None, None), 512, 8, 0.05)
 
 
-def nest(seed):
-    r = random.Random(seed)
-    bm = bmesh.new()
-    for i in range(46):
-        a, q = r.random() * 6.28, r.uniform(1.0, 1.4)
-        c = Vector((math.cos(a) * q, math.sin(a) * q, r.uniform(0.04, 0.32)))
-        t = a + 1.57 + r.gauss(0, 0.35)
-        d = Vector((math.cos(t), math.sin(t), r.gauss(0, 0.16))) * r.uniform(0.4, 0.75)
-        limb(bm, [c - d, c + Vector((0, 0, 0.05)), c + d], [0.05, 0.065, 0.03], 5)
-    return bm
-
-
-def wild():
-    sculpt.SOFT = 2
-    sculpt.begin()
-    sculpt.bake("nest", [("nest", nest(5), 900, plain, 0.026)], BARK, 1024, 8, 0.08)
-
-
 def cattails(seed, n):
     r = random.Random(seed)
     bm = bmesh.new()
@@ -140,6 +122,6 @@ def posies():
     brush.PALE = []
 
 
-for s in sys.argv[1:] or ("ore", "seep", "wild", "bog", "posies"):
+for s in sys.argv[1:] or ("ore", "seep", "bog", "posies"):
     sculpt.begin()
     globals()[s]()

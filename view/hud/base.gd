@@ -9,6 +9,7 @@ const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
 const MenuPart := preload("res://view/hud/menu.gd")
+const BossPart := preload("res://view/hud/bosses.gd")
 const GoalsPart := preload("res://view/hud/goals.gd")
 const NAMES := {"light": "Light", "armored": "Armored", "bio": "Biological", "mech": "Mechanical", "psionic": "Psionic", "massive": "Massive", "structure": "Structure"}
 
@@ -21,6 +22,7 @@ var card: CardPart
 var minimap: MapPart
 var top: TopPart
 var goals: GoalsPart
+var bosses: BossPart
 var over: OverPart
 var menu: MenuPart
 var short := {} # what was missing a moment ago -> how much
@@ -92,9 +94,10 @@ func _ready() -> void:
 	minimap = MapPart.new(self)
 	top = TopPart.new(self)
 	goals = GoalsPart.new(self)
+	bosses = BossPart.new(self)
 	over = OverPart.new(self)
 	menu = MenuPart.new(self)
-	_parts = [panel, card, minimap, top, goals, over, menu]
+	_parts = [panel, card, minimap, top, goals, bosses, over, menu]
 	for c: Control in _parts:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.focus_mode = Control.FOCUS_NONE
@@ -139,6 +142,7 @@ func begin() -> void:
 	menu.open(false)
 	over.clear()
 	goals.clear()
+	bosses.clear()
 	minimap.begin()
 	_lay_out()
 
@@ -161,6 +165,7 @@ func font_px(v: float) -> int:
 
 func update(delta: float) -> void:
 	over.age(delta)
+	bosses.age(delta)
 	var now := Time.get_ticks_msec()
 	# the numbers change with the ticks; what moves by itself asks for more
 	if _chosen != play.select.changed:
