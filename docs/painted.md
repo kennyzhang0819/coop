@@ -190,9 +190,9 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 | Bone Altar | old bone over embers | the runner over the skull, the mole's apron, two strips |
 | Kennel | chestnut and cream quills | the striped awning |
-| Milk Den | wax, bone and milk | the cloth over the comb, five bibs |
+| Milk Den | six-sided wax cells, bone and milk | the cloth over the comb, five bibs |
 | Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
-| Flue | baked earth, warm within | the band, the wind-sock, a scarf |
+| Flue | baked earth in rings, many chimneys, warm within | the band, the wind-sock, a scarf |
 | Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
 | Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
 | Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
