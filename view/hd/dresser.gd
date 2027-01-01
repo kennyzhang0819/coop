@@ -39,10 +39,14 @@ static func read(path: String) -> Dictionary:
 	return d
 
 
+## The plan a map is dressed by: with paint=1 the painted one, where there is one (docs/painted.md).
+static func plan_of(name: String) -> String:
+	return "painted/" + name if "paint=1" in OS.get_cmdline_user_args() and has("painted/" + name) else name
+
+
 ## The map dressed by this, or by the script its theme names as `dresser`, which extends this.
 static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> RefCounted:
-	if "paint=1" in OS.get_cmdline_user_args() and has("painted/" + name): # docs/painted.md
-		name = "painted/" + name
+	name = plan_of(name)
 	var theme_name: String = read(DIR + name + ".json").theme
 	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
 	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd/dresser.gd")

@@ -107,7 +107,7 @@ func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
 	for shrink: float in [1.0, 0.85, 0.7, 0.55, 0.4]:
 		for wide: float in [1.0, 0.75]:
 			var at := Transform3D(Basis(b.x * wide, b.y * (y / 2.0), b.z * clampf(gap * shrink / 1.6, 0.22, 1.4)), Vector3(p.x, 0.0, p.y))
-			if _off(piece, at):
+			if _off(piece, at) and not _juts(piece, at):
 				put(piece, at, _tone())
 				return true
 	return false
@@ -128,6 +128,19 @@ func _scree(p: Vector2, out: Vector2) -> void:
 			if _off(piece, at):
 				put(piece, at, _tone())
 				return
+
+
+## Whether rock comes up through the meadow behind the edge, more than a rim wide.
+func _juts(piece: String, at: Transform3D) -> bool:
+	var g := _land.real
+	for v: Vector3 in _whole[piece]:
+		var q := at * v
+		var inside := true
+		for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			inside = inside and g.cell(floori(q.x + d.x * 0.45), floori(q.z + d.y * 0.45)) != 0
+		if inside and q.y > g.height_at(Vector2(q.x, q.z)) - 0.04:
+			return true
+	return false
 
 
 func _stone_at(p: Vector2, y: float, size: float) -> void:

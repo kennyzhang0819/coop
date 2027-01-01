@@ -291,13 +291,13 @@ def paint(box, size, seed, fine):
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
     shade *= 1 - 0.55 * gap  # plants stand there
     g = g * mix(np.ones(c.x.shape + (3,)), np.array([1.16, 1.10, 0.86]), step(0.52, 0.66, pool))
-    deep = step(1.7, 0.15, -up) * step(0.05, -0.1, up)  # the foot of the cliff: darker than it is, so that it drops
+    deep = step(2.2, 0.2, -up) * step(0.05, -0.1, up)  # the foot of the cliff: darker than it is, so that it drops
     low_end = np.zeros_like(walk)  # where a ramp runs out into low ground nothing drops
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         low_end |= low & np.roll(ramp, (dy, dx), (0, 1))
     falls = step(-0.8, -3.0, c.field(low_end, 0.6))
     shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
-    shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.60, 0.68, 0.82]), deep * 0.75) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
+    shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     print(f"  shapes {time.time() - t0:.0f}s", flush=True)
 
     # --- strokes, large to small; along the road on it, downwards in the grass

@@ -8,11 +8,13 @@ const PAD := 10.0
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Cache := preload("res://view/cache3d.gd")
+const Dresser := preload("res://view/hd/dresser.gd")
 ## Floor, upper ground, rock, what is below (and right at its edge), by the textures a map wears.
 const LANDS := {
 	"trains": [Color("6e4c37"), Color("8d828a"), Color("4b4454"), Color("37405f"), Color("56617f")],
 	"nights": [Color("4b5c33"), Color("668a45"), Color("2d4845"), Color("17405a"), Color("2f6f86")],
 	"bell": [Color("9c6c49"), Color("bd946c"), Color("714632"), Color("56445a"), Color("7a5a5c")],
+	"painted": [Color("6d8747"), Color("92a354"), Color("8a8272"), Color("2d5d72"), Color("6a9f98")],
 }
 const TRACK := Color("3d3836")
 const DOTS: Array[Color] = [Color("5fb4ff"), Color("5fe08a"), Color("ff5240"), Color("cfc6b8")]
@@ -47,6 +49,8 @@ func begin() -> void:
 	var g: Ground = hud.play.board.ground
 	var look: Dictionary = Looks.ALL.get(hud.play.board.name_of, Looks.ALL.trains)
 	var wears: String = look.get("skin", hud.play.board.name_of)
+	if Dresser.plan_of(hud.play.board.name_of) != hud.play.board.name_of:
+		wears = "painted"
 	var tones: Array = LANDS.get(wears, LANDS.trains)
 	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/minimap.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
