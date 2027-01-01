@@ -98,6 +98,11 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/hud/map.gd`; `Dresser.plan_of` says whether a map is shown painted.
+- **Moods**: the meadow has other greens in each part of the map, blended without a straight border (`MOODS` in `ground.py`): the west fresh, the north gold, the lakes blue-green, the south deep moss.
+- **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
+- **Places** (`places.py`; [all on one sheet](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
+- A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
+
 ## How to paint a unit, step by step
 
 Written by the maker of the first five and of the two Beasts.
@@ -109,6 +114,7 @@ Written by the maker of the first five and of the two Beasts.
 5. Write down the three worst things, mend them, draft again. Three rounds are usual.
 6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
 7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then delete its files in `art3d/units_hd/` (the script stays), move it in the table above, and run `bash tests/all.sh`.
+8. Its portrait in the HUD comes from the model: `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=<art>`, half a minute, and commit `art/hud/faces/<art>.webp`.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
