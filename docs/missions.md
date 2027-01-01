@@ -16,6 +16,19 @@ The Blight moves its stock by night over our rails. On the foundry, alone: the s
 
 Numbers: `data/missions/freight.json`, times in seconds.
 
+![Train 1 with its escort, the fog taken away](images/gameplay/freight.jpg)
+
+### How hard it is, by a script
+
+`tools/play_mission.gd` builds without a pause and sends its whole army to the train nearest to getting away. It steps out of no circle, casts nothing and uses no powers: better than a person with the economy, worse in a fight. Three games each (seeds 2, 3, 5: one against each mix), so this is a rough picture.
+
+| Won | Marshal | Shepherd | Gardener |
+| --- | --- | --- | --- |
+| Normal | 3 of 3, no train missed | 3 of 3, none | 3 of 3, none |
+| Hard | 1 of 3 | 2 of 3 | 2 of 3 |
+
+An earlier, clumsier script won Casual with all three (one game each) and lost Brutal with all three (two games each). Who does nothing loses after 11:45, 8:06, 6:52 and 5:21 from Casual to Brutal. The Giants are the hardest mix. A game takes 16 to 18 minutes; a tick 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
+
 ## The enemy
 
 `foe.gd`, for every mission. It gets nothing beyond its budget.
@@ -35,4 +48,4 @@ A new mission: a JSON with at least `name`, `map`, `text`, and a script that fil
 
 ## Trying it
 
-`tools/play_mission.gd` plays one by a script in about half a minute: `-- me=marshal difficulty=hard seed=2 say=1`, `idle=1` does nothing. `tests/mission_check.gd` is the check.
+`tools/play_mission.gd` plays one by a script in about half a minute: `-- me=marshal difficulty=hard seed=2 say=1`, `idle=1` does nothing. `tools/fight_shot.gd` takes pictures of one. `tests/mission_check.gd` is the check.
