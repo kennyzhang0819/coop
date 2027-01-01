@@ -11,6 +11,7 @@ const GREY := 0.62
 const LOUDER := 1.18 # the shader lifts a strong colour, laying it over does not
 const TONE := 0.80 # units are painted a step louder than the land; a page has none
 const CUTS := {"": [1.12, 2.36, Vector2i(1100, 1400)], "_round": [1.72, 1.20, Vector2i(256, 256)], "_small": [1.72, 1.20, Vector2i(128, 128)]}
+const WIDE := {"gardener": [1.72, 1.42]} # whose hat would be cut off in the round ones
 const SUN := Vector3(-0.60, 0.46, 0.66) # seen from the camera: from the viewer's upper left
 
 var vp: SubViewport
@@ -52,13 +53,14 @@ func _init() -> void:
 		DirAccess.make_dir_recursive_absolute(said.out + ("/dye" if said.gold != "1" else ""))
 		for c: String in CUTS:
 			var size: Vector2i = CUTS[c][2]
+			var see: Array = WIDE.get(name, CUTS[c]) if c != "" else CUTS[c]
 			if said.gold == "1":
-				(await _shot(CUTS[c][0], CUTS[c][1], size)).save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.90)
+				(await _shot(see[0], see[1], size)).save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.90)
 				continue
 			var two: Array[Image] = []
 			for dye: Color in [Color.BLACK, Color(GREY, GREY, GREY)]:
 				_dye(m, dye)
-				two.append(await _shot(CUTS[c][0], CUTS[c][1], size))
+				two.append(await _shot(see[0], see[1], size))
 			var parts := apart(two[0], two[1])
 			parts[0].save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.88)
 			parts[1].save_webp("%s/dye/%s%s.webp" % [said.out, name, c], true, 0.86)
