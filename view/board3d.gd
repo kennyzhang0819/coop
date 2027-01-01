@@ -43,7 +43,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -112,6 +112,7 @@ func open(name: String) -> void:
 	cam.target = Vector2.ZERO
 	world = World.new()
 	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
+	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":
 		o["game"] = setup.mission
 		o["difficulty"] = setup.difficulty

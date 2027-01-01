@@ -1,21 +1,26 @@
 # The game: what we play
 
-Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, nobody who has to look after workers, farming as in League of Legends' jungle, production by hand with a queue, a rally point set by hand, and no slow first minutes. One plays alone for now ("u can build it as single player for now"): no second commander, his place on each map is a free expansion. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
+Like StarCraft II's co-op, with a little less to look after: no supply buildings, buildings that place themselves without a worker, farming as in League of Legends' jungle, production by hand with a queue, a rally point set by hand. One plays alone for now ("just do no ally, focus on single player").
+
+The owner changed their mind about the first minutes later on 1 January 2027: "we can be similar to sc2 speed. meaning that player would have to build worker count up ... remove the limits on workers per base, if worker overflow its just no more efficiency, like sc2. but people can still make more and transfer to new bases. so tldr, follow sc2." That replaces the quick start with a base that stood already, the workers that came by themselves, and the limit of one a patch.
+
+**Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
 
 Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`, `map=foundry`). Each of the three maps has ten camps: four Bulls, three Hexers, three pairs of Brothers.
 
-## The first two minutes
+## The first minutes
 
 | | |
 | --- | --- |
-| 0:00 | The base stands: hall, two pumps, the first two or three houses. Eight or so soldiers wait before it (key 1). The houses are selected (key 2): each A puts an Archer into a queue, Shift+A five |
-| 0:05 | The nearest camp, a Moor Bull, is six seconds' walk away |
-| 0:10 | The first fight: he marks a circle on the ground, one steps out of it |
-| 0:20 | +100 ore, +25 oil. New units have joined |
-| 0:30 | The second Bull, at the foot of the ridge |
-| 0:45 | A Bog Hexer. He calls for help; hit him hard, and nobody comes |
+| 0:00 | A hall and twelve workers, who dig already. 50 ore: the first worker goes into the queue. The hall is selected |
+| 0:20 | The first house |
+| 0:40 | The first pump, and three workers for it |
+| 1:40 | The second base; the first soldiers come out |
+| 2:00 | 20 workers, 830 ore and oil a minute |
+| 4:00 | 35 workers, 1300. Strong enough for the first camp |
+| 6:00 | 50 workers on three bases, 2400 |
 
-![Two seconds in](images/gameplay/start.jpg)
+By a script that forgets nothing (`tools/opening.gd`); a person is slower.
 
 ![Step out of the circle](images/gameplay/bull.jpg)
 
@@ -25,15 +30,15 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 
 | | |
 | --- | --- |
-| Army | At most 200 a player, from the first second to the last (`army_cap`; the owner's decision). An Archer counts 1, a Howitzer 3, a Thunderer, Cruiser or Rhino 6, a Pollen Mother 6, the Canopy Ark 8 |
-| Ore and oil | Each hall has its miners and pumps, and mines by itself: about 940 ore and 336 oil a minute, as a full base of StarCraft II. It never runs out. A lost pump comes back by itself |
-| Workers | One a patch and pump; they start by themselves, and nobody has to look after them as long as nobody kills them. But they can be selected and ordered like troops (the owner's decision), only not to attack, as they have no weapon. Who is sent away stays there, and his patch rests, until `G` (Back to Work) or a right click on ore, a pump or the hall. Sent to a patch that has a miner, the two change places, so the income cannot be raised that way. A box with troops in it takes only the troops, and Select Army never takes them. Foes and guards shoot them, after whoever fights; guards leave alone who is at work. Each new hall and each new pump comes with its workers once. One who dies is bought again at the hall, 50 ore and 12 s, with the queue as any unit (the owner's decision; for Beasts out of a larva); never more than there are patches and pumps without one. He goes to work by himself, unless the hall's rally point says otherwise. If a hall falls they stand about until the next one takes them |
+| Army | At most 200 a player, workers included, from the first second to the last (`army_cap`; the owner's decision). A worker or an Archer counts 1, a Howitzer 3, a Thunderer, Cruiser or Rhino 6, a Pollen Mother 6, the Canopy Ark 8 |
+| Ore and oil | Eight patches and two vents a base. One worker digs at a patch at a time, the next waits or takes a free one: 16 bring 920 a minute, 24 bring 1140, more bring nothing. A pump takes three, 158 a minute. 5 ore and 4 oil a trip. Patches hold 1800 and 900 in turn, a vent 2250; a patch used up is gone, a pump run dry says so |
+| Workers | 50 ore, 12 s, at any hall (for Beasts out of a larva), as many as one likes. New ones go to the ore of their hall by themselves, unless its rally point says otherwise: on ore or a pump they work there. Sent to ore as a group they spread over its patches. They take what they dig to the nearest hall, so a new base needs somebody sent to it. Whoever has nothing to do stands about, and the strip counts them (`F4`). Foes and guards shoot them after whoever fights; guards leave alone who is at work. They build and repair nothing |
 | Building | The player places the houses himself (the owner's decision, 1 January 2027). `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Beasts also wherever there is moss, Plants in any field. Called off: all comes back |
 | Houses | Few (the owner's decision, 1 January 2027). Humans: Citadel, Archery Hall, Motor Pool, Sky Yard, and the War College to learn in. Beasts: Great Den and Bone Altar. Plants: Bloomwood, Bower, Loom, Ring Dock and Spore House. No houses for defence for now: towers, the Safehouse and the Dew Still are on the shelf |
 | Learning | One house a faction teaches everything, three things side by side, five places in its queue; a second one learns three more. What does not fit on its card takes the cell of something that is known or still locked. The Beasts' den itself grows twice (Deep Den, Ancient Den) |
 | Great units | Come late: Thunderer and Cruiser need Heavy Works, Sun Reed, Storm Lotus, Pollen Mother and Canopy Ark need Old Growth, each 150/150 and 60 s. Beasts' middle ones need the Deep Den (200/150, 80 s), Rhino, Brood Moth and Bloodsucker the Ancient Den (300/300, 115 s) |
 | Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
-| A second base | A hall can stand anywhere one sees now, 400 ore. Miners and pumps come with it. The good places lie behind camps |
+| A second base | Each of the large maps has two places for one: a first near home, a second further out. A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
 | Production | By hand, with a queue, as in StarCraft II (the owner's decision, in place of production that repeats). Each press puts one unit into the queue, Shift+key five. Five places a house, units and research together; an Archery Hall works at two at once. Paid as it is queued, taken out all comes back. What cannot be paid is refused and says what is missing. Of several houses the one that is free soonest takes it. Each unit of a den needs a larva |
 | Rally | Right click with houses selected: a place, a unit, which the new ones join wherever it is by then, or a thing: ore, a vent, a pump, a house; they go and stand beside it, workers go to work there. On the house itself: no rally point. What falls leaves the point where it was |
 | Bowers | Have no queue: the key takes a unit in hand, a click grows it beside any hall or Bower, or in a field; Shift several. Then the Bower rests |
@@ -44,7 +49,7 @@ Units, houses and upgrades, and nothing else: late in the game they go into dear
 
 ## Camps
 
-Guards mind nobody until somebody hits them or casts at them, then the whole camp wakes (the owner's decision); one can walk right through. Ours do not shoot at them by themselves either: attack one, or attack-move to a point in the camp, within 6 cells of its middle. An attack-move that only passes lets them be. Who leaves is let go: they walk home **with the wounds they have**, and heal slowly at their post, 1% a second once nobody has hit them for 5 s: from nearly dead to whole in about a minute and a half. So a camp can be worn down in several goes. Hit on the way home they turn and fight, and whoever shoots from beyond their reach is gone after up to 22 cells from the camp. **Both players are paid**, whoever did it. They come back stronger by 12% each time, double at most.
+Guards mind nobody until somebody hits them or casts at them, then the whole camp wakes (the owner's decision); one can walk right through. Ours do not shoot at them by themselves either: attack one, or attack-move to a point in the camp, within 6 cells of its middle. An attack-move that only passes lets them be. Who leaves is let go: they walk home **with the wounds they have**, and heal slowly at their post, 1% a second once nobody has hit them for 5 s: from nearly dead to whole in about a minute and a half. So a camp can be worn down in several goes. Hit on the way home they turn and fight, and whoever shoots from beyond their reach is gone after up to 22 cells from the camp. The player is paid at once. They come back stronger by 12% each time, double at most.
 
 | | Pays | Back after | What to do |
 | --- | --- | --- | --- |
@@ -53,8 +58,6 @@ Guards mind nobody until somebody hits them or casts at them, then the whole cam
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
 The Brothers' vent gets a pump by itself, 160 oil a minute, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
-
-![Five Mechanics sent out of the base](images/gameplay/workers.jpg)
 
 Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camps.gd`. What floats over houses and camps: `view/signs.gd`.
 
@@ -70,10 +73,11 @@ Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camp
 
 **On the shelf** (`"shelf": true` in `data/units.json` and `upgrades.json`): cannot be built or learned, but numbers, pictures and models stay, so taking the word away brings one back: Gun Locker, Smelter, Vault, Brood Pit, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Lattice, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light; Guard Tower, Safehouse, Whip Worm, Dart Nest, Pitcher, Dew Still; Watch Drills.
 
-What workers had to be told (gathering, building, repairing), and buying them one after the other to begin with; Cellars, Blowflies (the Gazer now hatches directly, 100 ore and 50 oil), Glass Buds as supply and as power; pumps one builds; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
+Building and repairing by workers; Cellars, Blowflies (the Gazer now hatches directly, 100 ore and 50 oil), Glass Buds as supply and as power; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
 
 ## Open
 
+- [ ] The small patches are used up after seven minutes with two workers each. That is StarCraft II's way of driving one to the next base; with three bases and a mission of twenty minutes it may be a chore. 1800 in every patch would take it out (`patch` in `data/rules.json`)
 - [ ] The Marshal has the smallest army after twelve minutes and loses the most units: see values.md
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

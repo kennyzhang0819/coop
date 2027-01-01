@@ -30,6 +30,7 @@ func _init() -> void:
 		tables()
 	if part in ["", "kinds", "clips", "battle"]:
 		board = load("res://scenes/main3d.tscn").instantiate()
+		board.setup.ready = "1" # houses and a squad from the start
 		root.add_child(board)
 		await process_frame
 		board.set_process(false)
@@ -418,7 +419,7 @@ func battle() -> void:
 	board.open("bell")
 	w = board.world
 	var twin: RefCounted = board.World.new() # the same game with nobody looking
-	twin.begin({"mission": "bell", "commanders": ["marshal"], "seed": 1})
+	twin.begin({"mission": "bell", "commanders": ["marshal"], "seed": 1, "ready": true})
 	board.cam.look_at_place(MID)
 	var bare: Dictionary = board.fx.count()
 	var most := {}

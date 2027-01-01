@@ -17,6 +17,7 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	var board: Board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	root.size = Vector2i(1600, 900) # the headless window is so small that the HUD covers it
