@@ -202,11 +202,11 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
+	if o.head == null: # a house's front is to the camera, not to the east
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, PI / 2.0 - aims.aim_of(u, part_of), 1.0 - exp(-10.0 * delta))
+		return
 	o.look_at = lerp_angle(o.look_at, -aims.aim_of(u, part_of), 1.0 - exp(-(40.0 if u.turret > 0.0 else 10.0) * delta))
-	if o.head != null:
-		o.head.angle = o.look_at
-	else:
-		o.n.rotation.y = o.look_at
+	o.head.angle = o.look_at
 
 
 ## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,

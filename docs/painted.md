@@ -14,11 +14,11 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg). Simple, to be made: Warren, Whip Worm, Dart Nest, Moss Bulb.
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg). Simple, to be made: Warren, Moss Bulb.
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
-**Plants, buildings.** Painted: [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg). HD, to be painted: Bloomwood. Simple, to be made: Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine.
+**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg). Simple, to be made: Glass Bud, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine.
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
 
@@ -194,6 +194,8 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
 | Flue | baked earth, warm within | the band, the wind-sock, a scarf |
 | Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
+| Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
+| Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
 
 ## The Humans, painted
 
