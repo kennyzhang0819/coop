@@ -20,7 +20,8 @@
 | The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |
 | A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
 | Right click in the grid | what a unit does by itself on and off: Heal, Lock On |
-| Middle drag, wheel, screen's edge, arrows | the camera |
+| Middle drag, screen's edge, arrows | the camera |
+| Wheel; on a trackpad two fingers up and down, or a pinch | nearer and further |
 
 Cmd does what Ctrl does.
 
@@ -48,7 +49,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | Ctrl+digit, Shift+digit, Alt+digit, digit | | make a group, add to it, take them for it from other groups, select it; twice goes there |
 | Shift | | queues; what is aimed stays until Shift is let go (several buildings, several units in a field). Five units at once |
 | An ability's key, with Quick cast on | | shows it while held, casts at the pointer when let go |
-| Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
+| Escape | | puts away what is aimed, closes a page, cancels the last in the queue; with none of these, the menu |
 | Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
 
 **WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R, A S D F, Z X C and Escape. With WASD: F X Z V, Q E R T, C G Y: attack, stop and hold as by letter, and the nearest keys for the abilities. Bowers are U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
@@ -84,7 +85,7 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 - The squad begins as group 1, the houses that make units as group 2.
 - One key turns a mode on and off (E for Siege Mode and back).
 - A sieged and an unsieged Howitzer are two kinds for Tab.
-- Escape opens the menu when nothing is selected.
+- Escape opens the menu when there is nothing to cancel, whoever is selected.
 - A double click also counts when the unit walked on and another of its kind is under the pointer.
 - What an ability cannot go to is said: `world.target_error(u, a, t)`.
 
