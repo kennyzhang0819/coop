@@ -116,6 +116,9 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 
 ## A great block that fills the gap between high ground and low.
 func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
+	for q: Array in _land.look.get("gates", []): # something else stands in the cliff there
+		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
+			return false
 	var g := _land.real
 	var gap := 0.0
 	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:

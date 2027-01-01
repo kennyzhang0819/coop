@@ -298,11 +298,26 @@ def shapes(c):
     lanes = step(0.56, 0.70, c.noise(1.0, 31, 2, u / 11.0, v / 1.9)) * step(0.42, 0.62, c.noise(15, 32))
     sea = mix(sea, WATER[4], lanes * step(1.5, 3.0, far) * 0.55)
     sea = mix(sea, WATER[3], step(0.42, 0.28, c.noise(1.0, 33, 2, u / 13.0, v / 3.0)) * step(2.5, 5.0, far) * 0.5)
+    for x0, y0, x1, y1 in PLAN.get("dark", []):  # peat water
+        inside = (c.x > x0) & (c.x < x1) & (c.y > y0) & (c.y < y1)
+        sea = np.where(inside[..., None], sea * mix(np.array([0.80, 0.84, 0.76]) * np.ones(g.shape), np.array([0.52, 0.55, 0.60]), step(0.8, 6.0, far + (n2 - 0.5) * 2)), sea)
     wet_ = step(0.0, 0.25, far)
     gap = step(-0.1, 0.25, rock) * (1 - step(-0.15, 0.25, up))  # under the cliffs
     g = mix(g, mix(np.broadcast_to(ROCK * 0.82, c.x.shape + (3,)), MOSS * 0.8, n2), gap)
     forest = step(0.6, 1.8, rock)
     g = mix(g, col("#3f5a41"), forest * 0.85)
+    for x0, y0, x1, y1 in PLAN.get("courts", []):  # old flags, grass where they are gone
+        edge = np.minimum(np.minimum(c.x - x0, x1 - c.x), np.minimum(c.y - y0, y1 - c.y))
+        u, v = c.x / 1.5 + (n3 - 0.5) * 0.10, c.y / 1.15 + (n2 - 0.5) * 0.10
+        u = u + 0.5 * (np.floor(v) % 2)
+        own = np.sin(np.floor(u) * 12.9898 + np.floor(v) * 78.233) * 43758.5453
+        own = own - np.floor(own)
+        fu, fv = np.abs(u - np.floor(u) - 0.5), np.abs(v - np.floor(v) - 0.5)
+        joint = np.maximum(step(0.43, 0.49, fu), step(0.42, 0.485, fv))
+        flag = mix(np.broadcast_to(col("#8f8570"), g.shape) * (0.86 + 0.26 * own)[..., None], col("#56574f"), joint * 0.85)
+        lies = step(0.0, 1.2, edge + (n2 - 0.5) * 2.0) * step(0.30, 0.42, own * 0.55 + n3 * 0.45)
+        g = mix(g, tones[0] * 0.92, step(-1.5, 0.5, edge) * forest)
+        g = mix(g, flag, lies)
 
     # --- shade: of the high ground on the low, of trees, and where things meet
     sx, sy = PLAN["shade"]  # how far a metre of height throws it

@@ -85,12 +85,14 @@ def rocks():
 
 
 def stones():
+    brush.HIGH = []
     made = [("stone_a", round_stone(31), 170, worn), ("stone_b", round_stone(32, 1.0), 180, worn), ("stone_c", round_stone(33, 0.5, 1.4), 170, worn)]
     made += [("scree_a", scree(41, 8), 420, worn, 0.035), ("scree_b", scree(42, 6), 340, worn, 0.035), ("scree_c", scree(43, 10), 480, worn, 0.035)]
     sculpt.bake("stones", made, ROCK, 1024, 8, 0.12)
 
 
 def turf():
+    brush.HIGH = []
     sculpt.SOFT = 2
     sculpt.bake("turf", [(f"lip_{n}", lip(s), 560, plain, 0.024) for n, s in zip("abcd", (1, 2, 3, 4))], TURF, 1024, 8, 0.06)
 
