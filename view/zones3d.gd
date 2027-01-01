@@ -7,6 +7,7 @@ const Units := preload("res://view/units3d.gd")
 const MANY := 64
 const CIRCLES := 48
 
+const HEAVE := 0.3 # seconds until the toad lets go, `hit` of his clip `bile`
 var fields_shown := false ## while a plant's building or unit is being placed
 var fx: Node3D
 var pool: Pool
@@ -114,9 +115,10 @@ func _more(z: Dictionary, at: Vector3, r: float, gone: float, left: float, lasts
 				fx.puff(Looks.SPARK, at + Vector3(0, 0.45, 0), fx.spread(1.6, 2.2), 0.04, 0.02, 0.3, Looks.tone("gold"), 6, 1, 0, 0.6)
 		"bile": # up from the toad's back and down on the mark
 			var from: Vector3 = fx.land_at(z.start, 0.8)
-			var p := _lob(from, at, gone)
-			var back := _lob(from, at, maxf(0.0, gone - 0.035))
-			if gone > 0.02:
+			var thrown := clampf((gone * lasts - HEAVE) / maxf(lasts - HEAVE, 0.1), 0.0, 1.0)
+			var p := _lob(from, at, thrown)
+			var back := _lob(from, at, maxf(0.0, thrown - 0.035))
+			if thrown > 0.02:
 				fx.streak_now(Looks.GLOB, p - (p - back).normalized() * 1.5, p, 0.34, Looks.tone("bile"))
 		"nova":
 			var p := at + Vector3(0, 0.75, 0)

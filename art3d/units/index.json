@@ -687,32 +687,6 @@
    }
   }
  },
- "gazer": {
-  "faction": "beasts",
-  "height": 1.72,
-  "wide": 1.73,
-  "tris": 3626,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.24
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
@@ -1644,32 +1618,6 @@
    },
    "death": {
     "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
- "toad": {
-  "faction": "beasts",
-  "height": 1.02,
-  "wide": 1.38,
-  "tris": 3412,
-  "stride": 1.1,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.22
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }
