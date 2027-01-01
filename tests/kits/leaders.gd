@@ -270,6 +270,12 @@ func t_small() -> void:
 		w.hurt(a, 999.0, null)
 	run(0.3)
 	eq(all("wolf").size(), 2, "two for three")
+	w.players[0].supply_max = 0
+	for i in 3:
+		w.hurt(mine("wolf"), 999.0, null)
+	run(0.3)
+	eq(all("wolf").size(), 2, "but not into a full army")
+	w.players[0].supply_max = 200
 	w.hurt(mine("snapper"), 999.0, null)
 	run(0.2)
 	eq(all("mothling").size(), 2, "Something Inside")
