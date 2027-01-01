@@ -216,7 +216,13 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 
 ## The Humans' houses
 
-`tools/models_painted/humans_houses.py` holds what they share: courses of stone and brick, boards, shingles, lit windows, a gable roof, banners, a pennant. Each is one big thing that says what it is from far away. The owner's colour is cloth: a flag and banners, never the roof. A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
+`tools/models_painted/humans_houses.py` holds what they share: courses of stone and brick, boards, shingles, lit windows, a gable roof, banners, a pennant. Each is one big thing that says what it is from far away. The owner's colour is cloth: a flag and banners, never the roof. How the town looks:
+
+- Every house stands on `footing()`, grey flags with cut corners, as wide as its plot, and its gate looks at -y. Grey stone to the height of a knee; above it oak and plaster for men, soot-brown brick (`#6a4034`) and iron (`#5c5964`) for machines. Roofs are brown shingles or dark iron.
+- One huge tool or thing is the silhouette and the part that moves: a quiver for a tower, a cogwheel for a roof. Gold only as an edge, a ridge or teeth; warm light in pointed windows; blue light only where the craft is magic.
+- A pennant on a pole at the back left, streaming to +x as in every house (the wind is one), two banners at most, and one thing that is visibly mended.
+
+A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
 
 ![Archery Hall](images/units/archer_range.jpg)
 ![Motor Pool](images/units/motor_pool.jpg)
