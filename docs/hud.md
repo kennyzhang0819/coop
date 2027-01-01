@@ -46,5 +46,5 @@ The box that selects is four strokes that cross at the corners (`_lasso` in `ove
 - Art is made by scripts, never by hand, and lies in `art/hud/`:
   - `python3 tools/hud/icons.py [dir] [names]`: 85 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
   - `python3 tools/hud/frames.py`: the washes of ink.
-  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. Run it again when a model changes.
+  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. **After a unit is painted, run this once with its `art`** and commit the picture; without `only` it draws all 115.
 - Checks: `tests/hud_check.gd` and `tests/controls_check.gd`. Pictures: `tools/hud_shot.gd`, `tools/hud_clip.gd`.

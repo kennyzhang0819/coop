@@ -6,17 +6,17 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 5 are painted, 17 are HD, 93 are simple.
+One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 are simple.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer | Mechanic, Sapper, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper | Mechanic, Skyhawk | Raider, Marksman, Buggy, Flamer, Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | - | Ore Beetle, Dire Wolf, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf | Ore Beetle, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade | Root Mole, Ironbark, Sun Reed, Dew Lens | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute | Runner, Dread Hulk | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Units | Shambler, Brute, Dread Hulk | Runner | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler is to get two more painted looks, `basic_2` and `basic_3`: `Hd.pick` gives the n-th unit its look as soon as the files are there.
@@ -114,6 +114,7 @@ Written by the maker of the first five and of the two Beasts.
 5. Write down the three worst things, mend them, draft again. Three rounds are usual.
 6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
 7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then delete its files in `art3d/units_hd/` (the script stays), move it in the table above, and run `bash tests/all.sh`.
+8. Its portrait in the HUD comes from the model: `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=<art>`, half a minute, and commit `art/hud/faces/<art>.webp`.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
@@ -123,12 +124,31 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 **Fur, manes, quills.** Fur is a smooth body with about a dozen big locks where it would stand off (cheek, chest, elbow, ham, tail); baked clumps look like crumpled paper. Mane, ruff and quills are broad flat blades laid like tiles, `brush.blades(rows, skin, name)`; melted into one shape they look like bubble gum. `brush.hair`: dark root, one clean step, light point. Coats darker and less saturated than in HD, in three clean zones. Pale blades need a dark body under them.
 
+**What the Beasts add** (`tools/models_painted/beasts_brush.py`). `Locks` and `locked` paint a coat of big locks that lie over each other on a smooth body, along the clay's flow, without a triangle; `furrows` draws a dark line where two muscles meet; `flames` are locks that end in points (a mane, a ruff, a brush), coloured by `strands`; `glare` is a slanted eye with black lids. An animal of its own is better than a swollen HD one: the Wolf has his own clay (`form`) on the old bones. Pictures of any unit on the moor, in sun, shade and grey, or in a real fight: `tools/moor_shot.gd`.
+
+![The Dire Wolf](images/units/wolf.jpg)
+
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
 **Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.
 
-**Drafts so far**, not in the game yet: [Dire Wolf](images/painted/wolf-draft.jpg), [Quillback](images/painted/quillback-draft.jpg).
+**Drafts so far**, not in the game yet: [Quillback](images/painted/quillback-draft.jpg).
 
 ## Painting a piece of land
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
+
+## The Humans, painted
+
+What makes them: heavy steel with gold edges, draped cloth, a little gothic and a little steam, light that is blue and fire that is orange. Everyone has something a craftsman is proud of and something that is mended.
+
+![Sapper](images/units/sapper.jpg)
+
+| | Proud of | Mended | Clips of his own |
+| --- | --- | --- | --- |
+| Archer | the bow | - | `stim`: an arrow of light into his breast |
+| Sapper | a cannon that ends in battlements | a shoulder, a chimney | `stim_heavy`: he beats his breast and the furnace on his back gives him a dose |
+
+- `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
+- New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
+- See it cast in the game: `tools/act_shot.gd`.
