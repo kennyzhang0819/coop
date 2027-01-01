@@ -1,6 +1,6 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -15,7 +15,7 @@
 | Click on empty ground, or a box round nobody | lets go of whoever is selected; with Shift or Ctrl it keeps them |
 | Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, ore, a pump, a house, or a unit that new ones join |
 | Alt+click | a ping: look here. Held, a wheel opens: pulled left danger, right on my way; the right button puts it away. On the minimap too |
-| The ally in his colour, top right | his ore, oil and army; a click goes to his army |
+| The ally in his colour, top right, if there is one | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
 | The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |

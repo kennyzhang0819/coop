@@ -1,7 +1,6 @@
 {
 "name": "Night Freight",
 "map": "foundry",
-"solo": true,
 "text": "The Blight moves its stock by night, over our own rails. Stop the trains.",
 "lives": {"casual": 4, "normal": 3, "hard": 2, "brutal": 2},
 "warn": 30,

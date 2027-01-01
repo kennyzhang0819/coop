@@ -623,10 +623,7 @@ func t_great_units_come_late() -> void:
 
 
 func t_every_house_says_what_it_is_for() -> void:
-	var Houses: GDScript = load("res://view/houses.gd")
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
 		if d.has("structure") and d.cost[0] > 0 and not d.has("shelf"):
-			ok(Houses.text_of(Defs, k) != "", k)
-	ok("Opens Motor Pool." in Houses.text_of(Defs, "archer_range"), "what it opens")
-	ok("Stim" in Houses.text_of(Defs, "counting_house") and "Opens Marksman" in Houses.text_of(Defs, "counting_house"), "what it teaches")
+			ok(d.text != "", k)

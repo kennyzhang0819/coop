@@ -263,7 +263,7 @@ func _cleared(c: Dictionary) -> void:
 	c.times += 1
 	c.back = tick + Defs.ticks(c.d.back)
 	for p: RefCounted in players:
-		if p.team == 0:
+		if p.team == 0 and p.plays():
 			p.ore += c.d.pays[0]
 			p.gas += c.d.pays[1]
 			p.mined += c.d.pays[0] + c.d.pays[1]
@@ -283,7 +283,7 @@ func _cleared(c: Dictionary) -> void:
 		c.pump = b.id
 
 
-## Once a second: what the pump on a held vent brings, to both players.
+## Once a second: what the pump on a held vent brings, to whoever plays.
 func _milk(c: Dictionary) -> void:
 	var b := unit(c.pump)
 	if b == null or b.hp <= 0.0:
@@ -291,7 +291,7 @@ func _milk(c: Dictionary) -> void:
 		emit("lost_node", c.at, {"k": c.k})
 	elif b.built >= 1.0:
 		for p: RefCounted in players:
-			if p.team == 0:
+			if p.team == 0 and p.plays():
 				p.gas += Defs.RULES.node_oil
 				p.mined += Defs.RULES.node_oil
 
