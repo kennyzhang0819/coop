@@ -23,15 +23,15 @@ def clips(m):
         p.move("lid", 0.012 * shut, 0, -0.045 * shut)
         glad = ease(s, (1.6, 0), (2.2, 0.5), (3.2, 1), (5.4, 1), (5.9, 0), (6.6, 0), (7.1, 0.3), (8.2, 0))
         wag = math.sin(s * 15) * glad
-        p.turn("tail", z=27 * wag, y=-7 * glad + 10 * sneeze)
+        p.turn("tail", z=30 * wag, x=14 * glad - 14 * sneeze)
         p.turn("tail2", z=22 * math.sin(s * 15 - 0.9) * glad)
-        p.move("tail", 0.10 * out - 0.05, 0, 0)
+        p.move("tail", 0, 0.04 - 0.08 * out, 0)
         k = 1 + 0.010 * b + 0.05 * settle(s, 6.04, 1, 4, 5) * (s > 6.04)
         p.size("thatch", (k, k, k))
         p.turn("awning", y=1.6 * wave(t, 2, 0.2) + 1.0 * wave(t, 5) - 7 * settle(s, 6.04, 1, 3, 4) * (s > 6.04))
 
     def death(p, t):
-        """It comes down with a cloud of quills; he was out at the back before the ridge pole broke."""
+        """It comes down with a cloud of quills; he was out under it before the ridge pole broke."""
         s = t * 2.0
         jolt = settle(s, 0, 1, 9, 5)
         k = ease(s, (0.30, 0), (0.95, 1, "in"), (1.05, 0.95), (1.18, 1))
@@ -43,9 +43,10 @@ def clips(m):
         p.turn("thatch", y=-8 * k)
         p.move("guest", -0.95 * gone, 0, -0.02)
         p.size("guest", (1 - 0.25 * gone,) * 3)
-        p.move("tail", 0.85 * gone, 0, -0.05 * gone)
+        p.move("tail", 0, -0.70 * gone, -0.05 * gone)
         p.size("tail", (1 - 0.6 * gone,) * 3)
         p.turn("awning", y=34 * k, x=9 * k)
 
     m.clip("idle", 9.0, idle, True)
+    m.clip("work", 5.4, idle, True)
     m.clip("death", 2.0, death)
