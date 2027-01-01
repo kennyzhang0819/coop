@@ -19,6 +19,7 @@ var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var casts := {} # who cast what last, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
+var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 var _begun := false # the first time everybody is put up at once
@@ -62,6 +63,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				more -= 1
 				_drop(u.id)
 				by_id[u.id] = _stand(u)
+				if world.tick - u.born < 10 and not u.moving and by_id[u.id].play != null and by_id[u.id].play.has_animation("rise"):
+					by_id[u.id]["rises"] = true
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
@@ -270,16 +273,17 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _special(o, u, tick):
 		return
-	if tick - u.fire_tick < 12:
-		clip = "attack"
+	var blow := attack_clip(u)
+	if tick - u.fire_tick < (12 if u.moving else _lasts(u, blow)):
+		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
-			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
-				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
+			if o.play.current_animation != name or (clip.begins_with("attack") and u.fire_tick != o.get("fired", -1)):
+				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
 					o.play.stop(true)
@@ -296,6 +300,21 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	o["fired"] = u.fire_tick
 
 
+## Which clip its last blow or shot is: who strikes on the ground and spits at flyers has an `attack_air` beside its `attack`.
+## The weapon is written into `blow` by fx_hd.gd as it is fired.
+func attack_clip(u: RefCounted) -> String:
+	var clips: Dictionary = facts_of(u.d.art).get("clips", {})
+	if by_id.get(u.id, {}).get("blow", {}).get("t", "") == "a" and clips.has(u.d.pre + "attack_air"):
+		return u.d.pre + "attack_air"
+	return u.d.pre + "attack" if clips.has(u.d.pre + "attack") else "attack"
+
+
+## Ticks a blow is shown: one who stands still follows through.
+func _lasts(u: RefCounted, clip: String) -> int:
+	var f: Dictionary = facts_of(u.d.art).get("clips", {}).get(clip, {})
+	return 12 if f.is_empty() or f.loop else maxi(12, int(float(f.seconds) * 20.0) - 2)
+
+
 ## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
 func ring(id: int) -> void:
 	if by_id.has(id):
@@ -305,6 +324,15 @@ func ring(id: int) -> void:
 ## Clips only some have, by what the unit does. True if one is playing.
 func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 	var p: AnimationPlayer = o.play
+	if o.has("rises"): # out of the ground, unless there is something to do
+		if o.rises and not u.moving and tick - u.fire_tick >= 12:
+			o["rises"] = false
+			p.speed_scale = 1.0
+			p.play("rise")
+			risen.append([u.id, p.get_animation("rise").length])
+		if p.current_animation == "rise" and p.is_playing() and not u.moving and tick - u.fire_tick >= 12:
+			return true
+		o.erase("rises")
 	if o.has("ringing"):
 		if p.current_animation != "ring":
 			if o.ringing and p.has_animation("ring"):

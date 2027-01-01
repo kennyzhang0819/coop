@@ -19,11 +19,11 @@ GRIP = V(0.60, -1.33, 0.80)                       # where the chain runs through
 BELL = V(1.34, -1.16, 0.0)                         # the middle of the bell's mouth, on the ground
 CORD = timber("#3b2a1f")
 
-# What steers a giant: one arch over his head with the light before his eyes, and two that hold him by the shoulders.
-ARCH = [(-0.30, 0.02, 2.80), (-0.42, 0.02, 3.18), (-0.10, 0.02, 3.62), (0.46, 0.01, 3.74), (0.98, 0.0, 3.52), (1.28, 0.0, 3.16)]
-LAMP = V(1.40, 0.0, 2.74)
-REINS = {"L": [(-0.45, 0.30, 2.80), (-0.50, 0.72, 3.18), (-0.30, 1.12, 3.20), (-0.10, 1.28, 2.84), (-0.02, 1.26, 2.48)],
-         "R": [(-0.45, -0.30, 2.80), (-0.52, -0.76, 3.24), (-0.32, -1.16, 3.26), (-0.12, -1.34, 2.90), (-0.04, -1.32, 2.50)]}
+# What steers a giant: one arch that swings past his left ear, so that it hides no face, with the light before his eyes.
+ARCH = [(-0.34, 0.10, 2.78), (-0.50, 0.24, 3.24), (-0.14, 0.48, 3.74), (0.56, 0.62, 3.82), (1.20, 0.58, 3.44), (1.58, 0.50, 2.92)]
+LAMP = V(1.70, 0.48, 2.36)
+BIG = 1.24                                         # the bell, beside what bell() draws
+CROWN = 0.93 * BIG                                 # how high its crown stands
 
 DOOR = V(0.52, 0.0, 1.55)                          # the hole in his chest
 BURST = [(-0.18, 0.12, 3.02), (-0.62, 0.14, 2.86), (-0.95, 0.06, 2.42), (-1.0, 0.0, 1.95)]
@@ -214,10 +214,6 @@ def strings():
         nrm = norm(np.cross(np.cross(d, V(-0.6, 0, 1)), d))
         nrm = nrm if nrm @ V(-0.3, 0, 1) > 0 else -nrm
         out.append(crystal(a, nrm + d * 0.45, l, 0.075, 4, int(t * 100), 0.6, growth(), 0, 0.07).on("stalk1" if t < 0.6 else "stalk2").set(name="thorn", dens=0.7))
-    for s, path in REINS.items():
-        path = np.array(path)
-        hold = lambda P, path=path, s=s: (lambda k: {"chest": 1 - k, f"arm.{s}": k})(smooth((along(path, P) - 0.35) / 0.5))
-        out.append(limb(path, [0.13, 0.12, 0.10, 0.085, 0.075], (6, 10), (40, 110), bark, up=(1, 0, 0), bump=swell_).on(hold).set(name="rein", reach=0.05, soft=75, dens=0.8))
     e = pts[-1]
     out.append(limb([e, (e + LAMP) / 2 + (0.05, 0, 0.05), LAMP + (0, 0, 0.12)], [0.052, 0.03, 0.032], (5, 3), (20, 24), bark).on("bud").set(name="thread", dens=0.7, ghost=True))
     lamp = lathe([(-0.25, 0.0), (-0.18, 0.125), (-0.04, 0.19), (0.10, 0.135), (0.18, 0.0)], 9, 36, ember("#fff4ff", "#9a3dff", 1.0, by=lambda c: 0.45 + 0.55 * step(LAMP[2] + 0.16, LAMP[2] - 0.12, c.P[:, 2]) + 0.25 * (c.noise(0.11, 2, 77) - 0.5)), 0.0, "z")
@@ -390,7 +386,7 @@ def iron(c):
 
 def chain_at(i, n=5):
     """The bell's chain at rest: from the fist down to the bell's crown."""
-    a, b = GRIP + (0.20, 0.02, -0.07), BELL + (0, 0, 0.93)
+    a, b = GRIP + (0.20, 0.02, -0.07), BELL + (0, 0, CROWN)
     t = (i + 0.5) / n
     return a + (b - a) * t - V(0, 0, 0.0), b - a
 
@@ -426,6 +422,8 @@ def bell():
     out = [b]
     crown = link(0.085, 0.03, 0.2).rot("x", 90).rot("y", 90).move(*(BELL + (0, 0, 0.86)))
     out.append(crown.set(name="crown", dens=0.7))
+    for p in out:
+        p.move(*-BELL).scale(BIG).move(*BELL)
     out = [p.on("bell").set(alone=True) if p.name == "bell" else p.on("bell").set(ghost=True) for p in out]
     first = None
     for i in range(5):
@@ -472,7 +470,7 @@ def hulk(textures=True):
         m.bones[f"hand.{s}"] = (tuple(wr), f"fore.{s}")
     for i in range(5):
         b(f"link{i + 1}", chain_at(i)[0])
-    b("bell", tuple(BELL + (0, 0, 0.93)))
+    b("bell", tuple(BELL + (0, 0, CROWN)))
     b("growth1", (-0.62, 0.06, 2.66), "chest")
     b("growth2", (-0.22, 0.44, 2.74), "chest")
     b("growth3", (-0.28, -0.32, 2.80), "chest")
