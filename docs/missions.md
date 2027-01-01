@@ -122,7 +122,7 @@ With the commanders of 1 January 2027, their powers used and no nodes. Two games
 | Hard | 1 of 2 | 2 of 2 | 0 of 2 | 18:00 to 18:25 |
 | Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
 
-- **The Shepherd has it easiest, the Gardener hardest**: on Hard 4 of 4 against 0 of 4. On Cruel the Gardener's bell falls to the first assault, as the script has hardly a unit by then.
+- **The Shepherd has it easiest, the Gardener hardest**: on Hard 4 of 4 against 0 of 4. Much of that is the script, which saves for dear houses and has hardly a unit of hers at the first assault (found by the commanders' session); with `early=1` of its tool she has 22 at 6:40, to be played again before Hard is changed for her.
 - **Nobody is hit in the first three to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.
 - On Normal 2 to 6 houses of the base are lost in The Long Night, at most one in The Old Bell. A script that keeps three tenths of its army at home (`guard=0.3`) needs 19 to more than 26 minutes for The Long Night.
 - A tick takes 2 to 3 ms, 15 to 40 at worst with four games side by side.
