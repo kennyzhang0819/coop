@@ -48,4 +48,4 @@ A new mission: a JSON with at least `name`, `map`, `text`, and a script that fil
 
 ## Trying it
 
-`tools/play_mission.gd` plays one by a script in about half a minute: `-- me=marshal difficulty=hard seed=2 say=1`, `idle=1` does nothing. `tools/mission_shot.gd` takes pictures of one. `tests/mission_check.gd` is the check.
+`tools/play_mission.gd` plays one by a script in about half a minute: `-- me=marshal difficulty=hard seed=2 say=1`, `idle=1` does nothing. `tools/fight_shot.gd` takes pictures of one. `tests/mission_check.gd` is the check.
