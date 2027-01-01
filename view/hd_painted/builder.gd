@@ -2,10 +2,19 @@ extends "res://view/hd/builder.gd"
 ## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
-const ROCKS := "painted/rocks/"
+var _rocks: String # a map has stone of its own, `art` in its theme; what grows is shared
+var _stones: String
 const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
 
+const HAZE := -4.8 # where the abyss is closed by haze
+
 var _whole := {} # piece -> all its points
+
+
+func _init(land: Land, t: Dictionary, seed_: int) -> void:
+	super(land, t, seed_)
+	_rocks = t.get("art", "painted/") + "rocks/"
+	_stones = t.get("art", "painted/") + "stones/"
 
 
 func material(set_name: String) -> ShaderMaterial:
@@ -20,6 +29,7 @@ func material(set_name: String) -> ShaderMaterial:
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
 		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else 0.0)
+		m.set_shader_parameter("sinks", 1.0 if theme.has("steep") else 0.0)
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]
@@ -40,7 +50,7 @@ func _foot(y: Variant, x: float, z: float) -> float:
 
 func listed(all: Array) -> void:
 	for q: Dictionary in all:
-		var b := Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size))
+		var b := Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3(q.size[0], q.size[1], q.size[2]) if q.size is Array else Vector3.ONE * float(q.size))
 		put(q.piece, Transform3D(b, Vector3(q.at[0], _foot(q.at[2], q.at[0], q.at[1]), q.at[1])), _tone(0.08))
 
 
@@ -155,18 +165,24 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		var out := _outward(p, wet)
 		if out == Vector2.ZERO:
 			continue
-		if gone >= turf and y > 0.5 and not wet:
+		if gone >= turf and y > 0.5 and not wet and theme.has("growth"):
 			turf = gone + 1.9
 			_hang(p - out * _rng.randf_range(0.10, 0.34), y, out, _rng.randf_range(0.88, 1.12))
 		if gone < next:
 			continue
 		turn += 1 + _rng.randi() % 2
 		next = gone + 2.0
-		if wet:
+		if wet and _falls(p):
+			next = gone + 2.7
+			var size := _rng.randf_range(0.92, 1.08)
+			put(_rocks + "wall_d", Transform3D(basis_of(out.rotated(_rng.randf_range(-0.10, 0.10))).scaled_local(Vector3(size, 1.0, size)), Vector3(p.x + out.x * 0.30, y - 5.44, p.y + out.y * 0.30)), _tone())
+			if _rng.randf() < 0.25: # a ledge lower down
+				put(_rocks + "wall_b", Transform3D(basis_of(out.rotated(_rng.randf_range(-0.3, 0.3))), Vector3(p.x + out.x * 1.5, _rng.randf_range(-6.6, -5.4), p.y + out.y * 1.5)), _tone())
+		elif wet:
 			var at := Transform3D(Basis(basis_of(out.rotated(_rng.randf_range(-0.1, 0.1)))), Vector3(p.x, y - 1.62, p.y) + Vector3(out.x, 0, out.y) * 0.10)
 			if y > 1.0:
 				at = Transform3D(at.basis, Vector3(at.origin.x, -1.05, at.origin.z))
-				put(ROCKS + "wall_a", at, _tone())
+				put(_rocks + "wall_a", at, _tone())
 			elif _bare(p):
 				next = gone + 1.1
 				_hang(p - out * 0.10, y, out, 1.1)
@@ -177,9 +193,9 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			else:
 				at.basis = at.basis.scaled_local(Vector3(_rng.randf_range(0.72, 1.12), _rng.randf_range(0.90, 1.07), _rng.randf_range(0.8, 1.35)))
 				next = gone + 2.0 * at.basis.x.length()
-				if _off(ROCKS + "bank_a", at):
-					put(ROCKS + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
-		elif y < 0.55:
+				if _off(_rocks + "bank_a", at):
+					put(_rocks + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
+		elif y < (0.9 if theme.has("steep") else 0.55):
 			next = gone + 1.5
 			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
 		else:
@@ -188,16 +204,28 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 				_scree(p, out)
 
 
+## Whether something else stands in the cliff there.
+func _gate(p: Vector2) -> bool:
+	for q: Array in _land.look.get("gates", []):
+		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
+			return true
+	return false
+
+
+func _falls(p: Vector2) -> bool:
+	var q: Array = _land.look.get("abyss", [])
+	return not q.is_empty() and p.y > q[1] - 3.0
+
+
 ## A great block that fills the gap between high ground and low.
 func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
-	for q: Array in _land.look.get("gates", []): # something else stands in the cliff there
-		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
-			return false
+	if _gate(p):
+		return false
 	var g := _land.real
 	var gap := 0.0
 	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
 		gap += 0.1
-	var piece: String = ROCKS + "block_" + ["a", "b", "c", "d", "e"][turn % 5]
+	var piece: String = _rocks + "block_" + ["a", "b", "c", "d", "e"][turn % 5]
 	var b := basis_of(out.rotated(_rng.randf_range(-0.09, 0.09)))
 	for shrink: float in [1.0, 0.85, 0.7, 0.55, 0.4]:
 		for wide: float in [1.0, 0.75]:
@@ -214,7 +242,7 @@ func _scree(p: Vector2, out: Vector2) -> void:
 	var gap := 0.0
 	while gap < 4.0 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
 		gap += 0.1
-	var piece: String = "painted/stones/scree_" + ["a", "b", "c"][_rng.randi() % 3]
+	var piece: String = _stones + "scree_" + ["a", "b", "c"][_rng.randi() % 3]
 	var b := basis_of(out.rotated(_rng.randf_range(-0.3, 0.3)))
 	for size: float in [1.0, 0.8, 0.62]:
 		for back: float in [0.1, 0.4, 0.7]:
@@ -247,7 +275,7 @@ func _juts(piece: String, at: Transform3D) -> bool:
 
 
 func _stone_at(p: Vector2, y: float, size: float) -> void:
-	var piece: String = "painted/stones/" + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
+	var piece: String = _stones + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
 	var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.04, p.y))
 	if _off(piece, at):
 		put(piece, at, _tone())
@@ -259,6 +287,8 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var p := line[i]
 	if not Rect2(-12, -12, g.size.x + 24, g.size.y + 24).has_point(p):
 		return 1.0
+	if _gate(p):
+		return 0.6
 	var e := 0.8
 	var way := Vector2(g.sample(_land.into, p + Vector2(e, 0)) - g.sample(_land.into, p - Vector2(e, 0)), g.sample(_land.into, p + Vector2(0, e)) - g.sample(_land.into, p - Vector2(0, e)))
 	if way.length() < 0.01:
@@ -278,8 +308,8 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var turn := basis_of(out.rotated(_rng.randf_range(-0.12, 0.12)))
 	for step in 9:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
-		if room(ROCKS + kind[0], at) > 0.06 and _off(ROCKS + kind[0], at):
-			put(ROCKS + kind[0], at, _tone())
+		if room(_rocks + kind[0], at) > 0.06 and _off(_rocks + kind[0], at):
+			put(_rocks + kind[0], at, _tone())
 			return 2.7 * size
 		if step == 5:
 			size *= 0.72
