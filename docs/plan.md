@@ -72,7 +72,7 @@ Milestone: Night Freight won and lost, start to finish.
 "1. commander design. and also the page's design. after i click start it should be a screen for me to pick mission, commander with portraits, abilities previews and per commander upgrade nodes. Reference the sc2 prepare screen 2. extra missions can start. 3. tweak the beast a bit. no more creep.larva system is ok. 4. minimap fog of war / darkness, and minimap icons for enemy attack waves moving, and minimap boss icon 5. for hud, do glass for now."
 
 - [x] The three commanders anew, with nodes to lay and experience ([commanders.md](commanders.md)); the page for them is the HUD's
-- [ ] Their portraits; pictures of the missions (claude/units-beasts, claude/units-plants)
+- [x] Their portraits; pictures of the missions and the sandbox
 - [ ] The prepare screen (claude/hud-ideas)
 - [x] The Long Night on the large moor, The Old Bell on the large mesa ([missions.md](missions.md)); to be played by hand
 - [ ] Beasts without creep

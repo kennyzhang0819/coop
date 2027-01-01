@@ -187,6 +187,7 @@ func heard() -> void:
 				if e.owner == 1 and world.Defs.POWERS[e.k].aim:
 					ping(e.pos, Brush.OIL)
 			"die":
+				hud.bosses.fell(e.id)
 				if e.team == 1 and not e.structure:
 					slain += 1
 			"ping":
