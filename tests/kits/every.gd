@@ -94,9 +94,11 @@ func t_every_ability_takes_its_price() -> void:
 		eq(ore - w.players[0].ore, ab.get("cost", [0, 0])[0], name + " ore")
 		eq(gas - w.players[0].gas, ab.get("cost", [0, 0])[1], name + " oil")
 		eq(count("cast"), 1, name + " is told once")
+		if ab.has("flight"):
+			run(ab.flight)
 		if ab.has("cd") and a != "shade":
 			eq(w.cast_error(u, a), "Not ready yet", name + " waits", 0.0)
-			ok(absi(u.ab_cd[a] - w.tick - roundi(ab.cd * 20.0)) <= 1, name + " that long")
+			ok(absi(u.ab_cd[a] - w.tick - roundi((ab.cd - ab.get("flight", 0.0)) * 20.0)) <= 1, name + " that long")
 		if ab.has("to"):
 			run(ab.time + 0.2)
 			eq(u.kind, ab.to, name)

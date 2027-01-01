@@ -69,7 +69,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## The other player
 
-[Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; in the colour of who says it, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.
+[Pings on the land and the minimap](images/hud/pings.jpg). `view/pings.gd`, without any text to type: look here, danger, on my way. They go through `World.command` (`ping`), so that the other machine hears them; one's own green, the ally's gold, danger always red. Off the screen they wait at its edge with a tip toward the place, and Space goes to the ally's. His stock lies under one's own in his colour (`ally()` in `base.gd`): rest on it. Camps on the minimap have a picture each (`camp_<kind>`, painted by `icons_more.py`); while its guards are away a ring fills instead. `tests/together_check.gd`.
 
 ## Title and end
 

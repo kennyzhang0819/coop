@@ -41,7 +41,7 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 
 ## Whether it can be shot at when told to: also one's own, the ally's, and what is nobody's.
 func may_hit(u: Unit, t: Unit) -> bool:
-	return t != null and t != u and t.hp > 0.0 and t.inside == 0 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and can_see(u.team, t)
+	return t != null and t != u and t.hp > 0.0 and t.inside == 0 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and not t.buff("leap") and can_see(u.team, t)
 
 
 ## Whether it is a foe that can be shot at. Nobody goes for anybody else by himself.
@@ -62,7 +62,7 @@ func attack_error(u: Unit, t: Unit, near_by := true) -> String:
 		return "Cannot attack itself"
 	if t.d.has("resource") or t.d.has("ghost"):
 		return "Nothing to shoot at"
-	if t.buff("stasis"):
+	if t.buff("stasis") or t.buff("leap"):
 		return "Nothing can hurt it now"
 	if not may_hit(u, t) and not remembered(u, t):
 		return "Cannot be seen"
@@ -465,7 +465,7 @@ func _through(t: Unit, d: float, n: int) -> float:
 
 ## Takes health; every wound in the game comes through here.
 func hurt(t: Unit, amount: float, u: Unit = null) -> void:
-	if t.hp <= 0.0 or t.d.has("resource") or t.buff("stasis") or t.d.has("ghost"):
+	if t.hp <= 0.0 or t.d.has("resource") or t.buff("stasis") or t.buff("leap") or t.d.has("ghost"):
 		return
 	if u != null and u.team == 1:
 		amount *= diff.dmg
@@ -708,10 +708,16 @@ func _holds(u: Unit, name: String, b: Dictionary) -> bool:
 	return o != null and o.hp > 0.0 and o.channel.get("u", 0) == u.id
 
 
+func _landed(_u: Unit, _b: Dictionary) -> void:
+	pass
+
+
 ## Something stops clinging to a unit; `early` if its cause went away first.
 func _buff_over(u: Unit, name: String, b: Dictionary, _early: bool) -> void:
 	if name in COVERS:
 		u.extra = minf(u.extra, _covered(u))
+	elif name == "leap":
+		_landed(u, b)
 	elif name == "control":
 		var host := unit(u.inside)
 		if host != null:
@@ -770,6 +776,10 @@ func _clings(u: Unit) -> void:
 			"fungus_hold":
 				u.rooted = true
 				hurt(u, b.v * DT, unit(b.by))
+			"leap": # through the air from one place to another
+				u.stunned = true
+				u.rooted = true
+				u.pos = b.v.from.lerp(b.v.to, clampf(float(tick - b.v.since) / (b.until - b.v.since), 0.0, 1.0))
 			"lift":
 				u.stunned = true
 				u.lifted = true

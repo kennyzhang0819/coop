@@ -532,7 +532,7 @@ func work_of(o: RefCounted) -> Dictionary:
 		var top: float = maxf(o.warp_t, play.card._warp_top.get(o.id, 0.0))
 		return {"parts": [1.0 - o.warp_t / top] if o.warp_t > 0.0 else [], "waits": 0, "places": 1, "pics": [Brush.icon("sprout")] if o.warp_t > 0.0 else [], "idle": o.warp_t <= 0.0}
 	var at_once: int = 99 if o.d.has("larva") else int(o.d.get("slots", 1))
-	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and not o.d.makes.is_empty() and (not o.d.has("larva") or o.larvae > 0)}
+	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not o.d.has("larva") or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
 		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))
@@ -624,11 +624,11 @@ func command_spot(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 		ci.spots[-1].alt = func() -> void: play.orders.switch_auto(s.id)
 
 
-## How a command's picture is tinted: what cannot be had is dull and dim, what cannot be paid has a red cast.
+## How a command's picture is tinted: what cannot be had is dull and dim, what cannot be paid is dim with its letter in red: a red cast would be lost on crimson.
 func tint_of(s: Dictionary) -> Color:
 	if s.err != "" and not s.has("cd"):
 		return dull
-	return Color(1.0, 0.62, 0.56) if s.get("poor", false) else Color.WHITE
+	return Color(0.62, 0.58, 0.68) if s.get("poor", false) else Color.WHITE
 
 
 static func number(v: float) -> String:
