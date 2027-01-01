@@ -1,0 +1,177 @@
+"""Groups of props that tell something, and where they stand. plan.py calls `place`. Each piece is asked by itself (props.json has its
+size): what is higher than one steps over stands only where nobody walks, and hides nobody who stands north of it. What may not stay
+is left out and told. A nook is flat ground cut into the rock for a group: no cell of the sim changes."""
+import json
+import math
+import os
+import random
+
+LOW = 0.36  # one steps over it
+TAN = 0.6745  # of the camera: metres north hidden by a metre of height (tests/painted_check.gd)
+THIN = ("signpost", "banner", "cloth_banner", "lamp_post", "line", "wick")
+L, O, S = "painted/leaves/", "painted/old/", "painted/stones/"
+# [piece, x, y to the south, turn, size, up]; a name without a path is one of props.py
+SCENES = {
+    "well": [("well", 0, -0.3, 8), ("fence_a", -0.4, -1.75, 3), ("handcart", 2.45, 0.35, -18), ("barrels", -2.1, -0.2, 0), ("sacks", -1.5, 1.1, 20), ("pots", 1.5, 1.35, 0, 0.9), (L + "fern_a", -3.0, 0.9, 0), (L + "bush_a", 2.2, -1.5, 0)],
+    "trader": [("stall", 0, -0.4, 4), ("cloth_awning", 0, -0.4, 4), ("crates", -2.55, -0.3, 15), ("barrels", 2.5, -0.5, 30), ("pots", 2.2, 1.0, 0), ("sacks", -1.9, 1.15, 0), ("crate_open", 0.3, 1.4, -12, 0.9), (L + "bush_b", -2.6, -1.8, 0), ("lamp", 1.75, 0.45, 0)],
+    "woodcutter": [("logs", -1.7, -0.9, 6), ("workbench", 1.55, -0.9, -6), ("stump", 0.1, 0.9, 0), ("planks", -1.9, 1.3, 20), ("wheel_lies", 2.1, 1.2, 0), (L + "fern_b", -3.0, 0.2, 0), ("painted/caps/cap_a", 0.1, -1.5, 0)],
+    "camp": [("tent", -1.35, -0.6, 18), ("fire", 1.35, 0.5, 0), ("bench", 1.5, -0.9, 10), ("crates", -3.1, 0.6, -20, 0.85), ("sacks", 2.9, -0.2, 0, 0.9), ("barrel_lies", -0.3, 1.5, 25), (L + "bush_a", 2.7, -1.6, 0)],
+    "bees": [("hives", -1.4, -0.6, 8), ("hay", 1.3, -0.7, 0), ("scarecrow", -3.0, -0.2, -10), ("fence_b", -0.6, 1.3, 4, 0.9), ("barrel_lies", 2.7, 0.5, -30), (L + "bush_b", 2.7, -1.5, 0), ("painted/posies/bed_a", 0.1, 0.5, 0)],
+    "king": [("legs", -1.5, -0.7, 6), ("torso", 1.5, 0.3, -8), ("drums", -3.3, 0.5, 20, 0.85), (L + "fern_a", 0.1, -1.3, 0), (L + "bush_a", 3.3, -0.9, 0), (S + "scree_a", -0.2, 1.2, 0, 0.7), ("milestone", 3.5, 0.9, -12, 0.8)],
+    "hand": [("hand", -0.2, -0.6, 10), ("drums", 2.2, 0.0, -10, 0.9), ("milestone", -2.1, 0.5, 14), (L + "fern_b", -1.6, -1.2, 0), (L + "fern_a", 1.2, 1.2, 0), ("painted/caps/cap_b", -1.0, 1.2, 0), (S + "scree_b", 3.0, 1.1, 0, 0.8)],
+    "turtle": [("turtle", 0, 0, 0), (L + "bush_a", 0.3, -0.4, 0, 1.0, 1.95), (L + "fern_a", 1.1, 0.3, 40, 0.9, 1.55), (L + "fern_b", -3.6, -0.6, 0), ("painted/caps/cap_a", 3.1, 1.3, 0), (L + "fern_a", -1.0, 2.5, 90, 0.8), ("milestone", 3.7, -0.8, -15, 0.85)],
+    "fisher": [("net", -1.6, -0.6, 6), ("traps", 1.2, -0.3, 0), ("barrels", 2.9, -0.5, 0, 0.95), ("barrel_lies", 0.2, 1.1, -20), ("crate_open", 2.6, 0.9, 20, 0.85), ("painted/timber/log", -2.2, 1.3, 10, 0.55)],
+    "washing": [("line", -0.9, -0.8, 5), ("cloth_line", -0.9, -0.8, 5), ("crate_open", 1.9, -0.4, 14, 0.9), ("barrels", 3.0, -0.9, 0, 0.9), ("sacks", -0.2, 0.9, 0, 0.9), ("bench", -2.3, 1.1, -14), (L + "bush_b", -3.2, -1.1, 0)],
+    "gate": [("banner", -1.9, 0, 0), ("cloth_banner", -1.9, 0, 0), ("banner", 1.9, 0, 0), ("cloth_banner", 1.9, 0, 0), ("milestone", 0, -0.8, 0), (L + "fern_a", -1.0, 0.1, 0, 0.8), (L + "fern_b", 1.0, 0.2, 0, 0.8)],
+    "store": [("crates", -0.9, 0, 10), ("barrels", 0.9, 0.1, 0), (L + "fern_b", 0.1, -0.7, 0, 0.8)],
+    "post": [("signpost", 0, 0, 0), ("lamp", 0.95, 0.1, 0), ("barrel_lies", -1.0, 0.2, 15, 0.9)],
+    "lamp_": [("lamp", 0, 0, 0), (L + "fern_a", -0.5, 0.1, 0, 0.6)],
+    "dig": [("low_tools", 0, 0, 0), ("sherds", 1.5, -0.3, 0), ("low_face", -1.9, 0.3, 14)],
+    "column": [("low_column", 0, 0, 0), (S + "stone_c", 2.6, -0.6, 30, 0.5, -0.14), ("painted/posies/bed_a", -1.0, 1.3, 0, 0.9)],
+    "face": [("low_face", 0, 0, 0), ("painted/posies/bed_b", 1.7, 0.5, 0, 0.9), (S + "stone_b", -1.5, -0.7, 0, 0.5, -0.14)],
+    "picnic": [("low_picnic", 0, 0, 0), ("painted/posies/bed_a", -1.7, -0.5, 0, 0.9), ("low_rope", 1.9, 0.9, 20, 0.8)],
+    "roots": [("low_roots", 0, 0, 0), ("painted/bells/bed_a", 1.6, 1.0, 0, 0.9), (S + "stone_a", -1.5, 1.2, 0, 0.45, -0.14)],
+    "fallen": [("low_cloth", 0, 0, 0), ("wheel_lies", 1.9, 0.7, 0), ("sherds", -1.6, 0.8, 0)],
+    "ropes": [("low_rope", 0, 0, 0), ("planks", -1.9, -0.5, 25), ("wheel_lies", 1.2, -1.2, 0)],
+    "post_": [("banner", 0, 0, 0), ("cloth_banner", 0, 0, 0)],
+    "broken": [("sherds", -0.5, 0.1, 0), ("wheel_lies", 0.7, -0.2, 30)],
+    "boards": [("planks", 0, 0, 0), ("sherds", 1.2, 0.5, 0)],
+}
+MORE = {"lamp": [("painted/props/lamp_post", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 0.95, 2.28)], "fire": [("painted/props/campfire", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 1.0, 0.12)]}
+SIZES = {("painted/props/" + k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "props.json"))).items()}
+SIZES.update({"painted/lit/wick": [-0.2, -0.2, 0.2, 0.2, 0.5], L + "fern_a": [-0.7, -0.6, 0.7, 0.6, 1.2], L + "fern_b": [-0.6, -0.5, 0.6, 0.5, 0.7], L + "bush_a": [-0.8, -0.7, 0.8, 0.7, 1.2], L + "bush_b": [-0.8, -0.7, 0.8, 0.7, 1.2],
+              "painted/timber/log": [-2.6, -0.9, 2.2, 0.9, 1.0], "painted/caps/cap_a": [-0.5, -0.5, 0.5, 0.5, 0.8], "painted/caps/cap_b": [-0.5, -0.5, 0.5, 0.5, 0.6], "painted/posies/bed_a": [-0.8, -0.6, 0.8, 0.6, 0.3], "painted/timber/boat": [-2, -0.9, 2, 0.9, 0.9]})
+
+
+class Places:
+    def __init__(self, cells):
+        self.list, self.C, self.listed, self.nooks, self.lamps, self.out, self.rooms, self.taken = cells.tolist(), cells, [], [], [], [], [], []
+
+    def cell(self, x, y):
+        h, w = self.C.shape
+        return int(self.C[min(h - 1, max(0, math.floor(y))), min(w - 1, max(0, math.floor(x)))])
+
+    def may(self, piece, x, y, turn, size, foot):
+        """"" or why not."""
+        x0, y0, x1, y1, h = (v * size for v in SIZES.get(piece, [-0.6, -0.5, 0.6, 0.5, 0.8]))
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        at = lambda u, v: (x + u * c + v * s, y - u * s + v * c)  # as Godot turns
+        n = 5
+        pts = [at(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / n) for i in range(n + 1) for j in range(n + 1)]
+        name = piece.split("/")[-1]
+        if h > LOW:
+            core = [at((x0 + (x1 - x0) * i / 4) * 0.86, (y0 + (y1 - y0) * j / 4) * 0.86) for i in range(5) for j in range(5)] if name not in THIN else [at(0, 0)]
+            if any(self.cell(*p) for p in core):
+                return "stands where one walks"
+        else:
+            return "" if all(self.cell(*p) == self.cell(x, y) for p in pts) else "lies over an edge"
+        if name in THIN:
+            return ""
+        hit = set()
+        for px, py in pts:
+            z = 0.9
+            while z <= h * 0.92:
+                for level in (0.0, 2.0):
+                    up = foot + z - level - 0.8
+                    if up > 0:
+                        q = py - up * TAN
+                        k = self.cell(px, q)
+                        if k and (2.0 if k == 2 else 0.0) == level:
+                            hit.add((round(px * 2), round(q * 2)))
+                z += 0.25
+        return "hides %.1f cells" % (len(hit) / 4) if len(hit) / 4 > 0.4 else ""
+
+    def put(self, piece, x, y, turn, size, foot):
+        if piece in MORE:
+            for p, _, _, t, s, up in MORE[piece]:
+                if p.endswith("wick") and not (self.listed and self.listed[-1]["at"][:2] == [round(x, 2), round(y, 2)]):
+                    return
+                self.one(p, x, y, turn + t, size * s, foot + up * size, foot)
+                if p.endswith("wick"):
+                    self.lamps.append([round(x, 2), round(y + 0.3, 2), 3.0 if piece == "lamp" else 2.6, "#d09a34", foot + 0.05])
+            return
+        self.one(piece if "/" in piece else "painted/props/" + piece, x, y, turn, size, foot, foot)
+
+    def one(self, piece, x, y, turn, size, up, foot):
+        why = "" if piece.endswith("wick") or up > foot + 1 else self.may(piece, x, y, turn, size, foot)
+        if why:
+            self.out.append("%s at %.1f,%.1f %s" % (piece.split("/")[-1], x, y, why))
+            return
+        self.listed.append({"piece": piece, "at": [round(x, 2), round(y, 2), round(up, 2)], "size": round(size, 2), "turn": round(turn) % 360, "tip": 0})
+
+    def scene(self, name, x, y, turn=0, foot=0.0, room=None, flip=False):
+        """`room`: [wide, deep] of a nook for it."""
+        if room:
+            w, h = room
+            box = [round(x - w / 2, 2), round(y - h / 2, 2), round(x + w / 2, 2), round(y + h / 2, 2)]
+            self.nooks.append(box + [2 if foot > 1 else 0])
+            self.rooms.append([x, y, max(w, h) / 2 + 1.2])
+        self.taken.append((x, y))
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        for piece, u, v, t, *more in SCENES[name]:
+            u, t = (-u, -t) if flip else (u, t)
+            size, up = (more + [1.0, 0.0][len(more):])[:2] if len(more) < 2 else more
+            self.put(piece, x + u * c + v * s, y - u * s + v * c, t + turn, size, foot + up)
+
+    def strips(self, seed, apart):
+        """Lamps and banners on the narrow rock beside ramps and along cliffs, where nothing wider has room."""
+        r = random.Random(seed)
+        h, w = self.C.shape
+        spots = [(x + 0.5, y + 0.5) for y in range(2, h - 2) for x in range(2, w - 2)
+                 if not self.C[y, x] and any(self.C[y + b, x + a] for a, b in ((1, 0), (-1, 0), (0, 1))) and sum(1 for a in range(-2, 3) for b in range(-2, 3) if self.C[y + b, x + a]) > 8]
+        ramps = [p for p in spots if any(self.cell(p[0] + a, p[1] + b) == 3 for a, b in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5)))]
+        r.shuffle(spots)
+        r.shuffle(ramps)
+        got = []
+        for x, y in ramps + spots:
+            q = apart * (0.5 if (x, y) in ramps else 1.0)
+            if any(math.hypot(x - a, y - b) < q for a, b in got) or any(math.hypot(x - a, y - b) < 4 for a, b in self.taken):
+                continue
+            got.append((x, y))
+            up = 2.0 if self.cell(x, y + 1.5) == 2 or self.cell(x, y + 1.5) != 1 and self.cell(x - 1.5, y) == 2 else 0.0
+            self.scene("post_" if len(got) % 4 == 0 else "lamp_", x, y, 0, up)
+        return len(got)
+
+    def low(self, seed, apart, keep_off, roads, strew):
+        """Groups one steps over, beside the ways and in the corners of wide places."""
+        r, got = random.Random(seed), 0
+        h, w = self.C.shape
+        names = ["dig", "column", "face", "picnic", "roots", "fallen", "ropes", "broken", "boards"]
+        for _ in range(20000):
+            x, y = r.uniform(6, w - 6), r.uniform(8, h - 8)
+            d = strew.to_road(roads, x, y)
+            if not strew.open_(self.list, x, y, 2.0) or d < 1.6 or d > 11 or any(math.hypot(x - a, y - b) < c for a, b, c in keep_off) or any(math.hypot(x - a, y - b) < apart for a, b in self.taken):
+                continue
+            self.scene(names[got % len(names)], x, y, r.uniform(-40, 40), 2.0 if self.cell(x, y) == 2 else 0.0, None, r.random() < 0.5)
+            got += 1
+        return got
+
+    def rim(self, seed, apart, themes, but=()):
+        """Nooks all along the edge of what one walks on, `apart` from each other, none in the boxes `but`. themes: f(x, y, side) -> names."""
+        r = random.Random(seed)
+        H, W = self.C.shape
+        spots = []
+        for y in range(2, H - 2):
+            for x in range(2, W - 2):
+                if self.C[y, x]:
+                    for side, dx, dy in (("north", 0, -1), ("west", -1, 0), ("east", 1, 0)):
+                        if not self.cell(x + dx, y + dy):
+                            spots.append((side, x, y))
+        r.shuffle(spots)
+        made = 0
+        for side, x, y in spots:
+            w, h = (6.6, 4.2) if side == "north" else (5.4, 5.4)
+            cx, cy = (x + 0.5, y - h / 2 + 0.2) if side == "north" else ((x - w / 2 + 0.2) if side == "west" else (x + 1 + w / 2 - 0.2), y + 0.5)
+            if any(a - 3 < cx < c + 3 and b - 3 < cy < d + 3 for a, b, c, d in but):
+                continue
+            if any(math.hypot(cx - a, cy - b) < apart for a, b in self.taken) or cx < -6 or cx > W + 6 or cy < -6:
+                continue
+            inside = [self.C[v, u] if 0 <= v < H and 0 <= u < W else 0 for v in range(math.floor(cy - h / 2), math.ceil(cy + h / 2)) for u in range(math.floor(cx - w / 2), math.ceil(cx + w / 2))]
+            if sum(1 for k in inside if k) > 0.14 * len(inside):
+                continue
+            names = themes(cx, cy, side)
+            if not names:
+                continue
+            self.scene(r.choice(names), cx, cy, {"north": 0, "west": 25, "east": -25}[side], 2.0 if self.C[y, x] == 2 else 0.0, (w, h), r.random() < 0.5)
+            made += 1
+        return made

@@ -5,7 +5,7 @@ extends RefCounted
 ## and `deal` finds another letter for what would clash on a card. Kept by settings.gd.
 
 const VIEW: Array[String] = ["W", "A", "S", "D"]
-const PLACES := 11 # cells of the grid with a key of their own; the last is always Escape
+const PLACES := 12 # cells of the grid, each with a key of its own; Cancel and Back in the last are always Escape
 const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest first
 ## id: [name, group, key]. `soft`: a card may have that key for itself while it shows it.
 const ACTIONS := {
@@ -21,7 +21,7 @@ const ACTIONS := {
 const SOFT: Array[String] = ["build", "bowers", "move", "patrol"]
 const ON_CARD: Array[String] = ["amove", "stop", "hold"] # the first cells of the grid; they mean something only while it has them
 const WASD := {"amove": "F", "stop": "X", "hold": "Z", "bowers": "Y", "power2": "Alt+F"}
-const PLACE_KEYS := {false: "QWERASDFZXC", true: "FXZVQERTCGY"} # row by row as the keyboard has them; with WASD attack, stop and hold as by letter, and what the hand reaches best for the second row, the abilities
+const PLACE_KEYS := {false: "QWERASDFZXCV", true: "FXZVQERTCGYH"} # row by row as the keyboard has them; with WASD attack, stop and hold as by letter, and what the hand reaches best for the second row, the abilities
 const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "BracketLeft": "[", "BracketRight": "]", "BackSlash": "\\", "Minus": "-", "Equal": "=",
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 

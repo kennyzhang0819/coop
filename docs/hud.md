@@ -23,9 +23,9 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 
 Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `view/card3d.gd`, whose numbers are the cells. Little of it (the owner: "do less"): a cell with nothing in it is not there, and the land behind it is the land's.
 
-- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and where a house teaches more than eleven the rest come in there. Last cell: back, cancel, the last one out of the queue.
-- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then its own things (scan; the nurse, larvae and the next hive; the Canopy Ark). Beasts and plants have more houses than cells: the late ones lie behind More.
-- **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot. The Shepherd's Fly Speed lies behind More.
+- **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and a twelfth stands in the last cell until Cancel needs it, then where something is known or on its way. Nothing is ever left out ([halls and research buildings](images/hud/cards.jpg)). Last cell: back, cancel, the last one out of the queue.
+- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then, from the next row, its own things (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
+- **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot.
 - In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
 
@@ -91,7 +91,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## Around a game
 
-[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/hud_mission.gd`.
+[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/hud_mission.gd`; the cards of hall and research building: `tools/cards_shot.gd`.
 
 - **Title** (`greet` in `view/hud/menu.gd`): only when the game is started without words after `--`, so that tools and checks go straight in. Play leads to the
 - **start page** (`view/hud/start.gd`): mission or sandbox, commander, difficulty or land. What was chosen last is kept in the settings. It fills `board.setup` and opens the game.
@@ -122,7 +122,7 @@ The box that selects is four strokes that cross at the corners (`_lasso` in `ove
 - `view/hud/stroke.gd` says where things lie and how they look; `base.gd` asks the game what there is, in lists; `over.gd` tooltips, news, errors; `menu.gd` pause and the end; `map.gd`, `goals.gd`. Commands come from `view/card3d.gd`.
 - Laid out in units of a 1280x720 window (`px`); text is at least 11 pixels high.
 - Art is made by scripts, never by hand, and lies in `art/hud/`:
-  - `python3 tools/hud/icons.py [dir] [names]`: 85 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
+  - `python3 tools/hud/icons.py [dir] [names]`: 90 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
   - `python3 tools/hud/frames.py`: the washes of ink.
   - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. **After a unit is painted, run this once with its `art`** and commit the picture; without `only` it draws all 115.
 - Checks: `tests/hud_check.gd` and `tests/controls_check.gd`. Pictures: `tools/hud_shot.gd`, `tools/hud_clip.gd`.

@@ -33,6 +33,9 @@ func material(set_name: String) -> ShaderMaterial:
 			m.set_shader_parameter("tiles", _land.tiles())
 		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.85 if set_name.ends_with("/lit") else 0.0))
 		m.set_shader_parameter("sinks", 1.0 if theme.has("steep") else 0.0)
+		if theme.has("day") and not set_name.ends_with("/lit") and set_name != "painted/ore":
+			m.set_shader_parameter("day", Kit.texture(theme.day))
+			m.set_shader_parameter("has_day", 1.0)
 		if theme.has("under"):
 			m.set_shader_parameter("under_col", Color(String(theme.under)))
 		_skins[set_name] = m
@@ -133,6 +136,8 @@ func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 
 ## A wall is made in layers, sets of one name: brick, and on it iron, brass and what glows.
 func put(piece: String, at: Transform3D, tint := Color.WHITE) -> void:
+	if piece.get_file().begins_with("cloth_"):
+		tint.a = 0.0 # it blows (painted_piece.gdshader)
 	if theme.has("layers") and piece.get_file().begins_with("post_"): # one lamp a bend, and none crowds another
 		var p := Vector2(at.origin.x, at.origin.z)
 		var near := 99.0
@@ -291,7 +296,7 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		else:
 			var long := _long(p, out, y, _ahead(run, i))
 			next = gone + (4.6 if long else (1.95 if _block(p, out, y, turn) else 0.6))
-			if _rng.randf() < 0.55:
+			if _rng.randf() < 0.55 and not _gate(p + out * 1.2):
 				_scree(p, out)
 
 

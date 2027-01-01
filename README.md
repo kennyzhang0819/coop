@@ -12,7 +12,7 @@ With [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable) (
     godot --path . res://scenes/demo.tscn           # the showcase: battles, parades and bases at the press of a button
     sh tests/all.sh                                 # every check, about a minute (three the first time)
 
-Nothing has to be imported or built. The first time a map opens it is built and kept, which takes some seconds; later it takes two or three.
+Nothing has to be imported or built. The first time a map opens it is built and its pictures are packed and kept, which takes up to two minutes; later it takes some seconds, and after an update a little more for what has changed.
 
 ## Play
 
