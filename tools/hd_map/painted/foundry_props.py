@@ -20,10 +20,12 @@ PAINTS = {
     "iron": ("#77817f", "#4a555b", "#212e45", "#a9b4ac"), "dark": ("#4c565c", "#323b46", "#1b2538", "#77838a"),
     "rust": ("#8a6456", "#694640", "#312f45", "#ad8570"), "brass": ("#a98a55", "#7d6340", "#43354a", "#cdb27c"),
     "copper": ("#8e6a55", "#694a42", "#33304a", "#b58d72"), "cloth": ("#7c8370", "#59635a", "#2a3748", "#a0a68e"),
-    "sack": ("#938a72", "#6e6658", "#37394a", "#b5ab90"), "coal": ("#454c55", "#2b323d", "#182134", "#77838d"),
-    "bronze": ("#7b9486", "#55706a", "#26394c", "#a3b8a4"), "stone": ("#8f9390", "#697073", "#333f57", "#b3b6ac"),
+    "sack": ("#a89a76", "#7d705a", "#3a3b4c", "#c8bb98"), "coal": ("#454c55", "#2b323d", "#182134", "#77838d"),
+    "bronze": ("#839a86", "#5b7469", "#2a3c4a", "#b0c2a8"), "stone": ("#8f9390", "#697073", "#333f57", "#b3b6ac"),
     "rope": ("#a1906d", "#786950", "#3c3a4a", "#c2b18a"), "cream": ("#bdb396", "#958b74", "#4b4a58", "#d6cdb0"),
     "crust": ("#a87f54", "#7f5b40", "#433547", "#caa272"), "glass": ("#5f7f74", "#3f5c58", "#1e3144", "#9fc0ae"),
+    "blue": ("#748690", "#4e616d", "#26344a", "#aebcbd"), "green": ("#7a9385", "#526e64", "#263d48", "#a9bfae"),
+    "ochre": ("#a08458", "#765e44", "#3b364a", "#c4a878"), "red": ("#9a5f48", "#744536", "#352c42", "#bd8464"), "bone": ("#bfb394", "#938a75", "#474a5c", "#dcd2b2"),
     "water": ("#54707a", "#3c5560", "#223448", "#7f9aa0"), "glow": ("#ffc25a", "#ff9a3a", "#ff7a2a", "#ffe29a")}
 SKINS = list(PAINTS)
 
@@ -47,9 +49,9 @@ class Thing:
     def hull(self, paint, pts):
         self._add(paint, lambda bm: hull_(bm, [Vector(p) for p in pts]))
 
-    def limb(self, paint, path, radii, sides=9):
+    def limb(self, paint, path, radii, sides=9, flat=1.0):
         q = radii if isinstance(radii, (list, tuple)) else [radii] * len(path)
-        self._add(paint, lambda bm: limb_(bm, [Vector(p) for p in path], q, sides))
+        self._add(paint, lambda bm: limb_(bm, [Vector(p) for p in path], q, sides, flat))
 
     def hewn(self, paint, r, *a):
         self._add(paint, lambda bm: hewn(bm, r, *a))
@@ -63,7 +65,7 @@ class Thing:
         """All that lies under a height: top(x, y)."""
         def make(bm):
             at = lambda i, k: (x0 + (x1 - x0) * i / n[0], y0 + (y1 - y0) * k / n[1])
-            up = [[bm.verts.new((*at(i, k), max(0.02, top(*at(i, k))))) for k in range(n[1] + 1)] for i in range(n[0] + 1)]
+            up = [[bm.verts.new((*at(i, k), (lambda h: h if h > 0.035 else -0.07)(top(*at(i, k))))) for k in range(n[1] + 1)] for i in range(n[0] + 1)]
             low = [[bm.verts.new((*at(i, k), -0.08)) for k in range(n[1] + 1)] for i in range(n[0] + 1)]
             for i in range(n[0]):
                 for k in range(n[1]):
@@ -311,10 +313,287 @@ def wheels():
     return t
 
 
+# --- large and middle, for islands: seen from all sides ---
+
+def ball(t, paint, at, q, flat=1.0, n=12):
+    x, y, z = at
+    t.limb(paint, [(x, y, z + q * flat * math.sin(a)) for a in [-1.5 + 3.0 * i / 8 for i in range(9)]], [q * math.cos(-1.5 + 3.0 * i / 8) for i in range(9)], n)
+
+
+def jib():
+    """A crane that one man turns: a mast on a stone foot, a jib of two beams, a winch, a cabin in worn blue. Its hook is a piece of its own at JIB_TIP."""
+    t, r = Thing(), random.Random(5)
+    for i in range(9):
+        a = i * math.tau / 9
+        t.hewn("stone", r, (math.cos(a) * 0.82, math.sin(a) * 0.82, 0.20), (0.62, 0.60, 0.46), a, 0.02, 0.4, 0.06)
+    t.limb("stone", [(0, 0, 0), (0, 0, 0.36)], 0.80, 14)
+    t.limb("iron", [(0, 0, 0.34), (0, 0, 0.52)], 0.74, 18)
+    for i in range(12):
+        a = i * math.tau / 12
+        t.box("rust", math.cos(a) * 0.76 - 0.07, math.cos(a) * 0.76 + 0.07, math.sin(a) * 0.76 - 0.07, math.sin(a) * 0.76 + 0.07, 0.35, 0.50)
+    t.at(0, 0, 0, -28)
+    t.box("blue", -0.62, 0.34, -0.44, 0.44, 0.52, 0.66)
+    t.hull("blue", [(x, y, z) for x, z in ((-0.95, 0.62), (-0.30, 0.62), (-0.95, 1.52), (-0.36, 1.62)) for y in (-0.40, 0.40)])      # the cabin
+    t.hull("rust", [(x, y, z) for x, z in ((-1.06, 1.52), (-0.26, 1.64), (-1.06, 1.62), (-0.26, 1.74)) for y in (-0.50, 0.50)])
+    for s in (-1, 1):
+        t.box("bone", -0.82, -0.44, min(s * 0.40, s * 0.44), max(s * 0.40, s * 0.44), 1.02, 1.42)
+        t.box("dark", -0.77, -0.49, min(s * 0.42, s * 0.46), max(s * 0.42, s * 0.46), 1.07, 1.37)
+        t.hull("blue", [(x, s * 0.20 + y, z) for x, z in ((-0.06, 0.62), (0.20, 0.62), (0.02, 2.55), (0.12, 2.55)) for y in (-0.06, 0.06)])   # the mast's two cheeks
+        t.hull("blue", [(x, s * (0.20 - 0.10 * k) + y, z) for x, z, k in ((0.10, 0.98, 0), (0.22, 0.86, 0), (2.18, 2.82, 1), (2.28, 2.70, 1)) for y in (-0.055, 0.055)])        # the jib
+        t.limb("iron", [(0.08, s * 0.17, 2.52), (2.20, s * 0.10, 2.78)], 0.038, 6)
+        t.limb("iron", [(0.06, s * 0.17, 2.50), (-0.86, s * 0.30, 1.62)], 0.038, 6)
+    for k in (0.28, 0.52, 0.76):
+        t.box("rust", 0.16 + 2.07 * k - 0.05, 0.16 + 2.07 * k + 0.05, -0.20, 0.20, 0.92 + 1.84 * k - 0.05, 0.92 + 1.84 * k + 0.05)
+    t.limb("brass", [(2.22, -0.13, 2.77), (2.22, 0.13, 2.77)], 0.17, 14)
+    t.limb("brass", [(0.07, -0.25, 2.54), (0.07, 0.25, 2.54)], 0.13, 12)
+    t.limb("wood", [(0.34, -0.30, 0.90), (0.34, 0.30, 0.90)], 0.17, 12)          # the winch and its wheel
+    t.ring("iron", (0.34, -0.40, 0.90), 0.27, 0.035, "y", 16)
+    for k in range(2):
+        t.limb("iron", [(0.34 + math.cos(k * 1.571) * 0.25 * q, -0.40, 0.90 + math.sin(k * 1.571) * 0.25 * q) for q in (-1, 1)], 0.026, 5)
+    t.limb("rope", [(0.40, 0, 1.04), (2.14, 0, 2.90)], 0.024, 5)
+    return t
+
+
+JIB_TIP = (2.37 * math.cos(math.radians(-28)), 2.37 * math.sin(math.radians(-28)), 2.70)
+
+
+def jib_hook():
+    """Its top is where it swings."""
+    t = Thing()
+    t.limb("rope", [(0, 0, 0.0), (0, 0, -0.95)], 0.026, 5)
+    t.limb("brass", [(0, -0.07, -1.02), (0, 0.07, -1.02)], 0.15, 12)
+    t.limb("iron", [(0, 0, -1.08), (0, 0, -1.26), (0.11, 0, -1.40), (0.05, 0, -1.55), (-0.11, 0, -1.54), (-0.17, 0, -1.40)], [0.05, 0.06, 0.065, 0.065, 0.05, 0.02], 8)
+    return t
+
+
+def hammer():
+    """A steam hammer that struck once too often: one leg has given way, the head hangs askew over its anvil."""
+    t, r = Thing(), random.Random(9)
+    for i in range(7):
+        a = i * math.tau / 7 + 0.2
+        t.hewn("stone", r, (math.cos(a) * 1.15, math.sin(a) * 0.80, 0.10), (0.95, 0.72, 0.34), a, 0.04, 0.5, 0.08)
+    t.box("dark", -0.55, 0.55, -0.48, 0.48, 0.1, 0.55)                            # the anvil
+    t.hull("iron", [(x * k, y * k, z) for k, z in ((0.50, 0.52), (0.40, 0.72), (0.52, 0.94)) for x in (-1, 1) for y in (-1, 1)])
+    t.hull("rust", [(x, y, z) for x in (-0.16, 0.22) for y in (-0.30, 0.34) for z in (0.94, 1.06)])
+    t.at(0, 0, 0, 0, 0, 9)
+    for s in (-1, 1):                                                               # two bowed legs of one casting
+        path = [(s * 1.22, 0, 0.12), (s * 1.10, 0, 1.0), (s * 0.82, 0, 1.85), (s * 0.46, 0, 2.45)]
+        for (a, _, b), (c, _, d), w, v in zip(path, path[1:], (0.30, 0.24, 0.20), (0.24, 0.20, 0.20)):
+            if s > 0 and b < 0.5:
+                b, a = 0.62, 1.16                                                   # broken off above its foot
+            t.hull("green", [(x + q * k, y * k2, z) for x, z, k in ((a, b, w), (c, d, v)) for q in (-1, 1) for y, k2 in ((-0.34, 1), (0.34, 1))])
+    t.box("green", -0.70, 0.70, -0.40, 0.40, 2.32, 2.62)
+    t.limb("green", [(0, 0, 2.55), (0, 0, 3.35)], 0.42, 18)                         # its cylinder
+    for z in (2.68, 3.28):
+        t.limb("brass", [(0, 0, z - 0.06), (0, 0, z + 0.06)], 0.49, 18)
+    t.limb("iron", [(0, 0, 3.34), (0, 0, 3.52), (0, 0, 3.62)], [0.36, 0.30, 0.10], 14)
+    t.limb("copper", [(0.40, 0.10, 3.05), (0.72, 0.14, 3.05), (0.84, 0.16, 2.90), (0.86, 0.16, 2.62)], 0.085, 9)
+    t.limb("iron", [(0, 0, 2.40), (0, 0, 1.75)], 0.12, 10)
+    t.hull("iron", [(x, y, z) for x in (-0.34, 0.34) for y in (-0.34, 0.34) for z in (1.42, 1.86)] + [(x, y, 1.30) for x in (-0.28, 0.28) for y in (-0.28, 0.28)])
+    t.limb("brass", [(-0.52, -0.38, 2.75), (-0.66, -0.52, 2.30)], [0.03, 0.045], 6)
+    t.at()
+    t.hull("green", [(x, y, z) for x, z in ((1.05, 0.05), (1.62, 0.05), (1.14, 0.44), (1.50, 0.56)) for y in (-0.34, 0.34)])   # the foot that stayed
+    t.at(1.55, -0.95, 0.16, 38, 0, 84)
+    t.hull("green", [(x, y, z) for x in (-0.20, 0.20) for y in (-0.28, 0.28) for z in (-0.35, 0.40)])
+    t.at()
+    for i in range(7):
+        t.hewn("rust", r, (1.15 + r.uniform(-0.5, 0.7), -0.55 + r.uniform(-0.45, 0.3), 0.05), (0.24, 0.20, 0.16), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    return t
+
+
+def tub(t, paint, r, full=None):
+    """A tipping wagon as miners push it, 1.5 long, its wheels at z = 0."""
+    for s in (-1, 1):
+        t.box("dark", -0.68, 0.68, s * 0.30 - 0.05, s * 0.30 + 0.05, 0.22, 0.34)
+        for x in (-0.42, 0.42):
+            t.limb("iron", [(x, s * 0.34, 0.19), (x, s * 0.46, 0.19)], 0.19, 14)
+            t.limb("rust", [(x, s * 0.44, 0.19), (x, s * 0.50, 0.19)], 0.07, 8)
+    low, high = [(x, y, 0.36) for x in (-0.42, 0.42) for y in (-0.22, 0.22)], [(x, y, 1.02) for x in (-0.72, 0.72) for y in (-0.48, 0.48)]
+    for s in (-1, 1):                                                               # four sides and a floor, so that it is hollow
+        t.hull(paint, [p for p in low + high if p[1] * s > 0] + [(x * 0.92, y - s * 0.07, z) for x, y, z in low + high if y * s > 0])
+        t.hull(paint, [p for p in low + high if p[0] * s > 0] + [(x - s * 0.07, y * 0.92, z) for x, y, z in low + high if x * s > 0])
+        t.box("iron", -0.78, 0.78, min(s * 0.45, s * 0.55), max(s * 0.45, s * 0.55), 0.98, 1.08)
+        t.box("iron", min(s * 0.68, s * 0.78), max(s * 0.68, s * 0.78), -0.55, 0.55, 0.98, 1.08)
+        for x in (-0.34, 0.34):
+            t.hull("iron", [(x * k + q, s * y, z) for k, y, z in ((0.9, 0.22, 0.34), (1.1, 0.50, 1.0)) for q in (-0.045, 0.045)] + [(x * k + q, s * (y + 0.035), z) for k, y, z in ((0.9, 0.22, 0.34), (1.1, 0.50, 1.0)) for q in (-0.045, 0.045)])
+    t.box(paint, -0.42, 0.42, -0.22, 0.22, 0.33, 0.42)
+    if full:
+        t.box(full, -0.54, 0.54, -0.34, 0.34, 0.5, 0.86)
+        for i in range(14):
+            t.hewn(full, r, (r.uniform(-0.48, 0.48), r.uniform(-0.28, 0.28), 0.90 + r.uniform(0, 0.10)), (0.30, 0.26, 0.22), r.uniform(0, 3), 0.3, 0.8, 0.2)
+
+
+def wagons():
+    """Three tubs that nobody fetched: one stands full, one lies across it, one has spilled."""
+    t, r = Thing(), random.Random(12)
+    t.at(-0.45, 0.45, 0, 12)
+    tub(t, "blue", r, "coal")
+    t.at(-0.10, 0.42, 1.14, -24, 0, 9)
+    tub(t, "red", r)
+    t.at(0.55, -0.72, 0.50, -32, 97)
+    tub(t, "ochre", r)
+    t.at()
+    for i in range(16):
+        a, q = r.uniform(-2.2, -0.6), r.uniform(0.3, 1.0)
+        t.hewn("coal", r, (0.30 + math.cos(a) * q, -0.95 + math.sin(a) * q * 0.55, 0.06), (0.26, 0.22, 0.20), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    return t
+
+
+def founder():
+    """The founder in green bronze, hat and all, fallen off his plinth: his boots still stand on it, and he still holds up his wheel."""
+    t, r = Thing(), random.Random(14)
+    t.at(-1.25, 0.55, 0, 8)
+    for z0, z1, q in ((0, 0.26, 0.78), (0.26, 0.90, 0.58), (0.90, 1.08, 0.68)):
+        t.box("stone", -q, q, -q, q, z0, z1)
+    t.box("brass", -0.34, 0.34, -0.62, -0.56, 0.44, 0.72)
+    for s in (-1, 1):
+        t.hull("bronze", [(s * 0.22 + x, y, z) for x in (-0.13, 0.13) for y, z in ((-0.36, 1.08), (0.16, 1.08), (-0.34, 1.18), (0.14, 1.34))])
+        t.limb("bronze", [(s * 0.22, 0.02, 1.2), (s * 0.22, 0.02, 1.62 - 0.14 * s)], [0.15, 0.13], 9)
+    # he lies on his back, his head toward +x
+    t.at(0.55, -0.30, 0.42, -22, 0, 82)
+    for s in (-1, 1):
+        t.limb("bronze", [(0.0, s * 0.20, -1.02), (0.0, s * 0.19, -0.45)], [0.14, 0.18], 9)
+    for z0, q0, z1, q1 in ((-0.80, 0.52, -0.10, 0.34), (-0.10, 0.34, 0.60, 0.45)):    # his long coat, narrow at the belt
+        t.hull("bronze", [(math.cos(a) * q * 0.66, math.sin(a) * q, z) for z, q in ((z0, q0), (z1, q1)) for a in [k * math.tau / 12 for k in range(12)]])
+    t.hull("bronze", [(math.cos(a) * 0.27, math.sin(a) * 0.52, z) for z in (0.48, 0.66) for a in [k * math.tau / 12 for k in range(12)]] + [(0, y, 0.84) for y in (-0.14, 0.14)])
+    t.limb("dark", [(0, 0, -0.16), (0, 0, -0.04)], 0.37, 14)
+    for s in (-1, 1):                                                               # its two skirts stand open
+        t.hull("bronze", [(-0.30, s * 0.05, -0.14), (-0.36, s * 0.16, -0.82), (-0.26, s * 0.44, -0.84), (-0.22, s * 0.34, -0.14), (-0.24, s * 0.1, -0.5)])
+    for z in (-0.45, -0.1, 0.25):
+        t.limb("brass", [(-0.30, 0.0, z), (-0.35, 0.0, z)], 0.055, 8)
+    ball(t, "bronze", (0, 0, 1.04), 0.29, 1.05)
+    for s in (-1, 1):
+        t.limb("dark", [(-0.24, s * 0.11, 1.10), (-0.285, s * 0.11, 1.10)], 0.050, 8)
+        t.limb("green", [(-0.29, s * 0.02, 1.00), (-0.31, s * 0.12, 0.96), (-0.27, s * 0.24, 1.02)], [0.05, 0.055, 0.015], 7)
+    t.hull("bronze", [(-0.30, y, z) for y, z in ((-0.16, 1.00), (0.16, 1.00), (0, 0.62))] + [(-0.10, y, z) for y, z in ((-0.20, 1.02), (0.20, 1.02), (0, 0.66))])       # his beard
+    t.hull("bronze", [(-0.36, 0.05, 1.05), (-0.36, -0.05, 1.05), (-0.22, 0.05, 1.14), (-0.22, -0.05, 1.14), (-0.24, 0, 1.0)])
+    t.limb("bronze", [(0, 0, 1.22), (0, 0, 1.28)], 0.40, 16)                         # his hat
+    t.limb("bronze", [(0, 0, 1.26), (0.02, 0, 1.72)], [0.25, 0.28], 14)
+    t.limb("dark", [(0, 0, 1.30), (0, 0, 1.40)], 0.275, 14)
+    t.limb("bronze", [(0, 0.48, 0.60), (-0.10, 0.66, 0.22), (-0.34, 0.52, -0.02)], [0.16, 0.14, 0.11], 9)
+    t.limb("bronze", [(0, -0.48, 0.60), (-0.42, -0.60, 0.72), (-0.86, -0.52, 0.86)], [0.16, 0.14, 0.11], 9)
+    for k in range(9):
+        a = k * math.tau / 9
+        t.box("brass", -1.05, -0.91, -0.52 + math.cos(a) * 0.35 - 0.065, -0.52 + math.cos(a) * 0.35 + 0.065, 0.92 + math.sin(a) * 0.35 - 0.065, 0.92 + math.sin(a) * 0.35 + 0.065)
+    t.ring("brass", (-0.98, -0.52, 0.92), 0.27, 0.075, "x", 18)
+    t.at()
+    for i in range(8):
+        t.hewn("stone", r, (r.uniform(-0.7, 0.6), r.uniform(-1.1, -0.4), 0.05), (0.28, 0.24, 0.18), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    return t
+
+
+def boiler():
+    """It lies on two saddles: copper gone green, bands, a fire door, a dome, a valve with a red wheel. Steam comes at STEAM."""
+    t = Thing()
+    for x in (-0.72, 0.62):
+        t.hull("stone", [(x + q, y, z) for q in (-0.15, 0.15) for y, z in ((-0.62, 0), (0.62, 0), (-0.52, 0.42), (0.52, 0.42))])
+    t.limb("green", [(-1.18, 0, 0.92), (-1.10, 0, 0.92), (1.05, 0, 0.92), (1.20, 0, 0.92), (1.27, 0, 0.92)], [0.50, 0.62, 0.62, 0.50, 0.15], 20)
+    for x in (-1.0, -0.36, 0.30, 0.96):
+        t.limb("iron", [(x - 0.05, 0, 0.92), (x + 0.05, 0, 0.92)], 0.665, 20)
+    t.limb("iron", [(-1.16, 0, 0.90), (-1.25, 0, 0.90)], [0.44, 0.42], 16)
+    t.box("dark", -1.33, -1.22, -0.24, 0.24, 0.66, 1.06)
+    t.limb("brass", [(-1.34, 0.15, 0.80), (-1.34, 0.15, 0.94)], 0.030, 6)
+    t.limb("brass", [(-0.34, 0, 1.48), (-0.34, 0, 1.72), (-0.34, 0, 1.84)], [0.27, 0.25, 0.08], 14)
+    t.limb("rust", [(-0.86, 0, 1.45), (-0.86, 0, 2.28)], [0.17, 0.15], 12)
+    t.limb("iron", [(-0.86, 0, 2.24), (-0.86, 0, 2.38)], 0.21, 12)
+    t.limb("copper", [(0.55, 0, 1.45), (0.55, 0, 1.78), (0.62, -0.10, 1.92), (0.74, -0.30, 1.92), (0.80, -0.56, 1.88), (0.80, -0.80, 1.70), (0.80, -0.82, 0.05)], 0.085, 9)
+    t.limb("brass", [(0.80, -0.82, 0.92), (0.80, -0.82, 1.14)], 0.15, 10)
+    t.limb("brass", [(0.80, -0.82, 1.03), (0.80, -1.02, 1.03)], 0.05, 7)
+    t.ring("red", (0.80, -1.03, 1.03), 0.20, 0.036, "y", 16)
+    for k in range(2):
+        t.limb("red", [(0.80 + math.cos(k * 1.571 + 0.4) * 0.19 * q, -1.03, 1.03 + math.sin(k * 1.571 + 0.4) * 0.19 * q) for q in (-1, 1)], 0.026, 5)
+    t.limb("brass", [(0.10, -0.50, 1.36), (0.10, -0.62, 1.46)], 0.17, 14)
+    t.limb("bone", [(0.10, -0.60, 1.445), (0.10, -0.635, 1.474)], 0.13, 14)
+    return t
+
+
+STEAM = (0.55, 0.0, 1.95)
+
+
+def signalbox():
+    """A hut for one man who throws the points: boards in worn blue, a window on every side, a lamp under its eaves, levers before it."""
+    t, r = Thing(), random.Random(16)
+    for x in (-0.66, 0.66):
+        for y in (-0.56, 0.56):
+            t.box("wood", x - 0.10, x + 0.10, y - 0.10, y + 0.10, 0, 0.5)
+    t.box("wood", -0.92, 0.92, -0.86, 0.80, 0.42, 0.55)
+    t.box("dark", -0.66, 0.66, -0.56, 0.56, 0.5, 1.95)
+    for s in (-1, 1):
+        for i in range(8):
+            x0 = -0.74 + 0.185 * i
+            t.box("blue", x0 + 0.012, x0 + 0.173, min(s * 0.56, s * 0.63), max(s * 0.56, s * 0.63), 0.55, 1.18 + r.uniform(-0.01, 0.01))
+        for i in range(7):
+            y0 = -0.63 + 0.18 * i
+            t.box("blue", min(s * 0.66, s * 0.74), max(s * 0.66, s * 0.74), y0 + 0.012, y0 + 0.168, 0.55, 1.18 + r.uniform(-0.01, 0.01))
+        t.box("bone", -0.78, 0.78, min(s * 0.58, s * 0.68), max(s * 0.58, s * 0.68), 1.15, 1.25)
+        t.box("bone", min(s * 0.68, s * 0.79), max(s * 0.68, s * 0.79), -0.68, 0.68, 1.15, 1.25)
+        for x in (-0.70, 0.0, 0.70):
+            t.box("bone", x - 0.05, x + 0.05, min(s * 0.57, s * 0.66), max(s * 0.57, s * 0.66), 1.2, 1.95)
+        for y in (-0.58, 0.0, 0.58):
+            t.box("bone", min(s * 0.67, s * 0.77), max(s * 0.67, s * 0.77), y - 0.05, y + 0.05, 1.2, 1.95)
+        t.hull("rust", [(x, s * y, z) for x in (-1.02, 1.02) for y, z in ((0.92, 1.88), (0.92, 1.97), (-0.03, 2.42), (-0.03, 2.54))])
+        for x in (-0.68, 0, 0.68):
+            t.hull("red", [(x + q, s * y, z) for q in (-0.05, 0.05) for y, z in ((0.93, 1.96), (0.93, 2.01), (-0.03, 2.53), (-0.03, 2.58))])
+        t.hull("bone", [(s * 0.70 + q, y, z) for q in (-0.05, 0.05) for y, z in ((-0.62, 1.92), (0.62, 1.92), (0, 2.38))])
+    t.limb("iron", [(0.50, 0.40, 2.05), (0.50, 0.40, 2.86)], 0.09, 9)
+    t.limb("iron", [(0.50, 0.40, 2.80), (0.50, 0.40, 2.92)], 0.14, 9)
+    for i, a in enumerate((-16, 14, -12)):
+        x = -0.60 + 0.24 * i
+        t.limb("iron", [(x, -0.78, 0.5), (x, -0.78 + 0.5 * math.sin(math.radians(a)), 0.5 + 0.55)], 0.032, 6)
+        t.limb(("red", "bone", "green")[i], [(x, -0.78 + 0.5 * math.sin(math.radians(a)), 1.0), (x, -0.78 + 0.6 * math.sin(math.radians(a)), 1.18)], 0.048, 7)
+    for i in range(3):
+        t.box("wood", 0.34, 0.82, -1.18 + 0.12 * i, -0.90 + 0.05 * i, 0.10 + 0.14 * i, 0.16 + 0.14 * i)
+    return t
+
+
+def signalbox_lit():
+    t = Thing()
+    for s in (-1, 1):
+        t.box("glow", -0.64, 0.64, min(s * 0.555, s * 0.585), max(s * 0.555, s * 0.585), 1.27, 1.86)
+        t.box("glow", min(s * 0.655, s * 0.685), max(s * 0.655, s * 0.685), -0.52, 0.52, 1.27, 1.86)
+    return t
+
+
+def coalheap():
+    """Coal tipped in a heap, a barrow run up against it, a shovel left standing in it."""
+    t, r = Thing(), random.Random(18)
+    f = lambda x, y: max(0.0, 0.92 * (1 - math.hypot(x / 1.25, y / 1.05) ** 1.25) + 0.05 * math.sin(x * 7 + 2) * math.sin(y * 8))
+    t.solid("coal", f, -1.25, 1.25, -1.1, 1.1, (36, 32))
+    for i in range(46):
+        a, q = r.uniform(0, math.tau), r.uniform(0.05, 1.08)
+        x, y = math.cos(a) * q * 1.25, math.sin(a) * q * 1.05
+        t.hewn("coal", r, (x, y, f(x, y) + 0.05), (0.34, 0.30, 0.25), r.uniform(0, 3), 0.35, 0.8, 0.2)
+    t.limb("pale", [(0.30, 0.10, 0.72), (0.44, 0.22, 1.62)], 0.042, 7)
+    t.limb("pale", [(0.33, 0.25, 1.62), (0.55, 0.20, 1.64)], 0.042, 7)
+    t.at(-0.95, -0.98, 0, 24)
+    t.hull("red", [(x, y, z) for x, y, z in ((-0.42, -0.24, 0.34), (-0.42, 0.24, 0.34), (0.40, -0.22, 0.28), (0.40, 0.22, 0.28), (-0.50, -0.36, 0.68), (-0.50, 0.36, 0.68), (0.66, -0.34, 0.66), (0.66, 0.34, 0.66))])
+    t.box("coal", -0.38, 0.50, -0.27, 0.27, 0.6, 0.72)
+    for i in range(6):
+        t.hewn("coal", r, (r.uniform(-0.3, 0.45), r.uniform(-0.2, 0.2), 0.74), (0.24, 0.22, 0.18), r.uniform(0, 3), 0.3, 0.8, 0.2)
+    for s in (-1, 1):
+        t.limb("wood", [(0.72, s * 0.12, 0.24), (-0.3, s * 0.26, 0.32), (-1.05, s * 0.32, 0.46)], 0.045, 7)
+        t.limb("wood", [(-0.30, s * 0.26, 0.32), (-0.36, s * 0.27, 0.0)], 0.045, 7)
+    t.limb("iron", [(0.80, -0.06, 0.23), (0.80, 0.06, 0.23)], 0.23, 16)
+    return t
+
+
+# what stands together on an island: cells of a side, and (piece, x, y, turn, size[, height]); y is away from the camera
+GROUPS = {
+    "yard": (5, (("jib", -0.2, 0.9, 0, 1.0), ("covered", -0.55, -1.35, 4, 0.80), ("drum", 1.65, -0.55, 24, 0.85), ("lanterns", 1.0, -1.95, 0, 1.0), ("heap", 1.55, 1.6, 200, 0.8))),
+    "forge": (5, (("hammer", -0.45, 0.55, 0, 1.0), ("boiler", 1.35, -1.25, 82, 0.85), ("rack", -1.15, -1.45, -6, 0.85), ("buckets", 0.25, -1.95, 20, 1.0), ("wheels", 1.6, 1.55, 40, 0.9))),
+    "siding": (5, (("wagons", -0.85, 0.75, 0, 1.0), ("coalheap", 1.05, -0.35, 0, 0.95), ("wheels", -1.3, -1.35, 0, 1.0), ("lanterns", 1.75, 1.6, 90, 1.0), ("buckets", -0.15, -1.95, -30, 0.9))),
+    "founder": (5, (("founder", 0.1, 0.45, 0, 1.15), ("coils", -1.35, -1.3, 15, 0.8), ("lunch", 0.65, -1.7, -14, 1.0), ("lanterns", 1.75, -1.3, 0, 1.0))),
+    "post": (3, (("signalbox", -0.1, 0.2, 0, 1.0), ("lanterns", -1.05, -1.1, 0, 0.9), ("wheels", 0.75, -1.12, 60, 0.6))),
+    "store": (3, (("covered", 0.0, 0.25, 90, 0.72), ("lunch", -0.55, -1.15, 8, 0.85), ("buckets", 0.80, -1.10, 0, 0.9))),
+    "bench": (3, (("rack", 0.0, 0.75, 0, 0.92), ("coils", -0.72, -0.62, 0, 0.72), ("heap", 0.70, -0.60, 20, 0.62)))}
+
+
 # name: (make, triangles, voxel)
 THINGS = {"drum": (drum, 620, 0.026), "coils": (coils, 420, 0.026), "covered": (covered, 760, 0.030), "heap": (heap, 480, 0.026), "rack": (rack, 820, 0.022),
-    "lunch": (lunch, 300, 0.014), "lanterns": (lanterns, 220, 0.012), "buckets": (buckets, 280, 0.014), "wheels": (wheels, 360, 0.016)}
-LIT = {"lanterns": (lanterns_lit, 60, 0.014)}
+    "lunch": (lunch, 300, 0.014), "lanterns": (lanterns, 220, 0.012), "buckets": (buckets, 280, 0.014), "wheels": (wheels, 360, 0.016),
+    "jib": (jib, 1100, 0.026), "jib_hook": (jib_hook, 140, 0.018), "hammer": (hammer, 1000, 0.030), "wagons": (wagons, 1100, 0.026), "founder": (founder, 1100, 0.026),
+    "boiler": (boiler, 800, 0.024), "signalbox": (signalbox, 1000, 0.026), "coalheap": (coalheap, 620, 0.030)}
+LIT = {"lanterns": (lanterns_lit, 60, 0.014), "signalbox": (signalbox_lit, 40, 0.024)}
 
 
 def melt(t):
