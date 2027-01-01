@@ -1,19 +1,19 @@
 extends SceneTree
 ## Houses that live: each kind in a row, whole, at work, hurt and nearly lost. xvfb-run -a -s "-screen 0 1600x900x24" godot --resolution 1600x900
-## --path . -s tools/house_shot.gd -- pack=0 map=moor out=<png> [frames=<folder>, a tick each, for ffmpeg] [distance=34] [gap=6] <kind> ...
+## --path . -s tools/house_shot.gd -- pack=0 map=moor out=<png> [frames=<folder>, a tick each, for ffmpeg] [distance=34] [gap=6] [at=70,51] <kind> ...; units too, as what stands on the Beasts' moss
 
-const AT := Vector2(70, 51)
 const STATES := [1.0, 1.0, 0.5, 0.2] # health; the second works
 
 
 func _init() -> void:
-	var said := {"out": "/tmp/houses.png", "frames": "", "distance": "34", "gap": "6", "after": "90"}
+	var said := {"out": "/tmp/houses.png", "frames": "", "distance": "34", "gap": "6", "after": "90", "at": "70,51"}
 	var kinds: Array[String] = []
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
 			said[a.get_slice("=", 0)] = a.get_slice("=", 1)
 		else:
 			kinds.append(a)
+	var mid := Vector2(float(said.at.get_slice(",", 0)), float(said.at.get_slice(",", 1)))
 	RenderingServer.render_loop_enabled = false
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
@@ -34,11 +34,11 @@ func _init() -> void:
 	var all: Array = []
 	for r in kinds.size():
 		for c in STATES.size():
-			var u: RefCounted = w.spawn(kinds[r], 2 if w.Defs.UNITS[kinds[r]].race == "blight" else 0, AT + Vector2((c - 1.5) * gap, (r - (kinds.size() - 1) / 2.0) * gap))
+			var u: RefCounted = w.spawn(kinds[r], 2 if w.Defs.UNITS[kinds[r]].race == "blight" else 0, mid + Vector2((c - 1.5) * gap, (r - (kinds.size() - 1) / 2.0) * gap))
 			u.built = 1.0
 			all.append([u, STATES[c], c == 1])
 	board.cam.dist = float(said.distance)
-	board.cam.look_at_place(AT)
+	board.cam.look_at_place(mid)
 	var n := 0
 	for i in int(said.after) + (60 if said.frames != "" else 1):
 		for q: Array in all:
