@@ -37,6 +37,9 @@ float g(vec2 q) {
 
 // petals, points or tongues side by side in a ring: how far inside one is, 1 at its foot
 float scallop(float an, float d, float n, float from, float to, float point) {
+	if (to <= from + 0.01 || d > to) {
+		return -1.0;
+	}
 	float off = abs(fract(an / 6.2832 * n) - 0.5) * 2.0;
 	float l = clamp((d - from) / (to - from), 0.0, 1.0);
 	return pow(1.0 - l, point) - off;
@@ -85,7 +88,7 @@ void fragment() {
 		float shade = smoothstep(0.02, 0.0, hand - 0.16 * smoothstep(0.80, 0.0, d)) * step(d, 0.80);
 		float trail = fract((now * 0.55 - an) / 6.2832);
 		float t = 0.28 + ring * 0.35 + 0.18 * smoothstep(0.35, 0.0, trail) * step(d, 0.78);
-		t = petal > 0.0 ? 0.55 + 0.4 * step(0.25, petal) : mix(t, 0.95, shade);
+		t = petal > 0.0 ? 0.40 + 0.28 * step(0.25, petal) : mix(t, 0.74, shade);
 		c = paint(hue, t, 0.05);
 		a = petal > 0.0 ? 0.95 : in_it * step(d, 0.80) * mix(0.42, 0.9, max(shade, ring * 0.5));
 		seam *= 0.0;
@@ -94,8 +97,8 @@ void fragment() {
 		float f = g(q + 0.12 * vec2(g(q * 1.7 + now * 0.03), g(q * 1.7 - now * 0.02)));
 		float f2 = g(q + vec2(0.022, 0.026) + 0.12 * vec2(g(q * 1.7 + now * 0.03), g(q * 1.7 - now * 0.02)));
 		float edge = 1.0 - d + (f - 0.5) * 0.16;
-		c = paint(hue, 0.42 + (f - f2) * 7.0 + (f - 0.5) * 0.7, 0.05);
-		a = smoothstep(0.04, 0.07, edge * grown + grown - 1.0) * step(d, 1.02) * 0.93;
+		c = paint(hue, 0.22 + (f - f2) * 2.0 + (f - 0.5) * 0.4, 0.16);
+		a = smoothstep(0.04, 0.07, edge * grown + grown - 1.0) * step(d, 1.02) * 0.70;
 		seam *= 0.0;
 	} else if (shape == 4) { // wall: the earth is thrown up where the thorns stand, the middle is trodden
 		float band = smoothstep(0.66, 0.72, d + (n - 0.5) * 0.2);
@@ -154,12 +157,22 @@ void fragment() {
 		a = max(in_it * (0.13 + 0.10 * ray), smoothstep(0.0, 0.08, k) * 0.9);
 		seam *= 0.0;
 	} else if (shape == 11) { // pools of bile that boil
-		float f = g(p * 0.062 + vec2(now * 0.012, seed)) + 0.25 * (g(p * 0.17 - now * 0.02) - 0.5);
-		float f2 = g(p * 0.062 + vec2(0.016, 0.018) + vec2(now * 0.012, seed)) + 0.25 * (g(p * 0.17 + vec2(0.016, 0.018) - now * 0.02) - 0.5);
-		float deep = f - 0.50 + 0.03 * smoothstep(0.0, 1.5, age);
-		float pop = smoothstep(0.74, 0.77, g(p * 0.27 + floor(now * 3.0) * 0.37)) * step(0.05, deep);
-		c = paint(hue, 0.42 + (f2 - f) * 5.0 * smoothstep(0.12, 0.0, deep) + pop * 0.4, 0.04);
-		a = smoothstep(-0.006, 0.006, deep) * in_it * 0.86;
+		vec2 cell = floor(p * 0.62), in_c = fract(p * 0.62);
+		float sum = 0.0, pop = 0.0;
+		for (int i = 0; i < 9; i++) { // pools that run into each other
+			vec2 o = vec2(float(i % 3) - 1.0, float(i / 3) - 1.0), id = cell + o;
+			vec2 h = fract(sin(vec2(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3))) + seed) * 43758.5);
+			vec2 away = o + 0.1 + 0.8 * h - in_c;
+			float big = (0.20 + 0.44 * h.x) * smoothstep(0.0, 0.5, age - h.y * 0.8), q = big - length(away * vec2(1.0, 1.0 + 0.4 * h.y));
+			sum += exp(q * 11.0);
+			float b = fract(now * (0.5 + 0.4 * h.y) + h.x * 7.0);
+			pop = max(pop, smoothstep(0.035, 0.0, abs(length(away - (h - 0.5) * 0.3) - 0.13 * b)) * (1.0 - b) * step(0.1, q));
+		}
+		float deep = log(max(sum, 0.0001)) / 11.0 + (fine - 0.5) * 0.14;
+		float h1 = smoothstep(0.0, 0.16, deep), step_ = length(vec2(dFdx(m), dFdy(m))) + 0.0001;
+		float lit = clamp((dFdx(h1) * 0.6 - dFdy(h1) * 0.7) / step_, -1.0, 1.0);
+		c = paint(hue, 0.45 + 0.17 * lit + pop * 0.3 + 0.3 * step(0.74, fine + 0.05 * sin(now)) * step(0.10, deep), 0.05);
+		a = smoothstep(0.0, 0.02, deep) * in_it * 0.88;
 		float tooth = scallop(an + 0.2 * sin(now), d, 26.0, 0.93, 1.0, 0.7) * step(0.93, d);
 		a = max(a, smoothstep(0.0, 0.1, tooth) * 0.9);
 		seam *= 0.0;
@@ -172,9 +185,19 @@ void fragment() {
 		seam *= 0.0;
 	} else if (shape == 12) { // canopy: the shade of leaves, and leaves round the edge
 		float f = g(p * 0.10 + vec2(now * 0.010, now * 0.007));
-		float leaf = d > 0.86 ? scallop(an + 0.05 * sin(now * 0.8), d, 26.0, 0.86, 1.0, 0.6) : -1.0;
-		c = paint(hue, leaf > 0.0 ? 0.42 + 0.35 * step(fract((an + 0.05 * sin(now * 0.8)) / 6.2832 * 26.0), 0.5) : 0.2, 0.05);
-		a = leaf > 0.0 ? 0.92 : in_it * step(d, 0.9) * (0.16 + 0.26 * smoothstep(0.50, 0.53, f));
+		float leaf = -1.0, t = 0.2;
+		for (int i = 0; i < 2; i++) { // two rows of leaves, each of its own length and lean
+			float many = i == 0 ? 31.0 : 23.0, lean = an + (i == 0 ? 0.9 : -0.7) * (d - 0.9) + 0.02 * sin(now * 0.8 + float(i)) + float(i) * 0.1;
+			float k = lean / 6.2832 * many, own = fract(sin(floor(k) * 91.7 + float(i)) * 43.1), off = (fract(k) - 0.5) * 2.0;
+			float foot = i == 0 ? 0.86 : 0.80, l = clamp((d - foot) / ((i == 0 ? 0.08 : 0.06) + 0.06 * own), 0.0, 1.0);
+			float e = 0.95 * sin(3.1416 * pow(l, 0.7)) - abs(off);
+			if (e > 0.0 && d <= 1.0) {
+				leaf = e;
+				t = 0.24 + 0.20 * own + 0.24 * step(off, 0.0) + 0.16 * smoothstep(0.14, 0.05, abs(off)) - 0.12 * float(i);
+			}
+		}
+		c = paint(hue, t, 0.05);
+		a = leaf > 0.0 ? 0.88 : in_it * step(d, 0.9) * (0.16 + 0.26 * smoothstep(0.50, 0.53, f));
 		seam *= 0.0;
 	} else if (shape == 13) { // under the rolling ball: as far as it will burst
 		float e = scallop(an + now * 1.2, d, 9.0, 0.70, 1.0, 0.7) * step(0.70, d);

@@ -27,7 +27,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | foundry, mesa | HD |
 | trains, nights, bell | built by rule with older textures |
 
-Effects, moss, ore and vents are shared by all and not painted yet.
+Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
 
 ## What Riot says of it
 

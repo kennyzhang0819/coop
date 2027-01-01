@@ -85,7 +85,9 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 	var skinned := false
 	var ground_y: float = at.y - (Units.FLY if u.air else 0.0)
 	for name: String in u.buffs:
-		if fx.spells.say("state_" + name, [fx.spells, u, at, tick, delta]):
+		var drawn: Callable = fx.spells.sign_of(name)
+		if drawn.is_valid():
+			drawn.call(fx.spells, u, at, tick, delta)
 			continue
 		var s: Variant = Looks.STATES.get(name)
 		if s == null:

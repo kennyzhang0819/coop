@@ -58,13 +58,13 @@ void fragment() {
 	float d = length(q), an = atan(q.y, q.x);
 	float e = -1.0, t = 0.5, soft = 0.035; // how far inside, and how light
 	if (shape == 0) { // a wave: hard before, ragged strokes behind
-		float body_ = g(vec2(an * 0.55 + seed * 5.0, seed)), stroke = g(vec2(an * 2.6 + seed * 5.0, 0.3 + seed)); // thick and thin, and torn
+		float body_ = g(vec2(an * 0.55 + seed * 5.0, seed)), stroke = g(vec2(an * 4.5 + d * 1.5 + seed * 5.0, 0.3 + seed + d * 0.25)); // thick and thin, and torn
 		float thick = smoothstep(0.30, 0.62, body_ + 0.10 * sin(an * 2.0 + seed * 30.0));
 		float wide = min(0.42, 1.35 / r) * (0.25 + 0.75 * thick) * (1.0 - p * 0.75);
 		float back = (0.985 - 0.02 * (1.0 - thick) - d) / max(wide, 0.001); // 0 at the front, 1 where it ends
-		float tail = 0.20 + 2.3 * max(0.0, stroke - 0.34);
+		float tail = 0.15 + 2.6 * max(0.0, stroke - 0.36);
 		e = min(back * 2.0, (tail - back) * 0.8) * wide;
-		t = 0.98 - back * 0.85 - p * 0.35 + (fine - 0.5) * 0.25;
+		t = 0.98 - back * 0.48 - p * 0.30 + (fine - 0.5) * 0.25;
 	} else if (shape == 1) { // rays that shoot out over the ground
 		float k = an / 6.2832 * parts + seed * 9.0, i = floor(k), off = abs(fract(k) - 0.5) * 2.0;
 		float far = 0.55 + 0.45 * hash(i + seed * 40.0), from = smoothstep(0.05, 1.0, p) * 1.05;
@@ -139,6 +139,13 @@ void fragment() {
 		e = (0.84 - ragged - fade * 0.9) * 0.5;
 		float lip = smoothstep(0.42, 0.50, ragged), lit = dot(normalize(q + 0.0001), vec2(-0.66, -0.75)); // the far wall is in the light, the near rim too
 		t = lip > 0.5 ? 0.52 + 0.24 * lit + (fine - 0.5) * 0.5 : 0.18 - 0.35 * lit * smoothstep(0.1, 0.42, ragged);
+	} else if (shape == 12) { // a ring of fire: tongues that lean the way they run, joined at the foot
+		float k = an / 6.2832 * parts + (d - 0.6) * 1.1, off = abs(fract(k) - 0.5) * 2.0;
+		float tall = (0.55 + 0.45 * hash(floor(k) + floor(now * 9.0) * 0.37)) * 0.30;
+		float foot = 0.64;
+		float top = foot + 0.05 + tall * pow(1.0 - off, 1.3);
+		e = min(top - d, (d - foot + 0.06) * 1.2);
+		t = 0.95 - (d - foot + 0.03) * 3.4 - off * 0.2;
 	} else { // 10: drops and tongues of something wet round his feet
 		float k = 0.5 + 0.5 * sin(an * parts + seed * 20.0 + 1.6 * sin(an * 2.0 + now));
 		float rise = smoothstep(0.0, 0.15, p) * smoothstep(1.0, 0.8, p);

@@ -39,6 +39,7 @@ const LIGHT := 8
 const WREATH := 9
 const WET := 10
 const HOLE := 11
+const FIRES := 12
 # paints of spell_tones.gdshaderinc
 const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire"]
 const BLUE := 0
@@ -94,8 +95,8 @@ func _init(f: Node3D) -> void:
 	var quad := QuadMesh.new()
 	var flat := PlaneMesh.new()
 	flat.size = Vector2.ONE
-	flat.subdivide_width = 11
-	flat.subdivide_depth = 11
+	flat.subdivide_width = 7
+	flat.subdivide_depth = 7
 	floor_ = Pool.new(flat, "spell_ground", 384, false, 1)
 	stains = Pool.new(quad, "spell_air", 160, false, 0)
 	floor_now = Pool.new(flat, "spell_ground", 192, true, 1)
@@ -145,8 +146,8 @@ func film(which: int, paint: int, at: Vector3, s0: float, s1: float, life: float
 
 
 ## A pool of something thick that dries up at its end.
-func stain(paint: int, g: Vector3, r: float, life: float, turn := 0.0, wait := 0.0) -> void:
-	stains.put(Transform3D(Vector3.ZERO, Vector3(r, r, 0), Vector3(turn, 2.0, FLAT), g + Vector3(0, 0.04, 0)), Color(fx.now + wait, life, SPLAT + 16 * paint, fx.luck()), Color(0.82, 0.82, 0.82, 0.92))
+func stain(paint: int, g: Vector3, r: float, life: float, turn := 0.0, wait := 0.0, tint := Color(0.82, 0.82, 0.82, 0.92)) -> void:
+	stains.put(Transform3D(Vector3.ZERO, Vector3(r, r, 0), Vector3(turn, 2.0, FLAT), g + Vector3(0, 0.04, 0)), Color(fx.now + wait, life, SPLAT + 16 * paint, fx.luck()), tint)
 
 
 ## Something flat on the land. `r1` is as far as it reaches.
@@ -328,6 +329,15 @@ func say(name: String, args: Array) -> bool:
 		return false
 	_calls[name].callv(name, args)
 	return true
+
+
+var _signs := {} # buff -> what draws it, or an empty Callable: asked for everybody in every frame
+
+func sign_of(buff: String) -> Callable:
+	if not _signs.has(buff):
+		var name := "state_" + buff
+		_signs[buff] = Callable(_calls[name], name) if _calls.has(name) else Callable()
+	return _signs[buff]
 
 
 # --- a frame ---

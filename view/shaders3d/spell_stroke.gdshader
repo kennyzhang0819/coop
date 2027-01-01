@@ -55,7 +55,7 @@ void fragment() {
 	if (cover < 0.01) {
 		discard;
 	}
-	float t = 0.10 + e * (0.85 + 0.35 * kind.w) * max(size.x, size.y) / max(mix(size.x, size.y, s), 0.02) - gone * 0.30;
+	float t = 0.10 + e * (0.85 + 0.35 * kind.w) * max(size.x, size.y) / max(mix(size.x, size.y, s), 0.02) - gone * 0.10;
 	if (k == 2) {
 		t = 0.2 + e * 0.5 + (at.y < 0.0 ? 0.0 : 0.28) + (n - 0.5) * 0.7;
 	}

@@ -130,6 +130,8 @@ func film(sheet: int, at: Vector3, s0: float, s1: float, life: float, tint: Colo
 		else:
 			c = Color(spells.tinted(tint), c.a)
 		angle = angle if stands == FLAT else 0.25 * sin(angle) # the light comes from above
+	elif burns == LIQUID and paint == Spells.ROT:
+		c = Color(0.72, 0.66, 0.74, c.a) # its blood is not as loud as its spells
 	elif sheet == BOOM or sheet == BOOM + 1:
 		angle *= 0.3
 	spells.film(PAINTED[sheet], paint, at, s0, s1, life, wait, way, stands, angle, drag, fall, Spells.SMOKE, c)
@@ -161,7 +163,7 @@ func scar(which: int, g: Vector3, r: float, life: float, turn := 0.0, tint := Co
 	var soil := Color(clampf(tint.r, 0.6, 1.4), clampf(tint.g, 0.6, 1.4), clampf(tint.b, 0.6, 1.4), minf(tint.a, 1.0))
 	match which:
 		BLOOD, BLOOD + 1, GOO, WET:
-			spells.stain(Spells.ROT if tint.b > 1.3 else (Spells.BLOOD if which != GOO else _liquid(tint)), g, r * 1.15, life, turn, wait)
+			spells.stain(Spells.ROT if tint.b > 1.3 else (Spells.BLOOD if which != GOO else _liquid(tint)), g, r * 1.15, life, turn, wait, Color(0.82, 0.82, 0.82, 0.92) if which == GOO else Color(0.60, 0.56, 0.62, 0.85))
 		CRATER:
 			spells.lay(Spells.HOLE, Spells.EARTH, g, r, r, life, 9.0, wait, turn, soil)
 		CRACKED, SLAB, FURROW:
@@ -1210,7 +1212,7 @@ func _on_pod(e: Dictionary) -> void:
 	film(SPALL, g + Vector3(0, 0.4, 0), size * 0.8, size * 1.1, 0.16, Color.WHITE, P_GOLD if race == "humans" else P_BONE, POD)
 	film(RING, g + Vector3(0, 0.08, 0), size * 0.9, size * 1.7, 0.55, earth(g, 0.9), DUST, POD, Vector3.ZERO, FLAT)
 	film(DIRT, g, size * 0.6, size * 0.9, 0.5, earth(g, 0.9), DUST, POD)
-	spells.lay(Spells.CRACKS, Spells.EARTH, g, size * 1.2, size * 1.25, 3.5, 9.0, POD, luck() * TAU, Color(0.8, 0.8, 0.8))
+	spells.lay(Spells.HOLE, Spells.EARTH, g, size * 0.75, size * 0.75, 2.6, 9.0, POD, luck() * TAU, Color(1.3, 1.25, 1.2, 0.85))
 	_debris(g + Vector3(0, 0.6, 0), g.y, some(6), 4.2, _shell_tint(race), 0.24, 0.35, POD, 1.6)
 	jolt(g, 0.16, POD)
 

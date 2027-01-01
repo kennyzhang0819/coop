@@ -80,9 +80,9 @@ static func cast_blink_dark(s: S, u: RefCounted, e: Dictionary) -> void:
 
 ## A sunflower opens under it, and rays run into the lens.
 static func cast_align(s: S, u: RefCounted, _e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(u.pos)
+	var g: Vector3 = s.fx.body_of(u, 0.0) + Vector3(0, 0.03, 0)
 	var mid: Vector3 = s.fx.body_of(u, 0.6)
-	s.lay(S.PETALS, S.SUN, g, u.r, u.r + 1.25, 0.75, 13.0)
+	s.lay(S.PETALS, S.SUN, g, u.r, u.r + 1.25, 0.75, 13.0, 0.0, 0.0, Color.WHITE, 0.0, u.air)
 	s.film(S.SWIRL, S.SUN, mid, u.r + 0.2, u.r + 0.7, 0.45)
 	for i in 9:
 		var a := TAU * i / 9.0
@@ -104,7 +104,7 @@ static func area_trap(s: S, _z: Dictionary, at: Vector3, _r: float, _gone: float
 static func over_trap(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
 	var r: float = z.r
-	s.lay(S.PETALS, S.DEW, g, r * 0.4, r * 1.0, 0.8, 11.0)
+	s.lay(S.PETALS, S.DEW, g, r * 0.4, r * 1.0, 0.6, 15.0, 0.0, 0.0, Color(1, 1, 1, 0.72))
 	s.lay(S.WAVE, S.DEW, g, r * 0.2, r * 1.0, 0.45, 9.0)
 	s.film(S.STAR, S.DEW, g + Vector3(0, 0.7, 0), 1.3, 1.9, 0.25)
 	s.film(S.SWIRL, S.DEW, g + Vector3(0, 0.8, 0), 1.4, 2.6, 0.55, 0.03)
@@ -120,7 +120,7 @@ static func cast_timewarp(s: S, u: RefCounted, e: Dictionary) -> void:
 
 static func zone_warp(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.NIGHT, g, z.r * 0.3, z.r, 0.6, 12.0, 0.08)
+	s.lay(S.PETALS, S.NIGHT, g, z.r * 0.3, z.r, 0.5, 12.0, 0.08, 0.0, Color(1, 1, 1, 0.7))
 	s.lay(S.WAVE, S.NIGHT, g, z.r * 0.2, z.r, 0.4, 9.0, 0.08)
 
 
@@ -159,7 +159,7 @@ static func cast_merge(s: S, u: RefCounted, _e: Dictionary) -> void:
 
 static func zone_ward(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.SUN, g, 0.5, z.r, 0.55, 16.0, 0.0, 0.0, Color(1, 1, 1, 0.9))
+	s.lay(S.PETALS, S.SUN, g, 0.5, z.r, 0.5, 16.0, 0.0, 0.0, Color(1, 1, 1, 0.65))
 	s.lay(S.WAVE, S.SUN, g, 0.5, z.r, 0.4, 9.0)
 
 
@@ -309,7 +309,7 @@ static func state_lift(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 
 static func zone_canopy(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.LEAF, g, 0.6, z.r, 0.6, 26.0)
+	s.lay(S.PETALS, S.LEAF, g, 0.6, z.r, 0.5, 26.0, 0.0, 0.0, Color(0.85, 0.85, 0.85, 0.6))
 	s.lay(S.WAVE, S.LEAF, g, 0.6, z.r, 0.5, 9.0)
 	s.petals(g + Vector3(0, 2.4, 0), GREEN, 20, 4.5, 0.17, 0.0, 1.6)
 

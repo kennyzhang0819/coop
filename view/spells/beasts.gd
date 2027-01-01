@@ -269,9 +269,10 @@ static func cast_murk(s: S, u: RefCounted, e: Dictionary) -> void:
 
 ## Lumps of it roll over whoever is inside, lowest at the edge.
 static func area_murk(s: S, _z: Dictionary, at: Vector3, r: float, _gone: float, left: float, _lasts: float, delta: float) -> void:
-	if left > 0.6 and s.fx.luck() < delta * 6.0:
-		var p: Vector3 = at + s.fx.spread(r * 0.80, 0.0)
-		s.film(S.PUFF, S.MIRE, p + Vector3(0, 0.35, 0), 0.5, 0.95, 1.3, 0.0, Vector3(0.25, 0.22, 0.05), S.FACE, 0.0, 0.5, 0.0, S.SMOKE, Color(1, 1, 1, 0.85))
+	if left > 0.5 and s.fx.luck() < delta * 17.0:
+		var w: float = s.fx.luck() * TAU
+		var p: Vector3 = at + Vector3(cos(w), 0, sin(w)) * r * (0.82 if s.fx.luck() < 0.6 else 0.45)
+		s.film(S.PUFF, S.MIRE, p + Vector3(0, 0.30, 0), 0.5, 0.85, 1.1, 0.0, Vector3(0.25, 0.22, 0.05), S.FACE, 0.0, 0.5, 0.0, S.SMOKE, Color(1, 1, 1, 0.80))
 
 
 static func cast_plague(s: S, u: RefCounted, e: Dictionary) -> void:
@@ -356,7 +357,6 @@ static func cast_p_stampede(s: S, _u: Variant, e: Dictionary) -> void:
 ## The land grows over from the middle.
 static func cast_p_moss(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
-	s.lay(S.WET, S.MIRE, g, 1.0, 6.2, 1.6, 15.0)
 	s.lay(S.WAVE, S.LEAF, g, 0.4, 6.0, 0.8, 9.0)
 	s.lay(S.WAVE, S.BILE, g, 0.4, 5.6, 0.95, 9.0, 0.12)
 	for i in 14:
@@ -369,7 +369,7 @@ static func cast_p_moss(s: S, _u: Variant, e: Dictionary) -> void:
 
 static func cast_p_bile_rain(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
-	s.lay(S.WET, S.BILE, g, 1.0, s.fx.world.Defs.POWERS.p_bile_rain.r, 0.9, 17.0)
+	s.lay(S.WAVE, S.BILE, g, 1.0, s.fx.world.Defs.POWERS.p_bile_rain.r, 0.7, 9.0)
 
 
 ## Drops as thick as an arm.

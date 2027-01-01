@@ -16,7 +16,7 @@ static func _wreath(s: S, u: RefCounted, at: Vector3, shape: int, paint: int, pa
 
 ## Tongues of fire at his heels.
 static func state_stim(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
-	_wreath(s, u, at, S.WREATH, S.FIRE, 9.0, 0.28, 3.2, 0.9)
+	_wreath(s, u, at, S.FIRES, S.FIRE, 9.0, 0.24, 2.2, 0.95)
 	if u.moving and s.fx.luck() < delta * 9.0:
 		var back := Vector3(-cos(u.face), 0, -sin(u.face))
 		var p: Vector3 = at + back * u.r * 0.5 + s.fx.spread(u.r * 0.6, 0.0) + Vector3(0, 0.25, 0)

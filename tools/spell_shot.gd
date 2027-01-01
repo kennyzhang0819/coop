@@ -15,8 +15,8 @@ const HOW := {
 	"ward": {"from": [0, 0], "friends": 6, "foes": 0, "wide": 1.3}, "canopy": {"from": [0, 0], "friends": 6, "foes": 0, "wide": 1.4}, "timewarp": {"from": [-5, 1], "wide": 1.2, "foes": 8},
 	"reveal": {"wide": 1.6}, "scan": {"from": [-60, 10], "wide": 2.6}, "recall": {"from": [-6, -2], "to": [4, 1], "friends": 7, "foes": 0, "wide": 1.8}, "jump": {"from": [-4.5, 2], "to": [4, 0], "foes": 0, "wide": 1.3},
 	"stasis": {"from": [-4, 0], "to": [1, 0], "late": true}, "nova_ball": {"from": [-5, 0], "to": [4, 0]}, "defend": {"from": [-4, 0]}, "hatch": {"from": [-2, 0]},
-	"shade": {"from": [-3, 0], "to": [3, -1], "foes": 0}, "merge": {"from": [-0.6, 0]}, "stim": {"from": [0, 0], "friends": 4, "far": 5}, "stim_heavy": {"from": [0, 0], "friends": 2, "far": 5},
-	"mirage": {"from": [-3, 0], "friends": 1, "foes": 0}, "barrage": {"from": [-4, 0]}, "tumor_spread": {"from": [-3, 0], "to": [0, 0], "foes": 0, "moss": true}, "tumor": {"from": [-1, 0], "to": [0, 0], "foes": 0, "moss": true},
+	"shade": {"from": [-3, 0], "to": [3, -1], "foes": 0}, "merge": {"from": [-0.6, 0]}, "stim": {"from": [-3, 0], "friends": 4, "foes": 0}, "stim_heavy": {"from": [-3, 0], "friends": 2, "foes": 0},
+	"mirage": {"from": [-3, 0], "friends": 1, "foes": 0}, "barrage": {"from": [-4, 0]}, "boost": {"from": [2, 2], "foes": 0}, "drink": {"from": [-2.5, 2]}, "align": {"from": [-2, 2]}, "watch": {"from": [0, 1.5]}, "unwatch": {"from": [0, 1.5]}, "phase": {"from": [0, 1.5]}, "unphase": {"from": [0, 1.5]}, "jam": {"from": [-4, 1]}, "tumor_spread": {"from": [-3, 0], "to": [0, 0], "foes": 0, "moss": true}, "tumor": {"from": [-1, 0], "to": [0, 0], "foes": 0, "moss": true},
 }
 const MOMENTS := {
 	"stim": [0.15, 0.45, 0.7, 1.0, 2.0, 5.0], "nuke": [1.0, 8.9, 9.7, 10.1, 10.5, 11.2], "slam": [0.3, 0.8, 1.35, 1.5, 1.7, 2.1], "call_pack": [0.5, 2.0, 3.8, 4.1, 4.3, 4.8], "bile": [0.3, 1.3, 2.3, 2.55, 2.75, 3.2],
@@ -71,6 +71,7 @@ func _fresh() -> void:
 			u.hp = 0.0
 			u.tag = "dead"
 	board.reveal = true
+	w.knows.fill(255)
 	w.step()
 	w.sees.fill(255)
 	board.look_now()
@@ -96,6 +97,7 @@ func _show(s: String) -> void:
 	var far := minf(float(ab.get("range", 5.0)), 6.0)
 	var a := Vector2(how.get("from", [-far * 0.75, 0.6])[0], how.get("from", [0, 0.6])[1]) if how.has("from") else Vector2(-far * 0.7, 0.6)
 	var b := Vector2(how.to[0], how.to[1]) if how.has("to") else Vector2(far * 0.3, 0) if not how.has("from") else Vector2(1.5 if ab.has("aim") else 0.0, 0)
+	var seen := AT
 	var t: RefCounted = null
 	var goal := ""
 	match ab.get("aim", ""):
@@ -124,7 +126,9 @@ func _show(s: String) -> void:
 		f.hp *= 4.0
 		f.hp_max *= 4.0
 	for i in int(how.get("friends", 0)):
-		_put(["archer", "thornblade", "sapper", "wolf"][i % 4] if s != "stim" else "archer", me, AT + (b if s in ["recall"] else Vector2.ZERO) + Vector2.from_angle(i * 2.4 + 2.0) * (1.3 + sqrt(i) * 0.8))
+		_put(["archer", "thornblade", "sapper", "wolf"][i % 4] if not s in ["stim", "stim_heavy"] else ("archer" if s == "stim" else "sapper"), me, AT + (b if s in ["recall"] else Vector2.ZERO) + Vector2.from_angle(i * 2.4 + 2.0) * (1.3 + sqrt(i) * 0.8))
+	if s == "p_field":
+		w.players[0].c = w.players[0].c.duplicate(true)
 	if how.has("moss"):
 		w.zones.append({"k": "moss", "pos": AT, "r": 8.0, "until": 9999, "from": 0, "team": 0, "owner": 0, "src": 0})
 		w._renew_grounds()
@@ -141,9 +145,17 @@ func _show(s: String) -> void:
 		w.players[0].c = w.players[0].c.duplicate(true)
 		w.players[0].c.powers.append(s)
 		w.players[0].power_at[s] = 0
-		var err: String = w.power(0, s, AT + (b if s != "p_field" else Vector2(0, 3)))
+		var spot := AT + b
+		if s == "p_field":
+			for i in 3000:
+				spot = AT + Vector2.from_angle(i * 2.4) * sqrt(i)
+				if w.place_error(0, "glass_bud", spot.floor()) == "":
+					break
+		var err: String = w.power(0, s, spot)
+		if s == "p_field":
+			seen = spot
 		if err != "":
-			print(s, ": ", err)
+			print(s, ": ", err, " at ", spot)
 	else:
 		var who := ""
 		for k: String in Defs.UNITS:
@@ -171,13 +183,14 @@ func _show(s: String) -> void:
 			u.orders = [{"t": "cast", "a": "merge", "u": mate.id}]
 		else:
 			w.begin_cast(u, s, AT + b, t)
-			if not u.channel.is_empty() and ab.has("channel"):
-				u.orders = []
+			for f: RefCounted in w.units: # a whole squad takes it
+				if s in ["stim", "stim_heavy"] and f.kind == who and f.owner == me and f != u:
+					w.begin_cast(f, s, f.pos, null)
 	board.fx.bars.visible = false
 	var cam: Camera3D = board.cam
 	var wide := float(said.wide) if said.wide != "" else float(how.get("wide", 1.0))
 	cam.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(13.9)) * root.size.y / 900.0 * wide))
-	cam.look_at_place(AT - (Vector2(0, 2.0) if t != null and t.air else Vector2.ZERO))
+	cam.look_at_place(seen - (Vector2(0, 2.0) if t != null and t.air else Vector2.ZERO))
 	var c: float = ab.get("channel", ab.get("fuse", ab.get("time", 0.0) if ab.has("to") else Defs.UNITS[ab.grow].time if ab.has("grow") else 0.0))
 	var long: float = ab.get("time", 1.5)
 	var when: Array = MOMENTS.get(s, [0.3 * c, 0.85 * c, c + 0.1, c + 0.25, c + 0.5, c + 1.0] if c > 0.0 else [0.1, 0.25, 0.45, 0.8, minf(long * 0.5, 2.5), long + 0.25] if long < 12 else [0.1, 0.2, 0.35, 0.6, 1.0, 2.5])

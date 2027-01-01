@@ -57,6 +57,7 @@ var _lights: Array[OmniLight3D] = []
 var _lit: Array = [] # per light {born, life, power}
 var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
+var _every: Array[Pool] = [] # all pools
 
 
 static var _grain: ImageTexture # kept, as the demo makes new effects whenever the style changes
@@ -1086,7 +1087,9 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	world = w
 	reveal = all
 	now += delta
-	for p: Pool in _pools():
+	if _every.is_empty():
+		_every.assign(_pools())
+	for p in _every:
 		if p.held:
 			p.start()
 	zones.show_all(part, delta)
@@ -1095,7 +1098,7 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	_show_shots(part)
 	_show_beams(delta)
 	_show_falls()
-	for p: Pool in _pools():
+	for p in _every:
 		p.show_now(now)
 	bars.show_all(w, units, cam)
 	moss.show_all(w, now, delta)

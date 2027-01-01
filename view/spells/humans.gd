@@ -45,10 +45,10 @@ static func done_snipe(s: S, u: RefCounted, c: Dictionary) -> void:
 	var b: Vector3 = s.fx.body_of(t) if t != null else s.fx.land_at(c.p, 0.6)
 	var way := (b - a).normalized()
 	var r: float = t.r if t != null else 0.5
-	s.stroke(S.BLUE, a, b + way * (r + 1.2), 0.05, 0.14, 0.16, 0.0, 0, 0.03, 1.6)
+	s.stroke(S.BLUE, a, b + way * (r + 1.2), 0.06, 0.24, 0.24, 0.0, 0, 0.03, 1.0)
 	s.stroke(S.STEAM, a, b, 0.10, 0.06, 0.50, 0.03, 1, 0.0, 0.0, Color(0.85, 0.93, 1.0, 0.8))
 	s.film(S.SPURT, S.FIRE, a, 0.55, 0.75, 0.22, 0.0, way * 0.5, S.ALONG)
-	s.film(S.STAR, S.BLUE, b - way * r * 0.6 + s.fx.cam.basis.z * r * 0.7, 0.75, 1.0, 0.22, 0.02)
+	s.film(S.STAR, S.BLUE, b - way * r * 0.5 + s.fx.cam.basis.z * (r + 0.6), 0.9 + r * 0.4, 1.3 + r * 0.5, 0.28, 0.02)
 	s.film(S.SPURT, S.BLUE, b + way * r * 0.5, 0.75, 1.0, 0.30, 0.03, way * 1.5, S.ALONG, 0.0, 2.0, 0.0, S.STEAM)
 	s.fx.light(b, S.color(S.BLUE), 3.0, 4.0, 0.2)
 	if t != null:
@@ -74,7 +74,7 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(c.p)
 	var r: float = s.fx.world.Defs.ABILITIES.nuke.r
 	s.fx.light(g + Vector3(0, 3, 0), Color(1, 0.8, 0.5), 9.0, r * 2.2, 0.9)
-	s.film(S.STAR, S.FIRE, g + Vector3(0, 1.2, 0), 5.5, 7.5, 0.34)
+	s.film(S.STAR, S.SUN, g + Vector3(0, 1.2, 0), 4.0, 5.5, 0.22)
 	s.lay(S.BURNT, S.EARTH, g, r * 0.96, r * 0.96, 14.0, 9.0, 0.06, 0.4, Color(0.5, 0.46, 0.52, 0.8))
 	s.lay(S.CRACKS, S.FIRE, g, r * 0.78, r * 0.80, 9.0, 13.0, 0.08, 1.0)
 	s.lay(S.RAYS, S.FIRE, g, r * 0.3, r * 0.98, 0.42, 26.0)
@@ -85,7 +85,7 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 		var a := TAU * i / 9.0
 		var d := Vector3(cos(a), 0, sin(a))
 		s.film(S.BLAST, S.FIRE, g + d * 1.4 + Vector3(0, 0.4, 0), 1.5, 2.3, 1.0 + 0.3 * s.fx.luck(), 0.04 + 0.05 * s.fx.luck(), d * r * 1.7, S.FACE, 0.0, 2.6)
-	s.film(S.BLAST, S.FIRE, g + Vector3(0, 1.4, 0), 3.0, 4.0, 1.3, 0.0, Vector3(0, 1.0, 0))
+	s.film(S.BLAST, S.FIRE, g + Vector3(0, 1.8, 0), 4.6, 5.8, 1.1, 0.0, Vector3(0, 1.0, 0))
 	for i in 5: # the stem
 		s.film(S.BLAST, S.FIRE, g + Vector3(0, 0.8 + i * 0.9, 0), 1.0, 1.6, 1.5 + 0.1 * i, 0.14 + 0.06 * i, Vector3(0, 2.6, 0), S.FACE, 0.0, 1.2)
 	for i in 7: # the cap
@@ -369,7 +369,6 @@ static func cast_p_repair(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
 	var r: float = s.fx.world.Defs.POWERS.p_repair.r
 	s.lay(S.COG, S.BLUE, g, r * 0.3, r, 1.1, 32.0, 0.0, 0.0, Color.WHITE, 0.5)
-	s.lay(S.WAVE, S.SUN, g, r * 0.1, r * 0.97, 0.6, 9.0, 0.05)
 	for o: RefCounted in s.fx.world.near(e.pos, r, 0):
 		if s.fx.sees(o.pos):
 			var wait: float = o.pos.distance_to(e.pos) / r * 0.35
