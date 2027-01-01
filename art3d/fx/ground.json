@@ -158,5 +158,85 @@
   0.0597,
   0.1193,
   0.1083
+ ],
+ "painted_mesa/ground_00": [
+  0.5527,
+  0.3384,
+  0.1949
+ ],
+ "painted_mesa/ground_01": [
+  0.5287,
+  0.3364,
+  0.1988
+ ],
+ "painted_mesa/ground_02": [
+  0.5197,
+  0.3188,
+  0.1828
+ ],
+ "painted_mesa/ground_03": [
+  0.5457,
+  0.3388,
+  0.2013
+ ],
+ "painted_mesa/ground_10": [
+  0.5337,
+  0.3374,
+  0.1969
+ ],
+ "painted_mesa/ground_11": [
+  0.4719,
+  0.3038,
+  0.1869
+ ],
+ "painted_mesa/ground_12": [
+  0.4538,
+  0.2878,
+  0.1765
+ ],
+ "painted_mesa/ground_13": [
+  0.5327,
+  0.3361,
+  0.1943
+ ],
+ "painted_mesa/ground_20": [
+  0.5385,
+  0.3398,
+  0.2009
+ ],
+ "painted_mesa/ground_21": [
+  0.5531,
+  0.3485,
+  0.1927
+ ],
+ "painted_mesa/ground_22": [
+  0.4908,
+  0.31,
+  0.1841
+ ],
+ "painted_mesa/ground_23": [
+  0.5379,
+  0.3369,
+  0.1967
+ ],
+ "painted_mesa/ground_30": [
+  0.2671,
+  0.2472,
+  0.2013
+ ],
+ "painted_mesa/ground_31": [
+  0.2639,
+  0.251,
+  0.2042
+ ],
+ "painted_mesa/ground_32": [
+  0.2666,
+  0.2438,
+  0.198
+ ],
+ "painted_mesa/ground_33": [
+  0.2536,
+  0.2454,
+  0.2079
  ]
 }
