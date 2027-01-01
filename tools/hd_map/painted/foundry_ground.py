@@ -70,7 +70,7 @@ def shapes(c):
     way = way + (n2 - 0.5) * 1.6 + (n3 - 0.5) * 0.5
     worn = step(0.8, -1.2, way)
     full = np.ones(c.x.shape + (3,))
-    g = mix(mix(CINDER * full, LIT, step(0.50, 0.72, n1) * 0.7), DEEP, step(0.45, 0.26, n1) * 0.7)
+    g = mix(mix(CINDER * full, LIT, step(0.50, 0.72, n1) * 0.7), DEEP, step(0.45, 0.26, n1) * 0.35)
     g = mix(g, WORN * 0.97, worn * 0.55)
     # islands of old plates in the cinders, by the ways
     seam, own, rivet, size, mx, my = plates(c.x, c.y, n3)

@@ -8,7 +8,7 @@ const Defs := preload("res://sim/defs.gd")
 const Profile := preload("res://view/profile.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
-	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", true], "note": ["ping_look", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
+	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
 	"won": ["army", true], "hall": ["building", true]}
 
 ## Marks of a mission that are places: what they look like, how loud, and whether their life counts.
@@ -112,14 +112,6 @@ func heard(e: Dictionary) -> void:
 		play.note(e.pos)
 
 
-## Night comes over the land as the mission says.
-func daylight() -> void:
-	if play.world.mission != null:
-		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
-	elif Daylight.night > 0.0:
-		Daylight.show(play.get_tree(), 0.0)
-
-
 ## The ground of the Blight lies where its dens stand, mission or not.
 func dens(delta: float) -> void:
 	var land: Object = play.board.dresser
@@ -130,6 +122,14 @@ func dens(delta: float) -> void:
 		if u.kind == "blight_hall" and u.hp > 0.0:
 			at.append(u.pos)
 	land.show_dens(at, delta)
+
+
+## Night comes over the land as the mission says.
+func daylight() -> void:
+	if play.world.mission != null:
+		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
+	elif Daylight.night > 0.0:
+		Daylight.show(play.get_tree(), 0.0)
 
 
 ## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.

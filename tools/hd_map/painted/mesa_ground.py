@@ -16,7 +16,8 @@ G.OUT = os.path.join(G.ROOT, "art3d", "hd", G.PLAN.get("ground", "painted_mesa/"
 D.STONE = [col(h) for h in ("#cfae88", "#c6a480", "#d5b892", "#b99674", "#c9ab8e")]  # sandstone
 D.PALE, D.DARK, D.STRAW = col("#e0c89e"), col("#a58468"), col("#c2ab72")
 D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#a5894f"), col("#8d6c52"), "sun", 0.22
-COOL, FAR, WARM = np.array([0.72, 0.71, 0.80]), np.array([0.64, 0.65, 0.78]), np.array([1.14, 1.03, 0.86])
+D.MASS = 0.03
+COOL, FAR, WARM = np.array([0.81, 0.77, 0.80]), np.array([0.74, 0.71, 0.77]), np.array([1.14, 1.03, 0.86])
 
 SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
 CLAY = col("#d3ab86")
@@ -55,14 +56,14 @@ def shapes(c):
     way, ang = G.road(c, G.PLAN["roads"])
     n1, n2, n3 = c.noise(10, 1), c.noise(4.5, 2), c.noise(2.0, 3)
     way = way + (n2 - 0.5) * 1.3 + (n3 - 0.5) * 0.5
-    g = mix(mix(np.broadcast_to(SAND, c.x.shape + (3,)), LIT, step(0.50, 0.72, n1) * 0.8), DEEP, step(0.44, 0.24, n1) * 0.7)
+    g = mix(mix(np.broadcast_to(SAND, c.x.shape + (3,)), LIT, step(0.50, 0.72, n1) * 0.8), DEEP, step(0.44, 0.24, n1) * 0.35)
     hard = step(0.54, 0.64, c.noise(7.5, 51) + (n3 - 0.5) * 0.15) * step(0.0, 1.2, way)  # where the wind has taken the sand
-    g = mix(g, CLAY, hard * 0.6)
+    g = mix(g, CLAY, hard * 0.25)
     u, v = c.x * 0.92 + c.y * 0.39, -c.x * 0.39 + c.y * 0.92  # ripples lie across the wind, in a few places
     dune = step(0.58, 0.72, c.noise(9.0, 53)) * (1 - hard) * step(0.6, 1.6, way)
     wave = np.sin((v + (n2 - 0.5) * 2.2) * 6.283 / 0.95 + np.sin(u * 0.8) * 0.6)
-    g = mix(g, LIT * 1.03, step(0.25, 0.95, wave) * dune * 0.6)
-    g = mix(g, DEEP, step(-0.45, -0.95, wave) * dune * 0.45)
+    g = mix(g, LIT * 1.03, step(0.25, 0.95, wave) * dune * 0.35)
+    g = mix(g, DEEP, step(-0.45, -0.95, wave) * dune * 0.25)
     bed, run = G.road(c, G.PLAN["river"])  # dry for most of the year: lanes of silt, flat mud, a damp thread in its middle
     bed = bed + (n2 - 0.5) * 2.2 + (n3 - 0.5) * 0.4
     inside = step(0.6, -0.6, bed)
@@ -147,7 +148,7 @@ def shapes(c):
     for q in G.PLAN.get("floors", []) + G.PLAN.get("squares", []):
         off = np.minimum(off, np.hypot(c.x - q[0], c.y - q[1]) - q[2])
     full = np.ones(g.shape)
-    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.50, 0.66, pool) * 0.45)  # open sand lies in the sun
+    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.44, 0.74, pool) * 0.45)  # open sand lies in the sun
     day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
     light = day * mix(full, np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(full, G.SHADE, shade)
     wet_ = step(0.0, 0.25, far)
@@ -163,7 +164,7 @@ def shapes(c):
     lie = np.where(on_way > 0.5, ang, 0.40 + (n1 - 0.5) * 0.9)  # the brush goes with the wind
     lie = np.where((inside > 0.5) & (on_way < 0.5), run, lie)
     lie = np.where(far > 0.1, 0.2 + (n2 - 0.5) * 0.5, lie)
-    c.crisp = (0.40 + 0.45 * crisp) * step(0.3, -0.2, far)
+    c.crisp = (0.68 + 0.22 * crisp) * step(0.3, -0.2, far)
     trod = np.zeros_like(rock)
     for _, x0, y0 in G.PLAN["camps"]:
         trod = np.maximum(trod, step(4.3, 3.0, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))

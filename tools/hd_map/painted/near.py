@@ -79,12 +79,14 @@ def stones():
                 e = np.hypot(x - px, (y - py) * 1.15) / s
                 on = step(1.03, 0.97, e)
                 moss = np.maximum(moss * (1 - on), on * (0.62 + 0.38 * step(0.2, 0.8, ((x - px) * D.SUN[0] + (y - py) * D.SUN[1]) / s)))
-        if n in (12, 13):
-            what, size = ("wheel", 1.16) if n == 13 else ("carved", 1)
-            k = 1.0 if n == 13 else 0.95 / 2.4
+        signs = {12: ("carved", "leaves"), 13: ("wheel", "leaves"), 4: ("wheel", "gear"), 5: ("wheel", "sun"), 14: ("star", ""), 15: ("spiral", "")}
+        if n in signs:  # bodies.py, SIGNS
+            what, D.EMBLEM = signs[n]
+            size = 1.16 if n != 12 else 1
+            k = 1.0 if n != 12 else 0.95 / 2.4
             c = D.carving(what, x * k, y * k, size) / k
             l = D.carving(what, (x + D.SUN[0] * 0.030) * k, (y + D.SUN[1] * 0.030) * k, size) / k
-            w = 0.026 if n == 13 else 0.046
+            w = 0.026 if n != 12 else 0.046
             lip, cut = np.maximum(lip * 0.5, step(w + 0.006, w - 0.006, l) * 0.9), np.maximum(cut * 0.4, step(w + 0.006, w - 0.006, c))
         i, j = divmod(n, 4)
         sheet[i * CELL:(i + 1) * CELL, j * CELL:(j + 1) * CELL] = np.dstack([cut, lip, wash, moss])

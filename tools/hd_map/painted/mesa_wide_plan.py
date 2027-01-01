@@ -315,7 +315,7 @@ for n_, (x, y) in enumerate(m["enemy"]["halls"]):
 busy = strew.busy(m, camps) + [(f[0], f[1], f[2] + 1.2) for f in k["floors"]] + [(f[0], f[1], f[2] + 2) for f in k["squares"]] + [(124, 144, 8)] + [(x, y, 7) for x, y in m["enemy"]["halls"]]
 KINDS = ((M + "relics/drum", M + "relics/tiles"), ("low_sherds", "low_bones"), (M + "relics/tiles", M + "relics/jars"), ("low_bones",), (M + "relics/drum", "low_sherds", M + "relics/tiles"), ("low_baskets", "low_sherds"), ("low_tea",))
 few = strew.groups(r, C.tolist(), k["roads"], busy, 12, 0.5)
-for n_, (x, y) in enumerate(few):
+for n_, (x, y) in zip(strew.spread(len(KINDS), few), few):
     up = 2.0 if C[int(y), int(x)] == 2 else 0.0
     for q, a, b in strew.about(r, x, y, KINDS[n_ % len(KINDS)], 0.8, 1.4):
         full = q if "/" in q else G_ + q
@@ -328,7 +328,7 @@ for _ in range(6000):  # sand that the wind takes off the rims
         smokes.append([round(x, 1), round(y, 1), None, 5, round(r.uniform(6, 8), 1), 1.5, 1.9, "d8b98c", 0.40])
 k["lights"] += [[round((a + c) / 2, 1), round((b + d) / 2 + 1.0, 1), 5.0, 0.7] for a, b, c, d, _ in nooks]
 abyss = BOX["the abyss"]
-plan = {"theme": "painted_mesa", "ground": "painted_mesa_ground/", "seed": 15, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": [], "boards": [], "stairs": stairs + [[q["foot"], q["up"], q["long"], q["wide"], 0.92, 0.0] for q in land.ramps],
+plan = {"theme": "painted_mesa", "ground": "painted_mesa_ground/", "seed": 15, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": [], "trails": land.trails(props.taken, k["floors"]), "boards": [], "stairs": stairs + [[q["foot"], q["up"], q["long"], q["wide"], 0.92, 0.0] for q in land.ramps],
         "paving": k["paving"], "lights": k["lights"], "river": [{"wide": 6.3, "line": next(l["line"] for l in m["lanes"] if l["name"] == "the dry river")}], "sunk": [[-20, abyss[1], W + 20, H + 20]], "abyss": [-20, abyss[1], W + 20, H + 20], "pools": [], "fires": fires, "smokes": smokes,
         "gates": gates + [[round(x, 2), round(y, 2), round(min(q + 0.4, 6.0), 2)] for x, y, q in props.rooms], "built_on": [], "nooks": nooks, "flats": nooks + flats, "rugged": [s["name"] for s in m["scenery"] if s["kind"] == "ruin"], "steps": [], "courts": [], "casts": casts, "glow": glow, "blight": blight, "roots": roots,
         "trees": trees, "forest": [], "listed": props.listed, "slabs": [], "camps": camps, "crowns": {a: v for a, v in json.load(open(R + "art3d/hd/painted/crowns.json")).items() if a.startswith("palm")},

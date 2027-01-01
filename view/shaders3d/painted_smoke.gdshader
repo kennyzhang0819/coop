@@ -43,6 +43,6 @@ void fragment() {
 	d += n * 0.5 - 0.62 * smoothstep(0.25, 1.0, age);
 	float k = smoothstep(0.0, 0.05, d) * smoothstep(0.0, 0.10, age);
 	vec3 c = mix(tint.rgb * 0.72, tint.rgb, smoothstep(0.02, 0.10, up + n * 0.6));
-	ALBEDO = fogged(c, at);
+	ALBEDO = fogged(nightly(c), at);
 	ALPHA = k * tint.a * (1.0 - 0.75 * smoothstep(0.2, 1.0, age));
 }

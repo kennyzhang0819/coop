@@ -77,6 +77,7 @@ def group(name, x, y, foot, turn=0, size=1.0, free=False):
     if free:
         full = [(q["at"][0], q["at"][1], 1.6) for q in props.listed if q["piece"].startswith("painted_props")]
         full += [((a + c) / 2 + (c - a) * t, (b + d) / 2, (d - b) / 2) for a, b, c, d, _ in blocks for t in (-0.3, 0, 0.3)]
+        full += [(x0 + (x1 - x0) * t / 6, y0 + (y1 - y0) * t / 6, 0.9) for q in molten for (x0, y0), (x1, y1) in zip(q["line"], q["line"][1:]) for t in range(7)]
         best = scenes.fits(props, foundry_groups.placed, [name], [x - 3.2, y - 2.4, x + 3.2, y + 2.4], foot, "painted_props/things/", full, (), (turn,), 0.5)
         if not best:
             out.append("%s near %.1f,%.1f" % (name, x, y))
@@ -168,8 +169,8 @@ for d in (-11.4, 11.4):
 for d in (-4.0, 4.0):
     put("tank", x + d, y0 + 19.4, up)
     put("ingots", x + d, y0 + 15.6, up)
-group("yard", x - 5.4, y0 + 25.5, up, free=True)
-group("siding", x + 5.4, y0 + 25.2, up, free=True)
+group("yard", x - 3.5, y0 + 26.0, up, free=True)
+group("siding", x + 3.5, y0 + 26.0, up, free=True)
 
 x, y0, y1, up = ground_of("crane yard")
 put("crane", x - 6.4, y0 + 5.0, up, ask=False)
@@ -194,7 +195,7 @@ group("bench", x - 6.2, y1 - 1.9, up, free=True)
 x, y0, y1, up = ground_of("the coke ovens")
 for d in (-3.4, 3.4):
     put("furnace", x + d, y0 + 3.6, up, 0, 0, 0.72)
-group("siding", x - 1.0, y1 - 2.0, up, 0, 0.9, free=True)
+group("bench", x - 0.4, y1 - 1.3, up, free=True)
 
 x, y0, y1, up = ground_of("the pump house")
 put("tank", x - 2.0, y0 + 3.0, up, 0, 0, 0.95)
@@ -288,7 +289,7 @@ busy = [(x, y, 11) for x, y in m["starts"] + m["expands"]] + [(x, y, 4.0) for x,
 busy += [(q["foot"][0], q["foot"][1], 6.0) for q in land.ramps] + [(x, y, 9.0) for a, b, c, d in decks for x in ((a + c) / 2,) for y in range(b, d + 1, 6)] + [(x, y, 6) for x, y in props.taken]
 GROUPS = ((B + "mould", B + "mould", B + "bars"), (B + "coil", B + "coil", B + "chain"), (B + "hook", B + "chain"), ("low_lunch", "low_buckets"), (B + "gear", B + "gear", B + "bars"), ("low_wheels", "low_buckets"), (B + "cart", B + "chain"), ("low_lanterns", "low_lunch"), (B + "mould", B + "hook"), (B + "cart", B + "bars", B + "gear"), ("low_wheels", B + "chain"))
 groups = strew.groups(r, C.tolist(), k["roads"], busy, 11.0)
-for n, (x, y) in enumerate(groups):
+for n, (x, y) in zip(strew.spread(len(GROUPS), groups), groups):
     up = 2.0 if C[int(y)][int(x)] == 2 else 0.0
     for q, a, b in strew.about(r, x, y, GROUPS[n % len(GROUPS)]):
         full = q if "/" in q else "painted_props/things/" + q
@@ -323,7 +324,7 @@ for a, b, c, d, *_ in flats:
         k["lights"].append([(a + c) / 2, (b + d) / 2 + 0.8, 5.0, 0.75])
 for name, y in TRACKS.items():
     k["lights"] += [[x, y, 7.0, 0.6] for x in range(24, W - 10, 38)] + [[6, y, 6, 0.85], [W - 7, y, 6, 0.85]]
-plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.44, 1]], "boards": boards, "setts": True,
+plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.60, 1]], "boards": boards, "setts": True,
         "paving": k["paving"], "lights": k["lights"], "ramps": ramps, "decks": decks, "camps": camps, "blight": blight, "roots": roots, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": [[int(y - 1.5), int(y + 1.5)] for y in TRACKS.values()],
         "sunk": [[-20, CHASM[1], W + 20, CHASM[3]], [-20, PIT[1], W + 20, H + 20]], "abyss": [-20, CHASM[1] - 2, W + 20, H + 20], "course": [[mid, 3.4, 13], [PIT[1] + 8, 2.6, 8]], "mouths": mouths, "nooks": [f for f in flats if f[1] > 8], "built_on": [],
         "rings": rings, "drags": drags, "flats": flats, "gates": gates, "molten": molten, "casts": [], "glow": glows, "lamps": props.lamps, "listed": props.listed, "blocks": blocks,

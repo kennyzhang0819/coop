@@ -81,7 +81,13 @@ func _stones(of: PackedInt32Array, raw: PackedByteArray) -> Array:
 		var tone := Color8(raw[at + 16], raw[at + 17], raw[at + 18])
 		var sunk := raw[at + 22] == 255
 		var lean := Vector2.from_angle(raw[at + 23] / 255.0 * TAU) * (0.0 if sunk else raw[at + 22] / 800.0)
-		var cell := Vector2(raw[at + 19] % 4 + 0.5, raw[at + 19] / 4 + 0.5) * 0.25
+		var metal := raw[at + 19] >= 16 # iron, a tread plate, a board: UV is then where one is on it in metres, UV2.y how large it is
+		if metal:
+			tone.a = 0.75 - (raw[at + 19] - 16) * 0.25
+		var size := raw.decode_float(at + 12) + 2.0 if metal else float(sunk)
+		if metal:
+			scale = 1.0
+		var cell := Vector2.ZERO if metal else Vector2(raw[at + 19] % 4 + 0.5, raw[at + 19] / 4 + 0.5) * 0.25
 		var n := raw[at + 20]
 		var c := cos(turn) * scale
 		var s := sin(turn) * scale
@@ -92,7 +98,7 @@ func _stones(of: PackedInt32Array, raw: PackedByteArray) -> Array:
 		nn.append(Vector3.UP)
 		col.append(tone)
 		uv.append(cell)
-		uv2.append(Vector2(0.4, float(sunk)))
+		uv2.append(Vector2(0.4, size))
 		for i in n:
 			var p := at + 24 + i * 10
 			var a := raw.decode_u16(p) / 65535.0 * TAU
@@ -103,9 +109,9 @@ func _stones(of: PackedInt32Array, raw: PackedByteArray) -> Array:
 				var w := mid + q
 				v.append(Vector3(w.x, _floor(w, mid) + low + (0.0 if k == 0 else HIGH * thick), w.y))
 				nn.append(Vector3(cos(out), 0.0, sin(out)))
-				col.append(Color(tone * (1.0 + way.dot(lean) * minf(1.0, q.length() / 0.5)), 1.0))
+				col.append(Color(tone * (1.0 + way.dot(lean) * minf(1.0, q.length() / 0.5)), tone.a))
 				uv.append(cell + Vector2(q.x * c + q.y * s, -q.x * s + q.y * c))
-				uv2.append(Vector2(DEEP[k], float(sunk)))
+				uv2.append(Vector2(DEEP[k], size))
 			var i0 := first + 1 + i * 3
 			var i1 := first + 1 + (i + 1) % n * 3
 			for k in 2:

@@ -34,6 +34,8 @@ SCENES = {
     "roots": [("low_roots", 0, 0, 0), ("painted/bells/bed_a", 1.6, 1.0, 0, 0.9), (S + "stone_a", -1.5, 1.2, 0, 0.45, -0.14)],
     "fallen": [("low_cloth", 0, 0, 0), ("wheel_lies", 1.9, 0.7, 0), ("sherds", -1.6, 0.8, 0)],
     "ropes": [("low_rope", 0, 0, 0), ("planks", -1.9, -0.5, 25), ("wheel_lies", 1.2, -1.2, 0)],
+    "sitting": [(S + "stone_c", 0, 0, 20, 0.5, -0.12), (S + "stone_a", 1.3, 0.5, 80, 0.42, -0.12), (S + "stone_b", -1.1, 0.7, 10, 0.36, -0.10), ("sherds", 0.2, 1.1, 0, 0.8), (L + "fern_b", -0.3, -0.9, 0, 0.7)],
+    "tracks": [("wheel_lies", 0, 0, 12), (S + "stone_b", 1.5, 0.3, 0, 0.35, -0.10), ("painted/bells/bed_b", -1.3, 0.6, 0, 0.9)],
     "post_": [("banner", 0, 0, 0), ("cloth_banner", 0, 0, 0)],
     "broken": [("sherds", -0.5, 0.1, 0), ("wheel_lies", 0.7, -0.2, 30)],
     "boards": [("planks", 0, 0, 0), ("sherds", 1.2, 0.5, 0)],
@@ -227,13 +229,19 @@ class Places:
         """Groups one steps over, beside the ways and in the corners of wide places."""
         r, got = random.Random(seed), 0
         h, w = self.C.shape
-        names = ["dig", "column", "face", "picnic", "roots", "fallen", "ropes", "broken", "boards"]
+        names = ["dig", "column", "face", "picnic", "roots", "ropes", "broken", "boards", "fallen", "sitting", "tracks"]
+        many, last = {"fallen": 3, "picnic": 5}, {}
         for _ in range(20000):
             x, y = r.uniform(6, w - 6), r.uniform(8, h - 8)
             d = strew.to_road(roads, x, y)
             if not strew.open_(self.list, x, y, 2.0) or d < 1.6 or d > 11 or any(math.hypot(x - a, y - b) < c for a, b, c in keep_off) or any(math.hypot(x - a, y - b) < apart for a, b in self.taken):
                 continue
-            self.scene(names[got % len(names)], x, y, r.uniform(-40, 40), 2.0 if self.cell(x, y) == 2 else 0.0, None, r.random() < 0.5)
+            free = [n for n in names if len(last.get(n, [])) < many.get(n, 99) and all(math.hypot(x - a, y - b) > 50 for a, b in last.get(n, []))]
+            if not free:
+                continue
+            name = min(free, key=lambda n: (len(last.get(n, [])), r.random()))
+            last.setdefault(name, []).append((x, y))
+            self.scene(name, x, y, r.uniform(-40, 40), 2.0 if self.cell(x, y) == 2 else 0.0, None, r.random() < 0.5)
             got += 1
         return got
 

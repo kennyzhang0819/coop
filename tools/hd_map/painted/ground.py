@@ -329,6 +329,9 @@ def camps(c, g, rock, n2, n3):
     return g
 
 
+SWARDS = {"dry": ((0.92, 0.72, 0.58), "#a8945a"), "clover": ((0.62, 0.76, 0.74), "#3f7a5c"), "mown": ((0.84, 0.92, 0.66), "#9fb45c")}  # what stays of the meadow there, what comes to it
+
+
 def shapes(c):
     """All that lies there in large soft shapes: the coloured guide for the brush, and what else it goes by."""
     walk = CELLS > 0
@@ -374,10 +377,20 @@ def shapes(c):
     g = mix(g, mix(np.broadcast_to(WILD, g.shape), tones[2] * 0.85, np.maximum(part["north"], part["south"]) * 0.8), wild * 0.70)
     for q in PLAN.get("clear", []):
         g = mix(g, LIT, step(q[2], q[2] * 0.3, np.hypot(c.x - q[0], c.y - q[1]) + (n2 - 0.5) * 3) * 0.6)
+    for kind, x0, y0, q in PLAN.get("swards", []):  # meadows of another grass, wide and soft at their rims
+        if abs(x0 - c.x.mean()) > q + np.ptp(c.x) or abs(y0 - c.y.mean()) > q + np.ptp(c.y):
+            continue
+        k = step(q, q * 0.55, np.hypot((c.x - x0) * 0.85, c.y - y0) + (n1 - 0.5) * 9 + (n2 - 0.5) * 4 + (n3 - 0.5) * 1.2)
+        g = mix(g, g * np.array(SWARDS[kind][0]) + col(SWARDS[kind][1]) * 0.25, k * 0.85)
     near = -water + 0.6  # the bank stands that far beyond the last dry cell
     g = mix(g, col("#68805c"), step(5.0, 2.2, near + (n2 - 0.5) * 2) * 0.6)
     s = mix(mix(np.broadcast_to(SAND, c.x.shape + (3,)), SANDLIT, step(0.0, -1.5, way) * 0.8), SANDEDGE, step(-0.75, -0.05, way) * 0.45)
     on_way = step(0.16, -0.16, way)
+    if PLAN.get("trails"):  # footpaths: earth shows through worn grass
+        trail, _ = road(c, PLAN["trails"])
+        trail = trail + (n2 - 0.5) * 0.7 + (n3 - 0.5) * 0.7
+        g = mix(g, g * 0.60 + SAND * 0.34, step(0.25, -0.35, trail) * (0.55 + 0.45 * step(0.36, 0.56, c.noise(1.6, 61))))
+        way = np.minimum(way, trail + 0.55)  # less grows there
     meadow = g
     g = mix(g, DEEP * 0.95, step(0.9, 0.1, way) * 0.35)  # the meadow is a little darker where it meets the road
     g = mix(g, s, on_way)
@@ -554,8 +567,14 @@ def main(script):
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
         from concurrent.futures import ThreadPoolExecutor
+        each = lambda n: subprocess.run([sys.executable, os.path.abspath(script), n]).returncode
+        if "open" in asked:  # four GB by itself on a large map
+            asked.remove("open")
+            assert each("open") == 0, "open"
         with ThreadPoolExecutor(3) as them:
-            list(them.map(lambda n: subprocess.run([sys.executable, os.path.abspath(script), n], check=True), asked))
+            lost = [n for n, bad in zip(asked, them.map(each, asked)) if bad]
+        for n in lost:  # most likely for lack of memory: once more, alone
+            assert each(n) == 0, n
     else:
         t0 = time.time()
         if asked[0] == "open":

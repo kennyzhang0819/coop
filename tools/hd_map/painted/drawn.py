@@ -21,8 +21,10 @@ STRAW = col("#a49660")
 MOSS, BED = col("#50683f"), col("#45473a")
 
 
+MIDDLES = ("wheel", "star", "spiral", "blank")  # of round floors
 EMBLEM = "leaves"  # what the builders of the land cut into their floors: "gear" in the foundry, "sun" on the mesa
 WEEDS = 1.0  # how much grows at edges
+MASS = None  # and in the open, if not as much
 IRON = [col(h) for h in ("#8d8f8c", "#82898a", "#969389", "#7c8988")]
 COPPER = [col(h) for h in ("#8f6c56", "#866552", "#987560")]
 
@@ -93,7 +95,7 @@ def stones(of):
 
     for x, y, size, gone in floors:  # rings round a middle, a border with a pattern, and where it breaks off
         q, n_ring = 1.5, 0
-        put(np.array([(x + math.cos(a) * 1.5, y + math.sin(a) * 1.5) for a in np.arange(16) * math.pi / 8]), PALE, "wheel")
+        middle(put, x, y, floors.index([x, y, size, gone]) == 0)
         while q < size:
             left = size - q
             border = n_ring % 4 == 1
@@ -203,6 +205,16 @@ def stones(of):
         m = int(r.integers(5, 7))
         a = r.uniform(0, 6.28) + (np.arange(m) + r.uniform(-0.2, 0.2, m)) / m * 2 * math.pi
         put(np.stack([x[i] + np.cos(a) * q, y[i] + np.sin(a) * q * 0.9], 1), some() * 0.94, "sunk")
+    for q in P.get("trails", []):  # stepping stones along a footpath, some lost
+        p = round_corners(q["line"])
+        run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+        for t in np.arange(0.6, run[-1] - 0.3, 1.12):
+            u, v = np.interp(t, run, p[:, 0]) + r.normal(0, 0.10), np.interp(t, run, p[:, 1]) + r.normal(0, 0.10)
+            if r.random() < q.get("lost", 0.25) or in_floor(floors, u, v, 0.7) or off_road(np.array([u]), np.array([v]), roads)[0] < 0.3:
+                continue
+            m, size = int(r.integers(5, 8)), r.uniform(0.36, 0.52)
+            a = r.uniform(0, 6.28) + (np.arange(m) + r.uniform(-0.2, 0.2, m)) / m * 2 * math.pi
+            put(np.stack([u + np.cos(a) * size, v + np.sin(a) * size * 0.86], 1), some(), "trail")
     for x, y, half, turn, gone in P.get("squares", []):
         square(put, r, x, y, half, math.radians(turn), gone)
     for x, y, turn, size in P.get("plates", []):  # lying apart, with a carving
@@ -317,6 +329,21 @@ def darts(r, P, roads):
     return x, y, paved(P, x, y), d
 
 
+def middle(put, x, y, own=False):
+    """The middle of a floor: mostly the land's own sign, or an older one, or worn blank, or broken, one half gone."""
+    k = np.random.default_rng((int(x * 10), int(y * 10), 5))
+    what = "wheel" if own else k.choice(("wheel", "star", "spiral", "blank", "broken"), p=(0.34, 0.20, 0.16, 0.12, 0.18))
+    a = np.arange(16) * math.pi / 8
+    if what != "broken":
+        put(np.array([(x + math.cos(q) * 1.5, y + math.sin(q) * 1.5) for q in a]), PALE, str(what))
+        return
+    a0 = k.uniform(0, 2 * math.pi)
+    for b0, b1, out_ in ((0.0, 1.15, 0.0), (1.2, 2.5, 0.04), (2.6, 3.5, 0.16)):  # three pieces, each slid a little; grass has the rest
+        b = a0 + np.linspace(b0, b1, 5)
+        u, v = x + math.cos(a0 + (b0 + b1) / 2) * out_, y + math.sin(a0 + (b0 + b1) / 2) * out_
+        put(np.array([(u + math.cos(q) * 1.5, v + math.sin(q) * 1.5) for q in b] + [(u + math.cos(q) * 0.16, v + math.sin(q) * 0.16) for q in (b[-1], b[0])]), PALE * 0.96)
+
+
 def square(put, r, x, y, half, turn, gone):
     """An open square: a border of long stones, a band in two colours, slabs of all sizes, and the wheel in the middle."""
     t, s = np.array([math.cos(turn), math.sin(turn)]), np.array([-math.sin(turn), math.cos(turn)])
@@ -372,7 +399,7 @@ def square(put, r, x, y, half, turn, gone):
     n = 14
     for i in range(n):
         put(sector(x, y, 1.5, 2.05, turn + i / n * 2 * math.pi, turn + (i + 1) / n * 2 * math.pi), DARK if i % 2 else PALE, "over")
-    put(np.array([(x + math.cos(a) * 1.5, y + math.sin(a) * 1.5) for a in np.arange(16) * math.pi / 8]), PALE, "wheel")
+    middle(put, x, y)
 
 
 def in_floor(floors, x, y, more):
@@ -408,6 +435,18 @@ def planes(p):
 
 def carving(what, u, v, size):
     """Lines cut into a stone, as a distance: a wheel of leaves, of those who built the old road, and a leaf between two dots."""
+    if what in ("star", "spiral", "blank"):
+        q, a = np.hypot(u, v) / size, np.arctan2(v, u)
+        ring = np.abs(q - 0.86)
+        if what == "star":  # eight points, every other one shorter, each with a ridge
+            k = a / (2 * math.pi / 8)
+            f, far = np.abs(k - np.round(k)) * 2, np.where(np.round(k) % 2 == 0, 0.76, 0.54)
+            edge = 0.24 + (far - 0.24) * (1 - f) ** 1.6
+            return np.minimum(np.minimum(np.abs(q - edge) * 0.8, ring), np.where((q > 0.10) & (q < far * 0.94), np.abs(k - np.round(k)) * 2 * math.pi / 8 * q + 0.008, 9)) * size
+        if what == "spiral":  # one line that winds outward three times
+            turn = (a / (2 * math.pi)) % 1
+            return np.minimum(np.where((q > 0.08) & (q < 0.80), np.abs((q / 0.235 - turn + 0.5) % 1 - 0.5) * 0.235, 9), ring) * size
+        return np.where(np.sin(a * 2 + 1.0) > -0.35, ring, 9) * size  # worn: only part of its rim is left
     if what in ("wheel", "plate") and EMBLEM == "gear":  # a toothed wheel, six spokes, a hub
         q, a = np.hypot(u, v) / size, np.arctan2(v, u)
         tooth = 0.80 + 0.055 * np.tanh(6 * np.sin(a * 12))
@@ -436,7 +475,7 @@ def outline(p, what, seed, x, y):
     x = x + 0.016 * np.sin(y * 8 + k[0]) + 0.009 * np.sin(y * 21 + k[1])
     y = y + 0.016 * np.sin(x * 8 + k[2]) + 0.009 * np.sin(x * 21 + k[3])
     n, h = planes(p)
-    if what not in ("step", "wheel", "plate", "over", "iron", "tread", "board", "sett") and r.random() < 0.30:  # a corner is off
+    if what not in ("step", *MIDDLES, "plate", "over", "iron", "tread", "board", "sett") and r.random() < 0.30:  # a corner is off
         i = r.integers(0, len(p))
         mid = p.mean(0)
         o = (p[i] - mid) / np.hypot(*(p[i] - mid))
@@ -453,7 +492,7 @@ def mood(seed, what):
     """How a stone lies: how deep it has sunk, 0 to 1, and how far and which way it leans."""
     r = np.random.default_rng(seed + 7000)
     luck, a = r.random(), r.uniform(0, 2 * math.pi)
-    if what in ("wheel", "over", "plate", "board", "step"):
+    if what in (*MIDDLES, "over", "plate", "board", "step"):
         return 0.0, 0.0, 0.0
     return (r.uniform(0.6, 1.0), 0.0, a) if luck < 0.14 else (0.0, r.uniform(0.12, 0.24), a) if luck < 0.34 else (0.0, 0.0, a)
 
@@ -498,11 +537,11 @@ def lay(c, img, hard):
             luck = 1.0
         if what == "step":  # its riser on the side away from the sun
             t = mix(t, tone * np.array([0.50, 0.58, 0.68]), step(-0.24, -0.20, d) * step(0.55, 0.75, -sun))
-        if what in ("carved", "wheel", "plate"):
+        if what in ("carved", *MIDDLES, "plate"):
             a = math.atan2(*(np.roll(p, -1, 0) - p)[np.argmax(np.hypot(*(np.roll(p, -1, 0) - p).T))][::-1]) if what == "carved" else 0.0
             U, V = u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)
-            cut, by = carving(what, U, V, 1.5 if what == "wheel" else np.ptp(p, 0).min() * 0.42), 0.030
-            lit = carving(what, U + by * (SUN[0] * math.cos(a) + SUN[1] * math.sin(a)), V + by * (-SUN[0] * math.sin(a) + SUN[1] * math.cos(a)), 1.5 if what == "wheel" else np.ptp(p, 0).min() * 0.42)
+            cut, by = carving(what, U, V, 1.5 if what in MIDDLES else np.ptp(p, 0).min() * 0.42), 0.030
+            lit = carving(what, U + by * (SUN[0] * math.cos(a) + SUN[1] * math.sin(a)), V + by * (-SUN[0] * math.sin(a) + SUN[1] * math.cos(a)), 1.5 if what in MIDDLES else np.ptp(p, 0).min() * 0.42)
             t = mix(t, np.minimum(1, t * 1.25), step(0.035, 0.015, lit) * 0.8)
             t = mix(t, tone * np.array([0.52, 0.60, 0.64]), step(0.038, 0.016, cut) * 0.85)
         elif luck < 0.20:  # a crack, light along one side
@@ -516,7 +555,7 @@ def lay(c, img, hard):
             a = r.uniform(0, 6.28)
             t = mix(t, MOSS * 1.05, step(0.05, 0.16, u * math.cos(a) + v * math.sin(a) + 0.05 * np.sin(u * 17 + k[3]) * np.cos(v * 15) - 0.10) * 0.8)
         sub = img[ys, xs]
-        if what in ("over", "wheel"):  # lies over others: its gap once more
+        if what in ("over", *MIDDLES):  # lies over others: its gap once more
             sub += (BED * 0.9 - sub) * (step(0.06, 0.02, d) * 0.85)[..., None]
         sub += (t - sub) * on[..., None]
         hard[ys, xs] = np.maximum(hard[ys, xs], on)
@@ -639,7 +678,7 @@ def grow(c, img, hard, f):
             p = 0.30 * step(0.64, 0.78, groups[i, j]) * step(0.5, 0.7, k)
             if luck > p and luck < p + 0.85 * step(0.38, 0.52, k):
                 mass = True  # of the meadow itself: hardly seen one by one
-        if luck > p * WEEDS and not (mass and own < WEEDS):
+        if luck > p * WEEDS and not (mass and own < (WEEDS if MASS is None else MASS)):
             continue
         n_edge, n_open = n_edge + edge, n_open + (not edge and not mass)
         z = (0 if size < 0.42 else 1 if size < 0.78 else 2 if size < 0.95 or k < 0.66 else 3) if edge else (0 if size < 0.5 else 1 if size < 0.9 else 2)
