@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/farm_check.gd
-## The quick start on the moor: for each commander the base stands, units can be made from the first second, the squad clears the
+## The quick start on every map with camps: for each commander the base stands, units can be made from the first second, the squad clears the
 ## first camp within half a minute, and the same game comes out the same. Camps lie on free ground, and the board shows it all.
 
 const World := preload("res://sim/world.gd")
@@ -18,24 +18,27 @@ func army(w: RefCounted) -> Array:
 	return w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.ghost and u.d.armed).map(func(u: RefCounted) -> int: return u.id)
 
 
-func play(me: String) -> World:
+func play(me: String, map := "moor", go := true) -> World:
 	var w := World.new()
-	w.begin({"mission": "moor", "commanders": [me, "gardener"], "seed": 5})
+	w.begin({"mission": map, "commanders": [me, "gardener"], "seed": 5})
 	for b: RefCounted in w.units.duplicate():
 		if b.owner == 0 and b.structure and not b.d.makes.is_empty():
 			for k: String in b.d.makes:
 				if k in ["archer", "wolf", "thornblade"]:
 					w.command(0, {"c": "repeat", "b": [b.id], "k": k, "on": true})
-	w.command(0, {"c": "order", "units": army(w), "o": {"t": "amove", "p": w.camps[0].at}})
+	if go:
+		w.command(0, {"c": "order", "units": army(w), "o": {"t": "amove", "p": w.camps[0].at}})
 	return w
 
 
 func _init() -> void:
 	await process_frame
 	Defs.load_all()
-	for me: String in Defs.COMMANDERS:
-		var w := play(me)
-		var twin := play(me)
+	for q: Array in [["marshal", "moor"], ["shepherd", "moor"], ["gardener", "moor"], ["marshal", "mesa"], ["gardener", "mesa"]]:
+		var me: String = q[0]
+		var w := play(me, q[1])
+		var twin := play(me, q[1])
+		print("-- ", q[1])
 		var houses: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure)
 		ok(houses.size() >= 5 and houses.all(func(u: RefCounted) -> bool: return u.built >= 1.0), "%s: %d houses stand" % [me, houses.size()])
 		ok(army(w).size() >= 5, "with a squad of %d" % army(w).size())
@@ -51,10 +54,15 @@ func _init() -> void:
 		ok(made > 0.0 and made <= 1.0, "units are made from the first second (%.1f)" % made)
 		ok(won > 0.0, "the first camp is cleared after %.0f s" % won)
 		ok(w.print_of() == twin.print_of(), "the same twice")
-	var v := play("marshal")
-	for c: Dictionary in v.camps:
-		var at: Vector2 = c.at
-		ok(v._of_camp(c).size() == c.d.guards.size() and v._of_camp(c).all(func(u: RefCounted) -> bool: return v.free_at(u.pos) and v.clear_way(at, u.pos)), "%s at %s has room" % [c.d.name, at])
+	for map: String in Defs.CAMPS.maps:
+		var v := play("marshal", map, false)
+		for i in 400:
+			v.step()
+		ok(v.camps.all(func(c: Dictionary) -> bool: return c.state == Camps.ASLEEP), map + ": nobody wakes a camp by standing at home")
+		v = play("marshal", map)
+		for c: Dictionary in v.camps:
+			var at: Vector2 = c.at
+			ok(v._of_camp(c).size() == c.d.guards.size() and v._of_camp(c).all(func(u: RefCounted) -> bool: return v.free_at(u.pos) and v.clear_way(at, u.pos)), "%s at %s has room" % [c.d.name, at])
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)

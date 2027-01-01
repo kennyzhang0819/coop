@@ -45,34 +45,34 @@ static func done_slam(s: S, u: RefCounted, c: Dictionary) -> void:
 
 # --- the Bog Hexer ---
 
-## He calls: violet breath winds up round him, and where they will come out the land swells. The longer, the more.
+## He calls: pale light winds up round him, and where they will come out the land swells. The longer, the more.
 static func held_call_pack(s: S, u: RefCounted, at: Vector3, k: float, _t: RefCounted, delta: float) -> void:
 	var g: Vector3 = s.fx.land_at(u.pos)
-	s.lay_now(S.WREATH, S.ROT, g, u.r + 0.5 + 0.5 * k, 0.4, 11.0, s.fx.now * (0.8 + 2.0 * k))
-	s.lay_now(S.WAVE, S.ROT, g, (u.r + 2.6) * (1.0 - fposmod(s.fx.now * 0.8, 1.0)) + 0.4, 0.35, 9.0, 0.0, Color(1, 1, 1, 0.5 + 0.4 * k))
+	s.lay_now(S.WREATH, S.LEAF, g, u.r + 0.5 + 0.5 * k, 0.4, 11.0, s.fx.now * (0.8 + 2.0 * k))
+	s.lay_now(S.WAVE, S.LEAF, g, (u.r + 2.6) * (1.0 - fposmod(s.fx.now * 0.8, 1.0)) + 0.4, 0.35, 9.0, 0.0, Color(1, 1, 1, 0.5 + 0.4 * k))
 	for i in 3:
 		var p: Vector3 = s.fx.land_at(u.pos + Vector2.from_angle(i * TAU / 3.0) * 2.2)
-		s.lay_now(S.CRACKS, S.ROT, p, 0.35 + 0.75 * k, 0.12, 7.0, i * 1.3)
+		s.lay_now(S.WET, S.MIRE, p, 0.35 + 0.75 * k, 0.12, 7.0, i * 1.3)
 		if s.fx.luck() < delta * (1.0 + 4.0 * k):
 			s.fx.bit(s.fx.chips, p, Vector3(0, 2.0, 0) + s.fx.spread(0.6, 0.0), 0.07, p.y, 0.5, s.fx.earth(p) * 0.7)
 	if s.fx.luck() < delta * (4.0 + 6.0 * k):
 		var w: float = s.fx.luck() * TAU
 		var p2: Vector3 = at + Vector3(cos(w), 0, sin(w)) * (u.r + 1.4)
-		s.stroke(S.ROT, p2 + Vector3(0, 0.2, 0), at + Vector3(0, s.fx.units.tall(u) * 1.1, 0), 0.10, 0.02, 0.45, 0.0, 1, 0.3, 0.6)
+		s.stroke(S.LEAF, p2 + Vector3(0, 0.2, 0), at + Vector3(0, s.fx.units.tall(u) * 1.1, 0), 0.10, 0.02, 0.45, 0.0, 1, 0.3, 0.6)
 
 
 static func done_call_pack(s: S, u: RefCounted, _c: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(u.pos)
-	s.lay(S.WAVE, S.ROT, g, 1.0, 4.0, 0.5, 9.0)
-	s.film(S.STAR, S.ROT, s.fx.body_of(u, 1.1), 0.9, 1.4, 0.3)
+	s.lay(S.WAVE, S.LEAF, g, 1.0, 4.0, 0.5, 9.0)
+	s.film(S.STAR, S.LEAF, s.fx.body_of(u, 1.1), 0.9, 1.4, 0.3)
 	for i in 3:
 		var p: Vector3 = s.fx.land_at(u.pos + Vector2.from_angle(i * TAU / 3.0) * 2.2)
-		s.film(S.SPLASH, S.ROT, p + Vector3(0, 0.3, 0), 0.8, 1.2, 0.5)
-		s.spikes("crystal", S.ROT, p, 0.7, 6, 0.9, 1.1, 0.0, 0.6, 0.7)
+		s.film(S.SPLASH, S.MIRE, p + Vector3(0, 0.3, 0), 0.8, 1.2, 0.5)
+		s.spikes("rock", S.EARTH, p, 0.7, 6, 0.9, 1.1, 0.0, 0.6, 0.7)
 
 
 static func broke_call_pack(s: S, u: RefCounted, _c: Dictionary) -> void:
 	var p: Vector3 = s.fx.body_of(u, 0.9)
 	s.film(S.PUFF, S.SMOKE, p, 0.5, 0.9, 0.6, 0.0, Vector3(0, 0.8, 0))
 	for i in 5:
-		s.fx.puff(s.fx.Looks.SPLINTER, p, s.fx.spread(3.0, 3.0), 0.16, 0.08, 0.6, Color(0.74, 0.42, 1.0), 9.0, 0.8, 6.0)
+		s.fx.puff(s.fx.Looks.SPLINTER, p, s.fx.spread(3.0, 3.0), 0.16, 0.08, 0.6, Color(0.66, 0.95, 0.46), 9.0, 0.8, 6.0)

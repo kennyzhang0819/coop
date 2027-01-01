@@ -12,7 +12,7 @@
 | `warp` | `k`, `p` | grows a plant at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
 | `research` | `b` one id, `k` upgrade | |
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing or an unfinished building: all back. A unit in its egg: 75% back, it stays what it was |
-| `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_error(owner, k, p)` says beforehand; `place_error` is only about the ground |
+| `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_why(owner, k, p)` says beforehand, with the money, `build_error` without; `place_error` is only about the ground |
 | `rally` | `b` ids, `p`, `u` id of a unit of ours or 0 | new units attack their way to `p`, or join `u` |
 | `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand |
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |

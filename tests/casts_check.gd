@@ -76,7 +76,7 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 			t = w.spawn("moth", 2, MID + Vector2(4, 0))
 		elif a == "drink":
 			t = w.spawn("warren", 0, MID + Vector2(5, 0))
-		elif a == "gum": # only on a structure
+		elif a in ["gum", "caustic"]: # only on a structure
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))

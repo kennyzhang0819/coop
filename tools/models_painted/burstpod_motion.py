@@ -1,5 +1,5 @@
 """How the Burstpod moves: it trots under its load like somebody with a full basket, the head quiet before it. To throw the burr it
-ducks and bucks; then it pulls its head in, folds its leaves over itself and waits for the bang, looks out, and a new burr swells."""
+ducks and bucks; then it pulls its head in, folds its leaves over itself and waits for the bang, looks out. The new burr is not in the clip: it ripens with the cooldown (`ripe` in the facts, view/ripe3d.gd)."""
 import math
 
 from mathutils import Matrix, Vector
@@ -90,15 +90,12 @@ def clips(m):
         shock = ease(s, (BANG, 0), (BANG + 0.06, 1, "out"), (BANG + 0.45, 0))
         shiver = hide * (1 - 0.0 * shock) * math.sin(s * 62) * ease(s, (0.9, 0), (1.9, 1), (2.1, 0))
         peek = ease(s, (BANG + 0.35, 0), (BANG + 0.65, 1), (3.1, 1), (3.45, 0))
-        new = ease(s, (2.35, 0), (3.05, 1.10), (3.25, 0.97), (3.4, 1))
         p.move("hips", -0.05 * duck + 0.13 * buck - 0.05 * hide - 0.05 * shock, 0, -0.14 * duck + 0.05 * buck - 0.17 * hide - 0.05 * shock - 0.02)
         p.turn("hips", y=-14 * duck + 34 * buck - 4 * hide - 7 * shock, x=1.2 * shiver)
         p.turn("cup", y=-16 * duck + 20 * buck + 4 * settle(s, 0.30, 1, 3, 5))
         gone = s >= HIT
-        p.move("seed", 0.30 * ease(s, (0.08, 0), (HIT, 1)), 0, 0.10 * ease(s, (0.08, 0), (HIT, 1)) - 0.16 * (1 - new) * gone)
-        p.size("seed", 1 if not gone else max(0.001, new))
-        p.turn("seed", z=-90 * (1 - new) * gone)
-        open_(p, 10 * duck - 42 * buck + 46 * hide + 8 * shock + 3 + 5 * math.sin(math.pi * new) * (s < 3.3), lambda k: 2.5 * shiver * (-1) ** k)
+        p.move("seed", 0.30 * ease(s, (0.08, 0), (HIT, 1)) if not gone else 0, 0, 0.10 * ease(s, (0.08, 0), (HIT, 1)) if not gone else 0)
+        open_(p, 10 * duck - 42 * buck + 46 * hide + 8 * shock + 3, lambda k: 2.5 * shiver * (-1) ** k)
         open_(p, -18 * buck + 62 * hide + 6 * shock, lambda k: 2 * shiver * (-1) ** k, F)
         p.turn("neck", y=10 * duck + 12 * buck + 16 * hide - 12 * peek)
         p.move("neck", -0.16 * hide + 0.04 * buck, 0, -0.03 * hide)
@@ -205,6 +202,7 @@ def clips(m):
             p.to(f"foot.{n}", turn(z=math.degrees(z)) @ turn(y=pitch))
 
     m.info["stride"] = STRIDE
+    m.info["ripe"] = {"bone": "seed", "of": "nova_ball", "from": 2.3, "sinks": 0.34}
     m.info["look"] = {"neck": 0.35, "head": 0.55}
     m.clip("idle", 6.0, idle, True, trail(True))
     m.clip("walk", STRIDE / 3.15, walk, True, trail(True, (-5, 0, 0)))

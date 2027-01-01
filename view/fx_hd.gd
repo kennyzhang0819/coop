@@ -63,14 +63,13 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon", "wisp", "boulder"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
 const EARTH := Color(0.53, 0.45, 0.38)
 const RESIN_TINT := Color(0.86, 0.60, 0.12)
 const ICHOR_STAIN := Color(1.0, 0.72, 1.6)
-const MADE_OF := {"moor_bull": "flesh", "moor_wolf": "flesh", "stone_brother": "stone"} # guards of the camps, whatever race they stand in for
 const STAYS := 6.0 # seconds, at most, that a mark lies on the land
 const LAG := 0.35 # of its way the first of two missiles is ahead
 const SMOKY := Color(0.50, 0.47, 0.46)
@@ -231,15 +230,15 @@ static func whose(team: int, tint: Color) -> Color:
 static func stuff(t: RefCounted) -> String:
 	if t == null:
 		return "earth"
-	if MADE_OF.has(t.kind):
-		return MADE_OF[t.kind]
-	match t.d.race:
+	match t.d.flesh:
 		"beasts":
 			return "flesh"
 		"plants":
 			return "wood"
 		"blight":
 			return "stone" if t.structure else "rot"
+		"stone":
+			return "stone"
 	return "metal" if t.structure or t.attr("mech") else "mail"
 
 
@@ -606,6 +605,8 @@ func _new_shot(s: Dictionary) -> Dictionary:
 	o["style"] = style
 	o["team"] = s.u.team
 	o["tint"] = whose(s.u.team, style.glow) if race_of(s.u) != "blight" else Color(0.62, 0.24, 0.88)
+	if s.u.d.race == "wild":
+		o["tint"] = style.glow
 	o["at"] = body_of(s.u, 0.0)
 	o["born"] = now
 	o["hold"] = delay(s.u) if o.look != null else 0.0
@@ -632,6 +633,8 @@ func _let_go(o: Dictionary) -> void:
 			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
 				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
 				o.from = o.tips[0]
+		if o.style.has("from"):
+			o.from = units.place_of(u.id, o.style.from, o.from)
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
 
 
@@ -994,7 +997,10 @@ func _on_fire(e: Dictionary) -> void:
 		return
 	var t: RefCounted = world.unit(e.t)
 	var look := Looks.read(e.w.fx)
-	if t != null and (u.buff("locking") or u.channel.get("a", "") == "barrage"): # the sim sends no shot for these
+	if t != null and u.channel.get("a", "") == "barrage":
+		spells.say("shot_barrage", [spells, u, t])
+		return
+	if u.buff("locking") and t != null: # the sim sends no shot for these
 		Humans.locked(self, u, t, e)
 		return
 	if look.how in ["p", "s"]:
@@ -1186,7 +1192,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else ICHOR_STAIN, 1.0, 0.8))
 		_:
-			if u.d.race == "blight" and heavy: # clubs and fists
+			if u.d.flesh in ["blight", "stone"] and heavy: # clubs and fists
 				var big: bool = u.r > 1.2
 				_swing(u, h + 0.18, Color(0.60, 0.55, 0.58, 0.3), 0.24)
 				later(h, func() -> void:
@@ -1198,9 +1204,9 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 					hurt(t, b, (way + Vector3.UP * 0.5).normalized(), 3.0)
 					jolt(g, 0.16 if big else 0.07))
 			else:
-				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": P_BONE}.get(u.d.race, P_BONE)
+				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": P_BONE}.get(u.d.flesh, P_BONE)
 				later(h, func() -> void:
-					if u.d.race == "blight":
+					if u.d.flesh == "blight":
 						film(NAILS, b, 0.6, 0.7, 0.28, Color.WHITE, c, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.8, 0.8))
 					else:
 						_slash(b, turn + _rng.randf_range(-0.5, 0.5), 0.7, c)
@@ -1418,7 +1424,7 @@ func _on_die(e: Dictionary) -> void:
 		_house_of_the_dead(g, r, ENDS[e.kind][0], ENDS[e.kind][1], e.kind == "wound")
 		return
 	if e.structure:
-		_collapse(g, r, d.race)
+		_collapse(g, r, d.flesh)
 		return
 	if units.how.size() > 200:
 		units.how.clear()
@@ -1426,7 +1432,7 @@ func _on_die(e: Dictionary) -> void:
 	if e.kind == "bloater":
 		_light_out(g, 3.0)
 	if how == "blast":
-		_hurl(e, way, stuff_of(d, e.kind))
+		_hurl(e, way, stuff_of(d))
 	if how in ["burn", "blast"]:
 		_char(e.id, 1.0 if how == "burn" else 0.5)
 	var at := g + Vector3(0, (Units.FLY if e.air else 0.0) + r * 0.8, 0)
@@ -1435,16 +1441,16 @@ func _on_die(e: Dictionary) -> void:
 		thump(g, 0.8 + r, down)
 		_dust(g, 7, 0.7 + r, down)
 		scar(CRACKED, g, r * 1.1, 9.0, luck() * TAU, Color.WHITE, 1.0, 0.0, down)
-	match "stone" if MADE_OF.get(e.kind, "") == "stone" else ("beasts" if MADE_OF.get(e.kind, "") == "flesh" else d.race):
-		"stone":
-			_die_stone(at, g, r, way)
+	match d.flesh:
 		"beasts", "blight":
 			if how == "burn":
 				_die_burnt(at, g, r)
 			else:
-				_die_wet(at, g, r, way, how, RED if stuff_of(d, e.kind) == "flesh" else ICHOR, stuff_of(d, e.kind) == "rot")
+				_die_wet(at, g, r, way, how, RED if d.flesh == "beasts" else ICHOR, d.flesh == "blight")
 		"plants":
 			_die_wood(at, g, r, way, how)
+		"stone":
+			_die_stone(at, g, r)
 		_:
 			if "mech" in d.attrs:
 				_die_iron(at, g, r, way, e.air)
@@ -1457,10 +1463,8 @@ func _on_die(e: Dictionary) -> void:
 		scar(SCORCHED, g, 0.6 + 0.6 * r, 10.0, luck() * TAU)
 
 
-static func stuff_of(d: Dictionary, kind := "") -> String:
-	if MADE_OF.has(kind):
-		return MADE_OF[kind]
-	return {"beasts": "flesh", "plants": "wood", "blight": "rot"}.get(d.race, "metal" if "mech" in d.attrs else "mail")
+static func stuff_of(d: Dictionary) -> String:
+	return {"beasts": "flesh", "plants": "wood", "blight": "rot", "stone": "stone"}.get(d.flesh, "metal" if "mech" in d.attrs else "mail")
 
 
 ## A shell throws who dies of it, the lighter the further, and tears off what he wears.
@@ -1558,14 +1562,6 @@ func _die_wet(at: Vector3, g: Vector3, r: float, way: Vector3, how: String, tint
 		film(WISP, at, n * 0.5, n * 1.1, 0.6, tint, P_ROT, 0.0, Vector3(0, 0.7, 0), FACE, luck() * TAU)
 
 
-## It falls to pieces: rubble and dust.
-func _die_stone(at: Vector3, g: Vector3, r: float, way: Vector3) -> void:
-	throw_(chips, at, int(8 + 8 * r), way * 0.5 + Vector3.UP * 0.4, 4.0, 0.13 + 0.05 * r, Color(0.46, 0.44, 0.42))
-	film(DIRT, g, 0.7 + 0.5 * r, 1.0 + 0.6 * r, 0.7, earth(g, 0.8), DUST)
-	spells.spikes("rock", Spells.STEAM, g, r * 0.7, 6, 0.55, 2.4, 0.3, 0.4, 0.9)
-	_dust(g, 6, 0.8 + r)
-
-
 func _die_wood(at: Vector3, g: Vector3, r: float, way: Vector3, how: String) -> void:
 	var n := 0.6 + r * 0.9
 	glimmer(at, n, P_GOLD if how != "burn" else P_FIRE, SAP)
@@ -1574,6 +1570,34 @@ func _die_wood(at: Vector3, g: Vector3, r: float, way: Vector3, how: String) -> 
 	throw_(leaves, at, int(9 + 11 * r), way * 0.2 + Vector3.UP * 0.3, 2.8, 0.15, Color(0.36, 0.56, 0.19) if how != "burn" else Color(0.45, 0.24, 0.10), 0.0 if how != "burn" else 0.5, 0.0, 1.0, 3.6)
 	film(PUFF, at, n * 0.4, n * 0.95, 1.1, Color(0.62, 0.58, 0.38, 0.45), P_GOLD, 0.05, Vector3(0, 0.6, 0), FACE, luck() * TAU)
 	scar(LITTER, g, n * 1.05, 13.0, luck() * TAU, Color(0.62, 0.78, 0.40), 1.0, 0.1, 0.5)
+
+
+## Nothing in him but light: it goes out, and he is a heap.
+func _die_stone(at: Vector3, g: Vector3, r: float) -> void:
+	puff(Looks.GLOW, at, Vector3.ZERO, r * 0.8, r * 1.6, 0.25, Color(1.0, 0.72, 0.34, 0.8))
+	for i in 4:
+		later(0.25 + 0.28 * i, func() -> void:
+			throw_(chips, at + spread(r * 0.6, r * 0.4), 5, Vector3.UP * 0.5, 3.4, 0.16, Color(0.44, 0.45, 0.46))
+			_dust(g + spread(r * 0.7, 0.0), 4, 0.7 + 0.3 * r)
+			thump(g, 1.2))
+	scar(SLAB, g, r * 1.1, 14.0, luck() * TAU, _soil(g), 1.0, 0.0, 0.9)
+
+
+func loose_hand(o: Dictionary, a: Vector3, _way: Vector3) -> void:
+	throw_(chips, a, 3, Vector3.UP * 0.4, 1.8, 0.06, Color(0.44, 0.45, 0.46))
+	light(a, o.tint, 1.0, 2.0, 0.10)
+
+
+func hit_wisp(o: Dictionary, p: Vector3, way: Vector3, t: RefCounted) -> void:
+	glimmer(p, 0.7, P_GREEN, o.tint)
+	hurt(t, p, way, 1.5)
+
+
+func hit_rock(o: Dictionary, p: Vector3, way: Vector3, t: RefCounted) -> void:
+	hurt(t, p, way, 2.0)
+	throw_(chips, p, 9, way * -0.3 + Vector3.UP * 0.4, 4.2, 0.13, Color(0.44, 0.45, 0.46))
+	film(DIRT, p, 0.4, 1.0, 0.5, Color(0.50, 0.49, 0.47, 0.8), DUST)
+	puff(Looks.GLOW, p, Vector3.ZERO, 0.5, 0.9, 0.14, Color(o.tint, 0.7))
 
 
 func _collapse(g: Vector3, r: float, race: String) -> void:

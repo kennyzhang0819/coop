@@ -19,7 +19,7 @@ const FALLS := 48
 const BUSY := 40 # weapons fired in a tick from which on each shows less
 const POD := 0.42 # seconds a pod falls
 const BIG := 1.3 # shots are bigger than life, or they are lost at the game's distance
-const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel"}
+const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel", "stone": "steel"}
 
 static var shake := "shake=1" in OS.get_cmdline_user_args() ## whether hits move the camera; nothing else does
 var now := 0.0
@@ -300,7 +300,7 @@ func sees(p: Vector2) -> bool:
 
 
 static func race_of(u: RefCounted) -> String:
-	return u.d.race
+	return u.d.flesh
 
 
 # --- what happened in a tick ---
@@ -651,11 +651,11 @@ func _on_die(e: Dictionary) -> void:
 			puff(Looks.PETAL, at, spread(1.5, 2.0), 0.18, 0.1, 0.7, Looks.tone("blue"), -1.0, 2.0, 5)
 		return
 	if e.structure:
-		_collapse(g, r, d.race)
+		_collapse(g, r, d.flesh)
 		return
 	var mech: bool = "mech" in d.attrs
-	match d.race:
-		"humans", "neutral":
+	match d.flesh:
+		"humans", "neutral", "stone":
 			if mech:
 				burst(at, 0.7 + r * 0.9, "fire")
 				_debris(at, g.y, some(5 + r * 6), 3.6, Color(0.5, 0.38, 0.2), 0.1 + r * 0.07, 0.8, 0.0, 1.4)
@@ -666,12 +666,12 @@ func _on_die(e: Dictionary) -> void:
 				_debris(at, g.y, some(4), 2.4, Color(0.55, 0.42, 0.22), 0.09, 0.0, 0.0, 1.5)
 				_dust(g, 5, 0.55)
 		"beasts", "blight":
-			var tint := Color(0.62, 0.1, 0.06) if d.race == "beasts" else Color(0.45, 0.13, 0.55)
+			var tint := Color(0.62, 0.1, 0.06) if d.flesh == "beasts" else Color(0.45, 0.13, 0.55)
 			for i in some(10 + r * 9):
 				puff(Looks.DROP, at + spread(r * 0.6, 0.2), spread(4.0, 3.8) + Vector3(0, 1.6, 0), _rng.randf_range(0.06, 0.13) + r * 0.03, 0.04, _rng.randf_range(0.45, 0.7), tint, 11.0, 0.7)
-			_debris(at, g.y, some(3 + r * 4), 2.8, Color(0.8, 0.72, 0.55) if d.race == "beasts" else Color(0.42, 0.32, 0.45), 0.08 + r * 0.05, 0.0, 0.0, 2.2)
+			_debris(at, g.y, some(3 + r * 4), 2.8, Color(0.8, 0.72, 0.55) if d.flesh == "beasts" else Color(0.42, 0.32, 0.45), 0.08 + r * 0.05, 0.0, 0.0, 2.2)
 			mark(Looks.PUDDLE, g, r * 0.5, r * 1.5 + 0.25, 6.0, Color(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6, 0.85), luck() * TAU)
-			if d.race == "blight":
+			if d.flesh == "blight":
 				puff(Looks.SMOKE, at, Vector3(0, 1.4, 0), r * 0.7, r * 1.6, 0.9, Color(0.36, 0.18, 0.44, 0.6), -0.6, 2)
 		"plants":
 			puff(Looks.GLOW, at, Vector3(0, 1.2, 0), r * 1.6, r * 2.4, 0.5, Looks.tone("cyan") * Color(1, 1, 1, 0.7))
@@ -686,7 +686,7 @@ func _on_die(e: Dictionary) -> void:
 		mark(Looks.SCORCH, g, r * 0.9, r * 0.9, 5.0, Color(0.05, 0.04, 0.035, 0.6), luck() * TAU, false, down)
 		if r > 1.0:
 			jolt(g, 0.16, down)
-		light(at, Looks.tone(RACES[d.race]), 2.5, 5.0, 0.3)
+		light(at, Looks.tone(RACES[d.flesh]), 2.5, 5.0, 0.3)
 
 
 ## Somebody is not there any more, and nobody killed him.
@@ -698,7 +698,7 @@ func _on_gone(e: Dictionary) -> void:
 		return
 	var d: Dictionary = world.Defs.UNITS[e.kind]
 	var at := land_at(e.pos, 0.5 + (Units.FLY if d.air else 0.0))
-	if d.race == "beasts":
+	if d.flesh == "beasts":
 		burst(at, 0.7, "bile")
 		return
 	var tint := Looks.tone("blue" if d.has("ghost") else "cyan")
@@ -965,11 +965,11 @@ func _on_built(e: Dictionary) -> void:
 		return
 	var d: Dictionary = world.Defs.UNITS[e.kind]
 	var g := land_at(e.pos)
-	var tint := Looks.tone(Looks.RACE_TONE[d.race])
+	var tint := Looks.tone(Looks.RACE_TONE[d.flesh])
 	mark(Looks.SHOCK, g, d.r * 0.8, d.r * 1.8, 0.5, tint.lerp(Color.WHITE, 0.4))
 	_dust(g, 12, d.r * 0.85)
 	for i in 12:
-		puff({"beasts": Looks.DROP, "plants": Looks.PETAL}.get(d.race, Looks.SPARK), g + spread(d.r, d.r), spread(2.0, 3.0), 0.16 if d.race != "humans" else 0.06, 0.08, 0.8, tint, 4.0, 1.5, 4, 0.4)
+		puff({"beasts": Looks.DROP, "plants": Looks.PETAL}.get(d.flesh, Looks.SPARK), g + spread(d.r, d.r), spread(2.0, 3.0), 0.16 if d.flesh != "humans" else 0.06, 0.08, 0.8, tint, 4.0, 1.5, 4, 0.4)
 
 
 func _on_dig(e: Dictionary) -> void:
