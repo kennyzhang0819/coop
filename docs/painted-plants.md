@@ -1,6 +1,6 @@
 # The painted Plants
 
-How each was made and what is weak about it. The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
+How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](images/units/ironbark-dew_lens.mp4). The look and its rules: [painted.md](painted.md). Scripts: `tools/models_painted/<name>.py`, `<name>_motion.py` for clips, and `plants_brush.py`, which they share: `wood`, `husk`, `blade` (leaves), `spike`, `amber` are the skins, `fronds` lays few broad leaves.
 
 - Everything is a step greyer and darker in the scripts than it should look: saturation is raised twice on the way.
 - Against the green of the moor: bark darker than the grass, leaves blue as pines are, pale dead wood and the owner's leaves on top.
