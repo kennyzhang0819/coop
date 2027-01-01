@@ -115,8 +115,21 @@ func train(k: String) -> void:
 
 
 ## In the house of the group that has the least to do.
+## The kind of house where it is learned.
+func school_of(k: String) -> String:
+	var all: Dictionary = play.world.Defs.UNITS
+	for kind: String in all:
+		if k in all[kind].get("ups", []) and not all[kind].has("shelf"):
+			return kind
+	return ""
+
+
+func schools(k: String) -> Array:
+	return play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and u.built >= 1.0 and u.hp > 0.0 and k in u.d.ups)
+
+
 func research(k: String) -> void:
-	var them: Array = play.select.some().filter(func(u: RefCounted) -> bool: return u.built >= 1.0)
+	var them := schools(k)
 	if not them.is_empty():
 		them.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.queue.size() < b.queue.size() if a.queue.size() != b.queue.size() else a.id < b.id)
 		play.tell({"c": "research", "b": them[0].id, "k": k})
