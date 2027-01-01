@@ -67,9 +67,9 @@ Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camp
 
 **Guards of the desert**, in place of the Bull, the Hexer and the Brothers on the mesa; pay and strength stay the same:
 
-- **Dune Ram**: lowers his head and shows a long lane, then charges down it: step aside, and he hits the rock and stands dazed for 2 s. The circle again, but it asks for a sidestep, and for luring him.
-- **Bell Scorpion**: rings his tail for 4 s, and the sand gives up three small ones; a hard blow breaks it off. The Hexer's rule in a desert body.
-- **Sand Lanterns**: two giants joined by a thread of light that burns who stands in it, and that shields them while they are near each other. Pull them apart, and do not stand between.
+- **Dune Ram**: lowers his head and shows a long lane, then charges down it: step aside, and he hits the rock and stands dazed for 2 s. The circle again, but it asks for a sidestep, and for luring him. Rust-dark fleece full of sand.
+- **Bell Scorpion**: rings his tail for 4 s, and the sand gives up three small ones; a hard blow breaks it off. The Hexer's rule in a desert body; his bell is of the temple's gold.
+- **Gate Wardens**: two giants of pale cut stone, joined by a thread of turquoise light that burns who stands in it, and that shields them while they are near each other. Pull them apart, and do not stand between.
 
 **What ore could be worth once the army is full**, without more macro:
 
