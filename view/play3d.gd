@@ -101,7 +101,19 @@ func tell(c: Dictionary) -> String:
 	var err: String = world.command(0, c)
 	if err != "":
 		hud.error(err)
+		hud.short_of(err, _cost_of(c))
 	return err
+
+
+func _cost_of(c: Dictionary) -> Array:
+	match c.c:
+		"train", "warp", "build":
+			var d: Dictionary = world.Defs.UNITS[c.k]
+			var n := 2 if d.has("pair") and c.c == "train" else 1
+			return [d.cost[0] * n, d.cost[1] * n]
+		"research":
+			return world.up_cost(0, c.k)
+	return [0, 0]
 
 
 ## The stroke lies on the bottom of the land, so what is looked at stands a little above the middle.

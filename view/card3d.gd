@@ -42,13 +42,6 @@ func by_key(key: String) -> Dictionary:
 	return {}
 
 
-func by_id(id: String) -> Dictionary:
-	for s: Dictionary in squares():
-		if not s.is_empty() and s.id == id:
-			return s
-	return {"once": func() -> void: pass}
-
-
 func _put(out: Array, from: int, s: Dictionary) -> void:
 	for i in 15:
 		var at := (from + i) % 15
@@ -206,8 +199,6 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 		_put(out, 0, _aim("amove", "attack", "A", "Attack", "An enemy in range."))
 	if not play.orders.aim.is_empty():
 		out[BACK] = _plain("back", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.quit_aim())
-	elif us.any(func(u: RefCounted) -> bool: return not u.repeat.is_empty()):
-		out[BACK] = _plain("halt", "cancel", "Escape", "Stop Production", "What is begun is still finished.", play.orders.stop_making)
 	elif us.any(func(u: RefCounted) -> bool: return not u.queue.is_empty()):
 		out[BACK] = _plain("cancel", "cancel", "Escape", "Cancel Last", "The whole cost comes back.", play.orders.cancel_last)
 
@@ -220,20 +211,14 @@ func _to_train(k: String, us: Array) -> Dictionary:
 	var cost: Array = [d.cost[0] * n, d.cost[1] * n]
 	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, cost) != "", "on": play.orders.aim.get("k", "") == k,
-		"act": func() -> void: play.orders.make(k), "once": func() -> void: play.orders.train(k),
-		"auto": us.any(func(u: RefCounted) -> bool: return k in u.repeat), "more": "Shift or right click: only one"}
-	var going: int = us.filter(func(u: RefCounted) -> bool: return k in u.repeat).size()
-	s.text += ("  Made again and again; press to stop." if going > 0 else "  Press once, and they are made until you stop it.")
-	if going > 0 and going < us.size():
-		s.badge = "%d/%d" % [going, us.size()]
+		"act": func() -> void: play.orders.train(k), "more": "Shift: five at once"}
 	if us[0].d.has("warps"):
-		s.once = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
-		s.more = "Shift or right click: only one, where you point"
+		s.act = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
+		s.more = "Grows where you point. Shift: several"
 		var ready: int = w.warps_ready(0)
 		if ready > 0:
-			if going == 0:
-				s.badge = str(ready)
-		elif going == 0 and s.err == "":
+			s.badge = str(ready)
+		elif s.err == "":
 			var low := INF
 			var top := 1.0
 			for u: RefCounted in us:
@@ -241,6 +226,7 @@ func _to_train(k: String, us: Array) -> Dictionary:
 				if u.warp_t < low:
 					low = u.warp_t
 					top = maxf(1.0, _warp_top[u.id])
+			s.err = "No Bower is ready"
 			s.secs = low
 			s.cd = low / top
 	return s

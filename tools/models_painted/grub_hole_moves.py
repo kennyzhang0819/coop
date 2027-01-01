@@ -5,7 +5,7 @@ from blight_moves import *
 def clips(m):
     import grub_hole as T
     rest = {b: Vector(at) for b, (at, _) in m.bones.items()}
-    CRANK = Vector(T.DRUM) + Vector((0.94, 0, -0.21))
+    CRANK = Vector(T.DRUM) + Vector((0.88, 0, -0.21))
     TOP = Vector(T.DRUM) + Vector((0, -0.155, 0))
     LOW = Vector(T.MOUTH) - Vector(T.OUT) * 0.05
     F = (TOP.z - T.KNOT[2]) / (TOP.z - LOW.z)

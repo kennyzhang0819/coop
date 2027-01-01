@@ -42,61 +42,6 @@ def tumble(m, name, spin=260, wings=()):
     return fn
 
 
-def hacker():
-    m = Model("hacker", "humans", ground=False)
-    H = 0.5
-    m.bone("body", (0, 0, H))
-    m.bone("wing.L", (-0.05, 0.08, H + 0.1), "body")
-    m.bone("tail", (-0.5, 0, H + 0.04), "body")
-    m.bone("lamp", (0.62, 0, H + 0.02), "body")
-    m.bone("cargo", (-0.02, 0, H - 0.12), "body")
-    m.bone("tip", (0.72, 0, H), "body")
-    # A keel of poles.
-    for y in (0.07, -0.07):
-        m.add(tube([(-0.55, y * 0.5, H + 0.06), (-0.2, y, H + 0.08), (0.2, y, H + 0.06), (0.52, y * 0.6, H + 0.02)], [0.035, 0.045, 0.045, 0.035], 6, "wood"), bone="body")
-    for x in (-0.3, 0.0, 0.26):
-        m.add(block((x, 0, H + 0.075), (0.06, 0.24, 0.07), "brass", 0.01), bone="body")
-    m.add(hull([(-0.22, 0.09, H + 0.1), (0.2, 0.08, H + 0.1), (-0.26, 0.05, H + 0.22), (0.1, 0.05, H + 0.24)], "leather", 0.018, both=True), gem((0.02, 0, H + 0.25), (0.08, 0.06, 0.06)), bone="body")
-    # The lamp that sees: a great amber eye in a brass cage.
-    m.add(lathe([(-0.17 * math.cos(math.pi * i / 8), 0.17 * math.sin(math.pi * i / 8)) for i in range(9)], 12, axis="z").move(0.66, 0, H + 0.0).glow("#fff2b0", "#ff8a1c", (0.72, -0.05, H + 0.14), 0.22), bone="lamp")
-    m.add(ring((0.66, 0, H), 0.215, 0.06, 12, "brass", "y", 0.165), ring((0.66, 0, H), 0.2, 0.05, 12, "brass", "x", 0.16), lathe([(0.15, 0.09), (0.21, 0.07), (0.27, 0)], 8, "brass", axis="z").move(0.66, 0, H), bone="lamp")
-    # Wings: ribs like a bat's, cloth between them, torn at the edge, every second panel in the team's colour.
-    tips = [(0.34, 0.86, 0.14), (0.06, 1.02, 0.17), (-0.26, 0.98, 0.17), (-0.52, 0.76, 0.13), (-0.6, 0.46, 0.08)]
-    root = np.array((-0.04, 0.09, H + 0.1))
-    P = [np.array((x, y, H + z)) for x, y, z in tips]
-    for p in P:
-        m.add(both(tube([root, root + (p - root) * 0.5 + (0, 0, 0.05), p], [0.034, 0.028, 0.012], 5, "wood").on("wing.L"), tube([p, p + (p - root) * 0.09], [0.022, 0], 4, "bone").on("wing.L")))
-    for i, (a, b) in enumerate(zip(P, P[1:])):
-        mid = root + ((a + b) / 2 - root) * 0.8
-        top = [root + (0, 0, 0.01), a * 0.97 + root * 0.03, mid, b * 0.97 + root * 0.03]
-        lift = np.array((0, 0, 0.028))
-        s = Part([*top, *[q + lift for q in top]], [(0, 1, 2), (0, 2, 3), (6, 5, 4), (7, 6, 4), (1, 0, 4, 5), (2, 1, 5, 6), (3, 2, 6, 7), (0, 3, 7, 4)], "sail" if i % 2 else "cloth", 20)
-        s = s.team() if i % 2 else s
-        m.add(both(s.on("wing.L")))
-    # A tail fan of the same make.
-    for a in (-34, 0, 34):
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        m.add(*feather((-0.48, 0.03 * q, H + 0.07), (-0.48 - 0.42 * c, 0.42 * q, H + 0.2), 0.2, "sail", "tail", up=(0.3, 0, 1)))
-    # What it carries: a keg on ropes, folded legs, a pale snout.
-    m.add(tube([(-0.32, 0, H - 0.24), (-0.18, 0, H - 0.26), (0.08, 0, H - 0.26), (0.26, 0, H - 0.23), (0.36, 0, H - 0.2)], [0.03, 0.14, 0.15, 0.09, 0], 8, "leather", smooth=40), lathe([(0, 0.1), (0.1, 0.06), (0.16, 0)], 8, "mech_pale").move(0.22, 0, H - 0.225), ring((-0.04, 0, H - 0.26), 0.17, 0.05, 8, "brass", hole=0.13), bone="cargo")
-    m.add(both(rod((-0.16, 0.07, H - 0.14), (-0.22, 0.05, H + 0.06), 0.018, None, "red", 4), rod((0.1, 0.07, H - 0.14), (0.14, 0.05, H + 0.06), 0.018, None, "red", 4)), bone="cargo")
-    m.info["air"] = True
-
-    def flap(t, k, turns=1):
-        w = wave(t, turns)
-        return {"wing.L": (4 + k * w, 0, 0), "wing.R": (-4 - k * w, 0, 0), "body": dict(p=(0, 0, 0.035 * wave(t, turns, 0.5))), "tail": (0, 4 * wave(t, turns, 0.3), 0), "cargo": (0, 5 * wave(t, 1, 0.2), 0)}
-
-    def attack(t):   # lets go of what it carries, or sends its beam out: the lamp flares, the cargo dips
-        k = curve(t, (0, 0), (0.25, 1), (0.6, 0.6), (1, 0))
-        return {**mix(flap(t, 8), {"body": (0, 10 * k, 0)}), "lamp": dict(s=1 + 0.28 * k), "cargo": dict(p=(0, 0, -0.12 * k), r=(0, 12 * k, 0))}
-    m.clip("idle", 1.8, lambda t: {**flap(t, 11), "lamp": (0, 0, 10 * wave(t))}, True)
-    m.clip("walk", 0.9, lambda t: mix(flap(t, 17), {"body": (0, 8, 0), "tail": (0, -6, 0)}), True)
-    m.clip("attack", 0.8, attack, hit=0.2)
-    fall = tumble(m, "death", 220, ("wing.L", "wing.R"))
-    m.clip("death", 1.0, lambda t: {**fall(t), "cargo": dict(p=(0.1 * t, 0, -0.5 * t * t), r=(0, 90 * t, 0))})
-    m.build()
-
-
 def cruiser():
     m = Model("cruiser", "humans", ground=False)
     H = 0.85

@@ -15,27 +15,6 @@
    }
   }
  },
- "autogun": {
-  "faction": "humans",
-  "height": 1.51,
-  "wide": 1.38,
-  "tris": 1272,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.55,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "bile_pump": {
   "faction": "beasts",
   "height": 2.97,
@@ -379,32 +358,6 @@
    }
   }
  },
- "hacker": {
-  "faction": "humans",
-  "height": 0.81,
-  "wide": 2.21,
-  "tris": 1626,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.9,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.2
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "halo_shrine": {
   "faction": "plants",
   "height": 1.77,
@@ -693,32 +646,6 @@
    }
   }
  },
- "pollen_mother": {
-  "faction": "plants",
-  "height": 1.81,
-  "wide": 3.76,
-  "tris": 5840,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.1,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
  "puffer_pit": {
   "faction": "beasts",
   "height": 1.72,
@@ -845,32 +772,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "snapvine": {
-  "faction": "plants",
-  "height": 0.67,
-  "wide": 2.26,
-  "tris": 1520,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": true,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }

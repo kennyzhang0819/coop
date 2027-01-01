@@ -125,16 +125,16 @@ def well():
 
 def windlass():
     logs = lambda c: plain(c, mix(tile(c, "#3b3330"), tile(c, "#5d534c"), step(0.3, 0.7, noise(c.P * (0.3, 1, 1), 0.10, 2, 3))), 0.9, edge="#94887a", edgy=0.7)
-    out = [lathe([(-0.84, 0.0), (-0.84, 0.05), (-0.56, 0.055), (-0.56, 0.115), (0.56, 0.115), (0.56, 0.055), (0.90, 0.05), (0.90, 0.0)], 11, 40, logs, 0.008, "x").move(*DRUM).on("drum").set(name="drum", dens=0.8)]
+    out = [lathe([(-0.84, 0.0), (-0.84, 0.05), (-0.56, 0.055), (-0.56, 0.115), (0.56, 0.115), (0.56, 0.055), (0.87, 0.05), (0.87, 0.0)], 11, 40, logs, 0.008, "x").move(*DRUM).on("drum").set(name="drum", dens=0.8)]
 
     def twist(c):
         a = np.arctan2(c.P[:, 1] - DRUM[1], c.P[:, 2] - DRUM[2])
         k = np.abs(((c.P[:, 0] + a * 0.048 / TAU) / 0.048) % 1 - 0.5)
         return plain(c, mix(tile(c, "#81786a"), tile(c, "#4a4238"), step(0.34, 0.48, k)), 0.95, edge="#c2b8a2", edgy=0.5)
     out.append(lathe([(-0.25, 0.0), (-0.25, 0.135), (-0.16, 0.165), (0.14, 0.165), (0.22, 0.135), (0.22, 0.0)], 12, 44, twist, 0.008, "x").move(*DRUM).on("drum").set(name="rope wound", dens=0.9))
-    c_ = DRUM + V(0.88, 0, 0)                                                          # the crank
+    c_ = DRUM + V(0.85, 0, 0)                                                          # the crank
     out.append(limb([c_, c_ + (0.02, 0, -0.22)], [0.030, 0.028], (6, 3), (20, 20), iron(rusty=0.8), up=(0, 1, 0)).on("drum").set(name="crank", dens=0.6))
-    out.append(limb([c_ + (-0.0, 0, -0.21), c_ + (0.13, 0.004, -0.215)], [0.032, 0.032], (6, 3), (20, 20), iron(rusty=0.8)).on("drum").set(name="crank", dens=0.6))
+    out.append(limb([c_ + (-0.0, 0, -0.21), c_ + (0.10, 0.004, -0.215)], [0.032, 0.032], (6, 3), (20, 20), iron(rusty=0.8)).on("drum").set(name="crank", dens=0.6))
     top, low = DRUM + V(0, -0.155, 0), MOUTH - OUT * 0.05
 
     def tied(P):
@@ -165,8 +165,8 @@ def rag():
 
 def grown():
     """The growth: up the post and round the crank; that is who turns it."""
-    d = DRUM + V(0.94, 0, -0.21)
-    P = [V(0.88, 0.66, 0.02), V(0.94, 0.50, 0.40), V(0.90, 0.36, 0.90), V(1.0, 0.46, 1.36), d + (0.02, -0.02, 0.0)]
+    d = DRUM + V(0.88, 0, -0.21)
+    P = [V(0.88, 0.66, 0.02), V(0.94, 0.50, 0.40), V(0.90, 0.36, 0.90), V(0.92, 0.46, 1.36), d + (0.02, -0.02, 0.0)]
 
     def on(Q):
         t = smooth((Q[:, 2] - 0.25) / 0.6)
@@ -217,7 +217,7 @@ def grub_hole(textures=True):
     b("grip", (0.93, 0.40, 1.15), "vine")
     for i, (x, y, z, _) in enumerate(SMALL):
         b(f"y{i}", (x, y, z))
-    m.add(torn_ground(0.98, 1.0), well(), grub(), windlass(), rag(), grown(), young())
+    m.add(torn_ground(0.95, 1.0), well(), grub(), windlass(), rag(), grown(), young())
     import grub_hole_moves
     grub_hole_moves.clips(m)
     m.build(textures)
