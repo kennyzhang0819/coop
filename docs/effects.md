@@ -36,6 +36,16 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 - **Hurt**: under 66% of its health a house shows it, under 33% badly, in the way of who built it, larger on a larger house. Humans: dark smoke, then fire on the roof. Beasts: bile runs down the walls into pools. Plants: leaves fall, yellow, then brown, and the ground about them dries. Blight: violet smoke, then violet fire. Soot creeps over painted walls. Mended, all of it stops.
 - Cost: a town of 24 badly hurt houses takes 0.4 ms a frame on the processor (`tests/hearths_check.gd`). Pictures: `tools/house_shot.gd`.
 
+## Trains
+
+`view/fx_trains.gd`. The sim lets an engine and all that is coupled to it fall in one tick; what one sees takes longer.
+
+- **Rolling**: a freight trails a violet pall, so many puffs to the cell however fast it is, and its lamp lights the track before it. The night mail (`tag` `mail`) has white steam, more sparks, a golden light, and letters fly out behind. Hurt under 66 and 33% both show what the houses of the Blight show.
+- **Death**: `fell` takes the bodies over from `units3d.gd`. 0 s the brakes lock, 0.45 the engine rears, 1.10 its boiler goes up in violet fire behind it, 1.50 it lies. The first car runs into it at 0.55, each of the others 0.4 s later, sooner in a long train. Who was in it goes free as pale lights. The wreck burns for ten seconds and sinks. No screen shake.
+- **Bodies**: the clip `wreck` of the engine and `wreck`, `wreck2`, `wreck3` of the cars, by their place. They do not travel, `fx_trains.gd` slides them along the track. Bones by their scale: `bud` the lamp, `smoke`, `glow`, `gash` (the hole in the boiler), `box0` to `box3`.
+- A car shot off alone falls beside the track, for the rest rolls on, and is gone after six seconds.
+- Cost: 0.13 ms a frame for five cars, rolling or dying (`tests/trains_check.gd`). Pictures: `tools/train_shot.gd`.
+
 ## Spells
 
 What an ability or a power shows beside the body of who casts is painted, and so are all bursts, smoke, blood and marks of a fight: shapes one can name (a flower, a crescent, a cog, a crack), four flat tones each from dark edge to light core, quick in, one beat, gone. Each one of them: [spells.md](spells.md).

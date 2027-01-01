@@ -47,22 +47,18 @@ func _farm() -> void:
 	for u: RefCounted in us:
 		mid += u.pos / us.size()
 	var goal := Vector2.INF
-	for h: RefCounted in w.units:
-		if h.owner == 0 and h.structure and h.hit_tick > w.tick - 100 and h.hit_tick > 0:
-			goal = h.pos
-			break
-	var marks: Array = w.mission.marks(w)
-	if goal == Vector2.INF:
-		var near := INF
-		for m: Dictionary in marks:
-			var at: Vector2 = m.p
-			if m.what == "gate":
-				at.x = 100.0
-			else: # where they can be before it
-				at.x = maxf(8.0, minf(at.x, maxf(at.x - 25.0, 10.0) if absf(at.x - mid.x) > 25.0 else at.x))
-			if at.distance_to(mid) < near:
-				near = at.distance_to(mid)
-				goal = at
+	var close := INF # the train that is nearest to getting away comes first, the mail only if there is no other
+	for m: Dictionary in w.mission.marks(w):
+		var at: Vector2 = m.p
+		var far := at.x + (0.0 if m.what == "train" else 1000.0)
+		if far < close:
+			close = far
+			goal = Vector2(100.0 if m.what == "gate" else maxf(8.0, at.x - 20.0) if at.x < mid.x + 20.0 and at.distance_to(mid) > 12.0 else at.x, at.y)
+	if close > 60.0: # there is time to help at home, if it is more than a few
+		for h: RefCounted in w.units:
+			if h.owner == 0 and h.structure and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and w.near(h.pos, 12.0, 1).size() > 5:
+				goal = h.pos
+				break
 	if goal == Vector2.INF:
 		super()
 		return

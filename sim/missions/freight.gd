@@ -72,7 +72,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 	if mail:
 		say(w, "Bonus: the night mail is on the %s track, and it is fast" % _side(t.track), "mail", at)
 	else:
-		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "train", at, true)
+		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
 			foe.escort(w, t.guard * float(w.diff.budget), minute, u, at + Vector2(-3, 3))

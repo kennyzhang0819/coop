@@ -42,6 +42,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 | the HUD, ten seconds of playing | `tools/hud_shot.gd`, `tools/hud_clip.gd` |
 | one unit, pieces of the land, effects | `tools/unit_shot.gd`, `tools/piece_shot.gd`, `tools/fx_shot.gd`; every spell: `tools/spell_shot.gd` |
 | houses whole, at work, hurt and nearly lost | `tools/house_shot.gd` |
+| a train rolling, hurt, dying | `tools/train_shot.gd` |
 | something in motion | `tools/clip3d.gd`; one unit casting, walking, dying: `tools/act_shot.gd` |
 | what it costs | effects: `tools/fx_bench.gd`; `demo.tscn -- measure=1`, `-- stress=200`, `tools/cost3d.gd` (draws and triangles), `tools/split3d.gd` (which part takes the time); the sim: `tools/sim_bench.sh`, `tools/crowd_bench.gd` |
 
