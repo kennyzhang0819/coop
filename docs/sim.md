@@ -101,6 +101,39 @@ The sim gives `build` and `flee` itself.
 | `quicken`, `inject` (`v` how many are waiting) | on buildings |
 | `egg` | morphing, merging or growing in; `warping` with it for a plant that still needs its field |
 
+## How units move
+
+As in StarCraft II: they answer at once and at full speed, take the short way, hug corners, flow round one another, push idle friends aside, surround a target and stop without trembling. `sim/ways.gd` finds ways, `sim/move.gd` walks them. Held against numbers by `tests/paths_check.gd`; `tools/paths_bench.sh` prints them for 62 scenes, `tools/paths_clip.gd` films some.
+
+**Body and rock.** A unit's radius `r` is for other bodies. From rock and houses its middle keeps `u.keep`: `r`, but 0.45 at most for small ones, and 0.85 `r` for large ones, whose shoulders may hang over an edge. `_out` puts back who comes nearer, so bodies slide along walls and round corners.
+
+**Three girths** (`u.girth`): `r` to 0.5 passes a hole one cell wide, to 1.0 two cells, above that three. Each has a net of its own (`_nets`): cells, corners of cells, cells with free neighbours. `block` mends the nets round what changed.
+
+**Ways.** Which places hang together is known beforehand (`_part_of`, from the free stretches of each row, sorted anew when walls change and somebody asks), so a goal nobody can reach costs no search: they go to the nearest point they can reach (`reachable`). The path on the net is pulled taut as far as the body sees. All who go from about here to there share it (docs/speed.md). When a house comes or goes, everybody looks for his way anew, a few ticks at most after it.
+
+**Groups.** Everybody gets a place round the goal by where he stands in the group (`_slots`). At a corner who is on the left stays on the left (`mid` and `room` of the order say where in the group it is). Who came round corners takes the furthest place still free when he arrives (`lot`, `_claim`), so nobody has to get past those who stand; who finds no room near his place stops after two seconds.
+
+**Crowds** (`_part`). What bodies do that touch:
+
+| | |
+|---|---|
+| both walk, about the same way | who has the other before him slows down and keeps beside him (`_yield`) |
+| they meet | each sidesteps without stopping, to the side it is on already (`_aside`) |
+| one stands idle, the other has far to go | the idle one steps aside (`_shoo`); moved more than a cell, he comes back a second later |
+| one stands and fights, or holds, or the walker is nearly there | the walker goes round him and keeps to the side it took (`_slip`). Who holds does not move |
+| foes | never push one another aside |
+| claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
+
+Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever. Workers at work pass through everybody.
+
+**Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
+
+@@TABLE@@
+
+Decided on the way: bodies may be slowed by one another but never sped up; the 0.85 for large bodies (theirs in StarCraft II are smaller against rock too); two groups of friends that meet pass through each other by sidestepping, not by one group waiting.
+
+Not as it should be yet: a hundred out of a base through a gap two cells wide still jostle before it; the last of a large group comes 1.1 to 1.9 times later than alone; a walker among many who hold may press in between them before it finds its way round.
+
 ## Whom a unit shoots at
 
 As in StarCraft II, from memory where no source could be read; each line has its test in `tests/kits/targets.gd`. What is told goes before all of it.
