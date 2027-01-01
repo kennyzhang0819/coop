@@ -53,6 +53,18 @@ func _draw_back() -> void:
 		_f[Ground.UPPER][i] = minf(_f[Ground.UPPER][i], 0.22 - du[i])
 
 
+var _dust: Image
+
+
+## What dust has for a colour here; alpha 1 where the ground is iron or cut stone (`open_` in tools/hd_map/painted/ground.py).
+func dust(p: Vector2) -> Color:
+	if _dust == null:
+		_dust = Kit.image(theme.get("art", "painted/") + "dust").duplicate() as Image
+		if _dust.is_compressed():
+			_dust.decompress()
+	return _dust.get_pixel(clampi(int(p.x) + 8, 0, _dust.get_width() - 1), clampi(int(p.y) + 16, 0, _dust.get_height() - 1))
+
+
 func paint() -> void:
 	var m := ground_mat
 	m.shader = load("res://view/shaders3d/painted_ground.gdshader")

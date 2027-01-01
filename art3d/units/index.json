@@ -25,22 +25,6 @@
    }
   }
  },
- "bone_altar": {
-  "faction": "beasts",
-  "height": 3.15,
-  "wide": 3.03,
-  "tris": 4546,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "bower": {
   "faction": "plants",
   "height": 2.41,
@@ -285,22 +269,6 @@
    },
    "death": {
     "seconds": 0.6,
-    "loop": false
-   }
-  }
- },
- "kennel": {
-  "faction": "beasts",
-  "height": 2.48,
-  "wide": 3.02,
-  "tris": 3318,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }
