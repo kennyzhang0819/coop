@@ -54,3 +54,9 @@ A flower that opens only in the dark: a pale moonflower with one light in it for
 ![Near by, in the game, and how he calls the storm](images/units/sporecaller.jpg)
 
 An old priest of a mushroom, the pale one among the Plants: a cap like a mitre with a fallen tip and a torn fringe, five flames of the owner's on it, a stole, a beard of threads, a crook with a censer of spores that swings by itself. He shuffles on his staff, dozes off and starts up. `storm`: he throws up his arms, and the cap opens over him with its gills ablaze. `backfire`: an open hand goes out, closes, is torn back. Both also play over his steps (`upper`). Deaths: the cap comes down over him like a lid; it sails off; it shrivels. Weak: seen from behind his face and hands are under the cap, so Backfire is told by its bolt alone.
+
+## Storm Lotus
+
+![Near by, in the game, and its shot](images/units/storm_lotus.jpg)
+
+A rose lotus as wide as a house that carries a thunderhead in its bowl. Nine petals beat like the bell of a jellyfish, seven of the owner's stand round the cloud, two bare stamens lean over it as lightning rods, and long roots with the owner's leaves stream behind. To shoot it claps shut, bolts climb the rods, and it bursts open and is thrown back; then it gathers itself again while it reloads, for the view waits at most 0.3 s for a blow. It grows as a bud with thunder in it. Deaths: the cloud rains itself out and the petals fall open; the cloud goes off in the bowl; it closes over the fire. Weak: its shot is still the yellow beam that stands in, and should be blue lightning; the cloud hides the front petals from behind.

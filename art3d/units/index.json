@@ -1537,32 +1537,6 @@
    }
   }
  },
- "storm_lotus": {
-  "faction": "plants",
-  "height": 2.17,
-  "wide": 3.66,
-  "tris": 3096,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.6,
-    "loop": false,
-    "hit": 0.6
-   },
-   "death": {
-    "seconds": 1.4,
-    "loop": false
-   }
-  }
- },
  "sundial": {
   "faction": "plants",
   "height": 3.22,

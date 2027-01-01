@@ -88,7 +88,7 @@ func _init() -> void:
 				print("do ", d, " ", why)
 		if a.kill != "" and f == int(float(a.kill.get_slice(":", 0)) * 20.0):
 			for u: RefCounted in mine:
-				board.units.how[u.id] = a.kill.get_slice(":", 1)
+				board.fx._note(u, a.kill.get_slice(":", 1), Vector3(1, 0, 0))
 				w.hurt(u, 99999.0, foes[0] if not foes.is_empty() else null)
 		var drawn: bool = f >= int(a.from) and (f - int(a.from)) % int(a.every) == 0
 		RenderingServer.render_loop_enabled = drawn
