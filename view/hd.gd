@@ -2,8 +2,17 @@ extends RefCounted
 ## Loads the units of tools/models_hd from their bytes: art3d/units_hd/<name>.glb, .json, .lod and three pictures.
 
 const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
+const PAINTED := preload("res://view/shaders3d/unit_painted.gdshader")
+const INK := preload("res://view/shaders3d/unit_ink.gdshader")
 
 static var DIR := "res://art3d/units_hd/"
+static var PAINTED_DIR := "res://art3d/units_painted/"
+static var painted := false: # the painted look (`paint=1`, docs/painted.md), for whom there is one
+	set(on):
+		if on != painted:
+			painted = on
+			for kept: Dictionary in [facts, _models, _looks, _maps, _paints]:
+				kept.clear()
 static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]
@@ -13,9 +22,17 @@ static var _paints := {}
 
 static func has(name: String) -> bool:
 	if not facts.has(name):
-		var path := DIR + name + ".json"
+		var path := _dir(name) + name + ".json"
 		facts[name] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	return not facts[name].is_empty()
+
+
+static func _is_painted(name: String) -> bool:
+	return painted and FileAccess.file_exists(PAINTED_DIR + name + ".json")
+
+
+static func _dir(name: String) -> String:
+	return PAINTED_DIR if _is_painted(name) else DIR
 
 
 ## A new one, in its owner's colour.
@@ -45,26 +62,52 @@ static func pick(name: String, n: int) -> String:
 static func load_plain(name: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes(DIR + name + ".glb"), "", state) != OK:
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes(_dir(name) + name + ".glb"), "", state) != OK:
 		return null
 	return doc.generate_scene(state)
 
 
 ## The coarser meshes share the points of the full one; Godot takes them by itself once a pixel is large enough.
 static func _lods(name: String, model: Node3D) -> void:
-	if not FileAccess.file_exists(DIR + name + ".lod"):
+	if not FileAccess.file_exists(_dir(name) + name + ".lod"):
 		return
-	var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(DIR + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+	var d: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(_dir(name) + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 	var m: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
 	var old: ArrayMesh = m.mesh
 	var arrays := old.surface_get_arrays(0)
 	if arrays[Mesh.ARRAY_VERTEX].size() != int(d.points):
 		push_warning(name + ": .lod belongs to another mesh")
 		return
+	if _is_painted(name):
+		_outward(arrays)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], d.lods)
 	mesh.surface_set_material(0, old.surface_get_material(0))
 	m.mesh = mesh
+
+
+## The painted look has no normal map, so its tangents are free: they say which way the ink line stands off, the same for all
+## points of a place, or the line would gape at hard edges. Bones turn tangents as they turn normals.
+static func _outward(arrays: Array) -> void:
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var out := {}
+	for t in range(0, index.size(), 3):
+		var a := at[index[t]]
+		var b := at[index[t + 1]]
+		var c := at[index[t + 2]]
+		var face := (c - a).cross(b - a).normalized()
+		for q: Array in [[a, b, c], [b, c, a], [c, a, b]]:
+			var wide: float = (q[1] - q[0]).angle_to(q[2] - q[0])
+			out[q[0]] = out.get(q[0], Vector3.ZERO) + face * wide
+	var tangents := PackedFloat32Array()
+	for i in at.size():
+		var v: Vector3 = (out.get(at[i], n[i]) as Vector3).normalized()
+		if v.dot(n[i]) < 0.1:
+			v = n[i]
+		tangents.append_array([v.x, v.y, v.z, 1.0])
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 
 
 ## Treads go one link and start again: between the last picture of a link and the first they must not run back.
@@ -81,9 +124,13 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 	var key := "%s|%s|%.2f" % [name, owner.to_html(), tone]
 	if not _paints.has(key):
 		var mat := ShaderMaterial.new()
-		mat.shader = SHADER
+		mat.shader = PAINTED if _is_painted(name) else SHADER
+		if _is_painted(name):
+			mat.next_pass = ShaderMaterial.new()
+			mat.next_pass.shader = INK
 		mat.set_shader_parameter("skin", _map(name + "_a"))
-		mat.set_shader_parameter("bumps", _map(name + "_n"))
+		if not _is_painted(name):
+			mat.set_shader_parameter("bumps", _map(name + "_n"))
 		mat.set_shader_parameter("stuff", _map(name + "_m"))
 		mat.set_shader_parameter("owner", owner)
 		mat.set_shader_parameter("tone", tone)
@@ -91,10 +138,10 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 	return _paints[key]
 
 
-static func _map(file: String) -> ImageTexture:
+static func _map(file: String) -> ImageTexture: # <name>_<which>
 	if not _maps.has(file):
 		var i := Image.new()
-		if i.load_dds_from_buffer(FileAccess.get_file_as_bytes(DIR + file + ".dds")) != OK:
+		if i.load_dds_from_buffer(FileAccess.get_file_as_bytes(_dir(file.left(-2)) + file + ".dds")) != OK:
 			return null
 		_maps[file] = ImageTexture.create_from_image(i)
 	return _maps[file]
