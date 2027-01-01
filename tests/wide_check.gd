@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/wide_check.gd
-## The maps of 240x240 (tools/maps_wide.py): whole, all of it walked to, ways as long as promised, room at home, and a game runs on them.
+## The maps of 240x240 (tools/maps_large.py): whole, all of it walked to, ways as long as promised, room at home, and a game runs on them.
 
 const World := preload("res://sim/world.gd")
 const Defs := preload("res://sim/defs.gd")
@@ -17,7 +17,7 @@ func at(q: Array) -> Vector2:
 
 
 func _init() -> void:
-	for name: String in ["moor_wide", "foundry_wide", "mesa_wide"]:
+	for name: String in ["moor", "foundry", "mesa"]:
 		var w := World.new()
 		w.begin({"mission": name, "commanders": ["marshal"], "seed": 7})
 		var m := w.map

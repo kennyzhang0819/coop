@@ -31,7 +31,7 @@ const ALL := {
 }
 
 
-## A map's look. The maps of 240x240 (`moor_wide`) look as the old ones do in the simple art until they are painted.
+## A map's look. The maps of 240x240 (`moor`) look as the old ones do in the simple art until they are painted.
 static func of(name: String) -> Dictionary:
 	var l: Dictionary = ALL[name.trim_suffix("_wide")].duplicate()
 	if name.ends_with("_wide"):
