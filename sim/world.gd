@@ -299,7 +299,7 @@ func _act(u: Unit) -> void:
 			var t := unit(o.u)
 			if t == null or t.hp <= 0.0:
 				over = true
-			elif gap(u, t) > 1.5:
+			elif gap(u, t) > (0.8 if u.moving and t.moving else 1.5): # or it would stop and start behind who walks
 				go(u, t.pos)
 			else:
 				u.moving = false
@@ -402,8 +402,11 @@ func _idle(u: Unit) -> void:
 		if go(u, u.home, 0.6):
 			u.stray = false
 			u.home = u.pos
-	elif u.pos.distance_squared_to(u.home) > 1.0 and _wait[u.slot] < tick - TICK: # it stepped aside for somebody, and comes back
-		u.stray = true
+	elif u.pos.distance_squared_to(u.home) > 0.0025:
+		if _wait[u.slot] < tick - TICK * 8: # pushed aside, it stays there
+			u.home = u.home.lerp(u.pos, 0.2)
+		elif _wait[u.slot] < tick - TICK and u.pos.distance_squared_to(u.home) > 1.0: # it stepped far aside for somebody, and comes back
+			u.stray = true
 
 
 func _reap() -> void:

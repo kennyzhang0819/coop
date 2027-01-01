@@ -160,6 +160,8 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			if u.stuck >= 3:
 				u.stuck = 0
 				u.path_to = Vector2.INF
+				if _has_point(u, dest):
+					u.orders[0].erase("mid") # no lane of its own on the next try
 				if held and _foe[s] < tick - TICK * 2: # friends who cannot let it by: it goes through them
 					u.thin = tick + TICK * 3 / 2
 					_layer[s] = 0
