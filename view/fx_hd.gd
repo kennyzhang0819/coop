@@ -735,6 +735,7 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 ## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
 func _on_cast(e: Dictionary) -> void:
 	units.casts[e.u] = e.a
+	units.cast_at[e.u] = world.tick
 	var u: RefCounted = world.unit(e.u)
 	var drawn := false
 	if u != null and (sees(e.pos) or sees(e.to)):
@@ -818,6 +819,8 @@ func _over(p: Vector2) -> Vector3:
 	for team in 2:
 		for u: RefCounted in world.near(p, 0.05, team):
 			if u.pos.distance_squared_to(p) < 0.01 and units.casts.get(u.id, "") in ["snipe", "yamato", "yamato_free"] and world.tick - u.cast_tick < 60:
+				return tip_of(u)
+			if u.pos.distance_squared_to(p) < 0.01 and units.heals(u, world.tick):
 				return tip_of(u)
 	return super(p)
 
@@ -944,6 +947,9 @@ func _on_fire(e: Dictionary) -> void:
 	var look := Looks.read(e.w.fx)
 	if t != null and u.channel.get("a", "") == "barrage":
 		spells.say("shot_barrage", [spells, u, t])
+		return
+	if u.buff("locking") and t != null: # the sim sends no shot for these
+		Humans.locked(self, u, t, e)
 		return
 	if look.how in ["p", "s"]:
 		return # its shot does the rest
