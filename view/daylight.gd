@@ -27,5 +27,4 @@ static func _turn(l: Node, k: float) -> void:
 	l.sun.light_energy = day[1] * lerpf(1.0, 0.55, k)
 	l.env.ambient_light_energy = day[2] * lerpf(1.0, 0.60, k)
 	RenderingServer.global_shader_parameter_set("paint_lit", day[3] * Vector3.ONE.lerp(LIT, k))
-	RenderingServer.global_shader_parameter_set("paint_night", k)
 	RenderingServer.global_shader_parameter_set("paint_shade", day[4] * Vector3.ONE.lerp(SHADE, k))

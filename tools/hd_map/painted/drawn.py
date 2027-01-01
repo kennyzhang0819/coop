@@ -24,6 +24,7 @@ MOSS, BED = col("#50683f"), col("#45473a")
 MIDDLES = ("wheel", "star", "spiral", "blank")  # of round floors
 EMBLEM = "leaves"  # what the builders of the land cut into their floors: "gear" in the foundry, "sun" on the mesa
 WEEDS = 1.0  # how much grows at edges
+MASS = None  # and in the open, if not as much
 IRON = [col(h) for h in ("#8d8f8c", "#82898a", "#969389", "#7c8988")]
 COPPER = [col(h) for h in ("#8f6c56", "#866552", "#987560")]
 
@@ -677,7 +678,7 @@ def grow(c, img, hard, f):
             p = 0.30 * step(0.64, 0.78, groups[i, j]) * step(0.5, 0.7, k)
             if luck > p and luck < p + 0.85 * step(0.38, 0.52, k):
                 mass = True  # of the meadow itself: hardly seen one by one
-        if luck > p * WEEDS and not (mass and own < WEEDS):
+        if luck > p * WEEDS and not (mass and own < (WEEDS if MASS is None else MASS)):
             continue
         n_edge, n_open = n_edge + edge, n_open + (not edge and not mass)
         z = (0 if size < 0.42 else 1 if size < 0.78 else 2 if size < 0.95 or k < 0.66 else 3) if edge else (0 if size < 0.5 else 1 if size < 0.9 else 2)
