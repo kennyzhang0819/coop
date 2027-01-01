@@ -799,6 +799,8 @@ def arch(high, seed):
         t.limb("slate", [(s * 1.28, -0.52, 2.70), (s * 1.28, -0.52, 2.84), (s * 1.28, -0.52, 2.95)], [0.17, 0.26, 0.29], 10)
         m = 6
         for i in range(m):  # the arch itself
+            if high < 6 and i > (3 if s < 0 else 1):
+                continue  # the lower one has lost its crown
             a, b = i / m, (i + 0.94) / m
             pt = lambda q, k: (s * (half + k) * math.cos(q * math.pi / 2), spring + (2.0 + k) * math.sin(q * math.pi / 2))
             t.hull("slate", [(x, y, z) for q in (a, b) for k in (-0.06, 0.36) for x, z in (pt(q, k),) for y in (-0.62, 0.50)])
