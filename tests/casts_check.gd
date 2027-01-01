@@ -41,7 +41,8 @@ func _init() -> void:
 		for a: String in d.abilities:
 			if clips.has(a):
 				tried += 1
-				_cast(kind, a, clips[a])
+				var own: String = d.pre + a if clips.has(d.pre + a) else a
+				_cast(kind, a, clips[own], own)
 	_shooting("bulb", "ward", true)
 	_shooting("sporecaller", "storm", false)
 	ok(tried >= 2, "%d abilities have clips of their own" % tried)
@@ -66,7 +67,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
-func _cast(kind: String, a: String, facts: Dictionary) -> void:
+func _cast(kind: String, a: String, facts: Dictionary, clip: String) -> void:
 	for walks in ([false, true] if facts.has("upper") else [false]):
 		for x: RefCounted in w.units.duplicate(): # whom the one before called up would stand in the way
 			if not x.structure and x.pos.distance_to(MID) < 14.0:
@@ -105,11 +106,11 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 			var o: Variant = board.units.by_id.get(u.id)
 			if o == null:
 				break
-			seen = seen or o.play.current_animation == a
+			seen = seen or o.play.current_animation == clip
 			over = over or (o.get("layer") != null and o.layer.clip != null)
 			if seen or (walks and over):
 				if walks and over and u.moving:
-					ok(o.play.current_animation != a, "%s casts %s walking, and his legs go on" % [kind, a])
+					ok(o.play.current_animation != clip, "%s casts %s walking, and his legs go on" % [kind, a])
 				break
 		ok(seen or (walks and over), "%s casts %s %s%s" % [kind, a, "walking" if walks else "standing", "" if why == "" else ": " + why])
 		for x: RefCounted in [u, t]:

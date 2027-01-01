@@ -1,5 +1,5 @@
-"""How the Seed Gate moves: the keys whirl, the pod swings under them like a bell. Rooted, the husks stand open like a lantern over
-the light, the keys go round slowly, and four roots stand in the ground three cells below."""
+"""How the Seed Gate moves: the keys whirl, the pod swings under them like a bell. Rooted, the husks are spread flat and the
+light has slid down the roots, out from under them; the keys go round slowly, and four roots stand in the ground three cells below."""
 import math
 
 from mathutils import Matrix, Vector
@@ -16,6 +16,7 @@ def clips(m):
     rest = {k: Vector(v[0]) for k, v in m.bones.items()}
     hinge = {k: Vector(v) for k, v in m.hinges.items()}
     low = rest["body"].z
+    WIDE, BEAD = 88, 0.95        # rooted: how far the husks stand open, and how far down the roots the light hangs (half open they were a roof over it)
     REACH = (3.0 + 0.30 - 0.06 - 0.24) / 0.36       # how much longer a root gets to stand in the ground
 
     def husks(p, deg, lag=lambda k: 0.0):
@@ -98,15 +99,44 @@ def clips(m):
         b = wave(t, 2)
         p.move("body", 0, 0, -0.10 * k + 0.02 * b * k)
         p.turn("body", z=5 * wave(t, 1) * k, x=1.0 * wave(t, 1, 0.2) * k)
-        husks(p, 66 * k + 3 * b * k, lambda i: 2.5 * wave(t, 2, i / 4) * k)
-        p.size("core", 1 + (0.45 + 0.08 * wave(t, 3)) * k)
-        p.move("core", 0, 0, -0.12 * k + 0.03 * wave(t, 3) * k)
+        husks(p, WIDE * k + 3 * b * k, lambda i: 2.5 * wave(t, 2, i / 4) * k)
+        p.size("core", 1 + (0.62 + 0.10 * wave(t, 3)) * k)
+        p.move("core", 0, 0, -BEAD * k + 0.05 * wave(t, 3) * k)
 
     def s_idle(p, t):
         rooted(p, t)
         keys(p, t, 12 + 2 * wave(t, 2), 3 + 2 * wave(t, 2, -0.1))
         p.turn("core", z=720 * t)
         roots(p, 1, 2.0, lambda i: 0.5 * wave(t, 2, i / 4))
+
+    def s_load(p, t):
+        """Rooted: the light comes up the roots with whom it has taken, the husks clap, and it goes down again."""
+        s = t * 1.2
+        up = ease(s, (0, 0), (0.45, 1, "in"), (0.60, 1), (1.05, 0))
+        gulp = settle(s, 0.45, 1, 3.2, 5)
+        rooted(p, 0.0)
+        p.move("core", 0, 0, 0.62 * up)
+        p.size("core", 1.62 + 0.35 * ease(s, (0, 0), (0.12, 1), (0.45, -0.4), (1.0, 0)))
+        p.turn("core", z=720 * t)
+        for k in range(4):
+            p.r[f"husk{k}"] = Matrix.Rotation(math.radians(38 * up + 4 * gulp), 3, hinge[f"husk{k}"]) @ p.r[f"husk{k}"]
+        p.move("body", 0, 0, 0.05 * gulp)
+        keys(p, t / 3, 12 - 6 * up + 6 * gulp, 3)
+        roots(p, 1, 2.0, thick=1 + 0.25 * up)
+
+    def s_unload(p, t):
+        """Rooted: the light drops down the roots and sets somebody down."""
+        s = t * 1.1
+        push = ease(s, (0, 0), (0.16, 1, "in"), (0.40, 0.8), (0.90, 0))
+        rooted(p, 0.0)
+        p.move("core", 0, 0, -0.85 * push)
+        p.size("core", 1.62 - 0.30 * push + 0.25 * settle(s, 0.16, 1, 3, 4))
+        p.turn("core", z=-720 * t)
+        for k in range(4):
+            p.r[f"husk{k}"] = Matrix.Rotation(math.radians(-14 * push), 3, hinge[f"husk{k}"]) @ p.r[f"husk{k}"]
+        p.move("body", 0, 0, 0.08 * push)
+        keys(p, t / 3, 12 + 8 * push, 3 + 6 * push)
+        roots(p, 1, 2.0)
 
     def set_(p, t):
         """1.4 seconds: the keys brake, the roots strike down, the husks open."""
@@ -148,6 +178,10 @@ def clips(m):
         """Roots that stood in the ground let go and curl up as it comes down."""
         roots(p, was * (1 - ease(s, (0.0, 0), (0.9, 1))), 10 * (1 - was) + 30 * ease(s, (0.6, 0), (1.3, 1)))
 
+    def bead(p, s, was):
+        """The light goes back up where it came from."""
+        p.move("core", 0, 0, -BEAD * was * (1 - ease(s, (0.0, 0), (0.55, 1))))
+
     def wither(was):
         def fn(p, t):
             """The light goes out; it autorotates down as a key does, sits, and the husks fall open."""
@@ -159,8 +193,9 @@ def clips(m):
             p.turn("body", x=13 * math.sin(s * 8) * (1 - land) * ease(s, (0, 0), (0.4, 1)) + 16 * tip + 2 * jolt, y=10 * math.cos(s * 8) * (1 - land) * ease(s, (0, 0), (0.4, 1)) - 9 * tip, z=-200 * ease(s, (0, 0), (DOWN, 1)))
             keys(p, 2.4 * ease(s, (0, 0), (DOWN + 0.5, 1, "out")), (12 if was else 7) * (1 - k) + 24 * k * (1 - land) - 16 * tip + 5 * jolt, 18 * k * (1 - land) - 18 * tip, lambda i: 12 * math.sin(i * 2.4 + 1) * tip)
             op = ease(s, (DOWN + 0.10, 0), (DOWN + 0.70, 1))
-            husks(p, 66 * was * (1 - ease(s, (0, 0), (0.7, 1))), lambda i: (16 + 22 * abs(math.sin(i * 1.7 + 0.4))) * op)
-            p.size("core", max(0.02, 1 + 0.45 * was - (1 + 0.45 * was) * ease(s, (0.1, 0), (1.5, 1))))
+            husks(p, WIDE * was * (1 - ease(s, (0, 0), (0.7, 1))), lambda i: (16 + 22 * abs(math.sin(i * 1.7 + 0.4))) * op)
+            p.size("core", max(0.02, 1 + 0.62 * was - (1 + 0.62 * was) * ease(s, (0.1, 0), (1.5, 1))))
+            bead(p, s, was)
             slack(p, s, was)
         return fn
 
@@ -176,6 +211,7 @@ def clips(m):
             keys(p, 1.2 * ease(s, (0, 0), (DOWN, 1, "out")), -30 * boom * (1 - land), -20 * boom)
             husks(p, 90 * boom * (1 - 0.6 * land))
             p.size("core", max(0.001, (1 + 1.6 * boom) * (1 - ease(s, (0.06, 0), (0.25, 1)))))
+            bead(p, s, was)
             slack(p, s, was)
             tear(p, s, torn, [("blade0", (2.2, 0.8, 3.4), (60, 90, 900), 0.05, turn(z=20)), ("blade1", (-1.6, 2.2, 3.0), (90, 60, -800), 0.05, turn(z=-50)), ("husk0", (2.6, -0.7, 2.4), (200, 320, 90), 0.20, turn(y=-84)),
                               ("husk2", (-2.6, -0.5, 2.7), (-160, -300, 120), 0.20, turn(y=84, z=20)), ("husk3", (0.3, -2.4, 3.2), (300, 90, 60), 0.20, turn(x=-84))])
@@ -195,8 +231,9 @@ def clips(m):
             keys(p, 3.0 * ease(s, (0, 0), (DOWN, 1, "out")), 20 * fire + 30 * late, 50 * late, lambda i: 12 * math.sin(s * 21 + i * 2) * fire)
             for i in range(3):
                 p.size(f"blade{i}", max(0.16, 1 - 0.84 * ease(s, (0.10 + 0.1 * i, 0), (1.0 + 0.1 * i, 1))))
-            husks(p, 66 * was * (1 - ease(s, (0, 0), (0.6, 1))) + 10 * fire, lambda i: 7 * math.sin(s * 17 + i * 1.6) * fire + 12 * late * abs(math.sin(i * 1.9)))
+            husks(p, WIDE * was * (1 - ease(s, (0, 0), (0.6, 1))) + 10 * fire, lambda i: 7 * math.sin(s * 17 + i * 1.6) * fire + 12 * late * abs(math.sin(i * 1.9)))
             p.size("core", max(0.01, 1 + 0.5 * fire - 1.5 * late))
+            bead(p, s, was)
             slack(p, s, was)
         return fn
 
@@ -207,6 +244,8 @@ def clips(m):
     m.clip("attack", 1.0, attack, False, hit=0.3)
     m.clip("load", 1.2, load, False, hit=0.55, upper="body")
     m.clip("unload", 1.1, unload, False, hit=0.12, upper="body")
+    m.clip("s_load", 1.2, s_load, False, hit=0.45)
+    m.clip("s_unload", 1.1, s_unload, False, hit=0.16)
     m.clip("set", 1.4, set_, False)
     m.clip("s_idle", 6.0, s_idle, True)
     m.clip("grow", 3.2, grow, False)
