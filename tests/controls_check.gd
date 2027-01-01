@@ -400,6 +400,8 @@ func as_marshal() -> void:
 	await click(hud.minimap.at(Vector2(66, 57)))
 	run(0.5)
 	ok(hall.energy < 55.0 and world.seen_at(Vector2(66, 57)), "a scan is aimed on the minimap")
+	world.players[0].power_at["p_standard"] = world.tick + 400
+	await frame()
 	await click(spot("p_standard"))
 	ok(play.orders.aim.is_empty() and hud.over.said == "Not ready yet", "a power that is not ready says so")
 	world.players[0].power_at["p_standard"] = 0

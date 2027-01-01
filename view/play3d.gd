@@ -166,6 +166,7 @@ func fullscreen() -> void:
 # --- what the sim says ---
 
 func heard() -> void:
+	mission.ended()
 	for e: Dictionary in world.events:
 		match e.e:
 			"error":

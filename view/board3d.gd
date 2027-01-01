@@ -96,7 +96,6 @@ func _heard() -> void:
 	if is_instance_valid(fx): # none while a new map is laid out
 		fx.take(world)
 	play.heard()
-	play.mission.ended()
 
 
 ## What was chosen on the page before the game (view/hud/start.gd).
