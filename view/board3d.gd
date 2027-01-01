@@ -97,6 +97,14 @@ func _heard() -> void:
 	play.heard()
 
 
+## What was chosen on the page before the game (view/hud/start.gd).
+func start(pick: Dictionary) -> void:
+	setup.me = pick.me
+	setup.difficulty = pick.level
+	setup.mission = pick.game
+	open(pick.land)
+
+
 func open(name: String) -> void:
 	if setup.mission != "": # a mission brings its own map
 		name = World.Defs.read("res://data/missions/%s.json" % setup.mission).map

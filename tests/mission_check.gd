@@ -61,7 +61,7 @@ func rules() -> void:
 	ok(g[0].size() == 3 and g[1].size() == 1 and g[1][0].seconds == 165.0, "three objectives and a clock")
 	# the trains, without anybody to stop them
 	var heard := run(w, 170)
-	ok(said(heard, "train").size() == 2 and w.mission.rolling.size() == 1, "announced, and rolling at 2:45")
+	ok(said(heard, "train").size() == 1 and said(heard, "rolling").size() == 1 and w.mission.rolling.size() == 1, "announced, and rolling at 2:45")
 	var t: Dictionary = w.mission.rolling[0]
 	var u: RefCounted = w.unit(t.id)
 	var was: Vector2 = u.pos

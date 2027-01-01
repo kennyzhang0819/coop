@@ -282,8 +282,8 @@ func news_from() -> Array:
 	return [Vector2(px(8), map_box.position.y - px(70)), true]
 
 
-func draw_news(ci: Control, r: Rect2, a: float) -> Color:
-	Brush.long(ci, "a_slip", r.grow_individual(px(6), px(3), px(18), px(3)), 60, 190, Color(1, 1, 1, a))
+## Floating letters, nothing behind them.
+func draw_news(_ci: Control, _r: Rect2, _a: float) -> Color:
 	return Brush.CREAM
 
 
@@ -495,10 +495,6 @@ func facts_of(o: RefCounted) -> Array:
 	var out: Array = []
 	if not o.structure or o.owner != 0:
 		return out
-	if o.d.get("hall", false):
-		out.append(["Miners", str(w.crews.get(o.id, {}).size())])
-	if o.d.has("larva"):
-		out.append(["Larvae", str(o.larvae)])
 	if o.tag == "node":
 		out.append(["Oil a minute for each of you", str(roundi(w.Defs.RULES.node_oil * 60))])
 	if o.d.has("warps"):

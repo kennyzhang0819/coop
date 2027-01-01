@@ -439,6 +439,19 @@ def camp_brothers(c): # two stones, side by side
         c.form(c.blob([(50 + s * 26, 14 + s * 4), (50 + s * 46, 30), (50 + s * 46, 92), (50 + s * 5, 92), (50 + s * 6, 30)]), '#a8e8d8', 9, .9, ink=3, seed=s + 2)
 
 
-MORE = [ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+def train(c): # an engine from the front, as one meets it at night
+    for s in (-1, 1):
+        c.form(c.poly([(50 + s * 18, 78), (50 + s * 30, 78), (50 + s * 46, 97), (50 + s * 32, 97)], 1), '#8a6a4a', 4, 1, ink=1.6)
+    c.form(c.box(40, 2, 20, 26, 3), '#4a4458', 6, 1, ink=2)
+    c.form(c.box(33, 1, 34, 9, 3), '#6a6278', 4, 1, ink=1.6)
+    c.form(c.disc(50, 50, 34), '#5c5468', 14, 1.1, ink=2)
+    c.form(c.disc(50, 46, 17), '#c88aff', 9, 1, ink=1.6)
+    c.lay(c.disc(50, 45, 8), rgb('#fff0ff'))
+    c.form(c.poly([(18, 72), (82, 72), (74, 88), (26, 88)], 2), '#b8432f', 6, 1.1, ink=2)
+    for x in (34, 50, 66):
+        c.stroke([(x, 74), (x - (50 - x) * .12, 86)], '#3a1a20', 2.4)
+
+
+MORE = [train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]

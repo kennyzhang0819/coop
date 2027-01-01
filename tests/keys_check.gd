@@ -226,7 +226,7 @@ func _page() -> void:
 	play.select.put(play.select.army())
 	hud.menu.open(true)
 	await _frames()
-	ok(hud.menu.spots.map(func(s: Dictionary) -> String: return s.id) == ["resume", "settings", "restart", "quit"], "the pause menu is four lines")
+	ok(hud.menu.spots.map(func(s: Dictionary) -> String: return s.id) == ["resume", "settings", "restart", "leave", "quit"], "the pause menu is five lines")
 	_spot("settings").act.call()
 	await _frames()
 	ok(not _spot("full").is_empty() and not _spot("quality+").is_empty(), "full screen and quality are in the settings")

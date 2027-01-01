@@ -167,6 +167,7 @@ func _draw_dots() -> void:
 			_dots.draw_circle(r.get_center(), r.size.x * 0.4, Color(Brush.INK, 0.75), true, -1.0, true)
 			var part: float = clampf(1.0 - (c.back - w.tick) / maxf(1.0, w.Defs.ticks(c.d.back)), 0.0, 1.0)
 			_dots.draw_arc(r.get_center(), r.size.x * 0.4, -PI / 2.0, -PI / 2.0 + TAU * part, 20, Color("ffcf5a"), maxf(1.0, hud.px(1.5)), true)
+	_marks(w)
 	var a: Dictionary = hud.play.orders.aim
 	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Brush.GOOD, hud.u)
@@ -176,10 +177,28 @@ func _draw_dots() -> void:
 		var t: float = (now - p.t) / 1000.0
 		for i in 2:
 			var q := fposmod(t * 1.2 + i * 0.5, 1.0)
-			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, 4.0 - t)), maxf(1.0, hud.u * 1.5))
+			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, p.lasts - t)), maxf(1.0, hud.u * 1.5))
 		if p.k != "":
 			var b: float = hud.px(16)
-			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(4.0 - t, 0.0, 1.0)))
+			Brush.picture(_dots, Brush.icon(hud.play.words.pic_of(p.k)), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
+
+
+## What a mission shows wherever it is, since everybody hears a train: its engine in a ring of its life, and where the next one comes in.
+func _marks(w: RefCounted) -> void:
+	if w.mission == null:
+		return
+	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	for m: Dictionary in w.mission.marks(w):
+		var gate: bool = m.what == "gate"
+		var b: float = hud.px(17)
+		var r := Rect2(at(m.p).clamp(land.position, land.end) - Vector2(b, b) / 2.0, Vector2(b, b))
+		if gate:
+			_dots.draw_arc(r.get_center(), b * (0.55 + 0.35 * beat), 0, TAU, 24, Color(Brush.WARN, 1.0 - 0.6 * beat), maxf(1.0, hud.px(1.5)), true)
+			r = r.grow(-hud.px(2))
+		Brush.picture(_dots, Brush.icon("copper" if m.what == "mail" else "train"), r, Color(1, 1, 1, 0.75) if gate else Color.WHITE)
+		if not gate:
+			_dots.draw_arc(r.get_center(), b * 0.62, -PI / 2.0, -PI / 2.0 + TAU, 24, Color(Brush.INK, 0.8), maxf(1.0, hud.px(2.5)), true)
+			_dots.draw_arc(r.get_center(), b * 0.62, -PI / 2.0, -PI / 2.0 + TAU * clampf(m.life, 0.0, 1.0), 24, Brush.life(m.life), maxf(1.0, hud.px(1.6)), true)
 
 
 func _camp(c: Dictionary) -> Rect2:

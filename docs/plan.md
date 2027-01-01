@@ -59,10 +59,17 @@ The owner on 1 January 2027: "yes, start the first mission." **That opens stage 
 
 Milestone: Night Freight won and lost, start to finish.
 
+<<<<<<< HEAD
 - [x] The enemy: attack waves on a clock, camps, bases, casters that cast ([missions.md](missions.md))
 - [x] Mission frame: objectives, bonus, timers, win and lose, score
 - [x] Night Freight: stop the trains; to be played and balanced by hand
 - [ ] Menu: commander, mission, difficulty
+=======
+- [ ] The enemy: attack waves on a clock, camps, bases, casters that cast
+- [ ] Mission frame: objectives, bonus, timers, win and lose, score
+- [ ] Night Freight: stop the trains
+- [x] Menu: commander, mission, difficulty
+>>>>>>> origin/main
 
 ## Stage 4: An ally
 
