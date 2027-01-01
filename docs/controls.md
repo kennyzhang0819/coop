@@ -27,24 +27,30 @@ Cmd does what Ctrl does.
 
 ## Keys
 
-| | |
-| --- | --- |
-| A S H P M | attack, stop, hold, patrol, move |
-| Letters on the card | whatever stands there; `k` in the data. S is a den's larvae |
-| B, V | the houses to build, two pages, whoever is selected; afterwards he is selected again |
-| Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
-| An ability's key, with Quick cast on | shows it while held, casts at the pointer when let go |
-| Escape | puts away what is aimed, closes a page, cancels the last in the queue |
-| Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
-| Tab, Shift+Tab | next kind in the selection |
-| F1 | the houses that make units, twice goes there |
-| F2 | the army, twice goes there |
-| W | all Bowers, unless the card has a W |
-| Space, Backspace | last event and the ones before, next hall |
-| F5 to F8, with Ctrl | goes to a kept place, keeps it |
-| Alt+Q W E R | the commander's powers |
-| F10, Pause, F11 | menu (settings, list of keys), pause, full screen |
-| Ctrl+Shift+F1 to F8 | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 to F8 trains, nights, bell |
+All of them can be changed: Settings, Keys. Press a line, then the new key; whoever had it gets the old one. Escape, the digits, Shift and the arrows stay as they are.
+
+| Arrow keys | WASD and arrows | |
+| --- | --- | --- |
+| A S H P M | F X Z P M | attack, stop, hold, patrol, move |
+| Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
+| B, V | B, N | the houses to build, two pages, whoever is selected; afterwards he is selected again |
+| W | Y | all Bowers, unless the card has that key |
+| Alt+Q W E R | Alt+Q F E R | the commander's powers |
+| F1, F2, F3 | the same | the houses that make units, the army (twice goes there), the next idle house |
+| Tab, Shift+Tab | | next kind in the selection |
+| Space, Backspace | | last event and the ones before, next hall |
+| Alt+G | | a ping at the pointer; held, the wheel |
+| F5 to F8, with Ctrl | | goes to a kept view, keeps it |
+| F10, F11, Pause | | menu, full screen, pause |
+| Ctrl+digit, Shift+digit, Alt+digit, digit | | make a group, add to it, take them for it from other groups, select it; twice goes there |
+| Shift | | queues; what is aimed stays until Shift is let go (several buildings, several units in a field). Five units at once |
+| An ability's key, with Quick cast on | | shows it while held, casts at the pointer when let go |
+| Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
+| Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
+
+**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys of units and abilities by place**: the first thing on the card after the five common commands is always Q, the next W and so on (with WASD: Q E R C V T G); these twelve can be changed too. Each of the four combinations keeps changes of its own.
+
+`view/keys.gd` holds all of it: a new action is a line in `ACTIONS` and one in `_act` of `orders3d.gd`; whoever shows a key asks `Keys.says(Keys.of(id))`. `tests/keys_check.gd` opens every card in all four sets and fails on a clash.
 
 ## How it is made
 
