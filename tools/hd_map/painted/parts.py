@@ -109,3 +109,155 @@ def draped(boxes, edge=0.34):
             h = max(h, z * fall ** 0.62 + 0.045 * (q > 0))
         return h + 0.012 * math.sin(x * 9) * math.sin(y * 8)
     return top
+
+
+def turned(t, paint, rows, x=0.0, y=0.0, z=0.0, n=12):
+    """A thing off the wheel: (height, radius), from its foot."""
+    t.limb(paint, [(x, y, z + h) for h, _ in rows], [q for _, q in rows], n)
+
+
+def round_at(rows, h):
+    for (a, p), (b, q) in zip(rows, rows[1:]):
+        if a <= h <= b:
+            return p + (q - p) * (h - a) / max(1e-6, b - a)
+    return rows[-1][1]
+
+
+def belt(t, paint, rows, a, b, out=0.014, n=12):
+    """A painted belt round a pot."""
+    hs = [a] + [h for h, _ in rows if a < h < b] + [b]
+    t.limb(paint, [(0, 0, h) for h in hs], [round_at(rows, h) + out for h in hs], n)
+
+
+def teeth(t, paint, rows, a, b, n=9, out=0.02, up=True):
+    """Triangles round a pot."""
+    for i in range(n):
+        m = (i + 0.5) * math.tau / n
+        w = math.pi / n * 0.80
+        pts = [(m - w, a if up else b), (m + w, a if up else b), (m, b if up else a)]
+        t.hull(paint, [(math.cos(k) * (round_at(rows, h) + o), math.sin(k) * (round_at(rows, h) + o), h) for k, h in pts for o in (-0.02, out)])
+
+
+def rug(t, w, d, z, ground, border, mark, n=3, tassels=True):
+    """A rug that lies, w and d half its sides, its pattern laid on."""
+    t.box(ground, -w, w, -d, d, z, z + 0.034)
+    e, h = 0.16 * d + 0.02, z + 0.034
+    for s in (-1, 1):
+        t.box(border, -w, w, min(s * d, s * (d - e)), max(s * d, s * (d - e)), h - 0.01, h + 0.010)
+        t.box(border, min(s * w, s * (w - e)), max(s * w, s * (w - e)), -d, d, h - 0.01, h + 0.009)
+        m = max(4, round(w * 2 / 0.28))
+        for i in range(m):
+            x = -w + (i + 0.5) * 2 * w / m
+            t.hull(mark, [(x + q * w / m * 0.75, s * (d - 0.02 - k * (e - 0.05)), g) for q, k in ((-1, 0), (1, 0), (0, 1)) for g in (h, h + 0.018)])
+        if tassels:
+            for i in range(round(d * 2 / 0.13)):
+                y = -d + 0.06 + i * 0.13
+                t.hull("cream", [(s * (w + a), y + b, g) for a, b in ((-0.01, -0.03), (-0.01, 0.03), (0.10, -0.045), (0.10, 0.045)) for g in (z + 0.002, z + 0.022)])
+    a = (w - e) / n
+    for i in range(n):
+        x = -(w - e) + a * (2 * i + 1)
+        for q, paint, g in ((0.86, border, 0.010), (0.56, mark, 0.018), (0.26, ground, 0.026)):
+            t.hull(paint, [(x + u * a * q, v * (d - e) * q * 0.92, k) for u, v in ((-1, 0), (1, 0), (0, -1), (0, 1)) for k in (h - 0.01, h + g)])
+
+
+def stone_ring(t, r, paint, q, h, n, wide=0.30):
+    for i in range(n):
+        a = i * math.tau / n
+        t.hewn(paint, r, (math.cos(a) * q, math.sin(a) * q, h / 2), (wide, q * 6.0 / n, h + r.uniform(-0.03, 0.04)), a, 0.03, 0.35, 0.05)
+
+
+def rock(t, r, paint, at, size, turn=0.0, n=16, sunk=0.25):
+    """A boulder of few clean planes. sunk: how much of it is under the ground."""
+    c, s = math.cos(turn), math.sin(turn)
+    pts = []
+    for i in range(n):
+        z = 1 - 2 * (i + 0.5) / n
+        a = i * 2.39996 + r.uniform(-0.25, 0.25)
+        q = math.sqrt(1 - z * z)
+        v = [math.copysign(abs(k) ** 0.72, k) * r.uniform(0.86, 1.06) for k in (math.cos(a) * q, math.sin(a) * q, z)]
+        x, y = v[0] * size[0] / 2, v[1] * size[1] / 2
+        pts.append((at[0] + x * c - y * s, at[1] + x * s + y * c, max(-0.06, at[2] + (v[2] * 0.5 + 0.5 - sunk) * size[2])))
+    t.hull(paint, pts)
+
+
+def board(t, r, paint, at, size, turn=0.0, tip=0.0, jag=False):
+    """A plank along x from its middle; jag: its far end is broken."""
+    l, w, h = (v / 2 for v in size)
+    c, s = math.cos(turn), math.sin(turn)
+    ends = [(-l, -w), (-l, w), (l, -w), (l, w)] if not jag else [(-l, -w), (-l, w), (l * 0.72, -w), (l * 0.94, -w * 0.45), (l * 0.70, 0), (l, w * 0.5), (l * 0.80, w)]
+    if not jag:
+        t.hull(paint, [(at[0] + x * c - y * s, at[1] + x * s + y * c, at[2] + z + x * tip) for x, y in ends for z in (-h, h)])
+        return
+    for a, b, e in ((-w, -w * 0.33, 0.95), (-w * 0.33, w * 0.33, 0.70), (w * 0.33, w, 1.0)):  # as three splinters
+        m = (a + b) / 2
+        t.hull(paint, [(at[0] + x * c - y * s, at[1] + x * s + y * c, at[2] + z + x * tip) for x, y in ((-l, a), (-l, b), (l * e * 0.80, a), (l * e * 0.80, b), (l * e, m)) for z in (-h, h)])
+
+
+STAVES = ((0, 0.78), (0.22, 0.95), (0.5, 1.0), (0.78, 0.95), (1.0, 0.78))
+
+
+def barrel(t, wood, iron, x, y, h=0.95, q=0.36, n=12, open_=None):
+    """Upright, its lid a little sunk; open_: the paint of what it holds."""
+    rows = [(z * h, k * q) for z, k in STAVES]
+    turned(t, wood, rows, x, y, 0, n)
+    for z in (0.10, 0.34, 0.66, 0.90):
+        a, b = z * h - 0.032, z * h + 0.032
+        t.limb(iron, [(x, y, a), (x, y, b)], [round_at(rows, a) + 0.016, round_at(rows, b) + 0.016], n)
+    t.limb("dark" if open_ else wood, [(x, y, h), (x, y, h + 0.012)], q * 0.66, n)
+    if open_:
+        for i in range(6):
+            a = i * 1.05
+            ball(t, open_, (x + math.cos(a) * q * 0.38, y + math.sin(a) * q * 0.38, h + 0.02), q * 0.24, 0.9, 7)
+        ball(t, open_, (x, y, h + 0.07), q * 0.25, 0.9, 7)
+    else:
+        t.box("pale", x - q * 0.58, x + q * 0.58, y - 0.045, y + 0.045, h + 0.005, h + 0.028)
+
+
+def sack(t, r, paint, tie, x, y, s=1.0, lean=0.0):
+    """Tied at its neck, sitting on its own weight."""
+    rows = ((0, 0.25), (0.05, 0.33), (0.17, 0.37), (0.34, 0.30), (0.46, 0.15), (0.52, 0.10), (0.60, 0.15), (0.67, 0.19), (0.61, 0.05))
+    t.limb(paint, [(x + lean * z * z * s, y + 0.03 * math.sin(z * 9) * s, z * s) for z, _ in rows], [q * s for _, q in rows], 10)
+    t.limb(tie, [(x + lean * 0.25 * s, y, 0.485 * s), (x + lean * 0.28 * s, y, 0.545 * s)], 0.125 * s, 8)
+
+
+def wheel(t, at, q, wood="wood", iron="iron", axis="y", gone=(), spokes=8, n=16):
+    """Rim, tyre, hub and spokes. gone: of n pieces of its rim, those which are broken off."""
+    x, y, z = at
+    on = {"y": lambda a, k, o=0: (x + math.cos(a) * k, y + o, z + math.sin(a) * k), "z": lambda a, k, o=0: (x + math.cos(a) * k, y + math.sin(a) * k, z + o), "x": lambda a, k, o=0: (x + o, y + math.cos(a) * k, z + math.sin(a) * k)}[axis]
+    left = [i for i in range(n) if i not in gone]
+    runs = [left] if not gone else [[i % n for i in range(max(gone) + 1, max(gone) + 1 + n - len(gone))]]
+    for run in runs:
+        arc = [i * math.tau / n for i in range(run[0], run[0] + len(run) + 1)]
+        for paint, k, w in ((wood, 0.90, 0.055), (iron, 0.985, 0.036)):
+            t.limb(paint, [on(a, q * k) for a in arc], w * (q / 0.55) ** 0.5, 6)
+    for i in range(spokes):
+        a = (i + 0.35) * math.tau / spokes
+        if int(a / math.tau * n) % n in gone:
+            t.limb(wood, [on(a, 0.05), on(a, q * 0.5)], [0.036, 0.016], 5)
+        else:
+            t.limb(wood, [on(a, 0.05), on(a, q * 0.86)], 0.032, 5)
+    t.limb(wood, [on(0, 0, -0.085), on(0, 0, 0.085)], 0.105, 9)
+    t.limb(iron, [on(0, 0, -0.10), on(0, 0, 0.10)], 0.050, 7)
+
+
+def emblem(t, paint, at, q, deep=0.03, axis="y", petals=8, ring=True):
+    """The wheel of petals that the old road's builders cut into all they made. axis y: it looks to the camera."""
+    x, y, z = at
+    on = (lambda u, v, o: (x + u, y - o, z + v)) if axis == "y" else (lambda u, v, o: (x + u, y + v, z + o))
+    for i in range(petals):
+        a = i * math.tau / petals
+        c, s = math.cos(a), math.sin(a)
+        t.hull(paint, [on((k * c - w * s) * q, (k * s + w * c) * q, o) for k, w in ((0.20, 0), (0.48, -0.13), (0.48, 0.13), (0.76, 0)) for o in (-0.02, deep)])
+    t.limb(paint, [on(0, 0, -0.02), on(0, 0, deep)], q * 0.14, 8)
+    if ring:
+        t.ring(paint, on(0, 0, 0), q * 0.93, deep * 0.9, axis, 18, 5)
+
+
+def plant(t, r, paint, x, y, s=1.0, n=7):
+    """A tuft of grass or leaves at a foot."""
+    for i in range(n):
+        a = i * math.tau / n + r.uniform(-0.3, 0.3)
+        l, h = r.uniform(0.16, 0.26) * s, r.uniform(0.14, 0.30) * s
+        c, d = math.cos(a), math.sin(a)
+        w = 0.035 * s
+        t.hull(paint, [(x - d * w, y + c * w, 0), (x + d * w, y - c * w, 0), (x + c * l * 0.5 - d * w * 1.3, y + d * l * 0.5 + c * w * 1.3, h * 0.8), (x + c * l * 0.5 + d * w * 1.3, y + d * l * 0.5 - c * w * 1.3, h * 0.8), (x + c * l, y + d * l, h * 0.75), (x + c * l * 0.45, y + d * l * 0.45, h * 0.66)])
