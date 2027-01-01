@@ -632,32 +632,6 @@
    }
   }
  },
- "pack_alpha": {
-  "faction": "beasts",
-  "height": 2.41,
-  "wide": 3.47,
-  "tris": 5970,
-  "stride": 2.3,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.75,
-    "loop": false,
-    "hit": 0.3
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "pitcher_pit": {
   "faction": "plants",
   "height": 2.18,
