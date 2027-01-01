@@ -7,6 +7,7 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
+const Layer := preload("res://view/layer3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
@@ -16,6 +17,7 @@ var ground: Ground
 var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has its own ore and vents
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
+var casts := {} # who cast what last, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
@@ -317,6 +319,9 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 		return _loop(p, "work")
 	if u.d.has("heal") and tick - u.cast_tick < 6:
 		return _loop(p, "heal")
+	var spell := _spell(u)
+	if p.has_animation(spell) and spell != "cast":
+		return _cast(o, u, tick, spell)
 	if p.has_animation("cast"):
 		var facts: Dictionary = facts_of(u.d.art).clips.cast
 		if not u.channel.is_empty() and not Defs.ABILITIES[u.channel.a].has("to"): # the shot falls as the wait ends
@@ -332,6 +337,43 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 					p.play("cast", 0.1, 1.0)
 			return p.current_animation == "cast" and p.is_playing()
 	return false
+
+
+## The clip of what it casts, or cast just now: one that bears the ability's name, else `cast`.
+func _spell(u: RefCounted) -> String:
+	return u.channel.a if not u.channel.is_empty() else casts.get(u.id, "cast")
+
+
+## An ability with a clip of its own. Who waits for it (channel) plays it so that `hit` falls as the wait ends, or round and round
+## if it is a loop. Who casts at once plays it whole while he stands, and over his steps and shots if it has `upper`.
+func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
+	var p: AnimationPlayer = o.play
+	var facts: Dictionary = facts_of(u.d.art).clips[clip]
+	if not u.channel.is_empty():
+		if facts.loop:
+			return _loop(p, clip)
+		if p.current_animation != clip and p.assigned_animation != clip or o.get("cast", -1) != u.channel.from:
+			o["cast"] = u.channel.from
+			p.speed_scale = 1.0
+			p.play(clip, 0.12, float(facts.hit) * 20.0 / maxf(1.0, u.channel.end - u.channel.from))
+		return true
+	if u.cast_tick <= 0 or tick - u.cast_tick >= float(facts.seconds) * 20.0:
+		return false
+	var busy: bool = u.moving or u.fire_tick > u.cast_tick
+	if o.get("cast", -1) != u.cast_tick:
+		o["cast"] = u.cast_tick
+		if facts.has("upper"):
+			if o.get("layer") == null:
+				o["layer"] = Layer.new()
+				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
+			o.layer.start(p.get_animation(clip), facts.upper)
+		if not busy:
+			p.stop(true)
+			p.speed_scale = 1.0
+			p.play(clip, 0.1)
+	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
+		o.layer.stop() # his shot is not to come from a gun that points elsewhere
+	return not busy and p.current_animation == clip and p.is_playing()
 
 
 func _loop(p: AnimationPlayer, clip: String) -> bool:

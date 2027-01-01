@@ -5,6 +5,7 @@ extends "res://view/fx3d.gd"
 const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
 const Hd := preload("res://view/hd.gd")
+const Humans := preload("res://view/fx_humans.gd")
 
 const FILMS: Array[String] = ["booma", "boomb", "dirt", "puffa", "puffb", "muzzle", "flame", "ring", "wisp", "splash", "gush", "slash", "claws", "spall", "ichor", "sap"]
 const BOOM := 0
@@ -720,6 +721,18 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 
 
 ## For what came and went within a tick.
+## Who casts tells it to units3d.gd, for the clip. An ability may have a look of its own: cast_<name> in a faction's file.
+func _on_cast(e: Dictionary) -> void:
+	units.casts[e.u] = e.a
+	var u: RefCounted = world.unit(e.u)
+	for look: GDScript in [Humans]:
+		if u != null and look.has_method("cast_" + e.a):
+			if sees(e.pos) or sees(e.to):
+				look.call("cast_" + e.a, self, u, e)
+			return
+	super(e)
+
+
 func _on_land(e: Dictionary) -> void:
 	for o: Dictionary in _shots:
 		if o.s.p == e.pos:
