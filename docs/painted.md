@@ -24,7 +24,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | Land | |
 | --- | --- |
 | moor | painted, the whole map |
-| mesa | painted ground and rock all over, but only the great ramp and its canyon are dressed (a trial) |
+| mesa | painted, all of it |
 | foundry | HD |
 | trains, nights, bell | built by rule with older textures |
 
@@ -108,12 +108,14 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 
 ## The mesa
 
-The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole and its places](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
 
-- **Sandstone** lies in beds without corners, hard ones standing out over soft ones: warm red, with ochre in bands by height (`brush.BANDS`) and teal under them; always darker and redder than the ground one walks on.
-- **Sand** is calmer than a meadow: two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`). Ripples in a few places, cracked clay where the wind has taken the sand. `steps` in the plan paints a stair, `casts` the shadow of what stands alone, `glow` firelight.
-- **Against the orange**: turquoise in water and cloth, gold on the old ones' works, one green oasis, a few cacti and dry thorn trees on the rock (`dry`, `cactus`), and shade that leans to teal.
-- **Left to do**: everything but the ramp: the temple, the tombs, the river, the edge of the land (still a lake), camps.
+- **Walked ground is pale and calm, rock is red and dark**: in grey one still sees where one can walk. Long quiet sand with a few painted ripples, small stones only under the cliffs. Two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`).
+- **Sandstone** lies in few thick beds, broken square, each a step back from the one below; rust and wine at the sides, a narrow light edge, a crack or two on the flat tops. All pieces part at the same heights (`BREAKS`), so that beds run on from one to the next.
+- **In the plan**: `river` (lanes of silt along its bed), `steps` (a stair), `casts` (the shadow of what stands alone), `glow` (firelight), `fires` (flat tongues in three tones, `painted_fire.gdshader`), `built_on` (paved up to what stands there), `gates` (no cliff there), `pools` (where water lies; else it lies everywhere).
+- **The abyss** (`abyss` in the plan, `painted_abyss.gdshader`): the cliff goes down 5 m into violet haze, and needles of rock stand in it with their heads in the sun.
+- **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
+- **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river. No camps: `data/camps.json` has none for the mesa.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 

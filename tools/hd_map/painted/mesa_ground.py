@@ -16,12 +16,12 @@ MAP = json.load(open(os.path.join(G.ROOT, "data", "maps", "mesa.json")))
 G.CELLS = np.array([[int(c) for c in r] for r in MAP["rows"]])
 G.SCENERY = MAP["scenery"]
 
-SAND, LIT, DEEP = col("#dcbb92"), col("#efd6aa"), col("#c79f7c")
-CLAY, CRACK = col("#c8926e"), col("#94645a")
-WAY, WAYLIT = col("#e9cca2"), col("#f6deb4")
-TOP, BAND, JOINT = col("#e3a070"), col("#cf8459"), col("#9a5d46")
+SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
+CLAY = col("#d3ab86")
+WAY, WAYLIT = col("#ecd6b0"), col("#f6e4c0")
+TOP, BAND, JOINT = col("#bf6a47"), col("#a95439"), col("#6f3436")
 POOL = [col(q) for q in ("#9cc9a4", "#55b3a6", "#2f8f97", "#2b6c86", "#8fd6c4")]
-STONE, STONELIT = col("#e6cba6"), col("#fae6c4")
+STONE, STONELIT = col("#e3cdaa"), col("#f6e6c6")
 G.SHADE = np.array([0.50, 0.58, 0.75])
 
 
@@ -30,28 +30,44 @@ def shapes(c):
     low, high, ramp = G.CELLS == 1, G.CELLS == 2, G.CELLS == 3
     up = c.field(high | ramp, 0.6) + 0.7
     wet = np.zeros_like(walk)
-    for x0, y0, x1, y1 in G.PLAN["sunk"]:
+    for x0, y0, x1, y1 in G.PLAN["sunk"][1:]:
         x0, y0 = max(0, x0), max(0, y0)
         wet[y0:y1, x0:x1] |= ~walk[y0:y1, x0:x1]
-    water, rock = c.field(wet, 0.9), c.field(~walk & ~wet, 0.9)
+    gone = np.zeros_like(walk)  # the land ends here
+    x0, y0, x1, y1 = G.PLAN["sunk"][0]
+    gone[max(0, y0):, max(0, x0):x1] |= ~walk[max(0, y0):, max(0, x0):x1]
+    for x0, y0, x1, y1 in G.PLAN["built_on"]:  # paved up to what stands there
+        walk = walk.copy()
+        walk[y0:y1, x0:x1] = True
+    water, rock, void = c.field(wet, 0.9), c.field(~walk & ~wet & ~gone, 0.9), c.field(gone, 0.9)
     near = -water + 0.6
     way, ang = G.road(c, G.PLAN["roads"])
     n1, n2, n3 = c.noise(10, 1), c.noise(4.5, 2), c.noise(2.0, 3)
     way = way + (n2 - 0.5) * 1.3 + (n3 - 0.5) * 0.5
     g = mix(mix(np.broadcast_to(SAND, c.x.shape + (3,)), LIT, step(0.50, 0.72, n1) * 0.8), DEEP, step(0.44, 0.24, n1) * 0.7)
     hard = step(0.54, 0.64, c.noise(7.5, 51) + (n3 - 0.5) * 0.15) * step(0.0, 1.2, way)  # where the wind has taken the sand
-    g = mix(g, CLAY, hard * 0.75)
-    cell = np.abs(c.noise(1.3, 52, 1) - 0.5)
-    g = mix(g, CRACK, step(0.05, 0.015, cell) * hard * 0.45)
+    g = mix(g, CLAY, hard * 0.6)
     u, v = c.x * 0.92 + c.y * 0.39, -c.x * 0.39 + c.y * 0.92  # ripples lie across the wind, in a few places
     dune = step(0.58, 0.72, c.noise(9.0, 53)) * (1 - hard) * step(0.6, 1.6, way)
     wave = np.sin((v + (n2 - 0.5) * 2.2) * 6.283 / 0.95 + np.sin(u * 0.8) * 0.6)
     g = mix(g, LIT * 1.03, step(0.25, 0.95, wave) * dune * 0.6)
     g = mix(g, DEEP, step(-0.45, -0.95, wave) * dune * 0.45)
+    bed, run = G.road(c, G.PLAN["river"])  # dry for most of the year: lanes of silt, flat mud, a damp thread in its middle
+    bed = bed + (n2 - 0.5) * 2.2 + (n3 - 0.5) * 0.4
+    inside = step(0.6, -0.6, bed)
+    far_in = np.clip(-bed, 0, 9)
+    silt = np.sin(far_in * 2.1 + (c.noise(6.0, 61) - 0.5) * 5.0)
+    r_ = mix(mix(np.broadcast_to(col("#d9c6a8"), g.shape), col("#efe2c6"), step(0.1, 0.9, silt) * 0.8), col("#c3a58c"), step(-0.35, -0.95, silt) * 0.6)
+    mud = step(0.54, 0.66, c.noise(6.5, 62)) * step(1.0, 2.5, far_in)
+    r_ = mix(r_, col("#bfa58f"), mud * 0.7)
+    damp = step(5.2, 6.6, far_in + (c.noise(5.0, 64) - 0.5) * 3.0)
+    r_ = mix(r_, col("#9fa79a"), damp * 0.55)
+    g = mix(g, r_, inside)
+    g = mix(g, col("#b98f72"), step(0.55, 0.1, np.abs(bed - 0.3)) * 0.55)
     on_way = step(0.35, -0.5, way)
     g = mix(g, mix(np.broadcast_to(WAY, g.shape), WAYLIT, step(0.0, -1.5, way)), on_way * 0.85)
     foot = step(2.4, 0.2, -rock + (n2 - 0.5) * 1.6) * (up < 0.3)  # redder dust gathers under the rock
-    g = mix(g, CLAY * 0.97, foot * 0.55)
+    g = mix(g, CLAY * 0.97, foot * 0.35)
     # the tops of the rock: worn beds, each a step, seen as lines that run along the edge
     t = (rock + (n2 - 0.5) * 2.6 + (n3 - 0.5) * 0.7) / 1.45
     bed = t - np.floor(t)
@@ -94,7 +110,7 @@ def shapes(c):
     lanes = step(0.56, 0.70, c.noise(1.0, 31, 2, c.x / 7.0 + n1, c.y / 1.4 + n1 * 2))
     sea = mix(sea, POOL[4], lanes * step(1.0, 2.2, far) * 0.5)
     shade, dark, contact, pool = G.cast(c, up, n2, n3)
-    shade = shade * (0.60 + 0.40 * step(0.43, 0.60, shade))  # few clouds here
+    shade = shade * (0.42 + 0.58 * step(0.43, 0.60, shade))  # few clouds here
     shade = np.clip(np.maximum(shade * 0.95, contact), 0, 1) * (1 - 0.45 * step(0.0, 0.4, rock))
     g = g * mix(np.ones(g.shape), np.array([1.08, 1.05, 0.95]), step(0.52, 0.66, pool))
     deep = step(2.4, 0.2, -up) * step(0.05, -0.1, up)
@@ -123,6 +139,9 @@ def shapes(c):
         shaded = shaded + col("#ff9440") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.6) * (0.06 + 0.16 * shade))[..., None]
     sun = 1 - np.maximum(shade, deep * 0.7)
     lie = np.where(on_way > 0.5, ang, 0.40 + (n1 - 0.5) * 0.9)  # the brush goes with the wind
+    lie = np.where((inside > 0.5) & (on_way < 0.5), run, lie)
+    shaded = mix(shaded, col("#ffe9c0"), step(1.1, 0.1, -void + (n3 - 0.5) * 0.5) * 0.5)  # the rim of the land, lit
+    shaded = mix(shaded, col("#bf6a47"), step(-0.25, 0.1, void))
     lie = np.where(far > 0.1, 0.2 + (n2 - 0.5) * 0.5, lie)
     c.crisp = (0.40 + 0.45 * crisp) * step(0.3, -0.2, far)
     return shaded, sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie}
@@ -144,9 +163,9 @@ def details(c, img, way, near, rock, up, shade, n1):
         if not inside(x, y) or at(rock, x, y) > -0.2 or abs(at(up, x, y)) < 0.3 or at(near, x, y) < 0.7:
             continue
         w, k, luck = at(way, x, y), at(rock, x, y), r.random()
-        if (0.0 < w < 0.5 and luck < 0.08) or (k > -1.5 and luck < 0.30):
+        if k > -1.1 and luck < 0.22 and w > 0.6:
             todo.append((y, "stone", x, r.uniform(0.10, 0.30)))
-        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.06:
+        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.03:
             todo.append((y, "tuft", x, r.uniform(0.32, 0.55)))
     for y, kind, x, s in sorted(todo):
         r = c.r = np.random.default_rng((int((x + 100) * 1000), int((y + 100) * 1000)))

@@ -4,7 +4,7 @@ The sim's cells decide: no script here changes where one walks. Two kinds of map
 
 | | Maps | Built by |
 | --- | --- | --- |
-| **dressed**, from a plan | moor (painted), mesa (painted, a trial), foundry (HD, until it is painted) | `view/hd/dresser.gd` or a dresser of its own, from `data/land/` |
+| **dressed**, from a plan | moor (painted), mesa (painted), foundry (HD, until it is painted) | `view/hd/dresser.gd` or a dresser of its own, from `data/land/` |
 | **by rule alone** | trains, nights, bell | `view/terrain3d.gd`, `scenery.gd`, `props3d.gd`, textures of `tools/ground3d.py` |
 
 `Dresser.of(map, name, look)` picks the right one: the painted plan `data/land/painted/<map>.json` if there is one, else `data/land/<map>.json`. The plan names a theme (`data/land/themes/`), the theme may name a `dresser` of its own. The moor is described in [painted.md](painted.md), the maps' layouts in [layouts.md](layouts.md).

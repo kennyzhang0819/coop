@@ -14,6 +14,7 @@ BARK = ("#a58d6a", "#7a654f", "#4e4560", "#c9b083", "#64793f", "#8f9c50")
 CAP = ("#a8765a", "#c2b292", "#6f6386", "#cfa583", None, None)
 TOP = [0.70, 0.98]  # how far up a side looks that has the top's colour
 ROUND = False  # bark: furrows that run away from the trunk's middle, x = y = 0
+EVEN = False  # no patches on large flat tops
 BANDS = ""  # sandstone: the colour of its other beds
 PALE = []  # from which height to which a break shows, and its colour
 HIGH = []  # from which height to which a piece grows lighter
@@ -40,7 +41,7 @@ def paint(mat, spec, what):
     wob = k.math("MULTIPLY", hand, 0.55)
     c = k.mix(lin(under), lin(body), k.range(k.math("ADD", up, wob), -0.28, 0.12))
     c = k.mix(c, lin(top), k.range(k.math("ADD", up, wob), *TOP))
-    tone = k.range(k.noise(1.1, 1.0), *((0.20, 0.80) if BANDS else (0.44, 0.56)))
+    tone = k.range(k.noise(1.1, 1.0), *((0.20, 0.80) if EVEN else (0.44, 0.56)))
     c = k.mix(c, k.mix(lin("#e4e0ea"), lin("#fffaf0"), tone), 1.0, "MULTIPLY")
     c = k.mix(c, lin(edge), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
     if BANDS:
