@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three); houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -31,6 +31,7 @@ var crowd: Array = []
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	board.setup.ally = "gardener" # for `allied`, and the two sides of a fight
 	root.add_child(board)
 	await process_frame
@@ -96,7 +97,7 @@ func _init() -> void:
 				play.orders.mouse += Vector2(root.size.x * 0.04, 0)
 				play.words.update()
 				await process_frame
-			"pinged", "train":
+			"pinged", "train", "marks":
 				for p: Dictionary in play.pings:
 					p.t = Time.get_ticks_msec() - 700
 				play.words._marks.layer = 5 # over the picture of the land
@@ -242,7 +243,7 @@ func _fight() -> void:
 	world.players[0].ore = 685.0
 	board.units.show_all(world, 1.0, true, 0.05)
 	# a game that has been going for a while
-	world.players[0].power_at = {"p_gunships": 0, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
+	world.players[0].power_at = {"p_gunships": 0, "p_standard": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
 	world.tick += 20 * 760
 	for k: String in world.players[0].power_at:
 		if world.players[0].power_at[k] > 0:
@@ -368,6 +369,9 @@ func _select(scene: String) -> void:
 			play.mission.heard({"e": "say", "k": "train", "bad": true, "pos": Vector2(174, 70), "text": "A train in 30 seconds, on the upper track"})
 			play.pings[-1].t -= 700
 			play.hud.over.loud.t = 3.0
+		"marks": # one of every mark of a mission
+			play.select.put(ours)
+			world.mission = load("res://tools/hud/some_marks.gd").of(world)
 		"goals":
 			play.select.put([hall])
 			play.hud.goals.put([{"text": "Stop the trains", "progress": "2/8"}, {"text": "Lose no more than three", "progress": "1/3"}, {"text": "Find the signal box", "state": "done"},

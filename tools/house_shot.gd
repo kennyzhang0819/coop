@@ -1,6 +1,6 @@
 extends SceneTree
 ## Houses that live: each kind in a row, whole, at work, hurt and nearly lost. xvfb-run -a -s "-screen 0 1600x900x24" godot --resolution 1600x900
-## --path . -s tools/house_shot.gd -- pack=0 map=moor out=<png> [frames=<folder>, a tick each, for ffmpeg] [distance=34] [gap=6] [at=70,51] <kind> ...; units too, as what stands on the Beasts' moss
+## --path . -s tools/house_shot.gd -- pack=0 map=moor out=<png> [frames=<folder>, a tick each, for ffmpeg] [distance=34] [gap=6] [at=70,51] <kind> ...; units too
 
 const STATES := [1.0, 1.0, 0.5, 0.2] # health; the second works
 
@@ -16,6 +16,7 @@ func _init() -> void:
 	var mid := Vector2(float(said.at.get_slice(",", 0)), float(said.at.get_slice(",", 1)))
 	RenderingServer.render_loop_enabled = false
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)

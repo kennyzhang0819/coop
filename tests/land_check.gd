@@ -15,6 +15,7 @@ func ok(yes: bool, what: String) -> void:
 func _init() -> void:
 	load("res://view/hd/kit.gd").at_once = true # what is shown unpacked on a first start is not what it is held to
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	board.name_of = "foundry"
 	for name: String in ["foundry", "mesa", "moor"]:
 		if board.is_inside_tree():

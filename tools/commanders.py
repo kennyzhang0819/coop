@@ -1,0 +1,41 @@
+"""Writes docs/commanders.md from data/. python3 tools/commanders.py, after a change to commanders, powers, nodes or levels; tests/kits/leaders.gd sees that it was done."""
+import json
+import os
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+c=json.load(open('data/commanders.json')); n=json.load(open('data/nodes.json')); p=json.load(open('data/powers.json')); u=json.load(open('data/units.json')); l=json.load(open('data/levels.json'))
+o=["""# The commanders
+
+Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
+
+| | In the first two minutes | What the hand does | What to avoid |
+| --- | --- | --- | --- |
+| Marshal | the Standard is ready after 20 s; the first troops land beside it | choose the ground, plant the Standard anew as the fight moves, pull back who has stripes | fight far from it |
+| Shepherd | Pack Alpha comes after 45 s and clears a Moor Bull or a Bog Hexer alone | lead with the Alpha, leap, roar, eat; keep the pack within 8 cells of him | lose him |
+| Gardener | the first field after 15 s, where one likes | seed ahead, grow units into the fight, step back into the field for shields | leave a dear unit in the open |
+"""]
+for k,d in c.items():
+    o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
+    o.append("| Power | First after | Again after | |\n| --- | --- | --- | --- |\n"+"\n".join(f"| {p[x]['name']} | {p[x]['first']} s | {p[x]['cd']} s | {p[x]['text']} |" for x in d['powers'])+"\n")
+    for b in d['branches']:
+        o.append(f"**{b[1]}.** {b[2]}\n\n| Node | Points | |\n| --- | --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['cost']} | {q['text']} |" for i,q in n.items() if q['of']==k and q['branch']==b[0])+"\n")
+o.append("## Levels\n\nOne point a level, twelve levels. Nodes of a branch are taken from the first to the last; the last is the large one and costs 2. All twelve cost 15, so at level 12 one has two whole branches and 2 points over, and has to choose. Points can be taken back and laid anew between missions, for nothing.\n\n| Level | "+" | ".join(str(i+1) for i in range(12))+" |\n|"+" --- |"*13+"\n| Experience | "+" | ".join(map(str,l['levels']))+" |\n")
+w=l['win']
+o.append(f"A victory brings {w['casual']} on Easy, {w['normal']} on Normal, {w['hard']} on Hard, {w['brutal']} on Cruel, and {l['bonus']} for each bonus goal. A defeat brings {int(l['loss']['share']*100)}% of that, in full only after {l['loss']['full_after']//60} minutes. Leaving brings nothing. So twelve levels take about fifteen victories on Normal, ten on Hard.\n")
+o.append("""The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything at once: the line in Settings, Controls, or `all_nodes=1` on the command line; `nodes=m_kit,m_stripe` takes these for one start.
+
+## How it is built
+
+- A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin({"nodes": [ids]})` gives each player those that are his; `"all"` all of them. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research. Whatever else a node does is asked for where the rule is.
+- `world.power_left(owner, k)` says how long until a power can be called: one may be kept twice (`keep`), and the First Beam may be moved while it burns.
+- Near the Standard and near the Alpha units are faster by `u.spur` and `u.spur_walk`, looked up every half second and not by a buff, or each of them would have to think every tick.
+- Balance stands without nodes: the scripted player (`tools/play_mission.gd`) wins Normal and Hard with each of the three and no node. `nodes=all` shows what they add.
+
+## Decided on the way
+
+- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals.
+- Field Repairs went into the Standard; houses of the Marshal no longer mend twice as fast; the Gardener's twice the energy became a node (Storm Season): each was a rule nobody would have missed.
+- Stripes are for who was built, not for who is called from the top bar.
+- There is one Standard at a time; a new one takes the old one's place.
+- Workers never land by pod.
+""")
+open('docs/commanders.md','w').write('\n'.join(o))

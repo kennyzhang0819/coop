@@ -11,6 +11,7 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	RenderingServer.render_loop_enabled = false
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
@@ -22,7 +23,7 @@ func _init() -> void:
 	var casters := {}
 	for k: String in Defs.UNITS:
 		for a: String in Defs.UNITS[k].abilities:
-			if not casters.has(a) and not Defs.ABILITIES[a].has("to") and not Defs.ABILITIES[a].has("grow") and not a in ["load", "unload", "merge", "tumor", "tumor_spread", "jump"]:
+			if not casters.has(a) and not Defs.ABILITIES[a].has("to") and not Defs.ABILITIES[a].has("grow") and not a in ["load", "unload", "merge", "jump"]:
 				casters[a] = k
 	var all: Array = casters.keys() + (Defs.POWERS.keys() if not "powers=0" in args else [])
 	if "spells=0" in args:

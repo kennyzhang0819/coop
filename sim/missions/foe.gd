@@ -25,7 +25,7 @@ func _init(w: RefCounted) -> void:
 
 ## What a wave is worth now, in ore. A base that fell takes its share of it along.
 func budget(w: RefCounted, minute: float) -> float:
-	var g: Array = armies.grow
+	var g: Array = w.mission.d.get("grow", armies.grow) if w.mission != null else armies.grow
 	var left := 1.0 if halls == 0 else 1.0 - float(armies.halls) * (1.0 - float(standing(w)) / halls)
 	return (g[0] + g[1] * minute + g[2] * minute * minute) * float(w.diff.budget) * left
 

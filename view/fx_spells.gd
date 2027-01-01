@@ -70,7 +70,7 @@ const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT,
 const TAKES := {
 	"blink": ["blink"], "blink_dark": ["blink"], "roar": ["ring"], "fungus": ["fungus"], "nuke": ["nuke"], "yamato": ["beam", "boom"], "yamato_free": ["beam", "boom"],
 	"snipe": ["beam"], "slam": ["boom"], "call_pack": ["ring"], "charge": ["boom"], "trap": ["boom"], "nova": ["boom"], "bile": ["boom"],
-	"corrode": ["boom"], "blackout": ["boom"], "jump": ["blink", "boom"], "p_repair": ["ring"], "devour": ["mend"], "gum": ["fungus"], "transfuse": ["mend"], "dominate": ["beam"], "abduct": ["tongue"],
+	"corrode": ["boom"], "blackout": ["boom"], "jump": ["blink", "boom"], "p_standard": ["ring"], "devour": ["mend"], "gum": ["fungus"], "transfuse": ["mend"], "dominate": ["beam"], "abduct": ["tongue"],
 	"plague": ["boom"], "backfire": ["boom"], "recall": ["ring"], "p_field": ["built"],
 }
 

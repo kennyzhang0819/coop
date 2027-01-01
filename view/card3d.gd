@@ -7,7 +7,7 @@ const Keys := preload("res://view/keys.gd")
 const CELLS := 12
 const BACK := 11
 # what a hall builds, in this order; anything else a race builds comes after
-const FIRST: Array[String] = ["citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bone_altar", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
+const FIRST: Array[String] = ["citadel", "oil_pump", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bile_pump", "bone_altar", "bloomwood", "sap_tap", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
@@ -155,7 +155,7 @@ func _houses(race: String) -> Array:
 
 func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.UNITS[k]
+	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
 	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
@@ -277,7 +277,7 @@ func _school(out: Array, from: int, all: Array) -> void:
 
 func _to_train(k: String, us: Array) -> Dictionary:
 	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.UNITS[k]
+	var d: Dictionary = w.d_of(0, k)
 	var n := 2 if d.has("pair") else 1
 	var miss: String = w.lacks(0, d)
 	var cost: Array = [d.cost[0] * n, d.cost[1] * n]
