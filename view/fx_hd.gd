@@ -92,7 +92,6 @@ const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut":
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
-var _grounds: Array[Vector3] = [] # linear, by role
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
 var plain := 1.0 ## how large ordinary blows are: half when forty or more fight, so that the spells stand out
@@ -404,29 +403,7 @@ func earth(g: Vector3, much := 1.0) -> Color:
 	if _painted != null:
 		var on: Color = _painted.dust(Vector2(g.x, g.z))
 		return Color(on.lerp(Color.WHITE * on.get_luminance(), 0.2).lightened(0.08), much)
-	if _grounds.is_empty():
-		return Color(EARTH, much)
-	var land: RefCounted = _worn.land
-	var p := Vector2(g.x, g.z)
-	if _deck(p):
-		return Color(sqrt(_grounds[5].x * 1.9), sqrt(_grounds[5].y * 1.9), sqrt(_grounds[5].z * 1.9), much)
-	var x := clampi(int((p.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1)
-	var y := clampi(int((p.y + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1)
-	var a: Color = land.weights[0].get_pixel(x, y)
-	var b: Color = land.weights[1].get_pixel(x, y)
-	var c := Vector3.ZERO
-	var all := 0.0
-	for l: Array in [[0, 0.5], [1, a.r], [2, a.g], [3, a.b], [4, a.a], [5, b.r * 1.6], [6, b.g * 1.6], [7, b.b]]: # floors lie over the rest
-		c += _grounds[l[0]] * float(l[1])
-		all += l[1]
-	c /= all
-	c = c.lerp(Vector3.ONE * (c.x * 0.3 + c.y * 0.6 + c.z * 0.1), 0.25) * 2.1 + Vector3.ONE * 0.012
-	return Color(sqrt(c.x), sqrt(c.y), sqrt(c.z), much)
-
-
-## A bridge: one walks here, and without what was built there would be nothing.
-func _deck(p: Vector2) -> bool:
-	return _worn.solid != null and _worn.solid != ground and _worn.solid.cell(floori(p.x), floori(p.y)) != ground.cell(floori(p.x), floori(p.y))
+	return Color(EARTH, much)
 
 
 ## Iron or stone lies here, not earth.
@@ -434,33 +411,18 @@ func _hard(g: Vector3) -> bool:
 	earth(g)
 	if _painted != null:
 		return _painted.dust(Vector2(g.x, g.z)).a > 0.5
-	if _grounds.is_empty():
-		return false
-	if _deck(Vector2(g.x, g.z)):
-		return true
-	var b: Color = _worn.land.weights[1].get_pixel(clampi(int((g.x + ground.PAD) / ground.STEP + 0.5), 0, ground.w - 1), clampi(int((g.z + ground.PAD) / ground.STEP + 0.5), 0, ground.h - 1))
-	return b.r + b.g > 0.5
+	return false
 
 
 ## What a mark on this ground is tinted with: its picture is painted for foundry's earth.
 func _soil(g: Vector3) -> Color:
 	var c := earth(g)
-	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if _painted != null or not _grounds.is_empty() else Color.WHITE
+	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if _painted != null else Color.WHITE
 
 
 func _wear() -> void:
 	_worn = units.dresser
-	_grounds.clear()
 	_painted = _worn.land if _worn != null and "land" in _worn and _worn.land != null and _worn.land.has_method("dust") else null
-	if _painted != null:
-		return
-	if _worn == null or not "theme" in _worn or not "land" in _worn or _worn.land.weights.is_empty():
-		return
-	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))
-	var tint: Color = _worn.look.tint_low
-	for role: String in ["earth", "loose", "crust", "dark", "rock", "floor", "paving", "junk"]:
-		var m: Array = means.get(_worn.theme.ground[role], [0.09, 0.06, 0.045])
-		_grounds.append(Vector3(m[0] * tint.r, m[1] * tint.g, m[2] * tint.b) * float(_worn.look.get("calm", 0.8)))
 
 
 ## True if dust still hangs here from another blow, or enough of it elsewhere: then a new one gets sparks and stones only.

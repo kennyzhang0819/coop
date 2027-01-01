@@ -42,7 +42,7 @@ func _steps() -> void:
 	for k: String in [art + "rocks", art + "stones", "painted/ore", "painted/seep", "painted/oil"]: # made now, so that fog reaches what a unit brings along later
 		b.material(k)
 	materials = l.materials + b.materials + a.materials
-	materials.append_array([_crystal, _gas])
+	materials.append_array([_gas])
 	if look.has("abyss"):
 		_abyss(look.abyss)
 		for q: Array in look.get("pools", []):
