@@ -1,10 +1,9 @@
 // What lies on the drawn ground and is seen from near: the light painted on that ground, and its way of mixing (ground.py, save()).
 uniform sampler2D lights : filter_linear, repeat_disable; // half of it is 1
-const vec2 LIGHTS_FROM = vec2(-8.0, -16.0);
-const float LIGHTS_SIDE = 192.0;
+#include "painted_box.gdshaderinc"
 
 vec3 light_on(vec2 p) {
-	return textureLod(lights, (p - LIGHTS_FROM) / LIGHTS_SIDE, 0.0).rgb * 2.0;
+	return textureLod(lights, (p - painted_box.xy) / painted_box.z, 0.0).rgb * 2.0;
 }
 
 // From the painter's colours to what the picture of the ground holds of them, linear.

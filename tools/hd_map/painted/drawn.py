@@ -162,7 +162,8 @@ def stones(of):
             if np.ptp(p, 0).max() < 3.0:
                 put(p, some(), "carved" if r.random() < 0.02 else "")
     n = 2600  # sunk in the grass beside what was built, one here, three there
-    x, y = r.uniform(0, 176, n * 8), r.uniform(0, 160, n * 8)
+    n = round(n * walk.size / 28160)  # as many a cell on a larger map
+    x, y = r.uniform(0, walk.shape[1], n * 8), r.uniform(0, walk.shape[0], n * 8)
     d = off_road(x, y, roads)
     for a, b, q, _ in floors:
         d = np.minimum(d, np.hypot(x - a, y - b) - q)

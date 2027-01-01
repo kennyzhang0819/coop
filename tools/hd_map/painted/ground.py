@@ -25,8 +25,17 @@ ROWS = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["rows"]
 CELLS = np.array([[int(c) for c in r] for r in ROWS])
 SCENERY = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["scenery"]
 
-FROM, SIDE, MANY = (-8, -16), 48, 4  # first cell of the first picture, cells a picture, pictures a row; known to view/hd_painted/land.gd
-PPM, EDGE, MORE = 42, 16, 112  # dots a cell; dots over the edge that a picture keeps, and more that only paint sees
+MANY, MORE = 4, 112  # pictures a row, however large the map; dots that only paint sees
+FROM, SIDE, PPM, EDGE = (-8, -16), 48, 42, 16  # first cell, cells a picture, dots a cell, dots over the edge that a picture keeps: see fit
+
+
+def fit(wide, high):
+    """The grid of pictures over a map, each 2048 dots, at least 8 cells beyond the map all round; view/hd_painted/land.gd, `box_of`, has the same."""
+    global FROM, SIDE, PPM, EDGE
+    SIDE = math.ceil((max(wide, high) + 16) / MANY / 8) * 8
+    FROM = ((wide - MANY * SIDE) // 2, (high - MANY * SIDE) // 2)
+    PPM = 2016 // SIDE
+    EDGE = (2048 - SIDE * PPM) // 2
 
 
 def col(h):
@@ -534,6 +543,7 @@ def save(name, a):
 
 
 def main(script):
+    fit(CELLS.shape[1], CELLS.shape[0])
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
         from concurrent.futures import ThreadPoolExecutor
