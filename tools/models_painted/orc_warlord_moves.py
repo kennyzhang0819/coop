@@ -111,12 +111,12 @@ def clips(m):
     def cast(p, t):
         """The hex: both arms rise, the wheel lifts off and whirls, the lights fly out flat and blaze; then he tears it all down."""
         s = t * 1.9
-        H = 0.50
-        up = ease(s, (0, 0), (0.34, 1, "out"), (H - 0.06, 1.05), (H + 0.08, 0, "in"))
+        H = 0.28                                                                       # the storm strikes from the first moment: his arms are down when its spikes stand
+        up = ease(s, (0, 0), (0.17, 1, "out"), (H - 0.06, 1.05), (H + 0.08, 0, "in"))
         down = ease(s, (H - 0.05, 0), (H + 0.09, 1, "in"), (1.05, 0.9), (1.70, 0))
         jar = settle(s, H + 0.09, 1, 4, 5)
-        whirl = ease(s, (0.05, 0), (0.55, 0.50, "in"), (1.60, 1, "out"))
-        fling = ease(s, (0.10, 0), (0.42, 1), (0.80, 1), (1.45, 0))
+        whirl = ease(s, (0.0, 0), (0.34, 0.40, "in"), (1.60, 1, "out"))
+        fling = ease(s, (0.04, 0), (0.26, 1), (0.80, 1), (1.45, 0))
         p.move("hips", -0.04 * up + 0.06 * down, 0, -0.05 + 0.06 * up - 0.20 * down - 0.02 * jar)
         p.turn("hips", y=1 - 4 * up + 7 * down)
         p.turn("chest", y=4 - 15 * up + 20 * down + 2 * jar)
@@ -128,7 +128,7 @@ def clips(m):
         for sd, q in (("L", 1), ("R", -1)):
             hi = p.point("chest", rest[f"arm.{sd}"] + Vector((0.20, q * 0.52, 0.84)))
             dn = p.point("chest", rest[f"arm.{sd}"] + Vector((0.62, q * 0.20, -0.62)))
-            side = Vector((0.30, q * 0.45, 0.0)) * (math.sin(math.pi * min(s / 0.34, 1)) * (s < 0.34) + math.sin(math.pi * min(max(down, 0), 1)) * (H - 0.05 < s < H + 0.09))
+            side = Vector((0.30, q * 0.45, 0.0)) * (math.sin(math.pi * min(s / 0.17, 1)) * (s < 0.17) + math.sin(math.pi * min(max(down, 0), 1)) * (H - 0.05 < s < H + 0.09))
             arm(p, sd, low(p, sd).lerp(hi, min(up, 1)).lerp(dn, down) + side, (-0.7, 0.9, -0.2))
             p.turn(f"hand.{sd}", y=-34 * up + 26 * down)
             p.turn(f"fingers.{sd}", y=-18 * up + 46 * down + 6 * up * math.sin(s * 40 + q))
@@ -140,7 +140,7 @@ def clips(m):
         n = len(poses) - 1
         for k, p in enumerate(poses):                                                  # whirled, they stand out from the wheel
             s = k / n * seconds
-            out = ease(s, (0.14, 0), (0.46, 1), (0.85, 1), (1.45, 0))
+            out = ease(s, (0.05, 0), (0.28, 1), (0.85, 1), (1.45, 0))
             for i in range(6):
                 a = math.radians(30 + 60 * i)
                 axis = Vector((-math.sin(a), math.cos(a), 0))
