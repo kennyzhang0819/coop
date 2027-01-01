@@ -129,8 +129,15 @@ func rules() -> void:
 	var full := foe.budget(w, 10.0)
 	var bought: float = foe.buy(w, full, 10.0).reduce(func(s: float, k: String) -> float: return s + Defs.UNITS[k].cost[0], 0.0)
 	ok(bought <= full and bought > full * 0.8, "it spends %d of %d and no more" % [bought, full])
-	w.kill(w._houses.filter(func(x: RefCounted) -> bool: return x.kind == "blight_hall")[0], null)
+	var den: RefCounted = w._houses.filter(func(x: RefCounted) -> bool: return x.kind == "blight_hall")[0]
+	var told: Array = w.mission.strongholds(w)
+	ok(told.size() == 2 and told.all(func(s: Dictionary) -> bool: return s.alive and not s.active and s.life == 1.0), "both dens are told to the minimap")
+	w.hurt(den, 100.0, w.spawn("archer", 0, den.pos + Vector2(0, 6)))
+	told = w.mission.strongholds(w)
+	ok(told[0].active and told[0].life < 1.0 and not told[1].active, "one is fought for")
+	w.kill(den, null)
 	w.step()
+	ok(not w.mission.strongholds(w)[0].alive and w.mission.strongholds(w).size() == 2, "burnt it is still told of")
 	ok(is_equal_approx(foe.budget(w, 10.0), full * 0.75), "a base less, a quarter less in every wave")
 	# the hall
 	w = game()
