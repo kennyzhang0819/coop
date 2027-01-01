@@ -191,3 +191,21 @@ First Light is an arum as high as a tower that once opened at dawn and has not l
 ![Sundial near by, in the game, and its clips](images/units/sundial.jpg)
 
 Sundial is the stump of a tree so old that one counts its years as hours, with twelve flowers round the rim; the hour is a snail. The owner's is the leaf of the new shoot, which is the hand, and two at the foot. `idle`, 24 seconds: the snail goes once round, the flowers open before it and close behind. `work`: a day in four seconds. Death: all hours strike at once, then they shut for good. Weak: the snail is small in the game; one reads the open flowers first.
+
+### Loom
+
+![Near by, in the game, and how it ends](images/units/loom.jpg)
+
+Two saplings bent toward each other, a bough tied across them, and a cloth of leaf that comes down over a roll and runs out over the ground like a path; its broad borders are the owner's. Who weaves it is a fat caterpillar on the upper bough, humping there and back under elder blossom. `work`: the shuttle flies, the threads change, and something behind the cloth presses a knee and a fist against it. Death: the saplings spring apart, the cloth sinks, and out of the caterpillar comes a moth and flies away. Each sapling is a `grown` of its own: melted into one they would stretch like rubber as they part. Weak: there is no opening for who comes out; he simply stands before it.
+
+### Dew Still
+
+![Near by, in the game, and how the dew is handed down](images/units/dew_still.jpg)
+
+A winding stalk with three bells of lily of the valley, and four cupped leaves that hand the dew on, one to the next, down into a bowl of light: each bends under the drop and lets it slide. Dew is the point here, so its light is pale mint instead of amber. At the bowl drinks a snail, its shell in the owner's colour, as are the two ribbons at the top; its horns draw in when a drop falls. Death: all drops come down at once, the stalk sinks winding, and the snail shuts itself in and rolls away. Weak: nothing in the model shows how full it is, or that it is giving.
+
+### Pitcher
+
+![Near by, in the game, and as it spits](images/units/pitcher_pit.jpg)
+
+A pitcher plant with a fat lip of the owner's colour and sap inside. In its mouth sits a tree frog and holds on to the lip: its eyes are why nobody hides here. `idle`: it breathes, he looks left and right, and once the lid claps at a fly. `attack`: it is already full as the clip begins (the shot leaves at once), spits with its whole body, and the frog ducks. It turns to whom it shoots (`TURNS` in `view/units3d.gd`). Death: it sags like a sack, and the frog leaps out. Weak: from behind one sees only the lid and the belly.
