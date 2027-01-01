@@ -189,14 +189,17 @@ def slab(c, img, x, y, size, tone):
     for i in range(6):
         a = turn + i * 1.047 + c.r.uniform(-0.22, 0.22)
         d = np.maximum(d, u * math.cos(a) + v * 1.15 * math.sin(a) - c.r.uniform(0.58, 1.0))
+    d += 0.05 * np.sin(u * 9 + turn) * np.sin(v * 8 + turn * 2)
     sub = img[y0:y1, x0:x1]
-    sub += (sub * np.array([0.62, 0.62, 0.76]) - sub) * step(0.14, 0.0, d)[..., None]
-    t = np.broadcast_to(tone, u.shape + (3,)) * (1 + 0.05 * np.sin(u * 5 + v * 3 + turn))[..., None]
-    rim = step(-0.17, -0.06, d)
-    t = mix(t, tone * 1.25, rim * step(0.1, -0.4, u * 0.6 + v))
-    t = mix(t, tone * np.array([0.72, 0.72, 0.84]), rim * step(0.0, 0.5, u * 0.6 + v))
-    dust = step(0.25, 0.75, u * math.cos(turn) + v * math.sin(turn)) * 0.8
-    sub += (t - sub) * (step(0.02, -0.03, d) * (1 - dust))[..., None]
+    under = step(0.30, 0.0, d + 0.10 * (u * 0.6 - v * 0.3)) * 0.55
+    sub += (sub * np.array([0.66, 0.68, 0.80]) - sub) * under[..., None]
+    t = np.broadcast_to(tone, u.shape + (3,)) * (1 + 0.06 * np.sin(u * 5 + v * 3 + turn))[..., None]
+    rim = step(-0.34, -0.06, d)
+    t = mix(t, tone * 1.13, rim * step(0.1, -0.5, u * 0.6 + v))
+    t = mix(t, tone * np.array([0.82, 0.82, 0.90]), rim * step(0.0, 0.6, u * 0.6 + v))
+    w = u * math.cos(turn) + v * math.sin(turn) + 0.16 * np.sin(u * 7 + turn) * np.cos(v * 6)
+    buried = np.maximum(step(-0.10, 0.42, w), 0.18)  # earth has crept over one side
+    sub += (t - sub) * (step(0.03, -0.10, d) * (1 - buried))[..., None]
 
 
 def flower(c, img, x, y, size, tone):
@@ -249,13 +252,15 @@ def paint(box, size, seed, fine):
     g = mix(g, WILD, wild * 0.70)
     for q in PLAN.get("clear", []):
         g = mix(g, LIT, step(q[2], q[2] * 0.3, np.hypot(c.x - q[0], c.y - q[1]) + (n2 - 0.5) * 3) * 0.6)
-    near = -water
+    near = -water + 0.6  # the bank stands that far beyond the last dry cell
     g = mix(g, col("#68805c"), step(5.0, 2.2, near + (n2 - 0.5) * 2) * 0.6)
     s = mix(mix(np.broadcast_to(SAND, c.x.shape + (3,)), SANDLIT, step(0.0, -1.5, way) * 0.8), SANDEDGE, step(-0.75, -0.05, way) * 0.45)
     on_way = step(0.16, -0.16, way)
     g = mix(g, DEEP * 0.95, step(0.9, 0.1, way) * 0.35)  # the meadow is a little darker where it meets the road
     g = mix(g, s, on_way)
     g = mix(g, SHORE, step(1.15, 0.45, near + (n3 - 0.5) * 0.8))
+    for q in PLAN.get("bare", []):
+        g = mix(g, GRASS, step(q[2] * 1.1, q[2] * 0.5, np.hypot(c.x - q[0], c.y - q[1]) + (n3 - 0.5) * 1.5) * step(-0.1, 0.3, near))
     g = mix(g, MUD, step(0.15, -0.7, near))
     gap = step(-0.1, 0.25, rock) * (1 - step(-0.15, 0.25, up))  # under the cliffs
     g = mix(g, mix(np.broadcast_to(ROCK * 0.82, c.x.shape + (3,)), MOSS * 0.8, n2), gap)

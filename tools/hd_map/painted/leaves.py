@@ -15,7 +15,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
 N, M, S = 8, 256, 3
 # deep, middle, light, sun
 GREEN = ("#31594f", "#4f7d47", "#7ba24d", "#b2c862")
-BLUE = ("#25505a", "#39715f", "#5b9568", "#93bd7c")
+BLUE = ("#234a45", "#386a4b", "#5b8f55", "#92b56c")
 ROSE = ("#7b5470", "#b87684", "#dd9f98", "#f4cdb4")
 SUN = (-0.50, -0.36, 0.79)
 # trunk: height, width; clumps: x, y, z, radius
@@ -24,7 +24,7 @@ OAKS = {
     "oak_b": (2.6, 0.46, 0, [(0.5, 0.2, 4.6, 1.4), (-1.1, 0.3, 4.0, 1.2), (1.6, -0.7, 3.7, 1.05), (-0.1, -1.2, 3.7, 1.1), (0.9, 1.4, 3.9, 1.0)]),
     "oak_c": (3.4, 0.60, 2, [(0.2, 0.0, 5.5, 1.55), (1.8, 0.2, 4.6, 1.3), (-1.6, 0.3, 4.8, 1.35), (-0.5, 1.7, 4.8, 1.25), (0.9, -1.6, 4.3, 1.2), (-1.0, -1.4, 4.1, 1.15)]),
 }
-FIRS = {"fir_a": (6.4, 0.34, 2.05, 5), "fir_b": (5.0, 0.28, 1.7, 4)}  # height, trunk, spread, tiers
+FIRS = {"fir_a": (6.4, 0.34, 2.10, 4), "fir_b": (5.0, 0.28, 1.7, 3)}  # height, trunk, spread, tiers
 
 
 def rgb(h):
@@ -89,10 +89,13 @@ def shingle(seed, tones, t, narrow):
             k = (i + 0.5) / n * 2 - 1 + r.uniform(-0.10, 0.10)
             x = 0.5 + k * (0.33 if row else 0.27)
             a = math.pi / 2 - k * (0.62 if not narrow else 0.35) + r.uniform(-0.16, 0.16)
-            q = 0.16 * row + r.uniform(-0.10, 0.10)  # the upper rows lie deeper in shade
+            q = (0.16 if not narrow else 0.34) * row + r.uniform(-0.10, 0.10)  # the upper rows lie deeper in shade
             tone = body + (down - body) * max(0, q) * 1.1 + (up - body) * max(0, 0.30 - q) * 0.7
             le = l * r.uniform(0.82, 1.08) * (1 - 0.18 * abs(k)) * (1.0 if not narrow else 1.06)
-            c.leaf(x, y + 0.05 * abs(k), a, le, (0.112 if not narrow else 0.062) * r.uniform(0.85, 1.15), tone, tone + (up - tone) * (0.75 if r.random() < 0.6 else 0.25), tone + (down - tone) * 0.55)
+            wide = (0.112 if not narrow else 0.080) * r.uniform(0.85, 1.15)
+            ink = tone * 0.35 + down * 0.35
+            c.leaf(x + 0.008, y + 0.05 * abs(k) + 0.016, a, le * 1.03, wide * 1.16, ink, ink, ink)  # the joint under each leaf
+            c.leaf(x, y + 0.05 * abs(k), a, le, wide, tone, tone + (up - tone) * (0.75 if r.random() < 0.6 else 0.25), tone + (down - tone) * 0.55)
     return c.done()
 
 
@@ -208,33 +211,35 @@ class Mesh:
 
 def fir_tiers(h, spread, n):
     """z of the edge, radius, height of each skirt, from below."""
-    return [(h * (0.24 + 0.68 * i / n), spread * (1 - 0.86 * i / n), h * 0.30 * (1 - 0.25 * i / n)) for i in range(n)]
+    return [(h * (0.24 + 0.62 * i / n), spread * (1 - 0.74 * i / n), h * 0.20 * (1 - 0.25 * i / n)) for i in range(n)]
 
 
 def fir(seed, h, spread, n):
+    """Skirts that stand well off each other: each lies in the dark of the one above, its ragged edge in the sun."""
     m = Mesh(seed)
     r = m.r
     for z, q, t in fir_tiers(h, spread, n):
-        m.heart((0, 0, z + t * 0.36), q * 0.50, 1, t * 0.40 / (q * 0.50), 1)
-        for ring, (k, o) in enumerate(((1.0, 0.0), (0.60, 0.40))):
-            c = max(4, round(6.283 * q * k / 0.56))
-            turn = r.random() * 6.28
+        m.heart((0, 0, z + t * 0.30), q * 0.52, 1, t * 0.32 / (q * 0.52))
+        c = max(7, round(6.283 * q / 0.66))
+        turn = r.random() * 6.28
+        for under in (1, 0):
             for i in range(c):
-                a = turn + 6.28319 * (i + r.uniform(-0.2, 0.2)) / c
+                a = turn + 6.28319 * (i + 0.5 * under + r.uniform(-0.16, 0.16)) / c
                 w = np.array([math.cos(a), math.sin(a), 0])
-                s = np.array([-math.sin(a), math.cos(a), 0]) * r.uniform(0.34, 0.46) * (0.55 + 0.45 * min(1, q))
-                l = r.uniform(0.92, 1.10)
-                foot, tip = w * q * k * 0.12, w * q * k * l
-                zt, zb = z + t * (0.62 + o), z + t * (o * 0.9) - r.uniform(0, 0.10)
-                lit = w[0] * SUN[0] + w[1] * SUN[1] + 0.56 - 0.62 * ring + r.gauss(0, 0.09)
-                tone = 3 if lit > 0.74 else 2 if lit > 0.40 else 1 if lit > 0.08 else 0
-                mid = (foot + tip) / 2
-                rows = [(foot + (0, 0, zt) - s * 0.6, foot + (0, 0, zt) + s * 0.6), (mid + (0, 0, zb + (zt - zb) * 0.55) - s, mid + (0, 0, zb + (zt - zb) * 0.55) + s), (tip + (0, 0, zb) - s, tip + (0, 0, zb) + s)]
-                m.strip(rows, (4 + tone) * 3 + r.randrange(3))
-    for i in range(6):  # the top
-        a = i * 1.047 + 0.4
-        w, s = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]) * 0.26
-        m.strip([((0, 0, h) - s * 0.5, (0, 0, h) + s * 0.5), (w * 0.34 + (0, 0, h - 0.75) - s, w * 0.34 + (0, 0, h - 0.75) + s)], (4 + (3 if w[0] < 0 else 2)) * 3 + i % 3)
+                s = np.array([-math.sin(a), math.cos(a), 0]) * 6.283 * q / c * r.uniform(0.62, 0.80)
+                l = r.uniform(0.86, 1.12) * (1.0 if not under else 1.04)
+                foot, tip = w * q * 0.10, w * q * l
+                zt, zb = z + t * 1.15 - 0.10 * under, z - r.uniform(0, 0.16) - 0.14 * under
+                lit = w[0] * SUN[0] + w[1] * SUN[1] + 0.50 + r.gauss(0, 0.07)
+                tone = 0 if under else 3 if lit > 0.72 else 2 if lit > 0.30 else 1
+                mid = (foot + tip) * 0.5
+                zm = zb + (zt - zb) * 0.62
+                m.strip([(foot + (0, 0, zt) - s * 0.35, foot + (0, 0, zt) + s * 0.35), (mid + (0, 0, zm) - s * 0.8, mid + (0, 0, zm) + s * 0.8), (tip + (0, 0, zb) - s, tip + (0, 0, zb) + s)], (4 + tone) * 3 + r.randrange(3))
+    for i in range(7):  # the top
+        a = i * 0.898 + 0.4
+        w, s = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]) * 0.24
+        q = h * 0.085
+        m.strip([((0, 0, h) - s * 0.3, (0, 0, h) + s * 0.3), (w * q + (0, 0, h * 0.84) - s, w * q + (0, 0, h * 0.84) + s)], (4 + (3 if w[0] < 0 else 2)) * 3 + i % 3)
     return m
 
 

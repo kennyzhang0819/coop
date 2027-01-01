@@ -85,8 +85,18 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			if y > 1.0:
 				at = Transform3D(at.basis, Vector3(at.origin.x, -1.05, at.origin.z))
 				put(ROCKS + "wall_a", at, _tone())
-			elif _off(ROCKS + "bank_a", at):
-				put(ROCKS + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
+			elif _bare(p):
+				next = gone + 1.1
+				_hang(p - out * 0.10, y, out, 1.1)
+			elif _rng.randf() < 0.20: # a gap, and the stone that left it
+				next = gone + _rng.randf_range(0.9, 1.6)
+				_hang(p - out * 0.10, y, out, 0.8)
+				_stone_at(p + out * _rng.randf_range(0.7, 1.5), -0.95, _rng.randf_range(0.6, 1.0))
+			else:
+				at.basis = at.basis.scaled_local(Vector3(_rng.randf_range(0.72, 1.12), _rng.randf_range(0.90, 1.07), _rng.randf_range(0.8, 1.35)))
+				next = gone + 2.0 * at.basis.x.length()
+				if _off(ROCKS + "bank_a", at):
+					put(ROCKS + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
 		elif y < 0.55:
 			next = gone + 1.5
 			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
@@ -130,6 +140,14 @@ func _scree(p: Vector2, out: Vector2) -> void:
 				return
 
 
+## Where the meadow runs down to the water without stones.
+func _bare(p: Vector2) -> bool:
+	for q: Array in _land.look.get("bare", []):
+		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
+			return true
+	return false
+
+
 ## Whether rock comes up through the meadow behind the edge, more than a rim wide.
 func _juts(piece: String, at: Transform3D) -> bool:
 	var g := _land.real
@@ -137,7 +155,7 @@ func _juts(piece: String, at: Transform3D) -> bool:
 		var q := at * v
 		var inside := true
 		for d: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			inside = inside and g.cell(floori(q.x + d.x * 0.45), floori(q.z + d.y * 0.45)) != 0
+			inside = inside and g.cell(floori(q.x + d.x * 0.30), floori(q.z + d.y * 0.30)) != 0
 		if inside and q.y > g.height_at(Vector2(q.x, q.z)) - 0.04:
 			return true
 	return false

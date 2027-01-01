@@ -53,7 +53,7 @@ def paint(mat, spec, what):
         p = k.n("SeparateXYZ")
         k.put(g.outputs["Position"], p.inputs[0])
         c = k.mix(c, k.mix(lin("#838cab"), lin("#ffffff"), k.range(p.outputs[2], *HIGH)), 1.0, "MULTIPLY")
-    shade = k.math("MULTIPLY", k.range(k.ao(0.35), 0.15, 0.95, 0.55, 1.0), k.range(k.ao(1.4), 0.1, 0.9, 0.62, 1.0))
+    shade = k.math("MULTIPLY", k.range(k.ao(0.35), 0.15, 0.95, 0.38, 1.0), k.range(k.ao(1.4), 0.1, 0.9, 0.62, 1.0))
     m = k.n("CombineColor")
     for i in range(3):
         k.put(k.math("POWER", shade, (1.25, 1.1, 0.72)[i]), m.inputs[i])  # shade leans to violet
