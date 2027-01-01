@@ -38,6 +38,71 @@ Numbers: `data/missions/freight.json`, times in seconds.
 - **The escort is a fight of its own**: nearly always all of it falls before the engine does.
 - A tick takes 1.0 to 1.5 ms, 25.7 at the very worst with four games side by side (50 are allowed).
 
+## The Long Night (design)
+
+The large moor, alone. **By day one goes out and burns, by night one holds.** `data/missions/long_night.json`, `sim/missions/long_night.gd`.
+
+- **Won** when every house of the Blight is burned: about 30, in ten hamlets and its heart. **Lost** when the last hall falls.
+- **Three roads lead to the base, and each is fed by the hamlets beside it.** When the last house beside a road is burned, nobody comes that way any more. So one chooses which side falls silent first: the north is rich and far, the east short, the south winding.
+- **By night** the swarm rises at the feet of the three roads, in a stream and not in one wave. Most of it goes where the army is, a part for the houses. At daybreak whatever is left of it burns. Burned houses take up to half of a night away, yet each night is worse than the one before.
+- **The night's monsters.** Four there are, three come in a game, in an order the seed draws: one from the second night on, one more each night. Driven off by night it is back the next one, with the wounds it had. By day it sleeps in its lair, which the map shows once it has come: who goes there kills it for good, 200 ore and 150 oil. **That is the bonus, 3 of 3.**
+
+| Monster | What it does | The answer |
+| --- | --- | --- |
+| **The Swollen One** | walks slowly at the houses; where it falls a circle swells for 1.6 s, and then it bursts | shoot it far from home, then step back |
+| **The Howler** | keeps behind the swarm and howls: all round it run and bite 40% faster | go out to it, or outrange it |
+| **The Gravekite** | flies; drops rot on the thickest crowd, a circle 1.5 s before | something that hits flyers, and no crowds |
+| **The Tall One** | strikes the ground, a wide circle, and hits like a ram | step out, shoot on |
+
+Minute by minute, on Normal:
+
+| | |
+| --- | --- |
+| 0:00 day 1 | one hall, 12 workers. The Bull below the hall; a first small hamlet at the mill, two houses and four Shamblers, can burn before dusk |
+| 3:20 | "Night in 60 seconds" and from which sides |
+| 4:20 night 1 | 75 s: a dozen or two weak ones, one after the other |
+| 5:35 day 2 | 2:30 long, as each day. One or two hamlets, a first expansion |
+| 8:05 night 2 | the first monster |
+| 9:30 day 3 | the army is worth something: two or three hamlets, or one and a lair |
+| 12:00 night 3 | the second monster, and the first large ones of the mix |
+| 13:35 day 4 | the heart, if two sides are silent |
+| 16:05 night 4 | all three; twice night 3 |
+| 17:50 day 5 | the last day one should need. Night 5 is made to be lost by who still has half of it before him |
+
+**Why again**: three mixes of foes, four monsters in another order each game and with other lairs, and the choice of the side.
+
+## The Old Bell (design)
+
+The large mesa, alone. **Hold the temple in the middle, strike at what feeds the assault, and choose when to ring.** `data/missions/old_bell.json`, `sim/missions/old_bell.gd`.
+
+- **Won** when eight assaults are beaten; the eighth brings **the Bellbreaker**. **Lost** when the bell breaks, or the last hall falls.
+- Assaults come down three canyons, west, south and east: one at first, then two, in the end all. Each is announced 60 s ahead, with its sides. They go for the bell and not for the base; only on Hard and Cruel small raids go there.
+- **The bell is the player's, and ringing it cracks it.** Each toll takes a part of its life; it mends only slowly. 20 s between two tolls.
+
+| Toll | Costs | Does |
+| --- | --- | --- |
+| **of Stone** | 12% | every foe within 16 stands still for 5 s. The great ones only stagger, for 2 |
+| **of Mending** | 8% | all of ours within 16, flesh, wood and iron, get back 40% of their life in 8 s |
+| **of Calling** | 5% | the whole army stands by the bell, wherever it was. So one may dare to be far away |
+
+- **Three feeders**, a den with a garrison in each canyon's depth. A feeder destroyed halves everything that comes from its side, gives the bell 15% of its life back, and pays 200 ore and 150 oil. **All three: the bonus.** They grow stronger with the clock, so early is cheaper, and the army is away meanwhile.
+- **The Bellbreaker** strikes the ground (a wide circle, 1.6 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell. The first time he has lost half his life he calls a last crowd.
+
+Minute by minute, on Normal:
+
+| | |
+| --- | --- |
+| 0:00 | one hall, 12 workers; two Bulls at home. Four Shamblers stand at the temple, and who drives them off can ring |
+| 3:45 | 1st assault, one side, six or eight weak ones |
+| 5:30, 7:15 | 2nd, 3rd: another side, then two at once |
+| 7:45 to 9:00 | the first good chance for a feeder |
+| 9:00, 10:45 | 4th: one side, heavy. 5th: two |
+| 12:30, 14:15 | 6th: all three. 7th: two, heavy |
+| 16:00 | 8th: the Bellbreaker from the heart of the Blight, and two sides with him |
+| about 17:30 | the end |
+
+**Why again**: which sides come when is drawn by the seed, and three mixes; whether one plays with the bell (many tolls, no feeder) or with the clock (three feeders, no toll) are two different games, and the three commanders want different ones.
+
 ## The enemy
 
 `foe.gd`, for every mission. It gets nothing beyond its budget.
