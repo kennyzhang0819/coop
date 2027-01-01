@@ -1,11 +1,11 @@
 {
-"grow": [60, 70, 17],
+"grow": [60, 70, 16],
 "most": 70,
 "bite": 150,
 "halls": 0.5,
 "mixes": {
 "flood": {"name": "The Flood", "units": [["shambler", 4, 0], ["runner", 3, 2], ["bloater", 1, 5], ["brute", 3, 5], ["hulk", 2, 12]]},
 "bile": {"name": "The Bile", "units": [["slinger", 4, 0], ["shambler", 2, 0], ["ghoul", 2, 4], ["brute", 2, 6], ["warlord", 2, 11]]},
-"giants": {"name": "The Giants", "units": [["shambler", 3, 0], ["slinger", 2, 0], ["brute", 4, 4], ["hulk", 3, 10], ["warlord", 1, 13]]}
+"giants": {"name": "The Giants", "units": [["shambler", 3, 0], ["slinger", 2, 0], ["brute", 4, 5], ["hulk", 3, 11], ["warlord", 1, 13]]}
 }
 }
