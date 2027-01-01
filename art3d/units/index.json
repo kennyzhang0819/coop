@@ -1069,22 +1069,6 @@
    }
   }
  },
- "tavern": {
-  "faction": "blight",
-  "height": 3.16,
-  "wide": 3.02,
-  "tris": 4294,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.7,
-    "loop": false
-   }
-  }
- },
  "tunnel_worm": {
   "faction": "beasts",
   "height": 2.13,

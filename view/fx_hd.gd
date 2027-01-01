@@ -88,7 +88,7 @@ var _cause := {} # who was last hit -> {how, way, at}
 var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
-const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35]} # when the light of a painted house of the Blight bursts, and when it has come down
+const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50]} # when the light of a painted house of the Blight bursts, and when it has come down
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
