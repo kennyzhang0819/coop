@@ -100,6 +100,7 @@ def sprout():
 
 def root_mole(textures=True):
     m = Model("root_mole", "plants", size=512)
+    m.zoom = 0.95
     m.bone("hull", (-0.05, 0, 0.28))
     m.bone("head", (0.14, 0, 0.29), "hull")
     m.bone("nose", NOSE, "head")

@@ -1,11 +1,11 @@
 {
  "faction": "plants",
- "height": 0.79,
- "wide": 1.34,
+ "height": 0.75,
+ "wide": 1.28,
  "tris": 3976,
  "parts": 31,
  "bones": 15,
- "stride": 1.3,
+ "stride": 1.235,
  "look": {
   "head": 0.6
  },
