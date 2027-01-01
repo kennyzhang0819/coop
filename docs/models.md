@@ -167,7 +167,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Dew Lens | a drop as large as a man that nothing touches, a wreath that turns round it |
 | Sun Reed | a sunflower whose heart is a sun, on four reeds |
 | Root Mole | a seed that has just sprouted: two halves of its coat on his back, the sprout between |
-| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom |
+| Bloomwood | a heart-shaped door with a hearth behind it, under five clouds of blossom (made anew: [painted-plants.md](painted-plants.md)) |
 
 **What makes them one side.** Dark bark in strands, polished husks with a pale rim, ivory thorns, few large leaves with veins, amber light in seeds and sap. The owner's colour is always on leaves or petals that lie flat on top.
 
@@ -182,7 +182,7 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | `cushion`, `blossom` | a tier of foliage: a dome with leaves baked on, and real ones round its rim; flowers |
 | `thorn`, `vine`, `stem`, `sappy` | the rest |
 
-- The Bloomwood's pictures are 2048 (12 MB on the card), and its full bake takes 5 to 8 minutes; the others one or two.
+- The Bloomwood's pictures are 2048 (8 MB on the card), and its full bake takes five minutes; the others one or two.
 - What shines is painted a step darker than seems right in `unit_shot.gd`: the map's light bleaches it. The Dew Lens needed that twice.
 - In the withering deaths (`death`) colour and light go out: `fades` in the clip's facts says from and to which second, and the view does it.
 - `tests/plants_check.gd` looks after the charge in a running board. The drop of the Dew Lens is turquoise like its beam: in blue it was lost among the owner's leaves.

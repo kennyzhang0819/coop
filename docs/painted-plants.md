@@ -149,3 +149,19 @@ A paper lantern of a husk, smoke-grey with dark veins and moonlight in it, and u
 ![Near by, in the game, and how it calls](images/units/canopy_ark.jpg)
 
 An old whale of silvered driftwood that carries a wood on its back: five crowns in different greens, every fifth leaf cream, as on the handkerchief tree. Its flukes are leaves, and the two big side fins are the owner's. Six jade knots along its flanks light one after the other when it shoots. Each ability has its own act: for the canopy the whole wood spreads wide, for the slowing of time it makes one long stroke of the tail, and to call its own it sings, with its mouth opening three times. Deaths: it goes out and sinks to the ground with its wood; the wood flies off in crowns and the bare hull comes down flat; it burns to a black trunk. Weak: from above the wood hides the knots on the far side, and the slow stroke of the tail is a quiet sign beside the clock on the ground.
+
+## The houses
+
+They look along -y, toward the camera, and somebody lives in each. Warm wood is the ground of all, sap of amber their light, and what one has to know stands where the camera sees it: nothing before the sign, blossom behind and beside it. The owner's colour is flowers, a ribbon, a leaf beside the door.
+
+### Bloomwood
+
+![Near by, in the game, and while an Ark grows](images/units/bloomwood.jpg)
+
+An old tree whose two boughs have grown into a heart, and between them hangs its own, of amber, and beats twice, as hearts do. Apple blossom stands behind and beside it, never before. In the foot is a round door with light in it, where a Root Mole lives (the painted one of `root_mole.py`): it looks left and right, sniffs, and goes in for a while. The flowers and the two long leaves beside the door are the owner's. `work`, while an Ark is in the queue: the top crown swells and a whale's tail of leaves comes up out of it and slaps twice; the mole looks up at it. Death: one last beat, the heart falls and rolls out on the steps, then the boughs that held it break apart. Thick boughs use `Old` instead of `Limb`: with that one the grain of a bough so thick runs zigzag. Weak: from behind (never seen in the game, all houses look one way) the heart is half hidden; the mole's face is dark at the game's distance, its nose and hands say who it is.
+
+### Sap Tap
+
+![Near by, in the game, and how it ends](images/units/sap_tap.jpg)
+
+A cask that grew: nine staves of bark round a well of sap, held by hoops of vine and a ribbon of the owner's; through a spout it drips into a cup of leaves. Who taps it is a woodpecker on the last dead bough, with a crest of the owner's: a burst of blows, a look round, another burst, a shake of its wings. Death: the sap swells, the bird flies off, and the staves fall open like a flower. Weak: its feet are plain pegs.

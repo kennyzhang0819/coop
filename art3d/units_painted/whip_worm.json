@@ -1,0 +1,32 @@
+{
+ "faction": "beasts",
+ "height": 2.0,
+ "wide": 1.92,
+ "tris": 4624,
+ "parts": 28,
+ "bones": 15,
+ "clips": {
+  "idle": {
+   "seconds": 9.0,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.9,
+   "loop": false,
+   "hit": 0.27
+  },
+  "s_idle": {
+   "seconds": 9.0,
+   "loop": true
+  },
+  "s_attack": {
+   "seconds": 0.9,
+   "loop": false,
+   "hit": 0.27
+  },
+  "death": {
+   "seconds": 2.2,
+   "loop": false
+  }
+ }
+}
