@@ -11,6 +11,36 @@
 | enemy | south east on high ground, south west | east and south east | both ends of the dry river |
 | rails | two, right across | | |
 
+## The new ones, 240x240 (plans)
+
+The owner (1 January 2027): "the maps still feel too small ... make the map scale/art changes", "make the maps 1:1". So twice the land, square, and new places rather than longer empty ways. `moor_wide`, `foundry_wide`, `mesa_wide` stand beside the old maps in the simple art until they are painted; then they take their place and names. Walk them: "Large moor" on the start page, or `-- map=moor_wide` (`foundry_wide`, `mesa_wide`).
+
+| Old beside new, the white frame is one screen | Plan |
+| --- | --- |
+| ![](images/maps/moor_wide-beside.jpg) | [moor](images/maps/moor_wide-plan.jpg) |
+| ![](images/maps/foundry_wide-beside.jpg) | [foundry](images/maps/foundry_wide-plan.jpg) |
+| ![](images/maps/mesa_wide-beside.jpg) | [mesa](images/maps/mesa_wide-plan.jpg) |
+
+Orange a Bull, violet a Hexer, red the Brothers.
+
+| An Archer from the start | moor | foundry | mesa |
+| --- | --- | --- | --- |
+| first camp | 9 s | 9 s | 9 s |
+| first place that matters | 29 s, the north bridge | 24 s, the upper track | 31 s, the western shelf |
+| the middle | 45 s, the isle | 49 s, the middle bridge | 47 s, the temple |
+| the nearer Blight base | 73 s | 57 s | 78 s |
+| the Blight's heart | 89 s | 93 s | 93 s |
+| ways to the heart that keep apart | 3 | 3 | 3 |
+
+- **One start** in the north west on high ground, twice the building room of before. The place beside it is an expansion on the same high ground, or an ally's start.
+- Five more expansions, two of them far off; 14 camps, ten near home as before and four further out.
+- Ways are 12 cells wide at their narrowest (ramps, the causeway), 16 and more elsewhere; on the foundry the catwalk is 8, as a fourth way over the chasm.
+- No screen without something on it: `Wide.fill` puts small islands for props (`quiet` in `scenery`) where a screen would be empty.
+- For who paints, in the JSON: `lanes` [{name, wide, line}], where armies go; `places` [{name, kind, at, r, what}], all that deserves a floor and a story (`start`, `expansion`, `crossroads`, `objective`, `camp`, `bridge`, `ramp foot`, `ruin`); `islands` [[x0, y0, x1, y1]], boxes of rock of at least 5x5 near starts and lanes, where tall things may stand. Pale lines and pink circles on the plans.
+- What a tick costs with 200 units a side walking across and fighting: 5.2, 5.0, 5.0 ms against 4.7 on the old ones, 11.9 at worst (50 are allowed). Measured in the cloud, headless.
+
+`python3 tools/maps_wide.py [moor|foundry|mesa] [compare]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/wide_check.gd`. Night Freight still runs on the old foundry.
+
 ## What the JSON holds besides the known
 
 - `sights`: 11 or 12 places worth a picture: `name`, `cell` (what the camera looks at; may lie over a chasm), `what` stands there, `shot` (true for the three best for a battle).
