@@ -1414,32 +1414,6 @@
    }
   }
  },
- "puffer": {
-  "faction": "beasts",
-  "height": 0.94,
-  "wide": 1.03,
-  "tris": 2334,
-  "stride": 0.7,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.3,
-    "loop": false,
-    "hit": 0.2
-   },
-   "death": {
-    "seconds": 0.8,
-    "loop": false
-   }
-  }
- },
  "puffer_pit": {
   "faction": "beasts",
   "height": 1.72,
@@ -1654,45 +1628,6 @@
    "death": {
     "seconds": 0.8,
     "loop": false
-   }
-  }
- },
- "snapper": {
-  "faction": "beasts",
-  "height": 1.0,
-  "wide": 1.74,
-  "tris": 3490,
-  "stride": 0.85,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.55,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.2
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   },
-   "set": {
-    "seconds": 0.9,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "s_attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.15
    }
   }
  },
