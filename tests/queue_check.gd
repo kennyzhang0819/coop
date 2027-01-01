@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/queue_check.gd
-## The queues of houses in the stroke: five places, who is idle, a press takes one out, what is missing stands at the ore.
+## The queues of houses in the stroke: five places, who is idle, the last cell of the grid takes one out, what is missing stands at the ore.
 
 var bad := 0
 var board: Node
@@ -35,12 +35,12 @@ func _init() -> void:
 	# one alone
 	play.select.put([a.id])
 	await _frames()
-	ok(_spots("q%d_" % a.id).size() == 3, "the three in the queue can be pressed")
+	ok(_spots("q%d_" % a.id).size() == 3, "the three in the queue are shown")
 	var rows: Array = hud.rows_of(a)
 	ok(rows.size() == 5 and rows[2].live == false and rows[3].has("empty"), "two at work, one waits, two places are free")
 	var ore: float = world.players[0].ore
-	_spots("q%d_2" % a.id)[0].act.call()
-	ok(a.queue.size() == 2 and world.players[0].ore == ore + 50.0, "a press takes it out, and all of it comes back")
+	play.card.squares()[14].act.call()
+	ok(a.queue.size() == 2 and world.players[0].ore == ore + 50.0, "the last cell of the grid takes the last out, and all of it comes back")
 	# two together
 	play.select.put([a.id, b.id])
 	await _frames()
@@ -69,4 +69,4 @@ func _frames() -> void:
 
 
 func _spots(id: String) -> Array:
-	return hud.panel.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with(id) and s.has("act"))
+	return hud.panel.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with(id))

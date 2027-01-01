@@ -74,15 +74,15 @@ func t_mirage_ends_inside() -> void:
 func t_egg_and_stasis() -> void:
 	rich()
 	give("hive1")
-	var q := mine("blowfly")
-	cast(q, "to_gazer")
+	var q := mine("quillback")
+	eq(cast(q, "to_croc"), "", "begins")
 	run(1)
 	w.add_buff(q, "stasis", 3)
 	run(2)
 	w.hurt(q, 500.0, null)
-	eq(q.hp, 200.0, "nothing hurts it")
-	run(9.5)
-	eq(q.kind, "gazer", "and it still hatches")
+	eq(q.hp, q.hp_max, "nothing hurts it")
+	run(15.5)
+	eq(q.kind, "croc", "and it still hatches")
 
 
 func t_control_of_one_changing() -> void:

@@ -6,6 +6,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Keys := preload("res://view/keys.gd")
 const Houses := preload("res://view/houses.gd")
 const BACK := 14
+const GONE := {"id": "gone", "k": "Escape"}
 # which page of the hall has a house; what is not in here is on the second
 const BASIC: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower",
 	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
@@ -32,6 +33,9 @@ func squares() -> Array:
 		_house(out, us, d)
 	else:
 		_men(out, us, d)
+	for i in 15:
+		if out[i] == GONE:
+			out[i] = {}
 	Keys.deal(out)
 	return out
 
@@ -44,9 +48,9 @@ func by_key(key: String) -> Dictionary:
 	return {}
 
 
+## In the first free cell from there to the end of the grid, then in the middle row, then anywhere; never where Back is.
 func _put(out: Array, from: int, s: Dictionary) -> void:
-	for i in 15:
-		var at := (from + i) % 15
+	for at: int in range(from, BACK) + range(5, BACK) + range(0, 5):
 		if out[at].is_empty():
 			out[at] = s
 			return
@@ -199,9 +203,10 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 	for k: String in d.ups:
 		if k == "hive2" and w.players[0].up("hive1") == 0:
 			continue
+		if k == "hive1" and w.players[0].up("hive1") > 0: # the second stands where the first stood
+			continue
 		var s := _to_learn(k, done)
-		if not s.is_empty():
-			_put(out, next, s)
+		_put(out, next, s if not s.is_empty() else GONE) # what is known leaves its cell empty, and the others stay where they are
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, done))
 	if d.armed:

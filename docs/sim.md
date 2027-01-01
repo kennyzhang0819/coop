@@ -168,7 +168,7 @@ As in StarCraft II, from memory where no source could be read; each line has its
 |---|---|
 | 1 | can hurt the one who looks; casts, heals, or can take a form with a weapon; a tower; a Safehouse with people in it |
 | 2 | has a weapon, but none that hits the one who looks |
-| 3 | does no harm: Blowflies, Watchpods, carriers, eggs |
+| 3 | does no harm: Gazers, Watchpods, carriers, eggs |
 | 4 | a building without a weapon, one that is not done, has no power or is gummed up |
 
 The best class within its look, in it the nearest from skin to skin. A copy of a Mirage counts as what it looks like.

@@ -394,10 +394,16 @@ func glimmer(at: Vector3, r: float, burns: int, tint: Color, wait := 0.0) -> voi
 	light(at, tint, 2.0 + r * 1.4, r * 3.0, 0.3, wait)
 
 
+var _painted: RefCounted # a painted land knows by itself what lies where
+
+
 ## The colour of what lies here, as dust: a little paler and greyer than the ground it flies from.
 func earth(g: Vector3, much := 1.0) -> Color:
 	if units.dresser != _worn:
 		_wear()
+	if _painted != null:
+		var on: Color = _painted.dust(Vector2(g.x, g.z))
+		return Color(on.lerp(Color.WHITE * on.get_luminance(), 0.2).lightened(0.08), much)
 	if _grounds.is_empty():
 		return Color(EARTH, much)
 	var land: RefCounted = _worn.land
@@ -426,6 +432,8 @@ func _deck(p: Vector2) -> bool:
 ## Iron or stone lies here, not earth.
 func _hard(g: Vector3) -> bool:
 	earth(g)
+	if _painted != null:
+		return _painted.dust(Vector2(g.x, g.z)).a > 0.5
 	if _grounds.is_empty():
 		return false
 	if _deck(Vector2(g.x, g.z)):
@@ -437,12 +445,15 @@ func _hard(g: Vector3) -> bool:
 ## What a mark on this ground is tinted with: its picture is painted for foundry's earth.
 func _soil(g: Vector3) -> Color:
 	var c := earth(g)
-	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if not _grounds.is_empty() else Color.WHITE
+	return Color(minf(c.r / 0.44, 1.5), minf(c.g / 0.38, 1.5), minf(c.b / 0.35, 1.25)) if _painted != null or not _grounds.is_empty() else Color.WHITE
 
 
 func _wear() -> void:
 	_worn = units.dresser
 	_grounds.clear()
+	_painted = _worn.land if _worn != null and "land" in _worn and _worn.land != null and _worn.land.has_method("dust") else null
+	if _painted != null:
+		return
 	if _worn == null or not "theme" in _worn or not "land" in _worn or _worn.land.weights.is_empty():
 		return
 	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))

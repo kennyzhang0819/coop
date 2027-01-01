@@ -25,8 +25,6 @@ func speed_of(u: Unit) -> float:
 			if p.up("quill_speed"): s *= 1.25
 		"puffer":
 			if p.up("puffer_roll"): s *= 1.18
-		"blowfly":
-			if p.up("fly_speed"): s *= 2.92
 		"gazer":
 			if p.up("fly_speed"): s *= 1.8
 		"chopper":

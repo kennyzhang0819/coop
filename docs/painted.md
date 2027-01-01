@@ -13,7 +13,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
-| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg) | - | Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
+| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg) | - | Puffer Pit, Warren, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
@@ -26,7 +26,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | --- | --- |
 | moor | painted, the whole map |
 | mesa | painted, all of it |
-| foundry | HD |
+| foundry | painted, all of it |
 | trains, nights, bell | built by rule with older textures |
 
 Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
@@ -97,6 +97,7 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open.webp`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
 - **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
+- **Dust** flies in the colour of the ground: `open` also writes `dust.webp`, a dot a cell, whose alpha says where iron or cut stone lies.
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/hud/map.gd`; `Dresser.plan_of` says whether a map is shown painted.
@@ -119,6 +120,19 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 - **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+
+## The foundry
+
+[A fight at the casting floor](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg), [twelve views](images/painted/foundry_places.jpg); by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool shade that leans to teal, and only windows and molten iron are warm.
+
+- **Walls are built, not grown**: the straight walls, posts and chasm walls of the baked kit (`edges.upper.style` is `walls` in the theme), with painted pieces. Each thing is made in layers of one name, sets with a paint of their own: `brick`, and on it `iron`, `brass` and `lit`, which glows. `put` in `view/hd_painted/builder.gd` sets them together, and sees to it that there is one lamp a bend.
+- **Three grounds in large areas**: weathered iron with a breath of brown and verdigris, cinders from umber to plum, and copper-brown treads on ramps and bridges. Plates lie in fields, each cut its own way; seams fade under dust, one is missing here and there. Large areas keep clear of crimson, gold and violet, which are the owners' colours.
+- **In the plan**: `ramps` (found from the cells, with the way they go), `decks` (bridges), `molten` (gutters of iron that runs, with plates across), `rings`, `drags`, `blocks` (what stands there and how high, for its shade), `course` and `mouths` (the river of iron in the chasm and what feeds it).
+- **The chasm** (`painted_molten.gdshader`): a dark bed, a river with a clear edge and a bright middle that drifts, crusts that float on it. It is drawn whole in the shader; a stream needs its mouth in the wall too (`brick/mouth`).
+- **Light on the ground** before windows is `painted_glow.gdshader`.
+- **Places**: casting floor, steelworks, crane yard, the great chimney, the wreck, the north works.
+
+Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (five minutes).
 
 ## How to paint a unit, step by step
 
@@ -168,6 +182,8 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
 | Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
 | Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
+| Bone Altar | old bone over embers | the runner over the skull, the mole's apron, two strips |
+| Kennel | chestnut and cream quills | the striped awning |
 
 ## The Humans, painted
 

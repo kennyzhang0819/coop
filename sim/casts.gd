@@ -352,8 +352,6 @@ func _channel(u: Unit) -> bool:
 	if ab.has("grow"):
 		_become(u, ab.grow)
 		u.buffs.erase("egg")
-		if ab.grow == "gazer":
-			_renew_grounds()
 	elif ab.has("to"):
 		_become(u, ab.to)
 		if ab.has("aim"):

@@ -34,28 +34,19 @@ func t_wolf() -> void:
 	eq(w.speed_of(a) / x, 1.3, "30% faster on moss")
 
 
-func t_to_gazer() -> void:
-	var b := mine("blowfly")
-	eq(cast(b, "to_gazer"), "Needs Deep Den", "needs the second tier")
-	give("hive1")
-	w.players[0].ore = 40.0
-	eq(cast(b, "to_gazer"), "Not enough ore", "50 ore")
+func t_gazer_hatches() -> void:
 	rich()
-	b.hp = 100.0
-	eq(cast(b, "to_gazer"), "", "begins")
-	run(0.05)
-	eq(w.players[0].ore, 4950.0, "pays")
-	run(11.8)
-	eq(b.kind, "blowfly", "12 s in the egg")
-	run(0.5)
-	eq(b.kind, "gazer", "is one")
-	eq(b.hp, 100.0, "as hurt as before", 5.0)
-	ok(b.energy >= 50.0 and b.energy_max == 200.0, "and has energy: %s of %s" % [b.energy, b.energy_max])
-	w.recount()
-	eq(w.speed_of(b), 2.62, "speed")
+	var h := den()
+	h.larvae = 2
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "gazer"}), "Needs Deep Den", "needs the second tier")
+	give("hive1")
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "gazer"}), "", "straight from a larva")
+	eq(w.players[0].gas, 4950.0, "50 oil")
+	run(21.5)
+	var g: Unit = all("gazer")[0]
+	eq(w.speed_of(g), 2.62, "speed")
 	give("fly_speed")
-	eq(w.speed_of(b), 4.72, "Bigger Wings", 0.01)
-	eq(w.speed_of(mine("blowfly")), 2.63, "for both", 0.01)
+	eq(w.speed_of(g), 4.72, "Bigger Wings", 0.01)
 
 
 func t_egg() -> void:

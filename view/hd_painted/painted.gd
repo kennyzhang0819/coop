@@ -50,6 +50,8 @@ func _steps() -> void:
 	else:
 		_pool(Rect2(Vector2.ZERO, Vector2(ground.size)).grow(Ground.PAD))
 	_fires(look.get("fires", []))
+	if theme.has("layers"):
+		_pools(b.lamps)
 	if theme.has("mist"): # what the land ends in
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
@@ -97,6 +99,17 @@ func _abyss(q: Array) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_abyss.gdshader")
 	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
+	var tones: Array = theme.get("haze", [])
+	for i in tones.size():
+		m.set_shader_parameter(["deep_col", "haze_col", "lit_col"][i], Color(String(tones[i])))
+	if look.has("course"): # iron runs down there
+		m.shader = load("res://view/shaders3d/painted_molten.gdshader")
+		for what: String in ["course", "mouths"]:
+			var all := PackedVector3Array()
+			for v: Array in look[what]:
+				all.append(Vector3(v[0], v[1], v[2]))
+			all.resize(2 if what == "course" else 16)
+			m.set_shader_parameter(what, all)
 	_plane("abyss", m, Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1]), PaintedBuilder.HAZE)
 
 
@@ -119,6 +132,29 @@ func _fires(all: Array) -> void:
 	n.material_override = m
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.extra_cull_margin = 2.0
+	node.add_child(n)
+	materials.append(m)
+
+
+## The light that windows and lamps throw on the ground before them.
+func _pools(all: Array) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_glow.gdshader")
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	var q := PlaneMesh.new()
+	q.size = Vector2(6.0, 5.0)
+	all = all.filter(func(p: Vector3) -> bool: return absf(p.y - 1.0) < 0.1) # windows over low ground; a lamp on a post stands over two heights
+	many.mesh = q
+	many.instance_count = all.size()
+	for i in all.size():
+		var p: Vector3 = all[i]
+		many.set_instance_transform(i, Transform3D(Basis(), Vector3(p.x, 0.05, p.z)))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = many
+	n.name = "pools"
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(n)
 	materials.append(m)
 
