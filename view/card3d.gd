@@ -74,6 +74,8 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 		out[3] = _aim("patrol", "patrol", "P", "Patrol", "To a point and back, attacking what is near.")
 	if d.armed:
 		out[4] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
+	if d.has("worker"):
+		out[5] = _plain("gather", "dig", "G", "Back to Work", "To its patch or pump. Right click on ore or a pump to choose one.", func() -> void: play.orders.give({"t": "gather"}))
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, us))
 	if d.has("auto") and d.auto.has("heal"):

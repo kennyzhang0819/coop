@@ -46,10 +46,62 @@ func t_go_home() -> void:
 	var bull: Unit = all("moor_bull")[0]
 	bull.hp = 200.0
 	tell(a, {"t": "move", "p": MID + Vector2(0, 30)})
-	run(20)
+	wait_for(c, Camps.ASLEEP)
 	eq(c.state, Camps.ASLEEP, "back to sleep when he is gone")
 	ok(bull.pos.distance_to(c.posts[bull.id]) < 2.0, "at their places")
-	eq(bull.hp, bull.hp_max, "and whole again")
+	ok(bull.hp < 200.0 + bull.hp_max * 0.03, "with the wounds he had")
+	run(5)
+	var was := bull.hp
+	run(10)
+	ok(absf(bull.hp - was - bull.hp_max * 0.1) < bull.hp_max * 0.011, "a hundredth a second: %.0f of %.0f in ten" % [bull.hp - was, bull.hp_max])
+	w.hurt(bull, 50.0, null)
+	was = bull.hp
+	eq(c.state, Camps.ASLEEP, "asleep until the camp's turn")
+	run(3)
+	ok(bull.hp <= was, "a hit stops it")
+	run(120)
+	eq(bull.hp, bull.hp_max, "whole in the end")
+
+
+func wait_for(c: Dictionary, state: int) -> void:
+	for i in 300:
+		if c.state == state:
+			return
+		run(0.1)
+
+
+func t_hit_on_the_way_home() -> void:
+	var c := camp("bull")
+	var a := tough_one(mine("raider", 0, 9))
+	tell(a, {"t": "move", "p": MID + Vector2(0, 5)})
+	run(2.5)
+	tell(a, {"t": "move", "p": MID + Vector2(0, 30)})
+	wait_for(c, Camps.GOING_HOME)
+	eq(c.state, Camps.GOING_HOME, "he lets go")
+	var bull: Unit = all("moor_bull")[0]
+	bull.hp = 300.0
+	run(0.7)
+	eq(c.state, Camps.GOING_HOME, "and walks")
+	var b := post(mine("archer", bull.pos.x - MID.x, bull.pos.y - MID.y + 5))
+	w.hurt(bull, 10.0, b)
+	run(0.3)
+	ok(c.state == Camps.ANGRY and not bull.tame, "hit on the way he turns round")
+	ok(bull.hp < 300.0, "with the health he has")
+	run(4)
+	ok(b.hp < b.hp_max, "and fights")
+
+
+func t_miners_do_not_wake_a_camp() -> void:
+	var c := camp("bull")
+	var m := mine("mechanic", 0, 4)
+	m.orders = [{"t": "move", "p": MID + Vector2(0, 4)}]
+	m.orders = [{"t": "mine", "u": w.spawn("ore", 3, MID + Vector2(0, 5)).id, "h": w.spawn("citadel", 0, MID + Vector2(0, 16)).id, "s": 0}]
+	run(1)
+	eq(c.state, Camps.ASLEEP, "who works is left alone")
+	m.orders.clear()
+	m.away = true
+	run(0.5)
+	eq(c.state, Camps.ANGRY, "who strolls by is not")
 
 
 func t_go_home_smoothly() -> void:

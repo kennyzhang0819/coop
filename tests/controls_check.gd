@@ -261,7 +261,20 @@ func as_marshal() -> void:
 	ok(sel.ids.size() == 2 and sel.kinds().size() == 2, "F1 takes the houses that make units")
 	var miner: RefCounted = mine("mechanic")[0]
 	await click(body(miner))
-	ok(not miner.id in sel.ids, "a miner cannot be taken in hand")
+	ok(sel.ids == [miner.id], "a click takes a miner")
+	ok(spot("gather").x > 0, "he has Back to Work on his card")
+	await key(KEY_S)
+	ok(miner.orders.is_empty() and sel.idlers() == [miner.id], "S stops him: he stands about")
+	await key(KEY_G)
+	ok(first(miner).get("t", "") == "mine" and sel.idlers().is_empty(), "G sends him back")
+	await key(KEY_S)
+	var patches: Array = world.crews.values()[0].keys().map(world.unit).filter(func(u: RefCounted) -> bool: return u.id != world._place_of(miner)[1] and sel.at(body(u)) == u)
+	ok(not patches.is_empty(), "patches under the pointer")
+	var patch: RefCounted = patches[0]
+	await right(body(patch))
+	ok(first(miner).get("u", 0) == patch.id, "a right click on ore sends him there")
+	var all_: Array = sel.box(Rect2(Vector2.ZERO, Vector2(4000, 4000)))
+	ok(all_.any(func(i: int) -> bool: return not world.unit(i).worker) and not all_.any(func(i: int) -> bool: return world.unit(i).worker), "a box with both takes the troops")
 
 	# building, from whoever is selected
 	await key(KEY_1)
