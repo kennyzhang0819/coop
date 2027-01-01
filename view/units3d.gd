@@ -7,6 +7,7 @@ const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"),
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
+const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
@@ -177,12 +178,22 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o.n.rotation.y = -u.face
 		o.look_at = -u.face
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, -u.face, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		if o.has("habit"):
+			Habits.watch(o, u, _foe(u), dt)
 		return
 	o.look_at = rotate_toward(o.look_at, -u.face, 7.0 * dt)
 	if u.moving or (u.d.pre == "" and absf(angle_difference(o.n.rotation.y, o.look_at)) > 1.9):
 		o.n.rotation.y = rotate_toward(o.n.rotation.y, -u.face, 3.6 * dt)
 	o.turret.angle = angle_difference(o.n.rotation.y, o.look_at)
+
+
+## Where whom it is after stands, or INF.
+func _foe(u: RefCounted) -> Vector2:
+	if u.tgt <= 0 or not by_id.has(u.tgt):
+		return Vector2.INF
+	var p: Vector3 = by_id[u.tgt].n.position
+	return Vector2(p.x, p.z)
 
 
 static func fine_turn(o: Dictionary) -> bool:
@@ -249,6 +260,8 @@ func _stand(u: RefCounted) -> Dictionary:
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
 	add_child(o.n)
+	if o.fine:
+		Habits.on(o, facts_of(u.d.art))
 	return o
 
 
@@ -266,21 +279,22 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _turning(o, u):
 		return
-	if _special(o, u, tick):
+	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
 	if tick - u.fire_tick < 12:
-		clip = "attack"
+		clip = Habits.blow(o, u)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	for name: String in [u.d.pre + clip, clip, u.d.pre + "idle", "idle"]:
 		if o.play.has_animation(name):
-			if o.play.current_animation != name or (clip == "attack" and u.fire_tick != o.get("fired", -1)):
-				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", clip != "attack")
+			if o.play.current_animation != name or (clip.begins_with("attack") and u.fire_tick != o.get("fired", -1)):
+				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					o.play.stop(true)
+					if name == o.play.current_animation: # the same blow again; into another clip it blends
+						o.play.stop(true)
 					o.play.play(name, 0.12)
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
