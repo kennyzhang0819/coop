@@ -139,9 +139,9 @@ func _roll(n: Array, delta: float) -> void:
 			s.film(S.PUFF, S.SMOKE, top, 0.50, 1.75, 5.2, 0.0, -ahead * 1.1 + Vector3(0, 0.85, 0) + fx.spread(0.2, 0.1), S.FACE, 0.0, 0.22, 0.0, S.SMOKE, Color(0.86, 0.66, 1.08, 0.9))
 			if fx.luck() < 0.6:
 				fx.puff(fx.Looks.SPARK, top, Vector3(0, 1.3, 0) + fx.spread(0.5, 0.3), 0.055, 0.02, 1.1, VIOLET, -0.2, 0.6, 0.0, 0.2)
-	if mail and fx.luck() < delta * 5.0: # a letter
+	if mail and fx.luck() < delta * 9.0: # a letter
 		var from: Vector3 = at - ahead * 1.9 + Vector3(0, 2.4, 0) + fx.spread(0.5, 0.2)
-		fx.bit(fx.leaves, from, -ahead * 1.2 + fx.spread(1.0, 0.4) + Vector3(0, 1.0, 0), fx._rng.randf_range(0.26, 0.36), fx.land_at(Vector2(from.x, from.z)).y, 3.4, Color(1.0, 0.95, 0.82), 0.8, 0.0, 0.0, 1.6)
+		fx.bit(fx.leaves, from, -ahead * 1.2 + fx.spread(1.0, 0.4) + Vector3(0, 1.0, 0), fx._rng.randf_range(0.34, 0.50), fx.land_at(Vector2(from.x, from.z)).y, 3.4, Color(1.0, 0.95, 0.82), 0.8, 0.0, 0.0, 1.6)
 
 
 # --- the end ---
@@ -323,7 +323,8 @@ func _crash(at: Vector3, r: float) -> void:
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.12, 0), r * 0.8, r * 1.9, 0.9, 0.0, Vector3.ZERO, S.FLAT, fx.luck() * TAU, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 	for i in 3:
 		s.film(S.DIRT, S.DUST, g + Vector3((i - 1) * r * 0.75, 0, -0.5), r * 0.36, r * 0.55, 0.6, 0.03 * i, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
-	s.lay(S.CRACKS, S.EARTH, g, r * 0.9, r * 1.25, 6.0, 11.0, 0.0, fx.luck() * TAU)
+	if r > 2.0:
+		s.lay(S.CRACKS, S.EARTH, g, r * 0.9, r * 1.25, 6.0, 11.0, 0.0, fx.luck() * TAU)
 	s.stain(S.EARTH, g, r * 1.05, 11.0, fx.luck() * TAU, 0.1)
 	fx.throw_(fx.chips, g + Vector3(0, 0.3, 0), 10, Vector3.UP * 0.7, 4.5, 0.14, fx.earth(g) * 0.7)
 
