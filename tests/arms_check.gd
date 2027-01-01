@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/arms_check.gd : the weapons of view/fx_arms.gd are drawn and end by themselves
 
+const Spells := preload("res://view/fx_spells.gd")
 const MID := Vector2(76, 51)
 
 var failed := 0
@@ -41,6 +42,19 @@ func _init() -> void:
 		for i in 60:
 			show(board, w)
 		ok(board.fx.count()[q[1]] == 0, "%s: and it is over" % q[0])
+	var text := FileAccess.get_file_as_string("res://view/shaders3d/spell_tones.gdshaderinc")
+	var of_paint := 0
+	var violet: Array[String] = []
+	for line in text.get_slice("vec3[](", 1).get_slice(");", 0).split("\n", false):
+		var c := line.split("vec3(", false)
+		if c.size() > 2: # its body, the second of four tones; a hue between blue and magenta, and not grey
+			var v := c[2].split_floats(",")
+			var body := Color(v[0], v[1], v[2])
+			if body.h > 0.66 and body.h < 0.90 and body.s > 0.25:
+				violet.append(Spells.PAINTS[of_paint])
+			of_paint += 1
+	ok(of_paint == Spells.PAINTS.size(), "%d paints, as many as names" % of_paint)
+	ok(violet == ["rot"], "violet is the Blight's alone: %s" % [violet])
 	print("all good" if failed == 0 else "%d failed" % failed)
 	quit(failed)
 

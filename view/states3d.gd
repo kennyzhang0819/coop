@@ -18,7 +18,7 @@ var _tick := -1
 
 func _init(f: Node3D) -> void:
 	fx = f
-	for g: Array in [["cloak", Color(0.45, 0.8, 1.0), 0.1], ["seen", Color(1.0, 0.45, 0.35), 0.16], ["mirage", Color(0.35, 0.5, 1.0), 0.8, 0.75], ["stasis", Color(0.5, 0.85, 1.0), 0.85, 0.7], ["ghost", Color(0.45, 1.0, 0.7), 0.25]]:
+	for g: Array in [["cloak", Color(0.45, 0.8, 1.0), 0.1], ["seen", Color(1.0, 0.45, 0.35), 0.16], ["mirage", Color(0.35, 0.5, 1.0), 0.8, 0.75], ["stasis", Color(0.5, 0.85, 1.0), 1.0, 0.85], ["ghost", Color(0.45, 1.0, 0.7), 0.25]]:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/shaders3d/fx_ghost.gdshader")
 		m.set_shader_parameter("tone", g[1])
@@ -112,7 +112,7 @@ func _buffs(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 		if s.has("feet") and feet < 2:
 			fx.mark_now(s.feet[0], Vector3(at.x, ground_y, at.z), u.r + 0.32 + feet * 0.2, Looks.tone(s.feet[1]), fposmod(fx.now * 0.45, 1.0), 0.0)
 			feet += 1
-		if s.has("skin") and not skinned and (u.extra > 0.0 or name in ["lift", "stasis"]):
+		if s.has("skin") and not skinned and (u.extra > 0.0 or name == "lift"):
 			skinned = true
 			var left: float = (u.buffs[name].until - tick) / 20.0
 			var wide: float = u.r * 1.3 + 0.18
@@ -175,7 +175,7 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 				fx.puff(Looks.SPARK, p + off, -off * 2.2, 0.06, 0.04, 0.4, Looks.tone("gold"), 0, 0.2, 0, 0.5)
 		"lift":
 			if t != null:
-				fx.streak_now(Looks.BEAM, fx.tip_of(u), fx.body_of(t), 0.3, Looks.tone("night"), 0.0)
+				fx.streak_now(Looks.BEAM, fx.tip_of(u), fx.body_of(t), 0.3, Looks.tone("coral"), 0.0)
 		"jump":
 			fx.skin_now(5, at + Vector3(0, 0.6, 0), Vector3.ONE * (0.2 + 1.6 * k * k), Looks.tone("blue") * Color(1, 1, 1, 0.55))
 			fx.mark_now(Looks.CLOSING, fx.land_at(c.p), 2.6 - 1.4 * k, Looks.tone("blue"), 0.5)

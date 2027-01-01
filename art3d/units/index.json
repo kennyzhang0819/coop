@@ -110,32 +110,6 @@
    }
   }
  },
- "bramble": {
-  "faction": "plants",
-  "height": 1.62,
-  "wide": 1.9,
-  "tris": 2100,
-  "stride": 1.67,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "brood_pit": {
   "faction": "beasts",
   "height": 2.86,
@@ -552,32 +526,6 @@
    }
   }
  },
- "locust": {
-  "faction": "beasts",
-  "height": 0.72,
-  "wide": 1.03,
-  "tris": 1768,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.45,
-    "loop": false,
-    "hit": 0.1
-   },
-   "death": {
-    "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
  "loom": {
   "faction": "plants",
   "height": 2.75,
@@ -690,32 +638,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "nest": {
-  "faction": "beasts",
-  "height": 1.28,
-  "wide": 1.81,
-  "tris": 3912,
-  "stride": 0.95,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.55,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.34
-   },
-   "death": {
-    "seconds": 1.0,
     "loop": false
    }
   }
