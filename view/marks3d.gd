@@ -158,12 +158,17 @@ func _rings(now: int) -> void:
 	_shine(h)
 
 
-func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:
+## Where somebody's ring lies. A body may hang in the air or still rise out of the land, as a house being built does.
+func ringed_at(u: RefCounted) -> Vector3:
 	var known: Dictionary = play.board.units.by_id.get(u.id, {})
-	var f: Vector3 = known.n.position if not known.is_empty() and not u.d.has("resource") else play.select.foot(u)
+	var f: Vector3 = known.n.position if not known.is_empty() and not u.structure and not u.d.has("resource") else play.select.foot(u)
 	if u.air:
 		f.y -= u.r * 0.5
-	mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (reach(u) + more)), f + Vector3(0, LIFT + (MOSS if not u.air and play.world.on_moss(u.pos) else 0.0), 0)))
+	return f + Vector3(0, LIFT + (MOSS if not u.air and play.world.on_moss(u.pos) else 0.0), 0)
+
+
+func _ring(mm: MultiMesh, n: int, u: RefCounted, col: Color, more: float) -> int:
+	mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3.ONE * (reach(u) + more)), ringed_at(u)))
 	mm.set_instance_color(n, col)
 	return n + 1
 
@@ -284,7 +289,7 @@ func _paths() -> void:
 			var to := _goal(o)
 			if to == Vector2.INF:
 				continue
-			var col := Color(HIT if o.t in ["amove", "attack"] else GO, 0.4)
+			var col := Color(HIT if o.t in ["amove", "attack"] and (u.d.armed or u.structure) else GO, 0.4)
 			_thread(from, to, 0.055, col)
 			var key := Vector2i((to * 2.0).round())
 			if not ends.has(key):

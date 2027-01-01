@@ -82,10 +82,11 @@ func _back() -> Dictionary:
 ## What one clicks: attack, stop, hold, and what this one can do. Move and Patrol have only their keys.
 func _men(out: Array, us: Array, d: Dictionary) -> void:
 	var stays: bool = d.has("rooted") or d.speed <= 0.0
-	if d.armed:
+	var armed: bool = d.armed or play.orders.fights() # he may lead a group of others who shoot
+	if armed or not stays and not d.has("worker"):
 		out[0] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
 	out[1] = _common(_plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})), "stop")
-	if not stays and d.armed:
+	if not stays and armed:
 		out[2] = _common(_plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"})), "hold")
 	if d.has("worker"):
 		out[4] = _plain("gather", "dig", "G", "Back to Work", "To its patch or pump. Right click on ore or a pump to choose one.", func() -> void: play.orders.give({"t": "gather"}))

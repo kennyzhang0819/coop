@@ -97,6 +97,11 @@ func movers() -> Array:
 	return play.select.mine().filter(func(u: RefCounted) -> bool: return not u.structure)
 
 
+## Whether anybody selected can shoot. If nobody can, an attack walk is a walk, and is shown as one.
+func fights() -> bool:
+	return play.select.mine().any(func(u: RefCounted) -> bool: return u.d.armed or not u.cargo.is_empty() and u.d.has("bunker"))
+
+
 func give(o: Dictionary, who: Array = []) -> String:
 	var them: Array = who if not who.is_empty() else (movers() if not o.t in ["stop", "attack"] else play.select.mine())
 	if them.is_empty():
@@ -196,13 +201,13 @@ func fire(t: RefCounted, p: Vector2) -> void:
 			err = give({"t": "follow", "u": t.id} if t != null and not t.structure and t.team == 0 else {"t": "move", "p": p})
 			play.marks.order(p, true)
 		"amove":
-			if t != null: # also one's own and the ally's
+			if t != null and fights(): # also one's own and the ally's
 				err = give({"t": "attack", "u": t.id})
 				if err == "":
 					play.marks.flash(t, false)
 			else:
 				err = give({"t": "amove", "p": p})
-				play.marks.order(p, false)
+				play.marks.order(p, not fights())
 		"patrol":
 			err = give({"t": "patrol", "p": p})
 			play.marks.order(p, true)
