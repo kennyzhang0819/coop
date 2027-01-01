@@ -1,4 +1,4 @@
-"""The Flue: the earth breathes out here, warm, and what wants to fly hangs itself round it to dry. One is too young to sleep: it has found
+"""The Flue: a hill of many chimneys, as termites build. The earth breathes out here, warm, and what wants to fly hangs itself round it to dry. One is too young to sleep: it has found
 out that one can lie on the draught. The wind-sock is the owner's, and the scarf of the small one."""
 import math
 
@@ -10,6 +10,7 @@ from brush import *
 
 TOP = 2.28
 KID = np.array((0.02, 0.0, 2.78))
+CHIMNEYS = ((-0.02, -0.66, 1.36, 0.20), (-0.44, -0.54, 1.98, 0.22), (-0.62, 0.36, 1.76, 0.21), (0.54, 0.50, 0.78, 0.19), (0.66, -0.36, 0.62, 0.17))      # place, height, how wide
 SLEEP = ((0.58, 0.46, 1.62, 0.95), (0.70, 0.66, 1.64, 0.80), (0.50, -0.62, 1.34, 1.0), (0.62, -0.80, 1.36, 0.85), (-0.40, 0.72, 1.30, 0.95))      # place of the feet, size
 
 
@@ -21,6 +22,8 @@ def flue(textures=True):
     b("base", (0, 0, 0))
     b("stack", (0, 0, 0.9), "base")
     b("steam", (0, 0, TOP + 0.05), "stack")
+    b("steam2", (-0.48, -0.58, 2.02), "stack")
+    b("steam3", (-0.66, 0.38, 1.80), "stack")
     b("glow", (0.50, 0, 0.36), "base")
     b("sock", (-0.42, 0.10, 2.72), "stack")
     b("sock2", (-0.44, 0.46, 2.66), "sock")
@@ -35,25 +38,35 @@ def flue(textures=True):
     # the stack, as termites would build it
     PROF = np.array([(0.90, 0.0), (0.82, 0.22), (0.66, 0.62), (0.55, 1.10), (0.44, 1.62), (0.36, 2.02), (0.37, 2.18), (0.42, TOP), (0.33, TOP + 0.02), (0.25, 2.12), (0.22, 1.80), (0.004, 1.70)])
 
+    def course(a, z):
+        """Laid on by mouthfuls, ring upon ring, none of them level."""
+        return np.pi * (z + 0.030 * np.sin(2 * a + 1) + 0.018 * np.sin(5 * a)) / 0.17
+
     def wall(u, v):
         q = spline(np.column_stack([PROF, np.zeros(len(PROF))]), v)
         a = 2 * np.pi * u
         z = q[..., 1]
         out = step(0.82, 0.70, v)
-        rib = 0.5 + 0.5 * np.cos(7 * a + 1.3 * z + 0.5 * np.sin(3 * a))
-        r = np.maximum(q[..., 0], 0.003) * (1 + out * (0.15 * rib ** 1.5 - 0.05)) + out * 0.03 * np.sin(5 * a + z * 6)
+        r = np.maximum(q[..., 0], 0.003) + out * (0.060 * (np.abs(np.sin(course(a, z))) ** 0.6 - 0.6) + 0.030 * np.sin(5 * a + np.floor(course(a, z) / np.pi) * 2.1))
         return np.stack([r * np.cos(a) + 0.05 * np.sin(z * 1.9) * out, r * np.sin(a) + 0.04 * np.sin(z * 2.6 + 1) * out, z + 0.05 * np.sin(3 * a + 1) * step(1.9, 2.2, z) * out], -1)
     HOLES = ((0.0, 0.40, 0.17), (0.85, 0.72, 0.10), (-0.95, 0.95, 0.10), (2.4, 0.60, 0.11), (-2.3, 1.10, 0.09), (0.35, 1.34, 0.085), (3.1, 1.55, 0.08))
+
+    def mud(t, a_, z, n):
+        T = lambda k: tile(k, t.n)
+        c_ = course(a_, z) / np.pi
+        k, high = np.abs(np.sin(c_ * np.pi)), c_ % 1
+        a = mix(T("#7a4c34"), T("#8c5c3e"), step(0.45, 0.55, (np.sin(np.floor(c_) * 12.9898) * 43758.5453) % 1))
+        a = mix(a, T("#ab7c54"), step(0.55, 0.68, high + 0.25 * (n - 0.5)) * step(0.3, 0.5, k))
+        a = mix(a, T("#6a4230"), step(0.58, 0.64, paint.noise(t.P, 0.09, 1, 14)) * 0.6)
+        return mix(a, T("#3c251c"), step(0.42, 0.24, k))
 
     def clay(t):
         x, y, z = t.P.T
         a_ = np.arctan2(y, x)
         r = np.hypot(x, y)
         T = lambda k: tile(k, t.n)
-        rib = np.cos(7 * a_ + 1.3 * z + 0.5 * np.sin(3 * a_))
         n = paint.noise(t.P, 0.25, 2, 6)
-        a = mix(T("#3e2b22"), T("#6b4a36"), step(-0.35, -0.05, rib + 0.4 * (n - 0.5)))
-        a = mix(a, T("#8c6a4c"), step(0.45, 0.65, rib + 0.5 * (n - 0.5)))
+        a = mud(t, a_, z, n)
         a = mix(a, T("#4c3a2e"), step(0.20, 0.05, z + 0.1 * (n - 0.5)))
         a = mix(a, T("#454a2a"), step(0.60, 0.65, paint.noise(t.P, 0.30, 2, 9)) * step(0.55, 0.35, z))
         a = mix(a, T("#a9906c"), step(2.10, 2.18, z) * step(0.30, 0.34, r))
@@ -72,7 +85,33 @@ def flue(textures=True):
         d_ = paint.plain(t, a, 0.95, 0.0, 0.0, edgy=0.6)
         d_["emit"] = e.astype(np.float32)
         return d_
-    m.add(loft(wall, (28, 16), (200, 170), clay).on("stack").set(soft=60, dens=1.1))
+    m.add(loft(wall, (26, 30), (200, 220), clay).on("stack").set(soft=60, dens=1.1))
+    for i, (cx, cy, h, r0) in enumerate(CHIMNEYS):
+        prof = np.array([(1.75, 0.0), (1.30, 0.16 * h), (1.06, 0.45 * h), (0.86, 0.80 * h), (0.84, 0.92 * h), (0.98, h), (0.74, h + 0.01), (0.56, 0.90 * h), (0.50, h - 0.28), (0.01, h - 0.34)]) * (r0, 1)
+
+        def pipe(u, v, prof=prof, cx=cx, cy=cy, h=h, i=i):
+            q = spline(np.column_stack([prof, np.zeros(len(prof))]), v)
+            a, z = 2 * np.pi * u, q[..., 1]
+            out = step(0.72, 0.62, v)
+            r = np.maximum(q[..., 0], 0.003) + out * (0.045 * (np.abs(np.sin(course(a + i, z + 0.05 * i))) ** 0.6 - 0.6) + 0.018 * np.sin(4 * a + np.floor(course(a + i, z + 0.05 * i) / np.pi) * 2.1))
+            lean = 0.10 * (z / h) ** 2
+            o = np.array((cx, cy)) / np.hypot(cx, cy)
+            return np.stack([cx + r * np.cos(a) + o[0] * lean * 0.5, cy + r * np.sin(a) + o[1] * lean * 0.5, z], -1)
+
+        def skin(t, cx=cx, cy=cy, h=h, r0=r0, i=i):
+            x, y, z = t.P[:, 0] - cx * (1 + 0.05 * (t.P[:, 2] / h) ** 2 / np.hypot(cx, cy)), t.P[:, 1] - cy * (1 + 0.05 * (t.P[:, 2] / h) ** 2 / np.hypot(cx, cy)), t.P[:, 2]
+            n, r = paint.noise(t.P, 0.25, 2, 6), np.hypot(x, y)
+            a = mud(t, np.arctan2(y, x) + i, z + 0.05 * i, n)
+            a = mix(a, tile("#454a2a", t.n), step(0.60, 0.65, paint.noise(t.P, 0.30, 2, 9)) * step(0.45, 0.25, z))
+            a = mix(a, tile("#c09a6e", t.n), step(h - 0.045, h - 0.02, z) * step(0.68 * r0, 0.74 * r0, r))
+            in_ = step(0.76 * r0, 0.68 * r0, r) * step(h - 0.45, h - 0.38, z)
+            a = mix(a, tile("#2a1510", t.n), in_)
+            ember = in_ * step(h - 0.16, h - 0.24, z)
+            a = mix(a, tile("#c4601e", t.n), ember)
+            d = paint.plain(t, a, 0.95, 0.0, 0.0, edgy=0.6)
+            d["emit"] = (0.7 * ember).astype(np.float32)
+            return d
+        m.add(loft(pipe, (14, 11), (90, 90), skin).on("stack").set(soft=60))
     c = Clay(0.018)
     for k, (x, y, s, h) in enumerate(((0.72, 0.46, 0.20, 0.17), (0.34, 0.78, 0.22, 0.20), (-0.22, 0.80, 0.20, 0.16), (-0.66, 0.50, 0.24, 0.24), (-0.84, 0.10, 0.14, 0.16))):
         c.stone((x, y, h * 0.35), (s, s, h), 150 + k, k=0.015, bone="base", tag="s", sides=True)

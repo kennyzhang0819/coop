@@ -207,13 +207,28 @@ def brood_pit(textures=True):
         return np.stack([-0.32 + 0.02 * np.sin(v * 5) + 0.02 * v, 0.025 + 0.085 * v + (u - 0.5) * 2 * w * 0.8, 1.745 - 0.20 * v + (u - 0.5) * 0.06], -1)
     m.add(both(sheet(end, (2, 4), (20, 40), 0.011, dyed(0)).on("ends").set(ghost=True)))
 
+    def woven(t):
+        """Cream lozenges in two rows, a hem, and under it the fringe."""
+        u, v = ((t.q[:, i] - t.q[:, i].min()) / np.ptp(t.q[:, i]) for i in (0, 1))
+        k = np.zeros(t.n)
+        for mid, half, n in ((0.34, 0.13, 13), (0.62, 0.10, 26)):
+            k = np.maximum(k, step(1.0, 0.9, np.abs(v - mid) / half + np.abs((u * n) % 1 - 0.5) / 0.40))
+            k = np.minimum(k, 1 - step(0.45, 0.35, np.abs(v - mid) / half + np.abs((u * n) % 1 - 0.5) / 0.40))
+        fringe = step(0.855, 0.865, v)
+        k = np.maximum(k, np.maximum(fringe, step(0.030, 0.022, np.abs(v - 0.79))))
+        a = mix(tile((0.46, 0.45, 0.47), t.n), tile("#c9b88f", t.n), k)
+        a = mix(a, tile("#6a5440", t.n), fringe * step(0.16, 0.10, np.abs((u * 54) % 1 - 0.5)))
+        d = paint.plain(t, a, 0.95, 0.0, 0.0, edgy=0.4)
+        d["team"] = (1 - k).astype(np.float32)
+        return d
+
     def shawl(u, v):
         a = math.pi + 2 * np.pi * u
         front = np.clip(np.cos(a), 0, 1)
         r = 0.165 + 0.470 * v ** 0.70 + 0.05 * v * np.sin(a * 2) ** 2
         tooth = 0.045 * np.abs(((u * 18) % 1) - 0.5) * 2 * step(0.85, 1.0, v)
         return np.stack([-0.86 + r * np.cos(a) * (0.86 - 0.04 * front) + 0.0 * v, r * np.sin(a) * 1.02, 1.190 - 0.36 * v ** 1.7 - 0.08 * v * np.abs(np.sin(a)) ** 2 - tooth + 0.05 * v * front], -1)
-    m.add(sheet(shawl, (26, 5), (200, 50), 0.020, dyed(0.15)).on("matron").set(ghost=True, dens=1.0))
+    m.add(sheet(shawl, (26, 5), (200, 50), 0.020, woven).on("matron").set(ghost=True, dens=1.0))
     swell(m, {"head": 1.24, **{k: (1.24, "head") for k in ("jaw", "ends", "lid")}})
     brood_pit_moves.clips(m)
     m.build(textures)

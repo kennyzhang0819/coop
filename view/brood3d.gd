@@ -17,11 +17,14 @@ func _init(f: Node3D) -> void:
 
 
 func _make(art: String, owner: int, shade := true) -> Dictionary:
-	var m := Units._model(art)
+	var fine: bool = Units.Hd.has(art)
+	var dye := Units.dye_of(art, owner)
+	var m: Node3D = Units.Hd.make(art, dye, fx.units.tone) if fine else Units._model(art)
 	if m == null:
 		return {}
-	var n: Node3D = m.duplicate()
-	fx.units._dress(n, Units.dye_of(art, owner))
+	var n: Node3D = m if fine else m.duplicate()
+	if not fine:
+		fx.units._dress(n, dye)
 	var play: AnimationPlayer = n.find_children("*", "AnimationPlayer", true, false)[0]
 	play.deterministic = true
 	if not shade:
