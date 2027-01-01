@@ -20,6 +20,7 @@ WORN, COPPER, COPPERLIT, ROCK = col("#c4b8a2"), col("#9a7259"), col("#c29a7a"), 
 MARK, SOOT = col("#d9c8a4"), np.array([0.60, 0.58, 0.60])
 MOLTEN = [col(q) for q in ("#ffe08a", "#ff9d36", "#d9502a")]
 G.SHADE = np.array([0.44, 0.60, 0.72])
+G.CAMPS = {"bull": "#806655", "hexer": "#4f4c3e", "brothers": "#8d8579", "ring": "#5f4b42", "lair": "#a08a70", "crack": "#625c58"}
 own_ = lambda p, q: (lambda s: s - np.floor(s))(np.sin(p * 12.9898 + q * 78.233) * 43758.5453)
 CUTS = np.array([(1, 1), (2, 1), (1, 2), (2, 2), (3, 2), (2, 1), (4, 3), (1, 1)])
 
@@ -152,6 +153,9 @@ def shapes(c):
     foot = step(1.6, 0.1, -rock + (n2 - 0.5) * 1.2) * (up < 0)
     g = mix(g, DEEP * 0.9, foot * 0.6)
     g = mix(g, mix(ROCK * full, ROCK * 0.82, step(0.45, 0.60, n2)), step(-0.1, 0.35, rock))
+    g = G.camps(c, g, rock, n2, n3)
+    for _, x0, y0 in G.PLAN["camps"]:  # the brush shows where the floor is gone
+        crisp = crisp * (1 - 0.8 * step(4.2, 3.2, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
     shade, dark, contact, pool = G.cast(c, up, n2, n3)
     shade = shade * (0.45 + 0.55 * step(0.43, 0.60, shade))
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1) * (1 - 0.4 * step(0.0, 0.4, rock)) * step(0.3, -0.1, void)
