@@ -133,7 +133,7 @@ for n, (x, y, q0) in enumerate(BLIGHT):
     w = random.Random(n + 50)
     for i in range(8):  # roots from the hall, closer on one side than on the other
         a = n * 2.0 + i * 0.785 + w.uniform(-0.30, 0.30)
-        q, big = w.uniform(3.2, 4.2), round(w.uniform(0.85, 1.1), 2)
+        q, big = w.uniform(2.5, 3.1), round(w.uniform(0.85, 1.1), 2)
         on = [(x + math.cos(a) * (q + k), y + math.sin(a) * (q + k)) for k in (0.0, 2.0, 4.0, 5.5)]
         k = {C[int(v)][int(u)] for u, v in on}
         if k in ({1}, {2}):

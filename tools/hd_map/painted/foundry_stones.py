@@ -453,6 +453,7 @@ def creep(seed, layer):
             pts.append(pts[-1] + Vector((math.cos(a), math.sin(a), 0)) * l / (n - 1))
         for k, p in enumerate(pts):
             p.z = 0.03 - 0.10 * (k / (n - 1)) ** 2 * q / 0.28
+        pts[0].z = -0.32  # out of the ground
         limb(bm, pts, [max(0.03, q * (1 - k / (n - 0.6)) ** 0.8 * r.uniform(0.9, 1.1)) for k in range(n)], 9)
         return pts
 

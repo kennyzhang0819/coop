@@ -8,6 +8,8 @@ const Defs := preload("res://sim/defs.gd")
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
 	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
 
+const NEAR := 30.0 # cells from a train to a signal it lights
+
 var play: Node
 
 
@@ -41,6 +43,17 @@ func heard(e: Dictionary) -> void:
 	if e.pos != Vector2.ZERO:
 		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, says[0] if says[0] in ["train", "copper"] else "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
+
+
+## The signals by the tracks (view/hd_painted/painted.gd): lit while a train is due there or near.
+func signals() -> void:
+	var land: Object = play.board.dresser
+	if not "signals" in land or play.world.mission == null:
+		return
+	var due: Array = play.world.mission.marks(play.world)
+	for name: String in land.signals:
+		var at: Vector2 = land.signals[name].at
+		land.signal_on(name, due.any(func(q: Dictionary) -> bool: return absf(q.p.y - at.y) < 8.0 and absf(q.p.x - at.x) < NEAR))
 
 
 ## The lines of the last page: [[words, number]], [] in the sandbox.

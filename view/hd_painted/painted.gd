@@ -175,7 +175,7 @@ func _drift(what: String, all: Array) -> void:
 	materials.append(m)
 
 
-var signals := {} # name -> {arm, lamp, pool}
+var signals := {} # name -> {at, on, arm, lamp, pool}
 
 
 ## Lights a signal by a track, or puts it out: "north_in", "north_out", "south_in", "south_out" in the foundry. Trains come in by
@@ -184,6 +184,9 @@ func signal_on(name: String, on: bool) -> void:
 	if not signals.has(name):
 		return
 	var s: Dictionary = signals[name]
+	if s.on == on:
+		return
+	s.on = on
 	s.lamp.set_shader_parameter("on", 1.0 if on else 0.0)
 	s.pool.visible = on
 	if s.arm.is_inside_tree():
@@ -218,7 +221,7 @@ func _signal(name: String, p: Vector2) -> void:
 	n.add_child(pool)
 	node.add_child(n)
 	materials.append_array([lamp, glow])
-	signals[name] = {"arm": arm, "lamp": lamp, "pool": pool}
+	signals[name] = {"arm": arm, "lamp": lamp, "pool": pool, "at": p, "on": false}
 
 
 ## The light that windows and lamps throw on the ground before them.

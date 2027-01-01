@@ -15,5 +15,5 @@ void fragment() {
 	float d = length(UV - 0.5) * 2.0;
 	float k = 0.15 * smoothstep(1.0, 0.35, d) + 0.12 * smoothstep(0.55, 0.15, d);
 	k *= 1.0 - beat * 0.75 * smoothstep(-0.2, 0.2, sin(TIME * 6.0));
-	ALBEDO = fogged(lamp * k, at);
+	ALBEDO = mix(fogged(lamp * k, at), lamp * k, beat * 0.75); // and is seen in the fog
 }
