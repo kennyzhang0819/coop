@@ -33,6 +33,16 @@
    "hit": 0.12,
    "upper": "body"
   },
+  "s_load": {
+   "seconds": 1.2,
+   "loop": false,
+   "hit": 0.45
+  },
+  "s_unload": {
+   "seconds": 1.1,
+   "loop": false,
+   "hit": 0.16
+  },
   "set": {
    "seconds": 1.4,
    "loop": false

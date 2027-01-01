@@ -109,6 +109,35 @@ def clips(m):
         p.turn("core", z=720 * t)
         roots(p, 1, 2.0, lambda i: 0.5 * wave(t, 2, i / 4))
 
+    def s_load(p, t):
+        """Rooted: the light comes up the roots with whom it has taken, the husks clap, and it goes down again."""
+        s = t * 1.2
+        up = ease(s, (0, 0), (0.45, 1, "in"), (0.60, 1), (1.05, 0))
+        gulp = settle(s, 0.45, 1, 3.2, 5)
+        rooted(p, 0.0)
+        p.move("core", 0, 0, 0.62 * up)
+        p.size("core", 1.62 + 0.35 * ease(s, (0, 0), (0.12, 1), (0.45, -0.4), (1.0, 0)))
+        p.turn("core", z=720 * t)
+        for k in range(4):
+            p.r[f"husk{k}"] = Matrix.Rotation(math.radians(38 * up + 4 * gulp), 3, hinge[f"husk{k}"]) @ p.r[f"husk{k}"]
+        p.move("body", 0, 0, 0.05 * gulp)
+        keys(p, t / 3, 12 - 6 * up + 6 * gulp, 3)
+        roots(p, 1, 2.0, thick=1 + 0.25 * up)
+
+    def s_unload(p, t):
+        """Rooted: the light drops down the roots and sets somebody down."""
+        s = t * 1.1
+        push = ease(s, (0, 0), (0.16, 1, "in"), (0.40, 0.8), (0.90, 0))
+        rooted(p, 0.0)
+        p.move("core", 0, 0, -0.85 * push)
+        p.size("core", 1.62 - 0.30 * push + 0.25 * settle(s, 0.16, 1, 3, 4))
+        p.turn("core", z=-720 * t)
+        for k in range(4):
+            p.r[f"husk{k}"] = Matrix.Rotation(math.radians(-14 * push), 3, hinge[f"husk{k}"]) @ p.r[f"husk{k}"]
+        p.move("body", 0, 0, 0.08 * push)
+        keys(p, t / 3, 12 + 8 * push, 3 + 6 * push)
+        roots(p, 1, 2.0)
+
     def set_(p, t):
         """1.4 seconds: the keys brake, the roots strike down, the husks open."""
         s = t * 1.4
@@ -215,6 +244,8 @@ def clips(m):
     m.clip("attack", 1.0, attack, False, hit=0.3)
     m.clip("load", 1.2, load, False, hit=0.55, upper="body")
     m.clip("unload", 1.1, unload, False, hit=0.12, upper="body")
+    m.clip("s_load", 1.2, s_load, False, hit=0.45)
+    m.clip("s_unload", 1.1, s_unload, False, hit=0.16)
     m.clip("set", 1.4, set_, False)
     m.clip("s_idle", 6.0, s_idle, True)
     m.clip("grow", 3.2, grow, False)
