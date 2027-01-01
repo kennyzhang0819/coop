@@ -68,6 +68,13 @@ var _ah := 0
 var walls := 0 # counts changes of what is blocked
 var sight := Image.new() # what our team sees now
 var _fresh := Image.new() # what it will see next
+var _fresh_up := Image.new() # and who sees up: flyers, and who stands on high ground or a ramp
+var _high := Image.new() # the high ground, as a mask
+var _high_in: Array[Rect2i] = [] # the parts of the map that have any
+var _stamp_up := PackedInt32Array()
+var _found := Image.new() # explored so far, without regard to high ground
+var _found_up := Image.new()
+var _found_new := false
 var _window := 1
 var _stamp := PackedInt32Array()
 var explored := Image.new()
@@ -109,11 +116,38 @@ func load_map(m: Dictionary) -> void:
 	_aw = size.x / COARSE + 1
 	_ah = size.y / COARSE + 1
 	_stamp.resize(size.x * size.y)
+	_stamp_up.resize(size.x * size.y)
 	_fresh = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
+	_fresh_up = _fresh.duplicate()
+	_found = _fresh.duplicate()
+	_found_up = _fresh.duplicate()
+	_heights()
 	sight = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	explored = Image.create_empty(size.x, size.y, false, Image.FORMAT_L8)
 	sees.resize(size.x * size.y)
 	knows.resize(size.x * size.y)
+
+
+## Where the high ground is, for the picture of what is seen.
+func _heights() -> void:
+	var high := PackedByteArray()
+	high.resize(size.x * size.y * 2)
+	_high_in.clear()
+	for y in range(0, size.y, 8):
+		for x in range(0, size.x, 8):
+			var any := false
+			for q in range(y, mini(y + 8, size.y)):
+				for p in range(x, mini(x + 8, size.x)):
+					if land[p + q * size.x] == HIGH:
+						high[(p + q * size.x) * 2 + 1] = 255
+						any = true
+			if any:
+				var block := Rect2i(x, y, mini(8, size.x - x), mini(8, size.y - y))
+				if not _high_in.is_empty() and _high_in[-1].end.x == x and _high_in[-1].position.y == y:
+					_high_in[-1] = _high_in[-1].merge(block)
+				else:
+					_high_in.append(block)
+	_high = Image.create_from_data(size.x, size.y, false, Image.FORMAT_LA8, high)
 
 
 func emit(what: String, at: Vector2, more := {}) -> void:
@@ -419,10 +453,12 @@ func _judge(u: Unit) -> void:
 				_hurts[s] = 7
 		elif not u.cargo.is_empty() and u.d.has("bunker"):
 			_pen[s] = 0.0
-	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
-		_pen[s] = 0.0
-		_hurts[s] = 7 if u.orders[0].t == "repair" else u.aims
-	if u.buffs.has("egg"):
+	elif u.worker and not u.orders.is_empty():
+		var does: String = u.orders[0].t
+		if does != "gather" and does in ["attack", "amove", "hold", "patrol", "repair"]:
+			_pen[s] = 0.0
+			_hurts[s] = 7 if does == "repair" else u.aims
+	if not u.buffs.is_empty() and u.buffs.has("egg"):
 		_pen[s] = CLASS * 2.0
 		_hurts[s] = 7
 
@@ -530,6 +566,7 @@ func _disc(radius: float) -> Array[Rect2i]:
 func _look() -> void:
 	_window += 1
 	_fresh.fill(Color.BLACK)
+	_fresh_up.fill(Color.BLACK)
 	for u in _doers:
 		if u.team == 0:
 			_peek(u)
@@ -547,19 +584,32 @@ func _peek(u: Unit) -> void:
 	var i := c.x + c.y * size.x
 	var radius: float = u.d.sight if u.built >= 1.0 else 5.0
 	var mark := _window * 64 + int(radius)
-	var known := u.spot == i
-	if _stamp[i] >= mark and known:
+	var at := -2 - i if u.air else i
+	var known := u.spot == at
+	if known and _stamp_up[i] >= mark: # who sees up has drawn both
+		return
+	var up := u.air or land[i] == HIGH or land[i] == RAMP
+	var drawn := _stamp[i] >= mark
+	var drawn_up := not up or _stamp_up[i] >= mark
+	if drawn and drawn_up and known:
 		return
 	var disc := _disc(radius)
-	if _stamp[i] < mark:
+	if not drawn:
 		_stamp[i] = mark
 		for r in disc:
 			_fresh.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
-	if not known:
-		if u.built >= 1.0:
-			u.spot = i
+	if not drawn_up:
+		_stamp_up[i] = mark
 		for r in disc:
-			explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
+			_fresh_up.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
+	if not known:
+		_found_new = true
+		if u.built >= 1.0:
+			u.spot = at
+		for r in disc:
+			_found.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
+			if up:
+				_found_up.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 
 
 ## The picture is done: it shows, and the next one begins.
@@ -567,6 +617,8 @@ func _show_sight() -> void:
 	var was := sight
 	sight = _fresh
 	_fresh = was
+	for r in _high_in:
+		sight.blit_rect_mask(_fresh_up, _high, r, r.position)
 	for z: Dictionary in zones:
 		if z.team == 0 and z.has("sight"):
 			_see(z.pos, z.sight)
@@ -574,8 +626,14 @@ func _show_sight() -> void:
 		if tick - u.fire_tick < 10 and u.team == 1 and u.tgt != 0:
 			_see(u.pos, 1.5)
 	sees = sight.get_data()
+	if _found_new:
+		_found_new = false
+		explored.copy_from(_found)
+		for r in _high_in:
+			explored.blit_rect_mask(_found_up, _high, r, r.position)
 	knows = explored.get_data()
 	_fresh.fill(Color.BLACK)
+	_fresh_up.fill(Color.BLACK)
 	_window += 1
 
 
@@ -583,7 +641,8 @@ func _see(p: Vector2, radius: float) -> void:
 	var c := Vector2i(p.floor())
 	for r in _disc(radius):
 		sight.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
-		explored.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
+		for known: Image in [explored, _found, _found_up]:
+			known.fill_rect(Rect2i(r.position + c, r.size), Color.WHITE)
 
 
 ## Who hides, and whether the other side has an eye on him.
