@@ -1,6 +1,7 @@
 extends Node
 ## Mouse and keys, as in StarCraft II, turned into World.command. What is being aimed is `aim`.
 
+const Keys := preload("res://view/keys.gd")
 const Settings := preload("res://view/settings.gd")
 
 var play: Node
@@ -23,6 +24,8 @@ var _key_at := -9999
 var _key := 0
 var _back_to: Array = [] # who was selected when B was pressed
 var _last_hall := 0
+var _last_idle := 0
+var _ping_key := 0 # held down, and the wheel of pings with it
 var _on_map := false # the left button went down on the minimap
 
 
@@ -304,8 +307,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	if play.menu_open():
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			play.hud.press(e.position, e.pressed, e)
-		elif e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE, KEY_F10]:
-			play.hud.menu.back()
+		elif e is InputEventKey and e.pressed and not e.echo:
+			if play.hud.menu.waits != "":
+				play.hud.menu.caught(e)
+			elif e.keycode == KEY_ESCAPE or Keys.who(Keys.combo(e)) == "menu":
+				play.hud.menu.back()
+			elif Keys.who(Keys.combo(e)) == "full":
+				play.fullscreen()
 		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseButton:
@@ -323,8 +331,13 @@ func _unhandled_input(e: InputEvent) -> void:
 				return
 			var was := aim
 			_key_down(e)
+			if play.words.held():
+				_ping_key = e.keycode
 			if not e.echo and aim != was:
 				_held = e.keycode if Settings.quick and aim.get("t", "") in ["cast", "power"] else 0
+		elif e.keycode == _ping_key and play.words.held():
+			_ping_key = 0
+			play.words.let_go(mouse)
 		elif e.keycode == _held:
 			_held = 0
 			_cast_now()
@@ -506,59 +519,77 @@ func _key_down(e: InputEventKey) -> void:
 		if not e.echo:
 			play.board.debug_key(code)
 		return
-	match code:
-		KEY_ESCAPE:
-			if not e.echo:
-				_escape()
-			return
-		KEY_F10:
-			play.hud.menu.open(true)
-			return
-		KEY_F11:
-			play.fullscreen()
-			return
-		KEY_F1:
-			makers()
-			return
-		KEY_F2:
-			army()
-			return
-		KEY_F5, KEY_F6, KEY_F7, KEY_F8:
-			if cmd:
-				places[code - KEY_F5] = play.board.cam.target
-			elif places[code - KEY_F5] != null:
-				play.board.cam.look_at_place(places[code - KEY_F5])
-			return
-		KEY_TAB:
-			sel.next_sub(e.shift_pressed)
-			return
-		KEY_SPACE:
-			play.last_event()
-			return
-		KEY_BACKSPACE:
-			next_hall()
-			return
-		KEY_PAUSE:
-			if not e.echo:
-				play.paused = not play.paused
-			return
-	if cmd:
+	if code == KEY_ESCAPE:
+		if not e.echo:
+			_escape()
 		return
-	if e.alt_pressed:
-		var i := [KEY_Q, KEY_W, KEY_E, KEY_R].find(code)
-		if i >= 0 and i < play.me().c.powers.size() and not e.echo:
-			call_power(play.me().c.powers[i])
+	var key := Keys.combo(e)
+	var what := Keys.who(key)
+	var place := Keys.who(key.trim_prefix("Ctrl+")) if cmd else ""
+	if place.begins_with("look"):
+		places[int(place.trim_prefix("look")) - 1] = play.board.cam.target
 		return
-	var s: Dictionary = play.card.by_key(OS.get_keycode_string(code))
+	if what != "" and not what in Keys.SOFT and not what in Keys.ON_CARD and not what.begins_with("place"):
+		if not e.echo or what == "kind":
+			_act(what, e.shift_pressed)
+		return
+	var s: Dictionary = play.card.by_key(key)
 	if not s.is_empty():
 		if not e.echo or s.has("supply"): # a key held down goes on training, nothing else
 			do(s, e.echo)
-	elif code in [KEY_B, KEY_V] and not e.echo:
-		build_page(code == KEY_V)
-	elif code == KEY_W and not e.echo:
-		var who: Array = sel.warpers()
-		if not who.is_empty():
-			sel.put(who)
+	elif what in Keys.SOFT and not e.echo:
+		_act(what, false)
+
+
+func _act(what: String, back: bool) -> void:
+	match what:
+		"menu":
+			play.hud.menu.open(true)
+		"full":
+			play.fullscreen()
+		"pause":
+			play.paused = not play.paused
+		"makers":
+			makers()
+		"idle":
+			next_idle()
+		"army":
+			army()
+		"kind":
+			play.select.next_sub(back)
+		"event":
+			play.last_event()
+		"base":
+			next_hall()
+		"build", "advanced":
+			build_page(what == "advanced")
+		"bowers":
+			if not play.select.warpers().is_empty():
+				play.select.put(play.select.warpers())
+		"ping":
+			var spot: Vector2 = play.hud.minimap.place(mouse)
+			if spot != Vector2.INF or not play.hud.solid(mouse):
+				play.words.press(mouse, spot if spot != Vector2.INF else play.board.cam.pick(mouse))
+		_:
+			var n := int(what.right(1)) - 1
+			if what.begins_with("power") and n < play.me().c.powers.size():
+				call_power(play.me().c.powers[n])
+			elif what.begins_with("look") and places[n] != null:
+				play.board.cam.look_at_place(places[n])
+
+
+## One house after the other that could make units and makes none.
+func next_idle() -> void:
+	var all: Array = play.world.units.filter(func(u: RefCounted) -> bool: return play.hud.work_of(u).get("idle", false))
+	if all.is_empty():
+		play.hud.error("No house is idle")
+		return
+	var next := all.filter(func(u: RefCounted) -> bool: return u.id > _last_idle)
+	var u: RefCounted = next[0] if not next.is_empty() else all[0]
+	_last_idle = u.id
+	play.select.put([u.id])
+	if not play.select.in_sight(u):
+		play.look(u.pos)
 
 
 ## Presses a square of the card.
@@ -619,7 +650,7 @@ func makers() -> void:
 	if who.is_empty():
 		return
 	play.select.put(who)
-	if _twice(KEY_F1):
+	if _twice(-1):
 		play.look(play.select.middle(who))
 
 
@@ -628,7 +659,7 @@ func army() -> void:
 	if who.is_empty():
 		return
 	play.select.put(who)
-	if _twice(KEY_F2):
+	if _twice(-2):
 		play.look(play.select.middle(who))
 
 

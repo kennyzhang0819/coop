@@ -1,45 +1,63 @@
 extends RefCounted
 ## What the player has set, kept in user://settings.cfg. Read the values straight: Settings.motion. set_to() keeps one.
-## In checks, which have no screen, nothing is read or written. `motion=0` on the command line counts for that start only.
+## In checks, which have no screen, nothing is read or written (`file` and `_keeps` are for tests/keys_check.gd). `motion=0` on the command line counts for that start only.
 
+const Keys := preload("res://view/keys.gd")
 const FILE := "user://settings.cfg"
-const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]}
+const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"]}
+const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto"}
 
 static var hud := 1.0 # how large the HUD is
 static var motion := true
 static var letters := true # under the commands
 static var camera := 1.0 # how fast arrows and edges move it
 static var quick := false # an ability is cast when its key is let go
+static var quality := "medium" # as LEVELS of quality3d.gd
+static var scale := "auto" # of the 3D view, as there
+static var wasd := false # W A S D move the view too, see keys.gd
+static var by_place := false # keys of the card go by place, not by letter
 static var edges := true # the screen's edge moves it
 
+static var file := FILE
 static var _keeps := DisplayServer.get_name() != "headless"
 
 
 static func load_all() -> void:
 	var c := ConfigFile.new()
-	if _keeps and c.load(FILE) == OK:
-		_take("quick", bool(c.get_value("play", "quick", false)))
+	if _keeps and c.load(file) == OK:
+		for k: String in ["quick", "wasd", "by_place"]:
+			_take(k, bool(c.get_value("play", k, false)))
+		Keys.take(c.get_value("play", "keys", {}))
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
-			var v := float(c.get_value("play", k, 1.0))
-			_take(k, v if v in CHOICES[k] else 1.0)
+			var v: Variant = c.get_value("play", k, USUAL[k])
+			_take(k, v if v in CHOICES[k] else USUAL[k])
 	if "motion=0" in OS.get_cmdline_user_args():
 		motion = false
 
 
 static func set_to(k: String, v: Variant) -> void:
 	_take(k, v)
+	_keep(k, v)
+
+
+## After a change in keys.gd.
+static func keep_keys() -> void:
+	_keep("keys", Keys.kept())
+
+
+static func _keep(k: String, v: Variant) -> void:
 	if not _keeps:
 		return
 	var c := ConfigFile.new()
-	c.load(FILE)
+	c.load(file)
 	c.set_value("play", k, v)
-	c.save(FILE)
+	c.save(file)
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "quality": quality, "scale": scale, "wasd": wasd, "by_place": by_place}[k]
 
 
 ## The next of its choices, and round again from the last.
@@ -56,3 +74,11 @@ static func _take(k: String, v: Variant) -> void:
 		"camera": camera = v
 		"edges": edges = v
 		"quick": quick = v
+		"quality": quality = v
+		"scale": scale = v
+		"wasd", "by_place":
+			if k == "wasd":
+				wasd = v
+			else:
+				by_place = v
+			Keys.use(wasd, by_place)
