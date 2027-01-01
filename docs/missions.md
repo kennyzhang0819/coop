@@ -88,7 +88,7 @@ The large mesa, alone. **Hold the temple in the middle, strike at what feeds the
 Select the bell and press Q, W or E: what each costs of its 4000 health stands red under it. The first time a fighter comes near, the player is told so. ([picture](images/gameplay/old_bell_tolls.jpg))
 
 - **Three feeders**, a den with a garrison in each canyon's depth. A feeder destroyed halves everything that comes from its side, gives the bell 15% of its life back, and pays 200 ore and 150 oil. **All three: the bonus.** They grow stronger with the clock, so early is cheaper, and the army is away meanwhile.
-- **The Bellbreaker** strikes the ground (a wide circle, 1.6 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell.
+- **The Bellbreaker** strikes the ground (a circle of 3.6 cells, 2.0 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell.
 
 Minute by minute, on Normal:
 
@@ -152,6 +152,8 @@ A new mission: a JSON with at least `name`, `map`, `text`, `aims`, `minutes`, `o
 `bosses.gd`, `data/missions/bosses.json`: what each does beside its weapon, `circle` (a mark on the ground, the blow after `wait`; `n` 1 under the thickest crowd, more under as many single ones) or `howl`; `back`: it keeps so far off; `burst`: where it falls. They are units of `data/units.json` with `like`, painted as the one they are like, and larger. The mission adds them (`bosses.add`), sends them and says what their death means.
 
 `notes` in a mission's JSON tell a newcomer something at a second of the game, with a place the map shows; `_still` says whether it is still worth saying.
+
+**Room to dodge**, measured with 60 mixed units in four crowds, slow Howitzers among them: with 3.6 cells and 2.0 s nobody is hit if each steps outwards at once, 4 if all are sent the same way, 8 if that comes 0.3 s late. With 4.2 cells and 1.6 s it was 20 of 80 and 36. Whoever's middle is out of the circle is out.
 
 Places are named after the map's `places` with an offset (`mission.at`), and houses look for firm ground themselves (`mission.stand`), so a map can be changed without the mission's numbers.
 

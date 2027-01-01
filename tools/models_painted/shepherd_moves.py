@@ -19,8 +19,8 @@ def clips(m):
         p.turn("mane", y=0.8 * b, x=0.8 * wave(t, 2, 0.15))
         p.turn("cloak", y=1.2 * wave(t, 2, 0.3), x=0.8 * wave(t, 3))
         p.turn("bell", x=5 * wave(t, 3, 0.1), y=3 * wave(t, 2))
-        p.move("corner.R", 0, 0, 0.013)      # the smile begins on this side
-        p.move("corner.L", 0, 0, -0.004)
+        p.move("corner.R", 0, 0, 0.010)      # the smile begins on this side
+        p.move("corner.L", 0, 0, 0.0)
         p.size("chest", (1 + 0.012 * b, 1 + 0.008 * b, 1))
         for q, d in (("L", 1), ("R", -1)):
             p.move(f"fur.{q}", 0, 0, 0.010 * b)

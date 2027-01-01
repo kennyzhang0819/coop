@@ -245,8 +245,11 @@ void fragment() {
 		vec2 hc = abs(dot(ha, ha) < dot(hb, hb) ? ha : hb);
 		float comb = smoothstep(0.43, 0.475, max(dot(hc, vec2(0.5, 0.8660254)), hc.x)) * smoothstep(0.5, 1.4, deep);
 		float t = 0.44 + 0.18 * step(0.62, slow + 0.10 * (fine - 0.5)) - 0.10 * comb;
-		t = mix(t, lit > 0.0 ? 0.20 : 0.68, smoothstep(0.34, 0.26, deep)); // its lip: dark on the near side of the light, bright beyond it
-		t = mix(t, 0.12, smoothstep(0.10, 0.06, deep));
+		float fresh = 1.0 - smoothstep(0.7, 1.8, age), torn = smoothstep(0.40, 0.56, g(vec2(an * r * 0.05, seed + 0.3))); // strong for a second, then it lies under the fight
+		float lip = mix(0.15, 0.30, fresh);
+		t = mix(t, lit > 0.0 ? 0.20 : 0.68, smoothstep(lip + 0.06, lip - 0.02, deep)); // dark on the near side of the light, bright beyond it
+		t = mix(t, 0.12, fresh * smoothstep(0.10, 0.06, deep));
+		float bubble = 0.0;
 		float gloss = smoothstep(0.05, 0.02, abs(deep - 0.52 - 0.10 * sin(an * 3.0))) * smoothstep(0.25, 0.6, -lit) * smoothstep(0.35, 0.5, g(vec2(an * 0.5, seed)));
 		t = mix(t, 1.0, gloss);
 		vec2 cell = floor(p * 0.55);
@@ -259,14 +262,16 @@ void fragment() {
 			if (burst <= 0.0) {
 				t = mix(t, 0.50 + 0.25 * step(0.0, dot(q, vec2(-0.66, -0.75))), room * step(l, big));
 				t = mix(t, 0.22, room * smoothstep(0.05, 0.03, abs(l - big)) * step(0.1, up));
+				bubble = max(bubble, room * step(l, big + 0.03) * step(0.1, up));
 				t = mix(t, 1.0, room * step(length(q + big * vec2(0.34, 0.40)), big * 0.26));
 			} else {
 				t = mix(t, 0.95, room * smoothstep(0.045, 0.025, abs(l - big * (1.0 + 0.7 * burst))) * (1.0 - burst));
 			}
 		}
 		c = paint(hue, t, 0.05) * mix(vec3(0.80, 0.62, 0.42), vec3(1.0, 0.92, 0.80), smoothstep(0.78, 0.9, t));
-		a = smoothstep(0.0, 0.03, deep) * mix(0.95, 0.54, smoothstep(0.25, 1.1, deep)) * step(d, 1.05);
+		a = smoothstep(0.0, 0.03, deep) * mix(mix(mix(0.30, 0.80, torn), 0.95, fresh), mix(0.36, 0.58, fresh), smoothstep(lip, lip + 0.35, deep)) * step(d, 1.05);
 		a = max(a, 0.9 * smoothstep(0.78, 0.9, t) * step(0.1, deep));
+		a = max(a, max(0.52 * comb * step(0.5, deep), 0.60 * bubble) * step(0.0, deep));
 		seam *= 0.0;
 	} else if (shape == 21) { // round Pack Alpha: the prints of three packs that run about him, as far as his presence goes
 		float way = facts.w > 0.5 ? -1.0 : 1.0, lng = 1.05, many = floor(6.2832 * r * 0.94 / lng), k = an * way / 6.2832 * many, i = floor(k);

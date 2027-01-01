@@ -6,7 +6,7 @@ const World := preload("res://sim/world.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Stones := preload("res://view/hd_painted/stones.gd")
-const ART := {"moor": "painted/"}
+const ART := {"moor": "painted/", "moor_wide": "painted_moor/"}
 const MARKS := 0.07 # marks3d.gd, LIFT
 var bad := 0
 
@@ -20,7 +20,7 @@ func _init() -> void:
 	for name: String in ART:
 		var w := World.new()
 		w.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
-		var g := Ground.new(w.map, Looks.ALL[name].duplicate())
+		var g := Ground.new(w.map, Looks.of(name))
 		var s := Stones.new(ART[name], g)
 		var t := Time.get_ticks_msec()
 		var made := s.build()

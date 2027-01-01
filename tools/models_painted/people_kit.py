@@ -65,7 +65,7 @@ class Face:
         c = self.clay
         c.fire()
         soften(c, 1.0)
-        out = [*both(even(c.part(tris, [skin], off=0.003, regions=c.cuts).set(dens=2.0, name="face")))]
+        out = [*both(even(c.part(tris, [skin], off=0.003, regions=c.cuts).set(dens=3.2, name="face")))]
         E, r = self.E, self.eye
 
         def ball(t):
@@ -90,11 +90,11 @@ class Face:
             def ivory_(t):
                 n = np.round((t.P[:, 1] + 0.008) / 0.0215)
                 edge_ = np.abs((t.P[:, 1] + 0.008) / 0.0215 - n - 0.0)
-                a = mix(tile("#d8c9a6", t.n), tile("#5a3a30", t.n), step(0.40, 0.47, edge_))
+                a = mix(tile("#e6dabd", t.n), tile("#a8937a", t.n), step(0.43, 0.48, edge_))
                 a = mix(a, tile("#2a1412", t.n), (n == 2).astype(np.float32))      # the one that is missing
                 return paint.plain(t, a, 0.4, 0.0, 0.0, edgy=0.1)
             dark = lambda t: paint.plain(t, tile("#2a1412", t.n), 0.9, 0.0, 0.0, edgy=0.0)
-            out.append(sheet(lambda u, v: row(-0.012, 0.024, 0.0)(1 - u, v), (14, 2), (90, 16), 0.006, ivory_).on("head").set(name="teeth", dens=2.2))
+            out.append(sheet(lambda u, v: row(-0.034, 0.030, 0.0)(1 - u, v), (14, 2), (90, 16), 0.006, ivory_).on("head").set(name="teeth", dens=2.2))
             out.append(sheet(lambda u, v: row(-0.050, 0.030, 0.014)(1 - u, v), (12, 3), (50, 20), 0.006, dark).on("head").set(name="mouth", dens=0.8))
         out += both(globe((r, r, r), (14, 10), (70, 50), ball).move(*E).on("eye.L").set(ghost=True, dens=2.4, name="eye"))
 
@@ -176,9 +176,9 @@ def flesh(f, base="#a88168", deep="#7b5a4d", high="#c9a68c", red="#a8685a", lip=
         T = lambda k: tile(k, t.n)
         front = step(0.02, 0.10, x)
         N = t.N * np.where(t.P[:, 1:2] < 0, (1, -1, 1), (1, 1, 1))
-        n1 = 0.10 * (paint.noise(t.P, 0.12, 2, 8) - 0.5)
+        n1 = 0.03 * (paint.noise(t.P, 0.12, 2, 8) - 0.5)
         side_ = N[:, 1] - 0.55 * N[:, 0] + n1      # how far a plane has turned to the side
-        a = mix(T(high), T(base), step(0.10, 0.18, side_ - 0.35 * N[:, 2]))
+        a = mix(T(base), T(high), step(0.36, 0.44, 0.85 * N[:, 2] + 0.22 * N[:, 0] - 0.10 * np.abs(N[:, 1])) * step(-0.14, -0.11, z))
         a = mix(a, T(deep), 0.75 * step(0.66, 0.74, side_ - 0.20 * N[:, 2]))
         a = mix(a, T(deep), 0.60 * step(0.42, 0.50, -N[:, 2] + n1) * front)      # what looks down
         a = mix(a, T(deep), 0.8 * step(0.35, 0.47, N[:, 1] + n1) * step(0.190, 0.205, x) * step(0.060, 0.050, y))      # the nose's side
@@ -208,7 +208,8 @@ def flesh(f, base="#a88168", deep="#7b5a4d", high="#c9a68c", red="#a8685a", lip=
         if beard:
             b = step(0.0, 0.03, -(z + 0.135) + 0.25 * np.maximum(0, 0.06 - y) * 0 + 0.4 * (y - 0.06) * (y > 0.06)) * step(0.0, 0.03, x + 0.10)
             a = mix(a, T(beard), 0.55 * b * (1 - step(1.15, 0.95, m_)))
-        d = paint.plain(t, a, 0.7, 0.0, 0.0, edgy=0.25)
+        d = paint.plain(t, a, 0.7, 0.0, 0.0, edgy=0.0)
+        d["seamy"] = np.zeros(t.n, np.float32)
         if more is not None:
             d = more(t, q, d)
         return d
@@ -251,15 +252,15 @@ def gaze(p, side=0.0, up=0.0):
         p.turn(f"eye.{s}", y=-up, z=side)
 
 
-def grip(skin, nail=None, open_=0.0):
+def grip(skin, nail=None, open_=0.0, index=0.0):
     """A hand closed round something: in its own frame as archer.fist, 0.11 long; what it holds runs up through (0.05, -0.016, 0). Each finger
-    is of its own length and bend, knuckles stand out, the thumb lies over. open_: how loosely."""
+    is of its own length and bend, knuckles stand out, the thumb lies over. open_: how loosely; index: how far that one is off."""
     palm = limb([(-0.034, 0.000, 0), (0.000, 0.005, 0.001), (0.036, 0.013, 0.002), (0.056, 0.014, 0.002)], [(0.027, 0.020), (0.034, 0.023), (0.041, 0.021), (0.039, 0.014)], (16, 8), (80, 70), skin, up=(0, 1, 0), power=2.7)
     p = [palm]
     #        height   long  first bend  second  thick
     for z, l, lift, curl, r in ((0.0315, 0.95, 0.005, 0.10, 0.0122), (0.0105, 1.06, 0.002, 0.0, 0.0130), (-0.0110, 1.00, -0.003, -0.06, 0.0124), (-0.0310, 0.80, -0.008, -0.16, 0.0106)):
-        o = open_ * (1 + 6 * abs(curl))
-        k = [(0.046, 0.021 + lift, z), (0.071 * (0.55 + 0.45 * l) + 0.010, 0.026 + lift, z * 1.03), (0.092 * l + 0.006 * o, 0.007 + lift * 0.5, z * 1.05), (0.088 * l + 0.012 * o, -0.021, z * 1.02 - 0.001), (0.062 * l + 0.016 * o, -0.043 - 0.004 * curl * 10, z * 0.97), (0.041 + 0.02 * o, -0.039, z * 0.94)]
+        o = open_ * (1 + 6 * abs(curl)) + (index if z > 0.03 else 0)
+        k = [(0.046, 0.021 + lift, z), (0.071 * (0.55 + 0.45 * l) + 0.010, 0.026 + lift, z * 1.03), (0.092 * l + 0.012 * o, 0.007 + lift * 0.5 + 0.006 * o, z * 1.05 + 0.006 * (o if z > 0.03 else 0)), (0.088 * l + 0.028 * o, -0.021 + 0.005 * o, z * 1.02 - 0.001 + 0.010 * (o if z > 0.03 else 0)), (0.062 * l + 0.046 * o, -0.043 - 0.004 * curl * 10, z * 0.97 + 0.012 * (o if z > 0.03 else 0)), (0.041 + 0.056 * o, -0.039 - 0.014 * o, z * 0.94 + 0.013 * (o if z > 0.03 else 0))]
         f = limb(k, [r * 1.05, r * 1.16, r * 0.98, r * 1.06, r * 0.94, r * 0.66], (10, 14), (44, 90), skin, bump=lambda u, v: 0.0011 * (np.exp(-((v - 0.22) / 0.05) ** 2) + np.exp(-((v - 0.60) / 0.05) ** 2)) - 0.0007 * (np.exp(-((v - 0.40) / 0.02) ** 2)))
         p.append(f)
         p.append(globe((r * 0.95, r * 0.70, r * 1.00), (9, 7), (24, 20), skin).move(k[1][0] - 0.012, k[1][1] + 0.0035, k[1][2]))
@@ -275,6 +276,13 @@ def grip(skin, nail=None, open_=0.0):
 def put(parts, size, way, up, at, bone, flip=False):
     """Sets a hand at a wrist. flip: a right one."""
     return [q.scale(size, -size if flip else size, size).aim(way, up, at).on(bone) for q in parts]
+
+
+def dab(t, tone=1.0):
+    """The owner's paint on skin: opaque, in one flat tone."""
+    d = paint.plain(t, tile((0.56, 0.55, 0.57), t.n) * tone, 0.9, 0.0, 0.0, edgy=0.0)
+    d["team"][:] = 1.0
+    return d
 
 
 def stuff(col, light=1.18, dark=0.72, team=0.0, size=0.10, seed=3, edge=0.3):

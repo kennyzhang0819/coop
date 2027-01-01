@@ -1,0 +1,18 @@
+{
+ "faction": "beasts",
+ "height": 2.2,
+ "wide": 1.86,
+ "tris": 64652,
+ "parts": 503,
+ "bones": 31,
+ "clips": {
+  "idle": {
+   "seconds": 8.0,
+   "loop": true
+  },
+  "chosen": {
+   "seconds": 1.6,
+   "loop": false
+  }
+ }
+}
