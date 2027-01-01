@@ -829,6 +829,10 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 
 func _on_fire(e: Dictionary) -> void:
 	var u: RefCounted = world.unit(e.u)
+	if u == null and sees(e.pos): # who blows himself up is gone by now
+		var last := Looks.read(e.w.fx)
+		if last.how == "x":
+			boom(land_at(e.pos, 0.35), last.boom, last.tone)
 	if u == null or not (sees(e.pos) or sees(e.to)):
 		return
 	var t: RefCounted = world.unit(e.t)

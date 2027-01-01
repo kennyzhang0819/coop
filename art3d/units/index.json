@@ -1492,32 +1492,6 @@
    }
   }
  },
- "puffer": {
-  "faction": "beasts",
-  "height": 0.94,
-  "wide": 1.03,
-  "tris": 2334,
-  "stride": 0.7,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.3,
-    "loop": false,
-    "hit": 0.2
-   },
-   "death": {
-    "seconds": 0.8,
-    "loop": false
-   }
-  }
- },
  "puffer_pit": {
   "faction": "beasts",
   "height": 1.72,

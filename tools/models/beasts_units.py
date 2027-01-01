@@ -2,75 +2,6 @@
 from beasts_kit import *
 
 
-# A red ball about to burst: glowing blisters, spikes all round, a small cross face low in front. The team's: a ruff.
-def puffer():
-    m = Model("puffer", "beasts")
-    m.bone("body", (0, 0, 0.36))
-    m.bone("head", (0.28, 0, 0.26), "body")
-    m.bone("jaw", (0.36, 0, 0.18), "head")
-    m.bone("glands", (-0.05, 0, 0.42), "body")
-    m.bone("legF.L", (0.16, 0.2, 0.18))
-    m.bone("legB.L", (-0.2, 0.2, 0.18))
-    c, R = Vector((-0.04, 0, 0.4)), (0.36, 0.36, 0.34)
-    ball = ell(tuple(c), R, "b_flesh", 14, 10, smooth=60)
-    ball.paint = lambda p, n: ("b_flesh", (0.07 if math.sin(p[0] * 21) * math.sin(p[1] * 19 + 1) * math.cos(p[2] * 17) > 0.2 else -0.06) + 0.08 * n.z)
-    m.add(ball, bone="body")
-
-    def on(a, e, k=1.0):
-        a, e = math.radians(a), math.radians(e)
-        d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-        return c + Vector((d.x * R[0], d.y * R[1], d.z * R[2])) * k, d
-    # Blisters: a white core in amber, a swollen rim of skin.
-    for a, e, s in ((62, 52, 0.15), (-58, 50, 0.15), (178, 62, 0.15), (118, 22, 0.12), (-122, 24, 0.12), (58, 8, 0.1), (-60, 6, 0.1), (180, 14, 0.11)):
-        p, d = on(a, e, 0.93)
-        rim = lathe([(-0.02, s * 1.1), (0.035, s * 1.12), (0.05, s * 0.9), (0.0, s * 0.8)], 9, "b_flesh", 30).aim(d).move(*p)
-        m.add(rim.set(lift=-0.12), bone="glands")
-        dome_ = lathe([(0, s * 0.92), (s * 0.4, s * 0.75), (s * 0.66, s * 0.4), (s * 0.74, 0)], 9, smooth=60).aim(d).move(*p)
-        m.add(dome_.glow(SAC, SAC_RIM, p + d * s * 0.8, s * 0.8), bone="glands")
-    for a, e, l in ((0, 88, 0.2), (112, 60, 0.17), (-112, 60, 0.17), (92, 34, 0.17), (-92, 34, 0.17), (150, 40, 0.18), (-150, 40, 0.18), (150, 2, 0.16), (-150, 2, 0.16), (88, -8, 0.13), (-88, -8, 0.13), (180, 38, 0.18)):
-        p, d = on(a, e, 0.93)
-        d2 = (d + Vector((-0.25, 0, 0.12))).normalized()
-        m.add(horn([p, p + d * l * 0.55, p + d * l * 0.55 + d2 * l * 0.6], 0.05, n=6), bone="body")
-    for k in range(9):   # the ruff, right behind the face
-        a = math.radians((k - 4) * 34)
-        q, z = math.sin(a), math.cos(a)
-        m.add(tuft((0.23, q * 0.19, 0.36 + z * 0.2), (0.15, q * 0.8, z * 0.8 + 0.1), 0.25, 0.19, "white", 50, (-1, q * 0.3, z * 0.3), 0.03).team(), bone="body")
-    m.add(hull([(0.2, 0.15, 0.24), (0.22, 0.13, 0.42), (0.36, 0.12, 0.42), (0.34, 0.16, 0.26), (0.46, 0.1, 0.33), (0.47, 0.09, 0.23), (0.4, 0.05, 0.45)], "b_flesh", 0.018, both=True).set(lift=0.03), bone="head")
-    m.add(both(hull([(0.38, 0.03, 0.45), (0.5, 0.04, 0.38), (0.36, 0.17, 0.46), (0.45, 0.15, 0.38), (0.36, 0.1, 0.5)], "b_flesh", 0.01).set(lift=-0.18)), bone="head")
-    m.add(both(eye((0.46, 0.09, 0.345), (0.05, 0.038), (1, 0.45, 0.4))), bone="head")
-    m.add(hull([(0.28, 0.13, 0.24), (0.3, 0.12, 0.12), (0.49, 0.1, 0.22), (0.48, 0.08, 0.14)], "b_flesh", 0.014, both=True).set(lift=-0.05), bone="jaw")
-    m.add(both(horn([(0.47, 0.085, 0.19), (0.52, 0.1, 0.24), (0.51, 0.1, 0.33)], 0.027, n=5), horn([(0.48, 0.03, 0.2), (0.51, 0.03, 0.24), (0.5, 0.03, 0.28)], 0.018, n=4)), bone="jaw")
-    for n, x in (("F", 0.17), ("B", -0.22)):
-        m.add(both(tube([(x, 0.17, 0.24), (x + 0.01, 0.23, 0.12), (x + 0.03, 0.24, 0.02)], [0.09, 0.08, 0.085], 8, "b_flesh").set(lift=-0.05).on(f"leg{n}.L"), *claws(x + 0.06, 0.24, 0.07, f"leg{n}.L")))
-    m.info["stride"] = 0.7
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(s=(1 + 0.02 * b, 1 + 0.025 * b, 1 + 0.03 * b)), "glands": dict(s=1 + 0.035 * wave(t, 2, 0.1)), "head": (0, 3 * b, 8 * wave(t, 1, 0.3)), "jaw": (0, 6 + 5 * wave(t, 2), 0)}
-
-    def walk(t):   # bounds along like a dropped ball
-        h = abs(math.sin(math.pi * t * 2))
-        d = {f"leg{n}": (0, a, 0) for n, a in (("F.L", 40 * wave(t)), ("B.R", 40 * wave(t)), ("F.R", -40 * wave(t)), ("B.L", -40 * wave(t)))}
-        d.update({"body": dict(p=(0, 0, 0.07 * h), r=(7 * wave(t), 5 * wave(t, 2), 0), s=(1.05 - 0.07 * h, 1.05 - 0.07 * h, 0.93 + 0.1 * h)), "jaw": (0, 12, 0)})
-        return d
-
-    def swell(t):
-        k = curve(t, (0, 0), (0.7, 1), (0.85, 0.96), (1, 0))
-        q = 0.02 * wave(t, 6) * k
-        return {"body": dict(p=(0, 0, 0.1 * k), s=1 + 0.26 * k + q), "glands": dict(s=1 + 0.08 * k + q), "head": (0, -20 * k, 0), "jaw": (0, 30 * k, 0)}
-
-    def death(t):   # goes up like a bladder and is flat on the ground after
-        b = curve(t, (0, 0), (0.16, 1), (0.3, 0))
-        f = curve(t, (0.16, 0), (0.36, 1))
-        return {"body": dict(p=(0, 0, 0.1 * b - 0.29 * f), s=(1 + 0.4 * b + 0.3 * f, 1 + 0.4 * b + 0.3 * f, 1 + 0.4 * b - 0.83 * f)), "glands": dict(s=1 + 0.3 * b - 0.7 * f), "head": (0, 10 * f, 20 * f), "jaw": (0, 30 * b, 0),
-                "legF.L": dict(p=(0.16 * f, 0.18 * f, -0.02 * f), s=1 - 0.7 * f), "legF.R": dict(p=(0.16 * f, -0.18 * f, -0.02 * f), s=1 - 0.7 * f), "legB.L": dict(p=(-0.16 * f, 0.18 * f, -0.02 * f), s=1 - 0.7 * f), "legB.R": dict(p=(-0.16 * f, -0.18 * f, -0.02 * f), s=1 - 0.7 * f)}
-    m.clip("idle", 1.8, idle, True)
-    m.clip("walk", 0.5, walk, True)
-    m.clip("attack", 0.3, swell, hit=0.2)
-    m.clip("death", 0.8, death)
-    m.build()
-
-
 # A fat brown heap with a mouth from side to side, long teeth, a row of eyes, glowing sacs of bile. The team's: hide thrown over the back.
 def toad():
     m = Model("toad", "beasts")
@@ -1463,5 +1394,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (puffer, toad, croc, nurse, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, gazer,
+UNITS = (toad, croc, nurse, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, gazer,
          mothling, changeling, sporeling, maggot, hive_egg, pack_alpha)
