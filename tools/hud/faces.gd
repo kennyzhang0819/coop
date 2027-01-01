@@ -4,6 +4,7 @@ extends SceneTree
 
 const SIZE := 192
 const TURN := {"default": 48.0}
+const LOW := {"orc_warlord": [3.0, 0.95]} # pitch and moment of the idle, where a crown would hide the face
 
 
 func _init() -> void:
@@ -70,14 +71,14 @@ func _init() -> void:
 			for c: String in [d.pre + "idle", "idle", "walk"]:
 				if o.play.has_animation(c):
 					o.play.play(c)
-					o.play.advance(0.3)
+					o.play.advance(LOW.get(d.art, [0, 0.3])[1])
 					break
 		for m: MeshInstance3D in o.meshes:
 			m.set_instance_shader_parameter("life", 1.0)
 		# first from far, to see how big it is, then as near as it may come
 		var house: bool = d.has("structure")
 		var yaw := deg_to_rad(-52.0 if not house else -35.0)
-		var pitch := deg_to_rad(24.0 if not house else 32.0)
+		var pitch := deg_to_rad(LOW.get(d.art, [24.0])[0] if not house else 32.0)
 		var away := Vector3(sin(-yaw) * cos(pitch), sin(pitch), cos(-yaw) * cos(pitch))
 		var mid := Vector3(0, 21, 0)
 		var far := 60.0
