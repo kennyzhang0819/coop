@@ -273,7 +273,7 @@ def hollow(seed):
             z = 1.05 * (1 - u) ** 2.2 + (0.30 * math.sin(u * 7 + i) if 0 < k < 6 else 0) - 0.30 * u
             pts.append(Vector((c * q - s * b * u * u * 1.6, s * q + c * b * u * u * 0.7, z)))
         limb(bm, pts, [0.62 * (1 - 0.82 * k / 6) for k in range(7)], 8)
-    limb(bm, [Vector((1.3, 0.5, 3.0)), Vector((2.2, 0.7, 3.9)), Vector((3.1, 0.6, 4.2))], [0.50, 0.34, 0.20], 8)  # the branch that lives
+    limb(bm, [Vector((1.35, -0.1, 1.5)), Vector((2.3, -0.5, 2.1)), Vector((3.2, -0.9, 2.0))], [0.50, 0.34, 0.20], 8)  # the branch that lives
     limb(bm, [Vector((-1.3, 0.6, 3.2)), Vector((-2.0, 0.8, 4.3)), Vector((-2.2, 0.6, 5.0))], [0.40, 0.22, 0.07], 7)
     return bm
 
