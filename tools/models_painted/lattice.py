@@ -1,6 +1,6 @@
 """The Lattice: what winter leaves of a lantern fruit, a cage of lace with the berry still in it, and the berry shines. Of the husk a
-few leaves are left at its foot; they are the owner's. On the lace lives a caterpillar. Here one learns how things grow: when the
-house falls, it is a butterfly that leaves. It looks along -y."""
+few leaves are left at its foot; they are the owner's. On a twig before it sits a chameleon and studies how things change: its eyes
+look each its own way. It looks along -y."""
 from brush import *
 from model import Model
 from plants_brush import *
@@ -10,8 +10,12 @@ LACE, LACE_DARK, LACE_PALE = "#a8926e", "#5d4a3c", "#dccba4"
 SHAPE = np.array([(0.30, 0.34), (0.95, 0.52), (1.17, 0.95), (1.14, 1.45), (0.84, 1.95), (0.42, 2.34), (0.12, 2.66), (0.05, 2.92)])      # radius and height, from foot to tip
 MID = V(0, 0.14, 0)
 BERRY, ROUND = V(0, 0.14, 1.22), 0.66
-SEG = 7
 RIBS = 7
+TWIG = [V(-1.02, -0.62, 0.16), V(-0.84, -0.98, 0.50), V(-0.20, -1.20, 0.74), V(0.46, -1.13, 1.00), V(0.86, -0.88, 1.36)]
+PERCH, BIG = V(0.00, -1.19, 0.885), 1.30
+AHEAD = norm(V(0.66, 0.02, 0.255))
+OVER = norm(V(0.0, -0.42, 1.0) - AHEAD * (AHEAD @ V(0.0, -0.42, 1.0)))      # it leans toward the camera, or one would see its back alone
+LEFT = np.cross(OVER, AHEAD)
 
 
 def cage(a, v, out=0.0):
@@ -20,11 +24,6 @@ def cage(a, v, out=0.0):
     n = norm(V(e[1], -e[0], 0))
     r, z = r + n[0] * out, z + n[1] * out
     return MID + V(math.cos(a) * r, math.sin(a) * r, z)
-
-
-def trail(u, out=0.0):
-    """The caterpillar's way over the front of the cage."""
-    return cage(math.radians(-138 + 62 * u), 0.60 - 0.25 * u, out)
 
 
 def lace():
@@ -90,59 +89,67 @@ def berry():
     return [ball(ROUND, 18, 96, skin).move(*BERRY).on("berry").set(name="berry", dens=1.1, alone=True)]
 
 
-def caterpillar():
-    """Fat and pale green, a dark belt on each ring, a cream face with two horns."""
-    out = []
-    for i in range(SEG):
-        u = 1 - i / (SEG - 1) * 0.86
-        r = (0.165, 0.165, 0.180, 0.182, 0.172, 0.150, 0.110)[i]
-        o = trail(u, r * 0.80 + 0.03)
-        n = norm(trail(u, 1.0) - trail(u, 0.0))
-        way = norm(trail(min(u + 0.02, 1.02)) - trail(u - 0.02))
-        side = np.cross(n, way)
+def put(v):
+    """From the chameleon's own frame, where it looks along +x and the twig is under it, into the model's."""
+    return np.atleast_2d(np.asarray(v, float)) @ np.array([AHEAD, LEFT, OVER]) * BIG + PERCH
 
-        def skin(c, o=o, n=n, way=way, side=side, r=r, head=i == 0):
-            p = (c.P - o) / r
-            x, y, z = p @ way, p @ side, p @ n
-            k = 0.06 * hand(c.P, 0.12, 3)
-            if head:
-                a = mix(tile(c, "#b59c70"), tile(c, "#e3d3a8"), step(-0.4, 0.0, z + k))
-                e = np.hypot(np.abs(y) - 0.42, z - 0.66) + (x < 0) * 9
-                a = mix(a, tile(c, "#2a1d1a"), step(0.25, 0.20, e))
-                a = mix(a, tile(c, "#fff8e6"), step(0.10, 0.06, np.hypot(np.abs(y) - 0.37, z - 0.75) + (x < 0) * 9))
-                a = mix(a, tile(c, "#8a5a44"), step(0.05, 0.03, np.abs(z - 0.30 - 0.5 * y * y)) * step(0.30, 0.26, np.abs(y)) * (x > 0))
-            else:
-                a = mix(tile(c, "#5f8046"), tile(c, "#9ab862"), step(-0.35, 0.05, z + k))
-                a = mix(a, tile(c, "#c6d98c"), step(0.60, 0.74, z + k))
-                a = mix(a, tile(c, "#2f3d2c"), step(0.20, 0.13, np.abs(x - 0.02 + k)) * step(-0.5, -0.3, z))
-                a = mix(a, tile(c, "#ecdfb4"), step(0.20, 0.15, np.hypot(np.abs(y) - 0.60, x + 0.42)) * (z > 0))
-            return plain(c, a, 0.8, 0.0, 0.0, edge="#e0e6b4", edgy=0.25)
-        out.append(ball(r, 10, 40, skin).move(*o).on(f"cat{i}").set(name="caterpillar", dens=1.5, ghost=True))
-        if i == 0:
-            for q in (1, -1):
-                h = o + n * r * 0.70 - way * r * 0.45 + side * q * r * 0.45
-                out.append(limb([h - n * 0.03, h + n * 0.10 + side * q * 0.03, h + n * 0.19 + side * q * 0.09 - way * 0.05], [0.030, 0.024, 0.030], (5, 4), (18, 24), spike("#2f3d2c", "#2f3d2c", 0.5)).on("cat0").set(name="horn", ghost=True))
+
+def own(P):
+    return (P - PERCH) / BIG @ np.array([AHEAD, LEFT, OVER]).T
+
+
+def twig():
+    l = [Limb(TWIG, [0.085, 0.070, 0.062, 0.055, 0.030], 0.008, 2, 0.05), Limb([TWIG[3], TWIG[3] + (0.14, -0.10, 0.16), TWIG[3] + (0.18, -0.12, 0.36)], [0.045, 0.034, 0.016], 0.006, 2, 0.05)]
+    out = [grown(l, 420, 0.02, 0.010, wood("#6d5a4a", "#3a2c2a", "#a89276")).on("twig").set(name="twig", dens=0.8)]
+    for o, d, long, w, lit in ((TWIG[4], (0.55, 0.10, 0.60), 0.36, 0.13, 1), (TWIG[3] + V(0.18, -0.12, 0.34), (0.10, -0.55, 0.60), 0.32, 0.12, -1), (TWIG[1], (-0.75, -0.35, 0.45), 0.34, 0.13, 1)):
+        d = norm(V(*d))
+        p = [o, o + d * long * 0.4 + (0, 0, 0.03), o + d * long * 0.75 + (0, 0, 0.02), o + d * long - (0, 0, 0.05)]
+        out.append(leaf(p, w, [(0, -0.35, 1)] * 4, cup=0.45, keel=0.12, profile="broad", thick=0.018, lo=(4, 5), puff=0, veins=4, skin=blade("#4a7a4e", "#22432f", "#93b377", rim=0.5, lit=lit)).on("twig").set(name="leaf", dens=0.8))
     return out
 
 
-def butterfly():
-    def wing(c, info):
-        t, s, w = where_on(c, info)
-        a = mix(tile(c, "#c9a06a"), tile(c, "#f0e2bc"), step(0.10, 0.45, t))
-        rim = np.maximum(step(0.70, 0.80, s), step(0.84, 0.90, t))
-        a = mix(a, tile(c, "#3a2a26"), rim)
-        v = np.abs(((t * 5 - s * 0.9) % 1.0) - 0.5) * 2
-        a = mix(a, tile(c, "#3a2a26"), step(0.86, 0.94, v) * (1 - rim))
-        a = mix(a, tile(c, "#f6efd8"), step(0.5, 0.7, np.sin(t * 34)) * step(0.80, 0.86, s) * step(0.95, 0.92, s))
-        return plain(c, a, 0.85, edgy=0.0)
-    o = trail(0.55, 0.25)
-    out = [limb([o + (0, 0.20, -0.05), o, o + (0, -0.16, 0.04)], [0.03, 0.055, 0.045], (6, 4), (20, 30), spike("#5a4236", "#3a2a26", 0.4)).on("fly").set(name="body", ghost=True, alone=True, dens=0.7)]
+def chameleon():
+    """Flat and high, with a helmet, eyes on turrets and a tail rolled up like a fern."""
+    way = lambda v: norm(put([v])[0] - PERCH)
+
+    def coat(c):
+        p = own(c.P)
+        k = 0.05 * hand(c.P, 0.16, 3)
+        up = c.N @ OVER
+        a = mix(tile(c, "#3f6a3a"), tile(c, "#6f9a48"), step(-0.35, 0.05, up + k))
+        a = mix(a, tile(c, "#9cbf5e"), step(0.55, 0.72, up + k))
+        bars = np.abs(((p[:, 0] + 0.16 * p[:, 2] + 0.5 * k) / 0.155) % 1.0 - 0.5) * 2
+        a = mix(a, tile(c, "#2f4f34"), step(0.70, 0.82, bars) * step(0.10, 0.16, p[:, 2]) * step(0.30, 0.25, p[:, 0]))
+        flank = step(0.035, 0.025, np.abs(p[:, 2] - 0.235 + k * 0.5)) * step(0.28, 0.24, p[:, 0]) * step(-0.28, -0.22, p[:, 0])
+        a = mix(a, tile(c, "#e6d9a8"), flank)
+        a = mix(a, tile(c, "#d8c98f"), step(0.145, 0.120, p[:, 2] + k * 0.4) * step(0.34, 0.40, p[:, 0]))        # its lips
+        return plain(c, a, 0.8, 0.0, 0.0, edge="#d5e09a", edgy=0.35)
+    L = lambda path, r, flat=None: Limb(put(path), [x * BIG for x in r], 0.004, 0, 0.05, flat=(LEFT, flat) if flat else None)
+    out = [grown([L([(-0.32, 0, 0.17), (-0.12, 0, 0.25), (0.10, 0, 0.25), (0.28, 0, 0.21)], [0.075, 0.165, 0.155, 0.10], 0.66)], 360, 0.02, 0.009, coat).on("lizard").set(name="chameleon", dens=1.4),
+           grown([L([(0.28, 0, 0.23), (0.40, 0, 0.25), (0.55, 0, 0.18)], [0.105, 0.115, 0.045], 0.80), L([(0.38, 0, 0.31), (0.27, 0, 0.44), (0.20, 0, 0.50)], [0.085, 0.050, 0.010], 0.55)], 380, 0.025, 0.008, coat).on("lizardhead").set(name="chameleon head", dens=1.6)]
     for q, s in ((1, "L"), (-1, "R")):
-        for (x, y, long, w) in ((0.62, -0.30, 0.66, 0.21), (0.48, 0.34, 0.52, 0.19)):
-            d = norm(V(q * x, y, 0))
-            p = [o + d * 0.03, o + d * long * 0.4 + (0, 0, 0.03), o + d * long * 0.75 + (0, 0, 0.03), o + d * long]
-            out.append(leaf(p, w, (0, 0, 1), cup=0.15, keel=0.0, profile=[0.15, 0.55, 0.9, 1.0, 0.85, 0.35], thick=0.014, lo=(4, 5), puff=0, skin=wing).on(f"flap.{s}").set(name="butterfly", ghost=True, alone=True, dens=0.8))
-    return out
+        m = put([(0.405, q * 0.088, 0.275)])[0]
+        o = norm(way((0.25, q, 0.25)))
+
+        def eye(c, m=m, o=o):
+            k = norm(c.P - m) @ o
+            a = mix(tile(c, "#57813f"), tile(c, "#a9c866"), step(0.30, 0.45, k))
+            a = mix(a, tile(c, "#f0e2b0"), step(0.72, 0.78, k))
+            a = mix(a, tile(c, "#1d1616"), step(0.88, 0.91, k))
+            return plain(c, a, 0.5, edgy=0.0)
+        out.append(ball(0.066 * BIG, 9, 32, eye).move(*m).on(f"eye.{s}").set(name="eye", dens=1.9, alone=True))
+        for n, x in (("a", 0.20), ("b", -0.22)):
+            p = put([(x, q * 0.07, 0.19), (x + 0.05, q * 0.17, 0.12), (x, q * 0.12, 0.03), (x - 0.01, q * 0.02, -0.01)])
+            out.append(limb(p, [0.055 * BIG, 0.040 * BIG, 0.036 * BIG, 0.040 * BIG], (5, 5), (20, 40), spike("#8fb256", "#3f6a3a", 0.35)).on(f"leg{n}.{s}").set(name="leg", dens=0.9))
+    roll = [(-0.30, 0, 0.17), (-0.44, 0, 0.13)] + [(-0.50 + 0.155 * (1 - 0.085 * k) * math.cos(a) * 1.0, 0, -0.035 + 0.155 * (1 - 0.085 * k) * math.sin(a)) for k, a in enumerate(np.linspace(1.9, 1.9 + 8.6, 11))]
+
+    def rings(c):
+        t = c.q[:, 0]
+        a = mix(tile(c, "#3f6a3a"), tile(c, "#7da450"), step(-0.3, 0.2, c.N @ norm(OVER - LEFT * 0.6)))
+        return plain(c, mix(a, tile(c, "#2f4f34"), step(0.55, 0.75, np.sin(t / BIG * 42))), 0.8, edge="#d5e09a", edgy=0.3)
+    out.append(limb(put(roll), [BIG * r for r in np.linspace(0.066, 0.020, len(roll))], (6, 20), (24, 130), rings).on("curl").set(name="tail", dens=1.0))
+    out.append(limb(put([(0.50, 0, 0.175), (0.75, 0, 0.19), (1.00, 0, 0.20), (1.05, 0, 0.20)]), [0.018 * BIG, 0.014 * BIG, 0.020 * BIG, 0.040 * BIG], (5, 5), (16, 40), spike("#d98a86", "#a85a5e", 0.3)).on("tongue").set(name="tongue", alone=True, dens=0.5))
+    return [p.set(ghost=True) for p in out]
 
 
 def lattice(textures=True):
@@ -155,14 +162,17 @@ def lattice(textures=True):
         a = math.radians(a)
         m.bone(f"husk{i}", MID + V(math.cos(a) * 0.42, math.sin(a) * 0.42, 0.34))
     m.bone("leaf", MID + (0, 0, 2.4), "cage")
-    for i in range(SEG):
-        r = (0.165, 0.165, 0.180, 0.182, 0.172, 0.150, 0.110)[i]
-        m.bone(f"cat{i}", trail(1 - i / (SEG - 1) * 0.86, r * 0.80 + 0.03))
-    o = trail(0.55, 0.25)
-    m.bone("fly", o)
+    at = lambda *v: tuple(put([v])[0])
+    m.bone("twig", TWIG[0])
+    m.bone("lizard", at(0, 0, 0.02), "twig")
+    m.bone("lizardhead", at(0.28, 0, 0.23), "lizard")
+    m.bone("tongue", at(0.50, 0, 0.175), "lizardhead")
+    m.bone("curl", at(-0.30, 0, 0.17), "lizard")
     for q, s in ((1, "L"), (-1, "R")):
-        m.bones[f"flap.{s}"] = (tuple(o + (q * 0.03, 0, 0)), "fly")
-    m.add(foot(), lace(), berry(), caterpillar(), butterfly())
+        m.bones[f"eye.{s}"] = (at(0.405, q * 0.088, 0.275), "lizardhead")
+        for n, x in (("a", 0.20), ("b", -0.22)):
+            m.bones[f"leg{n}.{s}"] = (at(x, q * 0.07, 0.19), "lizard")
+    m.add(foot(), lace(), berry(), twig(), chameleon())
     import lattice_motion
     lattice_motion.clips(m)
     m.build(textures)

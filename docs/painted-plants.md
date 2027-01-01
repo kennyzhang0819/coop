@@ -188,7 +188,11 @@ A bud of five glass petals closed round a light, on a root, held by green leaves
 
 ![Near by, in the game, and how it ends](images/units/lattice.jpg)
 
-What winter leaves of a lantern fruit: a cage of lace with the berry still in it, and the berry shines. Leaves of the husk are left at its foot, the owner's. A fat caterpillar lives on the lace: it inches on, lifts its head, looks, and goes back. Here one learns how things grow. `work`: the berry turns and swells, the cage with it, and the caterpillar rears up. Death: the light goes out, the lace sinks together, and it is a butterfly that leaves. Weak: the caterpillar stays on its one way over the front.
+What winter leaves of a lantern fruit: a cage of lace with the berry still in it, and the berry shines. Leaves of the husk are left at its foot, the owner's. On a twig before it sits a chameleon and studies how things change: it rocks before each step, as they do, and its eyes look about, each for itself. `work`: the berry turns and swells, the cage with it, both eyes are on the light, and the tongue shoots out. Death: the light goes out, the lace sinks together, it drops and runs. Weak: it is nearly the green of the grass; the cream line on its flank and its bars carry it.
+
+### Seen in a fight of 60
+
+At the game's distance, against the Blight and Beasts in its colour: one sees whose side everybody is on, and each kind by its outline. All deaths of all units, by all three causes, side by side: withered, in pieces and burnt are three different ends everywhere. What was mended after it: who died cloaked (Nightthorn, Watchpod) kept the blue veil and neither withered nor burnt (`tests/veil_check.gd`); the Canopy Ark still looked alive two seconds after its death. What stays: the great flyers (Canopy Ark, Pollen Mother, Storm Lotus) cover who fights under them.
 
 Two traps: a profile for `loft` that runs to radius 0 crashes the baker where the curve overshoots (0.02 is enough), and blue-greens come out bluer than written.
 
