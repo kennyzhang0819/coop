@@ -1,11 +1,11 @@
 extends RefCounted
 ## Every key that can be changed, what it does, and what stands on the command card. A key is a string, as "A", "F2" or "Alt+Q".
 ## Two choices give four sets, each with changes of its own: the view moves by arrows, or by W A S D as well, which then belong to it alone;
-## what is on the card has the letter of the data, or goes by its place in the stroke. Nothing has the key of something else: `bind` swaps,
+## what is on the card has the letter of the data, or goes by its cell in the grid. Nothing has the key of something else: `bind` swaps,
 ## and `deal` finds another letter for what would clash on a card. Kept by settings.gd.
 
 const VIEW: Array[String] = ["W", "A", "S", "D"]
-const PLACES := 12 # of the card that have a key of their own
+const PLACES := 14 # cells of the grid with a key of their own; the last is always Escape
 const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest first
 ## id: [name, group, key]. `soft`: a card may have that key for itself while it shows it.
 const ACTIONS := {
@@ -21,7 +21,7 @@ const ACTIONS := {
 const SOFT: Array[String] = ["build", "advanced", "bowers"]
 const ON_CARD: Array[String] = ["amove", "stop", "hold", "move", "patrol"] # mean something only while the card has them
 const WASD := {"amove": "F", "stop": "X", "hold": "Z", "advanced": "N", "bowers": "Y", "power2": "Alt+F"}
-const PLACE_KEYS := {false: "QWERTDFGZXCJ", true: "QERCVTGHJKUI"}
+const PLACE_KEYS := {false: "QWERTASDFGZXCV", true: "QERTYFGHJKZXCV"} # row by row as the keyboard has them; with WASD what is left of each row
 const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", "Slash": "/", "Semicolon": ";", "Apostrophe": "'", "BracketLeft": "[", "BracketRight": "]", "BackSlash": "\\", "Minus": "-", "Equal": "=",
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 
@@ -44,8 +44,10 @@ static func usual() -> Dictionary:
 	if wasd:
 		out.merge(WASD, true)
 	if by_place:
-		if not wasd:
-			out.bowers = "Y"
+		for id in ON_CARD: # they go by their cell too
+			out.erase(id)
+		out.bowers = "U"
+		out.advanced = "N"
 		for i in PLACES:
 			out["place%d" % (i + 1)] = PLACE_KEYS[wasd][i]
 	return out
@@ -72,7 +74,7 @@ static func of(id: String) -> String:
 
 
 static func name_of(id: String) -> String:
-	return ACTIONS[id][0] if ACTIONS.has(id) else "Place %s on the card" % id.trim_prefix("place")
+	return ACTIONS[id][0] if ACTIONS.has(id) else "Row %d, cell %d" % [(int(id.trim_prefix("place")) - 1) / 5 + 1, (int(id.trim_prefix("place")) - 1) % 5 + 1]
 
 
 ## Who has this key, or "".
@@ -162,7 +164,7 @@ static func way() -> Vector2:
 	return Vector2(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
 
 
-## Gives every square of a card its key. A square with `cmd` has that action's; Escape stays; the others have their letter or go by their place.
+## Gives every square of a card its key. A square with `cmd` has that action's; Escape stays; the others have their letter. By place a cell has its key, whatever lies in it.
 static func deal(squares: Array) -> void:
 	var taken := {}
 	if wasd:
@@ -171,6 +173,11 @@ static func deal(squares: Array) -> void:
 	for id: String in ACTIONS:
 		if not id in SOFT and not id in ON_CARD:
 			taken[of(id)] = true
+	if by_place:
+		for i in squares.size():
+			if not squares[i].is_empty() and squares[i].k != "Escape":
+				squares[i].k = of("place%d" % (i + 1))
+		return
 	var rest: Array = []
 	for s: Dictionary in squares:
 		if s.is_empty() or s.k == "Escape":
@@ -180,19 +187,11 @@ static func deal(squares: Array) -> void:
 			taken[s.k] = true
 		else:
 			rest.append(s)
-	if by_place:
-		for i in rest.size():
-			rest[i].k = of("place%d" % (i + 1)) if i < PLACES else ""
-			if taken.has(rest[i].k):
-				rest[i].k = ""
-			elif rest[i].k != "":
-				taken[rest[i].k] = true
-	else:
-		for s: Dictionary in rest:
-			if taken.has(s.k):
-				s.k = ""
-			elif s.k != "":
-				taken[s.k] = true
+	for s: Dictionary in rest:
+		if taken.has(s.k):
+			s.k = ""
+		elif s.k != "":
+			taken[s.k] = true
 	for s: Dictionary in rest:
 		if s.k == "":
 			for k in SPARE:

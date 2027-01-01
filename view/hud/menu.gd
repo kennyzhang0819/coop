@@ -10,7 +10,7 @@ const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
 	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"]],
 }
-const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "By place"]}
+const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "Grid"]}
 const MOUSE := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another; five units at once"],
 	["Ctrl + digit", "make a group; Shift adds to it, Alt takes them from others"], ["Digit", "select it; twice: go there"], ["Alt + click", "ping; hold for more words"], ["Wheel, middle button", "zoom, drag the view"],
 	["Escape", "cancel, back"]]
@@ -224,8 +224,7 @@ func _keys() -> void:
 		groups.get_or_add(Keys.ACTIONS[id][1], []).append(id)
 	var columns := [["Units", "Base"], ["Army", "Powers"], ["View", "Game"]]
 	if Keys.by_place:
-		groups["On the card"] = range(Keys.PLACES).map(func(i: int) -> String: return "place%d" % (i + 1))
-		columns.append(["On the card"])
+		groups["Units"] = []
 	var row: float = hud.px(25)
 	var each: float = hud.px(246)
 	var s := _tabbed(246 * columns.size() + 40, 15 * 25 + 50)
@@ -235,15 +234,17 @@ func _keys() -> void:
 		for g: String in columns[c]:
 			Brush.text(self, Vector2(x, y), g, hud.font_px(16), s[1][2], -1, true)
 			y += row
+			if g == "Units" and Keys.by_place:
+				_grid(Vector2(x, y - row / 2))
+				y += row * 5
 			for id: String in groups[g]:
 				var r := Rect2(x - hud.px(4), y - row / 2, each - hud.px(8), row)
 				var on := waits == id
 				var st: int = hud.state("key_" + id, r)
 				if on or st > 0:
 					Brush.bar(self, r.grow_individual(0, -hud.px(1), 0, -hud.px(1)), 1.0, Color(Brush.GOLD, 0.45 if on else 0.22), Color.TRANSPARENT)
-				var name_: String = Keys.name_of(id) if not id.begins_with("place") else "Place " + id.trim_prefix("place")
 				var key := "?" if on else Keys.says(Keys.of(id))
-				Brush.fitted(self, Vector2(x + hud.px(2), y), name_, hud.font_px(16), each - hud.px(26) - Brush.wide(key, hud.font_px(16), true), s[1][0])
+				Brush.fitted(self, Vector2(x + hud.px(2), y), Keys.name_of(id), hud.font_px(16), each - hud.px(26) - Brush.wide(key, hud.font_px(16), true), s[1][0])
 				Brush.text(self, Vector2(r.end.x - hud.px(6), y), key, hud.font_px(16), Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD, 1, true)
 				spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
 				y += row
@@ -256,6 +257,23 @@ func _keys() -> void:
 		word = "Press a line, then the new key"
 	Brush.text(self, Vector2(s[0].position.x + hud.px(24), foot), word, hud.font_px(16), Brush.WARN if said != "" else s[1][1])
 	_button(Rect2(s[0].end.x - hud.px(150), foot - hud.px(17), hud.px(130), hud.px(34)), "usual", "All defaults", _usual, s[1][2], 17)
+
+
+## The grid of commands as it lies in the corner, each cell with its key.
+func _grid(at: Vector2) -> void:
+	var c: float = hud.px(40)
+	for i in 15:
+		var id := "place%d" % (i + 1)
+		var r := Rect2(at + Vector2(i % 5, i / 5) * c, Vector2(c, c)).grow(-hud.px(2))
+		var on := waits == id
+		var last: bool = i == Keys.PLACES
+		Brush.frame(self, "a_dab", r, Color(1.5, 1.4, 1.6) if not last and hud.state("key_" + id, r) > 0 else Color.WHITE)
+		if on:
+			Brush.frame(self, "a_dab_white", r, Color(Brush.GOLD, 0.45))
+		var key := "Esc" if last else ("?" if on else Keys.says(Keys.of(id)))
+		Brush.text(self, r.get_center(), key, hud.font_px(17 if key.length() == 1 else 13), Brush.DIM if last else (Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD), 0, true)
+		if not last:
+			spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
 
 
 func _usual() -> void:

@@ -17,10 +17,9 @@
 | The ally in his colour, top right | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
-| Queue, passengers | click takes it out |
+| The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |
 | A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
-| Right click on the card | what a unit does by itself on and off: Heal, Lock On |
+| Right click in the grid | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
 Cmd does what Ctrl does.
@@ -49,7 +48,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
 | Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
 
-**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys of units and abilities by place**: the first thing on the card after the five common commands is always Q, the next W and so on (with WASD: Q E R C V T G); these twelve can be changed too. Each of the four combinations keeps changes of its own.
+**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R T, A S D F G, Z X C V and Escape; with WASD what is left of each row, Q E R T Y, F G H J K, Z X C V. Move, Stop, Hold, Patrol and Attack go by their cells too, Build Advanced is N, Bowers U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
 
 `view/keys.gd` holds all of it: a new action is a line in `ACTIONS` and one in `_act` of `orders3d.gd`; whoever shows a key asks `Keys.says(Keys.of(id))`. `tests/keys_check.gd` opens every card in all four sets and fails on a clash.
 

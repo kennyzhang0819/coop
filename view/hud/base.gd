@@ -426,19 +426,6 @@ func kind_list() -> Array:
 	return out
 
 
-## A kind pressed: it is the one commanded; with Ctrl only it stays, with Shift it goes.
-func pick_kind(e: InputEventMouseButton, kind: String) -> void:
-	var sel: RefCounted = play.select
-	if e.ctrl_pressed or e.meta_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return play.world.unit(i).kind == kind))
-	elif e.shift_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return play.world.unit(i).kind != kind))
-	else:
-		sel.sub = sel.kinds().find(kind)
-		sel.changed += 1
-		play.orders.quit()
-
-
 func colour_of(o: RefCounted) -> Color:
 	return Units.OWNERS[mini(o.owner, 3)]
 
@@ -554,7 +541,7 @@ func rows_of(o: RefCounted) -> Array:
 		var up: bool = q.has("up")
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
 		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
-			"act": func() -> void: play.tell({"c": "cancel", "b": o.id, "i": i}), "tip": func() -> Dictionary: return {"name": d.name, "text": "Press to take it out. All it cost comes back."}})
+			"tip": func() -> Dictionary: return {"name": d.name}})
 	if o.built >= 1.0 and o.cargo.is_empty() and not o.d.has("larva") and not o.d.has("warps") and not o.d.makes.is_empty():
 		for i in range(o.queue.size(), PLACES):
 			out.append({"id": "q%d_%d" % [o.id, i], "empty": true, "live": i < at_once})
@@ -562,7 +549,7 @@ func rows_of(o: RefCounted) -> Array:
 		var c: RefCounted = w.unit(id)
 		if c != null:
 			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.art), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
-				"act": func() -> void: play.tell({"c": "let_out", "b": o.id, "u": id}), "tip": func() -> Dictionary: return {"name": c.d.name, "text": "Press to let it out."}})
+				"tip": func() -> Dictionary: return {"name": c.d.name}})
 	return out
 
 
@@ -636,20 +623,6 @@ func tint_of(s: Dictionary) -> Color:
 
 static func number(v: float) -> String:
 	return str(snappedf(v, 0.01)).trim_suffix(".0")
-
-
-## A portrait pressed: only him; with Ctrl all of his kind, with Shift not him.
-func pick(e: InputEventMouseButton, id: int) -> void:
-	var sel: RefCounted = play.select
-	var o: RefCounted = play.world.unit(id)
-	if o == null:
-		return
-	if e.ctrl_pressed or e.meta_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return (play.world.unit(i).kind == o.kind) != e.shift_pressed))
-	elif e.shift_pressed:
-		sel.toggle(id)
-	else:
-		sel.put([id])
 
 
 static func tip_of(s: Dictionary) -> Dictionary:
