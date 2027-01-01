@@ -3,12 +3,13 @@ extends Control
 
 const Brush := preload("res://view/hud/brush.gd")
 const LOUD := 5.0
+const SAME := 18.0 # cells: what is told from so near while a large word stands is the same thing again
 
 var hud: CanvasLayer
 var spots: Array = []
 var said := "" # the error showing
 var news: Array = [] # {s, pic, col, at, t}
-var loud := {} # what is announced: {s, more, pic, col, t}
+var loud := {} # what is announced: {s, more, pic, col, at, t}
 
 var _said_t := 0.0
 
@@ -34,6 +35,8 @@ func error(s: String) -> void:
 
 
 func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
+	if not loud.is_empty() and _same(at, loud.at):
+		return
 	news = news.filter(func(n: Dictionary) -> bool: return n.s != s)
 	news.append({"s": s, "pic": pic, "col": col, "at": at, "t": 7.0})
 	if news.size() > 5:
@@ -41,8 +44,14 @@ func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
 
 
 ## Large, in the middle under the powers, for what nobody may miss. One at a time.
-func announce(s: String, more: String, pic: String, col := Brush.CREAM) -> void:
-	loud = {"s": s, "more": more, "pic": pic, "col": col, "t": LOUD}
+func announce(s: String, more: String, pic: String, col := Brush.CREAM, at := Vector2.ZERO) -> void:
+	loud = {"s": s, "more": more, "pic": pic, "col": col, "at": at, "t": LOUD}
+	news = news.filter(func(n: Dictionary) -> bool: return not _same(n.at, at))
+
+
+## Vector2.ZERO is no place.
+static func _same(a: Vector2, b: Vector2) -> bool:
+	return a != Vector2.ZERO and b != Vector2.ZERO and a.distance_to(b) < SAME
 
 
 func _call() -> void:
