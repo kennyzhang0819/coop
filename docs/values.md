@@ -99,10 +99,10 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Hydralisk | Quillback `quillback` | 100 | 50 | 2 | 24 | 90 | 0 | 0 | 3.15 | 12, 0.59 s, range 5 | - |  |
 | Lurker | Burrower `croc` | 150 | 150 | 3 | 18 | 190 | 0 | 1 | 4.13 | - | health, armor |  |
 | Lurker | Burrower `croc_set` | 150 | 150 | 3 | 18 | 190 | 0 | 1 | 4.13 | 20 +10 armored, 1.43 s, range 8 | damage |  |
-| Queen | Nurse Bee `nurse` | 175 | 0 | 2 | 36 | 175 | 0 | 1 | 1.31 | 4 x2, 0.71 s, range 5<br>9, 0.71 s, range 7 (air) | ore, health |  |
+| Queen | Nurse Bee `nurse` | 175 | 0 | 2 | 36 | 175 | 0 | 1 | 2.62 (1.31) | 4 x2, 0.71 s, range 5<br>9, 0.71 s, range 7 (air) | ore, health | We have no creep: she walks twice as fast, and begins with 50 energy instead of 25 |
 | Infestor | Sporecap `sporecap` | 100 | 150 | 2 | 36 | 90 | 0 | 0 | 3.15 | - | - |  |
 | Swarm Host | Brood Nest `nest` | 100 | 75 | 3 | 29 | 160 | 0 | 1 | 3.15 | - | - |  |
-| Locust | Locust `locust` | 0 | 0 | 0 | 1 | 50 | 0 | 0 | 2.62 | 10, 0.43 s, range 3 | - |  |
+| Locust | Locust `locust` | 0 | 0 | 0 | 1 | 50 | 0 | 0 | 3.15 (2.62) | 10, 0.43 s, range 3 | - | We have no creep, on which theirs is 40% faster |
 | Ultralisk | Rhino `rhino` | 275 | 200 | 6 | 39 | 500 | 0 | 2 | 4.13 | 35, 0.61 s, range 1 | ore, oil, army |  |
 | Mutalisk | Glaive Bat `bat` | 100 | 100 | 2 | 24 | 120 | 0 | 0 | 5.6 | 9, 1.09 s, range 3 | - |  |
 | Corruptor | Blightwing `blightwing` | 150 | 100 | 2 | 29 | 200 | 0 | 2 | 4.72 | 14 +6 massive, 1.36 s, range 6 (air) | - |  |
@@ -130,7 +130,6 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Ultralisk Cavern | Rhino Cavern `tunnel_worm` | 150 | 200 | 46 | 850 | 0 | 1 | - | - | On the shelf: nobody can build it for now. |
 | Spine Crawler | Whip Worm `whip_worm` | 100 | 0 | 36 | 300 | 0 | 2 | 25 +5 armored, 1.32 s, range 7 | - | On the shelf: nobody can build it for now. |
 | Spore Crawler | Dart Nest `drill_nest` | 75 | 0 | 21 | 400 | 0 | 1 | 20 +10 bio, 0.61 s, range 7 (air) | damage | On the shelf: nobody can build it for now. |
-| Creep Tumor | Moss Bulb `tumor` | 0 | 0 | 11 | 50 | 0 | 0 | - | - | Moss |
 
 ## Plants: units
 
@@ -262,8 +261,6 @@ Means over the two minutes before, so each stands a minute back; camps are in it
 | Become a Burrower `to_croc` | - | - | - | - | - | 50/100 | - |  |
 | Burrow `burrow_croc` | - | - | - | 2 | - | - | - |  |
 | Unburrow `unburrow_croc` | - | - | - | 0.8 | - | - | - |  |
-| Moss Bulb `tumor` | 25 | - | 1 | - | - | - | - |  |
-| Spread `tumor_spread` | - | 14 | 10 | - | - | - | - |  |
 | Transfuse `transfuse` | 50 | - | 7 | - | - | - | - |  |
 | Fungus `fungus` | 75 | - | 10 | 2.9 | 30 | - | - | Holds, theirs only slows |
 | Dominate `dominate` | 100 | - | 9 | - | - | - | - |  |

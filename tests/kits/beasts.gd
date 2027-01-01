@@ -8,7 +8,6 @@ func field(_first := "", _second := "", difficulty := "hard") -> void:
 func den(x := -8.0, y := 0.0, owner := 0) -> Unit:
 	var b := w.spawn("great_den", owner, (MID + Vector2(x, y)).floor() + Vector2(0.5, 0.5))
 	b.born = -100 * 20
-	w._renew_grounds()
 	w.recount()
 	run(0.1)
 	return b
@@ -29,9 +28,6 @@ func t_wolf() -> void:
 	give("wolf_rage")
 	run(0.1)
 	eq(a.m_attack, 1.4, "Rage")
-	var x := w.speed_of(a)
-	den(-2)
-	eq(w.speed_of(a) / x, 1.3, "30% faster on moss")
 
 
 func t_gazer_hatches() -> void:
@@ -191,35 +187,6 @@ func t_croc() -> void:
 	eq(w.reach_of(c, c.d.w[0]), 8.0, "range 8")
 	give("croc_range")
 	eq(w.reach_of(c, c.d.w[0]), 10.0, "10 with Long Spines")
-
-
-func t_moss() -> void:
-	den(-8)
-	var n := still(mine("nurse", -4))
-	n.energy = 100.0
-	eq(cast(n, "tumor", MID + Vector2(12, 0)), "Must stand on moss", "only on moss")
-	eq(n.energy, 100.0, "and costs nothing then")
-	eq(cast(n, "tumor", MID + Vector2(1, 0)), "", "plants")
-	run(3)
-	var t: Unit = all("tumor")[0]
-	ok(t.cloaked, "unseen")
-	eq(cast(t, "tumor_spread", t.pos + Vector2(3, 0)), "Not ready yet", "not at once")
-	run(14)
-	ok(w.on_moss(t.pos + Vector2(5, 0)), "moss has grown")
-	eq(cast(t, "tumor_spread", t.pos + Vector2(20, 0)), "Must stand on moss", "not off it")
-	eq(cast(t, "tumor_spread", t.pos + Vector2(-10, 5)), "Out of range", "10 far at most")
-	eq(cast(t, "tumor_spread", t.pos + Vector2(5, 0)), "", "spreads")
-	run(0.2)
-	eq(all("tumor").size(), 2, "one more")
-	run(15)
-	eq(cast(t, "tumor_spread", t.pos + Vector2(0, 5)), "Already used", "each only once")
-	eq(w.speed_of(n), 1.31 * 2.67, "the Nurse hurries on it", 0.01)
-	n.pos = Vector2(60, 60)
-	eq(w.speed_of(n), 1.31, "and crawls off it")
-	for x: Unit in all("tumor") + all("great_den"):
-		w.kill(x, null)
-	run(0.3)
-	ok(not w.on_moss(t.pos), "gone with those who made it")
 
 
 func t_transfuse() -> void:

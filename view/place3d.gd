@@ -67,11 +67,6 @@ func draw(kind: String, mid: Vector2) -> void:
 		marks._circle(mid, d.power, 0.12, Color(Brush.SHIELD, 0.9))
 	elif not d.get("hall", false):
 		_allowed(bases(), mid, far)
-		if d.race == "beasts":
-			for y in range(plot.position.y - 9, plot.end.y + 9):
-				for x in range(plot.position.x - 9, plot.end.x + 9):
-					if not plot.has_point(Vector2i(x, y)) and w.on_moss(Vector2(x + 0.5, y + 0.5)):
-						marks._cell(x, y, Color(0.75, 0.4, 0.95, 0.28 if far else 0.16))
 	for b: RefCounted in w.units: # what was placed a moment ago is still low: its plot is taken
 		if b.owner < 2 and b.structure and b.built < 1.0 and b.hp > 0.0 and b.pos.distance_to(mid) < 30.0:
 			var r := Rect2(w.plot(b.kind, b.pos))

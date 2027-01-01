@@ -81,19 +81,28 @@ func t_wolves() -> void:
 	eq(all("wolf").size(), 0, "45 s")
 
 
-func t_moss() -> void:
+func t_honey() -> void:
 	field("shepherd")
-	var a := mine("wolf", 0, 0)
-	var b := mine("archer", 2, 0, 1)
-	b.hp = 5.0
-	call_in("p_moss")
-	run(0.3)
-	ok(w.on_moss(MID + Vector2(5, 0)), "moss")
-	eq(w.speed_of(a), 4.13 * 1.3, "beasts are faster on it", 0.01)
-	run(1.5)
-	eq(b.hp, 45.0, "heals allies")
-	run(88.5)
-	ok(not w.on_moss(MID), "90 s")
+	var b := mine("sapper", 2, 0, 1)
+	b.hp = 20.0
+	var far := mine("sapper", 9, 0, 1)
+	far.hp = 20.0
+	call_in("p_honey")
+	run(2)
+	eq(b.hp, 50.0, "15 health a second", 2.0)
+	b.pos = MID + Vector2(12, 4)
+	b.home = b.pos
+	run(1)
+	var left := b.hp
+	run(2)
+	eq(b.hp, left, "only in it")
+	eq(far.hp, 20.0, "6 far")
+	b.pos = MID
+	b.home = MID
+	run(16)
+	b.hp = 10.0
+	run(1)
+	eq(b.hp, 10.0, "20 s")
 
 
 func t_bile_rain() -> void:
