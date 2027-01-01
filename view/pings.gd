@@ -12,6 +12,7 @@ var spot := Vector2.INF # the place on the land while the button is held
 var from := Vector2.ZERO
 
 var _since := 0
+var _boxes: Array = []
 var _marks := CanvasLayer.new()
 var _land := Control.new()
 var _wheel := Control.new()
@@ -81,45 +82,119 @@ func _draw_land() -> void:
 	if play.menu_open():
 		return
 	var now := Time.get_ticks_msec()
-	var seen := Rect2(Vector2.ZERO, play.hud.view).grow_individual(-play.hud.px(34), -play.hud.px(66), -play.hud.px(34), -play.hud.px(110))
+	_boxes = _taken()
+	var b: float = play.hud.px(30)
 	for q: Dictionary in play.pings:
 		if q.k == "":
 			continue
 		var t: float = (now - q.t) / 1000.0
 		var a := clampf(minf(t * 6.0, (q.lasts - t) * 2.0), 0.0, 1.0)
-		var land := Vector3(q.p.x, play.board.ground.height_at(q.p), q.p.y)
-		var cam: Camera3D = play.board.cam
-		var at := cam.unproject_position(land)
-		var b: float = play.hud.px(30)
-		if not cam.is_position_behind(land) and seen.has_point(at):
+		var at := on_screen(q.p)
+		if at != Vector2.INF:
 			for i in 2: # rings that run out from the place, flat as the land lies
 				var w := fposmod(t * 0.9 + i * 0.5, 1.0)
 				_land.draw_set_transform(at, 0.0, Vector2(1.0, 0.66))
 				Brush.frame(_land, "a_ring", Rect2(-Vector2.ONE * b * (0.4 + w * 1.3), Vector2.ONE * b * (0.8 + w * 2.6)), Color(q.col, a * (1.0 - w)))
 				_land.draw_set_transform(Vector2.ZERO)
-			_dab(at - Vector2(0, b * (1.25 + 0.12 * absf(sin(t * 5.0)))), b, q, a)
-		else: # off the screen: at its edge, with a tip toward it
-			var mid := seen.get_center()
-			var d := (at - mid) * (-1.0 if cam.is_position_behind(land) else 1.0)
-			if d.length() < 1.0:
-				continue
-			var e := mid + d * minf(seen.size.x / 2.0 / maxf(absf(d.x), 0.01), seen.size.y / 2.0 / maxf(absf(d.y), 0.01))
-			var n := d.normalized()
-			var s: float = play.hud.px(8)
-			_land.draw_colored_polygon(PackedVector2Array([e + n * (b * 0.72 + s * 1.4), e + n * b * 0.66 + n.orthogonal() * s, e + n * b * 0.66 - n.orthogonal() * s]), Color(q.col, a))
-			_dab(e, b, q, a)
+			_dab(at - Vector2(0, b * (1.25 + 0.12 * absf(sin(t * 5.0)))), b, "ping_" + q.k, q.col, a)
+		else:
+			_at_edge(q.p, b, "ping_" + q.k, q.col, a)
+	if play.world.mission != null: # trains, and where the next comes in: only while one does not see them anyway
+		for m: Dictionary in play.world.mission.marks(play.world):
+			var gate: bool = m.what == "gate"
+			var at := on_screen(m.p)
+			if at != Vector2.INF:
+				if not gate and not play.board.reveal and not play.world.seen_at(m.p): # in the fog: there it is heard
+					_dab(at, play.hud.px(26), "copper" if m.what == "mail" else "train", Brush.life(m.life), 0.9, m.life)
+			else:
+				_at_edge(m.p, play.hud.px(26), "copper" if m.what == "mail" else "train", Brush.WARN if gate else Brush.life(m.life), 0.5 + 0.5 * absf(sin(now * 0.003)) if gate else 1.0, 1.0 if gate else m.life)
 
 
-## What a player says has a picture of its own; the mission's marks are called as theirs.
-static func pic_of(k: String) -> String:
-	return "ping_" + k if SAYS.has(k) else k
+## Where a place of the land is on the screen, INF if it is beyond its edge.
+func on_screen(p: Vector2) -> Vector2:
+	var land := Vector3(p.x, play.board.ground.height_at(p), p.y)
+	var cam: Camera3D = play.board.cam
+	if cam.is_position_behind(land):
+		return Vector2.INF
+	var at := cam.unproject_position(land)
+	return at if Rect2(Vector2.ZERO, play.hud.view).grow(-play.hud.px(12)).has_point(at) else Vector2.INF
 
 
-func _dab(mid: Vector2, b: float, q: Dictionary, a: float) -> void:
+## At the edge of the screen, with a tip toward the place. Where the HUD has something it slides along the edge until it is clear of it.
+func _at_edge(p: Vector2, b: float, pic: String, col: Color, a: float, life := 1.0) -> void:
+	var to := toward(p)
+	if to == Vector2.ZERO:
+		return
+	var e := edge(to, b)
+	var s: float = play.hud.px(8)
+	_land.draw_colored_polygon(PackedVector2Array([e + to * (b * 0.72 + s * 1.4), e + to * b * 0.66 + to.orthogonal() * s, e + to * b * 0.66 - to.orthogonal() * s]), Color(col, a))
+	_dab(e, b, pic, col, a, life)
+	_boxes.append(Rect2(e - Vector2(b, b) * 0.6, Vector2(b, b) * 1.2)) # the next one beside it
+
+
+## The way from the middle of the screen to a place beyond it, by the land itself: what lies behind the camera has no place on the screen.
+func toward(p: Vector2) -> Vector2:
+	var d: Vector2 = p - play.board.cam.target
+	return Vector2(d.x, d.y * 0.83).normalized()
+
+
+func edge(to: Vector2, b: float) -> Vector2:
+	var r := Rect2(Vector2.ZERO, play.hud.view).grow(-b * 0.5 - play.hud.px(16))
+	var mid := r.get_center()
+	var hit := mid + to * minf(r.size.x / 2.0 / maxf(absf(to.x), 0.001), r.size.y / 2.0 / maxf(absf(to.y), 0.001))
+	var from := _along(r, hit)
+	var round_ := (r.size.x + r.size.y) * 2.0
+	var step: float = play.hud.px(6)
+	for i in int(round_ / step / 2.0):
+		for way: float in [1.0, -1.0]:
+			var q := _place(r, fposmod(from + way * i * step, round_))
+			var mine := Rect2(q - Vector2(b, b) * 0.75, Vector2(b, b) * 1.5)
+			if not _boxes.any(func(o: Rect2) -> bool: return o.intersects(mine)):
+				return q
+	return hit
+
+
+## How far along the edge of r, from its upper left corner clockwise, a point of it is; and back.
+static func _along(r: Rect2, p: Vector2) -> float:
+	var d := p - r.position
+	if d.y <= 0.5:
+		return d.x
+	if d.x >= r.size.x - 0.5:
+		return r.size.x + d.y
+	if d.y >= r.size.y - 0.5:
+		return r.size.x + r.size.y + r.size.x - d.x
+	return r.size.x * 2.0 + r.size.y + r.size.y - d.y
+
+
+static func _place(r: Rect2, s: float) -> Vector2:
+	if s < r.size.x:
+		return r.position + Vector2(s, 0)
+	s -= r.size.x
+	if s < r.size.y:
+		return r.position + Vector2(r.size.x, s)
+	s -= r.size.y
+	if s < r.size.x:
+		return r.end - Vector2(s, 0)
+	return r.position + Vector2(0, r.size.y - (s - r.size.x))
+
+
+## Everything of the HUD that is there now.
+func _taken() -> Array:
+	var hud: CanvasLayer = play.hud
+	var out: Array = [hud.map_box.grow(hud.px(4)), hud.goals.box]
+	for list: Array in hud.walls.values():
+		out.append_array(list)
+	for part: Control in [hud.top, hud.minimap, hud.card, hud.over]:
+		for s: Dictionary in part.spots:
+			out.append(s.r)
+	return out.filter(func(r: Rect2) -> bool: return r.has_area())
+
+
+func _dab(mid: Vector2, b: float, pic: String, col: Color, a: float, life := 1.0) -> void:
 	var r := Rect2(mid - Vector2(b, b) / 2.0, Vector2(b, b))
 	Brush.frame(_land, "a_dab", r.grow(play.hud.px(3)), Color(1, 1, 1, a))
-	Brush.picture(_land, Brush.icon(pic_of(q.k)), r.grow(-play.hud.px(3)), Color(1, 1, 1, a))
-	Brush.frame(_land, "a_ring", r.grow(play.hud.px(4)), Color(q.col, a))
+	Brush.picture(_land, Brush.icon(pic), r.grow(-play.hud.px(3)), Color(1, 1, 1, a))
+	Brush.part_ring(_land, "a_ring", r.grow(play.hud.px(4)), life, Color(col, a))
 
 
 func _draw_wheel() -> void:

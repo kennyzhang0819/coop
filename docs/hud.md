@@ -91,7 +91,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## Around a game
 
-[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/mission_shot.gd`.
+[Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/hud_mission.gd`.
 
 - **Title** (`greet` in `view/hud/menu.gd`): only when the game is started without words after `--`, so that tools and checks go straight in. Play leads to the
 - **start page** (`view/hud/start.gd`): mission or sandbox, commander, difficulty or land. What was chosen last is kept in the settings. It fills `board.setup` and opens the game.

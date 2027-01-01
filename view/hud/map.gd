@@ -180,7 +180,7 @@ func _draw_dots() -> void:
 			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, p.lasts - t)), maxf(1.0, hud.u * 1.5))
 		if p.k != "":
 			var b: float = hud.px(16)
-			Brush.picture(_dots, Brush.icon(hud.play.words.pic_of(p.k)), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
+			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
 
 
 ## What a mission shows wherever it is, since everybody hears a train: its engine in a ring of its life, and where the next one comes in.
