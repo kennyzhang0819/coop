@@ -6,7 +6,6 @@ extends SceneTree
 const Cache := preload("res://view/cache3d.gd")
 const Fog := preload("res://view/fog3d.gd")
 const Lod := preload("res://view/lod3d.gd")
-const Skins := preload("res://view/skins3d.gd")
 const Ground := preload("res://view/ground.gd")
 const Looks := preload("res://view/looks3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")

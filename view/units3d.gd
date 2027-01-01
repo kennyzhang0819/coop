@@ -144,7 +144,8 @@ func _sink(o: Dictionary) -> void:
 
 ## Seconds a flyer takes to come down when it dies.
 static func falls(art: String) -> float:
-	return clampf(float(facts_of(art).get("clips", {}).get("death", {}).get("seconds", 0.5)) * 0.85, 0.35, 1.4)
+	var f := facts_of(art)
+	return float(f.down) if f.has("down") else clampf(float(f.get("clips", {}).get("death", {}).get("seconds", 0.5)) * 0.85, 0.35, 1.4)
 
 
 ## How high over the land it flies: less and less while it lands.

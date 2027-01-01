@@ -103,5 +103,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 				var x: Variant = clip.track_get_key_value(t, 0)
 				var y: Variant = clip.track_get_key_value(t, last)
 				_want(x.distance_to(y) < 0.02 if x is Vector3 else x.angle_to(y) < 0.05, "%s: %s jumps at %s" % [name, c, clip.track_get_path(t)])
+	if kind.get("air", false):
+		_want(facts.has("down") and float(facts.down) < float(facts.clips.death.seconds), name + ": does not say when it meets the ground in its death (`down`)")
 	if kind.has("w"):
 		_want(model.find_children("*", "Skeleton3D", true, false)[0].find_bone("tip") >= 0, name + ": no tip to shoot from")
