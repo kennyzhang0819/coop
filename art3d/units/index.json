@@ -959,32 +959,6 @@
    }
   }
  },
- "mosquito": {
-  "faction": "beasts",
-  "height": 1.29,
-  "wide": 2.1,
-  "tris": 3078,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.2,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.3
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "mothling": {
   "faction": "beasts",
   "height": 0.53,

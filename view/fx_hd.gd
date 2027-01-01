@@ -57,7 +57,7 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
