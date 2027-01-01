@@ -215,6 +215,11 @@ func _settings() -> void:
 			var word: String = "%d%%" % roundi(float(v) * 100) if v is float or v.is_valid_float() else {"auto": "Automatic", "dynamic": "Adapts"}.get(v, v.capitalize())
 			Brush.text(self, Vector2(right - wide / 2.0, y), word, hud.font_px(18 if word.length() < 14 else 14), Brush.GOLD, 0, true)
 		y += hud.px(38)
+	if page == "controls":
+		var foot: float = s[0].end.y - hud.px(72)
+		if Settings.wasd:
+			Brush.text(self, Vector2(x, foot), "W A S D only move the view. Attack is %s" % Keys.says(Keys.of_command("amove")), hud.font_px(16), s[1][1])
+		_button(Rect2(s[0].end.x - hud.px(164), foot - hud.px(17), hud.px(130), hud.px(34)), "usual_controls", "All defaults", _usual_controls, s[1][2], 17)
 
 
 ## Every key, in columns by what it is for. A press on one, then the new key.
@@ -274,6 +279,11 @@ func _grid(at: Vector2) -> void:
 		Brush.text(self, r.get_center(), key, hud.font_px(17 if key.length() == 1 else 13), Brush.DIM if last else (Brush.GOLD if Keys.of(id) == Keys.usual()[id] else Brush.GOOD), 0, true)
 		if not last:
 			spots.append({"r": r, "id": "key_" + id, "act": _wait.bind(id)})
+
+
+func _usual_controls() -> void:
+	Settings.usual_controls()
+	hud.settle()
 
 
 func _usual() -> void:
