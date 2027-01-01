@@ -6,7 +6,8 @@ const Units := preload("res://view/units3d.gd")
 const SIZE := 192
 const GREY := 0.62
 ## Who would look like another at 30 pixels from where all are seen: yaw, pitch.
-const VIEWS := {"skyhawk": [-40.0, 62.0]}
+const VIEWS := {"skyhawk": [-40.0, 62.0], "gravekite": [-38.0, 30.0]}
+const PARTS := {"gravekite": Rect2(0.44, 0.0, 0.58, 0.50)} ## what of his picture is his face, where the whole would be too small to know
 const LOW := {"orc_warlord": [3.0, 0.95]} # pitch and moment of the idle, where a crown would hide the face
 
 
@@ -129,8 +130,11 @@ func _init() -> void:
 				break
 			box = Rect2(used)
 			# who stands upright is shown from the hips up
-			if not house and box.size.y > box.size.x * 1.05:
+			if not house and box.size.y > box.size.x * 1.05 and not PARTS.has(d.art):
 				box.size.y = maxf(box.size.x * 1.02, box.size.y * 0.72)
+			if turn == 1 and PARTS.has(d.art):
+				var q: Rect2 = PARTS[d.art]
+				box = Rect2(box.position + q.position * box.size, q.size * box.size)
 			var at := box.get_center() / vp.size.x - Vector2(0.5, 0.5)
 			var half := tan(deg_to_rad(eye.fov / 2.0)) * far
 			mid += eye.global_basis * Vector3(at.x * 2.0 * half, -at.y * 2.0 * half, 0)

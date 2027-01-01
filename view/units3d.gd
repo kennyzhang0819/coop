@@ -11,6 +11,7 @@ const Ripe := preload("res://view/ripe3d.gd")
 const Fills := preload("res://view/fills3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
+const Acts := preload("res://view/acts3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -27,6 +28,7 @@ var dresser: RefCounted # of the detailed land (view/hd/dresser.gd), which has i
 var tone := 1.0
 var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three deaths dies by it
 var casts := {} # who cast what last, set by fx3d.gd
+var acts := Acts.new() # what foes with a name do, told by fx_hd.gd
 var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
 var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
@@ -411,7 +413,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _growing(o, u, tick) or _turning(o, u):
 		return
-	if _special(o, u, tick) or Habits.newborn(o, u, tick):
+	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
 	var blow := attack_clip(u)
 	if blow == "attack":
