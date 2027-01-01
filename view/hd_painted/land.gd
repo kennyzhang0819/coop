@@ -72,6 +72,9 @@ func paint() -> void:
 	if theme.has("day"):
 		m.set_shader_parameter("day", Kit.texture(theme.day))
 		m.set_shader_parameter("has_day", 1.0)
+	if theme.has("day"):
+		m.set_shader_parameter("soil", Kit.texture("near/soil"))
+		m.set_shader_parameter("near", 1.0)
 	if theme.has("steep"): # where the land drops behind the pieces
 		m.set_shader_parameter("rock", Color(String(theme.steep)))
 	shore = ImageTexture.create_from_image(shore_image)

@@ -107,7 +107,8 @@ func check(name_of: String, board: Node) -> void:
 	ok(scene.air.lights <= 400, "%d lights without shadows" % scene.air.lights)
 	# all that is held at a time, however many maps were open before
 	ok(scene.Kit.bytes < 250 * 1048576, "%d MB of textures held, packed, in %d sheets" % [scene.Kit.bytes / 1048576, scene.Kit._sizes.size()])
-	ok(scene.Kit._textures.size() < 60, "%d textures of its own and none of the maps before" % scene.Kit._textures.size())
+	var old: Array = scene.Kit._textures.keys().filter(func(n: String) -> bool: return not scene.Kit._used.has(n))
+	ok(scene.Kit._textures.size() < 70 and old.is_empty(), "%d textures of its own and none of the maps before %s" % [scene.Kit._textures.size(), old])
 	for name: String in scene.Kit._textures:
-		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "painted_" + name_of, "moor"]:
+		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "painted_" + name_of, "moor", "near"]:
 			ok(false, "still holds " + name)

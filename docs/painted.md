@@ -142,6 +142,16 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
 - **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`).
 
+### From near
+
+[At 15, 24 and 34 m, before and now](images/painted/stones_far.jpg); [a piece of it, dot for dot as a Retina screen shows it](images/painted/stones_near.jpg). The picture of the ground has 42 dots a metre, a screen shows up to 300. So what has an edge is a body over the same thing in the picture, and from beyond 58 m the picture is enough.
+
+- **Stones**: `bodies.py` writes every outline of `drawn.py` to `stones.bin`, `view/hd_painted/stones.gd` makes regions of 16 m of them, 3 cm high. Their rim is worked out in `painted_stone.gdshader` from how far a dot is from the edge. Cracks, carvings, moss and the brush come from `near/stones.webp`.
+- **Tufts and flowers** are written by `ground.py` (`tufts_*.bin`), drawn in `near/blades.webp`, and sway.
+- **Meadow and earth** get blades and strokes from `near/soil.webp` as one comes near.
+- `light.webp` is the light painted on the ground; all of these take it from there. Marks lie at 0.07, nothing here is higher than 0.06.
+- After a change: `near.py` (the three pictures, for all maps), `ground.py`, `bodies.py <map>`.
+
 ### Props
 
 - **One picture a map**: `props.py` makes all of a map's things into one set of many materials (`MADE_OF`; `Work.of("iron")` says what the next shapes are made of), merged by region. Forty-six kinds cost 2 to 8 draws a view. Colours stay duller than units, without crimson, gold or violet.
