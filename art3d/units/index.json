@@ -294,32 +294,6 @@
    }
   }
  },
- "burstpod": {
-  "faction": "plants",
-  "height": 1.63,
-  "wide": 1.54,
-  "tris": 2148,
-  "stride": 0.62,
-  "clips": {
-   "idle": {
-    "seconds": 2.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.28
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,

@@ -60,3 +60,9 @@ An old priest of a mushroom, the pale one among the Plants: a cap like a mitre w
 ![Near by, in the game, and its shot](images/units/storm_lotus.jpg)
 
 A rose lotus as wide as a house that carries a thunderhead in its bowl. Nine petals beat like the bell of a jellyfish, seven of the owner's stand round the cloud, two bare stamens lean over it as lightning rods, and long roots with the owner's leaves stream behind. To shoot it claps shut, bolts climb the rods, and it bursts open and is thrown back; then it gathers itself again while it reloads, for the view waits at most 0.3 s for a blow. It grows as a bud with thunder in it. Deaths: the cloud rains itself out and the petals fall open; the cloud goes off in the bowl; it closes over the fire. Weak: its shot is still the yellow beam that stands in, and should be blue lightning; the cloud hides the front petals from behind.
+
+## Burstpod
+
+![Near by, in the game, and how it throws](images/units/burstpod.jpg)
+
+A weary old acorn on two root legs that carries its own egg about: a burr as big as itself, all spines, with cold light in its cracks, in an open husk with the owner's leaves round it; the cap is the owner's too. It trots as one does with a full basket, the head quiet in front. `nova_ball`: it ducks, bucks, and the burr goes over its head and becomes the ball that flies (the light is the same cyan); then it folds husk and leaves over itself and waits two seconds for the bang, starts, looks out, and a new burr swells. It plays over its steps too (`upper`). Deaths: it sits down leg by leg and the burr rolls out; its burr goes off on its back; it runs round alight, lies down and pops like a chestnut. Weak: the new burr is there long before the ability is ready again; at the game's distance from behind one sees burr and leaves, hardly the head.
