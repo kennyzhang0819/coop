@@ -15,22 +15,6 @@
    }
   }
  },
- "bile_pump": {
-  "faction": "beasts",
-  "height": 2.97,
-  "wide": 2.83,
-  "tris": 3154,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
@@ -89,22 +73,6 @@
    }
   }
  },
- "brood_pit": {
-  "faction": "beasts",
-  "height": 2.86,
-  "wide": 3.02,
-  "tris": 3074,
-  "clips": {
-   "idle": {
-    "seconds": 4.8,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,
@@ -156,37 +124,6 @@
    "idle": {
     "seconds": 4.0,
     "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "cruiser": {
-  "faction": "humans",
-  "height": 2.03,
-  "wide": 3.74,
-  "tris": 3490,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": true,
-    "hit": 0.0
-   },
-   "cast": {
-    "seconds": 1.6,
-    "loop": false,
-    "hit": 1.05
    },
    "death": {
     "seconds": 1.6,

@@ -10,10 +10,10 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun | - | Cruiser |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
-| Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
+| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg) | - | Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
@@ -156,61 +156,18 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
 
-## The colours of the Humans
-
-Each has one colour by which one could name it from a patch; the owner's is a badge in one place (8 to 12 percent, `tools/team_share.gd`). Steel and gold edges hold the faction together. Done: Skyhawk, Thunderer, Hacker, Auto-gun. The others are a plan and still wear too much of their owner; the Howitzer is the measure.
-
-| Unit | Its own colour | Where the badge sits |
-| --- | --- | --- |
-| Archer | loden, a dull hunter's green, over grey steel | the scarf |
-| Marksman | bone grey, like lichen on stone | the hood's lining and edge |
-| Sapper | ochre leather, soot, iron | one shoulder plate |
-| Mechanic | brown leather and brass | the neckerchief |
-| Raider | a highwayman's plum | the sash |
-| Buggy, Flamer | rust brown and brass, no clear red | the fin on his helmet |
-| Howitzer | gun metal | the stripe on its tower, as it is |
-| Rover | oak and russet leather, a falconer's | the flag and the falcon's plume |
-| Thunderer | old copper, green with brown runs, and bell bronze | the pennant on the tower, the banner between its legs |
-| Snap Mine | raw iron, teeth of bone | one stripe over the shells |
-| Skyhawk | bronze feathers with cream bars, tips of dark steel | the tail |
-| Ambulance | hospital cream and sea green | the three fins |
-| Gunship | pike silver, olive back | the rider's hood |
-| Bomber | the gold of the ram, horn, sailcloth | the rudder |
-| Hacker | black velvet with golden stars | the long ends of its scarf |
-| Auto-gun | a crate of oak, waxed leather | the stripe on its canopy |
-| Cruiser | to be made: walnut and white lead paint, a ship's | the ensign |
-
-![Skyhawk and Thunderer, before and after](images/units/own_colours.jpg)
-
 ## The colours of the Beasts
 
-Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
+The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is crimson, gold or violet. Measured with `tools/team_share.gd`.
 
-![Dire Wolf and Impostor, before and after](images/units/badge_trial_beasts.jpg)
-
-| | Its own | The owner's | |
-| --- | --- | --- | --- |
-| Dire Wolf | ash black, embers deep in the mane | war paint: brow, spine, three fingers over each haunch | done, 8 % |
-| Impostor | a cloak sewn of moss, ochre and plum, over fox red | the scarf | done, 12 % |
-| Quillback | chestnut, quills ringed cream and dark brown | a rag knotted round the quills | to do |
-| Rhino | basalt grey, a mane of rust | the flag and the cloth under it | to do |
-| Brood Moth | ivory wings with golden eyes | a silk sash round the breast | to do |
-| Ore Beetle | polished bronze | one stripe over the shell | to do |
-| Snapper | jade skin, a shell of dark stone | the ring of shields along the ridge | to do |
-| Puffer | olive, the gas shining through | a kerchief | to do |
-| Bile Toad | aubergine, a pale throat | the strap round his vat | to do |
-| Gazer | copper, scales of the eye | a scarf behind the eye | to do |
-| Nurse Bee | white wool and honey | the apron over her honey | to do |
-| Burrower | mud gold | the cloth between the ribs of his back | to do |
-| Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
-| Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
-| Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
-| Locust | straw green | a band over the wing cases | done, 8 % |
-| Brood Nest | clay, with the comb's amber | a garland round the comb | done, 12 % |
-| Mothling | chalk and silver | a ribbon, tied in a bow | done, 10 % |
-| Blowfly | bottle green, shining | a ribbon at the waist | to do |
-| Sporecap, Sporeling | mauve hats, pale warts | the hatband | done, 11 and 13 % |
-| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others | done, 12 % |
+| | Its own | The owner's |
+| --- | --- | --- |
+| Mothling | chalk and silver | a ribbon, tied in a bow |
+| Sporecap, Sporeling | sea-teal hats with cream warts | the hatband |
+| Pack Alpha | bone white, a stag's crown, one side broken | a torn collar with the teeth of others |
+| Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
+| Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
+| Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
 
 ## The Humans, painted
 
@@ -231,6 +188,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Bomber](images/units/bomber.jpg)
 ![Hacker](images/units/hacker.jpg)
 ![Autogun](images/units/autogun.jpg)
+![Cruiser](images/units/cruiser.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -249,6 +207,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
 | Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
 | Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
+| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak is the same ship, 1.35 times as large, and fires the mortars in the keep (`pipe`) |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.

@@ -303,7 +303,7 @@ func clips() -> void:
 	ok(w.can_see(0, foe), "the Cruiser sees what it is to shoot")
 	w.begin_cast(ship, "yamato", foe.pos, foe)
 	tick(10)
-	ok(playing(ship) == "cast", "a Cruiser gathers its great shot")
+	ok(playing(ship) == "yamato", "a Cruiser gathers its great shot")
 	var tower := put("guard_tower", 0, Vector2(-14, 6))
 	put("ghoul", 2, Vector2(-14, 1)) # it only reaches flyers
 	tick(40)
