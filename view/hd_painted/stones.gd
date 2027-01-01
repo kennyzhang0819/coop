@@ -79,18 +79,20 @@ func _stones(of: PackedInt32Array, raw: PackedByteArray) -> Array:
 		var turn := raw.decode_float(at + 8)
 		var scale := raw.decode_float(at + 12) * 0.25
 		var tone := Color8(raw[at + 16], raw[at + 17], raw[at + 18])
+		var sunk := raw[at + 22] == 255
+		var lean := Vector2.from_angle(raw[at + 23] / 255.0 * TAU) * (0.0 if sunk else raw[at + 22] / 800.0)
 		var cell := Vector2(raw[at + 19] % 4 + 0.5, raw[at + 19] / 4 + 0.5) * 0.25
 		var n := raw[at + 20]
 		var c := cos(turn) * scale
 		var s := sin(turn) * scale
 		var first := v.size()
-		var thick := raw[at + 24 + 9] / 255.0
-		var low := UP + raw[at + 21] * 0.001
+		var thick := raw[at + 24 + 9] / 255.0 * (0.35 if sunk else 1.0)
+		var low := UP + raw[at + 21] * 0.001 - (0.004 if sunk else 0.0)
 		v.append(Vector3(mid.x, _floor(mid) + low + HIGH * thick, mid.y))
 		nn.append(Vector3.UP)
 		col.append(tone)
 		uv.append(cell)
-		uv2.append(Vector2(0.4, 0.0))
+		uv2.append(Vector2(0.4, float(sunk)))
 		for i in n:
 			var p := at + 24 + i * 10
 			var a := raw.decode_u16(p) / 65535.0 * TAU
@@ -101,9 +103,9 @@ func _stones(of: PackedInt32Array, raw: PackedByteArray) -> Array:
 				var w := mid + q
 				v.append(Vector3(w.x, _floor(w, mid) + low + (0.0 if k == 0 else HIGH * thick), w.y))
 				nn.append(Vector3(cos(out), 0.0, sin(out)))
-				col.append(tone)
+				col.append(Color(tone * (1.0 + way.dot(lean) * minf(1.0, q.length() / 0.5)), 1.0))
 				uv.append(cell + Vector2(q.x * c + q.y * s, -q.x * s + q.y * c))
-				uv2.append(Vector2(DEEP[k], 0.0))
+				uv2.append(Vector2(DEEP[k], float(sunk)))
 			var i0 := first + 1 + i * 3
 			var i1 := first + 1 + (i + 1) % n * 3
 			for k in 2:
