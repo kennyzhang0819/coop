@@ -27,6 +27,9 @@ func _init() -> void:
 		w.players[0].ups[up] = 1
 	w.players[0].ore = 9000.0
 	w.players[0].gas = 9000.0
+	for k: String in Defs.UNITS: # a house of each kind, for what an ability needs
+		if Defs.UNITS[k].has("b") and Defs.UNITS[k].get("race", "") in ["humans", "beasts", "plants"]:
+			w.spawn(k, 0, Vector2(8, 8))
 	for i in 40:
 		w.step()
 	var tried := 0

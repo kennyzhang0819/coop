@@ -334,10 +334,11 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					if name == o.play.current_animation: # the same blow again; into another clip it blends
+					var fresh: bool = name == o.play.current_animation or o.play.current_animation == ""
+					if fresh: # the same blow again, or the first clip of all: with nothing to blend from it would come out of the rest pose
 						o.play.stop(true)
-					o.play.play(name, 0.12)
-					if loop: # or a crowd would march in step
+					o.play.play(name, 0.0 if fresh else 0.12)
+					if loop and not (fresh and str(casts.get(u.id, "")).begins_with("to_")): # or a crowd would march in step; who just changed goes on where his change ended
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
 			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
@@ -450,9 +451,11 @@ func _cast(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
 				o.n.find_children("*", "Skeleton3D", true, false)[0].add_child(o.layer)
 			o.layer.start(p.get_animation(clip), facts.upper)
 		if not busy:
-			p.stop(true)
+			var again := p.current_animation == clip
+			if again:
+				p.stop(true)
 			p.speed_scale = 1.0
-			p.play(clip, 0.1)
+			p.play(clip, 0.0 if again else 0.1)
 	if u.fire_tick > u.cast_tick and o.get("layer") != null and o.layer.at > float(facts.hit) + 0.1:
 		o.layer.stop() # his shot is not to come from a gun that points elsewhere
 	return not busy and p.current_animation == clip and p.is_playing()

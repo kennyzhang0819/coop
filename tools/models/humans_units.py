@@ -181,43 +181,4 @@ def _archery(a, bow, shaft, slow=0.0, tilt=62):
     return attack
 
 
-def flamer():
-    a = Man("flamer", 1.16, 1.3)
-    m = a.m
-    m.bone("tip", (0.78, 0, 0.62), "arms")
-    m.bone("fire", (0.74, 0, 0.62), "arms")
-    a.ready = (0, 12, 0)
-    a.legs("cloth", "leather", 1.25)
-    a.coat("cloth", "leather", 0.3, "leather", 1.1)
-    m.add(tube([(0.0, 0, 0.74), (0.02, 0, 0.88)], [(0.23, 0.2), (0.17, 0.16)], 8, smooth=30).bevel(0.015, 40).team(), bone="chest")
-    a.head()
-    # A kettle hat with a brim as wide as his shoulders.
-    m.add(lathe([(1.03, 0.2), (1.02, 0.36), (1.05, 0.37), (1.12, 0.23), (1.27, 0.18), (1.36, 0.08), (1.37, 0)], 10, "brass", axis="z", smooth=30).bevel(0.014, 40).move(0.02, 0, 0), bone="head")
-    m.add(lathe([(1.13, 0.225), (1.13, 0.245), (1.19, 0.225), (1.19, 0.2)], 10, "gold", axis="z").move(0.02, 0, 0), gem((0.255, 0, 1.17), (0.05, 0.05, 0.06), (1, 0, 0.3), HOT, FIRE), bone="head")
-    m.add(hull([(0.17, 0.09, 0.96), (0.22, 0.03, 0.95), (0.15, 0.1, 0.85), (0.24, 0.03, 0.87), (0.05, 0.13, 0.9)], "mech_dark", 0.012, both=True), bone="head")
-    # The drum on his back, in the team's colour, banded in brass.
-    drum = lathe([(-0.25, 0.14), (-0.21, 0.24), (-0.1, 0.275), (0.1, 0.275), (0.21, 0.24), (0.25, 0.14)], 10, axis="y", smooth=40).team()
-    m.add(drum.move(-0.4, 0, 0.7), bone="back")
-    for y in (-0.14, 0.14):
-        m.add(ring((-0.4, y, 0.7), 0.29, 0.06, 10, axis="y", hole=0.22), bone="back")
-    m.add(both(lathe([(0.24, 0.12), (0.29, 0.09), (0.3, 0)], 8, "mech_dark", axis="y").move(-0.4, 0, 0.7)), rod((-0.4, 0, 0.94), (-0.4, 0, 1.06), 0.05, 0.07, "brass", 6), bone="back")
-    m.add(tube([(-0.35, -0.29, 0.66), (-0.05, -0.38, 0.5), (0.18, -0.2, 0.55)], [0.035] * 3, 5, "mech_dark"), bone="back")
-    # Thrower: a bell of brass at the end of a pipe.
-    m.add(tube([(0.0, -0.03, 0.62), (0.3, 0, 0.62), (0.52, 0, 0.62)], [0.075, 0.075, 0.06], 7, "mech_dark", smooth=30), lathe([(0.5, 0.07), (0.62, 0.09), (0.74, 0.17), (0.76, 0.15), (0.64, 0.05), (0.62, 0)], 9, "brass").move(0, 0, 0.62), ring((0.3, 0, 0.62), 0.1, 0.06, 8, hole=0.06), bone="arms")
-    m.add(plume((0.66, 0, 0.62), (1, 0, 0.12), 0.32, 0.09), bone="fire")
-    a.arm(-1, (0.12, -0.13, 0.6), (-0.04, -0.36, 0.56), "cloth", "leather", 1.15)
-    a.arm(1, (0.4, 0.09, 0.57), (0.16, 0.33, 0.54), "cloth", "leather", 1.15)
-    idle, walk = a.idle, a.walk
-    a.idle = lambda t: {**idle(t), "fire": dict(s=0.8 + 0.12 * wave(t, 5))}
-    a.walk = lambda t: {**walk(t), "fire": dict(s=0.7 + 0.12 * wave(t, 3))}
-
-    def burn(t):
-        k = curve(t, (0, 0.6), (0.06, 1), (0.5, 1), (0.65, 0))
-        w = curve(t, (0, -1), (0.5, 1), (0.8, 0))
-        return {**mix(a.aim(0.45 * k), {"chest": (0, 0, 14 * w)}), "fire": dict(s=(1 + 1.5 * k + 0.25 * wave(t, 9), 1 + 0.9 * k, 1 + 0.9 * k))}
-    fall = a.fall
-    a.fall = lambda t: {**fall(t, 0.36), "fire": dict(s=0.01)}
-    a.clips((1.2, burn), 0.42)
-
-
 ramp("hood", "#1f1d26 #35323d #544f5b #75707b #a39da8")
