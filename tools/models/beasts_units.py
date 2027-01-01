@@ -2,103 +2,6 @@
 from beasts_kit import *
 
 
-# Grey plates over orange scales, two bone scythes for arms, tall spines on the back, a long flat jaw. The team's: the scutes along the spine.
-def croc():
-    m = Model("croc", "beasts")
-    m.bone("body", (-0.2, 0, 0.42))
-    m.bone("head", (0.5, 0, 0.42), "body")
-    m.bone("jaw", (0.58, 0, 0.34), "head")
-    m.bone("tail", (-0.7, 0, 0.34), "body")
-    m.bone("tail2", (-1.05, 0, 0.2), "tail")
-    m.bone("spines", (-0.2, 0, 0.45), "body")
-    m.bone("dirt", (-0.15, 0, 0.3))
-    m.bone("arm.L", (0.36, 0.28, 0.56), "body")
-    m.bone("blade.L", (0.62, 0.52, 0.86), "arm.L")
-    m.bone("legF.L", (0.12, 0.3, 0.34), "body")
-    m.bone("legB.L", (-0.5, 0.3, 0.34), "body")
-    m.bone("tip", (0.9, 0, 0.5), "head")
-    g = "b_rust"
-    skin = fuse([
-        tube([(0.5, 0, 0.42), (0.25, 0, 0.46), (-0.15, 0, 0.46), (-0.5, 0, 0.4), (-0.78, 0, 0.32)], [(0.2, 0.17), (0.31, 0.25), (0.33, 0.26), (0.27, 0.21), (0.16, 0.14)], 12, g).on("body"),
-        tube([(-0.66, 0, 0.34), (-0.9, 0, 0.25), (-1.1, 0, 0.17)], [(0.18, 0.16), (0.12, 0.12), (0.085, 0.09)], 9, g).on("tail"),
-        tube([(-1.04, 0, 0.19), (-1.22, 0, 0.13), (-1.36, 0, 0.13)], [(0.09, 0.09), (0.06, 0.07), (0.02, 0.03)], 8, g).on("tail2"),
-        *both(tube([(0.1, 0.22, 0.4), (0.12, 0.46, 0.3), (0.16, 0.52, 0.05)], [(0.15, 0.16), 0.11, 0.085], 8, g).on("legF.L"),
-              tube([(-0.48, 0.2, 0.38), (-0.44, 0.46, 0.3), (-0.5, 0.52, 0.05)], [(0.18, 0.18), 0.13, 0.09], 8, g).on("legB.L"))], 0.036, 1100, 3)
-    skin.paint = lambda p, n: ("b_tan" if n.z < -0.4 else g, 0.1 * (1 if math.sin(p[0] * 40) * math.sin(p[1] * 30 + p[2] * 34) > 0 else -0.6))
-    m.add(skin)
-    m.add(both(*claws(0.21, 0.52, 0.13, "legF.L"), *claws(-0.45, 0.52, 0.13, "legB.L")))
-    # Plates, lapped to the rear, each side of the ridge.
-    for i, (x, w, z, l) in enumerate(((0.32, 0.3, 0.62, 0.17), (0.07, 0.35, 0.68, 0.18), (-0.2, 0.36, 0.68, 0.18), (-0.46, 0.31, 0.6, 0.17), (-0.7, 0.21, 0.47, 0.14))):
-        m.add(both(hull([(x + l, 0.05, z + 0.01), (x - l, 0.05, z + 0.07), (x + l * 0.9, w * 0.62, z - 0.05), (x - l * 1.15, w * 0.68, z - 0.01), (x + l * 0.7, w, z - 0.22), (x - l, w * 1.08, z - 0.2), (x + l, 0.05, z - 0.07), (x - l, 0.05, z - 0.04), (x + l * 0.5, w * 0.97, z - 0.28), (x - l * 0.8, w, z - 0.27)], "b_slate", 0.02).set(lift=0.04 * (i % 2) - 0.02)), bone="body")
-        s = (0.1, 0.115, 0.115, 0.1, 0.08)[i]
-        m.add(hull([(x + l * 0.95, s * 0.6, z + 0.03), (x - l * 0.95, s, z + 0.08), (x + l, 0, z + 0.04), (x - l * 1.25, 0, z + 0.12), (x + l * 0.5, 0, z + 0.12), (x - l * 0.8, 0, z + 0.19), (x + l * 0.8, s * 0.6, z - 0.04), (x - l * 0.9, s, z - 0.02)], bevel=0.016, both=True).team(), bone="body")
-    for x, y, h, z in ((0.14, 0.17, 0.42, 0.66), (-0.13, 0.19, 0.58, 0.7), (-0.4, 0.17, 0.5, 0.63), (-0.63, 0.12, 0.34, 0.52)):
-        m.add(both(horn([(x, y, z - 0.05), (x - 0.03, y + 0.05, z + h * 0.45), (x - 0.13, y + 0.09, z + h * 0.8), (x - 0.26, y + 0.1, z + h)], 0.056, n=6)), bone="spines")
-    for x, z in ((-0.88, 0.37), (-1.04, 0.29), (-1.18, 0.22)):
-        m.add(horn([(x + 0.03, 0, z - 0.04), (x - 0.02, 0, z + 0.07), (x - 0.1, 0, z + 0.13)], 0.05, n=5), bone="tail" if x > -1 else "tail2")
-    # Head: long, flat, plated on top, teeth outside.
-    m.add(hull([(0.46, 0.19, 0.4), (0.46, 0.18, 0.52), (0.5, 0.09, 0.6), (0.7, 0.16, 0.5), (0.72, 0.17, 0.4), (0.7, 0.08, 0.56), (1.06, 0.1, 0.42), (1.05, 0.085, 0.48), (1.12, 0.05, 0.41), (1.1, 0.04, 0.48)], g, 0.018, both=True).set(lift=0.05), bone="head")
-    m.add(hull([(0.42, 0.13, 0.56), (0.44, 0.0, 0.66), (0.72, 0.12, 0.55), (0.78, 0.0, 0.58), (0.68, 0.0, 0.64), (0.62, 0.17, 0.53), (0.42, 0.19, 0.5)], "b_slate", 0.016, both=True).set(lift=0.05), bone="head")
-    m.add(both(hull([(0.62, 0.08, 0.6), (0.78, 0.07, 0.57), (0.62, 0.18, 0.56), (0.75, 0.15, 0.53), (0.63, 0.13, 0.63)], "b_slate", 0.01).set(lift=-0.08)), bone="head")
-    m.add(both(eye((0.73, 0.155, 0.51), (0.055, 0.04), (0.6, 1, 0.5))), bone="head")
-    m.add(both(rock((1.05, 0.055, 0.49), (0.035, 0.03, 0.025), 3, g, 0, 8)), bone="head")
-    m.add(hull([(0.48, 0.16, 0.38), (0.5, 0.13, 0.28), (1.02, 0.08, 0.36), (1.0, 0.06, 0.3)], "b_tan", 0.016, both=True).set(lift=-0.1), bone="jaw")
-    for i in range(5):
-        x = 0.74 + 0.075 * i
-        m.add(both(horn([(x, 0.155 - 0.013 * i, 0.42), (x + 0.01, 0.17 - 0.013 * i, 0.37), (x + 0.005, 0.165 - 0.013 * i, 0.32)], 0.024, n=4)), bone="head")
-    # Arms: a grey upper arm up and out, then the scythe that comes down in front.
-    m.add(both(tube([(0.3, 0.22, 0.54), (0.44, 0.42, 0.72), (0.62, 0.53, 0.88)], [(0.13, 0.13), (0.11, 0.11), (0.1, 0.1)], 8, g)), bone="arm.L")
-    m.add(both(hull([(0.32, 0.3, 0.72), (0.4, 0.2, 0.74), (0.56, 0.48, 0.98), (0.64, 0.4, 0.96), (0.4, 0.42, 0.62), (0.6, 0.6, 0.84), (0.46, 0.34, 0.88)], "b_slate", 0.018)), bone="arm.L")
-    m.add(both(tube([(0.55, 0.5, 0.83), (0.68, 0.56, 0.93), (0.88, 0.58, 0.86), (1.06, 0.55, 0.62), (1.14, 0.48, 0.32), (1.13, 0.4, 0.04)], [(0.05, 0.08), (0.065, 0.11), (0.06, 0.115), (0.05, 0.1), (0.035, 0.07), 0], 8, "bone", smooth=45)), bone="blade.L")
-    m.add(both(ring_of((0.64, 0.55, 0.91), (1, 0.25, 0.25), 0.1, "b_slate")), bone="blade.L")
-    earth(m, (-0.15, 0), (0.72, 0.56), 0.3, 5, 12)
-    m.info["stride"] = 1.4
-    legs = ("legF.L", "legF.R", "legB.L", "legB.R")
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(p=(0, 0, 0.01 * b)), "head": (0, 2 * b, 7 * wave(t, 1, 0.3)), "jaw": (0, 5 + 5 * wave(t, 2), 0), "tail": (0, 0, 9 * b), "tail2": (0, 0, 14 * wave(t, 1, -0.15)), "arm.L": (2 * b, -2 * b, 0), "arm.R": (-2 * b, -2 * b, 0), "blade.L": (0, 4 * wave(t, 1, 0.1), 0), "blade.R": (0, 4 * wave(t, 1, 0.1), 0), "dirt": dug(0, t)}
-
-    def walk(t):
-        d = scuttle(t, list(zip(legs, (0, 0.5, 0.5, 0))), 32, 20)
-        d.update({"body": dict(p=(0, 0, 0.015 * wave(t, 2)), r=(3 * wave(t), 0, 6 * wave(t, 1, 0.2))), "head": (0, 0, -8 * wave(t, 1, 0.2)), "tail": (0, 0, -14 * wave(t, 1, 0.15)), "tail2": (0, 0, -18 * wave(t)), "jaw": (0, 6, 0),
-                  "arm.L": (0, -14 * wave(t), 0), "arm.R": (0, 14 * wave(t), 0), "blade.L": (0, 10 * wave(t, 1, 0.1) - 14, 0), "blade.R": (0, -10 * wave(t, 1, 0.1) - 14, 0), "dirt": dug(0, t)})
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.2, -1), (0.38, 1), (0.55, 0.7), (1, 0))
-        up, dn = max(0, -k), max(0, k)
-        return {"body": dict(p=(0.08 * k, 0, 0.03 * up), r=(0, -7 * up + 4 * dn, 0)), "arm.L": (0, -40 * up + 26 * dn, 0), "arm.R": (0, -40 * up + 26 * dn, 0), "blade.L": (0, -46 * up + 6 * dn, 0), "blade.R": (0, -46 * up + 6 * dn, 0), "jaw": (0, 26 * up, 0), "dirt": dug(0, t)}
-
-    def dig(t):
-        k = curve(t, (0, 0), (0.12, 0), (0.85, 1))
-        a = math.sin(math.pi * min(1, t * 1.1)) if t < 0.91 else 0
-        d = {n: dict(r=(0, 0, 40 * wave(t, 4, 0.25 * i) * a), p=(0, (-0.2 if n[-1] == "L" else 0.2) * k, 0.06 * k)) for i, n in enumerate(legs)}
-        d.update({"body": dict(p=(0, 0, -0.5 * k), r=(4 * wave(t, 4) * a, 8 * a, 0)), "head": dict(p=(-0.26 * k, 0, -0.06 * k), r=(0, 14 * k, 0)), "tail": dict(p=(0.24 * k, 0, -0.06 * k)), "tail2": dict(p=(0.24 * k, 0, 0)), "spines": dict(p=(0, 0, 0.12 * k)),
-                  "arm.L": dict(p=(-0.3 * k, -0.2 * k, -0.24 * k), r=(0, 50 * k + 20 * a * wave(t, 4), 0)), "arm.R": dict(p=(-0.3 * k, 0.2 * k, -0.24 * k), r=(0, 50 * k - 20 * a * wave(t, 4), 0)), "blade.L": (0, 40 * k, 0), "blade.R": (0, 40 * k, 0), "dirt": dug(curve(t, (0.05, 0), (0.75, 1)), t)})
-        return d
-
-    def under(t):
-        return mix(dig(1), {"body": dict(p=(0, 0, 0.008 * wave(t))), "spines": (0, 3 * wave(t, 1, 0.2), 0), "dirt": dug(1, t)})
-
-    def stab(t):   # the spines go down into the ground and come up again; the line of them is the view's
-        k = curve(t, (0, 0), (0.12, 1), (0.4, 0.9), (0.62, -0.2), (1, 0))
-        return mix(dig(1), {"spines": dict(p=(0, 0, -0.36 * max(0, k) + 0.12 * max(0, -k)), r=(0, 10 * k, 0)), "body": dict(p=(0, 0, 0.03 * k)), "dirt": dict(s=(1 + 0.05 * k, 1 + 0.05 * k, 1 + 0.12 * k))})
-
-    def death(t):
-        k = curve(t, (0, 0), (0.55, 1), (0.7, 0.93), (1, 1))
-        return {"root": dict(r=(150 * k, 0, -14 * k), p=(0, 0, 0.62 * k + 0.12 * math.sin(math.pi * k))), "head": (0, 22 * k, 16 * k), "jaw": (0, 30 * k, 0), "tail": (0, 10 * k, 20 * k), "tail2": (0, 0, 24 * k), "arm.L": (-30 * k, -24 * k, 0), "arm.R": (20 * k, 30 * k, 0), "blade.R": (0, -60 * k, 0),
-                "spines": dict(s=(1, 1, 1 - 0.45 * k)), "legF.L": (-26 * k, 0, 16 * k), "legF.R": (30 * k, 0, 0), "legB.L": (-30 * k, 0, -10 * k), "legB.R": (22 * k, 0, 10 * k), "dirt": dug(0, t)}
-    m.clip("idle", 2.6, idle, True)
-    m.clip("walk", 0.5, walk, True)
-    m.clip("attack", 0.8, attack, hit=0.28)
-    m.clip("death", 1.0, death)
-    m.clip("set", 1.2, dig)
-    m.clip("s_idle", 3.0, under, True)
-    m.clip("s_attack", 0.8, stab, hit=0.1)
-    m.build()
-
-
 # A grey bug with a red cap on its back as big as itself: yellow spots, an open white cup on top, shelves of fungus. The team's: the skirt under the cap.
 def sporecap():
     m = Model("sporecap", "beasts")
@@ -1145,5 +1048,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (croc, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, 
+UNITS = (sporecap, nest, locust, blowfly, bat, blightwing, mosquito, 
          mothling, changeling, sporeling, maggot, hive_egg, pack_alpha)
