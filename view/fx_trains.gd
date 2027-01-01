@@ -69,7 +69,7 @@ func _look(w: RefCounted) -> void:
 		if u.tag == "mail":
 			_mails[u.id] = true
 		if fx.units.by_id.has(u.id) and fx.sees(u.pos):
-			_near.append([u, fx.units.by_id[u.id], u.kind == "tank_train", _mails.has(u.id), _bones_of(fx.units.by_id[u.id]), was.get(u.id, Vector3.INF)])
+			_near.append([u, fx.units.by_id[u.id], u.kind in ["tank_train", "night_mail"], _mails.has(u.id), _bones_of(fx.units.by_id[u.id]), was.get(u.id, Vector3.INF)])
 
 
 static func _bones_of(o: Dictionary) -> Dictionary:
@@ -152,12 +152,12 @@ func fell(e: Dictionary) -> bool:
 	var o: Dictionary = fx.units.by_id.get(e.id, {})
 	if o.is_empty() or o.get("play") == null:
 		return false
-	var engine: bool = e.kind == "tank_train"
+	var engine: bool = e.kind in ["tank_train", "night_mail"]
 	var nth := -1 # how many cars are between it and the engine; -1: alone
 	var cars := 0
 	if not engine:
 		for f: Dictionary in fx.world.events:
-			if f.e == "die" and f.kind == "tank_train" and absf(f.pos.y - e.pos.y) < 1.0 and f.pos.distance_to(e.pos) < 30.0:
+			if f.e == "die" and f.kind in ["tank_train", "night_mail"] and absf(f.pos.y - e.pos.y) < 1.0 and f.pos.distance_to(e.pos) < 30.0:
 				nth = 0
 				for g: Dictionary in fx.world.events:
 					if g.e == "die" and g.kind == "train_car" and absf(g.pos.y - e.pos.y) < 1.0 and g.pos.distance_to(f.pos) < 30.0:

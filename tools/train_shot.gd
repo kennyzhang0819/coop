@@ -25,7 +25,7 @@ func _init() -> void:
 	var fast := 1.9 if said.mail == "1" else 0.95
 	var all: Array = []
 	for i in int(said.cars) + 1:
-		var u: RefCounted = w.spawn("tank_train" if i == 0 else "train_car", 2, Vector2(60, 60))
+		var u: RefCounted = w.spawn(("night_mail" if said.mail == "1" else "tank_train") if i == 0 else "train_car", 2, Vector2(60, 60))
 		u.pos = Vector2(float(said.x) + i * gap, Z)
 		u.was = u.pos
 		u.face = PI
