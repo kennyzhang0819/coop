@@ -6,7 +6,7 @@ import numpy as np
 import paint
 from beasts_brush import tile
 from brush import mix, rgb, step
-from shapes import both, sheet, spline
+from shapes import both, loft, sheet, spline
 
 
 def wing(root, tip, lead, trail, skin, bones, lo=(6, 10), thick=0.012, bow=0.05, veins=5, at=0.5):
@@ -60,11 +60,12 @@ def membrane(col, dark, rim, veins=5, team=0.0, cells=3.0, tip=None):
     return skin
 
 
-def bands(P, at, every, first, wob=0.0):
-    """Rings across a belly that runs along x: (which ring, 0 .. 1 how near its border)."""
-    s = (at - P[:, 0] + wob) / every + first
-    i = np.floor(s).astype(int)
-    return i, np.minimum(s - i, 1 - (s - i)) * 2
+def globe(r, lo=(18, 12), hi=(90, 60), skin=None):
+    """A ball of three half sizes, round where an egg of beasts_kit shows its six rings."""
+    def fn(u, v):
+        a = np.pi * (0.004 + 0.992 * v)
+        return np.stack([-np.cos(a) * r[0], np.sin(a) * np.cos(2 * np.pi * u) * r[1], np.sin(a) * np.sin(2 * np.pi * u) * r[2]], -1)
+    return loft(fn, lo, hi, skin).set(soft=80)
 
 
-__all__ = ["wing", "membrane", "bands", "both", "spline", "rgb"]
+__all__ = ["wing", "membrane", "globe", "both", "spline", "rgb"]

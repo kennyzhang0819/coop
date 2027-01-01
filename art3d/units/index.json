@@ -1092,32 +1092,6 @@
    }
   }
  },
- "nurse": {
-  "faction": "beasts",
-  "height": 1.31,
-  "wide": 1.99,
-  "tris": 3790,
-  "stride": 0.7,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.6,
-    "loop": false,
-    "hit": 0.16
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "oil_pump": {
   "faction": "humans",
   "height": 2.68,

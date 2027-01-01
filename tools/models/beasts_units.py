@@ -99,89 +99,6 @@ def croc():
     m.build()
 
 
-# A queen bee on her feet: striped honey belly with a sting, four blue wings, eyes like embers, a drop of royal jelly in her arms. The team's: the ruff.
-def nurse():
-    m = Model("nurse", "beasts")
-    m.bone("body", (0.05, 0, 0.72))
-    m.bone("belly", (-0.18, 0, 0.68), "body")
-    m.bone("sting", (-0.95, 0, 0.42), "belly")
-    m.bone("head", (0.38, 0, 0.88), "body")
-    m.bone("drop", (0.55, 0, 0.42), "body")
-    m.bone("wingA.L", (0.05, 0.14, 1.02), "body")
-    m.bone("wingB.L", (-0.1, 0.12, 0.98), "body")
-    for i, x in enumerate((0.26, 0.05, -0.1)):
-        m.bone(f"leg{i}.L", (x, 0.18, 0.64), "body")
-    m.bone("tip", (0.72, 0, 0.75), "head")
-    # Belly: rings, each its own band.
-    path = [(-0.12, 0.74, 0.17), (-0.24, 0.77, 0.27), (-0.4, 0.76, 0.33), (-0.57, 0.7, 0.34), (-0.73, 0.61, 0.3), (-0.87, 0.5, 0.21), (-0.98, 0.4, 0.1)]
-    for i in range(6):
-        (x0, z0, r0), (x1, z1, r1) = path[i], path[i + 1]
-        a, b = Vector((x0, 0, z0)), Vector((x1, 0, z1))
-        q = tube([a, a.lerp(b, 0.12), a.lerp(b, 0.85), a.lerp(b, 1.12)], [(r0 * 0.95, r0 * 0.9), (r0 * 1.04, r0 * 0.98), (max(r1, r0 * 0.9) * 1.06, max(r1, r0 * 0.9) * 1.0), (r1 * 0.92, r1 * 0.88)], 14, ("b_honey", "b_chitin")[i % 2], smooth=32)
-        m.add(q.set(lift=0.05 if i % 2 == 0 else -0.02), bone="belly")
-    m.add(horn([(-0.94, 0, 0.44), (-1.1, 0, 0.3), (-1.17, 0, 0.12)], 0.085, "b_chitin", 7).set(lift=0.1), bone="sting")
-    # Chest, fur of the ruff.
-    m.add(ell((0.1, 0, 0.8), (0.3, 0.26, 0.25), "b_slate", 12, 8), bone="body")
-    rnd = random.Random(3)
-    for row, (x, r, l, n) in enumerate(((0.3, 0.17, 0.27, 9), (0.17, 0.24, 0.3, 11), (0.02, 0.24, 0.28, 10))):
-        for k in range(n):
-            a = math.radians((k - (n - 1) / 2) * 280 / n + row * 5)
-            q, z = math.sin(a), math.cos(a)
-            t = tuft((x, q * r, 0.8 + z * r), (-0.7, q * 0.75, z * 0.6 + 0.05), l * rnd.uniform(0.9, 1.15), 0.2, "white" if row < 2 else "b_wing_pale", 40, (0.2, q, z), 0.035)
-            m.add(t.team() if row < 2 else t, bone="body")
-    # Head.
-    m.add(hull([(0.32, 0.13, 0.78), (0.32, 0.16, 0.95), (0.36, 0.08, 1.08), (0.52, 0.16, 0.98), (0.56, 0.08, 1.04), (0.6, 0.12, 0.8), (0.67, 0.05, 0.92), (0.66, 0.05, 0.76), (0.46, 0.08, 0.7)], "b_chitin", 0.02, both=True).set(lift=0.08), bone="head")
-    for s in (1, -1):
-        m.add(ell((0.52, 0.145 * s, 0.93), (0.135, 0.085, 0.13), n=9, rings=7, smooth=70).glow("#ffb868", "#d0200c", (0.6, 0.23 * s, 1.02), 0.2), bone="head")
-        m.add(tube([(0.5, 0.06 * s, 1.05), (0.6, 0.11 * s, 1.19), (0.74, 0.16 * s, 1.26)], [0.026, 0.02, 0.022], 6, "b_chitin"), bone="head")
-        m.add(ell((0.77, 0.17 * s, 1.27), (0.05, 0.045, 0.045), n=7, rings=5).glow(SAC, SAC_RIM, (0.78, 0.17 * s, 1.31), 0.09), bone="head")
-        m.add(horn([(0.62, 0.05 * s, 0.77), (0.72, 0.1 * s, 0.72), (0.75, 0.04 * s, 0.65)], 0.034, n=6), bone="head")
-    for i in range(5):   # her crown
-        a = (i - 2) * 0.55
-        m.add(horn([(0.36, 0.11 * math.sin(a), 1.03), (0.31, 0.17 * math.sin(a), 1.16), (0.24, 0.21 * math.sin(a), 1.27 - 0.05 * abs(i - 2))], 0.036, "bone", 5), bone="head")
-    # Wings, long and laid back.
-    for b, root, tip, w, tr in (("wingA.L", (0.05, 0.12, 1.03), (-0.72, 0.8, 1.3), 0.16, 0.2), ("wingB.L", (-0.08, 0.1, 0.99), (-0.78, 0.42, 1.12), 0.1, 0.15)):
-        wg = wing(root, tip, w, tr, "b_wing_blue", (7, 3), 0.05, 0.02)
-        r0, d = Vector(root), (Vector(tip) - Vector(root))
-        wg.paint = lambda p, n, r0=r0, d=d: ("b_wing_blue", 0.2 * ((Vector(p) - r0).dot(d) / d.length_squared) - 0.02)
-        m.add(both(wg.set(noise=0.02), *veins(root, tip, w, tr, "b_wing_blue", 0.014, 3, 0.055)), bone=b)
-    # Legs: four to stand on, two that hold the drop.
-    for i, (hip, knee, foot, r) in enumerate((((0.26, 0.17, 0.68), (0.48, 0.27, 0.62), (0.56, 0.1, 0.44), 0.05), ((0.08, 0.2, 0.66), (0.2, 0.52, 0.6), (0.3, 0.62, 0.0), 0.06), ((-0.1, 0.2, 0.66), (-0.26, 0.54, 0.62), (-0.42, 0.66, 0.0), 0.06))):
-        mid = tuple((a + b) / 2 for a, b in zip(knee, foot)) if i else None
-        path = [hip, knee, foot] if not i else [hip, knee, (mid[0] + 0.02, mid[1] + 0.03, mid[2] - 0.02), foot]
-        m.add(both(*limb(f"leg{i}.L", path, [r * 1.3, r, r * 0.9, 0][:len(path) - 1] + [0], "b_chitin", "b_chitin")))
-    m.add(ell((0.56, 0, 0.42), (0.14, 0.14, 0.17), n=11, rings=8, smooth=70).glow("#fff4b0", "#f29a14", (0.6, 0, 0.5), 0.24), bone="drop")
-    m.info["stride"] = 0.7
-
-    def buzz(t, n, a=6):
-        w = a * wave(t, n)
-        return {"wingA.L": (w, 0, 0), "wingA.R": (-w, 0, 0), "wingB.L": (-w, 0, 0), "wingB.R": (w, 0, 0)}
-
-    def idle(t):
-        b = wave(t)
-        return {**buzz(t, 2, 5), "body": dict(p=(0, 0, 0.015 * b)), "belly": dict(r=(0, 3 * wave(t, 1, 0.2), 0), s=1 + 0.02 * b), "sting": (0, 8 * b, 0), "head": (0, 3 * wave(t, 1, 0.1), 8 * wave(t, 1, 0.35)), "drop": dict(s=1 + 0.05 * wave(t, 2))}
-
-    def walk(t):
-        d = scuttle(t, [("leg1.L", 0), ("leg1.R", 0.5), ("leg2.L", 0.5), ("leg2.R", 0)], 20, 16)
-        d.update({**buzz(t, 4, 9), "body": dict(p=(0, 0, 0.02 * wave(t, 2)), r=(3 * wave(t), 0, 0)), "belly": (0, 4 * wave(t, 2, 0.2), 5 * wave(t)), "head": (0, 2 * wave(t, 2), 0), "drop": dict(p=(0, 0, 0.01 * wave(t, 2, 0.3)))})
-        return d
-
-    def attack(t):   # the belly swings under and the sting shoots
-        k = curve(t, (0, 0), (0.25, 1), (0.5, 0.85), (1, 0))
-        q = curve(t, (0.1, 0), (0.25, 1), (0.4, 0))
-        return {**buzz(t, 4, 14), "body": dict(p=(0.03 * k, 0, 0.1 * k), r=(0, -20 * k, 0)), "belly": (0, -44 * k, 0), "sting": dict(p=(0.08 * q, 0, -0.08 * q), r=(0, -20 * k, 0)), "head": (0, 24 * k, 0), "leg1.L": (0, 14 * k, 0), "leg1.R": (0, 14 * k, 0), "leg2.L": (0, 16 * k, 0), "leg2.R": (0, 16 * k, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1), (0.74, 0.94), (1, 1))
-        c = {f"leg{i}.{s}": ((-34 - 8 * i) * k * (1 if s == "L" else -1), 0, 0) for i in (1, 2) for s in "LR"}
-        return {**c, "root": dict(r=(104 * k, 0, 16 * k), p=(0, 0.1 * k, 0.42 * k)), "belly": (0, -30 * k, 0), "head": (0, 28 * k, 10 * k), "drop": dict(p=(0.3 * k, 0, 0), s=1 - 0.9 * k), "wingA.L": (-20 * k, 0, 20 * k), "wingA.R": (30 * k, 0, -10 * k), "wingB.R": (20 * k, 0, 0)}
-    m.clip("idle", 2.4, idle, True)
-    m.clip("walk", 0.6, walk, True)
-    m.clip("attack", 0.6, attack, hit=0.16)
-    m.clip("death", 1.0, death)
-    m.build()
-
-
 # A grey bug with a red cap on its back as big as itself: yellow spots, an open white cup on top, shelves of fungus. The team's: the skirt under the cap.
 def sporecap():
     m = Model("sporecap", "beasts")
@@ -1228,5 +1145,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (croc, nurse, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, 
+UNITS = (croc, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, 
          mothling, changeling, sporeling, maggot, hive_egg, pack_alpha)
