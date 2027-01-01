@@ -70,10 +70,14 @@ func check(name_of: String, board: Node) -> void:
 		var room: float = 1.6 if p.piece in scene.theme.get("overhead", []) else 999.0 # one walks under branches
 		if not shapes.has(p.piece):
 			shapes[p.piece] = scene.Kit.mesh(p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var low: float = LOW
+		for q: Array in scene.look.get("camps", []): # bones and reeds lie about a camp
+			if Vector2(q[1], q[2]).distance_to(Vector2(p.at.origin.x, p.at.origin.z)) < 6.0:
+				low = 1.0
 		for v: Vector3 in shapes[p.piece]:
 			var at: Vector3 = p.at * v
 			var c := Vector2i(floori(at.x), floori(at.z))
-			if g.cell(c.x, c.y) != 0 and not ours.has(c) and at.y > g.height_at(Vector2(at.x, at.z)) + LOW and at.y < g.height_at(Vector2(at.x, at.z)) + room:
+			if g.cell(c.x, c.y) != 0 and not ours.has(c) and at.y > g.height_at(Vector2(at.x, at.z)) + low and at.y < g.height_at(Vector2(at.x, at.z)) + room:
 				var deep := minf(minf(at.x - c.x, c.x + 1 - at.x), minf(at.z - c.y, c.y + 1 - at.z))
 				if g.sample(g.open, Vector2(at.x, at.z)) <= 0.0 and deep > 0.12:
 					over["%s at %d, %d" % [p.piece, p.at.origin.x, p.at.origin.z]] = true

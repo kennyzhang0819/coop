@@ -40,6 +40,24 @@ def beds(seed, w, h, lean, deep=1.5, split=0.35):
     return bm
 
 
+def long_bed(seed, w, h, lean, deep):
+    """Two or three pieces grown into one: each bed has its own length, and breaks at a place of its own."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    at = [z for z in BREAKS if z < h - 0.3] + [h]
+    for i, (a, b) in enumerate(zip(at, at[1:])):
+        k = i / max(1, len(at) - 2)
+        low = a - (0.25 if i == 0 else 0.03)
+        cut = r.uniform(0.30, 0.70)
+        for p, q in ((0, cut), (cut, 1)):
+            front = -lean * (1 - k) + r.uniform(-0.22, 0.14)
+            hewn(bm, r, ((p + q) / 2 * w - w / 2, front + deep / 2, (low + b) / 2), ((q - p) * w * 1.04, deep, b - low), r.gauss(0, 0.02), 0.01, 0.6, 0.045)
+    x = r.uniform(-0.2, 0.2) * w  # a slab that came off the top and lies on it
+    hewn(bm, r, (x, 0.75, h + 0.12), (w * 0.30, 0.95, 0.30), 0.35, 0.03, 0.7, 0.08)
+    hull(bm, [Vector((x * w * 0.47, y, q)) for x in (-1, 1) for y, q in ((0.35, -0.2), (deep, -0.2), (0.40, h - 0.30), (deep, h - 0.22))])
+    return bm
+
+
 def needle(seed):
     """It stands in the abyss, its head in the sun: 7 m, its foot is never seen."""
     r = random.Random(seed)
@@ -59,6 +77,7 @@ def rocks():
     sculpt.SOFT = 2
     made = [(f"block_{n}", beds(s, w, 2.04, 1.35, 1.4), 460, worn, 0.05) for n, s, w in (("a", 1, 2.6), ("b", 2, 3.0), ("c", 3, 2.8), ("d", 4, 2.5), ("e", 5, 3.1))]
     made += [(f"wall_{n}", beds(s, 3.6, h, lean, 1.9), t, worn, 0.06) for n, s, h, lean, t in (("a", 11, 3.0, 0.7, 560), ("b", 12, 3.8, 0.8, 620), ("c", 13, 2.4, 0.6, 500), ("d", 14, 5.4, 1.0, 760))]
+    made += [("block_l", long_bed(51, 5.4, 2.04, 1.35, 1.4), 820, worn, 0.055), ("wall_l", long_bed(52, 6.6, 3.8, 0.8, 1.9), 1100, worn, 0.065)]
     made.append(("needle", needle(31), 1100, worn, 0.07))
     made += [(f"bank_{n}", beds(s, 2.4, 1.72, 0.55, 1.2), 360, worn, 0.05) for n, s in (("a", 21), ("b", 22), ("c", 23))]
     sculpt.bake("rocks", made, BEDS, 2048, 8, 0.16)
@@ -302,7 +321,22 @@ def column(seed, h):
 
 def temple():
     brush.BANDS, brush.HIGH, brush.TOP, sculpt.SOFT = "", [], [0.70, 0.98], 2
-    sculpt.bake("temple", [("mount", mount(), 3600, worn, 0.06), ("gate", gate(), 700, worn, 0.045), ("column_a", column(1, 2.6), 380, worn, 0.04), ("column_b", column(2, 1.3), 300, worn, 0.04)], CUT, 2048, 8, 0.12)
+    sculpt.bake("temple", [("mount", mount(), 3600, worn, 0.06), ("gate", gate(), 700, worn, 0.045), ("column_a", column(1, 2.6), 380, worn, 0.04), ("column_b", column(2, 1.3), 300, worn, 0.04), ("altar", altar(), 420, worn, 0.035)], CUT, 2048, 8, 0.12)
+
+
+def altar():
+    """Sunk in the sand to its rim: one may walk over it."""
+    r = random.Random(8)
+    bm = bmesh.new()
+    for i in range(9):
+        a0, a1 = i * 0.698 + 0.03, (i + 1) * 0.698 - 0.03
+        if i in (2, 6):
+            continue
+        t = 0.20 + r.uniform(-0.05, 0.04)
+        hull(bm, [Vector((math.cos(a) * q, math.sin(a) * q, z)) for a in (a0, (a0 + a1) / 2, a1) for q in (0.95, 1.55) for z in (-0.2, t)])
+    hull(bm, [Vector((math.cos(k * 0.785) * 0.82, math.sin(k * 0.785) * 0.82, z)) for k in range(8) for z in (-0.2, 0.26)])
+    hull(bm, [Vector((math.cos(k * 0.785) * q, math.sin(k * 0.785) * q * 0.6, z)) for k in range(8) for q, z in ((0.42, 0.24), (0.30, 0.32))])
+    return bm
 
 
 def front(seed, w, h, posts):

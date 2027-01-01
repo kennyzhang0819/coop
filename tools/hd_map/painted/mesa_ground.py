@@ -24,6 +24,8 @@ POOL = [col(q) for q in ("#9cc9a4", "#55b3a6", "#2f8f97", "#2b6c86", "#8fd6c4")]
 STONE, STONELIT = col("#e3cdaa"), col("#f6e6c6")
 G.SHADE = np.array([0.50, 0.58, 0.75])
 
+G.CAMPS = {"bull": "#cfa67c", "hexer": "#8a6c52", "brothers": "#cbb695", "ring": "#b0845f", "lair": "#ead0a2", "crack": "#a98d74", "track": "#9a7355"}
+
 
 def shapes(c):
     walk = G.CELLS > 0
@@ -109,6 +111,7 @@ def shapes(c):
     sea = mix(sea, POOL[3], step(3.0, 8.0, far + (n1 - 0.5) * 4))
     lanes = step(0.56, 0.70, c.noise(1.0, 31, 2, c.x / 7.0 + n1, c.y / 1.4 + n1 * 2))
     sea = mix(sea, POOL[4], lanes * step(1.0, 2.2, far) * 0.5)
+    g = G.camps(c, g, rock, n2, n3)
     shade, dark, contact, pool = G.cast(c, up, n2, n3)
     shade = shade * (0.42 + 0.58 * step(0.43, 0.60, shade))  # few clouds here
     shade = np.clip(np.maximum(shade * 0.95, contact), 0, 1) * (1 - 0.45 * step(0.0, 0.4, rock))
@@ -163,9 +166,9 @@ def details(c, img, way, near, rock, up, shade, n1):
         if not inside(x, y) or at(rock, x, y) > -0.2 or abs(at(up, x, y)) < 0.3 or at(near, x, y) < 0.7:
             continue
         w, k, luck = at(way, x, y), at(rock, x, y), r.random()
-        if k > -1.1 and luck < 0.22 and w > 0.6:
+        if k > -1.1 and luck < 0.12 and w > 0.6:
             todo.append((y, "stone", x, r.uniform(0.10, 0.30)))
-        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.03:
+        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.02:
             todo.append((y, "tuft", x, r.uniform(0.32, 0.55)))
     for y, kind, x, s in sorted(todo):
         r = c.r = np.random.default_rng((int((x + 100) * 1000), int((y + 100) * 1000)))
