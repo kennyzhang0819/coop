@@ -12,8 +12,8 @@ Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`). Only th
 | 0:05 | The nearest camp, a Moor Bull, is six seconds' walk away |
 | 0:10 | The first fight: he marks a circle on the ground, one steps out of it |
 | 0:20 | +100 ore, +25 oil. New units have joined |
-| 0:50 | The second Bull, at the foot of the ridge |
-| 1:10 | A Bog Hexer. He calls for help; hit him hard, and nobody comes |
+| 0:30 | The second Bull, at the foot of the ridge |
+| 0:45 | A Bog Hexer. He calls for help; hit him hard, and nobody comes |
 
 ![Two seconds in](images/gameplay/start.jpg)
 
