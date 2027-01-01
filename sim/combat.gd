@@ -245,7 +245,7 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	if u.kind == "thornblade" and players[u.owner].up("charge") and not u.buff("charging") and u.ab_cd.get("charge", 0) <= tick and gap(u, t) < 4.0:
 		u.ab_cd["charge"] = tick + 7 * TICK
 		add_buff(u, "charging", 2.5)
-	if t.structure and reach < 1.0 and not u.flies and gap(u, t) < 2.5: # the way to a house may end at its corner, where no claw reaches
+	if t.structure and reach < 1.0 and not u.flies and gap(u, t) < 2.5 and _halt[u.slot] < tick - 10 and u.ring_t <= tick: # the way to a house may end at its corner, where no claw reaches
 		var rect := Rect2(plot(t.kind, t.pos))
 		var edge := u.pos.clamp(rect.position, rect.end)
 		var foot := edge + (u.pos - edge).normalized() * u.r

@@ -40,6 +40,8 @@ func kinds() -> void:
 	await super()
 	w.sees.fill(255)
 	for a: Array in [["howitzer", "blast"], ["sun_reed", "burn"], ["archer", "pierce"]]:
+		clear() # or a power or tower of the tests before kills it first
+		w.zones.clear()
 		var u := put(a[0], 0, Vector2(-2.5, 0))
 		var t := put("brute", 2, Vector2(2.5, 0))
 		t.hp = 1.0

@@ -90,10 +90,13 @@ func step() -> void:
 			if u.coast > 0: # goes on as it goes
 				u.coast -= 1
 				var to := u.pos + u.vel
-				if u.flies or blocked[int(to.x) + int(to.y) * w] != 0:
+				var rim := _rim[int(to.x) + int(to.y) * w]
+				if u.flies or rim == 255:
 					_shift(u, to)
 					to = u.pos
 				else:
+					if rim != 0:
+						to = _out(to, u.keep)
 					u.pos = to
 				_px[u.slot] = to
 		else:
@@ -398,8 +401,9 @@ func _idle(u: Unit) -> void:
 	if u.stray:
 		if go(u, u.home, 0.6):
 			u.stray = false
-	elif u.pos.distance_to(u.home) > 0.05:
-		u.home = u.home.lerp(u.pos, 0.2) # pushed aside, it stays there
+			u.home = u.pos
+	elif u.pos.distance_squared_to(u.home) > 1.0 and _wait[u.slot] < tick - TICK: # it stepped aside for somebody, and comes back
+		u.stray = true
 
 
 func _reap() -> void:
@@ -558,6 +562,9 @@ func _order(owner: int, c: Dictionary) -> String:
 		if err != "":
 			return err
 	var slots := {}
+	var mid := Vector2.ZERO
+	for u in them:
+		mid += u.pos / them.size()
 	if o.has("p"):
 		slots = _slots(them, o.p)
 	for u in them:
@@ -606,8 +613,12 @@ func _order(owner: int, c: Dictionary) -> String:
 				if not may_board(u, unit(o.u)):
 					continue
 		if mine.has("p") and slots.has(u.id):
-			mine["g"] = mine.p
+			mine["g"] = slots[u.id][2]
 			mine["room"] = slots[u.id][1]
+			if not slots[u.id][3].is_empty():
+				mine["lot"] = slots[u.id][3]
+				mine["place"] = slots[u.id][4]
+			mine["mid"] = mid if not add or u.orders.is_empty() else u.orders[-1].get("g", mid)
 			mine.p = slots[u.id][0]
 		if mine.t == "patrol":
 			mine["q"] = u.pos
@@ -622,7 +633,8 @@ func _order(owner: int, c: Dictionary) -> String:
 	return ""
 
 
-## Room for everybody round a point: id -> [place, radius of the whole]. Who is in front stays in front, who is on the left
+## Room for everybody round a point, or round the nearest to it they can walk to: id -> [place, radius of the whole, its middle,
+## the lot they choose from when they come, their number in it]. Who is in front stays in front, who is on the left
 ## stays on the left, so that they do not cross. Flyers have places of their own.
 func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 	var out := {}
@@ -638,16 +650,17 @@ func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 		var n := some.size()
 		if n == 0:
 			continue
+		mid /= n
+		var core := p if air else reachable(some[0].pos if n == 1 else mid, p, some[0].girth if n == 1 else 0)
 		if n == 1:
-			out[some[0].id] = [p, 0.0]
+			out[some[0].id] = [core if air or some[0].flies else _out(core, some[0].keep), 0.0, core, {}, 0]
 			continue
 		area *= 1.7 / n
 		var spots := PackedVector2Array()
 		var fits := {} # two by two cells -> whether one walks there from the middle
-		var core := near_free(p)
 		var i := 0
 		while spots.size() < n and i < n * 3:
-			var q := p + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
+			var q := core + Vector2.from_angle(i * 2.39996) * sqrt(area * (i + 0.3))
 			i += 1
 			if not air:
 				if not free_at(q):
@@ -661,15 +674,20 @@ func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 		var wide := sqrt(area * i)
 		while spots.size() < n:
 			spots.append(core)
-		mid /= n
-		var way := (p - mid).normalized() if p.distance_to(mid) > 1.0 else Vector2.RIGHT
+		var way := (core - mid).normalized() if core.distance_to(mid) > 1.0 else Vector2.RIGHT
 		var bodies := PackedVector2Array()
 		for u in some:
 			bodies.append(u.pos)
 		var a := _ranks(bodies, way)
 		var b := _ranks(spots, way)
+		var lot := {}
+		if core.distance_to(mid) > wide * 2.0 + 4.0:
+			var gone := PackedByteArray()
+			gone.resize(n)
+			lot = {"at": spots, "gone": gone}
 		for k in n:
-			out[some[a[k]].id] = [spots[b[k]], wide]
+			var u := some[a[k]]
+			out[u.id] = [spots[b[k]] if u.flies else _out(spots[b[k]], u.keep), wide, core, lot, b[k]]
 	return out
 
 

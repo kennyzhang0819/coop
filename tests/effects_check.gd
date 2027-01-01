@@ -219,7 +219,7 @@ func kinds() -> void:
 	tick(2)
 	ok(board.units.by_id[h.id].meshes[0].material_override != null, "one that is cloaked is seen through")
 	h.buffs.erase("cloak")
-	tick(2)
+	tick(8) # it thinks again by then
 	ok(board.units.by_id[h.id].meshes[0].material_override == null, "and solid again")
 
 
