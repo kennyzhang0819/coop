@@ -351,6 +351,14 @@ func as_marshal() -> void:
 	ok(play.paused and hud.menu.visible, "F10 opens the menu and stops the game")
 	await click(spot("resume"))
 	ok(not play.paused and not hud.menu.visible, "Resume goes on")
+	var mini: Control = hud.minimap
+	var seen: Image = mini._ground.texture.get_image()
+	var dark := 0
+	for y in range(0, seen.get_height(), 4):
+		for x in range(0, seen.get_width(), 4):
+			dark += 1 if seen.get_pixel(x, y).get_luminance() < 0.12 else 0
+	ok(dark == 0, "nothing on the minimap is black")
+	ok(mini.shown.encloses(mini.land) and (absf(mini.shown.size.x - mini.shown.size.y) < 2.0), "the land fills the minimap to its frame")
 	await click(hud.minimap.at(Vector2(80, 50)))
 	ok(board.cam.target.distance_to(Vector2(80, 53)) < 1.5, "a press on the minimap looks there")
 
