@@ -288,6 +288,27 @@ def fern(seed, n, l, blue):
     return m
 
 
+PALMS = {"palm_a": (4.15, 0.7, 12, 2.5), "palm_b": (3.05, -0.5, 10, 2.1)}  # height, lean, fronds, their length
+
+
+def palm(seed, h, lean, n, l):
+    """Fronds that rise and bend over, the old ones hanging under them."""
+    m = Mesh(seed)
+    r = m.r
+    for low in (1, 0):
+        for i in range(n if not low else n * 2 // 3):
+            a = (i + 0.5 * low) * 6.28319 / (n if not low else n * 2 // 3) + r.uniform(-0.18, 0.18)
+            w, q = np.array([math.cos(a), math.sin(a), 0]), l * r.uniform(0.85, 1.1) * (0.8 if low else 1)
+            s = np.array([-math.sin(a), math.cos(a), 0]) * q * 0.24
+            rise, fall = (0.10, 0.75) if low else (0.42, 0.72)
+            rows = []
+            for u in (0, 0.3, 0.65, 1.0):
+                p = np.array([lean, 0, h]) + w * q * u * (0.72 if low else 0.9) + np.array([0, 0, q * (rise * 2 * u - (rise + fall) * u * u)])
+                rows.append((p - s, p + s))
+            m.strip(rows, 60 + (0 if low else (1 if w[0] * SUN[0] + w[1] * SUN[1] > -0.3 else 0)))
+    return m
+
+
 def bush(seed, clumps, color):
     m = Mesh(seed)
     for c in clumps:
@@ -335,6 +356,9 @@ def pieces():
     made.append(bush(32, [(0, 0, 0.30, 0.52), (-0.50, 0.12, 0.20, 0.40)], 1).made("bush_b", bpy))
     made.append(fern(41, 10, 1.15, False).made("fern_a", bpy))
     made.append(fern(42, 8, 0.95, True).made("fern_b", bpy))
+    for i, (name, q) in enumerate(PALMS.items()):
+        made.append(palm(70 + i, *q).made(name, bpy))
+        kept[name] = [[q[1], 0, q[0], q[3] * 0.72]]
     for i, (name, (color, clumps)) in enumerate(WOODS.items()):
         made.append(wood(50 + i, clumps, color).made(name, bpy))
         kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]

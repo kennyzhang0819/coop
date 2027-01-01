@@ -2,10 +2,17 @@ extends "res://view/hd/builder.gd"
 ## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
-const ROCKS := "painted/rocks/"
+var _rocks: String # a map has stone of its own, `art` in its theme; what grows is shared
+var _stones: String
 const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
 
 var _whole := {} # piece -> all its points
+
+
+func _init(land: Land, t: Dictionary, seed_: int) -> void:
+	super(land, t, seed_)
+	_rocks = t.get("art", "painted/") + "rocks/"
+	_stones = t.get("art", "painted/") + "stones/"
 
 
 func material(set_name: String) -> ShaderMaterial:
@@ -19,7 +26,7 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
-		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else 0.0)
+		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.9 if set_name.ends_with("/fire") else 0.0))
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]
@@ -155,7 +162,7 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		var out := _outward(p, wet)
 		if out == Vector2.ZERO:
 			continue
-		if gone >= turf and y > 0.5 and not wet:
+		if gone >= turf and y > 0.5 and not wet and theme.has("growth"):
 			turf = gone + 1.9
 			_hang(p - out * _rng.randf_range(0.10, 0.34), y, out, _rng.randf_range(0.88, 1.12))
 		if gone < next:
@@ -166,7 +173,7 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			var at := Transform3D(Basis(basis_of(out.rotated(_rng.randf_range(-0.1, 0.1)))), Vector3(p.x, y - 1.62, p.y) + Vector3(out.x, 0, out.y) * 0.10)
 			if y > 1.0:
 				at = Transform3D(at.basis, Vector3(at.origin.x, -1.05, at.origin.z))
-				put(ROCKS + "wall_a", at, _tone())
+				put(_rocks + "wall_a", at, _tone())
 			elif _bare(p):
 				next = gone + 1.1
 				_hang(p - out * 0.10, y, out, 1.1)
@@ -177,8 +184,8 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			else:
 				at.basis = at.basis.scaled_local(Vector3(_rng.randf_range(0.72, 1.12), _rng.randf_range(0.90, 1.07), _rng.randf_range(0.8, 1.35)))
 				next = gone + 2.0 * at.basis.x.length()
-				if _off(ROCKS + "bank_a", at):
-					put(ROCKS + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
+				if _off(_rocks + "bank_a", at):
+					put(_rocks + "bank_" + ["a", "b", "c"][turn % 3], at, _tone())
 		elif y < 0.55:
 			next = gone + 1.5
 			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
@@ -197,7 +204,7 @@ func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
 	var gap := 0.0
 	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
 		gap += 0.1
-	var piece: String = ROCKS + "block_" + ["a", "b", "c", "d", "e"][turn % 5]
+	var piece: String = _rocks + "block_" + ["a", "b", "c", "d", "e"][turn % 5]
 	var b := basis_of(out.rotated(_rng.randf_range(-0.09, 0.09)))
 	for shrink: float in [1.0, 0.85, 0.7, 0.55, 0.4]:
 		for wide: float in [1.0, 0.75]:
@@ -214,7 +221,7 @@ func _scree(p: Vector2, out: Vector2) -> void:
 	var gap := 0.0
 	while gap < 4.0 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
 		gap += 0.1
-	var piece: String = "painted/stones/scree_" + ["a", "b", "c"][_rng.randi() % 3]
+	var piece: String = _stones + "scree_" + ["a", "b", "c"][_rng.randi() % 3]
 	var b := basis_of(out.rotated(_rng.randf_range(-0.3, 0.3)))
 	for size: float in [1.0, 0.8, 0.62]:
 		for back: float in [0.1, 0.4, 0.7]:
@@ -247,7 +254,7 @@ func _juts(piece: String, at: Transform3D) -> bool:
 
 
 func _stone_at(p: Vector2, y: float, size: float) -> void:
-	var piece: String = "painted/stones/" + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
+	var piece: String = _stones + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
 	var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.04, p.y))
 	if _off(piece, at):
 		put(piece, at, _tone())
@@ -278,8 +285,8 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var turn := basis_of(out.rotated(_rng.randf_range(-0.12, 0.12)))
 	for step in 9:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
-		if room(ROCKS + kind[0], at) > 0.06 and _off(ROCKS + kind[0], at):
-			put(ROCKS + kind[0], at, _tone())
+		if room(_rocks + kind[0], at) > 0.06 and _off(_rocks + kind[0], at):
+			put(_rocks + kind[0], at, _tone())
 			return 2.7 * size
 		if step == 5:
 			size *= 0.72

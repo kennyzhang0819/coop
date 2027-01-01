@@ -105,5 +105,5 @@ func check(name_of: String, board: Node) -> void:
 	ok(scene.Kit.bytes < 250 * 1048576, "%d MB of textures held, packed, in %d sheets" % [scene.Kit.bytes / 1048576, scene.Kit._sizes.size()])
 	ok(scene.Kit._textures.size() < 60, "%d textures of its own and none of the maps before" % scene.Kit._textures.size())
 	for name: String in scene.Kit._textures:
-		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "moor"]:
+		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "painted_" + name_of, "moor"]:
 			ok(false, "still holds " + name)

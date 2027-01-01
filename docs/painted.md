@@ -24,7 +24,8 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | Land | |
 | --- | --- |
 | moor | painted, the whole map |
-| foundry, mesa | HD |
+| mesa | painted ground and rock all over, but only the great ramp and its canyon are dressed (a trial) |
+| foundry | HD |
 | trains, nights, bell | built by rule with older textures |
 
 Effects, moss, ore and vents are shared by all and not painted yet.
@@ -104,6 +105,17 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
 - **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
 - **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
+
+## The mesa
+
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+
+- **Sandstone** lies in beds without corners, hard ones standing out over soft ones: pale orange tops, rust and cream in bands by height (`brush.BANDS`), violet under them.
+- **Sand** is calmer than a meadow: two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`). Ripples in a few places, cracked clay where the wind has taken the sand. `steps` in the plan paints a stair, `casts` the shadow of what stands alone, `glow` firelight.
+- **Against the orange**: turquoise in water and cloth, gold on the old ones' works, green only by the water, and shade that is blue.
+- **Left to do**: everything but the ramp: the temple, the tombs, the river, the edge of the land (still a lake), camps.
+
+Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
 ## How to paint a unit, step by step
 
