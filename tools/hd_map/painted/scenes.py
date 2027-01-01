@@ -161,6 +161,26 @@ class Places:
             got.append((x, y))
         return len(got)
 
+    def feet(self, seed, apart):
+        """At the foot of cliffs, on the last cells nobody walks on: fallen rock, ferns, mushrooms, a stump, in clumps with gaps between, so
+        that no cliff runs out in a straight line."""
+        r = random.Random(seed)
+        h, w = self.C.shape
+        kinds = ((S + "scree_a", 0.8, 1.1), (S + "scree_b", 0.7, 1.0), (S + "stone_a", 0.8, 1.2), (L + "fern_a", 0.7, 1.0), (L + "fern_b", 0.7, 1.0), ("painted/caps/cap_a", 0.8, 1.1), (L + "bush_a", 0.7, 0.9), ("stump", 0.7, 0.9))
+        spots = [(x, y, a, b) for y in range(3, h - 3) for x in range(3, w - 3) if not self.C[y, x] for a, b in ((0, 1), (1, 0), (-1, 0))
+                 if self.cell(x + a, y + b) == 1 and any(self.cell(x - a * q, y - b * q) == 2 for q in range(1, 6))]
+        r.shuffle(spots)
+        got = []
+        for x, y, a, b in spots:
+            if any(math.hypot(x - u, y - v) < apart for u, v in got) or any(math.hypot(x - u, y - v) < 3.5 for u, v in self.taken):
+                continue
+            got.append((x, y))
+            for i in range(r.randint(2, 4)):  # along the cliff, the first the largest
+                kind, lo, hi = r.choice(kinds[:3] if i == 0 else kinds)
+                t = (i - 1) * r.uniform(0.9, 1.4)
+                self.put(kind, x + 0.5 + b * t - a * r.uniform(0.0, 0.5), y + 0.5 + a * t - b * r.uniform(0.0, 0.5), r.randrange(360), r.uniform(lo, hi) * (1.1 if i == 0 else 0.8), 0.0)
+        return len(got)
+
     def strips(self, seed, apart):
         """Lamps and banners on the narrow rock beside ramps and along cliffs, where nothing wider has room."""
         r = random.Random(seed)

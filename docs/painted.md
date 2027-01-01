@@ -157,7 +157,7 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 
 - **One picture a map**: `props.py` makes all of a map's things into one set of many materials (`MADE_OF`; `Work.of("iron")` says what the next shapes are made of), merged by region. Forty-six kinds cost 2 to 8 draws a view. Colours stay duller than units, without crimson, gold or violet.
 - A piece looks to -y (the camera), stands on z = 0, in metres. `low_*` are under 0.35 and may lie where one walks, all else stands where nobody walks. `cloth_*` blows. A flame is `painted/lit/wick`, its light on the ground `lamps`.
-- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `strips` sets lamps and banners on narrow rock, `fill` puts scenes on blocked islands, `shores` boats, nets and jetties where water lies south of land, `low` what one steps over. Each piece is asked by its size in `props.json`, which `props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
+- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `feet` breaks the line of cliffs with rock and ferns, `strips` sets lamps and banners on narrow rock, `fill` puts scenes on blocked islands, `shores` boats, nets and jetties where water lies south of land, `low` what one steps over. Each piece is asked by its size in `props.json`, which `props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
 - **Nooks** are flat ground cut into the rock for a scene (`flats`, `nooks`). No cell of the sim changes.
 - After a change: `props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
 
