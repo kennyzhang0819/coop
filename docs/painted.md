@@ -18,6 +18,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
+| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg) | - | - |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
