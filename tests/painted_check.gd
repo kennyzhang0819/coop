@@ -7,6 +7,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
 const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
+const Land := preload("res://view/hd_painted/land.gd")
 const Kit := preload("res://view/hd/kit.gd")
 const LOOK_AT := {"moor": [Vector2(53.2, 60.0), Vector2(70.0, 53.0), 300], "mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0], "foundry": [Vector2(166.3, 45.0), Vector2(144.0, 36.0), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
@@ -18,6 +19,7 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
+	ok(Land.box_of(Vector2i(176, 160)) == Vector4(-8, -16, 192, 2016.0 / 2048.0) and Land.box_of(Vector2i(240, 240)) == Vector4(-8, -8, 256, 1984.0 / 2048.0), "the pictures of a land follow its size")
 	for name: String in LOOK_AT:
 		var w := World.new()
 		w.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
