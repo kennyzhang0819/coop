@@ -8,7 +8,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KINDS = {d.get("art", k) for k, d in json.load(open(os.path.join(HERE, "..", "..", "data", "units.json"))).items()} | {"pollen_drone"}
+KINDS = {d.get("art", k) for k, d in json.load(open(os.path.join(HERE, "..", "..", "data", "units.json"))).items()} | {"pollen_drone", "maggot", "pod"} # the last ones are no units of their own
 
 
 def units():
