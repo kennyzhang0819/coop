@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -58,7 +58,9 @@ func _init() -> void:
 		play.hud.visible = not "clean" in q
 		if not q[0] in SPELLS and not q[0] in PLACES:
 			play.orders.mouse = Vector2(root.size) * Vector2(0.5, 0.35)
+		var was: Dictionary = play.hud.over.loud
 		play.hud.over.clear()
+		play.hud.over.loud = was if q[0] == "train" else {}
 		if not q[0] in ["idle", "pinged"]:
 			play.hud.tell("Your ally is under attack", play.Brush.icon("shelter"), play.Brush.WARN, MID)
 		for i in 3:
@@ -93,7 +95,7 @@ func _init() -> void:
 				play.orders.mouse += Vector2(root.size.x * 0.04, 0)
 				play.words.update()
 				await process_frame
-			"pinged":
+			"pinged", "train":
 				for p: Dictionary in play.pings:
 					p.t = Time.get_ticks_msec() - 700
 				play.words._marks.layer = 5 # over the picture of the land
@@ -354,6 +356,20 @@ func _select(scene: String) -> void:
 				play.hud.menu.said = play.hud.Keys.bind("amove", "S")
 		"lost":
 			world.state = "lost"
+		"start", "sandbox":
+			play.select.put([])
+			play.hud.Settings.start.game = "freight" if scene == "start" else ""
+			play.hud.menu.greet()
+			play.hud.menu.turn("start")
+		"train":
+			play.select.put(ours)
+			play.pings.clear()
+			for i in 4:
+				if not _mage.has("car%d" % i):
+					_mage["car%d" % i] = world.spawn("tank_train" if i == 0 else "train_car", 2, Vector2(100 + i * 6, 75)).id
+			play.mission.heard({"e": "train_coming", "pos": Vector2(174, 70), "in": 20.0})
+			play.pings[-1].t -= 700
+			play.hud.over.loud.t = 3.0
 		"goals":
 			play.select.put([hall])
 			play.hud.goals.put([{"text": "Stop the trains", "progress": "2/8"}, {"text": "Lose no more than three", "progress": "1/3"}, {"text": "Find the signal box", "state": "done"},

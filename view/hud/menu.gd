@@ -5,6 +5,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Keys := preload("res://view/keys.gd")
 const Quality := preload("res://view/quality3d.gd")
+const Start := preload("res://view/hud/start.gd")
 const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
@@ -21,6 +22,7 @@ var over := "" # won or lost
 var page := "" # one of TABS, or the first page
 var waits := "" # the action that is to get the next key pressed
 var said := "" # what came of the last one
+var start := Start.new(self)
 var greeting := false # the title, before the first game
 
 
@@ -112,6 +114,7 @@ func _draw() -> void:
 		"display", "controls": _settings()
 		"keys": _keys()
 		"mouse": _mouse()
+		"start": start.draw()
 		_: _title() if greeting else (_main() if over == "" else _end())
 
 
@@ -134,7 +137,7 @@ func _button(r: Rect2, id: String, s: String, act: Callable, ink: Color, size_ :
 
 func _main() -> void:
 	var rows := [["resume", "Resume", open.bind(false)], ["settings", "Settings", turn.bind("settings")],
-		["restart", "Restart", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
+		["restart", "Restart", again], ["leave", "Leave", leave], ["quit", "Quit", func() -> void: get_tree().quit()]]
 	var s := _sheet("Paused", 290, rows.size() * 40 + 100)
 	var y: float = s[0].position.y + hud.px(68)
 	for q: Array in rows:
@@ -150,21 +153,37 @@ func _title() -> void:
 	Brush.long(self, "a_stroke", Rect2(mid - Vector2(wide / 2.0 + hud.px(150), hud.px(72)), Vector2(wide + hud.px(300), hud.px(144))), 150, 330)
 	Brush.text(self, mid, name_, big, Brush.GOLD, 0, true)
 	var y: float = mid.y + hud.px(104)
-	for q: Array in [["play", "Play", open.bind(false)], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
+	for q: Array in [["play", "Play", turn.bind("start")], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
 		var r := Rect2(mid.x - hud.px(105), y, hud.px(210), hud.px(44))
 		Brush.long(self, "a_slip", r, 60, 60)
 		_button(r, q[0], q[1], q[2], Brush.CREAM, 24 if q[0] == "play" else 20)
 		y += hud.px(50)
 
 
+func again() -> void:
+	hud.play.board.open(hud.play.board.name_of)
+
+
+## Out of the game, to the page where one chooses the next.
+func leave() -> void:
+	over = ""
+	greet()
+	turn("start")
+
+
+## How it went: the numbers of the mission if it has any, else what the sandbox can tell.
 func _end() -> void:
 	var w: RefCounted = hud.play.world
-	var camps := 0
-	for c: Dictionary in w.camps:
-		camps += c.times
-	var facts := [["Time", Brush.clock(w.tick * w.DT)], ["Foes slain", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
-	var rows := [["resume", "Look Around", open.bind(false)], ["restart", "Play Again", func() -> void: hud.play.board.open(hud.play.board.name_of)], ["quit", "Quit", func() -> void: get_tree().quit()]]
-	var s := _sheet("Victory" if over == "won" else "Defeat", 330, facts.size() * 27 + rows.size() * 40 + 116)
+	var facts: Array = [["Time", Brush.clock(w.tick * w.DT)]]
+	var score: Array = hud.play.mission.score()
+	if score.is_empty():
+		var camps := 0
+		for c: Dictionary in w.camps:
+			camps += c.times
+		score = [["Foes slain", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
+	facts.append_array(score)
+	var rows := [["restart", "Again", again], ["leave", "Back", leave], ["resume", "Look Around", open.bind(false)]]
+	var s := _sheet("Victory" if over == "won" else "Defeat", 350, facts.size() * 27 + rows.size() * 40 + 116)
 	var y: float = s[0].position.y + hud.px(82)
 	for q: Array in facts:
 		Brush.text(self, Vector2(s[0].position.x + hud.px(50), y), q[0], hud.font_px(18), s[1][0])

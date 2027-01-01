@@ -42,7 +42,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": ""} # ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": "", "mission": "", "level": "normal"} # ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -94,6 +94,14 @@ func _heard() -> void:
 	if is_instance_valid(fx): # none while a new map is laid out
 		fx.take(world)
 	play.heard()
+
+
+## What was chosen on the page before the game (view/hud/start.gd).
+func start(pick: Dictionary) -> void:
+	setup.me = pick.me
+	setup.level = pick.level
+	setup.mission = pick.game
+	open("trains" if pick.game == "freight" else pick.land)
 
 
 func open(name: String) -> void:

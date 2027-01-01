@@ -9,6 +9,7 @@ const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
 const Hud := preload("res://view/hud/stroke.gd")
 const Signs := preload("res://view/signs.gd")
+const Mission := preload("res://view/mission.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
@@ -22,6 +23,7 @@ var marks: Marks
 var hud: Hud
 var signs: Signs
 var words: Pings
+var mission: Mission
 var pointer: Pointer
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
@@ -50,6 +52,7 @@ func _ready() -> void:
 	pointer = Pointer.new(self)
 	signs = Signs.new(self)
 	words = Pings.new(self)
+	mission = Mission.new(self)
 	get_window().size_changed.connect(_green)
 	add_child(marks)
 	add_child(signs)
@@ -71,6 +74,7 @@ func begin() -> void:
 	hud.begin()
 	signs.begin()
 	words.away()
+	mission.begin()
 	marks.begin()
 	# the squad is group 1 and the houses group 2; one begins with the houses in hand
 	select.put(select.army())
@@ -123,8 +127,8 @@ func look(p: Vector2) -> void:
 
 
 ## A mark on the minimap, of the game itself; what a player says to the other goes through `words.say`.
-func ping(p: Vector2, col := Brush.WARN, k := "") -> void:
-	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col, "k": k})
+func ping(p: Vector2, col := Brush.WARN, k := "", lasts := 4.0) -> void:
+	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col, "k": k, "lasts": lasts})
 	if pings.size() > 12:
 		pings.pop_front()
 
@@ -187,6 +191,8 @@ func heard() -> void:
 			"die":
 				if e.team == 1 and not e.structure:
 					slain += 1
+			"train_coming", "train_in", "train_down", "train_through", "goal":
+				mission.heard(e)
 			"ping":
 				words.heard(e)
 			"cleared":
@@ -244,8 +250,9 @@ func _process(delta: float) -> void:
 		var u: RefCounted = null if over else (select.at(orders.mouse) if orders.aim.is_empty() else orders.target(orders.mouse))
 		select.hover = u.id if u != null else 0
 		pointer.update(u)
-	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < 4000)
+	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < p.lasts * 1000.0)
 	marks.draw(delta)
 	signs.update()
 	words.update()
+	mission.update()
 	hud.update(delta)

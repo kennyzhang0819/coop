@@ -167,6 +167,7 @@ func _draw_dots() -> void:
 			_dots.draw_circle(r.get_center(), r.size.x * 0.4, Color(Brush.INK, 0.75), true, -1.0, true)
 			var part: float = clampf(1.0 - (c.back - w.tick) / maxf(1.0, w.Defs.ticks(c.d.back)), 0.0, 1.0)
 			_dots.draw_arc(r.get_center(), r.size.x * 0.4, -PI / 2.0, -PI / 2.0 + TAU * part, 20, Color("ffcf5a"), maxf(1.0, hud.px(1.5)), true)
+	_trains(w)
 	var a: Dictionary = hud.play.orders.aim
 	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Brush.GOOD, hud.u)
@@ -176,10 +177,24 @@ func _draw_dots() -> void:
 		var t: float = (now - p.t) / 1000.0
 		for i in 2:
 			var q := fposmod(t * 1.2 + i * 0.5, 1.0)
-			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, 4.0 - t)), maxf(1.0, hud.u * 1.5))
+			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, p.lasts - t)), maxf(1.0, hud.u * 1.5))
 		if p.k != "":
 			var b: float = hud.px(16)
-			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(4.0 - t, 0.0, 1.0)))
+			Brush.picture(_dots, Brush.icon(hud.play.words.pic_of(p.k)), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
+
+
+## Trains are heard from far off, so they are on the map wherever they are: the engine as a picture, its cars as dots behind it.
+func _trains(w: RefCounted) -> void:
+	for front: bool in [false, true]:
+		for o: RefCounted in w.units:
+			if not o.d.has("rail") or o.hp <= 0.0 or o.owner != 2 or (o.kind == "tank_train") != front:
+				continue
+			if front:
+				var b: float = hud.px(17)
+				Brush.picture(_dots, Brush.icon("train"), Rect2(at(o.pos) - Vector2(b, b) / 2.0, Vector2(b, b)))
+			else:
+				_dots.draw_circle(at(o.pos), hud.px(3.2), Brush.INK, true, -1.0, true)
+				_dots.draw_circle(at(o.pos), hud.px(2.2), DOTS[2], true, -1.0, true)
 
 
 func _camp(c: Dictionary) -> Rect2:
