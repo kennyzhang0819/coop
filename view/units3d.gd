@@ -12,7 +12,6 @@ const Ripe := preload("res://view/ripe3d.gd")
 const Fills := preload("res://view/fills3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
-const Derail := preload("res://view/derail3d.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -34,7 +33,6 @@ var left := {} # who went without dying, set by fx3d.gd
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
-var derail := Derail.new() # trains that have come off the track: derail.wrecks
 var _dt := 1.0 # seconds since the last picture
 var _begun := false # the first time everybody is put up at once
 
@@ -60,7 +58,6 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	aims = world
 	part_of = part - 1.0
 	_dt = delta
-	derail.now += delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -125,9 +122,6 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				var end: String = ends[id % ends.size()]
 				if ends.size() == 3: # topples, is blown apart, burns
 					end = {"blast": "death2", "burn": "death3"}.get(how.get(id, ""), "death")
-				var railed: bool = Defs.UNITS[o.kind].has("rail")
-				if railed:
-					end = derail.end_of(o, id, world.tick, how.get(id, ""))
 				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
@@ -144,9 +138,6 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					var p: Vector3 = o.n.position
 					var fall: Tween = o.n.create_tween()
 					fall.tween_property(o.n, "position:y", ground.height_at(Vector2(p.x, p.z)), falls(o.art)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				if railed:
-					derail.lay(o, id, end)
-					continue
 				get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
 			elif world.unit(id) == null and not o.gone and is_inside_tree():
 				by_id.erase(id)
