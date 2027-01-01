@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
+const Economy := preload("res://sim/economy.gd")
 const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
@@ -21,6 +22,7 @@ var top: TopPart
 var goals: GoalsPart
 var over: OverPart
 var menu: MenuPart
+var short := {} # what was missing a moment ago -> how much
 var map_box := Rect2()
 var mid_box := Rect2()
 var card_box := Rect2()
@@ -332,6 +334,16 @@ func clock_text() -> String:
 	return Brush.clock(play.world.tick * play.world.DT)
 
 
+## A command was refused for want of something: the number at the top says how much of it, for as long as the words below are there.
+func short_of(why: String, cost: Array) -> void:
+	short = {}
+	var p: RefCounted = play.me()
+	if why == "Not enough ore" or why == "Not enough oil":
+		short = {"ore": maxi(0, ceili(cost[0] - p.ore)), "oil": maxi(0, ceili(cost[1] - p.gas))}
+	elif why == Economy.FULL:
+		short = {"army": 0}
+
+
 ## The commander's powers: {k, pic, left: seconds, part: 1..0 of the wait, aimed, tip, act}.
 func powers() -> Array:
 	var w: RefCounted = play.world
@@ -508,7 +520,26 @@ func facts_of(o: RefCounted) -> Array:
 	return out
 
 
-## What is being made or who is inside: {id, pic, part, live, act, tip}; part -1: no bar.
+const PLACES := Economy.PLACES
+
+## How a house is busy, for a small picture of it: {parts: how far each of those at work is, waits: how many behind them, places, pics: of
+## those at work, idle: it could make units and makes none}. {} for what makes nothing.
+func work_of(o: RefCounted) -> Dictionary:
+	var w: RefCounted = play.world
+	if o.owner != 0 or not o.structure or o.built < 1.0 or o.d.makes.is_empty() and o.d.ups.is_empty():
+		return {}
+	if o.d.has("warps"): # a Bower rests after each
+		var top: float = maxf(o.warp_t, play.card._warp_top.get(o.id, 0.0))
+		return {"parts": [1.0 - o.warp_t / top] if o.warp_t > 0.0 else [], "waits": 0, "places": 1, "pics": [Brush.icon("sprout")] if o.warp_t > 0.0 else [], "idle": o.warp_t <= 0.0}
+	var at_once: int = 99 if o.d.has("larva") else int(o.d.get("slots", 1))
+	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and not o.d.makes.is_empty() and (not o.d.has("larva") or o.larvae > 0)}
+	for q: Dictionary in o.queue.slice(0, at_once):
+		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
+		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))
+	return out
+
+
+## What is being made or who is inside: {id, pic, part, live, act, tip}; part -1: no bar. A place nobody has taken is {id, empty}.
 func rows_of(o: RefCounted) -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
@@ -520,7 +551,10 @@ func rows_of(o: RefCounted) -> Array:
 		var up: bool = q.has("up")
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
 		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
-			"act": func() -> void: play.tell({"c": "cancel", "b": o.id, "i": i}), "tip": func() -> Dictionary: return {"name": d.name, "text": "Press to cancel."}})
+			"act": func() -> void: play.tell({"c": "cancel", "b": o.id, "i": i}), "tip": func() -> Dictionary: return {"name": d.name, "text": "Press to take it out. All it cost comes back."}})
+	if o.built >= 1.0 and o.cargo.is_empty() and not o.d.has("larva") and not o.d.has("warps") and not o.d.makes.is_empty():
+		for i in range(o.queue.size(), PLACES):
+			out.append({"id": "q%d_%d" % [o.id, i], "empty": true, "live": i < at_once})
 	for id: int in o.cargo:
 		var c: RefCounted = w.unit(id)
 		if c != null:
@@ -533,8 +567,6 @@ func rows_of(o: RefCounted) -> Array:
 func busy_of(o: RefCounted) -> Array:
 	if o.built < 1.0:
 		return ["Being built, %d s" % ceili((1.0 - o.built) * o.d.time), o.built]
-	if o.owner == 0 and o.queue.is_empty() and o.lacks != "":
-		return [o.lacks, 0.0]
 	if o.owner == 0 and not o.queue.is_empty():
 		var q: Dictionary = o.queue[0]
 		return ["%s, %d s" % [play.world.name_of(q.k), ceili(q.total - q.t)], q.t / q.total]

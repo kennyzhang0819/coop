@@ -10,15 +10,15 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber | - | Hacker, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun | - | Cruiser |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider | - | Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
+| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother | - | Bulb Ward, Watchpod, Seed Gate, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
-| Blight and the missions' | Buildings | Wound, Blight Den | - | Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
-| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Stone Brothers](images/units/stone_brother.jpg) | - | - |
+| Blight and the missions' | Buildings | Wound, Blight Den, Blighted Tavern | - | Blighted Shop, Grub Hole, Old Bell |
+| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg) | - | - |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
@@ -63,7 +63,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- **A unit has colours of its own, and wears its owner's only as a badge** (the owner of the game, 1 January 2027: "the whole units design is just a color that can change ... units should still have identity"). 8 to 12 percent of what the camera sees, 15 at most, in ONE place that is a thing somebody would dye: a scarf, a sail, a plume, a stripe of war paint. Never the mane, the wings, the whole cloak or the body. What is left gets the unit's own colour, so that one could name it from a patch of it. Test: in blue and in red it is plainly the same creature. Measure: `tools/team_share.gd`. The foe is always the Blight, known by its violet and its dead, so sides are told apart without more.
+- **A unit has colours of its own, and wears its owner's only as a badge** (the owner of the game, 1 January 2027: "the whole units design is just a color that can change ... units should still have identity"). 8 to 12 percent of what the camera sees, 15 at most, in ONE place that is a thing somebody would dye: a scarf, a sail, a plume, a stripe of war paint. Never the mane, the wings, the whole cloak or the body. What is left gets the unit's own colour, so that one could name it from a patch of it. Test: in blue and in red it is plainly the same creature. Measure: `tools/team_share.gd`. Owners' colours (`OWNERS` in `view/units3d.gd`): the player crimson, the ally gold, the Blight violet, and no blue: the owner of the game does not like it. Who is not repainted yet has a colour of his own for all of his alpha in `view/dyes.gd`; repaint him and take his line out. The foe is always the Blight, known by its violet and its dead, so sides are told apart without more.
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -156,6 +156,32 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
 
+## The colours of the Humans
+
+Each has one colour by which one could name it from a patch; the owner's is a badge in one place (8 to 12 percent, `tools/team_share.gd`). Steel and gold edges hold the faction together. Done: Skyhawk, Thunderer, Hacker, Auto-gun. The others are a plan and still wear too much of their owner; the Howitzer is the measure.
+
+| Unit | Its own colour | Where the badge sits |
+| --- | --- | --- |
+| Archer | loden, a dull hunter's green, over grey steel | the scarf |
+| Marksman | bone grey, like lichen on stone | the hood's lining and edge |
+| Sapper | ochre leather, soot, iron | one shoulder plate |
+| Mechanic | brown leather and brass | the neckerchief |
+| Raider | a highwayman's plum | the sash |
+| Buggy, Flamer | rust brown and brass, no clear red | the fin on his helmet |
+| Howitzer | gun metal | the stripe on its tower, as it is |
+| Rover | oak and russet leather, a falconer's | the flag and the falcon's plume |
+| Thunderer | old copper, green with brown runs, and bell bronze | the pennant on the tower, the banner between its legs |
+| Snap Mine | raw iron, teeth of bone | one stripe over the shells |
+| Skyhawk | bronze feathers with cream bars, tips of dark steel | the tail |
+| Ambulance | hospital cream and sea green | the three fins |
+| Gunship | pike silver, olive back | the rider's hood |
+| Bomber | the gold of the ram, horn, sailcloth | the rudder |
+| Hacker | black velvet with golden stars | the long ends of its scarf |
+| Auto-gun | a crate of oak, waxed leather | the stripe on its canopy |
+| Cruiser | to be made: walnut and white lead paint, a ship's | the ensign |
+
+![Skyhawk and Thunderer, before and after](images/units/own_colours.jpg)
+
 ## The colours of the Beasts
 
 Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
@@ -203,6 +229,8 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Thunderer](images/units/thunderer.jpg)
 ![Snapmine](images/units/snapmine.jpg)
 ![Bomber](images/units/bomber.jpg)
+![Hacker](images/units/hacker.jpg)
+![Autogun](images/units/autogun.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -219,6 +247,8 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Thunderer | the rose window, its face | the right bell, cracked and clamped | the bells are the guns and swing on after each shot; rockets at flyers leave from the organ (bones `pipe`, `pipe2`); `barrage` is a loop, one bell each 0.4 s |
 | Snap Mine | the key that winds it up | the right shell | `set` screws it into the ground and draws the spring, three clicks; the jaws are the form: shut it walks, open it lies in wait. Its lining wears the owner's colour too. Three deaths, two more dug in (`s_death`, `s_death2`) |
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
+| Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
+| Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.

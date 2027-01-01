@@ -61,6 +61,7 @@ func pay(owner: int, cost: Array, back := 1.0) -> void:
 
 
 const FULL := "The army is full"
+const PLACES := 5 # in the queue of a house
 
 
 # --- training ---
@@ -93,12 +94,45 @@ func train(b: Unit, kind: String) -> String:
 		if b.larvae <= 0:
 			return "No larvae"
 		b.larvae -= 1
-	elif b.queue.size() >= 5 * int(b.d.get("slots", 1)):
+	elif b.queue.size() >= PLACES:
 		return "Queue is full"
 	pay(b.owner, cost)
 	b.queue.append({"k": kind, "t": 0.0, "total": float(d.time), "cost": cost, "supply": supply})
 	p.supply += supply
 	return ""
+
+
+## One unit, or up to `n`, each into the house that is free soonest. Why not, or "" if at least one went in.
+func _tell_train(owner: int, c: Dictionary) -> String:
+	var them: Array[Unit] = []
+	for id: int in c.b:
+		var b := unit(id)
+		if b != null and b.owner == owner and b.built >= 1.0 and c.k in b.d.makes:
+			them.append(b)
+	if them.is_empty():
+		return "Cannot train that"
+	for i in clampi(int(c.get("n", 1)), 1, PLACES):
+		var best := them[0]
+		for b in them:
+			if _busy_for(b) < _busy_for(best):
+				best = b
+		var err := train(best, c.k)
+		if err != "":
+			return err if i == 0 else ""
+	return ""
+
+
+## Seconds until a house could begin with one more; one that takes no more comes last.
+func _busy_for(b: Unit) -> float:
+	if b.d.has("larva"):
+		return -b.larvae if b.larvae > 0 else 99999.0
+	if b.queue.size() >= PLACES:
+		return 99999.0
+	var left := 0.0
+	for q: Dictionary in b.queue:
+		left += q.total - q.t
+	var slots := int(b.d.get("slots", 1))
+	return left / slots if b.queue.size() >= slots else 0.0
 
 
 func up_cost(owner: int, what: String) -> Array:
@@ -127,7 +161,7 @@ func research(b: Unit, what: String) -> String:
 		err = can_pay(b.owner, cost)
 	if err != "":
 		return err
-	if b.queue.filter(func(q: Dictionary) -> bool: return q.has("up")).size() >= 5:
+	if b.queue.filter(func(q: Dictionary) -> bool: return q.has("up") or not b.d.has("larva")).size() >= PLACES:
 		return "Queue is full"
 	pay(b.owner, cost)
 	players[b.owner].busy_ups[what] = true
@@ -340,112 +374,16 @@ func _send_to_rally(b: Unit, u: Unit) -> void:
 	u.orders = [o]
 
 
-# --- production that repeats ---
-
-## Every house that is to go on makes the next of its kinds when it has room and there is money. Who has waited longest goes
-## first, and what it lacks is kept for it, or cheap units would always be bought before dear ones.
-func _make_more() -> void:
-	for p: RefCounted in players:
-		if p.team != 0:
+## A rally point that stands for a unit goes where it goes, and stays where it fell.
+func _follow_rally() -> void:
+	for b in _houses:
+		if b.rally_u == 0:
 			continue
-		var them: Array[Unit] = []
-		for b in _houses:
-			if b.owner != p.id or b.rally_u == 0 and b.repeat.is_empty():
-				continue
-			if b.rally_u != 0: # whom they follow walks about, and may fall
-				var t := unit(b.rally_u)
-				if t == null or t.hp <= 0.0 or t.team != b.team:
-					b.rally_u = 0
-				elif t.inside == 0:
-					b.rally = t.pos
-			if b.repeat.is_empty() or b.built < 1.0 or b.stunned:
-				continue
-			if b.warp_t > 0.0 if b.d.has("warps") else (b.larvae <= 0 if b.d.has("larva") else b.queue.size() >= int(b.d.get("slots", 1))):
-				b.lacks = ""
-				b.waits = 0
-				continue
-			if b.waits == 0:
-				b.waits = tick
-			them.append(b)
-		them.sort_custom(func(x: Unit, y: Unit) -> bool: return x.waits < y.waits if x.waits != y.waits else x.id < y.id)
-		var kept := [0.0, 0.0]
-		for b in them:
-			_make_next(p, b, kept)
-
-
-func _make_next(p: RefCounted, b: Unit, kept: Array) -> void:
-	b.lacks = ""
-	var n := b.repeat.size()
-	for i in n:
-		var k: String = b.repeat[(b.turn + i) % n]
-		var d: Dictionary = Defs.UNITS[k]
-		var pair := 2 if d.has("pair") else 1
-		var cost := [float(d.cost[0]) * pair, float(d.cost[1]) * pair]
-		var err := ""
-		if cost[0] > 0.0 and p.ore - kept[0] < cost[0]:
-			err = "Not enough ore"
-		elif cost[1] > 0.0 and p.gas - kept[1] < cost[1]:
-			err = "Not enough oil"
-		elif p.supply + float(d.supply) * pair > p.supply_max:
-			err = FULL
-		elif lacks(b.owner, d) != "":
-			err = "Needs " + name_of(lacks(b.owner, d))
-		elif b.d.has("warps"):
-			var at := _spot_to_grow(b)
-			if at == Vector2.INF:
-				err = "No room there"
-			else:
-				pay(b.owner, cost)
-				var u := _grow(b, k, at)
-				u.orders.clear()
-				_send_to_rally(b, u)
-		else:
-			err = train(b, k)
-		if err == "":
-			b.turn = (b.turn + i + 1) % n
-			b.waits = tick
-			b.lacks = ""
-			return
-		if i == 0:
-			b.lacks = err
-			if err.begins_with("Not enough"):
-				for j in 2:
-					kept[j] += cost[j]
-
-
-## Where a Bower grows by itself: at its rally point if that lies in a field, else beside it.
-func _spot_to_grow(b: Unit) -> Vector2:
-	var from := b.pos + Vector2(0, b.r + 1.0)
-	if b.rally != Vector2.INF and in_reach_of_field(b.owner, b.rally):
-		from = b.rally
-	for i in 40:
-		var at := from + Vector2.from_angle(i * 2.39996) * 0.9 * sqrt(i)
-		if in_reach_of_field(b.owner, at) and free_at(at) and land_at(at) != RAIL:
-			if not near(at, 0.6, b.team).any(func(o: Unit) -> bool: return not o.air and not o.ghost):
-				return at
-	return Vector2.INF
-
-
-func _tell_repeat(owner: int, c: Dictionary) -> String:
-	var err := "Cannot train that"
-	for id: int in c.b:
-		var b := unit(id)
-		if b == null or b.owner != owner or not c.k in b.d.makes:
-			continue
-		err = ""
-		if c.on and not c.k in b.repeat:
-			if Defs.UNITS[c.k].has("unique"):
-				return "Only one at a time"
-			if lacks(owner, Defs.UNITS[c.k]) != "":
-				return "Needs " + name_of(lacks(owner, Defs.UNITS[c.k]))
-			b.repeat.append(c.k)
-		elif not c.on and c.k in b.repeat:
-			b.repeat.erase(c.k)
-			b.turn = 0
-		if b.repeat.is_empty():
-			b.lacks = ""
-			b.waits = 0
-	return err
+		var t := unit(b.rally_u)
+		if t == null or t.hp <= 0.0 or t.team != b.team:
+			b.rally_u = 0
+		elif t.inside == 0:
+			b.rally = t.pos
 
 
 # --- building ---

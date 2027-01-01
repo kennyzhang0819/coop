@@ -75,9 +75,16 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 Pages of `view/hud/menu.gd`. The title (`greet`) shows only when the game is started without words after `--`, so that tools and checks go straight in. No choice of commander or mission there yet: that belongs to stage 3 of docs/plan.md.
 
-## Over a house that makes units
+## Queues
 
-`view/signs.gd`: a dab for each kind, as on the card. A golden ring: goes on until it is stopped; its bright part is how far he is. In pale ink: only this one. Ringed in red beside them what the house waits for: ore, oil, or the army is full; anything else is said in words.
+[Six houses, three of them idle, and a press refused for want of ore](images/hud/queues.jpg). `work_of(house)` in `base.gd` says how busy a house is, for all that shows it:
+
+- **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. A press takes one out, all it cost comes back.
+- **Up to twelve**: the house, what it makes, and its five places as a bar of five: gold at work, pale waiting. Who is idle is lit in amber with an hourglass. More than twelve are shown by kind, with the number of idle ones in amber.
+- **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
+- **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.
+
+`tests/queue_check.gd`.
 
 ## The pointer
 

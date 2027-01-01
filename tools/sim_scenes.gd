@@ -16,6 +16,7 @@ const WHAT := {
 const KINDS: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "skyhawk", "thornblade", "archer", "rhino", "wolf", "quillback", "dew_lens"]
 const FOES: Array[String] = ["shambler", "runner", "shambler", "slinger", "brute", "shambler", "slinger", "ghoul", "bloater", "runner"]
 const MIDS := {"foundry": Vector2(90, 118), "moor": Vector2(150, 74), "mesa": Vector2(80, 118)} # where they meet on the large maps
+static var side_of := 150 # how many on each side; the sizes named above are for 150
 static var mission := "trains" # the map; on others than trains the places lie as far from the middle of the fight
 static var _south := -1.0 # height of the map if it is the mirrored one, else 0
 
@@ -51,13 +52,13 @@ func _init(scene: String, seed_ := 1) -> void:
 			_base(1)
 			_fill()
 		"march":
-			for i in 300:
+			for i in side_of * 2:
 				_put(KINDS[i % KINDS.size()], i % 2, at(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
 		"economy":
 			_base(0)
 			_base(1)
 		"idle":
-			for i in 300:
+			for i in side_of * 2:
 				_put(KINDS[i % KINDS.size()], i % 2, at(34 + i % 20 * 1.25, 70 + i / 20 * 1.25))
 			for i in 20:
 				world.spawn("shambler", 2, world.near_free(at(20 + i * 5, 26)))
@@ -149,7 +150,7 @@ func _train() -> void:
 func _fill() -> void:
 	for side in 2:
 		_ids[side] = _ids[side].filter(func(id: int) -> bool: return world.unit(id) != null and world.unit(id).hp > 0.0)
-		while _ids[side].size() < 150:
+		while _ids[side].size() < side_of:
 			var i: int = _born[side]
 			_born[side] += 1
 			var spot := at(66, 57) + Vector2((-1 if side == 0 else 1) * (11.0 + i / 14 % 4 * 1.5), (i % 14 - 6.5) * 1.3)

@@ -88,7 +88,7 @@ var _cause := {} # who was last hit -> {how, way, at}
 var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
-const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35]} # when the light of a painted house of the Blight bursts, and when it has come down
+const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50]} # when the light of a painted house of the Blight bursts, and when it has come down
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
@@ -1482,7 +1482,7 @@ func _hurl(e: Dictionary, way: Vector3, of: String) -> void:
 	if o.is_empty():
 		return
 	var at: Vector3 = o.n.position + Vector3(0, e.r, 0)
-	var own: Color = Units.OWNERS[mini(o.owner, 3)]
+	var own: Color = Units.dye_of(o.art, Units.Defs.UNITS[e.kind].race, o.owner)
 	if of in ["metal", "mail", "wood"]: # the others burst anyway
 		splash(of, at, way, 1)
 	throw_(leaves, at, int(3 + 4 * e.r), way * 0.5, 4.2, 0.15 + 0.05 * e.r, own * 0.8, 0.0, 0.0, 1.5, 6.0) # cloth in his colour

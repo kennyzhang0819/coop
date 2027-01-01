@@ -3,9 +3,10 @@ extends Node3D
 
 const Ground := preload("res://view/ground.gd")
 const Hd := preload("res://view/hd.gd")
-const OWNERS: Array[Color] = [Color("2f7ff0"), Color("35c46a"), Color("d8402f"), Color("9a9a9a")]
+const OWNERS: Array[Color] = [Color("c8323c"), Color("e0a82e"), Color("7d48c8"), Color("9a9a9a")] # no blue: the owner of the game does not like it; violet is the Blight's
 const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
+const Dyes := preload("res://view/dyes.gd")
 const Turn := preload("res://view/turn3d.gd")
 const Ripe := preload("res://view/ripe3d.gd")
 const Layer := preload("res://view/layer3d.gd")
@@ -14,7 +15,7 @@ const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
-const CROWDS: Array[String] = ["basic", "runner"]
+const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -298,13 +299,15 @@ func _stand(u: RefCounted) -> Dictionary:
 		o.n = _resource(u)
 	else:
 		var fine: bool = o.fine
-		var m := Hd.make(Hd.pick(u.d.art, _which(u)), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
+		var look: String = Hd.pick(u.d.art, _which(u)) if fine else u.d.art
+		var dye := dye_of(look, u.d.race, u.owner)
+		var m := Hd.make(look, dye, tone) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
 		if u.d.art in CROWDS: # who comes in crowds is not of one size
 			o.n.scale = Vector3.ONE * (0.94 + 0.13 * fmod(u.id * 0.7548, 1.0))
 		if not fine:
-			_dress(o.n, u.owner)
+			_dress(o.n, dye)
 		var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)
 		o.play = ps[0] if not ps.is_empty() else null
 		if o.play != null:
@@ -575,7 +578,7 @@ static func warm(arts: Array, say := Callable()) -> void:
 			say.call("Units", float(i) / arts.size())
 		if Hd.has(arts[i]):
 			for j in 3:
-				Hd.make(Hd.pick(arts[i], j), OWNERS[0]).free()
+				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), "", 0)).free()
 		else:
 			_model(arts[i])
 
@@ -591,7 +594,7 @@ static func facts_of(art: String) -> Dictionary:
 
 ## One of its own to show, without an owner.
 static func body(art: String) -> Node3D:
-	return Hd.make(art, OWNERS[3]) if Hd.has(art) else _model(art).duplicate()
+	return Hd.make(art, dye_of(art, "", 0)) if Hd.has(art) else _model(art).duplicate()
 
 
 static func _model(art: String) -> Node3D:
@@ -607,19 +610,23 @@ static func _model(art: String) -> Node3D:
 	return _models[art]
 
 
-## The material called "team" takes its owner's colour; the rest is toned to the map's light.
-func _dress(node: Node, owner: int) -> void:
+static func dye_of(look: String, race: String, owner: int) -> Color:
+	return Dyes.of(look, race, OWNERS[mini(owner, 3)], Hd.has(look))
+
+
+## The material called "team" takes the unit's dye; the rest is toned to the map's light.
+func _dress(node: Node, dye: Color) -> void:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var was := m.mesh.surface_get_material(i)
 			if was is BaseMaterial3D:
 				var team: bool = was.resource_name.begins_with("team")
 				var glows: bool = was.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
-				var key := "%d|%d|%.2f" % [was.get_instance_id(), owner if team else -1, tone]
+				var key := "%d|%s|%.2f" % [was.get_instance_id(), dye.to_html() if team else "", tone]
 				if not _paints.has(key):
 					var mine: BaseMaterial3D = was.duplicate()
 					var bright := 1.3 if glows else tone # above 1 it blooms
-					mine.albedo_color = (OWNERS[mini(owner, 3)] if team else was.albedo_color) * Color(bright, bright, bright)
+					mine.albedo_color = (dye if team else was.albedo_color) * Color(bright, bright, bright)
 					mine.vertex_color_is_srgb = true
 					if not glows:
 						mine.roughness = 0.7

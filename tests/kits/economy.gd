@@ -233,7 +233,7 @@ func t_army_cap() -> void:
 	var cap: int = Defs.RULES.army_cap
 	eq(w.players[0].supply_max, cap, "one cap from the start, whatever stands")
 	for i in cap - 1:
-		mine("archer", i % 20 - 10, 8 + i / 20)
+		mine("archer", i % 40 - 20, 8 + i / 40)
 	w.recount()
 	eq(w.command(0, {"c": "train", "b": [b.id], "k": "howitzer"}), "The army is full", "no more than that")
 	settle("citadel", 0)
@@ -314,76 +314,45 @@ func t_build_of_the_others() -> void:
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "", "but in any field")
 
 
-func t_repeat() -> void:
-	w.players[0].ore = 150.0
-	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
+func t_queue() -> void:
+	w.players[0].ore = 5000.0
+	var b := w.spawn("motor_pool", 0, Vector2(32.5, 32.5))
+	w.spawn("archer_range", 0, Vector2(20, 20))
 	w.recount()
-	eq(w.command(0, {"c": "repeat", "b": [b.id], "k": "marksman", "on": true}), "Needs Gun Locker", "what cannot be made cannot be repeated")
-	eq(w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": true}), "", "told once")
-	run(1)
-	eq(b.queue.size(), 2, "two at a time")
-	eq(w.players[0].ore, 50.0, "paid one by one, as they are begun")
-	run(18)
-	eq(all("archer").size(), 2, "two stand")
-	eq(b.queue.size(), 1, "money for one more")
-	eq(b.lacks, "Not enough ore", "and it says what it waits for")
-	w.players[0].ore = 1000.0
-	run(0.5)
-	eq(b.queue.size(), 2, "goes on by itself when there is some")
-	eq(b.lacks, "", "")
-	w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": false})
-	run(40)
-	eq(all("archer").size(), 4, "told to stop, what is begun is finished and no more")
+	for i in 5:
+		eq(w.command(0, {"c": "train", "b": [b.id], "k": "buggy"}), "", "five places")
+	eq(w.players[0].ore, 4500.0, "paid as they are queued")
+	eq(w.command(0, {"c": "train", "b": [b.id], "k": "buggy"}), "Queue is full", "no sixth")
+	w.command(0, {"c": "cancel", "b": b.id, "i": 2})
+	eq(w.players[0].ore, 4600.0, "taken out of the middle, all comes back")
+	run(4.0 * 21 + 0.5)
+	eq(all("buggy").size(), 4, "one after the other")
+	run(30)
+	eq(all("buggy").size(), 4, "and nothing goes on by itself")
 
 
-func t_repeat_in_turn() -> void:
-	rich()
-	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
+func t_queue_shared_out() -> void:
+	w.players[0].ore = 5000.0
+	var a := w.spawn("archer_range", 0, Vector2(20.5, 32.5))
+	var b := w.spawn("archer_range", 0, Vector2(28.5, 32.5))
+	var c := w.spawn("archer_range", 0, Vector2(36.5, 32.5))
 	w.recount()
-	for k: String in ["archer", "sapper"]:
-		w.command(0, {"c": "repeat", "b": [b.id], "k": k, "on": true})
-	run(65)
-	var a := all("archer").size()
-	var s := all("sapper").size()
-	ok(a >= 2 and absi(a - s) <= 1, "one after the other: %d and %d" % [a, s])
-
-
-func t_repeat_saves_up() -> void: # a cheap one must not eat what a dear one waits for
-	w.players[0].ore = 0.0
-	w.players[0].gas = 5000.0
-	var b := w.spawn("archer_range", 0, Vector2(32.5, 32.5))
-	var m := w.spawn("motor_pool", 0, Vector2(40.5, 32.5))
-	w.spawn("smelter", 0, Vector2(20, 20))
-	w.recount()
-	w.command(0, {"c": "repeat", "b": [m.id], "k": "howitzer", "on": true})
-	run(0.5)
-	w.command(0, {"c": "repeat", "b": [b.id], "k": "archer", "on": true})
-	for i in 60:
-		w.players[0].ore += 5.0
-		run(0.5)
-	eq(all("howitzer").size() + m.queue.size(), 1, "who waited longest is served first")
-	ok(all("archer").size() + b.queue.size() >= 1, "and then the other")
-
-
-func t_repeat_dens_and_bowers() -> void:
-	field("shepherd")
-	rich()
-	var d := settle("great_den")
-	w.spawn("brood_pit", 0, Vector2(20, 20))
-	w.recount()
-	w.command(0, {"c": "repeat", "b": [d.id], "k": "wolf", "on": true})
-	run(40)
-	ok(all("wolf").size() >= 8, "every larva a pair: %d" % all("wolf").size())
-	eq(d.larvae, 0, "none lies about")
-	field("gardener")
-	rich()
-	var b := w.spawn("bower", 0, Vector2(20.5, 20.5))
-	w.recount()
-	w.command(0, {"c": "rally", "b": [b.id], "p": Vector2(30, 30)})
-	w.command(0, {"c": "repeat", "b": [b.id], "k": "thornblade", "on": true})
-	run(50)
-	eq(all("thornblade").size(), 3, "a Bower grows them beside it by itself")
-	ok(all("thornblade")[0].pos.distance_to(Vector2(30, 30)) < 3.0, "and sends them on")
+	var them := [a.id, b.id, c.id]
+	eq(w.command(0, {"c": "train", "b": them, "k": "archer", "n": 5}), "", "five at a press")
+	eq(a.queue.size() + b.queue.size() + c.queue.size(), 5, "")
+	ok([a, b, c].all(func(u: Unit) -> bool: return u.queue.size() in [1, 2]), "shared out")
+	run(10)
+	w.command(0, {"c": "cancel", "b": c.id, "i": -1})
+	for u: Unit in [a, b]:
+		while u.queue.size() < 2:
+			w.command(0, {"c": "train", "b": [u.id], "k": "archer"})
+	var had := c.queue.size()
+	w.command(0, {"c": "train", "b": them, "k": "archer"})
+	eq(c.queue.size(), had + 1, "the next goes where it is begun soonest")
+	w.players[0].ore = 120.0
+	eq(w.command(0, {"c": "train", "b": them, "k": "archer", "n": 5}), "", "what one cannot pay is left out")
+	eq(w.players[0].ore, 20.0, "two of five")
+	eq(w.command(0, {"c": "train", "b": them, "k": "archer", "n": 5}), "Not enough ore", "none of five says why")
 
 
 func t_rally_follows() -> void:

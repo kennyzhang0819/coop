@@ -1,6 +1,6 @@
 """The Snapvine: a flytrap that has let go of the ground. Two freckled lobes with long lashes are all its head, wine-red within, with
-green light in the throat; the owner's leaves carry it like the wings of a ray, and vines with little traps of their own trail
-behind. It snaps at whatever flies by."""
+green light in the throat; lime leaves with a rim of wine carry it like the wings of a ray, and vines with little traps of their own
+trail behind. On its back lies a saddle cloth, the owner's. It snaps at whatever flies by."""
 from brush import *
 from model import Model
 from plants_brush import *
@@ -12,6 +12,17 @@ WINE, WINE_DARK, WINE_PALE = "#a12c56", "#561732", "#d8788a"
 LIME, LIME_CORE = "#8dff5a", "#f6ffe6"
 STEM, STEM_DARK, STEM_PALE = "#573a38", "#2a181d", "#a07a66"
 VINES = [(0.10, 0.84, 0.10, 0.05), (-0.10, 0.84, 0.10, 0.05), (0.15, 0.72, 0.38, -0.08), (-0.15, 0.72, 0.38, -0.08)]
+
+
+def own_leaf(lit):
+    """Its wings: the lime of its lobes, wine at the root and along the rim."""
+    def skin(c, info):
+        d = blade(OUT, OUT_DARK, OUT_PALE, veins=0.5, rim=0.0, root=0.9, lit=lit)(c, info)
+        t, s, w = where_on(c, info)
+        k = np.maximum(step(0.20, 0.10, t + 0.10 * s), step(0.070, 0.055, w - s * w) * step(0.06, 0.14, w))
+        d["col"] = mix(d["col"], tile(c, WINE), k)
+        return d
+    return skin
 
 
 def lobe_skin(up):
@@ -76,6 +87,15 @@ def body():
         o = V(-0.62, y * 0.8, H + 0.02)
         l.append(Limb([V(-0.45, y * 0.5, H), o, o + (-0.14, y * 0.3, 0)], [0.09, 0.062, 0.045], 0.008, 1, 0.07))
     out = [grown(l, 760, 0.028, 0.0105, wood(STEM, STEM_DARK, STEM_PALE)).on("body").set(name="stem", dens=0.9, reach=0.05)]
+
+    def cloth(c, info):
+        """The owner's, and the only thing of it: a saddle cloth with a darker hem."""
+        t, s, w = where_on(c, info)
+        g = 0.60 - 0.20 * step(0.055, 0.045, w - s * w) + 0.08 * step(-0.1, 0.1, c.q[:, 0]) - 0.18 * step(0.020, 0.012, np.abs(c.q[:, 0]))
+        g = np.where(c.q[:, 2] < -0.5, g * 0.6, g)
+        return plain(c, np.repeat(g[:, None], 3, 1).astype(np.float32), 0.9, edgy=0.3, team=np.ones(c.n, np.float32))
+    p = [V(-0.08, 0, H + 0.215), V(-0.28, 0, H + 0.250), V(-0.50, 0, H + 0.225), V(-0.76, 0, H + 0.150)]
+    out.append(leaf(p, 0.315, [V(0, 0, 1)] * 4, cup=0.85, keel=0.0, profile=[0.80, 0.95, 1.0, 1.0, 1.0, 0.95, 0.85], thick=0.030, lo=(7, 6), puff=0, skin=cloth).on("body").set(name="saddle cloth", dens=1.1))
     for i, (y, long, wide, z) in enumerate(VINES):
         q = 1 if y > 0 else -1
         o = V(-0.70, y, H + 0.02)
@@ -89,7 +109,7 @@ def body():
                 out.append(leaf(r, 0.090, [V(0, 0, u)] * 4, cup=0.8, keel=0.1, profile=[0.4, 0.8, 1, 1, 0.8, 0.4], thick=0.018, lo=(4, 4), puff=0, hi=(36, 40), skin=lobe_skin(u)).on(f"snap{i}{'u' if u > 0 else 'd'}").set(name="little trap", dens=1.0))
         else:
             a = p[3] - d * 0.05
-            out.append(leaf([a, a + d * 0.13, a + d * 0.30, a + d * 0.46], 0.125, [V(0, 0, 1)] * 4, cup=0.5, keel=0.14, profile="broad", thick=0.020, lo=(4, 5), puff=0, veins=4, skin=blade(team=1.0, rim=0.8)).on(f"vineb{i}").set(name="tail leaf", dens=0.9))
+            out.append(leaf([a, a + d * 0.13, a + d * 0.30, a + d * 0.46], 0.125, [V(0, 0, 1)] * 4, cup=0.5, keel=0.14, profile="broad", thick=0.020, lo=(4, 5), puff=0, veins=4, skin=own_leaf(1)).on(f"vineb{i}").set(name="tail leaf", dens=0.9))
     return out
 
 
@@ -99,7 +119,7 @@ def wing():
         d = norm(d)
         b = V(-0.22, -0.04, 0)
         p = [o, o + d * l * 0.33 + (0, 0, 0.06), o + d * l * 0.70 + b * 0.35 + (0, 0, 0.05), o + d * l + b + (0, 0, -0.04)]
-        out.append(leaf(p, w, [V(0, 0, 1)] * 4, cup=0.40, keel=0.12, profile="broad", thick=0.028, lo=(6, 8), puff=0, veins=7, hi=(70, 96), skin=blade(team=1.0, rim=0.8, lit=lit)).on(chain([f"wing{k}.L", f"wingk{k}.L"], [p[0], p[1] * 0.4 + p[2] * 0.6, p[3]])).set(name="wing", dens=1.0))
+        out.append(leaf(p, w, [V(0, 0, 1)] * 4, cup=0.40, keel=0.12, profile="broad", thick=0.028, lo=(6, 8), puff=0, veins=7, hi=(70, 96), skin=own_leaf(lit)).on(chain([f"wing{k}.L", f"wingk{k}.L"], [p[0], p[1] * 0.4 + p[2] * 0.6, p[3]])).set(name="wing", dens=1.0))
     return both(*out)
 
 

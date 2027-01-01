@@ -16,7 +16,7 @@ const LANDS := {
 }
 const Camps := preload("res://sim/camps.gd")
 const TRACK := Color("3d3836")
-const DOTS: Array[Color] = [Color("5fb4ff"), Color("5fe08a"), Color("ff5240"), Color("cfc6b8")]
+const DOTS: Array[Color] = [Color("ff5a5f"), Color("ffc83d"), Color("a877ff"), Color("cfc6b8")]
 
 var hud: CanvasLayer
 var spots: Array = []
