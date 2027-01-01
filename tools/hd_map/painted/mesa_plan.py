@@ -4,6 +4,8 @@ import math
 import os
 import random
 
+import strew
+
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "")
 r = random.Random(7)
 M, L = "painted_mesa/", "painted/leaves/"
@@ -157,7 +159,19 @@ roads = [{"wide": 2.4, "line": [[64.5, 30], [72, 33], [80, 34.5], [88, 36]]}, {"
     {"wide": 2.2, "line": [[88, 36], [88, 46], [87.6, 55], [86, 61], [84.4, 67], [84, 73], [85, 79], [87.5, 85], [88, 92]]}]
 roads += [{"wide": 1.9, "line": p} for p in (((88, 92), (70, 112)), ((116, 98), (108, 118)), ((116, 77), (118, 72)), ((70, 112), (56, 138)), ((108, 118), (126, 136)), ((26, 140), (152, 140)), ((88, 96), (30, 96)),
     ((30, 96), (20, 40)), ((116, 99), (148, 99)), ((148, 99), (156, 46)), ((20, 36), (44, 28)), ((156, 40), (134, 30)), ((30, 96), (26, 130)), ((148, 100), (152, 132)))]
-plan = {"theme": "painted_mesa", "seed": 15, "shade": [0.667, -0.48], "roads": roads, "sunk": [[-20, 145, 196, 180], [93, 56, 100, 67]], "abyss": [-20, 145, 196, 180], "pools": [[91, 54, 102, 69]], "fires": fires, "gates": gates, "built_on": [[86, 102, 104, 116]],
+# few things in the great sands, half covered; and sand that the wind takes off the rims
+q = random.Random(17)
+MAP = json.load(open(R + "data/maps/mesa.json"))
+kinds = (("drum", "tiles"), ("tiles", "jars"), ("drum", "jars", "tiles"), ("tiles", "tiles"))
+for n, (x, y) in enumerate(strew.groups(q, CELLS, roads, strew.busy(MAP, camps) + [(95, 110, 13), (88, 46, 9), (88, 58, 8)], 15, 0.5)):
+    for k, a, b in strew.about(q, x, y, kinds[n % 4], 0.8, 1.4):
+        put(M + "relics/" + k, a, b, 2.0 if CELLS[int(y)][int(x)] == 2 else 0.0, round(q.uniform(0.9, 1.0), 2), q.randrange(360))
+smokes = []
+for _ in range(4000):
+    x, y = q.uniform(8, 168), q.uniform(10, 142)
+    if CELLS[int(y)][int(x)] == 0 and CELLS[int(y)][int(x) + 2] != 0 and not any(math.hypot(x - a[0], y - a[1]) < 17 for a in smokes):
+        smokes.append([round(x, 1), round(y, 1), None, 5, round(q.uniform(6, 8), 1), 1.5, 1.9, "d8b98c", 0.40])
+plan = {"theme": "painted_mesa", "seed": 15, "shade": [0.667, -0.48], "roads": roads, "sunk": [[-20, 145, 196, 180], [93, 56, 100, 67]], "abyss": [-20, 145, 196, 180], "pools": [[91, 54, 102, 69]], "fires": fires, "smokes": smokes, "gates": gates, "built_on": [[86, 102, 104, 116]],
     "river": [{"wide": 6.3, "line": [[-6, 141], [20, 138], [44, 139], [66, 140], [80, 143], [92, 146], [104, 143], [118, 139], [134, 138], [158, 139], [182, 141]]}, {"wide": 4.5, "line": [[90, 144], [92, 149], [92, 156]]}], "rugged": ["the hanging tombs"], "flats": [[77.6, 49.5, 83.9, 56.5, 0], [92.0, 49.5, 98.4, 55.5, 0], [72.6, 56.5, 80, 63, 0], [91.0, 55.5, 93.6, 68, 0]],
     "steps": [[84, 38, 92, 55]], "courts": [[84, 101, 107, 118], [80, 54.5, 95, 62], [80, 31, 96, 38]], "casts": casts, "glow": glow, "trees": trees, "forest": [], "listed": listed, "slabs": slabs, "camps": camps,
     "crowns": {k: v for k, v in json.load(open(R + "art3d/hd/painted/crowns.json")).items() if k.startswith("palm")},

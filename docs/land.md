@@ -4,10 +4,10 @@ The sim's cells decide: no script here changes where one walks. Two kinds of map
 
 | | Maps | Built by |
 | --- | --- | --- |
-| **dressed**, from a plan | moor (painted), mesa (painted), foundry (painted) | `view/hd/dresser.gd` or a dresser of its own, from `data/land/` |
+| **dressed**, from a plan | moor (painted), mesa (painted), foundry (painted) | `view/hd_painted/painted.gd`, from `data/land/painted/` |
 | **by rule alone** | trains, nights, bell | `view/terrain3d.gd`, `scenery.gd`, `props3d.gd`, textures of `tools/ground3d.py` |
 
-`Dresser.of(map, name, look)` picks the right one: the painted plan `data/land/painted/<map>.json` if there is one, else `data/land/<map>.json`. The plan names a theme (`data/land/themes/`), the theme may name a `dresser` of its own. The moor is described in [painted.md](painted.md), the maps' layouts in [layouts.md](layouts.md).
+`Dresser.of(map, name, look)` picks the right one: the plan `data/land/painted/<map>.json`. The plan names a theme (`data/land/themes/`). The moor is described in [painted.md](painted.md), the maps' layouts in [layouts.md](layouts.md).
 
 Checks: `sh tests/all.sh land mesa painted`. They hold every map to its cells, see that nothing large stands where one walks, and count what it costs.
 
@@ -27,65 +27,35 @@ Textures: `tools/ground3d.py` writes `art3d/ground/` in ten seconds. Change it a
 
 # Dressed land
 
-`python3.13 -m pip install bpy numpy scipy pillow scikit-image` once. The scripts write `art3d/hd/`; never edit those files. `QUICK=1` bakes at half the size in under a minute.
+`python3.13 -m pip install bpy numpy scipy pillow` once. The scripts write `art3d/hd/`; never edit those files. `QUICK=1` bakes at half the size in under a minute.
 
-| Map | Art | Plan |
-| --- | --- | --- |
-| foundry | `tools/hd_map/build.py` (some twelve minutes) | `tools/hd_map/foundry_plan.py` writes `data/land/foundry.json` |
-| mesa | `tools/hd_map/painted/mesa_*.py`, see [painted.md](painted.md) | `tools/hd_map/painted/mesa_plan.py` |
-| moor | `tools/hd_map/painted/build.py` | `tools/hd_map/painted/plan.py`, from `ways.json` and the crowns |
+| Map | Art and plan, all in `tools/hd_map/painted/` |
+| --- | --- |
+| moor | `build.py`; `plan.py`, from `ways.json` and the crowns |
+| mesa | `mesa_stones.py`, `mesa_plan.py`, `mesa_ground.py` |
+| foundry | `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` |
 
-`tools/hd_map/kit.py` models with boxes, lathes, prisms and pipes; Cycles paints soft shadow, worn edges, rust and dirt into a sheet a set, all from the shape. `view/hd/kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7, keeps them in `user://` and lets go of what only the map before had. A piece is named by file and name: `"painted/rocks/wall_a"`. Blender: x right, y away from the camera, z up, metres; a piece's front looks at the camera (-y). `tools/piece_shot.gd` shows pieces side by side.
+How they are painted: [painted.md](painted.md). `view/hd_painted/` puts them together and stands on `view/hd/`: `dresser.gd` reads plan and theme, `land.gd` cuts the land and finds its outlines, `builder.gd` sets pieces along them, `kit.gd` reads `art3d/hd/` as bytes, packs textures to BC7, keeps them in `user://` and lets go of what only the map before had. A piece is named by file and name: `"painted/rocks/wall_a"`. Blender: x right, y away from the camera, z up, metres; a piece's front looks at the camera (-y). `tools/piece_shot.gd` shows pieces side by side. `tools/hd_map/puff.py` makes the one sheet that is not a map's.
 
 ## The theme
 
 | Key | What |
 | --- | --- |
-| `ground` | a tile for each role: `earth` (under all), `loose` (gravel, at cliffs and rails), `crust`, `dark`, `rock` (heaped rock), `floor` (lies in whole plates of 1.5 m whose last ones are broken), `paving`, `junk` |
-| `lay` | `low` and `high`: role -> [from, to, amount, always] of a slow noise from -1 to 1. `ramp`, `pad` (round halls): a role. `edge`, `ways`: [role, amount] on high ground. `foot`: loose at the foot of cliffs |
-| `ground_look` | shader values: `lamp_col`, `wet` (0 to 1, puddles), `puddle`, `plate` |
-| `dresser` | a script of its own that extends `view/hd/dresser.gd`, for a land whose rules differ (the painted moor and mesa) |
-| `overhead` | pieces one walks under, from 1.6 m up |
-| `edges.upper` | the cliff between high and low. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light). `style` `cliffs`: `pieces` [[name, its height], ...], scaled to the cliff's height; `size` across, `depth`, `step` metres apart |
-| `edges.rim` | where land falls into chasm or water: the same two styles (`deep` and `deep_post` hang below walls, `fall` is how far cliffs go down), `bank` (a slope into the water) or `none` |
-| `edges.rock` | rock that rises: `pieces`, `upper` (second tier), `stones`, `spires` (what stands up: spires, trees) with `spires_many` (chance a cell), `stones_many` |
-| `growth`, `growth_many`, `growth_high` | small plants where one walks; keep them under 0.45 m |
-| `litter`, `treads` | how many marks lie about, 1 as much as usual; tracks of wheels where people go |
-| `decals` | another sheet of 4 x 4, same order: 0 1 15 cracks, 2 3 stains, 4 treads, 5 scorch, 6 grate, 7 hazard, 8 sigil, 9 arrow, 10 11 dust, 12 rubble, 13 rust, 14 shade. `decals.sheet(name, functions)` makes one |
-| `ore`, `vent` | pieces, colours (`look` sets `deep_col`, `body_col`, `core_col`), light |
-| `acts` | what a piece does wherever it stands, places as [right, up, towards the camera]: `lamp`: place; `smoke`: [x, y, z, size, colour, rise]; `turns`: {piece, at, axis, speed, swing}; `slides`: {parts: [[piece, place]], way, speed}; `carries`: a crane that lifts a load, sets it down at the other end and later brings it back, {trolley, hook, load, rope: pieces, way: metres either side, rail, tall: of the load, every: seconds a trip}; `burst`: steam let out at once, [x, y, z, size, colour, rise, seconds from burst to burst]; `pours`: {piece, at (its axle), lip, floor, every}; `sparks`: [x, y, z, how high, how wide, seconds between bursts] |
-| `groups` | name -> list of {piece, at: [x, z(, up)], turn, size}: things that stand together. A group may hold groups |
-| `light` | as in `view/looks3d.gd`, colours without #. `calm`: how bright the ground is |
-| `mist` | up to three sheets in a chasm: [height, strength, colour, metres of a wave] |
-| `water_look`, `water_shader` | with `water` (its height) in `light` |
-| `rails`, `pillar`, `wires`, `lamp`, `slag`, `motes`, `piece_look` | track piece, chunk for `pillars`, where wires hang on a mast, colours, dust on pieces, `flicker` of lit windows (0 to 1) |
+| `art` | the folder of a map's own ground, rock and stones; what grows is shared |
+| `edges.upper`, `edges.rim` | the cliff between high and low, and where land falls into chasm or water. `style` `walls`: `modules` (3 m, their edge at z = 0, hanging down 2.35), `short` (1 m), `posts` [lit, plain] at every bend, `lit` (modules with light), `deep` (hangs below), `depth`, `push`, `slack`. Any other style: rock is set by the builder |
+| `growth` | turf hangs over the edges |
+| `layers` | sets of one name that are set together: brick, iron, brass, what glows |
+| `steep`, `under`, `mist`, `haze` | colours: where land drops behind the pieces, of what hangs into an abyss, what the land ends in, the abyss |
+| `vent` | what an oil well is made of |
+| `light` | as in `view/looks3d.gd`, colours without #; `paint` is the one light of painted things, `tiers` lets wide rock rise a second time |
 
-## The plan
-
-| Key | What |
-| --- | --- |
-| `theme` | which one |
-| `spots` | [role, x, y, radius]: ground laid by hand; also `scorch`, and `bare` to clear |
-| `listed` | {piece or group, at: [x, y(, height)], turn, tip: [x, z], size, dust}. Without a height it stands on the land |
-| `runs` | what goes along a line where nobody walks: {pieces, gap, from, to: [x, y, height], speed, back: it returns, trains: how many on the line, light}. Nothing is scattered in its way |
-| `scatter` | {region (a name of the map's `scenery`) or box, pieces or groups, many, size: [from, to], turn: degrees between ways it may look (0 any), edge: metres from where one walks}: only where nobody walks, nothing is hidden behind it, and nothing stands yet |
-| `districts` | {box, modules}: other walls in a part of the map |
-| `edges` | bends the theme's edges, e.g. where cliffs are one cell wide: `"upper": {"depth": 0.62, "push": 0.04, "slack": 0.16}` |
-| `flats` | boxes without rock. Scenery of kind `ruin` is level by itself, unless named in `rugged` |
-| `bridges` | {box: [x, y, wide, long], deck (one piece or several), length, wide, pier, every, along: x or y, beyond}: walked on, with no land under it |
-| `pillars` | [x, y, foot, height]: rock standing in a chasm |
-| `decals` | [kind, x, y, half its width, half its length, turn, strength] |
-| `smoke`, `slag`, `wires`, `shafts`, `lights` | [x, y, height, size, colour, rise]; [x, y, reach, strength]; rows of masts [x, y, ground]; light from a window [from xyz, to xyz, half width, colour]; [x, y, height, colour, power, reach] |
-| `light` | bends the theme's |
-
-Turns are in degrees, 0 looks at the camera, 90 to the right.
+The plan is written by the map's script; its keys are in [painted.md](painted.md). `flats` are boxes without rock: scenery of kind `ruin` is level by itself, unless named in `rugged`.
 
 ## What the rules see to
 
-- The sim's cells decide: nothing higher than 0.35 m stands where one walks, walls get thinner or go where there is no room, and chunks of rock are pushed back or left out. What you put in `listed` is **not** pushed: the check tells.
-- Rock and `scatter` stay under the line of sight to the ground behind them. `listed` things do not: a height of 1 covers 0.7 m of ground to the north.
+- The sim's cells decide: nothing higher than 0.35 m stands where one walks (1 m about a camp), walls get thinner or go where there is no room, and chunks of rock are pushed back or left out. What is `listed` is **not** pushed: the check tells.
+- Rock stays under the line of sight to the ground behind it. `listed` things do not: a height of 1 covers 0.7 m of ground to the north.
 - Bright, saturated and glowing things belong where nobody walks. The ground's numbers: docs/painted.md.
-- A whole map builds in 6 to 10 s.
 
 ## Keeping it cheap
 
@@ -97,25 +67,6 @@ Turns are in degrees, 0 looks at the camera, 90 to the right.
 - Nothing per cell in `_process`. A map has 28 160 cells: a GDScript loop over them takes about 3 ms.
 
 `Dresser` keeps what it built: `_build()` is the slow part and may make numbers and meshes only, no nodes or materials; `Kept.state(land)` and `Kept.state(builder)` hold it (`Kept` is `view/cache3d.gd` and comes with the parent; do not declare it again in a child, that does not parse). A dresser of its own does the same and names its folder and pieces in `built_from`. **What `_build` draws on and `built_from` does not name comes back old.**
-
-# Foundry
-
-`tools/hd_map/foundry.py` models what only this map has (four sheets: `walls2`, `steel`, `halls`, `lots`), `tools/hd_map/foundry_plan.py` writes its plan. 
-
-| Place | What tells it apart |
-| --- | --- |
-| steelworks | casting hall with half a roof over channels of iron, a crane that runs, furnace and stoves behind |
-| crane yard | two running gantries over containers |
-| the stack | one great chimney between the starts |
-| the furnaces (north east plateau) | walls with slag running down them |
-| the chasm | pipes across it, chimneys, furnace mouths and slag in the mist; two road bridges and a catwalk |
-| slag heap, wreck, north works | glowing cracks; a derailed train; halls, tanks and pipes along the edge |
-
-What moves: a ladle that is emptied every 14 seconds, cranes that carry a container from one end to the other and back, trains of slag carts on a light railway through the chasm, automata with a glowing bar before the casting hall and in the crane yard, steam in bursts, lit windows that flicker. None of it stands or goes where units can.
-
-Twelve kinds of wall, four of what hangs below them. Open ground is kept bare where armies meet. `kit.SEAMS` gives large sheets of metal their joints. `kit.WEAR` lays wear where it has a cause: rust and dirt run down from under what juts out, soot lies round what glows, and a piece may say where it is trodden bright (`feet`) and where oil was spilled (`oil`).
-
-What still gives it away, worst first: the coal heaps are lumps; round shapes have too few sides near by; doors and people are missing.
 
 ## Modules on a smooth outline
 

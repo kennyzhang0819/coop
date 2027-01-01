@@ -278,6 +278,70 @@ def ingots(layer):
     return bm
 
 
+def ring(bm, q, t, z, n=18, x=0.0, y=0.0):
+    limb(bm, [Vector((x + math.cos(i * 6.28319 / n) * q, y + math.sin(i * 6.28319 / n) * q, z)) for i in range(n + 1)], [t] * (n + 1), 7)
+
+
+def low(name, layer):
+    """What lies about on the floor: nothing is higher than 0.34, for one walks over it."""
+    r = random.Random(len(name) + 3)
+    bm = bmesh.new()
+    if name == "mould":
+        if layer == "brick":
+            box(bm, -1.15, 1.15, -0.62, 0.62, -0.1, 0.10)
+        elif layer == "iron":
+            for y in (-0.62, -0.02, 0.58):
+                box(bm, -1.2, 1.2, y - 0.02, y + 0.06, -0.05, 0.26)
+            for x in (-1.2, 0.0, 1.14):
+                box(bm, x - 0.02, x + 0.07, -0.64, 0.64, -0.05, 0.26)
+        elif layer == "lit":
+            box(bm, -1.1, -0.1, -0.52, -0.1, 0.0, 0.17)
+            box(bm, 0.12, 1.08, 0.08, 0.5, 0.0, 0.17)
+    elif name == "slag":
+        if layer in ("iron", "lit"):
+            for i in range(9 if layer == "iron" else 6):
+                a, q = i * 2.4 + (0.6 if layer == "lit" else 0), 0.22 + 0.085 * i
+                hewn(bm, r, (math.cos(a) * q, math.sin(a) * q * 0.8, 0.07), (0.80 - 0.05 * i, 0.68 - 0.04 * i, 0.38 - 0.02 * i) if layer == "iron" else (0.66, 0.50, 0.24), a, 0.1, 0.9, 0.18)
+    elif name == "coil" and layer == "iron":
+        for q in (0.34, 0.56, 0.78):
+            ring(bm, q, 0.125, 0.125)
+    elif name == "chain" and layer == "iron":
+        for i in range(11):
+            x = -1.5 + 0.3 * i
+            y, a = 0.45 * math.sin(x * 2.0), math.atan(0.9 * math.cos(x * 2.0))
+            n = 10
+            pts = [Vector((math.cos(k * 6.28319 / n) * 0.21, math.sin(k * 6.28319 / n) * 0.11, 0)) for k in range(n + 1)]
+            limb(bm, [Vector((x + p.x * math.cos(a) - p.y * math.sin(a) * (i % 2), y + p.x * math.sin(a) + p.y * math.cos(a) * (i % 2), 0.13 + (0 if i % 2 else p.y))) for p in pts], [0.045] * (n + 1), 6)
+    elif name == "hook" and layer == "iron":
+        limb(bm, [Vector((math.cos(a) * 0.48, math.sin(a) * 0.48, 0.15)) for a in [1.9 + 0.42 * i for i in range(11)]], [0.15, 0.155, 0.16, 0.16, 0.16, 0.155, 0.15, 0.13, 0.11, 0.08, 0.03], 9)
+        limb(bm, [Vector((-0.16, 0.45, 0.15)), Vector((0.05, 0.85, 0.15)), Vector((0.05, 1.2, 0.15))], [0.15, 0.13, 0.13], 9)
+        ring(bm, 0.22, 0.08, 0.14, 12, 0.05, 1.38)
+    elif name == "gear" and layer == "iron":
+        limb(bm, [Vector((0, 0, 0)), Vector((0, 0, 0.20))], [0.78, 0.78], 20)
+        for i in range(12):
+            a = i * 0.5236
+            hull(bm, [Vector((math.cos(a + d) * q, math.sin(a + d) * q, z)) for q, d in ((0.72, -0.12), (0.72, 0.12), (1.0, -0.075), (1.0, 0.075)) for z in (0, 0.18)])
+        limb(bm, [Vector((0, 0, 0.1)), Vector((0, 0, 0.32))], [0.24, 0.22], 12)
+    elif name == "bars" and layer == "iron":
+        for i, (y, z) in enumerate(((-0.3, 0.08), (-0.06, 0.08), (0.18, 0.08), (-0.18, 0.23), (0.06, 0.23))):
+            box(bm, -1.5 + r.uniform(-0.2, 0.2), 1.5 + r.uniform(-0.2, 0.2), y - 0.09, y + 0.09, z - 0.08, z + 0.07)
+    elif name == "cart":
+        if layer == "brick":
+            box(bm, -0.8, 0.8, -0.5, 0.5, 0.05, 0.14)
+            for y in (-0.5, 0.5):
+                hull(bm, [Vector((x, y * k, z)) for x in (-0.85, 0.85) for k, z in ((0.9, 0.1), (1.04, 0.1), (1.1, 0.32), (1.24, 0.32))])
+        elif layer == "iron":
+            for x in (-0.5, 0.5):
+                box(bm, x - 0.06, x + 0.06, -0.66, 0.66, 0.10, 0.17)
+            limb(bm, [Vector((0.8, y, 0.12)) for y in (-0.35,)] + [Vector((1.7, -0.45, 0.07))], [0.05, 0.05], 6)
+            limb(bm, [Vector((0.8, 0.35, 0.12)), Vector((1.7, 0.25, 0.07))], [0.05, 0.05], 6)
+            ring(bm, 0.34, 0.06, 0.08, 14, -1.5, 0.3)
+            box(bm, -1.82, -1.18, 0.27, 0.33, 0.04, 0.11)
+            box(bm, -1.53, -1.47, -0.02, 0.62, 0.04, 0.11)
+    return bm if len(bm.verts) else None
+
+
+LOW = {"mould": (30, 170, 0, 40), "slag": (0, 260, 0, 160), "coil": (0, 420), "chain": (0, 620), "hook": (0, 420), "gear": (0, 420), "bars": (0, 130), "cart": (110, 320)}
 THINGS = {"furnace": (1500, 900, 500, 160), "hall": (1300, 900, 260, 260), "chimney": (1500, 700, 160, 120), "crane": (200, 900, 240, 30), "crate": (360, 260), "engine": (420, 1300, 300), "wagon": (260, 520), "tank": (120, 160, 420), "ingots": (60, 90, 0, 420)}
 
 
@@ -288,6 +352,10 @@ def things(layer, made):
         bm = globals()[name](layer)
         if bm:
             made.append((name, bm, tris[k], plain, 0.045 if tris[0] > 1000 else 0.034, True))
+    for name, tris in LOW.items():
+        bm = low(name, layer)
+        if bm:
+            made.append((name, bm, tris[k], plain, 0.022, True))
 
 
 def arch(x, w, z0, z1, y0, y1, n=6):

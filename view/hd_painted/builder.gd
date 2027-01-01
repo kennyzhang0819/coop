@@ -4,6 +4,7 @@ extends "res://view/hd/builder.gd"
 
 var _rocks: String # a map has stone of its own, `art` in its theme; what grows is shared
 var _stones: String
+const Lod := preload("res://view/lod3d.gd")
 const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
 
 const HAZE := -4.8 # where the abyss is closed by haze
@@ -39,10 +40,53 @@ func material(set_name: String) -> ShaderMaterial:
 	return _skins[set_name]
 
 
+const WHOLE := 32.0 # metres of a region that becomes one mesh
+var merged := {} # "set|x|y" -> what stands there of that set, in one mesh
+
+
+## What stands still and has one paint becomes one mesh a region: a draw instead of one for every kind of piece. Leaves and turf
+## ask where each of them stands (MODEL_MATRIX), so they stay single.
+func merge() -> void:
+	var tools := {}
+	var tones := {}
+	for key: String in _put.keys():
+		var piece := key.get_slice("|", 0)
+		var set_name := piece.get_base_dir()
+		if set_name in ["painted/leaves", "painted/turf"]:
+			continue
+		var mesh: ArrayMesh = Kit.mesh(piece)
+		var n := mesh.surface_get_array_len(0)
+		for q: Array in _put[key]:
+			var to := "%s|%d|%d" % [set_name, floori(q[0].origin.x / WHOLE), floori(q[0].origin.z / WHOLE)]
+			if not tools.has(to):
+				tools[to] = SurfaceTool.new()
+				tools[to].begin(Mesh.PRIMITIVE_TRIANGLES)
+				tones[to] = PackedColorArray()
+			tools[to].append_from(mesh, 0, q[0])
+			var tone := PackedColorArray()
+			tone.resize(n)
+			tone.fill(q[1])
+			tones[to].append_array(tone)
+		_put.erase(key)
+	var whole := {}
+	for to: String in tools:
+		var a: Array = tools[to].commit_to_arrays()
+		a[Mesh.ARRAY_COLOR] = tones[to]
+		whole[to] = ArrayMesh.new()
+		whole[to].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	merged = Lod.all(whole)
+
+
 func flush() -> void:
 	super()
+	for to: String in merged:
+		var i := MeshInstance3D.new()
+		i.mesh = merged[to]
+		i.material_override = material(to.get_slice("|", 0))
+		i.name = to.validate_node_name()
+		node.add_child(i)
 	for m: Node in node.get_children():
-		if m is MultiMeshInstance3D:
+		if m is GeometryInstance3D:
 			m.layers = 4 # the light from behind is for units only
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # painted into the ground
 
@@ -102,12 +146,15 @@ func put(piece: String, at: Transform3D, tint := Color.WHITE) -> void:
 				piece = piece.replace("post_lamp", "post_plain")
 			else:
 				_lamps.append(p)
-	super(piece, at, tint)
+	var found := false
 	if theme.has("layers") and piece.get_base_dir().ends_with("/brick"):
 		for l: String in theme.layers:
 			var on := "%s/%s/%s" % [piece.get_base_dir().get_base_dir(), l, piece.get_file()]
 			if Kit.has(on):
+				found = true
 				super(on, at, Color.WHITE)
+	if not found or Kit.has(piece): # a chain has no brick
+		super(piece, at, tint)
 
 
 ## With its layers: a lamp is wider than the post it stands on.

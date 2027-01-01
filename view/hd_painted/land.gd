@@ -73,7 +73,7 @@ func paint() -> void:
 		m.set_shader_parameter("rock", Color(String(theme.steep)))
 	shore = ImageTexture.create_from_image(shore_image)
 	materials = [m]
-	dress(m)
+	hang(m)
 	for i: MeshInstance3D in node.get_children(): # its shade is in the picture
 		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

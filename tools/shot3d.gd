@@ -1,14 +1,11 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [humans=<x>,<y>] [held=<seconds>: where cranes and ladles stand]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [humans=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## The HUD is left out unless "hud" is among the arguments; for pictures of it see tools/hud_shot.gd.
 ## Prints what each frame costs. A distance of 0 is the game's own.
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	for a in args:
-		if a.begins_with("held="):
-			(load("res://view/hd/air.gd") as GDScript).held = float(a.substr(5))
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	var t0 := Time.get_ticks_msec()
 	root.add_child(board)

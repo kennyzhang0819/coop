@@ -4,7 +4,7 @@ extends SceneTree
 const Hd := preload("res://view/hd.gd")
 func _init() -> void:
 	var vp := SubViewport.new()
-	vp.size = Vector2i(256, 256); vp.transparent_bg = true; vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.size = Vector2i(256, 256); vp.transparent_bg = true; vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.mesh_lod_threshold = 0.0 # so small a picture would get the coarsest body, without flowers
 	root.add_child(vp)
 	var cam := Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; vp.add_child(cam)
 	var sh := Shader.new()
