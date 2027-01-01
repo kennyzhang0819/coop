@@ -41,7 +41,7 @@ func _init() -> void:
 				ok(w.players[0].mined - had >= c.d.pays[0] and w.players[1].ore == 0.0 and w.players[1].mined == 0.0, "%s: a camp pays the player and nobody else" % m)
 				break
 	ok(his(game({"mission": "moor", "commanders": ["marshal", "gardener"]})) > 10, "with an ally he has his base")
-	ok(his(game({"game": "freight", "commanders": ["marshal", "gardener"]})) > 10, "in a mission too")
+	ok(his(game({"game": "freight", "commanders": ["marshal", "gardener"]})) == 0, "but the large maps have no place for him")
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
@@ -51,8 +51,8 @@ func _init() -> void:
 		for mission: String in ["", "freight"]:
 			board.setup.mission = mission
 			board.open("moor")
-			var there := ally != ""
-			ok((his(board.world) > 0) == there and board.play.hud.ally().is_empty() != there and ("bloomwood" in board._who_may_come()) == there, "%s, %s: on the land, on the HUD and loaded" % ["freight" if mission != "" else "sandbox", "with him" if there else "without him nothing of him"])
+			var there := ally != "" and mission == ""
+			ok((his(board.world) > 0) == there and board.play.hud.ally().is_empty() != there and ("bloomwood" in board._who_may_come()) == (ally != ""), "%s, %s: on the land, on the HUD and loaded" % ["freight" if mission != "" else "sandbox", "with him" if there else "without him nothing of him"])
 	board.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
