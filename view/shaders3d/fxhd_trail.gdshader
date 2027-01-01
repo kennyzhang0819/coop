@@ -46,7 +46,7 @@ void fragment() {
 	float a = 0.0, add = 0.0;
 	if (k == 0) { // light that lingers
 		float in_ = smoothstep(1.0, 0.80, abs(y)), core = smoothstep(0.50, 0.36, abs(y));
-		c = mix(c * 0.95, mix(c, vec3(1.0), 0.65), core);
+		c = mix(c * 1.15, mix(c, vec3(1.0), 0.6) * 1.8, core);
 		a = in_ * min(1.0, q * 2.2) * min(1.0, tint.a) * 0.85;
 		add = a;
 	} else if (k == 1) { // smoke that spreads and tears
@@ -65,12 +65,21 @@ void fragment() {
 	} else { // a beam; the hotter, the whiter and wilder
 		float h = kind.y;
 		float g = texture(grain, vec2(along * 0.16 - now * (2.2 + 2.0 * h), y * 0.12 + kind.z)).r;
-		float s = abs(y + (g - 0.5) * 0.30) / (0.62 + 0.55 * (g - 0.3)); // edge, body and core, each with its own border
-		float in_ = smoothstep(1.0, 0.93, s) * smoothstep(0.0, 0.25, along) * tint.a;
-		c = mix(tint.rgb * tint.rgb * 0.55, tint.rgb * tint.rgb * 1.05, smoothstep(0.80, 0.72, s));
-		c = mix(c, mix(tint.rgb * tint.rgb, vec3(1.0), 0.72), smoothstep(0.42 + 0.12 * h, 0.34 + 0.12 * h, s));
-		add = in_;
+		float beat = 0.93 + 0.07 * sin(now * 53.0 + kind.z * 20.0 + along * 0.8);
+		float s = abs(y + (g - 0.5) * 0.22) / ((0.44 + 0.34 * (g - 0.3)) * beat); // a saturated edge, a body, a narrow core far over 1
+		float in_ = smoothstep(1.0, 0.90, s) * smoothstep(0.0, 0.25, along) * tint.a;
+		vec3 own = tint.rgb * tint.rgb;
+		own = max(own - vec3(min(own.r, min(own.g, own.b))) * 0.55, vec3(0.0));
+		c = mix(own * 0.75, own * 1.7 + 0.06, smoothstep(0.84, 0.74, s));
+		float core = smoothstep(0.34 + 0.12 * h, 0.24 + 0.12 * h, s);
+		c = mix(c, mix(own, vec3(1.0), 0.80) * (2.3 + 1.2 * h), core);
+		float halo = pow(max(0.0, 1.0 - abs(y)), 2.0) * 0.55 * smoothstep(0.0, 0.4, along) * tint.a;
+		c = c * in_ + own * halo * (1.0 - in_);
+		add = 1.0;
 		a = in_;
+		if (max(in_, halo) < 0.01) {
+			discard;
+		}
 	}
 	if (max(a, add) < 0.004) {
 		discard;
