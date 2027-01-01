@@ -64,14 +64,25 @@ func _init() -> void:
 	ok(bar.shown[0].life == 0.3 and bar.shown[0].was > 0.5, "what was struck off stays a moment")
 	w.mission.holds[1].fights = true
 	bar.age(0.05)
-	ok(bar.shown.size() == 2 and bar.place(0).end.x < bar.place(1).position.x, "two beside one another")
-	one.alive = false
+	ok(bar.shown.size() == 2 and bar.place(0).end.y < bar.place(1).position.y, "two under one another")
 	w.mission.holds[1].fights = false
+	bar.age(2.0)
+	ok(bar.shown[1].on, "who is out of sight keeps his bar for a while")
+	one.alive = false
 	bar.age(0.05)
 	ok(bar.shown[0].life == 0.0, "who falls has nothing left")
-	for i in 60:
+	for i in 200:
 		bar.age(0.05)
 	ok(bar.shown.is_empty(), "and the bars go")
+	# what is large is not said small as well
+	var over: Control = play.hud.over
+	over.clear()
+	over.tell("old", "", Color.WHITE, Vector2(50, 50))
+	over.announce("Large", "", "", Color.WHITE, Vector2(52, 50))
+	over.tell("near", "", Color.WHITE, Vector2(55, 50))
+	over.tell("far", "", Color.WHITE, Vector2(100, 50))
+	over.tell("nowhere", "", Color.WHITE, Vector2.ZERO)
+	ok(over.news.map(func(n: Dictionary) -> String: return n.s) == ["far", "nowhere"], "no note beside a large word about the same place")
 	w.mission = null
 	bar.age(0.05)
 	print("all good" if bad == 0 else "%d failed" % bad)

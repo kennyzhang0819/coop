@@ -73,7 +73,8 @@ Always a square with straight edges, whatever the map: [moor, mesa and foundry](
 
 - an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
 - a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself; grey when done. At the edge of the screen only a boss that fights and a bell that is being struck;
-- a boss that fights (`fights`) has his name and a wide bar of his health at the top under the powers, two or three at once thinner ones beside one another: `view/hud/bosses.gd`, scene `bosses` of `tools/hud_shot.gd`;
+- a boss who is seen coming or fights has his name and a slim wide bar of his health on glass at the top under the powers, two under one another, until he falls or was out of sight for 8 s; who sleeps has none: `view/hud/bosses.gd`, scene `bosses` of `tools/hud_shot.gd`;
+- what is told in large letters is not told again in a note: none from within 18 cells while they stand (`view/hud/over.gd`);
 - what is new draws rings for six seconds. Trains keep their engine.
 
 `tests/marks_check.gd`, with `tools/hud/some_marks.gd` in place of a mission.

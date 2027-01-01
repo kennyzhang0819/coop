@@ -52,12 +52,14 @@ func places() -> Array:
 	return out
 
 
-## The bosses alive: [{id, name, life, hp, hp_max, fights}].
+## The bosses alive: [{id, name, life, hp, hp_max, active, fights, seen}].
 func bosses() -> Array:
 	var w: RefCounted = play.world
 	if w == null or w.mission == null or not w.mission.has_method("strongholds"):
 		return []
-	return w.mission.strongholds(w).filter(func(s: Dictionary) -> bool: return s.kind == "boss" and s.alive)
+	return w.mission.strongholds(w).filter(func(s: Dictionary) -> bool: return s.kind == "boss" and s.alive).map(func(s: Dictionary) -> Dictionary:
+		var u: RefCounted = w.unit(s.id)
+		return {"seen": u != null and play.select.shown(u)}.merged(s, true))
 
 
 ## Whether its life has fallen in the last five seconds.
@@ -102,7 +104,7 @@ func heard(e: Dictionary) -> void:
 			if i > 0:
 				cut = mini(cut, i)
 		var more: String = text.substr(cut).lstrip(".,: ")
-		play.hud.over.announce(text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col)
+		play.hud.over.announce(text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col, e.pos)
 	else:
 		play.hud.tell(e.text, Brush.icon(says[0]), col, e.pos)
 	if e.pos != Vector2.ZERO:

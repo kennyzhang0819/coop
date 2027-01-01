@@ -376,7 +376,7 @@ func _select(scene: String) -> void:
 			play.select.put(ours)
 			world.mission = load("res://tools/hud/some_marks.gd").of(world)
 			world.mission.holds[1].fights = true
-			world.mission.holds[1].life = 0.35
+			world.mission.holds[1].merge({"life": 0.35, "hp": 525.0}, true)
 			play.hud.bosses.age(0.3)
 			play.hud.bosses.age(0.3)
 			world.mission.holds[0].merge({"life": 0.5, "hp": 3000.0}, true)
