@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}
@@ -37,6 +37,9 @@ static func _make(name: String) -> Mesh:
 		"bud": # closed petals, each with a rib
 			for i in 6:
 				_petal(s, i * TAU / 6.0, 0.36, 1.0, i % 2)
+		"bee": # it flies towards +X
+			for row: Array in [[[-0.55, 0.0, 0.2, Spells.EARTH], [-0.38, 0.16, 0.2, Spells.EARTH]], [[-0.38, 0.16, 0.6], [-0.18, 0.27, 0.7]], [[-0.18, 0.27, 0.1, Spells.EARTH], [0.0, 0.29, 0.15, Spells.EARTH]], [[0.0, 0.29, 0.6], [0.20, 0.25, 0.7]], [[0.20, 0.25, 0.1, Spells.EARTH], [0.42, 0.15, 0.2, Spells.EARTH], [0.50, 0.0, 0.2, Spells.EARTH]]]:
+				_turn(s, row, 7, func(_y: float) -> Vector2: return Vector2.ZERO)
 		"leaf":
 			_petal(s, 0.0, 0.5, 1.0, 0)
 		"bomb":

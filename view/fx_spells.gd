@@ -69,7 +69,7 @@ const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT,
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
 const TAKES := {
 	"blink": ["blink"], "blink_dark": ["blink"], "roar": ["ring"], "fungus": ["fungus"], "nuke": ["nuke"], "yamato": ["beam", "boom"], "yamato_free": ["beam", "boom"],
-	"snipe": ["beam"], "slam": ["boom"], "call_pack": ["ring"], "charge": ["boom"], "trap": ["boom"], "nova": ["boom"], "bile": ["boom"],
+	"snipe": ["beam"], "slam": ["boom"], "doom": ["boom"], "call_pack": ["ring"], "charge": ["boom"], "trap": ["boom"], "nova": ["boom"], "bile": ["boom"],
 	"corrode": ["boom"], "blackout": ["boom"], "jump": ["blink", "boom"], "p_standard": ["ring"], "devour": ["mend"], "gum": ["fungus"], "transfuse": ["mend"], "dominate": ["beam"], "abduct": ["tongue"],
 	"plague": ["boom"], "backfire": ["boom"], "recall": ["ring"], "p_field": ["built"],
 }
@@ -117,8 +117,8 @@ func _init(f: Node3D) -> void:
 		p.mat.set_shader_parameter("films", films())
 	stains.mat.set_shader_parameter("lies", true)
 	for n: String in Bodies.ALL:
-		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 3 if n == "ice" else 0) # ice lets the land through: after what lies there
-	for n: String in ["humans", "beasts", "plants", "blight", "states"]:
+		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 3 if n in ["ice", "bee", "leaf"] else 0) # ice lets the land through: after what lies there
+	for n: String in ["humans", "beasts", "plants", "blight", "states", "leaders"]:
 		who.append(load("res://view/spells/%s.gd" % n))
 	for g in who:
 		for m: Dictionary in g.get_script_method_list():

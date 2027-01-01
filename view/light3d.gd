@@ -5,6 +5,8 @@ const Quality := preload("res://view/quality3d.gd")
 
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
+var lit := Vector3.ONE # paint_lit and paint_shade by day, for daylight.gd
+var shade := Vector3.ONE
 var _painted := false
 var _open: Texture2D
 var _look := {}
@@ -70,8 +72,10 @@ func _brush(look: Dictionary) -> void:
 	var p: Dictionary = look.get("paint", {})
 	var v := func(k: String, other: Vector3) -> Vector3: return Vector3(p[k][0], p[k][1], p[k][2]) if p.has(k) else other
 	RenderingServer.global_shader_parameter_set("paint_sun", (look.sun_way as Vector3).normalized())
-	RenderingServer.global_shader_parameter_set("paint_lit", v.call("lit", Vector3(0.98, 0.93, 0.82)))
-	RenderingServer.global_shader_parameter_set("paint_shade", v.call("shade", Vector3(0.36, 0.43, 0.58)))
+	lit = v.call("lit", Vector3(0.98, 0.93, 0.82))
+	shade = v.call("shade", Vector3(0.36, 0.43, 0.58))
+	RenderingServer.global_shader_parameter_set("paint_lit", lit)
+	RenderingServer.global_shader_parameter_set("paint_shade", shade)
 	RenderingServer.global_shader_parameter_set("paint_how", Vector4(p.get("soft", 0.16), p.get("floor", 0.02), p.get("hollow", 0.5), 0.0))
 	var open: Texture2D = look.get("open_map")
 	if open == null:
