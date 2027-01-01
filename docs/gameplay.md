@@ -41,14 +41,14 @@ Units, houses and upgrades, and nothing else: late in the game they go into dear
 
 | To minute 12 | First dear unit | Army at 4, 8, 12 min | Of it dear at 8, 12 min | Ore lying about | Army at the end |
 | --- | --- | --- | --- | --- | --- |
-| Marshal | Thunderer 4:22 | 10, 51, 82 | 69%, 76% | 360 to 530 | 8 Thunderers, 15 Archers |
-| Shepherd | Rhino 7:14 | 61, 129, 199 | 21%, 59% | 90 to 740 | 19 Rhinos, 29 Snappers, 7 Quillbacks, 9 Dire Wolves, Pack Alpha |
-| Gardener | Sun Reed 3:59 | 32, 49, 126 | 100%, 80% | 290 to 890 | 4 Sun Reeds, 5 Pollen Mothers, 4 Ironbarks, 2 Dew Lenses, a Storm Lotus, 8 Thornblades, 2 Bramble Striders |
+| Marshal | Thunderer 4:32 | 20, 49, 105 | 76%, 78% | 300 to 510 | 11 Thunderers, 18 Archers |
+| Shepherd | Rhino 7:03 | 61, 126, 198 | 26%, 58% | 240 to 740 | 19 Rhinos, 32 Snappers, 7 Quillbacks, 8 Dire Wolves, Pack Alpha |
+| Gardener | Canopy Ark 5:28 | 34, 60, 138 | 73%, 88% | 290 to 550 | 3 Sun Reeds, 3 Pollen Mothers, 6 Ironbarks, 4 Dew Lenses, 4 Storm Lotuses, 6 Thornblades |
 
-- **Only the Shepherd reaches 200**, after 11 minutes. Ore does not pile up, so costs and income are as they were.
+- **Only the Shepherd reaches 200**, after ten and a half minutes. Ore does not pile up, so costs and income are as they were.
 - **Oil is what is short**, not ore: 200 a minute from the base. A Cruiser needs 300, a Thunderer 200. In this game the Marshal never got to a Cruiser.
 - Tried and not taken: a miner's trip of 8 oil instead of 5 (320 a minute). Then the Marshal has the first Thunderer at 3:07 and a Cruiser at 6:53, and 150 in his army at minute 12, all of them dear; the Shepherd is full at 9:35, the Gardener at 11:05.
-- Who plays better loses fewer and is sooner full: this Marshal lost 107 units at the camps.
+- Who plays better loses fewer and is sooner full: this Marshal lost 109 units at the camps.
 
 ## Camps
 
