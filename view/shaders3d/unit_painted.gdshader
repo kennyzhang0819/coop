@@ -12,6 +12,7 @@ uniform float tall = 2.0; // cells: the head is louder than the feet
 uniform float glow = 1.25;
 instance uniform float life = 1.0; // to 0 as it withers, set by units3d.gd
 instance uniform float charred = 0.0; // burnt: 0 to 1, set by fx_hd.gd
+instance uniform float veins = 0.0; // a stimulant runs under the skin, set by fx_spells.gd
 instance uniform float coals = 0.0; // what still glows in it: comes and goes
 
 varying float high;
@@ -60,6 +61,11 @@ void fragment() {
 	EMISSION = mix(EMISSION, c.rgb * glow, shine);
 	BACKLIGHT = vec3(max(0.49 - s.b, 0.0) * 2.0);
 	ROUGHNESS = 1.0;
+	if (veins > 0.0) {
+		float run = abs(rough_noise(UV * 11.0) - 0.5), beat = 0.65 + 0.35 * sin(TIME * 11.0 - UV.y * 40.0);
+		EMISSION += vec3(2.6, 0.62, 0.10) * smoothstep(0.050, 0.012, run) * smoothstep(0.45, 0.60, rough_noise(UV * 5.0 + 3.0)) * veins * beat;
+		EMISSION += vec3(1.1, 0.26, 0.05) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * veins;
+	}
 	if (soot > 0.0) {
 		float hot = smoothstep(0.55, 0.8, crumb) * soot * coals;
 		EMISSION += vec3(2.0, 0.45, 0.07) * hot;

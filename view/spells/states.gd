@@ -14,13 +14,12 @@ static func _wreath(s: S, u: RefCounted, at: Vector3, shape: int, paint: int, pa
 	s.lay_now(shape, paint, _feet(u, at, s), u.r + wide, 0.4, parts, s.fx.now * speed + u.id, Color(1, 1, 1, strong), fposmod(u.id * 0.37, 1.0), u.air)
 
 
-## Tongues of fire at his heels.
+## It glows under his skin, and his haste draws light behind him. No ring: that place belongs to who is selected.
 static func state_stim(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
-	_wreath(s, u, at, S.FIRES, S.FIRE, 9.0, 0.24, 2.2, 0.95)
-	if u.moving and s.fx.luck() < delta * 9.0:
-		var back := Vector3(-cos(u.face), 0, -sin(u.face))
-		var p: Vector3 = at + back * u.r * 0.5 + s.fx.spread(u.r * 0.6, 0.0) + Vector3(0, 0.25, 0)
-		s.stroke(S.FIRE, p, p + back * 0.7, 0.07, 0.01, 0.22, 0.0, 0, 0.0, 1.0)
+	s.fire_up(u)
+	if s.fx.luck() < delta * 5.0:
+		var p: Vector3 = at + s.fx.spread(u.r * 0.7, s.fx.units.tall(u) * 0.7)
+		s.stroke(S.FIRE, p, p + Vector3(0, 0.45, 0), 0.05, 0.008, 0.32, 0.0, 0, 0.12)
 
 
 static func state_rush(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
@@ -39,7 +38,7 @@ static func state_boost(s: S, u: RefCounted, at: Vector3, _tick: float, delta: f
 
 ## Three rays of the sun that stand about him, and the beam's light in his petals.
 static func state_aligned(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
-	_wreath(s, u, at, S.WREATH, S.SUN, 12.0, 0.45, 0.9)
+	_wreath(s, u, at, S.CORONA, S.SUN, 12.0, 0.75, 0.5, 0.9)
 	var mid: Vector3 = at + Vector3(0, s.fx.units.tall(u) * 0.55, 0)
 	for i in 3:
 		var a: float = s.fx.now * 1.6 + i * TAU / 3.0
@@ -82,7 +81,7 @@ static func state_shown(s: S, u: RefCounted, _at: Vector3, _tick: float, _delta:
 
 
 static func state_control(s: S, u: RefCounted, at: Vector3, _tick: float, _delta: float) -> void:
-	_wreath(s, u, at, S.WREATH, S.PETAL, 8.0, 0.34, -1.4)
+	_wreath(s, u, at, S.WET, S.PETAL, 5.0, 0.28, -1.4, 0.85)
 	s.fx.puff_now(s.fx.Looks.EYE, s.fx.units.top_of(u, 0.55), 0.32, Color(1.0, 0.45, 0.72))
 
 
@@ -92,17 +91,16 @@ static func state_fear(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 		s.film(S.PUFF, S.DUST, _feet(u, at, s) + Vector3(0, 0.12, 0), 0.18, 0.42, 0.4, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(at))
 
 
-static func state_warp(s: S, u: RefCounted, at: Vector3, _tick: float, _delta: float) -> void:
-	_wreath(s, u, at, S.WREATH, S.NIGHT, 6.0, 0.22, 0.25, 0.9)
-
-
-## A bud of clear ice-blue petals holds him; they open when it is over.
+## Ice has grown about him: a ring of crystals that lean in, and one sees him within.
 static func state_stasis(s: S, u: RefCounted, at: Vector3, tick: float, _delta: float) -> void:
 	var left: float = (u.buffs.stasis.until - tick) / 20.0
-	var tall: float = s.fx.units.tall(u) * 1.25 + 0.3
-	var wide: float = (u.r + 0.30) * 2.1 * clampf(left * 4.0, 0.0, 1.0)
-	s.body("bud", S.DEW, at - Vector3(0, 0.1, 0), Basis(Vector3.UP, u.id * 1.7).scaled(Vector3(wide, tall, wide)), 0.55, 0.05, Color(1, 1, 1, 0.50))
-	_wreath(s, u, at, S.WREATH, S.DEW, 9.0, 0.45)
+	var tall: float = s.fx.units.tall(u)
+	var k := clampf(left * 4.0, 0.0, 1.0)
+	for i in 6:
+		var w: float = i * TAU / 6.0 + u.id
+		var big: float = (tall * (0.75 + 0.45 * fposmod(i * 0.61 + u.id * 0.3, 1.0)) + 0.25) * k
+		var p: Vector3 = at + Vector3(cos(w), -0.05, sin(w)) * (u.r + 0.12)
+		s.body("crystal", S.ICE, p, S.leaning(w, -0.28, maxf(big, 0.01), (1.2 + u.r * 1.5) * maxf(k, 0.01)), 0.45, 0.06, Color(1, 1, 1, 0.62))
 
 
 static func state_heal(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
@@ -154,4 +152,18 @@ static func state_saved(s: S, u: RefCounted, at: Vector3, _tick: float, delta: f
 
 ## Two brothers of one stone.
 static func state_bond(s: S, u: RefCounted, at: Vector3, _tick: float, _delta: float) -> void:
-	_wreath(s, u, at, S.COG, S.BONE, 9.0, 0.45, 0.4)
+	_wreath(s, u, at, S.COG, S.SUN, 9.0, 0.45, 0.4)
+	if not u.d.has("bond"):
+		return
+	for o: RefCounted in s.fx.world.near(u.pos, float(u.d.bond) + 1.0, u.team): # light from one to the other: a broad band side by side, a thread before it breaks
+		if o.kind != u.kind or o.id <= u.id or not o.buff("bond"):
+			continue
+		var far: float = u.pos.distance_to(o.pos)
+		var k := clampf(1.0 - (far - 2.5) / (float(u.d.bond) - 2.5), 0.0, 1.0)
+		var b: Vector3 = s.fx.land_at(o.pos)
+		for i in 1 + int(round(2.0 * k)): # strands that wind about each other
+			var w: float = s.fx.now * 2.6 + i * 2.1
+			var h0: float = 1.55 + 0.32 * sin(w)
+			var h1: float = 1.55 + 0.32 * sin(w + 2.4)
+			var wide: float = 0.06 + 0.13 * k
+			s.stroke_now(S.SUN, at + Vector3(0, h0, 0), Vector3(b.x, b.y + h1, b.z), wide, wide, 1, 1.0)

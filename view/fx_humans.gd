@@ -61,13 +61,13 @@ static func cast_cloak(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
 ## Locked on, the Rover hits without a shot in the sim: now from this quiver, now from that, too fast to follow.
 static func locked(fx: Node3D, u: RefCounted, t: RefCounted, e: Dictionary) -> void:
 	var a: Vector3 = fx.units.place_of(u.id, "tip" if (fx.world.tick / 8) % 2 == 0 else "tip2", fx.tip_of(u))
-	var b: Vector3 = fx.body_of(t)
+	var b: Vector3 = fx.body_of(t) + fx.spread(t.r * 0.5, t.r * 0.4)
 	fx._gun(a, (b - a).normalized(), 0.5)
 	fx.streak(Looks.BEAM, a, b, 0.10, 0.10, Color(1.0, 0.72, 0.35))
-	var n := clampi(int(a.distance_to(b) * 2.0), 3, 16)
+	var n := clampi(int(a.distance_to(b)), 3, 16)
 	for i in n:
 		var k := (i + 0.5) / n
-		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), 0.10, 0.26, 0.42, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
+		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), 0.10, 0.26, 0.26, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
 	fx.later(0.07, func() -> void:
 		var o: Dictionary = fx._new_shot({"u": u, "fx": e.w.fx, "to": e.to, "p": e.to, "was": e.pos, "t": e.t, "v": 22.0, "arc": false})
 		o.h = b.y

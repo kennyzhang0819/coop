@@ -59,10 +59,24 @@ An old priest of a mushroom, the pale one among the Plants: a cap like a mitre w
 
 ![Near by, in the game, and its shot](images/units/storm_lotus.jpg)
 
-A rose lotus as wide as a house that carries a thunderhead in its bowl. Nine petals beat like the bell of a jellyfish, seven of the owner's stand round the cloud, two bare stamens lean over it as lightning rods, and long roots with the owner's leaves stream behind. To shoot it claps shut, bolts climb the rods, and it bursts open and is thrown back; then it gathers itself again while it reloads, for the view waits at most 0.3 s for a blow. It grows as a bud with thunder in it. Deaths: the cloud rains itself out and the petals fall open; the cloud goes off in the bowl; it closes over the fire. Weak: its shot is still the yellow beam that stands in, and should be blue lightning; the cloud hides the front petals from behind.
+A rose lotus as wide as a house that carries a thunderhead in its bowl. Nine petals beat like the bell of a jellyfish, seven of the owner's stand round the cloud, two bare stamens lean over it as lightning rods, and long roots with the owner's leaves stream behind. To shoot it claps shut, bolts climb the rods, and it bursts open and is thrown back; then it gathers itself again while it reloads, for the view waits at most 0.3 s for a blow. It grows as a bud with thunder in it. Deaths: the cloud rains itself out and the petals fall open; the cloud goes off in the bowl; it closes over the fire. Weak: the cloud hides the front petals from behind.
 
 ## Burstpod
 
 ![Near by, in the game, and how it throws](images/units/burstpod.jpg)
 
-A weary old acorn on two root legs that carries its own egg about: a burr as big as itself, all spines, with cold light in its cracks, in an open husk with the owner's leaves round it; the cap is the owner's too. It trots as one does with a full basket, the head quiet in front. `nova_ball`: it ducks, bucks, and the burr goes over its head and becomes the ball that flies (the light is the same cyan); then it folds husk and leaves over itself and waits two seconds for the bang, starts, looks out, and a new burr swells. It plays over its steps too (`upper`). Deaths: it sits down leg by leg and the burr rolls out; its burr goes off on its back; it runs round alight, lies down and pops like a chestnut. Weak: the new burr is there long before the ability is ready again; at the game's distance from behind one sees burr and leaves, hardly the head.
+A weary old acorn on two root legs that carries its own egg about: a burr as big as itself, all spines, with cold light in its cracks, in an open husk with the owner's leaves round it; the cap is the owner's too. It trots as one does with a full basket, the head quiet in front. `nova_ball`: it ducks, bucks, and the burr goes over its head and becomes the ball that flies (the light is the same cyan); then it folds husk and leaves over itself and waits two seconds for the bang, starts and looks out. The new burr grows all through the cooldown and swells up once as it is ready (`ripe`, `view/ripe3d.gd`), so one sees who can throw. The clip plays over its steps too (`upper`). Deaths: it sits down leg by leg and the burr rolls out; its burr goes off on its back; it runs round alight, lies down and pops like a chestnut. Weak: at the game's distance from behind one sees burr and leaves, hardly the head.
+
+## Elder Bloom
+
+![Near by, in the game, and how it strikes](images/units/elder_bloom.jpg)
+
+Two old ones who became one, nearly all light: a column of rose light in a cage of wood, roots that trail instead of feet, a carved mask with a beard in a mane of magnolia petals, hands held on by light alone, the owner's leaves as a mantle, loose petals that circle. It does not walk, it sails. It lifts a light over its head and casts it down; at rest it lets one stand in its palm and looks at it. The merge is its `grow`: a ball of light on the ground, the roots, the cage closes round it, arms, mantle, and last it lifts its head and the mane opens; made for six seconds and played over the nine the game takes. Deaths: the light leaves it upward and the wood falls, hands first; the light bursts the cage; it lifts its arms into the fire and falls in as coal. Weak: seen from behind the mane is a grey wall, and in the sphere of those who unfold one sees little of the merge.
+
+## Kite Bloom
+
+![Near by, in the game, and how it lifts](images/units/kite_bloom.jpg)
+
+A hummingbird that a flower has become: wings of petals, coral at the root, pale, and their ends the owner's; a body of green leaves, a beak like a thorn, the owner's mantle on its back and two long streamers. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
+
+![In colour and in grey: Sporecaller, Burstpod, Elder Bloom, Storm Lotus, Kite Bloom](images/units/plants-grey-2.jpg)

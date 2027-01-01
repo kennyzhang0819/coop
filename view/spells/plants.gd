@@ -5,71 +5,71 @@ const S := preload("res://view/fx_spells.gd")
 const DARK := Color(0.42, 0.40, 0.92)
 const ROSE := Color(1.0, 0.62, 0.78)
 const GREEN := Color(0.42, 0.68, 0.24)
+const CLOUD := [[-0.34, 0.26, 0.62, 0.52], [0.30, 0.30, 0.66, 0.55], [-0.78, 0.0, 0.52, 0.48], [0.80, 0.02, 0.54, 0.48], [0.0, 0.10, 0.74, 0.62], [-0.42, -0.10, 0.56, 0.44], [0.44, -0.10, 0.56, 0.44]]
 
 
 # --- the Sporecaller ---
 
 static func cast_storm(s: S, u: RefCounted, e: Dictionary) -> void:
 	var a: Vector3 = s.fx.body_of(u, 1.0)
-	s.film(S.SWIRL, S.NIGHT, a, 0.5, 0.9, 0.4)
-	s.lob(S.NIGHT, a, s.fx.land_at(e.to, 1.6), 1.2, 0.13, 0.14, 0.12)
+	s.film(S.STAR, S.NIGHT, a, 0.4, 0.7, 0.2)
+	s.lob(S.NIGHT, a, s.fx.land_at(e.to, 2.8), 1.2, 0.13, 0.14, 0.12)
 
 
 static func zone_storm(s: S, z: Dictionary) -> void:
 	var paint: int = s.fx.zones.paint_of(z)
-	s.lay(S.PETALS if paint == S.NIGHT else S.RAYS, paint, s.fx.land_at(z.pos), z.r * 0.5, z.r * 1.12, 0.45, 9.0)
+	var g: Vector3 = s.fx.land_at(z.pos)
+	s.lay(S.RAYS if paint == S.ROT else S.WAVE, S.ROT if paint == S.ROT else S.BLUE, g, z.r * 0.5, z.r * 1.05, 0.35, 13.0)
 
 
-## It whirls; strokes of light fall on everybody in it in turn, and petals (or splinters of the Blight) go round.
-static func area_storm(s: S, z: Dictionary, at: Vector3, r: float, _gone: float, left: float, _lasts: float, delta: float) -> void:
+## The Sporecaller's is a thundercloud: dark lumps that hang over the edge and turn, and lightning that strikes within.
+## The Hex Warlord's is a whirl of violet with splinters in it.
+static func area_storm(s: S, z: Dictionary, at: Vector3, r: float, _gone: float, left: float, lasts: float, delta: float) -> void:
 	var paint: int = s.fx.zones.paint_of(z)
-	if left < 0.25:
+	var night := paint == S.NIGHT
+	var k := minf(1.0, minf((lasts - left) * 6.0, left * 4.0))
+	if night:
+		for l: Array in CLOUD: # one bank of it, high over the middle: x, height, size, how dark
+			var sway: float = s.fx.now * 0.8 + l[0] * 5.0
+			var at_: Vector3 = at + s.fx.cam.basis.x * (l[0] + 0.05 * sin(sway)) * r + Vector3(0, 3.1 + l[1] * r + 0.05 * sin(sway * 1.7), 0)
+			s.film_now(S.PUFF, S.SMOKE, at_, l[2] * r * 1.12 * k, 0.05, float(l[0] > 0.0), Color(l[3] * 1.35, l[3] * 1.65, l[3] * 2.5, 0.97))
+	if left < 0.2:
 		return
-	if s.fx.luck() < delta * 9.0:
+	if s.fx.luck() < delta * (11.0 if night else 7.0):
 		var p: Vector3 = at + s.fx.spread(r * 0.85, 0.0)
 		for o: RefCounted in s.fx.world.near(z.pos, r, 1 - z.team):
 			if s.fx.luck() < 0.35:
 				p = s.fx.body_of(o, 0.3)
 				break
-		s.bolt(paint, p + Vector3(s.fx._rng.randf_range(-0.7, 0.7), 3.3, -0.4), p, 0.17, 0.20, 0.0, 0.20, 2)
-		s.film(S.STAR, paint, p + Vector3(0, 0.12, 0), 0.38, 0.62, 0.20, 0.05)
-	for i in 2: # bands of wind that carry it round
-		var w: float = s.fx.now * (5.0 + i) + i * PI
-		var h := 0.5 + 0.8 * i
-		var rr := r * (0.90 - 0.18 * i)
-		var was := Vector3.INF
-		for k in 7:
-			var q := at + Vector3(cos(w - k * 0.24) * rr, h, sin(w - k * 0.24) * rr)
-			if was != Vector3.INF:
-				s.stroke_now(paint, was, q, 0.10 * (1.0 - (k - 1) / 6.5), 0.10 * (1.0 - k / 6.5), 0, 0.6)
-			was = q
-	if s.fx.luck() < delta * 16.0:
+		var w: float = s.fx.luck() * TAU
+		var from := at + Vector3(cos(w) * r * 0.7, 3.0, sin(w) * r * 0.2) if night else p + Vector3(0.4, 3.0, -0.4)
+		s.bolt(S.BLUE if night else paint, from, p, 0.17, 0.20, 0.0, 0.17, 2)
+		s.film(S.STAR, S.BLUE if night else paint, p + Vector3(0, 0.12, 0), 0.42, 0.66, 0.16, 0.05)
+		s.lay(S.LIGHT, S.BLUE if night else paint, s.fx.land_at(Vector2(p.x, p.z)), 1.1, 1.2, 0.20, 9.0, 0.04)
+		if s.fx.luck() < 0.4:
+			s.fx.light(p, S.color(S.BLUE if night else paint), 2.5, 3.5, 0.12, 0.04)
+	if not night and s.fx.luck() < delta * 16.0:
 		var w: float = s.fx.luck() * TAU
 		var p := at + Vector3(cos(w) * r * 0.8, 0.3, sin(w) * r * 0.8)
-		if paint == S.NIGHT:
-			s.fx.puff(s.fx.Looks.PETAL, p, Vector3(-sin(w), 0.55, cos(w)) * 2.6, 0.17, 0.11, 0.8, DARK.lerp(ROSE, float(s.fx.luck() < 0.3)), 0.0, 0.8, 4.0)
-		else:
-			s.fx.puff(s.fx.Looks.SPLINTER, p, Vector3(-sin(w), 0.55, cos(w)) * 2.8, 0.17, 0.09, 0.7, Color(0.74, 0.42, 1.0), 0.0, 0.8, 7.0)
+		s.fx.puff(s.fx.Looks.SPLINTER, p, Vector3(-sin(w), 0.55, cos(w)) * 2.8, 0.17, 0.09, 0.7, Color(0.74, 0.42, 1.0), 0.0, 0.8, 7.0)
 
 
 # --- the Bramble Strider and the Nightthorn ---
 
-## A blossom shuts where he was; petals cross over; one opens where he is.
+## The air is torn where he was and again where he is; a thread runs between the two.
 static func cast_blink(s: S, u: RefCounted, e: Dictionary) -> void:
 	var a: Vector3 = s.fx.land_at(e.pos)
 	var b: Vector3 = s.fx.land_at(u.pos)
-	var big: float = u.r + 0.75
-	s.lay(S.PETALS, S.NIGHT, a, big * 1.05, big * 0.35, 0.34, 7.0, 0.0, 0.3, Color.WHITE, 5.0)
-	s.film(S.SWIRL, S.NIGHT, a + Vector3(0, 0.6, 0), big * 0.9, big * 0.5, 0.34)
-	s.petals(a + Vector3(0, 0.5, 0), DARK, 6, 1.6)
-	var lift := Vector3(0, 0.55, 0)
-	s.stroke(S.NIGHT, a + lift, b + lift, 0.03, 0.20, 0.24, 0.0, 1, 0.08, 1.0)
-	s.stroke(S.PETAL, a + lift * 0.6, b + lift * 1.5, 0.02, 0.07, 0.28, 0.02, 0, 0.08, 0.6)
-	s.lay(S.PETALS, S.NIGHT, b, big * 0.6, big * 1.25, 0.50, 7.0, 0.05)
-	s.film(S.STAR, S.NIGHT, b + Vector3(0, 0.7, 0), big * 0.8, big * 1.05, 0.20, 0.04)
-	s.film(S.SWIRL, S.NIGHT, b + Vector3(0, 0.6, 0), big * 0.6, big * 1.1, 0.42, 0.06)
-	s.petals(b + Vector3(0, 0.6, 0), ROSE if u.kind == "bramble" else DARK, 7, 2.2, 0.13, 0.05)
-	s.fx.light(b, S.color(S.NIGHT), 2.0, 3.0, 0.25)
+	var big: float = u.r * 0.9 + 0.85
+	var lift := Vector3(0, big * 0.75, 0)
+	s.film(S.TEAR, S.NIGHT, a + lift, big * 1.15, big * 0.9, 0.38)
+	s.film(S.TEAR, S.NIGHT, b + lift, big * 1.1, big * 1.35, 0.50, 0.04, Vector3.ZERO, S.FACE, 0.12)
+	s.stroke(S.NIGHT, a + lift, b + lift, 0.012, 0.085, 0.20, 0.0, 0, 0.06, 1.0)
+	s.flash(b + lift, big * 0.9, S.NIGHT, 0.04)
+	for i in 6: # splinters of the torn air
+		var d: Vector3 = s.fx.spread(1.0, 0.9).normalized()
+		s.stroke(S.NIGHT, b + lift + d * 0.3, b + lift + d * (0.9 + 0.5 * s.fx.luck()), 0.06, 0.006, 0.22, 0.05, 0, 0.08)
+	s.lay(S.LIGHT, S.NIGHT, a, big * 1.3, big * 1.3, 0.3)
 
 
 static func cast_blink_dark(s: S, u: RefCounted, e: Dictionary) -> void:
@@ -78,38 +78,40 @@ static func cast_blink_dark(s: S, u: RefCounted, e: Dictionary) -> void:
 
 # --- the Dew Lens ---
 
-## A sunflower opens under it, and rays run into the lens.
+## The sun's face stands about it, and rays run into the lens.
 static func cast_align(s: S, u: RefCounted, _e: Dictionary) -> void:
 	var g: Vector3 = s.fx.body_of(u, 0.0) + Vector3(0, 0.03, 0)
 	var mid: Vector3 = s.fx.body_of(u, 0.6)
-	s.lay(S.PETALS, S.SUN, g, u.r, u.r + 1.25, 0.75, 13.0, 0.0, 0.0, Color.WHITE, 0.0, u.air)
-	s.film(S.SWIRL, S.SUN, mid, u.r + 0.2, u.r + 0.7, 0.45)
+	s.lay(S.CORONA, S.SUN, g, u.r + 1.7, u.r + 1.8, 0.85, 16.0, 0.0, 0.0, Color.WHITE, 0.7, u.air)
+	s.lay(S.LIGHT, S.SUN, s.fx.land_at(u.pos), u.r + 2.4, u.r + 2.6, 0.8)
 	for i in 9:
 		var a := TAU * i / 9.0
 		var d := Vector3(cos(a), 0.35 + 0.3 * (i % 2), sin(a))
 		s.stroke(S.SUN, mid + d * (u.r + 1.5), mid + d * u.r * 0.4, 0.02, 0.13, 0.34, 0.03 * i, 0, 0.14, 0.8)
-	s.film(S.STAR, S.SUN, mid + s.fx.cam.basis.z * u.r, u.r * 0.7, u.r * 1.3, 0.3, 0.34)
+	s.flash(mid + s.fx.cam.basis.z * u.r, u.r * 1.3, S.SUN, 0.34)
 	s.fx.light(mid, S.color(S.SUN), 2.5, 4.0, 0.5)
 
 
 # --- the Snapvine ---
 
-## A bud that waits under the leaves.
+## A shard of ice that waits, half under the ground.
 static func area_trap(s: S, _z: Dictionary, at: Vector3, _r: float, _gone: float, left: float, lasts: float, _delta: float) -> void:
 	var up := minf(1.0, (lasts - left) / 2.5)
-	var sway: float = 0.06 * sin(s.fx.now * 1.7)
-	s.body("bud", S.DEW, at, Basis(Vector3.BACK, sway) * Basis(Vector3.UP, s.fx.now * 0.3).scaled(Vector3(0.9, 0.8, 0.9) * (0.4 + 0.6 * up)), 0.15, 0.0)
+	for i in 3:
+		var w: float = i * TAU / 3.0 + 0.4
+		s.body("crystal", S.ICE, at + Vector3(cos(w), 0, sin(w)) * 0.12, S.leaning(w, 0.35, (0.75 - 0.12 * i) * up + 0.05, 0.95), 0.3 + 0.15 * sin(s.fx.now * 2.0), 0.0)
 
 
 static func over_trap(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
 	var r: float = z.r
-	s.lay(S.PETALS, S.DEW, g, r * 0.4, r * 1.0, 0.6, 15.0, 0.0, 0.0, Color(1, 1, 1, 0.72))
-	s.lay(S.WAVE, S.DEW, g, r * 0.2, r * 1.0, 0.45, 9.0)
-	s.film(S.STAR, S.DEW, g + Vector3(0, 0.7, 0), 1.3, 1.9, 0.25)
-	s.film(S.SWIRL, S.DEW, g + Vector3(0, 0.8, 0), 1.4, 2.6, 0.55, 0.03)
-	s.petals(g + Vector3(0, 0.5, 0), Color(0.55, 0.95, 0.88), 14, 4.2, 0.17)
-	s.fx.light(g, S.color(S.DEW), 4.0, r * 1.6, 0.35)
+	s.flash(g + Vector3(0, 0.6, 0), 2.0, S.ICE)
+	s.lay(S.PLATES, S.ICE, g, r * 1.02, r * 1.02, 2.2, 9.0)
+	s.lay(S.RAYS, S.ICE, g, r * 0.2, r * 0.98, 0.30, 19.0)
+	for i in 3: # it runs outwards in spikes
+		s.spikes("crystal", S.ICE, g, r * (0.25 + 0.30 * i), 5 + 5 * i, 1.25 - 0.20 * i, 1.0 + 0.2 * i, 0.05 * i, 0.55, 1.1)
+	for i in 10:
+		s.fx.puff(s.fx.Looks.SPLINTER, g + Vector3(0, 0.6, 0), s.fx.spread(4.0, 4.0), 0.16, 0.08, 0.6, Color(0.85, 0.97, 1.0), 9.0, 0.8, 6.0)
 
 
 # --- the Canopy Ark ---
@@ -120,17 +122,18 @@ static func cast_timewarp(s: S, u: RefCounted, e: Dictionary) -> void:
 
 static func zone_warp(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.NIGHT, g, z.r * 0.3, z.r, 0.5, 12.0, 0.08, 0.0, Color(1, 1, 1, 0.7))
-	s.lay(S.WAVE, S.NIGHT, g, z.r * 0.2, z.r, 0.4, 9.0, 0.08)
+	s.lay(S.LIGHT, S.NIGHT, g, z.r * 0.8, z.r, 0.5, 9.0, 0.08)
+	s.lay(S.COG, S.NIGHT, g, z.r * 1.5, z.r, 0.5, 24.0, 0.08, 0.0, Color.WHITE, -3.0)
 
 
 static func area_warp(s: S, _z: Dictionary, at: Vector3, r: float, _gone: float, _left: float, _lasts: float, delta: float) -> void:
-	if s.fx.luck() < delta * 5.0: # petals that hardly fall
-		s.fx.puff(s.fx.Looks.PETAL, at + s.fx.spread(r * 0.9, 1.4) + Vector3(0, 0.3, 0), Vector3(0.12, 0.10, 0), 0.15, 0.13, 2.2, DARK.lerp(Color.WHITE, 0.25 * s.fx.luck()), 0.0, 0.3, 0.6)
+	if s.fx.luck() < delta * 5.0: # motes that hardly rise
+		var p: Vector3 = at + s.fx.spread(r * 0.9, 0.5)
+		s.stroke(S.NIGHT, p, p + Vector3(0, 0.25, 0), 0.05, 0.02, 2.0, 0.0, 0, 1.5)
 
 
 static func over_warp(s: S, z: Dictionary) -> void:
-	s.lay(S.PETALS, S.NIGHT, s.fx.land_at(z.pos), z.r, z.r * 0.3, 0.4, 12.0)
+	s.lay(S.COG, S.NIGHT, s.fx.land_at(z.pos), z.r, z.r * 0.4, 0.4, 24.0, 0.0, 0.0, Color.WHITE, 8.0)
 
 
 ## His own light runs out of him and blossoms.
@@ -143,8 +146,11 @@ static func cast_backfire(s: S, u: RefCounted, e: Dictionary) -> void:
 	s.bolt(S.PETAL, s.fx.body_of(u, 1.0), b, 0.13, 0.22, 0.0, 0.10, 3)
 	s.film(S.STAR, S.PETAL, near, t.r + 0.6, t.r + 1.1, 0.28, 0.05)
 	s.film(S.SWIRL, S.NIGHT, near, t.r + 0.9, t.r + 0.3, 0.4, 0.05)
-	s.lay(S.PETALS, S.PETAL, s.fx.body_of(t, 0.0) + Vector3(0, 0.03, 0), t.r, t.r + 1.3, 0.6, 9.0, 0.06, 0.0, Color.WHITE, 0.0, t.air)
-	s.petals(b, ROSE, 9, 3.0, 0.14, 0.06)
+	for i in 9: # it is torn out of him to all sides
+		var w := TAU * i / 9.0
+		var d := Vector3(cos(w), 0.25 + 0.5 * (i % 3), sin(w)).normalized()
+		s.bolt(S.PETAL, b + d * t.r * 0.4, b + d * (t.r + 1.0), 0.07, 0.24, 0.05 + 0.01 * i, 0.3, 0)
+	s.lay(S.LIGHT, S.PETAL, s.fx.land_at(t.pos), t.r + 1.6, t.r + 1.8, 0.35, 9.0, 0.05)
 	s.fx.light(b, S.color(S.PETAL), 2.5, 3.5, 0.25)
 
 
@@ -159,7 +165,7 @@ static func cast_merge(s: S, u: RefCounted, _e: Dictionary) -> void:
 
 static func zone_ward(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.SUN, g, 0.5, z.r, 0.5, 16.0, 0.0, 0.0, Color(1, 1, 1, 0.65))
+	s.lay(S.LIGHT, S.SUN, g, z.r * 0.6, z.r, 0.5)
 	s.lay(S.WAVE, S.SUN, g, 0.5, z.r, 0.4, 9.0)
 
 
@@ -216,9 +222,10 @@ static func cast_mirage(s: S, u: RefCounted, e: Dictionary) -> void:
 		var p: Vector3 = b + (Vector3(cos(i * PI + 0.7), 0, sin(i * PI + 0.7)) * (t.r + 0.5) if i < 2 else Vector3.ZERO)
 		if i < 2:
 			s.stroke(S.DEW, b, p, 0.05, 0.22, 0.3, 0.1, 1, 0.1, 0.6)
-		s.film(S.SWIRL, S.DEW, p, t.r + 0.1, t.r + 0.8, 0.45, 0.1)
-		s.lay(S.PETALS, S.DEW, p - Vector3(0, s.fx.units.tall(t) * 0.5 - 0.03, 0), t.r * 0.5, t.r + 0.6, 0.55, 8.0, 0.1, 0.0, Color.WHITE, 0.0, t.air)
-	s.petals(b, Color(0.55, 0.95, 0.88), 8, 2.4, 0.13, 0.1)
+		for j in 5: # as if a mirror were drawn up through him
+			var x: Vector3 = s.fx.cam.basis.x * (j - 2) * t.r * 0.45
+			s.stroke(S.ICE, p + x - Vector3(0, 0.5, 0), p + x + Vector3(0, 1.5 + t.r - 0.25 * absf(j - 2), 0), 0.03, 0.11, 0.34, 0.08 + 0.03 * j, 0, 0.16, 0.6)
+		s.film(S.STAR, S.ICE, p + s.fx.cam.basis.z * t.r, t.r + 0.1, t.r + 0.6, 0.22, 0.12)
 
 
 # --- the Glaive Fern ---
@@ -227,8 +234,8 @@ static func cast_shade(s: S, u: RefCounted, e: Dictionary) -> void:
 	if u.team != 0:
 		return
 	var g: Vector3 = s.fx.land_at(u.pos)
-	s.lay(S.PETALS, S.DEW, g, 0.4, u.r + 0.9, 0.6, 7.0)
-	s.film(S.SWIRL, S.DEW, g + Vector3(0, 0.6, 0), 0.5, 1.0, 0.4)
+	s.film(S.CUT, S.DEW, g + Vector3(0, 0.5, 0), u.r + 0.7, u.r + 1.1, 0.4, 0.0, Vector3.ZERO, S.FLAT, -(e.to - u.pos).angle())
+	s.film(S.SWIRL, S.DEW, g + Vector3(0, 0.6, 0), 0.6, 1.1, 0.4)
 	s.stroke(S.DEW, g + Vector3(0, 0.5, 0), g + Vector3(0, 0.5, 0) + Vector3(e.to.x - u.pos.x, 0, e.to.y - u.pos.y).limit_length(1.8), 0.02, 0.16, 0.3, 0.0, 1, 0.1, 0.6)
 
 
@@ -257,12 +264,12 @@ static func area_nova(s: S, z: Dictionary, at: Vector3, _r: float, gone: float, 
 static func over_nova(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
 	var r: float = z.r
-	s.film(S.STAR, S.DEW, g + Vector3(0, 0.5, 0), r * 1.0, r * 1.35, 0.22)
+	s.flash(g + Vector3(0, 0.5, 0), r * 1.3, S.DEW)
 	s.film(S.BLAST, S.DEW, g + Vector3(0, 0.5, 0), r * 0.95, r * 1.3, 0.55, 0.02, Vector3(0, 0.6, 0), S.FACE, 0.0, 2.0, 0.0, S.LEAF)
-	s.lay(S.PETALS, S.DEW, g, r * 0.4, r * 1.2, 0.6, 9.0, 0.03)
+	s.lay(S.RAYS, S.DEW, g, r * 0.3, r * 1.0, 0.34, 15.0)
 	s.lay(S.WAVE, S.DEW, g, r * 0.3, r * 1.05, 0.34, 9.0)
 	s.lay(S.BURNT, S.EARTH, g, r * 0.8, r * 0.8, 5.0, 9.0, 0.05, 0.0, Color(0.6, 0.75, 0.7, 0.6))
-	s.petals(g + Vector3(0, 0.5, 0), Color(0.5, 0.95, 0.85), 12, 4.4, 0.16)
+	s.film(S.SPLASH, S.DEW, g + Vector3(0, 0.4, 0), r * 0.8, r * 1.2, 0.5, 0.04)
 	s.fx.light(g, S.color(S.DEW), 3.0, 5.0, 0.28)
 
 
@@ -271,7 +278,7 @@ static func over_nova(s: S, z: Dictionary) -> void:
 static func cast_lift(s: S, _u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t != null:
-		s.lay(S.PETALS, S.NIGHT, s.fx.land_at(t.pos), t.r * 0.5, t.r + 1.1, 0.6, 9.0)
+		s.lay(S.LIGHT, S.NIGHT, s.fx.land_at(t.pos), t.r + 1.2, t.r + 1.4, 0.5)
 		s.film(S.SWIRL, S.NIGHT, s.fx.body_of(t), t.r + 0.4, t.r + 1.1, 0.5)
 
 
@@ -302,7 +309,7 @@ static func state_lift(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 			if was != Vector3.INF:
 				s.stroke_now(S.NIGHT, was, q, 0.10 * (1.0 - (k - 1) / 6.5), 0.10 * (1.0 - k / 6.5), 3, 0.4)
 			was = q
-	s.lay_now(S.WREATH, S.NIGHT, s.fx.land_at(u.pos), u.r + 0.5, 0.4, 9.0, s.fx.now * 1.5)
+	s.lay_now(S.BURNT, S.EARTH, s.fx.land_at(u.pos), u.r + 0.2, 0.1, 9.0, 0.0, Color(0.2, 0.2, 0.35, 0.5))
 	if s.fx.luck() < delta * 7.0:
 		s.fx.puff(s.fx.Looks.PETAL, s.fx.land_at(u.pos) + s.fx.spread(u.r, 0.2), Vector3(0, 2.0, 0), 0.13, 0.09, 0.9, DARK, 0.0, 0.5, 5.0)
 
@@ -311,7 +318,7 @@ static func state_lift(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 
 static func zone_canopy(s: S, z: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(z.pos)
-	s.lay(S.PETALS, S.LEAF, g, 0.6, z.r, 0.5, 26.0, 0.0, 0.0, Color(0.85, 0.85, 0.85, 0.6))
+	s.lay(S.LIGHT, S.LEAF, g, z.r * 0.6, z.r, 0.5)
 	s.lay(S.WAVE, S.LEAF, g, 0.6, z.r, 0.5, 9.0)
 	s.petals(g + Vector3(0, 2.4, 0), GREEN, 20, 4.5, 0.17, 0.0, 1.6)
 
@@ -321,31 +328,47 @@ static func area_canopy(s: S, _z: Dictionary, at: Vector3, r: float, _gone: floa
 		s.fx.puff(s.fx.Looks.PETAL, at + s.fx.spread(r * 0.95, 0.8) + Vector3(0, 2.2, 0), Vector3(0.5, -1.1, 0.1), 0.17, 0.14, 1.7, GREEN.lerp(Color(0.75, 0.85, 0.35), s.fx.luck()), 0.0, 0.2, 3.0)
 
 
-## A great blossom shuts over those who are called, and opens under the Ark.
+## Roots break open under those who are called and take them; under the Ark they break open again and let them out.
 static func cast_recall(s: S, u: RefCounted, e: Dictionary) -> void:
 	var r: float = s.fx.world.Defs.ABILITIES.recall.r
 	var g: Vector3 = s.fx.land_at(e.to)
 	var h: Vector3 = s.fx.land_at(u.pos)
-	s.lay(S.PETALS, S.DEW, g, r, r * 0.35, 0.65, 15.0, 0.0, 0.0, Color.WHITE, 1.6)
-	s.lay(S.WAVE, S.DEW, g, r * 0.4, r, 0.5, 11.0)
-	s.petals(g + Vector3(0, 0.5, 0), Color(0.55, 0.95, 0.88), 16, 4.0, 0.16)
-	s.stroke(S.DEW, g + Vector3(0, 0.4, 0), g + Vector3(0, 8, 0), 0.55, 0.05, 0.45, 0.06, 0, 0.16, 0.5)
-	s.stroke(S.DEW, h + Vector3(0, 8, 0), h + Vector3(0, 0.2, 0), 0.05, 0.55, 0.45, 0.16, 0, 0.14, 0.5)
-	s.lay(S.PETALS, S.DEW, h, 0.8, 4.0, 0.8, 13.0, 0.22)
-	s.film(S.SWIRL, S.DEW, h + Vector3(0, 0.6, 0), 1.6, 2.8, 0.55, 0.2)
+	s.lay(S.ROOTS, S.EARTH, g, r, r, 1.7, 7.0)
+	s.lay(S.WAVE, S.LEAF, g, r * 0.3, r, 0.5, 11.0)
+	s.lay(S.ROOTS, S.EARTH, h, 4.2, 4.2, 1.7, 7.0, 0.16, 1.0)
+	s.lay(S.LIGHT, S.LEAF, g, r * 0.7, r * 0.8, 0.5)
+	s.lay(S.LIGHT, S.DEW, h, 4.0, 4.4, 0.7, 9.0, 0.16)
+	s.spikes("thorn", S.EARTH, g, r * 0.13, 7, 2.3, 1.5, 0.0, 0.5, 0.75) # their ends stand up in the middle
+	s.spikes("thorn", S.EARTH, h, 0.5, 6, 1.8, 1.4, 0.16, 0.5, 0.75)
+	s.flash(h + Vector3(0, 0.8, 0), 2.2, S.DEW, 0.18)
+	s.film(S.DIRT, S.DUST, g, 1.4, 2.0, 0.6, 0.02, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
+	s.film(S.DIRT, S.DUST, h, 1.2, 1.7, 0.6, 0.18, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(h))
+	s.petals(h + Vector3(0, 0.6, 0), GREEN, 12, 3.4, 0.15, 0.2)
 
 
 # --- what changes its form, and the Gardener ---
 
-static func change_plants(s: S, u: RefCounted, _e: Dictionary) -> void:
+static func change_plants(s: S, u: RefCounted, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.body_of(u, 0.0) + Vector3(0, 0.03, 0)
-	s.lay(S.PETALS, S.DEW, g, u.r + 0.9, u.r + 0.2, 0.6, 9.0, 0.0, 0.0, Color.WHITE, 2.0, u.air)
-	s.film(S.SWIRL, S.DEW, s.fx.body_of(u), u.r + 0.2, u.r + 0.7, 0.5)
+	match e.a:
+		"watch": # it opens its eye, and shuts it again
+			s.lay(S.EYE, S.DEW, g, 1.7, 1.9, 1.3, 9.0, 0.05, 0.0, Color.WHITE, 0.0, u.air)
+			s.film(S.STAR, S.DEW, s.fx.body_of(u), 0.6, 0.9, 0.25, 0.3)
+		"unwatch":
+			s.lay(S.EYE, S.DEW, g, 1.7, 1.2, 0.6, 9.0, 0.0, 0.0, Color.WHITE, 0.0, u.air)
+		"phase": # roots go down and hold it
+			s.lay(S.ROOTS, S.LEAF, s.fx.land_at(u.pos), 2.8, 2.8, 2.2, 6.0)
+			for i in 5:
+				var w := TAU * i / 5.0
+				s.stroke(S.LEAF, g, s.fx.land_at(u.pos + Vector2.from_angle(w) * 1.2), 0.13, 0.07, 1.0, 0.04 * i, 0, 0.35)
+		"unphase":
+			s.lay(S.ROOTS, S.LEAF, s.fx.land_at(u.pos), 2.8, 2.2, 0.8, 6.0)
+			s.petals(g, GREEN, 7, 2.2)
 
 
 static func changed_plants(s: S, u: RefCounted) -> void:
-	var g: Vector3 = s.fx.body_of(u, 0.0) + Vector3(0, 0.03, 0)
-	s.lay(S.PETALS, S.DEW, g, u.r * 0.5, u.r + 1.0, 0.7, 9.0, 0.0, 0.0, Color.WHITE, 0.0, u.air)
+	s.film(S.STAR, S.DEW, s.fx.body_of(u) + s.fx.cam.basis.z * u.r, u.r + 0.2, u.r + 0.7, 0.24)
+	s.lay(S.LIGHT, S.DEW, s.fx.land_at(u.pos), u.r + 1.4, u.r + 1.6, 0.4)
 	s.petals(s.fx.body_of(u), GREEN, 7, 2.2)
 
 
@@ -359,10 +382,10 @@ static func cast_p_field(s: S, _u: Variant, e: Dictionary) -> void:
 
 
 static func cast_p_sunstrike(s: S, _u: Variant, e: Dictionary) -> void:
-	s.lay(S.PETALS, S.SUN, s.fx.land_at(e.pos), 0.6, s.fx.world.Defs.POWERS.p_sunstrike.r, 0.7, 15.0)
+	s.lay(S.CORONA, S.SUN, s.fx.land_at(e.pos), s.fx.world.Defs.POWERS.p_sunstrike.r, s.fx.world.Defs.POWERS.p_sunstrike.r, 0.9, 20.0, 0.0, 0.0, Color.WHITE, 0.5)
 
 
-## A blade of sun comes down, and the ground is scorched in the shape of a flower. Where the great ray wanders it is only embers.
+## A blade of sun comes down, and the ground is scorched. Where the great ray wanders it is only embers.
 static func strike_gold(s: S, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
 	if e.r <= 1.2:
@@ -370,9 +393,9 @@ static func strike_gold(s: S, e: Dictionary) -> void:
 		s.fx.sparks(g, Vector3.UP, 2, 3.0, Color(1.0, 0.85, 0.4))
 		return
 	s.stroke(S.SUN, g + Vector3(0.6, 20, 0), g, 0.30, 0.62, 0.34, 0.0, 0, 0.06, 0.7)
-	s.film(S.STAR, S.SUN, g + Vector3(0, 0.4, 0), e.r * 0.9, e.r * 1.2, 0.26, 0.05)
+	s.flash(g + Vector3(0, 0.4, 0), e.r * 1.3, S.SUN, 0.05)
 	s.film(S.BLAST, S.SUN, g + Vector3(0, 0.4, 0), e.r * 0.8, e.r * 1.15, 0.55, 0.06, Vector3(0, 0.8, 0), S.FACE, 0.0, 2.0, 0.0, S.BONE)
-	s.lay(S.PETALS, S.SUN, g, e.r * 0.3, e.r * 1.1, 0.6, 11.0, 0.05)
+	s.lay(S.RAYS, S.SUN, g, e.r * 0.3, e.r * 1.05, 0.34, 15.0, 0.05)
 	s.lay(S.WAVE, S.SUN, g, e.r * 0.3, e.r, 0.3, 7.0, 0.05)
 	s.lay(S.BURNT, S.EARTH, g, e.r * 0.8, e.r * 0.8, 5.0, 9.0, 0.08, s.fx.luck() * TAU, Color(0.8, 0.62, 0.42, 0.7))
 	s.fx.light(g, S.color(S.SUN), 3.0, 5.0, 0.3, 0.05)
@@ -386,7 +409,7 @@ static func cast_p_dewfall(s: S, _u: Variant, _e: Dictionary) -> void:
 			var wait: float = s.fx.luck() * 0.3
 			s.stroke(S.DEW, b + Vector3(0, 7, 0), b + Vector3(0, 0.6, 0), 0.01, 0.17, 0.24, wait, 0, 0.14, 0.4)
 			s.film(S.SPLASH, S.DEW, s.fx.body_of(o, 0.6), 0.4, o.r + 0.6, 0.42, wait + 0.13)
-			s.lay(S.PETALS, S.DEW, b + Vector3(0, 0.03, 0), o.r * 0.5, o.r + 0.6, 0.6, 8.0, wait + 0.14, 0.0, Color.WHITE, 0.0, o.air)
+			s.lay(S.LIGHT, S.DEW, s.fx.land_at(o.pos), o.r + 0.9, o.r + 1.1, 0.4, 8.0, wait + 0.13)
 
 
 ## The ship's ray walks over the field.
@@ -400,7 +423,8 @@ static func area_burn(s: S, z: Dictionary, at: Vector3, r: float, _gone: float, 
 	var k := minf(1.0, minf((lasts - left) * 4.0, left * 4.0))
 	s.stroke_now(S.SUN, p + Vector3(1.0, 26, 0), p, 0.55 * k + 0.02, 0.85 * k + 0.02, 0, 0.5)
 	s.stroke_now(S.SUN, p + Vector3(1.0, 26, 0), p, 1.15 * k + 0.02, 1.5 * k + 0.02, 1, 0.0, Color(1, 1, 1, 0.35), 0.5 + 0.1 * sin(s.fx.now * 9.0))
-	s.lay_now(S.RAYS, S.SUN, p, 2.4 * k, 0.12, 13.0, s.fx.now * 2.0)
+	s.lay_now(S.CORONA, S.SUN, p, 2.6 * k, 0.3, 16.0, s.fx.now * 2.0)
+	s.lay_now(S.LIGHT, S.SUN, p, 3.6 * k, 0.15 + 0.1 * sin(s.fx.now * 31.0))
 	if s.fx.luck() < delta * 12.0:
 		s.film(S.BLAST, S.SUN, p + s.fx.spread(0.9, 0.3), 0.6, 1.1, 0.55, 0.0, Vector3(0, 1.4, 0), S.FACE, 0.0, 2.0, 0.0, S.BONE)
 	if s.fx.luck() < delta * 9.0:

@@ -85,7 +85,7 @@ const SHOTS := {
 	"spin_plants_new/glaive": [BLADE, "green", 0.42, 1.8, 0, "petal", ""],
 	"storm_plants/storm": [POLLEN, "night", 0.42, 2.0, 1, "bloom", "pollen"],
 }
-const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "blight": "rot", "neutral": "steel"}
+const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "blight": "rot", "neutral": "steel", "stone": "steel"}
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place

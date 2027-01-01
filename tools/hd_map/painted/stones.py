@@ -97,6 +97,7 @@ def turf():
     sculpt.bake("turf", [(f"lip_{n}", lip(s), 560, plain, 0.024) for n, s in zip("abcd", (1, 2, 3, 4))], TURF, 1024, 8, 0.06)
 
 
-for s in sys.argv[1:] or ("rocks", "stones", "turf"):
-    sculpt.begin()
-    globals()[s]()
+if __name__ == "__main__":
+    for s in sys.argv[1:] or ("rocks", "stones", "turf"):
+        sculpt.begin()
+        globals()[s]()

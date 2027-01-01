@@ -51,6 +51,7 @@ static func load_all() -> void:
 		var full := {"art": k, "pre": "", "scale": 1.0, "armor": 0, "shield": 0, "attrs": [], "speed": 0.0, "sight": 9, "cost": [0, 0], "supply": 0,
 			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": ""}
 		full.merge(d, true)
+		full["flesh"] = d.get("flesh", full.race) # what comes off it when it is hit: for the view only
 		if full.has("b"):
 			full["structure"] = true
 			full["r"] = float(full.b) / 2.0

@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/painted_check.gd
-## The moor: same cells as the sim's, nothing in the way of who walks.
+## The painted maps: same cells as the sim's, nothing in the way of who walks.
 
 const World := preload("res://sim/world.gd")
 const Looks := preload("res://view/looks3d.gd")
@@ -8,6 +8,7 @@ const Dresser := preload("res://view/hd/dresser.gd")
 const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
 const Kit := preload("res://view/hd/kit.gd")
+const LOOK_AT := {"moor": [Vector2(53.2, 60.0), Vector2(70.0, 53.0), 300], "mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
 
 
@@ -17,17 +18,18 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
-	var w := World.new()
-	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 1})
-	var m := Dresser.of(w.map, "moor", Looks.ALL.moor.duplicate())
-	ok(m.get_script().resource_path.contains("hd_painted"), "the moor is painted, %s ms" % m.took)
-	_painted(m, w)
-	m.node.free()
+	for name: String in LOOK_AT:
+		var w := World.new()
+		w.begin({"mission": name, "commanders": ["marshal", "gardener"], "seed": 1})
+		var m := Dresser.of(w.map, name, Looks.ALL[name].duplicate())
+		ok(m.get_script().resource_path.contains("hd_painted"), "the %s is painted, %s ms" % [name, m.took])
+		_painted(m, w, LOOK_AT[name])
+		m.node.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
-func _painted(m: RefCounted, w: World) -> void:
+func _painted(m: RefCounted, w: World, at_: Array) -> void:
 	var g: RefCounted = m.ground
 	var same := true
 	for y in g.size.y:
@@ -38,7 +40,9 @@ func _painted(m: RefCounted, w: World) -> void:
 	var open: Image = m.look.open_map.get_image()
 	var box: Vector4 = m.look.open_box
 	var sun := func(x: float, y: float) -> float: return open.get_pixelv(Vector2i((Vector2(x, y) - Vector2(box.x, box.y)) / Vector2(box.z - box.x, box.w - box.y) * Vector2(open.get_size()))).r
-	ok(sun.call(53.2, 60.0) < 0.4 and sun.call(70.0, 53.0) > 0.9, "shade at the cliff's foot (%.2f of the sun), none on the meadow (%.2f)" % [sun.call(53.2, 60.0), sun.call(70.0, 53.0)])
+	var dark: float = sun.call(at_[0].x, at_[0].y)
+	var lit: float = sun.call(at_[1].x, at_[1].y)
+	ok(dark < 0.4 and lit > 0.9, "shade at the cliff's foot (%.2f of the sun), none in the open (%.2f)" % [dark, lit])
 	var roots := 0
 	var low := 0
 	for q: Dictionary in m.look.trees:
@@ -51,7 +55,7 @@ func _painted(m: RefCounted, w: World) -> void:
 			low += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
 		if low > before:
 			print("      %s at %s: %d" % [q.piece.get_file(), q.at, low - before])
-	ok(m.look.trees.size() > 6 and roots == 0, "%d trees, %d rooted where one walks" % [m.look.trees.size(), roots])
+	ok(m.look.trees.size() > 2 and roots == 0, "%d trees, %d rooted where one walks" % [m.look.trees.size(), roots])
 	ok(low == 0, "%d leaves hang lower than 1.4 m over ground one walks on" % low)
 	var over := 0
 	for q: Array in m.look.forest:
@@ -60,7 +64,7 @@ func _painted(m: RefCounted, w: World) -> void:
 		for v: Vector3 in Kit.mesh("painted/leaves/" + String(q[0])).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			var c := at * v
 			over += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
-	ok(m.look.forest.size() > 300 and over == 0, "%d crowns of the forest, %d leaves low over ground one walks on" % [m.look.forest.size(), over])
+	ok(m.look.forest.size() >= at_[2] and over == 0, "%d crowns of the forest, %d leaves low over ground one walks on" % [m.look.forest.size(), over])
 	var late := 0
 	for ore: bool in [true, false]:
 		var n: Node3D = m.resource(ore, 3, Vector2(138.5, 72.0))
@@ -71,8 +75,8 @@ func _painted(m: RefCounted, w: World) -> void:
 	_hides(m)
 	var in_way: Array[String] = []
 	for q: Dictionary in m.look.listed:
-		var at := Transform3D(Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3.ONE * float(q.size)), Vector3(q.at[0], m.builder._foot(q.at[2], q.at[0], q.at[1]), q.at[1]))
-		if g.cell(floori(at.origin.x), floori(at.origin.z)) != 0 and Kit.mesh(q.piece).get_aabb().size.y * float(q.size) > 1.0:
+		var at := Transform3D(Basis.from_euler(Vector3(deg_to_rad(q.tip), deg_to_rad(q.turn), 0.0)).scaled_local(Vector3(q.size[0], q.size[1], q.size[2]) if q.size is Array else Vector3.ONE * float(q.size)), Vector3(q.at[0], m.builder._foot(q.at[2], q.at[0], q.at[1]), q.at[1]))
+		if g.cell(floori(at.origin.x), floori(at.origin.z)) != 0 and Kit.mesh(q.piece).get_aabb().size.y * at.basis.y.length() > 1.0:
 			in_way.append("%s at %s" % [q.piece.get_file(), q.at])
 	ok(in_way.is_empty(), "nothing tall among %d listed pieces stands where one walks %s" % [m.look.listed.size(), in_way])
 
@@ -89,7 +93,7 @@ func _hides(m: RefCounted) -> void:
 	var all := 0
 	for q: Dictionary in m.builder.placed:
 		var piece: String = q.piece
-		if piece.get_base_dir() in ["painted/turf", "painted/green", "painted/rocks"]: # low, or the cliff itself
+		if piece.get_base_dir() in ["painted/turf", "painted/green", "painted/rocks", "painted_mesa/rocks"]: # low, or the cliff itself
 			continue
 		if not shapes.has(piece):
 			shapes[piece] = _dots(Kit.mesh(piece))

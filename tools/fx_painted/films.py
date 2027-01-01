@@ -142,7 +142,7 @@ def puff(t, rng):
         f = (0.20 + 0.34 * ease(t, 2)) * q
         r = 0.33 * rng.uniform(0.7, 1.15) * (0.5 + 0.5 * ease(t * 4, 2)) * (1 - 0.2 * t)
         c.ball(np.cos(a) * f * 1.15, np.sin(a) * f * 0.85 + 0.12 * t, r, 0.0, 0.02, 1.0, 0.95)
-    c.tone = soften(c, 5, n)
+    c.tone = soften(c, 9, n)
     c.tear(n, step(0.05, 1.0, t))
     return c.done()
 
@@ -233,7 +233,7 @@ def ring(t, rng):
         R = (0.30 + 0.53 * ease(t * 1.3, 3)) * (0.87 if inner else 1.0) * rng.uniform(0.94, 1.04)
         r = 0.13 * rng.uniform(0.7, 1.2) * (0.6 + 0.4 * ease(t * 4)) * (0.8 if inner else 1)
         c.ball(np.cos(a) * R, np.sin(a) * R, r, 0.0, 0.05)
-    c.tone = soften(c, 4, n)
+    c.tone = soften(c, 6, n)
     c.tear(n, step(0.08, 1.0, t))
     return c.done()
 
@@ -330,7 +330,24 @@ def dirt(t, rng):
     return c.done()
 
 
-FILMS = [blast, puff, flame, splash, star, swirl, ring, splat, orb, spurt, cut, claw, dirt]
+def tear(t, rng):
+    """The air is torn from top to bottom: ragged lips of light round a dark that has depth, then it closes to a thread."""
+    c = Canvas(wobble(rng, 24), 0.006)
+    jag = gaussian_filter(rng.standard_normal((N, 2)), (6.5, 0), mode="wrap"); jag /= jag.std()
+    open_ = ease(t * 5, 2.5) * (1 - step(0.45, 0.92, t)); tall = 0.93 * ease(t * 7, 2)
+    h = np.clip(1 - (np.abs(c.v) / max(tall, 0.01)) ** 1.6, 0, 1)
+    bend = 0.10 * np.sin(c.v * 4.0 + 0.6)
+    for scale, tone, thin in [(1.0, 0.22, 0.060), (0.84, 0.62, 0.042), (0.68, 1.0, 0.026)]:    # the lips
+        w = (0.23 * open_ * scale + thin) * h + 0.032 * jag[:, :1] * h * open_
+        w2 = (0.23 * open_ * scale + thin) * h + 0.032 * jag[:, 1:] * h * open_
+        x = c.u - bend
+        c.lay(np.where(x > 0, w - x, w2 + x), np.full_like(U, tone), 1.0)
+    w = (0.23 * open_ * 0.52) * h + 0.032 * jag[:, :1] * h * open_; w2 = (0.23 * open_ * 0.52) * h + 0.032 * jag[:, 1:] * h * open_
+    c.lay(np.where(c.u - bend > 0, w - (c.u - bend), w2 + (c.u - bend)), np.full_like(U, 0.04), 1.0)
+    return c.done()
+
+
+FILMS = [blast, puff, flame, splash, star, swirl, ring, splat, orb, spurt, cut, claw, dirt, tear]
 
 
 def make(name):

@@ -8,7 +8,7 @@ const Pool := preload("res://view/fx_pool.gd")
 const Looks := preload("res://view/fx_looks.gd")
 
 # the films of tools/fx_painted/films.py
-const FILMS: Array[String] = ["blast", "puff", "flame", "splash", "star", "swirl", "ring", "splat", "orb", "spurt", "cut", "claw", "dirt"]
+const FILMS: Array[String] = ["blast", "puff", "flame", "splash", "star", "swirl", "ring", "splat", "orb", "spurt", "cut", "claw", "dirt", "tear"]
 const BLAST := 0
 const PUFF := 1
 const FLAME := 2
@@ -22,6 +22,7 @@ const SPURT := 9
 const CUT := 10
 const CLAW := 11
 const DIRT := 12
+const TEAR := 13
 # how a film stands
 const FACE := 0.0
 const ALONG := 1.0
@@ -39,9 +40,12 @@ const LIGHT := 8
 const WREATH := 9
 const WET := 10
 const HOLE := 11
-const FIRES := 12
+const PLATES := 13
+const ROOTS := 14
+const EYE := 15
+const CORONA := 16
 # paints of spell_tones.gdshaderinc
-const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire"]
+const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire", "ice"]
 const BLUE := 0
 const FIRE := 1
 const STEAM := 2
@@ -58,7 +62,8 @@ const NIGHT := 12
 const BLOOD := 13
 const EARTH := 14
 const MIRE := 15
-const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE}
+const ICE := 16
+const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE, "stone": BONE}
 
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
 const TAKES := {
@@ -72,6 +77,7 @@ static var _films: Texture2DArray
 
 var fx: Node3D
 var air: Pool
+var air_now: Pool
 var stains: Pool ## films that lie on the land for long
 var floor_: Pool
 var floor_now: Pool
@@ -86,6 +92,7 @@ var _mine: Array = [] # [events, place, place] of this tick
 var _casts: Array = [] # {u, c, a}: long casts under way
 var _zones: Array = []
 var _stands: Array = [] # {mesh, paint, at, basis, born, life, grow, glow, sink}
+var _veins := {} # unit -> {k, seen, was, then}
 var _was := 0 # the tick that was heard last
 
 
@@ -101,9 +108,10 @@ func _init(f: Node3D) -> void:
 	stains = Pool.new(quad, "spell_air", 160, false, 0)
 	floor_now = Pool.new(flat, "spell_ground", 192, true, 1)
 	strokes = Pool.new(quad, "spell_stroke", 768, false, 5)
-	strokes_now = Pool.new(quad, "spell_stroke", 256, true, 5)
+	strokes_now = Pool.new(quad, "spell_stroke", 384, true, 5)
 	air = Pool.new(quad, "spell_air", 512, false, 4)
-	for p: Pool in [air, stains]:
+	air_now = Pool.new(quad, "spell_air", 128, true, 4)
+	for p: Pool in [air, air_now, stains]:
 		p.mat.set_shader_parameter("films", films())
 	stains.mat.set_shader_parameter("lies", true)
 	for n: String in Bodies.ALL:
@@ -116,7 +124,7 @@ func _init(f: Node3D) -> void:
 
 
 func pools() -> Array:
-	return [stains, floor_, floor_now, strokes, strokes_now, air] + bodies.values()
+	return [stains, floor_, floor_now, strokes, strokes_now, air, air_now] + bodies.values()
 
 
 ## Those that lie in the fog of war.
@@ -142,7 +150,19 @@ static func films() -> Texture2DArray:
 
 ## A film. `cold` is the paint of what has burnt out, for a blast and a spurt.
 func film(which: int, paint: int, at: Vector3, s0: float, s1: float, life: float, wait := 0.0, way := Vector3.ZERO, stands := FACE, angle := 0.0, drag := 2.0, fall := 0.0, cold := SMOKE, tint := Color.WHITE) -> void:
-	air.put(Transform3D(way, Vector3(s0, s1, fall), Vector3(angle, drag, stands), at), Color(fx.now + wait, life, which + 16 * paint + 256 * cold, fx.luck()), tint)
+	air.put(Transform3D(way, Vector3(s0, s1, fall), Vector3(angle, drag, stands), at), Color(fx.now + wait, life, which + 16 * paint + 512 * cold, fx.luck()), tint)
+
+
+## One picture of a film for one frame: p is how far along it is, seed_ over a half turns it round.
+func film_now(which: int, paint: int, at: Vector3, r: float, p: float, seed_ := 0.0, tint := Color.WHITE) -> void:
+	air_now.put(Transform3D(Vector3.ZERO, Vector3(r, r, 0), Vector3(0, 2.0, FACE), at), Color(fx.now - p * 100.0, 100.0, which + 16 * paint + 512 * SMOKE, seed_), tint)
+
+
+## The beat of a blow: for a tenth of a second the brightest thing there is, and its light on the land.
+func flash(at: Vector3, r: float, paint: int, wait := 0.0) -> void:
+	fx.puff(fx.Looks.GLOW, at, Vector3.ZERO, r * 1.1, r * 1.3, 0.11, color(paint).lerp(Color.WHITE, 0.45), 0, 1, 0, 0, wait)
+	film(STAR, paint, at, r * 0.7, r * 0.9, 0.13, wait, Vector3.ZERO, FACE, fx.luck() * TAU)
+	lay(LIGHT, paint, fx.land_at(Vector2(at.x, at.z)), r * 1.9, r * 2.0, 0.30, 9.0, wait)
 
 
 ## A pool of something thick that dries up at its end.
@@ -152,12 +172,12 @@ func stain(paint: int, g: Vector3, r: float, life: float, turn := 0.0, wait := 0
 
 ## Something flat on the land. `r1` is as far as it reaches.
 func lay(shape: int, paint: int, at: Vector3, r0: float, r1: float, life: float, parts := 9.0, wait := 0.0, turn := 0.0, tint := Color.WHITE, spin := 0.0, level := false) -> void:
-	floor_.put(Transform3D(Vector3(r0, r1, turn), Vector3(parts, float(level), 0), Vector3(spin, 0, 0), at), Color(fx.now + wait, life, shape + 16 * paint, fx.luck()), tint)
+	floor_.put(Transform3D(Vector3(r0, r1, turn), Vector3(parts, float(level), 0), Vector3(spin, 0, 0), at), Color(fx.now + wait, life, shape + 32 * paint, fx.luck()), tint)
 
 
 ## The same for one frame; p is how far along it is.
 func lay_now(shape: int, paint: int, at: Vector3, r: float, p: float, parts := 9.0, turn := 0.0, tint := Color.WHITE, seed_ := 0.5, level := false) -> void:
-	floor_now.put(Transform3D(Vector3(r, r, turn), Vector3(parts, float(level), 0), Vector3.ZERO, at), Color(fx.now - p * 100.0, 100.0, shape + 16 * paint, seed_), tint)
+	floor_now.put(Transform3D(Vector3(r, r, turn), Vector3(parts, float(level), 0), Vector3.ZERO, at), Color(fx.now - p * 100.0, 100.0, shape + 32 * paint, seed_), tint)
 
 
 ## A stroke of the brush. kind 0 is plain, 1 rough, 2 a stream, 3 a piece of a longer one; `drawn` the seconds until it has come to its end.
@@ -236,8 +256,8 @@ func petals(at: Vector3, paint: Color, n: int, force: float, size := 0.13, wait 
 func burst(at: Vector3, r: float, paint := FIRE, wait := 0.0, cold := SMOKE, marks := true) -> void:
 	var g: Vector3 = fx.land_at(Vector2(at.x, at.z))
 	var low := at.y - g.y < r * 1.1
-	film(STAR, paint, at, r * 0.95, r * 1.15, 0.20, wait)
-	film(BLAST, paint, at + Vector3(0, r * 0.15, 0), r * 0.95, r * 1.25, 0.55 + 0.12 * r, wait + 0.03, Vector3(0, 0.5, 0), FACE, 0.0, 2.0, 0.0, cold)
+	flash(at, r * 1.3, paint, wait)
+	film(BLAST, paint, at + Vector3(0, r * 0.15, 0), r * 0.95, r * 1.25, 0.75 + 0.14 * r, wait + 0.03, Vector3(0, 0.5, 0), FACE, 0.0, 2.0, 0.0, cold)
 	if low:
 		lay(WAVE, paint, g, r * 0.3, r * 1.05, 0.30 + 0.04 * r, 7.0, wait)
 		if marks:
@@ -246,7 +266,7 @@ func burst(at: Vector3, r: float, paint := FIRE, wait := 0.0, cold := SMOKE, mar
 	fx.light(at, color(paint), 2.0 + r, r * 3.0, 0.25, wait)
 
 
-const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.5, 0.5, 1.0), 13: Color(1.0, 0.3, 0.2)}
+const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.5, 0.5, 1.0), 13: Color(1.0, 0.3, 0.2), 16: Color(0.65, 0.9, 1.0)}
 
 static func color(paint: int) -> Color:
 	return LIGHTS.get(paint, Color(0.9, 0.85, 0.8))
@@ -266,6 +286,37 @@ func fly(u: RefCounted, from: Vector2, seconds: float, high: float) -> void:
 	flying[u.id] = {"from": from, "born": fx.now, "life": seconds, "high": high}
 
 
+## A stimulant glows under his skin and his haste draws light behind him: told anew each frame while it lasts.
+func fire_up(u: RefCounted) -> void:
+	if not _veins.has(u.id):
+		_veins[u.id] = {"k": 0.0, "was": Vector3.INF, "then": fx.now}
+	_veins[u.id]["seen"] = fx.now
+
+
+func _show_veins() -> void:
+	for id: int in _veins.keys():
+		var v: Dictionary = _veins[id]
+		var o: Variant = fx.units.by_id.get(id)
+		if o == null:
+			_veins.erase(id)
+			continue
+		var on: bool = v.seen >= fx.now - 0.001
+		var k: float = move_toward(v.k, 1.0 if on else 0.0, (fx.now - v.then) * 4.0)
+		if k != v.k:
+			for m: MeshInstance3D in o.get("meshes", []):
+				m.set_instance_shader_parameter("veins", k)
+		v.k = k
+		var at: Vector3 = o.n.position + Vector3(0, 0.55, 0)
+		if on and v.was != Vector3.INF and at.distance_to(v.was) > 0.01 and at.distance_to(v.was) < 1.2:
+			var side: Vector3 = (at - v.was).cross(Vector3.UP).normalized() * 0.17
+			for q: Vector3 in [side, -side + Vector3(0, 0.3, 0)]:
+				fx.ribbon(fx.LIGHT, v.was + q, at + q, 0.07, v.then, fx.now, 0.30, Color(1.0, 0.56, 0.20))
+		v.was = at
+		v.then = fx.now
+		if not on and k <= 0.0:
+			_veins.erase(id)
+
+
 # --- what is told ---
 
 ## Before the events of a tick are drawn: who ended what, and which events belong to a spell.
@@ -275,6 +326,7 @@ func hear(w: RefCounted) -> void:
 		_casts.clear()
 		_zones.clear()
 		_stands.clear()
+		_veins.clear()
 		flying.clear()
 	_was = w.tick
 	for e: Dictionary in w.events:
@@ -342,7 +394,8 @@ func sign_of(buff: String) -> Callable:
 
 # --- a frame ---
 
-func show_all(delta: float) -> void:
+func show_all(_delta: float) -> void:
+	_show_veins()
 	for id: int in flying.keys():
 		var f: Dictionary = flying[id]
 		var k: float = (fx.now - f.born) / f.life
@@ -371,4 +424,4 @@ func show_all(delta: float) -> void:
 
 
 func count() -> Dictionary:
-	return {"stands": _stands.size(), "flying": flying.size(), "casts": _casts.size()}
+	return {"stands": _stands.size(), "flying": flying.size(), "casts": _casts.size(), "veins": _veins.size()}
