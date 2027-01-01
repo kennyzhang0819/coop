@@ -1485,32 +1485,6 @@
    }
   }
  },
- "sporecaller": {
-  "faction": "plants",
-  "height": 1.12,
-  "wide": 1.22,
-  "tris": 2180,
-  "stride": 0.34,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "sporecap": {
   "faction": "beasts",
   "height": 1.2,

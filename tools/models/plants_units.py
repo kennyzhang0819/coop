@@ -218,64 +218,6 @@ def bulb():
     m.build()
 
 
-def sporecaller():
-    """A wide cap, dark as a plum, with the team's rim and pale spots; a pale stout stalk; two lamps on stalks; stubby roots; a light on top."""
-    m = Model("sporecaller", "plants")
-    m.bone("body", (0, 0, 0.2))
-    m.bone("cap", (0, 0, 0.66), "body")
-    m.bone("lamp.L", (0.12, 0.26, 0.62), "body")
-    m.bone("tip", (0.2, 0, 1.12), "cap")
-    m.bone("arm.L", (0.06, 0.2, 0.46), "body")
-    m.bone("foot.L", (0.0, 0.12, 0.2), "body")
-    m.add(both(*toes((0.0, 0.13, 0.18), 0.22, "foot.L", (-25, 35), True, "husk")))
-    m.add(tube([(0, 0, 0.1), (0, 0, 0.2), (0.01, 0, 0.36), (0, 0, 0.56), (0, 0, 0.72)], [0.17, 0.225, 0.215, 0.17, 0.19], 12, "cream", ridge=(6, 0.06), smooth=50), bone="body")
-    m.add(whorl((0, 0, 0.47), (0, 0, -1), 7, 0.25, 0.2, 28, "husk", 26, 25, 0.15), bone="body")   # a ragged collar
-    m.add(both(limb((0.05, 0.18, 0.47), (0.22, 0.27, 0.34), 0.06, 0.05, "cream", 6).on("arm.L"), tube([(0.2, 0.26, 0.35), (0.29, 0.25, 0.36), (0.36, 0.21, 0.4)], [0.05, 0.04, 0], 5, "bone").on("arm.L")))
-    m.add(hull([(0.2, 0.0, 0.5), (0.2, 0.09, 0.56), (0.18, 0.1, 0.61), (0.21, 0.02, 0.6), (0.24, 0, 0.555), (0.12, 0.05, 0.55)], bevel=0, both=True).glow(HOT, SAP, (0.25, 0, 0.56), 0.13), bone="body")
-    # The cap: gills below, a rolled rim in the team's colour, spots that lie on it.
-    n = 18
-    cap = [(0.68, 0.42), (0.76, 0.5), (0.87, 0.45), (0.98, 0.33), (1.05, 0.18), (1.075, 0.0)]
-    bump = lambda x, y, z: (x * (1 + 0.035 * math.sin(3 * math.atan2(y, x) + 1)), y * (1 + 0.035 * math.sin(3 * math.atan2(y, x) + 1)), z)
-    m.add(lathe([(0.7, 0.4)] + cap[1:], n, "plum", 50, "z").warp(bump), bone="cap")
-    m.add(lathe([(0.655, 0.40), (0.635, 0.49), (0.68, 0.545), (0.755, 0.53), (0.775, 0.48), (0.72, 0.42)], n, smooth=50, axis="z").warp(bump).team(), bone="cap")
-    m.add(lathe([(0.6, 0.12), (0.655, 0.46), (0.7, 0.46)], n, "husk", 25, "z").warp(lambda x, y, z: (x, y, z)).set(lift=-0.05), bone="cap")
-    rnd = random.Random(5)
-    for a, r, s in ((20, 0.3, 0.1), (85, 0.36, 0.085), (140, 0.28, 0.105), (200, 0.37, 0.09), (255, 0.27, 0.1), (315, 0.37, 0.095), (52, 0.44, 0.05), (112, 0.45, 0.045), (170, 0.43, 0.05), (232, 0.44, 0.045), (285, 0.45, 0.05), (345, 0.44, 0.05)):
-        c, q = math.cos(math.radians(a)), math.sin(math.radians(a))
-        z = float(np.interp(r, [0.0, 0.18, 0.33, 0.45, 0.5], [1.075, 1.05, 0.98, 0.87, 0.78]))
-        slope = float(np.interp(r, [0, 0.2, 0.36, 0.45], [0.1, 0.35, 0.95, 1.7]))
-        m.add(lathe([(-0.03, s), (0.02, s * 0.92), (0.045, s * 0.5), (0.05, 0)], 7, "cream", 30).aim((c * slope, q * slope, 1)).move(c * r, q * r, z).set(lift=0.06), bone="cap")
-    m.add(team(whorl((0, 0, 1.05), (0, 0, 1), 5, 0.17, 0.13, 52, bend=20, r=0.05)), bone="cap")
-    m.add(lathe([(-0.02, 0.06), (0.05, 0.075), (0.14, 0)], 7, axis="z").move(0, 0, 1.08).glow(HOT, SAP, (0, 0, 1.18), 0.13), bone="cap")
-    m.add(both(tube([(0.05, 0.16, 0.55), (0.14, 0.4, 0.58), (0.2, 0.56, 0.72), (0.23, 0.6, 0.86)], [0.045, 0.035, 0.028, 0.02], 6, "plum").on("lamp.L"), lathe([(-0.09, 0), (-0.03, 0.065), (0.04, 0.06), (0.1, 0)], 7, axis="z").move(0.24, 0.6, 0.92).glow(HOT, SAP, (0.24, 0.6, 0.94), 0.11).on("lamp.L")))
-    m.info["stride"] = 0.34
-
-    def idle(t):
-        b = wave(t)
-        return {"cap": dict(r=(2.5 * wave(t, 1, 0.25), 2.5 * b, 0), s=(1 + 0.02 * b, 1 + 0.02 * b, 1 - 0.03 * b)), "body": dict(s=(1, 1, 1 + 0.015 * b)), "lamp.L": (6 * wave(t, 1, 0.1), 5 * b, 0), "lamp.R": (-6 * wave(t, 1, 0.3), 5 * wave(t, 1, 0.4), 0), "arm.L": (0, 5 * b, 0), "arm.R": (0, 5 * wave(t, 1, 0.3), 0)}
-
-    def walk(t):
-        d = {"body": dict(p=(0, 0, 0.035 * abs(wave(t))), r=(9 * wave(t, 1, 0.02), 5, 5 * wave(t, 1, 0.25))), "cap": (-8 * wave(t, 1, -0.08), 5 * wave(t, 2, 0.1), 0), "lamp.L": (10 * wave(t, 2), 8 * wave(t), 0), "lamp.R": (-10 * wave(t, 2), -8 * wave(t), 0), "arm.L": (0, 18 * wave(t, 1, 0.25), 0), "arm.R": (0, -18 * wave(t, 1, 0.25), 0)}
-        for s, ph in (("L", 0.0), ("R", 0.5)):
-            a, k = step(t, ph, 28, 0.05)
-            d["foot." + s] = dict(r=(0, a, 0), p=(0, 0, k))
-        return d
-
-    def attack(t):   # the cap draws in and puffs
-        k = curve(t, (0, 0), (0.22, -1), (0.32, 1), (0.6, 0.2), (1, 0))
-        return {"cap": dict(r=(0, 14 * max(0, k) - 6 * min(0, k) * -1, 0), s=(1 + 0.12 * k, 1 + 0.12 * k, 1 - 0.16 * k)), "body": (0, 7 * k, 0), "arm.L": (0, -60 * abs(k), 0), "arm.R": (0, -60 * abs(k), 0), "lamp.L": (0, -14 * k, 0), "lamp.R": (0, -14 * k, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.6, 1), (0.72, 0.94), (1, 1))
-        return {"root": dict(r=(70 * k, -30 * k, 0), p=(0, 0.1 * k, 0.16 * k)), "cap": dict(r=(20 * k, 0, 0), s=(1 + 0.08 * k, 1 + 0.08 * k, 1 - 0.35 * k)), "lamp.L": (-40 * k, 0, 0), "lamp.R": (-30 * k, 0, 0)}
-    m.clip("idle", 2.6, idle, True)
-    m.clip("walk", 0.5, walk, True)
-    m.clip("attack", 0.8, attack, hit=0.25)
-    m.clip("death", 0.9, death)
-    fit(m, 0.92)
-    m.build()
-
-
 def burstpod():
     """A round wooden husk, split open in front over a blazing white core, spines swept back, many short legs, a collar of the team's leaves."""
     m = Model("burstpod", "plants")

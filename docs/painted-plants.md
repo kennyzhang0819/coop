@@ -48,3 +48,9 @@ A leaf with teeth is longer than its path, and what lay beyond the end was paint
 A flower that opens only in the dark: a pale moonflower with one light in it for a face, a hood like a folded leaf, a bell of night petals instead of legs, an arm grown into a scythe, two leaves of the owner's streaming from his neck. His owner nearly always sees him cloaked, so he was made by his outline first. The cloak took all paint away; now a baked body keeps some of its own skin under it (`_ghost` in `view/states3d.gd`, `skinned` in `fx_ghost.gdshader`), his face, scarves and blade most. Shadow Step has a clip (`blink_dark`): he comes out of the dark as a closed bud and bursts open. Merging has none, as the sim takes both away at once: that is for the Elder Bloom's `grow`, which plays slower the longer it takes. Deaths: sinks into his petals; torn; goes up like a moth in a candle. Weak: in a crowd of cloaked ones blades and scarves tangle.
 
 ![In grey: Thornblade, Glaive Fern, Nightthorn, Ironbark](images/units/plants-grey.jpg)
+
+## Sporecaller
+
+![Near by, in the game, and how he calls the storm](images/units/sporecaller.jpg)
+
+An old priest of a mushroom, the pale one among the Plants: a cap like a mitre with a fallen tip and a torn fringe, five flames of the owner's on it, a stole, a beard of threads, a crook with a censer of spores that swings by itself. He shuffles on his staff, dozes off and starts up. `storm`: he throws up his arms, and the cap opens over him with its gills ablaze. `backfire`: an open hand goes out, closes, is torn back. Both also play over his steps (`upper`). Deaths: the cap comes down over him like a lid; it sails off; it shrivels. Weak: seen from behind his face and hands are under the cap, so Backfire is told by its bolt alone.
