@@ -31,6 +31,7 @@ Cmd does what Ctrl does.
 | Letters on the card | whatever stands there; `k` in the data. S is a den's larvae |
 | B, V | the houses to build, two pages, whoever is selected; afterwards he is selected again |
 | Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
+| An ability's key, with Quick cast on | shows it while held, casts at the pointer when let go |
 | Escape | puts away what is aimed, closes a page, stops production, then cancels the last in the queue |
 | Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
 | Tab, Shift+Tab | next kind in the selection |
