@@ -19,6 +19,7 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	play = board.play
@@ -203,8 +204,11 @@ func as_marshal() -> void:
 	run(0.1)
 	await frame()
 	var range_: RefCounted = mine("archer_range")[0]
-	ok(sel.ids.size() == 2 and range_.id in sel.ids, "a game starts with the houses that make units in hand")
-	ok(sel.group(1).size() == 8 and sel.group(2).size() == 2, "the squad is group 1, the houses group 2")
+	ok(sel.ids == [hall.id] and sel.group(1).is_empty(), "a game starts with the hall in hand, the groups are free")
+	sel.put(sel.army())
+	sel.set_group(1, false, false)
+	sel.put(sel.makers())
+	sel.set_group(2, false, false)
 	var row := mine("archer")
 	for u: RefCounted in mine("sapper"):
 		world.gone(u)
@@ -280,7 +284,7 @@ func as_marshal() -> void:
 	await key(KEY_G)
 	ok(first(miner).get("t", "") == "mine" and sel.idlers().is_empty(), "G sends him back")
 	await key(KEY_S)
-	var patches: Array = world.crews.values()[0].keys().map(world.unit).filter(func(u: RefCounted) -> bool: return u.id != world._place_of(miner)[1] and sel.at(body(u)) == u)
+	var patches: Array = world._ore_near(home).filter(func(u: RefCounted) -> bool: return sel.at(body(u)) == u)
 	ok(not patches.is_empty(), "patches under the pointer")
 	var patch: RefCounted = patches[0]
 	await right(body(patch))
