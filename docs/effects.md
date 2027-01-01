@@ -32,7 +32,7 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 
 `view/hearths3d.gd` makes them live. Twice a second it looks which houses are in the picture and not in the fog, and only these cost anything.
 
-- **Bones** with these names, on any model, no mesh needed: `smoke` (rises and drifts), `steam` (white, quicker), `spark` (flies up and away from the middle), `glow` (embers and a small light; green of the Plants, violet of the Blight). Several: `smoke2`, `smoke3`. **The scale of the bone is how much**: 0 is off, so a clip can strike sparks in time. While the house makes or learns something (`queue`) it is twice as much. Models from before these names stand in `STAND_IN`.
+- **Bones** with these names, on any model, no mesh needed: `smoke` (rises and drifts), `steam` (white, quicker), `spark` (flies up and away from the middle), `glow` (embers and a small light; amber of the Plants, violet of the Blight). Several: `smoke2`, `smoke3`. **The scale of the bone is how much**: 0 is off, so a clip can strike sparks in time. While the house makes or learns something (`queue`) it is twice as much. Models from before these names stand in `STAND_IN`.
 - **Hurt**: under 66% of its health a house shows it, under 33% badly, in the way of who built it, larger on a larger house. Humans: dark smoke, then fire on the roof. Beasts: bile runs down the walls into pools. Plants: leaves fall, yellow, then brown, and the ground about them dries. Blight: violet smoke, then violet fire. Soot creeps over painted walls. Mended, all of it stops.
 - Cost: a town of 24 badly hurt houses takes 0.4 ms a frame on the processor (`tests/hearths_check.gd`). Pictures: `tools/house_shot.gd`.
 

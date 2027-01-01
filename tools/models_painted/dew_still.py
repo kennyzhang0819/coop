@@ -1,5 +1,5 @@
 """The Dew Still: a stalk that winds up to three bells, and four cupped leaves that hand the dew on, one to the next, down into a bowl.
-At the bowl drinks a snail; its shell is the owner's. It looks along -y, as all houses do."""
+At the bowl drinks a fat ladybird; its wing cases are the owner's. It looks along -y, as all houses do."""
 from brush import *
 from model import Model
 from plants_brush import *
@@ -14,7 +14,7 @@ CUPS = [(V(0.03, 0.42, 1.60), V(0.36, 0.10, 1.68), V(0.50, -0.10, 1.56)),
         (V(-0.06, 0.45, 0.84), V(0.38, 0.00, 0.88), V(0.54, -0.22, 0.75)),
         (V(0.04, 0.44, 0.46), V(-0.36, -0.06, 0.52), V(-0.44, -0.30, 0.40))]
 BOWL = V(0.02, -0.46, 0.14)
-SNAIL = V(0.56, -0.60, 0.05)
+BEETLE = V(0.54, -0.58, 0.03)
 BELLS = ((-0.26, 0.02, 1.98), (0.02, -0.20, 2.10), (0.26, 0.06, 1.94))
 
 
@@ -97,34 +97,52 @@ def bowl():
     return out
 
 
-def snail():
-    """It looks along -x, toward the bowl."""
-    at = SNAIL
-    own = lambda c: c.P - at
+def ladybird():
+    """Fat and round, looking along -x, toward the bowl; its wing cases are the owner's."""
+    at = BEETLE
+    mid = at + V(0.06, 0, 0.13)
+    R = V(0.235, 0.205, 0.215)
+    out = [ball(1.0, 9, 36, lambda c: plain(c, mix(tile(c, "#1d1715"), tile(c, "#40352e"), step(0.1, 0.6, c.N[:, 2])), 0.5, edge="#6a5a4c", edgy=0.3)).scale(R[0] * 0.90, R[1] * 0.88, 0.10).move(*(mid - (0, 0, 0.02))).on("beetle").set(name="belly", dens=0.7, ghost=True)]
 
-    def skin(c):
-        p = own(c)
-        a = mix(tile(c, "#a98a62"), tile(c, "#dcc79c"), step(0.0, 0.5, c.N[:, 2] + 0.3 * hand(c.P, 0.08, 3)))
-        return plain(c, mix(a, tile(c, "#8a6a4a"), step(0.05, 0.03, p[:, 2])), 0.4, edge="#f0e2bc", edgy=0.4)
-    L = lambda pts, r: Limb([at + V(*p) for p in pts], r, 0.003, 0, 0.05)
-    out = [grown([L([(0.24, 0.02, 0.03), (0.08, 0, 0.055), (-0.10, 0, 0.06), (-0.22, 0, 0.13), (-0.27, 0, 0.21)], [0.025, 0.085, 0.095, 0.080, 0.075])], 360, 0.02, 0.008, skin).on(lambda v: {"snail": 1 - smooth((at[0] - 0.10 - v[:, 0]) / 0.10), "snailhead": smooth((at[0] - 0.10 - v[:, 0]) / 0.10)}).set(name="snail", dens=1.3, ghost=True)]
-    for q in (1, -1):
-        r = at + V(-0.28, 0.04 * q, 0.25)
-        t = r + V(-0.06, 0.06 * q, 0.15)
-        out.append(limb([r, (r + t) / 2, t], [0.020, 0.016, 0.014], (5, 3), (14, 16), spike("#dcc79c", "#a98a62", 0.1), up=(1, 0, 0)).on(f"horn.{'L' if q > 0 else 'R'}").set(name="horn", ghost=True))
-        out.append(ball(0.034, 7, 24, lambda c: plain(c, mix(tile(c, "#f4ead0"), tile(c, "#20160f"), step(0.1, 0.25, -c.N[:, 0])), 0.3, edgy=0.0)).move(*t).on(f"horn.{'L' if q > 0 else 'R'}").set(name="snail's eye", dens=1.5, ghost=True))
+    def case(c):
+        p = (c.P - mid) / R
+        g = 0.44 + 0.12 * step(0.1, 0.6, c.N[:, 2])
+        col = np.repeat(g[:, None], 3, 1).astype(np.float32)
+        d = np.full(c.n, 9.0)
+        for x, y, r in ((-0.52, 0.50, 0.20), (0.06, 0.34, 0.23), (0.10, 0.84, 0.20), (0.62, 0.44, 0.21)):
+            q = norm(V(x, y, math.sqrt(max(0.02, 1 - x * x - y * y))))
+            n = norm(p * (1, 1, 1))
+            d = np.minimum(d, np.linalg.norm(np.column_stack([n[:, 0], np.abs(n[:, 1]), n[:, 2]]) - q, axis=1) / r)
+        dot = step(1.0, 0.92, d)
+        seam = step(0.050, 0.035, np.abs(p[:, 1])) * (p[:, 2] > 0)
+        under = ((c.q[:, 2] < -0.5)).astype(np.float32)
+        dark = np.maximum(np.maximum(dot, seam), under)
+        return plain(c, mix(col, tile(c, "#1d1512"), dark), 0.3, edge="#d8d0c8", edgy=0.4, team=(1 - dark).astype(np.float32))
+    for q, s in ((1, "L"), (-1, "R")):
+        def fn(u, v, q=q):
+            a = np.pi * (1 - u if q > 0 else u)                        # from the front round its flank to the back
+            b = v * 0.5 * np.pi
+            n = np.stack([-np.cos(a) * np.cos(b), q * np.sin(a) * np.cos(b), np.sin(b)], -1)
+            return mid + n * R
+        out.append(sheet(fn, (9, 5), (72, 44), 0.018, case).on(f"case.{s}").set(name="wing case", dens=1.5, ghost=True, soft=70))
+        p = [mid + V(-0.06, 0.05 * q, 0.10), mid + V(0.10, 0.12 * q, 0.14), mid + V(0.30, 0.15 * q, 0.10)]
+        out.append(leaf(p, 0.10, (0, 0, 1), cup=0.2, profile="petal", thick=0.012, lo=(3, 4), puff=0, veins=4, skin=blade("#d8ceaa", "#b79a68", "#f6f0da", rim=0.6, lit=q)).on(f"wing.{s}").set(name="wing", dens=0.6, ghost=True))
+        for k, x in enumerate((-0.10, 0.04, 0.17)):
+            o = mid + V(x, 0.15 * q, -0.05)
+            out.append(limb([o, o + (0.01 * (k - 1), 0.08 * q, 0.03), o + (0.03 * (k - 1), 0.125 * q, -0.085)], [0.024, 0.020, 0.014], (4, 4), (14, 18), spike("#40352e", "#1d1715", 0.1), up=(1, 0, 0)).on("beetle").set(name="leg", dens=0.5, ghost=True))
 
-    def shell(c):
-        """A whorl of the owner's colour on both sides, with a cream line winding in."""
-        p = own(c) - V(0.05, 0, 0.255)
-        r, a = np.hypot(p[:, 0], p[:, 2]), np.arctan2(p[:, 2], p[:, 0])
-        w = (r / 0.088 - a / TAU) % 1.0
-        line = step(0.20, 0.12, np.minimum(w, 1 - w))
-        g = 0.42 + 0.16 * step(0.3, 0.6, w)
-        k = (1 - line)
-        col = mix(np.repeat(g[:, None], 3, 1).astype(np.float32), tile(c, "#ead9ac"), line)
-        return plain(c, col, 0.35, edge="#e0d8c8", edgy=0.4, team=k.astype(np.float32))
-    out.append(ball(1.0, 15, 70, shell).scale(0.225, 0.150, 0.225).move(*(at + V(0.05, 0, 0.255))).on("shell").set(name="shell", dens=1.5, ghost=True))
+    def face(c):
+        p = c.P - (mid + V(-0.265, 0, 0.01))
+        a = mix(tile(c, "#1d1715"), tile(c, "#3c322c"), step(0.1, 0.6, c.N[:, 2]))
+        a = mix(a, tile(c, "#efe3c0"), step(0.056, 0.048, np.hypot(np.abs(p[:, 1]) - 0.100, 1.0 * (p[:, 2] - 0.050))) * (p[:, 0] > -0.06))
+        e = np.hypot(np.abs(p[:, 1]) - 0.055, p[:, 2] - 0.040) + 9 * (p[:, 0] > -0.055)
+        a = mix(a, tile(c, "#f8efd6"), step(0.036, 0.030, e))
+        a = mix(a, tile(c, "#140e0c"), step(0.020, 0.015, e))
+        return plain(c, a, 0.35, edge="#8a7a6a", edgy=0.3)
+    out.append(ball(1.0, 10, 50, face).scale(0.118, 0.155, 0.125).move(*(mid + V(-0.265, 0, 0.01))).on("beetlehead").set(name="ladybird's head", dens=1.7, ghost=True))
+    for q, s in ((1, "L"), (-1, "R")):
+        r = mid + V(-0.335, 0.05 * q, 0.09)
+        out.append(limb([r, r + V(-0.06, 0.05 * q, 0.09), r + V(-0.12, 0.07 * q, 0.11), r + V(-0.15, 0.08 * q, 0.10)], [0.013, 0.011, 0.012, 0.022], (4, 5), (12, 22), spike("#40352e", "#1d1715", 0.1), up=(0, 1, 0.3)).on(f"horn.{s}").set(name="feeler", dens=0.7, ghost=True))
     return out
 
 
@@ -147,12 +165,13 @@ def dew_still(textures=True):
     m.bone("tip", BELLS[1], "stalk2")
     for k in (0, 1):
         m.bone(f"drop{k}", (0, 0, 0))
-    m.bone("snail", SNAIL)
-    m.bone("snailhead", SNAIL + (-0.12, 0, 0.07), "snail")
-    m.bone("shell", SNAIL + (0.05, 0, 0.10), "snail")
+    m.bone("beetle", BEETLE)
+    m.bone("beetlehead", BEETLE + (-0.10, 0, 0.13), "beetle")
     for s, q in (("L", 1), ("R", -1)):
-        m.bones[f"horn.{s}"] = (tuple(SNAIL + V(-0.28, 0.04 * q, 0.25)), "snailhead")
-    m.add(stalk(), cups(), bells(), bowl(), snail())
+        m.bones[f"case.{s}"] = (tuple(BEETLE + V(-0.13, 0.02 * q, 0.26)), "beetle")
+        m.bones[f"wing.{s}"] = (tuple(BEETLE + V(0.0, 0.05 * q, 0.23)), "beetle")
+        m.bones[f"horn.{s}"] = (tuple(BEETLE + V(-0.24, 0.05 * q, 0.20)), "beetlehead")
+    m.add(stalk(), cups(), bells(), bowl(), ladybird())
     import dew_still_motion
     dew_still_motion.clips(m)
     m.build(textures)

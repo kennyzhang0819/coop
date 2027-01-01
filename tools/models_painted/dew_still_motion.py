@@ -66,18 +66,22 @@ def clips(m):
             p.turn(n, y=q * 6 * wave(t, 2, 0.3), x=3 * wave(t, 1, 0.2))
 
     def idle(p, t):
-        """The snail drinks, lifts its head when a drop falls, and its horns draw in and out."""
+        """The ladybird drinks, starts back when a drop falls, and now and then lifts its wing cases to shake the spray off."""
         sway(p, t)
-        ring = drops(p, t)
+        drops(p, t)
         sip = ease(t, (0.02, 0), (0.10, 1), (0.30, 1), (0.345, 0, "out"), (0.52, 0), (0.60, 1), (0.80, 1), (0.845, 0, "out"), (1, 0))
-        p.turn("snailhead", y=-24 * sip + 3 * wave(t, 6) * sip).move("snailhead", -0.03 * sip, 0, 0)
+        start = ease((t - 0.345) % 0.5, (0, 0), (0.02, 1, "out"), (0.10, 0), (0.5, 0))
+        p.turn("beetlehead", y=-20 * sip + 4 * wave(t, 8) * sip, z=14 * ease(t, (0.37, 0), (0.40, 1), (0.46, 1), (0.49, 0)))
+        p.move("beetle", 0.035 * start, 0, 0).turn("beetle", y=-7 * sip + 5 * start)
+        shake = ease(t, (0.39, 0), (0.42, 1, "out"), (0.47, 1), (0.50, 0))
+        b = math.sin(2 * math.pi * 40 * t)
         for s, q in (("L", 1), ("R", -1)):
-            shy = 0.55 * ease((t - 0.345 - 0.01 * (q > 0)) % 0.5, (0, 0), (0.02, 1, "out"), (0.10, 0), (0.5, 0))
-            p.size(f"horn.{s}", (1, 1, 1 - shy)).turn(f"horn.{s}", x=8 * wave(t, 3, 0.25 * (q > 0)), y=10 * wave(t, 2, 0.3 * (q > 0)))
-        p.move("shell", 0, 0, 0.008 * wave(t, 4)).turn("shell", y=2 * wave(t, 2))
+            p.turn(f"horn.{s}", x=10 * wave(t, 3, 0.25 * (q > 0)), y=12 * wave(t, 5, 0.3 * (q > 0)) - 25 * start)
+            p.turn(f"case.{s}", z=q * 38 * shake, y=-22 * shake)
+            p.turn(f"wing.{s}", z=q * (24 + 10 * b) * shake).size(f"wing.{s}", 0.35 + 0.65 * shake)
 
     def death(p, t):
-        """All it holds comes down at once; the stalk sinks winding, leaves hang, and the snail shuts itself in and rolls away."""
+        """All it holds comes down at once; the stalk sinks winding, leaves hang, and the ladybird opens its wings and is gone."""
         s = t * 2.2
         jolt = settle(s, 0, 1, 5, 4)
         down = ease(s, (0.25, 0), (1.35, 1, "in"))
@@ -104,13 +108,13 @@ def clips(m):
         p.size("pool", (1 + 0.15 * max(flood, 0), 1 + 0.15 * max(flood, 0), max(0.05, 1 + 1.4 * flood)))
         p.size("bowl", (1 + 0.14 * down, 1 + 0.14 * down, 1 - 0.55 * down))
         p.size("glow", max(1 - down, 0.001))
-        shut = ease(s, (0.02, 0), (0.22, 1))
-        p.size("snailhead", max(1 - shut, 0.001))
-        for n in "LR":
-            p.size(f"horn.{n}", max(1 - shut, 0.001))
-        roll = ease(s, (0.45, 0), (2.0, 1))
-        p.move("snail", 1.25 * roll, -0.35 * roll, 0.10 * math.sin(math.pi * min(roll * 2, 1)) * (roll < 0.5))
-        p.size("snail", ease(s, (1.7, 1), (2.1, 0.001)))
-        p.turn("shell", y=620 * roll).move("shell", 0, 0, -0.02 * shut)
+        wide = ease(s, (0.10, 0), (0.30, 1, "out"))
+        up = ease(s, (0.30, 0), (1.9, 1, "in"))
+        b = math.sin(s * 44)
+        for n, q in (("L", 1), ("R", -1)):
+            p.turn(f"case.{n}", z=q * 62 * wide, y=-34 * wide)
+            p.turn(f"wing.{n}", z=q * 62 * wide, x=q * 34 * b * wide).size(f"wing.{n}", 0.35 + 1.15 * wide)
+        p.move("beetle", 1.3 * up + 0.10 * math.sin(s * 7) * up, -0.9 * up, 2.3 * up + 0.10 * wide).turn("beetle", y=-26 * wide, z=150 * ease(s, (0.25, 0), (0.9, 1)))
+        p.size("beetle", ease(s, (1.6, 1), (2.0, 0.001)))
     m.clip("idle", 7.0, idle, True)
     m.clip("death", 2.2, death, False, fades=[0.4, 2.0])
