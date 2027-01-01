@@ -8,14 +8,17 @@ uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic; // the 
 uniform sampler2D stuff : filter_linear_mipmap_anisotropic; // hollows, metal, under 0.5 how much light comes through, light
 uniform vec3 owner : source_color = vec3(0.18, 0.5, 0.94);
 uniform float tone = 1.0;
+uniform float tall = 2.0; // cells: the head is louder than the feet
 uniform float glow = 1.25;
 instance uniform float life = 1.0; // to 0 as it withers, set by units3d.gd
 instance uniform float charred = 0.0; // burnt: 0 to 1, set by fx_hd.gd
 instance uniform float coals = 0.0; // what still glows in it: comes and goes
 
+varying float high;
 varying float open_; // how much sun the painted shade lets through
 
 void vertex() {
+	high = VERTEX.y / tall;
 	open_ = paint_open((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
@@ -42,7 +45,7 @@ void fragment() {
 	NORMAL_MAP = vec3(texture(bumps, UV).xy, 1.0);
 	NORMAL_MAP_DEPTH = 1.5;
 	vec3 col = dyed(c);
-	col = max(mix(vec3(paint_grey(col)), col, 1.12), vec3(0.0)) * 1.34; // units are a step louder than the land
+	col = max(mix(vec3(paint_grey(col)), col, 1.12), vec3(0.0)) * mix(1.26, 1.44, smoothstep(0.45, 0.85, high)); // units are a step louder than the land, their heads most
 	col = mix(vec3(paint_grey(col)) * vec3(0.66, 0.56, 0.50), col, life) * tone;
 	float soot = 0.0, crumb = 0.0;
 	if (charred > 0.0) {
@@ -51,6 +54,7 @@ void fragment() {
 	}
 	col = mix(col, vec3(0.030, 0.026, 0.034) + col * 0.10, soot);
 	painted(col, s.r, s.g * (1.0 - soot), ALBEDO, EMISSION);
+	ALBEDO *= 1.24; // and come off it on the sunny side
 	float shine = s.a * mix(0.04, 1.0, life) * (1.0 - 0.8 * soot);
 	ALBEDO *= 1.0 - shine;
 	EMISSION = mix(EMISSION, c.rgb * glow, shine);
