@@ -54,6 +54,12 @@ func rules() -> void:
 	ok(b.owner == 0 and b.hp == 4000.0 and m.feeders.size() == 3, "the bell is ours, and three feeders stand")
 	ok(m.goals(w)[0].size() == 3 and m.strongholds(w).size() == 3, "three objectives, three strong points")
 	ok(range(8).all(func(i: int) -> bool: return m._sides[i].size() == int(m.d.assaults[i].sides)), "sides are drawn for each assault")
+	# what a newcomer is told
+	var told := run(w, 12)
+	ok(said(told, "note").size() == 1 and said(told, "toll").is_empty(), "a first note says where the bell stands")
+	var guest: RefCounted = w.spawn("archer", 0, w.near_free(b.pos + Vector2(10, 0)))
+	ok(said(run(w, 2), "toll").size() == 1, "who comes near is told that he can ring, once")
+	w.gone(guest)
 	# the tolls
 	var near_: RefCounted = w.spawn("brute", 2, w.near_free(b.pos + Vector2(8, 0)))
 	var great: RefCounted = w.spawn("hulk", 2, w.near_free(b.pos + Vector2(-9, 0)))
@@ -100,6 +106,24 @@ func rules() -> void:
 		w.kill(w.unit(i), null)
 	run(w, 2)
 	ok(m.beaten == 1, "all of it dead: beaten")
+	# room to dodge
+	var boss: RefCounted = w.spawn("bellbreaker", 2, w.near_free(b.pos + Vector2(30, 0)))
+	w.mission.bosses.add(w, boss)
+	w.add_buff(boss, "stun", 30.0)
+	var at: Vector2 = b.pos + Vector2(-2, 12)
+	var crowd: Array = []
+	for i in 24:
+		crowd.append(w.spawn(["howitzer", "archer", "sapper", "thunderer"][i % 4], 0, w.near_free(at + Vector2.from_angle(i * 2.4) * 0.95 * sqrt(i))))
+	run(w, 1)
+	w.mission.bosses.mark(w, boss, at, w.mission.bosses.all[0].d.acts[0])
+	for u: RefCounted in crowd:
+		w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": at + (u.pos - at).normalized() * 8.0}})
+	run(w, 2.5)
+	ok(crowd.all(func(u: RefCounted) -> bool: return u.hit_tick < 0), "a crowd with Howitzers that steps out at once is not hit by the Bellbreaker")
+	ok(m.strongholds(w).any(func(x: Dictionary) -> bool: return x.kind == "boss" and x.hp == boss.hp and not x.fights), "his health is told")
+	for u: RefCounted in crowd + [boss]:
+		w.gone(u)
+	w.mission.bosses.all.clear()
 	# a feeder
 	b.hp = 2000.0
 	w.kill(w.unit(m.feeders[1].id), null)

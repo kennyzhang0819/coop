@@ -14,6 +14,7 @@ static var _up: Node
 
 var _shape: ImageTexture
 var _name := ""
+var _mission := {}
 var _tone := DARK
 var _view := RID()
 var _canvas := RID()
@@ -22,7 +23,8 @@ var _part := 0.0
 var _shares: Array[Vector2] = [Vector2(0.0, 1.0)] # from and to, one for each that builds
 
 
-static func over(node: Node, name: String, map: Dictionary, look: Dictionary) -> Node:
+## `mission`, as prepare.gd lists them: then one sees its picture and what it is about, not the map.
+static func over(node: Node, name: String, map: Dictionary, look: Dictionary, mission := {}) -> Node:
 	if is_instance_valid(_up) and _up.is_inside_tree() and not _up.is_queued_for_deletion():
 		_up._shares.append(Vector2(_up._part, lerpf(_up._part, _up._shares[-1].y, 0.6)))
 		return _up
@@ -31,6 +33,7 @@ static func over(node: Node, name: String, map: Dictionary, look: Dictionary) ->
 	steps.clear()
 	l._name = name
 	l._tone = look.get("void", DARK)
+	l._mission = mission
 	node.add_child(l)
 	if node.is_inside_tree() and DisplayServer.get_name() != "headless" and RenderingServer.render_loop_enabled:
 		l._shape = ImageTexture.create_from_image(picture(map, look))
@@ -95,6 +98,10 @@ static func picture(map: Dictionary, look: Dictionary) -> Image:
 func _draw_on(to: RID, s: Vector2, what: String, part: float) -> void:
 	RenderingServer.canvas_item_clear(to)
 	RenderingServer.canvas_item_add_rect(to, Rect2(Vector2.ZERO, s), _tone.darkened(0.3))
+	var art: Texture2D = Brush.tex("missions/" + _mission.id) if not _mission.is_empty() else null
+	if art != null:
+		_tell(to, s, art, what, part)
+		return
 	var k := minf(s.x * 0.5 / _shape.get_width(), s.y * 0.6 / _shape.get_height())
 	var box := Rect2(Vector2.ZERO, _shape.get_size() * k)
 	box.position = Vector2((s.x - box.size.x) / 2.0, s.y * 0.12)
@@ -105,3 +112,30 @@ func _draw_on(to: RID, s: Vector2, what: String, part: float) -> void:
 	RenderingServer.canvas_item_add_rect(to, bar, Color(LIGHT, 0.15))
 	RenderingServer.canvas_item_add_rect(to, Rect2(bar.position, Vector2(bar.size.x * clampf(part, 0.0, 1.0), bar.size.y)), LIGHT)
 	Brush.font(false).draw_string(to, Vector2(0, s.y * 0.87 + 34 * u), what, HORIZONTAL_ALIGNMENT_CENTER, s.x, int(21 * u), Color(LIGHT, 0.7))
+
+
+## The mission's picture over the whole window, and low at the left its name, what it is about and its aims.
+func _tell(to: RID, s: Vector2, art: Texture2D, what: String, part: float) -> void:
+	var size := art.get_size()
+	var q := minf(size.x / s.x, size.y / s.y)
+	var cut := s * q
+	RenderingServer.canvas_item_add_texture_rect_region(to, Rect2(Vector2.ZERO, s), art.get_rid(), Rect2((size - cut) / 2.0, cut))
+	var dark := Color(0.04, 0.035, 0.03)
+	RenderingServer.canvas_item_add_polygon(to, PackedVector2Array([Vector2(0, s.y * 0.35), Vector2(s.x, s.y * 0.35), s, Vector2(0, s.y)]), PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), Color(dark, 0.96), Color(dark, 0.96)]))
+	var u := minf(s.x / 1280.0, s.y / 720.0)
+	var x := 48.0 * u
+	var lines: Array = []
+	for l in Brush.lines(_mission.text, int(19 * u), 640 * u):
+		lines.append([l, LIGHT])
+	for g: String in _mission.goals:
+		lines.append([g, Color(LIGHT, 0.72)])
+	var y := s.y - 84 * u - lines.size() * 25 * u
+	Brush.font(true).draw_string(to, Vector2(x, y), _mission.name, HORIZONTAL_ALIGNMENT_LEFT, -1, int(46 * u), Brush.GOLD)
+	y += 34 * u
+	for l: Array in lines:
+		Brush.font(false).draw_string(to, Vector2(x, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, int(19 * u), l[1])
+		y += 25 * u
+	var bar := Rect2(x, s.y - 42 * u, s.x - x * 2.0, 5 * u)
+	RenderingServer.canvas_item_add_rect(to, bar, Color(LIGHT, 0.16))
+	RenderingServer.canvas_item_add_rect(to, Rect2(bar.position, Vector2(bar.size.x * clampf(part, 0.0, 1.0), bar.size.y)), Brush.GOLD)
+	Brush.font(false).draw_string(to, Vector2(x, s.y - 16 * u), what, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * u), Color(LIGHT, 0.6))

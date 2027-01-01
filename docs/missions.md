@@ -40,7 +40,7 @@ The large moor, alone. **By day one goes out and burns, by night one holds.** `d
 - **Won** when every house of the Blight is burned: 31, in ten hamlets and its heart. **Lost** when the last hall falls.
 - **Three roads lead to the base, and each is fed by the hamlets beside it.** When the last house beside a road is burned, nobody comes that way any more. So one chooses which side falls silent first: the north is rich and far, the east short, the south winding.
 - **By night** the swarm rises at the feet of the three roads, in a stream and not in one wave. Most of it goes where the army is, a part for the houses. At daybreak whatever is left of it burns. Burned houses take up to half of a night away, yet each night is worse than the one before.
-- **The fifth night does not end** (20:20). The sun stays down, and with every minute the swarm grows as with a night before. So a game is over by about 23 minutes, one way or the other.
+- **The fifth night does not end** (20:20). The sun stays down, and with every minute the swarm grows as with a night before. So a game is mostly decided by 25 minutes, one way or the other; only a Shepherd on Cruel still held out at 26.
 - When all three roads are silent the heart still sends its own, half as many.
 - **The night's monsters.** Four there are, three come in a game, in an order the seed draws: one from the second night on, one more each night. Driven off by night it is back the next one, with the wounds it had. By day it sleeps in its lair, which the map shows once it has come: who goes there kills it for good, 200 ore and 150 oil. **That is the bonus, 3 of 3.**
 
@@ -85,8 +85,10 @@ The large mesa, alone. **Hold the temple in the middle, strike at what feeds the
 | **of Mending** | 8% | all of ours within 16, flesh, wood and iron, get back 40% of their life in 8 s |
 | **of Calling** | 5% | the whole army stands by the bell, wherever it was. So one may dare to be far away |
 
+Select the bell and press Q, W or E: what each costs of its 4000 health stands red under it. The first time a fighter comes near, the player is told so. ([picture](images/gameplay/old_bell_tolls.jpg))
+
 - **Three feeders**, a den with a garrison in each canyon's depth. A feeder destroyed halves everything that comes from its side, gives the bell 15% of its life back, and pays 200 ore and 150 oil. **All three: the bonus.** They grow stronger with the clock, so early is cheaper, and the army is away meanwhile.
-- **The Bellbreaker** strikes the ground (a wide circle, 1.6 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell.
+- **The Bellbreaker** strikes the ground (a circle of 3.6 cells, 2.0 s) and throws three rocks at once (small circles, 1.3 s). He walks straight to the bell.
 
 Minute by minute, on Normal:
 
@@ -107,22 +109,24 @@ Minute by minute, on Normal:
 
 ### How hard the two are, by the script
 
-Two games each on Normal and Hard (seeds 2 and 3: the Bile, the Flood), one on Easy and Cruel. The script meets assaults, goes for hamlets, lairs and feeders it thinks it can take, rings when it is worth it, and never steps out of a circle.
+With the commanders of 1 January 2027, their powers used and no nodes. Two games each on Normal and Hard (seeds 2 and 3: the Bile, the Flood), one on Easy and Cruel. The script goes for hamlets, lairs and feeders it thinks it can take, rings when it is worth it, and never steps out of a circle.
 
-| Won | Marshal | Shepherd | Gardener | A won game |
+| Won | Marshal | Shepherd | Gardener | A won game ends at |
 | --- | --- | --- | --- | --- |
-| Long Night, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 14:30 to 17:00 |
-| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 17:00 to 20:00 |
-| Hard | 1 of 2 | 2 of 2 | 0 of 2 | 15:30 to 21:00 |
-| Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
-| Old Bell, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 17:45, the bell at 86 to 100% |
-| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 18:00, the bell at 26 to 77% |
-| Hard | see below | | | 18:00 |
+| Long Night, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 14:46 to 17:21 |
+| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 16:19 to 19:22 |
+| Hard | 1 of 2 | 2 of 2 | 2 of 2 | 15:45 to 22:41 |
+| Cruel | 0 of 1 | undecided at 26:00 | 0 of 1 | |
+| Old Bell, Easy | 1 of 1 | 1 of 1 | 1 of 1 | 17:45, the bell at 85 to 87% |
+| Normal | 2 of 2 | 2 of 2 | 2 of 2 | 17:50, the bell at 50 to 85% |
+| Hard | 1 of 2 | 2 of 2 | 0 of 2 | 18:00 to 18:25 |
 | Cruel | 0 of 1 | 0 of 1 | 0 of 1 | |
 
-- The Old Bell on Hard: with assaults (`by`) at 0.86 of the usual budget 2 of 6 were won, at 0.79 5 of 6. It stands at 0.83 between them, which was not played.
-- **Nobody is hit in the first four to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.
-- On Normal 0 to 7 houses of the base are lost in The Long Night, none in The Old Bell.
+- Hard was played once more after bosses stand still while they draw back: The Long Night was then won 6 of 6, with its nights raised from 1.2 to 1.45 (`by`) 5 of 6. Six games say little; it is still on the easy side. Normal of The Long Night, Easy and Cruel were not played again.
+- Cruel with all twelve nodes, three games each (the commanders' session, before that change): Long Night, Marshal 1; Old Bell, Shepherd 3; the others none.
+- **The Gardener loses The Old Bell on Hard, 8 of 8 counted over two sessions**, mostly to the last assault. Traced in one game: her bell is down to a quarter by then, and she has 16 to 21 dear units, some far off, against a crowd of cheap ones. It is the wear of the whole game and what the script builds, more than the last assault; nothing was changed for it.
+- **Nobody is hit in the first three to five minutes** of the script's games: it takes no camp before the first night or assault. A person has camps, the mill (two houses, a few weak guards) and the picket at the temple.
+- On Normal 2 to 6 houses of the base are lost in The Long Night, at most one in The Old Bell. A script that keeps three tenths of its army at home (`guard=0.3`) needs 19 to more than 26 minutes for The Long Night.
 - A tick takes 2 to 3 ms, 15 to 40 at worst with four games side by side.
 - Who does nothing loses on every difficulty (`part=idle` of the checks).
 
@@ -145,7 +149,13 @@ A new mission: a JSON with at least `name`, `map`, `text`, `aims`, `minutes`, `o
 
 ## Foes with a name
 
+![The Tall One, the Swollen One, the Gravekite, and the Bellbreaker: each marks a circle before the blow](images/gameplay/monsters.jpg)
+
 `bosses.gd`, `data/missions/bosses.json`: what each does beside its weapon, `circle` (a mark on the ground, the blow after `wait`; `n` 1 under the thickest crowd, more under as many single ones) or `howl`; `back`: it keeps so far off; `burst`: where it falls. They are units of `data/units.json` with `like`, painted as the one they are like, and larger. The mission adds them (`bosses.add`), sends them and says what their death means.
+
+`notes` in a mission's JSON tell a newcomer something at a second of the game, with a place the map shows; `_still` says whether it is still worth saying.
+
+**Room to dodge**, measured with 60 mixed units in four crowds, slow Howitzers among them: with 3.6 cells and 2.0 s nobody is hit if each steps outwards at once, 4 if all are sent the same way, 8 if that comes 0.3 s late. With 4.2 cells and 1.6 s it was 20 of 80 and 36. Whoever's middle is out of the circle is out.
 
 Places are named after the map's `places` with an offset (`mission.at`), and houses look for firm ground themselves (`mission.stand`), so a map can be changed without the mission's numbers.
 

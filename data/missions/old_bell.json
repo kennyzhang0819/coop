@@ -6,6 +6,10 @@
 "text": "An old bell keeps the Blight out of the valley, and it has come to break it. Hold the temple, and choose well when to ring.",
 "aims": ["Beat eight assaults on the bell", "Do not let the bell break", "Bonus: destroy the three feeders"],
 "picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
+"notes": [
+{"at": 9, "text": "The bell stands in the middle of the land. The first assault sets out at 4:30", "place": ["the temple's front", 0, 0]},
+{"at": 110, "text": "Four Shamblers stand at the temple. Drive them off and make the place yours", "place": ["the temple's north yard", 2, 8], "picket": true}
+],
 "bell": ["the temple's front", 0, 0],
 "mend": 1.5,
 "by": {"casual": 1.0, "normal": 1.0, "hard": 1.05, "brutal": 0.85},

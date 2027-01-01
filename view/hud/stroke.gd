@@ -62,7 +62,7 @@ func update(delta: float) -> void:
 	var dry := clampf((now - _gone) / 1000.0 / DRY, 0.0, 1.0) if play.select.ids.is_empty() else 0.0
 	_wet.set_shader_parameter("to", to if Settings.motion else 1.0)
 	_wet.set_shader_parameter("dry", dry if Settings.motion else (1.0 if dry > 0.0 else 0.0))
-	_ink.visible = dry < 1.0 and _said.has_area()
+	_ink.visible = dry < 1.0 and _said.has_area() and panel.visible
 	# words come when the ink is under them
 	var shown := clampf(to * 2.2 - 0.9, 0.0, 1.0) if Settings.motion else 1.0
 	panel.modulate.a = shown
@@ -497,4 +497,6 @@ func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 			if q[0] != "":
 				Brush.text(ci, Vector2(x, r.end.y - px(5)), q[0], f, q[1], -1, true, true)
 				x += Brush.wide(q[0], f, true) + px(3)
+	if s.has("life") and s.err == "" and not s.has("cd"): # paid with the life of who does it
+		Brush.text(ci, Vector2(r.get_center().x, r.end.y - px(5)), "-%d" % s.life, font_px(12), Color("ff9c86"), 0, true, true)
 	command_spot(ci, r, i, s)

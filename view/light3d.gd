@@ -9,6 +9,7 @@ var lit := Vector3.ONE # paint_lit and paint_shade by day, for daylight.gd
 var shade := Vector3.ONE
 var _painted := false
 var _open: Texture2D
+var _look := {}
 
 
 func _init(look: Dictionary) -> void:
@@ -67,6 +68,7 @@ func _init(look: Dictionary) -> void:
 
 ## The light of all that is painted (view/shaders3d/painted_light.gdshaderinc): "paint" in a map's theme.
 func _brush(look: Dictionary) -> void:
+	_look = look
 	var p: Dictionary = look.get("paint", {})
 	var v := func(k: String, other: Vector3) -> Vector3: return Vector3(p[k][0], p[k][1], p[k][2]) if p.has(k) else other
 	RenderingServer.global_shader_parameter_set("paint_sun", (look.sun_way as Vector3).normalized())
@@ -85,6 +87,11 @@ func _brush(look: Dictionary) -> void:
 	RenderingServer.global_shader_parameter_set("paint_open_box", look.get("open_box", Vector4(0, 0, 1, 1)))
 	if p.has("blur"):
 		sun.shadow_blur = p.blur
+
+
+## The land's own light again, after a page that had another.
+func repaint() -> void:
+	_brush(_look)
 
 
 ## Also when the player has chosen another quality.
