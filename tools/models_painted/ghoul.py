@@ -59,10 +59,13 @@ def wing():
         n = c.noise(0.24, 2, 11)
         hem = step(0.80, 0.86, v + 0.10 * (n - 0.5))                                  # its edge has lain in the earth
         fold = np.abs(np.sin(u * 31 + 2.0 * n)) ** 3 * step(0.15, 0.6, v)
-        a = mix(tile(c, "#9a9498"), tile(c, "#57504f"), hem) * (0.94 + 0.22 * n - 0.20 * fold)[:, None]
+        a = tile(c, "#dccdb2") * (0.92 + 0.16 * n - 0.24 * fold)[:, None]                  # the winding sheet he was buried in
+        a = mix(a, tile(c, "#a5845e"), step(0.56, 0.84, v + 0.26 * (n - 0.5)) * 0.9)     # drawn brown from below
+        a = mix(a, tile(c, "#4d4034"), hem)
+        mould_ = c.noise(0.13, 2, 23)
+        a = mix(a, tile(c, "#8d8e78"), step(0.72, 0.76, mould_) * (1 - hem) * 0.85)
         under = c.q[:, 2] < -0.5
-        d = plain(c, a * np.where(under, 0.7, 1.0)[:, None], 0.95, edgy=0.2)
-        d["team"] = (1 - hem).astype(np.float32)
+        d = plain(c, a * np.where(under, 0.66, 1.0)[:, None], 0.95, edge="#ddd3b4", edgy=0.45)
         return d
     out = []
     sheet_ = sheet(lambda u, v: membrane(1 - u, v), (17, 5), (120, 60), 0.014, dyed)
@@ -188,9 +191,9 @@ def rags():
     """What he was dressed in hangs from his hips, in the owner's colour, for who looks from the side."""
     def fn(u, v):
         s = (u - 0.5) * 2
-        w = 0.085 * (1 - 0.25 * v) * (1 + 0.1 * np.cos(v * 8))
+        w = (0.155 + 0.080 * v) * (1 + 0.1 * np.cos(v * 8))
         tip = 1 - 0.28 * np.abs(((u * 3.0) % 1) * 2 - 1)
-        return np.stack([-0.255 - 0.36 * v * tip, s * w, 0.695 - 0.13 * v * tip + 0.015 * np.cos(s * 4 + v * 5)], -1)
+        return np.stack([-0.235 - 0.545 * v * tip, s * w, 0.715 - 0.15 * v * tip + 0.015 * np.cos(s * 4 + v * 5)], -1)
 
     def skin(c):
         d = plain(c, tile(c, "#9a9498") * (0.95 + 0.2 * c.noise(0.2, 2, 5))[:, None], 0.95, edgy=0.2)
