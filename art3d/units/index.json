@@ -1836,32 +1836,6 @@
    }
   }
  },
- "toad": {
-  "faction": "beasts",
-  "height": 1.02,
-  "wide": 1.38,
-  "tris": 3412,
-  "stride": 1.1,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.22
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "tunnel_worm": {
   "faction": "beasts",
   "height": 2.13,
