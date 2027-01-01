@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode specular_disabled, ambient_light_disabled;
 #include "painted_mist.gdshaderinc"
 
 // water in three clear tones: pale where it is shallow, a bright line at its edge, broad slow strokes of light further out
@@ -40,6 +40,10 @@ void fragment() {
 	c = mix(c, foam_col, smoothstep(0.13, 0.03, abs(e - lap)) * 0.50);
 	c = mix(c, foam_col, smoothstep(0.07, 0.03, abs(e - lap - 0.42)) * 0.25);
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALBEDO = misted(c, p);
+	lay(c, p, 1.0, ALBEDO, EMISSION);
 	ROUGHNESS = 1.0;
+}
+
+void light() {
+	DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 }
