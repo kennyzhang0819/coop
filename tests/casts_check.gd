@@ -69,7 +69,8 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.energy = u.energy_max
 		u.orders = [{"t": "hold"}]
-		var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
+		var t: RefCounted = w.spawn({"energy": "sporecaller"}.get(Defs.ABILITIES[a].get("only", ""), "brute"), 2, MID + Vector2(4, 0)) # whom it may be cast on
+		t.energy = t.energy_max
 		t.orders = [{"t": "hold"}]
 		if a == "gum": # only on a structure
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))

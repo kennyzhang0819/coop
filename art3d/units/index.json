@@ -269,32 +269,6 @@
    }
   }
  },
- "burstpod": {
-  "faction": "plants",
-  "height": 1.63,
-  "wide": 1.54,
-  "tris": 2148,
-  "stride": 0.62,
-  "clips": {
-   "idle": {
-    "seconds": 2.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.2,
-    "loop": false,
-    "hit": 0.28
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,
@@ -1299,32 +1273,6 @@
    }
   }
  },
- "sporecaller": {
-  "faction": "plants",
-  "height": 1.12,
-  "wide": 1.22,
-  "tris": 2180,
-  "stride": 0.34,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "sporecap": {
   "faction": "beasts",
   "height": 1.2,
@@ -1373,32 +1321,6 @@
    },
    "death": {
     "seconds": 0.8,
-    "loop": false
-   }
-  }
- },
- "storm_lotus": {
-  "faction": "plants",
-  "height": 2.17,
-  "wide": 3.66,
-  "tris": 3096,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.6,
-    "loop": false,
-    "hit": 0.6
-   },
-   "death": {
-    "seconds": 1.4,
     "loop": false
    }
   }
