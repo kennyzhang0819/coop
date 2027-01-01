@@ -63,7 +63,7 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon", "wisp", "boulder"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "reed", "lamp", "moon", "wisp", "boulder"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
@@ -978,6 +978,13 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 	hurt(t, at, way, 1.5)
 
 
+## Mud off a wet reed.
+func hit_mud(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	spells.film(Spells.SPLASH, Spells.MIRE, at, 0.30, 0.55, 0.38, 0.0, way * 0.8, FACE, luck() * TAU)
+	_drops(at, -way * 0.3, Color(0.34, 0.36, 0.16), 3, 0.0)
+	hurt(t, at, way, 1.0)
+
+
 func hit_storm(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 	Arms.strike(self, o, at, t)
 	hurt(t, at, way, 2.5)
@@ -1024,6 +1031,9 @@ func _on_fire(e: Dictionary) -> void:
 				if _beams.has(u.id) and _beams[u.id].t == e.t:
 					since = _beams[u.id].since
 				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, _ray_tone(race_of(u), look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
+		"d":
+			_note(t, "pierce", way)
+			Arms.seeds(self, a, b, t)
 		"w":
 			_note(t, "burn", way)
 			var across := way.cross(Vector3.UP).normalized() * float(e.w.sweep[0])

@@ -37,6 +37,8 @@ func paint_of(z: Dictionary) -> int:
 		return Spells.ROT
 	if z.k == "reveal" and ab.get("name", "") == "Scan":
 		return Spells.BLUE
+	if z.team == 0 and PAINT[z.k] in [Spells.FIRE, Spells.BLOOD]: # red on the land is what hurts us; ours touches only foes
+		return Spells.SUN
 	return PAINT[z.k]
 
 
