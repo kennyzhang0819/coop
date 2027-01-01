@@ -132,7 +132,7 @@ Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three mi
 
 ## Drawn ground
 
-A trial on the moor, for the owner to look at: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before, the first round and now from left to right; [the rim](images/painted/drawn_rim.jpg) by the crossroads. Four of the sixteen pictures are made so (rows 0 and 1, columns 0 and 1, cells -8 to 88 by -16 to 80); a border shows where the others begin.
+The moor is made so, the foundry and the mesa follow: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before and now; [props](images/painted/drawn_props.jpg). Ground: ten minutes, three pictures at a time.
 
 `drawn.py` draws things one by one into the pictures of the ground, after the brush and before the light, so they cost no draw and no memory of their own.
 
@@ -140,7 +140,15 @@ A trial on the moor, for the owner to look at: [the crossroads](images/painted/d
 - **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
 - **Grass** is a mass, darker where it meets stone; single blades, six forms in four sizes, only at edges and thick in corners. No patches with a hard border: they look like camouflage.
 - **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
-- **The rim** tells something: here the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`, `lamps` in the plan).
+- **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`).
+
+### Props
+
+- **One picture a map**: `props.py` makes all of a map's things into one set of many materials (`MADE_OF`; `Work.of("iron")` says what the next shapes are made of), merged by region. Forty-six kinds cost 2 to 8 draws a view. Colours stay duller than units, without crimson, gold or violet.
+- A piece looks to -y (the camera), stands on z = 0, in metres. `low_*` are under 0.35 and may lie where one walks, all else stands where nobody walks. `cloth_*` blows. A flame is `painted/lit/wick`, its light on the ground `lamps`.
+- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `strips` sets lamps and banners on narrow rock, `low` what one steps over. Each piece is asked by its size in `props.json`, which `props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
+- **Nooks** are flat ground cut into the rock for a scene (`flats`, `nooks`). No cell of the sim changes.
+- After a change: `props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
 
 ## The foundry
 

@@ -296,7 +296,7 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		else:
 			var long := _long(p, out, y, _ahead(run, i))
 			next = gone + (4.6 if long else (1.95 if _block(p, out, y, turn) else 0.6))
-			if _rng.randf() < 0.55:
+			if _rng.randf() < 0.55 and not _gate(p + out * 1.2):
 				_scree(p, out)
 
 

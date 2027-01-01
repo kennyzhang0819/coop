@@ -684,7 +684,7 @@ def sleeper_shell():
                 pts = []
                 for j in range(6):
                     b = j * 1.047 + 0.52
-                    for h, l in ((-0.45, 0.74), (0.0, 0.72), (0.14, 0.50)):
+                    for h, l in ((-0.45, 0.70), (0.02, 0.66), (0.20, 0.42)):
                         pts.append(Vector((x, y, z)) + side * math.cos(b) * l * s + up * math.sin(b) * l * s * 0.92 + out * h)
                 hull(w.bm, pts)
     return w.bm
@@ -697,7 +697,7 @@ def lamp_post():
         w.line([(0, 0, 0), (0, 0, 2.25)], [0.075, 0.055])
         w.turned((0, 0, 0.0), [(0, 0.22), (0.14, 0.18), (0.22, 0.09)], 10)
         w.turned((0, 0, 2.20), [(0, 0.06), (0.06, 0.24), (0.12, 0.24)], 10)
-        w.turned((0, 0, 2.74), [(0, 0.30), (0.06, 0.28), (0.24, 0.08), (0.34, 0.04)], 10)
+        w.turned((0, 0, 2.74), [(0, 0.17), (0.05, 0.16), (0.16, 0.07), (0.30, 0.03)], 10)
         for i in range(4):
             a = i * 1.571 + 0.78
             w.rod((math.cos(a) * 0.21, math.sin(a) * 0.21, 2.30), (math.cos(a) * 0.23, math.sin(a) * 0.23, 2.78), 0.028, sides=5)
@@ -722,6 +722,116 @@ def jetty():
     return w.bm
 
 
+# --- low_*: one steps over them, so they may lie where one walks (none over 0.35)
+
+def low_face():
+    """A builder's face in the grass."""
+    w = Work(50)
+    with w.of("stone"):
+        w.ball((0, 0, 0.0), (0.98, 1.22, 0.24))
+        for s in (-1, 1):
+            w.box((s * 0.40, 0.34, 0.20), (0.62, 0.20, 0.14), s * -0.12)
+            w.box((s * 0.40, 0.14, 0.21), (0.40, 0.14, 0.07), 0)
+            w.box((s * 0.55, -0.34, 0.16), (0.40, 0.50, 0.14), s * 0.2)
+        hull(w.bm, [Vector(p) for p in ((-0.10, 0.34, 0.24), (0.10, 0.34, 0.24), (-0.20, -0.22, 0.22), (0.20, -0.22, 0.22), (0, -0.20, 0.34), (0, 0.3, 0.29))])
+        w.box((0, -0.52, 0.20), (0.62, 0.13, 0.10))
+        for i in range(5):
+            a = math.pi / 2 + (i - 2) * 0.36
+            hull(w.bm, [Vector((math.cos(a) * q + math.cos(a + 1.57) * k, math.sin(a) * q * 1.15 + math.sin(a + 1.57) * k, z)) for q, k in ((0.85, -0.19), (0.85, 0.19), (1.1, -0.15), (1.1, 0.15), (1.5, 0)) for z in (0.0, 0.17)])
+    return w.bm
+
+
+def low_column():
+    """Sunk to its upper side, in three pieces."""
+    w = Work(51)
+    with w.of("stone"):
+        for x, y, l, a in ((-1.35, 0.1, 1.1, 0.05), (0.05, 0.0, 1.3, -0.08), (1.60, 0.28, 0.9, 0.35)):
+            d = Vector((math.cos(a), math.sin(a), 0))
+            n = Vector((-d.y, d.x, 0))
+            hull(w.bm, [Vector((x, y, 0)) + d * u * l / 2 + n * math.cos(k) * 0.56 + Vector((0, 0, max(-0.1, math.sin(k) * 0.56 - 0.24))) for u in (-1, 1) for k in [i * 0.314 for i in range(11)]])
+        for i in range(4):
+            w.box((w.r.uniform(-1.8, 2.0), w.r.uniform(-0.9, -0.6), 0.06), (0.32, 0.26, 0.18), w.r.uniform(0, 3), 0.2, 0.9, 0.15)
+    return w.bm
+
+
+def low_picnic():
+    """A blanket, a loaf, a jug, a lute nobody came back for."""
+    w = Work(52)
+    for i in range(5):
+        with w.of("teal" if i % 2 else "canvas"):
+            w.box((-0.88 + 0.44 * i, 0, 0.03), (0.45, 1.5, 0.06), 0, 0, 0, 0.01)
+    with w.of("clay"):
+        w.line([(-0.5, 0.25, 0.14), (-0.25, 0.28, 0.16), (-0.05, 0.30, 0.13)], [0.13, 0.14, 0.05], 10)
+    with w.of("rope"):
+        w.ball((-0.45, -0.28, 0.12), (0.22, 0.14, 0.11), 0.4)
+    with w.of("wood"):
+        w.ball((0.45, -0.12, 0.13), (0.30, 0.23, 0.13), 0.5)
+        w.line([(0.55, -0.06, 0.18), (1.15, 0.27, 0.16)], 0.045, 6)
+        w.box((1.22, 0.31, 0.16), (0.18, 0.14, 0.07), 0.5)
+    return w.bm
+
+
+def low_rope():
+    w = Work(53)
+    with w.of("rope"):
+        for z, q in ((0.06, 0.46), (0.15, 0.40), (0.06, 0.27)):
+            w.ring((0, 0, z), q, 0.065, True, 16)
+        w.line([(0.44, 0.1, 0.06), (0.85, -0.15, 0.05), (1.15, 0.15, 0.05), (1.55, 0.0, 0.05)], 0.055, 6)
+    with w.of("iron"):
+        w.rod((-0.75, -0.55, 0.06), (-0.05, -0.75, 0.06), 0.045)
+        w.line([(-0.95, -0.30, 0.06), (-0.80, -0.53, 0.07), (-0.90, -0.80, 0.06)], [0.03, 0.07, 0.03], 6)
+    return w.bm
+
+
+def low_tools():
+    """A spade, a pick, a sieve: somebody was digging here."""
+    w = Work(54)
+    with w.of("wood"):
+        w.rod((-0.9, 0.15, 0.07), (0.35, 0.35, 0.07), 0.045)
+        w.rod((-0.6, -0.55, 0.07), (0.55, -0.20, 0.10), 0.045)
+        w.ring((0.95, 0.25, 0.08), 0.36, 0.07, True, 14)
+    with w.of("iron"):
+        hull(w.bm, [Vector((-0.9 + a, 0.14 + b, z)) for a, b in ((0, -0.16), (0, 0.18), (-0.36, -0.15), (-0.42, 0.10), (-0.52, -0.04)) for z in (0.04, 0.09)])
+        w.line([(0.48, -0.62, 0.05), (0.60, -0.20, 0.13), (0.52, 0.16, 0.05)], [0.02, 0.07, 0.02], 7)
+    with w.of("rope"):
+        w.turned((0.95, 0.25, 0.03), [(0, 0.33), (0.04, 0.33)], 12)
+    with w.of("dark"):
+        w.ball((0.0, 0.85, 0.0), (0.72, 0.36, 0.20))
+        w.ball((-0.5, 0.95, 0.0), (0.35, 0.28, 0.14))
+    return w.bm
+
+
+def low_roots():
+    w = Work(55)
+    with w.of("old"):
+        for i in range(8):
+            a, l = i * 0.785 + w.r.uniform(-0.3, 0.3), w.r.uniform(1.1, 2.0)
+            p = [Vector((0, 0, 0.10))]
+            for k in range(1, 6):
+                a += w.r.uniform(-0.4, 0.4)
+                p.append(p[-1] + Vector((math.cos(a) * l / 5, math.sin(a) * l / 5, (0.05, 0.02, -0.03, -0.05, -0.08)[k - 1])))
+            w.line(p, [0.19, 0.16, 0.13, 0.10, 0.07, 0.03])
+        w.turned((0, 0, 0), [(0, 0.5), (0.22, 0.40), (0.30, 0.34)], 11)
+    with w.of("rope"):
+        w.turned((0, 0, 0.26), [(0, 0.33), (0.06, 0.31)], 11)
+    return w.bm
+
+
+def low_cloth():
+    """A banner that fell, with its pole."""
+    w = Work(56)
+    with w.of("wood"):
+        w.rod((-1.5, 0.35, 0.06), (1.3, 0.55, 0.06), 0.055)
+    with w.of("teal"):
+        for i in range(5):
+            z = 0.05 + 0.06 * (i % 2)
+            hull(w.bm, [Vector((-0.9 + 0.3 * (i + u) + 0.12 * v * (i % 2), 0.45 - v * (1.1 + 0.22 * (i % 3)), z + t)) for u in (0, 1.05) for v in (0, 1) for t in (0, 0.05)])
+    with w.of("canvas"):
+        w.ring((-0.15, -0.12, 0.17), 0.24, 0.035, True, 12)
+    return w.bm
+
+
+LOWS = [("low_face", low_face, 520), ("low_column", low_column, 360), ("low_picnic", low_picnic, 420), ("low_rope", low_rope, 420), ("low_tools", low_tools, 420), ("low_roots", low_roots, 480), ("low_cloth", low_cloth, 220)]
 ALL = [("well", well, 900), ("barrels", barrels, 700), ("barrel_lies", barrel_lies, 340), ("crates", crates, 700), ("crate_open", crate_open, 560), ("sacks", sacks, 420), ("pots", pots, 460), ("sherds", sherds, 200),
        ("signpost", signpost, 380), ("fence_a", lambda: fence(10, True), 260), ("fence_b", lambda: fence(11, False), 240), ("handcart", handcart, 1000), ("wheel_lies", wheel_lies, 320), ("stump", stump, 460), ("logs", logs, 560),
        ("stall", stall, 900), ("cloth_awning", awning, 420), ("tent", tent, 560), ("net", net, 1100), ("traps", traps, 520), ("campfire", campfire, 620), ("bench", bench, 340), ("hives", hives, 560), ("hay", hay, 320),
@@ -742,9 +852,9 @@ def bake(set_name, all_, made_of, size=2048):
     brush.HIGH, brush.EVEN, sculpt.SOFT = [], True, 1
     made = [(n, f(), t) for n, f, t in all_]
     sizes(os.path.join(os.path.dirname(os.path.abspath(__file__)), set_name + ".json"), [(n, b) for n, b, _ in made])
-    sculpt.bake(set_name, [(n, b, t, plain, 0.045 if n in ("turtle", "hand", "legs", "torso", "drums") else 0.024, True) for n, b, t in made], list(made_of.values()), size, 8, 0.06)
+    sculpt.bake(set_name, [(n, b, t, plain, 0.045 if n in ("turtle", "hand", "legs", "torso", "drums", "low_face", "low_column") else 0.024, True) for n, b, t in made], list(made_of.values()), size, 8, 0.06)
 
 
 if __name__ == "__main__":
     sculpt.begin()
-    bake("props", ALL, MADE_OF)
+    bake("props", ALL + LOWS, MADE_OF)
