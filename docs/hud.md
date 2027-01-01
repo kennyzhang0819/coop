@@ -16,7 +16,7 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 | over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
 | over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
-| several, up to 200 | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds. In one row to four; the more, the smaller. Among the smallest only who is hurt has a bar. No numbers of how many |
+| several | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds, all of one size. Two rows are a page; for more there are numbered tabs at the side, a red bar under one on whose page somebody has less than half his life. Tab, to the next kind, turns to its page. No numbers of how many |
 
 ## The grid
 
@@ -30,20 +30,19 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 ## The stroke tells
 
-No picture in it can be pressed, and a press on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
 ## The map
 
-Always a square, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
+Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
 
 ## Ornament
 
-In five places, and nothing moves without a cause:
+In four places, and nothing moves without a cause:
 
 - the **edge of the stroke**: painted from left to right in 0.2 s when something is selected, dries in 0.28 s when nothing is;
 - the **splash** of the owner's colour behind the portrait, which lands when another kind leads;
 - a few **drops of gold** where the brush left the paper;
-- the **torn edge of the map**;
 - the **rings of the powers**, painted round while they wait, and one splash when they are ready.
 
 Input never waits for it. It can be switched off in the settings.
