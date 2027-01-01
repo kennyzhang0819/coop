@@ -39,6 +39,8 @@ def clips(m):
         p.move("band", 0, 0, 0.05 * burst - 0.34 * flat)
         p.turn("band", x=8 * burst * (1 - flat))
         n = max(0.02, (1 + 0.5 * burst) * (1 - ease(s, (0.45, 0), (0.85, 1))))
+        if tall: # whoever comes out stands in the light when the clip ends
+            n = 1 + 0.5 * burst + 1.3 * ease(s, (0.45, 0), (0.92, 1, "in"))
         p.size("heart", (n, n, n * (1 + tall * burst)))
 
     m.clip("idle", 4.8, idle, True)

@@ -347,6 +347,11 @@ func clips() -> void:
 	w.add_buff(wolf, "egg", 2.0)
 	tick(5)
 	ok(board.fx.brood.eggs.has(wolf.id), "a beast changes in an egg")
+	var grower := put("wolf", 0, Vector2(12, 16))
+	w.add_buff(grower, "egg", 1.5)
+	grower.channel = {"a": "to_puffer", "end": w.tick + 10, "from": w.tick, "p": grower.pos, "u": 0}
+	tick(3)
+	ok(board.fx.brood.eggs[grower.id].play.current_animation == "hatch", "and the egg opens before the change is done")
 	tick(50)
 	ok(board.fx.brood.eggs.is_empty(), "which is gone when it is out")
 	w.players[0].c = w.players[0].c.duplicate(true)
