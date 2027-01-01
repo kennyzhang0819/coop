@@ -141,7 +141,11 @@ Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three mi
 - **Light on the ground** before windows is `painted_glow.gdshader`.
 - **Places**: casting floor, steelworks, crane yard, the great chimney, the wreck, the north works.
 
-Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (five minutes).
+- **The tracks** are real: pieces `rails` of four metres, heads 0.29 up as trains stand on them, boards (`crossing`) where a way goes over, a tunnel (`portal`) at each end, flat land in it (`flats`). Trains come out of the east and go into the west.
+- **Signals** `north_in`, `north_out`, `south_in`, `south_out` (in: east): `dresser.signal_on(name, true)` drops the arm, lights the lens and the ground, seen in the fog too. In a mission `view/mission.gd` lights those near a train or a gate where one is due.
+- **The Blight's bases** (`halls` of the map): violet ground with veins, and roots from under the hall (set `growth`), none higher than one steps over.
+
+Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
 
 ## How to paint a unit, step by step
 

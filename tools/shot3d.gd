@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [humans=<x>,<y>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [train=<x>,<y>] [signal=<name>] [humans=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## The HUD is left out unless "hud" is among the arguments; for pictures of it see tools/hud_shot.gd.
 ## Prints what each frame costs. A distance of 0 is the game's own.
@@ -33,6 +33,14 @@ func _init() -> void:
 					var k: String = board.Stress.KINDS[(i * 5 + side * 3) % 16]
 					ids.append(board.world.spawn(k, side * 2, board.world.near_free(mid + Vector2((i % 7 - 3) * 1.5, (1 if side == 0 else -1) * (5.5 + i / 7 * 1.6)))).id)
 				board.world.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
+		if a.begins_with("train="): # an engine and three cars, its front at a cell of a track, bound west
+			var x := float(a.substr(6).split(",")[0])
+			for i in 4:
+				var w: RefCounted = board.world
+				var t: RefCounted = w.spawn("tank_train" if i == 0 else "train_car", 2, Vector2(x + [2.8, 8.0, 12.8, 17.6][i], float(a.split(",")[1])))
+				t.face = PI
+		if a.begins_with("signal="): # signal=north_in lights it
+			board.dresser.signal_on(a.substr(7), true)
 		if a.begins_with("humans="): # archers and howitzers, half of these dug in: who there is in HD
 			var at := Vector2(float(a.substr(7).split(",")[0]), float(a.split(",")[1]))
 			for i in 16:

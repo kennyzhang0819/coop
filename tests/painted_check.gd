@@ -24,6 +24,10 @@ func _init() -> void:
 		var m := Dresser.of(w.map, name, Looks.ALL[name].duplicate())
 		ok(m.get_script().resource_path.contains("hd_painted"), "the %s is painted, %s ms" % [name, m.took])
 		_painted(m, w, LOOK_AT[name])
+		if name == "foundry":
+			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
+			m.signal_on("north_in", true)
+			ok(m.signals.north_in.pool.visible and not m.signals.north_out.pool.visible, "and one is lit by itself")
 		m.node.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

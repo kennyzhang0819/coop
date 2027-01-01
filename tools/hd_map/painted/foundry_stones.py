@@ -1,4 +1,4 @@
-"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [brick|iron|brass|lit|rocks|stones]
+"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [brick|iron|brass|lit|rocks|stones|growth]
 -> art3d/hd/painted_foundry/. A wall is made in layers of one name, each a set with paint of its own: brick, iron, brass and what
 glows. Measures of a wall: 3 wide, its top edge at z = 0, its face at y = 0, its foot at -2.35; deep_* hang from -2 to -7.2."""
 import math
@@ -341,8 +341,141 @@ def low(name, layer):
     return bm if len(bm.verts) else None
 
 
+def rails(layer):
+    """Four metres of track along x: heads 0.72 from the middle and 0.29 up, as the trains stand on them (view/units3d.gd, RAILS)."""
+    r = random.Random(3)
+    bm = bmesh.new()
+    if layer == "brick":
+        for i in range(4):
+            hewn(bm, r, (-1.5 + i, 0, 0.06), (0.46, 2.5, 0.20), r.gauss(0, 0.02), 0.004, 0.4, 0.05)
+    elif layer == "iron":
+        for s in (-1, 1):
+            hull(bm, [Vector((x, s * 0.72 + y, z)) for x in (-2.01, 2.01) for y, z in ((-0.13, 0.13), (0.13, 0.13), (-0.13, 0.17), (0.13, 0.17))])
+            hull(bm, [Vector((x, s * 0.72 + y, z)) for x in (-2.01, 2.01) for y, z in ((-0.06, 0.14), (0.06, 0.14), (-0.06, 0.285), (0.06, 0.285))])
+    else:
+        return None
+    return bm
+
+
+def crossing(layer):
+    """Boards between and beside the rails, where a way goes over the track."""
+    r = random.Random(4)
+    bm = bmesh.new()
+    if layer != "brick":
+        return None
+    for y, w in ((-1.16, 0.62), (-0.30, 0.50), (0.24, 0.50), (1.16, 0.62)):
+        for i in range(2):
+            hewn(bm, r, (-1.0 + 2.0 * i, y, 0.10), (1.96, w, 0.28), 0, 0.004, 0.3, 0.03)
+    return bm
+
+
+def portal(layer):
+    """The mouth of a tunnel, towards the camera; the track comes out along -y. Room for a train 4.1 high. Its vault goes back 8 m."""
+    r = random.Random(8)
+    bm = bmesh.new()
+    round_ = lambda q, n=14: [(math.cos(math.pi * i / n) * q, 2.0 + math.sin(math.pi * i / n) * q * 1.06) for i in range(n + 1)]
+    if layer == "brick":
+        for i in range(11):  # the arch, stone by stone
+            a0, a1, out, y0 = math.pi * (i + 0.05) / 11, math.pi * (i + 0.95) / 11, 3.35 + 0.30 * (i == 5) + 0.10 * (i % 2), -0.30 - 0.08 * (i % 2)
+            hull(bm, [Vector((math.cos(a) * q, y, 2.0 + math.sin(a) * q * 1.06)) for a in (a0, a1) for q in (2.28, out) for y in (y0, 1.2)])
+        for s in (-1, 1):
+            for k in range(4):
+                hewn(bm, r, (s * 2.78, 0.45, 0.27 + 0.54 * k), (1.08, 1.5, 0.53), 0, 0.006, 0.3, 0.04)
+            courses(bm, r, min(s * 3.2, s * 4.9), max(s * 3.2, s * 4.9), 0, 3.1, 0.35, 0.44, 0.95)
+            hewn(bm, r, (s * 4.9, 0.5, 1.7), (1.0, 1.3, 3.5), 0, 0.004, 0.3, 0.04)
+            box(bm, min(s * 2.45, s * 2.95), max(s * 2.45, s * 2.95), 1.1, 8.2, -0.1, 2.2)
+    elif layer == "iron":
+        ring_ = round_(2.95)
+        for (a, b), (c, d) in zip(ring_, ring_[1:]):  # the vault
+            hull(bm, [Vector((x * k, y, 2.0 + (z - 2.0) * k)) for x, z in ((a, b), (c, d)) for k in (1.0, 0.93) for y in (1.1, 8.2)])
+        for y in (1.5, 3.7, 5.9, 8.0):
+            big = round_(3.10)
+            for (a, b), (c, d) in zip(big, big[1:]):
+                hull(bm, [Vector((x * k, q, 2.0 + (z - 2.0) * k)) for x, z in ((a, b), (c, d)) for k in (1.0, 0.95) for q in (y - 0.16, y + 0.16)])
+        for s in (-1, 1):
+            box(bm, min(s * 3.2, s * 5.4), max(s * 3.2, s * 5.4), -0.25, 1.2, 3.08, 3.32)
+    elif layer == "brass":
+        limb(bm, [Vector((0, -0.28, 5.25)), Vector((0, -0.62, 5.25))], [0.44, 0.40], 14)
+        for s in (-1, 1):
+            limb(bm, [Vector((s * 4.9, 0.45, z)) for z in (3.4, 3.55, 4.15, 4.25, 4.5)], [0.30, 0.16, 0.16, 0.34, 0.06], 10)
+    else:
+        limb(bm, [Vector((0, -0.55, 5.25)), Vector((0, -0.70, 5.25))], [0.33, 0.28], 14)
+        for s in (-1, 1):
+            limb(bm, [Vector((s * 4.9, 0.45, z)) for z in (3.56, 3.68, 4.02, 4.14)], [0.16, 0.25, 0.25, 0.16], 10)
+    return bm
+
+
+def signal(layer):
+    """A mast by the track; its arm and lens are pieces of their own, set by the view at (0, -0.12, 3.3)."""
+    r = random.Random(9)
+    bm = bmesh.new()
+    if layer == "brick":
+        hewn(bm, r, (0, 0, 0.2), (0.8, 0.8, 0.6), 0, 0.01, 0.3, 0.04)
+    elif layer == "iron":
+        hull(bm, [Vector((a * w, b * w, z)) for a in (-1, 1) for b in (-1, 1) for z, w in ((0.3, 0.15), (3.7, 0.09))])
+        for i in range(6):
+            box(bm, -0.24, 0.24, 0.10, 0.16, 0.7 + 0.42 * i, 0.76 + 0.42 * i)
+    elif layer == "brass":
+        limb(bm, [Vector((0, 0, z)) for z in (3.66, 3.78, 3.92, 4.02)], [0.13, 0.16, 0.10, 0.02], 10)
+    else:
+        return None
+    return bm
+
+
+def signal_arm(layer):
+    """Level, to the right of its pivot, as when nothing comes."""
+    bm = bmesh.new()
+    if layer == "iron":
+        hull(bm, [Vector((x, y, z)) for x, h in ((-0.35, 0.10), (1.55, 0.17)) for y in (-0.05, 0.03) for z in (-h, h)])
+        limb(bm, [Vector((0, -0.10, 0)), Vector((0, 0.08, 0))], [0.17, 0.17], 12)
+        return bm
+    return None
+
+
+def signal_lens(layer):
+    bm = bmesh.new()
+    if layer == "lit":
+        limb(bm, [Vector((-0.02, y, -0.42)) for y in (0.02, -0.20, -0.27)], [0.24, 0.24, 0.12], 14)
+        return bm
+    return None
+
+
+def creep(seed, layer):
+    """A root of the Blight along +x, 5 to 6 m long, half in the ground, with side roots and pods by it. One steps over it."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+
+    def root(at, turn, l, q):
+        pts, a = [Vector((at.x, at.y, 0.03))], turn
+        n = 9
+        for k in range(1, n):
+            a += r.uniform(-0.42, 0.42) - (a - turn) * 0.35
+            pts.append(pts[-1] + Vector((math.cos(a), math.sin(a), 0)) * l / (n - 1))
+        for k, p in enumerate(pts):
+            p.z = 0.03 - 0.10 * (k / (n - 1)) ** 2 * q / 0.28
+        pts[0].z = -0.32  # out of the ground
+        limb(bm, pts, [max(0.03, q * (1 - k / (n - 0.6)) ** 0.8 * r.uniform(0.9, 1.1)) for k in range(n)], 9)
+        return pts
+
+    if layer != "growth":
+        return None
+    main = root(Vector((0, 0, 0)), 0, r.uniform(5.0, 6.0), 0.27)
+    for i in range(4):
+        root(main[1 + i], (1 if i % 2 else -1) * r.uniform(0.6, 1.0), r.uniform(1.3, 2.3), 0.17 - 0.02 * i)
+    for i in range(r.choice((2, 3))):
+        p, s, side = main[2], r.uniform(0.14, 0.21), 1 if seed % 2 else -1
+        x, y = p.x + r.uniform(-0.3, 0.9), p.y + side * (0.45 + 0.28 * i)
+        limb(bm, [Vector((x, y, z * s)) for z in (-0.2, 0.2, 0.8, 1.25, 1.42)], [s * k for k in (0.7, 1.0, 0.95, 0.5, 0.12)], 10)
+    return bm
+
+
+def growth():
+    sculpt.SOFT, brush.HIGH = 2, []
+    sculpt.bake("growth", [(f"creep_{n}", creep(s, "growth"), 900, plain, 0.030, True) for n, s in (("a", 2), ("b", 5), ("c", 9))], ("#a78bc0", "#77609a", "#3a2f5c", "#cdb2e6", None, None), 1024, 8, 0.05)
+
+
 LOW = {"mould": (30, 170, 0, 40), "slag": (0, 260, 0, 160), "coil": (0, 420), "chain": (0, 620), "hook": (0, 420), "gear": (0, 420), "bars": (0, 130), "cart": (110, 320)}
-THINGS = {"furnace": (1500, 900, 500, 160), "hall": (1300, 900, 260, 260), "chimney": (1500, 700, 160, 120), "crane": (200, 900, 240, 30), "crate": (360, 260), "engine": (420, 1300, 300), "wagon": (260, 520), "tank": (120, 160, 420), "ingots": (60, 90, 0, 420)}
+THINGS = {"furnace": (1500, 900, 500, 160), "hall": (1300, 900, 260, 260), "chimney": (1500, 700, 160, 120), "crane": (200, 900, 240, 30), "crate": (360, 260), "engine": (420, 1300, 300), "wagon": (260, 520), "tank": (120, 160, 420), "ingots": (60, 90, 0, 420), "rails": (200, 90), "crossing": (260, 0), "portal": (1300, 900, 300, 180), "signal": (40, 260, 90), "signal_arm": (0, 110), "signal_lens": (0, 0, 0, 90)}
 
 
 def things(layer, made):
@@ -351,7 +484,7 @@ def things(layer, made):
     for name, tris in THINGS.items():
         bm = globals()[name](layer)
         if bm:
-            made.append((name, bm, tris[k], plain, 0.045 if tris[0] > 1000 else 0.034, True))
+            made.append((name, bm, tris[k], plain, 0.045 if tris[0] > 1000 else (0.022 if name.startswith(("rails", "signal")) else 0.034), True))
     for name, tris in LOW.items():
         bm = low(name, layer)
         if bm:
@@ -503,6 +636,6 @@ def stones():
         ("scree_a", scree(41, 8), 420, plain, 0.035), ("scree_b", scree(42, 6), 340, plain, 0.035), ("scree_c", scree(43, 10), 480, plain, 0.035)], SLAG, 1024, 8, 0.12)
 
 
-for s in sys.argv[1:] or ("brick", "iron", "brass", "lit", "rocks", "stones"):
+for s in sys.argv[1:] or ("brick", "iron", "brass", "lit", "rocks", "stones", "growth"):
     sculpt.begin()
     globals()[s]()
