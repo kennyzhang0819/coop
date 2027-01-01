@@ -9,7 +9,7 @@ const Start := preload("res://view/hud/start.gd")
 const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["colour", "Unit colour"], ["ground", "HUD ground"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
-	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"]],
+	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"], ["all_nodes", "Commanders have all their nodes"]],
 }
 const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "Grid"]}
 const MOUSE := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another; five units at once"],

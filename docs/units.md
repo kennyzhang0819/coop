@@ -77,6 +77,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 - **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Bowers grow units from the start; Fast Growth makes them ready sooner. Growing takes 3.6 s in any field.
+- **Commanders' own rules**, and nodes that change units: [commanders.md](commanders.md).
 - **Warping near a hall**: the Gardener's rule, near any finished hall of the two players.
 - **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time stands for them.
 - **Called units and powers** cost no supply, and nobody counts as lost when their time is up.
@@ -89,11 +90,11 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 |---|---|
 | Drop pods at the rally point | Strong and clear. They land anywhere, also in the dark: worth a limit once missions are played |
 | Two at a time in Archery Halls | Clear. Only infantry, so the Marshal's machines are no faster than others' |
-| Structures mend themselves | All do; the Marshal's twice as fast |
-| Hero, 45 s after he falls | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
+| The Standard, and stripes | Strong and clear. One Standard at a time; a stripe heals 30%, so a veteran pulled back in time is worth it |
+| Hero, 45 s after he falls, and the pack faster near him | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
 | Twice the larvae | Strong |
 | Guard that saves the dying | The strongest of all: 100 shield a minute for every unit, also on 1 health. Clear as soon as it is seen |
-| Twice the starting energy | Clear, and good for storms at once |
+| Shields that come back in fields | Clear: one steps back into the field. 5 a second, not when it has fallen |
 | Gunships, Wolves, Stampede, Daybreak | Clear. Daybreak does some 200 a second for 60 s: the best of the twelve by far |
 | Shelling, Sunstrike | Six in ten shells find somebody, so they are worth 1000 and 500 at most. Sunstrike comes every 60 s, that is fair |
 | Bile Rain, First Beam | Clear. First Beam kills all but the greatest |

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Brush := preload("res://view/hud/brush.gd")
 const Defs := preload("res://sim/defs.gd")
+const Profile := preload("res://view/profile.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
 	"escaped": ["ping_danger", true], "night": ["mark_boss", true], "day": ["sun", true], "assault": ["attack", true], "toll": ["bell", false], "boss": ["mark_boss", true], "nest": ["mark_goal", false], "lair": ["mark_boss", false],
@@ -15,6 +16,8 @@ const PLACES := {"nest": ["goal", "waits", false], "bell": ["goal", "on", true],
 const NEAR := 30.0 # cells from a train to a signal it lights
 
 var play: Node
+var gained := {} # what Profile.earned said of the game that is over
+var _paid: RefCounted # and which game that was
 var _since := {}
 
 
@@ -97,6 +100,15 @@ func signals() -> void:
 		land.signal_on(name, due.any(func(q: Dictionary) -> bool: return absf(q.p.y - at.y) < 8.0 and absf(q.p.x - at.x) < NEAR))
 
 
+## After each tick: once a mission is over its commander learns from it.
+func ended() -> void:
+	var w: RefCounted = play.world
+	if w == _paid or w.mission == null or w.mission.score.is_empty():
+		return
+	_paid = w
+	gained = Profile.earned(w.players[0].commander, w.state == "won", w.mission.score)
+
+
 ## The lines of the last page: [[words, number]], [] in the sandbox.
 func score() -> Array:
 	var m: RefCounted = play.world.mission if play.world != null else null
@@ -106,7 +118,7 @@ func score() -> Array:
 	for g: Dictionary in m.goals(play.world)[0]:
 		if g.get("progress", "") != "":
 			out.append([g.text, g.progress])
-	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]]
+	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]] + ([["Experience", "+%d%s" % [gained.xp, ", level %d" % gained.level_after if gained.level_after > gained.level_before else ""]]] if _paid == play.world else [])
 
 
 ## What was played and how hard, for under the title of that page.

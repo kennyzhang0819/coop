@@ -206,6 +206,7 @@ func put_at(u: Unit, at: Vector2) -> void:
 ## He comes down where he aimed, and what stands there feels it.
 func _landed(u: Unit, b: Dictionary) -> void:
 	var ab := spot(b.v.a)
+	var killed := u.kills
 	put_at(u, b.v.to)
 	_enlist(u)
 	emit("landed", u.pos, {"u": u.id, "a": b.v.a})
@@ -213,6 +214,8 @@ func _landed(u: Unit, b: Dictionary) -> void:
 		hurt(o, ab.dmg * (1.0 + 0.1 * (players[u.owner].hero_level - 1)), u)
 		if not firm(o):
 			add_buff(o, "stun", 0.8)
+	if u.kills > killed and players[u.owner].up("s_spring"):
+		u.ab_cd.erase(b.v.a)
 
 
 ## Runs a cast order; true when it is over.
@@ -264,7 +267,7 @@ func begin_cast(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 		return
 	u.energy -= ab.get("energy", 0.0)
 	if ab.has("cd"):
-		u.ab_cd[a] = tick + Defs.ticks(ab.cd)
+		u.ab_cd[a] = tick + Defs.ticks(20.0 if a == "barrage" and p.up("m_iron") else float(ab.cd))
 	if ab.has("hp"):
 		u.hp -= ab.hp
 	if ab.has("cost"):
@@ -283,6 +286,8 @@ func begin_cast(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			time /= 3.0
 		if p.up("servos") and u.d.race == "humans":
 			time /= 2.0
+		if a in ["siege", "unsiege"] and p.up("m_anchor"):
+			time = minf(time, 0.7)
 		u.channel = {"a": a, "end": tick + Defs.ticks(time), "from": tick, "p": at, "u": 0}
 	elif ab.has("channel"):
 		u.channel = {"a": a, "end": tick + Defs.ticks(ab.channel), "from": tick, "p": at, "u": t.id if t != null else 0}
@@ -505,6 +510,11 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			u.moving = false
 			_enlist(u)
 		"roar":
+			if players[u.owner].up("s_howl"):
+				for i in 4:
+					var wolf := spawn("wolf", u.owner, near_free(u.pos + Vector2.from_angle(i * TAU / 4.0) * 2.0))
+					wolf.dies = tick + 20 * TICK
+					emit("pod", wolf.pos, {"u": wolf.id})
 			emit("ring", u.pos, {"r": ab.r, "color": "ffb347"})
 			for o in near(u.pos, ab.r, 1 - u.team):
 				if not firm(o):
@@ -518,6 +528,8 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 		"blink", "blink_dark":
 			emit("blink", u.pos, {"to": at})
 			put_at(u, near_free(at))
+			if a == "blink" and players[u.owner].up("g_blink"):
+				u.shield = minf(u.shield_max, u.shield + 40.0)
 		"ward":
 			_zone("ward", u, u.pos, ab, {"on": u.id})
 		"wall_in":
@@ -747,6 +759,11 @@ func _auto_lock(u: Unit) -> void:
 	begin_cast(u, "lock_on", t.pos, t)
 
 
+## Whether a healer is for that one at all.
+func heals(u: Unit, o: Unit) -> bool:
+	return not o.structure and not o.attr("structure") if u.d.heal.attr == "any" else not o.structure and o.attr(u.d.heal.attr)
+
+
 func _heal(u: Unit) -> void:
 	var h: Dictionary = u.d.heal
 	var t := unit(u.tgt)
@@ -756,7 +773,7 @@ func _heal(u: Unit) -> void:
 			return
 		var low := 3.0
 		for o in near(u.pos, h.r + u.r, u.team):
-			if o != u and o.attr(h.attr) and not o.structure and o.hp < o.hp_max and o.hp / o.hp_max + (1.0 if o.d.has("worker") else 0.0) < low and _mine_to_heal(u, o):
+			if o != u and heals(u, o) and o.hp < o.hp_max and o.hp / o.hp_max + (1.0 if o.d.has("worker") else 0.0) < low and _mine_to_heal(u, o):
 				low = o.hp / o.hp_max + (1.0 if o.d.has("worker") else 0.0)
 				u.tgt = o.id
 		return

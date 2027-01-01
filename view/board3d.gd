@@ -12,6 +12,7 @@ const Units := preload("res://view/units3d.gd")
 const Cam := preload("res://view/camera3d.gd")
 const Light := preload("res://view/light3d.gd")
 const Settings := preload("res://view/settings.gd")
+const Profile := preload("res://view/profile.gd")
 const FogLayer := preload("res://view/fog_layer3d.gd")
 const Fog := preload("res://view/fog3d.gd")
 const Loading := preload("res://view/loading3d.gd")
@@ -43,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -112,6 +113,7 @@ func open(name: String) -> void:
 	cam.target = Vector2.ZERO
 	world = World.new()
 	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
+	o["nodes"] = Array(setup.nodes.split(",")) if setup.nodes != "" else Profile.nodes(setup.me) # nodes=m_kit,m_stripe for one start
 	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":
 		o["game"] = setup.mission
