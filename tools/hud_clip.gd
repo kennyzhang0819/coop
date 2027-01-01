@@ -28,6 +28,7 @@ func _init() -> void:
 		elif a.begins_with("part="):
 			part = [int(a.substr(5).get_slice("/", 0)), int(a.get_slice("/", 1))]
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	play = board.play
@@ -107,7 +108,7 @@ func _set_up() -> void:
 	world.command(2, {"c": "order", "units": world.units.filter(func(u: RefCounted) -> bool: return u.owner == 2 and not u.structure and u.pos.distance_to(MID) < 30.0).map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": MID + Vector2(-5, 0)}})
 	world.players[0].ore = 685.0
 	world.players[0].gas = 240.0
-	world.players[0].power_at = {"p_gunships": world.tick + 20 * 4, "p_repair": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
+	world.players[0].power_at = {"p_gunships": world.tick + 20 * 4, "p_standard": world.tick + 20 * 42, "p_barrage": 0, "p_daybreak": world.tick + 20 * 133}
 	play.select.put([])
 	play.look(MID)
 	play.hud.film = 100000

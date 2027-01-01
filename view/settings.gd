@@ -10,7 +10,8 @@ const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
 const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa", "moor_wide"]}
-const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "stroke"}
+const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "glass"}
+const SAVED_AS := {"ground": "hud_ground"} # who had kept the stroke gets the glass once, as the owner chose on 1 January 2027
 const SKINS := {"stroke": "", "oak": "a", "glass": "b", "leather": "c"}
 
 static var hud := 1.0 # how large the HUD is
@@ -20,12 +21,13 @@ static var camera := 1.0 # how fast arrows and edges move it
 static var quick := false # an ability is cast when its key is let go
 static var quality := "medium" # as LEVELS of quality3d.gd
 static var scale := "auto" # of the 3D view, as there
-static var ground := "stroke" # what the HUD lies on, until the owner has chosen one: SKINS
+static var ground := "glass" # what the HUD lies on: SKINS
 static var colour := "gold" # of one's own units
 static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
 static var start := START.duplicate() # what was played last
 static var edges := true # the screen's edge moves it
+static var all_nodes := false # every commander has all his nodes, to try them: view/profile.gd
 
 static var file := FILE
 static var _keeps := DisplayServer.get_name() != "headless"
@@ -34,7 +36,7 @@ static var _keeps := DisplayServer.get_name() != "headless"
 static func load_all() -> void:
 	var c := ConfigFile.new()
 	if _keeps and c.load(file) == OK:
-		for k: String in ["quick", "wasd", "by_place"]:
+		for k: String in ["quick", "wasd", "by_place", "all_nodes"]:
 			_take(k, bool(c.get_value("play", k, false)))
 		var was: Variant = c.get_value("play", "start", {})
 		start = START.duplicate()
@@ -45,10 +47,12 @@ static func load_all() -> void:
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
-			var v: Variant = c.get_value("play", k, USUAL[k])
+			var v: Variant = c.get_value("play", SAVED_AS.get(k, k), USUAL[k])
 			_take(k, v if v in CHOICES[k] else USUAL[k])
 	if "motion=0" in OS.get_cmdline_user_args():
 		motion = false
+	if "all_nodes=1" in OS.get_cmdline_user_args():
+		all_nodes = true
 	Brush.dye_with(Dyes.owner(0))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("colour=") and a.substr(7) in CHOICES.colour: # for that start only
@@ -72,12 +76,12 @@ static func _keep(k: String, v: Variant) -> void:
 		return
 	var c := ConfigFile.new()
 	c.load(file)
-	c.set_value("play", k, v)
+	c.set_value("play", SAVED_AS.get(k, k), v)
 	c.save(file)
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place, "all_nodes": all_nodes}[k]
 
 
 ## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
@@ -98,6 +102,7 @@ static func _take(k: String, v: Variant) -> void:
 	match k:
 		"hud": hud = v
 		"motion": motion = v
+		"all_nodes": all_nodes = v
 		"letters": letters = v
 		"camera": camera = v
 		"edges": edges = v

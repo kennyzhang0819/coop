@@ -16,13 +16,13 @@ const HOW := {
 	"reveal": {"wide": 1.6}, "scan": {"from": [-60, 10], "wide": 2.6}, "recall": {"from": [-6, -2], "to": [4, 1], "friends": 7, "foes": 0, "wide": 1.8}, "jump": {"from": [-4.5, 2], "to": [4, 0], "foes": 0, "wide": 1.3},
 	"stasis": {"from": [-4, 0], "to": [1, 0], "late": true}, "nova_ball": {"from": [-5, 0], "to": [4, 0]}, "defend": {"from": [-4, 0]}, "hatch": {"from": [-2, 0]},
 	"shade": {"from": [-3, 0], "to": [3, -1], "foes": 0}, "merge": {"from": [-0.6, 0]}, "stim": {"from": [-3, 0], "friends": 4, "foes": 0}, "stim_heavy": {"from": [-3, 0], "friends": 2, "foes": 0},
-	"mirage": {"from": [-3, 0], "friends": 1, "foes": 0}, "barrage": {"from": [-4, 0]}, "boost": {"from": [2, 2], "foes": 0}, "drink": {"from": [-2.5, 2]}, "align": {"from": [-2, 2]}, "watch": {"from": [0, 1.5]}, "unwatch": {"from": [0, 1.5]}, "phase": {"from": [0, 1.5]}, "unphase": {"from": [0, 1.5]}, "jam": {"from": [-4, 1]}, "tumor_spread": {"from": [-3, 0], "to": [0, 0], "foes": 0, "moss": true}, "tumor": {"from": [-1, 0], "to": [0, 0], "foes": 0, "moss": true},
+	"mirage": {"from": [-3, 0], "friends": 1, "foes": 0}, "barrage": {"from": [-4, 0]}, "boost": {"from": [2, 2], "foes": 0}, "drink": {"from": [-2.5, 2]}, "align": {"from": [-2, 2]}, "watch": {"from": [0, 1.5]}, "unwatch": {"from": [0, 1.5]}, "phase": {"from": [0, 1.5]}, "unphase": {"from": [0, 1.5]}, "jam": {"from": [-4, 1]},
 }
 const MOMENTS := {
 	"stim": [0.15, 0.45, 0.7, 1.0, 2.0, 5.0], "nuke": [1.0, 8.9, 9.7, 10.1, 10.5, 11.2], "slam": [0.3, 0.8, 1.35, 1.5, 1.7, 2.1], "call_pack": [0.5, 2.0, 3.8, 4.1, 4.3, 4.8], "bile": [0.3, 1.3, 2.3, 2.55, 2.75, 3.2],
 	"blast_charge": [0.2, 1.0, 1.9, 2.1, 2.3, 2.8], "stasis": [0.3, 1.2, 3.0, 3.8, 4.1, 5.0], "merge": [0.3, 2.0, 4.5, 8.5, 9.1, 9.5], "shade": [0.2, 1.0, 2.0, 4.0, 6.1, 6.5], "jump": [0.5, 1.5, 2.8, 3.1, 3.3, 3.8],
 	"siege": [0.8, 1.35, 1.6, 2.1, 3.3, 3.5], "p_barrage": [0.2, 0.5, 1.0, 2.0, 3.5, 5.3], "p_sunstrike": [0.1, 0.25, 0.5, 0.9, 1.5, 2.4], "p_sunbeam": [0.2, 0.6, 2.0, 4.5, 7.8, 8.4], "p_bile_rain": [0.2, 0.6, 1.5, 3.5, 5.8, 6.4], "nova_ball": [0.1, 0.6, 1.3, 1.9, 2.1, 2.4],
-	"p_moss": [0.1, 0.3, 0.6, 1.0, 2.0, 4.0], "p_repair": [0.1, 0.3, 0.6, 1.2, 2.5, 4.5], "p_dewfall": [0.1, 0.3, 0.6, 1.2, 2.5, 4.5], "p_daybreak": [0.05, 0.15, 0.3, 0.5, 0.8, 1.5], "p_gunships": [0.05, 0.15, 0.3, 0.5, 0.8, 1.5],
+	"p_honey": [0.1, 0.3, 0.6, 1.0, 2.0, 4.0], "p_standard": [0.1, 0.3, 0.6, 1.2, 2.5, 4.5], "p_dewfall": [0.1, 0.3, 0.6, 1.2, 2.5, 4.5], "p_daybreak": [0.05, 0.15, 0.3, 0.5, 0.8, 1.5], "p_gunships": [0.05, 0.15, 0.3, 0.5, 0.8, 1.5],
 	"p_wolves": [0.1, 0.3, 0.45, 0.6, 0.9, 1.5], "p_stampede": [0.1, 0.3, 0.45, 0.6, 0.9, 1.5], "barrage": [0.2, 0.6, 1.2, 2.5, 4.0, 4.6], "dominate": [0.1, 0.25, 0.5, 1.2, 3.0, 5.0], "plague": [0.1, 0.3, 0.6, 1.5, 4.0, 6.8],
 }
 
@@ -47,6 +47,7 @@ func _init() -> void:
 	var of_ := int(said.part.get_slice("/", 1))
 	RenderingServer.render_loop_enabled = false
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
@@ -129,9 +130,6 @@ func _show(s: String) -> void:
 		_put(["archer", "thornblade", "sapper", "wolf"][i % 4] if not s in ["stim", "stim_heavy"] else ("archer" if s == "stim" else "sapper"), me, AT + (b if s in ["recall"] else Vector2.ZERO) + Vector2.from_angle(i * 2.4 + 2.0) * (1.3 + sqrt(i) * 0.8))
 	if s == "p_field":
 		w.players[0].c = w.players[0].c.duplicate(true)
-	if how.has("moss"):
-		w.zones.append({"k": "moss", "pos": AT, "r": 8.0, "until": 9999, "from": 0, "team": 0, "owner": 0, "src": 0})
-		w._renew_grounds()
 	w._fill_buckets()
 	w._look()
 	w.sees.fill(255)
@@ -139,7 +137,7 @@ func _show(s: String) -> void:
 	w.sees.fill(255)
 	if power:
 		for f: RefCounted in w.units:
-			if s in ["p_repair", "p_dewfall", "p_moss"] and f.owner == 2 and not f.structure:
+			if s in ["p_standard", "p_dewfall", "p_honey"] and f.owner == 2 and not f.structure:
 				_put(["archer", "thornblade", "rhino"][f.id % 3], 0, f.pos)
 				f.hp = 0.0
 		w.players[0].c = w.players[0].c.duplicate(true)
@@ -162,8 +160,6 @@ func _show(s: String) -> void:
 			if s in Defs.UNITS[k].abilities and who == "":
 				who = k
 		var at: Vector2 = AT + a if t == null or t.r < 1.0 else AT + b + (a - b).normalized() * (t.r + minf(far, 4.0))
-		if s == "tumor_spread":
-			at = at.floor() + Vector2(0.5, 0.5)
 		var u := _put(who, me, at)
 		u.face = (b - a).angle() if a != b else 0.0
 		if not s in SHOOTS:

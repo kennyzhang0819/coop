@@ -1,6 +1,6 @@
 extends SceneTree
 ## A game of each commander in numbers: godot --headless --path . -s tools/opening.gd [-- me=marshal seed=1 minutes=12 farm=0 looks=5 map=foundry]
-## One plays who looks at his houses every `looks` seconds: first comes the next house of
+## One plays who looks at his houses every `looks` seconds: first come workers, pumps and further bases, then the next house of
 ## his list, then the beasts' tiers, then the dearest units he can have, then cheap ones and upgrades. What he cannot pay yet he saves
 ## for. When the list is done and 600 ore lie about, he puts up one more house that makes dear units.
 ## The army walks from camp to camp and attacks on the way, no finer play. There is no enemy but the camps.
@@ -12,15 +12,17 @@ const MAKES := {"archer_range": ["sapper", "archer"], "motor_pool": ["thunderer"
 	"bower": ["bramble", "thornblade"], "loom": ["sun_reed", "ironbark"], "ring_dock": ["pollen_mother", "storm_lotus", "dew_lens"], "bloomwood": ["canopy_ark"]}
 const MOST := {"ambulance": 4, "sporecap": 4}
 const ORDER := {
-	"marshal": ["counting_house", "drill_yard", "motor_pool", "drill_yard"],
-	"shepherd": ["great_den", "great_den"],
-	"gardener": ["loom", "ring_dock", "ring_dock"]}
+	"marshal": ["archer_range", "motor_pool", "counting_house", "archer_range", "drill_yard", "motor_pool", "drill_yard"],
+	"shepherd": ["bone_altar", "great_den"],
+	"gardener": ["bower", "spore_house", "loom", "bower", "ring_dock", "ring_dock"]}
 const MORE := {"marshal": ["drill_yard", "motor_pool"], "shepherd": ["great_den"], "gardener": ["ring_dock", "loom"]}
 const DEAR := 300 # ore and oil together: from here on a unit counts as dear
 var w: World
 var built := PackedStringArray()
 var next := 0 # of the list of houses
 var more := 0 # houses beyond it
+var short := 0 # workers he would buy now if he could
+var scout := 0 # the worker who goes ahead to where the next hall is to stand
 var kept := [0.0, 0.0] # what is saved for something better
 var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor"}
 
@@ -49,24 +51,25 @@ func _army() -> Array:
 func _reset() -> void:
 	built.clear()
 	next = 0
+	short = 0
+	scout = 0
 	more = 0
 
 
 ## What he does in one second of the game.
 func _second(me: String, s: int) -> void:
-	if s % 5 == 0: # whoever mined and fell
-		for h: RefCounted in _ours(func(u: RefCounted) -> bool: return u.d.get("hall", false) and u.built >= 1.0):
-			w.command(0, {"c": "train", "b": [h.id], "k": w.players[0].c.worker})
+	_hire(s)
 	if s % int(o.looks) == 0:
-		kept = [0.0, 0.0]
+		kept = [50.0 * short, 0.0]
+		_spread(s)
 		var late: bool = next >= ORDER[me].size()
-		var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 8 else "")
+		var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 14 else "")
 		if want != "" and w.lacks(0, w.Defs.UNITS[want]) == "":
 			if _can(w.Defs.UNITS[want].cost) and _build(want):
 				built.append("%s %d:%02d" % [w.name_of(want), s / 60, s % 60])
 				next += 0 if late else 1
 				more += 1 if late else 0
-			elif not late and s > 40:
+			elif not late:
 				_keep(w.Defs.UNITS[want].cost)
 		if s > 60:
 			_learn(["hive1", "hive2", "h_heavy", "p_old"], true)
@@ -84,6 +87,7 @@ func _play(me: String) -> void:
 	w.begin({"mission": o.map, "commanders": [me], "seed": int(o.seed)})
 	_reset()
 	var full := 0
+	var had := 0.0
 	var first := {}
 	print("== ", me)
 	for s in int(o.minutes) * 60:
@@ -104,7 +108,8 @@ func _play(me: String) -> void:
 			for u: RefCounted in _army():
 				all += u.d.supply
 				dear += u.d.supply if u.d.cost[0] + u.d.cost[1] >= DEAR else 0.0
-			print("  %2d min: %d ore %d oil lying about, %d a minute so far, army %d, dear %d%%" % [s / 60 + 1, w.players[0].ore, w.players[0].gas, w.players[0].mined / (s / 60.0), w.players[0].supply, 100.0 * dear / maxf(1.0, all)])
+			print("  %2d min: %d workers, %d halls, %d a minute, %d ore %d oil lying about, army %d, dear %d%%" % [s / 60 + 1, _workers().size(), _halls().size(), (w.players[0].mined - had) / 2.0, w.players[0].ore, w.players[0].gas, all, 100.0 * dear / maxf(1.0, all)])
+			had = w.players[0].mined
 	var of := {}
 	for u: RefCounted in _army():
 		of[u.d.name] = of.get(u.d.name, 0) + 1
@@ -176,13 +181,106 @@ func _learn(only: Array, save: bool) -> void:
 				_keep(w.up_cost(0, k))
 
 
+func _halls() -> Array:
+	var home := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	var out := _ours(func(u: RefCounted) -> bool: return u.d.get("hall", false))
+	out.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.pos.distance_to(home) < b.pos.distance_to(home))
+	return out
+
+
+func _workers() -> Array:
+	return _ours(func(u: RefCounted) -> bool: return u.worker)
+
+
+## Workers without a pause until every hall has enough; who stands about goes to work; what is too many goes to another base.
+func _hire(s: int) -> void:
+	var men := _workers()
+	var halls := _halls().filter(func(h: RefCounted) -> bool: return h.built >= 1.0)
+	var pumps := _ours(func(u: RefCounted) -> bool: return u.d.has("gas") and u.built >= 1.0 and u.tag != "node" and u.left > 0)
+	var want: int = halls.reduce(func(n: int, h: RefCounted) -> int: return n + w.hands(h)[1], 0) + pumps.size() * 3
+	if _halls().size() > halls.size() and s < 600:
+		want += 8 # for the one that rises
+	var coming := 0
+	for h: RefCounted in halls:
+		coming += h.queue.filter(func(q: Dictionary) -> bool: return q.k == w.players[0].c.worker).size()
+	short = clampi(mini(want, 70) - men.size() - coming, 0, halls.size())
+	for h: RefCounted in halls:
+		if men.size() + coming >= mini(want, 70):
+			break
+		if h.queue.is_empty() or h.d.has("larva") and (men.size() < 24 or s % 2 == 0) or h.queue.size() == 1 and h.queue[0].total - h.queue[0].t < 2.0:
+			if w.command(0, {"c": "train", "b": [h.id], "k": w.players[0].c.worker}) == "":
+				coming += 1
+	if s % 3 != 0:
+		return
+	for b: RefCounted in pumps:
+		var near := men.filter(func(u: RefCounted) -> bool: return (u.orders.is_empty() and u.id != scout or not u.orders.is_empty() and u.orders[0].t == "mine" and not u.orders[0].get("gas", false) and w.unit(u.orders[0].u) != null and not w.unit(u.orders[0].u).d.has("gas")) and u.carry == 0 and u.pos.distance_to(b.pos) < 16.0)
+		if w.hands(b)[0] < 3 and not near.is_empty() and men.size() > 14:
+			w.command(0, {"c": "order", "units": [near[0].id], "o": {"t": "gather", "u": b.id}})
+	var poor: RefCounted = null
+	for h: RefCounted in halls:
+		var n: Array = w.hands(h)
+		if n[0] < n[1] and (poor == null or n[1] - n[0] > w.hands(poor)[1] - w.hands(poor)[0]):
+			poor = h
+	if poor == null:
+		return
+	var free: Array = men.filter(func(u: RefCounted) -> bool: return u.orders.is_empty() and u.id != scout)
+	for h: RefCounted in halls:
+		var n: Array = w.hands(h)
+		if h != poor and (n[0] > n[1] or n[0] > w.hands(poor)[0] + 4 and w.hands(poor)[0] < 6):
+			free.append_array(men.filter(func(u: RefCounted) -> bool: return not u.orders.is_empty() and u.orders[0].t == "mine" and u.carry == 0 and w.unit(u.orders[0].u) != null and w.unit(u.orders[0].u).d.has("resource") and u.pos.distance_to(h.pos) < 12.0).slice(0, maxi(mini(n[0] - n[1], w.hands(poor)[1] - w.hands(poor)[0]), 4 if w.hands(poor)[0] < 6 else 0)))
+	if not free.is_empty():
+		w.command(0, {"c": "order", "units": free.slice(0, 8).map(func(u: RefCounted) -> int: return u.id), "o": {"t": "gather", "u": poor.id}})
+
+
+## Pumps as soon as there is a house that spends oil, a second base after the first house, a third when two are full.
+func _spread(s: int) -> void:
+	var halls := _halls()
+	var men := _workers().size()
+	var houses: int = _ours(func(u: RefCounted) -> bool: return u.structure and not u.d.get("hall", false) and not u.d.has("gas")).size()
+	var places: Array = (w.map.starts + w.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
+	var held := func(p: Vector2) -> bool: return halls.any(func(h: RefCounted) -> bool: return h.pos.distance_to(p) < 6.0)
+	var bases: int = places.filter(func(p: Vector2) -> bool: return held.call(p) and w._ore_near(p).size() >= 4).size()
+	if houses > 0 and bases < (1 if men < 18 else 2 if men < 40 else 3):
+		var at := Vector2.INF
+		var home: Vector2 = halls[0].pos if not halls.is_empty() else Vector2(w.map.starts[0][0], w.map.starts[0][1])
+		for p: Vector2 in places:
+			if not held.call(p) and not w.near(p, 14.0, 1).any(func(f: RefCounted) -> bool: return not f.tame) and (at == Vector2.INF or p.distance_to(home) < at.distance_to(home)):
+				at = p
+		if at != Vector2.INF:
+			var hall: String = w.players[0].c.hall
+			if not w.seen_at(at): # somebody has to look first
+				if w.unit(scout) == null and w.players[0].ore > 200.0:
+					var who := _workers().filter(func(u: RefCounted) -> bool: return u.carry == 0)
+					if not who.is_empty():
+						who.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.pos.distance_to(at) < b.pos.distance_to(at))
+						scout = who[0].id
+						w.command(0, {"c": "order", "units": [who[0].id], "o": {"t": "move", "p": w.near_free(at + Vector2(0, 5))}})
+			elif o.get("why", "0") == "1" and w.build_why(0, hall, at) != "":
+				print("   no hall at ", at, ": ", w.build_why(0, hall, at))
+			elif _can(w.Defs.UNITS[hall].cost) and w.command(0, {"c": "build", "k": hall, "p": at}) == "":
+				built.append("%s %d:%02d" % [w.name_of(hall), s / 60, s % 60])
+				scout = 0
+			_keep(w.Defs.UNITS[hall].cost)
+	var pumps := _ours(func(u: RefCounted) -> bool: return u.d.has("gas") and u.tag != "node" and (u.left > 0 or u.built < 1.0)).size()
+	if houses > 0 and pumps < (1 if men < 18 else 2 if men < 28 else 3 if men < 36 else 4 if men < 50 else 6):
+		var gas: String = w.players[0].c.gas
+		for v: RefCounted in w._nodes:
+			if v.d.resource == "gas" and v.tag != "node" and v.hp > 0.0 and v.left > 0 and halls.any(func(h: RefCounted) -> bool: return h.built >= 1.0 and h.pos.distance_to(v.pos) < 12.0):
+				if _can(w.Defs.UNITS[gas].cost) and w.command(0, {"c": "build", "k": gas, "p": v.pos}) == "":
+					break
+
+
 func _build(k: String) -> bool:
-	var hall: RefCounted = w.nearest_hall(Vector2(w.map.starts[0][0], w.map.starts[0][1]), 0)
-	if hall == null:
-		return false
+	for hall: RefCounted in _halls():
+		if hall.built >= 1.0 and _build_by(hall, k):
+			return true
+	return false
+
+
+func _build_by(hall: RefCounted, k: String) -> bool:
 	for i in range(30, 900):
 		var p: Vector2 = w.on_grid(k, hall.pos + Vector2.from_angle(i * 2.39996) * 0.45 * sqrt(i))
-		if w._clear_round(k, p) and w.command(0, {"c": "build", "k": k, "p": p}) == "":
+		if w._clear_round(k, p) and not w._nodes.any(func(t: RefCounted) -> bool: return t.pos.distance_to(p) < 5.5) and w.command(0, {"c": "build", "k": k, "p": p}) == "":
 			return true
 	return false
 
@@ -195,9 +293,10 @@ func _farm() -> void:
 	var mid := Vector2.ZERO
 	for u: RefCounted in us:
 		mid += u.pos / us.size()
+	var strong: float = us.reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0)
 	var best := {}
 	for c: Dictionary in w.camps:
-		if c.state != Camps.CLEARED and (c.d.level == 1 or c.d.level == 2 and w.players[0].supply >= 16.0 or w.players[0].supply >= 35.0) and (best.is_empty() or c.at.distance_to(mid) < best.at.distance_to(mid)):
+		if c.state != Camps.CLEARED and (c.d.level == 1 and strong >= 8.0 or c.d.level == 2 and strong >= 20.0 or strong >= 40.0) and (best.is_empty() or c.at.distance_to(mid) < best.at.distance_to(mid)):
 			best = c
 	if not best.is_empty():
 		w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": best.at}})

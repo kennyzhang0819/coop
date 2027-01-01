@@ -26,20 +26,25 @@ Orange a Bull, violet a Hexer, red the Brothers.
 | An Archer from the start | moor | foundry | mesa |
 | --- | --- | --- | --- |
 | first camp | 9 s | 9 s | 9 s |
+| first expansion | 22 s | 21 s | 24 s |
+| second expansion | 44 s | 38 s | 42 s |
 | first place that matters | 29 s, the north bridge | 24 s, the upper track | 31 s, the western shelf |
-| the middle | 45 s, the isle | 49 s, the middle bridge | 47 s, the temple |
-| the nearer Blight base | 73 s | 57 s | 78 s |
-| the Blight's heart | 89 s | 93 s | 93 s |
+| the middle | 45 s, the isle | 52 s, the middle bridge | 45 s, the temple |
+| the nearer Blight base | 74 s | 57 s | 77 s |
+| the Blight's heart | 95 s | 93 s | 92 s |
 | ways to the heart that keep apart | 3 | 3 | 3 |
 
-- **One start** in the north west on high ground, twice the building room of before. The place beside it is an expansion on the same high ground, or an ally's start.
-- Five more expansions, two of them far off; 14 camps, ten near home as before and four further out.
-- Ways are 12 cells wide at their narrowest (ramps, the causeway), 16 and more elsewhere; on the foundry the catwalk is 8, as a fourth way over the chasm.
-- No screen without something on it: `Wide.fill` puts small islands for props (`quiet` in `scenery`) where a screen would be empty.
+- **One start** in the north west on high ground, twice the building room of before. No place for a second commander: where he stood there are ruins.
+- **Two expansions, no more** (the owner): a first close to home, a second further out behind camps. Eight patches and two vents each. Where the others were stand ruins: the ridge chapel, the king's stones, the furnaces, the quarry and so on.
+- 14 camps, ten near home as before and four further out.
+- **High ground between home and the heart**: on the moor the drowned wood's terrace, the cairn's bluff over the ford, the heath's bluff, gallows hill and the barrow; on the foundry the weighing platform over the upper track, the chasm's terrace, the loading stage, the slag bank over the lower track and the casting floor. Each by ramps.
+- **Battlefields** on the mesa, 30x24 cells and more with nothing in them: before the temple, at the eastern gate, in the river's bend.
+- Ways are 12 cells wide at their narrowest (ramps, the causeway; the moor's ford road 10), 16 and more elsewhere; on the foundry the catwalk is 8, as a fourth way over the chasm.
+- Hardly a screen without something on it: `Wide.fill` puts small islands for props (`quiet` in `scenery`) where a screen would be empty.
 - For who paints, in the JSON: `lanes` [{name, wide, line}], where armies go; `places` [{name, kind, at, r, what}], all that deserves a floor and a story (`start`, `expansion`, `crossroads`, `objective`, `camp`, `bridge`, `ramp foot`, `ruin`); `islands` [[x0, y0, x1, y1]], boxes of rock of at least 5x5 near starts and lanes, where tall things may stand. Pale lines and pink circles on the plans.
 - What a tick costs with 200 units a side walking across and fighting: 5.2, 5.0, 5.0 ms against 4.7 on the old ones, 11.9 at worst (50 are allowed). Measured in the cloud, headless.
 
-`python3 tools/maps_wide.py [moor|foundry|mesa] [compare]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/wide_check.gd`. Night Freight still runs on the old foundry.
+`python3 tools/maps_wide.py [moor|foundry|mesa] [compare]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/wide_check.gd`. Night Freight runs on `foundry_wide`.
 
 ## What the JSON holds besides the known
 

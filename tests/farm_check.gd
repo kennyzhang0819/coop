@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/farm_check.gd
-## The quick start on every map with camps: for each commander the base stands, units can be made from the first second, the squad clears the
-## first camp within half a minute, and the same game comes out the same. Camps lie on free ground, and the board shows it all.
+## Camps on every map that has them, played with a base that stands already: a squad clears the first one within half a minute, and the
+## same game comes out the same. Camps lie on free ground, and the board shows it all.
 
 const World := preload("res://sim/world.gd")
 const Camps := preload("res://sim/camps.gd")
@@ -20,7 +20,7 @@ func army(w: RefCounted) -> Array:
 
 func play(me: String, map := "moor", go := true) -> World:
 	var w := World.new()
-	w.begin({"mission": map, "commanders": [me, "gardener"], "seed": 5})
+	w.begin({"mission": map, "commanders": [me, "gardener"], "seed": 5, "ready": true})
 	for b: RefCounted in w.units.duplicate():
 		if b.owner == 0 and b.structure and not b.d.makes.is_empty():
 			for k: String in b.d.makes:
@@ -69,14 +69,15 @@ func _init() -> void:
 			ok(range(-5, 6).all(func(y: int) -> bool: return range(-5, 6).all(func(x: int) -> bool: return v.land_at(at + Vector2(x, y)) != v.RAIL)), "  no rails run through it")
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
 	board.open("moor")
 	var p: Node = board.play
-	ok(p.select.group(1).size() >= 8 and not p.select.group(2).is_empty(), "the squad and the houses are groups 1 and 2")
-	p.tell({"c": "train", "b": p.select.group(2), "k": "archer", "n": 5})
-	p.tell({"c": "order", "units": p.select.group(1), "o": {"t": "amove", "p": board.world.camps[0].at}})
+	p.tell({"c": "train", "b": p.select.makers(), "k": "archer", "n": 5})
+	p.tell({"c": "order", "units": p.select.army(), "o": {"t": "amove", "p": board.world.camps[0].at}})
 	p.look(board.world.camps[0].at)
 	for i in 20 * 25:
 		board.world.step()

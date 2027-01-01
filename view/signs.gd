@@ -7,6 +7,8 @@ const Camps := preload("res://sim/camps.gd")
 
 var play: Node
 var paid: Array = [] # {p, t, ore, oil}
+var _hands := {} # hall or pump -> [who works there, how many it has work for]
+var _asked := -99
 var _face := Control.new()
 
 
@@ -21,6 +23,8 @@ func _init(p: Node) -> void:
 
 func begin() -> void:
 	paid.clear()
+	_hands.clear()
+	_asked = -99
 
 
 func update() -> void:
@@ -36,6 +40,17 @@ func _draw() -> void:
 	var w: RefCounted = play.world
 	if w == null or play.menu_open():
 		return
+	if absi(w.tick - _asked) >= 8: # it counts everybody, so not every frame
+		_asked = w.tick
+		_hands.clear()
+		for u: RefCounted in w.units:
+			if u.owner == 0 and u.structure and (u.d.get("hall", false) or u.d.has("gas")):
+				var h: Array = w.hands(u)
+				if not h.is_empty():
+					_hands[u.id] = h
+	for id: int in _hands:
+		if w.unit(id) != null:
+			_crew(w.unit(id), _hands[id])
 	for u: RefCounted in w.units:
 		if u.hp <= 0.0:
 			continue
@@ -43,6 +58,8 @@ func _draw() -> void:
 			_house(u)
 		elif u.camp and not u.channel.is_empty() and w.spot(u.channel.a).has("breaks") and play.select.shown(u):
 			_calling(u)
+		elif u.level > 0 and u.owner == 0 and u.inside == 0 and play.board.units.by_id.has(u.id):
+			_stripes(u)
 	for c: Dictionary in w.camps:
 		_camp(c)
 	_in_hand()
@@ -53,6 +70,21 @@ func _draw() -> void:
 		var at := _on(q.p, 1.5 + t * 2.0)
 		if at != Vector2.INF:
 			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+
+
+## The stripes of a veteran, small and gold over his head.
+func _stripes(u: RefCounted) -> void:
+	var p: Vector3 = play.board.units.top_of(u, 0.3)
+	if play.board.cam.is_position_behind(p):
+		return
+	var at: Vector2 = play.board.cam.unproject_position(p)
+	if not _face.get_rect().has_point(at):
+		return
+	var s: float = play.hud.px(5)
+	for i in u.level:
+		var q := at - Vector2(0, play.hud.px(7) + i * s * 0.8)
+		for c: Array in [[Color(0.12, 0.08, 0.1, 0.9), 3.4], [Brush.GOLD, 1.8]]:
+			_face.draw_polyline(PackedVector2Array([q + Vector2(-s, 0), q - Vector2(0, s * 0.6), q + Vector2(s, 0)]), c[0], play.hud.px(c[1]), true)
 
 
 ## Why the building in hand cannot stand where it is held, or what is missing for it.
@@ -104,6 +136,22 @@ func _house(u: RefCounted) -> void:
 	var more: int = work.waits + work.pics.size() - n
 	if more > 0:
 		_loud(at - Vector2(step * 0.5 - play.hud.px(2), 0), "+%d" % more, play.hud.font_px(15), Brush.CREAM, -1)
+
+
+## Who works at a hall or a pump, and for how many it has work: quiet, red when there are too many.
+func _crew(u: RefCounted, h: Array) -> void:
+	if h[0] == 0 and h[1] == 0:
+		return
+	var at := _on(u.pos - Vector2(0, u.r * 0.9), u.r * 1.5)
+	if at == Vector2.INF:
+		return
+	at.y -= play.hud.px(26) if not u.queue.is_empty() else play.hud.px(4)
+	var s := "%d/%d" % h
+	var f: int = play.hud.font_px(16)
+	var b: float = play.hud.px(17)
+	var wide: float = b + play.hud.px(3) + Brush.wide(s, f, true)
+	Brush.picture(_face, Brush.icon("dig"), Rect2(at - Vector2(wide / 2.0, b / 2.0), Vector2(b, b)), Color(1, 1, 1, 0.9))
+	_loud(at - Vector2(wide / 2.0 - b - play.hud.px(3), 0), s, f, Brush.BAD if h[0] > h[1] else Color(Brush.CREAM, 0.9), -1)
 
 
 func _calling(u: RefCounted) -> void:

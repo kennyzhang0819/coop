@@ -651,7 +651,7 @@ func _escape() -> void:
 
 func call_power(k: String) -> void:
 	var d: Dictionary = play.world.Defs.POWERS[k]
-	if play.me().power_at.get(k, 0) > play.world.tick:
+	if play.world.power_left(0, k) > 0.0:
 		play.hud.error("Not ready yet")
 	elif d.aim:
 		take_aim({"t": "power", "k": k})

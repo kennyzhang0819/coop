@@ -13,7 +13,7 @@
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing or an unfinished building: all back. A unit in its egg: 75% back, it stays what it was |
 | `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_why(owner, k, p)` says beforehand, with the money, `build_error` without; `place_error` is only about the ground |
 | `rally` | `b` ids, `p`, `u` id or 0 | new units attack their way to `p`, or to `u`: a unit of ours, which they join, a house, ore, a vent or a pump, where workers mine. `u` the house itself: none |
-| `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand |
+| `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand, `power_left(owner, k)` how long it still takes, `power_data(owner, k)` its numbers and text with the player's nodes |
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
 | `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
 | `auto` | `units` ids, `a`, `on` | what a unit does by itself: `heal`, `lock_on`. `world.auto_of(u)` gives `{name: on}` of all it has |
@@ -28,10 +28,10 @@
 | `attack` | `u` | anybody who can be hit, also one's own, the ally's and what is nobody's but has health; also for armed structures, set units and a safehouse with people in it, if it is in reach. `world.attack_error(u, t)` says why not |
 | `hold`, `stop` | | `stop` empties the queue and breaks off a channel, not a change of form |
 | `follow`, `board` | `u` | `board` a transport or safehouse of one's own |
-| `gather` | `u` ore or a pump, or nothing | workers only: back to their places; with `u` the nearest of them gets that one and changes places with who had it. `world.crews` {hall: {patch or pump: miner}}. `u.away`: told to do something else, nobody calls it back |
+| `gather` | `u` ore, a pump or a hall, or nothing | workers only. Ore: they spread over the patches within 13 cells of it, the first takes that one; a pump: all of them; a hall or nothing: the ore of that hall, or the nearest. `world.hands(b)` of a hall or pump: [how many work there, how many it has work for], or [] |
 | `cast` | `a`, and `p` or `u` as the ability's `aim` says | `world.cast_error(u, a)`, `world.good_target(u, a, t)`, `world.point_error(u, a, p)`, `world.range_of(u, a)` |
 
-The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 going, 1 digging, 2 carrying home) itself. An `amove` may have `u`: to join somebody who walks about.
+The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `s` 0 going, 1 digging, 2 carrying home to the nearest hall) itself. An `amove` may have `u`: to join somebody who walks about.
 
 `aim` of an ability: none (at once), `point`, `enemy` (with `friend` also one's own side, on purpose), `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
 
@@ -59,10 +59,11 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | `pod` | `u` | somebody drops in |
 | `grow` | `u` | a plant starts to grow in a field |
 | `saved` | `u` | the Gardener's guard kept somebody alive |
-| `grew` | `u` | the hero gained a level |
+| `grew` | `u` | the hero gained a level, or somebody of the Marshal's a stripe |
 | `raise`, `built` | `u` (`owner`, `kind`) | a building is begun, is done |
 | `trained` | `u`, `owner`, `kind` | |
 | `known` | `k`, `owner` | an upgrade is done |
+| `dry` | `owner`, `what` `ore` or `oil` | the last patch near is used up, or a pump is empty (`u.left`) |
 | `dig` | | a miner's tool |
 | `roused`, `cleared`, `returned` | `k`; `ore`, `oil` | a camp wakes, is cleared and pays, is back |
 | `stirs`, `lost_node` | `k` | the guards of a vent we hold are back in 15 s; the pump on it is lost |
@@ -78,7 +79,11 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 
 `world.zones`: areas that stay. `k`, `pos`, `r`, `from`, `until` (ticks), `team`, `owner`, `src` (id), and `on` (id) if it follows somebody.
 
-`slam` (a guard's blow falls at `until`), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `moss`, `rain` and `burn` (powers, with `tone`).
+`slam` (a guard's blow falls at `until`), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `standard` (the Marshal's; new ones land there), `honey` (heals), `rain` and `burn` (powers, with `tone`).
+
+`power` of a zone: whose it is of the top bar. `burn` may have `to`: it moves there.
+
+Not buffs: `u.level` stripes, `u.spur` and `u.spur_walk` how much faster it attacks and walks near the Standard or Pack Alpha. `World.begin` takes `nodes`, ids of `data/nodes.json` or `"all"`: docs/commanders.md.
 
 ## Buffs
 
@@ -102,7 +107,7 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | **Helps** | |
 | `stim`, `rush`, `boost`, `charging` | faster |
 | `heal` | gains `v` health a second |
-| `barrier`, `dewfall`, `saved` | shield on top (`u.extra`) |
+| `barrier`, `dewfall`, `saved`, `bloom` | shield on top (`u.extra`) |
 | `ward` | takes 2 less from range |
 | `bond` | the Stone Brothers side by side: takes a third |
 | `cloak`, `canopy` | unseen |

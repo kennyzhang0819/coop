@@ -6,6 +6,7 @@ extends SceneTree
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	var b: Node = load("res://scenes/main3d.tscn").instantiate()
+	b.setup.ready = "1" # houses and a squad from the start
 	root.add_child(b)
 	await process_frame
 	var p: Node = b.play

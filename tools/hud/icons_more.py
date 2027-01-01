@@ -1,4 +1,5 @@
 """The second half of the painted icons: abilities, upgrades and powers. Run by icons.py."""
+import math
 from icons import *  # noqa: F401,F403  the shapes and colours of the first half
 
 ICE, DARK, FIRE, BARK, TOXIC, PINK = '#a8dcf0', '#4a4064', '#ef8a2e', '#7a4a34', '#86c83c', '#d86a9a'
@@ -54,6 +55,24 @@ def grows(c): # a flower on moss
         x, y = turned([(50, 13)], i * 60, (50, 36))[0]
         c.form(c.disc(x, y, 13), PINK, 7, 1, seed=i)
     c.form(c.disc(50, 36, 12), '#ffd65a', 7, 1)
+
+
+def standard(c): # a banner that stands in the ground
+    soil(c, 84)
+    c.form(c.line([(30, 92), (30, 8)], 6.5), WOOD, 3, 1.1, ink=1.3)
+    c.form(c.blob([(33, 14), (52, 20), (72, 12), (94, 18), (86, 36), (94, 56), (74, 50), (54, 58), (33, 52)]), OURS, 12, 1.1)
+    c.form(c.disc(60, 35, 10) * (1 - c.disc(60, 35, 4.5)), GOLD, 4, 1.1, ink=1.2)
+    c.form(c.disc(30, 7, 7), GOLD, 4, 1.1)
+
+
+def honey(c): # a comb that runs over
+    six = lambda x, y, r: c.poly([(x + r * math.cos(math.radians(60 * i + 30)), y + r * math.sin(math.radians(60 * i + 30))) for i in range(6)], 2)
+    for x, y in ((30, 24), (70, 24), (50, 56)):
+        c.form(six(x, y, 23), '#c98522', 7, 1, seed=x)
+        c.lay(six(x, y, 14), rgb('#ffd04a'), 0.95)
+        c.stroke([(x - 7, y - 5), (x + 2, y - 8)], '#fff4c0', 3, a=.9)
+    drop(c, 78, 72, 26, '#f0a82c', ('#9a5a14', '#eaa028', '#ffe48a'))
+    c.form(c.blob([(8, 90), (30, 84), (60, 86), (80, 90), (64, 97), (24, 97)]), '#eaa028', 6, 1)
 
 
 def venom(c): # spat
@@ -457,6 +476,30 @@ def shadow_step(c): # out of the dark, blade first
     c.stroke([(48, 68), (68, 88)], GOLD, 6)
 
 
+def mark_boss(c): # a horned skull on a star: here is the one that matters
+    c.form(c.poly(star(50, 50, 46, 8, .74), 1), '#8c1f2a', 9, 1.0, tones=('#3c0c18', '#7a1a28', '#e0523c'))
+    for q in (1, -1):
+        c.form(c.line([(50 + q * 14, 34), (50 + q * 33, 30), (50 + q * 36, 11)], 12, True, 2), BONE, 6, 1.1)
+    c.form(c.blob([(50, 20), (70, 26), (76, 46), (68, 60), (63, 64), (62, 78), (38, 78), (37, 64), (32, 60), (24, 46), (30, 26)]), BONE, 13, 1.1)
+    for q in (1, -1):
+        c.lay(c.disc(50 + q * 11, 47, 7.5, 9), rgb('#2a0a14'))
+    c.lay(c.poly([(50, 55), (54, 64), (46, 64)], .5), rgb('#2a0a14'))
+    for x in (44, 50, 56):
+        c.stroke([(x, 69), (x, 77)], '#2a0a14', 2.4)
+
+
+def mark_goal(c): # a cut stone in gold: what one is here for
+    c.form(c.poly([(50, 1), (97, 50), (50, 99), (3, 50)], 2), GOLD, 8, 1.1)
+    c.form(c.poly([(50, 17), (82, 50), (50, 83), (18, 50)], 1), '#f2f0dc', 14, 1.2, tones=('#8a6a2e', '#e0b85a', '#fffbe6'))
+    c.stroke([(50, 20), (38, 48), (50, 80)], '#b88a36', 2.4, a=.7)
+    c.stroke([(22, 50), (38, 48), (62, 48), (78, 50)], '#b88a36', 2.4, a=.7)
+
+
+def mark_bonus(c): # the same, small and green
+    c.form(c.poly([(50, 12), (88, 50), (50, 88), (12, 50)], 2), STEEL, 7, 1.1, shine=.9)
+    c.form(c.poly([(50, 27), (73, 50), (50, 73), (27, 50)], 1), '#5cc06a', 11, 1.2)
+
+
 def ping_look(c): # an open eye
     c.form(c.blob([(3, 50), (22, 26), (50, 16), (78, 26), (97, 50), (78, 74), (50, 84), (22, 74)]), '#f6ead0', 12, 1, ink=2)
     c.form(c.disc(50, 50, 25), '#d8922e', 10, 1)
@@ -504,6 +547,6 @@ def train(c): # an engine from the front, as one meets it at night
         c.stroke([(x, 74), (x - (50 - x) * .12, 86)], '#3a1a20', 2.4)
 
 
-MORE = [dash, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+MORE = [honey, standard, mark_boss, mark_goal, mark_bonus, dash, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]

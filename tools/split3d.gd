@@ -48,6 +48,7 @@ func _init() -> void:
 	Engine.max_fps = 0
 	load("res://view/hd/kit.gd").at_once = true
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	var at := Vector2(float(o.at.get_slice(",", 0)), float(o.at.get_slice(",", 1)))

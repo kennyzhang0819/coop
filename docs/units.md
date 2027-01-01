@@ -36,7 +36,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 | Ravager | Bile Toad | Bile | Bile lands after 2.5 s |
 | Hydralisk | Quillback | - |  |
 | Lurker | Burrower | - |  |
-| Queen | Nurse Bee | Feed the Den, Moss Bulb, Transfuse |  |
+| Queen | Nurse Bee | Transfuse | No creep in this game (the owner, 1 January 2027): she walks twice as fast and begins with the energy for one Transfuse |
 | Infestor | Sporecap | Fungus, Dominate, Sprout | Fungus holds, not just slows. Sprout is the Infested Terran of older patches; no Microbial Shroud |
 | Swarm Host | Brood Nest | Hatch | Locusts cannot fly |
 | Ultralisk | Rhino | - |  |
@@ -73,14 +73,15 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 
 ## Different on purpose
 
-- **No supply or power, workers who mine by themselves**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
+- **No supply or power, workers who mine but build nothing**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
 - **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Bowers grow units from the start; Fast Growth makes them ready sooner. Growing takes 3.6 s in any field.
+- **Commanders' own rules**, and nodes that change units: [commanders.md](commanders.md).
 - **Warping near a hall**: the Gardener's rule, near any finished hall of the two players.
 - **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time stands for them.
 - **Called units and powers** cost no supply, and nobody counts as lost when their time is up.
-- **The guard, the hero, moss and pods** are ours; see below.
+- **The guard, the hero and pods** are ours; see below.
 - An Ambulance heals and a Rover locks on by itself unless told not to (`auto`).
 
 ## Are the rules of our own strong and clear?
@@ -89,15 +90,15 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 |---|---|
 | Drop pods at the rally point | Strong and clear. They land anywhere, also in the dark: worth a limit once missions are played |
 | Two at a time in Archery Halls | Clear. Only infantry, so the Marshal's machines are no faster than others' |
-| Structures mend themselves | All do; the Marshal's twice as fast |
-| Hero, 45 s after he falls | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
+| The Standard, and stripes | Strong and clear. One Standard at a time; a stripe heals 30%, so a veteran pulled back in time is worth it |
+| Hero, 45 s after he falls, and the pack faster near him | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
 | Twice the larvae | Strong |
 | Guard that saves the dying | The strongest of all: 100 shield a minute for every unit, also on 1 health. Clear as soon as it is seen |
-| Twice the starting energy | Clear, and good for storms at once |
+| Shields that come back in fields | Clear: one steps back into the field. 5 a second, not when it has fallen |
 | Gunships, Wolves, Stampede, Daybreak | Clear. Daybreak does some 200 a second for 60 s: the best of the twelve by far |
 | Shelling, Sunstrike | Six in ten shells find somebody, so they are worth 1000 and 500 at most. Sunstrike comes every 60 s, that is fair |
 | Bile Rain, First Beam | Clear. First Beam kills all but the greatest |
-| Moss Bloom | Weak for its text until beasts hold a front; it heals 150 and comes every 60 s, that helps |
+| Honey Pool | Clear: a place to fight round, or to fall back to. 300 health at most for who stays in it |
 | Seed a Field | Clear, and the Gardener's best trick: an army anywhere we see |
 
 ## Still missing
@@ -105,9 +106,8 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 Small enough for a later turn, most wanted first:
 
 - Armed idle units that are hit by somebody they cannot hit or see stay where they are.
-- Burrowing for all beasts, crawling Snappers; moving towers of beasts; Blowflies that carry and drop moss.
+- Burrowing for all beasts, crawling Snappers; moving towers of beasts.
 - Lifting off human houses, lowering cellars, salvage of the Safehouse, orders to those inside it (stim).
 - The Thunderer's second gun against flyers; the Snapvine's beam that is switched on for energy.
 - Passengers one by one, and picking up while flying past. The rally point on a transport.
 - An overcharge for the Dew Still, recall at the Bloomwood.
-- Moss that dries up slowly, not at once.
