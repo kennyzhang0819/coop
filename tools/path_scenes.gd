@@ -276,11 +276,6 @@ func _bite(them: Array, foe: Unit) -> void:
 func _workers(_n: int) -> void:
 	w = World.new()
 	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3})
-	for i in 2:
-		var hall: Unit = w.nearest_hall(Vector2(w.map.starts[i][0], w.map.starts[i][1]), i)
-		for j in 10:
-			var u := w.spawn(w.players[i].c.worker, i, w.near_free(hall.pos + Vector2.from_angle(j * 0.6) * (hall.r + 1.5)))
-			u.orders = [{"t": "gather", "u": w.nearest_ore(u.pos, i).id, "s": 0}]
 	who = w.units.filter(func(u: Unit) -> bool: return u.d.has("worker"))
 	till = 30.0
 	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined + w.players[1].mined

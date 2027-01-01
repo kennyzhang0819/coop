@@ -96,7 +96,8 @@ const SUNNY := 15
 # Events of the sim: who draws them is `_on_<event>` in fx3d.gd
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone"]
-const EVENTS_NONE := {"error": "words, for the HUD", "over": "the end, for the HUD"}
+const EVENTS_NONE := {"error": "words, for the HUD", "over": "the end, for the HUD", "roused": "the guards show it themselves", "returned": "the sign over the camp",
+	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {
@@ -119,17 +120,16 @@ const STATES := {
 	"rush": {"feet": [HASTE, "fire"], "off": [SPARK, "fire", 3.0]},
 	"boost": {"feet": [HASTE, "gold"], "off": [FIRE, "fire", 14.0]},
 	"charging": {"feet": [HASTE, "cyan"], "off": [PETAL, "cyan", 7.0]},
-	"quicken": {"over": [CHEVRON, "gold"], "off": [PETAL, "gold", 5.0]},
 	"corrode": {"off": [DROP, "leaf", 7.0], "feet": [ROOTS, "leaf"]},
 	"plague": {"off": [DROP, "bile", 8.0]},
 	"melt": {"off": [DROP, "red", 8.0]},
 	"drinking": {"off": [CROSS, "red", 4.0]},
 	"heal": {"off": [CROSS, "green", 5.0]},
-	"inject": {"off": [DROP, "green", 4.0]},
 	"control": {"over": [EYE, "purple"], "feet": [HASTE, "purple"]},
 	"fear": {"over": [CHEVRON, "purple"], "off": [DROP, "blue", 5.0]},
 	"stop_work": {"over": [SHACKLE, "leaf"], "off": [DROP, "leaf", 8.0]},
 	"barrier": {"skin": [0, "gold"]},
+	"bond": {"skin": [0, "gold"], "off": [SPARK, "fire", 5.0]},
 	"dewfall": {"skin": [0, "cyan"]},
 	"saved": {"skin": [0, "gold"], "off": [PETAL, "gold", 8.0]},
 	"aligned": {"off": [SPARK, "red", 10.0], "feet": [HASTE, "red"]},

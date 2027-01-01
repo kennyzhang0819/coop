@@ -2,7 +2,7 @@ extends RefCounted
 ## What the fifteen squares of the command card hold for the selection, and what each does.
 ## A square: {id, pic, k, name, text, act, err (why not, greyed), cost, supply, time, poor, cd (0..1 left), secs, on, badge}.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const BACK := 14
 # which page of the hall has a house; what is not in here is on the second
 const BASIC: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower",
@@ -57,7 +57,7 @@ func _put(out: Array, from: int, s: Dictionary) -> void:
 
 
 func _plain(id: String, icon: String, k: String, name: String, text: String, act: Callable, on := false) -> Dictionary:
-	return {"id": id, "pic": Kit.icon(icon), "k": k, "name": name, "text": text, "act": act, "err": "", "on": on}
+	return {"id": id, "pic": Brush.icon(icon), "k": k, "name": name, "text": text, "act": act, "err": "", "on": on}
 
 
 func _aim(t: String, icon: String, k: String, name: String, text: String) -> Dictionary:
@@ -113,7 +113,7 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.Defs.UNITS[k]
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Kit.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
@@ -217,7 +217,7 @@ func _to_train(k: String, us: Array) -> Dictionary:
 	var n := 2 if d.has("pair") else 1
 	var miss: String = w.lacks(0, d)
 	var cost: Array = [d.cost[0] * n, d.cost[1] * n]
-	var s := {"id": k, "pic": Kit.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
+	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, cost) != "", "on": play.orders.aim.get("k", "") == k,
 		"act": func() -> void: play.orders.make(k), "once": func() -> void: play.orders.train(k),
 		"auto": us.any(func(u: RefCounted) -> bool: return k in u.repeat), "more": "Shift or right click: only one"}
@@ -253,5 +253,5 @@ func _to_learn(k: String, _us: Array) -> Dictionary:
 	if n >= most or w.players[0].busy_ups.has(k):
 		return {}
 	var cost: Array = w.up_cost(0, k)
-	return {"id": k, "pic": Kit.icon(d.icon), "k": d.k, "name": d.name + (" " + "I".repeat(n + 1) if most > 1 else ""), "text": d.text, "cost": cost, "time": d.time,
+	return {"id": k, "pic": Brush.icon(d.icon), "k": d.k, "name": d.name + (" " + "I".repeat(n + 1) if most > 1 else ""), "text": d.text, "cost": cost, "time": d.time,
 		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}

@@ -76,15 +76,15 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 
 ## Different on purpose
 
+- **No workers, supply or power**, one army cap, production that repeats, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
 - **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Bowers grow units from the start; Fast Growth makes them ready sooner. Growing takes 3.6 s in any field.
 - **Warping near a hall**: the Gardener's rule, near any finished hall of the two players.
-- **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time and Loaders stand for them.
-- **Loaders**: two at once, about 225 ore in 64 s together, what one MULE brings.
+- **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time stands for them.
 - **Called units and powers** cost no supply, and nobody counts as lost when their time is up.
 - **The guard, the hero, moss and pods** are ours; see below.
-- A Mechanic that is told to repairs what is damaged near it; an Ambulance heals and a Rover locks on by itself unless told not to (`auto`).
+- An Ambulance heals and a Rover locks on by itself unless told not to (`auto`).
 
 ## Are the rules of our own strong and clear?
 
@@ -92,9 +92,9 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 |---|---|
 | Drop pods at the rally point | Strong and clear. They land anywhere, also in the dark: worth a limit once missions are played |
 | Two at a time in Archery Halls | Clear. Only infantry, so the Marshal's machines are no faster than others' |
-| Structures mend themselves | Clear, but weak beside Mechanics that repair by themselves; good as comfort |
+| Structures mend themselves | All do; the Marshal's twice as fast |
 | Hero, 45 s after he falls | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
-| Twice the larvae | Strong. They also grow 60% faster, which is now said |
+| Twice the larvae | Strong |
 | Guard that saves the dying | The strongest of all: 100 shield a minute for every unit, also on 1 health. Clear as soon as it is seen |
 | Twice the starting energy | Clear, and good for storms at once |
 | Gunships, Wolves, Stampede, Daybreak | Clear. Daybreak does some 200 a second for 60 s: the best of the twelve by far |
@@ -114,4 +114,3 @@ Small enough for a later turn, most wanted first:
 - Passengers one by one, and picking up while flying past. The rally point on a transport.
 - An overcharge for the Dew Still, recall at the Bloomwood.
 - Moss that dries up slowly, not at once.
-- Loaders that dig at a place another worker is at.

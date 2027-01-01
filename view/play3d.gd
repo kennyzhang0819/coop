@@ -2,12 +2,12 @@ extends Node
 ## One person plays on the 3D board: what is selected, what is ordered, the marks on the ground and the HUD.
 ## board3d.gd calls begin() on a new map and heard() after each tick. See docs/controls.md.
 
-const Kit := preload("res://view/hud_kit.gd")
+const Brush := preload("res://view/hud/brush.gd")
 const Select := preload("res://view/select3d.gd")
 const Orders := preload("res://view/orders3d.gd")
 const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
-const Hud := preload("res://view/hud.gd")
+const Hud := preload("res://view/hud/stroke.gd")
 const Signs := preload("res://view/signs.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
@@ -96,12 +96,12 @@ func tell(c: Dictionary) -> String:
 	return err
 
 
-## The console hides the bottom of the land, so what is looked at stands a little above the middle.
+## The stroke lies on the bottom of the land, so what is looked at stands a little above the middle.
 func look(p: Vector2) -> void:
-	board.cam.look_at_place(p + Vector2(0, 0.38 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
+	board.cam.look_at_place(p + Vector2(0, 0.10 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
 
 
-func ping(p: Vector2, col := Kit.WARN) -> void:
+func ping(p: Vector2, col := Brush.WARN) -> void:
 	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col})
 	if pings.size() > 12:
 		pings.pop_front()
@@ -141,31 +141,31 @@ func heard() -> void:
 					note(e.pos)
 			"built":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.kind) + " finished", Kit.kind(world.Defs.UNITS[e.kind].art), Kit.TEXT, e.pos)
+					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].art), Brush.CREAM, e.pos)
 					note(e.pos)
 			"known":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.k) + " researched", Kit.icon(world.Defs.UPGRADES[e.k].icon), Kit.TEXT, e.pos)
+					hud.tell(world.name_of(e.k) + " researched", Brush.icon(world.Defs.UPGRADES[e.k].icon), Brush.CREAM, e.pos)
 					note(e.pos)
 			"power":
 				if e.owner == 1 and world.Defs.POWERS[e.k].aim:
-					ping(e.pos, Kit.OIL)
+					ping(e.pos, Brush.OIL)
 			"cleared":
 				var name_: String = world.Defs.CAMPS.kinds[e.k].name
 				signs.pay(e.pos, e.ore, e.oil)
-				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Kit.icon("coin"), Kit.GOOD, e.pos)
+				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Brush.icon("copper"), Brush.GOOD, e.pos)
 				note(e.pos)
 			"stirs":
-				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Kit.icon("fear"), Kit.WARN, e.pos)
-				ping(e.pos, Kit.WARN)
+				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Brush.icon("bell"), Brush.WARN, e.pos)
+				ping(e.pos, Brush.WARN)
 				note(e.pos)
 			"lost_node":
-				hud.tell("A vent is lost", Kit.icon("building"), Kit.BAD, e.pos)
-				ping(e.pos, Kit.BAD)
+				hud.tell("A vent is lost", Brush.icon("building"), Brush.BAD, e.pos)
+				ping(e.pos, Brush.BAD)
 			"broke":
-				hud.tell("The call is broken off", Kit.icon("volley"), Kit.GOOD, e.pos)
+				hud.tell("The call is broken off", Brush.icon("volley"), Brush.GOOD, e.pos)
 			"nuke":
-				ping(e.pos, Kit.BAD)
+				ping(e.pos, Brush.BAD)
 	if world.tick % 5 == 0:
 		_alarm()
 
@@ -181,13 +181,13 @@ func _alarm() -> void:
 			continue
 		_alarms = _alarms.filter(func(a: Array) -> bool: return world.tick - a[1] < QUIET * world.TICK)
 		_alarms.append([u.pos, world.tick])
-		ping(u.pos, Kit.BAD)
+		ping(u.pos, Brush.BAD)
 		note(u.pos)
 		if u.owner == 1:
-			hud.tell("Your ally is under attack", Kit.icon("shelter"), Kit.WARN, u.pos)
+			hud.tell("Your ally is under attack", Brush.icon("bell"), Brush.WARN, u.pos)
 		elif not select.in_sight(u):
 			var home: bool = u.structure
-			hud.tell("Your base is under attack" if home else "Your forces are under attack", Kit.icon("building" if home else "attack"), Kit.BAD, u.pos)
+			hud.tell("Your base is under attack" if home else "Your forces are under attack", Brush.icon("building" if home else "attack"), Brush.BAD, u.pos)
 
 
 func _process(delta: float) -> void:

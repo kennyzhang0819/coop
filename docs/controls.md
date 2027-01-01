@@ -2,7 +2,7 @@
 
 `godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd ally=marshal map=nights` (`me` and `ally`: `marshal`, `shepherd`, `gardener`; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
-![An army](images/hud/army.jpg)
+![An army](images/hud/stroke-army-1600x900.jpg)
 
 ## Mouse
 
@@ -12,12 +12,13 @@
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
-| Right click | what makes sense: move, attack a foe, follow a friend, gather, return cargo, repair, help build, board, load, set the rally point |
+| Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, or a unit that new ones join |
 | Alt+click | a ping |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| Portraits of a group | click: only that one, Shift: not that one, Ctrl: only its kind |
+| Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
 | Queue, passengers | click takes it out |
-| Right click on the card | what a unit does by itself on and off: Repair, Heal, Lock On (bright corners: on) |
+| A unit on a house's card | click: made again and again until the next click. Right click or Shift+click: only one |
+| Right click on the card | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
 Cmd does what Ctrl does.
@@ -27,12 +28,13 @@ Cmd does what Ctrl does.
 | | |
 | --- | --- |
 | A S H P M | attack, stop, hold, patrol, move |
-| Letters on the card | whatever stands there; `k` in the data. B and V are a worker's two pages, S a den's larvae, Y the rally point |
+| Letters on the card | whatever stands there; `k` in the data. S is a den's larvae |
+| B, V | the houses to build, two pages, whoever is selected; afterwards he is selected again |
 | Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
-| Escape | puts away what is aimed, closes a page, cancels the last in the queue |
+| Escape | puts away what is aimed, closes a page, stops production, then cancels the last in the queue |
 | Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
 | Tab, Shift+Tab | next kind in the selection |
-| F1, Ctrl+F1 | next idle worker, all of them |
+| F1 | the houses that make units, twice goes there |
 | F2 | the army, twice goes there |
 | W | all Bowers, unless the card has a W |
 | Space, Backspace | last event and the ones before, next hall |
@@ -51,13 +53,13 @@ Cmd does what Ctrl does.
 | `pick3d.gd` | who is under a point of the screen: whose model is hit first, else whose middle is nearest, a little beside it at most; a building also by its footprint |
 | `select3d.gd` | who is selected, groups. `play.select.has`, `.hover` for whoever wants to draw something by it |
 | `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
-| `card3d.gd` | what the fifteen squares hold. A new building goes on a worker's second page unless it is in `BASIC` |
+| `card3d.gd` | what the fifteen squares hold. A new building goes on the second page unless it is in `BASIC` |
 | `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
-| `hud.gd` and `hud_*.gd`, `minimap.gd` | the HUD. A part draws itself and lists what can be pressed in `spots` |
-| `hud_kit.gd` | colours, fonts, stone and brass, pictures |
+| `hud/` | the HUD, docs/hud.md. A part draws itself and lists what can be pressed in `spots` |
+| `hud/brush.gd` | colours, fonts, pictures |
 | `pointer.gd` | the mouse pointer |
 
-- The layout is in units of a 1280x720 window (`hud.px(n)`); on wider screens the middle grows. Pixel art is drawn at whole-number scales; what is a little too big for its box is cut, what is much too big is shrunk.
+- The layout is in units of a 1280x720 window (`hud.px(n)`); wider screens leave more land free.
 - The HUD is drawn 20 times a second, one part a frame, and at once after a key or a button.
 - Objectives: `board.play.hud.goals.put([{"text": "Stop the trains", "progress": "2/5"}], [{"text": "Next train", "seconds": 84}])`; its header says the rest.
 - News: `board.play.hud.tell(text, picture, colour, place)`, errors `hud.error(text)`, pings `play.ping(place)`.
@@ -67,7 +69,7 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 ## Different from StarCraft II
 
 - A den's units are on its own page Larvae; larvae and eggs are no units, what grows is the den's queue.
-- The rally point is a place or ore, never a unit that is followed.
+- The squad begins as group 1, the houses that make units as group 2.
 - One key turns a mode on and off (E for Siege Mode and back).
 - A sieged and an unsieged Howitzer are two kinds for Tab.
 - Escape opens the menu when nothing is selected.

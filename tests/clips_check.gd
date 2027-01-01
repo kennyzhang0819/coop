@@ -142,10 +142,9 @@ func states() -> void:
 			want.call(form.call("attack"), "fires")
 			calm(u)
 		if d.has("worker"):
-			for o: String in ["gather", "construct", "repair"]:
-				u.orders = [{"t": o, "s": 1, "u": 0}]
-				u.fire_tick = w.tick
-				want.call("work", "works")
+			u.orders = [{"t": "mine", "s": 1, "u": 0, "h": 0}]
+			u.fire_tick = w.tick
+			want.call("work", "works")
 			calm(u)
 		if clips.has("heal"):
 			u.cast_tick = w.tick

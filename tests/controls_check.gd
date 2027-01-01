@@ -189,6 +189,9 @@ func as_marshal() -> void:
 	await start("marshal")
 	var hall: RefCounted = sel.halls()[0]
 	var home: Vector2 = hall.pos
+	world.kill(mine("archer_range")[1], null) # one is enough here
+	run(0.1)
+	await frame()
 	var range_: RefCounted = mine("archer_range")[0]
 	ok(sel.ids.size() == 2 and range_.id in sel.ids, "a game starts with the houses that make units in hand")
 	ok(sel.group(1).size() == 8 and sel.group(2).size() == 2, "the squad is group 1, the houses group 2")
@@ -337,7 +340,7 @@ func as_marshal() -> void:
 	await key(KEY_C)
 	await click(hud.minimap.at(Vector2(66, 57)))
 	run(0.5)
-	ok(hall.energy < 5.0 and world.seen_at(Vector2(66, 57)), "a scan is aimed on the minimap")
+	ok(hall.energy < 55.0 and world.seen_at(Vector2(66, 57)), "a scan is aimed on the minimap")
 	await click(spot("p_repair"))
 	ok(play.orders.aim.is_empty() and hud.over.said == "Not ready yet", "a power that is not ready says so")
 	world.players[0].power_at["p_repair"] = 0
@@ -357,9 +360,10 @@ func as_marshal() -> void:
 		for x in range(0, seen.get_width(), 4):
 			dark += 1 if seen.get_pixel(x, y).get_luminance() < 0.12 else 0
 	ok(dark == 0, "nothing on the minimap is black")
-	ok(mini.shown.encloses(mini.land) and (absf(mini.shown.size.x - mini.shown.size.y) < 2.0), "the land fills the minimap to its frame")
+	var full: bool = mini.shown.is_equal_approx(hud.map_box)
+	ok(mini.shown.encloses(mini.land) and full, "the land fills the minimap to its frame")
 	await click(hud.minimap.at(Vector2(80, 50)))
-	ok(board.cam.target.distance_to(Vector2(80, 53)) < 1.5, "a press on the minimap looks there")
+	ok(board.cam.target.distance_to(Vector2(80, 51)) < 1.5, "a press on the minimap looks there")
 
 
 # --- the marshal's army ---
@@ -539,6 +543,7 @@ func as_gardener() -> void:
 	var bud: RefCounted = world.spawn("glass_bud", 0, world.near_free(home + Vector2(17, 2)))
 	run(2.5)
 	await look(bud.pos)
+	sel.put([]) # on their card W is the Bulb Ward
 	await key(KEY_W)
 	ok(sel.ids.size() == 2 and sel.kind() == "bower", "W takes all Bowers")
 	await key(KEY_Z, "shift")

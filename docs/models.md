@@ -235,7 +235,7 @@ Loops start at a place of their own by the unit's number (`view/units3d.gd`), so
 
 # Simple models
 
-`python3.13 tools/models/build.py [name ...]` writes `art3d/units/<art>.glb` and its lines in `index.json`, a second a model; never edit those. It finds models by itself: any function in a file of `tools/models/` that bears the name of a picture in `art/kinds/`. Only kinds without a baked body are left. `tests/models_check.gd` holds them to the contract.
+`python3.13 tools/models/build.py [name ...]` writes `art3d/units/<art>.glb` and its lines in `index.json`, a second a model; never edit those. It finds models by itself: any function in a file of `tools/models/` that bears the name of a kind (its `art`) in `data/units.json`. Only kinds without a baked body are left. `tests/models_check.gd` holds them to the contract.
 
 ## The kit (`tools/models/kit.py`)
 

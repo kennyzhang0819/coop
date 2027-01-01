@@ -49,6 +49,7 @@ Milestone: a test per ability. Side by side, one agent per faction.
 
 **It stays shut until the owner opens it: no missions, enemy waves, ally, AI or online play.** Nothing of stage 3 or later is built until the owner has said yes to each of these.
 
+- [ ] The new economy, camps and quick start, a first version to play: [gameplay.md](gameplay.md)
 - [ ] Mechanics: controls, economy, every unit and ability, played by hand
 - [ ] Art: the style is chosen; still to see: units and land all in it
 - [ ] Foundation: speed in a big battle (about 90 fps in the painted demo on the owner's M3 Pro, by eye), full screen, stability

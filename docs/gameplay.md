@@ -1,0 +1,58 @@
+# The game: what we play
+
+Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, no workers, farming as in League of Legends' jungle, production that goes on until stopped, a rally point set by hand, and no slow first minutes. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point.
+
+Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`). Only the moor has camps so far.
+
+## The first two minutes
+
+| | |
+| --- | --- |
+| 0:00 | The base stands: hall, two pumps, the first two or three houses. Eight or so soldiers wait before it (key 1). The houses are selected (key 2): press A and Archers are made from now on |
+| 0:05 | The nearest camp, a Moor Bull, is six seconds' walk away |
+| 0:10 | The first fight: he marks a circle on the ground, one steps out of it |
+| 0:20 | +100 ore, +25 oil. New units have joined |
+| 0:50 | The second Bull, at the foot of the ridge |
+| 1:20 | A Bog Hexer. He calls for help; hit him hard, and nobody comes |
+
+Pictures: `tools/play_shot.gd`.
+
+## Rules
+
+| | |
+| --- | --- |
+| Army | At most 80, from the first second to the last (`army_cap`). An Archer counts 1, a Howitzer 3, a Cruiser 6 |
+| Ore and oil | Each hall has its miners and pumps, and mines by itself: about 800 ore and 200 oil a minute. It never runs out. Miners are not selected, ordered or hurt; one harms the income only by bringing down a pump or the hall. A lost pump comes back by itself |
+| Building | `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Beasts also wherever there is moss, Plants in any field. Called off: all comes back |
+| Mending | Houses mend by themselves 5 s after the last hit (the Marshal's twice as fast). Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
+| A second base | A hall can stand anywhere one sees now, 400 ore. Miners and pumps come with it. The good places lie behind camps |
+| Production | Press a unit once: the house makes it again and again. Press again: it stops. Several kinds take turns. With Shift or the right button only one. What a house cannot pay is kept aside for it, who has waited longest first, so that cheap units do not eat up the dear ones |
+| Rally | Right click with houses selected: a place, or a unit, which the new ones join wherever it is by then |
+| Bowers | Grow at the rally point if that lies in a field, else beside them, and send the units on. Shift and the key: one, where one points |
+
+## Camps
+
+Guards mind nobody until one hits them or comes within 4.5 cells, and ours do not shoot at them by themselves. Who leaves is let go: they walk home and heal. **Both players are paid**, whoever did it. They come back stronger by 12% each time, double at most.
+
+| | Pays | Back after | What to do |
+| --- | --- | --- | --- |
+| **Moor Bull** and wolves, 4 on the moor | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
+| **Bog Hexer**, slingers and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
+| **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
+
+The Brothers' vent gets a pump by itself, 120 oil a minute for both players, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
+
+Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camps.gd`. What floats over houses and camps: `view/signs.gd`.
+
+## Gone, and why
+
+Workers and all they did (gathering, building, repairing); Cellars, Blowflies as supply, Glass Buds as supply and as power; pumps one builds; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field. The worker models live on as miners.
+
+## Open
+
+- [ ] Is 80 the right cap? 60 is easier to steer, 100 gives bigger battles
+- [ ] A building is placed by the player. Or should the base come finished, and ore go into units and upgrades only?
+- [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
+- [ ] Camps on foundry and mesa
+- [ ] Models of their own for the guards: they borrow the Rhino, Dire Wolf, Hex Warlord and Dread Hulk
+- [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

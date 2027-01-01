@@ -3,7 +3,6 @@ extends Node
 ## screen, in the terminal and in a file.
 
 const WARM := 3.0
-const Kit := preload("res://view/hud_kit.gd")
 const Pictures := preload("res://view/hd/kit.gd")
 
 var board: Node3D
