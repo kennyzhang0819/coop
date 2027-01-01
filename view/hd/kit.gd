@@ -12,7 +12,7 @@ static var _textures := {}
 static var _sizes := {} # texture -> bytes, those a land has put together for itself too
 static var _used := {} # by the map that is being opened
 static var bytes := 0 # of textures the open map holds
-static var at_once := _measured() # pack before anything shows: for whoever measures
+static var at_once := not "pack=later" in OS.get_cmdline_user_args() # pack behind the loading picture: behind the game it makes that stutter
 static var packs := true # for tests
 static var _wholes := {} # folder -> whether all of it is packed, as it was when the map was opened
 static var _names: Array[String] = [] # read ahead
@@ -33,15 +33,8 @@ static func tidy() -> void:
 		bytes += _sizes[name]
 
 
-static func _measured() -> bool:
-	for a in OS.get_cmdline_user_args():
-		if a == "measure=1" or a == "pack=now" or a.begins_with("stress="):
-			return true
-	return false
-
-
 ## With its mipmaps, packed to a quarter where the card and this build of Godot can. Packing takes a second a sheet, so it is
-## kept in user://. Until all of a folder is there its pictures are shown as they are, and packed meanwhile (packer.gd).
+## kept in user://. With pack=later a folder's pictures are shown as they are until all are there, and packed meanwhile (packer.gd).
 static func image(name: String) -> Image:
 	var i: Image
 	if _can_pack() and (at_once or _whole(name)):

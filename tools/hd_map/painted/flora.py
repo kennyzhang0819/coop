@@ -189,30 +189,6 @@ def wheel(bm, at, way, up, q=0.52):
     limb(bm, [at - side * 0.12, at + side * 0.12], [0.13, 0.13], 8)
 
 
-def cart(seed):
-    """It lost a wheel and went no further."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    t = 0.24  # how far it leans on the side without
-    f = lambda x, y, z: Vector((x, y * math.cos(t) - z * math.sin(t), 0.52 + y * math.sin(t) + z * math.cos(t)))
-    box = lambda x0, x1, y0, y1, z0, z1: hull(bm, [f(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])
-    for i in range(4):
-        y = -0.56 + i * 0.285
-        box(-0.95 + r.uniform(-0.06, 0.06), 0.95 + r.uniform(-0.10, 0.06), y, y + 0.25, 0, 0.09)
-    for y in (-0.60, 0.56):
-        box(-0.92, 0.90, y, y + 0.07, 0.12, 0.30)
-        box(-0.92, 0.55 if y < 0 else 0.90, y, y + 0.07, 0.36, 0.52)
-        for x in (-0.8, 0.0, 0.75):
-            box(x, x + 0.11, y - 0.02, y + 0.09, 0.0, 0.58)
-    box(-0.98, -0.90, -0.56, 0.58, 0.10, 0.48)
-    for y in (-0.36, 0.34):
-        limb(bm, [f(0.8, y, -0.02), f(1.6, y * 0.9, -0.16), f(2.25, y * 0.8, -0.42)], [0.07, 0.06, 0.05], 6)
-    wheel(bm, Vector((-0.1, 0.80, 0.52)), Vector((1, 0, 0)), Vector((0, 0, 1)))
-    wheel(bm, Vector((0.35, -1.25, 0.08)), Vector((0.9, 0.4, 0)).normalized(), Vector((-0.4, 0.9, 0.12)).normalized())
-    hewn(bm, r, (-0.45, 0.05, 0.86), (0.62, 0.62, 0.52), 0.3, 0.1, 0.9, 0.2)  # a sack left behind
-    return bm
-
-
 def trees():
     sculpt.SOFT = 4
     sculpt.bake("trees", [(n, oak(i + 3, h, w, q), 620, plain, 0.05) for i, (n, (h, w, _, q)) in enumerate({**OAKS, **WILLOWS}.items())] + [(n, fir_trunk(h, w), 260, plain, 0.04) for n, (h, w, _, _) in FIRS.items()] + [("roots_a", roots(5), 620, plain, 0.035), ("roots_b", roots(9), 620, plain, 0.035)], BARK, 1024, 8, 0.12)
@@ -234,12 +210,7 @@ def ruin():
     sculpt.bake("ruin", [("ring", ring(1), 1500, worn, 0.045), ("steps", steps(2), 500, worn, 0.045), ("pillar_a", pillar(3, 2.2), 420, worn, 0.045), ("pillar_b", pillar(4, 1.0), 300, worn, 0.045), ("fallen", fallen(6), 620, worn, 0.03), ("shrine", shrine(7), 700, worn, 0.03)], HEWN, 1024, 8, 0.12)
 
 
-def wood():
-    sculpt.SOFT = 1
-    sculpt.bake("wood", [("cart", cart(1), 1300, plain, 0.022)], WOOD, 1024, 8, 0.06)
-
-
 if __name__ == "__main__":
-    for s in sys.argv[1:] or ("trees", "green", "caps", "ruin", "wood"):
+    for s in sys.argv[1:] or ("trees", "green", "caps", "ruin"):
         sculpt.begin()
         globals()[s]()
