@@ -77,6 +77,7 @@ def group(name, x, y, foot, turn=0, size=1.0, free=False):
     if free:
         full = [(q["at"][0], q["at"][1], 1.6) for q in props.listed if q["piece"].startswith("painted_props")]
         full += [((a + c) / 2 + (c - a) * t, (b + d) / 2, (d - b) / 2) for a, b, c, d, _ in blocks for t in (-0.3, 0, 0.3)]
+        full += [(x0 + (x1 - x0) * t / 6, y0 + (y1 - y0) * t / 6, 0.9) for q in molten for (x0, y0), (x1, y1) in zip(q["line"], q["line"][1:]) for t in range(7)]
         best = scenes.fits(props, foundry_groups.placed, [name], [x - 3.2, y - 2.4, x + 3.2, y + 2.4], foot, "painted_props/things/", full, (), (turn,), 0.5)
         if not best:
             out.append("%s near %.1f,%.1f" % (name, x, y))
@@ -168,8 +169,8 @@ for d in (-11.4, 11.4):
 for d in (-4.0, 4.0):
     put("tank", x + d, y0 + 19.4, up)
     put("ingots", x + d, y0 + 15.6, up)
-group("yard", x - 5.4, y0 + 25.5, up, free=True)
-group("siding", x + 5.4, y0 + 25.2, up, free=True)
+group("yard", x - 3.5, y0 + 26.0, up, free=True)
+group("siding", x + 3.5, y0 + 26.0, up, free=True)
 
 x, y0, y1, up = ground_of("crane yard")
 put("crane", x - 6.4, y0 + 5.0, up, ask=False)

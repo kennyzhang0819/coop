@@ -169,7 +169,7 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 
 ### The large maps
 
-The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
+The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg), the foundry at [15](images/painted/wide-foundry-15.jpg), [24](images/painted/wide-foundry-24.jpg) and [34 m](images/painted/wide-foundry-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
 
 | Map | Plan | Ground | Stones and tufts |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painte
 | foundry | `foundry_wide_plan.py` | `LAND=foundry_wide foundry_ground.py` | `LAND=foundry_wide bodies.py foundry_wide` |
 | mesa | `mesa_wide_plan.py` | `LAND=mesa_wide mesa_ground.py` | `LAND=mesa_wide bodies.py mesa_wide` |
 
-A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`).
+A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. The middles of floors (`MIDDLES`, `middle` in `drawn.py`) are the land's own sign (`EMBLEM`: leaves, gear, sun), a star, a spiral, worn blank or broken; some floors are square. `trails` are footpaths with stepping stones, `swards` meadows of other grass, and `strew.spread` and `Places.low` keep the same small group far from itself. Iron plates and boards have no cell in `near/stones.webp`: `painted_stone.gdshader` draws their rivets, tread and grain. By night all of it follows `paint_night` in `painted_mist.gdshaderinc`. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`).
 
 ## The foundry
 

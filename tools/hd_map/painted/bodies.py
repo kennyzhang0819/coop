@@ -1,7 +1,8 @@
 """The stones of a map as bodies, each exactly over the one drawn in the ground: python3.13 tools/hd_map/painted/bodies.py [moor|foundry|mesa]
 -> art3d/hd/<art>/stones.bin. view/hd_painted/stones.gd builds them. The picture below them is what one sees from far.
 A stone: middle (2 float), turn of its picture (float), how much of a cell of stones.webp a metre is (float), tone (3 bytes), cell (byte),
-points (byte), how many mm it lies over others (byte), how far it leans (byte, 800 is 1, 255: it has sunk) and which way (byte), then a point: angle, three radii in mm (4 x uint16), way out (byte), free byte. All of it deflated, after its length."""
+points (byte), how many mm it lies over others (byte), how far it leans (byte, 800 is 1, 255: it has sunk) and which way (byte), then a point: angle, three radii in mm (4 x uint16), way out (byte), free byte. Iron and boards have the cells 16 to 18: painted_stone.gdshader draws rivets and grain on them,
+and instead of how much of a cell a metre is they say how large they are: half the width in cm, and a thousand times half the depth. All of it deflated, after its length."""
 import math
 import os
 import struct
@@ -20,7 +21,7 @@ if not WHICH.startswith("moor"):
 import drawn as D  # noqa: E402
 
 RIM, IN = 0.045, 0.165  # where the bevel ends, and the painted rim
-CELLS = {"plain": (0, 1, 2, 3), "crack": (6, 7, 8, 9), "moss": (10, 11), "leaf": (12,), "star": (14,), "spiral": (15,)}
+CELLS = {"plain": (0, 1, 2, 3), "crack": (6, 7, 8, 9), "moss": (10, 11), "leaf": (12,), "star": (14,), "spiral": (15,), "iron": (16,), "tread": (17,), "board": (18,)}
 SIGNS = {"leaves": 13, "gear": 4, "sun": 5}  # of near.py
 
 
@@ -68,7 +69,7 @@ def main():
         edge = np.concatenate([p + (np.roll(p, -1, 0) - p) * t for t in np.linspace(0, 1, 24, endpoint=False)[:, None]])
         a = np.unique(np.round(np.arctan2(edge[:, 1] - mid[1], edge[:, 0] - mid[0]), 4))
         r0 = far(p, what, seed, mid, a, 0.0)
-        k = simpler(np.stack([np.cos(a) * r0, np.sin(a) * r0], 1), a)
+        k = simpler(np.stack([np.cos(a) * r0, np.sin(a) * r0], 1), a, 0.018 if what in ("iron", "tread", "board", "sett") else 0.007)
         a, r0 = a[k], r0[k]
         deep = -float(d[0])
         r1, r2 = far(p, what, seed, mid, a, -min(RIM, deep * 0.35)), far(p, what, seed, mid, a, -min(IN, deep * 0.8))
@@ -77,6 +78,11 @@ def main():
         turn, scale = r.uniform(0, 6.283), 1 / 2.4
         if what in ("wheel", "star", "spiral"):
             cell, turn, scale = SIGNS[D.EMBLEM] if what == "wheel" else CELLS[what][0], 0.0, 1 / 3.1
+        elif what in ("iron", "tread", "board"):
+            turn = math.atan2(*long[0][::-1])
+            e = np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
+            w, h = np.ptp((p - p.mean(0)) @ e, axis=0) / 2
+            cell, scale = CELLS[what][0], float(round(w * 100) + 1000 * round(h * 100))
         elif what == "plate":
             cell, turn, scale = SIGNS[D.EMBLEM], math.atan2(*long[0][::-1]), 1 / (np.hypot(*long[1]) * 1.05)
         elif what == "carved":

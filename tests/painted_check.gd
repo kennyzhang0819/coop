@@ -9,7 +9,7 @@ const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
 const Land := preload("res://view/hd_painted/land.gd")
 const Kit := preload("res://view/hd/kit.gd")
-const LOOK_AT := {"moor": [Vector2(53.2, 60.0), Vector2(70.0, 53.0), 300], "mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0], "moor_wide": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry": [Vector2(166.3, 45.0), Vector2(144.0, 36.0), 0]} # a place in shade, one in the sun, crowns at least
+const LOOK_AT := {"mesa": [Vector2(84.3, 43.0), Vector2(87.0, 62.0), 0], "moor_wide": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry_wide": [Vector2(217.5, 33.5), Vector2(92.5, 82.5), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
 
 
@@ -26,7 +26,7 @@ func _init() -> void:
 		var m := Dresser.of(w.map, name, Looks.of(name))
 		ok(m.get_script().resource_path.contains("hd_painted"), "the %s is painted, %s ms" % [name, m.took])
 		_painted(m, w, LOOK_AT[name])
-		if name == "moor_wide":
+		if name.ends_with("_wide"):
 			m.show_dens([], 1.0)
 			ok(m.dens.size() == 2 and not m.dens[0].node.visible, "no ground of the Blight where no den stands")
 			m.show_dens([m.dens[0].at], 0.1)
@@ -34,7 +34,7 @@ func _init() -> void:
 			for i in 130:
 				m.show_dens([], 0.1)
 			ok(not m.dens[0].node.visible, "and it withers when he has fallen")
-		if name == "foundry":
+		if name == "foundry_wide":
 			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
 			m.signal_on("north_in", true)
 			ok(m.signals.north_in.pool.visible and not m.signals.north_out.pool.visible, "and one is lit by itself")
