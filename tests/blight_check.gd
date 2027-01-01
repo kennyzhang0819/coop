@@ -61,6 +61,24 @@ func one(kind: String, clips: Dictionary) -> void:
 		board.units.show_all(w, 1.0, true, 0.05)
 		ok(p.current_animation != "rise", kind + " stops that to walk")
 		out(u)
+	if clips.has("close"):
+		var u: RefCounted = w.spawn(kind, 2, MID)
+		u.born = -99
+		var t: RefCounted = w.spawn("howitzer", 0, MID + Vector2(6, 0))
+		for i in 3:
+			tick()
+		for far: float in [6.0, 2.5]:
+			u.pos = MID
+			u.was = MID - Vector2(0.12, 0)
+			u.moving = true
+			u.tgt = t.id
+			t.pos = MID + Vector2(far, 0)
+			for i in 6:
+				board.units.show_all(w, 1.0, true, 0.05)
+			var is_: String = board.units.by_id[u.id].play.current_animation
+			ok(is_ == ("walk" if far > 4.0 else "close"), "%s %.1f cells from whom it is after: %s" % [kind, far, is_])
+		out(u)
+		out(t)
 	if not clips.has("attack_air"):
 		return
 	for foe: String in ["ghoul", "howitzer"]:

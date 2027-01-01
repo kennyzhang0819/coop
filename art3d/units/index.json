@@ -177,32 +177,6 @@
    }
   }
  },
- "bloater": {
-  "faction": "blight",
-  "height": 1.59,
-  "wide": 1.47,
-  "tris": 2788,
-  "stride": 0.75,
-  "clips": {
-   "idle": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.32
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
@@ -817,32 +791,6 @@
    }
   }
  },
- "ghoul": {
-  "faction": "blight",
-  "height": 0.92,
-  "wide": 1.39,
-  "tris": 1854,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.26
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
@@ -1118,32 +1066,6 @@
    },
    "death": {
     "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
- "marksman": {
-  "faction": "humans",
-  "height": 1.39,
-  "wide": 1.44,
-  "tris": 1786,
-  "stride": 1.361,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.4,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.05,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }

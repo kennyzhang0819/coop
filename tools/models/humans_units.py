@@ -228,25 +228,6 @@ def _archery(a, bow, shaft, slow=0.0, tilt=62):
     return attack
 
 
-def marksman():
-    a = Man("marksman", 1.08, 0.88)
-    m = a.m
-    a.sleeve = "cloth_dark"
-    a.ready = (0, 24, 0)
-    a.legs("cloth_dark", "cloth_dark")
-    a.coat("cloth_dark", "mech_dark", 0.2, "cloth_dark")
-    m.add(tube([(0, 0, 0.455), (0, 0, 0.505)], [(0.18, 0.18)] * 2, 8, smooth=30).bevel(0.01, 40).team(), bone="hips")
-    # Night all over: a tall cowl, a long cape split by a stripe, one red eye.
-    _hood(m, "cloth_dark", tall=0.16)
-    _eyes(m, PINK, RED, True)
-    _cape(m, "cloth_dark", 0.1, 1.12)
-    m.add(slab([(-0.05, 0.78), (0.05, 0.78), (0.075, 0.44), (-0.075, 0.44)], 0.03, bevel=0, plane="xz").rot("z", 90).rot("y", 21).move(-0.03, 0, -0.03).team(), bone="back")
-    m.add(tube([(-0.03, 0, 0.7), (0, 0, 0.84)], [(0.24, 0.23), (0.15, 0.14)], 9, "cloth_dark", smooth=25).bevel(0.012, 40).set(lift=0.12), bone="chest")
-    m.add(both(hull([(0.05, 0.16, 0.84), (-0.1, 0.17, 0.84), (0.04, 0.29, 0.75), (-0.08, 0.3, 0.75), (-0.02, 0.24, 0.87)], bevel=0.012).team()), bone="chest")
-    attack = _archery(a, _bow(1.38, PINK, RED, "mech_dark", thick=0.055), _shaft(PINK, RED, 0.85))
-    a.clips((1.07, attack))
-
-
 def flamer():
     a = Man("flamer", 1.16, 1.3)
     m = a.m

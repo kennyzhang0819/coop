@@ -230,6 +230,7 @@ func clear_way(a: Vector2, b: Vector2, far := 999.0, c := 0.35) -> bool:
 		for i in n:
 			p += step
 			if not _fits(p, c):
+				_effort += n - i # only what was looked at is paid for
 				return false
 		return true
 	c -= 0.03
@@ -237,6 +238,7 @@ func clear_way(a: Vector2, b: Vector2, far := 999.0, c := 0.35) -> bool:
 		p += step
 		var m := _rim[int(p.x) + int(p.y) * w]
 		if m != 0 and (m == 255 or not _fits(p, c)):
+			_effort += n - i
 			return false
 	return true
 

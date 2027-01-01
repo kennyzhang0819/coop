@@ -10,6 +10,7 @@ const Turn := preload("res://view/turn3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
+const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.35 # how high their heads lie
 const MOODS := {"aligned": "a_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
@@ -112,7 +113,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
-					end = pre + "death"
+					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.fine:
@@ -306,6 +307,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
+	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
+		clip = "close"
+	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
+		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	var mood := ""
@@ -326,10 +331,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)
 			var pace := 1.0
-			if clip == "walk" and facts.has(step): # so that feet do not slide
+			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
 				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
-			elif clip == "charge":
-				pace = o.speed / float(facts.clips.charge.stride) * o.play.get_animation(name).length
+			elif clip in ["charge", "close"]:
+				pace = o.speed / float(facts.clips[clip].stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
 			break
 	o["fired"] = u.fire_tick

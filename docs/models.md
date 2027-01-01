@@ -191,13 +191,13 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Archer | 10.4k | `death2`, `death3`, painted `stim` | `tip`, 0.14 s |
 | Sapper (painted 11.3k) | 10.1k | `death2`, `death3`, painted `stim_heavy` | `tip`, 0.17 s |
 | Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
-| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
-| Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
+| Skyhawk (painted 7.8k, a hawk) | 6.6k | `death2`, painted `death3`, `s_death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Mechanic (painted 10.5k) | 11.5k | `death2`, `work`, painted `death3`, `carry` (the walk with a load) | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
 - Units turn instead of jumping round. Who has a turret is said by the sim (`turret` in `data/units.json`, degrees a second) and where it looks by `world.aim_of(u)`; a model shows it with a bone named `turret` that carries all that turns with the weapon, `tip` and `tip2` too, and turns about the upright axis. The hull looks where it drives. The Howitzer and the Rover have that bone, the Guard Tower one named `head`. **Still wanted on: Thunderer (all above the hips), Buggy, Ironbark (the trunk with its arms), Sun Reed (the head), Auto-gun.** Until then these turn whole to their target while they stand, and a turret that turns on the move is not seen. (`_steer` in `view/units3d.gd`, which finds the bone by its name.)
-- A landed form may have a death of its own: `s_death`.
+- A landed form may have deaths of its own: `s_death`, and `s_death2` and `s_death3` by what killed it.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
 
 **Blown apart**: `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper). `wound(at)` paints a red core with an end of bone, `torn(radius)` a hole in metal that still glows, both only where the whole body hides them: in the socket of a joint, inside a tube, under the turret.
@@ -224,6 +224,8 @@ A third death, `death3` (burnt): who has all three dies by what killed him (`uni
 | Shambler (`basic`) | what grows out of his back arches over his head and lets a light dangle before his face: the corpse hangs from it like a puppet, and is pulled out of the ground by it | three looks from one file (`basic.py`, `_2`, `_3`), a habit each when they stand: the drowned one bats his light away; the hanged one, a sack over his head, is hitched up by his strings; the split one shoves his fallen head back. All must have the same clips, seconds and stride |
 | Runner | on all fours, on blades of bone; a rod grows from its neck and holds the light a hand's breadth before its nose: it runs because it never gets there | `walk` is a gallop of 1.9 cells; standing, it snaps at the light; `death` goes head over heels in the direction it ran |
 | Dread Hulk | a hill that walks: a graveyard has grown together on his back; he leans on the bell that tolled for all of it, and drags it | up to 25000 triangles and pictures of 2048 (`BIG` in `tests/hd_check.gd`). The chain is five bones strung between fist and bell (`hang_bell`). The blow falls at 0.62 s; at flyers he spits (`attack_air`, 0.3 s) |
+| Ghoul | its wings are its own winding sheet, stretched over the fingers of the growth; the corpse hangs below on strings and swings after | no HD script: shapes and clips are `tools/models_painted/ghoul.py` and `ghoul_moves.py`. `sail` is what flies, `chest` hangs from it; `rise` begins 3 m below itself, in the ground |
+| Bloater | he has swallowed the light that led him: the stalk runs down his throat, his belly glows with what else he ate, two barrel hoops hold him together | `tools/models_painted/bloater.py`, `bloater_moves.py`. Belly, chest, arms and legs are closed pieces, so that nothing stretches when he bursts, and all his deaths are bursts. `close`: a walk played from 3.5 cells off whom he is after (`CLOSE` in `view/units3d.gd`), swollen, arms in the air: the warning |
 
 **`rise`**: who comes into the world near by climbs out of his grave, unless he has to walk or fight at once; the ground breaks open (`risen`, `_show_risen` in `fx_hd.gd`). **`attack_air`**: played in place of `attack` when the weapon that fired is one against flyers only. Any kind may have either; `tests/blight_check.gd` holds the Blight's to them. In every plain death the light goes out first, and only then does the body drop: it is a puppet.
 

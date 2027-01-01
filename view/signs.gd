@@ -116,10 +116,9 @@ func _calling(u: RefCounted) -> void:
 	var left: float = 1.0 - clampf((w.tick - u.channel.from) / float(u.channel.end - u.channel.from), 0.0, 1.0)
 	var need: float = w.spot(u.channel.a).breaks
 	var done: float = clampf((u.channel.get("hp", u.hp) - u.hp) / need, 0.0, 1.0)
-	var r := Rect2(at - Vector2(wide / 2.0, 0), Vector2(wide, play.hud.px(9)))
-	_face.draw_rect(r.grow(play.hud.px(1.5)), Brush.INK)
-	_face.draw_rect(Rect2(r.position, Vector2(wide * left, r.size.y)), Color("a45cff"))
-	_face.draw_rect(Rect2(r.position, Vector2(wide * done, r.size.y * 0.5)), Brush.GOLD)
+	var r := Rect2(at - Vector2(wide / 2.0, 0), Vector2(wide, play.hud.px(10)))
+	Brush.bar(_face, r, left, Color("a45cff"))
+	Brush.bar(_face, Rect2(r.position + Vector2(0, play.hud.px(9)), r.size), done, Brush.GOLD)
 	_loud(at - Vector2(0, play.hud.px(10)), "He calls! Hit him", play.hud.font_px(16), Brush.WARN, 0)
 
 
@@ -131,7 +130,11 @@ func _camp(c: Dictionary) -> void:
 	if at == Vector2.INF:
 		return
 	if c.state == Camps.CLEARED:
-		_loud(at, "Back in " + Brush.clock(ceilf(maxf(0.0, (c.back - w.tick) * w.DT))), play.hud.font_px(14), Brush.DIM, 0)
+		var left: float = (c.back - w.tick) * w.DT
+		if left > 0.0:
+			_loud(at, "Back in " + Brush.clock(ceilf(left)), play.hud.font_px(14), Brush.DIM, 0)
+		elif w.tick > c.back + w.TICK and not w.near(c.at, 9.0, 0).is_empty(): # they wait for that, _keep_camp in sim/camps.gd
+			_loud(at, "Back when you have left", play.hud.font_px(14), Brush.DIM, 0)
 		return
 	_loud(at, c.d.name, play.hud.font_px(16), Brush.GOLD, 0)
 	for i in int(c.d.level):
