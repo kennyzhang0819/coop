@@ -9,7 +9,7 @@ How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](
 
 ## Colours and badges
 
-Each has colours of its own, taken from a real plant, and wears its owner's only as a badge in one place, 8 to 12 percent of what the camera sees (`tools/team_share.gd`). The sheet shows the first two, before and after.
+Each has colours of its own, taken from a real plant, and wears its owner's only as a badge in one place, 8 to 12 percent of what the camera sees (`tools/team_share.gd`): one dominant colour and one accent, and the badge where one sees it from above whatever the unit does. The sheet shows the first two, before and after.
 
 ![Kite Bloom and Glaive Fern before and after, in blue and in red, near by and at the game's distance](images/units/badge-trial.jpg)
 
@@ -17,6 +17,8 @@ Each has colours of its own, taken from a real plant, and wears its owner's only
 | --- | --- | --- | --- |
 | Glaive Fern | fern green with copper edges, copper young fronds | the scarf | 11.5 |
 | Kite Bloom | apricot coral and cream, teal back | the plume on its head | 8.2 |
+| Snapvine | pale lime, wine at every rim | the saddle cloth | 11.6 |
+| Pollen Mother | silver-white down, hop green | the ribbon round her hair | 12.5 |
 
 Planned, not done yet; until then these wear too much of their owner's:
 
@@ -32,8 +34,6 @@ Planned, not done yet; until then these wear too much of their owner's:
 | Burstpod | chestnut, ice-blue cracks | the cap |
 | Elder Bloom | magnolia white, rose light, black-brown wood | the two long leaves down its back |
 | Bramble Strider | bone white, silver-sage leaves on blackberry canes | the ruff |
-| Snapvine | pale lime, freckles of wine | the two leaves at the ends of its vines |
-| Pollen Mother | dandelion down, silver white and hop green | a sash round its middle |
 | Bulb Ward | garlic pearl with mauve streaks | a ribbon round the neck |
 | Seed Gate | birch white with black marks | its sail |
 | Watchpod | paper lantern, translucent silver | a tassel below |
@@ -120,3 +120,15 @@ A hummingbird that a flower has become: wings of cream petals with broad apricot
 A hunting cat that the briars wove: canes wind round a dark inside, pale thorns stand along its back, a skull of dead wood with lit eyes looks out of a ruff of the owner's leaves, two more lie over each flank. Its tail is a cane that arches over it and strikes over the head; the bud at its end opens and throws the thorn. It trots low with the head held level, and at rest it stretches, breast down. `blink`: it drops out of the air rolled up like a tumbleweed, turns over once and lands on its paws; the clip plays over its steps too (`upper`). Deaths: its forelegs fail and it falls on its side, the tail uncoils; blown apart; it rolls itself up against the fire and burns as a tumbleweed. Weak: the strike is small beside the long tail, and nothing of its own is left behind where it blinked from.
 
 A `limb` whose path passes the upright turns its rings half round there and pinches: such ones are `grown`.
+
+## Snapvine
+
+![Near by, in the game, and how it reveals](images/units/snapvine.jpg)
+
+A flytrap that has let go of the ground: two lime lobes with wine freckles and long lashes are all its head, wine-red within, two beads on stalks look about, and green light stands in the throat. Lime leaves row it like a ray, vines trail behind, two with little traps of their own; on its back lies the owner's saddle cloth. At rest it follows something small with its whole head and has it. Its beam leaves the open throat and shakes it. `reveal`: it rears, gapes at the sky and its light comes up; `stasis`: its cheeks fill, it whips its head down and spits the trap below; both play over its flight too (`upper`), and their wind-up is short, as the sim casts at once. Deaths: it goes over on its side, and the jaws snap once more on the ground; its lobes fly apart; it bites at its own flames. Weak: from behind the eyes are two dark knobs.
+
+## Pollen Mother
+
+![Near by, in the game, and how she fights](images/units/pollen_mother.jpg)
+
+A dandelion clock grown old and kind: her white hair is the whole ball of seeds on their parachutes, a round face of nut wood dozes before it, a gown of green bracts hangs under it; the owner's ribbon with its bow goes round the hair. At rest she nods off, wakes, and catches a seed that got away. To fight she leans out and blows, and eight seeds after one another come loose, sail off and grow again (`attack` is a loop, as her drones never rest). She grows as a bud whose bracts turn back one by one. Deaths: the wind takes her hair lock by lock; one gust, and the whole clock is in the air; down burns in one breath, and she is bald. What flies to the foe is still a golden spine of the effects. Weak: from behind she is a ball with a bow, and the face is seen only from in front.
