@@ -44,10 +44,10 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 
 What only one of them has ([commanders.md](commanders.md)). `view/spells/leaders.gd` has what is called for and what a node changes about it, `view/fx_leaders.gd` what lasts: it looks at everybody every five ticks and draws only who is in the picture.
 
-- **The Standard** falls, bites into the ground and drops its cloth in the owner's colour (`fx_banner.gdshader`; the pole trembles, not the screen). A seam of stitches says how far, and every 3.2 s a wave of warmth goes out; who stands in it lights up as it passes.
+- **The Standard** falls, bites into the ground and drops its cloth in the owner's colour (`fx_banner.gdshader`; the pole trembles, not the screen). A seam of stitches says how far, and every 3.2 s a wave of warmth goes out; who stands in it lights up as it passes. The cloth is see-through while somebody stands behind it.
 - **Stripes** hang over the head (`STRIPES` in `fx_puff.gdshader`, no longer in the HUD); a new one falls there from above.
 - **Pack Alpha**: prints of three packs run round him at 8 cells, those of the Mate the other way. 3% larger a level, and he grows while one looks.
-- **Honey Pool**: one pool with a lip, a comb in its depth, bubbles, bees.
+- **Honey Pool**: one pool with a lip, a comb in its depth, bubbles, bees. Strong for its first second, then the land shows through, since it lies under the fight.
 - **Fields** are quiet until they give shields back: then grass stands at the edge and drops rise into who drinks.
 - **What slows a foe** has a look by what it is: honey, briars, tar, else pale (`holds`).
 - **Nodes** one can see: Hot Landing, Tar Rain, Nobody Left Behind (a light goes up); Spring in His Legs, Feast, Old Blood, Nectar, Something Inside, Endless Tide; Briar Beds, Sudden Summer, Under the Branches, Morning Step, The Oath. The others change numbers, units or how long something lasts, and have no sign.

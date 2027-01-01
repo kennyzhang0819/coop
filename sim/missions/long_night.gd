@@ -126,6 +126,7 @@ func _nightfall(w: RefCounted) -> void:
 	else:
 		until += int(d.night[mini(night, d.night.size()) - 1])
 		say(w, "Night %d" % night, "night", Vector2.ZERO, true)
+	var out := 0
 	for m: Dictionary in monsters:
 		if m.slain or night < m.from:
 			continue
@@ -144,7 +145,8 @@ func _nightfall(w: RefCounted) -> void:
 		g.ids = [u.id]
 		if m.k != "swollen_one":
 			g["hunt"] = true
-		say(w, "%s is out tonight. %s" % [u.d.name, _hint(m)], "boss", u.pos, true)
+		later(w, 4.5 * (1 + out), "%s is out tonight. %s" % [u.d.name, _hint(m)], "boss", u.pos, true) # one after the other, so that each is read
+		out += 1
 	w.emit("goals", Vector2.ZERO)
 
 
@@ -170,6 +172,10 @@ func _daybreak(w: RefCounted) -> void:
 		_to_lair(w, m)
 	say(w, "Daybreak. What is left of the swarm burns", "day", Vector2.ZERO)
 	w.emit("goals", Vector2.ZERO)
+
+
+func _still(_w: RefCounted, note: Dictionary) -> bool:
+	return not note.has("hamlet") or hamlets.any(func(v: Dictionary) -> bool: return v.d.name == note.hamlet and not v.ids.is_empty())
 
 
 func _forget(id: int) -> void:
@@ -270,6 +276,21 @@ func strongholds(w: RefCounted) -> Array:
 	var v: Dictionary = hamlets[-1]
 	if not v.ids.is_empty():
 		out.append({"id": v.ids[0], "name": "The heart of the Blight", "p": v.at, "kind": "place", "alive": true, "active": false, "life": v.ids.size() / float(v.all)})
+	return out
+
+
+## The swarm comes in handfuls: those that walk near one another are one attack on the map.
+func attacks(w: RefCounted) -> Array:
+	var out: Array = []
+	for a: Dictionary in super(w):
+		var near: Array = out.filter(func(o: Dictionary) -> bool: return o.home == a.home and o.p.distance_to(a.p) < 16.0)
+		if near.is_empty() or a.n == 0:
+			out.append(a)
+			continue
+		var o: Dictionary = near[0]
+		o.p = (o.p * o.n + a.p * a.n) / (o.n + a.n)
+		o.n += a.n
+		o.strength = 1 if o.n < 8 else 2 if o.n < 25 else 3
 	return out
 
 

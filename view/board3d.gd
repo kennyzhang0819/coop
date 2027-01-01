@@ -125,13 +125,21 @@ func open(name: String) -> void:
 			o[k] = float(setup[k])
 	world.begin(o)
 	clock.take(world)
-	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of))
+	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of), _told_of(setup.mission))
 	dress()
 	Units.warm(_who_may_come(), wait.say)
 	wait.done()
 	play.begin()
 	if stress != null:
 		stress.begin()
+
+
+## What the loading picture tells of a mission.
+static func _told_of(id: String) -> Dictionary:
+	for m: Dictionary in preload("res://view/hud/prepare.gd").missions():
+		if m.id == id:
+			return m
+	return {}
 
 
 ## What these look like: the units and buildings of who plays, the foes of a mission, and who stands here already.

@@ -46,7 +46,7 @@ static func of(m: Dictionary, name: String, old: Dictionary, say := Callable()) 
 	var theme_name: String = read(DIR + name + ".json").theme
 	var words := FileAccess.get_file_as_string(DIR + "themes/%s.json" % theme_name)
 	var own: String = JSON.parse_string(words).get("dresser", "res://view/hd_painted/painted.gd")
-	Kit.begin(theme_name, words)
+	Kit.begin(theme_name, words + str(read(DIR + name + ".json").get("ground", "")))
 	var d: RefCounted = (load(own) as GDScript).new(m, name, old, say)
 	Kit.end()
 	return d
@@ -58,6 +58,8 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 	_say = say
 	var plan := read(DIR + name + ".json")
 	theme = read(DIR + "themes/%s.json" % plan.theme)
+	if plan.has("ground"): # its own pictures of the ground, the light on it among them
+		theme["day"] = plan.ground + "day"
 	for k: String in plan.get("edges", {}): # a map may bend the rules of its theme
 		theme.edges[k].merge(plan.edges[k], true)
 	look = old.duplicate()

@@ -11,6 +11,9 @@ var feeders: Array = [] # {d, at, id, towers, all, group}
 var _sides: Array = [] # of each assault
 var _warned := -1
 var _raid := 0
+var _picket := {}
+var _shown := false # whether the player was told that he can ring
+var _dared := false # and that there is time for a feeder
 var _call_at := 0 # tick in which the army is to stand by the bell
 
 
@@ -32,7 +35,7 @@ func _begin(w: RefCounted) -> void:
 		f.group = foe.guard(w, q.guard * float(w.diff.camp), 5.0, w.near_free(f.at + Vector2(0, 5)))
 		feeders.append(f)
 	foe.halls = feeders.size()
-	foe.muster(w, Foe.GUARD, _times(d.picket[0][0], d.picket[0][1]), w.near_free(at(w, d.picket[1][0], d.picket[1][1], d.picket[1][2])))
+	_picket = foe.muster(w, Foe.GUARD, _times(d.picket[0][0], d.picket[0][1]), w.near_free(at(w, d.picket[1][0], d.picket[1][1], d.picket[1][2])))
 	var bag: Array = []
 	for a: Dictionary in d.assaults: # every side has come once before one comes again
 		var mine: Array = []
@@ -76,6 +79,9 @@ func _second(w: RefCounted) -> void:
 			say(w, "The bell is broken", "hall", Vector2.ZERO, true)
 			finish(w, "lost")
 		return
+	if not _shown and w.near(b.pos, 14.0, 0).any(func(u: RefCounted) -> bool: return u.armed and not u.structure):
+		_shown = true
+		say(w, "The bell is yours to ring. Select it: hold the foes, mend your army, or call it here. Each toll cracks the bell", "toll", b.pos)
 	if w.tick - b.hit_tick > 8 * TICK:
 		b.hp = minf(b.hp_max, b.hp + float(d.mend))
 	if next < d.assaults.size():
@@ -104,6 +110,9 @@ func _second(w: RefCounted) -> void:
 			pay(w, d.pays.assault)
 			if beaten < d.assaults.size():
 				say(w, "Assault %d is beaten, +%d ore, +%d oil" % [q.n + 1, d.pays.assault[0], d.pays.assault[1]], "day", b.pos)
+			if beaten >= 2 and not _dared and bonus == 0 and sent.is_empty():
+				_dared = true
+				later(w, 6.0, "There is time to strike at a feeder. The bell can call the army back", "note", feeders[0].at)
 			w.emit("goals", Vector2.ZERO)
 	if beaten >= d.assaults.size():
 		say(w, "The bell still hangs", "won", Vector2.ZERO)
@@ -154,6 +163,10 @@ func _strengthen(w: RefCounted, f: Dictionary, minute: float) -> void:
 	f.group.ids.append_array(more.ids)
 	f.group.posts.merge(more.posts)
 	foe.groups.erase(more)
+
+
+func _still(_w: RefCounted, note: Dictionary) -> bool:
+	return not note.has("picket") or not _picket.ids.is_empty()
 
 
 func cast(w: RefCounted, u: RefCounted, a: String) -> void:

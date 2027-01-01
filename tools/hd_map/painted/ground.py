@@ -19,11 +19,12 @@ from scipy import ndimage as nd
 import drawn
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
-OUT = os.path.join(ROOT, "art3d", "hd", "painted")
-PLAN = json.load(open(os.path.join(ROOT, "data", "land", "painted", "moor.json")))
-ROWS = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["rows"]
+LAND = os.environ.get("LAND", "moor")  # the map; a script of another land sets its own
+PLAN = json.load(open(os.path.join(ROOT, "data", "land", "painted", LAND + ".json")))
+OUT = os.path.join(ROOT, "art3d", "hd", PLAN.get("ground", "painted/"))
+ROWS = json.load(open(os.path.join(ROOT, "data", "maps", LAND + ".json")))["rows"]
 CELLS = np.array([[int(c) for c in r] for r in ROWS])
-SCENERY = json.load(open(os.path.join(ROOT, "data", "maps", "moor.json")))["scenery"]
+SCENERY = json.load(open(os.path.join(ROOT, "data", "maps", LAND + ".json")))["scenery"]
 
 MANY, MORE = 4, 112  # pictures a row, however large the map; dots that only paint sees
 FROM, SIDE, PPM, EDGE = (-8, -16), 48, 42, 16  # first cell, cells a picture, dots a cell, dots over the edge that a picture keeps: see fit
@@ -256,7 +257,7 @@ SAND, SANDLIT, SANDEDGE = col("#877c64"), col("#988b6e"), col("#655d4c")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
 WATER = [col(h) for h in ("#86b8a4", "#4c9096", "#3c7486", "#2c5870", "#68a3a6")]  # shoal, near, far, deep, where the wind runs
 ROCK, MOSS = col("#68716f"), col("#62773f")
-COOL, FAR, WARM = np.array([0.47, 0.64, 0.68]), np.array([0.39, 0.57, 0.64]), np.array([1.40, 1.25, 0.92])  # the light of the day, and of the places that matter
+COOL, FAR, WARM = np.array([0.55, 0.73, 0.75]), np.array([0.50, 0.69, 0.73]), np.array([1.42, 1.27, 0.94])  # the light of the day, and of the places that matter
 SHADE = np.array([0.47, 0.64, 0.76])  # what shade does to a colour: cool, never black
 
 
@@ -357,6 +358,10 @@ def shapes(c):
     # --- large shapes, soft
     wx, wy = c.x + (c.noise(17, 21) - 0.5) * 26, c.y + (c.noise(17, 22) - 0.5) * 26  # no straight border between the moods
     part = {"north": step(46, 24, wy) * step(66, 84, wx) * step(96, 106, c.x + np.maximum(0, 34 - c.y) * 3), "middle": step(80, 98, wx) * step(38, 54, wy) * step(108, 92, wy), "south": step(96, 116, wy)}
+    if "moods" in PLAN:  # [which, x, y, reach]
+        part = {name: np.zeros_like(wx) for name in MOODS}
+        for name, x0, y0, q in PLAN["moods"]:
+            part[name] = np.maximum(part[name], step(q, q * 0.6, np.hypot(wx - x0, wy - y0)))
     tones = []
     for i, own in enumerate((GRASS, LIT, DEEP)):
         t = np.broadcast_to(own, c.x.shape + (3,))
@@ -395,7 +400,7 @@ def shapes(c):
     gap = step(-0.1, 0.25, rock) * (1 - step(-0.15, 0.25, up))  # under the cliffs
     g = mix(g, mix(np.broadcast_to(ROCK * 0.82, c.x.shape + (3,)), MOSS * 0.8, n2), gap)
     forest = step(0.6, 1.8, rock)
-    g = mix(g, mix(np.broadcast_to(col("#3f5a41"), g.shape), tones[2] * 0.85, part["north"] * step(12, 15, c.y)), forest * 0.85)
+    g = mix(g, mix(np.broadcast_to(col("#3f5a41"), g.shape), tones[2] * 0.85, part["north"] * (step(12, 15, c.y) if "moods" not in PLAN else 1.0)), forest * 0.85)
     for x0, y0, x1, y1 in PLAN.get("courts", []):  # old flags, grass where they are gone
         edge = np.minimum(np.minimum(c.x - x0, x1 - c.x), np.minimum(c.y - y0, y1 - c.y))
         u, v = c.x / 1.5 + (n3 - 0.5) * 0.10, c.y / 1.15 + (n2 - 0.5) * 0.10
@@ -485,6 +490,8 @@ def tile(row, column):
         mine = [q for q in c.tufts if x0 <= q[0] < x0 + SIDE and y0 <= q[1] < y0 + SIDE]
         np.array(mine, "<f4").reshape(-1, 9).tofile(os.path.join(OUT, f"tufts_{row}{column}.bin"))
         img = img * f["light"]
+        if "after" in f:  # what shines by itself
+            img = f["after"](img)
     return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
 
@@ -536,13 +543,13 @@ def details(c, img, way, near, rock, up, shade, n1):
 
 
 def save(name, a):
-    os.makedirs(OUT, exist_ok=True)
     grey = a.mean(2, keepdims=True)
     a = np.clip((grey + (a - grey) * 0.94) * 0.84 + 0.03, 0, 1)  # units are to have the strong colours
     Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=90, method=5)
 
 
 def main(script):
+    os.makedirs(OUT, exist_ok=True)
     fit(CELLS.shape[1], CELLS.shape[0])
     asked = sys.argv[1:] or ["open"] + [f"{r}{c}" for r in range(MANY) for c in range(MANY)]
     if len(asked) > 1:
