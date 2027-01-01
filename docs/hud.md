@@ -33,6 +33,16 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
+## Three other grounds, to choose from
+
+The owner is no longer sure of the brush strokes (1 January 2027). Until he has chosen, the setting HUD ground, or `-- skin=a`, `b`, `c` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
+
+- **a, oak and brass**: dark wood with a thin worn edge, icons in round wells.
+- **b, glass**: dark, clear and soft, a hair line of warm light along the top. The quietest.
+- **c, leather**: stitched round the edge, icons on round patches, the portrait on a square one.
+
+What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
+
 ## The player's colour
 
 Chosen under Display in the settings, kept, and taken up at once: `Settings.colour`, `Dyes.CHOICE`. Gold unless he chooses; then teal, green, orange, white, pink or crimson, never blue or violet. Bodies and houses are made anew (`dye_anew` in `view/units3d.gd`); dots on the map, what lies behind a portrait and the page before the game ask `Dyes.owner`.
