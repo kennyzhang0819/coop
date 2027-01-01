@@ -21,7 +21,7 @@ const WHAT := {
 	"gap": "through a hole one cell wide", "twogaps": "large and small: a narrow hole near by and a wide one further off", "bridge40": "over a bridge four wide",
 	"headon": "two groups of twenty meet in a lane five wide", "lane10": "five and five meet in a lane one cell wide", "lake": "round a lake", "base30": "out of a base walled with houses, by its one door", "pocket12": "to a place walled in",
 	"inrock12": "to the middle of a lake", "wall12": "to the other side of a long wall", "idle20": "through friends who stand idle", "hold20": "past friends told to hold",
-	"melee": "24 wolves round a brute", "blades": "24 thornblades round a brute", "swarm": "wolves and thornblades, 18, sent at a brute", "house": "24 wolves round a house", "workers": "two bases at work, half a minute", "built": "a house is put up in the way",
+	"melee": "24 wolves round a brute", "blades": "24 thornblades round a brute", "swarm": "wolves and thornblades, 18, sent at a brute", "house": "24 wolves round a house", "workers": "a base at work, half a minute", "built": "a house is put up in the way",
 	"shut": "the near hole is shut while they walk, the far one stays", "gate": "a wall on the way opens while they go round it", "again": "ordered anew every half second", "chase": "an enemy who runs is hunted",
 	"follow": "ten follow one who walks a square", "flyers": "40 flyers to a point", "heap": "30 begin on one spot", "heapfly": "30 flyers begin on one spot", "free": "who was walled up in a house or against ore gets out",
 }
@@ -283,10 +283,10 @@ func _bite(them: Array, foe: Unit, how := "attack") -> void:
 
 func _workers(_n: int) -> void:
 	w = World.new()
-	w.begin({"mission": "trains", "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
+	w.begin({"mission": "moor", "commanders": ["marshal"], "seed": 3, "camps": false})
 	who = w.units.filter(func(u: Unit) -> bool: return u.d.has("worker"))
 	till = 30.0
-	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined + w.players[1].mined
+	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined
 
 
 func _built(_n: int) -> void:
