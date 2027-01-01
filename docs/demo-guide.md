@@ -8,7 +8,7 @@ godot --path . res://scenes/demo.tscn
 
 On a Mac without a `godot` command: `/Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/demo.tscn`
 
-It opens with a battle on the ford road on the moor, which is the piece that is painted most. **The first time you open a map takes longest**: it is built and kept. A bar and a line say what it is doing.
+It opens with a battle on the ford road on the moor, the map that is painted. **The first time you open a map takes longest**: it is built and kept. A bar and a line say what it is doing.
 
 The menu at the left does everything with the mouse. Its top line is frames a second, milliseconds a frame, and milliseconds of the graphics card.
 

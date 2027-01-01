@@ -371,6 +371,8 @@ def shapes(c):
     shade, deep = np.maximum(shade * falls, dark * 0.9), deep * falls
     shaded = g * mix(np.ones(c.x.shape + (3,)), np.array([0.50, 0.60, 0.77]), deep * 0.85) * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     shaded = mix(shaded, sea * mix(np.ones(g.shape), SHADE, dark * 0.5), wet_)
+    for x0, y0, q in PLAN.get("glow", []):  # a pale light on the ground, from nobody knows where
+        shaded = mix(shaded, col("#d6d79a"), step(q, 0.2, np.hypot(c.x - x0, c.y - y0) + (n3 - 0.5) * 0.5) * 0.75)
     sun = 1 - np.maximum(np.maximum(shade, deep * 0.8), wild * 0.6)  # the dark grass under cliffs counts as half in shade
     lie = np.where(on_way > 0.5, ang, -math.pi / 2 + (n2 - 0.5) * 1.6)  # along the road on it, downwards in the grass
     lie = np.where(wet_ > 0.5, 0.24 + (n2 - 0.5) * 0.5, lie)
