@@ -3,7 +3,8 @@ extends SceneTree
 ## xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor out=<dir> [only=archer,brute] [part=0/3]
 
 const SIZE := 192
-const TURN := {"default": 48.0}
+## Who would look like another at 30 pixels from where all are seen: yaw, pitch.
+const VIEWS := {"skyhawk": [-40.0, 62.0]}
 const LOW := {"orc_warlord": [3.0, 0.95]} # pitch and moment of the idle, where a crown would hide the face
 
 
@@ -79,6 +80,9 @@ func _init() -> void:
 		var house: bool = d.has("structure")
 		var yaw := deg_to_rad(-52.0 if not house else -35.0)
 		var pitch := deg_to_rad(LOW.get(d.art, [24.0])[0] if not house else 32.0)
+		if VIEWS.has(d.art):
+			yaw = deg_to_rad(VIEWS[d.art][0])
+			pitch = deg_to_rad(VIEWS[d.art][1])
 		var away := Vector3(sin(-yaw) * cos(pitch), sin(pitch), cos(-yaw) * cos(pitch))
 		var mid := Vector3(0, 21, 0)
 		var far := 60.0

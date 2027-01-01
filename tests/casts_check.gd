@@ -27,6 +27,9 @@ func _init() -> void:
 		w.players[0].ups[up] = 1
 	w.players[0].ore = 9000.0
 	w.players[0].gas = 9000.0
+	for k: String in Defs.UNITS: # a house of each kind, for what an ability needs
+		if Defs.UNITS[k].has("b") and Defs.UNITS[k].get("race", "") in ["humans", "beasts", "plants"]:
+			w.spawn(k, 0, Vector2(8, 8))
 	for i in 40:
 		w.step()
 	var tried := 0
@@ -57,7 +60,7 @@ func _order(u: RefCounted, a: String, t: RefCounted) -> String:
 	match ab.get("aim", ""):
 		"point": o["p"] = u.pos + Vector2(1.5, 0)
 		"enemy": o["u"] = t.id
-		"ally": o["u"] = u.id
+		"ally": o["u"] = w.spawn("wolf", 0, u.pos + Vector2(1, 0)).id if a == "load" else u.id
 	return w.command(0, {"c": "order", "units": [u.id], "o": o})
 
 
@@ -68,6 +71,10 @@ func _cast(kind: String, a: String, facts: Dictionary) -> void:
 		u.orders = [{"t": "hold"}]
 		var t: RefCounted = w.spawn("brute", 2, MID + Vector2(4, 0))
 		t.orders = [{"t": "hold"}]
+		if a == "gum": # only on a structure
+			t = w.spawn("warren", 2, MID + Vector2(5, 0))
+		elif a == "unload":
+			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})

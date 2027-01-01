@@ -108,6 +108,10 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 		GOING_HOME:
 			var there := true
 			for u in us:
+				if not c.posts.has(u.id): # called, and not there when the others were sent home
+					c.ids.erase(u.id)
+					gone(u)
+					continue
 				u.hp = minf(u.hp_max, u.hp + u.hp_max * 0.06)
 				var post: Vector2 = c.posts[u.id]
 				if u.pos.distance_to(post) > 1.2 and u.orders.is_empty() and tick - c.since < 20 * TICK:
@@ -173,7 +177,7 @@ func _send_home(c: Dictionary, us: Array[Unit]) -> void:
 	c.since = tick
 	for u in us:
 		stop_cast(u)
-		if u.id in c.more: # whoever was called goes back to where he came from
+		if not c.posts.has(u.id): # whoever was called goes back to where he came from
 			c.ids.erase(u.id)
 			gone(u)
 		else:

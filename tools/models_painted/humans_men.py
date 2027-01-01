@@ -8,7 +8,7 @@ from archer import fist
 from humans_kit import *
 from men import Man, elbow, sabaton, turn
 from model import ease, frame, hang, settle, tear, wave
-from paint import cloth, hide, ink, raw
+from paint import cloth, emblem, hide, ink, noise, raw, rubber
 from shapes import TAU, around, ball, both, box, limb, rivet, sheet, smooth, spline, strap
 from soft import Soft, crease, ridge, swell as bulge, wrinkles
 
