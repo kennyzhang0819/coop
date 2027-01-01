@@ -405,7 +405,7 @@ func _part() -> void:
 		if push == Vector2.ZERO or u == null or u.inside != 0 or u.railed:
 			continue
 		var now := (push * 0.5).limit_length(0.2)
-		if push.length_squared() > 0.002:
+		if push.length_squared() > 0.001:
 			_push[s] = (push - now).limit_length(0.3)
 			still.append(s)
 		else:
