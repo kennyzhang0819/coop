@@ -4,7 +4,7 @@ render_mode skip_vertex_transform, specular_disabled, cull_disabled, alpha_to_co
 
 uniform float sway = 0.0;
 uniform float line = 1.0; // outlines in the owner's colour
-// What of a sprite this draws, set by batch.gd: 0 all of it, 1 its body, 2 the owner's line round it, 3 a line of ink in its place.
+// What of a sprite this draws, set by batch.gd: 0 all of it, 1 its body, 2 the owner's line round it, 3 a line of ink in its place, 4 its body in white.
 // Whom: 0 everybody, 1 units, 2 what else is in the batch: buildings, ore, who has fallen.
 #define PART 0
 #define WHOM 0
@@ -108,7 +108,7 @@ void fragment() {
 			continue;
 		}
 		if (c.a < 0.75) {
-			if (line < 0.5 || PART == 1) {
+			if (line < 0.5 || PART == 1 || PART == 4) {
 				continue;
 			}
 			c.rgb = team.rgb * 1.1;
@@ -125,12 +125,16 @@ void fragment() {
 	if (sum.a < 0.02) {
 		discard;
 	}
-#if PART > 1 // blended: with scissors or coverage it would be drawn with what is solid, before the stencil is written
+#if PART == 4
+	ALPHA = step(0.5, sum.a);
+	ALBEDO = vec3(1.0);
+#elif PART > 1 // blended: with scissors or coverage it would be drawn with what is solid, before the stencil is written
 	if (edge < 0.01) {
 		discard;
 	}
 	ALPHA = (PART == 2 ? sum.a : min(1.0, edge * 2.0)) * step(0.01, team.a);
-	ALBEDO = PART == 2 ? fogged(team.rgb * 1.1, foot.xz) * 0.85 : vec3(0.004, 0.003, 0.008);
+	// in a small hole between bodies there is ink too
+	ALBEDO = PART == 2 && open_at((grid.xy + (floor(u) + 0.5) * grid.zw) / VIEWPORT_SIZE) ? fogged(team.rgb * 1.1, foot.xz) * 0.85 : vec3(0.004, 0.003, 0.008);
 #else
 	vec3 c = sum.rgb / sum.a;
 	bump /= sum.a;

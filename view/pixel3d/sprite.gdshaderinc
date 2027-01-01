@@ -31,4 +31,23 @@ vec2 bump_at(ivec2 p) {
 	ivec2 b = ivec2(int(texelFetch(index_map, p, 0).g * 255.0 + 0.5) >> 3, int(texelFetch(bump_map, p, 0).r * 255.0 + 0.5));
 	return vec2(b - 15) / 15.94 + 0.004;
 }
+uniform sampler2D crowd : filter_nearest, repeat_disable; // crowd.gd: white where a body is, a pixel a texel
+
+bool free_at(vec2 p) {
+	return texture(crowd, p).r < 0.5;
+}
+
+// Whether the ground beside a place on the screen is open: some way from it some eight texels by seven are free.
+bool open_at(vec2 uv) {
+	vec2 one = 1.0 / vec2(textureSize(crowd, 0));
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.7854;
+		vec2 d = vec2(cos(a), sin(a)) * one, s = vec2(-sin(a), cos(a)) * 3.3 * one;
+		if (free_at(uv + d * 2.5) && free_at(uv + d * 5.5) && free_at(uv + d * 8.5) && free_at(uv + d * 4.5 + s) && free_at(uv + d * 4.5 - s)
+				&& free_at(uv + d * 8.0 + s) && free_at(uv + d * 8.0 - s)) {
+			return true;
+		}
+	}
+	return false;
+}
 #define ROWS 4.0

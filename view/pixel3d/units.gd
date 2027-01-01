@@ -4,6 +4,7 @@ extends Node3D
 
 const Atlas := preload("res://view/pixel3d/atlas.gd")
 const Batch := preload("res://view/pixel3d/batch.gd")
+const Crowd := preload("res://view/pixel3d/crowd.gd")
 const Ground := preload("res://view/ground.gd")
 const Views := preload("res://view/pixel3d/views.gd")
 const Defs := preload("res://sim/defs.gd")
@@ -46,6 +47,10 @@ func _init(g: Ground, tops: ImageTexture) -> void:
 	heights = tops
 	for i: Node3D in Batch.nodes(_mm, self, true):
 		add_child(i)
+	var crowd := Crowd.new(_mm)
+	add_child(crowd)
+	for m in materials:
+		m.set_shader_parameter("crowd", crowd.get_texture())
 
 
 func _exit_tree() -> void:
@@ -284,6 +289,9 @@ func _fall(o: Dictionary) -> void:
 const LASTS := {"topple": 52.0, "giant": 80.0, "drop": 60.0, "wreck": 110.0, "wilt": 16.0, "sink": 26.0}
 
 
+const DEAD := -0.02 # a radius that leaves no mark, but counts as a body: nobody's outline shows through
+
+
 func _show_fallen() -> void:
 	for i in range(_fallen.size() - 1, -1, -1):
 		var d: Dictionary = _fallen[i]
@@ -299,7 +307,7 @@ func _show_fallen() -> void:
 		var f: Array = d.f
 		var end := clampf((t - life + 12.0) / 12.0, 0.0, 1.0) # it goes at last
 		if not d.fall.is_empty(): # he has one drawn
-			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], 0.0, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back, (d.at.y - d.ground) * (1.0 - minf(1.0, t * t / 64.0))) # whoever flew comes down in its first four frames
+			batch.add(Atlas.sheets[d.fall[0]][d.fall[1] + mini(int(t / 2.0), d.fall[2] - 1)], Vector3(at.x, d.ground, at.z), d.left, Color(0.05, 0.04, 0.07), d.fall[3], DEAD, 0.0, 0.12, 0.35 if t < 1.5 else -maxf(end, 0.0), d.back, (d.at.y - d.ground) * (1.0 - minf(1.0, t * t / 64.0))) # whoever flew comes down in its first four frames
 			if t > d.fall[2] * 1.4 and not d.hit:
 				d.hit = true
 				if d.r > 0.8 and thud.is_valid():
@@ -343,7 +351,7 @@ func _show_fallen() -> void:
 			f = _sunk(f, d.h * end * 0.5) if lean == 0.0 else f
 			state = -maxf(end, 0.01) if lean != 0.0 else state
 		at.y = d.ground
-		batch.add(f, at, d.left, Color(0.05, 0.04, 0.07), d.foot, 0.0, lean, 0.12, state, d.back, air)
+		batch.add(f, at, d.left, Color(0.05, 0.04, 0.07), d.foot, DEAD, lean, 0.12, state, d.back, air)
 
 
 ## A frame without its lowest rows: what stands in the ground by so much.

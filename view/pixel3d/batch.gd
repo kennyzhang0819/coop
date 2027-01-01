@@ -82,26 +82,27 @@ static func _mesh(v: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
 ## somebody, 2 a prop, 3 a building, 4 a unit; so a unit's line in its owner's colour is only where no other body is.
 const LIVE := [ # shader, order, stencil, defines
 	["cast", 0, "", {}],
-	["mark", -5, "read, write, compare_not_equal, 1", {"RINGS": 0}],
-	["mark", -4, "read, compare_not_equal, 1", {"RINGS": 1}],
-	["sprite", -3, "write, 3", {"PART": 1, "WHOM": 2}],
-	["sprite", -3, "write, 4", {"PART": 1, "WHOM": 1}],
+	["mark", -6, "read, write, compare_not_equal, 1", {"RINGS": 0}],
+	["mark", -5, "read, compare_not_equal, 1", {"RINGS": 1}],
+	["sprite", -4, "write, 3", {"PART": 1, "WHOM": 2}],
+	["sprite", -4, "write, 4", {"PART": 1, "WHOM": 1}],
+	["hidden", -3, "", {}], # before the lines: they are deep too, and it would show behind them
 	["sprite", -2, "read, compare_greater_or_equal, 2", {"PART": 2}],
 	["sprite", -2, "read, compare_less_or_equal, 3", {"PART": 3}],
-	["hidden", -1, "", {}],
 ]
-const PROPS := [["sprite", -6, "write, 2", {}], ["cast", 0, "", {}]]
+const PROPS := [["sprite", -7, "write, 2", {}], ["cast", 0, "", {}]]
 static var _made := {}
 
 
-static func _shader(name: String, stencil: String, defines: Dictionary) -> Shader:
-	if stencil == "":
+static func shader(name: String, stencil: String, defines: Dictionary) -> Shader:
+	if stencil == "" and defines.is_empty():
 		return load("res://view/pixel3d/%s.gdshader" % name)
 	var key := name + stencil + str(defines)
 	if not _made.has(key):
 		var code := FileAccess.get_file_as_string("res://view/pixel3d/%s.gdshader" % name).replace('#include "', '#include "res://view/pixel3d/')
 		var at := code.find(";", code.find("render_mode")) + 1
-		code = code.insert(at, "\nstencil_mode %s;" % stencil)
+		if stencil != "":
+			code = code.insert(at, "\nstencil_mode %s;" % stencil)
 		for d: String in defines:
 			assert("#define %s 0" % d in code)
 			code = code.replace("#define %s 0" % d, "#define %s %d" % [d, defines[d]])
@@ -120,7 +121,7 @@ static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 		var i := MultiMeshInstance3D.new()
 		i.multimesh = mm
 		var m := ShaderMaterial.new()
-		m.shader = _shader(w[0], w[2], w[3])
+		m.shader = shader(w[0], w[2], w[3])
 		m.render_priority = w[1]
 		for map: String in Atlas.maps:
 			m.set_shader_parameter(map, Atlas.maps[map])

@@ -59,6 +59,10 @@ void fragment() {
 	on *= 1.0 - hushed;
 	ALBEDO = mix(c, team.rgb * 1.15, on);
 	ALPHA = max(shade, on * 0.9) * team.a * fog_at(p).r;
+	if (on > 0.5 && !open_at(SCREEN_UV)) { // quiet in a crowd
+		ALBEDO *= 0.45;
+		ALPHA *= 0.6;
+	}
 	bool within = fly < 0.5 && d < r;
 	if (ALPHA < 0.01 || within == (RINGS == 1)) {
 		discard;
