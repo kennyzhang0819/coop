@@ -16,7 +16,7 @@ const OIL := Color("8df0b4")
 static var plain: FontFile
 static var bold: FontFile
 
-static var skin := "" # the ground of it all: "" the stroke, else frames_<skin>/, made by tools/hud/skins.py
+static var skin := "b" # the ground of it all: frames_<skin>/, glass unless one chooses, "" the stroke; made by tools/hud/skins.py
 static var own := Color.WHITE # the player's colour, of the cloth in icons
 static var dye := Color.WHITE # and in portraits: what the unit's shader makes of it
 

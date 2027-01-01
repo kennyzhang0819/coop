@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/ground_check.gd
-## What the HUD lies on, until the owner has chosen: every ground has every frame, the stroke is the usual one, and it changes in a running game.
+## What the HUD lies on: every ground has every frame, glass is the usual one, and it changes in a running game.
 
 const Settings := preload("res://view/settings.gd")
 const Brush := preload("res://view/hud/brush.gd")
@@ -22,10 +22,24 @@ func _init() -> void:
 	board.open("moor")
 	board.set_process(false)
 	var hud: CanvasLayer = board.play.hud
-	ok(Settings.ground == "stroke" and Brush.skin == "", "the stroke, unless one chooses")
+	ok(Settings.ground == "glass" and Brush.skin == "b", "glass, unless one chooses")
 	var names: Array = Array(DirAccess.get_files_at("res://art/hud/frames")).map(func(f: String) -> String: return f.get_basename())
 	var army: Array = board.play.select.army()
 	var was: Rect2
+	# who kept the stroke before gets the glass once, and then keeps what he takes
+	var c := ConfigFile.new()
+	c.set_value("play", "ground", "stroke")
+	c.save("user://ground_check.cfg")
+	Settings.file = "user://ground_check.cfg"
+	Settings._keeps = true
+	Settings.load_all()
+	ok(Settings.ground == "glass", "a stroke kept from before gives way")
+	Settings.set_to("ground", "oak")
+	Settings._take("ground", "glass")
+	Settings.load_all()
+	ok(Settings.ground == "oak", "what one takes now is kept")
+	Settings._keeps = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://ground_check.cfg"))
 	for g: String in Settings.CHOICES.ground:
 		hud.menu.open(true)
 		hud.menu._change("ground", g)
@@ -39,6 +53,6 @@ func _init() -> void:
 		if g == "stroke":
 			was = hud._said
 		ok(gone.is_empty() and hud._said == was, "%s: every frame is there, and everything lies where it lay %s" % [g, ", ".join(gone)])
-	Settings.set_to("ground", "stroke")
+	Settings.set_to("ground", "glass")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
