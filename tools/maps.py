@@ -134,6 +134,28 @@ class Map:
         json.dump(d, open(f"{HERE}/data/maps/{name}.json", "w"), separators=(",", ":"))
         print(name, self.c.shape, (self.c > 0).mean().round(2))
 
+    def islands(self, name, boxes):
+        """Small blocked places [x0, y0, x1, y1] for tall props, after all else is laid. They keep off whatever is needed, and leave
+        lanes of twelve cells, or what there was."""
+        camps = json.load(open(f"{HERE}/data/camps.json"))["maps"].get(name, [])
+        keep = [(q, 13) for q in self.starts + self.expands] + [(q, 5.5) for q in self.ore + self.vents] + [(q[1:], 6) for q in camps] + [(q[1:], 2) for q in [[0, q[1], q[2] - 4.5] for q in camps if q[0] == "brothers"]]
+        keep += [(w["from"], 5) for w in self.more["waves"]] + [(q, 9) for q in self.more["enemy"]["halls"]] + [(q, 4) for q in self.more["objectives"]]
+        was = self.c.copy()
+        self.more["islands"] = []
+        for x0, y0, x1, y1 in boxes:
+            for (a, b, *_), far in keep:
+                d = math.hypot(max(x0 - a, 0, a - x1), max(y0 - b, 0, b - y1))
+                assert d >= far, (name, "island", (x0, y0, x1, y1), "is", round(d, 1), "from", (a, b), "and has to be", far)
+            part = was[y0:y1, x0:x1]
+            on = set(part[part != VOID].tolist())
+            assert len(on) == 1 and on <= {LOW, HIGH}, (name, "island", (x0, y0, x1, y1), "stands on", on)
+            assert not (was[max(0, y0 - 6):y1 + 6, x0:x1] == RAIL).any(), (name, "island", (x0, y0), "is by a track")
+            for line in [was[y, :x0][::-1] for y in range(y0, y1)] + [was[y, x1:] for y in range(y0, y1)] + [was[:y0, x][::-1] for x in range(x0, x1)] + [was[y1:, x] for x in range(x0, x1)]:
+                gap = int(np.argmax(line == VOID)) if (line == VOID).any() else 99
+                assert gap <= 2 or gap >= 12, (name, "island", (x0, y0, x1, y1), "leaves a lane of", gap)
+            self.c[y0:y1, x0:x1] = VOID
+            self.more["islands"].append([x0, y0, x1, y1, 2 if on == {HIGH} else 0])
+
     def save_plan(self, name):
         """The large maps come with a plan that has their names on it."""
         for q in self.ore + self.vents:
@@ -354,6 +376,8 @@ def foundry():
                   scene("the wreck", "ruin", [54, 58, 70, 70], "a derailed engine"),
                   scene("north works", "ruin", [0, 0, 176, 8], "sheds and pipes along the whole edge"),
                   scene("south pit", "chasm", [84, 146, 176, 160], "the great yard ends at a pit")]}
+    m.islands("foundry", [(119, 46, 124, 51), (77, 45, 82, 50), (51, 63, 56, 68), (132, 66, 137, 71), (104, 110, 109, 115), (132, 110, 137, 115), (165, 110, 170, 115), (5, 110, 10, 115),
+                          (110, 137, 115, 142), (53, 144, 58, 149), (35, 18, 40, 23), (47, 18, 50, 22)])
     m.save_plan("foundry")
 
 
@@ -403,6 +427,7 @@ def moor():
                   scene("standing stones", "ruin", [9, 52, 31, 66], "a stone ring between the two bases"),
                   scene("the cairn", "ruin", [61, 128, 79, 140], "a heap of graves with one great tree"),
                   scene("the southern mere", "water", [0, 146, 176, 160], "the land ends in water")]}
+    m.islands("moor", [(64, 10, 69, 14), (89, 8, 94, 12), (68, 40, 72, 44), (109, 52, 113, 57), (42, 40, 47, 44), (47, 76, 52, 80), (104, 120, 109, 124), (163, 60, 168, 64), (140, 127, 145, 131)])
     m.save_plan("moor")
 
 
