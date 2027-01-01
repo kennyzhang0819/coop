@@ -13,6 +13,7 @@ const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
+const CROWDS: Array[String] = ["basic", "runner"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
@@ -297,6 +298,8 @@ func _stand(u: RefCounted) -> Dictionary:
 		var m := Hd.make(Hd.pick(u.d.art, _which(u)), OWNERS[mini(u.owner, 3)], tone) if fine else _model(u.d.art)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
+		if u.d.art in CROWDS: # who comes in crowds is not of one size
+			o.n.scale = Vector3.ONE * (0.94 + 0.13 * fmod(u.id * 0.7548, 1.0))
 		if not fine:
 			_dress(o.n, u.owner)
 		var ps: Array = o.n.find_children("*", "AnimationPlayer", true, false)

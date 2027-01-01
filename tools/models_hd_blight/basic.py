@@ -136,7 +136,7 @@ def stalk(c, k):
         d["h"] += 0.003 * scab
         d["emit"] = (0.07 + 0.25 * step(0.3, 0.0, ring) * t) * (1 - scab)
         return d
-    arch = limb(pts, [0.085, 0.076, 0.064, 0.052, 0.04, 0.024], (6, 14), (40, 160), bark, up=(0, 1, 0), bump=lambda u, v: 0.006 * np.cos(TAU * u * 3 + v * 12))
+    arch = limb(pts, [0.060, 0.053, 0.046, 0.039, 0.032, 0.022], (6, 14), (40, 160), bark, up=(0, 1, 0), bump=lambda u, v: 0.006 * np.cos(TAU * u * 3 + v * 12))
     out.append(arch.on(who).set(name="arch", dens=1.0, reach=0.025, soft=75))
     # thorns along its back
     for t, l in ((0.22, 0.17), (0.42, 0.2), (0.62, 0.15)):

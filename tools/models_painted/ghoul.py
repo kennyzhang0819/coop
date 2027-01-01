@@ -78,7 +78,7 @@ def wing():
         mid = [membrane(np.array([[x]]), np.array([[y]]))[0, 0] for x, y in ((0.5 + (u1 - 0.5) * 0.5, 0.5 if i else 0.02), (0.5 + (u1 - 0.5) * 0.85, 0.8 if i else 0.0))]
         path = [WRIST, mid[0], mid[1], end + (end - mid[1]) * 0.10] if i else [WRIST, lead(np.array([0.72]))[0], lead(np.array([0.88]))[0], end + (-0.04, 0.03, -0.01)]
         out += both(limb([p + up for p in path], [r * 1.25, r, r * 0.8, 0.004], (5, 6), (24, 70), spar).on(who).set(name="wing finger", soft=75, dens=0.8))
-    for top, low, name in ((WRIST, WR + (0.0, 0.0, 0.03), "hand"), (FINGERS[2], ANKLE + (-0.01, 0, 0.02), "shin")):        # the strings he hangs by
+    for top, low, name in ((WRIST, WR + (0.0, 0.0, 0.03), "hand"),):        # the strings he hangs by
         top, low = V(*top), V(*low)
 
         def tied(P, top=top, low=low, name=name):
@@ -115,7 +115,7 @@ def body():
 
 def flesh(c):
     sick = [((-0.04, 0, 0.98), 0.17)]
-    skin = hide("#4a4e50", "#2f3236", "#6d6e68", sick=sick, wounds=[((0.17, 0, 0.91), 0.035), ((-0.16, 0.05, 0.70), 0.045)], veins=0.0, rot=0.0, fold=0.2, size=0.9)
+    skin = hide("#7d8078", "#555853", "#a5a596", sick=sick, wounds=[((0.17, 0, 0.91), 0.035), ((-0.16, 0.05, 0.70), 0.045)], veins=0.0, rot=0.0, fold=0.2, size=0.9)
     out = [mould(c, 1700, 0.0075, skin, reach=0.022, bind=0.018).set(name="flesh")]
     palm = WR + (0.05, 0, -0.045)
     for y, l in ((0.030, 0.9), (0.0, 1.08), (-0.030, 0.95)):
