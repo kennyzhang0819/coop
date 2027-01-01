@@ -1047,6 +1047,25 @@ func _swing(u: RefCounted, seconds: float, tint: Color, wide: float, glows := fa
 		_swings.append({"id": u.id, "until": now + seconds, "last": Vector3.INF, "then": now, "tint": tint, "wide": wide, "u": luck(), "glows": glows})
 
 
+## The light a Bloater had swallowed gets out: a white heart, rings that run as far as it hurts, and what he was made of.
+func _light_out(g: Vector3, reach: float) -> void:
+	var at := g + Vector3(0, 0.8, 0)
+	var violet := Color(0.66, 0.30, 1.0)
+	puff(Looks.GLOW, at, Vector3.ZERO, 1.5, 2.6, 0.20, Color(0.96, 0.86, 1.0, 0.95))
+	light(at, Color(0.74, 0.42, 1.0), 9.0, reach * 2.6, 0.5)
+	film(RING, g + Vector3(0, 0.14, 0), reach * 0.45, reach, 0.34, Color(violet, 0.95), P_ROT, 0.0, Vector3.ZERO, FLAT, luck() * TAU)
+	for i in 2:
+		film(WISP, at, 1.2, reach * 0.85, 0.55 + 0.15 * i, violet, P_ROT, 0.04 * i, Vector3(0, 0.7, 0), FACE, luck() * TAU)
+	for i in 7: # and it is thrown about him, as far as it reaches
+		var a := TAU * (i + 0.5 * luck()) / 7.0
+		var out := Vector3(cos(a), 0, sin(a))
+		film(GUSH, g + out * reach * 0.38 + Vector3(0, 0.3, 0), 0.35, 0.85, 0.5, Color(ICHOR, 0.95), LIQUID, 0.02 + 0.05 * luck(), out * 3.0 + Vector3(0, 0.8, 0))
+		scar(GOO, land_at(Vector2(g.x, g.z) + Vector2(out.x, out.z) * reach * _rng.randf_range(0.5, 0.85)), _rng.randf_range(0.25, 0.5), 9.0, luck() * TAU, ICHOR * 0.8, 1.0, 1.0, 0.22)
+	sparks(at, Vector3.UP * 0.5, 16, 8.0, Color(0.86, 0.62, 1.0))
+	thump(g, 1.9)
+	jolt(g, 0.14)
+
+
 ## The ground breaks open where somebody climbs out of it (clip `rise`).
 func _show_risen() -> void:
 	for r: Array in units.risen:
@@ -1172,6 +1191,8 @@ func _on_die(e: Dictionary) -> void:
 	if units.how.size() > 200:
 		units.how.clear()
 	units.how[e.id] = how
+	if e.kind == "bloater":
+		_light_out(g, 3.0)
 	if how == "blast":
 		_hurl(e, way, stuff_of(d))
 	if how in ["burn", "blast"]:
