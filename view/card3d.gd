@@ -311,4 +311,4 @@ func _to_learn(k: String, _us: Array) -> Dictionary:
 		return _gone(d.k)
 	var cost: Array = w.up_cost(0, k)
 	return {"id": k, "pic": Brush.icon(d.icon), "k": d.k, "name": d.name + (" " + "I".repeat(n + 1) if most > 1 else ""), "text": d.text, "cost": cost, "time": d.time,
-		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}
+		"badge": "I".repeat(n + 1) if most > 1 else "", "err": w.research_error(0, k), "learn": true, "poor": w.can_pay(0, cost) != "", "act": func() -> void: play.orders.research(k)}

@@ -6,11 +6,12 @@ const Keys := preload("res://view/keys.gd")
 const Brush := preload("res://view/hud/brush.gd")
 const Dyes := preload("res://view/dyes.gd")
 const FILE := "user://settings.cfg"
-const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"], "colour": ["gold", "teal", "green", "orange", "white", "pink", "crimson"]} # colour: as Dyes.CHOICE
+const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], "quality": ["low", "medium", "high"], "scale": ["0.5", "0.7", "0.85", "1.0", "auto", "dynamic"], "colour": ["gold", "teal", "green", "orange", "white", "pink", "crimson"], "ground": ["stroke", "oak", "glass", "leather"]} # colour: as Dyes.CHOICE
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
 const START_ONE_OF := {"game": ["freight", ""], "me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa"]}
-const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold"}
+const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "stroke"}
+const SKINS := {"stroke": "", "oak": "a", "glass": "b", "leather": "c"}
 
 static var hud := 1.0 # how large the HUD is
 static var motion := true
@@ -19,6 +20,7 @@ static var camera := 1.0 # how fast arrows and edges move it
 static var quick := false # an ability is cast when its key is let go
 static var quality := "medium" # as LEVELS of quality3d.gd
 static var scale := "auto" # of the 3D view, as there
+static var ground := "stroke" # what the HUD lies on, until the owner has chosen one: SKINS
 static var colour := "gold" # of one's own units
 static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
@@ -51,6 +53,8 @@ static func load_all() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("colour=") and a.substr(7) in CHOICES.colour: # for that start only
 			_take("colour", a.substr(7))
+		if a.begins_with("skin=") and SKINS.find_key(a.substr(5)) != null:
+			_take("ground", SKINS.find_key(a.substr(5)))
 
 
 static func set_to(k: String, v: Variant) -> void:
@@ -73,7 +77,7 @@ static func _keep(k: String, v: Variant) -> void:
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "wasd": wasd, "by_place": by_place}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place}[k]
 
 
 ## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
@@ -101,6 +105,9 @@ static func _take(k: String, v: Variant) -> void:
 		"start": start = v
 		"quality": quality = v
 		"scale": scale = v
+		"ground":
+			ground = v
+			Brush.skin = SKINS[v]
 		"colour":
 			colour = v
 			Dyes.choose(v)

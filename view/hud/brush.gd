@@ -16,6 +16,7 @@ const OIL := Color("8df0b4")
 static var plain: FontFile
 static var bold: FontFile
 
+static var skin := "" # the ground of it all: "" the stroke, else frames_<skin>/, made by tools/hud/skins.py
 static var own := Color.WHITE # the player's colour, of the cloth in icons
 static var dye := Color.WHITE # and in portraits: what the unit's shader makes of it
 
@@ -60,12 +61,35 @@ static func picture(ci: CanvasItem, path: String, box: Rect2, tint := Color.WHIT
 
 
 static func frame(ci: CanvasItem, name: String, r: Rect2, tint := Color.WHITE) -> void:
-	ci.draw_texture_rect(tex("frames/" + name), r, false, tint)
+	ci.draw_texture_rect(ground(name), r, false, tint)
+
+
+static func ground(name: String) -> Texture2D:
+	return tex(("frames/" if skin == "" else "frames_%s/" % skin) + name)
+
+
+## Lays a part of a frame side by side instead of pulling it long, for what has stitches or a grain.
+static func _tiled(ci: CanvasItem, t: Texture2D, to: Rect2, from: Rect2, k: float, tint: Color) -> void:
+	var n := Vector2.ONE
+	var size := from.size
+	for i in 2:
+		var want: float = to.size[i] / k
+		if absf(want - from.size[i]) < 1.0:
+			continue
+		if want < from.size[i]: # a shorter piece of it, cut where it repeats itself, or else between two stitches
+			var cut := 160.0 if want >= 120.0 else 20.0
+			size[i] = clampf(roundf(want / cut) * cut, cut, from.size[i])
+		else:
+			n[i] = maxf(1.0, roundf(want / from.size[i]))
+	var s := to.size / n
+	for y in int(n.y):
+		for x in int(n.x):
+			ci.draw_texture_rect_region(t, Rect2(to.position + Vector2(x, y) * s, s), Rect2(from.position, size), tint)
 
 
 ## Three parts side by side: the ends keep their shape, `a` and `b` of the picture's pixels wide.
 static func long(ci: CanvasItem, name: String, r: Rect2, a: float, b: float, tint := Color.WHITE, back := false) -> void:
-	var t := tex("frames/" + name)
+	var t := ground(name)
 	var s := t.get_size()
 	var k := r.size.y / s.y
 	var w := minf(1.0, r.size.x / ((a + b) * k))
@@ -75,7 +99,9 @@ static func long(ci: CanvasItem, name: String, r: Rect2, a: float, b: float, tin
 	if back:
 		ci.draw_set_transform(Vector2(r.position.x * 2.0 + r.size.x, 0), 0.0, Vector2(-1, 1))
 	for p: Array in parts:
-		if p[3] > p[2]:
+		if p[3] > p[2] and skin != "" and p == parts[1]:
+			_tiled(ci, t, Rect2(r.position.x + p[2], r.position.y, p[3] - p[2], r.size.y), Rect2(p[0], 0, p[1] - p[0], s.y), k, tint)
+		elif p[3] > p[2]:
 			ci.draw_texture_rect_region(t, Rect2(r.position.x + p[2], r.position.y, p[3] - p[2], r.size.y), Rect2(p[0], 0, p[1] - p[0], s.y), tint)
 	if back:
 		ci.draw_set_transform(Vector2.ZERO)
@@ -83,7 +109,7 @@ static func long(ci: CanvasItem, name: String, r: Rect2, a: float, b: float, tin
 
 ## Nine parts, the edges `m` of the picture's pixels wide and `e` on the screen.
 static func page(ci: CanvasItem, name: String, r: Rect2, e: float, m := 40.0, tint := Color.WHITE) -> void:
-	var t := tex("frames/" + name)
+	var t := ground(name)
 	var s := t.get_size()
 	e = minf(e, minf(r.size.x, r.size.y) / 2.0)
 	var from := [[0.0, m], [m, s.x - m], [s.x - m, s.x]]
@@ -92,13 +118,16 @@ static func page(ci: CanvasItem, name: String, r: Rect2, e: float, m := 40.0, ti
 	var toy := [[0.0, e], [e, r.size.y - e], [r.size.y - e, r.size.y]]
 	for y in 3:
 		for x in 3:
+			if skin != "" and (x == 1 or y == 1):
+				_tiled(ci, t, Rect2(r.position + Vector2(to[x][0], toy[y][0]), Vector2(to[x][1] - to[x][0], toy[y][1] - toy[y][0])), Rect2(from[x][0], fromy[y][0], from[x][1] - from[x][0], fromy[y][1] - fromy[y][0]), e / m, tint)
+				continue
 			ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(to[x][0], toy[y][0]), Vector2(to[x][1] - to[x][0], toy[y][1] - toy[y][0])),
 				Rect2(from[x][0], fromy[y][0], from[x][1] - from[x][0], fromy[y][1] - fromy[y][0]), tint)
 
 
 ## A stroke of the brush as long as what is left.
 static func bar(ci: CanvasItem, r: Rect2, part: float, col: Color, under := Color(0.07, 0.05, 0.13, 0.9)) -> void:
-	var t := tex("frames/a_bar")
+	var t := ground("a_bar")
 	ci.draw_texture_rect(t, r.grow_individual(r.size.y * 0.22, r.size.y * 0.3, r.size.y * 0.22, r.size.y * 0.3), false, under)
 	var w := clampf(part, 0.0, 1.0)
 	if w > 0.0:
@@ -117,7 +146,7 @@ static func part_ring(ci: CanvasItem, name: String, r: Rect2, part: float, col :
 		var d := Vector2(sin(a), -cos(a)) * 0.5
 		pts.append(r.get_center() + d * r.size)
 		uvs.append(Vector2(0.5, 0.5) + d)
-	ci.draw_polygon(pts, PackedColorArray([col]), uvs, tex("frames/" + name))
+	ci.draw_polygon(pts, PackedColorArray([col]), uvs, ground(name))
 
 
 static func life(part: float) -> Color:
