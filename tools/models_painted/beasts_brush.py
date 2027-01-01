@@ -155,3 +155,34 @@ def glare(at, look, r, core="#fff3a0", rim="#ff9d12", lid="#120d12", up=(0, 0, 1
         k["emit"] = (open_ * np.maximum(1 - pupil, glint)).astype(np.float32)
         return k
     return skin
+
+
+def painted(name, **over):
+    """Another unit of this folder with all its parts and clips, not yet baked. over: what of its script is done otherwise,
+    by name; a function gets the old one as its first word."""
+    import functools
+
+    import model
+    from brush import find
+    f = find(name)
+    g = f.__globals__
+    for k, v in over.items():
+        g[k] = functools.partial(v, g[k]) if callable(v) else v
+    got = []
+    build = model.Model.build
+    model.Model.build = lambda self, *a, **k: got.append(self)
+    try:
+        f(True)
+    finally:
+        model.Model.build = build
+    return got[0]
+
+
+def heath(P, N, tall=0.0, bare=0.45, seed=0):
+    """(colour, how much) of what grows on an old beast of the moor: moss where rain lies, heather in flower on its crowns."""
+    n = paint.noise(P, 0.16, 2, 71 + seed)
+    f = paint.noise(P, 0.045, 2, 73 + seed)
+    k = step(bare, bare + 0.05, n * 0.55 + 0.45 * np.clip(N[:, 2], 0, 1) + tall)
+    a = mix(tile("#2f3425", len(P)), tile("#4b5032", len(P)), step(0.45, 0.55, f))
+    a = mix(a, tile("#6d6d48", len(P)), step(0.66, 0.72, f))
+    return a, k
