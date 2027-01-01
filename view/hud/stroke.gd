@@ -142,7 +142,7 @@ func draw_top(ci: Control) -> void:
 	# the menu
 	var m := Rect2(px(8), px(7), px(28), px(28))
 	Brush.picture(ci, Brush.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
-	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": "F10"}})
+	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": Keys.says(Keys.of("menu"))}})
 	# what there is, from the right edge inward; the stroke runs dry toward the middle
 	var f := font_px(18)
 	var all := stock()
@@ -582,5 +582,5 @@ func draw_card(ci: Control) -> void:
 		if s.get("badge", "") != "":
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
 		if s.k != "" and Settings.letters:
-			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else (Brush.BAD if s.get("poor", false) else Brush.GOLD), 0, true)
+			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), Keys.says(s.k), font_px(17) if s.k.length() == 1 else font_px(13), Color(Brush.DIM, 0.75) if s.err != "" else (Brush.BAD if s.get("poor", false) else Brush.GOLD), 0, true)
 		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)

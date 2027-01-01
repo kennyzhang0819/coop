@@ -1,5 +1,5 @@
-"""The Locust: a grasshopper bred for one thing. Two thirds of it are hind legs; over its back two cases of straw green like a roof, with a
-band of its owner's across; the head of a horse that bites."""
+"""The Locust: a grasshopper bred for one thing. Two thirds of it are hind legs; over its back two cases in the owner's colour, like a
+roof; the head of a horse that bites."""
 import math
 
 import locust_moves
@@ -52,12 +52,12 @@ def locust(textures=True):
         T = lambda col: tile(col, t.n)
         ring = np.abs((((x + 0.02 * np.cos(z * 30)) / 0.075) % 1) - 0.5) * 2
         back = step(-0.03, -0.05, x)
-        a = mix(T("#403c28"), T("#665f3c"), step(0.27, 0.36, z))
+        a = mix(T("#453d2c"), T("#6b6142"), step(0.27, 0.36, z))
         a = mix(a, T("#3a2c1c"), back * step(0.20, 0.08, ring))
-        a = mix(a, T("#8b8a52"), back * step(0.80, 0.90, ring))
+        a = mix(a, T("#8f8462"), back * step(0.80, 0.90, ring))
         a = mix(a, T("#a39a78"), step(0.250, 0.235, z) * step(0.30, 0.25, x))
         H = step(0.235, 0.25, x + 0.3 * (z - 0.38))
-        a = mix(a, T("#665f3c"), H)
+        a = mix(a, T("#6b6142"), H)
         a = mix(a, T("#bdb391"), H * step(0.030, 0.022, np.abs(y - 0.055 + 0.25 * (0.35 - z))) * step(0.37, 0.35, z))      # two pale tears down the face
         a = mix(a, T("#3a2c1c"), H * step(0.26, 0.245, z))
         collar = step(0.014, 0.008, np.abs(x - 0.212 + 0.15 * (z - 0.35)))
@@ -67,8 +67,8 @@ def locust(textures=True):
     def eye(t):
         q = norm(fold(t.P) - EYE)
         up = q @ norm(np.array([[0.4, 0.5, 0.76]]))[0]
-        a = mix(tile("#4a2c10", t.n), tile("#b98420", t.n), step(0.1, 0.45, up))
-        a = mix(a, tile("#ffeab0", t.n), step(0.86, 0.92, up))
+        a = mix(tile("#5a1a10", t.n), tile("#b8401a", t.n), step(0.1, 0.45, up))
+        a = mix(a, tile("#ffd0a0", t.n), step(0.86, 0.92, up))
         d = paint.plain(t, a, 0.3, 0.0, 0.0, edgy=0.0)
         d["emit"] = (0.7 * step(0.86, 0.92, up) + 0.15).astype(np.float32)
         return d
@@ -97,17 +97,13 @@ def locust(textures=True):
         rim = np.maximum(step(0.88, 0.92, u), np.maximum(step(0.955, 0.97, v), step(0.03, 0.015, v)))
         vein = step(0.020, 0.008, np.abs((((u * 1.0 - 0.9 * v) * 3.2) % 1) - 0.5) / 3.2)
         tip = step(0.86, 0.89, v + 0.04 * np.sin(u * 9))
-        band = step(0.235, 0.245, v + 0.03 * u) * step(0.475, 0.465, v + 0.03 * u)
-        sew = np.maximum(step(0.222, 0.230, v + 0.03 * u) * (1 - step(0.237, 0.245, v + 0.03 * u)), step(0.467, 0.475, v + 0.03 * u) * (1 - step(0.482, 0.490, v + 0.03 * u)))
-        a = mix(tile("#5e5836", t.n), tile("#8f824e", t.n), step(0.2, 0.9, v)) * (1.14 - 0.40 * vein - 0.18 * step(0.45, 0.7, u))[:, None]
-        a = mix(a, tile((0.45, 0.44, 0.46), t.n), band)
-        a = mix(a, tile("#c4b27c", t.n), sew)
+        a = tile((0.45, 0.44, 0.46), t.n) * (1.14 - 0.34 * vein - 0.18 * step(0.45, 0.7, u))[:, None]
         a = mix(a, tile("#4a3a22", t.n), tip)
         a = mix(a, tile("#c4b27c", t.n), rim)
         under = (t.q[:, 2] < -0.5).astype(np.float32)
         a = mix(a, tile("#3a2c1c", t.n), under)
         d = paint.plain(t, a, 0.8, 0.0, 0.0, edgy=0.5)
-        d["team"] = (band * (1 - rim) * (1 - under)).astype(np.float32)
+        d["team"] = ((1 - rim) * (1 - tip) * (1 - under)).astype(np.float32)
         return d
     m.add(both(sheet(roof, (5, 9), (50, 100), 0.012, cased).on("case.L").set(ghost=True, dens=1.2)))
     w = wing((0.100, 0.040, 0.372), (-0.500, 0.045, 0.318), (0.008, 0.016, 0.020, 0.018, 0.006), (0.008, 0.020, 0.032, 0.030, 0.010), membrane("#a89a70", "#6e5c3c", "#4a3018", veins=4), ("wing.L", "wing.L"), lo=(4, 7))
@@ -115,7 +111,7 @@ def locust(textures=True):
 
     def shank(t):
         s = t.q[:, 0]
-        a = mix(tile("#46432c", t.n), tile("#716b46", t.n), step(0.2, 0.8, t.N[:, 2]))
+        a = mix(tile("#4a432f", t.n), tile("#777050", t.n), step(0.2, 0.8, t.N[:, 2]))
         a = mix(a, tile("#3a2c1c", t.n), step(0.66, 0.74, np.abs(np.sin(s * 15))))
         return paint.plain(t, a, 0.85, 0.0, 0.0, edgy=0.6)
     for k in "AB":

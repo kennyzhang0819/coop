@@ -22,6 +22,7 @@ func _init() -> void:
 	root.add_child(board)
 	await process_frame
 	play = board.play
+	edge_of_screen()
 	var sizes := ["1280x720", "2560x1440"]
 	var parts := {"marshal": as_marshal, "army": as_marshal_army, "beasts": as_shepherd, "plants": as_gardener}
 	for a in OS.get_cmdline_user_args():
@@ -38,6 +39,15 @@ func _init() -> void:
 			await parts[p].call()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
+
+
+func edge_of_screen() -> void:
+	var size := Vector2(1600, 900)
+	for c: Array in [[Vector2(800, 0), Vector2.UP], [Vector2(800, 899.5), Vector2.DOWN], [Vector2(800, 900), Vector2.DOWN], [Vector2(0, 450), Vector2.LEFT], [Vector2(1600, 450), Vector2.RIGHT], [Vector2(800, 450), Vector2.ZERO]]:
+		for full: bool in [false, true]:
+			ok(board.cam.edge_way(c[0], size, full) == c[1], "the pointer at %s moves the view %s" % [c[0], c[1]])
+	ok(board.cam.edge_way(Vector2(800, -30), size, true) == Vector2.UP and board.cam.edge_way(Vector2(800, 930), size, true) == Vector2.DOWN, "beyond a full screen it still does")
+	ok(board.cam.edge_way(Vector2(800, -30), size, false) == Vector2.ZERO, "beyond a window it does not")
 
 
 func hud_view() -> Vector2:
@@ -261,7 +271,20 @@ func as_marshal() -> void:
 	ok(sel.ids.size() == 2 and sel.kinds().size() == 2, "F1 takes the houses that make units")
 	var miner: RefCounted = mine("mechanic")[0]
 	await click(body(miner))
-	ok(not miner.id in sel.ids, "a miner cannot be taken in hand")
+	ok(sel.ids == [miner.id], "a click takes a miner")
+	ok(spot("gather").x > 0, "he has Back to Work on his card")
+	await key(KEY_S)
+	ok(miner.orders.is_empty() and sel.idlers() == [miner.id], "S stops him: he stands about")
+	await key(KEY_G)
+	ok(first(miner).get("t", "") == "mine" and sel.idlers().is_empty(), "G sends him back")
+	await key(KEY_S)
+	var patches: Array = world.crews.values()[0].keys().map(world.unit).filter(func(u: RefCounted) -> bool: return u.id != world._place_of(miner)[1] and sel.at(body(u)) == u)
+	ok(not patches.is_empty(), "patches under the pointer")
+	var patch: RefCounted = patches[0]
+	await right(body(patch))
+	ok(first(miner).get("u", 0) == patch.id, "a right click on ore sends him there")
+	var all_: Array = sel.box(Rect2(Vector2.ZERO, Vector2(4000, 4000)))
+	ok(all_.any(func(i: int) -> bool: return not world.unit(i).worker) and not all_.any(func(i: int) -> bool: return world.unit(i).worker), "a box with both takes the troops")
 
 	# building, from whoever is selected
 	await key(KEY_1)
@@ -523,7 +546,7 @@ func as_shepherd() -> void:
 	ok(mine("wolf").size() >= 2, "they hatch")
 	await frame()
 	await key(KEY_F2)
-	ok(sel.kinds() == ["wolf"], "F2 leaves the Blowfly at home")
+	ok(sel.kinds() == ["wolf"], "F2 takes the wolves")
 	await key(KEY_B)
 	await key(KEY_V)
 	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))

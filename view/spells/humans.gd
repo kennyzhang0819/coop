@@ -56,8 +56,8 @@ static func done_snipe(s: S, u: RefCounted, c: Dictionary) -> void:
 
 
 ## The bomb when it comes. The thread of light from his glass is in states3d.gd.
-static func area_nuke(s: S, _z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
-	s.lay_now(S.WAVE, S.BLOOD, at, r * (1.0 - fposmod(gone * 10.0, 1.0)) + 0.3, 0.35, 24.0, 0.0, Color(1, 1, 1, 0.55))
+static func area_nuke(s: S, z: Dictionary, at: Vector3, r: float, gone: float, left: float, _lasts: float, _delta: float) -> void:
+	s.lay_now(S.WAVE, s.fx.zones.paint_of(z), at, r * (1.0 - fposmod(gone * 10.0, 1.0)) + 0.3, 0.35, 24.0, 0.0, Color(1, 1, 1, 0.55))
 	if left < 0.9:
 		var p := at + Vector3(-left * 7.0, left * 26.0, -left * 3.0)
 		var up := Vector3(-7.0, 26.0, -3.0).normalized()
@@ -97,7 +97,7 @@ static func done_nuke(s: S, _u: RefCounted, c: Dictionary) -> void:
 
 ## It draws the light in, until the ball is as large as its bow.
 static func held_yamato(s: S, u: RefCounted, _at: Vector3, k: float, t: RefCounted, delta: float) -> void:
-	var p: Vector3 = s.fx.tip_of(u)
+	var p: Vector3 = s.fx.units.place_of(u.id, "mouth", s.fx.tip_of(u))
 	s.film(S.ORB, S.FIRE, p, 0.1 + 0.85 * k, 0.1 + 0.85 * k, 0.06)
 	s.fx.puff_now(s.fx.Looks.GLOW, p, 0.5 + 1.1 * k, S.color(S.FIRE) * Color(1, 1, 1, 0.5))
 	if s.fx.luck() < delta * 34.0:
@@ -115,7 +115,7 @@ static func held_yamato_free(s: S, u: RefCounted, at: Vector3, k: float, t: RefC
 
 static func done_yamato(s: S, u: RefCounted, c: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(c.u)
-	var a: Vector3 = s.fx.tip_of(u)
+	var a: Vector3 = s.fx.units.place_of(u.id, "mouth", s.fx.tip_of(u))
 	var b: Vector3 = s.fx.body_of(t) if t != null else s.fx.land_at(c.p, 0.6)
 	var way := (b - a).normalized()
 	s.film(S.STAR, S.FIRE, a, 1.1, 1.5, 0.22)
@@ -246,7 +246,7 @@ static func cast_lock_on(s: S, u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t != null:
 		s.lay(S.COG, S.BLOOD, s.fx.body_of(t, 0.0) + Vector3(0, 0.04, 0), t.r + 2.0, t.r + 0.4, 0.4, 8.0, 0.0, 0.0, Color.WHITE, -3.0, t.air)
-		s.stroke(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.05, 0.03, 0.3, 0.0, 0, 0.1, 0.6)
+		s.stroke(S.BLOOD, s.fx.units.place_of(u.id, "eye", s.fx.tip_of(u)), s.fx.body_of(t), 0.05, 0.03, 0.3, 0.0, 0, 0.1, 0.6)
 
 
 ## Who is locked on bears four red wedges, and a thread leads to the gun.
@@ -256,7 +256,7 @@ static func state_locking(s: S, u: RefCounted, _at: Vector3, _tick: float, _delt
 		return
 	var b: Vector3 = s.fx.body_of(t) + s.fx.cam.basis.z * (t.r + 0.3)
 	if s.fx.world.tick - u.fire_tick > 20: # then his tracers show it
-		s.stroke_now(S.BLOOD, s.fx.tip_of(u), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
+		s.stroke_now(S.BLOOD, s.fx.units.place_of(u.id, "eye", s.fx.tip_of(u)), s.fx.body_of(t), 0.018, 0.03, 0, 0.5, Color(1, 1, 1, 0.55))
 	var far: float = t.r * 0.8 + 0.45 + 0.05 * sin(s.fx.now * 8.0)
 	for i in 4:
 		var w: float = PI / 4.0 + i * PI / 2.0
@@ -392,7 +392,7 @@ static func cast_p_repair(s: S, _u: Variant, e: Dictionary) -> void:
 static func cast_p_barrage(s: S, _u: Variant, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.pos)
 	var r: float = s.fx.world.Defs.POWERS.p_barrage.r
-	s.lay(S.COG, S.FIRE, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
+	s.lay(S.COG, S.SUN, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
 
 
 ## They come in from behind the Marshal on tails of steam.

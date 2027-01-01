@@ -50,6 +50,7 @@ func _ready() -> void:
 	pointer = Pointer.new(self)
 	signs = Signs.new(self)
 	words = Pings.new(self)
+	get_window().size_changed.connect(_green)
 	add_child(marks)
 	add_child(signs)
 	add_child(hud)
@@ -143,9 +144,21 @@ func last_event() -> void:
 	look(news[_news_at])
 
 
+static func is_full() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+
+## Full screen by the green button of a Mac's window is made the same as by our own.
+func _green() -> void:
+	if OS.get_name() == "macOS" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode.call_deferred(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+
+
+## Exclusive, or a Mac slides its menu bar and Dock in when the pointer comes to the upper and lower edge.
 func fullscreen() -> void:
-	var on := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if on else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var on := is_full()
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if on else DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CONFINED # so that the edge scrolls
 
 

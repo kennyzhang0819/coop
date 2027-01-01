@@ -39,14 +39,14 @@ def sporeling(textures=True):
         T = lambda c: tile(c, t.n)
         fib = np.sin(np.arctan2(y, x + 0.0001) * 13 + 2 * np.sin(z * 17))
         a = mix(T("#857868"), T("#b3a68e"), step(-0.2, 0.4, fib))
-        a = mix(a, T("#6a5a5c"), step(0.245, 0.205, z + 0.012 * np.sin(np.arctan2(y, x) * 9)))
+        a = mix(a, T("#615a50"), step(0.245, 0.205, z + 0.012 * np.sin(np.arctan2(y, x) * 9)))
         front = step(0.06, 0.09, x)
         socket = step(0.058, 0.046, np.linalg.norm((fold(t.P) - eye_at) * (1, 1, 1.15), axis=1))
-        a = mix(a, T("#3c2b3c"), socket * front)
+        a = mix(a, T("#1f2e28"), socket * front)
         brow = step(0.013, 0.007, np.abs(z - 0.424 - 0.45 * (y - 0.05))) * step(0.005, 0.015, y) * step(0.115, 0.105, y)
-        a = mix(a, T("#4a3646"), brow * front)
+        a = mix(a, T("#26392f"), brow * front)
         grin = step(0.013, 0.007, np.abs(z - 0.300 + 2.2 * y ** 2)) * step(0.078, 0.070, y)
-        a = mix(a, T("#3c2b3c"), grin * front)
+        a = mix(a, T("#1f2e28"), grin * front)
         return paint.plain(t, a, 0.9, 0.0, 0.0, edgy=0.4)
     PROF = np.array([(0.004, 0.130), (0.110, 0.135), (0.170, 0.185), (0.176, 0.260), (0.150, 0.350), (0.138, 0.430), (0.170, 0.510), (0.004, 0.520)])
 
@@ -106,7 +106,7 @@ def sporeling(textures=True):
 
     def root(t):
         s = t.q[:, 0]
-        a = mix(tile("#54454a", t.n), tile("#94866f", t.n), step(-0.2, 0.4, t.N[:, 2] + 0.3 * np.sin(s * 70)))
+        a = mix(tile("#4a443c", t.n), tile("#94866f", t.n), step(-0.2, 0.4, t.N[:, 2] + 0.3 * np.sin(s * 70)))
         return paint.plain(t, a, 0.9, 0.0, 0.0, edgy=0.4)
     for d, h in ((1, ((0.110, 0.215, 0.250), (0.190, 0.120, 0.205))), (-1, ((0.085, -0.235, 0.290), (0.200, -0.180, 0.365)))):
         q = "L" if d > 0 else "R"

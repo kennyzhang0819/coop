@@ -1,6 +1,7 @@
 extends Camera3D
 ## StarCraft II's camera: 56 degrees down through a long lens, flatter when close.
 
+const Keys := preload("res://view/keys.gd")
 const Settings := preload("res://view/settings.gd")
 const Ground := preload("res://view/ground.gd")
 const PITCH := 56.0
@@ -36,17 +37,23 @@ func look_at_place(p: Vector2) -> void:
 func _process(delta: float) -> void:
 	if ground == null:
 		return
-	var way := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var way := (Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") + Keys.way()).limit_length(1.0)
 	var win := get_window()
 	if edges and Settings.edges and way == Vector2.ZERO and win.has_focus() and not _drag:
-		var m := win.get_mouse_position()
-		var s := Vector2(win.size)
-		if Rect2(Vector2.ZERO, s).has_point(m):
-			way = Vector2(float(m.x > s.x - EDGE) - float(m.x < EDGE), float(m.y > s.y - EDGE) - float(m.y < EDGE))
+		var full := win.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
+		# in full screen the pointer may stand beyond the window, as beside a Mac's notch, where the window is told nothing
+		way = edge_way(Vector2(DisplayServer.mouse_get_position() - win.position) if full else win.get_mouse_position(), Vector2(win.size), full)
 	target += way * SPEED * Settings.camera * delta * dist / DIST
 	dist = lerpf(dist, want, 1.0 - exp(-14.0 * delta))
 	height = lerpf(height, _level(), 1.0 - exp(-4.0 * delta))
 	_place()
+
+
+## Where a pointer at the edge moves the view. In a window one beyond it means nothing, in full screen it is at the edge.
+static func edge_way(m: Vector2, s: Vector2, full: bool) -> Vector2:
+	if not full and not (m.x >= 0.0 and m.y >= 0.0 and m.x <= s.x and m.y <= s.y):
+		return Vector2.ZERO
+	return Vector2(float(m.x > s.x - EDGE) - float(m.x < EDGE), float(m.y > s.y - EDGE) - float(m.y < EDGE))
 
 
 func _unhandled_input(e: InputEvent) -> void:

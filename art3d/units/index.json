@@ -15,22 +15,6 @@
    }
   }
  },
- "bile_pump": {
-  "faction": "beasts",
-  "height": 2.97,
-  "wide": 2.83,
-  "tris": 3154,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
@@ -89,48 +73,6 @@
    }
   }
  },
- "brood_pit": {
-  "faction": "beasts",
-  "height": 2.86,
-  "wide": 3.02,
-  "tris": 3074,
-  "clips": {
-   "idle": {
-    "seconds": 4.8,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "bulb": {
-  "faction": "plants",
-  "height": 1.37,
-  "wide": 1.35,
-  "tris": 2028,
-  "stride": 0.5,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": true,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "canopy_ark": {
   "faction": "plants",
   "height": 3.6,
@@ -173,22 +115,6 @@
    }
   }
  },
- "chop_shop": {
-  "faction": "blight",
-  "height": 3.34,
-  "wide": 3.02,
-  "tris": 3954,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.7,
-    "loop": false
-   }
-  }
- },
  "counting_house": {
   "faction": "humans",
   "height": 2.78,
@@ -198,37 +124,6 @@
    "idle": {
     "seconds": 4.0,
     "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "cruiser": {
-  "faction": "humans",
-  "height": 2.03,
-  "wide": 3.74,
-  "tris": 3490,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": true,
-    "hit": 0.0
-   },
-   "cast": {
-    "seconds": 1.6,
-    "loop": false,
-    "hit": 1.05
    },
    "death": {
     "seconds": 1.6,
@@ -337,22 +232,6 @@
    }
   }
  },
- "grub_hole": {
-  "faction": "blight",
-  "height": 2.0,
-  "wide": 1.95,
-  "tris": 2994,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.4,
-    "loop": false
-   }
-  }
- },
  "guard_tower": {
   "faction": "humans",
   "height": 3.0,
@@ -438,27 +317,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "last_bell": {
-  "faction": "neutral",
-  "height": 4.45,
-  "wide": 4.83,
-  "tris": 4094,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "ring": {
-    "seconds": 3.0,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 2.2,
     "loop": false
    }
   }
@@ -702,40 +560,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "seed_gate": {
-  "faction": "plants",
-  "height": 1.93,
-  "wide": 2.09,
-  "tris": 2210,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.9,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   },
-   "set": {
-    "seconds": 1.2,
-    "loop": false
-   },
-   "s_idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.1,
     "loop": false
    }
   }

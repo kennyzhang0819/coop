@@ -8,6 +8,7 @@ from beasts_gait import LIMBS, lay, limp, quadruped, stepping, turn
 from model import ease, hang, settle, tear, wave
 
 STRIDE, STANCE, SPEED, ZOOM = 1.60, 0.32, 3.94, 2.05
+FLIGHT = 0.45      # as in data/abilities.json
 
 
 def clips(m):
@@ -97,23 +98,26 @@ def clips(m):
         legs.set(p, "B.R", x=0.05, pitch=14 * rake)
 
     def leap(p, t):
-        """He is there before one saw him jump: down out of the air, all four, and the ground gives."""
-        s = t * 1.0
-        air = ease(s, (0, 1), (0.09, 0, "in"))
-        hit = ease(s, (0.07, 0), (0.12, 1, "out"), (0.34, 0.75), (0.85, 0))
-        jar = settle(s, 0.10, 1, 6, 7)
-        p.move("body", -0.10 * air, 0, 0.34 * air - 0.165 * hit - 0.02 * jar)
-        p.turn("body", y=17 * air - 4 * hit + 3 * jar)
-        p.turn("chest", y=8 * hit)
-        p.turn("neck", y=-22 * air + 14 * hit)
-        p.turn("head", y=-8 * air - 24 * hit, z=10 * jar)
-        p.turn("jaw", y=26 * air + 24 * hit)
+        """Off the hind legs, stretched out in the air, and down with all four. How high and how far is the game's; he lands after FLIGHT."""
+        s = t * 1.35
+        push = ease(s, (0, 0.6), (0.10, 1, "out"), (0.26, 0))
+        tuck = ease(s, (0.12, 0), (0.25, 1), (0.34, 0.8), (FLIGHT, 0))
+        reach = ease(s, (0.20, 0), (0.38, 1), (FLIGHT, 0.5), (FLIGHT + 0.05, 0))
+        hit = ease(s, (FLIGHT - 0.02, 0), (FLIGHT + 0.05, 1, "out"), (FLIGHT + 0.27, 0.75), (1.25, 0))
+        jar = settle(s, FLIGHT + 0.03, 1, 6, 7)
+        p.move("body", 0, 0, -0.165 * hit - 0.02 * jar)
+        p.turn("body", y=-20 * push + 17 * reach - 4 * hit + 3 * jar)
+        p.turn("chest", y=-8 * push + 8 * hit)
+        p.turn("neck", y=-6 * push - 14 * reach + 14 * hit)
+        p.turn("head", y=10 * push - 8 * reach - 24 * hit, z=10 * jar)
+        p.turn("jaw", y=26 * reach + 24 * hit)
         for q in "LR":
-            p.turn(f"ear.{q}", y=-26 * hit)
-        p.turn("tail", y=24 * air - 16 * hit)
+            p.turn(f"ear.{q}", y=-26 * max(push, hit))
+        p.turn("tail", y=-14 * push + 24 * reach - 16 * hit)
         for q, d in (("L", 1), ("R", -1)):
-            legs.set(p, f"F.{q}", x=0.14 * air + 0.05 * hit, y=0.07 * d * hit, z=0.20 * air, pitch=-20 * air)
-            legs.set(p, f"B.{q}", x=-0.16 * air + 0.03 * hit, y=0.06 * d * hit, z=0.42 * air, pitch=60 * air)
+            late = 1 if d > 0 else 0.85
+            legs.set(p, f"F.{q}", x=(0.10 * push + 0.16 * reach) * late + 0.05 * hit, y=0.07 * d * hit, z=0.16 * push + 0.15 * tuck + 0.06 * reach, pitch=46 * tuck * (1 - reach) - 20 * reach)
+            legs.set(p, f"B.{q}", x=-0.20 * push * late + 0.05 * tuck - 0.05 * reach + 0.03 * hit, y=0.06 * d * hit, z=0.02 * push + 0.17 * tuck + 0.08 * reach, pitch=58 * push + 30 * tuck)
 
     def roar(p, t):
         """First he takes the breath out of the place, then gives it back."""
@@ -242,7 +246,7 @@ def clips(m):
     m.clip("walk", STRIDE * ZOOM / SPEED, walk, True, trail(True, (-3, 0, 0)))
     m.clip("attack", 0.85, attack, False, trail(False), hit=0.215)
     m.clip("attack2", 0.85, attack2, False, trail(False), hit=0.215)
-    m.clip("leap", 1.0, leap, False, trail(False), hit=0.09)
+    m.clip("leap", 1.35, leap, False, trail(False), hit=FLIGHT)
     m.clip("roar", 1.7, roar, False, trail(False), hit=0.20)
     m.clip("devour", 1.5, devour, False, trail(False), hit=0.10)
     m.clip("born", 2.4, born, False, trail(False))

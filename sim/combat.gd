@@ -501,7 +501,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 	if u != null and u.team == 1 - t.team and t.hp > 0.0 and t.orders.is_empty() and t.tgt == 0:
 		_step_away(t, u)
 	if t.hp <= 0.0:
-		if t.team == 0 and not t.structure and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
+		if t.team == 0 and not t.structure and not t.worker and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			t.guard_t = tick + 60 * TICK
 			t.hp = 1.0
 			cover(t, "saved", 5.0, 100.0)

@@ -63,7 +63,7 @@ const SLAB := 13
 const ASH := 14
 const WET := 15
 
-const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "lamp", "moon", "wisp", "boulder"]
+const BODIES: Array[String] = ["arrow", "shell", "grenade", "missile", "spine", "larva", "pod", "ball", "thorn", "blade", "reed", "lamp", "moon", "wisp", "boulder"]
 const RED := Color(0.56, 0.10, 0.07)
 const ICHOR := Color(0.44, 0.16, 0.52)
 const SAP := Color(0.80, 0.66, 0.24)
@@ -88,7 +88,7 @@ var _cause := {} # who was last hit -> {how, way, at}
 var _swings: Array = [] # {id, from, until, last, tint, wide}
 var _sweeps: Array = [] # rays that wander: {id, a, b, born, life, last, tint}
 var _runs := {} # who charges -> where he was
-const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50]} # when the light of a painted house of the Blight bursts, and when it has come down
+const ENDS := {"wound": [0.40, 1.70], "blight_hall": [0.46, 1.35], "blight_hut": [0.42, 1.50], "blight_shop": [0.42, 1.95], "grub_hole": [0.44, 1.35]} # when the light of a painted house of the Blight bursts, and when it has come down
 var _ripples: Array = [] # blows that run over a shield: {id, born, turn, tint}
 var _glare := 0.0 # how many flashes there were just now
 var _worn: RefCounted # the land whose colours these are
@@ -641,9 +641,9 @@ func _let_go(o: Dictionary) -> void:
 		o.from = tip_of(u)
 		if units.by_id[u.id].get("tip2", -1) >= 0:
 			o["tips"] = [o.from, units.tip_of(u.id, true)]
-			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
-				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
-				o.from = o.tips[0]
+		if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
+			o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
+			o.from = o.tips[0]
 		if o.style.has("from"):
 			o.from = units.place_of(u.id, o.style.from, o.from)
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
@@ -989,6 +989,13 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 	hurt(t, at, way, 1.5)
 
 
+## Mud off a wet reed.
+func hit_mud(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	spells.film(Spells.SPLASH, Spells.MIRE, at, 0.30, 0.55, 0.38, 0.0, way * 0.8, FACE, luck() * TAU)
+	_drops(at, -way * 0.3, Color(0.34, 0.36, 0.16), 3, 0.0)
+	hurt(t, at, way, 1.0)
+
+
 func hit_storm(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 	Arms.strike(self, o, at, t)
 	hurt(t, at, way, 2.5)
@@ -1035,6 +1042,9 @@ func _on_fire(e: Dictionary) -> void:
 				if _beams.has(u.id) and _beams[u.id].t == e.t:
 					since = _beams[u.id].since
 				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, _ray_tone(race_of(u), look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
+		"d":
+			_note(t, "pierce", way)
+			Arms.seeds(self, a, b, t)
 		"w":
 			_note(t, "burn", way)
 			var across := way.cross(Vector3.UP).normalized() * float(e.w.sweep[0])

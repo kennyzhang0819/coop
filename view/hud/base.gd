@@ -4,6 +4,7 @@ extends CanvasLayer
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const Economy := preload("res://sim/economy.gd")
+const Keys := preload("res://view/keys.gd")
 const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
@@ -83,7 +84,6 @@ class TopPart extends Part:
 func _init(p: Node) -> void:
 	play = p
 	layer = 5
-	Settings.load_all()
 
 
 func _ready() -> void:
@@ -355,7 +355,7 @@ func powers() -> Array:
 		var left: float = maxf(0.0, (p.power_at.get(k, 0) - w.tick) * w.DT)
 		out.append({"id": k, "k": k, "pic": Brush.icon(d.icon), "left": left, "part": left / float(d.cd if left <= d.cd and w.tick * w.DT > d.first else maxf(d.first, left)),
 			"aimed": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.call_power(k), "tip": func() -> Dictionary:
-			return {"name": d.name, "key": "Alt+" + "QWER"[i], "costs": [["time", str(int(d.cd))]], "text": d.text, "bad": "Ready in " + Brush.clock(ceilf(left)) if left > 0.0 else ""}})
+			return {"name": d.name, "key": Keys.says(Keys.of("power%d" % (i + 1))), "costs": [["time", str(int(d.cd))]], "text": d.text, "bad": "Ready in " + Brush.clock(ceilf(left)) if left > 0.0 else ""}})
 	return out
 
 
@@ -390,16 +390,16 @@ func group_list() -> Array:
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
-	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": "B"}})
+	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": Keys.says(Keys.of("build"))}})
 	var makers: int = play.select.makers().size()
 	if makers > 0:
-		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": "F1"}})
+		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": Keys.says(Keys.of("makers"))}})
 	var army: int = play.select.army().size()
 	if army > 0:
-		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": "F2"}})
+		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
-		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": "W"}})
+		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": Keys.says(Keys.of("bowers"))}})
 	if play.me().commander == "shepherd":
 		var h: RefCounted = w.unit(play.me().hero)
 		var left: float = (play.me().hero_back - w.tick) * w.DT
@@ -667,4 +667,4 @@ static func tip_of(s: Dictionary) -> Dictionary:
 	var more := PackedStringArray()
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
+	return {"name": s.name, "key": Keys.says(s.k), "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
