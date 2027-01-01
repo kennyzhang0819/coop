@@ -273,6 +273,21 @@ func strongholds(w: RefCounted) -> Array:
 	return out
 
 
+## The swarm comes in handfuls: those that walk near one another are one attack on the map.
+func attacks(w: RefCounted) -> Array:
+	var out: Array = []
+	for a: Dictionary in super(w):
+		var near: Array = out.filter(func(o: Dictionary) -> bool: return o.home == a.home and o.p.distance_to(a.p) < 16.0)
+		if near.is_empty() or a.n == 0:
+			out.append(a)
+			continue
+		var o: Dictionary = near[0]
+		o.p = (o.p * o.n + a.p * a.n) / (o.n + a.n)
+		o.n += a.n
+		o.strength = 1 if o.n < 8 else 2 if o.n < 25 else 3
+	return out
+
+
 func _announced(w: RefCounted) -> Array:
 	var left: float = until - w.tick / float(TICK)
 	if is_night or not _warned:

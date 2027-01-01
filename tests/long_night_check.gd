@@ -74,6 +74,7 @@ func rules() -> void:
 	ok(m.is_night and m.dark(w) == 1.0 and said(heard, "night").size() == 1, "it is dark")
 	var swarm: Array = m.foe.groups.filter(func(g: Dictionary) -> bool: return g.has("night") and not g.ids.is_empty())
 	ok(swarm.size() > 0, "and %d crowds are on their way" % swarm.size())
+	ok(m.attacks(w).size() > 0 and m.attacks(w).size() <= swarm.size(), "%d attacks on the map" % m.attacks(w).size())
 	# daybreak
 	var some: Array = []
 	for g: Dictionary in swarm:
