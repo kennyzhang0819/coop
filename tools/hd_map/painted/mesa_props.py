@@ -7,8 +7,8 @@ import sys
 
 import crisp
 import parts
-from parts import ball
-from sculpt import Matrix, kit
+from parts import ball, belt, rug, stone_ring, teeth, turned
+from sculpt import kit
 
 kit.target("painted_props_mesa")
 # top, body, under, edge. The land is pale sand and red rock, so these are darker than the sand and cooler than the rock
@@ -32,61 +32,6 @@ crisp.PAINTED = {"bronze": 0.45, "dark": 0.0}
 
 class Thing(parts.Thing):
     skins = list(PAINTS)
-
-
-def turned(t, paint, rows, x=0.0, y=0.0, z=0.0, n=12):
-    """A thing off the wheel: (height, radius), from its foot."""
-    t.limb(paint, [(x, y, z + h) for h, _ in rows], [q for _, q in rows], n)
-
-
-def round_at(rows, h):
-    for (a, p), (b, q) in zip(rows, rows[1:]):
-        if a <= h <= b:
-            return p + (q - p) * (h - a) / max(1e-6, b - a)
-    return rows[-1][1]
-
-
-def belt(t, paint, rows, a, b, out=0.014, n=12):
-    """A painted belt round a pot."""
-    hs = [a] + [h for h, _ in rows if a < h < b] + [b]
-    t.limb(paint, [(0, 0, h) for h in hs], [round_at(rows, h) + out for h in hs], n)
-
-
-def teeth(t, paint, rows, a, b, n=9, out=0.02, up=True):
-    """Triangles round a pot."""
-    for i in range(n):
-        m = (i + 0.5) * math.tau / n
-        w = math.pi / n * 0.80
-        pts = [(m - w, a if up else b), (m + w, a if up else b), (m, b if up else a)]
-        t.hull(paint, [(math.cos(k) * (round_at(rows, h) + o), math.sin(k) * (round_at(rows, h) + o), h) for k, h in pts for o in (-0.02, out)])
-
-
-def rug(t, w, d, z, ground, border, mark, n=3, tassels=True):
-    """A rug that lies, w and d half its sides, its pattern laid on."""
-    t.box(ground, -w, w, -d, d, z, z + 0.034)
-    e, h = 0.16 * d + 0.02, z + 0.034
-    for s in (-1, 1):
-        t.box(border, -w, w, min(s * d, s * (d - e)), max(s * d, s * (d - e)), h - 0.01, h + 0.010)
-        t.box(border, min(s * w, s * (w - e)), max(s * w, s * (w - e)), -d, d, h - 0.01, h + 0.009)
-        m = max(4, round(w * 2 / 0.28))
-        for i in range(m):
-            x = -w + (i + 0.5) * 2 * w / m
-            t.hull(mark, [(x + q * w / m * 0.75, s * (d - 0.02 - k * (e - 0.05)), g) for q, k in ((-1, 0), (1, 0), (0, 1)) for g in (h, h + 0.018)])
-        if tassels:
-            for i in range(round(d * 2 / 0.13)):
-                y = -d + 0.06 + i * 0.13
-                t.hull("cream", [(s * (w + a), y + b, g) for a, b in ((-0.01, -0.03), (-0.01, 0.03), (0.10, -0.045), (0.10, 0.045)) for g in (z + 0.002, z + 0.022)])
-    a = (w - e) / n
-    for i in range(n):
-        x = -(w - e) + a * (2 * i + 1)
-        for q, paint, g in ((0.86, border, 0.010), (0.56, mark, 0.018), (0.26, ground, 0.026)):
-            t.hull(paint, [(x + u * a * q, v * (d - e) * q * 0.92, k) for u, v in ((-1, 0), (1, 0), (0, -1), (0, 1)) for k in (h - 0.01, h + g)])
-
-
-def stone_ring(t, r, paint, q, h, n, wide=0.30):
-    for i in range(n):
-        a = i * math.tau / n
-        t.hewn(paint, r, (math.cos(a) * q, math.sin(a) * q, h / 2), (wide, q * 6.0 / n, h + r.uniform(-0.03, 0.04)), a, 0.03, 0.35, 0.05)
 
 
 # --- large ---

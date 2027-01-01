@@ -14,7 +14,8 @@ from sculpt import BVHTree, Matrix, Nodes, Vector, bmesh, bpy, kit, lin
 INK = 0.010  # metres
 GRAIN = {"wood": 1.0, "pale": 0.9, "bone": 0.5, "rope": 0.5, "cloth": -1, "sack": -1, "cream": -1}
 PAINTED = {"blue": 1.0, "green": 1.0, "red": 0.9, "ochre": 0.9, "iron": 0.55, "dark": 0.3, "rust": 0.3}  # where rust comes through
-METAL = ("iron", "dark", "brass", "copper", "bronze", "pale_bronze", "rust")
+MOSSY = {}  # how much moss grows on what
+MOSS = ("#56754a", "#82995a")  # in its hollows, and in the light
 LOOKS = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) for e, n in ((0.35, 14), (0.75, 12), (1.15, 8), (1.5, 2)) for a in [i * math.tau / n + e for i in range(n)]]
 
 
@@ -106,7 +107,7 @@ def body(name, parts, soft, paints, ink):
         lot = Vector((rng.uniform(-1, 1), rng.uniform(0, 40), rng.uniform(0, 1)))
         skin = skins[k]
         rows = [Vector(tuple(lin(q))[:3]) for q in paints[skin]]
-        how = Vector((GRAIN.get(skin, 0.0), PAINTED.get(skin, 0.0), 1.0 if skin in METAL else 0.0))
+        how = Vector((GRAIN.get(skin, 0.0), PAINTED.get(skin, 0.0), MOSSY.get(skin, 0.0)))
         new = {}
         for v in bm.verts:
             w = new[v] = whole.verts.new(v.co)
@@ -131,7 +132,8 @@ def body(name, parts, soft, paints, ink):
                 n.normalize()
                 out[v] = hull.verts.new(v.co + n * off / max(0.5, min(n.dot(q.normal) for q in v.link_faces)))
             for f in bm.faces:
-                hull.faces.new([out[v] for v in reversed(f.verts)])[tint] = k
+                if f.normal.z < 0.82:  # one sees the back of a hull: never of what looks up, for the camera looks down by 36 degrees at least
+                    hull.faces.new([out[v] for v in reversed(f.verts)])[tint] = k
     for b in (whole, hull):
         b.normal_update()  # or a hollow side is filled by its chord
         bmesh.ops.triangulate(b, faces=b.faces)
@@ -163,9 +165,6 @@ def paint(mat, what):
         return
     e = k.n("Emission")
     k.put(e.outputs[0], out.inputs[0])
-    if what == "ids":  # which texels are a piece's, and which ones metal
-        k.put(parted(attr("how"))[2], e.inputs[0])
-        return
     g = k.n("NewGeometry")
     own, how, lot = attr("own"), parted(attr("how")), parted(attr("lot"))
 
@@ -206,6 +205,10 @@ def paint(mat, what):
     c = k.mix(c, k.mix(lin("#6b4539"), lin("#94634b"), k.range(chips, 0.60, 0.72)), k.math("MULTIPLY", bad, 0.85))
     # a stroke along what sticks out, broken here and there
     c = k.mix(c, attr("t_edge"), k.math("MULTIPLY", k.math("MULTIPLY", k.range(bend, 0.25, 0.45), convex), k.range(streak(3.0, 1.0, 1.0, 1.0), 0.36, 0.44, 0.35, 0.95)))
+    if MOSSY:  # in few clear patches on what looks up, and out of the joints
+        z = parted(g.outputs["Normal"])[2]
+        grows = k.math("ADD", k.math("MULTIPLY", k.noise(1.5, 1.5), 0.55), k.math("ADD", k.range(z, 0.25, 0.95, 0.0, 0.30), k.range(mid, 0.45, 0.95, 0.20, 0.0)))
+        c = k.mix(c, k.mix(lin(MOSS[0]), lin(MOSS[1]), k.range(z, 0.35, 0.95)), k.math("MULTIPLY", k.range(grows, 0.605, 0.630), how[2]))
     shade = k.math("MULTIPLY", k.range(mid, 0.15, 0.95, 0.50, 1.0), k.range(ao(1.2), 0.1, 0.9, 0.66, 1.0))
     shade = k.math("MULTIPLY", shade, k.range(near, 0.50, 0.72, 0.42, 1.0))  # a line in seams
     shade = k.math("MULTIPLY", shade, k.range(parted(g.outputs["Position"])[2], 0.0, 0.5, 0.80, 1.0))
@@ -292,7 +295,8 @@ def bake(set_name, all_, paints, size=4096, samples=12, ink=True):
     bk = bpy.context.scene.render.bake
     bk.use_selected_to_active, bk.margin = False, 4
     got = {}
-    for what in ("colour", "normal"):
+    shapes = os.environ.get("SHAPES") == "1"  # only the mesh anew, when its pictures stay as they are
+    for what in ("colour", "normal") if not shapes else ():
         img = kit.image(what, size if what == "colour" else size // 2)
         paint(mat, what)
         i = mat.node_tree.nodes.new("ShaderNodeTexImage")
@@ -305,15 +309,17 @@ def bake(set_name, all_, paints, size=4096, samples=12, ink=True):
         bpy.ops.object.bake(type="NORMAL" if what == "normal" else "EMIT", use_clear=True)
         got[what] = kit.pixels(img)
         print(f"  {what} {time.time() - t0:.0f}s", flush=True)
-    c, n = kit.srgb(got["colour"][..., :3]), got["normal"]
     skins = list(paints)
-    if ink:
+    if not shapes:
+        c, n = kit.srgb(got["colour"][..., :3]), got["normal"]
+    if ink and not shapes:
         for i, s in enumerate(skins):
             dark = np.array([int(paints[s][2][j:j + 2], 16) / 255 for j in (1, 3, 5)]) * 0.78
             c[-20:, i * 24:i * 24 + 24] = dark
         n[-12:] = (0.5, 0.5, 1.0, 1.0)
-    kit.write(set_name, np.dstack([c, np.zeros(c.shape[:2])]))
-    kit.write(set_name + "_n", np.dstack([n[..., 0], n[..., 1], np.full(n.shape[:2], 0.95), np.zeros(n.shape[:2])]))
+    if not shapes:
+        kit.write(set_name, np.dstack([c, np.zeros(c.shape[:2])]))
+        kit.write(set_name + "_n", np.dstack([n[..., 0], n[..., 1], np.full(n.shape[:2], 0.95), np.zeros(n.shape[:2])]))
     obs = kit.split(ob, names)
     for o, h in zip(obs, hulls):
         if not ink or not h.faces:
@@ -333,7 +339,7 @@ def bake(set_name, all_, paints, size=4096, samples=12, ink=True):
     print(f"{set_name} done {time.time() - t0:.0f}s", flush=True)
 
 
-def bake_all(name, all_, paints, size, sizes_to=None):
+def bake_all(name, all_, paints, size, sizes_to=None, ink=None):
     """all_: name -> (make, triangles of its soft parts). How large each is goes to sizes_to, y to the south."""
     sculpt.begin()
     made, sizes = {}, {}
@@ -341,10 +347,14 @@ def bake_all(name, all_, paints, size, sizes_to=None):
         parts = make().parts
         p = [v.co for _, bm in parts for v in bm.verts]
         sizes[n] = [round(float(q), 2) for q in (min(v.x for v in p), -max(v.y for v in p), max(v.x for v in p), -min(v.y for v in p), max(v.z for v in p))]
-        if n.startswith("low_") and sizes[n][4] > 0.35:
+        if sizes_to and n.startswith("low_") and sizes[n][4] > 0.35:
             raise SystemExit("%s is %.2f high: one walks there" % (n, sizes[n][4]))
+        if sizes_to and n.startswith("low_"):  # its lower half would count as height
+            for _, bm in parts:
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, -0.03), plane_no=(0, 0, 1), clear_inner=True)
+            parts = [(k, bm) for k, bm in parts if bm.faces]
         made[n] = (parts, soft)
     if sizes_to:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), sizes_to), "w") as f:
             f.write("{\n" + ",\n".join(json.dumps(n) + ": " + json.dumps(q) for n, q in sizes.items()) + "\n}\n")
-    bake(name, made, paints, size, ink=sizes_to is not None)
+    bake(name, made, paints, size, ink=sizes_to is not None if ink is None else ink)
