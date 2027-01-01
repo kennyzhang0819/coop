@@ -23,7 +23,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 
 | Land | |
 | --- | --- |
-| moor | painted: in full round the ford road (cells 40 to 96 by 30 to 86), outside of it only ground, cliffs and water |
+| moor | painted, the whole map |
 | foundry, mesa | HD |
 | trains, nights, bell | built by rule with older textures |
 
@@ -86,10 +86,13 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 
 ![The lake](images/painted/map_lake.jpg)
 
-- **Ground**: two pictures painted stroke by stroke by `tools/hd_map/painted/ground.py`, a fine one of the corner (`corner`: 56 cells on 2048) and a broad one of everything. Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint, so the ground costs two reads a pixel and what stands still casts no shadow.
+More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/moor_forest.jpg), [lake](images/painted/moor_lake.jpg), [abbey](images/painted/place_abbey.jpg), [barrow](images/painted/place_barrow.jpg), [black pool](images/painted/place_black_pool.jpg), [causeway](images/painted/place_causeway.jpg).
+
+- **Ground**: the whole map is painted stroke by stroke by `tools/hd_map/painted/ground.py`, in 4 x 4 pictures of 48 cells, 42 dots a cell, two minutes in all. Every stroke hangs on the world, not on its picture, and comes at the same turn in each, so neighbours agree on the dots they share (they differ by 1 of 255, which is the file format). Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint; what stands still casts no shadow. On the card they are one array and one read a pixel (`painted_tiles.gdshaderinc`): 90 MB packed. Until they are packed, at the first start, they go in at half size, which is also what a low setting could use: only tufts and small stones get softer. Half size with a finer brush sheet laid over was tried: one even grain everywhere, against our rules.
+- **Forest**: `wood_a` and `wood_b` are crowns without trunks for where nobody walks (600 triangles for three); `plan.py` strews them and firs over the rock all round, never so that one hides who walks north of it. Towards the north their leaves turn.
 - **Leaves** (`leaves.py`): crowns, firs, bushes and ferns are tiers of cut-out cards, each a shingle of pointed leaves painted with its own light: three colours in four tones from deep shade to sun, and where a card hangs on its clump picks the tone. No normal map, no baking; 570 to 1400 triangles a tree.
 - **Stone, wood, turf** (`stones.py`, `flora.py`, coloured by `brush.py`): two or three tones by how far a side looks up, a light edge, shade that leans to violet. Turf takes the ground's own colour and hangs in single tufts, bare rock between them.
-- **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open_corner`, `open_land`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
+- **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open.webp`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
 - **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.

@@ -17,10 +17,8 @@ func material(set_name: String) -> ShaderMaterial:
 			m.set_shader_parameter("bump", Kit.texture(set_name + "_n"))
 		m.set_shader_parameter("sway", 1.0 if set_name == "painted/green" else 0.0)
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
-		for k: String in ["corner", "land"]:
-			var q: Array = _land.look[k]
-			m.set_shader_parameter("pic_" + k, Kit.texture("painted/ground_" + k))
-			m.set_shader_parameter("box_" + k, Vector4(q[0], q[1], q[2], q[3]))
+		if set_name == "painted/turf":
+			m.set_shader_parameter("tiles", _land.tiles())
 		_skins[set_name] = m
 		materials.append(m)
 	return _skins[set_name]
@@ -47,6 +45,16 @@ func trees(all: Array) -> void:
 		var tone := _tone(0.06)
 		put(q.piece, at, tone)
 		put("painted/leaves/" + String(q.piece).get_file(), at, tone)
+
+
+## The forest nobody walks in: crowns alone, on the height of the rock.
+func forest(all: Array) -> void:
+	for q: Array in all:
+		var p := Vector2(q[1], q[2])
+		var north := smoothstep(44.0, 16.0, p.y) # leaves turn there
+		var tone := _tone(0.10) * Color.WHITE.lerp(Color(1.22, 0.92, 0.66), north * _rng.randf_range(0.2, 1.0))
+		tone.a = 1.0
+		put("painted/leaves/" + String(q[0]), Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])).scaled(Vector3.ONE * float(q[3])), Vector3(p.x, _land.top_at(p) - 0.35, p.y)), tone)
 
 
 func _tone(spread := 0.05) -> Color:
@@ -176,6 +184,9 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 
 ## A great block that fills the gap between high ground and low.
 func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
+	for q: Array in _land.look.get("gates", []): # something else stands in the cliff there
+		if p.distance_to(Vector2(q[0], q[1])) < q[2]:
+			return false
 	var g := _land.real
 	var gap := 0.0
 	while gap < 2.8 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
@@ -263,8 +274,6 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
 		if room(ROCKS + kind[0], at) > 0.06 and _off(ROCKS + kind[0], at):
 			put(ROCKS + kind[0], at, _tone())
-			for side: float in [-0.75, 0.75]:
-				_hang(p + out.orthogonal() * side * size - out * (0.16 * step + 0.02), foot + tall - 0.12, out, 1.05)
 			return 2.7 * size
 		if step == 5:
 			size *= 0.72

@@ -1,5 +1,5 @@
 """Crowns, bushes and ferns of the painted moor as shingles of painted leaves: python3.13 tools/hd_map/painted/leaves.py [sheet|pieces].
-The sheet (art3d/hd/painted/leaves.webp) has 8 x 8 cards: three colours of leaf in four tones from deep shade to sun, three cards
+The sheet (art3d/hd/painted/leaves.webp) has 8 x 8 cards: five colours of leaf in four tones from deep shade to sun, three cards
 each, then fronds. The light is in the choice of the card: a shingle on the sun's side of its clump is a sunny one. What stands
 where a crown is, clump by clump, is kept in crowns.json, from which ground.py paints the shade."""
 import json
@@ -17,6 +17,8 @@ N, M, S = 8, 256, 3
 # deep, middle, light, sun
 GREEN = ("#31594f", "#4f7d47", "#7ba24d", "#b2c862")
 BLUE = ("#234a45", "#386a4b", "#5b8f55", "#92b56c")
+EMBER = ("#6a4f58", "#a3654a", "#cf9148", "#eec566")
+WILLOW = ("#41625c", "#6b8d70", "#a0b688", "#d4ddaa")
 ROSE = ("#7b5470", "#b87684", "#dd9f98", "#f4cdb4")
 SUN = (-0.50, -0.36, 0.79)
 # trunk: height, width; clumps: x, y, z, radius
@@ -24,7 +26,9 @@ OAKS = {
     "oak_a": (3.0, 0.52, 0, [(0.0, 0.1, 5.0, 1.5), (1.55, 0.5, 4.2, 1.2), (-1.45, 0.7, 4.4, 1.25), (0.5, -1.4, 4.0, 1.2), (-1.1, -1.0, 3.8, 1.1), (0.4, 1.6, 4.3, 1.1)]),
     "oak_b": (2.6, 0.46, 0, [(0.5, 0.2, 4.6, 1.4), (-1.1, 0.3, 4.0, 1.2), (1.6, -0.7, 3.7, 1.05), (-0.1, -1.2, 3.7, 1.1), (0.9, 1.4, 3.9, 1.0)]),
     "oak_c": (3.4, 0.60, 2, [(0.2, 0.0, 5.5, 1.55), (1.8, 0.2, 4.6, 1.3), (-1.6, 0.3, 4.8, 1.35), (-0.5, 1.7, 4.8, 1.25), (0.9, -1.6, 4.3, 1.2), (-1.0, -1.4, 4.1, 1.15)]),
+    "oak_d": (2.8, 0.50, 3, [(0.1, 0.1, 4.8, 1.45), (1.5, 0.4, 4.1, 1.2), (-1.4, 0.5, 4.2, 1.2), (0.3, -1.4, 3.9, 1.15), (-0.6, 1.4, 4.1, 1.05)]),
 }
+WILLOWS = {"willow": (2.9, 0.50, 4, [(0.0, 0.0, 4.1, 1.55), (1.3, 0.6, 3.6, 1.2), (-1.3, 0.3, 3.7, 1.25), (0.2, -1.3, 3.5, 1.2)])}
 FIRS = {"fir_a": (6.4, 0.34, 2.10, 4), "fir_b": (5.0, 0.28, 1.7, 3)}  # height, trunk, spread, tiers
 
 
@@ -117,7 +121,7 @@ def frond(seed, tones, t):
 
 def sheet():
     a = np.zeros((N * M, N * M, 4))
-    cards = [shingle(p * 100 + t * 10 + v, tones, t, p == 1) for p, tones in enumerate((GREEN, BLUE, ROSE)) for t in range(4) for v in range(3)]
+    cards = [shingle(p * 100 + t * 10 + v, tones, t, p in (1, 4)) for p, tones in enumerate((GREEN, BLUE, ROSE, EMBER, WILLOW)) for t in range(4) for v in range(3)]
     cards += [frond(900 + i, (GREEN, GREEN, BLUE, BLUE)[i], (1, 2, 1, 2)[i]) for i in range(4)]
     for i, c in enumerate(cards):
         y, x = divmod(i, N)
@@ -244,6 +248,28 @@ def fir(seed, h, spread, n):
     return m
 
 
+def willow(seed, clumps):
+    """Clumps under long curtains that hang over their rim."""
+    m = Mesh(seed)
+    r = m.r
+    for c in clumps:
+        others = [o for o in clumps if o is not c]
+        m.clump(c[:3], c[3], 4, others, 1.0, 25)
+        n = round(6.283 * c[3] / 0.40)
+        for i in range(n):
+            a = 6.28319 * (i + r.uniform(-0.25, 0.25)) / n
+            w, s = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0]) * r.uniform(0.26, 0.36)
+            q, l = c[3] * r.uniform(0.92, 1.10), r.uniform(1.5, 2.4)
+            top = np.array(c[:3])
+            if any(np.hypot(*(top + w * q - np.array(o[:3]))[:2]) < o[3] * 0.72 for o in others):
+                continue
+            lit = w[0] * SUN[0] + w[1] * SUN[1] + 0.42 + r.gauss(0, 0.1)
+            tone = 3 if lit > 0.78 else 2 if lit > 0.36 else 1 if lit > 0.0 else 0
+            rows = [(top + w * q * u + (0, 0, z) - s * k, top + w * q * u + (0, 0, z) + s * k) for u, z, k in ((0.55, c[3] * 0.72, 0.8), (0.98, c[3] * 0.30, 1.0), (1.12, -l * 0.45, 1.0), (1.14, -l, 0.9))]
+            m.strip(rows, (4 * 4 + tone) * 3 + r.randrange(3))
+    return m
+
+
 def fern(seed, n, l, blue):
     m = Mesh(seed)
     r = m.r
@@ -256,7 +282,7 @@ def fern(seed, n, l, blue):
         for u in (0, 0.35, 0.7, 1.0):
             p = w * q * u + np.array([0, 0, q * (rise * 2.1 * u - (rise * 2.1 - 0.06) * u * u)])
             rows.append((p - s, p + s))
-        m.strip(rows, 36 + (2 if blue else 0) + (1 if w[0] * SUN[0] + w[1] * SUN[1] > -0.15 else 0))
+        m.strip(rows, 60 + (2 if blue else 0) + (1 if w[0] * SUN[0] + w[1] * SUN[1] > -0.15 else 0))
     return m
 
 
@@ -264,6 +290,17 @@ def bush(seed, clumps, color):
     m = Mesh(seed)
     for c in clumps:
         m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], 0.66, -8)
+    return m
+
+
+# crowns seen from above only, without trunks, for where nobody walks: x, y, z, radius
+WOODS = {"wood_a": (0, [(0, 0, 1.7, 1.75), (2.3, 0.7, 1.1, 1.35), (-1.6, 1.7, 0.9, 1.3)]), "wood_b": (1, [(0.2, 0, 1.4, 1.6), (-2.1, 0.5, 1.0, 1.35), (1.3, -1.9, 0.8, 1.25)])}
+
+
+def wood(seed, clumps, color):
+    m = Mesh(seed)
+    for c in clumps:
+        m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], 1.15, 4)
     return m
 
 
@@ -280,6 +317,9 @@ def pieces():
             m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], dim=(most - c[2]) * 0.13)
         made.append(m.made(name, bpy))
         kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]
+    for name, (h, w, color, clumps) in WILLOWS.items():
+        made.append(willow(40, clumps).made(name, bpy))
+        kept[name] = [[x, -y, z, q * 1.15] for x, y, z, q in clumps]
     for i, (name, (h, w, spread, n)) in enumerate(FIRS.items()):
         made.append(fir(20 + i, h, spread, n).made(name, bpy))
         kept[name] = [[0, 0, z + t * 0.3, q * 0.95] for z, q, t in fir_tiers(h, spread, n)]
@@ -287,6 +327,9 @@ def pieces():
     made.append(bush(32, [(0, 0, 0.30, 0.52), (-0.50, 0.12, 0.20, 0.40)], 1).made("bush_b", bpy))
     made.append(fern(41, 10, 1.15, False).made("fern_a", bpy))
     made.append(fern(42, 8, 0.95, True).made("fern_b", bpy))
+    for i, (name, (color, clumps)) in enumerate(WOODS.items()):
+        made.append(wood(50 + i, clumps, color).made(name, bpy))
+        kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]
     kit.export("leaves", made)
     json.dump(kept, open(os.path.join(OUT, "crowns.json"), "w"))
     print("pieces done")
