@@ -18,7 +18,7 @@ varying vec3 own; // where on the ground behind it, and how far it hangs
 
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	own = vec3(at.xz - normalize(MODEL_MATRIX[2].xz) * 1.5, VERTEX.y);
+	own = vec3(at.xz - normalize(MODEL_MATRIX[2].xz) * 1.0 * smoothstep(-0.45, 0.25, VERTEX.z), VERTEX.y);
 	float s = sway * 0.02 * clamp(at.y, 0.0, 4.0);
 	VERTEX.x += s * sin(TIME * 0.9 + at.x * 0.6 + at.z * 0.4);
 }
@@ -31,8 +31,7 @@ void fragment() {
 		vec2 a = min(own.xy - box_corner.xy, box_corner.zw - own.xy);
 		vec3 g = min(a.x, a.y) > 1.5 ? texture(pic_corner, (own.xy - box_corner.xy) / (box_corner.zw - box_corner.xy)).rgb
 				: texture(pic_land, (own.xy - box_land.xy) / (box_land.zw - box_land.xy)).rgb;
-		float lit = smoothstep(-0.30, -0.05, own.z) * (1.0 - smoothstep(-0.02, 0.08, own.z));
-		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.22 * lit);
+		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.40 * smoothstep(0.02, -0.12, own.z));
 	}
 	ALBEDO = misted(c, at.xz);
 	ROUGHNESS = 1.0;

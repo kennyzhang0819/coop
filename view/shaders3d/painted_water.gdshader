@@ -37,7 +37,7 @@ void fragment() {
 		}
 	}
 	float lap = 0.72 + 0.09 * sin(TIME * 0.6 + p.x * 0.45 + p.y * 0.3);
-	c = mix(c, foam_col, smoothstep(0.11, 0.05, abs(e - lap)) * 0.75);
+	c = mix(c, foam_col, smoothstep(0.13, 0.03, abs(e - lap)) * 0.50);
 	c = mix(c, foam_col, smoothstep(0.07, 0.03, abs(e - lap - 0.42)) * 0.25);
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	ALBEDO = misted(c, p);

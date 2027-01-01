@@ -10,9 +10,9 @@ from sculpt import Nodes, bpy, kit, lin
 kit.target("painted")
 sculpt.SOFT = 9
 # top, body, under, edge, moss (or none), its light
-ROCK = ("#a6a493", "#7b8080", "#565a74", "#cfc9b0", "#62793c", "#93a04e")
+ROCK = ("#bdb8a0", "#838888", "#565b78", "#e4dcc0", "#5f8244", "#96ac54")
 HEWN = ("#b3a98f", "#8b8577", "#62607a", "#dccfae", "#6a7f40", "#97a351")
-TURF = ("#97a552", "#6d8444", "#42604a", "#b3bd66", None, None)
+TURF = ("#9fb058", "#759149", "#42694e", "#bccb6c", None, None)
 LEAF = ("#9fb058", "#64874a", "#3a5f56", "#c0c66c", None, None)
 CROWN = ("#a3b85c", "#658a4c", "#35595a", "#c3cc72", None, None)
 BARK = ("#a58d6a", "#7a654f", "#4e4560", "#c9b083", "#64793f", "#8f9c50")
@@ -70,9 +70,9 @@ def paint(mat, spec, what):
     c = k.mix(c, k.mix(lin("#e4e0ea"), lin("#fffaf0"), tone), 1.0, "MULTIPLY")
     c = k.mix(c, lin(edge), k.math("MULTIPLY", k.range(g.outputs["Pointiness"], 0.520, 0.545), 0.70))
     if moss:
-        grows = k.math("ADD", k.range(up, 0.30, 0.95, 0.0, 0.60), k.math("MULTIPLY", k.noise(1.5, 2), 0.70))
+        grows = k.math("ADD", k.range(up, 0.45, 0.95, 0.0, 0.55), k.math("MULTIPLY", k.noise(0.75, 1.0), 0.80))
         green = k.mix(lin(moss), lin(mosslit), k.range(k.noise(3.0, 1.5), 0.47, 0.57))
-        c = k.mix(c, green, k.range(grows, 0.90, 0.945))
+        c = k.mix(c, green, k.range(grows, 0.985, 1.01))
     if HIGH:
         p = k.n("SeparateXYZ")
         k.put(g.outputs["Position"], p.inputs[0])

@@ -42,7 +42,7 @@ r=random.Random(4)
 listed=[["painted/ruin/ring",75.2,67.6,0.35,1.0,-20,-24],["painted/ruin/steps",75.9,69.9,-0.85,1.0,-20,0],["painted/ruin/pillar_a",71.2,70.4,-1.1,1.0,15,6],["painted/ruin/pillar_b",79.6,68.3,-1.0,1.0,50,-9]]
 for x,y in islets:
     for i in range(5):
-        a=i*1.257+r.uniform(-.3,.3); listed.append([r.choice(["painted/rocks/stone_a","painted/rocks/stone_b","painted/rocks/stone_c"]),round(x+math.cos(a)*1.0,2),round(y+math.sin(a)*0.9,2),-1.05,round(r.uniform(1.0,1.35),2),r.randrange(360),0])
+        a=i*1.257+r.uniform(-.3,.3); listed.append([r.choice(["painted/stones/stone_a","painted/stones/stone_b","painted/stones/stone_c"]),round(x+math.cos(a)*1.0,2),round(y+math.sin(a)*0.9,2),-1.05,round(r.uniform(1.0,1.35),2),r.randrange(360),0])
     listed.append(["painted/green/fern_b",round(x+1.0,2),round(y+0.8,2),-0.35,0.9,r.randrange(360),0]); listed.append(["painted/green/bush_b",round(x-1.1,2),round(y+0.6,2),-0.4,1.0,r.randrange(360),0])
 def wild(kinds,n,x0,y0,x1,y1,y,size,far=0.0,ok=lambda x,y:True):
     """Strewn over ground nobody walks on."""

@@ -192,9 +192,9 @@ def flower(c, img, x, y, size, tone):
 
 # --- what the picture is of ---
 
-GRASS, LIT, DEEP = col("#70804a"), col("#8b914f"), col("#4d6a4b")
-RIDGE, WILD = col("#858a4c"), col("#456350")
-SAND, SANDLIT, SANDEDGE = col("#8f7b5c"), col("#a08c69"), col("#6d5f49")
+GRASS, LIT, DEEP = col("#7a914c"), col("#9bac58"), col("#4c7558")
+RIDGE, WILD = col("#8fa252"), col("#416a5a")
+SAND, SANDLIT, SANDEDGE = col("#a58a5f"), col("#bb9f6e"), col("#7c674b")
 SHORE, MUD = col("#857a61"), col("#4c5a56")
 ROCK, MOSS = col("#68716f"), col("#62773f")
 SHADE = np.array([0.56, 0.63, 0.80])  # what shade does to a colour: cool, never black
@@ -211,7 +211,7 @@ def paint(box, size, seed, fine):
         if s["kind"] == "water":
             x0, y0, x1, y1 = s["box"]
             wet[y0:y1, x0:x1] |= ~walk[y0:y1, x0:x1]
-    up = c.field(high | ramp, 0.6)
+    up = c.field(high | ramp, 0.6) + 0.7  # the land falls that far beyond its last cell
     water = c.field(wet, 0.9)
     rock = c.field(~walk & ~wet, 0.9)
     way, ang = road(c, PLAN["roads"])
@@ -243,11 +243,13 @@ def paint(box, size, seed, fine):
     small = step(-0.05, 0.15, up)[::4, ::4]
     shade = np.zeros_like(small)
     for i in range(1, 9):
-        k = i / 8 * 2.0 * c.ppm / 4
+        k = i / 8 * 2.6 * c.ppm / 4
         shade = np.maximum(shade, nd.shift(small, (sy * k, sx * k), order=1, mode="nearest"))
     shade = nd.zoom(shade, 4, order=1)
     shade = shade * step(0.05, -0.15, up)
     shade = nd.gaussian_filter(shade, 0.14 * c.ppm)
+    pool = c.noise(12.0, 9) * 0.7 + n2 * 0.3  # large pools of sun and shade, as under drifting clouds and far crowns
+    shade = np.maximum(shade, step(0.50, 0.36, pool) * 0.42)
     dark = np.zeros_like(c.x)
     for q in PLAN.get("trees", []):
         x, y, size = q["at"][0], q["at"][1], q.get("size", 1.0)
@@ -264,6 +266,7 @@ def paint(box, size, seed, fine):
     contact = step(0.9, 0.0, np.abs(up)) * step(0.05, -0.1, up) * 0.55
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)
     shade *= 1 - 0.55 * gap  # plants stand there
+    g = g * mix(np.ones(c.x.shape + (3,)), np.array([1.13, 1.09, 0.94]), step(0.52, 0.66, pool))
     shaded = g * mix(np.ones(c.x.shape + (3,)), SHADE, shade)
     print(f"  shapes {time.time() - t0:.0f}s", flush=True)
 
@@ -313,7 +316,7 @@ def details(c, img, way, near, rock, up, shade, n1):
         k = mix(np.ones(3), SHADE, at(shade, x, y)).reshape(3)
         if kind == "tuft":
             own = r.uniform(0.92, 1.06)
-            tuft(c, img, x, y, s, col("#4b6340") * k * own, col("#93a05a") * k * own, int(r.integers(5, 8)))
+            tuft(c, img, x, y, s, col("#587a4b") * k * own, col("#abbd66") * k * own, int(r.integers(5, 8)))
         elif kind == "stone":
             stone(c, img, x, y, s, (col("#8b8a80") if at(near, x, y) > 2 else col("#7c8785")) * k * r.uniform(0.9, 1.08))
         else:
@@ -323,7 +326,7 @@ def details(c, img, way, near, rock, up, shade, n1):
 def save(name, a):
     os.makedirs(OUT, exist_ok=True)
     grey = a.mean(2, keepdims=True)
-    a = np.clip(grey + (a - grey) * 0.90, 0, 1)  # units are to have the strong colours
+    a = np.clip((grey + (a - grey) * 0.84) * 0.84 + 0.03, 0, 1)  # units are to have the strong colours
     Image.fromarray((a * 255 + 0.5).astype(np.uint8)).save(os.path.join(OUT, "ground_" + name + ".webp"), quality=92, method=5)
 
 

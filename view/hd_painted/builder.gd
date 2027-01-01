@@ -3,7 +3,7 @@ extends "res://view/hd_moor/builder.gd"
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
 const ROCKS := "painted/rocks/"
-const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c"]
+const TURF: Array[String] = ["painted/turf/lip_a", "painted/turf/lip_b", "painted/turf/lip_c", "painted/turf/lip_d"]
 
 
 func material(set_name: String) -> ShaderMaterial:
@@ -57,7 +57,7 @@ func _tone(spread := 0.05) -> Color:
 
 
 func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
-	put(TURF[_rng.randi() % 3], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
+	put(TURF[_rng.randi() % 4], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
 
 
 func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> void:
@@ -73,9 +73,8 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 		if out == Vector2.ZERO:
 			continue
 		if gone >= turf and y > 0.5 and not wet:
-			turf = gone + 1.55
-			if _rng.randf() < 0.86:
-				_hang(p + out * _rng.randf_range(-0.10, 0.14), y, out, _rng.randf_range(0.78, 1.22))
+			turf = gone + 1.9
+			_hang(p - out * _rng.randf_range(0.02, 0.16), y, out, _rng.randf_range(0.88, 1.12))
 			if _rng.randf() < 0.13:
 				var bush := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.6, 0.95)), Vector3(p.x + out.x * 0.5, y - 0.35, p.y + out.y * 0.5))
 				var kind: String = "painted/green/" + ["bush_a", "bush_b", "fern_b"][_rng.randi() % 3]
@@ -97,6 +96,8 @@ func _banked(run: PackedVector2Array, high: PackedFloat32Array, wet: bool) -> vo
 			_stone_at(p + out * 0.15, 0.0, _rng.randf_range(0.35, 0.6))
 		else:
 			next = gone + (1.95 if _block(p, out, y, turn) else 0.6)
+			if _rng.randf() < 0.55:
+				_scree(p, out)
 
 
 ## A great block that fills the gap between high ground and low.
@@ -116,8 +117,25 @@ func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
 	return false
 
 
+## Fallen stones at the foot.
+func _scree(p: Vector2, out: Vector2) -> void:
+	var g := _land.real
+	var gap := 0.0
+	while gap < 4.0 and g.sample(g.open, p + out * (gap + 0.1)) > 0.0:
+		gap += 0.1
+	var piece: String = "painted/stones/scree_" + ["a", "b", "c"][_rng.randi() % 3]
+	var b := basis_of(out.rotated(_rng.randf_range(-0.3, 0.3)))
+	for size: float in [1.0, 0.8, 0.62]:
+		for back: float in [0.1, 0.4, 0.7]:
+			var q := p + out * (gap - back)
+			var at := Transform3D(b.scaled_local(Vector3.ONE * size), Vector3(q.x, -0.05, q.y))
+			if _off(piece, at):
+				put(piece, at, _tone())
+				return
+
+
 func _stone_at(p: Vector2, y: float, size: float) -> void:
-	var piece: String = ROCKS + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
+	var piece: String = "painted/stones/" + ["stone_a", "stone_b", "stone_c"][_rng.randi() % 3]
 	var at := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, y - 0.04, p.y))
 	if _off(piece, at):
 		put(piece, at, _tone())
