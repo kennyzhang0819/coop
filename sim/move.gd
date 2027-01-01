@@ -54,7 +54,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		return true
 	if u.rooted or u.stunned or u.stays:
 		return false
-	if dist < 14.0 and brake == 0.0 and not u.orders.is_empty() and u.orders[0].has("lot") and u.orders[0].p == dest and dist < u.orders[0].room + 4.0:
+	if brake == 0.0 and dist < 14.0 and not u.orders.is_empty() and u.orders[0].has("lot") and u.orders[0].p == dest and dist < u.orders[0].room + 4.0:
 		dest = _claim(u, u.orders[0])
 		dist = at.distance_to(dest)
 	var aim := dest
@@ -74,7 +74,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 				u.moving = false
 				return true
 	if not u.flies:
-		if (u.laid != walls or u.path_to.distance_squared_to(dest) > maxf(1.0, dist * dist * 0.01)) and not _find(u, dest) and u.path_to.distance_squared_to(dest) > 64.0:
+		if (u.laid != walls or u.path_to.distance_squared_to(dest) > maxf(2.0, dist * dist * 0.01)) and not _find(u, dest) and u.path_to.distance_squared_to(dest) > 64.0:
 			u.moving = false # waits for its turn
 			return false
 		var n := u.path.size()
