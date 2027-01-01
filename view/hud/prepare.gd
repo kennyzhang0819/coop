@@ -7,7 +7,10 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
 const Parade := preload("res://view/hud/parade.gd")
-const Person := preload("res://view/hud/person.gd")
+const People := preload("res://view/people3d.gd")
+const Dyes := preload("res://view/dyes.gd")
+const ROOM := 1.3
+const LOOKS := 11.0 # seconds from one look about to the next
 const SANDBOX := {"id": "", "name": "Sandbox", "text": "No goals, no clock: a land, its camps, and all there is to build."}
 const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"], ["moor_wide", "Large moor"]]
 const TABS := [["powers", "Powers"], ["army", "Army"], ["ups", "Upgrades"]]
@@ -29,8 +32,11 @@ var _nodes := {}
 var _levels := {}
 var _profile: GDScript
 var _parade: Parade
-var _person: Person
-var _came := 0 # when the one in the middle was picked: his figure is read a moment later, so that the page answers at once
+var _person: People
+var _who := "" # whose figure stands there, and in which colour
+var _dye := Color.BLACK
+var _rest := 0.0
+var _came := 0 # when the one in the middle was picked
 var _open := false
 var _at := 0
 var _since := 0 # when the clip that is shown began
@@ -148,7 +154,7 @@ func draw() -> void:
 	if not _open: # the land behind is covered: nothing of it is drawn
 		_open = true
 		menu.get_viewport().disable_3d = true
-		Person.lights()
+		Parade.lights()
 	if not fill(_picture(pick.game), Rect2(Vector2.ZERO, hud.view), Color(0.42, 0.40, 0.40), 0.4):
 		menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.07, 0.062, 0.055))
 	menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.03, 0.027, 0.024, 0.30))
@@ -173,8 +179,7 @@ func gone() -> void:
 		for l: Node in menu.get_tree().get_nodes_in_group("light"):
 			if l.has_method("repaint"):
 				l.repaint()
-	if _person != null:
-		_person.away()
+	_away()
 	if _parade != null:
 		_parade.stop()
 	Brush.forget("clips/" + _clip)
@@ -295,7 +300,10 @@ func _leader(x: float, w: float, bottom: float) -> void:
 		var q := minf((top - 18.0) * k / (s.y * 0.80), box.size.x * 1.4 / s.x) # the lowest fifth is hidden by the glass
 		var show := Rect2(Vector2(box.get_center().x - s.x * q / 2.0, top * k - s.y * q * 0.80), s * q)
 		var alive := _alive(me, show)
-		menu.draw_texture_rect(t if not alive else _person.get_texture(), show, false)
+		if alive:
+			menu.draw_texture_rect(_person.get_texture(), _room(show), false)
+		else:
+			menu.draw_texture_rect(t, show, false)
 		var cloth := Brush.tex("people/dye/" + me) if not alive else null
 		if cloth != null:
 			menu.draw_texture_rect(cloth, show, false, Brush.own)
@@ -336,20 +344,48 @@ func _leader(x: float, w: float, bottom: float) -> void:
 
 ## Whether his figure can stand there instead of his picture. Without motion in the settings the picture stays.
 func _alive(me: String, show: Rect2) -> bool:
-	if not Settings.motion or not Person.has(me):
-		if _person != null:
-			_person.away()
+	if not Settings.motion or not FileAccess.file_exists("res://art3d/people/%s.glb" % me):
+		_away()
 		return false
-	if _person == null:
-		_person = Person.new()
-		menu.add_child(_person)
 	var now := Time.get_ticks_msec()
-	if _person.who != me and now - _came < 250:
-		return false
-	_person.show_him(me)
-	_person.step(clampf((now - _at) / 1000.0, 0.0, 0.1), Vector2i(show.size.ceil()))
+	if _who != me or _dye != Dyes.owner(0):
+		if now - _came < 250: # the page answers at once, his figure is read a moment later
+			return false
+		_away()
+		_person = People.new()
+		menu.add_child(_person)
+		if not _person.show_one(me, Dyes.owner(0)):
+			_away()
+			return false
+		_person.look([People.WHOLE[0], People.WHOLE[1] * ROOM])
+		_who = me
+		_dye = Dyes.owner(0)
+		_rest = 0.0
+		_came = now
+		return false # he is drawn by the next time
+	var wide := Vector2i(_room(show).size.ceil())
+	if _person.size != wide:
+		_person.size = wide
+	_rest += clampf((now - _at) / 1000.0, 0.0, 0.1)
 	_at = now
-	return _person.who == me and now - _came > 330 # one picture has been drawn by then
+	if _rest > LOOKS and _person.play.current_animation == "idle":
+		_rest = 0.0
+		if _person.play.has_animation("look"):
+			_person.play.play("look", 0.3)
+			_person.play.queue("idle")
+	return now - _came > 60
+
+
+## His picture with room round it, as large as before: who moves, or wears a wide hat, would be cut off at its edge.
+func _room(show: Rect2) -> Rect2:
+	return Rect2(show.get_center() - show.size * ROOM / 2.0, show.size * ROOM)
+
+
+func _away() -> void:
+	if _person != null:
+		_person.queue_free()
+	_person = null
+	_who = ""
 
 
 func _level(me: String, mid: float, y: float) -> void:
@@ -683,11 +719,11 @@ func _foot(y: float) -> void:
 		var on: bool = Settings.start.level == all[i]
 		var hot := spot(r, "level_" + all[i], _choose.bind("level", all[i]))
 		if on or hot > 0:
-			lit(r.grow(-4 * k), Brush.GOLD, 0.34 if on else 0.16)
+			lit(r.grow(-1 * k), Brush.GOLD, 0.34 if on else 0.16)
 		var pay: int = int(_levels.get("win", {}).get(all[i], 0))
-		Brush.text(menu, r.get_center() - Vector2(0, 7 * k if pay > 0 else 0.0), Defs.DIFF[all[i]].name, font(19), Brush.GOLD if on else Brush.CREAM, 0, true)
+		Brush.text(menu, r.get_center() - Vector2(0, 8 * k if pay > 0 else 0.0), Defs.DIFF[all[i]].name, font(19), Brush.GOLD if on else Brush.CREAM, 0, true)
 		if pay > 0:
-			Brush.text(menu, r.get_center() + Vector2(0, 12 * k), "+%d experience" % pay, font(12.5), Brush.DIM, 0)
+			Brush.text(menu, r.get_center() + Vector2(0, 11 * k), "+%d experience" % pay, font(12.5), Brush.DIM, 0)
 
 
 func _choose(what: String, v: String) -> void:
@@ -696,8 +732,8 @@ func _choose(what: String, v: String) -> void:
 	Settings.set_to("start", d)
 	if what == "me":
 		pinned = ""
-		if _person != null and _person.who == v:
-			_person.answer()
+		if _person != null and _who == v:
+			_person.chosen()
 		else:
 			_came = Time.get_ticks_msec()
 

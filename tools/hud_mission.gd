@@ -1,7 +1,7 @@
 extends "res://tools/play_mission.gd"
 ## A mission played by the script of play_mission.gd, seen under the HUD: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720
 ## -s tools/hud_mission.gd -- pack=0 mission=freight me=marshal seed=1 [difficulty=normal] 136:a.png 3m:b.png 8m,train:c.png 13m,army:d.png end:e.png
-## Seconds, minutes, or `end`: until it is won or lost (`won`, `lost`: made so at once). What the camera looks at: train, army, base.
+## Seconds, minutes, or `end`: until it is won or lost (`won`, `lost`: made so at once). What the camera looks at: train, army, boss, base.
 
 var board: Node
 var play: Node
@@ -42,6 +42,7 @@ func _init() -> void:
 			w.step()
 			play.heard()
 			play.hud.over.age(0.05)
+			play.hud.bosses.age(0.05)
 			if till - w.tick < 40: # what flies and burns then
 				board.units.show_all(w, 1.0, board.reveal, 0.05)
 				board.fx.take(w)
@@ -49,7 +50,10 @@ func _init() -> void:
 		print("%s: %d:%02d %s, army %d, %s" % [q[0], w.tick / 1200, w.tick / 20 % 60, w.state, w.players[0].supply, w.mission.goals(w)[0].map(func(g: Dictionary) -> String: return g.get("progress", ""))])
 		play.select.put(play.select.army() if "army" in q else play.select.makers().slice(0, 12))
 		var marks: Array = w.mission.marks(w).filter(func(m: Dictionary) -> bool: return m.what != "gate")
-		if "train" in q and not marks.is_empty():
+		var bosses: Array = play.mission.bosses()
+		if "boss" in q and not bosses.is_empty():
+			play.look(bosses[0].p)
+		elif "train" in q and not marks.is_empty():
 			play.look(marks[0].p)
 		elif "army" in q and not play.select.ids.is_empty():
 			play.look(play.select.middle(play.select.ids))

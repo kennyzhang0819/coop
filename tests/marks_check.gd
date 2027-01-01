@@ -55,5 +55,24 @@ func _init() -> void:
 		play._process(0.05)
 		await process_frame
 	ok(true, "marks beyond the map and a wave that stands still harm nothing")
+	# a bar for each boss that fights
+	var bar: Control = play.hud.bosses
+	var one: Dictionary = w.mission.holds[0]
+	ok(bar.shown.size() == 1 and bar.shown[0].name == one.name and bar.shown[0].a == 1.0, "a bar for the boss that fights, none for the one that waits")
+	one.life = 0.3
+	bar.age(0.05)
+	ok(bar.shown[0].life == 0.3 and bar.shown[0].was > 0.5, "what was struck off stays a moment")
+	w.mission.holds[1].fights = true
+	bar.age(0.05)
+	ok(bar.shown.size() == 2 and bar.place(0).end.x < bar.place(1).position.x, "two beside one another")
+	one.alive = false
+	w.mission.holds[1].fights = false
+	bar.age(0.05)
+	ok(bar.shown[0].life == 0.0, "who falls has nothing left")
+	for i in 60:
+		bar.age(0.05)
+	ok(bar.shown.is_empty(), "and the bars go")
+	w.mission = null
+	bar.age(0.05)
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

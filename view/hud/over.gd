@@ -51,7 +51,7 @@ func _call() -> void:
 	var f: int = hud.font_px(30)
 	var b: float = hud.px(46)
 	var wide: float = b + hud.px(10) + Brush.wide(loud.s, f, true)
-	var y: float = hud.view.y * 0.20 - (hud.px(10) * pow(1.0 - clampf(t * 4.0, 0.0, 1.0), 2.0) if hud.Settings.motion else 0.0)
+	var y: float = maxf(hud.view.y * 0.20, hud.bosses.below() + hud.px(28)) - (hud.px(10) * pow(1.0 - clampf(t * 4.0, 0.0, 1.0), 2.0) if hud.Settings.motion else 0.0)
 	var x: float = (hud.view.x - wide) / 2.0
 	Brush.picture(self, loud.pic, Rect2(x, y - b / 2.0, b, b), Color(1, 1, 1, a))
 	Brush.text(self, Vector2(x + b + hud.px(10), y), loud.s, f, Color(loud.col, a), -1, true, true)

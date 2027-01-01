@@ -133,6 +133,9 @@ func rules() -> void:
 		if not z.is_empty():
 			break
 	ok(not z.is_empty() and z[0].until - w.tick >= 25, "the Tall One marks a circle and strikes more than a second later")
+	var stood: Vector2 = tall.pos
+	run(w, 1)
+	ok(tall.pos == stood and absf(angle_difference(tall.face, (z[0].pos - stood).angle())) < 0.1, "he stands and looks there while he draws back")
 	one.pos = z[0].pos
 	var safe: RefCounted = w.spawn("archer", 0, w.near_free(z[0].pos + Vector2(0, 6)))
 	w.gone(tall)
