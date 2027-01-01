@@ -80,3 +80,11 @@ Two old ones who became one, nearly all light: a column of rose light in a cage 
 A hummingbird that a flower has become: wings of petals, coral at the root, pale, and their ends the owner's; a body of green leaves, a beak like a thorn, the owner's mantle on its back and two long streamers. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
 
 ![In colour and in grey: Sporecaller, Burstpod, Elder Bloom, Storm Lotus, Kite Bloom](images/units/plants-grey-2.jpg)
+
+## Bramble Strider
+
+![Near by, in the game, and how it strikes](images/units/bramble.jpg)
+
+A hunting cat that the briars wove: canes wind round a dark inside, pale thorns stand along its back, a skull of dead wood with lit eyes looks out of a ruff of the owner's leaves, two more lie over each flank. Its tail is a cane that arches over it and strikes over the head; the bud at its end opens and throws the thorn. It trots low with the head held level, and at rest it stretches, breast down. `blink`: it drops out of the air rolled up like a tumbleweed, turns over once and lands on its paws; the clip plays over its steps too (`upper`). Deaths: its forelegs fail and it falls on its side, the tail uncoils; blown apart; it rolls itself up against the fire and burns as a tumbleweed. Weak: the strike is small beside the long tail, and nothing of its own is left behind where it blinked from.
+
+A `limb` whose path passes the upright turns its rings half round there and pinches: such ones are `grown`.

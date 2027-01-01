@@ -226,32 +226,6 @@
    }
   }
  },
- "bramble": {
-  "faction": "plants",
-  "height": 1.62,
-  "wide": 1.9,
-  "tris": 2100,
-  "stride": 1.67,
-  "clips": {
-   "idle": {
-    "seconds": 2.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "brood_pit": {
   "faction": "beasts",
   "height": 2.86,
