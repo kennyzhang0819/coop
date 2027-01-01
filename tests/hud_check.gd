@@ -143,7 +143,7 @@ func _try(size: String) -> void:
 	# commands stand still, whoever is selected
 	var at := {}
 	var moved: Array = []
-	var man: int = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker"))[0].id
+	var man: int = world.spawn("nurse", 0, world.near_free(home + Vector2(9, 9))).id
 	for who: Array in [[us[0]], us.slice(0, 5), few, us.slice(0, 13), us, us + crowd, [us[13]], us.slice(12, 18), [man], us.slice(18, 24)]:
 		play.select.put(who)
 		await _frames()
@@ -167,7 +167,7 @@ func _try(size: String) -> void:
 	await _key(KEY_S)
 	ok(play.hud.card.spots.size() >= 10 and _tidy(), "a den with all its larvae and %d growing fits" % den.queue.size())
 	# what cannot be had says why
-	play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("worker"))[0].id])
+	play.select.put([play.select.halls()[0].id])
 	await _key(KEY_V)
 	var locked: Array = play.hud.card.spots.filter(func(s: Dictionary) -> bool: return s.tip.call().bad != "")
 	ok(not locked.is_empty() and locked[0].tip.call().costs.size() > 0, "a house that cannot be had yet tells its cost and why")

@@ -8,6 +8,8 @@ const Orders := preload("res://view/orders3d.gd")
 const Card := preload("res://view/card3d.gd")
 const Marks := preload("res://view/marks3d.gd")
 const Hud := preload("res://view/hud/stroke.gd")
+const Signs := preload("res://view/signs.gd")
+const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
@@ -18,10 +20,14 @@ var orders: Orders
 var card: Card
 var marks: Marks
 var hud: Hud
+var signs: Signs
+var words: Pings
 var pointer: Pointer
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
-var pings: Array = [] # {p, t, col}
+var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
+
+var slain := 0 # foes, for the page at the end
 
 var _news_at := 0
 var _alarms: Array = [] # [place, tick]
@@ -42,8 +48,12 @@ func _ready() -> void:
 	marks = Marks.new(self)
 	hud = Hud.new(self)
 	pointer = Pointer.new(self)
+	signs = Signs.new(self)
+	words = Pings.new(self)
 	add_child(marks)
+	add_child(signs)
 	add_child(hud)
+	add_child(words)
 	add_child(orders)
 
 
@@ -52,19 +62,28 @@ func begin() -> void:
 	paused = false
 	news.clear()
 	pings.clear()
+	slain = 0
 	_alarms.clear()
 	_hit_seen = 0
 	_pruned = -1
 	select.clear_all()
 	hud.begin()
+	signs.begin()
+	words.away()
 	marks.begin()
-	var hall: RefCounted = select.halls()[0]
-	look(hall.pos)
-	select.put([hall.id])
+	# the squad is group 1 and the houses group 2; one begins with the houses in hand
+	select.put(select.army())
+	select.set_group(1, false, false)
+	select.put(select.makers())
+	select.set_group(2, false, false)
+	var squad: Vector2 = select.middle(select.army())
+	var home: Vector2 = select.halls()[0].pos
+	look(home if squad == Vector2.INF else home.lerp(squad, 0.55))
 
 
 func show_all(on: bool) -> void:
 	hud.visible = on
+	signs.visible = on
 	marks.visible = on
 	orders.set_process_unhandled_input(on)
 
@@ -90,8 +109,9 @@ func look(p: Vector2) -> void:
 	board.cam.look_at_place(p + Vector2(0, 0.10 * board.cam.dist * tan(deg_to_rad(board.cam.fov / 2.0))))
 
 
-func ping(p: Vector2, col := Brush.WARN) -> void:
-	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col})
+## A mark on the minimap, of the game itself; what a player says to the other goes through `words.say`.
+func ping(p: Vector2, col := Brush.WARN, k := "") -> void:
+	pings.append({"p": p, "t": Time.get_ticks_msec(), "col": col, "k": k})
 	if pings.size() > 12:
 		pings.pop_front()
 
@@ -139,6 +159,25 @@ func heard() -> void:
 			"power":
 				if e.owner == 1 and world.Defs.POWERS[e.k].aim:
 					ping(e.pos, Brush.OIL)
+			"die":
+				if e.team == 1 and not e.structure:
+					slain += 1
+			"ping":
+				words.heard(e)
+			"cleared":
+				var name_: String = world.Defs.CAMPS.kinds[e.k].name
+				signs.pay(e.pos, e.ore, e.oil)
+				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Brush.icon("copper"), Brush.GOOD, e.pos)
+				note(e.pos)
+			"stirs":
+				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Brush.icon("bell"), Brush.WARN, e.pos)
+				ping(e.pos, Brush.WARN)
+				note(e.pos)
+			"lost_node":
+				hud.tell("A vent is lost", Brush.icon("building"), Brush.BAD, e.pos)
+				ping(e.pos, Brush.BAD)
+			"broke":
+				hud.tell("The call is broken off", Brush.icon("volley"), Brush.GOOD, e.pos)
 			"nuke":
 				ping(e.pos, Brush.BAD)
 	if world.tick % 5 == 0:
@@ -161,8 +200,8 @@ func _alarm() -> void:
 		if u.owner == 1:
 			hud.tell("Your ally is under attack", Brush.icon("bell"), Brush.WARN, u.pos)
 		elif not select.in_sight(u):
-			var home: bool = u.structure or u.d.has("worker")
-			hud.tell("Your base is under attack" if home else "Your forces are under attack", Brush.icon("bell"), Brush.BAD, u.pos)
+			var home: bool = u.structure
+			hud.tell("Your base is under attack" if home else "Your forces are under attack", Brush.icon("building" if home else "attack"), Brush.BAD, u.pos)
 
 
 func _process(delta: float) -> void:
@@ -182,4 +221,6 @@ func _process(delta: float) -> void:
 		pointer.update(u)
 	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < 4000)
 	marks.draw(delta)
+	signs.update()
+	words.update()
 	hud.update(delta)

@@ -141,6 +141,14 @@ func begin() -> void:
 	_lay_out()
 
 
+## Only the menu's page over the land, without the rest: the title.
+func bare(on: bool) -> void:
+	for p: Control in _parts:
+		if p != menu:
+			p.visible = not on
+	play.marks.visible = not on
+
+
 func px(v: float) -> float:
 	return roundf(v * scale_of)
 
@@ -286,8 +294,38 @@ func error_at() -> Vector2:
 ## Ore, oil, supply: [icon, text, too little, name, id].
 func stock() -> Array:
 	var p: RefCounted = play.me()
-	var tight: bool = p.supply + 0.01 >= p.supply_max and p.supply_max < 200
-	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["supply", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Supply"]]
+	var tight: bool = p.supply + 0.01 >= p.supply_max
+	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+
+
+## The other player: {pic, col, act, tip}, {} without one.
+func ally() -> Dictionary:
+	var w: RefCounted = play.world
+	if w.players.size() < 2 or w.players[1].team != 0 or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
+		return {}
+	var p: RefCounted = w.players[1]
+	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
+		return {"name": "Your ally, " + p.c.name, "lines": [["Ore", str(int(p.ore))], ["Oil", str(int(p.gas))], ["Army", "%d/%d" % [ceili(p.supply), p.supply_max]]]}}
+
+
+## Where most of his army is, else his hall.
+func _to_ally() -> void:
+	var us: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 1 and u.hp > 0.0 and not u.d.has("ghost"))
+	var army: Array = us.filter(func(u: RefCounted) -> bool: return not u.structure and not u.d.has("worker"))
+	var them: Array = army if not army.is_empty() else us.filter(func(u: RefCounted) -> bool: return u.kind == play.world.players[1].c.hall)
+	var best := Vector2.INF
+	var most := -1
+	for u: RefCounted in them:
+		var n: int = them.filter(func(o: RefCounted) -> bool: return o.pos.distance_squared_to(u.pos) < 64.0).size()
+		if n > most:
+			most = n
+			best = u.pos
+	if best != Vector2.INF:
+		play.look(best)
+
+
+func colour_of_owner(i: int) -> Color:
+	return Units.OWNERS[mini(i, 3)]
 
 
 func clock_text() -> String:
@@ -336,14 +374,14 @@ func group_list() -> Array:
 	return out
 
 
-## Idle workers, the army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## Building, the houses that make units, the army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
-	var many: int = play.select.idle().size()
-	var who: Dictionary = w.Defs.UNITS[play.me().c.worker]
-	if many > 0:
-		out.append({"id": "idle", "pic": Brush.kind(who.art), "text": str(many), "col": Brush.WARN, "act": play.orders.idle_worker, "tip": func() -> Dictionary: return {"name": "Idle " + who.name + ("s" if many > 1 else ""), "key": "F1"}})
+	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": "B"}})
+	var makers: int = play.select.makers().size()
+	if makers > 0:
+		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": "F1"}})
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": "F2"}})
@@ -418,7 +456,7 @@ func side_of(o: RefCounted) -> String:
 	elif o.kills > 0:
 		s.append("%d kill%s" % [o.kills, "s" if o.kills > 1 else ""])
 	if o.d.has("resource"):
-		s.append("%d left" % o.amount)
+		s.append("Never runs out")
 	return "  ".join(s)
 
 
@@ -459,22 +497,14 @@ func facts_of(o: RefCounted) -> Array:
 	var out: Array = []
 	if not o.structure or o.owner != 0:
 		return out
-	if not o.powered:
-		return [["Needs a field", ""]]
 	if o.d.get("hall", false):
-		var near := func(t: RefCounted) -> bool: return t != null and t.d.get("resource", "") == "ore" and t.pos.distance_to(o.pos) < 13.0
-		var men: int = w.units.filter(func(m: RefCounted) -> bool: return m.owner == 0 and m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather" and near.call(w.unit(m.orders[0].u))).size()
-		out.append(["Workers on ore", "%d/%d" % [men, w.units.filter(near).size() * 2]])
+		out.append(["Miners", str(w.crews.get(o.id, {}).size())])
 	if o.d.has("larva"):
 		out.append(["Larvae", str(o.larvae)])
-	if o.d.has("gas"):
-		var men: int = w.units.filter(func(m: RefCounted) -> bool: return m.d.has("worker") and not m.orders.is_empty() and m.orders[0].t == "gather" and m.orders[0].u == o.id).size()
-		out.append(["Workers", "%d/3" % men])
-		out.append(["Oil left", str(o.amount)])
+	if o.tag == "node":
+		out.append(["Oil a minute for each of you", str(w.Defs.RULES.node_oil * 60)])
 	if o.d.has("warps"):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
-	if o.d.gives > 0:
-		out.append(["Supply", "+%d" % o.d.gives])
 	return out
 
 
@@ -503,6 +533,8 @@ func rows_of(o: RefCounted) -> Array:
 func busy_of(o: RefCounted) -> Array:
 	if o.built < 1.0:
 		return ["Being built, %d s" % ceili((1.0 - o.built) * o.d.time), o.built]
+	if o.owner == 0 and o.queue.is_empty() and o.lacks != "":
+		return [o.lacks, 0.0]
 	if o.owner == 0 and not o.queue.is_empty():
 		var q: Dictionary = o.queue[0]
 		return ["%s, %d s" % [play.world.name_of(q.k), ceili(q.total - q.t)], q.t / q.total]
@@ -593,7 +625,7 @@ static func tip_of(s: Dictionary) -> Dictionary:
 		if s.cost[1] > 0:
 			costs.append(["oil", str(int(s.cost[1]))])
 	if s.get("supply", 0) > 0:
-		costs.append(["supply", str(s.supply).trim_suffix(".0")])
+		costs.append(["army", str(s.supply).trim_suffix(".0")])
 	if s.get("energy", 0) > 0:
 		costs.append(["energy", str(int(s.energy))])
 	if s.get("time", 0) > 0:
@@ -601,8 +633,6 @@ static func tip_of(s: Dictionary) -> Dictionary:
 	if s.get("wait", 0) > 0:
 		costs.append(["time", str(s.wait).trim_suffix(".0")])
 	var more := PackedStringArray()
-	if s.get("gives", 0) > 0:
-		more.append("+%d supply" % s.gives)
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
+	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}

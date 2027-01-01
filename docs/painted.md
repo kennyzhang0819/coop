@@ -6,17 +6,17 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 15 are painted, 11 are HD, 89 are simple.
+One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer | - | Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf | Ore Beetle, Quillback, Rhino, Brood Moth | Blowfly, Puffer, Snapper, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer | - | Blowfly, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade | Root Mole, Ironbark, Sun Reed, Dew Lens | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
+| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn | - | Bramble Strider, Bulb Ward, Sporecaller, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner | - | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater | - | Slinger, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
@@ -102,6 +102,8 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
 - **Places** (`places.py`; [all on one sheet](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
+- **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
+- **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
 
 ## How to paint a unit, step by step
 
@@ -128,11 +130,12 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg),
+
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
 **Several artists at once.** `brush.py`, `paint.py` and the painted shaders are shared: a change there alters every unit, some only when next baked. Add to them, do not change what is there without asking the coordinator.
 
-**Drafts so far**, not in the game yet: [Quillback](images/painted/quillback-draft.jpg).
 
 ## Painting a piece of land
 

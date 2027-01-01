@@ -6,6 +6,8 @@ const Looks := preload("res://view/fx_looks.gd")
 const Units := preload("res://view/units3d.gd")
 const Unit := preload("res://sim/unit.gd") # typed, for this runs over everybody each frame
 
+const OWN := {"cloak": [0.60, 0.85], "seen": [0.55, 0.6]} # baked bodies: how solid, and how much of their own colours
+
 var fx: Node3D
 var mirages := {} # those there are, so that they die like one
 var ghosts := {} # name -> material
@@ -51,8 +53,6 @@ func show_all(part: float, delta: float) -> void:
 			_load(u, at)
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
-		if u.structure and u.built >= 1.0 and not u.powered:
-			fx.puff_now(Looks.UNFED, fx.units.top_of(u, 0.7), 0.5, Looks.tone("cyan"))
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
 			fx.puff_now(Looks.EYE, fx.units.top_of(u, 0.45), 0.28, Looks.tone("red"))
 
@@ -74,7 +74,7 @@ func _sort_out(w: RefCounted) -> void:
 			continue
 		if u.larvae > 0 and u.d.has("larva") and u.pos.distance_squared_to(middle) < far:
 			dens.append(u)
-		if u.buffs.is_empty() and u.carry == 0 and u.powered and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
+		if u.buffs.is_empty() and u.carry == 0 and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue
 		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
 			_busy.append(u)
@@ -188,14 +188,16 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		look = "stasis"
 	elif u.mirage:
 		look = "mirage"
-	elif u.d.has("ghost"):
+	elif u.d.has("ghost") and not u.worker:
 		look = "ghost"
 	elif u.cloaked:
 		look = "cloak" if u.team == 0 else "seen"
+		if look == "cloak" and u.d.pre != "" and Units.facts_of(u.d.art).get("dug", false) and not u.buff("cloak"):
+			look = "" # the heap of earth he lies under says it
 	if o.get("look", "") != look:
 		o["look"] = look
 		for m: MeshInstance3D in o.get("meshes", []):
-			m.material_override = ghosts.get(look)
+			m.material_override = _ghost(look, u) if look != "" else null
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look in ["", "stasis"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# lifted off its feet, and set down again
 	var up: float = o.get("up", 0.0)
@@ -213,6 +215,24 @@ func _body(u: RefCounted, o: Dictionary, tick: float, delta: float) -> void:
 		o["size"] = size
 		node.scale = size
 	o.changed = look != "" or up > 0.0 or size != Vector3.ONE # so that it is set right again
+
+
+## What one sees through: of a baked body its own skin shines through a little, or a unit that is always cloaked would never show
+## its paint. One material a look, kind and owner.
+func _ghost(look: String, u: RefCounted) -> ShaderMaterial:
+	if not Units.Hd.has(u.d.art):
+		return ghosts[look]
+	var key := "%s|%s|%d" % [look, u.d.art, u.owner]
+	if not ghosts.has(key):
+		var m: ShaderMaterial = ghosts[look].duplicate()
+		m.set_shader_parameter("skin", Units.Hd._map(u.d.art + "_a"))
+		m.set_shader_parameter("skinned", 1.0)
+		m.set_shader_parameter("owner", Units.OWNERS[mini(u.owner, 3)])
+		if OWN.has(look):
+			m.set_shader_parameter("solid", OWN[look][0])
+			m.set_shader_parameter("own", OWN[look][1])
+		ghosts[key] = m
+	return ghosts[key]
 
 
 func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
@@ -248,7 +268,7 @@ func _hatching(u: RefCounted, o: Dictionary, tick: float) -> Vector3:
 		var wide: float = (u.r * 1.25 + 0.2) * (0.4 + 0.6 * k)
 		fx.skin_now(2, at + Vector3(0, tall * 0.4 * k + 0.2, 0), Vector3(wide, (tall * 0.7 + 0.2) * (0.4 + 0.6 * k), wide), Looks.tone("cyan"))
 		fx.mark_now(Looks.HASTE, at - Vector3(0, Units.FLY if u.air else 0.0, 0), u.r + 0.35, Looks.tone("cyan"), k)
-		return Vector3.ONE * lerpf(0.15, 1.0, k)
+		return Vector3.ONE * lerpf(0.5 if o.play != null and o.play.has_animation("grow") else 0.15, 1.0, sqrt(k))
 	var big: float = 1.0 + u.r * 1.1
 	if fx.brood.egg(u, at, big * 1.15, left):
 		return Vector3.ONE * 0.01

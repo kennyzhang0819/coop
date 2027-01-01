@@ -11,7 +11,7 @@ const MIX: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback
 const BIG: Array[String] = ["rhino", "howitzer", "ironbark", "thunderer"]
 const FLY: Array[String] = ["skyhawk", "dew_lens", "bat", "chopper"]
 const SHORT: Array[String] = ["open1", "open12", "open40", "open100", "big12", "huge9", "tight6", "near40", "corner40", "gap1", "gap12", "gap40", "twogaps", "bridge40", "headon", "lane10", "lake1", "lake40", "base30", "pocket12",
-	"inrock12", "wall12", "idle20", "hold20", "melee", "blades", "house", "workers", "built", "shut", "gate", "again", "chase", "follow", "flyers", "heap", "heapfly", "free"]
+	"inrock12", "wall12", "idle20", "hold20", "melee", "blades", "swarm", "house", "workers", "built", "shut", "gate", "again", "chase", "follow", "flyers", "heap", "heapfly", "free"]
 const MAPS := { # from, to
 	"foundry": [Vector2(20, 36), Vector2(152, 136)], "moor": [Vector2(33, 36), Vector2(150, 92)], "mesa": [Vector2(64, 33), Vector2(146, 140)],
 	"trains": [Vector2(20, 27), Vector2(110, 86)], "nights": [Vector2(40, 64), Vector2(22, 90)], "bell": [Vector2(36, 24), Vector2(104, 100)],
@@ -21,7 +21,7 @@ const WHAT := {
 	"gap": "through a hole one cell wide", "twogaps": "large and small: a narrow hole near by and a wide one further off", "bridge40": "over a bridge four wide",
 	"headon": "two groups of twenty meet in a lane five wide", "lane10": "five and five meet in a lane one cell wide", "lake": "round a lake", "base30": "out of a base walled with houses, by its one door", "pocket12": "to a place walled in",
 	"inrock12": "to the middle of a lake", "wall12": "to the other side of a long wall", "idle20": "through friends who stand idle", "hold20": "past friends told to hold",
-	"melee": "24 wolves round a brute", "blades": "24 thornblades round a brute", "house": "24 wolves round a house", "workers": "two bases at work, half a minute", "built": "a house is put up in the way",
+	"melee": "24 wolves round a brute", "blades": "24 thornblades round a brute", "swarm": "wolves and thornblades, 18, sent at a brute", "house": "24 wolves round a house", "workers": "two bases at work, half a minute", "built": "a house is put up in the way",
 	"shut": "the near hole is shut while they walk, the far one stays", "gate": "a wall on the way opens while they go round it", "again": "ordered anew every half second", "chase": "an enemy who runs is hunted",
 	"follow": "ten follow one who walks a square", "flyers": "40 flyers to a point", "heap": "30 begin on one spot", "heapfly": "30 flyers begin on one spot", "free": "who was walled up in a house or against ore gets out",
 }
@@ -93,7 +93,7 @@ func send(them: Array, to: Vector2, how := "move", place := Vector2.INF) -> void
 		if not u in who:
 			who.append(u)
 		goal[u.id] = place if place != Vector2.INF else to
-		near[u.id] = sqrt(area * 2.2) + 1.0 + u.r if them.size() > 1 else 0.5
+		near[u.id] = sqrt(area * 2.2) + 1.5 + u.r if them.size() > 1 else 0.5
 
 
 func order(them: Array, o: Dictionary) -> void:
@@ -251,14 +251,21 @@ func _blades(_n: int) -> void:
 	_melee(0, "thornblade")
 
 
+func _swarm(_n: int) -> void:
+	land()
+	var foe := calm(w.spawn("brute", 2, Vector2(44, 30)))
+	foe.buffs["stun"] = {"until": 99999, "v": 1.0, "by": 0}
+	_bite(crowd(["wolf", "thornblade"], 18, Vector2(32, 28), 4, 1.2), foe, "amove")
+
+
 func _house(_n: int) -> void:
 	land()
 	_bite(crowd(["wolf"], 24, Vector2(24, 26), 4, 1.2), calm(w.spawn("cellar", 2, Vector2(44, 30))))
 
 
 ## Ten seconds of it: how many bite in the last three, and how soon twelve did.
-func _bite(them: Array, foe: Unit) -> void:
-	order(them, {"t": "attack", "u": foe.id})
+func _bite(them: Array, foe: Unit, how := "attack") -> void:
+	order(them, {"t": how, "u": foe.id, "p": foe.pos} if how == "amove" else {"t": how, "u": foe.id})
 	who = them
 	till = 12.0
 	var hit := {}
@@ -276,12 +283,7 @@ func _bite(them: Array, foe: Unit) -> void:
 
 func _workers(_n: int) -> void:
 	w = World.new()
-	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3})
-	for i in 2:
-		var hall: Unit = w.nearest_hall(Vector2(w.map.starts[i][0], w.map.starts[i][1]), i)
-		for j in 10:
-			var u := w.spawn(w.players[i].c.worker, i, w.near_free(hall.pos + Vector2.from_angle(j * 0.6) * (hall.r + 1.5)))
-			u.orders = [{"t": "gather", "u": w.nearest_ore(u.pos, i).id, "s": 0}]
+	w.begin({"mission": "moor", "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	who = w.units.filter(func(u: Unit) -> bool: return u.d.has("worker"))
 	till = 30.0
 	drive = func(_t: int) -> void: extra["ore"] = w.players[0].mined + w.players[1].mined
@@ -388,7 +390,7 @@ func _free(_n: int) -> void:
 
 func _map(m: String, n: int) -> void:
 	w = World.new()
-	w.begin({"mission": m, "commanders": ["marshal", "gardener"], "seed": 3})
+	w.begin({"mission": m, "commanders": ["marshal", "gardener"], "seed": 3, "camps": false, "squad": false})
 	w.step()
 	send(crowd(MIX, n, MAPS[m][0], ceili(sqrt(n)), 1.3), w.near_free(MAPS[m][1]))
 	limit = 110.0

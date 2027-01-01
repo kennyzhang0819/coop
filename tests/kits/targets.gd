@@ -182,10 +182,9 @@ func t_own_house() -> void:
 func t_own_pump_and_hall() -> void:
 	field("marshal")
 	var hall := w.spawn("citadel", 0, MID + Vector2(0.5, 0.5))
-	var ore := w.spawn("ore", 3, MID + Vector2(8, 0.5))
-	var man := mine("mechanic", 5)
-	tell(man, {"t": "gather", "u": ore.id})
+	w.spawn("ore", 3, MID + Vector2(8, 0.5))
 	run(6)
+	eq(all("mechanic").size(), 1, "a miner for the patch")
 	var us: Array = []
 	for i in 12:
 		us.append(mine("thunderer", -7 + i * 1.2, 7))
@@ -193,7 +192,8 @@ func t_own_pump_and_hall() -> void:
 	run(15)
 	eq(w.unit(hall.id), null, "the last hall falls")
 	eq(w.state, "playing", "the game goes on while anything stands")
-	ok(man.hp > 0.0 and man.orders.is_empty(), "who carried ore home stands idle")
+	run(1)
+	eq(all("mechanic").size(), 0, "and its miners are gone with it")
 	for c: Unit in all("cellar"):
 		w.kill(c, us[0])
 	run(1.1)
@@ -316,36 +316,10 @@ func t_who_comes_first() -> void:
 	tell(a, {"t": "hold"})
 	soft(w.spawn("blight_hut", 2, MID + Vector2(-2.5, 0)))
 	soft(meek(foe("blowfly", 2, 2, false)))
-	soft(meek(foe("mechanic", 2, -1, false)))
 	soft(meek(foe("blightwing", 3, 1, false)))
 	soft(meek(foe("slinger", 5, 0, false)))
 	soft(meek(foe("slinger", 4.5, -2, false)))
-	eq(falls(a, 7), ["slinger", "slinger", "blightwing", "mechanic", "blowfly", "blight_hut"], "who can hurt it, who can hurt others, who can hurt nobody, houses; the nearest first")
-
-
-func t_workers_that_fight() -> void:
-	for what: Dictionary in [{"t": "hold"}, {"t": "amove", "p": MID + Vector2(3, 0)}]:
-		var a := mine("archer")
-		tell(a, {"t": "hold"})
-		var m := foe("mechanic", 3, 0, false)
-		tell(m, what)
-		meek(m)
-		w._enlist(m)
-		var s := soft(meek(foe("slinger", 4.5, 0, false)))
-		soft(m)
-		eq(falls(a, 2), ["mechanic", "slinger"], "as soldiers: " + what.t)
-		w.gone(a)
-	var tank := tough(meek(foe("howitzer", 4.5, 2, false)))
-	var r := soft(foe("mechanic", 3, 0, false))
-	w.players[2].ore = 1000.0
-	w.players[2].gas = 1000.0
-	tell(r, {"t": "repair", "u": tank.id})
-	tank.hp *= 0.5
-	run(1)
-	var b := mine("archer")
-	tell(b, {"t": "hold"})
-	run(1)
-	ok(r.hp <= 0.0, "who mends counts like whom he mends")
+	eq(falls(a, 7), ["slinger", "slinger", "blightwing", "blowfly", "blight_hut"], "who can hurt it, who can hurt others, who can hurt nobody, houses; the nearest first")
 
 
 func t_casters_and_healers() -> void:
@@ -713,7 +687,7 @@ func t_claws_reach_houses() -> void:
 		for i in 12:
 			var h := w.spawn(kind, 2, w.on_grid(kind, MID))
 			var us: Array = []
-			for k: String in ["wolf", "mechanic", "puffer"]:
+			for k: String in ["wolf", "puffer"]:
 				var u := mine(k)
 				u.pos = h.pos + Vector2.from_angle(TAU * i / 12 + us.size() * 0.2) * 6.0
 				us.append(u)
@@ -819,17 +793,15 @@ func t_no_help_too_far_from_home() -> void:
 
 func t_steps_away() -> void:
 	var fly := tough(mine("blowfly"))
-	var idler := tough(mine("mechanic", 0, 8))
-	var digs := tough(mine("mechanic", 0, -8))
+	var digs := tough(mine("blowfly", 0, -8))
 	tell(digs, {"t": "hold"})
 	var t := foe("slinger", 4, 0)
-	for u: Unit in [fly, idler, digs]:
+	for u: Unit in [fly, digs]:
 		w.hurt(u, 1.0, t)
 	run(0.1)
 	eq(fly.orders[0].t if not fly.orders.is_empty() else "", "flee", "who has no weapon moves")
 	run(3)
 	ok(fly.pos.x < MID.x - 1.0 and fly.pos.distance_to(MID) < 4.5 and fly.orders.is_empty(), "a little, away from him")
-	ok(idler.pos.distance_to(MID + Vector2(0, 8)) > 1.5, "an idle worker too")
 	ok(digs.pos.distance_to(MID + Vector2(0, -8)) < 0.1, "not one with an order")
 	var at := fly.pos
 	w.hurt(fly, 1.0, mine("archer", 0, 3))

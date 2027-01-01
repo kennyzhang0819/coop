@@ -180,7 +180,7 @@ func picking() -> void:
 
 	# each of them alone, at its middle, high and low, turned any way
 	var wrong: Array = []
-	for k: String in kinds + ["sapper", "mechanic", "cellar", "archer_range", "guard_tower"]:
+	for k: String in kinds + ["sapper", "cellar", "archer_range", "guard_tower"]:
 		for turn in 3:
 			var d: Dictionary = Defs.UNITS[k]
 			var u: RefCounted = world.spawn(k, 0, world.on_grid(k, mid) if d.has("structure") else mid)

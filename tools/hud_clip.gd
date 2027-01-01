@@ -96,13 +96,10 @@ func _put(kind: String, n: int, p: Vector2, owner: int, wide := 4) -> Array:
 
 
 func _set_up() -> void:
-	for i in 8:
-		world.spawn("cellar", 0, Vector2(18 + i % 4 * 3, 44 + i / 4 * 3))
 	_put("archer", 12, MID + Vector2(-5, -3), 0)
 	_put("howitzer", 3, MID + Vector2(-10, -3), 0, 3)
 	_put("sapper", 4, MID + Vector2(-3, -5), 0, 2)
 	_put("marksman", 2, MID + Vector2(-7.5, 4), 0, 2)
-	_put("mechanic", 1, MID + Vector2(0, 7.6), 0)
 	_put("brute", 5, MID + Vector2(16, -3), 2)
 	_put("shambler", 14, MID + Vector2(14, -5), 2, 7)
 	for i in 20:
@@ -120,19 +117,13 @@ func _plan() -> void:
 	path = [[0.3, 0.7, Vector2(300, 70)], [0.8, 1.5, Vector2(700, 450)], [2.1, 2.5, func() -> Vector2: return _land(MID + Vector2(7, 0))],
 		[2.9, 3.4, func() -> Vector2: return _spot("k_archer")], [3.8, 4.2, func() -> Vector2: return _first_archer()],
 		[4.8, 5.3, func() -> Vector2: return _spot("p_barrage")], [5.5, 6.0, func() -> Vector2: return _land(MID + Vector2(2, 0))],
-		[6.8, 7.2, func() -> Vector2: return _man()], [7.9, 8.5, func() -> Vector2: return _land(MID + Vector2(5, 6))], [9.0, 9.5, Vector2(760, 330)]]
+		[6.8, 7.2, Vector2(700, 420)], [7.9, 8.5, func() -> Vector2: return _land(MID + Vector2(5, 6))], [9.0, 9.5, Vector2(760, 330)]]
 	todo = [[0.75, _button.bind(true)], [1.55, _button.bind(false)], [2.0, _key.bind(KEY_A)], [2.6, _click], [4.35, _click], [5.4, _click], [6.1, _click],
-		[7.3, _click], [7.6, _key.bind(KEY_B)], [7.85, _key.bind(KEY_S)], [8.65, _click]]
+		[7.3, _click], [7.6, _key.bind(KEY_B)], [7.85, _key.bind(KEY_E)], [8.65, _click]]
 
 
 func _land(p: Vector2) -> Vector2:
 	return board.cam.unproject_position(Vector3(p.x, board.ground.height_at(p), p.y))
-
-
-func _man() -> Vector2:
-	var all: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.kind == "mechanic" and u.pos.distance_to(MID) < 20.0)
-	var b: Vector3 = play.select.body(all[0])
-	return Vector2(b.x, b.y)
 
 
 func _spot(id: String) -> Vector2:

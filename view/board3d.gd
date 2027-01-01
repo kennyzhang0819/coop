@@ -41,7 +41,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "gardener", "ore": "150", "oil": "0"} # from the command line
+var setup := {"me": "marshal", "ally": "gardener", "ore": "", "oil": ""} # ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -74,6 +74,8 @@ func _ready() -> void:
 			stress = Stress.new(self, int(a.substr(7)))
 			add_child(stress)
 			play.show_all(false)
+	if get_tree().current_scene == self and OS.get_cmdline_user_args().is_empty(): # a tool, a check or a start with words goes straight in
+		play.hud.menu.greet()
 
 
 ## Whether something is pressed besides Alt: then it is a ping or a power.
@@ -94,7 +96,11 @@ func open(name: String) -> void:
 	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
-	world.begin({"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1, "ore": float(setup.ore), "oil": float(setup.oil)})
+	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": 1}
+	for k: String in ["ore", "oil"]:
+		if setup[k] != "":
+			o[k] = float(setup[k])
+	world.begin(o)
 	clock.take(world)
 	dress()
 	play.begin()

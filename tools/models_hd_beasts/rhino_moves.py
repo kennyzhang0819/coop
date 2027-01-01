@@ -84,6 +84,48 @@ def clips(m):
         legs.set(p, "B.L", x=-0.05, pitch=20 * up)
         legs.set(p, "B.R", x=0.05, pitch=26 * up)
 
+    def attack2(p, t):
+        """The other blow: the horn goes low to one side and mows across all who stand before him."""
+        s = t * 0.61
+        back = ease(s, (0, 0), (0.13, 1, "out"), (0.235, 0, "in"))
+        sweep = ease(s, (0.13, 0), (0.25, 1, "in"), (0.34, 1.08, "out"), (0.61, 0))
+        shock = settle(s, 0.23, 1, 6, 9)
+        p.move("body", -0.05 * back + 0.13 * sweep, 0.05 * back - 0.07 * sweep, -0.07 * back - 0.05 * sweep)
+        p.turn("body", y=3 * back + 3 * sweep, z=12 * back - 15 * sweep, x=-3 * back + 5 * sweep + 1.5 * shock)
+        p.turn("chest", y=5 * back + 3 * sweep, z=12 * back - 14 * sweep)
+        p.turn("head", y=17 * back + 16 * sweep - 24 * math.sin(math.pi * min(max((s - 0.24) / 0.3, 0), 1)), z=24 * back - 30 * sweep, x=-14 * back + 26 * sweep)
+        p.turn("jaw", y=4 * back + 18 * sweep)
+        p.turn("tail", y=8, z=-34 * back + 46 * sweep)
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-26 * max(back, sweep))
+        flap(p, t, 1.3, 1)
+        hop = math.sin(math.pi * min(max((s - 0.13) / 0.12, 0), 1))
+        hop2 = math.sin(math.pi * min(max((s - 0.42) / 0.17, 0), 1))
+        fwd = ease(s, (0.13, 0), (0.25, 1), (0.42, 1), (0.59, 0))
+        legs.set(p, "F.L", x=0.16 * fwd, y=-0.05 * fwd, z=0.16 * hop + 0.05 * hop2, pitch=24 * hop)
+        legs.set(p, "F.R", x=-0.02 * fwd, y=-0.10 * fwd, z=0.05 * hop2, pitch=8 * fwd)
+        legs.set(p, "B.L", x=-0.05, pitch=12 * sweep)
+        legs.set(p, "B.R", x=0.05, pitch=18 * sweep)
+
+    def born(p, t):
+        """He heaves himself up, the rump first, as cattle do, and throws his head."""
+        s = t * 2.2
+        hind = ease(s, (0.10, 1), (0.70, 0))
+        fore = ease(s, (0.55, 1), (1.20, 0))
+        toss = ease(s, (1.05, 0), (1.25, -0.5), (1.45, 1), (1.65, 0.7), (2.05, 0))
+        sh = ease(s, (1.15, 0), (1.3, 1), (1.7, 0.6), (2.0, 0)) * math.sin(s * 38)
+        p.move("body", 0, 0, -0.20 * fore - 0.26 * hind)
+        p.turn("body", y=12 * fore * (1 - hind), x=2.5 * sh)
+        p.turn("chest", y=5 * fore, x=3 * sh)
+        p.turn("head", y=14 * fore - 20 * toss, x=5 * sh, z=6 * math.sin(s * 5) * fore)
+        p.turn("jaw", y=3 + 22 * max(0, toss))
+        p.turn("tail", y=12 * hind, z=12 * math.sin(s * 7))
+        for q, f in (("L", 1), ("R", -1)):
+            p.turn(f"ear.{q}", y=20 * fore, x=9 * sh * f)
+        flap(p, t, 1, 2)
+        for leg, on, x in (("F.L", fore, 0.34), ("F.R", fore, 0.22), ("B.L", hind, 0.26), ("B.R", hind, 0.20)):
+            legs.set(p, leg, x=x * on, y=(0.10 if leg[-1] == "L" else -0.10) * on)
+
     def death(p, t):
         """The knees go first. It ploughs down on its chin, the rump stays up a moment, then the whole hill tips over."""
         s = t * 2.0
@@ -157,6 +199,9 @@ def clips(m):
     m.clip("idle", 6.0, idle, True, trail(True))
     m.clip("walk", STRIDE / 4.13, walk, True, trail(True, (-12, 0, 0)))
     m.clip("attack", 0.61, attack, False, trail(False), hit=0.22)
+    m.clip("attack2", 0.61, attack2, False, trail(False), hit=0.22)
+    m.clip("born", 2.2, born, False, trail(False))
+    m.info["look"] = {"chest": 0.12, "head": 0.55}
     m.clip("death", 2.0, death, False, trail(False, (0, 0, 0)))
     m.clip("death2", 2.0, death2, False, trail(False, (0, 0, 0)))
     m.clip("death3", 2.4, death3, False, trail(False, (-2, 0, 2)))

@@ -14,6 +14,7 @@ const LANDS := {
 	"bell": [Color("9c6c49"), Color("bd946c"), Color("714632"), Color("56445a"), Color("7a5a5c")],
 	"painted": [Color("6d8747"), Color("92a354"), Color("8a8272"), Color("2d5d72"), Color("6a9f98")],
 }
+const Camps := preload("res://sim/camps.gd")
 const TRACK := Color("3d3836")
 const DOTS: Array[Color] = [Color("5fb4ff"), Color("5fe08a"), Color("ff5240"), Color("cfc6b8")]
 
@@ -134,6 +135,8 @@ func _draw() -> void:
 		_moss.update(Image.create_from_data(w.size.x, w.size.y, false, Image.FORMAT_L8, w.moss_map))
 	_dots.queue_redraw()
 	hud.draw_row(self)
+	for c: Dictionary in w.camps:
+		spots.append({"r": _camp(c), "id": "camp", "tip": _camp_tip.bind(c)})
 
 
 func _draw_dots() -> void:
@@ -147,7 +150,7 @@ func _draw_dots() -> void:
 		for o: RefCounted in w.units:
 			var res: bool = o.d.has("resource")
 			var mine: int = 0 if res else (2 if sel.has.has(o.id) else 1)
-			if mine != turn or o.hp <= 0.0 or not sel.shown(o):
+			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))
 			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else DOTS[mini(o.owner, 3)])
@@ -157,6 +160,14 @@ func _draw_dots() -> void:
 			if not res:
 				_dots.draw_rect(r.grow(1.0), Color(Brush.INK, 0.8))
 			_dots.draw_rect(r, col)
+	for c: Dictionary in w.camps: # where there is something to farm, full while the guards are in
+		var r := _camp(c)
+		if c.state != Camps.CLEARED:
+			Brush.picture(_dots, Brush.icon("camp_" + c.k), r)
+		else: # away: a dark spot that fills as its time runs
+			_dots.draw_circle(r.get_center(), r.size.x * 0.4, Color(Brush.INK, 0.75), true, -1.0, true)
+			var part: float = clampf(1.0 - (c.back - w.tick) / maxf(1.0, w.Defs.ticks(c.d.back)), 0.0, 1.0)
+			_dots.draw_arc(r.get_center(), r.size.x * 0.4, -PI / 2.0, -PI / 2.0 + TAU * part, 20, Color("ffcf5a"), maxf(1.0, hud.px(1.5)), true)
 	var a: Dictionary = hud.play.orders.aim
 	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Brush.GOOD, hud.u)
@@ -167,6 +178,22 @@ func _draw_dots() -> void:
 		for i in 2:
 			var q := fposmod(t * 1.2 + i * 0.5, 1.0)
 			_dots.draw_arc(at(p.p), lerpf(hud.px(16), hud.px(3), q), 0, TAU, 24, Color(p.col, q * minf(1.0, 4.0 - t)), maxf(1.0, hud.u * 1.5))
+		if p.k != "":
+			var b: float = hud.px(16)
+			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(4.0 - t, 0.0, 1.0)))
+
+
+func _camp(c: Dictionary) -> Rect2:
+	var b: float = hud.px(14)
+	return Rect2((at(c.at) - Vector2(b, b) / 2.0).round(), Vector2(b, b))
+
+
+func _camp_tip(c: Dictionary) -> Dictionary:
+	var w: RefCounted = hud.play.world
+	var left: float = (c.back - w.tick) * w.DT
+	var away: bool = c.state == Camps.CLEARED
+	return {"name": c.d.name, "costs": [["ore", str(int(c.d.pays[0]))], ["oil", str(int(c.d.pays[1]))]], "text": "" if away else c.d.text,
+		"more": "" if not away else ("Back in " + Brush.clock(ceilf(left)) if left > 0.0 else "Back when you have left")}
 
 
 ## The part of the land the camera sees, cut at the map's edge.

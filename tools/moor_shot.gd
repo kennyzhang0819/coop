@@ -67,6 +67,9 @@ func _still(out: String, kinds: PackedStringArray) -> void:
 		for k in kinds.size():
 			for i in 4:
 				var u: RefCounted = board.world.spawn(kinds[k], [0, 2][k % 2] if kinds.size() > 1 else [0, 2, 1, 0][i], place + Vector2((i - 1.5) * 2.6, (k - (kinds.size() - 1) / 2.0) * 2.4))
+				u.born = -999
+				if u.air: # drawn three metres up, it stands higher in the picture
+					u.pos = place + Vector2((i - 1.5) * maxf(2.6, float(board.Units.facts_of(u.d.art).wide) * 0.95), u.pos.y - place.y + 2.9)
 				u.face = [2.2, 0.7, 2.2 + PI, 0.2 + PI][i]
 				all.append(u)
 		for i in 2: # the camera goes there first: who is out of the picture is not put up
@@ -105,7 +108,7 @@ func _act(v: PackedStringArray) -> void:
 	for i in n:
 		mine.append(w.spawn(v[1], 0, w.near_free(SUN + Vector2(-5.5 - i / 4 * 1.5, (i % 4 - (mini(n, 4) - 1) / 2.0) * 1.8))))
 	for i in m:
-		foes.append(w.spawn(v[2], 2, w.near_free(SUN + Vector2(2.5, (i - (m - 1) / 2.0) * 2.2))))
+		foes.append(w.spawn(v[2], 2, w.near_free(SUN + Vector2(4.5 if w.units.back().air else 2.5, (i - (m - 1) / 2.0) * 2.2))))
 	w.command(0, {"c": "order", "units": mine.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": SUN + Vector2(2, 0)}})
 	w.command(2, {"c": "order", "units": foes.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": SUN}})
 	for i in frames * 2:
