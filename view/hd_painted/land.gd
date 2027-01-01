@@ -18,6 +18,14 @@ func shape(behind := true) -> void:
 	shore_image = Image.create_from_data(g.w, g.h, false, Image.FORMAT_L8, b)
 
 
+func _heap() -> void:
+	if look.get("tiers", false): # rock far from water rises a second time
+		for i in ground.rim.size():
+			if ground.rim[i] > 2.95:
+				ground.rim[i] = 99.0
+	super()
+
+
 ## Turf of high ground ends where one walks no more, so that a cliff has the whole gap to come down in.
 func _draw_back() -> void:
 	var g := ground
@@ -49,6 +57,8 @@ func paint() -> void:
 	var m := ground_mat
 	m.shader = load("res://view/shaders3d/painted_ground.gdshader")
 	m.set_shader_parameter("tiles", tiles())
+	if theme.has("steep"): # where the land drops behind the pieces
+		m.set_shader_parameter("rock", Color(String(theme.steep)))
 	shore = ImageTexture.create_from_image(shore_image)
 	materials = [m]
 	dress(m)
@@ -63,7 +73,7 @@ func tiles() -> Texture2DArray:
 		return _tiles
 	var all: Array[Image] = []
 	for n in 16:
-		var i := Kit.image("painted/ground_%d%d" % [n / 4, n % 4])
+		var i := Kit.image(theme.get("art", "painted/") + "ground_%d%d" % [n / 4, n % 4])
 		if Kit._can_pack() and not i.is_compressed():
 			i = i.duplicate()
 			i.clear_mipmaps()

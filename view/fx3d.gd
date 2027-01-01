@@ -19,7 +19,7 @@ const FALLS := 48
 const BUSY := 40 # weapons fired in a tick from which on each shows less
 const POD := 0.42 # seconds a pod falls
 const BIG := 1.3 # shots are bigger than life, or they are lost at the game's distance
-const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel"}
+const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel", "stone": "steel"}
 
 static var shake := "shake=1" in OS.get_cmdline_user_args() ## whether hits move the camera; nothing else does
 var now := 0.0
@@ -57,6 +57,7 @@ var _lights: Array[OmniLight3D] = []
 var _lit: Array = [] # per light {born, life, power}
 var _ore := {} # places of ore, for what is dug
 var _jolt := 0.0
+var _every: Array[Pool] = [] # all pools
 
 
 static var _grain: ImageTexture # kept, as the demo makes new effects whenever the style changes
@@ -299,7 +300,7 @@ func sees(p: Vector2) -> bool:
 
 
 static func race_of(u: RefCounted) -> String:
-	return u.d.race
+	return u.d.flesh
 
 
 # --- what happened in a tick ---
@@ -342,7 +343,7 @@ func _on_fire(e: Dictionary) -> void:
 			else:
 				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": tone, "w": 0.1 + 0.05 * u.r}
 		"l":
-			_line(u, a, b, look.what, e.w)
+			_line(u, a, b, look.what)
 		"w":
 			_sweep(a, b, Color("#" + look.what), float(e.w.sweep[0]))
 		"d":
@@ -416,41 +417,11 @@ func _wound(t: RefCounted, b: Vector3, n: int) -> void:
 				puff(Looks.SPARK, b, way * 1.6, 0.045, 0.03, 0.26, Looks.tone("gold"), 9.0, 1.0, 0.0, 0.7)
 
 
-func _line(u: RefCounted, a: Vector3, b: Vector3, what: String, w: Dictionary) -> void:
-	var way := b - a
-	way.y = 0.0
-	way = way.normalized()
+func _line(u: RefCounted, a: Vector3, b: Vector3, what: String) -> void:
 	match what:
-		"fire":
-			var blue: bool = world.players[u.owner].up("blue_flame") > 0
-			var tint := Color(0.3, 0.55, 1.0) if blue else Looks.tone("fire")
-			var far: float = float(w.r) + u.r
-			var y := ground.height_at(u.pos)
-			if w.has("cone"):
-				for i in 5:
-					var d := way.rotated(Vector3.UP, (i - 2) * 0.32)
-					streak(Looks.JET, a, u_at(u.pos, y + 0.3) + d * far, 0.62, 0.42, tint, 0.0, absf(i - 2) * 0.03)
-			else:
-				streak(Looks.JET, a, u_at(u.pos, y + 0.35) + way * far, 0.6, 0.5, tint)
-				for i in 3:
-					puff(Looks.FIRE, u_at(u.pos, y + 0.25) + way * far * (0.45 + i * 0.25), Vector3(0, 0.8, 0), 0.25, 0.6, 0.5, tint, -0.5, 1, 1, 0, 0.12 + i * 0.05)
-			mark(Looks.SCORCH, u_at(u.pos, y) + way * far * 0.65, far * 0.35, far * 0.35, 3.0, Color(0.05, 0.03, 0.02, 0.5))
-			light(a + way * far * 0.5, tint, 2.5, far, 0.35)
-		"spine": # a row of them breaks out of the ground
-			var far: float = float(w.r) + u.r
-			var n := int(far / 0.75)
-			for i in n:
-				var p := Vector2(u.pos.x + way.x * (0.6 + i * 0.75), u.pos.y + way.z * (0.6 + i * 0.75))
-				var g := land_at(p)
-				streak(Looks.SPINE, g - Vector3(0, 0.3, 0), g + Vector3(way.x * 0.45, _rng.randf_range(0.7, 1.15), way.z * 0.45), 0.2, 0.42, Looks.tone("bone"), 0.0, i * 0.03)
-				puff(Looks.SMOKE, g, spread(0.8, 1.0), 0.25, 0.6, 0.45, Color(0.5, 0.4, 0.28, 0.6), 0, 2, 0, 0, i * 0.03)
 		"tongue":
 			streak(Looks.TONGUE, a, b, 0.34, 0.4, Color(0.62, 0.2, 0.7) if race_of(u) == "blight" else Color(0.9, 0.32, 0.4))
 			puff(Looks.FLASH, b, Vector3.ZERO, 0.5, 0.6, 0.14, Color(1, 0.8, 0.7), 0, 1, 0, 0, 0.16)
-
-
-func u_at(p: Vector2, y: float) -> Vector3:
-	return Vector3(p.x, y, p.y)
 
 
 func _sweep(a: Vector3, b: Vector3, tint: Color, wide: float) -> void:
@@ -680,11 +651,11 @@ func _on_die(e: Dictionary) -> void:
 			puff(Looks.PETAL, at, spread(1.5, 2.0), 0.18, 0.1, 0.7, Looks.tone("blue"), -1.0, 2.0, 5)
 		return
 	if e.structure:
-		_collapse(g, r, d.race)
+		_collapse(g, r, d.flesh)
 		return
 	var mech: bool = "mech" in d.attrs
-	match d.race:
-		"humans", "neutral":
+	match d.flesh:
+		"humans", "neutral", "stone":
 			if mech:
 				burst(at, 0.7 + r * 0.9, "fire")
 				_debris(at, g.y, some(5 + r * 6), 3.6, Color(0.5, 0.38, 0.2), 0.1 + r * 0.07, 0.8, 0.0, 1.4)
@@ -695,12 +666,12 @@ func _on_die(e: Dictionary) -> void:
 				_debris(at, g.y, some(4), 2.4, Color(0.55, 0.42, 0.22), 0.09, 0.0, 0.0, 1.5)
 				_dust(g, 5, 0.55)
 		"beasts", "blight":
-			var tint := Color(0.62, 0.1, 0.06) if d.race == "beasts" else Color(0.45, 0.13, 0.55)
+			var tint := Color(0.62, 0.1, 0.06) if d.flesh == "beasts" else Color(0.45, 0.13, 0.55)
 			for i in some(10 + r * 9):
 				puff(Looks.DROP, at + spread(r * 0.6, 0.2), spread(4.0, 3.8) + Vector3(0, 1.6, 0), _rng.randf_range(0.06, 0.13) + r * 0.03, 0.04, _rng.randf_range(0.45, 0.7), tint, 11.0, 0.7)
-			_debris(at, g.y, some(3 + r * 4), 2.8, Color(0.8, 0.72, 0.55) if d.race == "beasts" else Color(0.42, 0.32, 0.45), 0.08 + r * 0.05, 0.0, 0.0, 2.2)
+			_debris(at, g.y, some(3 + r * 4), 2.8, Color(0.8, 0.72, 0.55) if d.flesh == "beasts" else Color(0.42, 0.32, 0.45), 0.08 + r * 0.05, 0.0, 0.0, 2.2)
 			mark(Looks.PUDDLE, g, r * 0.5, r * 1.5 + 0.25, 6.0, Color(tint.r * 0.6, tint.g * 0.6, tint.b * 0.6, 0.85), luck() * TAU)
-			if d.race == "blight":
+			if d.flesh == "blight":
 				puff(Looks.SMOKE, at, Vector3(0, 1.4, 0), r * 0.7, r * 1.6, 0.9, Color(0.36, 0.18, 0.44, 0.6), -0.6, 2)
 		"plants":
 			puff(Looks.GLOW, at, Vector3(0, 1.2, 0), r * 1.6, r * 2.4, 0.5, Looks.tone("cyan") * Color(1, 1, 1, 0.7))
@@ -715,7 +686,7 @@ func _on_die(e: Dictionary) -> void:
 		mark(Looks.SCORCH, g, r * 0.9, r * 0.9, 5.0, Color(0.05, 0.04, 0.035, 0.6), luck() * TAU, false, down)
 		if r > 1.0:
 			jolt(g, 0.16, down)
-		light(at, Looks.tone(RACES[d.race]), 2.5, 5.0, 0.3)
+		light(at, Looks.tone(RACES[d.flesh]), 2.5, 5.0, 0.3)
 
 
 ## Somebody is not there any more, and nobody killed him.
@@ -727,7 +698,7 @@ func _on_gone(e: Dictionary) -> void:
 		return
 	var d: Dictionary = world.Defs.UNITS[e.kind]
 	var at := land_at(e.pos, 0.5 + (Units.FLY if d.air else 0.0))
-	if d.race == "beasts":
+	if d.flesh == "beasts":
 		burst(at, 0.7, "bile")
 		return
 	var tint := Looks.tone("blue" if d.has("ghost") else "cyan")
@@ -868,7 +839,11 @@ func _on_spray(e: Dictionary) -> void:
 
 func _on_tongue(e: Dictionary) -> void:
 	if sees(e.pos) or sees(e.to):
-		streak(Looks.TONGUE, _over(e.pos), land_at(e.to, 0.8), 0.4, 0.5, Color(0.92, 0.35, 0.45))
+		var from := _over(e.pos)
+		for u: RefCounted in world.units:
+			if u.d.abilities.has("abduct") and u.pos.distance_to(e.pos) < 0.2 and units.tip_of(u.id) != Vector3.INF:
+				from = units.tip_of(u.id)
+		streak(Looks.TONGUE, from, land_at(e.to, 0.8), 0.2, 0.5, Color(0.86, 0.24, 0.32))
 		_dust(land_at(e.to), 6, 0.6)
 
 
@@ -990,11 +965,11 @@ func _on_built(e: Dictionary) -> void:
 		return
 	var d: Dictionary = world.Defs.UNITS[e.kind]
 	var g := land_at(e.pos)
-	var tint := Looks.tone(Looks.RACE_TONE[d.race])
+	var tint := Looks.tone(Looks.RACE_TONE[d.flesh])
 	mark(Looks.SHOCK, g, d.r * 0.8, d.r * 1.8, 0.5, tint.lerp(Color.WHITE, 0.4))
 	_dust(g, 12, d.r * 0.85)
 	for i in 12:
-		puff({"beasts": Looks.DROP, "plants": Looks.PETAL}.get(d.race, Looks.SPARK), g + spread(d.r, d.r), spread(2.0, 3.0), 0.16 if d.race != "humans" else 0.06, 0.08, 0.8, tint, 4.0, 1.5, 4, 0.4)
+		puff({"beasts": Looks.DROP, "plants": Looks.PETAL}.get(d.flesh, Looks.SPARK), g + spread(d.r, d.r), spread(2.0, 3.0), 0.16 if d.flesh != "humans" else 0.06, 0.08, 0.8, tint, 4.0, 1.5, 4, 0.4)
 
 
 func _on_dig(e: Dictionary) -> void:
@@ -1086,7 +1061,9 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	world = w
 	reveal = all
 	now += delta
-	for p: Pool in _pools():
+	if _every.is_empty():
+		_every.assign(_pools())
+	for p in _every:
 		if p.held:
 			p.start()
 	zones.show_all(part, delta)
@@ -1095,7 +1072,7 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	_show_shots(part)
 	_show_beams(delta)
 	_show_falls()
-	for p: Pool in _pools():
+	for p in _every:
 		p.show_now(now)
 	bars.show_all(w, units, cam)
 	moss.show_all(w, now, delta)
@@ -1139,7 +1116,7 @@ func _show_falls() -> void:
 		var up: Vector3 = (f.from - f.to).normalized()
 		var side := up.cross(Vector3.FORWARD).normalized()
 		solids.put(Transform3D(Basis(side, up, side.cross(up)).scaled(Vector3.ONE * f.size), at), Color(0, 0, 0.5, 0), _shell_tint(f.race))
-		streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, at + up * 7.0, at, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
+		_fall_tail(at + up * 6.0, at, f)
 	_falls = keep
 	for id: int in landing.keys():
 		var u: Variant = units.by_id.get(id)
@@ -1149,6 +1126,10 @@ func _show_falls() -> void:
 				u.n.visible = true
 		else:
 			u.n.visible = false
+
+
+func _fall_tail(a: Vector3, b: Vector3, f: Dictionary) -> void:
+	streak_now(Looks.SHELL if f.race == "humans" else Looks.TRACER, a, b, f.size * 0.42, Looks.tone(Looks.RACE_TONE[f.race]))
 
 
 func _shake(delta: float) -> void:

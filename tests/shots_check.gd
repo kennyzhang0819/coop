@@ -3,6 +3,7 @@ extends "res://tests/effects_check.gd"
 ## Shots, hits and deaths (view/fx_hd.gd): the same as effects_check.gd, and its own data.
 
 const Units := preload("res://view/units3d.gd")
+const Spells := preload("res://view/fx_spells.gd")
 const FxHd := preload("res://view/fx_hd.gd")
 const Shots := preload("res://view/shots_hd.gd")
 const Bodies := preload("res://view/fx_bodies.gd")
@@ -22,16 +23,14 @@ func data() -> void:
 	var styles: Array = Shots.WHO.values() + [Shots.SPIT, Shots.THORN, Shots.LIGHT, Shots.WHIRL]
 	ok(styles.all(func(s: Dictionary) -> bool: return "loose_" + s.loose in has and "hit_" + s.hit in has), "every shot has a way to leave and to hit")
 	ok(styles.all(func(s: Dictionary) -> bool: return s.body == "" or (s.body in FxHd.BODIES and Bodies.get_mesh(s.body).get_surface_count() > 0)), "and a body")
-	ok(FxHd.FILMS.size() <= 16, "the shader tells sixteen films apart")
+	ok(Spells.FILMS.size() <= 16, "the shader tells sixteen films apart")
+	ok(FxHd.PAINTED.all(func(f: int) -> bool: return f < Spells.FILMS.size()) and FxHd.PAINT.all(func(f: int) -> bool: return f < Spells.PAINTS.size()), "whatever a fight asks for is a painted film")
 	ok(Shots.WHAT.values().all(func(k: String) -> bool: return Shots.WHO.has(k)), "every weapon named has a style")
-	for n: String in FxHd.FILMS:
-		var i := FxHd._picture(n)
-		ok(i.get_width() == 1024 and i.get_height() == 1024, "film " + n)
+	ok(Spells.films().get_layers() == Spells.FILMS.size() and Spells.films().get_width() == 1024 and Spells.films().get_height() == 512, "every film is there")
 	var means: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art3d/fx/ground.json"))
 	for t in DirAccess.get_files_at("res://data/land/themes"):
 		var theme: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/land/themes/" + t))
-		ok(theme.ground.values().all(func(g: String) -> bool: return means.has(g)), "dust knows the colours of %s (else run tools/fx_hd/ground.py)" % t.get_basename())
-	ok(FxHd._picture("marks").get_size() == FxHd._picture("marks_n").get_size(), "marks and their relief")
+		ok(theme.ground.values().all(func(g: String) -> bool: return means.has(g)), "dust knows the colours of %s (else run tools/fx_painted/ground.py)" % t.get_basename())
 
 
 ## Who has three deaths dies the one that fits what killed him.

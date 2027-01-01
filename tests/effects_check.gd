@@ -7,6 +7,8 @@ const Looks := preload("res://view/fx_looks.gd")
 const Pool := preload("res://view/fx_pool.gd")
 const Defs := preload("res://sim/defs.gd")
 const MID := Vector2(62, 58)
+const SHOWN_BY_AREA := {"blast_charge": "charge", "ward": "ward", "wall_in": "wall", "nova_ball": "nova", "reveal": "reveal", "scan": "reveal", "stasis": "trap", "canopy": "canopy", "p_sunbeam": "burn"}
+const SHOWN_BY_CLIP := ["stim", "stim_heavy"] # and the fire at the feet, state_stim
 var bad := 0
 var board: Node
 var w: RefCounted
@@ -96,6 +98,24 @@ func tables() -> void:
 		for v: Array in s.values():
 			tones.append(v[1])
 	ok(tones.all(func(t: String) -> bool: return Looks.TONES.has(t)), "every tone is one there is")
+	gone.clear()
+	var drawn := {}
+	for g in ["humans", "beasts", "plants", "blight", "states"]:
+		for m: Dictionary in (load("res://view/spells/%s.gd" % g) as GDScript).get_script_method_list():
+			if drawn.has(m.name) and not m.name.begins_with("_"):
+				gone.append(m.name + " twice")
+			drawn[m.name] = true
+	for a: String in Defs.ABILITIES.keys() + Defs.POWERS.keys():
+		var ab: Dictionary = Defs.ABILITIES.get(a, {})
+		var zone: String = SHOWN_BY_AREA.get(a, "")
+		if not (drawn.has("cast_" + a) or drawn.has("done_" + a) or drawn.has("held_" + a) or ab.has("to") or ab.has("grow") or (zone != "" and (drawn.has("zone_" + zone) or drawn.has("area_" + zone)))):
+			if not a in SHOWN_BY_CLIP:
+				gone.append(a)
+	ok(gone.is_empty(), "each ability and power has a painted effect of its own %s" % [gone])
+	ok(["change_humans", "change_beasts", "change_plants", "changed_humans", "changed_beasts", "changed_plants", "strike_fire", "strike_gold", "strike_leaf"].all(func(f: String) -> bool: return drawn.has(f)), "and so has every change of form and every blow of a power")
+	var Spells: GDScript = load("res://view/fx_spells.gd")
+	ok(Spells.TAKES.keys().all(func(a: String) -> bool: return Defs.ABILITIES.has(a) or Defs.POWERS.has(a) or Looks.ZONES.has(a)), "a spell takes events only for what there is")
+
 	ok(Looks.CASTS.keys().all(func(a: String) -> bool: return Defs.ABILITIES.has(a)), "every cast is an ability")
 
 

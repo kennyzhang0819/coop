@@ -81,10 +81,13 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var team := 0
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
-	_want(team > 40, name + ": nothing in the owner's colour")
+	if kind.get("src", "-") == "": # guards of the camps are nobody's
+		_want(team == 0, name + ": wears an owner's colour and has none")
+	else:
+		_want(team > 40, name + ": nothing in the owner's colour")
 	var p: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
 	var clips: Array = ["idle", "death"] if house else ["idle", "walk", "attack", "death"]
-	if kind.has("rail") and not kind.has("w"): # trains shoot at nobody
+	if not house and not kind.has("w"): # a healer, a carrier
 		clips.erase("attack")
 	clips = clips + FORMS.get(name, []) + (["work"] if kind.get("worker", false) else [])
 	for c: String in clips + facts.clips.keys():

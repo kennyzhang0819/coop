@@ -45,17 +45,16 @@ void fragment() {
 	vec3 c = tint.rgb * tint.rgb;
 	float a = 0.0, add = 0.0;
 	if (k == 0) { // light that lingers
-		float core = smoothstep(0.42, 0.10, abs(y));
-		add = (pow(max(0.0, 1.0 - abs(y)), 2.2) * 0.75 + core * 0.9) * q * q * tint.a;
-		c = mix(c * 1.25, vec3(1.5), core * q * 0.7);
-		a = core * q * q * 0.35 * tint.a;
+		float in_ = smoothstep(1.0, 0.80, abs(y)), core = smoothstep(0.50, 0.36, abs(y));
+		c = mix(c * 1.15, mix(c, vec3(1.0), 0.6) * 1.8, core);
+		a = in_ * min(1.0, q * 2.2) * min(1.0, tint.a) * 0.85;
+		add = a;
 	} else if (k == 1) { // smoke that spreads and tears
-		float g = texture(grain, vec2(along * 0.22 + kind.z, y * 0.16 + kind.z * 3.0 + p * 0.10)).r;
-		float g2 = texture(grain, vec2(along * 0.31 + kind.z, y * 0.21 - p * 0.15)).r;
-		float e = 1.0 - abs(y) + (g - 0.5) * 1.0 + (g2 - 0.5) * 0.5 - p * 1.05;
-		a = smoothstep(0.0, 0.45, e) * tint.a * smoothstep(0.0, 0.05, p) * smoothstep(0.0, 0.4, along);
-		float lit = clamp(0.62 + y * -0.30 + (g2 - 0.5) * 0.7, 0.2, 1.1);
-		c = c * lit * 1.35 + vec3(1.6, 0.42, 0.06) * kind.y * smoothstep(0.16, 0.0, p);
+		float g = texture(grain, vec2(along * 0.16 + kind.z, y * 0.14 + kind.z * 3.0 + p * 0.10)).r;
+		float e = 1.0 - abs(y) + (g - 0.5) * 1.5 - p * 1.15;
+		a = smoothstep(0.0, 0.07, e) * min(1.0, tint.a * 1.25) * smoothstep(0.0, 0.05, p) * smoothstep(0.0, 0.4, along);
+		float lit = y * -0.5 + (g - 0.5) * 1.4; // three tones, the light from above
+		c = c * (0.62 + 0.34 * smoothstep(-0.22, -0.14, lit) + 0.40 * smoothstep(0.20, 0.28, lit)) + vec3(1.4, 0.36, 0.05) * kind.y * smoothstep(0.16, 0.08, p);
 		add = a;
 	} else if (k == 2) { // the air a blade cuts
 		float g = texture(grain, vec2(along * 0.5 + kind.z, y * 0.5)).r;
@@ -66,14 +65,21 @@ void fragment() {
 	} else { // a beam; the hotter, the whiter and wilder
 		float h = kind.y;
 		float g = texture(grain, vec2(along * 0.16 - now * (2.2 + 2.0 * h), y * 0.12 + kind.z)).r;
-		float g2 = texture(grain, vec2(along * 0.5 - now * 4.0, y * 0.3 + now * 0.7)).r;
-		float ends = smoothstep(0.0, 0.25, along) * tint.a;
-		float s = abs(y + (g - 0.5) * 0.35 * h) / (0.82 + 0.35 * (g2 - 0.5));
-		float core = smoothstep(0.24 + 0.10 * h, 0.08, s);
-		float sheath = pow(max(0.0, 1.0 - s), 1.6);
-		add = (core + sheath * (0.55 + 0.9 * smoothstep(0.45, 0.7, g))) * ends;
-		c = mix(c * (1.1 + 0.8 * h), vec3(1.7 + h * 0.8), core * (0.75 + 0.25 * h));
-		a = core * 0.65 * ends;
+		float beat = 0.93 + 0.07 * sin(now * 53.0 + kind.z * 20.0 + along * 0.8);
+		float s = abs(y + (g - 0.5) * 0.22) / ((0.44 + 0.34 * (g - 0.3)) * beat); // a saturated edge, a body, a narrow core far over 1
+		float in_ = smoothstep(1.0, 0.90, s) * smoothstep(0.0, 0.25, along) * tint.a;
+		vec3 own = tint.rgb * tint.rgb;
+		own = max(own - vec3(min(own.r, min(own.g, own.b))) * 0.55, vec3(0.0));
+		c = mix(own * 0.75, own * 1.7 + 0.06, smoothstep(0.84, 0.74, s));
+		float core = smoothstep(0.34 + 0.12 * h, 0.24 + 0.12 * h, s);
+		c = mix(c, mix(own, vec3(1.0), 0.80) * (2.3 + 1.2 * h), core);
+		float halo = pow(max(0.0, 1.0 - abs(y)), 2.0) * 0.55 * smoothstep(0.0, 0.4, along) * tint.a;
+		c = c * in_ + own * halo * (1.0 - in_);
+		add = 1.0;
+		a = in_;
+		if (max(in_, halo) < 0.01) {
+			discard;
+		}
 	}
 	if (max(a, add) < 0.004) {
 		discard;

@@ -10,24 +10,26 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer | - | Snap Mine, Rover, Thunderer, Ambulance, Bomber, Hacker, Gunship, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber | - | Hacker, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer | - | Blowfly, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Impostor, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor | - | Blowfly, Sporecap, Brood Nest, Locust, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider | - | Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
 | Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
-| Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
+| Blight and the missions' | Buildings | Wound, Blight Den | - | Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
+| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Stone Brothers](images/units/stone_brother.jpg) | - | - |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
 | Land | |
 | --- | --- |
 | moor | painted, the whole map |
-| foundry, mesa | HD |
+| mesa | painted, all of it |
+| foundry | HD |
 | trains, nights, bell | built by rule with older textures |
 
-Effects, moss, ore and vents are shared by all and not painted yet.
+Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
 
 ## What Riot says of it
 
@@ -61,7 +63,7 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 | units | 0.15 to 0.85 | up to 0.75 | highest at head and weapon, darker and calmer to the feet |
 | effects | up to 0.95 | up to 0.90 | the heart of a hit, short |
 
-- The owner's colour covers about a quarter of a unit as the game's camera sees it, in few large pieces.
+- **A unit has colours of its own, and wears its owner's only as a badge** (the owner of the game, 1 January 2027: "the whole units design is just a color that can change ... units should still have identity"). 8 to 12 percent of what the camera sees, 15 at most, in ONE place that is a thing somebody would dye: a scarf, a sail, a plume, a stripe of war paint. Never the mane, the wings, the whole cloak or the body. What is left gets the unit's own colour, so that one could name it from a patch of it. Test: in blue and in red it is plainly the same creature. Measure: `tools/team_share.gd`. The foe is always the Blight, known by its violet and its dead, so sides are told apart without more.
 - The land is zoned by colour: one family for open ways, another for the wild, a cool one for water. One knows where one is without a minimap.
 - Judge at the game's camera first, in grey as well as in colour: squint, and units must still come off the ground.
 - As light as HD or lighter: no more triangles, 1024 pictures at most for a unit, one material.
@@ -105,6 +107,19 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
 - **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
 
+## The mesa
+
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole and its places](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+
+- **Walked ground is pale and calm, rock is red and dark**: in grey one still sees where one can walk. Long quiet sand with a few painted ripples, small stones only under the cliffs. Two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`).
+- **Sandstone** lies in few thick beds, broken square, each a step back from the one below; rust and wine at the sides, a narrow light edge, a crack or two on the flat tops. All pieces part at the same heights (`BREAKS`), so that beds run on from one to the next.
+- **In the plan**: `river` (lanes of silt along its bed), `steps` (a stair), `casts` (the shadow of what stands alone), `glow` (firelight), `fires` (flat tongues in three tones, `painted_fire.gdshader`), `built_on` (paved up to what stands there), `gates` (no cliff there), `pools` (where water lies; else it lies everywhere).
+- **The abyss** (`abyss` in the plan, `painted_abyss.gdshader`): the cliff goes down 5 m into violet haze, and needles of rock stand in it with their heads in the sun.
+- **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
+- **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river. No camps: `data/camps.json` has none for the mesa.
+
+Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+
 ## How to paint a unit, step by step
 
 Written by the maker of the first five and of the two Beasts.
@@ -120,7 +135,7 @@ Written by the maker of the first five and of the two Beasts.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 
-**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a quarter of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
+**A good one** is told by its outline at the game's distance, without colour. It has a face or head of its own in few large planes, with lit eyes; head and weapon have the strongest contrast, feet the least. The owner's colour lies on about a tenth of what the camera sees, in few large pieces that look up. Three or four main colours, nothing black, nothing white but what shines. No light is painted in: the sun comes from `painted_light.gdshaderinc`; the picture holds only hollows, edge strokes and calmer feet (`brush.finish`). No more triangles than HD, the same clips. Small units need more: lighter cloth, brighter eyes (`louder` in `basic.py`).
 
 **Commonest mistakes.** Judged near by: what looks rich there is mush at the game's distance, and in grey it shows at once. Made by adding: folds, marks and extra plates look stuck on; take away first, then make what is left bigger. Pale warm places turn golden, as saturation is raised twice: keep bone and pale hide nearly grey in the skin (`bony` in `brute.py`). Also: a longer weapon reaches under the ground (make it broader); a bigger head hides in what hangs before it; a part made bigger alone leaves its neighbour.
 
@@ -130,7 +145,7 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
-Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg),
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg),
 
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
@@ -152,6 +167,12 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Raider](images/units/raider.jpg)
 ![Buggy](images/units/buggy.jpg)
 ![Flamer](images/units/flamer.jpg)
+![Ambulance](images/units/ambulance.jpg)
+![Rover](images/units/rover.jpg)
+![Chopper](images/units/chopper.jpg)
+![Thunderer](images/units/thunderer.jpg)
+![Snapmine](images/units/snapmine.jpg)
+![Bomber](images/units/bomber.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -162,6 +183,12 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Marksman | the brass glass on his arbalest | its stock, in strips of hide | `snipe` (on a knee, fires as the wait ends), `nuke` (a loop, with a red thread from his glass), `blackout`, `cloak` (a turn on his heel) |
 | Raider | the springs under his boots | one of them, with a cuff of copper | `blast_charge` (underhand, the bomb flies from his hand), `leap` (played by `_leap` in `view/units3d.gd` when the ground steps up or down under who walks over cliffs) |
 | Buggy, Flamer | the brass salamander that spits the fire | the tank | one machine and one man, two bodies from one script: `to_flamer`, `to_buggy` fold wheels, prow and tank onto him and back, so that nothing is swapped. `RESET` holds how each stands |
+| Ambulance | the lantern of healing light at the bow | the balloon, darned twice | `load` and `unload` let a basket down on ropes; bones `jet`, `jet2` are where the fire of its `boost` comes out; the healing beam leaves from the lantern (`tip`) |
+| Rover | the falcon's eye under its hood | the right mudguard | `lock_on` throws the hood open, `l_idle`, `l_walk`, `l_attack` keep it so while `locking` lasts (`MOODS` in `view/units3d.gd`); the red line leaves from the bone `eye` |
+| Gunship | the screws, each cut from one cloth | the right screw, a plate on the flank | a fish has no hips: `tail1`, `tail2` sway behind the hull, a quarter of a beat late each. `cloak_ship` runs as a shiver from snout to tail |
+| Thunderer | the rose window, its face | the right bell, cracked and clamped | the bells are the guns and swing on after each shot; rockets at flyers leave from the organ (bones `pipe`, `pipe2`); `barrage` is a loop, one bell each 0.4 s |
+| Snap Mine | the key that winds it up | the right shell | `set` screws it into the ground and draws the spring, three clicks; the jaws are the form: shut it walks, open it lies in wait. Its lining wears the owner's colour too. Three deaths, two more dug in (`s_death`, `s_death2`) |
+| Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.

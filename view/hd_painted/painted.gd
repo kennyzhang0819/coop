@@ -19,7 +19,7 @@ func _steps() -> void:
 	land = l
 	builder = b
 	var fresh := [false]
-	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]), func() -> Dictionary:
+	var kept := Kept.keep("hd", built_from(ground.key, ["res://view/hd_painted/"]) + Kept.files(Kit.DIR + "painted/", [".glb"]) + Kept.files(Kit.DIR + String(theme.get("art", "painted/")), [".glb"]), func() -> Dictionary:
 		fresh[0] = true
 		_build()
 		return {"land": Kept.state(l), "builder": Kept.state(b, ["theme"])})
@@ -38,11 +38,18 @@ func _steps() -> void:
 	air = a
 	node.add_child(a)
 	_resources()
-	for k: String in ["rocks", "stones", "ore", "seep", "oil"]: # made now, so that fog reaches what a unit brings along later
-		b.material("painted/" + k)
+	var art: String = theme.get("art", "painted/")
+	for k: String in [art + "rocks", art + "stones", "painted/ore", "painted/seep", "painted/oil"]: # made now, so that fog reaches what a unit brings along later
+		b.material(k)
 	materials = l.materials + b.materials + a.materials
 	materials.append_array([_crystal, _gas])
-	_water()
+	if look.has("abyss"):
+		_abyss(look.abyss)
+		for q: Array in look.get("pools", []):
+			_pool(Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1]))
+	else:
+		_pool(Rect2(Vector2.ZERO, Vector2(ground.size)).grow(Ground.PAD))
+	_fires(look.get("fires", []))
 	_note("rest", t)
 
 
@@ -60,7 +67,7 @@ func _build() -> void:
 
 ## The painted shade as one small picture of the map, for units to stand in (view/shaders3d/painted_light.gdshaderinc).
 func _sunny() -> void:
-	var i := Kit.image("painted/open").duplicate() as Image
+	var i := Kit.image(theme.get("art", "painted/") + "open").duplicate() as Image
 	if i.is_compressed(): # from the second start on (Kit.image)
 		i.decompress()
 	i.clear_mipmaps()
@@ -69,7 +76,51 @@ func _sunny() -> void:
 	look["open_box"] = Vector4(-8, -16, 184, 176) # as tools/hd_map/painted/ground.py has it
 
 
-func _water() -> void:
+func _plane(named: String, m: ShaderMaterial, box: Rect2, y: float) -> void:
+	var p := PlaneMesh.new()
+	p.size = box.size
+	var i := MeshInstance3D.new()
+	i.mesh = p
+	i.name = named
+	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.position = Vector3(box.get_center().x, y, box.get_center().y)
+	node.add_child(i)
+	materials.append(m)
+
+
+## Where the land ends: haze far below it.
+func _abyss(q: Array) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_abyss.gdshader")
+	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
+	_plane("abyss", m, Rect2(q[0], q[1], q[2] - q[0], q[3] - q[1]), PaintedBuilder.HAZE)
+
+
+## Where fires burn, each [x, y, height, size].
+func _fires(all: Array) -> void:
+	if all.is_empty():
+		return
+	var m := ShaderMaterial.new()
+	m.shader = load("res://view/shaders3d/painted_fire.gdshader")
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = QuadMesh.new()
+	many.instance_count = all.size()
+	for i in all.size():
+		var q: Array = all[i]
+		many.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * float(q[3])), Vector3(q[0], q[2], q[1])))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = many
+	n.name = "fires"
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.extra_cull_margin = 2.0
+	node.add_child(n)
+	materials.append(m)
+
+
+func _pool(box: Rect2) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://view/shaders3d/painted_water.gdshader")
 	m.set_shader_parameter("clouds", Kit.texture("painted/clouds"))
@@ -82,16 +133,7 @@ func _water() -> void:
 		stones.append(Vector3(q[0], q[1], q[2]))
 	stones.resize(32)
 	m.set_shader_parameter("stones", stones)
-	var p := PlaneMesh.new()
-	p.size = Vector2(ground.size) + Vector2.ONE * Ground.PAD * 2.0
-	var i := MeshInstance3D.new()
-	i.mesh = p
-	i.name = "water"
-	i.material_override = m
-	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	i.position = Vector3(ground.size.x / 2.0, look.water, ground.size.y / 2.0)
-	node.add_child(i)
-	materials.append(m)
+	_plane("water", m, box, look.water)
 
 
 ## Ore with stones at its foot, and the seep oil is pumped from: dark, with warm breath.
@@ -107,5 +149,5 @@ func resource(ore: bool, id: int, p: Vector2) -> Node3D:
 	for i in 3:
 		var a := i * 2.1 + id
 		var s := 0.30 + 0.12 * absf(sin(id * 1.7 + i))
-		_piece(n, "painted/stones/stone_" + ["a", "b", "c"][(i + id) % 3], Transform3D(Basis(Vector3.UP, a * 2.0).scaled(Vector3.ONE * s), Vector3(cos(a) * 0.82, -0.04, sin(a) * 0.42)))
+		_piece(n, theme.get("art", "painted/") + "stones/stone_" + ["a", "b", "c"][(i + id) % 3], Transform3D(Basis(Vector3.UP, a * 2.0).scaled(Vector3.ONE * s), Vector3(cos(a) * 0.82, -0.04, sin(a) * 0.42)))
 	return n

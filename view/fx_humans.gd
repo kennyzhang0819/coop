@@ -1,6 +1,8 @@
 extends RefCounted
 ## What the abilities of the Humans look like, beside the clips of who casts them: cast_<ability>(fx, unit, event), called by fx_hd.gd.
 
+const Looks := preload("res://view/fx_looks.gd")
+
 const STEAM := Color(0.86, 0.84, 0.84, 0.62)
 
 
@@ -54,3 +56,24 @@ static func cast_blackout(fx: Node3D, u: RefCounted, e: Dictionary) -> void:
 static func cast_cloak(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
 	var g: Vector3 = fx.land_at(u.pos, 0.1)
 	fx.film(fx.RING, g, 0.5, 1.1, 0.45, Color(0.55, 0.80, 0.95, 0.5), fx.DUST, 0.05, Vector3.ZERO, fx.FLAT, fx.luck() * TAU)
+
+
+## Locked on, the Rover hits without a shot in the sim: now from this quiver, now from that, too fast to follow.
+static func locked(fx: Node3D, u: RefCounted, t: RefCounted, e: Dictionary) -> void:
+	var a: Vector3 = fx.units.place_of(u.id, "tip" if (fx.world.tick / 8) % 2 == 0 else "tip2", fx.tip_of(u))
+	var b: Vector3 = fx.body_of(t) + fx.spread(t.r * 0.5, t.r * 0.4)
+	fx._gun(a, (b - a).normalized(), 0.5)
+	fx.streak(Looks.BEAM, a, b, 0.10, 0.10, Color(1.0, 0.72, 0.35))
+	var n := clampi(int(a.distance_to(b)), 3, 16)
+	for i in n:
+		var k := (i + 0.5) / n
+		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), 0.10, 0.26, 0.26, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
+	fx.later(0.07, func() -> void:
+		var o: Dictionary = fx._new_shot({"u": u, "fx": e.w.fx, "to": e.to, "p": e.to, "was": e.pos, "t": e.t, "v": 22.0, "arc": false})
+		o.h = b.y
+		fx._hit(o, e.to))
+
+
+static func toll(fx: Node3D, a: Vector3, way: Vector3, s: float) -> void:
+	fx._gun(a, way, 1.3 * s)
+	fx.film(fx.RING, a + way * 0.25, 0.35 * s, 1.5 * s, 0.32, Color(1.0, 0.86, 0.55, 0.5), fx.DUST, 0.0, way * 1.5, fx.FACE, fx.luck() * TAU)

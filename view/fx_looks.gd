@@ -85,11 +85,11 @@ const SHOTS := {
 	"spin_plants_new/glaive": [BLADE, "green", 0.42, 1.8, 0, "petal", ""],
 	"storm_plants/storm": [POLLEN, "night", 0.42, 2.0, 1, "bloom", "pollen"],
 }
-const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "blight": "rot", "neutral": "steel"}
+const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "blight": "rot", "neutral": "steel", "stone": "steel"}
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 17, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16}
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16}
 const ZONES_ELSEWHERE := {"moss": "it is ground, drawn by moss3d.gd"}
 const FIELD := 14
 const SUNNY := 15

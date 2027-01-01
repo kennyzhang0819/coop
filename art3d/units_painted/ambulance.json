@@ -1,0 +1,54 @@
+{
+ "faction": "humans",
+ "height": 2.14,
+ "wide": 2.53,
+ "tris": 5116,
+ "parts": 49,
+ "bones": 17,
+ "air": true,
+ "down": 1.0,
+ "clips": {
+  "idle": {
+   "seconds": 4.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "heal": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "load": {
+   "seconds": 1.1,
+   "loop": false,
+   "hit": 0.45,
+   "upper": "ship"
+  },
+  "unload": {
+   "seconds": 1.0,
+   "loop": false,
+   "hit": 0.2,
+   "upper": "ship"
+  },
+  "boost": {
+   "seconds": 1.0,
+   "loop": false,
+   "hit": 0.1,
+   "upper": "ship"
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.8,
+   "loop": false
+  }
+ }
+}
