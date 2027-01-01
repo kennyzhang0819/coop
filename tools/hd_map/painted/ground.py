@@ -471,6 +471,8 @@ def tile(row, column):
         drawn.lay(c, img, hard)
         drawn.grow(c, img, hard, f)
         img = img * f["light"]
+        if "after" in f:
+            img = f["after"](img)
     return np.clip(img[MORE:-MORE, MORE:-MORE], 0, 1)
 
 

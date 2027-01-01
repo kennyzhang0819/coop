@@ -8,6 +8,12 @@ from scipy import ndimage as nd
 
 import ground as G
 from ground import col, mix, step
+import drawn as D
+
+D.STONE = [col(h) for h in ("#8d7568", "#84706a", "#967e6e", "#7b6a66", "#8a7c74")]  # brick, burnt dark
+D.PALE, D.DARK = col("#9d9a90"), col("#666f72")
+D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#56684f"), col("#413c40"), "gear", 0.45
+COOL, FAR, WARM = np.array([0.53, 0.65, 0.74]), np.array([0.43, 0.56, 0.66]), np.array([1.38, 1.16, 0.84])
 
 G.OUT = os.path.join(G.ROOT, "art3d", "hd", "painted_foundry")
 G.PLAN = json.load(open(os.path.join(G.ROOT, "data", "land", "painted", "foundry.json")))
@@ -55,6 +61,11 @@ def shapes(c):
     for x0, y0, x1, y1, *_ in G.PLAN.get("flats", []):
         walk = walk.copy()
         walk[int(max(0, y0)):int(y1), int(max(0, x0)):int(x1)] |= ~gone[int(max(0, y0)):int(y1), int(max(0, x0)):int(x1)]
+    for x0, y0, x1, y1, tier in G.PLAN.get("islands", []) + G.PLAN.get("nooks", []):  # floor under what stands there
+        walk = walk.copy()
+        part = (slice(max(0, round(y0)), max(0, round(y1))), slice(max(0, round(x0)), max(0, round(x1))))
+        walk[part] = True
+        high[part] |= tier == 2
     up = c.field(high | ramp, 0.6) + 0.5
     rock, void = c.field(~walk & ~gone, 0.9), c.field(gone, 0.5)
     way, ang = G.road(c, G.PLAN["roads"])
@@ -68,13 +79,14 @@ def shapes(c):
     seam, own, rivet, size, mx, my = plates(c.x, c.y, n3)
     sheet = mix(mix(IRON * full, GREEN, step(0.50, 0.66, c.noise(13, 73)) * 0.75), IRONLIT, step(0.52, 0.72, n1) * 0.6)
     sheet = mix(sheet * (0.96 + 0.08 * own)[..., None], WORN, worn * 0.5)
-    seen = step(0.30, 0.55, c.noise(8.0, 74) + np.where(size > 30, 0.0, 0.10)) * (1 - worn * 0.5)  # elsewhere dust has filled the seams
+    seen = 0.0 * step(0.30, 0.55, c.noise(8.0, 74) + np.where(size > 30, 0.0, 0.10)) * (1 - worn * 0.5)  # elsewhere dust has filled the seams
     sheet = mix(sheet, IRONLIT * 1.05, step(-0.18, -0.10, seam) * 0.40 * seen)
     sheet = mix(sheet, SEAM, step(-0.075, -0.035, seam) * 0.80 * seen)
     sheet = mix(sheet, SEAM * 1.1, step(0.085, 0.055, rivet) * 0.6 * seen)
-    gone_ = ((own > 0.985) & (size < 9)).astype(float)  # a plate that is missing, one that sank
+    sheet = mix(sheet * np.array([0.80, 0.80, 0.80]), CINDER, step(0.45, 0.65, n2) * 0.5)  # what lies under the plates
+    gone_ = ((own > 9) & (size < 9)).astype(float)  # a plate that is missing, one that sank
     sheet = mix(sheet, mix(DEEP * full, CINDER, n3) * mix(full, np.array([0.55, 0.60, 0.68]), step(-0.45, -0.05, seam) * 0.8), gone_ * step(-0.03, -0.07, seam))
-    sank = ((own < 0.03) & (size < 20)).astype(float)
+    sank = ((own < -1) & (size < 20)).astype(float)
     sheet = sheet * mix(full, np.array([0.80, 0.84, 0.88]), sank * (0.6 + 0.4 * step(-0.5, -0.1, seam)))
     lies = c.noise(25, 71) * 0.85 + n2 * 0.15 + 0.10 * worn - 0.52  # where old floor lies open, in few large fields
     drift = (c.noise(2.6, 77) - 0.5) * 0.16 + (n3 - 0.5) * 0.05  # cinders blown over its rim
@@ -156,16 +168,9 @@ def shapes(c):
     g = G.camps(c, g, rock, n2, n3)
     for _, x0, y0 in G.PLAN["camps"]:  # the brush shows where the floor is gone
         crisp = crisp * (1 - 0.8 * step(4.2, 3.2, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
-    for x0, y0, r0 in G.PLAN["blight"]:  # where it has settled: the floor sickly pale and violet, feelers under it like veins
-        d = np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n2 - 0.5) * 5.0 + (n3 - 0.5) * 1.5
-        k = step(r0, r0 - 2.5, d) * step(0.1, -0.3, rock) * step(0.1, -0.3, void)
-        sick = mix(mix(col("#87748a") * full, col("#a08ca4"), step(0.48, 0.70, n1 * 0.5 + n2 * 0.5)), col("#6a5876"), step(0.44, 0.30, n2))
-        g = mix(g, sick, k * 0.88)
-        vein = np.minimum(np.abs(c.noise(5.0, 81, 2) - 0.5), np.abs(c.noise(3.1, 82, 2) - 0.5) * 1.4)
-        g = mix(g, col("#5b4570"), step(0.045, 0.020, vein) * k * 0.75)
-        g = mix(g, col("#b08ad8"), step(0.016, 0.006, vein) * k * 0.80)
-        g = mix(g, col("#594668"), step(0.9, 0.2, np.abs(d - r0 + 1.2)) * 0.35 * step(0.1, -0.3, rock))
-        crisp = crisp * (1 - 0.75 * k)
+    trod = np.zeros_like(rock)
+    for _, x0, y0 in G.PLAN["camps"]:
+        trod = np.maximum(trod, step(4.3, 3.0, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
     shade, dark, contact, pool = G.cast(c, up, n2, n3)
     shade = shade * (0.45 + 0.55 * step(0.43, 0.60, shade))
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1) * (1 - 0.4 * step(0.0, 0.4, rock)) * step(0.3, -0.1, void)
@@ -182,58 +187,49 @@ def shapes(c):
     falls = step(-0.6, -2.4, c.field(low_end, 0.6))
     deep = step(1.3, 0.1, -up) * step(0.05, -0.1, up) * falls
     shade = np.maximum(shade * falls, deep * 0.5)
-    shaded = g * mix(full, G.SHADE, shade)
+    off = way
+    for q in G.PLAN.get("floors", []) + G.PLAN.get("squares", []):
+        off = np.minimum(off, np.hypot(c.x - q[0], c.y - q[1]) - q[2])
+    for y0, y1 in G.PLAN["rails"]:
+        off = np.minimum(off, np.abs(c.y - (y0 + y1) / 2) - 5)
+    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.58, 0.78, pool) * 0.20)
+    day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
+    light = day * mix(full, G.SHADE, shade)
     molten = np.zeros_like(rock)
-    for q in G.PLAN.get("molten", []):  # gutters in the floor with iron lips, plates across them where one walks
+    hot = []
+    for q in G.PLAN.get("molten", []):
         d, run = G.road(c, [{"wide": q["wide"], "line": q["line"]}])
-        u = c.x * np.cos(run) + c.y * np.sin(run)
-        over = step(0.42, 0.36, np.abs((u / q.get("every", 3.0)) % 1 - 0.5) * q.get("every", 3.0) / q.get("plate", 1.5))
-        lip = step(0.36, 0.30, d) * step(-0.02, 0.04, d)
-        heat = mix(mix(MOLTEN[2] * full, MOLTEN[1], step(-0.02, -0.16, d + (n3 - 0.5) * 0.12)), MOLTEN[0], step(-0.16, -0.30, d + (c.noise(1.2, 72) - 0.5) * 0.35))
-        flow = step(0.03, -0.03, d) * (1 - over)
-        shaded = shaded + MOLTEN[1] * (step(1.9, 0.0, d) * 0.30 * (1 - flow))[..., None]
-        shaded = mix(shaded, SEAM * 0.9, lip * 0.9)
-        shaded = mix(shaded, mix(IRON * full, IRONLIT, step(-0.2, 0.3, d)) * 0.95, step(0.34, 0.28, d) * over)
-        shaded = mix(shaded, heat, flow)
-        crisp, molten = np.maximum(crisp, step(0.5, 0.3, d)), np.maximum(molten, step(1.9, 0.0, d))
-    for x0, y0, q in G.PLAN.get("glow", []):
-        shaded = shaded + col("#ff9a44") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.5) * 0.24)[..., None]
+        hot.append((q, d, run))
+        molten = np.maximum(molten, step(1.9, 0.0, d))
+
+    def after(shaded):
+        """What shines by itself."""
+        for q, d, run in hot:
+            u = c.x * np.cos(run) + c.y * np.sin(run)
+            over = step(0.42, 0.36, np.abs((u / q.get("every", 3.0)) % 1 - 0.5) * q.get("every", 3.0) / q.get("plate", 1.5))
+            lip = step(0.36, 0.30, d) * step(-0.02, 0.04, d)
+            heat = mix(mix(MOLTEN[2] * full, MOLTEN[1], step(-0.02, -0.16, d + (n3 - 0.5) * 0.12)), MOLTEN[0], step(-0.16, -0.30, d + (c.noise(1.2, 72) - 0.5) * 0.35))
+            flow = step(0.03, -0.03, d) * (1 - over)
+            shaded = shaded + MOLTEN[1] * (step(1.9, 0.0, d) * 0.30 * (1 - flow))[..., None]
+            shaded = mix(shaded, SEAM * 0.8, lip * 0.9)
+            shaded = mix(shaded, mix(IRON * full, IRONLIT, step(-0.2, 0.3, d)) * 0.62, step(0.34, 0.28, d) * over)
+            shaded = mix(shaded, heat, flow)
+        for x0, y0, q in G.PLAN.get("glow", []):
+            shaded = shaded + col("#ff9a44") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.5) * 0.24)[..., None]
+        return shaded
+    shaded = after(g * light)
+    for q, d, _ in hot:
+        crisp = np.maximum(crisp, step(0.5, 0.3, d))
     sun = np.maximum(1 - np.maximum(shade, deep * 0.6), molten * 0.9)
     lie = np.where(worn > 0.5, ang, 0.3 + (n1 - 0.5) * 1.2)
     c.crisp = 0.35 + 0.53 * crisp
-    return shaded, sun, {"way": way, "near": np.full(c.x.shape, 9.0), "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": worn, "lie": lie}
+    return shaded, sun, {"way": way, "near": np.full(c.x.shape, 9.0), "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": worn, "lie": lie,
+                         "base": g, "light": light, "after": after, "day": day, "trod": trod, "grass": mix(col("#5f6a4f") * full, col("#74764e"), n1)}
 
 
 def details(c, img, way, near, rock, up, shade, n1):
-    """Loose plates at the rim of the old floors: askew, half buried."""
+    """What is cut stone or iron keeps its edges."""
     img[:] = mix(img, c.guide, c.crisp)
-    at = lambda f, x, y: f[min(c.h - 1, max(0, int((y - c.y0) * c.ppm))), min(c.w - 1, max(0, int((x - c.x0) * c.ppm)))]
-    for bx, by, i in [(bx, by, i) for bx, by in c.patches() for i in range(7)]:
-        r = np.random.default_rng((bx + 1000, by + 1000, i, 5))
-        x, y = (bx + r.random()) * 4, (by + r.random()) * 4
-        if not (c.x0 - 2 < x < c.x0 + c.w / c.ppm + 2 and c.y0 - 2 < y < c.y0 + c.h / c.ppm + 2):
-            continue
-        l = at(c.lies, x, y)
-        if not -0.075 < l < 0.03 or at(c.open, x, y) < 0.5 or r.random() > 0.45:
-            continue
-        w, h, turn = r.uniform(0.9, 2.1), r.uniform(0.7, 1.4), r.normal(0, 0.30) + (1.571 if r.random() < 0.3 else 0)
-        tone = (IRON if r.random() < 0.6 else GREEN) * r.uniform(0.92, 1.06)
-        cut = r.uniform(0.0, 0.5)
-        m = int(c.ppm * 2.0)
-        px, py = int((x - c.x0) * c.ppm), int((y - c.y0) * c.ppm)
-        a0, a1, b0, b1 = max(0, py - m), min(c.h, py + m), max(0, px - m), min(c.w, px + m)
-        if a1 <= a0 or b1 <= b0:
-            continue
-        u, v = c.x[a0:a1, b0:b1] - x, c.y[a0:a1, b0:b1] - y
-        box = lambda u, v: (lambda p, q: np.maximum(np.maximum(np.abs(p) - w / 2, np.abs(q) - h / 2), (p / w + q / h - 1 + cut) * 0.7))(u * np.cos(turn) + v * np.sin(turn), -u * np.sin(turn) + v * np.cos(turn))
-        d = box(u, v)
-        bury = step(-0.02, 0.05, c.drift[a0:a1, b0:b1] + 0.03 + 0.05 * (d < -0.25))  # cinders lie over part of it
-        here = img[a0:a1, b0:b1]
-        k = mix(np.ones(3), G.SHADE, at(shade, x, y)).reshape(3)
-        here[:] = here * mix(np.ones(d.shape + (3,)), np.array([0.62, 0.64, 0.70]), step(0.10, -0.06, box(u - 0.10, v + 0.05)) * bury)
-        face = mix(tone * k * np.ones(d.shape + (3,)), IRONLIT * 1.06 * k, step(-0.10, -0.04, d) * step(0.05, -0.05, u + v))
-        face = mix(face, SEAM * k, step(-0.035, -0.01, d) * 0.8)
-        here[:] = mix(here, face, step(0.01, -0.02, d) * bury)
 
 
 G.shapes, G.details = shapes, details

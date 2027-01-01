@@ -27,6 +27,13 @@ func _init() -> void:
 		if name == "foundry":
 			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
 			m.signal_on("north_in", true)
+			m.show_dens([], 1.0)
+			ok(m.dens.size() == 2 and not m.dens[0].node.visible, "no ground of the Blight where no den stands")
+			m.show_dens([m.dens[0].at], 0.1)
+			ok(m.dens[0].node.visible and not m.dens[1].node.visible, "where one stands it lies")
+			for i in 130:
+				m.show_dens([], 0.1)
+			ok(not m.dens[0].node.visible, "and it withers when he has fallen")
 			ok(m.signals.north_in.pool.visible and not m.signals.north_out.pool.visible, "and one is lit by itself")
 		m.node.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
