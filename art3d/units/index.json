@@ -427,31 +427,6 @@
    }
   }
  },
- "elder_bloom": {
-  "faction": "plants",
-  "height": 2.16,
-  "wide": 2.22,
-  "tris": 3568,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.9,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.1,
-    "loop": false,
-    "hit": 0.32
-   },
-   "death": {
-    "seconds": 1.3,
-    "loop": false
-   }
-  }
- },
  "first_light": {
   "faction": "plants",
   "height": 3.46,
@@ -627,33 +602,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "kite_bloom": {
-  "faction": "plants",
-  "height": 1.11,
-  "wide": 2.67,
-  "tris": 1508,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.3
-   },
-   "death": {
-    "seconds": 0.9,
     "loop": false
    }
   }

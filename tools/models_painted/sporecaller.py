@@ -146,18 +146,18 @@ def staff():
     p = [V(0.24, -0.35, 0.03), V(0.27, -0.37, 0.45), V(0.26, -0.35, 0.95), V(0.22, -0.37, 1.30), V(0.27, -0.38, 1.47), V(0.40, -0.37, 1.48), HOOK]
     out = [limb(p, [0.026, 0.030, 0.033, 0.036, 0.036, 0.030, 0.014], (6, 14), (28, 120), spike("#6b5546", "#35272b", 0.15)).on("staff").set(name="staff")]
     out += fronds([((0.235, -0.37, 1.30), (-0.75, -0.45, 0.25), 0.26, 0.070, (0, 0, 1), blade(team=1.0), "staff", 0.10)], "pennon", lo=(4, 4), thick=0.014)
-    c = HOOK - (0, 0, 0.215)
+    c = HOOK - (0, 0, 0.255)
     out.append(limb([HOOK + (0, 0, 0.01), HOOK - (0, 0, 0.13)], [0.010, 0.010], (4, 2), (12, 12), spike("#b9ad97", "#6d5f58", 0.1)).on("censer").set(name="thread"))
 
     def glow(k):
         n = norm(k.P - c)
-        d = plain(k, mix(tile(k, MINT_), tile(k, MINT_CORE), step(0.15, 0.75, n[:, 2] * 0.5 + n[:, 0] * 0.5 + 0.3 * hand(k.P, 0.2, 4))), 0.4, edgy=0.0)
+        d = plain(k, mix(tile(k, MINT_), tile(k, MINT_CORE), step(-0.25, 0.35, n[:, 2] * 0.5 + n[:, 0] * 0.5 + 0.3 * hand(k.P, 0.2, 4))), 0.4, edgy=0.0)
         d["emit"][:] = 1.0
         return d
-    out.append(ball(0.074, 9, 32, glow).scale(1, 1, 1.15).move(*c).on("censer").set(name="light", dens=1.5))
+    out.append(ball(0.112, 10, 36, glow).scale(1, 1, 1.15).move(*c).on("censer").set(name="light", dens=1.5))
     for k in range(4):
         d = V(math.cos(k * TAU / 4 + 0.4), math.sin(k * TAU / 4 + 0.4), 0)
-        out.append(leaf([c + d * 0.015 + (0, 0, 0.115), c + d * 0.085 + (0, 0, 0.06), c + d * 0.105 - (0, 0, 0.03), c + d * 0.070 - (0, 0, 0.115)], 0.048, [norm(d + (0, 0, 1)), d, d, norm(d - (0, 0, 0.6))], cup=0.8, keel=0.1, profile=[0.5, 1.0, 1.0, 0.85, 0.5, 0.0], thick=0.014, lo=(3, 5), puff=0, skin=husk("#7d5740", "#4a3236", "#c9ab82", 0.010)).on("censer").set(name="husk", dens=1.1))
+        out.append(leaf([c + d * 0.015 + (0, 0, 0.160), c + d * 0.110 + (0, 0, 0.100), c + d * 0.170 + (0, 0, 0.010), c + d * 0.200 - (0, 0, 0.075)], 0.058, [norm(d + (0, 0, 1)), d, d, norm(d - (0, 0, 0.6))], cup=0.8, keel=0.1, profile=[0.5, 1.0, 1.0, 0.85, 0.5, 0.0], thick=0.014, lo=(3, 5), puff=0, skin=husk("#7d5740", "#4a3236", "#c9ab82", 0.010)).on("censer").set(name="husk", dens=1.1))
     return out
 
 
