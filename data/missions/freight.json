@@ -1,34 +1,33 @@
 {
 "name": "Night Freight",
-"map": "foundry",
+"map": "foundry_wide",
 "text": "The Blight moves its stock by night, over our own rails. Stop the trains.",
-"ready": true,
+"aims": ["Stop eight trains before they cross", "Let too many through, and it is lost", "Bonus: catch the two night mails"],
+"minutes": 19,
 "lives": {"casual": 4, "normal": 3, "hard": 2, "brutal": 2},
-"warn": 30,
+"warn": 40,
 "hp": {"casual": 0.35, "normal": 0.7, "hard": 1.2, "brutal": 2.0},
-"speed": 0.95,
+"cross": 180,
 "hitch": 5.3,
 "gap": 4.9,
 "trains": [
-{"at": 135, "track": 0, "hp": 2200, "cars": 2, "guard": 150},
-{"at": 270, "track": 0, "hp": 3600, "cars": 2, "guard": 350},
-{"at": 405, "track": 1, "hp": 5000, "cars": 3, "guard": 550},
-{"at": 525, "track": 0, "hp": 7000, "cars": 3, "guard": 850},
-{"at": 645, "track": 1, "hp": 9000, "cars": 3, "guard": 1200},
-{"at": 765, "track": 0, "hp": 8000, "cars": 3, "guard": 1100},
-{"at": 805, "track": 1, "hp": 8000, "cars": 3, "guard": 1100, "more": {"casual": 1.6, "normal": 1.5}},
-{"at": 915, "track": 0, "hp": 14000, "cars": 4, "guard": 2400, "more": {"casual": 2.0, "normal": 1.7}}
+{"at": 240, "track": 0, "hp": 1800, "cars": 2, "guard": 100, "more": {"hard": 0.7, "brutal": 0.45}},
+{"at": 375, "track": 0, "hp": 3600, "cars": 2, "guard": 300, "more": {"hard": 0.75, "brutal": 0.5}},
+{"at": 510, "track": 1, "hp": 5500, "cars": 3, "guard": 550, "more": {"hard": 0.7, "brutal": 0.5}},
+{"at": 630, "track": 0, "hp": 8000, "cars": 3, "guard": 850, "more": {"hard": 0.75, "brutal": 0.55}},
+{"at": 750, "track": 1, "hp": 10000, "cars": 3, "guard": 1200, "more": {"hard": 0.85, "brutal": 0.65}},
+{"at": 870, "track": 0, "hp": 9000, "cars": 3, "guard": 1100, "more": {"brutal": 0.8}},
+{"at": 910, "track": 1, "hp": 9000, "cars": 3, "guard": 1100, "more": {"casual": 1.6, "normal": 1.5, "brutal": 0.85}},
+{"at": 1020, "track": 0, "hp": 16000, "cars": 4, "guard": 2400, "more": {"casual": 2.0, "normal": 1.7}}
 ],
 "pays": {"train": [150, 100], "car": [40, 25], "mail": [300, 200]},
 "mails": [
-{"at": 465, "track": 1, "hp": 2600, "speed": 1.9},
-{"at": 720, "track": 0, "hp": 5000, "speed": 2.2}
+{"at": 570, "track": 1, "hp": 2600, "cross": 105},
+{"at": 825, "track": 0, "hp": 5000, "cross": 100}
 ],
-"waves": [[20, 3], [75, 0, 0.5], [120, 3, 0.5], [165, 0, 0.5], [210, 0], [270, 3, 0.5], [330, 3], [400, 0, 0.4], [450, 1], [520, 3, 0.35], [570, 0], [650, 1], [850, 3], [940, 0]],
-"home": {"casual": 0.3, "normal": 0.3, "hard": 1.0, "brutal": 1.0},
-"gather": [[96, 72], [88, 121], [112, 72], [72, 124], [80, 84], [104, 122]],
-"houses": [["blight_hall", 152.5, 142.5], ["blight_hut", 161.5, 145.5], ["blight_shop", 160.5, 137.5], ["blight_spine", 144, 136], ["blight_spine", 144, 146], ["blight_spore", 148, 150],
-["blight_hall", 24.5, 142.5], ["blight_hut", 15.5, 145.5], ["blight_shop", 16.5, 137.5], ["blight_spine", 33, 138], ["blight_spine", 33, 146], ["blight_spore", 28, 150],
-["blight_spine", 112, 124], ["blight_spine", 46, 124], ["blight_spine", 160, 83]],
-"posts": [[152, 137, 700, 8], [25, 136, 700, 8], [113, 132, 400, 4], [44, 132, 400, 4], [160, 72, 300, 2]]
+"grow": [40, 40, 12],
+"waves": [[210, 3, 0.35], [280, 0], [350, 3, 0.5], [420, 2, 0.5], [480, 0, 0.5], [550, 3], [620, 1, 0.5], [690, 1, 0.5], [750, 0], [830, 2, 0.5], [900, 1, 0.5], [960, 3], [1050, 0, 0.5], [1120, 1]],
+"home": {"casual": 0.3, "normal": 0.3, "hard": 0.5, "brutal": 0.8},
+"gather": [[132, 95], [120, 173], [154, 95], [98, 174], [112, 107], [142, 187]],
+"posts": [[204, 203, 800, 8], [64, 196, 700, 8], [114, 148, 400, 4], [37, 152, 400, 4], [206, 96, 300, 2]]
 }
