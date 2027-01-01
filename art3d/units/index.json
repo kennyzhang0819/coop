@@ -327,33 +327,6 @@
    }
   }
  },
- "chopper": {
-  "faction": "humans",
-  "height": 1.35,
-  "wide": 2.12,
-  "tris": 1540,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.18
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "counting_house": {
   "faction": "humans",
   "height": 2.78,
@@ -413,22 +386,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "dragon_nest": {
-  "faction": "blight",
-  "height": 4.0,
-  "wide": 4.99,
-  "tris": 6930,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 2.0,
     "loop": false
    }
   }
@@ -1305,33 +1262,6 @@
    }
   }
  },
- "thunderer": {
-  "faction": "humans",
-  "height": 2.48,
-  "wide": 1.96,
-  "tris": 3630,
-  "stride": 1.5,
-  "clips": {
-   "idle": {
-    "seconds": 3.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.22
-   },
-   "death": {
-    "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
  "tunnel_worm": {
   "faction": "beasts",
   "height": 2.13,
@@ -1444,22 +1374,6 @@
    },
    "death": {
     "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
- "wound": {
-  "faction": "blight",
-  "height": 1.26,
-  "wide": 4.01,
-  "tris": 3092,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }
