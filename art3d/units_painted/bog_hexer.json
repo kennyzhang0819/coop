@@ -1,0 +1,52 @@
+{
+ "faction": "wild",
+ "height": 3.04,
+ "wide": 2.47,
+ "tris": 8116,
+ "parts": 110,
+ "bones": 30,
+ "stride": 1.44,
+ "look": {
+  "head": 0.6
+ },
+ "clips": {
+  "idle": {
+   "seconds": 7.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.767,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 1.5,
+   "loop": false,
+   "hit": 0.2
+  },
+  "call_pack": {
+   "seconds": 4.7,
+   "loop": false,
+   "hit": 4.0
+  },
+  "stagger": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "rise": {
+   "seconds": 2.8,
+   "loop": false
+  },
+  "death": {
+   "seconds": 2.8,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 2.6,
+   "loop": false
+  }
+ }
+}

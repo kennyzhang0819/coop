@@ -2,7 +2,7 @@
 
 Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, no workers, farming as in League of Legends' jungle, production that goes on until stopped, a rally point set by hand, and no slow first minutes. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point.
 
-Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`). Only the moor has camps so far.
+Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`). The moor and the mesa have ten camps each, the foundry none yet.
 
 ## The first two minutes
 
@@ -55,7 +55,7 @@ Guards mind nobody until one hits them or comes within 4.5 cells, and ours do no
 
 | | Pays | Back after | What to do |
 | --- | --- | --- | --- |
-| **Moor Bull** and wolves, 4 on the moor | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
+| **Moor Bull** and wolves, 4 on each map | 100 ore, 25 oil | 1:15 | step out of his circle: 40 damage after 1.4 s |
 | **Bog Hexer**, slingers and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
@@ -72,6 +72,5 @@ Workers and all they did (gathering, building, repairing); Cellars, Blowflies as
 - [ ] Is 80 the right cap? 60 is easier to steer, 100 gives bigger battles
 - [ ] Miners: walking workers, as now, or one machine that stays at the ore?
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
-- [ ] Camps on foundry and mesa
-- [ ] Models of their own for the Bog Hexer and the Stone Brothers; the Bull and the wolves have theirs
+- [ ] Camps on the foundry, when its land is painted
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

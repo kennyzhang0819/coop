@@ -183,8 +183,8 @@ static func held_barrage(s: S, u: RefCounted, _at: Vector3, _k: float, t: RefCou
 static func shot_barrage(s: S, u: RefCounted, t: RefCounted) -> void:
 	var a: Vector3 = s.fx.tip_of(u)
 	var n: int = s.fx.world.tick / 4
-	var side := Vector3(-sin(u.face), 0, cos(u.face)) * (0.55 if n % 2 == 0 else -0.55)
-	a += side + Vector3(0, 0.3, 0)
+	if u.channel.get("a", "") == "barrage": # the bell that swings up now
+		a = s.fx.units.place_of(u.id, "tip" if (s.fx.world.tick - int(u.channel.from)) / 8 % 2 == 0 else "tip2", a)
 	var b: Vector3 = s.fx.body_of(t, 0.5) + s.fx.spread(t.r * 1.1, 0.4) - Vector3(0, 0.2, 0)
 	var way := (b - a).normalized()
 	s.film(S.SPURT, S.FIRE, a, 0.5, 0.7, 0.26, 0.0, way + Vector3(0, 0.8, 0), S.ALONG)
