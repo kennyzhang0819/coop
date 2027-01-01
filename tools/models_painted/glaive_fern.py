@@ -1,5 +1,5 @@
 """The Glaive Fern: a dancer of the undergrowth. A pale mask with two slits of light under a fern's curl, a cloak of five toothed
-fronds, three of them the owner's, thin legs of dark wood that end in thorns, and a crescent of lit amber as wide as she is,
+fronds, green with copper teeth, two of them young and copper all over, the owner's scarf about her neck, thin legs of dark wood that end in thorns, and a crescent of lit amber as wide as she is,
 held flat so that one knows her by it from above."""
 from brush import *
 from model import Model
@@ -14,6 +14,25 @@ MOON, R0 = V(0.30, -0.27, 0.755), 0.40      # the glaive's middle, and how wide 
 CLOAK = [(180, 0.96, 0.25, 1), (143, 0.86, 0.19, 0), (217, 0.86, 0.19, 0), (103, 0.66, 0.24, 1), (257, 0.66, 0.24, 1)]
 MINT, MINT_DARK, MINT_PALE = "#6f8f5c", "#35554a", "#a3b67c"
 R = V(1, -1, 1)
+FERN, FERN_DARK, FERN_PALE = "#2f6b47", "#17362f", "#5f9556"
+COPPER, COPPER_DARK, COPPER_PALE = "#8e4d33", "#4c2622", "#c98a5c"
+
+
+def frond_skin(young, lit):
+    """Deep green with copper teeth and a copper back; the young ones are copper all over, as ferns are."""
+    top = blade(*((COPPER, COPPER_DARK, COPPER_PALE) if young else (FERN, FERN_DARK, FERN_PALE)), lit=lit, veins=0.6)
+
+    def skin(c, info):
+        d = top(c, info)
+        t, s, w = where_on(c, info)
+        behind = c.q[:, 2] < -0.5
+        if not young:
+            edge = step(0.72, 0.80, s + 0.10 * hand(c.P, 0.15, 4)) * step(0.05, 0.15, t)
+            d["col"] = mix(d["col"], tile(c, COPPER), edge)
+            d["col"] = mix(d["col"], tile(c, COPPER_PALE), step(0.014, 0.008, np.abs(c.q[:, 0])) * 0.8)
+        d["col"] = np.where(behind[:, None], tile(c, COPPER_DARK) * (1.0 + 0.5 * step(0.5, 0.8, t))[:, None], d["col"])
+        return d
+    return skin
 
 
 def body():
@@ -70,10 +89,9 @@ def mask():
         lit = step(1.10, 0.85, lid) * step(0.018, 0.024, x) * step(0.126, 0.116, x) * front
         d["emit"] = lit
         d["col"] = mix(d["col"], tile(k, "#ffd873"), lit)
-        # two strokes of the owner's under the eyes
+        # two strokes of copper under the eyes
         mark = step(0.020, 0.012, np.abs(x - 0.075)) * step(0.58, 0.62, t) * step(0.84, 0.76, t) * front
-        d["col"] = mix(d["col"], tile(k, "#868686"), mark)
-        d["team"] = mark
+        d["col"] = mix(d["col"], tile(k, COPPER), mark)
         return d
     p = [c + V(-0.045, 0, 0.275), c + V(0.095, 0, 0.225), c + V(0.185, 0, 0.075), c + V(0.165, 0, -0.130)]
     out = [leaf(p, 0.168, [norm(V(0.3, 0, 1)), norm(V(0.6, 0, 0.8)), way, norm(V(1, 0, 0.25))], cup=0.75, keel=0.20, profile=[0.30, 0.72, 1.0, 0.96, 0.62, 0.0], thick=0.030, lo=(6, 7), puff=0, hi=(80, 100), skin=skin).on("head").set(name="mask", dens=2.0)]
@@ -110,12 +128,23 @@ def cloak():
         p = [o, o + d * long * 0.30 + (0, 0, 0.055), o + d * long * 0.66 - (0, 0, 0.13), o + d * long * 0.86 - (0, 0, 0.50)]
         up = [norm(V(0, 0, 1) - d * 0.1), norm(V(0, 0, 1) + d * 0.3), norm(V(0, 0, 0.8) + d * 0.8), norm(d + (0, 0, 0.2))]
         side = 1 if d[1] >= 0 else -1
-        skin = blade(team=1.0, lit=side, veins=0.6) if team else blade("#3a6a5c", "#213f45", "#8fb07c", lit=side, veins=0.6)
+        skin = frond_skin(not team, side)
         q = leaf(p, w, up, cup=0.55, keel=0.15, profile=[0.34, 0.80, 1.0, 0.98, 0.86, 0.66, 0.38, 0.0], thick=0.020, lo=(5, 12), puff=0, veins=6, tooth=0.30, hi=(64, 96), skin=skin)
         out.append(q.on(chain([f"frond{k}", f"frondb{k}"], [p[0], p[2] * 0.6 + p[1] * 0.4, p[3]])).set(name="frond", dens=0.95, reach=0.07))
-    # a collar where they meet, and a leaf that hangs before her
-    out.append(strap(*around(1.075, 0.135, 0.125, 14, x=0.055), 0.085, 0.040, lambda c: plain(c, mix(tile(c, "#8a6247"), tile(c, "#d3b488"), step(0.022, 0.030, np.abs(c.q[:, 1]))), 0.8, edgy=0.5), closed=True, lo=12).on("chest").set(name="collar"))
-    out += fronds([((0.085, 0, 0.66), (0.30, 0, -1.0), 0.46, 0.095, (1, 0, 0.2), blade(team=1.0), "tab", 0.0)], "tab", lo=(4, 5), thick=0.014)
+    # the owner's: one scarf, wound about her neck, its end down her back
+    def cloth(c):
+        g = 0.52 + 0.14 * step(-0.3, 0.3, np.sin(c.q[:, 1] * 52 + 5 * hand(c.P, 0.12, 6))) + 0.08 * hand(c.P, 0.3, 2)
+        return plain(c, np.repeat(g[:, None], 3, 1).astype(np.float32), 0.9, edgy=0.3, team=np.ones(c.n, np.float32))
+    out.append(strap(*around(1.085, 0.158, 0.150, 14, x=0.055), 0.115, 0.060, cloth, closed=True, lo=12).on("chest").set(name="scarf", dens=1.1))
+    p = [V(-0.07, 0.02, 1.13), V(-0.30, 0.03, 1.20), V(-0.66, 0.05, 1.03), V(-0.93, 0.08, 0.60)]
+
+    def tail(c, info):
+        t, s, w = where_on(c, info)
+        g = 0.50 + 0.12 * step(-0.1, 0.1, c.q[:, 0] + 0.05 * np.sin(t * 9)) - 0.16 * step(0.80, 0.82, t) * step(0.90, 0.88, t)
+        g = np.where(c.q[:, 2] < -0.5, g * 0.6, g)
+        return plain(c, np.repeat(g[:, None], 3, 1).astype(np.float32), 0.9, edgy=0.3, team=np.ones(c.n, np.float32))
+    out.append(leaf(p, 0.088, [V(0, 0, 1), V(-0.2, 0, 1), V(-0.8, 0, 0.8), V(-1, 0, 0.2)], cup=0.2, keel=0.0, profile=[0.55, 0.70, 0.78, 0.85, 0.92, 1.0, 1.0], thick=0.020, lo=(4, 9), puff=0, skin=tail).on(chain(["frond0", "frondb0"], [p[0], p[2] * 0.6 + p[1] * 0.4, p[3]])).set(name="scarf end", dens=1.0))
+    out += fronds([((0.085, 0, 0.66), (0.30, 0, -1.0), 0.46, 0.095, (1, 0, 0.2), frond_skin(True, 1), "tab", 0.0)], "tab", lo=(4, 5), thick=0.014)
     return out
 
 
