@@ -30,7 +30,11 @@ In five places, and nothing moves without a cause:
 - the **torn edge of the map**;
 - the **rings of the powers**, painted round while they wait, and one splash when they are ready.
 
-Input never waits for it. `motion=0` on the command line turns it off; there is no page of settings yet.
+Input never waits for it. It can be switched off in the settings.
+
+## Settings
+
+Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of the stroke has no room), its motion, the letters under the commands, how fast the camera moves, whether the screen's edge moves it; a page of its own lists the keys. `view/settings.gd` keeps them in `user://settings.cfg`; a new one is a variable there and a row in `view/hud/menu.gd`. The game has no sound yet, so there is nothing to set for it. Checks neither read nor write them; `motion=0` on the command line counts for one start.
 
 ## The pointer
 
@@ -45,5 +49,5 @@ The box that selects is four strokes that cross at the corners (`_lasso` in `ove
 - Art is made by scripts, never by hand, and lies in `art/hud/`:
   - `python3 tools/hud/icons.py [dir] [names]`: 85 icons, `icons_more.py` has the second half. All that a command, upgrade or power uses is painted; a new one needs a function of its name there.
   - `python3 tools/hud/frames.py`: the washes of ink.
-  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. Run it again when a model changes.
+  - `xvfb-run -a godot --path . -s tools/hud/faces.gd -- pack=0 map=moor only=archer`: portraits from the units' own models. **After a unit is painted, run this once with its `art`** and commit the picture; without `only` it draws all 115.
 - Checks: `tests/hud_check.gd` and `tests/controls_check.gd`. Pictures: `tools/hud_shot.gd`, `tools/hud_clip.gd`.

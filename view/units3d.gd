@@ -8,6 +8,7 @@ const Defs := preload("res://sim/defs.gd")
 const Lod := preload("res://view/lod3d.gd")
 const Turn := preload("res://view/turn3d.gd")
 const Layer := preload("res://view/layer3d.gd")
+const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
 const RAILS := 0.35 # how high their heads lie
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
@@ -46,9 +47,9 @@ func _init(g: Ground) -> void:
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
-	_dt = delta
 	aims = world
 	part_of = part - 1.0
+	_dt = delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -201,11 +202,21 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o["steered"] = true
 		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp(-16.0 * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		if o.has("habit"):
+			Habits.watch(o, u, _foe(u), dt)
 		return
 	o.n.rotation.y = rotate_toward(o.n.rotation.y, hull, 3.6 * dt)
 	o.look_at = aim
 	o.turret.angle = angle_difference(o.n.rotation.y, aim)
+
+
+## Where whom it is after stands, or INF.
+func _foe(u: RefCounted) -> Vector2:
+	if u.tgt <= 0 or not by_id.has(u.tgt):
+		return Vector2.INF
+	var p: Vector3 = by_id[u.tgt].n.position
+	return Vector2(p.x, p.z)
 
 
 ## How high a unit stands, in metres.
@@ -268,6 +279,8 @@ func _stand(u: RefCounted) -> Dictionary:
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
 	add_child(o.n)
+	if o.fine:
+		Habits.on(o, facts_of(u.d.art))
 	return o
 
 
@@ -282,10 +295,13 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	if _turning(o, u):
 		return
-	if _special(o, u, tick):
+	if _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
 	var blow := attack_clip(u)
-	if tick - u.fire_tick < ((12 if u.d.has("move_fire") else 4) if clip == "walk" else _lasts(u, blow)): # who walks on does not glide through the rest of his blow
+	if blow == "attack":
+		blow = Habits.blow(o, u, tick)
+	var shown: int = _lasts(u, blow) if clip == "idle" else (12 if u.d.has("move_fire") else 4) # who walks on does not glide through the rest of his blow
+	if tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(u.d.pre)
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
@@ -297,7 +313,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 				var loop: bool = facts.get("clips", {}).get(name, {}).get("loop", not clip.begins_with("attack"))
 				o.play.get_animation(name).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 				if name != o.play.current_animation or not loop:
-					o.play.stop(true)
+					if name == o.play.current_animation: # the same blow again; into another clip it blends
+						o.play.stop(true)
 					o.play.play(name, 0.12)
 					if loop: # or a crowd would march in step
 						o.play.seek(fmod(u.id * 0.618, 1.0) * o.play.get_animation(name).length)

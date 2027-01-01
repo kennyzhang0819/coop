@@ -123,7 +123,7 @@ func _rings(now: int) -> void:
 	var h: RefCounted = w.unit(sel.hover)
 	var aimed: bool = h != null and play.orders.aim.get("t", "") == "amove"
 	if h != null and (aimed or not sel.has.has(h.id)):
-		n = _ring(mm, n, h, Color(HIT if aimed else colour(h), 0.75), 0.0)
+		n = _ring(mm, n, h, Color(HIT if aimed and play.orders.can_attack(h) else colour(h), 0.75), 0.0)
 	mm.visible_instance_count = n
 	_shine(h)
 
