@@ -89,8 +89,7 @@ const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "bligh
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16}
-const ZONES_ELSEWHERE := {"moss": "it is ground, drawn by moss3d.gd"}
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 11}
 const FIELD := 14
 const SUNNY := 15
 

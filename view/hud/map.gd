@@ -1,5 +1,5 @@
 extends Control
-## The whole land in the corner: terrain and moss under the fog, everybody as a dot, what the camera sees, pings. Always a square with straight edges;
+## The whole land in the corner: terrain under the fog, everybody as a dot, what the camera sees, pings. Always a square with straight edges;
 ## the land keeps its shape in the middle of it, and where there is none it is black.
 ## The land is painted from its shape (view/ground.gd).
 
@@ -32,8 +32,6 @@ var _ground := TextureRect.new()
 var _dots := Control.new() # in the same places as everything else, but cut at the edge of the map
 var _window := Control.new()
 var _paint := ShaderMaterial.new()
-var _moss_at := -1
-var _moss: ImageTexture
 
 
 func _init(h: CanvasLayer) -> void:
@@ -59,9 +57,6 @@ func begin() -> void:
 	var tones: Array = LANDS.get(name_, LANDS.get(name_.trim_suffix("_wide"), LANDS.trains))
 	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/hud/map.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
-	_moss_at = -1
-	_moss = ImageTexture.create_from_image(Image.create_from_data(w.size.x, w.size.y, false, Image.FORMAT_L8, w.moss_map))
-	_paint.set_shader_parameter("moss", _moss)
 
 
 ## The land from above, a texel a node of the ground, lit from the upper left.
@@ -138,9 +133,6 @@ func _draw() -> void:
 	var board: Node = hud.play.board
 	if board._fog.size() == 2:
 		_paint.set_shader_parameter("fog", board._fog[1])
-	if _moss_at != w.moss_changed or w.tick % 40 == 0:
-		_moss_at = w.moss_changed
-		_moss.update(Image.create_from_data(w.size.x, w.size.y, false, Image.FORMAT_L8, w.moss_map))
 	_dots.queue_redraw()
 	hud.draw_row(self)
 	for c: Dictionary in w.camps:

@@ -79,7 +79,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 
 `world.zones`: areas that stay. `k`, `pos`, `r`, `from`, `until` (ticks), `team`, `owner`, `src` (id), and `on` (id) if it follows somebody.
 
-`slam` (a guard's blow falls at `until`), `doom` (the same of one with a name, `ab` {r, dmg, house: times that for houses, ground: not for flyers}), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `moss`, `rain` and `burn` (powers, with `tone`).
+`slam` (a guard's blow falls at `until`), `doom` (the same of one with a name, `ab` {r, dmg, house: times that for houses, ground: not for flyers}), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `honey` (heals), `rain` and `burn` (powers, with `tone`).
 
 ## What a mission tells
 

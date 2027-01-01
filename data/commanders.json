@@ -9,7 +9,7 @@
 "shepherd":{"name":"The Shepherd","race":"beasts","face":"face_shepherd","src":"Dehaka and Zagara","color":"e8894f","worker":"ore_beetle","hall":"great_den","gas":"bile_pump",
  "blurb":"Endless cheap bodies from larvae, and a hero who grows with every kill.",
  "rules":["Pack Alpha comes back 45 s after he falls","Pack Alpha grows with every kill of yours, up to level 10","Dens keep twice as many larvae"],
- "powers":["p_wolves","p_moss","p_bile_rain","p_stampede"],
+ "powers":["p_wolves","p_honey","p_bile_rain","p_stampede"],
  "comp":[["wolf",8],["snapper",8],["quillback",8],["bat",4],["rhino",2],["blightwing",2]],
  "ready":{"houses":["bone_altar"],"squad":[["wolf",10],["snapper",2]]},
  "order":["great_den","great_den"]},

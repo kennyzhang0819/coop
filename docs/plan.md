@@ -25,7 +25,7 @@ Four styles were tried on the same maps and battles (plain, smooth, pixel, HD), 
 - [x] The rest of the moor
 - [ ] Mesa and foundry
 - [x] Effects of every ability and power, shots, hits and deaths ([spells.md](spells.md))
-- [ ] The 93 simple kinds baked and painted; moss, ore, vents and the HUD's portraits to match
+- [ ] The 93 simple kinds baked and painted; ore, vents and the HUD's portraits to match
 - [ ] trains, nights and bell redone in it, or dropped
 
 ## Stage 1: Playable sandbox
@@ -35,7 +35,7 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 - [x] Selecting: click, box, double click, control groups, Shift to queue ([controls.md](controls.md))
 - [x] HUD: minimap, selection, command card, resources, errors, top bar
 - [x] Placing buildings and aiming abilities
-- [x] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground ([effects.md](effects.md))
+- [x] Drawing: fog, shots, hits, deaths, health bars, fields, areas on the ground ([effects.md](effects.md))
 
 ## Stage 2: Every unit right
 

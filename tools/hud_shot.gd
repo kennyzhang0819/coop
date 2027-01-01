@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three); houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 

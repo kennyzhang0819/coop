@@ -1,4 +1,5 @@
 """The second half of the painted icons: abilities, upgrades and powers. Run by icons.py."""
+import math
 from icons import *  # noqa: F401,F403  the shapes and colours of the first half
 
 ICE, DARK, FIRE, BARK, TOXIC, PINK = '#a8dcf0', '#4a4064', '#ef8a2e', '#7a4a34', '#86c83c', '#d86a9a'
@@ -54,6 +55,16 @@ def grows(c): # a flower on moss
         x, y = turned([(50, 13)], i * 60, (50, 36))[0]
         c.form(c.disc(x, y, 13), PINK, 7, 1, seed=i)
     c.form(c.disc(50, 36, 12), '#ffd65a', 7, 1)
+
+
+def honey(c): # a comb that runs over
+    six = lambda x, y, r: c.poly([(x + r * math.cos(math.radians(60 * i + 30)), y + r * math.sin(math.radians(60 * i + 30))) for i in range(6)], 2)
+    for x, y in ((30, 24), (70, 24), (50, 56)):
+        c.form(six(x, y, 23), '#c98522', 7, 1, seed=x)
+        c.lay(six(x, y, 14), rgb('#ffd04a'), 0.95)
+        c.stroke([(x - 7, y - 5), (x + 2, y - 8)], '#fff4c0', 3, a=.9)
+    drop(c, 78, 72, 26, '#f0a82c', ('#9a5a14', '#eaa028', '#ffe48a'))
+    c.form(c.blob([(8, 90), (30, 84), (60, 86), (80, 90), (64, 97), (24, 97)]), '#eaa028', 6, 1)
 
 
 def venom(c): # spat
@@ -528,6 +539,6 @@ def train(c): # an engine from the front, as one meets it at night
         c.stroke([(x, 74), (x - (50 - x) * .12, 86)], '#3a1a20', 2.4)
 
 
-MORE = [mark_boss, mark_goal, mark_bonus, dash, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
+MORE = [honey, mark_boss, mark_goal, mark_bonus, dash, wet_shell, leap, wings, shadow_step, train, ping_look, ping_danger, ping_coming, camp_bull, camp_hexer, camp_brothers, rise, burrow, grows, venom, breeds, watch, phase, lift, yamato, recall, sprout, bond, heavy, fuel, defend, bore, blood, storm, blaze, fuse_bomb, napalm,
         latch, land, jam, corrode, feeds, fungus, dominate, stew, abduct, murk, haze, changeling, tangle, hop, fear, devour, wall_in, mirage, shade, backfire,
         nova_ball, align, stasis, timewarp, dew, barbs, charge]

@@ -12,10 +12,6 @@ var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Arra
 func speed_of(u: Unit) -> float:
 	var s: float = u.d.speed
 	var p: RefCounted = players[u.owner]
-	if u.d.has("creep") and on_moss(u.pos):
-		s *= u.d.creep
-	elif u.d.race == "beasts" and not u.air and on_moss(u.pos):
-		s *= 1.3
 	match u.kind:
 		"wolf":
 			if p.up("wolf_speed"): s *= 1.6
@@ -119,7 +115,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			u.wake = tick + STRIDE * 2
 			return false
 		left = at.distance_to(aim)
-	var step := (speed_of(u) if u.mossy else u.pace) * DT
+	var step := u.pace * DT
 	var way := aim - at
 	var far := way.length()
 	var dir := way / far if far > 0.001 else Vector2.ZERO
