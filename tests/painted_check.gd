@@ -72,6 +72,8 @@ func _painted(m: RefCounted, w: World, at_: Array) -> void:
 			late += int(i is GeometryInstance3D and not i.material_override in m.materials)
 		n.free()
 	ok(late == 0, "fog reaches ore and seeps, which come later: %d without" % late)
+	var d: Color = m.land.dust(at_[1])
+	ok(d.get_luminance() > 0.15 and not d.is_equal_approx(m.land.dust(at_[0])), "dust knows the ground it flies from: %s" % d.to_html(false))
 	_hides(m)
 	var in_way: Array[String] = []
 	for q: Dictionary in m.look.listed:
