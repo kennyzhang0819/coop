@@ -41,22 +41,6 @@
    }
   }
  },
- "dew_still": {
-  "faction": "plants",
-  "height": 1.76,
-  "wide": 2.0,
-  "tris": 1758,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
@@ -89,22 +73,6 @@
    }
   }
  },
- "loom": {
-  "faction": "plants",
-  "height": 2.75,
-  "wide": 3.0,
-  "tris": 2252,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "mirror_court": {
   "faction": "plants",
   "height": 2.62,
@@ -113,27 +81,6 @@
   "clips": {
    "idle": {
     "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "pitcher_pit": {
-  "faction": "plants",
-  "height": 2.18,
-  "wide": 2.0,
-  "tris": 1606,
-  "clips": {
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.0
-   },
-   "idle": {
-    "seconds": 3.0,
     "loop": true
    },
    "death": {

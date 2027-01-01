@@ -45,7 +45,7 @@ def wings(m):
         d = np.array((-math.sin(r), math.cos(r), 0.10))
         at = np.array((x, y, Z + 0.105 - 0.016 * i))
         m.bone(f"f{i}.L", at, "wing.L")
-        f = feather(l, w, 0.68, "#56545e" if i % 2 == 0 else "#3d3b46").face((0.10, -0.06, 1), d, at).on(f"f{i}.L").set(name="feather", dens=0.85)
+        f = feather(l, w, 0.68, "#5e5a4e" if i % 2 == 0 else "#3e4034").face((0.10, -0.06, 1), d, at).on(f"f{i}.L").set(name="feather", dens=0.85)
         f2 = f.mirror()
         if i == 2:       # the one that was lost
             f2 = feather(l * 0.93, w, 0.72, mended=True).face((0.10, -0.06, 1), d, at).mirror().set(twin=None, name="feather", dens=0.85).on("f2.R")
@@ -65,7 +65,7 @@ def tail(m):
         r = math.radians(a)
         at = np.array((-0.60, 0.10 * i, Z + 0.185 - 0.02 * i))
         d = np.array((-math.cos(r), math.sin(r), 0.30))
-        f = feather(l, w, 0.62, "#4a4852").face((0.30, -0.25 * i, 1), d, at).set(name="tail feather", dens=0.85)
+        f = feather(l, w, 0.62, "#4c4c3e").face((0.30, -0.25 * i, 1), d, at).set(name="tail feather", dens=0.85)
         if i:
             m.bone(f"t{i}.L", at, "tail")
             out += both(f.on(f"t{i}.L"))
