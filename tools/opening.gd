@@ -3,6 +3,7 @@ extends SceneTree
 ## One plays who looks at his houses every `looks` seconds: first come workers, pumps and further bases, then the next house of
 ## his list, then the beasts' tiers, then the dearest units he can have, then cheap ones and upgrades. What he cannot pay yet he saves
 ## for. When the list is done and 600 ore lie about, he puts up one more house that makes dear units.
+## early=1: from 2:30 on cheap units go first whenever the army counts less than one for every 9 s played, before he saves for houses.
 ## The army walks from camp to camp and attacks on the way, no finer play. There is no enemy but the camps.
 
 const World := preload("res://sim/world.gd")
@@ -24,7 +25,7 @@ var more := 0 # houses beyond it
 var short := 0 # workers he would buy now if he could
 var scout := 0 # the worker who goes ahead to where the next hall is to stand
 var kept := [0.0, 0.0] # what is saved for something better
-var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor"}
+var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor", "early": "0"}
 
 
 func _init() -> void:
@@ -61,6 +62,8 @@ func _second(me: String, s: int) -> void:
 	_hire(s)
 	if s % int(o.looks) == 0:
 		kept = [50.0 * short, 0.0]
+		if o.early == "1" and s > 150 and _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0) < s / 9.0:
+			_train(false)
 		_spread(s)
 		var late: bool = next >= ORDER[me].size()
 		var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 14 else "")
