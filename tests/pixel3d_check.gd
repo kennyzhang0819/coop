@@ -10,6 +10,7 @@ const Board := preload("res://view/board3d.gd")
 const Views := preload("res://view/pixel3d/views.gd")
 const Units := preload("res://view/pixel3d/units.gd")
 const Land := preload("res://view/pixel3d/land.gd")
+const Batch := preload("res://view/pixel3d/batch.gd")
 const Places := preload("res://view/pixel3d/places.gd")
 const Brood := preload("res://view/pixel3d/brood.gd")
 const FxView := preload("res://view/pixel3d/fx.gd")
@@ -87,18 +88,20 @@ func places(board: Board) -> void:
 		l.node.free()
 
 
-## A small one behind a giant of the other side shows through him, one of his own side does not.
+## Who stands behind a building shows through it, but nobody shows through another unit; and every pass has its shader.
 func behind(board: Board) -> void:
 	var w: RefCounted = board.world
 	var at := Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(6, 6)
 	var hulk: RefCounted = w.spawn("hulk", 2, at)
 	var ours: RefCounted = w.spawn("archer", 0, at + Vector2(0, -1.8))
-	var theirs: RefCounted = w.spawn("runner", 2, at + Vector2(0.5, -1.8))
 	frame(board)
 	var units: Units = board.units
-	var foot := func(u: RefCounted) -> Vector3: return Vector3(u.pos.x, 0, u.pos.y)
-	ok(units._behind(foot.call(ours), 0) and not units._behind(foot.call(theirs), 1) and units._behind(foot.call(theirs), 9) and not units._behind(foot.call(hulk) + Vector3(0, 0, 3), 0), "a giant shows whom he hides")
-	for u: RefCounted in [hulk, ours, theirs]:
+	var home: RefCounted = w.units.filter(func(u: RefCounted) -> bool: return u.structure and u.owner == 0)[0]
+	ok(not units._behind(Vector3(ours.pos.x, 0, ours.pos.y)) and units._behind(Vector3(home.pos.x, 0, home.pos.y - 2.0)) and not units._behind(Vector3(home.pos.x, 0, home.pos.y + 3.0)), "buildings show whom they hide, units do not")
+	var bodies := Batch.LIVE.filter(func(q: Array) -> bool: return q[3].get("PART", 0) == 1)
+	var lines := Batch.LIVE.filter(func(q: Array) -> bool: return q[3].get("PART", 0) > 1)
+	ok(bodies.size() == 2 and lines.size() == 2 and bodies.all(func(b: Array) -> bool: return lines.all(func(l: Array) -> bool: return l[1] > b[1] and l[2].begins_with("read, compare"))), "lines are drawn after all bodies, and ask what is there")
+	for u: RefCounted in [hulk, ours]:
 		w.hurt(u, 99999.0)
 
 

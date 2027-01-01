@@ -21,8 +21,8 @@ Our 2D sprites, lit, in a 3D world of pixel textures. It is a style of the playa
 - **One texel**, 1/24 of a metre, square on screen: what lies is drawn 1/sin longer, what stands 1/cos taller (`texel.gdshaderinc`). So heights over a head are in that taller world too: `units.up`.
 - Sprites are flat to the screen but as deep as if they stood upright: nothing is squashed, and they sort right with each other and with cliffs.
 - Light comes in few steps and is looked up once a texel, so shadows have pixels too. Normals come from the drawings.
-- **Whose it is**: outline, ring, and red cloth of Humans dyed. Selected ones wear the selection's ring instead.
-- **Hidden ones**: behind land their outline shows. Behind a building, or a giant of another team, their outline and every other texel of them do (`_behind` in `units.gd`), and who is selected shows through any giant; giants of one's own team hide the rest, or a crowd is all lines.
+- **Whose it is**: outline, ring, and red cloth of Humans dyed. Selected ones wear the selection's ring instead. The outline is in the owner's colour only against the ground, so that a crowd has one contour; over another body it is a line of ink. That is the stencil: `LIVE` in `batch.gd` says who writes what. Lines must be blended, not scissored, or they are drawn before it is written. Rings do not run through the dark under somebody else.
+- **Hidden ones**: behind land their outline shows; behind a building or a landmark every other texel of them too (`_behind` in `units.gd`). Nobody shows through another unit: whoever stands behind a giant is hidden, but for his health bar.
 - **The ground is drawn once** (`bake.gd`): the tops of the land, a pixel a texel, 68 MB for a big map, and then only looked up. It takes the place of the worked-out ground a frame after the map opens and looks the same; `bake=0` leaves it out. Without a screen the shader works it out as before, but then without the marks.
 - **High ground** is lighter; an edge that looks away from the camera has a bright lip, and the ground beyond it lies in shade.
 - **Ends** (`_fall`): a drawn fall where there is one, else topple, giants with a thud that shakes the ground, flyers come down, tanks stay as charred wrecks, plants wilt, buildings sink.
@@ -60,7 +60,7 @@ The atlas is 4096x3584 and takes 44 MB; it was 146. A texel is three bytes and n
 ## What still gives it away
 
 - Kinds without views (all but the demo's roster) face left or right only.
-- A crowd of big ones still hides the small ones among them. Everybody is darker towards the feet, so that heads stand out from who is behind, and outlines show through; more would mean smaller giants.
+- A crowd of big ones hides the small ones among them, and nothing shows that they are there but their health bars. Everybody is darker towards the feet, so that heads stand out from who is behind; more would mean smaller giants.
 - Light on a sprite is a trick: a lamp behind somebody lights his face a little too.
 - The HUD's letters are smooth, for the sake of reading; its lines and stones are as big as the world's texels (`Kit.texels`).
 - Glows of fire, and what the lens blurs at the far edge, are the softest things on the screen.
