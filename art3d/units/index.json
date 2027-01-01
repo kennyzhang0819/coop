@@ -410,27 +410,6 @@
    }
   }
  },
- "last_bell": {
-  "faction": "neutral",
-  "height": 4.45,
-  "wide": 4.83,
-  "tris": 4094,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "ring": {
-    "seconds": 3.0,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 2.2,
-    "loop": false
-   }
-  }
- },
  "lattice": {
   "faction": "plants",
   "height": 2.59,
