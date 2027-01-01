@@ -7,6 +7,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
 const Parade := preload("res://view/hud/parade.gd")
+const Person := preload("res://view/hud/person.gd")
 const SANDBOX := {"id": "", "name": "Sandbox", "text": "No goals, no clock: a land, its camps, and all there is to build."}
 const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"], ["moor_wide", "Large moor"]]
 const TABS := [["powers", "Powers"], ["army", "Army"], ["ups", "Upgrades"]]
@@ -28,6 +29,10 @@ var _nodes := {}
 var _levels := {}
 var _profile: GDScript
 var _parade: Parade
+var _person: Person
+var _came := 0 # when the one in the middle was picked: his figure is read a moment later, so that the page answers at once
+var _open := false
+var _at := 0
 var _since := 0 # when the clip that is shown began
 var _shown := ""
 var _clip := ""
@@ -52,9 +57,14 @@ static func missions() -> Array:
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
 		if d.has("name") and d.has("map"):
-			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "minutes": str(d.get("minutes", "")).trim_suffix(".0"), "open": d.get("open", true), "order": d.get("order", 1)})
+			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "minutes": _about_time(d.get("minutes", "")), "open": d.get("open", true), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
+
+
+## "15 to 20" as it is; 19 is about 20.
+static func _about_time(m: Variant) -> String:
+	return m if m is String else "about %d" % (roundi(float(m) / 5.0) * 5)
 
 
 # --- how things are drawn ---
@@ -135,8 +145,12 @@ func draw() -> void:
 		_mouse = hud.play.orders.mouse
 		focus = ""
 	var pick: Dictionary = Settings.start
+	if not _open: # the land behind is covered: nothing of it is drawn
+		_open = true
+		menu.get_viewport().disable_3d = true
+		Person.lights()
 	if not fill(_picture(pick.game), Rect2(Vector2.ZERO, hud.view), Color(0.42, 0.40, 0.40), 0.4):
-		menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.03, 0.027, 0.024, 0.55))
+		menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.07, 0.062, 0.055))
 	menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.03, 0.027, 0.024, 0.30))
 	var foot := size.y - 72.0
 	_left(M, M, 300.0, foot - M)
@@ -146,8 +160,21 @@ func draw() -> void:
 	_foot(foot)
 
 
+## The picture of the mission chosen last over the whole window, for the title too; false if there is none.
+func backdrop(tint: Color) -> bool:
+	return fill(_picture(Settings.start.game), Rect2(Vector2.ZERO, menu.hud.view), tint) or fill("missions/freight", Rect2(Vector2.ZERO, menu.hud.view), tint)
+
+
 ## The page is closed, or another is turned to.
 func gone() -> void:
+	if _open:
+		_open = false
+		menu.get_viewport().disable_3d = false
+		for l: Node in menu.get_tree().get_nodes_in_group("light"):
+			if l.has_method("repaint"):
+				l.repaint()
+	if _person != null:
+		_person.away()
 	if _parade != null:
 		_parade.stop()
 	Brush.forget("clips/" + _clip)
@@ -267,10 +294,9 @@ func _leader(x: float, w: float, bottom: float) -> void:
 		var s := t.get_size()
 		var q := minf((top - 18.0) * k / (s.y * 0.80), box.size.x * 1.4 / s.x) # the lowest fifth is hidden by the glass
 		var show := Rect2(Vector2(box.get_center().x - s.x * q / 2.0, top * k - s.y * q * 0.80), s * q)
-		var breath := sin(Time.get_ticks_msec() * 0.0011) * 0.004 if Settings.motion else 0.0
-		show = show.grow_individual(show.size.x * breath * 0.5, show.size.y * breath, show.size.x * breath * 0.5, 0)
-		menu.draw_texture_rect(t, show, false)
-		var cloth := Brush.tex("people/dye/" + me)
+		var alive := _alive(me, show)
+		menu.draw_texture_rect(t if not alive else _person.get_texture(), show, false)
+		var cloth := Brush.tex("people/dye/" + me) if not alive else null
 		if cloth != null:
 			menu.draw_texture_rect(cloth, show, false, Brush.own)
 	else:
@@ -306,6 +332,24 @@ func _leader(x: float, w: float, bottom: float) -> void:
 		else:
 			Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[all[i]].hall].art), Rect2(at - Vector2.ONE * b * 0.8, Vector2.ONE * b * 1.6), tint)
 		Brush.frame(menu, "a_ring", Rect2(at - Vector2.ONE * b * 1.1, Vector2.ONE * b * 2.2), Brush.GOLD if on else Color(Brush.CREAM, 0.35 + 0.3 * st))
+
+
+## Whether his figure can stand there instead of his picture. Without motion in the settings the picture stays.
+func _alive(me: String, show: Rect2) -> bool:
+	if not Settings.motion or not Person.has(me):
+		if _person != null:
+			_person.away()
+		return false
+	if _person == null:
+		_person = Person.new()
+		menu.add_child(_person)
+	var now := Time.get_ticks_msec()
+	if _person.who != me and now - _came < 250:
+		return false
+	_person.show_him(me)
+	_person.step(clampf((now - _at) / 1000.0, 0.0, 0.1), Vector2i(show.size.ceil()))
+	_at = now
+	return _person.who == me and now - _came > 330 # one picture has been drawn by then
 
 
 func _level(me: String, mid: float, y: float) -> void:
@@ -446,6 +490,10 @@ func _army(me: String, x: float, y: float, w: float, h: float) -> void:
 		menu.draw_rect(cell.grow(-2 * k), Color(0.02, 0.018, 0.016, 0.5))
 		if st > 0:
 			lit(cell.grow(-2 * k), Brush.GOLD, 0.10)
+		# a little light where he stands, and his shadow
+		var foot := Vector2(cell.get_center().x, cell.position.y + cell.size.y * 0.80)
+		_pool(foot, Vector2(cell.size.x * 0.44, cell.size.y * 0.20), Color(0.86, 0.74, 0.55, 0.55 if st == 0 else 0.75))
+		_pool(foot, Vector2(cell.size.x * 0.25, cell.size.y * 0.09), Color(0.0, 0.0, 0.0, 0.6))
 	var now := Time.get_ticks_msec()
 	_parade.step(clampf((now - _last) / 1000.0, 0.0, 0.1), looked, Vector2i(r.size))
 	_last = now
@@ -486,6 +534,22 @@ func _price(d: Dictionary, x: float, y: float) -> void:
 			x -= text(x, y, str(q[1]).trim_suffix(".0"), 15, Brush.CREAM, 1) + 18
 			Brush.picture(menu, Brush.icon(q[0]), R(x, y - 8, 16, 16))
 			x -= 8
+
+
+## A soft round of light or shade on the floor.
+func _pool(mid: Vector2, r: Vector2, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		pts.append(mid + Vector2.from_angle(TAU * i / 32.0) * r)
+	var none := Color(col, 0.0)
+	for i in 32:
+		for q: Array in [[1.0, none, 0.55, Color(col, col.a * 0.55)], [0.55, Color(col, col.a * 0.55), 0.0, col]]:
+			var a: Vector2 = mid + (pts[i] - mid) * q[0]
+			var b: Vector2 = mid + (pts[i + 1] - mid) * q[0]
+			if q[2] > 0.0:
+				menu.draw_polygon(PackedVector2Array([a, b, mid + (pts[i + 1] - mid) * q[2], mid + (pts[i] - mid) * q[2]]), PackedColorArray([q[1], q[1], q[3], q[3]]))
+			else:
+				menu.draw_polygon(PackedVector2Array([a, b, mid]), PackedColorArray([q[1], q[1], q[3]]))
 
 
 ## All he can make besides, in the order of units.json.
@@ -632,6 +696,10 @@ func _choose(what: String, v: String) -> void:
 	Settings.set_to("start", d)
 	if what == "me":
 		pinned = ""
+		if _person != null and _person.who == v:
+			_person.answer()
+		else:
+			_came = Time.get_ticks_msec()
 
 
 ## Begins what is chosen.
