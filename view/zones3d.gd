@@ -8,6 +8,7 @@ const Units := preload("res://view/units3d.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const MANY := 64
 const CIRCLES := 48
+const FAINT := 0.28
 
 var fields_shown := false ## while a plant's building or unit is being placed
 var fx: Node3D
@@ -70,9 +71,10 @@ func show_all(part: float, delta: float) -> void:
 			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
-		put(kind, at, r, gone, lasts, lasts - left, tint, 1.0, 0, paint_of(z), z.team != 0)
+		put(kind, at, r, gone, lasts, lasts - left, tint, 0.4 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
 		fx.spells.say("area_" + z.k, [fx.spells, z, at, r, gone, left, lasts, delta])
-	_see_fields = move_toward(_see_fields, float(fields_shown), delta * 5.0)
+	var least := FAINT if w.players[0].commander == "gardener" else 0.0 # they give shields back, so one sees where they end
+	_see_fields = move_toward(_see_fields, 1.0 if fields_shown else least, delta * 5.0)
 	if _see_fields > 0.0:
 		_fields(w)
 
@@ -99,6 +101,6 @@ func _fields(w: RefCounted) -> void:
 	if list.is_empty():
 		return
 	for i in list.size():
-		put(Looks.FIELD, fx.land_at(Vector2(list[i].x, list[i].y)), list[i].z, 0.0, 9.0, 9.0, Color(0.35, 0.85, 1.0), _see_fields, i)
+		put(Looks.FIELD, fx.land_at(Vector2(list[i].x, list[i].y)), list[i].z, 0.0, 9.0, 9.0, Color(0.62, 0.92, 0.42), _see_fields, i)
 	list.resize(CIRCLES)
 	pool.mat.set_shader_parameter("circles", list)
