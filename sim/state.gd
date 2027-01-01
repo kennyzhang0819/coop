@@ -64,6 +64,7 @@ var _halt := PackedInt32Array() # tick a standing one was
 var _foe := PackedInt32Array() # tick a foe was last in its way, or a friend who does not give way
 var _round := PackedVector2Array() # and the way round it
 var _want := PackedVector2Array() # where it would go if nobody were in its way
+var _meet := PackedInt32Array() # tick somebody last came towards it
 var _hand := PackedFloat32Array() # 1 or -1: on which hand it has it
 var _off := PackedVector2Array() # and straight away from it
 var _far := PackedByteArray() # whether it still has some way to go
@@ -375,6 +376,7 @@ func _put(u: Unit) -> void:
 		_bump.resize(n)
 		_halt.resize(n)
 		_round.resize(n)
+		_meet.resize(n)
 		_far.resize(n)
 		_hand.resize(n)
 		_off.resize(n)
@@ -390,6 +392,7 @@ func _put(u: Unit) -> void:
 	_push[u.slot] = Vector2.ZERO
 	_bump[u.slot] = -99
 	_halt[u.slot] = -99
+	_meet[u.slot] = -99
 	_foe[u.slot] = -99
 	_wait[u.slot] = -99
 	_enlist(u)

@@ -347,7 +347,7 @@ func _part() -> void:
 							_shoo(a, b, ga, away)
 						else:
 							_halt[a] = tick
-							_slip(a, ga, away, true)
+							_slip(a, ga, away)
 			elif ga == Vector2.ZERO:
 				if foes:
 					part = 0.0
@@ -358,7 +358,7 @@ func _part() -> void:
 						_shoo(b, a, gb, -away)
 					else:
 						_halt[b] = tick
-						_slip(b, gb, -away, true)
+						_slip(b, gb, -away)
 			else:
 				var wa := _want[a]
 				var wb := _want[b]
@@ -367,10 +367,10 @@ func _part() -> void:
 				if wa.dot(wb) < -0.5 * wa.length() * wb.length(): # they meet, and each steps aside
 					if ahead > 0.0:
 						_halt[a] = tick
-						_slip(a, wa, away, false)
+						_aside(a, wa, away)
 					if behind > 0.0:
 						_halt[b] = tick
-						_slip(b, wb, -away, false)
+						_aside(b, wb, -away)
 				else:
 					var close := (gb - ga).dot(away) * minf(deep / need * 12.0, 0.3)
 					if close <= 0.04:
@@ -420,11 +420,30 @@ func _shoo(s: int, idle: int, way: Vector2, away: Vector2) -> void:
 	_yield(s, way, away * (-0.2 * way.dot(away)))
 
 
-## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
-func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
+## Somebody comes towards `s`: it sidesteps without stopping.
+func _aside(s: int, way: Vector2, away: Vector2) -> void:
 	var t := away.orthogonal()
 	var side := way.dot(t)
-	if _bump[s] >= tick - (25 if stands else 6): # it keeps to a side it once took, or it would go to and fro before a row of them
+	if _meet[s] >= tick - 10:
+		side = _hand[s]
+	elif absf(side) < 0.02:
+		side = 1.0 # both to the same hand, so that they pass
+	t *= signf(side)
+	if not free_at(_px[s] + t * 0.8) and _layer[s] == 1:
+		t = Vector2.ZERO
+	else:
+		_hand[s] = signf(side)
+		_meet[s] = tick
+	if _push[s] == Vector2.ZERO:
+		_shoved.append(s)
+	_push[s] += t * way.length()
+
+
+## Somebody stands in the way of `s`, who comes along `way`: from now on it goes along him, on the side it is on already.
+func _slip(s: int, way: Vector2, away: Vector2) -> void:
+	var t := away.orthogonal()
+	var side := way.dot(t)
+	if _bump[s] >= tick - 25: # it keeps to a side it once took, or it would go to and fro before a row of them
 		side = _hand[s]
 	elif absf(side) < 0.02:
 		side = 1.0 if s & 1 else -1.0
@@ -437,7 +456,7 @@ func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
 			side = -side
 		_hand[s] = signf(side)
 		_round[s] = t
-		_off[s] = away if stands else Vector2.ZERO
+		_off[s] = away
 		u.vel = t * way.length()
 		u.wake = mini(u.wake, tick + 4)
 		_go[s] = u.vel

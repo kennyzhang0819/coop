@@ -93,7 +93,7 @@ func send(them: Array, to: Vector2, how := "move", place := Vector2.INF) -> void
 		if not u in who:
 			who.append(u)
 		goal[u.id] = place if place != Vector2.INF else to
-		near[u.id] = sqrt(area * 1.8) + 1.0 + u.r if them.size() > 1 else 0.5
+		near[u.id] = sqrt(area * 2.2) + 1.0 + u.r if them.size() > 1 else 0.5
 
 
 func order(them: Array, o: Dictionary) -> void:
