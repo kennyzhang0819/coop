@@ -128,7 +128,27 @@ Pushes are spread over the next ticks, or bodies would shake. Who is shut in by 
 
 **Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
 
-@@TABLE@@
+Before this was rewritten (`main` at 02d97be) and after, means of two runs:
+
+| | 95 % there, s | last one stands, s | way / shortest | jumps of direction a second | in rock, deepest | not there |
+|---|---|---|---|---|---|---|
+| 40 round a lake | 17.9 → 18.6 | 22.2 → 23.4 | 1.11 → 1.09 | 2.39 → 0.34 | 0.85 → 0.00 | 0.0 → 0.0 |
+| 40 through a hole one cell wide | 14.7 → 14.6 | 18.8 → 16.8 | 1.08 → 1.05 | 1.43 → 0.61 | 0.45 → 0.00 | 0.0 → 0.0 |
+| 20 against 20 in a lane five wide | 16.4 → 17.2 | 18.8 → 19.6 | 1.06 → 1.05 | 1.50 → 0.52 | 0.74 → 0.00 | 0.0 → 0.0 |
+| 30 out of a walled base | 24.7 → 26.5 | 29.9 → 29.0 | 1.13 → 1.10 | 2.39 → 0.68 | 0.85 → 0.00 | 0.5 → 0.0 |
+| 12 to a place walled in | 8.1 → 7.8 | 30.0 → 9.4 | 3.81 → 1.00 | 12.29 → 0.04 | 0.85 → 0.00 | 0.0 → 0.0 |
+| large ones before a hole too small | 0.0 → 4.7 | 0.0 → 9.4 | 0.00 → 1.16 | 3.12 → 0.71 | 0.85 → 0.49 | 6.0 → 0.0 |
+| a hole is shut on the way | 28.0 → 19.7 | 29.3 → 21.0 | 1.39 → 1.12 | 2.50 → 0.15 | 0.85 → 0.00 | 0.0 → 0.0 |
+| a gate opens on the way | 20.7 → 15.2 | 25.8 → 16.7 | 1.53 → 1.14 | 0.77 → 0.15 | 0.42 → 0.00 | 0.0 → 0.0 |
+| ordered anew every half second | 16.4 → 15.9 | 17.9 → 18.2 | 1.09 → 1.04 | 1.73 → 0.29 | 0.78 → 0.00 | 0.0 → 0.0 |
+| 20 through idle friends | 17.7 → 14.2 | 19.1 → 16.0 | 1.09 → 1.01 | 0.77 → 0.11 | 0.00 → 0.00 | 0.0 → 0.0 |
+| 20 past friends who hold | 17.7 → 21.3 | 19.1 → 23.1 | 1.09 → 1.16 | 0.77 → 1.32 | 0.00 → 0.00 | 0.0 → 0.0 |
+| one across each of the six maps | 38.9 → 38.9 | 39.0 → 39.1 | 1.00 → 1.00 | 0.02 → 0.02 | 0.21 → 0.00 | 0.0 → 0.0 |
+| 12 across each of the six maps | 39.6 → 40.1 | 41.2 → 41.3 | 1.03 → 1.03 | 0.51 → 0.14 | 0.61 → 0.07 | 0.0 → 0.0 |
+| 40 across each of the six maps | 40.4 → 41.4 | 45.5 → 44.4 | 1.08 → 1.06 | 1.88 → 0.32 | 0.87 → 0.30 | 0.0 → 0.0 |
+| 100 across each of the six maps | 41.9 → 42.6 | 61.4 → 51.9 | 1.20 → 1.11 | 4.40 → 0.84 | 0.85 → 0.36 | 0.0 → 0.1 |
+
+Claws round a target: as many bite as before, and turn about half as often. Two bases of 22 workers bring 740 ore in half a minute instead of 695. A battle of 300 costs the sim what it did; 300 who only walk, an eighth more.
 
 Decided on the way: bodies may be slowed by one another but never sped up; the 0.85 for large bodies (theirs in StarCraft II are smaller against rock too); two groups of friends that meet pass through each other by sidestepping, not by one group waiting.
 
