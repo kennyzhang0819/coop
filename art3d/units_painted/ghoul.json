@@ -6,11 +6,11 @@
  "parts": 50,
  "bones": 28,
  "stride": 2.4,
- "down": 0.62,
  "look": {
   "chest": 0.45,
   "head": 0.5
  },
+ "down": 0.62,
  "clips": {
   "idle": {
    "seconds": 4.2,
@@ -21,9 +21,9 @@
    "loop": true
   },
   "attack": {
-   "seconds": 0.8,
+   "seconds": 0.867,
    "loop": false,
-   "hit": 0.24
+   "hit": 0.13
   },
   "rise": {
    "seconds": 1.8,

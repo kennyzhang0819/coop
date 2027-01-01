@@ -65,21 +65,21 @@ def clips(m):
 
     def attack(p, t):
         """Backs up with both wings high, is thrown forward by the beat, and spits at the end of it."""
-        s = t * 0.8
-        H = 0.24
-        up = ease(s, (0, 0), (0.15, 1, "out"), (H, 0, "in"))
-        go = ease(s, (0.13, 0), (H, 1, "in"), (0.34, 0.9), (0.74, 0))
+        s = t * 0.85                                                  # what he strikes is two cells off, so the spit comes at once,
+        H = 0.13                                                      # and he backs up for the next one behind it
+        up = ease(s, (0, 1), (H, 0, "in"), (0.48, 0), (0.74, 1, "out"))
+        go = ease(s, (0.02, 0), (H, 1, "in"), (0.24, 0.9), (0.56, 0))
         jar = settle(s, H, 1, 4, 7)
         p.move("sail", -0.16 * up + 0.14 * go, 0, 0.13 * up - 0.06 * go)
         p.turn("sail", y=-4 - 20 * up + 13 * go + 3 * jar)
         p.turn("chest", y=6 - 22 * up + 19 * go)
         p.turn("head", y=4 + 20 * up - 30 * go + 7 * jar)
-        p.turn("jaw", y=10 + 10 * up + 40 * go * ease(s, (0, 1), (0.34, 1), (0.55, 0.2)))
-        wings(p, 7 + 40 * up - 34 * go, 8 * up - 26 * go * ease(s, (0, 1), (0.3, 1), (0.5, -0.4), (0.7, 0)), 10 * up - 6 * go, -16 * up + 14 * go)
+        p.turn("jaw", y=10 + 10 * up + 40 * go * ease(s, (0, 1), (0.24, 1), (0.45, 0.2)))
+        wings(p, 7 + 40 * up - 34 * go, 8 * up - 26 * go * ease(s, (0, 1), (0.2, 1), (0.4, -0.4), (0.55, 0)), 10 * up - 6 * go, -16 * up + 14 * go)
         for sd, q in (("L", 1), ("R", -1)):
             p.turn(f"arm.{sd}", x=q * (10 * up + 26 * go), y=20 * up - 46 * go)
             p.turn(f"thigh.{sd}", y=-12 * up + 4 * go)
-        p.size("bud", 1 + 0.3 * go * (s < 0.5))
+        p.size("bud", 1 + 0.3 * go * (s < 0.4))
 
     def fold(p, k, flat=0.0):
         """The sheet falls in on itself."""
@@ -183,7 +183,7 @@ def clips(m):
     m.info["down"] = down
     m.clip("idle", 4.2, idle, True, after(True, (-0.3, 0.2, 0)))
     m.clip("walk", 0.5333, walk, True, after(True, (-5, 0, 0)))
-    m.clip("attack", 0.8, attack, False, after(False, (0, 0, 0), 2.2, 26), hit=0.24)
+    m.clip("attack", 0.85, attack, False, after(False, (0, 0, 0), 2.2, 26), hit=0.13)
     m.clip("rise", 1.8, rise, False, after(False))
     m.clip("death", 1.7, drop, False, None)
     m.clip("death2", 1.6, burst, False, None)

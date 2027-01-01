@@ -149,37 +149,6 @@ def shuffle(m):
     m.clip("death", 0.9, death)
 
 
-def basic_b():
-    m = Model("basic_b", "blight")
-    shamble(m, "rot")
-    m.bone("glob", (0.44, -0.2, 0.74), "arm.R")
-    m.bone("tip", (0.5, -0.2, 0.8), "chest")
-    # Bare chest with a gash, a skirt of the team's colour, an old helmet split by what grows under it.
-    m.add(rags(0.48, 0.22, (0.17, 0.15), (0.21, 0.21), 8, "white", 8, 0.1).team(), bone="hips")
-    m.add(hull([(0.12, 0.1, 0.42), (-0.14, 0.1, 0.42), (0.19, 0.12, 0.66), (-0.2, 0.15, 0.62), (0.06, 0.2, 0.74), (-0.12, 0.2, 0.75), (0.09, 0.08, 0.81), (-0.12, 0.08, 0.84)], "rot", 0.02, both=True).set(lift=-0.04), bone="chest")
-    m.add(hull([(0.16, -0.06, 0.6), (0.21, 0.0, 0.62), (0.13, 0.02, 0.48), (0.17, 0.05, 0.6), (0.18, 0.09, 0.7)], bevel=0).glow(CORE, HEX, (0.19, 0.02, 0.6), 0.1), bone="chest")
-    head(m)
-    half = [(0.2, 0.02, 1.07), (0.19, 0.14, 1.03), (0.04, 0.18, 0.97), (-0.15, 0.16, 0.93), (-0.19, 0.03, 0.96), (0.14, 0.02, 1.14), (0.1, 0.1, 1.15), (-0.08, 0.02, 1.16), (-0.08, 0.11, 1.13), (-0.17, 0.05, 1.08)]
-    m.add(hull(half, "iron", 0.014).set(lift=0.1).rot("x", -9, (0, 0.1, 1)), hull(half, "iron", 0.014).scale(1, -1, 1).set(lift=0.05).rot("x", 13, (0, -0.1, 1)), bone="head")
-    m.add(tube([(0.19, 0.0, 1.05), (0.05, 0.01, 1.165), (-0.12, 0, 1.15), (-0.2, 0, 1.0)], [0.0, (0.045, 0.025), (0.05, 0.03), 0], 5).glow(CORE, HEX, (0.05, 0, 1.19), 0.22), bone="head")
-    for at, d, l, r in (((-0.12, 0.03, 1.1), (-1, 0.3, 0.75), 0.27, 0.07), ((-0.15, -0.05, 1.0), (-1, -0.35, 0.3), 0.26, 0.07)):
-        m.add(shard(at, d, l, r), bone="head")
-    # A sack of bile on the back, out of which it takes what it throws.
-    m.add(lathe([(-0.2, 0), (-0.13, 0.12), (0, 0.18), (0.11, 0.14), (0.17, 0)], 8, "violet", 40, "z").move(-0.25, 0, 0.66), bone="chest")
-    m.add(*boil((-0.29, 0.08, 0.77), 0.085, (-0.5, 0.45, 1)), *boil((-0.33, -0.09, 0.72), 0.07, (-0.8, -0.6, 0.8)), bone="chest")
-    m.add(rock((0.45, -0.2, 0.745), (0.085, 0.085, 0.085), 3, bevel=0, n=12).glow(PUS, ACID, (0.45, -0.2, 0.83), 0.13), bone="glob")
-    shuffle(m)
-
-    def throw(t):
-        # It lets go at once, then digs out the next.
-        a = curve(t, (0, 1), (0.3, 0.5), (0.55, -0.6), (0.85, 0), (1, 0))
-        back = curve(t, (0.3, 0), (0.6, 1), (0.95, 0))
-        return mix(LEAN, {"chest": (0, 10 * a, 26 * a), "head": (0, -4 * a, -20 * a), "arm.R": (0, 8 + 44 * a - 100 * back, 0), "arm.L": (0, 28 - 24 * a, 0), "leg.R": (0, -14 * max(0, a), 0), "leg.L": (0, 14 * max(0, a), 0),
-                          "glob": dict(s=max(0.001, curve(t, (0, 0), (0.55, 0), (0.75, 1.1), (1, 1))))})
-    m.clip("attack", 0.8, throw, hit=0.0)
-    m.build()
-
-
 def giant_walk(t, stride=24, lift=30, sway=5, bob=0.04):
     """Legs and trunk of something heavy: it falls from one foot to the other."""
     d = {"hips": dict(p=(0, bob * wave(t, 1, 0.25), bob * wave(t, 2, 0.12)), r=(sway * wave(t, 1, 0.25), 0, sway * wave(t))),

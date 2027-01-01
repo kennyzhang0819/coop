@@ -61,32 +61,6 @@
    }
   }
  },
- "basic_b": {
-  "faction": "blight",
-  "height": 1.26,
-  "wide": 0.99,
-  "tris": 1214,
-  "stride": 0.8,
-  "clips": {
-   "idle": {
-    "seconds": 2.4,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.0
-   }
-  }
- },
  "bat": {
   "faction": "beasts",
   "height": 1.06,
