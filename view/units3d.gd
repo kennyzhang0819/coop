@@ -19,6 +19,7 @@ var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three d
 var left := {} # who went without dying, set by fx3d.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
+var _dt := 1.0 # seconds since the last picture
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
@@ -40,6 +41,7 @@ func _init(g: Ground) -> void:
 
 
 func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> void:
+	_dt = delta
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -172,7 +174,7 @@ func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
 ## Whether its legs go. In a crowd a body is shoved and waits from tick to tick, so its speed is taken over a tenth of a second,
 ## and who stands but is pushed along walks too.
 func _walks(o: Dictionary, u: RefCounted) -> bool:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
 	var now: float = u.was.distance_to(u.pos) * 20.0
 	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
 	var did: bool = o.get("walks", false)
@@ -182,7 +184,7 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 
 ## Units turn instead of jumping round. What has a turret looks with that first, and its hull only follows when it drives.
 func _steer(o: Dictionary, u: RefCounted) -> void:
-	var dt := get_process_delta_time() if is_inside_tree() else 1.0
+	var dt := _dt
 	if not o.has("steered"):
 		o["steered"] = true
 		o.n.rotation.y = -u.face

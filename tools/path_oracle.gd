@@ -4,7 +4,7 @@ extends RefCounted
 const FINE := 2 # points to a cell
 
 var w: RefCounted
-var _grids := {} # radius -> AStarGrid2D
+static var _grids := {} # what is blocked and radius -> AStarGrid2D
 
 
 func _init(world: RefCounted) -> void:
@@ -12,8 +12,9 @@ func _init(world: RefCounted) -> void:
 
 
 func _grid(r: float) -> AStarGrid2D:
-	if _grids.has(r):
-		return _grids[r]
+	var key := hash([w.blocked, r])
+	if _grids.has(key):
+		return _grids[key]
 	var g := AStarGrid2D.new()
 	var wide: int = w.size.x * FINE + 1 # a point in the middle of each cell and one on each edge
 	var high: int = w.size.y * FINE + 1
@@ -27,7 +28,7 @@ func _grid(r: float) -> AStarGrid2D:
 		for x in wide:
 			if not fits(Vector2(x, y) / FINE, r - 0.05):
 				g.set_point_solid(Vector2i(x, y), true)
-	_grids[r] = g
+	_grids[key] = g
 	return g
 
 

@@ -264,6 +264,10 @@ func _survey() -> void:
 	pass
 
 
+func _out(p: Vector2, _c: float) -> Vector2:
+	return p
+
+
 func _remake(_rect: Rect2i, _on: bool) -> void:
 	pass
 
@@ -307,6 +311,10 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	if u.structure:
 		block(plot(kind, at), true)
 		_renew_grounds()
+	elif not u.flies and free_at(at):
+		u.pos = _out(at, u.keep)
+		u.was = u.pos
+		u.home = u.pos
 	_put(u)
 	return u
 
