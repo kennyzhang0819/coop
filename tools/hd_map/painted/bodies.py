@@ -1,7 +1,7 @@
 """The stones of a map as bodies, each exactly over the one drawn in the ground: python3.13 tools/hd_map/painted/bodies.py [moor|foundry|mesa]
 -> art3d/hd/<art>/stones.bin. view/hd_painted/stones.gd builds them. The picture below them is what one sees from far.
 A stone: middle (2 float), turn of its picture (float), how much of a cell of stones.webp a metre is (float), tone (3 bytes), cell (byte),
-points (byte), how many mm it lies over others (byte), 2 free, then a point: angle, three radii in mm (4 x uint16), way out (byte), free byte. All of it deflated, after its length."""
+points (byte), how many mm it lies over others (byte), how far it leans (byte, 800 is 1, 255: it has sunk) and which way (byte), then a point: angle, three radii in mm (4 x uint16), way out (byte), free byte. All of it deflated, after its length."""
 import math
 import os
 import struct
@@ -84,7 +84,9 @@ def main():
             cell = int(r.choice(CELLS[kind]))
             scale = min(scale, 0.92 / (2 * r0.max()))
         c = np.clip(tone * 255, 0, 255).astype(int)
-        out.append(struct.pack("<4f6B2x", mid[0], mid[1], turn, scale, *c, cell, len(a), {"wheel": 22, "over": 14}.get(what, 0)))
+        sunk, tilt, to = D.mood(seed, what)
+        c = (c * (0.86 if sunk else 1)).astype(int)
+        out.append(struct.pack("<4f8B", mid[0], mid[1], turn, scale, *c, cell, len(a), {"wheel": 22, "over": 14}.get(what, 0), 255 if sunk else round(tilt * 800), round(to / (2 * math.pi) * 255)))
         q = np.zeros(len(a), [("a", "<u2"), ("r", "<u2", 3), ("n", "u1"), ("f", "u1")])
         q["a"], q["r"] = np.round((a % (2 * math.pi)) / (2 * math.pi) * 65535), np.round(np.stack([r0, r1, r2], 1) * 1000)
         q["n"] = np.round((np.arctan2(ny, nx) % (2 * math.pi)) / (2 * math.pi) * 255)
