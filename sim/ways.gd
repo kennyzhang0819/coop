@@ -358,7 +358,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	var key := ((int(at.x) + int(at.y) * size.x + 65536) if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096)) * 1048576 + end
 	u.laid = walls
 	u.short = false
-	if clear_way(at, dest, 999.0, c):
+	if free_at(dest) and clear_way(at, dest, 999.0, c):
 		u.path = PackedVector2Array([dest])
 		u.path_i = 0
 		u.path_to = dest

@@ -4,13 +4,6 @@ extends "res://sim/ways.gd"
 const STRIDE := 4 # a power of two; 5 or 6 gain nothing worth having
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
-static func _en(n: String, d: float) -> float:
-	return float(OS.get_environment(n)) if OS.has_environment(n) else d
-static var K1 := _en("K1", 0.4)
-static var K2 := _en("K2", 12)
-static var K3 := _en("K3", 0.3)
-static var CL := _en("CL", 0.04)
-static var WY := int(_en("WY", 5))
 var _shoved := PackedInt32Array() # slots with a push not yet spent
 var _pairs: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 var _needs: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
@@ -87,8 +80,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
-			var see := u.worker or _each(u, 6)
-			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (see and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
+			while u.path_i < n - 1 and (at.distance_squared_to(aim) < 0.09 or (_each(u, 6) and at.distance_squared_to(aim) < 25.0 and clear_way(at, u.path[u.path_i + 1], 10.0, u.keep))):
 				u.path_i += 1
 				aim = u.path[u.path_i]
 			if u.path_i < n - 1:
@@ -99,7 +91,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 			elif brake == 0.0 and at.distance_to(aim) < (0.3 if not held else u.r + 1.0 + (u.orders[0].room if _has_point(u, dest) else 0.0)): # as near as one can come
 				u.moving = false
 				return true
-	if brake > 0.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
+	if brake > 0.0 and brake < u.r + 3.0 and dist < brake + (4.0 if last else 2.0) and u.tgt != 0 and (_halt[s] >= tick - 10 or u.ring_t > tick):
 		aim = _beside(u, dest, brake)
 		if aim == Vector2.INF: # no room round it for now
 			u.moving = false
@@ -122,7 +114,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 	_want[s] = dir * step
 	_far[s] = 1 if dist > 6.0 else 0
 	if _wait[s] >= tick - 4:
-		dir += _lean[s] * K1
+		dir += _lean[s] * 0.4
 		full = minf(dir.length(), 1.0)
 		dir = dir / full if full > 0.01 else Vector2.ZERO
 		least = 2
@@ -223,7 +215,7 @@ func _beside(u: Unit, mid: Vector2, reach: float) -> Vector2:
 			return Vector2.INF if off.length() < reach + u.r * 4.0 else mid
 		u.ring = best
 		u.ring_of = u.tgt
-		u.ring_t = tick + 10
+		u.ring_t = tick + 14
 		_bump[u.slot] = -99
 	var turn := angle_difference(mine, u.ring)
 	if absf(turn) < 0.5:
@@ -380,8 +372,8 @@ func _part() -> void:
 						_halt[b] = tick
 						_slip(b, wb, -away, false)
 				else:
-					var close := (gb - ga).dot(away) * minf(deep / need * K2, K3)
-					if close <= CL:
+					var close := (gb - ga).dot(away) * minf(deep / need * 12.0, 0.3)
+					if close <= 0.04:
 						pass
 					elif ahead > behind: # who has the other before him waits for him
 						_yield(a, ga, away * close)
@@ -398,10 +390,10 @@ func _part() -> void:
 		var push := _push[s]
 		var u := _who[s]
 		_push[s] = Vector2.ZERO
-		if push == Vector2.ZERO or u == null or u.inside != 0 or u.d.has("rail"):
+		if push == Vector2.ZERO or u == null or u.inside != 0 or u.railed:
 			continue
 		var now := (push * 0.5).limit_length(0.2)
-		if push.length_squared() > 0.0004:
+		if push.length_squared() > 0.001:
 			_push[s] = (push - now).limit_length(0.3)
 			still.append(s)
 		else:
@@ -447,7 +439,7 @@ func _slip(s: int, way: Vector2, away: Vector2, stands: bool) -> void:
 		_round[s] = t
 		_off[s] = away if stands else Vector2.ZERO
 		u.vel = t * way.length()
-		u.wake = mini(u.wake, tick + 3)
+		u.wake = mini(u.wake, tick + 4)
 		_go[s] = u.vel
 
 
@@ -459,7 +451,7 @@ func _yield(s: int, way: Vector2, much: Vector2) -> void:
 	_wait[s] = tick
 	_lean[s] = much / maxf(u.pace * DT, 0.01)
 	u.vel = way + much
-	u.wake = mini(u.wake, tick + WY)
+	u.wake = mini(u.wake, tick + 5)
 	_go[s] = u.vel
 
 

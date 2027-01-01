@@ -286,6 +286,7 @@ func _facts(u: Unit) -> void:
 	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
+	u.railed = u.d.has("rail")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
 	u.each_tick = u.structure or u.helps
