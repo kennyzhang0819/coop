@@ -1,20 +1,20 @@
 {
  "faction": "plants",
- "height": 4.39,
- "wide": 4.96,
- "tris": 21702,
- "parts": 240,
- "bones": 19,
+ "height": 3.02,
+ "wide": 3.03,
+ "tris": 9448,
+ "parts": 50,
+ "bones": 30,
  "clips": {
   "idle": {
-   "seconds": 5.0,
+   "seconds": 8.0,
    "loop": true
   },
   "death": {
-   "seconds": 2.6,
+   "seconds": 2.4,
    "loop": false,
    "fades": [
-    0.3,
+    0.4,
     2.2
    ]
   }

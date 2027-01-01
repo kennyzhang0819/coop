@@ -309,22 +309,6 @@
    }
   }
  },
- "sap_tap": {
-  "faction": "plants",
-  "height": 2.15,
-  "wide": 3.0,
-  "tris": 2564,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "spore_house": {
   "faction": "plants",
   "height": 2.47,
