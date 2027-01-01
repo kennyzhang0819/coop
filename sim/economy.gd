@@ -259,6 +259,7 @@ func _grow(from: Unit, kind: String, at: Vector2) -> Unit:
 	add_buff(u, "warping", 3.6, from.id)
 	p.supply += float(d.supply)
 	emit("grow", at, {"u": u.id})
+	_came(u, false)
 	return u
 
 
@@ -296,7 +297,6 @@ func _work(b: Unit, dt := DT) -> void:
 			b.shield = minf(b.shield_max, b.shield + b.shield_max * step)
 		if b.built >= 1.0:
 			b.built = 1.0
-			b.born = tick # moss spreads from now on
 			emit("built", b.pos, {"u": b.id, "owner": b.owner, "kind": b.kind})
 			_renew_grounds()
 			recount()
@@ -304,7 +304,7 @@ func _work(b: Unit, dt := DT) -> void:
 	if b.stunned or b.team == 1:
 		return
 	if b.hp < b.hp_max and not b.buffs.has("melt") and tick - b.hit_tick > float(Defs.RULES.mend.wait) * TICK:
-		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * (2.0 if players[b.owner].commander == "marshal" else 1.0) * dt)
+		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * dt)
 	if b.warp_t > 0.0:
 		b.warp_t -= dt
 	if b.d.has("larva"):
@@ -346,7 +346,7 @@ func _done(b: Unit, q: Dictionary) -> void:
 					if u.kind in ["archer", "puffer"]: u.hp_max = top
 		emit("known", b.pos, {"k": q.k, "owner": b.owner})
 		return
-	for i in 2 if Defs.UNITS[q.k].has("pair") else 1:
+	for i in int(d_of(b.owner, q.k).get("litter", 2)) if Defs.UNITS[q.k].has("pair") else 1:
 		var u := deliver(b, q.k)
 		emit("trained", u.pos, {"u": u.id, "owner": b.owner, "kind": q.k})
 	recount()
@@ -354,7 +354,8 @@ func _done(b: Unit, q: Dictionary) -> void:
 
 ## A new unit leaves its house, or drops in where the Marshal wants it.
 func deliver(b: Unit, kind: String) -> Unit:
-	var to := b.rally
+	var post := _post(b, kind)
+	var to := b.rally if post == Vector2.INF else post
 	var air: bool = Defs.UNITS[kind].air
 	var pod: bool = players[b.owner].commander == "marshal" and to != Vector2.INF and not Defs.UNITS[kind].has("worker")
 	var dir := (to - b.pos).normalized() if to != Vector2.INF else Vector2.DOWN
@@ -364,8 +365,19 @@ func deliver(b: Unit, kind: String) -> Unit:
 	if pod:
 		add_buff(u, "stun", 0.7)
 		emit("pod", u.pos, {"u": u.id})
-	_send_to_rally(b, u)
+	_came(u, pod)
+	if post == Vector2.INF:
+		_send_to_rally(b, u)
 	return u
+
+
+## Where a commander has new ones come instead of the rally point, and what he makes of them: leaders.gd.
+func _post(_b: Unit, _kind: String) -> Vector2:
+	return Vector2.INF
+
+
+func _came(_u: Unit, _by_pod: bool) -> void:
+	pass
 
 
 ## Fights its way to the rally point, or to the unit that stands for it, wherever that is by then.
@@ -434,8 +446,8 @@ func place_error(owner: int, kind: String, center: Vector2, known := true) -> St
 	return ""
 
 
-## Why a player cannot put up a building there, or "". Halls go wherever one sees; all else near a hall or a pump one holds, Beasts
-## also wherever there is moss, Plants in any field.
+## Why a player cannot put up a building there, or "". Halls go wherever one sees; all else near a hall or a pump one holds, Plants
+## in any field as well.
 func build_error(owner: int, kind: String, center: Vector2) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
 	if d.race != players[owner].c.race or not d.has("structure") or d.cost[0] <= 0 or d.has("shelf"):
@@ -456,13 +468,7 @@ func near_base(owner: int, kind: String, center: Vector2) -> bool:
 		if b.owner == owner and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node") and b.hp > 0.0:
 			if b.pos.distance_to(center) <= float(Defs.RULES.build_near if b.tag != "node" else Defs.RULES.build_near_node):
 				return true
-	match Defs.UNITS[kind].race:
-		"beasts":
-			var r := plot(kind, center)
-			return on_moss(Vector2(r.position) + Vector2(0.5, 0.5)) and on_moss(Vector2(r.end) - Vector2(0.5, 0.5))
-		"plants":
-			return in_field(center)
-	return false
+	return Defs.UNITS[kind].race == "plants" and in_field(center)
 
 
 ## Why a house cannot be put up there just now, or "": the place first, then the money.

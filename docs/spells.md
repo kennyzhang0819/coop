@@ -43,7 +43,7 @@ The ten largest, twice as large:
 | `jump` | a ball of light grows round the ship, a cog turns where it will be; waves and steam at both ends |
 | `scan` | a ray from the sky, a wave, rings as on water |
 | `p_gunships`, `p_daybreak` | they come in on tails of blue light and steam |
-| `p_repair` | a cog as wide as it reaches, one in gold under each who is mended |
+| `p_standard` | a stroke of light, dust, a wave of gold; then a pole with a cloth in the owner's colour that rolls in the wind, a woven ring, gold crosses |
 | `p_barrage` | shells with a tail, a burst each |
 
 ## Beasts: bone, claws, bile, dust
@@ -63,10 +63,9 @@ The ten largest, twice as large:
 | `murk` | lumps of fog that roll over them |
 | `plague` | a burst, then foul clouds that go round the flyer as far out as it reaches |
 | `drink` | red beads run along a thread |
-| `tumor`, `tumor_spread` | roots run there, thorns, a splash |
 | `burrow`, `unburrow`, `to_...` | earth flies and a hole is left; the egg bursts |
 | `p_wolves`, `p_stampede` | three claws over the field, waves; each comes down with a blow and a hole |
-| `p_moss` | two waves of green, thorns that come and go, leaves |
+| `p_honey` | a wave of gold, splashes, then pools of honey for as long as it lasts |
 | `p_bile_rain` | pools that run into each other and boil; drops as thick as an arm |
 
 ## Plants: sun, dew, leaves and roots; navy and silver, moonlight, for what is strange, coral for the Kite Bloom. Petals only for what heals and grows

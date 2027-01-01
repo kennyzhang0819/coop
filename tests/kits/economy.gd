@@ -213,7 +213,7 @@ func t_marshal() -> void:
 	run(4.9)
 	eq(b.hp, 100.0, "not in combat")
 	run(1.1)
-	eq(b.hp, 112.0, "12 a second, twice what others do", 1.5)
+	eq(b.hp, 106.0, "6 a second, as anybody's", 1.0)
 
 
 func t_neutral() -> void:
@@ -445,9 +445,7 @@ func t_build_of_the_others() -> void:
 	field("shepherd")
 	settle("great_den")
 	w.players[0].ore = 5000.0
-	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
-	w._grounds()
-	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "Too far from your base", "beasts near a hall")
 	field("gardener")
 	w.players[0].ore = 5000.0
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")

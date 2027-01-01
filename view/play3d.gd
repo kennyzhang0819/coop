@@ -73,6 +73,7 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	mission.begin()
 	mission.show_goals()
 	words.away()
 	marks.begin()
@@ -165,6 +166,7 @@ func fullscreen() -> void:
 # --- what the sim says ---
 
 func heard() -> void:
+	mission.ended()
 	for e: Dictionary in world.events:
 		match e.e:
 			"error":

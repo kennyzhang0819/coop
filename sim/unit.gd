@@ -72,7 +72,11 @@ var born := 0
 var dies := 0 # tick its time is up, or 0
 var heat := 0 # shots in a row
 var kills := 0
-var level := 0
+var level := 0 # stripes of the Marshal's people
+var worth := 0.0 # the army's worth it has killed
+var spur := 1.0 # attacks so much faster near the Standard or the Alpha
+var spur_walk := 1.0 # and walks
+var returned := false # came back once already
 
 # what its kind says, copied by _wear
 var armed := false
@@ -103,7 +107,6 @@ var holds := false # told to, and does
 var heavy := false # does not give way
 var helps := false # heals or charges others, or locks on by itself
 var each_tick := false # a building, or helps
-var mossy := false # moss makes it faster
 var w_ground := -1 # which weapon for whom
 var w_air := -1
 

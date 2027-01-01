@@ -39,10 +39,13 @@ func begin(o: Dictionary) -> void:
 			continue
 		p.ore = float(o.get("ore", first[0])) if i == 0 else float(first[0])
 		p.gas = float(o.get("oil", first[1])) if i == 0 else float(first[1])
+		_learn(p, o.get("nodes", []))
 		for k: String in p.c.powers:
-			p.power_at[k] = Defs.ticks(Defs.POWERS[k].first)
+			var d: Dictionary = p.powers[k]
+			p.power_at[k] = Defs.ticks(d.first + d.cd * (int(d.get("keep", 1)) - 1))
 		if p.commander == "shepherd":
 			p.hero_back = 45 * TICK
+			p.mate_back = p.hero_back
 		players.append(p)
 	for i: int in map.ore.size():
 		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[i % 2]) # every other one holds half
@@ -125,7 +128,7 @@ func step() -> void:
 	if tick % 6 == 0:
 		_show_sight()
 	if probing: probe.call("sight")
-	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
+	if fields_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
@@ -162,7 +165,7 @@ func step() -> void:
 	if mission != null:
 		mission.step(self)
 	if probing: probe.call("zones")
-	_heroes()
+	_lead()
 	_reap()
 	_lost_all()
 	_told = events.size()
@@ -416,7 +419,7 @@ func _hurt_near(u: Unit) -> Unit:
 		u.shun = 0
 		var low := INF
 		for o in near(u.pos, HEAL_LOOK, u.team):
-			if o != u and not o.structure and o.hp < o.hp_max and o.attr(u.d.heal.attr) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
+			if o != u and o.hp < o.hp_max and heals(u, o) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
 				var s: float = o.hp / o.hp_max + (1.0 if o.worker else 0.0)
 				if s < low:
 					low = s
@@ -471,7 +474,7 @@ func _reap() -> void:
 	for u in fallen:
 		if u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
-			moss_changed = tick
+			fields_changed = tick
 		_houses.erase(u)
 		by_id.erase(u.id)
 		units.erase(u)

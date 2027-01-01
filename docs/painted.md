@@ -35,7 +35,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | foundry | painted, all of it |
 | trains, nights, bell | built by rule with older textures |
 
-Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
+Effects are painted ([effects.md](effects.md), Spells). Ore and vents are shared by all and not painted yet.
 
 ## What Riot says of it
 
@@ -128,7 +128,9 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 - **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
 - **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
-Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+- **What people and giants left there** ([near by, and all ten groups from the game's height](images/painted/mesa_props.jpg); `mesa_props.py`, eight minutes): twenty pieces in `painted_props_mesa/things` and `/lit`, made as the foundry's (`crisp.py`, shapes from `parts.py`). Cooler than the rock and darker than the sand, but bone and cream, which are paler than both; patterns are laid on as thin parts of their own. Ten groups in `mesa_groups.py`, sizes in `mesa_props.json`.
+
+Order: `mesa_props.py`, `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
 ## Drawn ground
 
@@ -176,7 +178,11 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Signals** `north_in`, `north_out`, `south_in`, `south_out` (in: east): `dresser.signal_on(name, true)` drops the arm, lights the lens and the ground, seen in the fog too. In a mission `view/mission.gd` lights those near a train or a gate where one is due.
 - **The Blight's bases** (`halls` of the map): violet ground with veins, and roots from under the hall (set `growth`), none higher than one steps over.
 
-Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
+- **What people left there** ([near by beside a Citadel, all eight groups from the game's height](images/painted/foundry_props.jpg); `foundry_props.py`, eight minutes): nineteen pieces in two sets, `painted_props/things` and `painted_props/lit` (what glows, by the same name), so that a region costs two draws however much stands there. Each part has a paint of its own (`PAINTS`, four tones each). Never crimson, shining gold or violet; `low_*` stay under 0.35, for one walks over them; `cloth_*` blows.
+- **Sharp as units** (`crisp.py`, for whatever is built of parts): parts are not melted into one, each keeps its hard edges; faces nobody sees from above are left out; grain runs along each board, paint is knocked off beside edges, no two boards have one tone. The ink line is a hull in the same mesh, seen from behind, so it costs triangles and no draw. Dots matter less than edges: a Citadel has about 55 a metre, these 160 on average. Colour at 4096, edges as normals at 2048: 27 MB on the card, packed.
+- **Groups** for islands of 3x3 and 5x5 cells are in `foundry_groups.py`, which needs no Blender: `placed(name, x, y, turn)` gives the pieces as the map has them, `LAMPS` and `STEAM` where light and steam belong. Sizes: `foundry_props.json`. To see some on a map before a plan places them: `tools/props_shot.gd`.
+
+Order: `foundry_props.py`, `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
 
 ## How to paint a unit, step by step
 

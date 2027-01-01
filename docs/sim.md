@@ -13,7 +13,7 @@
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing or an unfinished building: all back. A unit in its egg: 75% back, it stays what it was |
 | `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_why(owner, k, p)` says beforehand, with the money, `build_error` without; `place_error` is only about the ground |
 | `rally` | `b` ids, `p`, `u` id or 0 | new units attack their way to `p`, or to `u`: a unit of ours, which they join, a house, ore, a vent or a pump, where workers mine. `u` the house itself: none |
-| `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand |
+| `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand, `power_left(owner, k)` how long it still takes, `power_data(owner, k)` its numbers and text with the player's nodes |
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
 | `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
 | `auto` | `units` ids, `a`, `on` | what a unit does by itself: `heal`, `lock_on`. `world.auto_of(u)` gives `{name: on}` of all it has |
@@ -59,7 +59,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | `pod` | `u` | somebody drops in |
 | `grow` | `u` | a plant starts to grow in a field |
 | `saved` | `u` | the Gardener's guard kept somebody alive |
-| `grew` | `u` | the hero gained a level |
+| `grew` | `u` | the hero gained a level, or somebody of the Marshal's a stripe |
 | `raise`, `built` | `u` (`owner`, `kind`) | a building is begun, is done |
 | `trained` | `u`, `owner`, `kind` | |
 | `known` | `k`, `owner` | an upgrade is done |
@@ -79,7 +79,11 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 
 `world.zones`: areas that stay. `k`, `pos`, `r`, `from`, `until` (ticks), `team`, `owner`, `src` (id), and `on` (id) if it follows somebody.
 
-`slam` (a guard's blow falls at `until`), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `moss`, `rain` and `burn` (powers, with `tone`).
+`slam` (a guard's blow falls at `until`), `storm`, `ward`, `wall`, `warp` (time warp), `murk`, `nova` (a ball on its way to `to`), `trap` (unseen: draw it for its own team only), `canopy`, `reveal`, `charge` (goes off at `until`), `bile` (lands at `until`, thrown from `start`), `nuke` (falls at `until`), `haze` (plague round a flyer), `standard` (the Marshal's; new ones land there), `honey` (heals), `rain` and `burn` (powers, with `tone`).
+
+`power` of a zone: whose it is of the top bar. `burn` may have `to`: it moves there.
+
+Not buffs: `u.level` stripes, `u.spur` and `u.spur_walk` how much faster it attacks and walks near the Standard or Pack Alpha. `World.begin` takes `nodes`, ids of `data/nodes.json` or `"all"`: docs/commanders.md.
 
 ## Buffs
 
@@ -103,7 +107,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | **Helps** | |
 | `stim`, `rush`, `boost`, `charging` | faster |
 | `heal` | gains `v` health a second |
-| `barrier`, `dewfall`, `saved` | shield on top (`u.extra`) |
+| `barrier`, `dewfall`, `saved`, `bloom` | shield on top (`u.extra`) |
 | `ward` | takes 2 less from range |
 | `bond` | the Stone Brothers side by side: takes a third |
 | `cloak`, `canopy` | unseen |

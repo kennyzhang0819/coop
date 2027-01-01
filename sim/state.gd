@@ -87,10 +87,8 @@ var explored := Image.new()
 var sees := PackedByteArray()
 var knows := PackedByteArray()
 var _discs := {}
-var moss: Array = [] # [pos, radius] of the ground beasts like
 var fields: Array = [] # [pos, radius, owner]
-var moss_map := PackedByteArray()
-var moss_changed := 0
+var fields_changed := 0
 
 
 func load_map(m: Dictionary) -> void:
@@ -98,7 +96,6 @@ func load_map(m: Dictionary) -> void:
 	size = Vector2i(int(m.size[0]), int(m.size[1]))
 	land.resize(size.x * size.y)
 	blocked.resize(size.x * size.y)
-	moss_map.resize(size.x * size.y)
 	astar.region = Rect2i(Vector2i.ZERO, size)
 	astar.cell_size = Vector2.ONE
 	astar.offset = Vector2(0.5, 0.5)
@@ -209,11 +206,6 @@ func known_at(p: Vector2) -> bool:
 	return inside_map(c) and knows[c.x + c.y * size.x] > 0
 
 
-func on_moss(p: Vector2) -> bool:
-	var c := Vector2i(p.floor())
-	return inside_map(c) and moss_map[c.x + c.y * size.x] > 0
-
-
 func in_field(p: Vector2) -> bool:
 	for f: Array in fields:
 		if p.distance_squared_to(f[0]) <= f[1] * f[1]:
@@ -300,7 +292,7 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	u.shield_max = float(u.d.shield)
 	u.shield = u.shield_max
 	if u.d.has("energy"):
-		u.energy = u.d.energy[0] * (2.0 if owner < 2 and players[owner].commander == "gardener" and not u.structure else 1.0)
+		u.energy = u.d.energy[0] * (2.0 if owner < 2 and not u.structure and players[owner].up("g_storm") else 1.0)
 		u.energy_max = u.d.energy[1]
 	elif u.d.get("hall", false) and not u.d.abilities.is_empty():
 		u.energy = 50.0
@@ -327,9 +319,16 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	return u
 
 
+## The numbers of a kind as `owner` has it: his nodes may have changed them.
+func d_of(owner: int, kind: String) -> Dictionary:
+	if owner < players.size() and players[owner].kinds.has(kind):
+		return players[owner].kinds[kind]
+	return Defs.UNITS[kind]
+
+
 func _wear(u: Unit, kind: String) -> void:
 	u.kind = kind
-	u.d = Defs.UNITS[kind]
+	u.d = d_of(u.owner, kind)
 	u.air = u.d.air
 	u.structure = u.d.has("structure")
 	u.r = u.d.r
@@ -359,7 +358,6 @@ func _facts(u: Unit) -> void:
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
 	u.each_tick = u.structure or u.helps
-	u.mossy = u.d.has("creep") or (u.d.race == "beasts" and not u.air)
 	u.picky = u.armed and (u.d.w[0].has("zone") or u.d.w[0].min > 0.0)
 	u.reach.resize(u.d.w.size())
 	u.w_far = 0.0
@@ -416,6 +414,7 @@ func max_hp(u: Unit) -> float:
 			hp += 10
 		elif u.kind == "puffer" and p.up("puffer_roll"):
 			hp += 5
+		hp *= 1.0 + 0.1 * u.level
 	return hp
 
 
@@ -743,31 +742,16 @@ func _edge_seen(t: Unit) -> bool:
 	return false
 
 
-# --- the ground beasts and plants need ---
+# --- the ground plants need ---
 
 func _renew_grounds() -> void:
-	moss_changed = tick
+	fields_changed = tick
 
 
 func _grounds() -> void:
 	fields.clear()
-	moss.clear()
 	for u in _doers:
 		if u.built < 1.0:
 			continue
 		if u.d.has("power") and not u.mirage:
 			fields.append([u.pos, float(u.d.power), u.owner])
-		if u.d.has("creepr"):
-			moss.append([u.pos, minf(u.d.creepr, u.r + 1.0 + (tick - u.born) * DT * 0.35)])
-	for z: Dictionary in zones:
-		if z.k == "moss":
-			moss.append([z.pos, z.r])
-	moss_map.fill(0)
-	for m: Array in moss:
-		var p: Vector2 = m[0]
-		var r: float = m[1]
-		for y in range(maxi(0, int(p.y - r)), mini(size.y, int(p.y + r) + 1)):
-			var half := sqrt(maxf(0.0, r * r - (y + 0.5 - p.y) * (y + 0.5 - p.y)))
-			for x in range(maxi(0, int(p.x - half)), mini(size.x, int(p.x + half) + 1)):
-				if land[x + y * size.x] != VOID:
-					moss_map[x + y * size.x] = 1
