@@ -268,6 +268,10 @@ func _out(p: Vector2, _c: float) -> Vector2:
 	return p
 
 
+func _way_out(u: Unit) -> Vector2:
+	return u.pos
+
+
 func _remake(_rect: Rect2i, _on: bool) -> void:
 	pass
 
@@ -314,6 +318,7 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 		_renew_grounds()
 	elif not u.flies and free_at(at):
 		u.pos = _out(at, u.keep)
+		u.pos = _way_out(u)
 		u.was = u.pos
 		u.home = u.pos
 	_put(u)
