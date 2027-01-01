@@ -141,9 +141,9 @@ def finish(low, m, top, floor=0.0):
     col = a["col"] * 1.06
     grey = col.mean(1, keepdims=True)
     col = np.clip(grey + (col - grey) * 1.25, 0.0, 1)
-    # no base colour is black, none is white: into 0.17 .. 0.74, the brightness alone
+    # no base colour is black, none is white: into 0.22 .. 0.82, the brightness alone
     v = np.maximum(col.max(1, keepdims=True), 1e-3)
-    v2 = 0.17 + np.clip(v, 0, 1) * 0.57
+    v2 = 0.22 + np.clip(v, 0, 1) * 0.60
     col = col * (v2 / v) * (1 - 0.35 * step(0.16, 0.0, v[:, 0]))[:, None] + np.array((0.055, 0.052, 0.075), np.float32) * step(0.16, 0.0, v[:, 0])[:, None]
     # broad strokes a little lighter and darker, and deep places in a deeper tone of the same colour
     out = col * (1.0 + 0.55 * hand)[:, None]

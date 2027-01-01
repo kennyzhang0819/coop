@@ -1,6 +1,6 @@
 {
  "theme": "mesa",
- "light": {"seed": 15, "units": 1.0, "exposure": 1.0, "void": "2a1712", "deep": -11.0, "tall": 2.7, "wall": "beds", "sun": "ffdcb0", "sun_power": 3.3, "sun_way": [-0.78, 0.76, 0.42], "fill": "7f9ae8", "fill_power": 0.5, "sky": "8ea6e0", "bounce": "8c6a52", "ambient_power": 1.15, "calm": 0.58},
+ "light": {"paint": {"lit": [1.06, 0.92, 0.74], "shade": [0.42, 0.37, 0.52], "soft": 0.16, "floor": 0.02, "hollow": 0.5}, "seed": 15, "units": 1.0, "exposure": 1.0, "void": "2a1712", "deep": -11.0, "tall": 2.7, "wall": "beds", "sun": "ffdcb0", "sun_power": 3.3, "sun_way": [-0.78, 0.76, 0.42], "fill": "7f9ae8", "fill_power": 0.5, "sky": "8ea6e0", "bounce": "8c6a52", "ambient_power": 1.15, "calm": 0.58},
  "rugged": [
   "the hanging tombs",
   "the old temple"],

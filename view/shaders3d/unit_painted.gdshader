@@ -27,7 +27,7 @@ float rough_noise(vec2 p) {
 vec3 dyed(vec4 c) {
 	float grey = paint_grey(owner);
 	vec3 dye = max(mix(vec3(grey), owner, 1.25), vec3(0.01));
-	return mix(c.rgb, dye * c.rgb * 2.3, c.a);
+	return mix(c.rgb, dye * c.rgb * 2.0, c.a);
 }
 
 void fragment() {
