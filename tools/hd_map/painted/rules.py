@@ -129,7 +129,7 @@ class Land:
         m, k = self.m, {}
         start = m["starts"][0]
         camps = m.get("camps_of", [])
-        goals = m["expands"] + m["starts"][1:] + [o[:2] for o in m["objectives"]] + m["enemy"]["halls"]
+        goals = m["expands"] + [q for q in m["starts"][1:] if q not in m["expands"]] + [o[:2] for o in m["objectives"]] + m["enemy"]["halls"]
         for q in sorted(goals, key=lambda q: math.hypot(q[0] - start[0], q[1] - start[1])):
             self.road(start, q)
         for r in self.ramps:  # every ramp is there to be used

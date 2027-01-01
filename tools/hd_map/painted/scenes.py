@@ -43,6 +43,12 @@ SIZES.update({"painted/lit/wick": [-0.2, -0.2, 0.2, 0.2, 0.5], L + "fern_a": [-0
               "painted/timber/log": [-2.6, -0.9, 2.2, 0.9, 1.0], "painted/caps/cap_a": [-0.5, -0.5, 0.5, 0.5, 0.8], "painted/caps/cap_b": [-0.5, -0.5, 0.5, 0.5, 0.6], "painted/posies/bed_a": [-0.8, -0.6, 0.8, 0.6, 0.3], "painted/timber/boat": [-2, -0.9, 2, 0.9, 0.9]})
 
 
+P_, T_ = "painted/props/", "painted/timber/"
+SHORES = ([(P_ + "jetty", 0, 1.9, 0, 1.0, 0.0), (T_ + "boat", 2.6, 2.3, 15, 1.0, -0.62), (P_ + "traps", -2.0, 0.9, 0, 1.0, -0.4)],
+          [(P_ + "net", 0, 1.4, 6, 1.0, -0.5), (P_ + "traps", 2.3, 1.1, 0, 0.9, -0.45)],
+          [(T_ + "boat", 0, 1.9, 72, 1.0, -0.62), (T_ + "log", -2.8, 1.8, 10, 0.7, -0.75)])
+
+
 class Places:
     def __init__(self, cells):
         self.list, self.C, self.listed, self.nooks, self.lamps, self.out, self.rooms, self.taken = cells.tolist(), cells, [], [], [], [], [], []
@@ -112,6 +118,48 @@ class Places:
             u, t = (-u, -t) if flip else (u, t)
             size, up = (more + [1.0, 0.0][len(more):])[:2] if len(more) < 2 else more
             self.put(piece, x + u * c + v * s, y - u * s + v * c, t + turn, size, foot + up)
+
+    def fill(self, seed, islands, themes, apart=6.6):
+        """Scenes on blocked islands (`islands` of rules.py), several on a wide one, the same never twice side by side. themes: f(x, y) -> names."""
+        r = random.Random(seed)
+        last, made = [], 0
+        for x0, y0, x1, y1, tier, size in islands:
+            w, h = x1 - x0, y1 - y0
+            if min(w, h) < 4:
+                self.scene("lamp_", (x0 + x1) / 2, (y0 + y1) / 2, 0, float(tier))
+                made += 1
+                continue
+            nx, ny = max(1, round(w / apart)), max(1, round(h / (apart * 0.85)))
+            for j in range(ny):
+                for i in range(nx):
+                    x, y = x0 + w * (i + 0.5) / nx, y0 + h * (j + 0.5) / ny
+                    if self.cell(x, y) or any(math.hypot(x - a, y - b) < 5 for a, b in self.taken):
+                        continue
+                    names = [n for n in themes(x, y) if n not in last] or list(themes(x, y))
+                    name = r.choice(names)
+                    last = (last + [name])[-3:]
+                    self.scene(name, x, y, r.uniform(-18, 18), float(tier), (min(6.6, w), min(5.2, h)), r.random() < 0.5)
+                    made += 1
+        return made
+
+    def shores(self, seed, water, apart, sets):
+        """Things at the water where it lies south of the land, so that one sees them: sets of [piece, x, y, turn, size, up] from the edge."""
+        r = random.Random(seed)
+        got = []
+        spots = []
+        for x0, y0, x1, y1 in water:
+            for x in range(max(3, x0 + 2), min(self.C.shape[1] - 3, x1 - 2)):
+                for y in range(max(2, y0), min(self.C.shape[0] - 5, y1 - 4)):
+                    if self.C[y - 1, x] == 1 and not self.C[y:y + 5, x - 2:x + 3].any():
+                        spots.append((x + 0.5, float(y)))
+        r.shuffle(spots)
+        for x, y in spots:
+            if any(math.hypot(x - a, y - b) < apart for a, b in got):
+                continue
+            for piece, u, v, turn, size, up in sets[len(got) % len(sets)]:
+                self.one(piece, x + u, y + v, turn, size, up, 0.0)
+            got.append((x, y))
+        return len(got)
 
     def strips(self, seed, apart):
         """Lamps and banners on the narrow rock beside ramps and along cliffs, where nothing wider has room."""
