@@ -74,3 +74,13 @@ static func locked(fx: Node3D, u: RefCounted, t: RefCounted, e: Dictionary) -> v
 		var o: Dictionary = fx._new_shot({"u": u, "fx": e.w.fx, "to": e.to, "p": e.to, "was": e.pos, "t": e.t, "v": 22.0, "arc": false})
 		o.h = b.y
 		fx._hit(o, e.to))
+
+
+## The Gunship draws the air over itself from snout to tail.
+static func cast_cloak_ship(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
+	var ahead := Vector3(cos(u.face), 0.0, sin(u.face))
+	for i in 7:
+		var p: Vector3 = fx.body_of(u) + ahead * (1.0 - i * 0.32)
+		fx.puff(Looks.GLOW, p, ahead * -0.6, 0.50, 0.16, 0.34, Color(0.50, 0.85, 1.0, 0.45), 0.0, 1.0, 0.0, 0.0, 0.05 + i * 0.045)
+		if i % 2 == 0:
+			fx.puff(Looks.SPARK, p + fx.spread(0.25, 0.2), ahead * -1.4, 0.04, 0.02, 0.45, Color(0.75, 0.97, 1.0), 0.0, 1.0, 0.0, 0.8, 0.05 + i * 0.045)

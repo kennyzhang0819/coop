@@ -1,0 +1,43 @@
+{
+ "faction": "humans",
+ "height": 1.45,
+ "wide": 2.67,
+ "tris": 5866,
+ "parts": 46,
+ "bones": 25,
+ "air": true,
+ "down": 0.9,
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.733,
+   "loop": false,
+   "hit": 0.06
+  },
+  "cloak_ship": {
+   "seconds": 0.8,
+   "loop": false,
+   "hit": 0.14,
+   "upper": "hull"
+  },
+  "death": {
+   "seconds": 1.7,
+   "loop": false
+  },
+  "death2": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.8,
+   "loop": false
+  }
+ }
+}

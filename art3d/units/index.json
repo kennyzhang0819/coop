@@ -427,33 +427,6 @@
    }
   }
  },
- "chopper": {
-  "faction": "humans",
-  "height": 1.35,
-  "wide": 2.12,
-  "tris": 1540,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 2.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.9,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.18
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "counting_house": {
   "faction": "humans",
   "height": 2.78,
