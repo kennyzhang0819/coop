@@ -1,12 +1,15 @@
-"""What the houses of the Beasts share: warm rock with moss, old ivory, sticks, dyed cloth, embers."""
+"""What the houses of the Beasts share: warm rock with dry lichen, old ivory, sticks, dyed cloth, embers."""
 import math
 
 from beasts_brush import tile
 from brush import *
 
 
+LICHEN = "#665c3e"
+
+
 def rock(seed=0, moss=0.62, top="#6f6252"):
-    """Boulders by how far a side looks up, earth at the foot, moss on the shoulders."""
+    """Boulders by how far a side looks up, earth at the foot, lichen on the shoulders: they stand on sand as well as on grass."""
     def s(c):
         T = lambda k: tile(k, c.n)
         n = paint.noise(c.P, 0.45, 2, 11 + seed)
@@ -14,8 +17,8 @@ def rock(seed=0, moss=0.62, top="#6f6252"):
         a = mix(T("#37302c"), T("#51463e"), step(-0.05, 0.05, up))
         a = mix(a, T(top), step(0.50, 0.60, up))
         a = mix(a, T("#4a3a30"), step(0.22, 0.12, c.P[:, 2] + 0.2 * (n - 0.5)) * 0.7)
-        m = step(moss, moss + 0.04, paint.noise(c.P, 0.35, 2, 17 + seed)) * step(0.35, 0.50, c.N[:, 2])
-        a = mix(a, T("#454a2a"), m)
+        m = step(moss + 0.03, moss + 0.07, paint.noise(c.P, 0.35, 2, 17 + seed)) * step(0.35, 0.50, c.N[:, 2]) * step(0.10, 0.20, c.P[:, 2])
+        a = mix(a, T(LICHEN), m)
         return paint.plain(c, a, 0.95, 0.0, 0.0, edgy=0.9)
     return s
 

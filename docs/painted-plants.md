@@ -249,3 +249,16 @@ A winding stalk with three bells of lily of the valley, and four cupped leaves t
 ![Near by, in the game, and as it spits](images/units/pitcher_pit.jpg)
 
 A pitcher plant with a fat lip of the owner's colour and sap inside. In its mouth sits a tree frog and holds on to the lip: its eyes are why nobody hides here. `idle`: it breathes, he looks left and right, and once the lid claps at a fly. `attack`: it is already full as the clip begins (the shot leaves at once), spits with its whole body, and the frog ducks. It turns to whom it shoots (`TURNS` in `view/units3d.gd`). Death: it sags like a sack, and the frog leaps out. Weak: from behind one sees only the lid and the belly.
+
+## The Gardener, who leads them
+
+![As she stands on the prepare screen, without the owner's cloth](../art/hud/people/gardener.webp)
+
+A tall, calm woman of seventy who looks at one as at a seed ([commanders.md](commanders.md)). A bust to the hips for the screens, never in the field: `tools/models_painted/gardener.py` and `gardener_motion.py`, built into `art3d/people/`. In one palm a seedling whose bead shines, in the other hand her shears, soil under her nails, ivy in the braids, and the Bower's dormouse asleep on her hat. The owner's are the tips of the leaves, the sash, and the band and ribbons of the hat.
+
+- **Measure**, the same for all three commanders, so that they make one set: hips cut at z 0, eyes at 1.72, nothing above 2.3.
+- **Stance** is in the clips (`base`), not in the model: hips, chest and head turned apart, one shoulder lower, one brow higher, the eyes a little past us.
+- **Clips**: `idle` (8 s: to the seedling, to you), `look`, `chosen` (1.6 s: she breathes on the bead, it opens, the dormouse wakes and looks).
+- **The face** is smoothed where it should be a plane (`planes`): the light on people has three hard tones, and a dent of a millimetre is a dark blot in it.
+- A bake takes nine minutes. To look: `tools/hud/people.gd -- gardener look=out.png near=1`; to write the pictures, the same without `look`.
+- Weak: the thumb of the hand with the shears is hard to read.
