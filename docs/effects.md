@@ -4,6 +4,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 
 ![States](images/fx/states.jpg)
 ![Areas](images/fx/zones.jpg)
+![Buggy, Howitzer, Gunship: how each bursts, before above, now below](images/fx/wrecks.jpg)
 ![Storm Lotus, Burrower, Flamer; Nurse Bee, Rover, Bloater](images/fx/arms.jpg)
 
 | File | What |
@@ -19,6 +20,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
 | `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning, the Pollen Mother's seeds. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
+| `view/fx_wrecks.gd` | how machines burst: a small one pops at one side, a tank spits fire from its seams before it goes up, a ship burns along its hull as it falls and goes up where it lands. Always behind or beside the body as the camera sees it, so that its clip is seen; `past_the_dead` does the same for the shell that killed |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 
