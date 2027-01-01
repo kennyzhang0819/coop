@@ -6,7 +6,7 @@ extends RefCounted
 const TOUCHES := {
 	"blast_charge": ["foe"], "blackout": ["foe"], "nuke": ["foe"], "corrode": ["foe"], "bile": ["foe"], "fungus": ["foe", "house"], "leap": ["foe"],
 	"storm": ["foe", "house"], "storm_hex": ["foe", "house"], "nova_ball": ["foe", "air"], "slam": ["foe", "air"], "stasis": ["foe", "house"], "plague": ["foe", "ground"],
-	"murk": ["foe", "air"], "timewarp": ["foe"], "wall_in": ["all", "house", "air"], "recall": ["own", "house"], "p_repair": ["friend"], "p_moss": ["friend"], "p_barrage": ["foe"], "p_sunstrike": ["foe"], "p_bile_rain": ["foe"], "p_sunbeam": ["foe"],
+	"murk": ["foe", "air"], "timewarp": ["foe"], "wall_in": ["all", "house", "air"], "recall": ["own", "house"], "p_standard": ["friend"], "p_honey": ["friend"], "p_barrage": ["foe"], "p_sunstrike": ["foe"], "p_bile_rain": ["foe"], "p_sunbeam": ["foe"],
 }
 ## Each of them casts it, not only the nearest: the list in World._tell_cast.
 const ALL_CAST: Array[String] = ["blink", "blink_dark", "shade", "burrow", "defend", "unload", "hatch", "bile", "lock_on", "nova_ball", "jump"]
@@ -28,8 +28,8 @@ func plan(a: Dictionary, p: Vector2, t: RefCounted) -> Dictionary:
 
 func _power(k: String, p: Vector2) -> Dictionary:
 	var w: RefCounted = play.world
-	var d: Dictionary = w.Defs.POWERS[k]
-	var r: float = d.get("r", 6.0 if k == "p_moss" else 0.0)
+	var d: Dictionary = w.power_data(0, k)
+	var r: float = d.get("r", 0.0)
 	return {"who": null, "reach": INF, "from": p, "at": p, "shape": "circle" if r > 0.0 else "spot", "r": r, "t": null,
 		"state": "in" if w.power_error(0, k, p) == "" else "no", "hits": _touched(k, p, r)}
 

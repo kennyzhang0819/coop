@@ -5,11 +5,13 @@ extends RefCounted
 
 const Defs := preload("res://sim/defs.gd")
 const Foe := preload("res://sim/missions/foe.gd")
+const Bosses := preload("res://sim/missions/bosses.gd")
 const TICK := Defs.TICK
 
 var id := ""
 var d := {}
 var foe: Foe
+var bosses := Bosses.new()
 var score := {} # from the end on: see finish()
 var bonus := 0
 var bonus_of := 0
@@ -30,6 +32,7 @@ func begin(w: RefCounted) -> void:
 
 func step(w: RefCounted) -> void:
 	foe.step(w)
+	bosses.step(w)
 	_step(w)
 	if w.tick % TICK == 0:
 		_second(w)
@@ -49,6 +52,57 @@ func marks(_w: RefCounted) -> Array:
 	return []
 
 
+## 0 by day, 1 by night, for the light on the land.
+func dark(_w: RefCounted) -> float:
+	return 0.0
+
+
+## Foes on their way, for the minimap: [{id, p, to, strength 1..3, n, when: seconds until they set out, home}]. An id stays from the
+## announcement to the last one's fall; who is only announced stands where he will come in.
+func attacks(w: RefCounted) -> Array:
+	return foe.marching(w) + _announced(w)
+
+
+func _announced(_w: RefCounted) -> Array:
+	return []
+
+
+## Bosses and strong points: [{id, name, p, kind: "boss" | "place", alive, active, life}].
+func strongholds(w: RefCounted) -> Array:
+	return bosses.told(w)
+
+
+## An ability the sim leaves to the mission, as the tolls of the bell.
+func cast(_w: RefCounted, _u: RefCounted, _a: String) -> void:
+	pass
+
+
+## A place of the map by its name, and so much beside it. So the numbers of a mission hold when the land is changed.
+static func at(w: RefCounted, place: String, dx := 0.0, dy := 0.0) -> Vector2:
+	for q: Dictionary in w.map.places:
+		if q.name == place:
+			return Vector2(q.at[0] + dx, q.at[1] + dy)
+	push_error("no place named " + place)
+	return Vector2(w.size) / 2.0
+
+
+## Puts up a house of the Blight there, or on the nearest firm ground with room round it.
+static func stand(w: RefCounted, kind: String, p: Vector2, owner := 2) -> RefCounted:
+	for i in 1600:
+		var q: Vector2 = w.on_grid(kind, p + Vector2.from_angle(i * 2.39996) * 0.4 * sqrt(i))
+		var r: Rect2i = w.plot(kind, q)
+		if not w._clear_round(kind, q):
+			continue
+		var firm := true
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				firm = firm and w.land[x + y * w.size.x] in [1, 2]
+		if firm:
+			return w.spawn(kind, owner, q)
+	push_error("no room for %s at %s" % [kind, p])
+	return null
+
+
 ## Somebody died; `tag` is what the mission called him.
 func fell(_w: RefCounted, _t: RefCounted, _tag: String) -> void:
 	pass
@@ -56,7 +110,22 @@ func fell(_w: RefCounted, _t: RefCounted, _tag: String) -> void:
 
 ## All of its state that decides how it goes on, for World.print_of.
 func print_of() -> Array:
-	return [bonus, foe.groups.size()]
+	return [bonus, foe.groups.size(), bosses.all.size()]
+
+
+## Cells to walk from one place to another, by the land as it is.
+func walk(w: RefCounted, from: Vector2, to: Vector2) -> float:
+	var p: PackedVector2Array = w.astar.get_point_path(Vector2i(w.near_free(from).floor()), Vector2i(w.near_free(to).floor()))
+	var far := 0.0
+	for i in p.size() - 1:
+		far += p[i].distance_to(p[i + 1])
+	return far
+
+
+## Seconds a wave needs from there to the nearest hall of the player.
+func march(w: RefCounted, from: Vector2) -> float:
+	var hall: RefCounted = w.nearest_hall(from, 0)
+	return walk(w, from, hall.pos) / Foe.PACE if hall != null else 60.0
 
 
 func say(w: RefCounted, text: String, k: String, at: Vector2, bad := false) -> void:

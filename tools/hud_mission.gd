@@ -13,7 +13,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("me="):
 			me = a.substr(3)
-	o.merge({"difficulty": "normal"})
+	o.merge({"difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0"})
 	board = load("res://scenes/main3d.tscn").instantiate()
 	root.add_child(board)
 	await process_frame

@@ -213,7 +213,7 @@ func t_marshal() -> void:
 	run(4.9)
 	eq(b.hp, 100.0, "not in combat")
 	run(1.1)
-	eq(b.hp, 112.0, "12 a second, twice what others do", 1.5)
+	eq(b.hp, 106.0, "6 a second, as anybody's", 1.0)
 
 
 func t_neutral() -> void:
@@ -240,122 +240,154 @@ func t_army_cap() -> void:
 	eq(w.players[0].supply_max, cap, "a hall gives no room either")
 
 
-func t_miners() -> void:
-	w.players[0].ore = 0.0
-	w.players[0].gas = 0.0
-	var v := w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
-	for i in 3:
-		w.spawn("ore", 3, MID + Vector2(7.5, i * 1.5))
-	w.spawn("ore", 3, MID + Vector2(25, 0))
-	var h := settle("citadel")
-	run(1.2)
-	eq(all("mechanic").size(), 3, "one for each patch near the hall, the far one is left")
-	eq(all("oil_pump").size(), 1, "a pump rises on the vent by itself")
-	run(22)
-	eq(all("mechanic").size(), 4, "and has a miner when it stands")
-	ok(w.players[0].ore >= 50.0, "they bring ore: %s" % w.players[0].ore)
-	run(12)
-	ok(w.players[0].gas >= 10.0, "and oil: %s" % w.players[0].gas)
-	w.kill(all("oil_pump")[0], null)
-	run(1.5)
-	eq(all("oil_pump").size(), 1, "the next pump rises")
-	eq(all("oil_pump")[0].pos, v.pos, "on the same vent")
-	eq(all("mechanic").size(), 4, "its miner waits")
-	run(24)
-	eq(all("mechanic").size(), 4, "and takes the new one")
-	ok(all("mechanic").all(works), "all work again")
-	w.kill(h, null)
-	run(1.5)
-	ok(all("mechanic").size() == 4 and not all("mechanic").any(works), "without a hall they stand about")
-	settle("citadel")
-	run(1.5)
-	eq(all("mechanic").size(), 4, "the next hall takes them")
-	ok(all("mechanic").filter(works).size() >= 3, "and they work")
-
-
 func works(u: Unit) -> bool:
 	return not u.orders.is_empty() and u.orders[0].t == "mine"
 
 
-## Three patches and a pump, each with its miner.
-func mines() -> Array[Unit]:
+## A hall with patches, and workers who have just come.
+func mines(patches := 4, men := 4) -> Array[Unit]:
+	w.players[0].ore = 0.0
+	w.players[0].gas = 0.0
 	w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
-	for i in 3:
-		w.spawn("ore", 3, MID + Vector2(7.5, i * 1.5))
-	settle("citadel")
-	run(25)
+	for i in patches:
+		w.spawn("ore", 3, MID + Vector2(7 + i % 2, i - 3.5))
+	w.man(settle("citadel"), men)
 	return all("mechanic")
 
 
-func t_miners_are_sent() -> void:
-	var us := mines()
-	eq(us.size(), 4, "four")
+func at_each() -> Array:
+	var n := w.sent()
+	return all("ore").map(func(t: Unit) -> int: return n.get(t.id, 0))
+
+
+func t_workers() -> void:
+	var us := mines(4, 4)
+	eq(at_each(), [1, 1, 1, 1], "they spread, one a patch")
+	run(30)
+	ok(w.players[0].ore >= 100.0 and w.players[0].ore < 200.0 and int(w.players[0].ore) % 5 == 0, "five a trip: %s" % w.players[0].ore)
+	eq(us.size(), all("mechanic").size(), "nobody comes by himself")
+	eq(all("oil_pump").size(), 0, "nor a pump")
+	eq(w.hands(all("citadel")[0]), [4, 8], "four of eight")
+	rich()
+	eq(w.command(0, {"c": "build", "k": "oil_pump", "p": MID + Vector2(0.5, 9.5)}), "", "a pump is built on the vent")
+	eq(tell(us[0], {"t": "gather", "u": all("oil_pump")[0].id}), "Not a pump of yours", "not before it stands")
+	run(22)
+	eq(w.hands(all("oil_pump")[0]), [0, 3], "it waits for three")
+	w.players[0].gas = 0.0
+	for u: Unit in us.slice(0, 3):
+		eq(tell(u, {"t": "gather", "u": all("oil_pump")[0].id}), "", "sent there")
+	run(20)
+	eq(w.hands(all("oil_pump")[0]), [3, 3], "three")
+	ok(w.players[0].gas >= 16.0 and int(w.players[0].gas) % 4 == 0, "four a trip: %s" % w.players[0].gas)
+
+
+## Two a patch are worth twice one, a third a little, more nothing.
+func t_too_many_workers() -> void:
+	var got: Array = []
+	for n: int in [4, 8, 12, 20]:
+		field()
+		mines(4, n)
+		run(20)
+		w.players[0].ore = 0.0
+		run(60)
+		got.append(w.players[0].ore)
+	ok(got[1] > got[0] * 1.6, "eight at four patches: %s" % [got])
+	ok(got[2] > got[1] * 1.03 and got[2] < got[1] * 1.35, "twelve bring a little more")
+	ok(got[3] < got[2] * 1.06, "twenty no more")
+	eq(w.hands(all("citadel")[0]), [20, 8], "which one sees")
+
+
+func t_workers_are_trained() -> void:
+	mines(4, 2)
+	rich()
+	var h: Unit = all("citadel")[0]
+	var army: float = w.players[0].supply
+	eq(w.command(0, {"c": "train", "b": [h.id], "k": "mechanic", "n": 5}), "", "as many as one likes")
+	eq(h.queue.size(), 5, "five in the queue")
+	run(12.5)
+	eq(all("mechanic").size(), 3, "one after the other, twelve seconds each")
+	ok(works(all("mechanic")[2]), "and goes to work by himself")
+	run(50)
+	eq(w.players[0].supply - army, 5.0, "each counts one")
+	eq(at_each().max(), 2, "they spread: %s" % [at_each()])
+	w.command(0, {"c": "rally", "b": [h.id], "p": MID + Vector2(-12, 0), "u": 0})
+	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
+	run(20)
+	var far: Array = all("mechanic").filter(func(u: Unit) -> bool: return not works(u))
+	ok(far.size() == 1 and far[0].pos.distance_to(MID + Vector2(-12, 0)) < 1.5, "or stands where the rally point is")
+	w.spawn("ore", 3, MID + Vector2(-25, 0))
+	w.command(0, {"c": "rally", "b": [h.id], "p": MID + Vector2(-25, 0), "u": all("ore")[-1].id})
+	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
+	run(20)
+	eq(at_each()[-1], 1, "or digs at the ore it lies on, however far")
+
+
+func t_workers_are_sent() -> void:
+	var us := mines(4, 4)
 	var m := us[0]
 	eq(tell(m, {"t": "move", "p": MID + Vector2(-12, 0)}), "", "one is sent away")
-	run(8)
-	ok(m.pos.distance_to(MID + Vector2(-12, 0)) < 1.0 and m.orders.is_empty() and m.away, "goes there and stays")
 	run(15)
-	ok(m.pos.distance_to(MID + Vector2(-12, 0)) < 1.0 and all("mechanic").size() == 4, "nobody calls him back or takes his place")
+	ok(m.pos.distance_to(MID + Vector2(-12, 0)) < 1.0 and m.orders.is_empty(), "goes there and stays")
 	for o: Dictionary in [{"t": "hold"}, {"t": "patrol", "p": MID + Vector2(-12, 5)}, {"t": "stop"}]:
 		eq(tell(m, o), "", "takes " + o.t)
 		run(0.5)
 		eq(m.orders.is_empty(), o.t == "stop", "and does it")
 	eq(tell(m, {"t": "gather"}), "", "back to work")
 	run(10)
-	ok(works(m) and not m.away and w._place_of(m)[1] == m.orders[0].u, "to his own patch")
-	# another patch: they change places
-	var other := us[1]
-	var his: int = w._place_of(m)[1]
-	var its: int = w._place_of(other)[1]
-	eq(tell(m, {"t": "gather", "u": its}), "", "to another patch")
-	ok(w._place_of(m)[1] == its and w._place_of(other)[1] == his and other.orders[0].u == his, "who had it takes his")
-	eq(w.command(0, {"c": "order", "units": us.map(func(u: Unit) -> int: return u.id), "o": {"t": "gather", "u": all("oil_pump")[0].id}}), "", "all to the pump")
-	eq(us.map(func(u: Unit) -> int: return w._place_of(u)[1]).reduce(func(a: Array, t: int) -> Array: return a if t in a else a + [t], []).size(), 4, "still one a place")
-	ok(tell(m, {"t": "gather", "u": w.spawn("ore", 3, MID + Vector2(-22, -14)).id}) != "", "not to a patch without a base")
-	ok(tell(mine("archer", -3, 0), {"t": "gather"}) != "", "nor an Archer")
+	ok(works(m), "he digs")
+	eq(at_each(), [1, 1, 1, 1], "where there is room")
+	ok(tell(mine("archer", -3, 0), {"t": "gather"}) != "", "not an Archer")
+	eq(tell(m, {"t": "gather", "u": all("vent")[0].id}), "Needs a pump", "nor on a bare vent")
 	# queued: he brings home what he digs, walks, and comes back
 	w.command(0, {"c": "order", "units": [m.id], "o": {"t": "move", "p": MID + Vector2(-8, 0)}, "q": true})
 	w.command(0, {"c": "order", "units": [m.id], "o": {"t": "gather"}, "q": true})
 	run(20)
 	ok(works(m) and m.orders.size() == 1, "there and back")
-
-
-func t_miners_are_bought() -> void:
-	rich()
-	var us := mines()
-	var h: Unit = all("citadel")[0]
-	eq(w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"}), "Every patch has its miner", "no more than there is work for")
-	var b := foe("brute", -9)
-	ok(w.may_hit(b, us[0]), "a foe may hit one")
-	w.hurt(us[0], 500.0, b)
-	w.hurt(us[1], 500.0, b)
-	w.gone(b)
-	run(15)
-	eq(all("mechanic").size(), 2, "the dead do not come back by themselves")
-	var ore: float = w.players[0].ore
-	eq(w.command(0, {"c": "train", "b": [h.id], "k": "mechanic", "n": 5}), "", "one buys them at the hall")
-	eq(h.queue.size(), 2, "as many as are missing")
-	eq(ore - w.players[0].ore, 100.0, "50 ore each", 30.0)
-	run(27)
-	ok(all("mechanic").size() == 4 and all("mechanic").all(works), "and they go to work by themselves")
-	# a new one where the rally says
-	w.kill(all("mechanic")[0], null)
-	w.kill(all("mechanic")[1], null)
-	run(0.5)
-	var free: Array = w._free_places(0)
-	eq(free.size(), 2, "two places wait")
-	w.command(0, {"c": "rally", "b": [h.id], "p": w.unit(free[1][1]).pos, "u": free[1][1]})
-	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
-	run(13)
-	eq(w._free_places(0).map(func(q: Array) -> int: return q[1]), [free[0][1]], "at the patch the rally point stands for")
-	w.command(0, {"c": "rally", "b": [h.id], "p": MID + Vector2(-12, 0), "u": 0})
-	w.command(0, {"c": "train", "b": [h.id], "k": "mechanic"})
-	run(20)
-	var far: Array = all("mechanic").filter(func(u: Unit) -> bool: return u.away)
-	ok(far.size() == 1 and far[0].pos.distance_to(MID + Vector2(-12, 0)) < 1.5, "or stands where the rally point is")
-	eq(tell(far[0], {"t": "gather"}), "", "until he is sent to work")
+	# to the next base
+	for i in 4:
+		w.spawn("ore", 3, MID + Vector2(-22 - i % 2, 12 + i))
+	var b := w.spawn("citadel", 0, MID + Vector2(-15.5, 13.5))
 	run(1)
-	eq(w._free_places(0).size(), 0, "which he finds")
+	eq(w.hands(b), [0, 8], "a new hall has nobody")
+	w.command(0, {"c": "order", "units": us.map(func(u: Unit) -> int: return u.id), "o": {"t": "gather", "u": all("ore")[4].id}})
+	eq(w.hands(b), [4, 8], "all are sent there")
+	eq(at_each(), [0, 0, 0, 0, 1, 1, 1, 1], "and spread")
+	run(25)
+	ok(us.all(func(u: Unit) -> bool: return u.pos.distance_to(b.pos) < 9.0), "and bring it to the hall beside it")
+	w.kill(b, null)
+	w.kill(all("citadel")[0], null)
+	run(12)
+	ok(not us.any(works), "without any hall they stand about")
+
+
+func t_mined_out() -> void:
+	var us := mines(2, 4)
+	var patch := all("ore")
+	patch[0].left = 10
+	patch[1].left = 1800
+	run(25)
+	eq(all("ore").size(), 1, "the small patch is used up and gone")
+	ok(us.all(works), "who dug there goes to the other")
+	eq(at_each(), [4], "all four")
+	patch[1].left = 5
+	run(15)
+	ok(all("ore").is_empty() and not us.any(works), "with the last one gone they stand about")
+	eq(count("dry"), 1, "and one is told")
+	eq(w.hands(all("citadel")[0]), [0, 0], "no work there")
+	rich()
+	w.command(0, {"c": "build", "k": "oil_pump", "p": MID + Vector2(0.5, 9.5)})
+	run(22)
+	var b: Unit = all("oil_pump")[0]
+	eq(b.left, 2250, "a full vent")
+	b.left = 6
+	w.players[0].gas = 0.0
+	tell(us[0], {"t": "gather", "u": b.id})
+	run(25)
+	eq(w.players[0].gas, 6.0, "to the last drop")
+	ok(not works(us[0]) and count("dry") == 2, "then it is dry")
+	w.kill(b, null)
+	run(0.5)
+	eq(all("vent")[0].left, 0, "and the vent is no fuller without the pump")
 
 
 func t_every_hall_makes_workers() -> void:
@@ -365,9 +397,6 @@ func t_every_hall_makes_workers() -> void:
 		w.spawn("ore", 3, MID + Vector2(7.5, 0))
 		var h := settle(q[1])
 		h.larvae = 3
-		run(1.5)
-		w.kill(all(q[2])[0], null)
-		run(1.5)
 		eq(w.command(0, {"c": "train", "b": [h.id], "k": q[2]}), "", q[2])
 		run(13.5)
 		ok(all(q[2]).size() == 1 and works(all(q[2])[0]), "is there and works")
@@ -375,7 +404,6 @@ func t_every_hall_makes_workers() -> void:
 
 func t_miners_come_after_fighters() -> void:
 	var m := still(mine("mechanic", 2, 0))
-	m.away = true
 	var a := still(mine("archer", 4, 0))
 	var b := foe("slinger", -1, 0, false)
 	run(0.6)
@@ -417,9 +445,7 @@ func t_build_of_the_others() -> void:
 	field("shepherd")
 	settle("great_den")
 	w.players[0].ore = 5000.0
-	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
-	w._grounds()
-	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "Too far from your base", "beasts near a hall")
 	field("gardener")
 	w.players[0].ore = 5000.0
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")
@@ -509,6 +535,7 @@ func t_rally_onto_things() -> void:
 		ok(new.size() == 4 and new.all(func(u: Unit) -> bool: return not u.moving and u.orders.is_empty() and w.gap(u, t) < 4.0), "they stand beside %s and have stopped: %s" % [q[1], new.map(func(u: Unit) -> String: return "%.1f %s" % [w.gap(u, t), u.orders])])
 	var vent := w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
 	w.command(0, {"c": "rally", "b": [b.id], "p": vent.pos, "u": vent.id})
+	w.command(0, {"c": "build", "k": "oil_pump", "p": vent.pos})
 	run(2)
 	eq(w.unit(b.rally_u).kind, "oil_pump", "a vent that got its pump")
 	w.kill(w.unit(b.rally_u), null)
@@ -567,27 +594,13 @@ func t_build_says_why() -> void:
 	eq(w.build_why(0, "motor_pool", p), "Not enough oil", "ore and oil apart")
 
 
-func t_no_pump_into_a_fight() -> void:
-	w.spawn("vent", 3, MID + Vector2(0.5, 9.5))
-	settle("citadel")
-	run(1.5)
-	var b := foe("brute", 4, 9, false)
-	b.hp = 9000.0
-	w.kill(all("oil_pump")[0], b)
-	run(5)
-	eq(all("oil_pump").size(), 0, "none rises while a foe stands there")
-	w.gone(b)
-	run(1.5)
-	eq(all("oil_pump").size(), 1, "but when he is gone")
-
-
 func t_one_house_of_learning() -> void:
-	for q: Array in [["marshal", "citadel", "counting_house", 4], ["shepherd", "great_den", "bone_altar", 2], ["gardener", "bloomwood", "spore_house", 5]]:
+	for q: Array in [["marshal", "citadel", "counting_house", 5], ["shepherd", "great_den", "bone_altar", 2], ["gardener", "bloomwood", "spore_house", 5]]:
 		field(q[0])
 		rich()
 		settle(q[1])
 		var can: Array = Defs.UNITS.keys().filter(func(k: String) -> bool: return w.build_error(0, k, MID + Vector2(-9, 0)) != "Cannot build that")
-		eq(can.filter(func(k: String) -> bool: return not Defs.UNITS[k].get("hall", false)).size(), q[3] - (1 if q[0] != "marshal" else 0), q[0] + ": so few houses besides the hall: %s" % [can])
+		eq(can.filter(func(k: String) -> bool: return not Defs.UNITS[k].get("hall", false)).size(), q[3], q[0] + ": so few houses besides the hall: %s" % [can])
 		ok(not can.any(func(k: String) -> bool: return Defs.UNITS[k].armed or Defs.UNITS[k].has("bunker")), "none of them for defence")
 		var b := w.spawn(q[2], 0, MID + Vector2(-9.5, 0.5))
 		b.born = -2000

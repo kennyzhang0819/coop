@@ -54,11 +54,12 @@ func _init() -> void:
 	for who: String in Defs.COMMANDERS:
 		var w := game("trains", [who, "gardener"])
 		run(w, 60)
-		ok(w.players[0].mined > 500, "%s earns: %d ore in a minute" % [who, w.players[0].mined])
+		ok(w.players[0].mined > 600 and w.players[0].mined < 900, "%s earns with twelve workers: %d ore in a minute" % [who, w.players[0].mined])
 
 	var w := game("trains", ["marshal", "gardener"])
 	var hall: RefCounted = w.nearest_hall(Vector2.ZERO, 0)
-	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "Every patch has its miner", "nobody needs more miners at the start")
+	ok(w._houses.filter(func(u: RefCounted) -> bool: return u.owner == 0).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.worker).size() == 12 and w.players[0].ore == 50.0 and w.players[0].gas == 0.0, "one begins with a hall, twelve workers and 50 ore")
+	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "", "which buy the next worker")
 	w.players[0].ore = 1000.0
 	var at := Vector2.INF
 	for i in 400:

@@ -8,6 +8,7 @@ const Units := preload("res://view/units3d.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const MANY := 64
 const CIRCLES := 48
+const FAINT := 0.28
 
 var fields_shown := false ## while a plant's building or unit is being placed
 var fx: Node3D
@@ -25,8 +26,8 @@ func _init(f: Node3D) -> void:
 
 
 # the paint of an area, by what it is; `PAINT_BY` says it for what several factions do, or for the tone of a power
-const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "bile": Spells.BILE,
-	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE}
+const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "doom": Spells.FIRE, "bile": Spells.BILE,
+	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "standard": Spells.SUN}
 
 
 func paint_of(z: Dictionary) -> int:
@@ -65,14 +66,15 @@ func show_all(part: float, delta: float) -> void:
 		var r: float = z.r
 		if z.k == "burn" and z.tone == "gold":
 			kind = Looks.SUNNY
-		elif z.k in ["slam", "charge", "bile"] and z.team != 0:
+		elif z.k in ["slam", "doom", "charge", "bile"] and z.team != 0:
 			kind = Looks.DANGER
 			tint = PERIL
 		elif z.k == "trap" and z.team != 0 and not fx.reveal:
 			continue
-		put(kind, at, r, gone, lasts, lasts - left, tint, 1.0, 0, paint_of(z), z.team != 0)
+		put(kind, at, r, gone, lasts, lasts - left, tint, 0.4 if z.k == "standard" else 1.0, 0, paint_of(z), z.team != 0)
 		fx.spells.say("area_" + z.k, [fx.spells, z, at, r, gone, left, lasts, delta])
-	_see_fields = move_toward(_see_fields, float(fields_shown), delta * 5.0)
+	var least := FAINT if w.players[0].commander == "gardener" else 0.0 # they give shields back, so one sees where they end
+	_see_fields = move_toward(_see_fields, 1.0 if fields_shown else least, delta * 5.0)
 	if _see_fields > 0.0:
 		_fields(w)
 
@@ -99,6 +101,6 @@ func _fields(w: RefCounted) -> void:
 	if list.is_empty():
 		return
 	for i in list.size():
-		put(Looks.FIELD, fx.land_at(Vector2(list[i].x, list[i].y)), list[i].z, 0.0, 9.0, 9.0, Color(0.35, 0.85, 1.0), _see_fields, i)
+		put(Looks.FIELD, fx.land_at(Vector2(list[i].x, list[i].y)), list[i].z, 0.0, 9.0, 9.0, Color(0.62, 0.92, 0.42), _see_fields, i)
 	list.resize(CIRCLES)
 	pool.mat.set_shader_parameter("circles", list)

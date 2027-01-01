@@ -8,6 +8,7 @@ func _init() -> void:
 		if a.begins_with("many="):
 			many = int(a.substr(5))
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	var play: Node = board.play

@@ -1,8 +1,8 @@
 extends "res://tests/kits/bench.gd"
 
 
-func field(_first := "", _second := "", difficulty := "hard") -> void:
-	super("gardener", "marshal", difficulty)
+func field(_first := "", _second := "", difficulty := "hard", nodes: Variant = []) -> void:
+	super("gardener", "marshal", difficulty, nodes)
 
 
 func t_shields() -> void:

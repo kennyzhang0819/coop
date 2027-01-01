@@ -226,6 +226,68 @@ void fragment() {
 		c = paint(hue, 0.1, 0.05);
 		a = in_it * 0.20 * smoothstep(1.0, 0.8, d + (n - 0.5) * 0.4);
 		seam *= 0.0;
+	} else if (shape == 19) { // the Marshal's ground: a seam of gold stitches, and a beat of warmth that goes out from the Standard
+		float many = floor(r * 3.4), k = an / 6.2832 * many, off = abs(fract(k) - 0.5), own = fract(sin(floor(k) * 91.7) * 43.1);
+		float lng = (0.30 + 0.06 * own) - off, thick = 0.085 * (0.75 + 0.5 * own) - abs(m - r * grown + 0.16);
+		float stitch = smoothstep(-0.01, 0.02, lng) * smoothstep(-aa, aa, thick);
+		float t = fract(age / 3.2), front = t * r * 1.1;
+		float wave = smoothstep(front - 2.2, front - 0.5, m) * smoothstep(front, front - 0.5, m) * smoothstep(1.0, 0.45, t);
+		c = paint(hue, 0.72 - 0.35 * step(0.02, m - r * grown + 0.16), 0.05);
+		a = max(stitch * 0.85, in_it * (0.10 * smoothstep(0.72, 1.0, d) + 0.13 * wave * (0.5 + 1.0 * n)));
+		seam *= 0.0;
+	} else if (shape == 20) { // honey: one thick pool with a lip, combs in its depth, bubbles that swell and burst
+		vec2 dir = at / max(d, 0.001);
+		float rim = r * (0.90 + 0.17 * (g(dir * 0.16 + seed) - 0.5) + 0.05 * sin(an * 5.0 + seed * 20.0)) * grown * (0.72 + 0.28 * smoothstep(0.0, 1.0, left));
+		float deep = rim - m, slow = g(p * 0.035 + vec2(now * 0.008, seed));
+		float lit = dot(dir, vec2(-0.66, -0.75));
+		vec2 h = p * 0.80 + 0.5 * (slow - 0.5), s = vec2(1.0, 1.7320508); // a comb of cells
+		vec2 ha = mod(h, s) - s * 0.5, hb = mod(h - s * 0.5, s) - s * 0.5;
+		vec2 hc = abs(dot(ha, ha) < dot(hb, hb) ? ha : hb);
+		float comb = smoothstep(0.43, 0.475, max(dot(hc, vec2(0.5, 0.8660254)), hc.x)) * smoothstep(0.5, 1.4, deep);
+		float t = 0.44 + 0.18 * step(0.62, slow + 0.10 * (fine - 0.5)) - 0.10 * comb;
+		t = mix(t, lit > 0.0 ? 0.20 : 0.68, smoothstep(0.34, 0.26, deep)); // its lip: dark on the near side of the light, bright beyond it
+		t = mix(t, 0.12, smoothstep(0.10, 0.06, deep));
+		float gloss = smoothstep(0.05, 0.02, abs(deep - 0.52 - 0.10 * sin(an * 3.0))) * smoothstep(0.25, 0.6, -lit) * smoothstep(0.35, 0.5, g(vec2(an * 0.5, seed)));
+		t = mix(t, 1.0, gloss);
+		vec2 cell = floor(p * 0.55);
+		for (int i = 0; i < 9; i++) {
+			vec2 id = cell + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+			vec2 o = fract(sin(vec2(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3))) + seed) * 43758.5);
+			float b = fract(now * (0.16 + 0.14 * o.x) + o.y * 7.0), up = smoothstep(0.0, 0.8, b), burst = smoothstep(0.84, 1.0, b);
+			vec2 q = p - (id + 0.15 + 0.7 * o) / 0.55;
+			float big = (0.16 + 0.30 * o.y) * up, l = length(q), room = step(0.9, deep) * step(0.3, o.x);
+			if (burst <= 0.0) {
+				t = mix(t, 0.50 + 0.25 * step(0.0, dot(q, vec2(-0.66, -0.75))), room * step(l, big));
+				t = mix(t, 0.22, room * smoothstep(0.05, 0.03, abs(l - big)) * step(0.1, up));
+				t = mix(t, 1.0, room * step(length(q + big * vec2(0.34, 0.40)), big * 0.26));
+			} else {
+				t = mix(t, 0.95, room * smoothstep(0.045, 0.025, abs(l - big * (1.0 + 0.7 * burst))) * (1.0 - burst));
+			}
+		}
+		c = paint(hue, t, 0.05) * mix(vec3(0.80, 0.62, 0.42), vec3(1.0, 0.92, 0.80), smoothstep(0.78, 0.9, t));
+		a = smoothstep(0.0, 0.03, deep) * mix(0.95, 0.54, smoothstep(0.25, 1.1, deep)) * step(d, 1.05);
+		a = max(a, 0.9 * smoothstep(0.78, 0.9, t) * step(0.1, deep));
+		seam *= 0.0;
+	} else if (shape == 21) { // round Pack Alpha: the prints of three packs that run about him, as far as his presence goes
+		float way = facts.w > 0.5 ? -1.0 : 1.0, lng = 1.05, many = floor(6.2832 * r * 0.94 / lng), k = an * way / 6.2832 * many, i = floor(k);
+		float gone_by = fract(now * 0.055 - (i + 0.5) / many * 3.0);
+		vec2 q = vec2((fract(k) - 0.5) * 6.2832 * m / many, m - r * 0.94 - (mod(i, 2.0) < 0.5 ? 0.24 : -0.24)) / 0.34;
+		float e = 1.0 - length((q + vec2(0.28, 0.0)) / vec2(0.52, 0.62));
+		for (int j = 0; j < 4; j++) {
+			float w = (float(j) - 1.5) * 0.50;
+			e = max(e, 1.0 - length((q - vec2(0.62 - 0.55 * w * w, w * 1.15)) / vec2(0.30, 0.20)));
+		}
+		c = paint(hue, 0.62 + 0.25 * step(0.35, e), 0.05);
+		a = smoothstep(0.0, 0.16, e) * 0.58 * smoothstep(0.98, 0.25, gone_by) * smoothstep(0.0, 0.02, gone_by);
+		seam *= 0.0;
+	} else if (shape == 22) { // the edge of a field that gives back shields: blades of grass with dew on every third
+		float many = floor(r * 1.9) * 5.0, k = an / 6.2832 * many, i = floor(k), own = fract(sin(i * 91.7) * 43.1), of_ = mod(i, 5.0) - 2.0; // tufts of four and a gap
+		float lng = (0.62 - 0.11 * of_ * of_ + 0.25 * own) * step(of_, 1.5), l = (m - r + 0.80) / lng, off = (fract(k) - 0.5) * 6.2832 * m / many - of_ * 0.10 * l * l - 0.05 * sin(now * 1.4 + i);
+		float blade = l > 0.0 && l < 1.0 ? 0.10 * (1.0 - l) * smoothstep(0.0, 0.15, l) + 0.015 - abs(off) : -1.0;
+		float drop = own > 0.55 && of_ > -0.5 && of_ < 0.5 ? 0.12 - length(vec2(off, m - r + 0.80 - lng * (0.25 + 0.5 * fract(now * 0.4 + own * 9.0)))) : -1.0;
+		c = paint(drop > 0.0 ? 11 : 6, drop > 0.0 ? 0.75 : 0.45 + 0.25 * step(0.0, off), 0.05);
+		a = max(smoothstep(-aa, aa, blade) * 0.80, smoothstep(0.0, aa * 2.0, drop) * 0.95);
+		seam *= 0.0;
 	} else if (shape == 14) { // a field plants draw power from: one outline round all of them
 		vec2 w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
 		int me = int(facts.w + 0.5);

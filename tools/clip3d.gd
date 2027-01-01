@@ -8,6 +8,7 @@ extends SceneTree
 
 func _init() -> void:
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	board.play.show_all(false)

@@ -12,6 +12,7 @@ var next := 0
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
 	board = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" if "ready=1" in OS.get_cmdline_user_args() else ""
 	root.add_child(board)
 	await process_frame
 	play = board.play
@@ -22,7 +23,8 @@ func _init() -> void:
 	play.orders.mouse = Vector2(root.size) * Vector2(0.62, 0.30)
 	var houses: Array = play.select.makers()
 	_order_units()
-	play.tell({"c": "rally", "b": houses, "p": world.unit(play.select.army()[0]).pos, "u": 0})
+	if not play.select.army().is_empty():
+		play.tell({"c": "rally", "b": houses, "p": world.unit(play.select.army()[0]).pos, "u": 0})
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("clip="):
 			await _clip(a.substr(5))

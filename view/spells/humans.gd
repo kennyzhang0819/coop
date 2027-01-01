@@ -376,25 +376,6 @@ static func zone_reveal(s: S, z: Dictionary) -> void:
 		s.lay(S.LIGHT, S.DEW, g, z.r * 0.6, z.r * 0.7, 0.6)
 
 
-## A machine's blue cog opens over the field, and everybody in it is riveted.
-static func cast_p_repair(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	var r: float = s.fx.world.Defs.POWERS.p_repair.r
-	s.lay(S.COG, S.BLUE, g, r * 0.3, r, 1.1, 32.0, 0.0, 0.0, Color.WHITE, 0.5)
-	for o: RefCounted in s.fx.world.near(e.pos, r, 0):
-		if s.fx.sees(o.pos):
-			var wait: float = o.pos.distance_to(e.pos) / r * 0.35
-			var b: Vector3 = s.fx.body_of(o, 0.0)
-			s.lay(S.COG, S.SUN, b + Vector3(0, 0.03, 0), o.r + 0.1, o.r + 0.55, 0.7, 10.0, wait, 0.0, Color.WHITE, 2.5, o.air)
-			s.fx.sparks(s.fx.body_of(o, 0.7), Vector3.UP, 3, 2.6, Color(1.0, 0.85, 0.5), wait)
-
-
-static func cast_p_barrage(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	var r: float = s.fx.world.Defs.POWERS.p_barrage.r
-	s.lay(S.COG, S.SUN, g, r * 1.5, r, 0.6, 26.0, 0.0, 0.0, Color.WHITE, 0.8)
-
-
 ## They come in from behind the Marshal on tails of steam.
 static func cast_p_gunships(s: S, _u: Variant, e: Dictionary) -> void:
 	_arrive(s, e, 5, 0.9, 0.30)
@@ -420,6 +401,10 @@ static func _arrive(s: S, e: Dictionary, n: int, apart: float, wide: float) -> v
 
 ## A shell of the guns behind the field.
 static func strike_fire(s: S, e: Dictionary) -> void:
+	if s.fx.leaders.is_tar(e.pos):
+		s.fx.leaders.tarred(e.pos, e.r)
+		s.fx.spells.say("tar", [s, e])
+		return
 	var g: Vector3 = s.fx.land_at(e.pos)
 	s.lay(S.BURNT, S.EARTH, g, 0.2, 0.7, 0.16, 9.0, 0.0, 0.0, Color(0.25, 0.25, 0.35, 0.6))
 	s.stroke(S.FIRE, g + Vector3(-3.5, 15, -2.5), g, 0.03, 0.22, 0.20, 0.0, 0, 0.13, 0.8)

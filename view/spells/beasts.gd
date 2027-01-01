@@ -187,26 +187,6 @@ static func cast_transfuse(s: S, u: RefCounted, e: Dictionary) -> void:
 	_well(s, t, 8)
 
 
-static func cast_tumor(s: S, u: RefCounted, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.to)
-	s.lob(S.SUN, s.fx.body_of(u, 0.2), g, 0.4, 0.14, 0.10, 0.10)
-	s.film(S.SPLASH, S.SUN, g + Vector3(0, 0.2, 0), 0.5, 0.9, 0.5, 0.08)
-	s.lay(S.WET, S.MIRE, g, 0.5, 1.9, 1.6, 9.0, 0.08)
-	s.lay(S.WAVE, S.LEAF, g, 0.4, 2.2, 0.6, 7.0, 0.1)
-	s.spikes("thorn", S.MIRE, g, 0.6, 7, 0.7, 1.4, 0.08, 0.7, 0.8)
-
-
-static func cast_tumor_spread(s: S, u: RefCounted, e: Dictionary) -> void:
-	var a: Vector3 = s.fx.land_at(e.pos)
-	var b: Vector3 = s.fx.land_at(e.to)
-	var n := int(a.distance_to(b) / 0.7) + 1
-	for i in n: # a root runs there under the moss
-		var p := a.lerp(b, i / float(n))
-		s.stand("thorn", S.MIRE, p, S.leaning(s.fx.luck() * TAU, 0.6, 0.5, 0.5), 0.9, 0.03 * i, 0.08)
-		s.film(S.DIRT, S.DUST, p, 0.25, 0.4, 0.4, 0.03 * i, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, Color(0.7, 0.75, 0.55))
-	cast_tumor(s, u, e)
-
-
 # --- the Sporecap ---
 
 ## Something small comes up through the land.
@@ -359,7 +339,7 @@ static func changed_beasts(s: S, u: RefCounted) -> void:
 
 # --- the Shepherd ---
 
-## They come down on the moss of their own den: a clod of bone and earth each.
+## They come down as clods of bone and earth.
 static func cast_p_wolves(s: S, _u: Variant, e: Dictionary) -> void:
 	s.lay(S.CLAWS, S.BONE, s.fx.land_at(e.pos), 3.6, 3.8, 0.55, 3.0)
 	s.lay(S.WAVE, S.BONE, s.fx.land_at(e.pos), 1.0, 4.2, 0.5, 9.0)
@@ -370,19 +350,6 @@ static func cast_p_stampede(s: S, _u: Variant, e: Dictionary) -> void:
 	for i in 3:
 		s.lay(S.WAVE, [S.BONE, S.FIRE, S.BONE][i], g, 0.6, 9.0, 0.8, 9.0, 0.16 * i)
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.1, 0), 3.0, 6.0, 1.0, 0.1, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
-
-
-## The land grows over from the middle.
-static func cast_p_moss(s: S, _u: Variant, e: Dictionary) -> void:
-	var g: Vector3 = s.fx.land_at(e.pos)
-	s.lay(S.WAVE, S.LEAF, g, 0.4, 6.0, 0.8, 9.0)
-	s.lay(S.WAVE, S.BILE, g, 0.4, 5.6, 0.95, 9.0, 0.12)
-	for i in 14:
-		var w := i * 2.4
-		var p: Vector3 = s.fx.land_at(e.pos + Vector2.from_angle(w) * 6.0 * sqrt((i + 0.5) / 14.0))
-		s.stand("thorn", S.MIRE, p, S.leaning(w, 0.5, 0.8, 0.8), 1.4, 0.05 * i, 0.15)
-		s.film(S.SPLASH, S.LEAF, p + Vector3(0, 0.2, 0), 0.4, 0.8, 0.45, 0.05 * i)
-	s.petals(g + Vector3(0, 0.4, 0), Color(0.45, 0.62, 0.22), 16, 5.0, 0.16)
 
 
 static func cast_p_bile_rain(s: S, _u: Variant, e: Dictionary) -> void:

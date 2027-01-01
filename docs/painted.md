@@ -35,7 +35,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | foundry | painted, all of it |
 | trains, nights, bell | built by rule with older textures |
 
-Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
+Effects are painted ([effects.md](effects.md), Spells). Ore and vents are shared by all and not painted yet.
 
 ## What Riot says of it
 
@@ -128,7 +128,9 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 - **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
 - **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
-Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+- **What people and giants left there** ([near by, and all ten groups from the game's height](images/painted/mesa_props.jpg); `mesa_props.py`, eight minutes): twenty pieces in `painted_props_mesa/things` and `/lit`, made as the foundry's (`crisp.py`, shapes from `parts.py`). Cooler than the rock and darker than the sand, but bone and cream, which are paler than both; patterns are laid on as thin parts of their own. Ten groups in `mesa_groups.py`, sizes in `mesa_props.json`.
+
+Order: `mesa_props.py`, `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
 ## Drawn ground
 
@@ -140,7 +142,7 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
 - **Grass** is a mass, darker where it meets stone; single blades, six forms in four sizes, only at edges and thick in corners. No patches with a hard border: they look like camouflage.
 - **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
-- **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`sleeper.py`).
+- **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`giant` in `moor_large.py`, its flame `flames.py`).
 
 ### From near
 
@@ -155,11 +157,12 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 
 ### Props
 
-- **One picture a map**: `props.py` makes all of a map's things into one set of many materials (`MADE_OF`; `Work.of("iron")` says what the next shapes are made of), merged by region. Forty-six kinds cost 2 to 8 draws a view. Colours stay duller than units, without crimson, gold or violet.
+- **Sharp as units** ([near by, and large things](images/painted/moor_props.jpg)): `moor_props.py` and `moor_large.py` make them by `crisp.py` from the shapes in `parts.py`, as the other two maps' (below, What people left there). Here moss grows on stone and old wood (`crisp.MOSSY`). All small things are one set, `painted/props` (4096); what islands are made for is `painted/large`: a burnt mill whose wheel is a piece of its own, a shepherd's hut, a wreck with a torn sail, a cairn under roots. In sets of their own, as before: `abbey`, `sleeper`, `timber`, and for all three maps `stones` and `bones`. `moor_props.py props` bakes one of them, nine minutes; without a name all. `SHAPES=1` before it writes only the meshes, in seconds, when neither shapes nor paints have changed since their pictures. Five large groups in view at 34 m add 65,000 triangles and 36 draws.
+- **Large groups** for islands are in `moor_groups.py`: mill, ruin, well, shepherd, wreck, graves; `placed`, `FIRES`, `TURNS`, `SMOKE` as in `foundry_groups.py`.
 - A piece looks to -y (the camera), stands on z = 0, in metres. `low_*` are under 0.35 and may lie where one walks, all else stands where nobody walks. `cloth_*` blows. A flame is `painted/lit/wick`, its light on the ground `lamps`.
-- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `strips` sets lamps and banners on narrow rock, `low` what one steps over. Each piece is asked by its size in `props.json`, which `props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
+- **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `strips` sets lamps and banners on narrow rock, `low` what one steps over. Each piece is asked by its size in `props.json`, which `moor_props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
 - **Nooks** are flat ground cut into the rock for a scene (`flats`, `nooks`). No cell of the sim changes.
-- After a change: `props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
+- After a change: `moor_props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
 
 ## The foundry
 
@@ -176,7 +179,11 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - **Signals** `north_in`, `north_out`, `south_in`, `south_out` (in: east): `dresser.signal_on(name, true)` drops the arm, lights the lens and the ground, seen in the fog too. In a mission `view/mission.gd` lights those near a train or a gate where one is due.
 - **The Blight's bases** (`halls` of the map): violet ground with veins, and roots from under the hall (set `growth`), none higher than one steps over.
 
-Order: `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
+- **What people left there** ([near by beside a Citadel, all eight groups from the game's height](images/painted/foundry_props.jpg); `foundry_props.py`, eight minutes): nineteen pieces in two sets, `painted_props/things` and `painted_props/lit` (what glows, by the same name), so that a region costs two draws however much stands there. Each part has a paint of its own (`PAINTS`, four tones each). Never crimson, shining gold or violet; `low_*` stay under 0.35, for one walks over them; `cloth_*` blows.
+- **Sharp as units** (`crisp.py`, for whatever is built of parts): parts are not melted into one, each keeps its hard edges; faces nobody sees from above are left out; grain runs along each board, paint is knocked off beside edges, no two boards have one tone. The ink line is a hull in the same mesh, seen from behind, so it costs triangles and no draw. Dots matter less than edges: a Citadel has about 55 a metre, these 160 on average. Colour at 4096, edges as normals at 2048: 27 MB on the card, packed.
+- **Groups** for islands of 3x3 and 5x5 cells are in `foundry_groups.py`, which needs no Blender: `placed(name, x, y, turn)` gives the pieces as the map has them, `LAMPS` and `STEAM` where light and steam belong. Sizes: `foundry_props.json`. To see some on a map before a plan places them: `tools/props_shot.gd`.
+
+Order: `foundry_props.py`, `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
 
 ## How to paint a unit, step by step
 

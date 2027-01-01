@@ -25,7 +25,7 @@ Four styles were tried on the same maps and battles (plain, smooth, pixel, HD), 
 - [x] The rest of the moor
 - [ ] Mesa and foundry
 - [x] Effects of every ability and power, shots, hits and deaths ([spells.md](spells.md))
-- [ ] The 93 simple kinds baked and painted; moss, ore, vents and the HUD's portraits to match
+- [ ] The 93 simple kinds baked and painted; ore, vents and the HUD's portraits to match
 - [ ] trains, nights and bell redone in it, or dropped
 
 ## Stage 1: Playable sandbox
@@ -35,7 +35,7 @@ Milestone: one person builds a base and an army and gives orders, with mouse and
 - [x] Selecting: click, box, double click, control groups, Shift to queue ([controls.md](controls.md))
 - [x] HUD: minimap, selection, command card, resources, errors, top bar
 - [x] Placing buildings and aiming abilities
-- [x] Drawing: fog, shots, hits, deaths, health bars, moss, fields, areas on the ground ([effects.md](effects.md))
+- [x] Drawing: fog, shots, hits, deaths, health bars, fields, areas on the ground ([effects.md](effects.md))
 
 ## Stage 2: Every unit right
 
@@ -64,16 +64,17 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Night Freight: stop the trains; to be played and balanced by hand
 - [x] Menu: commander, mission, difficulty
 - [x] Larger maps, 240x240: plans, and to be walked in the simple art ([layouts.md](layouts.md))
-- [ ] The larger maps painted, and Night Freight moved onto the large foundry; before any second mission (the owner)
+- [x] Night Freight on the large foundry, balanced by script for the new start
+- [ ] The larger maps painted
 
 ### The night of 1 January 2027, the owner's list
 
 "1. commander design. and also the page's design. after i click start it should be a screen for me to pick mission, commander with portraits, abilities previews and per commander upgrade nodes. Reference the sc2 prepare screen 2. extra missions can start. 3. tweak the beast a bit. no more creep.larva system is ok. 4. minimap fog of war / darkness, and minimap icons for enemy attack waves moving, and minimap boss icon 5. for hud, do glass for now."
 
-- [ ] The three commanders anew, with nodes to lay and experience (claude/commanders)
+- [x] The three commanders anew, with nodes to lay and experience ([commanders.md](commanders.md)); the page for them is the HUD's
 - [ ] Their portraits; pictures of the missions (claude/units-beasts, claude/units-plants)
 - [ ] The prepare screen (claude/hud-ideas)
-- [ ] The Long Night on the large moor, The Old Bell on the large mesa (claude/missions)
+- [x] The Long Night on the large moor, The Old Bell on the large mesa ([missions.md](missions.md)); to be played by hand
 - [ ] Beasts without creep
 - [ ] Minimap: fog, waves on their way, bosses and goals
 - [ ] Glass as the HUD's ground
@@ -86,8 +87,8 @@ Milestone: Night Freight won and lost, start to finish.
 - [ ] Ground of real stones and grass, sharp at the nearest zoom; props in groups
 - [ ] Night Freight fitted to the larger foundry
 - [x] Single player for now: the second commander is a switch, off by default; no map keeps a place for him
-- [ ] Two proper expansions a map
-- [ ] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
+- [x] Two proper expansions a map
+- [x] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
 - [x] The player's colour: gold, others in Settings
 
 ## Stage 4: An ally
@@ -105,7 +106,7 @@ Milestone: a full mission between two machines.
 
 ## Stage 6: More of it
 
-- [ ] The Long Night (day and night, blighted houses) and The Old Bell (hold the line)
+- [x] The Long Night (day and night, blighted houses) and The Old Bell (hold the line), first versions
 - [ ] Four difficulties balanced, mutators
 - [ ] Sound and music
 - [ ] Levels, masteries, prestige; more commanders and missions

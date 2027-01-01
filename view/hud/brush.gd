@@ -16,7 +16,7 @@ const OIL := Color("8df0b4")
 static var plain: FontFile
 static var bold: FontFile
 
-static var skin := "" # the ground of it all: "" the stroke, else frames_<skin>/, made by tools/hud/skins.py
+static var skin := "b" # the ground of it all: frames_<skin>/, glass unless one chooses, "" the stroke; made by tools/hud/skins.py
 static var own := Color.WHITE # the player's colour, of the cloth in icons
 static var dye := Color.WHITE # and in portraits: what the unit's shader makes of it
 
@@ -44,6 +44,11 @@ static func tex(name: String) -> Texture2D:
 				i.generate_mipmaps()
 				_kept[name] = ImageTexture.create_from_image(i)
 	return _kept[name]
+
+
+## Lets go of one that is large and not needed any more.
+static func forget(name: String) -> void:
+	_kept.erase(name)
 
 
 ## A picture of art/hud/, in the middle of a box, as large as it may be.

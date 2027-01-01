@@ -33,15 +33,27 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
-## Three other grounds, to choose from
+## The screen before a game
 
-The owner is no longer sure of the brush strokes (1 January 2027). Until he has chosen, the setting HUD ground, or `-- skin=a`, `b`, `c` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
+`view/hud/prepare.gd`: [four of its pages](images/hud/prepare.jpg). It fills the window and has a measure of its own, whatever size the HUD is set to.
+
+- **Left, the missions**: every file in `data/missions/` with a `name` and a `map`, by `order`. The chosen one shows its picture (`art/hud/missions/<id>.webp`), `text`, `goals_text` (or `aims`) and `minutes`, and the hardest level it was won at; one with `"open": false` is grey. Last the sandbox, with its land. The picture of the mission also lies behind the whole screen.
+- **In the middle, who leads**: a portrait (`art/hud/people/<id>.webp`, his hall without one), name, title, level, who he is, his rules; beneath, all three.
+- **Right, what he has**: *Powers* with a clip of each out of the game (`art/hud/clips/`, filmed by `python3 tools/hud/clips.py <power>`; film again when a power changes); *Army*, four of it alive (`view/hud/parade.gd`), the rest small, each with its text and price when pointed at; *Upgrades*, the nodes, whose text opens beside the tree, out of `data/nodes.json`, kept by `view/profile.gd`. Without these two files there is no third tab.
+- **Below**: how hard, Start, Back. What was chosen is kept.
+- **Keys**: up and down the missions, left and right who leads, Tab the tabs, 1 to 4 how hard, W A S D among powers, units and nodes, Space takes, Enter starts, Escape goes back.
+
+`tests/prepare_check.gd` opens every page at four sizes; `tools/prepare_shot.gd` takes pictures.
+
+## What it lies on
+
+Glass, for now (the owner, 1 January 2027), in place of the brush stroke. The setting HUD ground, or `-- skin=a`, `b`, `c` or nothing after the `=` for one start, changes what lies behind things and nothing else: [the same moment in all four](images/hud/grounds.jpg), [and the same things](images/hud/grounds-things.jpg).
 
 - **a, oak and brass**: dark wood with a thin worn edge, icons in round wells.
 - **b, glass**: dark, clear and soft, a hair line of warm light along the top. The quietest.
 - **c, leather**: stitched round the edge, icons on round patches, the portrait on a square one.
 
-What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
+What one buys (an upgrade) lies on a plate with corners, what one does in a round one. `tools/hud/skins.py` makes `art/hud/frames_a` to `_c`, each with the names of `frames.py`; `Brush.skin` says which is used. When one is chosen for good, the other folders, the setting and `SKINS` go. `tests/ground_check.gd`.
 
 ## The player's colour
 
@@ -52,6 +64,16 @@ Portraits and icons have their cloth in a picture of its own, in white, `art/hud
 ## The map
 
 Always a square with straight edges, whatever the map: [moor, mesa and foundry](images/hud/minimaps.jpg). The land keeps its shape in the middle, around it is black; a press there goes to the nearest edge. Each map has a row of colours in `LANDS` of `view/hud/map.gd`; a new one needs its own.
+
+**Fog**: bright where one sees now, dimmer where somebody has been, dark and without colour where nobody has, soft from one to the next. Foes show only where they are seen, their houses where they were seen last.
+
+**What a mission marks** ([all of it](images/hud/marks.jpg)), brought into one form by `waves()` and `places()` of `view/mission.gd`, from `attacks`, `strongholds` and `marks` of the mission:
+
+- an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
+- a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself; grey when done. At the edge of the screen only a boss that fights and a bell that is being struck;
+- what is new draws rings for six seconds. Trains keep their engine.
+
+`tests/marks_check.gd`, with `tools/hud/some_marks.gd` in place of a mission.
 
 ## Ornament
 
@@ -96,7 +118,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 `view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
 
-- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; moss for Beasts, fields for Plants. **Not enough**: amber on good ground, with what is missing.
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; fields for Plants. **Not enough**: amber on good ground, with what is missing.
 - What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
 - The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
 
@@ -109,7 +131,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 [Start page, announcement, a train, the last page](images/hud/mission.jpg); pictures of any moment: `tools/hud_mission.gd`; the cards of hall and research building: `tools/cards_shot.gd`.
 
 - **Title** (`greet` in `view/hud/menu.gd`): only when the game is started without words after `--`, so that tools and checks go straight in. Play leads to the
-- **start page** (`view/hud/start.gd`): mission or sandbox, commander, difficulty or land. What was chosen last is kept in the settings. It fills `board.setup` and opens the game.
+- **before a game**: The screen before a game, above. It fills `board.setup` and opens the game.
 - **In a mission** (`view/mission.gd`): its goals ([upper left](images/hud/goals.jpg)); what it says, large in the middle (`over.announce`) or as news, by the table `SAYS`; a mark on the minimap and at the edge of the screen; the trains on the minimap wherever they are, in a ring of their life, and a beating ring where the next comes in (`marks`).
 - **Last page**: how it went, each goal with its number, Again, Back to the start page, Look Around. Leave in the pause menu goes to the start page too.
 
@@ -121,6 +143,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 - **One house**: its five places in the stroke. Those at work are bright with a bar, those that wait are dim, free ones a faint dab. Cancel, the last cell of the grid, takes the last one out, each press one more; all it cost comes back.
 - **In the stroke**: over the life of each house its five places as a thin bar of five, gold at work, pale waiting. Who is idle is lit in amber.
+- **Over a hall and a pump** (`view/signs.gd`): who works there and how many it has work for, 14/16, 3/3; red when there are too many (`World.hands`, asked every eight ticks).
 - **Over the house** (`view/signs.gd`): what is at work in a ring that closes, `+n` waiting; a small hourglass when idle, none once the army is full.
 - **Refused**: the ore, oil or army at the top turns red and says how much is missing (`short_of`), as long as the words below stand.
 

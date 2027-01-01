@@ -247,7 +247,7 @@ func army() -> Array:
 
 ## Workers who stand about.
 func idlers() -> Array:
-	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0 and u.hp > 0.0 and u.inside == 0 and u.away and u.orders.is_empty()))
+	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0 and u.hp > 0.0 and u.inside == 0 and u.orders.is_empty()))
 
 
 ## The houses that make units, the hall last.

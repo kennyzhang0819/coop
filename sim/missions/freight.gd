@@ -7,6 +7,7 @@ var next_mail := 0
 var next_wave := 0
 var stopped := 0
 var escaped := 0
+var dens: Array = [] # [id, where] of the Blight's halls at the start
 var _warned_of := -1
 var _gathered := 0
 
@@ -17,19 +18,43 @@ func lives(w: RefCounted) -> int:
 
 func _begin(w: RefCounted) -> void:
 	bonus_of = d.mails.size()
+	if not d.has("houses"):
+		d["houses"] = _bases(w)
 	for q: Array in d.houses:
-		w.spawn(q[0], 2, Vector2(q[1], q[2]))
+		var h: RefCounted = w.spawn(q[0], 2, Vector2(q[1], q[2]))
+		if q[0] == "blight_hall":
+			dens.append([h.id, h.pos])
 	foe.halls = foe.standing(w)
 	for q: Array in d.posts:
 		foe.guard(w, q[2] * float(w.diff.camp), q[3], Vector2(q[0], q[1]))
 	say(w, "Night Freight: stop the trains", "start", Vector2.ZERO)
 
 
+## What the Blight owns: round each hall the map gives it a hut and a shop, and the spines and spores of the map.
+func _bases(w: RefCounted) -> Array:
+	var e: Dictionary = w.map.enemy
+	var out: Array = []
+	for h: Array in e.halls:
+		out.append_array([["blight_hall", h[0] + 0.5, h[1] + 0.5], ["blight_hut", h[0] + 9.5, h[1] + 3.5], ["blight_shop", h[0] + 8.5, h[1] - 5.5]])
+	for q: Array in e.spines:
+		out.append(["blight_spine", q[0], q[1]])
+	for q: Array in e.spores:
+		out.append(["blight_spore", q[0], q[1]])
+	return out
+
+
+## When a wave has to set off to be there at its time: [second, which, share]. Asked every second, as new halls change the way.
+func _due(w: RefCounted) -> bool:
+	var q: Array = d.waves[next_wave]
+	var at: Array = w.map.waves[int(q[1])].from
+	return w.tick / TICK >= int(q[0]) - march(w, Vector2(at[0], at[1]))
+
+
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
-	if next_wave < d.waves.size() and s >= int(d.waves[next_wave][0]):
+	if next_wave < d.waves.size() and _due(w):
 		var q: Array = d.waves[next_wave]
-		_send(w, int(q[1]), s / 60.0, q[2] if q.size() > 2 else 1.0)
+		_send(w, int(q[1]), int(q[0]) / 60.0, q[2] if q.size() > 2 else 1.0)
 		next_wave += 1
 	if next < d.trains.size():
 		var t: Dictionary = d.trains[next]
@@ -66,10 +91,10 @@ func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 		g.at = Vector2(spot[0], spot[1])
 		g["waits"] = true
 		if home == 0.0:
-			say(w, "The Blight gathers at the %s track" % ("upper" if spot[1] < 100 else "lower"), "wave", g.at, true)
+			say(w, "The Blight gathers at the %s track" % ("upper" if absf(spot[1] - w.map.tracks[0][0][1]) < absf(spot[1] - w.map.tracks[1][0][1]) else "lower"), "wave", g.at, true)
 	if home > 0.0:
 		foe.wave(w, points * home, minute, at)
-		say(w, "An attack on your base, about a minute away" if share == 1.0 else "A small raid on your base, about a minute away", "wave", at, true)
+		say(w, "%s on your base in about %d seconds" % ["An attack" if share == 1.0 else "A small raid", roundi(march(w, at) / 10.0) * 10], "wave", at, true)
 
 
 static func _side(track: int) -> String:
@@ -85,7 +110,7 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 	var more: float = t.get("more", {}).get(w.difficulty, 1.0) # the last ones, where the army is full by then
 	var at := _gate(w, t.track) + Vector2(8.5, 0) # in the tunnel, where nobody sees it
 	var end := Vector2(w.map.tracks[t.track][1][0] - 7.0, at.y)
-	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": float(t.get("speed", d.speed))}, t.hp * float(d.hp[w.difficulty]) * more)
+	var u := _put(w, "night_mail" if mail else "tank_train", at, {"t": "rail", "p": end, "v": (at.x - end.x) / float(t.get("cross", d.cross))}, t.hp * float(d.hp[w.difficulty]) * more)
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
@@ -191,6 +216,14 @@ func marks(w: RefCounted) -> Array:
 	if next < d.trains.size() and _warned_of == next:
 		out.append({"what": "gate", "p": _gate(w, d.trains[next].track), "life": 1.0})
 	return out
+
+
+## The two dens, for the minimap: {id, name, p, kind, alive, active: being fought for, life}.
+func strongholds(w: RefCounted) -> Array:
+	return dens.map(func(q: Array) -> Dictionary:
+		var h: RefCounted = w.unit(q[0])
+		var up: bool = h != null and h.hp > 0.0
+		return {"id": q[0], "name": "Blight Den", "p": q[1], "kind": "place", "alive": up, "active": up and h.hit_tick > 0 and w.tick - h.hit_tick < 10 * TICK, "life": h.hp / h.hp_max if up else 0.0})
 
 
 func print_of() -> Array:

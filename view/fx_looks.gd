@@ -17,6 +17,7 @@ const CHEVRON := 11
 const SHACKLE := 12
 const EYE := 13
 const UNFED := 14
+const STRIPES := 15 # how many: the seed, in quarters
 
 # fx_streak.gdshader
 const BEAM := 0
@@ -89,8 +90,9 @@ const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "bligh
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16}
-const ZONES_ELSEWHERE := {"moss": "it is ground, drawn by moss3d.gd"}
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 20, "standard": 19}
+const PAWS := 21 # round Pack Alpha
+const GIVES := 22 # the edge of a field that gives back shields
 const FIELD := 14
 const SUNNY := 15
 
@@ -98,7 +100,7 @@ const SUNNY := 15
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone"]
 const EVENTS_NONE := {"goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
-	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then"}
+	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {
@@ -132,6 +134,7 @@ const STATES := {
 	"barrier": {"skin": [0, "gold"]},
 	"bond": {"skin": [0, "gold"], "off": [SPARK, "fire", 5.0]},
 	"dewfall": {"skin": [0, "cyan"]},
+	"bloom": {"skin": [0, "gold"], "off": [PETAL, "green", 4.0]},
 	"saved": {"skin": [0, "gold"], "off": [PETAL, "gold", 8.0]},
 	"aligned": {"off": [SPARK, "red", 10.0], "feet": [HASTE, "red"]},
 	"shown": {"over": [EYE, "red"]},

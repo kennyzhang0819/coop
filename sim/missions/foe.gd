@@ -13,8 +13,10 @@ const LEASH := 17.0
 
 var armies: Dictionary
 var mix := "" # drawn for the whole game
-var groups: Array = [] # {k, ids, at, posts, with, angry, pace}
+var groups: Array = [] # {k, ids, at, posts, with, angry, loose, to}; a wave may have `aim`: whom it goes for, or `hunt`: it goes where the army is
 var halls := 0 # how many bases it began with
+var _born := 1 # the number the next group gets, which the minimap knows it by
+var army := Vector2.INF # where most of the player's fighters stand, renewed every second
 
 
 func _init(w: RefCounted) -> void:
@@ -25,7 +27,7 @@ func _init(w: RefCounted) -> void:
 
 ## What a wave is worth now, in ore. A base that fell takes its share of it along.
 func budget(w: RefCounted, minute: float) -> float:
-	var g: Array = armies.grow
+	var g: Array = w.mission.d.get("grow", armies.grow) if w.mission != null else armies.grow
 	var left := 1.0 if halls == 0 else 1.0 - float(armies.halls) * (1.0 - float(standing(w)) / halls)
 	return (g[0] + g[1] * minute + g[2] * minute * minute) * float(w.diff.budget) * left
 
@@ -58,7 +60,8 @@ func buy(w: RefCounted, points: float, minute: float) -> Array:
 
 
 func muster(w: RefCounted, k: int, kinds: Array, at: Vector2) -> Dictionary:
-	var g := {"k": k, "ids": [], "at": at, "posts": {}, "with": 0, "angry": -1, "loose": false}
+	var g := {"k": k, "ids": [], "at": at, "posts": {}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF, "uid": _born}
+	_born += 1
 	for i in kinds.size():
 		var q := at + Vector2.from_angle(i * 2.39996) * 0.9 * sqrt(i)
 		q = q.clamp(Vector2(3, 3), Vector2(w.size) - Vector2(3, 3))
@@ -83,7 +86,40 @@ func guard(w: RefCounted, points: float, minute: float, at: Vector2) -> Dictiona
 	return muster(w, GUARD, buy(w, points, minute), at)
 
 
+## Groups on their way, as Mission.attacks gives them.
+func marching(w: RefCounted) -> Array:
+	var out: Array = []
+	var usual := maxf(200.0, budget(w, w.tick / (60.0 * TICK)))
+	for g: Dictionary in groups:
+		if not g.k in [WAVE, ESCORT, GATHER]:
+			continue
+		var us: Array = g.ids.map(w.unit).filter(func(u: RefCounted) -> bool: return u != null and u.hp > 0.0)
+		if us.is_empty():
+			continue
+		var worth: float = us.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.cost[0], 0.0)
+		var to: Vector2 = g.at if g.k == GATHER else w.unit(g.with).pos if g.k == ESCORT and w.unit(g.with) != null else g.to
+		out.append({"id": g.uid, "p": _mid(us), "to": to if to != Vector2.INF else _mid(us), "strength": 1 if worth < usual * 0.4 else 2 if worth < usual * 1.1 else 3, "n": us.size(),
+			"when": 0.0, "home": g.k == WAVE and not g.has("aim") and not g.has("hunt")})
+	return out
+
+
+## The fighter with most others round him; of many only some are asked.
+func _find_army(w: RefCounted) -> void:
+	army = Vector2.INF
+	var us: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner < 2 and not u.structure and not u.worker and u.armed and not u.ghost and u.hp > 0.0)
+	var most := 0
+	for i in range(0, us.size(), maxi(1, us.size() / 12)):
+		var n := 0
+		for o: RefCounted in us:
+			n += int(o.pos.distance_squared_to(us[i].pos) < 100.0)
+		if n > most:
+			most = n
+			army = us[i].pos
+
+
 func step(w: RefCounted) -> void:
+	if w.tick % TICK == 3:
+		_find_army(w)
 	for i in groups.size():
 		if (w.tick + i) % 10 == 0:
 			_lead(w, groups[i])
@@ -119,18 +155,30 @@ func _march(w: RefCounted, g: Dictionary, us: Array) -> void:
 	if not g.loose and us.any(func(u: RefCounted) -> bool: return u.tgt != 0 or w.tick - u.hit_tick < TICK):
 		_free(g, us)
 	var idle := us.filter(func(u: RefCounted) -> bool: return u.orders.is_empty() and u.tgt == 0)
-	if idle.size() * 2 < us.size() and not (w.tick / 10 % 8 == 0 and not idle.is_empty()):
+	var moved: bool = g.has("hunt") and army != Vector2.INF and g.to != Vector2.INF and g.to.distance_to(army) > 12.0 and w.tick / 10 % 6 == 0
+	if moved: # they turn to where it is now
+		idle = us.filter(func(u: RefCounted) -> bool: return u.tgt == 0)
+	if not moved and idle.size() * 2 < us.size() and not (w.tick / 10 % 8 == 0 and not idle.is_empty()) or idle.is_empty():
 		return
-	var mid := _mid(idle)
-	var goal: RefCounted = null
-	for h: RefCounted in w._houses:
-		if h.owner < 2 and h.hp > 0.0 and (goal == null or h.pos.distance_squared_to(mid) < goal.pos.distance_squared_to(mid)):
-			goal = h
-	if goal == null:
+	var goal := _goal(w, g, _mid(idle))
+	if goal == Vector2.INF:
 		return
+	g.to = goal
 	if idle.size() == us.size():
 		_bind(g, us)
-	w.command(2, {"c": "order", "units": idle.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": goal.pos}})
+	w.command(2, {"c": "order", "units": idle.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": goal}})
+
+
+func _goal(w: RefCounted, g: Dictionary, mid: Vector2) -> Vector2:
+	if g.has("aim") and w.unit(g.aim) != null:
+		return w.unit(g.aim).pos
+	if g.has("hunt") and army != Vector2.INF:
+		return army
+	var best := Vector2.INF
+	for h: RefCounted in w._houses:
+		if h.owner < 2 and h.hp > 0.0 and (best == Vector2.INF or h.pos.distance_squared_to(mid) < best.distance_squared_to(mid)):
+			best = h.pos
+	return best
 
 
 func _bind(g: Dictionary, us: Array) -> void:

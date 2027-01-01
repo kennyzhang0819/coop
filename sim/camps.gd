@@ -1,4 +1,4 @@
-extends "res://sim/powers.gd"
+extends "res://sim/leaders.gd"
 ## Camps: guards who mind their own business until somebody hits them or casts at them, and go home when he leaves. Who clears one is
 ## paid, and so is his ally; after a while they are back, a little stronger. Wounds stay when they go home, and heal slowly there. What each does: data/camps.json.
 
@@ -349,5 +349,11 @@ func _zone_more(z: Dictionary, over: bool) -> void:
 		var u := unit(z.src)
 		if u == null or u.channel.get("a", "") != "slam":
 			z.until = tick
+	elif z.k == "doom": # a boss's blow: it falls whether he still stands or not
+		if over:
+			emit("boom", z.pos, {"r": z.r, "tone": z.ab.get("tone", "fire")})
+			for o in near(z.pos, z.r, 1 - z.team):
+				if not (o.air and z.ab.get("ground", false)):
+					hurt(o, float(z.ab.dmg) * (float(z.ab.get("house", 1.0)) if o.structure else 1.0), unit(z.src))
 	else:
 		super(z, over)

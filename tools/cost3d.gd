@@ -36,6 +36,7 @@ func _init() -> void:
 	load("res://view/hd/kit.gd").at_once = true
 	var t := Time.get_ticks_msec()
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1" # houses and a squad from the start
 	root.add_child(board)
 	await process_frame
 	print("%s opened in %d ms %s" % [board.name_of, Time.get_ticks_msec() - t, board.dresser.took if board.dresser != null else ""])

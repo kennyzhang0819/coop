@@ -73,17 +73,14 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	mission.begin()
 	mission.show_goals()
 	words.away()
 	marks.begin()
-	# the squad is group 1 and the houses group 2; one begins with the houses in hand
-	select.put(select.army())
-	select.set_group(1, false, false)
-	select.put(select.makers())
-	select.set_group(2, false, false)
-	var squad: Vector2 = select.middle(select.army())
-	var home: Vector2 = select.halls()[0].pos
-	look(home if squad == Vector2.INF else home.lerp(squad, 0.55))
+	# one begins with the hall in hand, ready to train workers; the groups are the player's own
+	var hall: RefCounted = select.halls()[0]
+	select.put([hall.id])
+	look(hall.pos)
 
 
 func show_all(on: bool) -> void:
@@ -169,6 +166,7 @@ func fullscreen() -> void:
 # --- what the sim says ---
 
 func heard() -> void:
+	mission.ended()
 	for e: Dictionary in world.events:
 		match e.e:
 			"error":
@@ -202,6 +200,10 @@ func heard() -> void:
 				mission.show_goals()
 			"say":
 				mission.heard(e)
+			"dry":
+				if e.owner == 0:
+					hud.tell("An oil pump has run dry" if e.what == "oil" else "A base has no ore left", Brush.icon("dig"), Brush.WARN, e.pos)
+					note(e.pos)
 			"stirs":
 				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Brush.icon("bell"), Brush.WARN, e.pos)
 				ping(e.pos, Brush.WARN)
@@ -254,6 +256,7 @@ func _process(delta: float) -> void:
 		pointer.update(u)
 	pings = pings.filter(func(p: Dictionary) -> bool: return now - p.t < p.lasts * 1000.0)
 	mission.signals()
+	mission.daylight()
 	marks.draw(delta)
 	signs.update()
 	words.update()

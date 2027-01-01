@@ -4,7 +4,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 
 ## Never
 
-- **Only the first mission, Night Freight, for one player** (the owner opened it on 1 January 2027): no ally AI, online play or second mission until the owner says so (docs/plan.md).
+- **For one player** (the owner, 1 January 2027): no ally, no online play until the owner says so. Missions after Night Freight may be made since that night (docs/plan.md).
 - Never use Blizzard's or Riot's names, art, text or maps in the game. `src` in `data/units.json` names the StarCraft II original: docs only, never show it to a player.
 - Never go back from Forward+ (Metal or Vulkan): Compatibility draws 200 units at 7 fps on a MacBook M3 Pro. There is no browser version.
 - Never edit what a script writes: `data/maps/` (`tools/maps.py`), `data/land/painted/` (its `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
@@ -43,6 +43,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 | one unit, pieces of the land, effects | `tools/unit_shot.gd`, `tools/piece_shot.gd`, `tools/fx_shot.gd`; every spell: `tools/spell_shot.gd` |
 | houses whole, at work, hurt and nearly lost | `tools/house_shot.gd` |
 | a train rolling, hurt, dying | `tools/train_shot.gd` |
+| what a commander has of his own, each power, staged | `tools/stage_shot.gd` |
 | something in motion | `tools/clip3d.gd`; one unit casting, walking, dying: `tools/act_shot.gd` |
 | what it costs | effects: `tools/fx_bench.gd`; `demo.tscn -- measure=1`, `-- stress=200`, `tools/cost3d.gd` (draws and triangles), `tools/split3d.gd` (which part takes the time); the sim: `tools/sim_bench.sh`, `tools/crowd_bench.gd` |
 

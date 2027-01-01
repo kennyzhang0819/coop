@@ -19,8 +19,11 @@ func begin(o: Dictionary) -> void:
 	diff = Defs.DIFF[difficulty]
 	if o.has("game"):
 		mission = Mission.make(o.game)
+		if mission.d.get("ready", false):
+			o["ready"] = true
 	var land_of: String = o.get("mission", "") if mission == null else mission.d.map
 	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
+	var first: Array = [450, 150] if o.get("ready", false) else [Defs.RULES.start.ore, Defs.RULES.start.oil]
 	for i in 3:
 		var p := Player.new()
 		p.id = i
@@ -34,21 +37,23 @@ func begin(o: Dictionary) -> void:
 			p.ore = 0.0
 			players.append(p)
 			continue
-		p.ore = float(o.get("ore", Defs.RULES.start.ore)) if i == 0 else float(Defs.RULES.start.ore)
-		p.gas = float(o.get("oil", Defs.RULES.start.oil)) if i == 0 else float(Defs.RULES.start.oil)
+		p.ore = float(o.get("ore", first[0])) if i == 0 else float(first[0])
+		p.gas = float(o.get("oil", first[1])) if i == 0 else float(first[1])
+		_learn(p, o.get("nodes", []))
 		for k: String in p.c.powers:
-			p.power_at[k] = Defs.ticks(Defs.POWERS[k].first)
+			var d: Dictionary = p.powers[k]
+			p.power_at[k] = Defs.ticks(d.first + d.cd * (int(d.get("keep", 1)) - 1))
 		if p.commander == "shepherd":
 			p.hero_back = 45 * TICK
+			p.mate_back = p.hero_back
 		players.append(p)
-	for q: Array in map.ore:
-		spawn("ore", 3, Vector2(q[0], q[1]))
+	for i: int in map.ore.size():
+		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[i % 2]) # every other one holds half
 	for q: Array in map.vents:
 		spawn("vent", 3, Vector2(q[0], q[1]))
 	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
-		if players[i].plays(): _settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("squad", true))
-	if not map.has("bare"):
-		_crew_up(true)
+		if players[i].plays() and i < map.starts.size(): # the newer maps have no place for a second one
+			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
 		_lay_camps(land_of)
 	if mission != null:
@@ -61,30 +66,39 @@ func begin(o: Dictionary) -> void:
 		_enlist(u)
 
 
-## The base stands from the first tick: the hall, a house that makes units, and a squad before it.
-func _settle(p: RefCounted, at: Vector2, squad: bool) -> void:
+## A hall and its first workers, as in StarCraft II. `ready`, for checks and tools: also pumps, the first houses and a squad.
+func _settle(p: RefCounted, at: Vector2, ready: bool) -> void:
 	var hall := spawn(p.c.hall, p.id, at)
 	hall.larvae = 3
 	hall.born = -30 * TICK
+	man(hall, int(Defs.RULES.start.workers) if not ready else 22)
+	if not ready:
+		return
+	for v in _nodes.duplicate():
+		if v.d.resource == "gas" and v.pos.distance_to(at) < MINES:
+			var b := raise(p.id, p.c.gas, v.pos)
+			b.built = 1.0
+			b.hp = b.hp_max
+			b.shield = b.shield_max
+			var men := _doers.filter(func(u: Unit) -> bool: return u.worker and u.owner == p.id and not unit(u.orders[0].u).d.has("gas"))
+			_tell_gather(men.slice(-3) as Array[Unit], {"u": b.id}, false)
 	var ore := Vector2.ZERO
-	for t in _nodes:
-		if t.d.get("resource", "") == "ore" and t.pos.distance_to(at) < MINES:
-			ore += t.pos - at
+	for t in _ore_near(at):
+		ore += t.pos - at
 	var way := -ore.normalized() if ore != Vector2.ZERO else Vector2.RIGHT
-	for k: String in p.c.start.houses:
+	for k: String in p.c.ready.houses:
 		for i in 400:
 			var q := on_grid(k, at + way * 7.0 + Vector2.from_angle(i * 2.39996) * 0.35 * sqrt(i))
 			if absf((q - at).angle_to(way)) > 0.35 and place_error(p.id, k, q, false) == "" and _clear_round(k, q):
 				spawn(k, p.id, q).born = -30 * TICK
 				break
-	if squad:
-		var n := 0
-		for g: Array in p.c.start.squad:
-			for i in int(g[1]):
-				var q := at + way * 11.5 + Vector2.from_angle(n * 2.39996) * 0.95 * sqrt(n)
-				var u := spawn(g[0], p.id, q if Defs.UNITS[g[0]].air else near_free(q))
-				u.face = way.angle()
-				n += 1
+	var n := 0
+	for g: Array in p.c.ready.squad:
+		for i in int(g[1]):
+			var q := at + way * 11.5 + Vector2.from_angle(n * 2.39996) * 0.95 * sqrt(n)
+			var u := spawn(g[0], p.id, q if Defs.UNITS[g[0]].air else near_free(q))
+			u.face = way.angle()
+			n += 1
 
 
 ## Whether one can walk round a house there.
@@ -114,7 +128,7 @@ func step() -> void:
 	if tick % 6 == 0:
 		_show_sight()
 	if probing: probe.call("sight")
-	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
+	if fields_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
@@ -122,8 +136,6 @@ func step() -> void:
 		_mend_units()
 	if tick % 5 == 0:
 		_follow_rally()
-	if tick % TICK == 0:
-		_crew_up()
 	if probing: probe.call("count")
 	var w := size.x
 	for i in _doers.size(): # those born now start next tick
@@ -153,7 +165,7 @@ func step() -> void:
 	if mission != null:
 		mission.step(self)
 	if probing: probe.call("zones")
-	_heroes()
+	_lead()
 	_reap()
 	_lost_all()
 	_told = events.size()
@@ -407,7 +419,7 @@ func _hurt_near(u: Unit) -> Unit:
 		u.shun = 0
 		var low := INF
 		for o in near(u.pos, HEAL_LOOK, u.team):
-			if o != u and not o.structure and o.hp < o.hp_max and o.attr(u.d.heal.attr) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
+			if o != u and o.hp < o.hp_max and heals(u, o) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
 				var s: float = o.hp / o.hp_max + (1.0 if o.worker else 0.0)
 				if s < low:
 					low = s
@@ -462,7 +474,7 @@ func _reap() -> void:
 	for u in fallen:
 		if u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
-			moss_changed = tick
+			fields_changed = tick
 		_houses.erase(u)
 		by_id.erase(u.id)
 		units.erase(u)
@@ -473,7 +485,9 @@ func _reap() -> void:
 			_leave(u)
 	for u in fallen:
 		if u.d.has("gas"): # the vent is still there
-			spawn("vent", 3, u.pos).tag = tag_of_vent(u)
+			var v := spawn("vent", 3, u.pos)
+			v.tag = tag_of_vent(u)
+			v.left = u.left
 
 
 func _lost_all() -> void:
@@ -589,7 +603,6 @@ func _order(owner: int, c: Dictionary) -> String:
 			continue
 		u.wake = 0
 		u.holds = false
-		u.away = u.worker
 		if o.t == "stop":
 			u.orders.clear()
 			u.hidden = 0.0
