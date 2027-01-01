@@ -1,11 +1,13 @@
 extends "res://sim/powers.gd"
-## Camps: guards who mind their own business until somebody hits them or comes near, and go home when he leaves. Who clears one is
+## Camps: guards who mind their own business until somebody hits them or casts at them, and go home when he leaves. Who clears one is
 ## paid, and so is his ally; after a while they are back, a little stronger. Wounds stay when they go home, and heal slowly there. What each does: data/camps.json.
 
 const ASLEEP := 0
 const ANGRY := 1
 const GOING_HOME := 2
 const CLEARED := 3
+const GROUND := 6.0 # how far from its middle a point still means the camp
+const HARMS: Array[String] = ["stun", "jam", "stasis", "fungus_hold", "lift", "slow", "warp", "corrode", "murk", "fear", "plague", "melt"]
 
 var camps: Array = [] # {k, d, at, state, ids, posts, more, since, back, times, pump}
 var _vents := {} # where the vent of a camp is -> its camp
@@ -101,10 +103,13 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 		ASLEEP:
 			if us.any(func(u: Unit) -> bool: return not u.tame): # he is his own master again
 				_send_home(c, us)
-			elif us.any(func(u: Unit) -> bool: return u.hit_tick > c.since) or _warned(1, c.at) and us.any(func(u: Unit) -> bool: return not _callers(u.pos, Defs.CAMPS.wake).is_empty()):
+			elif not taken.is_empty() or us.any(func(u: Unit) -> bool: return u.hit_tick > c.since or not u.buffs.is_empty() and HARMS.any(u.buff)):
 				_rouse(c)
 			else:
 				_heal_guards(c, us)
+				for u in us: # who was pushed aside steps back
+					if u.orders.is_empty() and c.posts.has(u.id) and u.pos.distance_to(c.posts[u.id]) > 1.0:
+						u.orders = [{"t": "move", "p": c.posts[u.id]}]
 		ANGRY:
 			_fight(c, us)
 		GOING_HOME:
@@ -126,6 +131,29 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 			if there:
 				c.state = ASLEEP
 				c.since = tick
+
+
+## The camp a point lies in, or -1.
+func camp_at(p: Vector2) -> int:
+	for i in camps.size():
+		if camps[i].state != CLEARED and p.distance_to(camps[i].at) <= GROUND:
+			return i
+	return -1
+
+
+## Who was sent at a camp begins with the nearest of its guards, though they mind nobody yet. True while it does.
+func _hunt(u: Unit, which: int) -> bool:
+	var c: Dictionary = camps[which]
+	if not u.armed or u.disarmed or not c.state in [ASLEEP, GOING_HOME]:
+		return false
+	var best: Unit = null
+	for t in _of_camp(c):
+		if weapon_for(u, t) >= 0 and may_hit(u, t) and (best == null or t.pos.distance_squared_to(u.pos) < best.pos.distance_squared_to(u.pos)):
+			best = t
+	if best == null or gap(u, best) > u.sight:
+		return false
+	u.tgt = best.id
+	return attack(u, best, true)
 
 
 ## Slowly, each at his post, when nobody has hit him for a while.
