@@ -176,6 +176,7 @@ def clips(m):
             hind(p, side, foot.x, foot.y, foot.z, 50 * (1 - k))
 
     m.info["stride"] = stride
+    m.info["look"] = {"chest": 0.25, "head": 0.6}
     m.clip("idle", 3.0, idle, True, trail(True))
     m.clip("walk", 0.4333, walk, True, trail(True, (-26, 0, 1.0), 14))
     m.clip("attack", 0.5, attack, False, trail(False), hit=0.18)
