@@ -6,7 +6,7 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 are simple.
+One body a kind; the view takes the best there is. 7 are painted, 15 are HD, 93 are simple.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ One body a kind; the view takes the best there is. 6 are painted, 16 are HD, 93 
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade | Root Mole, Ironbark, Sun Reed, Dew Lens | Bramble Strider, Bulb Ward, Glaive Fern, Sporecaller, Nightthorn, Burstpod, Elder Bloom, Watchpod, Seed Gate, Kite Bloom, Snapvine, Storm Lotus, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk | Runner | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
+| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner | - | Slinger, Bloater, Ghoul, Hex Warlord, Night Freight, Freight Car |
 | Blight and the missions' | Buildings | - | - | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell |
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler is to get two more painted looks, `basic_2` and `basic_3`: `Hd.pick` gives the n-th unit its look as soon as the files are there.

@@ -110,7 +110,7 @@ def clips(m):
         s = t * 1.4
         T = 0.62                                         # the blow
         lift = ease(s, (0, 0), (0.34, 1, "out"), (0.47, 1.04), (T, 0, "in"))
-        hit = ease(s, (0.47, 0), (T, 1, "in"), (0.86, 1), (1.36, 0))
+        hit = min(max((s - 0.45) / (T - 0.45), 0), 1) ** 2 if s < T else ease(s, (0.86, 1), (1.36, 0))
         jar = settle(s, T, 1, 5, 7)
         p.move("hips", -0.16 * lift + 0.26 * hit, 0.05 * lift, -0.10 + 0.05 * lift - 0.24 * hit + 0.03 * jar)
         p.turn("hips", y=3 - 9 * lift + 14 * hit, z=-9 * lift + 8 * hit)
@@ -120,10 +120,10 @@ def clips(m):
         stp = ease(s, (0.30, 0), (0.55, 1), (1.0, 1), (1.34, 0))
         hop = 0.20 * max(0, math.sin(math.pi * min(max((s - 0.30) / 0.25, 0), 1))) + 0.12 * max(0, math.sin(math.pi * min(max((s - 1.02) / 0.3, 0), 1)))
         rig.feet(p, {"L": (-0.10 + 0.40 * stp, 0.68, hop, -8 * hop / 0.2, 10), "R": (-0.48, -0.64, 0, 16 * stp, -22)}, (1, 0.35, 0.1))
-        ground_at = Vector((1.78, -0.28, 0))              # where it lands
+        ground_at = Vector((2.05, -0.45, 0))              # where it lands
         a = held
         top = Vector((0.02, -0.72, 3.18))
-        low = Vector((1.18, -0.52, 1.12))
+        low = Vector((1.6, -0.75, 1.3))
         at = a.lerp(top, min(lift, 1.04)) if s < 0.47 else top.lerp(low, hit) if s < T else low.lerp(a, 1 - hit)
         if s < 0.47:                                     # out and round, not through his shoulder
             at += Vector((0.30, -0.42, 0)) * math.sin(math.pi * min(lift, 1))
@@ -137,12 +137,13 @@ def clips(m):
         c0 = bell0 + Vector((0, 0, crown))
         c2 = ground_at + Vector((0, 0, crown))
         if s < 0.47:                                     # it swings up behind the hand, then over him
-            u = ease(s, (0.05, 0), (0.40, 1))
-            behind = hand + Vector((-0.55 * ease(s, (0.2, 0), (0.47, 1)), 0.10, 0.62 - 1.1 * (1 - u)))
-            b = c0.lerp(behind, u)
-            lean = (hand - b) if (hand - b).length > 0.1 else up0
-            hang_bell(p, b, up0.lerp(lean.normalized(), u), 0.04 * u, slack * (1 - u))
-            attack.at, attack.lean = b.copy(), up0.lerp(lean.normalized(), u)
+            # a wheel: from hanging under his fist out before him and up over his head
+            u = ease(s, (0.0, 0), (0.17, 1))
+            a_ = math.radians(-92 + 212 * ease(s, (0.10, 0), (0.46, 1)))
+            b = top0.lerp(hand + Vector((math.cos(a_), -0.22 * math.cos(a_), math.sin(a_))) * 0.64, u)
+            lean = up0.lerp((hand - b).normalized(), u)
+            hang_bell(p, b, lean, 0.04 * u, slack * (1 - u))
+            attack.at, attack.lean = b.copy(), lean.normalized()
         elif s < T:
             u = ease(s, (0.47, 0), (T, 1, "in"))
             b = attack.at.lerp(c2, u) + Vector((0.7, 0, 0.75)) * math.sin(math.pi * u)
@@ -323,15 +324,15 @@ def clips(m):
         rig.feet(p, {"L": (-0.10, 0.68, zl, 24 * (zl > 0), 12), "R": (-0.48, -0.64, zr, 24 * (zr > 0), -18)}, (1, 0.35, 0.1))
         up = lambda a, b_: ease(s, (a, 0), (b_, 1, "out"))
         # both hands claw at the edge, one after the other, and push
-        k, off = up(0.55, 0.78), ease(s, (1.75, 0), (2.25, 1))
+        k, off = ease(s, (0.52, 0), (0.80, 1)), ease(s, (1.75, 0), (2.25, 1))
         edge = Vector((0.98, 1.02, 0.20 + 0.55 * math.sin(math.pi * min(max((s - 0.55) / 0.35, 0), 1))))
-        under = p.point("chest", rest["hand.L"] + Vector((0.1, -0.2, 1.1)))
+        under = p.point("chest", rest["hand.L"] + Vector((0.5, 0.3, 1.0)))
         home = p.point("chest", rest["hand.L"] + Vector((0, 0, -0.06)))
         rig.arm(p, "L", under.lerp(edge, k).lerp(home, off), (-0.6, 0.9, 0.5))
         p.turn("hand.L", y=-20 * k * (1 - off))
-        k, off = up(0.78, 1.0), ease(s, (1.35, 0), (1.62, 1), (1.95, 1))
+        k, off = ease(s, (0.74, 0), (1.02, 1)), ease(s, (1.35, 0), (1.62, 1), (1.95, 1))
         edge = Vector((0.92, -1.10, 0.22 + 0.5 * math.sin(math.pi * min(max((s - 0.78) / 0.32, 0), 1))))
-        under = p.point("chest", rest["hand.R"] + Vector((0.1, 0.2, 1.1)))
+        under = p.point("chest", rest["hand.R"] + Vector((0.5, -0.3, 1.0)))
         pull = Vector((0.55, -1.30, 2.05)).lerp(held, ease(s, (1.95, 0), (2.28, 1, "in")))
         fist(p, under.lerp(edge, k).lerp(pull, off), grasp, (-0.6, -0.9, 0.4))
         b = ease(s, (0, -2.4), (1.5, -2.2), (1.95, 0.55, "out"), (2.28, 0, "in"))
