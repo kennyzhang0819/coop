@@ -124,7 +124,7 @@ def great_den(textures=True):
         b = p.bone if isinstance(p.bone, str) else ""
         if callable(p.bone) and p.reach == 0.10:
             p.skins = [roof]
-        elif b == "glow":
+        elif b == "brood":
             p.skins = [amber]
         elif b == "rocks" and p.ghost and p.dens == 0.4:
             p.skins = [sill]

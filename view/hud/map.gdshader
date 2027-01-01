@@ -12,7 +12,7 @@ void fragment() {
 	if (at != clamp(at, 0.0, 1.0)) {
 		c = vec3(0.0);
 	} else if (texture(moss, at).r > 0.002) {
-		c = mix(c, vec3(0.42, 0.22, 0.46), 0.55);
+		c = mix(c, vec3(0.17, 0.19, 0.05), 0.74); // dark as it lies on the land, on meadow and on red rock; violet is the Blight's
 	}
 	vec2 f = texture(fog, at).rg;
 	c *= mix(mix(0.58, 0.78, f.g), 1.0, f.r);

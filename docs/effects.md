@@ -24,6 +24,16 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 
 The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md](speed.md)) and `fx.show_all(...)` once a frame, after `units.show_all`.
 
+## Houses
+
+![Motor Pool, Great Den, Spore House, Blighted Tavern: whole, at work, hurt, nearly lost; the Bone Altar](images/fx/houses.jpg)
+
+`view/hearths3d.gd` makes them live. Twice a second it looks which houses are in the picture and not in the fog, and only these cost anything.
+
+- **Bones** with these names, on any model, no mesh needed: `smoke` (rises and drifts), `steam` (white, quicker), `spark` (flies up and away from the middle), `glow` (embers and a small light; green of the Plants, violet of the Blight). Several: `smoke2`, `smoke3`. **The scale of the bone is how much**: 0 is off, so a clip can strike sparks in time. While the house makes or learns something (`queue`) it is twice as much. Models from before these names stand in `STAND_IN`.
+- **Hurt**: under 66% of its health a house shows it, under 33% badly, in the way of who built it, larger on a larger house. Humans: dark smoke, then fire on the roof. Beasts: bile runs down the walls into pools. Plants: leaves fall, yellow, then brown, and the ground about them dries. Blight: violet smoke, then violet fire. Soot creeps over painted walls. Mended, all of it stops.
+- Cost: a town of 24 badly hurt houses takes 0.4 ms a frame on the processor (`tests/hearths_check.gd`). Pictures: `tools/house_shot.gd`.
+
 ## Spells
 
 What an ability or a power shows beside the body of who casts is painted, and so are all bursts, smoke, blood and marks of a fight: shapes one can name (a flower, a crescent, a cog, a crack), four flat tones each from dark edge to light core, quick in, one beat, gone. Each one of them: [spells.md](spells.md).

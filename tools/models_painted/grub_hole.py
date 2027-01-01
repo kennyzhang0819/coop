@@ -70,7 +70,12 @@ def grub():
         return np.where(P[:, 2] >= line[-1, 2], np.linalg.norm(d / (1, 1, 0.75), axis=1) - R, np.hypot(d[:, 0], d[:, 1] * 1.03) - R) * 0.8
     c.field(fn, (-0.62, -0.62, 0.05), (0.62, 0.66, 1.42), "seg1")
     deep = lambda P: np.stack([_fold(P, line, r, t, n), P[:, 0], P[:, 1]], 1)
-    out = [mould(c, 1100, 0.0135, skin_of(), reach=0.04, q=deep).on(who).set(name="grub", dens=1.3)]
+    out = [mould(c, 1100, 0.0135, skin_of(False), reach=0.04, q=deep).on(who).set(name="grub", dens=1.3)]
+    # the light in it is a skin of its own over the belly (bones lit0 to lit3), which shrinks out of sight when it bursts
+    g = Clay()
+    g.field(lambda P: np.maximum(fn(P) - 0.012, (np.linalg.norm((P - V(0, -0.34, 0.66)) / (0.33, 0.5, 0.30), axis=1) - 1.22) * 0.30), (-0.62, -0.68, 0.05), (0.62, 0.20, 1.20), "seg1")
+    hide_ = lambda P: fn(P) < -0.03
+    out.append(mould(g, 260, 0.0125, skin_of(), reach=0.03, q=deep, drop=hide_).on(lambda P: {b.replace("seg", "lit"): w for b, w in who(P).items()}).set(name="belly light", dens=1.3, ghost=True))
     # the head: two plates of horn, a round wet mouth, four hooks that hold the rope
     u = OUT
     x = V(1, 0, 0)
@@ -204,6 +209,7 @@ def grub_hole(textures=True):
     at = [spline(SPINE, np.array([np.interp(z, SPINE[:, 2], np.linspace(0, 1, 5))]))[0] for z in AT]
     for i, q in enumerate(at):
         b(f"seg{i}", tuple(q), f"seg{i - 1}" if i else None)
+        b(f"lit{i}", tuple(q), f"seg{i}")
     b("head", tuple(MOUTH - OUT * 0.16), "seg3")
     b("hookL", tuple(MOUTH + V(0.15, 0, -0.03)), "head")
     b("hookR", tuple(MOUTH + V(-0.15, 0, -0.03)), "head")

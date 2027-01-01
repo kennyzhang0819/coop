@@ -8,17 +8,23 @@
 
 One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
-| | | Painted | HD, to be painted | Simple, to be made |
-| --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser | - | - |
-| Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha | - | Blowfly |
-| Beasts | Buildings | [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg) | - | Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
-| Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate | - | Watchpod, Canopy Ark |
-| Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
-| Blight and the missions' | Units | Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight | - | - |
-| Blight and the missions' | Buildings | Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell | - | - |
-| Guards of the camps | Units | Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg) | - | - |
+**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak.
+
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard. Simple, to be made: Cellar, Smelter, Vault.
+
+**Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
+
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg). Simple, to be made: Warren, Whip Worm, Dart Nest, Moss Bulb.
+
+**Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
+
+**Plants, buildings.** Painted: -. HD, to be painted: Bloomwood. Simple, to be made: Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light.
+
+**Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
+
+**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
+
+**Guards of the camps, units.** Painted: Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg).
 
 Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods are simple. The Shambler has three looks, `basic`, `basic_2` and `basic_3` (`tools/models_painted/blight_shambler.py`): the n-th gets its look from `Hd.pick`.
 
@@ -185,6 +191,12 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Great Den | boulders and moss, a roof of everybody's hides | two dyed hides, the paw, the hair over the gate, pennants |
 | Brood Pit | a nest of branches, dark amber | the headscarf and shawl of the old vulture on it |
 | Bile Pump | heart's flesh, bile green | sashes round the ribs, the apron, the pennant |
+| Bone Altar | old bone over embers | the runner over the skull, the mole's apron, two strips |
+| Kennel | chestnut and cream quills | the striped awning |
+| Milk Den | wax, bone and milk | the cloth over the comb, five bibs |
+| Puffer Pit | swamp olive, mud | the bellows, the toad's mat, the Puffer's belt, a pennant |
+| Flue | baked earth, warm within | the band, the wind-sock, a scarf |
+| Rhino Cavern | slates and moss | every other patch of two quilts, a ribbon on the horn |
 
 ## The Humans, painted
 
@@ -206,6 +218,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Hacker](images/units/hacker.jpg)
 ![Autogun](images/units/autogun.jpg)
 ![Cruiser](images/units/cruiser.jpg)
+![Daybreak](images/units/daybreak.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -224,12 +237,47 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
 | Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
 | Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
-| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak is the same ship, 1.35 times as large, and fires the mortars in the keep (`pipe`) |
+| Cruiser, Daybreak | the king | the hull, one oar | rows on oars of light, each pair a little after the one before. His eyes burn (`tip`), `yamato` comes out of his mouth (bones `jaw`, `cannon`, `mouth`), `jump` draws the oars in. The Daybreak (`daybreak.py`) is the same ship in ivory and pale gold with white oars and a sun behind the king's head, 1.35 times as large (`larger` in her facts), and fires the mortars in the keep (`pipe`) |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
 - New clips of a unit whose HD script stays as it is stand in `<name>_moves.py` beside its painted script and are added to the HD ones before `swell`.
 - See it cast in the game: `tools/act_shot.gd`.
+
+## The Humans' houses
+
+`tools/models_painted/humans_houses.py` holds what they share: courses of stone and brick, boards, shingles, lit windows, a gable roof, banners, a pennant. Each is one big thing that says what it is from far away. The owner's colour is cloth: a flag and banners, never the roof. How the town looks:
+
+- Every house stands on `footing()`, grey flags with cut corners, as wide as its plot, and its gate looks at -y. Grey stone to the height of a knee; above it oak and plaster for men, soot-brown brick (`#6a4034`) and iron (`#5c5964`) for machines. Roofs are brown shingles or dark iron.
+- One huge tool or thing is the silhouette and the part that moves: a quiver for a tower, a cogwheel for a roof. Gold only as an edge, a ridge or teeth; warm light in pointed windows; blue light only where the craft is magic.
+- A pennant on a pole at the back left, streaming to +x as in every house (the wind is one), two banners at most, and one thing that is visibly mended.
+
+Bones named `smoke`, `steam`, `spark` and `glow` say where the effects let something out, and their size in a clip says how much.
+
+A house with a `work` clip plays it while something is in its queue (`tests/houses_check.gd`).
+
+![Archery Hall](images/units/archer_range.jpg)
+![Motor Pool](images/units/motor_pool.jpg)
+![Guard Tower](images/units/guard_tower.jpg)
+![Gun Locker](images/units/gun_locker.jpg)
+![Oil Pump](images/units/oil_pump.jpg)
+![Citadel](images/units/citadel.jpg)
+![Safehouse](images/units/safehouse.jpg)
+![War College](images/units/counting_house.jpg)
+![Sky Yard](images/units/drill_yard.jpg)
+<!--houses-->
+| House | What it is | Proud of, mended | Clips |
+| --- | --- | --- | --- |
+| Archery Hall | a low oak hall whose tower is a quiver, with arrows as long as masts | the quiver; a hole in the roof, with a shield | `work`: arrows strike the target and the two doors open in turn. `death`: the quiver topples and spills |
+| Motor Pool | a brick shop under one great cogwheel that carries the crane | the wheel; one of its teeth | `idle`: the wheel goes on by a tooth a second. `work`: it turns steadily, the crane fetches, the portcullis is drawn up. `death`: the wheel tears loose and leans against the front |
+| Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
+| Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
+| Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
+| Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
+| Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
+| War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
+| Sky Yard | a tower that grew wings, before a round yard with a hatch | the wings; one feather, which is a board | `idle`: it ruffles its feathers. `work`: the hatch opens and the wings beat until the new ship hangs over the light. `death`: two beats, then a wing breaks off |
+<!--rows-->
 
 ## The Blight: who they were, and what they wear
 
@@ -254,3 +302,5 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
 | Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
 | Grub Hole | a well | wet stone and pale grub | the rag on the well rope |
+| Tower against who walks | a fisherman | sea green oilskin, grey planks, pond water | the sou'wester |
+| Tower against who flies | a scarecrow | brown checks, straw, a gourd, old felt | the scarf |

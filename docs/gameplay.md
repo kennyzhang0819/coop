@@ -2,7 +2,7 @@
 
 Like StarCraft II's co-op, with more micro and less macro. The owner's words (1 January 2027): no supply buildings, nobody who has to look after workers, farming as in League of Legends' jungle, production by hand with a queue, a rally point set by hand, and no slow first minutes. **Not wanted**: an army cap that grows with objectives, a key that moves the rally point, production that repeats by itself (tried, then replaced by a queue).
 
-Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`). The moor and the mesa have ten camps each, the foundry none yet.
+Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mesa`, `map=foundry`). Each of the three maps has ten camps: four Bulls, three Hexers, three pairs of Brothers.
 
 ## The first two minutes
 
@@ -82,5 +82,4 @@ What workers had to be told (gathering, building, repairing); Cellars, Blowflies
 
 - [ ] More oil, so that late armies are made of dear units sooner? See What ore and oil buy
 - [ ] Machines mend only at home or by the Field Repairs power. A Mechanic who walks with the army?
-- [ ] Camps on the foundry, when its land is painted
 - [ ] Stronger rewards than money: a buff for a minute, a level, a guard who joins you

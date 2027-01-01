@@ -19,7 +19,7 @@ def clips(m):
         p.size("lid", (1, 1, shut))
         p.turn("fringe", y=2.5 * wave(t, 2, -0.12) + 1.2 * wave(t, 5))
         g = 1 + 0.03 * wave(t, 4)
-        p.size("glow", 1)
+        p.size("brood", 1)
         for i in range(3):
             for s, k in (("L", 1), ("R", -1)):
                 w = wave(t, 3, 0.13 * i + (0.4 if k < 0 else 0)) + 0.5 * wave(t, 7, 0.21 * i)
@@ -50,7 +50,8 @@ def clips(m):
         for i in range(3):
             for q in "LR":
                 p.move(f"flap{i}.{q}", 0, 0, 0.16 * math.sin(math.pi * min(s / 1.2, 1)) - 0.10 * late)
-        p.size("glow", 1 - 0.5 * late)
+        p.size("brood", 1 - 0.5 * late)
 
     m.clip("idle", 8.0, idle, True)
+    m.clip("work", 4.8, idle, True)
     m.clip("death", 2.2, death)

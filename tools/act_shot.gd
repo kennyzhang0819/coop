@@ -2,7 +2,7 @@ extends SceneTree
 ## Units doing things in the running game, for judging clips where they are seen: xvfb-run -a -s "-screen 0 1600x900x24" godot
 ## --fixed-fps 20 --resolution 800x600 --path . -s tools/act_shot.gd -- pack=0 map=moor at=66,51 out=<folder> <unit> ... <order> ...
 ## unit:  <kind>,<owner>,<dx>,<dy>[,<degrees it looks: 0 right, 90 down>]     they are numbered from 0
-## order: <seconds>!<unit>!<t>[,<ability>][,u<unit> | ,<dx>,<dy>]      t: move, amove, attack, hold, cast, gather (the nearest ore), repair, kill (its death: ,blast or ,burn)
+## order: <seconds>!<unit>!<t>[,<ability>][,u<unit> | ,<dx>,<dy>]      t: move, amove, attack, hold, cast, gather (the nearest ore), repair, kill (its death: ,blast or ,burn), train,<kind> (free), built,<0..1> (a house as far as that)
 ## frames=40 from=0 (frames before it are played but not drawn) every=1 (draw each n-th) distance=34 follow=<unit>
 ## peace=1: nobody fights, whatever colour they wear. units=<folder>: painted drafts from there. Every frame is one tick. Undrawn frames cost next to nothing.
 
@@ -75,6 +75,12 @@ func _order(board: Node, w: RefCounted, ids: Array, n: int, q: PackedStringArray
 			board.units.how[u.id] = q[1]
 			board.fx._cause[u.id] = [q[1], Vector3(1, 0, 0), board.fx.now]
 		w.hurt(u, 99999.0, null)
+		return
+	if q[0] == "train":
+		u.queue.append({"k": q[1], "t": 0.0, "total": float(w.Defs.UNITS[q[1]].time), "cost": [0, 0], "supply": 0})
+		return
+	if q[0] == "built":
+		u.built = float(q[1])
 		return
 	var o := {"t": q[0]}
 	var rest := Array(q).slice(1)

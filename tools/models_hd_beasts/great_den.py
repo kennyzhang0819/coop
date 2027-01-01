@@ -107,7 +107,7 @@ def great_den(textures=True):
     for i in range(3):
         b(f"flap{i}.L", (1.10 * math.cos(FLAPS[i]), 1.10 * math.sin(FLAPS[i]), 2.45 - 0.05 * i), "cap")
     b("flapB", (-1.10, 0, 2.30), "cap")
-    b("glow", (0, 0, 0.8), "rocks")
+    b("brood", (0, 0, 0.8), "rocks")
     b("tip", (2.2, 0, 1.0), "rocks")
 
     c = mound()
@@ -272,7 +272,7 @@ def great_den(textures=True):
         for k, (du, dz, r) in enumerate(((0.0, 0.03, 0.150), (0.13, -0.07, 0.105), (-0.13, -0.06, 0.100))):
             side = norm(np.cross((0, 0, 1.0), o)[None])[0]
             p = c.onto((np.array(at) + o * 0.05 + side * du + (0, 0, dz))[None], 0.03, 4)[0]
-            m.add(both(egg((r, r, r * 1.25), 7, 26, amber).move(*p).on("glow").set(dens=0.6, ghost=True)))
+            m.add(both(egg((r, r, r * 1.25), 7, 26, amber).move(*p).on("brood").set(dens=0.6, ghost=True)))
     # what was carried home, trodden earth
     old_b = bone("#cdbb94", "#7a6246", None, 0.6, 0.6, cracks=0.9)
     for x, y, a, l in ((2.05, 1.62, 40, 0.62), (2.30, 1.30, -25, 0.42), (-2.00, 1.55, 100, 0.55), (0.55, 2.30, 15, 0.50), (-1.05, -2.22, 160, 0.60), (2.12, -1.72, -60, 0.55)):

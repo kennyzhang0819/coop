@@ -189,8 +189,8 @@ static func cast_transfuse(s: S, u: RefCounted, e: Dictionary) -> void:
 
 static func cast_tumor(s: S, u: RefCounted, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.to)
-	s.lob(S.PETAL, s.fx.body_of(u, 0.2), g, 0.4, 0.14, 0.10, 0.10)
-	s.film(S.SPLASH, S.PETAL, g + Vector3(0, 0.2, 0), 0.5, 0.9, 0.5, 0.08)
+	s.lob(S.SUN, s.fx.body_of(u, 0.2), g, 0.4, 0.14, 0.10, 0.10)
+	s.film(S.SPLASH, S.SUN, g + Vector3(0, 0.2, 0), 0.5, 0.9, 0.5, 0.08)
 	s.lay(S.WET, S.MIRE, g, 0.5, 1.9, 1.6, 9.0, 0.08)
 	s.lay(S.WAVE, S.LEAF, g, 0.4, 2.2, 0.6, 7.0, 0.1)
 	s.spikes("thorn", S.MIRE, g, 0.6, 7, 0.7, 1.4, 0.08, 0.7, 0.8)
