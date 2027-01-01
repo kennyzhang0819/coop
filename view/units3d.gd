@@ -305,7 +305,7 @@ func _stand(u: RefCounted) -> Dictionary:
 	else:
 		var fine: bool = o.fine
 		var look: String = Hd.pick(u.d.art, _which(u)) if fine else u.d.art
-		var dye := dye_of(look, u.d.race, u.owner)
+		var dye := dye_of(look, u.owner)
 		var m := Hd.make(look, dye, tone) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
@@ -585,7 +585,7 @@ static func warm(arts: Array, say := Callable()) -> void:
 			say.call("Units", float(i) / arts.size())
 		if Hd.has(arts[i]):
 			for j in 3:
-				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), "", 0)).free()
+				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0)).free()
 		else:
 			_model(arts[i])
 
@@ -601,7 +601,7 @@ static func facts_of(art: String) -> Dictionary:
 
 ## One of its own to show, without an owner.
 static func body(art: String) -> Node3D:
-	return Hd.make(art, dye_of(art, "", 0)) if Hd.has(art) else _model(art).duplicate()
+	return Hd.make(art, dye_of(art, 0)) if Hd.has(art) else _model(art).duplicate()
 
 
 static func _model(art: String) -> Node3D:
@@ -617,11 +617,11 @@ static func _model(art: String) -> Node3D:
 	return _models[art]
 
 
-static func dye_of(look: String, race: String, owner: int) -> Color:
-	return Dyes.of(look, race, OWNERS[mini(owner, 3)], Hd.has(look))
+static func dye_of(look: String, owner: int) -> Color:
+	return Dyes.of(look, OWNERS[mini(owner, 3)])
 
 
-## The material called "team" takes the unit's dye; the rest is toned to the map's light.
+## The material called "team" takes the dye; the rest is toned to the map's light.
 func _dress(node: Node, dye: Color) -> void:
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():

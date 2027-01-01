@@ -522,32 +522,6 @@
    }
   }
  },
- "mothling": {
-  "faction": "beasts",
-  "height": 0.53,
-  "wide": 0.99,
-  "tris": 1854,
-  "stride": 0.55,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.3,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.45,
-    "loop": false,
-    "hit": 0.17
-   },
-   "death": {
-    "seconds": 0.6,
-    "loop": false
-   }
-  }
- },
  "motor_pool": {
   "faction": "humans",
   "height": 3.14,
@@ -573,32 +547,6 @@
    "idle": {
     "seconds": 2.0,
     "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "pack_alpha": {
-  "faction": "beasts",
-  "height": 2.41,
-  "wide": 3.47,
-  "tris": 5970,
-  "stride": 2.3,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.75,
-    "loop": false,
-    "hit": 0.3
    },
    "death": {
     "seconds": 1.6,
@@ -789,58 +737,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "sporecap": {
-  "faction": "beasts",
-  "height": 1.2,
-  "wide": 1.68,
-  "tris": 3472,
-  "stride": 0.85,
-  "clips": {
-   "idle": {
-    "seconds": 2.8,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.5,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.3
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
- "sporeling": {
-  "faction": "beasts",
-  "height": 0.9,
-  "wide": 0.98,
-  "tris": 2038,
-  "stride": 0.4,
-  "clips": {
-   "idle": {
-    "seconds": 2.2,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.7,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.05
-   },
-   "death": {
-    "seconds": 0.8,
     "loop": false
    }
   }
