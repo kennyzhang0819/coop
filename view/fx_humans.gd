@@ -71,10 +71,10 @@ static func locked(fx: Node3D, u: RefCounted, t: RefCounted, e: Dictionary) -> v
 		fx._gun(a, way, 0.5)
 	var wide := 0.17 if bells else 0.10
 	fx.streak(Looks.BEAM, a, b, wide, 0.10, Color(1.0, 0.72, 0.35))
-	var n := clampi(int(a.distance_to(b) * 2.0), 3, 16)
+	var n := clampi(int(a.distance_to(b) * (2.0 if bells else 1.0)), 3, 16)
 	for i in n:
 		var k := (i + 0.5) / n
-		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), wide, wide * 2.6, 0.42, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
+		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), wide, wide * 2.6, 0.42 if bells else 0.26, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
 	fx.later(0.07, func() -> void:
 		var o: Dictionary = fx._new_shot({"u": u, "fx": e.w.fx, "to": e.to, "p": e.to, "was": e.pos, "t": e.t, "v": 22.0, "arc": false})
 		o.h = b.y

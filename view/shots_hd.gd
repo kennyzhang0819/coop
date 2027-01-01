@@ -21,6 +21,7 @@ const WHO := {
 	"moth": {"body": "larva", "size": 1.7, "spin": 1.6, "tumble": true, "glow": Color(0.72, 0.66, 0.10), "power": 0.6, "trail": "drip", "wide": 0.10, "life": 0.5, "tint": Color(0.70, 0.62, 0.12), "arc": 0.12, "loose": "spit", "hit": "larva"},
 	"bat": {"body": "moon", "size": 0.85, "whirl": true, "glow": Color(0.93, 0.86, 0.70), "power": 0.25, "trail": "light", "wide": 0.07, "life": 0.10, "tint": Color(0.90, 0.82, 0.64), "arc": 0.05, "loose": "quills", "hit": "quill"},
 	"ironbark": {"body": "pod", "size": 1.75, "spin": 3.0, "glow": AMBER, "power": 1.0, "trail": "both", "wide": 0.17, "life": 0.4, "tint": Color(0.74, 0.69, 0.52), "heat": 0.35, "arc": 0.05, "loose": "bloom", "hit": "pod", "r": 0.95},
+	"storm_lotus": {"body": "", "glow": PALE, "trail": "", "loose": "storm", "hit": "storm"},
 	"slinger": {"body": "lamp", "size": 0.8, "spin": 2.0, "glow": Color(0.62, 0.26, 1.0), "power": 0.8, "trail": "drip", "wide": 0.17, "life": 0.45, "tint": Color(0.66, 0.34, 0.95), "arc": 0.20, "loose": "spit", "hit": "goo", "r": 0.55},
 	"warlord": {"body": "lamp", "size": 1.5, "spin": 2.4, "glow": Color(0.66, 0.28, 1.0), "power": 1.3, "trail": "drip", "wide": 0.26, "life": 0.5, "tint": Color(0.68, 0.36, 1.0), "arc": 0.10, "loose": "spit", "hit": "goo", "r": 1.3},
 	"hulk": {"body": "lamp", "size": 1.9, "spin": 1.0, "glow": Color(0.62, 0.22, 0.9), "power": 1.1, "trail": "drip", "wide": 0.22, "life": 0.6, "tint": Color(0.62, 0.30, 0.78), "arc": 0.22, "loose": "spit", "hit": "goo", "r": 1.0},

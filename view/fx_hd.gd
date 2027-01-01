@@ -7,6 +7,7 @@ const Bodies := preload("res://view/fx_bodies.gd")
 const Hd := preload("res://view/hd.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
+const Arms := preload("res://view/fx_arms.gd")
 
 # what a fight asks for; PAINTED says which painted film answers
 const BOOM := 0
@@ -94,6 +95,7 @@ var _worn: RefCounted # the land whose colours these are
 var _grounds: Array[Vector3] = [] # linear, by role
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
+var _during: Array = [] # [from, seconds, what to draw(age, delta)]
 
 
 func _init(g: Ground, u: Units, c: Camera3D) -> void:
@@ -573,6 +575,11 @@ func loose_leaf(o: Dictionary, a: Vector3, way: Vector3) -> void:
 	light(a, o.tint, 1.2, 2.2, 0.10)
 
 
+func loose_storm(o: Dictionary, a: Vector3, _way: Vector3) -> void:
+	spells.film(Spells.STAR, Spells.BLUE, a, 0.5, 0.9, 0.2)
+	Arms.feel(self, o)
+
+
 # --- in the air ---
 
 func _new_shot(s: Dictionary) -> Dictionary:
@@ -746,7 +753,7 @@ func _hit(o: Dictionary, p: Vector2) -> void:
 	var t: RefCounted = world.unit(o.t)
 	var way := _aim_way(o)
 	at = skin_of(t, at, way)
-	_note(t, {"shell": "blast", "missile": "blast", "pod": "blast", "slowing": "blast", "light": "burn"}.get(o.style.hit, "pierce"), way)
+	_note(t, {"shell": "blast", "missile": "blast", "pod": "blast", "slowing": "blast", "light": "burn", "storm": "burn"}.get(o.style.hit, "pierce"), way)
 	call("hit_" + o.style.hit, o, at, way, t)
 
 
@@ -949,6 +956,11 @@ func hit_light(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
 	hurt(t, at, way, 1.5)
 
 
+func hit_storm(o: Dictionary, at: Vector3, way: Vector3, t: RefCounted) -> void:
+	Arms.strike(self, o, at, t)
+	hurt(t, at, way, 2.5)
+
+
 # --- weapons that throw nothing ---
 
 func _on_fire(e: Dictionary) -> void:
@@ -993,10 +1005,14 @@ func _on_fire(e: Dictionary) -> void:
 			_sweeps.append({"id": u.id, "a": b - across, "b": b + across, "born": now + delay(u), "life": 0.38, "last": Vector3.INF, "tint": whose(u.team, Color(1.0, 0.74, 0.26))})
 		"l":
 			_note(t, "burn" if look.what == "fire" else "pierce", way)
-			super(e)
 			if look.what == "fire":
-				for i in 3:
-					film(FLAME, land_at(u.pos + Vector2(way.x, way.z) * (1.2 + i * 1.1)), 0.4, 0.55, 1.4 + luck(), Color(SOOT, 0.8), P_FIRE, 0.1 + i * 0.05)
+				Arms.flames(self, u, e.w)
+				for i in 3 if world.players[u.owner].up("blue_flame") == 0 else 0:
+					film(FLAME, land_at(u.pos + Vector2(way.x, way.z) * (1.2 + i * 1.1)), 0.4, 0.55, 1.0 + 0.5 * luck(), Color(SOOT, 0.8), P_FIRE, 0.3 + i * 0.08)
+			elif look.what == "spine":
+				Arms.spines(self, u, b, e.w)
+			else:
+				super(e)
 		_:
 			super(e)
 
@@ -1184,7 +1200,8 @@ func _light_out(g: Vector3, reach: float) -> void:
 	var violet := Color(0.66, 0.30, 1.0)
 	puff(Looks.GLOW, at, Vector3.ZERO, 1.5, 2.6, 0.20, Color(0.96, 0.86, 1.0, 0.95))
 	light(at, Color(0.74, 0.42, 1.0), 9.0, reach * 2.6, 0.5)
-	film(RING, g + Vector3(0, 0.14, 0), reach * 0.45, reach, 0.34, Color(violet, 0.95), P_ROT, 0.0, Vector3.ZERO, FLAT, luck() * TAU)
+	spells.lay(Spells.WAVE, Spells.ROT, g, reach * 0.5, reach, 0.9, 13.0)
+	spells.lay(Spells.LIGHT, Spells.ROT, g, reach, reach * 1.1, 0.5)
 	for i in 2:
 		film(WISP, at, 1.2, reach * 0.85, 0.55 + 0.15 * i, violet, P_ROT, 0.04 * i, Vector3(0, 0.7, 0), FACE, luck() * TAU)
 	for i in 7: # and it is thrown about him, as far as it reaches
@@ -1622,18 +1639,34 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	_glare *= exp(-delta * 9.0)
 
 
+## Draws something anew in every frame for a while, for what hangs on a bone that moves.
+func during(wait: float, seconds: float, what: Callable) -> void:
+	_during.append([now + wait, seconds, what])
+
+
+func _show_during(delta: float) -> void:
+	var keep: Array = []
+	for d: Array in _during:
+		if now < d[0] + d[1]:
+			keep.append(d)
+			if now >= d[0]:
+				d[2].call(now - d[0], delta)
+	_during = keep
+
+
 func _show_falls() -> void: # after the pools of a frame were emptied, before they are shown
 	_show_ripples()
 	_show_sweeps()
 	_show_swings()
 	_show_risen()
 	_show_runs(get_process_delta_time())
+	_show_during(get_process_delta_time())
 	spells.show_all(get_process_delta_time())
 	super()
 
 
 func count() -> Dictionary:
 	var c := super()
-	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size()})
+	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size()})
 	c.merge(spells.count())
 	return c

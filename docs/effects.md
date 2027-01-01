@@ -17,6 +17,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
 | `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
+| `view/fx_arms.gd` | weapons that hang on a bone or break out of the land: the Flamer's fire, the Burrower's bones, the Storm Lotus's lightning. `fx_hd.during(wait, seconds, what)` draws anew in every frame, for what must follow a bone |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | trail (light, smoke, beam), body, shell (shields) |
 

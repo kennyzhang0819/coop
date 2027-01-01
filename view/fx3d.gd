@@ -343,7 +343,7 @@ func _on_fire(e: Dictionary) -> void:
 			else:
 				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": tone, "w": 0.1 + 0.05 * u.r}
 		"l":
-			_line(u, a, b, look.what, e.w)
+			_line(u, a, b, look.what)
 		"w":
 			_sweep(a, b, Color("#" + look.what), float(e.w.sweep[0]))
 		"d":
@@ -417,41 +417,11 @@ func _wound(t: RefCounted, b: Vector3, n: int) -> void:
 				puff(Looks.SPARK, b, way * 1.6, 0.045, 0.03, 0.26, Looks.tone("gold"), 9.0, 1.0, 0.0, 0.7)
 
 
-func _line(u: RefCounted, a: Vector3, b: Vector3, what: String, w: Dictionary) -> void:
-	var way := b - a
-	way.y = 0.0
-	way = way.normalized()
+func _line(u: RefCounted, a: Vector3, b: Vector3, what: String) -> void:
 	match what:
-		"fire":
-			var blue: bool = world.players[u.owner].up("blue_flame") > 0
-			var tint := Color(0.3, 0.55, 1.0) if blue else Looks.tone("fire")
-			var far: float = float(w.r) + u.r
-			var y := ground.height_at(u.pos)
-			if w.has("cone"):
-				for i in 5:
-					var d := way.rotated(Vector3.UP, (i - 2) * 0.32)
-					streak(Looks.JET, a, u_at(u.pos, y + 0.3) + d * far, 0.62, 0.42, tint, 0.0, absf(i - 2) * 0.03)
-			else:
-				streak(Looks.JET, a, u_at(u.pos, y + 0.35) + way * far, 0.6, 0.5, tint)
-				for i in 3:
-					puff(Looks.FIRE, u_at(u.pos, y + 0.25) + way * far * (0.45 + i * 0.25), Vector3(0, 0.8, 0), 0.25, 0.6, 0.5, tint, -0.5, 1, 1, 0, 0.12 + i * 0.05)
-			mark(Looks.SCORCH, u_at(u.pos, y) + way * far * 0.65, far * 0.35, far * 0.35, 3.0, Color(0.05, 0.03, 0.02, 0.5))
-			light(a + way * far * 0.5, tint, 2.5, far, 0.35)
-		"spine": # a row of them breaks out of the ground
-			var far: float = float(w.r) + u.r
-			var n := int(far / 0.75)
-			for i in n:
-				var p := Vector2(u.pos.x + way.x * (0.6 + i * 0.75), u.pos.y + way.z * (0.6 + i * 0.75))
-				var g := land_at(p)
-				streak(Looks.SPINE, g - Vector3(0, 0.3, 0), g + Vector3(way.x * 0.45, _rng.randf_range(0.7, 1.15), way.z * 0.45), 0.2, 0.42, Looks.tone("bone"), 0.0, i * 0.03)
-				puff(Looks.SMOKE, g, spread(0.8, 1.0), 0.25, 0.6, 0.45, Color(0.5, 0.4, 0.28, 0.6), 0, 2, 0, 0, i * 0.03)
 		"tongue":
 			streak(Looks.TONGUE, a, b, 0.34, 0.4, Color(0.62, 0.2, 0.7) if race_of(u) == "blight" else Color(0.9, 0.32, 0.4))
 			puff(Looks.FLASH, b, Vector3.ZERO, 0.5, 0.6, 0.14, Color(1, 0.8, 0.7), 0, 1, 0, 0, 0.16)
-
-
-func u_at(p: Vector2, y: float) -> Vector3:
-	return Vector3(p.x, y, p.y)
 
 
 func _sweep(a: Vector3, b: Vector3, tint: Color, wide: float) -> void:
