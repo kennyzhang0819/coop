@@ -194,6 +194,7 @@ def mosquito(textures=True):
                    limb([k + (0, 0, 0.006), (k + a) / 2 + (0, 0.02, 0), a], [0.023, 0.019, 0.015], (5, 4), (18, 40), shank).on(f"knee{i}.L"),
                    limb([a + (0, 0, 0.004), (a + f) / 2 + (-0.02, 0, 0), f], [0.015, 0.012, 0.009], (4, 4), (14, 30), shank).on(f"foot{i}.L"),
                    horn([f, f + (0.025, 0, -0.035 if i < 2 else 0.035), f + (0.065, 0, -0.03 if i < 2 else 0.03)], 0.011, ivory(0.07), (4, 3), (10, 10)).on(f"foot{i}.L")))
+    m.zoom = 0.98
     mosquito_moves.clips(m)
     m.build(textures)
     return m

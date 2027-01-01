@@ -185,6 +185,7 @@ def bat(textures=True):
                 at[1] = 0
             rows.append((tuple(at), (-0.85, 0.55 * math.sin(a), 0.50 * math.cos(a) - 0.05 + lift), l, w, tuple(o), "body"))
     m.add(flames(rows, strands(lambda P: mix(tile("#8a4c20", len(P)), tile("#c07c3c", len(P)), step(0.70, 0.90, P[:, 2])), tip=1.35, root=0.40), "ruff", hook=0.14, lo=(4, 5), side=0.5))
+    m.zoom = 0.94
     bat_moves.clips(m)
     m.build(textures)
     return m
