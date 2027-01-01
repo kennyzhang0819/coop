@@ -2,12 +2,23 @@
  "faction": "beasts",
  "height": 1.31,
  "wide": 3.78,
- "tris": 10066,
- "parts": 80,
+ "tris": 12378,
+ "parts": 94,
  "bones": 26,
  "air": true,
  "down": 1.02,
+ "look": {
+  "head": 0.5
+ },
  "clips": {
+  "born": {
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.7,
+   "loop": false
+  },
   "idle": {
    "seconds": 3.2,
    "loop": true
