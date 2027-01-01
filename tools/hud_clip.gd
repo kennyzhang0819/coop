@@ -115,7 +115,7 @@ func _set_up() -> void:
 
 func _plan() -> void:
 	path = [[0.3, 0.7, Vector2(300, 70)], [0.8, 1.5, Vector2(700, 450)], [2.1, 2.5, func() -> Vector2: return _land(MID + Vector2(7, 0))],
-		[2.9, 3.4, func() -> Vector2: return _spot("k_archer")], [3.8, 4.2, func() -> Vector2: return _first_archer()],
+		[2.9, 3.4, func() -> Vector2: return _spot("amove")], [3.8, 4.2, func() -> Vector2: return _spot("stop")],
 		[4.8, 5.3, func() -> Vector2: return _spot("p_barrage")], [5.5, 6.0, func() -> Vector2: return _land(MID + Vector2(2, 0))],
 		[6.8, 7.2, Vector2(700, 420)], [7.9, 8.5, func() -> Vector2: return _land(MID + Vector2(5, 6))], [9.0, 9.5, Vector2(760, 330)]]
 	todo = [[0.75, _button.bind(true)], [1.55, _button.bind(false)], [2.0, _key.bind(KEY_A)], [2.6, _click], [4.35, _click], [5.4, _click], [6.1, _click],

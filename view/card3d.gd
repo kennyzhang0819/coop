@@ -3,8 +3,10 @@ extends RefCounted
 ## A square: {id, pic, k, name, text, act, err (why not, greyed), cost, supply, time, poor, cd (0..1 left), secs, on, badge}.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Keys := preload("res://view/keys.gd")
 const Houses := preload("res://view/houses.gd")
 const BACK := 14
+const GONE := {"id": "gone", "k": "Escape"}
 # which page of the hall has a house; what is not in here is on the second
 const BASIC: Array[String] = ["citadel", "archer_range", "counting_house", "safehouse", "guard_tower",
 	"great_den", "brood_pit", "bone_altar", "warren", "puffer_pit", "whip_worm", "drill_nest",
@@ -31,6 +33,10 @@ func squares() -> Array:
 		_house(out, us, d)
 	else:
 		_men(out, us, d)
+	for i in 15:
+		if out[i] == GONE:
+			out[i] = {}
+	Keys.deal(out)
 	return out
 
 
@@ -42,9 +48,9 @@ func by_key(key: String) -> Dictionary:
 	return {}
 
 
+## In the first free cell from there to the end of the grid, then in the middle row, then anywhere; never where Back is.
 func _put(out: Array, from: int, s: Dictionary) -> void:
-	for i in 15:
-		var at := (from + i) % 15
+	for at: int in range(from, BACK) + range(5, BACK) + range(0, 5):
 		if out[at].is_empty():
 			out[at] = s
 			return
@@ -54,8 +60,14 @@ func _plain(id: String, icon: String, k: String, name: String, text: String, act
 	return {"id": id, "pic": Brush.icon(icon), "k": k, "name": name, "text": text, "act": act, "err": "", "on": on}
 
 
+## One whose key is an action of keys.gd.
+func _common(s: Dictionary, cmd: String) -> Dictionary:
+	s.cmd = cmd
+	return s
+
+
 func _aim(t: String, icon: String, k: String, name: String, text: String) -> Dictionary:
-	return _plain(t, icon, k, name, text, func() -> void: play.orders.take_aim({"t": t}), play.orders.aim.get("t", "") == t)
+	return _common(_plain(t, icon, k, name, text, func() -> void: play.orders.take_aim({"t": t}), play.orders.aim.get("t", "") == t), t)
 
 
 func _back() -> Dictionary:
@@ -68,12 +80,14 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 	var stays: bool = d.has("rooted") or d.speed <= 0.0
 	if not stays:
 		out[0] = _aim("move", "move", "M", "Move", "Units ignore enemies on the way.")
-	out[1] = _plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"}))
+	out[1] = _common(_plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})), "stop")
 	if not stays:
-		out[2] = _plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"}))
+		out[2] = _common(_plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"})), "hold")
 		out[3] = _aim("patrol", "patrol", "P", "Patrol", "To a point and back, attacking what is near.")
 	if d.armed:
 		out[4] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
+	if d.has("worker"):
+		out[5] = _plain("gather", "dig", "G", "Back to Work", "To its patch or pump. Right click on ore or a pump to choose one.", func() -> void: play.orders.give({"t": "gather"}))
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, us))
 	if d.has("auto") and d.auto.has("heal"):
@@ -169,8 +183,8 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 		out[BACK] = _back()
 		return
 	if d.get("hall", false):
-		out[10] = _plain("basic", "building", "B", "Build", "It rises by itself, near your base.", func() -> void: page = "basic")
-		out[11] = _plain("advanced", "rampart", "V", "Build Advanced", "", func() -> void: page = "advanced")
+		out[10] = _common(_plain("basic", "building", "B", "Build", "It rises by itself, near your base.", func() -> void: page = "basic"), "build")
+		out[11] = _common(_plain("advanced", "rampart", "V", "Build Advanced", "", func() -> void: page = "advanced"), "advanced")
 	var next := 0
 	if d.has("larva"):
 		var n := 0
@@ -189,13 +203,14 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 	for k: String in d.ups:
 		if k == "hive2" and w.players[0].up("hive1") == 0:
 			continue
+		if k == "hive1" and w.players[0].up("hive1") > 0: # the second stands where the first stood
+			continue
 		var s := _to_learn(k, done)
-		if not s.is_empty():
-			_put(out, next, s)
+		_put(out, next, s if not s.is_empty() else GONE) # what is known leaves its cell empty, and the others stay where they are
 	for a: String in d.abilities:
 		_put(out, 10, _ability(a, done))
 	if d.armed:
-		_put(out, 0, _plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})))
+		_put(out, 0, _common(_plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})), "stop"))
 		_put(out, 0, _aim("amove", "attack", "A", "Attack", "An enemy in range."))
 	if not play.orders.aim.is_empty():
 		out[BACK] = _plain("back", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.quit_aim())

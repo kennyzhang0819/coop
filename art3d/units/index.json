@@ -1,20 +1,4 @@
 {
- "bile_pump": {
-  "faction": "beasts",
-  "height": 2.97,
-  "wide": 2.83,
-  "tris": 3154,
-  "clips": {
-   "idle": {
-    "seconds": 3.6,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "blowfly": {
   "faction": "beasts",
   "height": 1.43,
@@ -69,22 +53,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "brood_pit": {
-  "faction": "beasts",
-  "height": 2.86,
-  "wide": 3.02,
-  "tris": 3074,
-  "clips": {
-   "idle": {
-    "seconds": 4.8,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }
@@ -333,27 +301,6 @@
    },
    "death": {
     "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
- "last_bell": {
-  "faction": "neutral",
-  "height": 4.45,
-  "wide": 4.83,
-  "tris": 4094,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "ring": {
-    "seconds": 3.0,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 2.2,
     "loop": false
    }
   }

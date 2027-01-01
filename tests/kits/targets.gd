@@ -193,7 +193,7 @@ func t_own_pump_and_hall() -> void:
 	eq(w.unit(hall.id), null, "the last hall falls")
 	eq(w.state, "playing", "the game goes on while anything stands")
 	run(1)
-	eq(all("mechanic").size(), 0, "and its miners are gone with it")
+	eq(all("mechanic").size(), 1, "its miner lives on, but he alone does not keep the game going")
 	for c: Unit in all("cellar"):
 		w.kill(c, us[0])
 	run(1.1)

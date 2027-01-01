@@ -1,6 +1,7 @@
 extends Camera3D
 ## StarCraft II's camera: 56 degrees down through a long lens, flatter when close.
 
+const Keys := preload("res://view/keys.gd")
 const Settings := preload("res://view/settings.gd")
 const Ground := preload("res://view/ground.gd")
 const PITCH := 56.0
@@ -36,7 +37,7 @@ func look_at_place(p: Vector2) -> void:
 func _process(delta: float) -> void:
 	if ground == null:
 		return
-	var way := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var way := (Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") + Keys.way()).limit_length(1.0)
 	var win := get_window()
 	if edges and Settings.edges and way == Vector2.ZERO and win.has_focus() and not _drag:
 		var full := win.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]

@@ -20,7 +20,7 @@ The keys are StarCraft II's: drag a box, right click, A and click to attack-move
 
 ## State
 
-- **In:** every unit, building, ability and upgrade of three commanders; an economy without workers, camps to farm on the moor; controls and HUD; six maps; effects. About 90 frames a second in the painted demo on a MacBook M3 Pro.
+- **In:** every unit, building, ability and upgrade of three commanders; an economy that runs by itself, camps to farm on the moor; controls and HUD; six maps; effects. About 90 frames a second in the painted demo on a MacBook M3 Pro.
 - **The look is decided:** painted ([docs/painted.md](docs/painted.md)). Five units and the moor are painted so far; all else are stand-ins.
 - **Not in, on purpose:** missions, enemy waves, an ally, online play. The owner first verifies what is there ([docs/plan.md](docs/plan.md), Gate).
 

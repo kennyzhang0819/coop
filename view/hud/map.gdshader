@@ -9,7 +9,9 @@ uniform vec2 beyond = vec2(0.0);
 void fragment() {
 	vec2 at = shown.xy + UV * shown.zw;
 	vec3 c = texture(TEXTURE, (at + beyond) / (1.0 + 2.0 * beyond)).rgb;
-	if (at == clamp(at, 0.0, 1.0) && texture(moss, at).r > 0.002) {
+	if (at != clamp(at, 0.0, 1.0)) {
+		c = vec3(0.0);
+	} else if (texture(moss, at).r > 0.002) {
 		c = mix(c, vec3(0.42, 0.22, 0.46), 0.55);
 	}
 	vec2 f = texture(fog, at).rg;

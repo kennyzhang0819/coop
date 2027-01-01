@@ -271,7 +271,20 @@ func as_marshal() -> void:
 	ok(sel.ids.size() == 2 and sel.kinds().size() == 2, "F1 takes the houses that make units")
 	var miner: RefCounted = mine("mechanic")[0]
 	await click(body(miner))
-	ok(not miner.id in sel.ids, "a miner cannot be taken in hand")
+	ok(sel.ids == [miner.id], "a click takes a miner")
+	ok(spot("gather").x > 0, "he has Back to Work on his card")
+	await key(KEY_S)
+	ok(miner.orders.is_empty() and sel.idlers() == [miner.id], "S stops him: he stands about")
+	await key(KEY_G)
+	ok(first(miner).get("t", "") == "mine" and sel.idlers().is_empty(), "G sends him back")
+	await key(KEY_S)
+	var patches: Array = world.crews.values()[0].keys().map(world.unit).filter(func(u: RefCounted) -> bool: return u.id != world._place_of(miner)[1] and sel.at(body(u)) == u)
+	ok(not patches.is_empty(), "patches under the pointer")
+	var patch: RefCounted = patches[0]
+	await right(body(patch))
+	ok(first(miner).get("u", 0) == patch.id, "a right click on ore sends him there")
+	var all_: Array = sel.box(Rect2(Vector2.ZERO, Vector2(4000, 4000)))
+	ok(all_.any(func(i: int) -> bool: return not world.unit(i).worker) and not all_.any(func(i: int) -> bool: return world.unit(i).worker), "a box with both takes the troops")
 
 	# building, from whoever is selected
 	await key(KEY_1)
@@ -327,9 +340,11 @@ func as_marshal() -> void:
 	ok(range_.queue.size() == 4, "Escape takes out the last")
 	var oil: float = world.players[0].gas
 	await click(spot("q%d_3" % range_.id))
-	ok(range_.queue.size() == 3 and world.players[0].gas > oil, "a press on the queue takes one out, paid back")
+	ok(range_.queue.size() == 4, "a press on the queue does nothing")
+	await click(spot("cancel"))
+	ok(range_.queue.size() == 3 and world.players[0].gas > oil, "one on the last cell of the grid takes the next one out, paid back")
 	await key(KEY_ESCAPE)
-	ok(range_.queue.size() == 2, "Escape takes out the last")
+	ok(range_.queue.size() == 2, "and so on")
 	await right(body(mine("archer")[7]))
 	ok(range_.rally_u == mine("archer")[7].id, "a right click on a unit: new ones join it")
 	var locker: RefCounted = world.spawn("gun_locker", 0, room("gun_locker", range_.pos + Vector2(6, 6)))
@@ -365,9 +380,8 @@ func as_marshal() -> void:
 	for y in range(0, seen.get_height(), 4):
 		for x in range(0, seen.get_width(), 4):
 			dark += 1 if seen.get_pixel(x, y).get_luminance() < 0.12 else 0
-	ok(dark == 0, "nothing on the minimap is black")
-	var full: bool = mini.shown.is_equal_approx(hud.map_box)
-	ok(mini.shown.encloses(mini.land) and full, "the land fills the minimap to its frame")
+	ok(dark == 0, "nothing of the land is black on the minimap")
+	ok(hud.map_box.encloses(mini.land) and hud.map_box.size.x == hud.map_box.size.y, "it lies in a square")
 	await click(hud.minimap.at(Vector2(80, 50)))
 	ok(board.cam.target.distance_to(Vector2(80, 51)) < 1.5, "a press on the minimap looks there")
 
@@ -464,12 +478,11 @@ func as_marshal_army() -> void:
 	await frame()
 	ok(ship.cargo.size() == 3 and sel.ids.is_empty(), "three are in, and out of the selection")
 	await click(body(ship))
-	await click(spot("in%d" % ship.cargo[0]))
-	ok(ship.cargo.size() == 2 and us.filter(func(u: RefCounted) -> bool: return u.inside != 0).size() == 2, "a press on a passenger lets one out")
+	ok(spot("in%d" % ship.cargo[0]).x > 0.0, "the stroke shows who is in")
 	await key(KEY_D)
 	await click(on(at))
 	run(6)
-	ok(ship.cargo.is_empty(), "D and a click: the rest")
+	ok(ship.cargo.is_empty(), "D and a click: all get out")
 
 	await key(KEY_E)
 	ok(not world.auto_of(ship).heal, "E switches its healing off")
@@ -533,7 +546,7 @@ func as_shepherd() -> void:
 	ok(mine("wolf").size() >= 2, "they hatch")
 	await frame()
 	await key(KEY_F2)
-	ok(sel.kinds() == ["wolf"], "F2 leaves the Blowfly at home")
+	ok(sel.kinds() == ["wolf"], "F2 takes the wolves")
 	await key(KEY_B)
 	await key(KEY_V)
 	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))

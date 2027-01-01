@@ -86,60 +86,24 @@ func _try(size: String) -> void:
 	play.select.put(us)
 	await _frames()
 	ok(_tidy(), "an army of five kinds fits")
+	# the stroke tells and is not pressed
 	var was: String = play.select.kind()
-	var other: Array = play.select.kinds().filter(func(k: String) -> bool: return k != was)
-	await _click(_spot("k_" + other[0]))
-	ok(play.select.kind() == other[0], "a press on a kind makes it the one commanded")
-	# a kind opens to its single units
+	await _key(KEY_TAB)
+	ok(play.select.kind() != was and play.select.ids.size() == us.size(), "Tab goes to the next kind, and the grid with it")
 	var crowd: Array = []
 	for i in 14:
 		crowd.append(world.spawn("raider", 0, world.near_free(home + Vector2(9 + i % 7, 6))).id)
-	play.select.put(us + crowd)
-	await _frames()
-	_move(play.hud.view * 0.5)
-	await _frames()
-	OS.delay_msec(200)
-	await _frames()
-	_move(_spot("k_raider"))
-	await _frames()
-	ok(_spot("u%d" % crowd[3]).x > 0.0 and _tidy(), "the pointer on a kind opens its single units")
-	var one := _spot("u%d" % crowd[3])
-	_move(_spot("k_archer"))
-	await _frames()
-	ok(_spot("u%d" % crowd[3]).x > 0.0, "another one on the way does not take its place")
-	_move(one)
-	await _frames()
-	ok(_spot("u%d" % crowd[3]).x > 0.0 and play.hud.solid(one), "and they stay while it goes there")
-	_move(_spot("k_archer"))
-	await _frames()
-	OS.delay_msec(200)
-	await _frames()
-	ok(_spot("u%d" % us[0]).x > 0.0 and _spot("u%d" % crowd[3]).x < 0.0, "but does when the pointer rests there")
-	_move(play.hud.view * 0.5)
-	await _frames()
-	OS.delay_msec(200)
-	await _frames()
-	ok(_spot("u%d" % us[0]).x < 0.0, "and it closes when it has gone")
-	_move(_spot("k_raider"))
-	await _frames()
-	await _click(one, "shift")
-	ok(play.select.ids.size() == 43 and not crowd[3] in play.select.ids, "Shift and a press takes one out")
-	await _click(_spot("u%d" % crowd[5]))
-	ok(play.select.ids == [crowd[5]], "a press takes only him")
-	_move(play.hud.view * 0.5)
-	await _frames()
-	# a small army is shown one by one from the start
-	OS.delay_msec(400)
+	for who: Array in [us, us + crowd, [us[0]]]:
+		play.select.put(who)
+		await _frames()
+		var kind: String = play.select.kind()
+		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center(), _spot("k_raider") if who.size() > 36 else _spot("u%d" % us[7]) if who.size() > 1 else play.hud.walls[play.hud.panel][0].end - Vector2(12, 12)]:
+			await _click(at)
+		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act")), "%d selected: a press on the stroke changes nothing, and does not reach the land" % who.size())
 	var few: Array = us.slice(0, 5) + us.slice(12, 15) + us.slice(18, 22)
-	play.select.put(few)
+	play.select.put(us)
 	await _frames()
-	ok(few.all(func(id: int) -> bool: return _spot("u%d" % id).x > 0.0) and _tidy(), "twelve of three kinds are shown one by one")
-	var him := _spot("u%d" % few[2])
-	await _click(him)
-	ok(play.select.ids == [few[2]], "a press takes one of them")
-	await _click(him)
-	ok(play.select.ids.size() == 5 and play.select.kinds() == ["archer"], "a second one at once his kind")
-	OS.delay_msec(400)
+	ok(us.all(func(id: int) -> bool: return _spot("u%d" % id).x > 0.0) and _tidy(), "thirty are shown one by one")
 	# commands stand still, whoever is selected
 	var at := {}
 	var moved: Array = []
@@ -162,10 +126,10 @@ func _try(size: String) -> void:
 	_run(0.2)
 	play.select.put([den.id])
 	for i in 14:
-		world.command(0, {"c": "train", "b": [den.id], "k": "wolf"})
+		den.queue.append({"k": "wolf", "t": i * 0.5, "total": 17.0, "cost": [50, 0], "supply": 1.0})
 	await _frames()
 	await _key(KEY_S)
-	ok(play.hud.card.spots.size() >= 10 and _tidy(), "a den with all its larvae and %d growing fits" % den.queue.size())
+	ok(play.hud.card.spots.size() >= 9 and den.queue.size() > 9 and _tidy(), "a den with all its larvae and %d growing fits" % den.queue.size())
 	# what cannot be had says why
 	play.select.put([play.select.halls()[0].id])
 	await _key(KEY_V)
@@ -174,12 +138,14 @@ func _try(size: String) -> void:
 	await _key(KEY_ESCAPE)
 	for n in 10:
 		play.select.groups[n] = us.slice(n, n + 3)
-	play.select.put(us + crowd)
+	# the corners
+	play.select.put(us)
 	await _frames()
-	_move(_spot("k_raider"))
-	await _frames()
-	ok(_spot("u%d" % crowd[1]).x > 0.0 and not play.hud.minimap.spots.any(func(s: Dictionary) -> bool: return s.r.intersects(play.hud._twig)), "with ten groups an opened kind stands beside them")
-	_move(play.hud.view * 0.5)
+	var map: Rect2 = play.hud.map_box
+	ok(map.size.x == map.size.y and map.has_point(play.hud.minimap.at(Vector2.ZERO)) and map.grow(1).has_point(play.hud.minimap.at(Vector2(world.size))), "the minimap is a square, and all the land in it")
+	ok(play.hud.minimap.place(map.position + Vector2(map.size.x / 2, 1)).y == 0.0, "a press on the black goes to the nearest edge")
+	var grid: Rect2 = play.hud.card_box
+	ok(play.hud.card.spots.all(func(s: Dictionary) -> bool: return grid.encloses(s.r)) and grid.position.x > play.hud.view.x * 0.7 and play.hud.solid(grid.get_center()), "the grid lies in its corner, and its empty cells are not the land's")
 	play.select.put([])
 	await _frames()
 	OS.delay_msec(300)
@@ -188,13 +154,12 @@ func _try(size: String) -> void:
 	# the menu and the end
 	await _click(_spot("menu"))
 	ok(play.hud.menu.visible, "the menu opens")
-	await _click(_spot("keys"))
-	ok(play.hud.menu.page == "keys" and _tidy(), "it lists the keys")
-	await _key(KEY_ESCAPE)
 	await _click(_spot("settings"))
-	ok(play.hud.menu.page == "settings" and _tidy(), "and has the settings")
-	for id: String in ["hud+", "camera+", "motion", "letters", "edges"]:
+	ok(play.hud.menu.page == "display" and _tidy(), "and has the settings")
+	for id: String in ["hud+", "motion", "letters", "tab_mouse", "tab_keys", "tab_controls", "camera+", "edges"]:
 		await _click(_spot(id))
+		if not _tidy():
+			ok(false, "after " + id)
 	ok(Settings.hud == 1.1 and Settings.camera == 1.25 and not Settings.motion and not Settings.letters and not Settings.edges, "each can be changed")
 	await _key(KEY_ESCAPE)
 	await _key(KEY_ESCAPE)

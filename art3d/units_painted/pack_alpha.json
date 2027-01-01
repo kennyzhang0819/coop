@@ -30,9 +30,9 @@
    "hit": 0.215
   },
   "leap": {
-   "seconds": 1.0,
+   "seconds": 1.333,
    "loop": false,
-   "hit": 0.09
+   "hit": 0.45
   },
   "roar": {
    "seconds": 1.7,

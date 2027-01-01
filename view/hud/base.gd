@@ -4,6 +4,7 @@ extends CanvasLayer
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const Economy := preload("res://sim/economy.gd")
+const Keys := preload("res://view/keys.gd")
 const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
@@ -83,7 +84,6 @@ class TopPart extends Part:
 func _init(p: Node) -> void:
 	play = p
 	layer = 5
-	Settings.load_all()
 
 
 func _ready() -> void:
@@ -355,7 +355,7 @@ func powers() -> Array:
 		var left: float = maxf(0.0, (p.power_at.get(k, 0) - w.tick) * w.DT)
 		out.append({"id": k, "k": k, "pic": Brush.icon(d.icon), "left": left, "part": left / float(d.cd if left <= d.cd and w.tick * w.DT > d.first else maxf(d.first, left)),
 			"aimed": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.call_power(k), "tip": func() -> Dictionary:
-			return {"name": d.name, "key": "Alt+" + "QWER"[i], "costs": [["time", str(int(d.cd))]], "text": d.text, "bad": "Ready in " + Brush.clock(ceilf(left)) if left > 0.0 else ""}})
+			return {"name": d.name, "key": Keys.says(Keys.of("power%d" % (i + 1))), "costs": [["time", str(int(d.cd))]], "text": d.text, "bad": "Ready in " + Brush.clock(ceilf(left)) if left > 0.0 else ""}})
 	return out
 
 
@@ -390,16 +390,19 @@ func group_list() -> Array:
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
-	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": "B"}})
+	out.append({"id": "build", "pic": Brush.icon("building"), "text": "", "col": Brush.CREAM, "act": play.orders.build_page, "tip": func() -> Dictionary: return {"name": "Build", "key": Keys.says(Keys.of("build"))}})
 	var makers: int = play.select.makers().size()
 	if makers > 0:
-		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": "F1"}})
+		out.append({"id": "makers", "pic": Brush.icon("hire"), "text": str(makers), "col": Brush.CREAM, "act": play.orders.makers, "tip": func() -> Dictionary: return {"name": "Houses that make units", "key": Keys.says(Keys.of("makers"))}})
 	var army: int = play.select.army().size()
 	if army > 0:
-		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": "F2"}})
+		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
+	var idlers: int = play.select.idlers().size()
+	if idlers > 0:
+		out.append({"id": "idlers", "pic": Brush.icon("dig"), "text": str(idlers), "col": Brush.WARN, "act": play.orders.idlers, "tip": func() -> Dictionary: return {"name": "Idle workers", "key": Keys.says(Keys.of("idlers"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
-		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": "W"}})
+		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": Keys.says(Keys.of("bowers"))}})
 	if play.me().commander == "shepherd":
 		var h: RefCounted = w.unit(play.me().hero)
 		var left: float = (play.me().hero_back - w.tick) * w.DT
@@ -421,19 +424,6 @@ func kind_list() -> Array:
 			sh += o.shield / maxf(1.0, o.shield_max) / us.size()
 		out.append({"kind": k, "d": us[0].d, "us": us, "life": hp, "shield": sh if us[0].shield_max > 0.0 else -1.0, "active": k == sel.kind()})
 	return out
-
-
-## A kind pressed: it is the one commanded; with Ctrl only it stays, with Shift it goes.
-func pick_kind(e: InputEventMouseButton, kind: String) -> void:
-	var sel: RefCounted = play.select
-	if e.ctrl_pressed or e.meta_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return play.world.unit(i).kind == kind))
-	elif e.shift_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return play.world.unit(i).kind != kind))
-	else:
-		sel.sub = sel.kinds().find(kind)
-		sel.changed += 1
-		play.orders.quit()
 
 
 func colour_of(o: RefCounted) -> Color:
@@ -551,7 +541,7 @@ func rows_of(o: RefCounted) -> Array:
 		var up: bool = q.has("up")
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
 		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
-			"act": func() -> void: play.tell({"c": "cancel", "b": o.id, "i": i}), "tip": func() -> Dictionary: return {"name": d.name, "text": "Press to take it out. All it cost comes back."}})
+			"tip": func() -> Dictionary: return {"name": d.name}})
 	if o.built >= 1.0 and o.cargo.is_empty() and not o.d.has("larva") and not o.d.has("warps") and not o.d.makes.is_empty():
 		for i in range(o.queue.size(), PLACES):
 			out.append({"id": "q%d_%d" % [o.id, i], "empty": true, "live": i < at_once})
@@ -559,7 +549,7 @@ func rows_of(o: RefCounted) -> Array:
 		var c: RefCounted = w.unit(id)
 		if c != null:
 			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.art), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
-				"act": func() -> void: play.tell({"c": "let_out", "b": o.id, "u": id}), "tip": func() -> Dictionary: return {"name": c.d.name, "text": "Press to let it out."}})
+				"tip": func() -> Dictionary: return {"name": c.d.name}})
 	return out
 
 
@@ -635,20 +625,6 @@ static func number(v: float) -> String:
 	return str(snappedf(v, 0.01)).trim_suffix(".0")
 
 
-## A portrait pressed: only him; with Ctrl all of his kind, with Shift not him.
-func pick(e: InputEventMouseButton, id: int) -> void:
-	var sel: RefCounted = play.select
-	var o: RefCounted = play.world.unit(id)
-	if o == null:
-		return
-	if e.ctrl_pressed or e.meta_pressed:
-		sel.put(sel.ids.filter(func(i: int) -> bool: return (play.world.unit(i).kind == o.kind) != e.shift_pressed))
-	elif e.shift_pressed:
-		sel.toggle(id)
-	else:
-		sel.put([id])
-
-
 static func tip_of(s: Dictionary) -> Dictionary:
 	var costs: Array = []
 	if s.has("cost"):
@@ -667,4 +643,4 @@ static func tip_of(s: Dictionary) -> Dictionary:
 	var more := PackedStringArray()
 	if s.has("range"):
 		more.append("Range %s" % str(s.range).trim_suffix(".0"))
-	return {"name": s.name, "key": "Esc" if s.k == "Escape" else s.k, "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}
+	return {"name": s.name, "key": Keys.says(s.k), "costs": costs, "text": s.text, "more": s.more if s.has("more") else "   ".join(more) if not s.has("auto") else "By itself: %s (right click)" % ("on" if s.auto else "off"), "bad": s.err}

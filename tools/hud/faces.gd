@@ -58,7 +58,7 @@ func _init() -> void:
 		n += 1
 		if n % part[1] != part[0]:
 			continue
-		var u: RefCounted = w.spawn(k, 2 if d.race == "blight" else 0, Vector2(30, 30))
+		var u: RefCounted = w.spawn(k, {"blight": 2, "neutral": 3}.get(d.race, 0), Vector2(30, 30))
 		if u == null:
 			continue
 		u.id = 0 # the first of its looks

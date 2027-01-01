@@ -132,6 +132,7 @@ var larva_t := 0.0
 var warp_t := 0.0
 var carry := 0
 var carry_gas := false
+var away := false # a worker who was told to do something else: nobody calls it back
 var cargo: Array = []
 var inside := 0
 var hidden := 0.0 # seconds left inside a gas building
