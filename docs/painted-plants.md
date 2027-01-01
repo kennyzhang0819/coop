@@ -72,3 +72,11 @@ A weary old acorn on two root legs that carries its own egg about: a burr as big
 ![Near by, in the game, and how it strikes](images/units/elder_bloom.jpg)
 
 Two old ones who became one, nearly all light: a column of rose light in a cage of wood, roots that trail instead of feet, a carved mask with a beard in a mane of magnolia petals, hands held on by light alone, the owner's leaves as a mantle, loose petals that circle. It does not walk, it sails. It lifts a light over its head and casts it down; at rest it lets one stand in its palm and looks at it. The merge is its `grow`: a ball of light on the ground, the roots, the cage closes round it, arms, mantle, and last it lifts its head and the mane opens; made for six seconds and played over the nine the game takes. Deaths: the light leaves it upward and the wood falls, hands first; the light bursts the cage; it lifts its arms into the fire and falls in as coal. Weak: seen from behind the mane is a grey wall, and in the sphere of those who unfold one sees little of the merge.
+
+## Kite Bloom
+
+![Near by, in the game, and how it lifts](images/units/kite_bloom.jpg)
+
+A hummingbird that a flower has become: wings of petals, coral at the root, pale, and their ends the owner's; a body of green leaves, a beak like a thorn, the owner's mantle on its back and two long streamers. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
+
+![In colour and in grey: Sporecaller, Burstpod, Elder Bloom, Storm Lotus, Kite Bloom](images/units/plants-grey-2.jpg)

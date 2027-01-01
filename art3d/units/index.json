@@ -739,33 +739,6 @@
    }
   }
  },
- "kite_bloom": {
-  "faction": "plants",
-  "height": 1.11,
-  "wide": 2.67,
-  "tris": 1508,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 1.6,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 0.6,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.7,
-    "loop": false,
-    "hit": 0.0,
-    "hit2": 0.3
-   },
-   "death": {
-    "seconds": 0.9,
-    "loop": false
-   }
-  }
- },
  "last_bell": {
   "faction": "neutral",
   "height": 4.45,
