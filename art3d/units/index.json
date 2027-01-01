@@ -110,22 +110,6 @@
    }
   }
  },
- "flue": {
-  "faction": "beasts",
-  "height": 3.65,
-  "wide": 2.02,
-  "tris": 3228,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
-    "loop": false
-   }
-  }
- },
  "glass_bud": {
   "faction": "plants",
   "height": 2.54,
@@ -385,22 +369,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "tunnel_worm": {
-  "faction": "beasts",
-  "height": 2.13,
-  "wide": 2.99,
-  "tris": 3604,
-  "clips": {
-   "idle": {
-    "seconds": 4.8,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.8,
     "loop": false
    }
   }
