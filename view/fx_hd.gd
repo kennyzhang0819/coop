@@ -519,6 +519,13 @@ func loose_racks(o: Dictionary, a: Vector3, way: Vector3) -> void:
 	light(a, Color(1.0, 0.66, 0.35), 3.0, 4.0, 0.16)
 
 
+## Two bells toll: fire out of the mouth, and the sound of it as a ring in the air.
+func loose_bells(o: Dictionary, a: Vector3, way: Vector3) -> void:
+	for tip: Vector3 in o.get("tips", [a]):
+		Humans.toll(self, tip, way, 1.0)
+	jolt(a, 0.06)
+
+
 func loose_gatling(o: Dictionary, a: Vector3, way: Vector3) -> void:
 	_gun(a, way, 0.5)
 	if o.has("tips"):
@@ -599,6 +606,9 @@ func _let_go(o: Dictionary) -> void:
 		o.from = tip_of(u)
 		if units.by_id[u.id].get("tip2", -1) >= 0:
 			o["tips"] = [o.from, units.tip_of(u.id, true)]
+			if o.style.loose == "racks" and units.place_of(u.id, "pipe", Vector3.INF) != Vector3.INF:
+				o["tips"] = [units.place_of(u.id, "pipe", o.from), units.place_of(u.id, "pipe2", o.from)]
+				o.from = o.tips[0]
 	call("loose_" + o.style.loose, o, o.from, _aim_way(o))
 
 
@@ -953,10 +963,7 @@ func _on_fire(e: Dictionary) -> void:
 		return
 	var t: RefCounted = world.unit(e.t)
 	var look := Looks.read(e.w.fx)
-	if t != null and u.channel.get("a", "") == "barrage":
-		spells.say("shot_barrage", [spells, u, t])
-		return
-	if u.buff("locking") and t != null: # the sim sends no shot for these
+	if t != null and (u.buff("locking") or u.channel.get("a", "") == "barrage"): # the sim sends no shot for these
 		Humans.locked(self, u, t, e)
 		return
 	if look.how in ["p", "s"]:

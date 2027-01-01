@@ -58,19 +58,39 @@ static func cast_cloak(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
 	fx.film(fx.RING, g, 0.5, 1.1, 0.45, Color(0.55, 0.80, 0.95, 0.5), fx.DUST, 0.05, Vector3.ZERO, fx.FLAT, fx.luck() * TAU)
 
 
-## Locked on, the Rover hits without a shot in the sim: one rocket, now from this quiver, now from that, too fast to follow.
+## Locked on, the Rover hits without a shot in the sim, as does the Thunderer's barrage: now from this gun, now from that, too fast to follow.
 static func locked(fx: Node3D, u: RefCounted, t: RefCounted, e: Dictionary) -> void:
-	var left: bool = (fx.world.tick / 8) % 2 == 0
-	var a: Vector3 = fx.units.place_of(u.id, "tip" if left else "tip2", fx.tip_of(u))
-	var b: Vector3 = fx.body_of(t)
+	var bells: bool = u.channel.get("a", "") == "barrage"
+	var beat: int = (fx.world.tick - u.channel.from) / 8 if bells else fx.world.tick / 8
+	var a: Vector3 = fx.units.place_of(u.id, "tip" if beat % 2 == 0 else "tip2", fx.tip_of(u))
+	var b: Vector3 = fx.body_of(t) + fx.spread(t.r * 0.5, t.r * 0.4)
 	var way := (b - a).normalized()
-	fx._gun(a, way, 0.5)
-	fx.streak(Looks.BEAM, a, b, 0.10, 0.10, Color(1.0, 0.72, 0.35))
+	if bells:
+		toll(fx, a, way, 0.8)
+	else:
+		fx._gun(a, way, 0.5)
+	var wide := 0.17 if bells else 0.10
+	fx.streak(Looks.BEAM, a, b, wide, 0.10, Color(1.0, 0.72, 0.35))
 	var n := clampi(int(a.distance_to(b) * 2.0), 3, 16)
 	for i in n:
 		var k := (i + 0.5) / n
-		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), 0.10, 0.26, 0.42, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
+		fx.puff(Looks.SMOKE, a.lerp(b, k) + fx.spread(0.05, 0.05), Vector3(0, 0.25, 0), wide, wide * 2.6, 0.42, Color(0.72, 0.68, 0.64, 0.5), 0.0, 1.0, 0.0, 0.0, k * 0.06)
 	fx.later(0.07, func() -> void:
 		var o: Dictionary = fx._new_shot({"u": u, "fx": e.w.fx, "to": e.to, "p": e.to, "was": e.pos, "t": e.t, "v": 22.0, "arc": false})
 		o.h = b.y
 		fx._hit(o, e.to))
+
+
+static func toll(fx: Node3D, a: Vector3, way: Vector3, s: float) -> void:
+	fx._gun(a, way, 1.3 * s)
+	fx.film(fx.RING, a + way * 0.25, 0.35 * s, 1.5 * s, 0.32, Color(1.0, 0.86, 0.55, 0.5), fx.DUST, 0.0, way * 1.5, fx.FACE, fx.luck() * TAU)
+
+
+## The Gunship draws the air over itself from snout to tail.
+static func cast_cloak_ship(fx: Node3D, u: RefCounted, _e: Dictionary) -> void:
+	var ahead := Vector3(cos(u.face), 0.0, sin(u.face))
+	for i in 7:
+		var p: Vector3 = fx.body_of(u) + ahead * (1.0 - i * 0.32)
+		fx.puff(Looks.GLOW, p, ahead * -0.6, 0.50, 0.16, 0.34, Color(0.50, 0.85, 1.0, 0.45), 0.0, 1.0, 0.0, 0.0, 0.05 + i * 0.045)
+		if i % 2 == 0:
+			fx.puff(Looks.SPARK, p + fx.spread(0.25, 0.2), ahead * -1.4, 0.04, 0.02, 0.45, Color(0.75, 0.97, 1.0), 0.0, 1.0, 0.0, 0.8, 0.05 + i * 0.045)
