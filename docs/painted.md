@@ -130,6 +130,17 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
+## Drawn ground
+
+A trial on the moor, for the owner to look at: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before on the left. Four of the sixteen pictures are made so (rows 0 and 1, columns 0 and 1, cells -8 to 88 by -16 to 80); a border shows where the others begin.
+
+`drawn.py` draws things one by one into the pictures of the ground, after the brush and before the light, so they cost no draw and no memory of their own.
+
+- **Stones** have a dark gap with moss, a light rim to the sun, a tone of their own; some have a crack, a lost corner, moss, or a carving of the old road's builders: our own, a wheel of eight leaves and a leaf.
+- **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `steps` go down a ramp, `paving` says where roads are still whole. Stones are missing in places, never evenly.
+- **Grass** hangs in tufts over every edge; in the open it stands in groups, calm between.
+- **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it.
+
 ## The foundry
 
 [A fight at the casting floor](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg), [twelve views](images/painted/foundry_places.jpg), [twelve seconds of it](images/painted/foundry.mp4); by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool shade that leans to teal, and only windows and molten iron are warm.
