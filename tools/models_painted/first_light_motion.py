@@ -24,8 +24,8 @@ def clips(m, rows):
     def circle(p, i, t, turns, r, high, flap=14, still=0.0):
         a = 2 * math.pi * (turns * t + i / 3)
         s = 1 if turns > 0 else -1
-        rr = r * (1 + 0.16 * math.sin(3 * a + i))
-        at = MID + Vector((rr * math.cos(a), rr * math.sin(a) * 0.9, high + 0.16 * math.sin(2 * a + 2 * i)))
+        rr = r * (1 + 0.07 * math.sin(3 * a + i))
+        at = MID + Vector((rr * math.cos(a), rr * math.sin(a) * 0.9, high + 0.10 * math.sin(2 * a + 2 * i) + 0.30 * math.sin(a)))            # low in front: seen from above nothing may stand before the spike
         p.put(f"moth{i}", at, (Matrix.Rotation(a + s * math.pi / 2, 3, "Z") @ Matrix.Rotation(math.radians(-s * 22), 3, "X")))
         k = 20 + 42 * math.sin(2 * math.pi * flap * t + i)
         p.turn(f"moth{i}l", x=k)
@@ -39,9 +39,9 @@ def clips(m, rows):
         p.size("glow", (1 + 0.05 * b, 1 + 0.05 * b, 1 + 0.03 * b))
         for i in range(len(rows)):
             lift(p, i, 2.0 * wave(t, 2, 0.17 * i))
-        circle(p, 0, t, 3, 0.86, 0.34, 75)
-        circle(p, 1, t, -2, 1.02, 0.10, 84)
-        circle(p, 2, t, 2, 0.70, 0.66, 78)
+        circle(p, 0, t, 3, 1.22, 0.12, 75)
+        circle(p, 1, t, -2, 1.38, -0.10, 84)
+        circle(p, 2, t, 2, 1.30, 0.30, 78)
 
     def death(p, t):
         """It gives the light back: one last bright breath, and the flower wilts from the lip down; the moths do not know where to go."""
@@ -61,8 +61,8 @@ def clips(m, rows):
         for i in range(len(rows)):
             lift(p, i, 9 * last - 24 * ease(s, (0.7 + 0.08 * i, 0), (1.7 + 0.06 * i, 1)))
         far = ease(s, (0.6, 0), (2.9, 1, "in"))
-        for i, (turns, r, high) in enumerate(((1.1, 0.86, 0.34), (-0.8, 1.02, 0.10), (0.9, 0.70, 0.66))):
-            circle(p, i, t, turns, r * (1 + 1.6 * far), high + 1.3 * far, 28)
+        for i, (turns, r, high) in enumerate(((1.1, 1.22, 0.12), (-0.8, 1.38, -0.10), (0.9, 1.30, 0.30))):
+            circle(p, i, t, turns, r * (1 + 1.0 * far), high + 1.3 * far, 28)
             p.size(f"moth{i}", max(0.02, 1 - ease(s, (2.2 + 0.15 * i, 0), (2.8, 1))))
 
     m.clip("idle", 12.0, idle, True)

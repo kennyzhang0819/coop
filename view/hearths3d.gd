@@ -120,7 +120,7 @@ func _spark(u: RefCounted, at: Vector3, much: float) -> void:
 
 
 func _glow(u: RefCounted, at: Vector3, much: float) -> void:
-	var c: Color = {"plants": Color(0.55, 0.95, 0.80), "blight": Color(0.72, 0.42, 1.0)}.get(u.d.race, Color(1.0, 0.56, 0.22))
+	var c: Color = {"plants": Color(1.0, 0.76, 0.36), "blight": Color(0.72, 0.42, 1.0)}.get(u.d.race, Color(1.0, 0.56, 0.22))
 	at += fx.cam.basis.z * 0.3
 	fx.puff_now(fx.Looks.GLOW, at, 0.48 + 0.06 * sin(fx.now * 9.0 + u.id) + 0.04 * sin(fx.now * 23.0), Color(c, 0.45))
 	if fx.luck() < much * 2.6:
