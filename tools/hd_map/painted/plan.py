@@ -135,19 +135,20 @@ for x,y,q in [(88.7,104.6,3.3),(19.6,59.6,2.6)]:
             if r.random()<0.9-0.45*(k/q)**2: paved.append([round(x+math.cos(a)*k,2),round(y+math.sin(a)*k,2),round(r.uniform(.50,.60),2)])
         k+=0.94
 # camps of wild ones, as data/camps.json has them: what lies about them is low, since one walks there
-camps=[["bull",40.5,52.5],["bull",39.5,97.5],["bull",60.5,48.5],["bull",45.5,140.5],["hexer",80.5,33.5],["hexer",67.5,100.5],["hexer",104.5,46.5],["brothers",100.5,106.5],["brothers",138.5,76.5],["brothers",145.5,44.5]]
+camps=json.load(open(R+"data/camps.json"))["maps"]["moor"]
 def lies(piece,x,y,size,turn,up=0.0):
-    if C[int(y)][int(x)]!=0: listed.append({"piece":piece,"at":[round(x,2),round(y,2),round((2.0 if C[int(y)][int(x)]==2 else 0.0)+up,2)],"size":round(size,2),"turn":turn%360,"tip":0})
+    if C[int(y)][int(x)]!=0 and not any(k=="brothers" and math.hypot(x-a,y-b+4.5)<2.6 for k,a,b in camps): # the Brothers' vent lies north of them
+        listed.append({"piece":piece,"at":[round(x,2),round(y,2),round((2.0 if C[int(y)][int(x)]==2 else 0.0)+up,2)],"size":round(size,2),"turn":turn%360,"tip":0})
 for n,(kind,x,y) in enumerate(camps):
     w=random.Random(n+40)
     def about(q0,q1,a=None):
         a=w.uniform(0,6.283) if a is None else a; q=w.uniform(q0,q1); return x+math.cos(a)*q*1.1,y+math.sin(a)*q*0.9
     if kind=="bull":
-        lies("painted/bones/ribs",*about(3.6,4.0,2.5+n),0.85,w.randrange(360)); lies("painted/bones/skull",*about(3.4,3.8,5.6+n),0.8,w.randrange(-40,40))
+        lies("painted/bones/ribs",*about(3.6,4.0,2.5+n),0.85,w.randrange(360),-.16); lies("painted/bones/skull",*about(3.4,3.8,5.6+n),0.8,w.randrange(-40,40),-.08)
         for _ in range(3): lies("painted/bones/bones",*about(2.6,4.4),w.uniform(.7,1.0),w.randrange(360))
         lies("painted/nest/nest",*about(3.8,4.2,4.1+n),0.8,w.randrange(360))
     elif kind=="hexer":
-        for i in range(6): lies("painted/bones/totem",*about(3.7,3.9,i*1.047+.4),0.95,w.randrange(-30,30))
+        for i in range(6): lies("painted/bones/totem",*about(3.7,3.9,i*1.047+.4),0.84,w.randrange(-30,30))
         for _ in range(3): lies("painted/caps/cap_b",*about(3.0,4.3),w.uniform(.6,.85),w.randrange(360))
         lies("painted/bones/bones",*about(2.0,3.0),0.8,w.randrange(360))
     else:

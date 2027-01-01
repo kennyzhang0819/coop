@@ -38,7 +38,8 @@ func _steps() -> void:
 	air = a
 	node.add_child(a)
 	_resources()
-	b.material("painted/rocks")
+	for k: String in ["rocks", "stones", "ore", "seep", "oil"]: # made now, so that fog reaches what a unit brings along later
+		b.material("painted/" + k)
 	materials = l.materials + b.materials + a.materials
 	materials.append_array([_crystal, _gas])
 	_water()

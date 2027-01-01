@@ -61,6 +61,13 @@ func _painted(m: RefCounted, w: World) -> void:
 			var c := at * v
 			over += int(g.cell(floori(c.x), floori(c.z)) != 0 and c.y < g.height_at(Vector2(c.x, c.z)) + 1.4)
 	ok(m.look.forest.size() > 300 and over == 0, "%d crowns of the forest, %d leaves low over ground one walks on" % [m.look.forest.size(), over])
+	var late := 0
+	for ore: bool in [true, false]:
+		var n: Node3D = m.resource(ore, 3, Vector2(138.5, 72.0))
+		for i: Node in n.get_children():
+			late += int(i is GeometryInstance3D and not i.material_override in m.materials)
+		n.free()
+	ok(late == 0, "fog reaches ore and seeps, which come later: %d without" % late)
 	_hides(m)
 	var in_way: Array[String] = []
 	for q: Dictionary in m.look.listed:

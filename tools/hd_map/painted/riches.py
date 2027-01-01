@@ -132,7 +132,7 @@ def nest(seed):
 
 def wild():
     sculpt.SOFT = 2
-    sculpt.bake("bones", [("ribs", ribs(1), 620, plain, 0.024), ("skull", skull(2), 380, plain, 0.024), ("bones", bones(3), 260, plain, 0.020), ("totem", totem(4), 320, plain, 0.016)], ("#ded2b4", "#b3a68a", "#6f6682", "#f2e9cf", None, None), 1024, 8, 0.06)
+    sculpt.bake("bones", [("ribs", ribs(1), 620, plain, 0.024), ("skull", skull(2), 380, plain, 0.024), ("bones", bones(3), 260, plain, 0.020), ("totem", totem(4), 320, plain, 0.016)], ("#b8aa8a", "#8f8370", "#5f5870", "#cfc2a2", None, None), 1024, 8, 0.06)
     sculpt.begin()
     sculpt.bake("nest", [("nest", nest(5), 900, plain, 0.026)], BARK, 1024, 8, 0.08)
 
