@@ -199,7 +199,7 @@ static func shot_barrage(s: S, u: RefCounted, t: RefCounted) -> void:
 static func cast_corrode(s: S, u: RefCounted, e: Dictionary) -> void:
 	var g: Vector3 = s.fx.land_at(e.to)
 	var r: float = s.fx.world.Defs.ABILITIES.corrode.r
-	s.lob(S.BLUE, s.fx.tip_of(u), g, 1.2, 0.13, 0.15, 0.12)
+	s.lob(S.BLUE, s.fx.units.place_of(u.id, "flask", s.fx.tip_of(u)), g, 1.2, 0.13, 0.15, 0.12)
 	s.film(S.STAR, S.BLUE, g + Vector3(0, 0.4, 0), 0.9, 1.3, 0.22, 0.14)
 	s.lay(S.WAVE, S.BLUE, g, r * 0.3, r * 1.02, 0.42, 9.0, 0.14)
 	s.lay(S.RAYS, S.BLUE, g, r * 0.3, r * 0.95, 0.40, 19.0, 0.14)

@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber | - | Hacker, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun | - | Cruiser |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat | - | Blowfly, Sporecap, Brood Nest, Locust, Blightwing, Mothling, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -158,6 +158,8 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Thunderer](images/units/thunderer.jpg)
 ![Snapmine](images/units/snapmine.jpg)
 ![Bomber](images/units/bomber.jpg)
+![Hacker](images/units/hacker.jpg)
+![Autogun](images/units/autogun.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -174,6 +176,8 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Thunderer | the rose window, its face | the right bell, cracked and clamped | the bells are the guns and swing on after each shot; rockets at flyers leave from the organ (bones `pipe`, `pipe2`); `barrage` is a loop, one bell each 0.4 s |
 | Snap Mine | the key that winds it up | the right shell | `set` screws it into the ground and draws the spring, three clicks; the jaws are the form: shut it walks, open it lies in wait. Its lining wears the owner's colour too. Three deaths, two more dug in (`s_death`, `s_death2`) |
 | Bomber | the golden ram's head | the left sail, and its arm in splints | its wings are the arms of a great crossbow: three ribs turn about one pin. On guard a string of light runs from end to end (bones `ray.L`, `ray.R`, turned to the nock and drawn out to it) and the bolt leaves from the bone `bolt` (`from` in `view/shots_hd.gd`) |
+| Hacker | the rings of its sphere | the hood | its look is its job, so the eye leads every clip. `jam` strikes the fork on the ring, `corrode` throws the flask (bone `flask`), `autogun` lets the crate go |
+| Auto-gun | that it turns its own crank | one side of the crate | `born`: falls as a crate, its sides clap down as feet, up comes the gun |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.
