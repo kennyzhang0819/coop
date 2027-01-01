@@ -89,6 +89,45 @@ def clips(m):
         legs.set(p, "B.L", x=-0.04, pitch=20 * out)
         legs.set(p, "B.R", x=0.04, pitch=28 * out)
 
+    def attack2(p, t):
+        """The other blow: he rears, and a paw rakes down across whom he has before him."""
+        s = t * 0.5
+        rear = ease(s, (0, 0), (0.095, 1, "out"), (0.165, -0.25, "in"), (0.28, -0.12), (0.5, 0))
+        rake = ease(s, (0.085, 0), (0.185, 1, "in"), (0.27, 1), (0.47, 0))
+        up = ease(s, (0, 0), (0.095, 1, "out"), (0.16, 0.55, "in"), (0.20, 0), (0.33, 0), (0.40, 0.25), (0.47, 0))
+        back = ease(s, (0, 0), (0.095, 1, "out"), (0.17, 0))
+        jar = settle(s, 0.18, 1, 6, 10)
+        p.move("body", -0.03 * back + 0.10 * rake, -0.03 * rake, 0.045 * max(rear, 0) - 0.05 * rake - 0.015)
+        p.turn("body", y=-27 * rear + 3 * jar, z=-10 * rake + 8 * back)
+        p.turn("chest", y=-8 * rear, z=-16 * rake + 14 * back, x=-10 * back + 12 * rake)
+        p.turn("neck", y=14 * max(rear, 0) + 14 * rake, z=14 * rake - 10 * back)
+        p.turn("head", y=8 * max(rear, 0) - 12 * rake, z=12 * rake - 8 * back, x=-12 * rake + 8 * jar)
+        p.turn("jaw", y=8 + 22 * ease(s, (0, 0), (0.1, 1), (0.25, 1), (0.42, 0)))
+        for q in "LR":
+            p.turn(f"ear.{q}", y=-34 * max(back, rake))
+        p.turn("tail", y=-16 * back, z=18 * rake)
+        legs.set(p, "F.L", x=0.20 * rake + 0.06 * back, y=0.10 * back - 0.17 * rake, z=0.42 * up, pitch=-46 * back + 24 * up * rake, yaw=-26 * rake)
+        legs.set(p, "F.R", x=0.05 * rake, z=0.05 * max(rear, 0), pitch=14 * max(rear, 0))
+        legs.set(p, "B.L", x=-0.05, pitch=10 * rake)
+        legs.set(p, "B.R", x=0.05, pitch=18 * rake)
+
+    def born(p, t):
+        """Wet from the egg: he gets up, and a shake runs through him from the nose to the tail."""
+        s = t * 1.5
+        low = ease(s, (0, 1), (0.34, 0))
+        k = lambda d: ease(s, (0.32 + d, 0), (0.46 + d, 1), (0.92 + d, 0.8), (1.14 + d, 0))
+        w = lambda d: math.sin(2 * math.pi * 7.5 * (s - d))
+        p.move("body", 0, 0.012 * k(0.1) * w(0.1), -0.14 * low - 0.03 * k(0.1) - 0.02)
+        p.turn("body", x=13 * k(0.16) * w(0.16), y=6 * low)
+        p.turn("chest", x=15 * k(0.08) * w(0.08), z=5 * k(0.08) * w(0.1))
+        p.turn("neck", y=34 * low + 14 * k(0), x=14 * k(0.03) * w(0.03))
+        p.turn("head", x=34 * k(0) * w(0), y=10 * low + 8 * k(0))
+        p.turn("jaw", y=6 * k(0))
+        p.turn("tail", z=40 * k(0.26) * w(0.26), y=-12 * k(0.26))
+        for q, f in (("L", 1), ("R", -1)):
+            p.turn(f"ear.{q}", y=-22 * k(0) + 24 * low, x=26 * k(0) * w(0.04))
+        legs.stand(p, FL=dict(x=0.03, y=0.035 * k(0)), FR=dict(x=-0.02, y=-0.035 * k(0)), BL=dict(x=-0.04, y=0.03 * k(0.1)), BR=dict(x=0.03, y=-0.03 * k(0.1)))
+
     def limp(p, k, tw=0.0, order=(1, 0.6, 1, 0.7)):
         """Legs of a dead thing, k how dead."""
         for (a, b, c), j in zip((("legF.L", "foreF.L", "pawF.L"), ("legF.R", "foreF.R", "pawF.R"), ("legB.L", "shinB.L", "pawB.L"), ("legB.R", "shinB.R", "pawB.R")), order):
@@ -170,6 +209,9 @@ def clips(m):
     m.clip("idle", 5.0, idle, True, trail(True))
     m.clip("walk", STRIDE / 4.13, walk, True, trail(True, (-5, 0, 0)))
     m.clip("attack", 0.5, attack, False, trail(False), hit=0.17)
+    m.clip("attack2", 0.5, attack2, False, trail(False), hit=0.17)
+    m.clip("born", 1.5, born, False, trail(False))
+    m.info["look"] = {"neck": 0.40, "head": 0.55}
     m.clip("death", 1.1, death, False, trail(False, stiff=0.3))
     m.clip("death2", 1.5, death2, False, trail(False, stiff=0.3))
     m.clip("death3", 1.8, death3, False, trail(False, stiff=0.3))

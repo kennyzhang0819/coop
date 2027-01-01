@@ -108,6 +108,7 @@ func calm(u: RefCounted) -> void:
 	u.moving = false
 	u.fire_tick = -999
 	u.cast_tick = -999
+	u.born = -999
 	u.orders.clear()
 	u.channel = {}
 
@@ -122,6 +123,7 @@ func states() -> void:
 		var clips: Dictionary = Units.facts_of(d.art).clips
 		var u: RefCounted = w.spawn(kind, 0, MID)
 		u.pos = MID
+		u.born = -99 # or it would climb out of the ground first
 		var want := func(clip: String, when: String) -> void:
 			tried[when] = tried.get(when, 0) + 1
 			var is_: String = plays(u)
@@ -140,6 +142,13 @@ func states() -> void:
 		if d.armed and clips.has(form.call("attack")):
 			u.fire_tick = w.tick
 			want.call(form.call("attack"), "fires")
+			if clips.has("attack2"):
+				u.fire_tick -= 1
+				want.call("attack2", "fires again")
+			calm(u)
+		if clips.has("born"):
+			u.born = w.tick
+			want.call("born", "is born")
 			calm(u)
 		if d.has("worker"):
 			for o: String in ["gather", "construct", "repair"]:
