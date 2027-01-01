@@ -108,7 +108,7 @@ def drill_nest(textures=True):
         a = mix(T("#4a3226"), T("#7c5638"), step(0.25, 0.50, lines))
         band = step(0.10, 0.08, np.abs(side - 0.22)) * step(0.14, 0.20, r)
         a = mix(a, mix(T("#a88c60"), T("#c9b184"), step(0.3, 0.6, lines)), band)
-        a = mix(a, T("#454a2a"), step(0.62, 0.66, paint.noise(t.P, 0.24, 2, 12)) * step(0.45, 0.60, t.N[:, 2]))
+        a = mix(a, T("#665c3e"), step(0.62, 0.66, paint.noise(t.P, 0.24, 2, 12)) * step(0.45, 0.60, t.N[:, 2]))
         return paint.plain(t, a, 0.75, 0.0, 0.0, edgy=0.7)
     m.add(limb(path, np.stack([0.158 * rr, 0.40 * rr ** 0.9], -1), (12, 46), (48, 280), shell, up=(0, 1, 0), bump=lambda u, v: 0.010 * np.abs(np.sin(v * 60))).on("shell").set(ghost=True, dens=1.1))
 
