@@ -15,10 +15,10 @@ Play it: `godot --path .` (the moor; `-- me=shepherd` or `me=gardener`, `map=mes
 | 0:00 | A hall and twelve workers, who dig already. 50 ore: the first worker goes into the queue. The hall is selected |
 | 0:20 | The first house |
 | 0:40 | The first pump, and three workers for it |
-| 1:30 | The second base; the first soldiers come out |
-| 2:00 | 20 workers, 950 ore and oil a minute |
-| 4:00 | 37 workers, 1600. Strong enough for the first camp |
-| 6:00 | 50 workers on three bases, 2800 |
+| 1:40 | The second base; the first soldiers come out |
+| 2:00 | 20 workers, 830 ore and oil a minute |
+| 4:00 | 35 workers, 1300. Strong enough for the first camp |
+| 6:00 | 50 workers on three bases, 2400 |
 
 By a script that forgets nothing (`tools/opening.gd`); a person is slower.
 
@@ -31,14 +31,14 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | | |
 | --- | --- |
 | Army | At most 200 a player, workers included, from the first second to the last (`army_cap`; the owner's decision). A worker or an Archer counts 1, a Howitzer 3, a Thunderer, Cruiser or Rhino 6, a Pollen Mother 6, the Canopy Ark 8 |
-| Ore and oil | Eight patches and two vents a base. One worker digs at a patch at a time, the next waits or takes a free one: 16 bring 930 a minute, 24 bring 1120, more bring nothing. A pump takes three, 156 a minute. 5 ore and 4 oil a trip. Patches hold 1800 and 900 in turn, a vent 2250; a patch used up is gone, a pump run dry says so |
+| Ore and oil | Eight patches and two vents a base. One worker digs at a patch at a time, the next waits or takes a free one: 16 bring 920 a minute, 24 bring 1140, more bring nothing. A pump takes three, 158 a minute. 5 ore and 4 oil a trip. Patches hold 1800 and 900 in turn, a vent 2250; a patch used up is gone, a pump run dry says so |
 | Workers | 50 ore, 12 s, at any hall (for Beasts out of a larva), as many as one likes. New ones go to the ore of their hall by themselves, unless its rally point says otherwise: on ore or a pump they work there. Sent to ore as a group they spread over its patches. They take what they dig to the nearest hall, so a new base needs somebody sent to it. Whoever has nothing to do stands about, and the strip counts them (`F4`). Foes and guards shoot them after whoever fights; guards leave alone who is at work. They build and repair nothing |
 | Building | The player places the houses himself (the owner's decision, 1 January 2027). `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Plants also in any field. Called off: all comes back |
 | Houses | Few (the owner's decision, 1 January 2027). Humans: Citadel, Archery Hall, Motor Pool, Sky Yard, and the War College to learn in. Beasts: Great Den and Bone Altar. Plants: Bloomwood, Bower, Loom, Ring Dock and Spore House. No houses for defence for now: towers, the Safehouse and the Dew Still are on the shelf |
 | Learning | One house a faction teaches everything, three things side by side, five places in its queue; a second one learns three more. What does not fit on its card takes the cell of something that is known or still locked. The Beasts' den itself grows twice (Deep Den, Ancient Den) |
 | Great units | Come late: Thunderer and Cruiser need Heavy Works, Sun Reed, Storm Lotus, Pollen Mother and Canopy Ark need Old Growth, each 150/150 and 60 s. Beasts' middle ones need the Deep Den (200/150, 80 s), Rhino, Brood Moth and Bloodsucker the Ancient Den (300/300, 115 s) |
 | Mending | Houses mend by themselves 5 s after the last hit. Units mend near a hall, or a pump one holds: 4% a second. So one goes home to heal, as to the fountain |
-| A second base | A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
+| A second base | Each of the large maps has two places for one: a first near home, a second further out. A hall can stand anywhere one sees now, 400 ore (Great Den 275). It comes with nobody: workers are sent, pumps are built (75 ore, the Bile Pump 25) |
 | Production | By hand, with a queue, as in StarCraft II (the owner's decision, in place of production that repeats). Each press puts one unit into the queue, Shift+key five. Five places a house, units and research together; an Archery Hall works at two at once. Paid as it is queued, taken out all comes back. What cannot be paid is refused and says what is missing. Of several houses the one that is free soonest takes it. Each unit of a den needs a larva |
 | Rally | Right click with houses selected: a place, a unit, which the new ones join wherever it is by then, or a thing: ore, a vent, a pump, a house; they go and stand beside it, workers go to work there. On the house itself: no rally point. What falls leaves the point where it was |
 | Bowers | Have no queue: the key takes a unit in hand, a click grows it beside any hall or Bower, or in a field; Shift several. Then the Bower rests |

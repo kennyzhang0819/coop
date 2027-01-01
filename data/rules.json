@@ -7,7 +7,7 @@
 "oil_trip": 4,
 "patch": [1800, 900],
 "vent": 2250,
-"mine_pace": 0.40,
+"mine_pace": 0.35,
 "pack": {"r": 8, "haste": 1.15},
 "field_shield": 5,
 "node_oil": 2.7,

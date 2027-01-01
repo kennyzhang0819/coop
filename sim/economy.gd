@@ -2,7 +2,7 @@ extends "res://sim/casts.gd"
 ## Workers, buildings, training, research. Workers mine as in StarCraft II: one at a time digs at a patch or is in a pump, the next waits
 ## or takes a free patch; so two a patch are worth twice one, a third a little, and more nothing.
 
-const ORE_TIME := 1.8 # 1.99 in StarCraft II, where the next one begins without a pause; held against its income by tools/income.gd
+const ORE_TIME := 1.99 # in seconds at Faster, as all times here; held against StarCraft II's income by tools/income.gd
 const GAS_TIME := 1.48
 const MINES := 13.0 # how far from a hall its ore and vents lie
 
