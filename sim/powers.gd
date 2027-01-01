@@ -54,11 +54,8 @@ func power(owner: int, k: String, at: Vector2) -> String:
 			for u in units:
 				if u.team == 0 and not u.structure and u.hp > 0.0 and not u.d.has("resource"):
 					cover(u, "dewfall", d.time, 200.0)
-		"p_moss":
-			zones.append(from.merged({"k": "moss", "r": 6.0, "until": tick + 90 * TICK, "sight": 7.0}, true))
-			for o in near(at, 6.0, 0):
-				add_buff(o, "heal", 5.0, 30.0)
-			_renew_grounds()
+		"p_honey":
+			zones.append(from.merged({"k": "honey", "heal": d.heal, "until": tick + Defs.ticks(d.time), "sight": 7.0}))
 		"p_barrage":
 			zones.append(from.merged({"k": "rain", "every": 5, "dmg": 50.0, "each": 1.6, "tone": "fire", "until": tick + 5 * TICK, "sight": 6.0}))
 		"p_sunstrike":
@@ -93,6 +90,10 @@ func _zone_more(z: Dictionary, _over: bool) -> void:
 				emit("strike", at, {"tone": z.tone, "r": z.each})
 				for o in near(at, z.each, 1):
 					hurt(o, z.dmg, null)
+		"honey":
+			if (tick - z.from) % 10 == 1:
+				for o in near(z.pos, z.r, 0):
+					add_buff(o, "heal", 0.6, z.heal)
 		"burn":
 			if (tick - z.from) % 4 == 0:
 				for o in near(z.pos, z.r, 1):

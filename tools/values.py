@@ -63,6 +63,8 @@ READ = {
 }
 # key -> {field: theirs}, and the reason
 DIFF = {
+    'nurse': ({'speed': 1.31}, 'We have no creep: she walks twice as fast, and begins with 50 energy instead of 25'),
+    'locust': ({'speed': 2.62}, 'We have no creep, on which theirs is 40% faster'),
     'mechanic': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
     'ore_beetle': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
     'root_mole': ({'army': 1}, 'Does not count toward the army; comes with the hall and is bought only when one fell'),
@@ -80,7 +82,6 @@ DIFF = {
     'bile_pump': ({'ore': 25}, 'Rises by itself (the owner\'s rule)'),
     'sap_tap': ({'ore': 75}, 'Rises by itself (the owner\'s rule)'),
     'great_den': ({}, 'Houses of the Beasts are without the Drone they cost in StarCraft II (50 ore): ours spend no worker'),
-    'tumor': ({}, 'Moss'),
     'p_attack': ({}, 'One line for all weapons, theirs has ground and air apart'),
     'h_attack': ({}, 'One line for all weapons. Infantry\'s price; their vehicles and ships pay more'),
     'h_armor': ({}, 'One line for all. Infantry\'s price'),

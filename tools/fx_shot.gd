@@ -17,7 +17,7 @@ var pics := 0
 
 
 func scenes() -> Array:
-	return ["shots_humans", "shots_beasts", "shots_plants", "shots_enemy", "melee", "flames", "beams", "booms", "deaths", "collapse", "zones", "zones2", "nuke", "powers", "powers2", "pods", "states", "states2", "eggs", "bars", "moss", "fields", "morph", "clips", "battle"]
+	return ["shots_humans", "shots_beasts", "shots_plants", "shots_enemy", "melee", "flames", "beams", "booms", "deaths", "collapse", "zones", "zones2", "nuke", "powers", "powers2", "pods", "states", "states2", "eggs", "bars", "fields", "morph", "clips", "battle"]
 
 
 func _init() -> void:
@@ -394,7 +394,7 @@ func _powers2() -> Dictionary:
 func _pods() -> Dictionary:
 	call_("p_wolves", Vector2(-6, 0))
 	call_("p_gunships", Vector2(6, -2))
-	call_("p_moss", Vector2(5, 6), 1)
+	call_("p_honey", Vector2(5, 6), 1)
 	return {"at": [0.35, 0.5, 0.9], "dist": 32.0}
 
 
@@ -480,15 +480,6 @@ func _bars() -> Dictionary:
 	put("spore_house", 1, 4, 4).hp *= 0.5
 	board.fx.bars.all = true
 	return {"at": [0.2], "dist": 22.0}
-
-
-func _moss() -> Dictionary:
-	put("great_den", 0, -3, 0).born = -900
-	put("brood_pit", 0, 7, -3).born = -900
-	put("rhino", 0, 3, 3)
-	put("wolf", 0, 5, 2)
-	put("quillback", 0, 1, 5)
-	return {"at": [2.6], "dist": 34.0}
 
 
 func _fields() -> Dictionary:

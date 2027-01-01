@@ -96,7 +96,7 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 `view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
 
-- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; moss for Beasts, fields for Plants. **Not enough**: amber on good ground, with what is missing.
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; fields for Plants. **Not enough**: amber on good ground, with what is missing.
 - What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
 - The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
 

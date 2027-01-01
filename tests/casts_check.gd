@@ -89,10 +89,6 @@ func _cast(kind: String, a: String, facts: Dictionary, clip: String) -> void:
 			t = w.spawn("warren", 2, MID + Vector2(5, 0))
 		elif a == "unload":
 			w.board(u, w.spawn("wolf", 0, MID + Vector2(0, 1)))
-		elif a == "tumor": # only where moss grows
-			w.spawn("tumor", 0, MID + Vector2(-2, 2))
-			for i in 200:
-				w.step()
 		_show()
 		if walks:
 			w.command(0, {"c": "order", "units": [u.id], "o": {"t": "move", "p": MID + Vector2(0, 9)}})

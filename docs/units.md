@@ -36,7 +36,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 | Ravager | Bile Toad | Bile | Bile lands after 2.5 s |
 | Hydralisk | Quillback | - |  |
 | Lurker | Burrower | - |  |
-| Queen | Nurse Bee | Feed the Den, Moss Bulb, Transfuse |  |
+| Queen | Nurse Bee | Transfuse | No creep in this game (the owner, 1 January 2027): she walks twice as fast and begins with the energy for one Transfuse |
 | Infestor | Sporecap | Fungus, Dominate, Sprout | Fungus holds, not just slows. Sprout is the Infested Terran of older patches; no Microbial Shroud |
 | Swarm Host | Brood Nest | Hatch | Locusts cannot fly |
 | Ultralisk | Rhino | - |  |
@@ -80,7 +80,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 - **Warping near a hall**: the Gardener's rule, near any finished hall of the two players.
 - **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time stands for them.
 - **Called units and powers** cost no supply, and nobody counts as lost when their time is up.
-- **The guard, the hero, moss and pods** are ours; see below.
+- **The guard, the hero and pods** are ours; see below.
 - An Ambulance heals and a Rover locks on by itself unless told not to (`auto`).
 
 ## Are the rules of our own strong and clear?
@@ -97,7 +97,7 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 | Gunships, Wolves, Stampede, Daybreak | Clear. Daybreak does some 200 a second for 60 s: the best of the twelve by far |
 | Shelling, Sunstrike | Six in ten shells find somebody, so they are worth 1000 and 500 at most. Sunstrike comes every 60 s, that is fair |
 | Bile Rain, First Beam | Clear. First Beam kills all but the greatest |
-| Moss Bloom | Weak for its text until beasts hold a front; it heals 150 and comes every 60 s, that helps |
+| Honey Pool | Clear: a place to fight round, or to fall back to. 300 health at most for who stays in it |
 | Seed a Field | Clear, and the Gardener's best trick: an army anywhere we see |
 
 ## Still missing
@@ -105,9 +105,8 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 Small enough for a later turn, most wanted first:
 
 - Armed idle units that are hit by somebody they cannot hit or see stay where they are.
-- Burrowing for all beasts, crawling Snappers; moving towers of beasts; Blowflies that carry and drop moss.
+- Burrowing for all beasts, crawling Snappers; moving towers of beasts.
 - Lifting off human houses, lowering cellars, salvage of the Safehouse, orders to those inside it (stim).
 - The Thunderer's second gun against flyers; the Snapvine's beam that is switched on for energy.
 - Passengers one by one, and picking up while flying past. The rally point on a transport.
 - An overcharge for the Dew Still, recall at the Bloomwood.
-- Moss that dries up slowly, not at once.

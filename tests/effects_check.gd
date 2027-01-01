@@ -41,7 +41,6 @@ func _init() -> void:
 		await kinds()
 	if part in ["", "clips"]:
 		await clips()
-		growth()
 	if part in ["", "battle"]:
 		await battle()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -72,7 +71,7 @@ func tables() -> void:
 	gone.clear()
 	var areas := found('_zone\\("(\\w+)"').merged(found('"k": "(\\w+)"'))
 	for z: String in areas:
-		if not Looks.ZONES.has(z) and not Looks.ZONES_ELSEWHERE.has(z):
+		if not Looks.ZONES.has(z):
 			gone.append(z)
 	ok(gone.is_empty() and areas.size() > 10, "each of %d kinds of area %s" % [areas.size(), gone])
 
@@ -394,24 +393,6 @@ func clips() -> void:
 	tick(2)
 	await create_timer(1.8).timeout
 	ok(is_instance_valid(body) and body.position.y - board.ground.height_at(ship.pos) < 0.1, "a Cruiser that dies ends on the ground")
-
-
-## Moss that grows round six dens, each change of it.
-func growth() -> void:
-	for i in 6:
-		put("great_den", 0, Vector2(i % 3 * 16 - 16, i / 3 * 14 - 7)).born = w.tick
-	var worst := 0
-	var sizes := {}
-	for i in 900:
-		w.step()
-		var t := Time.get_ticks_usec()
-		board.fx.moss.show_all(w, 0.0, 0.05)
-		t = Time.get_ticks_usec() - t
-		worst = maxi(worst, t)
-		sizes[board.fx.moss.patches] = true
-	ok(sizes.size() > 3, "moss spreads, on %d patches at last" % board.fx.moss.patches)
-	print("note  the worst change of it took %.1f ms" % (worst / 1000.0))
-	clear()
 
 
 func battle() -> void:

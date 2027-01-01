@@ -114,7 +114,7 @@ func step() -> void:
 	if tick % 6 == 0:
 		_show_sight()
 	if probing: probe.call("sight")
-	if moss_changed >= tick - 1 or tick % (TICK * 2) == 0:
+	if fields_changed >= tick - 1 or tick % (TICK * 2) == 0:
 		_grounds()
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
@@ -462,7 +462,7 @@ func _reap() -> void:
 	for u in fallen:
 		if u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
-			moss_changed = tick
+			fields_changed = tick
 		_houses.erase(u)
 		by_id.erase(u.id)
 		units.erase(u)

@@ -417,9 +417,7 @@ func t_build_of_the_others() -> void:
 	field("shepherd")
 	settle("great_den")
 	w.players[0].ore = 5000.0
-	w.spawn("tumor", 0, MID + Vector2(-20.5, 0.5)).born = -9999
-	w._grounds()
-	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "", "beasts also wherever there is moss")
+	eq(w.command(0, {"c": "build", "k": "bone_altar", "p": MID + Vector2(-20, 4)}), "Too far from your base", "beasts near a hall")
 	field("gardener")
 	w.players[0].ore = 5000.0
 	eq(w.command(0, {"c": "build", "k": "bower", "p": MID}), "Too far from your base", "plants not just anywhere")

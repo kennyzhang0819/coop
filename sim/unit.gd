@@ -103,7 +103,6 @@ var holds := false # told to, and does
 var heavy := false # does not give way
 var helps := false # heals or charges others, or locks on by itself
 var each_tick := false # a building, or helps
-var mossy := false # moss makes it faster
 var w_ground := -1 # which weapon for whom
 var w_air := -1
 
