@@ -245,7 +245,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 			if err == "":
 				play.marks.order(p, true)
 		"ping":
-			play.ping(p)
+			play.words.say(p)
 	if err == "":
 		_used()
 
@@ -335,6 +335,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				play.look(p)
 	elif e is InputEventKey:
 		if e.pressed:
+			if play.words.held():
+				if e.keycode == KEY_ESCAPE:
+					play.words.away()
+				return
 			var was := aim
 			_key_down(e)
 			if not e.echo and aim != was:
@@ -374,11 +378,16 @@ func _button(e: InputEventMouseButton) -> void:
 	if not e.pressed:
 		if left:
 			_on_map = false
-			if boxing:
+			if play.words.held():
+				play.words.let_go(e.position)
+			elif boxing:
 				boxing = false
 				_let_go(e)
 			else:
 				play.hud.press(e.position, false, e)
+		return
+	if play.words.held(): # the other button puts it away
+		play.words.away()
 		return
 	var spot: Vector2 = play.hud.minimap.place(e.position)
 	if spot != Vector2.INF:
@@ -387,7 +396,7 @@ func _button(e: InputEventMouseButton) -> void:
 		elif not left:
 			smart(null, spot)
 		elif e.alt_pressed:
-			play.ping(spot)
+			play.words.press(e.position, spot)
 		elif aim.is_empty() or aim.t == "build":
 			_on_map = true
 			play.look(spot)
@@ -411,7 +420,7 @@ func _button(e: InputEventMouseButton) -> void:
 		else:
 			quit_aim()
 	elif e.alt_pressed and aim.is_empty():
-		play.ping(play.board.cam.pick(e.position))
+		play.words.press(e.position, play.board.cam.pick(e.position))
 	elif not aim.is_empty():
 		fire(target(e.position), play.board.cam.pick(e.position))
 	else:
