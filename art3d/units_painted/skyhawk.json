@@ -1,10 +1,10 @@
 {
  "faction": "humans",
- "height": 0.98,
- "wide": 2.66,
- "tris": 6622,
- "parts": 57,
- "bones": 23,
+ "height": 0.76,
+ "wide": 2.53,
+ "tris": 7758,
+ "parts": 61,
+ "bones": 35,
  "s_stride": 1.4,
  "air": true,
  "down": 0.85,
@@ -50,6 +50,14 @@
   },
   "s_death": {
    "seconds": 1.4,
+   "loop": false
+  },
+  "death3": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "s_death2": {
+   "seconds": 1.5,
    "loop": false
   }
  }

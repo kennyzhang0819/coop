@@ -190,13 +190,13 @@ Six of them: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole and the hall, B
 | Archer | 10.4k | `death2`, `death3`, painted `stim` | `tip`, 0.14 s |
 | Sapper (painted 11.3k) | 10.1k | `death2`, `death3`, painted `stim_heavy` | `tip`, 0.17 s |
 | Howitzer | 15.2k | `death2`, `death3`, `set`, `s_idle`, `s_attack` | `tip`, 0 s |
-| Skyhawk | 6.6k | `death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
+| Skyhawk (painted 7.8k, a hawk) | 6.6k | `death2`, painted `death3`, `s_death2`, `set`, `s_idle`, `s_walk`, `s_attack`, `s_death` | `tip` then `tip2`, 0 and 0.2 s; landed both at once, from the guns |
 | Mechanic | 11.5k | `death2`, `work` | hits at 0.2 s |
 | Citadel | 11.4k | `idle` and `death` only | pictures of 2048, 12 MB |
 
 - `men.py` holds what men share: the rig, a run, two ways to die, holding a tool with both hands, plated boots, tubes of armour.
 - HD units turn instead of jumping round. One with a bone `turret` looks with that first; the hull follows only when it drives, or when the turret is far round. A sieged Howitzer keeps its hull still. (`_steer` in `view/units3d.gd`.)
-- A landed form may have a death of its own: `s_death`.
+- A landed form may have deaths of its own: `s_death`, and `s_death2` and `s_death3` by what killed it.
 - `m.zoom` makes a finished unit larger, its clips and stride with it.
 
 **Blown apart**: `death2` of Archer, Sapper and Howitzer, for shells. `tear(p, s, torn, [(bone, velocity, spin, height, how it lies)])` in `model.py` throws the pieces. Clay stretches when bones part, so either the limb ends in a piece of its own, a ball in the joint (the Archer's gloves and boots), or the clay in a closed tube of armour hangs on a `flesh.` bone that stays behind, shrunk into the stump (the Sapper). `wound(at)` paints a red core with an end of bone, `torn(radius)` a hole in metal that still glows, both only where the whole body hides them: in the socket of a joint, inside a tube, under the turret.

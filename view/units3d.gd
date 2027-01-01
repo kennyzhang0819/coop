@@ -101,7 +101,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				how.erase(id)
 				var pre: String = Defs.UNITS[o.kind].pre
 				if pre != "" and o.play.has_animation(pre + "death"):
-					end = pre + "death"
+					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
 				if o.fine:
