@@ -2,7 +2,7 @@
 
 Nothing but the map's corner and a few numbers until something is selected. Then one stroke of ink is pulled along the lower edge, as long as what there is to say. Chosen from three: docs/hud-ideas.md.
 
-Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses a worker builds](images/hud/stroke-build-1280x720.jpg).
+Ten seconds of playing: [stroke-clip.mp4](images/hud/stroke-clip.mp4). Pictures: [nobody selected](images/hud/stroke-idle-1600x900.jpg), [a small army](images/hud/stroke-small-1600x900.jpg), [a kind opened](images/hud/stroke-open-1600x900.jpg), [a house](images/hud/stroke-house-1600x900.jpg); at 1280x720 [an army](images/hud/stroke-army-1280x720.jpg) and [the houses one can build](images/hud/stroke-build-1280x720.jpg).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -58,6 +58,10 @@ Behind the red book, or F10: size of the HUD (70 to 110%, above that the left of
 - **Quick cast** (settings, off at first): the key shows it while it is held and casts at the pointer when it is let go. Escape or a right click puts it away. With Shift it is queued and stays in hand.
 
 Once cast, what takes time to land lies on the ground as its zone does, in the colour of its owner (`view/zones3d.gd`).
+
+## Over a house that makes units
+
+`view/signs.gd`: a dab for each kind, as on the card. A golden ring: goes on until it is stopped; its bright part is how far he is. In pale ink: only this one. Ringed in red beside them what the house waits for: ore, oil, or the army is full; anything else is said in words.
 
 ## The pointer
 
