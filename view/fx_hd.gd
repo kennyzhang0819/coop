@@ -8,6 +8,7 @@ const Hd := preload("res://view/hd.gd")
 const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
 const Arms := preload("res://view/fx_arms.gd")
+const Hearths := preload("res://view/hearths3d.gd")
 
 # what a fight asks for; PAINTED says which painted film answers
 const BOOM := 0
@@ -77,6 +78,7 @@ const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
 var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
+var hearths := Hearths.new(self) ## smoke and sparks of houses
 var ribbons: Pool
 var rays: Pool
 var shards: Pool
@@ -96,6 +98,7 @@ var _grounds: Array[Vector3] = [] # linear, by role
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
 var plain := 1.0 ## how large ordinary blows are: half when forty or more fight, so that the spells stand out
+var _passed := 0.0 # seconds since the last frame
 var _during: Array = [] # [from, seconds, what to draw(age, delta)]
 
 
@@ -1713,6 +1716,7 @@ func _show_ripples() -> void:
 
 func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	world = w
+	_passed = delta
 	var due := _todo
 	_todo = [] # what is done now may ask for more
 	for t: Array in due:
@@ -1747,6 +1751,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_risen()
 	_show_runs(get_process_delta_time())
 	_show_during(get_process_delta_time())
+	hearths.show_all(world, _passed)
 	spells.show_all(get_process_delta_time())
 	super()
 
