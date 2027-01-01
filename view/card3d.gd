@@ -122,7 +122,7 @@ func _houses(race: String) -> Array:
 		var d: Dictionary = all[k]
 		if d.race == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and not k in out:
 			out.append(k)
-	return out.filter(func(k: String) -> bool: return not all[k].has("nobuild"))
+	return out
 
 
 func _to_build(k: String) -> Dictionary:
