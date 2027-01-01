@@ -6,7 +6,7 @@
 
 ## Who is painted
 
-One body a kind; the view takes the best there is. 11 are painted, 11 are HD, 93 are simple.
+One body a kind; the view takes the best there is. 13 are painted, 9 are HD, 93 are simple.
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
