@@ -147,8 +147,8 @@ def face():
 
     def brim(u, v):
         a = TAU * u
-        r = 0.14 + 0.28 * v + 0.02 * np.sin(a * 3) * v
-        return np.stack([o[0] - 0.02 + r * np.cos(a), r * np.sin(a), o[2] + 0.20 + 0.05 * np.cos(a * 2 + 0.6) * v ** 2 - 0.05 * v + 0.16 * r * np.cos(a)], -1)
+        r = 0.14 + 0.28 * v * (1 - 0.52 * np.clip(np.cos(a), 0, 1)) + 0.02 * np.sin(a * 3) * v       # short before, so that one sees the face
+        return np.stack([o[0] - 0.02 + r * np.cos(a), r * np.sin(a), o[2] + 0.20 + 0.05 * np.cos(a * 2 + 0.6) * v ** 2 - 0.05 * v + 0.34 * r * np.cos(a)], -1)
     out.append(sheet(brim, (20, 3), (90, 24), 0.022, felt).on("gourd").set(name="brim", dens=0.9, through=0.3))
     out.append(limb([o + (-0.02, 0, 0.17), o + (-0.02, 0, 0.32), o + (-0.06, 0.02, 0.50), o + (-0.17, 0.03, 0.62), o + (-0.29, 0.02, 0.58)], [0.185, 0.155, 0.095, 0.050, 0.012], (10, 7), (40, 60), felt, up=(0, 1, 0)).on("gourd").set(name="hat", dens=0.9))
     band = lambda c_: plain(c_, mix(tile(c_, "#8f7a4c"), tile(c_, "#5d4c2e"), step(0.3, 0.45, np.abs((c_.q[:, 0] / 0.06) % 1 - 0.5))), 0.9, edge="#cdb578", edgy=0.5)

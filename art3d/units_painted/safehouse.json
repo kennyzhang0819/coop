@@ -1,0 +1,18 @@
+{
+ "faction": "humans",
+ "height": 3.1,
+ "wide": 3.0,
+ "tris": 5988,
+ "parts": 59,
+ "bones": 13,
+ "clips": {
+  "idle": {
+   "seconds": 9.0,
+   "loop": true
+  },
+  "death": {
+   "seconds": 2.2,
+   "loop": false
+  }
+ }
+}

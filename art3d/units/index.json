@@ -57,22 +57,6 @@
    }
   }
  },
- "counting_house": {
-  "faction": "humans",
-  "height": 2.78,
-  "wide": 2.94,
-  "tris": 3120,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "dew_still": {
   "faction": "plants",
   "height": 1.76,
@@ -353,22 +337,6 @@
    },
    "death": {
     "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
- "safehouse": {
-  "faction": "humans",
-  "height": 2.85,
-  "wide": 2.94,
-  "tris": 2712,
-  "clips": {
-   "idle": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.4,
     "loop": false
    }
   }
