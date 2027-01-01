@@ -181,8 +181,6 @@ func on_screen(p: Vector3) -> Vector2:
 
 ## A box round a building, as it stands on the screen.
 func hull(u: RefCounted) -> PackedVector2Array:
-	if play.board.units.has_method("outline"):
-		return play.board.units.outline(u, play.board.cam)
 	var f := foot(u)
 	var h: Vector2 = Vector2(u.r, float(u.d.get("bh", u.d.b)) / 2.0)
 	var up: float = 0.9 if u.d.has("resource") else u.r * 1.15
@@ -196,34 +194,12 @@ func hull(u: RefCounted) -> PackedVector2Array:
 
 ## The body of a unit on the screen: x, y and radius.
 func body(u: RefCounted) -> Vector3:
-	if play.board.units.has_method("body"):
-		return play.board.units.body(u, play.board.cam, play.hud.px(9))
 	return pick.body(u)
 
 
 ## Who is under a point of the screen.
 func at(screen: Vector2, but := Callable(), sure := false) -> RefCounted:
-	if not play.board.units.has_method("body"):
-		return pick.at(screen, but, sure)
-	var land: Vector2 = play.board.cam.pick(screen)
-	var best: RefCounted = null
-	var low := INF
-	for u: RefCounted in play.world.units:
-		if u.hp <= 0.0 or absf(u.pos.x - land.x) > 7.0 or absf(u.pos.y - land.y) > 9.0 or not shown(u) or (but.is_valid() and not but.call(u)):
-			continue
-		var s := INF
-		if u.structure or u.d.has("resource"):
-			if Geometry2D.is_point_in_polygon(screen, hull(u)):
-				s = 1000.0 - foot(u).z
-		else:
-			var b := body(u)
-			var off := (screen - Vector2(b.x, b.y)).length() / b.z
-			if off <= 1.0:
-				s = off
-		if s < low:
-			low = s
-			best = u
-	return best
+	return pick.at(screen, but, sure)
 
 
 func in_sight(u: RefCounted) -> bool:
