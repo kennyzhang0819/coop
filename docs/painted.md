@@ -18,7 +18,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
-**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg). Simple, to be made: Glass Bud, Lattice.
+**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg), [Glass Bud](images/units/glass_bud.jpg), [Lattice](images/units/lattice.jpg).
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
 

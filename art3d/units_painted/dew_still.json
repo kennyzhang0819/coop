@@ -2,9 +2,22 @@
  "faction": "plants",
  "height": 2.28,
  "wide": 1.78,
- "tris": 6100,
- "parts": 43,
- "bones": 28,
+ "tris": 6164,
+ "parts": 44,
+ "bones": 33,
+ "fills": {
+  "turn": [
+   "puddle3",
+   "puddle2",
+   "puddle1",
+   "puddle0"
+  ],
+  "with": "shine",
+  "any": [
+   "drop0",
+   "drop1"
+  ]
+ },
  "clips": {
   "idle": {
    "seconds": 7.0,

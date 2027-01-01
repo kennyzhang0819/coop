@@ -1735,3 +1735,9 @@ func count() -> Dictionary:
 	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size()})
 	c.merge(spells.count())
 	return c
+
+
+func _on_trained(e: Dictionary) -> void:
+	var u: RefCounted = world.unit(e.u)
+	if u == null or not sees(e.pos) or landing.has(u.id) or not spells.come_out(u):
+		super(e)

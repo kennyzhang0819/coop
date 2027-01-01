@@ -9,6 +9,7 @@ const Lod := preload("res://view/lod3d.gd")
 const Dyes := preload("res://view/dyes.gd")
 const Turn := preload("res://view/turn3d.gd")
 const Ripe := preload("res://view/ripe3d.gd")
+const Fills := preload("res://view/fills3d.gd")
 const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const FLY := 3.0
@@ -103,6 +104,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			if not near:
 				continue
 		_pose(o, u, world.tick)
+		if o.has("fills"):
+			o.fills.watch(u, world.tick, delta)
 		if o.has("ripe"):
 			o.ripe.watch(u, world.tick, delta)
 		if u.structure and u.d.armed and o.play != null:
@@ -125,6 +128,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					end = pre + (end if o.play.has_animation(pre + end) else "death")
 				o.play.speed_scale = 1.0
 				o.play.play(end, 0.1)
+				if o.get("look", "") in ["cloak", "seen", "stasis"]: # the dead are not veiled, or one would not see them wither or burn
+					for m: MeshInstance3D in o.meshes:
+						m.material_override = null
+						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				if o.fine:
 					_wither(o, Hd.facts[Hd.pick(o.art, id)].clips.get(end, {}).get("fades", []))
 				if o.air: # its clip tumbles, and the ground is below
@@ -381,6 +388,7 @@ func _stand(u: RefCounted) -> Dictionary:
 	if o.fine:
 		Habits.on(o, facts_of(u.d.art))
 		Ripe.on(o, facts_of(u.d.art))
+		Fills.on(o, facts_of(u.d.art))
 	return o
 
 

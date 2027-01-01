@@ -86,6 +86,7 @@ var strokes: Pool
 var strokes_now: Pool
 var bodies := {} # mesh -> pool
 var who: Array[GDScript] = []
+const OUT_OF := {"ring_dock": [Vector3(0, 1.66, -0.14), Vector3(0, 0.69, 0.72)]} # where the ring is, from the foot of the house, and where it looks
 var flying := {} # unit -> {from, to, born, life, high}: bodies that the sim has moved at once and one sees go
 
 var _calls := {} # name of a function -> the file that has it
@@ -289,6 +290,21 @@ func fly(u: RefCounted, from: Vector2, seconds: float, high: float) -> void:
 	flying[u.id] = {"from": from, "born": fx.now, "life": seconds, "high": high}
 
 
+## What was made in a house with a ring comes out of the ring, small at first, and bends down to where the sim has it. False if there is no such house here.
+func come_out(u: RefCounted) -> bool:
+	if not u.air:
+		return false
+	for h: RefCounted in fx.world.units:
+		if OUT_OF.has(h.d.art) and h.owner == u.owner and h.pos.distance_to(u.pos) < h.r + 1.6 and h.built >= 1.0:
+			var at: Vector3 = fx.land_at(h.pos) + OUT_OF[h.d.art][0]
+			flying[u.id] = {"from": h.pos, "born": fx.now, "life": 1.3, "high": 0.0, "ring": at, "fore": OUT_OF[h.d.art][1]}
+			fx.puff(fx.Looks.GLOW, at, Vector3.ZERO, 1.1, 0.3, 0.45, Color(1.0, 0.78, 0.40, 0.8))
+			for i in 7:
+				fx.puff(fx.Looks.PETAL, at + fx.spread(0.5, 0.4), OUT_OF[h.d.art][1] * 1.6 + fx.spread(0.9, 0.6), 0.15, 0.09, 0.9, Color(0.95, 0.90, 0.72), 1.5, 0.8, 4)
+			return true
+	return false
+
+
 ## As fly(), for who is on his way in the sim as well.
 func hop(u: RefCounted, seconds: float, high: float) -> void:
 	fly(u, Vector2.INF, seconds, high)
@@ -409,9 +425,18 @@ func show_all(_delta: float) -> void:
 		var k: float = (fx.now - f.born) / f.life
 		var o: Variant = fx.units.by_id.get(id)
 		if k >= 1.0 or o == null:
+			if o != null and f.has("size"):
+				o.n.scale = f.size
 			flying.erase(id)
 			continue
 		var to: Vector3 = o.n.position
+		if f.has("ring"):
+			if not f.has("size"):
+				f["size"] = o.n.scale
+			o.n.scale = f.size * smoothstep(-0.25, 0.55, k)
+			var e := smoothstep(0.0, 1.0, k)
+			o.n.position = f.ring.lerp(f.ring + f.fore * 1.5, e).lerp((f.ring + f.fore * 1.5).lerp(to, e), e)
+			continue
 		if f.from == Vector2.INF: # the sim itself takes him there, only the height is missing
 			o.n.position.y += 4.0 * k * (1.0 - k) * f.high
 			continue

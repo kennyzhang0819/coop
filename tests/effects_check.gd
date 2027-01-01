@@ -327,6 +327,19 @@ func clips() -> void:
 		for u: RefCounted in [mark, one, house]:
 			w.gone(u)
 		tick(1)
+	var dock := put("ring_dock", 0, Vector2(-14, 24))
+	var made: RefCounted = w.deliver(dock, "kite_bloom")
+	w.emit("trained", made.pos, {"u": made.id, "owner": 0, "kind": "kite_bloom"})
+	tick(3)
+	var ring := Vector3(dock.pos.x, board.units.by_id[dock.id].n.position.y + 1.66, dock.pos.y)
+	var first: float = by[made.id].n.scale.x
+	ok(by[made.id].n.position.distance_to(ring) < 1.0 and first < 0.8, "what the Ring Dock made is seen in its ring, small (%.2f from it, %.2f)" % [by[made.id].n.position.distance_to(ring), first])
+	tick(40)
+	var shown_at: Vector3 = by[made.id].n.position
+	ok(Vector2(shown_at.x, shown_at.z).distance_to(made.pos) < 0.05 and by[made.id].n.scale.x > 0.9 and not board.fx.spells.flying.has(made.id), "and then is where the sim has it, and whole (%.2f)" % by[made.id].n.scale.x)
+	w.gone(made)
+	w.gone(dock)
+	tick(1)
 	for k: String in ["blight_spine", "blight_spore"]:
 		var at := Vector2(-14 if k == "blight_spine" else 2, 24)
 		var post := put(k, 2, at)

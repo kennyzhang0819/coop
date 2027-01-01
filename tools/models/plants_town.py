@@ -229,3 +229,5 @@ def lattice():
         m.add(facet(lay(x, z), 0.34 if big else 0.25, 0.2 if big else 0.15, tilt=(0, 0.45, 1), low=0.9), bone="web")
     m.add(facet((0, -0.86, 0.34), 0.24, 0.13), bone="base")
     finish(m, 3, lambda t: {"web": dict(p=(0, 0, 0.02 * wave(t)), r=(1.5 * wave(t, 1, 0.2), 0, 0), s=1 + 0.01 * wave(t, 2))}, lambda t: sink(t, "web", low=1.0))
+
+

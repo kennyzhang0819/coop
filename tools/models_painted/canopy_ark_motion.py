@@ -258,6 +258,6 @@ def clips(m):
     m.clip("timewarp", 2.6, timewarp, False, trail(False), hit=0.28, upper="body")
     m.clip("recall", 2.8, recall, False, trail(False), hit=0.28, upper="body")
     m.clip("grow", 4.5, grow, False)
-    m.clip("death", 4.0, wither, False, trail(False, trees=False), fades=[0.6, 3.5])
+    m.clip("death", 4.0, wither, False, trail(False, trees=False), fades=[0.3, 2.3])
     m.clip("death2", 3.2, shatter, False, trail(False, trees=False))
     m.clip("death3", 3.6, burn, False, trail(False, trees=False))
