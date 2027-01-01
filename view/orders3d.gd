@@ -334,9 +334,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	if play.menu_open():
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			play.hud.press(e.position, e.pressed, e)
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed:
+			var s: Dictionary = play.hud.spot_at(e.position)
+			if s.has("alt"):
+				s.alt.call()
 		elif e is InputEventKey and e.pressed and not e.echo:
 			if play.hud.menu.waits != "":
 				play.hud.menu.caught(e)
+			elif play.hud.menu.page == "start" and play.hud.menu.start.key(e):
+				pass
 			elif e.keycode == KEY_ESCAPE or Keys.who(Keys.combo(e)) == "menu":
 				play.hud.menu.back()
 			elif Keys.who(Keys.combo(e)) == "full":
