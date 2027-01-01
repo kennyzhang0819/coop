@@ -5,12 +5,13 @@ import json
 import math
 import os
 import random
+import struct
 
 LOW = 0.36  # one steps over it
 TAN = 0.6745  # of the camera: metres north hidden by a metre of height (tests/painted_check.gd)
 THIN = ("signpost", "banner", "cloth_banner", "lamp_post", "line", "wick")
 L, O, S = "painted/leaves/", "painted/old/", "painted/stones/"
-# [piece, x, y to the south, turn, size, up]; a name without a path is one of props.py
+# [piece, x, y to the south, turn, size, up]; a name without a path is one of moor_props.py
 SCENES = {
     "well": [("well", 0, -0.3, 8), ("fence_a", -0.4, -1.75, 3), ("handcart", 2.45, 0.35, -18), ("barrels", -2.1, -0.2, 0), ("sacks", -1.5, 1.1, 20), ("pots", 1.5, 1.35, 0, 0.9), (L + "fern_a", -3.0, 0.9, 0), (L + "bush_a", 2.2, -1.5, 0)],
     "trader": [("stall", 0, -0.4, 4), ("cloth_awning", 0, -0.4, 4), ("crates", -2.55, -0.3, 15), ("barrels", 2.5, -0.5, 30), ("pots", 2.2, 1.0, 0), ("sacks", -1.9, 1.15, 0), ("crate_open", 0.3, 1.4, -12, 0.9), (L + "bush_b", -2.6, -1.8, 0), ("lamp", 1.75, 0.45, 0)],
@@ -38,9 +39,37 @@ SCENES = {
     "boards": [("planks", 0, 0, 0), ("sherds", 1.2, 0.5, 0)],
 }
 MORE = {"lamp": [("painted/props/lamp_post", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 0.95, 2.28)], "fire": [("painted/props/campfire", 0, 0, 0, 1.0, 0.0), ("painted/lit/wick", 0, 0, 0, 1.0, 0.12)]}
-SIZES = {("painted/props/" + k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "props.json"))).items()}
-SIZES.update({"painted/lit/wick": [-0.2, -0.2, 0.2, 0.2, 0.5], L + "fern_a": [-0.7, -0.6, 0.7, 0.6, 1.2], L + "fern_b": [-0.6, -0.5, 0.6, 0.5, 0.7], L + "bush_a": [-0.8, -0.7, 0.8, 0.7, 1.2], L + "bush_b": [-0.8, -0.7, 0.8, 0.7, 1.2],
-              "painted/timber/log": [-2.6, -0.9, 2.2, 0.9, 1.0], "painted/caps/cap_a": [-0.5, -0.5, 0.5, 0.5, 0.8], "painted/caps/cap_b": [-0.5, -0.5, 0.5, 0.5, 0.6], "painted/posies/bed_a": [-0.8, -0.6, 0.8, 0.6, 0.3], "painted/timber/boat": [-2, -0.9, 2, 0.9, 0.9]})
+
+
+def sizes(root):
+    """Of every baked piece: [x0, y0, x1, y1, height], y to the south, from the files themselves."""
+    out = {}
+    for folder, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".glb"):
+                raw = open(os.path.join(folder, f), "rb").read()
+                j = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+                name = os.path.relpath(os.path.join(folder, f[:-4]), root).replace(os.sep, "/")
+                for n in j["nodes"]:
+                    if "mesh" in n:
+                        q = [j["accessors"][p["attributes"]["POSITION"]] for p in j["meshes"][n["mesh"]]["primitives"]]
+                        lo, hi = [min(a["min"][k] for a in q) for k in range(3)], [max(a["max"][k] for a in q) for k in range(3)]
+                        out[name + "/" + n["name"]] = [round(v, 2) for v in (lo[0], lo[2], hi[0], hi[2], hi[1])]
+    return out
+
+
+SIZES = sizes(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art3d", "hd"))
+for k_, v_ in list(SIZES.items()):  # the foundry's pieces come in layers of one name, listed as brick
+    if k_.startswith(("painted_foundry/iron/", "painted_foundry/brass/", "painted_foundry/lit/")) and not k_.endswith("crane"):
+        b_ = "painted_foundry/brick/" + k_.split("/")[-1]
+        o_ = SIZES.get(b_, v_)
+        SIZES[b_] = [min(o_[0], v_[0]), min(o_[1], v_[1]), max(o_[2], v_[2]), max(o_[3], v_[3]), max(o_[4], v_[4])]
+
+
+P_, T_ = "painted/props/", "painted/timber/"
+SHORES = ([(P_ + "jetty", 0, 1.9, 0, 1.0, 0.0), (T_ + "boat", 2.6, 2.3, 15, 1.0, -0.62), (P_ + "traps", -2.0, 0.9, 0, 1.0, -0.4)],
+          [(P_ + "net", 0, 1.4, 6, 1.0, -0.5), (P_ + "traps", 2.3, 1.1, 0, 0.9, -0.45)],
+          [(T_ + "boat", 0, 1.9, 72, 1.0, -0.62), (T_ + "log", -2.8, 1.8, 10, 0.7, -0.75)])
 
 
 class Places:
@@ -64,7 +93,7 @@ class Places:
             if any(self.cell(*p) for p in core):
                 return "stands where one walks"
         else:
-            return "" if all(self.cell(*p) == self.cell(x, y) for p in pts) else "lies over an edge"
+            return "" if "fern" in name or all(self.cell(*p) == self.cell(x, y) for p in pts) else "lies over an edge"
         if name in THIN:
             return ""
         hit = set()
@@ -112,6 +141,68 @@ class Places:
             u, t = (-u, -t) if flip else (u, t)
             size, up = (more + [1.0, 0.0][len(more):])[:2] if len(more) < 2 else more
             self.put(piece, x + u * c + v * s, y - u * s + v * c, t + turn, size, foot + up)
+
+    def fill(self, seed, islands, themes, apart=6.6):
+        """Scenes on blocked islands (`islands` of rules.py), several on a wide one, the same never twice side by side. themes: f(x, y) -> names."""
+        r = random.Random(seed)
+        last, made = [], 0
+        for x0, y0, x1, y1, tier, size in islands:
+            w, h = x1 - x0, y1 - y0
+            if min(w, h) < 4:
+                self.scene("lamp_", (x0 + x1) / 2, (y0 + y1) / 2, 0, float(tier))
+                made += 1
+                continue
+            nx, ny = max(1, round(w / apart)), max(1, round(h / (apart * 0.85)))
+            for j in range(ny):
+                for i in range(nx):
+                    x, y = x0 + w * (i + 0.5) / nx, y0 + h * (j + 0.5) / ny
+                    if self.cell(x, y) or any(math.hypot(x - a, y - b) < 5 for a, b in self.taken):
+                        continue
+                    names = [n for n in themes(x, y) if n not in last] or list(themes(x, y))
+                    name = r.choice(names)
+                    last = (last + [name])[-3:]
+                    self.scene(name, x, y, r.uniform(-18, 18), float(tier), (min(6.6, w), min(5.2, h)), r.random() < 0.5)
+                    made += 1
+        return made
+
+    def shores(self, seed, water, apart, sets):
+        """Things at the water where it lies south of the land, so that one sees them: sets of [piece, x, y, turn, size, up] from the edge."""
+        r = random.Random(seed)
+        got = []
+        spots = []
+        for x0, y0, x1, y1 in water:
+            for x in range(max(3, x0 + 2), min(self.C.shape[1] - 3, x1 - 2)):
+                for y in range(max(2, y0), min(self.C.shape[0] - 5, y1 - 4)):
+                    if self.C[y - 1, x] == 1 and not self.C[y:y + 5, x - 2:x + 3].any():
+                        spots.append((x + 0.5, float(y)))
+        r.shuffle(spots)
+        for x, y in spots:
+            if any(math.hypot(x - a, y - b) < apart for a, b in got):
+                continue
+            for piece, u, v, turn, size, up in sets[len(got) % len(sets)]:
+                self.one(piece, x + u, y + v, turn, size, up, 0.0)
+            got.append((x, y))
+        return len(got)
+
+    def feet(self, seed, apart):
+        """At the foot of cliffs, on the last cells nobody walks on: fallen rock, ferns, mushrooms, a stump, in clumps with gaps between, so
+        that no cliff runs out in a straight line."""
+        r = random.Random(seed)
+        h, w = self.C.shape
+        kinds = ((S + "scree_a", 0.8, 1.1), (S + "scree_b", 0.7, 1.0), (S + "stone_a", 0.8, 1.2), (L + "fern_a", 0.7, 1.0), (L + "fern_b", 0.7, 1.0), ("painted/caps/cap_a", 0.8, 1.1), (L + "bush_a", 0.7, 0.9), ("stump", 0.7, 0.9))
+        spots = [(x, y, a, b) for y in range(3, h - 3) for x in range(3, w - 3) if not self.C[y, x] for a, b in ((0, 1), (1, 0), (-1, 0))
+                 if self.cell(x + a, y + b) == 1 and any(self.cell(x - a * q, y - b * q) == 2 for q in range(1, 6))]
+        r.shuffle(spots)
+        got = []
+        for x, y, a, b in spots:
+            if any(math.hypot(x - u, y - v) < apart for u, v in got) or any(math.hypot(x - u, y - v) < 3.5 for u, v in self.taken):
+                continue
+            got.append((x, y))
+            for i in range(r.randint(2, 4)):  # along the cliff, the first the largest
+                kind, lo, hi = r.choice(kinds[:3] if i == 0 else kinds)
+                t = (i - 1) * r.uniform(0.9, 1.4)
+                self.put(kind, x + 0.5 + b * t - a * r.uniform(0.0, 0.5), y + 0.5 + a * t - b * r.uniform(0.0, 0.5), r.randrange(360), r.uniform(lo, hi) * (1.1 if i == 0 else 0.8), 0.0)
+        return len(got)
 
     def strips(self, seed, apart):
         """Lamps and banners on the narrow rock beside ramps and along cliffs, where nothing wider has room."""
@@ -175,3 +266,31 @@ class Places:
             self.scene(r.choice(names), cx, cy, {"north": 0, "west": 25, "east": -25}[side], 2.0 if self.C[y, x] == 2 else 0.0, (w, h), r.random() < 0.5)
             made += 1
         return made
+
+
+def fits(props, placed, names, box, foot, folder, full=(), last=(), turns=(-6, 0, 5), worth=0.62):
+    """The group out of `names`, and its place in `box`, of which most may stand: [score, name, x, y, turn, size], or None. `placed` is
+    that of the artist's groups, `full` what stands there already ([x, y, r]), `last` the groups nobody wants to see again at once."""
+    x0, y0, x1, y1 = box
+    best = None
+    spots = [(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8) for i in range(1, 8) for j in range(1, 8)]
+    for name in names:
+        for size in (1.0, 0.88):
+            for turn in turns:
+                for x, y in spots:
+                    if props.cell(x, y) or any(math.hypot(x - a, y - b) < c + 1.2 for a, b, c in full):
+                        continue
+                    ok = room = 0.0
+                    for piece, a, b, t, q, up in placed(name, x, y, turn, size):
+                        p = folder + piece
+                        z = SIZES.get(p, [-0.5, -0.5, 0.5, 0.5, 0.5])
+                        area = (z[2] - z[0]) * (z[3] - z[1]) * max(0.5, z[4])
+                        room += area
+                        if up < 1 and not any(math.hypot(a - u, b - v) < w for u, v, w in full) and not props.may(p, a, b, t, q, foot):
+                            ok += area
+                        elif up >= 1:
+                            room -= area
+                    got = ok / room + 0.02 * math.sqrt(ok) - 0.03 * (math.hypot(x - (x0 + x1) / 2, y - (y0 + y1) / 2)) - (0.5 if name in last else 0.0) + (0.02 if size == 1.0 else 0)
+                    if ok / room >= worth and (best is None or got > best[0]):
+                        best = [got, name, x, y, turn, size]
+    return best

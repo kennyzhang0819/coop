@@ -1,11 +1,12 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled, ambient_light_disabled;
+render_mode cull_disabled, depth_draw_always, specular_disabled, ambient_light_disabled;
 #include "painted_light.gdshaderinc"
 // The Marshal's Standard. COLOR: its paint, for pole and arm; on the cloth red is 0 at the left and 1 at the right, green 0 above and 1 below.
 // UV.x is 1 on the cloth.
 
 uniform float now = 0.0;
 uniform float open = 1.0; // how far the cloth has come down
+uniform float hides = 0.0; // somebody stands behind the cloth: one sees him through it
 uniform float warm = 0.0; // the beat
 uniform vec3 owner : source_color = vec3(0.88, 0.66, 0.18);
 
@@ -27,6 +28,7 @@ void vertex() {
 
 void fragment() {
 	vec3 c = own;
+	float solid = 1.0;
 	if (cloth > 0.5) {
 		vec2 q = vec2((own.r - 0.5) * 1.9, own.g * 2.7); // metres on the cloth
 		float tail = 2.7 - 0.62 * (1.0 - abs(q.x) / 0.95); // cut like a swallow's tail
@@ -47,12 +49,14 @@ void fragment() {
 		float road = step(abs(s.x), 0.10 + (s.y - 0.13) * 0.42) * step(0.13, s.y) * step(s.y, 0.86);
 		c = mix(c, pale, road);
 		c = mix(c, deep, road * step(abs(s.x), 0.035 + s.y * 0.03) * step(0.45, fract(s.y * 3.6)));
+		solid = mix(1.0, max(0.28, 0.75 * max(step(edge, 0.20), step(0.8, c.b))), hides);
 		c *= FRONT_FACING ? 1.0 : 0.8;
 		if (!FRONT_FACING) {
 			NORMAL = -NORMAL;
 		}
 	}
 	painted(c * c, 1.0, 0.0, ALBEDO, EMISSION);
+	ALPHA = solid;
 	EMISSION += c * c * (0.10 + 0.45 * warm);
 }
 

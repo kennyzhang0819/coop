@@ -362,7 +362,7 @@ def banner(m):
         m.add(sheet(fn if flip * 1 > 0 else (lambda u, v, fn=fn: fn(1 - u, v)), (10, 24), (70, 200), 0.016, dye).on("chest").set(name="banner", dens=1.1))
     for i in (4, 19):
         P = path[i] + nrm[i] * 0.040
-        ring = [P + wide * 0.112 * math.cos(a) + nrm[i] * 0.060 * math.sin(a) for a in np.linspace(0, 2 * math.pi, 21)]
+        ring = [P + wide * 0.096 * math.cos(a) + nrm[i] * 0.060 * math.sin(a) for a in np.linspace(0, 2 * math.pi, 21)]
         m.add(limb(ring, [0.016] * 21, (7, 20), (16, 100), stuff("#b9a47c", 1.25, 0.65), bump=lambda u, v: 0.004 * np.sin(v * 130 + u * 6.28)).on("chest").set(name="cord"))
     for k in range(7):
         P = path[0] + V(0.020, (k - 3) * 0.034, 0.008)
@@ -383,7 +383,7 @@ def props(m):
     way = norm((V(0.538, -0.437, 0.935) - W)[None])[0]
     k = 2.35
     at = V(0.538, -0.437, 0.935) - way * 0.055 * k
-    m.add(put(grip(hide_), k, way, tuple(d), at + np.cross(d, way) * 0.016 * k * -1, "hand.R", flip=True))
+    m.add(put(grip(hide_, index=0.55), k, way, tuple(d), at + np.cross(d, way) * 0.016 * k * -1, "hand.R", flip=True))
     m.add(lathe([(-0.05, 0.085), (-0.05, 0.125), (0.05, 0.110), (0.05, 0.080)], 16, 70, hide_, 0.010).aim(way, (0, 0, 1), tuple(W + way * 0.01)).on("hand.R").set(name="cuff", ghost=True))
 
     # left, bare: the tea
