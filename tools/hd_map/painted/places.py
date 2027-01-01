@@ -256,11 +256,11 @@ def hollow(seed):
     for i in range(n):  # a wall of wood, torn off in splinters
         a = 6.28319 * (i + r.uniform(-0.2, 0.2)) / n
         c, s = math.cos(a), math.sin(a)
-        h = 3.3 + 1.1 * math.sin(a + 0.6) + r.uniform(-0.3, 0.3)
+        h = 2.3 - 0.35 * math.sin(a) + 0.45 * math.cos(a) + r.uniform(-0.25, 0.25)  # lower behind, where it would hide somebody
         front = abs((a - 4.9 + math.pi) % 6.28319 - math.pi)  # one can look in from the front
         if front < 0.55:
             h = 0.7 + front * 1.6
-        limb(bm, [Vector((c * 2.0, s * 1.8, -0.3)), Vector((c * 1.58, s * 1.42, h * 0.35)), Vector((c * 1.40, s * 1.26, h * 0.75)), Vector((c * 1.44, s * 1.28, h)), Vector((c * 1.52, s * 1.34, h + r.uniform(0.35, 1.0)))], [0.62, 0.48, 0.40, 0.27, 0.03], 7)
+        limb(bm, [Vector((c * 2.0, s * 1.8, -0.3)), Vector((c * 1.58, s * 1.42, h * 0.35)), Vector((c * 1.40, s * 1.26, h * 0.75)), Vector((c * 1.44, s * 1.28, h)), Vector((c * 1.52, s * 1.34, h + r.uniform(0.25, 0.75)))], [0.62, 0.48, 0.40, 0.27, 0.03], 7)
     for i in range(15):
         a = 6.28319 * i / 15 + r.uniform(-0.15, 0.15)
         c, s = math.cos(a), math.sin(a)
@@ -272,9 +272,21 @@ def hollow(seed):
             q = 1.5 + (l - 1.0) * u
             z = 1.05 * (1 - u) ** 2.2 + (0.30 * math.sin(u * 7 + i) if 0 < k < 6 else 0) - 0.30 * u
             pts.append(Vector((c * q - s * b * u * u * 1.6, s * q + c * b * u * u * 0.7, z)))
-        limb(bm, pts, [0.62 * (1 - 0.82 * k / 6) for k in range(7)], 8)
+        fat = [0.62 * (1 - 0.82 * k / 6) for k in range(7)]
+        limb(bm, pts, fat, 8)
+        side = Vector((-s, c, 0))
+        for turn in (-1.15, -0.40, 0.35, 1.10):  # cords of bark along it
+            way = turn + r.uniform(-0.12, 0.12)
+            first, last = r.choice((0, 0, 1)), r.choice((4, 5, 6))
+            limb(bm, [pts[k] + (side * math.sin(way + 0.10 * k) + Vector((0, 0, math.cos(way + 0.10 * k)))) * fat[k] * 0.93 for k in range(first, last + 1)], [(0.17 if first < k < last else 0.07) * (1 - 0.10 * k) for k in range(first, last + 1)], 6)
     limb(bm, [Vector((1.35, -0.1, 1.5)), Vector((2.3, -0.5, 2.1)), Vector((3.2, -0.9, 2.0))], [0.50, 0.34, 0.20], 8)  # the branch that lives
-    limb(bm, [Vector((-1.3, 0.6, 3.2)), Vector((-2.0, 0.8, 4.3)), Vector((-2.2, 0.6, 5.0))], [0.40, 0.22, 0.07], 7)
+    for i in range(44):  # furrows: cords of bark that run from the rim into the roots
+        a = 6.28319 * (i + r.uniform(-0.3, 0.3)) / 44
+        if abs((a - 4.9 + math.pi) % 6.28319 - math.pi) < 0.5:
+            continue
+        c, s = math.cos(a), math.sin(a)
+        b = a + r.uniform(-0.10, 0.10)
+        limb(bm, [Vector((c * 2.45, s * 2.25, 0.10)), Vector((math.cos(b) * 2.06, math.sin(b) * 1.90, 0.75)), Vector((c * 1.82, s * 1.68, r.uniform(1.5, 2.0)))], [0.15, 0.12, 0.05], 5)
     return bm
 
 
@@ -294,8 +306,14 @@ def snag(seed):
 
 
 def elder():
+    brush.PALE = [2.3, 3.2, "#d8bd90"]
     sculpt.SOFT = 4
-    sculpt.bake("elder", [("hollow", hollow(1), 3000, plain, 0.05), ("snag_a", snag(2), 480, plain, 0.035), ("snag_b", snag(5), 480, plain, 0.035)], BARK, 2048, 8, 0.12)
+    sculpt.bake("snags", [("snag_a", snag(2), 480, plain, 0.035), ("snag_b", snag(5), 480, plain, 0.035)], BARK, 1024, 8, 0.12)
+    sculpt.begin()
+    brush.ROUND = True
+    sculpt.SOFT = 2
+    sculpt.bake("elder", [("hollow", hollow(1), 3600, plain, 0.045)], BARK, 2048, 8, 0.12)
+    brush.ROUND, brush.PALE = False, []
 
 
 def planks(seed, n):

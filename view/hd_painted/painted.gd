@@ -38,7 +38,8 @@ func _steps() -> void:
 	air = a
 	node.add_child(a)
 	_resources()
-	b.material("painted/rocks")
+	for k: String in ["rocks", "stones", "ore", "seep", "oil"]: # made now, so that fog reaches what a unit brings along later
+		b.material("painted/" + k)
 	materials = l.materials + b.materials + a.materials
 	materials.append_array([_crystal, _gas])
 	_water()
@@ -91,3 +92,20 @@ func _water() -> void:
 	i.position = Vector3(ground.size.x / 2.0, look.water, ground.size.y / 2.0)
 	node.add_child(i)
 	materials.append(m)
+
+
+## Ore with stones at its foot, and the seep oil is pumped from: dark, with warm breath.
+func resource(ore: bool, id: int, p: Vector2) -> Node3D:
+	if not ore:
+		var v := super(false, id, p)
+		_piece(v, "painted/oil/pool", Transform3D(Basis(Vector3.UP, id * 0.9), Vector3.ZERO))
+		return v
+	var n := Node3D.new()
+	n.position = Vector3(p.x, ground.height_at(p), p.y)
+	var turn := Basis(Vector3.UP, PI * float(id % 2) + sin(id * 2.3) * 0.14)
+	_piece(n, "painted/ore/ore_" + ["a", "b", "c", "d"][id * 3 % 4], Transform3D(turn, Vector3.ZERO))
+	for i in 3:
+		var a := i * 2.1 + id
+		var s := 0.30 + 0.12 * absf(sin(id * 1.7 + i))
+		_piece(n, "painted/stones/stone_" + ["a", "b", "c"][(i + id) % 3], Transform3D(Basis(Vector3.UP, a * 2.0).scaled(Vector3.ONE * s), Vector3(cos(a) * 0.82, -0.04, sin(a) * 0.42)))
+	return n
