@@ -118,7 +118,7 @@ func t_wrong_targets() -> void:
 		ok(not w.good_target(u, a, w.spawn("ore", 3, Vector2(50, 50))), a + " ore")
 		ok(not w.good_target(u, a, w.spawn("old_bell", 3, Vector2(50, 40))), a + " neutral")
 		if aim == "enemy":
-			ok(not w.good_target(u, a, friend), a + " a friend")
+			ok(w.good_target(u, a, friend) == (Defs.ABILITIES[a].has("friend") and not Defs.ABILITIES[a].get("only", "") in ["energy", "structure"]), a + " a friend")
 			enemy.cloaked = true
 			enemy.seen = false
 			ok(not w.good_target(u, a, enemy), a + " one unseen")

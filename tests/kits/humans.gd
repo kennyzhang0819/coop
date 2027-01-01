@@ -150,7 +150,8 @@ func t_snipe() -> void:
 	run(1.6)
 	eq(psi.hp, 1200.0 - 170.0, "+40 to psionic")
 	eq(cast(m, "snipe", foe("tank_train", 4, 4)), "Not a target for that", "only bodies")
-	eq(cast(m, "snipe", mine("archer", 1, 1)), "Not a target for that", "no friends")
+	eq(cast(m, "snipe", mine("archer", 1, 1)), "", "a friend, if one means it")
+	tell(m, {"t": "stop"})
 	var e := m.energy
 	cast(m, "snipe", t)
 	run(0.5)

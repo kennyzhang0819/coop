@@ -9,6 +9,7 @@ const DT := Defs.DT
 const BUCKET := 4
 
 const COARSE := 8
+const CLASS := 40.0 # further than anybody looks, so that whoever is of a better class of targets comes first
 const ALERT := 12.0 # COARSE * 2 less what two walk in 12 ticks
 
 const VOID := 0
@@ -54,6 +55,7 @@ var _rad := PackedFloat32Array()
 var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 4 a building, 0 none now
 var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
 var _pen := PackedFloat32Array()
+var _hurts := PackedByteArray() # whom it is a danger to: 1 ground, 2 air, 4 a building
 var _heft := PackedFloat32Array()
 var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
@@ -289,9 +291,24 @@ func _facts(u: Unit) -> void:
 		u.bomb = u.bomb or w.has("suicide")
 		u.keeps = u.keeps or w.has("keep")
 	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
+	u.hurts = u.aims if u.armed else 7
 	u.pen = 0.0
-	if not u.armed:
-		u.pen = 30.0 if u.structure else (12.0 if not u.d.has("heal") and u.d.abilities.is_empty() else 0.0)
+	if u.structure:
+		u.pen = 0.0 if u.armed else CLASS * 3.0
+	elif u.worker or not (u.armed or _dangerous(u.d)):
+		u.pen = CLASS * 2.0
+		u.hurts = 7
+
+
+## Who has no weapon but heals, casts or can take a form that has one.
+func _dangerous(d: Dictionary) -> bool:
+	if d.has("heal") or d.has("energy"):
+		return true
+	for a: String in d.abilities:
+		var ab: Dictionary = Defs.ABILITIES[a]
+		if (ab.has("aim") and not a in ["load", "unload"]) or (ab.has("to") and not Defs.UNITS[ab.to].w.is_empty()):
+			return true
+	return false
 
 
 func max_hp(u: Unit) -> float:
@@ -327,6 +344,7 @@ func _put(u: Unit) -> void:
 		_mask.resize(n)
 		_layer.resize(n)
 		_pen.resize(n)
+		_hurts.resize(n)
 		_heft.resize(n)
 		_go.resize(n)
 		_push.resize(n)
@@ -375,7 +393,23 @@ func _enlist(u: Unit) -> void:
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
-	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
+	var pen := u.pen
+	var hurts := u.hurts
+	if u.structure:
+		if u.armed:
+			if u.built < 1.0 or not u.powered or u.stunned:
+				pen = CLASS * 3.0
+				hurts = 7
+		elif not u.cargo.is_empty() and u.d.has("bunker"):
+			pen = 0.0
+	elif u.worker and not u.orders.is_empty() and u.orders[0].t in ["attack", "amove", "hold", "patrol", "repair"]:
+		pen = 0.0
+		hurts = 7 if u.orders[0].t == "repair" else u.aims
+	if not u.buffs.is_empty() and u.buffs.has("egg"):
+		pen = CLASS * 2.0
+		hurts = 7
+	_pen[s] = pen
+	_hurts[s] = hurts
 	if u.heavy:
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:

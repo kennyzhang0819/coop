@@ -197,23 +197,42 @@ func _tick_house(u: Unit, buffed: bool, fourth: bool) -> void:
 			u.cds[i] -= DT * u.m_attack
 		if not u.orders.is_empty() and u.orders[0].t == "attack": # told whom to shoot
 			var t := unit(u.orders[0].u)
-			if not may_attack(u, t) or not attack(u, t, false):
+			if not may_hit(u, t) or not attack(u, t, false):
 				u.orders.pop_front()
+				u.tgt = 0
 		elif tick >= u.wake:
 			_rest(u)
 			engage(u, 0.0)
 	if not u.cargo.is_empty() and u.d.has("bunker"):
+		var goal: Unit = unit(u.orders[0].u) if not u.orders.is_empty() and u.orders[0].t == "attack" else null
+		if goal != null and not may_hit(u, goal):
+			goal = null
+		if goal == null and not u.orders.is_empty() and u.orders[0].t == "attack":
+			u.orders.pop_front()
 		for id: int in u.cargo:
 			var c := unit(id)
 			if c != null:
 				c.pos = u.pos
 				for i in c.cds.size():
 					c.cds[i] -= DT * c.m_attack
-				if c.armed and c.d.w[0].r >= 2.0:
+				if c.armed and c.d.w[0].r >= 2.0 and not (goal != null and _shoot_told(c, goal)):
 					strafe(c)
+		if goal != null and not u.cargo.any(func(id: int) -> bool: return unit(id) != null and weapon_for(unit(id), goal) >= 0 and _can_now(unit(id), goal)):
+			u.orders.pop_front()
 	if not u.orders.is_empty() and u.orders[0].t == "cast":
 		var o: Dictionary = u.orders.pop_front()
 		run_cast(u, o)
+
+
+## One in a safehouse shoots at whom the house was told to; false if it cannot.
+func _shoot_told(c: Unit, t: Unit) -> bool:
+	var wi := weapon_for(c, t)
+	if wi < 0 or not _can_now(c, t):
+		return false
+	c.tgt = t.id
+	if c.cds[wi] <= 0.0 and not c.stunned and not c.disarmed:
+		fire(c, wi, t)
+	return true
 
 
 ## What a unit does with the first of its orders.
@@ -243,11 +262,16 @@ func _act(u: Unit) -> void:
 				strafe(u)
 		"attack":
 			var t := unit(o.u)
-			if not may_attack(u, t) or weapon_for(u, t) < 0:
-				over = true
+			if not may_hit(u, t) or weapon_for(u, t) < 0:
+				# only out of sight: to where it was last seen, and on if it shows again
+				over = not o.has("seen") or t == null or t.hp <= 0.0 or can_see(u.team, t) or not (t.seen or not t.cloaked) or u.stays or go(u, o.seen, 0.5)
 			else:
+				if u.team == 0 and t.team != 0:
+					o["seen"] = t.pos
 				u.tgt = t.id
 				over = not attack(u, t, true)
+			if over:
+				u.tgt = 0
 		"hold":
 			u.moving = false
 			_rest(u)
@@ -491,14 +515,25 @@ func _order(owner: int, c: Dictionary) -> String:
 	var add: bool = c.get("q", false)
 	if o.t == "cast":
 		return _tell_cast(them, o, add)
+	if o.t == "attack":
+		var err := ""
+		var goal := unit(o.u)
+		for u in them:
+			err = attack_error(u, goal, not add)
+			if err == "":
+				break
+		if err != "":
+			return err
 	var slots := {}
 	if o.has("p"):
 		slots = _slots(them, o.p)
 	for u in them:
 		if u.structure and o.t != "stop":
-			if o.t == "attack" and u.d.armed and may_attack(u, unit(o.u)):
-				u.tgt = o.u
-				u.orders = [{"t": "attack", "u": o.u}]
+			if o.t == "attack" and attack_error(u, unit(o.u), not add) == "":
+				if not add:
+					u.orders.clear()
+					u.tgt = o.u if u.armed else 0
+				u.orders.append({"t": "attack", "u": o.u})
 			continue
 		u.wake = 0
 		if o.t == "stop":
@@ -524,8 +559,12 @@ func _order(owner: int, c: Dictionary) -> String:
 					mine = {"t": "follow", "u": o.u}
 			"attack":
 				var t := unit(o.u)
-				if t != null and (weapon_for(u, t) < 0 or t.team == u.team):
+				if attack_error(u, t, not add) != "":
+					if t.team != 1 - u.team or u.stays: # nobody walks up to a friend that others are to kill
+						continue
 					mine = {"t": "move", "p": t.pos}
+				elif u.team == 0 and t.team != 0:
+					mine["seen"] = t.pos
 			"construct":
 				if u.kind != "mechanic" or u.mirage or unit(o.u).owner != owner or unit(o.u).built >= 1.0 or unit(o.u).d.race != "humans":
 					continue
@@ -712,7 +751,7 @@ func _tell_merge(them: Array[Unit], add: bool) -> String:
 
 
 func _queued(u: Unit, a: String) -> int:
-	return u.orders.filter(func(o: Dictionary) -> bool: return o.t == "cast" and o.a == a).size()
+	return u.orders.filter(func(o: Dictionary) -> bool: return o.t == "cast" and o.a == a).size() + (0 if u.channel.is_empty() else 1)
 
 
 ## All that decides how the game goes on, as one number: two machines that agree on it are in step.

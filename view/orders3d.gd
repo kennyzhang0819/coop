@@ -162,9 +162,10 @@ func fire(t: RefCounted, p: Vector2) -> void:
 			err = give({"t": "follow", "u": t.id} if t != null and not t.structure and t.team == 0 else {"t": "move", "p": p})
 			play.marks.order(p, true)
 		"amove":
-			if t != null and play.select.foe(t):
+			if t != null: # also one's own and the ally's
 				err = give({"t": "attack", "u": t.id})
-				play.marks.flash(t, false)
+				if err == "":
+					play.marks.flash(t, false)
 			else:
 				err = give({"t": "amove", "p": p})
 				play.marks.order(p, false)
@@ -233,7 +234,7 @@ func smart(t: RefCounted, p: Vector2) -> void:
 		return
 	_rally(t, p, all)
 	if t != null and play.select.foe(t):
-		var guns: Array = all.filter(func(u: RefCounted) -> bool: return u.structure and u.d.armed)
+		var guns: Array = all.filter(func(u: RefCounted) -> bool: return u.structure and (u.d.armed or not u.cargo.is_empty()))
 		if not guns.is_empty():
 			give({"t": "attack", "u": t.id}, guns)
 	var them := movers()
@@ -256,7 +257,10 @@ func smart(t: RefCounted, p: Vector2) -> void:
 		if not rest.is_empty():
 			give({"t": "move", "p": p}, rest)
 	elif play.select.foe(t):
-		give({"t": "attack", "u": t.id}, them)
+		if them.any(func(u: RefCounted) -> bool: return play.world.weapon_for(u, t) >= 0):
+			give({"t": "attack", "u": t.id}, them)
+		else:
+			give({"t": "move", "p": t.pos}, them)
 	elif t.structure and t.built < 1.0:
 		var smiths := men.filter(func(u: RefCounted) -> bool: return u.kind == "mechanic")
 		rest = them.filter(func(u: RefCounted) -> bool: return not u in smiths)
@@ -395,7 +399,24 @@ func target(at: Vector2) -> RefCounted:
 			return good
 	elif aim.get("t", "") in ["build", "warp", "power", "ping", "patrol"]:
 		return null
+	elif aim.get("t", "") == "amove":
+		return _victim(at)
 	return play.select.at(at)
+
+
+## Whom an attack would go for: a foe before a friend where both are under the pointer, nobody means the one he commands alone.
+func _victim(at: Vector2) -> RefCounted:
+	var sel: RefCounted = play.select
+	var us: Array = sel.mine()
+	var t: RefCounted = sel.at(at, sel.foe)
+	if t != null:
+		return t
+	return sel.at(at, func(u: RefCounted) -> bool: return not u.d.has("resource") and not u.d.has("ghost") and (us.size() != 1 or u != us[0]))
+
+
+## Whether an attack on it can be ordered.
+func can_attack(t: RefCounted) -> bool:
+	return play.select.mine().any(func(u: RefCounted) -> bool: return play.world.attack_error(u, t, not shift) == "")
 
 
 func box() -> Rect2:

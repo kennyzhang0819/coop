@@ -11,7 +11,8 @@
 | Click, box | selects; a box takes units before buildings |
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
-| Right click | what makes sense: move, attack, gather, return cargo, repair, help build, board, load, set the rally point |
+| A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend |
+| Right click | what makes sense: move, attack a foe, follow a friend, gather, return cargo, repair, help build, board, load, set the rally point |
 | Alt+click | a ping |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
 | Portraits of a group | click: only that one, Shift: not that one, Ctrl: only its kind |
@@ -71,5 +72,7 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 - Escape opens the menu when nothing is selected.
 
 ## Checks
+
+`tests/targeting_check.gd` (`-- map=moor part=friends size=1280x720`): attacks and picking on moor, foundry and mesa.
 
 `godot --headless --path . -s tests/controls_check.gd` plays with real mouse and key events at 1280x720 and 2560x1440 (`-- part=army size=1280x720` for a share). Pictures: `tools/hud_shot.gd`; its header lists the scenes.
