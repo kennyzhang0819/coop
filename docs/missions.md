@@ -53,7 +53,7 @@ Numbers: `data/missions/freight.json`, times in seconds.
 
 `World.begin({"game": "freight", ...})`. What the view needs, all of it in docs/sim.md: the events `goals`, `say` and `over`; `world.mission.goals(world)` gives objectives and clocks as `view/hud/goals.gd` takes them, `marks(world)` what the minimap shows besides what one sees (`what`: `train`, `mail`, `gate`; `p`, `life`), `score` what the page at the end shows.
 
-A new mission: a JSON with at least `name`, `map`, `text`, and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`.
+A new mission: a JSON with at least `name`, `map`, `text`, and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`. If it ever brings units of a race other than the two commanders' and `blight`, add that race to `_who_may_come` in `view/board3d.gd`, which loads their looks behind the loading picture; else the game halts when each is first seen.
 
 ## Trying it
 
