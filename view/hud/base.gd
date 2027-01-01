@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
+const Settings := preload("res://view/settings.gd")
 const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
 const MenuPart := preload("res://view/hud/menu.gd")
@@ -11,7 +12,7 @@ const NAMES := {"light": "Light", "armored": "Armored", "bio": "Biological", "me
 
 var play: Node
 var view := Vector2(1280, 720)
-var scale_of := 1.0 # 1 at 1280x720
+var scale_of := 1.0 # 1 at 1280x720, times what the player has set
 var u := 1.0 # the thickness of a line
 var panel: PanelPart
 var card: CardPart
@@ -80,6 +81,7 @@ class TopPart extends Part:
 func _init(p: Node) -> void:
 	play = p
 	layer = 5
+	Settings.load_all()
 
 
 func _ready() -> void:
@@ -102,7 +104,7 @@ func _ready() -> void:
 
 func _lay_out() -> void:
 	view = get_viewport().get_visible_rect().size
-	scale_of = clampf(minf(view.x / 1280.0, view.y / 720.0), 0.6, 6.0)
+	scale_of = clampf(minf(view.x / 1280.0, view.y / 720.0) * Settings.hud, 0.6, 6.0)
 	u = maxf(1.0, floorf(scale_of + 0.01))
 	walls.clear()
 	place_all()
@@ -111,6 +113,12 @@ func _lay_out() -> void:
 		p.size = view
 		p.lay_out()
 		p.queue_redraw()
+
+
+## After a change of the settings.
+func settle() -> void:
+	_lay_out()
+	stale()
 
 
 func solid(p: Vector2) -> bool:

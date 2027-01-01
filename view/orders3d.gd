@@ -320,7 +320,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			play.hud.press(e.position, e.pressed, e)
 		elif e is InputEventKey and e.pressed and e.keycode in [KEY_ESCAPE, KEY_F10]:
-			play.hud.menu.open(false)
+			play.hud.menu.back()
 		get_viewport().set_input_as_handled()
 		return
 	if e is InputEventMouseButton:

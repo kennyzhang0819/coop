@@ -1,6 +1,6 @@
 extends RefCounted
-## The mouse pointer: a golden arrow, a green one over what is ours, a red one over a foe; blades when an attack is aimed, a star when
-## something is cast. Painted by tools/hud/pointers.py.
+## The mouse pointer: a golden arrow, a green one over what is ours, a red one over a foe; blades when an attack is aimed, others when
+## somebody is under them whom it would hit, dim if it cannot; a star when something is cast. Painted by tools/hud/pointers.py.
 
 const Brush := preload("res://view/hud/brush.gd")
 const SIZE := 34.0 # of a 1280x720 window
@@ -36,8 +36,8 @@ func update(u: RefCounted) -> void:
 		want = "arrow_red" if foe else ("arrow_green" if u.owner == 0 else "arrow_gold")
 	if want == "aim_green" and a.t in ["cast", "power", "warp"]:
 		want = "aim_cast"
+	shape = want
 	want += ":%d" % clampi(roundi(play.hud.scale_of * SIZE), 24, 128)
-	shape = want.get_slice(":", 0)
 	if want == _now or DisplayServer.get_name() == "headless":
 		return
 	_now = want

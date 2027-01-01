@@ -52,6 +52,13 @@ func t_go_home() -> void:
 	eq(bull.hp, bull.hp_max, "and whole again")
 
 
+## Stands where it is put, whatever hits it.
+func post(u: Unit) -> Unit:
+	tough_one(still(u))
+	tell(u, {"t": "hold"})
+	return u
+
+
 func tough_one(u: Unit) -> Unit:
 	u.hp_max = 5000.0
 	u.hp = 5000.0
@@ -81,7 +88,7 @@ func t_slam() -> void:
 	camp("bull")
 	for u: Unit in all("moor_wolf"):
 		w.gone(u)
-	var a := tough_one(still(mine("archer", 0, 4)))
+	var a := post(mine("archer", 0, 4))
 	for i in 100:
 		run(0.1)
 		if count("cast") > 0:
@@ -110,7 +117,7 @@ func t_call_is_broken() -> void:
 		w.gone(u)
 	var h: Unit = all("bog_hexer")[0]
 	tough_one(h)
-	tough_one(still(mine("archer", 0, 4)))
+	post(mine("archer", 0, 4))
 	run(4)
 	ok(not h.channel.is_empty(), "he calls")
 	run(4.2)
@@ -128,7 +135,7 @@ func t_call_is_broken() -> void:
 func t_brothers() -> void:
 	camp("brothers")
 	var b: Array = all("stone_brother")
-	var a := tough_one(still(mine("archer", 0, 4)))
+	var a := post(mine("archer", 0, 4))
 	run(1)
 	ok(b.all(func(u: Unit) -> bool: return u.buff("bond")), "side by side")
 	var hp: float = b[0].hp

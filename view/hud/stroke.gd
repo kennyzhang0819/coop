@@ -11,9 +11,6 @@ const WET := 0.20 # seconds it takes to be painted
 const DRY := 0.28
 const REST := 160 # milliseconds on another kind before that one opens
 
-## Without `motion=0` on the command line, which is for whoever wants nothing to move.
-static var moves := not "motion=0" in OS.get_cmdline_user_args()
-
 var film := -1 # milliseconds, set by tools/hud_clip.gd, which draws slower than it plays
 
 var _ink := Control.new() # the stroke itself, so that it can be painted and dry apart from what lies on it
@@ -68,11 +65,11 @@ func update(delta: float) -> void:
 	var now := _ms()
 	var to := clampf((now - _born) / 1000.0 / WET, 0.0, 1.0)
 	var dry := clampf((now - _gone) / 1000.0 / DRY, 0.0, 1.0) if play.select.ids.is_empty() else 0.0
-	_wet.set_shader_parameter("to", to if moves else 1.0)
-	_wet.set_shader_parameter("dry", dry if moves else (1.0 if dry > 0.0 else 0.0))
+	_wet.set_shader_parameter("to", to if Settings.motion else 1.0)
+	_wet.set_shader_parameter("dry", dry if Settings.motion else (1.0 if dry > 0.0 else 0.0))
 	_ink.visible = dry < 1.0 and _said.has_area()
 	# words come when the ink is under them
-	var shown := clampf(to * 2.2 - 0.9, 0.0, 1.0) if moves else 1.0
+	var shown := clampf(to * 2.2 - 0.9, 0.0, 1.0) if Settings.motion else 1.0
 	panel.modulate.a = shown
 	card.modulate.a = shown
 	if now - _splash < 200:
@@ -188,7 +185,7 @@ func _powers(ci: Control) -> void:
 		var r := Rect2(mid - Vector2.ONE * big / 2.0, Vector2(big, big))
 		var st := state(p.k, r)
 		if ready:
-			var new := 1.0 - clampf((now - _ready_at.get(p.k, -9999)) / 600.0, 0.0, 1.0) if moves else 0.0
+			var new := 1.0 - clampf((now - _ready_at.get(p.k, -9999)) / 600.0, 0.0, 1.0) if Settings.motion else 0.0
 			if new > 0.0: # a splash, once, as it becomes ready
 				Brush.frame(ci, "a_dab_white", r.grow(px(4) + px(16) * (1.0 - new)), Color(Brush.GOLD, new * 0.8))
 			Brush.frame(ci, "a_dab", r.grow(px(3)), Color(1.9, 1.5, 0.9) if p.aimed else (Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE))
@@ -217,7 +214,7 @@ func _draw_ink() -> void:
 		Brush.frame(_ink, "a_dab_white", Rect2(box.end + Vector2(px(d[0]), px(d[1])) - Vector2(g, g), Vector2(g, g) * 2.0), Brush.GOLD)
 	var f := _face_box()
 	# the splash lands a little larger than it stays
-	var t := clampf((_ms() - _splash) / 180.0, 0.0, 1.0) if moves else 1.0
+	var t := clampf((_ms() - _splash) / 180.0, 0.0, 1.0) if Settings.motion else 1.0
 	Brush.frame(_ink, "a_dab_white", f.grow(px(3) + px(7) * (1.0 - t) * (1.0 - t)), _who)
 	for d: Array in [[-0.03, 0.30, 7.0], [0.10, 0.06, 5.0], [0.96, 0.10, 4.0], [-0.06, 0.52, 3.5]]: # and some drops of it beside
 		var s := px(d[2])
@@ -281,7 +278,7 @@ func draw_panel(ci: Control) -> void:
 	var cell := func(i: int) -> Vector2: return Vector2(i % per * each, i / per * px(34))
 	var high := px(48) if lines == 1 else px(33)
 	var need := fixed + per * each * (1 if things > 0 else 0)
-	var tail := px(CMD + 4) * slots(cmds)
+	var tail := _step(slots(cmds)) * slots(cmds)
 	var end := px(44) if not cmds.is_empty() else px(20)
 	var box := Rect2(start - need, view.y - px(LINE) - px(3), minf(need + tail + end, view.x - px(4) - start + need), px(LINE))
 	_paint(box, lead)
@@ -497,6 +494,11 @@ func places_of(cmds: Array) -> Array:
 	return out
 
 
+## From one command to the next: the same for all up to twelve, on a narrow screen and with a large HUD too.
+func _step(n: int) -> float:
+	return minf(px(CMD + 4), floorf((view.x / 2.0 - px(30)) / maxi(n, 12)))
+
+
 func slots(cmds: Array) -> int:
 	return 0 if cmds.is_empty() else places_of(cmds).max() + 1
 
@@ -506,11 +508,8 @@ func draw_card(ci: Control) -> void:
 		return
 	var cmds := commands()
 	var where := places_of(cmds)
-	var step := px(CMD + 4)
-	var n := slots(cmds)
 	# up to twelve keep their places; only who has more moves together
-	if n > 12:
-		step = floorf((view.x - px(30) - card_box.position.x) / n)
+	var step := _step(slots(cmds))
 	var c := step - px(4)
 	for i in cmds.size():
 		var s: Dictionary = cmds[i][1]
@@ -528,6 +527,6 @@ func draw_card(ci: Control) -> void:
 			Brush.frame(ci, "a_ring", r.grow(px(1)), Brush.GOLD)
 		if s.get("badge", "") != "":
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
-		if s.k != "":
+		if s.k != "" and Settings.letters:
 			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else Brush.GOLD, 0, true)
 		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)

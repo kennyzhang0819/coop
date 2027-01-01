@@ -3,6 +3,7 @@ extends SceneTree
 ## The HUD opens, keeps to the screen with long queues, many commands and crowds, and everything on it can be pressed, at four sizes, with real
 ## mouse and key events. The whole of the controls is played by tests/controls_check.gd.
 
+const Settings := preload("res://view/settings.gd")
 const Brush := preload("res://view/hud/brush.gd")
 
 var bad := 0
@@ -187,8 +188,33 @@ func _try(size: String) -> void:
 	# the menu and the end
 	await _click(_spot("menu"))
 	ok(play.hud.menu.visible, "the menu opens")
-	await _click(_spot("resume"))
-	ok(not play.hud.menu.visible, "and closes")
+	await _click(_spot("keys"))
+	ok(play.hud.menu.page == "keys" and _tidy(), "it lists the keys")
+	await _key(KEY_ESCAPE)
+	await _click(_spot("settings"))
+	ok(play.hud.menu.page == "settings" and _tidy(), "and has the settings")
+	for id: String in ["hud+", "camera+", "motion", "letters", "edges"]:
+		await _click(_spot(id))
+	ok(Settings.hud == 1.1 and Settings.camera == 1.25 and not Settings.motion and not Settings.letters and not Settings.edges, "each can be changed")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	ok(not play.hud.menu.visible, "and Escape goes back to the game")
+	for v: float in Settings.CHOICES.hud: # the whole HUD at each size
+		Settings.set_to("hud", v)
+		play.hud.settle()
+		var wrong := ""
+		for who: Array in [us, us + crowd, few, [us[18]], [den.id]]:
+			play.select.put(who)
+			await _frames()
+			if not _tidy():
+				wrong += " %d" % who.size()
+		ok(wrong == "", "at %d%% nothing overlaps%s" % [roundi(v * 100), wrong])
+	for k: String in ["hud", "camera"]:
+		Settings.set_to(k, 1.0)
+	for k: String in ["motion", "letters", "edges"]:
+		Settings.set_to(k, true)
+	play.hud.settle()
+	play.select.put([])
 	world.state = "lost"
 	await _frames()
 	ok(play.hud.menu.visible and play.hud.menu.over == "lost", "the end of the game is shown")

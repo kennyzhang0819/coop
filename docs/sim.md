@@ -103,6 +103,59 @@ The sim gives `flee` and `mine` (a miner: `u` patch or pump, `h` hall, `s` 0 goi
 | `aligned`, `locking` (`v` the target), `drinking`, `shaded` (`v` the shade) | |
 | `egg` | morphing, merging or growing in; `warping` with it for a plant that still needs its field |
 
+## How units move
+
+As in StarCraft II: they answer at once and at full speed, take the short way, hug corners, flow round one another, push idle friends aside, surround a target and stop without trembling. `sim/ways.gd` finds ways, `sim/move.gd` walks them. Held against numbers by `tests/paths_check.gd`; `tools/paths_bench.sh` prints them for 62 scenes, `tools/paths_clip.gd` films some.
+
+**Body and rock.** A unit's radius `r` is for other bodies. From rock and houses its middle keeps `u.keep`: `r`, but 0.45 at most for small ones, and 0.85 `r` for large ones, whose shoulders may hang over an edge. `_out` puts back who comes nearer, so bodies slide along walls and round corners.
+
+**Three girths** (`u.girth`): `r` to 0.5 passes a hole one cell wide, to 1.0 two cells, above that three. Each has a net of its own (`_nets`): cells, corners of cells, cells with free neighbours. `block` mends the nets round what changed.
+
+**Ways.** Which places hang together is known beforehand (`_part_of`, from the free stretches of each row, sorted anew when walls change and somebody asks), so a goal nobody can reach costs no search: they go to the nearest point they can reach (`reachable`). The path on the net is pulled taut as far as the body sees. All who go from about here to there share it (docs/speed.md). When a house comes or goes, everybody looks for his way anew, a few ticks at most after it.
+
+**Groups.** Everybody gets a place round the goal by where he stands in the group (`_slots`). At a corner who is on the left stays on the left (`mid` and `room` of the order say where in the group it is). Who came round corners takes the furthest place still free when he arrives (`lot`, `_claim`), so nobody has to get past those who stand; who finds no room near his place stops after two seconds.
+
+**Crowds** (`_part`). What bodies do that touch:
+
+| | |
+|---|---|
+| both walk, about the same way | who has the other before him slows down and keeps beside him (`_yield`) |
+| they meet | each sidesteps without stopping, to the side it is on already (`_aside`) |
+| one stands idle, the other has far to go | the idle one steps aside (`_shoo`); moved more than a cell, he comes back a second later |
+| one stands and fights, or holds, or the walker is nearly there | the walker goes round him and keeps to the side it took (`_slip`). Who holds does not move |
+| foes | never push one another aside |
+| claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
+
+Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever. Workers at work pass through everybody.
+
+**Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
+
+Before this was rewritten (`main` at 02d97be) and after, means of two runs:
+
+| | 95 % there, s | last one stands, s | way / shortest | jumps of direction a second | in rock, deepest | not there |
+|---|---|---|---|---|---|---|
+| 40 round a lake | 17.9 → 18.6 | 22.2 → 23.4 | 1.11 → 1.09 | 2.39 → 0.34 | 0.85 → 0.00 | 0.0 → 0.0 |
+| 40 through a hole one cell wide | 14.7 → 14.6 | 18.8 → 16.8 | 1.08 → 1.05 | 1.43 → 0.61 | 0.45 → 0.00 | 0.0 → 0.0 |
+| 20 against 20 in a lane five wide | 16.4 → 17.2 | 18.8 → 19.6 | 1.06 → 1.05 | 1.50 → 0.52 | 0.74 → 0.00 | 0.0 → 0.0 |
+| 30 out of a walled base | 24.7 → 26.5 | 29.9 → 29.0 | 1.13 → 1.10 | 2.39 → 0.68 | 0.85 → 0.00 | 0.5 → 0.0 |
+| 12 to a place walled in | 8.1 → 7.8 | 30.0 → 9.4 | 3.81 → 1.00 | 12.29 → 0.04 | 0.85 → 0.00 | 0.0 → 0.0 |
+| large ones before a hole too small | 0.0 → 4.7 | 0.0 → 9.4 | 0.00 → 1.16 | 3.12 → 0.71 | 0.85 → 0.49 | 6.0 → 0.0 |
+| a hole is shut on the way | 28.0 → 19.7 | 29.3 → 21.0 | 1.39 → 1.12 | 2.50 → 0.15 | 0.85 → 0.00 | 0.0 → 0.0 |
+| a gate opens on the way | 20.7 → 15.2 | 25.8 → 16.7 | 1.53 → 1.14 | 0.77 → 0.15 | 0.42 → 0.00 | 0.0 → 0.0 |
+| ordered anew every half second | 16.4 → 15.9 | 17.9 → 18.2 | 1.09 → 1.04 | 1.73 → 0.29 | 0.78 → 0.00 | 0.0 → 0.0 |
+| 20 through idle friends | 17.7 → 14.2 | 19.1 → 16.0 | 1.09 → 1.01 | 0.77 → 0.11 | 0.00 → 0.00 | 0.0 → 0.0 |
+| 20 past friends who hold | 17.7 → 21.3 | 19.1 → 23.1 | 1.09 → 1.16 | 0.77 → 1.32 | 0.00 → 0.00 | 0.0 → 0.0 |
+| one across each of the six maps | 38.9 → 38.9 | 39.0 → 39.1 | 1.00 → 1.00 | 0.02 → 0.02 | 0.21 → 0.00 | 0.0 → 0.0 |
+| 12 across each of the six maps | 39.6 → 40.1 | 41.2 → 41.3 | 1.03 → 1.03 | 0.51 → 0.14 | 0.61 → 0.07 | 0.0 → 0.0 |
+| 40 across each of the six maps | 40.4 → 41.4 | 45.5 → 44.4 | 1.08 → 1.06 | 1.88 → 0.32 | 0.87 → 0.30 | 0.0 → 0.0 |
+| 100 across each of the six maps | 41.9 → 42.6 | 61.4 → 51.9 | 1.20 → 1.11 | 4.40 → 0.84 | 0.85 → 0.36 | 0.0 → 0.1 |
+
+Claws round a target: as many bite as before, and turn about half as often. Two bases of 22 workers bring 740 ore in half a minute instead of 695. A battle of 300 costs the sim what it did; 300 who only walk, an eighth more.
+
+Decided on the way: bodies may be slowed by one another but never sped up; the 0.85 for large bodies (theirs in StarCraft II are smaller against rock too); two groups of friends that meet pass through each other by sidestepping, not by one group waiting.
+
+Not as it should be yet: a hundred out of a base through a gap two cells wide still jostle before it; the last of a large group comes 1.1 to 1.9 times later than alone; a walker among many who hold may press in between them before it finds its way round.
+
 ## Whom a unit shoots at
 
 As in StarCraft II, from memory where no source could be read; each line has its test in `tests/kits/targets.gd`. What is told goes before all of it.
@@ -139,6 +192,9 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 | Suicide | ours wait when idle and go for a building only when told; the enemy's take it last |
 | Miners | nobody shoots at them, nothing hurts them |
 | Guards of a camp that sleeps (`u.tame`) | nobody, unless told to |
+| Call for help | who is hit and sees by whom: idle armed friends within 6 go for him, the ally's too, if they can hurt him and he is within 15 of their place; then home. Not who holds, works or has any order, and never against one's own side |
+| Stepping away | idle ones without a weapon, hit by a foe: 4 cells away from him, and they stay there. Not one who is healing |
+| Turrets | `turret` in `data/units.json`, degrees a second: Howitzer (set too), Thunderer, Rover, Buggy, Ironbark, Sun Reed, Auto-gun, Guard Tower. It turns to the target by itself and fires once it is within 12 degrees; the body stays as it stands. Without a target it looks forward. Only who shoots on the move (the Rover) also fires while it drives |
 | Healers | the worst off in reach, one healer each; idle or on an attack walk they fly to the hurt within 9 and back |
 
 ## Shooting at one's own side
@@ -163,5 +219,7 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 0 is the two players, 1 the enemy, 2 the neutral: nobody shoots at it unless told to, no splash hurts it, and `world.near` does not find it.
 
 ## A unit
+
+`u.face` is where the body looks; `world.aim_of(u, part)` where its weapon does, `part` of a tick later, the same as `face` for who has no turret.
 
 `hp`, `hp_max`, `shield`, `shield_max`, `extra`, `energy`, `energy_max`; `d` its data; `built` 0 to 1; `channel` `{a, from, end, p, u}` what it is casting or changing into; `ab_cd[a]` the tick an ability is ready again; `queue` of a house `[{k, t, total, cost}]`; `larvae`, `warp_t`, `repeat`, `lacks`, `rally`, `rally_u`; `cargo` ids, `inside` id of its host; `hidden` seconds inside a gas building; `mirage`; `dies` the tick its time is up; `cloaked` and `seen` (`cloaked and not seen` cannot be attacked).

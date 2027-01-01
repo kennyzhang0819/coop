@@ -316,7 +316,10 @@ func _channel(u: Unit) -> bool:
 		stop_cast(u)
 		return false
 	if t != null:
-		u.face = (t.pos - u.pos).angle()
+		if u.turret == 0.0:
+			u.face = (t.pos - u.pos).angle()
+		else:
+			swing(u, t.pos)
 	match c.a:
 		"barrage":
 			add_buff(t, "stun", 0.2)
@@ -708,8 +711,10 @@ func _live(u: Unit, dt := DT) -> void:
 		var t := unit(u.buffs.locking.v)
 		if u.stunned or not may_hit(u, t) or gap(u, t) > spot("lock_on").keep:
 			u.buffs.erase("locking")
+			swing(u, Vector2.INF)
 		elif (u.buffs.locking.until - tick) % 8 == 0:
 			hurt(t, spot("lock_on").dmg / floorf((spot("lock_on").time * TICK - 1.0) / 8.0), u)
+			swing(u, t.pos)
 			u.fire_tick = tick
 			emit("fire", u.pos, {"u": u.id, "t": t.id, "w": u.d.w[0], "to": t.pos, "kind": u.kind})
 	if u.buff("shaded") and u.buffs.shaded.until - tick <= TICK:

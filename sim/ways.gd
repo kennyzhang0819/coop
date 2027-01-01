@@ -358,7 +358,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	var key := ((int(at.x) + int(at.y) * size.x + 65536) if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096)) * 1048576 + end
 	u.laid = walls
 	u.short = false
-	if clear_way(at, dest, 999.0, c):
+	if free_at(dest) and clear_way(at, dest, 999.0, c):
 		u.path = PackedVector2Array([dest])
 		u.path_i = 0
 		u.path_to = dest
@@ -456,12 +456,12 @@ func _route(key: int, from: Vector2, goal: Vector2, k: int) -> PackedVector2Arra
 			var best := 0.0
 			for s: float in [1.0, -1.0]:
 				var wide := 0.0
-				while wide < LANES and free_at(pts[q] + side * s * (wide + 0.9)):
+				while wide < LANES and _fits(pts[q] + side * s * (wide + 0.5), c):
 					wide += 0.5
 				if wide > best:
 					best = wide
 					room = side * s * wide
-			while room != Vector2.ZERO and not (clear_way(pts[q - 1] + before, pts[q] + room) and clear_way(pts[q] + room, pts[q + 1])):
+			while room != Vector2.ZERO and not (clear_way(pts[q - 1] + before, pts[q] + room, 999.0, c) and clear_way(pts[q] + room, pts[q + 1], 999.0, c)):
 				room = room * 0.5 if room.length() > 0.5 else Vector2.ZERO
 		out.append(pts[q])
 		out.append(room)

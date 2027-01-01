@@ -107,7 +107,7 @@ They were held against multiplayer of patch 5.0 (5.0.11 to 5.0.14, which disagre
 
 Small enough for a later turn, most wanted first:
 
-- Idle units that are hit by somebody they cannot hit or see do not run away, and those beside one who is hit do not come to help unless the foe is in their look.
+- Armed idle units that are hit by somebody they cannot hit or see stay where they are.
 - Burrowing for all beasts, crawling Snappers; moving towers of beasts; Blowflies that carry and drop moss.
 - Lifting off human houses, lowering cellars, salvage of the Safehouse, orders to those inside it (stim).
 - The Thunderer's second gun against flyers; the Snapvine's beam that is switched on for energy.

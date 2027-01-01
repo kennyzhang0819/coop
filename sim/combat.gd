@@ -4,6 +4,11 @@ extends "res://sim/move.gd"
 const RACE_LETTER := {"humans": "h", "beasts": "b", "plants": "p", "blight": "b"}
 
 
+const LEASH := 15.0 # how far from its place a foe may be for whom an idle unit leaves it
+
+var _cries := PackedInt32Array()
+
+
 func can_hit(u: Unit, t: Unit, w: Dictionary) -> bool:
 	if w.has("units") and t.attr("structure"):
 		return false
@@ -189,7 +194,7 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 		chase = minf(chase, 0.0)
 	if u.tgt == 0 and not u.alarmed and u.w_far + chase <= ALERT: # as acquire would find
 		return false
-	var leash := chase + 10.0 if from != Vector2.INF else INF
+	var leash := LEASH if from != Vector2.INF else INF
 	var t: Unit = by_id.get(u.tgt) if u.tgt != 0 else null
 	if t != null and (t.hp <= 0.0 or t.team != 1 - u.team or t.inside != 0 or _mask[t.slot] == 0 or (leash < INF and t.pos.distance_to(from) > leash)):
 		t = null
@@ -234,7 +239,13 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	var reach := u.reach[wi]
 	if _within(u, t, w, reach):
 		u.moving = false
-		u.face = (t.pos - u.pos).angle()
+		if u.turret == 0.0:
+			u.face = (t.pos - u.pos).angle()
+		else:
+			var left := swing(u, t.pos)
+			if left > 0:
+				u.wake = tick + mini(left, 8)
+				return true
 		if u.cds[wi] <= 0.0 and not u.disarmed and not u.buff("locking"):
 			fire(u, wi, t)
 		# whatever befalls the target, there is no shot before that
@@ -258,6 +269,28 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 	return true
 
 
+const BEARS := 0.2 # so far off, in radians, a turret may be when it fires
+
+
+## Where a unit looks with its weapon; `part` of a tick later for the view.
+func aim_of(u: Unit, part := 0.0) -> float:
+	if u.turret == 0.0:
+		return u.face
+	return rotate_toward(u.aim, u.face if u.aim_to == INF else u.aim_to, u.turret * (tick - u.aim_t + part) * DT)
+
+
+## Turns the turret to a place, and how many ticks that still takes before it can fire; INF lets it look forward again.
+func swing(u: Unit, at: Vector2) -> int:
+	var now := aim_of(u)
+	u.aim = now
+	u.aim_t = tick
+	if at == Vector2.INF:
+		u.aim_to = INF
+		return 0
+	u.aim_to = (at - u.pos).angle()
+	return maxi(0, ceili((absf(angle_difference(now, u.aim_to)) - BEARS) / (u.turret * DT) - 0.01))
+
+
 ## Nothing to do for a while but wait, `seconds` at most.
 func _rest(u: Unit, seconds := 1.0) -> void:
 	u.wake = tick + clampi(ceili(seconds / (DT * maxf(u.m_attack, 0.1)) - 0.01), 1, _until_turn(u))
@@ -279,7 +312,7 @@ func strafe(u: Unit) -> void:
 	u.tgt = t.id if t != null else 0
 	if t != null:
 		var wi := weapon_for(u, t)
-		if u.cds[wi] <= 0.0 and _can_now(u, t):
+		if (u.turret == 0.0 or swing(u, t.pos) == 0) and u.cds[wi] <= 0.0 and _can_now(u, t):
 			fire(u, wi, t)
 
 
@@ -459,10 +492,14 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount -= s
 	t.hp -= amount
 	if u != null and u.team == 1 - t.team and u.hp > 0.0 and u.inside == 0 and (t.tgt == 0 or _idles(t)):
-		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() or t.orders[0].t in ["amove", "guard", "patrol"]):
+		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() and not t.worker or not t.orders.is_empty() and t.orders[0].t in ["amove", "guard", "patrol"]):
 			t.tgt = u.id
 			t.mad = tick
 			t.near_d = INF
+		if amount > 0.0 and not t.tame and can_see(t.team, u):
+			_cry(t, u)
+	if u != null and u.team == 1 - t.team and t.hp > 0.0 and t.orders.is_empty() and t.tgt == 0:
+		_step_away(t, u)
 	if t.hp <= 0.0:
 		if t.team == 0 and not t.structure and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			t.guard_t = tick + 60 * TICK
@@ -471,6 +508,48 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 			emit("saved", t.pos, {"u": t.id})
 			return
 		kill(t, u)
+
+
+const HELP := 6.0 # how far off a cry is heard
+const CRY := 10 # ticks between two cries from the same coarse cell
+
+
+## Idle friends near one who is hit go for who did it, if they can hurt him and he is not too far from their place.
+func _cry(t: Unit, u: Unit) -> void:
+	var cell := clampi(int(t.pos.x) / COARSE, 0, _aw - 1) + clampi(int(t.pos.y) / COARSE, 0, _ah - 1) * _aw + t.team * _aw * _ah
+	if _cries.size() != _aw * _ah * 2:
+		_cries.resize(_aw * _ah * 2)
+		_cries.fill(-99)
+	if _cries[cell] > tick - CRY:
+		return
+	_cries[cell] = tick
+	for o in near(t.pos, HELP, t.team):
+		if o == t or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.worker or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
+			continue
+		if u.pos.distance_to(o.home) > LEASH and not _can_now(o, u):
+			continue
+		o.tgt = u.id
+		o.mad = tick
+		o.near_d = INF
+		o.next_look = tick + STRIDE * 4
+		o.wake = 0
+
+
+## Idle, hit and with nothing to answer, it moves a little away. Idle workers too: they never fight by themselves.
+func _step_away(t: Unit, u: Unit) -> void:
+	if t.structure or t.stays or t.stunned or t.rooted or not t.channel.is_empty() or t.inside != 0 or t.mends and by_id.has(t.tgt):
+		return
+	if t.armed and not t.worker:
+		return
+	var way := (t.pos - u.pos).normalized()
+	if way == Vector2.ZERO:
+		way = Vector2.from_angle(t.id)
+	for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6]: # a wall behind it: along it
+		var at := t.pos + way.rotated(turn) * 4.0
+		if Rect2(Vector2.ONE, Vector2(size) - Vector2.ONE * 2.0).has_point(at) and (t.flies or clear_way(t.pos, at)):
+			t.orders = [{"t": "flee", "p": at, "until": tick + 2 * TICK}]
+			t.wake = 0
+			return
 
 
 ## Whether it shoots at somebody who matters less than one who shoots at it.

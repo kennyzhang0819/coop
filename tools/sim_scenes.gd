@@ -41,7 +41,7 @@ func _init(scene: String, seed_ := 1) -> void:
 	name = scene
 	_rng.seed = seed_
 	world = World.new()
-	world.begin({"mission": mission, "commanders": ["marshal", "gardener"], "seed": seed_})
+	world.begin({"mission": mission, "commanders": ["marshal", "gardener"], "seed": seed_, "camps": false, "squad": false})
 	match scene:
 		"battle":
 			_strip()
