@@ -11,7 +11,7 @@
  "rules":["Pack Alpha comes back 45 s after he falls","Pack Alpha grows with every kill of yours, up to level 10","Dens keep twice as many larvae"],
  "powers":["p_wolves","p_moss","p_bile_rain","p_stampede"],
  "comp":[["wolf",8],["snapper",8],["quillback",8],["bat",4],["rhino",2],["blightwing",2]],
- "start":{"houses":["brood_pit","warren"],"squad":[["wolf",10],["snapper",2],["blowfly",1]]},
+ "start":{"houses":["brood_pit","warren"],"squad":[["wolf",10],["snapper",2]]},
  "order":["great_den","warren","bone_altar","kennel","milk_den","flue","tunnel_worm","whip_worm"]},
 "gardener":{"name":"The Gardener","race":"plants","face":"face_gardener","src":"Artanis","color":"7fd36a","worker":"root_mole","hall":"bloomwood","gas":"sap_tap",
  "blurb":"Strong units that grow anywhere in a field, and a guard that saves whoever would die.",

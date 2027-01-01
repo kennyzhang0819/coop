@@ -546,7 +546,7 @@ func as_shepherd() -> void:
 	ok(mine("wolf").size() >= 2, "they hatch")
 	await frame()
 	await key(KEY_F2)
-	ok(sel.kinds() == ["wolf"], "F2 leaves the Blowfly at home")
+	ok(sel.kinds() == ["wolf"], "F2 takes the wolves")
 	await key(KEY_B)
 	await key(KEY_V)
 	await click(on(room("bone_altar", den.pos + Vector2(0, 7))))

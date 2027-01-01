@@ -76,7 +76,7 @@ Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camp
 
 ## Gone, and why
 
-What workers had to be told (gathering, building, repairing); Cellars, Blowflies as supply, Glass Buds as supply and as power; pumps one builds; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
+What workers had to be told (gathering, building, repairing); Cellars, Blowflies (the Gazer now hatches directly, 100 ore and 50 oil), Glass Buds as supply and as power; pumps one builds; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
 
 ## Open
 

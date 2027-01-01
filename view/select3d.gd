@@ -239,7 +239,7 @@ func alike(u: RefCounted) -> Array:
 
 func army() -> Array:
 	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.worker and not u.kind in ["autogun", "nurse", "blowfly"]))
+		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.worker and not u.kind in ["autogun", "nurse"]))
 
 
 ## Workers who stand about.
