@@ -108,7 +108,7 @@ func step() -> void:
 		recount()
 		_mend_units()
 	if tick % 5 == 0:
-		_make_more()
+		_follow_rally()
 	if tick % TICK == 0:
 		_crew_up()
 	if probing: probe.call("count")
@@ -475,17 +475,7 @@ func command(owner: int, c: Dictionary) -> String:
 		"order":
 			return _order(owner, c)
 		"train":
-			var err := "Cannot train that"
-			var best: Unit = null
-			for id: int in c.b:
-				var b := unit(id)
-				if b == null or b.owner != owner or b.built < 1.0 or not c.k in b.d.makes or (b.d.has("larva") and b.larvae <= 0 and best != null):
-					continue
-				if best == null or b.queue.size() / float(b.d.get("slots", 1)) < best.queue.size() / float(best.d.get("slots", 1)) or (b.d.has("larva") and b.larvae > best.larvae):
-					best = b
-			if best != null:
-				err = train(best, c.k)
-			return err
+			return _tell_train(owner, c)
 		"research":
 			var b := unit(c.b)
 			return research(b, c.k) if b != null and b.owner == owner else ""
@@ -494,8 +484,6 @@ func command(owner: int, c: Dictionary) -> String:
 			return cancel(b, c.i) if b != null and b.owner == owner else ""
 		"warp":
 			return warp(owner, c.k, c.p)
-		"repeat":
-			return _tell_repeat(owner, c)
 		"rally":
 			var mate := unit(c.get("u", 0))
 			for id: int in c.b:

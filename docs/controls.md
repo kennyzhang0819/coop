@@ -19,7 +19,7 @@
 | Minimap | left looks there, right orders there, with something aimed left aims there |
 | Single units in the stroke | click: only that one, Shift: not that one, twice or Ctrl: its kind. Rest on a kind and its units open above it |
 | Queue, passengers | click takes it out |
-| A unit on a house's card | click: made again and again until the next click. Right click or Shift+click: only one |
+| A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
 | Right click on the card | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, wheel, screen's edge, arrows | the camera |
 
@@ -34,7 +34,7 @@ Cmd does what Ctrl does.
 | B, V | the houses to build, two pages, whoever is selected; afterwards he is selected again |
 | Shift | queues; what is aimed stays until Shift is let go (several buildings, several units in a field) |
 | An ability's key, with Quick cast on | shows it while held, casts at the pointer when let go |
-| Escape | puts away what is aimed, closes a page, stops production, then cancels the last in the queue |
+| Escape | puts away what is aimed, closes a page, cancels the last in the queue |
 | Ctrl+digit, Shift+digit, Alt+digit, digit | make a group, add to it, take them for it from other groups, select it; twice goes there |
 | Tab, Shift+Tab | next kind in the selection |
 | F1 | the houses that make units, twice goes there |

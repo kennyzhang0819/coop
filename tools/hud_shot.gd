@@ -1,7 +1,7 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three) moss; houses (six, two of them idle) two_hundred (of fourteen kinds) refused; title end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
@@ -377,6 +377,32 @@ func _select(scene: String) -> void:
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.kind == "brute")[0].id])
 		"ore":
 			play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.d.has("resource"))[0].id])
+		"houses", "refused":
+			if not _mage.has("houses"):
+				_mage["houses"] = 0
+				var at: Vector2 = play.select.halls()[0].pos
+				for q: Array in [["archer_range", 3], ["motor_pool", 0], ["archer_range", 0], ["drill_yard", 2]]:
+					var h: RefCounted = world.spawn(q[0], 0, world.near_free(at + Vector2(3 + _mage.size() * 4.5, 12)))
+					_mage["house%d" % _mage.size()] = h.id
+					world.players[0].ore = 5000.0
+					world.players[0].gas = 5000.0
+					for i: int in q[1]:
+						world.command(0, {"c": "train", "b": [h.id], "k": h.d.makes[i % 2]})
+					for i in h.queue.size():
+						h.queue[i].t = h.queue[i].total * (0.3 + 0.4 * i) if i < 2 else 0.0
+			play.look(play.select.halls()[0].pos + Vector2(8, 5))
+			play.select.put(world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and not u.d.makes.is_empty() and not u.d.get("hall", false)).map(func(u: RefCounted) -> int: return u.id).slice(-6))
+			if scene == "refused":
+				world.players[0].ore = 30.0
+				world.players[0].gas = 250.0
+				play.tell({"c": "train", "b": play.select.ids, "k": "archer"})
+		"two_hundred":
+			if crowd.is_empty():
+				for k: String in ["sun_reed", "skyhawk", "marksman", "bloater", "ghoul", "archer", "howitzer", "thornblade", "raider", "hacker", "flamer", "rover", "bomber", "chopper"]:
+					crowd.append_array(_put(k, 15 if k == "archer" or k == "raider" or k == "ghoul" or k == "marksman" else 14, MID + Vector2(-40, -10), 0))
+			play.select.put(crowd.slice(0, 200))
+			world.players[0].supply = 200.0
+			world.players[0].supply_max = 200
 		"mixed":
 			if crowd.is_empty():
 				for k: String in ["sun_reed", "skyhawk", "marksman", "bloater", "ghoul", "archer", "howitzer", "thornblade"]:
