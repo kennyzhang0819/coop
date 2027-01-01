@@ -12,7 +12,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 | --- | --- | --- | --- | --- |
 | Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber | - | Hacker, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
-| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor | - | Blowfly, Sporecap, Brood Nest, Locust, Mothling, Sporeling, Pack Alpha |
+| Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest | - | Blowfly, Sporecap, Mothling, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
 | Plants | Units | Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider | - | Bulb Ward, Watchpod, Seed Gate, Snapvine, Pollen Mother, Canopy Ark |
 | Plants | Buildings | - | Bloomwood | Glass Bud, Sap Tap, Bower, Spore House, Lattice, Pitcher, Dew Still, Loom, Ring Dock, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light |
@@ -104,19 +104,19 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
 - **Places** (`places.py`; [all on one sheet](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
-- **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, a burnt ring and stakes for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
+- **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, dark peat with puddles and cattails for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
 - **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
 
 ## The mesa
 
-The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole and its places](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole map](images/painted/mesa_whole.jpg), [twelve views](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
 
 - **Walked ground is pale and calm, rock is red and dark**: in grey one still sees where one can walk. Long quiet sand with a few painted ripples, small stones only under the cliffs. Two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`).
 - **Sandstone** lies in few thick beds, broken square, each a step back from the one below; rust and wine at the sides, a narrow light edge, a crack or two on the flat tops. All pieces part at the same heights (`BREAKS`), so that beds run on from one to the next.
 - **In the plan**: `river` (lanes of silt along its bed), `steps` (a stair), `casts` (the shadow of what stands alone), `glow` (firelight), `fires` (flat tongues in three tones, `painted_fire.gdshader`), `built_on` (paved up to what stands there), `gates` (no cliff there), `pools` (where water lies; else it lies everywhere).
 - **The abyss** (`abyss` in the plan, `painted_abyss.gdshader`): the cliff goes down 5 m into violet haze, and needles of rock stand in it with their heads in the sun.
 - **Against the red**: turquoise in water, cloth and glazed bricks, gold on the old ones' works, one green oasis, a few cacti and thorn trees on the rock, shade that leans to teal.
-- **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river. No camps: `data/camps.json` has none for the mesa.
+- **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
 
@@ -145,7 +145,7 @@ A kind without an HD script needs one first ([models.md](models.md)); its simple
 
 ![The Dire Wolf](images/units/wolf.jpg)
 
-Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg),
+Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rhino.jpg), [Brood Moth](images/units/moth.jpg), [Ore Beetle](images/units/ore_beetle.jpg), [Snapper](images/units/snapper.jpg), [Puffer](images/units/puffer.jpg), [Bile Toad](images/units/toad.jpg), [Gazer](images/units/gazer.jpg), [Nurse Bee](images/units/nurse.jpg), [Burrower](images/units/croc.jpg), [Bloodsucker](images/units/mosquito.jpg), [Glaive Bat](images/units/bat.jpg), [Blightwing](images/units/blightwing.jpg), [Impostor](images/units/changeling.jpg), [Locust](images/units/locust.jpg), [Brood Nest](images/units/nest.jpg),
 
 **History.** One full bake costs 1.6 to 2.0 MB in git, so there is room for one a unit. All rounds are drafts outside the repo. Only clips changed: add `fast` (0.4 MB), if no part changed its size or number. Only colours changed: bake outside, compare with `cmp`, copy the files that differ. Pictures for docs as jpg below 300 KB, one a unit.
 
@@ -155,6 +155,36 @@ Painted Beasts: [Quillback](images/units/quillback.jpg), [Rhino](images/units/rh
 ## Painting a piece of land
 
 Names in the plan, pieces in `stones.py` or `flora.py`, then `build.py`. `tests/painted_check.gd` says what stands in the way.
+
+## The colours of the Beasts
+
+Each Beast has one colour that no other Beast has, and its owner's in one place somebody tied or smeared on. None has a large patch of clear red or blue of its own, for that would read as an owner. Measured with `tools/team_share.gd`; blue beside red: `tools/unit_shot.gd -- <out.png> <art> both`.
+
+![Dire Wolf and Impostor, before and after](images/units/badge_trial_beasts.jpg)
+
+| | Its own | The owner's | |
+| --- | --- | --- | --- |
+| Dire Wolf | ash black, embers deep in the mane | war paint: brow, spine, three fingers over each haunch | done, 8 % |
+| Impostor | a cloak sewn of moss, ochre and plum, over fox red | the scarf | done, 12 % |
+| Quillback | chestnut, quills ringed cream and dark brown | a rag knotted round the quills | to do |
+| Rhino | basalt grey, a mane of rust | the flag and the cloth under it | to do |
+| Brood Moth | ivory wings with golden eyes | a silk sash round the breast | to do |
+| Ore Beetle | polished bronze | one stripe over the shell | to do |
+| Snapper | jade skin, a shell of dark stone | the ring of shields along the ridge | to do |
+| Puffer | olive, the gas shining through | a kerchief | to do |
+| Bile Toad | aubergine, a pale throat | the strap round his vat | to do |
+| Gazer | copper, scales of the eye | a scarf behind the eye | to do |
+| Nurse Bee | white wool and honey | the apron over her honey | to do |
+| Burrower | mud gold | the cloth between the ribs of his back | to do |
+| Bloodsucker | black and white rings, a belly of dark wine | a bow at the neck | to do |
+| Glaive Bat | saffron fur, wings of dark leather | a strip tied round each wrist of the wings | to do |
+| Blightwing | lichen grey and acid green | the under wings, a narrow edge | to do |
+| Locust | straw green | one stripe over the back | to do |
+| Brood Nest | clay, with the comb's amber | a garland round the comb | to do |
+| Mothling | chalk and silver | a collar | to do |
+| Blowfly | bottle green, shining | a ribbon at the waist | to do |
+| Sporecap, Sporeling | lilac caps on pale stems | a band round the cap's foot | to do |
+| Pack Alpha | bone white, old scars | a torn collar with the teeth of others | to do |
 
 ## The Humans, painted
 

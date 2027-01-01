@@ -45,7 +45,7 @@ const ROOTS := 14
 const EYE := 15
 const CORONA := 16
 # paints of spell_tones.gdshaderinc
-const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire", "ice"]
+const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire", "ice", "coral"]
 const BLUE := 0
 const FIRE := 1
 const STEAM := 2
@@ -63,6 +63,7 @@ const BLOOD := 13
 const EARTH := 14
 const MIRE := 15
 const ICE := 16
+const CORAL := 17
 const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE, "stone": BONE}
 
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
@@ -268,7 +269,7 @@ func burst(at: Vector3, r: float, paint := FIRE, wait := 0.0, cold := SMOKE, mar
 	fx.light(at, color(paint), 2.0 + r, r * 3.0, 0.25, wait)
 
 
-const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.5, 0.5, 1.0), 13: Color(1.0, 0.3, 0.2), 16: Color(0.65, 0.9, 1.0)}
+const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.55, 0.75, 1.0), 13: Color(1.0, 0.3, 0.2), 16: Color(0.65, 0.9, 1.0), 17: Color(1.0, 0.6, 0.48)}
 
 static func color(paint: int) -> Color:
 	return LIGHTS.get(paint, Color(0.9, 0.85, 0.8))
