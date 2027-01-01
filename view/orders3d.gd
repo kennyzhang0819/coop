@@ -13,6 +13,9 @@ var places := [] # what F5 to F8 go back to
 var _stuck := false # shift kept the aim after a use: it ends with the key
 var _click_at := -9999
 var _click_id := 0
+var _click_kind := ""
+var _click_owner := 0
+var _click_spot := Vector2.ZERO
 var _key_at := -9999
 var _key := 0
 var _last_idle := 0
@@ -136,6 +139,8 @@ func _cast(a: String, at: Dictionary) -> String:
 		var e: String = play.world.command(0, {"c": "order", "units": play.select.ids_of(them), "o": c, "q": shift})
 		done = done or e == ""
 		err = e if err == "" else err
+	if not done and err == "Not a target for that" and at.has("u"):
+		err = play.world.target_error(casters()[0] if not casters().is_empty() else play.select.mine()[0], a, play.world.unit(at.u))
 	if not done:
 		play.hud.error(err)
 		return err
@@ -202,7 +207,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 				else:
 					err = _cast(aim.a, {"u": t.id})
 				if err == "":
-					play.marks.flash(t, t.team == 0)
+					play.marks.flash(t, t.team == 0 and ab.aim != "enemy")
 		"build":
 			var men: Array = play.select.mine().filter(func(u: RefCounted) -> bool: return u.d.has("worker"))
 			err = play.tell({"c": "build", "units": play.select.ids_of(men), "k": aim.k, "p": snap(aim.k, p), "q": shift})
@@ -404,14 +409,15 @@ func target(at: Vector2) -> RefCounted:
 	return play.select.at(at)
 
 
-## Whom an attack would go for: a foe before a friend where both are under the pointer, nobody means the one he commands alone.
+## Whom an attack would go for: a foe before a friend where both are under the pointer, a friend only if he is hit squarely, so that
+## an attack walk through one's own army stays one. Nobody means the one he commands alone.
 func _victim(at: Vector2) -> RefCounted:
 	var sel: RefCounted = play.select
 	var us: Array = sel.mine()
 	var t: RefCounted = sel.at(at, sel.foe)
 	if t != null:
 		return t
-	return sel.at(at, func(u: RefCounted) -> bool: return not u.d.has("resource") and not u.d.has("ghost") and (us.size() != 1 or u != us[0]))
+	return sel.at(at, func(u: RefCounted) -> bool: return not u.d.has("resource") and not u.d.has("ghost") and (us.size() != 1 or u != us[0]), true)
 
 
 ## Whether an attack on it can be ordered.
@@ -439,10 +445,14 @@ func _let_go(e: InputEventMouseButton) -> void:
 	var now := Time.get_ticks_msec()
 	if u == null:
 		_click_id = 0
+		_click_kind = ""
 		return
-	var twice: bool = u.id == _click_id and now - _click_at < 350
+	var twice: bool = now - _click_at < 350 and (u.id == _click_id or u.kind == _click_kind and u.owner == _click_owner and e.position.distance_to(_click_spot) < play.hud.px(8)) # they walk on between the two
 	_click_at = now
 	_click_id = u.id
+	_click_kind = u.kind
+	_click_owner = u.owner
+	_click_spot = e.position
 	if twice or e.ctrl_pressed or e.meta_pressed:
 		if e.shift_pressed:
 			sel.add(sel.alike(u))
