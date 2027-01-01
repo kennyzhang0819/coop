@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode skip_vertex_transform, unshaded, cull_disabled, depth_draw_never, depth_test_inverted, shadows_disabled;
-// Small ones behind something: their outline shows through it, and through a giant every other texel of them.
+stencil_mode read, compare_not_equal, 4;
+// Small ones behind land: their outline shows through it; behind a building or a landmark every other texel of them too. Never
+// through another unit, whose stencil is 4.
 #include "sprite.gdshaderinc"
 
 uniform float sway = 0.0;
@@ -13,8 +15,7 @@ varying flat vec4 team;
 varying flat float lean;
 varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
-uniform float giants = 0.0; // only who stands behind one
-varying flat float giant; // one stands before him
+varying flat float giant; // behind a building or a landmark
 varying vec2 u; // texels from the top left
 
 void vertex() {
@@ -22,7 +23,7 @@ void vertex() {
 	float flip = MODEL_MATRIX[0].z, below = MODEL_MATRIX[1].y, air = MODEL_MATRIX[1].z;
 	foot = MODEL_MATRIX[3].xyz;
 	float row = round(VERTEX.y * ROWS); // 0 the lowest texel, 1 the foot, 4 the top
-	float h = row < 0.5 ? -max(below, 0.0) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
+	float h = row < 0.5 ? -max(below, 0.0) * (1.0 - row) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
 	float x = MODEL_MATRIX[1].x + VERTEX.x * s.x;
 	u = vec2(VERTEX.x * s.x, s.y - below - (row < 0.5 && below <= 0.0 ? -below : h));
 	lean = MODEL_MATRIX[2].y;
@@ -51,7 +52,7 @@ void vertex() {
 	float small = MODEL_MATRIX[2].x;
 	giant = step(15.0, abs(small)) * step(abs(small), 45.0);
 	small = giant > 0.5 ? abs(small) - 20.0 : small;
-	if (giant != giants || small < 0.1 || small > 1.05 || COLOR.a < 0.9) {
+	if (small < 0.1 || small > 1.05 || COLOR.a < 0.9) {
 		w = vec3(0.0, -99.0, 0.0);
 		foot = w;
 	}

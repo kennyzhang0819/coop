@@ -4,6 +4,10 @@ render_mode skip_vertex_transform, specular_disabled, cull_disabled, alpha_to_co
 
 uniform float sway = 0.0;
 uniform float line = 1.0; // outlines in the owner's colour
+// What of a sprite this draws, set by batch.gd: 0 all of it, 1 its body, 2 the owner's line round it, 3 a line of ink in its place.
+// Whom: 0 everybody, 1 units, 2 what else is in the batch: buildings, ore, who has fallen.
+#define PART 0
+#define WHOM 0
 
 varying flat vec4 box; // in the atlas
 varying flat vec3 foot;
@@ -13,23 +17,29 @@ varying flat float lean;
 varying flat float mid; // texels from the left edge to the foot
 varying flat float shade;
 varying flat float clear; // metres further out of the shade: big props would lie in their neighbours'
-varying vec2 u; // texels from the top left
+varying vec2 by; // texels from the top left
+varying flat vec4 grid; // the same by the pixels of the screen: where texel 0 begins, pixels a texel
 
 void vertex() {
 	vec2 s = MODEL_MATRIX[0].xy;
 	float flip = MODEL_MATRIX[0].z, below = MODEL_MATRIX[1].y, air = MODEL_MATRIX[1].z;
 	foot = MODEL_MATRIX[3].xyz;
 	float row = round(VERTEX.y * ROWS); // 0 the lowest texel, 1 the foot, 4 the top
-	float h = row < 0.5 ? -max(below, 0.0) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
+	float h = row < 0.5 ? -max(below, 0.0) * (1.0 - row) : (row < 1.5 ? max(-below, 0.0) : mix(max(-below, 0.0), s.y - below, (row - 1.0) / (ROWS - 1.0)));
 	float x = MODEL_MATRIX[1].x + VERTEX.x * s.x;
-	u = vec2(VERTEX.x * s.x, s.y - below - (row < 0.5 && below <= 0.0 ? -below : h));
+	by = vec2(VERTEX.x * s.x, s.y - below - (row < 0.5 && below <= 0.0 ? -below : h));
 	lean = MODEL_MATRIX[2].y;
+	float kind = abs(MODEL_MATRIX[2].x);
+	bool unit = kind > 0.01 && (kind < 50.0 || kind > 150.0);
+	if (WHOM == 1 && !unit || WHOM == 2 && unit) {
+		foot.y = -999.0;
+	}
 	mid = -MODEL_MATRIX[1].x;
 	if (abs(lean) > 0.01) { // room to lie down
 		float far = s.x + s.y;
 		x = (VERTEX.x * 2.0 - 1.0) * far;
 		h = (VERTEX.y * 1.25 - 0.25) * far;
-		u = vec2(x + mid, s.y - below - h);
+		by = vec2(x + mid, s.y - below - h);
 	}
 	vec3 w = foot + vec3(x * flip * T, 0.03, 0.0);
 	if (h < 0.0 && air <= 0.0) {
@@ -52,13 +62,21 @@ void vertex() {
 	VERTEX = v.xyz;
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	POSITION = PROJECTION_MATRIX * v;
+	vec4 v0 = VIEW_MATRIX * vec4(foot.x, foot.y + 0.03 + air, foot.z, 1.0);
+	v0.xy += vec2(MODEL_MATRIX[1].x * flip, s.y - below) * T;
+	vec4 p0 = PROJECTION_MATRIX * v0, p1 = PROJECTION_MATRIX * (v0 + vec4(flip * T, -T, 0.0, 0.0));
+	vec2 a0 = p0.xy / p0.w, a1 = p1.xy / p1.w;
+	float way = PROJECTION_MATRIX[1][1] > 0.0 ? -1.0 : 1.0;
+	grid = vec4((a0 * vec2(0.5, 0.5 * way) + 0.5) * VIEWPORT_SIZE, (a1 - a0) * vec2(0.5, 0.5 * way) * VIEWPORT_SIZE);
 	vec4 near = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(w, 1.0) + vec4(0.0, 0.0, MODEL_MATRIX[2].z, 0.0));
 	POSITION.z = near.z / near.w * POSITION.w;
 }
 
 void fragment() {
+	// between the triangles `by` is a little off at the rim of a pixel, which made holes and dots there; what sways needs it
+	vec2 u = sway > 0.0 ? by : (FRAGCOORD.xy - grid.xy) / grid.zw;
 	vec2 first, share;
-	texels(u, fwidth(u), first, share);
+	texels(u, sway > 0.0 ? fwidth(by) : 1.0 / abs(grid.zw), first, share);
 	vec4 sum = vec4(0.0);
 	vec3 bump = vec3(0.0);
 	float edge = 0.0;
@@ -86,8 +104,11 @@ void fragment() {
 			}
 			c.rgb = gone < upto + 0.05 ? (rises ? vec3(1.0, 0.75, 0.35) : c.rgb * 0.3) : c.rgb;
 		}
+		if (c.a > 0.75 && (PART == 3 || PART == 2 && team.a < 0.95)) { // 2 lies under the body too, or the land shines through between them
+			continue;
+		}
 		if (c.a < 0.75) {
-			if (line < 0.5) {
+			if (line < 0.5 || PART == 1) {
 				continue;
 			}
 			c.rgb = team.rgb * 1.1;
@@ -104,6 +125,13 @@ void fragment() {
 	if (sum.a < 0.02) {
 		discard;
 	}
+#if PART > 1 // blended: with scissors or coverage it would be drawn with what is solid, before the stencil is written
+	if (edge < 0.01) {
+		discard;
+	}
+	ALPHA = (PART == 2 ? sum.a : min(1.0, edge * 2.0)) * step(0.01, team.a);
+	ALBEDO = PART == 2 ? fogged(team.rgb * 1.1, foot.xz) * 0.85 : vec3(0.004, 0.003, 0.008);
+#else
 	vec3 c = sum.rgb / sum.a;
 	bump /= sum.a;
 	float solid = team.a;
@@ -111,7 +139,7 @@ void fragment() {
 		vec2 g = floor(u);
 		solid = edge > 0.3 ? 1.0 : step(mod(g.x + g.y, 2.0), 0.5) * step(0.3, solid);
 	}
-	ALPHA = sum.a * solid;
+	ALPHA = (sum.a > 0.94 ? 1.0 : sum.a) * solid;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ALPHA_ANTIALIASING_EDGE = 0.3;
 	ALPHA_TEXTURE_COORDINATE = u;
@@ -153,6 +181,7 @@ void fragment() {
 		EMISSION = ALBEDO * (bump.z * 0.32 + edge * 0.6);
 	}
 	ROUGHNESS = 1.0;
+#endif
 }
 
 void light() {

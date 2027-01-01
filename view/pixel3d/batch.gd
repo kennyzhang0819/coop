@@ -56,12 +56,19 @@ static func empty(many: int) -> MultiMesh:
 static func grid() -> ArrayMesh: # one by one, in four rows of four
 	var v := PackedVector3Array()
 	var idx := PackedInt32Array()
+	if "llvmpipe" in RenderingServer.get_video_adapter_name(): # drawing in software leaks between triangles: one over the foot and one under it
+		v = PackedVector3Array([Vector3(0, 0.25, 0), Vector3(2, 0.25, 0), Vector3(0, 1.75, 0), Vector3(0, 0.25, 0), Vector3(2, 0.25, 0), Vector3(0, -0.25, 0)])
+		return _mesh(v, PackedInt32Array([0, 1, 2, 3, 4, 5]))
 	for y in 5:
 		for x in 5:
 			v.append(Vector3(x / 4.0, y / 4.0, 0))
 			if x < 4 and y < 4:
 				var i := x + y * 5
 				idx.append_array([i, i + 5, i + 6, i, i + 6, i + 1])
+	return _mesh(v, idx)
+
+
+static func _mesh(v: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
 	var s := []
 	s.resize(Mesh.ARRAY_MAX)
 	s[Mesh.ARRAY_VERTEX] = v
@@ -71,28 +78,62 @@ static func grid() -> ArrayMesh: # one by one, in four rows of four
 	return m
 
 
-## The ways a batch is drawn; if they `live`, with marks and with outlines of the small ones that are hidden.
+## The ways a batch is drawn, one after the other. The stencil says what one sees at a place: 0 land, 1 the dark under
+## somebody, 2 a prop, 3 a building, 4 a unit; so a unit's line in its owner's colour is only where no other body is.
+const LIVE := [ # shader, order, stencil, defines
+	["cast", 0, "", {}],
+	["mark", -5, "read, write, compare_not_equal, 1", {"RINGS": 0}],
+	["mark", -4, "read, compare_not_equal, 1", {"RINGS": 1}],
+	["sprite", -3, "write, 3", {"PART": 1, "WHOM": 2}],
+	["sprite", -3, "write, 4", {"PART": 1, "WHOM": 1}],
+	["sprite", -2, "read, compare_greater_or_equal, 2", {"PART": 2}],
+	["sprite", -2, "read, compare_less_or_equal, 3", {"PART": 3}],
+	["hidden", -1, "", {}],
+]
+const PROPS := [["sprite", -6, "write, 2", {}], ["cast", 0, "", {}]]
+static var _made := {}
+
+
+static func _shader(name: String, stencil: String, defines: Dictionary) -> Shader:
+	if stencil == "":
+		return load("res://view/pixel3d/%s.gdshader" % name)
+	var key := name + stencil + str(defines)
+	if not _made.has(key):
+		var code := FileAccess.get_file_as_string("res://view/pixel3d/%s.gdshader" % name).replace('#include "', '#include "res://view/pixel3d/')
+		var at := code.find(";", code.find("render_mode")) + 1
+		code = code.insert(at, "\nstencil_mode %s;" % stencil)
+		for d: String in defines:
+			assert("#define %s 0" % d in code)
+			code = code.replace("#define %s 0" % d, "#define %s %d" % [d, defines[d]])
+		if defines.get("PART", 0) > 1:
+			code = code.replace(", alpha_to_coverage;", ", unshaded, depth_draw_always, shadows_disabled;")
+		var s := Shader.new()
+		s.code = code
+		_made[key] = s
+	return _made[key]
+
+
 static func nodes(mm: MultiMesh, owner: Object, live: bool) -> Array:
 	Atlas.open()
 	var out := []
-	for shader: String in (["sprite", "cast", "mark", "hidden", "hidden"] if live else ["sprite", "cast"]):
+	for w: Array in (LIVE if live else PROPS):
 		var i := MultiMeshInstance3D.new()
 		i.multimesh = mm
 		var m := ShaderMaterial.new()
-		m.shader = load("res://view/pixel3d/%s.gdshader" % shader)
+		m.shader = _shader(w[0], w[2], w[3])
+		m.render_priority = w[1]
 		for map: String in Atlas.maps:
 			m.set_shader_parameter(map, Atlas.maps[map])
-		if shader == "sprite" and not live:
+		if w[0] == "sprite" and not live:
 			m.set_shader_parameter("sway", 1.0)
-		if shader == "hidden" and out.size() == 4: # the first is for what the land hides; this one after the sprites, or they paint over it
-			m.render_priority = 1
-			m.set_shader_parameter("giants", 1.0)
-		if shader == "mark":
-			owner.marks = m
+		if w[0] == "mark":
+			if owner.marks == null:
+				owner.marks = m
 			m.set_shader_parameter("splat_from", -Vector2.ONE * Ground.PAD - Vector2.ONE * Ground.STEP / 2.0)
 			m.set_shader_parameter("splat_size", Vector2(owner.ground.w, owner.ground.h) * Ground.STEP)
+			m.set_shader_parameter("heights", owner.heights)
 		i.material_override = m
-		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shader == "cast" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if w[0] == "cast" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if live:
 			i.custom_aabb = AABB(Vector3(-50, -10, -50), Vector3(400, 40, 400))
 		else:

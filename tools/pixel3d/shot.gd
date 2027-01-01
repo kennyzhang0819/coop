@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --path . -s tools/pixel3d/shot.gd -- map=trains scene=fight play=4 [pitch=48] [lens=13] [hud=1] <out.png>[:<x>,<y>[,<pixels a texel>]] ...
-## Pictures of the pixel style in the sandbox (`style=3d` for the other). Scenes: base, ramp, fight, walk, crowd, behind, deaths, lineup, none.
+## Pictures of the pixel style in the sandbox (`style=3d` for the other). Scenes: base, ramp, fight, walk, crowd, behind, duel, deaths, lineup, none.
 ## clip=<folder>:<seconds>:<dx>,<dy> writes a frame every 1/20 s while the camera pans so many metres. zoom=<n> for clips. Under xvfb-run.
 
 const OURS := ["howitzer", "howitzer_set", "archer", "archer", "archer", "archer", "sapper", "sapper", "wolf", "wolf", "wolf", "rhino", "quillback", "quillback", "thornblade", "thornblade", "ironbark", "dew_lens", "skyhawk", "moth", "sun_reed", "archer", "archer", "wolf"]
@@ -136,6 +136,16 @@ func setup(scene: String) -> Vector2:
 					ks.append((OURS if side == 0 else FOES + OURS)[(i * 5 + side * 3) % (OURS.size() + side * FOES.size())])
 				var ids: Array = put(ks, side * 2, mid + Vector2(-10 if side == 0 else 11, -8), 8, 1.35)
 				w.command(side * 2, {"c": "order", "units": ids, "o": {"t": "amove", "p": mid}})
+			return mid
+		"duel": # the demo's armies: one=humans,plants two=blight many=30 a side
+			var army: Dictionary = preload("res://view/demo/roster.gd").ARMY
+			for side in 2:
+				var ks := []
+				var from: PackedStringArray = (opt.get("one", "humans,plants") if side == 0 else opt.get("two", "blight")).split(",")
+				for i in int(opt.get("many", "30")):
+					var l: Array = army[from[i % from.size()]]
+					ks.append(l[i / from.size() % l.size()])
+				w.command(side * 2, {"c": "order", "units": put(ks, side * 2, mid + Vector2(-6.0 if side == 0 else 7.0, -4.5), 5, 1.5), "o": {"t": "amove", "p": mid}})
 			return mid
 		"behind": # small ones behind giants
 			for i in 3:

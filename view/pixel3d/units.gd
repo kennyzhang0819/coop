@@ -23,6 +23,7 @@ var hushed := {}
 var by_id := {}
 var materials: Array[ShaderMaterial] = []
 var marks: ShaderMaterial
+var heights: ImageTexture
 var batch := Batch.new(MANY)
 var count := 0
 var hover := 0 # who is under the pointer
@@ -35,17 +36,16 @@ static var _kinds := {} # sheet and form -> foot and height of who shows his sid
 var _mm := Batch.empty(MANY)
 var _fallen: Array[Dictionary] = []
 var covered := {} # cells behind something tall that stands on the land
-var _sides := PackedInt32Array() # their teams, -1 for buildings
-var _giants: Array[Vector4] = [] # where they stand, half as wide and as deep as they hide
+var _houses: Array[Vector4] = [] # buildings: where they stand, half as wide and as deep as they hide
 var _tick := 0
 var _now := 0.0
 
 
-func _init(g: Ground, heights: ImageTexture) -> void:
+func _init(g: Ground, tops: ImageTexture) -> void:
 	ground = g
+	heights = tops
 	for i: Node3D in Batch.nodes(_mm, self, true):
 		add_child(i)
-	marks.set_shader_parameter("heights", heights)
 
 
 func _exit_tree() -> void:
@@ -358,14 +358,11 @@ static func _back(u: Unit) -> float:
 	return u.r * (0.5 if u.structure else 0.3)
 
 
-## Whether a landmark, a building or a giant of another team stands before a place, so near that he hides it.
-func _behind(at: Vector3, team: int) -> bool:
+## Whether a landmark or a building stands before a place, so near that it hides it.
+func _behind(at: Vector3) -> bool:
 	if covered.has(Vector2i(floori(at.x), floori(at.z))):
 		return true
-	for i in _giants.size():
-		if _sides[i] == team:
-			continue
-		var g := _giants[i]
+	for g in _houses:
 		var d := g.y - at.z
 		if d > -0.3 and d < g.w and absf(g.x - at.x) < g.z:
 			return true
@@ -376,12 +373,10 @@ func finish() -> void:
 	batch.n = 0
 	if batch.a.size() != MANY * Batch.FLOATS:
 		batch.a.resize(MANY * Batch.FLOATS)
-	_giants.clear()
-	_sides.clear()
+	_houses.clear()
 	for o: Dictionary in by_id.values():
-		if o.has("high") and o.u.r >= 0.85 and not o.u.air:
-			_sides.append(-1 if o.u.structure else o.u.team)
-			_giants.append(Vector4(o.n.position.x, o.n.position.z, o.f[2] * T * 0.42, o.high * T / 0.743 + o.u.r))
+		if o.has("high") and o.u.structure:
+			_houses.append(Vector4(o.n.position.x, o.n.position.z, o.f[2] * T * 0.42, o.high * T / 0.743 + o.u.r))
 	for id: int in by_id:
 		if batch.n > MANY - 400:
 			break
@@ -418,7 +413,7 @@ func finish() -> void:
 			over += roundf(sin(_now * 0.12 + id) * 1.6) * T
 		var r: float = u.r + (100.0 if u.structure else (200.0 if u.air and over > 0.5 else 0.0))
 		if not u.structure and not u.air:
-			if u.r < 0.7 and _behind(at, 9 if hushed.has(id) else u.team):
+			if u.r < 0.7 and _behind(at):
 				r += 20.0
 			if hushed.has(id):
 				r = -r

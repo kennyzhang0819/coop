@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode skip_vertex_transform, unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 #include "sprite.gdshaderinc"
-// Under each: the dark where it touches the ground, and its owner's ring.
+// Under each: the dark where it touches the ground, and its owner's ring. In two passes of batch.gd, so that in a crowd
+// the dark does not add up and no ring runs through the ground of another: RINGS 0 the dark within, 1 what is round it.
+#define RINGS 0
 
 uniform sampler2D heights : filter_linear, repeat_disable;
 uniform vec2 splat_from;
@@ -57,7 +59,8 @@ void fragment() {
 	on *= 1.0 - hushed;
 	ALBEDO = mix(c, team.rgb * 1.15, on);
 	ALPHA = max(shade, on * 0.9) * team.a * fog_at(p).r;
-	if (ALPHA < 0.01) {
+	bool within = fly < 0.5 && d < r;
+	if (ALPHA < 0.01 || within == (RINGS == 1)) {
 		discard;
 	}
 }
