@@ -95,7 +95,7 @@ func kinds() -> void:
 	board.set_process(false)
 	board.open("foundry") # land that knows what lies where
 	var fx: Node3D = board.fx
-	ok(board.dresser != null and not fx._grounds.is_empty() or fx.earth(Vector3(91, 0, 98)) != FxHd.EARTH, "dust takes the colour of the land")
+	ok(board.dresser != null and fx.earth(Vector3(91, 0, 98)) != FxHd.EARTH, "dust takes the colour of the land")
 	ok(fx._hard(Vector3(91, 0, 98)), "a bridge is hard")
 	var soft := 0
 	for i in 200:

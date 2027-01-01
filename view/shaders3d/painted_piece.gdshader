@@ -12,6 +12,7 @@ uniform float sway = 0.0;
 uniform float turf = 0.0;
 uniform float glow = 0.0; // ore shines a little by itself, more where it is pale, and a glint wanders over it
 uniform float sinks = 0.0; // what hangs into an abyss goes under in its haze
+uniform vec3 under_col : source_color = vec3(0.484, 0.411, 0.557);
 varying vec3 at;
 varying vec3 own; // where on the ground behind it, and how far it hangs
 
@@ -30,7 +31,7 @@ void fragment() {
 		vec3 g = painted_ground(own.xy);
 		c = mix(mix(c, g, 0.45), g, smoothstep(-0.25, 0.04, own.z)) * (1.0 + 0.40 * smoothstep(0.02, -0.12, own.z));
 	}
-	c = mix(c, vec3(0.20, 0.14, 0.27), sinks * smoothstep(-1.2, -4.9, at.y) * 0.92);
+	c = mix(c, under_col, sinks * smoothstep(-1.2, -4.9, at.y) * 0.92);
 	lay(c, at.xz, 1.0, ALBEDO, EMISSION);
 	if (glow > 0.0) {
 		float glint = pow(max(0.0, sin(at.x * 1.7 + at.z * 1.1 + at.y * 1.4 - TIME * 0.8)), 18.0);
