@@ -757,90 +757,6 @@ def mosquito():
     m.build()
 
 
-# One huge eye under a pale skull in lobes, horned; a red bag below with five hanging arms. The team's: the lid and the band over the skull.
-def gazer():
-    m = Model("gazer", "beasts", ground=False)
-    m.bone("body", (0, 0, 0.95))
-    m.bone("eye", (0.38, 0, 0.98), "body")
-    m.bone("lid", (0.38, 0, 1.0), "body")
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + 0.6
-        m.bone(f"arm{i}", (-0.1 + 0.24 * math.cos(a), 0.24 * math.sin(a), 0.62), "body")
-        m.bone(f"arm{i}b", (-0.12 + 0.34 * math.cos(a), 0.36 * math.sin(a), 0.34), f"arm{i}")
-    m.bone("tip", (0.8, 0, 0.98), "eye")
-    bag = lathe([(0.52, 0), (0.56, 0.24), (0.68, 0.42), (0.85, 0.5), (1.0, 0.48), (1.1, 0.3), (1.12, 0)], 13, "b_flesh", 60, "z").scale(1.12, 1.0, 1).move(-0.1, 0, 0)
-    m.add(bag, bone="body")
-    for k in range(8):
-        a = math.radians(45 * k + 65)
-        if math.cos(a) < 0.75:
-            p = (-0.1 + 0.545 * math.cos(a), 0.485 * math.sin(a), 0.78)
-            m.add(rock(p, (0.045, 0.045, 0.03), k, "b_honey", 0, 8).glow("#fff0a0", "#f0a020", p, 0.06), bone="body")
-    # The skull: lobes in two rows, lapped to the rear, a groove down the middle.
-    lobes = ((0.3, 0.2, 1.24, 0.27, 0.23, 0.21), (-0.04, 0.26, 1.27, 0.27, 0.27, 0.23), (-0.38, 0.24, 1.18, 0.25, 0.25, 0.22), (-0.6, 0.14, 1.02, 0.19, 0.18, 0.19), (0.12, 0.45, 1.08, 0.22, 0.13, 0.17), (-0.24, 0.47, 1.04, 0.24, 0.14, 0.18))
-    for i, (x, y, z, a, b, c) in enumerate(lobes):
-        m.add(both(ell((x, y, z), (a * 1.12, b * 1.1, c * 1.1), "shell", 11, 7, 0.85, 60).rot("y", 8 - 9 * i, (x, y, z)).set(lift=0.0 - 0.06 * (i % 2))), bone="body")
-    # The band along the groove, spikes on it.
-    for x, z, l in ((0.3, 1.435, 0.2), (0.0, 1.47, 0.2), (-0.3, 1.42, 0.2), (-0.56, 1.25, 0.16)):
-        m.add(hull([(x + l, 0.09, z - 0.02), (x - l, 0.12, z - 0.02), (x + l * 0.8, 0, z + 0.045), (x - l * 1.1, 0, z + 0.06), (x + l, 0.09, z - 0.12), (x - l, 0.12, z - 0.14)], bevel=0.016, both=True).team(), bone="body")
-    for x, y, z, d, r in ((0.12, 0.3, 1.42, (0.1, 0.35), 0.075), (-0.3, 0.32, 1.35, (-0.18, 0.35), 0.07), (-0.62, 0.2, 1.12, (-0.4, 0.15), 0.06)):
-        m.add(both(horn([(x, y, z - 0.04), (x + d[0] * 0.5, y + d[1] * 0.55, z + 0.12), (x + d[0] * 0.6 - 0.05, y + d[1] * 0.7, z + 0.3)], r, n=6)), bone="body")
-    # The eye: white, iris in rings, slit.
-    c = Vector((0.42, 0, 0.98))
-    f = Vector((1, 0, 0.62)).normalized()   # it looks up a little, or from above one sees no eye
-    ball = ell(tuple(c), (0.37, 0.37, 0.37), "white", 16, 12, smooth=70)
-    ball.paint = lambda p, n: ("b_flesh", 0.2) if (Vector(p) - c).normalized().dot(f) < 0.12 else ("white", 0.12)
-    m.add(ball, bone="eye")
-    for r, z, col in ((0.215, 0.322, ("#ffb040", "#c8240c")), (0.13, 0.352, ("#ffe88a", "#ff8a14"))):
-        m.add(lathe([(-0.02, r * 1.02), (0.012, r), (0.03, r * 0.6), (0.034, 0)], 16, smooth=60).glow(col[0], col[1], (0.036, 0, 0), r * 1.0).aim(f).move(*(c + f * z)), bone="eye")
-    m.parts[-1].flat_glow = lambda p: lin("#ff9a1c")
-    m.parts[-2].flat_glow = lambda p: lin("#c4260e")
-    m.add(lathe([(0, 0.085), (0.02, 0.07), (0.026, 0)], 12, "ink", smooth=50).scale(1, 0.62, 1.25).aim(f).move(*(c + f * 0.378)), bone="eye")
-    m.add(ell(tuple(c + f * 0.335 + Vector((0.0, 0.085, 0.09))), (0.03, 0.045, 0.045), n=8, rings=5).glow("#ffffff"), bone="eye")
-    lid = shell(tuple(c), (0.42, 0.42, 0.42), az=(-86, 86), el=(66, 88), n=(7, 2), bevel=0.018, thick=0.1)
-    m.add(lid.team(), bone="lid")
-    m.add(shell(tuple(c), (0.41, 0.41, 0.41), "b_flesh", (-70, 70), (-52, -14), (7, 2), 0.018, thick=0.12).set(lift=0.05), bone="body")
-    # Arms.
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + 0.6
-        cc, q = math.cos(a), math.sin(a)
-        A = Vector((-0.1, 0, 0))
-        p = [A + Vector((0.22 * cc, 0.22 * q, 0.68)), A + Vector((0.33 * cc, 0.33 * q, 0.5)), A + Vector((0.37 * cc, 0.37 * q, 0.33))]
-        w = [p[2], A + Vector((0.42 * cc, 0.42 * q, 0.2)), A + Vector((0.5 * cc - 0.05, 0.5 * q, 0.1)), A + Vector((0.63 * cc - 0.08, 0.6 * q, 0.03 + 0.03 * (i % 2)))]
-        m.add(tube(p, [0.12, 0.085, 0.066], 8, "b_flesh", smooth=55), bone=f"arm{i}")
-        m.add(tube(w, [0.068, 0.056, 0.042, 0.018], 8, "b_flesh", smooth=55).set(lift=0.05), bone=f"arm{i}b")
-        m.add(horn([w[3] + Vector((-0.04 * cc, -0.04 * q, 0)), w[3] + Vector((0.05 * cc, 0.05 * q, 0.0)), w[3] + Vector((0.1 * cc, 0.1 * q, -0.02))], 0.028, n=5), bone=f"arm{i}b")
-    m.info["air"] = True
-
-    def arms(t, a, back=0):
-        d = {}
-        for i in range(5):
-            c, q = math.cos(2 * math.pi * i / 5 + 0.6), math.sin(2 * math.pi * i / 5 + 0.6)
-            u, v = a * wave(t, 1, 0.13 * i), 1.5 * a * wave(t, 1, 0.13 * i - 0.18)
-            d[f"arm{i}"], d[f"arm{i}b"] = (q * u, back - c * u, 0), (q * v, back * 0.8 - c * v, 0)
-        return d
-
-    def idle(t):
-        look = curve(t, (0, 0), (0.15, 14), (0.4, 14), (0.5, -16), (0.8, -16), (0.95, 0))
-        blink = curve(t, (0.42, 0), (0.46, 1), (0.5, 0))
-        return {**arms(t, 8), "body": dict(p=(0, 0, 0.045 * wave(t))), "eye": (0, 4 * wave(t), look), "lid": (0, 62 * blink, 0)}
-
-    def walk(t):
-        return {**arms(t, 7, 22), "body": dict(p=(0, 0, 0.03 * wave(t)), r=(0, 7, 0)), "eye": (0, -6, 4 * wave(t))}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.3, 1), (0.55, 0.8), (1, 0))
-        return {**arms(t, 10, -10 * k), "body": dict(p=(-0.04 * k, 0, 0.05 * k), r=(0, -8 * k, 0)), "eye": dict(s=1 + 0.09 * k), "lid": (0, -22 * k, 0)}
-
-    def death(t):
-        k = t * t
-        return {**arms(t, 20, -30 * t), "body": dict(p=(0.05 * t, 0, -0.4 * k), r=(70 * k, 40 * t, 30 * t)), "eye": dict(r=(0, 30 * t, 0), s=1 - 0.12 * k), "lid": (0, 74 * t, 0)}
-    m.clip("idle", 4.0, idle, True)
-    m.clip("walk", 1.8, walk, True)
-    m.clip("attack", 0.8, attack, hit=0.24)
-    m.clip("death", 1.0, death)
-    m.build()
-
-
 # A fat pale grub on six short legs with a moth's ears, gold eyes, tusks, wings that are not grown yet. The team's: the wing buds.
 def mothling():
     m = Model("mothling", "beasts")
@@ -1312,5 +1228,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (croc, nurse, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, gazer,
+UNITS = (croc, nurse, sporecap, nest, locust, blowfly, bat, blightwing, mosquito, 
          mothling, changeling, sporeling, maggot, hive_egg, pack_alpha)

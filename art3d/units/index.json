@@ -765,32 +765,6 @@
    }
   }
  },
- "gazer": {
-  "faction": "beasts",
-  "height": 1.72,
-  "wide": 1.73,
-  "tris": 3626,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 4.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 1.8,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 0.8,
-    "loop": false,
-    "hit": 0.24
-   },
-   "death": {
-    "seconds": 1.0,
-    "loop": false
-   }
-  }
- },
  "glaive_fern": {
   "faction": "plants",
   "height": 1.54,
