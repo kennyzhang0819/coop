@@ -308,6 +308,25 @@ func clips() -> void:
 	put("ghoul", 2, Vector2(-14, 1)) # it only reaches flyers
 	tick(40)
 	ok(tower.fire_tick > 0 and absf(w.aim_of(tower)) > 0.3 and absf(angle_difference(by[tower.id].look_at, -w.aim_of(tower))) < 0.3 and by[tower.id].n.rotation.y == 0.0, "a Guard Tower turns its head and nothing else (%.2f, %.2f)" % [by[tower.id].look_at, w.aim_of(tower)])
+	for way: Vector2 in [Vector2(0.5, 5), Vector2(5, 2), Vector2(-3, -5)]: # in front of the camera, to the side, behind the house
+		var house := put("safehouse", 0, Vector2(-14, 24))
+		var one := put("archer", 0, Vector2(-14, 27))
+		w.board(house, one)
+		var mark := put("brute", 2, Vector2(-14, 24) + way)
+		w.add_buff(mark, "stun", 99.0)
+		tick(30)
+		var from: Vector3 = board.units.tip_of(one.id)
+		var side: Vector2 = Vector2(from.x, from.z) - house.pos
+		if way.y > 4.0:
+			var near := INF
+			var frame: Skeleton3D = board.units.by_id[house.id].n.find_children("*", "Skeleton3D", true, false)[0]
+			for i in 4:
+				near = minf(near, (frame.global_transform * frame.get_bone_global_pose(frame.find_bone("gun%d" % i))).origin.distance_to(from))
+			ok(near < 0.45, "and out of one of its guns (%.2f from it)" % near)
+		ok(one.inside == house.id and one.tgt == mark.id and side.length() > 0.8 and side.length() < 2.2 and absf(side.angle_to(way)) < 0.7, "out of a Safehouse one shoots on the side of the foe (%.2f off, %.2f from its middle)" % [side.angle_to(way), side.length()])
+		for u: RefCounted in [mark, one, house]:
+			w.gone(u)
+		tick(1)
 	for k: String in ["blight_spine", "blight_spore"]:
 		var at := Vector2(-14 if k == "blight_spine" else 2, 24)
 		var post := put(k, 2, at)

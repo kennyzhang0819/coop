@@ -101,54 +101,5 @@ def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="b_flesh", t
     return parts, q
 
 
-# What hatches in the den: a pale ringed grub, a brown head, small bone jaws. The team's: a stripe down the back.
-def maggot():
-    m = Model("maggot", "beasts")
-    xs = (0.2, 0.06, -0.08, -0.22, -0.35)
-    rs = (0.115, 0.145, 0.15, 0.13, 0.09)
-    for i, x in enumerate(xs):
-        m.bone(f"ring{i}", (x, 0, 0.1))
-    m.bone("head", (0.28, 0, 0.12), "ring0")
-    m.bone("jaw.L", (0.4, 0.04, 0.08), "head")
-    for i, (x, r) in enumerate(zip(xs, rs)):
-        z = r * 0.92
-        q = tube([(x + 0.09, 0, z * 0.95), (x + 0.06, 0, z), (x, 0, z), (x - 0.06, 0, z), (x - 0.095, 0, z * 0.95)], [(r * 0.72, r * 0.68), (r * 0.98, r * 0.9), (r * 1.08, r * 1.0), (r * 0.98, r * 0.9), (r * 0.7, r * 0.66)], 14, "b_grub", smooth=50)
-        q.v[:, 2] = np.maximum(q.v[:, 2], 0)
-        m.add(q.set(lift=-0.07 + 0.05 * (i % 2)), bone=f"ring{i}")
-        t = r * 0.42
-        m.add(hull([(x + 0.045, t, z + r * 0.93), (x - 0.045, t, z + r * 0.93), (x + 0.055, 0, z + r * 1.0), (x - 0.06, 0, z + r * 1.02), (x + 0.02, t * 0.7, z + r * 1.1), (x - 0.03, t * 0.7, z + r * 1.12), (x + 0.03, t, z + r * 0.7), (x - 0.03, t, z + r * 0.7)], bevel=0.01, both=True).team(), bone=f"ring{i}")
-        for s in (1, -1):
-            m.add(rock((x, r * 1.03 * s, z * 0.95), (0.018, 0.014, 0.018), i, "b_rust", 0, 7), bone=f"ring{i}")
-            m.add(horn([(x + 0.01, r * 0.75 * s, 0.05), (x + 0.02, r * 1.05 * s, 0.03), (x + 0.03, r * 1.12 * s, 0.0)], 0.026, "b_tan", 5), bone=f"ring{i}")
-    m.add(hull([(0.27, 0.085, 0.06), (0.27, 0.09, 0.16), (0.3, 0.04, 0.225), (0.4, 0.07, 0.16), (0.41, 0.06, 0.06), (0.44, 0.02, 0.13)], "b_rust", 0.014, both=True).set(lift=0.03), bone="head")
-    m.add(both(eye((0.385, 0.066, 0.155), (0.03, 0.026), (0.8, 1, 0.6))), bone="head")
-    m.add(both(horn([(0.41, 0.045, 0.08), (0.49, 0.06, 0.07), (0.53, 0.015, 0.05)], 0.026, n=6)), bone="jaw.L")
-    m.add(horn([(-0.4, 0, 0.1), (-0.46, 0, 0.15), (-0.47, 0, 0.21)], 0.035, "b_rust", 6), bone="ring4")
-    slim(m, 1.08)
-    m.info["stride"] = 0.16
-
-    def crawl(t, a):
-        d = {f"ring{i}": dict(p=(a * 0.25 * wave(t, 1, 0.17 * i), 0, a * 0.3 * (1 + wave(t, 1, 0.17 * i + 0.25))), s=1 + 0.35 * a * wave(t, 1, 0.17 * i)) for i in range(5)}
-        return d
-
-    def idle(t):
-        d = crawl(t, 0.09)
-        d.update({"head": (0, 6 * wave(t, 1, 0.2), 16 * wave(t, 1, 0.4)), "jaw.L": (0, 0, 12 * max(0, wave(t, 3))), "jaw.R": (0, 0, -12 * max(0, wave(t, 3)))})
-        return d
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.3, 1), (1, 0))
-        return {"ring0": dict(p=(0.05 * k, 0, 0.05 * k), r=(0, -16 * k, 0)), "jaw.L": (0, 0, 36 * k), "jaw.R": (0, 0, -36 * k)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.8, 1))
-        return {**{f"ring{i}": dict(s=(1 + 0.1 * k, 1 + 0.2 * k, 1 - 0.65 * k), r=(0, 0, 10 * k * (i - 2))) for i in range(5)}, "head": (30 * k, 10 * k, 0)}
-    m.clip("idle", 2.0, idle, True)
-    m.clip("walk", 0.8, lambda t: {**crawl(t, 0.17), "head": (0, 0, 8 * wave(t))}, True)
-    m.clip("attack", 0.5, attack, hit=0.15)
-    m.clip("death", 0.7, death)
-    m.build()
-
-
 UNITS = (blowfly, 
-         maggot, pack_alpha)
+         pack_alpha)

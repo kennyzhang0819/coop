@@ -269,6 +269,9 @@ func top_of(u: RefCounted, over: float) -> Vector3:
 ## Where the shots of a unit leave, or INF if its model does not say.
 func tip_of(id: int, second := false) -> Vector3:
 	var o: Variant = by_id.get(id)
+	var wall := _slit(id)
+	if wall != Vector3.INF:
+		return wall
 	if o == null or o.bones == null:
 		return Vector3.INF
 	return _place(o, o.tip2 if second and o.tip2 >= 0 else o.tip)
@@ -277,7 +280,41 @@ func tip_of(id: int, second := false) -> Vector3:
 ## Where a bone is, with what the view turns after the clip.
 func place_of(id: int, bone: String, other: Vector3) -> Vector3:
 	var o: Variant = by_id.get(id)
+	var wall := _slit(id)
+	if wall != Vector3.INF:
+		return wall
 	return other if o == null or o.bones == null or o.bones.find_bone(bone) < 0 else _place(o, o.bones.find_bone(bone))
+
+
+## Where one shoots from who is inside a house: out of a gun of it (`gun0` ...) that looks toward whom he is after, or else over the wall on that side. INF for everybody else.
+func _slit(id: int) -> Vector3:
+	var u: RefCounted = aims.unit(id) if aims != null else null
+	if u == null or u.inside == 0 or not by_id.has(u.inside):
+		return Vector3.INF
+	var host: RefCounted = aims.unit(u.inside)
+	if host == null:
+		return Vector3.INF
+	var o: Dictionary = by_id[u.inside]
+	var t: RefCounted = aims.unit(u.tgt) if u.tgt > 0 else null
+	var aim: float = (t.pos - host.pos).angle() if t != null and t.pos != host.pos else aims.aim_of(u)
+	var mid: Vector3 = o.n.position
+	var high: float = mid.y + tall(host) * 0.45
+	var best := Vector3.INF
+	var least := 0.65
+	if not o.has("guns"): # `bones` are kept only of who has a `tip`
+		var all: Array = o.n.find_children("*", "Skeleton3D", true, false)
+		o["guns"] = all[0] if not all.is_empty() and all[0].find_bone("gun0") >= 0 else null
+	for i in 4 if o.guns != null else 0:
+		var at: Vector3 = (o.guns.global_transform * o.guns.get_bone_global_pose(o.guns.find_bone("gun%d" % i))).origin
+		high = at.y
+		var off := absf(angle_difference(atan2(at.z - mid.z, at.x - mid.x), aim)) + (0.3 if i % 2 == u.id % 2 else 0.0) # not all four out of one
+		if off < least:
+			least = off
+			best = at + (Vector3(at.x - mid.x, 0, at.z - mid.z).normalized() * 0.4)
+	if best != Vector3.INF:
+		return best
+	aim += 0.22 * (u.id % 3 - 1)
+	return Vector3(mid.x + cos(aim) * host.r * 0.85, high, mid.z + sin(aim) * host.r * 0.85)
 
 
 func _place(o: Dictionary, bone: int) -> Vector3:

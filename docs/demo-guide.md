@@ -47,7 +47,7 @@ On a Mac press Fn with the F keys, or use the menu, which has all of them. On a 
 godot --path . res://scenes/demo.tscn -- measure=1
 ```
 
-200 units in an endless battle on each of the three maps, 20 seconds each; with opening them some two minutes. Leave the window alone, on mains power. Then a table stands on the screen, and the line under it says which file has it. `seconds=5` is quicker and rougher; `quality=low` or `scale=0.6` beside it show what those bring, each in a file of its own.
+200 units in an endless battle on each of the three maps, 20 seconds each, with armies of their own (`MEASURED` in `view/demo/roster.gd`) that stay as they are, so that numbers can be compared with older ones; with opening them some two minutes. Leave the window alone, on mains power. Then a table stands on the screen, and the line under it says which file has it. `seconds=5` is quicker and rougher; `quality=low` or `scale=0.6` beside it show what those bring, each in a file of its own.
 
 **GPU ms** should stay below 13: 10 for land, light and units, 3 for effects. **Slowest 1%** is what one feels as a jerk: below 16 is smooth at 60. By eye it ran at about 90 frames a second on a MacBook M3 Pro.
 

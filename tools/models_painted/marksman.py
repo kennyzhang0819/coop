@@ -11,15 +11,15 @@ AXIS = GRIP + (0, 0, 0.065)                     # the arbalest lies along x thro
 for _ in range(3):                              # the left fist closes round it
     J["hand.L"] = J["hand.L"] + AXIS + (0.30, 0, 0.0) - in_fist(J, "L", 1.3, (1, 0, 0))
     J["fore.L"] = elbow(J["arm.L"], J["hand.L"], 0.215, 0.215, (-0.2, 1, -0.9))
-COAT = "#322f3d"
+COAT = "#3a332a"
 
 
 def clothes(body):
     def skin(c):
         p = c.P
-        d = cloth("#37343f")(c)
+        d = cloth("#423a30")(c)
         legs_ = p[:, 2] < J["hips"][2] + 0.02
-        d = lay(d, cloth("#2c2930")(c), (legs_ & (np.abs(p[:, 1]) < 0.3)).astype(np.float32))
+        d = lay(d, cloth("#30281f")(c), (legs_ & (np.abs(p[:, 1]) < 0.3)).astype(np.float32))
         for side in "LR":        # long gloves
             E, W = J["fore." + side], J["hand." + side]
             f = norm((W - E)[None])[0]
@@ -153,7 +153,7 @@ def marksman(textures=True):
     parts, tails = streamers(m, (-0.15, 0, J["head"][2] - 0.02), ((0.62, 0.05, 0.10), (0.50, -0.05, -0.14)), 0.078)
     m.add(parts)
     def hem(c):
-        d = cloth("#2c2a37")(c)
+        d = cloth("#362f26")(c)
         out = c.q[:, 2] > -0.5
         low = (c.q[:, 1] > 0.40)
         d = lay(d, cloth(team=1.0)(c), (low | ~out).astype(np.float32))

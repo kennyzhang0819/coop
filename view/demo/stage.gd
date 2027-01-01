@@ -15,6 +15,7 @@ const COLUMNS := {"Idle": -10.8, "Walk": -5.2, "Attack": 0.5, "Death": 9.7}
 
 var world: World
 var scene := "battle"
+var armies: Dictionary = Roster.ARMY
 var one := "humans" # whose side is ours
 var two := "blight"
 var many := 60
@@ -273,13 +274,13 @@ func _fill() -> void:
 	for side in 2:
 		_ids[side] = _ids[side].filter(_is)
 		var f: String = [one, two][side]
-		var foes: Array = Roster.ARMY[two if side == 0 else one]
+		var foes: Array = armies[two if side == 0 else one]
 		var off := clampf(room - 1.0, 5.0, 11.0)
 		var wide := clampi(int(room * 1.6 / 1.4), 5, 14)
 		while _ids[side].size() < many / 2:
 			var i: int = _born[side]
 			_born[side] += 1
-			var kind: String = Roster.ARMY[f][i % Roster.ARMY[f].size()]
+			var kind: String = armies[f][i % armies[f].size()]
 			if kind == "skyhawk" and not foes.any(func(k: String) -> bool: return Defs.UNITS[k].air):
 				kind = "skyhawk_set" # it only hits what flies
 			var at := mid + Vector2((-1 if side == 0 else 1) * (off + i / wide % 5 * 1.5), (i % wide - (wide - 1) / 2.0) * 1.35)
@@ -322,7 +323,7 @@ func _march() -> void:
 	if _way.size() < 3:
 		_way.append(world.near_free(_homes[0].p + Vector2(10, 9)))
 	_leg = 1
-	var army: Array = Roster.ARMY[one]
+	var army: Array = armies[one]
 	for i in 28:
 		var kind: String = army[i % army.size()]
 		column.append(world.spawn(kind, 0, _clear(kind, _way[0] + Vector2(i / 4 - 3.5, i % 4 - 1.5) * 1.8)).id)

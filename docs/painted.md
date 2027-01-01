@@ -8,17 +8,17 @@
 
 One body a kind; the view takes the best there is. How many: `ls art3d/units_painted/*.json`.
 
-**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak.
+**Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak, [drop pod](images/units/pod.jpg).
 
 **Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg).
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg), [larva](images/units/maggot.jpg).
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
-**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg). Simple, to be made: Glass Bud, Lattice, Pitcher, Dew Still, Loom.
+**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg). Simple, to be made: Glass Bud, Lattice.
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight.
 
@@ -200,6 +200,7 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
 | Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
 | Warren | old tortoise shells, olive to chestnut | six painted plates, the washing |
+| Larva | cream rings, a brown head | its bib, on back to front |
 | Moss Bulb, egg | amber in moss leaves | the ribbon and its bow |
 
 ## The Humans, painted
@@ -280,7 +281,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
 | Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
-| Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. `death`: it jumps like a struck gong and comes down askew |
+| Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. Who shoots from inside shoots out of the gun nearest to his foe, or over the wall on that side (`_slit` in `view/units3d.gd`). `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf (bones `leaf0` to `leaf2`; small and unseen it goes back). `death`: the hall sinks under the book, the quill falls like a mast |
 | Sky Yard | a tower that grew wings, before a round yard with a hatch | the wings; one feather, which is a board | `idle`: it ruffles its feathers. `work`: the hatch opens and the wings beat until the new ship hangs over the light. `death`: two beats, then a wing breaks off |
 | Smelter | an anvil for giants on a brick furnace, and a hammer that a cogwheel lifts | the anvil; the hammer's shaft, with rope | `work`: a blow every 1.3 s on a red shield plate (bone `spark`), the bellows breathe between. `death`: the furnace bursts and the anvil goes through it nose first |

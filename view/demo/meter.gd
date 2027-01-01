@@ -4,6 +4,7 @@ extends Node
 
 const WARM := 3.0
 const Pictures := preload("res://view/hd/kit.gd")
+const Roster := preload("res://view/demo/roster.gd")
 
 var board: Node3D
 var rows: Array = []
@@ -32,6 +33,7 @@ func _ready() -> void:
 	for m: String in board.SHOWN:
 		_todo.append(m)
 	board.stage.scene = "battle"
+	board.stage.armies = Roster.MEASURED
 	board.stage.many = 200
 	board.stage.endless = true
 	var l := CanvasLayer.new()
