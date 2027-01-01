@@ -148,7 +148,7 @@ func _steps() -> void:
 
 ## All that the look of a built map hangs on, for the key it is kept under. A dresser of its own adds its own folder.
 func built_from(key: String, own: Array[String] = []) -> Array:
-	var out: Array = [key, ground.key, map, look, theme, Kit.smooth, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
+	var out: Array = [key, ground.key, map, look, theme, "res://view/terrain3d.gd", "res://view/lod3d.gd"]
 	for dir: String in ["res://view/hd/"] + own:
 		out.append_array(Kept.files(dir, [".gd"]))
 	for name: String in Kit.sets_of(var_to_str([theme, look])):

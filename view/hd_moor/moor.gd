@@ -12,7 +12,6 @@ var _pool := ShaderMaterial.new()
 
 
 func _steps() -> void:
-	Kit.smooth = false # it has one look
 	look["painted"] = true
 	_tell("Land", 0.05)
 	var t := Time.get_ticks_msec()

@@ -6,7 +6,6 @@ const DIR := "res://art3d/hd/"
 const CACHE := "user://art3d_hd/"
 const Packer := preload("res://view/hd/packer.gd")
 
-static var smooth := false # the look that goes with today's models; it has pictures and rocks of its own, the rest is shared
 static var _sets := {}
 static var _textures := {}
 static var _sizes := {} # texture -> bytes, those a land has put together for itself too
@@ -40,8 +39,7 @@ static func _measured() -> bool:
 
 ## With its mipmaps, packed to a quarter where the card and this build of Godot can. Packing takes a second a sheet, so it is
 ## kept in user://. Until all of a folder is there its pictures are shown as they are, and packed meanwhile (packer.gd).
-static func image(plain: String) -> Image:
-	var name := _own(plain)
+static func image(name: String) -> Image:
 	var i: Image
 	if _can_pack() and (at_once or _whole(name)):
 		i = _packed(name)
@@ -85,19 +83,15 @@ static func _packed(name: String) -> Image:
 ## Whether all pictures that may share an array with this one are packed: one array takes one format. What is not gets packed.
 static func _whole(name: String) -> bool:
 	var dir := name.get_base_dir()
-	if smooth and dir == "smooth":
-		dir = ""
-	var key := dir + ("|smooth" if smooth and dir == "" else "")
-	if not _wholes.has(key):
-		_wholes[key] = true
-		for d: String in [dir, "smooth"] if key.ends_with("|smooth") else [dir]:
-			for f in DirAccess.get_files_at(DIR + d):
-				if f.ends_with(".webp"):
-					var one := d.path_join(f.get_basename()) if d != "" else f.get_basename()
-					if not FileAccess.file_exists(_kept(one)):
-						_wholes[key] = false
-						Packer.add(DIR + one + ".webp", _kept(one), one.replace("/", "_") + "_")
-	return _wholes[key]
+	if not _wholes.has(dir):
+		_wholes[dir] = true
+		for f in DirAccess.get_files_at(DIR + dir):
+			if f.ends_with(".webp"):
+				var one := dir.path_join(f.get_basename()) if dir != "" else f.get_basename()
+				if not FileAccess.file_exists(_kept(one)):
+					_wholes[dir] = false
+					Packer.add(DIR + one + ".webp", _kept(one), one.replace("/", "_") + "_")
+	return _wholes[dir]
 
 
 ## A map is about to be opened: reads the pictures its theme names, or that lie in its own folder, on the idle cores meanwhile.
@@ -116,8 +110,8 @@ static func begin(theme: String, text: String) -> void:
 	var r := RegEx.create_from_string("[a-z_0-9]+(/[a-z_0-9]+)*")
 	for m in r.search_all(text):
 		for name: String in [m.get_string(), m.get_string() + "_n", m.get_string().get_base_dir(), m.get_string().get_base_dir() + "_n"]:
-			if name != "" and name != "_n" and not names.has(name) and FileAccess.file_exists(DIR + _own(name) + ".webp"):
-				names[_own(name)] = true
+			if name != "" and name != "_n" and not names.has(name) and FileAccess.file_exists(DIR + name + ".webp"):
+				names[name] = true
 	_names.assign(names.keys().filter(func(n: String) -> bool: return not _textures.has(n) and not (_can_pack() and (at_once or _whole(n)))))
 	_images.clear()
 	_images.resize(_names.size())
@@ -151,20 +145,14 @@ static func end() -> void:
 	_images.clear()
 
 
-static func _own(name: String, end := ".webp") -> String:
-	return "smooth/" + name if smooth and FileAccess.file_exists(DIR + "smooth/" + name + end) else name
-
-
-static func texture(plain: String) -> ImageTexture:
-	var name := _own(plain)
+static func texture(name: String) -> ImageTexture:
 	_used[name] = true
 	if not _textures.has(name):
-		_textures[name] = ImageTexture.create_from_image(image(plain))
+		_textures[name] = ImageTexture.create_from_image(image(name))
 	return _textures[name]
 
 
-static func pieces(plain: String) -> Dictionary:
-	var set_name := _own(plain, ".glb")
+static func pieces(set_name: String) -> Dictionary:
 	_used[set_name] = true
 	if not _sets.has(set_name):
 		var doc := GLTFDocument.new()
@@ -185,7 +173,7 @@ static func sets_of(text: String) -> Array[String]:
 	var out: Array[String] = []
 	var r := RegEx.create_from_string("[a-z_0-9]+(/[a-z_0-9]+)+")
 	for m in r.search_all(text):
-		var name := _own(m.get_string().get_base_dir(), ".glb")
+		var name := m.get_string().get_base_dir()
 		if not name in out and FileAccess.file_exists(DIR + name + ".glb"):
 			out.append(name)
 	out.sort()
@@ -208,9 +196,9 @@ static func material(set_name: String) -> ShaderMaterial:
 	m.set_shader_parameter("skin", texture(set_name))
 	m.set_shader_parameter("bump", texture(set_name + "_n"))
 	m.set_shader_parameter("grain", texture("ground_dirt"))
-	m.set_shader_parameter("grainy", 0.0 if smooth else 0.3)
-	m.set_shader_parameter("dusty", 0.25 if smooth else 1.0)
-	if set_name.get_file() == "rocks" and not smooth:
+	m.set_shader_parameter("grainy", 0.3)
+	m.set_shader_parameter("dusty", 1.0)
+	if set_name.get_file() == "rocks":
 		m.set_shader_parameter("grain", texture("ground_rock"))
 		m.set_shader_parameter("grainy", 0.35)
 		m.set_shader_parameter("grain_size", 2.5)

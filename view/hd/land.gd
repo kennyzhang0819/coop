@@ -48,7 +48,6 @@ func build_hd() -> ShaderMaterial:
 	m.set_shader_parameter("bump", bump)
 	for i in 3:
 		m.set_shader_parameter("lies_%d" % i, ImageTexture.create_from_image(weights[i]))
-	m.set_shader_parameter("even", float(Kit.smooth))
 	m.set_shader_parameter("calm", look.get("calm", 0.82))
 	for k: String in theme.get("ground_look", {}): # lamp_col, wet, slab ...
 		var v: Variant = theme.ground_look[k]

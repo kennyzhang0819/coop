@@ -27,15 +27,14 @@ def soft(d=0.9, w=0.35):
 
 
 def out(c, a, h=None):
-    c = np.broadcast_to(np.asarray(c, float), (M, M, 3)) * (1.0 if SMOOTH else 0.92 + 0.16 * noise(5, 40, 0.9)[..., None])
-    a = nd.gaussian_filter(a, 1.5 if SMOOTH else 1.2)
+    c = np.broadcast_to(np.asarray(c, float), (M, M, 3)) * (0.92 + 0.16 * noise(5, 40, 0.9)[..., None])
+    a = nd.gaussian_filter(a, 1.2)
     h = np.zeros((M, M)) if h is None else h
     gy, gx = np.gradient(nd.gaussian_filter(h, 0.8))
     l = np.sqrt(gx ** 2 + gy ** 2 + 1)
     return np.dstack([c, a * step(1.0, 0.94, np.maximum(abs(x), abs(y)))]), np.dstack([-gx / l * 0.5 + 0.5, -gy / l * 0.5 + 0.5])
 
 
-SMOOTH = os.environ.get("SMOOTH") == "1"  # thick, few, unworn
 
 
 def crack(arms):
@@ -46,16 +45,16 @@ def crack(arms):
         while todo:
             p, t, w = todo.pop()
             for s in range(60):
-                t += rng.normal() * (0.16 if SMOOTH else 0.28)
+                t += rng.normal() * 0.28
                 was, p = p, p + np.array([np.cos(t), np.sin(t)]) * 0.022
                 w -= 0.017
                 if w <= 0.05 or np.abs(p).max() > 0.95:
                     break
-                r = (0.034 if SMOOTH else 0.022) * w + 0.004
+                r = 0.022 * w + 0.004
                 d = p - was
                 k = np.clip(((x - was[0]) * d[0] + (y - was[1]) * d[1]) / (d @ d), 0, 1)
                 h = np.maximum(h, np.clip(1.4 - np.hypot(x - was[0] - k * d[0], y - was[1] - k * d[1]) / r, 0, 1))
-                if rng.random() < (0.02 if SMOOTH else 0.05) and w > 0.3:
+                if rng.random() < 0.05 and w > 0.3:
                     todo.append((p, t + rng.choice([-1, 1]) * rng.uniform(0.5, 1.1), w * 0.7))
     return out(col("#17110f"), h * 0.88, -h * 3)
 
@@ -68,16 +67,14 @@ def treads():
     a = np.zeros((M, M))
     for s in (-0.52, 0.52):
         u = np.abs(x - s) / 0.27
-        bars = step(0.32, 0.18, np.abs((y * (6 if SMOOTH else 8) + np.abs(x - s) * 3) % 1 - 0.5))
+        bars = step(0.32, 0.18, np.abs((y * 8 + np.abs(x - s) * 3) % 1 - 0.5))
         a = np.maximum(a, step(1.0, 0.85, u) * (0.32 + 0.68 * bars))
-    a *= step(1.0, 0.45, abs(y)) * (1.0 if SMOOTH else step(0.28, 0.6, noise(3, 30)))
+    a *= step(1.0, 0.45, abs(y)) * (step(0.28, 0.6, noise(3, 30)))
     return out(col("#2e2420"), a * 0.6, -a * 3)
 
 
 def scorch():
     rays = step(0.35, 0.8, noise(3, 30) + 0.25 * np.sin(ang * 13 + 3 * noise(2, 9)))
-    if SMOOTH:
-        return out(col("#2b2527"), step(0.9, 0.35, rad * (1 + 0.16 * np.cos(ang * 9))) * 0.65)
     a = step(0.95, 0.12, rad + rays * 0.35 + (noise(16, 120, 0.5) - 0.5) * 0.5)
     a = a * step(0.05, 0.5, a + (noise(8, 40, 0.9) - 0.5) * 0.5)
     return out(mix(col("#0c0a0b"), col("#3a2c25"), step(0.2, 0.9, rad)), a * 0.9)
@@ -95,7 +92,7 @@ def grate():
 
 
 def paint_(shape, c="#c98f2e"):
-    worn = 0.9 if SMOOTH else step(0.30, 0.56, noise(4, 60, 0.7))
+    worn = step(0.30, 0.56, noise(4, 60, 0.7))
     return out(col(c), shape * worn * 0.78)
 
 
@@ -126,10 +123,10 @@ def dust(c, a):
 def rubble():
     h = np.zeros((M, M))
     c = np.zeros((M, M, 3))
-    for i in range(9 if SMOOTH else 30):
+    for i in range(30):
         d = rng.random() ** 0.8 * 0.75
         t = rng.random() * 6.283
-        px, py, s = np.cos(t) * d, np.sin(t) * d, ((0.13 if SMOOTH else 0.07) + 0.10 * rng.random() ** 2) * (1.15 - d)
+        px, py, s = np.cos(t) * d, np.sin(t) * d, (0.07 + 0.10 * rng.random() ** 2) * (1.15 - d)
         k = np.zeros((M, M))
         o = rng.random() * 6.28
         for j in range(6):
@@ -171,9 +168,7 @@ def sheet(name, all_):
 
 
 if __name__ == "__main__":
-    sheet("smooth/decals" if SMOOTH else "decals", ALL)
-    if SMOOTH:
-        raise SystemExit
+    sheet("decals", ALL)
     # a soft puff for smoke, mist and gas: four on a sheet
     p = np.zeros((512, 512, 4))
     for i in range(4):

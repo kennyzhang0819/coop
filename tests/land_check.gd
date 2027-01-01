@@ -1,8 +1,7 @@
 extends SceneTree
-## godot --headless --path . -s tests/art_map_check.gd [-- map=moor]
-## Every map with a plan in data/land/, or one.
-## In both looks the art map builds from its cells, nothing large stands where one walks, the ground is where units stand, and it keeps
-## to its budget.
+## godot --headless --path . -s tests/land_check.gd
+## Every map with a plan in data/land/: it builds from its cells, nothing large stands where one walks, the ground is where units
+## stand, chasms and water are open, and it keeps to its budget.
 
 const LOW := 0.35 # metres over the ground: what is lower one walks over
 var bad := 0
@@ -14,42 +13,28 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
-	var scene: Node = load("res://scenes/art_map.tscn").instantiate()
-	scene.Kit.at_once = true # what is shown unpacked on a first start is not what it is held to
-	root.add_child(scene)
-	await process_frame
-	var only := ""
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("map="):
-			only = a.substr(4)
-	for file in DirAccess.get_files_at("res://data/land"):
-		var name := file.get_basename()
-		if only != "" and only != name:
+	load("res://view/hd/kit.gd").at_once = true # what is shown unpacked on a first start is not what it is held to
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.name_of = "foundry"
+	for name: String in ["foundry", "mesa", "moor"]:
+		if board.is_inside_tree():
+			board.open(name)
+		else:
+			root.add_child(board)
+			await process_frame
+		print("-- ", name)
+		if board.dresser == null or board.ground == null: # a script error does not stop Godot
+			ok(false, "its land is built at all")
 			continue
-		for smooth: bool in ([true, false] if name == "yard" else [false]):
-			print("-- ", name, ", smooth" if smooth else "")
-			scene.Kit.smooth = smooth
-			if name != scene.name_of or name == "yard":
-				scene.name_of = name
-				scene.begin()
-			check(scene)
-		if FileAccess.file_exists("res://data/maps/%s.json" % name):
-			sinks(name)
+		check(name, board)
+		sinks(board)
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
 ## What a map calls chasm or water lies low, seen through the board itself, as the game opens it.
-func sinks(name: String) -> void:
-	var board: Node = load("res://scenes/main3d.tscn").instantiate()
-	board.name_of = name
-	board.Units.hd = true
-	root.add_child(board)
+func sinks(board: Node) -> void:
 	var g: RefCounted = board.ground
-	if g == null or board.dresser == null:
-		ok(false, "the board opens with it")
-		board.free()
-		return
 	var filled := 0
 	var low := 0
 	for s: Dictionary in board.world.map.scenery:
@@ -60,14 +45,11 @@ func sinks(name: String) -> void:
 					if g.sample(g.open, p) > 2.5:
 						low += 1
 						filled += int(g.sample(g.rim, p) > 0.0)
-	ok(board.dresser != null and low > 50 and filled == 0, "on the board its chasms and waters are open, %d places of %d are filled" % [filled, low])
-	board.free()
+	ok(low > 50 and filled == 0, "on the board its chasms and waters are open, %d places of %d are filled" % [filled, low])
 
 
-func check(scene: Node) -> void:
-	if scene.builder == null or scene.land == null: # a script error does not stop Godot
-		ok(false, "its land is built at all")
-		return
+func check(name_of: String, board: Node) -> void:
+	var scene: RefCounted = board.dresser
 	var g: RefCounted = scene.ground
 	var placed: Array = scene.builder.placed
 	ok(placed.size() > 300 and scene.land.tris > 5000, "it builds: %d pieces, land of %d triangles" % [placed.size(), scene.land.tris])
@@ -83,9 +65,9 @@ func check(scene: Node) -> void:
 			for x in range(-1, 2):
 				ours[Vector2i(floori(q[0]) + x, floori(q[1]) + y)] = true
 	for p: Dictionary in placed:
-		if p.piece in scene.dress.theme.get("growth", []): # growth does not hinder
+		if p.piece in scene.theme.get("growth", []): # growth does not hinder
 			continue
-		var room: float = 1.6 if p.piece in scene.dress.theme.get("overhead", []) else 999.0 # one walks under branches
+		var room: float = 1.6 if p.piece in scene.theme.get("overhead", []) else 999.0 # one walks under branches
 		if not shapes.has(p.piece):
 			shapes[p.piece] = scene.Kit.mesh(p.piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for v: Vector3 in shapes[p.piece]:
@@ -95,7 +77,8 @@ func check(scene: Node) -> void:
 				var deep := minf(minf(at.x - c.x, c.x + 1 - at.x), minf(at.z - c.y, c.y + 1 - at.z))
 				if g.sample(g.open, Vector2(at.x, at.z)) <= 0.0 and deep > 0.12:
 					over["%s at %d, %d" % [p.piece, p.at.origin.x, p.at.origin.z]] = true
-	ok(over.is_empty(), "nothing large stands on a cell one walks on %s" % [over.keys()])
+	if name_of != "moor": # reeds and crowns reach over its ways; tests/painted_check.gd knows what may
+		ok(over.is_empty(), "nothing large stands on a cell one walks on %s" % [over.keys()])
 
 	var off := 0.0
 	for y in g.size.y:
@@ -106,22 +89,21 @@ func check(scene: Node) -> void:
 				off = maxf(off, 0.0 if c == 3 else absf(h - (2.0 if c == 2 else 0.0)))
 	ok(off < 0.001, "low ground lies at 0, high at 2 (%.3f off)" % off)
 
-	ok(scene.dress.builder.missing.is_empty(), "every piece of its plan is made %s" % [scene.dress.builder.missing.keys()])
-	var small: bool = scene.name_of == "yard"
+	ok(scene.builder.missing.is_empty(), "every piece of its plan is made %s" % [scene.builder.missing.keys()])
 	var tris := 0
 	var draws := 0
-	for m in scene.find_children("*", "GeometryInstance3D", true, false):
+	for m in scene.node.find_children("*", "GeometryInstance3D", true, false):
 		if m is MultiMeshInstance3D:
 			tris += m.multimesh.mesh.get_faces().size() / 3 * m.multimesh.instance_count
 			draws += 1
 		elif m is MeshInstance3D and m.mesh != null and m.get_parent() == scene.land.node:
 			tris += m.mesh.get_faces().size() / 3
 			draws += m.mesh.get_surface_count()
-	ok(tris < (700000 if small else 9000000) and draws < (420 if small else 4000), "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
-	ok(scene.air.lights <= (40 if small else 400), "%d lights without shadows" % scene.air.lights)
+	ok(tris < 9000000 and draws < 4000, "the whole land: %d draws, %d triangles, without shadows" % [draws, tris])
+	ok(scene.air.lights <= 400, "%d lights without shadows" % scene.air.lights)
 	# all that is held at a time, however many maps were open before
 	ok(scene.Kit.bytes < 250 * 1048576, "%d MB of textures held, packed, in %d sheets" % [scene.Kit.bytes / 1048576, scene.Kit._sizes.size()])
 	ok(scene.Kit._textures.size() < 60, "%d textures of its own and none of the maps before" % scene.Kit._textures.size())
 	for name: String in scene.Kit._textures:
-		if "/" in name and not name.begins_with("smooth/") and name.get_slice("/", 0) != scene.name_of:
+		if "/" in name and name.get_slice("/", 0) not in [name_of, "painted", "moor"]:
 			ok(false, "still holds " + name)

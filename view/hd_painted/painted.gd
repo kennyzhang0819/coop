@@ -8,7 +8,6 @@ const PaintedAir := preload("res://view/hd_painted/air.gd")
 
 
 func _steps() -> void:
-	Kit.smooth = false
 	look["painted"] = true
 	_tell("Land", 0.05)
 	var t := Time.get_ticks_msec()

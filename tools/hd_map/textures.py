@@ -274,7 +274,7 @@ def plates():  # an iron floor: 4 x 4 plates of 1.5 m, each of its own kind
     save("plates", c, h, rough, 1.0, 1.15)
 
 
-def stone(smooth=None):  # flags of a great old floor, of every size
+def stone():  # flags of a great old floor, of every size
     t = Tile(17)
     q = 12  # a flag is so many half metres
     who = np.zeros((q, q), int) - 1
@@ -311,9 +311,6 @@ def stone(smooth=None):  # flags of a great old floor, of every size
     c = mix(c, col("#6b5d55"), (k * 7 % 1 > 0.72) * 0.6)
     c = mix(c, col("#5a4a42"), step(0.55, 0.9, big) * 0.5)
     c = mix(col("#262429"), c, step(-0.002, 0.03, e) * (1 - crack * 0.75))
-    if smooth:
-        k3 = np.round(k * 3) / 3
-        return smooth("stone", mix(col("#46444f"), mix(col("#5f606d"), col("#7a7884"), k3), step(0.0, 0.05, e - wob)), step(0.0, 0.06, e - wob) * 0.05 + k3 * 0.012)
     c = c * (0.88 + 0.22 * fine)[..., None]
     save("stone", c, h, 0.80 + 0.12 * fine, 1.0, 0.9)
 
