@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 | | | Painted | HD, to be painted | Simple, to be made |
 | --- | --- | --- | --- | --- |
-| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship | - | Snap Mine, Thunderer, Bomber, Hacker, Cruiser, Auto-gun |
+| Humans | Units | Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer | - | Snap Mine, Bomber, Hacker, Cruiser, Auto-gun |
 | Humans | Buildings | - | Citadel | Cellar, Oil Pump, Archery Hall, War College, Safehouse, Gun Locker, Guard Tower, Motor Pool, Smelter, Sky Yard, Vault |
 | Beasts | Units | Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer | - | Blowfly, Bile Toad, Burrower, Nurse Bee, Sporecap, Brood Nest, Locust, Glaive Bat, Blightwing, Mothling, Bloodsucker, Gazer, Impostor, Sporeling, Pack Alpha |
 | Beasts | Buildings | - | Great Den | Bile Pump, Brood Pit, Bone Altar, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Whip Worm, Dart Nest, Moss Bulb |
@@ -155,6 +155,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 ![Ambulance](images/units/ambulance.jpg)
 ![Rover](images/units/rover.jpg)
 ![Chopper](images/units/chopper.jpg)
+![Thunderer](images/units/thunderer.jpg)
 
 | | Proud of | Mended | Clips of his own |
 | --- | --- | --- | --- |
@@ -168,6 +169,7 @@ What makes them: heavy steel with gold edges, draped cloth, a little gothic and 
 | Ambulance | the lantern of healing light at the bow | the balloon, darned twice | `load` and `unload` let a basket down on ropes; bones `jet`, `jet2` are where the fire of its `boost` comes out; the healing beam leaves from the lantern (`tip`) |
 | Rover | the falcon's eye under its hood | the right mudguard | `lock_on` throws the hood open, `l_idle`, `l_walk`, `l_attack` keep it so while `locking` lasts (`MOODS` in `view/units3d.gd`); the red line leaves from the bone `eye` |
 | Gunship | the screws, each cut from one cloth | the right screw, a plate on the flank | a fish has no hips: `tail1`, `tail2` sway behind the hull, a quarter of a beat late each. `cloak_ship` runs as a shiver from snout to tail |
+| Thunderer | the rose window, its face | the right bell, cracked and clamped | the bells are the guns and swing on after each shot; rockets at flyers leave from the organ (bones `pipe`, `pipe2`); `barrage` is a loop, one bell each 0.4 s |
 
 - `humans_kit.py` in `tools/models_painted/` holds what they share: `dye` (a part lighter or darker, gold and the owner's colour left alone), `bolted` (the patch, beaten onto what it lies on), `trailing` (more cloth that hangs by itself in all clips).
 - `humans_men.py`: men painted from the start, without an HD self: `figure` (the clay), `boots`, `glove`, `scarf`, `streamers`, `cape`, and `thrown` for who is blown apart.

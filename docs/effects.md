@@ -15,7 +15,7 @@ Everything a fight shows, in two floors: `fx3d.gd` draws everything there is, `f
 | `view/brood3d.gd` | models that are no units: eggs, larvae round a den, pods (16 at once) |
 | `view/bars3d.gd`, `view/moss3d.gd` | bars, the whole width for health, with nothing of whose it is; moss |
 | `view/shaders3d/fx_*.gdshader` | how they move and look |
-| `view/shots_hd.gd` | the table: what flies, by who shoots it, else by the weapon's `fx`. Look here first |
+| `view/shots_hd.gd` | the table: what flies, by who shoots it (`<kind>/<fx>` for who has two guns), else by the weapon's `fx`. Look here first |
 | `view/fx_hd.gd` | `loose_<name>` lets go, `hit_<name>` hits, `_blow` strikes, `_die_<stuff>` dies, `hurt` is what comes off whom |
 | `view/fx_bodies.gd` | the meshes that fly, and splinters, shards, leaves |
 | `view/shaders3d/fxhd_*.gdshader` | sprite (films), trail (light, smoke, beam), scar (marks with relief), body, shell (shields) |
