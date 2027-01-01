@@ -89,8 +89,32 @@ func _init() -> void:
 	menu.Settings.win("freight", "hard")
 	menu.Settings.win("freight", "casual")
 	ok(menu.Settings.won.freight == "hard", "the hardest victory is remembered")
+	# one figure alive, and the land behind not drawn
+	menu.start._choose("me", "gardener")
+	menu.start._came = -9999
+	await _frames()
+	ok(root.disable_3d and menu.start._person != null and menu.start._person.who == "gardener", "the Gardener stands there alive, and the land is not drawn behind")
+	menu.start._choose("me", "gardener")
+	ok(menu.start._person._play.current_animation == "chosen", "picked again she answers")
+	menu.turn("")
+	ok(not root.disable_3d and menu.start._person.who == "", "the page is closed: nobody stands there, and the land is back")
+	menu.turn("start")
+	menu.start._choose("me", "shepherd")
+	await _frames()
 	_key(KEY_ENTER)
 	ok(not menu.visible and play.world.players[0].commander == "shepherd" and play.world.difficulty == "hard", "Enter begins just that")
+	# a new level leads to the nodes
+	ok(board._told_of("freight").name == "Night Freight" and board._told_of("").is_empty(), "the loading picture tells of the mission")
+	play.world.mission.finish(play.world, "won")
+	play.heard()
+	play.mission.gained = {"xp": 150, "level_before": 1, "level_after": 2}
+	play.mission._paid = play.world
+	await _frames()
+	var learn: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id == "learn")
+	ok(learn.size() == 1, "a new level, and a way to the nodes")
+	if learn.size() == 1:
+		learn[0].act.call()
+		ok(menu.page == "start" and Prepare.tab == "ups", "which opens them")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 

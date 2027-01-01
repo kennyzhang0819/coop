@@ -7,14 +7,16 @@ import os
 import numpy as np
 from scipy import ndimage as nd
 
+os.environ.setdefault("LAND", "mesa_wide")
 import ground as G
 from ground import col, mix, step
+import drawn as D
 
-G.OUT = os.path.join(G.ROOT, "art3d", "hd", "painted_mesa")
-G.PLAN = json.load(open(os.path.join(G.ROOT, "data", "land", "painted", "mesa.json")))
-MAP = json.load(open(os.path.join(G.ROOT, "data", "maps", "mesa.json")))
-G.CELLS = np.array([[int(c) for c in r] for r in MAP["rows"]])
-G.SCENERY = MAP["scenery"]
+G.OUT = os.path.join(G.ROOT, "art3d", "hd", G.PLAN.get("ground", "painted_mesa/"))
+D.STONE = [col(h) for h in ("#cfae88", "#c6a480", "#d5b892", "#b99674", "#c9ab8e")]  # sandstone
+D.PALE, D.DARK, D.STRAW = col("#e0c89e"), col("#a58468"), col("#c2ab72")
+D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#a5894f"), col("#8d6c52"), "sun", 0.22
+COOL, FAR, WARM = np.array([0.72, 0.71, 0.80]), np.array([0.64, 0.65, 0.78]), np.array([1.14, 1.03, 0.86])
 
 SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
 CLAY = col("#d3ab86")
@@ -32,15 +34,22 @@ def shapes(c):
     low, high, ramp = G.CELLS == 1, G.CELLS == 2, G.CELLS == 3
     up = c.field(high | ramp, 0.6) + 0.7
     wet = np.zeros_like(walk)
-    for x0, y0, x1, y1 in G.PLAN["sunk"][1:]:
+    for x0, y0, x1, y1 in G.PLAN.get("wet", []):
         x0, y0 = max(0, x0), max(0, y0)
         wet[y0:y1, x0:x1] |= ~walk[y0:y1, x0:x1]
     gone = np.zeros_like(walk)  # the land ends here
-    x0, y0, x1, y1 = G.PLAN["sunk"][0]
-    gone[max(0, y0):, max(0, x0):x1] |= ~walk[max(0, y0):, max(0, x0):x1]
+    for x0, y0, x1, y1 in G.PLAN["sunk"]:
+        if [x0, y0, x1, y1] not in G.PLAN.get("wet", []):
+            gone[max(0, y0):max(0, y1), max(0, x0):x1] |= ~walk[max(0, y0):max(0, y1), max(0, x0):x1]
     for x0, y0, x1, y1 in G.PLAN["built_on"]:  # paved up to what stands there
         walk = walk.copy()
         walk[y0:y1, x0:x1] = True
+    for x0, y0, x1, y1, tier in G.PLAN.get("nooks", []):  # cut into the rock for what stands there
+        walk = walk.copy()
+        part = (slice(max(0, round(y0)), max(0, round(y1))), slice(max(0, round(x0)), max(0, round(x1))))
+        walk[part] = True
+        high[part] |= tier == 2
+    up = c.field(high | ramp, 0.6) + 0.7
     water, rock, void = c.field(wet, 0.9), c.field(~walk & ~wet & ~gone, 0.9), c.field(gone, 0.9)
     near = -water + 0.6
     way, ang = G.road(c, G.PLAN["roads"])
@@ -130,54 +139,41 @@ def shapes(c):
         throw = np.maximum(throw, nd.shift(wall, (sy * k, sx * k), order=1, mode="nearest"))
     throw = nd.gaussian_filter(nd.zoom(throw, 4, order=1), 0.18 * c.ppm) * step(0.3, -0.1, rock)
     shade = np.maximum(shade, throw * 0.85 * step(-1.0, 0.6, n3 * 0.6 + 0.4))
-    shaded = g * mix(np.ones(g.shape), np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(np.ones(g.shape), G.SHADE, shade)
     for x0, y0, q, l, wide in G.PLAN.get("casts", []):  # what stands alone: a shadow as long as it is high
         k = np.clip((c.x - x0) * sx + (c.y - y0) * sy, 0, l * (sx * sx + sy * sy)) / (sx * sx + sy * sy)
         d = np.hypot(c.x - x0 - sx * k, c.y - y0 - sy * k) - wide * (1 - q * k / l) + (n3 - 0.5) * 0.12
-        fall = step(0.10, -0.10, d) * (1 - shade)
-        shaded = shaded * mix(np.ones(g.shape), G.SHADE, fall)
-        shade = np.maximum(shade, fall)
-    shaded = mix(shaded, sea * mix(np.ones(g.shape), G.SHADE, shade * 0.6), step(0.0, 0.25, far))
-    for x0, y0, q in G.PLAN.get("glow", []):  # firelight in the shade
-        shaded = shaded + col("#ff9440") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.6) * (0.06 + 0.16 * shade))[..., None]
+        shade = np.maximum(shade, step(0.10, -0.10, d))
+    off = way
+    for q in G.PLAN.get("floors", []) + G.PLAN.get("squares", []):
+        off = np.minimum(off, np.hypot(c.x - q[0], c.y - q[1]) - q[2])
+    full = np.ones(g.shape)
+    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.50, 0.66, pool) * 0.45)  # open sand lies in the sun
+    day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
+    light = day * mix(full, np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(full, G.SHADE, shade)
+    wet_ = step(0.0, 0.25, far)
+
+    def after(shaded):
+        """What shines by itself, and the rim of the land."""
+        shaded = mix(shaded, sea * mix(full, G.SHADE, shade * 0.6), wet_)
+        for x0, y0, q in G.PLAN.get("glow", []):  # firelight in the shade
+            shaded = shaded + col("#ff9440") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.6) * (0.06 + 0.16 * shade))[..., None]
+        shaded = mix(shaded, col("#ffe9c0"), step(1.1, 0.1, -void + (n3 - 0.5) * 0.5) * 0.5)
+        return mix(shaded, col("#bf6a47"), step(-0.25, 0.1, void))
     sun = 1 - np.maximum(shade, deep * 0.7)
     lie = np.where(on_way > 0.5, ang, 0.40 + (n1 - 0.5) * 0.9)  # the brush goes with the wind
     lie = np.where((inside > 0.5) & (on_way < 0.5), run, lie)
-    shaded = mix(shaded, col("#ffe9c0"), step(1.1, 0.1, -void + (n3 - 0.5) * 0.5) * 0.5)  # the rim of the land, lit
-    shaded = mix(shaded, col("#bf6a47"), step(-0.25, 0.1, void))
     lie = np.where(far > 0.1, 0.2 + (n2 - 0.5) * 0.5, lie)
     c.crisp = (0.40 + 0.45 * crisp) * step(0.3, -0.2, far)
-    return shaded, sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie}
+    trod = np.zeros_like(rock)
+    for _, x0, y0 in G.PLAN["camps"]:
+        trod = np.maximum(trod, step(4.3, 3.0, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
+    return after(g * light), sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie,
+                                   "base": g, "light": light, "after": after, "day": day, "trod": trod, "grass": mix(col("#b09a5c") * full, col("#9a9058"), n1)}
 
 
 def details(c, img, way, near, rock, up, shade, n1):
-    """Pebbles by the ways and under the rock, a few dry tufts; slabs as the plan has them."""
-    img[:] = mix(img, c.guide, c.crisp)  # sand is smooth and cut stone has edges: less of the brush than in a meadow
-    at = lambda f, x, y: f[min(c.h - 1, max(0, int((y - c.y0) * c.ppm))), min(c.w - 1, max(0, int((x - c.x0) * c.ppm)))]
-    inside = lambda x, y: c.x0 <= x < c.x0 + c.w / c.ppm and c.y0 <= y < c.y0 + c.h / c.ppm
-    for x, y, s in G.PLAN.get("slabs", []):
-        if inside(x, y):
-            c.r = np.random.default_rng((int(x * 100), int(y * 100)))
-            G.slab(c, img, x, y, s, STONE * c.r.uniform(0.9, 1.06) * mix(np.ones(3), G.SHADE, at(shade, x, y)).reshape(3))
-    todo = []
-    for bx, by, i in [(bx, by, i) for bx, by in c.patches() for i in range(20)]:
-        r = np.random.default_rng((bx + 1000, by + 1000, i))
-        x, y = (bx + r.random()) * 4, (by + r.random()) * 4
-        if not inside(x, y) or at(rock, x, y) > -0.2 or abs(at(up, x, y)) < 0.3 or at(near, x, y) < 0.7:
-            continue
-        w, k, luck = at(way, x, y), at(rock, x, y), r.random()
-        if k > -1.1 and luck < 0.12 and w > 0.6:
-            todo.append((y, "stone", x, r.uniform(0.10, 0.30)))
-        elif w > 1.0 and at(n1, x, y) < 0.42 and luck < 0.02:
-            todo.append((y, "tuft", x, r.uniform(0.32, 0.55)))
-    for y, kind, x, s in sorted(todo):
-        r = c.r = np.random.default_rng((int((x + 100) * 1000), int((y + 100) * 1000)))
-        k = mix(np.ones(3), G.SHADE, at(shade, x, y)).reshape(3)
-        if kind == "tuft":
-            here = at(c.guide, x, y)
-            G.tuft(c, img, x, y, s, here * 0.5 + col("#6f6a44") * k * 0.25, here * 0.45 + col("#b5ab6c") * k * 0.5, int(r.integers(5, 8)))
-        else:
-            G.stone(c, img, x, y, s, col("#c49a7c") * k * r.uniform(0.9, 1.1))
+    """Sand is smooth and cut stone has edges: less of the brush than in a meadow."""
+    img[:] = mix(img, c.guide, c.crisp)
 
 
 G.shapes, G.details = shapes, details
