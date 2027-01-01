@@ -45,10 +45,11 @@ func _init() -> void:
 		if n >= listed and g.sample(g.open, Vector2(p.at.origin.x, p.at.origin.z)) > wide:
 			continue
 		var behind := {}
+		var camp: bool = m.look.camps.any(func(q: Array) -> bool: return Vector2(q[1], q[2]).distance_to(Vector2(p.at.origin.x, p.at.origin.z)) < 6.0)
 		for at: Vector3 in p.at * shapes[p.piece]:
 			var c := Vector2i(floori(at.x), floori(at.z))
 			if g.cell(c.x, c.y) != 0:
-				if at.y > g.height_at(Vector2(at.x, at.z)) + LOW:
+				if at.y > g.height_at(Vector2(at.x, at.z)) + (1.0 if camp else LOW): # bones and reeds about a camp
 					var deep := minf(minf(at.x - c.x, c.x + 1 - at.x), minf(at.z - c.y, c.y + 1 - at.z))
 					if g.sample(g.open, Vector2(at.x, at.z)) <= 0.0 and deep > 0.12:
 						over["%s at %.1f, %.1f" % [p.piece, p.at.origin.x, p.at.origin.z]] = true

@@ -1023,7 +1023,7 @@ func _on_fire(e: Dictionary) -> void:
 				var since: float = now
 				if _beams.has(u.id) and _beams[u.id].t == e.t:
 					since = _beams[u.id].since
-				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, Color("#" + look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
+				_beams[u.id] = {"t": e.t, "until": world.tick + int(float(e.w.cd) * 20.0) + 3, "tone": whose(u.team, _ray_tone(race_of(u), look.what)), "w": 0.12 + 0.07 * u.r, "since": since}
 		"w":
 			_note(t, "burn", way)
 			var across := way.cross(Vector3.UP).normalized() * float(e.w.sweep[0])
@@ -1077,6 +1077,14 @@ func _siege(u: RefCounted, t: RefCounted, a: Vector3, b: Vector3) -> void:
 	jolt(b, 0.24, fly)
 	if t != null:
 		later(fly, func() -> void: hurt(t, skin_of(t, b, flat), Vector3(0, 0.6, 0), 3.0))
+
+
+## Violet is the Blight's alone: who else has it in his numbers shines in moonlight or coral.
+static func _ray_tone(race: String, hex: String) -> Color:
+	var c := Color("#" + hex)
+	if race == "blight" or c.s < 0.2 or c.h < 0.66 or c.h > 0.95:
+		return c
+	return Color(0.72, 0.87, 1.0) if c.h < 0.80 else Color(1.0, 0.62, 0.48)
 
 
 ## The paint nearest to the colour of a beam, for its light on the land.
@@ -1166,12 +1174,12 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	var heavy: bool = u.r >= 0.85
 	match u.kind:
 		"thornblade", "nightthorn":
-			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.62, 0.42, 1.0))
+			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.66, 0.84, 1.0))
 			_swing(u, 0.42, c, 0.2, true)
 			for i in 2:
 				later(h + i * 0.17, func() -> void:
 					if t != null:
-						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_ROT) if u.team == 0 else P_RED)
+						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_CYAN) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
 		"rhino", "pack_alpha":
 			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
@@ -1185,10 +1193,11 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 				hurt(t, b, way, 3.0)
 				jolt(g2, 0.07))
 		"wolf", "mothling", "ore_beetle":
+			var jaw := 0.55 if u.kind == "mothling" else 1.0
 			later(h, func() -> void: # two rows of teeth close
-				film(NAILS, b, 0.62, 0.72, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
-				film(NAILS, b, 0.52, 0.60, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
-				hurt(t, b, way, 1.3, 0.07)
+				film(NAILS, b, 0.62 * jaw, 0.72 * jaw, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.52 * jaw, 0.60 * jaw, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
+				hurt(t, b, way, 1.3 * jaw, 0.07)
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else ICHOR_STAIN, 1.0, 0.8))
 		_:

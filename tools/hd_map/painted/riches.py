@@ -6,7 +6,7 @@ import random
 import sys
 
 import brush
-from brush import BARK, ROCK, plain, sculpt, worn
+from brush import LEAF, BARK, ROCK, plain, sculpt, worn
 from sculpt import Vector, bmesh, hewn, hull, limb
 
 
@@ -137,6 +137,30 @@ def wild():
     sculpt.bake("nest", [("nest", nest(5), 900, plain, 0.026)], BARK, 1024, 8, 0.08)
 
 
-for s in sys.argv[1:] or ("ore", "seep", "wild"):
+def cattails(seed, n):
+    r = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(n):
+        a, d = r.random() * 6.28, r.uniform(0.05, 0.38)
+        c = Vector((math.cos(a), math.sin(a), 0))
+        h = r.uniform(1.05, 1.4)
+        if i % 2:  # a leaf
+            limb(bm, [c * d, c * (d + 0.10) + Vector((0, 0, h * 0.5)), c * (d + r.uniform(0.3, 0.5)) + Vector((0, 0, h * 0.72))], [0.06, 0.065, 0.015], 5)
+        else:
+            top = c * (d + 0.08) + Vector((0, 0, h))
+            limb(bm, [c * d, top], [0.035, 0.03], 5)
+            limb(bm, [top - Vector((0, 0, 0.34)), top - Vector((0, 0, 0.28)), top - Vector((0, 0, 0.06)), top], [0.05, 0.095, 0.095, 0.04], 7)
+    return bm
+
+
+def bog():
+    """Cattails for the Hexer's wet ground."""
+    sculpt.SOFT = 1
+    brush.PALE = [0.95, 1.05, "#7b4a2e"]
+    sculpt.bake("bog", [("cattail_a", cattails(1, 10), 420, plain, 0.02), ("cattail_b", cattails(2, 7), 320, plain, 0.02)], LEAF, 512, 8, 0.05)
+    brush.PALE = []
+
+
+for s in sys.argv[1:] or ("ore", "seep", "wild", "bog"):
     sculpt.begin()
     globals()[s]()

@@ -283,6 +283,39 @@ def cast(c, up, n2, n3):
     return shade, dark, contact, pool
 
 
+# of bare ground by who lives there: trodden, wet, broken; the bull's ring, where he lies
+CAMPS = {"bull": "#8d7350", "hexer": "#47432f", "brothers": "#857f72", "ring": "#6b5440", "lair": "#b0935f", "crack": "#5c5750"}
+
+
+def camps(c, g, rock, n2, n3):
+    """The ground of camps: trodden bare by who lives there."""
+    for kind, x0, y0 in PLAN.get("camps", []):
+        u, v = (c.x - x0) / 1.1, (c.y - y0) / 0.9
+        near = np.hypot(u, v)
+        d = near + (n3 - 0.5) * 1.5 + (n2 - 0.5) * 1.2
+        bare = step(4.3, 3.0, d) * step(-0.1, -0.5, rock)
+        g = mix(g, col(CAMPS[kind]), bare * 0.85)
+        if kind == "bull":  # he goes round and round, and digs his horns in
+            g = mix(g, col(CAMPS["ring"]), step(0.55, 0.15, np.abs(d - 2.6)) * bare * 0.6)
+            g = mix(g, col(CAMPS["lair"]), step(1.5, 0.4, d) * 0.5)
+            if "track" in CAMPS:  # hoofs in the sand, two and two
+                a = np.arctan2(v, u)
+                for q, w in ((3.25, 0.0), (3.75, 1.57)):
+                    foot = np.hypot((((a * 11 + w) / 6.283) % 1 - 0.5) * 6.283 / 11 * q, near - q - 0.25 * np.sin(a * 3))
+                    g = mix(g, col(CAMPS["track"]), step(0.21, 0.13, foot) * step(-0.2, -0.6, rock) * 0.75)
+        elif kind == "hexer":  # a wet place, whatever lies round it: puddles, duckweed, a pale green light in them
+            wet = c.noise(1.5, 42) * 0.7 + n3 * 0.3 + step(3.6, 0.5, near) * 0.10
+            pool = step(0.56, 0.60, wet) * step(3.9, 3.3, d)
+            g = mix(g, col("#7c8a55"), step(0.51, 0.56, wet) * step(4.2, 3.5, d) * 0.55)
+            g = mix(g, mix(np.broadcast_to(col("#2c4a45"), g.shape), col("#4f8074"), step(0.62, 0.74, wet)), pool)
+            weed = step(0.54, 0.60, c.noise(0.55, 43, 2)) * step(0.80, 0.60, wet)
+            g = mix(g, col("#8fae52"), weed * pool * 0.85)
+            g = mix(g, col("#cdeaa0"), step(0.66, 0.72, c.noise(0.42, 44, 1)) * pool * (1 - weed) * 0.75)
+        else:
+            g = mix(g, col(CAMPS["crack"]), step(0.56, 0.66, c.noise(0.8, 41)) * bare * 0.45)
+    return g
+
+
 def shapes(c):
     """All that lies there in large soft shapes: the coloured guide for the brush, and what else it goes by."""
     walk = CELLS > 0
@@ -364,22 +397,7 @@ def shapes(c):
         g = mix(g, tones[0], step(q + 2.5, q + 0.5, d) * step(-0.1, 0.25, rock))
         g = mix(g, s, step(q, q - 1.5, d + (n2 - 0.5) * 2) * 0.55)
 
-    for kind, x0, y0 in PLAN.get("camps", []):  # trodden bare by who lives there
-        u, v = (c.x - x0) / 1.1, (c.y - y0) / 0.9
-        d, a = np.hypot(u, v), np.arctan2(v, u)
-        d = d + (n3 - 0.5) * 1.5 + (n2 - 0.5) * 1.2
-        bare = step(4.3, 3.0, d) * step(-0.1, -0.5, rock)
-        tone = {"bull": "#8d7350", "hexer": "#5d5a52", "brothers": "#857f72"}[kind]
-        g = mix(g, col(tone), bare * 0.85)
-        if kind == "bull":  # he goes round and round, and digs his horns in
-            g = mix(g, col("#6b5440"), step(0.55, 0.15, np.abs(d - 2.6)) * bare * 0.6)
-            g = mix(g, col("#b0935f"), step(1.5, 0.4, d) * 0.5)
-        elif kind == "hexer":  # burnt in a ring, something still glows in it
-            g = mix(g, col("#3b3644"), step(0.45, 0.1, np.abs(np.hypot(u, v) - 2.5 + (n3 - 0.5) * 0.3)) * 0.85)
-            rays = step(0.90, 0.99, np.abs(np.cos(a * 3.0 + 0.5))) * step(0.5, 0.9, np.hypot(u, v)) * step(2.5, 2.2, np.hypot(u, v))
-            g = mix(g, col("#8f73b8"), np.maximum(rays * 0.7, step(0.20, 0.05, np.abs(np.hypot(u, v) - 2.5)) * 0.55))
-        else:
-            g = mix(g, col("#5c5750"), step(0.56, 0.66, c.noise(0.8, 41)) * bare * 0.45)
+    g = camps(c, g, rock, n2, n3)
 
     shade, dark, contact, pool = cast(c, up, n2, n3)
     shade = np.clip(np.maximum(shade * 0.92, contact), 0, 1)

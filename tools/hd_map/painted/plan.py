@@ -148,9 +148,8 @@ for n,(kind,x,y) in enumerate(camps):
         for _ in range(2): lies("painted/bones/bones",*about(2.8,4.2),w.uniform(.9,1.05),w.randrange(360))
         lies("painted/nest/nest",*about(3.8,4.2,4.1+n),0.8,w.randrange(360))
     elif kind=="hexer":
-        for i in range(6): lies("painted/bones/totem",*about(3.7,3.9,i*1.047+.4),0.84,w.randrange(-30,30))
+        for i in range(7): lies("painted/bog/cattail_"+"ab"[i%2],*about(3.4,4.0,i*.898+.4),w.uniform(.62,.72),w.randrange(360),-.05)
         for _ in range(3): lies("painted/caps/cap_b",*about(3.0,4.3),w.uniform(.6,.85),w.randrange(360))
-        lies("painted/bones/bones",*about(2.0,3.0),0.8,w.randrange(360))
     else:
         for i in range(9): lies("painted/stones/"+w.choice(["stone_a","stone_c","scree_a","scree_b"]),*about(3.6,4.9,i*.698+w.uniform(-.2,.2)),w.uniform(.45,.8),w.randrange(360),-.05)
         for i in range(12):

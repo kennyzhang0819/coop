@@ -1,5 +1,4 @@
-"""Writes data/land/painted/mesa.json: ways, stairs, water and what stands there. python3.13 tools/hd_map/painted/mesa_plan.py, then mesa_ground.py.
-Nobody lives in camps here yet: data/camps.json names none for the mesa."""
+"""Writes data/land/painted/mesa.json: ways, stairs, water and what stands there. python3.13 tools/hd_map/painted/mesa_plan.py, then mesa_ground.py."""
 import json
 import math
 import os
@@ -8,7 +7,6 @@ import random
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "")
 r = random.Random(7)
 M, L = "painted_mesa/", "painted/leaves/"
-old = json.load(open(R + "data/land/mesa.json"))
 listed, trees, casts, glow, fires, gates = [], [], [], [], [], []
 
 
@@ -114,12 +112,54 @@ for _ in range(6000):
     if r.random() < 0.4:
         put(M + "stones/stone_" + r.choice("abc"), round(x + 1.3, 2), round(y + r.uniform(-0.5, 0.5), 2), None, round(r.uniform(0.8, 1.2), 2), r.randrange(360))
 
+# who lives here, as data/camps.json has it: what lies about them is low, since one walks there
+camps, slabs = json.load(open(R + "data/camps.json"))["maps"]["mesa"], []
+
+
+def lies(piece, x, y, size, turn, up=0.0):
+    k = CELLS[int(y)][int(x)]
+    if k in (1, 2) and not any(q == "brothers" and math.hypot(x - a, y - b + 4.5) < 2.6 for q, a, b in camps):  # their vent
+        put(piece, round(x, 2), round(y, 2), round((2.0 if k == 2 else 0.0) + up, 2), round(size, 2), turn)
+
+
+for n, (kind, x, y) in enumerate(camps):
+    w = random.Random(n + 70)
+
+    def about(q0, q1, a=None):
+        a = w.uniform(0, 6.283) if a is None else a
+        q = w.uniform(q0, q1)
+        return x + math.cos(a) * q * 1.1, y + math.sin(a) * q * 0.9
+
+    if kind == "bull":  # ribs the sun has bleached
+        lies("painted/bones/ribs", *about(3.7, 4.0, 2.5 + n), 0.85, w.randrange(360), -0.16)
+        lies("painted/bones/skull", *about(3.5, 3.8, 5.6 + n), 0.8, w.randrange(-40, 40), -0.08)
+        for _ in range(2):
+            lies("painted/bones/bones", *about(2.9, 4.2), w.uniform(0.9, 1.05), w.randrange(360))
+    elif kind == "hexer":  # the one wet place far and wide
+        for i in range(5):
+            lies("painted/bog/cattail_" + "ab"[i % 2], *about(3.4, 4.0, i * 1.257 + 0.4), w.uniform(0.62, 0.72), w.randrange(360), -0.05)
+        for i in range(3):
+            lies(M + "stones/stone_" + w.choice("abc"), *about(3.8, 4.4), w.uniform(0.35, 0.5), w.randrange(360), -0.05)
+    else:  # an altar sunk in the sand between the two, its paving broken about it
+        lies(M + "temple/altar", x, y + 0.2, 1.0, w.randrange(360), -0.02)
+        for i in range(7):
+            lies(M + "stones/" + w.choice(("stone_a", "stone_c", "scree_b")), *about(4.2, 5.0, i * 0.898 + w.uniform(-0.2, 0.2)), w.uniform(0.4, 0.65), w.randrange(360), -0.05)
+        for i in range(16):
+            a, b = about(2.0, 4.0)
+            slabs.append([round(a, 2), round(b, 2), round(w.uniform(0.45, 0.85), 2)])
+# at the rim of the great sands in the south: a fallen giant's head, a post that marks an old road
+put(M + "tombs/head", 93.2, 134.8, 2.0, 1.02, 10, -72)
+put(M + "old/pylon", 134.0, 119.6, None, 1.0, 8)
+put(M + "cloth/band", 134.0, 119.6, None, 1.0, 8)
+put(M + "sun/cap", 134.0, 119.6, None, 1.0, 8)
+
 roads = [{"wide": 2.4, "line": [[64.5, 30], [72, 33], [80, 34.5], [88, 36]]}, {"wide": 2.4, "line": [[111.5, 30], [104, 33], [96, 34.5], [88, 36]]},
     {"wide": 2.2, "line": [[88, 36], [88, 46], [87.6, 55], [86, 61], [84.4, 67], [84, 73], [85, 79], [87.5, 85], [88, 92]]}]
-roads += [{"wide": 1.9, "line": p} for p in old["paths"][3:]]
+roads += [{"wide": 1.9, "line": p} for p in (((88, 92), (70, 112)), ((116, 98), (108, 118)), ((116, 77), (118, 72)), ((70, 112), (56, 138)), ((108, 118), (126, 136)), ((26, 140), (152, 140)), ((88, 96), (30, 96)),
+    ((30, 96), (20, 40)), ((116, 99), (148, 99)), ((148, 99), (156, 46)), ((20, 36), (44, 28)), ((156, 40), (134, 30)), ((30, 96), (26, 130)), ((148, 100), (152, 132)))]
 plan = {"theme": "painted_mesa", "seed": 15, "shade": [0.667, -0.48], "roads": roads, "sunk": [[-20, 145, 196, 180], [93, 56, 100, 67]], "abyss": [-20, 145, 196, 180], "pools": [[91, 54, 102, 69]], "fires": fires, "gates": gates, "built_on": [[86, 102, 104, 116]],
     "river": [{"wide": 6.3, "line": [[-6, 141], [20, 138], [44, 139], [66, 140], [80, 143], [92, 146], [104, 143], [118, 139], [134, 138], [158, 139], [182, 141]]}, {"wide": 4.5, "line": [[90, 144], [92, 149], [92, 156]]}], "rugged": ["the hanging tombs"], "flats": [[77.6, 49.5, 83.9, 56.5, 0], [92.0, 49.5, 98.4, 55.5, 0], [72.6, 56.5, 80, 63, 0], [91.0, 55.5, 93.6, 68, 0]],
-    "steps": [[84, 38, 92, 55]], "courts": [[84, 101, 107, 118], [80, 54.5, 95, 62], [80, 31, 96, 38]], "casts": casts, "glow": glow, "trees": trees, "forest": [], "listed": listed, "slabs": [],
+    "steps": [[84, 38, 92, 55]], "courts": [[84, 101, 107, 118], [80, 54.5, 95, 62], [80, 31, 96, 38]], "casts": casts, "glow": glow, "trees": trees, "forest": [], "listed": listed, "slabs": slabs, "camps": camps,
     "crowns": {k: v for k, v in json.load(open(R + "art3d/hd/painted/crowns.json")).items() if k.startswith("palm")},
     "stones": [[97.2, 58.3, 1.2]], "spots": [], "built": [], "held": [], "decals": [], "forms": []}
 rows = []

@@ -3,6 +3,7 @@
  "ground": {"earth": "painted_mesa/ground_11", "loose": "painted_mesa/ground_11", "crust": "painted_mesa/ground_11", "dark": "painted_mesa/ground_11", "rock": "painted_mesa/ground_11", "floor": "painted_mesa/ground_11", "paving": "painted_mesa/ground_11", "junk": "painted_mesa/ground_11"},
  "edges": {"upper": {"style": "cliffs", "pieces": [["painted_mesa/rocks/block_a", 2.0]]}, "rim": {"style": "none"}, "rock": {"style": "cliffs", "pieces": [["painted_mesa/rocks/wall_a", 3.0]]}},
  "art": "painted_mesa/",
+ "mist": "c4ab9c",
  "steep": "8f4d3a",
  "overhead": [],
  "ore": {"pieces": ["ore/ore_a", "ore/ore_b", "ore/ore_c", "ore/ore_d"], "light": "3f9cff"},
