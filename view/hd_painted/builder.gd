@@ -28,7 +28,7 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
-		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else 0.0)
+		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.55 if set_name.ends_with("/lit") else 0.0))
 		m.set_shader_parameter("sinks", 1.0 if theme.has("steep") else 0.0)
 		_skins[set_name] = m
 		materials.append(m)
@@ -83,7 +83,33 @@ func _hang(p: Vector2, y: float, out: Vector2, size := 1.0) -> void:
 	put(TURF[_rng.randi() % 4], Transform3D(basis_of(out.rotated(_rng.randf_range(-0.08, 0.08))).scaled_local(Vector3.ONE * size * _rng.randf_range(0.9, 1.1)), Vector3(p.x, y - 0.02, p.y)), _tone(0.07))
 
 
+## A wall is made in layers, sets of one name: brick, and on it iron, brass and what glows.
+func put(piece: String, at: Transform3D, tint := Color.WHITE) -> void:
+	super(piece, at, tint)
+	if theme.has("layers") and piece.get_base_dir().ends_with("/brick"):
+		for l: String in theme.layers:
+			var on := "%s/%s/%s" % [piece.get_base_dir().get_base_dir(), l, piece.get_file()]
+			if Kit.has(on):
+				super(on, at, Color.WHITE)
+
+
+## With its layers: a lamp is wider than the post it stands on.
+func shape(piece: String) -> PackedVector3Array:
+	if _shapes.has(piece) or not theme.has("layers") or not piece.get_base_dir().ends_with("/brick"):
+		return super(piece)
+	var out := PackedVector3Array(super(piece))
+	for l: String in theme.layers:
+		var on := "%s/%s/%s" % [piece.get_base_dir().get_base_dir(), l, piece.get_file()]
+		if Kit.has(on):
+			out.append_array(Kit.mesh(on).surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	_shapes[piece] = out
+	return out
+
+
 func edges() -> void:
+	if theme.edges.upper.style == "walls": # built, not grown
+		super()
+		return
 	for l: Dictionary in _land.lines[Ground.UPPER]:
 		_edge(l, false)
 	for l: Dictionary in _land.lines["rim"]:
@@ -337,7 +363,7 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var kind: Array = [["wall_c", 2.4], ["wall_a", 3.0]][_rng.randi() % 2] if tall < 3.0 else ([["wall_a", 3.0], ["wall_b", 3.8]][_rng.randi() % 2] if tall < 4.2 else ["wall_d", 5.4])
 	var rise: float = tall / kind[1]
 	var size := clampf(rise, 0.75, 1.1)
-	if theme.has("steep") and tall > 2.6 and _rng.randf() < 0.6 and i + 6 < line.size():
+	if Kit.has(_rocks + "wall_l") and tall > 2.6 and _rng.randf() < 0.6 and i + 6 < line.size():
 		var q := line[i + 6] # a step of the outline is half a cell or so
 		var along := p.distance_to(q)
 		if along > 2.2 and absf((q - p).normalized().dot(out)) < 0.14:

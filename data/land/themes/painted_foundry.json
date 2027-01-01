@@ -1,0 +1,154 @@
+{
+ "dresser": "res://view/hd_painted/painted.gd",
+ "ground": {
+  "earth": "painted_foundry/ground_11",
+  "loose": "painted_foundry/ground_11",
+  "crust": "painted_foundry/ground_11",
+  "dark": "painted_foundry/ground_11",
+  "rock": "painted_foundry/ground_11",
+  "floor": "painted_foundry/ground_11",
+  "paving": "painted_foundry/ground_11",
+  "junk": "painted_foundry/ground_11"
+ },
+ "edges": {
+  "upper": {
+   "style": "walls",
+   "modules": [
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_pipe",
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_gate",
+    "painted_foundry/brick/wall_pipe"
+   ],
+   "length": 3.0,
+   "short": "painted_foundry/brick/short",
+   "posts": [
+    "painted_foundry/brick/post_lamp",
+    "painted_foundry/brick/post_plain"
+   ],
+   "lit": [
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_gate"
+   ],
+   "depth": 0.85,
+   "push": 0.3,
+   "slack": 0.16
+  },
+  "rim": {
+   "style": "walls",
+   "modules": [
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_pipe",
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_plain",
+    "painted_foundry/brick/wall_gate",
+    "painted_foundry/brick/wall_pipe"
+   ],
+   "length": 3.0,
+   "short": "painted_foundry/brick/short",
+   "posts": [
+    "painted_foundry/brick/post_lamp",
+    "painted_foundry/brick/post_plain"
+   ],
+   "lit": [
+    "painted_foundry/brick/wall_window",
+    "painted_foundry/brick/wall_gate"
+   ],
+   "deep": [
+    "painted_foundry/brick/deep_a",
+    "painted_foundry/brick/deep_b"
+   ]
+  },
+  "rock": {
+   "style": "cliffs",
+   "pieces": [
+    [
+     "painted_foundry/rocks/wall_a",
+     3.0
+    ]
+   ]
+  }
+ },
+ "art": "painted_foundry/",
+ "mist": "3b3a5c",
+ "steep": "34304f",
+ "overhead": [],
+ "ore": {
+  "pieces": [
+   "ore/ore_a",
+   "ore/ore_b",
+   "ore/ore_c",
+   "ore/ore_d"
+  ],
+  "light": "3fd0ff"
+ },
+ "vent": {
+  "piece": "painted/seep/lip_a",
+  "gas": "e9c39a38",
+  "light": "ffc890"
+ },
+ "lamp": "ffc878",
+ "acts": {},
+ "light": {
+  "paint": {
+   "lit": [
+    0.96,
+    0.9,
+    0.92
+   ],
+   "shade": [
+    0.26,
+    0.36,
+    0.74
+   ],
+   "soft": 0.16,
+   "floor": 0.02,
+   "hollow": 0.5,
+   "blur": 2.2
+  },
+  "tiers": true,
+  "deep": -7.2,
+  "water": -0.7,
+  "calm": 1.0,
+  "tall": 2.6,
+  "sun": "ffdcc0",
+  "sun_power": 0.66,
+  "sun_way": [
+   -0.8,
+   0.86,
+   0.42
+  ],
+  "fill": "cfe0ff",
+  "fill_power": 0.25,
+  "sky": "8f9ad6",
+  "bounce": "8a7f96",
+  "ambient_power": 0.52,
+  "exposure": 1.0,
+  "void": "3b3a5c",
+  "tint_low": [
+   1,
+   1,
+   1
+  ],
+  "tint_high": [
+   1,
+   1,
+   1
+  ]
+ },
+ "layers": [
+  "iron",
+  "brass",
+  "lit"
+ ],
+ "haze": [
+  "2a2450",
+  "4f3a66",
+  "d8622e"
+ ]
+}

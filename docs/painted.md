@@ -26,7 +26,7 @@ Other forms (sieged, rooted) share the body of their kind. Eggs, larvae and pods
 | --- | --- |
 | moor | painted, the whole map |
 | mesa | painted, all of it |
-| foundry | HD |
+| foundry | one corner, a trial |
 | trains, nights, bell | built by rule with older textures |
 
 Effects are painted ([effects.md](effects.md), Spells). Moss, ore and vents are shared by all and not painted yet.
@@ -97,6 +97,7 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open.webp`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
 - **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
+- **Dust** flies in the colour of the ground: `open` also writes `dust.webp`, a dot a cell, whose alpha says where iron or cut stone lies.
 - **Measured** on the screen: grass in the sun value 0.44 to 0.56, saturation 0.52; in between 0.42 to 0.52, 0.43; in the shade 0.34 to 0.51, 0.28; path 0.52 to 0.64, 0.35 to 0.49. `save` in `ground.py` presses the whole picture into these.
 - **Tried and dropped**: shafts of light through the crowns (scratches, from so steep a camera), crowns sculpted and baked (melted plastic), turf in thick tongues (cushions).
 - The minimap has a row of its own, `painted` in `view/hud/map.gd`; `Dresser.plan_of` says whether a map is shown painted.
@@ -119,6 +120,14 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 - **Places**: the gate of the great ramp and the spring, the temple with its bell, the hanging tombs with a sleeper's face, the dry river, a giant's head on the island before it. Camps come from `data/camps.json`: bleached ribs and hoof marks, a wet place with cattails, an altar sunk in the sand.
 
 Order: `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+
+## The foundry
+
+A trial: one corner, the casting floor and its ramp ([a fight before it](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg)), by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool blue shade, and only windows and molten iron are warm.
+
+- **Walls are built, not grown**: the straight walls, posts and chasm walls of the baked kit (`edges.upper.style` is `walls` in the theme), with painted pieces. Each is made in layers of one name, sets with a paint of their own: `brick`, and on it `iron`, `brass` and `lit`, which glows. `put` in `view/hd_painted/builder.gd` sets them together.
+- **Floors**: iron in large calm plates on high ground and bridges (`decks`), trodden cinders with islands of old plates below, treads on the ramps with a brass line at each side. `molten` in the plan are gutters of iron that runs, with plates across where one walks.
+- **Light on the ground** before windows is `painted_glow.gdshader`; the chasm is the mesa's abyss in other colours (`haze` in the theme), burning far below.
 
 ## How to paint a unit, step by step
 

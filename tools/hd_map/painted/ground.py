@@ -420,9 +420,12 @@ def shapes(c):
 
 
 def open_():
-    """How much sun is left, five dots a cell: who walks there darkens by it."""
+    """How much sun is left, five dots a cell: who walks there darkens by it. And what colour dust has there."""
     c = Canvas(*FROM, (SIDE * MANY * 10,) * 2, 10)
-    sun = shapes(c)[1]
+    seen, sun, _ = shapes(c)
+    hard = getattr(c, "crisp", np.zeros_like(sun))  # cut stone and iron, where a shell leaves no crater
+    dust = np.dstack([np.clip(seen, 0, 1), (hard > 0.7).astype(float)])[5::10, 5::10]
+    Image.fromarray((dust * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(OUT, "dust.webp"), lossless=True, exact=True)  # a dot a cell
     sun = nd.gaussian_filter(sun, 1.6)
     im = Image.fromarray((np.clip(sun, 0, 1) * 255 + 0.5).astype(np.uint8))
     im.resize((SIDE * MANY * 5,) * 2, Image.BOX).convert("RGB").save(os.path.join(OUT, "open.webp"), quality=90, method=5)
