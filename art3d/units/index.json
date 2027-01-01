@@ -777,32 +777,6 @@
    }
   }
  },
- "pollen_mother": {
-  "faction": "plants",
-  "height": 1.81,
-  "wide": 3.76,
-  "tris": 5840,
-  "air": true,
-  "clips": {
-   "idle": {
-    "seconds": 6.0,
-    "loop": true
-   },
-   "walk": {
-    "seconds": 3.0,
-    "loop": true
-   },
-   "attack": {
-    "seconds": 1.1,
-    "loop": false,
-    "hit": 0.25
-   },
-   "death": {
-    "seconds": 1.5,
-    "loop": false
-   }
-  }
- },
  "puffer_pit": {
   "faction": "beasts",
   "height": 1.72,
