@@ -19,7 +19,7 @@ MOSS = ("#56754a", "#82995a")  # in its hollows, and in the light
 LOOKS = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) for e, n in ((0.35, 14), (0.75, 12), (1.15, 8), (1.5, 2)) for a in [i * math.tau / n + e for i in range(n)]]
 
 
-def seen(pieces):
+def seen(pieces, floor=-0.01):
     """Of each part the faces that somebody can see from above."""
     vs, fs, rng = [], [], random.Random(1)
     for bm in pieces:
@@ -28,7 +28,7 @@ def seen(pieces):
         vs += [v.co.copy() for v in bm.verts]
         fs += [[n + v.index for v in f.verts] for f in bm.faces]
     tree = BVHTree.FromPolygons(vs, fs)
-    floor = -0.01 if max(v.z for v in vs) > 0.05 else -99.0  # what hangs has its pivot above it
+    floor = floor if max(v.z for v in vs) > 0.05 else -99.0  # what hangs has its pivot above it
     for bm in pieces:
         gone = []
         for f in bm.faces:
@@ -85,6 +85,9 @@ def frame(bm):
     return c, a[np.argsort(-size)], sorted(size)
 
 
+DEEP = {}  # of a piece that stands in water: down to where one sees it
+
+
 def body(name, parts, soft, paints, ink):
     """One piece: its mesh, and its hull."""
     rng = random.Random(name)
@@ -93,7 +96,7 @@ def body(name, parts, soft, paints, ink):
     for k, bm in parts:
         shape(bm, soft if len(bm.faces) > 1000 else 0)
         bms.append(bm)
-    seen(bms)
+    seen(bms, DEEP.get(name, -0.01))
     whole, hull = bmesh.new(), bmesh.new()
     L = {n: whole.verts.layers.float_vector.new(n) for n in ("t_top", "t_body", "t_under", "t_edge", "own", "how")}
     L["lot"] = whole.verts.layers.float_vector.new("lot")
@@ -207,7 +210,7 @@ def paint(mat, what):
     c = k.mix(c, attr("t_edge"), k.math("MULTIPLY", k.math("MULTIPLY", k.range(bend, 0.25, 0.45), convex), k.range(streak(3.0, 1.0, 1.0, 1.0), 0.36, 0.44, 0.35, 0.95)))
     if MOSSY:  # in few clear patches on what looks up, and out of the joints
         z = parted(g.outputs["Normal"])[2]
-        grows = k.math("ADD", k.math("MULTIPLY", k.noise(1.5, 1.5), 0.55), k.math("ADD", k.range(z, 0.25, 0.95, 0.0, 0.30), k.range(mid, 0.45, 0.95, 0.20, 0.0)))
+        grows = k.math("ADD", k.math("MULTIPLY", k.noise(1.5, 1.5), 0.55), k.math("ADD", k.range(z, 0.25, 0.95, 0.0, 0.265), k.range(mid, 0.45, 0.95, 0.20, 0.0)))
         c = k.mix(c, k.mix(lin(MOSS[0]), lin(MOSS[1]), k.range(z, 0.35, 0.95)), k.math("MULTIPLY", k.range(grows, 0.605, 0.630), how[2]))
     shade = k.math("MULTIPLY", k.range(mid, 0.15, 0.95, 0.50, 1.0), k.range(ao(1.2), 0.1, 0.9, 0.66, 1.0))
     shade = k.math("MULTIPLY", shade, k.range(near, 0.50, 0.72, 0.42, 1.0))  # a line in seams

@@ -1,5 +1,5 @@
-"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [brick|iron|brass|lit|rocks|stones|growth]
--> art3d/hd/painted_foundry/. A wall is made in layers of one name, each a set with paint of its own: brick, iron, brass and what
+"""The painted foundry's walls and what stands by them: python3.13 tools/hd_map/painted/foundry_stones.py [lit|rocks|growth]
+-> art3d/hd/painted_foundry/. A wall is told in layers of one name: brick, iron and brass, which foundry_built.py bakes as one, and what
 glows. Measures of a wall: 3 wide, its top edge at z = 0, its face at y = 0, its foot at -2.35; deep_* hang from -2 to -7.2."""
 import math
 import random
@@ -629,13 +629,7 @@ def rocks():
     sculpt.bake("rocks", [(f"wall_{n}", chunks(s, 3.6, h, rows, 0.7, 1.9), 560, rough, 0.06) for n, s, h, rows in (("a", 11, 3.0, (1.5, 1)), ("b", 12, 3.8, (1.6, 1.2)), ("c", 13, 2.4, (1,)), ("d", 14, 5.4, (1.9, 1.5, 1.1)))], SLAG, 2048, 8, 0.16)
 
 
-def stones():
-    from stones import round_stone, scree
-    sculpt.SOFT, brush.HIGH = 3, []
-    sculpt.bake("stones", [("stone_a", round_stone(31), 170, plain), ("stone_b", round_stone(32, 1.0), 180, plain), ("stone_c", round_stone(33, 0.5, 1.4), 170, plain),
-        ("scree_a", scree(41, 8), 420, plain, 0.035), ("scree_b", scree(42, 6), 340, plain, 0.035), ("scree_c", scree(43, 10), 480, plain, 0.035)], SLAG, 1024, 8, 0.12)
-
-
-for s in sys.argv[1:] or ("brick", "iron", "brass", "lit", "rocks", "stones", "growth"):
-    sculpt.begin()
-    globals()[s]()
+if __name__ == "__main__":  # brick, iron and brass are baked by foundry_built.py
+    for s in sys.argv[1:] or ("lit", "rocks", "growth"):
+        sculpt.begin()
+        globals()[s]()

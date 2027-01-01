@@ -261,3 +261,44 @@ def plant(t, r, paint, x, y, s=1.0, n=7):
         c, d = math.cos(a), math.sin(a)
         w = 0.035 * s
         t.hull(paint, [(x - d * w, y + c * w, 0), (x + d * w, y - c * w, 0), (x + c * l * 0.5 - d * w * 1.3, y + d * l * 0.5 + c * w * 1.3, h * 0.8), (x + c * l * 0.5 + d * w * 1.3, y + d * l * 0.5 - c * w * 1.3, h * 0.8), (x + c * l, y + d * l, h * 0.75), (x + c * l * 0.45, y + d * l * 0.45, h * 0.66)])
+
+
+def split(t, paint, bm, paints=None):
+    """Shapes that stone scripts put into one mesh, each a part of its own again. paints: one of them at random for each, with r."""
+    bm.faces.ensure_lookup_table()
+    left = set(bm.faces)
+    for f in list(bm.faces):
+        if f not in left:
+            continue
+        left.discard(f)
+        lot, todo = [f], [f]
+        while todo:
+            for e in todo.pop().edges:
+                for g in e.link_faces:
+                    if g in left:
+                        left.discard(g)
+                        lot.append(g)
+                        todo.append(g)
+        b, new = bmesh.new(), {}
+        for g in lot:
+            for v in g.verts:
+                if v not in new:
+                    new[v] = b.verts.new(v.co)
+            b.faces.new([new[v] for v in g.verts])
+        b.transform(t.m)
+        t.parts.append((t.skins.index(paint if not paints else paints[1].choice(paints[0])), b))
+    return t
+
+
+def rivet(t, paint, pts, q=0.03, out=(0, -1, 0), high=0.025):
+    """Heads of rivets at these places."""
+    for p in pts:
+        t.limb(paint, [p, tuple(a + b * high for a, b in zip(p, out))], [q, q * 0.7], 6)
+
+
+def spokes(t, paint, at, q, n=6, w=0.03):
+    """On a wheel that stands across y, towards the camera."""
+    x, y, z = at
+    for i in range(n):
+        a = i * math.tau / n + 0.3
+        t.hull(paint, [(x + math.cos(a) * k - math.sin(a) * u, y + d, z + math.sin(a) * k + math.cos(a) * u) for k, u in ((q * 0.25, -w), (q * 0.25, w), (q * 0.86, -w * 0.7), (q * 0.86, w * 0.7)) for d in (-0.03, 0.02)])
