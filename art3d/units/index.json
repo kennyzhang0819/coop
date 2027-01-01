@@ -151,22 +151,6 @@
    }
   }
  },
- "mirror_court": {
-  "faction": "plants",
-  "height": 2.62,
-  "wide": 3.0,
-  "tris": 2136,
-  "clips": {
-   "idle": {
-    "seconds": 5.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
-    "loop": false
-   }
-  }
- },
  "pitcher_pit": {
   "faction": "plants",
   "height": 2.18,
@@ -204,22 +188,6 @@
    },
    "death": {
     "seconds": 0.7,
-    "loop": false
-   }
-  }
- },
- "ring_dock": {
-  "faction": "plants",
-  "height": 2.56,
-  "wide": 3.0,
-  "tris": 2828,
-  "clips": {
-   "idle": {
-    "seconds": 8.0,
-    "loop": true
-   },
-   "death": {
-    "seconds": 1.6,
     "loop": false
    }
   }

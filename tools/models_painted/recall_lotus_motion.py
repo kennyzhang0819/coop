@@ -6,7 +6,7 @@ from mathutils import Matrix, Vector
 
 from model import ease, settle, wave
 
-ORDER = (12, 3, 7, 0, 14, 9, 1, 5)
+ORDER = (4, 1, 6, 0, 3, 5, 2)
 
 
 def clips(m):
@@ -16,12 +16,12 @@ def clips(m):
     rows = (-158, -112, -66, -22, 28, 152)
     hinge = [(Vector(T.X) * math.cos(math.radians(a)) + Vector(T.U) * math.sin(math.radians(a))).cross(N) for a in rows]
 
-    def seed(p, i, k, big=0.35):
+    def seed(p, i, k, big=0.14):
         """0 in its hole, 1 out of it."""
         v = N * (0.24 * k)
         p.move(f"seed{i}", *v)
         p.size(f"seed{i}", 1 + big * k)
-        p.r[f"seed{i}"] = Matrix.Rotation(math.pi * min(1.0, 1.25 * k), 3, Vector(T.X))         # its bright side comes up
+        p.r[f"seed{i}"] = Matrix.Rotation(math.pi * min(1.0, 1.15 * k), 3, Vector(T.X))         # its bright side comes up
 
     def petal(p, i, k):
         """By degrees, up toward the pod when above 0."""
@@ -55,15 +55,14 @@ def clips(m):
         p.size("throat", (1 + 0.55 * c, 1 + 0.75 * c, 1 + 0.45 * c))
 
     def work(p, t):
-        """It goes through all it knows of storms: light runs round the pod, ring by ring, and the middle one jumps."""
+        """It goes through all it knows of storms: light runs round the pod, and the middle one jumps."""
         air(p, t)
         for i, (r, a) in enumerate(T.SEEDS):
             if i == 0:
                 k = max(0.0, math.sin(2 * math.pi * 4 * t)) ** 2
             else:
-                turns = 2 if r < 0.6 else -1
-                k = max(0.0, math.cos(a - 2 * math.pi * turns * 2 * t)) ** 4
-            seed(p, i, 0.9 * k, 0.45)
+                k = max(0.0, math.cos(a + 2 * math.pi * 2 * t)) ** 4
+            seed(p, i, 0.9 * k, 0.18)
         shake = 1.3 * math.sin(2 * math.pi * 16 * t)
         p.turn("pod", y=shake)
         q = abs(math.sin(2 * math.pi * 4 * t))
@@ -74,12 +73,12 @@ def clips(m):
     def death(p, t):
         """It forgets: one seed after another goes dark, the last rolls out; then the pod is only a pod, and nods to the ground. The frog goes."""
         s = t * 3.0
-        order = [0, 3, 1, 4, 2, 5] + [6 + (k * 3) % 10 for k in range(10)]
+        order = [3, 6, 1, 4, 2, 5, 0]
         for k, i in enumerate(order):
-            a = 0.05 + 0.055 * k
-            up = ease(s, (a, 0), (a + 0.10, 0.8, "out"), (a + 0.22, 0.2, "in"))
-            gone = ease(s, (a + 0.10, 1), (a + 0.24, 0.02))
-            p.move(f"seed{i}", *(N * (0.24 * up - 0.10 * (1 - gone))))
+            a = 0.05 + 0.115 * k
+            up = ease(s, (a, 0), (a + 0.12, 0.8, "out"), (a + 0.28, 0.0, "in"))
+            gone = ease(s, (a + 0.12, 1), (a + 0.28, 0.02))
+            p.move(f"seed{i}", *(N * (0.24 * up - 0.16 * (1 - gone))))
             p.size(f"seed{i}", gone * (1 + 0.3 * up))
             p.r[f"seed{i}"] = Matrix.Rotation(math.pi * min(1.0, 1.25 * up), 3, Vector(T.X))
         nod = ease(s, (0.85, 0), (1.75, 1, "in"))

@@ -202,4 +202,16 @@ A hollow snag in which an owl sleeps; behind its head stands a night flower, pal
 
 ![Near by, in the game, and at work](images/units/recall_lotus.jpg)
 
-Its flower is long over; what it has kept of it is the pod, so that nobody takes it for the Storm Lotus. Sixteen seeds sleep in their holes with a dull side up; when it remembers one, that one lifts and rolls over to the side that shines. A frog on its leaf keeps count: it turns its head to each, puffs up its throat and once hops. The owner's are the last petals, under the pod. `work`, as the storm is learnt: light runs round the pod ring by ring. Death: one seed after another goes out, the pod nods to the ground, the frog leaves in two leaps. Weak: many holes side by side are a pattern some people dislike; cream rims and seeds soften it, but at the end the holes are empty.
+Its flower is long over; what it has kept of it is the pod, so that nobody takes it for the Storm Lotus. Seven large seeds lie on it like beads in low pale cups, a dull side up; when it remembers one, that one lifts and rolls over to the side that shines. First there were sixteen in dark holes: many people cannot bear such a picture, so no clusters of small holes, here or anywhere; where a seed is gone there is a smooth pale dimple. A frog on its leaf keeps count: it turns its head to each, puffs up its throat and once hops. The owner's are the last petals, under the pod. `work`, as the storm is learnt: light runs round the pod. Death: one seed after another goes out, the pod nods to the ground, the frog leaves in two leaps. Weak: near by one sees the corners of the beads.
+
+### Mirror Court
+
+![Near by, in the game, and at work](images/units/mirror_court.jpg)
+
+A narcissus that has bent over its pool for so long that the one in the water no longer does all that it does: late when they nod, first when they look aside. Two young ones stand beside it and copy it. The owner's are three of the long leaves. `work`, as one learns to be quicker than oneself: the reflection comes up out of the water, turns once and goes back. Death: the one in the water goes out first, then the flower bends down to look for it and lies with its face in the pool. The reflection is a flat flower on the water, no mirror. Weak: the owner's leaves stand partly behind the flowers.
+
+### Ring Dock
+
+![Near by, in the game, and while something grows in it](images/units/ring_dock.jpg)
+
+Two boughs hold up a hoop of twisted bindweed, out of which flies what flies in this land. On top sits a dragonfly: it looks round, takes off, goes once through the ring to see that the way is clear and lands again. The owner's are the five trumpets, which turn in the wind. `work`: a bud full of light swells in the ring, the trumpets sound one after another, the dragonfly stands in the air above. Death: the trumpets shut, the dragonfly is off, the hoop cracks and falls forward. Weak: what hatches does not come out of the ring, it appears beside the house as all do.

@@ -22,6 +22,8 @@ WHAT A FINISHED UNIT IS
 4. Checked: hd, clips, scale, shots, effects, foundation, view3d pass (bash tests/all.sh <names>). No more triangles than the contract allows, one full bake into the repo per unit (drafts stay outside), about 2 MB of history.
 5. The table in docs/painted.md says so, its files in art3d/units_hd/ or the simple model go, its portrait is made anew if tools for that are on main.
 
+NO CLUSTERS OF SMALL HOLES, on anything: many people cannot bear the sight (a lotus pod, a honeycomb, pores). Few, large and raised instead: beads in shallow pale cups, as on the Recall Lotus.
+
 HOW TO JUDGE: after each draft look at it yourself near by, at the game's camera on the painted moor in sun and shade, turned by 180 degrees, and in grey, beside painted units of other factions; write down the three worst things, mend them, again; at least three rounds for the body and two for the animation (strips of frames, and a short clip at real speed). Say honestly what is still weak. If you are not proud of it, it is not finished.
 
 SHARED THINGS: brush.py, paint.py, bake.py and the painted shaders in view/shaders3d belong to all four artists: add to them, do not change what is there. Three other artists work on claude/units-humans, -beasts, -plants, -blight at the same time; put what only your faction needs into files of its own, keep edits to shared tables to your own lines, merge main when it has moved. Rules (sim/, data/units.json) are not yours.
