@@ -374,6 +374,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			_layer(o).start(o.play.get_animation(blow), over)
 	elif tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
+	elif u.structure and not u.queue.is_empty() and o.play.has_animation("work"):
+		clip = "work"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst

@@ -298,6 +298,8 @@ func _building(scene: String) -> void:
 
 
 func _select(scene: String) -> void:
+	play.hud.menu.open(false)
+	play.hud.Keys.use(false, false)
 	play.orders.quit_aim()
 	if scene in PLACES:
 		_building(scene)
