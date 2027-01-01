@@ -52,6 +52,14 @@ func places() -> Array:
 	return out
 
 
+## The bosses alive: [{id, name, life, hp, hp_max, fights}].
+func bosses() -> Array:
+	var w: RefCounted = play.world
+	if w == null or w.mission == null or not w.mission.has_method("strongholds"):
+		return []
+	return w.mission.strongholds(w).filter(func(s: Dictionary) -> bool: return s.kind == "boss" and s.alive)
+
+
 ## Whether its life has fallen in the last five seconds.
 func _falls(m: Dictionary) -> bool:
 	var now: int = play.world.tick
