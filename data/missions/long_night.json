@@ -4,7 +4,7 @@
 "map": "moor_wide",
 "minutes": "15 to 20",
 "text": "By day the Blight sleeps in its houses. Burn them all before the nights grow too long.",
-"goals_text": ["Burn every house of the Blight", "Keep a hall standing through the nights", "Bonus: slay the night's monsters in their lairs"],
+"aims": ["Burn every house of the Blight", "Keep a hall standing through the nights", "Bonus: slay the night's monsters in their lairs"],
 "picture": "A lone lantern on a ridge at dusk, the moor below full of red eyes, one farmhouse burning.",
 "first_day": 260,
 "day": 150,

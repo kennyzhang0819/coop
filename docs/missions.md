@@ -141,7 +141,7 @@ Two games each on Normal and Hard (seeds 2 and 3: the Bile, the Flood), one on E
 
 `World.begin({"game": "freight", ...})`. What the view needs, all of it in docs/sim.md: the events `goals`, `say` and `over`; `world.mission.goals(world)` gives objectives and clocks as `view/hud/goals.gd` takes them, `marks(world)` what the minimap shows besides what one sees (`what`: `train`, `mail`, `gate`; `p`, `life`), `score` what the page at the end shows.
 
-A new mission: a JSON with at least `name`, `map`, `text`, `goals_text`, `minutes`, `order` (the prepare screen reads them), and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`. If it ever brings units of a race other than the commanders' and `blight`, add that race to `_who_may_come` in `view/board3d.gd`, which loads their looks behind the loading picture; else the game halts when each is first seen.
+A new mission: a JSON with at least `name`, `map`, `text`, `aims`, `minutes`, `order` (the prepare screen reads them), and a script that fills in `_begin`, `_second`, `fell`, `goals`, and calls `finish(w, "won")`. If it ever brings units of a race other than the commanders' and `blight`, add that race to `_who_may_come` in `view/board3d.gd`, which loads their looks behind the loading picture; else the game halts when each is first seen.
 
 ## Foes with a name
 

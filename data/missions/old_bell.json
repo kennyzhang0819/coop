@@ -4,7 +4,7 @@
 "map": "mesa_wide",
 "minutes": "15 to 20",
 "text": "An old bell keeps the Blight out of the valley, and it has come to break it. Hold the temple, and choose well when to ring.",
-"goals_text": ["Beat eight assaults on the bell", "Do not let the bell break", "Bonus: destroy the three feeders"],
+"aims": ["Beat eight assaults on the bell", "Do not let the bell break", "Bonus: destroy the three feeders"],
 "picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
 "bell": ["the temple's front", 0, 0],
 "mend": 1.5,
