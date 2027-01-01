@@ -1,5 +1,5 @@
 extends CanvasLayer
-## What floats over the land for the player: over a house what it makes and what it waits for, over a camp its name, what it pays and
+## What floats over the land for the player: over a house what it makes, over a camp its name, what it pays and
 ## when it is back, over a guard who calls for help how much is left to break it off.
 
 const Brush := preload("res://view/hud/brush.gd")

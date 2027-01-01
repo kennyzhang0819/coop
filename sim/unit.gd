@@ -125,10 +125,6 @@ var lifted := false
 
 var built := 1.0 # share of a building that is done
 var queue: Array = []
-var repeat: Array = [] # kinds a house makes again and again, in turn
-var turn := 0 # which of them is next
-var waits := 0 # tick since when it waits for what it lacks
-var lacks := "" # and what that is
 var rally := Vector2.INF
 var rally_u := 0
 var larvae := 0
