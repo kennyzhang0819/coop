@@ -175,7 +175,7 @@ func _casting(u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
 				fx.puff(Looks.SPARK, p + off, -off * 2.2, 0.06, 0.04, 0.4, Looks.tone("gold"), 0, 0.2, 0, 0.5)
 		"lift":
 			if t != null:
-				fx.streak_now(Looks.BEAM, fx.tip_of(u), fx.body_of(t), 0.3, Looks.tone("night"), 0.0)
+				fx.streak_now(Looks.BEAM, fx.tip_of(u), fx.body_of(t), 0.3, Looks.tone("coral"), 0.0)
 		"jump":
 			fx.skin_now(5, at + Vector3(0, 0.6, 0), Vector3.ONE * (0.2 + 1.6 * k * k), Looks.tone("blue") * Color(1, 1, 1, 0.55))
 			fx.mark_now(Looks.CLOSING, fx.land_at(c.p), 2.6 - 1.4 * k, Looks.tone("blue"), 0.5)

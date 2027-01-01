@@ -2,7 +2,6 @@ extends RefCounted
 ## The Plants: leaves, petals, sap and sunlight; blossoms of the night for what is strange. See view/fx_spells.gd.
 
 const S := preload("res://view/fx_spells.gd")
-const DARK := Color(0.42, 0.40, 0.92)
 const ROSE := Color(1.0, 0.62, 0.78)
 const GREEN := Color(0.42, 0.68, 0.24)
 const CLOUD := [[-0.34, 0.26, 0.62, 0.52], [0.30, 0.30, 0.66, 0.55], [-0.78, 0.0, 0.52, 0.48], [0.80, 0.02, 0.54, 0.48], [0.0, 0.10, 0.74, 0.62], [-0.42, -0.10, 0.56, 0.44], [0.44, -0.10, 0.56, 0.44]]
@@ -32,7 +31,7 @@ static func area_storm(s: S, z: Dictionary, at: Vector3, r: float, _gone: float,
 		for l: Array in CLOUD: # one bank of it, high over the middle: x, height, size, how dark
 			var sway: float = s.fx.now * 0.8 + l[0] * 5.0
 			var at_: Vector3 = at + s.fx.cam.basis.x * (l[0] + 0.05 * sin(sway)) * r + Vector3(0, 3.1 + l[1] * r + 0.05 * sin(sway * 1.7), 0)
-			s.film_now(S.PUFF, S.SMOKE, at_, l[2] * r * 1.12 * k, 0.05, float(l[0] > 0.0), Color(l[3] * 1.35, l[3] * 1.65, l[3] * 2.5, 0.97))
+			s.film_now(S.PUFF, S.SMOKE, at_, l[2] * r * 1.12 * k, 0.05, float(l[0] > 0.0), Color(l[3] * 1.0, l[3] * 1.75, l[3] * 2.3, 0.97))
 	if left < 0.2:
 		return
 	_fence(s, z, r * k, S.BLUE if night else S.ROT)
@@ -166,15 +165,15 @@ static func cast_backfire(s: S, u: RefCounted, e: Dictionary) -> void:
 		return
 	var b: Vector3 = s.fx.body_of(t)
 	var near: Vector3 = b + s.fx.cam.basis.z * (t.r + 0.2)
-	s.bolt(S.PETAL, s.fx.body_of(u, 1.0), b, 0.13, 0.22, 0.0, 0.10, 3)
-	s.film(S.STAR, S.PETAL, near, t.r + 0.6, t.r + 1.1, 0.28, 0.05)
+	s.bolt(S.DEW, s.fx.body_of(u, 1.0), b, 0.13, 0.22, 0.0, 0.10, 3)
+	s.film(S.STAR, S.DEW, near, t.r + 0.6, t.r + 1.1, 0.28, 0.05)
 	s.film(S.SWIRL, S.NIGHT, near, t.r + 0.9, t.r + 0.3, 0.4, 0.05)
 	for i in 9: # it is torn out of him to all sides
 		var w := TAU * i / 9.0
 		var d := Vector3(cos(w), 0.25 + 0.5 * (i % 3), sin(w)).normalized()
-		s.bolt(S.PETAL, b + d * t.r * 0.4, b + d * (t.r + 1.0), 0.07, 0.24, 0.05 + 0.01 * i, 0.3, 0)
-	s.lay(S.LIGHT, S.PETAL, s.fx.land_at(t.pos), t.r + 1.6, t.r + 1.8, 0.35, 9.0, 0.05)
-	s.fx.light(b, S.color(S.PETAL), 2.5, 3.5, 0.25)
+		s.bolt(S.DEW, b + d * t.r * 0.4, b + d * (t.r + 1.0), 0.07, 0.24, 0.05 + 0.01 * i, 0.3, 0)
+	s.lay(S.LIGHT, S.DEW, s.fx.land_at(t.pos), t.r + 1.6, t.r + 1.8, 0.35, 9.0, 0.05)
+	s.fx.light(b, S.color(S.DEW), 2.5, 3.5, 0.25)
 
 
 static func cast_merge(s: S, u: RefCounted, _e: Dictionary) -> void:
@@ -301,8 +300,8 @@ static func over_nova(s: S, z: Dictionary) -> void:
 static func cast_lift(s: S, _u: RefCounted, e: Dictionary) -> void:
 	var t: RefCounted = s.fx.world.unit(e.t)
 	if t != null:
-		s.lay(S.LIGHT, S.NIGHT, s.fx.land_at(t.pos), t.r + 1.2, t.r + 1.4, 0.5)
-		s.film(S.SWIRL, S.NIGHT, s.fx.body_of(t), t.r + 0.4, t.r + 1.1, 0.5)
+		s.lay(S.LIGHT, S.CORAL, s.fx.land_at(t.pos), t.r + 1.2, t.r + 1.4, 0.5)
+		s.film(S.SWIRL, S.CORAL, s.fx.body_of(t), t.r + 0.4, t.r + 1.1, 0.5)
 
 
 static func held_lift(s: S, u: RefCounted, _at: Vector3, _k: float, t: RefCounted, _delta: float) -> void:
@@ -316,7 +315,7 @@ static func held_lift(s: S, u: RefCounted, _at: Vector3, _k: float, t: RefCounte
 		for i in range(1, 8):
 			var k := i / 7.0
 			var p := a.lerp(b, k) + side * sin(k * 8.0 - s.fx.now * 9.0 + n * PI) * 0.20 * sin(PI * k)
-			s.stroke_now(S.NIGHT, was, p, 0.06, 0.06, 3, 0.4)
+			s.stroke_now(S.CORAL, was, p, 0.06, 0.06, 3, 0.4)
 			was = p
 
 
@@ -330,11 +329,11 @@ static func state_lift(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 		for k in 7:
 			var q := at + Vector3(cos(w - k * 0.28) * r, h - k * 0.05, sin(w - k * 0.28) * r)
 			if was != Vector3.INF:
-				s.stroke_now(S.NIGHT, was, q, 0.10 * (1.0 - (k - 1) / 6.5), 0.10 * (1.0 - k / 6.5), 3, 0.4)
+				s.stroke_now(S.CORAL, was, q, 0.10 * (1.0 - (k - 1) / 6.5), 0.10 * (1.0 - k / 6.5), 3, 0.4)
 			was = q
-	s.lay_now(S.BURNT, S.EARTH, s.fx.land_at(u.pos), u.r + 0.2, 0.1, 9.0, 0.0, Color(0.2, 0.2, 0.35, 0.5))
+	s.lay_now(S.BURNT, S.EARTH, s.fx.land_at(u.pos), u.r + 0.2, 0.1, 9.0, 0.0, Color(0.25, 0.22, 0.22, 0.5))
 	if s.fx.luck() < delta * 7.0:
-		s.fx.puff(s.fx.Looks.PETAL, s.fx.land_at(u.pos) + s.fx.spread(u.r, 0.2), Vector3(0, 2.0, 0), 0.13, 0.09, 0.9, DARK, 0.0, 0.5, 5.0)
+		s.fx.puff(s.fx.Looks.PETAL, s.fx.land_at(u.pos) + s.fx.spread(u.r, 0.2), Vector3(0, 2.0, 0), 0.13, 0.09, 0.9, Color(1.0, 0.93, 0.88), 0.0, 0.5, 5.0)
 
 
 # --- the Canopy Ark ---
