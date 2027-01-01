@@ -2,87 +2,6 @@
 from beasts_kit import *
 
 
-# A grey bug with a red cap on its back as big as itself: yellow spots, an open white cup on top, shelves of fungus. The team's: the skirt under the cap.
-def sporecap():
-    m = Model("sporecap", "beasts")
-    m.bone("body", (0, 0, 0.32))
-    m.bone("head", (0.42, 0, 0.32), "body")
-    m.bone("cap", (-0.1, 0, 0.5), "body")
-    m.bone("cup", (-0.02, 0, 1.0), "cap")
-    m.bone("buds", (-0.62, 0, 0.5), "body")
-    for i, x in enumerate((0.26, 0.0, -0.3)):
-        m.bone(f"leg{i}.L", (x, 0.24, 0.28), "body")
-    m.bone("tip", (0, 0, 1.15), "cup")
-    g = "b_slate"
-    m.add(ell((-0.06, 0, 0.3), (0.56, 0.32, 0.17), g, 12, 8).set(lift=-0.06), bone="body")
-    for i, x in enumerate((0.26, 0.02, -0.22, -0.44)):
-        m.add(hull([(x + 0.13, 0.14, 0.43), (x - 0.14, 0.15, 0.47), (x + 0.12, 0.3, 0.32), (x - 0.13, 0.33, 0.34), (x + 0.1, 0.31, 0.22), (x - 0.1, 0.33, 0.22)], g, 0.018, both=True).set(lift=0.05), bone="body")
-    m.add(hull([(0.4, 0.2, 0.24), (0.4, 0.2, 0.42), (0.44, 0.1, 0.5), (0.62, 0.14, 0.42), (0.66, 0.15, 0.24), (0.76, 0.06, 0.34), (0.74, 0.07, 0.22)], g, 0.02, both=True).set(lift=0.06), bone="head")
-    m.add(both(eye((0.62, 0.155, 0.37), (0.055, 0.042), (0.6, 1, 0.4))), bone="head")
-    m.add(both(horn([(0.68, 0.1, 0.22), (0.84, 0.17, 0.2), (0.91, 0.06, 0.15)], 0.048, n=6)), bone="head")
-    m.add(both(tube([(0.62, 0.08, 0.46), (0.74, 0.16, 0.56), (0.86, 0.26, 0.55)], [0.02, 0.016, 0.01], 5, g)), bone="head")
-    # Shelves of yellow fungus where cap meets bug.
-    rnd = random.Random(6)
-    for k in range(9):
-        a = math.radians(40 * k + 20)
-        c, q = math.cos(a), math.sin(a)
-        s = rnd.uniform(0.13, 0.17)
-        m.add(shell((-0.1 + 0.38 * c, 0.29 * q, 0.45 + 0.03 * (k % 2)), (s, s, 0.06), "b_honey", (0, 360), (-25, 90), (8, 2), 0.01), bone="body")
-    # The skirt.
-    for k in range(13):
-        a = math.radians(360 / 13 * k)
-        c, q = math.cos(a), math.sin(a)
-        m.add(tuft((-0.1 + 0.3 * c, 0.28 * q, 0.62), (c, q, -0.25), 0.3 * rnd.uniform(0.92, 1.1), 0.24, "white", 40, (0, 0, 1), 0.035, 0.5).team(), bone="cap")
-    # The cap, a low dome with a rim turned under.
-    cap = lathe([(0.56, 0.5), (0.6, 0.9), (0.66, 1.0), (0.76, 0.985), (0.88, 0.86), (0.98, 0.64), (1.03, 0.36), (1.04, 0.0)], 16, "b_flesh", 45, "z").scale(0.52, 0.47, 1).move(-0.12, 0, 0)
-    cap.rough(0.012, 2)
-    cap.paint = lambda p, n: ("b_flesh", -0.02 if n.z > 0 else -0.25)
-    m.add(cap, bone="cap")
-    for a, e, s in ((20, 32, 0.075), (72, 46, 0.09), (118, 24, 0.08), (165, 44, 0.085), (215, 26, 0.07), (258, 44, 0.09), (308, 26, 0.08), (345, 52, 0.06), (45, 10, 0.055), (140, 62, 0.055), (285, 14, 0.055), (190, 10, 0.06)):
-        a, e = math.radians(a), math.radians(e)
-        d = Vector((math.cos(a) * math.cos(e) / 0.52, math.sin(a) * math.cos(e) / 0.47, math.sin(e) / 0.38)).normalized()
-        p = (-0.12 + 0.52 * math.cos(a) * math.cos(e), 0.47 * math.sin(a) * math.cos(e), 0.68 + 0.36 * math.sin(e))
-        m.add(lathe([(-0.02, s), (0.012, s * 0.9), (0.024, s * 0.5), (0.026, 0)], 8, "b_honey", 40).aim(d).move(*p).set(lift=0.18), bone="cap")
-    # The cup: white points round a red throat with a spark in it.
-    for k in range(9):
-        a = math.radians(40 * k)
-        c, q = math.cos(a), math.sin(a)
-        m.add(horn([(-0.05 + 0.14 * c, 0.14 * q, 1.0), (-0.05 + 0.21 * c, 0.21 * q, 1.08), (-0.05 + 0.2 * c, 0.2 * q, 1.2)], 0.055, n=5), bone="cup")
-    m.add(lathe([(0.98, 0.17), (1.06, 0.19), (1.05, 0.14), (1.01, 0.08)], 12, "b_flesh", 30, "z").move(-0.05, 0, 0).set(lift=-0.3), bone="cup")
-    m.add(ell((-0.05, 0, 1.03), (0.09, 0.09, 0.05), n=8, rings=5).glow("#ffd0a0", "#e02a18", (-0.05, 0, 1.08), 0.11), bone="cup")
-    for x, y, h, s in ((-0.58, 0.1, 0.16, 0.07), (-0.66, -0.06, 0.22, 0.085), (-0.72, 0.12, 0.08, 0.055)):
-        m.add(tube([(x + 0.1, y, 0.36), (x, y, 0.36 + h)], [0.03, 0.026], 6, "b_wing_pale"), bone="buds")
-        m.add(lathe([(0, s * 0.6), (0.01, s), (s * 0.6, s * 0.75), (s * 0.95, 0)], 9, "b_flesh", 40, "z").move(x, y, 0.35 + h).set(lift=0.1), bone="buds")
-    for i, (x, fx) in enumerate(((0.26, 0.4), (0.0, 0.02), (-0.3, -0.42))):
-        m.add(both(*limb(f"leg{i}.L", [(x, 0.24, 0.28), ((x + fx) / 2, 0.45, 0.32), (fx, 0.54, 0.0)], [0.07, 0.06, 0], g, "b_slate")))
-    m.info["stride"] = 0.85
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(p=(0, 0, 0.01 * b)), "cap": dict(s=(1 + 0.015 * b, 1 + 0.015 * b, 1 + 0.03 * b)), "cup": dict(s=1 + 0.06 * wave(t, 2, 0.1)), "head": (0, 3 * b, 8 * wave(t, 1, 0.3)), "buds": (0, 5 * b, 6 * wave(t, 1, 0.2))}
-
-    def walk(t):
-        d = scuttle(t, tripod(), 26, 20)
-        d.update({"body": dict(p=(0, 0, 0.02 * wave(t, 2)), r=(3 * wave(t), 0, 2 * wave(t, 1, 0.2))), "cap": (-4 * wave(t, 1, -0.1), 3 * wave(t, 2, -0.1), 0), "head": (0, 0, -5 * wave(t)), "buds": (8 * wave(t), 0, 0)})
-        return d
-
-    def attack(t):   # a cast: sinks, then the cup bursts open
-        k = curve(t, (0, 0), (0.3, -1), (0.45, 1), (0.65, 0.5), (1, 0))
-        lo, up = max(0, -k), max(0, k)
-        return {"body": dict(p=(0, 0, -0.06 * lo + 0.03 * up), r=(0, -5 * up, 0)), "cap": dict(s=(1 + 0.1 * lo - 0.04 * up, 1 + 0.1 * lo - 0.04 * up, 1 - 0.14 * lo + 0.16 * up)), "cup": dict(s=1 - 0.3 * lo + 0.6 * up), "head": (0, 10 * lo - 12 * up, 0), "buds": (0, -14 * up, 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.5, 1), (0.65, 0.93), (1, 1))
-        f = curve(t, (0.25, 0), (1, 1))
-        c = {f"leg{i}.{s}": (32 * k * (1 if s == "L" else -1), 0, (14 - 14 * i) * k * (1 if s == "L" else -1)) for i in range(3) for s in "LR"}
-        return {**c, "body": dict(p=(0, 0, -0.17 * k), r=(14 * k, 0, 0)), "cap": dict(r=(16 * k, 8 * k, 0), s=(1 + 0.12 * f, 1 + 0.12 * f, 1 - 0.45 * f)), "cup": dict(s=1 - 0.8 * f), "head": (0, 16 * k, 14 * k), "buds": (0, 30 * k, 0)}
-    m.clip("idle", 2.8, idle, True)
-    m.clip("walk", 0.5, walk, True)
-    m.clip("attack", 0.7, attack, hit=0.3)
-    m.clip("death", 1.0, death)
-    m.build()
-
-
 def flap(t, bones, size, turns=1, phase=0.0, sweep=0.0, base=0.0):
     """Wings that beat together: up for the left is a positive turn about x."""
     d = {}
@@ -180,72 +99,6 @@ def bat_wing(root, wrist, tips, back, inner, z=0.0, sag=0.05, ramp_="b_flesh", t
     parts.append(p)
     q = sheet([[Vector(root), Vector(root).lerp(w, 0.5), w], [Vector(inner), (Vector(back) + w) / 2 * 0.5 + Vector(inner) * 0.5, w + (Vector(back) - w) * 0.03], [Vector(inner) + (Vector(back) - Vector(inner)) * 0.6, Vector(back).lerp(w, 0.3), w + (Vector(back) - w) * 0.06], ], ramp_, thick, 25)
     return parts, q
-
-
-# A mushroom that walks: a cap wider than its shoulders, a pale stump with embers for eyes, grey boots, a pod that spits held in one hand. The team's: the spots.
-def sporeling():
-    m = Model("sporeling", "beasts")
-    m.bone("hips", (0, 0, 0.2))
-    m.bone("body", (0, 0, 0.32), "hips")
-    m.bone("cap", (0, 0, 0.56), "body")
-    m.bone("gun", (0.1, -0.2, 0.4), "body")
-    m.bone("arm.L", (0.02, 0.19, 0.42), "body")
-    m.bone("leg.L", (0, 0.1, 0.2), "hips")
-    m.bone("tip", (0.52, -0.22, 0.38), "gun")
-    m.add(lathe([(0.12, 0), (0.13, 0.15), (0.2, 0.215), (0.32, 0.205), (0.46, 0.165), (0.62, 0.15), (0.66, 0)], 12, "b_wing_pale", 45, "z").set(lift=0.12), bone="body")
-    for k in range(9):   # folds of a skirt
-        a = math.radians(40 * k)
-        m.add(tuft((0.17 * math.cos(a), 0.17 * math.sin(a), 0.33), (math.cos(a) * 0.35, math.sin(a) * 0.35, -1), 0.19, 0.16, "b_slate", 14, (math.cos(a), math.sin(a), 0.2), 0.02).set(lift=0.05), bone="body")
-    for s in (1, -1):
-        m.add(eye((0.158, 0.068 * s, 0.5), (0.042, 0.036), (1, 0.4 * s, 0), "#fff0a0", "#ff7a10"), bone="body")
-        m.add(hull([(0.15, 0.02 * s, 0.525), (0.13, 0.13 * s, 0.56), (0.185, 0.03 * s, 0.53), (0.165, 0.11 * s, 0.555), (0.12, 0.07 * s, 0.59)], "b_wing_pale", 0.006).set(lift=-0.15), bone="body")
-    m.add(hull([(0.17, 0.05, 0.42), (0.17, 0.05, 0.4), (0.15, 0.07, 0.43), (0.185, 0, 0.41)], "ink", 0, both=True), bone="body")
-    # The cap: gills under it, a peach rim, red above, and it sits a little askew.
-    r = 0.44
-    cap = lathe([(0.60, 0.13), (0.56, 0.36), (0.565, r), (0.61, r * 1.03), (0.68, r * 0.95), (0.77, r * 0.76), (0.84, r * 0.5), (0.875, r * 0.24), (0.88, 0)], 16, "b_flesh", 45, "z").rough(0.008, 3)
-    cap.paint = lambda p, n: ("b_wing_pale", -0.12) if n.z < -0.2 else (("b_grub", 0.02) if p[2] < 0.65 else ("b_flesh", 0.16 + 0.25 * (0.8 - p[2])))
-    m.add(cap, bone="cap")
-    for k in range(18):
-        a = math.radians(20 * k)
-        m.add(hull([(0.15, 0, 0.6), (0.4, 0, 0.555), (0.4, 0, 0.575), (0.15, 0.008, 0.615), (0.4, 0.01, 0.57)], "b_wing_pale", 0).rot("z", math.degrees(a)).set(lift=-0.05), bone="cap")
-    for a, e, s in ((10, 40, 0.1), (75, 32, 0.085), (135, 44, 0.095), (200, 30, 0.085), (255, 42, 0.1), (320, 28, 0.075), (0, 84, 0.105), (45, 16, 0.05), (165, 16, 0.055), (290, 14, 0.05), (105, 12, 0.045), (230, 12, 0.045)):
-        a, e = math.radians(a), math.radians(e)
-        d = Vector((math.cos(a) * math.cos(e) / r, math.sin(a) * math.cos(e) / r, math.sin(e) / 0.29)).normalized()
-        p = (r * 0.99 * math.cos(a) * math.cos(e), r * 0.99 * math.sin(a) * math.cos(e), 0.6 + 0.285 * math.sin(e))
-        m.add(lathe([(-0.03, s), (0.004, s * 0.95), (0.016, s * 0.6), (0.02, 0)], 10, smooth=40).aim(d).move(*p).team(), bone="cap")
-    # Arms; the pod that spits.
-    m.add(both(tube([(0.0, 0.17, 0.45), (0.08, 0.25, 0.36), (0.19, 0.22, 0.34)], [0.055, 0.05, 0.05], 7, "b_wing_pale")))
-    for p, b in zip(m.parts[-2:], ("arm.L", "gun")):
-        p.bone = b
-    m.add(rock((0.21, 0.215, 0.34), (0.05, 0.05, 0.045), 2, "b_slate", 0, 9), bone="arm.L")
-    m.add(lathe([(0.0, 0), (0.02, 0.06), (0.1, 0.085), (0.2, 0.06), (0.3, 0.05), (0.37, 0.075), (0.39, 0.06), (0.33, 0.03)], 9, "bark", 30).move(0.13, -0.225, 0.37), bone="gun")
-    m.add(lathe([(0.24, 0.063), (0.28, 0.063)], 9, "b_honey", 30).move(0.13, -0.225, 0.37), bone="gun")
-    m.add(ell((0.49, -0.225, 0.37), (0.035, 0.055, 0.055), n=9, rings=6, smooth=70).glow("#fff6b0", "#ff9a1e", (0.52, -0.225, 0.39), 0.07), bone="gun")
-    m.add(ell((0.22, -0.225, 0.45), (0.06, 0.05, 0.05), n=8, rings=6, smooth=70).glow("#fff2a0", "#e8860c", (0.23, -0.225, 0.49), 0.09), bone="gun")
-    m.add(both(tube([(0, 0.1, 0.22), (0.0, 0.11, 0.1)], [0.07, 0.065], 8, "b_wing_pale"), hull([(-0.07, 0.05, 0), (-0.07, 0.17, 0), (-0.06, 0.06, 0.12), (-0.06, 0.16, 0.12), (0.13, 0.05, 0), (0.13, 0.17, 0), (0.1, 0.07, 0.07), (0.1, 0.15, 0.07), (0.05, 0.06, 0.12), (0.05, 0.16, 0.12)], "b_chitin", 0.014).set(lift=0.1)), bone="leg.L")
-    m.info["stride"] = 0.4
-
-    def idle(t):
-        b = wave(t)
-        return {"body": dict(s=(1 + 0.015 * b, 1 + 0.015 * b, 1 + 0.02 * b)), "cap": (3 * wave(t, 1, 0.2), 3 * b, 0), "gun": (0, 4 * wave(t, 1, 0.1), 0), "arm.L": (0, 5 * b, 0)}
-
-    def walk(t):   # waddles
-        a, b = step(t, 0, 28, 0.05), step(t, 0.5, 28, 0.05)
-        return {"leg.L": dict(r=(0, a[0], 0), p=(0, 0, a[1])), "leg.R": dict(r=(0, b[0], 0), p=(0, 0, b[1])), "hips": dict(p=(0, 0, 0.012 * wave(t, 2)), r=(7 * wave(t, 1, 0.25), 0, 5 * wave(t))), "cap": (-8 * wave(t, 1, 0.1), 3 * wave(t, 2), 0), "arm.L": (0, 24 * wave(t), 0), "gun": (0, 4 * wave(t, 2), 0)}
-
-    def attack(t):
-        k = curve(t, (0, 0), (0.08, 1), (0.35, 0.3), (1, 0))
-        return {"gun": dict(p=(-0.09 * k, 0, 0), r=(0, -16 * k, 0)), "body": (0, -9 * k, 0), "cap": (0, -10 * curve(t, (0, 0), (0.15, 1), (0.4, -0.4), (1, 0)), 0)}
-
-    def death(t):
-        k = curve(t, (0, 0), (0.5, 1), (0.65, 0.93), (1, 1))
-        f = curve(t, (0.2, 0), (0.9, 1))
-        return {"root": dict(r=(0, 80 * k, 0), p=(-0.12 * k, 0, 0.16 * k)), "cap": dict(p=(0, 0, 0.1 * f), r=(20 * f, 0, 0), s=(1, 1, 1 - 0.3 * f)), "gun": dict(p=(0, -0.12 * k, 0), r=(0, 0, -50 * k)), "arm.L": (0, -60 * k, 0), "leg.L": (0, 24 * k, 0)}
-    m.clip("idle", 2.2, idle, True)
-    m.clip("walk", 0.7, walk, True)
-    m.clip("attack", 0.7, attack, hit=0.05)
-    m.clip("death", 0.8, death)
-    m.build()
 
 
 # What hatches in the den: a pale ringed grub, a brown head, small bone jaws. The team's: a stripe down the back.
@@ -519,5 +372,5 @@ def pack_alpha():
     m.build()
 
 
-UNITS = (sporecap, blowfly, 
-         sporeling, maggot, hive_egg, pack_alpha)
+UNITS = (blowfly, 
+         maggot, hive_egg, pack_alpha)
