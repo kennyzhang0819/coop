@@ -123,7 +123,7 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 |---|---|
 | both walk, about the same way | who has the other before him slows down and keeps beside him (`_yield`) |
 | they meet | each sidesteps without stopping, to the side it is on already (`_aside`) |
-| one stands idle, the other has far to go | the idle one steps aside (`_shoo`); moved more than a cell, he comes back a second later |
+| one stands idle, the other has far to go or walks alone | the idle one steps aside (`_shoo`); moved more than a cell, he comes back a second later |
 | one stands and fights, or holds, or the walker is nearly there | the walker goes round him and keeps to the side it took (`_slip`). Who holds does not move; before a row of them it takes the side on which the row ends sooner (`_short_side`) |
 | foes | never push one another aside |
 | claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
