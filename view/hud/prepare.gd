@@ -13,7 +13,6 @@ const TABS := [["powers", "Powers"], ["army", "Army"], ["ups", "Upgrades"]]
 const PROFILE := "res://view/profile.gd" # levels and nodes; without it there is no third tab
 const CLIP := Vector2i(7, 6) # frames in a picture of art/hud/clips/, made by tools/hud/clips.py
 const PACE := 12.0 # of them a second
-const SIGN := {"marshal": "p_standard", "shepherd": "roar", "gardener": "p_field"} # what shows off what only he can do, until there is a clip <commander>_own
 const M := 24.0 # from the edge of the window, and from one thing to the next
 
 static var tab := "powers"
@@ -359,7 +358,7 @@ func _powers(me: String, x: float, y: float, w: float, h: float) -> void:
 	var c: Dictionary = Defs.COMMANDERS[me]
 	var rows: Array = []
 	if c.has("signature") and not c.powers.any(func(p: String) -> bool: return Defs.POWERS[p].name == c.signature.name):
-		rows.append({"id": "sign", "clip": me + "_own" if FileAccess.file_exists("res://art/hud/clips/%s_own.webp" % me) else SIGN.get(me, ""), "name": c.signature.name, "icon": c.signature.icon, "text": c.signature.text})
+		rows.append({"id": "sign", "clip": me + "_own", "name": c.signature.name, "icon": c.signature.icon, "text": c.signature.text})
 	for p: String in c.powers:
 		var d: Dictionary = Defs.POWERS[p]
 		rows.append({"id": p, "clip": p, "name": d.name, "icon": d.icon, "text": d.text, "cd": d.cd, "first": d.get("first", 0), "big": d.name == c.get("signature", {}).get("name", "")})
@@ -409,7 +408,7 @@ func _powers(me: String, x: float, y: float, w: float, h: float) -> void:
 ## A clip out of the game itself, going round and round; the icon where there is none.
 func _film(q: Dictionary, r: Rect2) -> void:
 	menu.draw_rect(r, Color(0.02, 0.018, 0.016, 0.8))
-	if _clip != q.clip: # only one at a time: each takes some 15 MB of the graphics card
+	if _clip != q.clip: # only one at a time: each takes some 23 MB of the graphics card
 		Brush.forget("clips/" + _clip)
 		_clip = q.clip
 	var t := Brush.tex("clips/" + q.clip)

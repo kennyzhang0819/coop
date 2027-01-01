@@ -11,8 +11,8 @@ const MID := Vector2(68.5, 51.5)
 # whose, what his side has, what the foe sends from where, when the power is called and where, when the film begins
 const SCENES := {
 	"marshal_own": {"of": "marshal", "call": "p_standard", "when": 0.2, "ours": ["archer", "archer", "marksman", "sapper"], "foes": [["shambler", 8], ["runner", 3]], "from": [9, -1], "train": ["archer", "sapper", "archer"], "weak": 0.3, "rank": 2.0, "dist": 17.0},
-	"p_standard": {"of": "marshal", "when": 0.5, "ours": ["archer", "archer", "sapper", "marksman", "archer", "raider"], "foes": [["shambler", 5]], "from": [8, 0], "hurt": 0.5, "dist": 17.0},
-	"p_gunships": {"of": "marshal", "when": 0.3, "foes": [["shambler", 9], ["brute", 1]], "from": [3, 0], "at": [-0.5, 0.5], "look": [0.2, -2.6], "dist": 19.0},
+	"p_standard": {"of": "marshal", "when": 0.5, "ours": ["archer", "archer", "howitzer_set", "marksman", "archer", "raider"], "foes": [["shambler", 9]], "from": [8, 0], "hurt": 0.5, "train": ["sapper"], "dist": 17.0},
+	"p_gunships": {"of": "marshal", "when": 0.3, "foes": [["shambler", 9], ["brute", 1]], "from": [4, 0], "at": [-2.5, 0.5], "look": [0.6, -2.6], "dist": 19.0},
 	"p_barrage": {"of": "marshal", "when": 0.3, "foes": [["shambler", 12], ["runner", 6]], "from": [1, -0.5], "slow": true, "dist": 18.0},
 	"p_daybreak": {"of": "marshal", "when": 0.3, "foes": [["shambler", 8], ["brute", 2]], "from": [4, 0], "at": [-1, 0], "look": [0.5, -4.2], "dist": 25.0},
 	"shepherd_own": {"of": "shepherd", "alpha": [-2, 0], "ours": ["wolf", "wolf", "wolf", "wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 11]], "from": [5.5, 0], "weak": 0.35, "grow": 1.7, "go": [6, 0], "dist": 18.0},
@@ -22,10 +22,11 @@ const SCENES := {
 	"p_stampede": {"of": "shepherd", "when": 0.3, "ours": ["wolf", "wolf", "wolf", "snapper"], "foes": [["shambler", 11]], "from": [5, 0], "at": [-2, 0], "weak": 0.5, "go": [6, 0], "dist": 18.0},
 	"gardener_own": {"of": "gardener", "field": [-1, -1.5], "ours": ["thornblade", "thornblade", "bramble", "thornblade"], "foes": [["shambler", 6]], "from": [6, 0], "dry": true, "grows": ["thornblade", "ironbark"], "dist": 17.0},
 	"p_field": {"of": "gardener", "when": 0.3, "ours": ["thornblade", "thornblade", "bramble"], "dry": true, "grows": ["thornblade", "thornblade"]},
-	"p_sunstrike": {"of": "gardener", "when": 0.3, "foes": [["shambler", 8]], "from": [0.6, -0.4], "slow": true, "tight": 0.65},
+	"p_sunstrike": {"of": "gardener", "when": 0.3, "foes": [["shambler", 10]], "from": [1.6, -0.2], "at": [0.6, -0.2], "slow": true, "tight": 0.7},
 	"p_dewfall": {"of": "gardener", "when": 1.1, "ours": ["thornblade", "thornblade", "bramble", "ironbark", "thornblade"], "foes": [["shambler", 8]], "from": [4, 0], "go": [3, 0]},
 	"p_sunbeam": {"of": "gardener", "when": 0.2, "foes": [["shambler", 12], ["brute", 2]], "from": [2, 0], "at": [-1, 0], "then": [1.5, 4, 1], "slow": true, "dist": 20.0},
 	"x_ranks": {"of": "marshal", "ours": ["archer", "archer", "marksman", "sapper", "thunderer", "howitzer", "raider", "ambulance", "archer"], "rank": 0.3},
+	"x_flag": {"of": "marshal", "call": "p_standard", "when": 0.1, "at": [-2.6, 1.6], "ours": ["archer", "archer", "marksman", "sapper", "archer", "raider", "archer", "archer", "sapper"]},
 	"x_oath": {"of": "gardener", "field": [-1, -1.5], "ours": ["thornblade", "bramble", "thornblade"], "foes": [["shambler", 8]], "from": [2, 0], "dry": true, "hits": 0.5},
 	"x_den": {"of": "shepherd", "house": ["warren", 2, 2], "alpha": [-3, 1], "ours": ["wolf", "wolf", "wolf", "rhino", "wolf", "wolf", "wolf", "wolf"], "foes": [["shambler", 9]], "from": [1, -2], "hits": 0.5, "weak": 0.3},
 }
