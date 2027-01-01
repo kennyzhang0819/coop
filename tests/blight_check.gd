@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/blight_check.gd
 ## The Blight's own clips: who has `rise` climbs out of the ground when he comes, who has `attack_air` uses it at flyers only, and a
-## blow is followed through.
+## blow is followed through. And the guards of the camps: who is stunned staggers, two brothers wake beside each other.
 
 const Defs := preload("res://sim/defs.gd")
 const Units := preload("res://view/units3d.gd")
@@ -32,6 +32,7 @@ func _init() -> void:
 		var d: Dictionary = Defs.UNITS[kind]
 		if d.race in ["blight", "wild"] and not d.has("structure") and not d.has("resource"):
 			one(kind, Units.facts_of(d.art).clips)
+	guards()
 	board.free()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
@@ -48,6 +49,35 @@ func out(u: RefCounted) -> void:
 	w.gone(u)
 	w.units.erase(u)
 	w.by_id.erase(u.id)
+
+
+func guards() -> void:
+	var h: RefCounted = w.spawn("bog_hexer", 2, MID)
+	h.born = -99
+	tick()
+	w.add_buff(h, "stun", 1.0)
+	tick()
+	var p: AnimationPlayer = board.units.by_id[h.id].play
+	ok(p.current_animation == "stagger", "the Bog Hexer staggers while he is stunned")
+	for i in 25:
+		tick()
+	ok(p.current_animation != "stagger", "and finds himself again")
+	out(h)
+	var east: RefCounted = w.spawn("stone_brother", 2, MID + Vector2(2.5, 0))
+	var west: RefCounted = w.spawn("stone_brother", 2, MID - Vector2(2.5, 0))
+	for u: RefCounted in [east, west]:
+		u.born = -99
+	ok(board.units._which(west) == 0 and board.units._which(east) == 1, "the western brother is broken on his left, whoever came first")
+	tick()
+	ok(board.units.by_id[west.id].play.current_animation == "idle", "apart they are stone")
+	w.add_buff(west, "bond", 0.5)
+	tick()
+	ok(board.units.by_id[west.id].play.current_animation == "b_idle", "side by side their runes wake")
+	for i in 20:
+		tick()
+	ok(board.units.by_id[west.id].play.current_animation == "idle", "and go out again")
+	out(west)
+	out(east)
 
 
 func one(kind: String, clips: Dictionary) -> void:
