@@ -26,6 +26,8 @@ Cmd does what Ctrl does.
 
 ## Keys
 
+The classic way is the default, as the owner wants it: the screen's edge and the arrows move the view, keys by letter. `tests/keys_check.gd` holds it, and "All defaults" under Controls gives it back.
+
 All of them can be changed: Settings, Keys. Press a line, then the new key; whoever had it gets the old one. Escape, the digits, Shift and the arrows stay as they are.
 
 | Arrow keys | WASD and arrows | |
@@ -49,7 +51,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | Escape | | puts away what is aimed, closes a page, cancels the last in the queue |
 | Ctrl+Shift+F1 to F6 | | for us: F1 to F3 moor, foundry, mesa; F4 fog off; F5 what a frame costs; F6 trains |
 
-**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R T, A S D F G, Z X C V and Escape; with WASD what is left of each row, Q E R T Y, F G H J K, Z X C V. Move, Stop, Hold, Patrol and Attack go by their cells too, Build Advanced is N, Bowers U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
+**WASD**: these four then move the view and do nothing else; what would be on them gets the nearest free key, as the card shows. **Keys by grid**: a cell of the grid has its key, whatever lies in it: Q W E R T, A S D F G, Z X C V and Escape; with WASD what is left of each row, Q E R T F, Y G H J K, Z X C V (attack is F either way). Move, Stop, Hold, Patrol and Attack go by their cells too, Build Advanced is N, Bowers U. Each cell can be changed in the settings. Each of the four combinations keeps changes of its own.
 
 `view/keys.gd` holds all of it: a new action is a line in `ACTIONS` and one in `_act` of `orders3d.gd`; whoever shows a key asks `Keys.says(Keys.of(id))`. `tests/keys_check.gd` opens every card in all four sets and fails on a clash.
 

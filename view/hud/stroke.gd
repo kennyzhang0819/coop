@@ -138,7 +138,7 @@ func draw_top(ci: Control) -> void:
 	var m := Rect2(px(8), px(7), px(28), px(28))
 	Brush.picture(ci, Brush.icon("menu"), m, Color.WHITE if state("menu", m) > 0 else Color(1, 1, 1, 0.88))
 	spot(ci, m, {"id": "menu", "act": func() -> void: menu.open(true), "tip": func() -> Dictionary: return {"name": "Menu", "key": Keys.says(Keys.of("menu"))}})
-	# what there is, from the right edge inward; the stroke runs dry toward the middle
+	# what there is, from the right edge inward: floating letters with a dark rim, nothing behind them (the owner's wish)
 	var f := font_px(18)
 	var all := stock()
 	var wide_ := px(14)
@@ -149,7 +149,6 @@ func draw_top(ci: Control) -> void:
 	var t := clock_text()
 	var tw := Brush.wide(t, font_px(15), true) + px(16)
 	var box := Rect2(view.x - wide_ - tw - px(54), px(3), wide_ + tw + px(60), px(34))
-	Brush.long(ci, "a_slip", box, 60, 190, Color.WHITE, true)
 	walls[ci] = [Rect2(view.x - wide_, 0, wide_, px(36))]
 	var x := view.x - wide_
 	var y := box.get_center().y
@@ -159,10 +158,8 @@ func draw_top(ci: Control) -> void:
 		var r := Rect2(x, box.position.y, ws[i], box.size.y)
 		var miss: int = short.get(q[0], -1) if over._said_t > 0.0 else -1
 		var bad: bool = q[2] or miss > 0 or miss == 0 and q[0] == "army"
-		if bad and miss >= 0:
-			Brush.frame(ci, "a_dab_white", Rect2(x - px(4), y - px(15), ws[i] - px(4), px(30)), Color(Brush.BAD, 0.38))
 		Brush.picture(ci, Brush.icon(q[0]), Rect2(x, y - px(11), px(22), px(22)))
-		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if bad else Brush.CREAM, -1, true)
+		Brush.text(ci, Vector2(x + px(26), y), q[1], f, Brush.BAD if bad else Brush.CREAM, -1, true, true)
 		if miss > 0:
 			Brush.text(ci, Vector2(x + px(26), y + px(25)), "-%d" % miss, font_px(18), Brush.BAD, -1, true, true)
 		spot(ci, r, {"id": "stock_" + q[0], "tip": func() -> Dictionary: return {"name": q[3]}})

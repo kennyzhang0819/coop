@@ -25,6 +25,7 @@ func _init() -> void:
 	root.size = Vector2i(1600, 900)
 	play = board.play
 	hud = play.hud
+	_classic("without a settings file")
 	_binding()
 	_keeping()
 	for me: String in ["marshal", "shepherd", "gardener"]:
@@ -56,10 +57,29 @@ func _binding() -> void:
 	ok(Keys.of("amove") == "A" and Keys.of("army") == "F2", "and all go back at once")
 
 
+## The owner of the game wants it so: "default should be edge scroll with classic rts controls".
+func _classic(when: String) -> void:
+	ok(Settings.edges and not Settings.wasd and not Keys.wasd and not Settings.by_place and not Keys.by_place and not Settings.quick and Settings.camera == 1.0, "%s: arrows and the screen's edge, keys by letter" % when)
+	ok(["amove", "stop", "hold", "patrol", "move"].map(Keys.of) == ["A", "S", "H", "P", "M"], "%s: A S H P M" % when)
+
+
 func _keeping() -> void:
 	Settings.file = "user://keys_check.cfg"
 	Settings._keeps = true
 	DirAccess.remove_absolute(Settings.file)
+	Settings.load_all()
+	_classic("a first start")
+	for k: String in ["wasd", "by_place", "quick"]:
+		Settings.set_to(k, true)
+	Settings.set_to("edges", false)
+	Settings.set_to("camera", 2.0)
+	Keys.bind("place1", "L")
+	Keys.use(false, false)
+	Keys.bind("amove", "L")
+	Settings.usual_controls()
+	_classic("All defaults")
+	Settings.load_all()
+	_classic("and at the next start")
 	Settings.set_to("wasd", true)
 	Settings.set_to("quality", "low")
 	Keys.bind("stop", "B")
@@ -165,6 +185,12 @@ func _wasd() -> void:
 	_key(KEY_F, false, true)
 	ok(play.orders.aim.get("t", "") == "power" or not world.players[0].power_at.is_empty(), "Alt and F is the second power")
 	play.orders.quit_aim()
+	Settings.set_to("by_place", true)
+	_key(KEY_F)
+	_key(KEY_F, false)
+	ok(play.orders.aim.get("t", "") == "amove" and Keys.of_command("amove") == "F", "with the grid it is F as well")
+	play.orders.quit_aim()
+	Settings.set_to("by_place", false)
 	# the house with nothing to do, and the ping
 	play.select.put([])
 	_key(KEY_F3)
