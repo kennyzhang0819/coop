@@ -22,7 +22,8 @@ The keys are StarCraft II's: drag a box, right click, A and click to attack-move
 
 - **In:** every unit, building, ability and upgrade of three commanders; an economy that runs by itself, camps to farm on the moor; controls and HUD; six maps; effects. About 90 frames a second in the painted demo on a MacBook M3 Pro.
 - **The look is decided:** painted ([docs/painted.md](docs/painted.md)). Five units and the moor are painted so far; all else are stand-ins.
-- **Not in, on purpose:** missions, enemy waves, an ally, online play. The owner first verifies what is there ([docs/plan.md](docs/plan.md), Gate).
+- **The first mission**, Night Freight, for one player: `godot --path . -- mission=freight` ([docs/missions.md](docs/missions.md)).
+- **Not in, on purpose:** an ally, online play, more missions ([docs/plan.md](docs/plan.md)).
 
 ## Where things are
 

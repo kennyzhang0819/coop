@@ -46,9 +46,9 @@ Milestone: a test per ability. Side by side, one agent per faction.
 - [x] The three commanders' rules, powers and the hero
 - [ ] Speed: 300 units and two bases at 4 ms a tick ([speed.md](speed.md)): 4.7 from 35, and beside the drawing; to be measured on the MacBook
 
-## Gate: the owner verifies (now)
+## Gate: the owner verifies (opened for the first mission, 1 January 2027)
 
-**It stays shut until the owner opens it: no missions, enemy waves, ally, AI or online play.** Nothing of stage 3 or later is built until the owner has said yes to each of these.
+The owner's words: "yes, start the first mission." That is stage 3 and nothing beyond it: no ally, no online play, no second mission until the owner says so. What is open below is still to be verified.
 
 - [ ] The new economy, camps and quick start, a first version to play: [gameplay.md](gameplay.md)
 - [ ] Mechanics: controls, economy, every unit and ability, played by hand
@@ -59,9 +59,9 @@ Milestone: a test per ability. Side by side, one agent per faction.
 
 Milestone: Night Freight won and lost, start to finish.
 
-- [ ] The enemy: attack waves on a clock, camps, bases, casters that cast
-- [ ] Mission frame: objectives, bonus, timers, win and lose, score
-- [ ] Night Freight: stop the trains
+- [x] The enemy: attack waves on a clock, camps, bases, casters that cast ([missions.md](missions.md))
+- [x] Mission frame: objectives, bonus, timers, win and lose, score
+- [x] Night Freight: stop the trains; to be played and balanced by hand
 - [ ] Menu: commander, mission, difficulty
 
 ## Stage 4: An ally
