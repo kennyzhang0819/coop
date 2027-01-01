@@ -582,5 +582,5 @@ func draw_card(ci: Control) -> void:
 		if s.get("badge", "") != "":
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), s.badge, font_px(15), Brush.CREAM, 1, true, true)
 		if s.k != "" and Settings.letters:
-			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else Brush.GOLD, 0, true)
+			Brush.text(ci, Vector2(r.get_center().x, r.end.y + px(9)), "Esc" if s.k == "Escape" else s.k, font_px(17) if s.k != "Escape" else font_px(14), Color(Brush.DIM, 0.75) if s.err != "" else (Brush.BAD if s.get("poor", false) else Brush.GOLD), 0, true)
 		command_spot(ci, Rect2(r.position - Vector2(px(2), px(4)), Vector2(c + px(4), px(LINE) - px(6))), cmds[i][0], s)
