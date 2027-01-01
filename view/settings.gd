@@ -9,6 +9,7 @@ static var hud := 1.0 # how large the HUD is
 static var motion := true
 static var letters := true # under the commands
 static var camera := 1.0 # how fast arrows and edges move it
+static var quick := false # an ability is cast when its key is let go
 static var edges := true # the screen's edge moves it
 
 static var _keeps := DisplayServer.get_name() != "headless"
@@ -17,6 +18,7 @@ static var _keeps := DisplayServer.get_name() != "headless"
 static func load_all() -> void:
 	var c := ConfigFile.new()
 	if _keeps and c.load(FILE) == OK:
+		_take("quick", bool(c.get_value("play", "quick", false)))
 		for k: String in ["motion", "letters", "edges"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
@@ -37,7 +39,7 @@ static func set_to(k: String, v: Variant) -> void:
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick}[k]
 
 
 ## The next of its choices, and round again from the last.
@@ -53,3 +55,4 @@ static func _take(k: String, v: Variant) -> void:
 		"letters": letters = v
 		"camera": camera = v
 		"edges": edges = v
+		"quick": quick = v

@@ -90,12 +90,18 @@ func _keep_camp(c: Dictionary, second: bool) -> void:
 				_rouse(c)
 		return
 	var us := _of_camp(c)
+	var taken: Array = c.ids.map(unit).filter(func(u: Unit) -> bool: return u != null and u.hp > 0.0 and u.buff("control"))
+	for u: Unit in taken: # he fights for another for a while, and is still one of them
+		u.tame = false
 	if us.is_empty():
-		_cleared(c)
+		if taken.is_empty():
+			_cleared(c)
 		return
 	match c.state:
 		ASLEEP:
-			if us.any(func(u: Unit) -> bool: return u.hit_tick > c.since) or _warned(1, c.at) and us.any(func(u: Unit) -> bool: return not _callers(u.pos, Defs.CAMPS.wake).is_empty()):
+			if us.any(func(u: Unit) -> bool: return not u.tame): # he is his own master again
+				_send_home(c, us)
+			elif us.any(func(u: Unit) -> bool: return u.hit_tick > c.since) or _warned(1, c.at) and us.any(func(u: Unit) -> bool: return not _callers(u.pos, Defs.CAMPS.wake).is_empty()):
 				_rouse(c)
 		ANGRY:
 			_fight(c, us)

@@ -90,8 +90,8 @@ func _main() -> void:
 
 
 func _settings() -> void:
-	var rows := [["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters"], ["camera", "Camera speed"], ["edges", "Screen edge moves the camera"]]
-	var s := _sheet("Settings", 430, rows.size() * 38 + 140)
+	var rows := [["hud", "HUD size"], ["motion", "Motion of the HUD"], ["letters", "Key letters"], ["quick", "Quick cast: on letting go of the key"], ["camera", "Camera speed"], ["edges", "Screen edge moves the camera"]]
+	var s := _sheet("Settings", 460, rows.size() * 38 + 140)
 	var x: float = s[0].position.x + hud.px(36)
 	var right: float = s[0].end.x - hud.px(36)
 	var y: float = s[0].position.y + hud.px(88)

@@ -84,9 +84,12 @@ def clips(m):
         lie = ease(s, (0.90, 0), (1.15, 1))
         thud = settle(s, 0.96, 1, 4, 5)
         k = 1 - ease(s, (0.0, 0), (0.7, 1))
-        flap(p, min(t, 0.64), 44 * k + 26 * (1 - k), -30 * k + 14 * (1 - k), 3)
+        flap(p, min(t, 0.64), 44 * k + 4 * (1 - k), -30 * k - 8 * (1 - k), 3)
+        for q, d in (("L", 1), ("R", -1)):      # limp, the tips trail on the ground
+            p.turn(f"wing2.{q}", x=-d * (8 * lie + 9 * thud), z=-d * 10 * lie)
+            p.turn(f"wing3.{q}", x=-d * (6 * lie + 14 * thud))
         fold(p, 0.55 * fall * (1 - 0.7 * lie))
-        p.turn("wing.L", x=-34 * fall)
+        p.turn("wing.L", x=-34 * fall * (1 - 0.8 * lie))
         p.move("root", 0, 0, -0.42 * fall + 0.02 * thud)
         p.turn("root", z=105 * fall)
         p.turn("body", y=26 * math.sin(math.pi * fall), x=30 * math.sin(math.pi * fall * 0.9) + 8 * lie)
@@ -111,6 +114,49 @@ def clips(m):
         for b in ("young", "young2", "shot"):
             p.size(b, burst)
 
+    def death3(p, t):
+        """Burnt, as moths are: the wings beat madly and shrink to rags, she circles the fire once and drops into it."""
+        s = t * 1.7
+        mad = ease(s, (0, 0), (0.06, 1), (0.75, 1), (1.0, 0))
+        rag = ease(s, (0.10, 0), (0.95, 1, "line"))
+        fall = ease(s, (0.25, 0), (1.0, 1, "in"))
+        lie = ease(s, (1.0, 0), (1.5, 1))
+        thud = settle(s, 1.02, 1, 4, 6)
+        flap(p, min(t * 1.0, 0.6), 46 * (1 - lie) + 10, -34 * (1 - lie) - 4, 7)
+        for q in "LR":
+            p.size(f"wing2.{q}", 1 - 0.34 * rag)
+            p.size(f"wing3.{q}", 1 - 0.50 * rag)
+            p.size(f"hind2.{q}", 1 - 0.45 * rag)
+        fold(p, 0.5 * lie)
+        p.move("root", 0.25 * math.sin(s * 6.5) * mad, 0.25 * (math.cos(s * 6.5) - 1) * mad, -0.42 * fall + 0.02 * thud)
+        p.turn("root", z=-330 * ease(s, (0, 0), (1.0, 1)))
+        p.turn("body", y=18 * math.sin(s * 15) * mad + 20 * math.sin(math.pi * fall) + 6 * lie, x=20 * math.sin(s * 11) * mad + 14 * lie)
+        p.turn("belly", y=34 * lie + 16 * math.sin(s * 19) * mad)
+        p.turn("belly2", y=40 * lie + 18 * math.sin(s * 19 + 1) * mad)
+        p.turn("head", y=26 * lie, z=14 * math.sin(s * 17) * mad)
+        p.turn("legs", y=-20 * lie)
+        for b in ("young", "young2", "shot"):
+            p.size(b, 1 - 0.75 * rag)
+
+    def born(p, t):
+        """Out of the cocoon: the wings are small and wet, she pumps them up and shakes the first dust off."""
+        s = t * 2.0
+        up = ease(s, (0.10, 0), (1.15, 1))
+        shake = ease(s, (1.15, 0), (1.3, 1), (1.6, 0.8), (1.9, 0))
+        k = flap(p, t, 6 + 24 * up, -4 - 16 * up, 4)
+        fold(p, 0.85 * (1 - up))
+        for q, g in (("wing", 0.55), ("wing2", 0.70), ("wing3", 0.70), ("hind", 0.55), ("hind2", 0.70)):
+            for e in "LR":
+                p.size(f"{q}.{e}", g + (1 - g) * ease(s, (0.10, 0), (1.2, 1.04), (1.4, 1)))
+        p.move("body", 0, 0, -0.10 * (1 - up) - 0.04 * k * up)
+        p.turn("body", y=-10 * (1 - up), x=7 * shake * math.sin(s * 44))
+        p.turn("head", y=18 * (1 - up), x=12 * shake * math.sin(s * 44 + 1))
+        p.turn("belly", y=14 * (1 - up), z=6 * shake * math.sin(s * 44 - 1))
+        swell(p, t)
+
+    m.info["look"] = {"head": 0.5}
+    m.clip("born", 2.0, born, False, trail(False))
+    m.clip("death3", 1.7, death3, False, trail(False))
     m.clip("idle", 3.2, idle, True, trail(True))
     m.clip("walk", 1.2, walk, True, trail(True))
     m.clip("attack", 1.2, attack, False, trail(False), hit=0.34)
