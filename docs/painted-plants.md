@@ -7,37 +7,26 @@ How each was made and what is weak about it. In motion: [Ironbark and Dew Lens](
 - **`grow`** (3.6 s) is a clip of the Plants: it plays while a unit unfolds in a field (`_growing` in `view/units3d.gd`). Who has none is only made bigger.
 - Look at them: `tools/lineup_shot.gd` (side by side on the moor, one start for many pictures), `tools/act_clip.gd` (what the sim lets them do, as frames).
 
-## Colours and badges
+## Colours
 
-Each has colours of its own, taken from a real plant, and wears its owner's only as a badge in one place, 8 to 12 percent of what the camera sees (`tools/team_share.gd`): one dominant colour and one accent, and the badge where one sees it from above whatever the unit does. The sheet shows the first two, before and after.
+Each has colours of its own, taken from a real plant, and beside them wears its owner's (the player crimson, the ally gold): a quarter of what the camera sees at most (`tools/team_share.gd`), where one sees it from above whatever the unit does. No own colour is crimson or gold; yellow is the Sun Reed's.
 
-![Kite Bloom and Glaive Fern before and after, in blue and in red, near by and at the game's distance](images/units/badge-trial.jpg)
-
-| Unit | Its own colour | The owner's badge | Share |
-| --- | --- | --- | --- |
-| Glaive Fern | fern green with copper edges, copper young fronds | the scarf | 11.5 |
-| Kite Bloom | apricot coral and cream, teal back | the plume on its head | 8.2 |
-| Snapvine | pale lime, wine at every rim | the saddle cloth | 11.6 |
-| Pollen Mother | silver-white down, hop green | the ribbon round her hair | 12.5 |
-
-Planned, not done yet; until then these wear too much of their owner's:
-
-| Unit | Its own colour | The owner's badge |
+| Unit | Its own colour | The owner's |
 | --- | --- | --- |
-| Thornblade | honey wood and bone horns | the cloth at his hips |
-| Ironbark | oak brown, dark pine | one saddle leaf behind the neck |
-| Dew Lens | jade in ivory petals | the two leaves at its tail |
-| Sun Reed | sunflower gold | a garland under the flower |
-| Nightthorn | moonflower white, night blue-grey | the two streamers at his neck, narrower |
-| Sporecaller | mushroom cream, mint gills | the stole; the cap is his own |
-| Storm Lotus | lotus rose, thunder grey | the leaves at the ends of its long roots |
-| Burstpod | chestnut, ice-blue cracks | the cap |
-| Elder Bloom | magnolia white, rose light, black-brown wood | the two long leaves down its back |
-| Bramble Strider | bone white, silver-sage leaves on blackberry canes | the ruff |
-| Bulb Ward | garlic pearl with mauve streaks | a ribbon round the neck |
-| Seed Gate | birch white with black marks | its sail |
-| Watchpod | paper lantern, translucent silver | a tassel below |
-| Canopy Ark | banyan emerald with white blossom | the banners |
+| Thornblade | honey wood, pale horns, leaf green | mantle and stole |
+| Ironbark | oak brown, dark pine | the leaves over him |
+| Dew Lens | jade in ivory petals | the leaves that row it |
+| Sun Reed | sunflower gold | the leaves under the flower |
+| Glaive Fern | fern green, amber | three fronds of the cloak |
+| Nightthorn | moonflower white, night grey | the leaves at his neck |
+| Sporecaller | mushroom cream, mint gills | the flames on his cap |
+| Storm Lotus | lotus rose, thunder grey | the inner petals |
+| Burstpod | chestnut, ice-blue cracks | the leaves round the husk, the cap |
+| Elder Bloom | magnolia white, rose light, dark wood | the mantle |
+| Kite Bloom | teal, cream and coral | the ends of its wings, the mantle |
+| Bramble Strider | briar brown, bone white | ruff and saddle leaves |
+| Snapvine | pale lime, wine at every rim | the saddle cloth |
+| Pollen Mother | silver-white down, hop green | the ribbon round her hair |
 
 ## Ironbark
 
@@ -69,7 +58,7 @@ A seed that sprouted and dug itself out: the halves of its coat lie on its back 
 
 ![Near by, in the game, and her throw](images/units/glaive_fern.jpg)
 
-A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, fern green with copper edges and two young ones copper all over, the owner's scarf about her neck with its end down her back, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Her own side sees the Shade as green glass; a foe's looks like herself (`_body` in `view/states3d.gd`). Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
+A dancer of the undergrowth, the first without an HD self: a pale mask with two slits of light under a fern's curl, a cloak of five toothed fronds, three of them the owner's, and a crescent of lit amber held flat. She throws out of a whirl and goes round with it while the glaive is away. `shade` has a clip of its own (over her steps too, `upper`): she gathers it before her breast and pushes it out. Her own side sees the Shade as green glass; a foe's looks like herself (`_body` in `view/states3d.gd`). Deaths: sinks to her knees over the glaive; blown apart; spins to throw off the fire. Weak: after the swap she has no move of arrival; in a run one hardly sees her legs.
 
 A leaf with teeth is longer than its path, and what lay beyond the end was painted as midrib: `where_on` in `plants_brush.py` measures it.
 
@@ -109,7 +98,7 @@ Two old ones who became one, nearly all light: a column of rose light in a cage 
 
 ![Near by, in the game, and how it lifts](images/units/kite_bloom.jpg)
 
-A hummingbird that a flower has become: wings of cream petals with broad apricot-coral ends, a body of teal leaves, a beak like a thorn, two long tail feathers; the plume on its head is the owner's. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
+A hummingbird that a flower has become: wings of petals, coral at the root, pale, and their ends the owner's; a body of green leaves, a beak like a thorn, the owner's mantle on its back and two long streamers. It stands in the air and darts aside in one jerk, travels with three quick strokes and a glide that leans, and shoots from two trumpets under its wings. `lift` is a loop that goes as long as it holds somebody: it stands upright on its tail, the blossom at its throat wide open, and fans. It grows as a bud that hangs in the air beak down. Deaths: it turns about one wing like a maple seed; its wings are torn off; it climbs burning and drops. Weak: head on it is small, and the strokes are as quick as thirty pictures a second can show.
 
 ![In colour and in grey: Sporecaller, Burstpod, Elder Bloom, Storm Lotus, Kite Bloom](images/units/plants-grey-2.jpg)
 
