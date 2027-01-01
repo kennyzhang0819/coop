@@ -41,8 +41,6 @@ func age(delta: float) -> void:
 			if m[0].life < b.life:
 				b.still = WAITS
 			b.merge({"life": m[0].life, "hp": m[0].hp, "hp_max": m[0].hp_max}, true)
-		elif b.life > 0.0: # told of no more: he fell
-			b.merge({"life": 0.0, "hp": 0.0, "still": WAITS}, true)
 		b.still -= delta
 		if b.still <= 0.0 or not Settings.motion:
 			b.was = maxf(b.life, b.was - delta * 0.6) if Settings.motion else b.life
@@ -53,6 +51,13 @@ func age(delta: float) -> void:
 		if _here(t) and shown.size() < MOST and not shown.any(func(b: Dictionary) -> bool: return b.id == t.id):
 			shown.append({"id": t.id, "name": t.name, "life": t.life, "hp": t.hp, "hp_max": t.hp_max, "was": t.life, "still": 0.0, "a": 0.0, "on": true, "gone": 0.0})
 	queue_redraw()
+
+
+## Told of no more may also be that he slipped away; only the sim's `die` says that he fell.
+func fell(id: int) -> void:
+	for b: Dictionary in shown:
+		if b.id == id:
+			b.merge({"life": 0.0, "hp": 0.0, "still": WAITS}, true)
 
 
 ## He is seen coming, or fights. One who sleeps in his lair has no bar.

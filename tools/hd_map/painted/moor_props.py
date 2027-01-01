@@ -838,7 +838,11 @@ ALL = {"well": well, "barrels": barrels, "barrel_lies": barrel_lies, "crates": c
 
 if __name__ == "__main__":
     import moor_large as large
-    SETS = {"props": ({**ALL, **large.REST}, 4096), "large": (large.LARGE, 2048), "stones": (STONES, 1024), "bones": (BONES, 1024), "timber": (large.TIMBER, 1024), "abbey": (large.ABBEY, 2048), "sleeper": (large.SLEEPER, 1024)}
+    import moor_old as old
+    crisp.DEEP.update({n: -0.9 for n in old.DEEP})
+    SETS = {"props": ({**ALL, **large.REST}, 4096), "large": (large.LARGE, 2048), "stones": (STONES, 1024), "bones": (BONES, 1024), "timber": (large.TIMBER, 1024), "abbey": (large.ABBEY, 2048), "sleeper": (large.SLEEPER, 1024),
+            "old": (old.OLD, 2048), "ruin": (old.RUIN, 1024), "temple": (old.TEMPLE, 2048), "hamlet": (old.HAMLET, 2048), "giants": (old.GIANTS, 512), "caps": (old.CAPS, 512),
+            "elder": (old.ELDER, 2048), "snags": (old.SNAGS, 512), "nest": (old.NEST, 512)}
     for what in sys.argv[1:] or SETS:
         all_, size = SETS[what]
         crisp.bake_all(what, {n: (f, 0) for n, f in all_.items()}, PAINTS, size, what + ".json" if what in ("props", "large") else None, True)

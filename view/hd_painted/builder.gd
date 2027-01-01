@@ -2,6 +2,7 @@ extends "res://view/hd/builder.gd"
 ## Stands the painted moor's pieces: great blocks that step down from high ground, walls behind, banks by the water, and turf
 ## hanging over every edge. What is listed and the trees come from data/land/painted/moor.json.
 
+var _sunk := false
 var _rocks: String # a map has stone of its own, `art` in its theme; what grows is shared
 var _stones: String
 const Lod := preload("res://view/lod3d.gd")
@@ -358,7 +359,7 @@ func _block(p: Vector2, out: Vector2, y: float, turn: int) -> bool:
 		for wide: float in [1.0, 0.75]:
 			var at := Transform3D(Basis(b.x * wide, b.y * (y / 2.0), b.z * clampf(gap * shrink / 1.6, 0.22, 1.4)), Vector3(p.x, 0.0, p.y))
 			if _off(piece, at) and not _juts(piece, at):
-				put(piece, at, _tone())
+				put(piece, _lower(at), _tone())
 				return true
 	return false
 
@@ -408,6 +409,12 @@ func _stone_at(p: Vector2, y: float, size: float) -> void:
 		put(piece, at, _tone())
 
 
+## Every second rock stands a little lower, or the tops of two that overlap cut through each other.
+func _lower(at: Transform3D) -> Transform3D:
+	_sunk = not _sunk
+	return at.translated(Vector3.DOWN * 0.07) if _sunk else at
+
+
 ## The walls of what nobody walks on.
 func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 	var g := _land.ground
@@ -441,13 +448,13 @@ func _cliff(line: PackedVector2Array, i: int, tier: int) -> float:
 			for step in 4:
 				var at := Transform3D(Basis(b.x * wide, b.y * (tall / 3.8), b.z), Vector3(q.x, foot, q.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
 				if room(_rocks + "wall_l", at) > 0.06 and _off(_rocks + "wall_l", at):
-					put(_rocks + "wall_l", at, _tone())
+					put(_rocks + "wall_l", _lower(at), _tone())
 					return 5.6 * wide
 	var turn := basis_of(out.rotated(_rng.randf_range(-0.12, 0.12)))
 	for step in 9:
 		var at := Transform3D(Basis(turn.x * size, turn.y * rise, turn.z * size), Vector3(p.x, foot, p.y) - Vector3(out.x, 0, out.y) * (0.16 * step - 0.35))
 		if room(_rocks + kind[0], at) > 0.06 and _off(_rocks + kind[0], at):
-			put(_rocks + kind[0], at, _tone())
+			put(_rocks + kind[0], _lower(at), _tone())
 			return 2.7 * size
 		if step == 5:
 			size *= 0.72

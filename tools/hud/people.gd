@@ -10,6 +10,7 @@ const Dyes := preload("res://view/dyes.gd")
 const GREY := 0.62
 const LOUDER := 1.18 # the shader lifts a strong colour, laying it over does not
 const CUTS := {"": [People.WHOLE, Vector2i(1100, 1400)], "_round": [People.HEAD, Vector2i(256, 256)], "_small": [People.HEAD, Vector2i(128, 128)]}
+const WIDE := {"gardener": [1.72, 1.42]} # whose hat would be cut off in the round ones
 
 var who := People.new()
 
@@ -42,13 +43,14 @@ func _init() -> void:
 		_pose("idle", 0.0)
 		DirAccess.make_dir_recursive_absolute(said.out + ("/dye" if said.gold != "1" else ""))
 		for c: String in CUTS:
+			var see: Array = WIDE.get(name, CUTS[c][0]) if c != "" else CUTS[c][0]
 			if said.gold == "1":
-				(await _shot(CUTS[c][0], CUTS[c][1])).save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.90)
+				(await _shot(see, CUTS[c][1])).save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.90)
 				continue
 			var two: Array[Image] = []
 			for dye: Color in [Color.BLACK, Color(GREY, GREY, GREY)]:
 				who.dye(dye)
-				two.append(await _shot(CUTS[c][0], CUTS[c][1]))
+				two.append(await _shot(see, CUTS[c][1]))
 			var parts := apart(two[0], two[1])
 			parts[0].save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.88)
 			parts[1].save_webp("%s/dye/%s%s.webp" % [said.out, name, c], true, 0.86)
