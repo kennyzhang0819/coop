@@ -1,9 +1,9 @@
 extends "res://view/hd/land.gd"
 ## The land of the painted moor: its turf ends where nobody walks, so that a cliff has room to come down; covered with 4 x 4 pictures painted as one (tools/hd_map/painted/ground.py).
 
-var _tiles: Texture2DArray
 var ground_mat := ShaderMaterial.new()
 var shore: ImageTexture
+var _tiles: Texture2DArray
 var shore_image: Image
 
 

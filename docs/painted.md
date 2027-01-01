@@ -108,7 +108,7 @@ Written by the maker of the first five and of the two Beasts.
 4. Look: `tools/unit_shot.gd -- <out.png> <name> paint=1 from=<folder> size=640 close`; then on the painted moor at the game's camera, in the sun and in a tree's shade, turned by 180 degrees, and in grey.
 5. Write down the three worst things, mend them, draft again. Three rounds are usual.
 6. Look at walk, attack and every death (`strip=walk,0,0.9,9,35`).
-7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then delete its files in `art3d/units_hd/` (the script stays), move it in the table above, and run `sh tests/all.sh`.
+7. Only now the real bake: the same command without `draft` and `to=`, about a minute. Then delete its files in `art3d/units_hd/` (the script stays), move it in the table above, and run `bash tests/all.sh`.
 
 A kind without an HD script needs one first ([models.md](models.md)); its simple model goes when it is baked.
 

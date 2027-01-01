@@ -29,7 +29,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 
 ## Checks
 
-- After every change: `sh tests/all.sh`, about a minute; a few by name while you work: `sh tests/all.sh demo land`. It fails on script errors too. One alone: `godot --headless --path . -s tests/hd_check.gd`, with `timeout`, since a script that does not parse makes Godot hang.
+- After every change: `bash tests/all.sh`, about a minute; a few by name while you work: `sh tests/all.sh demo land`. It fails on script errors too. One alone: `godot --headless --path . -s tests/hd_check.gd`, with `timeout`, since a script that does not parse makes Godot hang.
 - A new feature brings its own check in `tests/`; the runner finds `*_check.gd` by itself. Tests of abilities are the `t_` functions in `tests/kits/`, on the empty field of `bench.gd`. After a change to `state`, `move`, `combat` or the tick also `tools/sim_bench.sh`.
 - After a change to the view, take a picture and read it. In a cloud session: `apt-get install -y mesa-vulkan-drivers`, then `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/demo_shot.gd -- pack=0 map=moor battle,6:out.png`. Always `pack=0` there; its frame times mean nothing.
 
@@ -47,5 +47,5 @@ Several agents work on this repo at once, each in its own cloud session. One coo
 - Work on a branch `claude/<topic>` from the newest `main` and push that; never push to `main`. No pull request unless asked.
 - Keep to your topic. Put new things in files of their own, so that merges stay easy.
 - The repo is downloaded by everybody: pictures in `docs/images/` only if a doc shows them, as `.jpg` under 300 KB, and none of the rounds on the way.
-- Before the last push: merge `origin/main` into your branch, run `sh tests/all.sh`.
+- Before the last push: merge `origin/main` into your branch, run `bash tests/all.sh`.
 - Report the branch, what works, what was checked and how, and what is not done.
