@@ -244,13 +244,13 @@ func _act(u: Unit) -> void:
 		return
 	var o: Dictionary = u.orders[0]
 	var over := false
-	if u.d.has("rooted") and o.t in ["move", "flee", "patrol", "follow", "board", "gather", "repair"]:
+	if u.planted and o.t in ["move", "flee", "patrol", "follow", "board", "gather", "repair"]:
 		o = {"t": "none"}
 		u.orders[0] = o
 		over = true
 	match o.t:
 		"move":
-			if u.d.has("move_fire"):
+			if u.strafes:
 				strafe(u)
 			over = go(u, o.p)
 		"flee":
@@ -258,9 +258,9 @@ func _act(u: Unit) -> void:
 		"amove":
 			if _mind(u):
 				pass
-			elif not engage(u, minf(float(u.d.sight), 9.0) - 3.0):
-				over = go(u, o.p) or u.d.has("rooted")
-			elif u.d.has("move_fire") and u.moving:
+			elif not engage(u, minf(u.sight, 9.0) - 3.0):
+				over = go(u, o.p) or u.planted
+			elif u.strafes and u.moving:
 				strafe(u)
 		"attack":
 			var t := unit(o.u)
