@@ -4,7 +4,7 @@ extends SceneTree
 ## unit:  <kind>,<owner>,<dx>,<dy>[,<degrees it looks: 0 right, 90 down>]     they are numbered from 0
 ## order: <seconds>!<unit>!<t>[,<ability>][,u<unit> | ,<dx>,<dy>]      t: move, amove, attack, hold, cast, gather (the nearest ore), repair, kill (its death: ,blast or ,burn)
 ## frames=40 from=0 (frames before it are played but not drawn) every=1 (draw each n-th) distance=34 follow=<unit>
-## units=<folder>: painted drafts from there. Every frame is one tick. Undrawn frames cost next to nothing.
+## peace=1: nobody fights, whatever colour they wear. units=<folder>: painted drafts from there. Every frame is one tick. Undrawn frames cost next to nothing.
 
 const Hd := preload("res://view/hd.gd")
 
@@ -38,6 +38,8 @@ func _init() -> void:
 		u.face = deg_to_rad(float(q[4])) if q.size() > 4 else 0.0
 		u.energy = u.energy_max
 		u.orders = [{"t": "hold"}]
+		if said.has("peace"):
+			u.team = 0
 		ids.append(u.id)
 	board.cam.loose = true
 	board.cam.dist = float(said.distance)

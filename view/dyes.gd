@@ -5,9 +5,9 @@ extends RefCounted
 
 const RACES := {"humans": "a8503a", "beasts": "9a4a2c", "plants": "4c9a4a", "blight": "6a5f58", "wild": "77805a", "neutral": "9a9a9a"}
 const OF := {
-	"archer": "2f7f86", "sapper": "b8562f", "howitzer": "77804c", "marksman": "3d5f4c", "raider": "8e2f3c", "mechanic": "c2902f", "skyhawk": "b5762e",
-	"rover": "a8452f", "thunderer": "3f9a86", "buggy": "c4681f", "flamer": "c4681f", "ambulance": "4fa58c", "chopper": "8fa3b0", "snapmine": "b58a35",
-	"bomber": "c9b07a", "hacker": "3f8f9a", "autogun": "b58a35",
+	"archer": "2f7f86", "sapper": "b8562f", "howitzer": "77804c", "marksman": "3d5f4c", "raider": "8e2f3c", "mechanic": "c2902f",
+	"rover": "a8452f", "buggy": "c4681f", "flamer": "c4681f", "ambulance": "4fa58c", "chopper": "8fa3b0", "snapmine": "b58a35",
+	"bomber": "c9b07a",
 	"quillback": "9a6236", "rhino": "a5482c", "moth": "d9c08a", "ore_beetle": "8c6a2f", "snapper": "3f9a78", "puffer": "5f6a34",
 	"toad": "d07a26", "gazer": "b5622f", "nurse": "a8642c", "croc": "2f7a74", "mosquito": "7c2436", "bat": "7d4530", "blightwing": "8f9a5a",
 	"locust": "b3a640", "nest": "a8623c", 
