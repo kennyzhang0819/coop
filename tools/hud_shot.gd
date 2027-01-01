@@ -364,10 +364,7 @@ func _select(scene: String) -> void:
 		"train":
 			play.select.put(ours)
 			play.pings.clear()
-			for i in 4:
-				if not _mage.has("car%d" % i):
-					_mage["car%d" % i] = world.spawn("tank_train" if i == 0 else "train_car", 2, Vector2(100 + i * 6, 75)).id
-			play.mission.heard({"e": "train_coming", "pos": Vector2(174, 70), "in": 20.0})
+			play.mission.heard({"e": "say", "k": "train", "bad": true, "pos": Vector2(174, 70), "text": "A train in 30 seconds, on the upper track"})
 			play.pings[-1].t -= 700
 			play.hud.over.loud.t = 3.0
 		"goals":

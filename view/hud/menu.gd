@@ -183,8 +183,9 @@ func _end() -> void:
 		score = [["Foes slain", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
 	facts.append_array(score)
 	var rows := [["restart", "Again", again], ["leave", "Back", leave], ["resume", "Look Around", open.bind(false)]]
-	var s := _sheet("Victory" if over == "won" else "Defeat", 350, facts.size() * 27 + rows.size() * 40 + 116)
-	var y: float = s[0].position.y + hud.px(82)
+	var s := _sheet("Victory" if over == "won" else "Defeat", 370, facts.size() * 27 + rows.size() * 40 + 140)
+	Brush.text(self, Vector2(s[0].get_center().x, s[0].position.y + hud.px(66)), hud.play.mission.named(), hud.font_px(16), s[1][1], 0)
+	var y: float = s[0].position.y + hud.px(100)
 	for q: Array in facts:
 		Brush.text(self, Vector2(s[0].position.x + hud.px(50), y), q[0], hud.font_px(18), s[1][0])
 		Brush.text(self, Vector2(s[0].end.x - hud.px(50), y), q[1], hud.font_px(18), s[1][2], 1, true)

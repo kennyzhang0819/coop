@@ -4,11 +4,11 @@ extends RefCounted
 const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
-const GAMES := [["freight", "Night Freight", "Trains of the dead cross the valley. Let none of them through."], ["", "Sandbox", "No goals, no clock: a land, its camps, and all there is to build."]]
-const LEVELS := [["casual", "Easy"], ["normal", "Normal"], ["hard", "Hard"], ["brutal", "Cruel"]]
+const SANDBOX := "No goals, no clock: a land, its camps, and all there is to build."
 const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"]]
 
 var menu: Control
+var _told := {} # the mission, as its file tells it
 
 
 func _init(m: Control) -> void:
@@ -23,9 +23,10 @@ func draw() -> void:
 	var ink: Array = s[1]
 	var mid: float = box.get_center().x
 	var y: float = box.position.y + hud.px(80)
-	_row(GAMES.map(func(q: Array) -> Array: return [q[0], q[1]]), "game", mid, y, 180, 22)
-	var game: Array = GAMES.filter(func(q: Array) -> bool: return q[0] == pick.game)[0]
-	Brush.text(menu, Vector2(mid, y + hud.px(34)), game[2], hud.font_px(16), ink[1], 0)
+	var freight: Dictionary = Defs.read("res://data/missions/freight.json") if _told.is_empty() else _told
+	_told = freight
+	_row([["freight", freight.name], ["", "Sandbox"]], "game", mid, y, 180, 22)
+	Brush.text(menu, Vector2(mid, y + hud.px(34)), freight.text if pick.game != "" else SANDBOX, hud.font_px(16), ink[1], 0)
 	y += hud.px(76)
 	var all: Dictionary = Defs.COMMANDERS
 	var wide: float = hud.px(196)
@@ -52,7 +53,7 @@ func draw() -> void:
 	if pick.game == "":
 		_row(LANDS, "land", mid, y, 130, 20)
 	else:
-		_row(LEVELS, "level", mid, y, 130, 20)
+		_row(Defs.DIFF.keys().map(func(k: String) -> Array: return [k, Defs.DIFF[k].name]), "level", mid, y, 130, 20)
 	y = box.end.y - hud.px(64)
 	menu._button(Rect2(mid - hud.px(95), y - hud.px(8), hud.px(190), hud.px(46)), "start", "Start", go, Brush.GOLD, 26)
 	menu._button(Rect2(box.position.x + hud.px(24), y, hud.px(100), hud.px(34)), "back", "Back", menu.turn.bind(""), ink[0], 18)

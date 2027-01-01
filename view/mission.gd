@@ -1,87 +1,61 @@
 extends RefCounted
-## What the player is told of a mission: its goals at the upper left, a train announced in large letters with a mark on the minimap and at the
-## edge of the screen, the numbers of the last page. All of it is read from the sim (docs/sim.md, Missions); in the sandbox there is nothing.
+## What the player is told of a mission (sim/missions/): its goals at the upper left, what it says in large letters or as news, with a mark
+## on the minimap and at the edge of the screen, and the numbers of the last page. In the sandbox there is nothing.
 
 const Brush := preload("res://view/hud/brush.gd")
+const Defs := preload("res://sim/defs.gd")
+## What it says: picture, and whether in large letters. What is not in here is news.
+const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
+	"escaped": ["ping_danger", true], "won": ["army", true], "hall": ["building", true]}
 
 var play: Node
-var _was := [] # the goals as they were last handed on
-var _shown := false
 
 
 func _init(p: Node) -> void:
 	play = p
 
 
-func begin() -> void:
-	_was = []
-	_shown = false
+func show_goals() -> void:
+	if play.world.mission != null:
+		var g: Array = play.world.mission.goals(play.world)
+		play.hud.goals.put(g[0], g[1])
 
 
-func on() -> bool:
-	return play.world != null and play.world.get("goals") is Array and not play.world.goals.is_empty()
-
-
-## Before every drawing; hands the goals on only when something changed or a time runs.
-func update() -> void:
-	if not on():
-		if _shown:
-			play.hud.goals.clear()
-			_shown = false
-		return
-	var w: RefCounted = play.world
-	var now: Array = w.goals.map(func(g: Dictionary) -> Array: return [g.state, g.get("now", 0), g.get("until", 0)])
-	if _shown and now == _was:
-		return
-	_was = now
-	_shown = true
-	play.hud.goals.put(w.goals.map(_goal))
-
-
-func _goal(g: Dictionary) -> Dictionary:
-	var w: RefCounted = play.world
-	var out := {"text": g.text, "state": g.state, "bonus": g.get("bonus", false), "bad": g.get("bad", false)}
-	if g.get("of", 0) > 0:
-		out.progress = "%d/%d" % [g.get("now", 0), g.of]
-	if g.get("until", 0) > w.tick:
-		out.seconds = (g.until - w.tick) * w.DT
-	return out
-
-
-## The lines of the last page: [[words, number]].
-func score() -> Array:
-	var all: Variant = play.world.get("score") if play.world != null else null
-	return all.map(func(q: Dictionary) -> Array: return [q.text, str(q.value)]) if all is Array else []
-
-
-## A train is announced before it comes, where and when; that one was stopped or got through is said as it happens.
 func heard(e: Dictionary) -> void:
-	var hud: CanvasLayer = play.hud
-	match e.e:
-		"train_coming":
-			var s := maxi(0, int(round(e.get("in", 0.0))))
-			hud.over.announce("A train is coming", "%s, in %d s" % [side(e.pos), s] if s > 0 else side(e.pos), Brush.icon("train"), Brush.WARN)
-			play.ping(e.pos, Brush.WARN, "train", 10.0)
-			play.note(e.pos)
-		"train_in":
-			play.ping(e.pos, Brush.BAD, "train", 8.0)
-			play.note(e.pos)
-		"train_down":
-			hud.over.announce("Train stopped", "", Brush.icon("train"), Brush.GOOD)
-			play.note(e.pos)
-		"train_through":
-			hud.over.announce("A train got through", "", Brush.icon("train"), Brush.BAD)
-			play.ping(e.pos, Brush.BAD, "train", 5.0)
-		"goal":
-			if e.get("state", "") == "done":
-				for g: Dictionary in play.world.goals:
-					if g.id == e.get("id", ""):
-						hud.tell(g.text + ": done", Brush.icon("bell"), Brush.GOOD, e.pos)
+	var says: Array = SAYS.get(e.k, ["bell", false])
+	var col := Brush.WARN if e.bad else Brush.GOOD
+	if e.k in ["start", "mail"] and not e.bad:
+		col = Brush.GOLD
+	if e.k in ["escaped", "hall"]:
+		col = Brush.BAD
+	if says[1]: # the first half of the sentence large, the rest under it
+		var cut: int = e.text.length()
+		for mark: String in [". ", ", ", ": "]:
+			var i: int = e.text.find(mark)
+			if i > 0:
+				cut = mini(cut, i)
+		var more: String = e.text.substr(cut).lstrip(".,: ")
+		play.hud.over.announce(e.text.substr(0, cut), more.left(1).to_upper() + more.substr(1), Brush.icon(says[0]), col)
+	else:
+		play.hud.tell(e.text, Brush.icon(says[0]), col, e.pos)
+	if e.pos != Vector2.ZERO:
+		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, says[0] if says[0] in ["train", "copper"] else "", 10.0 if e.k == "train" else 5.0)
+		play.note(e.pos)
 
 
-## Where on the map that is, in words.
-func side(p: Vector2) -> String:
-	var q: Vector2 = p / Vector2(play.world.size) - Vector2(0.5, 0.5)
-	if absf(q.x) >= absf(q.y):
-		return "From the west" if q.x < 0.0 else "From the east"
-	return "From the north" if q.y < 0.0 else "From the south"
+## The lines of the last page: [[words, number]], [] in the sandbox.
+func score() -> Array:
+	var m: RefCounted = play.world.mission if play.world != null else null
+	if m == null or m.score.is_empty():
+		return []
+	var out: Array = []
+	for g: Dictionary in m.goals(play.world)[0]:
+		if g.get("progress", "") != "":
+			out.append([g.text, g.progress])
+	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]]
+
+
+## What was played and how hard, for under the title of that page.
+func named() -> String:
+	var m: RefCounted = play.world.mission if play.world != null else null
+	return "%s, %s" % [m.d.name, Defs.DIFF[play.world.difficulty].name] if m != null else ""

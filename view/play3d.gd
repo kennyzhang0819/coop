@@ -73,8 +73,8 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	mission.show_goals()
 	words.away()
-	mission.begin()
 	marks.begin()
 	# the squad is group 1 and the houses group 2; one begins with the houses in hand
 	select.put(select.army())
@@ -191,8 +191,6 @@ func heard() -> void:
 			"die":
 				if e.team == 1 and not e.structure:
 					slain += 1
-			"train_coming", "train_in", "train_down", "train_through", "goal":
-				mission.heard(e)
 			"ping":
 				words.heard(e)
 			"cleared":
@@ -200,6 +198,10 @@ func heard() -> void:
 				signs.pay(e.pos, e.ore, e.oil)
 				hud.tell("%s cleared: +%d ore, +%d oil" % [name_, e.ore, e.oil], Brush.icon("copper"), Brush.GOOD, e.pos)
 				note(e.pos)
+			"goals":
+				mission.show_goals()
+			"say":
+				mission.heard(e)
 			"stirs":
 				hud.tell("The %s come back in 15 s" % world.Defs.CAMPS.kinds[e.k].name, Brush.icon("bell"), Brush.WARN, e.pos)
 				ping(e.pos, Brush.WARN)
@@ -254,5 +256,4 @@ func _process(delta: float) -> void:
 	marks.draw(delta)
 	signs.update()
 	words.update()
-	mission.update()
 	hud.update(delta)
