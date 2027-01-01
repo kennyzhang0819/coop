@@ -9,6 +9,7 @@ const Spells := preload("res://view/fx_spells.gd")
 const Humans := preload("res://view/fx_humans.gd")
 const Arms := preload("res://view/fx_arms.gd")
 const Trains := preload("res://view/fx_trains.gd")
+const Leaders := preload("res://view/fx_leaders.gd")
 const Wrecks := preload("res://view/fx_wrecks.gd")
 const Hearths := preload("res://view/hearths3d.gd")
 
@@ -81,6 +82,7 @@ const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
 var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
 var trains := Trains.new(self)
+var leaders := Leaders.new(self) ## stripes, Standard, Pack Alpha, fields
 var hearths := Hearths.new(self) ## smoke and sparks of houses
 var ribbons: Pool
 var rays: Pool
@@ -461,6 +463,7 @@ func take(w: RefCounted) -> void:
 		plain = lerpf(1.0, 0.5, clampf((n - 20) / 20.0, 0.0, 1.0))
 	world = w
 	spells.hear(w)
+	leaders.hear(w)
 	super(w)
 
 
@@ -826,7 +829,7 @@ func _on_mend(e: Dictionary) -> void:
 
 ## What belongs to a spell is drawn by it.
 func _on_boom(e: Dictionary) -> void:
-	if not spells.mine(e):
+	if not spells.mine(e) and not leaders.mine(e):
 		super(e)
 
 
@@ -840,7 +843,22 @@ func _on_ring(e: Dictionary) -> void:
 		super(e)
 
 
+func _on_grew(e: Dictionary) -> void:
+	if sees(e.pos) and world.unit(e.u) != null:
+		leaders.grew(world.unit(e.u))
+
+
+func _on_saved(e: Dictionary) -> void:
+	var u: RefCounted = world.unit(e.u)
+	if sees(e.pos) and u != null and not spells.say("saved", [spells, u, world.players[u.owner].up("g_oath") > 0]):
+		super(e)
+
+
 func _on_beam(e: Dictionary) -> void:
+	if e.get("color", "") == "ffd24a" and e.get("wide", 0) == 2: # Nectar: a Nurse Bee's honey, in a small bow
+		if sees(e.pos):
+			spells.lob(Spells.SUN, land_at(e.pos, Units.FLY), land_at(e.to, 0.7), 0.5, 0.09, 0.30, 0.22)
+		return
 	if not spells.mine(e):
 		super(e)
 
@@ -1731,13 +1749,14 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_during(get_process_delta_time())
 	hearths.show_all(world, _passed)
 	trains.show_all(world, _passed)
+	leaders.show_all(world, _passed)
 	spells.show_all(get_process_delta_time())
 	super()
 
 
 func count() -> Dictionary:
 	var c := super()
-	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size(), "wrecks": trains.count()})
+	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size(), "wrecks": trains.count(), "leaders": leaders.count()})
 	c.merge(spells.count())
 	return c
 

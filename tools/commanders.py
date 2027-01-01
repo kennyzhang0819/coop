@@ -28,11 +28,34 @@ o.append("""The profile lies in `user://profile.cfg` (`view/profile.gd`). To try
 - A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin({"nodes": [ids]})` gives each player those that are his; `"all"` all of them. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research. Whatever else a node does is asked for where the rule is.
 - `world.power_left(owner, k)` says how long until a power can be called: one may be kept twice (`keep`), and the First Beam may be moved while it burns.
 - Near the Standard and near the Alpha units are faster by `u.spur` and `u.spur_walk`, looked up every half second and not by a buff, or each of them would have to think every tick.
-- Balance stands without nodes: the scripted player (`tools/play_mission.gd`) wins Normal and Hard with each of the three and no node. `nodes=all` shows what they add.
+- Balance stands without nodes; `nodes=all` of `tools/play_mission.gd` shows what they add.
+- `tests/nodes_check.gd` runs every full branch, and all twelve, through a fight.
+
+## Measured
+
+Night Freight by the scripted player, who only attacks on the way and calls each power as it is ready (1 January 2027; with the Standard at 2% and 15%, before it was made stronger):
+
+| Seed 1 | Normal | Hard | Hard, all nodes | Cruel | Cruel, all nodes |
+| --- | --- | --- | --- | --- | --- |
+| Marshal | won | lost | won | won | lost |
+| Shepherd | won | won | won | lost | won |
+| Gardener | won | won | won | lost | won |
+
+Seeds 2 and 3 on Hard: the Marshal and the Shepherd won both, the Gardener one.
+
+The Marshal on Hard, seeds 1 to 10:
+
+| | Won | Units lost a game | Foes killed |
+| --- | --- | --- | --- |
+| before this design (no powers called) | 8 | 203 | 475 |
+| with the Standard at 2% and 15% | 8 | 195 | 424 |
+| as it is now: 3%, 20%, stripes sooner | 9 | 187 | 431 |
+
+That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge. He falls on Hard when his hall does, while the army is at a train.
 
 ## Decided on the way
 
-- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals.
+- The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals 30% at once.
 - Field Repairs went into the Standard; houses of the Marshal no longer mend twice as fast; the Gardener's twice the energy became a node (Storm Season): each was a rule nobody would have missed.
 - Stripes are for who was built, not for who is called from the top bar.
 - There is one Standard at a time; a new one takes the old one's place.

@@ -38,15 +38,15 @@ func t_standard() -> void:
 	far.hp = 50.0
 	eq(call_in("p_standard"), "", "stands")
 	run(5)
-	eq(a.hp, 67.5, "2% a second, machines and allies too", 1.8)
+	eq(a.hp, 76.25, "3% a second, machines and allies too", 2.7)
 	eq(far.hp, 50.0, "8 far")
-	eq(a.m_attack, 1.15, "15% faster")
+	eq(a.m_attack, 1.2, "20% faster")
 	eq(far.m_attack, 1.0, "only near it")
 	call_in("p_standard", 12)
 	run(1)
 	eq(w.zones.filter(func(z: Dictionary) -> bool: return z.k == "standard").size(), 1, "there is one")
 	eq(a.m_attack, 1.0, "and who is left behind is as before")
-	eq(far.m_attack, 1.15, "the others are not")
+	eq(far.m_attack, 1.2, "the others are not")
 	run(60)
 	eq(far.m_attack, 1.0, "60 s")
 

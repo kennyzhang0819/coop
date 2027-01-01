@@ -3,6 +3,7 @@ extends RefCounted
 ## the paint of whose magic it is, so that a crowd of them stays a crowd.
 
 const S := preload("res://view/fx_spells.gd")
+const HONEY := Color(0.70, 0.50, 0.26)
 
 
 static func _feet(u: RefCounted, at: Vector3, s: S) -> Vector3:
@@ -105,8 +106,38 @@ static func state_heal(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 		s.fx.puff(s.fx.Looks.CROSS, at + s.fx.spread(u.r, s.fx.units.tall(u) * 0.8), Vector3(0, 1.2, 0), 0.15, 0.11, 0.8, Color(0.6, 0.95, 0.4), 0, 0.8)
 
 
-static func state_slow(s: S, u: RefCounted, at: Vector3, _tick: float, _delta: float) -> void:
-	_wreath(s, u, at, S.WET, S.STEAM, 7.0, 0.22, 0.0, 0.7)
+static func state_slow(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:
+	match s.fx.leaders.holds(u):
+		"honey": # strings of it hang on his legs
+			var g := _feet(u, at, s)
+			s.lay_now(S.WET, S.SUN, g, u.r + 0.24, 0.4, 7.0, float(u.id), HONEY, fposmod(u.id * 0.37, 1.0), u.air)
+			for i in 3:
+				var w: float = u.face + PI + (i - 1) * 0.9
+				var d := Vector3(cos(w), 0, sin(w))
+				var far: float = u.r + 0.34 + 0.12 * sin(s.fx.now * 3.0 + i * 2.0 + u.id)
+				var low: Vector3 = g + d * lerpf(u.r * 0.5, far, 0.45) + Vector3(0, 0.12, 0) # they sag
+				s.stroke_now(S.SUN, g + d * u.r * 0.5 + Vector3(0, 0.45, 0), low, 0.06, 0.025, 3, 0.0, HONEY)
+				s.stroke_now(S.SUN, low, g + d * far + Vector3(0, 0.03, 0), 0.025, 0.10, 3, 0.0, HONEY)
+		"briar": # runners with thorns have hold of his feet
+			s.lay_now(S.ROOTS, S.LEAF, _feet(u, at, s), u.r + 0.36, 0.4, 5.0, float(u.id), Color(0.72, 0.72, 0.62), fposmod(u.id * 0.37, 1.0), u.air)
+			s.lay_now(S.WREATH, S.LEAF, _feet(u, at, s), u.r + 0.14, 0.4, 7.0, float(u.id), Color(0.72, 0.72, 0.62), 0.5, u.air)
+		"tar":
+			s.lay_now(S.WET, S.EARTH, _feet(u, at, s), u.r + 0.28, 0.4, 7.0, float(u.id), Color(0.36, 0.30, 0.36, 0.95), fposmod(u.id * 0.37, 1.0), u.air)
+			if s.fx.luck() < delta * 4.0:
+				s.fx.puff(s.fx.Looks.DROP, at + s.fx.spread(u.r, s.fx.units.tall(u) * 0.8), Vector3(0, 0.2, 0), 0.11, 0.06, 0.6, Color(0.10, 0.08, 0.10), 6.0, 1.0)
+		_:
+			_wreath(s, u, at, S.WET, S.STEAM, 7.0, 0.22, 0.0, 0.7)
+
+
+## Leaves of an Ironbark over him, or what came up in a Sudden Summer.
+static func state_bloom(s: S, u: RefCounted, at: Vector3, tick: float, delta: float) -> void:
+	if u.extra <= 0.0:
+		return
+	_wreath(s, u, at, S.WREATH, S.LEAF, 8.0, 0.30, 0.4)
+	if s.fx.leaders.opens(u):
+		s.lay(S.PETALS, S.SUN if u.buff("warping") else S.LEAF, _feet(u, at, s), u.r + 0.4, u.r + 1.5, 0.8, 9.0, 0.0, 0.0, Color.WHITE, 0.0, u.air)
+	if s.fx.luck() < delta * 3.0:
+		s.fx.puff(s.fx.Looks.PETAL, at + s.fx.spread(u.r, 0.4) + Vector3(0, s.fx.units.tall(u) + 0.5, 0), Vector3(0.3, -0.9, 0), 0.13, 0.10, 0.9, Color(0.55, 0.78, 0.30), 0.0, 0.3, 3.0)
 
 
 static func state_plague(s: S, u: RefCounted, at: Vector3, _tick: float, delta: float) -> void:

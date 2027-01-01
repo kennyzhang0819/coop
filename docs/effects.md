@@ -38,6 +38,21 @@ The board calls `fx.take(world)` once after each step (`clock.heard`, [speed.md]
 - **Hurt**: under 66% of its health a house shows it, under 33% badly, in the way of who built it, larger on a larger house. Humans: dark smoke, then fire on the roof. Beasts: bile runs down the walls into pools. Plants: leaves fall, yellow, then brown, and the ground about them dries. Blight: violet smoke, then violet fire. Soot creeps over painted walls. Mended, all of it stops.
 - Cost: a town of 24 badly hurt houses takes 0.4 ms a frame on the processor (`tests/hearths_check.gd`). Pictures: `tools/house_shot.gd`.
 
+## Commanders
+
+![The Standard, stripes, Pack Alpha, Honey Pool, a field, The Oath, the First Beam](images/fx/commanders.jpg)
+
+What only one of them has ([commanders.md](commanders.md)). `view/spells/leaders.gd` has what is called for and what a node changes about it, `view/fx_leaders.gd` what lasts: it looks at everybody every five ticks and draws only who is in the picture.
+
+- **The Standard** falls, bites into the ground and drops its cloth in the owner's colour (`fx_banner.gdshader`; the pole trembles, not the screen). A seam of stitches says how far, and every 3.2 s a wave of warmth goes out; who stands in it lights up as it passes.
+- **Stripes** hang over the head (`STRIPES` in `fx_puff.gdshader`, no longer in the HUD); a new one falls there from above.
+- **Pack Alpha**: prints of three packs run round him at 8 cells, those of the Mate the other way. 3% larger a level, and he grows while one looks.
+- **Honey Pool**: one pool with a lip, a comb in its depth, bubbles, bees.
+- **Fields** are quiet until they give shields back: then grass stands at the edge and drops rise into who drinks.
+- **What slows a foe** has a look by what it is: honey, briars, tar, else pale (`holds`).
+- **Nodes** one can see: Hot Landing, Tar Rain, Nobody Left Behind (a light goes up); Spring in His Legs, Feast, Old Blood, Nectar, Something Inside, Endless Tide; Briar Beds, Sudden Summer, Under the Branches, Morning Step, The Oath. The others change numbers, units or how long something lasts, and have no sign.
+- Cost: 200 with stripes round a Standard take 0.85 ms a frame (`tests/leaders_check.gd`). Pictures: `tools/stage_shot.gd`, scenes `x_...` for nodes.
+
 ## Trains
 
 ![Trains rolling, hurt and dying](images/fx/trains.jpg)
