@@ -10,7 +10,7 @@ const SMALL: Array[String] = ["archer", "wolf", "thornblade"]
 const MIX: Array[String] = ["archer", "wolf", "thornblade", "archer", "quillback", "howitzer", "archer", "wolf", "ironbark", "thornblade", "archer", "rhino"]
 const BIG: Array[String] = ["rhino", "howitzer", "ironbark", "thunderer"]
 const FLY: Array[String] = ["skyhawk", "dew_lens", "bat", "chopper"]
-const SHORT: Array[String] = ["open1", "open12", "open40", "open100", "big12", "huge9", "tight6", "near40", "corner40", "gap1", "gap12", "gap40", "twogaps", "bridge40", "headon", "lake1", "lake40", "base30", "pocket12",
+const SHORT: Array[String] = ["open1", "open12", "open40", "open100", "big12", "huge9", "tight6", "near40", "corner40", "gap1", "gap12", "gap40", "twogaps", "bridge40", "headon", "lane10", "lake1", "lake40", "base30", "pocket12",
 	"inrock12", "wall12", "idle20", "hold20", "melee", "blades", "house", "workers", "built", "shut", "gate", "again", "chase", "follow", "flyers", "heap", "heapfly", "free"]
 const MAPS := { # from, to
 	"foundry": [Vector2(20, 36), Vector2(152, 136)], "moor": [Vector2(33, 36), Vector2(150, 92)], "mesa": [Vector2(64, 33), Vector2(146, 140)],
@@ -19,12 +19,14 @@ const MAPS := { # from, to
 const WHAT := {
 	"open": "over open land, aslant", "big12": "twelve large ones", "huge9": "three Hulks among Shamblers, over a bridge four wide", "tight6": "large ones whose only way is a hole one cell wide", "near40": "a group told to go three cells on", "corner40": "to the furthest corner of the map",
 	"gap": "through a hole one cell wide", "twogaps": "large and small: a narrow hole near by and a wide one further off", "bridge40": "over a bridge four wide",
-	"headon": "two groups of twenty meet in a lane five wide", "lake": "round a lake", "base30": "out of a base walled with houses, by its one door", "pocket12": "to a place walled in",
+	"headon": "two groups of twenty meet in a lane five wide", "lane10": "five and five meet in a lane one cell wide", "lake": "round a lake", "base30": "out of a base walled with houses, by its one door", "pocket12": "to a place walled in",
 	"inrock12": "to the middle of a lake", "wall12": "to the other side of a long wall", "idle20": "through friends who stand idle", "hold20": "past friends told to hold",
 	"melee": "24 wolves round a brute", "blades": "24 thornblades round a brute", "house": "24 wolves round a house", "workers": "two bases at work, half a minute", "built": "a house is put up in the way",
 	"shut": "the near hole is shut while they walk, the far one stays", "gate": "a wall on the way opens while they go round it", "again": "ordered anew every half second", "chase": "an enemy who runs is hunted",
 	"follow": "ten follow one who walks a square", "flyers": "40 flyers to a point", "heap": "30 begin on one spot", "heapfly": "30 flyers begin on one spot", "free": "who was walled up in a house or against ore gets out",
 }
+
+static var shift := Vector2.ZERO # moves where everybody begins a little, to see what is luck
 
 var name := ""
 var w: World
@@ -76,7 +78,7 @@ func crowd(kinds: Array[String], n: int, at: Vector2, wide: int, gap := 1.6, own
 	var out: Array = []
 	for i in n:
 		var k: String = kinds[i % kinds.size()]
-		var p := at + Vector2(i % wide - (wide - 1) * 0.5, i / wide - (ceili(n / float(wide)) - 1) * 0.5) * gap
+		var p := at + shift + Vector2(i % wide - (wide - 1) * 0.5, i / wide - (ceili(n / float(wide)) - 1) * 0.5) * gap
 		out.append(w.spawn(k, owner, p if Defs.UNITS[k].air else w.near_free(p)))
 	return out
 
@@ -91,7 +93,7 @@ func send(them: Array, to: Vector2, how := "move", place := Vector2.INF) -> void
 		if not u in who:
 			who.append(u)
 		goal[u.id] = place if place != Vector2.INF else to
-		near[u.id] = sqrt(area * 1.8) + 1.0 if them.size() > 1 else 0.5
+		near[u.id] = sqrt(area * 1.8) + 1.0 + u.r if them.size() > 1 else 0.5
 
 
 func order(them: Array, o: Dictionary) -> void:
@@ -167,6 +169,14 @@ func _headon(_n: int) -> void:
 	send(a, Vector2(66, 20))
 	send(b, Vector2(14, 20))
 	limit = 45.0
+
+
+func _lane(_n: int) -> void:
+	land(60, 30, [Rect2(22, 0, 16, 14), Rect2(22, 15, 16, 15)])
+	var a := crowd(["archer", "wolf"], 5, Vector2(14, 14), 2, 1.2)
+	var b := crowd(["archer", "wolf"], 5, Vector2(46, 14), 2, 1.2)
+	send(a, Vector2(46, 14))
+	send(b, Vector2(14, 14))
 
 
 func _lake(n: int) -> void:
@@ -386,7 +396,7 @@ func _map(m: String, n: int) -> void:
 # --- playing and counting ---
 
 static func body(u: Unit) -> float:
-	return minf(u.r, 0.45 if u.r <= 0.5 else 0.95)
+	return minf(u.r, 0.45) if u.r <= 0.5 else clampf(u.r * 0.85, 0.45, 0.85)
 
 
 ## How deep a body stands in what is blocked, in cells; only as much of it as must keep out of rock counts.

@@ -1,5 +1,5 @@
 extends SceneTree
-## How units walk, in numbers: godot --headless --path . -s tools/paths_bench.gd -- [open40,lake1,...|short|maps] [json=out.json]
+## How units walk, in numbers: godot --headless --path . -s tools/paths_bench.gd -- [open40,lake1,...|short|maps] [json=out.json] [seed=3: all begin a little elsewhere]
 ## tools/paths_bench.sh plays all of them side by side and can hold them against an earlier run. What the columns mean: docs/sim.md, How units move.
 
 const Scenes := preload("res://tools/path_scenes.gd")
@@ -31,6 +31,8 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("json="):
 			out = a.substr(5)
+		elif a.begins_with("seed="):
+			Scenes.shift = Vector2.from_angle(int(a.substr(5)) * 2.4) * 0.07 * int(a.substr(5))
 		elif a == "list":
 			pass
 		else:

@@ -59,7 +59,11 @@ var _go := PackedVector2Array() # how it moves
 var _push := PackedVector2Array()
 var _bump := PackedInt32Array() # tick a body was last in its way
 var _halt := PackedInt32Array() # tick a standing one was
+var _foe := PackedInt32Array() # tick a foe was last in its way
 var _round := PackedVector2Array() # and the way round it
+var _want := PackedVector2Array() # where it would go if nobody were in its way
+var _wait := PackedInt32Array() # tick it last had to wait for somebody who moves
+var _lean := PackedVector2Array() # and what that takes from its way
 var _alert := [PackedByteArray(), PackedByteArray()] # per team and coarse cell: whether a foe is within ALERT
 var _aw := 0
 var _ah := 0
@@ -99,6 +103,7 @@ func load_map(m: Dictionary) -> void:
 			if c == VOID:
 				blocked[x + y * size.x] = 1
 				astar.set_point_solid(Vector2i(x, y), true)
+	_survey()
 	_bw = size.x / BUCKET + 1
 	_bh = size.y / BUCKET + 1
 	_cells = _bw * _bh
@@ -194,6 +199,15 @@ func block(rect: Rect2i, on: bool) -> void:
 				blocked[x + y * size.x] = 2 if on else 0
 				astar.set_point_solid(Vector2i(x, y), on)
 	walls += 1
+	_remake(rect, on)
+
+
+func _survey() -> void:
+	pass
+
+
+func _remake(_rect: Rect2i, _on: bool) -> void:
+	pass
 
 
 # --- bodies ---
@@ -260,6 +274,8 @@ func _facts(u: Unit) -> void:
 	u.armed = u.d.armed
 	u.worker = u.d.has("worker")
 	u.flies = u.air or u.d.has("cliff")
+	u.girth = 0 if u.r <= 0.5 else 1 if u.r <= 1.0 else 2
+	u.keep = minf(u.r, 0.45) if u.girth == 0 else clampf(u.r * 0.85, 0.45, 0.85)
 	u.stays = u.d.speed <= 0.0 or u.d.has("rooted")
 	u.lively = u.d.regen > 0.0 or u.d.has("mend") or u.d.has("energy") or u.d.get("hall", false) or u.d.has("heal") or u.d.has("charge_up")
 	u.odd = u.d.has("resource") or u.d.has("ghost") or u.d.has("ignored")
@@ -333,6 +349,10 @@ func _put(u: Unit) -> void:
 		_bump.resize(n)
 		_halt.resize(n)
 		_round.resize(n)
+		_foe.resize(n)
+		_wait.resize(n)
+		_lean.resize(n)
+		_want.resize(n)
 	else:
 		u.slot = _free.pop_back()
 		_who[u.slot] = u
@@ -341,6 +361,8 @@ func _put(u: Unit) -> void:
 	_push[u.slot] = Vector2.ZERO
 	_bump[u.slot] = -99
 	_halt[u.slot] = -99
+	_foe[u.slot] = -99
+	_wait[u.slot] = -99
 	_enlist(u)
 	if u.inside == 0:
 		var c := _bucket(u.pos) + u.team * _cells
@@ -368,7 +390,7 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and not (u.worker and _soft(u)):
+		elif not u.lifted and not u.ghost and u.thin <= tick and not (u.worker and _soft(u)):
 			layer = 2 if u.air else 1
 		if not u.odd and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and not u.buffs.has("stasis"):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
@@ -376,7 +398,7 @@ func _enlist(u: Unit) -> void:
 	_mask[s] = m
 	_layer[s] = layer
 	_pen[s] = u.pen - (0.5 if u.mirage else 0.0)
-	if u.heavy:
+	if u.heavy or (not u.orders.is_empty() and u.orders[0].t == "hold"):
 		_heft[s] = u.r * u.r * 50.0
 	elif u.moving:
 		_heft[s] = u.r * u.r
