@@ -28,6 +28,8 @@ OAKS = {
     "oak_c": (3.4, 0.60, 2, [(0.2, 0.0, 5.5, 1.55), (1.8, 0.2, 4.6, 1.3), (-1.6, 0.3, 4.8, 1.35), (-0.5, 1.7, 4.8, 1.25), (0.9, -1.6, 4.3, 1.2), (-1.0, -1.4, 4.1, 1.15)]),
     "oak_d": (2.8, 0.50, 3, [(0.1, 0.1, 4.8, 1.45), (1.5, 0.4, 4.1, 1.2), (-1.4, 0.5, 4.2, 1.2), (0.3, -1.4, 3.9, 1.15), (-0.6, 1.4, 4.1, 1.05)]),
 }
+# on the branch of the hollow tree that lives
+SPRIGS = {"hollow": (0, [(3.1, -0.8, 2.2, 1.10), (4.0, -1.1, 1.8, 0.85), (3.6, -0.1, 1.7, 0.75)])}
 WILLOWS = {"willow": (2.9, 0.50, 4, [(0.0, 0.0, 4.1, 1.55), (1.3, 0.6, 3.6, 1.2), (-1.3, 0.3, 3.7, 1.25), (0.2, -1.3, 3.5, 1.2)])}
 FIRS = {"fir_a": (6.4, 0.34, 2.10, 4), "fir_b": (5.0, 0.28, 1.7, 3)}  # height, trunk, spread, tiers
 
@@ -315,6 +317,12 @@ def pieces():
         most = max(c[2] for c in clumps)
         for c in clumps:
             m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], dim=(most - c[2]) * 0.13)
+        made.append(m.made(name, bpy))
+        kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]
+    for name, (color, clumps) in SPRIGS.items():
+        m = Mesh(60)
+        for c in clumps:
+            m.clump(c[:3], c[3], color, [o for o in clumps if o is not c], 0.95)
         made.append(m.made(name, bpy))
         kept[name] = [[x, -y, z, q] for x, y, z, q in clumps]
     for name, (h, w, color, clumps) in WILLOWS.items():
