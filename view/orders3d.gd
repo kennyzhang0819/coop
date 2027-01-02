@@ -345,7 +345,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouse:
 		mouse = e.position
 	if play.menu_open():
-		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if play.hud.menu.page == "start" and play.hud.menu.start.tree != null and play.hud.menu.start.tree.mouse(e):
+			pass
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			play.hud.press(e.position, e.pressed, e)
 		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and not e.pressed:
 			var s: Dictionary = play.hud.spot_at(e.position)

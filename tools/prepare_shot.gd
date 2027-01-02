@@ -15,6 +15,9 @@ func _init() -> void:
 	board.look_now()
 	board.units.show_all(board.world, 1.0, board.reveal, 0.05)
 	menu.leave()
+	if "some=1" in OS.get_cmdline_user_args(): # a tree that stands in for the real one
+		var some: RefCounted = load("res://tools/hud/some_tree.gd").new("marshal")
+		menu.start.tree = load("res://view/hud/tree.gd").new(menu.start, some.nodes, some)
 	for a: String in OS.get_cmdline_user_args():
 		if not a.ends_with(".png"):
 			continue
@@ -22,6 +25,8 @@ func _init() -> void:
 		var q := a.get_slice(":", 0).split(",")
 		menu.Settings.start = {"game": q[1] if q[1] != "sandbox" else "", "me": q[0], "level": "normal", "land": "moor"}
 		menu.start.open = ""
+		if menu.start.tree != null:
+			menu.start.tree.open(false)
 		menu.start.pinned = ""
 		await _frames(play, 4)
 		for id: String in q.slice(2):

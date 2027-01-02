@@ -8,6 +8,7 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
 const People := preload("res://view/people3d.gd")
+const Tree_ := preload("res://view/hud/tree.gd")
 const Dyes := preload("res://view/dyes.gd")
 const LOOKS := 11.0 # seconds from one look about to the next
 const CUT := [1.49, 1.97] # of the figure: the height in the middle of the window, and how much is seen, in cells; the hips are at its foot
@@ -29,6 +30,7 @@ var _mouse := Vector2.ZERO
 var _missions: Array = []
 var _nodes := {}
 var _levels := {}
+var tree: Tree_ # null while the nodes are no tree
 var _profile: GDScript
 var _person: People
 var _who := "" # whose figure stands there, and in which colour
@@ -50,6 +52,8 @@ func _init(m: Control) -> void:
 	if FileAccess.file_exists("res://data/nodes.json") and ResourceLoader.exists(PROFILE):
 		_nodes = Defs.read("res://data/nodes.json")
 		_profile = load(PROFILE)
+		if Tree_.can(_nodes):
+			tree = Tree_.new(self, _nodes, _profile)
 	if FileAccess.file_exists("res://data/levels.json"):
 		_levels = Defs.read("res://data/levels.json")
 
@@ -80,6 +84,12 @@ func font(n: float) -> int:
 func text(x: float, y: float, s: String, size_: float, col := Brush.CREAM, way := -1, heavy := false, edge := false) -> float:
 	said.append(s)
 	return Brush.text(menu, Vector2(x, y) * k, s, font(size_), col, way, heavy, edge) / k
+
+
+## In the middle of a place on the screen.
+func label(at: Vector2, s: String, size_: float, col: Color) -> void:
+	said.append(s)
+	Brush.text(menu, at, s, font(size_), col, 0, true, col != Brush.INK)
 
 
 ## Lines of text from y on; gives back where the next thing can begin.
@@ -146,7 +156,7 @@ func draw() -> void:
 	if not _here: # the land behind is covered: nothing of it is drawn
 		_here = true
 		menu.get_viewport().disable_3d = true
-	_under = open != ""
+	_under = open != "" or tree != null and tree.whole
 	var me: String = Settings.start.me
 	_behind()
 	_figure(me)
@@ -161,12 +171,21 @@ func draw() -> void:
 	text(x - 2, y, Defs.COMMANDERS[me].name, 58, Brush.CREAM, -1, true, true)
 	y += 40.0
 	_level(me, x, y, w)
-	y += 20.0 + more * 0.06
-	var power := _powers(me, x, y)
-	var piece := _kit(me, x + w, y + 25.0)
-	y += 50.0 + 18.0 + more * 0.06
+	var power := {}
+	var node := ""
+	var piece := ""
 	var tall := 226.0 + more * 0.25
-	var node := _upgrades(me, x, y, w, tall)
+	if tree != null:
+		piece = _kit(me, x + w, y - 36.0)
+		y += 20.0 + more * 0.06
+		tall += 68.0 + more * 0.06
+		_small_tree(me, x, y, w, tall)
+	else:
+		y += 20.0 + more * 0.06
+		power = _powers(me, x, y)
+		piece = _kit(me, x + w, y + 25.0)
+		y += 50.0 + 18.0 + more * 0.06
+		node = _upgrades(me, x, y, w, tall)
 	y += tall + 18.0
 	_buttons(x, y, w, 64.0)
 	_under = false
@@ -174,6 +193,10 @@ func draw() -> void:
 		_choice()
 	elif open == "level":
 		_hard(x, y, w)
+	elif tree != null and tree.whole:
+		var about := tree.large(me)
+		if about != "":
+			tree.tell(me, about)
 	elif not power.is_empty():
 		_tip_power(power, x + w + 18.0)
 	elif node != "":
@@ -216,6 +239,8 @@ func gone() -> void:
 		menu.get_viewport().disable_3d = false
 	_away()
 	open = ""
+	if tree != null:
+		tree.open(false)
 	pinned = ""
 	focus = ""
 	_soft = null
@@ -436,6 +461,18 @@ func _pool(mid: Vector2, r: Vector2, col: Color) -> void:
 
 
 # --- the nodes ---
+
+## The tree, small: a press anywhere on it opens it over the page (tree.gd).
+func _small_tree(me: String, x: float, y: float, w: float, h: float) -> void:
+	glass(x, y, w, h)
+	var r := R(x, y, w, h)
+	var st := spot(r, "tree", tree.open.bind(true))
+	if st > 0:
+		lit(r.grow(-4 * k), Brush.GOLD, 0.07)
+	if tree.whole:
+		return
+	tree.small(me, r.grow(-8 * k))
+	tree.badge(me, x + 28, y + h - 28)
 
 ## Three branches under one another, each from its first node at the left to its large one. Gives back the node that is pointed at.
 func _upgrades(me: String, x: float, y: float, w: float, h: float) -> String:
@@ -688,6 +725,8 @@ func go() -> void:
 # --- keys: left and right who leads, up and down the missions, Tab their pictures, 1 to 4 how hard, W A S D among powers and nodes, Space, Enter ---
 
 func key(e: InputEventKey) -> bool:
+	if tree != null and tree.whole and open == "":
+		return _tree_key(e)
 	match e.keycode:
 		KEY_UP, KEY_DOWN:
 			var ids: Array = _missions.filter(func(m: Dictionary) -> bool: return m.open).map(func(m: Dictionary) -> String: return m.id) + [""]
@@ -719,13 +758,32 @@ func key(e: InputEventKey) -> bool:
 	return true
 
 
+## In the open tree: arrows or W A S D from node to node, Space takes, Backspace gives back, Shift ten at once, Escape or Enter closes it.
+func _tree_key(e: InputEventKey) -> bool:
+	var me: String = Settings.start.me
+	var id := focus.trim_prefix("node_") if focus.begins_with("node_") else ""
+	var ways := {KEY_W: Vector2.UP, KEY_A: Vector2.LEFT, KEY_S: Vector2.DOWN, KEY_D: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_LEFT: Vector2.LEFT, KEY_DOWN: Vector2.DOWN, KEY_RIGHT: Vector2.RIGHT}
+	if ways.has(e.keycode):
+		focus = "node_" + tree.step(me, id, ways[e.keycode])
+	elif e.keycode == KEY_SPACE and id != "":
+		tree.profile.take(me, id, 10 if e.shift_pressed else 1)
+	elif e.keycode == KEY_BACKSPACE and id != "":
+		tree.profile.give_back(me, id, 10 if e.shift_pressed else 1)
+	elif e.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
+		tree.open(false)
+		focus = ""
+	else:
+		return false
+	return true
+
+
 static func _next(all: Array, now: String, by: int) -> String:
 	return all[posmod(all.find(now) + by, all.size())]
 
 
 ## To the nearest thing that lies that way: a power or a node, or what an open choice has.
 func _move(way: Vector2) -> void:
-	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "kit", "game", "level"] and "_" in s.id)
+	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "kit", "game", "level", "tree"] and ("_" in s.id or s.id == "tree"))
 	if all.is_empty():
 		return
 	var from: Array = all.filter(func(s: Dictionary) -> bool: return s.id == focus)
