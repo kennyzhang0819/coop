@@ -247,6 +247,7 @@ def underneath(textures=True):
     m.bone("body", (0, 0, 0.30))
     m.bone("neck", (0, 0, 1.55), "body")
     m.bone("cap", CC, "neck")
+    m.bone("tip", CC + V(0.9, 0, 0.30), "cap")
     m.bone("inner", IN - V(0, 0, 0.20), "cap")
     for i in range(N):
         d = out_(angle(i))

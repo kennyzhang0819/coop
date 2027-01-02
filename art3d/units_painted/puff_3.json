@@ -4,7 +4,7 @@
  "wide": 0.87,
  "tris": 2048,
  "parts": 8,
- "bones": 8,
+ "bones": 9,
  "stride": 0.632,
  "clips": {
   "idle": {

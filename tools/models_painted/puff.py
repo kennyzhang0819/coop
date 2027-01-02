@@ -79,7 +79,7 @@ def leg(i):
 
 def make(name, textures=True):
     brush.TONES = (0.05, 0.84)
-    m = Model(name, "plants", size=256)
+    m = Model(name, "plants", size=512)
     m.zoom = 1.15
     caps = LOOKS[name]
     m.bone("body", (0, 0, 0.14))
@@ -91,6 +91,7 @@ def make(name, textures=True):
         a = leg_at(i)
         m.bone(f"leg{i}", (0.06 * math.cos(a), 0.06 * math.sin(a), 0.13), "root")
         m.add(leg(i))
+    m.bone("tip", V(*caps[0][0]) + V(0.3, 0, 0), "cap0")
     import puff_motion
     puff_motion.clips(m, len(caps))
     m.build(textures)

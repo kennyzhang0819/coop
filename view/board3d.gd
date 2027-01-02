@@ -23,6 +23,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
+const Skills := preload("res://view/stand/skills.gd")
 const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "foundry_push", "moor_push", "mesa_push", "last_gate"] # _push: to be tried beside the painted ones, tools/maps_push.py
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
@@ -98,6 +99,7 @@ static func _with_alt() -> bool:
 func _heard() -> void:
 	if is_instance_valid(fx): # none while a new map is laid out
 		fx.take(world)
+		Skills.heard(fx.units, world)
 	play.heard()
 
 
