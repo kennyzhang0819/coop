@@ -2,14 +2,16 @@ extends "res://sim/missions/heroes.gd"
 ## Last Stand (docs/stand.md): a fortress held by allies who fight by themselves, three roads on which the enemy comes, and time. All of
 ## the fortress is owner 1; the hero and his own are owner 0 and not made here.
 
+const Fort := preload("res://sim/fort.gd")
 const Elites := preload("res://sim/missions/elites.gd")
 const RINGS: Array[String] = ["", "outer", "inner", "keep"]
 const ROADS: Array[String] = ["north", "west", "east"]
 
 var keep := 0
-var sides := {} # name -> {out, at, inner, state: 0 outer ring holds, 1 inner, 2 none, told}
-var walls: Array = [] # {id, ring, side, gate, told}
-var posts: Array = [] # {id, kind, side, ring, at}: who stands where; a post whose unit is dead can be filled again
+var fort: Fort
+var sides := {} # name -> {ring: whose gate one meets on that road, 1, 2, or 3: none, told}
+var guns: Array = [] # ids of what stands fixed: {id, side, kind}
+var allies: Array = [] # ids of all who ever came
 var elites := Elites.new()
 var stats := {"elites": 0, "bosses": 0, "most": 0}
 var told: Array = [] # [second, what fell], for tools and the last page
@@ -21,6 +23,7 @@ var _turn := 0
 var _elite := 0
 var _boss := 0
 var _wave := 0
+var _ring := 1 # the last one that was told to hold
 
 
 func _begin(w: RefCounted) -> void:
@@ -31,76 +34,53 @@ func _begin(w: RefCounted) -> void:
 		var q: Variant = _order[i]
 		_order[i] = _order[j]
 		_order[j] = q
-	var mid := _middle(w)
-	var k: RefCounted = w.spawn(d.keep.kind, 1, mid)
-	k.hp_max = float(d.keep.hp)
-	k.hp = k.hp_max
-	k.tag = "keep"
-	k.born = -30 * TICK
-	keep = k.id
-	for q: Dictionary in w.map.walls:
-		var u: RefCounted = w.spawn(q.kind, 1, Vector2(q.at[0], q.at[1]))
-		u.hp_max = float(d.walls[q.ring]["gate" if q.get("gate", false) else "wall"])
-		u.hp = u.hp_max
-		u.born = -30 * TICK
-		walls.append({"id": u.id, "ring": RINGS.find(q.ring), "side": q.side, "gate": q.get("gate", false), "told": 0})
+	fort = Fort.lay(w, 1, d.health)
+	keep = fort.keep.id
+	fort.keep.tag = "keep"
 	for s: String in ROADS:
-		var p := _gate(w, s, 1)
-		sides[s] = {"at": p, "inner": _gate(w, s, 2), "out": _axis(p - mid), "state": 0, "told": {}}
+		sides[s] = {"ring": 1, "told": {}}
 		for ring: int in [1, 2]:
-			for q: Array in d.posts[RINGS[ring]]:
-				_post(w, q[0], s, ring, _spot(s, ring, q[1], q[2]))
+			for q: Array in d.garrison[RINGS[ring]]:
+				_came(fort.garrison.muster(w, q[0], int(q[1]), s, ring, q[2]))
 	for q: Array in d.court:
-		_post(w, q[0], "", 3, mid + Vector2(q[1], q[2]))
+		_came(fort.garrison.muster(w, q[0], int(q[1]), ROADS[allies.size() % 3], 3, ""))
+	for q: Array in d.guns:
+		var out := _out(q[1])
+		_gun(w, q[0], q[1], int(q[2]), (gate_at(w, q[1], int(q[2])) if int(q[2]) < 3 else fort.keep.pos) - out * float(q[4]) + out.orthogonal() * float(q[3]))
 	super(w)
-	say(w, "%s: the enemy is on the road" % d.name, "start", mid)
+	say(w, "%s: the enemy is on the road" % d.name, "start", fort.keep.pos)
 
 
-func rise_at(w: RefCounted) -> Vector2:
-	return _middle(w) + Vector2(0, 6.5)
+func rise_at(_w: RefCounted) -> Vector2:
+	return fort.keep.pos + Vector2(0, 8.5)
 
 
-## Where the three roads end.
-static func _middle(w: RefCounted) -> Vector2:
-	for q: Dictionary in w.map.places:
-		if q.kind == "keep":
+## Which way a road lies, seen from the keep.
+static func _out(side: String) -> Vector2:
+	return {"north": Vector2.UP, "west": Vector2.LEFT, "east": Vector2.RIGHT, "south": Vector2.DOWN}[side]
+
+
+static func gate_at(w: RefCounted, side: String, ring: int) -> Vector2:
+	for q: Dictionary in w.map.gates:
+		if q.side == side and int(q.ring) == ring:
 			return Vector2(q.at[0], q.at[1])
 	return Vector2(w.size) / 2.0
 
 
-static func _gate(w: RefCounted, side: String, ring: int) -> Vector2:
-	for q: Dictionary in w.map.gates:
-		if q.side == side and int(q.ring) == ring:
-			return Vector2(q.at[0], q.at[1])
-	return Vector2.ZERO
+func _came(us: Array) -> void:
+	for u: RefCounted in us:
+		allies.append(u.id)
+		u.born = -30 * TICK
 
 
-static func _axis(v: Vector2) -> Vector2:
-	return Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y))
-
-
-## Beside a gate: so far along the wall, so far in (negative: outside).
-func _spot(side: String, ring: int, along: float, back: float) -> Vector2:
-	var s: Dictionary = sides[side]
-	return (s.at if ring == 1 else s.inner) - s.out * back + s.out.orthogonal() * along
-
-
-func _post(w: RefCounted, kind: String, side: String, ring: int, p: Vector2) -> void:
-	var q := {"id": 0, "kind": kind, "side": side, "ring": ring, "at": p}
-	posts.append(q)
-	_man(w, q, p)
-
-
-func _man(w: RefCounted, q: Dictionary, from: Vector2) -> void:
-	var house: bool = Defs.UNITS[q.kind].has("structure")
-	var u: RefCounted = w.spawn(q.kind, 1, w.on_grid(q.kind, q.at) if house else w.near_free(from))
-	u.born = -30 * TICK if from == q.at else w.tick
-	q.id = u.id
-	if q.side != "":
-		u.face = sides[q.side].out.angle()
-	if from != q.at:
-		u.orders = [{"t": "amove", "p": q.at}]
-	u.home = q.at
+## A gun or a mortar: it stands where it is put, and nobody brings it back.
+func _gun(w: RefCounted, kind: String, side: String, ring: int, p: Vector2) -> void:
+	var u: RefCounted = w.spawn(kind, 1, w.on_grid(kind, p) if Defs.UNITS[kind].has("structure") else w.near_free(p))
+	u.born = -30 * TICK
+	u.face = _out(side).angle()
+	u.aim = u.face
+	u.home = u.pos
+	guns.append({"id": u.id, "kind": kind, "side": side, "ring": ring})
 
 
 func alive(w: RefCounted, id: int) -> bool:
@@ -228,7 +208,7 @@ func _send(w: RefCounted, u: RefCounted, side: String) -> void:
 	_way[u.id] = side
 	if u.tag != "boss":
 		if not _column.has(side):
-			_column[side] = {"k": Foe.WAVE, "ids": [], "at": u.pos, "posts": {}, "with": 0, "angry": -1, "loose": true, "to": _middle(w), "uid": 10000 + _wave * 4 + ROADS.find(side), "led": true}
+			_column[side] = {"k": Foe.WAVE, "ids": [], "at": u.pos, "posts": {}, "with": 0, "angry": -1, "loose": true, "to": fort.keep.pos, "uid": 10000 + _wave * 4 + ROADS.find(side), "led": true}
 			foe.groups.append(_column[side])
 		_column[side].ids.append(u.id)
 	_tell(w, u)
@@ -244,21 +224,25 @@ func _lead(w: RefCounted) -> void:
 			_tell(w, u)
 
 
-## The gate of its road, then the inner one, then the keep. Who stands before a closed gate hits it.
+## To the gate of its road, then the inner one, then the keep. Who stands before a closed gate hits it: fort.gd turns him to it.
 func _tell(w: RefCounted, u: RefCounted) -> void:
 	if not _way.has(u.id):
-		_way[u.id] = _nearest_side(u.pos)
-	var s: Dictionary = sides[_way[u.id]]
-	var to: RefCounted = null
-	if s.state < 2:
-		to = _piece(w, _way[u.id], s.state + 1, u.pos)
+		_way[u.id] = _nearest_side(w, u.pos)
+	var to: RefCounted = gate(w, _way[u.id])
 	if to == null:
 		to = w.unit(keep)
 	if to == null:
 		return
-	var near: bool = w.gap(u, to) < 7.0
-	u.orders = [{"t": "attack", "u": to.id} if near and u.w_house >= 0 else {"t": "amove", "p": to.pos}]
+	u.orders = [{"t": "attack", "u": to.id} if w.gap(u, to) < 2.5 and u.w_house >= 0 else {"t": "amove", "p": to.pos}]
 	u.wake = 0
+
+
+## The gate that still bars that road, or null.
+func gate(w: RefCounted, side: String) -> RefCounted:
+	for g: RefCounted in fort.gates:
+		if g.hp > 0.0 and fort.side_of(g) == side and fort.ring_of(g) == sides[side].ring:
+			return g
+	return null
 
 
 ## A boss lets nobody lead him off: he goes for what he came for, and when that is gone for what the others go for.
@@ -267,14 +251,13 @@ func _drive(w: RefCounted) -> void:
 		var u: RefCounted = w.unit(b.id)
 		if u == null or u.hp <= 0.0 or w.tick < b.held:
 			continue
-		var side: Dictionary = sides[_way[u.id]]
 		var to: RefCounted = null
 		if b.goal == "mortars":
-			for q: Dictionary in posts:
+			for q: Dictionary in guns:
 				if q.kind in d.mortars and alive(w, q.id) and (to == null or w.unit(q.id).pos.distance_to(u.pos) < to.pos.distance_to(u.pos)):
 					to = w.unit(q.id)
-		if to == null and side.state < 2:
-			to = _piece(w, _way[u.id], side.state + 1, u.pos)
+		if to == null:
+			to = gate(w, _way[u.id])
 		if to == null:
 			to = w.unit(keep)
 		if to == null or b.d.has("back") and w.gap(u, to) < float(b.d.back): # who stays behind the others does so here too
@@ -294,116 +277,75 @@ func _burst(w: RefCounted, u: RefCounted, gate: RefCounted) -> void:
 	w.kill(u, null)
 
 
-func _nearest_side(p: Vector2) -> String:
+func _nearest_side(w: RefCounted, p: Vector2) -> String:
 	var best: String = ROADS[0]
 	for s: String in ROADS:
-		if p.distance_to(sides[s].at) < p.distance_to(sides[best].at):
+		if p.distance_to(gate_at(w, s, 1)) < p.distance_to(gate_at(w, best, 1)):
 			best = s
-	return best
-
-
-func _piece(w: RefCounted, side: String, ring: int, p: Vector2) -> RefCounted:
-	var best: RefCounted = null
-	for q: Dictionary in walls:
-		if q.gate and q.ring == ring and q.side == side and alive(w, q.id) and (best == null or w.unit(q.id).pos.distance_to(p) < best.pos.distance_to(p)):
-			best = w.unit(q.id)
 	return best
 
 
 # --- the fortress ---
 
-func life(w: RefCounted, side: String, ring: int) -> float:
-	var us: Array = walls.filter(func(q: Dictionary) -> bool: return q.gate and q.ring == ring and q.side == side)
-	var all := 0.0
-	for q: Dictionary in us:
-		if not alive(w, q.id):
-			return 0.0 # one wing open is a gate open
-		all += w.unit(q.id).hp / w.unit(q.id).hp_max
-	return all / maxf(1.0, us.size())
-
-
 func _hold(w: RefCounted, s: int) -> void:
-	for q: Dictionary in walls:
-		var u: RefCounted = w.unit(q.id)
-		if u != null and u.hp > 0.0 and u.hp < u.hp_max and w.tick - u.hit_tick > Defs.ticks(d.mend.rest):
-			u.hp = minf(u.hp_max, u.hp + u.hp_max * float(d.mend.share))
 	for name: String in ROADS:
 		var side: Dictionary = sides[name]
-		if side.state > 1:
+		if side.ring > 2:
 			continue
-		var ring: int = side.state + 1
-		var left := life(w, name, ring)
-		var at_: Vector2 = side.at if ring == 1 else side.inner
-		if left <= 0.0:
-			side.state += 1
-			_fell(w, s, name, ring, at_)
-		elif left < 0.5 and not side.told.has(ring):
-			side.told[ring] = true
-			w.emit("cracks", at_, {"id": name, "ring": ring})
-			say(w, "%s is cracking" % _named(name, ring), "gate", at_, true)
-	if s % 2 == 0:
-		_fall_back(w)
+		var g := gate(w, name)
+		var p := gate_at(w, name, side.ring)
+		if g == null:
+			told.append([s, _named(name, side.ring).to_lower()])
+			w.emit("breaks", p, {"id": name, "ring": side.ring})
+			say(w, "%s is broken" % _named(name, side.ring), "gate", p, true)
+			side.ring += 1
+			for id: int in _way: # on, to the next
+				if _way[id] == name and alive(w, id) and w.unit(id).tag != "boss":
+					w.unit(id).orders.clear()
+					w.unit(id).wake = 0
+			w.emit("goals", Vector2.ZERO)
+		elif g.hp < g.hp_max * 0.5 and not side.told.has(side.ring):
+			side.told[side.ring] = true
+			w.emit("cracks", p, {"id": name, "ring": side.ring})
+			say(w, "%s is cracking" % _named(name, side.ring), "gate", p, true)
+	if fort.garrison.ring > _ring:
+		told.append([s, "the %s ring" % RINGS[_ring]])
+		later(w, 3.0, "The %s ring is lost. %s" % [RINGS[_ring], "The allies fall back to the inner wall" if _ring == 1 else "Only the keep is left"], "ring", fort.keep.pos, true)
+		_ring = fort.garrison.ring
 
 
 func _named(side: String, ring: int) -> String:
 	return "The %s%s gate" % ["inner " if ring == 2 else "", side]
 
 
-func _fell(w: RefCounted, s: int, side: String, ring: int, p: Vector2) -> void:
-	for q: Dictionary in walls: # the other wing goes with it
-		if q.gate and q.ring == ring and q.side == side and alive(w, q.id):
-			w.kill(w.unit(q.id), null)
-	told.append([s, _named(side, ring).to_lower()])
-	w.emit("breaks", p, {"id": side, "ring": ring})
-	say(w, "%s is broken" % _named(side, ring), "gate", p, true)
-	for id: int in _way: # on, to the next
-		if _way[id] == side and alive(w, id) and not w.unit(id).orders.is_empty():
-			w.unit(id).orders.clear()
-			w.unit(id).wake = 0
-	var n: int = ROADS.filter(func(r: String) -> bool: return sides[r].state >= ring).size()
-	if n == 3:
-		told.append([s, "the %s ring" % RINGS[ring]])
-		w.emit("ring_lost", p, {"ring": ring})
-		later(w, 3.0, "The %s ring is lost. %s" % [RINGS[ring], "The allies fall back to the inner wall" if ring == 1 else "Only the keep is left"], "ring", _middle(w), true)
-	w.emit("goals", Vector2.ZERO)
+## Some come after each boss, to the sides that have the fewest; and what still stands is repaired.
+func _relief(w: RefCounted) -> void:
+	var from: Vector2 = fort.keep.pos + Vector2(0, 7)
+	var n := 0
+	for q: Array in d.relief:
+		for i in int(q[1]):
+			var side := _weakest(w)
+			var u: RefCounted = w.spawn(q[0], 1, w.near_free(from + Vector2.from_angle(n * 2.4) * 0.7 * sqrt(n)))
+			allies.append(u.id)
+			fort.garrison.post(w, u, side)
+			n += 1
+	for u: RefCounted in fort.pieces:
+		if u.hp > 0.0:
+			u.hp = minf(u.hp_max, u.hp + u.hp_max * float(d.repaired))
+	later(w, 2.0, "%d allies have come, and the walls are repaired" % n, "relief", from)
 
 
-## Of a side whose gate is broken, those who are left fight on for a while and then go to the next ring.
-func _fall_back(w: RefCounted) -> void:
-	for name: String in ROADS:
-		var side: Dictionary = sides[name]
-		for ring: int in [1, 2]:
-			if side.state < ring or side.told.has(-ring):
-				continue
-			var ours: Array = posts.filter(func(q: Dictionary) -> bool: return q.side == name and q.ring == ring and not Defs.UNITS[q.kind].has("structure"))
-			var left: Array = ours.filter(func(q: Dictionary) -> bool: return alive(w, q.id))
-			if left.size() > ours.size() * float(d.flee):
-				continue
-			side.told[-ring] = true
-			var i := 0
-			for q: Dictionary in left:
-				var u: RefCounted = w.unit(q.id)
-				q.ring = ring + 1
-				q.at = _spot(name, 2, -5.0 + i % 6 * 2.0, 3.0 + i / 6 * 1.5) if ring == 1 else _middle(w) + side.out * 5.0 + side.out.orthogonal() * (i % 6 - 2.5) * 1.3
-				i += 1
-				u.home = q.at
-				u.tgt = 0
-				u.orders = [{"t": "move", "p": q.at}]
-				u.wake = 0
-
-
-## Some come after each boss, and take the places of the dead, where a ring still holds.
-func _relief(w: RefCounted, n: int) -> void:
-	var from := _middle(w) + Vector2(0, 6)
-	var empty: Array = posts.filter(func(q: Dictionary) -> bool: return not alive(w, q.id) and not Defs.UNITS[q.kind].has("structure") and not Defs.UNITS[q.kind].has("rooted") and (q.side == "" or sides[q.side].state == q.ring - 1))
-	var came := mini(n, empty.size())
-	for i in came:
-		_man(w, empty.pop_at(w.rng.randi() % empty.size()), from)
-	for q: Dictionary in walls:
-		if alive(w, q.id):
-			w.unit(q.id).hp = minf(w.unit(q.id).hp_max, w.unit(q.id).hp + w.unit(q.id).hp_max * float(d.mend.boss))
-	if came > 0:
-		later(w, 2.0, "%d allies have come, and the walls are repaired" % came, "relief", from)
+func _weakest(w: RefCounted) -> String:
+	var n := {"north": 0, "west": 0, "east": 0}
+	for id: int in fort.garrison.men:
+		var m: Dictionary = fort.garrison.men[id]
+		if n.has(m.side) and m.ring == fort.garrison.ring_for(m.side) and alive(w, id):
+			n[m.side] += 1
+	var best: String = ROADS[0]
+	for s: String in ROADS:
+		if n[s] < n[best]:
+			best = s
+	return best
 
 
 # --- what it says ---
@@ -422,7 +364,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 			if u.kind == d.bosses[-1].k and alive(w, keep): # the last one decides
 				finish(w, "won")
 			else:
-				_relief(w, int(d.relief))
+				_relief(w)
 			w.emit("goals", Vector2.ZERO)
 		"keep":
 			told.append([w.tick / TICK, "the keep"])
@@ -436,20 +378,20 @@ func finish(w: RefCounted, how: String) -> void:
 	score.merge(stats, true)
 	score["fell"] = told
 	score["stood"] = defences(w).filter(func(q: Dictionary) -> bool: return q.life > 0.0).map(func(q: Dictionary) -> String: return q.name)
-	score["allies"] = posts.filter(func(q: Dictionary) -> bool: return alive(w, q.id)).size()
-	score["allies_of"] = posts.size()
+	score["allies"] = allies.filter(func(id: int) -> bool: return alive(w, id)).size()
+	score["allies_of"] = allies.size()
 
 
 ## What holds, for the bars at the top: north, west, east, the keep. Once the outer gate of a side is broken it is the inner one.
 func defences(w: RefCounted) -> Array:
 	var out: Array = []
 	for s: String in ROADS:
-		var q: Dictionary = sides[s]
-		var ring: int = mini(q.state + 1, 2)
-		var left: float = life(w, s, ring) if q.state < 2 else 0.0
-		out.append({"id": s, "name": _named(s, ring), "kind": "gate", "ring": ring, "p": q.at if ring == 1 else q.inner, "life": left, "state": _looks(left)})
+		var ring: int = mini(sides[s].ring, 2)
+		var g := gate(w, s)
+		var left: float = g.hp / g.hp_max if g != null else 0.0
+		out.append({"id": s, "name": _named(s, ring), "kind": "gate", "ring": ring, "p": gate_at(w, s, ring), "life": left, "state": _looks(left)})
 	var k: float = w.unit(keep).hp / w.unit(keep).hp_max if alive(w, keep) else 0.0
-	out.append({"id": "keep", "name": "The keep", "kind": "keep", "ring": 3, "p": _middle(w), "life": k, "state": _looks(k)})
+	out.append({"id": "keep", "name": "The keep", "kind": "keep", "ring": 3, "p": fort.keep.pos, "life": k, "state": _looks(k)})
 	return out
 
 

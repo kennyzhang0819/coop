@@ -11,7 +11,7 @@ func _init() -> void:
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var w := World.new()
 	var other: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(o["try"])) if o["try"] != "" else {}
-	w.begin({"game": "stand", "land": "stand", "commanders": [o.hero] if o.hero != "" else [], "seed": int(o.seed), "difficulty": o.difficulty, "waves": float(o.waves), "with": other})
+	w.begin({"game": "stand", "commanders": [o.hero] if o.hero != "" else [], "seed": int(o.seed), "difficulty": o.difficulty, "waves": float(o.waves), "with": other})
 	var m: RefCounted = w.mission
 	var worst := 0.0
 	var spent := 0.0
@@ -26,7 +26,7 @@ func _init() -> void:
 			if e.e == "say" and o.say == "1":
 				print("  %2d:%02d %s" % [w.tick / 1200, w.tick / 20 % 60, e.text])
 		if w.tick % (int(o.each) * 20) == 0 and o.say == "1":
-			print("  %2d:00  enemies %d  allies %d  gates %s" % [w.tick / 1200, w.units.filter(func(u: RefCounted) -> bool: return u.owner == 2).size(), m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size(), m.defences(w).map(func(b: Dictionary) -> String: return "%s %d%%" % [b.name.trim_prefix("The ").trim_suffix(" gate"), roundi(b.life * 100)])])
+			print("  %2d:00  enemies %d  allies %d  gates %s" % [w.tick / 1200, w.units.filter(func(u: RefCounted) -> bool: return u.owner == 2).size(), m.allies.filter(func(id: int) -> bool: return m.alive(w, id)).size(), m.defences(w).map(func(b: Dictionary) -> String: return "%s %d%%" % [b.name.trim_prefix("The ").trim_suffix(" gate"), roundi(b.life * 100)])])
 	print("%s seed %s: %s at %d:%02d  killed %d  most %d  %s  %.1f ms worst %.1f" % [o.difficulty, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60, w.players[1].kills, m.stats.most,
 		", ".join(m.told.map(func(q: Array) -> String: return "%s %d:%02d" % [q[1].trim_prefix("the ").trim_suffix(" gate"), q[0] / 60, q[0] % 60])), spent / w.tick, worst])
 	quit()

@@ -87,7 +87,7 @@ static func load_all() -> void:
 		full["flesh"] = d.get("flesh", full.race) # what comes off it when it is hit: for the view only
 		if full.has("b"):
 			full["structure"] = true
-			full["r"] = float(full.b) / 2.0
+			full["r"] = maxf(full.b, full.b if full.get("drill", false) else full.get("bh", full.b)) / 2.0
 			if not full.attrs.has("structure"):
 				full.attrs = full.attrs + ["armored", "structure", "mech" if full.race in ["humans", "plants"] else "bio"]
 		for w: Dictionary in full.w:
