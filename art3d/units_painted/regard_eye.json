@@ -1,11 +1,12 @@
 {
  "faction": "neutral",
- "height": 1.3,
+ "height": 0.35,
  "wide": 0.78,
- "tris": 1008,
+ "tris": 1984,
  "parts": 6,
  "bones": 8,
  "stride": 3.0,
+ "down": 0.72,
  "clips": {
   "idle": {
    "seconds": 5.0,
@@ -18,7 +19,8 @@
   "attack": {
    "seconds": 0.5,
    "loop": false,
-   "hit": 0.09
+   "hit": 0.09,
+   "upper": "all"
   },
   "death": {
    "seconds": 1.4,

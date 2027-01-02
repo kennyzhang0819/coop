@@ -158,7 +158,7 @@ def clips(m):
 
     m.clip("idle", 7.0, idle, True, trail(True))
     m.clip("walk", 1.6, walk, True, trail(True, (-22, 0, 6)))
-    m.clip("attack", 0.6, attack, False, trail(False), hit=0.10)
+    m.clip("attack", 0.6, attack, False, trail(False), hit=0.10, upper="eye")
     m.clip("beam", 0.95, beam, False, trail(False), hit=0.15)
     m.clip("blink", 0.6, blink, False, trail(False), hit=0.05)
     m.clip("stare", 1.3, stare, False, trail(False), hit=0.10)

@@ -179,7 +179,7 @@ def joints(s):
     way = norm(V(-0.52, 0.55 * y, -1))
     out = [at]
     for i in range(n):
-        out.append(out[-1] + way * 0.33 * k)
+        out.append(out[-1] + way * 0.315 * k)
     return out
 
 

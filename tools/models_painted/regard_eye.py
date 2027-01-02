@@ -6,7 +6,7 @@ from blight_brush import *
 from model import *
 from regard import DARK, FACE, LIGHT, NIGHT, TEAL, ivory, jade, shine
 
-C = V(0.05, 0, 1.05)
+C = V(0.05, 0, 0.10)                                     # it flies: units3d.gd puts it in the air
 R, WIDE = 0.20, 1.18
 
 
@@ -28,7 +28,7 @@ def cup(s):
         d = lay(d, jade(c), np.maximum(step(40, 36, el), step(0.014, 0.009, np.abs(q[:, 1])) * (el < 120)) * out_)
         d["col"] = np.where(out_[:, None], d["col"], tile(c, NIGHT))
         return d
-    return sheet(fn if s < 0 else (lambda u, v: fn(1 - u, v)), (12, 7), (70, 70), 0.022, skin).on("up" if s > 0 else "low").set(name="cup", dens=1.2, ghost=True)
+    return sheet(fn if s < 0 else (lambda u, v: fn(1 - u, v)), (18, 11), (80, 80), 0.022, skin).on("up" if s > 0 else "low").set(name="cup", dens=1.2, ghost=True)
 
 
 def leaf(d, long, wide, bone, eye):
@@ -70,8 +70,8 @@ def regard_eye(textures=True):
     b("tail", tuple(C + V(-0.06, 0, -0.14)), "all")
     dark = lambda c: dict(plain(c, mix(tile(c, NIGHT), tile(c, TEAL), step(0.16, 0.08, np.hypot(c.P[:, 1], c.P[:, 2] - C[2]))), 0.5, edgy=0.0), emit=(0.5 * step(0.15, 0.08, np.hypot(c.P[:, 1], c.P[:, 2] - C[2]))).astype(np.float32))
     glow = lambda c: dict(plain(c, tile(c, LIGHT), 0.4, edgy=0.0, dirt=0.0), emit=np.full(c.n, 1.0, np.float32))
-    m.add(cup(1), cup(-1), ball(R, 10, 30, dark).scale(0.72, 0.95, 0.86).move(*C).on("iris").set(name="dish", dens=1.0, ghost=True),
-          ball(R, 10, 30, glow).scale(0.16, 0.24, 0.56).move(*(C + V(R * 0.66, 0, 0))).on("iris").set(name="light", dens=1.2, ghost=True),
+    m.add(cup(1), cup(-1), ball(R, 14, 34, dark).scale(0.72, 0.95, 0.86).move(*C).on("iris").set(name="dish", dens=1.0, ghost=True),
+          ball(R, 14, 34, glow).scale(0.16, 0.24, 0.56).move(*(C + V(R * 0.66, 0, 0))).on("iris").set(name="light", dens=1.2, ghost=True),
           leaf(V(-0.95, 0, 0.55), 0.46, 0.115, "crest", True), leaf(V(-0.55, 0, -1), 0.50, 0.075, "tail", False))
 
     def lids(p, k):
@@ -117,11 +117,12 @@ def regard_eye(textures=True):
         lids(p, 1 - shut)
         look(p, 60 * drop, 24 * drop + 8 * jar)
         p.turn("all", x=50 * drop)
-        p.move("all", 0, 0, -0.84 * drop + 0.06 * abs(jar))
+        p.move("all", 0, 0, 0.08 * drop + 0.06 * abs(jar))
     m.info["stride"] = 3.0
     m.clip("idle", 5.0, idle, True)
     m.clip("walk", 1.2, walk, True)
-    m.clip("attack", 0.5, attack, False, hit=0.09)
+    m.clip("attack", 0.5, attack, False, hit=0.09, upper="all")
     m.clip("death", 1.4, death, False)
+    m.info["down"] = 0.72
     m.build(textures)
     return m
