@@ -137,6 +137,7 @@ var m_armor := 0.0
 var lifted := false
 
 var up := 0.0 # how high above the ground it stands, on a wall: sim/fort.gd
+var fleeing := false # falls back to the next ring, for who draws it
 var open := false # a gate with one of its own side in it, for who draws it
 
 var built := 1.0 # share of a building that is done
