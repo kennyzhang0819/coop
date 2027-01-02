@@ -31,11 +31,13 @@ void fragment() {
 	float soot = smoothstep(reach, reach - 0.34, d);
 	float ash = smoothstep(reach * 0.58, reach * 0.30, d + (fine - 0.5) * 0.5);
 	vec3 c = mix(vec3(0.020, 0.016, 0.018), vec3(0.085, 0.078, 0.076), ash * smoothstep(0.42, 0.62, fine));
-	float crack = smoothstep(0.045, 0.0, abs(fine - 0.5)) * smoothstep(0.30, 0.55, n);
-	float ember = crack * hot * smoothstep(reach * 0.9, reach * 0.2, d) * (0.75 + 0.25 * sin(TIME * 2.3 + n * 20.0));
+	vec2 cell = floor(at.xz * 2.4); // embers: small and single, never a red floor, which means danger
+	vec3 dice = fract(sin(vec3(dot(cell, vec2(12.9, 78.2)), dot(cell, vec2(39.3, 11.1)), dot(cell, vec2(73.1, 52.2)))) * 43758.5);
+	float ember = smoothstep(0.17, 0.06, length(fract(at.xz * 2.4) - 0.25 - 0.5 * dice.xy) / (0.5 + dice.z)) * step(0.72, fract(dice.x * 7.0 + dice.y));
+	ember *= hot * smoothstep(reach * 0.8, reach * 0.3, d) * (0.6 + 0.4 * sin(TIME * (1.5 + dice.z * 2.0) + dice.x * 6.28));
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	lay(c * light_here * 1.25, at.xz, 1.0, ALBEDO, EMISSION);
-	EMISSION += fogged(vivid(vec3(1.0, 0.30, 0.05)) * ember * 1.3, at.xz);
+	EMISSION += fogged(vivid(vec3(1.0, 0.30, 0.05)) * ember, at.xz);
 	ALPHA = soot * mix(0.72, 0.93, ash) * smoothstep(0.0, 0.1, there);
 	ROUGHNESS = 1.0;
 }

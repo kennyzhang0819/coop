@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/gate_shot.gd -- pack=0 [minute=<0 to 20>] [won=1] [burn=<village|mill|town|all>] [after=<seconds>] [fire=<x>,<y>,<size>] [army=<x>,<y>] [fort=0] <out.png>:<x>,<y>,<distance> ...
+## godot --path . -s tools/gate_shot.gd -- pack=0 [minute=<0 to 20>] [won=1] [burn=<village|mill|town|all>] [after=<seconds>] [fire=<x>,<y>,<size>] [army=<x>,<y>] [fort=0] [break=<0 to 1>: how much the fortress has lost in the north] <out.png>:<x>,<y>,<distance> ...
 ## The land of the Last Stand at any hour and in any state, without a run: view/hd_painted/gate.gd.
 
 func _init() -> void:
@@ -12,7 +12,7 @@ func _init() -> void:
 	if board.world.fort == null and not "fort=0" in args:
 		load("res://sim/fort.gd").lay(board.world)
 	var land: RefCounted = board.dresser
-	var said := {"minute": "0", "won": "0", "burn": "", "after": "6"}
+	var said := {"minute": "0", "won": "0", "burn": "", "after": "6", "break": "0"}
 	for a in args:
 		if a.get_slice("=", 0) in said:
 			said[a.get_slice("=", 0)] = a.get_slice("=", 1)
@@ -26,6 +26,14 @@ func _init() -> void:
 				board.world.spawn(["shambler", "shambler", "runner", "slinger", "brute", "shambler"][i % 6], 2, board.world.near_free(at + Vector2(i % 8 * 1.5 - 5.0, i / 8 * 1.6 - 5.0)))
 			for i in 10:
 				board.world.spawn(["archer", "marksman", "howitzer"][i % 3], 0, board.world.near_free(at + Vector2(i * 1.8 - 8.0, 11.0)))
+	var lost := float(said.break)
+	for u: RefCounted in board.world._houses.duplicate():
+		if lost > 0.0 and (u.kind.begins_with("fort_") or u.kind.begins_with("old_")) and u.pos.y < 62.0:
+			var k := lost * (0.5 + fmod(u.id * 0.618, 1.0))
+			u.hp = u.hp_max * (1.0 - k)
+			if k >= 1.0:
+				land._at_fort(board.world)
+				board.world.kill(u, null)
 	for h: Dictionary in land.houses:
 		if said.burn == "all" or h.name == said.burn:
 			h.fire = land.burn(h.at, 4.6, h.tall, 40.0, 240.0)

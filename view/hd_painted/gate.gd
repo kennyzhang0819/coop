@@ -2,17 +2,19 @@ extends "res://view/hd_painted/painted.gd"
 ## The land of the Last Stand, and what a run does to it: houses that the enemy sets alight, fire, smoke and burnt ground where the fortress
 ## breaks, a sky that goes dark and red, and dawn once it is won. Plan: tools/hd_map/painted/last_gate_plan.py. It only reads the sim.
 
+const Breaks := preload("res://view/breaks3d.gd")
 const THINGS := "painted_gate/things"
 const LIT := "painted_gate/lit"
 const REACH := 3.6 # cells: an enemy this near to a house sets it alight
 const DUSK := [9.5, 19.5] # minutes: from when to when day goes
-const RED := Vector3(1.12, 0.70, 0.57)
-const DAWN := Vector3(1.16, 1.03, 0.90)
-const NIGHT := 0.50
+const RED := Vector3(1.24, 0.66, 0.50)
+const DAWN := Vector3(1.24, 1.06, 0.84)
+const NIGHT := 0.56
 
 var houses: Array = [] # {name, at, whole, ruin, hurt, fire, sails}
 var fires: Array = [] # {node, scorch, smoke, flames, glow, age, burns, smoulders, size}
-var _torn := {} # id of a piece of the fortress -> {at, size, stage, fire}
+var _torn := {} # id of a piece of the fortress -> {at, size, stage, fire, face, art}
+var _fires_of := {}
 var _won := 0.0 # seconds since
 var _tick := 0
 var _flame := ShaderMaterial.new()
@@ -30,7 +32,7 @@ func _more() -> void:
 	_smoke.shader = load("res://view/shaders3d/painted_smoke.gdshader")
 	_smoke.render_priority = 2
 	_shine.shader = load("res://view/shaders3d/painted_glow.gdshader")
-	_shine.set_shader_parameter("lamp", Color(1.0, 0.42, 0.12))
+	_shine.set_shader_parameter("lamp", Color(0.50, 0.30, 0.10)) # amber and weak: a red floor means danger
 	_shine.set_shader_parameter("flicker", 1.0)
 	_burnt.shader = load("res://view/shaders3d/painted_scorch.gdshader")
 	_burnt.render_priority = -19
@@ -77,26 +79,37 @@ func _stand(n: Node3D, piece: String, shade := true) -> MeshInstance3D:
 	return m
 
 
-## Something burns here: flames for so many seconds, then it smoulders for so many, and the burnt ground stays. `size` in metres.
-func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.0) -> Dictionary:
+## Something burns here: flames for so many seconds, then it smoulders for so many, and the burnt ground stays. `size` in metres; `scar`:
+## how wide the burnt ground is, 0 for none, as on a wall. Who wants it out sooner calls `douse`.
+func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.0, scar := 2.3) -> Dictionary:
 	var n := Node3D.new()
-	n.position = Vector3(at.x, ground.height_at(at), at.y)
+	n.position = Vector3(at.x, 0.0, at.y) # all of this land is level, rock it only is beside it
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(at)
-	var f := {"node": n, "age": 0.0, "burns": burns, "smoulders": smoulders, "size": size}
-	f.scorch = _flat(n, size * 2.5, 0.05, _burnt)
-	f.glow = _flat(n, size * 3.4, 0.075, _shine)
-	f.flames = _cards(n, _flame, maxi(3, int(size * 1.6)), func(i: int, many: int) -> Transform3D:
+	var f := {"node": n, "age": 0.0, "burns": burns, "smoulders": smoulders, "size": size, "scorch": null}
+	if scar > 0.0:
+		f.scorch = _flat(n, size * scar, 0.05, _burnt)
+	f.glow = _flat(n, size * 3.0 + 1.0, 0.075, _shine)
+	var wide := 0.36 if scar > 0.0 else 0.16
+	f.flames = _cards(n, _flame, maxi(3, int(size * 1.7)), func(i: int, many: int) -> Transform3D:
 		var a := i * 2.4 + r.randf()
-		var q := size * 0.36 * sqrt((i + 0.3) / many)
-		return Transform3D(Basis().scaled(Vector3.ONE * r.randf_range(0.9, 1.7) * clampf(size / 3.5, 0.6, 1.3)), Vector3(cos(a) * q, tall * r.randf_range(0.0, 0.8), sin(a) * q)))
-	f.smoke = _cards(n, _smoke, 9, func(_i: int, _many: int) -> Transform3D: return Transform3D(Basis(), Vector3(r.randf_range(-0.25, 0.25) * size, tall, r.randf_range(-0.2, 0.2) * size)), func(i: int) -> Array:
-		return [Color(float(i) / 9.0, 6.5 + 0.3 * (i % 3), 6.0 + size * 0.5, 1.1 + size * 0.42), Color(Color(0.20, 0.18, 0.19).lerp(Color(0.36, 0.33, 0.33), float(i % 4) / 4.0), 0.62)])
+		var q := size * wide * sqrt((i + 0.3) / many)
+		var big := (1.9 if i == 0 else r.randf_range(0.6, 1.4)) * clampf(size / 3.5, 0.55, 1.3)
+		return Transform3D(Basis().scaled(Vector3.ONE * big), Vector3(cos(a) * q, tall * (r.randf_range(0.0, 0.8) if scar > 0.0 else 1.0), sin(a) * q)))
+	var many_ := 16 if size > 2.0 else 9
+	f.smoke = _cards(n, _smoke, many_, func(_i: int, _many: int) -> Transform3D: return Transform3D(Basis(), Vector3(r.randf_range(-0.22, 0.22) * size, tall + 0.4, r.randf_range(-0.2, 0.2) * size)), func(i: int) -> Array:
+		return [Color(float(i) / many_, 7.0 + 0.3 * (i % 3), 6.5 + size * 0.7, 1.3 + size * 0.5), Color(Color(0.10, 0.092, 0.082).lerp(Color(0.25, 0.235, 0.215), float(i * 7 % 5) / 5.0), 0.85)])
 	f.smoke.extra_cull_margin = 14.0
 	node.add_child(n)
 	fires.append(f)
 	_look_of(f)
 	return f
+
+
+func douse(f: Dictionary) -> void:
+	if f.age < f.burns:
+		f.burns = f.age + 2.0
+		f.smoulders = minf(f.smoulders, 6.0)
 
 
 func _flat(n: Node3D, wide: float, up: float, m: ShaderMaterial) -> MeshInstance3D:
@@ -136,7 +149,7 @@ func _cards(n: Node3D, m: ShaderMaterial, many: int, where: Callable, how := Cal
 ## How a fire looks at its age.
 func _look_of(f: Dictionary) -> void:
 	var up := smoothstep(0.0, 2.5, f.age)
-	var fire: float = up * (1.0 - smoothstep(f.burns * 0.75, f.burns, f.age))
+	var fire: float = up * (1.0 - smoothstep(f.burns - 8.0, f.burns, f.age))
 	var smoke: float = up * (1.0 - smoothstep(f.burns + f.smoulders * 0.6, f.burns + f.smoulders, f.age)) * lerpf(0.45, 1.0, fire)
 	f.flames.visible = fire > 0.02
 	f.flames.scale = Vector3.ONE * maxf(fire, 0.02)
@@ -144,8 +157,9 @@ func _look_of(f: Dictionary) -> void:
 	f.glow.scale = Vector3.ONE * lerpf(0.5, 1.0, fire)
 	f.smoke.visible = smoke > 0.01
 	f.smoke.set_instance_shader_parameter("thick", smoke)
-	f.scorch.set_instance_shader_parameter("there", smoothstep(0.0, 7.0, f.age))
-	f.scorch.set_instance_shader_parameter("hot", 1.0 - smoothstep(f.burns, f.burns + f.smoulders, f.age))
+	if f.scorch != null:
+		f.scorch.set_instance_shader_parameter("there", smoothstep(0.0, 7.0, f.age))
+		f.scorch.set_instance_shader_parameter("hot", 1.0 - smoothstep(f.burns, f.burns + f.smoulders, f.age))
 
 
 ## Called each frame with the world.
@@ -183,26 +197,44 @@ func _at_houses(w: RefCounted, gone: float) -> void:
 			h.fire = burn(h.at, 4.6, h.tall, 40.0, 240.0)
 
 
-## Pieces of the fortress: smoke when cracked, flames when broken, burnt ground when gone.
+## Pieces of the fortress: smoke where one is cracked, flames where it is broken, both gone when it is mended, burnt ground where it fell.
 func _at_fort(w: RefCounted) -> void:
 	var seen := {}
 	for u: RefCounted in w._houses:
-		if not (u.kind.begins_with("fort_") or u.kind.begins_with("old_")):
+		if not (u.kind.begins_with("fort_") or u.kind.begins_with("old_")) or u.hp <= 0.0:
 			continue
 		seen[u.id] = true
-		var size := maxf(float(u.d.get("b", 4)), float(u.d.get("bh", u.d.get("b", 4))))
 		if not _torn.has(u.id):
-			_torn[u.id] = {"at": u.pos, "size": size, "stage": 0}
+			_torn[u.id] = {"at": u.pos, "size": maxf(float(u.d.b), float(u.d.get("bh", u.d.b))), "stage": 0, "fire": null, "face": u.face, "art": u.d.get("art", u.kind)}
 		var t: Dictionary = _torn[u.id]
-		var left: float = u.hp / maxf(1.0, u.hp_max)
-		if left < 0.34 and t.stage < 1:
-			t.stage = 1
-			burn(t.at, size * 0.7, 1.6, 45.0, 60.0)
+		var now := Breaks.stage(u)
+		if now == t.stage:
+			continue
+		if t.fire != null:
+			douse(t.fire)
+			t.fire = null
+		t.stage = now
+		var points: Array = _points(t.art)
+		if now > 0 and points.size() >= now:
+			var q: Array = points[now - 1]
+			var at: Vector2 = t.at + Vector2(q[0], -q[1]).rotated(t.face - PI / 2.0)
+			t.fire = burn(at, 1.0 if now == 1 else 2.2, q[2], 4.0 if now == 1 else 1e6, 1e6 if now == 1 else 20.0, 0.0)
 	for id: int in _torn.keys():
 		if not seen.has(id):
 			var t: Dictionary = _torn[id]
-			burn(t.at, t.size * 1.15, 0.5, 25.0, 120.0)
+			if t.fire != null:
+				douse(t.fire)
+			burn(t.at, t.size * 0.9, 0.3, 22.0, 150.0, 2.0)
 			_torn.erase(id)
+
+
+## Where flames belong on a piece, cracked and broken: [right, back, up] from its middle (art3d/units_painted/<art>.json).
+func _points(art: String) -> Array:
+	if not _fires_of.has(art):
+		var path := "res://art3d/units_painted/%s.json" % art
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_fires_of[art] = d.get("fires", []) if d is Dictionary else []
+	return _fires_of[art]
 
 
 ## How dark it is, 0 to 1, and what the hour does to every colour: day, from minute 10 on a red dusk, dawn once it is won.
