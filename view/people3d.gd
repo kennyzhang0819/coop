@@ -100,6 +100,11 @@ static func _own(s: Shader) -> Shader:
 	if not _shaders.has(s.resource_path):
 		var light := FileAccess.get_file_as_string("res://view/shaders3d/painted_light.gdshaderinc").replace("global uniform", "uniform")
 		var mine := Shader.new()
-		mine.code = s.code.replace("#include \"painted_light.gdshaderinc\"", light)
+		mine.code = _rooted(s.code.replace("#include \"painted_light.gdshaderinc\"", light))
 		_shaders[s.resource_path] = mine
 	return _shaders[s.resource_path]
+
+
+## A shader made of text has no folder: what it includes needs the whole path, or it does not compile and he stands there grey.
+static func _rooted(code: String) -> String:
+	return code.replace("#include \"", "#include \"res://view/shaders3d/").replace("res://view/shaders3d/res://", "res://")
