@@ -6,18 +6,22 @@ const KEEP: Array[float] = [0.45, 0.85, 1.45] # how far each keeps from rock on 
 const EFFORT := 4000 # what may be spent on finding ways in one tick, in steps of clear_way
 const SEARCH := 8.0 # what a search costs of it for each cell of the distance
 const YARD := 60 # a part of the land with fewer places than this is a yard, nobody is left shut in there
+const UNKNOWN := -2
 const LANES := 6.0 # how far apart a large group passes a corner
 
 var _effort := EFFORT
 var _routes := {} # start, goal and girth -> the corners of the way, each followed by the room beside it
 var _routes_of := -1
 var _rim := PackedByteArray() # per cell: which of its eight neighbours are blocked, 255 if it is itself
+# all per girth stands twice: as the land is, and (from GIRTHS on) as if the barriers were open, for the enemy, who breaks them
 var _nets: Array[AStarGrid2D] = [] # per girth; the second has its points on the corners of the cells, a body there covers four
 var _rows: Array[PackedInt32Array] = [] # free stretches of each row: from, to, from, to
-var _spans: Array = [[], [], []] # per girth and row: where the middle of such a body can be
-var _parts: Array = [[], [], []] # per girth and row: which part of the land each of those belongs to
-var _parts_of := PackedInt32Array([-1, -1, -1])
-var _lands: Array = [[], [], []] # per girth: the parts that are more than a yard
+var _rows_open: Array[PackedInt32Array] = [] # the same if the barriers were open
+var _spans: Array = [[], [], [], [], [], []] # per girth and row: where the middle of such a body can be
+var _parts: Array = [[], [], [], [], [], []] # per girth and row: which part of the land each of those belongs to
+var _parts_of := PackedInt32Array([-1, -1, -1, -1, -1, -1])
+var _lands: Array = [[], [], [], [], [], []] # per girth: the parts that are more than a yard
+var _bar_at := {} # cell -> the barrier there
 var _caught: Array[Unit] = [] # a house was put up on them, or shut them in
 
 
@@ -28,27 +32,74 @@ func _survey() -> void:
 	_rows.resize(size.y)
 	for y in size.y:
 		_rows[y] = _stretches(y)
-	_nets = [astar]
-	for k: int in [1, 2]:
-		var g := AStarGrid2D.new()
-		g.region = Rect2i(Vector2i.ZERO, size + Vector2i.ONE * (2 - k))
-		g.cell_size = Vector2.ONE
-		g.offset = Vector2.ZERO if k == 1 else Vector2(0.5, 0.5)
-		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-		g.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-		g.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-		g.update()
-		_nets.append(g)
-	for k in GIRTHS:
-		_spans[k] = []
-		_spans[k].resize(size.y + (1 if k == 1 else 0))
-		_parts_of[k] = -1
+	_bars.clear()
+	_bar_at.clear()
+	_rows_open.clear()
+	_nets = [astar, _net(1), _net(2)]
 	_redo(Rect2i(Vector2i.ZERO, size))
 
 
-func _stretches(y: int) -> PackedInt32Array:
+func _net(k: int) -> AStarGrid2D:
+	var girth := k % GIRTHS
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(Vector2i.ZERO, size + Vector2i.ONE * (1 if girth == 1 else 0))
+	g.cell_size = Vector2.ONE
+	g.offset = Vector2.ZERO if girth == 1 else Vector2(0.5, 0.5)
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	g.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	g.update()
+	return g
+
+
+## A barrier was put up, or fell. The first one brings the nets that lead through them.
+func _bar(u: Unit, on: bool) -> void:
+	var rect := plot(u.kind, u.pos)
+	if on and _rows_open.is_empty():
+		_rows_open.resize(size.y)
+		for y in size.y:
+			_rows_open[y] = _stretches(y, true)
+		for k in range(GIRTHS, GIRTHS * 2):
+			_nets.append(_net(k))
+		_mend_nets(Rect2i(Vector2i.ZERO, size), GIRTHS)
+	if on:
+		_bars.append(u)
+	else:
+		_bars.erase(u)
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			if on:
+				_bar_at[x + y * size.x] = u
+			else:
+				_bar_at.erase(x + y * size.x)
+	for k in range(GIRTHS, GIRTHS * 2):
+		var mine := _shade(k, rect)
+		if not on:
+			_nets[k].fill_weight_scale_region(mine, 1.0)
+		for o in [u] if on else _bars:
+			var his := _shade(k, plot(o.kind, o.pos))
+			if on or his.intersects(mine):
+				_nets[k].fill_weight_scale_region(his, maxf(o.breach, 1.0))
+
+
+## The part of the land a unit stands in or, for a house, beside.
+func _land_of(u: Unit) -> int:
+	return _part_of(0, Vector2i(u.pos) if not u.structure else _nearest_in(0, -1, u.pos))
+
+
+## The points of a net from which a body of that girth would stand in the cells.
+func _shade(k: int, rect: Rect2i) -> Rect2i:
+	var girth := k % GIRTHS
+	return rect if girth == 0 else rect.grow_individual(0, 0, 1, 1) if girth == 1 else rect.grow(1).intersection(Rect2i(Vector2i.ZERO, size))
+
+
+func _stretches(y: int, open := false) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var row := blocked.slice(y * size.x, (y + 1) * size.x)
+	if row.has(3):
+		for i in row.size():
+			if row[i] == 3:
+				row[i] = 0 if open else 2
 	var x := row.find(0)
 	while x >= 0:
 		out.append(x)
@@ -65,7 +116,10 @@ func _remake(rect: Rect2i, on: bool) -> void:
 	rect = rect.intersection(Rect2i(Vector2i.ZERO, size))
 	for y in range(rect.position.y, rect.end.y):
 		_rows[y] = _stretches(y)
+		if not _rows_open.is_empty():
+			_rows_open[y] = _stretches(y, true)
 	_redo(rect)
+	_land.fill(UNKNOWN)
 	if on:
 		for team in 2:
 			for u in near(Vector2(rect.get_center()), rect.size.length() * 0.5 + 6.0, team):
@@ -101,11 +155,27 @@ func _redo(rect: Rect2i) -> void:
 			else:
 				m |= 200
 			_rim[i] = m
-	for k: int in [1, 2]:
-		var x0 := maxi(rect.position.x - k + 1, 0)
-		var x1 := mini(rect.end.x + 1, size.x + 2 - k)
-		for y in range(maxi(rect.position.y - k + 1, 0), mini(rect.end.y + 1, _spans[k].size())):
-			var s := _room(k, y)
+	_mend_nets(rect, 0)
+	if not _rows_open.is_empty():
+		_mend_nets(rect, GIRTHS)
+
+
+func _mend_nets(rect: Rect2i, first: int) -> void:
+	for k in range(first, first + GIRTHS):
+		var girth := k % GIRTHS
+		var rows := size.y + (1 if girth == 1 else 0)
+		if _spans[k].size() != rows:
+			_spans[k] = []
+			_spans[k].resize(rows)
+			_parts_of[k] = -1
+		if k == 0: # state.block keeps its net
+			for y in range(rect.position.y, rect.end.y):
+				_spans[0][y] = _rows[y]
+			continue
+		var x0 := maxi(rect.position.x - maxi(girth - 1, 0), 0)
+		var x1 := mini(rect.end.x + (1 if girth > 0 else 0), size.x + (1 if girth == 1 else 0))
+		for y in range(maxi(rect.position.y - maxi(girth - 1, 0), 0), mini(rect.end.y + (1 if girth > 0 else 0), rows)):
+			var s: PackedInt32Array = _room(girth, y, _rows if first == 0 else _rows_open)
 			_spans[k][y] = s
 			_nets[k].fill_solid_region(Rect2i(x0, y, x1 - x0, 1), true)
 			for i in range(0, s.size(), 2):
@@ -113,19 +183,19 @@ func _redo(rect: Rect2i) -> void:
 				var b := mini(s[i + 1], x1)
 				if b > a:
 					_nets[k].fill_solid_region(Rect2i(a, y, b - a, 1), false)
-	for y in range(rect.position.y, rect.end.y):
-		_spans[0][y] = _rows[y]
 
 
 ## Where in a row the middle of a large body can be, from two or three rows of cells.
-func _room(k: int, y: int) -> PackedInt32Array:
+func _room(k: int, y: int, rows: Array[PackedInt32Array]) -> PackedInt32Array:
+	if k == 0:
+		return rows[y]
 	var from := y - 1
 	var to := y + k - 1
 	if from < 0 or to >= size.y:
 		return PackedInt32Array()
-	var s := _rows[from]
+	var s := rows[from]
 	for q in range(from + 1, to + 1):
-		var o := _rows[q]
+		var o := rows[q]
 		if o == s:
 			continue
 		var both := PackedInt32Array()
@@ -308,7 +378,7 @@ func _part_of(k: int, c: Vector2i) -> int:
 ## The point of a net nearest to a place, of one part of the land or (-1) of any.
 func _nearest_in(k: int, part: int, p: Vector2) -> Vector2i:
 	_sort_parts(k)
-	var off := 0.0 if k == 1 else 0.5
+	var off := 0.0 if k % GIRTHS == 1 else 0.5
 	var best := Vector2i(-1, -1)
 	var low := INF
 	var rows: Array = _spans[k]
@@ -348,7 +418,7 @@ func _way_out(u: Unit) -> Vector2:
 
 
 func _spot(k: int, c: Vector2i) -> Vector2:
-	return Vector2(c) if k == 1 else Vector2(c.x + 0.5, c.y + 0.5)
+	return Vector2(c) if k % GIRTHS == 1 else Vector2(c.x + 0.5, c.y + 0.5)
 
 
 ## As near as one of that girth who stands at `from` can come to `to`.
@@ -357,7 +427,7 @@ func reachable(from: Vector2, to: Vector2, k := 0) -> Vector2:
 	if a.x < 0:
 		return from
 	var part := _part_of(k, a)
-	if _fits(to, KEEP[k] - 0.03 if k > 0 else 0.0) and _part_of(k, _nearest_in(k, -1, to)) == part:
+	if _fits(to, KEEP[k % GIRTHS] - 0.03 if k % GIRTHS > 0 else 0.0) and _part_of(k, _nearest_in(k, -1, to)) == part:
 		return to
 	return _spot(k, _nearest_in(k, part, to))
 
@@ -366,11 +436,11 @@ func reachable(from: Vector2, to: Vector2, k := 0) -> Vector2:
 
 ## Finds the way, or false if too many are looking for one in this tick. All who go from about here to there share it.
 func _find(u: Unit, dest: Vector2) -> bool:
-	if _effort <= 0:
+	if _effort <= 0 and not u.champion: # he never waits for the others
 		return false
 	var at := u.pos
-	var k := u.girth
-	var c := KEEP[k] if k > 0 else u.keep
+	var k := u.girth + (GIRTHS if u.team == 1 and not _bars.is_empty() else 0)
+	var c := KEEP[u.girth] if u.girth > 0 else u.keep
 	var goal := dest
 	var o: Dictionary = u.orders[0] if not u.orders.is_empty() else {}
 	var grouped: bool = o.has("g") and o.p == dest
@@ -379,16 +449,17 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	if _routes_of != walls or _routes.size() > 4000:
 		_routes.clear()
 		_routes_of = walls
-	var end := (int(goal.x) + int(goal.y) * size.x) * GIRTHS + k
+	var end := (int(goal.x) + int(goal.y) * size.x) * GIRTHS * 2 + k
 	var key := (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096) * 1048576 + end
 	u.laid = walls
 	u.short = false
+	u.bar = 0
 	if free_at(dest) and clear_way(at, dest, 999.0, c):
 		u.path = PackedVector2Array([dest])
 		u.path_i = 0
 		u.path_to = dest
 		return true
-	if _effort <= 0:
+	if _effort <= 0 and not u.champion:
 		u.laid = -1
 		return false
 	var route := _route(key, at, goal, k)
@@ -397,7 +468,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	while from > 0 and not clear_way(at, route[from * 2], 8.0, c):
 		from -= 1
 	if from == 0 and n > 1 and (at.distance_squared_to(route[0]) > 2.0 or not clear_way(at, route[0], 999.0, c)): # its own way, rather than back to where another began
-		if _effort <= 0:
+		if _effort <= 0 and not u.champion:
 			u.laid = -1
 			return false
 		route = _route((int(at.x) + int(at.y) * size.x + 65536) * 1048576 + end, at, goal, k)
@@ -439,6 +510,13 @@ func _find(u: Unit, dest: Vector2) -> bool:
 	u.path = path
 	u.path_i = 0
 	u.path_to = dest
+	u.bar = 0
+	if k >= GIRTHS:
+		for p in path:
+			var b: Unit = _bar_at.get(int(p.x) + int(p.y) * size.x)
+			if b != null:
+				u.bar = b.id
+				break
 	return true
 
 
@@ -449,7 +527,7 @@ func _route(key: int, from: Vector2, goal: Vector2, k: int) -> PackedVector2Arra
 	_effort -= 40 + int(from.distance_to(goal) * SEARCH)
 	var out := PackedVector2Array()
 	_routes[key] = out
-	var c := KEEP[k]
+	var c := KEEP[k % GIRTHS]
 	var a := Vector2i(from) if k == 0 and free_at(from) else _nearest_in(k, -1, from)
 	if a.x < 0:
 		return out
@@ -498,7 +576,7 @@ func _route(key: int, from: Vector2, goal: Vector2, k: int) -> PackedVector2Arra
 ## Where a way to `goal` ends: there, beside the house that stands there on the side one comes from, or as near as one can come.
 func _end_of(k: int, part: int, goal: Vector2, from: Vector2) -> Vector2i:
 	var c := _nearest_in(k, -1, goal)
-	var off := 0.0 if k == 1 else 0.5
+	var off := 0.0 if k % GIRTHS == 1 else 0.5
 	if not free_at(goal) and inside_map(Vector2i(goal.floor())) and land_at(goal) != VOID:
 		var at := Vector2i((goal - Vector2(off, off)).round())
 		var low := INF
