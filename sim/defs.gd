@@ -27,6 +27,7 @@ static var KITS := {} # the pieces that change the base kit: data/kits.json
 static var POWERS := {}
 static var CAMPS := {}
 static var NODES := {} # what a commander learns from one mission to the next: data/nodes.json
+static var _near := {}
 static var LEVELS := {} # and the experience for it: data/levels.json
 static var RULES := {} # army cap, income, distances: data/rules.json
 
@@ -39,13 +40,18 @@ static func load_all() -> void:
 	COMMANDERS = read("res://data/commanders.json")
 	for c: Dictionary in COMMANDERS.values():
 		FACTIONS[c.race] = c.duplicate(true)
-		FACTIONS[c.race].merge({"name": String(c.race).capitalize(), "powers": [], "kit": {}, "rules": [], "branches": []}, true)
+		FACTIONS[c.race].merge({"name": String(c.race).capitalize(), "powers": [], "kit": {}, "rules": []}, true)
 	KITS = read("res://data/kits.json")
 	POWERS = read("res://data/powers.json")
 	RULES = read("res://data/rules.json")
 	CAMPS = read("res://data/camps.json")
 	NODES = read("res://data/nodes.json")
 	LEVELS = read("res://data/levels.json")
+	_near = {}
+	for id: String in NODES: # each line is written at one end
+		for o: String in NODES[id].near:
+			_near.get_or_add(id, []).append(o)
+			_near.get_or_add(o, []).append(id)
 	var raw := read("res://data/units.json")
 	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "src": "Mineral Field"}
 	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "src": "Vespene Geyser"}
@@ -70,12 +76,18 @@ static func load_all() -> void:
 		for w: Dictionary in full.w:
 			w.merge({"b": {}, "n": 1, "t": "g", "fx": "", "min": 0.0})
 		full["armed"] = not full.w.is_empty()
+		full["kind"] = k
 		UNITS[k] = full
 
 
 ## A commander, or a faction nobody in particular commands.
 static func who(id: String) -> Dictionary:
 	return COMMANDERS.get(id, FACTIONS.get(id, {"powers": [], "race": "blight"}))
+
+
+## The nodes a node touches.
+static func near_of(id: String) -> Array:
+	return _near.get(id, [])
 
 
 static func read(path: String) -> Dictionary:

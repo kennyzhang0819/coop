@@ -115,7 +115,7 @@ func open(name: String) -> void:
 	if setup.me == "none":
 		setup.me = setup.race
 	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
-	o["nodes"] = Array(setup.nodes.split(",")) if setup.nodes != "" else Profile.nodes(setup.me) # nodes=m_kit,m_stripe for one start
+	o["nodes"] = Profile.read(setup.nodes) if setup.nodes != "" else Profile.nodes(setup.me) # nodes=m_kit,m_y_dig:12 for one start
 	o["kit"] = Array(setup.kit.split(",", false))
 	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":

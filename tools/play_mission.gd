@@ -7,9 +7,10 @@ extends "res://tools/opening.gd"
 ## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
 ## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
 ## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
-## nodes=all or nodes=m_kit,...: with those of the commander. powers=0: he calls nothing down from the top bar.
+## nodes=all or nodes=m_kit,m_y_dig:12: with those of the commander; without it as at level 1, with the first power only. nodes=powers: all four, and the late units. powers=0: he calls nothing down from the top bar.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
+const Profile := preload("res://view/profile.gd")
 var worst := 0.0
 var spent := 0.0
 
@@ -27,7 +28,7 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
+	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
 	_reset()
 	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0

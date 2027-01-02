@@ -10,6 +10,7 @@ const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
 const MenuPart := preload("res://view/hud/menu.gd")
 const BossPart := preload("res://view/hud/bosses.gd")
+const BuildPart := preload("res://view/hud/build.gd")
 const GoalsPart := preload("res://view/hud/goals.gd")
 const NAMES := {"light": "Light", "armored": "Armored", "bio": "Biological", "mech": "Mechanical", "psionic": "Psionic", "massive": "Massive", "structure": "Structure"}
 
@@ -23,6 +24,7 @@ var minimap: MapPart
 var top: TopPart
 var goals: GoalsPart
 var bosses: BossPart
+var build: BuildPart
 var over: OverPart
 var menu: MenuPart
 var short := {} # what was missing a moment ago -> how much
@@ -95,9 +97,10 @@ func _ready() -> void:
 	top = TopPart.new(self)
 	goals = GoalsPart.new(self)
 	bosses = BossPart.new(self)
+	build = BuildPart.new(self)
 	over = OverPart.new(self)
 	menu = MenuPart.new(self)
-	_parts = [panel, card, minimap, top, goals, bosses, over, menu]
+	_parts = [panel, card, minimap, build, top, goals, bosses, over, menu]
 	for c: Control in _parts:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.focus_mode = Control.FOCUS_NONE
@@ -175,15 +178,15 @@ func update(delta: float) -> void:
 		_turn = 0
 		_drawn = play.world.tick
 		_old = now
-		for p: Control in [panel, card, minimap, top, goals]:
+		for p: Control in [panel, card, minimap, build, top, goals]:
 			p.queue_redraw()
 	elif _turn > 0: # one after the other, so that no frame draws them all
 		_turn -= 1
-		[top, minimap, card][_turn].queue_redraw()
+		[top, minimap, build, card][_turn].queue_redraw()
 	elif play.world.tick != _drawn or now - _old > 60:
 		_drawn = play.world.tick
 		_old = now
-		_turn = 3
+		_turn = 4
 		panel.queue_redraw()
 		goals.queue_redraw()
 	over.queue_redraw()
@@ -196,7 +199,7 @@ func stale() -> void:
 
 
 func spot_at(p: Vector2) -> Dictionary:
-	for part: Control in ([menu] if menu.visible else [over, top, goals, card, minimap, panel]):
+	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel]):
 		for s: Dictionary in part.spots:
 			if s.r.has_point(p):
 				return s
@@ -580,6 +583,8 @@ func spot(ci: Control, r: Rect2, q: Dictionary) -> void:
 func command_spot(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 	squares[i] = r
 	ci.spots.append({"r": r, "id": s.id, "act": func() -> void: play.orders.do(s), "tip": func() -> Dictionary: return tip_of(s)})
+	if s.has("alt"):
+		ci.spots[-1].alt = s.alt
 	if s.has("auto"):
 		ci.spots[-1].alt = func() -> void: play.orders.switch_auto(s.id)
 

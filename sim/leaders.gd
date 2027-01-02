@@ -1,7 +1,7 @@
 extends "res://sim/powers.gd"
 ## What makes a commander himself: the Marshal's Standard and stripes, the Shepherd's Alpha and his pack, the Gardener's fields, and the
 ## nodes one learns from mission to mission. A node is an upgrade known from the start (`up("m_kit")`); what it changes in numbers stands in
-## data/nodes.json, what it changes in the rules is asked for where the rule is. See docs/commanders.md.
+## data/nodes.json (`units`, `power`, and `each` for what a point of mastery brings), what it changes in the rules is asked for where the rule is. See docs/commanders.md.
 
 const STRIPES := [2.0, 5.0, 10.0] # worth of kills for each, times what the unit itself counts in the army
 const EVERY := 10 # ticks between two looks at who stands near what
@@ -10,22 +10,66 @@ const FOOT: Array[String] = ["archer", "sapper", "marksman"]
 var _spurred: Array[Unit] = []
 
 
-## Takes the nodes that are his out of `ids`; "all" for all of them.
+## Takes the nodes that are his. A Dictionary {id: points} is a whole profile: powers and late units whose node is not in it stay shut.
+## An Array of ids is for checks and tools: these on top of all there is. "all": everything, with all points.
 func _learn(p: RefCounted, ids: Variant) -> void:
 	for k: String in p.c.powers:
 		p.powers[k] = Defs.POWERS[k].duplicate()
-	for id: String in Defs.NODES:
+	var his := Defs.NODES.keys().filter(func(id: String) -> bool: return Defs.NODES[id].of == p.commander)
+	var sums := {} # [power or unit, field] -> per cent
+	var open: Array = []
+	for id: String in his:
 		var n: Dictionary = Defs.NODES[id]
-		if n.of != p.commander or not (ids is String and ids == "all" or ids is Array and id in ids):
+		var points := int(n.max)
+		if ids is Dictionary:
+			points = clampi(int(ids.get(id, 0)), 0, int(n.max))
+			if n.has("given"):
+				points = 1
+			if n.has("unit_id") and points == 0:
+				p.shut[n.unit_id] = id
+		elif ids is Array and not id in ids:
+			points = 0
+		if points == 0:
 			continue
-		p.ups[id] = 1
+		if n.has("power_id"):
+			open.append(n.power_id)
+		p.ups[id] = points
 		for up: String in n.get("ups", []):
 			p.ups[up] = 1
 		for k: String in n.get("units", {}):
-			p.kinds[k] = d_of(p.id, k).duplicate()
-			p.kinds[k].merge(n.units[k], true)
+			_own(p, k).merge(n.units[k], true)
 		for k: String in n.get("power", {}):
 			p.powers[k].merge(n.power[k], true)
+		var each: Dictionary = n.get("each", {})
+		for q: String in each.get("mod", {}):
+			p.mods[q] = p.mod(q) + float(each.mod[q]) * points / 100.0
+		if each.has("power"):
+			for k: String in each.power.of:
+				var at := ["power", k, "cd"]
+				sums[at] = sums.get(at, 0.0) + float(each.power.cd) * points
+		if each.has("units"):
+			for k: String in each.units.of:
+				var at := ["unit", k, each.units.field]
+				sums[at] = sums.get(at, 0.0) + float(each.units.by) * points
+	for at: Array in sums:
+		var by: float = 1.0 + sums[at] / 100.0
+		if at[0] == "power":
+			p.powers[at[1]][at[2]] = float(p.powers[at[1]][at[2]]) * by
+		elif at[2] == "haste":
+			for w: Dictionary in _own(p, at[1]).w:
+				w.cd /= by
+		else:
+			_own(p, at[1])[at[2]] = float(_own(p, at[1])[at[2]]) * by
+	if ids is Dictionary:
+		p.c = p.c.duplicate()
+		p.c.powers = p.c.powers.filter(func(k: String) -> bool: return k in open)
+
+
+## A kind's numbers for him alone, to be changed.
+func _own(p: RefCounted, k: String) -> Dictionary:
+	if not p.kinds.has(k):
+		p.kinds[k] = Defs.UNITS[k].duplicate(true)
+	return p.kinds[k]
 
 
 ## Every tick.

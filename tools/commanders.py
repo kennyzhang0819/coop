@@ -16,22 +16,34 @@ Each is a character with a way to play of its own, as in StarCraft II's co-op: s
 for k,d in c.items():
     o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+"\n\n**What changes the base kit**: "+"; ".join(f"{kits[x]['name']} `{x}`"+(f" ({', '.join(f'{a} {b}' for a,b in m.items())})" if m else '') for x,m in d['kit'].items())+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
     o.append("| Power | First after | Again after | |\n| --- | --- | --- | --- |\n"+"\n".join(f"| {p[x]['name']} | {p[x]['first']} s | {p[x]['cd']} s | {p[x]['text']} |" for x in d['powers'])+"\n")
-    for b in d['branches']:
-        o.append(f"**{b[1]}.** {b[2]}\n\n| Node | Points | |\n| --- | --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['cost']} | {q['text']} |" for i,q in n.items() if q['of']==k and q['branch']==b[0])+"\n")
-o.append("## Levels\n\nOne point a level, twelve levels. Nodes of a branch are taken from the first to the last; the last is the large one and costs 2. All twelve cost 15, so at level 12 one has two whole branches and 2 points over, and has to choose. Points can be taken back and laid anew between missions, for nothing.\n\n| Level | "+" | ".join(str(i+1) for i in range(12))+" |\n|"+" --- |"*13+"\n| Experience | "+" | ".join(map(str,l['levels']))+" |\n")
+    for kind,head in (('change','What one learns'),('unit','Late units')):
+        o.append(f"**{head}**\n\n| Node | Points | |\n| --- | --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['cost']} | {q['text']} |" for i,q in n.items() if q['of']==k and q['kind']==kind)+"\n")
+    o.append("**Mastery**, 30 points each\n\n| Node | |\n| --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['text'].split(': now')[0].replace('%%','%')} |" for i,q in n.items() if q['of']==k and q['kind']=='mastery')+"\n")
+cost={k:sum(q['cost'] for q in n.values() if q['of']==k and q['kind'] not in('centre','mastery') and 'given' not in q) for k in c}
+o.append(f"""## The tree
+
+Each commander has one tree that spans out from a centre, some thirty nodes: each of his powers is one, round it lie the nodes that change it; others change units, open a late one, or are mastery. **One may take any node that touches one that is taken**, and some ways meet again. Centre and first power are given. What hangs on nothing any more when a node is given back goes with it.
+
+Two kinds of points. **Levels 1 to 15** give {l['first_points']} points and then one each, {l['first_points']+14} at the end, where the trees cost {min(cost.values())} to {max(cost.values())}: so one chooses. **After that each {l['mastery']['each']} experience is a mastery level**, {l['mastery']['most']} at most, each a point for a mastery node; 30 fit on one, and six such nodes are there. All can be taken back and laid anew between missions, for nothing.
+
+| Level | """+" | ".join(str(i+1) for i in range(15))+" |\n|"+" --- |"*16+"\n| Experience | "+" | ".join(map(str,l['levels']))+" |\n")
 w=l['win']
-o.append(f"A victory brings {w['casual']} on Easy, {w['normal']} on Normal, {w['hard']} on Hard, {w['brutal']} on Cruel, and {l['bonus']} for each bonus goal. A defeat brings {int(l['loss']['share']*100)}% of that, in full only after {l['loss']['full_after']//60} minutes. Leaving brings nothing. So twelve levels take about fifteen victories on Normal, ten on Hard.\n")
-o.append("""The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything at once: the line in Settings, Controls, or `all_nodes=1` on the command line; `nodes=m_kit,m_stripe` takes these for one start.
+t=lambda need: [round(need/(w[x]+l['bonus'])) for x in ('normal','hard','brutal')]
+a,b=t(l['levels'][-1]),t(l['mastery']['each']*l['mastery']['most'])
+o.append(f"A victory brings {w['casual']} on Easy, {w['normal']} on Normal, {w['hard']} on Hard, {w['brutal']} on Cruel, and {l['bonus']} for each bonus goal. A defeat brings {int(l['loss']['share']*100)}% of that, in full only after {l['loss']['full_after']//60} minutes. Leaving brings nothing. With one bonus goal a game, level 15 takes {a[0]} victories on Normal, {a[1]} on Hard or {a[2]} on Cruel; the 90 mastery levels {b[0]}, {b[1]} or {b[2]} more. A game is some 18 minutes.\n")
+o.append("""The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything at once: the line in Settings, Controls, or `all_nodes=1` on the command line; `nodes=m_kit,m_y_dig:12` takes these for one start.
 
 ## How it is built
 
-- A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin({"nodes": [ids]})` gives each player those that are his; `"all"` all of them. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research. Whatever else a node does is asked for where the rule is.
+- A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin` takes `nodes`: a Dictionary `{id: points}` is a whole profile, and what its tree has not opened stays shut (`player.shut`, and powers not in it are gone from his bar); an Array of ids is for checks and tools, these on top of everything open; `"all"` all with all points. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research, `power_id` and `unit_id` say which power or late unit a node opens, `each` what a point of mastery brings (`power` cooldowns, `units` health, shield, speed or haste, `mod` a rule: `player.mod("dig")`). Whatever else a node does is asked for where the rule is.
 - `world.power_left(owner, k)` says how long until a power can be called: one may be kept twice (`keep`), and the First Beam may be moved while it burns.
 - Near the Standard and near the Alpha units are faster by `u.spur` and `u.spur_walk`, looked up every half second and not by a buff, or each of them would have to think every tick.
-- Balance stands without nodes; `nodes=all` of `tools/play_mission.gd` shows what they add.
-- `tests/nodes_check.gd` runs every full branch, and all twelve, through a fight.
+- Balance stands at level 1, with the first power alone; `nodes=` of `tools/play_mission.gd` shows what the rest adds.
+- `tests/nodes_check.gd` runs each commander at level 1, with two trees laid at random and full of mastery, and with everything, through a fight.
 
 ## Measured
+
+**At level 1**, the first power alone and no late unit, the script (`nodes=none early=1`) won all 18 games on Normal: each commander, the three missions, seeds 1 and 2 (2 January 2027, before drills dug by themselves). What follows is older, with all four powers open and the twelve nodes there were then.
 
 Night Freight as it is now (the large foundry, from one hall and twelve workers), by the scripted player: he attacks on the way, leaves a third of the army at home, calls each power as it is ready. 1 January 2027, seeds 1 to 3, games won of three:
 
