@@ -35,7 +35,7 @@ func _init() -> void:
 		for e: Dictionary in w.events:
 			if e.e == "say":
 				_told(e.text)
-				if e.text == "The Hunger has fallen":
+				if e.text == "The Hunger has died":
 					falls += 1
 		if w.tick % 1200 == 0:
 			line = "  %2d min: size %d, %d health, army %d (%d bodies), %d ore, earned %d, hall %d%%, foes %d" % [w.tick / 1200, w.players[0].hero_level, m.it(w).hp if m.it(w) != null else 0.0, m.counted(w), m.army(w).size(), w.players[0].ore, m.earned, 100.0 * m.hall_of(w).hp / m.hall_of(w).hp_max if m.hall_of(w) != null else 0.0, w._doers.filter(func(u: RefCounted) -> bool: return u.team == 1 and not u.structure).size()]

@@ -134,7 +134,7 @@ func command(w: RefCounted, c: Dictionary) -> String:
 				u.wake = 0
 			return ""
 		"train", "warp", "build", "research", "power":
-			return "Nothing is built here"
+			return "You cannot build here"
 		"order":
 			var with_it: bool = w.players[0].hero in c.units
 			if with_it and c.o.t != "stop":
@@ -161,7 +161,7 @@ func skill_error(w: RefCounted, k: String) -> String:
 		return "?"
 	var h := it(w)
 	if h == null:
-		return "It is not there"
+		return "The Hunger is dead"
 	if ready_at[k] > w.tick and not (k == "e" and throats > 0):
 		return "Not ready yet"
 	return "Cannot do that now" if h.stunned or h.buff("leap") else ""
@@ -199,7 +199,7 @@ func skill(w: RefCounted, k: String, p: Vector2) -> String:
 		"e":
 			var prey := _prey(w, h, p, s.range)
 			if prey == null:
-				return "Nobody to swallow there"
+				return "No enemy in range"
 			to = prey.pos
 			h.face = (to - h.pos).angle()
 			if w.firm(prey):
@@ -293,7 +293,7 @@ func summon(w: RefCounted, kind: String, p: Vector2) -> String:
 		return err
 	var at_ := rise_at(w, p)
 	if at_ == Vector2.INF:
-		return "It is not there"
+		return "The Hunger is dead"
 	var me: RefCounted = w.players[0]
 	me.ore -= t.cost
 	if calls[kind][0] == most(w, t):
@@ -336,14 +336,14 @@ func go_home(w: RefCounted) -> String:
 	var h := it(w)
 	var hall := hall_of(w)
 	if h == null or hall == null:
-		return "It is not there"
+		return "The Hunger is dead"
 	if not way_home.is_empty():
 		way_home = {}
 		return ""
 	var to: Vector2 = hall.pos + Vector2(6, 6)
 	if h.pos.distance_to(hall.pos) < 16.0:
 		if was_at == Vector2.INF:
-			return "It is at home"
+			return "Already at the Maw"
 		to = was_at
 	h.orders.clear()
 	h.tgt = 0
@@ -406,7 +406,7 @@ func offer(w: RefCounted) -> void:
 
 func take(w: RefCounted, k: String) -> String:
 	if offers.is_empty() or not k in offers[0]:
-		return "That is not offered"
+		return "Not available"
 	offers.pop_front()
 	taken.append(k)
 	w.players[0].ups[k] = w.players[0].up(k) + 1
@@ -509,10 +509,10 @@ func _second(w: RefCounted) -> void:
 	me.ore += float(d.trickle)
 	var minute: float = w.tick / (60.0 * TICK)
 	if w.tick == next_wave - Defs.ticks(d.waves.warn):
-		say(w, "A wave comes for the Maw in %d s" % int(d.waves.warn), "wave", _gate(), true)
+		say(w, "Enemy wave in %d s" % int(d.waves.warn), "wave", _gate(), true)
 	if w.tick >= next_wave:
 		foe.wave(w, foe_budget(w, minute), minute, w.near_free(_gate()))
-		say(w, "A wave is on its way to the Maw", "wave", _gate(), true)
+		say(w, "An enemy wave is attacking the Maw", "wave", _gate(), true)
 		waves += 1
 		next_wave += Defs.ticks(d.waves.every)
 		if me.up("b_guard") and hall_of(w) != null:
@@ -543,14 +543,14 @@ func _gate() -> Vector2:
 func _taken(w: RefCounted, q: Dictionary) -> void:
 	q.state = "taken"
 	if q.kind == "heart":
-		say(w, "The heart burns", "won", q.at)
+		say(w, "The heart is destroyed", "won", q.at)
 		finish(w, "won")
 		return
 	_paid(w, q.pay, q.at)
 	for u: RefCounted in w.near(q.at, 24.0, 1):
 		if u.structure and q.kind != "boss":
 			w.kill(u, null)
-	say(w, "%s has fallen: +%d ore" % [q.name, q.pay], "hold", q.at)
+	say(w, "%s destroyed: +%d ore" % [q.name, q.pay], "hold", q.at)
 	offer(w)
 
 
@@ -589,7 +589,7 @@ func fell(w: RefCounted, t: RefCounted, _tag: String) -> void:
 		if me.up("b_egg") and w.tick >= _egg:
 			_egg = w.tick + 100 * TICK
 			_up_again = {"tick": w.tick + 2 * TICK, "at": t.pos}
-		say(w, "The Hunger has fallen", "hero", t.pos, true)
+		say(w, "The Hunger has died", "hero", t.pos, true)
 		return
 	var kind: String = t.d.get("base", t.kind)
 	var call := troop(kind)
@@ -657,10 +657,10 @@ func goals(w: RefCounted) -> Array:
 	var out: Array = []
 	for q: Dictionary in holds:
 		if q.kind != "boss":
-			out.append({"text": ("Burn " if q.kind == "heart" else "Break ") + q.name, "state": "done" if q.state == "taken" else "open"})
+			out.append({"text": "Destroy " + q.name, "state": "done" if q.state == "taken" else "open"})
 		else:
-			out.append({"text": "Bring down " + q.name, "state": "done" if q.state == "taken" else "open", "bonus": true})
-	return [out, [{"text": "Next wave for the Maw", "seconds": maxi(0, (next_wave - w.tick) / TICK), "bad": true}]]
+			out.append({"text": "Kill " + q.name, "state": "done" if q.state == "taken" else "open", "bonus": true})
+	return [out, [{"text": "Next enemy wave", "seconds": maxi(0, (next_wave - w.tick) / TICK), "bad": true}]]
 
 
 func strongholds(w: RefCounted) -> Array:
