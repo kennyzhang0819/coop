@@ -20,7 +20,7 @@ var stand: Control
 var hud: CanvasLayer
 var spots: Array = []
 var _state := {} # node -> [its state, since when]
-var _bought := {} # column -> when
+var bought := {} # column -> when
 
 
 func _init(s: Control) -> void:
@@ -167,9 +167,9 @@ func buy(n: Dictionary) -> void:
 	match n.state:
 		"can":
 			var now := Time.get_ticks_msec()
-			if now - _bought.get(n.col, -9999) < AGAIN: # the next step has come to the same place
+			if now - bought.get(n.col, -9999) < AGAIN: # the next step has come to the same place
 				return
-			_bought[n.col] = now
+			bought[n.col] = now
 			stand.play.tell({"c": "node", "k": n.id})
 		"taken":
 			pass
