@@ -55,6 +55,8 @@ def last_gate():
               "the well house": (50, 60, 53, 63), "the store": (75, 60, 78, 63), "the smithy": (50, 84, 55, 89), "the guard house": (73, 84, 78, 89), "the chapel": (50, 97, 59, 104), "the boat house": (76, 99, 82, 104)}
     for x0, y0, x1, y1 in inside.values():
         m.c[y0:y1, x0:x1] = VOID
+    for x, y in ((50, 57), (56, 57), (57, 57), (70, 57), (71, 57), (77, 57), (47, 60), (80, 60)):        # slots between a house and a tower
+        m.c[y, x] = VOID
     m.c[:2, :] = VOID; m.c[:, :2] = VOID; m.c[:, -2:] = VOID
     lab = ndimage.label(m.c != VOID)[0]
     m.c[lab != lab[80, 64]] = VOID                                               # corners nobody gets to
