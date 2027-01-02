@@ -120,7 +120,7 @@ func _init(g: Ground, u: Node3D, c: Camera3D) -> void:
 
 
 func _pools() -> Array:
-	return [marks, marks_now, zones.pool, solids, crystals, chips, shells, streaks, streaks_now, puffs, puffs_now]
+	return [marks, marks_now, zones.pool, zones.perils, solids, crystals, chips, shells, streaks, streaks_now, puffs, puffs_now]
 
 
 func _heights() -> Image:

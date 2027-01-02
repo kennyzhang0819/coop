@@ -121,6 +121,8 @@ static func state_slow(s: S, u: RefCounted, at: Vector3, _tick: float, delta: fl
 		"briar": # runners with thorns have hold of his feet
 			s.lay_now(S.ROOTS, S.LEAF, _feet(u, at, s), u.r + 0.36, 0.4, 5.0, float(u.id), Color(0.72, 0.72, 0.62), fposmod(u.id * 0.37, 1.0), u.air)
 			s.lay_now(S.WREATH, S.LEAF, _feet(u, at, s), u.r + 0.14, 0.4, 7.0, float(u.id), Color(0.72, 0.72, 0.62), 0.5, u.air)
+		"spittle":
+			pass
 		"tar":
 			s.lay_now(S.WET, S.EARTH, _feet(u, at, s), u.r + 0.28, 0.4, 7.0, float(u.id), Color(0.36, 0.30, 0.36, 0.95), fposmod(u.id * 0.37, 1.0), u.air)
 			if s.fx.luck() < delta * 4.0:

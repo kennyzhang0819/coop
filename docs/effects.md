@@ -55,17 +55,29 @@ What only one of them has ([commanders.md](commanders.md)). `view/spells/leaders
 
 ## The Long Hunger
 
-![The leap and its landing; troops climb out of the ground](images/fx/hunger.jpg)
+![Pounce, Spew, Swallow, Famine; troops called out of the ground](images/fx/hunger.jpg)
 
-`view/spells/hunger.gd`, paint `HUNGER` (black, red, ember; nobody else's). One idea: a mouth opens in the land (`MAW`), horns stand up round it, embers lie far down. Not yet tied to a skill of the sim: `leaps`, `lands`, `calls`, `climbs` are called by `tools/hunger_shot.gd` only, where Pack Alpha stands in.
+`view/spells/hunger.gd`, called by `view/hunt/show.gd` on the events of the hunt ([hunt.md](hunt.md)), the bite by `_blow`, a level by `fx_leaders.gd`. Paint `HUNGER`: black, red, ember, nobody else's. One idea: a mouth opens in the land (`MAW`), horns stand up round it, embers lie far down.
+
+**Red on the land.** A flat red field with a thin rim is danger to us and lies over everything else (`zones.perils`). The Hunger's own are black mouths, red only in horns and teeth, never a filled field.
+
+| What | How |
+| --- | --- |
+| Pounce `leaps`, `lands` | torn smoke, a shade before it; a mouth, eleven horns, plates of the land |
+| Spew `spews` | tar with embers, from one side to the other; pools for 4 s |
+| Swallow `swallows` | horns shut over the prey at 0.24 s, gobs fly into its mouth, it swells. Smaller when a bite swallows soft prey |
+| Famine `famine` | a mouth goes with it, horns at the edge of its reach, everything runs inwards |
+| Called `opens`, `risen` | three heaves over the 2 s, claws feel for the edge; then out with one pull |
+| Falls near it, ore `fed`, `pays` | red gobs, and nuggets that jump out, hang and fly to it; five of each a tick |
+| Soft prey `state_soft` | black spittle; a small mouth under who can be swallowed now |
+| The way home `digs`, `home` | a mouth that widens as the time runs; it lands at the other end |
 
 Weight without moving the camera, for any heavy blow:
 
 - `plates`: pieces of the land are thrown up, turn over and fall back. `skirt`: dust that runs out low and fast, then hangs.
 - `toss`: who stands near leaves the ground for a third of a second, in the picture only. `press`: the body itself gives way and springs back.
-- A shade lies where it will fall before it does.
 
-Who climbs comes up in two pulls within 0.85 s. Cost: a landing 0.13 ms a frame, twelve who climb 0.45 (`tests/hunger_check.gd`).
+Cost: a landing 0.2 ms a frame, Famine in a full hunt 1.9 with all other effects (`tests/hunger_check.gd`). Pictures: `tools/hunger_shot.gd`; Pack Alpha stands in until its own body is there.
 
 ## Trains
 

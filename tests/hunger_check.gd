@@ -64,8 +64,81 @@ func _init() -> void:
 	ok(who.all(func(u: RefCounted) -> bool: return board.units.by_id[u.id].n.position.y > board.ground.face_at(u.pos) - 0.05 and is_zero_approx(board.units.by_id[u.id].n.rotation.z)), "and stands on it, upright")
 	run(80)
 	ok(fx.count().during == 0 and fx.count().flying == 0 and fx.pressed.is_empty(), "nothing is left")
+	hunt()
 	print("all good" if failed == 0 else "%d failed" % failed)
 	quit(1 if failed > 0 else 0)
+
+
+## The real thing: each skill, a call, a level, the way home, as the sim tells of them.
+func hunt() -> void:
+	board.setup.mode = "hunt"
+	board.setup.mission = "hunt"
+	board.setup.me = "hunger"
+	board.open("foundry")
+	w = board.world
+	board.reveal = true
+	w.knows.fill(255)
+	w.mission.next_wave = 1 << 30
+	play(3)
+	var h: RefCounted = w.mission.it(w)
+	board.cam.look_at_place(h.pos)
+	var fx: Node3D = board.fx
+	for k: String in ["q", "w", "e", "r"]:
+		for i in 6:
+			put("shambler", 2, h.pos + Vector2(3, 0) + Vector2.from_angle(i) * 1.2)
+		play(2)
+		var was := drawn(fx)
+		var err: String = w.mission.skill(w, k, h.pos + Vector2(3, 0))
+		play(16)
+		ok(err == "" and drawn(fx) - was > 12, "%s is drawn: %d pieces %s" % [k, drawn(fx) - was, err])
+		play(20)
+	worst = 0.0
+	var took := play(20)
+	print("note  Famine among %d takes %.2f ms a frame, at most %.2f" % [w.units.size(), took, worst])
+	play(20 * 8)
+	w.players[0].ore = 1000.0
+	var n: int = fx.count().during
+	w.mission.summon(w, "hunger_pack", h.pos + Vector2(0, 4))
+	play(4)
+	ok(fx.count().during > n, "the land opens over who is called")
+	play(60)
+	ok(w.mission.rising.is_empty() and w.mission.army(w).size() > 3, "and they are out")
+	w._hero_fed(w.players[0], w.players[0].hero_needs())
+	play(2)
+	ok(fx.pressed.has(h.id), "a level is felt")
+	play(40)
+	var foe := put("shambler", 2, h.pos + Vector2(4, 0))
+	w.add_buff(foe, "soft", 6.0)
+	w.add_buff(foe, "slow", 6.0, 0.5)
+	ok(fx.leaders.holds(foe) == "spittle", "who is soft shows one sign, not two")
+	w.put_at(h, w.mission.hall_of(w).pos + Vector2(30, 30))
+	var err: String = w.mission.go_home(w)
+	play(20 * 7)
+	ok(err == "" and h.pos.distance_to(w.mission.hall_of(w).pos) < 16.0, "it has dug itself home %s" % err)
+	h.orders = [{"t": "hold"}]
+	play(20 * 7)
+	var body: Node3D = board.units.by_id[h.id].n
+	ok(absf(body.position.y - board.ground.face_at(h.pos)) < 0.3 and fx.pressed.is_empty(), "and stands on the land")
+
+
+func drawn(fx: Node3D) -> int:
+	return fx.spells.pools().reduce(func(a: int, p: Variant) -> int: return a + (p.ever if not p.held else 0), 0)
+
+
+func play(ticks: int) -> float:
+	var all := 0.0
+	for i in ticks:
+		w.sees.fill(255)
+		w.step()
+		board.fx.take(w)
+		board.play.hunt.heard()
+		board.units.show_all(w, 1.0, true, 0.05)
+		var then := Time.get_ticks_usec()
+		board.fx.show_all(w, 1.0, true, 0.05)
+		var t := (Time.get_ticks_usec() - then) / 1000.0
+		all += t
+		worst = maxf(worst, t)
+	return all / ticks
 
 
 func put(kind: String, owner: int, at: Vector2) -> RefCounted:

@@ -5,6 +5,7 @@ extends RefCounted
 
 const S := preload("res://view/fx_spells.gd")
 const SOIL := Color(0.74, 0.60, 0.56) # its dust is earth from below, dark, whatever grows on top
+const TAR := Color(0.46, 0.28, 0.34)
 const CLIMBS := 0.85 # seconds until who is called stands on the land
 
 
@@ -90,6 +91,16 @@ static func skirt(s: S, g: Vector3, r: float, wait := 0.0) -> void:
 		s.film(S.PUFF, S.DUST, g + d * r * 0.5 + Vector3(0, 0.25, 0), r * 0.16, r * 0.34, 0.85, wait + 0.03 * s.fx.luck(), d * r * 3.4, S.FACE, 0.0, 4.2, 0.0, S.SMOKE, dust)
 
 
+## A gob on its way, with drops behind it, black and red.
+static func gob(s: S, a: Vector3, b: Vector3, high: float, size: float, fly: float, wait := 0.0) -> void:
+	s.fx.during(wait, fly + 0.10, func(age: float, _delta: float) -> void:
+		for i in 4:
+			var k: float = (age - i * 0.030) / fly
+			if k > 0.0 and k < 1.0:
+				var p := a.lerp(b, k * k * 0.5 + k * 0.5) + Vector3(0, 4.0 * k * (1.0 - k) * high, 0)
+				s.body("drop", S.HUNGER, p, Basis.from_scale(Vector3.ONE * size * (1.0 - 0.20 * i)), 0.0, -0.06 if i % 2 == 0 else -0.25, Color(0.78, 0.55, 0.60)))
+
+
 # --- the leap ---
 
 ## It gathers itself, and the land feels it go. `air`: seconds until it is down.
@@ -103,11 +114,10 @@ static func leaps(s: S, u: RefCounted, from: Vector2, to: Vector2, r: float, air
 	skirt(s, a, u.r + 0.7)
 	s.lay(S.CLAWS, S.EARTH, a, u.r + 0.7, u.r + 0.7, 3.5, 4.0, 0.0, turn - PI / 2.0)
 	plates(s, a - way.normalized() * u.r * 0.6, u.r + 0.3, 4, 0.55, 4.5)
-	for i in 9: # dark smoke torn off behind it, and a red thread in it
+	for i in 9: # dark smoke torn off behind it
 		var k := (i + 0.5) / 9.0
 		var p: Vector3 = a.lerp(b, k) + Vector3(0, 4.0 * k * (1.0 - k) * high + u.r * 0.6, 0) + s.fx.spread(u.r * 0.4, 0.3)
 		s.film(S.PUFF, S.SMOKE, p, u.r * 0.55, u.r * 1.0, 0.50, air * k + 0.04, way * 0.16, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, Color(0.55, 0.48, 0.54))
-	s.lob(S.BLOOD, a + Vector3(0, u.r * 0.7, 0), b + Vector3(0, u.r * 0.7, 0), high, 0.10, air, 0.16)
 	s.lay(S.BURNT, S.EARTH, b, r * 0.25, r * 0.95, air + 0.04, 9.0, 0.0, 0.0, Color(0.12, 0.08, 0.10, 0.75)) # its shade comes first
 	s.fx.later(air - 0.02, func() -> void: lands(s, u, to, r))
 
@@ -119,7 +129,7 @@ static func lands(s: S, u: RefCounted, to: Vector2, r: float) -> void:
 	s.lay(S.LIGHT, S.HUNGER, g, r * 1.3, r * 1.9, 0.55)
 	s.lay(S.CRACKS, S.HUNGER, g, r * 1.05, r * 1.25, 3.6, 13.0, 0.0, s.fx.luck() * TAU)
 	s.lay(S.MAW, S.HUNGER, g, r * 0.75, r * 0.98, 2.8, 13.0, 0.02, s.fx.luck() * TAU)
-	horns(s, g, r * 0.90, 11, 2.0 * r / 2.5, 1.25, 0.03)
+	horns(s, g, r * 0.90, 11, 2.0 * r / 2.5, 1.0, 0.03)
 	plates(s, g, r, 11, 1.15 * r / 2.5, 7.0, 0.02)
 	skirt(s, g, r, 0.02)
 	for i in 6: # earth goes up at the edge
@@ -256,14 +266,17 @@ static func spews(s: S, u: RefCounted, to: Vector2, far: float, arc: float) -> v
 		var a: float = mid + lerpf(-half, half, (i + 0.5) / n)
 		var d := Vector3(cos(a), 0, sin(a))
 		var wait: float = 0.16 * i / n
-		s.film(S.SPURT, S.HUNGER, mouth + d * (u.r * 0.7 + 1.0), 1.3, 2.3, 0.34, wait, d * far * 2.2, S.ALONG, 0.0, 2.6)
-		for k in 2: # a near one and a far one
-			var q: float = u.r + (far - 0.7) * (0.42 + 0.50 * k) * s.fx._rng.randf_range(0.88, 1.08)
+		s.film(S.SPURT, S.SMOKE, mouth + d * (u.r * 0.7 + 1.1), 1.7, 2.9, 0.40, wait, d * far * 2.2, S.ALONG, 0.0, 2.6, 0.0, S.SMOKE, TAR)
+		if i % 2 == 0: # hot inside
+			s.film(S.SPURT, S.HUNGER, mouth + d * (u.r * 0.7 + 0.8), 0.7, 1.2, 0.26, wait, d * far * 2.2, S.ALONG, 0.0, 2.6, 0.0, S.HUNGER, Color(0.85, 0.5, 0.5))
+		for k in 3: # the nearer, the sooner
+			var q: float = u.r + (far - 0.7) * (0.28 + 0.33 * k) * s.fx._rng.randf_range(0.88, 1.08)
 			var p: Vector3 = s.fx.land_at(u.pos + Vector2(d.x, d.z) * q)
-			var fly := 0.10 + 0.12 * k
-			s.film(S.SPLASH, S.HUNGER, p + Vector3(0, 0.25, 0), 0.6 + 0.3 * k, 1.1 + 0.5 * k, 0.48, wait + fly)
-			s.stain(S.HUNGER, p, 0.75 + 0.45 * k, 4.5, a + k, wait + fly, Color(0.50, 0.34, 0.38, 0.95))
-			if k == 1 and i % 2 == 0:
+			var fly := 0.07 + 0.08 * k
+			s.film(S.SPLASH, S.SMOKE, p + Vector3(0, 0.25, 0), 0.7 + 0.25 * k, 1.3 + 0.35 * k, 0.48, wait + fly, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, TAR)
+			s.stain(S.EARTH, p, 0.70 + 0.30 * k, 4.0, a + k, wait + fly, Color(0.34, 0.20, 0.25, 0.95))
+			embers(s, p, 0.5, 1, wait + fly)
+			if k == 2 and i % 2 == 0:
 				s.film(S.DIRT, S.DUST, p, 0.7, 1.1, 0.5, wait + fly, d * 1.2, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	for o: RefCounted in s.fx.world.near(u.pos, far + u.r, 1 - u.team):
 		if not o.structure and absf(angle_difference(mid, (o.pos - u.pos).angle())) < half + 0.1:
@@ -278,13 +291,13 @@ static func swallows(s: S, u: RefCounted, at: Vector2, big := 1.0) -> void:
 	var r := 1.5 * big
 	s.lay(S.MAW, S.HUNGER, g, r * 1.0, r * 1.15, 1.1, 11.0, 0.0, s.fx.luck() * TAU)
 	horns(s, g, r * 0.95, 9, 2.1 * big, 0.62, 0.0, true)
-	s.lay(S.LIGHT, S.HUNGER, g, r * 1.2, r * 1.9, 0.5)
+	s.lay(S.LIGHT, S.HUNGER, g, r * 1.2, r * 1.9, 0.5, 9.0, 0.0, 0.0, Color(1, 1, 1, 0.35))
 	s.film(S.DIRT, S.DUST, g, r * 0.8, r * 1.3, 0.55, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	s.film(S.SPLASH, S.HUNGER, g + Vector3(0, 0.9 * big, 0), r * 0.6, r * 1.2, 0.45, 0.24)
 	s.fx.sparks(g + Vector3(0, 1.0, 0), Vector3.UP, 8, 4.0, Color(1.0, 0.5, 0.28), 0.24)
 	for i in 5: # torn off, into its mouth
 		var from: Vector3 = g + s.fx.spread(r * 0.4, 1.2)
-		s.lob(S.BLOOD, from, s.fx.body_of(u, 0.75), 0.6 + 0.25 * i, 0.20 - 0.02 * i, 0.20, 0.16, 0.26 + 0.03 * i)
+		gob(s, from, s.fx.body_of(u, 0.75), 0.3 + 0.22 * i, 0.62 - 0.06 * i, 0.24, 0.24 + 0.03 * i)
 	s.fx.later(0.48, func() -> void:
 		if u.hp > 0.0:
 			press(s, u, -0.20)
@@ -297,7 +310,6 @@ static func famine(s: S, u: RefCounted, going: Callable, r: float) -> void:
 	var seed_: float = s.fx.luck()
 	skirt(s, g0, r * 0.55)
 	plates(s, g0, u.r + 1.2, 9, 1.0, 6.5)
-	s.lay(S.LIGHT, S.HUNGER, g0, r * 0.5, r, 0.7)
 	press(s, u, 0.30)
 	toss(s, u.pos, r, 0.5, 1 - u.team)
 	var state := {"up": 0.0, "was": 0.0}
@@ -348,12 +360,13 @@ static func bites(s: S, u: RefCounted, b: Vector3, way: Vector3, wait: float) ->
 		var shut := smoothstep(0.0, 0.09, age)
 		var gone := smoothstep(0.26, 0.17, age)
 		for i in 5:
-			var x: float = (i - 2) * 0.30 * size
+			var x: float = (i - 2) * 0.38 * size
 			for up: float in [1.0, -1.0]:
-				var p := b + side * (x + 0.07 * up) + Vector3(0, up * (0.95 - 0.62 * shut) * size, 0)
-				var tall: float = (0.62 - 0.08 * absf(i - 2)) * size * gone
+				var p := b + side * (x + 0.07 * up) + Vector3(0, up * (1.35 - 0.75 * shut) * size, 0)
+				var tall: float = (0.92 - 0.10 * absf(i - 2)) * size * gone
 				s.body("horn", S.HUNGER, p, Basis(way, PI if up > 0.0 else 0.0) * Basis.from_scale(Vector3.ONE * maxf(tall, 0.01)), 0.0, 0.05))
-	s.film(S.SPLASH, S.HUNGER, b, 0.45 * size, 0.95 * size, 0.38, wait, way * 1.5, S.FACE, s.fx.luck() * TAU)
+	s.film(S.SPLASH, S.HUNGER, b, 0.7 * size, 1.4 * size, 0.40, wait, way * 2.0, S.FACE, s.fx.luck() * TAU, 2.0, 0.0, S.SMOKE, Color(0.8, 0.6, 0.6))
+	s.film(S.SPURT, S.SMOKE, b + way * 0.5, 0.8 * size, 1.5 * size, 0.32, wait, way * 5.0, S.ALONG, 0.0, 3.0, 0.0, S.SMOKE, TAR)
 	s.fx.sparks(b, way, 4, 3.5, Color(1.0, 0.5, 0.28), wait)
 
 
@@ -362,7 +375,7 @@ static func fed(s: S, from: Vector2, u: RefCounted, wait := 0.0) -> void:
 	var a: Vector3 = s.fx.land_at(from, 0.5)
 	var b: Vector3 = s.fx.body_of(u, 0.7)
 	var far := a.distance_to(b)
-	s.lob(S.BLOOD, a, b, 0.5 + far * 0.10, 0.17, 0.30, 0.18, 0.22 + wait)
+	gob(s, a, b, 0.5 + far * 0.10, 0.46, 0.32, 0.22 + wait)
 	s.film(S.SPLASH, S.HUNGER, b, 0.3, 0.65, 0.32, 0.54 + wait)
 
 
@@ -378,7 +391,7 @@ static func pays(s: S, from: Vector2, u: RefCounted, n: int) -> void:
 			var k := clampf((age - hang) / 0.34, 0.0, 1.0)
 			if k > 0.0:
 				p = p.lerp(s.fx.body_of(u, 0.7), k * k) + Vector3(0, 1.2 * sin(PI * k) * (1.0 - k), 0)
-			s.body("rock", S.SUN, p, Basis.from_euler(Vector3(age * 9.0, spin + age * 7.0, 0)).scaled(Vector3.ONE * 0.34 * (1.0 - 0.4 * k)), 0.25, 0.08))
+			s.body("rock", S.SUN, p, Basis.from_euler(Vector3(age * 9.0, spin + age * 7.0, 0)).scaled(Vector3.ONE * 0.52 * (1.0 - 0.4 * k)), 0.25, 0.08))
 		s.fx.later(hang + 0.33, func() -> void:
 			if u.hp > 0.0:
 				s.fx.puff(s.fx.Looks.GLOW, s.fx.body_of(u, 0.7), Vector3.ZERO, 0.5, 0.8, 0.14, Color(1.0, 0.80, 0.40, 0.8)))

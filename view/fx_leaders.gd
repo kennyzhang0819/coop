@@ -170,6 +170,8 @@ func is_tar(pos: Vector2) -> bool:
 func holds(u: RefCounted) -> String:
 	if u.team == 0:
 		return ""
+	if u.buffs.has("soft"): # its spittle shows that already
+		return "spittle"
 	if _tarred.get(u.id, 0) > fx.world.tick:
 		return "tar"
 	for z: Dictionary in fx.world.zones:
