@@ -355,6 +355,7 @@ func as_marshal() -> void:
 	await click(spot("plans"))
 	ok(world.players[0].plans.is_empty(), "a press on those that wait calls them off")
 	world.players[0].plans = held_
+	await key(KEY_B)
 	await key(KEY_ESCAPE)
 	world.players[0].ore = 900.0
 	run(16)
