@@ -182,7 +182,6 @@ func leave() -> void:
 ## To the page before a game, where the new point can be laid.
 func learn() -> void:
 	leave()
-	start.turn("ups")
 
 
 ## How it went: the numbers of the mission if it has any, else what the sandbox can tell.
