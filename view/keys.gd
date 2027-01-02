@@ -25,6 +25,7 @@ const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", 
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 
 static var wasd := false
+static var fixed := false # the view follows the hero: the edge of the screen does not move it
 static var hunts := false # Q W E R and A S D are its own there, docs/hunt.md
 static var by_place := false
 static var catching := false # a new key is being chosen: nothing else listens

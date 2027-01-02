@@ -18,6 +18,7 @@ var arm := {} # {skill or call}: in hand, until a left click casts it. Never by 
 var follows := true # the camera goes with the monster
 var open := false # the cards lie there
 var bar: Bar
+var parts: Array = [] # what can be pressed, for hud.spot_at
 var _was := Vector2.INF # where the camera stood when it was last moved here
 var _had := 0 # the hero one had in hand
 var _flash := {} # skill or kind -> when it was used
@@ -34,6 +35,7 @@ func _init(p: Node) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar = Bar.new(self)
 	add_child(bar)
+	parts = [bar]
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = false
 		hud.walls.erase(part)
