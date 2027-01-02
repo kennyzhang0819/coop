@@ -88,7 +88,7 @@ func place_all() -> void:
 
 ## What is said of a command stands over the grid, of anything in the stroke over the stroke.
 func tip_above(near: Rect2) -> float:
-	return card_box.position.y if card_box.has_point(near.get_center()) else 0.0
+	return super(near) if stands() else (card_box.position.y if card_box.has_point(near.get_center()) else 0.0)
 
 
 func draw_box(ci: Control, r: Rect2) -> Array:

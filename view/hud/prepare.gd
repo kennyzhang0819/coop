@@ -336,6 +336,8 @@ func _page_of(me: String) -> Dictionary:
 
 func _tiles(me: String, x: float, y: float) -> void:
 	var all: Array = to_choose()
+	if not me in all: # a mission for him alone has brought him
+		all.append(me)
 	for i in all.size():
 		var on: bool = all[i] == me
 		var r := R(x + i * 112.0, y, 98, 130)

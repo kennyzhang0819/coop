@@ -82,6 +82,7 @@ var returned := false # came back once already
 var armed := false
 var flies := false # goes over rock
 var girth := 0 # which ways are wide enough, see ways.gd
+var half := Vector2.ZERO # of a building, to its edges
 var keep := 0.4 # how near its middle comes to rock
 var stays := false
 var lively := false # something of its own goes on each tick
@@ -127,6 +128,9 @@ var m_attack := 1.0
 var m_armor := 0.0
 var lifted := false
 
+var up := 0.0 # how high above the ground it stands, on a wall: sim/fort.gd
+var open := false # a gate with one of its own side in it, for who draws it
+
 var built := 1.0 # share of a building that is done
 var queue: Array = []
 var rally := Vector2.INF
@@ -147,6 +151,7 @@ var camp := false # guards a place, see camps.gd
 var tame := false # and minds nobody, nor does anybody mind it unless told to
 var stray := false # a fight led it off its place
 var tag := "" # what a mission calls it
+var gift := "" # of an elite, sim/missions/elites.gd
 var barrier_t := 0
 var guard_t := 0
 var auto := {} # what it was told to do by itself, or not
