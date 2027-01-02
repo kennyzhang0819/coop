@@ -21,7 +21,7 @@
  {"kind":"hunger_horn","n":1,"cost":350,"most":1,"back":60}],
 "rise":2.0,"brood_every":9,
 "with":[["hunger_pack",6],["hunger_quill",2]],"guards":[["hunger_shell",2]],"houses":[["hunger_worm",9,4],["hunger_worm",4,10],["hunger_nest",8,9]],
-"holds":[
+"sites":[
  {"name":"The Terrace","at":[62,92],"core":["blight_shop",5000],"pay":150,"houses":[["blight_spine",-6,-3],["blight_spine",-5,4],["blight_hut",5,-3]],"guard":[["shambler",16],["slinger",8],["brute",2]],"brood":["shambler",4],"wild":10},
  {"name":"The Middle Bridge","at":[116,112],"core":["blight_shop",9000],"pay":250,"houses":[["blight_spine",-8,-3],["blight_spine",-7,3],["blight_spine",4,-5],["blight_spore",3,4],["blight_hut",8,-2]],"guard":[["shambler",30],["slinger",16],["brute",6],["ghoul",5]],"brood":["slinger",4],"wild":14},
  {"name":"The Loading Yard","at":[120,170],"core":["blight_shop",13000],"pay":350,"houses":[["blight_spine",-5,-5],["blight_spine",6,-4],["blight_spine",-8,2],["blight_spine",9,2],["blight_spore",0,5],["blight_hut",-4,6],["blight_hut",6,6]],"guard":[["shambler",36],["slinger",22],["brute",9],["ghoul",8],["bloater",4]],"brood":["runner",6],"wild":18},

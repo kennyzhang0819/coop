@@ -13,7 +13,7 @@ const Mission := preload("res://view/mission.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
 const Hunt := preload("res://view/hunt/hunt.gd")
-const Hero := preload("res://view/stand/hero.gd")
+const Stand := preload("res://view/stand/stand.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
 var board: Node
@@ -27,7 +27,7 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
-var hunt: Control # only in modes with one hero: docs/hunt.md, docs/heroes.md
+var hunt: Control # hunt.gd or stand.gd, only in such a mode: docs/hunt.md, docs/stand.md
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
@@ -84,8 +84,9 @@ func begin() -> void:
 		hunt.away()
 		hunt = null
 	if world.mission != null and world.mission.d.has("mode"):
-		hunt = Hunt.new(self) if world.mission.d.mode == "hunt" else Hero.new(self)
+		hunt = Stand.new(self) if world.mission.d.mode == "stand" else Hunt.new(self)
 		hud.add_child(hunt)
+		hud.move_child(hunt, hud.over.get_index()) # under the tooltips and the menu
 	# one begins with the hall in hand, ready to train workers; the groups are the player's own
 	var first: RefCounted = select.halls()[0] if not select.halls().is_empty() else world.unit(me().hero)
 	if first != null:
@@ -189,7 +190,7 @@ func heard() -> void:
 					note(e.pos)
 			"built":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].art), Brush.CREAM, e.pos)
+					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].face), Brush.CREAM, e.pos)
 					note(e.pos)
 			"known":
 				if e.owner == 0:

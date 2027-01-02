@@ -20,7 +20,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
-const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
+const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0, "fort_tower": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -33,6 +33,7 @@ var casts := {} # who cast what last, set by fx3d.gd
 var acts := Acts.new() # what foes with a name do, told by fx_hd.gd
 var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
 var left := {} # who went without dying, set by fx3d.gd
+var breaks := preload("res://view/breaks3d.gd").new()
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
@@ -90,8 +91,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
+		y += u.up
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
-		if u.d.has("cliff"):
+		if u.d.has("cliff") or u.up > 0.0 or o.get("stood", false) or o.has("leap"): # onto a wall and down again in one bound
+			o["stood"] = u.up > 0.0
 			_leap(o, y, delta)
 		o.fresh = false
 		var node: Node3D = o.n
@@ -143,7 +146,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					var p: Vector3 = o.n.position
 					var fall: Tween = o.n.create_tween()
 					fall.tween_property(o.n, "position:y", ground.height_at(Vector2(p.x, p.z)), falls(o.art)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
+				if facts_of(o.art).has("stays"):
+					breaks.fell(o.n)
+				else:
+					get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
 			elif world.unit(id) == null and not o.gone and is_inside_tree():
 				by_id.erase(id)
 				_sink(o)
@@ -370,7 +376,7 @@ func _stand(u: RefCounted) -> Dictionary:
 		var fine: bool = o.fine
 		var look: String = Hd.pick(u.d.art, _which(u)) if fine else u.d.art
 		var dye := dye_of(look, u.owner)
-		var m := Hd.make(look, dye, tone) if fine else _model(look)
+		var m := Hd.make(look, dye, tone, Hd.Schemes.of(u.d)) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
 		if _larger(u) != 1.0:
@@ -401,6 +407,13 @@ func _stand(u: RefCounted) -> Dictionary:
 				b.add_child(o.head)
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
+		if facts_of(u.d.art).has("stays"):
+			breaks.clear(Vector3(u.pos.x, 0.0, u.pos.y))
+			if o.head != null:
+				o.look_at = -u.face
+				o.head.angle = o.look_at
+		if facts_of(u.d.art).has("fronts"): # made once, its front to the camera, and turned to where it looks
+			o.n.rotation.y = PI / 2.0 - u.face
 		if facts_of(u.d.art).has("quarters"): # the same on all four sides, so a row of them need not look alike
 			o.n.rotation.y = PI / 2.0 * (u.id / 3 % 4)
 	add_child(o.n)
@@ -424,6 +437,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
+		return
+	if facts_of(u.d.art).has("stays") and breaks.play(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
@@ -680,13 +695,14 @@ func _turning(o: Dictionary, u: RefCounted) -> bool:
 
 
 ## Loads what these kinds of unit look like, so that nobody's first coming stops the game.
-static func warm(arts: Array, say := Callable()) -> void:
+## schemes: what some of them wear (view/schemes.gd).
+static func warm(arts: Array, say := Callable(), schemes := {}) -> void:
 	for i in arts.size():
 		if say.is_valid() and i % 3 == 0:
 			say.call("Units", float(i) / arts.size())
 		if Hd.has(arts[i]):
 			for j in 3:
-				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0)).free()
+				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0), 1.0, schemes.get(arts[i], {})).free()
 		else:
 			_model(arts[i])
 
@@ -701,8 +717,8 @@ static func facts_of(art: String) -> Dictionary:
 
 
 ## One of its own to show, without an owner.
-static func body(art: String) -> Node3D:
-	return Hd.make(art, dye_of(art, 0)) if Hd.has(art) else _model(art).duplicate()
+static func body(art: String, scheme := {}) -> Node3D:
+	return Hd.make(art, dye_of(art, 0), 1.0, scheme) if Hd.has(art) else _model(art).duplicate()
 
 
 static func _model(art: String) -> Node3D:

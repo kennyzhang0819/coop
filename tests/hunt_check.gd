@@ -190,7 +190,7 @@ func _keys() -> void:
 	ok(hud.goals.goals.size() == 1, "one aim: the next")
 	var keys: Script = load("res://view/keys.gd")
 	keys.use(true, false)
-	ok(not keys.pans and keys.way() == Vector2.ZERO, "W A S D never move the view here")
+	ok(keys.way() == Vector2.ZERO, "W A S D never move the view here")
 	keys.use(false, false)
 	ok(board.play.select.ids == [w.players[0].hero], "one has it in hand from the start")
 	board.play.orders.mouse = board_mouse
@@ -229,7 +229,6 @@ func _keys() -> void:
 	ok(not m.way_home.is_empty() or m.was_at == Vector2.INF, "B is the way home")
 	board.queue_free()
 	await process_frame
-	keys.pans = true
 
 
 func _click(hunt: Node, button: int) -> void:

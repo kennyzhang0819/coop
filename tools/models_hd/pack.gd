@@ -44,7 +44,7 @@ func _init() -> void:
 		var said: Array[int] = [full / 3]
 		var house := Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and (d.has("b") or d.has("rail") or _named(d)))
 		var keep: Array = [KEEP[0], 0.28] if Defs.UNITS.values().any(func(d: Dictionary) -> bool: return d.get("art", "") == name and (d.has("rail") or _named(d))) else KEEP # a train is six at most, and all long thin things
-		for k in 2:
+		for k in 0 if Hd.has(name) and Hd.facts[name].has("stays") else 2: # a fortress loses teeth and banners in a coarser mesh, and has few triangles
 			var best := PackedInt32Array()
 			for l in im.get_surface_lod_count(0):
 				var got := im.get_surface_lod_indices(0, l)

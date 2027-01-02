@@ -100,9 +100,9 @@ const SUNNY := 15
 # Events of the sim: who draws them is `_on_<event>` in fx3d.gd
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone", "act"]
-const EVENTS_NONE := {"held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
+const EVENTS_NONE := {"blow": "view/stand/show.gd, as the next three", "sprout": "", "puffed": "", "node": "the tree, for the HUD", "cheer": "a clip of who cheers", "elite": "its trait shows it, view/fx_elites.gd", "wave": "for the HUD", "boss": "his bar, for the HUD", "cracks": "the bar of a gate, and its body", "breaks": "the bar of a gate; it falls by itself", "breach": "a piece of the fortress: its death and rubble", "side_lost": "told by the HUD", "ring_lost": "told by the HUD", "held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
 	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then",
-	"skill": "view/hunt/show.gd, as the next six", "blow": "", "sprout": "", "puffed": "", "hops": "", "node": "the bar", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
+	"skill": "view/hunt/show.gd, as the next six", "hops": "", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {
@@ -142,7 +142,7 @@ const STATES := {
 	"shown": {"over": [EYE, "red"]},
 }
 const STATES_SPECIAL := {"cloak": "a ghost", "egg": "an egg or a bud", "locking": "a line of aim", "canopy": "a ghost"}
-const STATES_NONE := {"ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "warping": "the bud of `egg` shows it",
+const STATES_NONE := {"stared": "view/stand/show.gd", "ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "warping": "the bud of `egg` shows it",
 	"shaded": "his shade shows it", "leap": "one sees him fly", "soft": "who made it so shows it", "shut": "nothing yet", "famine": "the cast shows it"}
 
 

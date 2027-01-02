@@ -206,7 +206,7 @@ func _taken() -> Array:
 	var out: Array = [hud.map_box.grow(hud.px(4)), hud.goals.box]
 	for list: Array in hud.walls.values():
 		out.append_array(list)
-	for part: Control in [hud.top, hud.minimap, hud.build, hud.card, hud.over]:
+	for part: Control in [hud.top, hud.minimap, hud.build, hud.card, hud.over] + (play.hunt.parts if play.hunt != null else []):
 		for s: Dictionary in part.spots:
 			out.append(s.r if s.id != "stock_ore" else s.r.grow_side(SIDE_LEFT, hud.px(60))) # the clock stands left of the ore
 	return out.filter(func(r: Rect2) -> bool: return r.has_area())

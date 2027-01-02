@@ -59,9 +59,9 @@ func _init() -> void:
 	var n := 0
 	for k: String in w.Defs.UNITS:
 		var d: Dictionary = w.Defs.UNITS[k]
-		if done.has(d.art) or d.has("resource") or d.has("ghost") or not only.is_empty() and not d.art in only:
+		if done.has(d.face) or d.has("resource") or d.has("ghost") or not only.is_empty() and not d.face in only:
 			continue
-		done[d.art] = true
+		done[d.face] = true
 		n += 1
 		if n % part[1] != part[0]:
 			continue
@@ -109,19 +109,19 @@ func _init() -> void:
 			if turn == 2:
 				img = await _small(vp, img)
 				if u.owner != 0 or Units.Dyes.OF.has(d.art):
-					_save(img, out, d.art)
+					_save(img, out, d.face)
 					break
 				var two: Array = []
 				for c: Color in [Color.BLACK, Color(GREY, GREY, GREY)]:
 					_dye(o.meshes, c)
 					two.append(await _small(vp))
 				var parts := apart(two[0], two[1])
-				_save(parts[0], out, d.art)
+				_save(parts[0], out, d.face)
 				if parts.size() > 1:
-					_save(parts[1], out + "/dye", d.art)
+					_save(parts[1], out + "/dye", d.face)
 				for c: String in real: # to hold against what the HUD makes of the two
 					_dye(o.meshes, Color(c))
-					(await _small(vp)).save_png("%s/%s_%s.png" % [out, d.art, c])
+					(await _small(vp)).save_png("%s/%s_%s.png" % [out, d.face, c])
 				_dye(o.meshes, Units.Dyes.owner(0))
 				break
 			var used := img.get_used_rect()

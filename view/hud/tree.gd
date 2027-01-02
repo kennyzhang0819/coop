@@ -139,7 +139,7 @@ func _node(me: String, id: String, st: int, lost := false) -> void:
 	if n.kind == "centre" and Brush.tex("people/%s_round" % me) != null:
 		_disc("people/%s_round" % me, mid, b * 0.94)
 	elif n.has("unit_id"):
-		Brush.picture(ci, Brush.kind(Defs.UNITS[n.unit_id].art), box.grow(-b * 0.10), tint)
+		Brush.picture(ci, Brush.kind(Defs.UNITS[n.unit_id].face), box.grow(-b * 0.10), tint)
 	else:
 		Brush.picture(ci, Brush.icon(n.icon), box.grow(-b * 0.22), tint)
 	var col := Brush.BAD if lost else (Brush.GOLD if had > 0 else (Color(Brush.CREAM, 1.0 if st > 0 else 0.75) if can_ else Color(Brush.DIM, 0.30)))

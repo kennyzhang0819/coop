@@ -84,10 +84,11 @@ static func load_all() -> void:
 		var full := {"art": k, "pre": "", "scale": 1.0, "armor": 0, "shield": 0, "attrs": [], "speed": 0.0, "sight": 9, "cost": [0, 0], "supply": 0,
 			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": "", "scheme": ""}
 		full.merge(d, true)
+		full["face"] = d.get("base", k) if full.scheme != "" else full.art # its portrait: who wears a commander's colours has one of its own
 		full["flesh"] = d.get("flesh", full.race) # what comes off it when it is hit: for the view only
 		if full.has("b"):
 			full["structure"] = true
-			full["r"] = float(full.b) / 2.0
+			full["r"] = maxf(full.b, full.b if full.get("drill", false) else full.get("bh", full.b)) / 2.0
 			if not full.attrs.has("structure"):
 				full.attrs = full.attrs + ["armored", "structure", "mech" if full.race in ["humans", "plants"] else "bio"]
 		for w: Dictionary in full.w:

@@ -23,7 +23,7 @@ var rng := RandomNumberGenerator.new()
 var size := Vector2i.ZERO
 var map := {}
 var land := PackedByteArray()
-var blocked := PackedByteArray() # 0 free, 1 rock, 2 building
+var blocked := PackedByteArray() # 0 free, 1 rock, 2 building, 3 a barrier: a piece of wall or a gate the enemy may break
 var astar := AStarGrid2D.new()
 var units: Array[Unit] = []
 var by_id := {}
@@ -55,7 +55,7 @@ var _next := PackedInt32Array() # per slot: the next one in its bucket
 var _px := PackedVector2Array()
 var _rad := PackedFloat32Array()
 var _mask := PackedByteArray() # as a target of the other side: 1 ground, 2 air, 4 a building, 0 none now
-var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building
+var _layer := PackedByteArray() # who pushes whom: 0 nobody, 1 ground, 2 air, 3 a building, 4 a hero (move.gd, _stride)
 var _pen := PackedFloat32Array()
 var _hurts := PackedByteArray() # whom it is a danger to: 1 ground, 2 air, 4 a building
 var _heft := PackedFloat32Array()
@@ -70,6 +70,9 @@ var _want := PackedVector2Array() # where it would go if nobody were in its way
 var _meet := PackedInt32Array() # tick somebody last came towards it
 var _hand := PackedFloat32Array() # 1 or -1: on which hand it has it
 var _off := PackedVector2Array() # and straight away from it
+var _bars: Array[Unit] = [] # the barriers that stand
+var _champions: Array[Unit] = []
+var _land := PackedInt32Array() # while there are barriers: which part of the land it stands in, -1 if nobody knows
 var _far := PackedByteArray() # whether it still has some way to go
 var _wait := PackedInt32Array() # tick it last had to wait for somebody who moves
 var _lean := PackedVector2Array() # and what that takes from its way
@@ -89,6 +92,7 @@ var explored := Image.new()
 var sees := PackedByteArray()
 var knows := PackedByteArray()
 var _discs := {}
+var fort: RefCounted = null # walls and gates, where there are some: sim/fort.gd
 var fields: Array = [] # [pos, radius, owner]
 var fields_changed := 0
 
@@ -244,14 +248,20 @@ func plot(kind: String, center: Vector2) -> Rect2i:
 	return Rect2i(roundi(center.x - w / 2.0), roundi(center.y - h / 2.0), w, h)
 
 
-func block(rect: Rect2i, on: bool) -> void:
+func block(rect: Rect2i, on: bool, what := 2) -> void:
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			if inside_map(Vector2i(x, y)) and land[x + y * size.x] != VOID:
-				blocked[x + y * size.x] = 2 if on else 0
+				blocked[x + y * size.x] = what if on else 0
 				astar.set_point_solid(Vector2i(x, y), on)
 	walls += 1
 	_remake(rect, on)
+
+
+## The cells of a gate one walks through: its plot without the posts at both ends.
+func way_of(u: Unit) -> Rect2i:
+	var rect := plot(u.kind, u.pos)
+	return rect.grow_individual(-1, 0, -1, 0) if rect.size.x > rect.size.y else rect.grow_individual(0, -1, 0, -1)
 
 
 func _survey() -> void:
@@ -260,6 +270,14 @@ func _survey() -> void:
 
 func _out(p: Vector2, _c: float) -> Vector2:
 	return p
+
+
+func _bar(_u: Unit, _on: bool) -> void:
+	pass
+
+
+func _land_of(_u: Unit) -> int:
+	return -1
 
 
 func _way_out(u: Unit) -> Vector2:
@@ -310,7 +328,12 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 		if u.structure:
 			_houses.append(u)
 	if u.structure:
-		block(plot(kind, at), true)
+		u.breach = float(u.d.get("breach", 0.0)) # before the cells know of it
+		block(plot(kind, at), true, 3 if u.breach > 0.0 else 2)
+		if u.d.has("way"): # a gate: sim/fort.gd sees to it that no enemy walks through
+			block(way_of(u), false)
+		if u.breach > 0.0:
+			_bar(u, true)
 		_renew_grounds()
 	elif not u.flies and free_at(at):
 		u.pos = _out(at, u.keep)
@@ -347,6 +370,7 @@ func _wear(u: Unit, kind: String) -> void:
 func _facts(u: Unit) -> void:
 	u.wet = true
 	u.armed = u.d.armed
+	u.half = Vector2(u.d.b, u.d.bh) / 2.0 if u.d.has("oblong") else Vector2(u.r, u.r)
 	u.flies = u.air or u.d.has("cliff")
 	u.girth = 0 if u.r <= 0.5 else 1 if u.r <= 1.0 else 2
 	u.keep = minf(u.r, 0.45) if u.girth == 0 else clampf(u.r * 0.85, 0.45, 0.85)
@@ -356,6 +380,7 @@ func _facts(u: Unit) -> void:
 	u.tall = u.d.get("tall", false)
 	u.ghost = u.d.has("ghost")
 	u.railed = u.d.has("rail")
+	u.champion = u.d.has("hero")
 	u.heavy = u.d.has("rooted") or u.d.has("rail")
 	u.helps = u.d.has("heal") or u.d.has("charge_up") or u.d.get("auto", {}).has("lock_on")
 	u.each_tick = u.structure or u.helps
@@ -451,6 +476,8 @@ func _put(u: Unit) -> void:
 		_held.resize(n)
 		_meet.resize(n)
 		_far.resize(n)
+		_land.resize(n)
+		_land[n - 1] = -2
 		_hand.resize(n)
 		_off.resize(n)
 		_foe.resize(n)
@@ -469,6 +496,9 @@ func _put(u: Unit) -> void:
 	_meet[u.slot] = -99
 	_foe[u.slot] = -99
 	_wait[u.slot] = -99
+	_land[u.slot] = -2
+	if u.champion:
+		_champions.append(u)
 	_enlist(u)
 	if u.inside == 0:
 		var c := _bucket(u.pos) + u.team * _cells
@@ -480,6 +510,7 @@ func _put(u: Unit) -> void:
 
 func _leave(u: Unit) -> void:
 	var s := u.slot
+	_champions.erase(u)
 	_who[s] = null
 	_mask[s] = 0
 	_layer[s] = 0
@@ -496,13 +527,17 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick:
-			layer = 2 if u.air else 1
+		elif u.up <= 0.0 and not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick:
+			layer = 4 if u.champion else 2 if u.air else 1
 		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis") and not u.buffs.has("leap")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
+	if u.breach > 0.0 and not u.armed:
+		m = 0 # nobody stops at a wall by himself, only whose way leads through it (move.gd, _break)
 	_rad[s] = u.r
 	_mask[s] = m
 	_layer[s] = layer
+	if not _bars.is_empty():
+		_land[s] = _land_of(u)
 	_pen[s] = u.pen
 	_hurts[s] = u.hurts
 	if u.varies or not u.buffs.is_empty():
@@ -600,8 +635,7 @@ func near(p: Vector2, reach: float, team: int) -> Array[Unit]:
 func gap(a: Unit, b: Unit) -> float:
 	if b.structure and not b.d.has("resource"):
 		# to the edge of its square, not of a circle
-		var h := b.r
-		return Vector2(maxf(absf(a.pos.x - b.pos.x) - h, 0.0), maxf(absf(a.pos.y - b.pos.y) - h, 0.0)).length() - a.r
+		return Vector2(maxf(absf(a.pos.x - b.pos.x) - b.half.x, 0.0), maxf(absf(a.pos.y - b.pos.y) - b.half.y, 0.0)).length() - a.r
 	return a.pos.distance_to(b.pos) - a.r - b.r
 
 

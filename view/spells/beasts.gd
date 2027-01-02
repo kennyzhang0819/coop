@@ -325,7 +325,7 @@ static func change_beasts(s: S, u: RefCounted, e: Dictionary) -> void:
 
 static func changed_beasts(s: S, u: RefCounted) -> void:
 	var g: Vector3 = s.fx.body_of(u, 0.0)
-	if u.d.has("like") or u.kind in ["snapper", "croc"]: # in or out of the ground
+	if u.d.has("like") or s.fx.fights_as(u.d, u.kind) in ["snapper", "croc"]: # in or out of the ground
 		s.lay(S.HOLE, S.EARTH, g, u.r * 0.7, u.r + 0.45, 5.0)
 		s.film(S.DIRT, S.DUST, g, u.r * 0.8, u.r + 0.5, 0.55, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 		s.film(S.RING, S.DUST, g + Vector3(0, 0.08, 0), u.r + 0.2, u.r + 0.9, 0.55, 0.05, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))

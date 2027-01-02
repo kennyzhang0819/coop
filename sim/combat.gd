@@ -34,6 +34,8 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 			if p.up("long_reeds"): r += 2.0
 		"guard_tower":
 			if p.up("h_range"): r += 1.0
+	if u.up > 0.0:
+		r += 1.0
 	if u.inside != 0:
 		r += 1.0 + (1.0 if p.up("h_range") else 0.0)
 	return r
@@ -145,6 +147,7 @@ func _nearest(u: Unit, look: float, team: int, still: bool) -> int:
 	var ey := p.y - cy * BUCKET
 	var edge := minf(minf(ex, BUCKET - ex), minf(ey, BUCKET - ey)) - BUCKET # to the first ring, less one bucket
 	var off := team * _cells
+	var mine := _land[u.slot] if not _bars.is_empty() and not u.flies else -2 # behind a wall only who can be shot from here
 	for ring in 30:
 		if ring > 0:
 			var least := edge + ring * BUCKET
@@ -167,7 +170,7 @@ func _nearest(u: Unit, look: float, team: int, still: bool) -> int:
 								score += CLASS
 							if score < low:
 								var t := _who[s]
-								if t.id != shun and (not still or _can_now(u, t)):
+								if t.id != shun and (not (still or mine != -2 and _land[s] != mine and _land[s] != -2 and _layer[s] != 2) or _can_now(u, t)):
 									low = score
 									best = s
 									cut = minf(cut, low + r + 1.6)
@@ -199,6 +202,8 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 	if t != null and (t.hp <= 0.0 or t.team != 1 - u.team or t.inside != 0 or _mask[t.slot] == 0 or (leash < INF and t.pos.distance_to(from) > leash)):
 		t = null
 		u.tgt = 0
+	if t == null and u.sap != 0 and tick < u.dull: # before a wall nobody looks round at every step
+		return false
 	if t == null or tick >= u.next_look:
 		# who looks further than it shoots has time
 		u.next_look = tick + (STRIDE * 4 if t != null else STRIDE * 2 if chase >= 3.0 else STRIDE)
@@ -225,6 +230,7 @@ func engage(u: Unit, chase: float, from := Vector2.INF) -> bool:
 					u.near_d = INF
 	if t == null:
 		u.tgt = 0
+		u.dull = tick + 12 + (u.slot & 3)
 		return false
 	u.tgt = t.id
 	return attack(u, t, chase > 0.0)
@@ -263,7 +269,12 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 		if free_at(foot) and clear_way(u.pos, foot):
 			go(u, foot)
 			return true
-	go(u, t.pos, 0.1, reach + u.r + t.r)
+	if fort != null and u.team == 1 and not u.flies:
+		var bar: Unit = fort.between(self, u, t)
+		if bar != null and bar != t:
+			u.tgt = bar.id
+			return attack(u, bar, follow)
+	go(u, t.pos, 0.1, reach + u.r + (t.r if t.half.x == t.half.y else minf(t.half.x, t.half.y)))
 	if not u.moving and not u.flies and not u.rooted and not u.path.is_empty() and u.path_i >= u.path.size() - 1 and u.pos.distance_to(u.path[-1]) < 0.1:
 		u.penned = tick + TICK * 5 # this is as near as it gets
 	return true

@@ -57,7 +57,7 @@ func _draw() -> void:
 		_round(Vector2(x[i], y), px(SKILL / 2.0), Brush.icon(s.icon), LETTERS[id], id, s.err == "", s.left, s.cd)
 		if s.n >= 0: # how often, if more than once
 			_dots(Vector2(x[i], y + px(SKILL / 2.0 - 3.0)), s.n, 2)
-		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Ready again after", "%d s" % int(s.cd)]]})
+		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
 	# who can be called
 	var b := px(CALL / 2.0)
 	var at := Vector2(x[3] + px(SKILL / 2.0 + 34.0) + b, hud.view.y - px(30.0) - b)
@@ -93,7 +93,7 @@ func _monster(w: RefCounted, m: RefCounted, delta: float) -> void:
 	var r := px(FACE / 2.0)
 	var box := Rect2(mid - Vector2(r, r), Vector2(r, r) * 2.0)
 	Brush.frame(self, "a_dab", box.grow(px(7)))
-	Brush.picture(self, Brush.kind(w.Defs.UNITS[me.c.hero.kind].art), box.grow(-px(13)), Color.WHITE if h != null else Color(0.3, 0.3, 0.34))
+	Brush.picture(self, Brush.kind(w.Defs.UNITS[me.c.hero.kind].face), box.grow(-px(13)), Color.WHITE if h != null else Color(0.3, 0.3, 0.34))
 	var part: float = h.hp / h.hp_max if h != null else 0.0
 	_life = maxf(part, _life - delta * 0.5) if Settings.motion and h != null else part
 	var ring := r - px(3)
@@ -111,8 +111,8 @@ func _monster(w: RefCounted, m: RefCounted, delta: float) -> void:
 	draw_circle(low_, px(13), Color(0.07, 0.05, 0.06, 0.95), true, -1.0, true)
 	draw_circle(low_, px(13), EMBER, false, px(1.5), true)
 	Brush.text(self, low_, str(me.hero_level), hud.font_px(18), EMBER, 0, true)
-	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "Kills inside its circle count twice.",
-		"lines": [["Life", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Comes back", ""], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
+	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "Kills inside its circle count twice. Select it and follow it with the camera.",
+		"lines": [["Health", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Returns after", "%d s" % ceili((me.hero_back - w.tick) * w.DT)], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
 
 
 func _arc(mid: Vector2, r: float, part: float, col: Color, wide: float) -> void:
@@ -152,7 +152,7 @@ func _round(mid: Vector2, r: float, pic: String, key: String, id: String, can: b
 func _call(w: RefCounted, t: Dictionary, n: int, mid: Vector2, b: float) -> void:
 	var kind: String = t.kind
 	var locked: bool = t.err.begins_with("Needs")
-	_round(mid, b, Brush.kind(t.art), "" if locked else str(n), kind, t.err == "", t.left if t.charges == 0 and not locked else 0.0, t.back)
+	_round(mid, b, Brush.kind(w.Defs.UNITS[t.kind].face), "" if locked else str(n), kind, t.err == "", t.left if t.charges == 0 and not locked else 0.0, t.back)
 	if locked: # the size it waits for
 		Brush.text(self, mid, t.err.get_slice("size ", 1), hud.font_px(22), EMBER, 0, true, true)
 	else:

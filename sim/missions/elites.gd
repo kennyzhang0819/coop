@@ -10,7 +10,7 @@ var all: Array = [] # {id, trait, next}
 
 func add(w: RefCounted, u: RefCounted, what: String) -> void:
 	var t: Dictionary = d[what]
-	u.gift = what
+	u.trait_ = what
 	u.tag = "elite"
 	u.hp_max = u.hp_max * float(d.life) + float(d.more)
 	u.hp = u.hp_max
@@ -54,5 +54,5 @@ func step(w: RefCounted) -> Array:
 
 ## One who explodes marks the circle first: one can walk out of it.
 func fell(w: RefCounted, u: RefCounted) -> void:
-	if u.gift == "exploding":
+	if u.trait_ == "exploding":
 		w.mission.bosses.mark(w, u, u.pos, d.exploding.burst)
