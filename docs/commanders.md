@@ -210,10 +210,12 @@ The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything 
 - A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin` takes `nodes`: a Dictionary `{id: points}` is a whole profile, and what its tree has not opened stays shut (`player.shut`, and powers not in it are gone from his bar); an Array of ids is for checks and tools, these on top of everything open; `"all"` all with all points. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research, `opens` is the power or late unit of a node, `each` what a point of mastery brings (`power` cooldowns, `units` health, shield, speed or haste, `mod` a rule: `player.mod("dig")`). Whatever else a node does is asked for where the rule is.
 - `world.power_left(owner, k)` says how long until a power can be called: one may be kept twice (`keep`), and the First Beam may be moved while it burns.
 - Near the Standard and near the Alpha units are faster by `u.spur` and `u.spur_walk`, looked up every half second and not by a buff, or each of them would have to think every tick.
-- Balance stands without nodes; `nodes=all` of `tools/play_mission.gd` shows what they add.
-- `tests/nodes_check.gd` runs every full branch, and all twelve, through a fight.
+- Balance stands at level 1, with the first power alone; `nodes=` of `tools/play_mission.gd` shows what the rest adds.
+- `tests/nodes_check.gd` runs each commander at level 1, with two trees laid at random and full of mastery, and with everything, through a fight.
 
 ## Measured
+
+**At level 1**, the first power alone and no late unit, the script (`nodes=none early=1`) won all 18 games on Normal: each commander, the three missions, seeds 1 and 2 (2 January 2027, before drills dug by themselves). What follows is older, with all four powers open and the twelve nodes there were then.
 
 Night Freight as it is now (the large foundry, from one hall and twelve workers), by the scripted player: he attacks on the way, leaves a third of the army at home, calls each power as it is ready. 1 January 2027, seeds 1 to 3, games won of three:
 

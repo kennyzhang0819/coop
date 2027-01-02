@@ -122,7 +122,7 @@ func t_profile() -> void:
 
 
 func with_profile(me: String, points: Dictionary) -> void:
-	field(me, "marshal", "hard", points)
+	field(me, "shepherd" if me != "shepherd" else "gardener", "hard", points)
 	rich()
 
 

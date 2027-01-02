@@ -86,7 +86,7 @@ Milestone: Night Freight won and lost, start to finish.
 
 - [x] A paper of ten beings who could lead: [roster.md](roster.md)
 - [ ] The owner picks three
-- [ ] One tree a commander, from a centre outwards: powers, alterations, units and mastery points
+- [x] One tree a commander, from a centre outwards: powers, alterations, units and mastery points ([commanders.md](commanders.md)); the page for it is drawn plainly and waits for the HUD
 - [ ] No races any more: each commander his own units, houses and upgrades
 
 ### Before any further mission (the owner, 1 January 2027)
