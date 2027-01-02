@@ -9,6 +9,7 @@ extends "res://tools/opening.gd"
 ## push=1: on the layout of tools/maps_push.py.
 ## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
 ## nodes=all or nodes=m_kit,m_y_dig:12: with those of the commander; without it as at level 1, with the first power only. nodes=powers: all four, and the late units. powers=0: he calls nothing down from the top bar.
+## dare=0.8: it goes for a stronghold with four fifths of the army it thinks it needs.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 const Profile := preload("res://view/profile.gd")
@@ -17,7 +18,7 @@ var spent := 0.0
 
 
 func _defaults() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "push": "0"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "dare": "1", "push": "0"})
 
 
 func _run() -> void:
@@ -107,7 +108,7 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 		var least := INF
 		for q: Dictionary in m.marks(w):
 			var v: Array = m.hamlets.filter(func(x: Dictionary) -> bool: return x.at == q.p)
-			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(m.d.guards[w.difficulty]) / 20.0 + 5.0
+			var need := 70.0 if v.is_empty() else _needs(v[0].hold) if v[0].has("hold") else float(v[0].d.guard) * float(m.d.guards[w.difficulty]) / 20.0 + 5.0
 			if army < need or q.what == "lair" and m.is_night:
 				continue
 			var far: float = q.p.distance_to(mid) + (0.0 if v.is_empty() or v[0].d.road < 0 else 25.0 * v[0].d.road)
@@ -115,6 +116,8 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 				least = far
 				best = q.p if v.is_empty() else w.unit(v[0].ids[0]).pos
 		return best
+	if o.game == "two_ways":
+		return _next_hold(army, mid, home)
 	var b: RefCounted = w.unit(m.bell)
 	if b == null:
 		return home
@@ -135,7 +138,11 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 	var left: float = m.d.assaults[m.next].at - w.tick / 20.0 if m.next < m.d.assaults.size() else 0.0
 	if left < mid.distance_to(b.pos) / 2.8 - 20.0:
 		return b.pos
-	if o.feeders == "1":
+	if not m.holds.all.is_empty():
+		var hold := _next_hold(army, mid, home) if left > 45.0 and o.feeders == "1" else Vector2.INF
+		if hold != Vector2.INF and (hold.distance_to(mid) < 30.0 or left > hold.distance_to(b.pos) / 2.2):
+			return hold
+	elif o.feeders == "1":
 		for i in [0, 2, 1]:
 			if m._standing(w, i):
 				var f: Dictionary = m.feeders[i]
@@ -145,6 +152,47 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 	if army < 12.0 and left > 60.0:
 		return Vector2.INF
 	return b.pos
+
+
+## On the push land it goes only for lines it has a way to: over a bridge, through the works' wall.
+func _open_line(y: float) -> bool:
+	if not w.mission.d.get("by_road", false) or y > 130.0:
+		return true
+	var need: Array = ["the eastern bridge", "the middle bridge", "the western bridge"] if y > 80.0 else ["the long ramp", "the cold ramp"]
+	return w.mission.holds.all.any(func(h: Dictionary) -> bool: return h.taken and h.name in need)
+
+
+func _needs(h: Dictionary) -> float:
+	return minf((h.most * 1.1 + h.guns.size() * 2.5) * (0.5 + 0.17 * h.tier) * float(o.dare), float(o.cap) * 0.8)
+
+
+## The strongholds: the nearest it can take, and until then it waits at home. `INF` if it is too weak for any: to the camps.
+func _next_hold(army: float, mid: Vector2, _home: Vector2) -> Vector2:
+	var best := {}
+	var least := INF
+	for h: Dictionary in w.mission.holds.all:
+		if h.taken:
+			continue
+		var need := _needs(h)
+		if army < (need * 0.5 if h.at.distance_to(mid) < 24.0 else need):
+			continue
+		var far: float = h.at.distance_to(mid) + h.tier * 12.0
+		if far < least:
+			least = far
+			best = h
+	if best.is_empty():
+		return Vector2.INF
+	var g: Array = (best.guns + best.houses).filter(func(id: int) -> bool: return w.unit(id) != null)
+	if best.at.distance_to(mid) > 30.0 or g.is_empty():
+		var boss: RefCounted = w.unit(best.boss)
+		return boss.pos if g.is_empty() and boss != null else best.at
+	var near := INF
+	var to: Vector2 = best.at
+	for id: int in g: # one gun after the other, from the front
+		if w.unit(id).pos.distance_to(mid) < near:
+			near = w.unit(id).pos.distance_to(mid)
+			to = w.unit(id).pos
+	return to
 
 
 func _march(us: Array, mid: Vector2) -> void:
@@ -219,6 +267,8 @@ func _farm() -> void:
 	var goal := Vector2.INF
 	var close := INF # the train that is nearest to getting away comes first, the mail only if there is no other
 	for m: Dictionary in w.mission.marks(w):
+		if not m.what in ["train", "mail", "gate"] or not _open_line(m.p.y):
+			continue
 		var at: Vector2 = m.p
 		var far := at.x + (0.0 if m.what == "train" else 1000.0)
 		if far < close:
@@ -238,6 +288,8 @@ func _farm() -> void:
 		for h: RefCounted in w._houses:
 			if h.kind == "blight_hall" and h.hp > 0.0 and (goal == Vector2.INF or h.pos.distance_to(mid) < goal.distance_to(mid)):
 				goal = h.pos
+	if goal == Vector2.INF and w.mission.d.get("by_road", false):
+		goal = _next_hold(us.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.supply, 0.0), mid, mid)
 	if goal == Vector2.INF:
 		if o.camps == "1":
 			super()

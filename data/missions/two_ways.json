@@ -1,0 +1,23 @@
+{
+"name": "Two Ways",
+"order": 9,
+"open": false,
+"map": "foundry",
+"minutes": "12 to 15",
+"text": "The Blight has dug in across the works. Break its strongholds one after the other, and the heart at the end.",
+"aims": ["Take the heart on the casting floor", "Keep your hall standing", "Bonus: take every stronghold"],
+"hold_bodies": 0.6,
+"holds": [
+{"name": "the yard below the hill", "at": ["foot of ramp 2", 8, 9], "size": "small", "tier": 1},
+{"name": "the coke dock", "at": ["the coke dock", 0, -4], "size": "small", "tier": 2, "boss": "howler"},
+{"name": "the middle crossing", "at": ["the middle crossing", 10, 13], "size": "small", "tier": 2},
+{"name": "the coke ovens", "at": ["foot of ramp 4", -6, 0], "size": "strong", "tier": 2},
+{"name": "the long siding", "at": ["the middle crossing", 54, 13], "size": "strong", "tier": 2},
+{"name": "the eastern crossing", "at": ["the eastern crossing", -1, 12], "size": "strong", "tier": 3},
+{"name": "the heart on the casting floor", "at": ["the casting floor", 3, -6], "size": "heart", "tier": 4, "boss": "tall_one", "boss_hp": {"casual": 0.8, "normal": 1.6, "hard": 2.2, "brutal": 3.0}}
+],
+"warn": 45,
+"waves": [[150, 130], [285, 300], [420, 550], [555, 900], [690, 1300], [825, 1800]],
+"again": 135,
+"from": ["the western bridge", 0, 44]
+}

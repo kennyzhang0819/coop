@@ -99,7 +99,7 @@ const SUNNY := 15
 # Events of the sim: who draws them is `_on_<event>` in fx3d.gd
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone", "act"]
-const EVENTS_NONE := {	"breach": "a piece of the fortress: its death and rubble", "side_lost": "told by the HUD", "ring_lost": "told by the HUD",
+const EVENTS_NONE := {"held": "a stronghold is taken: words, for the HUD", "breach": "a piece of the fortress: its death and rubble", "side_lost": "told by the HUD", "ring_lost": "told by the HUD",
 "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
 	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then"}
 
