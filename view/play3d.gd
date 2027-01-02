@@ -27,7 +27,7 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
-var hunt: Control # hunt.gd or stand.gd, only in modes with one hero: docs/hunt.md, docs/heroes.md
+var hunt: Control # hunt.gd or stand.gd, only in such a mode: docs/hunt.md, docs/stand.md
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}

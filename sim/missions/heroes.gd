@@ -200,6 +200,11 @@ func prey(w: RefCounted, u: RefCounted, p: Vector2, far: float) -> RefCounted:
 	return best
 
 
+## For the aim: whom a skill of shape `unit` would take.
+func aimed_at(w: RefCounted, k: String, p: Vector2) -> RefCounted:
+	return prey(w, it(w), p, h.skills[k].range) if it(w) != null else null
+
+
 # --- the blows ---
 
 func force(w: RefCounted) -> float:

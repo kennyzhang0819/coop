@@ -250,8 +250,8 @@ func draw_end() -> void:
 	var m: RefCounted = w.mission
 	var won: bool = menu.over == "won"
 	menu.draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.04, 0.03, 0.028, 0.45))
-	var wide := 760.0
-	var tall := 560.0
+	var wide := 860.0
+	var tall := 540.0
 	var x := (size.x - wide) / 2.0
 	var y := (size.y - tall) / 2.0
 	glass(x, y, wide, tall)

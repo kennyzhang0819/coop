@@ -82,6 +82,7 @@ var returned := false # came back once already
 var armed := false
 var flies := false # goes over rock
 var girth := 0 # which ways are wide enough, see ways.gd
+var half := Vector2.ZERO # of a building, to its edges
 var keep := 0.4 # how near its middle comes to rock
 var stays := false
 var lively := false # something of its own goes on each tick
@@ -126,6 +127,9 @@ var m_speed := 1.0
 var m_attack := 1.0
 var m_armor := 0.0
 var lifted := false
+
+var up := 0.0 # how high above the ground it stands, on a wall: sim/fort.gd
+var open := false # a gate with one of its own side in it, for who draws it
 
 var built := 1.0 # share of a building that is done
 var queue: Array = []

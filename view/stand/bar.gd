@@ -29,7 +29,7 @@ func _draw() -> void:
 		_round(Vector2(x[i], y), px(SKILL / 2.0), Brush.icon(s.icon), LETTERS[id], id, s.err == "", s.left, s.cd)
 		if s.get("n", -1) >= 0:
 			_dots(Vector2(x[i], y + px(SKILL / 2.0 - 3.0)), s.n, maxi(2, s.n))
-		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
+		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt.take(id), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
 
 
 ## The edge of the screen, red while he is low: it beats faster the lower he is.
@@ -66,7 +66,7 @@ func _hero(h: Dictionary, delta: float) -> void:
 	_nature(Vector2(mid.x, mid.y + r - px(4)))
 	if not there:
 		Brush.text(self, mid, str(ceili(h.back)), hud.font_px(38), Brush.CREAM, 0, true, true)
-	_spot(mid, r, "hero", hunt.follow_or_not, func() -> Dictionary: return {"name": h.name, "key": "F", "text": "The camera follows your hero. Press again to let go.",
+	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": h.name, "key": "F", "text": "The camera follows your hero. Press again to let go.",
 		"lines": [["Health", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if there else ["Returns after", "%d s" % ceili(h.back)]]})
 
 

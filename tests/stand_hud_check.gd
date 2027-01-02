@@ -1,5 +1,6 @@
 extends SceneTree
-## Last Stand's screen: hero, four skills, the tree at the lower right, clock, gates; keys and clicks. ## godot --headless --path . -s tests/stand_screen_check.gd
+## Last Stand's screen: hero, four skills, the tree at the lower right, clock, gates; keys and clicks.
+## godot --headless --path . -s tests/stand_hud_check.gd
 
 const Brush := preload("res://view/hud/brush.gd")
 const Keys := preload("res://view/keys.gd")
