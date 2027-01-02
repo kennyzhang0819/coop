@@ -23,6 +23,7 @@ var waves := 0
 var next_wave := 0
 var heart: Dictionary
 var earned := 0.0
+var slayer: RefCounted # combat.gd sets it
 var _purse: Array = [] # [place, ore] of the last half second
 var _ore_part := 0.0
 var _level := 1
