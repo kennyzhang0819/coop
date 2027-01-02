@@ -31,6 +31,7 @@ var hero_level := 1
 var kills := 0
 var lost := 0
 var mined := 0.0
+var plans := [] # drills and pumps that wait for ore: [{k, p}]
 var pinged := -99 # the tick of the last ping
 
 
@@ -42,11 +43,6 @@ func plays() -> bool:
 func takes(piece: String, more := {}) -> void:
 	kit[piece] = Defs.KITS[piece].duplicate()
 	kit[piece].merge(more, true)
-	if piece == "auto_pumps" and c.has("gas"):
-		for k: String in [c.gas, c.worker]:
-			kinds[k] = kinds.get(k, Defs.UNITS[k]).duplicate()
-		kinds[c.gas].text = "Stands on a vent, and works by itself: no workers needed."
-		kinds[c.worker].text = "Builds, and mines ore. Two a patch are enough."
 
 
 func mod(what: String) -> float:

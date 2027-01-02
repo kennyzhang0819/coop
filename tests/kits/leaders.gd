@@ -126,6 +126,22 @@ func with_profile(me: String, points: Dictionary) -> void:
 	rich()
 
 
+## Deep Shafts bring more out of the same drill.
+func t_digging() -> void:
+	var got: Array = []
+	for points: Dictionary in [{}, {"m_y_dig": 30}]:
+		with_profile("marshal", points)
+		house("citadel", 0.5)
+		w.spawn("ore", 3, MID + Vector2(7, 0.5))
+		eq(w.command(0, {"c": "build", "k": "ore_drill", "p": MID + Vector2(7, 0.5)}), "", "a drill")
+		run(float(Defs.UNITS.ore_drill.time) + 1.0)
+		var had: float = w.players[0].ore
+		run(60)
+		got.append(w.players[0].ore - had)
+	ok(got[0] > 20.0, "digs")
+	eq(got[1] / got[0], 1.15, "30 points, 15% more", 0.01)
+
+
 ## Changes that are only numbers of a power.
 func t_numbers() -> void:
 	with("marshal", ["m_far", "m_seven", "m_dawn", "m_stim", "m_servos"])

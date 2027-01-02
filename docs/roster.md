@@ -59,7 +59,7 @@ If beasts should be in from the start, the Long Hunger takes Underneath's place 
 
 - **Silhouette**: a tall case with no clock in it; where the face should be a ring of hands, all of other lengths, all right; a pendulum swings through it that is now and then on the wrong side. **Material**: oiled steel, white enamel, screws. **Light**: amber, behind the numbers. **Moves**: in ticks; between two of them it has already been there.
 - **Only it**: **Turn Back**. Whoever of yours stands in the circle goes back to where he stood 6 s ago, with the health he had then. Who fell in it in that time stands up again. So one walks in, learns what is there, and has not been there yet.
-- **Kit**: `double_shift`, `auto_pumps`. What a clock does twice, it does by itself.
+- **Kit**: `double_shift`: whatever makes clocks makes two at once.
 
 | Unit | Body now | What for |
 | --- | --- | --- |

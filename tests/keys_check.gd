@@ -123,7 +123,7 @@ func _cards(me: String) -> void:
 		if u == null:
 			continue
 		play.select.put([u.id])
-		for page: String in (["", "larvae"] if d.get("hall", false) else ["", "build", "late"] if d.has("worker") else [""]):
+		for page: String in (["", "larvae", "build"] if d.get("hall", false) else [""]):
 			for q: Array in SETS:
 				Keys.use(q[0], q[1])
 				play.card.page = page
@@ -197,17 +197,6 @@ func _wasd() -> void:
 	play.select.put([])
 	_key(KEY_F3)
 	ok(play.select.ids.size() == 1 and hud.work_of(play.select.them()[0]).idle, "F3: an idle house")
-	# workers who stand about
-	var folk: Array = world.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0)
-	ok(hud.helpers().all(func(h: Dictionary) -> bool: return h.id != "idlers"), "no entry for idle workers while all are at work")
-	world.command(0, {"c": "order", "units": [folk[0].id], "o": {"t": "stop"}})
-	for i in 10:
-		world.step()
-	var entry: Array = hud.helpers().filter(func(h: Dictionary) -> bool: return h.id == "idlers")
-	ok(entry.size() == 1 and entry[0].text == "1", "one stands about: it is there")
-	play.select.put([])
-	_key(KEY_F4)
-	ok(play.select.ids == [folk[0].id], "F4 takes him")
 	play.orders.mouse = Vector2(800, 400)
 	var n: int = world.events.size()
 	_key(KEY_G, true, true)

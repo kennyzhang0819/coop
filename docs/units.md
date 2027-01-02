@@ -73,12 +73,12 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 
 ## Different on purpose
 
-- **No supply or power, workers who begin a house and need not stay with it, and repair nothing**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
+- **No supply or power, no workers: drills and pumps dig by themselves**, one army cap, camps: [gameplay.md](gameplay.md). What stands above about SCV, Drone, Probe, Supply Depot and Pylon is only their bodies now.
 - **No friendly fire by accident.** No splash and no area hurts one's own side or the other player: not the Howitzer, nor storms, nukes, bile or the Burstpod's ball. In a mission for two it would only spoil the fun. On purpose one can attack anybody: docs/sim.md, Shooting at one's own side. Walls still stop everybody.
 - **One line of upgrades per people** for weapons and one for armor, instead of ground, air, melee and range apart. Steps are a tenth of the damage, rounded, and the bonus grows the same way.
 - **Modes and tech**: the dens' tiers are upgrades of the player (`hive1`, `hive2`), so a lost den does not take them away. Fast Growth makes Bowers 30% faster. With the Gardener's kit growing takes 3.6 s.
 - **Commanders' own rules**, and nodes that change units: [commanders.md](commanders.md).
-- **Larvae, warping in, pods, pumps without workers, two at a time**: no faction has them, a commander does (`data/kits.json`). Warping works near any finished hall of the two players too.
+- **Larvae, warping in, pods, two at a time**: no faction has them, a commander does (`data/kits.json`). Warping works near any finished hall of the two players too.
 - **Lairs, orbitals, reactors and tech labs** do not exist as buildings; two at a time stands for them.
 - **Called units and powers** cost no supply, and nobody counts as lost when their time is up.
 - **The guard, the hero and pods** are ours; see below.
@@ -93,7 +93,6 @@ What differs in how they behave, one line per unit. **Their numbers, beside Star
 | The Standard, and stripes | Strong and clear. One Standard at a time; a stripe heals 30%, so a veteran pulled back in time is worth it |
 | Hero, 45 s after he falls, and the pack faster near him | Strong. A level needs 12 supply of kills times his level, 540 in all for level 10: about a whole mission |
 | Dens with larvae, six at most | Strong |
-| Pumps without workers | Saves three workers a pump, and brings 90 a minute instead of 158. At 120 he was richer than the Shepherd at four minutes |
 | Guard that saves the dying | The strongest of all: 100 shield a minute for every unit, also on 1 health. Clear as soon as it is seen |
 | Shields that come back in fields | Clear: one steps back into the field. 5 a second, not when it has fallen |
 | Gunships, Wolves, Stampede, Daybreak | Clear. Daybreak does some 200 a second for 60 s: the best of the twelve by far |

@@ -70,7 +70,7 @@ func _of_camp(c: Dictionary) -> Array[Unit]:
 
 
 func _callers(p: Vector2, reach: float) -> Array[Unit]:
-	return near(p, reach, 0).filter(func(u: Unit) -> bool: return not u.ghost and not u.odd and not _soft(u))
+	return near(p, reach, 0).filter(func(u: Unit) -> bool: return not u.ghost and not u.odd)
 
 
 func _keep_camps() -> void:

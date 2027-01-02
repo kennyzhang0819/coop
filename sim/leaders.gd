@@ -95,7 +95,7 @@ func _lead() -> void:
 			"shepherd":
 				for h: Unit in _alphas(p):
 					for o in near(h.pos, float(Defs.RULES.pack.r), p.team):
-						if o.owner == p.id and not o.structure and not o.worker and not o.d.has("hero"):
+						if o.owner == p.id and not o.structure and not o.d.has("hero"):
 							_spur(o, Defs.RULES.pack.haste, Defs.RULES.pack.haste, spurred)
 				if p.up("s_nectar"):
 					_nectar(p)
@@ -125,7 +125,7 @@ func _alphas(p: RefCounted) -> Array:
 
 ## New ones come to the Standard while it stands.
 func _post(b: Unit, kind: String) -> Vector2:
-	if not players[b.owner].kit.has("drop_pods") or Defs.UNITS[kind].has("worker"):
+	if not players[b.owner].kit.has("drop_pods"):
 		return Vector2.INF
 	var z := _running(b.owner, "p_standard")
 	return z.pos if not z.is_empty() else Vector2.INF
@@ -244,7 +244,7 @@ func _army_has_room(p: RefCounted, kind: String) -> bool:
 func _fell(t: Unit, u: Unit, tag: String) -> void:
 	if u != null and u.team != t.team and u.owner < 2 and not t.mirage and not t.d.has("ghost"):
 		var his: RefCounted = players[u.owner]
-		if his.commander == "marshal" and not u.structure and not u.worker and u.dies == 0 and not u.mirage and u.level < STRIPES.size() and u.hp > 0.0 and u.d.supply > 0:
+		if his.commander == "marshal" and not u.structure and u.dies == 0 and not u.mirage and u.level < STRIPES.size() and u.hp > 0.0 and u.d.supply > 0:
 			u.worth += maxf(0.5, float(t.d.supply))
 			if u.worth >= STRIPES[u.level] * maxf(1.0, float(u.d.supply)):
 				_stripe(u, u.level + 1)
