@@ -127,7 +127,7 @@ func friends() -> void:
 	await frame()
 	ok(play.pointer.shape == "aim_dim", "the pointer is dim over whom they cannot hit")
 	await click(body(fly))
-	ok(say() == "Cannot hit flyers" and tank.orders.is_empty() and not play.orders.aim.is_empty(), "and a click says why")
+	ok(say() == "Cannot hit air units" and tank.orders.is_empty() and not play.orders.aim.is_empty(), "and a click says why")
 	await key(KEY_ESCAPE)
 
 
