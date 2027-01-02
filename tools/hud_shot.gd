@@ -115,7 +115,7 @@ func _init() -> void:
 		if "tip" in q: # on the last square of the card, and a power
 			for part: Control in play.hud._parts:
 				for s: Dictionary in part.spots:
-					if s.id in ["stim", "snipe", "archer", "archer_range"]:
+					if s.id in ["stim", "snipe", "archer", "motor_pool"]:
 						play.orders.mouse = s.r.get_center()
 			play.hud.stale()
 			play.hud.update(0.0)
@@ -302,6 +302,7 @@ func _building(scene: String) -> void:
 
 
 func _select(scene: String) -> void:
+	play.card.page = ""
 	play.hud.menu.open(false)
 	play.hud.Keys.use(false, false)
 	play.orders.quit_aim()
@@ -474,6 +475,7 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"build", "late":
-			play.orders.build_page()
-			play.card.page = scene
+		"build": # the row of houses over the minimap, with an army in hand
+			play.select.put(ours)
+			play.card.page = "build"
+			play.hud.build._part = 1.0

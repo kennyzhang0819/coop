@@ -10,6 +10,7 @@ const MapPart := preload("res://view/hud/map.gd")
 const OverPart := preload("res://view/hud/over.gd")
 const MenuPart := preload("res://view/hud/menu.gd")
 const BossPart := preload("res://view/hud/bosses.gd")
+const BuildPart := preload("res://view/hud/build.gd")
 const GoalsPart := preload("res://view/hud/goals.gd")
 const NAMES := {"light": "Light", "armored": "Armored", "bio": "Biological", "mech": "Mechanical", "psionic": "Psionic", "massive": "Massive", "structure": "Structure"}
 
@@ -23,6 +24,7 @@ var minimap: MapPart
 var top: TopPart
 var goals: GoalsPart
 var bosses: BossPart
+var build: BuildPart
 var over: OverPart
 var menu: MenuPart
 var short := {} # what was missing a moment ago -> how much
@@ -95,9 +97,10 @@ func _ready() -> void:
 	top = TopPart.new(self)
 	goals = GoalsPart.new(self)
 	bosses = BossPart.new(self)
+	build = BuildPart.new(self)
 	over = OverPart.new(self)
 	menu = MenuPart.new(self)
-	_parts = [panel, card, minimap, top, goals, bosses, over, menu]
+	_parts = [panel, card, minimap, build, top, goals, bosses, over, menu]
 	for c: Control in _parts:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.focus_mode = Control.FOCUS_NONE
@@ -143,6 +146,7 @@ func begin() -> void:
 	over.clear()
 	goals.clear()
 	bosses.clear()
+	build.clear()
 	minimap.begin()
 	_lay_out()
 
@@ -166,6 +170,7 @@ func font_px(v: float) -> int:
 func update(delta: float) -> void:
 	over.age(delta)
 	bosses.age(delta)
+	build.age(delta)
 	var now := Time.get_ticks_msec()
 	# the numbers change with the ticks; what moves by itself asks for more
 	if _chosen != play.select.changed:
@@ -175,15 +180,15 @@ func update(delta: float) -> void:
 		_turn = 0
 		_drawn = play.world.tick
 		_old = now
-		for p: Control in [panel, card, minimap, top, goals]:
+		for p: Control in [panel, card, minimap, build, top, goals]:
 			p.queue_redraw()
 	elif _turn > 0: # one after the other, so that no frame draws them all
 		_turn -= 1
-		[top, minimap, card][_turn].queue_redraw()
+		[top, minimap, build, card][_turn].queue_redraw()
 	elif play.world.tick != _drawn or now - _old > 60:
 		_drawn = play.world.tick
 		_old = now
-		_turn = 3
+		_turn = 4
 		panel.queue_redraw()
 		goals.queue_redraw()
 	over.queue_redraw()
@@ -196,7 +201,7 @@ func stale() -> void:
 
 
 func spot_at(p: Vector2) -> Dictionary:
-	for part: Control in ([menu] if menu.visible else [over, top, goals, card, minimap, panel]):
+	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel]):
 		for s: Dictionary in part.spots:
 			if s.r.has_point(p):
 				return s
@@ -265,6 +270,11 @@ func draw_over_map(_ci: Control) -> void:
 
 
 func draw_row(_ci: Control) -> void:
+	pass
+
+
+## A square with a command in it, as it stands in the grid and in the row of houses.
+func cell(_ci: Control, _r: Rect2, _i: int, _s: Dictionary) -> void:
 	pass
 
 
@@ -391,16 +401,13 @@ func group_list() -> Array:
 	return out
 
 
-## The army, idle workers, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## The army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
-	var idlers: int = play.select.idlers().size()
-	if idlers > 0:
-		out.append({"id": "idlers", "pic": Brush.icon("dig"), "text": str(idlers), "col": Brush.WARN, "act": play.orders.idlers, "tip": func() -> Dictionary: return {"name": "Idle workers", "key": Keys.says(Keys.of("idlers"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
 		out.append({"id": "bowers", "pic": face_of(w.unit(play.select.warpers()[0])), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "%ss ready to grow a unit" % w._troop_house(0), "key": Keys.says(Keys.of("bowers"))}})
