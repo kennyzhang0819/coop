@@ -11,7 +11,7 @@ static func open() -> void:
 	if not all.is_empty():
 		return
 	var names := Array(DirAccess.get_files_at(DIR))
-	names.sort()
+	names.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 	for f: String in names:
 		if f.ends_with(".qoa"):
 			var cue := f.get_basename().substr(0, f.get_basename().rfind("_"))

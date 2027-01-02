@@ -29,7 +29,7 @@ var _gone := 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	get_viewport().size_changed.connect(queue_redraw)
 	Settings.load_all()
 	Sound.buses()
 	Bank.open()
@@ -119,12 +119,13 @@ static func about(n: String) -> String:
 
 
 func _draw() -> void:
-	var u := maxf(size.y, 360.0) / 720.0
-	draw_rect(Rect2(Vector2.ZERO, size), Color("14110f"))
-	var mid := size / 2.0
+	var all := get_viewport_rect().size # its own is nothing as the first node of a scene
+	var u := all.y / 720.0
+	draw_rect(Rect2(Vector2.ZERO, all), Color("14110f"))
+	var mid := all / 2.0
 	Brush.text(self, mid - Vector2(0, 70) * u, names[i], int(72 * u), Color("ff7a5c") if names[i] in bad else Brush.GOLD, 0, true)
 	Brush.text(self, mid + Vector2(0, 10) * u, about(names[i]), int(26 * u), Brush.CREAM, 0)
 	Brush.text(self, mid + Vector2(0, 54) * u, "%d of %d%s%s" % [i + 1, names.size(), "   version %d" % (_turn + 1) if _versions() > 1 else "", "   waits" if waits else ""], int(18 * u), Color(Brush.CREAM, 0.6), 0)
-	Brush.text(self, Vector2(mid.x, size.y - 70 * u), "Space: wait     Left, Right: back, on     Enter: again     B: this one is bad     Escape: end", int(18 * u), Color(Brush.CREAM, 0.7), 0)
+	Brush.text(self, Vector2(mid.x, all.y - 70 * u), "Space: wait     Left, Right: back, on     Enter: again     B: this one is bad     Escape: end", int(18 * u), Color(Brush.CREAM, 0.7), 0)
 	if not bad.is_empty():
-		Brush.text(self, Vector2(mid.x, size.y - 110 * u), "Bad, also in the clipboard: " + ", ".join(bad), int(18 * u), Color("ff7a5c"), 0)
+		Brush.text(self, Vector2(mid.x, all.y - 110 * u), "Bad, also in the clipboard: " + ", ".join(bad), int(18 * u), Color("ff7a5c"), 0)
