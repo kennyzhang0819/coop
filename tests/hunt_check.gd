@@ -101,7 +101,7 @@ func _rules() -> void:
 	ok(not m.posted.has(some.id), "until all are called")
 	w.kill(h, null)
 	go(1.0)
-	ok(m.it(w) == null and say({"c": "skill", "k": "q", "p": at}) == "It is not there", "it falls")
+	ok(m.it(w) == null and say({"c": "skill", "k": "q", "p": at}) == "The Hunger is dead", "it falls")
 	go(float(m.d.hero.back))
 	ok(m.it(w) != null, "and comes back")
 

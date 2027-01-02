@@ -84,9 +84,9 @@
  "hall":"hunger_maw",
  "gas":"hunger_pump",
  "hero":{"kind":"hunger_it","first":0,"back":30,"most":20,"step":4,"more":2,"hp":0.15,"dmg":0.1,"size":[0.85,0.07],"eats":{"r":8,"times":2,"heal":0.02},"swallows":0.4,"feeds":{"hunger_horn":0.04}},
- "blurb":"One monster, on the field from the first minute. Every kill of your army makes it larger and stronger, and everything you hatch is there to feed it.",
+ "blurb":"Lead one hero from the first minute on. Every enemy you kill makes it larger and stronger.",
  "kit":{"larvae":{"most":6}},
- "rules":["Every kill of yours makes the Hunger larger and stronger","What falls within range 8 of it feeds it twice, and heals it","It comes back 30 s after it falls, as large as it was"],
+ "rules":["Every enemy you kill makes the Hunger larger and stronger","Kills within range 8 of it count twice and heal it","The Hunger revives after 30 s and keeps its size"],
  "powers":["p_call","p_drool","p_gorge","p_famine"],
  "comp":[["hunger_pack",12],["hunger_shell",8],["hunger_quill",8],["hunger_lurk",3],["hunger_horn",2]],
  "ready":{"houses":["hunger_altar","hunger_kennel"],"squad":[["hunger_pack",8],["hunger_shell",2],["hunger_quill",2]]},
@@ -94,8 +94,8 @@
  "title":"It Ate Its Name First",
  "who":["Nobody knows what it was called; it ate its name first, and then whoever had known it.","It walks in front. What hatches behind it is not its army but its table."],
  "portrait":["A mouth that has grown legs: a wheel of red horns turning inward round an ember glow, no eyes, no face behind it.","Black wet hide, red claws and spines along the back and down two bowed forelegs; long drops fall from the lowest horns."],
- "signature":{"name":"The Hunger","icon":"devour","text":"On the field from the start. Every kill of yours makes it grow, up to size 20, and what falls within range 8 of it counts twice. Lurks hatch from size 5 on, Old Horns from size 9 on."},
- "strong":"One strong body that only gets stronger. Crowds are food.",
- "weak":"While it is dead, the rest is thin. Foes far from it feed it badly.",
+ "signature":{"name":"The Hunger","icon":"devour","text":"A hero, there from the start. Every kill makes it grow, up to size 20. Kills within range 8 of it count twice. Lurks need size 5, Old Horns size 9."},
+ "strong":"One hero that keeps growing. Strong against many weak enemies.",
+ "weak":"Weak while the Hunger is dead. Grows slowly if it is far from the fight.",
  "shine":["hunger_pack","hunger_quill","hunger_shell","hunger_horn"]}
 }

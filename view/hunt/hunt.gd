@@ -104,7 +104,7 @@ func takes(e: InputEvent) -> bool:
 			everybody()
 		KEY_G:
 			play.tell({"c": "heel"})
-			hud.tell("All of them to the Hunger", Brush.icon("feeds"), EMBER, Vector2.ZERO)
+			hud.tell("All units return to the Hunger", Brush.icon("feeds"), EMBER, Vector2.ZERO)
 		KEY_F:
 			hero()
 		KEY_B:
@@ -315,7 +315,7 @@ func _draw() -> void:
 		Brush.text(self, Rect2(r.position, Vector2(face, px(78))).get_center(), str(ceili(maxf(0.0, (me.hero_back - w.tick) * w.DT))), hud.font_px(36), Brush.CREAM, 0, true, true)
 	var needs: int = me.hero_needs()
 	Brush.bar(self, Rect2(r.position.x, r.end.y - px(4), face, px(5)), float(me.hero_kills) / needs if needs > 0 else 1.0, RED)
-	_spot(r, hero, "The Hunger, size %d" % me.hero_level, "%d of %d to the next size. What falls inside its circle counts twice. F: to it, and the camera goes with it." % [me.hero_kills, needs])
+	_spot(r, hero, "The Hunger, size %d" % me.hero_level, "%d of %d to the next size. Kills inside its circle count twice. F: select it and follow it with the camera." % [me.hero_kills, needs])
 	# skills
 	var x := r.end.x + gap * 2
 	for s: Dictionary in m.skills(w):
@@ -323,7 +323,7 @@ func _draw() -> void:
 		_square(q, Brush.icon(s.icon), LETTERS[s.k], s.left / s.cd if s.err != "" else 0.0, s.left if s.err != "" else 0.0, s.err == "", s.k)
 		if s.n >= 0:
 			Brush.text(self, q.end - Vector2(px(4), px(9)), str(s.n), hud.font_px(17), EMBER, 1, true, true)
-		_spot(q, func() -> void: _arm({"skill": s.k}), s.name + ", every %d s" % int(s.cd), s.text)
+		_spot(q, func() -> void: _arm({"skill": s.k}), s.name + ", %d s cooldown" % int(s.cd), s.text)
 		x += big + gap
 	# calls
 	x += gap
@@ -345,7 +345,7 @@ func _draw() -> void:
 	# the way home
 	var home := Rect2(x + gap, box.end.y - small, small - gap, small)
 	_square(home, Brush.icon("recall"), "B", 0.0, 0.0, h != null, "home")
-	_spot(home, func() -> void: play.tell({"c": "home"}), "Home", "Digs for 5 s, and is at the Maw with everybody near it. Called there, it goes back to where it was.")
+	_spot(home, func() -> void: play.tell({"c": "home"}), "Recall", "Channel for 5 s, then return to the Maw with all units nearby. At the Maw: go back to where you were.")
 	# what was taken
 	var y := box.position.y - px(34)
 	for i: int in m.taken.size():
@@ -383,7 +383,7 @@ func _offer(box: Rect2) -> void:
 		var q := Rect2(size.x / 2.0 - px(75), box.position.y - px(48), px(150), px(30))
 		draw_rect(q, Color(BLACK, 0.88))
 		Brush.edge(self, q, RED.lerp(EMBER, beat), px(2.5))
-		Brush.text(self, q.get_center(), "C: choose 1 of 3" + (" (%d)" % m.offers.size() if m.offers.size() > 1 else ""), hud.font_px(18), EMBER, 0, true)
+		Brush.text(self, q.get_center(), "C: choose an upgrade" + (" (%d)" % m.offers.size() if m.offers.size() > 1 else ""), hud.font_px(18), EMBER, 0, true)
 		_spot(q, func() -> void: open = true, "", "")
 		hud.walls[self].append(q)
 		return
