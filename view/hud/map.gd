@@ -54,7 +54,7 @@ func begin() -> void:
 	var w: RefCounted = hud.play.world
 	var g: Ground = hud.play.board.ground
 	var name_: String = hud.play.board.name_of
-	var tones: Array = LANDS.get(name_, LANDS.trains)
+	var tones: Array = LANDS.get(name_.trim_suffix("_push"), LANDS.trains)
 	var img: Image = Cache.keep("minimap", [g.key, tones, TRACK, "res://view/hud/map.gd"], func() -> Dictionary: return {"img": picture(g, tones)}).img
 	_ground.texture = ImageTexture.create_from_image(img)
 
