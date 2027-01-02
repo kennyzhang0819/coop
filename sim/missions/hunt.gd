@@ -371,8 +371,8 @@ func _homeward(w: RefCounted) -> void:
 	var hall := hall_of(w)
 	was_at = from if hall != null and from.distance_to(hall.pos) >= 16.0 else Vector2.INF
 	var heal: float = 1.0 if w.players[0].up("b_home") else float(d.home.heal) if was_at != Vector2.INF else 0.0
-	for u: RefCounted in [h] + w.near(from, d.home.reach, 0):
-		if u.owner != 0 or u.structure or u.ghost or u.hp <= 0.0 or u != h and u.d.has("hero") or posted.has(u.id):
+	for u: RefCounted in [h] + w.near(from, d.home.reach, 0).filter(func(o: RefCounted) -> bool: return o != h):
+		if u.owner != 0 or u.structure or u.ghost or u.hp <= 0.0 or posted.has(u.id):
 			continue
 		if u.planted:
 			w._become(u, u.d.base)
@@ -648,7 +648,8 @@ func goals(w: RefCounted) -> Array:
 func strongholds(w: RefCounted) -> Array:
 	return holds.map(func(q: Dictionary) -> Dictionary:
 		var u: RefCounted = w.unit(q.core)
-		return {"id": q.core, "name": q.name, "p": u.pos if u != null else q.at, "kind": "boss" if q.kind == "boss" else "place", "alive": u != null, "active": u != null and w.tick - u.hit_tick < 6 * TICK, "life": u.hp / u.hp_max if u != null else 0.0})
+		return {"id": q.core, "name": q.name, "p": u.pos if u != null else q.at, "kind": "boss" if q.kind == "boss" else "place", "alive": u != null, "active": u != null and w.tick - u.hit_tick < 6 * TICK, "life": u.hp / u.hp_max if u != null else 0.0,
+			"hp": u.hp if u != null else 0.0, "hp_max": u.hp_max if u != null else 1.0, "fights": u != null and w.tick - u.hit_tick < 6 * TICK})
 
 
 func _announced(w: RefCounted) -> Array:

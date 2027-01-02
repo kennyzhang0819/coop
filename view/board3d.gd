@@ -44,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"mode": "", "me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -71,6 +71,9 @@ func _ready() -> void:
 	cost.position = Vector2(12, 8)
 	cost.visible = false
 	add_child(cost)
+	if setup.mode == "hunt": # docs/hunt.md
+		setup.mission = "hunt"
+		setup.me = "hunger"
 	play = Play.new(self)
 	add_child(play)
 	clock.heard = _heard
