@@ -5,7 +5,7 @@
 "grow": 0.12,
 "kinds": {
 "bull": {"name": "Moor Bull", "level": 1, "pays": [100, 25], "back": 75, "guards": [["moor_bull", 0, 0], ["moor_wolf", -2, 1.5], ["moor_wolf", 2, 1.5], ["moor_wolf", 0, 2.6]], "text": "Step out of the circle before he slams the ground."},
-"hexer": {"name": "Bog Hexer", "level": 2, "pays": [150, 75], "back": 110, "guards": [["bog_hexer", 0, 0], ["bog_imp", -2.2, 1], ["bog_imp", 2.2, 1], ["bog_imp", 0, 2.4], ["moor_wolf", -1.5, -2], ["moor_wolf", 1.5, -2]], "text": "Hit him hard while he calls, and nobody comes."},
+"hexer": {"name": "Bog Hexer", "level": 2, "pays": [150, 75], "back": 110, "guards": [["bog_hexer", 0, 0], ["bog_imp", -2.2, 1], ["bog_imp", 2.2, 1], ["bog_imp", 0, 2.4], ["moor_wolf", -1.5, -2], ["moor_wolf", 1.5, -2]], "text": "Hit him hard while he calls, and no enemies come."},
 "brothers": {"name": "Stone Brothers", "level": 3, "pays": [200, 200], "back": 180, "node": [0, -4.5], "guards": [["stone_brother", -2.5, 0], ["stone_brother", 2.5, 0]], "text": "Side by side they hardly feel a blow: pull them apart. Their vent pays as long as you hold it."}
 },
 "maps": {

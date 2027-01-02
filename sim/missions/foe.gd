@@ -60,11 +60,11 @@ func buy(w: RefCounted, points: float, minute: float) -> Array:
 	return out
 
 
-func muster(w: RefCounted, k: int, kinds: Array, at: Vector2) -> Dictionary:
+func muster(w: RefCounted, k: int, kinds: Array, at: Vector2, wide := 0.9) -> Dictionary:
 	var g := {"k": k, "ids": [], "at": at, "posts": {}, "with": 0, "angry": -1, "loose": false, "to": Vector2.INF, "uid": _born}
 	_born += 1
 	for i in kinds.size():
-		var q := at + Vector2.from_angle(i * 2.39996) * 0.9 * sqrt(i)
+		var q := at + Vector2.from_angle(i * 2.39996) * wide * sqrt(i)
 		q = q.clamp(Vector2(3, 3), Vector2(w.size) - Vector2(3, 3))
 		var u: RefCounted = w.spawn(kinds[i], 2, q if Defs.UNITS[kinds[i]].air else w.near_free(q))
 		g.ids.append(u.id)
@@ -202,7 +202,7 @@ func _watch(w: RefCounted, g: Dictionary, us: Array) -> void:
 	var hit := us.any(func(u: RefCounted) -> bool: return u.tgt != 0 or w.tick - u.hit_tick < TICK)
 	var foe: RefCounted = null
 	if hit or g.angry >= 0:
-		for f: RefCounted in w.near(g.at, LEASH, 0):
+		for f: RefCounted in w.near(g.at, g.get("leash", LEASH), 0):
 			if not f.odd and not f.ghost and (foe == null or f.pos.distance_squared_to(g.at) < foe.pos.distance_squared_to(g.at)):
 				foe = f
 	if foe != null:

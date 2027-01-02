@@ -89,6 +89,10 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] One tree a commander, from a centre outwards: powers, alterations, units and mastery points ([commanders.md](commanders.md)); the page for it is drawn plainly and waits for the HUD
 - [ ] No races any more: each commander his own units, houses and upgrades
 
+### The night to 3 January 2027
+
+- [ ] **Last Stand**, one hero and a fortress that falls: [stand.md](stand.md). It goes before everything else; the owner may make it the whole game
+
 ### Open, for the owner (2 January 2027)
 
 Nothing here is decided, and nothing of it is built until it is.

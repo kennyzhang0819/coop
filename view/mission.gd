@@ -22,6 +22,7 @@ var gained := {} # what Profile.earned said of the game that is over
 var _paid: RefCounted # and which game that was
 var waves_ := Waves.new()
 var _since := {}
+var _ground_of: RefCounted # the mission whose strongholds have their ground
 var _life := {} # place -> [its life, when it last fell]
 
 
@@ -115,9 +116,17 @@ func heard(e: Dictionary) -> void:
 ## The ground of the Blight lies where its dens stand, mission or not.
 func dens(delta: float) -> void:
 	var land: Object = play.board.dresser
-	if land == null or not "dens" in land or land.dens.is_empty():
+	if land == null or not "dens" in land:
 		return
 	var at: Array = []
+	var m: RefCounted = play.world.mission
+	if m != null:
+		if m != _ground_of: # another game: its strongholds may stand elsewhere
+			_ground_of = m
+			play.board.also(land.more_dens(m.holds.all.map(func(h: Dictionary) -> Array: return [h.at.x, h.at.y, {"small": 0, "strong": 1, "heart": 2}[h.size]])))
+		for h: Dictionary in m.holds.all:
+			if not h.taken:
+				at.append(h.at)
 	for u: RefCounted in play.world._houses:
 		if u.kind == "blight_hall" and u.hp > 0.0:
 			at.append(u.pos)
@@ -161,7 +170,7 @@ func score() -> Array:
 	for g: Dictionary in m.goals(play.world)[0]:
 		if g.get("progress", "") != "":
 			out.append([g.text, g.progress])
-	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]] + ([["Experience", "+%d%s" % [gained.xp, ", level %d" % gained.level_after if gained.level_after > gained.level_before else ""]]] if _paid == play.world else [])
+	return out + [["Enemies killed", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]] + ([["Experience", "+%d%s" % [gained.xp, ", level %d" % gained.level_after if gained.level_after > gained.level_before else ""]]] if _paid == play.world else [])
 
 
 ## What was played and how hard, for under the title of that page.
