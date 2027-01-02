@@ -31,6 +31,7 @@ var _nodes := {}
 var _levels := {}
 var tree: Tree_
 var _person: People
+var _pages := {}
 var _who := "" # whose figure stands there, and in which colour
 var _dye := Color.BLACK
 var _rest := 0.0
@@ -53,17 +54,22 @@ func _init(m: Control) -> void:
 		_levels = Defs.read("res://data/levels.json")
 
 
-## Every mission there is, in order: [{id, name, text, goals, open}].
+## Every mission there is, in order: [{id, name, text, goals, open, who: the one commander it is for, if there is one}].
 static func missions() -> Array:
 	var out: Array = []
 	for f in DirAccess.get_files_at("res://data/missions"):
 		if not f.ends_with(".json"):
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
-		if d.has("name") and d.has("map"):
-			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "order": d.get("order", 1)})
+		if d.has("name") and d.has("map") and not d.has("hidden") and d.get("mode", "") != "stand": # that one has a page of its own, view/stand/page.gd
+			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "who": d.get("who", ""), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
+
+
+## The commanders on the page: who is `hidden` is not ready for it.
+static func to_choose() -> Array:
+	return Defs.COMMANDERS.keys().filter(func(k: String) -> bool: return not Defs.COMMANDERS[k].has("hidden"))
 
 
 # --- how things are drawn ---
@@ -229,7 +235,7 @@ func gone() -> void:
 
 func _back() -> void:
 	var r := R(16, 14, 40, 36)
-	var st := spot(r, "back", menu.turn.bind(""))
+	var st := spot(r, "back", menu.back)
 	var m := r.get_center()
 	menu.draw_polyline(PackedVector2Array([m + Vector2(5, -9) * k, m + Vector2(-5, 0) * k, m + Vector2(5, 9) * k]), Brush.GOLD if st > 0 else Brush.DIM, 3.0 * k, true)
 
@@ -242,7 +248,8 @@ func _figure(me: String) -> void:
 	var mid := v.x * 0.725
 	var wide := v.x * 0.70
 	var show := Rect2(mid - wide / 2.0, 0, wide, v.y)
-	_pool(Vector2(mid, v.y * 0.46), Vector2(v.x * 0.30, v.y * 0.56), Color(0.62, 0.50, 0.36, 0.26))
+	var page := _page_of(me)
+	_pool(Vector2(mid, v.y * 0.46), Vector2(v.x * 0.30, v.y * 0.56), Color(Color(page.pool), 0.42) if page.has("pool") else Color(0.62, 0.50, 0.36, 0.26))
 	if _alive(me, Vector2i(show.size.ceil())):
 		menu.draw_texture_rect(_person.get_texture(), show, false)
 		return
@@ -251,12 +258,14 @@ func _figure(me: String) -> void:
 		Brush.picture(menu, _stands_in(me), show.grow(-120 * k))
 		return
 	# his picture shows People.WHOLE: laid so that it has the figure's place and size
-	var cut := _cut()
+	var cut := _cut(me)
+	var whole: Array = page.get("whole", People.WHOLE)
 	var cell: float = v.y / cut[1]
-	var high: float = People.WHOLE[1] * cell
+	var high: float = whole[1] * cell
 	var s := Vector2(high * t.get_width() / t.get_height(), high)
-	var r := Rect2(Vector2(mid - s.x / 2.0, v.y / 2.0 + (cut[0] - People.WHOLE[0]) * cell - s.y / 2.0), s)
-	r.position.y = minf(r.position.y, 0.0) # a feather ends at its upper edge
+	var r := Rect2(Vector2(mid - s.x / 2.0, v.y / 2.0 + (cut[0] - whole[0]) * cell - s.y / 2.0), s)
+	if page.is_empty():
+		r.position.y = minf(r.position.y, 0.0) # a feather ends at its upper edge
 	menu.draw_texture_rect(t, r, false)
 	var cloth := Brush.tex("people/dye/" + me)
 	if cloth != null:
@@ -285,7 +294,7 @@ func _alive(me: String, wide: Vector2i) -> bool:
 		return false # he is drawn by the next time
 	if _person.size != wide:
 		_person.size = wide
-		_person.look(_cut())
+		_person.look(_cut(me))
 	_rest += clampf((now - _at) / 1000.0, 0.0, 0.1)
 	_at = now
 	if _rest > LOOKS and _person.play.current_animation == "idle":
@@ -306,19 +315,29 @@ func _away() -> void:
 ## For a commander without a portrait: his hero, or else his hall.
 static func _stands_in(me: String) -> String:
 	var c: Dictionary = Defs.COMMANDERS[me]
-	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].art) if c.get("hero") is Dictionary else ""
-	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].art)
+	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].face) if c.get("hero") is Dictionary else ""
+	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].face)
 
 
 ## In a window higher than 16:9 more of him is seen instead of a larger one, who would stand over the left half.
-func _cut() -> Array:
+func _cut(me: String) -> Array:
 	var v: Vector2 = menu.hud.view
-	var high: float = CUT[1] * maxf(1.0, v.y / (v.x * 0.5625))
-	return [CUT[0] + (high - CUT[1]) * 0.3, high]
+	var usual: Array = _page_of(me).get("window", CUT)
+	var high: float = usual[1] * maxf(1.0, v.y / (v.x * 0.5625))
+	return [usual[0] + (high - usual[1]) * 0.3, high]
+
+
+## What a commander who is no person says of how he is shown (people3d.gd).
+func _page_of(me: String) -> Dictionary:
+	if not _pages.has(me):
+		_pages[me] = People.page(me)
+	return _pages[me]
 
 
 func _tiles(me: String, x: float, y: float) -> void:
-	var all: Array = Defs.COMMANDERS.keys()
+	var all: Array = to_choose()
+	if not me in all: # a mission for him alone has brought him
+		all.append(me)
 	for i in all.size():
 		var on: bool = all[i] == me
 		var r := R(x + i * 112.0, y, 98, 130)
@@ -331,8 +350,9 @@ func _tiles(me: String, x: float, y: float) -> void:
 		for q: Array in [["people/" + all[i], tint], ["people/dye/" + all[i], tint * Brush.own]]:
 			var t := Brush.tex(q[0])
 			if t != null:
-				var high := t.get_height() * 0.40
-				menu.draw_texture_rect_region(t, r, Rect2(t.get_width() * 0.52 - high * 98 / 130 / 2.0, t.get_height() * 0.015, high * 98 / 130, high), q[1])
+				var part: Array = _page_of(all[i]).get("tile", [0.52, 0.215, 0.40]) # its middle, and how much of the height
+				var high: float = t.get_height() * part[2]
+				menu.draw_texture_rect_region(t, r, Rect2(t.get_width() * part[0] - high * 98 / 130 / 2.0, t.get_height() * part[1] - high / 2.0, high * 98 / 130, high), q[1])
 		if Brush.tex("people/" + all[i]) == null: # no portrait yet
 			Brush.picture(menu, _stands_in(all[i]), r.grow(-4 * k), tint)
 		fade(Rect2(r.position + Vector2(0, r.size.y * 0.72), Vector2(r.size.x, r.size.y * 0.28)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7))
@@ -502,6 +522,8 @@ func _one(m: Dictionary, x: float, y: float, w: float, h: float) -> void:
 	var tint := Color(0.3, 0.3, 0.32) if locked else (Color(0.50, 0.48, 0.48) if st > 0 else (Color.WHITE if on else Color(0.80, 0.78, 0.78)))
 	if not fill(_picture(m.id), r, tint):
 		fade(r, Color("3a3430"), Color("1c1816"))
+		if m.get("who", "") != "":
+			Brush.picture(menu, _stands_in(m.who), r.grow(-h * 0.14 * k), tint)
 	fade(Rect2(r.position + Vector2(0, r.size.y * 0.6), Vector2(r.size.x, r.size.y * 0.4)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.75))
 	if on:
 		for q: Array in [[7.0, 0.10], [5.0, 0.16], [3.0, 0.30]]:
@@ -557,6 +579,13 @@ func _hard(x: float, y: float, w: float) -> void:
 func _choose(what: String, v: String) -> void:
 	var d: Dictionary = Settings.start.duplicate()
 	d[what] = v
+	var only: String = _mission(d.game).get("who", "")
+	if only != "" and d.me != only: # a mission for one commander brings him, and goes when another is picked
+		if what == "me":
+			d.game = _missions[0].id
+		else:
+			d.me = only
+			_came = Time.get_ticks_msec()
 	Settings.set_to("start", d)
 	if what == "me":
 		if _person != null and _who == v:
@@ -581,7 +610,7 @@ func key(e: InputEventKey) -> bool:
 			var ids: Array = _missions.filter(func(m: Dictionary) -> bool: return m.open).map(func(m: Dictionary) -> String: return m.id) + [""]
 			_choose("game", _next(ids, Settings.start.game, 1 if e.keycode == KEY_DOWN else -1))
 		KEY_LEFT, KEY_RIGHT:
-			_choose("me", _next(Defs.COMMANDERS.keys(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
+			_choose("me", _next(to_choose(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
 		KEY_TAB:
 			turn("game")
 		KEY_1, KEY_2, KEY_3, KEY_4:

@@ -12,6 +12,9 @@ const Signs := preload("res://view/signs.gd")
 const Mission := preload("res://view/mission.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
+const Hunt := preload("res://view/hunt/hunt.gd")
+const Stand := preload("res://view/stand/stand.gd")
+const Sound := preload("res://view/sound/sound.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
 var board: Node
@@ -25,6 +28,8 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
+var hunt: Control # hunt.gd or stand.gd, only in such a mode: docs/hunt.md, docs/stand.md
+var sound: Sound
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
@@ -53,12 +58,14 @@ func _ready() -> void:
 	signs = Signs.new(self)
 	words = Pings.new(self)
 	mission = Mission.new(self)
+	sound = Sound.new(self)
 	get_window().size_changed.connect(_green)
 	add_child(marks)
 	add_child(signs)
 	add_child(hud)
 	add_child(words)
 	add_child(orders)
+	add_child(sound)
 
 
 func begin() -> void:
@@ -73,14 +80,23 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	sound.begin()
 	mission.begin()
 	mission.show_goals()
 	words.away()
 	marks.begin()
+	if hunt != null:
+		hunt.away()
+		hunt = null
+	if world.mission != null and world.mission.d.has("mode"):
+		hunt = Hunt.new(self) if world.mission.d.mode == "hunt" else Stand.new(self)
+		hud.add_child(hunt)
+		hud.move_child(hunt, hud.over.get_index()) # under the tooltips and the menu
 	# one begins with the hall in hand, ready to train workers; the groups are the player's own
-	var hall: RefCounted = select.halls()[0]
-	select.put([hall.id])
-	look(hall.pos)
+	var first: RefCounted = select.halls()[0] if not select.halls().is_empty() else world.unit(me().hero)
+	if first != null:
+		select.put([first.id])
+		look(first.pos)
 
 
 func show_all(on: bool) -> void:
@@ -166,7 +182,10 @@ func fullscreen() -> void:
 # --- what the sim says ---
 
 func heard() -> void:
+	sound.heard()
 	mission.ended()
+	if hunt != null:
+		hunt.heard()
 	for e: Dictionary in world.events:
 		match e.e:
 			"error":
@@ -177,7 +196,7 @@ func heard() -> void:
 					note(e.pos)
 			"built":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].art), Brush.CREAM, e.pos)
+					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].face), Brush.CREAM, e.pos)
 					note(e.pos)
 			"known":
 				if e.owner == 0:

@@ -22,11 +22,13 @@ func begin(o: Dictionary) -> void:
 	diff.budget *= waves
 	if o.has("game"):
 		mission = Mission.make(o.game)
+		cap = int(o.get("cap", mission.d.get("cap", cap)))
 		if mission.d.get("ready", false):
 			o["ready"] = true
 	var land_of: String = o.get("mission", "") if mission == null else o.get("land", mission.d.map) # a trial map of the same name
 	if mission != null: # what differs on a land that is not its own
 		mission.d.merge(mission.d.get("on", {}).get(land_of, {}), true)
+		mission.d.merge(o.get("with", {}), true) # other numbers, for tools
 	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
 	var first: Array = [450, 150] if o.get("ready", false) else [Defs.RULES.start.ore, Defs.RULES.start.oil]
 	for i in 3:
@@ -50,19 +52,21 @@ func begin(o: Dictionary) -> void:
 			for k: String in o.get("kit", []):
 				p.takes(k)
 		_learn(p, o.get("nodes", []))
-		p.hero_level = 3 if p.up("s_early") else 1
+		p.hero_level = 3 if p.up("s_early") else 4 if p.up("e_early") else 1
+		_grown(p, 0)
 		for k: String in p.c.powers:
 			var d: Dictionary = p.powers[k]
 			p.power_at[k] = Defs.ticks(d.first + d.cd * (int(d.get("keep", 1)) - 1))
-		if p.commander == "shepherd":
-			p.hero_back = 45 * TICK
+		if p.c.has("hero"):
+			p.hero_back = Defs.ticks(p.c.hero.first)
 			p.mate_back = p.hero_back
 		players.append(p)
-	for i: int in map.ore.size():
+	var hunts: bool = mission != null and mission.d.has("mode") # no economy: no ore, no vents, no base
+	for i: int in map.ore.size() if not hunts else 0:
 		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[0 if land_of.ends_with("_push") else i % 2]) # every other one holds half
-	for q: Array in map.vents:
+	for q: Array in map.vents if not hunts else []:
 		spawn("vent", 3, Vector2(q[0], q[1]))
-	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
+	for i in 2 if not map.has("bare") and not hunts else 0: # tests put up what they need themselves
 		if players[i].plays() and i < map.starts.size(): # the newer maps have no place for a second one
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
@@ -467,6 +471,10 @@ func _idle(u: Unit) -> void:
 	_rest(u)
 	if u.ghost or u.tame:
 		return
+	if u.owner == 0 and mission != null and mission.d.has("mode") and u.d.has("hero"): # one steers it: it goes for nobody far off, and not back
+		u.home = u.pos
+		engage(u, 2.0)
+		return
 	if u.d.armed and not u.d.has("rooted"):
 		if u.d.has("suicide") and u.team == 0:
 			return
@@ -533,6 +541,10 @@ func _lost_all() -> void:
 func command(owner: int, c: Dictionary) -> String:
 	if state != "playing":
 		return ""
+	if owner == 0 and mission != null and mission.d.has("mode"):
+		var said: String = mission.command(self, c)
+		if said != "-":
+			return said
 	match c.c:
 		"order":
 			return _order(owner, c)

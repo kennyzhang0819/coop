@@ -1,0 +1,35 @@
+{
+"name":"The Hunt","map":"foundry","mode":"hunt","who":"hunger","order":90,"text":"Lead the Hunger and its units to the heart of the Blight. There is no base to build.",
+"aims":["Destroy the strongholds","Destroy the heart of the Blight","Defend the Maw"],"minutes":14,
+"cap":100,"start":100,"trickle":1.5,"pay":0.2,"foe":{"hp":2.2,"dmg":2.8},
+"hall":[28,32],"hall_hp":2600,"reach":12,"hall_reach":14,
+"home":{"time":5,"reach":8,"heal":0.5},
+"hero":{"first":0,"back":18,"eats":{"r":8,"times":2,"heal":0.008},"step":30,"more":22,"hp":0.1,"dmg":0.07},
+"kinds":{"hunger_it":{"hp":900,"speed":4.3,"regen":4},
+ "hunger_pack":{"hp":70,"supply":1,"speed":4.8,"grown":0},"hunger_shell":{"hp":290,"speed":4.3,"regen":1.5},"hunger_quill":{"hp":150,"speed":4.3},
+ "hunger_lurk":{"hp":300,"speed":4.5,"grown":4},"hunger_lurk_set":{"hp":300},"hunger_horn":{"hp":800,"speed":4.3,"grown":7}},
+"skills":{
+ "q":{"name":"Pounce","icon":"leap","cd":6,"range":11,"r":3,"text":"Leap to a point, dealing 60 damage and stunning enemies for 0.8 s. Crosses walls and chasms."},
+ "w":{"name":"Spew","icon":"venom","cd":9,"range":8,"arc":80,"dmg":45,"slow":3,"soft":6,"text":"Deal 45 damage to enemies in a cone, slow them for 3 s and soften them for 6 s. The Hunger kills softened enemies below 40% health with one bite."},
+ "e":{"name":"Swallow","icon":"devour","cd":14,"range":5,"dmg":350,"heal":0.2,"text":"Kill the enemy nearest to the pointer and heal 20% of your health. Massive enemies and structures take 350 damage instead."},
+ "r":{"name":"Famine","icon":"blood","cd":75,"range":0,"r":8,"time":7,"dps":35,"pull":2.2,"text":"For 7 s, pull in all enemies around the Hunger and deal 35 damage a second. Your units heal for half of the damage they deal."}},
+"troops":[
+ {"kind":"hunger_pack","n":4,"cost":60,"most":3,"back":9},
+ {"kind":"hunger_shell","n":2,"cost":140,"most":2,"back":20},
+ {"kind":"hunger_quill","n":2,"cost":150,"most":2,"back":18},
+ {"kind":"hunger_lurk","n":1,"cost":180,"most":2,"back":28},
+ {"kind":"hunger_horn","n":1,"cost":350,"most":1,"back":60}],
+"rise":2.0,"brood_every":9,
+"with":[["hunger_pack",6],["hunger_quill",2]],"guards":[["hunger_shell",2]],"houses":[["hunger_worm",9,4],["hunger_worm",4,10],["hunger_nest",8,9]],
+"sites":[
+ {"name":"The Terrace","at":[62,92],"core":["blight_shop",5000],"pay":150,"houses":[["blight_spine",-6,-3],["blight_spine",-5,4],["blight_hut",5,-3]],"guard":[["shambler",16],["slinger",8],["brute",2]],"brood":["shambler",4],"wild":10},
+ {"name":"The Middle Bridge","at":[116,112],"core":["blight_shop",9000],"pay":250,"houses":[["blight_spine",-8,-3],["blight_spine",-7,3],["blight_spine",4,-5],["blight_spore",3,4],["blight_hut",8,-2]],"guard":[["shambler",30],["slinger",16],["brute",6],["ghoul",5]],"brood":["slinger",4],"wild":14},
+ {"name":"The Loading Yard","at":[120,170],"core":["blight_shop",13000],"pay":350,"houses":[["blight_spine",-5,-5],["blight_spine",6,-4],["blight_spine",-8,2],["blight_spine",9,2],["blight_spore",0,5],["blight_hut",-4,6],["blight_hut",6,6]],"guard":[["shambler",36],["slinger",22],["brute",9],["ghoul",8],["bloater",4]],"brood":["runner",6],"wild":18},
+ {"name":"The Slag Bank","at":[146,206],"core":["blight_shop",15000],"pay":400,"houses":[["blight_spine",-7,-4],["blight_spine",-6,4],["blight_spine",5,-6],["blight_spine",7,3],["blight_spore",0,-5],["blight_hut",2,6]],"guard":[["shambler",30],["slinger",24],["brute",12],["ghoul",10],["bloater",5],["hulk",1]],"brood":["brute",2],"wild":18},
+ {"name":"The Western Den","at":[58,200],"core":["blight_shop",13000],"pay":500,"houses":[["blight_spine",7,-4],["blight_spine",6,5],["blight_spine",-5,-6],["blight_spore",3,0],["blight_hut",-5,4]],"guard":[["shambler",30],["runner",16],["slinger",16],["brute",8],["warlord",1]],"brood":["runner",5],"wild":18}],
+"boss":{"at":[168,94],"kind":"tall_one","pay":300,"guard":[["ghoul",5],["slinger",6]]},
+"heart":{"name":"The Heart","at":[208,212],"core":["blight_hall",20000],"pay":0,"houses":[["blight_spine",-14,-2],["blight_spine",-12,-8],["blight_spine",-8,-12],["blight_spine",0,-14],["blight_spore",-8,-4],["blight_hut",-5,8],["blight_hut",6,-8]],"guard":[["shambler",44],["slinger",28],["brute",12],["ghoul",12],["bloater",6],["hulk",3],["warlord",1]],"brood":["ghoul",4],"wild":22},
+"waves":{"first":150,"every":120,"from":[[37,140],[150,84]],"grow":[350,150,7],"warn":30},
+"levels":[3,5,8,11,14,17],
+"notes":[{"at":2,"text":"Right-click to move the Hunger. Press Q, W, E or R, then left-click to cast"},{"at":12,"text":"Press 1 to 5, then left-click to summon units near the Hunger. Kills give ore"},{"at":24,"text":"Press B to return to the Maw when a wave comes, and B again to go back"}]
+}

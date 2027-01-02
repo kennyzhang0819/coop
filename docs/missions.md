@@ -177,10 +177,12 @@ By the script, seed 1, without nodes:
 
 | | Marshal | Shepherd | Gardener |
 | --- | --- | --- | --- |
-| Night Freight, Normal | won 20:13 | won 20:21 | won 21:01 (`early=1`), else lost twice |
-| The Long Night, Normal (`early=1`) | won 19:25 | won 19:36 | won 18:29 |
-| The Old Bell, Normal | won 17:50, the bell at 75% | won 18:00, at 70% | won 17:58, at 34% (both `early=1`) |
-| The Old Bell, Hard | lost 14:11 | won 18:07, at 37% | not played |
-| The Old Bell, Easy | not played | not played | won 17:52, at 90% |
+| Night Freight, Normal | won 19:51, 7 of 8 | won 22:02, 8 of 8 | won 21:05, 6 of 8 |
+| Night Freight, Easy, Hard | Easy won 20:04 | Hard lost 21:27 | not played |
+| The Long Night, Normal (`early=1`) | won 20:29 | won 15:32 | won 17:51 |
+| The Long Night, Easy, Hard (`early=1`) | Hard won 20:52 | not played | Easy won 15:45 |
+| The Old Bell, Normal | won 17:50, the bell at 75% | won 18:00, at 70% (`early=1`) | won 17:58, at 34% (`early=1`) |
+| The Old Bell, Hard | lost 14:11 (`early=1`) | won 18:07, at 37% (`early=1`) | won 18:03, at 4% (`early=1`) |
+| The Old Bell, Easy | not played | not played | won 17:52, at 90% (`early=1`) |
 
 One game each, so they say little. The script rarely goes for a feeder; with `dare=0.6` the Shepherd took one of three.

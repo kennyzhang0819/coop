@@ -53,8 +53,12 @@ func _init() -> void:
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
 		ok(seen.has(k) or not d.race in ["humans", "beasts", "plants"] or str(d.get("src", "")) == "", k + " is missing")
+	var own := {} # a commander's own have no original to stand beside
+	for c: Dictionary in Defs.COMMANDERS.values():
+		for k: String in c.get("upgrades", []):
+			own[k] = true
 	for k: String in Defs.UPGRADES:
-		ok(seen.has("u " + k), k + " is missing")
+		ok(seen.has("u " + k) or own.has(k), k + " is missing")
 	ok(seen.size() > 170, "read %d lines" % seen.size())
 	print("%d lines of docs/values.md, %s" % [seen.size(), "all good" if bad == 0 else "%d wrong: python3 tools/values.py" % bad])
 	quit(1 if bad > 0 else 0)

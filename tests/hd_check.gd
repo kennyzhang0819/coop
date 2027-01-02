@@ -18,6 +18,9 @@ func _init() -> void:
 					_want(not f.get_basename() in names, f + " is painted and in HD too")
 					names.append(f.get_basename())
 	var arts := {}
+	for k: String in units: # a commander's own kind borrows a body
+		if units[k].has("from"):
+			units[k] = units[units[k].from].merged({"art": units[k].from}).merged(units[k], true)
 	for k: String in units:
 		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
 			arts[units[k].get("art", k)] = units[k]
@@ -72,7 +75,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.get("bh", kind.b)) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
 	else:
 		_want(long >= 1.6 * float(kind.r) and long <= 4.2 * float(kind.r), "%s: %.2f long for a radius of %.2f" % [name, long, kind.r])
-		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
+		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.8 if kind.has("hero") else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
 	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	var bytes := 0
 	for p: String in ["skin", "bumps", "stuff"]:
@@ -90,6 +93,8 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
 	if name.begins_with("bone_hedge") or Hd.facts[name].has("stays"): # walls of many: the colour hangs on some of them
+		pass
+	elif kind.has("hero") and name != "pack_alpha": # heroes have colours of their own
 		pass
 	elif kind.get("src", "-") == "" and not kind.get("race", "") in ["blight", "humans"]: # guards of the camps are nobody's
 		_want(team == 0, name + ": wears an owner's colour and has none")

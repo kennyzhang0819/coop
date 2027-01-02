@@ -88,7 +88,7 @@ func place_all() -> void:
 
 ## What is said of a command stands over the grid, of anything in the stroke over the stroke.
 func tip_above(near: Rect2) -> float:
-	return card_box.position.y if card_box.has_point(near.get_center()) else 0.0
+	return super(near) if stands() else (card_box.position.y if card_box.has_point(near.get_center()) else 0.0)
 
 
 func draw_box(ci: Control, r: Rect2) -> Array:
@@ -140,7 +140,7 @@ func draw_row(ci: Control) -> void:
 
 ## Clear of the portrait, which looks out over the stroke.
 func groups_top() -> float:
-	return view.y - px(FACE) - px(48)
+	return view.y - px(FACE) - px(48 if play.hunt == null else 104)
 
 
 func draw_top(ci: Control) -> void:
@@ -416,7 +416,7 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool, dull: bool) -> void:
 		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.WARN, 0.8))
 	elif lit:
 		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.GOLD, 0.34))
-	Brush.picture(ci, Brush.kind(o.d.art), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
+	Brush.picture(ci, Brush.kind(o.d.face), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
 	if lit: # one line over all of them, since they stand side by side
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, maxf(1.0, px(1.6)))), Brush.GOLD)
 	var line := Rect2(r.position.x + px(1), r.end.y - px(1) - thick, r.size.x - px(2), thick)

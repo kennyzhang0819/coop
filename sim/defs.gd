@@ -23,6 +23,7 @@ static var ABILITIES := {}
 static var UPGRADES := {}
 static var COMMANDERS := {}
 static var FACTIONS := {} # race -> one who commands it with the base kit alone: no powers, no rule of his own
+static var HEROES := {} # who is played in modes with one hero: data/heroes.json, docs/heroes.md
 static var KITS := {} # the pieces that change the base kit: data/kits.json
 static var POWERS := {}
 static var CAMPS := {}
@@ -39,9 +40,12 @@ static func load_all() -> void:
 	UPGRADES = read("res://data/upgrades.json")
 	COMMANDERS = read("res://data/commanders.json")
 	for c: Dictionary in COMMANDERS.values():
+		if c.has("units"): # his own troops: no faction stands behind him
+			continue
 		FACTIONS[c.race] = c.duplicate(true)
 		FACTIONS[c.race].merge({"name": String(c.race).capitalize(), "powers": [], "kit": {}, "rules": []}, true)
 	KITS = read("res://data/kits.json")
+	HEROES = read("res://data/heroes.json")
 	POWERS = read("res://data/powers.json")
 	RULES = read("res://data/rules.json")
 	CAMPS = read("res://data/camps.json")
@@ -55,6 +59,19 @@ static func load_all() -> void:
 	var raw := read("res://data/units.json")
 	raw["ore"] = {"name": "Ore", "b": 2, "bh": 1, "race": "neutral", "hp": 1, "resource": "ore", "src": "Mineral Field"}
 	raw["vent"] = {"name": "Vent", "b": 3, "race": "neutral", "hp": 1, "resource": "gas", "src": "Vespene Geyser"}
+	for k: String in raw: # a commander's own kind, which borrows a body and the numbers it does not name
+		if raw[k].has("from"):
+			var own: Dictionary = raw[raw[k].from].duplicate(true)
+			own.merge({"art": raw[k].from}, false)
+			own.merge(raw[k], true)
+			for f: String in own.keys():
+				if own[f] == null:
+					own.erase(f)
+			raw[k] = own
+	for id: String in COMMANDERS:
+		for k: String in COMMANDERS[id].get("units", []) + COMMANDERS[id].get("houses", []):
+			raw[k].merge({"flesh": raw[k].race, "scheme": id}, true)
+			raw[k].race = COMMANDERS[id].race
 	for k: String in raw:
 		var d: Dictionary = raw[k]
 		if d.has("like"):
@@ -65,8 +82,9 @@ static func load_all() -> void:
 			base["base"] = d.like
 			d = base
 		var full := {"art": k, "pre": "", "scale": 1.0, "armor": 0, "shield": 0, "attrs": [], "speed": 0.0, "sight": 9, "cost": [0, 0], "supply": 0,
-			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": ""}
+			"time": 1, "w": [], "abilities": [], "makes": [], "ups": [], "req": [], "air": false, "regen": 0.0, "race": "neutral", "text": "", "src": "", "k": "", "scheme": ""}
 		full.merge(d, true)
+		full["face"] = d.get("base", k) if full.scheme != "" else full.art # its portrait: who wears a commander's colours has one of its own
 		full["flesh"] = d.get("flesh", full.race) # what comes off it when it is hit: for the view only
 		if full.has("b"):
 			full["structure"] = true

@@ -2,6 +2,7 @@ extends Node3D
 ## Everything a fight shows. `take` reads the sim's events after each tick, `show_all` draws once a frame. See docs/effects.md.
 ## Small things are written once into pools and moved by their shader, so a frame costs the same however much goes on.
 
+const Skills := preload("res://view/stand/skills.gd")
 const Pool := preload("res://view/fx_pool.gd")
 const Looks := preload("res://view/fx_looks.gd")
 const Ground := preload("res://view/ground.gd")
@@ -295,10 +296,16 @@ static func race_of(u: RefCounted) -> String:
 	return u.d.flesh
 
 
+## Whose blows and shots a kind has: a commander's own kind fights as the one it is made from.
+static func fights_as(d: Dictionary, kind: String) -> String:
+	return d.get("from", kind)
+
+
 # --- what happened in a tick ---
 
 ## Once after each step.
 func take(w: RefCounted) -> void:
+	Skills.heard(units, w)
 	world = w
 	var many := 0
 	for e: Dictionary in w.events:

@@ -111,7 +111,10 @@ func draw(_delta: float) -> void:
 			_arrows(s.p, (now - s.t) / float(ANSWER), s.col, Units.FLY)
 			_beam(s.p, (now - s.t) / float(ANSWER), s.col)
 	_paths()
-	_pack()
+	if play.hunt != null:
+		play.hunt.mark(self)
+	else:
+		_pack()
 	_aim()
 	paint.clear_surfaces()
 	if not _verts.is_empty():
@@ -504,7 +507,7 @@ func _ghost(kind: String, mid: Vector2, ok: int) -> void:
 		_no_ghost()
 		_ghost_of = kind
 		_ghost_ok = -1
-		ghost = Units.body(play.world.Defs.UNITS[kind].art)
+		ghost = Units.body(play.world.Defs.UNITS[kind].art, Units.Hd.Schemes.of(play.world.Defs.UNITS[kind]))
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != ok:

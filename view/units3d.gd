@@ -13,6 +13,8 @@ const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const Acts := preload("res://view/acts3d.gd")
 const Ahead := preload("res://view/ahead3d.gd")
+const It := preload("res://view/hunt/it.gd")
+const Skills := preload("res://view/stand/skills.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -92,7 +94,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
-		var p: Vector2 = u.was.lerp(u.pos, part)
+		var p: Vector2 = u.was.lerp(u.pos, part) if not (u.champion and u.owner == 0) else _led(o, u, part, delta, world.tick)
 		var y: float = o.soil if o.get("sparse", false) and (_frame + int(u.id)) % every != 0 else ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
@@ -286,6 +288,22 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 
 ## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
 ## while it stands.
+## Where the player's own hero is drawn: not between the last two ticks but ahead of the last, on the way he goes, so that an order is seen
+## to be obeyed in the very tick. What a tick then says otherwise is made good within a tenth of a second. docs/heroes.md, How it feels
+func _led(o: Dictionary, u: RefCounted, part: float, delta: float, tick: int) -> Vector2:
+	var step: Vector2 = u.pos - u.was
+	if step.length() > 1.5: # a blink
+		step = Vector2.ZERO
+		o.erase("led")
+	var to: Vector2 = u.pos + step * part
+	if o.get("led_tick", -1) != tick:
+		o["led_tick"] = tick
+		o["slip"] = (o.led - to).limit_length(0.8) if o.has("led") else Vector2.ZERO
+	o.slip *= exp(-18.0 * delta)
+	o["led"] = to + o.slip
+	return o.led
+
+
 func _steer(o: Dictionary, u: RefCounted) -> void:
 	var dt := _dt
 	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
@@ -294,7 +312,7 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o["steered"] = true
 		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -30.0 if u.champion and u.owner == 0 else -16.0) * dt))
 		if o.has("habit"):
 			Habits.watch(o, u, _foe(u), dt)
 		return
@@ -314,7 +332,8 @@ func _foe(u: RefCounted) -> Vector2:
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
 	var f := facts_of(u.d.art)
-	return float(f.height) * _larger(u) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
+	var grown: float = by_id[u.id].n.scale.y if u.d.has("hero") and by_id.has(u.id) else 1.0
+	return float(f.height) * _larger(u) * grown if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
 
 
 ## Who has a body of his own was built at his size, or his facts say how much larger he is (`larger`, the Daybreak).
@@ -409,7 +428,7 @@ func _stand(u: RefCounted) -> Dictionary:
 		var fine: bool = o.fine
 		var look: String = Hd.pick(u.d.art, _which(u)) if fine else u.d.art
 		var dye := dye_of(look, u.owner)
-		var m := Hd.make(look, dye, tone) if fine else _model(look)
+		var m := Hd.make(look, dye, tone, Hd.Schemes.of(u.d)) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
 		if _larger(u) != 1.0:
@@ -451,6 +470,8 @@ func _stand(u: RefCounted) -> Dictionary:
 			o.n.rotation.y = PI / 2.0 * (u.id / 3 % 4)
 	add_child(o.n)
 	if o.fine:
+		It.on(o)
+		Skills.on(o)
 		Habits.on(o, facts_of(u.d.art))
 		Ripe.on(o, facts_of(u.d.art))
 		Fills.on(o, facts_of(u.d.art))
@@ -470,6 +491,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		return
 	o.erase("calm")
 	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
+		return
+	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
 		return
 	if facts_of(u.d.art).has("stays") and breaks.play(o, u):
 		return
@@ -746,13 +769,14 @@ func _turning(o: Dictionary, u: RefCounted) -> bool:
 
 
 ## Loads what these kinds of unit look like, so that nobody's first coming stops the game.
-static func warm(arts: Array, say := Callable()) -> void:
+## schemes: what some of them wear (view/schemes.gd).
+static func warm(arts: Array, say := Callable(), schemes := {}) -> void:
 	for i in arts.size():
 		if say.is_valid() and i % 3 == 0:
 			say.call("Units", float(i) / arts.size())
 		if Hd.has(arts[i]):
 			for j in 3:
-				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0)).free()
+				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0), 1.0, schemes.get(arts[i], {})).free()
 		else:
 			_model(arts[i])
 
@@ -767,8 +791,8 @@ static func facts_of(art: String) -> Dictionary:
 
 
 ## One of its own to show, without an owner.
-static func body(art: String) -> Node3D:
-	return Hd.make(art, dye_of(art, 0)) if Hd.has(art) else _model(art).duplicate()
+static func body(art: String, scheme := {}) -> Node3D:
+	return Hd.make(art, dye_of(art, 0), 1.0, scheme) if Hd.has(art) else _model(art).duplicate()
 
 
 static func _model(art: String) -> Node3D:

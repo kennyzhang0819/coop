@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## What the HUD has to show and do, asked for in lists; stroke.gd only says where it lies and how it looks. docs/hud.md
 
+const Sound := preload("res://view/sound/sound.gd")
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const Economy := preload("res://sim/economy.gd")
@@ -154,7 +155,7 @@ func begin() -> void:
 func bare(on: bool) -> void:
 	for p: Control in _parts:
 		if p != menu:
-			p.visible = not on
+			p.visible = not on and not (stands() and p in [panel, card, build, goals])
 	play.marks.visible = not on
 
 
@@ -199,7 +200,7 @@ func stale() -> void:
 
 
 func spot_at(p: Vector2) -> Dictionary:
-	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel]):
+	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel] + (play.hunt.parts if play.hunt != null else [])):
 		for s: Dictionary in part.spots:
 			if s.r.has_point(p):
 				return s
@@ -214,6 +215,7 @@ func press(p: Vector2, down: bool, e: InputEventMouseButton) -> void:
 	var was := held
 	held = ""
 	if not s.is_empty() and s.id == was and s.has("act"):
+		Sound.page("ui_tick")
 		if s.get("wants", false):
 			s.act.call(e)
 		else:
@@ -233,6 +235,7 @@ func state(id: String, r: Rect2) -> int:
 func error(s: String) -> void:
 	if s != "" and s != "?":
 		over.error(s)
+		Sound.page("ui_no")
 
 
 func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
@@ -303,9 +306,16 @@ func error_at() -> Vector2:
 
 ## Ore, oil, supply: [icon, text, too little, name, id].
 func stock() -> Array:
+	if stands(): # its tree has what one can spend
+		return []
 	var p: RefCounted = play.me()
 	var tight: bool = p.supply + 0.01 >= p.supply_max
-	return [["ore", str(int(p.ore)), false, "Ore"], ["oil", str(int(p.gas)), false, "Oil"], ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+	return [["ore", str(int(p.ore)), false, "Ore"]] + ([["oil", str(int(p.gas)), false, "Oil"]] if play.hunt == null else []) + [ ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+
+
+## Last Stand: view/stand/.
+func stands() -> bool:
+	return play.hunt != null and play.world.mission != null and play.world.mission.d.get("mode", "") == "stand"
 
 
 ## The other player: {pic, col, act, tip}, {} without one.
@@ -314,7 +324,7 @@ func ally() -> Dictionary:
 	if w.players[1].commander == "" or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
 		return {}
 	var p: RefCounted = w.players[1]
-	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
+	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].face), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
 		return {"name": "Your ally, " + p.c.name, "lines": [["Ore", str(int(p.ore))], ["Oil", str(int(p.gas))], ["Army", "%d/%d" % [ceili(p.supply), p.supply_max]]]}}
 
 
@@ -339,6 +349,8 @@ func colour_of_owner(i: int) -> Color:
 
 
 func clock_text() -> String:
+	if stands(): # it is in the middle there
+		return ""
 	return Brush.clock(play.world.tick * play.world.DT)
 
 
@@ -354,6 +366,8 @@ func short_of(why: String, cost: Array) -> void:
 
 ## The commander's powers: {k, pic, left: seconds, part: 1..0 of the wait, aimed, tip, act}.
 func powers() -> Array:
+	if play.hunt != null:
+		return []
 	var w: RefCounted = play.world
 	var p: RefCounted = play.me()
 	var out: Array = []
@@ -383,7 +397,7 @@ func group_list() -> Array:
 		var life_ := 0.0
 		for id: int in who:
 			var o: RefCounted = play.world.unit(id)
-			lead[o.d.art] = lead.get(o.d.art, 0) + 1
+			lead[o.d.face] = lead.get(o.d.face, 0) + 1
 			life_ += o.hp / o.hp_max / who.size()
 		var best: String = lead.keys()[0]
 		for k: String in lead:
@@ -398,17 +412,19 @@ func group_list() -> Array:
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
+	if play.hunt != null: # its bar has all of it
+		return out
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
 		out.append({"id": "bowers", "pic": face_of(w.unit(play.select.warpers()[0])), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "%ss ready to grow a unit" % w._troop_house(0), "key": Keys.says(Keys.of("bowers"))}})
-	if play.me().commander == "shepherd":
+	if play.me().c.has("hero"):
 		var h: RefCounted = w.unit(play.me().hero)
 		var left: float = (play.me().hero_back - w.tick) * w.DT
-		out.append({"id": "hero", "pic": Brush.kind("pack_alpha"), "text": str(ceili(maxf(0.0, left))) if h == null else "", "col": Brush.CREAM, "act": func() -> void: minimap._hero(h),
-			"tip": func() -> Dictionary: return {"name": "Pack Alpha, level %d" % play.me().hero_level}, "life": h.hp / h.hp_max if h != null else 0.0})
+		out.append({"id": "hero", "pic": Brush.kind(w.Defs.UNITS[play.me().c.hero.kind].face), "text": str(ceili(maxf(0.0, left))) if h == null else "", "col": Brush.CREAM, "act": func() -> void: minimap._hero(h),
+			"tip": func() -> Dictionary: return {"name": w.Defs.UNITS[play.me().c.hero.kind].name + ", level %d" % play.me().hero_level}, "life": h.hp / h.hp_max if h != null else 0.0})
 	return out
 
 
@@ -417,7 +433,7 @@ func colour_of(o: RefCounted) -> Color:
 
 
 func face_of(o: RefCounted) -> String:
-	return Brush.kind(o.d.art) if not o.d.has("resource") else Brush.icon("ore" if o.d.resource == "ore" else "oil")
+	return Brush.kind(o.d.face) if not o.d.has("resource") else Brush.icon("ore" if o.d.resource == "ore" else "oil")
 
 
 ## Its bars: [now, most, colour], health first.
@@ -517,7 +533,7 @@ func work_of(o: RefCounted) -> Dictionary:
 	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not w.hatches(o) or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
-		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))
+		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].face))
 	return out
 
 
@@ -532,7 +548,7 @@ func rows_of(o: RefCounted) -> Array:
 		var q: Dictionary = o.queue[i]
 		var up: bool = q.has("up")
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
-		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
+		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.face), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
 			"tip": func() -> Dictionary: return {"name": d.name}})
 	if o.built >= 1.0 and o.cargo.is_empty() and not w.hatches(o) and not w.grows(o) and not o.d.makes.is_empty():
 		for i in range(o.queue.size(), PLACES):
@@ -540,7 +556,7 @@ func rows_of(o: RefCounted) -> Array:
 	for id: int in o.cargo:
 		var c: RefCounted = w.unit(id)
 		if c != null:
-			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.art), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
+			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.face), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
 				"tip": func() -> Dictionary: return {"name": c.d.name}})
 	return out
 

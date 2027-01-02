@@ -44,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": "", "push": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"mode": "", "yard": "", "me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": "", "push": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -71,6 +71,12 @@ func _ready() -> void:
 	cost.position = Vector2(12, 8)
 	cost.visible = false
 	add_child(cost)
+	if setup.mode == "hunt": # docs/hunt.md
+		setup.mission = "hunt"
+		setup.me = "hunger"
+	if setup.mode == "stand": # docs/stand.md; yard=1: the three heroes in a yard without a fortress
+		setup.mission = "stand" if setup.yard == "" else "yard"
+		setup.me = setup.me if World.Defs.HEROES.get("heroes", {}).has(setup.me) or setup.me in ["hunger", "regard", "underneath"] else "hunger"
 	play = Play.new(self)
 	add_child(play)
 	clock.heard = _heard
@@ -123,7 +129,7 @@ func open(name: String) -> void:
 	if setup.me == "none":
 		setup.me = setup.race
 	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
-	o["nodes"] = Profile.read(setup.nodes) if setup.nodes != "" else Profile.nodes(setup.me) # nodes=m_kit,m_y_dig:12 for one start
+	o["nodes"] = Profile.read(setup.nodes) if setup.nodes != "" else Profile.nodes(setup.me) if World.Defs.COMMANDERS.has(setup.me) else {} # nodes=m_kit,m_y_dig:12 for one start
 	o["kit"] = Array(setup.kit.split(",", false))
 	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":
@@ -139,7 +145,12 @@ func open(name: String) -> void:
 	clock.take(world)
 	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of), _told_of(setup.mission))
 	dress()
-	Units.warm(_who_may_come(), wait.say)
+	var worn := {}
+	for p: RefCounted in world.players:
+		for d: Dictionary in World.Defs.UNITS.values():
+			if d.scheme != "" and d.scheme == p.commander:
+				worn[d.art] = Units.Hd.Schemes.of(d)
+	Units.warm(_who_may_come(), wait.say, worn)
 	wait.done()
 	play.begin()
 	if stress != null:

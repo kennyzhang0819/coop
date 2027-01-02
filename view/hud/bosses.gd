@@ -73,7 +73,7 @@ func below() -> float:
 ## The bar of the i-th of those shown.
 func place(i: int) -> Rect2:
 	var wide: float = hud.px(440)
-	return Rect2(roundf((hud.view.x - wide) / 2.0), hud.px(80 + 34 * i), wide, hud.px(9))
+	return Rect2(roundf((hud.view.x - wide) / 2.0), hud.px((80 if not hud.stands() else 104) + 34 * i), wide, hud.px(9))
 
 
 func _draw() -> void:

@@ -42,7 +42,8 @@ func lacks(owner: int, d: Dictionary) -> String:
 	for r: String in (req if req is Array else [req]):
 		if not meets(owner, r):
 			return r
-	return ""
+	var large := int(d_of(owner, d.kind).get("grown", 0)) if d.has("kind") else 0
+	return "size %d" % large if large > players[owner].hero_level else ""
 
 
 func can_pay(owner: int, cost: Array) -> String:
@@ -369,11 +370,17 @@ func _work(b: Unit, dt := DT) -> void:
 			i += 1
 
 
+## What an upgrade changes in numbers, `gives` in the data: leaders.gd.
+func _teach(_p: RefCounted, _up: String) -> void:
+	pass
+
+
 func _done(b: Unit, q: Dictionary) -> void:
 	var p: RefCounted = players[b.owner]
 	if q.has("up"):
 		p.ups[q.k] = p.up(q.k) + 1
 		p.busy_ups.erase(q.k)
+		_teach(p, q.k)
 		if q.k in ["long_coats", "puffer_roll"]:
 			for u in units:
 				if u.owner == b.owner and not u.structure:

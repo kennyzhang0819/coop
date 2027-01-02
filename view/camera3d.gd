@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 		return
 	var way := (Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") + Keys.way()).limit_length(1.0)
 	var win := get_window()
-	if edges and Settings.edges and way == Vector2.ZERO and win.has_focus() and not _drag:
+	if edges and Settings.edges and not Keys.fixed and way == Vector2.ZERO and win.has_focus() and not _drag:
 		var full := win.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]
 		# in full screen the pointer may stand beyond the window, as beside a Mac's notch, where the window is told nothing
 		way = edge_way(Vector2(DisplayServer.mouse_get_position() - win.position) if full else win.get_mouse_position(), Vector2(win.size), full)

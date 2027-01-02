@@ -135,7 +135,7 @@ func _lead(w: RefCounted, g: Dictionary) -> void:
 		if u != null and u.hp > 0.0 and u.owner == 2:
 			us.append(u)
 	g.ids = us.map(func(u: RefCounted) -> int: return u.id)
-	if us.is_empty():
+	if us.is_empty() or g.get("led", false): # the mission leads them itself
 		return
 	for u: RefCounted in us:
 		if not u.d.abilities.is_empty():
