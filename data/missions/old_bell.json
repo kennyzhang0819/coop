@@ -8,7 +8,7 @@
 "picture": "A huge cracked bronze bell in a ruined temple at evening, dust and foes coming up three canyons.",
 "notes": [
 {"at": 9, "text": "The bell stands in the middle of the land. The first assault sets out at 4:30", "place": ["the temple's front", 0, 0]},
-{"at": 110, "text": "Four Shamblers stand at the temple. Drive them off and make the place yours", "place": ["the temple's north yard", 2, 8], "picket": true}
+{"at": 110, "text": "Four Shamblers stand at the temple. Drive them off and take the place", "place": ["the temple's north yard", 2, 8], "picket": true}
 ],
 "bell": ["the temple's front", 0, 0],
 "mend": 1.5,

@@ -124,7 +124,7 @@ func _men(out: Array, us: Array, d: Dictionary) -> void:
 	var stays: bool = d.has("rooted") or d.speed <= 0.0
 	var armed: bool = d.armed or play.orders.fights() # he may lead a group of others who shoot
 	if armed or not stays:
-		out[0] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
+		out[0] = _aim("amove", "attack", "A", "Attack", "An enemy, or every enemy on the way to a point.")
 	out[1] = _common(_plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})), "stop")
 	if not stays and armed:
 		out[2] = _common(_plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"})), "hold")

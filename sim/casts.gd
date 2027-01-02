@@ -35,7 +35,7 @@ func cast_error(u: Unit, a: String) -> String:
 		if more > 0.0 and p.supply + more > p.supply_max:
 			return "The army is full"
 	if a == "unload" and u.cargo.is_empty():
-		return "Nobody inside"
+		return "No units inside"
 	return ""
 
 
@@ -123,7 +123,7 @@ func target_error(u: Unit, a: String, t: Unit) -> String:
 		"enemy":
 			if t.team == u.team and not ab.has("friend"): return "Only on an enemy"
 		"ally":
-			if t.team != u.team: return "Only on a friend"
+			if t.team != u.team: return "Only on an ally"
 		"hall":
 			return "Only on a den"
 		"own_building":
@@ -135,7 +135,7 @@ func target_error(u: Unit, a: String, t: Unit) -> String:
 		"bio": return "Only on the living" if not t.attr("bio") else "Not on structures"
 		"structure": return "Only on structures"
 		"mech_psi": return "Only on machines and psionics"
-		"air": return "Only on flyers"
+		"air": return "Only on air units"
 		"energy": return "It has no energy"
 		"liftable": return "It is in the air" if t.air or t.lifted else "Too heavy"
 		"unit": return "Not on structures" if t.attr("structure") else "Not on that one"
