@@ -222,6 +222,13 @@ In brackets what it was with workers. Means over the two minutes before, so each
 | Spore Storm `storm` | 200/200 | 79 | all |  |
 | Shadow Step `dark_blink` | 100/100 | 100 | - |  |
 | Long Reeds `long_reeds` | 150/150 | 100 | - |  |
+| Sharper Teeth `hunger_attack` | 100/100, 150/150, 200/200 | 114, 135.5, 157 | - |  |
+| Black Hide `hunger_armor` | 150/150, 200/200, 250/250 | 114, 135.5, 157 | - |  |
+| Long Legs `hunger_legs` | 100/100 | 79 | - |  |
+| Old Shells `hunger_shells` | 100/100 | 64 | - |  |
+| Long Quills `hunger_reach` | 100/100 | 64 | - |  |
+| Long Spines `hunger_spines` | 150/150 | 57 | - |  |
+| Horn Plating `hunger_plates` | 150/150 | 79 | - |  |
 
 ## Abilities
 
@@ -304,3 +311,7 @@ In brackets what it was with workers. Means over the two minutes before, so each
 | Toll of Stone `toll_stone` | - | 20 | - | 5 | - | - | - |  |
 | Toll of Mending `toll_mend` | - | 20 | - | 8 | - | - | - |  |
 | Toll of Calling `toll_call` | - | 20 | - | - | - | - | - |  |
+| Burrow `burrow_lurk` | - | - | - | 2 | - | - | - |  |
+| Unburrow `unburrow_lurk` | - | - | - | 0.8 | - | - | - |  |
+| Pounce `hunt_pounce` | - | 6 | 11 | - | 60 | - | - |  |
+| Pack Leap `pack_leap` | - | 7 | 7 | - | 15 | - | - |  |

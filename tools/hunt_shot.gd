@@ -26,9 +26,11 @@ func _init() -> void:
 			if w.tick % 10 == 0:
 				bot.think(w)
 			w.step()
+			board.fx.take(w) # all of it, or who fell meanwhile lies there still
+			play.heard()
+			if w.tick % 4 == 0:
+				board.units.show_all(w, 1.0, true, 0.2)
 			if till - w.tick < 24:
-				board.fx.take(w)
-				play.heard()
 				board.look_now()
 				board.show_all(1.0, 0.05)
 				play.hunt._process(0.05)
@@ -41,7 +43,7 @@ func _init() -> void:
 				w.mission.offer(w)
 			play.hunt.open = hand == "cards"
 		elif hand != "" and h != null:
-			play.hunt.arm = {"skill": hand, "key": 1} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind, "key": 1}
+			play.hunt.arm = {"skill": hand} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind}
 			play.orders.mouse = board.cam.unproject_position(Vector3(h.pos.x + 5.0, board.cam.height, h.pos.y - 2.0))
 		play.marks.draw(0.05)
 		play.hunt.bar.queue_redraw()

@@ -191,6 +191,68 @@ The last of the sun's gardeners planted a forest to hide a village in, and then 
 | Watchful `g_y_oath` | The shield that saves the dying is ready again sooner, 1% a point |
 | Rich Veins `g_y_dig` | More ore and oil, 0.5% a point |
 
+## The Long Hunger, It Ate Its Name First
+
+Nobody knows what it was called; it ate its name first, and then whoever had known it. It walks in front. What hatches behind it is not its army but its table.
+
+**The Hunger**: A hero, there from the start. Every kill makes it grow, up to size 20. Kills within range 8 of it count twice. Lurks need size 5, Old Horns size 9.
+
+- Every enemy you kill makes the Hunger larger and stronger
+- Kills within range 8 of it count twice and heal it
+- The Hunger revives after 30 s and keeps its size
+
+**What changes the base kit**: Larvae `larvae` (most 6)
+
+**Strong**: One hero that keeps growing. Strong against many weak enemies. **Weak**: Weak while the Hunger is dead. Grows slowly if it is far from the fight. **Units that shine**: Pack, Quill, Shellback, Old Horn.
+
+| Power | First after | Again after | |
+| --- | --- | --- | --- |
+| Call the Pack | 30 s | 80 s | Summon 10 Packs for 30 s. |
+| Drool | 30 s | 60 s | For 12 s, enemies in the area are slowed by 50% and softened. |
+| Gorge | 120 s | 150 s | Fully heal the Hunger. If it is dead, revive it. |
+| Famine | 240 s | 240 s | For 20 s, your units heal for half of the damage they deal. |
+
+**What one learns**
+
+| Node | Points | |
+| --- | --- | --- |
+| They Smell It Too `e_stay` | 1 | Packs from Call the Pack stay until they die. They count towards your army. |
+| Long Legs `e_legs` | 1 | Packs are 60% faster from the start, without the research. |
+| Large Litters `e_litter` | 1 | Packs hatch in threes, for the price of two. |
+| Nothing Wasted `e_waste` | 2 | Packs that die near the Hunger help it grow. |
+| From Mouth to Mouth `e_leap` | 1 | If Leap kills an enemy, its cooldown resets. |
+| It Smells Further `e_smell` | 1 | The Hunger feeds on enemies within range 12 instead of 8. |
+| Old Appetite `e_early` | 1 | The Hunger begins at size 4. |
+| Ruins Taste Good `e_ruins` | 1 | Structures help the Hunger grow five times as much. |
+| A Wider Throat `e_gulp` | 2 | The Hunger kills softened enemies below 70% health instead of 40%. |
+| Second Wind `e_wild` | 1 | After Gorge, the Hunger moves and attacks 40% faster for 10 s. |
+| Never Full `e_again` | 1 | Gorge is ready again after 100 s instead of 150. |
+| Blood for Blood `e_blood` | 2 | The Hunger and Old Horns always heal for half of the damage they deal. |
+| Sour Spit `e_acid` | 1 | Drool also deals 15 damage a second. |
+| A Lake of It `e_wide` | 1 | Drool covers more: range 8 instead of 6. |
+| Tender Meat `e_tender` | 1 | Softened enemies take 20% more damage from all your units. |
+| They Could Not Wait `e_lurk` | 1 | Lurks hatch from size 3 on, Old Horns from size 6 on. |
+| The Lean Years `e_long` | 1 | Famine lasts 30 s instead of 20. |
+| Closed Shells `e_hold` | 1 | Shellbacks always have their 3 extra armor. |
+| Its Own Kind `e_horns` | 1 | Old Horns count 4 in the army instead of 6. |
+
+**Late units**
+
+| Node | Points | |
+| --- | --- | --- |
+
+
+**Mastery**, 30 points each
+
+| Node | |
+| --- | --- |
+| Louder Call `e_y_call` | Call the Pack is ready again sooner, 1% a point |
+| It Always Comes Back `e_y_back` | The Hunger revives sooner, 1% a point |
+| Empty Again `e_y_gorge` | Gorge is ready again sooner, 1% a point |
+| Wet Mouth `e_y_drool` | Drool and Famine are ready again sooner, 1% a point |
+| Thick Hides `e_y_hide` | All your units have more health, 0.5% a point |
+| Good Digging `e_y_dig` | More ore and oil, 0.5% a point |
+
 ## The tree
 
 Each commander has one tree that spans out from a centre, some thirty nodes: each of his powers is one, round it lie the nodes that change it; others change units, open a late one, or are mastery. **One may take any node that touches one that is taken**, and some ways meet again. Centre and first power are given. What hangs on nothing any more when a node is given back goes with it.

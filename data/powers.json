@@ -11,8 +11,8 @@
 "p_sunstrike":{"n":5,"name":"Sunstrike","icon":"sun","aim":true,"cd":60,"first":120,"r":2.5,"text":"Five strikes, 100 damage each."},
 "p_dewfall":{"shield":200,"name":"Dewfall","icon":"dew","aim":false,"cd":150,"first":180,"time":20,"text":"200 shield to all allied units for 20 s."},
 "p_sunbeam":{"time":8,"name":"First Beam","icon":"blaze","aim":true,"cd":240,"first":300,"r":7,"text":"Burns an area for 8 s, 1200 damage. Cast again while it burns, and it moves there.","pace":3},
-"p_call":{"name":"Call the Pack","icon":"breeds","aim":true,"cd":80,"first":30,"time":30,"n":10,"text":"Ten of the Pack for 30 s."},
-"p_drool":{"name":"Drool","icon":"venom","aim":true,"cd":60,"first":30,"r":6,"time":12,"text":"For 12 s, foes in it are half as fast, and soft: the Hunger swallows them whole."},
-"p_gorge":{"name":"Gorge","icon":"devour","aim":false,"cd":150,"first":120,"text":"The Hunger is whole again at once. If it is dead, it is back."},
-"p_famine":{"name":"Famine","icon":"blood","aim":false,"cd":240,"first":240,"time":20,"heal":0.5,"text":"For 20 s, every bite of your army heals who bites, by half of the damage."}
+"p_call":{"name":"Call the Pack","icon":"breeds","aim":true,"cd":80,"first":30,"time":30,"n":10,"text":"Summon 10 Packs for 30 s."},
+"p_drool":{"name":"Drool","icon":"venom","aim":true,"cd":60,"first":30,"r":6,"time":12,"text":"For 12 s, enemies in the area are slowed by 50% and softened."},
+"p_gorge":{"name":"Gorge","icon":"devour","aim":false,"cd":150,"first":120,"text":"Fully heal the Hunger. If it is dead, revive it."},
+"p_famine":{"name":"Famine","icon":"blood","aim":false,"cd":240,"first":240,"time":20,"heal":0.5,"text":"For 20 s, your units heal for half of the damage they deal."}
 }

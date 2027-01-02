@@ -57,7 +57,7 @@ func _draw() -> void:
 		_round(Vector2(x[i], y), px(SKILL / 2.0), Brush.icon(s.icon), LETTERS[id], id, s.err == "", s.left, s.cd)
 		if s.n >= 0: # how often, if more than once
 			_dots(Vector2(x[i], y + px(SKILL / 2.0 - 3.0)), s.n, 2)
-		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id, "key": 0}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Ready again after", "%d s" % int(s.cd)]]})
+		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
 	# who can be called
 	var b := px(CALL / 2.0)
 	var at := Vector2(x[3] + px(SKILL / 2.0 + 34.0) + b, hud.view.y - px(30.0) - b)
@@ -69,7 +69,7 @@ func _draw() -> void:
 	# the way home, on the other side
 	var home := Vector2(x[0] - px(SKILL / 2.0 + 34.0) - b, hud.view.y - px(30.0) - b)
 	_round(home, b, Brush.icon("recall"), "B", "home", m.it(w) != null, 0.0, 1.0)
-	_spot(home, b, "home", func() -> void: hunt.play.tell({"c": "home"}), func() -> Dictionary: return {"name": "Home", "key": "B", "text": "Digs for 5 s, and is at the Maw with everybody near it. Called there, it goes back to where it was."})
+	_spot(home, b, "home", func() -> void: hunt.play.tell({"c": "home"}), func() -> Dictionary: return {"name": "Recall", "key": "B", "text": "Channel for 5 s, then return to the Maw with all units nearby. At the Maw: go back to where you were."})
 	# the boons one has, small, from there to the left
 	var q := Vector2(home.x - b - px(24), home.y + b - px(13))
 	for i: int in m.taken.size():
@@ -111,8 +111,8 @@ func _monster(w: RefCounted, m: RefCounted, delta: float) -> void:
 	draw_circle(low_, px(13), Color(0.07, 0.05, 0.06, 0.95), true, -1.0, true)
 	draw_circle(low_, px(13), EMBER, false, px(1.5), true)
 	Brush.text(self, low_, str(me.hero_level), hud.font_px(18), EMBER, 0, true)
-	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "What falls inside its circle feeds it twice.",
-		"lines": [["Life", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Comes back", ""], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
+	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "Kills inside its circle count twice. Select it and follow it with the camera.",
+		"lines": [["Health", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Returns after", "%d s" % ceili((me.hero_back - w.tick) * w.DT)], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
 
 
 func _arc(mid: Vector2, r: float, part: float, col: Color, wide: float) -> void:
@@ -158,7 +158,7 @@ func _call(w: RefCounted, t: Dictionary, n: int, mid: Vector2, b: float) -> void
 	else:
 		_dots(mid - Vector2(0, b + px(8)), t.charges, t.most)
 	Brush.text(self, mid + Vector2(0, b + px(8)), str(t.cost), hud.font_px(14), Brush.BAD if w.players[0].ore < t.cost and not locked else Color("a8ecff", 0.45 if locked else 1.0), 0, true, true)
-	_spot(mid, b, "call_" + kind, func() -> void: hunt._arm({"call": kind, "key": 0}), func() -> Dictionary: return {"name": ("%d %s" % [t.n, t.name]) if t.n > 1 else t.name, "key": str(n), "costs": [["ore", str(t.cost)]], "text": t.text, "bad": t.err if locked else ""})
+	_spot(mid, b, "call_" + kind, func() -> void: hunt._arm({"call": kind}), func() -> Dictionary: return {"name": ("%d %s" % [t.n, t.name]) if t.n > 1 else t.name, "key": str(n), "costs": [["ore", str(t.cost)]], "text": t.text, "bad": t.err if locked else ""})
 
 
 ## How many there are of how many.
@@ -182,7 +182,7 @@ func _sign(m: RefCounted, now: int) -> void:
 	draw_circle(mid, r, Brush.INK, false, px(1.5), true)
 	Brush.text(self, mid, str(m.offers.size()), hud.font_px(25), Brush.INK, 0, true)
 	Brush.text(self, mid + Vector2(-r - px(5), -px(12)), "C", hud.font_px(18), Brush.GOLD, 0, true, true)
-	_spot(mid, r, "offer", func() -> void: hunt.open = true, func() -> Dictionary: return {"name": "One of three", "key": "C"})
+	_spot(mid, r, "offer", func() -> void: hunt.open = true, func() -> Dictionary: return {"name": "Choose an upgrade", "key": "C"})
 
 
 ## The three cards, high up, so that one sees the monster: the fight goes on.

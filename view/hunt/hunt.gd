@@ -3,10 +3,10 @@ extends Control
 ## command card and the stroke. docs/hunt.md
 
 const Brush := preload("res://view/hud/brush.gd")
+const Keys := preload("res://view/keys.gd")
 const Show := preload("res://view/hunt/show.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const Bar := preload("res://view/hunt/bar.gd")
-const Keys := preload("res://view/keys.gd")
 const RED := Color("E01B24")
 const EMBER := Color("FF8A5C")
 
@@ -14,14 +14,12 @@ var play: Node
 var w: RefCounted
 var m: RefCounted
 var hud: CanvasLayer
-var arm := {} # {skill or call, key: what is held, or 0 if a click is waited for}
+var arm := {} # {skill or call}: in hand, until a left click casts it. Never by letting go of a key: the owner wants the click
 var follows := true # the camera goes with the monster
 var open := false # the cards lie there
 var bar: Bar
 var _was := Vector2.INF # where the camera stood when it was last moved here
 var _had := 0 # the hero one had in hand
-var _paid := 0.0
-var _paid_at := Vector2.INF
 var _flash := {} # skill or kind -> when it was used
 var _asked := 0 # when the last offer came
 
@@ -32,10 +30,10 @@ func _init(p: Node) -> void:
 	w = p.world
 	m = w.mission
 	name = "Hunt"
+	Keys.hunts = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar = Bar.new(self)
 	add_child(bar)
-	Keys.pans = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = false
 		hud.walls.erase(part)
@@ -43,10 +41,10 @@ func _init(p: Node) -> void:
 
 
 func away() -> void:
+	Keys.hunts = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = true
 	hud.walls.erase(bar)
-	Keys.pans = true
 	queue_free()
 
 
@@ -65,9 +63,6 @@ func takes(e: InputEvent) -> bool:
 	var code: int = e.keycode
 	var digit: int = e.physical_keycode if e.physical_keycode >= KEY_1 and e.physical_keycode <= KEY_5 else code
 	if not e.pressed:
-		if not arm.is_empty() and arm.key != 0 and arm.key in [code, digit]:
-			_go()
-			return true
 		return false
 	if code == KEY_ESCAPE and (not arm.is_empty() or open):
 		arm = {}
@@ -82,11 +77,14 @@ func takes(e: InputEvent) -> bool:
 		if open:
 			choose(i)
 		else:
-			_arm({"call": m.d.troops[i].kind, "key": digit})
+			_arm({"call": m.d.troops[i].kind})
 		return true
 	if code >= KEY_F1 and code <= KEY_F4:
 		if not e.echo:
-			play.orders.recall(code - KEY_F1 + 1)
+			if code == KEY_F2 and play.select.group(2).is_empty():
+				everybody()
+			else:
+				play.orders.recall(code - KEY_F1 + 1)
 		return true
 	if code < KEY_A or code > KEY_Z:
 		return false
@@ -94,7 +92,7 @@ func takes(e: InputEvent) -> bool:
 		return true
 	match code:
 		KEY_Q, KEY_W, KEY_E, KEY_R:
-			_arm({"skill": SKILLS[code], "key": code})
+			_arm({"skill": SKILLS[code]})
 		KEY_A:
 			play.orders.take_aim({"t": "amove"})
 		KEY_S:
@@ -102,13 +100,10 @@ func takes(e: InputEvent) -> bool:
 		KEY_H:
 			play.orders.give({"t": "hold"})
 		KEY_D:
-			var all: Array = m.army(w)
-			if m.it(w) != null:
-				all.append(m.it(w))
-			play.select.put(play.select.ids_of(all))
+			everybody()
 		KEY_G:
 			play.tell({"c": "heel"})
-			hud.tell("All of them to the Hunger", Brush.icon("feeds"), EMBER, Vector2.ZERO)
+			hud.tell("All units return to the Hunger", Brush.icon("feeds"), EMBER, Vector2.ZERO)
 		KEY_F:
 			hero()
 		KEY_B:
@@ -117,6 +112,13 @@ func takes(e: InputEvent) -> bool:
 			if not m.offers.is_empty():
 				open = not open
 	return true
+
+
+func everybody() -> void:
+	var all: Array = m.army(w)
+	if m.it(w) != null:
+		all.append(m.it(w))
+	play.select.put(play.select.ids_of(all))
 
 
 func hero() -> void:
@@ -131,22 +133,23 @@ func hero() -> void:
 
 func _arm(a: Dictionary) -> void:
 	play.orders.quit_aim()
+	if arm == a: # the same key again puts it away
+		arm = {}
+		return
 	var err: String = m.skill_error(w, a.skill) if a.has("skill") else m.summon_error(w, m.troop(a.call))
-	if err != "":
+	if err != "" and err != "Cannot do that now": # in the air from a leap one can take the next in hand
 		hud.error(err)
 		arm = {}
 		return
 	arm = a
-	if a.get("skill", "") == "r": # nothing to aim
-		_go()
 
 
 func _go() -> void:
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)
 	var c := {"c": "skill", "k": arm.skill, "p": p} if arm.has("skill") else {"c": "summon", "k": arm.call, "p": p}
-	_flash[c.k] = Time.get_ticks_msec()
-	arm = {}
-	play.tell(c)
+	if play.tell(c) == "": # or it stays in hand
+		_flash[c.k] = Time.get_ticks_msec()
+		arm = {}
 
 
 func _button(e: InputEventMouseButton) -> bool:
@@ -163,7 +166,7 @@ func _button(e: InputEventMouseButton) -> bool:
 	if e.button_index == MOUSE_BUTTON_RIGHT:
 		arm = {}
 		return true
-	if arm.key == 0 and not hud.solid(at):
+	if not hud.solid(at):
 		_go()
 		return true
 	return false
@@ -209,34 +212,23 @@ func heard() -> void:
 	for e: Dictionary in w.events:
 		match e.e:
 			"paid":
-				_paid += e.n
-				_paid_at = e.pos
+				if e.ore >= 8.0:
+					play.signs.pay(e.pos, roundf(e.ore), 0)
 			"offer":
 				_asked = Time.get_ticks_msec()
 			"over":
 				arm = {}
 				open = false
-	if _paid >= 15.0 and w.tick % 10 == 0: # many small ones are one large one
-		play.signs.pay(_paid_at, roundf(_paid), 0)
-		_paid = 0.0
 	Show.heard(play.board.fx, w)
 
 
-## Circles on the ground: called by marks3d.gd while it lays its own.
+## Lines on the ground, never a field: a flat red field is danger to us. Called by marks3d.gd while it lays its own.
 func mark(on: Node) -> void:
 	var h: RefCounted = m.it(w)
 	if h != null:
 		_life(on, h)
-		on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
-		if m.famine > w.tick:
-			on._circle(h.pos, m.famine_reach(w) + h.r, 0.16, Color(RED, 0.9))
-			on._disc(h.pos, m.famine_reach(w) + h.r, Color(RED, 0.10))
-		if not m.way_home.is_empty():
-			var part: float = float(w.tick - m.way_home.from) / maxf(1.0, m.way_home.until - m.way_home.from)
-			on._circle(h.pos, 4.0, 0.12, EMBER)
-			on._disc(h.pos, 4.0 * part, Color(EMBER, 0.35))
-	for q: Dictionary in m.rising:
-		on._circle(q.at, w.d_of(0, q.kind).r + 0.35, 0.1, EMBER)
+		if not arm.is_empty(): # only then, or it is in the way of the fight
+			on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
 	if arm.is_empty() or h == null and arm.has("skill"):
 		return
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)
@@ -249,7 +241,7 @@ func mark(on: Node) -> void:
 			on._reach(hall.pos, float(m.d.hall_reach))
 		var at: Vector2 = m.rise_at(w, p)
 		for i: int in m.bodies(w, t):
-			on._area(at + Vector2.from_angle(i * 2.4) * 1.1 * sqrt(i), w.d_of(0, arm.call).r + 0.2, EMBER, 1.0)
+			on._circle(at + Vector2.from_angle(i * 2.4) * 1.1 * sqrt(i), w.d_of(0, arm.call).r + 0.2, 0.1, EMBER)
 		return
 	var s: Dictionary = m.skills(w).filter(func(q: Dictionary) -> bool: return q.k == arm.skill)[0]
 	match arm.skill:
@@ -257,17 +249,19 @@ func mark(on: Node) -> void:
 			var to: Vector2 = h.pos + (p - h.pos).limit_length(s.range)
 			on._reach(h.pos, s.range)
 			on._lane(h.pos, to, 0.4, EMBER, 1.0)
-			on._area(to, s.r, EMBER, 1.0)
+			on._circle(to, s.r, 0.14, EMBER)
 		"w":
 			if s.arc >= 360.0:
-				on._area(h.pos, s.range + h.r, EMBER, 0.8)
+				on._circle(h.pos, s.range + h.r, 0.14, EMBER)
 			else:
 				_fan(on, h.pos, (p - h.pos).angle(), deg_to_rad(s.arc / 2.0), s.range + h.r)
+		"r":
+			on._circle(h.pos, s.r + h.r, 0.16, EMBER)
 		"e":
 			on._reach(h.pos, s.range + h.r)
 			var prey: RefCounted = m._prey(w, h, p, s.range)
 			if prey != null:
-				on._area(prey.pos, prey.r + 0.4, RED, 1.0)
+				on._circle(prey.pos, prey.r + 0.4, 0.16, EMBER)
 
 
 ## Its life round it on the ground, so that one need not look away from the fight.
@@ -287,7 +281,6 @@ func _fan(on: Node, p: Vector2, way: float, half: float, r: float) -> void:
 	for i in 16:
 		var a := p + Vector2.from_angle(way - half + half * i / 8.0) * r
 		var b := p + Vector2.from_angle(way - half + half * (i + 1) / 8.0) * r
-		on._tri(on._at(p), on._at(a), on._at(b), Color(EMBER, 0.28))
 		on._line(a, b, 0.12, EMBER)
 	for s: float in [-half, half]:
 		on._line(p, p + Vector2.from_angle(way + s) * r, 0.08, EMBER)

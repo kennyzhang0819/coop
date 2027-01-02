@@ -7,6 +7,7 @@ const Bot := preload("res://tools/hunt_bot.gd")
 var bad := 0
 var w: World
 var m: RefCounted
+var board_mouse := Vector2(700, 300)
 
 
 func _init() -> void:
@@ -100,7 +101,7 @@ func _rules() -> void:
 	ok(not m.posted.has(some.id), "until all are called")
 	w.kill(h, null)
 	go(1.0)
-	ok(m.it(w) == null and say({"c": "skill", "k": "q", "p": at}) == "It is not there", "it falls")
+	ok(m.it(w) == null and say({"c": "skill", "k": "q", "p": at}) == "The Hunger is dead", "it falls")
 	go(float(m.d.hero.back))
 	ok(m.it(w) != null, "and comes back")
 
@@ -189,18 +190,34 @@ func _keys() -> void:
 	ok(hud.goals.goals.size() == 1, "one aim: the next")
 	var keys: Script = load("res://view/keys.gd")
 	keys.use(true, false)
-	ok(not keys.pans and keys.way() == Vector2.ZERO, "W A S D never move the view here")
+	ok(keys.way() == Vector2.ZERO, "W A S D never move the view here")
 	keys.use(false, false)
 	ok(board.play.select.ids == [w.players[0].hero], "one has it in hand from the start")
-	board.play.orders.mouse = Vector2(700, 300)
+	board.play.orders.mouse = board_mouse
 	_press(hunt, KEY_Q, true)
-	ok(hunt.arm.get("skill", "") == "q" and w.mission.ready_at.q == 0, "Q held shows where")
 	_press(hunt, KEY_Q, false)
-	ok(w.mission.ready_at.q > w.tick, "let go, it leaps")
+	ok(hunt.arm.get("skill", "") == "q" and m.ready_at.q == 0, "Q takes it in hand, and letting go casts nothing")
+	_click(hunt, MOUSE_BUTTON_RIGHT)
+	ok(hunt.arm.is_empty() and m.ready_at.q == 0, "the right button puts it away")
+	_press(hunt, KEY_Q, true)
+	_press(hunt, KEY_Q, true)
+	ok(hunt.arm.is_empty(), "and so does the same key")
+	_press(hunt, KEY_W, true)
+	_press(hunt, KEY_Q, true)
+	ok(hunt.arm.get("skill", "") == "q", "another key changes over")
+	_click(hunt, MOUSE_BUTTON_LEFT)
+	ok(hunt.arm.is_empty() and m.ready_at.q > w.tick and m.ready_at.w == 0, "a click casts it")
+	_press(hunt, KEY_R, true)
+	_press(hunt, KEY_R, false)
+	ok(m.ready_at.r == 0, "Famine waits for the click as well")
+	_press(hunt, KEY_ESCAPE, true)
+	ok(hunt.arm.is_empty() and m.ready_at.r == 0, "Escape puts it away")
 	go(1.0)
 	_press(hunt, KEY_1, true)
 	_press(hunt, KEY_1, false)
-	ok(not m.rising.is_empty(), "1 calls the Pack")
+	ok(m.rising.is_empty(), "1 alone calls nobody")
+	_click(hunt, MOUSE_BUTTON_LEFT)
+	ok(not m.rising.is_empty(), "1 and a click call the Pack")
 	_press(hunt, KEY_D, true)
 	ok(board.play.select.ids.size() == m.army(w).size() + 1, "D has all of them in hand")
 	m.offer(w)
@@ -212,7 +229,14 @@ func _keys() -> void:
 	ok(not m.way_home.is_empty() or m.was_at == Vector2.INF, "B is the way home")
 	board.queue_free()
 	await process_frame
-	keys.pans = true
+
+
+func _click(hunt: Node, button: int) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.position = board_mouse
+	e.pressed = true
+	hunt.takes(e)
 
 
 func _press(hunt: Node, code: int, down: bool) -> void:
