@@ -324,6 +324,7 @@ for a, b, c, d, *_ in flats:
         k["lights"].append([(a + c) / 2, (b + d) / 2 + 0.8, 5.0, 0.75])
 for name, y in TRACKS.items():
     k["lights"] += [[x, y, 7.0, 0.6] for x in range(24, W - 10, 38)] + [[6, y, 6, 0.85], [W - 7, y, 6, 0.85]]
+print("over ways:", scenes.settle(props, [smokes, sparks, glows, props.lamps], [(x, y, 6) for _, x, y in camps]))
 plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.60, 1]], "boards": boards, "setts": True,
         "paving": k["paving"], "lights": k["lights"], "ramps": ramps, "decks": decks, "camps": camps, "blight": blight, "roots": roots, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": [[int(y - 1.5), int(y + 1.5)] for y in TRACKS.values()],
         "sunk": [[-20, CHASM[1], W + 20, CHASM[3]], [-20, PIT[1], W + 20, H + 20]], "abyss": [-20, CHASM[1] - 2, W + 20, H + 20], "course": [[mid, 3.4, 13], [PIT[1] + 8, 2.6, 8]], "mouths": mouths, "nooks": [f for f in flats if f[1] > 8], "built_on": [],

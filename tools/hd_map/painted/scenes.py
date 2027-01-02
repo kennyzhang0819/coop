@@ -302,3 +302,79 @@ def fits(props, placed, names, box, foot, folder, full=(), last=(), turns=(-6, 0
                     if ok / room >= worth and (best is None or got > best[0]):
                         best = [got, name, x, y, turn, size]
     return best
+
+
+DOTS = {}
+
+
+def dots(piece):
+    """Where a piece is, seen from above, and how high there: of all its layers, from its own points, to a hand's breadth."""
+    import numpy as np
+    if piece not in DOTS:
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art3d", "hd")
+        folder, name = piece.rsplit("/", 1)
+        raw = open(os.path.join(root, folder + ".glb"), "rb").read()
+        n = struct.unpack("<I", raw[12:16])[0]
+        j, blob = json.loads(raw[20:20 + n]), raw[28 + n:]
+        got = []
+        for q in j["nodes"]:
+            if q.get("name") == name and "mesh" in q:
+                for p in j["meshes"][q["mesh"]]["primitives"]:
+                    a = j["accessors"][p["attributes"]["POSITION"]]
+                    v = j["bufferViews"][a["bufferView"]]
+                    assert a["componentType"] == 5126 and v.get("byteStride", 12) == 12
+                    got.append(np.frombuffer(blob, "<f4", a["count"] * 3, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, 3))
+        DOTS[piece] = np.unique(np.round(np.concatenate(got), 2), axis=0)
+    return DOTS[piece]
+
+
+def settle(props, near, known=(), low=0.34, step=0.12, most=1.3):
+    """The last word, as strict as tests/land_check.gd: what is higher than one steps over and leans over a cell one walks on moves away
+    from it, a little or as far as `most`, and with it what lies in the lists `near` at the same place; what cannot is taken out. `known`:
+    [x, y, r] where low things may be higher. Gives what went."""
+    import numpy as np
+    C = props.C
+    H_, W_ = C.shape
+
+    def over(q, x, y):
+        size = q["size"] if isinstance(q["size"], list) else [q["size"]] * 3
+        v = dots(q["piece"]) * size
+        c, s, ct, st = math.cos(math.radians(q["turn"])), math.sin(math.radians(q["turn"])), math.cos(math.radians(q["tip"])), math.sin(math.radians(q["tip"]))
+        v = np.stack([v[:, 0], v[:, 1] * ct - v[:, 2] * st, v[:, 1] * st + v[:, 2] * ct], 1)  # tipped first, then turned, as Godot does
+        u, w, h = x + v[:, 0] * c + v[:, 2] * s, y - v[:, 0] * s + v[:, 2] * c, v[:, 1] + q["at"][2]
+        i, j = np.floor(w).astype(int), np.floor(u).astype(int)
+        ok = (i >= 0) & (i < H_) & (j >= 0) & (j < W_)
+        k = np.where(ok, C[np.clip(i, 0, H_ - 1), np.clip(j, 0, W_ - 1)], 0)
+        deep = np.minimum(np.minimum(u - j, j + 1 - u), np.minimum(w - i, i + 1 - w))
+        lift = 0.9 if any(math.hypot(x - a, y - b) < r for a, b, r in known) else low
+        return int(((k != 0) & (k != 3) & (h > np.where(k == 2, 2.0, 0.0) + lift) & (deep > 0.10)).sum())
+    went, moved = [], {}
+    ways = sorted(((math.hypot(a, b) * step, a * step, b * step) for a in range(-11, 12) for b in range(-11, 12)), key=lambda q: (round(q[0], 2), q[2]))
+    keep = []
+    for q in props.listed:
+        if q["at"][2] is None or q["at"][2] < -0.9:
+            keep.append(q)
+            continue
+        x, y = q["at"][:2]
+        d = (0.0, 0.0) if over(q, x, y) == 0 else None
+        if d is None and (x, y) in moved and over(q, x + moved[x, y][0], y + moved[x, y][1]) == 0:
+            d = moved[x, y]
+        if d is None:
+            d = next(((a, b) for far, a, b in ways if far <= most and over(q, x + a, y + b) == 0), None)
+        elif d == (0.0, 0.0) and (x, y) in moved:  # what stands on it goes along
+            d = moved[x, y]
+        if d is None:
+            went.append("%s at %.1f,%.1f" % (q["piece"].split("/")[-1], x, y))
+            continue
+        if d != (0.0, 0.0):
+            moved[x, y] = d
+            if "/tombs/front" in q["piece"]:
+                moved[x, round(y + 0.12, 2)] = d  # its door
+        q["at"] = [round(x + d[0], 2), round(y + d[1], 2), q["at"][2]]
+        keep.append(q)
+    props.listed[:] = keep
+    for some in near:
+        for e in some:
+            if (d := moved.get((e[0], e[1]))):
+                e[0], e[1] = round(e[0] + d[0], 2), round(e[1] + d[1], 2)
+    return ["%d moved" % len(moved)] + went

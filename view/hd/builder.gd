@@ -77,7 +77,7 @@ func shape(piece: String) -> PackedVector3Array:
 		if Kit.has(piece):
 			var v: PackedVector3Array = Kit.mesh(piece).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 			for i in range(0, v.size(), 2):
-				if v[i].y > 0.2 or piece.get_base_dir().get_file().begins_with("walls"): # a wall hangs from its edge
+				if v[i].y > 0.2 or piece.get_file().begins_with("wall_") or piece.ends_with("/short"): # a wall hangs from its edge
 					out.append(v[i])
 		_shapes[piece] = out
 	return _shapes[piece]

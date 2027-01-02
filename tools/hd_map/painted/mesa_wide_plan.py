@@ -187,7 +187,7 @@ full += best(["well"], [(a + c) / 2 - 3, (b + d) / 2 - 1, (a + c) / 2 + 3, (b + 
 full += best(["camp"], [a, b + 4, (a + c) / 2 - 1, d], up, full)
 full += best(["weaver", "rugs"], [(a + c) / 2 + 1, b + 4, c, d - 1], up, full)
 for x, y, p, q in PALMS:
-    trees.append({"piece": M + "palms/" + p, "at": [round(x, 1), round(y, 1)], "size": q, "turn": 15, "foot": -0.15})
+    trees.append({"piece": M + "palms/" + p, "at": [round(x - (0.9 if x > c - 2 else 0.0), 1), round(y, 1)], "size": q, "turn": 15, "foot": -0.15})  # the last one's leaves would hang over a way
 for x, y, p in ((a + 4, b + 3.4, "fern_a"), (c - 5.4, b + 3.3, "bush_b"), (c - 3, b + 5.4, "fern_b")):
     put(L + p, x, y, 0.0, 1.0, r.randrange(360), 0, True)
 a, b, c, d, up = level("the eastern tomb")
@@ -330,6 +330,7 @@ for _ in range(6000):  # sand that the wind takes off the rims
         smokes.append([round(x, 1), round(y, 1), None, 5, round(r.uniform(6, 8), 1), 1.5, 1.9, "d8b98c", 0.40])
 k["lights"] += [[round((a + c) / 2, 1), round((b + d) / 2 + 1.0, 1), 5.0, 0.7] for a, b, c, d, _ in nooks]
 abyss = BOX["the abyss"]
+print("over ways:", scenes.settle(props, [fires, glow, casts], [(x, y, 6) for _, x, y in camps]))
 plan = {"theme": "painted_mesa", "ground": "painted_mesa_ground/", "seed": 15, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": [], "trails": land.trails(props.taken, k["floors"]), "boards": [], "stairs": stairs + [[q["foot"], q["up"], q["long"], q["wide"], 0.92, 0.0] for q in land.ramps],
         "paving": k["paving"], "lights": k["lights"], "river": [{"wide": 6.3, "line": next(l["line"] for l in m["lanes"] if l["name"] == "the dry river")}], "sunk": [[-20, abyss[1], W + 20, H + 20]], "abyss": [-20, abyss[1], W + 20, H + 20], "pools": [], "fires": fires, "smokes": smokes,
         "gates": gates + [[round(x, 2), round(y, 2), round(min(q + 0.4, 6.0), 2)] for x, y, q in props.rooms], "built_on": [], "nooks": nooks, "flats": nooks + flats, "rugged": [s["name"] for s in m["scenery"] if s["kind"] == "ruin"], "steps": [], "courts": [], "casts": casts, "glow": glow, "blight": blight, "roots": roots,
