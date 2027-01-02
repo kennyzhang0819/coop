@@ -36,6 +36,8 @@ var shots: Array = []
 var difficulty := "normal"
 var mutator := "none"
 var diff: Dictionary
+var cap := 0 # what an army may count
+var waves := 1.0 # how much more the Blight sends than the difficulty says: a switch, 1 as long as the owner has not chosen
 var state := "playing" # won, lost
 var mission: RefCounted
 

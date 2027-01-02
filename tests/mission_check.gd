@@ -46,6 +46,12 @@ func _init() -> void:
 
 
 func rules() -> void:
+	var usual := game()
+	ok(usual.cap == 200 and usual.players[0].supply_max == 200 and usual.waves == 1.0, "nothing is switched on by itself")
+	var odd := World.new()
+	odd.begin({"game": "freight", "commanders": ["marshal"], "seed": 1, "cap": 150, "waves": 1.5})
+	ok(odd.players[0].supply_max == 150 and absf(odd.mission.foe.budget(odd, 8.0) - usual.mission.foe.budget(usual, 8.0) * 1.5) < 0.1, "but an army of 150 and half as many foes again can be")
+	ok(World.Defs.DIFF.normal.budget == game().diff.budget, "and the next game is as ever")
 	var w := game()
 	ok(not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1), "one plays alone: the other base is free land")
 	ok(w.units.filter(func(u: RefCounted) -> bool: return u.kind == "blight_hall").size() == 2 and w.mission.foe.halls == 2, "two bases of the Blight")

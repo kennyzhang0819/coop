@@ -16,7 +16,10 @@ func begin(o: Dictionary) -> void:
 	rng.seed = int(o.get("seed", 1))
 	difficulty = o.get("difficulty", "normal")
 	mutator = o.get("mutator", "none")
-	diff = Defs.DIFF[difficulty]
+	cap = int(o.get("cap", Defs.RULES.army_cap))
+	waves = float(o.get("waves", 1.0))
+	diff = Defs.DIFF[difficulty].duplicate()
+	diff.budget *= waves
 	if o.has("game"):
 		mission = Mission.make(o.game)
 		if mission.d.get("ready", false):
