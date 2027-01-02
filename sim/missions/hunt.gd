@@ -131,7 +131,7 @@ func command(w: RefCounted, c: Dictionary) -> String:
 			posted.clear()
 			for u: RefCounted in army(w):
 				u.orders.clear()
-				u.sites = false
+				u.holds = false
 				u.wake = 0
 			return ""
 		"train", "warp", "build", "research", "power":
