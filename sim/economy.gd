@@ -9,7 +9,7 @@ var _have := [{}, {}, {}] # per owner: kind of building -> how many are finished
 func recount() -> void:
 	for p: RefCounted in players:
 		p.supply = 0.0
-		p.supply_max = int(Defs.RULES.army_cap) if p.team == 0 else 9999
+		p.supply_max = cap if p.team == 0 else 9999
 		_have[p.id] = {}
 	for u in _doers:
 		if u.hp <= 0.0 or u.owner >= players.size():

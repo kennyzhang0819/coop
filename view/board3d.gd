@@ -44,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -123,7 +123,7 @@ func open(name: String) -> void:
 		o["difficulty"] = setup.difficulty
 		if setup.seed == "": # another mix of foes each time
 			o.seed = randi() % 1000000
-	for k: String in ["ore", "oil"]:
+	for k: String in ["ore", "oil", "cap", "waves"]: # cap=150: a smaller army; waves=1.33: a third more foes
 		if setup[k] != "":
 			o[k] = float(setup[k])
 	world.begin(o)
