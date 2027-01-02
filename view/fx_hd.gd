@@ -13,6 +13,8 @@ const Leaders := preload("res://view/fx_leaders.gd")
 const Wrecks := preload("res://view/fx_wrecks.gd")
 const Hearths := preload("res://view/hearths3d.gd")
 const Hordes := preload("res://view/fx_hordes.gd")
+const Elites := preload("res://view/fx_elites.gd")
+const Falls := preload("res://view/fx_falls.gd")
 
 # what a fight asks for; PAINTED says which painted film answers
 const BOOM := 0
@@ -85,6 +87,7 @@ var spells: Spells ## what abilities and powers show beside the body of who cast
 var trains := Trains.new(self)
 var leaders := Leaders.new(self) ## stripes, Standard, Pack Alpha, fields
 var hordes := Hordes.new(self) ## bodies under the blows of a hero
+var elites := Elites.new(self)
 var hearths := Hearths.new(self) ## smoke and sparks of houses
 var ribbons: Pool
 var rays: Pool
@@ -1490,6 +1493,11 @@ func _on_die(e: Dictionary) -> void:
 	var r: float = e.r
 	if d.has("rail") and trains.fell(e) or hordes.fell(e):
 		return
+	if e.kind in Falls.BOSSES:
+		Falls.boss(spells, e)
+	if e.kind in ["fort_gate", "fort_wall"]:
+		Falls.breaks(spells, e, e.kind == "fort_gate")
+		return
 	if e.structure and ENDS.has(e.kind):
 		_house_of_the_dead(g, r, ENDS[e.kind][0], ENDS[e.kind][1], e.kind == "wound")
 		return
@@ -1776,6 +1784,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	hearths.show_all(world, _passed)
 	trains.show_all(world, _passed)
 	hordes.show_all(_passed)
+	elites.show_all(world, _passed)
 	leaders.show_all(world, _passed)
 	spells.show_all(get_process_delta_time())
 	super()

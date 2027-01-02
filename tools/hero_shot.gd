@@ -1,6 +1,7 @@
 extends SceneTree
 ## A skill of a hero of the stand, staged on the moor: a sheet of moments, or the frames of a film. xvfb-run -a -s "-screen 0 960x540x24" godot
 ## --fixed-fps 20 --resolution 960x540 --path . -s tools/hero_shot.gd -- pack=0 map=moor out=<folder> [what=regardq,underneathw: all if none]
+## [many=50: stand in its way]. what=elites, gate or a boss (bellbreaker...) shows those instead
 ## [at=0.3,0.5: seconds] [clip=3: every tick] [dist=20] [kills=1: the blow kills all it reaches]. It tells the events of docs/heroes.md itself.
 
 const Defs := preload("res://sim/defs.gd")
@@ -16,7 +17,7 @@ const SCENES := {
 var MID := Vector2.ZERO
 var board: Node
 var w: RefCounted
-var said := {"out": "/tmp/heroes", "what": "", "at": "", "clip": "", "dist": "20", "kills": "", "map": "moor", "pack": "0"}
+var said := {"out": "/tmp/heroes", "what": "", "at": "", "clip": "", "dist": "20", "kills": "", "many": "", "map": "moor", "pack": "0"}
 
 
 func _init() -> void:
@@ -32,7 +33,10 @@ func _init() -> void:
 	board.play.show_all(false)
 	DirAccess.make_dir_recursive_absolute(said.out)
 	for what: String in (said.what.split(",") if said.what != "" else PackedStringArray(SCENES.keys())):
-		await _play(what, SCENES[what])
+		if SCENES.has(what):
+			await _play(what, SCENES[what])
+		else:
+			await _other(what)
 	RenderingServer.render_loop_enabled = true
 	quit()
 
@@ -59,9 +63,7 @@ func _level() -> Vector2:
 	return mid
 
 
-func _play(what: String, d: Array) -> void:
-	var hero := what.left(-1)
-	var k := what.right(1)
+func _stage() -> void:
 	w = board.World.new()
 	w.begin({"mission": board.name_of, "commanders": ["marshal", ""], "seed": 3})
 	board.world = w
@@ -82,16 +84,23 @@ func _play(what: String, d: Array) -> void:
 	board.look_now()
 	board.units.thrifty = false
 	board.fx.bars.layers = 0
+
+
+func _play(what: String, d: Array) -> void:
+	var hero := what.left(-1)
+	var k := what.right(1)
+	_stage()
 	var h := _put(KIND[hero], 0, MID + Vector2(-float(d[0]) * 0.55, 0))
 	h.face = 0.0
 	w.players[0].hero = h.id
 	var goal: Vector2 = h.pos + Vector2(d[0], 0)
 	var skill: Dictionary = Defs.HEROES.heroes[hero].skills[k]
 	var foes: Array = []
-	for i in int(d[1]):
-		var p := goal + Vector2.from_angle(i * 2.4) * sqrt(i + (0.3 if d[0] > 0 else 3.0)) * float(d[2])
+	var many := int(said.many) if said.many != "" else int(d[1])
+	for i in many:
+		var p := goal + Vector2.from_angle(i * 2.4) * sqrt(i + (0.3 if d[0] > 0 else 3.0)) * (float(d[2]) if said.many == "" else 0.72)
 		if skill.shape == "line":
-			p = h.pos + Vector2(3.0 + 0.8 * i, 1.5 * sin(i * 2.0))
+			p = h.pos + Vector2(3.0 + 0.8 * (i % 16), 1.5 * sin(i * 2.0))
 		var u := _put("shambler" if i % 3 else "slinger", 2, p)
 		u.face = PI
 		foes.append(u)
@@ -99,7 +108,7 @@ func _play(what: String, d: Array) -> void:
 		goal = h.pos + Vector2(skill.range, 0)
 	if k == "e" and hero == "regard":
 		foes.append(_put("brute", 2, goal))
-	_run(0.3)
+	await _run(0.3)
 	var wait: float = skill.wait + float(skill.get("flight", 0.0))
 	var e := {"e": "skill", "pos": h.pos, "u": h.id, "hero": hero, "k": k, "to": goal, "wait": skill.wait, "r": float(skill.get("r", 0.0)), "range": float(skill.range)}
 	Show.one(board.fx, w, e)
@@ -120,15 +129,64 @@ func _play(what: String, d: Array) -> void:
 		if hero == "regard" and k == "r":
 			for z: Dictionary in w.zones:
 				z.pos = goal + Vector2(-3.0 + 1.6 * t, 1.5 * sin(t * 1.3))
-		_run(0.05)
+		await _run(0.05)
 		t += 0.05
 		if film:
-			(await _take()).save_jpg("%s/%s/%03d.jpg" % [said.out, what, i], 0.95)
+			_take().save_jpg("%s/%s/%03d.jpg" % [said.out, what, i], 0.95)
 		elif n < when.size() and t >= float(when[n]) - 0.01:
-			sheet.blit_rect(await _take(), Rect2i(Vector2i.ZERO, size), Vector2i(n % 3 * size.x, n / 3 * size.y))
+			sheet.blit_rect(_take(), Rect2i(Vector2i.ZERO, size), Vector2i(n % 3 * size.x, n / 3 * size.y))
 			n += 1
 	if not film:
 		sheet.save_jpg("%s/%s.jpg" % [said.out, what], 0.92)
+
+
+## The elites side by side, a gate that breaks, a boss who falls.
+func _other(what: String) -> void:
+	_stage()
+	var one: RefCounted = null
+	if what == "elites":
+		var elites: RefCounted = load("res://sim/missions/elites.gd").new()
+		elites.d = Defs.read("res://data/missions/stand.json").traits
+		for i in 6:
+			var t: String = ["armored", "swift", "exploding", "healer", "shielded", "caller"][i]
+			var u := _put("slinger" if i in [3, 5] else "shambler", 2, MID + Vector2((i % 3 - 1) * 6.0, (i / 3) * 5.0 - 3.0))
+			elites.add(w, u, t)
+			if t == "swift":
+				one = u
+			for k in 3:
+				var o := _put("shambler", 2, u.pos + Vector2.from_angle(k * 2.1 + 0.5) * 1.5)
+				o.hp *= 0.6
+		w.mission = Stub.new()
+	else:
+		one = _put("fort_gate" if what == "gate" else what, 1 if what == "gate" else 2, MID)
+		for i in 10:
+			_put("archer" if what == "gate" else "shambler", 1 if what == "gate" else 2, MID + Vector2.from_angle(i * 0.63) * (one.r + 2.0))
+	await _run(0.5)
+	if what != "elites":
+		w.kill(one, null)
+	var when: Array = Array((said.at if said.at != "" else "0.1,0.3,0.6,0.9,1.3,2.2").split(",")).map(func(x: String) -> float: return float(x))
+	var size := root.size
+	var sheet := Image.create_empty(size.x * 3, size.y * ceili(when.size() / 3.0), false, Image.FORMAT_RGB8)
+	var n := 0
+	for i in roundi(float(when[-1]) * 20.0):
+		if what == "elites" and i % 2 == 0:
+			w.put_at(one, one.pos + Vector2(0.35, 0))
+		await _run(0.05)
+		if n < when.size() and (i + 1) * 0.05 >= float(when[n]) - 0.01:
+			sheet.blit_rect(_take(), Rect2i(Vector2i.ZERO, size), Vector2i(n % 3 * size.x, n / 3 * size.y))
+			n += 1
+	w.mission = null
+	sheet.save_jpg("%s/%s.jpg" % [said.out, what], 0.92)
+
+
+class Stub: # elites are looked for only in a mission
+	var d := {}
+
+	func step(_w: RefCounted) -> void:
+		pass
+
+	func fell(_w: RefCounted, _u: RefCounted, _tag: String) -> void:
+		pass
 
 
 ## What the sim would do as the blow falls.
@@ -162,10 +220,10 @@ func _run(seconds: float) -> void:
 		board.fx.take(w)
 		board.units.show_all(w, 1.0, true, 0.05)
 		board.fx.show_all(w, 1.0, true, 0.05)
+		await process_frame # or nobody plays his clip
 
 
 func _take() -> Image:
-	await process_frame
 	RenderingServer.render_loop_enabled = true
 	RenderingServer.force_draw(false)
 	RenderingServer.render_loop_enabled = false

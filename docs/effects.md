@@ -193,3 +193,21 @@ A new event, area or buff of the sim makes `tests/effects_check.gd` fail until i
 - All guns of a row that open fire in the same tick look like one volley.
 - The rush of air behind a club has fine notches where its pieces meet.
 
+## The stand: three heroes
+
+Each keeps to his two colours and his light, and has one idea. Events (docs/heroes.md) go through `view/stand/show.gd`.
+
+| | Idea | File |
+| --- | --- | --- |
+| The Hunger | mouths: the land opens and closes; black, red, ember | `view/spells/hunger.gd` |
+| The Regard | light and lids, every line drawn with a ruler; ivory and teal | `view/spells/regard.gd` |
+| Underneath | threads, caps, slow clouds lit from below; black green and acid green | `view/spells/underneath.gd` |
+
+What gives a blow weight without moving the camera (plates, dust, bodies that give way, who stands near lifted) is `view/spells/weight.gd`.
+
+## Hordes
+
+- `view/fx_hordes.gd`: who dies of a hero's blow. Found by the `blow` of the same tick, a zone of the hero, or `by` in `die`. Near the middle they come apart, further out they fly: the Hunger leaves pieces, the Regard pale ash, Underneath soil in which caps grow. At most 16 bodies fly (`FLY`), the rest are parts in the pools `bones`, `skulls`, `chips`. Whoever is struck hangs there for 0.06 seconds (`HOLD`): the hold is in the bodies, not in time, and the sim knows nothing of it.
+- `view/fx_elites.gd`: the traits of elites, by shape: plates round him, streaks behind him, a belly that swells, threads to whom he mends, a cage of light, skulls over his head.
+- `view/fx_falls.gd`: bosses (`BOSSES`: when the body meets the land, in its clip), gates and walls that break, Essence on its way to the hero.
+- Fifty deaths in ten frames: under 1 ms a frame headless (`tests/heroes_fx_check.gd`). Pictures: `tools/hero_shot.gd`.

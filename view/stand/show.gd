@@ -6,7 +6,8 @@ const S := preload("res://view/fx_spells.gd")
 const Hunger := preload("res://view/spells/hunger.gd")
 const Regard := preload("res://view/spells/regard.gd")
 const Underneath := preload("res://view/spells/underneath.gd")
-const TOLD: Array[String] = ["skill", "blow", "gulp", "sprout", "puffed", "fed", "paid", "hops"]
+const Falls := preload("res://view/fx_falls.gd")
+const TOLD: Array[String] = ["skill", "blow", "gulp", "sprout", "puffed", "fed", "paid", "hops", "cracks"]
 const MANY := 5 # of a small thing in one tick
 
 
@@ -34,6 +35,8 @@ static func one(fx: Node3D, w: RefCounted, e: Dictionary, nth := 1) -> void:
 				Hunger.swallows(s, u, e.pos, 0.75)
 		"sprout" when u != null:
 			Underneath.sprouts(s, u)
+		"cracks":
+			Falls.cracks(s, e.pos)
 		"hops":
 			Underneath.hops_on(s, e.pos, e.to, e.time)
 		"puffed":
@@ -43,7 +46,8 @@ static func one(fx: Node3D, w: RefCounted, e: Dictionary, nth := 1) -> void:
 		"paid":
 			var h: RefCounted = w.unit(w.players[0].hero)
 			if h != null and h.hp > 0.0 and h.pos.distance_to(e.pos) < 18.0:
-				Hunger.pays(s, e.pos, h, clampi(int(float(e.get("ore", 0.0)) / 8.0), 1, 6))
+				var tint := Color("FFC850") if w.mission == null or w.mission.get("h") == null or w.mission.h.is_empty() else Color(w.mission.h.colors[2])
+				Falls.essence(s, e.pos, h, clampi(int(float(e.get("ore", 0.0)) / 8.0), 1, 6), tint)
 
 
 ## At the command: what comes before the blow.

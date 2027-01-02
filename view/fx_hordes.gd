@@ -71,7 +71,7 @@ func manner(e: Dictionary) -> Array:
 
 ## Somebody of the swarm has died. True if it is shown here.
 func fell(e: Dictionary) -> bool:
-	if e.team != 1 or e.structure or fx.world.Defs.UNITS[e.kind].has("rail") or e.r > 1.3:
+	if e.team != 1 or e.structure or fx.Falls.BOSSES.has(e.kind) or fx.world.Defs.UNITS[e.kind].has("rail") or e.r > 1.3:
 		return false
 	var m := manner(e)
 	if m.is_empty():

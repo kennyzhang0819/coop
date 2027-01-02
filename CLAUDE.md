@@ -45,6 +45,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 | a train rolling, hurt, dying | `tools/train_shot.gd` |
 | what a commander has of his own, each power, staged | `tools/stage_shot.gd` |
 | what the Long Hunger does | `tools/hunger_shot.gd` |
+| the skills of the three heroes, a swarm that dies of them, elites, bosses' falls | `tools/hero_shot.gd` |
 | something in motion | `tools/clip3d.gd`; one unit casting, walking, dying: `tools/act_shot.gd` |
 | what it costs | effects: `tools/fx_bench.gd`; `demo.tscn -- measure=1`, `-- stress=200`, `tools/cost3d.gd` (draws and triangles), `tools/split3d.gd` (which part takes the time); the sim: `tools/sim_bench.sh`, `tools/crowd_bench.gd` |
 
