@@ -89,6 +89,17 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] One tree a commander, from a centre outwards: powers, alterations, units and mastery points ([commanders.md](commanders.md)); the page for it is drawn plainly and waits for the HUD
 - [ ] No races any more: each commander his own units, houses and upgrades
 
+### Open, for the owner (2 January 2027)
+
+Nothing here is decided, and nothing of it is built until it is.
+
+- [ ] Which commanders come first in place of the three we have: [roster.md](roster.md), [sketches.md](sketches.md). Proposed: the Regard, Underneath, the Long Hunger
+- [ ] How strong the colours are: `colour=now|1|2` ([colour.md](colour.md)). Proposed: 2; then the portraits are taken anew
+- [ ] Units in a commander's two colours by shader ([schemes.md](schemes.md)): tried on two units, not used by the game yet
+- [ ] Ore patches of 900 or 1800
+- [ ] Whether Normal is too easy without workers: `waves=1.33`
+- [ ] To be measured on the owner's Mac: the large maps, the colours, the living commander
+
 ### Before any further mission (the owner, 1 January 2027)
 
 "the maps still feel too small ... make the map scale/art changes before coding more missions."
