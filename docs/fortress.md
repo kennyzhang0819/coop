@@ -53,6 +53,8 @@ Check: `tests/fort_check.gd`.
 
 ## How it is seen
 
+![](images/units/fortress-breaks.jpg)
+
 `view/breaks3d.gd`, the models in `tools/models_painted/fort_*.py`, `old_*.py`, `wall_clips.py`; a picture: `tools/fort_shot.gd`.
 
 - A piece is whole above two thirds of its health, cracked, and broken under one third; its rubble stays. **A broken one carries a tall dark pall of smoke**, the eight nearest to the camera: by that the player sees from afar what falls next.
