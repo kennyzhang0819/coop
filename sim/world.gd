@@ -338,7 +338,7 @@ func _act(u: Unit) -> void:
 		"move":
 			if u.strafes:
 				strafe(u)
-			over = go(u, o.p)
+			over = not (u.sap != 0 and _break(u)) and go(u, o.p)
 		"flee":
 			over = go(u, o.p) or tick >= o.until
 		"amove":
@@ -350,7 +350,7 @@ func _act(u: Unit) -> void:
 				pass
 			elif o.has("camp") and _hunt(u, o.camp):
 				pass
-			elif not engage(u, minf(u.sight, 9.0) - 3.0):
+			elif not engage(u, minf(u.sight, 9.0) - 3.0) and not (u.sap != 0 and _break(u)):
 				over = go(u, o.p) or u.planted
 				if over and o.has("u") and unit(o.u) != null and unit(o.u).moving: # he only came by
 					over = false
@@ -501,6 +501,8 @@ func _reap() -> void:
 			bed.tag = ""
 		elif u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
+			if u.breach > 0.0:
+				_bar(u, false)
 			fields_changed = tick
 		_houses.erase(u)
 		by_id.erase(u.id)
@@ -692,7 +694,7 @@ func _slots(them: Array[Unit], p: Vector2) -> Dictionary:
 		if n == 0:
 			continue
 		mid /= n
-		var core := p if air else reachable(some[0].pos if n == 1 else mid, p, some[0].girth if n == 1 else 0)
+		var core := p if air else reachable(some[0].pos if n == 1 else mid, p, (some[0].girth if n == 1 else 0) + (GIRTHS if some[0].team == 1 and not _bars.is_empty() else 0))
 		if n == 1:
 			out[some[0].id] = [core if air or some[0].flies else _out(core, some[0].keep), 0.0, core, {}, 0]
 			continue

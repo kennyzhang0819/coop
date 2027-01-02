@@ -58,6 +58,18 @@ Pairs of neighbours are looked for every fourth tick and dealt with every second
 
 Overlap is the mean over all bodies of how deep each stands in its worst neighbour.
 
+## A swarm
+
+A hero in a fortress with three gates, 80 allies, 350 enemies kept up on three roads, gates that fall one by one, a blow that kills by the dozen (`tools/stand_scene.gd`): `godot --headless --path . -s tools/stand_bench.gd`. On four cores in the cloud, 441 bodies, 1700 ticks:
+
+| ms a tick | mean | 95 of 100 | 99 of 100 | worst |
+|---|---|---|---|---|
+| ways that end at the wall, the crowd idle before it | 4.1 | 5.5 | 6.3 | 9.0 |
+| all hit the gates, as first written | 8.0 | 11.2 | 12.7 | 14.1 |
+| now | 4.4 | 5.8 | 7.5 | 9.0 |
+
+What did it: who waits behind others sleeps up to four seconds; before a wall nobody looks round for a target at every step (`u.dull`); who cannot be got at is thrown out before it is measured; who goes for a gate keeps to it, and does not ask for his way to the keep in between.
+
 ## What it changed in the game
 
 - **Workers earn more, and the same at every base**: 610 to 655 ore in the first minute on every map with every commander, where it was 385 to 675. The way to a patch used to end at any free cell beside it, for some bases on the far side.
