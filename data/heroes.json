@@ -12,7 +12,7 @@
  "play":"Fights in the middle of the swarm",
  "text":"A great maw that grows with every kill and heals from enemies that die near it.",
  "nature":{"name":"Devour","icon":"h_maw","text":"Every kill makes it larger and stronger. Enemies that die within range 8 heal it."},
- "unit":{"hp":1400,"speed":4.9,"regen":4,"armor":1,"risk":5.0,"w":{"d":55,"cd":0.55,"r":1.5,"cleave":[2.0,0.6]}},
+ "unit":{"hp":1400,"speed":4.9,"regen":4,"armor":1,"risk":8.0,"w":{"d":55,"cd":0.55,"r":1.5,"cleave":[2.0,0.6]}},
  "grow":{"step":40,"more":22,"most":20,"hp":0.07,"dmg":0.06,"size":[0.95,0.035]},
  "eats":{"r":8,"heal":0.003},
  "skills":{
