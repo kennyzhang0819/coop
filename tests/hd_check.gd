@@ -4,7 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
-const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
+const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}, "ore_drill": {"b": 2}} # bodies of what is no unit, or not yet: view/brood3d.gd
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
 

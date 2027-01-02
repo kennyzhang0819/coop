@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak, [drop pod](images/units/pod.jpg).
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Ore Drill, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
@@ -332,6 +332,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 ![Guard Tower](images/units/guard_tower.jpg)
 ![Gun Locker](images/units/gun_locker.jpg)
 ![Oil Pump](images/units/oil_pump.jpg)
+![Ore Drills](images/units/ore_drill.jpg)
 ![Citadel](images/units/citadel.jpg)
 ![Safehouse](images/units/safehouse.jpg)
 ![War College](images/units/counting_house.jpg)
@@ -346,6 +347,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
 | Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
 | Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
+| Ore Drill | an iron woodpecker on a post behind the crystals, its beak is the drill | the gold key in its back that winds it; the post, splinted with rope | `work`: three quick knocks, it leans in and drills while blue chips fly, draws back and looks. `idle`: it sits up, the key still, for when the patch is empty or the hall is gone. `death`: the post breaks, its beak sticks in the ground, the key flies off. All of it stands at the back of its 2 by 1 cells, or the crystals would be hidden |
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. Who shoots from inside shoots out of the gun nearest to his foe, or over the wall on that side (`_slit` in `view/units3d.gd`). `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf: two sheets back to back (`leaf`, `over`), which lie like the pages on either side and go back unseen inside the book. `death`: the hall sinks under the book, the quill falls like a mast |
