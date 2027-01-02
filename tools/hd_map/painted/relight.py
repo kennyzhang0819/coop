@@ -1,4 +1,4 @@
-"""Another light of the day on a painted ground that is baked already, in seconds: python3.13 tools/hd_map/painted/relight.py <map> <smeared|removed>
+"""Another light of the day on a painted ground that is baked already, in seconds: python3.13 tools/hd_map/painted/relight.py <map> <c1|c2|smeared|removed>
 It takes the day out of the pictures (day.webp holds it) and lays a new one on; the shade of cliffs and trees stays. Writes over
 ground_*, light, day, dust .webp and tufts_*.bin: always from the pictures as git has them (HEAD), never from its own."""
 import io
@@ -17,10 +17,41 @@ FROM, SIDE, PPM, EDGE, WIDE = -8, 64, 31, 32, 256  # of a map of 240 x 240, grou
 # an even light, and how far drifts go to either side of it: toward cool, toward warm
 DAYS = {"moor": ((0.81, 0.91, 0.82), (0.66, 0.80, 0.78), (1.02, 1.04, 0.86)), "foundry": ((0.82, 0.84, 0.82), (0.68, 0.75, 0.79), (1.00, 0.94, 0.84)), "mesa": ((0.95, 0.875, 0.785), (0.87, 0.81, 0.765), (1.02, 0.93, 0.80))}
 
+RANGE = {"moor": ((0.57, 0.74, 0.755), (1.42, 1.27, 0.94)), "foundry": ((0.58, 0.69, 0.79), (1.34, 1.18, 0.92)), "mesa": ((0.80, 0.75, 0.755), (1.10, 0.99, 0.82))}  # cool and warm of c1 and c2, as the bake had them
+GATHERED = {"c1": (8.5, 0.02, 0.88, 0.02, 20), "c2": (13.0, 0.10, 0.60, 0.04, 26)}  # how wide a light is, cells; what lies between; how strong; drifts; cells between two
+
 
 def step(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def places(name, plan, apart=20):
+    """Where light gathers: [x, y, how strong], none within `apart` cells of a stronger one."""
+    m = json.load(open(os.path.join(ROOT, "data/maps/%s.json" % name)))
+    all_ = [(*q[:2], 1.0) for q in m["starts"] + m["expands"]] + [(*q[:2], 0.9) for q in m["objectives"] + m["enemy"]["halls"]]
+    all_ += [(f[0], f[1], 0.6) for f in plan["floors"] + plan["squares"]] + [(q["at"][0], q["at"][1], 0.5) for q in m["places"] if "ramp" in q["kind"]]
+    out = []
+    for x, y, k in all_:
+        if all(np.hypot(x - a, y - b) > apart for a, b, _ in out):
+            out.append((x, y, k))
+    return out
+
+
+def gathered(name, how, plan, far, bend, r):
+    """Light that gathers at places, wide, each drawn out its own way and bent, so that none has a rim or is round."""
+    wide, between, much, drift, apart = GATHERED[how]
+    y, x = np.mgrid[0:WIDE, 0:WIDE] + 0.5 + FROM
+    bend = [0.55 * q + nd.zoom(r.normal(0, 1, (14, 14)), WIDE / 14, order=3) * 4.5 for q in bend]
+    sum_ = np.zeros((WIDE, WIDE))
+    for a, b, k in places(name, plan, apart):
+        t, long = r.uniform(0, np.pi), r.uniform(1.0, 1.35)
+        p, q = (w - w[int(b) - FROM, int(a) - FROM] for w in bend)
+        u, v = (x + p - a) * np.cos(t) + (y + q - b) * np.sin(t), -(x + p - a) * np.sin(t) + (y + q - b) * np.cos(t)
+        sum_ += k * np.exp(-((u / long) ** 2 + (v * long ** 0.5) ** 2) / (2 * (wide * r.uniform(0.85, 1.2)) ** 2))
+    k = nd.gaussian_filter(sum_ / (1 + 0.35 * sum_), wide * 0.45)
+    k = (k - np.percentile(k, 3)) / (np.percentile(k, 98) - np.percentile(k, 3))
+    return np.clip(between + much * np.clip(k, 0, 1.1) + drift * far, 0, 1.15)[..., None]
 
 
 def day(name, how, plan):
@@ -37,6 +68,9 @@ def day(name, how, plan):
         g = nd.zoom(r.normal(0, 1, (n, n)), 8, order=3)
         far += much * nd.map_coordinates(g, [((y + bend[0]) / cells + 1.5) * 8, ((x * 0.8 + bend[1]) / cells + 1.5) * 8], order=1, mode="nearest")
     far = nd.gaussian_filter((far - far.mean()) / far.std(), 5)
+    if how in GATHERED:
+        cool, warm = (np.array(q) for q in RANGE[name])
+        return cool + (warm - cool) * gathered(name, how, plan, far, bend, r)
     near = np.zeros((WIDE, WIDE))  # a little lighter along the ways
     for q in plan["roads"]:
         for (a, b), (c, d) in zip(q["line"], q["line"][1:]):
