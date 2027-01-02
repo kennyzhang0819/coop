@@ -18,3 +18,11 @@ wings; the hem goes on as a flight. Opened, the lining of the wings is the eveni
 
 ![Vesper](images/sketches/vesper.jpg)
 ![Vesper, open](images/sketches/vesper-open.jpg)
+
+## The Long Hunger
+
+A mouth that has grown legs to get on. At rest its horns lie folded over the mouth, turned like the blades of a shutter, and embers show between
+them. When it eats they stand out like the rays of a sun, and behind them is ring after ring of teeth. Black, red and one ember light.
+
+![The Long Hunger](images/sketches/hunger.jpg)
+![The Long Hunger, eating](images/sketches/hunger-open.jpg)
