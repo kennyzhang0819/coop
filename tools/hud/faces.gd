@@ -7,7 +7,7 @@ const SIZE := 192
 const GREY := 0.62
 ## Who would look like another at 30 pixels from where all are seen: yaw, pitch.
 const VIEWS := {"skyhawk": [-40.0, 62.0], "gravekite": [-38.0, 30.0]}
-const PARTS := {"gravekite": Rect2(0.44, 0.0, 0.58, 0.50)} ## what of his picture is his face, where the whole would be too small to know
+const PARTS := {"gravekite": Rect2(0.44, 0.0, 0.58, 0.50), "ore_drill": Rect2(0.20, 0.0, 0.58, 0.58)} ## what of his picture is his face, where the whole would be too small to know
 const LOW := {"orc_warlord": [3.0, 0.95]} # pitch and moment of the idle, where a crown would hide the face
 
 

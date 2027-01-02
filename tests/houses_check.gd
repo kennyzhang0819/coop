@@ -25,18 +25,22 @@ func _init() -> void:
 		var d: Dictionary = Defs.UNITS[kind]
 		if not d.has("b") or not Hd.has(d.art) or not Units.facts_of(d.art).get("clips", {}).has("work"):
 			continue
+		if Units.facts_of(d.art).clips.has("still"): # a drill: drill_check.gd
+			continue
 		seen += 1
 		var u: RefCounted = w.spawn(kind, 0, Vector2(66, 51))
-		await _ticks(w, 12)
+		await _ticks(w, 12 if not d.has("drill") else 60) # a drill digs itself in first
 		var before := _clip(board, u)
 		var makes: Array = d.get("makes", [])
-		u.queue.append({"k": makes[0] if not makes.is_empty() else "archer", "t": 0.0, "total": 900.0, "cost": [0, 0], "supply": 0})
+		u.digging = d.has("drill")
+		u.queue = [] if d.has("drill") else [{"k": makes[0] if not makes.is_empty() else "archer", "t": 0.0, "total": 900.0, "cost": [0, 0], "supply": 0}]
 		await _ticks(w, 12)
 		var during := _clip(board, u)
 		u.queue.clear()
+		u.digging = false
 		await _ticks(w, 12)
 		var after := _clip(board, u)
-		ok(before == "idle" and during == "work" and after == "idle", "%s: %s, in training %s, then %s" % [kind, before, during, after])
+		ok(before == "idle" and during == "work" and after == "idle", "%s: %s, at work %s, then %s" % [kind, before, during, after])
 		w.gone(u)
 		await _ticks(w, 4)
 	ok(seen >= 2, "%d houses have a clip for their work" % seen)
