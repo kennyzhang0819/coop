@@ -44,7 +44,19 @@ const LIGHT := {"body": "ball", "size": 1.2, "spin": 2.0, "glow": AMBER, "power"
 const WHIRL := {"body": "blade", "size": 0.9, "whirl": true, "glow": Color(0.7, 1.0, 0.6), "power": 0.8, "trail": "light", "wide": 0.16, "life": 0.22, "arc": 0.0, "loose": "leaf", "hit": "thorn"}
 
 
-static func of(kind: String, what: String) -> Dictionary:
+static var _worn := {} # scheme, kind and weapon -> what flies, in the scheme's colours
+
+
+static func of(kind: String, what: String, scheme := {}) -> Dictionary:
+	if scheme.is_empty():
+		return _of(kind, what)
+	var key := "%s|%s|%s" % [scheme.id, kind, what]
+	if not _worn.has(key):
+		_worn[key] = _of(kind, what).merged({"glow": scheme.second.lerp(scheme.light, 0.35), "tint": scheme.second}, true)
+	return _worn[key]
+
+
+static func _of(kind: String, what: String) -> Dictionary:
 	if WHO.has(kind + "/" + what): # who has two guns
 		return WHO[kind + "/" + what]
 	if WHO.has(kind):

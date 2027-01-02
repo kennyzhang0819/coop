@@ -315,8 +315,8 @@ func _away() -> void:
 ## For a commander without a portrait: his hero, or else his hall.
 static func _stands_in(me: String) -> String:
 	var c: Dictionary = Defs.COMMANDERS[me]
-	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].art) if c.get("hero") is Dictionary else ""
-	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].art)
+	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].face) if c.get("hero") is Dictionary else ""
+	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].face)
 
 
 ## In a window higher than 16:9 more of him is seen instead of a larger one, who would stand over the left half.

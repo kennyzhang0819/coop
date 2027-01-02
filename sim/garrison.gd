@@ -9,7 +9,7 @@ const SIDES: Array[String] = ["north", "west", "east"]
 const INWARD := {"north": Vector2.DOWN, "west": Vector2.RIGHT, "east": Vector2.LEFT, "south": Vector2.UP}
 const HELP := 13.0 # so far from their place they go for who broke in
 const LEFT := 0.35 # a side with a hole in it is lost when so few of its men are left
-const FLOODED := [25, 12, 8] # so long after the first side, and with more enemies than that inside, a ring is lost; and no sooner than that after the one before
+var flooded := [25, 12, 8] # so long after the first side, and with more enemies than that inside, a ring is lost; and no sooner than that after the one before
 const CALM := 14.0 # nobody mends with an enemy this near
 const MEND := 0.0015 # share of a piece's health a second for each pair of hands
 const MOST := 0.02 # and at most
@@ -173,6 +173,8 @@ func step(w: RefCounted) -> void:
 func _mind(w: RefCounted, u: Unit, m: Dictionary) -> void:
 	if u.up > 0.0:
 		return
+	if u.fleeing and (u.pos.distance_to(m.p) < 3.0 or m.climbs and u.pos.distance_to(_foot(w, m)) < 2.0):
+		u.fleeing = false
 	if m.climbs:
 		var on: Unit = w.unit(m.on)
 		if on == null or on.hp <= 0.0:
@@ -236,7 +238,7 @@ func _judge(w: RefCounted) -> void:
 			_bad[key] = _bad.get(key, 0) + 1 if bad and foes > 0 else 0
 			if _bad[key] >= 3:
 				give_up(w, side, r)
-	while ring < 3 and w.tick - _since >= FLOODED[2] * TICK and _gone(w):
+	while ring < 3 and w.tick - _since >= flooded[2] * TICK and _gone(w):
 		for side in SIDES:
 			if not lost[ring].has(side):
 				give_up(w, side, ring)
@@ -250,7 +252,7 @@ func _gone(w: RefCounted) -> bool:
 		return not lost[2].is_empty()
 	if lost[1].size() >= 2 or not lost[2].is_empty():
 		return true
-	return lost[1].size() == 1 and w.tick - lost[1].values()[0] > FLOODED[0] * TICK and _foes(w, fort.keep.pos, 45.0, 1) > FLOODED[1]
+	return lost[1].size() == 1 and w.tick - lost[1].values()[0] > flooded[0] * TICK and _foes(w, fort.keep.pos, 45.0, 1) > flooded[1]
 
 
 func _foes(w: RefCounted, at: Vector2, far: float, r: int) -> int:
@@ -269,8 +271,17 @@ func give_up(w: RefCounted, side: String, r: int) -> void:
 			fort.climb_down(w, u, _foot(w, m))
 		men.erase(id)
 		post(w, u, side, 3 if r == 2 or lost[2].has(side) else 2)
+		u.fleeing = true
 		if not men[id].climbs:
 			_send(u, men[id], true)
+
+
+## Those who have nobody to fight cheer: a boss is dead. For who draws them.
+func cheer(w: RefCounted) -> void:
+	for id: int in men:
+		var u: Unit = w.unit(id)
+		if u != null and u.hp > 0.0 and not u.stays and not u.fleeing and u.tgt == 0:
+			w.emit("cheer", u.pos, {"u": id})
 
 
 ## The wall breaks under him: he falls into the yard, hurt, and fights on there.

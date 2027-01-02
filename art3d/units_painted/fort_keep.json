@@ -1,0 +1,43 @@
+{
+ "faction": "humans",
+ "height": 10.22,
+ "wide": 8.98,
+ "tris": 5756,
+ "parts": 73,
+ "bones": 30,
+ "fires": [
+  [
+   3.2,
+   -2.5,
+   4.2
+  ],
+  [
+   1.6,
+   -0.6,
+   2.2
+  ]
+ ],
+ "stays": true,
+ "clips": {
+  "idle": {
+   "seconds": 8.0,
+   "loop": true
+  },
+  "crack": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "breach": {
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 3.2,
+   "loop": false
+  },
+  "rise": {
+   "seconds": 2.0,
+   "loop": false
+  }
+ }
+}

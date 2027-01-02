@@ -88,6 +88,11 @@ The sim gives `flee` itself. An `amove` may have `u`: to join somebody who walks
 | `error` | `text`, `owner` | an order failed when it was its turn |
 | `act` | `u`, `i`, `to`, `wait` | one with a name begins what he does (number `i` of his `acts` in data/missions/bosses.json); it falls after `wait` s, and he stands until then |
 | `held` | `id`, `name`, `size`, `n` | a stronghold of the Blight is taken, the `n`-th |
+| `elite` | `u`, `trait` | Last Stand: an elite has come |
+| `wave` | `n`, `roads` | the next half minute of the swarm, and on which roads |
+| `boss` | `u`, `name` | a boss has come |
+| `cracks`, `breaks` | `id`: north, west, east, keep; `ring` | a gate is at half its health; is broken |
+| `ring_lost` | `ring`: 1 outer, 2 inner | all three gates of a ring are broken |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |
 | `goals` | | a mission's objectives or clocks changed: ask `world.mission.goals(world)` again |
 | `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair`, `toll`, `note` (a word for a newcomer) |
@@ -169,6 +174,15 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 | claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
 
 Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever.
+
+**A swarm** (`tests/swarm_check.gd`, `tools/stand_bench.gd`; what it costs: docs/speed.md). Gates and walls with `"breach": 8` in their data are shut to all, but the enemy's ways lead through them, as if they were so many cells longer for each of their own: a gate about 8, a wall about 40. So one "amove" to the keep is enough:
+
+- Within twelve cells of the first one on its way (`u.bar`) an enemy turns on it (`u.sap`, `_break`). As many as have room hit it; the others stand behind, sleep, and try again after one to four seconds, later each time it was in vain. Two leaves of a kind side by side are one gate, and each takes the nearer.
+- When it falls, all look for their way anew and pour through.
+- Nobody picks an unarmed gate or wall as a target by himself. Behind one, who is out of reach is no target either, or claws would strain at those on the other side (`_land`).
+- A gate that our side walks through: see docs/fortress.md.
+
+**A hero** (`"hero"` in the data, `_stride`) passes through friends, and those who stand idle where he stops make room. Small foes (`r` under 0.8, not heavy) are pushed out of his way; large ones and bosses stop him, and he goes round them. His way is found in the tick he is told, whoever else waits for theirs.
 
 **Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
 

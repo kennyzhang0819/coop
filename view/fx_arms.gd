@@ -17,7 +17,7 @@ static func spines(fx: Node3D, u: RefCounted, b: Vector3, w: Dictionary) -> void
 		var g: Vector3 = fx.land_at(u.pos + way * far * k * 0.97 + side * (0.17 if i % 2 == 0 else -0.17))
 		var wait := 0.022 * i
 		var tall: float = (1.25 + 0.6 * k) * fx._rng.randf_range(0.85, 1.2)
-		s.stand("thorn", S.BONE, g, S.leaning(turn + (0.35 if i % 2 == 0 else -0.35), 0.28, tall, 0.85), 0.62 + 0.15 * fx.luck(), wait, 0.07, 0.12)
+		s.stand("thorn", S.BONE if u.d.scheme == "" else S.BLOOD, g, S.leaning(turn + (0.35 if i % 2 == 0 else -0.35), 0.28, tall, 0.85), 0.62 + 0.15 * fx.luck(), wait, 0.07, 0.12)
 		s.film(S.DIRT, S.DUST, g, 0.35, 0.62, 0.42, wait, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, s.dust_tint(g))
 		if i % 2 == 0:
 			fx.throw_(fx.chips, g + Vector3(0, 0.1, 0), fx.some(3), Vector3.UP * 0.8, 2.6, 0.075, fx.earth(g) * 0.7, 0.0, wait)

@@ -586,7 +586,7 @@ func loose_storm(o: Dictionary, a: Vector3, _way: Vector3) -> void:
 func _new_shot(s: Dictionary) -> Dictionary:
 	var o := super(s)
 	var look := Looks.read(s.fx)
-	var style: Dictionary = Shots.of(s.u.kind, look.what)
+	var style: Dictionary = Shots.of(fights_as(s.u.d, s.u.kind), look.what, Units.Hd.Schemes.of(s.u.d))
 	var far: float = s.u.pos.distance_to(s.to)
 	o["style"] = style
 	o["team"] = s.u.team
@@ -1219,7 +1219,9 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 	b = skin_of(t, b, way)
 	var turn := atan2(way.z, way.x)
 	var heavy: bool = u.r >= 0.85
-	match u.kind:
+	var own: Dictionary = Units.Hd.Schemes.of(u.d)
+	var bone := P_BONE if own.is_empty() else P_FIRE # the teeth of who wears a scheme glow
+	match fights_as(u.d, u.kind):
 		"thornblade", "nightthorn":
 			var c := whose(u.team, Color(0.55, 1.0, 0.62) if u.kind == "thornblade" else Color(0.66, 0.84, 1.0))
 			_swing(u, 0.42, c, 0.2, true)
@@ -1229,21 +1231,21 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_CYAN) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
 		"rhino", "pack_alpha":
-			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
+			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6) if own.is_empty() else Color(own.second, 0.7), 0.22)
 			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
 			later(h, func() -> void:
 				scar(GOUGES, g2, 1.0, 10.0, turn + 0.25, _soil(g2), 1.35)
 				film(DIRT, g2, 0.7, 0.9, 0.55, earth(g2, 0.8), DUST)
 				thump(g2, 1.35)
-				film(ARC, b - way * 0.9, 1.7, 2.0, 0.32, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FLAT, -turn) # what stands beside is caught too
-				film(ARC, b - way * 0.6 + Vector3(0, 0.25, 0), 1.2, 1.5, 0.30, Color.WHITE, P_BONE, 0.04, Vector3.ZERO, FLAT, -turn - 0.5)
+				film(ARC, b - way * 0.9, 1.7, 2.0, 0.32, Color.WHITE, bone, 0.0, Vector3.ZERO, FLAT, -turn) # what stands beside is caught too
+				film(ARC, b - way * 0.6 + Vector3(0, 0.25, 0), 1.2, 1.5, 0.30, Color.WHITE, bone, 0.04, Vector3.ZERO, FLAT, -turn - 0.5)
 				hurt(t, b, way, 3.0)
 				jolt(g2, 0.07))
 		"wolf", "mothling", "ore_beetle":
 			var jaw := 0.55 if u.kind == "mothling" else 1.0
 			later(h, func() -> void: # two rows of teeth close
-				film(NAILS, b, 0.62 * jaw, 0.72 * jaw, 0.28, Color.WHITE, P_BONE, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
-				film(NAILS, b, 0.52 * jaw, 0.60 * jaw, 0.28, Color.WHITE, P_BONE, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
+				film(NAILS, b, 0.62 * jaw, 0.72 * jaw, 0.28, Color.WHITE, bone, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.9, 0.9))
+				film(NAILS, b, 0.52 * jaw, 0.60 * jaw, 0.28, Color.WHITE, bone, 0.05, Vector3.ZERO, FACE, PI + _rng.randf_range(-0.6, 0.6))
 				hurt(t, b, way, 1.3 * jaw, 0.07)
 				if luck() < 0.3:
 					scar(BLOOD, g, 0.3, 6.0, luck() * TAU, Color.WHITE if stuff(t) != "rot" else ICHOR_STAIN, 1.0, 0.8))
@@ -1260,7 +1262,7 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 					hurt(t, b, (way + Vector3.UP * 0.5).normalized(), 3.0)
 					jolt(g, 0.16 if big else 0.07))
 			else:
-				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": P_BONE}.get(u.d.flesh, P_BONE)
+				var c: int = {"plants": P_GREEN, "blight": P_ROT, "beasts": bone}.get(u.d.flesh, P_BONE)
 				later(h, func() -> void:
 					if u.d.flesh == "blight":
 						film(NAILS, b, 0.6, 0.7, 0.28, Color.WHITE, c, 0.0, Vector3.ZERO, FACE, _rng.randf_range(-0.8, 0.8))
@@ -1328,6 +1330,10 @@ func _show_risen() -> void:
 				film(DIRT, at, wide * 0.45, wide * 0.75, 0.6, earth(at, 0.8), DUST)
 				throw_(chips, at, 3, Vector3.UP * 0.9, 2.6, 0.06 + 0.03 * u.r, Color(0.36, 0.30, 0.25)))
 	units.risen.clear()
+	for b: Array in units.breaks.broken: # stones have come loose: dust where they broke and where they land
+		if sees(b[0].pos):
+			_shed(land_at(b[0].pos, 0.0), b[0].r, b[1])
+	units.breaks.broken.clear()
 
 
 static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
@@ -1641,6 +1647,16 @@ func hit_rock(o: Dictionary, p: Vector3, way: Vector3, t: RefCounted) -> void:
 	throw_(chips, p, 9, way * -0.3 + Vector3.UP * 0.4, 4.2, 0.13, Color(0.44, 0.45, 0.46))
 	film(DIRT, p, 0.4, 1.0, 0.5, Color(0.50, 0.49, 0.47, 0.8), DUST)
 	puff(Looks.GLOW, p, Vector3.ZERO, 0.5, 0.9, 0.14, Color(o.tint, 0.7))
+
+
+func _shed(g: Vector3, r: float, stage: int) -> void:
+	var dust := Color(0.66, 0.61, 0.54)
+	throw_(shards, g + Vector3(0, 2.0, 0), 8 * stage, Vector3.UP * 0.3, 3.5, 0.15, Color(0.50, 0.46, 0.40), 0.0, 0.05, 1.4)
+	for i in 5 + 4 * stage:
+		var a := luck() * TAU
+		var at := g + Vector3(cos(a), 0, sin(a)) * r * (0.3 + 0.7 * luck())
+		var low := i % 3 > 0
+		film(PUFF + i % 2, at + Vector3(0, 0.3 if low else 2.0, 0), 0.5, 1.3 + 0.4 * stage, _rng.randf_range(1.2, 2.2), Color(dust, 0.6), DUST, 0.55 + luck() * 0.3 if low else luck() * 0.2, Vector3(cos(a), 0.5, sin(a)) * 0.9, FACE, luck() * TAU, 1.6)
 
 
 func _collapse(g: Vector3, r: float, race: String) -> void:

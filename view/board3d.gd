@@ -23,7 +23,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
-const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "foundry_push", "moor_push", "mesa_push", "last_gate", "stand"] # _push: to be tried beside the painted ones, tools/maps_push.py
+const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "foundry_push", "moor_push", "mesa_push", "last_gate"] # _push: to be tried beside the painted ones, tools/maps_push.py
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -145,7 +145,12 @@ func open(name: String) -> void:
 	clock.take(world)
 	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of), _told_of(setup.mission))
 	dress()
-	Units.warm(_who_may_come(), wait.say)
+	var worn := {}
+	for p: RefCounted in world.players:
+		for d: Dictionary in World.Defs.UNITS.values():
+			if d.scheme != "" and d.scheme == p.commander:
+				worn[d.art] = Units.Hd.Schemes.of(d)
+	Units.warm(_who_may_come(), wait.say, worn)
 	wait.done()
 	play.begin()
 	if stress != null:
