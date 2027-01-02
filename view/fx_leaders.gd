@@ -13,7 +13,6 @@ const LOOK := 5 # ticks between two looks at everybody
 const WON := 0.50 # seconds until a stripe is where it belongs
 const TALL := 4.7
 const BIG := 0.82 # of the banner
-const GROWS := 0.03 # a level, of his size
 
 var fx: Node3D
 var _tick := -1
@@ -320,12 +319,12 @@ func _warmth(u: Unit, behind: float) -> void:
 func _alpha(w: RefCounted, h: Unit, delta: float) -> void:
 	var p: RefCounted = w.players[h.owner]
 	var o: Dictionary = fx.units.by_id[h.id]
-	var big: float = 1.0 + GROWS * (p.hero_level - 1)
+	var big: float = p.hero_size()
 	var was: float = _sizes.get(h.id, big)
 	_sizes[h.id] = move_toward(was, big, delta * 0.12) # he grows while one looks
-	if h.buffs.is_empty() and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
+	if not fx.pressed.has(h.id) and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
 		o.n.scale = Vector3.ONE * _sizes[h.id]
-	if fx.sees(h.pos):
+	if fx.sees(h.pos) and not p.c.get("hero", {}).has("eats"):
 		var at: Vector3 = o.n.position
 		fx.zones.put(Looks.PAWS, fx.land_at(Vector2(at.x, at.z)), float(w.Defs.RULES.pack.r), 0.0, 9.0, (w.tick - h.born) / 20.0, Color.WHITE, 1.0, int(h.id == p.mate), S.BONE)
 

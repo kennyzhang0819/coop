@@ -36,6 +36,7 @@ func _learn(p: RefCounted, ids: Variant) -> void:
 		p.ups[id] = points
 		for up: String in n.get("ups", []):
 			p.ups[up] = 1
+			_teach(p, up)
 		for k: String in n.get("units", {}):
 			_own(p, k).merge(n.units[k], true)
 		for k: String in n.get("power", {}):
@@ -65,6 +66,55 @@ func _learn(p: RefCounted, ids: Variant) -> void:
 		p.c.powers = p.c.powers.filter(func(k: String) -> bool: return k in open)
 
 
+func _teach(p: RefCounted, up: String) -> void:
+	var d: Dictionary = Defs.UPGRADES.get(up, {})
+	for k: String in d.get("for", []) + d.get("also", []) if d.has("gives") else []:
+		var his := _own(p, k)
+		for f: String in d.gives:
+			match f:
+				"reach":
+					for w: Dictionary in his.w:
+						w.r += d.gives.reach
+				"armor":
+					his.armor += d.gives.armor
+				_:
+					his[f] = float(his[f]) * float(d.gives[f])
+		_renew(p, k)
+
+
+## Everybody of his of this kind takes its new numbers; wounds stay as deep, in parts of the whole.
+func _renew(p: RefCounted, k: String) -> void:
+	for u in _doers:
+		if u.owner != p.id or u.kind != k or u.hp <= 0.0:
+			continue
+		u.d = d_of(p.id, k)
+		_facts(u)
+		if not u.d.has("hero"):
+			var top := max_hp(u)
+			u.hp *= top / u.hp_max
+			u.hp_max = top
+
+
+## As the hero grows, so does its mouth, and who `feeds` on its size.
+func _grown(p: RefCounted, was: int) -> void:
+	var h: Dictionary = p.c.get("hero", {})
+	if not h.has("eats"):
+		return
+	var it := _own(p, h.kind)
+	for i: int in it.w.size():
+		var plain: Dictionary = h.get("w", Defs.UNITS[h.kind].w)[i]
+		it.w[i].r = plain.r * p.hero_size()
+		it.w[i].cleave = [plain.cleave[0] * p.hero_size(), plain.cleave[1]]
+	_renew(p, h.kind)
+	for k: String in h.feeds:
+		var by: float = (1.0 + h.feeds[k] * (p.hero_level - 1)) / (1.0 + h.feeds[k] * maxi(0, was - 1))
+		var his := _own(p, k)
+		his.hp = float(his.hp) * by
+		for w: Dictionary in his.w:
+			w.d = float(w.d) * by
+		_renew(p, k)
+
+
 ## A kind's numbers for him alone, to be changed.
 func _own(p: RefCounted, k: String) -> Dictionary:
 	if not p.kinds.has(k):
@@ -75,7 +125,7 @@ func _own(p: RefCounted, k: String) -> Dictionary:
 ## Every tick.
 func _lead() -> void:
 	for p: RefCounted in players:
-		if p.commander == "shepherd":
+		if p.c.has("hero"):
 			_heroes(p)
 		if p.commander == "marshal" and not p.coming.is_empty():
 			_bring_back(p)
@@ -101,6 +151,8 @@ func _lead() -> void:
 					_nectar(p)
 			"gardener":
 				_tend(p)
+			"hunger":
+				_shells(p)
 	for o in _spurred:
 		if not o in spurred and o.hp > 0.0:
 			o.spur = 1.0
@@ -179,6 +231,8 @@ func _bring_back(p: RefCounted) -> void:
 # --- the Shepherd ---
 
 func _heroes(p: RefCounted) -> void:
+	if p.c.hero.has("mission"): # the mode sees to it
+		return
 	if p.hero == 0 and tick >= p.hero_back:
 		p.hero = _alpha(p)
 	if p.mate == 0 and tick >= p.mate_back and p.up("s_mate"):
@@ -189,8 +243,8 @@ func _alpha(p: RefCounted) -> int:
 	var hall := nearest_hall(Vector2.ZERO, p.id)
 	if hall == null:
 		return 0
-	var h := spawn("pack_alpha", p.id, near_free(hall.pos + Vector2(0, hall.r + 1.5)))
-	h.hp_max = float(h.d.hp) * (1.0 + 0.1 * (p.hero_level - 1))
+	var h := spawn(p.c.hero.kind, p.id, near_free(hall.pos + Vector2(0, hall.r + 1.5)))
+	h.hp_max = hero_hp(p, h)
 	h.hp = h.hp_max
 	emit("pod", h.pos, {"u": h.id})
 	return h.id
@@ -234,6 +288,49 @@ func _tend(p: RefCounted) -> void:
 					add_buff(o, "slow", 0.6, 0.65)
 
 
+# --- the Long Hunger ---
+
+func eats_from(p: RefCounted) -> float:
+	return 12.0 if p.up("e_smell") else float(p.c.hero.eats.r)
+
+
+## Shellbacks shut themselves while it is away. And after Gorge it runs wild.
+func _shells(p: RefCounted) -> void:
+	var it := unit(p.hero)
+	if p.gorged and it != null:
+		p.gorged = false
+		add_buff(it, "rush", 10.0)
+	for u in _doers:
+		if u.kind == "hunger_shell" and u.owner == p.id and u.hp > 0.0 and (it == null or p.up("e_hold") or u.pos.distance_to(it.pos) > eats_from(p)):
+			add_buff(u, "shut", 0.8, 3.0)
+
+
+func _worth(p: RefCounted, t: Unit) -> int:
+	var n := super(p, t)
+	if not p.c.hero.has("eats"):
+		return n
+	if t.structure and p.up("e_ruins"):
+		n *= 5
+	var it := unit(p.hero)
+	return n * int(p.c.hero.eats.times) if it != null and it.hp > 0.0 and it.pos.distance_to(t.pos) <= eats_from(p) else n
+
+
+## What falls near it goes into it, and it heals; one of the Pack that falls there as well.
+func _feed(p: RefCounted, t: Unit) -> void:
+	var it := unit(p.hero)
+	if it == null or it == t or it.hp <= 0.0 or t.inside != 0 or it.pos.distance_to(t.pos) > eats_from(p):
+		return
+	if t.team == 1 - p.team:
+		it.hp = minf(it.hp_max, it.hp + it.hp_max * float(p.c.hero.eats.heal) * maxf(1.0, float(t.d.supply)))
+	elif t.kind == "hunger_pack" and t.owner == p.id:
+		it.hp = minf(it.hp_max, it.hp + t.hp_max)
+		if p.up("e_waste"):
+			_hero_fed(p, 2)
+	else:
+		return
+	emit("fed", t.pos, {"u": it.id})
+
+
 # --- who falls ---
 
 ## Nobody comes for nothing beyond what the army may count.
@@ -248,6 +345,9 @@ func _fell(t: Unit, u: Unit, tag: String) -> void:
 			u.worth += maxf(0.5, float(t.d.supply))
 			if u.worth >= STRIPES[u.level] * maxf(1.0, float(u.d.supply)):
 				_stripe(u, u.level + 1)
+	for p: RefCounted in players:
+		if p.c.has("hero") and p.c.hero.has("eats") and not t.mirage and not t.d.has("ghost"):
+			_feed(p, t)
 	if t.team == 1:
 		for p: RefCounted in players:
 			if p.up("s_feast"):

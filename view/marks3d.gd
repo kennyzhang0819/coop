@@ -111,7 +111,10 @@ func draw(_delta: float) -> void:
 			_arrows(s.p, (now - s.t) / float(ANSWER), s.col, Units.FLY)
 			_beam(s.p, (now - s.t) / float(ANSWER), s.col)
 	_paths()
-	_pack()
+	if play.hunt != null:
+		play.hunt.mark(self)
+	else:
+		_pack()
 	_aim()
 	paint.clear_surfaces()
 	if not _verts.is_empty():
