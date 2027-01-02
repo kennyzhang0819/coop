@@ -1,7 +1,7 @@
 extends SceneTree
 ## The Hunger on the field, doing what it is told, a row of frames a deed: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20
 ## --resolution 1600x900 --path . -s tools/it_shot.gd -- pack=0 mode=hunt out=<png> [level=1] [foes=9] [cut=520: pixels round it] [each=3: ticks between two frames]
-## [many=7] do=run,walk,bite,q,w,e,r,home,die,born,idle    whole=1: the whole window of the last frame of each, as <out>_<deed>.png
+## [many=7] do=run,walk,bite,chase,q,w,e,r,grow,home,die,born,idle    whole=1: the whole window of the last frame of each, as <out>_<deed>.png
 
 var said := {"out": "/tmp/it.png", "level": "1", "foes": "9", "cut": "520", "each": "3", "many": "7", "do": "run,bite,q", "whole": "0"}
 var board: Node
@@ -55,6 +55,10 @@ func _init() -> void:
 				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": at + Vector2.from_angle(h.face) * 12.0}})
 			"bite":
 				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "amove", "p": to}})
+			"chase": # bites while it walks on
+				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": at + Vector2.from_angle(h.face) * 12.0}})
+			"grow":
+				w.players[0].hero_level += 1
 			"q", "w", "e", "r":
 				var err: String = w.command(0, {"c": "skill", "k": deed, "p": to})
 				if err != "":
@@ -67,15 +71,16 @@ func _init() -> void:
 				board.units.by_id[h.id].n.queue_free()
 				board.units.by_id.erase(h.id)
 				h.born = w.tick
-		if deed in ["run", "walk", "home"]:
+		if deed == "chase":
+			h.fire_tick = w.tick + 12
+		if deed in ["run", "walk", "home", "chase"]:
 			await _run(12)
 		for i in many:
 			await _run(int(said.each))
 			var p: Vector2 = h.pos
 			board.cam.look_at_place(p)
 			board.show_all(1.0, 0.0001)
-			for n in 2:
-				await process_frame
+			for n in 2: # no frame passes, or its clips would run ahead
 				RenderingServer.force_draw()
 			var img := root.get_texture().get_image()
 			var mid: Vector2 = board.cam.unproject_position(Vector3(p.x, board.units.ground.height_at(p) + 0.8, p.y))

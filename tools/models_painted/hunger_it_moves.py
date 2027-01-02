@@ -74,55 +74,62 @@ def clips(m):
         stand(m, p, AL=dict(x=0.24 * out, z=0.22 * back * (1 - out), y=0.10 * out, pitch=-20 * back), AR=dict(x=0.24 * out, z=0.22 * back * (1 - out), y=0.10 * out, pitch=-20 * back), CL=dict(pitch=12 * out), CR=dict(pitch=12 * out))
 
     def leap(p, t):
-        """Ducks, is gone, and comes down on all six with the mouth first. It is in the air for FLIGHT; what the ground does is the effect's."""
+        """Ducks, is gone, and comes down on all six with the mouth first. It is in the air for FLIGHT; how high is the view's."""
         s = t * 1.25
         duck = ease(s, (0, 0.55), (0.05, 1, "out"), (0.11, 0, "in"))
-        high = math.sin(math.pi * min(1, max(0, (s - 0.05) / (FLIGHT - 0.05)))) ** 0.8 if s < FLIGHT else 0.0
         up = ease(s, (0.05, 0), (0.14, 1), (0.28, 0), (FLIGHT, -1, "in"), (FLIGHT + 0.06, 0, "out"))      # + nose up, - nose down
         hit = ease(s, (FLIGHT - 0.01, 0), (FLIGHT + 0.05, 1, "out"), (FLIGHT + 0.20, 0.8), (1.15, 0))
         jar = settle(s, FLIGHT + 0.03, 1, 6, 7)
         gape = ease(s, (0.04, 0.05), (0.20, 1.0, "out"), (FLIGHT + 0.01, 1.05), (FLIGHT + 0.09, 0.0, "in"), (0.8, 0.06), (1.25, 0.12))
-        body(p, z=1.15 * high - 0.30 * duck - 0.36 * hit - 0.05 * jar, pitch=-20 * up + 3 * jar, neck=-8 * up + 14 * hit, roll=2 * jar, k=gape)
+        body(p, z=-0.30 * duck - 0.36 * hit - 0.05 * jar, pitch=-20 * up + 3 * jar, neck=-8 * up + 14 * hit, roll=2 * jar, k=gape)
         p.turn("tail", y=22 * up - 18 * hit)
         p.turn("tail2", y=26 * up - 20 * hit)
         air = ease(s, (0.05, 0), (0.12, 1), (FLIGHT - 0.06, 1), (FLIGHT, 0, "in"))
         reach = ease(s, (0.20, 0), (FLIGHT - 0.06, 1), (FLIGHT, 0.5))
-        z = 1.15 * high
-        f = dict(z=z + 0.10 * air)
+        f = dict(z=0.10 * air)
         stand(m, p, AL=dict(x=-0.20 * air + 0.55 * reach + 0.14 * hit, y=0.14 * hit - 0.20 * air, pitch=40 * air * (1 - reach), **f), AR=dict(x=-0.20 * air + 0.55 * reach + 0.14 * hit, y=0.14 * hit - 0.20 * air, pitch=40 * air * (1 - reach), **f),
               BL=dict(x=-0.25 * air, y=0.14 * hit - 0.30 * air, pitch=40 * air, **f), BR=dict(x=-0.25 * air, y=0.14 * hit - 0.30 * air, pitch=40 * air, **f),
               CL=dict(x=-0.50 * air + 0.05 * hit, y=0.10 * hit - 0.30 * air, pitch=70 * air, **f), CR=dict(x=-0.50 * air + 0.05 * hit, y=0.10 * hit - 0.30 * air, pitch=70 * air, **f))
 
     def spew(p, t):
-        """The head goes round from one side to the other, and all that was in it comes out."""
-        s = t * 0.9
-        back = ease(s, (0, 1), (0.07, 0, "in"))
-        out = ease(s, (0, 0), (0.08, 1, "out"), (0.50, 1), (0.85, 0))
-        swing = ease(s, (0, -1), (0.06, -1), (0.42, 1), (0.85, 0))
-        shake = math.sin(s * 70) * out * ease(s, (0.4, 1), (0.6, 0))
-        body(p, x=-0.10 * back + 0.16 * out, z=-0.10 * out, pitch=-7 * back + 7 * out, neck=-10 * back + 10 * out + 1.5 * shake, nyaw=30 * swing * out, yaw=6 * swing * out, k=ease(s, (0, 0.5), (0.06, 1.12, "out"), (0.48, 1.05), (0.80, 0.12)))
-        p.size("gorge", 1 + 0.16 * out + 0.05 * shake)
-        p.turn("tail", z=-16 * swing * out, y=-8 * out)
-        p.turn("tail2", z=-18 * swing * out)
+        """Open from the first frame; the head goes from one side to the other, and all that was in it comes out."""
+        s = t * 0.55
+        out = ease(s, (0, 0.5), (0.04, 1, "out"), (0.22, 1), (0.55, 0))
+        swing = ease(s, (0, -0.8), (0.02, -1), (0.17, 1), (0.55, 0))
+        shake = math.sin(s * 90) * ease(s, (0.04, 0), (0.08, 1), (0.2, 1), (0.3, 0))
+        body(p, x=0.16 * out, z=-0.11 * out, pitch=8 * out, neck=12 * out + 2 * shake, nyaw=32 * swing * out, yaw=6 * swing * out, k=ease(s, (0, 0.95), (0.04, 1.14, "out"), (0.24, 1.08), (0.44, 0.0, "in"), (0.55, 0.28)))
+        p.size("gorge", 1 + 0.18 * out + 0.05 * shake)
+        p.turn("tail", z=-20 * swing * out, y=-8 * out)
+        p.turn("tail2", z=-24 * swing * out)
         stand(m, p, all=dict(y=0.07 * out))
 
     def swallow(p, t):
-        """Falls on it, shuts, and throws the head up: a lump goes down through neck, body and tail."""
+        """Falls on it with everything open, shuts, and throws the head up: a lump goes down through neck, body and tail."""
         s = t * 1.3
-        out = ease(s, (0, 0.5), (0.09, 1, "out"), (0.24, 1), (0.42, 0))
-        up = ease(s, (0.24, 0), (0.46, 1, "out"), (0.72, 1), (1.05, 0))
-        gape = ease(s, (0, 0.7), (0.05, 1.1, "out"), (0.16, 1.05), (0.23, -0.08, "in"), (0.9, -0.02), (1.3, 0.12))
-        jar = settle(s, 0.24, 1, 7, 7)
-        body(p, x=0.30 * out - 0.12 * up, z=-0.16 * out + 0.05 * up - 0.02 * jar, pitch=9 * out - 8 * up, neck=20 * out - 22 * up + 3 * jar, k=gape)
-        lump = lambda at, w=0.10: math.exp(-((s - at) / w) ** 2)
-        g = lump(0.42)
-        p.size("gorge", 1 + 0.30 * g)
-        p.size("neck", (1, 1 + 0.16 * lump(0.50), 1 + 0.16 * lump(0.50)))
-        p.size("body", (1, 1 + 0.20 * lump(0.64), 1 + 0.16 * lump(0.64)))
-        p.size("tail", (1, 1 + 0.34 * lump(0.80), 1 + 0.30 * lump(0.80)))
-        p.size("tail2", (1, 1 + 0.5 * lump(0.93), 1 + 0.5 * lump(0.93)))
-        p.turn("tail", y=-10 * out + 14 * lump(0.93, 0.14))
-        stand(m, p, AL=dict(x=0.12 * out, y=0.08 * out), AR=dict(x=0.12 * out, y=0.08 * out))
+        out = ease(s, (0, 0.2), (0.10, -0.35, "out"), (0.24, 1, "in"), (0.44, 0.8), (0.62, 0))
+        up = ease(s, (0.48, 0), (0.66, 1, "out"), (0.82, 1), (1.15, 0))
+        gape = ease(s, (0, 0.8), (0.06, 1.14, "out"), (0.42, 1.06), (0.50, -0.08, "in"), (0.95, -0.02), (1.3, 0.28))
+        jar = settle(s, 0.24, 0.6, 7, 9) + settle(s, 0.50, 1, 7, 8)
+        body(p, x=0.34 * out - 0.12 * up, z=-0.17 * max(0, out) + 0.05 * up - 0.02 * jar, pitch=10 * out - 8 * up, neck=20 * out - 24 * up + 3 * jar, k=gape)
+        lump = lambda at, w=0.09: math.exp(-((s - at) / w) ** 2)
+        g = lump(0.56)
+        p.size("gorge", 1 + 0.34 * g)
+        p.size("neck", (1, 1 + 0.18 * lump(0.62), 1 + 0.18 * lump(0.62)))
+        p.size("body", (1, 1 + 0.22 * lump(0.74), 1 + 0.18 * lump(0.74)))
+        p.size("tail", (1, 1 + 0.36 * lump(0.86), 1 + 0.32 * lump(0.86)))
+        p.size("tail2", (1, 1 + 0.5 * lump(0.97), 1 + 0.5 * lump(0.97)))
+        p.turn("tail", y=-10 * out + 14 * lump(0.97, 0.14))
+        stand(m, p, AL=dict(x=0.14 * out, y=0.08 * out), AR=dict(x=0.14 * out, y=0.08 * out))
+
+    def grow(p, t):
+        """It has grown: throws the head up, the crown spreads and all its horns go round."""
+        s = t * 0.9
+        up = ease(s, (0, 0), (0.16, 1, "out"), (0.45, 1), (0.9, 0))
+        burst = settle(s, 0.10, 1, 3.2, 5)
+        body(p, z=0.07 * up, pitch=-7 * up, neck=-16 * up, k=ease(s, (0, 0.28), (0.18, 1.1, "out"), (0.5, 1.0), (0.78, 0.05, "in"), (0.9, 0.28)))
+        for c in ("crown", "crownB", "crownC"):
+            p.size(c, 1 + 0.30 * up + 0.16 * burst)
+        stand(m, p)
 
     def famine(p, t):
         """Stands braced and wide open; what it draws in runs round the horns and down the throat, without an end."""
@@ -203,10 +210,11 @@ def clips(m):
     m.clip("idle", 6.0, idle, True)
     m.clip("walk", 0.95, walk, True)
     m.clip("run", 0.66, run, True, stride=RUN)
-    m.clip("attack", 0.80, attack, hit=0.32)
+    m.clip("attack", 0.80, attack, hit=0.32, upper="neck")
     m.clip("leap", 1.25, leap, hit=FLIGHT)
-    m.clip("spew", 0.9, spew, hit=0.06)
-    m.clip("swallow", 1.3, swallow, hit=0.23)
+    m.clip("spew", 0.55, spew, hit=0.04)
+    m.clip("swallow", 1.3, swallow, hit=0.24)
+    m.clip("grow", 0.9, grow)
     m.clip("famine", 1.2, famine, True)
     m.clip("stagger", 0.6, stagger)
     m.clip("digs", 0.7, digs, True)

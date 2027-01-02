@@ -6,6 +6,10 @@ const ART := "hunger_it"
 const CLIPS := {"q": "leap", "w": "spew", "e": "swallow"}
 const FAST := 3.0 # cells a second for its size: from here on it runs
 const CROWNS := {"crownB": 5, "crownC": 10} # at which level they are out
+const SOON := 0.05 # seconds from the command to the blow, where its event does not tell them (`wait`)
+const LIFT := 2.6 # cells it flies high, as long as nobody else lifts it
+const FEET := [[0.02, ["footA.L", "footC.L", "footB.R"]], [0.52, ["footA.R", "footC.R", "footB.L"]]] # when in a round of its run which feet come down
+const S := preload("res://view/fx_spells.gd")
 const EMBER := Color("ff8a5c")
 
 
@@ -27,6 +31,9 @@ var since := -999
 var begun := true
 var level := -1
 var heat := 1.0
+var soon := SOON
+var stepped := 0.0 # where in its round it was
+var bitten := -1
 
 
 static func on(o: Dictionary) -> void:
@@ -47,7 +54,8 @@ static func on(o: Dictionary) -> void:
 
 
 ## Told of each tick's events.
-static func heard(units: Node3D, world: RefCounted) -> void:
+static func heard(fx: Node3D, world: RefCounted) -> void:
+	var units: Node3D = fx.units
 	for e: Dictionary in world.events:
 		if not e.e in ["skill", "gulp"] or not units.by_id.has(e.get("u", 0)):
 			continue
@@ -60,6 +68,26 @@ static func heard(units: Node3D, world: RefCounted) -> void:
 			o.it.did = e.k
 			o.it.since = world.tick
 			o.it.begun = false
+			o.it.soon = e.get("wait", SOON)
+	for id: int in units.by_id:
+		if units.by_id[id].has("it"):
+			units.by_id[id].it._tread(fx, units.by_id[id])
+
+
+## Dust where a foot comes down, more under a large one.
+func _tread(fx: Node3D, o: Dictionary) -> void:
+	var p: AnimationPlayer = o.play
+	if not p.current_animation in ["run", "walk"] or not o.n.visible:
+		return
+	var now := p.current_animation_position / p.current_animation_length
+	for f: Array in FEET:
+		if fposmod(now - f[0], 1.0) < fposmod(now - stepped, 1.0):
+			for name: String in f[1]:
+				var at: Vector3 = (bones.global_transform * bones.get_bone_global_pose(bones.find_bone(name))).origin
+				var g: Vector3 = fx.land_at(Vector2(at.x, at.z))
+				var big: float = o.n.scale.x
+				fx.spells.film(S.DIRT, S.DUST, g, 0.16 * big, 0.50 * big, 0.34, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, fx.spells.dust_tint(g))
+	stepped = now
 
 
 ## True while one of its own clips has the body.
@@ -68,17 +96,21 @@ func play(o: Dictionary, u: RefCounted, tick: int, walks: bool, world: RefCounte
 	var p: AnimationPlayer = o.play
 	var famine: bool = u.buffs.has("famine") and world.mission != null and world.mission.get("famine") != null
 	_burn(u, famine, delta)
+	if u.buffs.has("leap"):
+		var l: Dictionary = u.buffs.leap
+		var k: float = clampf((tick + o.n.get_parent().part_of - int(l.v.since)) / maxf(1.0, int(l.until) - int(l.v.since)), 0.0, 1.0)
+		o.n.position.y += LIFT * 4.0 * k * (1.0 - k)
 	var facts: Dictionary = preload("res://view/hd.gd").facts[ART].clips
 	if did != "":
 		var clip: String = CLIPS[did]
-		var gone := (tick - since) / 20.0
+		var gone := (tick - since) / 20.0 + maxf(0.0, float(facts[clip].hit) - soon) * float(did != "q") # the wind-up is as long as there is time
 		var long: float = facts[clip].seconds
 		var air: bool = did == "q" and gone < float(facts.leap.hit) + 0.15
 		if gone > long or (walks and not air and did == "q") or (u.fire_tick > since and gone > 0.6):
 			did = ""
 		elif walks and did != "q": # its head does it while the legs go on
 			if not begun:
-				_layer(o).start(p.get_animation(clip), "neck")
+				_over(o, clip, gone)
 			begun = true
 		else:
 			if not begun or p.current_animation != clip:
@@ -101,6 +133,9 @@ func play(o: Dictionary, u: RefCounted, tick: int, walks: bool, world: RefCounte
 			l.start(p.get_animation("famine"), "neck")
 	var pace: float = o.get("speed", 0.0) / o.n.scale.x # a larger one takes longer steps
 	if walks:
+		if u.fire_tick != bitten and tick - u.fire_tick < 4 and did == "" and not famine: # it bites on without standing still
+			bitten = u.fire_tick
+			_over(o, "attack", float(facts.attack.hit) - 0.10)
 		var run: bool = pace > FAST * (0.85 if p.current_animation == "run" else 1.0)
 		var step: float = facts.run.stride if run else preload("res://view/hd.gd").facts[ART].stride
 		var clip := "run" if run else "walk"
@@ -111,9 +146,16 @@ func play(o: Dictionary, u: RefCounted, tick: int, walks: bool, world: RefCounte
 func _loop(p: AnimationPlayer, clip: String, pace: float) -> bool:
 	if p.current_animation != clip:
 		p.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-		p.play(clip, 0.16)
+		p.play(clip, 0.10)
 	p.speed_scale = pace
 	return true
+
+
+## Head and neck do this while the legs go on.
+func _over(o: Dictionary, clip: String, from: float) -> void:
+	var l := _layer(o)
+	l.start(o.play.get_animation(clip), "neck")
+	l.at = from
 
 
 func _layer(o: Dictionary) -> SkeletonModifier3D:
@@ -124,12 +166,16 @@ func _layer(o: Dictionary) -> SkeletonModifier3D:
 
 
 ## A new crown pushes out while one looks.
-func _grown(_o: Dictionary, u: RefCounted, world: RefCounted, delta: float) -> void:
+func _grown(o: Dictionary, u: RefCounted, world: RefCounted, delta: float) -> void:
 	var now: int = world.players[u.owner].hero_level
 	for name: String in CROWNS:
 		var b := bones.find_bone(name)
 		var to := 1.0 if now >= CROWNS[name] else 0.0
 		crowns.size[b] = to if level < 0 else move_toward(crowns.size[b], to, delta * 0.7)
+	if level > 0 and now > level:
+		heat = 4.0
+		if did == "" and not u.buffs.has("leap"):
+			_over(o, "grow", 0.0)
 	level = now
 
 

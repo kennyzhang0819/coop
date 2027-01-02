@@ -250,7 +250,7 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o["steered"] = true
 		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-30.0 if o.has("it") else -9.0 if o.has("habit") else -16.0) * dt))
 		if o.has("habit"):
 			Habits.watch(o, u, _foe(u), dt)
 		return

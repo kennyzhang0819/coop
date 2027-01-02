@@ -221,7 +221,7 @@ func heard() -> void:
 			"over":
 				arm = {}
 				open = false
-	It.heard(play.board.fx.units, w)
+	It.heard(play.board.fx, w)
 	Show.heard(play.board.fx, w)
 
 
