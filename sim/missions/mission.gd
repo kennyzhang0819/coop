@@ -31,7 +31,9 @@ func begin(w: RefCounted) -> void:
 	foe = Foe.new(w)
 	_begin(w)
 	for q: Dictionary in d.get("holds", []):
-		holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]), deg_to_rad(float(q.face)) if q.has("face") else INF)
+		var h: Dictionary = holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]), deg_to_rad(float(q.face)) if q.has("face") else INF)
+		if q.has("boss"):
+			holds.give_boss(w, h, q.boss, float(q.get("boss_hp", {}).get(w.difficulty, 1.0)))
 	_fortified(w)
 	for n: Dictionary in d.get("notes", []):
 		_later.append([w.tick + Defs.ticks(n.at), n.text, "note", at(w, n.place[0], n.place[1], n.place[2]) if n.has("place") else Vector2.ZERO, false, n])

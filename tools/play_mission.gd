@@ -8,6 +8,7 @@ extends "res://tools/opening.gd"
 ## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
 ## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
 ## nodes=all or nodes=m_kit,m_y_dig:12: with those of the commander; without it as at level 1, with the first power only. nodes=powers: all four, and the late units. powers=0: he calls nothing down from the top bar.
+## dare=0.8: it goes for a stronghold with four fifths of the army it thinks it needs.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
 const Profile := preload("res://view/profile.gd")
@@ -16,7 +17,7 @@ var spent := 0.0
 
 
 func _defaults() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "dare": "1"})
 
 
 func _run() -> void:
@@ -113,6 +114,8 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 				least = far
 				best = q.p if v.is_empty() else w.unit(v[0].ids[0]).pos
 		return best
+	if o.game == "hunt":
+		return _next_hold(army, mid, home)
 	var b: RefCounted = w.unit(m.bell)
 	if b == null:
 		return home
@@ -143,6 +146,36 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 	if army < 12.0 and left > 60.0:
 		return Vector2.INF
 	return b.pos
+
+
+## The strongholds: the nearest it can take, and until then it waits at home. `INF` if it is too weak for any: to the camps.
+func _next_hold(army: float, mid: Vector2, _home: Vector2) -> Vector2:
+	var best := {}
+	var least := INF
+	for h: Dictionary in w.mission.holds.all:
+		if h.taken:
+			continue
+		var need: float = (h.most * 1.1 + h.guns.size() * 2.5) * (0.5 + 0.17 * h.tier) * float(o.dare)
+		need = minf(need, float(o.cap) * 0.8)
+		if army < (need * 0.5 if h.at.distance_to(mid) < 24.0 else need):
+			continue
+		var far: float = h.at.distance_to(mid) + h.tier * 12.0
+		if far < least:
+			least = far
+			best = h
+	if best.is_empty():
+		return Vector2.INF
+	var g: Array = (best.guns + best.houses).filter(func(id: int) -> bool: return w.unit(id) != null)
+	if best.at.distance_to(mid) > 30.0 or g.is_empty():
+		var boss: RefCounted = w.unit(best.boss)
+		return boss.pos if g.is_empty() and boss != null else best.at
+	var near := INF
+	var to: Vector2 = best.at
+	for id: int in g: # one gun after the other, from the front
+		if w.unit(id).pos.distance_to(mid) < near:
+			near = w.unit(id).pos.distance_to(mid)
+			to = w.unit(id).pos
+	return to
 
 
 func _march(us: Array, mid: Vector2) -> void:
