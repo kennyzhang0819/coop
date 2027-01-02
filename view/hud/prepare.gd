@@ -163,6 +163,7 @@ func draw() -> void:
 	_level(me, x, y, w)
 	y += 20.0 + more * 0.06
 	var power := _powers(me, x, y)
+	var piece := _kit(me, x + w, y + 25.0)
 	y += 50.0 + 18.0 + more * 0.06
 	var tall := 226.0 + more * 0.25
 	var node := _upgrades(me, x, y, w, tall)
@@ -177,6 +178,8 @@ func draw() -> void:
 		_tip_power(power, x + w + 18.0)
 	elif node != "":
 		_tip_node(me, node, x + w + 18.0)
+	elif piece != "":
+		_tip(Defs.KITS[piece].name, "", Brush.DIM, Defs.KITS[piece].text, x + w + 18.0, "kit_" + piece)
 
 
 ## The picture of the mission chosen last over the whole window, for the title too; false if there is none.
@@ -364,6 +367,21 @@ func _powers(me: String, x: float, y: float) -> Dictionary:
 	return now if not now.is_empty() else stays
 
 
+## What his houses do otherwise than those of the base kit (data/kits.json), on plates at the end of the row; gives back the one pointed at.
+func _kit(me: String, right: float, mid: float) -> String:
+	var all: Array = Defs.COMMANDERS[me].get("kit", {}).keys()
+	var about := ""
+	for i in all.size():
+		var r := R(right - (all.size() - i) * 46.0 + 6.0, mid - 20.0, 40, 40)
+		var st := spot(r, "kit_" + all[i], func() -> void: pass)
+		if st > 0:
+			about = all[i]
+		fade(r, Color("2c2722"), Color("1d1916"))
+		Brush.picture(menu, Brush.icon(Defs.KITS[all[i]].icon), r.grow((-4 if st == 0 else -2) * k))
+		Brush.edge(menu, r, Brush.GOLD if st > 0 else Color(Brush.CREAM, 0.3), 1.5 * k)
+	return about
+
+
 func _pin(id: String) -> void:
 	pinned = "" if pinned == id else id
 
@@ -500,7 +518,12 @@ func _tip_node(me: String, id: String, x: float) -> void:
 		col = Brush.GOOD if has else (Brush.BAD if why != "" else Brush.DIM)
 	elif _profile.nodes(me).size() > _nodes.keys().filter(func(n: String) -> bool: return _nodes[n].of == me and _profile.has(me, n)).size():
 		body = "All are on, by the settings."
-	var s: Array = menu.spots.filter(func(q: Dictionary) -> bool: return q.id == ("points" if id == "points" else "node_" + id))
+	_tip(name_, under, col, body, x, "points" if id == "points" else "node_" + id)
+
+
+## A few words on what is pointed at, beside the panel and as high as the spot they belong to.
+func _tip(name_: String, under: String, col: Color, body: String, x: float, id: String) -> void:
+	var s: Array = menu.spots.filter(func(q: Dictionary) -> bool: return q.id == id)
 	var w := 300.0
 	var h := (66.0 if under != "" else 46.0) + Brush.lines(body, font(16), (w - 32) * k).size() * 19.5
 	var y := clampf(s[0].r.get_center().y / k - h / 2.0, M, size.y - M - h)
@@ -702,7 +725,7 @@ static func _next(all: Array, now: String, by: int) -> String:
 
 ## To the nearest thing that lies that way: a power or a node, or what an open choice has.
 func _move(way: Vector2) -> void:
-	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "game", "level"] and "_" in s.id)
+	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "kit", "game", "level"] and "_" in s.id)
 	if all.is_empty():
 		return
 	var from: Array = all.filter(func(s: Dictionary) -> bool: return s.id == focus)
