@@ -26,7 +26,9 @@ var _light := {} # the great light while it burns
 func _begin(w: RefCounted) -> void:
 	var all: Dictionary = Defs.HEROES
 	var p: RefCounted = w.players[0]
-	who = p.commander if all.heroes.has(p.commander) else "hunger"
+	if not all.heroes.has(p.commander): # nobody plays: for scripts
+		return
+	who = p.commander
 	h = all.heroes[who].duplicate(true)
 	p.commander = who
 	p.c = {"name": h.name, "race": "", "powers": [], "kit": {}, "rules": [], "color": h.colors[1], "hero": {"kind": h.kind, "mission": true, "hp": 0.0, "dmg": 0.0, "size": [1.0, 0.0]}}
@@ -50,8 +52,8 @@ func rise_at(w: RefCounted) -> Vector2:
 	return Vector2(w.size) / 2.0
 
 
-func stands_without_hall() -> bool:
-	return true
+func _homeless(_w: RefCounted) -> bool:
+	return false
 
 
 func it(w: RefCounted) -> RefCounted:
@@ -118,6 +120,8 @@ func _rise(w: RefCounted, at_: Vector2) -> void:
 
 ## "" if it is done, why it cannot be, or "-" if it is an ordinary order.
 func command(w: RefCounted, c: Dictionary) -> String:
+	if who == "":
+		return "-"
 	match c.c:
 		"skill":
 			return skill(w, c.k, c.p)
@@ -430,6 +434,8 @@ func _gaze(w: RefCounted, u: RefCounted) -> void:
 
 
 func _step(w: RefCounted) -> void:
+	if who == "":
+		return
 	var p: RefCounted = w.players[0]
 	_fall(w)
 	for k in KEYS:
@@ -502,6 +508,8 @@ func _areas(w: RefCounted, u: RefCounted) -> void:
 
 
 func _second(w: RefCounted) -> void:
+	if who == "":
+		return
 	w.players[0].ore += float(Defs.HEROES.pays.trickle)
 
 
@@ -517,6 +525,8 @@ func pays(t: RefCounted) -> float:
 
 
 func fell(w: RefCounted, t: RefCounted, _tag: String) -> void:
+	if who == "":
+		return
 	var p: RefCounted = w.players[0]
 	var u := it(w)
 	if t.team == 1:
