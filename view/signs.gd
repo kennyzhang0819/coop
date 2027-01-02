@@ -66,7 +66,9 @@ func _draw() -> void:
 	for q: Dictionary in paid:
 		var t: float = (now - q.t) / 2600.0
 		var at := _on(q.p, 1.5 + t * 2.0)
-		if at != Vector2.INF:
+		if at != Vector2.INF and play.hud.stands(): # many a second there: small, unless it is much
+			_prices(at, [[w.mission.resource(w).icon, q.ore]], play.hud.font_px(24 if q.ore >= 20.0 else 14), "+", 1.0 - t * t)
+		elif at != Vector2.INF:
 			_prices(at, [["ore", q.ore], ["oil", q.oil]].filter(func(c: Array) -> bool: return c[1] > 0), play.hud.font_px(22), "+", 1.0 - t * t)
 
 

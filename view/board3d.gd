@@ -114,9 +114,11 @@ func start(pick: Dictionary) -> void:
 
 func open(name: String) -> void:
 	var ready_for := true
+	Units.Dyes.together = false
 	if setup.mission != "": # a mission brings its own map
 		var d: Dictionary = World.Defs.read("res://data/missions/%s.json" % setup.mission)
 		name = d.map
+		Units.Dyes.together = d.get("mode", "") == "stand"
 		ready_for = d.get("on", {}).has(name + "_push")
 	if setup.push != "" and name + "_push" in MAPS: # push=1: the land to push into, where there is one
 		if ready_for:
@@ -315,6 +317,8 @@ func _below(name: String) -> void:
 
 
 func _fog_image() -> Image:
+	if world.mission != null and world.mission.d.get("mode", "") == "stand": # one knows one's own land
+		return Fog.home(world, reveal)
 	return Fog.image(world, reveal)
 
 

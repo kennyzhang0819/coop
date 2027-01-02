@@ -243,8 +243,8 @@ func heard() -> void:
 func _alarm() -> void:
 	var from := _hit_seen
 	_hit_seen = world.tick
-	for u: RefCounted in world.units:
-		if u.owner > 1 or u.hit_tick <= from or u.sore == u.hit_tick or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
+	for u: RefCounted in world.units: # in Last Stand everybody is always under attack: the gates say when it matters
+		if u.owner > 1 or hud.stands() or u.hit_tick <= from or u.sore == u.hit_tick or u.d.has("ghost") or u.dies != 0 or u.buff("stim"):
 			continue
 		if _alarms.any(func(a: Array) -> bool: return a[0].distance_to(u.pos) < 14.0 and world.tick - a[1] < QUIET * world.TICK):
 			continue
