@@ -1,7 +1,8 @@
 extends SceneTree
-## What a tick costs under a swarm, and how the swarm behaves: godot --headless --path . -s tools/stand_bench.gd -- [ticks=1700] [many=350] [allies=80] [runs=1] [seed=1]
+## What a tick costs under a swarm, and how the swarm behaves: godot --headless --path . -s tools/stand_bench.gd -- [ticks=1700] [many=350] [allies=80] [runs=1] [seed=1] [land=1: the real fortress]
 ## With runs=2 each tick counts with its faster run, so that the machine's hiccups fall out. docs/speed.md, A swarm.
 
+const Fort := preload("res://tools/fort_scene.gd")
 const Scene := preload("res://tools/stand_scene.gd")
 const PHASES: Array[String] = ["buckets", "detect", "sight", "grounds", "count", "units", "part", "shots", "zones", "rest"]
 
@@ -15,7 +16,7 @@ func mark(phase: String) -> void:
 
 
 func _init() -> void:
-	var o := {"ticks": 1700, "many": 350, "allies": 80, "runs": 1, "seed": 1}
+	var o := {"ticks": 1700, "many": 350, "allies": 80, "runs": 1, "seed": 1, "land": 0}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = int(a.get_slice("=", 1))
 	var ms := PackedFloat64Array()
@@ -26,7 +27,7 @@ func _init() -> void:
 	var units := 0
 	var seen := {"walk": 0.0, "jumps": 0.0, "lap": 0.0, "laps": 0}
 	for r: int in o.runs:
-		var s := Scene.new(o.seed, o.many, o.allies)
+		var s: RefCounted = (Fort if o.land else Scene).new(o.seed, o.many, o.allies)
 		s.w.probe = mark
 		var was := {}
 		var way := {}
