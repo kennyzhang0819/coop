@@ -1,5 +1,5 @@
 """How Underneath moves: the cap beats like a jellyfish, the veil comes after, the roots run. Names of the skills as in the sim:
-cast_cap, take_root (and rooted, as long as it stands so), cap_ring, fruiting."""
+cast_cap (Q), take_root (W), cap_ring (E), fruiting (R); `hit` is when the blow falls (data/heroes.json, `wait`)."""
 import math
 
 from mathutils import Matrix, Vector
@@ -7,6 +7,7 @@ from mathutils import Matrix, Vector
 from model import ease, hang, settle, wave
 
 N = 8
+STEP = 2.1
 
 
 def clips(m):
@@ -74,7 +75,7 @@ def clips(m):
         for i in range(N):
             a = A[i] + math.pi / 8
             u = (2 * t + (i % 2) * 0.5 + 0.08 * math.cos(a)) % 1.0
-            far = 1.7 * 0.5
+            far = STEP * 0.5
             if u < 0.5:
                 x, z = far * (0.5 - u / 0.5), 0.0
             else:
@@ -84,33 +85,33 @@ def clips(m):
             p.turn(f"root{i}", y=-10 * z * 3)
             tilt(p, f"tip{i}", a, 46 * z * 2 - 6)
 
-    HIT = 0.24
+    HIT = 0.14
 
     def attack(p, t):
         """The cap as a whip: back, and its front edge comes down."""
-        s = t * 0.8
+        s = t * 0.62
         asleep(p)
-        k = ease(s, (0, 0), (0.14, -0.75, "out"), (HIT, 1.1, "in"), (0.34, 1.0), (0.8, 0))
+        k = ease(s, (0, 0), (0.07, -0.7, "out"), (HIT, 1.1, "in"), (0.24, 1.0), (0.62, 0))
         shake = settle(s, HIT, 1, 4, 7)
         p.turn("neck", y=24 * k)
         p.turn("cap", y=20 * k)
         p.move("body", 0.30 * max(k, 0), 0, 0)
-        cap(p, lambda i: front(i) * -20 * k + 9 * abs(k) + 6 * shake * (-1) ** i, lambda i: front(i) * (46 * ease(s, (0.12, 0), (0.20, 1), (HIT + 0.02, -1.0), (0.5, -0.3), (0.8, 0))) + 9 * shake)
+        cap(p, lambda i: front(i) * -20 * k + 9 * abs(k) + 6 * shake * (-1) ** i, lambda i: front(i) * (46 * ease(s, (0.05, 0), (0.10, 1), (HIT + 0.02, -1.0), (0.38, -0.3), (0.62, 0))) + 9 * shake)
 
     def cast_cap(p, t):
         """It rears, something swells through it from below, and flies off the front."""
-        s = t * 0.9
+        s = t * 0.65
         asleep(p, 0.01)
-        back = ease(s, (0, 0), (0.22, 1, "out"), (0.32, -1.25, "in"), (0.45, -1.0), (0.9, 0))
+        back = ease(s, (0, 0), (0.06, 1, "out"), (0.12, -1.25, "in"), (0.26, -1.0), (0.65, 0))
         p.turn("neck", y=-17 * back)
         p.turn("cap", y=-22 * back)
         p.move("neck", 0, 0, 0.16 * max(back, 0) - 0.10 * max(-back, 0))
-        cap(p, lambda i: (10 + 20 * front(i)) * back, lambda i: 26 * back * (0.5 + 0.5 * front(i)) + 9 * settle(s, 0.34, 1, 4, 6))
-        bulge = ease(s, (0.05, 0), (0.28, 1), (0.34, 0))
+        cap(p, lambda i: (10 + 20 * front(i)) * back, lambda i: 26 * back * (0.5 + 0.5 * front(i)) + 9 * settle(s, 0.13, 1, 4, 6))
+        bulge = ease(s, (0.0, 0), (0.07, 1), (0.13, 0))
         p.size("cap", (1 + 0.05 * bulge, 1 + 0.05 * bulge, 1 + 0.30 * bulge))
         # the small one is what it throws: there until it is off
-        fly = ease(s, (0.30, 0), (0.42, 1, "line"))
-        p.size("inner", max(0.01, 0.95 * ease(s, (0.16, 0), (0.28, 1), (0.37, 1), (0.42, 0))))
+        fly = ease(s, (0.09, 0), (0.17, 1, "line"))
+        p.size("inner", max(0.01, 0.95 * ease(s, (0.0, 0), (0.06, 1), (0.13, 1), (0.17, 0))))
         p.move("inner", 1.9 * fly, 0, 0.20 * bulge + 0.45 * fly)
 
     def rooted_pose(p, t, k, live=1.0):
@@ -127,42 +128,37 @@ def clips(m):
             p.move(f"root{i}", 0, 0, 0.10 * k)
 
     def take_root(p, t):
-        s = t * 1.0
+        """Up, and down with all its weight: what runs out from there is under the ground. The neck alone does it, so that it can walk on."""
+        s = t * 0.75
         asleep(p)
-        up = ease(s, (0, 0), (0.16, 1, "out"), (0.28, 0, "in"))
-        k = ease(s, (0.16, 0), (0.30, 1.16, "in"), (0.42, 1.0), (0.66, 1.0), (1.0, 0))
-        p.move("body", 0, 0, 0.30 * up)
+        up = ease(s, (0, 0), (0.09, 1, "out"), (0.20, 0, "in"))
+        k = ease(s, (0.10, 0), (0.20, 1.16, "in"), (0.30, 1.0), (0.42, 1.0), (0.75, 0))
         rooted_pose(p, 0, k, 0)
-        cap(p, -26 * up + 7 * settle(s, 0.30, 1, 4, 6), -34 * up + 12 * settle(s, 0.32, 1, 4, 6))
-
-    def rooted(p, t):
-        asleep(p)
-        rooted_pose(p, t, 1.0)
+        p.move("neck", 0, 0, 0.42 * up)
+        cap(p, -26 * up + 7 * settle(s, 0.20, 1, 4, 6), -34 * up + 12 * settle(s, 0.22, 1, 4, 6))
 
     def cap_ring(p, t):
         """Once round, its edge flung out."""
-        s = t * 0.95
+        s = t * 0.80
         asleep(p)
-        turn = 360 * ease(s, (0.08, 0), (0.62, 1, "out"))
-        wind = ease(s, (0, 0), (0.12, 1), (0.22, 0))
-        k = ease(s, (0.10, 0), (0.26, 1, "out"), (0.50, 0.85), (0.90, 0))
+        turn = 360 * ease(s, (0.05, 0), (0.55, 1, "out"))
+        wind = ease(s, (0, 0), (0.06, 1), (0.12, 0))
+        k = ease(s, (0.06, 0), (0.16, 1, "out"), (0.42, 0.85), (0.80, 0))
         p.turn("neck", z=-16 * wind + turn)
         p.move("neck", 0, 0, -0.16 * wind + 0.16 * k)
         cap(p, -14 * wind + 17 * k, -20 * wind + 34 * k)
         p.size("cap", (1 + 0.08 * k, 1 + 0.08 * k, 1 - 0.20 * k))
         skirt(p, 15 * k, 24 * k)
 
-    LONG, TOP = 3.0, 0.85
+    LONG, TOP = 2.4, 0.25
 
     def fruiting(p, t):
         """It draws itself in; then it turns inside out, and out of the midst stands itself again."""
         s = t * LONG
-        low = ease(s, (0, 0), (0.55, 1, "out"), (0.72, 1), (TOP, 0, "in"))
-        k = ease(s, (0.70, 0), (TOP + 0.05, 1.10, "in"), (1.1, 1.0), (2.15, 1.0), (2.75, 0))
-        quake = 0.35 * math.sin(s * 46) * ease(s, (0.3, 0), (0.7, 1), (0.76, 0))
+        low = ease(s, (0, 0), (0.13, 1, "out"), (0.17, 1), (TOP, 0, "in"))
+        k = ease(s, (0.15, 0), (TOP + 0.05, 1.10, "in"), (0.5, 1.0), (1.6, 1.0), (2.2, 0))
         p.move("body", 0, 0, -0.16 * low)
         p.move("neck", 0, 0, -0.55 * low + 0.34 * k)
-        p.turn("neck", x=2.5 * quake, y=2.0 * quake)
         cap(p, lambda i: -30 * low + (76 + 5 * wave(s, 0.9, i * 0.25)) * k, lambda i: -46 * low + (38 + 9 * wave(s, 0.9, i * 0.25 - 0.1)) * k)
         p.size("cap", (1 + 0.06 * k, 1 + 0.06 * k, 1 + 0.20 * low - 0.30 * k))
         skirt(p, -5 * low + 20 * k, -14 * low + 30 * k)
@@ -170,9 +166,9 @@ def clips(m):
             g = 1 + 0.6 * k
             c, s_ = abs(math.cos(A[i] + 0.39)), abs(math.sin(A[i] + 0.39))
             p.size(f"root{i}", (1 + (g - 1) * c, 1 + (g - 1) * s_, 1))
-        grow = ease(s, (TOP - 0.05, 0), (TOP + 0.28, 1.25, "out"), (TOP + 0.5, 1.10), (2.1, 1.15), (2.5, 0))
+        grow = ease(s, (TOP - 0.05, 0), (TOP + 0.28, 1.25, "out"), (TOP + 0.5, 1.10), (1.5, 1.15), (1.9, 0))
         p.size("inner", max(0.01, grow))
-        p.turn("inner", z=70 * ease(s, (TOP, 0), (2.5, 1)))
+        p.turn("inner", z=70 * ease(s, (TOP, 0), (2.0, 1)))
 
     def hit(p, t):
         s = t * 0.35
@@ -217,15 +213,14 @@ def clips(m):
             p.size(f"root{i}", 1 - 0.45 * k)
             tilt(p, f"tip{i}", A[i] + 0.39, 34 * k * (1 if i % 2 else 0.4))
 
-    m.info["stride"] = 3.4      # a beat
+    m.info["stride"] = 2 * STEP      # a beat
     m.clip("idle", 6.0, idle, True, after(True))
     m.clip("walk", 1.0, walk, True, after(True, (-9, 0, 0)))
-    m.clip("attack", 0.8, attack, False, after(False), hit=HIT)
-    m.clip("cast_cap", 0.9, cast_cap, False, after(False), hit=0.32)
-    m.clip("take_root", 1.0, take_root, False, None, hit=0.30)
-    m.clip("rooted", 3.0, rooted, True, None)
-    m.clip("cap_ring", 0.95, cap_ring, False, after(False, stiff=60), hit=0.22)
-    m.clip("fruiting", LONG, fruiting, False, None, hit=TOP)
+    m.clip("attack", 0.62, attack, False, after(False), hit=HIT)
+    m.clip("cast_cap", 0.65, cast_cap, False, after(False), hit=0.10, upper="neck")
+    m.clip("take_root", 0.75, take_root, False, None, hit=0.20, upper="neck")
+    m.clip("cap_ring", 0.80, cap_ring, False, after(False, stiff=60), hit=0.15, upper="neck")
+    m.clip("fruiting", LONG, fruiting, False, None, hit=TOP, upper="neck")
     m.clip("hit", 0.35, hit, False, None)
     m.clip("rise", 1.9, rise, False, None)
     m.clip("death", 2.6, death, False, None, fades=[1.9, 2.6])

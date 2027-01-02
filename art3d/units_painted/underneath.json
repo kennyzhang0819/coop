@@ -5,7 +5,7 @@
  "tris": 7364,
  "parts": 29,
  "bones": 61,
- "stride": 3.4,
+ "stride": 4.2,
  "clips": {
   "idle": {
    "seconds": 6.0,
@@ -16,33 +16,33 @@
    "loop": true
   },
   "attack": {
-   "seconds": 0.8,
+   "seconds": 0.633,
    "loop": false,
-   "hit": 0.24
+   "hit": 0.14
   },
   "cast_cap": {
-   "seconds": 0.9,
+   "seconds": 0.667,
    "loop": false,
-   "hit": 0.32
+   "hit": 0.1,
+   "upper": "neck"
   },
   "take_root": {
-   "seconds": 1.0,
+   "seconds": 0.733,
    "loop": false,
-   "hit": 0.3
-  },
-  "rooted": {
-   "seconds": 3.0,
-   "loop": true
+   "hit": 0.2,
+   "upper": "neck"
   },
   "cap_ring": {
-   "seconds": 0.933,
+   "seconds": 0.8,
    "loop": false,
-   "hit": 0.22
+   "hit": 0.15,
+   "upper": "neck"
   },
   "fruiting": {
-   "seconds": 3.0,
+   "seconds": 2.4,
    "loop": false,
-   "hit": 0.85
+   "hit": 0.25,
+   "upper": "neck"
   },
   "hit": {
    "seconds": 0.333,
