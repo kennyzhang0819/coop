@@ -6,7 +6,7 @@ extends SceneTree
 const Hd := preload("res://view/hd.gd")
 const Defs := preload("res://sim/defs.gd")
 const TRY := {"id": "try", "first": Color("17131A"), "second": Color("E01B24"), "light": Color("FF8A5C")} # while nobody has one
-const ARMY := ["wolf", "wolf", "wolf", "wolf", "wolf", "snapper", "snapper", "quillback", "quillback", "quillback", "croc", "croc", "rhino", "pack_alpha"]
+const ARMY := ["wolf", "wolf", "wolf", "wolf", "wolf", "snapper", "snapper", "quillback", "quillback", "quillback", "croc", "croc", "rhino", "hunger_it"]
 const HOUSES := ["great_den", "kennel", "bone_altar", "bile_pump", "gnawer"]
 
 
@@ -40,8 +40,8 @@ func _init() -> void:
 	var scheme: Dictionary = {} if said.old == "1" else Hd.Schemes.of({"scheme": said.of}) if said.of != "" else TRY
 	var stands := {}
 	var put := func(art: String, at: Vector2, turn: float) -> void:
-		if said.hand != "" and Hd.has("hunger_alpha") and art == "pack_alpha":
-			art = "hunger_alpha"
+		if said.hand != "" and Hd.has("hunger_it") and false:
+			art = "hunger_it"
 		var n := Hd.make(art, board.units.Dyes.owner(0), 1.0, scheme)
 		board.add_child(n)
 		n.position = Vector3(at.x, ground.height_at(at), at.y)
@@ -70,7 +70,7 @@ func _init() -> void:
 	if said.near != "":
 		for art: String in stands:
 			var house: bool = art in HOUSES
-			shots.append(["_" + art, stands[art] + Vector2(0, -0.3), float(said.near) * (2.2 if art == "great_den" else 1.5 if house else 1.3 if art in ["rhino", "croc", "pack_alpha", "hunger_alpha"] else 1.0)])
+			shots.append(["_" + art, stands[art] + Vector2(0, -0.3), float(said.near) * (2.2 if art == "great_den" else 1.5 if house else 1.3 if art in ["rhino", "croc", "pack_alpha", "hunger_it"] else 1.0)])
 	for shot: Array in shots:
 		board.cam.dist = shot[2]
 		board.cam.want = shot[2]

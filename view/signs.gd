@@ -67,7 +67,7 @@ func _draw() -> void:
 		var t: float = (now - q.t) / 2600.0
 		var at := _on(q.p, 1.5 + t * 2.0)
 		if at != Vector2.INF:
-			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+			_prices(at, [["ore", q.ore], ["oil", q.oil]].filter(func(c: Array) -> bool: return c[1] > 0), play.hud.font_px(22), "+", 1.0 - t * t)
 
 
 ## Why the building in hand cannot stand where it is held, or what is missing for it.
@@ -153,7 +153,7 @@ func _calling(u: RefCounted) -> void:
 	var r := Rect2(at - Vector2(wide / 2.0, 0), Vector2(wide, play.hud.px(10)))
 	Brush.bar(_face, r, left, Color("a45cff"))
 	Brush.bar(_face, Rect2(r.position + Vector2(0, play.hud.px(9)), r.size), done, Brush.GOLD)
-	_loud(at - Vector2(0, play.hud.px(10)), "He calls! Hit him", play.hud.font_px(16), Brush.WARN, 0)
+	_loud(at - Vector2(0, play.hud.px(10)), "It calls! Attack it", play.hud.font_px(16), Brush.WARN, 0)
 
 
 func _camp(c: Dictionary) -> void:

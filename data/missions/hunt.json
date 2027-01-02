@@ -1,6 +1,6 @@
 {
-"name":"The Hunt","map":"foundry","mode":"hunt","hidden":true,"order":90,"text":"No houses, no drills: one monster, what it calls out of the ground, and the way to the heart.",
-"aims":["Break the strongholds","Burn the heart of the Blight","Keep the Maw standing"],"minutes":14,
+"name":"The Hunt","map":"foundry","mode":"hunt","who":"hunger","order":90,"text":"Lead the Hunger and its units to the heart of the Blight. There is no base to build.",
+"aims":["Destroy the strongholds","Destroy the heart of the Blight","Defend the Maw"],"minutes":14,
 "cap":100,"start":100,"trickle":1.5,"pay":0.2,"foe":{"hp":2.2,"dmg":2.8},
 "hall":[28,32],"hall_hp":2600,"reach":12,"hall_reach":14,
 "home":{"time":5,"reach":8,"heal":0.5},
@@ -9,10 +9,10 @@
  "hunger_pack":{"hp":70,"supply":1,"speed":4.8,"grown":0},"hunger_shell":{"hp":290,"speed":4.3,"regen":1.5},"hunger_quill":{"hp":150,"speed":4.3},
  "hunger_lurk":{"hp":300,"speed":4.5,"grown":4},"hunger_lurk_set":{"hp":300},"hunger_horn":{"hp":800,"speed":4.3,"grown":7}},
 "skills":{
- "q":{"name":"Pounce","icon":"leap","cd":6,"range":11,"r":3,"text":"Leaps there, through walls and over chasms. 60 damage where it lands, and a short stun."},
- "w":{"name":"Spew","icon":"venom","cd":9,"range":8,"arc":80,"dmg":45,"slow":3,"soft":6,"text":"45 damage in front of it. Who is hit is slow, and soft: it swallows the soft whole, under 40% of their health."},
- "e":{"name":"Swallow","icon":"devour","cd":14,"range":5,"dmg":350,"heal":0.2,"text":"One foe is gone, and it heals a fifth of its health. 350 damage to what is too large."},
- "r":{"name":"Famine","icon":"blood","cd":75,"range":0,"r":8,"time":7,"dps":35,"pull":2.2,"text":"For 7 s everything near is dragged into its mouth, and your army heals by half of what it bites."}},
+ "q":{"name":"Pounce","icon":"leap","cd":6,"range":11,"r":3,"text":"Leap to a point, dealing 60 damage and stunning enemies for 0.8 s. Crosses walls and chasms."},
+ "w":{"name":"Spew","icon":"venom","cd":9,"range":8,"arc":80,"dmg":45,"slow":3,"soft":6,"text":"Deal 45 damage to enemies in a cone, slow them for 3 s and soften them for 6 s. The Hunger kills softened enemies below 40% health with one bite."},
+ "e":{"name":"Swallow","icon":"devour","cd":14,"range":5,"dmg":350,"heal":0.2,"text":"Kill the enemy nearest to the pointer and heal 20% of your health. Massive enemies and structures take 350 damage instead."},
+ "r":{"name":"Famine","icon":"blood","cd":75,"range":0,"r":8,"time":7,"dps":35,"pull":2.2,"text":"For 7 s, pull in all enemies around the Hunger and deal 35 damage a second. Your units heal for half of the damage they deal."}},
 "troops":[
  {"kind":"hunger_pack","n":4,"cost":60,"most":3,"back":9},
  {"kind":"hunger_shell","n":2,"cost":140,"most":2,"back":20},
@@ -31,5 +31,5 @@
 "heart":{"name":"The Heart","at":[208,212],"core":["blight_hall",20000],"pay":0,"houses":[["blight_spine",-14,-2],["blight_spine",-12,-8],["blight_spine",-8,-12],["blight_spine",0,-14],["blight_spore",-8,-4],["blight_hut",-5,8],["blight_hut",6,-8]],"guard":[["shambler",44],["slinger",28],["brute",12],["ghoul",12],["bloater",6],["hulk",3],["warlord",1]],"brood":["ghoul",4],"wild":22},
 "waves":{"first":150,"every":120,"from":[[37,140],[150,84]],"grow":[350,150,7],"warn":30},
 "levels":[3,5,8,11,14,17],
-"notes":[{"at":2,"text":"Steer the Hunger with the right button. Q, W, E and R are its skills, at the pointer"},{"at":12,"text":"1 to 5 call the army out of the ground, near it. What it kills pays for them"},{"at":24,"text":"B brings it home to the Maw, when a wave comes, and back again"}]
+"notes":[{"at":2,"text":"Right-click to move the Hunger. Press Q, W, E or R, then left-click to cast"},{"at":12,"text":"Press 1 to 5, then left-click to summon units near the Hunger. Kills give ore"},{"at":24,"text":"Press B to return to the Maw when a wave comes, and B again to go back"}]
 }

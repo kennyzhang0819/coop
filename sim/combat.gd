@@ -70,14 +70,14 @@ func attack_error(u: Unit, t: Unit, near_by := true) -> String:
 	if u.d.has("bunker"):
 		var guns := u.cargo.map(unit).filter(func(c: Unit) -> bool: return c != null and c.armed and c.d.w[0].r >= 2.0)
 		if guns.is_empty():
-			return "Nobody inside to shoot"
+			return "No units inside to shoot"
 		var fit := guns.filter(func(c: Unit) -> bool: return weapon_for(c, t) >= 0)
 		who = guns[0] if fit.is_empty() else fit[0]
 	if not who.armed:
 		return "Has no weapon"
 	var wi := weapon_for(who, t)
 	if wi < 0:
-		return "Cannot hit flyers" if t.air or t.lifted else ("Cannot hit structures" if t.structure and who.w_ground >= 0 else "Only hits flyers")
+		return "Cannot hit air units" if t.air or t.lifted else ("Cannot hit structures" if t.structure and who.w_ground >= 0 else "Only hits air units")
 	if near_by and (u.stays or u.structure) and not in_reach(who, t, who.d.w[wi]):
 		return "Too close" if who.d.w[wi].min > 0.0 and gap(who, t) < who.d.w[wi].min else "Out of range"
 	return ""
@@ -506,6 +506,10 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount *= 2.0
 	if t.buffs.has("bond"):
 		amount *= 0.35
+	if t.gazed_t > tick: # in the gaze of the Regard
+		amount *= 1.0 + t.gazed
+	if t.buffs.has("stared"):
+		amount *= 1.0 + t.buffs.stared.v
 	if t.d.has("barrier") and t.barrier_t <= tick and amount > 0.0:
 		t.barrier_t = tick + Defs.ticks(t.d.barrier[2])
 		cover(t, "barrier", t.d.barrier[1], t.d.barrier[0])
@@ -647,6 +651,8 @@ func kill(t: Unit, u: Unit) -> void:
 			his.mate_back = tick + int(float(his.c.get("hero", {}).get("back", 45)) * TICK * his.mod("hero_back"))
 	_fell(t, u, tag)
 	if mission != null:
+		if mission.d.has("mode"):
+			mission.slayer = u
 		mission.fell(self, t, tag)
 
 

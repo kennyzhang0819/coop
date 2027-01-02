@@ -102,7 +102,7 @@ func _grown(p: RefCounted, was: int) -> void:
 		return
 	var it := _own(p, h.kind)
 	for i: int in it.w.size():
-		var plain: Dictionary = Defs.UNITS[h.kind].w[i]
+		var plain: Dictionary = h.get("w", Defs.UNITS[h.kind].w)[i]
 		it.w[i].r = plain.r * p.hero_size()
 		it.w[i].cleave = [plain.cleave[0] * p.hero_size(), plain.cleave[1]]
 	_renew(p, h.kind)
@@ -231,6 +231,8 @@ func _bring_back(p: RefCounted) -> void:
 # --- the Shepherd ---
 
 func _heroes(p: RefCounted) -> void:
+	if p.c.hero.has("mission"): # the mode sees to it
+		return
 	if p.hero == 0 and tick >= p.hero_back:
 		p.hero = _alpha(p)
 	if p.mate == 0 and tick >= p.mate_back and p.up("s_mate"):

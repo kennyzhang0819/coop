@@ -30,7 +30,7 @@ func t_every_ability_asks_its_price() -> void:
 		var u := mine(pair[0])
 		var name := "%s of %s" % [a, pair[0]]
 		if a == "unload":
-			eq(w.cast_error(u, a), "Nobody inside", name)
+			eq(w.cast_error(u, a), "No units inside", name)
 			continue
 		if ab.has("up") or ab.has("req"):
 			ok(w.cast_error(u, a).begins_with("Needs"), name + " needs something first")

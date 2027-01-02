@@ -322,7 +322,7 @@ func _alpha(w: RefCounted, h: Unit, delta: float) -> void:
 	var big: float = p.hero_size()
 	var was: float = _sizes.get(h.id, big)
 	_sizes[h.id] = move_toward(was, big, delta * 0.12) # he grows while one looks
-	if absf(o.n.scale.x - _sizes[h.id]) > 0.001:
+	if not fx.pressed.has(h.id) and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
 		o.n.scale = Vector3.ONE * _sizes[h.id]
 	if fx.sees(h.pos) and not p.c.get("hero", {}).has("eats"):
 		var at: Vector3 = o.n.position

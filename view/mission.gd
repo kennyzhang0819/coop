@@ -84,6 +84,8 @@ func begin() -> void:
 func show_goals() -> void:
 	if play.world.mission != null:
 		var g: Array = play.world.mission.goals(play.world)
+		if play.hunt != null: # one line: what is next
+			g = [g[0].filter(func(q: Dictionary) -> bool: return q.state == "open" and not q.get("bonus", false)).slice(0, 1), []]
 		play.hud.goals.put(g[0], g[1])
 
 
@@ -161,7 +163,7 @@ func score() -> Array:
 	for g: Dictionary in m.goals(play.world)[0]:
 		if g.get("progress", "") != "":
 			out.append([g.text, g.progress])
-	return out + [["Foes slain", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]] + ([["Experience", "+%d%s" % [gained.xp, ", level %d" % gained.level_after if gained.level_after > gained.level_before else ""]]] if _paid == play.world else [])
+	return out + [["Enemies killed", str(m.score.killed)], ["Units lost", str(m.score.lost)], ["Camps cleared", str(m.score.camps)]] + ([["Experience", "+%d%s" % [gained.xp, ", level %d" % gained.level_after if gained.level_after > gained.level_before else ""]]] if _paid == play.world else [])
 
 
 ## What was played and how hard, for under the title of that page.

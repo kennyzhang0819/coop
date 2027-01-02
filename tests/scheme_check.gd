@@ -3,7 +3,7 @@ extends SceneTree
 
 const Defs := preload("res://sim/defs.gd")
 const Hd := preload("res://view/hd.gd")
-const BY_HAND: Array[String] = ["hunger_alpha", "hunger_it"]
+const BY_HAND: Array[String] = ["hunger_it"]
 var bad := 0
 
 
