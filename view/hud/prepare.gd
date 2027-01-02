@@ -1,20 +1,20 @@
 extends RefCounted
-## The screen before a game: the commander at the right, as large as the window; at the left all three to choose from, his name, his powers
-## and his nodes; below Start, the mission and how hard. At rest no sentence stands on it: what something does is told when one points at it.
+## The screen before a game: the commander at the right, as large as the window; at the left all of them to choose from, his name and his tree
+## (tree.gd); below Start, the mission and how hard. At rest no sentence stands on it: what something does is told when one points at it.
 ## menu.gd shows it; nothing starts before Start is pressed. It fills the window and has a measure of its own, `k`, whatever size the HUD is
 ## set to. docs/hud.md
 
 const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
-const Tree_ := preload("res://view/hud/tree.gd")
 const People := preload("res://view/people3d.gd")
+const Tree_ := preload("res://view/hud/tree.gd")
 const Dyes := preload("res://view/dyes.gd")
 const LOOKS := 11.0 # seconds from one look about to the next
 const CUT := [1.49, 1.97] # of the figure: the height in the middle of the window, and how much is seen, in cells; the hips are at its foot
 const SANDBOX := {"id": "", "name": "Sandbox", "text": "No goals, no clock: a land, its camps, and all there is to build."}
 const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"]]
-const PROFILE := "res://view/profile.gd" # levels and nodes; without it there are none
+const Profile := preload("res://view/profile.gd")
 const CLIP := Vector2i(7, 6) # frames in a picture of art/hud/clips/, made by tools/hud/clips.py
 const PACE := 12.0 # of them a second
 const M := 24.0 # from the edge of the window
@@ -23,14 +23,13 @@ var menu: Control
 var k := 1.0
 var size := Vector2(1280, 720) # of the window, in this page's measure
 var open := "" # the choice that lies over the page: game or level
-var pinned := "" # the power whose clip stays when nothing is pointed at
 var focus := "" # what the keys have gone to, while the mouse rests
 var said: PackedStringArray = [] # all that is written on the page now
 var _mouse := Vector2.ZERO
 var _missions: Array = []
 var _nodes := {}
 var _levels := {}
-var _profile: GDScript
+var tree: Tree_
 var _person: People
 var _who := "" # whose figure stands there, and in which colour
 var _dye := Color.BLACK
@@ -48,9 +47,8 @@ var _soft_of := "-"
 func _init(m: Control) -> void:
 	menu = m
 	_missions = missions()
-	if FileAccess.file_exists("res://data/nodes.json") and ResourceLoader.exists(PROFILE):
-		_nodes = Defs.read("res://data/nodes.json")
-		_profile = load(PROFILE)
+	_nodes = Defs.read("res://data/nodes.json")
+	tree = Tree_.new(self, _nodes, Profile)
 	if FileAccess.file_exists("res://data/levels.json"):
 		_levels = Defs.read("res://data/levels.json")
 
@@ -81,6 +79,12 @@ func font(n: float) -> int:
 func text(x: float, y: float, s: String, size_: float, col := Brush.CREAM, way := -1, heavy := false, edge := false) -> float:
 	said.append(s)
 	return Brush.text(menu, Vector2(x, y) * k, s, font(size_), col, way, heavy, edge) / k
+
+
+## In the middle of a place on the screen.
+func label(at: Vector2, s: String, size_: float, col: Color) -> void:
+	said.append(s)
+	Brush.text(menu, at, s, font(size_), col, 0, true, col != Brush.INK)
 
 
 ## Lines of text from y on; gives back where the next thing can begin.
@@ -147,7 +151,7 @@ func draw() -> void:
 	if not _here: # the land behind is covered: nothing of it is drawn
 		_here = true
 		menu.get_viewport().disable_3d = true
-	_under = open != ""
+	_under = open != "" or tree.whole
 	var me: String = Settings.start.me
 	_behind()
 	_figure(me)
@@ -162,12 +166,10 @@ func draw() -> void:
 	text(x - 2, y, Defs.COMMANDERS[me].name, 58, Brush.CREAM, -1, true, true)
 	y += 40.0
 	_level(me, x, y, w)
+	var piece := _kit(me, x + w, y - 36.0)
 	y += 20.0 + more * 0.06
-	var power := _powers(me, x, y)
-	var piece := _kit(me, x + w, y + 25.0)
-	y += 50.0 + 18.0 + more * 0.06
-	var tall := 226.0 + more * 0.25
-	var node := _upgrades(me, x, y, w, tall)
+	var tall := 294.0 + more * 0.31
+	_small_tree(me, x, y, w, tall)
 	y += tall + 18.0
 	_buttons(x, y, w, 64.0)
 	_under = false
@@ -175,10 +177,10 @@ func draw() -> void:
 		_choice()
 	elif open == "level":
 		_hard(x, y, w)
-	elif not power.is_empty():
-		_tip_power(power, x + w + 18.0)
-	elif node != "":
-		_tip_node(me, node, x + w + 18.0)
+	elif tree.whole:
+		var about := tree.large(me)
+		if about != "":
+			tree.tell(me, about)
 	elif piece != "":
 		_tip(Defs.KITS[piece].name, "", Brush.DIM, Defs.KITS[piece].text, x + w + 18.0, "kit_" + piece)
 
@@ -217,7 +219,7 @@ func gone() -> void:
 		menu.get_viewport().disable_3d = false
 	_away()
 	open = ""
-	pinned = ""
+	tree.open(false)
 	focus = ""
 	_soft = null
 	_soft_of = "-"
@@ -326,47 +328,18 @@ func _tiles(me: String, x: float, y: float) -> void:
 				menu.draw_texture_rect_region(t, r, Rect2(t.get_width() * 0.52 - high * 98 / 130 / 2.0, t.get_height() * 0.015, high * 98 / 130, high), q[1])
 		fade(Rect2(r.position + Vector2(0, r.size.y * 0.72), Vector2(r.size.x, r.size.y * 0.28)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7))
 		Brush.edge(menu, r, Brush.GOLD if on else Color(Brush.CREAM, 0.5 if st > 0 else 0.22), (3.0 if on else 1.5) * k)
-		if _profile != null:
-			text(x + i * 112.0 + 90, y + 117, str(_profile.level(all[i])), 17, Brush.GOLD if on else Brush.CREAM, 1, true, true)
+		text(x + i * 112.0 + 90, y + 117, str(Profile.level(all[i])), 17, Brush.GOLD if on else Brush.CREAM, 1, true, true)
 
 
 ## How far it is to the next level, as a thin line.
 func _level(me: String, x: float, y: float, w: float) -> void:
-	if _profile == null:
-		return
-	var span: Array = _profile.xp_span(me)
-	var part: float = 1.0 if span[1] <= span[0] else float(_profile.xp(me) - span[0]) / (span[1] - span[0])
+	var span: Array = Profile.xp_span(me)
+	var part: float = 1.0 if span[1] <= span[0] else float(Profile.xp(me) - span[0]) / (span[1] - span[0])
 	menu.draw_rect(R(x, y, w, 3), Color(Brush.CREAM, 0.14))
 	menu.draw_rect(R(x, y, w * clampf(part, 0.0, 1.0), 3), Brush.GOLD)
 
 
-# --- his powers ---
-
-## A row of icons; gives back the one that is to be told of, or {}.
-func _powers(me: String, x: float, y: float) -> Dictionary:
-	var c: Dictionary = Defs.COMMANDERS[me]
-	var rows: Array = []
-	if c.has("signature") and not c.powers.any(func(p: String) -> bool: return Defs.POWERS[p].name == c.signature.name):
-		rows.append({"id": "sign", "clip": me + "_own", "name": c.signature.name, "icon": c.signature.icon, "text": c.signature.text, "big": true})
-	for p: String in c.powers:
-		var d: Dictionary = Defs.POWERS[p]
-		rows.append({"id": p, "clip": p, "name": d.name, "icon": d.icon, "text": d.text, "big": d.name == c.get("signature", {}).get("name", "")})
-	var now := {}
-	var stays := {}
-	for i in rows.size():
-		var q: Dictionary = rows[i]
-		var r := R(x + i * 62.0, y, 50, 50)
-		var st := spot(r, "power_" + q.id, _pin.bind(q.id))
-		q.y = y + 25.0
-		if st > 0:
-			now = q
-		if pinned == q.id:
-			stays = q
-		Brush.frame(menu, "a_dab", r.grow(2 * k))
-		Brush.picture(menu, Brush.icon(q.icon), r.grow((-5 if st == 0 else -3) * k))
-		Brush.frame(menu, "a_ring", r.grow(3 * k), Brush.GOLD if q.big or st > 0 or pinned == q.id else Color(Brush.CREAM, 0.45))
-	return now if not now.is_empty() else stays
-
+# --- his kit ---
 
 ## What his houses do otherwise than those of the base kit (data/kits.json), on plates at the end of the row; gives back the one pointed at.
 func _kit(me: String, right: float, mid: float) -> String:
@@ -381,22 +354,6 @@ func _kit(me: String, right: float, mid: float) -> String:
 		Brush.picture(menu, Brush.icon(Defs.KITS[all[i]].icon), r.grow((-4 if st == 0 else -2) * k))
 		Brush.edge(menu, r, Brush.GOLD if st > 0 else Color(Brush.CREAM, 0.3), 1.5 * k)
 	return about
-
-
-func _pin(id: String) -> void:
-	pinned = "" if pinned == id else id
-
-
-func _tip_power(q: Dictionary, x: float) -> void:
-	var w := 340.0
-	var film := w * 9.0 / 16.0
-	var h := film + 46.0 + Brush.lines(q.text, font(16), (w - 32) * k).size() * 19.5 + 8.0
-	var y := clampf(q.y - 25.0, M, size.y - M - h) # from the icons down, so that his face stays free
-	glass(x, y, w, h)
-	glass(x, y, w, h) # twice: it lies over the figure
-	_film(q, R(x + 2, y + 2, w - 4, film))
-	text(x + 16, y + film + 21, q.name, 20, Brush.GOLD, -1, true)
-	words(x + 16, y + film + 36, q.text, 16, w - 32, Brush.CREAM)
 
 
 ## A clip out of the game itself, going round and round; the icon where there is none.
@@ -438,54 +395,17 @@ func _pool(mid: Vector2, r: Vector2, col: Color) -> void:
 
 # --- the nodes ---
 
-## The tree, and at the right the points that are left. Gives back what is pointed at.
-func _upgrades(me: String, x: float, y: float, w: float, h: float) -> String:
-	if _profile == null:
-		return ""
+## The tree, small: a press anywhere on it opens it over the page (tree.gd).
+func _small_tree(me: String, x: float, y: float, w: float, h: float) -> void:
 	glass(x, y, w, h)
-	var side := 78.0
-	var about := Tree_.draw(self, me, x + 4.0, y + 4.0, w - side - 8.0, h - 8.0)
-	# how many points are left, and all of them back
-	var left: int = _profile.points_left(me) + _profile.mastery_left(me) # of one kind first, then of the other
-	var at := Vector2(x + w - side / 2.0 - 4.0, y + h / 2.0 - 16.0)
-	var st := spot(R(at.x - 24, at.y - 24, 48, 48), "points", func() -> void: pass)
-	menu.draw_circle(at * k, 19 * k, Brush.GOLD if left > 0 else Color(Brush.DIM, 0.16), true, -1.0, true)
-	text(at.x, at.y, str(left), 22, Brush.INK if left > 0 else Brush.DIM, 0, true)
+	var r := R(x, y, w, h)
+	var st := spot(r, "tree", tree.open.bind(true))
 	if st > 0:
-		about = "points"
-	var any: bool = _nodes.keys().any(func(n: String) -> bool: return _nodes[n].of == me and _profile.has(me, n) and not _profile.given(n))
-	var r := R(at.x - 32, at.y + 30, 64, 26)
-	st = spot(r, "reset", func() -> void: _profile.clear(me))
-	if st > 0 and any:
-		lit(r.grow(-2 * k))
-	text(at.x, at.y + 43, "Reset", 14, (Brush.CREAM if st > 0 else Brush.DIM) if any else Color(Brush.DIM, 0.4), 0, true)
-	return about
-
-
-## What a node does, or what the number of points means, beside the panel.
-func _tip_node(me: String, id: String, x: float) -> void:
-	var name_ := "Points"
-	var under := ""
-	var col := Brush.DIM
-	var body := "One with each level: a node beside one you have, the large ones cost two. After level 15 each level is a point of mastery, up to 30 on one node."
-	if id != "points":
-		var n: Dictionary = _nodes[id]
-		var has: bool = _profile.has(me, id)
-		var why: String = _profile.why_not(me, id)
-		name_ = n.name
-		body = _profile.text_of(me, id)
-		if n.kind == "mastery":
-			under = "%d of %d%s" % [_profile.count(me, id), n.max, "" if why == "" else ". " + why]
-		else:
-			under = "Taken" if has else (why if why != "" else "%d point%s" % [n.cost, "" if n.cost == 1 else "s"])
-		col = Brush.GOOD if has else (Brush.BAD if why != "" else Brush.DIM)
-		var gone: Array = _profile.lost_with(me, id)
-		if not gone.is_empty():
-			body += " Without it these go too: %s." % ", ".join(gone.map(func(o: String) -> String: return _nodes[o].name))
-	elif Settings.all_nodes:
-		body = "All are on, by the settings."
-	_tip(name_, under, col, body, x, "points" if id == "points" else "node_" + id)
-
+		lit(r.grow(-4 * k), Brush.GOLD, 0.07)
+	if tree.whole:
+		return
+	tree.small(me, r.grow(-8 * k))
+	tree.badge(me, x + 28, y + h - 28)
 
 ## A few words on what is pointed at, beside the panel and as high as the spot they belong to.
 func _tip(name_: String, under: String, col: Color, body: String, x: float, id: String) -> void:
@@ -548,7 +468,6 @@ func _mission(id: String) -> Dictionary:
 func turn(to: String) -> void:
 	open = "" if open == to else to
 	focus = ""
-	pinned = ""
 
 
 ## All missions as large pictures; what one is about shows on the one that is pointed at.
@@ -631,7 +550,6 @@ func _choose(what: String, v: String) -> void:
 	d[what] = v
 	Settings.set_to("start", d)
 	if what == "me":
-		pinned = ""
 		if _person != null and _who == v:
 			_person.chosen()
 		else:
@@ -644,9 +562,11 @@ func go() -> void:
 	menu.hud.play.board.start(Settings.start)
 
 
-# --- keys: left and right who leads, up and down the missions, Tab their pictures, 1 to 4 how hard, W A S D among powers and nodes, Space, Enter ---
+# --- keys: left and right who leads, up and down the missions, Tab their pictures, 1 to 4 how hard, W A S D to his kit and his tree, Space, Enter ---
 
 func key(e: InputEventKey) -> bool:
+	if tree.whole and open == "":
+		return _tree_key(e)
 	match e.keycode:
 		KEY_UP, KEY_DOWN:
 			var ids: Array = _missions.filter(func(m: Dictionary) -> bool: return m.open).map(func(m: Dictionary) -> String: return m.id) + [""]
@@ -669,12 +589,30 @@ func key(e: InputEventKey) -> bool:
 			else:
 				go()
 		KEY_ESCAPE:
-			if open == "" and pinned == "":
+			if open == "":
 				return false
 			open = ""
-			pinned = ""
 		_:
 			return false
+	return true
+
+
+## In the open tree: arrows or W A S D from node to node, Space takes, Backspace gives back, Shift ten at once, Escape or Enter closes it.
+func _tree_key(e: InputEventKey) -> bool:
+	var me: String = Settings.start.me
+	var id := focus.trim_prefix("node_") if focus.begins_with("node_") else ""
+	var ways := {KEY_W: Vector2.UP, KEY_A: Vector2.LEFT, KEY_S: Vector2.DOWN, KEY_D: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_LEFT: Vector2.LEFT, KEY_DOWN: Vector2.DOWN, KEY_RIGHT: Vector2.RIGHT}
+	if ways.has(e.keycode):
+		focus = "node_" + tree.step(me, id, ways[e.keycode])
+	elif e.keycode == KEY_SPACE and id != "":
+		tree.profile.take(me, id, 10 if e.shift_pressed else 1)
+	elif e.keycode == KEY_BACKSPACE and id != "":
+		tree.profile.give_back(me, id, 10 if e.shift_pressed else 1)
+	elif e.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]:
+		tree.open(false)
+		focus = ""
+	else:
+		return false
 	return true
 
 
@@ -682,9 +620,9 @@ static func _next(all: Array, now: String, by: int) -> String:
 	return all[posmod(all.find(now) + by, all.size())]
 
 
-## To the nearest thing that lies that way: a power or a node, or what an open choice has.
+## To the nearest thing that lies that way: his kit, his tree, or what an open choice has.
 func _move(way: Vector2) -> void:
-	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["node", "power", "kit", "game", "level"] and "_" in s.id)
+	var all: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.get_slice("_", 0) in ["kit", "game", "level", "tree"] and ("_" in s.id or s.id == "tree"))
 	if all.is_empty():
 		return
 	var from: Array = all.filter(func(s: Dictionary) -> bool: return s.id == focus)
