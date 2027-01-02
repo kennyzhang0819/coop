@@ -2,7 +2,7 @@
 
 A co-op real-time strategy game for two, in Godot 4.8: how close can agents get to StarCraft II's co-op mode, with names, art and maps of our own? The 49 units come from Pixel Bonk (`screep`), where each was made to do the job of one StarCraft II unit.
 
-![The ford road on the moor](docs/images/painted/ford-road.jpg)
+![A crossroads on the moor](docs/images/painted/moor_34.jpg)
 
 ## Start
 

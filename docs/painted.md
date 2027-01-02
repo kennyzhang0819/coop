@@ -2,7 +2,7 @@
 
 **This is the look of the game** (the owner, 1 January 2027: "looks great and runs like 90fps on my mac. we can roll with this"). Everything that is not painted yet is a stand-in. It is made the way League of Legends is made, never after its designs: no champion, monster, building, map shape, icon or texture of Riot's is copied, traced or built to resemble one. Our units keep their own designs ([models.md](models.md)).
 
-![The ford road on the moor](images/painted/ford-road.jpg)
+![A crossroads on the moor](images/painted/moor_34.jpg)
 
 ## Who is painted
 
@@ -92,17 +92,15 @@ These are ours, drawn from that and from looking at where our HD look differs: i
 
 `view/hd_painted/`, from the plan `data/land/painted/moor.json`. `python3.13 tools/hd_map/painted/build.py` makes its art and the plan. A clip: `tools/clip3d.gd -- map=moor fight=66,51 stroll=62,58,53.2,51.4 <folder>:62,52`.
 
-![The lake](images/painted/map_lake.jpg)
+![The whole moor](images/painted/moor_whole.jpg)
 
-More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/moor_forest.jpg), [lake](images/painted/moor_lake.jpg), [abbey](images/painted/place_abbey.jpg), [barrow](images/painted/place_barrow.jpg), [black pool](images/painted/place_black_pool.jpg), [causeway](images/painted/place_causeway.jpg).
-
-- **Ground**: the whole map is painted stroke by stroke by `tools/hd_map/painted/ground.py`, in 4 x 4 pictures of 48 cells, 42 dots a cell, two minutes in all. Every stroke hangs on the world, not on its picture, and comes at the same turn in each, so neighbours agree on the dots they share (they differ by 1 of 255, which is the file format). Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint; what stands still casts no shadow. On the card they are one array and one read a pixel (`painted_tiles.gdshaderinc`): 90 MB packed. Until they are packed, at the first start, they go in at half size, which is also what a low setting could use: only tufts and small stones get softer. Half size with a finer brush sheet laid over was tried: one even grain everywhere, against our rules.
-- **Forest**: `wood_a` and `wood_b` are crowns without trunks for where nobody walks (600 triangles for three); `plan.py` strews them and firs over the rock all round, never so that one hides who walks north of it. Towards the north their leaves turn.
+- **Ground**: the whole map is painted stroke by stroke by `tools/hd_map/painted/ground.py`, in 4 x 4 pictures of 64 cells, 31 dots a cell, half an hour in all. Every stroke hangs on the world, not on its picture, and comes at the same turn in each, so neighbours agree on the dots they share (they differ by 1 of 255, which is the file format). Shade of cliffs and trees, flecks of light under leaves, tufts and small stones are in the paint; what stands still casts no shadow. On the card they are one array and one read a pixel (`painted_tiles.gdshaderinc`): 90 MB packed. Until they are packed, at the first start, they go in at half size, which is also what a low setting could use: only tufts and small stones get softer. Half size with a finer brush sheet laid over was tried: one even grain everywhere, against our rules.
+- **Forest**: `wood_a` and `wood_b` are crowns without trunks for where nobody walks (600 triangles for three); `moor_plan.py` strews them and firs over the rock all round, never so that one hides who walks north of it. Towards the north their leaves turn.
 - **Leaves** (`leaves.py`): crowns, firs, bushes and ferns are tiers of cut-out cards, each a shingle of pointed leaves painted with its own light: three colours in four tones from deep shade to sun, and where a card hangs on its clump picks the tone. No normal map, no baking; 570 to 1400 triangles a tree.
 - **Stone, wood, turf** (`stones.py`, `flora.py`, coloured by `brush.py`): two or three tones by how far a side looks up, a light edge, shade that leans to violet. Turf takes the ground's own colour and hangs in single tufts, bare rock between them.
 - **The cliffs** (`cliffs.py`): pillars of few clean planes side by side, none as wide, as high or as far out as the next, some broken through, ledges and fallen stones before them, moss on what looks up. Every piece keeps the room it has in `SIZE`, for `builder.gd` sets them by it. Every second one stands 7 cm lower (`_lower`), or the tops of two that overlap cut through each other.
 - **Light**: `painted_mist.gdshaderinc` (`lay`) puts ground, stone, leaves and water under the one light of `painted_light.gdshaderinc`. Flat ground in the sun comes out as before it (`LEVEL`), and a unit's shadow on the grass has the hue of the painted shade: `paint.shade` in the theme is measured from it. What stands still throws no real shadow; instead `ground.py` also writes how much sun its shade leaves (`open.webp`), and `paint_open` tells units by the vertex: who walks under a tree darkens to the same tint. On the ground a unit's shadow adds only what the painted shade lacks.
-- **Places**: `plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
+- **Places**: `moor_plan.py` writes the plan. Order: `leaves.py` (keeps the clumps in `crowns.json`), `moor_plan.py` (with the ways of `ways.json`), `ground.py`; `build.py` keeps to it. Trees and groups (shrine, cart, roots, fallen pillar) stand where nobody walks; `tests/painted_check.gd` holds them to it.
 - **Cliffs** are 2 m in play and drawn as more: light rim, dark painted foot, shade thrown as from 2.6 m. Shown best where they face the camera.
 - **One mesh a region**: what stands still and has one paint is melted together in squares of 32 m, with coarser forms (`merge` in `view/hd_painted/builder.gd`), once, and kept. Leaves and turf stay single, since their shaders ask where each stands.
 - **Small things in groups** (`strew.py`) lie off the ways and nearer to walls than to the middle: flowers and sunken stones on the moor, drums of columns, tiles and jars on the mesa, moulds, slag, coils, chains, hooks, gears and carts in the foundry. None is higher than one steps over.
@@ -113,14 +111,14 @@ More: [the whole moor](images/painted/moor_whole.jpg), [forest](images/painted/m
 - The minimap has a row of its own, `painted` in `view/hud/map.gd`; `Dresser.plan_of` says whether a map is shown painted.
 - **Moods**: the meadow has other greens in each part of the map, blended without a straight border (`MOODS` in `ground.py`): the west fresh, the north gold, the lakes blue-green, the south deep moss.
 - **Water** is painted by the same brush into the part of the ground's pictures that lies under it: paler shoals, a deep middle, lanes of wind; `dark` in the plan makes peat water. The shader only lets it sway and draws the bright line at the edge.
-- **Places** (`moor_old.py`, [near by](images/painted/old_places.jpg); `lilies.py`; [all on one sheet, as they were first](images/painted/moor_places.jpg), [the whole map](images/painted/moor_whole.jpg)): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
+- **Places** (`moor_old.py`, [near by](images/painted/old_places.jpg); `lilies.py`): the fallen bridge at the causeway, the temple in the great lake, the barrow's door, the abbey, the black pool under its willows, the bog, the hollow tree over its graves, the stone ring, the mill, the woodcutter's hut, the orchard, the landing, the paved crossroads. In the plan, `gates` keep the cliff away from what stands in it, `courts` are paved ground, `slabs` single stones, `level` is blocked ground that is meadow all the same; a height of null means on the rock.
 - A living giant tree for the graves was given up: its crown would have hidden who walks north of it.
-- **What one comes for** (`riches.py`; [a base, two camps](images/painted/moor_riches.jpg)): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, dark peat with puddles and cattails for the Hexer, broken plates for the Brothers. Moved a camp? Run `plan.py` and `ground.py`.
+- **What one comes for** (`riches.py`): ore in few large turquoise crystals, so that miners in any colour stand out before it; oil wells up in a ring of stones. Camps are read from `data/camps.json`: trodden earth and bones for the Bull, dark peat with puddles and cattails for the Hexer, broken plates for the Brothers. Moved a camp? Run `moor_plan.py` and `ground.py`.
 - **Nobody is hidden**: `painted_check` looks along the camera at the breast height of a soldier and says of each piece how much walkable ground lies behind it; more than half a cell fails. Strips two cells deep, as by the ramps, bear only what is low. Moss grows out of the joints, in one tone.
 
 ## The mesa
 
-The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the great ramp](images/painted/mesa_ramp.jpg), [the whole map](images/painted/mesa_whole.jpg), [twelve views](images/painted/mesa_places.jpg)). A third painted map would do as they do. In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
+The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.py` stand on `ground.py`, `brush.py` and `sculpt.py` and write to `art3d/hd/painted_mesa/` ([the whole map](images/painted/mesa_whole.jpg)). In its theme: `art` is the folder of its own rock and ground, `steep` the colour where the land drops behind the pieces, `tiers` lets rock rise a second time where it is wide, `growth` is left out, since no turf hangs here.
 
 - **Walked ground is pale and calm, rock is red and dark**: in grey one still sees where one can walk. Long quiet sand with a few painted ripples, small stones only under the cliffs. Two fifths of every stroke are smoothed away, cut stone keeps its edges (`c.crisp`).
 - **Sandstone** (`mesa_cliffs.py`) lies in few thick calm beds, each a step back from the one below, with two thin pale ones between them that stand out; rust and wine at the sides, a narrow light edge. All pieces part at the same heights (`BREAKS`), so that beds run on from one to the next.
@@ -133,23 +131,21 @@ The same brush, another land: `mesa_plan.py`, `mesa_ground.py` and `mesa_stones.
 
 - **The old works** ([near by](images/painted/old_places.jpg)): `mesa_built.py` bakes temple, tombs, gates, gold, cloth, plants and loose stones sharp, from the shapes in `mesa_stones.py`; glazed bands, inlaid suns and niches are added there.
 
-Order: `mesa_props.py`, `mesa_built.py`, `mesa_cliffs.py`, `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py` (three minutes).
+Order: `mesa_props.py`, `mesa_built.py`, `mesa_cliffs.py`, `mesa_stones.py`, `leaves.py`, `mesa_plan.py`, `mesa_ground.py`.
 
 ## Drawn ground
-
-The moor is made so, the foundry and the mesa follow: [the crossroads](images/painted/drawn_crossroads.jpg) and [a start](images/painted/drawn_base.jpg), before and now; [props](images/painted/drawn_props.jpg). Ground: ten minutes, three pictures at a time.
 
 `drawn.py` draws things one by one into the pictures of the ground, after the brush and before the light, so they cost no draw and no memory of their own.
 
 - **Stones** have a dark gap with moss, a light rim to the sun, a tone of their own; some have a crack, a lost corner, moss, or a carving of the old road's builders: our own, a wheel of eight leaves and a leaf.
-- **Floors** by the plan (`plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
+- **Floors** by the plan (`moor_plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
 - **Grass** is a mass, darker where it meets stone; single blades, six forms in four sizes, only at edges and thick in corners. No patches with a hard border: they look like camouflage.
 - **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
 - **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`giant` in `moor_large.py`, its flame `flames.py`).
 
 ### From near
 
-[At 15, 24 and 34 m, before and now](images/painted/stones_far.jpg); [a piece of it, dot for dot as a Retina screen shows it](images/painted/stones_near.jpg). The picture of the ground has 42 dots a metre, a screen shows up to 300. So what has an edge is a body over the same thing in the picture, and from beyond 58 m the picture is enough.
+The picture of the ground has 31 dots a metre, a screen shows up to 300. So what has an edge is a body over the same thing in the picture, and from beyond 58 m the picture is enough.
 
 - **Stones**: `bodies.py` writes every outline of `drawn.py` to `stones.bin`, `view/hd_painted/stones.gd` makes regions of 16 m of them, 3 cm high. Their rim is worked out in `painted_stone.gdshader` from how far a dot is from the edge. Cracks, carvings, moss and the brush come from `near/stones.webp`.
 - **Tufts and flowers** are written by `ground.py` (`tufts_*.bin`), drawn in `near/blades.webp`, and sway.
@@ -165,11 +161,11 @@ The moor is made so, the foundry and the mesa follow: [the crossroads](images/pa
 - A piece looks to -y (the camera), stands on z = 0, in metres. `low_*` are under 0.35 and may lie where one walks, all else stands where nobody walks. `cloth_*` blows. A flame is `painted/lit/wick`, its light on the ground `lamps`.
 - **Scenes** (`scenes.py`): groups of one large, some middle and small things. `scene` puts one, `rim` fills the edge of the map, `feet` breaks the line of cliffs with rock and ferns, `strips` sets lamps and banners on narrow rock, `fill` puts scenes on blocked islands, `shores` boats, nets and jetties where water lies south of land, `low` what one steps over. Each piece is asked by its size in `props.json`, which `moor_props.py` writes, whether it blocks a cell or hides anybody; if so it is left out and named.
 - **Nooks** are flat ground cut into the rock for a scene (`flats`, `nooks`). No cell of the sim changes.
-- After a change: `moor_props.py`, `plan.py`, `ground.py`, then `tests/painted_check.gd`.
+- After a change: `moor_props.py`, `moor_plan.py`, `ground.py`, then `tests/painted_check.gd`.
 
-### The large maps
+### How a map is laid out
 
-The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painted/wide-moor-24.jpg) and [34 m](images/painted/wide-moor-34.jpg), the foundry at [15](images/painted/wide-foundry-15.jpg), [24](images/painted/wide-foundry-24.jpg) and [34 m](images/painted/wide-foundry-34.jpg), the mesa at [15](images/painted/wide-mesa-15.jpg), [24](images/painted/wide-mesa-24.jpg) and [34 m](images/painted/wide-mesa-34.jpg). Cells and named places are the gameplay's (`data/maps/*_wide.json`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
+All three are 240x240. The moor at [15](images/painted/moor_15.jpg), [24](images/painted/moor_24.jpg) and [34 m](images/painted/moor_34.jpg), the foundry at [15](images/painted/foundry_15.jpg), [24](images/painted/foundry_24.jpg) and [34 m](images/painted/foundry_34.jpg), the mesa at [15](images/painted/mesa_15.jpg), [24](images/painted/mesa_24.jpg) and [34 m](images/painted/mesa_34.jpg). Cells and named places are the gameplay's (`data/maps/`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
 
 | Map | Plan | Ground | Stones and tufts |
 | --- | --- | --- | --- |
@@ -181,7 +177,7 @@ A whole ground takes half an hour, three pictures at a time. Changed cells want 
 
 ## The foundry
 
-[A fight at the casting floor](images/painted/foundry_ramp.jpg), [the whole](images/painted/foundry_whole.jpg), [twelve views](images/painted/foundry_places.jpg), [twelve seconds of it](images/painted/foundry.mp4); by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool shade that leans to teal, and only windows and molten iron are warm.
+[The whole](images/painted/foundry_whole.jpg); by `foundry_plan.py`, `foundry_ground.py` and `foundry_stones.py`. Late evening: cool shade that leans to teal, and only windows and molten iron are warm.
 
 - **Walls are built, not grown**: the straight walls, posts and chasm walls of the baked kit (`edges.upper.style` is `walls` in the theme), with painted pieces. `foundry_built.py` bakes walls and works as one set, `brick`, in which each part has its paint; what glows is `lit`, by the same names. `foundry_stones.py` has their shapes, told in layers. `put` in `view/hd_painted/builder.gd` sets them together, and sees to it that there is one lamp a bend.
 - **Slag** (`foundry_cliffs.py`) stands at the rim: the moor's pillars, broken otherwise, bare and blue.

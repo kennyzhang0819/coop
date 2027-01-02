@@ -1,4 +1,4 @@
-"""Groups of props that tell something, and where they stand. plan.py calls `place`. Each piece is asked by itself (props.json has its
+"""Groups of props that tell something, and where they stand. moor_plan.py calls `place`. Each piece is asked by itself (props.json has its
 size): what is higher than one steps over stands only where nobody walks, and hides nobody who stands north of it. What may not stay
 is left out and told. A nook is flat ground cut into the rock for a group: no cell of the sim changes."""
 import json

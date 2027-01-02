@@ -1,4 +1,4 @@
-"""Water lilies, painted/bloom: python3.13 tools/hd_map/painted/places.py. The moor's other places are made by moor_props.py."""
+"""Water lilies, painted/bloom: python3.13 tools/hd_map/painted/lilies.py. The moor's other places are made by moor_props.py."""
 import math
 import random
 
