@@ -816,6 +816,10 @@ func _clings(u: Unit) -> void:
 			"stim":
 				u.m_speed *= 1.5
 				u.m_attack *= 1.5
+			"swift":
+				u.m_speed *= b.v
+			"armored":
+				u.m_armor += b.v
 			"rush":
 				u.m_speed *= 1.4
 				u.m_attack *= 1.4
