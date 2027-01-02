@@ -35,6 +35,7 @@ var _rng := RandomNumberGenerator.new() # its own: the sim must not notice
 var _walk := {} # unit -> [place, cells since its last step]
 var _ready_was := {}
 var _heart := 0.0
+var _hush := [-1, Vector2.ZERO]
 var _blows := 0.0 # blows a second near the camera
 var _level := {} # bed -> dB it goes to
 
@@ -256,19 +257,27 @@ func _one(e: Dictionary) -> void:
 		"die":
 			_dies(e)
 		"boom":
-			at("boom_s" if e.r < 1.6 else "boom_m" if e.r < 3.2 else "boom_l", e.pos, 0.0, 1.0 if e.tone in ["fire", "gold"] else 0.88)
+			if _hush[0] != world.tick or e.pos.distance_to(_hush[1]) > 3.0:
+				at("boom_s" if e.r < 1.6 else "boom_m" if e.r < 3.2 else "boom_l", e.pos, 0.0, 1.0 if e.tone in ["fire", "gold"] else 0.88)
 		"strike":
 			at("boom_m" if e.tone == "fire" else "boom_s", e.pos, 0.0, 1.0 if e.tone == "fire" else 0.9)
 		"skill":
-			var u: RefCounted = world.unit(e.u)
-			if u != null:
-				at(Cues.SKILLS.get(Cues.hero(u.kind), {}).get(e.k, "ring"), e.pos, 2.0)
+			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, "ring"), e.pos, 2.0)
+		"blow":
+			_hush = [world.tick, e.to] # a blow brings bursts of its own, and has its sound
+			at(Cues.FALLS.get(_hero_of(e), {}).get(e.k, ""), e.to, 2.0)
 		"landed":
 			var u: RefCounted = world.unit(e.u)
 			var who := Cues.hero(u.kind) if u != null else ""
 			at("u_cap" if who == "u" else "h_land" if who == "h" or (u != null and u.r >= 0.9) else "heavy", e.pos, 1.0)
 		"cast":
 			_casts(e)
+		"blink":
+			if _hero_of(e) == "":
+				at("blink", e.pos)
+		"pod":
+			var who := _hero_of(e)
+			at("drop" if who == "" else who + "_rise", e.pos, 2.0 if who != "" else 0.0)
 		"act":
 			at("roar" if e.wait < 1.0 else "warn", e.pos, 2.0, clampf(1.3 / maxf(e.wait, 0.5), 0.6, 1.3) if e.wait >= 1.0 else 1.0)
 			if e.wait >= 1.0:
@@ -286,7 +295,7 @@ func _one(e: Dictionary) -> void:
 			_told("won" if world.state == "won" else "lost")
 		_:
 			if Cues.PLAIN.has(e.e):
-				if e.e in ["boon", "bought"]:
+				if e.e in ["boon", "bought", "node"]:
 					_on_page(Cues.PLAIN[e.e])
 				elif e.e == "ring_lost":
 					_told("bell_lost")
@@ -294,6 +303,13 @@ func _one(e: Dictionary) -> void:
 					at(Cues.PLAIN[e.e], e.pos)
 			elif Cues.OWN.has(e.e) and e.get("owner", 0) == 0:
 				at(Cues.OWN[e.e], e.pos)
+
+
+func _hero_of(e: Dictionary) -> String:
+	if e.has("hero"):
+		return Cues.hero(e.hero)
+	var u: RefCounted = world.unit(e.get("u", 0))
+	return Cues.hero(u.kind) if u != null else ""
 
 
 ## Told to the player wherever he looks.
@@ -334,8 +350,8 @@ func _dies(e: Dictionary) -> void:
 		at("die_boss", e.pos, 4.0)
 	elif e.r >= 0.85:
 		at("die_big", e.pos)
-	elif "puff" in e.kind:
-		at("u_pop", e.pos)
+	elif e.kind == "puff":
+		pass # it bursts, and that is said
 	else:
 		at("die_ally" if e.team == 0 else "die_small", e.pos)
 
@@ -402,6 +418,11 @@ func _crowd() -> void:
 	_level["bed_swarm3"] = parts[2]
 	_level["bed_clash"] = -80.0 if _blows < 4.0 else clampf(-16.0 + 14.0 * log(_blows / 4.0) / log(12.0), -16.0, 0.0)
 	_level["bed_fire"] = -80.0 if burns < 0.1 else clampf(-10.0 + 5.0 * burns, -10.0, 0.0)
+	for k: String in Cues.AREAS:
+		_level[Cues.AREAS[k]] = -80.0
+	for z: Dictionary in world.zones:
+		if Cues.AREAS.has(z.k):
+			_level[Cues.AREAS[z.k]] = maxf(_level[Cues.AREAS[z.k]], _far(z.pos))
 	_level["bed_wind"] = clampf(0.0 - n * 0.12, -12.0, 0.0)
 
 

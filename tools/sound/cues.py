@@ -265,6 +265,15 @@ def u_cap(g, v):
     return room(g, x, 0.45, 0.18, 1600)
 
 
+def u_throw(g, v):
+    return lay(0.4, (0, _pop(r(g, 130, 160), 0.14), 1), (0.01, sweep(noise(g, 0.36, 200, 2000, -3), [500, 250], [1500, 700], 6) * swell(0.36, 0.25), 0.9))
+
+
+def u_burst(g, v):
+    """A Puff goes, one of many."""
+    return lay(0.36, (0, _pop(r(g, 150, 210), 0.14), 1.0), (0, thump(0.2, 140, 66, 0.14), 0.7), (0.01, noise(g, 0.32, 150, 1700, -3) * env(0.32, 0.006, 0.26), 1.1), *[(0.03 + 0.2 * g.random(), _pop(r(g, 300, 600)), 0.3) for _ in range(3)])
+
+
 def u_roots(g, v):
     """Wood that bends under the earth and closes."""
     s = 1.5
@@ -520,6 +529,21 @@ def bed_fire(g, v):
     return loop(lay(s, (0, noise(g, s, 60, 700, -4) * slow, 1.0), (0, grains(g, s, 130, 300, 1700, 0.009), 0.45)), 1.0)
 
 
+def bed_maw(g, v):
+    """Famine goes on: it breathes in and does not stop."""
+    s = 7.5
+    pull = 0.65 + 0.35 * np.sin(2 * np.pi * np.arange(n_of(s)) / n_of(1.5))
+    x = lay(s, (0, noise(g, s, 50, 900, -4) * pull, 1.2), (0, throat(g, s, 41 + 5 * np.sin(2 * np.pi * np.arange(n_of(s)) / n_of(1.5)), "o", 0.9, 2.0, 0.3) * pull, 0.8), (0, _wet(g, s, 70, 80, 300), 0.4))
+    return loop(x, 1.5)
+
+
+def bed_light(g, v):
+    """The Whole Attention rests on the ground."""
+    s = 7.0
+    hold = 0.8 + 0.2 * np.sin(2 * np.pi * np.arange(n_of(s)) / n_of(2.0))
+    return loop(lay(s, *[(0, sine(s, f * (1 + 0.0015 * sine(s, 0.5 + 0.13 * i))) * hold, a) for i, (f, a) in enumerate([(110, 0.5), (165, 0.4), (220, 0.3), (330.5, 0.18), (441, 0.1)])], (0, noise(g, s, 120, 1600, -4) * hold, 0.9)), 1.0)
+
+
 def bed_wind(g, v):
     """What one hears when nothing happens."""
     s = 14.0
@@ -540,11 +564,11 @@ CUES = {
     "h_step": (h_step, 5, -22), "h_blow": (h_blow, 5, -15), "h_pounce": (h_pounce, 2, -16), "h_land": (h_land, 2, -13), "h_spew": (h_spew, 2, -15), "h_swallow": (h_swallow, 2, -15), "h_famine": (h_famine, 1, -12),
     "h_fed": (h_fed, 3, -21), "h_fall": (h_fall, 1, -13), "h_rise": (h_rise, 1, -15),
     "r_shot": (r_shot, 4, -20), "r_beam": (r_beam, 2, -15), "r_blink": (r_blink, 2, -17), "r_stare": (r_stare, 1, -16), "r_attention": (r_attention, 1, -12), "r_fall": (r_fall, 1, -14), "r_rise": (r_rise, 1, -16),
-    "u_step": (u_step, 4, -25), "u_pop": (u_pop, 6, -21), "u_cap": (u_cap, 3, -15), "u_roots": (u_roots, 2, -15), "u_ring": (u_ring, 1, -16), "u_fruit": (u_fruit, 1, -12), "u_fall": (u_fall, 1, -14), "u_rise": (u_rise, 1, -16),
+    "u_step": (u_step, 4, -25), "u_pop": (u_pop, 6, -21), "u_cap": (u_cap, 3, -15), "u_roots": (u_roots, 2, -15), "u_throw": (u_throw, 2, -20), "u_burst": (u_burst, 4, -19), "u_ring": (u_ring, 1, -16), "u_fruit": (u_fruit, 1, -12), "u_fall": (u_fall, 1, -14), "u_rise": (u_rise, 1, -16),
     "die_small": (die_small, 8, -22), "die_big": (die_big, 3, -15), "die_ally": (die_ally, 4, -20), "die_boss": (die_boss, 1, -11),
     "wall_hit": (wall_hit, 4, -20), "gate_hit": (gate_hit, 4, -18), "crack": (crack, 3, -14), "gate_burst": (gate_burst, 1, -11), "house_fall": (house_fall, 2, -13), "mend": (mend, 3, -24), "built": (built, 1, -19),
     "horn": (horn, 1, -15), "roar": (roar, 2, -13), "warn": (warn, 1, -18), "slam": (slam, 2, -12), "elite": (elite, 1, -17), "wave": (wave, 1, -18), "bell_lost": (bell_lost, 1, -15), "bell_one": (bell_one, 1, -19),
     "won": (won, 1, -14), "lost": (lost, 1, -15), "low_health": (low_health, 1, -19),
     "blink": (blink, 2, -19), "heal": (heal, 2, -23), "ring": (ring, 2, -17), "grow": (grow, 2, -20), "drop": (drop, 1, -15),
-    "bed_swarm1": (bed_swarm1, 1, -24), "bed_swarm2": (bed_swarm2, 1, -22), "bed_swarm3": (bed_swarm3, 1, -19), "bed_clash": (bed_clash, 1, -24), "bed_fire": (bed_fire, 1, -25), "bed_wind": (bed_wind, 1, -32),
+    "bed_swarm1": (bed_swarm1, 1, -24), "bed_swarm2": (bed_swarm2, 1, -22), "bed_swarm3": (bed_swarm3, 1, -19), "bed_clash": (bed_clash, 1, -24), "bed_fire": (bed_fire, 1, -25), "bed_maw": (bed_maw, 1, -18), "bed_light": (bed_light, 1, -19), "bed_wind": (bed_wind, 1, -32),
 }

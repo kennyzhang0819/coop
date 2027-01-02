@@ -36,12 +36,12 @@ func files() -> void:
 	Bank.open()
 	var facts: Dictionary = World.Defs.read("res://art/sound/sounds.json")
 	var named := {}
-	for d: Dictionary in [Cues.LIMITS, Cues.SAYS, Cues.PLAIN, Cues.OWN, Cues.BLOWS, Cues.STEPS] + Cues.SKILLS.values():
+	for d: Dictionary in [Cues.LIMITS, Cues.SAYS, Cues.PLAIN, Cues.OWN, Cues.BLOWS, Cues.STEPS, Cues.AREAS] + Cues.SKILLS.values() + Cues.FALLS.values():
 		for k: Variant in (d.keys() if d == Cues.LIMITS else d.values()):
 			named[k] = true
 	for q: Array in Cues.ARMS + Cues.LANDS:
 		named[q[1]] = true
-	for k: String in ["ui_take", "ui_buy", "won", "lost", "low_health", "die_boss", "gate_burst", "h_fall", "r_fall", "u_fall", "h_land", "u_cap", "slam", "bed_swarm1", "bed_swarm2", "bed_swarm3", "bed_clash", "bed_fire", "bed_wind"]:
+	for k: String in ["ui_take", "ui_buy", "won", "lost", "low_health", "die_boss", "gate_burst", "h_fall", "r_fall", "u_fall", "h_rise", "r_rise", "u_rise", "drop", "blink", "h_land", "u_cap", "slam", "bed_swarm1", "bed_swarm2", "bed_swarm3", "bed_clash", "bed_fire", "bed_wind"]:
 		named[k] = true
 	var gone: Array = named.keys().filter(func(k: String) -> bool: return not Bank.all.has(k))
 	ok(gone.is_empty(), "every sound that is named is there %s" % [gone])
