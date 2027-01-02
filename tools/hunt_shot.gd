@@ -1,0 +1,59 @@
+extends SceneTree
+## Pictures of the hunt as the script plays it: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20 --resolution 1600x900 --path . -s tools/hunt_shot.gd --
+## pack=0 mode=hunt out=<dir> [seed=1] at=20,45:q,90:3,130:cards  each: a second of the game, and what is in hand (q w e r, 1 to 5), or `cards`.
+
+const Bot := preload("res://tools/hunt_bot.gd")
+var said := {"out": "/tmp/hunt", "at": "20"}
+var board: Node
+
+
+func _init() -> void:
+	for a in OS.get_cmdline_user_args():
+		said[a.get_slice("=", 0)] = a.trim_prefix(a.get_slice("=", 0) + "=")
+	RenderingServer.render_loop_enabled = false
+	board = load("res://scenes/main3d.tscn").instantiate()
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.cam.set_process(false)
+	DirAccess.make_dir_recursive_absolute(said.out)
+	var bot := Bot.new()
+	var w: RefCounted = board.world
+	var play: Node = board.play
+	for q: String in said.at.split(","):
+		var till := int(float(q.get_slice(":", 0)) * 20.0)
+		while w.tick < till and w.state == "playing":
+			if w.tick % 10 == 0:
+				bot.think(w)
+			w.step()
+			if till - w.tick < 24:
+				board.fx.take(w)
+				play.heard()
+				board.look_now()
+				board.show_all(1.0, 0.05)
+				play.hunt._process(0.05)
+				play._process(0.05)
+				await process_frame
+		var hand := q.get_slice(":", 1) if ":" in q else ""
+		var h: RefCounted = w.mission.it(w)
+		if hand == "cards":
+			if w.mission.offers.is_empty():
+				w.mission.offer(w)
+			play.hunt.open = true
+		elif hand != "" and h != null:
+			play.hunt.arm = {"skill": hand, "key": 1} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind, "key": 1}
+			play.orders.mouse = board.cam.unproject_position(Vector3(h.pos.x + 5.0, board.cam.height, h.pos.y - 2.0))
+		play.marks.draw(0.05)
+		play.hunt.queue_redraw()
+		play.hud.stale()
+		for i in 3:
+			play.hud.update(0.05)
+			await process_frame
+			RenderingServer.force_draw()
+		root.get_texture().get_image().save_png("%s/%s.png" % [said.out, q.replace(":", "_")])
+		print(q, " ", w.state, " ", h.pos if h != null else Vector2.ZERO)
+		play.hunt.arm = {}
+		play.hunt.open = false
+		w.mission.offers.clear()
+	RenderingServer.render_loop_enabled = true
+	quit()
