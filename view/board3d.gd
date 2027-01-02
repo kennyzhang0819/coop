@@ -256,6 +256,15 @@ func people() -> void:
 	_set_fog()
 
 
+## Ground that was laid after the land was dressed: it lies in the same fog.
+func also(more: Array) -> void:
+	for m: ShaderMaterial in more:
+		m.set_shader_parameter("land", Vector2(ground.size))
+		m.set_shader_parameter("void_col", look.void)
+		fogged.append(m)
+	_set_fog()
+
+
 func ground_width() -> int:
 	return int(world.map.size[0])
 

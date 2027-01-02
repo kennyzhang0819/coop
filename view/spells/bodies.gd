@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "horn", "slab"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "skull", "horn", "slab"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}
@@ -64,6 +64,12 @@ static func _make(name: String) -> Mesh:
 			_turn(s, _ball_rows(0.0, 0.5), 10, func(_y: float) -> Vector2: return Vector2.ZERO)
 		"rock":
 			_turn(s, [[-0.3, 0.0, 0.1], [-0.18, 0.30, 0.2], [0.06, 0.40, 0.5], [0.28, 0.22, 0.9], [0.34, 0.0, 1.0]], 6, func(y: float) -> Vector2: return Vector2(0.1 * sin(y * 9.0), 0.08 * cos(y * 7.0)), true)
+		"skull": # it looks along +X
+			_turn(s, [[-0.34, 0.0, 0.1], [-0.30, 0.17, 0.2], [-0.14, 0.24, 0.35], [0.0, 0.36, 0.55], [0.20, 0.35, 0.8], [0.36, 0.18, 1.0], [0.40, 0.0, 1.0]], 8, func(y: float) -> Vector2: return Vector2(0.10 if y < -0.1 else 0.0, 0.0))
+			for side: float in [-1.0, 1.0]:
+				for k: float in [0.0, 1.0]:
+					var c := Vector3(0.36, -0.02, 0.16 * side)
+					_tri(s, [c + Vector3(0.0, 0.14, -0.11), c + Vector3(-0.02, 0.12, 0.11), c + Vector3(0.0, -0.14, 0.10)] if k == 0.0 else [c + Vector3(0.0, 0.14, -0.11), c + Vector3(0.0, -0.14, 0.10), c + Vector3(0.0, -0.13, -0.08)], [0.05, 0.05, 0.05], Spells.NIGHT, true)
 	return s.commit()
 
 

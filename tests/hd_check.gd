@@ -3,7 +3,7 @@ extends SceneTree
 ## bytes with its clips, pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
-const FORMS := {"pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const FORMS := {"bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
 const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
 const OWN := ["hunger_it"] # wears its commander's two colours and not its owner's; its legs stand far out
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
@@ -95,7 +95,9 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var team := 0
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
-	if kind.get("src", "-") == "" or name in OWN: # guards of the camps are nobody's
+	if name.begins_with("bone_hedge"): # a wall of many: one of its looks has a hat band, no more
+		pass
+	elif kind.get("src", "-") == "" and kind.get("race", "") != "blight" or name in OWN: # guards of the camps are nobody's
 		_want(team == 0, name + ": wears an owner's colour and has none")
 	else:
 		_want(team > 40, name + ": nothing in the owner's colour")

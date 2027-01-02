@@ -376,11 +376,11 @@ func _select(scene: String) -> void:
 		"bosses": # two at once, one of them just struck
 			play.select.put(ours)
 			world.mission = load("res://tools/hud/some_marks.gd").of(world)
-			world.mission.holds[1].fights = true
-			world.mission.holds[1].merge({"life": 0.35, "hp": 525.0}, true)
+			world.mission.nests[1].fights = true
+			world.mission.nests[1].merge({"life": 0.35, "hp": 525.0}, true)
 			play.hud.bosses.age(0.3)
 			play.hud.bosses.age(0.3)
-			world.mission.holds[0].merge({"life": 0.5, "hp": 3000.0}, true)
+			world.mission.nests[0].merge({"life": 0.5, "hp": 3000.0}, true)
 			play.hud.bosses.age(0.05)
 			play.hud.over.announce("The Warlord comes", "From the east", "icons/mark_boss", Color("ffc545"))
 			play.hud.over.loud.t = 3.0
