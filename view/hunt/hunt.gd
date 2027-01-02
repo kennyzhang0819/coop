@@ -1,16 +1,14 @@
 extends Control
-## The hunt as one plays it: its keys, the marks on the ground, a plain bar with the monster, its four skills and five calls, and the
-## cards one chooses from. Everything goes through World.command; the rules are in sim/missions/hunt.gd. Takes the place of the
+## The hunt as one plays it: its keys and the marks on the ground; what stands on the screen is bar.gd. Everything goes through World.command; the rules are in sim/missions/hunt.gd. Takes the place of the
 ## command card and the stroke. docs/hunt.md
 
 const Brush := preload("res://view/hud/brush.gd")
-const Keys := preload("res://view/keys.gd")
 const Show := preload("res://view/hunt/show.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
-const LETTERS := {"q": "Q", "w": "W", "e": "E", "r": "R"}
+const Bar := preload("res://view/hunt/bar.gd")
+const Keys := preload("res://view/keys.gd")
 const RED := Color("E01B24")
 const EMBER := Color("FF8A5C")
-const BLACK := Color("17131A")
 
 var play: Node
 var w: RefCounted
@@ -19,7 +17,7 @@ var hud: CanvasLayer
 var arm := {} # {skill or call}: in hand, until a left click casts it. Never by letting go of a key: the owner wants the click
 var follows := true # the camera goes with the monster
 var open := false # the cards lie there
-var spots: Array = [] # {r, act, name, text}
+var bar: Bar
 var _was := Vector2.INF # where the camera stood when it was last moved here
 var _had := 0 # the hero one had in hand
 var _flash := {} # skill or kind -> when it was used
@@ -32,9 +30,10 @@ func _init(p: Node) -> void:
 	w = p.world
 	m = w.mission
 	name = "Hunt"
-	Keys.hunts = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bar = Bar.new(self)
+	add_child(bar)
+	Keys.pans = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = false
 		hud.walls.erase(part)
@@ -42,10 +41,10 @@ func _init(p: Node) -> void:
 
 
 func away() -> void:
-	Keys.hunts = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = true
-	hud.walls.erase(self)
+	hud.walls.erase(bar)
+	Keys.pans = true
 	queue_free()
 
 
@@ -158,8 +157,8 @@ func _button(e: InputEventMouseButton) -> bool:
 		return false
 	var at: Vector2 = e.position
 	if e.button_index == MOUSE_BUTTON_LEFT:
-		for q: Dictionary in spots:
-			if q.r.has_point(at):
+		for q: Dictionary in bar.spots:
+			if q.r.has_point(at) and q.has("act"):
 				q.act.call()
 				return true
 	if arm.is_empty():
@@ -174,7 +173,7 @@ func _button(e: InputEventMouseButton) -> bool:
 
 
 func _in_bar(at: Vector2) -> bool:
-	return hud.walls.get(self, []).any(func(r: Rect2) -> bool: return r.has_point(at))
+	return bar.spots.any(func(q: Dictionary) -> bool: return q.r.has_point(at))
 
 
 func choose(i: int) -> void:
@@ -205,7 +204,7 @@ func _process(delta: float) -> void:
 		cam._place()
 	_was = cam.target
 	size = hud.view
-	queue_redraw()
+	bar.queue_redraw()
 
 
 ## After each tick.
@@ -227,11 +226,12 @@ func heard() -> void:
 func mark(on: Node) -> void:
 	var h: RefCounted = m.it(w)
 	if h != null:
+		_life(on, h)
 		if not arm.is_empty(): # only then, or it is in the way of the fight
 			on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
 		if m.famine > w.tick:
-			on._area(h.pos, m.famine_reach(w) + h.r, RED, 0.8)
-		if not m.way_home.is_empty():
+			on._circle(h.pos, m.famine_reach(w) + h.r, 0.12, EMBER)
+			if not m.way_home.is_empty():
 			var part: float = float(w.tick - m.way_home.from) / maxf(1.0, m.way_home.until - m.way_home.from)
 			on._circle(h.pos, 4.0, 0.12, EMBER)
 			on._disc(h.pos, 4.0 * part, Color(EMBER, 0.35))
@@ -264,12 +264,25 @@ func mark(on: Node) -> void:
 			else:
 				_fan(on, h.pos, (p - h.pos).angle(), deg_to_rad(s.arc / 2.0), s.range + h.r)
 		"r":
-			on._area(h.pos, s.r + h.r, RED, 0.8)
+			on._circle(h.pos, s.r + h.r, 0.16, EMBER)
 		"e":
 			on._reach(h.pos, s.range + h.r)
 			var prey: RefCounted = m._prey(w, h, p, s.range)
 			if prey != null:
-				on._area(prey.pos, prey.r + 0.4, RED, 1.0)
+				on._circle(prey.pos, prey.r + 0.4, 0.12, EMBER)
+
+
+## Its life round it on the ground, so that one need not look away from the fight.
+func _life(on: Node, h: RefCounted) -> void:
+	var part: float = clampf(h.hp / h.hp_max, 0.0, 1.0)
+	var r: float = h.r + 0.55
+	var n := 40
+	for i in n:
+		var a: Vector2 = h.pos + Vector2.from_angle(-PI / 2.0 + TAU * i / n) * r
+		var b: Vector2 = h.pos + Vector2.from_angle(-PI / 2.0 + TAU * (i + 1) / n) * r
+		on._line(a, b, 0.24, Color(0.04, 0.03, 0.04, 0.55))
+		if i < part * n:
+			on._line(a, b, 0.15, Color(Brush.life(part), 0.95))
 
 
 func _fan(on: Node, p: Vector2, way: float, half: float, r: float) -> void:
@@ -280,149 +293,3 @@ func _fan(on: Node, p: Vector2, way: float, half: float, r: float) -> void:
 		on._line(a, b, 0.12, EMBER)
 	for s: float in [-half, half]:
 		on._line(p, p + Vector2.from_angle(way + s) * r, 0.08, EMBER)
-
-
-# --- the bar ---
-
-func px(v: float) -> float:
-	return hud.px(v)
-
-
-func _draw() -> void:
-	spots.clear()
-	hud.walls[self] = []
-	if hud.menu.visible or w != play.world:
-		return
-	var me: RefCounted = w.players[0]
-	var h: RefCounted = m.it(w)
-	var big := px(58)
-	var small := px(48)
-	var gap := px(7)
-	var face := px(92)
-	var wide := face + gap * 3 + (big + gap) * 4 + gap + (small + gap) * 5 + small
-	var box := Rect2(roundf((size.x - wide) / 2.0), size.y - px(98), wide, px(92))
-	hud.walls[self] = [box.grow(px(6))]
-	draw_rect(box.grow(px(6)), Color(BLACK, 0.80))
-	Brush.edge(self, box.grow(px(6)), Color(RED, 0.75), maxf(1.0, px(1.5)))
-	# the monster: how large it is, its life, and how far to the next size
-	var r := Rect2(box.position, Vector2(face, box.size.y))
-	Brush.picture(self, Brush.kind(w.Defs.UNITS[me.c.hero.kind].art), Rect2(r.position, Vector2(face, px(78))), Color.WHITE if h != null else Color(0.35, 0.35, 0.4))
-	Brush.text(self, r.position + Vector2(px(5), px(15)), str(me.hero_level), hud.font_px(34), EMBER, -1, true, true)
-	if h != null:
-		Brush.bar(self, Rect2(r.position.x, r.end.y - px(15), face, px(9)), h.hp / h.hp_max, Brush.life(h.hp / h.hp_max))
-		Brush.text(self, Vector2(r.end.x - px(2), r.end.y - px(24)), str(ceili(h.hp)), hud.font_px(14), Brush.CREAM, 1, true, true)
-	else:
-		Brush.text(self, Rect2(r.position, Vector2(face, px(78))).get_center(), str(ceili(maxf(0.0, (me.hero_back - w.tick) * w.DT))), hud.font_px(36), Brush.CREAM, 0, true, true)
-	var needs: int = me.hero_needs()
-	Brush.bar(self, Rect2(r.position.x, r.end.y - px(4), face, px(5)), float(me.hero_kills) / needs if needs > 0 else 1.0, RED)
-	_spot(r, hero, "The Hunger, size %d" % me.hero_level, "%d of %d to the next size. Kills inside its circle count twice. F: select it and follow it with the camera." % [me.hero_kills, needs])
-	# skills
-	var x := r.end.x + gap * 2
-	for s: Dictionary in m.skills(w):
-		var q := Rect2(x, box.end.y - big, big, big)
-		_square(q, Brush.icon(s.icon), LETTERS[s.k], s.left / s.cd if s.err != "" else 0.0, s.left if s.err != "" else 0.0, s.err == "", s.k)
-		if s.n >= 0:
-			Brush.text(self, q.end - Vector2(px(4), px(9)), str(s.n), hud.font_px(17), EMBER, 1, true, true)
-		_spot(q, func() -> void: _arm({"skill": s.k}), s.name + ", %d s cooldown" % int(s.cd), s.text)
-		x += big + gap
-	# calls
-	x += gap
-	var n := 1
-	for t: Dictionary in m.troops(w):
-		var q := Rect2(x, box.end.y - small, small, small)
-		_square(q, Brush.kind(t.art), str(n), t.left / t.back if t.charges == 0 else 0.0, t.left if t.charges == 0 else 0.0, t.err == "", t.kind)
-		var locked: bool = t.err.begins_with("Needs")
-		if locked:
-			Brush.text(self, q.get_center(), t.err.get_slice("size ", 1), hud.font_px(24), EMBER, 0, true, true)
-		else:
-			for i: int in t.most:
-				draw_circle(Vector2(q.end.x - px(6) - i * px(9), q.position.y + px(6)), px(3.4), BLACK)
-				draw_circle(Vector2(q.end.x - px(6) - i * px(9), q.position.y + px(6)), px(2.5), EMBER if i < t.charges else Color(0.35, 0.3, 0.32))
-		Brush.text(self, Vector2(q.get_center().x, q.position.y - px(10)), str(t.cost), hud.font_px(15), Brush.BAD if me.ore < t.cost else Brush.GOLD, 0, true, true)
-		_spot(q, func() -> void: _arm({"call": t.kind}), "%d %s, %d ore" % [t.n, t.name, t.cost], t.text + ("" if not locked else " " + t.err + "."))
-		x += small + gap
-		n += 1
-	# the way home
-	var home := Rect2(x + gap, box.end.y - small, small - gap, small)
-	_square(home, Brush.icon("recall"), "B", 0.0, 0.0, h != null, "home")
-	_spot(home, func() -> void: play.tell({"c": "home"}), "Recall", "Channel for 5 s, then return to the Maw with all units nearby. At the Maw: go back to where you were.")
-	# what was taken
-	var y := box.position.y - px(34)
-	for i: int in m.taken.size():
-		var b: Dictionary = m.BOONS[m.taken[i]]
-		var q := Rect2(box.position.x + i * px(27), y, px(24), px(24))
-		Brush.picture(self, Brush.icon(b.icon), q)
-		_spot(q, func() -> void: pass, b.name, b.text)
-	if not m.offers.is_empty() and w.state == "playing":
-		_offer(box)
-	_tip()
-
-
-func _square(r: Rect2, pic: String, key: String, part: float, left: float, can: bool, id: String) -> void:
-	var on: bool = arm.get("skill", arm.get("call", "")) == id
-	draw_rect(r, Color("2a1c20"))
-	Brush.picture(self, pic, r.grow(-px(3)), Color.WHITE if can else Color(0.45, 0.42, 0.48))
-	if part > 0.0: # the shade goes down as it comes back
-		draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y * clampf(part, 0.0, 1.0))), Color(0, 0, 0, 0.55))
-		Brush.text(self, r.get_center(), str(ceili(left)), hud.font_px(22), Brush.CREAM, 0, true, true)
-	var used := clampf((Time.get_ticks_msec() - _flash.get(id, -999)) / 250.0, 0.0, 1.0)
-	if used < 1.0:
-		draw_rect(r, Color(1, 1, 1, 0.5 * (1.0 - used)))
-	Brush.edge(self, r, EMBER if on else Color(RED, 0.9 if can else 0.35), maxf(1.0, px(3 if on else 1.5)))
-	Brush.text(self, r.position + Vector2(px(4), r.size.y - px(9)), key, hud.font_px(16), Brush.CREAM, -1, true, true)
-
-
-func _spot(r: Rect2, act: Callable, name_: String, text: String) -> void:
-	spots.append({"r": r, "act": act, "name": name_, "text": text})
-
-
-## A small sign waits over the bar; C or a click lays out the three cards, and the fight goes on behind them.
-func _offer(box: Rect2) -> void:
-	if not open:
-		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 260.0)
-		var q := Rect2(size.x / 2.0 - px(75), box.position.y - px(48), px(150), px(30))
-		draw_rect(q, Color(BLACK, 0.88))
-		Brush.edge(self, q, RED.lerp(EMBER, beat), px(2.5))
-		Brush.text(self, q.get_center(), "C: choose an upgrade" + (" (%d)" % m.offers.size() if m.offers.size() > 1 else ""), hud.font_px(18), EMBER, 0, true)
-		_spot(q, func() -> void: open = true, "", "")
-		hud.walls[self].append(q)
-		return
-	var w_ := px(190)
-	var high := px(150)
-	var three: Array = m.offers[0]
-	var x := size.x / 2.0 - (w_ * three.size() + px(14) * (three.size() - 1)) / 2.0
-	for i in three.size():
-		var b: Dictionary = m.BOONS[three[i]]
-		var q := Rect2(x, box.position.y - high - px(48), w_, high)
-		var over: bool = q.has_point(play.orders.mouse)
-		draw_rect(q, Color(BLACK, 0.94))
-		Brush.edge(self, q, EMBER if over else RED, px(3 if over else 2))
-		Brush.picture(self, Brush.icon(b.icon), Rect2(q.position + Vector2(px(10), px(10)), Vector2(px(42), px(42))))
-		Brush.text(self, q.position + Vector2(w_ - px(12), px(18)), str(i + 1), hud.font_px(22), EMBER, 1, true)
-		Brush.fitted(self, q.position + Vector2(px(60), px(32)), b.name, hud.font_px(19), w_ - px(84), Brush.CREAM, -1, true)
-		var y := q.position.y + px(70)
-		for l in Brush.lines(b.text, hud.font_px(16), w_ - px(24)):
-			Brush.text(self, Vector2(q.position.x + px(12), y), l, hud.font_px(16), Brush.CREAM)
-			y += px(19)
-		var at := i
-		_spot(q, func() -> void: choose(at), "", "")
-		hud.walls[self].append(q)
-		x += w_ + px(14)
-
-
-func _tip() -> void:
-	if not arm.is_empty():
-		return
-	for q: Dictionary in spots:
-		if q.name == "" or not q.r.has_point(play.orders.mouse):
-			continue
-		var f: int = hud.font_px(16)
-		var lines := Brush.lines(q.text, f, px(270))
-		var r := Rect2(0, 0, px(294), px(34) + lines.size() * px(19) + px(6))
-		r.position = Vector2(clampf(q.r.get_center().x - r.size.x / 2.0, px(6), size.x - r.size.x - px(6)), size.y - px(122) - r.size.y)
-		draw_rect(r, Color(BLACK, 0.95))
-		Brush.edge(self, r, RED, px(1.5))
-		Brush.text(self, r.position + Vector2(px(12), px(19)), q.name, hud.font_px(18), EMBER, -1, true)
-		for i in lines.size():
-			Brush.text(self, r.position + Vector2(px(12), px(42) + i * px(19)), lines[i], f, Brush.CREAM)
-		return
