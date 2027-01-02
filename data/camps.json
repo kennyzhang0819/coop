@@ -9,6 +9,9 @@
 "brothers": {"name": "Stone Brothers", "level": 3, "pays": [200, 200], "back": 180, "node": [0, -4.5], "guards": [["stone_brother", -2.5, 0], ["stone_brother", 2.5, 0]], "text": "Side by side they hardly feel a blow: pull them apart. Their vent pays as long as you hold it."}
 },
 "maps": {
+"mesa_push":[["bull",132.5,212.5],["bull",104.5,218.5],["bull",104.5,128.5],["hexer",140.5,126.5],["bull",62.5,116.5],["brothers",48.5,198.5],["brothers",212.5,90.5],["hexer",186.5,124.5]],
+"moor_push":[["bull",126.5,126.5],["bull",98.5,124.5],["bull",96.5,150.5],["bull",136.5,78.5],["hexer",46.5,128.5],["hexer",164.5,102.5],["hexer",152.5,176.5],["brothers",18.5,184.5],["brothers",224.5,84.5],["hexer",76.5,60.5]],
+"foundry_push":[["bull",180.5,196.5],["bull",184.5,226.5],["bull",148.5,190.5],["hexer",224.5,172.5],["bull",126.5,174.5],["hexer",54.5,212.5],["brothers",20.5,176.5],["hexer",20.5,115.5],["brothers",224.5,30.5]],
 "mesa":[["bull",54.5,50.5],["bull",74.5,46.5],["bull",24.5,130.5],["bull",148.5,52.5],["hexer",62.5,108.5],["hexer",92.5,94.5],["hexer",148.5,72.5],["brothers",102.5,128.5],["brothers",60.5,141.5],["brothers",180.5,98.5],["bull",24.5,176.5],["hexer",50.5,206.5],["brothers",212.5,102.5],["hexer",210.5,60.5]],
 "foundry":[["bull",50.5,48.5],["bull",74.5,46.5],["bull",22.5,108.5],["bull",152.5,112.5],["hexer",72.5,72.5],["hexer",126.5,52.5],["hexer",140.5,82.5],["brothers",74.5,156.5],["brothers",198.5,56.5],["brothers",204.5,140.5],["bull",62.5,218.5],["hexer",20.5,200.5],["brothers",138.5,214.5],["hexer",178.5,20.5]],
 "moor":[["bull",46.5,56.5],["bull",50.5,88.5],["bull",78.5,50.5],["bull",50.5,134.5],["hexer",102.5,48.5],["hexer",92.5,86.5],["hexer",56.5,148.5],["brothers",122.5,110.5],["brothers",84.5,126.5],["brothers",184.5,46.5],["bull",20.5,186.5],["hexer",70.5,197.5],["brothers",168.5,88.5],["hexer",110.5,220.5]]

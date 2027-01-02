@@ -32,6 +32,25 @@ The white frame is one screen. Orange a Bull, violet a Hexer, red the Brothers.
 
 `python3 tools/maps_large.py [moor|foundry|mesa]` (needs numpy, scipy, pillow) writes cells, camps and plans and prints ways, widths and empty screens. Check: `tests/layouts_check.gd`. Night Freight runs on `foundry`.
 
+## On trial: three layouts to push into
+
+`foundry_push`, `moor_push`, `mesa_push`, from `tools/maps_push.py`, after the plans in [strongholds.md](strongholds.md). The owner (2 January 2027): "maps always spawn player on top left", "missions need to feel like you are trying to push into things while defending waves". They stand in plain ground, unpainted, beside the painted maps until the owner has tried them: `map=foundry_push`, or `push=1`. A mission goes there once its JSON has `"on": {"foundry_push": {…}}`, the fields that differ on that land; until then it stays on its own.
+
+| [foundry](images/maps/foundry_push-plan.jpg) | [moor](images/maps/moor_push-plan.jpg) | [mesa](images/maps/mesa_push-plan.jpg) |
+| --- | --- | --- |
+| ![](images/maps/foundry_push-plan.jpg) | ![](images/maps/moor_push-plan.jpg) | ![](images/maps/mesa_push-plan.jpg) |
+| start in the lower right corner, pushing up: a chasm with three bridges, then a wall with two gaps | start in the middle on an isle: three bridges and a ford to hold, Blight on every side | start in the middle of the south on a shelf: one wide stair to the bell, two side gates, canyons beyond |
+
+| | foundry | moor | mesa |
+| --- | --- | --- | --- |
+| strongholds | 15 | 16 | 15 |
+| gates of the base, cells wide | 2: 14, 14 | 4: 16, 15, 16, 17 | 3: 14, 13, 13 |
+| roads of waves | 3 | 4 | 4 |
+| an Archer from the start to the heart, past everything | 93 s | 47 s | 64 s |
+| camps | 9 | 10 | 8 |
+
+Red is a stronghold (orange small, violet the heart) with its tier, the stroke on its rim the side it looks to; blue a gate; yellow a road of waves. Each in the JSON: `strongholds` [{name, size, at, r, face, tier}], `gates` [{name, at, wide}], `roads` [{name, line}]. With the gates shut nobody gets to the base. `python3 tools/maps_push.py [foundry|moor|mesa] [draft]`; `draft` only draws, and says what stands wrong.
+
 ## What the JSON holds besides the known
 
 - `sights`: 11 or 12 places worth a picture: `name`, `cell` (what the camera looks at; may lie over a chasm), `what` stands there, `shot` (true for the three best for a battle).
