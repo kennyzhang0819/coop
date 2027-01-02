@@ -5,6 +5,7 @@ extends RefCounted
 const Brush := preload("res://view/hud/brush.gd")
 const Daylight := preload("res://view/daylight.gd")
 const Defs := preload("res://sim/defs.gd")
+const Waves := preload("res://view/waves.gd")
 const Profile := preload("res://view/profile.gd")
 ## What it says: picture, and whether in large letters. What is not in here is news.
 const SAYS := {"start": ["bell", true], "train": ["train", true], "rolling": ["train", false], "wave": ["attack", false], "mail": ["copper", true], "stopped": ["train", true],
@@ -19,6 +20,7 @@ const NEAR := 30.0 # cells from a train to a signal it lights
 var play: Node
 var gained := {} # what Profile.earned said of the game that is over
 var _paid: RefCounted # and which game that was
+var waves_ := Waves.new()
 var _since := {}
 var _ground_of: RefCounted # the mission whose strongholds have their ground
 var _life := {} # place -> [its life, when it last fell]
@@ -28,13 +30,10 @@ func _init(p: Node) -> void:
 	play = p
 
 
-## Attacks on their way, from their announcement on, also in the fog: [{p, to, size 1..3, since}]. `since`: when they were first heard of, in ticks.
+## Attack waves under way, one dot each, also in the fog (view/waves.gd): [{p, n, since}]. `since`: when they set out, in ticks.
 func waves() -> Array:
-	var w: RefCounted = play.world
-	if w.mission == null or not w.mission.has_method("attacks"):
-		return []
-	return w.mission.attacks(w).map(func(a: Dictionary) -> Dictionary:
-		return {"p": a.p, "to": a.to, "size": clampi(a.strength, 1, 3), "since": _first("wave%s" % (a.id if a.id != 0 else a.p))})
+	waves_.step(play.world, bosses().map(func(b: Dictionary) -> int: return b.id))
+	return waves_.dots
 
 
 ## Bosses and places of a mission: [{k: boss, goal or bonus, p, life: -1 for no ring, state: waits, on or done, since, edge: whether it is told of at the edge of the screen}].
@@ -109,7 +108,8 @@ func heard(e: Dictionary) -> void:
 	else:
 		play.hud.tell(e.text, Brush.icon(says[0]), col, e.pos)
 	if e.pos != Vector2.ZERO:
-		play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
+		if not e.k in ["wave", "assault"]: # its dot draws the only ring
+			play.ping(e.pos, Brush.BAD if e.bad else Brush.WARN, "", 10.0 if e.k == "train" else 5.0)
 		play.note(e.pos)
 
 
