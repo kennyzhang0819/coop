@@ -14,7 +14,7 @@ var calls := {} # kind -> [charges, tick of the next one]
 var rising: Array = [] # {tick, kind, at, heel}: who is still under the ground
 var offers: Array = [] # three boons each, the oldest first
 var taken: Array = [] # in the order they were taken
-var holds: Array = [] # {name, at, core, pay, kind, state: "" | "taken", r, seen}
+var sites: Array = [] # {name, at, core, pay, kind, state: "" | "taken", r, seen}
 var way_home := {} # {until, to}: while it digs itself home
 var was_at := Vector2.INF # where it went home from
 var posted := {} # id -> true: told to stay somewhere, until it is called to heel
@@ -61,15 +61,15 @@ func _begin(w: RefCounted) -> void:
 	for k in KEYS:
 		ready_at[k] = 0
 	throats = 1
-	for q: Dictionary in d.holds:
+	for q: Dictionary in d.sites:
 		_hold(w, q, "strong")
 	var b: RefCounted = w.spawn(d.boss.kind, 2, w.near_free(_p(d.boss.at)))
 	b.orders = [{"t": "hold"}] if w.ORDERS.has("hold") else []
 	bosses.add(w, b)
 	_garrison(w, d.boss.guard, b.pos)
-	holds.append({"name": b.d.name, "at": b.pos, "core": b.id, "pay": d.boss.pay, "kind": "boss", "state": "", "r": 8.0})
+	sites.append({"name": b.d.name, "at": b.pos, "core": b.id, "pay": d.boss.pay, "kind": "boss", "state": "", "r": 8.0})
 	_hold(w, d.heart, "heart")
-	heart = holds[-1]
+	heart = sites[-1]
 	next_wave = Defs.ticks(d.waves.first)
 
 
@@ -84,7 +84,7 @@ func _hold(w: RefCounted, q: Dictionary, kind: String) -> void:
 	for h: Array in q.houses:
 		stand(w, h[0], _p(q.at) + Vector2(h[1], h[2]))
 	_garrison(w, q.guard, _p(q.at))
-	holds.append({"name": q.name, "at": core.pos, "core": core.id, "pay": q.pay, "kind": kind, "state": "", "r": float(q.wild), "brood": q.brood, "next": 0})
+	sites.append({"name": q.name, "at": core.pos, "core": core.id, "pay": q.pay, "kind": kind, "state": "", "r": float(q.wild), "brood": q.brood, "next": 0})
 
 
 ## In small groups round the middle, so that one meets them one after the other.
@@ -131,7 +131,7 @@ func command(w: RefCounted, c: Dictionary) -> String:
 			posted.clear()
 			for u: RefCounted in army(w):
 				u.orders.clear()
-				u.holds = false
+				u.sites = false
 				u.wake = 0
 			return ""
 		"train", "warp", "build", "research", "power":
@@ -519,7 +519,7 @@ func _second(w: RefCounted) -> void:
 		if me.up("b_guard") and hall_of(w) != null:
 			for i in 2:
 				_rise(w, "hunger_shell", hall_of(w).pos + Vector2(5 + i * 2, 8), true)
-	for q: Dictionary in holds:
+	for q: Dictionary in sites:
 		if q.state == "" and w.unit(q.core) == null:
 			_taken(w, q)
 		elif q.state == "" and q.has("brood") and w.tick >= q.next and not w.near(q.at, 14.0, 0).is_empty():
@@ -656,7 +656,7 @@ func troops(w: RefCounted) -> Array:
 
 func goals(w: RefCounted) -> Array:
 	var out: Array = []
-	for q: Dictionary in holds:
+	for q: Dictionary in sites:
 		if q.kind != "boss":
 			out.append({"text": "Destroy " + q.name, "state": "done" if q.state == "taken" else "open"})
 		else:
@@ -665,7 +665,7 @@ func goals(w: RefCounted) -> Array:
 
 
 func strongholds(w: RefCounted) -> Array:
-	return holds.map(func(q: Dictionary) -> Dictionary:
+	return sites.map(func(q: Dictionary) -> Dictionary:
 		var u: RefCounted = w.unit(q.core)
 		return {"id": q.core, "name": q.name, "p": u.pos if u != null else q.at, "kind": "boss" if q.kind == "boss" else "place", "alive": u != null, "active": u != null and w.tick - u.hit_tick < 6 * TICK, "life": u.hp / u.hp_max if u != null else 0.0,
 			"hp": u.hp if u != null else 0.0, "hp_max": u.hp_max if u != null else 1.0, "fights": u != null and w.tick - u.hit_tick < 6 * TICK})

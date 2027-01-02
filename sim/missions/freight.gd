@@ -77,7 +77,7 @@ func _second(w: RefCounted) -> void:
 	var quiet := s >= _spoke + 7 and not _train_soon(s) # not all at once
 	if quiet and not _weaker.is_empty():
 		var road: String = _weaker.keys()[0]
-		say(w, "Fewer come %s from now on: %d%% of what came" % [road, roundi(holds.road_left(road) * 100.0)], "nest", _weaker[road])
+		say(w, "Fewer enemies come %s from now on: %d%%" % [road, roundi(holds.road_left(road) * 100.0)], "nest", _weaker[road])
 		_weaker.erase(road)
 		_spoke = s
 	elif quiet and next_wave < d.waves.size() and _due(w):
