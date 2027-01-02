@@ -1,6 +1,6 @@
 extends SceneTree
-## The screen before a game: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/prepare_shot.gd -- pack=0 map=moor marshal,freight,powers:a.png shepherd,freight,army,unit_wolf:b.png
-## Who, which mission, which tab, and what is pointed at or, with a + before it, clicked.
+## The screen before a game: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/prepare_shot.gd -- pack=0 map=moor marshal,freight:a.png shepherd,bell,power_p_wolves:b.png marshal,freight,+game,game_freight:c.png
+## Who, which mission, and what is pointed at or, with a + before it, clicked.
 
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
@@ -21,10 +21,10 @@ func _init() -> void:
 		play.orders.mouse = Vector2(-9, -9)
 		var q := a.get_slice(":", 0).split(",")
 		menu.Settings.start = {"game": q[1] if q[1] != "sandbox" else "", "me": q[0], "level": "normal", "land": "moor"}
-		menu.start.turn(q[2])
+		menu.start.open = ""
 		menu.start.pinned = ""
 		await _frames(play, 4)
-		for id: String in q.slice(3):
+		for id: String in q.slice(2):
 			var s: Array = menu.spots.filter(func(o: Dictionary) -> bool: return o.id == id.trim_prefix("+"))
 			if s.is_empty():
 				print("no ", id)
