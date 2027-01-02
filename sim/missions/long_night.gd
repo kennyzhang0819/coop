@@ -255,7 +255,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 				m.slain = true
 				bonus += 1
 				pay(w, d.pays.lair)
-				say(w, "Bonus: %s is slain, +%d ore, +%d oil" % [u.d.name, d.pays.lair[0], d.pays.lair[1]], "lair", u.pos)
+				say(w, "Bonus: %s is killed, +%d ore, +%d oil" % [u.d.name, d.pays.lair[0], d.pays.lair[1]], "lair", u.pos)
 		w.emit("goals", Vector2.ZERO)
 		return
 	if u.owner != 2 or not u.structure:
@@ -279,7 +279,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 			say(w, "%s burns, +%d ore, +%d oil" % [v.d.name.left(1).to_upper() + v.d.name.substr(1), d.pays.hamlet[0], d.pays.hamlet[1]], "nest", v.at)
 		if v.ids.is_empty():
 			if roads().size() < was.size():
-				say(w, "The %s road is silent. Nobody comes that way any more" % d.roads[v.d.road].name, "day", v.at)
+				say(w, "The %s road is silent. No enemies come that way any more" % d.roads[v.d.road].name, "day", v.at)
 		if burned >= houses:
 			say(w, "The last house burns", "won", Vector2.ZERO)
 			finish(w, "won")

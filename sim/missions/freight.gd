@@ -224,7 +224,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 	if tag == "mail":
 		bonus += 1
 		pay(w, d.pays.mail)
-		say(w, "Bonus: the night mail is ours, +%d ore, +%d oil" % d.pays.mail, "mail", u.pos)
+		say(w, "Bonus: night mail stopped, +%d ore, +%d oil" % d.pays.mail, "mail", u.pos)
 	else:
 		stopped += 1
 		pay(w, d.pays.train)
