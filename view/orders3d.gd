@@ -439,6 +439,8 @@ func _button(e: InputEventMouseButton) -> void:
 		play.words.away()
 		return
 	var spot: Vector2 = play.hud.minimap.place(e.position)
+	if left and spot == Vector2.INF and play.card.page == "build" and aim.is_empty() and not play.hud.build.holds(e.position):
+		quit()
 	if spot != Vector2.INF:
 		if not left and not aim.is_empty():
 			quit_aim()

@@ -21,8 +21,7 @@
  "signature":{"name":"The Standard","icon":"standard","text":"While it stands, new troops land beside it. Within range 8 allies heal 3% a second, machines too, and attack 20% faster."},
  "strong":"Holds any ground he chooses; the best guns at range.",
  "weak":"Slow on the move, and weak where the Standard is not.",
- "shine":["archer","howitzer","ambulance","thunderer"],
- "branches":[["line","The Line","Foot soldiers who do not give way."],["works","The Works","Machines: more of them, sooner, mended in the field."],["sky","The Sky","Pods, gunships and the flagship."]]},
+ "shine":["archer","howitzer","ambulance","thunderer"]},
 "shepherd":{
  "name":"The Shepherd",
  "race":"beasts",
@@ -45,8 +44,7 @@
  "signature":{"name":"Pack Alpha","icon":"devour","text":"A hero, there after 45 s. Beasts within range 8 of him move and attack 15% faster. Every kill of yours makes him grow, up to level 10."},
  "strong":"Fast, cheap, and never out of bodies. Strongest while the Alpha lives.",
  "weak":"Thin skins. Without the Alpha the pack is only many.",
- "shine":["wolf","snapper","quillback","rhino"],
- "branches":[["alpha","The Alpha","The hero: more leaps, more teeth, and a mate."],["pack","The Pack","Small beasts, and more of them than anybody can count."],["wilds","The Wilds","Nurses, honey, and the great old beasts."]]},
+ "shine":["wolf","snapper","quillback","rhino"]},
 "gardener":{
  "name":"The Gardener",
  "race":"plants",
@@ -69,6 +67,5 @@
  "signature":{"name":"Fields","icon":"grove","text":"Seed a Field works anywhere you see. Units grow in any field, and your shields come back in it, 5 a second, even in a fight."},
  "strong":"Few, strong units that appear anywhere and rarely fall.",
  "weak":"Each one is dear, and far from a field they wear down.",
- "shine":["thornblade","bramble","ironbark","sporecaller"],
- "branches":[["beds","The Beds","Fields: more of them, and worse for foes."],["grove","The Grove","The units and the guard that saves them."],["sun","The Sun","Storms, dew and the First Beam."]]}
+ "shine":["thornblade","bramble","ironbark","sporecaller"]}
 }

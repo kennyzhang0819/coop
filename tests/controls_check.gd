@@ -318,6 +318,20 @@ func as_marshal() -> void:
 	ok(play.orders.aim.is_empty(), "until the key goes up")
 	await key(KEY_ESCAPE)
 	ok(play.card.page == "" and sel.ids.size() == 6, "Escape again closes the menu")
+	await key(KEY_B)
+	await click(hud.build.button().get_center())
+	ok(play.card.page == "" and spot("ore_drill").x < 0.0 and sel.ids.size() == 6, "a press on the button closes it too")
+	await click(hud.build.button().get_center())
+	var grid: Array = play.card.squares()
+	ok(play.card.page == "build" and grid[0].id == "ore_drill" and grid[1].id == "oil_pump" and grid[11].k == "Escape" and hud.card_box.has_point(spot("ore_drill")), "and opens it: the houses in the grid, drill and pump first, the way back last")
+	var there: Rect2 = hud.build.button()
+	ok(there.end.y < hud.card_box.position.y and not hud.map_box.grow(hud.px(60)).intersects(there), "its button stands over the grid and nowhere near the map")
+	await click(hud.map_box.get_center())
+	ok(play.card.page == "build", "a press on the map leaves it open")
+	await look(home + Vector2(5, 0))
+	await click(Vector2(hud.view.x * 0.5, 2))
+	ok(play.card.page == "", "a press elsewhere closes it")
+	await key(KEY_1)
 	run(26)
 	ok(world.has_built(0, "counting_house"), "it stands, and nobody had to help")
 
@@ -338,6 +352,13 @@ func as_marshal() -> void:
 	await drag(on(three[0].pos), on(three[2].pos))
 	ok(world.players[0].plans.size() == 2 and world.players[0].ore < 100.0, "dragged over three patches: one is paid, two wait (%d)" % world.players[0].plans.size())
 	ok(play.orders.aim.is_empty(), "and the hand is empty")
+	var held_: Array = world.players[0].plans.duplicate()
+	hud.stale()
+	await frame()
+	ok(play.card.by_key("D").badge == "2", "the drill's square says how many wait")
+	await right(spot("ore_drill"))
+	ok(world.players[0].plans.is_empty() and play.card.page == "build", "the right button on it calls them off")
+	world.players[0].plans = held_
 	await key(KEY_ESCAPE)
 	world.players[0].ore = 900.0
 	run(16)
@@ -468,7 +489,7 @@ func as_marshal_army() -> void:
 	ok(us.all(func(u: RefCounted) -> bool: return u.orders.size() == 3), "Shift queues two more")
 
 	# empty ground lets go of everybody
-	var bare := on(at + Vector2(-9, 5))
+	var bare := on(at + Vector2(-6, 7))
 	ok(sel.at(bare) == null and not hud.solid(bare), "there is bare ground to click")
 	await click(bare, "shift")
 	ok(sel.ids.size() == 9, "Shift and a click on bare ground keeps them")

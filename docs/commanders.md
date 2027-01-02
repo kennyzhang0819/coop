@@ -29,32 +29,46 @@ Forty years on the border, and he still walks every post himself before he sleep
 | Shelling | 180 s | 120 s | Twenty shells, 50 damage each. |
 | The Daybreak | 300 s | 300 s | A flagship fights there for 60 s. |
 
-**The Line.** Foot soldiers who do not give way.
+**What one learns**
 
 | Node | Points | |
 | --- | --- | --- |
+| Tall Mast `m_far` | 1 | The Standard reaches to range 11 instead of 8. |
+| Planted Deep `m_planted` | 1 | The Standard has no end: it stands until you plant it elsewhere, which you can every 30 s. |
+| Hot Landing `m_hot` | 1 | New troops that drop from the sky deal 25 damage to all foes within range 2. |
 | Field Dressings `m_kit` | 1 | Archers, Sappers and Raiders heal by themselves: 2.8 health a second, once nobody has hit them for 7 s. |
 | Old Hands `m_stripe` | 1 | New Archers, Sappers and Marksmen come with one stripe already: +10% damage and health. |
-| Planted Deep `m_planted` | 1 | The Standard has no end: it stands until you plant it elsewhere, which you can every 30 s. |
+| Double Rations `m_stim` | 1 | Archers and Sappers know Stim from the start: for 11 s they walk and attack 50% faster, for some health. |
 | Nobody Left Behind `m_nobody` | 2 | Archers, Sappers and Marksmen who fall near the Standard drop back in after 12 s, with their stripes. Each of them once. |
-
-**The Works.** Machines: more of them, sooner, mended in the field.
-
-| Node | Points | |
-| --- | --- | --- |
 | Double Shifts `m_shifts` | 1 | Motor Pools build two machines at a time. |
 | Quick Anchors `m_anchor` | 1 | Howitzers set up for long range, and pack up again, in 0.7 s instead of 2.7 s. |
+| Oiled Joints `m_servos` | 1 | Skyhawks, Bombers, Buggies, Flamers and Snap Mines change modes twice as fast, without the research Servos. |
 | Welders `m_welders` | 1 | Ambulances also mend machines, not only soldiers. |
 | The Iron Shift `m_iron` | 2 | Thunderers and Cruisers can be built without the research Heavy Works. Thunderers can use Barrage, which stuns, every 20 s instead of 50 s. |
+| Doctors Aboard `m_wings` | 1 | Gunship Strike also brings two Ambulances, which heal your soldiers for 25 s. |
+| Full Squadron `m_seven` | 1 | Gunship Strike brings seven Gunships instead of five. |
+| Tar Rain `m_tar` | 1 | Shelling drops 30 shells instead of 20, and whom they hit is half as fast for 3 s. |
+| Early Dawn `m_dawn` | 1 | The Daybreak can be called after 3 minutes instead of 5. |
+| The Daybreak Stays `m_flag` | 2 | The Daybreak stays 120 s instead of 60 s, and can jump anywhere on the map. |
 
-**The Sky.** Pods, gunships and the flagship.
+**Late units**
 
 | Node | Points | |
 | --- | --- | --- |
-| Hot Landing `m_hot` | 1 | New troops that drop from the sky deal 25 damage to all foes within range 2. |
-| Doctors Aboard `m_wings` | 1 | Gunship Strike also brings two Ambulances, which heal your soldiers for 25 s. |
-| Tar Rain `m_tar` | 1 | Shelling drops 30 shells instead of 20, and whom they hit is half as fast for 3 s. |
-| The Daybreak Stays `m_flag` | 2 | The Daybreak stays 120 s instead of 60 s, and can jump anywhere on the map. |
+| Cruisers `u_cruiser` | 1 | Sky Yards can build Cruisers: great ships that fire while they fly. |
+| Hackers `u_hacker` | 1 | Sky Yards can build Hackers: they see who hides, jam machines and weaken armor. |
+
+**Mastery**, 30 points each
+
+| Node | |
+| --- | --- |
+| Quick Hands `m_y_standard` | The Standard is ready again sooner, 1% a point |
+| Thick Coats `m_y_soldiers` | Soldiers have more health, 0.5% a point |
+| Short Drill `m_y_train` | Units are trained faster, 0.5% a point |
+| Steady Aim `m_y_machines` | Machines attack faster, 0.5% a point |
+| Deep Shafts `m_y_dig` | More ore and oil, 0.5% a point |
+| Ready Crews `m_y_fire` | Gunship Strike and Shelling are ready again sooner, 1% a point |
+| Fair Winds `m_y_dawn` | The Daybreak is ready again sooner, 1% a point |
 
 ## The Shepherd, Who Walks With the Pack
 
@@ -77,32 +91,45 @@ Nobody tamed the beasts; the Shepherd only asked, and went hungry with them one 
 | Bile Rain | 180 s | 150 s | 400 damage in an area over 6 s, twice that to structures. |
 | Stampede | 300 s | 240 s | Four Rhinos and the pack is 40% faster for 45 s. |
 
-**The Alpha.** The hero: more leaps, more teeth, and a mate.
+**What one learns**
 
 | Node | Points | |
 | --- | --- | --- |
+| They Stay `s_stay` | 1 | The Dire Wolves of Wild Pack stay until they fall. They count towards your army. |
+| Born Runners `s_legs` | 1 | Dire Wolves are 60% faster from the start, without the research Long Legs. |
+| Large Litters `s_litter` | 1 | Dire Wolves hatch in threes, for the price of two. |
+| Endless Tide `s_tide` | 2 | For every three Dire Wolves that fall, two new ones hatch at your nearest den, for nothing. |
 | Spring in His Legs `s_spring` | 1 | If Pack Alpha kills somebody with Leap, he can leap again at once. |
 | Answered Roar `s_howl` | 1 | Pack Alpha's Roar, which makes foes flee, also calls four Dire Wolves for 20 s. |
+| Old Scars `s_early` | 1 | Pack Alpha begins at level 3. |
 | Feast `s_feast` | 1 | Pack Alpha heals 15 health for each foe that falls within range 8 of him. |
 | The Mate `s_mate` | 2 | A second Pack Alpha hunts beside the first. They share one level, and each comes back 45 s after it falls. |
-
-**The Pack.** Small beasts, and more of them than anybody can count.
-
-| Node | Points | |
-| --- | --- | --- |
-| Large Litters `s_litter` | 1 | Dire Wolves hatch in threes, for the price of two. |
 | Something Inside `s_last` | 1 | Snappers and Rhinos that fall leave two small biters, which fight on for 8 s. |
-| They Stay `s_stay` | 1 | The Dire Wolves of Wild Pack stay until they fall. They count towards your army. |
-| Endless Tide `s_tide` | 2 | For every three Dire Wolves that fall, two new ones hatch at your nearest den, for nothing. |
+| The Whole Herd `s_six` | 1 | Stampede brings six Rhinos instead of four. |
+| Old Blood `s_blood` | 2 | Rhinos and Pack Alpha heal by half of the damage their bites do. |
+| Sticky Honey `s_sticky` | 1 | Foes on the ground are half as fast in a Honey Pool. |
+| Broken Hive `s_wide` | 1 | A Honey Pool is larger: range 8 instead of 6. |
+| Nectar `s_nectar` | 1 | Nurse Bees heal Beasts near them by themselves, 9 health a second, for as long as they have energy. |
+| Low Clouds `s_cloud` | 1 | Bile Rain falls on a wider area: range 7 instead of 5.5. |
+| Old Burrows `s_deep` | 1 | Your dens are Deep Dens from the start: Quillbacks, Glaive Bats and Sporecaps can hatch without that research. |
 
-**The Wilds.** Nurses, honey, and the great old beasts.
+**Late units**
 
 | Node | Points | |
 | --- | --- | --- |
-| Nectar `s_nectar` | 1 | Nurse Bees heal Beasts near them by themselves, 9 health a second, for as long as they have energy. |
-| Sticky Honey `s_sticky` | 1 | Foes on the ground are half as fast in a Honey Pool. |
-| Old Burrows `s_deep` | 1 | Your dens are Deep Dens from the start: Quillbacks, Glaive Bats and Sporecaps can hatch without that research. |
-| Old Blood `s_blood` | 2 | Rhinos and Pack Alpha heal by half of the damage their bites do. |
+| Brood Nests `u_nest` | 1 | Dens can hatch Brood Nests: they stay behind and send Locusts again and again. |
+| Bloodsuckers `u_mosquito` | 1 | Dens can hatch Bloodsuckers: they pull a foe over, blind crowds and poison flyers. |
+
+**Mastery**, 30 points each
+
+| Node | |
+| --- | --- |
+| Called by Name `s_y_wolves` | Wild Pack is ready again sooner, 1% a point |
+| Hard to Kill `s_y_alpha` | Pack Alpha comes back sooner after he falls, 1% a point |
+| Shaking Ground `s_y_stampede` | Stampede is ready again sooner, 1% a point |
+| Ripe Combs `s_y_rain` | Honey Pool and Bile Rain are ready again sooner, 1% a point |
+| Thick Hides `s_y_hide` | Beasts have more health, 0.5% a point |
+| Good Digging `s_y_dig` | More ore and oil, 0.5% a point |
 
 ## The Gardener, Whose Garden Has No Fence
 
@@ -125,54 +152,70 @@ The last of the sun's gardeners planted a forest to hide a village in, and then 
 | Dewfall | 180 s | 150 s | 200 shield to all allied units for 20 s. |
 | First Beam | 300 s | 240 s | Burns an area for 8 s, 1200 damage. Cast again while it burns, and it moves there. |
 
-**The Beds.** Fields: more of them, and worse for foes.
+**What one learns**
 
 | Node | Points | |
 | --- | --- | --- |
-| Briar Beds `g_briar` | 1 | Foes on the ground are 35% slower in your fields. |
 | Two Seeds `g_seeds` | 1 | Seed a Field can be saved up: two can be ready at once. |
-| Soft Ground `g_rest` | 1 | In your fields your units also heal, 3 health a second. |
+| Briar Beds `g_briar` | 1 | Foes on the ground are 35% slower in your fields. |
 | Sudden Summer `g_summer` | 2 | Units you grow in a field stand there after 0.6 s instead of 3.6 s, with a 100 shield for 10 s. |
-
-**The Grove.** The units and the guard that saves them.
-
-| Node | Points | |
-| --- | --- | --- |
+| Soft Ground `g_rest` | 1 | In your fields your units also heal, 3 health a second. |
+| Deep Beds `g_wide` | 1 | The field round a Glass Bud is larger: range 8 instead of 6.5. |
+| Glare `g_glare` | 1 | Whom Sunstrike hits is stunned for 1.5 s, but not the heaviest foes. |
+| Every Window `g_morning` | 1 | Sunstrike strikes eight times instead of five. |
+| Heavy Dew `g_dew` | 1 | Dewfall also gives 50 energy to all units that use energy. |
+| Long Night `g_heavy` | 1 | Dewfall gives a 300 shield instead of 200. |
+| Long Noon `g_noon` | 2 | The First Beam burns 16 s instead of 8 s, and your units in it heal 20 health a second. |
 | Born Running `g_charge` | 1 | Thornblades run at foes and are faster, without the research Charge. |
 | Morning Step `g_blink` | 1 | Bramble Striders can jump without the research Blink, and each jump gives back 40 shield. |
+| Storm Season `g_storm` | 1 | Sporecallers can call a Spore Storm without research, and all your units begin with twice the energy. |
 | Under the Branches `g_shelter` | 1 | When an Ironbark is hit and its barrier comes up, your units within range 4 get a 50 shield for 5 s. |
+| Good Soil `g_thick` | 1 | Bowers are ready again 30% sooner from the start, without the research Fast Growth. |
 | The Oath `g_oath` | 2 | The shield that saves a dying unit is ready again after 30 s instead of 60 s, and whom it saves deals 60 damage to all foes within range 3. |
 
-**The Sun.** Storms, dew and the First Beam.
+**Late units**
 
 | Node | Points | |
 | --- | --- | --- |
-| Glare `g_glare` | 1 | Whom Sunstrike hits is stunned for 1.5 s, but not the heaviest foes. |
-| Storm Season `g_storm` | 1 | Sporecallers can call a Spore Storm without research, and all your units begin with twice the energy. |
-| Heavy Dew `g_dew` | 1 | Dewfall also gives 50 energy to all units that use energy. |
-| Long Noon `g_noon` | 2 | The First Beam burns 16 s instead of 8 s, and your units in it heal 20 health a second. |
+| Snapvines `u_snapvine` | 1 | Ring Docks can grow Snapvines: they burn light foes, show who hides and lay traps. |
+| The Canopy Ark `u_canopy` | 1 | The Bloomwood can grow the Canopy Ark: it hides your army, slows time and calls units home. Only one at a time. |
 
-## Levels
+**Mastery**, 30 points each
 
-One point a level, twelve levels. Nodes of a branch are taken from the first to the last; the last is the large one and costs 2. All twelve cost 15, so at level 12 one has two whole branches and 2 points over, and has to choose. Points can be taken back and laid anew between missions, for nothing.
+| Node | |
+| --- | --- |
+| Green Thumb `g_y_field` | Seed a Field is ready again sooner, 1% a point |
+| Light Roots `g_y_speed` | Plants walk and fly faster, 0.4% a point |
+| High Summer `g_y_sun` | Sunstrike, Dewfall and First Beam are ready again sooner, 1% a point |
+| Dew Skins `g_y_shield` | Plants have a stronger shield, 1% a point |
+| Watchful `g_y_oath` | The shield that saves the dying is ready again sooner, 1% a point |
+| Rich Veins `g_y_dig` | More ore and oil, 0.5% a point |
 
-| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Experience | 0 | 100 | 220 | 360 | 520 | 700 | 900 | 1120 | 1360 | 1620 | 1900 | 2200 |
+## The tree
 
-A victory brings 100 on Easy, 150 on Normal, 220 on Hard, 320 on Cruel, and 25 for each bonus goal. A defeat brings 40% of that, in full only after 15 minutes. Leaving brings nothing. So twelve levels take about fifteen victories on Normal, ten on Hard.
+Each commander has one tree that spans out from a centre, some thirty nodes: each of his powers is one, round it lie the nodes that change it; others change units, open a late one, or are mastery. **One may take any node that touches one that is taken**, and some ways meet again. Centre and first power are given. What hangs on nothing any more when a node is given back goes with it.
 
-The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything at once: the line in Settings, Controls, or `all_nodes=1` on the command line; `nodes=m_kit,m_stripe` takes these for one start.
+Two kinds of points. **Levels 1 to 15** give 2 points and then one each, 16 at the end, where the trees cost 24 to 25: so one chooses. **After that each 100 experience is a mastery level**, 90 at most, each a point for a mastery node; 30 fit on one, and six such nodes are there. All can be taken back and laid anew between missions, for nothing.
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Experience | 0 | 100 | 220 | 360 | 520 | 700 | 900 | 1120 | 1360 | 1620 | 1900 | 2200 | 2500 | 2800 | 3100 |
+
+A victory brings 100 on Easy, 150 on Normal, 220 on Hard, 320 on Cruel, and 25 for each bonus goal. A defeat brings 40% of that, in full only after 15 minutes. Leaving brings nothing. With one bonus goal a game, level 15 takes 18 victories on Normal, 13 on Hard or 9 on Cruel; the 90 mastery levels 51, 37 or 26 more. A game is some 18 minutes.
+
+The profile lies in `user://profile.cfg` (`view/profile.gd`). To try everything at once: the line in Settings, Controls, or `all_nodes=1` on the command line; `nodes=m_kit,m_y_dig:12` takes these for one start.
 
 ## How it is built
 
-- A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin({"nodes": [ids]})` gives each player those that are his; `"all"` all of them. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research. Whatever else a node does is asked for where the rule is.
+- A node is an upgrade known from the start: `player.up("m_kit")`. `World.begin` takes `nodes`: a Dictionary `{id: points}` is a whole profile, and what its tree has not opened stays shut (`player.shut`, and powers not in it are gone from his bar); an Array of ids is for checks and tools, these on top of everything open; `"all"` all with all points. In `data/nodes.json` `units` changes the numbers of a unit for that player (`world.d_of(owner, kind)`), `power` those of a power (`world.power_data(owner, k)`), `ups` are upgrades he need not research, `power_id` and `unit_id` say which power or late unit a node opens, `each` what a point of mastery brings (`power` cooldowns, `units` health, shield, speed or haste, `mod` a rule: `player.mod("dig")`). Whatever else a node does is asked for where the rule is.
 - `world.power_left(owner, k)` says how long until a power can be called: one may be kept twice (`keep`), and the First Beam may be moved while it burns.
 - Near the Standard and near the Alpha units are faster by `u.spur` and `u.spur_walk`, looked up every half second and not by a buff, or each of them would have to think every tick.
-- Balance stands without nodes; `nodes=all` of `tools/play_mission.gd` shows what they add.
-- `tests/nodes_check.gd` runs every full branch, and all twelve, through a fight.
+- Balance stands at level 1, with the first power alone; `nodes=` of `tools/play_mission.gd` shows what the rest adds.
+- `tests/nodes_check.gd` runs each commander at level 1, with two trees laid at random and full of mastery, and with everything, through a fight.
 
 ## Measured
+
+**At level 1**, the first power alone and no late unit, the script (`nodes=none early=1`) won all 18 games on Normal: each commander, the three missions, seeds 1 and 2 (2 January 2027, before drills dug by themselves). What follows is older, with all four powers open and the twelve nodes there were then.
 
 Night Freight as it is now (the large foundry, from one hall and twelve workers), by the scripted player: he attacks on the way, leaves a third of the army at home, calls each power as it is ready. 1 January 2027, seeds 1 to 3, games won of three:
 

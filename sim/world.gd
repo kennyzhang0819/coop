@@ -48,6 +48,7 @@ func begin(o: Dictionary) -> void:
 			for k: String in o.get("kit", []):
 				p.takes(k)
 		_learn(p, o.get("nodes", []))
+		p.hero_level = 3 if p.up("s_early") else 1
 		for k: String in p.c.powers:
 			var d: Dictionary = p.powers[k]
 			p.power_at[k] = Defs.ticks(d.first + d.cd * (int(d.get("keep", 1)) - 1))
