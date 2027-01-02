@@ -323,7 +323,7 @@ func _alpha(w: RefCounted, h: Unit, delta: float) -> void:
 	var big: float = 1.0 + GROWS * (p.hero_level - 1)
 	var was: float = _sizes.get(h.id, big)
 	_sizes[h.id] = move_toward(was, big, delta * 0.12) # he grows while one looks
-	if h.buffs.is_empty() and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
+	if h.buffs.is_empty() and not fx.pressed.has(h.id) and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
 		o.n.scale = Vector3.ONE * _sizes[h.id]
 	if fx.sees(h.pos):
 		var at: Vector3 = o.n.position

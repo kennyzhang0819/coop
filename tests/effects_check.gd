@@ -100,7 +100,7 @@ func tables() -> void:
 	ok(tones.all(func(t: String) -> bool: return Looks.TONES.has(t)), "every tone is one there is")
 	gone.clear()
 	var drawn := {}
-	for g in ["humans", "beasts", "plants", "blight", "states", "leaders"]:
+	for g in ["humans", "beasts", "plants", "blight", "states", "leaders", "hunger"]:
 		for m: Dictionary in (load("res://view/spells/%s.gd" % g) as GDScript).get_script_method_list():
 			if drawn.has(m.name) and not m.name.begins_with("_"):
 				gone.append(m.name + " twice")

@@ -1,5 +1,5 @@
 // The paints of spells: four tones each, dark edge, body, light, core. Written as seen. The order is that of `Spells.PAINTS`.
-const vec3 PAINT[72] = vec3[](
+const vec3 PAINT[76] = vec3[](
 	vec3(0.07, 0.17, 0.42), vec3(0.18, 0.46, 0.88), vec3(0.50, 0.82, 1.00), vec3(0.93, 0.99, 1.00), // 0 blue: Humans' light
 	vec3(0.36, 0.09, 0.09), vec3(0.79, 0.25, 0.06), vec3(1.00, 0.61, 0.14), vec3(1.00, 0.94, 0.62), // 1 fire
 	vec3(0.56, 0.57, 0.64), vec3(0.68, 0.69, 0.74), vec3(0.79, 0.79, 0.81), vec3(0.89, 0.88, 0.86), // 2 steam
@@ -17,7 +17,8 @@ const vec3 PAINT[72] = vec3[](
 	vec3(0.17, 0.11, 0.10), vec3(0.31, 0.21, 0.16), vec3(0.46, 0.34, 0.25), vec3(0.62, 0.49, 0.37), // 14 earth
 	vec3(0.22, 0.25, 0.14), vec3(0.34, 0.37, 0.18), vec3(0.47, 0.50, 0.24), vec3(0.64, 0.66, 0.36), // 15 mire
 	vec3(0.16, 0.34, 0.55), vec3(0.42, 0.68, 0.86), vec3(0.74, 0.91, 0.98), vec3(0.97, 1.00, 1.00), // 16 ice
-	vec3(0.48, 0.13, 0.10), vec3(0.95, 0.43, 0.34), vec3(1.00, 0.74, 0.62), vec3(1.00, 0.97, 0.94)  // 17 coral
+	vec3(0.48, 0.13, 0.10), vec3(0.95, 0.43, 0.34), vec3(1.00, 0.74, 0.62), vec3(1.00, 0.97, 0.94), // 17 coral
+	vec3(0.08, 0.06, 0.08), vec3(0.80, 0.07, 0.11), vec3(1.00, 0.45, 0.26), vec3(1.00, 0.90, 0.72)  // 18 hunger: black, red, ember
 );
 
 // t from 0 to 1, cut into the four tones; `soft` is how much one runs into the next
@@ -29,7 +30,7 @@ vec3 paint(int which, float t, float soft) {
 }
 
 // What is light shines: its core is over 1 and blooms, its light tone is near it. 0 for paint that is matter.
-const float SHINES[18] = float[](1.0, 1.0, 0.0, 0.15, 0.1, 0.0, 0.15, 0.55, 1.0, 1.0, 0.0, 0.8, 0.9, 0.5, 0.0, 0.0, 0.5, 0.8);
+const float SHINES[19] = float[](1.0, 1.0, 0.0, 0.15, 0.1, 0.0, 0.15, 0.55, 1.0, 1.0, 0.0, 0.8, 0.9, 0.5, 0.0, 0.0, 0.5, 0.8, 0.8);
 
 vec3 shine(vec3 c, int which, float t, float much) {
 	return c * (1.0 + SHINES[which] * much * (0.35 * smoothstep(0.50, 0.60, t) + 1.9 * smoothstep(0.80, 0.86, t)));
