@@ -54,7 +54,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 	var from := {"team": 0, "owner": owner, "src": 0, "pos": at, "from": tick, "r": float(d.get("r", 1.0)), "power": k}
 	match k:
 		"p_gunships":
-			_call(owner, "chopper", 5, at, d.time, true)
+			_call(owner, "chopper", int(d.n), at, d.time, true)
 			if p.up("m_wings"):
 				_call(owner, "ambulance", 2, at, d.time, true)
 		"p_daybreak":
@@ -62,7 +62,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_wolves":
 			_call(owner, "wolf", 12 if d.time > 0 else mini(12, floori((p.supply_max - p.supply) * 2.0)), at, d.time, false)
 		"p_stampede":
-			_call(owner, "rhino", 4, at, d.time, false)
+			_call(owner, "rhino", int(d.n), at, d.time, false)
 			for u in units:
 				if u.owner == owner and not u.structure and not u.d.has("worker") and not u.d.has("resource"):
 					add_buff(u, "rush", d.time)
@@ -83,7 +83,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_dewfall":
 			for u in units:
 				if u.team == 0 and not u.structure and u.hp > 0.0 and not u.d.has("resource"):
-					cover(u, "dewfall", d.time, 200.0)
+					cover(u, "dewfall", d.time, d.shield)
 					if p.up("g_dew"):
 						u.energy = minf(u.energy_max, u.energy + 50.0)
 		"p_honey":
@@ -91,7 +91,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_barrage":
 			zones.append(from.merged({"k": "rain", "every": 5, "dmg": 50.0, "each": 1.6, "tone": "fire", "slow": p.up("m_tar") > 0, "until": tick + Defs.ticks(d.time), "sight": 6.0}))
 		"p_sunstrike":
-			zones.append(from.merged({"k": "rain", "every": 8, "dmg": 100.0, "each": 1.5, "tone": "gold", "stun": p.up("g_glare") > 0, "until": tick + 40, "sight": 5.0}))
+			zones.append(from.merged({"k": "rain", "every": 8, "dmg": 100.0, "each": 1.5, "tone": "gold", "stun": p.up("g_glare") > 0, "until": tick + int(d.n) * 8, "sight": 5.0}))
 		"p_bile_rain":
 			zones.append(from.merged({"k": "burn", "dps": 400.0 / 6.0, "twice": true, "tone": "leaf", "until": tick + 6 * TICK, "sight": 6.0}))
 		"p_sunbeam":

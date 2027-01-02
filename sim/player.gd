@@ -18,6 +18,8 @@ var busy_ups := {} # upgrade -> true while it is researched
 var power_at := {} # power -> tick it is ready
 var kinds := {} # unit -> its numbers, where a node has changed them
 var powers := {} # power -> its numbers, with the nodes
+var shut := {} # late unit -> the node that opens it, as long as that is not taken
+var mods := {} # what mastery points come to: dig, train, hero_back, guard; 1 if nothing
 var hero := 0
 var mate := 0 # the second Alpha, if there is one
 var mate_back := 0
@@ -45,6 +47,10 @@ func takes(piece: String, more := {}) -> void:
 			kinds[k] = kinds.get(k, Defs.UNITS[k]).duplicate()
 		kinds[c.gas].text = "Stands on a vent, and works by itself: no workers needed."
 		kinds[c.worker].text = "Builds, and mines ore. Two a patch are enough."
+
+
+func mod(what: String) -> float:
+	return mods.get(what, 1.0)
 
 
 func up(what: String) -> int:

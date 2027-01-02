@@ -40,6 +40,8 @@ func cast_error(u: Unit, a: String) -> String:
 
 
 func name_of(what: String) -> String:
+	if Defs.NODES.has(what):
+		return "the node " + Defs.NODES[what].name
 	return Defs.UPGRADES[what].name if Defs.UPGRADES.has(what) else Defs.UNITS[what].name
 
 

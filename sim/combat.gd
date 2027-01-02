@@ -512,7 +512,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 	if t.hp <= 0.0:
 		if t.team == 0 and not t.structure and not t.worker and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			var oath: bool = players[t.owner].up("g_oath") > 0
-			t.guard_t = tick + (30 if oath else 60) * TICK
+			t.guard_t = tick + int((30 if oath else 60) * TICK * players[t.owner].mod("guard"))
 			t.hp = 1.0
 			cover(t, "saved", 5.0, 100.0)
 			emit("saved", t.pos, {"u": t.id})
@@ -615,10 +615,10 @@ func kill(t: Unit, u: Unit) -> void:
 		var his: RefCounted = players[t.owner]
 		if his.hero == t.id:
 			his.hero = 0
-			his.hero_back = tick + 45 * TICK
+			his.hero_back = tick + int(45 * TICK * his.mod("hero_back"))
 		elif his.mate == t.id:
 			his.mate = 0
-			his.mate_back = tick + 45 * TICK
+			his.mate_back = tick + int(45 * TICK * his.mod("hero_back"))
 	_fell(t, u, tag)
 	if mission != null:
 		mission.fell(self, t, tag)

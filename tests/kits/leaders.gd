@@ -34,30 +34,126 @@ func t_data() -> void:
 	for me: String in Defs.COMMANDERS:
 		var c: Dictionary = Defs.COMMANDERS[me]
 		var his := Defs.NODES.keys().filter(func(k: String) -> bool: return Defs.NODES[k].of == me)
-		eq(his.size(), 12, me + " has twelve nodes")
-		for b: Array in c.branches:
-			for i in 4:
-				eq(his.filter(func(k: String) -> bool: return Defs.NODES[k].branch == b[0] and int(Defs.NODES[k].place) == i + 1).size(), 1, "%s %s %d" % [me, b[0], i + 1])
-		for k: String in c.powers:
-			ok(Defs.POWERS.has(k), k)
+		var of := func(kind: String) -> Array: return his.filter(func(k: String) -> bool: return Defs.NODES[k].kind == kind)
+		ok(his.size() >= 25 and his.size() <= 35, "%s has %d nodes" % [me, his.size()])
+		eq(of.call("centre").size(), 1, me + " stands in the middle")
+		eq(of.call("power").map(func(k: String) -> String: return Defs.NODES[k].opens).filter(func(k: String) -> bool: return k in c.powers).size(), c.powers.size(), me + ": a node for each power")
+		eq(of.call("power").filter(func(k: String) -> bool: return Defs.NODES[k].has("given")).map(func(k: String) -> String: return Defs.NODES[k].opens), [c.powers[0]], me + ": the first is given")
+		ok(of.call("mastery").size() * 30 > int(Defs.LEVELS.mastery.most), me + ": more room for mastery than points")
+		var met := {}
+		var next: Array = of.call("centre")
+		while not next.is_empty(): # as one comes to them before any point of mastery: those are ends only
+			var k: String = next.pop_back()
+			met[k] = true
+			if Defs.NODES[k].kind != "mastery":
+				next.append_array(Defs.near_of(k).filter(func(o: String) -> bool: return not met.has(o)))
+		eq(met.size(), his.size(), me + ": every node can be reached")
+		for a: String in his:
+			for b: String in his:
+				var far := Vector2(Defs.NODES[a].x, Defs.NODES[a].y).distance_to(Vector2(Defs.NODES[b].x, Defs.NODES[b].y))
+				ok(a == b or far >= 1.6, "%s lies on %s" % [a, b])
+			for b: String in Defs.NODES[a].near:
+				ok(b in his, "%s hangs on %s" % [a, b])
 		for k: String in c.shine:
 			ok(Defs.UNITS.has(k), k)
 		ok(c.title != "" and c.who.size() == 2 and c.rules.size() == 3 and c.signature.text != "", me + " is told")
+	var sim := ""
+	for f in DirAccess.get_files_at("res://sim"):
+		if f.ends_with(".gd"):
+			sim += FileAccess.get_file_as_string("res://sim/" + f)
 	for k: String in Defs.NODES:
 		var n: Dictionary = Defs.NODES[k]
 		ok(FileAccess.file_exists("res://art/hud/icons/%s.webp" % n.icon), "%s: no icon %s" % [k, n.icon])
-		for q: String in n.needs:
-			ok(Defs.NODES[q].branch == n.branch and Defs.NODES[q].of == n.of, k + " stands on its own branch")
-	eq(Defs.LEVELS.levels.size(), 12, "twelve levels")
+		ok(n.kind == "centre" or n.has("opens") or n.has("ups") or n.has("units") or n.has("power") or n.has("each") or 'up("%s")' % k in sim, k + " does nothing")
+		ok(not n.has("each") or n.kind == "mastery" and "%s" in n.text, k + ": a sum that is told")
+		for q: String in n.get("ups", []):
+			ok(Defs.UPGRADES.has(q), "%s: no upgrade %s" % [k, q])
+		for q: String in n.get("units", {}).keys() + n.get("each", {}).get("units", {}).get("of", []):
+			ok(Defs.UNITS.has(q), "%s: no unit %s" % [k, q])
+	eq(Defs.LEVELS.levels.size(), 15, "fifteen levels")
 	var page := FileAccess.get_file_as_string("res://docs/commanders.md")
-	for d: Dictionary in Defs.NODES.values() + Defs.COMMANDERS.values().map(func(c: Dictionary) -> Dictionary: return c.signature):
-		ok(d.text in page, "docs/commanders.md is not up to date, run tools/commanders.py: " + d.name)
+	for d: Dictionary in Defs.NODES.values().filter(func(n: Dictionary) -> bool: return n.kind in ["change", "unit"]) + Defs.COMMANDERS.values().map(func(c: Dictionary) -> Dictionary: return c.signature):
+		ok(d.text in page, "docs/commanders.md is not up to date, run tools/commanders.py: " + d.get("name", ""))
 	field("marshal", "gardener", "hard", ["m_shifts", "g_rest"])
 	eq([w.players[0].up("m_shifts"), w.players[0].up("g_rest"), w.players[1].up("g_rest")], [1, 0, 1], "each learns only his own")
 	field("marshal", "gardener", "hard", "all")
 	ok(w.players[0].up("m_flag") == 1 and w.players[1].up("g_noon") == 1, "or all")
 	field()
 	eq(Defs.UNITS.motor_pool.get("slots", 1), 1, "the numbers of the next game are as they were")
+	eq(Defs.UNITS.archer.hp, 45.0, "of units too")
+
+
+## A profile shuts what its tree has not opened yet.
+func t_profile() -> void:
+	with_profile("marshal", {})
+	eq(w.players[0].c.powers, ["p_standard"], "the first power alone")
+	eq(w.command(0, {"c": "power", "k": "p_gunships", "p": MID}), "Not yours", "no other")
+	give("h_heavy")
+	house("motor_pool", -25)
+	var yard := house("drill_yard")
+	eq(w.command(0, {"c": "train", "b": [yard.id], "k": "cruiser"}), "Needs the node Cruisers", "a late unit stays shut")
+	eq(w.command(0, {"c": "train", "b": [yard.id], "k": "skyhawk"}), "", "the others do not")
+	with_profile("marshal", {"m_gunships": 1, "u_cruiser": 1, "m_y_fire": 30, "m_y_soldiers": 10, "m_y_dig": 20, "m_y_train": 30, "m_y_machines": 30})
+	eq(w.players[0].c.powers, ["p_standard", "p_gunships"], "a node opens a power, in the bar's order")
+	eq(w.power_data(0, "p_gunships").cd, 105.0, "30 points, 30% sooner")
+	eq(Defs.POWERS.p_gunships.cd, 150.0, "only his")
+	eq(mine("archer").hp_max, 45.0 * 1.05, "10 points, 5% more health")
+	eq(w.players[0].mod("dig"), 1.1, "20 points, 10% more ore")
+	eq(w.d_of(0, "howitzer").w[0].cd, 0.74 / 1.15, "machines shoot faster")
+	eq(w.d_of(1, "howitzer").w[0].cd, 0.74, "nobody else's")
+	house("motor_pool", -25)
+	yard = house("drill_yard")
+	give("h_heavy")
+	eq(w.command(0, {"c": "train", "b": [yard.id], "k": "cruiser"}), "", "and a late unit")
+	eq(yard.queue[0].total, 64.0 * 0.85, "15% sooner")
+	with_profile("gardener", {"g_dewfall": 1, "g_y_shield": 30, "g_y_speed": 30, "g_y_oath": 30})
+	var a := mine("thornblade")
+	eq(a.shield_max, 65.0, "30% more shield")
+	eq(w.speed_of(a), 3.15 * 1.12, "12% faster")
+	w.hurt(a, 999.0, null)
+	eq(a.guard_t, w.tick + 840, "saved again after 42 s")
+	with_profile("shepherd", {"s_y_alpha": 30, "s_early": 1})
+	house("great_den")
+	w.players[0].hero_back = 0
+	run(0.2)
+	eq(w.players[0].hero_level, 3, "begins at level 3")
+	w.kill(w.unit(w.players[0].hero), null)
+	eq(w.players[0].hero_back, w.tick + 630, "back after 31.5 s")
+
+
+func with_profile(me: String, points: Dictionary) -> void:
+	field(me, "marshal", "hard", points)
+	rich()
+
+
+## Changes that are only numbers of a power.
+func t_numbers() -> void:
+	with("marshal", ["m_far", "m_seven", "m_dawn", "m_stim", "m_servos"])
+	call_in("p_standard")
+	var a := mine("archer", 10.5)
+	run(1)
+	eq(a.m_attack, 1.2, "Tall Mast")
+	call_in("p_gunships")
+	eq(all("chopper").size(), 7, "Full Squadron")
+	eq(w.power_data(0, "p_daybreak").first, 180.0, "Early Dawn")
+	eq(cast(a, "stim"), "", "Double Rations")
+	with("shepherd", ["s_six", "s_wide", "s_cloud", "s_legs"])
+	call_in("p_stampede")
+	eq(all("rhino").size(), 6, "The Whole Herd")
+	call_in("p_honey")
+	call_in("p_bile_rain")
+	eq(w.zones.filter(func(z: Dictionary) -> bool: return z.k in ["honey", "burn"]).map(func(z: Dictionary) -> float: return z.r), [8.0, 7.0], "wider")
+	eq(w.speed_of(mine("wolf", 20, 20)), 6.61, "Born Runners", 0.02)
+	with("gardener", ["g_wide", "g_morning", "g_heavy", "g_thick"])
+	call_in("p_field")
+	eq(w.fields[0][1], 8.0, "Deep Beds")
+	var t := mine("thornblade", 12)
+	call_in("p_dewfall")
+	eq(t.extra, 300.0, "Long Night")
+	heard.clear()
+	call_in("p_sunstrike", 15)
+	run(4)
+	eq(count("strike"), 8, "Every Window")
 
 
 # --- the Marshal ---

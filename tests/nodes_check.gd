@@ -1,6 +1,6 @@
 extends SceneTree
-## godot --headless --path . -s tests/nodes_check.gd [-- me=shepherd]: each commander with each of his full branches and with all twelve nodes
-## through 100 s of one fight, with every power as it is ready and everybody who falls made good by foes without end: no script error, nothing that
+## godot --headless --path . -s tests/nodes_check.gd [-- me=shepherd]: each commander as at level 1, with two trees of sixteen points laid
+## at random, full of mastery, and with all nodes, through 100 s of one fight, with every power as it is ready and everybody who falls made good by foes without end: no script error, nothing that
 ## grows for ever, no number out of bounds, and the same game twice.
 
 const Bench := preload("res://tests/kits/bench.gd")
@@ -20,16 +20,36 @@ func _init() -> void:
 	for me: String in t.Defs.COMMANDERS:
 		if want != "" and me != want:
 			continue
-		var sets := {"no node": []}
-		for b: Array in t.Defs.COMMANDERS[me].branches:
-			sets[b[1]] = t.Defs.NODES.keys().filter(func(k: String) -> bool: return t.Defs.NODES[k].of == me and t.Defs.NODES[k].branch == b[0])
-		sets["all"] = "all"
+		var sets := {"level 1": {}, "a tree": _grown(t.Defs, me, 1), "another": _grown(t.Defs, me, 2), "all": "all"}
 		for name: String in sets:
 			var first := _fight(me, name, sets[name])
 			if name == "all":
 				ok(first == _fight(me, name, sets[name]), me + ", all: the same game twice")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad else 0)
+
+
+## Sixteen points laid beside one another, and ninety of mastery.
+func _grown(d: GDScript, me: String, seed_: int) -> Dictionary:
+	var luck := RandomNumberGenerator.new()
+	luck.seed = seed_
+	var out := {}
+	var has: Array = d.NODES.keys().filter(func(k: String) -> bool: return d.NODES[k].of == me and (d.NODES[k].kind == "centre" or d.NODES[k].has("given")))
+	var left := 16
+	var more := 90
+	while true:
+		var next: Array = d.NODES.keys().filter(func(k: String) -> bool:
+			return not k in has and d.near_of(k).any(func(o: String) -> bool: return o in has) and (more >= 30 if d.NODES[k].kind == "mastery" else left >= int(d.NODES[k].cost)))
+		if next.is_empty():
+			return out
+		var k: String = next[luck.randi() % next.size()]
+		out[k] = int(d.NODES[k].max)
+		has.append(k)
+		if d.NODES[k].kind == "mastery":
+			more -= 30
+		else:
+			left -= int(d.NODES[k].cost)
+	return out
 
 
 func ok(yes: bool, what: String) -> void:
