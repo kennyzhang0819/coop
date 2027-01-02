@@ -108,7 +108,7 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 		var least := INF
 		for q: Dictionary in m.marks(w):
 			var v: Array = m.hamlets.filter(func(x: Dictionary) -> bool: return x.at == q.p)
-			var need := 70.0 if v.is_empty() else float(v[0].d.guard) * float(m.d.guards[w.difficulty]) / 20.0 + 5.0
+			var need := 70.0 if v.is_empty() else _needs(v[0].hold) if v[0].has("hold") else float(v[0].d.guard) * float(m.d.guards[w.difficulty]) / 20.0 + 5.0
 			if army < need or q.what == "lair" and m.is_night:
 				continue
 			var far: float = q.p.distance_to(mid) + (0.0 if v.is_empty() or v[0].d.road < 0 else 25.0 * v[0].d.road)
@@ -158,6 +158,10 @@ func _open_line(y: float) -> bool:
 	return w.mission.holds.all.any(func(h: Dictionary) -> bool: return h.taken and h.name in need)
 
 
+func _needs(h: Dictionary) -> float:
+	return minf((h.most * 1.1 + h.guns.size() * 2.5) * (0.5 + 0.17 * h.tier) * float(o.dare), float(o.cap) * 0.8)
+
+
 ## The strongholds: the nearest it can take, and until then it waits at home. `INF` if it is too weak for any: to the camps.
 func _next_hold(army: float, mid: Vector2, _home: Vector2) -> Vector2:
 	var best := {}
@@ -165,8 +169,7 @@ func _next_hold(army: float, mid: Vector2, _home: Vector2) -> Vector2:
 	for h: Dictionary in w.mission.holds.all:
 		if h.taken:
 			continue
-		var need: float = (h.most * 1.1 + h.guns.size() * 2.5) * (0.5 + 0.17 * h.tier) * float(o.dare)
-		need = minf(need, float(o.cap) * 0.8)
+		var need := _needs(h)
 		if army < (need * 0.5 if h.at.distance_to(mid) < 24.0 else need):
 			continue
 		var far: float = h.at.distance_to(mid) + h.tier * 12.0

@@ -23,7 +23,7 @@ func add(w: RefCounted, name: String, size: String, tier: int, at: Vector2, face
 		face = _front(w, at)
 	var h := {"id": 0, "name": name, "size": size, "tier": tier, "at": at, "r": float(s.r), "face": face, "guns": [], "houses": [], "hedge": [], "squads": [], "road": "", "boss": 0, "most": 0, "again": 0, "seen": false, "taken": false, "hot": -999}
 	_clear_camps(w, at, h.r + 5.0)
-	for q: Array in s.houses:
+	for q: Array in s.houses + w.mission.d.get("hold_houses", {}).get(size, []):
 		_put(w, h.houses, q, h)
 	var share: float = d.guns[w.difficulty]
 	for i: int in s.guns.size():
@@ -227,6 +227,8 @@ func _replace(w: RefCounted, h: Dictionary, hole: RefCounted) -> void:
 
 
 func _take(w: RefCounted, h: Dictionary) -> void:
+	if h.taken:
+		return
 	h.taken = true
 	h.seen = true
 	for id: int in h.hedge:
@@ -234,7 +236,7 @@ func _take(w: RefCounted, h: Dictionary) -> void:
 			w.kill(w.unit(id), null)
 	var pays: Array = w.mission.d.get("hold_pays", {}).get(h.size, d.sizes[h.size].pays)
 	w.mission.pay(w, pays)
-	w.mission.say(w, "%s is taken, +%d ore, +%d oil" % [_titled(h), pays[0], pays[1]], "nest", h.at)
+	w.mission.say(w, "%s: taken, +%d ore, +%d oil" % [_titled(h), pays[0], pays[1]], "nest", h.at)
 	w.emit("held", h.at, {"id": h.id, "name": h.name, "size": h.size, "n": taken()})
 	w.mission.held(w, h)
 

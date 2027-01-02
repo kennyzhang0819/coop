@@ -59,6 +59,7 @@
 "hold_bodies": 0.8,
 "houses": [],
 "holds": "map",
+"hold_more": {"the signal box": {"road": "along line 1"}, "the western yard": {"road": "along line 1"}, "the eastern bridge": {"road": "over the eastern bridge"}, "the furnace height": {"road": "over the eastern bridge"}, "the scales": {"road": "from the south west"}, "the slag bank": {"road": "from the south west"}},
 "loot": 0.12,
 "lives": {"casual": 6, "normal": 5, "hard": 4, "brutal": 3},
 "trains": [
