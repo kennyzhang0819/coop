@@ -7,7 +7,7 @@ const Keys := preload("res://view/keys.gd")
 const CELLS := 12
 const BACK := 11
 # the build menu, in this order; anything else a race builds comes after
-const FIRST: Array[String] = ["citadel", "ore_drill", "oil_pump", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "gnawer", "bile_pump", "bone_altar", "bloomwood", "ore_root", "sap_tap", "bower", "spore_house", "loom", "ring_dock"]
+const FIRST: Array[String] = ["ore_drill", "oil_pump", "citadel", "archer_range", "counting_house", "motor_pool", "drill_yard", "gnawer", "bile_pump", "great_den", "bone_altar", "ore_root", "sap_tap", "bloomwood", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
@@ -156,7 +156,7 @@ func houses() -> Array:
 
 func _menu(out: Array) -> void:
 	var all := houses()
-	for i in all.size():
+	for i in mini(all.size(), BACK):
 		out[i] = all[i]
 	out[BACK] = _plain("back", "cancel", "Escape", "Cancel" if not play.orders.aim.is_empty() else "Back", "", play.orders.quit if play.orders.aim.is_empty() else func() -> void: play.orders.quit_aim())
 
@@ -176,9 +176,17 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
+	var waits: int = play.me().plans.filter(func(q: Dictionary) -> bool: return q.k == k).size()
+	if waits > 0:
+		s.badge = str(waits)
+		s.more = "%d wait for ore. Right click: call them off" % waits
+		s.alt = func() -> void:
+			for q: Dictionary in play.me().plans.filter(func(o: Dictionary) -> bool: return o.k == k):
+				play.tell({"c": "unplan", "p": q.p})
+	return s
 
 
 # --- abilities ---

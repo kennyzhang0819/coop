@@ -33,6 +33,10 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
 
+## The build menu
+
+Workers are gone; what one builds is a round button over the grid at the right, key B, always there and always in the same place ([open](images/hud/stroke-build-1280x720.jpg)). It puts all houses of the faction into the grid in the place of the commands, the drill and the pump first (`houses()` in `view/card3d.gd`, `view/hud/build.gd`); who is selected stays selected. They stay with a house in hand, after placing it and while one presses the minimap; B, the button, Escape (first what is in hand) and a press elsewhere bring the commands back. Drills that wait for ore are a number on the drill's square, and the right button on it calls them off. Army, hero and bowers stand to the left of the button. **Nothing opens over the minimap** (the owner, 2 January 2027). `tests/controls_check.gd`.
+
 ## The screen before a game
 
 `view/hud/prepare.gd`: [the page](images/hud/prepare.jpg), [its choices and tooltips](images/hud/prepare-open.jpg). The owner's arrangement (2 January 2027): hardly any text. **At rest no sentence stands on it**; what something does is told when one points at it, or goes to it with the keys. It fills the window and has a measure of its own, whatever size the HUD is set to. The tree on it: `view/hud/tree.gd`, plain for now.
