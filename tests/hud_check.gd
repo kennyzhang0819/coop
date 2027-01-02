@@ -45,7 +45,7 @@ func _pictures() -> void:
 				none.append(all[k].icon)
 	for k: String in D.UNITS:
 		var d: Dictionary = D.UNITS[k]
-		if not d.has("resource") and not d.has("ghost") and Brush.tex("faces/" + d.art) == null:
+		if not d.has("resource") and not d.has("ghost") and Brush.tex("faces/" + d.face) == null:
 			none.append(d.art)
 	for n: String in ["arrow", "arrow_red", "arrow_green", "arrow_gold", "aim_red", "aim_hit", "aim_green", "aim_cast", "aim_dim"]:
 		if Brush.tex("pointers/" + n) == null:

@@ -74,7 +74,7 @@ func hear(w: RefCounted) -> void:
 				if e.a == "blink":
 					_blinked(w, e)
 			"fire":
-				if e.kind in ["rhino", "pack_alpha"] and fx.luck() < 0.5:
+				if fx.fights_as(w.Defs.UNITS[e.kind], e.kind) in ["rhino", "pack_alpha"] and fx.luck() < 0.5:
 					_bit(w, e)
 			"die":
 				_fell(w, e)

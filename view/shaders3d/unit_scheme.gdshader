@@ -1,13 +1,14 @@
 shader_type spatial;
 render_mode specular_disabled, ambient_light_disabled;
 #include "painted_light.gdshaderinc"
-// An experiment (docs/schemes.md): a painted unit in the two colours and the light of its commander. `skin` is the picture that
-// tools/scheme_masks.py makes: light and shade, how much is the second colour, the light, and 1 less the player's accent.
+// A painted unit in the two colours and the light of its commander (docs/schemes.md), else like unit_painted.gdshader. `skin` is the picture
+// that tools/scheme_masks.py makes: light and shade, how much is the second colour, the light, and 1 less the player's accent; both full: cut away.
 
 uniform sampler2D skin : filter_linear_mipmap_anisotropic;
 uniform vec3 first[3] : source_color; // dark, itself, light
 uniform vec3 second[3] : source_color;
 uniform vec3 shines : source_color = vec3(1.0);
+uniform float rim = 0.0; // a dark body catches the light of its scheme at the edge, or it is lost on dark ground
 uniform float vary = 1.0; // how much a colour wanders from warm to cool, and from the feet to the head
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap_anisotropic; // the larger forms only
 uniform sampler2D stuff : filter_linear_mipmap_anisotropic; // hollows, metal, under 0.5 how much light comes through, light
@@ -47,6 +48,9 @@ vec3 toned(vec3 dark, vec3 mid, vec3 bright, float t) {
 
 void fragment() {
 	vec4 c = texture(skin, UV);
+	if (c.b > 0.5 && c.a < 0.5) {
+		discard;
+	}
 	vec4 s = texture(stuff, UV);
 	NORMAL_MAP = vec3(texture(bumps, UV).xy, 1.0);
 	NORMAL_MAP_DEPTH = 1.5;
@@ -70,6 +74,8 @@ void fragment() {
 	float shine = s.a * mix(0.04, 1.0, life) * (1.0 - 0.8 * soot);
 	ALBEDO *= 1.0 - shine;
 	EMISSION = mix(EMISSION, shines * glow, shine);
+	float edge = 1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	EMISSION += mix(second[1], shines, 0.35) * rim * 0.34 * smoothstep(0.55, 0.95, edge) * life * (1.0 - soot) * (1.0 - shine);
 	BACKLIGHT = vec3(max(0.49 - s.b, 0.0) * 2.0);
 	ROUGHNESS = 1.0;
 	if (veins > 0.0) {

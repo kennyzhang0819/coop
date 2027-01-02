@@ -244,7 +244,7 @@ func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
 		"beasts", "blight": # swells out of the ground
 			var beat: float = 1.0 + 0.03 * sin(fx.now * 6.0)
 			if fx.luck() < delta * 5.0:
-				fx.puff(Looks.DROP, at + fx.spread(u.r, 0.4), Vector3(0, 1.6, 0), 0.16, 0.08, 0.6, Looks.tone("bile"), 5, 1)
+				fx.puff(Looks.DROP, at + fx.spread(u.r, 0.4), Vector3(0, 1.6, 0), 0.16, 0.08, 0.6, Looks.tone("bile") if u.d.scheme == "" else Units.Hd.Schemes.of(u.d).second, 5, 1)
 			return Vector3.ONE * lerpf(0.35, 1.0, k) * Vector3(beat, 2.0 - beat, beat)
 		"plants":
 			fx.mark_now(Looks.HASTE, at, u.r * 1.05, Looks.tone("cyan"), fposmod(fx.now * 0.12, 1.0))

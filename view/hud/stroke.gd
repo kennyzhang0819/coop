@@ -416,7 +416,7 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool, dull: bool) -> void:
 		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.WARN, 0.8))
 	elif lit:
 		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.GOLD, 0.34))
-	Brush.picture(ci, Brush.kind(o.d.art), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
+	Brush.picture(ci, Brush.kind(o.d.face), pic, Color.WHITE if lit or not dull else Color(0.84, 0.82, 0.9))
 	if lit: # one line over all of them, since they stand side by side
 		ci.draw_rect(Rect2(r.position, Vector2(r.size.x, maxf(1.0, px(1.6)))), Brush.GOLD)
 	var line := Rect2(r.position.x + px(1), r.end.y - px(1) - thick, r.size.x - px(2), thick)

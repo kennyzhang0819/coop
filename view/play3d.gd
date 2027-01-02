@@ -190,7 +190,7 @@ func heard() -> void:
 					note(e.pos)
 			"built":
 				if e.owner == 0:
-					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].art), Brush.CREAM, e.pos)
+					hud.tell(world.name_of(e.kind) + " finished", Brush.kind(world.Defs.UNITS[e.kind].face), Brush.CREAM, e.pos)
 					note(e.pos)
 			"known":
 				if e.owner == 0:

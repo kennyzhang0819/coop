@@ -295,6 +295,11 @@ static func race_of(u: RefCounted) -> String:
 	return u.d.flesh
 
 
+## Whose blows and shots a kind has: a commander's own kind fights as the one it is made from.
+static func fights_as(d: Dictionary, kind: String) -> String:
+	return d.get("from", kind)
+
+
 # --- what happened in a tick ---
 
 ## Once after each step.

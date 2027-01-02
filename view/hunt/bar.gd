@@ -93,7 +93,7 @@ func _monster(w: RefCounted, m: RefCounted, delta: float) -> void:
 	var r := px(FACE / 2.0)
 	var box := Rect2(mid - Vector2(r, r), Vector2(r, r) * 2.0)
 	Brush.frame(self, "a_dab", box.grow(px(7)))
-	Brush.picture(self, Brush.kind(w.Defs.UNITS[me.c.hero.kind].art), box.grow(-px(13)), Color.WHITE if h != null else Color(0.3, 0.3, 0.34))
+	Brush.picture(self, Brush.kind(w.Defs.UNITS[me.c.hero.kind].face), box.grow(-px(13)), Color.WHITE if h != null else Color(0.3, 0.3, 0.34))
 	var part: float = h.hp / h.hp_max if h != null else 0.0
 	_life = maxf(part, _life - delta * 0.5) if Settings.motion and h != null else part
 	var ring := r - px(3)
@@ -152,7 +152,7 @@ func _round(mid: Vector2, r: float, pic: String, key: String, id: String, can: b
 func _call(w: RefCounted, t: Dictionary, n: int, mid: Vector2, b: float) -> void:
 	var kind: String = t.kind
 	var locked: bool = t.err.begins_with("Needs")
-	_round(mid, b, Brush.kind(t.art), "" if locked else str(n), kind, t.err == "", t.left if t.charges == 0 and not locked else 0.0, t.back)
+	_round(mid, b, Brush.kind(w.Defs.UNITS[t.kind].face), "" if locked else str(n), kind, t.err == "", t.left if t.charges == 0 and not locked else 0.0, t.back)
 	if locked: # the size it waits for
 		Brush.text(self, mid, t.err.get_slice("size ", 1), hud.font_px(22), EMBER, 0, true, true)
 	else:
