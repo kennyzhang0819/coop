@@ -25,7 +25,9 @@ func begin(o: Dictionary) -> void:
 		cap = int(o.get("cap", mission.d.get("cap", cap)))
 		if mission.d.get("ready", false):
 			o["ready"] = true
-	var land_of: String = o.get("mission", "") if mission == null else mission.d.map
+	var land_of: String = o.get("mission", "") if mission == null else o.get("land", mission.d.map) # a trial map of the same name
+	if mission != null: # what differs on a land that is not its own
+		mission.d.merge(mission.d.get("on", {}).get(land_of, {}), true)
 	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
 	var first: Array = [450, 150] if o.get("ready", false) else [Defs.RULES.start.ore, Defs.RULES.start.oil]
 	for i in 3:
