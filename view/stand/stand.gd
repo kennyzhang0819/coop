@@ -10,6 +10,8 @@ const Tree_ := preload("res://view/stand/tree.gd")
 const Top := preload("res://view/stand/top.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const EMBER := Color("ff8a5c")
+const SOON := 0.45 # seconds a click may come before its skill is ready
+const HELD := 180 # milliseconds until a held button means a way and not a target
 const STEER := 90 # milliseconds between two walks while the right button is held
 
 var play: Node
@@ -28,6 +30,8 @@ var _had := 0 # the hero one had in hand
 var _flash := {} # skill -> when it was used
 var _down := false # the right button is held: he goes where the pointer goes
 var _led := 0
+var _since := 0 # when it went down
+var _soon := {} # a skill clicked a moment too early: {c, until}
 
 
 func _init(p: Node) -> void:
@@ -125,15 +129,26 @@ func take(k: String) -> void:
 		arm = {}
 		return
 	var err: String = m.skill_error(w, k)
-	if err != "" and err != "Cannot do that now": # in the air from a leap one can take the next in hand
+	if err != "" and err != "Cannot do that now" and not (err == "Not ready yet" and _left(k) < 1.0): # in the air from a leap one can take the next in hand, and just before it is ready
 		hud.error(err)
 		arm = {}
 		return
 	arm = {"skill": k}
 
 
+func _left(k: String) -> float:
+	for s: Dictionary in m.skills(w):
+		if s.k == k:
+			return s.left
+	return 99.0
+
+
 func _go() -> void:
 	var c := {"c": "skill", "k": arm.skill, "p": play.board.cam.pick(play.orders.mouse)}
+	if m.skill_error(w, arm.skill) == "Cannot do that now" or _left(arm.skill) > 0.0 and _left(arm.skill) < SOON:
+		_soon = {"c": c, "until": Time.get_ticks_msec() + SOON * 1000.0 + 100.0}
+		arm = {}
+		return
 	if play.tell(c) == "": # or it stays in hand
 		_flash[c.k] = Time.get_ticks_msec()
 		arm = {}
@@ -152,6 +167,7 @@ func _button(e: InputEventMouseButton) -> bool:
 				return true
 	if arm.is_empty():
 		if e.button_index == MOUSE_BUTTON_RIGHT:
+			_since = Time.get_ticks_msec()
 			_down = play.orders.aim.is_empty() and not hud.solid(e.position)
 			return false
 		return play.orders.aim.is_empty() and not hud.solid(e.position) # there is nobody else to take in hand
@@ -173,12 +189,19 @@ func _process(delta: float) -> void:
 	if h != null and h.id != _had: # he is there, or there again
 		_had = h.id
 		play.select.put([h.id])
+	if not _soon.is_empty():
+		if Time.get_ticks_msec() > _soon.until:
+			_soon = {}
+		elif m.skill_error(w, _soon.c.k) == "":
+			play.tell(_soon.c)
+			_flash[_soon.c.k] = Time.get_ticks_msec()
+			_soon = {}
 	if h != null and Time.get_ticks_msec() - _led > STEER:
 		_led = Time.get_ticks_msec()
 		var p: Vector2 = play.board.cam.pick(play.orders.mouse)
 		if "_light" in m and not m._light.is_empty():
 			w.command(0, {"c": "lead", "p": p})
-		if _down and not hud.solid(play.orders.mouse) and play.select.at(play.orders.mouse) == null:
+		if _down and not hud.solid(play.orders.mouse) and Time.get_ticks_msec() - _since > HELD:
 			w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": p}})
 	var cam: Node = play.board.cam
 	if _was != Vector2.INF and cam.target.distance_to(_was) > 0.05:
