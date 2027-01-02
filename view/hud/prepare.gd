@@ -247,10 +247,12 @@ func _figure(me: String) -> void:
 		Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[me].hall].art), show.grow(-120 * k))
 		return
 	# his picture shows People.WHOLE: laid so that it has the figure's place and size
-	var cell: float = v.y / CUT[1]
+	var cut := _cut()
+	var cell: float = v.y / cut[1]
 	var high: float = People.WHOLE[1] * cell
 	var s := Vector2(high * t.get_width() / t.get_height(), high)
-	var r := Rect2(Vector2(mid - s.x / 2.0, v.y / 2.0 + (CUT[0] - People.WHOLE[0]) * cell - s.y / 2.0), s)
+	var r := Rect2(Vector2(mid - s.x / 2.0, v.y / 2.0 + (cut[0] - People.WHOLE[0]) * cell - s.y / 2.0), s)
+	r.position.y = minf(r.position.y, 0.0) # a feather ends at its upper edge
 	menu.draw_texture_rect(t, r, false)
 	var cloth := Brush.tex("people/dye/" + me)
 	if cloth != null:
@@ -272,7 +274,6 @@ func _alive(me: String, wide: Vector2i) -> bool:
 		if not _person.show_one(me, Dyes.owner(0)):
 			_away()
 			return false
-		_person.look(CUT)
 		_who = me
 		_dye = Dyes.owner(0)
 		_rest = 0.0
@@ -280,6 +281,7 @@ func _alive(me: String, wide: Vector2i) -> bool:
 		return false # he is drawn by the next time
 	if _person.size != wide:
 		_person.size = wide
+		_person.look(_cut())
 	_rest += clampf((now - _at) / 1000.0, 0.0, 0.1)
 	_at = now
 	if _rest > LOOKS and _person.play.current_animation == "idle":
@@ -295,6 +297,13 @@ func _away() -> void:
 		_person.queue_free()
 	_person = null
 	_who = ""
+
+
+## In a window higher than 16:9 more of him is seen instead of a larger one, who would stand over the left half.
+func _cut() -> Array:
+	var v: Vector2 = menu.hud.view
+	var high: float = CUT[1] * maxf(1.0, v.y / (v.x * 0.5625))
+	return [CUT[0] + (high - CUT[1]) * 0.3, high]
 
 
 func _tiles(me: String, x: float, y: float) -> void:
@@ -365,7 +374,7 @@ func _tip_power(q: Dictionary, x: float) -> void:
 	var w := 340.0
 	var film := w * 9.0 / 16.0
 	var h := film + 46.0 + Brush.lines(q.text, font(16), (w - 32) * k).size() * 19.5 + 8.0
-	var y := clampf(q.y - h / 2.0, M, size.y - M - h)
+	var y := clampf(q.y - 25.0, M, size.y - M - h) # from the icons down, so that his face stays free
 	glass(x, y, w, h)
 	glass(x, y, w, h) # twice: it lies over the figure
 	_film(q, R(x + 2, y + 2, w - 4, film))

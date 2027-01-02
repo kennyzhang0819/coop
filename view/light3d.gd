@@ -89,11 +89,6 @@ func _brush(look: Dictionary) -> void:
 		sun.shadow_blur = p.blur
 
 
-## The land's own light again, after a page that had another.
-func repaint() -> void:
-	_brush(_look)
-
-
 ## Also when the player has chosen another quality.
 func again() -> void:
 	Quality.apply(get_viewport(), env, sun, _painted)
