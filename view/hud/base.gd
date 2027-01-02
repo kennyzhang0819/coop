@@ -314,7 +314,7 @@ func ally() -> Dictionary:
 	if w.players[1].commander == "" or not w.units.any(func(u: RefCounted) -> bool: return u.owner == 1):
 		return {}
 	var p: RefCounted = w.players[1]
-	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].art), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
+	return {"id": "ally", "pic": Brush.kind(w.Defs.UNITS[p.c.hall].face), "col": colour_of_owner(1), "act": _to_ally, "tip": func() -> Dictionary:
 		return {"name": "Your ally, " + p.c.name, "lines": [["Ore", str(int(p.ore))], ["Oil", str(int(p.gas))], ["Army", "%d/%d" % [ceili(p.supply), p.supply_max]]]}}
 
 
@@ -383,7 +383,7 @@ func group_list() -> Array:
 		var life_ := 0.0
 		for id: int in who:
 			var o: RefCounted = play.world.unit(id)
-			lead[o.d.art] = lead.get(o.d.art, 0) + 1
+			lead[o.d.face] = lead.get(o.d.face, 0) + 1
 			life_ += o.hp / o.hp_max / who.size()
 		var best: String = lead.keys()[0]
 		for k: String in lead:
@@ -407,7 +407,7 @@ func helpers() -> Array:
 	if play.me().c.has("hero"):
 		var h: RefCounted = w.unit(play.me().hero)
 		var left: float = (play.me().hero_back - w.tick) * w.DT
-		out.append({"id": "hero", "pic": Brush.kind(w.Defs.UNITS[play.me().c.hero.kind].art), "text": str(ceili(maxf(0.0, left))) if h == null else "", "col": Brush.CREAM, "act": func() -> void: minimap._hero(h),
+		out.append({"id": "hero", "pic": Brush.kind(w.Defs.UNITS[play.me().c.hero.kind].face), "text": str(ceili(maxf(0.0, left))) if h == null else "", "col": Brush.CREAM, "act": func() -> void: minimap._hero(h),
 			"tip": func() -> Dictionary: return {"name": w.Defs.UNITS[play.me().c.hero.kind].name + ", level %d" % play.me().hero_level}, "life": h.hp / h.hp_max if h != null else 0.0})
 	return out
 
@@ -417,7 +417,7 @@ func colour_of(o: RefCounted) -> Color:
 
 
 func face_of(o: RefCounted) -> String:
-	return Brush.kind(o.d.art) if not o.d.has("resource") else Brush.icon("ore" if o.d.resource == "ore" else "oil")
+	return Brush.kind(o.d.face) if not o.d.has("resource") else Brush.icon("ore" if o.d.resource == "ore" else "oil")
 
 
 ## Its bars: [now, most, colour], health first.
@@ -517,7 +517,7 @@ func work_of(o: RefCounted) -> Dictionary:
 	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not w.hatches(o) or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
-		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))
+		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].face))
 	return out
 
 
@@ -532,7 +532,7 @@ func rows_of(o: RefCounted) -> Array:
 		var q: Dictionary = o.queue[i]
 		var up: bool = q.has("up")
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
-		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
+		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.face), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
 			"tip": func() -> Dictionary: return {"name": d.name}})
 	if o.built >= 1.0 and o.cargo.is_empty() and not w.hatches(o) and not w.grows(o) and not o.d.makes.is_empty():
 		for i in range(o.queue.size(), PLACES):
@@ -540,7 +540,7 @@ func rows_of(o: RefCounted) -> Array:
 	for id: int in o.cargo:
 		var c: RefCounted = w.unit(id)
 		if c != null:
-			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.art), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
+			out.append({"id": "in%d" % id, "pic": Brush.kind(c.d.face), "part": c.hp / c.hp_max, "live": true, "col": Brush.life(c.hp / c.hp_max),
 				"tip": func() -> Dictionary: return {"name": c.d.name}})
 	return out
 

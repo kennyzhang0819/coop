@@ -248,7 +248,7 @@ func _figure(me: String) -> void:
 		return
 	var t := Brush.tex("people/" + me)
 	if t == null:
-		Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[me].hall].art), show.grow(-120 * k))
+		Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[me].hall].face), show.grow(-120 * k))
 		return
 	# his picture shows People.WHOLE: laid so that it has the figure's place and size
 	var cut := _cut()

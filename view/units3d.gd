@@ -658,13 +658,14 @@ func _turning(o: Dictionary, u: RefCounted) -> bool:
 
 
 ## Loads what these kinds of unit look like, so that nobody's first coming stops the game.
-static func warm(arts: Array, say := Callable()) -> void:
+## schemes: what some of them wear (view/schemes.gd).
+static func warm(arts: Array, say := Callable(), schemes := {}) -> void:
 	for i in arts.size():
 		if say.is_valid() and i % 3 == 0:
 			say.call("Units", float(i) / arts.size())
 		if Hd.has(arts[i]):
 			for j in 3:
-				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0)).free()
+				Hd.make(Hd.pick(arts[i], j), dye_of(Hd.pick(arts[i], j), 0), 1.0, schemes.get(arts[i], {})).free()
 		else:
 			_model(arts[i])
 

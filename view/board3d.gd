@@ -133,7 +133,12 @@ func open(name: String) -> void:
 	clock.take(world)
 	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of), _told_of(setup.mission))
 	dress()
-	Units.warm(_who_may_come(), wait.say)
+	var worn := {}
+	for p: RefCounted in world.players:
+		for d: Dictionary in World.Defs.UNITS.values():
+			if d.scheme != "" and d.scheme == p.commander:
+				worn[d.art] = Units.Hd.Schemes.of(d)
+	Units.warm(_who_may_come(), wait.say, worn)
 	wait.done()
 	play.begin()
 	if stress != null:
