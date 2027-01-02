@@ -400,7 +400,7 @@ func _facts(u: Unit) -> void:
 	u.sight = u.d.sight
 	u.pen = 0.0
 	if u.structure:
-		u.pen = 0.0 if u.armed else CLASS * (2.0 if u.d.has("drill") else 3.0) # a raid goes for the drills first
+		u.pen = 0.0 if u.armed or u.d.has("siege") else CLASS * (2.0 if u.d.has("drill") else 3.0) # a raid goes for the drills first
 	elif not (u.armed or _dangerous(u.d)):
 		u.pen = CLASS * 2.0
 		u.hurts = 7
