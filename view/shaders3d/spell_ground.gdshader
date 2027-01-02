@@ -171,6 +171,23 @@ void fragment() {
 		e = (0.84 - ragged - fade * 0.9) * 0.5;
 		float lip = smoothstep(0.42, 0.50, ragged), lit = dot(normalize(q + 0.0001), vec2(-0.66, -0.75)); // the far wall is in the light, the near rim too
 		t = lip > 0.5 ? 0.52 + 0.24 * lit + (fine - 0.5) * 0.5 : 0.18 - 0.35 * lit * smoothstep(0.1, 0.42, ragged);
+	} else if (shape == 12) { // a mouth in the land: black, teeth turned inwards like the blades of a shutter, embers far down; it shuts at the end
+		float open = (1.0 - pow(1.0 - min(1.0, p * 14.0), 3.0)) * (1.0 - smoothstep(0.66, 1.0, p));
+		float rag = (g(vec2(an * 0.9 + seed * 5.0, seed)) - 0.5) * 0.16 + 0.035 * sin(an * 7.0 + seed * 20.0);
+		float R = (0.88 + rag) * (0.25 + 0.75 * open);
+		e = min(R - d, 0.2) - (1.0 - open) * 0.10;
+		float hot = smoothstep(0.58, 0.05, d / max(R, 0.01)) * (1.0 - smoothstep(0.25, 0.80, p));
+		t = 0.10 + 0.95 * hot + (fine - 0.5) * 0.25 * hot;
+		for (int j = 1; j >= 0; j--) { // two rows, the outer one over the inner
+			float many = parts - float(j) * 4.0, foot = R * (j == 0 ? 0.97 : 0.66), lng = R * mix(j == 0 ? 0.95 : 0.62, j == 0 ? 0.33 : 0.20, open); // shut, they meet in the middle
+			float l = clamp((foot - d) / max(lng, 0.01), 0.0, 1.0), k = (an + l * 0.34) / 6.2832 * many + float(j) * 0.5 + seed;
+			float off = (fract(k) - 0.5) * 2.0, w = 0.60 * pow(1.0 - l, 0.8), rim = (w - abs(off)) * d * 3.1416 / many;
+			if (l < 1.0 && d < foot && rim > 0.0) {
+				t = rim < 0.014 ? 0.05 : j == 1 ? 0.33 : 0.40 + 0.14 * step(0.25, off / max(w, 0.01)) * -1.0 + 0.45 * smoothstep(0.50, 1.0, l);
+				t = max(t, 0.33 * step(0.014, rim));
+			}
+		}
+		soft = 0.05;
 	} else if (shape == 13) { // ice: plates with straight edges, shot out from the middle
 		vec2 m = q * r * 0.95;
 		vec2 id = floor(m), f = fract(m);
@@ -240,7 +257,7 @@ void fragment() {
 	t = clamp(t, 0.0, 1.0);
 	vec3 c = pow(paint(which, t, soft) * tint.rgb, vec3(2.2));
 	cover *= rest;
-	bool quick = shape == 0 || shape == 1 || shape == 6 || shape == 7 || shape == 16;
+	bool quick = shape == 0 || shape == 1 || shape == 6 || shape == 7 || shape == 12 || shape == 16;
 	ALBEDO = fogged(shine(c, which, t, quick ? 1.0 : 0.25), spot) * cover;
 	ALPHA = shape == 8 ? 0.0 : cover; // light adds itself to the ground
 	PREMUL_ALPHA_FACTOR = 1.0;
