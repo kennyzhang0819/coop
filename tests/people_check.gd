@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/people_check.gd: every commander of art3d/people/ stands up with his clips, goes round without a
-## jump, and has his pictures with the cloth apart.
+## jump, and has his pictures with the cloth apart. His copy of the light finds what it includes.
 
 const People := preload("res://view/people3d.gd")
 const DIR := "res://art3d/people/"
@@ -47,7 +47,13 @@ func _one(name: String) -> void:
 	_want(p.play.current_animation == "idle", name + " goes on breathing afterwards")
 	p.dye(Color.RED)
 	var box: AABB = (p.body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.get_aabb()
-	_want(box.end.y > 1.95 and box.end.y < 2.35 and box.size.z < 2.0, "%s: does not fit the frame, %s" % [name, box])
+	var wide: float = p.seen.window[1] * 1.2 if p.seen.has("window") else 2.0 # the right part of a window of 16:9
+	_want(box.end.y > 1.95 and box.end.y < 2.35 and box.size.z < wide, "%s: does not fit the frame, %s" % [name, box])
+	if p.seen.has("lamps"):
+		_want(p._ember >= 0 and p._lamps.size() == p.seen.lamps.size(), name + " burns")
+	for s: Shader in People._shaders.values(): # without a card nobody says that it does not compile
+		for line in s.code.split("\n"):
+			_want(not line.begins_with("#include") or line.contains("res://"), "%s: a light that is not found: %s" % [name, line])
 	for k: String in PICTURES:
 		for d: String in ["", "dye/"]:
 			var path := "res://art/hud/people/%s%s%s.webp" % [d, name, k]

@@ -3,7 +3,7 @@ extends SceneTree
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . -s tools/hud/people.gd -- marshal shepherd gardener
 ## Writes art/hud/people/<name>.webp (1100 x 1400), <name>_round.webp (256) and <name>_small.webp (128), without the owner's cloth, and that
 ## cloth in white under the same name in art/hud/people/dye/: Brush.picture lays it over in the player's colour. gold=1: in one piece.
-## look=<out.png>: only a picture to judge, with at=<clip>:<moment>,... from=<folder> dye=<colour> near=1 (the head) high=<pixels> yaw=<degrees>
+## look=<out.png>: only a picture to judge, with at=<clip>:<moment>,... from=<folder> dye=<colour> near=1 (the head) high=<pixels> yaw=<degrees> ground=<colour>
 
 const People := preload("res://view/people3d.gd")
 const Dyes := preload("res://view/dyes.gd")
@@ -17,7 +17,7 @@ var who := People.new()
 
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
-	var said := {"from": "res://art3d/people", "out": "res://art/hud/people", "look": "", "at": "idle:0", "dye": Dyes.CHOICE.gold.to_html(false), "near": "0", "high": "900", "yaw": "20", "gold": "0"}
+	var said := {"from": "res://art3d/people", "out": "res://art/hud/people", "look": "", "at": "idle:0", "dye": Dyes.CHOICE.gold.to_html(false), "near": "0", "high": "900", "yaw": "20", "gold": "0", "ground": "4a4440"}
 	var names: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
@@ -34,16 +34,17 @@ func _init() -> void:
 			printerr("FAIL no model of ", name)
 			quit(1)
 			return
+		await process_frame # before it he takes no pose
 		if said.look != "":
 			for at: String in said.at.split(","):
 				_pose(at.get_slice(":", 0), float(at.get_slice(":", 1)))
 				var high := int(said.high)
-				looks.append(await _shot(People.HEAD if said.near == "1" else People.WHOLE, Vector2i(high if said.near == "1" else high * 11 / 14, high)))
+				looks.append(await _shot(who.seen.get("head", People.HEAD) if said.near == "1" else who.seen.get("whole", People.WHOLE), Vector2i(high if said.near == "1" else high * 11 / 14, high)))
 			continue
 		_pose("idle", 0.0)
 		DirAccess.make_dir_recursive_absolute(said.out + ("/dye" if said.gold != "1" else ""))
 		for c: String in CUTS:
-			var see: Array = WIDE.get(name, CUTS[c][0]) if c != "" else CUTS[c][0]
+			var see: Array = who.seen.get("head", WIDE.get(name, CUTS[c][0])) if c != "" else who.seen.get("whole", CUTS[c][0])
 			if said.gold == "1":
 				(await _shot(see, CUTS[c][1])).save_webp("%s/%s%s.webp" % [said.out, name, c], true, 0.90)
 				continue
@@ -57,7 +58,7 @@ func _init() -> void:
 		print("  ", name)
 	if said.look != "":
 		var out := Image.create_empty(looks[0].get_width() * looks.size(), looks[0].get_height(), false, Image.FORMAT_RGBA8)
-		out.fill(Color("4a4440"))
+		out.fill(Color(said.ground))
 		for i in looks.size():
 			out.blend_rect(looks[i], Rect2i(Vector2i.ZERO, looks[i].get_size()), Vector2i(i * looks[i].get_width(), 0))
 		out.convert(Image.FORMAT_RGB8)
@@ -81,7 +82,7 @@ func _shot(cut: Array, size: Vector2i) -> Image:
 
 func _pose(clip: String, t: float) -> void:
 	who.play.play(clip)
-	who.play.seek(minf(t, 0.999) * who.play.get_animation(clip).length, true)
+	who.play.seek(clampf(t, 0.0005, 0.999) * who.play.get_animation(clip).length, true)
 	who.play.pause()
 
 

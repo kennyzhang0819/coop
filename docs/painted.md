@@ -245,6 +245,18 @@ People from the hips up, large, in `art3d/people/`: `python3.13 tools/models_hd/
 
 Skin has two clear tones laid by plain planes, lines of age are drawn, paint on it is opaque. Clips: `idle`, and `chosen`, the gesture. Check: `tests/people_check.gd`.
 
+### Who is no person
+
+![The Long Hunger on the prepare page](images/commander-hunger.jpg)
+
+The Long Hunger (`hunger.py`, `hunger_moves.py`, art `hunger`, after [its sketch](sketches.md)) has no eyes and no cloth: black, red and one ember light, never the player's colour. It is seen whole, so the measure above does not hold for it; what differs stands as `page` in its `.json`, written by its script:
+
+- `whole`, `window`, `head`, `tile`: how it is cut for the picture, the prepare page, the round pictures and the tile; `eye`: from which side, from how high (degrees) and how wide the lens is; `pool`: the light behind it on the page.
+- `lit`, `shade`, `sun`, `floor`: its own sun, with real darks; `rim` and `gloss`: the red edge, and the strokes of white on what is wet (`people_rim.gdshader`).
+- `lamps`, in the colour `light`: they hang in the throat and light teeth, horns and legs from within. They burn, and the painted embers glow, as strongly as the bone `ember` is large, so the clips lead the light.
+
+One horn is baked and every other horn, tooth and claw wears its picture, bent along another path (`Horns`). Each of the seventeen over the mouth is a chain of four bones, told folded and open (`fold`): one number lays them. Clips: `idle` (it breathes and drips, and once the horns lift and lie down one after another), `look`, `chosen` (it opens, stones and embers go in, it swallows).
+
 ## The colours of the Beasts
 
 The older Beasts wear their owner's colour on mane, quills, shell or wings, as they always did. The newer ones have it on a thing that somebody tied on, about a tenth of what one sees, and colours of their own beside it; none of these is a colour a player can choose, or violet. Measured with `tools/team_share.gd`.
