@@ -67,6 +67,8 @@ func begin(o: Dictionary) -> void:
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
 		_lay_camps(land_of)
+	if mission == null and map.has("walls"): # a mission lays them itself
+		load("res://sim/fort.gd").lay(self)
 	if mission != null:
 		mission.begin(self)
 	recount()

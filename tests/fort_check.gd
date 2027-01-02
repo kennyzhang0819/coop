@@ -2,7 +2,6 @@ extends SceneTree
 ## The fortress of the Last Stand: its pieces, its gates, breaches, and the allies who hold it. godot --headless --path . -s tests/fort_check.gd
 
 const World := preload("res://sim/world.gd")
-const Fort := preload("res://sim/fort.gd")
 var bad := 0
 
 
@@ -14,7 +13,6 @@ func ok(yes: bool, what: String) -> void:
 func land() -> World:
 	var w := World.new()
 	w.begin({"mission": "last_gate", "commanders": ["marshal"], "seed": 5})
-	Fort.lay(w)
 	return w
 
 
