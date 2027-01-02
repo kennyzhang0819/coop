@@ -23,6 +23,7 @@ var _click_spot := Vector2.ZERO
 var _key_at := -9999
 var _key := 0
 var _back_to: Array = [] # who was selected when B was pressed
+var _lent := 0 # the worker B has taken
 var _last_hall := 0
 var _last_idle := 0
 var _ping_key := 0 # held down, and the wheel of pings with it
@@ -41,39 +42,51 @@ func take_aim(a: Dictionary) -> void:
 	_stuck = false
 
 
-func quit_aim() -> void:
+func quit_aim(back := true) -> void:
 	var was: bool = aim.get("t", "") == "build"
 	aim = {}
 	_stuck = false
-	if was:
-		_end_building()
+	if was or not back:
+		_end_building(back)
 
 
-## B from anywhere: the nearest hall, whose grid holds all one can build; and afterwards back to who was selected.
+## B from anywhere: the worker who can be spared nearest to the view, with his page of houses; afterwards he goes back to his work, and
+## who was selected is selected again.
 func build_page() -> void:
-	var all: Array = play.select.halls().filter(func(u: RefCounted) -> bool: return u.built >= 1.0)
-	if all.is_empty():
+	var men: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.worker and u.hp > 0.0 and u.inside == 0)
+	if men.is_empty():
 		return
+	var near: Vector2 = play.board.cam.target
+	var far := func(u: RefCounted) -> float: # one with nothing to do comes first, then one who carries nothing; who is on his way to build last
+		return u.pos.distance_to(near) + (-30.0 if u.orders.is_empty() else 0.0) + (12.0 if u.carry > 0 or u.hidden > 0.0 else 0.0) + (99.0 if _builds(u) else 0.0)
+	men.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return far.call(a) < far.call(b))
 	var was: Array = play.select.ids.duplicate()
-	if not (was.size() == 1 and play.world.unit(was[0]) in all):
-		var near: Vector2 = play.board.cam.target
-		all.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return a.pos.distance_squared_to(near) < b.pos.distance_squared_to(near))
-		play.select.put([all[0].id])
-		_back_to = was
-	play.card.page = ""
+	play.select.put([men[0].id])
+	_back_to = was
+	_lent = men[0].id
+	play.card.page = "build"
 
 
-func _end_building() -> void:
+static func _builds(u: RefCounted) -> bool:
+	return u.orders.any(func(o: Dictionary) -> bool: return o.t == "build")
+
+
+func _end_building(back := true) -> void:
+	var him: RefCounted = play.world.unit(_lent)
+	if him != null and _builds(him) and him.orders[-1].t == "build":
+		play.world.command(0, {"c": "order", "units": [_lent], "o": {"t": "gather"}, "q": true})
 	var who := _back_to.filter(func(id: int) -> bool: return play.world.unit(id) != null)
+	var lent := _lent != 0
 	_back_to = []
+	_lent = 0
 	play.card.page = ""
-	if not who.is_empty():
+	if lent and back:
 		play.select.put(who)
 
 
 ## Everything open is closed: the aim and the page of the card.
 func quit() -> void:
-	quit_aim()
+	quit_aim(false)
 	if play.card != null:
 		play.card.page = ""
 
@@ -242,7 +255,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 				if err == "":
 					play.marks.flash(t, t.team == 0 and ab.aim != "enemy")
 		"build":
-			err = play.tell({"c": "build", "k": aim.k, "p": snap(aim.k, p)})
+			err = play.tell({"c": "build", "k": aim.k, "p": snap(aim.k, p), "units": play.select.ids_of(play.select.mine().filter(func(u: RefCounted) -> bool: return u.worker)), "q": shift})
 		"warp":
 			err = play.tell({"c": "warp", "k": aim.k, "p": p})
 		"power":
@@ -647,7 +660,7 @@ func _escape() -> void:
 	var s: Dictionary = play.card.by_key("Escape")
 	if not aim.is_empty():
 		quit_aim()
-	elif s.get("id", "") != "back" and not _back_to.is_empty() and play.select.ids.size() == 1 and play.select.them()[0].d.get("hall", false):
+	elif _lent != 0 and play.select.ids == [_lent]:
 		_end_building()
 	elif not s.is_empty():
 		do(s)

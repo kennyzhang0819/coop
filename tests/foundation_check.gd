@@ -67,8 +67,8 @@ func _init() -> void:
 		if w.build_error(0, "counting_house", p) == "":
 			at = p
 			break
-	ok(w.command(0, {"c": "build", "k": "counting_house", "p": at}) == "", "a building is ordered")
-	run(w, 35)
+	ok(w.command(0, {"c": "build", "k": "counting_house", "p": at, "units": w.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0).map(func(u: RefCounted) -> int: return u.id)}) == "", "a worker is told to build")
+	run(w, 42)
 	ok(w.has_built(0, "counting_house"), "and stands")
 
 	w = game("trains", ["marshal", "gardener"])

@@ -380,6 +380,8 @@ func _act(u: Unit) -> void:
 			over = _roll(u, o)
 		"mine":
 			over = _mine(u, o)
+		"build":
+			over = _put_up(u, o)
 	if over and not u.orders.is_empty() and u.orders[0] == o:
 		u.orders.pop_front()
 		u.path_to = Vector2.INF

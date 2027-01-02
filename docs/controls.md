@@ -37,7 +37,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | A S H P M | F X Z P M | attack, stop, hold, patrol, move |
 | Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
 | G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
-| B | B | the nearest hall, whose grid is the build menu; afterwards who was selected is selected again |
+| B, V | the same | with a worker selected: his page of houses, and the advanced ones. B with anybody else selected takes a worker near by; afterwards he goes back to work and who was selected is selected again |
 | W | Y | all Bowers, unless the card has that key |
 | Alt+Q W E R | Alt+Q F E R | the commander's powers |
 | G | G | workers: back to work. So does a right click on ore, a pump or the hall |
@@ -67,7 +67,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | `pick3d.gd` | who is under a point of the screen: whose model is hit first, else whose middle is nearest, a little beside it at most; a building also by its footprint |
 | `select3d.gd` | who is selected, groups. `play.select.has`, `.hover` for whoever wants to draw something by it |
 | `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
-| `card3d.gd` | what the fifteen squares hold. A new building goes on the second page unless it is in `BASIC` |
+| `card3d.gd` | what the fifteen squares hold. A new building is on a worker's first page, with `late` in its data on the second |
 | `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
 | `hud/` | the HUD, docs/hud.md. A part draws itself and lists what can be pressed in `spots` |
 | `hud/brush.gd` | colours, fonts, pictures |

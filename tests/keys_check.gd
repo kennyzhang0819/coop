@@ -123,7 +123,7 @@ func _cards(me: String) -> void:
 		if u == null:
 			continue
 		play.select.put([u.id])
-		for page: String in (["", "larvae"] if d.get("hall", false) else [""]):
+		for page: String in (["", "larvae"] if d.get("hall", false) else ["", "build", "late"] if d.has("worker") else [""]):
 			for q: Array in SETS:
 				Keys.use(q[0], q[1])
 				play.card.page = page

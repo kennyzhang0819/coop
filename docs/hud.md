@@ -24,7 +24,7 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 - **What only one kind learns is on that kind's own card**, in the bottom row (`for` in data/upgrades.json); the house of research does the work wherever it stands, and teaches itself only what all have. Texts speak of the kind in the plural, so that nobody takes it for this one alone.
 - **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and a twelfth stands in the last cell until Cancel needs it, then where something is known or on its way. Nothing is ever left out ([halls and research buildings](images/hud/cards.jpg)). Last cell: back, cancel, the last one out of the queue.
-- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then, from the next row, its own things (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
+- **Workers build**: Build and Build Advanced in the third row of a worker's card open a page of houses each, what cannot be had yet dim with its reason, Back in the last cell. A hall's card has only what it trains and can do (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
 - **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot.
 - In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
@@ -120,9 +120,10 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## A building in hand
 
-`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
+`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, one more with Shift, not enough ore, and where it fits](images/hud/placing.jpg).
 
-- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; fields for Plants. **Not enough**: amber on good ground, with what is missing.
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Not enough**: amber on good ground, with what is missing.
+- Where a worker is still to begin one, its plot lies on the ground in green.
 - What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
 - The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
 

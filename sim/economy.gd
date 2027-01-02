@@ -179,7 +179,7 @@ func cancel(b: Unit, i: int) -> String:
 		stop_egg(b)
 		return ""
 	if b.built < 1.0:
-		pay(b.owner, b.d.cost, -1.0)
+		pay(b.owner, b.d.cost, -float(Defs.RULES.scrap))
 		kill(b, null)
 		return ""
 	if i < 0:
@@ -429,7 +429,9 @@ func place_error(owner: int, kind: String, center: Vector2, known := true) -> St
 		var vent := vent_at(center)
 		if vent == null:
 			return "Must stand on a vent"
-		return ""
+		if known and knows[int(center.x) + int(center.y) * size.x] == 0:
+			return "Not explored"
+		return "Its guards hold it" if vent.tag == "node" else ""
 	for y in range(plot_.position.y, plot_.end.y):
 		for x in range(plot_.position.x, plot_.end.x):
 			var c := Vector2i(x, y)
@@ -446,8 +448,7 @@ func place_error(owner: int, kind: String, center: Vector2, known := true) -> St
 	return ""
 
 
-## Why a player cannot put up a building there, or "". Halls go wherever one sees; all else near a hall or a pump one holds, Plants
-## in any field as well.
+## Why a player cannot put up a building there, or "". Wherever one has been and there is room.
 func build_error(owner: int, kind: String, center: Vector2) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
 	if d.race != players[owner].c.race or not d.has("structure") or d.cost[0] <= 0 or d.has("shelf"):
@@ -456,19 +457,27 @@ func build_error(owner: int, kind: String, center: Vector2) -> String:
 	if miss != "":
 		return "Needs " + name_of(miss)
 	var err := place_error(owner, kind, center)
-	if err != "":
-		return err
-	if d.get("hall", false):
-		return "" if seen_at(center) else "Needs sight there"
-	return "" if near_base(owner, kind, center) else "Too far from your base"
+	return err if err != "" else IN_THE_WAY if not d.has("gas") and _who_stays(owner, plot(kind, center)) != null else ""
 
 
-func near_base(owner: int, kind: String, center: Vector2) -> bool:
-	for b in _houses:
-		if b.owner == owner and b.built >= 1.0 and (b.d.get("hall", false) or b.tag == "node") and b.hp > 0.0:
-			if b.pos.distance_to(center) <= float(Defs.RULES.build_near if b.tag != "node" else Defs.RULES.build_near_node):
-				return true
-	return Defs.UNITS[kind].race == "plants" and in_field(center)
+const IN_THE_WAY := "Somebody stands there"
+
+
+func _on_plot(rect: Rect2i) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for t in 2:
+		for o in near(Vector2(rect.get_center()), rect.size.length() * 0.5 + 2.0, t):
+			if not o.structure and not o.air and o.inside == 0 and rect.has_point(Vector2i(o.pos.floor())):
+				out.append(o)
+	return out
+
+
+## Who will not step aside for a house: a foe one sees, and whoever is dug in.
+func _who_stays(owner: int, rect: Rect2i) -> Unit:
+	for o in _on_plot(rect):
+		if o.team != players[owner].team and can_see(players[owner].team, o) or o.team == players[owner].team and (o.stays or o.planted):
+			return o
+	return null
 
 
 ## Why a house cannot be put up there just now, or "": the place first, then the money.
@@ -477,14 +486,69 @@ func build_why(owner: int, kind: String, center: Vector2) -> String:
 	return err if err != "" else can_pay(owner, Defs.UNITS[kind].cost)
 
 
+## One of these workers goes there and lays the foundation: who has the fewest houses ahead of him, the nearest of those.
+## It is paid when he begins.
 func _tell_build(owner: int, c: Dictionary) -> String:
+	var him: Unit = null
+	var low := Vector2.INF
 	var p := on_grid(c.k, c.p)
+	for id: int in c.get("units", []):
+		var u := unit(id)
+		if u != null and u.owner == owner and u.worker and u.hp > 0.0 and u.inside == 0 and not u.mirage:
+			var ahead := u.orders.filter(func(o: Dictionary) -> bool: return o.t == "build")
+			var from: Vector2 = ahead[-1].p if not ahead.is_empty() else u.pos
+			var much := Vector2(ahead.size(), from.distance_squared_to(p))
+			if him == null or much < low:
+				him = u
+				low = much
 	var err := build_why(owner, c.k, p)
-	if err != "":
-		return err
-	pay(owner, Defs.UNITS[c.k].cost)
-	raise(owner, c.k, p)
+	if err != "" or him == null:
+		return err if err != "" else "Needs a worker"
+	var o := {"t": "build", "k": c.k, "p": p}
+	him.wake = 0
+	if c.get("q", false) and not him.orders.is_empty() and him.orders[0].t != "mine":
+		him.orders.append(o)
+		return ""
+	stop_cast(him)
+	him.orders = [o]
+	him.hidden = 0.0
+	him.holds = false
+	him.tgt = 0
+	him.path_to = Vector2.INF
 	return ""
+
+
+## A worker on his way to where a house is to stand. True when it is begun, or cannot be.
+func _put_up(u: Unit, o: Dictionary) -> bool:
+	var rect := plot(o.k, o.p)
+	var d: Vector2 = (u.pos - o.p).abs()
+	var far := maxf(d.x - rect.size.x * 0.5, d.y - rect.size.y * 0.5)
+	if far < 5.0 and _each(u, 10):
+		for m in _on_plot(rect):
+			if m != u and m.owner == u.owner and not m.stays and not m.planted and m.orders.is_empty():
+				var out := near_free(o.p + (m.pos - o.p).normalized() * (rect.size.length() * 0.5 + m.r + 0.5))
+				m.orders = [{"t": "move", "p": out}]
+				m.wake = 0
+	if far > u.r + 0.6 and not (go(u, o.p, 0.3, minf(rect.size.x, rect.size.y) * 0.5 + u.r + 0.2) and far < 3.0):
+		if not u.moving and not u.rooted and not u.stunned:
+			o["tries"] = o.get("tries", 0) + 1
+		if o.get("tries", 0) > 3 * TICK:
+			_refuse(u, o, "Cannot get there")
+			return true
+		return false
+	u.moving = false
+	var err := build_why(u.owner, o.k, o.p)
+	if err != "":
+		_refuse(u, o, err)
+		return true
+	pay(u.owner, Defs.UNITS[o.k].cost)
+	u.face = (o.p - u.pos).angle()
+	raise(u.owner, o.k, o.p)
+	return true
+
+
+func _refuse(u: Unit, o: Dictionary, why: String) -> void:
+	emit("refused", o.p, {"owner": u.owner, "u": u.id, "k": o.k, "why": why})
 
 
 func vent_at(p: Vector2) -> Unit:

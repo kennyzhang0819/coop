@@ -1,13 +1,13 @@
 extends SceneTree
 ## The HUD over one moment of a fight on the painted moor:
 ## xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/hud_shot.gd -- pack=0 map=moor [keep=<dir>] <scene>[,tip][,open][,wet=60][,foe_aimed|friend_aimed|ground_aimed]:<out.png> ...
-## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad too_far again (Shift, the third of three); houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
+## Scenes: idle one small army house queue build alike spread foe ore crowd mixed (24 of the newest painted kinds) settings keys lost, and a spell in hand: ground line unit far no; a building in hand: fits poor ground_bad again (Shift, the third of three); houses (six, two of them idle) two_hundred (of fourteen kinds) refused; goals; title start sandbox (the page before a game) end pinged wheel allied: the pages, a ping of each kind, the ping in the making, the ally's stock; theirs: spells of both sides on the ground. tip: with a tooltip; open: with a kind
 ## unfolded; wet: so many ms after it was selected. The land is drawn once a scene and kept in `keep`, the HUD is drawn over it.
 ## Prints how much of the screen the HUD covers.
 
 const MID := Vector2(96, 36)
 ## A building in hand: what, and where from the middle of the hall.
-const PLACES := {"fits": ["archer_range", Vector2(7, 7)], "poor": ["archer_range", Vector2(7, 7)], "ground_bad": ["archer_range", Vector2(7, 1)], "too_far": ["archer_range", Vector2(17, 8)],
+const PLACES := {"fits": ["archer_range", Vector2(7, 7)], "poor": ["archer_range", Vector2(7, 7)], "ground_bad": ["archer_range", Vector2(7, 1)],
 	"again": ["counting_house", Vector2(8, 7)]}
 ## A spell in hand: who casts it, where he stands, what, where the pointer is (both from MID).
 const SPELLS := {
@@ -294,7 +294,7 @@ func _building(scene: String) -> void:
 		_mage["again"] = 0
 		world.players[0].ore = 2000.0
 		for p: Vector2 in [Vector2(4, 11), Vector2(4, 7)]:
-			print("  built: ", world.command(0, {"c": "build", "k": "counting_house", "p": at + p}))
+			world.raise(0, "counting_house", world.on_grid("counting_house", at + p))
 		board.units.show_all(world, 1.0, true, 0.05)
 	play.orders.take_aim({"t": "build", "k": PLACES[scene][0]})
 	var p: Vector2 = at + PLACES[scene][1]
@@ -474,5 +474,6 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"build":
+		"build", "late":
 			play.orders.build_page()
+			play.card.page = scene

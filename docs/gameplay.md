@@ -32,8 +32,8 @@ Pictures, and films with `clip=`: `tools/play_shot.gd`.
 | --- | --- |
 | Army | At most 200 a player, workers included, from the first second to the last (`army_cap`; the owner's decision). A worker or an Archer counts 1, a Howitzer 3, a Thunderer, Cruiser or Rhino 6, a Pollen Mother 6, the Canopy Ark 8 |
 | Ore and oil | Eight patches and two vents a base. One worker digs at a patch at a time, the next waits or takes a free one: 16 bring 920 a minute, 24 bring 1140, more bring nothing. A pump takes three, 158 a minute. 5 ore and 4 oil a trip. Patches hold 1800 and 900 in turn, a vent 2250; a patch used up is gone, a pump run dry says so |
-| Workers | 50 ore, 12 s, at any hall (for Beasts out of a larva), as many as one likes. New ones go to the ore of their hall by themselves, unless its rally point says otherwise: on ore or a pump they work there. Sent to ore as a group they spread over its patches. They take what they dig to the nearest hall, so a new base needs somebody sent to it. Whoever has nothing to do stands about, and the strip counts them (`F4`). Foes and guards shoot them after whoever fights; guards leave alone who is at work. They build and repair nothing |
-| Building | The player places the houses himself (the owner's decision, 1 January 2027). `B` from anywhere, a click within 15 cells of a hall, paid at once. It rises by itself. Plants also in any field. Called off: all comes back |
+| Workers | 50 ore, 12 s, at any hall (for Beasts out of a larva), as many as one likes. New ones go to the ore of their hall by themselves, unless its rally point says otherwise: on ore or a pump they work there. Sent to ore as a group they spread over its patches. They take what they dig to the nearest hall, so a new base needs somebody sent to it. Whoever has nothing to do stands about, and the strip counts them (`F4`). Foes and guards shoot them after whoever fights; guards leave alone who is at work. They build, and repair nothing |
+| Building | By workers, as in StarCraft II (the owner, 2 January 2027: "put building back on the workers"). A worker's card has Build (`B`) and Build Advanced (`V`): what needs another house first is advanced (`late` in the data). He walks there, lays the foundation, pays then, and is free again at once; the house rises by itself. One rule for all three factions. Shift gives him several and the way back to his ore. Anywhere one has been and there is room: no distance to a hall. Our own who stand there step aside, a foe or who is dug in does not. If he dies on the way nothing was paid; if the place is taken or the ore gone when he comes, he says so. `B` with no worker selected takes one near by, who goes back to work by himself. Called off while it rises: 75% comes back |
 | Houses | Few (the owner's decision, 1 January 2027). Humans: Citadel, Archery Hall, Motor Pool, Sky Yard, and the War College to learn in. Beasts: Great Den and Bone Altar. Plants: Bloomwood, Bower, Loom, Ring Dock and Spore House. No houses for defence for now: towers, the Safehouse and the Dew Still are on the shelf |
 | Learning | One house a faction teaches everything, three things side by side, five places in its queue; a second one learns three more. What does not fit on its card takes the cell of something that is known or still locked. The Beasts' den itself grows twice (Deep Den, Ancient Den) |
 | Great units | Come late: Thunderer and Cruiser need Heavy Works, Sun Reed, Storm Lotus, Pollen Mother and Canopy Ark need Old Growth, each 150/150 and 60 s. Beasts' middle ones need the Deep Den (200/150, 80 s), Rhino, Brood Moth and Bloodsucker the Ancient Den (300/300, 115 s) |
@@ -57,7 +57,7 @@ Guards mind nobody until somebody hits them or casts at them, then the whole cam
 | **Bog Hexer**, imps and wolves, 3 | 150 ore, 75 oil | 1:50 | he calls for 4 s, then three Runners come. 120 damage in that time breaks it off and he staggers |
 | **Stone Brothers**, 3 | 200 ore, 200 oil, and a vent | 3:00 | side by side they take a third of the damage: pull them 7 cells apart |
 
-The Brothers' vent gets a pump by itself, 160 oil a minute, and one may build beside it. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
+The Brothers' vent gets a pump by itself, 160 oil a minute. When the Brothers come back they go for it, with 15 s of warning: hold it or lose it.
 
 Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camps.gd`. What floats over houses and camps: `view/signs.gd`.
 
@@ -73,7 +73,7 @@ Numbers: `data/rules.json`, `data/camps.json`. Code: `sim/economy.gd`, `sim/camp
 
 **On the shelf** (`"shelf": true` in `data/units.json` and `upgrades.json`): cannot be built or learned, but numbers, pictures and models stay, so taking the word away brings one back: Gun Locker, Smelter, Vault, Brood Pit, Puffer Pit, Warren, Kennel, Milk Den, Flue, Rhino Cavern, Lattice, Mirror Court, Recall Lotus, Halo Shrine, Sundial, First Light; Guard Tower, Safehouse, Whip Worm, Dart Nest, Pitcher, Dew Still; Watch Drills.
 
-Building and repairing by workers; Cellars, Blowflies (the Gazer now hatches directly, 100 ore and 50 oil), Glass Buds as supply and as power; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
+Repairing by workers; Cellars, Blowflies (the Gazer now hatches directly, 100 ore and 50 oil), Glass Buds as supply and as power; Loaders, Quicken, feeding the den (three buttons one had to remember every half minute; dens grow larvae faster instead); the rally button. The Glass Bud comes only from Seed a Field.
 
 ## Open
 
