@@ -41,6 +41,7 @@ func _init() -> void:
 		"rules": rules()
 		"idle": idle()
 		"won": won()
+		"push": push()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
@@ -171,3 +172,19 @@ func won() -> void:
 	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "me=gardener", "difficulty=normal"], out)
 	ok("WON" in out[0], "a scripted Gardener wins on Normal")
 	ok(not "SCRIPT ERROR" in out[0], "without errors")
+
+
+## On the land to push into (data/maps/foundry_push.json): nothing of the Blight in our base, later lines behind strongholds, a road that
+## grows weaker.
+func push() -> void:
+	var w := World.new()
+	w.begin({"game": "freight", "land": "foundry_push", "commanders": ["marshal"], "seed": 1, "difficulty": "normal"})
+	var m: RefCounted = w.mission
+	var home := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	ok(w.map.tracks.size() == 3 and m.holds.all.size() == 15 and home.x > 120.0 and home.y > 120.0, "three lines, 15 strongholds, and one starts at the lower right")
+	ok(not w.units.any(func(u: RefCounted) -> bool: return u.owner == 2 and not u.camp and u.pos.distance_to(home) < 40.0), "no foe in the base")
+	var heard := run(w, 131)
+	ok(said(heard, "wave").size() == 1 and "south west" in said(heard, "wave")[0].text, "the first raid names its road")
+	ok(m.holds.road_left("along line 1") == 1.0, "roads are whole")
+	heard = run(w, 130)
+	ok(said(heard, "rolling").size() == 1 and "near line" in said(heard, "rolling")[0].text, "the first train rolls on the near line")
