@@ -74,7 +74,7 @@ func t_larvae() -> void:
 	w.recount()
 	eq(w.command(0, {"c": "train", "b": [d.id], "k": "wolf"}), "No larvae", "each needs a larva")
 	run(7.1)
-	eq(d.larvae, 1, "one in 7 s")
+	eq(d.larvae, 1, "one in 5 s")
 	run(50)
 	eq(d.larvae, 6, "six at most")
 	var had: float = w.players[0].supply
@@ -268,6 +268,7 @@ func build(k: String, p: Vector2, more := {}) -> String:
 
 
 func t_workers() -> void:
+	field("humans") # the Marshal's pumps want nobody
 	var us := mines(4, 4)
 	eq(at_each(), [1, 1, 1, 1], "they spread, one a patch")
 	run(30)
@@ -369,6 +370,7 @@ func t_workers_are_sent() -> void:
 
 
 func t_mined_out() -> void:
+	field("humans")
 	var us := mines(2, 4)
 	var patch := all("ore")
 	patch[0].left = 10
@@ -570,7 +572,18 @@ func t_queue_shared_out() -> void:
 			w.command(0, {"c": "train", "b": [u.id], "k": "archer"})
 	var had := c.queue.size()
 	w.command(0, {"c": "train", "b": them, "k": "archer"})
-	eq(c.queue.size(), had + 1, "the next goes where it is begun soonest")
+	eq(c.queue.size(), had + 1, "the next goes where the queue is shortest")
+	w.players[0].kit["double_shift"] = {"slots": 2}
+	for u: Unit in [a, b, c]:
+		while not u.queue.is_empty():
+			w.command(0, {"c": "cancel", "b": u.id, "i": -1})
+	w.players[0].ore = 5000.0
+	for i in 3:
+		w.command(0, {"c": "train", "b": them, "k": "archer"})
+	eq([a, b, c].map(func(u: Unit) -> int: return u.queue.size()), [1, 1, 1], "one each, also where two are trained at once")
+	w.players[0].kit.erase("double_shift")
+	for u: Unit in [a, b, c]:
+		w.command(0, {"c": "cancel", "b": u.id, "i": -1})
 	w.players[0].ore = 120.0
 	eq(w.command(0, {"c": "train", "b": them, "k": "archer", "n": 5}), "", "what one cannot pay is left out")
 	eq(w.players[0].ore, 20.0, "two of five")

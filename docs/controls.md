@@ -1,6 +1,6 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`, or `none` with `race=humans`, `beasts` or `plants`: the base kit alone; `kit=larvae,drop_pods` adds pieces of data/kits.json; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -18,7 +18,7 @@
 | The ally in his colour, top right, if there is one | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |
+| The stroke in the middle | tells. Of several selected a press on one picks it alone, Shift takes it out, Ctrl or Cmd keeps its kind. Cancel in the grid takes the last one out of a queue |
 | A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
 | Right click in the grid | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, screen's edge, arrows | the camera |
@@ -82,7 +82,7 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 
 ## Different from StarCraft II
 
-- A den's units are on its own page Larvae; larvae and eggs are no units, what grows is the den's queue.
+- A den's units are on a page of their own, Larvae or, without them, Beasts; larvae and eggs are no units, what grows is the den's queue.
 - The squad begins as group 1, the houses that make units as group 2.
 - One key turns a mode on and off (E for Siege Mode and back).
 - A sieged and an unsieged Howitzer are two kinds for Tab.

@@ -81,7 +81,7 @@ func _alphas(p: RefCounted) -> Array:
 
 ## New ones come to the Standard while it stands.
 func _post(b: Unit, kind: String) -> Vector2:
-	if players[b.owner].commander != "marshal" or Defs.UNITS[kind].has("worker"):
+	if not players[b.owner].kit.has("drop_pods") or Defs.UNITS[kind].has("worker"):
 		return Vector2.INF
 	var z := _running(b.owner, "p_standard")
 	return z.pos if not z.is_empty() else Vector2.INF
@@ -89,10 +89,10 @@ func _post(b: Unit, kind: String) -> Vector2:
 
 func _came(u: Unit, by_pod: bool) -> void:
 	var p: RefCounted = players[u.owner]
-	if p.commander == "marshal":
-		if u.kind in FOOT and p.up("m_stripe"):
-			_stripe(u, 1)
-		if by_pod and p.up("m_hot"):
+	if p.up("m_stripe") and u.kind in FOOT:
+		_stripe(u, 1)
+	if p.up("m_hot"):
+		if by_pod:
 			emit("boom", u.pos, {"r": 2.0, "tone": "fire"})
 			for o in near(u.pos, 2.0, 1 - u.team):
 				hurt(o, 25.0, u)

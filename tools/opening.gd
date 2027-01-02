@@ -1,5 +1,5 @@
 extends SceneTree
-## A game of each commander in numbers: godot --headless --path . -s tools/opening.gd [-- me=marshal seed=1 minutes=12 farm=0 looks=5 map=foundry]
+## A game of each commander in numbers: godot --headless --path . -s tools/opening.gd [-- me=marshal (or humans, beasts, plants: the base kit alone) kit=larvae,drop_pods seed=1 minutes=12 farm=0 looks=5 map=foundry]
 ## One plays who looks at his houses every `looks` seconds: first come workers, pumps and further bases, then the next house of
 ## his list, then the beasts' tiers, then the dearest units he can have, then cheap ones and upgrades. What he cannot pay yet he saves
 ## for. When the list is done and 600 ore lie about, he puts up one more house that makes dear units.
@@ -11,6 +11,7 @@ const Camps := preload("res://sim/camps.gd")
 const MAKES := {"archer_range": ["sapper", "archer"], "motor_pool": ["thunderer", "howitzer"], "drill_yard": ["cruiser", "ambulance", "skyhawk"],
 	"great_den": ["rhino", "sporecap", "quillback", "snapper", "wolf"],
 	"bower": ["bramble", "thornblade"], "loom": ["sun_reed", "ironbark"], "ring_dock": ["pollen_mother", "storm_lotus", "dew_lens"], "bloomwood": ["canopy_ark"]}
+const LIKE := {"humans": "marshal", "beasts": "shepherd", "plants": "gardener"} # a faction alone builds as its commander does
 const MOST := {"ambulance": 4, "sporecap": 4}
 const ORDER := {
 	"marshal": ["archer_range", "motor_pool", "counting_house", "archer_range", "drill_yard", "motor_pool", "drill_yard"],
@@ -26,7 +27,7 @@ var short := 0 # workers he would buy now if he could
 var scout := 0 # the worker who goes ahead to where the next hall is to stand
 var plans: Array = [] # houses that were ordered: {k, u: the worker, p, t}; one that did not come about is ordered again
 var kept := [0.0, 0.0] # what is saved for something better
-var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor", "early": "0"}
+var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor", "early": "0", "kit": ""}
 
 
 func _init() -> void:
@@ -37,8 +38,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	for me: String in ORDER:
-		if o.me in ["", me]:
+	for me: String in ORDER.keys() + LIKE.keys():
+		if o.me == me or o.me == "" and ORDER.has(me):
 			_play(me)
 
 
@@ -72,8 +73,8 @@ func _second(me: String, s: int) -> void:
 		if o.early == "1" and s > 150 and _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0) < s / 9.0:
 			_train(false)
 		_spread(s)
-		var late: bool = next >= ORDER[me].size()
-		var want: String = ORDER[me][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 14 else "")
+		var late: bool = next >= ORDER[LIKE.get(me, me)].size()
+		var want: String = ORDER[LIKE.get(me, me)][next] if not late else (_one_more(me, more) if w.players[0].ore > 600.0 and w.players[0].supply < w.players[0].supply_max * 0.9 and more < 14 else "")
 		if want != "" and w.lacks(0, w.Defs.UNITS[want]) == "":
 			if _can(w.Defs.UNITS[want].cost) and _build(want):
 				built.append("%s %d:%02d" % [w.name_of(want), s / 60, s % 60])
@@ -94,7 +95,7 @@ func _second(me: String, s: int) -> void:
 
 func _play(me: String) -> void:
 	w = World.new()
-	w.begin({"mission": o.map, "commanders": [me], "seed": int(o.seed)})
+	w.begin({"mission": o.map, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed)})
 	_reset()
 	var full := 0
 	var had := 0.0
@@ -130,7 +131,7 @@ func _play(me: String) -> void:
 
 ## With oil a house for dear units, without it one for cheap ones.
 func _one_more(me: String, more: int) -> String:
-	return MORE[me][more % MORE[me].size()] if w.players[0].gas > 200.0 else {"marshal": "archer_range", "shepherd": "great_den", "gardener": "bower"}[me]
+	return MORE[LIKE.get(me, me)][more % MORE[LIKE.get(me, me)].size()] if w.players[0].gas > 200.0 else {"marshal": "archer_range", "shepherd": "great_den", "gardener": "bower"}[LIKE.get(me, me)]
 
 
 func _can(cost: Array) -> bool:
@@ -150,12 +151,12 @@ func _train(dear: bool) -> void:
 			var cost: Array = d.cost.map(func(c: float) -> float: return c * 2.0 if d.has("pair") else c)
 			if (cost[0] + cost[1] >= DEAR) != dear or w.lacks(0, d) != "" or MOST.has(k) and _army().filter(func(u: RefCounted) -> bool: return u.kind == k).size() >= MOST[k]:
 				continue
-			if b.d.has("warps"):
+			if w.grows(b):
 				for i in 12:
 					if b.warp_t > 0.0 or not _can(cost) or w.command(0, {"c": "warp", "k": k, "p": w.near_free(b.pos + Vector2(0, b.r + 1.0) + Vector2.from_angle(i * 2.4) * sqrt(i))}) == "":
 						break
 				continue
-			var most := 9 if b.d.has("larva") else int(b.d.get("slots", 1)) + 1
+			var most: int = 9 if w.hatches(b) else w.slots(b) + 1
 			while b.queue.size() < most and _can(cost) and w.command(0, {"c": "train", "b": [b.id], "k": k}) == "":
 				pass
 			if dear and b.queue.is_empty() and w.players[0].supply < w.players[0].supply_max - 8.0 and not d.has("unique"):
@@ -167,7 +168,7 @@ func _train(dear: bool) -> void:
 
 ## Two Brood Moths for the Shepherd as soon as he can: a Blightwing each, which becomes one.
 func _grow_up() -> void:
-	var dens: Array = _ours(func(u: RefCounted) -> bool: return u.d.has("larva") and u.built >= 1.0)
+	var dens: Array = _ours(func(u: RefCounted) -> bool: return u.d.get("hall", false) and u.d.has("troops") and u.built >= 1.0)
 	if not dens.is_empty() and w.players[0].up("hive2") and w.lacks(0, w.Defs.UNITS.blightwing) == "" and not dens.any(func(b: RefCounted) -> bool: return b.queue.any(func(q: Dictionary) -> bool: return q.k == "blightwing")) and _army().filter(func(u: RefCounted) -> bool: return u.kind in ["blightwing", "moth"]).size() < 2:
 		if w.command(0, {"c": "train", "b": dens.map(func(b: RefCounted) -> int: return b.id), "k": "blightwing", "n": 2}) != "":
 			_keep(w.Defs.UNITS.blightwing.cost)
@@ -207,7 +208,7 @@ func _hire(s: int) -> void:
 	var men := _workers()
 	var halls := _halls().filter(func(h: RefCounted) -> bool: return h.built >= 1.0)
 	var pumps := _ours(func(u: RefCounted) -> bool: return u.d.has("gas") and u.built >= 1.0 and u.tag != "node" and u.left > 0)
-	var want: int = halls.reduce(func(n: int, h: RefCounted) -> int: return n + w.hands(h)[1], 0) + pumps.size() * 3
+	var want: int = halls.reduce(func(n: int, h: RefCounted) -> int: return n + w.hands(h)[1], 0) + pumps.filter(func(b: RefCounted) -> bool: return not w.runs(b)).size() * 3
 	if _halls().size() > halls.size() and s < 600:
 		want += 8 # for the one that rises
 	var coming := 0
@@ -217,14 +218,14 @@ func _hire(s: int) -> void:
 	for h: RefCounted in halls:
 		if men.size() + coming >= mini(want, 70):
 			break
-		if h.queue.is_empty() or h.d.has("larva") and (men.size() < 24 or s % 2 == 0) or h.queue.size() == 1 and h.queue[0].total - h.queue[0].t < 2.0:
+		if h.queue.is_empty() or w.hatches(h) and (men.size() < 24 or s % 2 == 0) or h.queue.size() == 1 and h.queue[0].total - h.queue[0].t < 2.0:
 			if w.command(0, {"c": "train", "b": [h.id], "k": w.players[0].c.worker}) == "":
 				coming += 1
 	if s % 3 != 0:
 		return
 	for b: RefCounted in pumps:
 		var near := men.filter(func(u: RefCounted) -> bool: return (u.orders.is_empty() and u.id != scout or not u.orders.is_empty() and u.orders[0].t == "mine" and not u.orders[0].get("gas", false) and w.unit(u.orders[0].u) != null and not w.unit(u.orders[0].u).d.has("gas")) and u.carry == 0 and u.pos.distance_to(b.pos) < 16.0)
-		if w.hands(b)[0] < 3 and not near.is_empty() and men.size() > 14:
+		if not w.runs(b) and w.hands(b)[0] < 3 and not near.is_empty() and men.size() > 14:
 			w.command(0, {"c": "order", "units": [near[0].id], "o": {"t": "gather", "u": b.id}})
 	var poor: RefCounted = null
 	for h: RefCounted in halls:
@@ -245,7 +246,7 @@ func _hire(s: int) -> void:
 ## Pumps as soon as there is a house that spends oil, a second base after the first house, a third when two are full.
 func _spread(s: int) -> void:
 	var halls := _halls()
-	var men := _workers().size()
+	var men := _workers().size() + _ours(func(u: RefCounted) -> bool: return w.runs(u)).size() * 3 # a pump that runs by itself spares him three
 	var houses: int = _ours(func(u: RefCounted) -> bool: return u.structure and not u.d.get("hall", false) and not u.d.has("gas")).size()
 	var places: Array = (w.map.starts + w.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	var held := func(p: Vector2) -> bool: return halls.any(func(h: RefCounted) -> bool: return h.pos.distance_to(p) < 6.0)

@@ -7,8 +7,8 @@
 | `c` | Fields | What |
 |---|---|---|
 | `order` | `units` ids, `o` an order, `q` true to queue it | see Orders |
-| `train` | `b` ids of houses, `k` kind, `n` how many, 1 if left out | each into the house that is free soonest, paid at once; "" if at least one went in. Five places a house (`PLACES`), dens as many as larvae. Bowers: use `warp` |
-| `warp` | `k`, `p` | grows a plant at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
+| `train` | `b` ids of houses, `k` kind, `n` how many, 1 if left out | each into the house that is free soonest, paid at once; "" if at least one went in. Five places a house (`PLACES`), one at a time. With a kit that changes it: as many as larvae (`world.hatches(b)`), `world.slots(b)` side by side; where `world.grows(b)` use `warp` |
+| `warp` | `k`, `p` | with the piece `warp_in`: grows a unit of a troop house (`troops` in the data) at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
 | `research` | `b` one id, `k` upgrade | |
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing: all back. An unfinished building: 75% back (`scrap` in data/rules.json). A unit in its egg: 75% back, it stays what it was |
 | `build` | `k`, `p`, `units` ids, `q` true to queue it | one of these workers gets the order `build`: who has the fewest houses ahead of him, the nearest of those. He pays and begins it when he is there. `world.build_why(owner, k, p)` says beforehand why not, with the money, `build_error` without; `place_error` is only about the ground |
@@ -17,6 +17,18 @@
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
 | `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
 | `auto` | `units` ids, `a`, `on` | what a unit does by itself: `heal`, `lock_on`. `world.auto_of(u)` gives `{name: on}` of all it has |
+
+## Kits
+
+What one commands is a faction with the base kit, changed by pieces: `kit` in `data/commanders.json`, numbers and words in `data/kits.json`. `players[i].kit` holds those he has; each can be given to any faction. `World.begin({"commanders": ["beasts"]})` (or `humans`, `plants`) is a faction with nobody in particular: no powers, no piece, the yardstick. `"kit": ["larvae"]` gives player 0 pieces on top. Most change the houses with `troops` in `data/units.json`: Archery Hall, Great Den, Bower.
+
+| Piece | What | Asked by |
+|---|---|---|
+| `larvae` | troop houses keep up to `most`, one more every `every` seconds; all grow at once | `hatches(b)` |
+| `warp_in` | their units grow in any field and within `near` of a hall or such a house; goes before larvae | `grows(b)` |
+| `drop_pods` | new units but workers land at the Standard or the rally point | `deliver` |
+| `auto_pumps` | pumps bring `oil` a second and take no workers | `runs(b)` |
+| `double_shift` | troop houses work at `slots` units side by side | `slots(b)` |
 
 ## Orders
 

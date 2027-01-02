@@ -72,6 +72,8 @@ func fresh(map: Dictionary) -> World:
 
 func _base(f: String, owner: int, at: Vector2) -> void:
 	var hall := world.spawn(Roster.BASE[f][0], owner, at)
+	if f == "beasts":
+		world.players[owner].takes("larvae")
 	hall.larvae = 3
 	hall.born = -30 * World.TICK
 	_homes.append({"p": at, "f": f, "owner": owner, "id": hall.id})

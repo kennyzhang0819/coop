@@ -10,7 +10,7 @@ const Defs := preload("res://sim/defs.gd")
 const People := preload("res://view/people3d.gd")
 const Dyes := preload("res://view/dyes.gd")
 const LOOKS := 11.0 # seconds from one look about to the next
-const CUT := [1.47, 1.80] # of the figure: the height in the middle of the window, and how much is seen, in cells; the hips are at its foot
+const CUT := [1.49, 1.97] # of the figure: the height in the middle of the window, and how much is seen, in cells; the hips are at its foot
 const SANDBOX := {"id": "", "name": "Sandbox", "text": "No goals, no clock: a land, its camps, and all there is to build."}
 const LANDS := [["moor", "Moor"], ["foundry", "Foundry"], ["mesa", "Mesa"]]
 const PROFILE := "res://view/profile.gd" # levels and nodes; without it there are none
@@ -154,10 +154,8 @@ func draw() -> void:
 	var more := size.y - 720.0
 	var x := maxf(64.0, (size.x - 1280.0) * 0.12 + 64.0)
 	var w := 474.0
-	var y := 62.0 + more * 0.22
+	var y := 72.0 + more * 0.22
 	_back()
-	text(x, y, "Commander", 17, Brush.DIM, -1, true)
-	y += 20.0
 	_tiles(me, x, y)
 	y += 130.0 + 42.0 + more * 0.06
 	text(x - 2, y, Defs.COMMANDERS[me].name, 58, Brush.CREAM, -1, true, true)

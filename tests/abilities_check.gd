@@ -2,7 +2,7 @@ extends SceneTree
 ## godot --headless --path . -s tests/abilities_check.gd [-- part=beasts] [only=storm] [list]
 ## Every ability, form, upgrade, weapon, building rule and power, a test or more for each. Parts are the files of tests/kits/.
 
-const PARTS := ["humans", "beasts", "plants", "economy", "powers", "targets", "edges", "every", "camps", "leaders"]
+const PARTS := ["humans", "beasts", "plants", "economy", "pieces", "powers", "targets", "edges", "every", "camps", "leaders"]
 
 
 class Ear extends Logger: # a script error ends a test without a word, so listen for it
