@@ -96,6 +96,7 @@ Nothing here is decided, and nothing of it is built until it is.
 - [ ] Which commanders come first in place of the three we have: [roster.md](roster.md), [sketches.md](sketches.md). Proposed: the Regard, Underneath, the Long Hunger
 - [ ] How strong the colours are: `colour=now|1|2` ([colour.md](colour.md)). Proposed: 2; then the portraits are taken anew
 - [ ] Units in a commander's two colours by shader ([schemes.md](schemes.md)): tried on two units, not used by the game yet
+- [ ] The three new layouts to push into, to be tried with `push=1` ([layouts.md](layouts.md)): yes or no before anything is painted
 - [ ] Ore patches of 900 or 1800
 - [ ] Whether Normal is too easy without workers: `waves=1.33`
 - [ ] To be measured on the owner's Mac: the large maps, the colours, the living commander

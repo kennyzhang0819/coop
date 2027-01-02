@@ -6,6 +6,7 @@ extends "res://tools/opening.gd"
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
 ## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
+## push=1: on the layout of tools/maps_push.py.
 ## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
 ## nodes=all or nodes=m_kit,m_y_dig:12: with those of the commander; without it as at level 1, with the first power only. nodes=powers: all four, and the late units. powers=0: he calls nothing down from the top bar.
 ## dare=0.8: it goes for a stronghold with four fifths of the army it thinks it needs.
@@ -17,7 +18,7 @@ var spent := 0.0
 
 
 func _defaults() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "dare": "1"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "dare": "1", "push": "0"})
 
 
 func _run() -> void:
@@ -29,7 +30,8 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
+	var land: String = World.Defs.read("res://data/missions/%s.json" % o.game).map
+	w.begin({"game": o.game, "land": land + ("_push" if o.push == "1" else ""), "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
 	_reset()
 	var hall := Vector2(w.map.starts[0][0], w.map.starts[0][1])
 	w.players[0].set_meta("home", w.near_free(hall + (Vector2(w.size) / 2.0 - hall).limit_length(17.0) + Vector2(0.1, 0.1)))
@@ -148,6 +150,14 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 	return b.pos
 
 
+## On the push land it goes only for lines it has a way to: over a bridge, through the works' wall.
+func _open_line(y: float) -> bool:
+	if not w.mission.d.get("by_road", false) or y > 130.0:
+		return true
+	var need: Array = ["the eastern bridge", "the middle bridge", "the western bridge"] if y > 80.0 else ["the long ramp", "the cold ramp"]
+	return w.mission.holds.all.any(func(h: Dictionary) -> bool: return h.taken and h.name in need)
+
+
 ## The strongholds: the nearest it can take, and until then it waits at home. `INF` if it is too weak for any: to the camps.
 func _next_hold(army: float, mid: Vector2, _home: Vector2) -> Vector2:
 	var best := {}
@@ -250,6 +260,8 @@ func _farm() -> void:
 	var goal := Vector2.INF
 	var close := INF # the train that is nearest to getting away comes first, the mail only if there is no other
 	for m: Dictionary in w.mission.marks(w):
+		if not m.what in ["train", "mail", "gate"] or not _open_line(m.p.y):
+			continue
 		var at: Vector2 = m.p
 		var far := at.x + (0.0 if m.what == "train" else 1000.0)
 		if far < close:
@@ -269,6 +281,8 @@ func _farm() -> void:
 		for h: RefCounted in w._houses:
 			if h.kind == "blight_hall" and h.hp > 0.0 and (goal == Vector2.INF or h.pos.distance_to(mid) < goal.distance_to(mid)):
 				goal = h.pos
+	if goal == Vector2.INF and w.mission.d.get("by_road", false):
+		goal = _next_hold(us.reduce(func(a: float, u: RefCounted) -> float: return a + u.d.supply, 0.0), mid, mid)
 	if goal == Vector2.INF:
 		if o.camps == "1":
 			super()
