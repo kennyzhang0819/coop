@@ -7,7 +7,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - **For one player** (the owner, 1 January 2027): no ally, no online play until the owner says so. Missions after Night Freight may be made since that night (docs/plan.md).
 - Never use Blizzard's or Riot's names, art, text or maps in the game. `src` in `data/units.json` names the StarCraft II original: docs only, never show it to a player.
 - Never go back from Forward+ (Metal or Vulkan): Compatibility draws 200 units at 7 fps on a MacBook M3 Pro. There is no browser version.
-- Never edit what a script writes: `data/maps/` (`tools/maps_large.py`, the layouts on trial `tools/maps_push.py`, the three first maps `tools/maps.py`), `data/land/painted/` (its `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
+- Never edit what a script writes: `data/maps/` (`tools/maps_large.py`, the layouts on trial `tools/maps_push.py`, the Last Stand's `tools/maps_stand.py`, the three first maps `tools/maps.py`), `data/land/painted/` (its `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
 
 ## The look
 
