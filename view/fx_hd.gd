@@ -12,6 +12,9 @@ const Trains := preload("res://view/fx_trains.gd")
 const Leaders := preload("res://view/fx_leaders.gd")
 const Wrecks := preload("res://view/fx_wrecks.gd")
 const Hearths := preload("res://view/hearths3d.gd")
+const Hordes := preload("res://view/fx_hordes.gd")
+const Elites := preload("res://view/fx_elites.gd")
+const Falls := preload("res://view/fx_falls.gd")
 
 # what a fight asks for; PAINTED says which painted film answers
 const BOOM := 0
@@ -86,12 +89,16 @@ var _blows_of := -1
 var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
 var trains := Trains.new(self)
 var leaders := Leaders.new(self) ## stripes, Standard, Pack Alpha, fields
+var hordes := Hordes.new(self) ## bodies under the blows of a hero
+var elites := Elites.new(self)
 var hearths := Hearths.new(self) ## smoke and sparks of houses
 var ribbons: Pool
 var rays: Pool
 var shards: Pool
 var splints: Pool
 var leaves: Pool
+var bones: Pool
+var skulls: Pool
 var bodies := {} # mesh -> pool
 
 var _cause := {} # who was last hit -> {how, way, at}
@@ -126,12 +133,14 @@ func _pools() -> Array:
 		shards = Pool.new(Bodies.get_mesh("shard"), "fx_chip", 256)
 		splints = Pool.new(Bodies.get_mesh("splint"), "fx_chip", 256)
 		leaves = Pool.new(Bodies.get_mesh("leaf"), "fx_chip", 256)
+		bones = Pool.new(Bodies.get_mesh("bone"), "fx_chip", 320)
+		skulls = Pool.new(Bodies.get_mesh("skull"), "fx_chip", 64)
 		for n in BODIES:
 			bodies[n] = Pool.new(Bodies.get_mesh(n), "fxhd_body", 96, true)
 	var old := super()
 	if shells.mat.shader.resource_path.ends_with("fx_shell.gdshader"):
 		shells.mat.shader = load("res://view/shaders3d/fxhd_shell.gdshader")
-	return old + [ribbons, rays, shards, splints, leaves] + bodies.values() + spells.pools()
+	return old + [ribbons, rays, shards, splints, leaves, bones, skulls] + bodies.values() + spells.pools()
 
 
 # --- the small things ---
@@ -1516,7 +1525,12 @@ func _on_die(e: Dictionary) -> void:
 	var way: Vector3 = c[1] if how != "" else Vector3.ZERO
 	var g := land_at(e.pos)
 	var r: float = e.r
-	if d.has("rail") and trains.fell(e):
+	if d.has("rail") and trains.fell(e) or hordes.fell(e):
+		return
+	if e.kind in Falls.BOSSES:
+		Falls.boss(spells, e)
+	if e.kind.begins_with("fort_gate") or e.kind.begins_with("fort_wall"):
+		Falls.breaks(spells, e, e.kind.begins_with("fort_gate"))
 		return
 	if e.structure and ENDS.has(e.kind):
 		_house_of_the_dead(g, r, ENDS[e.kind][0], ENDS[e.kind][1], e.kind == "wound")
@@ -1813,6 +1827,8 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_during(get_process_delta_time())
 	hearths.show_all(world, _passed)
 	trains.show_all(world, _passed)
+	hordes.show_all(_passed)
+	elites.show_all(world, _passed)
 	leaders.show_all(world, _passed)
 	spells.show_all(get_process_delta_time())
 	super()
@@ -1820,7 +1836,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 
 func count() -> Dictionary:
 	var c := super()
-	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size(), "wrecks": trains.count(), "leaders": leaders.count()})
+	c.merge({"swings": _swings.size(), "sweeps": _sweeps.size(), "runs": _runs.size(), "todo": _todo.size(), "during": _during.size(), "wrecks": trains.count(), "leaders": leaders.count(), "thrown": hordes.count()})
 	c.merge(spells.count())
 	return c
 

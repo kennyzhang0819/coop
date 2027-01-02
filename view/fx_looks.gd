@@ -90,7 +90,8 @@ const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "bligh
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 20, "drool": 20, "standard": 19}
+const OWN := -1 # a hero's: area_<kind> draws all of it
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 20, "drool": 20, "pool": 20, "roots": OWN, "ring": OWN, "great_light": OWN, "famine": OWN, "standard": 19}
 const PAWS := 21 # round Pack Alpha
 const GIVES := 22 # the edge of a field that gives back shields
 const FIELD := 14
@@ -99,9 +100,9 @@ const SUNNY := 15
 # Events of the sim: who draws them is `_on_<event>` in fx3d.gd
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone", "act"]
-const EVENTS_NONE := {"blow": "view/stand/show.gd, as the next three", "lob": "", "sprout": "", "puffed": "", "node": "the tree, for the HUD", "cheer": "a clip of who cheers", "elite": "its trait shows it: the effects of Last Stand are to come", "wave": "for the HUD", "boss": "his bar, for the HUD", "cracks": "the bar of a gate, and its body", "breaks": "the bar of a gate; it falls by itself", "breach": "a piece of the fortress: its death and rubble", "side_lost": "told by the HUD", "ring_lost": "told by the HUD", "held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
+const EVENTS_NONE := {"blow": "view/stand/show.gd, as the next three", "sprout": "", "puffed": "", "node": "the tree, for the HUD", "cheer": "a clip of who cheers", "elite": "its trait shows it, view/fx_elites.gd", "wave": "for the HUD", "boss": "his bar, for the HUD", "cracks": "the bar of a gate, and its body", "breaks": "the bar of a gate; it falls by itself", "breach": "a piece of the fortress: its death and rubble", "side_lost": "told by the HUD", "ring_lost": "told by the HUD", "held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
 	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then",
-	"skill": "view/hunt/show.gd, as the next six", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
+	"skill": "view/hunt/show.gd, as the next six", "hops": "", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {

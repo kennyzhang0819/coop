@@ -33,6 +33,13 @@ static func _make(name: String) -> Mesh:
 				_fin(s, i * TAU / 4.0 + 0.4, [Vector2(-0.34, 0.05), Vector2(-0.38, 0.17), Vector2(-0.26, 0.16), Vector2(-0.12, 0.05)], STEEL)
 		"spine":
 			_turn(s, [[-0.50, 0.0, BONE.darkened(0.5)], [-0.46, 0.035, BONE.darkened(0.45)], [-0.15, 0.05, BONE.darkened(0.12)], [0.20, 0.034, BONE], [0.62, 0.0, Color(1.0, 0.97, 0.88, 0.25)]], 6)
+		"bone": # a long one with two knobs at each end, white so that it takes any tint
+			var w := Color(1, 1, 1, 0)
+			_turn(s, [[-0.50, 0.0, w], [-0.46, 0.13, w], [-0.36, 0.13, w], [-0.26, 0.055, w], [0.26, 0.055, w], [0.36, 0.13, w], [0.46, 0.13, w], [0.50, 0.0, w]], 5)
+		"skull": # a brow, two holes, a jaw
+			var w := Color(1, 1, 1, 0)
+			var b := Color(0.16, 0.12, 0.12, 0)
+			_turn(s, [[-0.42, 0.0, w], [-0.34, 0.26, w], [-0.08, 0.38, w], [0.12, 0.34, w], [0.20, 0.27, b], [0.28, 0.24, w], [0.48, 0.18, w], [0.50, 0.0, b]], 7)
 		"larva":
 			var rows: Array = []
 			for i in 13:

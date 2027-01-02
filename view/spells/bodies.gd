@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "horn", "slab", "skull"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "horn", "slab", "blade", "mushroom", "skull"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}
@@ -39,6 +39,25 @@ static func _make(name: String) -> Mesh:
 				_petal(s, i * TAU / 6.0, 0.36, 1.0, i % 2)
 		"horn": # a claw with rings, that bends far over; its tip is hot
 			_turn(s, [[-0.1, 0.20, 0.05], [0.10, 0.20, 0.25], [0.13, 0.17, 0.02], [0.28, 0.17, 0.35], [0.31, 0.14, 0.05], [0.46, 0.135, 0.45], [0.49, 0.11, 0.15], [0.64, 0.10, 0.55], [0.80, 0.06, 0.75], [1.0, 0.0, 1.0]], 8, func(y: float) -> Vector2: return Vector2(0.62 * maxf(y, 0.0) * maxf(y, 0.0), 0.0))
+		"blade": # an ivory plate, long and pointed, with a ridge
+			for side: float in [1.0, -1.0]:
+				_tri(s, [Vector3(0, 0, 0.0), Vector3(0.0, 0.62, 0.07), Vector3(0.15 * side, 0.62, 0.0)], [0.25, 0.75, 0.45], -1, side < 0.0)
+				_tri(s, [Vector3(0.0, 0.62, 0.07), Vector3(0, 1.0, 0.0), Vector3(0.15 * side, 0.62, 0.0)], [0.75, 1.0, 0.45], -1, side < 0.0)
+		"mushroom": # an acid cap with dark ribs on a dark stem, its gills lit; no face
+			_turn(s, [[0.0, 0.17, 0.2], [0.25, 0.10, 0.45], [0.60, 0.085, 0.8]], 7, func(y: float) -> Vector2: return Vector2(0.10 * y * y, 0.0))
+			_turn(s, [[0.60, 0.085, 1.0, Spells.SPORE], [0.50, 0.42, 0.75, Spells.SPORE], [0.46, 0.52, 0.95, Spells.SPORE]], 14, func(_y: float) -> Vector2: return Vector2(0.04, 0.0))
+			var rows := [[0.46, 0.52, 0.95], [0.56, 0.51, 0.36], [0.74, 0.39, 0.50], [0.88, 0.20, 0.70], [0.93, 0.0, 0.92]]
+			for i in rows.size() - 1:
+				for j in 14:
+					var v: Array = []
+					var l: Array = []
+					for c: Array in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+						var q: float = TAU * c[1] / 14.0
+						v.append(Vector3(0.04 + cos(q) * rows[c[0]][1], rows[c[0]][0], sin(q) * rows[c[0]][1]))
+						l.append(rows[c[0]][2] - (0.13 if j % 2 == 0 and i > 0 else 0.0))
+					_tri(s, [v[0], v[1], v[2]], [l[0], l[1], l[2]], Spells.SPORE)
+					if i < rows.size() - 2:
+						_tri(s, [v[0], v[2], v[3]], [l[0], l[2], l[3]], Spells.SPORE)
 		"slab": # a broken plate of the land, a metre across
 			_turn(s, [[-0.14, 0.34, 0.0], [0.02, 0.50, 0.25], [0.13, 0.44, 0.85], [0.15, 0.0, 0.75]], 5, func(y: float) -> Vector2: return Vector2(0.10 * y, 0.06), true)
 		"bee": # it flies towards +X
