@@ -1,10 +1,10 @@
 extends SceneTree
 ## Last Stand without anybody who plays: godot --headless --path . -s tools/stand_run.gd -- [difficulty=normal] [seed=1] [most=22] [say=1] [waves=1]
-## hero=hunger|regard|underneath: tools/hero_bot.gd plays him; still=1: he stands and does nothing.
+## hero=hunger|regard|underneath: tools/hero_bot.gd plays him; still=1: he stands and does nothing; poor=1: as somebody plays for the first time; careful=0: never goes back to mend.
 ## try=<file.json>: with those fields of the mission instead. When what falls, how many enemies there are, and what a tick costs.
 
 const World := preload("res://sim/world.gd")
-var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0", "careful": "0.3"}
+var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0", "careful": "0.3", "poor": "0"}
 
 
 func _init() -> void:
@@ -16,6 +16,8 @@ func _init() -> void:
 	var m: RefCounted = w.mission
 	var bot := preload("res://tools/hero_bot.gd").new()
 	bot.still = o.still == "1" or o.hero == ""
+	bot.careful = float(o.careful)
+	bot.poor = o.poor == "1"
 	var worst := 0.0
 	var spent := 0.0
 	while w.state == "playing" and w.tick < float(o.most) * 1200.0:
