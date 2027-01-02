@@ -244,7 +244,7 @@ void fragment() {
 		vec2 h = p * 0.80 + 0.5 * (slow - 0.5), s = vec2(1.0, 1.7320508); // a comb of cells
 		vec2 ha = mod(h, s) - s * 0.5, hb = mod(h - s * 0.5, s) - s * 0.5;
 		vec2 hc = abs(dot(ha, ha) < dot(hb, hb) ? ha : hb);
-		float comb = smoothstep(0.43, 0.475, max(dot(hc, vec2(0.5, 0.8660254)), hc.x)) * smoothstep(0.5, 1.4, deep);
+		float comb = hue == 18 ? 0.0 : smoothstep(0.43, 0.475, max(dot(hc, vec2(0.5, 0.8660254)), hc.x)) * smoothstep(0.5, 1.4, deep);
 		float t = 0.44 + 0.18 * step(0.62, slow + 0.10 * (fine - 0.5)) - 0.10 * comb;
 		float fresh = 1.0 - smoothstep(0.7, 1.8, age), torn = smoothstep(0.40, 0.56, g(vec2(an * r * 0.05, seed + 0.3))); // strong for a second, then it lies under the fight
 		float lip = mix(0.15, 0.30, fresh);
@@ -269,7 +269,7 @@ void fragment() {
 				t = mix(t, 0.95, room * smoothstep(0.045, 0.025, abs(l - big * (1.0 + 0.7 * burst))) * (1.0 - burst));
 			}
 		}
-		c = paint(hue, t, 0.05) * mix(vec3(0.80, 0.62, 0.42), vec3(1.0, 0.92, 0.80), smoothstep(0.78, 0.9, t));
+		c = hue == 18 ? paint(14, t * 0.75, 0.05) * vec3(0.50, 0.30, 0.38) + vec3(0.75, 0.14, 0.08) * smoothstep(0.9, 1.0, t) : paint(hue, t, 0.05) * mix(vec3(0.80, 0.62, 0.42), vec3(1.0, 0.92, 0.80), smoothstep(0.78, 0.9, t));
 		a = smoothstep(0.0, 0.03, deep) * mix(mix(mix(0.30, 0.80, torn), 0.95, fresh), mix(0.36, 0.58, fresh), smoothstep(lip, lip + 0.35, deep)) * step(d, 1.05);
 		a = max(a, 0.9 * smoothstep(0.78, 0.9, t) * step(0.1, deep));
 		a = max(a, max(0.52 * comb * step(0.5, deep), 0.60 * bubble) * step(0.0, deep));

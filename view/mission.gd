@@ -118,6 +118,8 @@ func heard(e: Dictionary) -> void:
 ## The ground of the Blight lies where its dens stand, mission or not.
 func dens(delta: float) -> void:
 	var land: Object = play.board.dresser
+	if land != null and land.has_method("live"): # one that burns
+		land.live(play.world, delta)
 	if land == null or not "dens" in land:
 		return
 	var at: Array = []
@@ -137,9 +139,14 @@ func dens(delta: float) -> void:
 
 ## Night comes over the land as the mission says.
 func daylight() -> void:
+	var land: Object = play.board.dresser
+	if land != null and land.has_method("sky"): # a land whose sky goes by the clock
+		var s: Array = land.sky(play.world)
+		Daylight.show(play.get_tree(), s[0], s[1])
+		return
 	if play.world.mission != null:
 		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))
-	elif Daylight.night > 0.0:
+	elif Daylight.night > 0.0 or Daylight.tone != Vector3.ONE:
 		Daylight.show(play.get_tree(), 0.0)
 
 

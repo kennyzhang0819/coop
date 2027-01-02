@@ -34,6 +34,7 @@ var how := {} # what killed whom (blast, burn), set by fx_hd.gd: who has three d
 var casts := {} # who cast what last, set by fx3d.gd
 var acts := Acts.new() # what foes with a name do, told by fx_hd.gd
 var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
+var held := {} # who is dead and falls in one of the next pictures, set by fx3d.gd
 var left := {} # who went without dying, set by fx3d.gd
 var breaks := preload("res://view/breaks3d.gd").new()
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
@@ -132,7 +133,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		if u.structure and (u.d.armed or acts.now.has(u.id)) and o.play != null:
 			_look(o, u, delta)
 	for id: int in by_id.keys():
-		if not here.has(id):
+		if not here.has(id) and not held.has(id):
 			var o: Dictionary = by_id[id]
 			if left.has(id):
 				left.erase(id)
@@ -487,13 +488,13 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
-	if _as_before(o, u, tick, clip):
-		return
-	o.erase("calm")
 	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
 		return
+	if _as_before(o, u, tick, clip):
+		return
+	o.erase("calm")
 	if facts_of(u.d.art).has("stays") and breaks.play(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):

@@ -4,6 +4,7 @@ extends RefCounted
 
 const S := preload("res://view/fx_spells.gd")
 const Show := preload("res://view/spells/leaders.gd")
+const Hunger := preload("res://view/spells/hunger.gd")
 const Looks := preload("res://view/fx_looks.gd")
 const Unit := preload("res://sim/unit.gd")
 const GOLD := Color(1.0, 0.80, 0.34)
@@ -59,6 +60,11 @@ func hear(w: RefCounted) -> void:
 	_mine.clear()
 	for e: Dictionary in w.events:
 		match e.e:
+			"boom":
+				if w.mission != null and w.mission.d.get("mode", "") == "hunt" and _from_the_hunger(w, e):
+					_mine.append(e.pos)
+					if fx.sees(e.pos):
+						Hunger.bursts(fx.spells, e.pos, e.r)
 			"pod":
 				var u: RefCounted = w.unit(e.u)
 				if u != null and u.owner < w.players.size() and w.players[u.owner].up("m_hot") and w.events.any(func(o: Dictionary) -> bool: return o.e == "boom" and o.pos == e.pos):
@@ -88,6 +94,11 @@ func hear(w: RefCounted) -> void:
 						Show.tide(fx.spells, den)
 					break
 		_fallen[p.id] = p.fallen
+
+
+## What bursts for it: who came up, who was swallowed, a Shellback that fell. A Bloater of the Blight tells the same and is none of these.
+func _from_the_hunger(w: RefCounted, boom: Dictionary) -> bool:
+	return w.events.any(func(e: Dictionary) -> bool: return e.pos == boom.pos and (e.e == "risen" or e.e == "skill" or e.e == "die" and e.kind == "hunger_shell"))
 
 
 ## Whether a boom belongs to what is drawn here.
@@ -159,6 +170,8 @@ func is_tar(pos: Vector2) -> bool:
 func holds(u: RefCounted) -> String:
 	if u.team == 0:
 		return ""
+	if u.buffs.has("soft"): # its spittle shows that already
+		return "spittle"
 	if _tarred.get(u.id, 0) > fx.world.tick:
 		return "tar"
 	for z: Dictionary in fx.world.zones:
@@ -180,6 +193,9 @@ func grew(u: RefCounted) -> void:
 		return
 	var g: Vector3 = fx.body_of(u, 0.0)
 	var s: S = fx.spells
+	if u.d.has("hero") and u.d.scheme == "hunger":
+		Hunger.grows(s, u)
+		return
 	if u.d.has("hero"):
 		s.lay(S.LIGHT, S.BONE, g, u.r + 2.0, u.r + 3.0, 0.7)
 		s.lay(S.CLAWS, S.BONE, g, u.r + 1.5, u.r + 1.8, 0.8, 3.0)

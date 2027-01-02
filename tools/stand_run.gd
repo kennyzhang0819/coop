@@ -1,10 +1,10 @@
 extends SceneTree
 ## Last Stand without anybody who plays: godot --headless --path . -s tools/stand_run.gd -- [difficulty=normal] [seed=1] [most=22] [say=1] [waves=1]
-## hero=hunger|regard|underneath: tools/hero_bot.gd plays him; still=1: he stands and does nothing; bad=1: somebody's first run, tools/bad_bot.gd.
+## hero=hunger|regard|underneath: tools/hero_bot.gd plays him; still=1: he stands and does nothing; bad=1: somebody's first run, tools/bad_bot.gd; poor=1: another such; careful=0: never goes back to mend.
 ## try=<file.json>: with those fields of the mission instead. When what falls, how many enemies there are, and what a tick costs.
 
 const World := preload("res://sim/world.gd")
-var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0", "bad": "0", "careful": "0.3"}
+var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0", "bad": "0", "careful": "0.3", "poor": "0"}
 
 
 func _init() -> void:
@@ -19,6 +19,8 @@ func _init() -> void:
 		return
 	var bot: RefCounted = load("res://tools/%s_bot.gd" % ("bad" if o.bad == "1" else "hero")).new()
 	bot.still = o.still == "1" or o.hero == ""
+	bot.careful = float(o.careful)
+	bot.poor = o.poor == "1"
 	var worst := 0.0
 	var spent := 0.0
 	var empty := 0 # seconds in which the hero has nobody within 20 cells, but for the quiet

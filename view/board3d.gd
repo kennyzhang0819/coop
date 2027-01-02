@@ -142,6 +142,7 @@ func open(name: String) -> void:
 		if setup[k] != "":
 			o[k] = float(setup[k])
 	world.begin(o)
+	Units.Dyes.hold(world.mission != null and world.mission.d.get("mode", "") == "stand")
 	clock.take(world)
 	var wait := Loading.over(self, Looks.of(name_of).get("title", name_of.capitalize()), world.map, Looks.of(name_of), _told_of(setup.mission))
 	dress()

@@ -79,7 +79,18 @@ In the real fortress (`land=1`: last_gate, 80 who hold the walls and fall back, 
 | before: choosing and placing, limbs and the rest | 17.5 + 9.5 | 16 + 7.5 |
 | now | 12.5 + 4 | 6.5 + 3 |
 
-Effects and bars take 2 more; a blow that kills sixty costs one frame about 12 more. Not measured, as there is no card here: what the card takes for 400 bodies, each drawn twice for its ink and again for its shadow. `godot --path . res://scenes/main3d.tscn -- stress=400 seconds=30` and `tools/split3d.gd -- units=400` say it on a real machine.
+Effects and bars take 2 more. Who dies by the dozen falls over the next pictures, twelve or a third of them in each (`FALL` in `view/fx3d.gd`), so sixty at once cost no frame more than 3 above the others.
+
+**The run itself** (`tools/stand_cost.gd -- mode=stand me=hunger at=3,10,15,19`, `thick=140` waits for the thickest moment; the painted land, a bot plays), ms a frame without the tick, which runs beside the drawing:
+
+| minute | enemies | half the frames under | 19 of 20 under | limbs and the engine | units | the HUD and the keys (`play3d`) | effects |
+|---|---|---|---|---|---|---|---|
+| 4 | 33 | 6.9 | 11.3 | 3.2 | 2.3 | 1.2 | 0.5 |
+| 9 | 54 | 9.3 | 15.5 | 4.0 | 3.8 | 1.3 | 0.7 |
+| 14 | 108 | 9.0 | 13.5 | 3.8 | 3.4 | 1.2 | 0.7 |
+| 17 | 162 | 10.8 | 16.8 | 4.4 | 4.5 | 1.3 | 0.9 |
+
+Not measured, as there is no card here: what the card takes for 400 bodies, each drawn twice for its ink and again for its shadow. `godot --path . res://scenes/main3d.tscn -- stress=400 seconds=30` and `tools/split3d.gd -- units=400` say it on a real machine.
 
 ## What it changed in the game
 

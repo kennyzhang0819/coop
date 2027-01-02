@@ -80,6 +80,9 @@ const SMOKY := Color(0.50, 0.47, 0.46)
 const SOOT := Color(0.34, 0.31, 0.30)
 const FOE := Color(1.0, 0.26, 0.16) # what the enemy's light leans to
 
+var _blows := {} # unit -> the blows that met him in this tick
+var _wide: Array = [] # and those that may have met anybody
+var _blows_of := -1
 var spells: Spells ## what abilities and powers show beside the body of who casts: view/spells/
 var trains := Trains.new(self)
 var leaders := Leaders.new(self) ## stripes, Standard, Pack Alpha, fields
@@ -1230,6 +1233,9 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 					if t != null:
 						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_CYAN) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
+		"hunger_it":
+			spells.say("bites", [spells, u, b, way, h])
+			later(h, func() -> void: hurt(t, b, way, 3.0))
 		"rhino", "pack_alpha":
 			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6) if own.is_empty() else Color(own.second, 0.7), 0.22)
 			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
@@ -1424,6 +1430,9 @@ func _on_pod(e: Dictionary) -> void:
 	var u: RefCounted = world.unit(e.u)
 	if u == null or not sees(e.pos):
 		return
+	if u.d.scheme == "hunger": # his come from below
+		spells.say("risen", [spells, u])
+		return
 	var g := land_at(e.pos)
 	var race := race_of(u)
 	landing[u.id] = now + POD
@@ -1446,29 +1455,54 @@ func _fall_tail(a: Vector3, b: Vector3, f: Dictionary) -> void:
 # --- deaths ---
 
 ## Its last wound, else what came down beside it in this tick: the sim tells of a death before the blow, and only of the one aimed at.
+func _cause_of(e: Dictionary) -> void:
+	_cause[e.id] = _what_killed(e) + [true]
+
+
 func _what_killed(e: Dictionary) -> Array:
 	var c: Array = _cause.get(e.id, ["", Vector3.ZERO, -9.0])
 	_cause.erase(e.id)
-	for f: Dictionary in world.events:
+	if c.size() > 3:
+		return c
+	if _blows_of != world.tick:
+		_sort_blows()
+	for f: Dictionary in _blows.get(e.id, []) + _wide: # in the order they fell
 		var how := ""
 		if f.e == "fire":
-			var look := Looks.read(f.w.fx)
 			var way2: Vector2 = (f.to - f.pos).normalized()
-			if look.how == "w":
+			if f.how == "w":
 				var side: Vector2 = way2.orthogonal() * float(f.w.sweep[0])
 				if Geometry2D.get_closest_point_to_segment(e.pos, f.to - side, f.to + side).distance_to(e.pos) < e.r + 0.7:
 					how = "burn"
-			elif f.t == e.id or (look.how == "i" and f.to.distance_to(e.pos) < 1.6 + e.r):
-				how = {"i": "blast", "b": "burn", "m": "cut", "l": "burn"}.get(look.how, "")
+			elif f.t == e.id or f.to.distance_to(e.pos) < 1.6 + e.r:
+				how = {"i": "blast", "b": "burn", "m": "cut", "l": "burn"}.get(f.how, "")
 			if how != "":
 				return [how, Vector3(way2.x, 0, way2.y), now]
-		elif f.e == "land" and f.pos.distance_to(e.pos) < e.r + 1.2:
+		elif f.pos.distance_to(e.pos) < e.r + 1.2:
 			var bursts: bool = Shots.of("", Looks.read(f.fx).what).hit in ["shell", "missile", "pod"]
 			if not bursts and f.pos.distance_to(e.pos) > e.r:
 				continue
 			var out: Vector2 = (e.pos - f.pos if f.pos.distance_to(e.pos) > 0.3 else f.pos - f.was).normalized()
 			return ["blast" if bursts else "pierce", Vector3(out.x, 0.0, out.y), now]
 	return c
+
+
+## The blows of this tick once, so that sixty who die do not each go through hundreds: who was hit, and what goes wide.
+func _sort_blows() -> void:
+	_blows_of = world.tick
+	_blows = {}
+	_wide = []
+	for f: Dictionary in world.events:
+		if f.e == "land":
+			_wide.append(f)
+		elif f.e == "fire":
+			var b := {"e": "fire", "how": Looks.read(f.w.fx).how, "pos": f.pos, "to": f.to, "t": f.t, "w": f.w}
+			if b.how in ["w", "i"]:
+				_wide.append(b)
+			else:
+				if not _blows.has(f.t):
+					_blows[f.t] = []
+				_blows[f.t].append(b)
 
 
 func _on_die(e: Dictionary) -> void:

@@ -7,7 +7,7 @@ const vec3 NIGHT = vec3(0.34, 0.44, 0.74); // as LIT there
 
 // The land's colours hold their daylight, so night is laid on them here.
 vec3 nightly(vec3 c) {
-	return c * mix(vec3(1.0), NIGHT, paint_night);
+	return c * paint_tone * mix(vec3(1.0), NIGHT, paint_night);
 }
 
 vec3 misted(vec3 c, vec2 p) {
