@@ -50,6 +50,9 @@ def wall(m, look, s=NEW):
         m.bone(b, (0.03, -1.02, WALK + 0.15), "tooth1")
         out.append(timber((-0.46, -1.06, WALK + 0.16), (0.52, -1.06, WALK + 0.16), 0.030).on(b))
         out.append(colours((0.03, -1.07, WALK + 0.15), 0.78, 1.65).on(b))
+        m.bone("flag2", (-1.0, 1.0, WALK - 0.08), "walk0")
+        out.append(timber((-1.42, 1.02, WALK - 0.10), (-0.58, 1.02, WALK - 0.10), 0.030).on("flag2"))
+        out.append(colours((-1.0, 1.04, WALK - 0.11), 0.72, 1.35, (0, 1, 0)).on("flag2"))
     if look == 2:
         out.append(plate([(-0.34, 0.36), (0.34, 0.36), (0.36, 0.0), (0.22, -0.32), (0, -0.50), (-0.22, -0.32), (-0.36, 0.0)], 0.07, corner=0.03, rim=0.02, bulge=0.05, lo=0.14, hi=0.02, skin=steel("#8b8792", trim=0.05, team=lambda c: (np.abs(c.q[:, 0]) > 0.11).astype(np.float32))).face((0, -1, 0), (0, 0, 1), (-1.5, -0.90, 1.45)).on("up0").set(name="shield", dens=0.9))
         m.bone("lamp", (1.55, -1.08, 2.0), "up3")
@@ -82,6 +85,7 @@ def clips(m, look):
     def idle(p, t):
         if look == 1:
             p.turn("flag", x=-1.5 + 1.5 * wave(t, 2), z=0.8 * wave(t, 1))
+            p.turn("flag2", x=1.5 - 1.5 * wave(t, 2, 0.3), z=0.8 * wave(t, 1, 0.2))
         if look == 2:
             p.turn("lamp", x=3 * wave(t, 2), y=3 * wave(t, 1, 0.2))
     m.info["fronts"] = True

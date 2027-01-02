@@ -13,6 +13,7 @@ static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]
 static var _maps := {}
+static var _thin := {}
 static var _paints := {}
 
 
@@ -155,14 +156,26 @@ static func _stance(model: Node3D) -> void:
 	s.reset_bone_poses()
 
 
+## The same paint for what may stand before a hero: `thin` takes dots out of it from a knee's height up. A shader of its own, since a shader
+## that can drop a dot is slower for everybody.
+static func thinner(s: Shader) -> Shader:
+	if not _thin.has(s):
+		var t := Shader.new()
+		t.code = s.code.replace('#include "', '#include "res://view/shaders3d/').replace("void vertex() {", "instance uniform float thin = 0.0;\nvarying float off_ground;\n\nvoid vertex() {\n\toff_ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - NODE_POSITION_WORLD.y;") \
+			.replace("void fragment() {", "void fragment() {\n\tif (thin > 0.0 && off_ground > 0.9) {\n\t\tvec2 q = floor(mod(FRAGCOORD.xy, 4.0)), a = mod(q, 2.0), b = floor(q * 0.5);\n\t\tif ((4.0 * mod(2.0 * a.x + 3.0 * a.y, 4.0) + mod(2.0 * b.x + 3.0 * b.y, 4.0) + 0.5) / 16.0 < thin) {\n\t\t\tdiscard;\n\t\t}\n\t}")
+		_thin[s] = t
+	return _thin[s]
+
+
 static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 	var key := "%s|%s|%.2f" % [name, owner.to_html(), tone]
 	if not _paints.has(key):
 		var mat := ShaderMaterial.new()
-		mat.shader = PAINTED if _is_painted(name) else SHADER
+		var high: bool = has(name) and facts[name].has("stays")
+		mat.shader = (thinner(PAINTED) if high else PAINTED) if _is_painted(name) else SHADER
 		if _is_painted(name):
 			mat.next_pass = ShaderMaterial.new()
-			mat.next_pass.shader = INK
+			mat.next_pass.shader = thinner(INK) if high else INK
 			mat.next_pass.set_shader_parameter("skin", _map(name + "_a"))
 			mat.next_pass.set_shader_parameter("owner", owner)
 			mat.set_shader_parameter("tall", float(facts[name].height) if has(name) else 2.0)

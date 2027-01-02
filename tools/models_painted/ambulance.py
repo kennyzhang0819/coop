@@ -207,5 +207,7 @@ def ambulance(textures=True):
     ambulance_moves.clips(m)
     m.info["air"] = True
     m.info["down"] = 1.0
+    import wall_clips
+    wall_clips.ambulance(m)
     m.build(textures)
     return m

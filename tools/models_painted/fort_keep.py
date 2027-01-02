@@ -72,6 +72,16 @@ def roofs(m):
         out.append(block([(x + a * 0.36, y + d_, z + h) for a in (-1, 1) for d_ in (-0.02, 1.0) for h in (0.0, 0.78)] + [(x, y + d_, z + 1.16) for d_ in (-0.02, 1.0)], 0.02, lambda c, x=x, z=z: windows(boards("#8d7a63", 0.16)(c), c, [(x, z + 0.12, (0, -1))], 0.40, 0.78)).on(b).set(name="dormer", dens=1.0))
         for s in (1, -1):
             out.append(block([(x + s * k, y + d_, z + h) for d_ in (-0.14, 1.15) for k, h in ((0.0, 1.27), (0.0, 1.18), (0.50, 0.66), (0.50, 0.76))], 0.01, boards(SLATE, 0.18)).on(b).set(name="hood", dens=0.7))
+    # the bell, astride of the ridge: it is rung when a ring is lost
+    bx, bz = -0.75, RIDGE - 0.1
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(timber((bx + sx * 0.52, MID + sy * 0.52, bz - 0.55), (bx + sx * 0.46, MID + sy * 0.46, bz + 1.32), 0.075).on("roofL"))
+    out.append(block([(bx + sx * 0.62, MID + sy * 0.62, bz + z) for sx in (-1, 1) for sy in (-1, 1) for z in (-0.5, 0.18)], 0.02, boards(WOOD, 0.2)).on("roofL").set(name="belfry", dens=0.7))
+    out.append(block([(bx + sx * 0.72, MID + sy * 0.72, bz + 1.28) for sx in (-1, 1) for sy in (-1, 1)] + [(bx + sx * 0.72, MID + sy * 0.72, bz + 1.36) for sx in (-1, 1) for sy in (-1, 1)] + [(bx, MID, bz + 2.05)], 0.015, boards(SLATE, 0.2)).on("roofL").set(name="hat", dens=0.7))
+    m.bone("bell", (bx, MID, bz + 1.22), "roofL")
+    out.append(lathe([(0.0, 0.0), (0.0, 0.09), (-0.10, 0.17), (-0.40, 0.21), (-0.62, 0.34), (-0.70, 0.37), (-0.70, 0.28), (-0.35, 0.0)][::-1], 12, 60, gold(), 0.01, "z").move(bx, MID, bz + 1.24).on("bell").set(name="bell", dens=1.0))
+    out.append(ball(0.09, 6, 20, steel(IRON_MID)).move(bx, MID, bz + 0.50).on("bell").set(name="clapper", dens=0.5))
     for x, b in ((-2.1, "roofL"), (2.15, "roofR")):
         m.bone("smoke" + ("" if x < 0 else "1"), (x, MID + 0.9, RIDGE + 0.5), b)
         out.append(box(0.52, 0.52, 2.2, 0.03, masonry(NEW), top=(0.9, 0.9)).move(x, MID + 0.9, RIDGE - 0.65).on(b).set(name="chimney", dens=0.7))
@@ -180,7 +190,16 @@ def clips(m):
         out = ease(s, (0.9, 1), (1.5, 1.5), (1.9, 0.01)) if stage == 3 else 1.0
         p.size("beacon", out)
     m.info["fires"] = [[3.2, -2.5, 4.2], [1.6, -0.6, 2.2]]
-    Fall(m, loose, leans, (1.5, 2.0, 3.2), idle, also)
+    fall = Fall(m, loose, leans, (1.5, 2.0, 3.2), idle, also)
+
+    def tolls(stage):
+        def f(p, t):
+            idle(p, t) if not stage else fall.at(p, stage, 9.0)
+            k = ease(t, (0, 0), (0.12, 1), (0.72, 1), (1, 0))
+            p.turn("bell", y=52 * k * math.sin(t * TAU * 5))
+        return f
+    for i in range(3):
+        m.clip("ring" + ("" if i == 0 else str(i)), 6.0, tolls(i), False)
 
 
 def fort_keep(textures=True):

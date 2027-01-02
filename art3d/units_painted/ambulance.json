@@ -49,6 +49,10 @@
   "death3": {
    "seconds": 1.8,
    "loop": false
+  },
+  "cheer": {
+   "seconds": 1.8,
+   "loop": false
   }
  }
 }

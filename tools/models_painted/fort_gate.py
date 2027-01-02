@@ -73,6 +73,9 @@ def gate(m, s, way):
     m.bone("flag", (0, -1.0, top + 0.15), "key")
     out.append(timber((-0.85, -1.06, top + 0.14), (0.85, -1.06, top + 0.14), 0.045).on("flag"))
     out.append(colours((0, -1.08, top + 0.13), 1.35 if way > 5 else 1.0, 1.75 if way > 5 else 1.4).on("flag"))
+    m.bone("flag2", (0, 1.0, top + 0.10), "key")      # and one the defenders see
+    out.append(timber((-0.85, 1.03, top + 0.06), (0.85, 1.03, top + 0.06), 0.045).on("flag2"))
+    out.append(colours((0, 1.06, top + 0.05), 1.25 if way > 5 else 0.95, 1.45 if way > 5 else 1.15, (0, 1, 0)).on("flag2"))
     for q in (-1, 1):                          # a lantern at either side
         x = q * (k + 0.5)
         out.append(lathe([(0.0, 0.0), (0.02, 0.10), (0.10, 0.14), (0.42, 0.17), (0.46, 0.22), (0.62, 0.05), (0.70, 0.0)], 6, 30, lambda c: lay(steel(IRON_MID)(c), light(*EMBER, by=lambda c: 0.8 + 0 * c.q[:, 0])(c), ((c.q[:, 0] > 0.11) & (c.q[:, 0] < 0.42)).astype(np.float32)), 0.006, "z").move(x, -1.08, 1.75).on("jambL" if q < 0 else "jambR").set(name="lantern", dens=0.8))
@@ -96,6 +99,7 @@ def clips(m, way, top):
 
     def idle(p, t):
         p.turn("flag", x=-1.5 + 1.5 * wave(t, 2), z=0.6 * wave(t, 1))
+        p.turn("flag2", x=1.5 - 1.5 * wave(t, 2, 0.3), z=0.6 * wave(t, 1, 0.2))
     m.info["fronts"] = True
     m.info["fires"] = [[0.0, 0.2, 0.6], [-k, 0.0, top]]
     fall = Fall(m, loose, leans, (1.3, 1.9, 2.3), idle)

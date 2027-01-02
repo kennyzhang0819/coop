@@ -40,6 +40,18 @@
    "loop": false,
    "hit": 0.4,
    "upper": "chest"
+  },
+  "watch": {
+   "seconds": 9.0,
+   "loop": true
+  },
+  "cheer": {
+   "seconds": 1.8,
+   "loop": false
+  },
+  "retreat": {
+   "seconds": 1.6,
+   "loop": true
   }
  }
 }

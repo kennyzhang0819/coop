@@ -109,6 +109,8 @@ def sapper(textures=True):
     dye(m, {"barrel": 0.45, "top strap": 0.8, "stock": 0.7, "drum": 1.25, "cuisse": 0.72, "greave": 0.78, "sabaton": 0.75, "knee": 1.05, "breastplate": 1.15, "vambrace": 1.05, "gauntlet": 0.8, "back": 0.7,
             "fauld 0": 0.8, "fauld 1": 0.8, "fauld 2": 0.8, "lame 0": 0.95, "lame 1": 0.8})
     sapper_moves.more(m)
+    import wall_clips
+    wall_clips.people(m, "L", gun=True)
     swell(m, {"head": 1.16, "hand.L": 1.16, "hand.R": 1.16, "foot.L": 1.14, "foot.R": 1.14, "pad.L": 1.10, "pad.R": 1.10, "gun": 1.08, "drum": (1.08, "gun"), "tip": (1.08, "gun")})
     trailing(m, lambda n, loop: [([("skirt", end(m, "skirt", -0.05, 0, -0.18)), ("skirt2", end(m, "skirt2", -0.06, 0, -0.2))],
                                   dict(stiff=62, damp=7, weight=6, wind=(-7, 0, 0) if n == "walk" else (0, 0, 0), limit=50, floor=0.02))])

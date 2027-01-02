@@ -2,6 +2,7 @@ extends RefCounted
 ## What breaks in stages (`"stays": true` in its facts; the fortress of the last stand): whole above two thirds of its health, `crack`, `breach`,
 ## and its rubble stays where it died until something is built there. Mended it goes back. `open1`, `attack_2` are its clips as they are in that stage.
 
+const Hd := preload("res://view/hd.gd")
 const PARTS := ["", "crack", "breach"]
 
 var broken: Array = [] # [unit, stage] in this picture, for the dust (fx_hd.gd)
@@ -22,6 +23,7 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 		o.erase("rises") # it has stood for long; who builds it sees `rise` by how far it is
 		o["stage"] = now
 		o["shot"] = u.fire_tick
+		o["tall"] = Hd.facts[u.d.art].height
 		if now > 0:
 			p.play(PARTS[now])
 			p.seek(p.get_animation(PARTS[now]).length, true)
@@ -35,6 +37,13 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 	if p.is_playing() and p.current_animation in PARTS:
 		return true
 	var as_it_is := "" if now == 0 else str(now)
+	if o.has("ringing") and p.has_animation("ring"):
+		if o.ringing:
+			p.play("ring" + as_it_is)
+			o["ringing"] = false
+		if p.is_playing() and p.current_animation.begins_with("ring"):
+			return true
+		o.erase("ringing")
 	var wide: bool = "open" in u and u.open
 	if p.has_animation("open") and wide != o.get("open", false):
 		o["open"] = wide
@@ -55,6 +64,26 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 		p.play(PARTS[now])
 		p.seek(p.get_animation(PARTS[now]).length, true)
 	return now > 0
+
+
+## Dots are taken out of what stands between the camera and a hero of ours.
+func let_see(all: Dictionary, world: RefCounted, delta: float) -> void:
+	var heroes: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("hero") and u.hp > 0.0 and u.up <= 0.0)
+	for id: int in all:
+		var o: Dictionary = all[id]
+		if not o.has("stage"):
+			continue
+		var p: Vector3 = o.n.position
+		var box: Rect2i = world.plot(o.kind, Vector2(p.x, p.z))
+		var long := 0.62 * o.tall # how far behind it the camera does not see the ground
+		var hides := heroes.any(func(u: RefCounted) -> bool: return u.pos.x > box.position.x - u.r and u.pos.x < box.end.x + u.r and u.pos.y < box.end.y and u.pos.y > box.position.y - long)
+		var to := 0.72 if hides else 0.0
+		var was: float = o.get("thin", 0.0)
+		if was == to:
+			continue
+		o["thin"] = move_toward(was, to, delta * 4.0)
+		for m: MeshInstance3D in o.meshes:
+			m.set_instance_shader_parameter("thin", o.thin)
 
 
 func fell(n: Node3D) -> void:
