@@ -65,6 +65,30 @@ static func box_of(size: Vector2i) -> Vector4:
 	return Vector4(floori((size.x - 4 * side) / 2.0), floori((size.y - 4 * side) / 2.0), 4 * side, side * floorf(2016.0 / side) / 2048.0)
 
 
+var _day: ImageTexture
+var _day_image: Image
+
+
+## The light of the day on this land (tools/hd_map/painted/light.py): c2, or what one starts the game with, `light=c1` or `light=a`. Never
+## packed: it is small, and blocks would show in it.
+func day() -> ImageTexture:
+	if _day == null:
+		var which := "c2"
+		for a in OS.get_cmdline_user_args():
+			if a in ["light=c1", "light=c2", "light=a"]:
+				which = a.substr(6)
+		_day_image = Image.new()
+		_day_image.load_webp_from_buffer(FileAccess.get_file_as_bytes(Kit.DIR + ground_art() + "light/%s.webp" % which))
+		_day = ImageTexture.create_from_image(_day_image)
+	return _day
+
+
+## All that is painted and takes this light.
+func lit(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("day", day())
+	m.set_shader_parameter("has_day", 1.0)
+
+
 var _dust: Image
 
 
@@ -75,7 +99,11 @@ func dust(p: Vector2) -> Color:
 		if _dust.is_compressed():
 			_dust.decompress()
 	var box := box_of(ground.size)
-	return _dust.get_pixel(clampi(int(p.x - box.x), 0, _dust.get_width() - 1), clampi(int(p.y - box.y), 0, _dust.get_height() - 1))
+	var at := Vector2i(clampi(int(p.x - box.x), 0, _dust.get_width() - 1), clampi(int(p.y - box.y), 0, _dust.get_height() - 1))
+	var c := _dust.get_pixelv(at)
+	day()
+	var l := _day_image.get_pixelv(at) * 2.0
+	return Color(minf(c.r * l.r, 1.0), minf(c.g * l.g, 1.0), minf(c.b * l.b, 1.0), c.a)
 
 
 func paint() -> void:
@@ -83,15 +111,14 @@ func paint() -> void:
 	m.shader = load("res://view/shaders3d/painted_ground.gdshader")
 	m.set_shader_parameter("tiles", tiles())
 	if theme.has("day"):
-		m.set_shader_parameter("day", Kit.texture(ground_art() + "day"))
-		m.set_shader_parameter("has_day", 1.0)
-	if theme.has("day"):
+		lit(m)
 		m.set_shader_parameter("soil", Kit.texture("near/soil"))
 		m.set_shader_parameter("near", 1.0)
 	if theme.has("steep"): # where the land drops behind the pieces
 		m.set_shader_parameter("rock", Color(String(theme.steep)))
 	shore = ImageTexture.create_from_image(shore_image)
 	materials = [m]
+	m.set_shader_parameter("melt", float(not look.get("molten", []).is_empty()))
 	hang(m)
 	for i: MeshInstance3D in node.get_children(): # its shade is in the picture
 		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

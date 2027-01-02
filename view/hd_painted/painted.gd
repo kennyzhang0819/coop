@@ -35,7 +35,7 @@ func _steps() -> void:
 	node.add_child(b.node)
 	t = _note("dress", t)
 	var near := Stones.new(l.ground_art(), ground)
-	near.stand(near.build())
+	near.stand(near.build(), l)
 	node.add_child(near.node)
 	t = _note("stones", t)
 	_sunny()
@@ -266,8 +266,7 @@ func _den(i: int, q: Array) -> void:
 	m.set_shader_parameter("skin", Kit.texture("near/blight"))
 	m.set_shader_parameter("there", 0.0)
 	if theme.has("day"):
-		m.set_shader_parameter("day", Kit.texture((land as PaintedLand).ground_art() + "day"))
-		m.set_shader_parameter("has_day", 1.0)
+		(land as PaintedLand).lit(m)
 	var p := PlaneMesh.new()
 	p.size = Vector2(24, 24)
 	var patch := MeshInstance3D.new()

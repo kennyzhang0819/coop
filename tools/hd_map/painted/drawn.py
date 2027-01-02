@@ -1,5 +1,5 @@
 """What is drawn on the ground of the moor, thing by thing: stones of roads, round floors and steps, grass in tufts, flowers.
-ground.py calls it between the brush and the light. What lies where: `floors`, `steps`, `paving`, `lights` and `roads` of the plan.
+ground.py calls it between the brush and the light. What lies where: `floors`, `steps`, `paving` and `roads` of the plan.
 All of it is made once for the whole land from the plan's own seed, so that pictures fit together. Look: docs/painted.md, Drawn ground."""
 import functools
 import math
@@ -712,11 +712,3 @@ def grow(c, img, hard, f):
                 G.flower(c, img, u, v, big, petal)
                 c.tufts.append((u, v, big, 18 + int(r.integers(0, 6)), 0, *np.clip(petal * f["light"][i, j], 0, 1), 0.0))
     print("tufts at edges", n_edge, "in the open", n_open, flush=True)
-
-
-def lights(c, P, n2):
-    """Pools of warm light on the places that matter, 0 to 1."""
-    out = np.zeros_like(c.x)
-    for x, y, q, k in P.get("lights", []):
-        out = np.maximum(out, k * step(q, q * 0.25, np.hypot(c.x - x, (c.y - y) * 1.25) + (n2 - 0.5) * q * 0.55))
-    return out
