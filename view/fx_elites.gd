@@ -1,6 +1,6 @@
 extends RefCounted
 ## The elites of a swarm: an ordinary body, larger, with one trait one reads at once by its shape, also among three hundred. Violet, as all
-## that is the Blight's. Which trait: `gift` of a unit, sim/missions/elites.gd. docs/effects.md, Hordes.
+## that is the Blight's. Which trait: `trait_` of a unit, sim/missions/elites.gd. docs/effects.md, Hordes.
 
 const S := preload("res://view/fx_spells.gd")
 const Unit := preload("res://sim/unit.gd")
@@ -32,7 +32,7 @@ func show_all(w: RefCounted, delta: float) -> void:
 		for u: Unit in w.units:
 			if u.tag == "elite" and u.hp > 0.0:
 				_all.append(u)
-				if u.gift == "healer":
+				if u.trait_ == "healer":
 					_near[u.id] = w.near(u.pos, 6.0, u.team).filter(func(o: RefCounted) -> bool: return o != u and not o.structure and o.hp < o.hp_max).slice(0, 4)
 		if _was.size() > 40:
 			_was.clear()
@@ -48,7 +48,7 @@ func _wears(u: Unit, g: Vector3, delta: float) -> void:
 	var r: float = u.r + 0.45
 	var tall: float = fx.units.tall(u)
 	s.lay_now(S.WET, S.ROT, g, r + 0.25, 0.4, 7.0, float(u.id), Color(0.9, 0.9, 0.9, 0.8), fposmod(u.id * 0.37, 1.0)) # all of them stand in a dark pool
-	match u.gift:
+	match u.trait_:
 		"armored": # plates of bone stand round him
 			for i in 5:
 				var a := TAU * i / 5.0 + t * 0.5
