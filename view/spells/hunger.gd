@@ -4,7 +4,8 @@ extends RefCounted
 ## moment, and the body itself gives way. See view/fx_spells.gd and docs/effects.md.
 
 const S := preload("res://view/fx_spells.gd")
-const SOIL := Color(0.74, 0.60, 0.56) # its dust is earth from below, dark, whatever grows on top
+const W := preload("res://view/spells/weight.gd")
+const SOIL := W.SOIL
 const TAR := Color(0.46, 0.28, 0.34)
 const CLIMBS := 0.85 # seconds until who is called stands on the land
 
@@ -33,74 +34,6 @@ static func horns(s: S, g: Vector3, r: float, n: int, tall: float, life: float, 
 			s.body("horn", paint, h[3] - b.y.normalized() * size * (1.0 - down) * 1.05, b, 0.0, 0.02))
 
 
-## Plates of the land that are thrown up, turn over in the air and fall back.
-static func plates(s: S, g: Vector3, r: float, n: int, size: float, force: float, wait := 0.0) -> void:
-	var list: Array = []
-	var tint := Color(0.92, 0.80, 0.82)
-	for i in n:
-		var a: float = TAU * (i + 0.6 * s.fx.luck()) / n
-		var out := Vector3(cos(a), 0, sin(a))
-		var up: float = force * s.fx._rng.randf_range(0.7, 1.15)
-		list.append([g + out * r * s.fx._rng.randf_range(0.45, 0.8), out * force * s.fx._rng.randf_range(0.25, 0.5), up, size * s.fx._rng.randf_range(0.6, 1.25), a, s.fx._rng.randf_range(4.0, 8.0), up / 9.0])
-	s.fx.during(wait, 2.4, func(age: float, _delta: float) -> void:
-		for q: Array in list:
-			var t: float = minf(age, q[6])
-			var p: Vector3 = q[0] + q[1] * t
-			var lie: float = s.fx.land_at(Vector2(p.x, p.z)).y
-			p.y = lie + q[2] * t - 9.0 * t * t + 0.05
-			var sink := smoothstep(1.7, 2.4, age)
-			var still: float = (1.0 - t / q[6]) * q[5] * q[6]
-			var b := Basis(Vector3(-sin(q[4]), 0, cos(q[4])), -0.30 - still) * Basis(Vector3.UP, q[4])
-			s.body("slab", S.EARTH, p - Vector3(0, sink * q[3] * 0.5, 0), b.scaled(Vector3.ONE * q[3]), 0.0, 0.06, tint))
-	for q: Array in list: # where each comes down
-		var p: Vector3 = s.fx.land_at(Vector2(q[0].x + q[1].x * q[6], q[0].z + q[1].z * q[6]))
-		s.film(S.PUFF, S.DUST, p + Vector3(0, 0.12, 0), q[3] * 0.4, q[3] * 0.9, 0.5, wait + q[6], Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
-
-
-## The body gives way under a blow and springs back.
-static func press(s: S, u: RefCounted, much: float) -> void:
-	if s.fx.pressed.has(u.id) or not s.fx.units.by_id.has(u.id):
-		return
-	var was: Vector3 = s.fx.units.by_id[u.id].n.scale
-	s.fx.pressed[u.id] = was
-	var size := func(k: float) -> void:
-		var o: Variant = s.fx.units.by_id.get(u.id)
-		if o != null and is_instance_valid(o.n):
-			o.n.scale = was * Vector3(1.0 + k * 0.7, 1.0 - k, 1.0 + k * 0.7)
-	s.fx.during(0.0, 0.42, func(age: float, _delta: float) -> void: size.call(much * exp(-age * 6.5) * cos(age * 19.0)))
-	s.fx.later(0.43, func() -> void:
-		size.call(0.0)
-		s.fx.pressed.erase(u.id))
-
-
-## Who stands near leaves the ground for a moment, the nearer the higher; his place in the sim stays.
-static func toss(s: S, at: Vector2, r: float, high: float, team: int) -> void:
-	for o: RefCounted in s.fx.world.near(at, r, team):
-		if not o.air and not o.structure and not s.flying.has(o.id) and not o.d.has("rail"):
-			var k: float = clampf(1.15 - o.pos.distance_to(at) / r, 0.15, 1.0) / maxf(1.0, o.r * 1.6)
-			s.hop(o, 0.26 + 0.14 * k, high * k)
-
-
-## Dust that runs out low and fast, and hangs.
-static func skirt(s: S, g: Vector3, r: float, wait := 0.0) -> void:
-	var dust: Color = SOIL
-	s.film(S.RING, S.DUST, g + Vector3(0, 0.12, 0), r * 0.7, r * 1.45, 0.95, wait, Vector3.ZERO, S.FLAT, s.fx.luck() * TAU, 2.0, 0.0, S.SMOKE, dust)
-	for i in 12:
-		var a: float = TAU * (i + 0.5 * s.fx.luck()) / 12.0
-		var d := Vector3(cos(a), 0, sin(a))
-		s.film(S.PUFF, S.DUST, g + d * r * 0.5 + Vector3(0, 0.25, 0), r * 0.16, r * 0.34, 0.85, wait + 0.03 * s.fx.luck(), d * r * 3.4, S.FACE, 0.0, 4.2, 0.0, S.SMOKE, dust)
-
-
-## A gob on its way, with drops behind it, black and red.
-static func gob(s: S, a: Vector3, b: Vector3, high: float, size: float, fly: float, wait := 0.0) -> void:
-	s.fx.during(wait, fly + 0.10, func(age: float, _delta: float) -> void:
-		for i in 4:
-			var k: float = (age - i * 0.030) / fly
-			if k > 0.0 and k < 1.0:
-				var p := a.lerp(b, k * k * 0.5 + k * 0.5) + Vector3(0, 4.0 * k * (1.0 - k) * high, 0)
-				s.body("drop", S.HUNGER, p, Basis.from_scale(Vector3.ONE * size * (1.0 - 0.20 * i)), 0.0, -0.06 if i % 2 == 0 else -0.25, Color(0.78, 0.55, 0.60)))
-
-
 # --- the leap ---
 
 ## It gathers itself, and the land feels it go. `air`: seconds until it is down.
@@ -111,9 +44,9 @@ static func leaps(s: S, u: RefCounted, from: Vector2, to: Vector2, r: float, air
 	var turn := atan2(way.z, way.x)
 	var high: float = minf(3.4, 1.5 + way.length() * 0.22)
 	s.hop(u, air, high)
-	skirt(s, a, u.r + 0.7)
+	W.skirt(s, a, u.r + 0.7)
 	s.lay(S.CLAWS, S.EARTH, a, u.r + 0.7, u.r + 0.7, 3.5, 4.0, 0.0, turn - PI / 2.0)
-	plates(s, a - way.normalized() * u.r * 0.6, u.r + 0.3, 4, 0.55, 4.5)
+	W.plates(s, a - way.normalized() * u.r * 0.6, u.r + 0.3, 4, 0.55, 4.5)
 	for i in 9: # dark smoke torn off behind it
 		var k := (i + 0.5) / 9.0
 		var p: Vector3 = a.lerp(b, k) + Vector3(0, 4.0 * k * (1.0 - k) * high + u.r * 0.6, 0) + s.fx.spread(u.r * 0.4, 0.3)
@@ -130,22 +63,16 @@ static func lands(s: S, u: RefCounted, to: Vector2, r: float) -> void:
 	s.lay(S.CRACKS, S.HUNGER, g, r * 1.05, r * 1.25, 3.6, 13.0, 0.0, s.fx.luck() * TAU)
 	s.lay(S.MAW, S.HUNGER, g, r * 0.75, r * 0.98, 2.8, 13.0, 0.02, s.fx.luck() * TAU)
 	horns(s, g, r * 0.90, 11, 2.0 * r / 2.5, 1.0, 0.03)
-	plates(s, g, r, 11, 1.15 * r / 2.5, 7.0, 0.02)
-	skirt(s, g, r, 0.02)
+	W.plates(s, g, r, 11, 1.15 * r / 2.5, 7.0, 0.02)
+	W.skirt(s, g, r, 0.02)
 	for i in 6: # earth goes up at the edge
 		var d := Vector3(cos(i * 1.05 + 0.4), 0, sin(i * 1.05 + 0.4)) * r * 0.75
 		s.film(S.DIRT, S.DUST, g + d, 0.9, 1.5, 0.62, 0.03 + 0.01 * i, d * 0.4, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	s.fx.throw_(s.fx.chips, g + Vector3(0, 0.2, 0), 22, Vector3.UP * 0.8, 7.0, 0.17, Color(0.20, 0.14, 0.13))
-	embers(s, g, r * 0.8, 14)
+	W.embers(s, g, r * 0.8, 14)
 	s.fx.light(g + Vector3(0, 1.0, 0), S.color(S.HUNGER), 5.0, r * 3.0, 0.35)
-	press(s, u, 0.34)
-	toss(s, to, r * 1.35, 0.95, 1 - u.team)
-
-
-## Sparks out of the deep: they rise, slow down and go out.
-static func embers(s: S, g: Vector3, r: float, n: int, wait := 0.0) -> void:
-	for i in n:
-		s.fx.puff(s.fx.Looks.SPARK, g + s.fx.spread(r, 0.2), s.fx.spread(1.2, 1.5) + Vector3(0, 2.6, 0), 0.075, 0.03, s.fx._rng.randf_range(0.7, 1.3), Color(1.0, 0.50, 0.28), 0.0, 1.6, 0.0, 0.2, wait + 0.15 * s.fx.luck())
+	W.press(s, u, 0.34)
+	W.toss(s, to, r * 1.35, 0.95, 1 - u.team)
 
 
 # --- who is called ---
@@ -161,7 +88,7 @@ static func climbs(s: S, u: RefCounted, wait := 0.0, seconds := CLIMBS) -> void:
 	s.lay(S.LIGHT, S.HUNGER, g, r * 0.9, r * 1.6, 0.5, 9.0, wait + 0.05)
 	s.lay(S.MAW, S.HUNGER, g, r * 0.9, r * 1.1, seconds + 0.75, 10.0, wait + 0.10, turn)
 	horns(s, g, r * 0.95, 6, 0.50 + 0.28 * u.r, seconds + 0.1, wait + 0.12)
-	plates(s, g, r, 4, 0.34 + 0.16 * u.r, 4.2, wait + 0.12)
+	W.plates(s, g, r, 4, 0.34 + 0.16 * u.r, 4.2, wait + 0.12)
 	s.film(S.DIRT, S.DUST, g, r * 0.9, r * 1.5, 0.6, wait + 0.10, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, dust)
 	for i in 2: # each pull throws earth, and his claws leave their marks before him
 		var when: float = wait + seconds * [0.42, 0.74][i]
@@ -169,7 +96,7 @@ static func climbs(s: S, u: RefCounted, wait := 0.0, seconds := CLIMBS) -> void:
 		s.film(S.DIRT, S.DUST, g + fore * r * 0.5, r * 0.55, r * 0.95, 0.5, when, fore * 1.2, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, dust)
 		s.fx.throw_(s.fx.chips, g, 5, Vector3.UP * 0.8, 3.6, 0.10, Color(0.20, 0.14, 0.13), 0.0, when)
 	s.lay(S.CLAWS, S.EARTH, g + Vector3(cos(u.face), 0, sin(u.face)) * r * 0.9, r * 0.6, r * 0.6, 3.0, 3.0, wait + seconds * 0.42, u.face - PI / 2.0)
-	embers(s, g, r * 0.5, 4, wait + 0.15)
+	W.embers(s, g, r * 0.5, 4, wait + 0.15)
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.08, 0), r * 0.8, r * 1.5, 0.6, wait + seconds * 0.9, Vector3.ZERO, S.FLAT, turn, 2.0, 0.0, S.SMOKE, dust)
 	s.fx.during(0.0, wait + seconds, func(age: float, _delta: float) -> void:
 		var o: Variant = s.fx.units.by_id.get(u.id)
@@ -179,7 +106,7 @@ static func climbs(s: S, u: RefCounted, wait := 0.0, seconds := CLIMBS) -> void:
 		var up: float = 0.22 * smoothstep(0.14, 0.24, k) + 0.38 * smoothstep(0.38, 0.52, k) + 0.40 * smoothstep(0.70, 0.90, k)
 		o.n.position.y -= tall * (1.0 - up)
 		o.n.rotation.z = 0.16 * sin(k * 15.0) * (1.0 - up) if k < 0.95 else 0.0)
-	s.fx.later(wait + seconds, func() -> void: press(s, u, 0.14))
+	s.fx.later(wait + seconds, func() -> void: W.press(s, u, 0.14))
 
 
 ## Many at once: from the middle outwards, one mouth after the other, and the land under all of them shudders first.
@@ -187,7 +114,7 @@ static func calls(s: S, at: Vector2, who: Array, r: float) -> void:
 	var g: Vector3 = s.fx.land_at(at)
 	s.lay(S.LIGHT, S.HUNGER, g, r * 0.4, r * 1.2, 0.6)
 	s.lay(S.CRACKS, S.HUNGER, g, r * 0.5, r, 2.6, 9.0, 0.0, s.fx.luck() * TAU)
-	skirt(s, g, r * 0.6)
+	W.skirt(s, g, r * 0.6)
 	for u: RefCounted in who:
 		climbs(s, u, minf(0.35, 0.07 * u.pos.distance_to(at)))
 
@@ -204,7 +131,7 @@ static func opens(s: S, at: Vector2, r: float, wait: float) -> void:
 		var when: float = wait * [0.02, 0.38, 0.72][i]
 		s.film(S.DIRT, S.DUST, g, r * (0.45 + 0.2 * i), r * (0.8 + 0.3 * i), 0.6, when, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 		s.fx.throw_(s.fx.chips, g, 3 + i, Vector3.UP * 0.9, 2.6 + i, 0.09, Color(0.20, 0.14, 0.13), 0.0, when)
-	plates(s, g, r, 3, 0.34 * r, 3.6, wait * 0.72)
+	W.plates(s, g, r, 3, 0.34 * r, 3.6, wait * 0.72)
 	s.fx.during(0.0, wait + 0.05, func(age: float, _delta: float) -> void:
 		var k: float = age / wait
 		var up: float = 0.34 * smoothstep(0.0, 0.10, k) + 0.33 * smoothstep(0.38, 0.47, k) + 0.33 * smoothstep(0.72, 0.80, k)
@@ -227,20 +154,11 @@ static func risen(s: S, u: RefCounted) -> void:
 	s.lay(S.LIGHT, S.HUNGER, g, r, r * 1.7, 0.45)
 	s.lay(S.MAW, S.HUNGER, g, r * 1.15, r * 1.15, 1.0, 10.0, 0.0, s.fx.luck() * TAU)
 	horns(s, g, r * 0.95, 6, 0.50 + 0.28 * u.r, 0.7)
-	plates(s, g, r, 3, 0.34 * r, 4.4)
+	W.plates(s, g, r, 3, 0.34 * r, 4.4)
 	s.film(S.DIRT, S.DUST, g, r, r * 1.6, 0.6, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	s.film(S.RING, S.DUST, g + Vector3(0, 0.08, 0), r * 0.8, r * 1.6, 0.6, 0.15, Vector3.ZERO, S.FLAT, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
-	embers(s, g, r * 0.5, 4)
-	_comes_up(s, u, 0.32)
-
-
-static func _comes_up(s: S, u: RefCounted, seconds: float) -> void:
-	var tall: float = s.fx.units.tall(u) * 1.1
-	s.fx.during(0.0, seconds, func(age: float, _delta: float) -> void:
-		var o: Variant = s.fx.units.by_id.get(u.id)
-		if o != null:
-			o.n.position.y -= tall * (1.0 - smoothstep(-0.25, 0.9, age / seconds)))
-	s.fx.later(seconds, func() -> void: press(s, u, 0.14))
+	W.embers(s, g, r * 0.5, 4)
+	W.rises(s, u, 0.32)
 
 
 ## Who comes up, or bursts, hurts who stands there.
@@ -250,7 +168,7 @@ static func bursts(s: S, at: Vector2, r: float) -> void:
 	s.lay(S.WAVE, S.HUNGER, g, r * 0.4, r, 0.35, 7.0)
 	horns(s, g, r * 0.75, 7, 0.5 * r, 0.6)
 	s.fx.light(g + Vector3(0, 0.6, 0), S.color(S.HUNGER), 2.5, r * 2.0, 0.25)
-	toss(s, at, r * 1.1, 0.5, 1)
+	W.toss(s, at, r * 1.1, 0.5, 1)
 
 
 ## Spew: it throws its head from one side to the other, and what comes is black, thick and hot inside.
@@ -259,7 +177,7 @@ static func spews(s: S, u: RefCounted, to: Vector2, far: float, arc: float) -> v
 	var mid: float = (to - u.pos).angle()
 	var half := deg_to_rad(arc / 2.0)
 	var n := 11 if arc < 200.0 else 20
-	press(s, u, 0.16)
+	W.press(s, u, 0.16)
 	s.fx.puff(s.fx.Looks.GLOW, mouth + Vector3(cos(mid), 0, sin(mid)) * u.r, Vector3.ZERO, 1.2, 1.7, 0.16, Color(1.0, 0.55, 0.35, 0.9))
 	s.fx.light(mouth, S.color(S.HUNGER), 3.0, 7.0, 0.3)
 	for i in n:
@@ -275,7 +193,7 @@ static func spews(s: S, u: RefCounted, to: Vector2, far: float, arc: float) -> v
 			var fly := 0.07 + 0.08 * k
 			s.film(S.SPLASH, S.SMOKE, p + Vector3(0, 0.25, 0), 0.7 + 0.25 * k, 1.3 + 0.35 * k, 0.48, wait + fly, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, TAR)
 			s.stain(S.EARTH, p, 0.70 + 0.30 * k, 4.0, a + k, wait + fly, Color(0.34, 0.20, 0.25, 0.95))
-			embers(s, p, 0.5, 1, wait + fly)
+			W.embers(s, p, 0.5, 1, wait + fly)
 			if k == 2 and i % 2 == 0:
 				s.film(S.DIRT, S.DUST, p, 0.7, 1.1, 0.5, wait + fly, d * 1.2, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	for o: RefCounted in s.fx.world.near(u.pos, far + u.r, 1 - u.team):
@@ -297,21 +215,21 @@ static func swallows(s: S, u: RefCounted, at: Vector2, big := 1.0) -> void:
 	s.fx.sparks(g + Vector3(0, 1.0, 0), Vector3.UP, 8, 4.0, Color(1.0, 0.5, 0.28), 0.24)
 	for i in 5: # torn off, into its mouth
 		var from: Vector3 = g + s.fx.spread(r * 0.4, 1.2)
-		gob(s, from, s.fx.body_of(u, 0.75), 0.3 + 0.22 * i, 0.62 - 0.06 * i, 0.24, 0.24 + 0.03 * i)
+		W.gob(s, from, s.fx.body_of(u, 0.75), 0.3 + 0.22 * i, 0.62 - 0.06 * i, 0.24, 0.24 + 0.03 * i)
 	s.fx.later(0.48, func() -> void:
 		if u.hp > 0.0:
-			press(s, u, -0.20)
-			embers(s, s.fx.body_of(u, 0.8), 0.5, 6))
+			W.press(s, u, -0.20)
+			W.embers(s, s.fx.body_of(u, 0.8), 0.5, 6))
 
 
 ## Famine: for as long as it lasts a mouth as wide as it pulls goes with it, and everything runs inwards.
 static func famine(s: S, u: RefCounted, going: Callable, r: float) -> void:
 	var g0: Vector3 = s.fx.land_at(u.pos)
 	var seed_: float = s.fx.luck()
-	skirt(s, g0, r * 0.55)
-	plates(s, g0, u.r + 1.2, 9, 1.0, 6.5)
-	press(s, u, 0.30)
-	toss(s, u.pos, r, 0.5, 1 - u.team)
+	W.skirt(s, g0, r * 0.55)
+	W.plates(s, g0, u.r + 1.2, 9, 1.0, 6.5)
+	W.press(s, u, 0.30)
+	W.toss(s, u.pos, r, 0.5, 1 - u.team)
 	var state := {"up": 0.0, "was": 0.0}
 	s.fx.during(0.0, 20.0, func(age: float, delta: float) -> void:
 		var on: bool = going.call() and u.hp > 0.0
@@ -347,9 +265,9 @@ static func grows(s: S, u: RefCounted) -> void:
 	s.lay(S.LIGHT, S.HUNGER, g, r * 1.2, r * 2.0, 0.7)
 	s.lay(S.MAW, S.HUNGER, g, r, r * 1.25, 1.3, 13.0, 0.0, s.fx.luck() * TAU)
 	horns(s, g, r * 1.15, 12, 1.5, 0.9, 0.05)
-	skirt(s, g, r, 0.05)
-	embers(s, g, r, 16)
-	press(s, u, -0.26)
+	W.skirt(s, g, r, 0.05)
+	W.embers(s, g, r, 16)
+	W.press(s, u, -0.26)
 
 
 ## Its jaws: two rows of red horns shut on the prey, black spray, a clap of ember.
@@ -375,7 +293,7 @@ static func fed(s: S, from: Vector2, u: RefCounted, wait := 0.0) -> void:
 	var a: Vector3 = s.fx.land_at(from, 0.5)
 	var b: Vector3 = s.fx.body_of(u, 0.7)
 	var far := a.distance_to(b)
-	gob(s, a, b, 0.5 + far * 0.10, 0.46, 0.32, 0.22 + wait)
+	W.gob(s, a, b, 0.5 + far * 0.10, 0.46, 0.32, 0.22 + wait)
 	s.film(S.SPLASH, S.HUNGER, b, 0.3, 0.65, 0.32, 0.54 + wait)
 
 
@@ -423,7 +341,7 @@ static func home(s: S, u: RefCounted, from: Vector2, to: Vector2) -> void:
 	s.lay(S.MAW, S.HUNGER, a, u.r + 1.3, u.r + 1.3, 1.3, 13.0)
 	s.film(S.DIRT, S.DUST, a, 1.6, 2.6, 0.7, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	lands(s, u, to, 2.6)
-	_comes_up(s, u, 0.30)
+	W.rises(s, u, 0.30)
 
 
 # --- its four powers in an ordinary game ---
@@ -431,7 +349,7 @@ static func home(s: S, u: RefCounted, from: Vector2, to: Vector2) -> void:
 static func cast_p_call(s: S, _u: Variant, e: Dictionary) -> void: # who comes is drawn by risen()
 	var g: Vector3 = s.fx.land_at(e.pos)
 	s.lay(S.CRACKS, S.HUNGER, g, 2.0, 4.2, 2.6, 11.0, 0.0, s.fx.luck() * TAU)
-	skirt(s, g, 2.4)
+	W.skirt(s, g, 2.4)
 
 
 static func cast_p_drool(s: S, _u: Variant, e: Dictionary) -> void:
@@ -447,7 +365,7 @@ static func cast_p_gorge(s: S, _u: Variant, _e: Dictionary) -> void:
 		grows(s, h)
 		for i in 7:
 			var a := TAU * i / 7.0
-			gob(s, s.fx.land_at(h.pos + Vector2.from_angle(a) * 4.0, 0.4), s.fx.body_of(h, 0.75), 1.0, 0.55, 0.34, 0.05 * i)
+			W.gob(s, s.fx.land_at(h.pos + Vector2.from_angle(a) * 4.0, 0.4), s.fx.body_of(h, 0.75), 1.0, 0.55, 0.34, 0.05 * i)
 
 
 static func cast_p_famine(s: S, _u: Variant, _e: Dictionary) -> void:
@@ -459,6 +377,13 @@ static func cast_p_famine(s: S, _u: Variant, _e: Dictionary) -> void:
 static func _it(s: S) -> RefCounted:
 	var h: RefCounted = s.fx.world.unit(s.fx.world.players[0].hero)
 	return h if h != null and h.hp > 0.0 and s.fx.units.by_id.has(h.id) and s.fx.sees(h.pos) else null
+
+
+## In the stand its Famine is an area of the sim.
+static func zone_famine(s: S, z: Dictionary) -> void:
+	var h: RefCounted = s.fx.world.unit(z.get("src", 0))
+	if h != null:
+		famine(s, h, func() -> bool: return z.until > s.fx.world.tick and z in s.fx.world.zones, z.r)
 
 
 # --- who is under it ---

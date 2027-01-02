@@ -45,8 +45,11 @@ const PLATES := 13
 const ROOTS := 14
 const EYE := 15
 const CORONA := 16
+const LID := 17
+const WEB := 18
+const GILLS := 19
 # paints of spell_tones.gdshaderinc
-const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire", "ice", "coral", "hunger"]
+const PAINTS: Array[String] = ["blue", "fire", "steam", "bone", "bile", "dust", "leaf", "petal", "sun", "rot", "smoke", "dew", "night", "blood", "earth", "mire", "ice", "coral", "hunger", "gaze", "ivory", "spore", "humus"]
 const BLUE := 0
 const FIRE := 1
 const STEAM := 2
@@ -66,6 +69,10 @@ const MIRE := 15
 const ICE := 16
 const CORAL := 17
 const HUNGER := 18 # black, red and ember: the Long Hunger alone
+const GAZE := 19 # teal: the Regard
+const IVORY := 20
+const SPORE := 21 # acid green: Underneath
+const HUMUS := 22
 const OF_RACE := {"humans": BLUE, "beasts": BONE, "plants": LEAF, "blight": ROT, "neutral": BONE, "stone": BONE}
 
 # What the sim tells in the tick of a cast, a finished cast or an ended area, which the spell draws itself
@@ -120,7 +127,7 @@ func _init(f: Node3D) -> void:
 	stains.mat.set_shader_parameter("lies", true)
 	for n: String in Bodies.ALL:
 		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 3 if n in ["ice", "bee", "leaf"] else 0) # ice lets the land through: after what lies there
-	for n: String in ["humans", "beasts", "plants", "blight", "states", "leaders", "hunger"]:
+	for n: String in ["humans", "beasts", "plants", "blight", "states", "leaders", "hunger", "regard", "underneath"]:
 		who.append(load("res://view/spells/%s.gd" % n))
 	for g in who:
 		for m: Dictionary in g.get_script_method_list():
@@ -272,7 +279,7 @@ func burst(at: Vector3, r: float, paint := FIRE, wait := 0.0, cold := SMOKE, mar
 	fx.light(at, color(paint), 2.0 + r, r * 3.0, 0.25, wait)
 
 
-const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.55, 0.75, 1.0), 13: Color(1.0, 0.3, 0.2), 16: Color(0.65, 0.9, 1.0), 17: Color(1.0, 0.6, 0.48), 18: Color(1.0, 0.36, 0.20)}
+const LIGHTS := {0: Color(0.45, 0.75, 1.0), 1: Color(1.0, 0.62, 0.3), 3: Color(1.0, 0.85, 0.6), 4: Color(0.7, 0.9, 0.2), 6: Color(0.5, 0.95, 0.4), 7: Color(1.0, 0.55, 0.75), 8: Color(1.0, 0.85, 0.4), 9: Color(0.7, 0.35, 1.0), 11: Color(0.35, 0.95, 0.9), 12: Color(0.55, 0.75, 1.0), 13: Color(1.0, 0.3, 0.2), 16: Color(0.65, 0.9, 1.0), 17: Color(1.0, 0.6, 0.48), 18: Color(1.0, 0.36, 0.20), 19: Color(0.45, 1.0, 0.92), 20: Color(1.0, 0.97, 0.88), 21: Color(0.70, 1.0, 0.25), 22: Color(0.5, 0.8, 0.3)}
 
 static func color(paint: int) -> Color:
 	return LIGHTS.get(paint, Color(0.9, 0.85, 0.8))

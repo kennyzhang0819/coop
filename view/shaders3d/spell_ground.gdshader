@@ -188,6 +188,50 @@ void fragment() {
 			}
 		}
 		soft = 0.05;
+	} else if (shape == 17) { // an eye on the land, drawn with ruler and compass: the lid opens, straight rays, a slit that narrows, and it shuts
+		float open = smoothstep(0.0, 0.10, p) * smoothstep(1.0, 0.90, p), x2 = 1.0 - q.x * q.x;
+		float lid = 0.96 * pow(max(x2, 0.0), 0.62) * open, y = abs(q.y), inside = lid - y;
+		float k = an / 6.2832 * parts * 2.0, off = abs(fract(k) - 0.5) * 2.0, i = floor(k);
+		float far = mod(i, 2.0) < 0.5 ? 0.80 : 0.62;
+		float ray = d > 0.36 && d < far ? 0.012 - (1.0 - off) * 0.5 * 3.1416 / parts * d : -1.0;
+		float ring1 = 0.014 - abs(d - 0.30), ring2 = 0.022 - abs(d - 0.86), ring3 = 0.008 - abs(d - 0.91);
+		float slit = (0.030 + 0.20 * (1.0 - smoothstep(0.05, 0.9, p))) * sqrt(max(0.0, 1.0 - q.y * q.y / 0.062)) - abs(q.x);
+		float line = max(max(ring1, ring2), max(ring3, ray));
+		float edge = 0.020 - abs(inside - 0.018);
+		e = max(edge, min(inside, max(line, slit)));
+		t = slit > 0.0 && inside > 0.02 ? 1.0 : edge > 0.0 ? 0.95 : 0.72;
+		if (inside > 0.0 && e < 0.0) { // within it the land is bathed
+			e = 0.05;
+			t = 0.38 + 0.25 * step(d, 0.30);
+			rest = 0.10 + 0.20 * step(d, 0.30) + 0.16 * smoothstep(0.55, 0.86, d);
+		}
+	} else if (shape == 18) { // threads under the land: they run out from the middle, branch, and light runs along them
+		vec2 m = q * r * 0.85;
+		vec2 id = floor(m), f = fract(m);
+		float d1 = 9.0, d2 = 9.0;
+		for (int i = 0; i < 9; i++) {
+			vec2 o = vec2(float(i % 3) - 1.0, float(i / 3) - 1.0);
+			vec2 h = vec2(hash(dot(id + o, vec2(1.0, 7.3)) + seed), hash(dot(id + o, vec2(5.1, 1.7)) + seed * 3.0));
+			float l = length(o + h + 0.25 * vec2(n - 0.5, fine - 0.5) - f);
+			if (l < d1) { d2 = d1; d1 = l; } else if (l < d2) { d2 = l; }
+		}
+		float grow = 1.05 * (1.0 - pow(1.0 - min(1.0, p * 5.0), 2.0)), gone = smoothstep(0.70, 1.0, p);
+		float thick = mix(0.085, 0.030, d) * (1.0 - gone) * smoothstep(grow, grow - 0.15, d + (n - 0.5) * 0.25);
+		e = min(thick - (d2 - d1) * 0.5, 0.97 - d);
+		float run = fract(p * 9.0 - d * 1.6 + 0.3 * n);
+		t = 0.20 + 0.25 * step(0.02, e) + 0.75 * smoothstep(0.80, 1.0, run) * (1.0 - gone) + 0.6 * smoothstep(0.12, 0.0, abs(d - grow));
+	} else if (shape == 19) { // the underside of a cap: gills, long and short, lit from the stem
+		float open = 1.0 - pow(1.0 - min(1.0, p * 6.0), 3.0), gone = smoothstep(0.55, 1.0, p), R = 0.96 * open;
+		float k = an / 6.2832 * parts * 2.0 + 0.10 * sin(d * 9.0 + seed * 9.0), off = abs(fract(k) - 0.5) * 2.0, i = floor(k);
+		float from = mod(i, 2.0) < 0.5 ? 0.10 : 0.45 + 0.15 * hash(i + seed);
+		e = d > from * R && d < R * (0.94 + 0.06 * hash(i)) ? (0.34 * (1.0 - gone) - off) * d * 1.2 / parts * 3.0 : -1.0;
+		t = 0.90 - 0.72 * d / max(R, 0.01) - gone * 0.3;
+		e = max(e, 0.07 * (1.0 - gone) - d);
+		if (e < 0.0 && d < R * 0.95) { // dark between them
+			e = 0.05;
+			t = 0.10;
+			rest = 0.45 * (1.0 - gone);
+		}
 	} else if (shape == 13) { // ice: plates with straight edges, shot out from the middle
 		vec2 m = q * r * 0.95;
 		vec2 id = floor(m), f = fract(m);
@@ -257,7 +301,7 @@ void fragment() {
 	t = clamp(t, 0.0, 1.0);
 	vec3 c = pow(paint(which, t, soft) * tint.rgb, vec3(2.2));
 	cover *= rest;
-	bool quick = shape == 0 || shape == 1 || shape == 6 || shape == 7 || shape == 12 || shape == 16;
+	bool quick = shape == 0 || shape == 1 || shape == 6 || shape == 7 || shape == 12 || (shape >= 16 && shape <= 19);
 	ALBEDO = fogged(shine(c, which, t, quick ? 1.0 : 0.25), spot) * cover;
 	ALPHA = shape == 8 ? 0.0 : cover; // light adds itself to the ground
 	PREMUL_ALPHA_FACTOR = 1.0;
