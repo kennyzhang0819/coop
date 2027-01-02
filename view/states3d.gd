@@ -248,6 +248,8 @@ func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
 	var k: float = clampf(u.built, 0.0, 1.0)
 	var y: float = fx.ground.height_at(u.pos)
 	var at := Vector3(u.pos.x, y, u.pos.y)
+	if fx.units.facts_of(u.d.art).get("clips", {}).has("rise"): # its own clip shows it
+		return Vector3.ONE
 	match fx.race_of(u):
 		"beasts", "blight": # swells out of the ground
 			var beat: float = 1.0 + 0.03 * sin(fx.now * 6.0)

@@ -412,7 +412,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
-	if _growing(o, u, tick) or _turning(o, u):
+	if _building(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
@@ -436,6 +436,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
 	elif u.structure and not u.queue.is_empty() and o.play.has_animation("work"):
 		clip = "work"
+	elif u.structure and o.play.has_animation("still") and u.get("digging") != null: # a drill on its ore; without a hall it stands
+		clip = "work" if u.get("digging") else "still"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
@@ -481,6 +483,18 @@ func attack_clip(u: RefCounted) -> String:
 func _lasts(u: RefCounted, clip: String) -> int:
 	var f: Dictionary = facts_of(u.d.art).get("clips", {}).get(clip, {})
 	return 12 if f.is_empty() or f.loop else maxi(12, int(float(f.seconds) * 20.0) - 2)
+
+
+## A house with a `rise` is built in it: as far as it is, so far is the clip. True as long as it lasts.
+func _building(o: Dictionary, u: RefCounted) -> bool:
+	if not u.structure or u.built >= 1.0 or not o.play.has_animation("rise"):
+		return false
+	o.erase("rises")
+	if o.play.current_animation != "rise":
+		o.play.play("rise")
+	o.play.speed_scale = 0.0
+	o.play.seek(clampf(u.built, 0.0, 0.999) * o.play.get_animation("rise").length, true)
+	return true
 
 
 ## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
