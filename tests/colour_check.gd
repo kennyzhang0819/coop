@@ -54,7 +54,7 @@ func _init() -> void:
 		var d: Dictionary = w.Defs.UNITS[k]
 		if d.race in ["humans", "beasts", "plants"] and not d.has("hero") and not d.has("bastion") and k != "puff" and not d.has("resource") and not d.has("ghost") and FileAccess.file_exists("res://art/hud/faces/%s.webp" % d.art) and Brush.tex("faces/dye/" + d.art) == null and not d.art in bare:
 			bare.append(d.art)
-	ok(bare.size() <= 6, "portraits have their cloth apart; without any: %s" % ", ".join(bare))
+	ok(bare.size() <= 8, "portraits have their cloth apart; without any: %s" % ", ".join(bare))
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 

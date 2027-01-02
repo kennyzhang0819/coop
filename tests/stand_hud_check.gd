@@ -60,7 +60,11 @@ func _init() -> void:
 	w.players[0].ore = 900.0
 	_key(KEY_W, true)
 	_key(KEY_W, true)
+	ok(m.taken.has("w1") and not m.taken.has("w2"), "a double press buys one step")
+	OS.delay_msec(260)
+	_key(KEY_W, true)
 	ok(m.taken.has("w2"), "Ctrl+W buys the next step of W")
+	OS.delay_msec(260)
 	_key(KEY_W, true, true)
 	ok(m.taken.has("w3b") and not m.taken.has("w3a"), "at the fork Ctrl+Shift takes the right one")
 	ok(m.tree(w).filter(func(n: Dictionary) -> bool: return n.id == "w3a")[0].state == "shut", "and the other is shut")
