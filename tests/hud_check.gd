@@ -98,9 +98,13 @@ func _try(size: String) -> void:
 		play.select.put(who)
 		await _frames()
 		var kind: String = play.select.kind()
-		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center(), _spot("u%d" % us[7]) if who.size() > 1 else play.hud.walls[play.hud.panel][0].end - Vector2(12, 12)]:
+		for at: Vector2 in [play.hud.walls[play.hud.panel][0].get_center(), play.hud._face_box().get_center()] if who.size() == 1 else [play.hud.walls[play.hud.panel][0].end - Vector2(3, 3)]:
 			await _click(at)
-		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act") or s.id.begins_with("page")), "%d selected: a press on the stroke changes nothing, and does not reach the land" % who.size())
+		ok(play.select.ids.size() == who.size() and play.select.kind() == kind and play.hud.panel.spots.all(func(s: Dictionary) -> bool: return not s.has("act") or s.id.begins_with("page") or s.id.begins_with("u")), "%d selected: a press beside the pictures changes nothing, and does not reach the land" % who.size())
+	play.select.put(us)
+	await _frames()
+	await _click(_spot("u%d" % us[7]))
+	ok(play.select.ids == [us[7]], "a press on a picture selects him alone")
 	var few: Array = us.slice(0, 5) + us.slice(12, 15) + us.slice(18, 22)
 	play.select.put(us)
 	await _frames()

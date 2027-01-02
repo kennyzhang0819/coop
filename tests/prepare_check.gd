@@ -77,6 +77,20 @@ func _init() -> void:
 	_key(KEY_S)
 	await _frames()
 	ok(menu.start.focus.begins_with("node_") and menu.start._nodes[menu.start.focus.trim_prefix("node_")].name in menu.start.said, "S goes down to the nodes, and what it does opens")
+	# what his kit changes
+	for s: Dictionary in menu.spots.filter(func(q: Dictionary) -> bool: return q.id.begins_with("kit_")):
+		play.orders.mouse = s.r.get_center()
+		await _frames()
+		ok(Defs.KITS[s.id.trim_prefix("kit_")].name in menu.start.said, "a piece of the kit says what it is when pointed at: " + s.id)
+	var without: Array = []
+	for me: String in Defs.COMMANDERS:
+		menu.start._choose("me", me)
+		await _frames()
+		if menu.spots.filter(func(q: Dictionary) -> bool: return q.id.begins_with("kit_")).size() != Defs.COMMANDERS[me].get("kit", {}).size():
+			without.append(me)
+	ok(without.is_empty(), "every piece of every kit has its icon %s" % ", ".join(without))
+	menu.start._choose("me", "shepherd")
+	await _frames()
 	# the two choices
 	_key(KEY_TAB)
 	await _frames()

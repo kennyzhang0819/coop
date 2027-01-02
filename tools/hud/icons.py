@@ -108,6 +108,33 @@ def building(c): # a hammer over a dressed stone
     c.form(c.poly(turned([(44, 12), (55, 12), (55, 40), (44, 41)], -34, (48, 27), 0.98, (-8, 1)), 0.8), GOLD, 4, 1, ink=1)
 
 
+def building_late(c): # the hammer over a great cog: what needs another house first
+    cog = c.disc(55, 55, 29)
+    for i in range(8):
+        cog = np.maximum(cog, c.poly(turned([(47, 15), (63, 15), (66, 31), (44, 31)], i * 45, (55, 55)), 1))
+    c.form(cog * (1 - c.disc(55, 55, 11)), GOLD, 9, 1.1)
+    c.form(c.line([(80, 88), (38, 28)], 9), WOOD, 5, 1.2, grain=1, way=55)
+    c.form(c.poly(turned([(26, 14), (70, 14), (74, 20), (74, 36), (26, 40), (18, 27)], -34, (48, 27), 0.98, (-10, 1)), 1.6), STEEL, 9, 1.25, shine=0.8)
+    c.form(c.poly(turned([(44, 12), (55, 12), (55, 40), (44, 41)], -34, (48, 27), 0.98, (-10, 1)), 0.8), '#7a4a34', 4, 1, ink=1)
+
+
+def pump_runs(c): # oil that comes by itself: a drop before a cog
+    cog = c.disc(55, 55, 29)
+    for i in range(8):
+        cog = np.maximum(cog, c.poly(turned([(47, 15), (63, 15), (66, 31), (44, 31)], i * 45, (55, 55)), 1))
+    c.form(cog, STEEL, 9, 1.1)
+    c.form(c.blob([(44, 10), (57, 34), (68, 58), (62, 82), (44, 91), (26, 82), (20, 58), (31, 34)]), '#3fae78', 12, 1.25)
+    c.stroke([(32, 58), (34, 73)], '#ffffff', 5, a=0.8)
+
+
+def two_at_once(c): # two arrows side by side
+    for x, s in ((30, 1), (70, 2)):
+        c.form(c.line([(x, 92), (x, 24)], 7), WOOD, 3, 1.1, seed=s, grain=1, way=90)
+        c.form(c.poly([(x, 3), (x + 15, 30), (x, 24), (x - 15, 30)], 1), STEEL, 6, 1.2, seed=s, shine=0.8)
+        for d in (-1, 1):
+            c.form(c.poly([(x + 2 * d, 68), (x + 15 * d, 78), (x + 15 * d, 97), (x + 2 * d, 88)], 1), GOLD, 5, 1.1, seed=s)
+
+
 def rampart(c):
     c.form(c.box(24, 34, 52, 60, 3), '#8b8496', 14, 0.9)
     c.form(c.poly([(16, 12), (30, 12), (30, 21), (42, 21), (42, 12), (58, 12), (58, 21), (70, 21), (70, 12), (84, 12), (80, 42), (20, 42)], 1), '#9f98a6', 7, 1.1)
@@ -344,7 +371,7 @@ def menu(c): # a bound book
     c.form(c.poly(star(58, 46, 18, 4, 0.42), 1), GOLD, 6, 1.1, ink=1.2)
 
 
-ALL = [move, stop, hold, shield, attack, patrol, rally, cancel, building, rampart, scrap, dig, ore, oil, copper, supply, time, energy, stim, siege, mend,
+ALL = [move, stop, hold, shield, attack, patrol, rally, cancel, building, building_late, pump_runs, two_at_once, rampart, scrap, dig, ore, oil, copper, supply, time, energy, stim, siege, mend,
        deadeye, blackout, nuke, cloak, army, volley, barrage, reveal, hire, bell, lays, sun, grove, load, unload, menu]
 
 
