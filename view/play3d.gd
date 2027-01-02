@@ -84,7 +84,7 @@ func begin() -> void:
 		hunt.away()
 		hunt = null
 	if world.mission != null and world.mission.d.has("mode"):
-		hunt = Stand.new(self) if world.mission.d.mode == "stand" else Hunt.new(self)
+		hunt = Hunt.new(self) if world.mission.d.mode == "hunt" else Stand.new(self)
 		hud.add_child(hunt)
 		hud.move_child(hunt, hud.over.get_index()) # under the tooltips and the menu
 	# one begins with the hall in hand, ready to train workers; the groups are the player's own

@@ -41,9 +41,22 @@ Workers are gone; what one builds is a round button over the grid at the right, 
 
 A mission with `mode` has no houses and no grid. [Its bar](images/hud/hunt.jpg) is `view/hunt/bar.gd`, its keys and marks on the ground `view/hunt/hunt.gd`. In the middle the monster: its life as a thick ring, also round it on the ground, how near the next size is as a thin one. At its sides the four skills Q W E R, large, beside them the five calls 1 to 5 with price and charges, on the other side the way home and the boons. What is ready is lit and flashes as it becomes so; what is not is dark, with its time as a sweep and a number. A golden sign with a number says that cards wait; C or a press lays them out high up, so that one sees the monster, for the fight goes on. One aim at the upper left, the next. A key takes a skill or a call in hand, a left click casts it, the right button, Escape or the key again puts it away; its aim is ember lines, never a field. W A S D never move the view there (`Keys.hunts`). A mission with `who` is for that commander alone: choosing it brings him, choosing another leaves it. `tests/hunt_check.gd`, `tools/hunt_shot.gd`.
 
+## Last Stand
+
+The mode one plays (docs/stand.md, rules in docs/heroes.md). Code: `view/stand/`; `tests/stand_hud_check.gd`, pictures with `tools/stand_shot.gd` and `tools/stand_pages.gd`. [In a fight](images/hud/stand.jpg), [the page before](images/hud/stand-before.jpg), [the page after](images/hud/stand-after.jpg).
+
+- **Below in the middle** (`bar.gd`): the hero with his health as a ring, his four skills at his sides, and on his picture what he does by himself with how much of it there is (size, eyes, Puffs). His health is round him on the ground too, and under 35% the edge of the screen is red.
+- **Lower right, always there** (`tree.gd`): his tree, a column for each skill and one for himself, from below up, the last step a choice of two. What can be bought is lit; a click buys it, or Ctrl with the letter of the column (F for himself), at a fork with Shift the right one. What is bought is gold, what the other choice shut is struck through.
+- **Above** (`top.gd`): twenty minutes with a mark for each boss, what comes next, and three gates and the keep as bars that crack. When an outer gate is broken its bar is the inner one's, in a double edge. An arrow at the edge of the screen leads to what cracks or breaks where one does not look; a press goes there.
+- **The view goes with the hero** (F or Space lets it go and takes it back; a setting). Meanwhile the edge of the screen does not move it.
+- **The page before** (`page.gd`): Play leads here. Three heroes and Random, how hard, Start; a skill tells what it does when one points at it. Left and right choose, 1 to 4 how hard, R Random, Enter begins. The missions are behind the small button at the upper right.
+- **The page after**: how long it held, what stands, what was killed, the steps one bought. Again begins at once; who had taken Random gets another roll.
+
+The icons of skills, gates and keep are `tools/hud/icons_heroes.py`, each hero in his own colours.
+
 ## The screen before a game
 
-`view/hud/prepare.gd`: [the page](images/hud/prepare.jpg), [its choices and tooltips](images/hud/prepare-open.jpg). The owner's arrangement (2 January 2027): hardly any text. **At rest no sentence stands on it**; what something does is told when one points at it, or goes to it with the keys. It fills the window and has a measure of its own, whatever size the HUD is set to. The tree on it: `view/hud/tree.gd`, plain for now.
+Since Last Stand this is the page of the missions. `view/hud/prepare.gd`: [the page](images/hud/prepare.jpg), [its choices and tooltips](images/hud/prepare-open.jpg). The owner's arrangement (2 January 2027): hardly any text. **At rest no sentence stands on it**; what something does is told when one points at it, or goes to it with the keys. It fills the window and has a measure of its own, whatever size the HUD is set to. The tree on it: `view/hud/tree.gd`, plain for now.
 
 - **The right half is the commander**: his figure alive (`art3d/people/`, `view/people3d.gd`: breathing, answering when picked) from the hips up (`CUT`; who is no person brings his own cut, tile and light, [painted.md](painted.md)), until it is read or without it or with motion off his portrait (`art/hud/people/<id>.webp`) in the same place. Behind him the mission's picture, dark and out of focus. No box and no text on him but a tooltip.
 - **At the left**, from above: all of them as tiles with their level; the name, beside it what his kit changes (`kit` in `data/commanders.json`, words and icons in `data/kits.json`), and under it a line for the way to the next level; then his tree, small.

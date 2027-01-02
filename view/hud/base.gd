@@ -154,7 +154,7 @@ func begin() -> void:
 func bare(on: bool) -> void:
 	for p: Control in _parts:
 		if p != menu:
-			p.visible = not on
+			p.visible = not on and not (stands() and p in [panel, card, build, goals])
 	play.marks.visible = not on
 
 

@@ -63,11 +63,23 @@ func _hero(h: Dictionary, delta: float) -> void:
 	_arc(mid, ring, part, Brush.life(part), px(7))
 	if h.level > 0:
 		_arc(mid, r + px(6), h.part, EMBER, px(2.5))
-		var low := Vector2(mid.x, mid.y + r - px(4))
-		draw_circle(low, px(13), Color(0.07, 0.05, 0.06, 0.95), true, -1.0, true)
-		draw_circle(low, px(13), EMBER, false, px(1.5), true)
-		Brush.text(self, low, str(h.level), hud.font_px(18), EMBER, 0, true)
+	_nature(Vector2(mid.x, mid.y + r - px(4)))
 	if not there:
 		Brush.text(self, mid, str(ceili(h.back)), hud.font_px(38), Brush.CREAM, 0, true, true)
 	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": h.name, "key": "F", "text": "The camera follows your hero. Press again to let go.",
 		"lines": [["Health", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if there else ["Returns after", "%d s" % ceili(h.back)]]})
+
+
+## What he does by himself, with how much of it there is: his size, his eyes, his Puffs.
+func _nature(at: Vector2) -> void:
+	var n: Dictionary = hunt.m.nature(hunt.w)
+	var r := Rect2(at - Vector2(px(25), px(13)), Vector2(px(50), px(26)))
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.07, 0.05, 0.06, 0.95)
+	box.border_color = hunt.light
+	box.set_border_width_all(maxi(1, int(px(1.5))))
+	box.set_corner_radius_all(int(px(13)))
+	box.draw(get_canvas_item(), r)
+	Brush.picture(self, Brush.icon(n.icon), Rect2(r.position + Vector2(px(4), px(3)), Vector2(px(20), px(20))))
+	Brush.text(self, Vector2(r.end.x - px(14), at.y), str(int(n.n)), hud.font_px(17), hunt.light, 0, true)
+	spots.push_front({"r": r, "id": "nature", "act": func() -> void: pass, "tip": func() -> Dictionary: return {"name": n.name, "text": n.text}})
