@@ -1,8 +1,7 @@
 {
 "army_cap": 200,
 "start": {"ore": 50, "oil": 0, "workers": 12},
-"build_near": 15,
-"build_near_node": 7,
+"scrap": 0.75,
 "ore_trip": 5,
 "oil_trip": 4,
 "patch": [1800, 900],

@@ -167,7 +167,8 @@ func _try(size: String) -> void:
 	for u: RefCounted in world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.kind in ["motor_pool", "bower"]):
 		world.gone(u)
 	_run(0.6)
-	play.select.put([play.select.halls()[0].id])
+	play.select.put([world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.worker)[0].id])
+	play.card.page = "late"
 	await _frames()
 	var locked: Array = play.hud.card.spots.filter(func(s: Dictionary) -> bool: return s.tip.call().bad != "")
 	ok(not locked.is_empty() and locked[0].tip.call().costs.size() > 0, "a house that cannot be had yet tells its cost and why")
