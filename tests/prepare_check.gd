@@ -169,15 +169,14 @@ func _nodes() -> void:
 		play.orders.mouse = s.r.get_center()
 		await process_frame
 		play._process(0.05)
-	ok(spots.size() == 12, "twelve nodes")
+	ok(spots.size() == menu.start._nodes.values().filter(func(n: Dictionary) -> bool: return n.of == "marshal").size(), "all %d nodes" % spots.size())
 	p.clear("marshal")
-	var first: Array = spots.filter(func(s: Dictionary) -> bool: return menu.start._nodes[s.id.trim_prefix("node_")].needs.is_empty())
-	var id: String = first[0].id.trim_prefix("node_")
-	var can: bool = p.why_not("marshal", id) == ""
+	var first: Array = spots.filter(func(s: Dictionary) -> bool: return s.id == "node_m_kit")
+	var can: bool = p.why_not("marshal", "m_kit") == ""
 	first[0].act.call()
-	ok(p.has("marshal", id) == can, "a click takes one, if there are points")
+	ok(p.has("marshal", "m_kit") == can, "a click takes one, if there are points")
 	first[0].alt.call()
-	ok(not p.has("marshal", id), "the right button gives it back")
+	ok(not p.has("marshal", "m_kit"), "the right button gives it back")
 	menu.start._choose("me", "shepherd")
 
 

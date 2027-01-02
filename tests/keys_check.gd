@@ -182,6 +182,7 @@ func _wasd() -> void:
 	ok(play.orders.aim.is_empty(), "A is not it any more")
 	_key(KEY_A, false)
 	world.players[0].power_at = {}
+	world.players[0].c.powers = world.Defs.COMMANDERS[world.players[0].commander].powers # a new player has but the first
 	_key(KEY_F, true, true)
 	_key(KEY_F, false, true)
 	ok(play.orders.aim.get("t", "") == "power" or not world.players[0].power_at.is_empty(), "Alt and F is the second power")

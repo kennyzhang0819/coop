@@ -7,6 +7,7 @@ extends RefCounted
 const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const Defs := preload("res://sim/defs.gd")
+const Tree_ := preload("res://view/hud/tree.gd")
 const People := preload("res://view/people3d.gd")
 const Dyes := preload("res://view/dyes.gd")
 const LOOKS := 11.0 # seconds from one look about to the next
@@ -437,40 +438,22 @@ func _pool(mid: Vector2, r: Vector2, col: Color) -> void:
 
 # --- the nodes ---
 
-## Three branches under one another, each from its first node at the left to its large one. Gives back the node that is pointed at.
+## The tree, and at the right the points that are left. Gives back what is pointed at.
 func _upgrades(me: String, x: float, y: float, w: float, h: float) -> String:
 	if _profile == null:
 		return ""
 	glass(x, y, w, h)
-	var c: Dictionary = Defs.COMMANDERS[me]
-	var about := ""
-	var side := 78.0 # at the right: the points
-	var step := (w - side - 12.0) / 4.0
-	var row := (h - 16.0) / 3.0
-	var big := clampf(row / 2.0 - 5.0, 20.0, 34.0) # of the large one; the others are three quarters of it
-	for i in 3:
-		var mid := y + 8.0 + (i + 0.5) * row
-		var mine: Array = _nodes.keys().filter(func(n: String) -> bool: return _nodes[n].of == me and _nodes[n].branch == c.branches[i][0])
-		mine.sort_custom(func(p: String, q: String) -> bool: return _nodes[p].place < _nodes[q].place)
-		for j in range(1, mine.size()): # lines first, they lie beneath
-			var from := Vector2(x + 8 + (j - 0.5) * step + _round(mine[j - 1], big) + 5, mid) * k
-			var to := Vector2(x + 8 + (j + 0.5) * step - _round(mine[j], big) - 5, mid) * k
-			var on: bool = _profile.has(me, mine[j])
-			if on:
-				menu.draw_line(from, to, Color(Brush.GOLD, 0.25), 9.0 * k, true)
-			menu.draw_line(from, to, Brush.GOLD if on else Color(Brush.DIM, 0.4), (3.6 if on else 1.8) * k, true)
-		for j in mine.size():
-			if _node(me, mine[j], Vector2(x + 8 + (j + 0.5) * step, mid), _round(mine[j], big), Vector2(step, row)):
-				about = mine[j]
+	var side := 78.0
+	var about := Tree_.draw(self, me, x + 4.0, y + 4.0, w - side - 8.0, h - 8.0)
 	# how many points are left, and all of them back
-	var left: int = _profile.points_left(me)
+	var left: int = _profile.points_left(me) + _profile.mastery_left(me) # of one kind first, then of the other
 	var at := Vector2(x + w - side / 2.0 - 4.0, y + h / 2.0 - 16.0)
 	var st := spot(R(at.x - 24, at.y - 24, 48, 48), "points", func() -> void: pass)
 	menu.draw_circle(at * k, 19 * k, Brush.GOLD if left > 0 else Color(Brush.DIM, 0.16), true, -1.0, true)
 	text(at.x, at.y, str(left), 22, Brush.INK if left > 0 else Brush.DIM, 0, true)
 	if st > 0:
 		about = "points"
-	var any: bool = _nodes.keys().any(func(n: String) -> bool: return _nodes[n].of == me and _profile.has(me, n))
+	var any: bool = _nodes.keys().any(func(n: String) -> bool: return _nodes[n].of == me and _profile.has(me, n) and not _profile.given(n))
 	var r := R(at.x - 32, at.y + 30, 64, 26)
 	st = spot(r, "reset", func() -> void: _profile.clear(me))
 	if st > 0 and any:
@@ -479,44 +462,27 @@ func _upgrades(me: String, x: float, y: float, w: float, h: float) -> String:
 	return about
 
 
-func _round(id: String, big: float) -> float:
-	return big if _nodes[id].cost > 1 else big * 0.80
-
-
-func _node(me: String, id: String, at: Vector2, b: float, room: Vector2) -> bool:
-	var n: Dictionary = _nodes[id]
-	var st := spot(R(at.x - room.x / 2.0 + 2, at.y - room.y / 2.0 + 2, room.x - 4, room.y - 4), "node_" + id, _toggle.bind(me, id), func() -> void: _profile.give_back(me, id))
-	var on: bool = _profile.has(me, id)
-	var can: bool = on or _profile.why_not(me, id) == ""
-	if st > 0:
-		b += 1.5
-	var box := R(at.x - b, at.y - b, b * 2, b * 2)
-	if on: # light round it
-		for q: Array in [[9.0, 0.16], [5.0, 0.30]]:
-			menu.draw_circle(box.get_center(), (b + q[0]) * k, Color(Brush.GOLD, q[1]), true, -1.0, true)
-	Brush.frame(menu, "a_dab", box.grow(3 * k))
-	if on:
-		menu.draw_circle(box.get_center(), b * k, Color(Brush.GOLD.darkened(0.35), 0.55), true, -1.0, true)
-	Brush.picture(menu, Brush.icon(n.icon), box.grow(-b * 0.2 * k), Color.WHITE if on else (Color(0.86, 0.84, 0.86) if can else Color(0.45, 0.44, 0.48, 0.85)))
-	Brush.frame(menu, "a_ring", box.grow(3 * k), Brush.GOLD if on else (Color(Brush.CREAM, 0.95 if st > 0 else 0.65) if can else Color(Brush.DIM, 0.3)))
-	return st > 0
-
-
 ## What a node does, or what the number of points means, beside the panel.
 func _tip_node(me: String, id: String, x: float) -> void:
 	var name_ := "Points"
 	var under := ""
 	var col := Brush.DIM
-	var body := "One with each level. A click takes a node, another gives it back; the last of a row costs two."
+	var body := "One with each level: a node beside one you have, the large ones cost two. After level 15 each level is a point of mastery, up to 30 on one node."
 	if id != "points":
 		var n: Dictionary = _nodes[id]
 		var has: bool = _profile.has(me, id)
-		var why: String = "" if has else _profile.why_not(me, id)
+		var why: String = _profile.why_not(me, id)
 		name_ = n.name
-		body = n.text
-		under = "Taken" if has else (why if why != "" else "%d point%s" % [n.cost, "" if n.cost == 1 else "s"])
+		body = _profile.text_of(me, id)
+		if n.kind == "mastery":
+			under = "%d of %d%s" % [_profile.count(me, id), n.max, "" if why == "" else ". " + why]
+		else:
+			under = "Taken" if has else (why if why != "" else "%d point%s" % [n.cost, "" if n.cost == 1 else "s"])
 		col = Brush.GOOD if has else (Brush.BAD if why != "" else Brush.DIM)
-	elif _profile.nodes(me).size() > _nodes.keys().filter(func(n: String) -> bool: return _nodes[n].of == me and _profile.has(me, n)).size():
+		var gone: Array = _profile.lost_with(me, id)
+		if not gone.is_empty():
+			body += " Without it these go too: %s." % ", ".join(gone.map(func(o: String) -> String: return _nodes[o].name))
+	elif Settings.all_nodes:
 		body = "All are on, by the settings."
 	_tip(name_, under, col, body, x, "points" if id == "points" else "node_" + id)
 
@@ -533,13 +499,6 @@ func _tip(name_: String, under: String, col: Color, body: String, x: float, id: 
 	if under != "":
 		text(x + 16, y + 41, under, 15, col)
 	words(x + 16, y + h - 14.0 - (h - (66.0 if under != "" else 46.0)), body, 16, w - 32, Brush.CREAM)
-
-
-func _toggle(me: String, id: String) -> void:
-	if _profile.has(me, id):
-		_profile.give_back(me, id)
-	else:
-		_profile.take(me, id)
 
 
 # --- below: Start, which mission, how hard ---
