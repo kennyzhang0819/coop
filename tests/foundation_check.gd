@@ -40,7 +40,7 @@ func _init() -> void:
 	var gone: Array = []
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
-		if not d.has("resource") and not d.has("ghost") and not FileAccess.file_exists("res://art/hud/faces/%s.webp" % d.art):
+		if not d.has("resource") and not d.has("ghost") and not FileAccess.file_exists("res://art/hud/faces/%s.webp" % d.face):
 			gone.append(k)
 		for x: String in d.makes + d.req:
 			if not Defs.UNITS.has(x) and not Defs.UPGRADES.has(x):

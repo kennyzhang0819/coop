@@ -183,7 +183,7 @@ func _draw_all() -> void:
 	if not _all or board.meter != null:
 		return
 	if not board.placing.is_empty():
-		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[board.placing.kind].art), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
+		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[board.placing.kind].face), Rect2(mouse + Vector2(px(12), px(8)), Vector2(px(30), px(30))), Color(1, 1, 1, 0.85))
 	var rows := _rows() if open else []
 	var wrong: String = board.fault()
 	var said_wrong := Brush.lines(wrong, f(13), px(WIDE - 18.0)) if wrong != "" else PackedStringArray()
@@ -247,7 +247,7 @@ func _kinds(kinds: Array, y: float) -> void:
 		var r := Rect2(x, y, px(25), px(25))
 		var on: bool = board.placing.get("kind", "") == k
 		_dab(r, on, _state("put_" + k, r))
-		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[k].art), r)
+		Brush.picture(_face, Brush.kind(board.stage.Defs.UNITS[k].face), r)
 		if k.ends_with("_set"): # the same picture, another form
 			_face.draw_rect(Rect2(r.end - Vector2(px(8), px(8)), Vector2(px(5), px(5))), Brush.WARN)
 		if r.has_point(mouse):

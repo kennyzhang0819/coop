@@ -330,10 +330,10 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 	if u.structure:
 		u.breach = float(u.d.get("breach", 0.0)) # before the cells know of it
 		block(plot(kind, at), true, 3 if u.breach > 0.0 else 2)
+		if u.d.has("way"): # a gate: sim/fort.gd sees to it that no enemy walks through
+			block(way_of(u), false)
 		if u.breach > 0.0:
 			_bar(u, true)
-		if u.d.has("way"): # a gate: our side walks through, and sim/fort.gd sees to it that no enemy does
-			block(way_of(u), false)
 		_renew_grounds()
 	elif not u.flies and free_at(at):
 		u.pos = _out(at, u.keep)

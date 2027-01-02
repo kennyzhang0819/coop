@@ -252,7 +252,7 @@ func landed(w: RefCounted, u: RefCounted, a: String, _killed: bool) -> void:
 		have.q = charges("q")
 	if has("q3b"):
 		_area(w, "pool", u.pos, s.r + 0.8, 6.0, {"dps": 50.0 * force(w), "slow": 0.5})
-	w.emit("blow", u.pos, {"u": u.id, "hero": who, "k": "q", "to": u.pos, "r": float(s.r), "t": 0})
+	w.emit("blow", u.pos, {"u": u.id, "hero": who, "k": KEYS[0], "to": u.pos, "r": float(s.r), "t": 0})
 
 
 func _hunger_w(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> void:
@@ -356,7 +356,7 @@ func _regard_r(w: RefCounted, _u: RefCounted, s: Dictionary, b: Dictionary) -> v
 func _underneath_q(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> void:
 	if not b.has("flies"): # it is in the air now
 		w.emit("lob", u.pos, {"to": b.to, "time": s.flight, "r": s.r})
-		blows.append({"tick": w.tick + Defs.ticks(s.flight), "k": "q", "to": b.to, "t": 0, "flies": 2 if has("q3a") else 0, "way": (b.to - u.pos).normalized()})
+		blows.append({"tick": w.tick + Defs.ticks(s.flight), "k": KEYS[0], "to": b.to, "t": 0, "flies": 2 if has("q3a") else 0, "way": (b.to - u.pos).normalized()})
 		return
 	w.emit("boom", b.to, {"r": float(s.r), "tone": "leaf"})
 	_hit(w, b.to, s.r, s.dmg, 1.0 if has("q3b") else 0.0)
@@ -365,7 +365,7 @@ func _underneath_q(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -
 	if b.flies > 0:
 		var on: Vector2 = b.to + b.way * 3.2
 		w.emit("lob", b.to, {"to": on, "time": 0.3, "r": s.r})
-		blows.append({"tick": w.tick + 6, "k": "q", "to": on, "t": 0, "flies": b.flies - 1, "way": b.way})
+		blows.append({"tick": w.tick + 6, "k": KEYS[0], "to": on, "t": 0, "flies": b.flies - 1, "way": b.way})
 
 
 func _underneath_w(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> void:

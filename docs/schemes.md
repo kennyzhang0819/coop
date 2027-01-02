@@ -40,3 +40,15 @@ The estimates go out from these two units; houses with many materials may take l
 
 **Advice: A with marks for everything, and B for what is seen large**: the being itself, its great unit, and faces. Bodies lose their bows, flags and drivers by a
 bake in any case; that bake can write the mask itself, from the names of the parts, which is cleaner than reading it out of colours.
+
+## In the game: the Long Hunger
+
+`scheme: {first, second, light}` in `data/commanders.json` colours every kind of that commander (`d.scheme`, set in `sim/defs.gd`); the player's own colour stays as a small accent. Who has no scheme is painted as ever.
+
+- `view/schemes.gd` reads the colours, `view/shaders3d/unit_scheme.gdshader` lays them on by the mask `art3d/units_painted/<art>_s.dds`. A new body: a function in `tools/scheme_masks.py`, then `python3.13 tools/scheme_masks.py <art>`. Cloth and flags can be cut away there.
+- A dark scheme gets an ember rim and a red ink line, so that black reads on the foundry and at night.
+- Portraits: a kind with a scheme has one of its own, `d.face`. `tools/hud/faces.gd -- only=<kind>`.
+- Blows and shots: `fights_as` in `view/fx3d.gd` says whose a borrowed kind has; `view/shots_hd.gd` gives them the scheme's colours.
+- To see all: `tools/scheme_shot.gd -- pack=0 map=moor of=hunger out=<folder>`. Check: `tests/scheme_check.gd`.
+
+![The Long Hunger on the moor and in the foundry](images/scheme-hunger.jpg)

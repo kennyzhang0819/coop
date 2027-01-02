@@ -32,7 +32,7 @@ const ALL := {
 
 
 static func of(name: String) -> Dictionary:
-	return ALL[name.trim_suffix("_push") if name != "last_gate" else "moor"].duplicate() # a trial map wears the land it may replace
+	return ALL[name.trim_suffix("_push") if not name in ["last_gate", "stand"] else "moor"].duplicate() # a trial map wears the land it may replace
 
 
 ## The boxes of a map where rock falls away: its look's, and what its scenery calls chasm or water.
