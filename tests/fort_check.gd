@@ -2,7 +2,6 @@ extends SceneTree
 ## The fortress of the Last Stand: its pieces, its gates, breaches, and the allies who hold it. godot --headless --path . -s tests/fort_check.gd
 
 const World := preload("res://sim/world.gd")
-const Fort := preload("res://sim/fort.gd")
 var bad := 0
 
 
@@ -14,7 +13,6 @@ func ok(yes: bool, what: String) -> void:
 func land() -> World:
 	var w := World.new()
 	w.begin({"mission": "last_gate", "commanders": ["marshal"], "seed": 5})
-	Fort.lay(w)
 	return w
 
 
@@ -89,5 +87,21 @@ func _init() -> void:
 	var was: float = gate.hp
 	run(w, 20.0)
 	ok(gate.hp > was + 100.0, "when it is calm they mend the gate: %d to %d" % [was, gate.hp])
+	# a large one of ours walks out through gates his own stand behind, without a stop
+	w = land()
+	for side: String in ["north", "west", "east"]:
+		w.fort.garrison.muster(w, "archer", 14, side)
+		w.fort.garrison.muster(w, "thornblade", 14, side)
+		w.fort.garrison.muster(w, "thornblade", 6, side, 2)
+	a = w.spawn("rhino", 0, Vector2(64, 80))
+	w.command(0, {"c": "order", "units": [a.id], "o": {"t": "move", "p": Vector2(64, 30)}})
+	var stood := 0
+	var took := 0
+	while a.pos.distance_to(Vector2(64, 30)) > 1.5 and took < 600:
+		var p := a.pos
+		w.step()
+		took += 1
+		stood += int(a.pos.distance_to(p) < 0.02)
+	ok(took < 300 and stood < 4, "a large one of ours is out of the north gate in %.1f s, past all who hold it" % (took / 20.0))
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)

@@ -253,8 +253,21 @@ func show_dens(halls: Array, delta: float) -> void:
 		_blight.show_all(halls, delta)
 
 
+## The strongholds of a mission beside the land's own: [[x, y, size]]. Gives back what has yet to know of the fog.
+func more_dens(places: Array) -> Array:
+	var had := materials.size()
+	_dens(places.filter(func(q: Array) -> bool: return not dens.any(func(o: Dictionary) -> bool: return o.at.distance_to(Vector2(q[0], q[1])) < 6.0)))
+	var new := materials.slice(had)
+	for m: ShaderMaterial in new:
+		m.set_shader_parameter("painted_box", PaintedLand.box_of(ground.size))
+		if theme.has("mist"):
+			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
+	return new
+
+
 func _dens(places: Array) -> void:
-	_blight = Blight.new(ground)
+	if _blight == null:
+		_blight = Blight.new(ground)
 	dens = _blight.all
 	var bark: Material = (builder as PaintedBuilder).material("painted_foundry/growth")
 	if not bark in materials:
@@ -264,7 +277,8 @@ func _dens(places: Array) -> void:
 	for m: ShaderMaterial in _blight.materials:
 		if theme.has("day"):
 			(land as PaintedLand).lit(m)
-		materials.append(m)
+		if not m in materials:
+			materials.append(m)
 
 
 ## Light on the ground round flames: [x, y, how wide, colour, height]. All of one map have one colour.

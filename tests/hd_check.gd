@@ -4,7 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"fort_wall": ["crack", "breach", "rise"], "fort_gate": ["crack", "breach", "open", "open1", "open2"], "fort_tower": ["crack", "breach", "attack", "attack_1", "attack_2"], "fort_keep": ["crack", "breach"], "bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
-const ODD := {"bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
+const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
 

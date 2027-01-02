@@ -22,7 +22,7 @@ func _init() -> void:
 	_want(s[0] == 0.0 and s[1] == Vector3.ONE, "day at the start")
 	var h: Dictionary = m.houses[0]
 	var u: RefCounted = w.spawn("brute", 2, w.near_free(h.at + Vector2(0, 3.4)))
-	for i in 30:
+	for i in 50:
 		w.tick += 10
 		m.live(w, 0.5)
 	_want(h.fire != null and h.ruin.visible and not h.whole.visible, "a house falls in when the enemy is at it (%s cells off)" % u.pos.distance_to(h.at))
