@@ -294,6 +294,13 @@ func _beam(p: Vector2, t: float, col: Color) -> void:
 
 func _paths() -> void:
 	var sel: RefCounted = play.select
+	for u: RefCounted in play.world._doers: # where houses are to stand, whoever is selected
+		if u.owner == 0 and u.worker:
+			for o: Dictionary in u.orders:
+				if o.t == "build":
+					var r := Rect2(play.world.plot(o.k, o.p))
+					_quad(r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), Color(GO, 0.12))
+					_edge(r, Color(GO, 0.6))
 	var n := 0
 	var ends := {}
 	for u: RefCounted in sel.mine():

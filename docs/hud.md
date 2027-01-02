@@ -24,7 +24,7 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 - **What only one kind learns is on that kind's own card**, in the bottom row (`for` in data/upgrades.json); the house of research does the work wherever it stands, and teaches itself only what all have. Texts speak of the kind in the plural, so that nobody takes it for this one alone.
 - **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and a twelfth stands in the last cell until Cancel needs it, then where something is known or on its way. Nothing is ever left out ([halls and research buildings](images/hud/cards.jpg)). Last cell: back, cancel, the last one out of the queue.
-- **A hall is the build menu**: [its houses lie in the grid at once](images/hud/stroke-build-1280x720.jpg), what cannot be had yet dim with its reason; then, from the next row, its own things (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
+- **Workers build**: Build and Build Advanced in the third row of a worker's card open a page of houses each, what cannot be had yet dim with its reason, Back in the last cell. A hall's card has only what it trains and can do (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
 - **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot.
 - In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
@@ -35,17 +35,17 @@ Only the tabs of its pages can be pressed, and a press anywhere on it does not r
 
 ## The screen before a game
 
-`view/hud/prepare.gd`: [four of its pages](images/hud/prepare.jpg). It fills the window and has a measure of its own, whatever size the HUD is set to.
+`view/hud/prepare.gd`: [the page](images/hud/prepare.jpg), [its choices and tooltips](images/hud/prepare-open.jpg). The owner's arrangement (2 January 2027): hardly any text. **At rest no sentence stands on it**; what something does is told when one points at it, or goes to it with the keys. It fills the window and has a measure of its own, whatever size the HUD is set to.
 
-- **Left, the missions**: every file in `data/missions/` with a `name` and a `map`, by `order`. The chosen one shows its picture (`art/hud/missions/<id>.webp`), `text`, `goals_text` (or `aims`) and `minutes`, and the hardest level it was won at; one with `"open": false` is grey. Last the sandbox, with its land. The picture of the mission also lies behind the whole screen. These pictures are staged with the game's own maps and models by `tools/mission_pictures.gd`, one function a mission (`_freight`, `_long_night`, `_old_bell`, `_sandbox`): who stands where, light, air, sky, camera; 960x540, the lowest fifth calm and dark, no text. `cam=` tries other places for the camera, several at once.
-- **In the middle, who leads**: his figure alive (`art3d/people/`, `view/people3d.gd`: breathing, answering when picked), until it is read or without it or with motion off his portrait (`art/hud/people/<id>.webp`), name, title, level, who he is, his rules; beneath, all three.
-- **Right, what he has**: *Powers* with a clip of each out of the game (`art/hud/clips/`, 3.5 s in real time, filmed by `python3 tools/hud/clips.py <power>`, staged in `SCENES` of `tools/stage_shot.gd`; `<commander>_own` is what only he has; film again when a power changes); *Army*, four of it alive (`view/hud/parade.gd`), the rest small, each with its text and price when pointed at; *Upgrades*, the nodes, whose text opens beside the tree, out of `data/nodes.json`, kept by `view/profile.gd`. Without these two files there is no third tab.
-- **Below**: how hard, Start, Back. What was chosen is kept.
-- **Keys**: up and down the missions, left and right who leads, Tab the tabs, 1 to 4 how hard, W A S D among powers, units and nodes, Space takes, Enter starts, Escape goes back.
+- **The right half is the commander**: his figure alive (`art3d/people/`, `view/people3d.gd`: breathing, answering when picked) from the hips up (`CUT`), until it is read or without it or with motion off his portrait (`art/hud/people/<id>.webp`) in the same place. Behind him the mission's picture, dark and out of focus. No box and no text on him but a tooltip.
+- **At the left**, from above: all three as tiles with their level; the name, and under it a line for the way to the next level; his powers as icons, whose tooltip has the clip (`art/hud/clips/`, 3.5 s in real time, filmed by `python3 tools/hud/clips.py <power>`, staged in `SCENES` of `tools/stage_shot.gd`; `<commander>_own` is what only he has; film again when a power changes), and a click keeps it open; the nodes, a row for each branch, out of `data/nodes.json`, kept by `view/profile.gd`, with the points left and Reset.
+- **Below**: Start; the mission, which opens all of them as large pictures, with a tick and the hardest level each was won at, the goals on the one pointed at; how hard, which opens the four levels, the experience in the tooltip. In the sandbox the third button is its land. What was chosen is kept.
+- A mission is a file in `data/missions/` with a `name` and a `map`, by `order`; its picture is `art/hud/missions/<id>.webp`, its goals `goals_text` (or `aims`); one with `"open": false` is grey.
+- **Keys**: left and right who leads, up and down the missions, Tab their pictures, 1 to 4 how hard, W A S D among powers, nodes and what a choice has, Space takes, Enter starts, Escape closes a choice, then goes back.
 
-While it is open the land behind is not drawn, and what is painted has the light of this page (`Parade.lights`). The title shows the picture of the mission chosen last; loading shows it with its aims (`view/loading3d.gd`); the last page offers the nodes when a level was gained. [The whole way](images/hud/way.jpg): `tools/way_shot.gd`.
+While it is open the land behind is not drawn. The title shows the picture of the mission chosen last; loading shows it with its aims (`view/loading3d.gd`); the last page offers the nodes when a level was gained. [The whole way](images/hud/way.jpg): `tools/way_shot.gd`.
 
-`tests/prepare_check.gd` opens every page at four sizes; `tools/prepare_shot.gd` takes pictures.
+`tests/prepare_check.gd` opens every page and choice at five sizes, and sees that no sentence stands there at rest; `tools/prepare_shot.gd` takes pictures.
 
 ## What it lies on
 
@@ -120,9 +120,10 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## A building in hand
 
-`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
+`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, one more with Shift, not enough ore, and where it fits](images/hud/placing.jpg).
 
-- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; fields for Plants. **Not enough**: amber on good ground, with what is missing.
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Not enough**: amber on good ground, with what is missing.
+- Where a worker is still to begin one, its plot lies on the ground in green.
 - What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
 - The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
 

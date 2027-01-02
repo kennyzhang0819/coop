@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/prepare_check.gd
-## The screen before a game: everything is in the window at every size and for every commander, mission and tab; what is chosen is kept;
-## keys reach all of it; the clips and pictures it names are there.
+## The screen before a game: everything is in the window at every size, for every commander and mission and with each choice open; at rest no
+## sentence stands on it; what is chosen is kept; keys reach all of it; the clips and pictures it names are there.
 
 const Defs := preload("res://sim/defs.gd")
 const Brush := preload("res://view/hud/brush.gd")
@@ -28,10 +28,10 @@ func _init() -> void:
 	menu.leave()
 	var all := Prepare.missions()
 	ok(not all.is_empty() and all[0].id == "freight" and all.all(func(m: Dictionary) -> bool: return m.name != "" and m.text != ""), "missions in order: %s" % ", ".join(all.map(func(m: Dictionary) -> String: return m.name)))
-	var tabs: Array = Prepare.TABS.map(func(t: Array) -> String: return t[0]).filter(func(t: String) -> bool: return t != "ups" or menu.start._profile != null)
 	var wrong: Array = []
+	var loud: Array = []
 	var n := 0
-	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1728, 1117), Vector2i(2560, 1080), Vector2i(1024, 768)]:
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1728, 1117), Vector2i(2560, 1080), Vector2i(1024, 768)]:
 		root.size = size
 		await _frames()
 		var window := Rect2(Vector2.ZERO, Vector2(size)).grow(1.0)
@@ -39,23 +39,27 @@ func _init() -> void:
 			for m: String in all.map(func(q: Dictionary) -> String: return q.id) + [""]:
 				menu.start._choose("me", me)
 				menu.start._choose("game", m)
-				for t: String in tabs:
-					menu.start.turn(t)
+				for o: String in ["", "game", "level"]:
+					menu.start.open = o
 					await _frames()
 					n += 1
-					for s: Dictionary in menu.spots:
+					if o == "":
+						loud.append_array(Array(menu.start.said).filter(func(t: String) -> bool: return t.split(" ").size() > 3 or t.ends_with(".")))
+					var spots: Array = menu.spots.filter(func(q: Dictionary) -> bool: return q.id != "shut")
+					for s: Dictionary in spots:
 						if not window.encloses(s.r) or not s.r.has_area():
-							wrong.append("%s %s %s %s: %s" % [size, me, m, t, s.id])
-					for i in menu.spots.size():
+							wrong.append("%s %s %s %s: %s" % [size, me, m, o, s.id])
+					for i in spots.size():
 						for j in i:
-							if menu.spots[i].r.grow(-2.0).intersects(menu.spots[j].r) and not (menu.spots[j].id.begins_with("game_") and menu.spots[i].id.begins_with("land_")):
-								wrong.append("%s %s %s %s: %s on %s" % [size, me, m, t, menu.spots[i].id, menu.spots[j].id])
+							if spots[i].r.grow(-2.0).intersects(spots[j].r):
+								wrong.append("%s %s %s %s: %s on %s" % [size, me, m, o, spots[i].id, spots[j].id])
+				menu.start.open = ""
 	ok(wrong.is_empty() and n >= 24, "%d pages, everything in the window and nothing on anything else %s" % [n, ", ".join(wrong.slice(0, 4))])
+	ok(loud.is_empty() and not menu.start.said.is_empty(), "at rest no sentence stands on the page %s" % ", ".join(loud.slice(0, 4)))
 	root.size = Vector2i(1280, 720)
 	# keys
 	menu.start._choose("game", "freight")
 	menu.start._choose("me", "marshal")
-	menu.start.turn("powers")
 	await _frames()
 	_key(KEY_RIGHT)
 	ok(menu.Settings.start.me == "shepherd", "right: the next commander")
@@ -66,23 +70,45 @@ func _init() -> void:
 	ok(menu.Settings.start.game == "freight" and menu.Settings.start.level == "hard", "down again, and 3 is Hard")
 	await _frames()
 	_key(KEY_S)
+	_key(KEY_D)
+	await _frames()
+	var power: String = menu.start.focus.trim_prefix("power_")
+	ok(menu.start.focus.begins_with("power_") and Defs.POWERS[power].name in menu.start.said and menu.start._clip == power, "D goes along the powers: name, line and clip open")
 	_key(KEY_S)
 	await _frames()
-	ok(menu.start.focus.begins_with("power_") and menu.start._shown == menu.start.focus.trim_prefix("power_"), "S goes down the powers, and the clip follows")
+	ok(menu.start.focus.begins_with("node_") and menu.start._nodes[menu.start.focus.trim_prefix("node_")].name in menu.start.said, "S goes down to the nodes, and what it does opens")
+	# the two choices
 	_key(KEY_TAB)
 	await _frames()
-	ok(Prepare.tab == "army" and menu.start._parade != null and menu.start._parade._stands.size() == 4, "Tab: the army, four of it alive")
+	var pictures: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("game_"))
+	ok(pictures.size() == all.size() + 1 and not menu.spots.any(func(s: Dictionary) -> bool: return s.id == "start"), "Tab: every mission as a picture, and nothing beneath can be pressed")
+	play.orders.mouse = pictures[0].r.get_center()
+	await _frames()
+	ok(all[0].goals[0] in menu.start.said, "its goals show on the one that is pointed at")
+	pictures[1].act.call()
+	await _frames()
+	ok(menu.Settings.start.game == all[1].id and menu.start.open == "", "a press takes it and closes the choice")
+	_press("level")
+	await _frames()
+	_press("level_casual")
+	ok(menu.Settings.start.level == "casual" and menu.start.open == "", "the same for how hard")
+	_key(KEY_TAB)
+	_key(KEY_ESCAPE)
+	ok(menu.start.open == "" and menu.page == "start", "Escape closes the choice first")
+	menu.start._choose("level", "hard")
+	menu.start._choose("game", "freight")
+	play.orders.mouse = Vector2(-9, -9)
+	await _frames()
 	# what is shown is there
 	var none: Array = []
 	for me: String in Defs.COMMANDERS:
 		var c: Dictionary = Defs.COMMANDERS[me]
-		for k: String in c.get("shine", []):
-			if not Defs.UNITS.has(k) or Defs.UNITS[k].has("shelf"):
-				none.append(k)
+		if Brush.tex("people/" + me) == null or Brush.tex("people/dye/" + me) == null:
+			none.append(me)
 		for p: String in c.powers:
 			if Brush.tex("icons/" + Defs.POWERS[p].icon) == null or Brush.tex("clips/" + p) == null:
 				none.append(p)
-	ok(none.is_empty(), "every power has its icon and its clip, every unit that shines can be had %s" % ", ".join(none))
+	ok(none.is_empty(), "every power has its icon and its clip, every commander his portrait %s" % ", ".join(none))
 	if menu.start._profile != null:
 		await _nodes()
 	menu.Settings.won = {}
@@ -114,14 +140,14 @@ func _init() -> void:
 	ok(learn.size() == 1, "a new level, and a way to the nodes")
 	if learn.size() == 1:
 		learn[0].act.call()
-		ok(menu.page == "start" and Prepare.tab == "ups", "which opens them")
+		await _frames()
+		ok(menu.page == "start" and menu.spots.any(func(s: Dictionary) -> bool: return s.id.begins_with("node_")), "which opens them")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
 func _nodes() -> void:
 	var p: GDScript = menu.start._profile
-	menu.start.turn("ups")
 	menu.start._choose("me", "marshal")
 	await _frames()
 	var spots: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("node_"))
@@ -139,6 +165,12 @@ func _nodes() -> void:
 	first[0].alt.call()
 	ok(not p.has("marshal", id), "the right button gives it back")
 	menu.start._choose("me", "shepherd")
+
+
+func _press(id: String) -> void:
+	for s: Dictionary in menu.spots.duplicate():
+		if s.id == id:
+			s.act.call()
 
 
 func _key(code: Key) -> void:

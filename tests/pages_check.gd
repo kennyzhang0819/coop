@@ -24,7 +24,7 @@ func _init() -> void:
 	board.set_process(false)
 	hud.menu.leave()
 	await _frames()
-	for id: String in ["game_freight", "me_marshal", "level_hard"]:
+	for id: String in ["game", "game_freight", "me_marshal", "level", "level_hard"]:
 		_spot(id).act.call()
 		await _frames()
 	_spot("start").act.call()
@@ -66,6 +66,8 @@ func _init() -> void:
 	await _frames()
 	ok(board.world != w and board.world.mission != null and board.world.difficulty == "hard" and not hud.menu.visible, "Again: the same once more")
 	hud.menu.leave()
+	await _frames()
+	_spot("game").act.call()
 	await _frames()
 	_spot("game_").act.call()
 	await _frames()

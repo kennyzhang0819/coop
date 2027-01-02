@@ -24,6 +24,7 @@ var next := 0 # of the list of houses
 var more := 0 # houses beyond it
 var short := 0 # workers he would buy now if he could
 var scout := 0 # the worker who goes ahead to where the next hall is to stand
+var plans: Array = [] # houses that were ordered: {k, u: the worker, p, t}; one that did not come about is ordered again
 var kept := [0.0, 0.0] # what is saved for something better
 var o := {"me": "", "seed": "1", "minutes": "12", "farm": "1", "looks": "5", "map": "moor", "early": "0"}
 
@@ -51,6 +52,7 @@ func _army() -> Array:
 
 func _reset() -> void:
 	built.clear()
+	plans.clear()
 	next = 0
 	short = 0
 	scout = 0
@@ -62,6 +64,11 @@ func _second(me: String, s: int) -> void:
 	_hire(s)
 	if s % int(o.looks) == 0:
 		kept = [50.0 * short, 0.0]
+		var lost := _check_plans()
+		for q: Dictionary in plans: # paid when he begins
+			_keep(w.Defs.UNITS[q.k].cost)
+		if lost != "" and _can(w.Defs.UNITS[lost].cost):
+			_build(lost)
 		if o.early == "1" and s > 150 and _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0) < s / 9.0:
 			_train(false)
 		_spread(s)
@@ -243,15 +250,16 @@ func _spread(s: int) -> void:
 	var places: Array = (w.map.starts + w.map.expands).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	var held := func(p: Vector2) -> bool: return halls.any(func(h: RefCounted) -> bool: return h.pos.distance_to(p) < 6.0)
 	var bases: int = places.filter(func(p: Vector2) -> bool: return held.call(p) and w._ore_near(p).size() >= 4).size()
-	if houses > 0 and bases < (1 if men < 18 else 2 if men < 40 else 3):
+	var coming := plans.filter(func(q: Dictionary) -> bool: return q.k == w.players[0].c.hall).size()
+	if houses > 0 and bases + coming < (1 if men < 18 else 2 if men < 40 else 3):
 		var at := Vector2.INF
 		var home: Vector2 = halls[0].pos if not halls.is_empty() else Vector2(w.map.starts[0][0], w.map.starts[0][1])
 		for p: Vector2 in places:
-			if not held.call(p) and not w.near(p, 14.0, 1).any(func(f: RefCounted) -> bool: return not f.tame) and (at == Vector2.INF or p.distance_to(home) < at.distance_to(home)):
+			if not held.call(p) and not plans.any(func(q: Dictionary) -> bool: return q.p.distance_to(p) < 6.0) and not w.near(p, 14.0, 1).any(func(f: RefCounted) -> bool: return not f.tame) and (at == Vector2.INF or p.distance_to(home) < at.distance_to(home)):
 				at = p
 		if at != Vector2.INF:
 			var hall: String = w.players[0].c.hall
-			if not w.seen_at(at): # somebody has to look first
+			if w.build_error(0, hall, at) == "Not explored": # somebody has to look first
 				if w.unit(scout) == null and w.players[0].ore > 200.0:
 					var who := _workers().filter(func(u: RefCounted) -> bool: return u.carry == 0)
 					if not who.is_empty():
@@ -260,16 +268,17 @@ func _spread(s: int) -> void:
 						w.command(0, {"c": "order", "units": [who[0].id], "o": {"t": "move", "p": w.near_free(at + Vector2(0, 5))}})
 			elif o.get("why", "0") == "1" and w.build_why(0, hall, at) != "":
 				print("   no hall at ", at, ": ", w.build_why(0, hall, at))
-			elif _can(w.Defs.UNITS[hall].cost) and w.command(0, {"c": "build", "k": hall, "p": at}) == "":
+			elif _can(w.Defs.UNITS[hall].cost) and _order(hall, at, w.unit(scout)):
 				built.append("%s %d:%02d" % [w.name_of(hall), s / 60, s % 60])
 				scout = 0
+				return
 			_keep(w.Defs.UNITS[hall].cost)
-	var pumps := _ours(func(u: RefCounted) -> bool: return u.d.has("gas") and u.tag != "node" and (u.left > 0 or u.built < 1.0)).size()
+	var pumps := _ours(func(u: RefCounted) -> bool: return u.d.has("gas") and u.tag != "node" and (u.left > 0 or u.built < 1.0)).size() + plans.filter(func(q: Dictionary) -> bool: return q.k == w.players[0].c.gas).size()
 	if houses > 0 and pumps < (1 if men < 18 else 2 if men < 28 else 3 if men < 36 else 4 if men < 50 else 6):
 		var gas: String = w.players[0].c.gas
 		for v: RefCounted in w._nodes:
-			if v.d.resource == "gas" and v.tag != "node" and v.hp > 0.0 and v.left > 0 and halls.any(func(h: RefCounted) -> bool: return h.built >= 1.0 and h.pos.distance_to(v.pos) < 12.0):
-				if _can(w.Defs.UNITS[gas].cost) and w.command(0, {"c": "build", "k": gas, "p": v.pos}) == "":
+			if v.d.resource == "gas" and v.tag != "node" and v.hp > 0.0 and v.left > 0 and not plans.any(func(q: Dictionary) -> bool: return q.p == v.pos) and halls.any(func(h: RefCounted) -> bool: return h.built >= 1.0 and h.pos.distance_to(v.pos) < 12.0):
+				if _can(w.Defs.UNITS[gas].cost) and _order(gas, v.pos):
 					break
 
 
@@ -283,9 +292,36 @@ func _build(k: String) -> bool:
 func _build_by(hall: RefCounted, k: String) -> bool:
 	for i in range(30, 900):
 		var p: Vector2 = w.on_grid(k, hall.pos + Vector2.from_angle(i * 2.39996) * 0.45 * sqrt(i))
-		if w._clear_round(k, p) and not w._nodes.any(func(t: RefCounted) -> bool: return t.pos.distance_to(p) < 5.5) and w.command(0, {"c": "build", "k": k, "p": p}) == "":
+		if w._clear_round(k, p) and not w._nodes.any(func(t: RefCounted) -> bool: return t.pos.distance_to(p) < 5.5) and w.build_why(0, k, p) == "" and not plans.any(func(q: Dictionary) -> bool: return Rect2i(w.plot(q.k, q.p)).grow(1).intersects(w.plot(k, p))) and _order(k, p):
 			return true
 	return false
+
+
+## The nearest worker who can be spared goes and begins it, and then back to his ore.
+func _order(k: String, p: Vector2, him: RefCounted = null) -> bool:
+	if him == null:
+		for u: RefCounted in _workers():
+			if u.id != scout and u.hidden <= 0.0 and not plans.any(func(q: Dictionary) -> bool: return q.u == u.id) and (him == null or u.pos.distance_to(p) + u.carry < him.pos.distance_to(p) + him.carry):
+				him = u
+	if him == null or w.command(0, {"c": "build", "k": k, "p": p, "units": [him.id]}) != "":
+		return false
+	w.command(0, {"c": "order", "units": [him.id], "o": {"t": "gather"}, "q": true})
+	plans.append({"k": k, "u": him.id, "p": w.on_grid(k, p)})
+	_keep(w.Defs.UNITS[k].cost)
+	return true
+
+
+## Takes off the list what has begun, and gives back one that will not.
+func _check_plans() -> String:
+	var lost := ""
+	for q: Dictionary in plans.duplicate():
+		var him: RefCounted = w.unit(q.u)
+		if him != null and him.orders.any(func(o: Dictionary) -> bool: return o.t == "build"):
+			continue
+		plans.erase(q)
+		if not w._houses.any(func(b: RefCounted) -> bool: return b.kind == q.k and b.pos.distance_to(q.p) < 1.0) and q.k != w.players[0].c.hall and q.k != w.players[0].c.gas:
+			lost = q.k
+	return lost
 
 
 func _farm() -> void:

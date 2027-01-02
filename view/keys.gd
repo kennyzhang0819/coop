@@ -10,7 +10,7 @@ const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest firs
 ## id: [name, group, key]. `soft`: a card may have that key for itself while it shows it.
 const ACTIONS := {
 	"amove": ["Attack", "Units", "A"], "stop": ["Stop", "Units", "S"], "hold": ["Hold Position", "Units", "H"], "move": ["Move", "Units", "M"], "patrol": ["Patrol", "Units", "P"],
-	"build": ["Build: the nearest hall", "Base", "B"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
+	"build": ["Build: a worker near by", "Base", "B"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
 	"idlers": ["Idle workers", "Base", "F4"],
 	"base": ["Next base", "Base", "Backspace"],
 	"army": ["Whole army", "Army", "F2"], "kind": ["Next kind in the selection", "Army", "Tab"], "event": ["Where something happened", "Army", "Space"], "ping": ["Ping, hold for more", "Army", "Alt+G"],

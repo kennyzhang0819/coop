@@ -149,9 +149,14 @@ func _pages() -> void:
 	await _frames()
 	ok(menu.visible and menu.page == "start" and _tip(menu, "start").size() == 1, "Leave: the page where one chooses the next game")
 	_tip(menu, "me_shepherd")[0].act.call()
+	_tip(menu, "game")[0].act.call()
+	await _frames()
 	_tip(menu, "game_")[0].act.call()
 	await _frames()
-	_tip(menu, "land_mesa")[0].act.call()
+	for i in 3: # a press turns to the next land
+		if play.hud.Settings.start.land != "mesa":
+			_tip(menu, "land")[0].act.call()
+	await _frames()
 	ok(play.hud.Settings.start.me == "shepherd" and play.hud.Settings.start.game == "" and play.hud.Settings.start.land == "mesa", "commander, sandbox and land are chosen there")
 	_tip(menu, "start")[0].act.call()
 	world = board.world

@@ -1,6 +1,6 @@
 extends SceneTree
 ## The cards of a faction's hall and research building: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 -s tools/cards_shot.gd -- pack=0 me=marshal out=/tmp/cards
-## Writes <out>_hall.png, _larvae.png (beasts), _school.png (nothing learned), _busy.png (three at once, one waits) and _late.png (some known, pointer on a dim one).
+## Writes <out>_hall.png, _worker.png, _build.png, _advanced.png, _larvae.png (beasts), _school.png (nothing learned), _busy.png (three at once, one waits) and _late.png (some known, pointer on a dim one).
 
 func _init() -> void:
 	RenderingServer.render_loop_enabled = false
@@ -27,12 +27,14 @@ func _init() -> void:
 		var d: Dictionary = w.Defs.UNITS[k]
 		if d.race == p.c.race and d.has("structure") and d.ups.size() > 5:
 			school = w.spawn(k, 0, hall.pos + Vector2(9, 3))
-	for scene: String in ["hall", "larvae", "school", "busy", "late"]:
+	for scene: String in ["hall", "larvae", "worker", "build", "advanced", "school", "busy", "late"]:
 		if scene == "larvae" and not hall.d.has("larva"):
 			continue
 		play.orders.mouse = Vector2(root.size) * Vector2(0.55, 0.3)
 		play.select.put([hall.id if scene in ["hall", "larvae"] else school.id])
-		play.card.page = "larvae" if scene == "larvae" else ""
+		if scene in ["worker", "build", "advanced"]:
+			play.select.put([w.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0)[0].id])
+		play.card.page = {"larvae": "larvae", "build": "build", "advanced": "late"}.get(scene, "")
 		if scene == "busy":
 			for k: String in school.d.ups.filter(func(x: String) -> bool: return w.research_error(0, x) == "").slice(0, 4):
 				w.command(0, {"c": "research", "b": school.id, "k": k})

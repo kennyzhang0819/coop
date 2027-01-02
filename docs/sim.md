@@ -10,8 +10,8 @@
 | `train` | `b` ids of houses, `k` kind, `n` how many, 1 if left out | each into the house that is free soonest, paid at once; "" if at least one went in. Five places a house (`PLACES`), dens as many as larvae. Bowers: use `warp` |
 | `warp` | `k`, `p` | grows a plant at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
 | `research` | `b` one id, `k` upgrade | |
-| `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing or an unfinished building: all back. A unit in its egg: 75% back, it stays what it was |
-| `build` | `k`, `p` | it stands there at once and rises by itself. `world.build_why(owner, k, p)` says beforehand, with the money, `build_error` without; `place_error` is only about the ground |
+| `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing: all back. An unfinished building: 75% back (`scrap` in data/rules.json). A unit in its egg: 75% back, it stays what it was |
+| `build` | `k`, `p`, `units` ids, `q` true to queue it | one of these workers gets the order `build`: who has the fewest houses ahead of him, the nearest of those. He pays and begins it when he is there. `world.build_why(owner, k, p)` says beforehand why not, with the money, `build_error` without; `place_error` is only about the ground |
 | `rally` | `b` ids, `p`, `u` id or 0 | new units attack their way to `p`, or to `u`: a unit of ours, which they join, a house, ore, a vent or a pump, where workers mine. `u` the house itself: none |
 | `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand, `power_left(owner, k)` how long it still takes, `power_data(owner, k)` its numbers and text with the player's nodes |
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
@@ -31,7 +31,7 @@
 | `gather` | `u` ore, a pump or a hall, or nothing | workers only. Ore: they spread over the patches within 13 cells of it, the first takes that one; a pump: all of them; a hall or nothing: the ore of that hall, or the nearest. `world.hands(b)` of a hall or pump: [how many work there, how many it has work for], or [] |
 | `cast` | `a`, and `p` or `u` as the ability's `aim` says | `world.cast_error(u, a)`, `world.good_target(u, a, t)`, `world.point_error(u, a, p)`, `world.range_of(u, a)` |
 
-The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `s` 0 going, 1 digging, 2 carrying home to the nearest hall) itself. An `amove` may have `u`: to join somebody who walks about.
+The sim gives `build` (a worker: `k` the house, `p` its middle), `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `s` 0 going, 1 digging, 2 carrying home to the nearest hall) itself. An `amove` may have `u`: to join somebody who walks about.
 
 `aim` of an ability: none (at once), `point`, `enemy` (with `friend` also one's own side, on purpose), `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
 
@@ -61,6 +61,7 @@ The sim gives `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `
 | `saved` | `u` | the Gardener's guard kept somebody alive |
 | `grew` | `u` | the hero gained a level, or somebody of the Marshal's a stripe |
 | `raise`, `built` | `u` (`owner`, `kind`) | a building is begun, is done |
+| `refused` | `owner`, `u`, `k`, `why` | a worker came to build and cannot |
 | `trained` | `u`, `owner`, `kind` | |
 | `known` | `k`, `owner` | an upgrade is done |
 | `dry` | `owner`, `what` `ore` or `oil` | the last patch near is used up, or a pump is empty (`u.left`) |
