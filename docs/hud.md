@@ -74,9 +74,9 @@ Always a square with straight edges, whatever the map: [moor, mesa and foundry](
 
 **Fog**: bright where one sees now, dimmer where somebody has been, dark and without colour where nobody has, soft from one to the next. Foes show only where they are seen, their houses where they were seen last.
 
-**What a mission marks** ([all of it](images/hud/marks.jpg)), brought into one form by `waves()` and `places()` of `view/mission.gd`, from `attacks`, `strongholds` and `marks` of the mission:
+**What a mission marks** ([all of it](images/hud/marks.jpg)), brought into one form by `waves()` and `places()` of `view/mission.gd`, from the groups of `foe`, `strongholds` and `marks` of the mission:
 
-- an attack on its way is a red arrowhead that goes with it and points where it goes, in three sizes, from its announcement on and also in the fog;
+- an attack wave on its way is **one red dot** ([in the three missions](images/hud/waves.jpg); the owner, 2 January 2027), in the middle of its bodies, also in the fog, however many handfuls it comes in; waves that come close to one another become one, from two sides they are two. A soft ring once as it sets out. Who fights leaves it and has a dot of his own again; guards, escorts and what is only announced have none (`view/waves.gd`);
 - a boss is a horned skull on a red star, a place a cut stone in gold, a bonus one a small green one. Small and dull before their time, strong with a ring of life while they count, then also over the place itself; grey when done. At the edge of the screen only a boss that fights and a bell that is being struck;
 - a boss who is seen coming or fights has his name and a slim wide bar of his health on glass at the top under the powers, two under one another, until he falls or was out of sight for 8 s; who sleeps has none: `view/hud/bosses.gd`, scene `bosses` of `tools/hud_shot.gd`;
 - what is told in large letters is not told again in a note: none from within 18 cells while they stand (`view/hud/over.gd`);
