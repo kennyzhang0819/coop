@@ -187,6 +187,6 @@ func push() -> void:
 		heard.append_array(run(w, 7))
 	var texts: Array = heard.filter(func(e: Dictionary) -> bool: return e.e == "say").map(func(e: Dictionary) -> String: return e.text)
 	ok(m.holds.road_left("north") < 0.7 and m.holds.road_left("west") == 1.0, "the north sends fewer, the west as many")
-	ok(texts.any(func(t: String) -> bool: return t.begins_with("Fewer come from the north")), "and it is said")
+	ok(texts.any(func(t: String) -> bool: return t.begins_with("Fewer enemies come from the north")), "and it is said")
 	ok(m.bonus == 1 and not m._standing(w, 1) and w.unit(m.bell).hp > w.unit(m.bell).hp_max * 0.5, "a feeder taken is a bonus and mends the bell")
 	ok(m.marks(w).filter(func(q: Dictionary) -> bool: return q.what == "feeder").size() == 2, "two feeders left on the map")

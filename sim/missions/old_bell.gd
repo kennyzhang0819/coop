@@ -241,7 +241,7 @@ func held(w: RefCounted, h: Dictionary) -> void:
 			_starved(w, f)
 			return
 	if h.road != "":
-		later(w, 5.0, "Fewer come from the %s from now on: %d%% of what came" % [h.road, roundi(holds.road_left(h.road) * 100.0)], "nest", h.at)
+		later(w, 5.0, "Fewer enemies come from the %s from now on: %d%%" % [h.road, roundi(holds.road_left(h.road) * 100.0)], "nest", h.at)
 
 
 func _starved(w: RefCounted, f: Dictionary) -> void:
@@ -249,7 +249,7 @@ func _starved(w: RefCounted, f: Dictionary) -> void:
 	var b: RefCounted = w.unit(bell)
 	if b != null:
 		b.hp = minf(b.hp_max, b.hp + b.hp_max * float(d.gives_back))
-	say(w, "Bonus: the %s feeder is destroyed. Half as many come from there, and the bell is mended by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
+	say(w, "Bonus: the %s feeder is destroyed. Half as many enemies come from there, and the bell is repaired by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
 	w.emit("goals", Vector2.ZERO)
 
 
