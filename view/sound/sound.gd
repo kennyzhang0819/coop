@@ -15,6 +15,8 @@ const DULL := 19.0 # from here on the high end is gone
 const FRONT := 7 # who matters as much as this is heard before the crowd
 const WIDE := 11.0 # cells to the side at which a thing is half way over to one ear
 const HIDE := -42.0 # quieter than this is not played
+const GREAT := 2.0 # dB for the skill that comes once a minute
+const OFTEN := -4.0 # and for those that come every few seconds: felt, but no jump each time
 const CROWD := 1.6 # dB less for each of the same that began within the last third of a second
 
 static var me: Node # the one there is, for the page before a game
@@ -272,14 +274,14 @@ func _one(e: Dictionary) -> void:
 			var who := _hero_of(e)
 			at(Cues.WINDS.get(who, {}).get(e.k, Cues.WIND.get(who, "ring")), e.pos)
 			if not e.has("hero"): # the hunt says nothing when it falls
-				at(Cues.SKILLS.get(who, {}).get(e.k, "") if e.k != "q" else "", e.pos, 2.0, 1.0, 0.15)
+				at(Cues.SKILLS.get(who, {}).get(e.k, "") if e.k != "q" else "", e.pos, GREAT if e.k == "r" else OFTEN, 1.0, 0.15)
 		"lob":
 			at("u_throw", e.pos)
-			at("u_cap", e.to, 3.5, 1.0, e.time)
+			at("u_cap", e.to, OFTEN, 1.0, e.time)
 			_hush.append([world.tick + roundi(e.time * world.TICK), e.to])
 		"blow":
 			_hush.append([world.tick, e.to]) # a blow brings bursts of its own, and has its sound
-			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, ""), e.to if e.k in ["q", "w"] else e.pos, 3.5)
+			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, ""), e.to if e.k in ["q", "w"] else e.pos, GREAT if e.k == "r" else OFTEN)
 		"landed":
 			var u: RefCounted = world.unit(e.u)
 			var who := Cues.hero(u.kind) if u != null else ""
