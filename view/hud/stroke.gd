@@ -1,6 +1,6 @@
 extends "res://view/hud/base.gd"
 ## One Stroke: in the corners a square map and a grid of commands, and between them a stroke of ink as long as what there is to say of who is
-## selected. Only the grid is pressed, and in the stroke the tabs of its pages. docs/hud.md
+## selected. Pressed are the grid, and in the stroke the pictures of several and the tabs of their pages. docs/hud.md
 
 const MAP := 150.0 # the sides of the minimap
 const LINE := 74.0 # how high the stroke is
@@ -303,7 +303,7 @@ func _middle(wide: float, high: float) -> Rect2:
 	return Rect2(clampf(roundf((view.x - wide) / 2.0), mid_box.position.x, maxf(mid_box.position.x, mid_box.end.x - wide)), mid_box.end.y - high, wide, high)
 
 
-## Several: everybody, each his picture and his life, by kinds, two rows to a page. Tabs at the side turn the page: the only thing in the stroke that is pressed.
+## Several: everybody, each his picture and his life, by kinds, two rows to a page. A press on one selects it alone, tabs at the side turn the page.
 func _several(ci: Control, all: Array) -> void:
 	var sel: RefCounted = play.select
 	var one := Vector2(px(ONE.x), px(ONE.y))
@@ -426,7 +426,9 @@ func _one(ci: Control, r: Rect2, o: RefCounted, lit: bool, dull: bool) -> void:
 		Brush.bar(ci, Rect2(line.position, Vector2(line.size.x, thick - px(1))), o.shield / o.shield_max, Brush.SHIELD)
 	if not work.is_empty():
 		_places(ci, Rect2(line.position - Vector2(0, thick), Vector2(line.size.x, thick - px(1))), work)
-	spot(ci, r, {"id": "u%d" % o.id, "tip": func() -> Dictionary:
+	if state("u%d" % o.id, r) > 0:
+		Brush.frame(ci, "a_dab_white", pic.grow(px(1)), Color(Brush.GOLD, 0.22))
+	spot(ci, r, {"id": "u%d" % o.id, "wants": true, "act": func(e: InputEventMouseButton) -> void: play.select.choose(o, e.shift_pressed, e.is_command_or_control_pressed()), "tip": func() -> Dictionary:
 		return {"name": o.d.name, "text": "" if work.is_empty() else ("Idle" if work.idle else ("" if work.pics.is_empty() else "%d at work, %d waiting" % [work.parts.size(), work.waits]))}})
 
 
