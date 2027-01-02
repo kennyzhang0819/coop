@@ -36,6 +36,8 @@ func meets(owner: int, what: String) -> bool:
 
 ## The first thing `kind` still needs, or "".
 func lacks(owner: int, d: Dictionary) -> String:
+	if players[owner].shut.has(d.get("kind", "")):
+		return players[owner].shut[d.kind]
 	var req: Variant = d.get("req", [])
 	for r: String in (req if req is Array else [req]):
 		if not meets(owner, r):
@@ -78,7 +80,7 @@ func at_once(b: Unit) -> int:
 
 
 func _time(b: Unit, d: Dictionary) -> float:
-	return float(d.time) * (0.7 if b.d.has("troops") and players[b.owner].up("fast_growth") else 1.0)
+	return float(d.time) * (0.7 if b.d.has("troops") and players[b.owner].up("fast_growth") else 1.0) * players[b.owner].mod("train")
 
 
 const FULL := "The army is full"
@@ -640,10 +642,10 @@ func _dig(b: Unit, dt: float) -> void:
 	from.left -= n
 	var p: RefCounted = players[b.owner]
 	if drill:
-		p.ore += n
+		p.ore += n * p.mod("dig")
 		emit("dig", b.pos)
 	else:
-		p.gas += n
+		p.gas += n * p.mod("dig")
 	p.mined += n
 	if from.left <= 0:
 		_dry(from, b.owner)

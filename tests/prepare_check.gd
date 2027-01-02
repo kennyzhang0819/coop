@@ -39,8 +39,9 @@ func _init() -> void:
 			for m: String in all.map(func(q: Dictionary) -> String: return q.id) + [""]:
 				menu.start._choose("me", me)
 				menu.start._choose("game", m)
-				for o: String in ["", "game", "level"]:
-					menu.start.open = o
+				for o: String in ["", "game", "level", "tree"]:
+					menu.start.open = o if o != "tree" else ""
+					menu.start.tree.open(o == "tree")
 					await _frames()
 					n += 1
 					if o == "":
@@ -54,6 +55,7 @@ func _init() -> void:
 							if spots[i].r.grow(-2.0).intersects(spots[j].r):
 								wrong.append("%s %s %s %s: %s on %s" % [size, me, m, o, spots[i].id, spots[j].id])
 				menu.start.open = ""
+				menu.start.tree.open(false)
 	ok(wrong.is_empty() and n >= 24, "%d pages, everything in the window and nothing on anything else %s" % [n, ", ".join(wrong.slice(0, 4))])
 	ok(loud.is_empty() and not menu.start.said.is_empty(), "at rest no sentence stands on the page %s" % ", ".join(loud.slice(0, 4)))
 	root.size = Vector2i(1280, 720)
@@ -69,14 +71,6 @@ func _init() -> void:
 	_key(KEY_3)
 	ok(menu.Settings.start.game == "freight" and menu.Settings.start.level == "hard", "down again, and 3 is Hard")
 	await _frames()
-	_key(KEY_S)
-	_key(KEY_D)
-	await _frames()
-	var power: String = menu.start.focus.trim_prefix("power_")
-	ok(menu.start.focus.begins_with("power_") and Defs.POWERS[power].name in menu.start.said and menu.start._clip == power, "D goes along the powers: name, line and clip open")
-	_key(KEY_S)
-	await _frames()
-	ok(menu.start.focus.begins_with("node_") and menu.start._nodes[menu.start.focus.trim_prefix("node_")].name in menu.start.said, "S goes down to the nodes, and what it does opens")
 	# what his kit changes
 	for s: Dictionary in menu.spots.filter(func(q: Dictionary) -> bool: return q.id.begins_with("kit_")):
 		play.orders.mouse = s.r.get_center()
@@ -123,8 +117,7 @@ func _init() -> void:
 			if Brush.tex("icons/" + Defs.POWERS[p].icon) == null or Brush.tex("clips/" + p) == null:
 				none.append(p)
 	ok(none.is_empty(), "every power has its icon and its clip, every commander his portrait %s" % ", ".join(none))
-	if menu.start._profile != null:
-		await _nodes()
+	await _tree()
 	menu.Settings.won = {}
 	menu.Settings.win("freight", "hard")
 	menu.Settings.win("freight", "casual")
@@ -155,30 +148,89 @@ func _init() -> void:
 	if learn.size() == 1:
 		learn[0].act.call()
 		await _frames()
-		ok(menu.page == "start" and menu.spots.any(func(s: Dictionary) -> bool: return s.id.begins_with("node_")), "which opens them")
+		ok(menu.page == "start" and menu.spots.any(func(s: Dictionary) -> bool: return s.id == "tree"), "which opens them")
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
-func _nodes() -> void:
-	var p: GDScript = menu.start._profile
+func _tree() -> void:
+	var tree: RefCounted = menu.start.tree
+	var p: GDScript = tree.profile
 	menu.start._choose("me", "marshal")
+	play.orders.mouse = Vector2(-9, -9)
+	await _frames()
+	ok(not menu.spots.any(func(s: Dictionary) -> bool: return s.id.begins_with("node_")), "small, the tree is only pressed as a whole")
+	_press("tree")
 	await _frames()
 	var spots: Array = menu.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("node_"))
-	for s: Dictionary in spots: # what each does opens beside it, inside the window
+	ok(tree.whole and spots.size() == tree.of("marshal").size() and not menu.spots.any(func(s: Dictionary) -> bool: return s.id == "start"), "a press opens all %d nodes, and nothing beneath can be pressed" % spots.size())
+	var mute: Array = []
+	for s: Dictionary in spots:
 		play.orders.mouse = s.r.get_center()
 		await process_frame
 		play._process(0.05)
-	ok(spots.size() == 12, "twelve nodes")
+		await process_frame
+		if not tree.nodes[s.id.trim_prefix("node_")].name in menu.start.said and s.id != "node_m_heart":
+			mute.append(s.id)
+	ok(mute.is_empty(), "each says what it is when pointed at %s" % ", ".join(mute))
 	p.clear("marshal")
-	var first: Array = spots.filter(func(s: Dictionary) -> bool: return menu.start._nodes[s.id.trim_prefix("node_")].needs.is_empty())
-	var id: String = first[0].id.trim_prefix("node_")
-	var can: bool = p.why_not("marshal", id) == ""
-	first[0].act.call()
-	ok(p.has("marshal", id) == can, "a click takes one, if there are points")
-	first[0].alt.call()
-	ok(not p.has("marshal", id), "the right button gives it back")
+	var can: Array = tree.of("marshal").filter(func(n: String) -> bool: return not p.has("marshal", n) and p.why_not("marshal", n) == "")
+	ok(not can.is_empty(), "something can be taken at the start")
+	_press("node_" + can[0])
+	ok(p.has("marshal", can[0]), "a click takes it")
+	for s: Dictionary in spots:
+		if s.id == "node_" + can[0]:
+			s.alt.call()
+	ok(not p.has("marshal", can[0]), "the right button gives it back")
+	# wheel and drag
+	var at := Vector2(400, 300)
+	var under: Vector2 = (at - tree._mid) / tree._step
+	_mouse(MOUSE_BUTTON_WHEEL_UP, true, at)
+	await _frames()
+	ok(tree.zoom > 1.0 and ((at - tree._mid) / tree._step).distance_to(under) < 0.05, "the wheel zooms, and what is under the pointer stays there")
+	var had: Array = tree.of("marshal").filter(func(n: String) -> bool: return p.has("marshal", n))
+	var from: Vector2 = tree.at(can[0])
+	var mid: Vector2 = tree._mid
+	_mouse(MOUSE_BUTTON_LEFT, true, from)
+	for i in 4:
+		var e := InputEventMouseMotion.new()
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		e.relative = Vector2(5, 3)
+		e.position = from + e.relative * (i + 1)
+		play.orders._unhandled_input(e)
+	_mouse(MOUSE_BUTTON_LEFT, false, from + Vector2(20, 12))
+	await _frames()
+	ok(tree._mid.distance_to(mid + Vector2(20, 12)) < 1.5 and tree.of("marshal").filter(func(n: String) -> bool: return p.has("marshal", n)) == had, "a drag moves the tree and takes nothing")
+	# keys
+	_key(KEY_D)
+	_key(KEY_W)
+	await _frames()
+	ok(menu.start.focus.begins_with("node_") and menu.start.focus != "node_m_heart", "W A S D go from node to node")
+	_key(KEY_ESCAPE)
+	ok(not tree.whole and menu.page == "start", "Escape closes the tree first")
+	# mastery, in a tree that stands in
+	var some: RefCounted = load("res://tools/hud/some_tree.gd").new("marshal")
+	menu.start.tree = load("res://view/hud/tree.gd").new(menu.start, some.nodes, some)
+	menu.start.tree.open(true)
+	for id: String in ["p1", "n10", "n12"]:
+		some.take("marshal", id)
+	await _frames()
+	_press("node_m1")
+	play.orders.shift = true
+	_press("node_m1")
+	play.orders.shift = false
+	await _frames()
+	ok(some.count("marshal", "m1") == 11 and "11/30" in menu.start.said, "a click lays one point of mastery, with Shift ten")
+	menu.start.tree = tree
 	menu.start._choose("me", "shepherd")
+
+
+func _mouse(which: MouseButton, down: bool, at: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = which
+	e.pressed = down
+	e.position = at
+	play.orders._unhandled_input(e)
 
 
 func _press(id: String) -> void:

@@ -25,9 +25,7 @@ func _init() -> void:
 		var q := a.get_slice(":", 0).split(",")
 		menu.Settings.start = {"game": q[1] if q[1] != "sandbox" else "", "me": q[0], "level": "normal", "land": "moor"}
 		menu.start.open = ""
-		if menu.start.tree != null:
-			menu.start.tree.open(false)
-		menu.start.pinned = ""
+		menu.start.tree.open(false)
 		await _frames(play, 4)
 		for id: String in q.slice(2):
 			var s: Array = menu.spots.filter(func(o: Dictionary) -> bool: return o.id == id.trim_prefix("+"))
