@@ -48,12 +48,13 @@ func begin(o: Dictionary) -> void:
 			for k: String in o.get("kit", []):
 				p.takes(k)
 		_learn(p, o.get("nodes", []))
-		p.hero_level = 3 if p.up("s_early") else 1
+		p.hero_level = 3 if p.up("s_early") else 4 if p.up("e_early") else 1
+		_grown(p, 0)
 		for k: String in p.c.powers:
 			var d: Dictionary = p.powers[k]
 			p.power_at[k] = Defs.ticks(d.first + d.cd * (int(d.get("keep", 1)) - 1))
-		if p.commander == "shepherd":
-			p.hero_back = 45 * TICK
+		if p.c.has("hero"):
+			p.hero_back = Defs.ticks(p.c.hero.first)
 			p.mate_back = p.hero_back
 		players.append(p)
 	for i: int in map.ore.size():

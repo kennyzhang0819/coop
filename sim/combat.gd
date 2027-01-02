@@ -1,7 +1,7 @@
 extends "res://sim/move.gd"
 ## Who shoots whom, and what it does.
 
-const RACE_LETTER := {"humans": "h", "beasts": "b", "plants": "p", "blight": "b"}
+const RACE_LETTER := {"humans": "h", "beasts": "b", "plants": "p", "blight": "b", "hunger": "hunger"}
 
 
 const LEASH := 15.0 # how far from its place a foe may be for whom an idle unit leaves it
@@ -335,7 +335,7 @@ func damage_of(u: Unit, w: Dictionary, t: Unit) -> float:
 	if u.level > 0:
 		d *= 1.0 + 0.1 * u.level
 	if u.d.has("hero"):
-		d *= 1.0 + 0.08 * (players[u.owner].hero_level - 1)
+		d *= 1.0 + float(p.c.hero.dmg) * (p.hero_level - 1)
 	return d
 
 
@@ -436,12 +436,33 @@ func strike(u: Unit, w: Dictionary, t: Unit, share := 1.0) -> void:
 		hurt(t, 0.0, u)
 		return
 	var d := damage_of(u, w, t) * share
+	if t.buffs.has("soft") and players[u.owner].up("e_tender"):
+		d *= 1.2
 	if t.buff("ward") and w.r > 2.0:
 		d -= 2.0
 	var took := _through(t, d, int(w.n))
 	hurt(t, took, u)
-	if (u.kind == "rhino" or u.d.has("hero")) and players[u.owner].up("s_blood"):
+	if (u.kind == "rhino" or u.d.has("hero")) and players[u.owner].up("s_blood") or (u.kind == "hunger_horn" or u.d.has("hero")) and players[u.owner].up("e_blood"):
 		u.hp = minf(u.hp_max, u.hp + took * 0.5)
+	if u.buffs.has("famine"):
+		u.hp = minf(u.hp_max, u.hp + took * u.buffs.famine.v)
+	if w.has("soft") and not t.structure:
+		add_buff(t, "soft", w.soft)
+	if w.has("holds") and not firm(t):
+		add_buff(t, "slow", w.holds, 0.5)
+	if u.d.has("hero") and t.hp > 0.0 and t.buffs.has("soft") and not firm(t) and t.hp < t.hp_max * swallows(players[u.owner]):
+		emit("gulp", t.pos, {"u": u.id})
+		kill(t, u)
+
+
+## Whom nothing holds: casts.gd.
+func firm(_t: Unit) -> bool:
+	return false
+
+
+## Under what part of its health the hero swallows soft prey.
+static func swallows(p: RefCounted) -> float:
+	return 0.7 if p.up("e_gulp") else float(p.c.get("hero", {}).get("swallows", 0.0))
 
 
 ## What `n` hits of `d` come to: shields are worn down first and have an armor of their own, the body's counts after that.
@@ -586,12 +607,8 @@ func kill(t: Unit, u: Unit) -> void:
 		u.kills += 1
 		var p: RefCounted = players[u.owner]
 		p.kills += 1
-		if p.commander == "shepherd" and p.hero_level < 10:
-			p.hero_kills += maxi(1, ceili(float(t.d.supply)))
-			if p.hero_kills >= p.hero_level * 12:
-				p.hero_kills = 0
-				p.hero_level += 1
-				_hero_grew(p)
+		if p.hero_needs() > 0:
+			_hero_fed(p, _worth(p, t))
 	if not t.cargo.is_empty():
 		for id: int in t.cargo:
 			var c := unit(id)
@@ -615,10 +632,10 @@ func kill(t: Unit, u: Unit) -> void:
 		var his: RefCounted = players[t.owner]
 		if his.hero == t.id:
 			his.hero = 0
-			his.hero_back = tick + int(45 * TICK * his.mod("hero_back"))
+			his.hero_back = tick + int(float(his.c.hero.back) * TICK * his.mod("hero_back"))
 		elif his.mate == t.id:
 			his.mate = 0
-			his.mate_back = tick + int(45 * TICK * his.mod("hero_back"))
+			his.mate_back = tick + int(float(his.c.hero.back) * TICK * his.mod("hero_back"))
 	_fell(t, u, tag)
 	if mission != null:
 		mission.fell(self, t, tag)
@@ -652,11 +669,34 @@ func _left(t: Unit) -> void:
 		gone(unit(t.buffs.shaded.v))
 
 
+## What a kill is worth to the hero: leaders.gd knows who stood near.
+func _worth(_p: RefCounted, t: Unit) -> int:
+	return maxi(1, ceili(float(t.d.supply)))
+
+
+func _hero_fed(p: RefCounted, n: int) -> void:
+	p.hero_kills += n
+	while p.hero_needs() > 0 and p.hero_kills >= p.hero_needs():
+		p.hero_kills -= p.hero_needs()
+		p.hero_level += 1
+		_grown(p, p.hero_level - 1)
+		_hero_grew(p)
+
+
+## What grows with the hero: leaders.gd.
+func _grown(_p: RefCounted, _was: int) -> void:
+	pass
+
+
+func hero_hp(p: RefCounted, h: Unit) -> float:
+	return float(h.d.hp) * (1.0 + float(p.c.hero.hp) * (p.hero_level - 1))
+
+
 func _hero_grew(p: RefCounted) -> void:
 	for id: int in [p.hero, p.mate]:
 		var h := unit(id)
 		if h != null:
-			h.hp_max = float(h.d.hp) * (1.0 + 0.1 * (p.hero_level - 1))
+			h.hp_max = hero_hp(p, h)
 			h.hp = minf(h.hp_max, h.hp + h.hp_max * 0.3)
 			emit("grew", h.pos, {"u": h.id})
 
@@ -827,6 +867,8 @@ func _clings(u: Unit) -> void:
 				u.m_speed *= 0.6
 			"corrode":
 				u.m_armor -= 2.0
+			"shut":
+				u.m_armor += b.v
 			"cloak", "canopy":
 				u.cloaked = true
 			"fear":
