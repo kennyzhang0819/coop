@@ -164,13 +164,33 @@ func _keys() -> void:
 	board.setup.mode = "hunt"
 	root.add_child(board)
 	await process_frame
+	root.size = Vector2i(1280, 720)
 	board.set_process(false)
 	w = board.world
 	m = w.mission
+	board.play.mission.show_goals()
 	var hunt: Node = board.play.hunt
 	ok(hunt != null and not board.play.hud.card.visible, "its own bar, and no card")
 	go(0.5)
 	hunt._process(0.05)
+	var hud: CanvasLayer = board.play.hud
+	hunt.bar.queue_redraw()
+	await process_frame
+	await process_frame
+	var ids: Array = hunt.bar.spots.map(func(s: Dictionary) -> String: return s.id)
+	ok(["q", "w", "e", "r", "hero", "home", "call_hunger_pack", "call_hunger_horn"].all(func(k: String) -> bool: return k in ids), "the monster, four skills, five calls and the way home")
+	var mute: Array = hunt.bar.spots.filter(func(s: Dictionary) -> bool: return s.tip == null or s.tip.call().get("name", "") == "")
+	ok(mute.is_empty() and hunt.bar.spots.all(func(s: Dictionary) -> bool: return Rect2(Vector2.ZERO, hud.view).encloses(s.r)), "each says what it is, and lies on the screen")
+	var clash := 0
+	for i in hunt.bar.spots.size():
+		for j in i:
+			clash += int(hunt.bar.spots[i].r.grow(-1.0).intersects(hunt.bar.spots[j].r))
+	ok(clash == 0 and not hunt.bar.spots.any(func(s: Dictionary) -> bool: return s.r.intersects(hud.map_box)), "none on another, nor on the map")
+	ok(hud.goals.goals.size() == 1, "one aim: the next")
+	var keys: Script = load("res://view/keys.gd")
+	keys.use(true, false)
+	ok(not keys.pans and keys.way() == Vector2.ZERO, "W A S D never move the view here")
+	keys.use(false, false)
 	ok(board.play.select.ids == [w.players[0].hero], "one has it in hand from the start")
 	board.play.orders.mouse = Vector2(700, 300)
 	_press(hunt, KEY_Q, true)
@@ -192,6 +212,7 @@ func _keys() -> void:
 	ok(not m.way_home.is_empty() or m.was_at == Vector2.INF, "B is the way home")
 	board.queue_free()
 	await process_frame
+	keys.pans = true
 
 
 func _press(hunt: Node, code: int, down: bool) -> void:

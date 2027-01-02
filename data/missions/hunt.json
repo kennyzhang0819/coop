@@ -1,5 +1,5 @@
 {
-"name":"The Hunt","map":"foundry","mode":"hunt","hidden":true,"order":90,"text":"No houses, no drills: one monster, what it calls out of the ground, and the way to the heart.",
+"name":"The Hunt","map":"foundry","mode":"hunt","who":"hunger","order":90,"text":"No houses, no drills: one monster, what it calls out of the ground, and the way to the heart.",
 "aims":["Break the strongholds","Burn the heart of the Blight","Keep the Maw standing"],"minutes":14,
 "cap":100,"start":100,"trickle":1.5,"pay":0.3,"foe":{"hp":1.5,"dmg":1.35},
 "hall":[28,32],"hall_hp":2600,"reach":12,"hall_reach":14,

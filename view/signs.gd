@@ -67,7 +67,7 @@ func _draw() -> void:
 		var t: float = (now - q.t) / 2600.0
 		var at := _on(q.p, 1.5 + t * 2.0)
 		if at != Vector2.INF:
-			_prices(at, [["ore", q.ore], ["oil", q.oil]], play.hud.font_px(22), "+", 1.0 - t * t)
+			_prices(at, [["ore", q.ore], ["oil", q.oil]].filter(func(c: Array) -> bool: return c[1] > 0), play.hud.font_px(22), "+", 1.0 - t * t)
 
 
 ## Why the building in hand cannot stand where it is held, or what is missing for it.

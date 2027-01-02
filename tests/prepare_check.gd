@@ -37,6 +37,8 @@ func _init() -> void:
 		var window := Rect2(Vector2.ZERO, Vector2(size)).grow(1.0)
 		for me: String in Defs.COMMANDERS:
 			for m: String in all.map(func(q: Dictionary) -> String: return q.id) + [""]:
+				if all.any(func(q: Dictionary) -> bool: return q.id == m and not q.who in ["", me]):
+					continue
 				menu.start._choose("me", me)
 				menu.start._choose("game", m)
 				for o: String in ["", "game", "level", "tree"]:
@@ -103,6 +105,10 @@ func _init() -> void:
 	_key(KEY_TAB)
 	_key(KEY_ESCAPE)
 	ok(menu.start.open == "" and menu.page == "start", "Escape closes the choice first")
+	menu.start._choose("game", "hunt")
+	ok(menu.Settings.start.me == "hunger", "the hunt brings the commander it is for")
+	menu.start._choose("me", "marshal")
+	ok(menu.Settings.start.game == "freight", "and another commander leaves it")
 	menu.start._choose("level", "hard")
 	menu.start._choose("game", "freight")
 	play.orders.mouse = Vector2(-9, -9)

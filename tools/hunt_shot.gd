@@ -1,6 +1,6 @@
 extends SceneTree
 ## Pictures of the hunt as the script plays it: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20 --resolution 1600x900 --path . -s tools/hunt_shot.gd --
-## pack=0 mode=hunt out=<dir> [seed=1] at=20,45:q,90:3,130:cards  each: a second of the game, and what is in hand (q w e r, 1 to 5), or `cards`.
+## pack=0 mode=hunt out=<dir> [seed=1] at=20,45:q,90:3,130:cards  each: a second of the game, and what is in hand (q w e r, 1 to 5), or `cards`, or the `sign` that they wait.
 
 const Bot := preload("res://tools/hunt_bot.gd")
 var said := {"out": "/tmp/hunt", "at": "20"}
@@ -36,15 +36,15 @@ func _init() -> void:
 				await process_frame
 		var hand := q.get_slice(":", 1) if ":" in q else ""
 		var h: RefCounted = w.mission.it(w)
-		if hand == "cards":
+		if hand in ["cards", "sign"]:
 			if w.mission.offers.is_empty():
 				w.mission.offer(w)
-			play.hunt.open = true
+			play.hunt.open = hand == "cards"
 		elif hand != "" and h != null:
 			play.hunt.arm = {"skill": hand, "key": 1} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind, "key": 1}
 			play.orders.mouse = board.cam.unproject_position(Vector3(h.pos.x + 5.0, board.cam.height, h.pos.y - 2.0))
 		play.marks.draw(0.05)
-		play.hunt.queue_redraw()
+		play.hunt.bar.queue_redraw()
 		play.hud.stale()
 		for i in 3:
 			play.hud.update(0.05)

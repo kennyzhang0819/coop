@@ -53,7 +53,7 @@ func _init(m: Control) -> void:
 		_levels = Defs.read("res://data/levels.json")
 
 
-## Every mission there is, in order: [{id, name, text, goals, open}].
+## Every mission there is, in order: [{id, name, text, goals, open, who: the one commander it is for, if there is one}].
 static func missions() -> Array:
 	var out: Array = []
 	for f in DirAccess.get_files_at("res://data/missions"):
@@ -61,7 +61,7 @@ static func missions() -> Array:
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
 		if d.has("name") and d.has("map") and not d.has("hidden"):
-			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "order": d.get("order", 1)})
+			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "who": d.get("who", ""), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
 
@@ -502,6 +502,8 @@ func _one(m: Dictionary, x: float, y: float, w: float, h: float) -> void:
 	var tint := Color(0.3, 0.3, 0.32) if locked else (Color(0.50, 0.48, 0.48) if st > 0 else (Color.WHITE if on else Color(0.80, 0.78, 0.78)))
 	if not fill(_picture(m.id), r, tint):
 		fade(r, Color("3a3430"), Color("1c1816"))
+		if m.get("who", "") != "":
+			Brush.picture(menu, _stands_in(m.who), r.grow(-h * 0.14 * k), tint)
 	fade(Rect2(r.position + Vector2(0, r.size.y * 0.6), Vector2(r.size.x, r.size.y * 0.4)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.75))
 	if on:
 		for q: Array in [[7.0, 0.10], [5.0, 0.16], [3.0, 0.30]]:
@@ -557,6 +559,13 @@ func _hard(x: float, y: float, w: float) -> void:
 func _choose(what: String, v: String) -> void:
 	var d: Dictionary = Settings.start.duplicate()
 	d[what] = v
+	var only: String = _mission(d.game).get("who", "")
+	if only != "" and d.me != only: # a mission for one commander brings him, and goes when another is picked
+		if what == "me":
+			d.game = _missions[0].id
+		else:
+			d.me = only
+			_came = Time.get_ticks_msec()
 	Settings.set_to("start", d)
 	if what == "me":
 		if _person != null and _who == v:
