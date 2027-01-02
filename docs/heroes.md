@@ -38,3 +38,7 @@ A node: {id, col: q w e r or hero, step, side (0, or 1 and 2: of two that exclud
 | `grew`, `pod`, `die` | | as ever: a level, the hero rises, somebody dies |
 
 Buffs: `gazed` (in the Regard's gaze), `stared`, `rooted` (Roots), `famine`, `soft`. Areas in `world.zones` with `hero: id`: `pool` (Crater), `roots`, `ring`, `great_light` (moves), `famine` (moves with it), each {k, pos, r, from, until}.
+
+## How it feels
+
+From a click to the first picture that shows it, at 60 pictures and 20 ticks a second (`tools/lag_bench.gd`; the screen's own delay is not in it): he turns and steps after 25 ms, 42 at worst; a skill's wind-up is on his body after 8, in the very picture that read the click. He is drawn ahead of the last tick on his way (`_led` in `view/units3d.gd`), and `play3d.gd`, `tell`, lets his body hear of a skill at once (`bodies_hear` in `view/fx3d.gd`); its lights and blows come with the tick.

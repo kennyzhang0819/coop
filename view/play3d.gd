@@ -120,6 +120,8 @@ func tell(c: Dictionary) -> String:
 	if err != "":
 		hud.error(err)
 		hud.short_of(err, _cost_of(c))
+	elif c.c == "skill": # his body begins in this very picture
+		board.fx.bodies_hear(world)
 	return err
 
 

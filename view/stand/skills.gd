@@ -11,6 +11,7 @@ const BODIES := {
 
 var body: Dictionary
 var lamp: OmniLight3D
+var last := {} # the event it heard last: it may come twice, at once and with its tick
 var did := "" # the clip he is at, since which tick, and whether it is laid over his walk
 var since := -999
 var fresh := false
@@ -44,8 +45,9 @@ static func heard(units: Node3D, world: RefCounted) -> void:
 		if e.e != "skill" or not units.by_id.has(e.get("u", 0)):
 			continue
 		var o: Dictionary = units.by_id[e.u]
-		if not BODIES.has(o.art) or not o.has("it") or not o.it.body.clips.has(e.k):
+		if not BODIES.has(o.art) or not o.has("it") or not o.it.body.clips.has(e.k) or is_same(o.it.last, e):
 			continue
+		o.it.last = e
 		o.it.did = o.it.body.clips[e.k]
 		o.it.since = world.tick
 		o.it.fresh = true

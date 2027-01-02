@@ -182,6 +182,8 @@ Pushes are spread over the next ticks, or bodies would shake. Who is shut in by 
 - Nobody picks an unarmed gate or wall as a target by himself. Behind one, who is out of reach is no target either, or claws would strain at those on the other side (`_land`).
 - Gates our side walks through, and the yards behind them: docs/fortress.md.
 
+- On the screen (`_calm` in `view/units3d.gd`) a small enemy who is shoved to and fro is drawn where he stands on the average, half a cell off at most, and his legs rest until he gets on. That takes 60 % of the trembling away.
+
 **A hero** (`"hero"` in the data, `_stride`) passes through friends, and those who stand idle where he stops make room. Small foes (`r` under 0.8, not heavy) are pushed out of his way; large ones and bosses stop him, and he goes round them. His way is found in the tick he is told, whoever else waits for theirs.
 
 **Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.

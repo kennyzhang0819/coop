@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/swarm_check.gd [-- part=gates|hero|time|view]
+## godot --headless --path . -s tests/swarm_check.gd [-- part=gates|hero|time|view|answer]
 ## Hundreds before a fortress: each road goes to its own gate and hits it, all pour through when it falls, nobody is left or
 ## shakes; the hero answers at once, passes friends and is not walled in by small ones; a tick stays quick. docs/sim.md, A swarm.
 
@@ -18,7 +18,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.substr(5)
-	for p: String in ["gates", "hero", "time", "view"]:
+	for p: String in ["gates", "hero", "time", "view", "answer"]:
 		if part == "" or part == p:
 			await call("_" + p)
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -164,4 +164,46 @@ func _view() -> void:
 	for i in 4:
 		board.units.show_all(w, 1.0, true, 1.0 / 60.0)
 	ok(not board.units.by_id[it.id].get("sparse", true), "twenty are shown in every frame again")
+	board.free()
+
+
+## A skill is on his body in the very picture that read the click, and once only; a body shoved to and fro is drawn at rest.
+func _answer() -> void:
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.mode = "stand"
+	board.setup.yard = "1"
+	board.setup.me = "hunger"
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	var w: RefCounted = board.world
+	board.units.thrifty = false
+	for i in 80: # until he has risen
+		w.step()
+		board.fx.take(w)
+		board.units.show_all(w, 1.0, true, 0.05)
+	board.units.show_all(w, 1.0, true, 0.05)
+	var h: RefCounted = w.mission.it(w)
+	w.mission.have["w"] = 1
+	var err: String = board.play.tell({"c": "skill", "k": "w", "p": h.pos + Vector2(4, 0)})
+	var o: Dictionary = board.units.by_id[h.id]
+	board.units.show_all(w, 1.0, true, 1.0 / 60.0)
+	ok(o.it.did == "w" and o.play.current_animation == "spew", "a skill shows before the next tick%s" % err)
+	w.step()
+	o.it.begun = true
+	board.fx.take(w)
+	ok(o.it.begun, "and does not begin again with it")
+	var u: RefCounted = w.spawn("shambler", 2, w.near_free(h.pos + Vector2(6, 0)))
+	var at: Vector2 = u.pos
+	var far := 0.0
+	board.units.show_all(w, 1.0, true, 1.0 / 60.0)
+	for i in 120:
+		u.was = u.pos
+		u.pos = at + Vector2(0.1 if i & 1 else -0.1, 0)
+		u.moving = true
+		board.units.show_all(w, 1.0, true, 0.05)
+		var n: Vector3 = board.units.by_id[u.id].n.position
+		if i > 40:
+			far = maxf(far, absf(n.x - at.x))
+	ok(far < 0.03 and not board.units.by_id[u.id].walks, "shoved 0.1 to and fro, it is drawn %.3f off and stands" % far)
 	board.free()

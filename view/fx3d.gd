@@ -3,6 +3,7 @@ extends Node3D
 ## Small things are written once into pools and moved by their shader, so a frame costs the same however much goes on.
 
 const FALL := 12 # bodies that fall in one picture at most, but all within a few
+const It := preload("res://view/hunt/it.gd")
 const Skills := preload("res://view/stand/skills.gd")
 const Pool := preload("res://view/fx_pool.gd")
 const Looks := preload("res://view/fx_looks.gd")
@@ -308,7 +309,7 @@ static func fights_as(d: Dictionary, kind: String) -> String:
 
 ## Once after each step.
 func take(w: RefCounted) -> void:
-	Skills.heard(units, w)
+	bodies_hear(w)
 	world = w
 	var many := 0
 	var die := _dying.size()
@@ -328,6 +329,12 @@ func take(w: RefCounted) -> void:
 	if _dying.size() > 200: # nobody has looked for long
 		_fall(_dying.size())
 	_follow_shots()
+
+
+## Skills on the heroes' bodies: after each tick, and at once when one is told (play3d.gd, tell).
+func bodies_hear(w: RefCounted) -> void:
+	Skills.heard(units, w)
+	It.heard(units, w)
 
 
 func _fall(many: int) -> void:

@@ -22,6 +22,7 @@ class Crowns extends SkeletonModifier3D:
 var crowns := Crowns.new()
 var lamp := OmniLight3D.new()
 var bones: Skeleton3D
+var last := {} # the event it heard last: it may come twice, at once and with its tick
 var did := "" # the skill it is at, since when, and whether the clip has begun
 var since := -999
 var begun := true
@@ -56,7 +57,8 @@ static func heard(units: Node3D, world: RefCounted) -> void:
 			continue
 		if e.e == "gulp":
 			_eat(units, world, o, e.pos)
-		elif CLIPS.has(e.k):
+		elif CLIPS.has(e.k) and not is_same(o.it.last, e):
+			o.it.last = e
 			o.it.did = e.k
 			o.it.since = world.tick
 			o.it.begun = false

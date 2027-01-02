@@ -34,6 +34,8 @@ func _draw() -> void:
 	hud.walls[self] = []
 	if hud.menu.visible or stand.w != stand.play.world:
 		return
+	if not stand.m.has_method("clock"): # the yard: no end, no fortress
+		return
 	_clock(stand.m.clock(stand.w))
 	var all: Array = stand.m.defences(stand.w)
 	var each := px(104)

@@ -21,6 +21,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const CROWD := 120 # with more bodies than this in the picture, small ones move their limbs in every second frame, with twice as many in every third
+const CALM := 2.5 # how fast a body in a throng is drawn to where it really is, a second
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0, "fort_tower": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
@@ -96,6 +97,8 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		if u.d.has("resource"):
 			continue
 		var p: Vector2 = u.was.lerp(u.pos, part) if not (u.champion and u.owner == 0) else _led(o, u, part, delta, world.tick)
+		if u.team == 1 and u.r < 0.8 and not u.air and not u.structure:
+			p = _calm(o, u, p, delta)
 		var y: float = o.soil if o.get("sparse", false) and (_frame + int(u.id)) % every != 0 else ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
@@ -169,6 +172,20 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_sink(o)
 			else:
 				_drop(id)
+
+
+## In a throng before a gate small bodies are shoved to and fro. Who gets nowhere is drawn where he stands on the average of the last
+## moments; who gets on is where he is.
+func _calm(o: Dictionary, u: RefCounted, p: Vector2, delta: float) -> Vector2:
+	var on: Vector2 = o.get("on", Vector2.ZERO) # cells a second, over the last half second
+	on = on.lerp((u.pos - u.was) * 20.0, 1.0 - exp(-3.0 * delta))
+	o["on"] = on
+	var seen: Vector2 = o.get("seen_at", p)
+	if seen.distance_squared_to(p) > 0.25:
+		seen = p + (seen - p).limit_length(0.5 if seen.distance_squared_to(p) < 2.0 else 0.0)
+	seen = seen.lerp(p, 1.0 - exp(-lerpf(CALM, 30.0, smoothstep(0.5, 1.4, on.length())) * delta))
+	o["seen_at"] = seen
+	return seen
 
 
 ## Turns a body and moves its limbs: a small one in a crowd only in some frames, each in another one, by the time that went by.
@@ -283,6 +300,9 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 	var now: float = u.was.distance_to(u.pos) * 20.0
 	o["speed"] = lerpf(o.get("speed", now), now, 1.0 - exp(-10.0 * dt))
 	var did: bool = o.get("walks", false)
+	if o.has("on") and o.on.length() < (0.35 if did else 0.6): # shoved about, it gets nowhere
+		o["walks"] = false
+		return false
 	o["walks"] = now > 0.05 and (o.speed > (0.15 if did else 0.3) if u.moving else o.speed > (0.5 if did else 0.8))
 	return o.walks
 
