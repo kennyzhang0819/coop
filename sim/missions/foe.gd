@@ -3,6 +3,7 @@ extends RefCounted
 ## and has its casters cast. Nobody gets anything beyond the budget. Mixes and growth: data/missions/armies.json.
 
 const Defs := preload("res://sim/defs.gd")
+const Sleepers := preload("res://sim/missions/sleepers.gd")
 const TICK := Defs.TICK
 const WAVE := 0 # goes for the player's houses
 const GUARD := 1 # keeps a place
@@ -121,10 +122,10 @@ func step(w: RefCounted) -> void:
 	if w.tick % TICK == 3:
 		_find_army(w)
 	for i in groups.size():
-		if (w.tick + i) % 10 == 0:
+		if (w.tick + i) % 10 == 0 and not Sleepers.tend(w, groups[i]):
 			_lead(w, groups[i])
 	if w.tick % 20 == 7:
-		groups = groups.filter(func(g: Dictionary) -> bool: return not g.ids.is_empty())
+		groups = groups.filter(func(g: Dictionary) -> bool: return not g.ids.is_empty() or Sleepers.lies(g))
 
 
 func _lead(w: RefCounted, g: Dictionary) -> void:

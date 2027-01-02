@@ -138,6 +138,7 @@ With the commanders of 1 January 2027, their powers used and no nodes. Two games
 - **Mix**: one of three for the whole game, drawn by the seed: the Flood, the Bile, the Giants. Each kind has a weight and a minute from which it comes; the difficulty's `tier` moves that minute.
 - **Waves** walk at the pace of the slowest until they meet somebody, then go for the nearest house.
 - **Guards** keep a place. If one is hit or sees somebody, all come, up to 17 cells from it; when nobody is left there they go home and mend slowly.
+- **Garrisons sleep** (`sim/missions/sleepers.gd`): a guard with `g.sleeps = true` is no bodies at all while nobody of ours is within 34 cells of it and nobody looks there; within 26 it stands there again, in its places, with its wounds, before anybody can see it. While it lies, `g.ids` is empty: ask `Sleepers.count(g)`, and add men with `Sleepers.join`. 600 men in twelve garrisons cost 3.3 ms a tick asleep, 7.0 awake.
 - **Escorts** walk beside somebody. If he falls, they go for the base.
 - **Casters** cast where at least three stand together.
 
