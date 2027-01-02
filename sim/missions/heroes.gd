@@ -711,5 +711,14 @@ func nature(w: RefCounted) -> Dictionary:
 	return {"name": h.nature.name, "icon": h.nature.icon, "text": h.nature.text, "n": puffs(w).size() if h.has("puffs") else int(h.eyes) if h.has("eyes") else w.players[0].hero_level}
 
 
+## What a mode without a fortress or a line of time says of them.
+func defences(_w: RefCounted) -> Array:
+	return []
+
+
+func clock(w: RefCounted) -> Dictionary:
+	return {"t": w.tick / float(TICK), "end": 1200.0, "marks": [], "next": {}}
+
+
 func print_of() -> Array:
 	return super() + [earned, taken.size(), deaths, have.values(), _seeds]

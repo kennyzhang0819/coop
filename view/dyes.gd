@@ -22,6 +22,11 @@ static func choose(name: String) -> void:
 	_owners[1] = CHOICE.gold if name == "crimson" else CHOICE.crimson
 
 
+## With one hero, who has colours of his own, the whole fortress and who holds it are allies: they wear gold, and nothing of them is red.
+static func hold(gold: bool) -> void:
+	_owners[1] = CHOICE.gold if gold or _owners[0] == CHOICE.crimson else CHOICE.crimson
+
+
 ## As bright as a dot on the minimap has to be.
 static func dot(i: int) -> Color:
 	if i > 1:

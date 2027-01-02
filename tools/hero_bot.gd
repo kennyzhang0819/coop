@@ -14,13 +14,17 @@ var casts := 0
 var low := {} # minute -> the least part of its health it had
 var backs := 0 # how often it fled to the keep
 var careful := 0.3 # below this part of its health it goes back; 0: never
-var _goal := Vector2.INF
+var poor := false # plays as somebody does for the first time: late, one skill at a time, at whoever is next, buys when he thinks of it
+var _at := 0
 
 
 func think(world: RefCounted) -> void:
 	w = world
 	m = w.mission
 	if still or m.who == "":
+		return
+	if poor:
+		_poorly()
 		return
 	_buy()
 	var h: RefCounted = m.it(w)
@@ -31,6 +35,36 @@ func think(world: RefCounted) -> void:
 	_cast(h)
 	if w.tick % 10 == 0:
 		_walk(h)
+
+
+func _poorly() -> void:
+	if w.tick < _at:
+		return
+	_at = w.tick + 30
+	var h: RefCounted = m.it(w)
+	if w.tick % 300 < 30:
+		for n: Dictionary in m.tree(w):
+			if n.state == "can":
+				w.command(0, {"c": "node", "k": n.id})
+				bought.append("%s %d:%02d" % [n.id, w.tick / 1200, w.tick / 20 % 60])
+				break
+	if h == null:
+		return
+	var min_: int = w.tick / 1200
+	low[min_] = minf(low.get(min_, 1.0), h.hp / h.hp_max)
+	var next: RefCounted = null
+	for o: RefCounted in w.near(h.pos, 30.0, 1):
+		if next == null or o.pos.distance_squared_to(h.pos) < next.pos.distance_squared_to(h.pos):
+			next = o
+	if next == null:
+		_go(_worst(h))
+		return
+	w.command(0, {"c": "order", "units": [h.id], "o": {"t": "attack", "u": next.id}})
+	if w.tick % 120 < 30:
+		for s: Dictionary in m.skills(w):
+			if s.err == "" and next.pos.distance_to(h.pos) < maxf(s.range, s.r):
+				casts += int(w.command(0, {"c": "skill", "k": s.k, "p": next.pos}) == "")
+				return
 
 
 func _buy() -> void:
