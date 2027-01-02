@@ -159,7 +159,7 @@ func _houses(race: String, late: bool) -> Array:
 func _open(which: String, race: String) -> Dictionary:
 	if _houses(race, which == "late").is_empty():
 		return {}
-	var s := _plain(which, "building" if which == "build" else "rampart", "B" if which == "build" else "V", "Build" if which == "build" else "Build Advanced",
+	var s := _plain(which, "building" if which == "build" else "building_late", "B" if which == "build" else "V", "Build" if which == "build" else "Build Advanced",
 		"He walks there, begins, and is free again. Shift: several, and the way back to work.", func() -> void: page = which)
 	s.first = true
 	return s
