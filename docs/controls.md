@@ -19,7 +19,7 @@
 | The ally in his colour, top right, if there is one | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
 | Minimap | left looks there, right orders there, with something aimed left aims there |
-| The stroke in the middle | only tells, and is not pressed. Cancel in the grid takes the last one out of a queue |
+| The stroke in the middle | tells. Of several selected a press on one picks it alone, Shift takes it out, Ctrl or Cmd keeps its kind. Cancel in the grid takes the last one out of a queue |
 | A unit on a house's card | click or key: one into the queue, held down it goes on. Shift: five. A Bower's: taken in hand, a click grows it, Shift several |
 | Right click in the grid | what a unit does by itself on and off: Heal, Lock On |
 | Middle drag, screen's edge, arrows | the camera |

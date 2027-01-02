@@ -2,5 +2,5 @@
 "larvae":{"name":"Larvae","icon":"lays","text":"Dens keep larvae, and all of them can grow into units at once, instead of one after the other.","most":3,"every":5},
 "warp_in":{"name":"Growing Anywhere","icon":"sprout","text":"Bowers grow their units at once, beside any hall or Bower and in any field.","near":6.5},
 "drop_pods":{"name":"Drop Pods","icon":"land","text":"New troops land at the Standard, or at the rally point, instead of walking there."},
-"double_shift":{"name":"Two at a Time","icon":"army","text":"Archery Halls train two at a time.","slots":2}
+"double_shift":{"name":"Two at a Time","icon":"two_at_once","text":"Archery Halls train two at a time.","slots":2}
 }

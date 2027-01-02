@@ -176,7 +176,7 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.icon("bore") if d.has("drill") else Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	return {"id": k, "pic": Brush.icon("bore") if d.has("fit") else Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
