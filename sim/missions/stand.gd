@@ -123,7 +123,7 @@ func rate(w: RefCounted) -> float:
 	for q: Array in d.quiet:
 		if s >= float(q[0]) and s < float(q[1]):
 			n *= float(q[2])
-	return n * float(d.rate[w.difficulty]) * w.waves * (1.6 if fmod(s, d.beat) < float(d.beat) * 0.5 else 0.4)
+	return n * float(d.rate[w.difficulty]) * w.waves * (1.35 if fmod(s, d.beat) < float(d.beat) * 0.5 else 0.65)
 
 
 func _second(w: RefCounted) -> void:
@@ -350,6 +350,7 @@ func _weakest(w: RefCounted) -> String:
 
 
 # --- what it says ---
+
 
 func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 	super(w, u, tag)

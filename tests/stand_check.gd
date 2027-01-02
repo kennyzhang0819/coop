@@ -14,7 +14,7 @@ func ok(yes: bool, what: String) -> void:
 
 func game(more := {}) -> World:
 	var w := World.new()
-	w.begin({"game": "stand", "land": "stand", "commanders": [], "seed": 1, "difficulty": "normal"}.merged(more))
+	w.begin({"game": "stand", "commanders": [], "seed": 1, "difficulty": "normal"}.merged(more))
 	return w
 
 
@@ -67,24 +67,25 @@ func rules() -> void:
 	w.kill(made.exploding, null)
 	ok(w.zones.any(func(z: Dictionary) -> bool: return z.k == "doom"), "an exploding one marks its circle first")
 	# a gate
-	for q: Dictionary in m.walls:
-		if q.gate and q.ring == 1 and q.side == "west":
-			w.unit(q.id).hp *= 0.4
+	m.gate(w, "west").hp *= 0.4
 	var heard := run(w, 1.1)
 	ok(of(heard, "cracks").size() == 1 and m.defences(w)[1].state == "cracked", "a gate cracks")
-	for q: Dictionary in m.walls:
-		if q.gate and q.ring == 1 and q.side == "west" and m.alive(w, q.id):
-			w.kill(w.unit(q.id), null)
-			break
+	w.kill(m.gate(w, "west"), null)
 	heard = run(w, 1.1)
 	ok(of(heard, "breaks").size() == 1 and m.defences(w)[1].ring == 2 and m.defences(w)[1].life == 1.0, "a gate breaks, and its bar is the inner one's")
+	# the first boss bursts at the gate
+	var boss: RefCounted = m._come(w, "swollen_one", "north")
+	boss.tag = "boss"
+	m.bosses.add(w, boss)["goal"] = "gate"
+	m._way[boss.id] = "north"
+	boss.pos = w.near_free(m.gate_at(w, "north", 1) + Vector2(0, -3.4))
+	run(w, 4)
+	ok(m.gate(w, "north") == null or m.sides.north.ring == 2, "the Swollen One bursts at a gate, and it breaks")
 	# relief
-	for q: Dictionary in m.posts.filter(func(q: Dictionary) -> bool: return q.side == "north" and q.kind == "archer").slice(0, 8):
-		w.kill(w.unit(q.id), null)
-	run(w, 0.1)
-	var before: int = m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size()
-	m._relief(w, 6)
-	ok(m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size() == before + 6, "six come and take the places of the dead")
+	var before: int = m.allies.size()
+	m._relief(w)
+	ok(m.allies.size() == before + 15, "allies come after a boss")
+	ok(w.units.filter(func(u: RefCounted) -> bool: return u.id == w.players[0].hero).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.kind == m.h.kind).size() == 1, "one hero")
 	w.kill(w.unit(m.keep), null)
 	ok(w.state == "lost" and m.score.has("stood"), "without the keep it is lost")
 
