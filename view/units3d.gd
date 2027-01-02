@@ -436,7 +436,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
 	elif u.structure and (not u.queue.is_empty() or u.digging) and o.play.has_animation("work"):
 		clip = "work"
-	elif u.d.has("drill") and o.play.has_animation("still"): # no hall near
+	elif u.d.has("drill") and not u.digging and o.play.has_animation("still"): # no hall near
 		clip = "still"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"

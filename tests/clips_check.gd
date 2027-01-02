@@ -133,7 +133,7 @@ func states() -> void:
 		var form := func(clip: String) -> String:
 			return d.pre + clip if clips.has(d.pre + clip) else clip
 		calm(u)
-		want.call("still" if clips.has("still") else form.call("idle"), "stands") # a drill with no hall near
+		want.call("still" if d.has("drill") and clips.has("still") else form.call("idle"), "stands") # no hall near
 		if clips.has(form.call("walk")):
 			u.moving = true
 			u.was = u.pos - Vector2(0.1, 0)

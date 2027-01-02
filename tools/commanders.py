@@ -82,6 +82,16 @@ That is within chance: **the script does not show that he is better off**. It do
 
 So the game became easier: the 200 are all fighters now, where some 66 of them were workers, and no worker falls in a raid. Hard: eight of nine, the Marshal lost The Old Bell at the last assault; the Gardener, who had won none of eight there, won it. The foes were not made stronger for it yet.
 
+Two switches against it, both off, for the owner to choose from: `cap=150` and `waves=1.33` on the command line (a third more foes, in points). The same nine games with each, games won and units lost in all nine:
+
+| | Normal | Hard |
+| --- | --- | --- |
+| as it is | 9 of 9, 516 lost | 8 of 9, 967 lost |
+| an army of 150 | 9 of 9, 495 | 9 of 9, 884 |
+| waves a third stronger | 9 of 9, 700 | 4 of 9, 1120 |
+
+**A smaller army changes nothing** that can be seen here; the script hardly ever needs more than 150. Stronger waves bite, on Hard too much, on Normal hardly. So if it is too easy: stronger waves on Normal alone. One game a cell.
+
 ## Decided on the way
 
 - The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals 30% at once.
