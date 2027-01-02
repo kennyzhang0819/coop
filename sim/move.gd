@@ -2,6 +2,8 @@ extends "res://sim/ways.gd"
 ## Walking and flying, and making room. Who walks thinks every STRIDE ticks and goes straight on in between (docs/speed.md).
 
 const STRIDE := 4 # a power of two; 5 or 6 gain nothing worth having
+const SAP := 12.0 # so near to a barrier on its way a unit turns to it
+const SMALL := 0.8 # bodies smaller than this a hero pushes aside
 const MARGIN := 0.5 # pairs this much apart are kept until the next search for pairs
 
 var _shoved := PackedInt32Array() # slots with a push not yet spent
@@ -91,6 +93,16 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		if (u.laid != walls or u.path_to.distance_squared_to(dest) > maxf(2.0, dist * dist * 0.01)) and not _find(u, dest) and u.path_to.distance_squared_to(dest) > 64.0:
 			u.moving = false # waits for its turn
 			return false
+		if u.bar != 0 and brake == 0.0 and u.sap == 0:
+			var bar: Unit = by_id.get(u.bar)
+			if bar != null and at.distance_squared_to(bar.pos) < SAP * SAP:
+				u.sap = _leaf(u, bar)
+				u.sap_t = 0
+				u.sap_n = 0
+				u.sap_d = INF
+				u.sap_to = u.orders[0].get("p", dest) if not u.orders.is_empty() else dest
+				u.sap_laid = walls
+				return false
 		var n := u.path.size()
 		if u.path_i < n:
 			aim = u.path[u.path_i]
@@ -226,7 +238,7 @@ func _beside(u: Unit, mid: Vector2, reach: float) -> Vector2:
 		for i in int(PI / fine) * 2:
 			var turn := mine + fine * ((i + 1) / 2) * (1 if i & 1 else -1)
 			var p := mid + Vector2.from_angle(turn) * _ring_at(turn, t, far)
-			if not free_at(p):
+			if not free_at(p) or t.breach > 0.0 and off.dot(p - mid) < 0.0: # not behind the wall
 				continue
 			var open := true
 			for k in spots.size():
@@ -291,6 +303,51 @@ func _until_turn(u: Unit) -> int:
 	return STRIDE * 2 - ((tick + u.slot) & (STRIDE * 2 - 1))
 
 
+## The nearest of the pieces that belong to this one: both leaves of a gate.
+func _leaf(u: Unit, bar: Unit) -> int:
+	var best := bar
+	for o in _bars:
+		if o.kind == bar.kind and o.pos.distance_squared_to(bar.pos) < 16.0 and o.pos.distance_squared_to(u.pos) < best.pos.distance_squared_to(u.pos):
+			best = o
+	return best.id
+
+
+## At the barrier on its way: it hits it, or waits behind those who do. False if it is gone.
+func _break(u: Unit) -> bool:
+	var t: Unit = by_id.get(u.sap)
+	if t == null or t.hp <= 0.0 or u.sap_laid != walls or u.orders.is_empty() or u.orders[0].get("p", Vector2.INF).distance_squared_to(u.sap_to) > 4.0:
+		u.sap = 0
+		u.sap_t = 0
+		u.path_to = Vector2.INF
+		return false
+	if tick < u.sap_t:
+		u.moving = false
+		u.wake = mini(u.sap_t, tick + STRIDE * 2)
+		return true
+	var held := _halt[u.slot] >= tick - 10
+	var off := gap(u, t)
+	if held and off > 1.5 + u.reach[0] or off < 6.0 and not hits_houses(u): # the others are before it
+		u.sap_n = 0 if off < u.sap_d - 0.7 else mini(u.sap_n + 1, 3) # each time in vain it waits longer
+		u.sap_d = minf(off, u.sap_d)
+		u.sap_t = tick + TICK * (1 + u.sap_n) + (u.slot & 7)
+		u.moving = false
+		return true
+	u.tgt = t.id
+	attack(u, t, true)
+	if not u.moving and u.wake > tick + 1 and gap(u, t) > u.reach[0] + 0.2: # no room at it for now
+		u.sap_t = tick + TICK / 2 + (u.slot & 7)
+	return true
+
+
+func attack(_u: Unit, _t: Unit, _follow: bool) -> bool:
+	return false
+
+
+func hits_houses(u: Unit) -> bool:
+	return u.w_house >= 0
+
+
+## Whether it goes to a place of its own in a group.
 ## Whether it goes to a place of its own in a group.
 func _has_point(u: Unit, dest: Vector2) -> bool:
 	return not u.orders.is_empty() and u.orders[0].has("room") and u.orders[0].p == dest
@@ -434,6 +491,35 @@ func _part() -> void:
 			u.pos = now
 		_px[s] = now
 	_shoved = still
+	for h in _champions:
+		if h.inside == 0 and h.hp > 0.0 and not h.flies:
+			_stride(h)
+
+
+## A hero among bodies: he passes friends, small foes are pushed out of his way, and only large ones stop him.
+func _stride(h: Unit) -> void:
+	for team in 2:
+		for o in near(h.pos, h.r, team):
+			if o == h or o.structure or o.flies or o.inside != 0 or _layer[o.slot] != 1:
+				continue
+			var away := o.pos - h.pos
+			var d := away.length()
+			away = away / d if d > 0.01 else Vector2.from_angle(o.slot * 2.4)
+			var deep := h.r + o.r - d
+			if o.team == h.team:
+				if not h.moving and _heft[o.slot] < o.r * o.r * 0.8: # an idle friend makes room where he stops
+					_shift(o, o.pos + away * deep * 0.3)
+					_px[o.slot] = o.pos
+			elif o.r < SMALL and not o.heavy:
+				_shift(o, o.pos + away * minf(deep, 0.45))
+				_px[o.slot] = o.pos
+			else:
+				_shift(h, h.pos - away * minf(deep, 0.3))
+				_px[h.slot] = h.pos
+				if h.moving and _go[h.slot].dot(away) > 0.0:
+					_halt[h.slot] = tick
+					_foe[h.slot] = tick
+					_slip(h.slot, _go[h.slot], -away)
 
 
 ## An idle friend stands in the way of `s`, who still has far to go: he steps aside, to the side he is on already.
@@ -530,7 +616,7 @@ func _pair(quarter: int) -> void:
 	var needs := PackedFloat32Array()
 	for a in range(quarter, _who.size(), 4):
 		var layer := _layer[a]
-		if layer == 0 or layer == 3:
+		if layer == 0 or layer > 2:
 			continue
 		var p := _px[a]
 		var team := _who[a].team

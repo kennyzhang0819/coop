@@ -1,11 +1,11 @@
 extends RefCounted
 ## A fortress of pieces that break: walls, towers, gates, a keep, from the `walls` of a map. docs/fortress.md.
-## The way through a gate is free in the nets, so the enemy walks to it by himself; whom it is shut to is pushed back here.
+## Our side walks through its gates: their cells are free. An enemy's way leads through them too (ways.gd, _bar), he breaks them (move.gd, _break),
+## and here he is pushed back while they stand.
 
 const Unit := preload("res://sim/unit.gd")
 const Garrison := preload("res://sim/garrison.gd")
 const HIGH := {"fort_wall": 2.4, "fort_tower": 4.0, "old_wall": 2.4, "old_tower": 3.2} # where somebody stands on it
-const DETOUR := 10.0 # how much dearer a cell of a standing gate is than open ground: a breach near by is the better way
 const NEAR_BREACH := 12.0 # so far one walks to a breach rather than through a wall
 const SIDES: Array[String] = ["north", "west", "east"]
 
@@ -17,6 +17,8 @@ var keep: Unit
 var _about := {} # id -> what the map says of it: ring, side, run
 var _at := PackedInt32Array() # cell -> id of the piece on it
 var _wide := 0
+var _yards := PackedInt32Array() # cell -> number of its yard, with the gates shut
+var _yards_of := -1 # World.walls when that was so
 
 
 ## Puts up what the map has, for `owner`, before anybody is spawned who is to stand on it. `health`: of a kind, where it is not that of the data.
@@ -38,7 +40,6 @@ static func lay(w: RefCounted, owner := 1, health := {}) -> RefCounted:
 		f._mark(w, u, u.id)
 		if u.d.has("way"):
 			f.gates.append(u)
-			f._weigh(w, u, DETOUR)
 		if int(q.ring) == 3:
 			f.keep = u
 	w.fort = f
@@ -53,9 +54,70 @@ func _mark(w: RefCounted, u: Unit, id: int) -> void:
 			_at[x + y * _wide] = id
 
 
-func _weigh(w: RefCounted, u: Unit, much: float) -> void:
-	for net: AStarGrid2D in w._nets:
-		net.fill_weight_scale_region(w.way_of(u), much)
+## Which yard a unit is in, as if every gate that stands were shut; -2 for who stands in a gateway.
+func land_of(w: RefCounted, u: Unit) -> int:
+	if _yards_of != w.walls:
+		_survey(w)
+	if u.structure or u.up > 0.0:
+		return side_yard(w, u)
+	if u.pos.x < 0.0 or u.pos.y < 0.0 or u.pos.x >= w.size.x or u.pos.y >= w.size.y:
+		return -2
+	return _yards[int(u.pos.x) + int(u.pos.y) * _wide]
+
+
+## A piece, and who stands on it, belongs to the yard behind it.
+func side_yard(w: RefCounted, u: Unit) -> int:
+	var to: Vector2 = (keep.pos - u.pos) if keep != null else Vector2.ZERO
+	var way := Vector2(signf(to.x), 0) if absf(to.x) * 0.7 > absf(to.y) else Vector2(0, signf(to.y))
+	var p := u.pos
+	for i in 8:
+		if p.x >= 0.0 and p.y >= 0.0 and p.x < w.size.x and p.y < w.size.y and _yards[int(p.x) + int(p.y) * _wide] >= 0:
+			return _yards[int(p.x) + int(p.y) * _wide]
+		p += way
+	return -2
+
+
+## Numbers the yards, stretch by stretch of each row.
+func _survey(w: RefCounted) -> void:
+	_yards_of = w.walls
+	_yards.resize(_at.size())
+	_yards.fill(-2)
+	var open: PackedByteArray = w.blocked.duplicate()
+	for g in gates:
+		var way: Rect2i = w.way_of(g)
+		for y in range(way.position.y, way.end.y):
+			for x in range(way.position.x, way.end.x):
+				open[x + y * _wide] = 2
+	var root := PackedInt32Array()
+	var from: Array = [] # per row: [x0, x1, number]
+	for y: int in w.size.y:
+		var row := open.slice(y * _wide, (y + 1) * _wide)
+		var mine: Array = []
+		var x := row.find(0)
+		while x >= 0:
+			var end := x + 1
+			while end < _wide and row[end] == 0:
+				end += 1
+			var me := root.size()
+			root.append(me)
+			for o: Array in from[-1] if y > 0 else []:
+				if o[0] < end and o[1] > x:
+					var a: int = o[2]
+					while root[a] != a:
+						a = root[a]
+					var b := me
+					while root[b] != b:
+						b = root[b]
+					root[maxi(a, b)] = mini(a, b)
+			mine.append([x, end, me])
+			x = row.find(0, end) if end < _wide else -1
+		from.append(mine)
+	for i in root.size():
+		root[i] = root[root[i]]
+	for y: int in w.size.y:
+		for o: Array in from[y]:
+			for x in range(o[0], o[1]):
+				_yards[x + y * _wide] = root[o[2]]
 
 
 func ring_of(u: Unit) -> int:
@@ -125,7 +187,7 @@ func _bar(w: RefCounted, g: Unit) -> void:
 		w._px[u.slot] = u.pos
 		u.coast = 0
 		u.vel = Vector2.ZERO
-		if u.armed and u.tgt != g.id and w.weapon_for(u, g) >= 0 and (u.orders.is_empty() or u.orders[0].t != "attack" or u.orders[0].u != g.id):
+		if u.armed and u.sap == 0 and u.tgt != g.id and w.weapon_for(u, g) >= 0 and (u.orders.is_empty() or u.orders[0].t != "attack" or u.orders[0].u != g.id):
 			u.orders.push_front({"t": "attack", "u": g.id})
 			u.tgt = g.id
 			u.moving = false
@@ -139,7 +201,6 @@ func _broke(w: RefCounted, u: Unit) -> void:
 	_mark(w, u, 0)
 	if u in gates:
 		gates.erase(u)
-		_weigh(w, u, 1.0)
 	var q: Dictionary = _about[u.id]
 	if int(q.ring) < 3:
 		breaches.append([u.pos, int(q.ring), q.side])

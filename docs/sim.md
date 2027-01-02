@@ -175,6 +175,15 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 
 Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever.
 
+**A swarm** (`tests/swarm_check.gd`, `tools/stand_bench.gd`; what it costs: docs/speed.md). Gates and walls with `"breach": 8` in their data are shut to all, but the enemy's ways lead through them, as if they were so many cells longer for each of their own: a gate about 8, a wall about 40. So one "amove" to the keep is enough:
+
+- Within twelve cells of the first one on its way (`u.bar`) an enemy turns on it (`u.sap`, `_break`). As many as have room hit it; the others stand behind, sleep, and try again after one to four seconds, later each time it was in vain. Two leaves of a kind side by side are one gate, and each takes the nearer.
+- When it falls, all look for their way anew and pour through.
+- Nobody picks an unarmed gate or wall as a target by himself. Behind one, who is out of reach is no target either, or claws would strain at those on the other side (`_land`).
+- A gate that our side walks through: see docs/fortress.md.
+
+**A hero** (`"hero"` in the data, `_stride`) passes through friends, and those who stand idle where he stops make room. Small foes (`r` under 0.8, not heavy) are pushed out of his way; large ones and bosses stop him, and he goes round them. His way is found in the tick he is told, whoever else waits for theirs.
+
 **Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
 
 Before this was rewritten (`main` at 02d97be) and after, means of two runs:

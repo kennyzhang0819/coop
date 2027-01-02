@@ -225,16 +225,11 @@ func _lead(w: RefCounted) -> void:
 			_tell(w, u)
 
 
-## To the gate of its road, then the inner one, then the keep. Who stands before a closed gate hits it: fort.gd turns him to it.
+## To the keep: fort.gd has him break the gate on his road, or go through a breach near by.
 func _tell(w: RefCounted, u: RefCounted) -> void:
 	if not _way.has(u.id):
 		_way[u.id] = _nearest_side(w, u.pos)
-	var to: RefCounted = gate(w, _way[u.id])
-	if to == null:
-		to = w.unit(keep)
-	if to == null:
-		return
-	u.orders = [{"t": "attack", "u": to.id} if w.gap(u, to) < 2.5 and u.w_house >= 0 else {"t": "amove", "p": to.pos}]
+	u.orders = [{"t": "amove", "p": fort.keep.pos}]
 	u.wake = 0
 
 
@@ -366,6 +361,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 			if u.kind == d.bosses[-1].k and alive(w, keep): # the last one decides
 				finish(w, "won")
 			else:
+				fort.garrison.cheer(w)
 				_relief(w)
 			w.emit("goals", Vector2.ZERO)
 		"keep":
