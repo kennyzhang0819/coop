@@ -1,0 +1,56 @@
+{
+ "faction": "neutral",
+ "height": 2.2,
+ "wide": 2.29,
+ "tris": 6356,
+ "parts": 44,
+ "bones": 33,
+ "stride": 3.0,
+ "clips": {
+  "idle": {
+   "seconds": 7.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.6,
+   "loop": false,
+   "hit": 0.1,
+   "upper": "eye"
+  },
+  "beam": {
+   "seconds": 0.933,
+   "loop": false,
+   "hit": 0.15
+  },
+  "blink": {
+   "seconds": 0.6,
+   "loop": false,
+   "hit": 0.05
+  },
+  "stare": {
+   "seconds": 1.3,
+   "loop": false,
+   "hit": 0.1
+  },
+  "attention": {
+   "seconds": 2.0,
+   "loop": true
+  },
+  "stagger": {
+   "seconds": 0.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "born": {
+   "seconds": 1.8,
+   "loop": false
+  }
+ }
+}

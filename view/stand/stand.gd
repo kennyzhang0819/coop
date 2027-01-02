@@ -8,6 +8,7 @@ const Settings := preload("res://view/settings.gd")
 const Bar := preload("res://view/stand/bar.gd")
 const Tree_ := preload("res://view/stand/tree.gd")
 const Top := preload("res://view/stand/top.gd")
+const It := preload("res://view/hunt/it.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const EMBER := Color("ff8a5c")
 const SOON := 0.45 # seconds a click may come before its skill is ready
@@ -220,6 +221,7 @@ func _process(delta: float) -> void:
 
 ## After each tick.
 func heard() -> void:
+	It.heard(play.board.fx, w) # the hero's own clips
 	if ResourceLoader.exists("res://view/stand/show.gd"):
 		load("res://view/stand/show.gd").heard(play.board.fx, w)
 	for e: Dictionary in w.events:
