@@ -1,6 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s tests/marks_check.gd
-## What a mission marks: waves as arrowheads, bosses and places in three states, on the minimap and over the land; and the fog of the minimap.
+## What a mission marks: waves as one dot each, bosses and places in three states, on the minimap and over the land; and the fog of the minimap.
 
 const Some := preload("res://tools/hud/some_marks.gd")
 const Brush := preload("res://view/hud/brush.gd")
@@ -29,9 +29,27 @@ func _init() -> void:
 		await process_frame
 	ok(["boss", "goal", "bonus"].all(func(k: String) -> bool: return Brush.tex("icons/mark_" + k) != null and map.MARK.has(k)), "each has its picture")
 	var waves: Array = play.mission.waves()
-	ok(waves.size() == 2 and map.WAVE[waves[0].size - 1] < map.WAVE[waves[1].size - 1], "a larger attack has a larger arrow")
+	ok(waves.size() == 2 and waves[0].n == 15 and waves[1].n == 5, "one dot for a wave, in however many handfuls it comes; two from two sides are two")
+	var groups: Array = w.mission.foe.groups
+	var who: RefCounted = w.unit(groups[0].ids[0])
+	ok(play.mission.waves_.holds(who.id), "it stands for its bodies")
 	w.tick += 100
 	ok(play.mission.waves()[0].since == waves[0].since, "and is new only once")
+	who.hit_tick = w.tick
+	w.tick += 1
+	ok(play.mission.waves()[1].n == 4 and not play.mission.waves_.holds(who.id), "who fights has a dot of his own")
+	for id: int in groups[0].ids:
+		w.unit(id).fire_tick = w.tick
+	w.tick += 1
+	ok(play.mission.waves().size() == 1, "and when they all do, that of the wave goes")
+	w.tick += 200
+	for id: int in groups[0].ids:
+		w.unit(id).pos = w.unit(groups[1].ids[0]).pos + Vector2(0, -12)
+	ok(play.mission.waves().size() == 1 and play.mission.waves()[0].n == 20, "two that come together become one")
+	groups[0].k = 1
+	w.tick += 1
+	ok(play.mission.waves()[0].n == 15, "guards have none")
+	groups[0].k = 0
 	var places: Array = play.mission.places()
 	ok(places.map(func(m: Dictionary) -> String: return m.k + " " + m.state) == ["boss on", "boss waits", "goal done", "goal on", "goal waits", "bonus on"], "bosses, places, the bell, a nest, a feeder: each in its state")
 	ok(map.tint_of("on") == Color.WHITE and map.tint_of("done").v < map.tint_of("waits").v, "what counts is bright, what is done the dullest")
@@ -47,14 +65,12 @@ func _init() -> void:
 		play._process(0.05)
 		await process_frame
 	ok(play.words._boxes.size() - play.words._taken().size() == 2, "and the bell once it is struck")
-	for m: Dictionary in w.mission.coming + w.mission.holds + w.mission.more:
+	for m: Dictionary in w.mission.holds + w.mission.more:
 		m.p = Vector2(-5, 9999)
-		if m.has("to"):
-			m.to = m.p
 	for i in 3:
 		play._process(0.05)
 		await process_frame
-	ok(true, "marks beyond the map and a wave that stands still harm nothing")
+	ok(true, "marks beyond the map harm nothing")
 	# a bar for each boss that fights
 	var bar: Control = play.hud.bosses
 	var one: Dictionary = w.mission.holds[0]

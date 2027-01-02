@@ -18,8 +18,8 @@ const LANDS := {
 }
 const Camps := preload("res://sim/camps.gd")
 const Dyes := preload("res://view/dyes.gd")
-const WAVE := [5.5, 7.5, 10.0] # how large the arrow of a small, a middling and a large attack is
-const PULSE := 6.0 # seconds a new wave or an opened place draws rings
+const WAVE := Color("ff4a3c")
+const PULSE := 6.0 # seconds an opened place draws rings
 const MARK := {"boss": Color("ff5a48"), "goal": Color("ffe08a"), "bonus": Color("86dc5c")}
 const TRACK := Color("3d3836")
 
@@ -145,12 +145,13 @@ func _draw_dots() -> void:
 	if w == null:
 		return
 	var k: float = land.size.x / w.size.x
+	var waves: Array = hud.play.mission.waves()
 	sel.them() # brings sel.has up to date
 	for turn in 3: # what matters most is drawn last
 		for o: RefCounted in w.units:
 			var res: bool = o.d.has("resource")
 			var mine: int = 0 if res else (2 if sel.has.has(o.id) else 1)
-			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o):
+			if mine != turn or o.hp <= 0.0 or o.ghost or not sel.shown(o) or hud.play.mission.waves_.holds(o.id):
 				continue
 			var s := maxf(hud.px(2.6), k * (o.r * 2.0 if o.structure or res else 1.4))
 			var col: Color = Color("6fd3ea") if o.d.get("resource", "") == "ore" else (Brush.OIL.darkened(0.2) if res else Dyes.dot(o.owner))
@@ -168,7 +169,7 @@ func _draw_dots() -> void:
 			_dots.draw_circle(r.get_center(), r.size.x * 0.4, Color(Brush.INK, 0.75), true, -1.0, true)
 			var part: float = clampf(1.0 - (c.back - w.tick) / maxf(1.0, w.Defs.ticks(c.d.back)), 0.0, 1.0)
 			_dots.draw_arc(r.get_center(), r.size.x * 0.4, -PI / 2.0, -PI / 2.0 + TAU * part, 20, Color("ffcf5a"), maxf(1.0, hud.px(1.5)), true)
-	_marks(w)
+	_marks(w, waves)
 	var a: Dictionary = hud.play.orders.aim
 	if not a.is_empty() and shown.has_point(hud.play.orders.mouse):
 		_dots.draw_arc(hud.play.orders.mouse, hud.px(6), 0, TAU, 20, Brush.GOOD, hud.u)
@@ -184,16 +185,16 @@ func _draw_dots() -> void:
 			Brush.picture(_dots, Brush.icon("ping_" + p.k), Rect2(at(p.p) - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, clampf(p.lasts - t, 0.0, 1.0)))
 
 
-## What a mission shows wherever it is: trains, which everybody hears, in a ring of their life, and where the next comes in; waves from their
-## announcement on, also in the fog; and its places and bosses.
-func _marks(w: RefCounted) -> void:
+## What a mission shows wherever it is: trains, which everybody hears, in a ring of their life, and where the next comes in; waves
+## under way, also in the fog; and its places and bosses.
+func _marks(w: RefCounted, waves: Array) -> void:
 	if w.mission == null:
 		return
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
 	var all: Array = w.mission.marks(w)
 	for m: Dictionary in hud.play.mission.places():
 		_place_mark(w, m)
-	for m: Dictionary in hud.play.mission.waves():
+	for m: Dictionary in waves:
 		_wave(w, m)
 	for m: Dictionary in all:
 		if not m.what in ["train", "mail", "gate"]:
@@ -224,19 +225,15 @@ func _pulse(w: RefCounted, mid: Vector2, since: int, r: float, col: Color) -> vo
 		_dots.draw_arc(mid, r * (0.6 + 1.9 * q), 0, TAU, 28, Color(col, (1.0 - q) * minf(1.0, PULSE - t)), maxf(1.0, hud.px(2)), true)
 
 
-## Foes on their way: an arrowhead that goes with them and points where they go, larger the more they are.
+## A wave on its way: one red dot, and one soft ring as it sets out.
 func _wave(w: RefCounted, m: Dictionary) -> void:
-	var mid := at(m.p).clamp(land.position + Vector2.ONE * hud.px(5), land.end - Vector2.ONE * hud.px(5))
-	var to: Vector2 = (m.to - m.p).normalized()
-	if to == Vector2.ZERO:
-		to = Vector2.DOWN
-	var s: float = hud.px(WAVE[m.size - 1])
-	_pulse(w, mid, m.since, s * 1.3, Brush.BAD)
-	var side := to.orthogonal()
-	for q: Array in [[1.3, Color(Brush.INK, 0.95)], [1.0, Color("ff4a3c")]]:
-		var k: float = s * q[0]
-		_dots.draw_colored_polygon(PackedVector2Array([mid + to * k * 1.35, mid - to * k * 0.85 + side * k * 0.72, mid - to * k * 0.4, mid - to * k * 0.85 - side * k * 0.72]), q[1])
-	_dots.draw_colored_polygon(PackedVector2Array([mid + to * s * 1.1, mid - to * s * 0.62 + side * s * 0.52, mid - to * s * 0.28]), Color("ff9a78")) # lit on one side
+	var r: float = hud.px(4.5)
+	var mid := at(m.p).clamp(land.position + Vector2.ONE * r, land.end - Vector2.ONE * r)
+	var t: float = (w.tick - m.since) * w.DT / 2.5
+	if t < 1.0:
+		_dots.draw_arc(mid, r * (1.2 + 3.0 * t), 0, TAU, 28, Color(WAVE, 0.7 * (1.0 - t)), maxf(1.0, hud.px(2)), true)
+	_dots.draw_circle(mid, r + hud.px(1.5), Color(Brush.INK, 0.9), true, -1.0, true)
+	_dots.draw_circle(mid, r, WAVE, true, -1.0, true)
 
 
 ## A boss or a place of the mission: quiet before its time, strong while it counts, grey when it is done.
