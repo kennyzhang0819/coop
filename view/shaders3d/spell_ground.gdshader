@@ -179,11 +179,11 @@ void fragment() {
 		float hot = smoothstep(0.58, 0.05, d / max(R, 0.01)) * (1.0 - smoothstep(0.25, 0.80, p));
 		t = 0.10 + 0.95 * hot + (fine - 0.5) * 0.25 * hot;
 		for (int j = 1; j >= 0; j--) { // two rows, the outer one over the inner
-			float many = parts - float(j) * 4.0, foot = R * (j == 0 ? 0.97 : 0.66), lng = R * mix(j == 0 ? 0.95 : 0.62, j == 0 ? 0.33 : 0.20, open); // shut, they meet in the middle
+			float many = parts - float(j) * 4.0, foot = R * (j == 0 ? 0.97 : 0.66), lng = R * mix(j == 0 ? 0.33 : 0.20, j == 0 ? 0.95 : 0.62, smoothstep(0.66, 1.0, p)); // shut at the end, they meet in the middle
 			float l = clamp((foot - d) / max(lng, 0.01), 0.0, 1.0), k = (an + l * 0.34) / 6.2832 * many + float(j) * 0.5 + seed;
-			float off = (fract(k) - 0.5) * 2.0, w = 0.60 * pow(1.0 - l, 0.8), rim = (w - abs(off)) * d * 3.1416 / many;
+			float off = (fract(k) - 0.5) * 2.0, w = (j == 0 ? 0.54 : 0.42) * pow(1.0 - l, 0.8), rim = (w - abs(off)) * d * 3.1416 / many;
 			if (l < 1.0 && d < foot && rim > 0.0) {
-				t = rim < 0.014 ? 0.05 : j == 1 ? 0.33 : 0.40 + 0.14 * step(0.25, off / max(w, 0.01)) * -1.0 + 0.45 * smoothstep(0.50, 1.0, l);
+				t = rim < 0.014 ? 0.05 : j == 1 ? 0.31 : 0.40 + 0.14 * step(0.25, off / max(w, 0.01)) * -1.0 + 0.45 * smoothstep(0.50, 1.0, l);
 				t = max(t, 0.33 * step(0.014, rim));
 			}
 		}

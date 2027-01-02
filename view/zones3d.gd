@@ -13,6 +13,7 @@ const FAINT := 0.28
 var fields_shown := false ## while a plant's building or unit is being placed
 var fx: Node3D
 var pool: Pool
+var perils: Pool ## what the foe is about to strike: over everything else that lies on the land
 var _see_fields := 0.0
 
 
@@ -23,11 +24,12 @@ func _init(f: Node3D) -> void:
 	m.subdivide_width = 27
 	m.subdivide_depth = 27
 	pool = Pool.new(m, "fx_zone", MANY, true, 0)
+	perils = Pool.new(m, "fx_zone", 24, true, 3)
 
 
 # the paint of an area, by what it is; `PAINT_BY` says it for what several factions do, or for the tone of a power
 const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "doom": Spells.FIRE, "bile": Spells.BILE,
-	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "drool": Spells.CORAL, "standard": Spells.SUN}
+	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "drool": Spells.HUNGER, "standard": Spells.SUN}
 
 
 func paint_of(z: Dictionary) -> int:
@@ -48,7 +50,7 @@ static func side(owner: int) -> Color:
 
 
 func put(kind: int, at: Vector3, r: float, gone: float, lasts: float, age: float, tint: Color, strong := 1.0, index := 0, paint := 0, harms := false) -> void:
-	pool.put(Transform3D(Vector3(r, gone, lasts), Vector3(index, paint, float(harms)), Vector3.ZERO, at), Color(age, kind, fposmod(at.x * 0.37 + at.z * 0.61, 1.0), strong), tint)
+	(perils if kind == Looks.DANGER else pool).put(Transform3D(Vector3(r, gone, lasts), Vector3(index, paint, float(harms)), Vector3.ZERO, at), Color(age, kind, fposmod(at.x * 0.37 + at.z * 0.61, 1.0), strong), tint)
 
 
 func show_all(part: float, delta: float) -> void:
