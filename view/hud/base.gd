@@ -199,7 +199,7 @@ func stale() -> void:
 
 
 func spot_at(p: Vector2) -> Dictionary:
-	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel] + ([play.hunt.bar] if play.hunt != null else [])):
+	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel] + (play.hunt.parts if play.hunt != null else [])):
 		for s: Dictionary in part.spots:
 			if s.r.has_point(p):
 				return s
@@ -303,9 +303,16 @@ func error_at() -> Vector2:
 
 ## Ore, oil, supply: [icon, text, too little, name, id].
 func stock() -> Array:
+	if stands(): # its tree has what one can spend
+		return []
 	var p: RefCounted = play.me()
 	var tight: bool = p.supply + 0.01 >= p.supply_max
 	return [["ore", str(int(p.ore)), false, "Ore"]] + ([["oil", str(int(p.gas)), false, "Oil"]] if play.hunt == null else []) + [ ["army", "%s/%d" % [str(ceili(p.supply)), p.supply_max], tight, "Army, and how large it may be"]]
+
+
+## Last Stand: view/stand/.
+func stands() -> bool:
+	return play.hunt != null and play.world.mission != null and play.world.mission.d.get("mode", "") == "stand"
 
 
 ## The other player: {pic, col, act, tip}, {} without one.
@@ -339,6 +346,8 @@ func colour_of_owner(i: int) -> Color:
 
 
 func clock_text() -> String:
+	if stands(): # it is in the middle there
+		return ""
 	return Brush.clock(play.world.tick * play.world.DT)
 
 
@@ -354,6 +363,8 @@ func short_of(why: String, cost: Array) -> void:
 
 ## The commander's powers: {k, pic, left: seconds, part: 1..0 of the wait, aimed, tip, act}.
 func powers() -> Array:
+	if play.hunt != null:
+		return []
 	var w: RefCounted = play.world
 	var p: RefCounted = play.me()
 	var out: Array = []

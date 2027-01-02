@@ -42,7 +42,7 @@ func _init() -> void:
 			if o.say == "1":
 				print(line)
 	print("%s %s seed %s: %s at %d:%02d, size %d, taken %d of 7, called %d, cast %d, it fell %d times, lost %d, killed %d, spent %d, %d s without ore, boons: %s" % [o.how, o.difficulty, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60, w.players[0].hero_level,
-		m.seats.filter(func(q: Dictionary) -> bool: return q.state == "taken").size(), bot.calls, bot.casts, falls, w.players[0].lost, w.players[0].kills, bot.spent, dry, ", ".join(m.taken)])
+		m.sites.filter(func(q: Dictionary) -> bool: return q.state == "taken").size(), bot.calls, bot.casts, falls, w.players[0].lost, w.players[0].kills, bot.spent, dry, ", ".join(m.taken)])
 	quit()
 
 

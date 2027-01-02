@@ -14,7 +14,7 @@ func ok(yes: bool, what: String) -> void:
 
 func game(more := {}) -> World:
 	var w := World.new()
-	w.begin({"game": "stand", "commanders": [], "seed": 1, "difficulty": "normal"}.merged(more))
+	w.begin({"game": "stand", "commanders": [], "seed": 1, "difficulty": "normal"}.merged(more, true))
 	return w
 
 
@@ -85,9 +85,10 @@ func rules() -> void:
 	var before: int = m.allies.size()
 	m._relief(w)
 	ok(m.allies.size() == before + 15, "allies come after a boss")
-	ok(w.units.filter(func(u: RefCounted) -> bool: return u.id == w.players[0].hero).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.kind == m.h.kind).size() == 1, "one hero")
 	w.kill(w.unit(m.keep), null)
 	ok(w.state == "lost" and m.score.has("stood"), "without the keep it is lost")
+	w = game({"commanders": ["regard"]})
+	ok(w.units.filter(func(u: RefCounted) -> bool: return u.id == w.players[0].hero).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.kind == "regard").size() == 1, "one hero")
 
 
 func idle() -> void:
