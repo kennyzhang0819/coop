@@ -199,7 +199,7 @@ func stale() -> void:
 
 
 func spot_at(p: Vector2) -> Dictionary:
-	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel]):
+	for part: Control in ([menu] if menu.visible else [over, top, goals, build, card, minimap, panel] + ([play.hunt.bar] if play.hunt != null else [])):
 		for s: Dictionary in part.spots:
 			if s.r.has_point(p):
 				return s
@@ -398,6 +398,8 @@ func group_list() -> Array:
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
+	if play.hunt != null: # its bar has all of it
+		return out
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})

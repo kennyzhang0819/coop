@@ -140,7 +140,7 @@ func draw_row(ci: Control) -> void:
 
 ## Clear of the portrait, which looks out over the stroke.
 func groups_top() -> float:
-	return view.y - px(FACE) - px(48)
+	return view.y - px(FACE) - px(48 if play.hunt == null else 104)
 
 
 func draw_top(ci: Control) -> void:

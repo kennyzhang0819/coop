@@ -1,5 +1,5 @@
 {
-"name":"The Hunt","map":"foundry","mode":"hunt","hidden":true,"order":90,"text":"Lead the Hunger and its units to the heart of the Blight. There is no base to build.",
+"name":"The Hunt","map":"foundry","mode":"hunt","who":"hunger","order":90,"text":"Lead the Hunger and its units to the heart of the Blight. There is no base to build.",
 "aims":["Destroy the strongholds","Destroy the heart of the Blight","Defend the Maw"],"minutes":14,
 "cap":100,"start":100,"trickle":1.5,"pay":0.2,"foe":{"hp":2.2,"dmg":2.8},
 "hall":[28,32],"hall_hp":2600,"reach":12,"hall_reach":14,
