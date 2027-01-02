@@ -210,7 +210,7 @@ Order: `foundry_props.py`, `foundry_built.py`, `foundry_cliffs.py`, `foundry_sto
 
 ## The last gate
 
-The land of the Last Stand ([stand.md](stand.md), cells [fortress.md](fortress.md)), 128 x 128 in the moor's look. Its pictures cover less land than a large map's, so they have 50 dots a metre, not 31.
+[By day, and what a run makes of it](images/painted/last_gate.jpg). The land of the Last Stand ([stand.md](stand.md), cells [fortress.md](fortress.md)), 128 x 128 in the moor's look. Its pictures cover less land than a large map's, so they have 50 dots a metre, not 31.
 
 - **Order**: `gate_props.py` (houses, twenty minutes), `last_gate_plan.py` (seconds), `last_gate_ground.py` (ten minutes), `bodies.py last_gate`, `light.py last_gate`. All that stands hangs on names and blocked cells of the map, so after a change of cells these four run again and nothing is mended by hand.
 - **Ground**: grass outside, earth trodden bare between the walls, streets of setts with kerbs from gate to gate, an older street half under the earth, flags from wall to wall in the inner court with a border round the keep, mud with ruts and puddles before the gates, furrows. It is painted under the fortress too, since that breaks.
