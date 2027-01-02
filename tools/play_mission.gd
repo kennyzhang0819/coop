@@ -68,7 +68,7 @@ func _mission(me: String) -> void:
 				if o.say == "1":
 					print("  %2d:%02d lost %s at %s%s" % [w.tick / 1200, w.tick / 20 % 60, e.kind, e.pos, ", to the Brothers" if wild else ""])
 			if e.e == "say" and o.say == "1":
-				print("  %2d:%02d %s   army %d, %d workers, %d halls, %d ore, %d oil" % [w.tick / 1200, w.tick / 20 % 60, e.text, _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0), _workers().size(), _halls().size(), w.players[0].ore, w.players[0].gas])
+				print("  %2d:%02d %s   army %d, %d drills, %d halls, %d ore, %d oil" % [w.tick / 1200, w.tick / 20 % 60, e.text, _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0), _drills().size(), _halls().size(), w.players[0].ore, w.players[0].gas])
 	var m: RefCounted = w.mission
 	var escorts: String = ", ".join(guards.values().map(func(q: Array) -> String: return "%d>%s>%s" % [q[1], q[2] if q[2] >= 0 else "-", q[3] if q[3] >= 0 else "-"]))
 	if o.brief == "1" and o.game != "freight":
@@ -155,7 +155,7 @@ func _march(us: Array, mid: Vector2) -> void:
 	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.reachable(mid, goal)}})
 
 
-## A part of the army stays between the bases and goes wherever a house or a worker is hit. How many it is.
+## A part of the army stays between the bases and goes wherever a house is hit. How many it is.
 func _keep_home(us: Array) -> int:
 	var all: float = us.reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0)
 	if all < 12.0:
@@ -172,7 +172,7 @@ func _keep_home(us: Array) -> int:
 	var mid: Vector2 = us[0].pos
 	var best := INF
 	for h: RefCounted in w.units:
-		if h.owner == 0 and (h.structure or h.worker) and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and h.pos.distance_to(mid) < best:
+		if h.owner == 0 and h.structure and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and h.pos.distance_to(mid) < best:
 			best = h.pos.distance_to(mid)
 			goal = h.pos
 	var who := us.slice(0, n).filter(func(u: RefCounted) -> bool: return u.pos.distance_to(goal) > 8.0 and u.tgt == 0)

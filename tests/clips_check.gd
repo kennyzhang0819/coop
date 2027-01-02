@@ -151,11 +151,6 @@ func states() -> void:
 			u.born = w.tick
 			want.call("born", "is born")
 			calm(u)
-		if d.has("worker"):
-			u.orders = [{"t": "mine", "s": 1, "u": 0, "h": 0}]
-			u.fire_tick = w.tick
-			want.call("work", "works")
-			calm(u)
 		if clips.has("heal"):
 			u.cast_tick = w.tick
 			want.call("heal", "heals")
@@ -179,7 +174,7 @@ func states() -> void:
 			calm(u)
 		out(u)
 	ok(wrong.is_empty(), "each kind plays what it does %s %s" % [tried, wrong.slice(0, 12)])
-	ok(["stands", "walks", "fires", "works", "heals", "casts", "changes form"].all(func(k: String) -> bool: return tried.has(k)), "and each state was tried")
+	ok(["stands", "walks", "fires", "heals", "casts", "changes form"].all(func(k: String) -> bool: return tried.has(k)), "and each state was tried")
 
 
 func others() -> void:

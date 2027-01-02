@@ -345,7 +345,6 @@ func _wear(u: Unit, kind: String) -> void:
 func _facts(u: Unit) -> void:
 	u.wet = true
 	u.armed = u.d.armed
-	u.worker = u.d.has("worker")
 	u.flies = u.air or u.d.has("cliff")
 	u.girth = 0 if u.r <= 0.5 else 1 if u.r <= 1.0 else 2
 	u.keep = minf(u.r, 0.45) if u.girth == 0 else clampf(u.r * 0.85, 0.45, 0.85)
@@ -381,7 +380,7 @@ func _facts(u: Unit) -> void:
 		u.keeps = u.keeps or w.has("keep")
 	u.aims = (1 if u.w_ground >= 0 else 0) | (2 if u.w_air >= 0 and not u.bomb else 0) | (4 if u.w_house >= 0 else 0)
 	u.hurts = u.aims if u.armed else 7
-	u.varies = u.worker or u.structure and (u.armed or u.d.has("bunker"))
+	u.varies = u.structure and (u.armed or u.d.has("bunker"))
 	u.mends = u.d.has("heal")
 	u.planted = u.d.has("rooted")
 	u.turret = deg_to_rad(u.d.get("turret", 0.0))
@@ -389,8 +388,8 @@ func _facts(u: Unit) -> void:
 	u.sight = u.d.sight
 	u.pen = 0.0
 	if u.structure:
-		u.pen = 0.0 if u.armed else CLASS * 3.0
-	elif u.worker or not (u.armed or _dangerous(u.d)):
+		u.pen = 0.0 if u.armed else CLASS * (2.0 if u.d.has("drill") else 3.0) # a raid goes for the drills first
+	elif not (u.armed or _dangerous(u.d)):
 		u.pen = CLASS * 2.0
 		u.hurts = 7
 
@@ -492,10 +491,10 @@ func _enlist(u: Unit) -> void:
 	var s := u.slot
 	var m := 0
 	var layer := 0
-	if u.inside == 0 and u.hp > 0.0 and u.hidden <= 0.0:
+	if u.inside == 0 and u.hp > 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick and not (u.worker and _soft(u)):
+		elif not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick:
 			layer = 2 if u.air else 1
 		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis") and not u.buffs.has("leap")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
@@ -524,18 +523,9 @@ func _judge(u: Unit) -> void:
 				_hurts[s] = 7
 		elif not u.cargo.is_empty() and u.d.has("bunker"):
 			_pen[s] = 0.0
-	elif u.worker and not u.orders.is_empty():
-		var does: String = u.orders[0].t
-		if does in ["attack", "amove", "hold", "patrol"]:
-			_pen[s] = 0.0
-			_hurts[s] = u.aims
 	if not u.buffs.is_empty() and u.buffs.has("egg"):
 		_pen[s] = CLASS * 2.0
 		_hurts[s] = 7
-
-
-func _soft(_u: Unit) -> bool:
-	return false
 
 
 ## Where everybody stands as the tick begins.
@@ -549,7 +539,7 @@ func _fill_buckets() -> void:
 		var s := u.slot
 		u.was = p
 		_px[s] = p
-		if u.inside == 0 and u.hidden <= 0.0:
+		if u.inside == 0:
 			var c := int(p.x) / BUCKET + int(p.y) / BUCKET * _bw
 			if c < 0 or c > most or p.x < 0.0:
 				c = _bucket(p)

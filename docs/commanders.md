@@ -16,9 +16,9 @@ Forty years on the border, and he still walks every post himself before he sleep
 
 - New troops drop in at the Standard or the rally point
 - Up to 3 stripes by kills: each +10% damage and health
-- Archery Halls train two at a time, and Oil Pumps need no workers
+- Archery Halls train two at a time
 
-**What changes the base kit**: Drop Pods `drop_pods`; Pumps That Run `auto_pumps`; Two at a Time `double_shift`
+**What changes the base kit**: Drop Pods `drop_pods`; Two at a Time `double_shift`
 
 **Strong**: Holds any ground he chooses; the best guns at range. **Weak**: Slow on the move, and weak where the Standard is not. **Units that shine**: Archer, Howitzer, Ambulance, Thunderer.
 

@@ -91,9 +91,10 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Night Freight fitted to the larger foundry
 - [x] Single player for now: the second commander is a switch, off by default; no map keeps a place for him
 - [x] Two proper expansions a map
-- [x] The early game as StarCraft II's: one hall, 12 workers, built up by hand, no limit a base, more than fit bring nothing
-- [x] Workers build again, with basic and advanced houses (the owner, 2 January 2027)
-- [x] One base kit for all factions; larvae, warping in, pods and pumps without workers are pieces of commanders (the owner, 2 January 2027)
+- [x] The early game as StarCraft II's: one hall and little ore, built up by hand
+- [x] No workers any more: drills on ore, pumps by themselves, the build menu on B (the owner, 2 January 2027, after a night with workers who build)
+- [ ] The drills' own bodies, one a faction; the button over the minimap
+- [x] One base kit for all factions; larvae, warping in and pods are pieces of commanders (the owner, 2 January 2027)
 - [x] The player's colour: gold, others in Settings
 
 ## Stage 4: An ally

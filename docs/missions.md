@@ -4,7 +4,7 @@ A mission is numbers (`data/missions/<id>.json`) and a small script (`sim/missio
 
 ## Night Freight
 
-The Blight moves its stock by night over our rails. On the foundry, alone, from a hall, twelve workers and 50 ore.
+The Blight moves its stock by night over our rails. On the foundry, alone, from a hall, six drills and 50 ore.
 
 - **Stop the trains.** Eight of them, the first at 4:00, then one about every two minutes, on the upper or the lower track, announced 40 s ahead. Six and seven come together. A train needs three minutes to cross and never stops. It is down when its engine is.
 - **Let too many through and it is lost**: the fourth on Easy, the third on Normal, the second on Hard and Cruel. So it is when the last hall falls.
@@ -18,7 +18,7 @@ Numbers: `data/missions/freight.json`, times in seconds. Trains have `cross`, th
 
 ### How hard it is, by a script
 
-`tools/play_mission.gd` trains workers without a pause, takes a second base at 1:40 and a third at about 5:00, keeps three tenths of its army at home and sends the rest to the train nearest to getting away. It calls each power as it is ready, steps out of no circle, casts nothing and leaves the dens alone: better than a person with the economy, worse in a fight. No nodes. Two games each, against the Bile and the Flood (seeds 2 and 3); the Marshal four on Hard.
+`tools/play_mission.gd` puts a drill on every patch first, takes a second base at 1:40 and a third at about 5:00, keeps three tenths of its army at home and sends the rest to the train nearest to getting away. It calls each power as it is ready, steps out of no circle, casts nothing and leaves the dens alone: better than a person with the economy, worse in a fight. No nodes. Two games each, against the Bile and the Flood (seeds 2 and 3); the Marshal four on Hard.
 
 | Won | Marshal | Shepherd | Gardener | Houses lost in a game |
 | --- | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ Minute by minute, on Normal:
 
 | | |
 | --- | --- |
-| 0:00 day 1 | one hall, 12 workers. The Bull below the hall; a first small hamlet at the mill, two houses and four Shamblers, can burn before dusk |
+| 0:00 day 1 | one hall, six drills. The Bull below the hall; a first small hamlet at the mill, two houses and four Shamblers, can burn before dusk |
 | 3:20 | "Night in 60 seconds" and from which sides |
 | 4:20 night 1 | 75 s: a dozen or two weak ones, one after the other |
 | 5:35 day 2 | 2:30 long, as each day. One or two hamlets, a first expansion |
@@ -94,7 +94,7 @@ Minute by minute, on Normal:
 
 | | |
 | --- | --- |
-| 0:00 | one hall, 12 workers; two Bulls at home. Four Shamblers stand at the temple, and who drives them off can ring |
+| 0:00 | one hall, six drills; two Bulls at home. Four Shamblers stand at the temple, and who drives them off can ring |
 | 4:30 | 1st assault, one side, a handful of weak ones |
 | 6:15, 8:00 | 2nd, 3rd: another side, then two at once |
 | 7:00 to 9:30 | the first good chances for a feeder |

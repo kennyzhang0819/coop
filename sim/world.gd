@@ -71,22 +71,20 @@ func begin(o: Dictionary) -> void:
 		_enlist(u)
 
 
-## A hall and its first workers, as in StarCraft II. `ready`, for checks and tools: also pumps, the first houses and a squad.
+## A hall and its first drills. `ready`, for checks and tools: all drills, pumps, the first houses and a squad.
 func _settle(p: RefCounted, at: Vector2, ready: bool) -> void:
 	var hall := spawn(p.c.hall, p.id, at)
 	hall.larvae = 3 if hatches(hall) else 0
 	hall.born = -30 * TICK
-	man(hall, int(Defs.RULES.start.workers) if not ready else 22)
+	var patches := _ore_near(at)
+	patches.sort_custom(func(a: Unit, b: Unit) -> bool: return a.pos.distance_squared_to(at) < b.pos.distance_squared_to(at) if a.pos.distance_squared_to(at) != b.pos.distance_squared_to(at) else a.id < b.id)
+	for t in patches.slice(0, int(Defs.RULES.start.drills) if not ready else 99):
+		_finish(raise(p.id, p.c.drill, t.pos))
 	if not ready:
 		return
 	for v in _nodes.duplicate():
 		if v.d.resource == "gas" and v.pos.distance_to(at) < MINES:
-			var b := raise(p.id, p.c.gas, v.pos)
-			b.built = 1.0
-			b.hp = b.hp_max
-			b.shield = b.shield_max
-			var men := _doers.filter(func(u: Unit) -> bool: return u.worker and u.owner == p.id and not unit(u.orders[0].u).d.has("gas"))
-			_tell_gather(men.slice(-3) as Array[Unit], {"u": b.id}, false)
+			_finish(raise(p.id, p.c.gas, v.pos))
 	var ore := Vector2.ZERO
 	for t in _ore_near(at):
 		ore += t.pos - at
@@ -104,6 +102,13 @@ func _settle(p: RefCounted, at: Vector2, ready: bool) -> void:
 			var u := spawn(g[0], p.id, q if Defs.UNITS[g[0]].air else near_free(q))
 			u.face = way.angle()
 			n += 1
+
+
+func _finish(b: Unit) -> void:
+	b.built = 1.0
+	b.hp = b.hp_max
+	b.shield = b.shield_max
+	b.pump_t = b.id % 5 * 0.4 # not all in one tick
 
 
 ## Whether one can walk round a house there.
@@ -138,6 +143,7 @@ func step() -> void:
 	if probing: probe.call("grounds")
 	if tick % 10 == 0:
 		recount()
+		_begin_plans()
 		_mend_units()
 	if tick % 5 == 0:
 		_follow_rally()
@@ -202,8 +208,6 @@ func _tick_unit(u: Unit) -> void:
 		u.alarmed = _warned(u.team, u.pos)
 		if buffed or (tick + s) & 7 == 1 or (u.team == 1 and u.alarmed):
 			_enlist(u)
-		if u.hidden > 0.0:
-			u.hidden -= DT * 4.0
 	if u.structure:
 		_tick_house(u, buffed, fourth)
 		return
@@ -235,9 +239,6 @@ func _think(u: Unit) -> void:
 			u.cds[i] -= DT * u.m_attack * since
 	u.coast = 0
 	u.wake = tick + 1
-	if u.hidden > 0.0 and (u.orders.is_empty() or u.orders[0].t != "mine"):
-		u.last = tick
-		return # it comes out first
 	if (not u.channel.is_empty() and _channel(u)) or u.stunned:
 		u.moving = false
 	else:
@@ -383,10 +384,6 @@ func _act(u: Unit) -> void:
 			over = run_cast(u, o)
 		"rail":
 			over = _roll(u, o)
-		"mine":
-			over = _mine(u, o)
-		"build":
-			over = _put_up(u, o)
 	if over and not u.orders.is_empty() and u.orders[0] == o:
 		u.orders.pop_front()
 		u.path_to = Vector2.INF
@@ -427,7 +424,7 @@ func _hurt_near(u: Unit) -> Unit:
 		var low := INF
 		for o in near(u.pos, HEAL_LOOK, u.team):
 			if o != u and o.hp < o.hp_max and heals(u, o) and _mine_to_heal(u, o) and o.pos.distance_to(u.home) < HEAL_LOOK * 1.5:
-				var s: float = o.hp / o.hp_max + (1.0 if o.worker else 0.0)
+				var s: float = o.hp / o.hp_max
 				if s < low:
 					low = s
 					u.shun = o.id
@@ -479,7 +476,10 @@ func _reap() -> void:
 		if u.hp <= 0.0:
 			fallen.append(u)
 	for u in fallen:
-		if u.structure and u.tag != "taken":
+		var bed := unit(u.patch) if u.patch != 0 else null
+		if bed != null and bed.hp > 0.0: # a drill that fell leaves its patch
+			bed.tag = ""
+		elif u.structure and u.tag != "taken":
 			block(plot(u.kind, u.pos), false)
 			fields_changed = tick
 		_houses.erase(u)
@@ -530,12 +530,15 @@ func command(owner: int, c: Dictionary) -> String:
 				var b := unit(id)
 				if b != null and b.owner == owner and b.structure:
 					b.rally = c.p if mate != b else Vector2.INF # on itself: none
-					b.rally_u = mate.id if mate != null and mate != b and not mate.ghost and (mate.team == b.team or mate.d.has("resource")) else 0
+					b.rally_u = mate.id if mate != null and mate != b and not mate.ghost and mate.team == b.team else 0
 			return ""
 		"power":
 			return power(owner, c.k, c.p)
 		"build":
 			return _tell_build(owner, c)
+		"unplan": # drills that wait for ore: the one at `p`, or all
+			players[owner].plans = players[owner].plans.filter(func(q: Dictionary) -> bool: return c.has("p") and q.p.distance_to(c.p) > 0.6)
+			return ""
 		"ping": # a word to the other player, nothing in the game
 			if not c.get("k", "") in PINGS or not Rect2(Vector2.ZERO, Vector2(size)).has_point(c.p):
 				return "No room there"
@@ -563,7 +566,7 @@ func command(owner: int, c: Dictionary) -> String:
 	return "?"
 
 
-const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "cast", "gather"]
+const ORDERS := ["move", "amove", "patrol", "attack", "hold", "stop", "follow", "board", "cast"]
 
 
 func _order(owner: int, c: Dictionary) -> String:
@@ -582,8 +585,6 @@ func _order(owner: int, c: Dictionary) -> String:
 	var add: bool = c.get("q", false)
 	if o.t == "cast":
 		return _tell_cast(them, o, add)
-	if o.t == "gather":
-		return _tell_gather(them, o, add)
 	if o.t == "attack":
 		var err := ""
 		var goal := unit(o.u)
@@ -612,7 +613,6 @@ func _order(owner: int, c: Dictionary) -> String:
 		u.holds = false
 		if o.t == "stop":
 			u.orders.clear()
-			u.hidden = 0.0
 			stop_cast(u)
 			u.tgt = 0
 			u.home = u.pos
@@ -647,7 +647,6 @@ func _order(owner: int, c: Dictionary) -> String:
 			u.orders.append(mine)
 		else:
 			u.orders = [mine]
-			u.hidden = 0.0 # a miner steps out of the pump
 			u.path_to = Vector2.INF
 			u.tgt = 0
 			stop_cast(u)

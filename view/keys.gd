@@ -10,15 +10,14 @@ const SPARE := "QERTFGZXCVYHJKLUIOPNMB" # for what would clash, the nearest firs
 ## id: [name, group, key]. `soft`: a card may have that key for itself while it shows it.
 const ACTIONS := {
 	"amove": ["Attack", "Units", "A"], "stop": ["Stop", "Units", "S"], "hold": ["Hold Position", "Units", "H"], "move": ["Move", "Units", "M"], "patrol": ["Patrol", "Units", "P"],
-	"build": ["Build: a worker near by", "Base", "B"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
-	"idlers": ["Idle workers", "Base", "F4"],
+	"build": ["Build", "Base", "B"], "bowers": ["Bowers", "Base", "W"], "makers": ["Houses that make units", "Base", "F1"], "idle": ["Next idle house", "Base", "F3"],
 	"base": ["Next base", "Base", "Backspace"],
 	"army": ["Whole army", "Army", "F2"], "kind": ["Next kind in the selection", "Army", "Tab"], "event": ["Where something happened", "Army", "Space"], "ping": ["Ping, hold for more", "Army", "Alt+G"],
 	"power1": ["First power", "Powers", "Alt+Q"], "power2": ["Second power", "Powers", "Alt+W"], "power3": ["Third power", "Powers", "Alt+E"], "power4": ["Fourth power", "Powers", "Alt+R"],
 	"look1": ["Kept view 1, Ctrl keeps it", "View", "F5"], "look2": ["Kept view 2", "View", "F6"], "look3": ["Kept view 3", "View", "F7"], "look4": ["Kept view 4", "View", "F8"],
 	"menu": ["Menu", "Game", "F10"], "full": ["Full screen", "Game", "F11"], "pause": ["Pause", "Game", "Pause"],
 }
-const SOFT: Array[String] = ["build", "bowers", "move", "patrol"]
+const SOFT: Array[String] = ["bowers", "move", "patrol"]
 const ON_CARD: Array[String] = ["amove", "stop", "hold"] # the first cells of the grid; they mean something only while it has them
 const WASD := {"amove": "F", "stop": "X", "hold": "Z", "bowers": "Y", "power2": "Alt+F"}
 const PLACE_KEYS := {false: "QWERASDFZXCV", true: "FXZVQERTCGYH"} # row by row as the keyboard has them; with WASD attack, stop and hold as by letter, and what the hand reaches best for the second row, the abilities
