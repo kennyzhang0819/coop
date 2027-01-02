@@ -23,6 +23,7 @@ var waves := 0
 var next_wave := 0
 var heart: Dictionary
 var earned := 0.0
+var _purse: Array = [] # [place, ore] of the last half second
 var _ore_part := 0.0
 var _level := 1
 var _egg := 0
@@ -443,6 +444,10 @@ func _step(w: RefCounted) -> void:
 			w._enlist(h)
 			h.hp = h.hp_max * 0.5
 		_up_again = {}
+	if w.tick % 10 == 0:
+		for q: Array in _purse:
+			w.emit("paid", q[0], {"ore": q[1]})
+		_purse.clear()
 	if w.tick % 5 == 0:
 		_lead_army(w, h)
 	while _level < me.hero_level:
@@ -553,7 +558,11 @@ func _paid(w: RefCounted, n: float, p: Vector2) -> void:
 	w.players[0].ore += n
 	w.players[0].mined += n
 	earned += n
-	w.emit("paid", p, {"n": n})
+	for q: Array in _purse:
+		if q[0].distance_to(p) < 6.0:
+			q[1] += n
+			return
+	_purse.append([p, n])
 
 
 func fell(w: RefCounted, t: RefCounted, _tag: String) -> void:
@@ -616,6 +625,15 @@ func landed(w: RefCounted, u: RefCounted, a: String, killed: bool) -> void:
 
 # --- for the HUD ---
 
+## {id, art, name, level, part: 0..1 to the next, hp, hp_max, back: seconds until it rises again}
+func hero_told(w: RefCounted) -> Dictionary:
+	var me: RefCounted = w.players[0]
+	var h := it(w)
+	var u: Dictionary = w.d_of(0, me.c.hero.kind)
+	return {"id": h.id if h != null else 0, "art": u.art, "name": u.name, "level": me.hero_level, "part": float(me.hero_kills) / me.hero_needs() if me.hero_needs() > 0 else 1.0,
+		"hp": h.hp if h != null else 0.0, "hp_max": h.hp_max if h != null else 1.0, "back": 0.0 if h != null else maxf(0.0, (me.hero_back - w.tick) * w.DT)}
+
+
 ## [{k, icon, name, text, cd, left: seconds, r, range, err, n: how often, if more than once}]
 func skills(w: RefCounted) -> Array:
 	var out: Array = []
@@ -654,7 +672,7 @@ func strongholds(w: RefCounted) -> Array:
 
 func _announced(w: RefCounted) -> Array:
 	var wait: float = (next_wave - w.tick) * w.DT
-	return [] if wait > float(d.waves.warn) else [{"id": "wave%d" % waves, "p": _gate(), "to": _p(d.hall), "strength": 2, "n": 0, "when": wait, "home": true}]
+	return [] if wait > float(d.waves.warn) else [{"id": -1 - waves, "p": _gate(), "to": _p(d.hall), "strength": 2, "n": 0, "when": wait, "home": true}]
 
 
 func print_of() -> Array:

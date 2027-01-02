@@ -67,6 +67,11 @@ static func missions() -> Array:
 	return out
 
 
+## The commanders on the page: who is `hidden` is not ready for it.
+static func to_choose() -> Array:
+	return Defs.COMMANDERS.keys().filter(func(k: String) -> bool: return not Defs.COMMANDERS[k].has("hidden"))
+
+
 # --- how things are drawn ---
 
 func R(x: float, y: float, w: float, h: float) -> Rect2:
@@ -250,7 +255,7 @@ func _figure(me: String) -> void:
 		return
 	var t := Brush.tex("people/" + me)
 	if t == null:
-		Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[me].hall].art), show.grow(-120 * k))
+		Brush.picture(menu, _stands_in(me), show.grow(-120 * k))
 		return
 	# his picture shows People.WHOLE: laid so that it has the figure's place and size
 	var cut := _cut(me)
@@ -307,6 +312,13 @@ func _away() -> void:
 	_who = ""
 
 
+## For a commander without a portrait: his hero, or else his hall.
+static func _stands_in(me: String) -> String:
+	var c: Dictionary = Defs.COMMANDERS[me]
+	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].art) if c.get("hero") is Dictionary else ""
+	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].art)
+
+
 ## In a window higher than 16:9 more of him is seen instead of a larger one, who would stand over the left half.
 func _cut(me: String) -> Array:
 	var v: Vector2 = menu.hud.view
@@ -323,7 +335,7 @@ func _page_of(me: String) -> Dictionary:
 
 
 func _tiles(me: String, x: float, y: float) -> void:
-	var all: Array = Defs.COMMANDERS.keys()
+	var all: Array = to_choose()
 	for i in all.size():
 		var on: bool = all[i] == me
 		var r := R(x + i * 112.0, y, 98, 130)
@@ -339,6 +351,8 @@ func _tiles(me: String, x: float, y: float) -> void:
 				var part: Array = _page_of(all[i]).get("tile", [0.52, 0.215, 0.40]) # its middle, and how much of the height
 				var high: float = t.get_height() * part[2]
 				menu.draw_texture_rect_region(t, r, Rect2(t.get_width() * part[0] - high * 98 / 130 / 2.0, t.get_height() * part[1] - high / 2.0, high * 98 / 130, high), q[1])
+		if Brush.tex("people/" + all[i]) == null: # no portrait yet
+			Brush.picture(menu, _stands_in(all[i]), r.grow(-4 * k), tint)
 		fade(Rect2(r.position + Vector2(0, r.size.y * 0.72), Vector2(r.size.x, r.size.y * 0.28)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7))
 		Brush.edge(menu, r, Brush.GOLD if on else Color(Brush.CREAM, 0.5 if st > 0 else 0.22), (3.0 if on else 1.5) * k)
 		text(x + i * 112.0 + 90, y + 117, str(Profile.level(all[i])), 17, Brush.GOLD if on else Brush.CREAM, 1, true, true)
@@ -585,7 +599,7 @@ func key(e: InputEventKey) -> bool:
 			var ids: Array = _missions.filter(func(m: Dictionary) -> bool: return m.open).map(func(m: Dictionary) -> String: return m.id) + [""]
 			_choose("game", _next(ids, Settings.start.game, 1 if e.keycode == KEY_DOWN else -1))
 		KEY_LEFT, KEY_RIGHT:
-			_choose("me", _next(Defs.COMMANDERS.keys(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
+			_choose("me", _next(to_choose(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
 		KEY_TAB:
 			turn("game")
 		KEY_1, KEY_2, KEY_3, KEY_4:

@@ -51,7 +51,7 @@ func _init() -> void:
 			"run":
 				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": at + Vector2.from_angle(h.face) * 12.0}})
 			"walk":
-				w.add_buff(h, "slow", 20.0, 0.5)
+				w.add_buff(h, "slow", 2.5, 0.5)
 				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": at + Vector2.from_angle(h.face) * 12.0}})
 			"bite":
 				w.command(0, {"c": "order", "units": [h.id], "o": {"t": "amove", "p": to}})

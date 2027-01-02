@@ -25,6 +25,7 @@ const SHORT := {"Escape": "Esc", "QuoteLeft": "`", "Comma": ",", "Period": ".", 
 	"PageUp": "PgUp", "PageDown": "PgDn"}
 
 static var wasd := false
+static var hunts := false # Q W E R and A S D are its own there, docs/hunt.md
 static var by_place := false
 static var catching := false # a new key is being chosen: nothing else listens
 
@@ -168,7 +169,7 @@ static func alt_down() -> bool:
 
 ## Which way the view is pushed by W A S D.
 static func way() -> Vector2:
-	if not wasd or catching or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT):
+	if hunts or not wasd or catching or Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT):
 		return Vector2.ZERO
 	return Vector2(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
 

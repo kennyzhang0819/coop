@@ -98,7 +98,7 @@ func _steer(h: RefCounted) -> void:
 	if m.army(w).size() < 8 and how != "alone" and m.offers.is_empty() and w.near(h.pos, 9.0, 1).is_empty() and w.players[0].ore > 50.0:
 		return
 	if h.orders.is_empty():
-		for q: Dictionary in [m.holds[0], m.holds[1], m.holds[3], m.holds[2], m.holds[4]]:
+		for q: Dictionary in _order():
 			if q.state == "":
 				_go(h, q.at, "amove")
 				return
@@ -106,3 +106,11 @@ func _steer(h: RefCounted) -> void:
 
 func _go(h: RefCounted, p: Vector2, t: String) -> void:
 	w.command(0, {"c": "order", "units": [h.id], "o": {"t": t, "p": p}})
+
+
+## Strongholds and the boss as they lie on the way, the heart last.
+func _order() -> Array:
+	var open: Array = m.holds.filter(func(q: Dictionary) -> bool: return q.state == "" and q.kind != "heart")
+	var at: Vector2 = m.it(w).pos
+	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.distance_squared_to(at) < b.at.distance_squared_to(at))
+	return open + [m.heart]

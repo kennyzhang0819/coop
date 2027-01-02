@@ -4,6 +4,7 @@ extends Control
 ## command card and the stroke. docs/hunt.md
 
 const Brush := preload("res://view/hud/brush.gd")
+const Keys := preload("res://view/keys.gd")
 const Show := preload("res://view/hunt/show.gd")
 const It := preload("res://view/hunt/it.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
@@ -22,8 +23,6 @@ var open := false # the cards lie there
 var spots: Array = [] # {r, act, name, text}
 var _was := Vector2.INF # where the camera stood when it was last moved here
 var _had := 0 # the hero one had in hand
-var _paid := 0.0
-var _paid_at := Vector2.INF
 var _flash := {} # skill or kind -> when it was used
 var _asked := 0 # when the last offer came
 
@@ -34,6 +33,7 @@ func _init(p: Node) -> void:
 	w = p.world
 	m = w.mission
 	name = "Hunt"
+	Keys.hunts = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for part: Control in [hud.panel, hud.card, hud.build]:
@@ -43,6 +43,7 @@ func _init(p: Node) -> void:
 
 
 func away() -> void:
+	Keys.hunts = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = true
 	hud.walls.erase(self)
@@ -85,7 +86,10 @@ func takes(e: InputEvent) -> bool:
 		return true
 	if code >= KEY_F1 and code <= KEY_F4:
 		if not e.echo:
-			play.orders.recall(code - KEY_F1 + 1)
+			if code == KEY_F2 and play.select.group(2).is_empty():
+				everybody()
+			else:
+				play.orders.recall(code - KEY_F1 + 1)
 		return true
 	if code < KEY_A or code > KEY_Z:
 		return false
@@ -101,10 +105,7 @@ func takes(e: InputEvent) -> bool:
 		KEY_H:
 			play.orders.give({"t": "hold"})
 		KEY_D:
-			var all: Array = m.army(w)
-			if m.it(w) != null:
-				all.append(m.it(w))
-			play.select.put(play.select.ids_of(all))
+			everybody()
 		KEY_G:
 			play.tell({"c": "heel"})
 			hud.tell("All of them to the Hunger", Brush.icon("feeds"), EMBER, Vector2.ZERO)
@@ -116,6 +117,13 @@ func takes(e: InputEvent) -> bool:
 			if not m.offers.is_empty():
 				open = not open
 	return true
+
+
+func everybody() -> void:
+	var all: Array = m.army(w)
+	if m.it(w) != null:
+		all.append(m.it(w))
+	play.select.put(play.select.ids_of(all))
 
 
 func hero() -> void:
@@ -208,16 +216,13 @@ func heard() -> void:
 	for e: Dictionary in w.events:
 		match e.e:
 			"paid":
-				_paid += e.n
-				_paid_at = e.pos
+				if e.ore >= 8.0:
+					play.signs.pay(e.pos, roundf(e.ore), 0)
 			"offer":
 				_asked = Time.get_ticks_msec()
 			"over":
 				arm = {}
 				open = false
-	if _paid >= 15.0 and w.tick % 10 == 0: # many small ones are one large one
-		play.signs.pay(_paid_at, roundf(_paid), 0)
-		_paid = 0.0
 	It.heard(play.board.fx.units, w)
 	Show.heard(play.board.fx, w)
 
@@ -226,7 +231,8 @@ func heard() -> void:
 func mark(on: Node) -> void:
 	var h: RefCounted = m.it(w)
 	if h != null:
-		on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
+		if not arm.is_empty(): # only then, or it is in the way of the fight
+			on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
 		if m.famine > w.tick:
 			on._area(h.pos, m.famine_reach(w) + h.r, RED, 0.8)
 		if not m.way_home.is_empty():

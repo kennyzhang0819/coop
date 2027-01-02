@@ -118,7 +118,7 @@ func _init(f: Node3D) -> void:
 	stains.mat.set_shader_parameter("lies", true)
 	for n: String in Bodies.ALL:
 		bodies[n] = Pool.new(Bodies.get_mesh(n), "spell_body", 96, true, 3 if n in ["ice", "bee", "leaf"] else 0) # ice lets the land through: after what lies there
-	for n: String in ["humans", "beasts", "plants", "blight", "states", "leaders"]:
+	for n: String in ["humans", "beasts", "plants", "blight", "states", "leaders", "hunger"]:
 		who.append(load("res://view/spells/%s.gd" % n))
 	for g in who:
 		for m: Dictionary in g.get_script_method_list():

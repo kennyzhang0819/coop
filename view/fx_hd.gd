@@ -791,7 +791,7 @@ func _on_morph(e: Dictionary) -> void:
 
 
 func _on_power(e: Dictionary) -> void:
-	if (sees(e.pos) or e.k == "p_dewfall") and not spells.say("cast_" + e.k, [spells, null, e]):
+	if (sees(e.pos) or not world.Defs.POWERS[e.k].aim) and not spells.say("cast_" + e.k, [spells, null, e]):
 		super(e)
 
 
