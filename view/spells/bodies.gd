@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "skull", "horn", "slab"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "horn", "slab", "skull"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}

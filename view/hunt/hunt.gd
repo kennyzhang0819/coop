@@ -6,7 +6,6 @@ const Brush := preload("res://view/hud/brush.gd")
 const Show := preload("res://view/hunt/show.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const Bar := preload("res://view/hunt/bar.gd")
-const Keys := preload("res://view/keys.gd")
 const RED := Color("E01B24")
 const EMBER := Color("FF8A5C")
 
@@ -18,6 +17,7 @@ var arm := {} # {skill or call}: in hand, until a left click casts it. Never by 
 var follows := true # the camera goes with the monster
 var open := false # the cards lie there
 var bar: Bar
+var parts: Array = [] # what can be pressed, for hud.spot_at
 var _was := Vector2.INF # where the camera stood when it was last moved here
 var _had := 0 # the hero one had in hand
 var _flash := {} # skill or kind -> when it was used
@@ -33,7 +33,7 @@ func _init(p: Node) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar = Bar.new(self)
 	add_child(bar)
-	Keys.pans = false
+	parts = [bar]
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = false
 		hud.walls.erase(part)
@@ -44,7 +44,6 @@ func away() -> void:
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = true
 	hud.walls.erase(bar)
-	Keys.pans = true
 	queue_free()
 
 
@@ -222,7 +221,7 @@ func heard() -> void:
 	Show.heard(play.board.fx, w)
 
 
-## Circles on the ground: called by marks3d.gd while it lays its own.
+## Lines on the ground, never a field: a flat red field is danger to us. Called by marks3d.gd while it lays its own.
 func mark(on: Node) -> void:
 	var h: RefCounted = m.it(w)
 	if h != null:
@@ -249,7 +248,7 @@ func mark(on: Node) -> void:
 			on._reach(hall.pos, float(m.d.hall_reach))
 		var at: Vector2 = m.rise_at(w, p)
 		for i: int in m.bodies(w, t):
-			on._area(at + Vector2.from_angle(i * 2.4) * 1.1 * sqrt(i), w.d_of(0, arm.call).r + 0.2, EMBER, 1.0)
+			on._circle(at + Vector2.from_angle(i * 2.4) * 1.1 * sqrt(i), w.d_of(0, arm.call).r + 0.2, 0.1, EMBER)
 		return
 	var s: Dictionary = m.skills(w).filter(func(q: Dictionary) -> bool: return q.k == arm.skill)[0]
 	match arm.skill:
@@ -257,10 +256,10 @@ func mark(on: Node) -> void:
 			var to: Vector2 = h.pos + (p - h.pos).limit_length(s.range)
 			on._reach(h.pos, s.range)
 			on._lane(h.pos, to, 0.4, EMBER, 1.0)
-			on._area(to, s.r, EMBER, 1.0)
+			on._circle(to, s.r, 0.14, EMBER)
 		"w":
 			if s.arc >= 360.0:
-				on._area(h.pos, s.range + h.r, EMBER, 0.8)
+				on._circle(h.pos, s.range + h.r, 0.14, EMBER)
 			else:
 				_fan(on, h.pos, (p - h.pos).angle(), deg_to_rad(s.arc / 2.0), s.range + h.r)
 		"r":
@@ -269,7 +268,7 @@ func mark(on: Node) -> void:
 			on._reach(h.pos, s.range + h.r)
 			var prey: RefCounted = m._prey(w, h, p, s.range)
 			if prey != null:
-				on._circle(prey.pos, prey.r + 0.4, 0.12, EMBER)
+				on._circle(prey.pos, prey.r + 0.4, 0.16, EMBER)
 
 
 ## Its life round it on the ground, so that one need not look away from the fight.
@@ -289,7 +288,6 @@ func _fan(on: Node, p: Vector2, way: float, half: float, r: float) -> void:
 	for i in 16:
 		var a := p + Vector2.from_angle(way - half + half * i / 8.0) * r
 		var b := p + Vector2.from_angle(way - half + half * (i + 1) / 8.0) * r
-		on._tri(on._at(p), on._at(a), on._at(b), Color(EMBER, 0.28))
 		on._line(a, b, 0.12, EMBER)
 	for s: float in [-half, half]:
 		on._line(p, p + Vector2.from_angle(way + s) * r, 0.08, EMBER)

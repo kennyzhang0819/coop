@@ -28,6 +28,7 @@ func begin(o: Dictionary) -> void:
 	var land_of: String = o.get("mission", "") if mission == null else o.get("land", mission.d.map) # a trial map of the same name
 	if mission != null: # what differs on a land that is not its own
 		mission.d.merge(mission.d.get("on", {}).get(land_of, {}), true)
+		mission.d.merge(o.get("with", {}), true) # other numbers, for tools
 	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
 	var first: Array = [450, 150] if o.get("ready", false) else [Defs.RULES.start.ore, Defs.RULES.start.oil]
 	for i in 3:
@@ -177,6 +178,8 @@ func step() -> void:
 			_tick_unit(u)
 	if probing: probe.call("units")
 	_part()
+	if fort != null:
+		fort.step(self)
 	if probing: probe.call("part")
 	_fly_shots()
 	if probing: probe.call("shots")
@@ -319,6 +322,11 @@ func _shoot_told(c: Unit, t: Unit) -> bool:
 
 ## What a unit does with the first of its orders.
 func _act(u: Unit) -> void:
+	if u.up > 0.0: # it stands on a wall, and shoots from there
+		u.moving = false
+		_rest(u)
+		engage(u, 0.0)
+		return
 	if u.orders.is_empty():
 		_idle(u)
 		return
@@ -367,6 +375,11 @@ func _act(u: Unit) -> void:
 			u.holds = true
 			_rest(u)
 			engage(u, 0.0)
+		"post": # of a garrison: shoots from its place, and comes back to it if somebody pushed it off
+			if not engage(u, 0.0) and not go(u, o.p, 0.6):
+				pass
+			elif not u.moving:
+				_rest(u, 0.5)
 		"patrol":
 			if not engage(u, 5.0) and go(u, o.p):
 				var p: Vector2 = o.p
