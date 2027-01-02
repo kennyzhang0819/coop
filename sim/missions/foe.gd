@@ -201,7 +201,7 @@ func _watch(w: RefCounted, g: Dictionary, us: Array) -> void:
 	var hit := us.any(func(u: RefCounted) -> bool: return u.tgt != 0 or w.tick - u.hit_tick < TICK)
 	var foe: RefCounted = null
 	if hit or g.angry >= 0:
-		for f: RefCounted in w.near(g.at, LEASH, 0):
+		for f: RefCounted in w.near(g.at, g.get("leash", LEASH), 0):
 			if not f.odd and not f.ghost and (foe == null or f.pos.distance_squared_to(g.at) < foe.pos.distance_squared_to(g.at)):
 				foe = f
 	if foe != null:

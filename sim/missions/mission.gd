@@ -6,12 +6,14 @@ extends RefCounted
 const Defs := preload("res://sim/defs.gd")
 const Foe := preload("res://sim/missions/foe.gd")
 const Bosses := preload("res://sim/missions/bosses.gd")
+const Holds := preload("res://sim/missions/holds.gd")
 const TICK := Defs.TICK
 
 var id := ""
 var d := {}
 var foe: Foe
 var bosses := Bosses.new()
+var holds := Holds.new()
 var score := {} # from the end on: see finish()
 var bonus := 0
 var bonus_of := 0
@@ -28,6 +30,9 @@ static func make(what: String) -> RefCounted:
 func begin(w: RefCounted) -> void:
 	foe = Foe.new(w)
 	_begin(w)
+	for q: Dictionary in d.get("holds", []):
+		holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]), deg_to_rad(float(q.face)) if q.has("face") else INF)
+	_fortified(w)
 	for n: Dictionary in d.get("notes", []):
 		_later.append([w.tick + Defs.ticks(n.at), n.text, "note", at(w, n.place[0], n.place[1], n.place[2]) if n.has("place") else Vector2.ZERO, false, n])
 	w.emit("goals", Vector2.ZERO)
@@ -36,6 +41,7 @@ func begin(w: RefCounted) -> void:
 func step(w: RefCounted) -> void:
 	foe.step(w)
 	bosses.step(w)
+	holds.step(w)
 	_step(w)
 	for q: Array in _later.duplicate():
 		if w.tick >= q[0]:
@@ -77,7 +83,17 @@ func _announced(_w: RefCounted) -> Array:
 
 ## Bosses and strong points: [{id, name, p, kind: "boss" | "place", alive, active, life}].
 func strongholds(w: RefCounted) -> Array:
-	return bosses.told(w)
+	return bosses.told(w) + holds.told(w)
+
+
+## A stronghold was taken.
+func held(_w: RefCounted, _h: Dictionary) -> void:
+	pass
+
+
+## All strongholds of the JSON (`holds`) stand now.
+func _fortified(_w: RefCounted) -> void:
+	pass
 
 
 ## An ability the sim leaves to the mission, as the tolls of the bell.
@@ -118,7 +134,7 @@ func fell(_w: RefCounted, _t: RefCounted, _tag: String) -> void:
 
 ## All of its state that decides how it goes on, for World.print_of.
 func print_of() -> Array:
-	return [bonus, foe.groups.size(), bosses.all.size()]
+	return [bonus, foe.groups.size(), bosses.all.size(), holds.print_of()]
 
 
 ## Cells to walk from one place to another, by the land as it is.

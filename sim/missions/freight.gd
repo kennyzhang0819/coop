@@ -7,7 +7,6 @@ var next_mail := 0
 var next_wave := 0
 var stopped := 0
 var escaped := 0
-var dens: Array = [] # [id, where] of the Blight's halls at the start
 var _warned_of := -1
 var _gathered := 0
 
@@ -21,13 +20,12 @@ func _begin(w: RefCounted) -> void:
 	if not d.has("houses"):
 		d["houses"] = _bases(w)
 	for q: Array in d.houses:
-		var h: RefCounted = w.spawn(q[0], 2, Vector2(q[1], q[2]))
-		if q[0] == "blight_hall":
-			dens.append([h.id, h.pos])
-	foe.halls = foe.standing(w)
-	for q: Array in d.posts:
-		foe.guard(w, q[2] * float(w.diff.camp), q[3], Vector2(q[0], q[1]))
+		w.spawn(q[0], 2, Vector2(q[1], q[2]))
 	say(w, "Night Freight: stop the trains", "start", Vector2.ZERO)
+
+
+func _fortified(w: RefCounted) -> void:
+	foe.halls = foe.standing(w)
 
 
 ## What the Blight owns: round each hall the map gives it a hut and a shop, and the spines and spores of the map.
@@ -216,14 +214,6 @@ func marks(w: RefCounted) -> Array:
 	if next < d.trains.size() and _warned_of == next:
 		out.append({"what": "gate", "p": _gate(w, d.trains[next].track), "life": 1.0})
 	return out
-
-
-## The two dens, for the minimap: {id, name, p, kind, alive, active: being fought for, life}.
-func strongholds(w: RefCounted) -> Array:
-	return dens.map(func(q: Array) -> Dictionary:
-		var h: RefCounted = w.unit(q[0])
-		var up: bool = h != null and h.hp > 0.0
-		return {"id": q[0], "name": "Blight Den", "p": q[1], "kind": "place", "alive": up, "active": up and h.hit_tick > 0 and w.tick - h.hit_tick < 10 * TICK, "life": h.hp / h.hp_max if up else 0.0})
 
 
 func print_of() -> Array:

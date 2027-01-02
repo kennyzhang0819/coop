@@ -29,5 +29,22 @@
 "waves": [[210, 3, 0.35], [280, 0], [350, 3, 0.5], [420, 2, 0.5], [480, 0, 0.5], [550, 3], [620, 1, 0.5], [690, 1, 0.5], [750, 0], [830, 2, 0.5], [900, 1, 0.5], [960, 3], [1050, 0, 0.5], [1120, 1]],
 "home": {"casual": 0.3, "normal": 0.3, "hard": 0.5, "brutal": 0.8},
 "gather": [[132, 95], [120, 173], [154, 95], [98, 174], [112, 107], [142, 187]],
-"posts": [[204, 203, 800, 8], [64, 196, 700, 8], [114, 148, 400, 4], [37, 152, 400, 4], [206, 96, 300, 2]]
+"houses": [["blight_hall", 60.5, 212.5]],
+"holds": [
+{"name": "the coke dock", "at": ["the coke dock", 0, 0], "size": "small", "tier": 1},
+{"name": "the middle crossing", "at": ["the middle crossing", 0, -11], "size": "small", "tier": 1},
+{"name": "the chasm's terrace", "at": ["the chasm's terrace", 0, 0], "size": "small", "tier": 1},
+{"name": "the coking yard", "at": ["the second expansion", 2, 6], "size": "strong", "tier": 2},
+{"name": "the weighing platform", "at": ["the weighing platform", 0, 0], "size": "small", "tier": 2},
+{"name": "the western bridge", "at": ["the western bridge", 2, 20], "size": "small", "tier": 2},
+{"name": "the eastern crossing", "at": ["the eastern crossing", -4, 13], "size": "strong", "tier": 3},
+{"name": "the casting floor", "at": ["the casting floor", 2, -6], "size": "strong", "tier": 3},
+{"name": "the loading stage", "at": ["the loading stage", 0, 0], "size": "small", "tier": 3},
+{"name": "the middle bridge", "at": ["the middle bridge", 2, 24], "size": "strong", "tier": 3},
+{"name": "the eastern bridge", "at": ["the eastern bridge", 0, 22], "size": "small", "tier": 4},
+{"name": "the steelworks' road", "at": ["the lower crossing", 44, 12], "size": "small", "tier": 4},
+{"name": "the slag bank", "at": ["the slag bank", 0, -4], "size": "small", "tier": 4},
+{"name": "the western den", "at": ["the western den", 0, 0], "size": "strong", "tier": 4},
+{"name": "the heart of the Blight", "at": ["the heart of the Blight", 0, -2], "size": "heart", "tier": 5}
+]
 }
