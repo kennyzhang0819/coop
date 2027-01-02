@@ -1,7 +1,7 @@
 """The icons of Last Stand: what each hero does by himself and his four skills, each hero in his own colours, and the gates and the keep. Run by icons.py."""
 import math
 from icons import *  # noqa: F401,F403
-from icons_more import flame
+from icons_more import flame, skull, drop
 
 # black, red and ember; ivory and teal; black green and acid
 COAL, GORE, EMBER = '#3a2a34', '#c8202a', '#ff8a5c'
@@ -239,4 +239,189 @@ def keep_broken(c):
         c.form(c.wobble(c.disc(x, y, r), 1.3, 5, x), DARKER, 4, 1.1, seed=x)
 
 
+# --- the steps of the trees: one picture for one thing, in the hero's colours ---
+
+OF = {'hunger': (GORE, GORY, EMBER), 'regard': (TEAL, TEALS, '#7ffff0'), 'underneath': (ACID, ACIDS, '#e4ff7a')}
+
+
+def me(c, hero, x, y, r):
+    if hero == 'hunger':
+        maw(c, x, y, r * .8, 10)
+    elif hero == 'regard':
+        eye(c, x, y, r, iris=.6)
+    else:
+        shroom(c, x, y + r, r / 46, face=r > 20, seed=int(x))
+
+
+def sand(c, col, tones):
+    c.form(c.poly([(24, 10), (76, 10), (56, 50), (76, 90), (24, 90), (44, 50)], 2), '#dcd2c0', 9, 1)
+    c.form(c.poly([(34, 26), (66, 26), (51, 48), (49, 48)], 1), col, 5, 1, tones=tones, ink=.9)
+    c.form(c.poly([(50, 62), (70, 86), (30, 86)], 1), col, 5, 1, tones=tones, ink=.9)
+    for y in (3, 87):
+        c.form(c.box(16, y, 68, 11, 3), GOLD, 4, 1.1)
+
+
+class Step:
+    """`k` is what the step does; drawn once for every hero who has it."""
+    def __init__(self, k, hero):
+        self.__name__, self.k, self.hero = 's_%s_%s' % (k, hero), k, hero
+
+    def __call__(self, c):
+        getattr(self, self.k)(c, *OF[self.hero])
+
+    def power(self, c, col, tones, light): # more damage
+        c.form(c.poly(star(50, 50, 49, 9, .62), 1), col, 9, 1, tones=tones)
+        c.lay(c.poly(star(50, 50, 29, 9, .62), 1), rgb('#fff6d0'), .95)
+
+    def burst(self, c, col, tones, light): # hurts all round it
+        for i in range(8):
+            c.form(c.poly(turned([(43, 27), (57, 27), (50, 1)], i * 45), .6), col, 4, 1, tones=tones, seed=i)
+        me(c, self.hero, 50, 50, 25)
+
+    def quick(self, c, col, tones, light): # ready sooner
+        c.form(c.disc(58, 52, 37), GOLD, 7, 1.1)
+        c.form(c.disc(58, 52, 27), '#f0e6d0', 9, .8, ink=1)
+        c.form(c.poly([(58, 52)] + arc(58, 52, 25, -90, 20, 12), .5), col, 4, 1, tones=tones, ink=.9)
+        for y, a in ((34, 4), (52, 0), (70, 4)):
+            c.stroke([(a, y), (a + 20, y)], light, 6, ends=1.5)
+
+    def long(self, c, col, tones, light): # lasts longer
+        sand(c, col, tones)
+
+    def reach(self, c, col, tones, light):
+        c.form(c.poly(turned([(38, 96), (38, 34), (20, 34), (50, 0), (80, 34), (62, 34), (62, 96)], 45), 1), col, 9, 1.1, tones=tones)
+        c.stroke(turned([(50, 86), (50, 30)], 45), '#fff6d8', 4, a=.7)
+
+    def wide(self, c, col, tones, light): # a larger place
+        c.form(c.disc(50, 50, 23), col, 9, 1, tones=tones)
+        for i in range(4):
+            c.form(c.poly(turned([(42, 26), (42, 19), (31, 19), (50, 0), (69, 19), (58, 19), (58, 26)], i * 90), .8), light, 5, 1.1, tones=tones, seed=i)
+
+    def twice(self, c, col, tones, light):
+        me(c, self.hero, 30, 34, 27)
+        me(c, self.hero, 69, 67, 27)
+
+    def more(self, c, col, tones, light): # more of them
+        for x, y, r in ((24, 34, 20), (60, 26, 18), (38, 70, 25)):
+            me(c, self.hero, x, y, r)
+        c.form(c.poly([(74, 50), (86, 50), (86, 62), (98, 62), (98, 74), (86, 74), (86, 86), (74, 86), (74, 74), (62, 74), (62, 62), (74, 62)], 1), '#fff2c0', 4, 1.1)
+
+    def heal(self, c, col, tones, light):
+        c.form(c.blob([(50, 94), (18, 64), (4, 38), (14, 14), (36, 10), (50, 26), (64, 10), (86, 14), (96, 38), (82, 64)]), col, 15, 1.1, tones=tones)
+        c.form(c.poly([(43, 28), (57, 28), (57, 41), (70, 41), (70, 55), (57, 55), (57, 69), (43, 69), (43, 55), (30, 55), (30, 41), (43, 41)], 1), '#fff6e0', 4, 1, ink=1)
+
+    def thick(self, c, col, tones, light): # more health
+        c.form(c.blob([(50, 4), (70, 12), (92, 12), (88, 50), (74, 78), (50, 97), (26, 78), (12, 50), (8, 12), (30, 12)]), col, 9, 1.1, tones=tones)
+        c.form(c.blob([(50, 16), (68, 23), (80, 23), (77, 50), (66, 70), (50, 83), (34, 70), (23, 50), (20, 23), (32, 23)]), '#3a3036', 7, .9, ink=1)
+        me(c, self.hero, 50, 46, 20)
+
+    def bite(self, c, col, tones, light): # its own blows
+        for i, x in enumerate((18, 42, 66)):
+            c.form(c.blob([(x + 18, 0), (x + 20, 30), (x + 8, 66), (x - 14, 98), (x - 4, 62), (x + 4, 30)]), (col, light)[i % 2], 6, 1.2, tones=tones, seed=i)
+
+    def drip(self, c, col, tones, light): # hurts on and on
+        drop(c, 42, 52, 46, col, tones)
+        drop(c, 82, 30, 20, col, tones)
+        drop(c, 82, 78, 17, col, tones)
+
+    def loop(self, c, col, tones, light): # at once again
+        for a in (0, 180):
+            c.form(c.line(turned(arc(50, 50, 39, 200, 325, 14), a), 11), light, 5, 1.1, tones=tones, seed=a)
+            c.form(c.poly(turned([(72, 32), (98, 34), (88, 8)], a), .8), light, 5, 1.1, tones=tones, seed=a)
+        me(c, self.hero, 50, 50, 24)
+
+    def pool(self, c, col, tones, light): # it stays on the ground
+        c.form(c.blob([(4, 66), (16, 46), (44, 50), (66, 40), (92, 52), (97, 74), (76, 90), (44, 86), (18, 92)]), col, 9, .9, tones=tones)
+        for x, y, r in ((30, 66, 9), (58, 72, 11), (76, 60, 7), (46, 32, 6), (64, 18, 4.5)):
+            c.form(c.disc(x, y, r), light, 4, 1, tones=tones, seed=x)
+
+    def around(self, c, col, tones, light): # to all sides
+        for i in range(8):
+            x, y = turned([(50, 11)], i * 45)[0]
+            c.form(c.disc(x, y, 9.5 if i % 2 else 7), light if i % 2 else col, 5, 1.1, tones=tones, seed=i)
+        me(c, self.hero, 50, 50, 29)
+
+    def many(self, c, col, tones, light): # several at once
+        for x, y in ((20, 24), (50, 13), (80, 24)):
+            c.form(c.disc(x, y, 12), BONE, 6, 1.1, seed=x)
+            for q in (-4, 4):
+                c.lay(c.disc(x + q, y, 2.6, 3.6), rgb('#2a0a14'))
+        me(c, self.hero, 50, 66, 33)
+
+    def giant(self, c, col, tones, light): # good against the largest
+        for q in (1, -1):
+            c.form(c.line([(50 + q * 16, 34), (50 + q * 40, 28), (50 + q * 42, 4)], 14, True, 2), BONE, 6, 1.1)
+        skull(c, BONE, 6, .9)
+        for q in (1, -1):
+            c.lay(c.disc(50 + q * 14, 50, 6), rgb(light), .95)
+
+    def dead(self, c, col, tones, light): # when somebody dies
+        skull(c, BONE, -12, .78)
+        me(c, self.hero, 74, 74, 23)
+
+    def again(self, c, col, tones, light): # up again
+        me(c, self.hero, 50, 72, 26)
+        c.form(c.poly([(40, 44), (40, 28), (24, 28), (50, 0), (76, 28), (60, 28), (60, 44)], 1), light, 6, 1.1, tones=tones)
+
+    def rage(self, c, col, tones, light): # faster blows
+        for i, x in enumerate((8, 32)):
+            c.form(c.poly([(x, 8), (x + 30, 8), (x + 62, 50), (x + 30, 92), (x, 92), (x + 32, 50)], 1), (col, light)[i], 6, 1.1, tones=tones, seed=i)
+
+    def rays(self, c, col, tones, light):
+        for d in (-32, 0, 32):
+            c.form(c.poly(turned([(43, 78), (57, 78), (61, -2), (39, -2)], d, (50, 80)), .5), col, 6, 1, tones=tones, seed=d + 40)
+            c.lay(c.poly(turned([(47, 78), (53, 78), (54, 2), (46, 2)], d, (50, 80)), .5), rgb('#f2fffa'), .9)
+        eye(c, 50, 79, 19, iris=.6)
+
+    def ghost(self, c, col, tones, light): # one that is not there
+        c.lay(c.disc(36, 44, 30), rgb('#1b7470'), .9)
+        for i in range(8):
+            c.stroke(arc(36, 44, 30, i * 45, i * 45 + 26, 6), light, 4)
+        eye(c, 68, 62, 28, iris=.6)
+
+    def slow(self, c, col, tones, light): # a weight on them
+        c.form(c.disc(50, 20, 16) * (1 - c.disc(50, 20, 8)), STEEL, 4, 1.1)
+        c.form(c.poly([(30, 32), (70, 32), (92, 94), (8, 94)], 2), '#4c4658', 11, 1.1)
+        eye(c, 50, 66, 19, iris=.6)
+
+    def hopper(self, c, col, tones, light):
+        for x, y, r in ((6, 76, 3.4), (12, 60, 3.8), (22, 52, 4.2), (32, 60, 4.6), (38, 78, 5), (45, 52, 5.4), (54, 32, 5.8)): # a small hop, then a large one
+            c.form(c.disc(x, y, r), light, 3, 1, tones=tones, seed=x)
+        c.form(c.line([(4, 92), (96, 92)], 7), '#5a4636', 3, 1)
+        shroom(c, 74, 66, .50, 24)
+
+    def thorn(self, c, col, tones, light):
+        c.form(c.line([(8, 94), (30, 66), (56, 54), (90, 8)], 13, True, 3), MOULD, 6, 1.2, tones=MOULDS)
+        for x, y, d in ((22, 70, -60), (44, 58, -25), (64, 46, -60), (78, 26, -50), (38, 70, 130), (62, 58, 130), (78, 40, 125)):
+            c.form(c.poly(turned([(x - 6, y), (x + 6, y), (x, y - 25)], d, (x, y)), .4), light, 4, 1.1, tones=tones, seed=x)
+
+    def walks(self, c, col, tones, light): # it goes where he goes
+        for i in (5, 6, 4, 7, 3, 0, 2, 1):
+            a = math.radians(i * 45 + 22)
+            shroom(c, 42 + math.cos(a) * 33, 52 + math.sin(a) * 20, .26, 0, ACID if i % 2 else MOULD, seed=i)
+        c.form(c.poly([(30, 76), (66, 76), (66, 64), (97, 82), (66, 99), (66, 89), (30, 89)], 1), '#fff2c0', 5, 1.1)
+
+    def house(self, c, col, tones, light): # round what is ours
+        tower_(c, 50, 30, 34, 52, 28)
+        for x, y, s in ((16, 78, .36), (84, 78, .36), (32, 97, .40), (68, 97, .40)):
+            shroom(c, x, y, s, seed=x)
+
+    def one(self, c, col, tones, light): # they bear it with him
+        for x, y in ((14, 40), (86, 40), (14, 88), (86, 88)):
+            c.stroke([(50, 60), (x, y - 12)], light, 5)
+        for x, y in ((14, 46), (86, 46), (14, 96), (86, 96)):
+            shroom(c, x, y, .30, seed=x + y)
+        shroom(c, 50, 90, .66, face=True)
+
+
+# node -> what it does, for data/heroes.json
+STEPS = {
+    'hunger': dict(q1='power', q2='quick', q3a='loop', q3b='pool', w1='drip', w2='reach', w3a='around', w3b='twice', e1='quick', e2='burst', e3a='many', e3b='giant', r1='long', r2='power', r3a='dead', r3b='heal',
+                   h1='thick', h2='bite', h3='heal', h4='rage', h5a='again', h5b='wide'),
+    'regard': dict(q1='power', q2='reach', q3a='wide', q3b='rays', w1='burst', w2='reach', w3a='twice', w3b='ghost', e1='long', e2='drip', e3a='many', e3b='dead', r1='wide', r2='power', r3a='long', r3b='heal',
+                   h1='bite', h2='thick', h3='more', h4='power', h5a='twice', h5b='slow'),
+    'underneath': dict(q1='power', q2='more', q3a='hopper', q3b='wide', w1='long', w2='thorn', w3a='wide', w3b='dead', e1='heal', e2='drip', e3a='wide', e3b='walks', r1='more', r2='long', r3a='burst', r3b='house',
+                       h1='thick', h2='more', h3='dead', h4='burst', h5a='thick', h5b='one')}
+
 HEROES = [h_maw, h_pounce, h_spew, h_swallow, h_famine, h_gaze, h_beam, h_blink, h_stare, h_light, h_puff, h_cap, h_roots, h_ring, h_fruit, gate, gate_broken, keep, keep_broken]
+HEROES += [Step(k, hero) for hero in STEPS for k in dict.fromkeys(STEPS[hero].values())]

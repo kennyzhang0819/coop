@@ -46,13 +46,15 @@ A mission with `mode` has no houses and no grid. [Its bar](images/hud/hunt.jpg) 
 The mode one plays (docs/stand.md, rules in docs/heroes.md). Code: `view/stand/`; `tests/stand_hud_check.gd`, pictures with `tools/stand_shot.gd` and `tools/stand_pages.gd`. [In a fight](images/hud/stand.jpg), [the page before](images/hud/stand-before.jpg), [the page after](images/hud/stand-after.jpg).
 
 - **Below in the middle** (`bar.gd`): the hero with his health as a ring, his four skills at his sides, and on his picture what he does by himself with how much of it there is (size, eyes, Puffs). His health is round him on the ground too, and under 35% the edge of the screen is red.
-- **Lower right, always there** (`tree.gd`): his tree, a column for each skill and one for himself, from below up, the last step a choice of two. What can be bought is lit; a click buys it, or Ctrl with the letter of the column (F for himself), at a fork with Shift the right one. What is bought is gold, what the other choice shut is struck through.
+- **Lower right, always there** (`tree.gd`): his tree, a column for each skill and one for himself. The next step of each stands large, always in the same place, with its price; what is bought lies small and gold below it, what is to come small above. The last is two on one plate: one or the other. What can be bought is lit, and swells once when it comes within reach. A click buys it, or Ctrl with the letter of the column (F for himself), at a fork with Shift the right one. A double press buys one.
 - **Above** (`top.gd`): twenty minutes with a mark for each boss, what comes next, and three gates and the keep as bars that crack. When an outer gate is broken its bar is the inner one's, in a double edge. An arrow at the edge of the screen leads to what cracks or breaks where one does not look; a press goes there.
 - **The view goes with the hero** (F or Space lets it go and takes it back; a setting). Meanwhile the edge of the screen does not move it.
 - **The page before** (`page.gd`): Play leads here. Three heroes and Random, how hard, Start; a skill tells what it does when one points at it. Left and right choose, 1 to 4 how hard, R Random, Enter begins. The missions are behind the small button at the upper right.
 - **The page after**: how long it held, what stands, what was killed, the steps one bought. Again begins at once; who had taken Random gets another roll.
 
-The icons of skills, gates and keep are `tools/hud/icons_heroes.py`, each hero in his own colours.
+**Announcements** are small there, close under the gates, and gone after two seconds. **The garrison wears the player's colour** (`together` in `view/dyes.gd`), since red is the enemy. The land is known from the start; only what is seen now is bright.
+
+The icons of skills, steps, gates and keep are `tools/hud/icons_heroes.py`, each hero in his own colours. A step shows what it does (more damage, sooner, farther, larger, longer ...), one picture for one thing: `STEPS` there says which node has which.
 
 ## The screen before a game
 

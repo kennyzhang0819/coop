@@ -2,7 +2,16 @@ extends SceneTree
 ## Last Stand's screen, as tools/hero_bot.gd plays it: taskset -c 0 xvfb-run -a -s "-screen 0 1280x720x24" godot
 ## --fixed-fps 20 --resolution 1280x720 --path . -s tools/stand_shot.gd -- pack=0 mode=stand me=hunger out=<dir> at=20,30:q,40:low,45:tip,50:arrow
 
-const Bot := preload("res://tools/hero_bot.gd")
+## film=30-42: instead, ten pictures a second of those seconds, with a pointer that goes to the tree and buys what is lit.
+
+class Bot extends "res://tools/hero_bot.gd":
+	var hands_off := false
+
+	func _buy() -> void:
+		if not hands_off:
+			super()
+
+
 var said := {"out": "/tmp/stand", "at": "20"}
 
 
@@ -19,6 +28,10 @@ func _init() -> void:
 	var w: RefCounted = board.world
 	var play: Node = board.play
 	var bot := Bot.new()
+	if said.has("film"):
+		await _film(board, bot)
+		quit()
+		return
 	for q: String in said.at.split(","):
 		var till := int(float(q.get_slice(":", 0)) * 20.0)
 		while w.tick < till and w.state == "playing":
@@ -65,3 +78,45 @@ func _init() -> void:
 		print(q, " ", w.state)
 	RenderingServer.render_loop_enabled = true
 	quit()
+
+
+func _film(board: Node, bot: Bot) -> void:
+	var w: RefCounted = board.world
+	var play: Node = board.play
+	var from := int(float(said.film.get_slice("-", 0)) * 20.0)
+	var to := int(float(said.film.get_slice("-", 1)) * 20.0)
+	var mouse := Vector2(root.size) * 0.5
+	var rest := 0
+	while w.tick < to and w.state == "playing":
+		bot.hands_off = w.tick > from - 400
+		if w.tick % 10 == 0:
+			bot.think(w)
+		w.step()
+		play.heard()
+		if w.tick < from - 60:
+			if w.tick % 40 == 0:
+				board.units.show_all(w, 1.0, true, 2.0)
+			continue
+		board.fx.take(w)
+		board.look_now()
+		board.show_all(1.0, 0.05)
+		play._process(0.05)
+		if w.tick < from or w.tick % 2 == 1:
+			continue
+		var lit: Array = play.hunt.tree.spots.filter(func(o: Dictionary) -> bool: return o.id.begins_with("node_") and w.mission.tree(w).any(func(n: Dictionary) -> bool: return "node_" + n.id == o.id and n.state == "can"))
+		rest -= 1
+		var goal: Vector2 = lit[0].r.get_center() if not lit.is_empty() and rest < 0 else Vector2(root.size) * Vector2(0.55, 0.4)
+		mouse = mouse.lerp(goal, 0.45)
+		play.orders.mouse = mouse
+		if not lit.is_empty() and rest < 0 and mouse.distance_to(goal) < 5.0:
+			lit[0].act.call()
+			rest = 12
+		play.marks.draw(0.05)
+		play.hud.stale()
+		play.hunt._process(0.1)
+		play.hud.update(0.1)
+		await process_frame
+		RenderingServer.force_draw()
+		var i := root.get_texture().get_image()
+		i.save_jpg("%s/f_%04d.jpg" % [said.out, w.tick - from], 0.9)
+		print("f ", w.tick - from, " ", int(mouse.x), " ", int(mouse.y))

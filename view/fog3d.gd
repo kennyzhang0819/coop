@@ -9,6 +9,14 @@ static func image(world: RefCounted, reveal: bool) -> Image:
 	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_RG8, bytes(world.sees, world.knows, reveal))
 
 
+## The same where all the land is known from the start.
+static func home(world: RefCounted, reveal: bool) -> Image:
+	var all := PackedByteArray()
+	all.resize(world.sees.size())
+	all.fill(255)
+	return Image.create_from_data(world.size.x, world.size.y, false, Image.FORMAT_RG8, bytes(world.sees, all, reveal))
+
+
 static func bytes(sees: PackedByteArray, knows: PackedByteArray, reveal := false) -> PackedByteArray:
 	var n := sees.size()
 	var out := PackedByteArray()
