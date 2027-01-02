@@ -364,6 +364,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				play.fullscreen()
 		get_viewport().set_input_as_handled()
 		return
+	if play.hunt != null and not play.menu_open() and play.world.state == "playing" and play.hunt.takes(e):
+		return
 	if e is InputEventMouseButton:
 		_button(e)
 	elif e is InputEventMouseMotion:

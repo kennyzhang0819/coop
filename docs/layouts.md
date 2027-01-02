@@ -49,7 +49,7 @@ The white frame is one screen. Orange a Bull, violet a Hexer, red the Brothers.
 | an Archer from the start to the heart, past everything | 93 s | 47 s | 64 s |
 | camps | 9 | 10 | 8 |
 
-Red is a stronghold (orange small, violet the heart) with its tier, the stroke on its rim the side it looks to; blue a gate; yellow a road of waves. Each in the JSON: `strongholds` [{name, size, at, r, face, tier}], `gates` [{name, at, wide}], `roads` [{name, line}]. With the gates shut nobody gets to the base. `python3 tools/maps_push.py [foundry|moor|mesa] [draft]`; `draft` only draws, and says what stands wrong.
+Red is a stronghold (orange small, violet the heart) with its tier, the stroke on its rim the side it looks to; blue a gate; yellow a road of waves. Each in the JSON: `strongholds` [{name, size, at, r, face, tier, road: the name of the road it stands on, or ""}], `gates` [{name, at, wide}], `roads` [{name, line}]. With the gates shut nobody gets to the base. `python3 tools/maps_push.py [foundry|moor|mesa] [draft]`; `draft` only draws, and says what stands wrong.
 
 ## What the JSON holds besides the known
 

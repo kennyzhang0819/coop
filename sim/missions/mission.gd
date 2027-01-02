@@ -54,14 +54,14 @@ func step(w: RefCounted) -> void:
 				say(w, q[1], q[2], q[3], q[4])
 	if w.tick % TICK == 0:
 		_second(w)
-		if w.state == "playing" and _homeless(w):
+		if w.state == "playing" and not stands_without_hall() and not w._houses.any(func(u: RefCounted) -> bool: return u.owner == 0 and u.hp > 0.0 and u.d.get("hall", false)):
 			say(w, "Your last hall has fallen", "hall", Vector2.ZERO, true)
 			finish(w, "lost")
 
 
-## Whether that is the end: where one builds, without a hall.
-func _homeless(w: RefCounted) -> bool:
-	return not w._houses.any(func(u: RefCounted) -> bool: return u.owner == 0 and u.hp > 0.0 and u.d.get("hall", false))
+## Whether it is not lost with the player's last hall: a mode with one hero has none.
+func stands_without_hall() -> bool:
+	return false
 
 
 ## Objectives and clocks as view/hud/goals.gd takes them: [[{text, state, progress, bonus}], [{text, seconds, bad}]]. Asked again at

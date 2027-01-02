@@ -90,7 +90,7 @@ const RACE_TONE := {"humans": "fire", "beasts": "bile", "plants": "cyan", "bligh
 
 # Areas: kind of fx_zone.gdshader
 const DANGER := 17 # the one mark for whatever of the foe is about to strike a place
-const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 20, "standard": 19}
+const ZONES := {"storm": 0, "ward": 1, "warp": 2, "murk": 3, "wall": 4, "trap": 5, "charge": 6, "slam": 18, "doom": 18, "bile": 7, "nuke": 8, "reveal": 9, "rain": 10, "burn": 11, "canopy": 12, "nova": 13, "haze": 16, "honey": 20, "drool": 20, "standard": 19}
 const PAWS := 21 # round Pack Alpha
 const GIVES := 22 # the edge of a field that gives back shields
 const FIELD := 14
@@ -100,7 +100,8 @@ const SUNNY := 15
 const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "blink", "mend", "fungus", "spray", "tongue", "ring", "pod", "strike", "power",
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone", "act"]
 const EVENTS_NONE := {"elite": "its trait shows it: the effects of Last Stand are to come", "wave": "for the HUD", "boss": "his bar, for the HUD", "cracks": "the bar of a gate, and its body", "breaks": "the bar of a gate; it falls by itself", "ring_lost": "words, for the HUD", "held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
-	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then"}
+	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then",
+	"skill": "view/hunt/show.gd, as the next six", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {
@@ -141,7 +142,7 @@ const STATES := {
 }
 const STATES_SPECIAL := {"cloak": "a ghost", "egg": "an egg or a bud", "locking": "a line of aim", "canopy": "a ghost"}
 const STATES_NONE := {"ward": "the dome over the area shows it", "murk": "the area hides it", "warp": "the area shows it", "warping": "the bud of `egg` shows it",
-	"shaded": "his shade shows it", "leap": "one sees him fly"}
+	"shaded": "his shade shows it", "leap": "one sees him fly", "soft": "who made it so shows it", "shut": "nothing yet", "famine": "the cast shows it"}
 
 
 static func tone(name: String) -> Color:

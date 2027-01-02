@@ -40,6 +40,8 @@ func cast_error(u: Unit, a: String) -> String:
 
 
 func name_of(what: String) -> String:
+	if what.begins_with("size "): # of the Hunger
+		return Defs.UNITS[Defs.COMMANDERS.hunger.hero.kind].name + " at " + what
 	if Defs.NODES.has(what):
 		return "the node " + Defs.NODES[what].name
 	return Defs.UPGRADES[what].name if Defs.UPGRADES.has(what) else Defs.UNITS[what].name
@@ -216,8 +218,10 @@ func _landed(u: Unit, b: Dictionary) -> void:
 		hurt(o, ab.dmg * (1.0 + 0.1 * (players[u.owner].hero_level - 1)), u)
 		if not firm(o):
 			add_buff(o, "stun", 0.8)
-	if u.kills > killed and players[u.owner].up("s_spring"):
+	if u.kills > killed and (players[u.owner].up("s_spring") or players[u.owner].up("e_leap")):
 		u.ab_cd.erase(b.v.a)
+	if mission != null and mission.d.has("mode"):
+		mission.landed(self, u, b.v.a, u.kills > killed)
 
 
 ## Runs a cast order; true when it is over.

@@ -123,7 +123,7 @@ The abilities `toll_stone`, `toll_mend`, `toll_call` of the `temple_bell` are do
 
 ## Buffs
 
-`u.buffs[name]` is `{until, v, by}`; `by` is the id of who did it, or 0.
+`u.buffs[name]` is `{until, v, by}`; `by` is the id of who did it, or 0. The Hunger's: `soft` (it may be swallowed), `shut` (armor of a Shellback alone), `famine` (`v`: part of its damage it heals). Commands and events of the hunt: docs/hunt.md.
 
 | Holds or harms | |
 |---|---|

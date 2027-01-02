@@ -10,7 +10,7 @@ list() {
 		n=$(basename "$f" _check.gd)
 		case $n in
 			speed) ;;
-			nodes) for p in marshal shepherd gardener; do echo "$n me=$p"; done ;;
+			nodes) for p in marshal shepherd gardener hunger; do echo "$n me=$p"; done ;;
 			abilities) for p in humans beasts plants economy pieces powers targets edges every camps leaders; do echo "$n part=$p"; done ;;
 			controls) for p in marshal army beasts plants; do for s in 1280x720 2560x1440; do echo "$n part=$p size=$s"; done; done ;;
 			demo) for p in scenes maps measure tools battle; do echo "$n part=$p"; done ;;
@@ -19,6 +19,7 @@ list() {
 			stand) for p in rules idle; do echo "$n part=$p"; done ;;
 			mission) for p in rules idle won push; do echo "$n part=$p"; done ;;
 			long_night|old_bell) for p in rules idle won push; do echo "$n part=$p"; done ;;
+			hunt) for p in rules run keys; do echo "$n part=$p"; done ;;
 			paths) for p in open narrow fight maps view; do echo "$n part=$p"; done ;;
 			view3d) for m in trains nights bell; do echo "$n map=$m"; done ;;
 			painted) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
