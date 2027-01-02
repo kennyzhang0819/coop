@@ -12,6 +12,7 @@ const Signs := preload("res://view/signs.gd")
 const Mission := preload("res://view/mission.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
+const Hunt := preload("res://view/hunt/hunt.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
 var board: Node
@@ -25,6 +26,7 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
+var hunt: Hunt # only in that mode, docs/hunt.md
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
@@ -77,6 +79,12 @@ func begin() -> void:
 	mission.show_goals()
 	words.away()
 	marks.begin()
+	if hunt != null:
+		hunt.away()
+		hunt = null
+	if world.mission != null and world.mission.d.has("mode"):
+		hunt = Hunt.new(self)
+		hud.add_child(hunt)
 	# one begins with the hall in hand, ready to train workers; the groups are the player's own
 	var hall: RefCounted = select.halls()[0]
 	select.put([hall.id])
@@ -167,6 +175,8 @@ func fullscreen() -> void:
 
 func heard() -> void:
 	mission.ended()
+	if hunt != null:
+		hunt.heard()
 	for e: Dictionary in world.events:
 		match e.e:
 			"error":
