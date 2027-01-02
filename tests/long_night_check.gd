@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/long_night_check.gd -- part=rules | part=idle | part=won
+## godot --headless --path . -s tests/long_night_check.gd -- part=rules | part=idle | part=won | part=push
 ## The Long Night: houses on firm ground that can be reached, roads that fall silent, a night that rises, hunts the army and burns at
 ## daybreak, monsters driven off by night and slain in their lairs; who does nothing loses, and the same seed is the same game.
 
@@ -43,6 +43,8 @@ func _init() -> void:
 		idle()
 	elif "part=won" in OS.get_cmdline_user_args():
 		won()
+	elif "part=push" in OS.get_cmdline_user_args():
+		push()
 	else:
 		rules()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -168,3 +170,22 @@ func won() -> void:
 	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "game=long_night", "me=gardener", "difficulty=normal"], out)
 	ok("WON" in out[0], "a scripted player wins on Normal")
 	ok(not "SCRIPT ERROR" in out[0], "without errors")
+
+
+## On the isle to push out of (data/maps/moor_push.json): houses inside strongholds, four roads, of which one is open in the first night and two in the second.
+func push() -> void:
+	var w := World.new()
+	w.begin({"game": "long_night", "land": "moor_push", "commanders": ["marshal"], "seed": 1, "difficulty": "normal"})
+	var m: RefCounted = w.mission
+	var home := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	ok(home.distance_to(Vector2(w.size) / 2.0) < 50.0, "one starts near the middle")
+	ok(not m.hamlets.is_empty() and m.hamlets.all(func(v: Dictionary) -> bool: return v.has("hold") and v.all > 0) and m.houses == 40, "%d houses, all in strongholds" % m.houses)
+	ok(m.d.roads.size() == 4 and m.open_in(1).size() == 1 and m.open_in(2).size() == 2 and m.open_in(3).size() == 4, "one road in the first night, two in the second, then all four")
+	ok(not w.units.any(func(u: RefCounted) -> bool: return u.owner == 2 and not u.camp and u.pos.distance_to(home) < 30.0), "no foe in the base")
+	var road: int = m.open_in(3)[0]
+	for v: Dictionary in m.hamlets:
+		if v.d.road == road:
+			for id: int in v.ids.duplicate():
+				w.kill(w.unit(id), null)
+	run(w, 2)
+	ok(not road in m.open_in(3) and m.open_in(3).size() == 3, "a road without houses is silent")

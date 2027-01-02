@@ -15,6 +15,7 @@ var burned := 0
 var houses := 0
 var _warned := false
 var _turn := 0
+var _order: Array = [] # of the roads: in the first nights only the first ones of it are open
 var _purse := [0.0, 0.0] # for the houses, for the army
 
 
@@ -40,7 +41,25 @@ func _begin(w: RefCounted) -> void:
 		monsters.append(m)
 		_to_lair(w, m)
 		foe.guard(w, float(d.lair_guard) * float(d.guards[w.difficulty]), 5.0, w.near_free(m.at + Vector2(3, 3)))
+	_order = range(d.roads.size())
+	if d.has("open"):
+		for i in range(_order.size() - 1, 0, -1):
+			var j: int = w.rng.randi() % (i + 1)
+			var k: int = _order[i]
+			_order[i] = _order[j]
+			_order[j] = k
 	say(w, "The Long Night: burn the Blight's houses while it is day", "start", Vector2.ZERO)
+
+
+## Where the land has strongholds the Blight's houses stand in them; one is taken when its last house burns.
+func _fortified(_w: RefCounted) -> void:
+	for h: Dictionary in holds.all:
+		var road := -1
+		for i: int in d.roads.size():
+			if d.roads[i].name == h.road:
+				road = i
+		hamlets.append({"d": {"name": h.name, "road": road}, "at": h.at, "ids": h.houses.duplicate(), "towers": h.guns.duplicate(), "all": h.houses.size(), "hold": h})
+		houses += h.houses.size()
 
 
 func dark(w: RefCounted) -> float:
@@ -53,13 +72,26 @@ func roads() -> Array:
 	return range(d.roads.size()).filter(func(i: int) -> bool: return hamlets.any(func(v: Dictionary) -> bool: return v.d.road == i and not v.ids.is_empty()))
 
 
+## Those of them by which the swarm comes in the n-th night.
+func open_in(n: int) -> Array:
+	var fed := roads()
+	var few: Array = d.get("open", [])
+	if n > few.size():
+		return fed
+	return _order.filter(func(i: int) -> bool: return i in fed).slice(0, int(few[n - 1]))
+
+
+func _named(open: Array) -> String:
+	var names: Array = open.map(func(i: int) -> String: return d.roads[i].name)
+	return ", ".join(names.slice(0, -1)) + " and " + names[-1] if names.size() > 1 else names[0]
+
+
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
 	if not is_night and not _warned and s >= until - int(d.warn):
 		_warned = true
-		var open := roads()
-		var names := " and ".join(open.map(func(i: int) -> String: return d.roads[i].name)) if open.size() < 3 else "all three roads"
-		say(w, "Night in %d seconds. " % (until - s) + ("The swarm comes from the %s" % names if open.size() in [1, 2] else "The swarm comes up all three roads" if open.size() == 3 else "Only the heart still sends its own"), "night", Vector2.ZERO, true)
+		var open := open_in(night + 1)
+		say(w, "Night in %d seconds. " % (until - s) + ("Only the heart still sends its own" if open.is_empty() else "The swarm comes up all %s roads" % ["", "", "", "three", "four"][open.size()] if open.size() == d.roads.size() else "The swarm comes from the %s" % _named(open)), "night", Vector2.ZERO, true)
 		w.emit("goals", Vector2.ZERO)
 	if s >= until:
 		if is_night:
@@ -90,7 +122,7 @@ func _rise(w: RefCounted, s: int) -> void:
 	var n := night if is_night else night + 1
 	if until == NEVER: # with every minute as if another night had passed
 		n += (s - since) / int(d.last_grows)
-	var open := roads()
+	var open := open_in(night if is_night else night + 1)
 	var feet: Array = d.roads[open[_turn % open.size()]].foot if not open.is_empty() else d.heart
 	_turn += 1
 	var at := Vector2.INF
@@ -137,7 +169,7 @@ func _nightfall(w: RefCounted) -> void:
 			m.life = u.hp / u.hp_max
 			_forget(u.id)
 			w.gone(u)
-			var open := roads()
+			var open := open_in(night)
 			var q: Array = d.roads[open[w.rng.randi() % open.size()]].foot[0] if not open.is_empty() else d.heart[0]
 			u = _monster(w, m, w.near_free(at(w, q[0], q[1], q[2])), true)
 		m.out = true
@@ -234,12 +266,18 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 		var was := roads()
 		v.ids.erase(u.id)
 		burned += 1
-		if v.ids.is_empty():
+		if v.ids.is_empty() and v.has("hold"):
+			for id: int in v.towers:
+				if w.unit(id) != null:
+					w.kill(w.unit(id), null)
+			holds._take(w, v.hold)
+		elif v.ids.is_empty():
 			pay(w, d.pays.hamlet)
 			for id: int in v.towers:
 				if w.unit(id) != null:
 					w.kill(w.unit(id), null)
 			say(w, "%s burns, +%d ore, +%d oil" % [v.d.name.left(1).to_upper() + v.d.name.substr(1), d.pays.hamlet[0], d.pays.hamlet[1]], "nest", v.at)
+		if v.ids.is_empty():
 			if roads().size() < was.size():
 				say(w, "The %s road is silent. No enemies come that way any more" % d.roads[v.d.road].name, "day", v.at)
 		if burned >= houses:
@@ -272,9 +310,9 @@ func marks(w: RefCounted) -> Array:
 ## Only who is known: a lair nobody has seen stays a secret.
 func strongholds(w: RefCounted) -> Array:
 	var known: Array = monsters.filter(func(m: Dictionary) -> bool: return m.known).map(func(m: Dictionary) -> int: return m.id)
-	var out: Array = super(w).filter(func(b: Dictionary) -> bool: return b.id in known)
+	var out: Array = super(w).filter(func(b: Dictionary) -> bool: return b.kind == "place" or b.id in known)
 	var v: Dictionary = hamlets[-1]
-	if not v.ids.is_empty():
+	if not v.has("hold") and not v.ids.is_empty():
 		out.append({"id": v.ids[0], "name": "The heart of the Blight", "p": v.at, "kind": "place", "alive": true, "active": false, "life": v.ids.size() / float(v.all)})
 	return out
 
@@ -298,7 +336,7 @@ func _announced(w: RefCounted) -> Array:
 	var left: float = until - w.tick / float(TICK)
 	if is_night or not _warned:
 		return []
-	return roads().map(func(i: int) -> Dictionary:
+	return open_in(night + 1).map(func(i: int) -> Dictionary:
 		var q: Array = d.roads[i].foot[0]
 		return {"id": 10000 + night * 10 + i, "p": at(w, q[0], q[1], q[2]), "to": Vector2(w.map.starts[0][0], w.map.starts[0][1]), "strength": clampi(night + 1, 1, 3), "n": 0, "when": maxf(0.0, left), "home": true})
 

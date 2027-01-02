@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/old_bell_check.gd -- part=rules | part=idle | part=won
+## godot --headless --path . -s tests/old_bell_check.gd -- part=rules | part=idle | part=won | part=push
 ## The Old Bell: what stands where, assaults that are announced and go for the bell, the three tolls and what they cost, feeders; who does
 ## nothing loses, and the same seed is the same game.
 
@@ -37,6 +37,8 @@ func _init() -> void:
 		idle()
 	elif "part=won" in OS.get_cmdline_user_args():
 		won()
+	elif "part=push" in OS.get_cmdline_user_args():
+		push()
 	else:
 		rules()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -165,3 +167,26 @@ func won() -> void:
 	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "tools/play_mission.gd", "--", "game=old_bell", "me=shepherd", "difficulty=normal"], out)
 	ok("WON" in out[0], "a scripted player wins on Normal")
 	ok(not "SCRIPT ERROR" in out[0], "without errors")
+
+
+## On the plateau with its three canyons (data/maps/mesa_push.json): a feeder is a stronghold, and each stronghold taken thins its road.
+func push() -> void:
+	var w := World.new()
+	w.begin({"game": "old_bell", "land": "mesa_push", "commanders": ["marshal"], "seed": 1, "difficulty": "normal"})
+	var m: RefCounted = w.mission
+	var home := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	ok(m.feeders.size() == 3 and m.feeders.all(func(f: Dictionary) -> bool: return f.has("hold")) and m.bonus_of == 3, "three feeders, each a stronghold")
+	ok(w.unit(m.bell).pos.distance_to(home) < 100.0 and not w.units.any(func(u: RefCounted) -> bool: return u.owner == 2 and not u.camp and u.pos.distance_to(home) < 30.0), "the bell near the base, no foe in it")
+	ok(["west", "north", "east"].all(func(r: String) -> bool: return m.holds.road_left(r) == 1.0), "roads are whole")
+	var heard: Array = []
+	for name: String in ["the slot", "the north feeder"]:
+		for h: Dictionary in m.holds.all:
+			if h.name == name:
+				w.unit(m.bell).hp = w.unit(m.bell).hp_max * 0.5
+				m.holds._take(w, h)
+		heard.append_array(run(w, 7))
+	var texts: Array = heard.filter(func(e: Dictionary) -> bool: return e.e == "say").map(func(e: Dictionary) -> String: return e.text)
+	ok(m.holds.road_left("north") < 0.7 and m.holds.road_left("west") == 1.0, "the north sends fewer, the west as many")
+	ok(texts.any(func(t: String) -> bool: return t.begins_with("Fewer enemies come from the north")), "and it is said")
+	ok(m.bonus == 1 and not m._standing(w, 1) and w.unit(m.bell).hp > w.unit(m.bell).hp_max * 0.5, "a feeder taken is a bonus and mends the bell")
+	ok(m.marks(w).filter(func(q: Dictionary) -> bool: return q.what == "feeder").size() == 2, "two feeders left on the map")

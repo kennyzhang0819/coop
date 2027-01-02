@@ -2,7 +2,11 @@
 
 The owner, 2 January 2027: "too little enemies on the screen, enemies should have static defenses too, and they should have strong fortified areas just like sc2 coop missions. missions need to feel like you are trying to push into things while defending waves"; "maps always spawn player on top left, if you look at the coop maps they are creative - push in maps spawn in a corner and you have to push out, defense maps put you in the center ish with some choke points to defend, etc."
 
-**These are plans, for the owner to say yes or no to.** Nothing of the land is built yet. Coordinates: `PLANS` in `tools/plans.py`, which draws the pictures.
+**The plans of the land**: the owner's "maps look ok", 2 January 2027. They are not cells yet; coordinates: `PLANS` in `tools/plans.py`, which draws the pictures. **Strongholds are built** (`sim/missions/holds.gd`, `data/missions/holds.json`, `tests/holds_check.gd`) and stand on today's foundry, in Night Freight and in the run `mission=two_ways`.
+
+![A strong one on the foundry, with stand-ins for the new guns](images/gameplay/stronghold.jpg)
+
+To put one up: a line in `holds` of a mission's JSON, `{name, at: [place, dx, dy], size, tier}`, and `boss`, `road`, `face` if wanted; `"holds": "map"` takes those of the map's `strongholds`. `hold_bodies` and `hold_pays` turn a whole mission. Who wants to know: the event `held`. Each takes what it finds: guns look for firm ground near their places, and a hedge that would shut the way is left out.
 
 ## Where one starts
 
@@ -20,8 +24,8 @@ Level ground, its front toward our base, with a way through it.
 | | Small | Strong | Heart |
 | --- | --- | --- | --- |
 | Across | 18 cells, half a screen | 28 cells, a whole screen | 40 cells |
-| Bodies | 10 to 15 | 25 to 40 | 60 and more |
-| Guns | 2 or 3 | 6 to 10 | 12 |
+| Bodies, Normal | 17 | 48 | 90 |
+| Guns | 3 | 8 | 12 |
 | Pays | 150 ore, 75 oil | 400 ore, 250 oil | the mission's goal |
 
 - **In depth**: a hedge of bone with a gap in front, guns against ground and air behind it, the crowd between them, then mortars that reach further than most of ours, casters, a captain, and at the back a grub hole that sends a new body for each that fell until it is broken.
