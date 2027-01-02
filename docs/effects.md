@@ -195,6 +195,8 @@ A new event, area or buff of the sim makes `tests/effects_check.gd` fail until i
 
 ## The stand: three heroes
 
+![Leap, beam and fruiting into fifty; Spew, Great Light, Fairy Ring](images/fx/heroes.jpg)
+
 Each keeps to his two colours and his light, and has one idea. Events (docs/heroes.md) go through `view/stand/show.gd`.
 
 | | Idea | File |
