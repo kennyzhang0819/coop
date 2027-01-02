@@ -8,4 +8,8 @@ The owner, 2 January 2027: "i dont like the big patches. they are too focused. e
 
 The moor: ![from above](images/light/moor_all.jpg) ![a base, and a ramp at the game's distance](images/light/moor_near.jpg)
 
+The foundry: ![from above](images/light/foundry_all.jpg) ![a base and a ramp](images/light/foundry_near.jpg)
+
+The mesa: ![from above](images/light/mesa_all.jpg) ![a base and a ramp](images/light/mesa_near.jpg)
+
 Made by `tools/hd_map/painted/relight.py <map> <smeared|removed>`, which takes the old light out of the baked ground and lays the new one on. In A and B lamps are also weaker from afar.
