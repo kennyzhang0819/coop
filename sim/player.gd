@@ -27,7 +27,8 @@ var coming := [] # who comes back by pod: [tick, kind, stripes]
 var fallen := 0 # wolves since two came back for them
 var hero_back := 0
 var hero_kills := 0
-var hero_level := 1
+var hero_level := 1 # the Hunger's size is the same number
+var gorged := false # Gorge has just been called, and it runs wild as soon as it is there
 var kills := 0
 var lost := 0
 var mined := 0.0
@@ -47,6 +48,18 @@ func takes(piece: String, more := {}) -> void:
 
 func mod(what: String) -> float:
 	return mods.get(what, 1.0)
+
+
+## How large his hero is drawn and how far it bites, beside one of its kind.
+func hero_size() -> float:
+	var s: Array = c.get("hero", {}).get("size", [1.0, 0.0])
+	return s[0] + s[1] * (hero_level - 1)
+
+
+## What the army has to kill, in supply, for the next level; 0 if there is none.
+func hero_needs() -> int:
+	var h: Dictionary = c.get("hero", {})
+	return int(h.step) + int(h.more) * (hero_level - 1) if h.has("step") and hero_level < int(h.most) else 0
 
 
 func up(what: String) -> int:
