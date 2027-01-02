@@ -86,13 +86,18 @@ func _init() -> void:
 		for u: RefCounted in all.slice(blow * 60, blow * 60 + 60):
 			w.hurt(u, 1e9, all[-1])
 		w.step()
-		var t0 := Time.get_ticks_usec()
-		board.fx.take(w)
-		var t1 := Time.get_ticks_usec()
-		board.units.show_all(w, 0.3, true, 1.0 / 60.0)
-		var t2 := Time.get_ticks_usec()
-		board.fx.show_all(w, 0.3, true, 1.0 / 60.0)
-		print("60 die: events %.1f ms, units %.1f, effects %.1f" % [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
+		var told := PackedStringArray()
+		for i in 6:
+			var t0 := Time.get_ticks_usec()
+			if i == 0:
+				board.fx.take(w)
+			var t1 := Time.get_ticks_usec()
+			board.units.show_all(w, 0.3, true, 1.0 / 60.0)
+			var t2 := Time.get_ticks_usec()
+			board.fx.show_all(w, 0.3, true, 1.0 / 60.0)
+			told.append("%.1f + %.1f + %.1f" % [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
+			await process_frame
+		print("60 die, events + units + effects in the next pictures: ", ", ".join(told))
 		for i in 20:
 			await process_frame
 	board.free()

@@ -313,7 +313,7 @@ func _mend(w: RefCounted) -> void:
 			hands += int(u != null and u.hp > 0.0 and u.pos.distance_to(q.pos) < 10.0)
 		if hands > 0:
 			q.hp = minf(q.hp_max, q.hp + q.hp_max * minf(MOST, MEND * hands))
-			w.emit("mend", q.pos, {"u": q.id, "r": q.r})
+			w.emit("mend", q.pos, {"u": q.id, "r": 0.6})
 	for id: int in men:
 		var u: Unit = w.unit(id)
 		if u != null and u.hp > 0.0 and w.tick - u.hit_tick > TICK * 6:
