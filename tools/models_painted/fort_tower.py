@@ -102,7 +102,7 @@ def clips(m, r, top, gun):
                 p.turn("barrel", y=-6 - 5 * k).move("barrel", -0.34 * k * math.cos(a), 0, -0.34 * k * math.sin(a))
             return f
         for i in range(3):
-            m.clip("attack" + ("" if i == 0 else str(i)), 0.9, shot(i), False, hit=0.03)
+            m.clip("attack" + ("" if i == 0 else "_%d" % i), 0.9, shot(i), False, hit=0.03)
 
 
 def make(name, s, r, top, gun, textures, size=768):

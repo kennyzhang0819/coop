@@ -44,12 +44,12 @@
    "loop": false,
    "hit": 0.03
   },
-  "attack1": {
+  "attack_1": {
    "seconds": 0.9,
    "loop": false,
    "hit": 0.03
   },
-  "attack2": {
+  "attack_2": {
    "seconds": 0.9,
    "loop": false,
    "hit": 0.03

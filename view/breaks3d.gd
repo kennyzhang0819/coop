@@ -1,6 +1,6 @@
 extends RefCounted
 ## What breaks in stages (`"stays": true` in its facts; the fortress of the last stand): whole above two thirds of its health, `crack`, `breach`,
-## and its rubble stays where it died until something is built there. Mended it goes back. `open1`, `attack2` are its clips as they are in that stage.
+## and its rubble stays where it died until something is built there. Mended it goes back. `open1`, `attack_2` are its clips as they are in that stage.
 
 const PARTS := ["", "crack", "breach"]
 
@@ -44,10 +44,11 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 			p.play_backwards("open" + as_it_is)
 	if o.get("open", false) or p.is_playing() and p.current_animation.begins_with("open"):
 		return true
-	if u.fire_tick != o.shot and p.has_animation("attack" + as_it_is):
+	var part := "" if now == 0 else "_%d" % now # `attack2` is the other blow of who has two
+	if u.fire_tick != o.shot and p.has_animation("attack" + part):
 		o.shot = u.fire_tick
 		p.stop(true)
-		p.play("attack" + as_it_is)
+		p.play("attack" + part)
 	if p.is_playing() and p.current_animation.begins_with("attack"):
 		return true
 	if now > 0 and not p.is_playing() and p.assigned_animation != PARTS[now] and not p.assigned_animation.ends_with(as_it_is):

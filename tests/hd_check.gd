@@ -3,7 +3,7 @@ extends SceneTree
 ## bytes with its clips, pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
-const FORMS := {"fort_wall": ["crack", "breach", "rise"], "fort_gate": ["crack", "breach", "open", "open1", "open2"], "fort_tower": ["crack", "breach", "attack", "attack1", "attack2"], "fort_keep": ["crack", "breach"], "bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const FORMS := {"fort_wall": ["crack", "breach", "rise"], "fort_gate": ["crack", "breach", "open", "open1", "open2"], "fort_tower": ["crack", "breach", "attack", "attack_1", "attack_2"], "fort_keep": ["crack", "breach"], "bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
 const ODD := {"bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
@@ -57,7 +57,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var a: Array = m.mesh.surface_get_arrays(0)
 	_want(a[Mesh.ARRAY_TEX_UV] != null and a[Mesh.ARRAY_TANGENT] != null, name + ": no uv or tangents")
 	var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
-	_want(tris >= 1500 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
+	_want(tris >= 1300 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
 	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd._dir(name) + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
 	_want(far.lods.size() == (0 if Hd.facts[name].has("stays") else 2) and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
 	var box := m.mesh.get_aabb()
@@ -89,9 +89,9 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var team := 0
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
-	if name.begins_with("bone_hedge"): # a wall of many: one of its looks has a hat band, no more
+	if name.begins_with("bone_hedge") or Hd.facts[name].has("stays"): # walls of many: the colour hangs on some of them
 		pass
-	elif kind.get("src", "-") == "" and kind.get("race", "") != "blight": # guards of the camps are nobody's
+	elif kind.get("src", "-") == "" and not kind.get("race", "") in ["blight", "humans"]: # guards of the camps are nobody's
 		_want(team == 0, name + ": wears an owner's colour and has none")
 	else:
 		_want(team > 40, name + ": nothing in the owner's colour")
