@@ -13,6 +13,13 @@ R = {"small": 9, "strong": 14, "heart": 20}
 WORDS = {"small": "an outpost of the Blight: a hedge of bone, a few guns, a dozen bodies", "strong": "a fortress of the Blight: guns in rows, mortars behind, a grub hole at the back", "heart": "the great hall of the Blight, and everything that guards it"}
 
 
+def beside(p, a, b):
+    """How far p is from the line between a and b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / max(1e-9, dx * dx + dy * dy)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
 class Push(Wide):
     def __init__(self, seed, plan):
         super().__init__(seed)
@@ -60,6 +67,10 @@ class Push(Wide):
                 line += part
             out.append({"name": n, "line": [[x + 0.5, y + 0.5] for x, y in thin(line)]})
             print(f"  road {n}: {sum(math.dist(a, b) for a, b in zip(line, line[1:])):.0f} cells, narrowest {min(2 * room[y, x] for x, y in line):.0f}")
+        for h in self.holds: # whose waves it feeds: the nearest road within 25 cells of its rim; the heart feeds all
+            far = [(min(beside(h["at"], a, b) for a, b in zip(q["line"], q["line"][1:])) - h["r"], q["name"]) for q in out]
+            h["road"] = min(far)[1] if h["size"] != "heart" and min(far)[0] <= 25 else ""
+            print(f"  {h['name']}: {h['road'] or 'on no road'}")
         gates = []
         for n, x, y, _ in self.gates:
             r = int(1 + room[max(0, y - 4):y + 5, max(0, x - 4):x + 5].max())
