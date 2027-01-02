@@ -96,6 +96,7 @@ def clips(m, way, top):
 
     def idle(p, t):
         p.turn("flag", x=-1.5 + 1.5 * wave(t, 2), z=0.6 * wave(t, 1))
+    m.info["fronts"] = True
     m.info["fires"] = [[0.0, 0.2, 0.6], [-k, 0.0, top]]
     fall = Fall(m, loose, leans, (1.3, 1.9, 2.3), idle)
 

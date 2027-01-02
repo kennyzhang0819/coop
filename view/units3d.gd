@@ -19,7 +19,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
-const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
+const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0, "fort_tower": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -32,6 +32,7 @@ var casts := {} # who cast what last, set by fx3d.gd
 var acts := Acts.new() # what foes with a name do, told by fx_hd.gd
 var cast_at := {} # and in which tick: a healer's `cast_tick` is also when he last healed
 var left := {} # who went without dying, set by fx3d.gd
+var breaks := preload("res://view/breaks3d.gd").new()
 var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the ground, for fx_hd.gd
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
@@ -142,7 +143,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 					var p: Vector3 = o.n.position
 					var fall: Tween = o.n.create_tween()
 					fall.tween_property(o.n, "position:y", ground.height_at(Vector2(p.x, p.z)), falls(o.art)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
+				if facts_of(o.art).has("stays"):
+					breaks.fell(o.n)
+				else:
+					get_tree().create_timer(o.play.get_animation(end).length + 1.5).timeout.connect(o.n.queue_free)
 			elif world.unit(id) == null and not o.gone and is_inside_tree():
 				by_id.erase(id)
 				_sink(o)
@@ -399,6 +403,13 @@ func _stand(u: RefCounted) -> Dictionary:
 				b.add_child(o.head)
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
+		if facts_of(u.d.art).has("stays"):
+			breaks.clear(Vector3(u.pos.x, 0.0, u.pos.y))
+			if o.head != null:
+				o.look_at = -u.face
+				o.head.angle = o.look_at
+		if facts_of(u.d.art).has("fronts"): # made once, its front to the camera, and turned to where it looks
+			o.n.rotation.y = PI / 2.0 - u.face
 		if facts_of(u.d.art).has("quarters"): # the same on all four sides, so a row of them need not look alike
 			o.n.rotation.y = PI / 2.0 * (u.id / 3 % 4)
 	add_child(o.n)
@@ -419,6 +430,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if o.play == null:
 		return
 	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
+		return
+	if facts_of(u.d.art).has("stays") and breaks.play(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return

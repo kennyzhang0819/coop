@@ -84,6 +84,7 @@ def clips(m, look):
             p.turn("flag", x=-1.5 + 1.5 * wave(t, 2), z=0.8 * wave(t, 1))
         if look == 2:
             p.turn("lamp", x=3 * wave(t, 2), y=3 * wave(t, 1, 0.2))
+    m.info["fronts"] = True
     m.info["fires"] = [[0.2, 0.0, 1.0], [-1.3, 0.3, 2.3]]
     m.bone("fire0", (0.2, 0.0, 1.0))
     m.bone("fire1", (-1.3, 0.3, 2.3))

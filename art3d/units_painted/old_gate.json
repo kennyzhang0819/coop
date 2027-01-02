@@ -5,6 +5,7 @@
  "tris": 1400,
  "parts": 20,
  "bones": 15,
+ "fronts": true,
  "fires": [
   [
    0.0,

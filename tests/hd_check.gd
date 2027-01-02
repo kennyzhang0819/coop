@@ -4,7 +4,7 @@ extends SceneTree
 
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
-const ODD := {"bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
+const ODD := {"fort_wall": {"b": 4, "bh": 2}, "old_wall": {"b": 4, "bh": 2}, "fort_gate": {"b": 8, "bh": 2}, "old_gate": {"b": 6, "bh": 2}, "fort_tower": {"b": 4}, "old_tower": {"b": 3}, "fort_keep": {"b": 9}, "bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
 
@@ -69,7 +69,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 		if kind.has("drill"): # it may lean a little over its flat plot
 			_want(long <= float(kind.b) + 0.1 and slim <= 1.6, "%s: %.2f by %.2f on an ore patch" % [name, long, slim])
 		else:
-			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.b) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
+			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.get("bh", kind.b)) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
 	else:
 		_want(long >= 1.6 * float(kind.r) and long <= 4.2 * float(kind.r), "%s: %.2f long for a radius of %.2f" % [name, long, kind.r])
 		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
