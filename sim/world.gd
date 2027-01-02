@@ -28,6 +28,7 @@ func begin(o: Dictionary) -> void:
 	var land_of: String = o.get("mission", "") if mission == null else o.get("land", mission.d.map) # a trial map of the same name
 	if mission != null: # what differs on a land that is not its own
 		mission.d.merge(mission.d.get("on", {}).get(land_of, {}), true)
+		mission.d.merge(o.get("with", {}), true) # other numbers, for tools
 	load_map(o.map if o.has("map") else Defs.read("res://data/maps/%s.json" % land_of))
 	var first: Array = [450, 150] if o.get("ready", false) else [Defs.RULES.start.ore, Defs.RULES.start.oil]
 	for i in 3:
@@ -62,7 +63,7 @@ func begin(o: Dictionary) -> void:
 		players.append(p)
 	var hunts: bool = mission != null and mission.d.has("mode") # no economy: no ore, no vents, no base
 	for i: int in map.ore.size() if not hunts else 0:
-		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[i % 2]) # every other one holds half
+		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[0 if land_of.ends_with("_push") else i % 2]) # every other one holds half
 	for q: Array in map.vents if not hunts else []:
 		spawn("vent", 3, Vector2(q[0], q[1]))
 	for i in 2 if not map.has("bare") and not hunts else 0: # tests put up what they need themselves

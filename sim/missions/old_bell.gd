@@ -22,7 +22,7 @@ func _begin(w: RefCounted) -> void:
 	bell = u.id
 	u.tag = "bell"
 	bonus_of = d.sides.size()
-	for q: Dictionary in d.sides:
+	for q: Dictionary in d.sides if not d.sides[0].has("hold") else []:
 		var p := at(w, q.at[0], q.at[1], q.at[2])
 		var f := {"d": q, "at": p, "id": 0, "towers": [], "group": null}
 		for h: Array in d.feeder:
@@ -54,6 +54,14 @@ func _begin(w: RefCounted) -> void:
 	say(w, "The Old Bell: hold the temple", "start", u.pos)
 
 
+## Where the land has strongholds a feeder is one of them.
+func _fortified(_w: RefCounted) -> void:
+	for q: Dictionary in d.sides:
+		for h: Dictionary in holds.all:
+			if h.name == q.get("hold", ""):
+				feeders.append({"d": q, "at": h.at, "id": 0, "towers": [], "group": null, "hold": h})
+
+
 static func _times(kind: String, n: int) -> Array:
 	var out: Array = []
 	for i in n:
@@ -62,6 +70,8 @@ static func _times(kind: String, n: int) -> Array:
 
 
 func _standing(w: RefCounted, side: int) -> bool:
+	if feeders[side].has("hold"):
+		return not feeders[side].hold.taken
 	return w.unit(feeders[side].id) != null and w.unit(feeders[side].id).hp > 0.0
 
 
@@ -100,7 +110,7 @@ func _second(w: RefCounted) -> void:
 		_raid += 1
 	if s % int(d.grows.every) == 0:
 		for i in feeders.size():
-			if _standing(w, i):
+			if _standing(w, i) and not feeders[i].has("hold"):
 				_strengthen(w, feeders[i], s / 60.0)
 	for q: Dictionary in sent.duplicate():
 		q.groups = q.groups.filter(func(g: Dictionary) -> bool: return not g.ids.is_empty())
@@ -128,7 +138,7 @@ func _send(w: RefCounted, a: Dictionary) -> void:
 	var q := {"n": next, "groups": [], "boss": 0}
 	var minute := float(a.at) / 60.0
 	for i: int in _sides[next]:
-		var points: float = _points(w, minute) * float(a.size) / _sides[next].size() * (1.0 if _standing(w, i) else 0.5)
+		var points: float = _points(w, minute) * float(a.size) / _sides[next].size() * (1.0 if _standing(w, i) else 0.5) * holds.road_left(d.sides[i].name)
 		var g: Dictionary = foe.wave(w, maxf(points, 75.0), minute, _gate(w, i))
 		g["aim"] = bell
 		g.uid = 10000 + next * 10 + i
@@ -217,18 +227,30 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 		w.emit("goals", Vector2.ZERO)
 		return
 	for f: Dictionary in feeders:
-		if f.id != u.id:
-			continue
-		bonus += 1
-		pay(w, d.pays.feeder)
-		for id: int in f.towers:
-			if w.unit(id) != null:
-				w.kill(w.unit(id), null)
-		var b: RefCounted = w.unit(bell)
-		if b != null:
-			b.hp = minf(b.hp_max, b.hp + b.hp_max * float(d.gives_back))
-		say(w, "Bonus: the %s feeder is destroyed. Half as many enemies come from there, and the bell is repaired by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
-		w.emit("goals", Vector2.ZERO)
+		if f.id == u.id and not f.has("hold"):
+			pay(w, d.pays.feeder)
+			for id: int in f.towers:
+				if w.unit(id) != null:
+					w.kill(w.unit(id), null)
+			_starved(w, f)
+
+
+func held(w: RefCounted, h: Dictionary) -> void:
+	for f: Dictionary in feeders:
+		if f.get("hold") == h:
+			_starved(w, f)
+			return
+	if h.road != "":
+		later(w, 5.0, "Fewer come from the %s from now on: %d%% of what came" % [h.road, roundi(holds.road_left(h.road) * 100.0)], "nest", h.at)
+
+
+func _starved(w: RefCounted, f: Dictionary) -> void:
+	bonus += 1
+	var b: RefCounted = w.unit(bell)
+	if b != null:
+		b.hp = minf(b.hp_max, b.hp + b.hp_max * float(d.gives_back))
+	say(w, "Bonus: the %s feeder is destroyed. Half as many come from there, and the bell is mended by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
+	w.emit("goals", Vector2.ZERO)
 
 
 func goals(w: RefCounted) -> Array:
@@ -250,7 +272,10 @@ func marks(w: RefCounted) -> Array:
 	if b != null:
 		out.append({"what": "bell", "p": b.pos, "life": b.hp / b.hp_max, "name": b.d.name})
 	for i in feeders.size():
-		if _standing(w, i):
+		if feeders[i].has("hold"):
+			if _standing(w, i):
+				out.append({"what": "feeder", "p": feeders[i].at, "life": 1.0, "name": "The %s feeder" % feeders[i].d.name})
+		elif _standing(w, i):
 			var u: RefCounted = w.unit(feeders[i].id)
 			out.append({"what": "feeder", "p": u.pos, "life": u.hp / u.hp_max, "name": "The %s feeder" % feeders[i].d.name})
 	return out
@@ -259,7 +284,7 @@ func marks(w: RefCounted) -> Array:
 func strongholds(w: RefCounted) -> Array:
 	var out: Array = super(w)
 	for i in feeders.size():
-		if _standing(w, i):
+		if _standing(w, i) and not feeders[i].has("hold"):
 			var u: RefCounted = w.unit(feeders[i].id)
 			out.append({"id": u.id, "name": "The %s feeder" % feeders[i].d.name, "p": u.pos, "kind": "place", "alive": true, "active": feeders[i].group.angry >= 0, "life": u.hp / u.hp_max})
 	return out

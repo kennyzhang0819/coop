@@ -37,5 +37,130 @@
 "feeder": [["blight_hall", 0, 0], ["blight_spine", -4, -4], ["blight_spine", 4, -4]],
 "grows": {"every": 90, "share": 0.18},
 "pays": {"feeder": [200, 150], "assault": [100, 50]},
-"gives_back": 0.15
+"gives_back": 0.15,
+"on": {
+"mesa_push": {
+"minutes": "18 to 22",
+"aims": [
+"Beat eight assaults on the bell",
+"Do not let the bell break",
+"Bonus: take the three feeders at the canyons' ends"
+],
+"notes": [
+{
+"at": 9,
+"text": "The bell stands before your stairs. The first assault sets out at 4:30",
+"place": [
+"the temple's front",
+0,
+0
+]
+},
+{
+"at": 110,
+"text": "Small strongholds stand in each canyon. Take one, and fewer enemies come from that side",
+"place": [
+"the columns",
+0,
+0
+]
+},
+{
+"at": 440,
+"text": "Further in lie the strong ones, and at the end of each canyon its feeder"
+}
+],
+"picket": [
+[
+"shambler",
+4
+],
+[
+"the temple's front",
+9,
+10
+]
+],
+"holds": "map",
+"hold_bodies": 0.8,
+"hold_more": {
+"the broken stair": {
+"road": "west"
+},
+"the canyon's bend": {
+"road": "west"
+},
+"the western shelf": {
+"road": "west"
+},
+"the west feeder": {
+"road": "west"
+},
+"the slot": {
+"road": "north"
+},
+"the eastern shelf": {
+"road": "north"
+},
+"the north feeder": {
+"road": "north"
+},
+"the columns": {
+"road": "east"
+},
+"the eastern gate": {
+"road": "east"
+},
+"the tombs": {
+"road": "east"
+},
+"the quarry road": {
+"road": "east"
+},
+"the east feeder": {
+"road": "east"
+}
+},
+"by": {
+"casual": 1.0,
+"normal": 1.15,
+"hard": 1.3,
+"brutal": 1.1
+},
+"boss_from": [
+"the heart of the Blight",
+5,
+30
+],
+"sides": [
+{
+"name": "west",
+"from": [
+"the canyon's bend",
+15,
+0
+],
+"hold": "the west feeder"
+},
+{
+"name": "north",
+"from": [
+"the slot",
+-9,
+-17
+],
+"hold": "the north feeder"
+},
+{
+"name": "east",
+"from": [
+"the eastern gate",
+-17,
+1
+],
+"hold": "the east feeder"
+}
+]
+}
+}
 }

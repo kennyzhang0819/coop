@@ -50,8 +50,8 @@ func rise_at(w: RefCounted) -> Vector2:
 	return Vector2(w.size) / 2.0
 
 
-func stands_without_hall() -> bool:
-	return true
+func _homeless(_w: RefCounted) -> bool:
+	return false
 
 
 func it(w: RefCounted) -> RefCounted:
