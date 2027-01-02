@@ -173,8 +173,7 @@ func _points(me: String) -> void:
 	var x := 46.0
 	var y: float = page.size.y - 46.0
 	badge(me, x, y)
-	if page.spot(page.R(x - 18.0, y - 18.0, 78, 36), "points", func() -> void: pass) > 0:
-		page._tip("Points", "", Brush.DIM, "One with each level, later for mastery, the ring. A click lays one, Shift ten, the right button takes back. Drag moves the tree, the wheel zooms.", x + 70.0, "points")
+	var told: int = page.spot(page.R(x - 18.0, y - 18.0, 78, 36), "points", func() -> void: pass)
 	var any: bool = of(me).any(func(n: String) -> bool: return nodes[n].kind != "centre" and profile.has(me, n))
 	var r: Rect2 = page.R(x + 84.0, y - 16.0, 70, 32)
 	var st: int = page.spot(r, "reset", func() -> void: profile.clear(me))
@@ -184,6 +183,8 @@ func _points(me: String) -> void:
 	var m := shut.get_center()
 	for d: Vector2 in [Vector2(8, 8), Vector2(8, -8)]:
 		page.menu.draw_line(m - d * k, m + d * k, Brush.GOLD if on > 0 else Brush.DIM, 3.0 * k, true)
+	if told > 0:
+		page._tip("Points", "", Brush.DIM, "One with each level, later for mastery, the ring. A click lays one, Shift ten, the right button takes back. Drag moves the tree, the wheel zooms.", x + 70.0, "points")
 
 
 ## The two numbers, in the page's measure.
