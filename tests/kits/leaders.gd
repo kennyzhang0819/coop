@@ -37,8 +37,8 @@ func t_data() -> void:
 		var of := func(kind: String) -> Array: return his.filter(func(k: String) -> bool: return Defs.NODES[k].kind == kind)
 		ok(his.size() >= 25 and his.size() <= 35, "%s has %d nodes" % [me, his.size()])
 		eq(of.call("centre").size(), 1, me + " stands in the middle")
-		eq(of.call("power").map(func(k: String) -> String: return Defs.NODES[k].opens).filter(func(k: String) -> bool: return k in c.powers).size(), c.powers.size(), me + ": a node for each power")
-		eq(of.call("power").filter(func(k: String) -> bool: return Defs.NODES[k].has("given")).map(func(k: String) -> String: return Defs.NODES[k].opens), [c.powers[0]], me + ": the first is given")
+		eq(of.call("power").map(func(k: String) -> String: return Defs.NODES[k].power_id).filter(func(k: String) -> bool: return k in c.powers).size(), c.powers.size(), me + ": a node for each power")
+		eq(of.call("power").filter(func(k: String) -> bool: return Defs.NODES[k].has("given")).map(func(k: String) -> String: return Defs.NODES[k].power_id), [c.powers[0]], me + ": the first is given")
 		ok(of.call("mastery").size() * 30 > int(Defs.LEVELS.mastery.most), me + ": more room for mastery than points")
 		var met := {}
 		var next: Array = of.call("centre")
@@ -64,7 +64,7 @@ func t_data() -> void:
 	for k: String in Defs.NODES:
 		var n: Dictionary = Defs.NODES[k]
 		ok(FileAccess.file_exists("res://art/hud/icons/%s.webp" % n.icon), "%s: no icon %s" % [k, n.icon])
-		ok(n.kind == "centre" or n.has("opens") or n.has("ups") or n.has("units") or n.has("power") or n.has("each") or 'up("%s")' % k in sim, k + " does nothing")
+		ok(n.kind == "centre" or n.has("power_id") or n.has("unit_id") or n.has("ups") or n.has("units") or n.has("power") or n.has("each") or 'up("%s")' % k in sim, k + " does nothing")
 		ok(not n.has("each") or n.kind == "mastery" and "%s" in n.text, k + ": a sum that is told")
 		for q: String in n.get("ups", []):
 			ok(Defs.UPGRADES.has(q), "%s: no upgrade %s" % [k, q])

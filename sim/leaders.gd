@@ -25,14 +25,14 @@ func _learn(p: RefCounted, ids: Variant) -> void:
 			points = clampi(int(ids.get(id, 0)), 0, int(n.max))
 			if n.has("given"):
 				points = 1
-			if n.has("opens") and points == 0 and Defs.UNITS.has(n.opens):
-				p.shut[n.opens] = id
+			if n.has("unit_id") and points == 0:
+				p.shut[n.unit_id] = id
 		elif ids is Array and not id in ids:
 			points = 0
 		if points == 0:
 			continue
-		if n.has("opens"):
-			open.append(n.opens)
+		if n.has("power_id"):
+			open.append(n.power_id)
 		p.ups[id] = points
 		for up: String in n.get("ups", []):
 			p.ups[up] = 1

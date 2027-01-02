@@ -130,14 +130,14 @@ static func why_not(me: String, id: String) -> String:
 	if count(me, id) >= int(n.max):
 		return "Already taken" if int(n.max) == 1 else "All points are in"
 	if not has(me, id) and not Defs.near_of(id).any(func(o: String) -> bool: return has(me, o)):
-		return "Take a node beside it first"
+		return "Not connected yet"
 	if n.kind == "mastery":
 		if mastery_left(me) > 0:
 			return ""
-		return "No mastery points left" if level(me) >= Defs.LEVELS.levels.size() else "Mastery points come after level %d" % Defs.LEVELS.levels.size()
+		return "Needs 1 mastery point" if level(me) >= Defs.LEVELS.levels.size() else "Opens after level %d" % Defs.LEVELS.levels.size()
 	var left := points_left(me)
 	if left < int(n.cost):
-		return "No points left" if left <= 0 else "Needs %d points" % int(n.cost)
+		return "Needs %d point%s" % [int(n.cost), "" if int(n.cost) == 1 else "s"]
 	return ""
 
 
@@ -147,8 +147,10 @@ static func _room(me: String, id: String) -> int:
 	return mini(int(n.max) - count(me, id), mastery_left(me) if n.kind == "mastery" else points_left(me) / int(n.cost))
 
 
-## Up to `n` points, as many as there are and as fit.
+## Up to `n` points, as many as there are and as fit; "" also when it is full already.
 static func take(me: String, id: String, n := 1) -> String:
+	if Defs.NODES.has(id) and Defs.NODES[id].of == me and count(me, id) >= int(Defs.NODES[id].max):
+		return ""
 	var why := why_not(me, id)
 	if why == "":
 		_of(me).nodes[id] = count(me, id) + clampi(_room(me, id), 0, n)
