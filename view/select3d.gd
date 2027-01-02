@@ -124,6 +124,11 @@ func toggle(id: int) -> void:
 		add([id])
 
 
+## A press on one in the HUD's list: he alone; with Shift he leaves it, with Ctrl or Cmd his kind stays.
+func choose(u: RefCounted, out: bool, same: bool) -> void:
+	put(ids_of(them().filter(func(o: RefCounted) -> bool: return (o != u if not same else o.kind != u.kind) if out else (o == u or same and o.kind == u.kind))))
+
+
 ## Own units only join own units.
 func add(more: Array) -> void:
 	var was := kind()

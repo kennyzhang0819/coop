@@ -228,9 +228,6 @@ for _ in range(3):  # where the lake is widest: the temple, then the piers of a 
     inside[max(0, v - 9):v + 10, max(0, u - 11):u + 12] = 0
 
 # --- bridges: a parapet of low stones and lamps where the water begins
-for q in m.get("places", []):
-    if q["kind"] == "bridge":
-        k["lights"].append([q["at"][0], q["at"][1], q["r"] + 3, 0.9])
 
 # --- by rule
 ARMS = ("well", "trader", "woodcutter", "camp", "bees", "washing", "store")
@@ -304,7 +301,6 @@ for n_, (kind, x, y) in enumerate(camps):
     else:
         for i in range(9):
             lies(S + g.choice(["stone_a", "stone_c", "scree_a", "scree_b"]), about(3.6, 4.9, i * 0.698 + g.uniform(-0.2, 0.2)), g.uniform(0.45, 0.8), g.randrange(360), -0.05)
-    k["lights"].append([x, y + 0.5, 5.5, 0.6])
 # where the named monsters of The Long Night sleep: a ring of bones, the middle free
 for n_, (x, y) in enumerate([(126, 104), (147, 169), (36, 200), (152, 73), (101, 155), (166, 140), (117, 213)]):
     g = random.Random(n_ + 70)
@@ -374,11 +370,9 @@ for _ in range(110000):
     near.setdefault(cell, []).append(q)
 
 moods += [["north", BOX["the fallen abbey"][0] + 20, 22, 46], ["middle", (lx0 + lx1) / 2, (ly0 + ly1) / 2, 52], ["middle", BOX["the black pool"][0] + 16, BOX["the black pool"][1] + 12, 34], ["south", 200, 205, 48], ["south", 40, 214, 40]]
-for x, y, _ in props.rooms:
-    k["lights"].append([round(x, 1), round(y + 0.6, 1), 4.2, 0.7])
 plates = [[round(q["at"][0] + 2.6, 1), round(q["at"][1] + 1.8, 1), r.randrange(-35, 35), 0.8] for q in props.listed if q["piece"].endswith(("low_face", "low_column")) and C[int(q["at"][1] + 1.8), int(q["at"][0] + 2.6)]]
 plan = {"theme": "painted", "ground": "painted_moor/", "seed": 18, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates,
-        "stairs": [[*b[:4], 1.24, 1.0] for b in k["boards"]], "paving": k["paving"], "lights": k["lights"], "moods": [[q[0]] + [round(float(v), 1) for v in q[1:]] for q in moods], "smokes": smokes, "trees": trees, "forest": forest, "crowns": crowns,
+        "stairs": [[*b[:4], 1.24, 1.0] for b in k["boards"]], "paving": k["paving"], "moods": [[q[0]] + [round(float(v), 1) for v in q[1:]] for q in moods], "smokes": smokes, "trees": trees, "forest": forest, "crowns": crowns,
         "trails": trails, "swards": swards, "listed": props.listed, "courts": courts, "dark": dark, "camps": camps, "glow": glow, "blight": blight, "roots": roots, "level": [], "nooks": [n_ for n_ in props.nooks] + flats, "flats": props.nooks + flats, "slabs": [], "bare": [],
         "gates": [[x, y, min(q + 0.4, 6.0)] for x, y, q in props.rooms], "lamps": props.lamps, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": [], "paths": []}
 text = []

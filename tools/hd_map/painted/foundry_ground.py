@@ -14,7 +14,6 @@ import drawn as D
 D.STONE = [col(h) for h in ("#8d7568", "#84706a", "#967e6e", "#7b6a66", "#8a7c74")]  # brick, burnt dark
 D.PALE, D.DARK = col("#9d9a90"), col("#666f72")
 D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#56684f"), col("#413c40"), "gear", 0.45
-COOL, FAR, WARM = np.array([0.60, 0.70, 0.78]), np.array([0.51, 0.62, 0.71]), np.array([1.38, 1.18, 0.88])
 
 G.OUT = os.path.join(G.ROOT, "art3d", "hd", G.PLAN.get("ground", "painted_foundry/"))
 CINDER, LIT, DEEP = col("#75594f"), col("#8f7263"), col("#5c4552")
@@ -184,14 +183,7 @@ def shapes(c):
     falls = step(-0.6, -2.4, c.field(low_end, 0.6))
     deep = step(1.3, 0.1, -up) * step(0.05, -0.1, up) * falls
     shade = np.maximum(shade * falls, deep * 0.5)
-    off = way
-    for q in G.PLAN.get("floors", []) + G.PLAN.get("squares", []):
-        off = np.minimum(off, np.hypot(c.x - q[0], c.y - q[1]) - q[2])
-    for y0, y1 in G.PLAN["rails"]:
-        off = np.minimum(off, np.abs(c.y - (y0 + y1) / 2) - 5)
-    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.58, 0.78, pool) * 0.20)
-    day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
-    light = day * mix(full, G.SHADE, shade)
+    light = mix(full, G.SHADE, shade)
     molten = np.zeros_like(rock)
     hot, cool = [], np.full(rock.shape, 9.0)
     for q in G.PLAN.get("molten", []):
@@ -199,6 +191,8 @@ def shapes(c):
         hot.append((q, d, run))
         molten = np.maximum(molten, step(1.9, 0.0, d))
         cool = np.minimum(cool, d)
+
+    runs = np.zeros(rock.shape)  # where it flows, for ground.py
 
     def after(shaded):
         """What shines by itself."""
@@ -212,6 +206,7 @@ def shapes(c):
             shaded = mix(shaded, SEAM * 0.8, lip * 0.9)
             shaded = mix(shaded, mix(IRON * full, IRONLIT, step(-0.2, 0.3, d)) * 0.62, step(0.34, 0.28, d) * over)
             shaded = mix(shaded, heat, flow)
+            runs[:] = np.maximum(runs, flow)
         for x0, y0, q in G.PLAN.get("glow", []):
             shaded = shaded + col("#ff9a44") * (step(q, 0.3, np.hypot(c.x - x0, (c.y - y0) * 1.1) + (n3 - 0.5) * 0.5) * 0.24)[..., None]
         return shaded
@@ -222,7 +217,7 @@ def shapes(c):
     lie = np.where(worn > 0.5, ang, 0.3 + (n1 - 0.5) * 1.2)
     c.crisp = 0.35 + 0.53 * crisp
     return shaded, sun, {"way": way, "near": cool + 0.3, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": worn, "lie": lie,
-                         "base": g, "light": light, "after": after, "day": day, "trod": trod, "grass": mix(col("#5f6a4f") * full, col("#74764e"), n1)}
+                         "base": g, "light": light, "after": after, "flow": runs, "trod": trod, "grass": mix(col("#5f6a4f") * full, col("#74764e"), n1)}
 
 
 def details(c, img, way, near, rock, up, shade, n1):

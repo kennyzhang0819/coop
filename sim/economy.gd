@@ -123,7 +123,7 @@ func train(b: Unit, kind: String) -> String:
 	return ""
 
 
-## One unit, or up to `n`, each into the house that is free soonest. Why not, or "" if at least one went in.
+## One unit, or up to `n`, each into the house with the shortest queue, and of these the one free soonest. Why not, or "" if at least one went in.
 func _tell_train(owner: int, c: Dictionary) -> String:
 	var them: Array[Unit] = []
 	for id: int in c.b:
@@ -135,12 +135,16 @@ func _tell_train(owner: int, c: Dictionary) -> String:
 	for i in clampi(int(c.get("n", 1)), 1, PLACES):
 		var best := them[0]
 		for b in them:
-			if _busy_for(b) < _busy_for(best):
+			if _waits(b) < _waits(best) or _waits(b) == _waits(best) and _busy_for(b) < _busy_for(best):
 				best = b
 		var err := train(best, c.k)
 		if err != "":
 			return err if i == 0 else ""
 	return ""
+
+
+func _waits(b: Unit) -> int:
+	return -b.larvae if hatches(b) else b.queue.size()
 
 
 ## Seconds until a house could begin with one more; one that takes no more comes last.
