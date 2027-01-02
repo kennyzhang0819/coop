@@ -330,7 +330,7 @@ func _draw() -> void:
 	var n := 1
 	for t: Dictionary in m.troops(w):
 		var q := Rect2(x, box.end.y - small, small, small)
-		_square(q, Brush.kind(t.face), str(n), t.left / t.back if t.charges == 0 else 0.0, t.left if t.charges == 0 else 0.0, t.err == "", t.kind)
+		_square(q, Brush.kind(w.Defs.UNITS[t.kind].face), str(n), t.left / t.back if t.charges == 0 else 0.0, t.left if t.charges == 0 else 0.0, t.err == "", t.kind)
 		var locked: bool = t.err.begins_with("Needs")
 		if locked:
 			Brush.text(self, q.get_center(), t.err.get_slice("size ", 1), hud.font_px(24), EMBER, 0, true, true)

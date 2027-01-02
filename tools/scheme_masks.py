@@ -133,7 +133,19 @@ def mothling(t):
     return dict(second=[step(0.43, 0.36, t.v) * (1 - back), t.cloth, t.bone("feel"), t.hue(0.02, 0.09) * (t.sat > 0.55), back * band, lid], light=[t.emit], accent=t.cloth * step(0.345, 0.335, t.z))
 
 
-RULES = {f.__name__: f for f in (wolf, snapper, quillback, croc, rhino, great_den, kennel, bone_altar, gnawer, bile_pump, mothling)}
+def whip_worm(t):
+    """A black worm, red in the mouth and on the rings of its belly."""
+    return dict(second=[t.bone("jaw", "tongue"), pale(t) * t.bone("low", "mid", "neck", "bib")], light=[t.emit, pale(t, 0.70, 0.5) * t.bone("jaw")],
+                accent=t.bone("bib") * t.cloth * (t.z < 0.95), dim=0.08 * t.bone("base"))
+
+
+def drill_nest(t):
+    """A black shell, its needles red, the two eyes on their stalks a glow."""
+    return dict(second=[t.bone("pipes") * step(0.50, 0.60, t.v), t.bone("shell") * pale(t), t.bone("horn", "fl"), t.bone("eye") * step(0.35, 0.5, t.v), pale(t) * t.bone("foot", "head")],
+                light=[t.emit, t.bone("eye") * step(0.66, 0.78, t.v)], accent=t.bone("neck", "ends") * t.cloth, dim=0.08 * t.bone("base"))
+
+
+RULES = {f.__name__: f for f in (wolf, snapper, quillback, croc, rhino, great_den, kennel, bone_altar, gnawer, bile_pump, mothling, whip_worm, drill_nest)}
 
 
 class Texels:

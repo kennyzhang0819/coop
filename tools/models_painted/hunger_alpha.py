@@ -199,7 +199,8 @@ def hunger_alpha(textures=True):
             ((0.30, 0.150, 0.770), (-1, 0.48, -0.10), 0.26, 0.16, (0.1, 1, 0.6), "neck"), ((0.28, 0.185, 0.670), (-1, 0.34, -0.50), 0.25, 0.15, (0.1, 1, 0.1), "neck")]
     m.add(flames(NECK, fire(NIGHT, "#2a1218", DEEP, (0.50, 0.68, 0.84, 0.96), lines=3), "ruff", seed=5))
     last = [p for p in m.parts if p.name == "brush"]
-    last[0].skins = [fire(NIGHT, "#22202a", "#8a8a8a", (0.3, 0.5, 0.72, 0.84), team=1.0)] * len(last[0].skins)
+    for p in last:
+        p.skins = [fire(NIGHT, "#22202a", "#8a8a8a", (0.3, 0.45, 0.50, 0.62), team=1.0)] * len(p.skins)
     m.name = "hunger_alpha"
     m.build(textures)
     return m
