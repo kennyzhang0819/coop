@@ -40,8 +40,6 @@ func _init() -> void:
 	var scheme: Dictionary = {} if said.old == "1" else Hd.Schemes.of({"scheme": said.of}) if said.of != "" else TRY
 	var stands := {}
 	var put := func(art: String, at: Vector2, turn: float) -> void:
-		if said.hand != "" and Hd.has("hunger_it") and false:
-			art = "hunger_it"
 		var n := Hd.make(art, board.units.Dyes.owner(0), 1.0, scheme)
 		board.add_child(n)
 		n.position = Vector3(at.x, ground.height_at(at), at.y)
