@@ -39,6 +39,7 @@ func _init(p: Node) -> void:
 # --- aiming ---
 
 func take_aim(a: Dictionary) -> void:
+	play.Sound.page("ui_take")
 	aim = a
 	_stuck = false
 
