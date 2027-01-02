@@ -32,11 +32,11 @@ func material(set_name: String) -> ShaderMaterial:
 		m.set_shader_parameter("turf", 1.0 if set_name == "painted/turf" else 0.0)
 		if set_name == "painted/turf":
 			m.set_shader_parameter("tiles", _land.tiles())
+			_land.lit(m)
 		m.set_shader_parameter("glow", 0.5 if set_name == "painted/ore" else (0.85 if set_name.ends_with("/lit") else 0.0))
 		m.set_shader_parameter("sinks", 1.0 if theme.has("steep") else 0.0)
 		if theme.has("day") and not set_name.ends_with("/lit") and set_name != "painted/ore":
-			m.set_shader_parameter("day", Kit.texture(_land.ground_art() + "day"))
-			m.set_shader_parameter("has_day", 1.0)
+			_land.lit(m)
 		if theme.has("under"):
 			m.set_shader_parameter("under_col", Color(String(theme.under)))
 		_skins[set_name] = m

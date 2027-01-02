@@ -17,7 +17,6 @@ D.STONE = [col(h) for h in ("#cfae88", "#c6a480", "#d5b892", "#b99674", "#c9ab8e
 D.PALE, D.DARK, D.STRAW = col("#e0c89e"), col("#a58468"), col("#c2ab72")
 D.MOSS, D.BED, D.EMBLEM, D.WEEDS = col("#a5894f"), col("#8d6c52"), "sun", 0.22
 D.MASS, D.SWELL = 0.03, 0.12
-COOL, FAR, WARM = np.array([0.87, 0.80, 0.76]), np.array([0.79, 0.73, 0.73]), np.array([1.06, 0.965, 0.82])
 
 SAND, LIT, DEEP = col("#e2caa4"), col("#f0dcb6"), col("#d6b992")
 CLAY = col("#d3ab86")
@@ -144,13 +143,8 @@ def shapes(c):
         k = np.clip((c.x - x0) * sx + (c.y - y0) * sy, 0, l * (sx * sx + sy * sy)) / (sx * sx + sy * sy)
         d = np.hypot(c.x - x0 - sx * k, c.y - y0 - sy * k) - wide * (1 - q * k / l) + (n3 - 0.5) * 0.12
         shade = np.maximum(shade, step(0.10, -0.10, d))
-    off = way
-    for q in G.PLAN.get("floors", []) + G.PLAN.get("squares", []):
-        off = np.minimum(off, np.hypot(c.x - q[0], c.y - q[1]) - q[2])
     full = np.ones(g.shape)
-    warm = np.maximum(D.lights(c, G.PLAN, n2), step(0.44, 0.74, pool) * 0.45)  # open sand lies in the sun
-    day = mix(mix(COOL * full, FAR, step(2.5, 8.0, off + (n2 - 0.5) * 3)), WARM, warm)
-    light = day * mix(full, np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(full, G.SHADE, shade)
+    light = mix(full, np.array([0.50, 0.62, 0.76]), deep * 0.7) * mix(full, G.SHADE, shade)
     wet_ = step(0.0, 0.25, far)
 
     def after(shaded):
@@ -169,7 +163,7 @@ def shapes(c):
     for _, x0, y0 in G.PLAN["camps"]:
         trod = np.maximum(trod, step(4.3, 3.0, np.hypot((c.x - x0) / 1.1, (c.y - y0) / 0.9) + (n2 - 0.5) * 1.5))
     return after(g * light), sun, {"way": way, "near": near, "rock": rock, "up": up, "shade": shade, "n1": n1, "on_way": on_way, "lie": lie,
-                                   "base": g, "light": light, "after": after, "day": day, "trod": trod, "grass": mix(col("#b09a5c") * full, col("#9a9058"), n1)}
+                                   "base": g, "light": light, "after": after, "trod": trod, "grass": mix(col("#b09a5c") * full, col("#9a9058"), n1)}
 
 
 def details(c, img, way, near, rock, up, shade, n1):

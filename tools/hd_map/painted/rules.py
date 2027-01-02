@@ -1,5 +1,5 @@
 """Lays out a painted land from its cells by rules, so that a map takes hours: roads where armies go, a floor at every place that matters,
-steps on ramps, where roads are whole, pools of light, and islands for scenes. What it gives are the keys of the plan that drawn.py and
+steps on ramps, where roads are whole, and islands for scenes. What it gives are the keys of the plan that drawn.py and
 scenes.py read; a map's own plan script takes them and mends the finest places by hand.
 python3.13 tools/hd_map/painted/rules.py <map.json> <picture.png> shows it."""
 import heapq
@@ -178,19 +178,8 @@ class Land:
                 squares.append([f[0], f[1], round(f[2] * 0.78, 2), int(r.integers(-44, 45)), round(f[3] + 0.04, 2)])
         k["boards"] = [[[round(r["foot"][0] - r["up"][0] * 0.3, 2), round(r["foot"][1] - r["up"][1] * 0.3, 2)], r["up"], r["long"] + 0.6, r["wide"], 1.2] for r in self.ramps]
         k["paving"] = [[self.w / 2, self.h / 2, 900, 0.42]] + [[f[0], f[1], round(f[2] * 2.9, 1), 0.86] for f in floors] + [[s[0], s[1], 13, 0.9] for s in squares] + [[*r["head"], 11, 0.8] for r in self.ramps]
-        k["lights"] = [[f[0], f[1] + 0.8, round(f[2] * 1.55, 1), 1.0 if f[2] > 5 else 0.9] for f in floors] + [[s[0], s[1], 7.5, 0.95] for s in squares] + [[(r["foot"][0] + r["head"][0]) / 2, (r["foot"][1] + r["head"][1]) / 2, 7.5, 0.75] for r in self.ramps]
-        k["lights"] += self._rest(k["lights"])
         k["islands"] = self.islands()
         return k
-
-    def _rest(self, lights, apart=17):
-        """A few more pools where a wide floor has none."""
-        out = []
-        r = np.random.default_rng(3)
-        for x, y in r.uniform(0, 1, (4000, 2)) * [self.w, self.h]:
-            if self.free[int(y), int(x)] > 5 and all(math.hypot(x - q[0], y - q[1]) > apart + q[2] * 0.4 for q in lights + out):
-                out.append([round(float(x), 1), round(float(y), 1), round(float(r.uniform(5.5, 7.5)), 1), 0.55])
-        return out
 
     def trails(self, spots, floors, seed=5, apart=11):
         """Footpaths from places off the road to the nearest road, over open ground of one height: [{wide, line}]."""
@@ -262,8 +251,6 @@ def show(land, k, path):
     col = np.array([[30, 30, 36], [82, 104, 66], [140, 150, 104], [170, 140, 90], [96, 96, 140]], np.uint8)
     im = Image.fromarray(np.kron(col[land.C], np.ones((s, s, 1), np.uint8)))
     d = ImageDraw.Draw(im, "RGBA")
-    for x, y, q, e in k["lights"]:
-        d.ellipse([(x - q) * s, (y - q * 0.8) * s, (x + q) * s, (y + q * 0.8) * s], fill=(255, 230, 120, int(70 * e)))
     for r in k["roads"]:
         d.line([(x * s, y * s) for x, y in r["line"]], fill=(210, 190, 150, 255), width=int(r["wide"] * 2 * s))
     for f in k["floors"]:
