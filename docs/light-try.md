@@ -21,4 +21,8 @@ The owner on those: "can u try a version where u smear less but more than tbe ve
 
 The moor: ![from above](images/light/moor_c_all.jpg) ![a base and a ramp](images/light/moor_c_near.jpg)
 
+The foundry: ![from above](images/light/foundry_c_all.jpg) ![a base and a ramp](images/light/foundry_c_near.jpg)
+
+The mesa: ![from above](images/light/mesa_c_all.jpg) ![a base and a ramp](images/light/mesa_c_near.jpg)
+
 Made by `tools/hd_map/painted/relight.py <map> <c1|c2|smeared|removed>`, which takes the old light out of the baked ground and lays the new one on. In all but now lamps are also weaker from afar.
