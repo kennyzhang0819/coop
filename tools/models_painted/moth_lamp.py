@@ -5,7 +5,7 @@ from fort_bits import *
 TOP = V(0.0, 0.0, 2.02)                       # the foot of the lantern
 WRIST = V(0.03, 0.02, 1.62)
 MOTHS = 5
-FLIGHT = [(0.78, 2.15, 0.00), (0.68, 2.55, 0.23), (0.84, 2.35, 0.43), (0.62, 2.78, 0.61), (0.80, 2.45, 0.80)]    # how far out, how high, where on its round
+FLIGHT = [(0.62, 2.15, 0.00), (0.58, 2.55, 0.23), (0.64, 2.35, 0.43), (0.52, 2.78, 0.61), (0.60, 2.45, 0.80)]    # how far out, how high, where on its round
 
 
 def coat(c):

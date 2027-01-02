@@ -89,7 +89,9 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var team := 0
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
-	if kind.get("src", "-") == "": # guards of the camps are nobody's
+	if name.begins_with("bone_hedge"): # a wall of many: one of its looks has a hat band, no more
+		pass
+	elif kind.get("src", "-") == "" and kind.get("race", "") != "blight": # guards of the camps are nobody's
 		_want(team == 0, name + ": wears an owner's colour and has none")
 	else:
 		_want(team > 40, name + ": nothing in the owner's colour")

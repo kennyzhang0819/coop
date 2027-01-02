@@ -47,7 +47,7 @@ def hedge(m, look):
             out.append(femur(at + (0, 0, 0.02), at + lean + (0, 0, h), rnd.uniform(0.072, 0.092), tone(), 5).on(n))
         for k, z in enumerate((0.34, 0.74)):
             s_ = 1 if k else -1
-            P = [u * t + o * (0.945 + s_ * 0.06 * math.cos(t * math.pi / 0.42)) + V(0, 0, z + 0.10 * math.sin(t * 2.2 + side)) for t in (-1.02, -0.84, -0.63, -0.42, -0.21, 0.0, 0.21, 0.42, 0.63, 0.84, 1.02)]
+            P = [u * t + o * (0.945 + s_ * 0.06 * math.cos(t * math.pi / 0.42)) + V(0, 0, z + 0.10 * math.sin(t * 2.2 + side)) for t in (-1.0, -0.84, -0.63, -0.42, -0.21, 0.0, 0.21, 0.42, 0.63, 0.84, 1.0)]
             out.append(limb(P, [(0.050, 0.060)] * 11, (4, 10), (20, 110), tone(), up=(0, 0, 1)).on("low").set(name="rib", soft=70, reach=0.04, dens=0.8))
     # the top: skulls, as clipped leaves lie, with one thing a look
     free = {0: None, 1: (-0.55, 0.0), 2: (0.52, 0.45)}[look]
@@ -80,6 +80,7 @@ def hat(at):
 
 def make(name, look, textures):
     m = Model(name, "blight", size=512)
+    m.zoom = 0.96
     m.info["quarters"] = True
     m.add(hedge(m, look))
     clips(m)
