@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
 // smoke and steam as a painter has them: round puffs in two tones with an edge, that rise, go with the wind, and are eaten
 // away from their rim. INSTANCE_CUSTOM: its turn in the round, seconds it lives, how high it rises, its size; COLOR: tint, how dense
 uniform sampler2D clouds : filter_linear_mipmap, repeat_enable;
+instance uniform float thick = 1.0; // less where a fire dies down (view/hd_painted/gate.gd)
 uniform vec2 wind = vec2(0.62, -0.20);
 varying float age;
 varying float own;
@@ -44,5 +45,5 @@ void fragment() {
 	float k = smoothstep(0.0, 0.05, d) * smoothstep(0.0, 0.10, age);
 	vec3 c = mix(tint.rgb * 0.72, tint.rgb, smoothstep(0.02, 0.10, up + n * 0.6));
 	ALBEDO = fogged(nightly(c), at);
-	ALPHA = k * tint.a * (1.0 - 0.75 * smoothstep(0.2, 1.0, age));
+	ALPHA = k * thick * tint.a * (1.0 - 0.75 * smoothstep(0.2, 1.0, age));
 }
