@@ -1774,6 +1774,7 @@ func _show_falls() -> void: # after the pools of a frame were emptied, before th
 	_show_risen()
 	_show_runs(get_process_delta_time())
 	_show_during(get_process_delta_time())
+	units.breaks.pall(self, units.by_id, _passed)
 	hearths.show_all(world, _passed)
 	trains.show_all(world, _passed)
 	leaders.show_all(world, _passed)

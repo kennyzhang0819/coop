@@ -991,6 +991,16 @@ func _on_act(e: Dictionary) -> void:
 	units.acts.begin(e, world.tick)
 
 
+func _on_cheer(e: Dictionary) -> void:
+	units.cheer(e.u, world.tick)
+
+
+func _on_ring_lost(_e: Dictionary) -> void:
+	for id: int in units.by_id:
+		if units.by_id[id].kind == "fort_keep":
+			units.ring(id)
+
+
 func _on_trained(e: Dictionary) -> void:
 	if not sees(e.pos):
 		return

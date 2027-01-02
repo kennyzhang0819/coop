@@ -38,6 +38,10 @@ def tower(m, s, r, top, gun):
             out.append(poly(np.array(v), f, 0.03, round_masonry((0, 0, 0), r, s)).on(b).set(name="tooth", dens=0.8))
             j = n_ * (r * 0.90)
             out.append(timber(j + V(0, 0, top - 0.85), n_ * R1 * 0.94 + V(0, 0, top - 0.12), 0.07).on(b))
+    pole = V(-r * 0.72, r * 0.72, top)
+    out.append(limb([pole - (0, 0, 0.1), pole + (0, 0, 2.1)], [0.05, 0.035], (6, 2), (20, 50), boards(WOOD, 0.3), up=(1, 0, 0)).on("deck2").set(name="pole", dens=0.6))
+    f, _ = pennant(m, tuple(pole + V(0, 0, 2.1)), "deck2", 1.15, 0.42, "pen")
+    out += [f, lathe([(-0.02, 0.0), (0.0, 0.07), (0.07, 0.06), (0.24, 0.0)], 7, 28, gold(), 0.004, "z").move(*(pole + V(0, 0, 2.1))).on("deck2").set(name="tip", dens=0.6)]
     if gun:
         out += bombard(m)
         m.bone("flag", (-0.02, -r * 0.97, top - 0.35), "up0")
@@ -86,6 +90,7 @@ def clips(m, r, top, gun):
             topple(p, "turn", after(s, 0.25, 0.95), (0.55, -0.75, -4.2), (38, 52, 30), 1.2)
 
     def idle(p, t):
+        p.turn("pen0", z=7 * wave(t, 3), y=4 * wave(t, 2, 0.1)).turn("pen1", z=14 * wave(t, 3, 0.8), y=5 * wave(t, 4, 0.3))
         if gun:
             p.turn("barrel", y=-6 + 2 * wave(t, 1))
             p.turn("flag", x=-1.5 + 1.5 * wave(t, 2), z=wave(t, 1))

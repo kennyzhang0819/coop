@@ -2,9 +2,9 @@
  "faction": "humans",
  "height": 4.35,
  "wide": 6.0,
- "tris": 1400,
- "parts": 20,
- "bones": 15,
+ "tris": 1504,
+ "parts": 22,
+ "bones": 16,
  "fronts": true,
  "fires": [
   [

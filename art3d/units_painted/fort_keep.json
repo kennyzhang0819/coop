@@ -2,9 +2,9 @@
  "faction": "humans",
  "height": 10.22,
  "wide": 8.98,
- "tris": 5756,
- "parts": 73,
- "bones": 30,
+ "tris": 6220,
+ "parts": 81,
+ "bones": 31,
  "fires": [
   [
    3.2,
@@ -37,6 +37,18 @@
   },
   "rise": {
    "seconds": 2.0,
+   "loop": false
+  },
+  "ring": {
+   "seconds": 6.0,
+   "loop": false
+  },
+  "ring1": {
+   "seconds": 6.0,
+   "loop": false
+  },
+  "ring2": {
+   "seconds": 6.0,
    "loop": false
   }
  }

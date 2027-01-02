@@ -13,6 +13,17 @@ static var facts := {} # name -> what its .json says
 static var _models := {}
 static var _looks := {} # name -> [names]
 static var _maps := {}
+static var _thin := {}
+const HOLE := """	if (hole.w > 0.0 && !IN_SHADOW_PASS) {
+		vec3 he = (VIEW_MATRIX * vec4(hole.xyz, 1.0)).xyz;
+		float off = length(VERTEX.xy / VERTEX.z - he.xy / he.z) * -he.z;
+		vec2 q = floor(mod(FRAGCOORD.xy, 4.0)), a = mod(q, 2.0), b = floor(q * 0.5);
+		float dot_at = (4.0 * mod(2.0 * a.x + 3.0 * a.y, 4.0) + mod(2.0 * b.x + 3.0 * b.y, 4.0) + 0.5) / 16.0;
+		if (VERTEX.z > he.z + 0.6 && dot_at < hole.w * (1.0 - smoothstep(1.8, 3.6, off))) {
+			discard;
+		}
+	}
+"""
 static var _paints := {}
 
 
@@ -155,14 +166,27 @@ static func _stance(model: Node3D) -> void:
 	s.reset_bone_poses()
 
 
+## The same paint for what may stand before a hero: `hole` takes dots out of it round where he is (xyz, in the world) as far as w says.
+## A shader of its own, since a shader that can drop a dot is slower for everybody.
+static func thinner(s: Shader) -> Shader:
+	if not _thin.has(s):
+		var t := Shader.new()
+		t.code = s.code.replace('#include "', '#include "res://view/shaders3d/') \
+			.replace("void vertex() {", "instance uniform vec4 hole : instance_index(12) = vec4(0.0);\n\nvoid vertex() {") \
+			.replace("void fragment() {", "void fragment() {\n" + HOLE)
+		_thin[s] = t
+	return _thin[s]
+
+
 static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 	var key := "%s|%s|%.2f" % [name, owner.to_html(), tone]
 	if not _paints.has(key):
 		var mat := ShaderMaterial.new()
-		mat.shader = PAINTED if _is_painted(name) else SHADER
+		var high: bool = has(name) and facts[name].has("stays")
+		mat.shader = (thinner(PAINTED) if high else PAINTED) if _is_painted(name) else SHADER
 		if _is_painted(name):
 			mat.next_pass = ShaderMaterial.new()
-			mat.next_pass.shader = INK
+			mat.next_pass.shader = thinner(INK) if high else INK
 			mat.next_pass.set_shader_parameter("skin", _map(name + "_a"))
 			mat.next_pass.set_shader_parameter("owner", owner)
 			mat.set_shader_parameter("tall", float(facts[name].height) if has(name) else 2.0)

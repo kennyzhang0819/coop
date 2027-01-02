@@ -42,6 +42,8 @@ def archer(textures=True):
     grow(m, {"blade": (1.25, 1.5, 1.0), "knee": 1.08, "buckle": 1.25})
     import archer_stim
     archer_stim.more(m)
+    import wall_clips
+    wall_clips.people(m)
     m.info["look"] = {"head": 0.8}
     m.build(textures)
     return m
