@@ -1,0 +1,40 @@
+{
+ "faction": "plants",
+ "height": 0.83,
+ "wide": 0.82,
+ "tris": 1736,
+ "parts": 6,
+ "bones": 8,
+ "stride": 0.632,
+ "clips": {
+  "idle": {
+   "seconds": 2.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.333,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.5,
+   "loop": false,
+   "hit": 0.16
+  },
+  "hit": {
+   "seconds": 0.267,
+   "loop": false
+  },
+  "rise": {
+   "seconds": 0.7,
+   "loop": false
+  },
+  "death": {
+   "seconds": 0.9,
+   "loop": false,
+   "fades": [
+    0.45,
+    0.9
+   ]
+  }
+ }
+}

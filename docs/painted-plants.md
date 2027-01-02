@@ -256,6 +256,18 @@ A winding stalk with three bells of lily of the valley, and four cupped leaves t
 
 A pitcher plant with a fat lip of the owner's colour and sap inside. In its mouth sits a tree frog and holds on to the lip: its eyes are why nobody hides here. `idle`: it breathes, he looks left and right, and once the lid claps at a fly. `attack`: it is already full as the clip begins (the shot leaves at once), spits with its whole body, and the frog ducks. It turns to whom it shoots (`TURNS` in `view/units3d.gd`). Death: it sags like a sack, and the frog leaps out. Weak: from behind one sees only the lid and the belly.
 
+## Underneath, and its Puffs
+
+![Among its Puffs, in the game](images/units/underneath.jpg)
+
+One of the three heroes of the Last Stand ([sketch](sketches.md)). Black green, acid green and the light, no fourth colour, no owner's gold, and nowhere a face, so no dot in the middle of the cap either. `tools/models_painted/underneath.py`, `underneath_motion.py`; the Puffs `puff.py`, `puff_motion.py`, with three looks.
+
+- **Seen from above the cap is the silhouette**: a lip of light round a black field, a bite gone from the edge, rays no two of which begin at the same place. The hem of the veil lies round it as a second, torn ring.
+- **Eight sectors with two joints each** (`rim`, `lip`): it beats like a jellyfish as it walks, gathers and shoots on, and for the Great Fruiting it turns itself inside out, with the same again, small, standing in the midst (`inner`, asleep at a hundredth of its size).
+- **Clips**: `idle`, `walk` (3.4 cells a second), `attack` (the cap as a whip), `cast_cap`, `take_root` and `rooted` (as long as it stands so), `cap_ring`, `fruiting`, `hit`, `rise` (the ground bulges, then the cap), `death` (as an ink cap goes).
+- **Dark things** need `brush.TONES` lowered: by rule no colour may be black, and here one has to be.
+- **The Puffs** run in two hops, throw themselves cap first, swell and burst. 1700 to 2000 triangles, seven or eight bones, pictures of 256.
+
 ## The Gardener, who leads them
 
 ![As she stands on the prepare screen, without the owner's cloth](../art/hud/people/gardener.webp)
