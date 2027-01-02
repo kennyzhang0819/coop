@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## What the HUD has to show and do, asked for in lists; stroke.gd only says where it lies and how it looks. docs/hud.md
 
+const Sound := preload("res://view/sound/sound.gd")
 const Brush := preload("res://view/hud/brush.gd")
 const Units := preload("res://view/units3d.gd")
 const Economy := preload("res://sim/economy.gd")
@@ -154,7 +155,7 @@ func begin() -> void:
 func bare(on: bool) -> void:
 	for p: Control in _parts:
 		if p != menu:
-			p.visible = not on
+			p.visible = not on and not (stands() and p in [panel, card, build, goals])
 	play.marks.visible = not on
 
 
@@ -214,6 +215,7 @@ func press(p: Vector2, down: bool, e: InputEventMouseButton) -> void:
 	var was := held
 	held = ""
 	if not s.is_empty() and s.id == was and s.has("act"):
+		Sound.page("ui_tick")
 		if s.get("wants", false):
 			s.act.call(e)
 		else:
@@ -233,6 +235,7 @@ func state(id: String, r: Rect2) -> int:
 func error(s: String) -> void:
 	if s != "" and s != "?":
 		over.error(s)
+		Sound.page("ui_no")
 
 
 func tell(s: String, pic: String, col: Color, at: Vector2) -> void:

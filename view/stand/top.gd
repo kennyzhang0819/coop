@@ -80,7 +80,7 @@ func _defence(d: Dictionary, r: Rect2) -> void:
 	var fresh := 1.0 - clampf((now - was[1]) / 900.0, 0.0, 1.0)
 	var broken: bool = d.state == "broken"
 	var col: Color = Brush.DIM if broken else Brush.life(d.life)
-	Brush.text(self, Vector2(r.get_center().x, r.end.y + px(10)), d.name, hud.font_px(13), Color(Brush.DIM, 0.6) if broken else Brush.CREAM.lerp(Brush.BAD, fresh), 0, true, true)
+	Brush.text(self, Vector2(r.get_center().x, r.end.y + px(10)), _short(d.name), hud.font_px(13), Color(Brush.DIM, 0.6) if broken else Brush.CREAM.lerp(Brush.BAD, fresh), 0, true, true)
 	draw_rect(r.grow(px(1.5)), Color(0.05, 0.04, 0.05, 0.8))
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(d.life, 0.0, 1.0), r.size.y)), col.lerp(Color.WHITE, 0.5 * fresh))
 	if d.get("ring", 1) > 1 and not broken: # the second wall of that side: a double edge
@@ -91,6 +91,11 @@ func _defence(d: Dictionary, r: Rect2) -> void:
 			draw_polyline(PackedVector2Array([Vector2(x, r.position.y - px(2)), Vector2(x + px(3), r.position.y + r.size.y * 0.4), Vector2(x - px(2), r.position.y + r.size.y * 0.65), Vector2(x + px(1), r.end.y + px(2))]), Color(0.05, 0.04, 0.05), px(2), true)
 	spots.append({"r": r.grow_individual(0, px(4), 0, px(16)), "id": "defence_%s" % d.id, "act": stand.play.look.bind(d.p),
 		"tip": func() -> Dictionary: return {"name": d.name, "text": "Broken" if broken else "", "lines": [] if broken else [["Health", "%d%%" % ceili(d.life * 100.0)]]}})
+
+
+## Under a bar "The inner north gate" is "Inner north".
+static func _short(s: String) -> String:
+	return s.trim_prefix("The ").trim_suffix(" gate").capitalize()
 
 
 ## To what cracks or falls off the screen.
@@ -107,7 +112,7 @@ func _arrows() -> void:
 		var b := px(40)
 		draw_circle(at, b * (0.62 + 0.10 * beat), Color(Brush.BAD, 0.25 * a), true, -1.0, true)
 		Brush.frame(self, "a_dab", Rect2(at - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, a))
-		Brush.picture(self, Brush.icon("building"), Rect2(at - Vector2(b, b) * 0.34, Vector2(b, b) * 0.68), Color(1, 1, 1, a))
+		Brush.picture(self, Brush.icon(("keep" if str(q.id) == "keep" else "gate") + ("_broken" if q.broke else "")), Rect2(at - Vector2(b, b) * 0.34, Vector2(b, b) * 0.68), Color(1, 1, 1, a))
 		draw_circle(at, b * 0.52, Color(Brush.BAD, a), false, px(2.5), true)
 		var way := (s - Vector2.ZERO).normalized() if s.length() > 0.0 else Vector2.UP
 		var tip_ := at + way * b * 0.95
