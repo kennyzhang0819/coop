@@ -66,7 +66,7 @@ A hero in a fortress with three gates, 80 allies, 350 enemies kept up on three r
 |---|---|---|---|---|
 | ways that end at the wall, the crowd idle before it | 4.1 | 5.5 | 6.3 | 9.0 |
 | all hit the gates, as first written | 8.0 | 11.2 | 12.7 | 14.1 |
-| now | MEAN |
+| now | 4.4 | 5.8 | 7.5 | 9.0 |
 
 What did it: who waits behind others sleeps up to four seconds; before a wall nobody looks round for a target at every step (`u.dull`); who cannot be got at is thrown out before it is measured; who goes for a gate keeps to it, and does not ask for his way to the keep in between.
 
