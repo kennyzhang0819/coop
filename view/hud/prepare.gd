@@ -253,7 +253,7 @@ func _figure(me: String) -> void:
 		return
 	var t := Brush.tex("people/" + me)
 	if t == null:
-		Brush.picture(menu, Brush.kind(Defs.UNITS[Defs.COMMANDERS[me].hall].art), show.grow(-120 * k))
+		Brush.picture(menu, _stands_in(me), show.grow(-120 * k))
 		return
 	# his picture shows People.WHOLE: laid so that it has the figure's place and size
 	var cut := _cut()
@@ -308,6 +308,13 @@ func _away() -> void:
 	_who = ""
 
 
+## For a commander without a portrait: his hero, or else his hall.
+static func _stands_in(me: String) -> String:
+	var c: Dictionary = Defs.COMMANDERS[me]
+	var hero: String = Brush.kind(Defs.UNITS[c.hero.kind].art) if c.get("hero") is Dictionary else ""
+	return hero if hero != "" and Brush.tex(hero) != null else Brush.kind(Defs.UNITS[c.hall].art)
+
+
 ## In a window higher than 16:9 more of him is seen instead of a larger one, who would stand over the left half.
 func _cut() -> Array:
 	var v: Vector2 = menu.hud.view
@@ -331,6 +338,8 @@ func _tiles(me: String, x: float, y: float) -> void:
 			if t != null:
 				var high := t.get_height() * 0.40
 				menu.draw_texture_rect_region(t, r, Rect2(t.get_width() * 0.52 - high * 98 / 130 / 2.0, t.get_height() * 0.015, high * 98 / 130, high), q[1])
+		if Brush.tex("people/" + all[i]) == null: # no portrait yet
+			Brush.picture(menu, _stands_in(all[i]), r.grow(-4 * k), tint)
 		fade(Rect2(r.position + Vector2(0, r.size.y * 0.72), Vector2(r.size.x, r.size.y * 0.28)), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7))
 		Brush.edge(menu, r, Brush.GOLD if on else Color(Brush.CREAM, 0.5 if st > 0 else 0.22), (3.0 if on else 1.5) * k)
 		text(x + i * 112.0 + 90, y + 117, str(Profile.level(all[i])), 17, Brush.GOLD if on else Brush.CREAM, 1, true, true)
