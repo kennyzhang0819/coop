@@ -36,5 +36,12 @@
 "fern_glaives":{"name":"Double Glaives","icon":"volley","k":"D","cost":[100,100],"time":100,"text":"Glaive Ferns attack 45% faster.","for":["glaive_fern"]},
 "storm":{"name":"Spore Storm","icon":"storm","k":"F","cost":[200,200],"time":79,"text":"Sporecallers can call a Spore Storm.","for":["sporecaller"]},
 "dark_blink":{"name":"Shadow Step","icon":"shadow_step","k":"Z","cost":[100,100],"time":100,"text":"Nightthorns can blink.","for":["nightthorn"]},
-"long_reeds":{"name":"Long Reeds","icon":"watch","k":"X","cost":[150,150],"time":100,"text":"Sun Reeds have +2 range.","for":["sun_reed"],"req":"loom"}
+"long_reeds":{"name":"Long Reeds","icon":"watch","k":"X","cost":[150,150],"time":100,"text":"Sun Reeds have +2 range.","for":["sun_reed"],"req":"loom"},
+"hunger_attack":{"name":"Sharper Teeth","icon":"attack","k":"Q","levels":3,"cost":[100,100],"step":[50,50],"time":114,"text":"+1 step of weapon damage.","step_time":21.5},
+"hunger_armor":{"name":"Black Hide","icon":"hold","k":"W","levels":3,"cost":[150,150],"step":[50,50],"time":114,"text":"+1 armor.","step_time":21.5},
+"hunger_legs":{"name":"Long Legs","icon":"dash","k":"E","cost":[100,100],"time":79,"text":"Packs move 60% faster.","for":["hunger_pack"],"gives":{"speed":1.6}},
+"hunger_shells":{"name":"Old Shells","icon":"rampart","k":"X","cost":[100,100],"time":64,"text":"Shellbacks have a third more health.","for":["hunger_shell"],"gives":{"hp":1.33}},
+"hunger_reach":{"name":"Long Quills","icon":"volley","k":"C","cost":[100,100],"time":64,"text":"Quills have +1 range.","for":["hunger_quill"],"gives":{"reach":1}},
+"hunger_spines":{"name":"Long Spines","icon":"bore","k":"Z","cost":[150,150],"time":57,"text":"Lurks have +2 range.","for":["hunger_lurk"],"gives":{"reach":2},"also":["hunger_lurk_set"]},
+"hunger_plates":{"name":"Horn Plating","icon":"heavy","k":"C","cost":[150,150],"time":79,"text":"Old Horns have +2 armor.","for":["hunger_horn"],"gives":{"armor":2}}
 }

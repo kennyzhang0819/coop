@@ -61,7 +61,7 @@ static func missions() -> Array:
 		if not f.ends_with(".json"):
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
-		if d.has("name") and d.has("map"):
+		if d.has("name") and d.has("map") and not d.has("hidden"):
 			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
