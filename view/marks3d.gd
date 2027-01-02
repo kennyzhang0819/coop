@@ -504,7 +504,7 @@ func _ghost(kind: String, mid: Vector2, ok: int) -> void:
 		_no_ghost()
 		_ghost_of = kind
 		_ghost_ok = -1
-		ghost = Units.body(play.world.Defs.UNITS[kind].art)
+		ghost = Units.body(play.world.Defs.UNITS[kind].art, Units.Hd.Schemes.of(play.world.Defs.UNITS[kind]))
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != ok:

@@ -364,7 +364,7 @@ func _stand(u: RefCounted) -> Dictionary:
 		var fine: bool = o.fine
 		var look: String = Hd.pick(u.d.art, _which(u)) if fine else u.d.art
 		var dye := dye_of(look, u.owner)
-		var m := Hd.make(look, dye, tone) if fine else _model(look)
+		var m := Hd.make(look, dye, tone, Hd.Schemes.of(u.d)) if fine else _model(look)
 		assert(m != null, "no model of " + u.d.art)
 		o.n = m if fine else m.duplicate()
 		if _larger(u) != 1.0:
@@ -679,8 +679,8 @@ static func facts_of(art: String) -> Dictionary:
 
 
 ## One of its own to show, without an owner.
-static func body(art: String) -> Node3D:
-	return Hd.make(art, dye_of(art, 0)) if Hd.has(art) else _model(art).duplicate()
+static func body(art: String, scheme := {}) -> Node3D:
+	return Hd.make(art, dye_of(art, 0), 1.0, scheme) if Hd.has(art) else _model(art).duplicate()
 
 
 static func _model(art: String) -> Node3D:

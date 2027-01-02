@@ -5,6 +5,7 @@ extends RefCounted
 const SHADER := preload("res://view/shaders3d/unit_hd.gdshader")
 const PAINTED := preload("res://view/shaders3d/unit_painted.gdshader")
 const INK := preload("res://view/shaders3d/unit_ink.gdshader")
+const Schemes := preload("res://view/schemes.gd")
 
 static var DIR := "res://art3d/units_hd/" # tools look elsewhere
 static var PAINTED_DIR := "res://art3d/units_painted/"
@@ -36,7 +37,7 @@ static func _dir(name: String) -> String:
 
 
 ## A new one, in its owner's colour.
-static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
+static func make(name: String, owner: Color, tone := 1.0, scheme := {}) -> Node3D:
 	if not _models.has(name):
 		_models[name] = load_plain(name)
 		if _models[name] != null:
@@ -46,7 +47,7 @@ static func make(name: String, owner: Color, tone := 1.0) -> Node3D:
 	if _models[name] == null:
 		return null
 	var node: Node3D = _models[name].duplicate()
-	var mat := paint(name, owner, tone)
+	var mat := paint(name, owner, tone, scheme)
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		m.set_surface_override_material(0, mat) # not material_override: that is what cloaks and stasis put over it
 	return node
@@ -155,8 +156,8 @@ static func _stance(model: Node3D) -> void:
 	s.reset_bone_poses()
 
 
-static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
-	var key := "%s|%s|%.2f" % [name, owner.to_html(), tone]
+static func paint(name: String, owner: Color, tone := 1.0, scheme := {}) -> ShaderMaterial:
+	var key := "%s|%s|%.2f|%s" % [name, owner.to_html(), tone, scheme.get("id", "")]
 	if not _paints.has(key):
 		var mat := ShaderMaterial.new()
 		mat.shader = PAINTED if _is_painted(name) else SHADER
@@ -171,6 +172,8 @@ static func paint(name: String, owner: Color, tone := 1.0) -> ShaderMaterial:
 		mat.set_shader_parameter("stuff", _map(name + "_m"))
 		mat.set_shader_parameter("owner", owner)
 		mat.set_shader_parameter("tone", tone)
+		if not scheme.is_empty() and FileAccess.file_exists(_dir(name) + name + "_s.dds"):
+			Schemes.wear(mat, _map(name + "_s"), scheme)
 		_paints[key] = mat
 	return _paints[key]
 

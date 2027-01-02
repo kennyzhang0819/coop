@@ -1,11 +1,14 @@
-"""An experiment (docs/schemes.md): out of a painted unit as it is, without baking anything, the picture by which any commander can colour it.
-python3.13 tools/scheme_masks.py <out folder> wolf mothling ...   ->   <out>/<art>_s.png
+"""Out of a painted unit as it is, without baking anything, the picture by which a commander's colours go on it (docs/schemes.md).
+python3.13 tools/scheme_masks.py wolf great_den ...   ->   art3d/units_painted/<art>_s.dds   (out=<folder>: as .png there, to look at)
 red: light and shade, 128 is the colour itself. green: how much of it is the second colour. blue: the light. alpha: 255 less the player's accent.
+Light and accent both full: cut away, for cloth and flags that nobody here wears.
 Each unit needs a few words of its own (RULES): which bones, tones and places are the second colour, the light, the accent; the rest is the first."""
 import json
 import os
 import struct
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image
@@ -15,43 +18,122 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 
-def rules_wolf(t):
-    """Hide black; ribs, throat and the points of the mane red; eyes and fangs the light; the end of the tail the accent."""
-    rib = t.bone("rib")
-    mouth = t.hue(0, 0.09) * (t.sat > 0.30) * t.bone("head", "jaw")
-    mane = t.cloth * step(0.50, 0.66, t.v)                                                        # its roots stay black
-    fang = step(0.78, 0.83, t.v) * step(0.30, 0.22, t.sat) * t.bone("head", "jaw")
-    return dict(second=np.max([mane, rib, mouth], 0), light=np.maximum(t.emit, fang), accent=t.bone("tail3", "tail2") * step(-0.56, -0.60, t.x))
+def pale(t, v=0.56, sat=0.34):
+    """Bone, horn, teeth."""
+    return step(v - 0.05, v + 0.03, t.v) * step(sat + 0.05, sat - 0.05, t.sat)
 
 
-def rules_mothling(t):
-    """Fur and wings white; bands, socks, feelers, rims and the bow teal; eyes and the rings on the wings the light; the band round the neck the accent."""
-    dark = step(0.43, 0.36, t.v)
-    return dict(second=np.max([dark, t.cloth, t.bone("feel"), t.hue(0.02, 0.09) * (t.sat > 0.55) * 1.0], 0), light=t.emit, accent=t.cloth * step(0.345, 0.335, t.z))
+def gum(t):
+    return t.hue(0, 0.09) * (t.sat > 0.30)
 
 
-def marks_wolf(t, r):
-    """Drawn by place: a red bridge that splits over the brows, lips, and heat under the belly and on the claws."""
+def wolf(t):
+    """Hide black; ribs, throat and the points of the mane red, a red bridge that splits over the brows; eyes and fangs the light; the end of the tail the accent."""
     y, face = np.abs(t.y), t.bone("head")
     bridge = step(0.030, 0.022, np.abs(y - 0.010 - 0.16 * np.clip(0.66 - t.x, 0, 1))) * step(0.700, 0.715, t.z) * step(0.47, 0.50, t.x)
     lip = step(0.700, 0.690, t.z + 0.10 * (t.x - 0.60)) * step(0.030, 0.045, y) * step(0.50, 0.54, t.x)
-    claw = t.bone("paw") * step(0.55, 0.65, t.v)
-    r["second"] = np.max([r["second"], face * bridge, face * lip, claw], 0)
-    r["dim"] = 0.12 * t.bone("leg", "fore", "shin", "paw")
-    return r
+    fang = step(0.78, 0.83, t.v) * step(0.30, 0.22, t.sat) * t.bone("head", "jaw")
+    return dict(second=[t.cloth * step(0.50, 0.66, t.v), t.bone("rib"), gum(t) * t.bone("head", "jaw"), face * bridge, face * lip, t.bone("paw") * step(0.55, 0.65, t.v)],
+                light=[t.emit, fang], accent=t.bone("tail3", "tail2") * step(-0.56, -0.60, t.x), dim=0.12 * t.bone("leg", "fore", "shin", "paw"))
 
 
-def marks_mothling(t, r):
-    """Clean bands round the belly, and dark round the eyes."""
+def snapper(t):
+    """A black shell whose plates have red in the middle, as coals lie in ash; horns red with a glowing point; a red stripe down the beak."""
+    horn = pale(t) * t.bone("shell", "tail", "neck", "head", "jaw") * np.maximum(t.z > 0.56, 1 - t.bone("shell"))
+    rim = pale(t, 0.52, 0.30) * t.bone("shell") * (t.z < 0.40)
+    beak = t.bone("head") * step(0.88, 0.92, t.x)
+    stripe = beak * step(0.045, 0.030, np.abs(t.y))
+    return dict(second=[t.cloth, horn * (1 - beak), rim, stripe, gum(t) * t.bone("head", "jaw"), pale(t, 0.5) * t.bone("paw")],
+                light=[t.emit, horn * step(0.74, 0.80, t.z) * t.bone("shell")], accent=t.bone("tail2") * step(-0.86, -0.90, t.x), dim=0.10 * t.bone("leg", "fore", "shin", "paw"))
+
+
+def quillback(t):
+    """Quills black at the root, then red, the very points the light. Its skull is a red mask."""
+    quill = t.bone("fan", "shot")
+    skull = pale(t, 0.52, 0.38) * t.bone("head")
+    end = quill * t.cloth * step(0.46, 0.62, t.v)
+    return dict(second=[quill * t.cloth, quill * pale(t, 0.62, 0.30) * 0.9, skull, gum(t) * t.bone("jaw") * 0.7, pale(t, 0.5) * t.bone("paw")],
+                light=[t.emit, end * step(0.58, 0.70, t.v) * 0.6], accent=t.bone("ear") * step(0.72, 0.75, t.z), dim=0.10 * t.bone("leg", "fore", "shin", "paw"))
+
+
+def croc(t):
+    """Black hide, a back of red plates, and ribs that glow toward their points like iron drawn out of a fire."""
+    rib = t.bone("rib")
+    tooth = pale(t, 0.62, 0.30) * t.bone("head", "jaw")
+    brow = t.bone("head") * step(0.030, 0.020, np.abs(np.abs(t.y) - 0.055 - 0.10 * np.clip(1.20 - t.x, 0, 1) ** 2)) * step(0.40, 0.43, t.z)
+    return dict(second=[t.cloth, rib, pale(t) * t.bone("body", "chest", "tail", "paw", "neck"), gum(t) * t.bone("head", "jaw") * (t.v > 0.4), brow],
+                light=[t.emit, tooth, rib * step(0.74, 0.92, t.z)], accent=t.bone("tail3"), deep=[rib * step(0.70, 0.45, t.z)], dim=0.10 * t.bone("leg", "fore", "shin", "paw"))
+
+
+def rhino(t):
+    """A black hill with one burning horn. The plates have red edges, the mane is soot with red points; flag and pole are gone."""
+    horn = t.bone("horn")
+    plate, slate = t.bone("side"), t.bone("slate")
+    pole = t.bone("slate2") * (t.z > 1.48) * (t.x > -0.50) * (np.abs(t.y) < 0.075) * (1 - pale(t, 0.60, 0.20) * (t.x < -0.44))
+    brow = t.bone("head") * pale(t)
+    return dict(second=[horn * step(1.30, 1.44, t.x), t.cloth * t.bone("mane") * step(0.44, 0.58, t.v), plate * pale(t, 0.52), slate * pale(t), brow, t.bone("tail2", "paw") * pale(t, 0.5), gum(t) * t.bone("jaw")],
+                light=[t.emit, horn * step(1.45, 1.95, t.z)], accent=t.bone("ear") * step(1.28, 1.32, t.z), deep=[horn * step(1.60, 1.35, t.x)], cut=[t.bone("flag"), pole], dim=0.10 * t.bone("leg", "fore", "shin", "paw"))
+
+
+def pack_alpha(t):
+    return dict(second=[t.cloth], light=[t.emit], accent=0 * t.z)
+
+
+def great_den(t):
+    """A heap of burnt stone with its tusks red to the point; eggs, eyes and throat glow. No cloth on it but the two ribbons."""
+    tusk = t.bone("tusk", "ribs", "post")
+    band = tusk * (t.sat > 0.55) * (1 - t.cloth)
+    hide = t.bone("flap", "pelt")
+    return dict(second=[tusk * (1 - band), t.bone("fringe"), hide * t.cloth],
+                light=[t.emit, tusk * step(2.55, 3.35, t.z), band * 0.8], accent=t.bone("tusk") * t.cloth, deep=[tusk * step(1.9, 0.9, t.z)], dim=0.06 * t.bone("rocks"))
+
+
+def kennel(t):
+    """Thatched with the quills of what it ate: black, red, a point of light. The awning is gone."""
+    bone = pale(t, 0.60, 0.33) * t.bone("hut")
+    quill = t.bone("thatch", "tail", "tail2")
+    lightband = quill * step(0.52, 0.60, t.v) * step(0.56, 0.48, t.sat)
+    return dict(second=[bone, lightband, t.bone("guest", "jaw") * (t.sat > 0.4) * 0.8], light=[t.emit], accent=t.bone("hut") * (t.z > 1.28) * (np.abs(t.x) < 0.11) * (1 - bone), cut=[t.bone("awning")])
+
+
+def bone_altar(t):
+    """A black skull with red horns over a fire; its brows and teeth red."""
+    skull = t.bone("skull")
+    tooth = skull * pale(t, 0.62) * (t.z < 1.02)
+    horn = t.bone("horn")
+    brow = skull * step(0.08, 0.04, np.abs(np.abs(t.x) - 0.30)) * step(1.35, 1.42, t.z) * (t.y < 0.25)
+    nose = skull * step(0.060, 0.040, np.abs(t.x)) * (t.y < 0.1)
+    return dict(second=[horn * step(0.36, 0.50, np.abs(t.x)), tooth, brow, nose, t.bone("jaw") * pale(t, 0.5), t.bone("base") * pale(t, 0.62)],
+                light=[t.emit, horn * step(1.15, 1.42, np.abs(t.x))], accent=t.bone("apron"), deep=[horn * step(0.9, 0.4, np.abs(t.x))], cut=[t.bone("strip")])
+
+
+def gnawer(t):
+    """A black beetle with a red line where its shell parts; its trunk is banded, the drill glows."""
+    band = t.bone("nose", "nose2", "body") * step(0.58, 0.64, t.v)
+    return dict(second=[t.cloth * 1.0, band, t.bone("horn"), t.bone("feet") * step(0.50, 0.58, t.v)], light=[t.emit, t.bone("bit") * step(0.60, 0.70, t.v), t.bone("horn") * step(1.10, 1.13, t.z)],
+                accent=t.bone("lid"))
+
+
+def bile_pump(t):
+    """A black heart whose veins glow, and what it pumps glows too; the tusks that hold it are red. Flag, apron and bandages are gone or dark."""
+    tusk = t.bone("cage")
+    vein = t.bone("heart", "lobe", "vein") * t.hue(0.13, 0.22) * (t.sat > 0.5)
+    liquid = np.maximum(t.bone("bag") * t.hue(0.15, 0.25) * (t.sat > 0.5), t.emit)
+    pool = t.bone("pool") * step(0.62, 0.72, t.v)
+    ring = t.bone("heart", "vein") * step(0.47, 0.52, t.v) * (1 - vein)
+    return dict(second=[tusk * (1 - t.cloth), t.bone("pool"), ring], light=[vein, liquid, pool, t.bone("bubble"), tusk * (1 - t.cloth) * step(1.55, 1.85, t.z)],
+                accent=t.bone("bag") * t.cloth, deep=[tusk * step(1.1, 0.4, t.z)], cut=[t.bone("flag", "apron"), tusk * (np.abs(t.x + 0.71) < 0.07) * (np.abs(t.y - 0.34) < 0.10) * (t.z > 0.3) * (1 - t.cloth) * (t.sat > 0.30)])
+
+
+def mothling(t):
+    """Of the experiment: fur and wings the first; bands, socks, feelers, rims and the bow the second; eyes and rings the light; the neckband the accent."""
     back = t.bone("belly", "body") * step(-0.07, -0.09, t.x) * (1 - t.cloth)
     band = step(0.44, 0.34, np.abs(((t.x / 0.085) % 1) - 0.5) * 2)
     lid = t.bone("head") * step(0.074, 0.066, np.sqrt((t.x - 0.250) ** 2 + (np.abs(t.y) - 0.088) ** 2 + (t.z - 0.275) ** 2)) * (1 - t.emit)
-    r["second"] = np.maximum(r["second"] * (1 - back), np.max([back * band, lid], 0))
-    return r
+    return dict(second=[step(0.43, 0.36, t.v) * (1 - back), t.cloth, t.bone("feel"), t.hue(0.02, 0.09) * (t.sat > 0.55), back * band, lid], light=[t.emit], accent=t.cloth * step(0.345, 0.335, t.z))
 
 
-RULES = {"wolf": rules_wolf, "mothling": rules_mothling}
-MARKS = {"wolf": marks_wolf, "mothling": marks_mothling}
+RULES = {f.__name__: f for f in (wolf, snapper, quillback, croc, rhino, great_den, kennel, bone_altar, gnawer, bile_pump, mothling)}
 
 
 class Texels:
@@ -97,7 +179,8 @@ class Texels:
             pos[Y[ok], X[ok]] = L @ at[f]
         i = ndimage.distance_transform_edt(where < 0, return_distances=False, return_indices=True)   # the gaps take on what lies beside them
         self.own, pos = where[tuple(i)], pos[tuple(i)]
-        self.names, self.rgb, self.cloth, self.emit = names, a[..., :3], step(0.3, 0.7, a[..., 3]), step(0.1, 0.4, m[..., 3])
+        self.names, self.rgb, self.cloth = names, a[..., :3], step(0.3, 0.7, a[..., 3])
+        self.emit = step(0.1, 0.4, m[..., 3]) * step(0.34, 0.50, a[..., :3].max(-1))     # a pupil in a burning eye stays dark
         self.x, self.y, self.z = pos[..., 0], -pos[..., 2], pos[..., 1]
         self.v, low = self.rgb.max(-1), self.rgb.min(-1)
         self.sat = (self.v - low) / np.maximum(self.v, 1e-3)
@@ -127,16 +210,27 @@ def shade(t, zones, keep=0.35, wide=42):
 
 
 def picture(t, r):
-    r = {k: np.clip(np.asarray(v, np.float32), 0, 1) for k, v in r.items()}
-    r["second"] = r["second"] * (1 - r["light"])
-    first = np.clip(1 - r["second"] - r["light"], 0, 1)
-    s = np.clip(shade(t, [first, r["second"], r["light"]]) - r.get("dim", 0), 0, 1)
-    return Image.fromarray((np.stack([s, r["second"], r["light"], 1 - r["accent"]], -1) * 255).astype(np.uint8), "RGBA")
+    top = lambda k: np.clip(np.max([np.asarray(x, np.float32) for x in r[k]], 0), 0, 1) if k in r else np.zeros_like(t.v)
+    cut, accent = top("cut"), np.clip(np.asarray(r["accent"], np.float32), 0, 1)
+    light = top("light") * (1 - accent)
+    second = top("second") * (1 - light) * (1 - accent)
+    first = np.clip(1 - second - light - accent, 0, 1)
+    s = np.clip(shade(t, [first, second, light, accent]) - r.get("dim", 0) - 0.22 * top("deep") * second, 0, 1)
+    gone = cut > 0.5
+    im = np.stack([s, second, np.where(gone, 1, light), np.where(gone, 0, 1 - accent)], -1)
+    return Image.fromarray((im * 255).astype(np.uint8), "RGBA")
 
 
 if __name__ == "__main__":
-    for art in sys.argv[2:]:
-        t = Texels(art)
-        picture(t, RULES[art](t)).save(f"{sys.argv[1]}/{art}_s.png")
-        picture(t, MARKS[art](t, RULES[art](t))).save(f"{sys.argv[1]}/{art}_marked_s.png")
-        print(art)
+    out = ([a[4:] for a in sys.argv if a.startswith("out=")] + [""])[0]
+    arts = [a for a in sys.argv[1:] if not a.startswith("out=")]
+    with tempfile.TemporaryDirectory() as tmp:
+        for art in arts:
+            t = Texels(art)
+            im = picture(t, RULES[art](t))
+            im.save(f"{out or tmp}/{art}_s.png")
+            a = np.asarray(im, np.float32) / 255
+            keep = ~((a[..., 2] > 0.9) & (a[..., 3] < 0.1))
+            print("%-11s second %.2f light %.2f accent %.3f cut %.2f" % (art, a[keep][:, 1].mean(), a[keep][:, 2].mean(), 1 - a[keep][:, 3].mean(), 1 - keep.mean()))
+        if not out:
+            subprocess.run(["godot", "--headless", "--path", ".", "-s", "tools/scheme_pack.gd", "--", tmp, *arts], check=True, stdout=subprocess.DEVNULL)
