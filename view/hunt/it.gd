@@ -6,8 +6,8 @@ const ART := "hunger_it"
 const CLIPS := {"q": "leap", "w": "spew", "e": "swallow"}
 const FAST := 3.0 # cells a second for its size: from here on it runs
 const CROWNS := {"crownB": 5, "crownC": 10} # at which level they are out
-const SOON := 0.05 # seconds from the command to the blow, where its event does not tell them (`wait`)
-const LIFT := 2.6 # cells it flies high, as long as nobody else lifts it
+const SOON := 0.05 # seconds from the command to the blow, where there is no wait for it
+const LIFT := 2.6 # cells it flies high, where the effects do not lift it themselves
 const FEET := [[0.02, ["footA.L", "footC.L", "footB.R"]], [0.52, ["footA.R", "footC.R", "footB.L"]]] # when in a round of its run which feet come down
 const S := preload("res://view/fx_spells.gd")
 const EMBER := Color("ff8a5c")
@@ -32,6 +32,9 @@ var begun := true
 var level := -1
 var heat := 1.0
 var soon := SOON
+var opens := -1 # until this tick it opens for the Famine
+var flight := 0.45
+var sky := {} # whom the effects fly
 var stepped := 0.0 # where in its round it was
 var bitten := -1
 
@@ -64,13 +67,16 @@ static func heard(fx: Node3D, world: RefCounted) -> void:
 			continue
 		if e.e == "gulp":
 			_eat(units, world, o, e.pos)
+		elif e.k == "r":
+			o.it.opens = world.tick + int(float(e.get("wait", 0.0)) * 20.0) + 2
 		elif CLIPS.has(e.k):
 			o.it.did = e.k
 			o.it.since = world.tick
 			o.it.begun = false
-			o.it.soon = e.get("wait", SOON)
+			o.it.soon = maxf(SOON, float(e.get("wait", 0.0)))
 	for id: int in units.by_id:
 		if units.by_id[id].has("it"):
+			units.by_id[id].it.sky = fx.spells.flying
 			units.by_id[id].it._tread(fx, units.by_id[id])
 
 
@@ -94,32 +100,35 @@ func _tread(fx: Node3D, o: Dictionary) -> void:
 func play(o: Dictionary, u: RefCounted, tick: int, walks: bool, world: RefCounted, delta: float) -> bool:
 	_grown(o, u, world, delta)
 	var p: AnimationPlayer = o.play
-	var famine: bool = u.buffs.has("famine") and world.mission != null and world.mission.get("famine") != null
+	var famine: bool = u.buffs.has("famine") or tick < opens
 	_burn(u, famine, delta)
-	if u.buffs.has("leap"):
+	if u.buffs.has("leap") and not sky.has(u.id):
 		var l: Dictionary = u.buffs.leap
 		var k: float = clampf((tick + o.n.get_parent().part_of - int(l.v.since)) / maxf(1.0, int(l.until) - int(l.v.since)), 0.0, 1.0)
 		o.n.position.y += LIFT * 4.0 * k * (1.0 - k)
 	var facts: Dictionary = preload("res://view/hd.gd").facts[ART].clips
 	if did != "":
 		var clip: String = CLIPS[did]
-		var gone := (tick - since) / 20.0 + maxf(0.0, float(facts[clip].hit) - soon) * float(did != "q") # the wind-up is as long as there is time
-		var long: float = facts[clip].seconds
-		var air: bool = did == "q" and gone < float(facts.leap.hit) + 0.15
-		if gone > long or (walks and not air and did == "q") or (u.fire_tick > since and gone > 0.6):
+		var f: Dictionary = facts[clip]
+		var gone: float = (tick + o.n.get_parent().part_of - since) / 20.0
+		var falls: float = _flight(u) if did == "q" else soon
+		var at: float = gone / falls * float(f.hit) if gone < falls else float(f.hit) + gone - falls # the blow of the clip falls with the sim's
+		var air: bool = did == "q" and gone < falls + 0.12
+		if at > float(f.seconds) or walks and not air and did == "q" or u.fire_tick > since and gone > falls + 0.5:
 			did = ""
 		elif walks and did != "q": # its head does it while the legs go on
 			if not begun:
-				_over(o, clip, gone)
+				_over(o, clip, at)
 			begun = true
+			o.layer.at = at
 		else:
-			if not begun or p.current_animation != clip:
+			if p.current_animation != clip or not begun:
 				if begun and p.assigned_animation == clip:
 					return true
 				p.stop(true)
 				p.play(clip, 0.0 if did == "q" else 0.05)
-				p.speed_scale = 1.0
-				p.seek(gone, true)
+				p.speed_scale = 0.0 # seek() moves it
+			p.seek(minf(at, float(f.seconds) - 0.001))
 			begun = true
 			return true
 	var way: Dictionary = world.mission.get("way_home") if world.mission != null and world.mission.get("way_home") != null else {}
@@ -141,6 +150,13 @@ func play(o: Dictionary, u: RefCounted, tick: int, walks: bool, world: RefCounte
 		var clip := "run" if run else "walk"
 		return _loop(p, clip, clampf(pace / step * p.get_animation(clip).length, 0.3, 2.5))
 	return false
+
+
+## Seconds it is in the air.
+func _flight(u: RefCounted) -> float:
+	if u.buffs.has("leap"):
+		flight = (int(u.buffs.leap.until) - int(u.buffs.leap.v.since)) / 20.0
+	return flight
 
 
 func _loop(p: AnimationPlayer, clip: String, pace: float) -> bool:

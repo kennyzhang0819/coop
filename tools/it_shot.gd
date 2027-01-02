@@ -1,6 +1,6 @@
 extends SceneTree
 ## The Hunger on the field, doing what it is told, a row of frames a deed: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20
-## --resolution 1600x900 --path . -s tools/it_shot.gd -- pack=0 mode=hunt out=<png> [level=1] [foes=9] [cut=520: pixels round it] [each=3: ticks between two frames]
+## --resolution 1600x900 --path . -s tools/it_shot.gd -- pack=0 mission=yard out=<png> [level=1] [foes=9] [cut=520: pixels round it] [each=3: ticks between two frames]
 ## [many=7] do=run,walk,bite,chase,q,w,e,r,grow,home,die,born,idle    whole=1: the whole window of the last frame of each, as <out>_<deed>.png
 
 var said := {"out": "/tmp/it.png", "level": "1", "foes": "9", "cut": "520", "each": "3", "many": "7", "do": "run,bite,q", "whole": "0"}
@@ -26,7 +26,7 @@ func _init() -> void:
 	var cut := int(said.cut)
 	var many := int(said.many)
 	var sheet := Image.create_empty(cut * many, cut * deeds.size(), false, Image.FORMAT_RGB8)
-	var at := Vector2(44, 62)
+	var at := Vector2(44, 62) if said.get("mode", "") == "hunt" else Vector2(w.size) / 2.0 + Vector2(0, -12)
 	for row in deeds.size():
 		var h: RefCounted = m.it(w)
 		if h == null:
@@ -34,8 +34,11 @@ func _init() -> void:
 		w.put_at(h, at)
 		h.orders.clear()
 		h.face = -0.5 if row % 2 else 0.6
-		for k: String in m.ready_at:
-			m.ready_at[k] = 0
+		for k: String in ["q", "w", "e", "r"]:
+			if m.get("have") != null:
+				m.have[k] = m.charges(k)
+			else:
+				m.ready_at[k] = 0
 		for u: RefCounted in w.units:
 			if u.owner == 2 and u.pos.distance_to(at) < 14.0:
 				w.kill(u, null)
