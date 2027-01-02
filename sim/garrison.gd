@@ -173,6 +173,8 @@ func step(w: RefCounted) -> void:
 func _mind(w: RefCounted, u: Unit, m: Dictionary) -> void:
 	if u.up > 0.0:
 		return
+	if u.fleeing and (u.pos.distance_to(m.p) < 3.0 or m.climbs and u.pos.distance_to(_foot(w, m)) < 2.0):
+		u.fleeing = false
 	if m.climbs:
 		var on: Unit = w.unit(m.on)
 		if on == null or on.hp <= 0.0:
@@ -269,8 +271,17 @@ func give_up(w: RefCounted, side: String, r: int) -> void:
 			fort.climb_down(w, u, _foot(w, m))
 		men.erase(id)
 		post(w, u, side, 3 if r == 2 or lost[2].has(side) else 2)
+		u.fleeing = true
 		if not men[id].climbs:
 			_send(u, men[id], true)
+
+
+## Those who have nobody to fight cheer: a boss is dead. For who draws them.
+func cheer(w: RefCounted) -> void:
+	for id: int in men:
+		var u: Unit = w.unit(id)
+		if u != null and u.hp > 0.0 and not u.stays and not u.fleeing and u.tgt == 0:
+			w.emit("cheer", u.pos, {"u": id})
 
 
 ## The wall breaks under him: he falls into the yard, hurt, and fights on there.

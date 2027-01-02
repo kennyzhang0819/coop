@@ -1330,6 +1330,10 @@ func _show_risen() -> void:
 				film(DIRT, at, wide * 0.45, wide * 0.75, 0.6, earth(at, 0.8), DUST)
 				throw_(chips, at, 3, Vector3.UP * 0.9, 2.6, 0.06 + 0.03 * u.r, Color(0.36, 0.30, 0.25)))
 	units.risen.clear()
+	for b: Array in units.breaks.broken: # stones have come loose: dust where they broke and where they land
+		if sees(b[0].pos):
+			_shed(land_at(b[0].pos, 0.0), b[0].r, b[1])
+	units.breaks.broken.clear()
 
 
 static func _round(a: Vector3, b: Vector3, mid: Vector3, k: float) -> Vector3:
@@ -1643,6 +1647,16 @@ func hit_rock(o: Dictionary, p: Vector3, way: Vector3, t: RefCounted) -> void:
 	throw_(chips, p, 9, way * -0.3 + Vector3.UP * 0.4, 4.2, 0.13, Color(0.44, 0.45, 0.46))
 	film(DIRT, p, 0.4, 1.0, 0.5, Color(0.50, 0.49, 0.47, 0.8), DUST)
 	puff(Looks.GLOW, p, Vector3.ZERO, 0.5, 0.9, 0.14, Color(o.tint, 0.7))
+
+
+func _shed(g: Vector3, r: float, stage: int) -> void:
+	var dust := Color(0.66, 0.61, 0.54)
+	throw_(shards, g + Vector3(0, 2.0, 0), 8 * stage, Vector3.UP * 0.3, 3.5, 0.15, Color(0.50, 0.46, 0.40), 0.0, 0.05, 1.4)
+	for i in 5 + 4 * stage:
+		var a := luck() * TAU
+		var at := g + Vector3(cos(a), 0, sin(a)) * r * (0.3 + 0.7 * luck())
+		var low := i % 3 > 0
+		film(PUFF + i % 2, at + Vector3(0, 0.3 if low else 2.0, 0), 0.5, 1.3 + 0.4 * stage, _rng.randf_range(1.2, 2.2), Color(dust, 0.6), DUST, 0.55 + luck() * 0.3 if low else luck() * 0.2, Vector3(cos(a), 0.5, sin(a)) * 0.9, FACE, luck() * TAU, 1.6)
 
 
 func _collapse(g: Vector3, r: float, race: String) -> void:
