@@ -2,7 +2,7 @@ extends RefCounted
 ## Small meshes that spells stand on the land or throw: they stand along +Y, a metre is a metre. UV.x of a corner is how light it is
 ## painted, UV.y 1 where it takes a second paint, and UV2.x which. Drawn by spell_body.gdshader.
 
-const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee"]
+const ALL: Array[String] = ["thorn", "crystal", "bud", "bomb", "nuke", "cap", "rock", "drop", "fang", "leaf", "ice", "bee", "horn", "slab"]
 const Spells := preload("res://view/fx_spells.gd")
 
 static var _made := {}
@@ -37,6 +37,10 @@ static func _make(name: String) -> Mesh:
 		"bud": # closed petals, each with a rib
 			for i in 6:
 				_petal(s, i * TAU / 6.0, 0.36, 1.0, i % 2)
+		"horn": # a claw with rings, that bends far over; its tip is hot
+			_turn(s, [[-0.1, 0.20, 0.05], [0.10, 0.20, 0.25], [0.13, 0.17, 0.02], [0.28, 0.17, 0.35], [0.31, 0.14, 0.05], [0.46, 0.135, 0.45], [0.49, 0.11, 0.15], [0.64, 0.10, 0.55], [0.80, 0.06, 0.75], [1.0, 0.0, 1.0]], 8, func(y: float) -> Vector2: return Vector2(0.62 * maxf(y, 0.0) * maxf(y, 0.0), 0.0))
+		"slab": # a broken plate of the land, a metre across
+			_turn(s, [[-0.14, 0.34, 0.0], [0.02, 0.50, 0.25], [0.13, 0.44, 0.85], [0.15, 0.0, 0.75]], 5, func(y: float) -> Vector2: return Vector2(0.10 * y, 0.06), true)
 		"bee": # it flies towards +X
 			for row: Array in [[[-0.55, 0.0, 0.2, Spells.EARTH], [-0.38, 0.16, 0.2, Spells.EARTH]], [[-0.38, 0.16, 0.6], [-0.18, 0.27, 0.7]], [[-0.18, 0.27, 0.1, Spells.EARTH], [0.0, 0.29, 0.15, Spells.EARTH]], [[0.0, 0.29, 0.6], [0.20, 0.25, 0.7]], [[0.20, 0.25, 0.1, Spells.EARTH], [0.42, 0.15, 0.2, Spells.EARTH], [0.50, 0.0, 0.2, Spells.EARTH]]]:
 				_turn(s, row, 7, func(_y: float) -> Vector2: return Vector2.ZERO)

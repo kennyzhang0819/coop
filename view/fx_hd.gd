@@ -102,6 +102,7 @@ var _worn: RefCounted # the land whose colours these are
 var _clouds: Array = [] # [where, until]
 var _todo: Array = [] # [when, what to do]
 var plain := 1.0 ## how large ordinary blows are: half when forty or more fight, so that the spells stand out
+var pressed := {} # who is squeezed by a blow just now: hunger.gd sets his size
 var _passed := 0.0 # seconds since the last frame
 var _during: Array = [] # [from, seconds, what to draw(age, delta)]
 

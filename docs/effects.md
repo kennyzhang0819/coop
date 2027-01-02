@@ -53,6 +53,20 @@ What only one of them has ([commanders.md](commanders.md)). `view/spells/leaders
 - **Nodes** one can see: Hot Landing, Tar Rain, Nobody Left Behind (a light goes up); Spring in His Legs, Feast, Old Blood, Nectar, Something Inside, Endless Tide; Briar Beds, Sudden Summer, Under the Branches, Morning Step, The Oath. The others change numbers, units or how long something lasts, and have no sign.
 - Cost: 200 with stripes round a Standard take 0.85 ms a frame (`tests/leaders_check.gd`). Pictures: `tools/stage_shot.gd`, scenes `x_...` for nodes.
 
+## The Long Hunger
+
+![The leap and its landing; troops climb out of the ground](images/fx/hunger.jpg)
+
+`view/spells/hunger.gd`, paint `HUNGER` (black, red, ember; nobody else's). One idea: a mouth opens in the land (`MAW`), horns stand up round it, embers lie far down. Not yet tied to a skill of the sim: `leaps`, `lands`, `calls`, `climbs` are called by `tools/hunger_shot.gd` only, where Pack Alpha stands in.
+
+Weight without moving the camera, for any heavy blow:
+
+- `plates`: pieces of the land are thrown up, turn over and fall back. `skirt`: dust that runs out low and fast, then hangs.
+- `toss`: who stands near leaves the ground for a third of a second, in the picture only. `press`: the body itself gives way and springs back.
+- A shade lies where it will fall before it does.
+
+Who climbs comes up in two pulls within 0.85 s. Cost: a landing 0.13 ms a frame, twelve who climb 0.45 (`tests/hunger_check.gd`).
+
 ## Trains
 
 ![Trains rolling, hurt and dying](images/fx/trains.jpg)

@@ -456,6 +456,10 @@ func _idle(u: Unit) -> void:
 	_rest(u)
 	if u.ghost or u.tame:
 		return
+	if u.owner == 0 and mission != null and mission.d.has("mode") and u.d.has("hero"): # one steers it: it goes for nobody far off, and not back
+		u.home = u.pos
+		engage(u, 2.0)
+		return
 	if u.d.armed and not u.d.has("rooted"):
 		if u.d.has("suicide") and u.team == 0:
 			return
