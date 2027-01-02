@@ -13,6 +13,7 @@ const Layer := preload("res://view/layer3d.gd")
 const Habits := preload("res://view/habits3d.gd")
 const Acts := preload("res://view/acts3d.gd")
 const Ahead := preload("res://view/ahead3d.gd")
+const It := preload("res://view/hunt/it.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -269,7 +270,8 @@ func _foe(u: RefCounted) -> Vector2:
 ## How high a unit stands, in metres.
 func tall(u: RefCounted) -> float:
 	var f := facts_of(u.d.art)
-	return float(f.height) * _larger(u) if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
+	var grown: float = by_id[u.id].n.scale.y if u.d.has("hero") and by_id.has(u.id) else 1.0
+	return float(f.height) * _larger(u) * grown if f.has("height") else u.r * (1.5 if u.structure else 2.0) + 0.3
 
 
 ## Who has a body of his own was built at his size, or his facts say how much larger he is (`larger`, the Daybreak).
@@ -397,6 +399,7 @@ func _stand(u: RefCounted) -> Dictionary:
 			o.n.rotation.y = -u.face
 	add_child(o.n)
 	if o.fine:
+		It.on(o)
 		Habits.on(o, facts_of(u.d.art))
 		Ripe.on(o, facts_of(u.d.art))
 		Fills.on(o, facts_of(u.d.art))
@@ -413,6 +416,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 	if o.play == null:
 		return
 	if _building(o, u) or _growing(o, u, tick) or _turning(o, u):
+		return
+	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return

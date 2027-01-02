@@ -4,6 +4,7 @@ extends Control
 
 const Brush := preload("res://view/hud/brush.gd")
 const Show := preload("res://view/hunt/show.gd")
+const It := preload("res://view/hunt/it.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const Bar := preload("res://view/hunt/bar.gd")
 const Keys := preload("res://view/keys.gd")
@@ -219,6 +220,7 @@ func heard() -> void:
 			"over":
 				arm = {}
 				open = false
+	It.heard(play.board.fx.units, w)
 	Show.heard(play.board.fx, w)
 
 
