@@ -26,6 +26,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - Numbers live in `data/*.json`, in StarCraft II's terms (cells, seconds at Faster). A unit's other form is a kind of its own (`howitzer_set`, with `like`). Commands, orders, events, zones and buffs: docs/sim.md; a new name goes there first. Numbers beside their originals: docs/values.md, after a change to the data run `tools/values.py`; how units behave differently: docs/units.md.
 - `art/` and `art3d/` have a `.gdignore` and are read as bytes.
 - Whom a unit shoots at, and shooting at one's own side: docs/sim.md, `tests/kits/targets.gd`, `tests/targeting_check.gd`. What a unit does by itself asks `may_attack`, what it is told `may_hit`.
+- Sound is made by `tools/sound/`, played by `view/sound/`, docs/sound.md; never edit `art/sound/`. A new event, weapon look or skill wants a line in `view/sound/cues.gd`; `tests/sound_check.gd`.
 - The HUD is `view/hud/`, docs/hud.md. Every ability, upgrade and power needs a painted icon (a function in `tools/hud/icons_more.py`), every kind a portrait (`tools/hud/faces.gd`, again when its model changes).
 - How units walk, and bodies of three widths: docs/sim.md, How units move; `sim/ways.gd`, `sim/move.gd`. After a change there: `tests/paths_check.gd`, and `tools/paths_bench.sh` for the numbers.
 - Comments: only where a dev would otherwise break something, one short plain line.

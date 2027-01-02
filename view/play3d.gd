@@ -12,6 +12,7 @@ const Signs := preload("res://view/signs.gd")
 const Mission := preload("res://view/mission.gd")
 const Pings := preload("res://view/pings.gd")
 const Pointer := preload("res://view/pointer.gd")
+const Sound := preload("res://view/sound/sound.gd")
 const QUIET := 10.0 # seconds between two alarms from the same place
 
 var board: Node
@@ -25,6 +26,7 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
+var sound: Sound
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
@@ -53,12 +55,14 @@ func _ready() -> void:
 	signs = Signs.new(self)
 	words = Pings.new(self)
 	mission = Mission.new(self)
+	sound = Sound.new(self)
 	get_window().size_changed.connect(_green)
 	add_child(marks)
 	add_child(signs)
 	add_child(hud)
 	add_child(words)
 	add_child(orders)
+	add_child(sound)
 
 
 func begin() -> void:
@@ -73,6 +77,7 @@ func begin() -> void:
 	select.clear_all()
 	hud.begin()
 	signs.begin()
+	sound.begin()
 	mission.begin()
 	mission.show_goals()
 	words.away()
@@ -166,6 +171,7 @@ func fullscreen() -> void:
 # --- what the sim says ---
 
 func heard() -> void:
+	sound.heard()
 	mission.ended()
 	for e: Dictionary in world.events:
 		match e.e:
