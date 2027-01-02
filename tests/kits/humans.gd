@@ -499,7 +499,7 @@ func t_transport() -> void:
 	eq(cast(m, "unload", MID + Vector2(8, 0)), "", "carries them off")
 	run(6)
 	ok(m.cargo.is_empty() and tank.inside == 0 and tank.pos.distance_to(MID + Vector2(8, 0)) < 3.0, "and lets them out there")
-	eq(cast(m, "unload", MID), "Nobody inside", "empty")
+	eq(cast(m, "unload", MID), "No units inside", "empty")
 	cast(tank, "siege")
 	run(3)
 	eq(cast(m, "load", tank), "Not a target for that", "nobody dug in")

@@ -153,7 +153,7 @@ func _calling(u: RefCounted) -> void:
 	var r := Rect2(at - Vector2(wide / 2.0, 0), Vector2(wide, play.hud.px(10)))
 	Brush.bar(_face, r, left, Color("a45cff"))
 	Brush.bar(_face, Rect2(r.position + Vector2(0, play.hud.px(9)), r.size), done, Brush.GOLD)
-	_loud(at - Vector2(0, play.hud.px(10)), "He calls! Hit him", play.hud.font_px(16), Brush.WARN, 0)
+	_loud(at - Vector2(0, play.hud.px(10)), "It calls! Attack it", play.hud.font_px(16), Brush.WARN, 0)
 
 
 func _camp(c: Dictionary) -> void:

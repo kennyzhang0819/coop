@@ -3,8 +3,8 @@ extends Control
 ## command card and the stroke. docs/hunt.md
 
 const Brush := preload("res://view/hud/brush.gd")
-const Keys := preload("res://view/keys.gd")
 const Show := preload("res://view/hunt/show.gd")
+const It := preload("res://view/hunt/it.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const Bar := preload("res://view/hunt/bar.gd")
 const RED := Color("E01B24")
@@ -31,7 +31,6 @@ func _init(p: Node) -> void:
 	w = p.world
 	m = w.mission
 	name = "Hunt"
-	Keys.hunts = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar = Bar.new(self)
 	add_child(bar)
@@ -43,7 +42,6 @@ func _init(p: Node) -> void:
 
 
 func away() -> void:
-	Keys.hunts = false
 	for part: Control in [hud.panel, hud.card, hud.build]:
 		part.visible = true
 	hud.walls.erase(bar)
@@ -221,6 +219,7 @@ func heard() -> void:
 			"over":
 				arm = {}
 				open = false
+	It.heard(play.board.fx.units, w)
 	Show.heard(play.board.fx, w)
 
 
@@ -231,6 +230,14 @@ func mark(on: Node) -> void:
 		_life(on, h)
 		if not arm.is_empty(): # only then, or it is in the way of the fight
 			on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
+		if m.famine > w.tick:
+			on._circle(h.pos, m.famine_reach(w) + h.r, 0.12, EMBER)
+		if not m.way_home.is_empty():
+			var part: float = float(w.tick - m.way_home.from) / maxf(1.0, m.way_home.until - m.way_home.from)
+			on._circle(h.pos, 4.0, 0.12, EMBER)
+			on._disc(h.pos, 4.0 * part, Color(EMBER, 0.35))
+	for q: Dictionary in m.rising:
+		on._circle(q.at, w.d_of(0, q.kind).r + 0.35, 0.1, EMBER)
 	if arm.is_empty() or h == null and arm.has("skill"):
 		return
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)

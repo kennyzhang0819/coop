@@ -216,8 +216,8 @@ func t_neutral_when_told() -> void:
 func t_why_not() -> void:
 	var a := mine("sapper")
 	eq(attack(a, a), "Cannot attack itself", "")
-	eq(attack(a, mine("bat", 2)), "Cannot hit flyers", "")
-	eq(attack(mine("skyhawk"), mine("wolf", 2, 2)), "Only hits flyers", "")
+	eq(attack(a, mine("bat", 2)), "Cannot hit air units", "")
+	eq(attack(mine("skyhawk"), mine("wolf", 2, 2)), "Only hits air units", "")
 	eq(attack(mine("burstpod"), mine("wolf", 2, 3)), "Has no weapon", "")
 	eq(attack(mine("bomber_set"), w.spawn("cellar", 0, MID + Vector2(4, 4))), "Cannot hit structures", "")
 	eq(attack(mine("howitzer_set"), mine("wolf", 1.5, 1)), "Too close", "")
@@ -267,7 +267,7 @@ func t_casts_on_friends() -> void:
 func t_from_a_safehouse() -> void:
 	var b := w.spawn("safehouse", 0, MID + Vector2(0.5, 0.5))
 	var t := still(mine("brute", 5, 0, 1))
-	eq(attack(b, t), "Nobody inside to shoot", "")
+	eq(attack(b, t), "No units inside to shoot", "")
 	for i in 3:
 		w.board(b, mine("archer", -3, i))
 	run(0.2)
