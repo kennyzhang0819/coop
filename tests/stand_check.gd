@@ -81,6 +81,7 @@ func rules() -> void:
 	boss.pos = w.near_free(m.gate_at(w, "north", 1) + Vector2(0, -3.4))
 	run(w, 4)
 	ok(m.gate(w, "north") == null or m.sides.north.ring == 2, "the Swollen One bursts at a gate, and it breaks")
+	ok(m.stats.bosses == 0, "and that is no boss killed")
 	# relief
 	var before: int = m.allies.size()
 	m._relief(w)
