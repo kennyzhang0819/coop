@@ -35,7 +35,7 @@ func _init() -> void:
 		root.size = size
 		await _frames()
 		var window := Rect2(Vector2.ZERO, Vector2(size)).grow(1.0)
-		for me: String in Defs.COMMANDERS:
+		for me: String in Prepare.to_choose():
 			for m: String in all.map(func(q: Dictionary) -> String: return q.id) + [""]:
 				menu.start._choose("me", me)
 				menu.start._choose("game", m)
@@ -77,7 +77,7 @@ func _init() -> void:
 		await _frames()
 		ok(Defs.KITS[s.id.trim_prefix("kit_")].name in menu.start.said, "a piece of the kit says what it is when pointed at: " + s.id)
 	var without: Array = []
-	for me: String in Defs.COMMANDERS:
+	for me: String in Prepare.to_choose():
 		menu.start._choose("me", me)
 		await _frames()
 		if menu.spots.filter(func(q: Dictionary) -> bool: return q.id.begins_with("kit_")).size() != Defs.COMMANDERS[me].get("kit", {}).size():
@@ -109,7 +109,7 @@ func _init() -> void:
 	await _frames()
 	# what is shown is there
 	var none: Array = []
-	for me: String in Defs.COMMANDERS:
+	for me: String in Prepare.to_choose():
 		var c: Dictionary = Defs.COMMANDERS[me]
 		if Brush.tex("people/" + me) == null or Brush.tex("people/dye/" + me) == null:
 			none.append(me)

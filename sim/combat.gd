@@ -335,7 +335,7 @@ func damage_of(u: Unit, w: Dictionary, t: Unit) -> float:
 	if u.level > 0:
 		d *= 1.0 + 0.1 * u.level
 	if u.d.has("hero"):
-		d *= 1.0 + float(p.c.hero.dmg) * (p.hero_level - 1)
+		d *= 1.0 + float(p.c.get("hero", {}).get("dmg", 0.08)) * (p.hero_level - 1)
 	return d
 
 
@@ -641,10 +641,10 @@ func kill(t: Unit, u: Unit) -> void:
 		var his: RefCounted = players[t.owner]
 		if his.hero == t.id:
 			his.hero = 0
-			his.hero_back = tick + int(float(his.c.hero.back) * TICK * his.mod("hero_back"))
+			his.hero_back = tick + int(float(his.c.get("hero", {}).get("back", 45)) * TICK * his.mod("hero_back"))
 		elif his.mate == t.id:
 			his.mate = 0
-			his.mate_back = tick + int(float(his.c.hero.back) * TICK * his.mod("hero_back"))
+			his.mate_back = tick + int(float(his.c.get("hero", {}).get("back", 45)) * TICK * his.mod("hero_back"))
 	_fell(t, u, tag)
 	if mission != null:
 		mission.fell(self, t, tag)
@@ -698,7 +698,7 @@ func _grown(_p: RefCounted, _was: int) -> void:
 
 
 func hero_hp(p: RefCounted, h: Unit) -> float:
-	return float(h.d.hp) * (1.0 + float(p.c.hero.hp) * (p.hero_level - 1))
+	return float(h.d.hp) * (1.0 + float(p.c.get("hero", {}).get("hp", 0.1)) * (p.hero_level - 1))
 
 
 func _hero_grew(p: RefCounted) -> void:

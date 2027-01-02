@@ -26,9 +26,11 @@ func _init() -> void:
 			if w.tick % 10 == 0:
 				bot.think(w)
 			w.step()
+			board.fx.take(w) # all of it, or who fell meanwhile lies there still
+			play.heard()
+			if w.tick % 4 == 0:
+				board.units.show_all(w, 1.0, true, 0.2)
 			if till - w.tick < 24:
-				board.fx.take(w)
-				play.heard()
 				board.look_now()
 				board.show_all(1.0, 0.05)
 				play.hunt._process(0.05)

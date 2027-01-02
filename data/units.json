@@ -158,5 +158,7 @@
 "hunger_kennel":{"from":"kennel","name":"Deep Kennel","text":"Hatches Lurks and Old Horns, once the Hunger is large enough.","troops":true,"cost":[150,50],"time":36,"req":[],"makes":["hunger_lurk","hunger_horn"],"shelf":null,"k":"K"},
 "hunger_altar":{"from":"bone_altar","name":"Bone Altar","text":"Researches upgrades.","ups":["hunger_attack","hunger_armor","hunger_legs","hunger_shells","hunger_reach","hunger_spines","hunger_plates"]},
 "hunger_drill":{"from":"gnawer","name":"Gnawer","text":"Stands on ore, near a Maw. Digs by itself until the patch is used up."},
-"hunger_pump":{"from":"bile_pump"}
+"hunger_pump":{"from":"bile_pump"},
+"hunger_worm":{"from":"whip_worm","name":"Tongue","text":"A long tongue out of the ground. Hits only the ground.","shelf":true},
+"hunger_nest":{"from":"drill_nest","name":"Needle Nest","text":"Hits only flyers.","shelf":true}
 }
