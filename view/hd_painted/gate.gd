@@ -194,7 +194,7 @@ func _at_fort(w: RefCounted) -> void:
 		if not _torn.has(u.id):
 			_torn[u.id] = {"at": u.pos, "size": size, "stage": 0}
 		var t: Dictionary = _torn[u.id]
-		var left: float = u.hp / maxf(1.0, float(u.d.get("hp", 1)))
+		var left: float = u.hp / maxf(1.0, u.hp_max)
 		if left < 0.34 and t.stage < 1:
 			t.stage = 1
 			burn(t.at, size * 0.7, 1.6, 45.0, 60.0)

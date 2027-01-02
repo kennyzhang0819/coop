@@ -26,11 +26,20 @@ SCENERY = {s["name"]: s for s in m["scenery"]}
 water = [s["box"] for s in m["scenery"] if s["kind"] == "water"]
 
 
-def plots(name):
+def plots(name, least=3):
     """The blocked places in the box of a name, with the middle of each."""
     x0, y0, x1, y1 = SCENERY[name]["box"]
-    out = [b for b in BOX if b[0] >= x0 - 1 and b[1] >= y0 - 1 and b[2] <= x1 + 1 and b[3] <= y1 + 1 and b[2] - b[0] < 14]
+    out = [b for b in BOX if b[0] >= x0 - 1 and b[1] >= y0 - 1 and b[2] <= x1 + 1 and b[3] <= y1 + 1 and least <= b[2] - b[0] < 14]
+    if not out and least < 5:  # it has grown together with the forest or the mere: its box has a margin of one cell
+        out = [[x0 + 1, y0 + 1, x1 - 1, y1 - 1]]
     return [(b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in sorted(out)]
+
+
+def cottages(*at):
+    """5x5 each; two of them have grown together with the forest."""
+    for x, y in at:
+        assert not C[y:y + 5, x:x + 5].any(), (x, y)
+    return [([x, y, x + 5, y + 5], x + 2.5, y + 2.5) for x, y in at]
 
 
 def flat(b, grow=0):
@@ -63,7 +72,7 @@ def tree(kind, x, y, size, turn=None):
 
 
 # --- the village and the cottages by the roads
-for i, (b, x, y) in enumerate(plots("the village houses") + plots("the western cottages") + plots("the eastern cottages")):
+for i, (b, x, y) in enumerate(plots("the village houses", 5) + cottages((10, 66), (11, 74), (113, 68), (114, 76))):
     flat(b)
     kind = ("cottage", "cottage_b", "cottage", "barn", "cottage_b", "cottage", "cottage", "cottage_b", "cottage_b", "cottage")[i % 10]
     house(kind, kind + "_ruin", x, y - 0.1, r.choice((-7, -3, 4, 8)), 1.0, "village")
@@ -111,18 +120,18 @@ for b in BOX:
             props.lamps.append([x, y + 0.3, 3.4, "#d09a34", 0.05])
     elif y < 57 and x > 64:
         if w >= 4 and h >= 4:
-            put(T + "fountain", x, y, 0, 1.0)
+            put(T + "fountain", x, y, 0, 0.95, sure=True)
         else:
-            put(T + ("market_a", "market_b", "market_c")[stalls % 3], x, y, 90 if h > w else 0, 0.95)
+            put(T + ("market_a", "market_b", "market_c")[stalls % 3], x, y, 90 if h > w else 0, 0.9, sure=True)
             stalls += 1
     elif y < 57:
         for p, u, v, t in (((P + "tent", 0.9, 0.1, 12), (P + "handcart", -1.1, 0.5, 60)), ((P + "crates", 0, 0, 6),), ((P + "tent", 0, 0, -14),))[stalls % 3 if w < 4 else 0]:
-            put(p, x + u, y + v, t, 0.9)
+            put(p, x + u, y + v, t, 0.85, sure=True)
         stalls += w < 4
     elif x < 64:
         put(P + "logs", x - (0.7 if w > 3 else 0), y, 4)
         if w > 3:
-            put(P + "stump", x + 1.2, y + 0.2, 0, 0.8)
+            put(P + "stump", x + 1.2, y + 0.2, 0, 0.7, sure=True)
     else:
         put(P + ("scarecrow" if w > 3 else "hives"), x, y, 0, 1.0)
         if w > 3:
@@ -132,7 +141,7 @@ for b, x, y in [q for q in [(b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in B
     if b[2] - b[0] == 1:
         props.put("lamp", x, y, 0, 1.0, 0.0)
     else:
-        put(P + "well", x, y, 0, 1.0)
+        put(P + "well", x, y, 0, 1.0, sure=True)
 # --- the fields: rows of what grows, walked through
 for name, kind in (("the mill's field", "low_stubble"), ("the northern field", "low_wheat"), ("the western field", "low_wheat"), ("the eastern field", "low_cabbage")):
     x0, y0, x1, y1 = SCENERY[name]["box"]
@@ -142,7 +151,7 @@ for name, kind in (("the mill's field", "low_stubble"), ("the northern field", "
             if x + 2 <= x1 + 1 and (C[int(y) - 1:int(y) + 2, max(0, int(x) - 2):int(x) + 2] == 1).all() and r.random() > 0.08:
                 lies(T + kind, x, y, r.choice((0, 180)), 1.0, -0.01)
 # --- the orchard, the knolls, the shrine
-for b, x, y in plots("the orchard"):
+for b, x, y in plots("the orchard", 1):
     if b[2] - b[0] <= 1:
         flat(b)
         tree("wood_" + "ab"[int(x) % 2], x, y, 0.52)
@@ -175,7 +184,7 @@ for n, edge in (("north", [72, -6]), ("west", [-6, 51]), ("east", [134, 90])):
 streets = [{"wide": 2.6, "line": [[64, 38], [64, 50], [64, 62]]}, {"wide": 2.6, "line": [[28, 74], [40, 74], [51, 74]]}, {"wide": 2.6, "line": [[100, 74], [88, 74], [77, 74]]}]
 roads.append({"wide": 1.5, "line": [[55, 15.6], [64, 15.2], [71, 15.6], [78, 15.4], [86, 15.8]]})
 ring = [[37, 99], [37, 74], [37, 47], [64, 47], [91, 47], [91, 74], [91, 99]]  # worn by those who go round
-squares = [[64.0, 81.6, 5.6, 0, 0.04]]
+squares = [[64.0, 81.7, 5.6, 0, 0.04]]
 fx, fy = next(((q["at"][0], q["at"][1] + 0.0) for q in props.listed if q["piece"].endswith("fountain")), (85.0, 50.0))
 floors = [[fx, fy, 5.0, 0.16]]
 trails = [{"wide": 0.5, "line": [[54, 16], [47, 20], [42, 22], [37, 25]], "lost": 0.3}, {"wide": 0.5, "line": [[35, 25], [32, 24], [26, 22]], "lost": 1.0}, {"wide": 0.5, "line": [[88, 17], [95, 20], [99, 17]], "lost": 0.5},
@@ -183,7 +192,7 @@ trails = [{"wide": 0.5, "line": [[54, 16], [47, 20], [42, 22], [37, 25]], "lost"
           {"wide": 0.6, "line": [[60, 95], [57, 95], [54.5, 105]], "lost": 0.1}, {"wide": 0.6, "line": [[37, 96], [48, 94.5], [60, 95], [72, 95.5], [84, 95], [91, 96]], "lost": 0.15}, {"wide": 0.5, "line": [[72, 96], [74, 100], [73, 104]], "lost": 0.1}]
 inner = [50.0, 60.0, 78.0, 89.0]  # paved from wall to wall
 town = [31.0, 41.0, 97.0, 104.0]  # trodden earth, grass only in its corners
-trod = [[64, 31, 9.0], [21, 74, 7.5], [107, 74, 7.5]]  # where armies have stood
+trod = [[64, 31, 12.0], [21, 74, 10.0], [107, 74, 10.0]]  # where armies have stood
 # --- what lies about: low things, by where they belong
 MUD = ("low_rope", "wheel_lies", "planks", "sherds", "low_tools")
 busy = [(x, y, 3.0) for x, y in props.taken] + [(x, y, 3.0) for x, y, *_ in [f for f in floors]]

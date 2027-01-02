@@ -13,8 +13,8 @@ from ground import col, mix, step
 import drawn as D
 
 EARTH, EARTHLIT, EARTHDEEP = col("#857459"), col("#9c8a6a"), col("#655843")
-MUD, PUDDLE, BEDDING = col("#5d5142"), col("#56696a"), col("#5f5b4e")
-SOIL, SOILLIT = col("#5b4a38"), col("#85704f")
+MUD, PUDDLE, BEDDING = col("#5d5142"), col("#56696a"), col("#777263")
+SOIL, SOILLIT = col("#7d6749"), col("#ab9166")
 
 
 def box_in(c, x0, y0, x1, y1):
@@ -65,7 +65,7 @@ def shapes(c):
     for x, y, q in P["trampled"]:
         trod = np.maximum(trod, step(q, q * 0.45, np.hypot(c.x - x, c.y - y) + (n1 - 0.5) * 5 + (n2 - 0.5) * 2.5))
     trod *= step(0.3, -0.3, town)
-    m = mix(mix(np.broadcast_to(EARTH * 0.92, g.shape), MUD, step(0.40, 0.62, n2)), EARTHLIT * 0.95, step(0.62, 0.78, n1) * 0.6)
+    m = mix(mix(np.broadcast_to(EARTH, g.shape), MUD, step(0.48, 0.72, n2) * 0.75), EARTHLIT * 0.95, step(0.62, 0.78, n1) * 0.6)
     g = mix(g, m, trod * 0.9)
     wet = step(0.69, 0.73, n2 * 0.6 + n3 * 0.4) * step(0.5, 0.9, trod)
     g = mix(g, MUD * 0.8, step(0.64, 0.70, n2 * 0.6 + n3 * 0.4) * step(0.5, 0.9, trod) * 0.7)
@@ -176,7 +176,7 @@ def stones(of):
             x += l
             if b - a < 0.35 or inside(m, q, 0.62 + 0.25) or on_street(m, q):
                 continue
-            if D.soft(m, q, 3.4, 98)[0] * 0.75 + r.random() * 0.25 < 0.17:
+            if D.soft(m, q, 3.4, 98)[0] * 0.75 + r.random() * 0.25 < 0.09:
                 continue
             put(np.array([(a, y), (b, y), (b, y + h), (a, y + h)]), D.STONE[r.integers(0, len(D.STONE))], "carved" if r.random() < 0.012 else "")
         y += h

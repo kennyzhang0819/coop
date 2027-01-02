@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/gate_shot.gd -- pack=0 [minute=<0 to 20>] [won=1] [burn=<village|mill|town|all>] [after=<seconds>] [fire=<x>,<y>,<size>] [army=<x>,<y>] <out.png>:<x>,<y>,<distance> ...
+## godot --path . -s tools/gate_shot.gd -- pack=0 [minute=<0 to 20>] [won=1] [burn=<village|mill|town|all>] [after=<seconds>] [fire=<x>,<y>,<size>] [army=<x>,<y>] [fort=0] <out.png>:<x>,<y>,<distance> ...
 ## The land of the Last Stand at any hour and in any state, without a run: view/hd_painted/gate.gd.
 
 func _init() -> void:
@@ -9,6 +9,8 @@ func _init() -> void:
 	await process_frame
 	RenderingServer.render_loop_enabled = false
 	var args := OS.get_cmdline_user_args()
+	if board.world.fort == null and not "fort=0" in args:
+		load("res://sim/fort.gd").lay(board.world)
 	var land: RefCounted = board.dresser
 	var said := {"minute": "0", "won": "0", "burn": "", "after": "6"}
 	for a in args:
