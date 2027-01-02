@@ -81,7 +81,7 @@ func _second(w: RefCounted) -> void:
 		return
 	if not _shown and w.near(b.pos, 14.0, 0).any(func(u: RefCounted) -> bool: return u.armed and not u.structure):
 		_shown = true
-		say(w, "The bell is yours to ring. Select it: hold the foes, mend your army, or call it here. Each toll cracks the bell", "toll", b.pos)
+		say(w, "The bell is yours to ring. Select it: stun enemies, heal your army, or call it here. Each toll cracks the bell", "toll", b.pos)
 	if w.tick - b.hit_tick > 8 * TICK:
 		b.hp = minf(b.hp_max, b.hp + float(d.mend))
 	if next < d.assaults.size():
@@ -227,7 +227,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 		var b: RefCounted = w.unit(bell)
 		if b != null:
 			b.hp = minf(b.hp_max, b.hp + b.hp_max * float(d.gives_back))
-		say(w, "Bonus: the %s feeder is destroyed. Half as many come from there, and the bell is mended by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
+		say(w, "Bonus: the %s feeder is destroyed. Half as many enemies come from there, and the bell is repaired by %d%%" % [f.d.name, roundi(float(d.gives_back) * 100.0)], "nest", f.at)
 		w.emit("goals", Vector2.ZERO)
 
 
