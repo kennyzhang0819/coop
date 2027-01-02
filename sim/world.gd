@@ -216,7 +216,7 @@ func _tick_unit(u: Unit) -> void:
 		if u.looked != _window and u.team == 0:
 			_peek(u)
 		u.alarmed = _warned(u.team, u.pos)
-		if buffed or (tick + s) & 7 == 1 or (u.team == 1 and u.alarmed):
+		if buffed or (tick + s) & 7 == 1 or (u.team == 1 and u.alarmed and _doers.size() < 250):
 			_enlist(u)
 	if u.structure:
 		_tick_house(u, buffed, fourth)
