@@ -17,7 +17,6 @@ var lane: Array = [] # patches a drill is being laid on, while the left button i
 var places := [] # what F5 to F8 go back to
 
 var _held := 0 # with quick cast: the key whose ability is in hand until it is let go
-var _shuts := false # a press on the HUD that closes the build menu with its end
 var _stuck := false # shift kept the aim after a use: it ends with the key
 var _click_at := -9999
 var _click_id := 0
@@ -435,19 +434,13 @@ func _button(e: InputEventMouseButton) -> void:
 				_let_go(e)
 			else:
 				play.hud.press(e.position, false, e)
-				if _shuts and play.card.page == "build" and aim.is_empty():
-					quit()
-			_shuts = false
 		return
 	if play.words.held(): # the other button puts it away
 		play.words.away()
 		return
 	var spot: Vector2 = play.hud.minimap.place(e.position)
-	if left and spot == Vector2.INF and play.card.page == "build" and aim.is_empty() and not play.hud.build.box().has_point(e.position):
-		if play.hud.solid(e.position): # only when it is let go: what stands beside the row moves as it closes
-			_shuts = true
-		else:
-			quit()
+	if left and spot == Vector2.INF and play.card.page == "build" and aim.is_empty() and not play.hud.build.holds(e.position):
+		quit()
 	if spot != Vector2.INF:
 		if not left and not aim.is_empty():
 			quit_aim()

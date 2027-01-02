@@ -146,7 +146,6 @@ func begin() -> void:
 	over.clear()
 	goals.clear()
 	bosses.clear()
-	build.clear()
 	minimap.begin()
 	_lay_out()
 
@@ -170,7 +169,6 @@ func font_px(v: float) -> int:
 func update(delta: float) -> void:
 	over.age(delta)
 	bosses.age(delta)
-	build.age(delta)
 	var now := Time.get_ticks_msec()
 	# the numbers change with the ticks; what moves by itself asks for more
 	if _chosen != play.select.changed:
@@ -270,11 +268,6 @@ func draw_over_map(_ci: Control) -> void:
 
 
 func draw_row(_ci: Control) -> void:
-	pass
-
-
-## A square with a command in it, as it stands in the grid and in the row of houses.
-func cell(_ci: Control, _r: Rect2, _i: int, _s: Dictionary) -> void:
 	pass
 
 
@@ -401,15 +394,13 @@ func group_list() -> Array:
 	return out
 
 
-## The army, drills that wait for ore, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## The army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
-	if not play.me().plans.is_empty():
-		out.append({"id": "plans", "pic": Brush.icon("bore"), "text": str(play.me().plans.size()), "col": Brush.WARN, "act": func() -> void: play.tell({"c": "unplan"}), "tip": func() -> Dictionary: return {"name": "Waiting for ore", "text": "A press calls them off."}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
 		out.append({"id": "bowers", "pic": face_of(w.unit(play.select.warpers()[0])), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "%ss ready to grow a unit" % w._troop_house(0), "key": Keys.says(Keys.of("bowers"))}})
@@ -592,6 +583,8 @@ func spot(ci: Control, r: Rect2, q: Dictionary) -> void:
 func command_spot(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 	squares[i] = r
 	ci.spots.append({"r": r, "id": s.id, "act": func() -> void: play.orders.do(s), "tip": func() -> Dictionary: return tip_of(s)})
+	if s.has("alt"):
+		ci.spots[-1].alt = s.alt
 	if s.has("auto"):
 		ci.spots[-1].alt = func() -> void: play.orders.switch_auto(s.id)
 

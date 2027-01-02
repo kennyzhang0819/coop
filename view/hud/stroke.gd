@@ -97,7 +97,7 @@ func draw_box(ci: Control, r: Rect2) -> Array:
 
 
 func news_from() -> Array:
-	return [Vector2(px(10), build.button().position.y - px(6)), true]
+	return [Vector2(px(10), map_box.position.y - px(4)), true]
 
 
 func error_at() -> Vector2:
@@ -108,10 +108,10 @@ func draw_under_map(ci: Control) -> void:
 	Brush.edge(ci, map_box.grow(maxf(1.0, px(1))), Color(Brush.INK, 0.9), maxf(1.0, px(1))) # a hair line
 
 
-## Helpers over the map and the groups over the stroke: small dabs, each there only while there is something in it.
+## Helpers beside the button for building and the groups over the stroke: small dabs, each there only while there is something in it.
 func draw_row(ci: Control) -> void:
 	var b := px(34)
-	var at := Vector2(build.box().end.x + px(10), build.button().get_center().y - b / 2.0)
+	var at := Vector2(build.button().position.x - px(8) - b, build.button().get_center().y - b / 2.0)
 	for h: Dictionary in helpers():
 		var r := Rect2(at, Vector2(b, b))
 		var st := state(h.id, r)
@@ -122,7 +122,7 @@ func draw_row(ci: Control) -> void:
 		if h.text != "":
 			Brush.text(ci, r.end - Vector2(px(1), px(7)), h.text, font_px(15), h.col, 1, true, true)
 		spot(ci, r, h)
-		at.x += b + px(3)
+		at.x -= b + px(3)
 	# the groups, in the middle over the stroke, where they stay whoever is selected
 	var groups := group_list()
 	var w := px(44)
@@ -460,7 +460,7 @@ func _made(ci: Control, r: Rect2, q: Dictionary) -> void:
 
 ## Four by three. Everything has its cell, whoever is selected; an empty one is not there at all, and the land behind it is the land's.
 func draw_card(ci: Control) -> void:
-	if play.select.ids.is_empty():
+	if play.select.ids.is_empty() and not build.is_open():
 		return
 	var all: Array = play.card.squares()
 	var step := px(CELL)
@@ -469,11 +469,11 @@ func draw_card(ci: Control) -> void:
 		if not all[i].is_empty():
 			var r := Rect2(card_box.position + Vector2(i % 4, i / 4) * step, Vector2(step, step))
 			solid_.append(r)
-			cell(ci, r.grow(-px(2)), i, all[i])
+			_cell(ci, r.grow(-px(2)), i, all[i])
 	walls[ci] = solid_
 
 
-func cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
+func _cell(ci: Control, r: Rect2, i: int, s: Dictionary) -> void:
 	var st := state(s.id, r)
 	Brush.frame(ci, "a_plate" if s.has("learn") and Brush.skin != "" else "a_dab", r.grow(px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
 	if s.get("on", false):

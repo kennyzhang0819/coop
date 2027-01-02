@@ -35,7 +35,7 @@ Only the tabs of its pages can be pressed, and a press anywhere on it does not r
 
 ## The build menu
 
-Workers are gone; what one builds is a round button just over the minimap, key B, always there ([open](images/hud/stroke-build-1280x720.jpg)). Out of it comes one row with all houses of the faction, the drill and the pump first (`houses()` in `view/card3d.gd`, drawn by `view/hud/build.gd`). The selection and its grid stay as they are; while the row is open its letters go before those of the grid. It stays open with a house in hand, after placing it and while one presses the minimap; B, the button, Escape (first what is in hand) and a press elsewhere close it. What is in it can be pressed at once, where it will lie. Army, heroes and, while there are any, the drills that wait for ore (a press calls them off) stand to its right; news begin above it. `tests/controls_check.gd`.
+Workers are gone; what one builds is a round button over the grid at the right, key B, always there and always in the same place ([open](images/hud/stroke-build-1280x720.jpg)). It puts all houses of the faction into the grid in the place of the commands, the drill and the pump first (`houses()` in `view/card3d.gd`, `view/hud/build.gd`); who is selected stays selected. They stay with a house in hand, after placing it and while one presses the minimap; B, the button, Escape (first what is in hand) and a press elsewhere bring the commands back. Drills that wait for ore are a number on the drill's square, and the right button on it calls them off. Army, hero and bowers stand to the left of the button. **Nothing opens over the minimap** (the owner, 2 January 2027). `tests/controls_check.gd`.
 
 ## The screen before a game
 

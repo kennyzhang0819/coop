@@ -475,7 +475,6 @@ func _select(scene: String) -> void:
 			for n in 10:
 				play.select.groups[n] = crowd.slice(n * 3)
 			play.select.put(ours + crowd)
-		"build": # the row of houses over the minimap, with an army in hand
+		"build": # the houses in the grid, with an army selected
 			play.select.put(ours)
 			play.card.page = "build"
-			play.hud.build.part = 1.0

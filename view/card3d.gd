@@ -24,6 +24,9 @@ func squares() -> Array:
 	var out: Array = []
 	out.resize(CELLS)
 	out.fill({})
+	if page == "build":
+		_menu(out)
+		return out
 	var us: Array = play.select.some()
 	if us.is_empty() or us[0].owner != 0 or us[0].d.has("ghost") or us[0].d.has("rail"):
 		return out
@@ -151,6 +154,13 @@ func houses() -> Array:
 	return out
 
 
+func _menu(out: Array) -> void:
+	var all := houses()
+	for i in mini(all.size(), BACK):
+		out[i] = all[i]
+	out[BACK] = _plain("back", "cancel", "Escape", "Cancel" if not play.orders.aim.is_empty() else "Back", "", play.orders.quit if play.orders.aim.is_empty() else func() -> void: play.orders.quit_aim())
+
+
 ## All a race builds, in the order of FIRST.
 func _houses(race: String) -> Array:
 	var all: Dictionary = play.world.Defs.UNITS
@@ -166,9 +176,17 @@ func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
+	var waits: int = play.me().plans.filter(func(q: Dictionary) -> bool: return q.k == k).size()
+	if waits > 0:
+		s.badge = str(waits)
+		s.more = "%d wait for ore. Right click: call them off" % waits
+		s.alt = func() -> void:
+			for q: Dictionary in play.me().plans.filter(func(o: Dictionary) -> bool: return o.k == k):
+				play.tell({"c": "unplan", "p": q.p})
+	return s
 
 
 # --- abilities ---
