@@ -34,7 +34,7 @@ def env(s, attack=0.003, decay=0.2, hold=0.0, curve=1.0):
 def swell(s, peak=0.5, power=2.0):
     """Rises to its highest at `peak` of its length and is gone at the end."""
     x = np.linspace(0, 1, n_of(s))
-    return np.where(x < peak, np.sin(np.pi / 2 * x / peak) ** power, np.cos(np.pi / 2 * np.clip((x - peak) / (1 - peak), 0, 1)) ** power)
+    return np.where(x < peak, np.sin(np.pi / 2 * np.minimum(x / peak, 1)) ** power, np.maximum(np.cos(np.pi / 2 * np.clip((x - peak) / (1 - peak), 0, 1)), 0) ** power)
 
 
 def curve(s, *points):

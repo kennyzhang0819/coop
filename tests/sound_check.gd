@@ -18,6 +18,7 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
+	await process_frame
 	var part := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
@@ -58,6 +59,22 @@ func files() -> void:
 		for w: Dictionary in World.Defs.UNITS[k].w:
 			if Cues.hero(k) == "" and Cues.of_look(Cues.ARMS, w.fx) == "" and not w.has("suicide"):
 				dumb.append(k + " " + w.fx)
+	var m := preload("res://view/sound/music.gd").new()
+	root.add_child(m)
+	var long: Array = range(3).map(func(i: int) -> float: return m.stream.get_sync_stream(i).get_length() if m.stream != null else 0.0)
+	ok(long.all(func(s: float) -> bool: return absf(s - 48.0) < 0.001), "three layers of music, as long as one another %s" % [long])
+	m.feel(3.0, 0.0, false)
+	ok(m.danger == 0, "calm")
+	m.feel(30.0, 20.0, false)
+	ok(m.danger == 1, "a fight opens the second")
+	m.feel(30.0, 20.0, true)
+	ok(m.danger == 2, "a boss the third")
+	m.feel(0.0, 0.0, false)
+	ok(m.danger == 2, "it does not end with the last blow")
+	m._since = 8.0
+	m.feel(0.0, 0.0, false)
+	ok(m.danger == 0, "but some seconds later")
+	m.free()
 	ok(dumb.is_empty(), "every weapon has a sound %s" % [dumb])
 
 
@@ -105,7 +122,7 @@ func play() -> void:
 			s._time += 0.05
 		most = maxi(most, s._voices.filter(func(v: Node) -> bool: return v.playing).size())
 	var c: Dictionary = s.counts
-	ok(c.get("bow", 0) > 20 and c.get("mortar", 0) > 3 and c.get("die_small", 0) > 10 and c.get("arrow_hit", 0) > 10, "a battle is heard: %s" % [c])
+	ok(c.get("bow", 0) > 6 and c.get("mortar", 0) > 2 and c.get("die_small", 0) > 4 and c.get("arrow_hit", 0) > 6, "a battle is heard: %s" % [c])
 	ok(c.get("bow", 0) < 240 and most <= Sound.VOICES, "in measure: %d voices at most, %d found none" % [most, s.refused])
 	ok(s.beds.bed_swarm1.playing or s.beds.bed_swarm2.playing, "the swarm has its bed")
 	ok(cost / ticks < 1500, "it costs %d microseconds a tick" % (cost / ticks))

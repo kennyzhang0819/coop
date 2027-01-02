@@ -5,6 +5,7 @@ extends Node
 const Cues := preload("res://view/sound/cues.gd")
 const Bank := preload("res://view/sound/bank.gd")
 const Settings := preload("res://view/settings.gd")
+const Music := preload("res://view/sound/music.gd")
 const VOICES := 32
 const PAGE := 4 # voices of the HUD, which have no place
 const NEAR := 10.0 # cells from the middle of the picture within which all is as loud as it is
@@ -35,9 +36,11 @@ var _rng := RandomNumberGenerator.new() # its own: the sim must not notice
 var _walk := {} # unit -> [place, cells since its last step]
 var _ready_was := {}
 var _heart := 0.0
-var _hush := [-1, Vector2.ZERO]
-var _blows := 0.0 # blows a second near the camera
+var _hush: Array = [] # [tick, place] where a burst has a sound of its own
+var _blows := 0.0 # blows near the camera of late
+var _shots := 0.0 # and of anything
 var _level := {} # bed -> dB it goes to
+var music := Music.new()
 
 
 func _init(p: Node) -> void:
@@ -50,6 +53,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	buses()
 	Bank.open()
+	add_child(music)
 	for i in VOICES:
 		var v := AudioStreamPlayer3D.new()
 		v.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED # how loud is said by _far
@@ -130,6 +134,8 @@ func begin() -> void:
 	_last.clear()
 	_heart = 0.0
 	_blows = 0.0
+	_shots = 0.0
+	music.begin()
 	for v in _voices:
 		v.stop()
 
@@ -257,14 +263,19 @@ func _one(e: Dictionary) -> void:
 		"die":
 			_dies(e)
 		"boom":
-			if _hush[0] != world.tick or e.pos.distance_to(_hush[1]) > 3.0:
+			_hush = _hush.filter(func(h: Array) -> bool: return h[0] > world.tick - 4)
+			if not _hush.any(func(h: Array) -> bool: return h[0] < world.tick + 4 and e.pos.distance_to(h[1]) < 3.0):
 				at("boom_s" if e.r < 1.6 else "boom_m" if e.r < 3.2 else "boom_l", e.pos, 0.0, 1.0 if e.tone in ["fire", "gold"] else 0.88)
 		"strike":
 			at("boom_m" if e.tone == "fire" else "boom_s", e.pos, 0.0, 1.0 if e.tone == "fire" else 0.9)
 		"skill":
 			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, "ring"), e.pos, 2.0)
+		"lob":
+			at("u_throw", e.pos)
+			at("u_cap", e.to, 2.0, 1.0, e.time)
+			_hush.append([world.tick + roundi(e.time * world.TICK), e.to])
 		"blow":
-			_hush = [world.tick, e.to] # a blow brings bursts of its own, and has its sound
+			_hush.append([world.tick, e.to]) # a blow brings bursts of its own, and has its sound
 			at(Cues.FALLS.get(_hero_of(e), {}).get(e.k, ""), e.to, 2.0)
 		"landed":
 			var u: RefCounted = world.unit(e.u)
@@ -292,6 +303,7 @@ func _one(e: Dictionary) -> void:
 			if e.k == "boss":
 				_told("roar", 2.2)
 		"over":
+			music.hush(9.0)
 			_told("won" if world.state == "won" else "lost")
 		_:
 			if Cues.PLAIN.has(e.e):
@@ -323,9 +335,9 @@ func _told(cue: String, wait := 0.0) -> void:
 func _fires(e: Dictionary) -> void:
 	var who := Cues.hero(e.kind)
 	var cue: String = Cues.BLOWS[who] if who != "" else Cues.of_look(Cues.ARMS, e.w.fx)
-	var near := _far(e.pos)
-	if near < -18.0:
+	if _far(e.pos) < -18.0:
 		return
+	_shots += 1.0
 	if e.w.r < 2.0 and who == "":
 		_blows += 1.0
 		if e.kind in ["shambler", "runner", "basic", "crawler"]:
@@ -346,7 +358,7 @@ func _dies(e: Dictionary) -> void:
 			at("house_fall", e.pos, 0.0, 0.9, 0.5)
 		else:
 			at("house_fall" if e.r >= 0.9 else "crack", e.pos, 1.0)
-	elif e.r >= 1.1 and world.Defs.UNITS[e.kind].has("boss") or e.kind in ["swollen_one", "howler", "gravekite", "tall_one", "bellbreaker"]:
+	elif e.r >= 1.1 and world.Defs.UNITS[e.kind].has("boss") or e.kind in Cues.BOSSES:
 		at("die_boss", e.pos, 4.0)
 	elif e.r >= 0.85:
 		at("die_big", e.pos)
@@ -400,6 +412,7 @@ func _crowd() -> void:
 	var middle: Vector2 = play.board.cam.target
 	var n := 0.0
 	var burns := 0.0
+	var boss := false
 	for u: RefCounted in world.units:
 		if u.team > 1 or u.inside != 0:
 			continue
@@ -408,10 +421,13 @@ func _crowd() -> void:
 			continue
 		var w := clampf(1.3 - off / 26.0, 0.0, 1.0)
 		if u.team == 1 and not u.structure and not u.tame:
+			boss = boss or u.kind in Cues.BOSSES or u.tag == "boss"
 			n += w * (1.0 if u.moving or u.tgt != 0 else 0.5) * (1.0 + u.r)
 		elif u.team == 0 and u.structure and u.built >= 1.0 and u.hp < u.hp_max * 0.4:
 			burns += w
 	_blows *= 0.6
+	music.feel(n, _shots, boss)
+	_shots *= 0.6
 	var parts := swarm(n)
 	_level["bed_swarm1"] = parts[0]
 	_level["bed_swarm2"] = parts[1]
@@ -467,6 +483,7 @@ func _process(delta: float) -> void:
 				at(q[1], q[2], q[3], q[4])
 		else:
 			i += 1
+	music.rest = play.menu_open() and play.world != null and not play.hud.menu.greeting
 	var rest: bool = play.paused or world == null or play.world != world
 	for bed: String in beds:
 		var v: AudioStreamPlayer = beds[bed]

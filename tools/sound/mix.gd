@@ -57,7 +57,7 @@ func _init() -> void:
 	note("won")
 	s._told("won")
 	await wait(7)
-	save(args[0])
+	keep(args[0], got, marks)
 	print("played: ", s.counts, " found no voice: ", s.refused)
 	quit()
 
@@ -78,16 +78,16 @@ func wait(seconds: float) -> void:
 		got.append_array(cap.get_buffer(cap.get_frames_available()))
 
 
-func save(path: String) -> void:
+static func keep(path: String, sound: PackedVector2Array, notes: Array) -> void:
 	var b := PackedByteArray()
-	b.resize(got.size() * 4)
-	for i in got.size():
-		b.encode_s16(i * 4, int(clampf(got[i].x, -1, 1) * 32767))
-		b.encode_s16(i * 4 + 2, int(clampf(got[i].y, -1, 1) * 32767))
+	b.resize(sound.size() * 4)
+	for i in sound.size():
+		b.encode_s16(i * 4, int(clampf(sound[i].x, -1, 1) * 32767))
+		b.encode_s16(i * 4 + 2, int(clampf(sound[i].y, -1, 1) * 32767))
 	var v := AudioStreamWAV.new()
 	v.format = AudioStreamWAV.FORMAT_16_BITS
 	v.stereo = true
 	v.mix_rate = int(AudioServer.get_mix_rate())
 	v.data = b
 	v.save_to_wav(path)
-	FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE).store_string(JSON.stringify(marks))
+	FileAccess.open(path.get_basename() + ".json", FileAccess.WRITE).store_string(JSON.stringify(notes))

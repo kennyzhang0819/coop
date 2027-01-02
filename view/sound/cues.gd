@@ -18,10 +18,11 @@ const OTHERS := [1, 0.2, 8, 0.0] # skills, bells, ends
 const HEROES := {"hunger_it": "h", "hunger": "h", "regard": "r", "underneath": "u"}
 const SKILLS := {"h": {"q": "h_pounce", "w": "h_spew", "e": "h_swallow", "r": "h_famine"}, "r": {"q": "r_beam", "w": "r_blink", "e": "r_stare", "r": "r_attention"}, "u": {"q": "u_throw", "w": "u_roots", "e": "u_ring", "r": "u_fruit"}}
 ## What falls later than the command, when `blow` says so.
-const FALLS := {"h": {"q": "h_land"}, "u": {"q": "u_cap"}}
+const FALLS := {"h": {"q": "h_land"}}
 ## Areas that hum as long as they are there.
 const AREAS := {"famine": "bed_maw", "great_light": "bed_light"}
 const BLOWS := {"h": "h_blow", "r": "r_shot", "u": "u_pop"}
+const BOSSES := ["swollen_one", "howler", "gravekite", "tall_one", "bellbreaker"]
 const STEPS := {"h": "h_step", "u": "u_step"}
 
 ## The look of a weapon (`w.fx`), by what it has in its name: the first that fits.
@@ -35,7 +36,7 @@ const LANDS := [["boom_l", "boom_l"], ["boom_m", "boom_m"], ["bigshell", "boom_s
 const SAYS := {"start": "horn", "wave": "wave", "assault": "horn", "boss": "horn", "elite": "elite", "night": "horn", "rolling": "horn", "train": "wave", "lair": "elite", "day": "bell_one", "nest": "bell_one", "toll": "bell_lost", "stopped": "bell_one",
 	"hall": "bell_lost", "ring": "bell_lost", "gate": "bell_lost", "escaped": "bell_lost", "mail": "bell_one"}
 ## Events that always sound the same.
-const PLAIN := {"nuke": "boom_l", "mend": "heal", "fungus": "u_roots", "tongue": "spit", "spray": "splat", "grow": "grow", "saved": "heal", "grew": "grew", "ring": "ring", "gulp": "h_swallow", "fed": "h_fed", "sprout": "u_pop", "lob": "u_throw", "puffed": "u_burst", "broke": "crack",
+const PLAIN := {"nuke": "boom_l", "mend": "heal", "fungus": "u_roots", "tongue": "spit", "spray": "splat", "grow": "grow", "saved": "heal", "grew": "grew", "ring": "ring", "gulp": "h_swallow", "fed": "h_fed", "sprout": "u_pop", "puffed": "u_burst", "broke": "crack",
 	"risen": "h_rise", "cracked": "crack", "ring_lost": "bell_lost", "cleared": "bell_one", "roused": "roar", "lost_node": "bell_lost", "boon": "ui_buy", "bought": "ui_buy", "node": "ui_buy"}
 const OWN := {"known": "ui_buy", "built": "built"} # only the player's own
 
