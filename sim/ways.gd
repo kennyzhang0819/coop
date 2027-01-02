@@ -84,6 +84,8 @@ func _bar(u: Unit, on: bool) -> void:
 
 ## The part of the land a unit stands in or, for a house, beside.
 func _land_of(u: Unit) -> int:
+	if fort != null:
+		return fort.land_of(self, u)
 	return _part_of(0, Vector2i(u.pos) if not u.structure else _nearest_in(0, -1, u.pos))
 
 

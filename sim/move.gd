@@ -266,6 +266,9 @@ func _ring_at(turn: float, t: Unit, reach: float) -> float:
 		return reach
 	var x := absf(cos(turn))
 	var y := absf(sin(turn))
+	if t.half.x != t.half.y:
+		var far := t.half + Vector2.ONE * (reach - t.r)
+		return minf(far.x / maxf(x, 0.001), far.y / maxf(y, 0.001))
 	var h := t.r
 	if reach * minf(x, y) <= h * maxf(x, y):
 		return reach / maxf(x, y)

@@ -67,6 +67,8 @@ func begin(o: Dictionary) -> void:
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
 		_lay_camps(land_of)
+	if mission == null and map.has("walls"): # a mission lays them itself
+		load("res://sim/fort.gd").lay(self)
 	if mission != null:
 		mission.begin(self)
 	recount()
@@ -174,6 +176,8 @@ func step() -> void:
 			_tick_unit(u)
 	if probing: probe.call("units")
 	_part()
+	if fort != null:
+		fort.step(self)
 	if probing: probe.call("part")
 	_fly_shots()
 	if probing: probe.call("shots")
@@ -316,6 +320,11 @@ func _shoot_told(c: Unit, t: Unit) -> bool:
 
 ## What a unit does with the first of its orders.
 func _act(u: Unit) -> void:
+	if u.up > 0.0: # it stands on a wall, and shoots from there
+		u.moving = false
+		_rest(u)
+		engage(u, 0.0)
+		return
 	if u.orders.is_empty():
 		_idle(u)
 		return
@@ -364,6 +373,11 @@ func _act(u: Unit) -> void:
 			u.holds = true
 			_rest(u)
 			engage(u, 0.0)
+		"post": # of a garrison: shoots from its place, and comes back to it if somebody pushed it off
+			if not engage(u, 0.0) and not go(u, o.p, 0.6):
+				pass
+			elif not u.moving:
+				_rest(u, 0.5)
 		"patrol":
 			if not engage(u, 5.0) and go(u, o.p):
 				var p: Vector2 = o.p

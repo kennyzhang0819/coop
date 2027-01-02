@@ -34,6 +34,8 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 			if p.up("long_reeds"): r += 2.0
 		"guard_tower":
 			if p.up("h_range"): r += 1.0
+	if u.up > 0.0:
+		r += 1.0
 	if u.inside != 0:
 		r += 1.0 + (1.0 if p.up("h_range") else 0.0)
 	return r
@@ -267,7 +269,12 @@ func attack(u: Unit, t: Unit, follow: bool) -> bool:
 		if free_at(foot) and clear_way(u.pos, foot):
 			go(u, foot)
 			return true
-	go(u, t.pos, 0.1, reach + u.r + t.r)
+	if fort != null and u.team == 1 and not u.flies:
+		var bar: Unit = fort.between(self, u, t)
+		if bar != null and bar != t:
+			u.tgt = bar.id
+			return attack(u, bar, follow)
+	go(u, t.pos, 0.1, reach + u.r + (t.r if t.half.x == t.half.y else minf(t.half.x, t.half.y)))
 	if not u.moving and not u.flies and not u.rooted and not u.path.is_empty() and u.path_i >= u.path.size() - 1 and u.pos.distance_to(u.path[-1]) < 0.1:
 		u.penned = tick + TICK * 5 # this is as near as it gets
 	return true
