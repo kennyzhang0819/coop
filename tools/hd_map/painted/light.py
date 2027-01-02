@@ -11,10 +11,12 @@ from PIL import Image
 from scipy import ndimage as nd
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-FROM, WIDE = -8, 256  # of a map of 240 x 240, ground.fit
+FROM, WIDE = -8, 256  # of a map of 240 x 240; `fit` has those of others
 # cool and warm of `a`
 DAYS = {"moor": ((0.66, 0.80, 0.78), (1.02, 1.04, 0.86)), "foundry": ((0.64, 0.73, 0.80), (0.98, 0.94, 0.86)), "mesa": ((0.87, 0.81, 0.765), (1.02, 0.93, 0.80))}
+DAYS["last_gate"] = DAYS["moor"]
 RANGE = {"moor": ((0.57, 0.74, 0.755), (1.42, 1.27, 0.94)), "foundry": ((0.58, 0.70, 0.81), (1.19, 1.12, 0.96)), "mesa": ((0.80, 0.75, 0.755), (1.10, 0.99, 0.82))}  # cool and warm of c1 and c2; the foundry keeps its blue evening
+RANGE["last_gate"] = ((0.90, 1.00, 0.86), (1.66, 1.46, 1.04))  # a bright day, since dusk falls in a run (view/hd_painted/gate.gd)
 GATHERED = {"c1": (8.5, 0.02, 0.88, 0.02, 20), "c2": (13.0, 0.10, 0.60, 0.04, 26)}  # how wide a light is, cells; what lies between; how strong; drifts; cells between two
 
 
@@ -24,6 +26,14 @@ def step(a, b, x):
 
 
 WATER = np.array([0.85, 0.92, 0.82])  # water has its own light: painted_water.gdshader lays this on, and none of the above
+
+
+def fit(name):
+    """The square the pictures of a map cover, as ground.fit has it."""
+    global FROM, WIDE
+    w, h = json.load(open(os.path.join(ROOT, "data/maps/%s.json" % name)))["size"]
+    WIDE = -(-(max(w, h) + 16) // 32) * 32
+    FROM = (w - WIDE) // 2
 
 
 def places(name, plan, apart=20):
@@ -56,6 +66,7 @@ def gathered(name, how, plan, far, bend, r):
 
 def day(name, how, plan):
     """The light, a dot a cell."""
+    fit(name)
     cool, warm = (np.array(q) for q in DAYS[name])
     r = np.random.default_rng(plan["seed"] + 5)
     y, x = np.mgrid[0:WIDE, 0:WIDE] + 0.5
@@ -97,4 +108,4 @@ def main(names):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ("moor", "foundry", "mesa"))
+    main(sys.argv[1:] or ("moor", "foundry", "mesa", "last_gate"))
