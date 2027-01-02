@@ -5,6 +5,7 @@ extends SceneTree
 const Hd := preload("res://view/hd.gd")
 const FORMS := {"pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
 const ODD := {"maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
+const OWN := ["hunger_it"] # wears its commander's two colours and not its owner's; its legs stand far out
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
 
@@ -19,8 +20,10 @@ func _init() -> void:
 					names.append(f.get_basename())
 	var arts := {}
 	for k: String in units: # a commander's own kind borrows a body
-		if units[k].has("from") and not units[k].has("art"):
-			units[k]["art"] = units[k]["from"]
+		if units[k].has("from"):
+			units[k].merge(units[units[k].from])
+			if not units[k].has("art"):
+				units[k]["art"] = units[k]["from"]
 	for k: String in units:
 		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
 			arts[units[k].get("art", k)] = units[k]
@@ -75,7 +78,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.b) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
 	else:
 		_want(long >= 1.6 * float(kind.r) and long <= 4.2 * float(kind.r), "%s: %.2f long for a radius of %.2f" % [name, long, kind.r])
-		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
+		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if name in OWN or kind.get("air", false) and BIG.has(name) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
 	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	var bytes := 0
 	for p: String in ["skin", "bumps", "stuff"]:
@@ -92,7 +95,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var team := 0
 	for i in 4096:
 		team += int(skin.get_pixel((i % 64) * skin.get_width() / 64 + 4, (i / 64) * skin.get_height() / 64 + 4).a > 0.6)
-	if kind.get("src", "-") == "": # guards of the camps are nobody's
+	if kind.get("src", "-") == "" or name in OWN: # guards of the camps are nobody's
 		_want(team == 0, name + ": wears an owner's colour and has none")
 	else:
 		_want(team > 40, name + ": nothing in the owner's colour")
