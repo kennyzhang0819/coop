@@ -91,7 +91,7 @@ static func buses() -> void:
 		var hold := AudioEffectHardLimiter.new()
 		hold.ceiling_db = -1.0
 		AudioServer.add_bus_effect(0, hold)
-		for q: Array in [["Effects", "Master", 0.0], ["Music", "Master", 0.0], ["Front", "Effects", 3.5], ["Crowd", "Effects", 0.0], ["Near", "Crowd", 1.5], ["Far", "Crowd", 0.5], ["Beds", "Crowd", 2.0], ["Page", "Effects", 2.0]]:
+		for q: Array in [["Effects", "Master", 0.0], ["Music", "Master", 0.0], ["Front", "Effects", 3.5], ["Crowd", "Effects", 0.0], ["Near", "Crowd", 0.0], ["Far", "Crowd", -1.0], ["Beds", "Crowd", 2.0], ["Page", "Effects", 2.0]]:
 			var i := AudioServer.bus_count
 			AudioServer.add_bus(i)
 			AudioServer.set_bus_name(i, q[0])
@@ -230,7 +230,7 @@ func at(cue: String, p: Vector2, more := 0.0, tune := 1.0, wait := 0.0) -> bool:
 	var v := _voices[free]
 	v.stream = _version(cue)
 	v.volume_db = db + float(lim[3]) + _rng.randf_range(-1.2, 1.2)
-	v.pitch_scale = tune * _rng.randf_range(0.94, 1.06)
+	v.pitch_scale = tune * (_rng.randf_range(0.91, 1.1) if lim[2] < FRONT else _rng.randf_range(0.96, 1.04))
 	var off: Vector2 = p - play.board.cam.target
 	v.bus = "Front" if lim[2] >= FRONT else "Far" if off.length() > DULL else "Near"
 	v.position = play.board.cam.global_transform * Vector3(off.x, 0.0, -WIDE) # across the picture, as if one stood in it
@@ -269,14 +269,17 @@ func _one(e: Dictionary) -> void:
 		"strike":
 			at("boom_m" if e.tone == "fire" else "boom_s", e.pos, 0.0, 1.0 if e.tone == "fire" else 0.9)
 		"skill":
-			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, "ring"), e.pos, 2.0)
+			var who := _hero_of(e)
+			at(Cues.WINDS.get(who, {}).get(e.k, Cues.WIND.get(who, "ring")), e.pos)
+			if not e.has("hero"): # the hunt says nothing when it falls
+				at(Cues.SKILLS.get(who, {}).get(e.k, "") if e.k != "q" else "", e.pos, 2.0, 1.0, 0.15)
 		"lob":
 			at("u_throw", e.pos)
-			at("u_cap", e.to, 2.0, 1.0, e.time)
+			at("u_cap", e.to, 3.5, 1.0, e.time)
 			_hush.append([world.tick + roundi(e.time * world.TICK), e.to])
 		"blow":
 			_hush.append([world.tick, e.to]) # a blow brings bursts of its own, and has its sound
-			at(Cues.FALLS.get(_hero_of(e), {}).get(e.k, ""), e.to, 2.0)
+			at(Cues.SKILLS.get(_hero_of(e), {}).get(e.k, ""), e.to if e.k in ["q", "w"] else e.pos, 3.5)
 		"landed":
 			var u: RefCounted = world.unit(e.u)
 			var who := Cues.hero(u.kind) if u != null else ""
@@ -300,8 +303,25 @@ func _one(e: Dictionary) -> void:
 		"say":
 			if Cues.SAYS.has(e.k):
 				_told(Cues.SAYS[e.k])
-			if e.k == "boss":
-				_told("roar", 2.2)
+			if e.k == "boss": # one comes, or one is dead
+				_told("horn" if e.bad else "bell_one")
+		"boss":
+			_told("roar")
+		"elite":
+			_told("elite")
+		"wave":
+			_told("wave")
+		"cracks":
+			_both("crack", e.pos)
+		"breaks", "breach":
+			_both("gate_burst" if e.get("kind", "gate").contains("gate") or e.get("id", "") == "keep" else "house_fall", e.pos)
+		"side_lost":
+			_told("bell_one", 1.0)
+		"ring_lost":
+			_told("bell_lost", 0.8)
+		"mend":
+			var u: RefCounted = world.unit(e.get("u", 0))
+			at("mend" if u != null and u.structure else "heal", e.pos)
 		"over":
 			music.hush(9.0)
 			_told("won" if world.state == "won" else "lost")
@@ -309,12 +329,16 @@ func _one(e: Dictionary) -> void:
 			if Cues.PLAIN.has(e.e):
 				if e.e in ["boon", "bought", "node"]:
 					_on_page(Cues.PLAIN[e.e])
-				elif e.e == "ring_lost":
-					_told("bell_lost")
 				else:
 					at(Cues.PLAIN[e.e], e.pos)
 			elif Cues.OWN.has(e.e) and e.get("owner", 0) == 0:
 				at(Cues.OWN[e.e], e.pos)
+
+
+## Where it happens if that is near; else from far off, but never unheard.
+func _both(cue: String, p: Vector2) -> void:
+	if not at(cue, p, 2.0) and _time - float(_last.get(cue, -99.0)) > 1.0:
+		_on_page(cue, -11.0)
 
 
 func _hero_of(e: Dictionary) -> String:
