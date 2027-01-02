@@ -450,6 +450,13 @@ func strike(u: Unit, w: Dictionary, t: Unit, share := 1.0) -> void:
 		add_buff(t, "soft", w.soft)
 	if w.has("holds") and not firm(t):
 		add_buff(t, "slow", w.holds, 0.5)
+		if players[u.owner].up("b_root"):
+			add_buff(t, "fungus_hold", 1.0, 0.0)
+	if w.has("soft") and players[u.owner].up("b_bounce"):
+		for o in near(t.pos, 3.0, t.team):
+			if o != t and can_hit(u, o, w):
+				hurt(o, _through(o, d, 1), u)
+				break
 	if u.d.has("hero") and t.hp > 0.0 and t.buffs.has("soft") and not firm(t) and t.hp < t.hp_max * swallows(players[u.owner]):
 		emit("gulp", t.pos, {"u": u.id})
 		kill(t, u)
@@ -521,6 +528,8 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		t.shield -= s
 		amount -= s
 	t.hp -= amount
+	if u != null and u.team == 1 - t.team and t.d.has("hero") and players[t.owner].up("b_thorns") and amount > 0.0:
+		hurt(u, amount * 0.5, null)
 	if u != null and u.team == 1 - t.team and u.hp > 0.0 and u.inside == 0 and (t.tgt == 0 or _idles(t)):
 		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() or t.orders[0].t in ["amove", "guard", "patrol"]):
 			t.tgt = u.id

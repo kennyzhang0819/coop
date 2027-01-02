@@ -220,6 +220,8 @@ func _landed(u: Unit, b: Dictionary) -> void:
 			add_buff(o, "stun", 0.8)
 	if u.kills > killed and (players[u.owner].up("s_spring") or players[u.owner].up("e_leap")):
 		u.ab_cd.erase(b.v.a)
+	if mission != null and mission.d.has("mode"):
+		mission.landed(self, u, b.v.a, u.kills > killed)
 
 
 ## Runs a cast order; true when it is over.

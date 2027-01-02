@@ -22,6 +22,7 @@ func begin(o: Dictionary) -> void:
 	diff.budget *= waves
 	if o.has("game"):
 		mission = Mission.make(o.game)
+		cap = int(o.get("cap", mission.d.get("cap", cap)))
 		if mission.d.get("ready", false):
 			o["ready"] = true
 	var land_of: String = o.get("mission", "") if mission == null else mission.d.map
@@ -57,11 +58,12 @@ func begin(o: Dictionary) -> void:
 			p.hero_back = Defs.ticks(p.c.hero.first)
 			p.mate_back = p.hero_back
 		players.append(p)
-	for i: int in map.ore.size():
+	var hunts: bool = mission != null and mission.d.has("mode") # no economy: no ore, no vents, no base
+	for i: int in map.ore.size() if not hunts else 0:
 		spawn("ore", 3, Vector2(map.ore[i][0], map.ore[i][1])).left = int(Defs.RULES.patch[i % 2]) # every other one holds half
-	for q: Array in map.vents:
+	for q: Array in map.vents if not hunts else []:
 		spawn("vent", 3, Vector2(q[0], q[1]))
-	for i in 2 if not map.has("bare") else 0: # tests put up what they need themselves
+	for i in 2 if not map.has("bare") and not hunts else 0: # tests put up what they need themselves
 		if players[i].plays() and i < map.starts.size(): # the newer maps have no place for a second one
 			_settle(players[i], Vector2(map.starts[i][0], map.starts[i][1]), o.get("ready", false))
 	if o.get("camps", true):
@@ -516,6 +518,10 @@ func _lost_all() -> void:
 func command(owner: int, c: Dictionary) -> String:
 	if state != "playing":
 		return ""
+	if owner == 0 and mission != null and mission.d.has("mode"):
+		var said: String = mission.command(self, c)
+		if said != "-":
+			return said
 	match c.c:
 		"order":
 			return _order(owner, c)
