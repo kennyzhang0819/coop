@@ -14,6 +14,16 @@ static var _models := {}
 static var _looks := {} # name -> [names]
 static var _maps := {}
 static var _thin := {}
+const HOLE := """	if (hole.w > 0.0 && !IN_SHADOW_PASS) {
+		vec3 he = (VIEW_MATRIX * vec4(hole.xyz, 1.0)).xyz;
+		float off = length(VERTEX.xy / VERTEX.z - he.xy / he.z) * -he.z;
+		vec2 q = floor(mod(FRAGCOORD.xy, 4.0)), a = mod(q, 2.0), b = floor(q * 0.5);
+		float dot_at = (4.0 * mod(2.0 * a.x + 3.0 * a.y, 4.0) + mod(2.0 * b.x + 3.0 * b.y, 4.0) + 0.5) / 16.0;
+		if (VERTEX.z > he.z + 0.6 && dot_at < hole.w * (1.0 - smoothstep(1.8, 3.6, off))) {
+			discard;
+		}
+	}
+"""
 static var _paints := {}
 
 
@@ -156,13 +166,14 @@ static func _stance(model: Node3D) -> void:
 	s.reset_bone_poses()
 
 
-## The same paint for what may stand before a hero: `thin` takes dots out of it from a knee's height up. A shader of its own, since a shader
-## that can drop a dot is slower for everybody.
+## The same paint for what may stand before a hero: `hole` takes dots out of it round where he is (xyz, in the world) as far as w says.
+## A shader of its own, since a shader that can drop a dot is slower for everybody.
 static func thinner(s: Shader) -> Shader:
 	if not _thin.has(s):
 		var t := Shader.new()
-		t.code = s.code.replace('#include "', '#include "res://view/shaders3d/').replace("void vertex() {", "instance uniform float thin = 0.0;\nvarying float off_ground;\n\nvoid vertex() {\n\toff_ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - NODE_POSITION_WORLD.y;") \
-			.replace("void fragment() {", "void fragment() {\n\tif (thin > 0.0 && off_ground > 0.9) {\n\t\tvec2 q = floor(mod(FRAGCOORD.xy, 4.0)), a = mod(q, 2.0), b = floor(q * 0.5);\n\t\tif ((4.0 * mod(2.0 * a.x + 3.0 * a.y, 4.0) + mod(2.0 * b.x + 3.0 * b.y, 4.0) + 0.5) / 16.0 < thin) {\n\t\t\tdiscard;\n\t\t}\n\t}")
+		t.code = s.code.replace('#include "', '#include "res://view/shaders3d/') \
+			.replace("void vertex() {", "instance uniform vec4 hole : instance_index(12) = vec4(0.0);\n\nvoid vertex() {") \
+			.replace("void fragment() {", "void fragment() {\n" + HOLE)
 		_thin[s] = t
 	return _thin[s]
 

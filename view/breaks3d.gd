@@ -3,6 +3,8 @@ extends RefCounted
 ## and its rubble stays where it died until something is built there. Mended it goes back. `open1`, `attack_2` are its clips as they are in that stage.
 
 const Hd := preload("res://view/hd.gd")
+const Spells := preload("res://view/fx_spells.gd")
+const PALLS := 8 # at a time
 const PARTS := ["", "crack", "breach"]
 
 var broken: Array = [] # [unit, stage] in this picture, for the dust (fx_hd.gd)
@@ -66,7 +68,7 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 	return now > 0
 
 
-## Dots are taken out of what stands between the camera and a hero of ours.
+## What stands between the camera and a hero of ours has a hole round him.
 func let_see(all: Dictionary, world: RefCounted, delta: float) -> void:
 	var heroes: Array = world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("hero") and u.hp > 0.0 and u.up <= 0.0)
 	for id: int in all:
@@ -75,15 +77,35 @@ func let_see(all: Dictionary, world: RefCounted, delta: float) -> void:
 			continue
 		var p: Vector3 = o.n.position
 		var box: Rect2i = world.plot(o.kind, Vector2(p.x, p.z))
-		var long := 0.62 * o.tall # how far behind it the camera does not see the ground
-		var hides := heroes.any(func(u: RefCounted) -> bool: return u.pos.x > box.position.x - u.r and u.pos.x < box.end.x + u.r and u.pos.y < box.end.y and u.pos.y > box.position.y - long)
-		var to := 0.72 if hides else 0.0
+		var long: float = 0.62 * o.tall # how far behind it the camera does not see the ground
+		var to := 0.0
+		for u: RefCounted in heroes:
+			if u.pos.x > box.position.x - 3.0 and u.pos.x < box.end.x + 3.0 and u.pos.y < box.end.y and u.pos.y > box.position.y - long - 2.0:
+				to = 0.9
+				o["hid"] = _where(all, u)
 		var was: float = o.get("thin", 0.0)
-		if was == to:
+		if was == 0.0 and to == 0.0:
 			continue
 		o["thin"] = move_toward(was, to, delta * 4.0)
 		for m: MeshInstance3D in o.meshes:
-			m.set_instance_shader_parameter("thin", o.thin)
+			m.set_instance_shader_parameter("hole", Vector4(o.hid.x, o.hid.y, o.hid.z, o.thin))
+
+
+func _where(all: Dictionary, u: RefCounted) -> Vector3:
+	return (all[u.id].n.position if all.has(u.id) else Vector3(u.pos.x, 0.0, u.pos.y)) + Vector3(0, 0.9, 0)
+
+
+## A tall dark pall over every piece that is about to break: one decides by it, two screens away, where to run.
+func pall(fx: Node3D, all: Dictionary, delta: float) -> void:
+	var bad: Array = all.values().filter(func(o: Dictionary) -> bool: return o.get("stage", 0) == 2 and not o.gone and is_instance_valid(o.n))
+	var eye := Vector3(fx.cam.target.x, 0.0, fx.cam.target.y)
+	bad.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.n.position.distance_squared_to(eye) < b.n.position.distance_squared_to(eye))
+	for o: Dictionary in bad.slice(0, PALLS):
+		if fx.luck() > delta * 3.2 * fx.plain:
+			continue
+		var big := clampf(o.tall * 0.28, 0.8, 1.5)
+		var at: Vector3 = o.n.position + Vector3(0, minf(o.tall * 0.6, 4.0), 0) + fx.spread(0.5, 0.2)
+		fx.spells.film(Spells.PUFF, Spells.SMOKE, at, 0.55 * big, 2.1 * big, 4.6, 0.0, Vector3(0.9, 3.1, -0.3) + fx.spread(0.25, 0.2), Spells.FACE, 0.0, 0.3, 0.0, Spells.SMOKE, Color(0.62, 0.56, 0.55, 0.88))
 
 
 func fell(n: Node3D) -> void:

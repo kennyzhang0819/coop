@@ -117,6 +117,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			o.ripe.watch(u, world.tick, delta)
 		if u.structure and (u.d.armed or acts.now.has(u.id)) and o.play != null:
 			_look(o, u, delta)
+	breaks.let_see(by_id, world, delta)
 	for id: int in by_id.keys():
 		if not here.has(id):
 			var o: Dictionary = by_id[id]
@@ -463,6 +464,10 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
 		clip = "close"
+	elif clip == "walk" and u.fleeing and o.play.has_animation("retreat"):
+		clip = "retreat"
+	elif clip == "idle" and u.up > 0.0 and u.tgt == 0 and o.play.has_animation("watch"):
+		clip = "watch"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	var slow := 0.12 if mood == o.get("mood", "") else 0.45
@@ -482,6 +487,8 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			var pace := 1.0
 			if clip in ["walk", "carry"] and facts.has(step): # so that feet do not slide
 				pace = o.speed / float(facts[step]) * o.play.get_animation(name).length
+			elif clip == "retreat": # four strides long, for the looks over the shoulder
+				pace = o.speed / (4.0 * float(facts.stride)) * o.play.get_animation(name).length
 			elif clip in ["charge", "close"]:
 				pace = o.speed / float(facts.clips[clip].stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
@@ -527,10 +534,15 @@ func _ruined(o: Dictionary, u: RefCounted) -> bool:
 	return true
 
 
-## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
+## Lets a bell ring once: the Old Bell, the keep's.
 func ring(id: int) -> void:
 	if by_id.has(id):
 		by_id[id]["ringing"] = true
+
+
+func cheer(id: int, tick: int) -> void:
+	if by_id.has(id):
+		by_id[id]["cheers"] = tick + id * 7 % 24
 
 
 ## Clips only some have, by what the unit does. True if one is playing.
@@ -555,6 +567,17 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 		if p.current_animation == "rise" and p.is_playing() and not u.moving and tick - u.fire_tick >= 12:
 			return true
 		o.erase("rises")
+	if o.has("cheers"): # one a little after the other
+		var free: bool = not u.moving and tick - u.fire_tick >= 12 and p.has_animation("cheer")
+		if free and tick >= o.cheers and p.current_animation != "cheer" and not o.get("cheering", false):
+			o["cheering"] = true
+			p.speed_scale = 1.0
+			p.play("cheer", 0.12)
+		if free and p.current_animation == "cheer":
+			return true
+		if not free or o.get("cheering", false) or tick > o.cheers + 40:
+			o.erase("cheers")
+			o.erase("cheering")
 	if o.has("ringing"):
 		if p.current_animation != "ring":
 			if o.ringing and p.has_animation("ring"):
