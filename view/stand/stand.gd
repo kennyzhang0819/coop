@@ -238,12 +238,12 @@ func mark(on: Node) -> void:
 			else:
 				_fan(on, h.pos, (p - h.pos).angle(), deg_to_rad(s.arc / 2.0), far + h.r)
 		"unit":
-			on._reach(h.pos, far + h.r)
+			on._circle(h.pos, far + h.r, 0.07, Color(light, 0.45))
 			var t: RefCounted = m.aimed_at(w, s.k, p)
 			if t != null:
 				on._circle(t.pos, t.r + 0.4, 0.16, light)
 		_:
-			on._reach(h.pos, far)
+			on._circle(h.pos, far, 0.07, Color(light, 0.45))
 			on._circle(to, maxf(0.8, s.r), 0.14, light)
 
 
