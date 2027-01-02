@@ -102,7 +102,7 @@ const EVENTS: Array[String] = ["fire", "land", "die", "boom", "beam", "nuke", "b
 	"built", "raise", "dig", "trained", "known", "grow", "grew", "saved", "cast", "morph", "gone", "act"]
 const EVENTS_NONE := {"held": "a stronghold is taken: words, for the HUD", "goals": "the objectives, for the HUD", "say": "words, for the HUD", "error": "words, for the HUD", "over": "the end, for the HUD", "ping": "view/pings.gd", "roused": "the guards show it themselves", "returned": "the sign over the camp",
 	"cleared": "the price floats up, signs.gd", "stirs": "words, for the HUD", "dry": "words, for the HUD", "lost_node": "words, for the HUD", "broke": "words, for the HUD", "landed": "cast_leap has drawn it by then",
-	"skill": "view/hunt/show.gd, as the next six", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
+	"skill": "view/hunt/show.gd, as the next six", "blow": "", "sprout": "", "puffed": "", "hops": "", "node": "the bar", "rises": "", "risen": "", "gulp": "", "fed": "", "digs_home": "", "home": "", "paid": "signs.gd, from view/hunt/hunt.gd", "offer": "the bar", "boon": "words, for the HUD"}
 
 # What a cast sends to its target at once: shape, tone, half width, length. Others show by the zone, buff or event they make
 const CASTS := {

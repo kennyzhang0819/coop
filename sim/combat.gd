@@ -613,7 +613,7 @@ func kill(t: Unit, u: Unit) -> void:
 	var tag := t.tag
 	t.tag = "dead"
 	_left(t)
-	emit("die", t.pos, {"kind": t.kind, "r": t.r, "face": t.face, "structure": t.structure, "air": t.air, "team": t.team, "id": t.id})
+	emit("die", t.pos, {"kind": t.kind, "r": t.r, "face": t.face, "structure": t.structure, "air": t.air, "team": t.team, "id": t.id, "by": u.id if u != null else 0, "tag": tag})
 	if t.owner < 2 and not t.mirage and t.dies == 0 and not t.buff("control"):
 		players[t.owner].lost += 1
 	if u != null and u.team != t.team and u.owner < players.size() and not t.mirage:

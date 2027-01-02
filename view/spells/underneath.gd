@@ -82,6 +82,11 @@ static func cap_bursts(s: S, at: Vector2, r: float) -> void:
 	W.toss(s, at, r * 1.25, 0.8, 1)
 
 
+## One that comes down goes on from there, smaller in its bound.
+static func hops_on(s: S, from: Vector2, to: Vector2, fly: float) -> void:
+	W.gob(s, s.fx.land_at(from, 0.3), s.fx.land_at(to, 0.2), 1.6, 0.8, fly, 0.0, S.SPORE, Color.WHITE)
+
+
 # --- W: roots ---
 
 static func zone_roots(s: S, z: Dictionary) -> void:
@@ -166,7 +171,7 @@ static func fruits(s: S, at: Vector2, r: float) -> void:
 ## One pushes up.
 static func sprouts(s: S, u: RefCounted) -> void:
 	var g: Vector3 = s.fx.land_at(u.pos)
-	s.film(S.DIRT, S.DUST, g, 0.5, 0.95, 0.5, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
+	s.film(S.DIRT, S.DUST, g, 0.3, 0.55, 0.35, 0.0, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, SOIL)
 	s.lay(S.WEB, S.HUMUS, g, 1.2, 1.3, 1.4, 9.0)
 	s.lay(S.LIGHT, S.SPORE, g, 0.8, 1.3, 0.6)
 	W.rises(s, u, 0.30)

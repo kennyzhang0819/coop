@@ -32,6 +32,7 @@ A node: {id, col: q w e r or hero, step, side (0, or 1 and 2: of two that exclud
 | `blow` | pos, u, hero, k, r, to | the blow itself |
 | `sprout` | pos, u | a Puff has grown |
 | `puffed` | pos, r | a Puff has exploded |
+| `hops` | pos, to, time | a Cap goes on from where it came down |
 | `fed` | pos, u | an enemy died near the Hunger |
 | `paid` | pos, ore | summed over half a second and a place |
 | `node` | k | bought |

@@ -6,7 +6,7 @@ const S := preload("res://view/fx_spells.gd")
 const Hunger := preload("res://view/spells/hunger.gd")
 const Regard := preload("res://view/spells/regard.gd")
 const Underneath := preload("res://view/spells/underneath.gd")
-const TOLD: Array[String] = ["skill", "blow", "gulp", "sprout", "puffed", "fed", "paid"]
+const TOLD: Array[String] = ["skill", "blow", "gulp", "sprout", "puffed", "fed", "paid", "hops"]
 const MANY := 5 # of a small thing in one tick
 
 
@@ -34,6 +34,8 @@ static func one(fx: Node3D, w: RefCounted, e: Dictionary, nth := 1) -> void:
 				Hunger.swallows(s, u, e.pos, 0.75)
 		"sprout" when u != null:
 			Underneath.sprouts(s, u)
+		"hops":
+			Underneath.hops_on(s, e.pos, e.to, e.time)
 		"puffed":
 			Underneath.puffed(s, e.pos, e.r)
 		"fed" when u != null:
@@ -67,7 +69,9 @@ static func _skill(s: S, w: RefCounted, e: Dictionary, u: RefCounted) -> void:
 static func _blow(s: S, w: RefCounted, e: Dictionary, u: RefCounted) -> void:
 	match e.hero + e.k:
 		"regardq":
-			Regard.beam(s, u, e.to, float(e.get("wide", w.Defs.HEROES.heroes.regard.skills.q.wide)))
+			var three: bool = w.mission != null and w.mission.has_method("has") and w.mission.has("q3b")
+			for turn: float in ([-0.22, 0.0, 0.22] if three else [0.0]):
+				Regard.beam(s, u, u.pos + (e.to - u.pos).rotated(turn), float(w.mission.h.skills.q.wide if three else w.Defs.HEROES.heroes.regard.skills.q.wide))
 		"regardw":
 			Regard.appears(s, u, e.to, e.r)
 		"regarde":
