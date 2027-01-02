@@ -7,7 +7,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 - **For one player** (the owner, 1 January 2027): no ally, no online play until the owner says so. Missions after Night Freight may be made since that night (docs/plan.md).
 - Never use Blizzard's or Riot's names, art, text or maps in the game. `src` in `data/units.json` names the StarCraft II original: docs only, never show it to a player.
 - Never go back from Forward+ (Metal or Vulkan): Compatibility draws 200 units at 7 fps on a MacBook M3 Pro. There is no browser version.
-- Never edit what a script writes: `data/maps/` (`tools/maps_large.py`, the three first maps `tools/maps.py`), `data/land/painted/` (its `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
+- Never edit what a script writes: `data/maps/` (`tools/maps_large.py`, the layouts on trial `tools/maps_push.py`, the three first maps `tools/maps.py`), `data/land/painted/` (its `plan` scripts), `art/hud/` (`tools/hud/`, docs/hud.md), `art3d/` (docs/models.md, docs/land.md, docs/effects.md say which script).
 
 ## The look
 
@@ -34,7 +34,7 @@ A co-op RTS modelled on StarCraft II's co-op mode. README.md says what there is 
 
 - After every change: `bash tests/all.sh`, about a minute; a few by name while you work: `sh tests/all.sh demo land`. It fails on script errors too. One alone: `godot --headless --path . -s tests/hd_check.gd`, with `timeout`, since a script that does not parse makes Godot hang.
 - A new feature brings its own check in `tests/`; the runner finds `*_check.gd` by itself. Tests of abilities are the `t_` functions in `tests/kits/`, on the empty field of `bench.gd`. After a change to `state`, `move`, `combat` or the tick also `tools/sim_bench.sh`.
-- After a change to the view, take a picture and read it. In a cloud session: `apt-get install -y mesa-vulkan-drivers`, then `xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/demo_shot.gd -- pack=0 map=moor battle,6:out.png`. Always `pack=0` there; its frame times mean nothing.
+- After a change to the view, take a picture and read it. In a cloud session: `apt-get install -y mesa-vulkan-drivers`, then `taskset -c 0 xvfb-run -a -s "-screen 0 1600x900x24" godot --path . --resolution 1600x900 -s tools/demo_shot.gd -- pack=0 map=moor battle,6:out.png`. On one core, since the software renderer crashes on several. Always `pack=0` there; its frame times mean nothing.
 
 | To see | Tool |
 | --- | --- |
