@@ -79,7 +79,7 @@ Milestone: Night Freight won and lost, start to finish.
 - [x] Minimap: fog, waves on their way, bosses and goals
 - [x] Glass as the HUD's ground
 - [x] The five bosses with bodies, blows and deaths of their own, and their bar of health
-- [ ] The small maps out, the large ones take their names
+- [x] The small maps out, the large ones take their names
 - [ ] To be measured on the owner's Mac: the large maps and the living commander
 
 ### Before any further mission (the owner, 1 January 2027)

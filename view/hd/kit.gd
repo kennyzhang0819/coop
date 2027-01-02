@@ -96,7 +96,7 @@ static func _whole(name: String) -> bool:
 
 
 ## A map is about to be opened: reads the pictures its theme names, or that lie in its own folder, on the idle cores meanwhile.
-static func begin(theme: String, text: String) -> void:
+static func begin(theme: String, text: String, ground := "") -> void:
 	end()
 	_used.clear()
 	_wholes.clear()
@@ -105,9 +105,10 @@ static func begin(theme: String, text: String) -> void:
 			if _textures[name].get_format() == Image.FORMAT_RGBA8 and (at_once or _whole(name)):
 				_textures.erase(name)
 	var names := {}
-	for f in DirAccess.get_files_at(DIR + theme) if DirAccess.dir_exists_absolute(DIR + theme) else PackedStringArray():
-		if f.ends_with(".webp"):
-			names[theme + "/" + f.get_basename()] = true
+	for dir: String in [theme, ground.trim_suffix("/")]:
+		for f in DirAccess.get_files_at(DIR + dir) if dir != "" and DirAccess.dir_exists_absolute(DIR + dir) else PackedStringArray():
+			if f.ends_with(".webp"):
+				names[dir + "/" + f.get_basename()] = true
 	var r := RegEx.create_from_string("[a-z_0-9]+(/[a-z_0-9]+)*")
 	for m in r.search_all(text):
 		for name: String in [m.get_string(), m.get_string() + "_n", m.get_string().get_base_dir(), m.get_string().get_base_dir() + "_n"]:

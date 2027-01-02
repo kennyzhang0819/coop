@@ -43,13 +43,13 @@ func _init() -> void:
 	for n in DirAccess.get_files_at(TO):
 		DirAccess.remove_absolute(TO + n)
 
-	var field := Packer.plain(FileAccess.get_file_as_bytes("res://art3d/hd/painted_mesa/ground_11.webp"))
+	var field := Packer.plain(FileAccess.get_file_as_bytes("res://art3d/hd/painted_mesa_ground/ground_11.webp"))
 	Kit.packs = false
-	Kit.begin("painted_mesa", FileAccess.get_file_as_string("res://data/land/themes/painted_mesa.json"))
-	ok("painted_mesa/ground_11" in Kit._names and "painted_mesa/rocks_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
-	ok(Kit.image("painted_mesa/ground_11").get_data() == field.get_data() and not "painted_mesa/ground_11" in Kit._names, "and are what is asked for")
+	Kit.begin("painted_mesa", FileAccess.get_file_as_string("res://data/land/themes/painted_mesa.json"), "painted_mesa_ground/")
+	ok("painted_mesa_ground/ground_11" in Kit._names and "painted_mesa/rocks_n" in Kit._names, "the pictures of a map are read ahead: %d" % Kit._names.size())
+	ok(Kit.image("painted_mesa_ground/ground_11").get_data() == field.get_data() and not "painted_mesa_ground/ground_11" in Kit._names, "and are what is asked for")
 	Kit.end()
-	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("painted_mesa/ground_11").get_data() == field.get_data(), "afterwards they are read as ever")
+	ok(Kit._names.is_empty() and Kit._images.is_empty() and Kit.image("painted_mesa_ground/ground_11").get_data() == field.get_data(), "afterwards they are read as ever")
 
 	var some := {}
 	for n: String in Kit.pieces("painted_mesa/stones"):
