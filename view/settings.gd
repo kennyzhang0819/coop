@@ -27,6 +27,7 @@ static var wasd := false # W A S D move the view too, see keys.gd
 static var by_place := false # keys of the card go by place, not by letter
 static var start := START.duplicate() # what was played last
 static var won := {} # mission -> the hardest it was won at
+static var follow := true # the camera goes with the hero, in Last Stand
 static var edges := true # the screen's edge moves it
 static var all_nodes := false # every commander has all his nodes, to try them: view/profile.gd
 
@@ -47,7 +48,7 @@ static func load_all() -> void:
 		Keys.take(c.get_value("play", "keys", {}))
 		var of: Variant = c.get_value("play", "won", {})
 		won = of if of is Dictionary else {}
-		for k: String in ["motion", "letters", "edges"]:
+		for k: String in ["motion", "letters", "edges", "follow"]:
 			_take(k, bool(c.get_value("play", k, true)))
 		for k: String in CHOICES:
 			var v: Variant = c.get_value("play", SAVED_AS.get(k, k), USUAL[k])
@@ -93,7 +94,7 @@ static func _keep(k: String, v: Variant) -> void:
 
 
 static func value(k: String) -> Variant:
-	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place, "all_nodes": all_nodes}[k]
+	return {"hud": hud, "motion": motion, "letters": letters, "camera": camera, "edges": edges, "follow": follow, "quick": quick, "start": start, "quality": quality, "scale": scale, "colour": colour, "ground": ground, "wasd": wasd, "by_place": by_place, "all_nodes": all_nodes}[k]
 
 
 ## How the game is controlled, as for somebody who has never set anything: the classic way, arrows and the screen's edge, keys by letter.
@@ -118,6 +119,7 @@ static func _take(k: String, v: Variant) -> void:
 		"letters": letters = v
 		"camera": camera = v
 		"edges": edges = v
+		"follow": follow = v
 		"quick": quick = v
 		"start": start = v
 		"quality": quality = v

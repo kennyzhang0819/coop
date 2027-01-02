@@ -21,7 +21,7 @@ const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
-const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
+const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
 
 var ground: Ground
@@ -114,7 +114,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 			o.fills.watch(u, world.tick, delta)
 		if o.has("ripe"):
 			o.ripe.watch(u, world.tick, delta)
-		if u.structure and u.d.armed and o.play != null:
+		if u.structure and (u.d.armed or acts.now.has(u.id)) and o.play != null:
 			_look(o, u, delta)
 	for id: int in by_id.keys():
 		if not here.has(id):
@@ -220,6 +220,10 @@ func height_of(_o: Dictionary, u: RefCounted, tick: float) -> float:
 
 ## A building that shoots looks where, all of it or its head.
 func _look(o: Dictionary, u: RefCounted, delta: float) -> void:
+	if acts.now.has(u.id) and o.head != null: # no weapon of the sim's: where it throws it says by its face
+		o.look_at = lerp_angle(o.look_at, -u.face, 1.0 - exp(-10.0 * delta))
+		o.head.angle = o.look_at
+		return
 	if u.fire_tick < 0 or not (o.head != null or u.d.art in TURNS):
 		return
 	if o.head == null: # a house's front is to the camera, not to the east
@@ -398,6 +402,8 @@ func _stand(u: RefCounted) -> Dictionary:
 				b.add_child(o.head)
 		if u.d.has("rail"):
 			o.n.rotation.y = -u.face
+		if facts_of(u.d.art).has("quarters"): # the same on all four sides, so a row of them need not look alike
+			o.n.rotation.y = PI / 2.0 * (u.id / 3 % 4)
 	add_child(o.n)
 	if o.fine:
 		It.on(o)
@@ -417,7 +423,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
-	if _building(o, u) or _growing(o, u, tick) or _turning(o, u):
+	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
 		return
@@ -499,6 +505,17 @@ func _building(o: Dictionary, u: RefCounted) -> bool:
 		o.play.play("rise")
 	o.play.speed_scale = 0.0
 	o.play.seek(clampf(u.built, 0.0, 0.999) * o.play.get_animation("rise").length, true)
+	return true
+
+
+## A wall with a `ruin` shows how much of it is left: the clip stands at the share of its health that is lost.
+func _ruined(o: Dictionary, u: RefCounted) -> bool:
+	if not u.structure or u.hp > u.hp_max * 0.99 or not o.play.has_animation("ruin"):
+		return false
+	if o.play.current_animation != "ruin":
+		o.play.play("ruin")
+	o.play.speed_scale = 0.0
+	o.play.seek((1.0 - u.hp / u.hp_max) * o.play.get_animation("ruin").length, true)
 	return true
 
 

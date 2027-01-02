@@ -57,7 +57,7 @@ func _draw() -> void:
 		_round(Vector2(x[i], y), px(SKILL / 2.0), Brush.icon(s.icon), LETTERS[id], id, s.err == "", s.left, s.cd)
 		if s.n >= 0: # how often, if more than once
 			_dots(Vector2(x[i], y + px(SKILL / 2.0 - 3.0)), s.n, 2)
-		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Ready again after", "%d s" % int(s.cd)]]})
+		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt._arm({"skill": id}), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
 	# who can be called
 	var b := px(CALL / 2.0)
 	var at := Vector2(x[3] + px(SKILL / 2.0 + 34.0) + b, hud.view.y - px(30.0) - b)
@@ -111,8 +111,8 @@ func _monster(w: RefCounted, m: RefCounted, delta: float) -> void:
 	draw_circle(low_, px(13), Color(0.07, 0.05, 0.06, 0.95), true, -1.0, true)
 	draw_circle(low_, px(13), EMBER, false, px(1.5), true)
 	Brush.text(self, low_, str(me.hero_level), hud.font_px(18), EMBER, 0, true)
-	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "Kills inside its circle count twice.",
-		"lines": [["Life", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Comes back", ""], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
+	_spot(mid, r, "hero", hunt.hero, func() -> Dictionary: return {"name": "%s, size %d" % [me.c.name, me.hero_level], "key": "F", "text": "Kills inside its circle count twice. Select it and follow it with the camera.",
+		"lines": [["Health", "%d / %d" % [ceili(h.hp), roundi(h.hp_max)]] if h != null else ["Returns after", "%d s" % ceili((me.hero_back - w.tick) * w.DT)], ["To the next size", "%d / %d" % [me.hero_kills, needs] if needs > 0 else "Full grown"]]})
 
 
 func _arc(mid: Vector2, r: float, part: float, col: Color, wide: float) -> void:

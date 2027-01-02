@@ -110,7 +110,7 @@ func _go(h: RefCounted, p: Vector2, t: String) -> void:
 
 ## Strongholds and the boss as they lie on the way, the heart last.
 func _order() -> Array:
-	var open: Array = m.holds.filter(func(q: Dictionary) -> bool: return q.state == "" and q.kind != "heart")
+	var open: Array = m.sites.filter(func(q: Dictionary) -> bool: return q.state == "" and q.kind != "heart")
 	var at: Vector2 = m.it(w).pos
 	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.distance_squared_to(at) < b.at.distance_squared_to(at))
 	return open + [m.heart]

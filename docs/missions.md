@@ -163,3 +163,26 @@ Places are named after the map's `places` with an offset (`mission.at`), and hou
 ## Trying it
 
 `tools/play_mission.gd` plays one by a script in about half a minute: `-- me=marshal difficulty=hard seed=2 say=1`, `idle=1` does nothing. `tools/fight_shot.gd` takes pictures of one. `game=long_night`, `game=old_bell` play the others (`ring=0` never rings, `feeders=0` stays at the bell). `tests/mission_check.gd`, `long_night_check.gd`, `old_bell_check.gd` are the checks.
+
+### On the lands to push into
+
+`push=1` in the tools, `"on": {"<map>_push": {...}}` in a mission's JSON: the new plans of [strongholds.md](strongholds.md) on plain ground, to be tried before they are painted. Ore patches all hold 1800 there.
+
+- **Every stronghold taken thins its road**: `hold_more` says which stands on which; all of a road's taken, half as many come by it. The game says so ("Fewer come along line 1 from now on: 75% of what came").
+- **Night Freight**: eight trains on three lines, waves over the roads of the map. A train, a wave and a stronghold are never told of within the same five seconds: waves, warnings and trains wait for each other.
+- **The Long Night**: one starts on the isle in the middle. The 40 houses stand inside the strongholds; the swarm comes by one road in the first night, two in the second, drawn by the seed (`open`), then by all four that still have houses.
+- **The Old Bell**: the base lies behind two gates and the stairs to the bell. The feeders are the strongholds at the canyons' ends; one taken halves its side, mends the bell and counts for the bonus.
+
+By the script, seed 1, without nodes:
+
+| | Marshal | Shepherd | Gardener |
+| --- | --- | --- | --- |
+| Night Freight, Normal | won 19:51, 7 of 8 | won 22:02, 8 of 8 | won 21:05, 6 of 8 |
+| Night Freight, Easy, Hard | Easy won 20:04 | Hard lost 21:27 | not played |
+| The Long Night, Normal (`early=1`) | won 20:29 | won 15:32 | won 17:51 |
+| The Long Night, Easy, Hard (`early=1`) | Hard won 20:52 | not played | Easy won 15:45 |
+| The Old Bell, Normal | won 17:50, the bell at 75% | won 18:00, at 70% (`early=1`) | won 17:58, at 34% (`early=1`) |
+| The Old Bell, Hard | lost 14:11 (`early=1`) | won 18:07, at 37% (`early=1`) | won 18:03, at 4% (`early=1`) |
+| The Old Bell, Easy | not played | not played | won 17:52, at 90% (`early=1`) |
+
+One game each, so they say little. The script rarely goes for a feeder; with `dare=0.6` the Shepherd took one of three.
