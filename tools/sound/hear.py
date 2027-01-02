@@ -28,6 +28,9 @@ for (a, what), (b, _) in zip(marks, marks[1:]):
     q = synth.facts(m)
     print("%6.1f s  %-14s %6.1f LUFS  peak %5.1f  middle %5.0f Hz  sharp %3.0f%%  low %3.0f%%  small %5.1f dB  sides %4.2f" % (
         a, what, lufs(y), 20 * np.log10(np.abs(y).max() + 1e-9), q["middle"], q["sharp"] * 100, q["low"] * 100, synth.loudness(synth.band(m, 180, 15000)) - q["loud"], np.std(y[:, 0] - y[:, 1]) / (np.std(m) * 2 + 1e-9)))
+sec = [lufs(x[i * rate:(i + 1) * rate]) for i in range(len(x) // rate)]
+jumps = ["%d s: %+.0f" % (i + 1, b - a) for i, (a, b) in enumerate(zip(sec, sec[1:])) if b - a > 8 and b > -32]
+print("louder by more than 8 LU from one second to the next:", ", ".join(jumps) or "never")
 print("whole: %.1f LUFS, samples at the ceiling: %d" % (lufs(x), int(np.sum(np.abs(x) > 0.985))))
 pic = look.one(x.mean(1), rate, 1700, 420)
 d = ImageDraw.Draw(pic)

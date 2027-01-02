@@ -30,6 +30,11 @@ def make(name, v):
     f, _, loud = cues.CUES[name]
     x = f(np.random.default_rng(zlib.crc32(("%s_%d" % (name, v)).encode())), v)
     bed = name.startswith("bed_")
+    if cues.CUES[name][1] >= 4: # what is heard often: each version also shorter or longer, lower or higher than the last
+        g = np.random.default_rng(v * 7 + len(name))
+        speed = 2 ** ((((v * 0.618) % 1) - 0.5) * 0.32)
+        x = np.interp(np.arange(0, len(x) - 1, speed), np.arange(len(x)), x)
+        x = x * np.exp(-np.arange(len(x)) / RATE * g.uniform(0, 5))
     if not bed:
         x = present(x, cues.AIR.get(name, cues.AIR.get(name.split("_")[0] + "_", 3)))
         x = band(x, 30, 9500, 2)

@@ -27,6 +27,8 @@ func _init() -> void:
 		files()
 	if part in ["", "crowd"]:
 		crowd()
+	if part in ["", "page"]:
+		await page()
 	if part in ["", "play"]:
 		await play()
 	print("all good" if bad == 0 else "%d failed" % bad)
@@ -37,13 +39,14 @@ func files() -> void:
 	Bank.open()
 	var facts: Dictionary = World.Defs.read("res://art/sound/sounds.json")
 	var named := {}
-	for d: Dictionary in [Cues.LIMITS, Cues.SAYS, Cues.PLAIN, Cues.OWN, Cues.BLOWS, Cues.STEPS, Cues.AREAS] + Cues.SKILLS.values() + Cues.FALLS.values():
+	for d: Dictionary in [Cues.LIMITS, Cues.SAYS, Cues.PLAIN, Cues.OWN, Cues.BLOWS, Cues.STEPS, Cues.AREAS, Cues.WIND] + Cues.SKILLS.values() + Cues.WINDS.values():
 		for k: Variant in (d.keys() if d == Cues.LIMITS else d.values()):
 			named[k] = true
 	for q: Array in Cues.ARMS + Cues.LANDS:
 		named[q[1]] = true
 	for k: String in ["ui_take", "ui_buy", "won", "lost", "low_health", "die_boss", "gate_burst", "h_fall", "r_fall", "u_fall", "h_rise", "r_rise", "u_rise", "drop", "blink", "h_land", "u_cap", "slam", "bed_swarm1", "bed_swarm2", "bed_swarm3", "bed_clash", "bed_fire", "bed_wind"]:
 		named[k] = true
+	named.erase("")
 	var gone: Array = named.keys().filter(func(k: String) -> bool: return not Bank.all.has(k))
 	ok(gone.is_empty(), "every sound that is named is there %s" % [gone])
 	var wrong: Array = []
@@ -76,6 +79,21 @@ func files() -> void:
 	ok(m.danger == 0, "but some seconds later")
 	m.free()
 	ok(dumb.is_empty(), "every weapon has a sound %s" % [dumb])
+
+
+## The page that plays them all by name.
+func page() -> void:
+	var g: Control = load("res://scenes/sounds.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	ok(g.names.size() == Bank.all.size() + 3 and g._v.playing, "the page for listening plays the first of %d" % g.names.size())
+	var was: String = g.names[g.i]
+	g.go(1)
+	ok(g.names[g.i] != was and g._v.playing, "and the next")
+	for n: String in g.names:
+		if g.about(n) == "" and n.length() > 7:
+			print("      no words for ", n)
+	g.free()
 
 
 func crowd() -> void:

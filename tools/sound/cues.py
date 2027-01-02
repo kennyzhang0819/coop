@@ -155,6 +155,26 @@ def h_pounce(g, v):
     return room(g, x, 0.4, 0.15, 1300)
 
 
+def h_wind(g, v):
+    """It draws breath."""
+    return lay(0.34, (0, throat(g, 0.3, curve(0.3, (0, r(g, 40, 46)), (1, r(g, 56, 66))), "o", 0.9, 1.7, 0.6) * swell(0.3, 0.7), 0.9), (0, noise(g, 0.3, 80, 700, -4) * swell(0.3, 0.75), 0.7))
+
+
+def r_wind(g, v):
+    return lay(0.32, (0, _tone(0.3, [220, 196, 247][v % 3]) * swell(0.3, 0.75), 0.5), (0, noise(g, 0.3, 400, 1800, -4) * swell(0.3, 0.8), 0.5))
+
+
+def u_wind(g, v):
+    return lay(0.34, (0, _creak(g, 0.3, r(g, 50, 70)), 0.6), (0, noise(g, 0.32, 150, 900, -4) * swell(0.32, 0.7), 0.9))
+
+
+def cheer(g, v):
+    """Men on a wall who are still alive: a low hurrah, more breath than voice."""
+    s = 1.6
+    parts = [(r(g, 0, 0.25), throat(g, 1.1, curve(1.1, (0, f), (0.3, f * 1.3), (1, f * 1.05)), ["a", "o"][i % 2], 0.25, r(g, 0.95, 1.15), 0.5) * swell(1.1, 0.35), 0.28) for i, f in enumerate(g.uniform(105, 165, 11))]
+    return room(g, lay(s, *parts), 0.8, 0.35, 1500)
+
+
 def h_land(g, v):
     x = lay(1.1, (0, thump(0.8, 140, 34, 0.5, 0.06), 2.0), (0, noise(g, 0.35, 50, 1500, -4) * env(0.35, 0.001, 0.28), 2.0), (0.02, grains(g, 0.8, 30, 160, 1200, 0.025, 2), 0.9), (0.05, _wet(g, 0.7, 20), 0.9))
     return room(g, soft(x, 1.8), 0.9, 0.25, 1100)
@@ -163,7 +183,7 @@ def h_land(g, v):
 def h_spew(g, v):
     """A throat that empties itself over a crowd."""
     s = 1.35
-    x = lay(s, (0, throat(g, 1.0, curve(1.0, (0, 62), (0.2, 88), (1, 46)), "a", 1.0, 1.6, 0.6) * swell(1.0, 0.25), 0.9), (0.08, sweep(noise(g, 1.15, 100, 2600, -3), [160, 260, 130], [900, 2000, 700], 14) * swell(1.15, 0.25, 1.5), 1.5), (0.1, _wet(g, 1.2, 46, 110, 700), 1.2))
+    x = lay(s, (0, thump(0.6, 120, 42, 0.45), 1.5), (0, throat(g, 1.0, curve(1.0, (0, 62), (0.2, 88), (1, 46)), "a", 1.0, 1.6, 0.6) * swell(1.0, 0.25), 0.9), (0.08, sweep(noise(g, 1.15, 100, 2600, -3), [160, 260, 130], [900, 2000, 700], 14) * swell(1.15, 0.25, 1.5), 1.5), (0.1, _wet(g, 1.2, 46, 110, 700), 1.2))
     return room(g, soft(x, 1.3), 0.4, 0.12, 1500)
 
 
@@ -215,14 +235,14 @@ def r_beam(g, v):
 
 def r_blink(g, v):
     """Air falls into where it was."""
-    x = lay(0.75, (0, sweep(noise(g, 0.24, 200, 3600), [300, 1100], [900, 3000], 8) * swell(0.24, 0.92, 3), 0.8), (0.23, thump(0.28, 190, 74, 0.2), 0.8), (0.24, glass(g, 0.5, 523, 0.42, 4), 0.5), (0.24, noise(g, 0.3, 200, 2000, -3) * env(0.3, 0.002, 0.25), 0.7))
+    x = lay(0.75, (0, sweep(noise(g, 0.24, 200, 3600), [300, 1100], [900, 3000], 8) * swell(0.24, 0.92, 3), 0.8), (0.23, thump(0.28, 190, 74, 0.2), 0.8), (0.23, thump(0.5, 130, 44, 0.35), 1.1), (0.24, glass(g, 0.5, 523, 0.42, 4), 0.5), (0.24, noise(g, 0.3, 200, 2000, -3) * env(0.3, 0.002, 0.25), 0.7))
     return room(g, x, 0.6, 0.3, 2400)
 
 
 def r_stare(g, v):
     """One tone that does not let go."""
     s = 1.7
-    x = lay(s, (0, _tone(1.6, 220) * swell(1.6, 0.25, 1.2), 0.6), (0, sine(1.6, 220 * 1.007) * swell(1.6, 0.3), 0.4), (0.1, _tone(1.4, 330) * swell(1.4, 0.4), 0.25), (0, noise(g, 1.6, 300, 1500, -4) * swell(1.6, 0.3), 0.4), (0, thump(0.5, 90, 48, 0.4), 0.8))
+    x = lay(s, (0, _tone(1.6, 220) * swell(1.6, 0.25, 1.2), 0.6), (0, sine(1.6, 220 * 1.007) * swell(1.6, 0.3), 0.4), (0.1, _tone(1.4, 330) * swell(1.4, 0.4), 0.25), (0, noise(g, 1.6, 300, 1500, -4) * swell(1.6, 0.3), 0.4), (0, thump(0.8, 120, 42, 0.6), 1.6))
     return room(g, x, 0.9, 0.3, 1900)
 
 
@@ -297,7 +317,7 @@ def _creak(g, s, f):
 
 def u_ring(g, v):
     """Caps one after the other in a ring, and a breath out."""
-    x = lay(1.35, *[(i * 0.065, _pop(196 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][i] / 12), 0.15), 0.6) for i in range(8)], *[(i * 0.065, wood(g, 0.12, 196 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][i] / 12), 0.08), 0.25) for i in range(8)], (0.3, noise(g, 1.0, 200, 1500, -4) * swell(1.0, 0.3), 1.0))
+    x = lay(1.35, *[(i * 0.065, _pop(196 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][i] / 12), 0.15), 0.6) for i in range(8)], *[(i * 0.065, wood(g, 0.12, 196 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][i] / 12), 0.08), 0.25) for i in range(8)], (0, thump(0.7, 120, 44, 0.5), 1.4), (0.3, noise(g, 1.0, 200, 1500, -4) * swell(1.0, 0.3), 1.0))
     return room(g, x, 0.7, 0.25, 1900)
 
 
@@ -322,7 +342,7 @@ def u_rise(g, v):
 
 def die_small(g, v):
     """One of hundreds: bone and wet cloth, over at once."""
-    return lay(0.34, (0, noise(g, 0.09, 120, 1400, -4) * env(0.09, 0.002, 0.08), 1.4), (0, thump(0.15, 140, 72, 0.1), 0.6), (0.01, grains(g, 0.14, 5, 280, 1100, 0.016, 1.3), 0.8), (0.03, bubbles(g, 0.28, 6, 140, 520, 0.05), 0.7))
+    return lay(0.34, (0, noise(g, 0.09, 120, 1400, -4) * env(0.09, 0.002, 0.08), 2.2), (0, thump(0.15, 140, 72, 0.1), 0.9), (0.01, grains(g, 0.1, 5, 280, 1100, 0.016, 1.6), 0.7), (0.02, bubbles(g, 0.24, 6, 140, 520, 0.05), 0.5))
 
 
 def die_big(g, v):
@@ -557,16 +577,16 @@ AIR = {"bow": 8, "arrow_hit": 9, "blade": 4, "claw": 5, "gun": 9, "mortar": 8, "
        "ui_": 6, "mend": 7, "die_small": 7, "die_ally": 7, "die_big": 5, "h_": 6, "u_": 6, "r_": 3, "built": 8, "wave": 8, "elite": 6, "warn": 5, "horn": 4, "bed_": 0, "low_health": 2, "drop": 7}
 
 CUES = {
-    "ui_tick": (ui_tick, 2, -26), "ui_take": (ui_take, 1, -25), "ui_no": (ui_no, 1, -23), "ui_buy": (ui_buy, 1, -19), "ui_ready": (ui_ready, 1, -25), "grew": (grew, 1, -19),
-    "bow": (bow, 5, -22), "arrow_hit": (arrow_hit, 4, -24), "gun": (gun, 4, -18), "mortar": (mortar, 3, -16), "boom_s": (boom_s, 3, -17), "boom_m": (boom_m, 3, -14), "boom_l": (boom_l, 2, -12),
-    "claw": (claw, 4, -23), "blade": (blade, 4, -22), "heavy": (heavy, 4, -16), "spit": (spit, 4, -23), "splat": (splat, 4, -21), "spine": (spine, 4, -23), "slug": (slug, 3, -18), "ray": (ray, 3, -25),
-    "flame": (flame, 3, -19), "puff": (puff, 3, -24), "magic": (magic, 2, -20),
-    "h_step": (h_step, 5, -22), "h_blow": (h_blow, 5, -15), "h_pounce": (h_pounce, 2, -16), "h_land": (h_land, 2, -13), "h_spew": (h_spew, 2, -15), "h_swallow": (h_swallow, 2, -15), "h_famine": (h_famine, 1, -12),
-    "h_fed": (h_fed, 3, -21), "h_fall": (h_fall, 1, -13), "h_rise": (h_rise, 1, -15),
-    "r_shot": (r_shot, 4, -20), "r_beam": (r_beam, 2, -15), "r_blink": (r_blink, 2, -17), "r_stare": (r_stare, 1, -16), "r_attention": (r_attention, 1, -12), "r_fall": (r_fall, 1, -14), "r_rise": (r_rise, 1, -16),
-    "u_step": (u_step, 4, -25), "u_pop": (u_pop, 6, -21), "u_cap": (u_cap, 3, -15), "u_roots": (u_roots, 2, -15), "u_throw": (u_throw, 2, -20), "u_burst": (u_burst, 4, -19), "u_ring": (u_ring, 1, -16), "u_fruit": (u_fruit, 1, -12), "u_fall": (u_fall, 1, -14), "u_rise": (u_rise, 1, -16),
-    "die_small": (die_small, 8, -22), "die_big": (die_big, 3, -15), "die_ally": (die_ally, 4, -20), "die_boss": (die_boss, 1, -11),
-    "wall_hit": (wall_hit, 4, -20), "gate_hit": (gate_hit, 4, -18), "crack": (crack, 3, -14), "gate_burst": (gate_burst, 1, -11), "house_fall": (house_fall, 2, -13), "mend": (mend, 3, -24), "built": (built, 1, -19),
+    "ui_tick": (ui_tick, 3, -26), "ui_take": (ui_take, 1, -25), "ui_no": (ui_no, 1, -23), "ui_buy": (ui_buy, 1, -19), "ui_ready": (ui_ready, 1, -25), "grew": (grew, 1, -19),
+    "bow": (bow, 8, -22), "arrow_hit": (arrow_hit, 8, -24), "gun": (gun, 7, -18), "mortar": (mortar, 6, -16), "boom_s": (boom_s, 6, -17), "boom_m": (boom_m, 5, -14), "boom_l": (boom_l, 2, -12),
+    "claw": (claw, 8, -23), "blade": (blade, 7, -22), "heavy": (heavy, 7, -16), "spit": (spit, 7, -23), "splat": (splat, 7, -21), "spine": (spine, 6, -23), "slug": (slug, 5, -18), "ray": (ray, 6, -25),
+    "flame": (flame, 5, -19), "puff": (puff, 5, -24), "magic": (magic, 4, -20),
+    "h_step": (h_step, 8, -22), "h_blow": (h_blow, 8, -15), "h_pounce": (h_pounce, 2, -16), "h_land": (h_land, 3, -13), "h_spew": (h_spew, 3, -15), "h_swallow": (h_swallow, 3, -15), "h_famine": (h_famine, 1, -12),
+    "h_wind": (h_wind, 3, -23), "r_wind": (r_wind, 3, -24), "u_wind": (u_wind, 3, -24), "cheer": (cheer, 3, -21), "h_fed": (h_fed, 5, -21), "h_fall": (h_fall, 1, -13), "h_rise": (h_rise, 1, -15),
+    "r_shot": (r_shot, 7, -20), "r_beam": (r_beam, 4, -15), "r_blink": (r_blink, 3, -17), "r_stare": (r_stare, 2, -16), "r_attention": (r_attention, 1, -12), "r_fall": (r_fall, 1, -14), "r_rise": (r_rise, 1, -16),
+    "u_step": (u_step, 7, -25), "u_pop": (u_pop, 9, -21), "u_cap": (u_cap, 4, -15), "u_roots": (u_roots, 3, -15), "u_throw": (u_throw, 4, -20), "u_burst": (u_burst, 7, -19), "u_ring": (u_ring, 2, -16), "u_fruit": (u_fruit, 1, -12), "u_fall": (u_fall, 1, -14), "u_rise": (u_rise, 1, -16),
+    "die_small": (die_small, 11, -22), "die_big": (die_big, 5, -15), "die_ally": (die_ally, 7, -20), "die_boss": (die_boss, 1, -11),
+    "wall_hit": (wall_hit, 7, -20), "gate_hit": (gate_hit, 7, -18), "crack": (crack, 3, -14), "gate_burst": (gate_burst, 1, -11), "house_fall": (house_fall, 2, -13), "mend": (mend, 6, -24), "built": (built, 1, -19),
     "horn": (horn, 1, -15), "roar": (roar, 2, -13), "warn": (warn, 1, -18), "slam": (slam, 2, -12), "elite": (elite, 1, -17), "wave": (wave, 1, -18), "bell_lost": (bell_lost, 1, -15), "bell_one": (bell_one, 1, -19),
     "won": (won, 1, -14), "lost": (lost, 1, -15), "low_health": (low_health, 1, -19),
     "blink": (blink, 2, -19), "heal": (heal, 2, -23), "ring": (ring, 2, -17), "grow": (grow, 2, -20), "drop": (drop, 1, -15),

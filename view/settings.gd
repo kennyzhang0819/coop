@@ -11,7 +11,7 @@ const CHOICES := {"hud": [0.7, 0.8, 0.9, 1.0, 1.1], "camera": [0.5, 0.75, 1.0, 1
 const CONTROLS := {"wasd": false, "camera": 1.0, "edges": true, "by_place": false, "quick": false} # the owner of the game wants it so
 const START := {"game": "freight", "me": "marshal", "level": "normal", "land": "moor"}
 const START_ONE_OF := {"me": ["marshal", "shepherd", "gardener"], "level": ["casual", "normal", "hard", "brutal"], "land": ["moor", "foundry", "mesa"]}
-const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "glass", "master": 0.8, "effects": 0.8, "music": 0.6}
+const USUAL := {"hud": 1.0, "camera": 1.0, "quality": "medium", "scale": "auto", "colour": "gold", "ground": "glass", "master": 0.8, "effects": 0.8, "music": 0.4}
 const SAVED_AS := {"ground": "hud_ground"} # who had kept the stroke gets the glass once, as the owner chose on 1 January 2027
 const SKINS := {"stroke": "", "oak": "a", "glass": "b", "leather": "c"}
 
@@ -33,7 +33,7 @@ static var all_nodes := false # every commander has all his nodes, to try them: 
 
 static var master := 0.8 # how loud: 0 to 1, as the three below it in Settings
 static var effects := 0.8
-static var music := 0.6
+static var music := 0.4
 
 static var file := FILE
 static var _keeps := DisplayServer.get_name() != "headless"
