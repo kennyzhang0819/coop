@@ -25,6 +25,8 @@ func _init() -> void:
 		var d: Dictionary = Defs.UNITS[kind]
 		if not d.has("b") or not Hd.has(d.art) or not Units.facts_of(d.art).get("clips", {}).has("work"):
 			continue
+		if Units.facts_of(d.art).clips.has("still"): # a drill: drill_check.gd
+			continue
 		seen += 1
 		var u: RefCounted = w.spawn(kind, 0, Vector2(66, 51))
 		await _ticks(w, 12 if not d.has("drill") else 60) # a drill digs itself in first
