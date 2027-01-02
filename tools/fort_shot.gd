@@ -29,6 +29,15 @@ func _init() -> void:
 		u.face = deg_to_rad(q.face)
 		u.built = 1.0
 		all.append([u, q])
+	for p: Array in all.duplicate(): # some people on the walls
+		if p[1].k.begins_with("fort_wall") or p[1].k.begins_with("old_wall"):
+			for side: float in [-1.0, 1.0]:
+				var run := Vector2.from_angle(p[0].face + PI / 2.0)
+				var who: RefCounted = w.spawn("archer" if side < 0.0 or p[0].id % 3 > 0 else "sapper", 0, p[0].pos + run * side)
+				who.pos = p[0].pos + run * side * (1.0 if p[0].id % 2 > 0 else 0.7)
+				who.was = who.pos
+				who.up = 2.4
+				who.face = p[0].face
 	var lost := float(said.break)
 	for i in 12 + (70 if lost > 0.0 else 0):
 		if i == 10 and lost > 0.0:

@@ -19,6 +19,7 @@ func play(o: Dictionary, u: RefCounted) -> bool:
 	var now := stage(u)
 	p.speed_scale = 1.0
 	if not o.has("stage"):
+		o.erase("rises") # it has stood for long; who builds it sees `rise` by how far it is
 		o["stage"] = now
 		o["shot"] = u.fire_tick
 		if now > 0:

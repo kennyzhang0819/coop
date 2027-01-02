@@ -3,8 +3,8 @@ extends SceneTree
 ## bytes with its clips, pictures and levels of detail, stands as docs/models.md asks and goes round without a jump.
 
 const Hd := preload("res://view/hd.gd")
-const FORMS := {"bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
-const ODD := {"fort_wall": {"b": 4, "bh": 2}, "old_wall": {"b": 4, "bh": 2}, "fort_gate": {"b": 8, "bh": 2}, "old_gate": {"b": 6, "bh": 2}, "fort_tower": {"b": 4}, "old_tower": {"b": 3}, "fort_keep": {"b": 9}, "bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
+const FORMS := {"fort_wall": ["crack", "breach", "rise"], "fort_gate": ["crack", "breach", "open", "open1", "open2"], "fort_tower": ["crack", "breach", "attack", "attack1", "attack2"], "fort_keep": ["crack", "breach"], "bone_hedge": ["ruin", "rise"], "bone_hedge_2": ["ruin"], "bone_hedge_3": ["ruin"], "tooth_row": ["attack", "rise"], "moth_lamp": ["attack", "rise"], "grave_mortar": ["attack", "act0", "rise"], "pod": ["open"], "howitzer": ["set", "s_idle", "s_attack"], "skyhawk": ["set", "s_idle", "s_walk", "s_attack"], "bloomwood": [], "citadel": []}
+const ODD := {"bone_hedge": {"b": 2}, "tooth_row": {"b": 2}, "moth_lamp": {"b": 2}, "grave_mortar": {"b": 3}, "maggot": {"r": 0.26, "speed": 0.3}, "pod": {"r": 0.5, "speed": 0}, "hive_egg": {"b": 1}} # bodies of what is no unit: view/brood3d.gd
 const BIG := {"hulk": 25000, "bellbreaker": 25000, "tall_one": 25000, "gravekite": 25000, "swollen_one": 25000, "howler": 25000} # a boss may cost more
 var bad := 0
 

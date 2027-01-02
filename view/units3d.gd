@@ -90,8 +90,10 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
+		y += u.up
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
-		if u.d.has("cliff"):
+		if u.d.has("cliff") or u.up > 0.0 or o.get("stood", false) or o.has("leap"): # onto a wall and down again in one bound
+			o["stood"] = u.up > 0.0
 			_leap(o, y, delta)
 		o.fresh = false
 		var node: Node3D = o.n
