@@ -65,6 +65,7 @@ func _steps() -> void:
 	_lamplight(look.get("lamps", []))
 	if not look.get("blight", []).is_empty():
 		_dens(look.blight)
+	_more()
 	var box := PaintedLand.box_of(ground.size)
 	for m: ShaderMaterial in materials:
 		m.set_shader_parameter("painted_box", box)
@@ -72,6 +73,11 @@ func _steps() -> void:
 		for m: ShaderMaterial in materials:
 			m.set_shader_parameter("mist_col", Color(String(theme.mist)))
 	_note("rest", t)
+
+
+## What a land of its own adds: its materials go into `materials`.
+func _more() -> void:
+	pass
 
 
 ## Numbers and meshes alone: kept from one start to the next.

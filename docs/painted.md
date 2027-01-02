@@ -208,6 +208,16 @@ A whole ground takes half an hour, three pictures at a time. Changed cells want 
 
 Order: `foundry_props.py`, `foundry_built.py`, `foundry_cliffs.py`, `foundry_stones.py`, `foundry_plan.py`, `foundry_ground.py` (ten minutes).
 
+## The last gate
+
+The land of the Last Stand ([stand.md](stand.md), cells [fortress.md](fortress.md)), 128 x 128 in the moor's look. Its pictures cover less land than a large map's, so they have 50 dots a metre, not 31.
+
+- **Order**: `gate_props.py` (houses, twenty minutes), `last_gate_plan.py` (seconds), `last_gate_ground.py` (ten minutes), `bodies.py last_gate`, `light.py last_gate`. All that stands hangs on names and blocked cells of the map, so after a change of cells these four run again and nothing is mended by hand.
+- **Ground**: grass outside, earth trodden bare between the walls, streets of setts with kerbs from gate to gate, an older street half under the earth, flags from wall to wall in the inner court with a border round the keep, mud with ruts and puddles before the gates, furrows. It is painted under the fortress too, since that breaks.
+- **Houses** (`painted_gate/things`): three of the town, two cottages, barn, chapel, windmill, each with what is left of it (`<name>_ruin`). `painted_gate/lit` has their windows, which shine more as it gets dark.
+- **What a run changes**, all in `view/hd_painted/gate.gd`, which only reads the sim: an enemy beside a house sets it alight, and it falls in after nine seconds; a piece of the fortress (kinds `fort_*`, `old_*`) burns below a third of its health, and leaves fire, smoke and burnt ground when it is gone; from minute 10 the sky goes dark and red (`sky`, `DUSK`, `RED`), and it is dawn when the run is won. `burn(at, size)` makes a fire anywhere.
+- To see it in any state without a run: `tools/gate_shot.gd`.
+
 ## How to paint a unit, step by step
 
 Written by the maker of the first five and of the two Beasts.

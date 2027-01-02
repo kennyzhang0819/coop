@@ -4,6 +4,7 @@
 global uniform vec4 paint_unit; // chroma, contrast, how deep its shade is, how much of the sun's tan goes
 global uniform vec4 paint_land; // chroma, contrast, what counts as black, how much yellow goes from the greens
 global uniform float paint_fx; // chroma of effects
+global uniform vec3 paint_tone; // what the hour does to every colour of the land (view/daylight.gd)
 global uniform float paint_night; // 0 by day to 1 (view/daylight.gd)
 
 // A painted colour, linear, with more chroma and a wider range. Its hue stays; what is pale stays pale, skin does not turn orange, grass not
