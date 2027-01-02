@@ -1,4 +1,4 @@
-extends "res://sim/missions/mission.gd"
+extends "res://sim/missions/heroes.gd"
 ## Last Stand (docs/stand.md): a fortress held by allies who fight by themselves, three roads on which the enemy comes, and time. All of
 ## the fortress is owner 1; the hero and his own are owner 0 and not made here.
 
@@ -24,6 +24,7 @@ var _wave := 0
 
 
 func _begin(w: RefCounted) -> void:
+	super(w)
 	elites.d = d.traits
 	_order = ROADS.duplicate()
 	for i in 2:
@@ -105,6 +106,7 @@ func alive(w: RefCounted, id: int) -> bool:
 # --- what comes ---
 
 func _step(w: RefCounted) -> void:
+	super(w)
 	for q: Array in elites.step(w):
 		_send(w, q[1], _way.get(q[0].id, _order[0]))
 	if w.tick % 10 == 4:
@@ -140,6 +142,7 @@ func rate(w: RefCounted) -> float:
 
 
 func _second(w: RefCounted) -> void:
+	super(w)
 	var s: int = w.tick / TICK
 	var them: int = w.units.reduce(func(n: int, u: RefCounted) -> int: return n + int(u.owner == 2), 0)
 	stats.most = maxi(stats.most, them)
@@ -380,7 +383,12 @@ func _relief(w: RefCounted, n: int) -> void:
 
 # --- what it says ---
 
+func rise_at(w: RefCounted) -> Vector2:
+	return _middle(w) + Vector2(0, 7)
+
+
 func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
+	super(w, u, tag)
 	_way.erase(u.id)
 	match tag:
 		"elite":
@@ -400,10 +408,6 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 			w.emit("breaks", u.pos, {"id": "keep", "ring": 3})
 			say(w, "The keep has fallen", "hall", u.pos, true)
 			finish(w, "lost")
-
-
-func _homeless(_w: RefCounted) -> bool:
-	return false
 
 
 func finish(w: RefCounted, how: String) -> void:

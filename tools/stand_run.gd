@@ -1,9 +1,10 @@
 extends SceneTree
 ## Last Stand without anybody who plays: godot --headless --path . -s tools/stand_run.gd -- [difficulty=normal] [seed=1] [most=22] [say=1] [waves=1]
+## hero=hunger|regard|underneath: tools/hero_bot.gd plays him; still=1: he stands and does nothing.
 ## try=<file.json>: with those fields of the mission instead. When what falls, how many enemies there are, and what a tick costs.
 
 const World := preload("res://sim/world.gd")
-var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": ""}
+var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0"}
 
 
 func _init() -> void:
@@ -13,9 +14,13 @@ func _init() -> void:
 	var other: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(o["try"])) if o["try"] != "" else {}
 	w.begin({"game": "stand", "land": "stand", "commanders": [o.hero] if o.hero != "" else [], "seed": int(o.seed), "difficulty": o.difficulty, "waves": float(o.waves), "with": other})
 	var m: RefCounted = w.mission
+	var bot := preload("res://tools/hero_bot.gd").new()
+	bot.still = o.still == "1"
 	var worst := 0.0
 	var spent := 0.0
 	while w.state == "playing" and w.tick < float(o.most) * 1200.0:
+		if w.tick % 10 == 0:
+			bot.think(w)
 		var t := Time.get_ticks_usec()
 		w.step()
 		var took := (Time.get_ticks_usec() - t) / 1000.0
@@ -29,4 +34,6 @@ func _init() -> void:
 			print("  %2d:00  enemies %d  allies %d  gates %s" % [w.tick / 1200, w.units.filter(func(u: RefCounted) -> bool: return u.owner == 2).size(), m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size(), m.defences(w).map(func(b: Dictionary) -> String: return "%s %d%%" % [b.name.trim_prefix("The ").trim_suffix(" gate"), roundi(b.life * 100)])])
 	print("%s seed %s: %s at %d:%02d  killed %d  most %d  %s  %.1f ms worst %.1f" % [o.difficulty, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60, w.players[1].kills, m.stats.most,
 		", ".join(m.told.map(func(q: Array) -> String: return "%s %d:%02d" % [q[1].trim_prefix("the ").trim_suffix(" gate"), q[0] / 60, q[0] % 60])), spent / w.tick, worst])
+	if m.who != "":
+		print("   %s: killed %d, died %d times, earned %d, cast %d, size %d, bought %s" % [m.who, w.players[0].kills, m.deaths, m.earned, bot.casts, w.players[0].hero_level, ", ".join(bot.bought)])
 	quit()
