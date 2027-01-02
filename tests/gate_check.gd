@@ -19,7 +19,7 @@ func _init() -> void:
 	m.live(w, 0.1)
 	_want(m.fires.is_empty(), "nothing burns at the start")
 	var s: Array = m.sky(w)
-	_want(s[0] == 0.0 and s[1] == Vector3.ONE, "day at the start")
+	_want(s[0] == 0.0 and s[1].x < 1.2 and s[1].z > 0.85, "day at the start")
 	var h: Dictionary = m.houses[0]
 	var u: RefCounted = w.spawn("brute", 2, w.near_free(h.at + Vector2(0, 3.4)))
 	for i in 50:
@@ -36,6 +36,9 @@ func _init() -> void:
 		m.live(w, 0.5)
 	s = m.sky(w)
 	_want(s[0] < 0.01 and s[1].x < s[1].z * 1.5, "dawn when it is won")
+	for i in 60:
+		m.burn(Vector2(40 + i, 50), 3.0)
+	_want(m.fires.filter(func(f: Dictionary) -> bool: return f.age < f.burns and f.scorch != null and not f.out).size() <= m.MOST and m.fires.size() <= m.SCARS + m.MOST, "no more than %d fires at once" % m.MOST)
 	print("gate: ", "ok" if bad == 0 else "%d bad" % bad)
 	quit(1 if bad else 0)
 

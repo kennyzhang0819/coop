@@ -140,7 +140,7 @@ func daylight() -> void:
 	var land: Object = play.board.dresser
 	if land != null and land.has_method("sky"): # a land whose sky goes by the clock
 		var s: Array = land.sky(play.world)
-		Daylight.show(play.get_tree(), s[0], s[1])
+		Daylight.show(play.get_tree(), s[0], s[1], s[2])
 		return
 	if play.world.mission != null:
 		Daylight.show(play.get_tree(), play.world.mission.dark(play.world))

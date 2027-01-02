@@ -15,9 +15,9 @@ kit.target("painted_gate")
 PAINTS = M.PAINTS
 PAINTS.update({"tile": ("#c07a58", "#93543f", "#4a3044", "#e2a47e"), "tile_b": ("#ab6a4e", "#824a3b", "#43304a", "#d2946f"), "plaster": ("#e4d6b4", "#bda98a", "#6a6070", "#f4e9ca"),
                "plaster_b": ("#d3c19a", "#a89274", "#5e5468", "#ead9b2"), "char": ("#47404a", "#2f2a38", "#191a28", "#6b6068"), "glow": ("#ffd27a", "#f0a040", "#b06028", "#fff0b8"),
-               "thatch": ("#c4aa70", "#967d50", "#4f4450", "#e6cd90"), "thatch_b": ("#b9a068", "#8b754b", "#494252", "#d2bb80"), "crop": ("#c9b050", "#94833c", "#46503f", "#ecd984"), "green": ("#7fa850", "#527d48", "#2b4c4c", "#abca72")})
+               "thatch": ("#c4aa70", "#967d50", "#4f4450", "#e6cd90"), "thatch_b": ("#b9a068", "#8b754b", "#494252", "#d2bb80"), "crop": ("#c9b050", "#94833c", "#46503f", "#ecd984"), "soil": ("#a5875c", "#7f6646", "#4c4044", "#c4a678"), "green": ("#7fa850", "#527d48", "#2b4c4c", "#abca72")})
 M.Thing.skins = list(PAINTS)
-crisp.GRAIN.update({"tile": -0.6, "tile_b": -0.6, "plaster": -0.7, "plaster_b": -0.7, "char": 0.8, "thatch": 1.0, "thatch_b": 1.0, "crop": 0.5, "green": -0.5})
+crisp.GRAIN.update({"soil": -0.5, "tile": -0.6, "tile_b": -0.6, "plaster": -0.7, "plaster_b": -0.7, "char": 0.8, "thatch": 1.0, "thatch_b": 1.0, "crop": 0.5, "green": -0.5})
 crisp.MOSSY.update({"thatch": 0.35, "thatch_b": 0.5, "tile": 0.15, "tile_b": 0.3})
 
 
@@ -493,14 +493,17 @@ def low_crops(kind):
     t, r = start(230 + kind)
     for row in range(5):
         y = -1.28 + 0.64 * row
-        t.hull("earth", [(x, y + v, z) for x in (-2.0, 2.0) for v, z in ((-0.24, -0.02), (-0.10, 0.07), (0.10, 0.07), (0.24, -0.02))])
+        t.hull("soil", [(x, y + v, z) for x in (-2.0, 2.0) for v, z in ((-0.24, -0.02), (-0.10, 0.07), (0.10, 0.07), (0.24, -0.02))])
         if kind == 0:
-            for i in range(13):
-                x = -1.92 + 0.32 * i + r.uniform(-0.05, 0.05)
+            for i in range(9):  # a stand of it, and the ears that reach out
+                a, b, h = -2.0 + 0.444 * i, -2.0 + 0.444 * (i + 1) + 0.02, r.uniform(0.22, 0.27)
+                t.hull("crop" if r.random() > 0.35 else "thatch", [(x, y + v, z) for x, e in ((a, -1), (b, 1)) for v, z in ((-0.21, 0.03), (0.21, 0.03))] + [(x, y + v + 0.03 * math.sin(x * 9), h + r.uniform(-0.03, 0.02)) for x in (a + 0.02, (a + b) / 2, b - 0.02) for v in (-0.17, 0.13)])
+            for i in range(11):
+                x = -1.88 + 0.37 * i + r.uniform(-0.06, 0.06)
                 for k in range(2):
                     a = r.uniform(-0.5, 0.5)
-                    u, v = x + r.uniform(-0.12, 0.12), y + r.uniform(-0.12, 0.12)
-                    h = r.uniform(0.25, 0.33)
+                    u, v = x + r.uniform(-0.12, 0.12), y + r.uniform(-0.18, 0.14)
+                    h = r.uniform(0.30, 0.345)
                     t.hull("crop" if r.random() > 0.2 else "straw", [(u - 0.016, v, 0.04), (u + 0.016, v, 0.04), (u + a * 0.10 - 0.055, v - 0.03, h * 0.72), (u + a * 0.10 + 0.055, v - 0.03, h * 0.72), (u + a * 0.16, v - 0.05, h), (u + a * 0.10, v + 0.02, h * 0.8)])
         elif kind == 1:
             for i in range(7):
@@ -513,6 +516,102 @@ def low_crops(kind):
             for i in range(20):
                 x = -1.95 + 0.2 * i
                 t.hull("straw", [(x - 0.02, y, 0.03), (x + 0.02, y, 0.03), (x + r.uniform(-0.03, 0.03), y + 0.02, 0.17), (x, y - 0.03, 0.14)])
+    return t
+
+
+def low_arrows():
+    """Bundles of arrows and a quiver dropped behind the wall."""
+    t, r = start(241)
+    for x, y, a in ((-0.7, 0.1, 12), (0.2, -0.25, -25), (0.75, 0.35, 48)):
+        t.at(x, y, 0.09, a)
+        for i in range(9):
+            b, c = (i % 3 - 1) * 0.055, (i // 3) * 0.055
+            t.limb("pale", [(-0.42, b, c), (0.40, b * 1.2, c)], 0.014, 4)
+            t.hull("canvas" if i % 2 else "rust", [(-0.45, b + o, c + v) for o, v in ((-0.03, 0), (0.03, 0), (0, 0.035))] + [(-0.30, b, c)])
+            t.hull("iron", [(0.40, b * 1.2 + o, c + v) for o, v in ((-0.02, 0), (0.02, 0), (0, 0.015))] + [(0.49, b * 1.2, c)])
+        t.ring("rope", (0, 0, 0.055), 0.12, 0.022, "x", 9, 4)
+        t.at()
+    return t
+
+
+def low_shields():
+    """Three shields laid in the grass, a helmet, two spears."""
+    t, r = start(242)
+    for x, y, q, paint, m in ((-0.55, 0.15, 0.48, "rust", "canvas"), (0.42, 0.32, 0.44, "teal", "copper"), (0.1, -0.42, 0.42, "wood", "iron")):
+        t.limb(paint, [(x, y, 0.04), (x, y, 0.10), (x, y, 0.15)], [q, q * 0.92, q * 0.35], 14)
+        t.ring("iron", (x, y, 0.09), q * 0.96, 0.030, "z", 16, 5)
+        emblem(t, m, (x, y, 0.13), q * 0.55, 0.03, "z", 6, False)
+        ball(t, "iron", (x, y, 0.15), q * 0.17, 0.7, 8)
+    for y, a in ((0.72, 4), (0.86, -3)):
+        t.at(0.1, y, 0.05, a)
+        t.limb("wood", [(-1.3, 0, 0), (1.1, 0, 0)], 0.028, 6)
+        t.hull("iron", [(1.1, -0.06, 0), (1.1, 0.06, 0), (1.1, 0, 0.03), (1.42, 0, 0.01)])
+        t.at()
+    turned(t, "iron", ((0, 0.17), (0.10, 0.18), (0.20, 0.13), (0.26, 0.04)), 1.0, -0.35, 0.02, 11)
+    t.limb("copper", [(1.0, -0.35, 0.03), (1.0, -0.35, 0.07)], 0.195, 11)
+    return t
+
+
+def low_straw():
+    """Bedding of those who sleep behind the wall: straw, two blankets, a bundle."""
+    t, r = start(243)
+    for i in range(46):
+        a, q = r.uniform(0, math.tau), math.sqrt(r.random())
+        x, y, b = math.cos(a) * q * 1.3, math.sin(a) * q * 0.85, r.uniform(0, 3.1)
+        t.hull("straw" if i % 3 else "thatch", [(x + math.cos(b) * s * 0.30 - math.sin(b) * v, y + math.sin(b) * s * 0.30 + math.cos(b) * v, z) for s in (-1, 1) for v in (-0.035, 0.035) for z in (0.01, 0.07 + 0.05 * (1 - q))])
+    for x, a, paint, m in ((-0.55, 6, "rust", "canvas"), (0.50, -9, "teal", "canvas")):
+        t.at(x, 0.0, 0.10, a)
+        t.sheet(paint, lambda u, v: (-0.36 + 0.72 * u, 0.55 - 1.15 * v, 0.05 + 0.045 * math.sin(u * 7) * math.sin(v * 9) + 0.05 * math.sin(u * 3.14)), (6, 7), 0.04, (0, 0, 1))
+        for k in (0.16, 0.84):
+            t.sheet(m, lambda u, v: (-0.36 + 0.72 * u, 0.55 - 1.15 * (k + 0.05 * v), 0.085 + 0.045 * math.sin(u * 7) * math.sin((k + 0.05 * v) * 9) + 0.05 * math.sin(u * 3.14)), (6, 1), 0.02, (0, 0, 1))
+        t.hull("canvas", [(u, v, z) for u in (-0.26, 0.26) for v, z in ((0.56, 0), (0.86, 0), (0.60, 0.13), (0.82, 0.13))])
+        t.at()
+    return t
+
+
+def low_shot():
+    """Stone balls for the guns in a frame, a ladle, a rammer."""
+    t, r = start(244)
+    for y in (-0.34, 0.34):
+        t.box("wood", -0.62, 0.62, y - 0.05, y + 0.05, 0, 0.11)
+    for x in (-0.62, 0.62):
+        t.box("wood", x - 0.05, x + 0.05, -0.39, 0.39, 0, 0.11)
+    for i in range(4):
+        for k in range(2):
+            ball(t, "slate" if (i + k) % 3 else "stone", (-0.43 + 0.29 * i, -0.15 + 0.29 * k, 0.145), 0.140, 1.0, 9)
+    for y, a in ((0.66, 5), (-0.62, -4)):
+        t.at(0, y, 0.05, a)
+        t.limb("wood", [(-0.9, 0, 0), (0.8, 0, 0)], 0.03, 6)
+        t.limb("canvas" if y > 0 else "iron", [(0.8, 0, 0), (1.05, 0, 0)], 0.085, 8)
+        t.at()
+    return t
+
+
+def low_ladder():
+    t, r = start(245)
+    for y in (-0.24, 0.24):
+        t.limb("wood", [(-1.5, y, 0.06), (1.5, y * 0.85, 0.06)], 0.045, 6)
+    for i in range(8):
+        x = -1.3 + 0.37 * i
+        t.limb("pale", [(x, -0.25, 0.08), (x, 0.25, 0.08)], 0.030, 5)
+    sack_ = lambda x, y: t.hull("canvas", [(x + a, y + b, z) for a, b, z in ((-0.26, -0.16, 0), (0.26, -0.16, 0), (-0.26, 0.16, 0), (0.26, 0.16, 0), (-0.2, -0.1, 0.16), (0.2, -0.1, 0.16), (-0.2, 0.1, 0.16), (0.2, 0.1, 0.16))])
+    for x, y in ((0.3, 0.62), (0.85, 0.58), (0.55, 0.92)):
+        sack_(x, y)
+    return t
+
+
+def low_stakes():
+    """Sharpened stakes that lie before a gate, and one that fell over."""
+    t, r = start(246)
+    for i in range(6):
+        x, a = -1.25 + 0.5 * i, r.uniform(60, 84) * (1 if i % 2 else -1)
+        t.at(x, r.uniform(-0.15, 0.15), 0.09, a)
+        t.limb("bark", [(-0.75, 0, 0), (0.45, 0, 0.03)], [0.085, 0.075], 7)
+        t.limb("pale", [(0.45, 0, 0.03), (0.86, 0, 0.05)], [0.075, 0.008], 7)
+        t.at()
+    t.limb("bark", [(-1.5, 0.05, 0.20), (1.5, -0.05, 0.20)], 0.06, 6)
+    for x in (-0.9, 0.1, 1.0):
+        t.ring("rope", (x, 0, 0.19), 0.095, 0.022, "x", 8, 4)
     return t
 
 
@@ -629,6 +728,7 @@ def lit_chapel():
 
 THINGS = {"cottage": cottage, "cottage_b": cottage_b, "town_a": town_a, "town_b": town_b, "town_c": town_c, "barn": barn, "chapel": chapel, "windmill": windmill, "mill_sails": sails, "fountain": fountain,
           "market_a": lambda: crates_of(0), "market_b": lambda: crates_of(1), "market_c": lambda: crates_of(2), "low_wheat": lambda: low_crops(0), "low_cabbage": lambda: low_crops(1), "low_stubble": lambda: low_crops(2),
+          "low_arrows": low_arrows, "low_shields": low_shields, "low_straw": low_straw, "low_shot": low_shot, "low_ladder": low_ladder, "low_stakes": low_stakes,
           "cottage_ruin": cottage_ruin, "cottage_b_ruin": cottage_b_ruin, "town_ruin": town_ruin, "barn_ruin": barn_ruin, "chapel_ruin": chapel_ruin, "windmill_ruin": windmill_ruin}
 LIT = {"cottage": lambda: panes((0.55, 0.72, 0.50, 0.62, -1.495), (1.50, 0.72, 0.42, 0.62, -1.495)), "cottage_b": lambda: panes((-0.35, 0.72, 0.50, 0.62, -1.70), (-1.32, 0.74, 0.40, 0.5, -1.70)),
        "town_a": lambda: lit_town(203, 4.0, 3.2, False), "town_b": lambda: lit_town(204, 4.3, 3.0, True), "town_c": lambda: lit_town(205, 3.7, 3.4, False), "chapel": lit_chapel}

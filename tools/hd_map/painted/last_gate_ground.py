@@ -78,11 +78,14 @@ def shapes(c):
             g = mix(g, EARTHLIT, step(0.12, 0.05, np.abs(d - at - 0.24)) * step(0.34, 0.50, c.noise(3.0, seed)) * 0.35 * step(0.2, -0.3, f["way"]))
     # fields, a dark border of weeds round them
     field = np.zeros_like(c.x)
-    for x0, y0, x1, y1 in P["furrows"]:
+    for x0, y0, x1, y1, corn in P["furrows"]:
         k = box_in(c, x0, y0, x1, y1) + (n3 - 0.5) * 0.9
         inside = step(-0.2, 0.5, k) * step(0.0, -0.6, f["rock"])
         wave = np.cos((c.y - y0 - 0.72 + (n2 - 0.5) * 0.25) * 2 * math.pi / 0.64)
         s = mix(mix(np.broadcast_to(SOIL, g.shape), SOILLIT, step(0.0, 0.9, wave) * 0.75), SOIL * 0.72, step(-0.3, -1.0, wave) * 0.6)
+        if corn:  # wheat as the brush has it: rows of gold, what stands on them is `low_wheat`
+            gold = mix(mix(np.broadcast_to(col("#c79f47"), g.shape), col("#ecd07c"), step(-0.1, 0.9, wave + (n3 - 0.5) * 1.2)), col("#8d7038"), step(-0.45, -1.0, wave) * 0.8)
+            s = mix(s, gold, 0.92 * step(0.2, 0.9, k))
         g = mix(g, s, inside * 0.95)
         field = np.maximum(field, inside)
     # the inner court: what shows between its flags

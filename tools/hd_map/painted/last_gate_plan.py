@@ -143,7 +143,7 @@ for b, x, y in [q for q in [(b, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in B
     else:
         put(P + "well", x, y, 0, 1.0, sure=True)
 # --- the fields: rows of what grows, walked through
-for name, kind in (("the mill's field", "low_stubble"), ("the northern field", "low_wheat"), ("the western field", "low_wheat"), ("the eastern field", "low_cabbage")):
+for name, kind in (("the mill's field", "low_wheat"), ("the northern field", "low_wheat"), ("the western field", "low_stubble"), ("the eastern field", "low_cabbage")):
     x0, y0, x1, y1 = SCENERY[name]["box"]
     for j in range(int((y1 - y0) // 3.2)):
         for i in range(int((x1 - x0) // 4)):
@@ -195,7 +195,25 @@ town = [31.0, 41.0, 97.0, 104.0]  # trodden earth, grass only in its corners
 trod = [[64, 31, 12.0], [21, 74, 10.0], [107, 74, 10.0]]  # where armies have stood
 # --- what lies about: low things, by where they belong
 MUD = ("low_rope", "wheel_lies", "planks", "sherds", "low_tools")
-busy = [(x, y, 3.0) for x, y in props.taken] + [(x, y, 3.0) for x, y, *_ in [f for f in floors]]
+KEPT = ("low_straw", "low_arrows", "low_shields", "low_straw", "low_ladder", "low_arrows")
+camps = []  # of those who hold the walls: all along their foot, never in a street
+spots = [(x, 43.6, 0) for x in range(35, 96, 7)] + [(33.4, y, 90) for y in range(48, 101, 7)] + [(94.6, y, 90) for y in range(48, 101, 7)] + [(x, 101.2, 0) for x in range(62, 75, 7)]
+for i, (x, y, t) in enumerate(spots):
+    x, y = x + r.uniform(-1, 1) * (t == 0), y + r.uniform(-1, 1) * (t == 90)
+    if min(abs(x - 64) + (y > 60) * 99, abs(y - 74)) < 5 or not strew.open_(C.tolist(), x, y, 1.4) or any(math.hypot(x - a, y - b) < 3.0 for a, b in props.taken):
+        continue
+    lies(T + KEPT[i % 6], x, y, t + r.randrange(-14, 15) + 180 * (i % 2), 1.0)
+    camps.append((x, y))
+for x, y, kind in m["fort"]["guns"]:
+    lies(T + "low_shot", x + (1.9 if x < 64 else -1.9), y + 1.3, r.randrange(-25, 25), 0.95)
+    camps.append((x, y))
+for x, y, t in ((58.5, 33.5, 8), (69.5, 33.5, -8), (55.0, 35.2, 4), (73.0, 35.2, -5), (24.5, 68.0, 80), (24.5, 80.5, 98), (103.5, 68.0, 96), (103.5, 80.5, 84)):
+    if strew.open_(C.tolist(), x, y, 1.2):
+        lies(T + "low_stakes", x, y, t, 1.0)
+        camps.append((x, y))
+for x, y in ((61.0, 30.0), (68.0, 28.5), (19.5, 76.5), (108.5, 72.0)):
+    lies(T + "low_shields", x, y, r.randrange(360), 0.9)
+busy = [(x, y, 4.0) for x, y in camps] + [(x, y, 3.0) for x, y in props.taken] + [(x, y, 3.0) for x, y, *_ in [f for f in floors]]
 done = []
 for _ in range(4000):
     x, y = r.uniform(33, 95), r.uniform(43, 102)
@@ -290,7 +308,7 @@ for _ in range(70000):
 moods = [["middle", 100, 20, 34], ["south", 20, 96, 30], ["south", 108, 98, 30], ["middle", 24, 44, 20]]
 fort = m["fort"]
 plan = {"theme": "painted_gate", "ground": "painted_gate/", "seed": 18, "shade": [0.667, -0.48], "roads": roads, "streets": streets, "ring": ring, "inner": inner, "town": town, "trampled": trod, "floors": floors, "squares": squares, "plates": [], "stairs": [],
-        "paving": [[64, 60, 400, 0.30], [72, 15, 16, 0.55], [64, 36, 9, 0.75], [25, 74, 9, 0.75], [103, 74, 9, 0.75]], "fort": fort, "furrows": [s["box"] for s in m["scenery"] if s["kind"] == "field"], "moods": moods, "smokes": smokes, "fires": fires, "trees": trees, "forest": forest, "crowns": crowns,
+        "paving": [[64, 60, 400, 0.30], [72, 15, 16, 0.55], [64, 36, 9, 0.75], [25, 74, 9, 0.75], [103, 74, 9, 0.75]], "fort": fort, "furrows": [s["box"] + [int(s["name"] in ("the mill's field", "the northern field"))] for s in m["scenery"] if s["kind"] == "field"], "moods": moods, "smokes": smokes, "fires": fires, "trees": trees, "forest": forest, "crowns": crowns,
         "trails": trails, "swards": swards, "listed": props.listed, "houses": houses, "courts": [], "dark": [[0, 108, 128, 140]], "camps": [], "glow": [], "blight": [], "level": [], "nooks": props.nooks + flats, "flats": props.nooks + flats, "slabs": [], "bare": [],
         "gates": [[x, y, min(q + 0.4, 6.0)] for x, y, q in props.rooms], "lamps": props.lamps, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": [], "paths": []}
 text = []

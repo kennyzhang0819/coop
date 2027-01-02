@@ -16,7 +16,7 @@ FROM, WIDE = -8, 256  # of a map of 240 x 240; `fit` has those of others
 DAYS = {"moor": ((0.66, 0.80, 0.78), (1.02, 1.04, 0.86)), "foundry": ((0.64, 0.73, 0.80), (0.98, 0.94, 0.86)), "mesa": ((0.87, 0.81, 0.765), (1.02, 0.93, 0.80))}
 DAYS["last_gate"] = DAYS["moor"]
 RANGE = {"moor": ((0.57, 0.74, 0.755), (1.42, 1.27, 0.94)), "foundry": ((0.58, 0.70, 0.81), (1.19, 1.12, 0.96)), "mesa": ((0.80, 0.75, 0.755), (1.10, 0.99, 0.82))}  # cool and warm of c1 and c2; the foundry keeps its blue evening
-RANGE["last_gate"] = ((0.66, 0.79, 0.77), (1.40, 1.25, 0.95))  # a little less deep between: armies stand everywhere
+RANGE["last_gate"] = ((0.90, 1.00, 0.86), (1.66, 1.46, 1.04))  # a bright day, since dusk falls in a run (view/hd_painted/gate.gd)
 GATHERED = {"c1": (8.5, 0.02, 0.88, 0.02, 20), "c2": (13.0, 0.10, 0.60, 0.04, 26)}  # how wide a light is, cells; what lies between; how strong; drifts; cells between two
 
 

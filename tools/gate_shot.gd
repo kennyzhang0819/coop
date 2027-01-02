@@ -47,7 +47,7 @@ func _init() -> void:
 	board.play.show_all(false)
 	board.play.set_process(false)
 	var s: Array = land.sky(board.world)
-	load("res://view/daylight.gd").show(self, s[0], s[1])
+	load("res://view/daylight.gd").show(self, s[0], s[1], s[2])
 	for a in args:
 		var cut := a.find(".png:") + 4
 		if cut < 4:

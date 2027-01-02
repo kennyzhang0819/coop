@@ -8,8 +8,12 @@ const LIT := "painted_gate/lit"
 const REACH := 3.6 # cells: an enemy this near to a house sets it alight
 const DUSK := [9.5, 19.5] # minutes: from when to when day goes
 const RED := Vector3(1.24, 0.66, 0.50)
+const DAY := Vector3(1.15, 1.09, 0.94) # the first minutes are to be the loveliest
 const DAWN := Vector3(1.24, 1.06, 0.84)
 const NIGHT := 0.56
+const MOST := 14 # fires with flames at once: the oldest goes out for a new one
+const SCARS := 44 # burnt places that stay
+const CHIMNEYS := {"cottage": Vector3(1.25, 4.15, -0.55), "cottage_b": Vector3(-1.25, 4.1, -0.5), "town_a": Vector3(-1.2, 5.15, -0.45), "town_b": Vector3(1.29, 5.15, -0.45), "town_c": Vector3(-1.11, 5.15, -0.45)}
 
 var houses: Array = [] # {name, at, whole, ruin, hurt, fire, sails}
 var fires: Array = [] # {node, scorch, smoke, flames, glow, age, burns, smoulders, size}
@@ -49,7 +53,7 @@ func _more() -> void:
 func _house(q: Array) -> void:
 	var p := Vector2(q[2], q[3])
 	var at := Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])).scaled(Vector3.ONE * float(q[5])), Vector3(p.x, 0.0, p.y))
-	var d := {"name": q[6], "at": p, "hurt": 0.0, "fire": null, "sails": null, "tall": 2.4}
+	var d := {"name": q[6], "at": p, "hurt": 0.0, "fire": null, "sails": null, "tall": 1.1}
 	for what: String in ["whole", "ruin"]:
 		var n := Node3D.new()
 		n.transform = at
@@ -63,9 +67,14 @@ func _house(q: Array) -> void:
 		var s := _stand(d.whole, THINGS + "/mill_sails")
 		s.position = Vector3(0, 5.35, 2.02)
 		d.sails = s
-		d.tall = 4.0
+		d.tall = 2.2
 	elif q[0] == "chapel":
-		d.tall = 3.6
+		d.tall = 1.8
+	if CHIMNEYS.has(q[0]): # somebody is at home
+		var out: Vector3 = CHIMNEYS[q[0]]
+		var many := _cards(d.whole, _smoke, 5, func(_i: int, _many: int) -> Transform3D: return Transform3D(Basis(), out), func(i: int) -> Array:
+			return [Color(i / 5.0 + fposmod(p.x * 0.37, 0.2), 8.0, 3.4, 0.85), Color(0.80, 0.79, 0.77, 0.42)])
+		many.extra_cull_margin = 8.0
 	houses.append(d)
 
 
@@ -80,13 +89,15 @@ func _stand(n: Node3D, piece: String, shade := true) -> MeshInstance3D:
 
 
 ## Something burns here: flames for so many seconds, then it smoulders for so many, and the burnt ground stays. `size` in metres; `scar`:
-## how wide the burnt ground is, 0 for none, as on a wall. Who wants it out sooner calls `douse`.
-func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.0, scar := 2.3) -> Dictionary:
+## how wide the burnt ground is, 0 for none, as on a wall; `apart`: flames to both sides of a way through, which stays free. Who wants it out
+## sooner calls `douse`.
+func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.0, scar := 2.3, apart := Vector2.ZERO) -> Dictionary:
+	_make_room()
 	var n := Node3D.new()
 	n.position = Vector3(at.x, 0.0, at.y) # all of this land is level, rock it only is beside it
 	var r := RandomNumberGenerator.new()
 	r.seed = hash(at)
-	var f := {"node": n, "age": 0.0, "burns": burns, "smoulders": smoulders, "size": size, "scorch": null}
+	var f := {"node": n, "age": 0.0, "burns": burns, "smoulders": smoulders, "size": size, "scorch": null, "thin": 1.0, "at": at, "out": false}
 	if scar > 0.0:
 		f.scorch = _flat(n, size * scar, 0.05, _burnt)
 	f.glow = _flat(n, size * 3.0 + 1.0, 0.075, _shine)
@@ -95,10 +106,10 @@ func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.
 		var a := i * 2.4 + r.randf()
 		var q := size * wide * sqrt((i + 0.3) / many)
 		var big := (1.9 if i == 0 else r.randf_range(0.6, 1.4)) * clampf(size / 3.5, 0.55, 1.3)
-		return Transform3D(Basis().scaled(Vector3.ONE * big), Vector3(cos(a) * q, tall * (r.randf_range(0.0, 0.8) if scar > 0.0 else 1.0), sin(a) * q)))
-	var many_ := 16 if size > 2.0 else 9
+		return Transform3D(Basis().scaled(Vector3.ONE * big), Vector3(cos(a) * q, tall * (r.randf_range(0.0, 0.8) if scar > 0.0 else 1.0), sin(a) * q) + Vector3(apart.x, 0.0, apart.y) * (1.0 if i % 2 == 0 else -1.0)))
+	var many_ := 12 if size > 2.0 else 7
 	f.smoke = _cards(n, _smoke, many_, func(_i: int, _many: int) -> Transform3D: return Transform3D(Basis(), Vector3(r.randf_range(-0.22, 0.22) * size, tall + 0.4, r.randf_range(-0.2, 0.2) * size)), func(i: int) -> Array:
-		return [Color(float(i) / many_, 7.0 + 0.3 * (i % 3), 6.5 + size * 0.7, 1.3 + size * 0.5), Color(Color(0.10, 0.092, 0.082).lerp(Color(0.25, 0.235, 0.215), float(i * 7 % 5) / 5.0), 0.85)])
+		return [Color(float(i) / many_, 7.0 + 0.3 * (i % 3), 6.5 + size * 0.7, 1.0 + size * 0.42), Color(Color(0.10, 0.092, 0.082).lerp(Color(0.25, 0.235, 0.215), float(i * 7 % 5) / 5.0), 0.72)])
 	f.smoke.extra_cull_margin = 14.0
 	node.add_child(n)
 	fires.append(f)
@@ -106,7 +117,18 @@ func burn(at: Vector2, size: float, tall := 1.2, burns := 30.0, smoulders := 60.
 	return f
 
 
+## No more than so many burn, and no more places stay burnt than one sees.
+func _make_room() -> void:
+	var lit := fires.filter(func(f: Dictionary) -> bool: return f.age < f.burns and f.scorch != null and not f.out)
+	if lit.size() >= MOST:
+		douse(lit[0])
+	while fires.size() >= SCARS + MOST:
+		var old: Dictionary = fires.pop_front()
+		old.node.queue_free()
+
+
 func douse(f: Dictionary) -> void:
+	f.out = true
 	if f.age < f.burns:
 		f.burns = f.age + 2.0
 		f.smoulders = minf(f.smoulders, 6.0)
@@ -150,9 +172,9 @@ func _cards(n: Node3D, m: ShaderMaterial, many: int, where: Callable, how := Cal
 func _look_of(f: Dictionary) -> void:
 	var up := smoothstep(0.0, 2.5, f.age)
 	var fire: float = up * (1.0 - smoothstep(f.burns - 8.0, f.burns, f.age))
-	var smoke: float = up * (1.0 - smoothstep(f.burns + f.smoulders * 0.6, f.burns + f.smoulders, f.age)) * lerpf(0.45, 1.0, fire)
+	var smoke: float = up * (1.0 - smoothstep(f.burns + f.smoulders * 0.6, f.burns + f.smoulders, f.age)) * lerpf(0.45, 1.0, fire) * f.thin
 	f.flames.visible = fire > 0.02
-	f.flames.scale = Vector3.ONE * maxf(fire, 0.02)
+	f.flames.scale = Vector3(1.0, 1.0, 1.0) * maxf(fire * lerpf(1.0, 0.72, smoothstep(12.0, 24.0, f.age)), 0.02)
 	f.glow.visible = fire > 0.02
 	f.glow.scale = Vector3.ONE * lerpf(0.5, 1.0, fire)
 	f.smoke.visible = smoke > 0.01
@@ -178,10 +200,25 @@ func live(w: RefCounted, delta: float) -> void:
 		return
 	var gone: float = maxf(0.0, (w.tick - _tick) / 20.0)
 	_tick = w.tick
+	_thin(w)
 	_at_houses(w, gone)
 	_at_fort(w)
 	if w.state == "won":
 		_won += gone
+
+
+## Smoke gives way where units are: one must see who fights.
+func _thin(w: RefCounted) -> void:
+	for f: Dictionary in fires:
+		if f.age > f.burns + f.smoulders:
+			continue
+		var near := 0
+		for u: RefCounted in w.units:
+			if not u.structure and u.hp > 0.0 and u.pos.distance_squared_to(f.at + Vector2(1.5, -1.0)) < 49.0:
+				near += 1
+				if near >= 4:
+					break
+		f.thin = move_toward(f.thin, lerpf(1.0, 0.28, near / 4.0), 0.25)
 
 
 func _at_houses(w: RefCounted, gone: float) -> void:
@@ -224,7 +261,8 @@ func _at_fort(w: RefCounted) -> void:
 			var t: Dictionary = _torn[id]
 			if t.fire != null:
 				douse(t.fire)
-			burn(t.at, t.size * 0.9, 0.3, 22.0, 150.0, 2.0)
+			var run := Vector2(0, t.size * 0.42).rotated(t.face) # along the wall: one comes through in the middle
+			burn(t.at, t.size * 0.8, 0.1, 22.0, 90.0, 2.0, run)
 			_torn.erase(id)
 
 
@@ -237,10 +275,10 @@ func _points(art: String) -> Array:
 	return _fires_of[art]
 
 
-## How dark it is, 0 to 1, and what the hour does to every colour: day, from minute 10 on a red dusk, dawn once it is won.
+## How dark it is, 0 to 1, what the hour does to every colour, how much daylight units keep (they stay clear): day, from minute 10 on a red dusk, dawn once it is won.
 func sky(w: RefCounted) -> Array:
 	var k := smoothstep(DUSK[0], DUSK[1], w.tick / 1200.0)
 	var dawn := smoothstep(0.0, 9.0, _won)
 	var dark := NIGHT * k * (1.0 - dawn)
 	_panes.set_shader_parameter("glow", lerpf(0.25, 1.1, maxf(k, dark)))
-	return [dark, Vector3.ONE.lerp(RED, k).lerp(DAWN, dawn)]
+	return [dark, DAY.lerp(RED, k).lerp(DAWN, dawn), 0.62]
