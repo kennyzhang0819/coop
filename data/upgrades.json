@@ -30,7 +30,7 @@
 "p_armor":{"name":"Plant Bark","icon":"hold","k":"W","levels":3,"cost":[100,100],"step":[50,50],"time":121.6,"text":"+1 armor.","step_time":23},
 "p_shield":{"name":"Dew Skin","icon":"shield","k":"E","levels":3,"cost":[150,150],"step":[75,75],"time":121.6,"text":"+1 shield armor.","step_time":23},
 "p_old":{"name":"Old Growth","icon":"grove","k":"R","cost":[150,150],"time":60,"text":"Opens the Sun Reed, the Storm Lotus, the Pollen Mother and the Canopy Ark.","req":"loom"},
-"fast_growth":{"name":"Fast Growth","icon":"grows","k":"C","cost":[50,50],"time":100,"text":"Bowers are ready again 30% sooner.","for":["bower"]},
+"fast_growth":{"name":"Fast Growth","icon":"grows","k":"C","cost":[50,50],"time":100,"text":"Bowers grow units 30% faster.","for":["bower"]},
 "charge":{"name":"Charge","icon":"charge","k":"A","cost":[100,100],"time":100,"text":"Thornblades charge at enemies and move faster.","for":["thornblade"]},
 "blink":{"name":"Blink","icon":"phase","k":"S","cost":[150,150],"time":121,"text":"Bramble Striders can blink.","for":["bramble"]},
 "fern_glaives":{"name":"Double Glaives","icon":"volley","k":"D","cost":[100,100],"time":100,"text":"Glaive Ferns attack 45% faster.","for":["glaive_fern"]},

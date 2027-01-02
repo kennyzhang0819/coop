@@ -505,6 +505,7 @@ func _morph() -> Dictionary:
 
 ## Who has a clip of his own, a den with its larvae, a train, a tower, and flyers that fall.
 func _clips() -> Dictionary:
+	w.players[0].takes("larvae")
 	put("great_den", 0, -8, -3).larvae = 5
 	var car := put("train_car", 2, 0, -6)
 	put("tank_train", 2, 5.2, -6)

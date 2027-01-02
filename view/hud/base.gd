@@ -403,7 +403,7 @@ func helpers() -> Array:
 		out.append({"id": "idlers", "pic": Brush.icon("dig"), "text": str(idlers), "col": Brush.WARN, "act": play.orders.idlers, "tip": func() -> Dictionary: return {"name": "Idle workers", "key": Keys.says(Keys.of("idlers"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
-		out.append({"id": "bowers", "pic": Brush.kind("bower"), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "Bowers ready to grow a unit", "key": Keys.says(Keys.of("bowers"))}})
+		out.append({"id": "bowers", "pic": face_of(w.unit(play.select.warpers()[0])), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "%ss ready to grow a unit" % w._troop_house(0), "key": Keys.says(Keys.of("bowers"))}})
 	if play.me().commander == "shepherd":
 		var h: RefCounted = w.unit(play.me().hero)
 		var left: float = (play.me().hero_back - w.tick) * w.DT
@@ -489,7 +489,9 @@ func facts_of(o: RefCounted) -> Array:
 		return out
 	if o.tag == "node":
 		out.append(["Oil a minute", str(roundi(w.Defs.RULES.node_oil * 60))])
-	if o.d.has("warps"):
+	if w.runs(o):
+		out.append(["Oil a minute", str(roundi(play.me().kit.auto_pumps.oil * 60)) if o.left > 0 else "0"])
+	if w.grows(o):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
 	return out
 
@@ -498,7 +500,7 @@ const PLACES := Economy.PLACES
 
 ## How many things of its queue a house does side by side.
 func _at_once(o: RefCounted) -> int:
-	return 99 if o.d.has("larva") else maxi(int(o.d.get("slots", 1)), int(o.d.get("desks", 1)))
+	return play.world.at_once(o)
 
 
 ## How a house is busy, for a small picture of it: {parts: how far each of those at work is, waits: how many behind them, places, pics: of
@@ -507,11 +509,11 @@ func work_of(o: RefCounted) -> Dictionary:
 	var w: RefCounted = play.world
 	if o.owner != 0 or not o.structure or o.built < 1.0 or o.d.makes.is_empty() and o.d.ups.is_empty():
 		return {}
-	if o.d.has("warps"): # a Bower rests after each
+	if w.grows(o) and o.queue.is_empty(): # a Bower rests after each
 		var top: float = maxf(o.warp_t, play.card._warp_top.get(o.id, 0.0))
 		return {"parts": [1.0 - o.warp_t / top] if o.warp_t > 0.0 else [], "waits": 0, "places": 1, "pics": [Brush.icon("sprout")] if o.warp_t > 0.0 else [], "idle": o.warp_t <= 0.0}
 	var at_once := _at_once(o)
-	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not o.d.has("larva") or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and not w.Defs.UNITS[k].has("worker") and w.lacks(0, w.Defs.UNITS[k]) == "")}
+	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not w.hatches(o) or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and not w.Defs.UNITS[k].has("worker") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
 		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))
@@ -531,7 +533,7 @@ func rows_of(o: RefCounted) -> Array:
 		var d: Dictionary = w.Defs.UPGRADES[q.k] if up else w.Defs.UNITS[q.k]
 		out.append({"id": "q%d_%d" % [o.id, i], "pic": Brush.icon(d.icon) if up else Brush.kind(d.art), "part": q.t / q.total if i < at_once else -1.0, "live": i < at_once, "col": Brush.GOLD,
 			"tip": func() -> Dictionary: return {"name": d.name}})
-	if o.built >= 1.0 and o.cargo.is_empty() and not o.d.has("larva") and not o.d.has("warps") and not o.d.makes.is_empty():
+	if o.built >= 1.0 and o.cargo.is_empty() and not w.hatches(o) and not w.grows(o) and not o.d.makes.is_empty():
 		for i in range(o.queue.size(), PLACES):
 			out.append({"id": "q%d_%d" % [o.id, i], "empty": true, "live": i < at_once})
 	for id: int in o.cargo:

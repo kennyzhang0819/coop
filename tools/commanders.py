@@ -2,10 +2,10 @@
 import json
 import os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-c=json.load(open('data/commanders.json')); n=json.load(open('data/nodes.json')); p=json.load(open('data/powers.json')); u=json.load(open('data/units.json')); l=json.load(open('data/levels.json'))
+c=json.load(open('data/commanders.json')); n=json.load(open('data/nodes.json')); p=json.load(open('data/powers.json')); u=json.load(open('data/units.json')); l=json.load(open('data/levels.json')); kits=json.load(open('data/kits.json'))
 o=["""# The commanders
 
-Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
+Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. Under all of them lies one base kit, the same for the three factions; what alters it is a piece of a commander's kit, and any piece can be given to any commander (`data/kits.json`, docs/sim.md, Kits). What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
 
 | | In the first two minutes | What the hand does | What to avoid |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Each is a character with a way to play of its own, as in StarCraft II's co-op: s
 | Gardener | the first field after 15 s, where one likes | seed ahead, grow units into the fight, step back into the field for shields | leave a dear unit in the open |
 """]
 for k,d in c.items():
-    o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
+    o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+"\n\n**What changes the base kit**: "+"; ".join(f"{kits[x]['name']} `{x}`"+(f" ({', '.join(f'{a} {b}' for a,b in m.items())})" if m else '') for x,m in d['kit'].items())+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
     o.append("| Power | First after | Again after | |\n| --- | --- | --- | --- |\n"+"\n".join(f"| {p[x]['name']} | {p[x]['first']} s | {p[x]['cd']} s | {p[x]['text']} |" for x in d['powers'])+"\n")
     for b in d['branches']:
         o.append(f"**{b[1]}.** {b[2]}\n\n| Node | Points | |\n| --- | --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['cost']} | {q['text']} |" for i,q in n.items() if q['of']==k and q['branch']==b[0])+"\n")

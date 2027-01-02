@@ -253,11 +253,11 @@ func idlers() -> Array:
 ## The houses that make units, the hall last.
 func makers() -> Array:
 	var all: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.structure and u.built >= 1.0 and not u.d.makes.is_empty())
-	return ids_of(all.filter(func(u: RefCounted) -> bool: return not u.d.get("hall", false) or u.d.has("larva")))
+	return ids_of(all.filter(func(u: RefCounted) -> bool: return not u.d.get("hall", false) or u.d.has("troops")))
 
 
 func warpers() -> Array:
-	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.d.has("warps") and u.built >= 1.0))
+	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and play.world.grows(u) and u.built >= 1.0))
 
 
 func halls() -> Array:

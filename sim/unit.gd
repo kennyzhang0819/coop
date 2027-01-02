@@ -133,6 +133,7 @@ var rally_u := 0
 var larvae := 0
 var larva_t := 0.0
 var warp_t := 0.0
+var pump_t := 0.0
 var carry := 0
 var carry_gas := false
 var left := 0 # ore or oil in a patch, vent or pump

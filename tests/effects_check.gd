@@ -373,6 +373,7 @@ func clips() -> void:
 	tick(2)
 
 	var den := put("great_den", 0, Vector2(12, 10))
+	w.players[0].takes("larvae")
 	den.larvae = 4
 	tick(2)
 	ok(board.fx.brood.dens.has(den.id) and board.fx.brood.dens[den.id].size() == 4, "four larvae round a den")

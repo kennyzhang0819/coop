@@ -51,7 +51,7 @@ func _init() -> void:
 	ok(gone.is_empty(), "data hangs together %s" % [gone])
 	for m: String in ["trains", "nights", "bell", "foundry", "moor", "mesa"]:
 		ok(game(m, ["marshal", "shepherd"]).units.size() > 40, "map opens: " + m)
-	for who: String in Defs.COMMANDERS:
+	for who: String in Defs.COMMANDERS.keys() + Defs.FACTIONS.keys():
 		var w := game("trains", [who, "gardener"])
 		run(w, 60)
 		ok(w.players[0].mined > 600 and w.players[0].mined < 900, "%s earns with twelve workers: %d ore in a minute" % [who, w.players[0].mined])
