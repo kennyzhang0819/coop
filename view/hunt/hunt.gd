@@ -138,7 +138,7 @@ func _arm(a: Dictionary) -> void:
 		arm = {}
 		return
 	var err: String = m.skill_error(w, a.skill) if a.has("skill") else m.summon_error(w, m.troop(a.call))
-	if err != "":
+	if err != "" and err != "Cannot do that now": # in the air from a leap one can take the next in hand
 		hud.error(err)
 		arm = {}
 		return
