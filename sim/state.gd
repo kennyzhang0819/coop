@@ -89,6 +89,7 @@ var explored := Image.new()
 var sees := PackedByteArray()
 var knows := PackedByteArray()
 var _discs := {}
+var fort: RefCounted = null # walls and gates, where there are some: sim/fort.gd
 var fields: Array = [] # [pos, radius, owner]
 var fields_changed := 0
 
@@ -254,6 +255,12 @@ func block(rect: Rect2i, on: bool) -> void:
 	_remake(rect, on)
 
 
+## The cells of a gate one walks through: its plot without the posts at both ends.
+func way_of(u: Unit) -> Rect2i:
+	var rect := plot(u.kind, u.pos)
+	return rect.grow_individual(-1, 0, -1, 0) if rect.size.x > rect.size.y else rect.grow_individual(0, -1, 0, -1)
+
+
 func _survey() -> void:
 	pass
 
@@ -311,6 +318,8 @@ func spawn(kind: String, owner: int, at: Vector2) -> Unit:
 			_houses.append(u)
 	if u.structure:
 		block(plot(kind, at), true)
+		if u.d.has("way"): # a gate: sim/fort.gd sees to it that no foe walks through
+			block(way_of(u), false)
 		_renew_grounds()
 	elif not u.flies and free_at(at):
 		u.pos = _out(at, u.keep)
@@ -347,6 +356,7 @@ func _wear(u: Unit, kind: String) -> void:
 func _facts(u: Unit) -> void:
 	u.wet = true
 	u.armed = u.d.armed
+	u.half = Vector2(u.d.b, u.d.bh) / 2.0 if u.d.has("oblong") else Vector2(u.r, u.r)
 	u.flies = u.air or u.d.has("cliff")
 	u.girth = 0 if u.r <= 0.5 else 1 if u.r <= 1.0 else 2
 	u.keep = minf(u.r, 0.45) if u.girth == 0 else clampf(u.r * 0.85, 0.45, 0.85)
@@ -496,7 +506,7 @@ func _enlist(u: Unit) -> void:
 	if u.inside == 0 and u.hp > 0.0:
 		if u.structure:
 			layer = 3
-		elif not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick:
+		elif u.up <= 0.0 and not u.lifted and not u.ghost and not u.buffs.has("leap") and u.thin <= tick:
 			layer = 2 if u.air else 1
 		if not u.odd and not u.tame and (u.seen or not u.cloaked) and (u.team == 0 or seen_at(u.pos) or (u.structure and _edge_seen(u))) and (u.buffs.is_empty() or not u.buffs.has("stasis") and not u.buffs.has("leap")):
 			m = 3 if u.tall else (2 if u.air or u.lifted else 4 if u.structure else 1)
@@ -600,8 +610,7 @@ func near(p: Vector2, reach: float, team: int) -> Array[Unit]:
 func gap(a: Unit, b: Unit) -> float:
 	if b.structure and not b.d.has("resource"):
 		# to the edge of its square, not of a circle
-		var h := b.r
-		return Vector2(maxf(absf(a.pos.x - b.pos.x) - h, 0.0), maxf(absf(a.pos.y - b.pos.y) - h, 0.0)).length() - a.r
+		return Vector2(maxf(absf(a.pos.x - b.pos.x) - b.half.x, 0.0), maxf(absf(a.pos.y - b.pos.y) - b.half.y, 0.0)).length() - a.r
 	return a.pos.distance_to(b.pos) - a.r - b.r
 
 
