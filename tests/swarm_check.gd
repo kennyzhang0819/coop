@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/swarm_check.gd [-- part=gates|hero|time]
+## godot --headless --path . -s tests/swarm_check.gd [-- part=gates|hero|time|view]
 ## Hundreds before a fortress: each road goes to its own gate and hits it, all pour through when it falls, nobody is left or
 ## shakes; the hero answers at once, passes friends and is not walled in by small ones; a tick stays quick. docs/sim.md, A swarm.
 
@@ -18,9 +18,9 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.substr(5)
-	for p: String in ["gates", "hero", "time"]:
+	for p: String in ["gates", "hero", "time", "view"]:
 		if part == "" or part == p:
-			call("_" + p)
+			await call("_" + p)
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
@@ -115,3 +115,49 @@ func _time() -> void:
 		ms.append((Time.get_ticks_usec() - t0) / 1000.0)
 	ms.sort()
 	ok(ms[665] < 25.0, "350 against 80 before the walls: half the ticks under %.1f ms, 19 of 20 under %.1f, the worst %.1f" % [ms[350], ms[665], ms[-1]])
+
+
+## In a crowd small bodies move their limbs in some frames only; they still walk, strike, and die.
+func _view() -> void:
+	var board: Node = load("res://scenes/main3d.tscn").instantiate()
+	board.setup.ready = "1"
+	root.add_child(board)
+	await process_frame
+	board.set_process(false)
+	board.open("bell")
+	var w: RefCounted = board.world
+	var mid := Vector2(62, 58)
+	board.reveal = true
+	board.units.thrifty = false
+	var them: Array = []
+	for i in 260:
+		var u: RefCounted = w.spawn("shambler", 2, w.near_free(mid + Vector2.from_angle(i * 2.4) * sqrt(i) * 0.7))
+		u.born = -99
+		them.append(u)
+	w.command(2, {"c": "order", "units": them.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "move", "p": mid + Vector2(20, 0)}})
+	var poses: Array = []
+	var took := 0
+	for i in 60:
+		if i % 3 == 0:
+			w.step()
+		board.units.show_all(w, (i % 3 + 1) / 3.0, true, 1.0 / 60.0)
+		if i >= 50:
+			var b: Skeleton3D = board.units.by_id[them[0].id].n.find_children("*", "Skeleton3D", true, false)[0]
+			var now := range(b.get_bone_count()).map(func(k: int) -> Quaternion: return b.get_bone_pose_rotation(k))
+			took += int(not poses.is_empty() and now != poses)
+			poses = now
+	ok(took in [3, 4], "limbs move in %d of 9 frames of a crowd of 260" % took)
+	var right := them.filter(func(u: RefCounted) -> bool: return board.units.by_id[u.id].play.current_animation == ("walk" if board.units.by_id[u.id].walks else "idle")).size()
+	ok(right >= 250, "%d of 260 walk or stand as they should" % right)
+	var it: RefCounted = them[0]
+	it.fire_tick = w.tick
+	for i in 4:
+		board.units.show_all(w, 1.0, true, 1.0 / 60.0)
+	ok(str(board.units.by_id[it.id].play.current_animation).begins_with("attack") or it.moving, "who strikes is seen to")
+	for u: RefCounted in them.slice(20):
+		w.kill(u, null)
+	w.step()
+	for i in 4:
+		board.units.show_all(w, 1.0, true, 1.0 / 60.0)
+	ok(not board.units.by_id[it.id].get("sparse", true), "twenty are shown in every frame again")
+	board.free()

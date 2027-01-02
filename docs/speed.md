@@ -70,6 +70,17 @@ A hero in a fortress with three gates, 80 allies, 350 enemies kept up on three r
 
 What did it: who waits behind others sleeps up to four seconds; before a wall nobody looks round for a target at every step (`u.dull`); who cannot be got at is thrown out before it is measured; who goes for a gate keeps to it, and does not ask for his way to the keep in between.
 
+In the real fortress (`land=1`: last_gate, 80 who hold the walls and fall back, 350 enemies, gates and walls that break by themselves, 509 bodies at most; `runs=3`, each tick by its quickest run): 5.6 mean, 8.2, 10.1, 12.2 worst, one tick of 2000 over 12. The peaks are the seconds after a piece fell, when everybody asks for a new way.
+
+**What they cost to show** (`tools/swarm_view.gd`, 430 bodies, all in the picture, on the processor alone, ms a frame): with more than 120 bodies in the picture (`CROWD` in `view/units3d.gd`) small ones turn and move their limbs in every second frame, with more than 240 in every third, each in another one, by the time that went by. The hero, large ones and houses move in every frame, and all glide in every frame. Who walks or stands as before is not asked what to play.
+
+| | all fight | all walk |
+|---|---|---|
+| before: choosing and placing, limbs and the rest | 17.5 + 9.5 | 16 + 7.5 |
+| now | 12.5 + 4 | 6.5 + 3 |
+
+Effects and bars take 2 more; a blow that kills sixty costs one frame about 12 more. Not measured, as there is no card here: what the card takes for 400 bodies, each drawn twice for its ink and again for its shadow. `godot --path . res://scenes/main3d.tscn -- stress=400 seconds=30` and `tools/split3d.gd -- units=400` say it on a real machine.
+
 ## What it changed in the game
 
 - **Workers earn more, and the same at every base**: 610 to 655 ore in the first minute on every map with every commander, where it was 385 to 675. The way to a patch used to end at any free cell beside it, for some bases on the far side.
