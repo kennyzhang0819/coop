@@ -21,6 +21,8 @@ func _init() -> void:
 	for k: String in units: # a commander's own kind borrows a body
 		if units[k].has("from") and not units[k].has("art"):
 			units[k]["art"] = units[k]["from"]
+		elif units[k].has("from"): # its own body, the other's measures
+			units[k] = units[units[k].from].merged(units[k], true)
 	for k: String in units:
 		if not arts.has(units[k].get("art", k)) or k == units[k].get("art", k):
 			arts[units[k].get("art", k)] = units[k]

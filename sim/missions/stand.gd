@@ -138,7 +138,7 @@ func _second(w: RefCounted) -> void:
 		w.emit("wave", Vector2.ZERO, {"n": _wave, "roads": _order.slice(0, int(now[2]))})
 	_owed += rate(w) / 60.0
 	if _owed >= 4.0:
-		var side: String = _order[_turn % int(now[2])]
+		var side := _open(w, _order[_turn % int(now[2])])
 		_turn += 1
 		while _owed >= 1.0:
 			_owed -= 1.0
@@ -147,7 +147,7 @@ func _second(w: RefCounted) -> void:
 				them += 1
 	if s >= int(d.elites.first) and s >= _elite and not _still_quiet(s):
 		_elite = s + int(lerpf(d.elites.every[0], d.elites.every[1], clampf(s / 1140.0, 0.0, 1.0)))
-		var side: String = _order[w.rng.randi() % int(now[2])]
+		var side := _open(w, _order[w.rng.randi() % int(now[2])])
 		for i in 1 if s < int(d.elites.packs) else 3:
 			var names: Array = d.traits.keys().filter(func(k: String) -> bool: return d.traits[k] is Dictionary)
 			var t: String = names[w.rng.randi() % names.size()]
@@ -191,6 +191,17 @@ func _pick(w: RefCounted, of: Dictionary) -> String:
 		if x <= 0.0:
 			return k
 	return of.keys()[0]
+
+
+## The road they come by, or another if the hero waits at its mouth: the fight is at the walls.
+func _open(w: RefCounted, side: String) -> String:
+	var me := it(w)
+	if me != null:
+		for i in 3:
+			var other: String = _order[(_order.find(side) + i) % 3]
+			if _gate_in(w, other).distance_to(me.pos) > float(d.shy):
+				return other
+	return side
 
 
 func _gate_in(w: RefCounted, side: String) -> Vector2:

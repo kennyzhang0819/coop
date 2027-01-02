@@ -326,15 +326,18 @@ func _break(u: Unit) -> bool:
 		return true
 	var held := _halt[u.slot] >= tick - 10
 	var off := gap(u, t)
-	if held and off > 1.5 + u.reach[0] or off < 6.0 and not hits_houses(u): # the others are before it
+	var arm := u.reach[0] if u.armed else 0.0
+	if held and off > 1.5 + arm or off < 6.0 and not hits_houses(u): # the others are before it
 		u.sap_n = 0 if off < u.sap_d - 0.7 else mini(u.sap_n + 1, 3) # each time in vain it waits longer
 		u.sap_d = minf(off, u.sap_d)
 		u.sap_t = tick + TICK * (1 + u.sap_n) + (u.slot & 7)
 		u.moving = false
 		return true
+	if not u.armed: # it comes nearer and waits there
+		return false
 	u.tgt = t.id
 	attack(u, t, true)
-	if not u.moving and u.wake > tick + 1 and gap(u, t) > u.reach[0] + 0.2: # no room at it for now
+	if not u.moving and u.wake > tick + 1 and gap(u, t) > arm + 0.2: # no room at it for now
 		u.sap_t = tick + TICK / 2 + (u.slot & 7)
 	return true
 

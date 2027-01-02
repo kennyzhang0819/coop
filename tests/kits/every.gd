@@ -180,7 +180,7 @@ func t_every_unit_is_made_somewhere() -> void:
 		for key in ["to", "grow"]:
 			if Defs.ABILITIES[a].has(key):
 				made[Defs.ABILITIES[a][key]] = true
-	var free := ["blowfly", "elder_bloom", "autogun", "daybreak", "locust", "mothling", "changeling", "sporeling", "pack_alpha", "hunger_it", "fern_shade"]
+	var free := ["blowfly", "elder_bloom", "autogun", "daybreak", "locust", "mothling", "changeling", "sporeling", "pack_alpha", "hunger_it", "fern_shade", "regard", "regard_eye", "underneath", "puff"] # the last four: sim/missions/heroes.gd
 	for k: String in Defs.UNITS:
 		var d: Dictionary = Defs.UNITS[k]
 		if not d.has("structure") and not d.race in ["blight", "wild"] and not k in free and not d.has("worker"):

@@ -18,6 +18,7 @@
 "quiet": [[285, 300, 0.3], [585, 600, 0.3], [840, 900, 0.25], [1125, 1140, 0.3]],
 "elites": {"first": 180, "every": [40, 16], "packs": 900},
 "traits": {"life": 3.0, "more": 150, "armored": {"buff": "armored", "v": 5, "of": {"shambler": 1, "brute": 1}}, "swift": {"buff": "swift", "v": 1.7, "of": {"runner": 1, "shambler": 1}}, "exploding": {"of": {"shambler": 1, "runner": 1}, "burst": {"r": 3.2, "dmg": 60, "house": 2.0, "wait": 1.4, "tone": "leaf"}}, "healer": {"r": 6, "heal": 8, "of": {"slinger": 1}}, "shielded": {"shield": 1.0, "rest": 6, "of": {"shambler": 1, "brute": 1}}, "caller": {"r": 24, "every": 8, "n": 4, "kind": "shambler", "of": {"slinger": 1}}},
+"shy": 22,
 "warn": 20,
 "ram": 2000,
 "boss_hp": {"casual": 0.75, "normal": 1.0, "hard": 1.3, "brutal": 1.6},
