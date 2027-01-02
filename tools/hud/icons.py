@@ -388,7 +388,8 @@ def apart(black, grey):
 if __name__ == '__main__':
     sys.modules['icons'] = sys.modules['__main__']
     from icons_more import MORE
-    ALL += MORE
+    from icons_heroes import HEROES
+    ALL += MORE + HEROES
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '../../art/hud/icons')
     os.makedirs(out + '/dye', exist_ok=True)
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else None

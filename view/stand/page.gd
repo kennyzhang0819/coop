@@ -272,9 +272,7 @@ func draw_end() -> void:
 		var at := x + wide - 372.0 + i * 88.0
 		var stood: bool = all[i].life > 0.0 and all[i].get("ring", 3) != 2
 		var half: bool = all[i].life > 0.0 and not stood
-		Brush.picture(menu, Brush.icon("building"), R(at + 18, y + 106, 48, 48), Color.WHITE if stood else (Color(0.75, 0.62, 0.5) if half else Color(0.3, 0.28, 0.28)))
-		if not stood and not half:
-			menu.draw_line(Vector2(at + 20, y + 150) * k, Vector2(at + 64, y + 110) * k, Brush.BAD, 3.0 * k, true)
+		Brush.picture(menu, Brush.icon(("keep" if all[i].kind == "keep" else "gate") + ("" if stood else "_broken")), R(at + 10, y + 96, 64, 64), Color.WHITE if stood else (Color(0.85, 0.8, 0.8) if half else Color(0.5, 0.46, 0.46)))
 		text(at + 42, y + 172, all[i].name.trim_prefix("The ").trim_prefix("inner ").trim_suffix(" gate").capitalize(), 15, Brush.CREAM if stood else Brush.DIM, 0)
 	# what was killed
 	var s: Dictionary = m.score

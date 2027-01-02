@@ -112,7 +112,7 @@ func _arrows() -> void:
 		var b := px(40)
 		draw_circle(at, b * (0.62 + 0.10 * beat), Color(Brush.BAD, 0.25 * a), true, -1.0, true)
 		Brush.frame(self, "a_dab", Rect2(at - Vector2(b, b) / 2.0, Vector2(b, b)), Color(1, 1, 1, a))
-		Brush.picture(self, Brush.icon("building"), Rect2(at - Vector2(b, b) * 0.34, Vector2(b, b) * 0.68), Color(1, 1, 1, a))
+		Brush.picture(self, Brush.icon(("keep" if str(q.id) == "keep" else "gate") + ("_broken" if q.broke else "")), Rect2(at - Vector2(b, b) * 0.34, Vector2(b, b) * 0.68), Color(1, 1, 1, a))
 		draw_circle(at, b * 0.52, Color(Brush.BAD, a), false, px(2.5), true)
 		var way := (s - Vector2.ZERO).normalized() if s.length() > 0.0 else Vector2.UP
 		var tip_ := at + way * b * 0.95
