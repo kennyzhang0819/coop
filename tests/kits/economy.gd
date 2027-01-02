@@ -572,7 +572,18 @@ func t_queue_shared_out() -> void:
 			w.command(0, {"c": "train", "b": [u.id], "k": "archer"})
 	var had := c.queue.size()
 	w.command(0, {"c": "train", "b": them, "k": "archer"})
-	eq(c.queue.size(), had + 1, "the next goes where it is begun soonest")
+	eq(c.queue.size(), had + 1, "the next goes where the queue is shortest")
+	w.players[0].kit["double_shift"] = {"slots": 2}
+	for u: Unit in [a, b, c]:
+		while not u.queue.is_empty():
+			w.command(0, {"c": "cancel", "b": u.id, "i": -1})
+	w.players[0].ore = 5000.0
+	for i in 3:
+		w.command(0, {"c": "train", "b": them, "k": "archer"})
+	eq([a, b, c].map(func(u: Unit) -> int: return u.queue.size()), [1, 1, 1], "one each, also where two are trained at once")
+	w.players[0].kit.erase("double_shift")
+	for u: Unit in [a, b, c]:
+		w.command(0, {"c": "cancel", "b": u.id, "i": -1})
 	w.players[0].ore = 120.0
 	eq(w.command(0, {"c": "train", "b": them, "k": "archer", "n": 5}), "", "what one cannot pay is left out")
 	eq(w.players[0].ore, 20.0, "two of five")
