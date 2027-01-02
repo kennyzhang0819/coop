@@ -27,6 +27,7 @@ func _draw() -> void:
 		var s: Dictionary = all[i]
 		var id: String = s.k
 		_round(Vector2(x[i], y), px(SKILL / 2.0), Brush.icon(s.icon), LETTERS[id], id, s.err == "", s.left, s.cd)
+		_better(Vector2(x[i], y), px(SKILL / 2.0), id, now)
 		if s.get("n", -1) >= 0:
 			_dots(Vector2(x[i], y + px(SKILL / 2.0 - 3.0)), s.n, maxi(2, s.n))
 		_spot(Vector2(x[i], y), px(SKILL / 2.0), id, func() -> void: hunt.take(id), func() -> Dictionary: return {"name": s.name, "key": LETTERS[id], "text": s.text, "lines": [["Cooldown", "%d s" % int(s.cd)]]})
@@ -63,6 +64,7 @@ func _hero(h: Dictionary, delta: float) -> void:
 	_arc(mid, ring, part, Brush.life(part), px(7))
 	if h.level > 0:
 		_arc(mid, r + px(6), h.part, EMBER, px(2.5))
+	_better(mid, r, "hero", Time.get_ticks_msec())
 	_nature(Vector2(mid.x, mid.y + r - px(4)))
 	if not there:
 		Brush.text(self, mid, str(ceili(h.back)), hud.font_px(38), Brush.CREAM, 0, true, true)
@@ -83,3 +85,13 @@ func _nature(at: Vector2) -> void:
 	Brush.picture(self, Brush.icon(n.icon), Rect2(r.position + Vector2(px(4), px(3)), Vector2(px(20), px(20))))
 	Brush.text(self, Vector2(r.end.x - px(14), at.y), str(int(n.n)), hud.font_px(17), hunt.light, 0, true)
 	spots.push_front({"r": r, "id": "nature", "act": func() -> void: pass, "tip": func() -> Dictionary: return {"name": n.name, "text": n.text}})
+
+
+## A step was bought: gold goes out from what has become better.
+func _better(mid: Vector2, r: float, col: String, now: int) -> void:
+	var t: float = (now - hunt.tree.bought.get(col, -9999)) / 700.0
+	if t >= 1.0:
+		return
+	var far := 1.0 - pow(1.0 - t, 3.0) if Settings.motion else 0.3
+	draw_circle(mid, r, Color(Brush.GOLD, 0.55 * (1.0 - t)), true, -1.0, true)
+	draw_circle(mid, r * (1.0 + 0.6 * far), Color(Brush.GOLD, 1.0 - t), false, px(4.0 * (1.0 - t) + 1.0), true)

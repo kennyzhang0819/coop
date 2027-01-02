@@ -45,7 +45,7 @@ func tell(s: String, pic: String, col: Color, at: Vector2) -> void:
 
 ## Large, in the middle under the powers, for what nobody may miss. One at a time.
 func announce(s: String, more: String, pic: String, col := Brush.CREAM, at := Vector2.ZERO) -> void:
-	loud = {"s": s, "more": more, "pic": pic, "col": col, "at": at, "t": LOUD}
+	loud = {"s": s, "more": more, "pic": pic, "col": col, "at": at, "t": long()}
 	news = news.filter(func(n: Dictionary) -> bool: return not _same(n.at, at))
 
 
@@ -54,7 +54,15 @@ static func _same(a: Vector2, b: Vector2) -> bool:
 	return a != Vector2.ZERO and b != Vector2.ZERO and a.distance_to(b) < SAME
 
 
+## In Last Stand the middle belongs to the fight: smaller there, close under the gates, and soon gone.
+func long() -> float:
+	return 2.2 if hud.stands() else LOUD
+
+
 func _call() -> void:
+	if hud.stands():
+		_call_small()
+		return
 	var t: float = LOUD - loud.t
 	var a := clampf(minf(t * 5.0, loud.t * 1.6), 0.0, 1.0)
 	var f: int = hud.font_px(30)
@@ -66,6 +74,18 @@ func _call() -> void:
 	Brush.text(self, Vector2(x + b + hud.px(10), y), loud.s, f, Color(loud.col, a), -1, true, true)
 	if loud.more != "":
 		Brush.text(self, Vector2(hud.view.x / 2.0, y + hud.px(32)), loud.more, hud.font_px(18), Color(Brush.CREAM, a), 0, true, true)
+
+
+func _call_small() -> void:
+	var a := clampf(minf((long() - loud.t) * 6.0, loud.t * 2.5), 0.0, 1.0)
+	var f: int = hud.font_px(20)
+	var b: float = hud.px(26)
+	var y: float = maxf(hud.px(98), hud.bosses.below() + hud.px(16))
+	var x: float = (hud.view.x - b - hud.px(6) - Brush.wide(loud.s, f, true)) / 2.0
+	Brush.picture(self, loud.pic, Rect2(x, y - b / 2.0, b, b), Color(1, 1, 1, a))
+	Brush.text(self, Vector2(x + b + hud.px(6), y), loud.s, f, Color(loud.col, a), -1, true, true)
+	if loud.more != "":
+		Brush.text(self, Vector2(hud.view.x / 2.0, y + hud.px(20)), loud.more, hud.font_px(15), Color(Brush.CREAM, a), 0, true, true)
 
 
 func age(delta: float) -> void:

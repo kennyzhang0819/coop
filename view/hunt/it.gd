@@ -63,19 +63,22 @@ static func heard(fx: Node3D, world: RefCounted) -> void:
 		if not e.e in ["skill", "gulp"] or not units.by_id.has(e.get("u", 0)):
 			continue
 		var o: Dictionary = units.by_id[e.u]
-		if not o.has("it"):
+		if not o.has("it") or not "begun" in o.it: # skills.gd hears for itself
 			continue
 		if e.e == "gulp":
 			_eat(units, world, o, e.pos)
 		elif e.k == "r":
+			if not "opens" in o.it:
+				continue
 			o.it.opens = world.tick + int(float(e.get("wait", 0.0)) * 20.0) + 2
 		elif CLIPS.has(e.k):
 			o.it.did = e.k
 			o.it.since = world.tick
 			o.it.begun = false
-			o.it.soon = maxf(SOON, float(e.get("wait", 0.0)))
+			if "soon" in o.it:
+				o.it.soon = maxf(SOON, float(e.get("wait", 0.0)))
 	for id: int in units.by_id:
-		if units.by_id[id].has("it"):
+		if units.by_id[id].has("it") and "sky" in units.by_id[id].it:
 			units.by_id[id].it.sky = fx.spells.flying
 			units.by_id[id].it._tread(fx, units.by_id[id])
 

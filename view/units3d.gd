@@ -15,6 +15,7 @@ const Acts := preload("res://view/acts3d.gd")
 const Ahead := preload("res://view/ahead3d.gd")
 const It := preload("res://view/hunt/it.gd")
 const Skills := preload("res://view/stand/skills.gd")
+const Regard := preload("res://view/stand/regard.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -473,6 +474,7 @@ func _stand(u: RefCounted) -> Dictionary:
 	if o.fine:
 		It.on(o)
 		Skills.on(o)
+		Regard.on(o)
 		Habits.on(o, facts_of(u.d.art))
 		Ripe.on(o, facts_of(u.d.art))
 		Fills.on(o, facts_of(u.d.art))

@@ -222,6 +222,8 @@ func _fall(w: RefCounted) -> void:
 		if u == null:
 			continue
 		call("_%s_%s" % [who, b.k], w, u, h.skills[b.k], b)
+		if who + b.k == "underneathq" and not b.has("flies"): # thrown, it has yet to come down
+			continue
 		w.emit("blow", u.pos, {"u": u.id, "hero": who, "k": b.k, "to": b.to, "r": float(h.skills[b.k].get("r", 0.0)), "t": b.t})
 
 
@@ -311,7 +313,6 @@ func _regard_q(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> vo
 				continue
 			struck[o.id] = true
 			w.hurt(o, s.dmg, u)
-		w.emit("beam", u.pos, {"to": u.pos + d * s.range, "color": "7ffff0", "wide": s.wide * 6.0})
 
 
 func _regard_w(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> void:
@@ -319,7 +320,6 @@ func _regard_w(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> vo
 	w.put_at(u, b.to)
 	u.orders.clear()
 	w._enlist(u)
-	w.emit("blink", from, {"u": u.id, "to": u.pos})
 	for p: Vector2 in [from, u.pos]:
 		_hit(w, p, s.r, 120.0 if has("w1") else 0.0, s.stun)
 	if has("w3b"):
@@ -348,7 +348,6 @@ func _regard_e(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> vo
 		w.add_buff(o, "stared", s.time, s.more)
 		if has("e2"):
 			w.add_buff(o, "plague", s.time, 80.0, u.id)
-	w.emit("beam", u.pos, {"to": t.pos, "color": "7ffff0", "wide": 3})
 
 
 func _regard_r(w: RefCounted, _u: RefCounted, s: Dictionary, b: Dictionary) -> void:
@@ -357,16 +356,14 @@ func _regard_r(w: RefCounted, _u: RefCounted, s: Dictionary, b: Dictionary) -> v
 
 func _underneath_q(w: RefCounted, u: RefCounted, s: Dictionary, b: Dictionary) -> void:
 	if not b.has("flies"): # it is in the air now
-		w.emit("lob", u.pos, {"to": b.to, "time": s.flight, "r": s.r})
 		blows.append({"tick": w.tick + Defs.ticks(s.flight), "k": KEYS[0], "to": b.to, "t": 0, "flies": 2 if has("q3a") else 0, "way": (b.to - u.pos).normalized()})
 		return
-	w.emit("boom", b.to, {"r": float(s.r), "tone": "leaf"})
 	_hit(w, b.to, s.r, s.dmg, 1.0 if has("q3b") else 0.0)
 	for i in int(s.puffs):
 		_puff(w, b.to + Vector2.from_angle(i * 2.4) * 0.6, true)
 	if b.flies > 0:
 		var on: Vector2 = b.to + b.way * 3.2
-		w.emit("lob", b.to, {"to": on, "time": 0.3, "r": s.r})
+		w.emit("hops", b.to, {"to": on, "time": 0.3})
 		blows.append({"tick": w.tick + 6, "k": KEYS[0], "to": on, "t": 0, "flies": b.flies - 1, "way": b.way})
 
 

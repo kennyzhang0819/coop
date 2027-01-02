@@ -13,8 +13,11 @@ const CHOICE := {"gold": Color("e0a82e"), "teal": Color("1fb5a6"), "green": Colo
 static var _owners: Array[Color] = [CHOICE.gold, CHOICE.crimson, Color("7d48c8"), Color("9a9a9a")]
 
 
+static var together := false # the ally wears the player's colour: in Last Stand the garrison is one's own side, and red is the enemy
+
+
 static func owner(i: int) -> Color:
-	return _owners[mini(i, 3)]
+	return _owners[0 if i == 1 and together else mini(i, 3)]
 
 
 static func choose(name: String) -> void:

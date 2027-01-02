@@ -133,7 +133,6 @@ func _draw() -> void:
 	var board: Node = hud.play.board
 	if board._fog.size() == 2:
 		_paint.set_shader_parameter("fog", board._fog[1])
-	_paint.set_shader_parameter("all", float(hud.stands()))
 	_dots.queue_redraw()
 	hud.draw_row(self)
 	for c: Dictionary in w.camps:

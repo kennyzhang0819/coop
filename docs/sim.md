@@ -58,7 +58,7 @@ The sim gives `flee` itself. An `amove` may have `u`: to join somebody who walks
 |---|---|---|
 | `fire` | `u`, `t`, `w` weapon, `to`, `kind` | a weapon fires; `w.fx` says how it looks |
 | `land` | `fx`, `was` | a flying shot arrives |
-| `die` | `id`, `kind`, `r`, `face`, `structure`, `air`, `team` | somebody dies |
+| `die` | `id`, `kind`, `r`, `face`, `structure`, `air`, `team`, `by` (id of who did it, 0: nobody), `tag` (`elite`, `boss`, ...) | somebody dies |
 | `gone` | `id`, `kind`, `team` | somebody leaves without dying: a beast becomes a building, two merge, a shade is swapped, a warp-in fails |
 | `cast` | `u`, `a`, `to`, `t` | an ability starts |
 | `morph` | `u` | a unit has its new form or kind |

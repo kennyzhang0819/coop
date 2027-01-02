@@ -32,9 +32,16 @@ A node: {id, col: q w e r or hero, step, side (0, or 1 and 2: of two that exclud
 | `blow` | pos, u, hero, k, r, to | the blow itself |
 | `sprout` | pos, u | a Puff has grown |
 | `puffed` | pos, r | a Puff has exploded |
+| `hops` | pos, to, time | a Cap goes on from where it came down |
 | `fed` | pos, u | an enemy died near the Hunger |
 | `paid` | pos, ore | summed over half a second and a place |
 | `node` | k | bought |
 | `grew`, `pod`, `die` | | as ever: a level, the hero rises, somebody dies |
 
 Buffs: `gazed` (in the Regard's gaze), `stared`, `rooted` (Roots), `famine`, `soft`. Areas in `world.zones` with `hero: id`: `pool` (Crater), `roots`, `ring`, `great_light` (moves), `famine` (moves with it), each {k, pos, r, from, until}.
+
+## Bodies
+
+The Regard: `tools/models_painted/regard.py` (moves in `regard_moves.py`), its small eyes `regard_eye.py`; `view/stand/regard.gd` plays its skills over its floating. Strictly ivory, teal and the light, nothing in the player's colour. Clips: idle, walk, attack, beam (Q), blink (W), stare (E), attention (R, goes round), stagger, death, born. A hero at work, any skill at any second: `tools/hero_shot.gd`.
+
+![The Regard from all sides, and in the yard](images/regard-field.jpg)
