@@ -181,6 +181,7 @@ func _second(w: RefCounted) -> void:
 			_send(w, u, _road(b))
 			w.emit("boss", u.pos, {"u": u.id, "name": u.d.name})
 			w.emit("goals", Vector2.ZERO)
+	_drive(w)
 	_hold(w, s)
 
 
@@ -232,7 +233,7 @@ func _send(w: RefCounted, u: RefCounted, side: String) -> void:
 func _lead(w: RefCounted) -> void:
 	var part: int = w.tick / 10 % 4
 	for u: RefCounted in w.units:
-		if u.owner == 2 and u.id % 4 == part and u.tgt == 0 and u.hp > 0.0 and (u.orders.is_empty() or not u.moving) and u.armed:
+		if u.owner == 2 and u.tag != "boss" and u.id % 4 == part and u.tgt == 0 and u.hp > 0.0 and (u.orders.is_empty() or not u.moving) and u.armed:
 			_tell(w, u)
 
 
@@ -242,28 +243,48 @@ func _tell(w: RefCounted, u: RefCounted) -> void:
 		_way[u.id] = _nearest_side(u.pos)
 	var s: Dictionary = sides[_way[u.id]]
 	var to: RefCounted = null
-	if u.tag == "boss":
-		to = _goal(w, u)
-	if to == null and s.state < 2:
+	if s.state < 2:
 		to = _piece(w, _way[u.id], s.state + 1, u.pos)
 	if to == null:
 		to = w.unit(keep)
 	if to == null:
 		return
-	var near: bool = w.gap(u, to) < (7.0 if u.tag != "boss" else 12.0)
+	var near: bool = w.gap(u, to) < 7.0
 	u.orders = [{"t": "attack", "u": to.id} if near and u.w_house >= 0 else {"t": "amove", "p": to.pos}]
 	u.wake = 0
 
 
-func _goal(w: RefCounted, u: RefCounted) -> RefCounted:
-	for b: Dictionary in bosses.all:
-		if b.id == u.id and b.goal == "mortars":
-			var best: RefCounted = null
+## A boss lets nobody lead him off: he goes for what he came for, and when that is gone for what the others go for.
+func _drive(w: RefCounted) -> void:
+	for b: Dictionary in bosses.all.duplicate():
+		var u: RefCounted = w.unit(b.id)
+		if u == null or u.hp <= 0.0 or w.tick < b.held:
+			continue
+		var side: Dictionary = sides[_way[u.id]]
+		var to: RefCounted = null
+		if b.goal == "mortars":
 			for q: Dictionary in posts:
-				if q.kind in d.mortars and alive(w, q.id) and (best == null or w.unit(q.id).pos.distance_to(u.pos) < best.pos.distance_to(u.pos)):
-					best = w.unit(q.id)
-			return best
-	return null
+				if q.kind in d.mortars and alive(w, q.id) and (to == null or w.unit(q.id).pos.distance_to(u.pos) < to.pos.distance_to(u.pos)):
+					to = w.unit(q.id)
+		if to == null and side.state < 2:
+			to = _piece(w, _way[u.id], side.state + 1, u.pos)
+		if to == null:
+			to = w.unit(keep)
+		if to == null or b.d.has("back") and w.gap(u, to) < float(b.d.back): # who stays behind the others does so here too
+			continue
+		if b.d.has("burst") and to.id != keep and w.gap(u, to) < 1.0:
+			_burst(w, u, to)
+		elif u.orders.is_empty() or u.orders[0].get("u", 0) != to.id:
+			u.tgt = 0
+			u.orders = [{"t": "attack", "u": to.id}] if not b.d.has("back") else [{"t": "amove", "p": to.pos}]
+			u.wake = 0
+
+
+## He has come to the gate, and goes off there.
+func _burst(w: RefCounted, u: RefCounted, gate: RefCounted) -> void:
+	w.emit("boom", u.pos, {"r": 4.5, "tone": "leaf"})
+	w.hurt(gate, float(d.ram), u)
+	w.kill(u, null)
 
 
 func _nearest_side(p: Vector2) -> String:
@@ -390,7 +411,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 			bosses.fell(w, u)
 			stats.bosses += 1
 			say(w, "%s is dead" % u.d.name, "boss", u.pos)
-			if stats.bosses == d.bosses.size() and alive(w, keep):
+			if u.kind == d.bosses[-1].k and alive(w, keep): # the last one decides
 				finish(w, "won")
 			else:
 				_relief(w, int(d.relief))
