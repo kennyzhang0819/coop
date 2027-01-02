@@ -792,7 +792,7 @@ func _on_morph(e: Dictionary) -> void:
 
 
 func _on_power(e: Dictionary) -> void:
-	if (sees(e.pos) or e.k == "p_dewfall") and not spells.say("cast_" + e.k, [spells, null, e]):
+	if (sees(e.pos) or not world.Defs.POWERS[e.k].aim) and not spells.say("cast_" + e.k, [spells, null, e]):
 		super(e)
 
 
@@ -1420,6 +1420,9 @@ func _show_runs(delta: float) -> void:
 func _on_pod(e: Dictionary) -> void:
 	var u: RefCounted = world.unit(e.u)
 	if u == null or not sees(e.pos):
+		return
+	if u.d.scheme == "hunger": # his come from below
+		spells.say("risen", [spells, u])
 		return
 	var g := land_at(e.pos)
 	var race := race_of(u)

@@ -8,7 +8,7 @@ const Pool := preload("res://view/fx_pool.gd")
 const Defs := preload("res://sim/defs.gd")
 const MID := Vector2(62, 58)
 const SHOWN_BY_AREA := {"blast_charge": "charge", "ward": "ward", "wall_in": "wall", "nova_ball": "nova", "reveal": "reveal", "scan": "reveal", "stasis": "trap", "canopy": "canopy", "p_sunbeam": "burn"}
-const SHOWN_BY_CLIP := ["stim", "stim_heavy"] # and the fire at the feet, state_stim
+const SHOWN_BY_CLIP := ["stim", "stim_heavy", "hunt_pounce", "pack_leap"] # and the fire at the feet, state_stim; a leap of the hunt is no cast: view/hunt/show.gd
 var bad := 0
 var board: Node
 var w: RefCounted

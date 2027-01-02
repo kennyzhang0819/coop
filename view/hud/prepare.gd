@@ -66,6 +66,11 @@ static func missions() -> Array:
 	return out
 
 
+## The commanders on the page: who is `hidden` is not ready for it.
+static func to_choose() -> Array:
+	return Defs.COMMANDERS.keys().filter(func(k: String) -> bool: return not Defs.COMMANDERS[k].has("hidden"))
+
+
 # --- how things are drawn ---
 
 func R(x: float, y: float, w: float, h: float) -> Rect2:
@@ -318,7 +323,7 @@ func _cut() -> Array:
 
 
 func _tiles(me: String, x: float, y: float) -> void:
-	var all: Array = Defs.COMMANDERS.keys()
+	var all: Array = to_choose()
 	for i in all.size():
 		var on: bool = all[i] == me
 		var r := R(x + i * 112.0, y, 98, 130)
@@ -581,7 +586,7 @@ func key(e: InputEventKey) -> bool:
 			var ids: Array = _missions.filter(func(m: Dictionary) -> bool: return m.open).map(func(m: Dictionary) -> String: return m.id) + [""]
 			_choose("game", _next(ids, Settings.start.game, 1 if e.keycode == KEY_DOWN else -1))
 		KEY_LEFT, KEY_RIGHT:
-			_choose("me", _next(Defs.COMMANDERS.keys(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
+			_choose("me", _next(to_choose(), Settings.start.me, 1 if e.keycode == KEY_RIGHT else -1))
 		KEY_TAB:
 			turn("game")
 		KEY_1, KEY_2, KEY_3, KEY_4:

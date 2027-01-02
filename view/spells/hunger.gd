@@ -426,6 +426,41 @@ static func home(s: S, u: RefCounted, from: Vector2, to: Vector2) -> void:
 	_comes_up(s, u, 0.30)
 
 
+# --- its four powers in an ordinary game ---
+
+static func cast_p_call(s: S, _u: Variant, e: Dictionary) -> void: # who comes is drawn by risen()
+	var g: Vector3 = s.fx.land_at(e.pos)
+	s.lay(S.CRACKS, S.HUNGER, g, 2.0, 4.2, 2.6, 11.0, 0.0, s.fx.luck() * TAU)
+	skirt(s, g, 2.4)
+
+
+static func cast_p_drool(s: S, _u: Variant, e: Dictionary) -> void:
+	for i in 9:
+		var p: Vector3 = s.fx.land_at(e.pos + Vector2.from_angle(i * 2.4) * 5.0 * sqrt((i + 0.5) / 9.0))
+		s.stroke(S.EARTH, p + Vector3(-0.8, 11, -0.6), p, 0.03, 0.26, 0.24, 0.04 * i, 0, 0.14, 0.0, TAR)
+		s.film(S.SPLASH, S.SMOKE, p + Vector3(0, 0.25, 0), 0.8, 1.6, 0.5, 0.04 * i + 0.14, Vector3.ZERO, S.FACE, 0.0, 2.0, 0.0, S.SMOKE, TAR)
+
+
+static func cast_p_gorge(s: S, _u: Variant, _e: Dictionary) -> void:
+	var h: RefCounted = _it(s)
+	if h != null:
+		grows(s, h)
+		for i in 7:
+			var a := TAU * i / 7.0
+			gob(s, s.fx.land_at(h.pos + Vector2.from_angle(a) * 4.0, 0.4), s.fx.body_of(h, 0.75), 1.0, 0.55, 0.34, 0.05 * i)
+
+
+static func cast_p_famine(s: S, _u: Variant, _e: Dictionary) -> void:
+	var h: RefCounted = _it(s)
+	if h != null: # nothing is dragged here, so the ring stays close
+		famine(s, h, func() -> bool: return h.buff("famine"), h.r + 2.6)
+
+
+static func _it(s: S) -> RefCounted:
+	var h: RefCounted = s.fx.world.unit(s.fx.world.players[0].hero)
+	return h if h != null and h.hp > 0.0 and s.fx.units.by_id.has(h.id) and s.fx.sees(h.pos) else null
+
+
 # --- who is under it ---
 
 ## Soft: black spittle hangs on him. Who could be swallowed now has a small mouth open under his feet.
