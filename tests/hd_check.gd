@@ -59,7 +59,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var tris: int = a[Mesh.ARRAY_INDEX].size() / 3
 	_want(tris >= 1500 and tris <= (30000 if house else BIG.get(name, 20000)), "%s: %d triangles" % [name, tris])
 	var far: Dictionary = bytes_to_var(FileAccess.get_file_as_bytes(Hd._dir(name) + name + ".lod").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)) # headless meshes keep none
-	_want(far.lods.size() == 2 and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
+	_want(far.lods.size() == (0 if Hd.facts[name].has("stays") else 2) and int(far.points) == a[Mesh.ARRAY_VERTEX].size(), name + ": not two levels of detail, or of another mesh")
 	var box := m.mesh.get_aabb()
 	_want(absf(box.position.y) < 0.05 or kind.get("air", false) or house, "%s: stands at %.3f" % [name, box.position.y])
 	_want(absf(box.get_center().z) < 0.25, name + ": not in the middle")
