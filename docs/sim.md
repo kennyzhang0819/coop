@@ -88,6 +88,11 @@ The sim gives `flee` itself. An `amove` may have `u`: to join somebody who walks
 | `error` | `text`, `owner` | an order failed when it was its turn |
 | `act` | `u`, `i`, `to`, `wait` | one with a name begins what he does (number `i` of his `acts` in data/missions/bosses.json); it falls after `wait` s, and he stands until then |
 | `held` | `id`, `name`, `size`, `n` | a stronghold of the Blight is taken, the `n`-th |
+| `elite` | `u`, `trait` | Last Stand: an elite has come |
+| `wave` | `n`, `roads` | the next half minute of the swarm, and on which roads |
+| `boss` | `u`, `name` | a boss has come |
+| `cracks`, `breaks` | `id`: north, west, east, keep; `ring` | a gate is at half its health; is broken |
+| `ring_lost` | `ring`: 1 outer, 2 inner | all three gates of a ring are broken |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |
 | `goals` | | a mission's objectives or clocks changed: ask `world.mission.goals(world)` again |
 | `say` | `text`, `k`, `bad` | a mission announces something, at `pos` if that is not zero. `k`: `start`, `train` (announced), `rolling`, `wave`, `mail` (bonus), `stopped`, `escaped`, `won`, `hall`, `night`, `day`, `assault`, `boss`, `nest` (a hamlet or feeder is gone), `lair`, `toll`, `note` (a word for a newcomer) |
