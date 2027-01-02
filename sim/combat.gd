@@ -41,7 +41,7 @@ func reach_of(u: Unit, w: Dictionary) -> float:
 
 ## Whether it can be shot at when told to: also one's own, the ally's, and what is nobody's.
 func may_hit(u: Unit, t: Unit) -> bool:
-	return t != null and t != u and t.hp > 0.0 and t.inside == 0 and t.hidden <= 0.0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and not t.buff("leap") and can_see(u.team, t)
+	return t != null and t != u and t.hp > 0.0 and t.inside == 0 and not t.d.has("resource") and not t.d.has("ghost") and not t.buff("stasis") and not t.buff("leap") and can_see(u.team, t)
 
 
 ## Whether it is a foe that can be shot at. Nobody goes for anybody else by himself.
@@ -317,7 +317,7 @@ func strafe(u: Unit) -> void:
 
 
 func attack_level(u: Unit) -> int:
-	return players[u.owner].up(RACE_LETTER.get(u.d.race, "h") + "_attack") if not u.attr("structure") and not u.d.has("worker") else 0
+	return players[u.owner].up(RACE_LETTER.get(u.d.race, "h") + "_attack") if not u.attr("structure") else 0
 
 
 func damage_of(u: Unit, w: Dictionary, t: Unit) -> float:
@@ -501,7 +501,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 		amount -= s
 	t.hp -= amount
 	if u != null and u.team == 1 - t.team and u.hp > 0.0 and u.inside == 0 and (t.tgt == 0 or _idles(t)):
-		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() and not t.worker or not t.orders.is_empty() and t.orders[0].t in ["amove", "guard", "patrol"]):
+		if t.d.armed and not t.tame and can_see(t.team, u) and weapon_for(t, u) >= 0 and (t.orders.is_empty() or t.orders[0].t in ["amove", "guard", "patrol"]):
 			t.tgt = u.id
 			t.mad = tick
 			t.near_d = INF
@@ -510,7 +510,7 @@ func hurt(t: Unit, amount: float, u: Unit = null) -> void:
 	if u != null and u.team == 1 - t.team and t.hp > 0.0 and t.orders.is_empty() and t.tgt == 0:
 		_step_away(t, u)
 	if t.hp <= 0.0:
-		if t.team == 0 and not t.structure and not t.worker and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
+		if t.team == 0 and not t.structure and not t.mirage and t.dies == 0 and players[t.owner].commander == "gardener" and t.guard_t <= tick:
 			var oath: bool = players[t.owner].up("g_oath") > 0
 			t.guard_t = tick + (30 if oath else 60) * TICK
 			t.hp = 1.0
@@ -538,7 +538,7 @@ func _cry(t: Unit, u: Unit) -> void:
 		return
 	_cries[cell] = tick
 	for o in near(t.pos, HELP, t.team):
-		if o == t or o.tame or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.worker or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
+		if o == t or o.tame or o.tgt != 0 or not o.orders.is_empty() or not o.armed or o.structure or o.stays or (o.bomb and o.team == 0) or o.stunned or o.disarmed or not o.channel.is_empty() or weapon_for(o, u) < 0:
 			continue
 		if u.pos.distance_to(o.home) > LEASH and not _can_now(o, u):
 			continue
@@ -549,11 +549,11 @@ func _cry(t: Unit, u: Unit) -> void:
 		o.wake = 0
 
 
-## Idle, hit and with nothing to answer, it moves a little away. Idle workers too: they never fight by themselves.
+## Idle, hit and with nothing to answer, it moves a little away.
 func _step_away(t: Unit, u: Unit) -> void:
 	if t.structure or t.stays or t.stunned or t.rooted or not t.channel.is_empty() or t.inside != 0 or t.mends and by_id.has(t.tgt):
 		return
-	if t.armed and not t.worker:
+	if t.armed:
 		return
 	var way := (t.pos - u.pos).normalized()
 	if way == Vector2.ZERO:

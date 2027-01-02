@@ -16,9 +16,9 @@ Forty years on the border, and he still walks every post himself before he sleep
 
 - New troops drop in at the Standard or the rally point
 - Up to 3 stripes by kills: each +10% damage and health
-- Archery Halls train two at a time, and Oil Pumps need no workers
+- Archery Halls train two at a time
 
-**What changes the base kit**: Drop Pods `drop_pods`; Pumps That Run `auto_pumps`; Two at a Time `double_shift`
+**What changes the base kit**: Drop Pods `drop_pods`; Two at a Time `double_shift`
 
 **Strong**: Holds any ground he chooses; the best guns at range. **Weak**: Slow on the move, and weak where the Standard is not. **Units that shine**: Archer, Howitzer, Ambulance, Thunderer.
 
@@ -213,7 +213,15 @@ The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 
 That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
 
-Workers who build, and the base kit with its pieces (2 January 2027): each commander once in each mission on Normal, seed 2, all nine won before and after. The Shepherd's and the Gardener's games are the same to the last unit with their pieces as with the old rules. The Marshal, whose pumps run by themselves now, before and after: units lost 116 and 166 on Night Freight, 170 and 156 in The Long Night, 73 and 102 at The Old Bell; his smallest army after five minutes 59 to 63 before, 78 to 80 after. So he is earlier, not safer. The factions alone, with no commander, each won Night Freight on Normal too, letting none to two trains through: **on Normal a commander is not needed to win it**.
+**Drills instead of workers** (2 January 2027): each commander once in each mission, seed 2. Normal: nine of nine won, as before. Units lost on Normal, with workers and with drills:
+
+| | Night Freight | Long Night | Old Bell |
+| --- | --- | --- | --- |
+| Marshal | 166, 70 | 156, 99 | 102, 88 |
+| Shepherd | 183, 65 | 205, 76 | 121, 72 |
+| Gardener | 83, 18 | 123, 22 | 11, 6 |
+
+So the game became easier: the 200 are all fighters now, where some 66 of them were workers, and no worker falls in a raid. Hard: eight of nine, the Marshal lost The Old Bell at the last assault; the Gardener, who had won none of eight there, won it. The foes were not made stronger for it yet.
 
 ## Decided on the way
 
@@ -221,4 +229,3 @@ Workers who build, and the base kit with its pieces (2 January 2027): each comma
 - Field Repairs went into the Standard; houses of the Marshal no longer mend twice as fast; the Gardener's twice the energy became a node (Storm Season): each was a rule nobody would have missed.
 - Stripes are for who was built, not for who is called from the top bar.
 - There is one Standard at a time; a new one takes the old one's place.
-- Workers never land by pod.

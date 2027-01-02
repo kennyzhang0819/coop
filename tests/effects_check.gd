@@ -283,15 +283,13 @@ func clips() -> void:
 	var car := put("train_car", 2, Vector2(0, -8))
 	tick(1)
 	ok(absf(by[car.id].n.position.y - board.ground.height_at(car.pos) - 0.24) < 0.01, "a train stands on its rails")
-	var worker: RefCounted = null
-	for i in 300:
-		tick(1)
-		for u: RefCounted in w.units:
-			if u.kind == "mechanic" and by.has(u.id) and playing(u) == "work":
-				worker = u
-		if worker != null:
-			break
-	ok(worker != null, "a worker works")
+	var pool := put("motor_pool", 0, Vector2(-6, 8))
+	pool.queue = [{"k": "rover", "t": 0.0, "total": 60.0, "cost": [0, 0], "supply": 0.0}]
+	tick(2)
+	ok(playing(pool) == "work", "a house with something in its queue works")
+	pool.queue.clear()
+	w.gone(pool)
+	tick(2)
 	var medic := put("ambulance", 0, Vector2(6, 0))
 	var sick := put("archer", 0, Vector2(7, 0))
 	sick.hp = 100.0

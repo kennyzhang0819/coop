@@ -6,13 +6,13 @@ const Brush := preload("res://view/hud/brush.gd")
 const Keys := preload("res://view/keys.gd")
 const CELLS := 12
 const BACK := 11
-# what workers build, in this order; anything else a race builds comes after
-const FIRST: Array[String] = ["citadel", "oil_pump", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "bile_pump", "bone_altar", "bloomwood", "sap_tap", "bower", "spore_house", "loom", "ring_dock"]
+# the build menu, in this order; anything else a race builds comes after
+const FIRST: Array[String] = ["citadel", "ore_drill", "oil_pump", "archer_range", "counting_house", "motor_pool", "drill_yard", "great_den", "gnawer", "bile_pump", "bone_altar", "bloomwood", "ore_root", "sap_tap", "bower", "spore_house", "loom", "ring_dock"]
 # not worth a cell: a right click boards and loads
 const NO_CELL: Array[String] = ["load"]
 
 var play: Node
-var page := "" # of a den: larvae; of a worker: build, late
+var page := "" # of a den: larvae; whoever is selected: build, the menu of houses
 var _warp_top := {} # bower -> the longest wait seen, for its sweep
 
 
@@ -24,6 +24,9 @@ func squares() -> Array:
 	var out: Array = []
 	out.resize(CELLS)
 	out.fill({})
+	if page == "build":
+		_menu(out)
+		return out
 	var us: Array = play.select.some()
 	if us.is_empty() or us[0].owner != 0 or us[0].d.has("ghost") or us[0].d.has("rail"):
 		return out
@@ -50,6 +53,10 @@ static func _gone(k: String) -> Dictionary:
 
 ## The square of a key, or {}.
 func by_key(key: String) -> Dictionary:
+	if page == "build": # the open menu goes before the grid
+		for s: Dictionary in houses():
+			if s.k == key:
+				return s
 	for s: Dictionary in squares():
 		if not s.is_empty() and s.k == key:
 			return s
@@ -114,20 +121,13 @@ func _own_ups(out: Array, kind: String) -> Array:
 
 ## What one clicks: attack, stop, hold, and what this one can do. Move and Patrol have only their keys.
 func _men(out: Array, us: Array, d: Dictionary) -> void:
-	if d.has("worker") and page in ["build", "late"]:
-		_plans(out, d.race)
-		return
 	var stays: bool = d.has("rooted") or d.speed <= 0.0
 	var armed: bool = d.armed or play.orders.fights() # he may lead a group of others who shoot
-	if armed or not stays and not d.has("worker"):
+	if armed or not stays:
 		out[0] = _aim("amove", "attack", "A", "Attack", "A unit, or everybody on the way to a point.")
 	out[1] = _common(_plain("stop", "stop", "S", "Stop", "", func() -> void: play.orders.give({"t": "stop"})), "stop")
 	if not stays and armed:
 		out[2] = _common(_plain("hold", "hold", "H", "Hold Position", "Units attack only what is in range.", func() -> void: play.orders.give({"t": "hold"})), "hold")
-	if d.has("worker"):
-		out[4] = _plain("gather", "dig", "G", "Back to Work", "To its patch or pump. Right click on ore or a pump to choose one.", func() -> void: play.orders.give({"t": "gather"}))
-		out[8] = _open("build", d.race)
-		out[9] = _open("late", d.race)
 	var learn := _own_ups(out, us[0].kind)
 	for a: String in d.abilities:
 		if not a in NO_CELL and not play.world.Defs.ABILITIES[a].get("up", "") in learn: # its own research stands there until it is known
@@ -147,41 +147,36 @@ func in_egg(u: RefCounted) -> bool:
 	return not u.channel.is_empty() and play.world.spot(u.channel.a).has("grow")
 
 
-## What a race builds, in the order of FIRST: at once, or `late`, what needs another house first.
-func _houses(race: String, late: bool) -> Array:
-	var all: Dictionary = play.world.Defs.UNITS
-	return (FIRST + all.keys().filter(func(k: String) -> bool: return not k in FIRST)).filter(func(k: String) -> bool:
-		var d: Dictionary = all.get(k, {})
-		return d.get("race", "") == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and d.has("late") == late)
+## The build menu, for whoever draws it: a square for each house, with its key.
+func houses() -> Array:
+	var out := _houses(play.me().c.race).map(_to_build)
+	Keys.deal(out)
+	return out
 
 
-## The way to one of a worker's two pages, or {} if nothing is on it.
-func _open(which: String, race: String) -> Dictionary:
-	if _houses(race, which == "late").is_empty():
-		return {}
-	var s := _plain(which, "building" if which == "build" else "building_late", "B" if which == "build" else "V", "Build" if which == "build" else "Build Advanced",
-		"He walks there, begins, and is free again. Shift: several, and the way back to work.", func() -> void: page = which)
-	s.first = true
-	return s
-
-
-## What a worker can put up. The first page leads on to the second.
-func _plans(out: Array, race: String) -> void:
-	var all := _houses(race, page == "late")
+func _menu(out: Array) -> void:
+	var all := houses()
 	for i in all.size():
-		out[i] = _to_build(all[i])
-	if page == "build":
-		out[9] = _open("late", race)
-	out[BACK] = _back()
-	if not play.orders.aim.is_empty():
-		out[BACK] = _plain("back", "cancel", "Escape", "Cancel", "", func() -> void: play.orders.quit_aim())
+		out[i] = all[i]
+	out[BACK] = _plain("back", "cancel", "Escape", "Cancel" if not play.orders.aim.is_empty() else "Back", "", play.orders.quit if play.orders.aim.is_empty() else func() -> void: play.orders.quit_aim())
+
+
+## All a race builds, in the order of FIRST.
+func _houses(race: String) -> Array:
+	var all: Dictionary = play.world.Defs.UNITS
+	var out := FIRST.filter(func(k: String) -> bool: return all.has(k) and all[k].race == race and not all[k].has("shelf"))
+	for k: String in all:
+		var d: Dictionary = all[k]
+		if d.race == race and d.has("structure") and d.cost[0] > 0 and not d.has("shelf") and not k in out:
+			out.append(k)
+	return out
 
 
 func _to_build(k: String) -> Dictionary:
 	var w: RefCounted = play.world
 	var d: Dictionary = w.d_of(0, k)
 	var miss: String = w.lacks(0, d)
-	return {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
+	return {"id": k, "pic": Brush.icon("bore") if d.has("fit") else Brush.kind(d.art), "k": d.k, "name": d.name, "text": d.text, "cost": d.cost, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, d.cost) != "",
 		"on": play.orders.aim.get("k", "") == k, "act": func() -> void: play.orders.take_aim({"t": "build", "k": k})}
 
@@ -246,7 +241,7 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 		out[BACK] = _plain("cancel", "cancel", "Escape", "Cancel Last", "The whole cost comes back.", play.orders.cancel_last)
 
 
-## A hall trains workers, and has a few things of its own.
+## What a hall makes and can do itself.
 func _hall(out: Array, done: Array, d: Dictionary) -> void:
 	var w: RefCounted = play.world
 	if d.has("troops"): # a den makes everything, which is a page of its own
@@ -304,7 +299,7 @@ func _to_train(k: String, us: Array) -> Dictionary:
 	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, cost) != "", "on": play.orders.aim.get("k", "") == k,
 		"act": func() -> void: play.orders.train(k), "more": "Shift: five at once"}
-	if w.grows(us[0]) and not d.has("worker"):
+	if w.grows(us[0]):
 		s.act = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
 		s.more = "Grows where you point. Shift: several"
 		var ready: int = w.warps_ready(0)

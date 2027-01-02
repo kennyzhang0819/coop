@@ -80,7 +80,6 @@ var returned := false # came back once already
 
 # what its kind says, copied by _wear
 var armed := false
-var worker := false
 var flies := false # goes over rock
 var girth := 0 # which ways are wide enough, see ways.gd
 var keep := 0.4 # how near its middle comes to rock
@@ -134,13 +133,12 @@ var larvae := 0
 var larva_t := 0.0
 var warp_t := 0.0
 var pump_t := 0.0
-var carry := 0
-var carry_gas := false
+var digging := false # a drill or pump that brings something, for who draws it
+var patch := 0 # the ore a drill stands on
 var left := 0 # ore or oil in a patch, vent or pump
 var in_step := 0.0 # the most it walks at, to stay with the others; 0: as fast as it can. Whoever changes it sets `wet`
 var cargo: Array = []
 var inside := 0
-var hidden := 0.0 # seconds left inside a gas building
 var zone := Vector2.INF # circle a bomber is set on
 var mirage := false
 var camp := false # guards a place, see camps.gd

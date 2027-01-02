@@ -183,7 +183,7 @@ func t_own_pump_and_hall() -> void:
 	field("marshal")
 	var hall := w.spawn("citadel", 0, MID + Vector2(0.5, 0.5))
 	w.spawn("ore", 3, MID + Vector2(8, 0.5))
-	w.man(hall, 1)
+	w._finish(w.raise(0, "ore_drill", all("ore")[0].pos))
 	run(6)
 	var us: Array = []
 	for i in 12:
@@ -193,8 +193,8 @@ func t_own_pump_and_hall() -> void:
 	eq(w.unit(hall.id), null, "the last hall falls")
 	eq(w.state, "playing", "the game goes on while anything stands")
 	run(1)
-	eq(all("mechanic").size(), 1, "its worker lives on, but he alone does not keep the game going")
-	for c: Unit in all("cellar"):
+	eq(all("ore_drill").size(), 1, "its drill stands still")
+	for c: Unit in all("cellar") + all("ore_drill"):
 		w.kill(c, us[0])
 	run(1.1)
 	eq(w.state, "lost", "with the last building it is lost, whoever did it")

@@ -380,7 +380,7 @@ func _find(u: Unit, dest: Vector2) -> bool:
 		_routes.clear()
 		_routes_of = walls
 	var end := (int(goal.x) + int(goal.y) * size.x) * GIRTHS + k
-	var key := ((int(at.x) + int(at.y) * size.x + 65536) if u.worker else (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096)) * 1048576 + end
+	var key := (int(at.x) / 8 + int(at.y) / 8 * 64 + 4096) * 1048576 + end
 	u.laid = walls
 	u.short = false
 	if free_at(dest) and clear_way(at, dest, 999.0, c):

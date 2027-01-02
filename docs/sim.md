@@ -11,8 +11,9 @@
 | `warp` | `k`, `p` | with the piece `warp_in`: grows a unit of a troop house (`troops` in the data) at `p`; `world.grow_error(owner, k, p)` says beforehand whether it can |
 | `research` | `b` one id, `k` upgrade | |
 | `cancel` | `b` one id, `i` place in the queue, -1 for the last | a queued thing: all back. An unfinished building: 75% back (`scrap` in data/rules.json). A unit in its egg: 75% back, it stays what it was |
-| `build` | `k`, `p`, `units` ids, `q` true to queue it | one of these workers gets the order `build`: who has the fewest houses ahead of him, the nearest of those. He pays and begins it when he is there. `world.build_why(owner, k, p)` says beforehand why not, with the money, `build_error` without; `place_error` is only about the ground |
-| `rally` | `b` ids, `p`, `u` id or 0 | new units attack their way to `p`, or to `u`: a unit of ours, which they join, a house, ore, a vent or a pump, where workers mine. `u` the house itself: none |
+| `build` | `k`, `p`, `q` | it stands there at once and rises by itself. `world.build_why(owner, k, p)` says beforehand, with the money, `build_error` without; `place_error` is only about the ground. A drill takes the patch at `p`, a pump the vent. With `q` a drill or pump that cannot be paid yet waits: `players[i].plans` [{k, p}], begun in order as ore comes in |
+| `unplan` | `p`, or nothing | calls off the drill that waits there, or all |
+| `rally` | `b` ids, `p`, `u` id or 0 | new units attack their way to `p`, or to `u`: a unit of ours, which they join, or a house. `u` the house itself: none |
 | `power` | `k`, `p` | `world.power_error(owner, k, p)` says beforehand, `power_left(owner, k)` how long it still takes, `power_data(owner, k)` its numbers and text with the player's nodes |
 | `ping` | `p`, `k` `look`, `danger` or `coming` | a word to the other player; changes nothing. One every half second |
 | `let_out` | `b` id of a carrier, `u` id | one passenger gets out where the carrier is; the ability `unload` lets out all |
@@ -26,9 +27,12 @@ What one commands is a faction with the base kit, changed by pieces: `kit` in `d
 |---|---|---|
 | `larvae` | troop houses keep up to `most`, one more every `every` seconds; all grow at once | `hatches(b)` |
 | `warp_in` | their units grow in any field and within `near` of a hall or such a house; goes before larvae | `grows(b)` |
-| `drop_pods` | new units but workers land at the Standard or the rally point | `deliver` |
-| `auto_pumps` | pumps bring `oil` a second and take no workers | `runs(b)` |
+| `drop_pods` | new units land at the Standard or the rally point | `deliver` |
 | `double_shift` | troop houses work at `slots` units side by side | `slots(b)` |
+
+## Drills and pumps
+
+Houses with `drill` or `gas` in the data. The patch stays a unit of its own beneath the drill (`u.patch` its id, its `tag` is "drilled"), the vent is taken by the pump and comes back when that falls. `u.digging` says that it brings something, `world.runs(b)` the same asked anew, `world.left_of(b)` what is still in the ground, `world.hall_of(owner, p)` the hall it belongs to, `world.stock_of(hall)` `{"drills": [standing, patches], "pumps": [standing, vents]}`. Rates: `drill_rate` and `pump_rate` in data/rules.json, a second.
 
 ## Orders
 
@@ -40,10 +44,9 @@ What one commands is a faction with the base kit, changed by pieces: `kit` in `d
 | `attack` | `u` | anybody who can be hit, also one's own, the ally's and what is nobody's but has health; also for armed structures, set units and a safehouse with people in it, if it is in reach. `world.attack_error(u, t)` says why not |
 | `hold`, `stop` | | `stop` empties the queue and breaks off a channel, not a change of form |
 | `follow`, `board` | `u` | `board` a transport or safehouse of one's own |
-| `gather` | `u` ore, a pump or a hall, or nothing | workers only. Ore: they spread over the patches within 13 cells of it, the first takes that one; a pump: all of them; a hall or nothing: the ore of that hall, or the nearest. `world.hands(b)` of a hall or pump: [how many work there, how many it has work for], or [] |
 | `cast` | `a`, and `p` or `u` as the ability's `aim` says | `world.cast_error(u, a)`, `world.good_target(u, a, t)`, `world.point_error(u, a, p)`, `world.range_of(u, a)` |
 
-The sim gives `build` (a worker: `k` the house, `p` its middle), `flee` and `mine` (a worker: `u` patch or pump, `p` where it is, `s` 0 going, 1 digging, 2 carrying home to the nearest hall) itself. An `amove` may have `u`: to join somebody who walks about.
+The sim gives `flee` itself. An `amove` may have `u`: to join somebody who walks about.
 
 `aim` of an ability: none (at once), `point`, `enemy` (with `friend` also one's own side, on purpose), `ally`, `unit` (either), `hall` (a den), `own_building`. `only` narrows it down. `toggle` can be cast again to end it; so can `shade`. `to` changes the form, `grow` the kind in an egg, `channel` keeps the caster busy: any new order that is not queued breaks it off.
 
@@ -73,11 +76,10 @@ The sim gives `build` (a worker: `k` the house, `p` its middle), `flee` and `min
 | `saved` | `u` | the Gardener's guard kept somebody alive |
 | `grew` | `u` | the hero gained a level, or somebody of the Marshal's a stripe |
 | `raise`, `built` | `u` (`owner`, `kind`) | a building is begun, is done |
-| `refused` | `owner`, `u`, `k`, `why` | a worker came to build and cannot |
 | `trained` | `u`, `owner`, `kind` | |
 | `known` | `k`, `owner` | an upgrade is done |
 | `dry` | `owner`, `what` `ore` or `oil` | the last patch near is used up, or a pump is empty (`u.left`) |
-| `dig` | | a miner's tool |
+| `dig` | | a drill brings up a load |
 | `roused`, `cleared`, `returned` | `k`; `ore`, `oil` | a camp wakes, is cleared and pays, is back |
 | `stirs`, `lost_node` | `k` | the guards of a vent we hold are back in 15 s; the pump on it is lost |
 | `broke` | `u` | a hard blow broke off what a guard was calling |
@@ -165,7 +167,7 @@ As in StarCraft II: they answer at once and at full speed, take the short way, h
 | foes | never push one another aside |
 | claws round a target | who finds friends before him looks for the nearest free place round it and goes there (`_beside`), or waits behind if there is none |
 
-Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever. Workers at work pass through everybody.
+Pushes are spread over the next ticks, or bodies would shake. Who is shut in by friends for six seconds walks through them (`u.thin`): so nobody stays stuck for ever.
 
 **Drawn** (`view/units3d.gd`): bodies glide between two ticks and turn softly; legs go by the speed over the last tenth of a second, also of who is pushed.
 
@@ -229,7 +231,6 @@ The best class within its look, in it the nearest from skin to skin. A copy of a
 | Never by itself | the cloaked and dug in unseen, who is inside, in stasis, in the dark, spies, shades, one's own side, what is neutral. The lifted are flyers, the Sun Reed is both |
 | High ground | nobody below sees up, but for flyers, who stands on a ramp, and zones with sight. Who fires from above shows himself. The enemy sees all |
 | Suicide | ours wait when idle and go for a building only when told; the enemy's take it last |
-| Miners | nobody shoots at them, nothing hurts them |
 | Guards of a camp that sleeps (`u.tame`) | nobody, unless told to |
 | Call for help | who is hit and sees by whom: idle armed friends within 6 go for him, the ally's too, if they can hurt him and he is within 15 of their place; then home. Not who holds, works or has any order, and never against one's own side |
 | Stepping away | idle ones without a weapon, hit by a foe: 4 cells away from him, and they stay there. Not one who is healing |

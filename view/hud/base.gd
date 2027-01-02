@@ -318,7 +318,7 @@ func ally() -> Dictionary:
 ## Where most of his army is, else his hall.
 func _to_ally() -> void:
 	var us: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 1 and u.hp > 0.0 and not u.d.has("ghost"))
-	var army: Array = us.filter(func(u: RefCounted) -> bool: return not u.structure and not u.d.has("worker"))
+	var army: Array = us.filter(func(u: RefCounted) -> bool: return not u.structure)
 	var them: Array = army if not army.is_empty() else us.filter(func(u: RefCounted) -> bool: return u.kind == play.world.players[1].c.hall)
 	var best := Vector2.INF
 	var most := -1
@@ -391,16 +391,13 @@ func group_list() -> Array:
 	return out
 
 
-## The army, idle workers, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
+## The army, bowers that are ready, the hero: {id, pic, text, col, act, tip, life}.
 func helpers() -> Array:
 	var w: RefCounted = play.world
 	var out: Array = []
 	var army: int = play.select.army().size()
 	if army > 0:
 		out.append({"id": "army", "pic": Brush.icon("army"), "text": str(army), "col": Brush.CREAM, "act": play.orders.army, "tip": func() -> Dictionary: return {"name": "Select Army", "key": Keys.says(Keys.of("army"))}})
-	var idlers: int = play.select.idlers().size()
-	if idlers > 0:
-		out.append({"id": "idlers", "pic": Brush.icon("dig"), "text": str(idlers), "col": Brush.WARN, "act": play.orders.idlers, "tip": func() -> Dictionary: return {"name": "Idle workers", "key": Keys.says(Keys.of("idlers"))}})
 	if not play.select.warpers().is_empty():
 		var n: int = w.warps_ready(0)
 		out.append({"id": "bowers", "pic": face_of(w.unit(play.select.warpers()[0])), "text": str(n), "col": Brush.GOOD if n > 0 else Brush.DIM, "act": func() -> void: play.select.put(play.select.warpers()), "tip": func() -> Dictionary: return {"name": "%ss ready to grow a unit" % w._troop_house(0), "key": Keys.says(Keys.of("bowers"))}})
@@ -445,8 +442,9 @@ func side_of(o: RefCounted) -> String:
 		s.append("Ally")
 	elif o.kills > 0:
 		s.append("%d kill%s" % [o.kills, "s" if o.kills > 1 else ""])
-	if o.d.has("resource") or o.d.has("gas") and o.tag != "node" and o.built >= 1.0:
-		s.append("%d left" % o.left if o.left > 0 else "Used up")
+	if o.d.has("resource") or play.world.digs(o) and o.built >= 1.0:
+		var left: int = o.left if o.d.has("resource") else play.world.left_of(o)
+		s.append("Needs a hall near" if left > 0 and o.owner == 0 and play.world.hall_of(0, o.pos) == null else "%d left" % left if left > 0 else "Used up")
 	return "  ".join(s)
 
 
@@ -489,8 +487,8 @@ func facts_of(o: RefCounted) -> Array:
 		return out
 	if o.tag == "node":
 		out.append(["Oil a minute", str(roundi(w.Defs.RULES.node_oil * 60))])
-	if w.runs(o):
-		out.append(["Oil a minute", str(roundi(play.me().kit.auto_pumps.oil * 60)) if o.left > 0 else "0"])
+	if w.digs(o):
+		out.append(["%s a minute" % ("Ore" if o.d.has("drill") else "Oil"), str(roundi(60 * (w.Defs.RULES.drill_rate if o.d.has("drill") else w.Defs.RULES.pump_rate))) if w.runs(o) else "0"])
 	if w.grows(o):
 		out.append(["Next unit", "Ready" if o.warp_t <= 0.0 else "%d s" % ceili(o.warp_t)])
 	return out
@@ -513,7 +511,7 @@ func work_of(o: RefCounted) -> Dictionary:
 		var top: float = maxf(o.warp_t, play.card._warp_top.get(o.id, 0.0))
 		return {"parts": [1.0 - o.warp_t / top] if o.warp_t > 0.0 else [], "waits": 0, "places": 1, "pics": [Brush.icon("sprout")] if o.warp_t > 0.0 else [], "idle": o.warp_t <= 0.0}
 	var at_once := _at_once(o)
-	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not w.hatches(o) or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and not w.Defs.UNITS[k].has("worker") and w.lacks(0, w.Defs.UNITS[k]) == "")}
+	var out := {"parts": [], "waits": maxi(0, o.queue.size() - at_once), "places": PLACES, "pics": [], "idle": o.queue.is_empty() and (not w.hatches(o) or o.larvae > 0) and o.d.makes.any(func(k: String) -> bool: return not w.Defs.UNITS[k].has("unique") and w.lacks(0, w.Defs.UNITS[k]) == "")}
 	for q: Dictionary in o.queue.slice(0, at_once):
 		out.parts.append(clampf(q.t / q.total, 0.0, 1.0))
 		out.pics.append(Brush.icon(w.Defs.UPGRADES[q.k].icon) if q.has("up") else Brush.kind(w.Defs.UNITS[q.k].art))

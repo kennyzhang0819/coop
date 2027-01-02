@@ -144,7 +144,7 @@ func battle() -> void:
 		most = maxi(most, board.units.by_id.size() - before)
 		all += maxi(0, board.units.by_id.size() - before)
 		before = board.units.by_id.size()
-	ok(most <= board.Units.FEW and all >= 24 and board.world.units.all(func(u: RefCounted) -> bool: return board.units.by_id.has(u.id) or u.inside != 0 or u.hidden > 0.0), "many who come at once are put up %d a frame, all %d of them" % [most, all])
+	ok(most <= board.Units.FEW and all >= 24 and board.world.units.all(func(u: RefCounted) -> bool: return board.units.by_id.has(u.id) or u.inside != 0), "many who come at once are put up %d a frame, all %d of them" % [most, all])
 	board.set_process(true)
 	await frames()
 	var far: float = board.cam.want

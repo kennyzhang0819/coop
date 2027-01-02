@@ -31,8 +31,6 @@ func speed_of(u: Unit) -> float:
 		s *= 1.8
 	if u.in_step > 0.0:
 		s = minf(s, u.in_step)
-	if u.worker and not u.orders.is_empty() and u.orders[0].t == "mine" and u.pos.distance_squared_to(u.orders[0].p) < 169.0:
-		s *= Defs.RULES.mine_pace # they never get up to full speed on so short a way
 	return s * u.m_speed
 
 
@@ -143,7 +141,7 @@ func go(u: Unit, dest: Vector2, near_by := 0.15, brake := 0.0) -> bool:
 		u.coast = 0
 		u.wake = tick + turn
 		return false
-	if brake > 0.0 and left > 2.0 and turn <= STRIDE and not u.worker: # still far from whom it goes for
+	if brake > 0.0 and left > 2.0 and turn <= STRIDE: # still far from whom it goes for
 		turn = STRIDE * 2 - ((tick + s) & (STRIDE * 2 - 1))
 	var ticks := mini(maxi(int(minf(left, far) / step), least), turn)
 	step *= full
@@ -285,8 +283,6 @@ func _claim(u: Unit, o: Dictionary) -> Vector2:
 
 ## Ticks until it is a unit's turn to think: every STRIDE ticks, and half as often if no foe is anywhere near.
 func _until_turn(u: Unit) -> int:
-	if u.worker:
-		return STRIDE
 	if u.alarmed:
 		return STRIDE - ((tick + u.slot) & (STRIDE - 1))
 	return STRIDE * 2 - ((tick + u.slot) & (STRIDE * 2 - 1))
@@ -554,7 +550,3 @@ func _pair(quarter: int) -> void:
 						b = _next[b]
 	_pairs[quarter] = pairs
 	_needs[quarter] = needs
-
-
-func _soft(u: Unit) -> bool:
-	return u.worker and not u.orders.is_empty() and u.orders[0].t == "mine"
