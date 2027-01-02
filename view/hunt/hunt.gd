@@ -5,6 +5,7 @@ extends Control
 
 const Brush := preload("res://view/hud/brush.gd")
 const Show := preload("res://view/hunt/show.gd")
+const It := preload("res://view/hunt/it.gd")
 const SKILLS := {KEY_Q: "q", KEY_W: "w", KEY_E: "e", KEY_R: "r"}
 const LETTERS := {"q": "Q", "w": "W", "e": "E", "r": "R"}
 const RED := Color("E01B24")
@@ -217,6 +218,7 @@ func heard() -> void:
 	if _paid >= 15.0 and w.tick % 10 == 0: # many small ones are one large one
 		play.signs.pay(_paid_at, roundf(_paid), 0)
 		_paid = 0.0
+	It.heard(play.board.fx.units, w)
 	Show.heard(play.board.fx, w)
 
 
