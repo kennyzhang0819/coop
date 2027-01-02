@@ -23,7 +23,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
-const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell"]
+const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "foundry_push", "moor_push", "mesa_push"] # _push: to be tried beside the painted ones, tools/maps_push.py
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 
@@ -44,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"mode": "", "me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"mode": "", "me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": "", "cap": "", "waves": "", "push": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -110,8 +110,16 @@ func start(pick: Dictionary) -> void:
 
 
 func open(name: String) -> void:
+	var ready_for := true
 	if setup.mission != "": # a mission brings its own map
-		name = World.Defs.read("res://data/missions/%s.json" % setup.mission).map
+		var d: Dictionary = World.Defs.read("res://data/missions/%s.json" % setup.mission)
+		name = d.map
+		ready_for = d.get("on", {}).has(name + "_push")
+	if setup.push != "" and name + "_push" in MAPS: # push=1: the land to push into, where there is one
+		if ready_for:
+			name += "_push"
+		else:
+			print("%s has no numbers for %s_push yet" % [setup.mission, name])
 	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
@@ -123,6 +131,7 @@ func open(name: String) -> void:
 	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":
 		o["game"] = setup.mission
+		o["land"] = name_of
 		o["difficulty"] = setup.difficulty
 		if setup.seed == "": # another mix of foes each time
 			o.seed = randi() % 1000000
