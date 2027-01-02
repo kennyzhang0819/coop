@@ -23,6 +23,7 @@ static var ABILITIES := {}
 static var UPGRADES := {}
 static var COMMANDERS := {}
 static var FACTIONS := {} # race -> one who commands it with the base kit alone: no powers, no rule of his own
+static var HEROES := {} # who is played in modes with one hero: data/heroes.json, docs/heroes.md
 static var KITS := {} # the pieces that change the base kit: data/kits.json
 static var POWERS := {}
 static var CAMPS := {}
@@ -44,6 +45,7 @@ static func load_all() -> void:
 		FACTIONS[c.race] = c.duplicate(true)
 		FACTIONS[c.race].merge({"name": String(c.race).capitalize(), "powers": [], "kit": {}, "rules": []}, true)
 	KITS = read("res://data/kits.json")
+	HEROES = read("res://data/heroes.json")
 	POWERS = read("res://data/powers.json")
 	RULES = read("res://data/rules.json")
 	CAMPS = read("res://data/camps.json")

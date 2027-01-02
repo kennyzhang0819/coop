@@ -233,7 +233,7 @@ func mark(on: Node) -> void:
 			on._circle(h.pos, w.eats_from(w.players[0]), 0.07, Color(RED, 0.35))
 		if m.famine > w.tick:
 			on._circle(h.pos, m.famine_reach(w) + h.r, 0.12, EMBER)
-			if not m.way_home.is_empty():
+		if not m.way_home.is_empty():
 			var part: float = float(w.tick - m.way_home.from) / maxf(1.0, m.way_home.until - m.way_home.from)
 			on._circle(h.pos, 4.0, 0.12, EMBER)
 			on._disc(h.pos, 4.0 * part, Color(EMBER, 0.35))
