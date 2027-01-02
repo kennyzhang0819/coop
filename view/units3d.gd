@@ -275,8 +275,6 @@ func tall(u: RefCounted) -> float:
 ## Who has a body of his own was built at his size, or his facts say how much larger he is (`larger`, the Daybreak).
 static func _larger(u: RefCounted) -> float:
 	var own: float = facts_of(u.d.art).get("larger", 1.0)
-	if u.d.has("fit"): # a body that stands in for one not made yet
-		return u.d.fit
 	return own if own != 1.0 else u.d.scale if u.air and u.d.art != u.kind and u.d.pre == "" else 1.0
 
 
@@ -371,10 +369,6 @@ func _stand(u: RefCounted) -> Dictionary:
 		o.n = m if fine else m.duplicate()
 		if _larger(u) != 1.0:
 			o.n.scale = Vector3.ONE * _larger(u)
-		if u.d.has("fit"): # above the ore, or nobody would see it
-			for c: Node in o.n.get_children():
-				if c is Node3D:
-					c.position.y += 0.85 / u.d.fit
 		if u.d.art in CROWDS: # who comes in crowds is not of one size
 			o.n.scale = Vector3.ONE * (0.94 + 0.13 * fmod(u.id * 0.7548, 1.0))
 		if not fine:

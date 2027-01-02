@@ -505,7 +505,6 @@ func _ghost(kind: String, mid: Vector2, ok: int) -> void:
 		_ghost_of = kind
 		_ghost_ok = -1
 		ghost = Units.body(play.world.Defs.UNITS[kind].art)
-		ghost.scale = Vector3.ONE * float(play.world.Defs.UNITS[kind].get("fit", 1.0))
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != ok:
