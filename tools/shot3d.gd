@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [train=<x>,<y>] [signal=<name>] [night=<0 to 1>] [humans=<x>,<y>]
+## godot --path . -s tools/shot3d.gd -- map=trains <out.png>:<x>,<y>[,<distance>[,fog]] ...  [play=<seconds>] [army=<x>,<y>] [walk=<x>,<y>] [battle=<x>,<y>] [train=<x>,<y>] [signal=<name>] [night=<0 to 1>] [humans=<x>,<y>] [all=<x>,<y>]
 ## Pictures of the 3D board, each looking at a cell from a distance in metres; "all" for x,y takes the whole map in.
 ## The HUD is left out unless "hud" is among the arguments; for pictures of it see tools/hud_shot.gd.
 ## Prints what each frame costs. A distance of 0 is the game's own.
@@ -42,6 +42,15 @@ func _init() -> void:
 				t.face = PI
 		if a.begins_with("signal="): # signal=north_in lights it
 			board.dresser.signal_on(a.substr(7), true)
+		if a.begins_with("all="): # of every faction and the Blight some, in rows, a few cells each; nobody fights
+			var at := Vector2(float(a.substr(4).split(",")[0]), float(a.split(",")[1]))
+			var rows := [["howitzer", "archer", "thunderer", "marksman", "mechanic", "sapper", "raider", "flamer"], ["rhino", "quillback", "wolf", "croc", "snapper", "toad", "puffer", "moth"],
+				["ironbark", "thornblade", "dew_lens", "glaive_fern", "sun_reed", "storm_lotus", "watchpod", "elder_bloom"], ["hulk", "brute", "slinger", "runner", "bloater", "shambler", "warlord", "ghoul"]]
+			for r in rows.size():
+				for i in 8:
+					board.world.spawn(rows[r][i], 2 if r == 3 else 0, board.world.near_free(at + Vector2(i * 2.9 - 10.0, r * 3.7 - 6.5))).face = PI * 0.35
+			board.world.spawn("kennel", 0, at + Vector2(-14.5, -3.0))
+			board.world.spawn("bower", 0, at + Vector2(-14.5, 3.5))
 		if a.begins_with("humans="): # archers and howitzers, half of these dug in: who there is in HD
 			var at := Vector2(float(a.substr(7).split(",")[0]), float(a.split(",")[1]))
 			for i in 16:

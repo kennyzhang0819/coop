@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 #include "spell_tones.gdshaderinc"
 // A stroke of the brush from one place to another: dark edge, body, light core, round ends.
 // columns: way to the end, (half width at the start, at the end, seconds it takes to be drawn), (kind: 0 plain, 1 rough, 2 a stream, 3 a piece of a longer one, whose ends are not rounded; how deep the core, 0), start
@@ -66,4 +67,5 @@ void fragment() {
 	ALBEDO = c * cover + pow(PAINT[which * 4 + 1] * tint.rgb, vec3(2.2)) * halo * (1.0 - cover);
 	ALPHA = cover;
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

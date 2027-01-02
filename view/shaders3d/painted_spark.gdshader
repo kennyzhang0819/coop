@@ -25,4 +25,5 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = fogged(mix(vec3(1.0, 0.82, 0.38), vec3(0.95, 0.26, 0.05), smoothstep(0.35, 0.75, age)), at);
+	ALBEDO = vivid(ALBEDO);
 }

@@ -2,6 +2,7 @@ extends Node3D
 ## Sun, sky and picture of the 3D board, from a map's look.
 
 const Quality := preload("res://view/quality3d.gd")
+const Colour := preload("res://view/colour.gd")
 
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
@@ -68,6 +69,7 @@ func _init(look: Dictionary) -> void:
 
 ## The light of all that is painted (view/shaders3d/painted_light.gdshaderinc): "paint" in a map's theme.
 func _brush(look: Dictionary) -> void:
+	Colour.apply()
 	_look = look
 	var p: Dictionary = look.get("paint", {})
 	var v := func(k: String, other: Vector3) -> Vector3: return Vector3(p[k][0], p[k][1], p[k][2]) if p.has(k) else other

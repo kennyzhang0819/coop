@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 #include "fx_land.gdshaderinc"
 #include "spell_tones.gdshaderinc"
 #include "fog.gdshaderinc"
@@ -243,4 +244,5 @@ void fragment() {
 	ALBEDO = fogged(shine(c, which, t, quick ? 1.0 : 0.25), spot) * cover;
 	ALPHA = shape == 8 ? 0.0 : cover; // light adds itself to the ground
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

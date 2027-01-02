@@ -37,6 +37,18 @@ paint_night={
 "type": "float",
 "value": 0.0
 }
+paint_unit={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+paint_land={
+"type": "vec4",
+"value": Vector4(1, 1, 0, 0)
+}
+paint_fx={
+"type": "float",
+"value": 1.0
+}
 paint_how={
 "type": "vec4",
 "value": Vector4(0.16, 0.02, 0.5, 0)

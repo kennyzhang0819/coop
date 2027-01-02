@@ -4,6 +4,7 @@
 // fragment():  painted(col, hollow, metal, ALBEDO, EMISSION);     // col: linear; hollow: 1 open .. 0 deep; metal 0 .. 1
 // light():     DIFFUSE_LIGHT += painted_sun(NORMAL, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL, VIEW_MATRIX);
 
+#include "colour.gdshaderinc"
 global uniform vec3 paint_sun; // the way to the sun, in the world
 global uniform vec3 paint_lit; // what a colour is multiplied with on the sunny side
 global uniform vec3 paint_shade; // and on the other, and in a shadow
@@ -23,6 +24,19 @@ vec3 paint_shaded(vec3 col, float hollow) {
 void painted(vec3 col, float hollow, float metal, out vec3 albedo, out vec3 emission) {
 	emission = paint_shaded(col, hollow);
 	vec3 lit = col * paint_lit * mix(1.0, hollow, paint_how.z * 0.5) * (1.0 + 0.25 * metal) + vec3(0.05) * metal;
+	albedo = max(lit + vec3(paint_how.y * 0.6) - emission, vec3(0.0));
+}
+
+// A unit's or a house's, with the numbers of view/colour.gd: its planes further apart, and the sun tans it less.
+void painted_unit(vec3 col, float hollow, float metal, out vec3 albedo, out vec3 emission) {
+	col = graded(col * 1.24, paint_unit.x, paint_unit.y, 0.0, 0.41, 0.0) / 1.24; // the sunny side is made that much brighter (unit_painted.gdshader)
+	hollow = pow(max(hollow, 0.001), 1.0 / paint_unit.z);
+	float tan_ = paint_unit.w * (1.0 - paint_night);
+	vec3 sun = mix(paint_lit, vec3(paint_grey(paint_lit)), tan_);
+	emission = col * paint_shade * paint_unit.z * mix(1.0, hollow, paint_how.z);
+	float need = max(paint_how.y * paint_unit.z * paint_unit.z - paint_grey(emission), 0.0);
+	emission += paint_shade / max(paint_grey(paint_shade), 0.01) * need * 0.8;
+	vec3 lit = col * sun * mix(1.0, hollow, paint_how.z * 0.5) * (1.0 + 0.25 * metal) + vec3(0.05) * metal;
 	albedo = max(lit + vec3(paint_how.y * 0.6) - emission, vec3(0.0));
 }
 

@@ -54,11 +54,11 @@ void fragment() {
 		soot = clamp(charred * 1.7 - crumb * 0.95, 0.0, 1.0);
 	}
 	col = mix(col, vec3(0.030, 0.026, 0.034) + col * 0.10, soot);
-	painted(col, s.r, s.g * (1.0 - soot), ALBEDO, EMISSION);
+	painted_unit(col, s.r, s.g * (1.0 - soot), ALBEDO, EMISSION);
 	ALBEDO *= 1.24; // and come off it on the sunny side
 	float shine = s.a * mix(0.04, 1.0, life) * (1.0 - 0.8 * soot);
 	ALBEDO *= 1.0 - shine;
-	EMISSION = mix(EMISSION, c.rgb * glow, shine);
+	EMISSION = mix(EMISSION, vivid(c.rgb) * glow, shine);
 	BACKLIGHT = vec3(max(0.49 - s.b, 0.0) * 2.0);
 	ROUGHNESS = 1.0;
 	if (veins > 0.0) {

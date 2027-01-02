@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
+#include "colour.gdshaderinc"
 // Solid things placed anew each frame: eggs, buds, loads, thorns of a wall, pods.
 // The transform is one. custom: beat, kind (0 plain, 1 egg, 2 crystal, 3 ghost of light), seed, 0
 
@@ -40,4 +41,6 @@ void fragment() {
 		c *= 0.35 + 0.65 * smoothstep(0.02, 0.06, abs(fract(up * 2.2 + 0.25) - 0.5) + 0.02) + rim * 0.4;
 	}
 	ALBEDO = c;
+	ALBEDO = vivid(ALBEDO);
+	EMISSION = vivid(EMISSION);
 }

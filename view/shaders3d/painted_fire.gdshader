@@ -38,4 +38,5 @@ void fragment() {
 	c = mix(c, vec3(1.0, 0.46, 0.07), smoothstep(0.030, 0.042, d));
 	c = mix(c, vec3(1.0, 0.80, 0.30), smoothstep(0.095, 0.108, d + 0.05 * (0.5 - p.y)));
 	ALBEDO = fogged(c * 1.1, at);
+	ALBEDO = vivid(ALBEDO);
 }

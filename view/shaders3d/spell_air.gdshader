@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 #include "spell_tones.gdshaderinc"
 #include "fog.gdshaderinc"
 // The painted films of tools/fx_painted/films.py, cut into flat tones. One read a dot.
@@ -88,4 +89,5 @@ void fragment() {
 	c = shine(pow(c * tint.rgb, vec3(2.2)), int(kind.y + 0.5), t.r, lies ? 0.0 : (which == 0 || which == 9 ? smoothstep(0.36, 0.42, t.b) : 1.0) * (1.0 + 0.9 * exp(-p * 9.0)));
 	ALBEDO = lies ? fogged(c, spot) : c;
 	ALPHA = cover;
+	ALBEDO = vivid(ALBEDO);
 }

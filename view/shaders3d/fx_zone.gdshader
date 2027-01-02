@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 #include "fx_land.gdshaderinc"
 #include "spell_tones.gdshaderinc"
 // Areas on the land, painted: each ends at its radius in a shape of its own, without a drawn line. The ground between is left to be seen.
@@ -326,4 +327,5 @@ void fragment() {
 	ALBEDO = pow(c, vec3(2.2)) * a;
 	ALPHA = a;
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

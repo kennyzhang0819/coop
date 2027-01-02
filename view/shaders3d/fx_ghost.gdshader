@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_prepass_alpha, cull_back, shadows_disabled;
+#include "colour.gdshaderinc"
 // A body one sees through: cloaked, a mirage, or out of time.
 
 uniform vec3 tone : source_color = vec3(0.5, 0.8, 1.0);
@@ -32,4 +33,5 @@ void fragment() {
 		ALPHA = clamp(solid + rim * 0.15, 0.0, 1.0);
 	}
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

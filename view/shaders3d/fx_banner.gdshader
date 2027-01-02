@@ -55,7 +55,7 @@ void fragment() {
 			NORMAL = -NORMAL;
 		}
 	}
-	painted(c * c, 1.0, 0.0, ALBEDO, EMISSION);
+	painted_unit(c * c, 1.0, 0.0, ALBEDO, EMISSION);
 	ALPHA = solid;
 	EMISSION += c * c * (0.10 + 0.45 * warm);
 }

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 // Everything that goes from one place to another: shots, beams, flames, tongues, what falls from the sky.
 // columns: way to the end, (width, length of what travels or 0, second width), (0, 0, 0), start. custom: born, life, shape, seed
 
@@ -160,4 +161,5 @@ void fragment() {
 	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = clamp(a, 0.0, 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

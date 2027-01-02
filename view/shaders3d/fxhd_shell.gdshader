@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, shadows_disabled;
+#include "colour.gdshaderinc"
 // Skins of light round a body: a shield is hardly there until it is struck, and then where it is struck.
 // The transform is one. custom: seconds old, kind, seed (kind 6: from where the blow came, in turns), share of it left
 
@@ -76,4 +77,5 @@ void fragment() {
 	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = clamp(a, 0.0, 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

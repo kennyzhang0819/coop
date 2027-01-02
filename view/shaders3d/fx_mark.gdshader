@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 #include "fx_land.gdshaderinc"
 // Flat things: scorch marks, puddles, shock rings, cuts, rings at the feet. They lie on the land, or level at a height.
 // columns: (radius at first, at last, turn), (1 if level, square 0 or 1, 0), 0, middle. custom: born, life, shape, seed
@@ -129,4 +130,5 @@ void fragment() {
 	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = a;
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

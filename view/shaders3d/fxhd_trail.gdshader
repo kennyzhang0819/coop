@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 // Ribbons: a piece of the way something took, each end as old as it is. Beams are the same, drawn anew each frame.
 // columns: way to the end, (half width, how far along the whole at the start, at the end), (kind, heat, 0), start
 // custom: when it was at the start, at the end, seconds it lasts, seed. color: the glow, and how strong
@@ -87,4 +88,5 @@ void fragment() {
 	ALBEDO = c * add;
 	ALPHA = clamp(a, 0.0, 1.0);
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }

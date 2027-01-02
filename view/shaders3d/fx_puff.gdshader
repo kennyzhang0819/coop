@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "colour.gdshaderinc"
 // Everything small that faces the camera: fire, smoke, sparks, petals, drops, stars.
 // columns: way (m/s), (size at first, size at last, fall), (turn, drag, stretch), place. custom: born, life, shape, seed
 
@@ -171,4 +172,5 @@ void fragment() {
 	ALBEDO = pow(max(c, vec3(0.0)), vec3(2.2)) * add; // colours are written as seen
 	ALPHA = a;
 	PREMUL_ALPHA_FACTOR = 1.0;
+	ALBEDO = vivid(ALBEDO);
 }
