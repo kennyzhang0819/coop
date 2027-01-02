@@ -28,7 +28,7 @@ func _init() -> void:
 		if d.race == p.c.race and d.has("structure") and d.ups.size() > 5:
 			school = w.spawn(k, 0, hall.pos + Vector2(9, 3))
 	for scene: String in ["hall", "larvae", "worker", "build", "advanced", "school", "busy", "late"]:
-		if scene == "larvae" and not hall.d.has("larva"):
+		if scene == "larvae" and not hall.d.has("troops"):
 			continue
 		play.orders.mouse = Vector2(root.size) * Vector2(0.55, 0.3)
 		play.select.put([hall.id if scene in ["hall", "larvae"] else school.id])

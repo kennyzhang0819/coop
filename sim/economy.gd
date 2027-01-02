@@ -63,6 +63,36 @@ func pay(owner: int, cost: Array, back := 1.0) -> void:
 	players[owner].gas -= cost[1] * back
 
 
+## The houses of a faction's troops (`troops`) are where a commander's kit changes how units are made: out of larvae, all at once ...
+func hatches(b: Unit) -> bool:
+	return b.d.has("troops") and b.owner < 2 and players[b.owner].kit.has("larvae") and not players[b.owner].kit.has("warp_in")
+
+
+## ... or grown where one points ...
+func grows(b: Unit) -> bool:
+	return b.d.has("troops") and b.owner < 2 and players[b.owner].kit.has("warp_in")
+
+
+## ... or several side by side.
+func slots(b: Unit) -> int:
+	var n := int(b.d.get("slots", 1))
+	return maxi(n, int(players[b.owner].kit.double_shift.slots)) if b.d.has("troops") and players[b.owner].kit.has("double_shift") else n
+
+
+## How many things in its queue a house works at, units and research.
+func at_once(b: Unit) -> int:
+	return 99 if hatches(b) else maxi(int(b.d.get("desks", 1)), slots(b))
+
+
+## A pump that needs no workers, because of its owner's kit.
+func runs(b: Unit) -> bool:
+	return b.d.has("gas") and b.tag != "node" and players[b.owner].kit.has("auto_pumps")
+
+
+func _time(b: Unit, d: Dictionary) -> float:
+	return float(d.time) * (0.7 if b.d.has("troops") and players[b.owner].up("fast_growth") else 1.0)
+
+
 const FULL := "The army is full"
 const PLACES := 5 # in the queue of a house
 
@@ -73,7 +103,7 @@ func train(b: Unit, kind: String) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
 	if b == null or b.built < 1.0 or not kind in b.d.makes:
 		return "Cannot train that"
-	if b.d.has("warps"):
+	if grows(b) and not d.has("worker"):
 		return "Pick a place in a field"
 	var miss := lacks(b.owner, d)
 	if miss != "":
@@ -93,14 +123,14 @@ func train(b: Unit, kind: String) -> String:
 		for u in units:
 			if u.owner == b.owner and not u.mirage and (u.kind == kind or u.queue.any(func(q: Dictionary) -> bool: return q.k == kind)):
 				return "Only one at a time"
-	if b.d.has("larva"):
+	if hatches(b):
 		if b.larvae <= 0:
 			return "No larvae"
 		b.larvae -= 1
 	elif b.queue.size() >= PLACES:
 		return "Queue is full"
 	pay(b.owner, cost)
-	b.queue.append({"k": kind, "t": 0.0, "total": float(d.time), "cost": cost, "supply": supply})
+	b.queue.append({"k": kind, "t": 0.0, "total": _time(b, d), "cost": cost, "supply": supply})
 	p.supply += supply
 	return ""
 
@@ -127,15 +157,14 @@ func _tell_train(owner: int, c: Dictionary) -> String:
 
 ## Seconds until a house could begin with one more; one that takes no more comes last.
 func _busy_for(b: Unit) -> float:
-	if b.d.has("larva"):
+	if hatches(b):
 		return -b.larvae if b.larvae > 0 else 99999.0
 	if b.queue.size() >= PLACES:
 		return 99999.0
 	var left := 0.0
 	for q: Dictionary in b.queue:
 		left += q.total - q.t
-	var slots := int(b.d.get("slots", 1))
-	return left / slots if b.queue.size() >= slots else 0.0
+	return left / slots(b) if b.queue.size() >= slots(b) else 0.0
 
 
 func up_cost(owner: int, what: String) -> Array:
@@ -164,7 +193,7 @@ func research(b: Unit, what: String) -> String:
 		err = can_pay(b.owner, cost)
 	if err != "":
 		return err
-	if b.queue.filter(func(q: Dictionary) -> bool: return q.has("up") or not b.d.has("larva")).size() >= PLACES:
+	if b.queue.filter(func(q: Dictionary) -> bool: return q.has("up") or not hatches(b)).size() >= PLACES:
 		return "Queue is full"
 	pay(b.owner, cost)
 	players[b.owner].busy_ups[what] = true
@@ -190,7 +219,7 @@ func cancel(b: Unit, i: int) -> String:
 	pay(b.owner, q.cost, -1.0)
 	if q.has("up"):
 		players[b.owner].busy_ups.erase(q.k)
-	elif b.d.has("larva"):
+	elif hatches(b):
 		b.larvae += 1
 	b.queue.remove_at(i)
 	recount()
@@ -201,7 +230,7 @@ func cancel(b: Unit, i: int) -> String:
 func in_reach_of_field(owner: int, at: Vector2) -> bool:
 	if in_field(at):
 		return true
-	return _houses.any(func(u: Unit) -> bool: return (u.d.get("hall", false) or u.d.has("warps")) and u.built >= 1.0 and u.hp > 0.0 and u.team == players[owner].team and u.pos.distance_to(at) <= 6.5)
+	return _houses.any(func(u: Unit) -> bool: return (u.d.get("hall", false) or grows(u)) and u.built >= 1.0 and u.hp > 0.0 and u.team == players[owner].team and u.pos.distance_to(at) <= float(Defs.KITS.warp_in.near))
 
 
 func grow_error(owner: int, kind: String, at: Vector2) -> String:
@@ -222,19 +251,21 @@ func warp(owner: int, kind: String, at: Vector2) -> String:
 	var d: Dictionary = Defs.UNITS[kind]
 	var from: Unit = null
 	var any := false
-	for b in units:
-		if b.owner == owner and b.d.has("warps") and b.built >= 1.0 and kind in b.d.makes and not b.stunned:
+	if d.has("worker") or not players[owner].kit.has("warp_in"):
+		return "Cannot train that"
+	for b in _houses:
+		if b.owner == owner and grows(b) and b.built >= 1.0 and kind in b.d.makes and not b.stunned:
 			any = true
 			if b.warp_t <= 0.0:
 				from = b
 				break
 	if not any:
-		return "Needs a Bower"
+		return "Needs a " + _troop_house(owner)
 	var miss := lacks(owner, d)
 	if miss != "":
 		return "Needs " + name_of(miss)
 	if from == null:
-		return "No Bower is ready"
+		return "No %s is ready" % _troop_house(owner)
 	var err := grow_error(owner, kind, at)
 	if err == "":
 		err = can_pay(owner, d.cost)
@@ -248,11 +279,18 @@ func warp(owner: int, kind: String, at: Vector2) -> String:
 	return ""
 
 
+func _troop_house(owner: int) -> String:
+	for k: String in Defs.UNITS:
+		if Defs.UNITS[k].has("troops") and Defs.UNITS[k].race == players[owner].c.race:
+			return Defs.UNITS[k].name
+	return ""
+
+
 func _grow(from: Unit, kind: String, at: Vector2) -> Unit:
 	var d: Dictionary = Defs.UNITS[kind]
 	var owner := from.owner
 	var p: RefCounted = players[owner]
-	from.warp_t = float(d.time) * (0.7 if p.up("fast_growth") else 1.0)
+	from.warp_t = _time(from, d)
 	var u := spawn(kind, owner, at)
 	_put(u)
 	add_buff(u, "egg", 3.6)
@@ -266,7 +304,7 @@ func _grow(from: Unit, kind: String, at: Vector2) -> Unit:
 func warps_ready(owner: int) -> int:
 	var n := 0
 	for b in units:
-		if b.owner == owner and b.d.has("warps") and b.built >= 1.0 and b.warp_t <= 0.0:
+		if b.owner == owner and grows(b) and b.built >= 1.0 and b.warp_t <= 0.0:
 			n += 1
 	return n
 
@@ -307,18 +345,20 @@ func _work(b: Unit, dt := DT) -> void:
 		b.hp = minf(b.hp_max, b.hp + float(Defs.RULES.mend.houses) * dt)
 	if b.warp_t > 0.0:
 		b.warp_t -= dt
-	if b.d.has("larva"):
-		var most := 6 if players[b.owner].commander == "shepherd" else 3
-		if b.larvae < most:
-			b.larva_t += dt * 2.2
-			if b.larva_t >= 11.0:
+	if runs(b):
+		_pump(b, dt)
+	if hatches(b):
+		var k: Dictionary = players[b.owner].kit.larvae
+		if b.larvae < int(k.most):
+			b.larva_t += dt
+			if b.larva_t >= float(k.every):
 				b.larva_t = 0.0
 				b.larvae += 1
 	var desks := int(b.d.get("desks", 1)) # how many things are studied side by side
-	var slots := 99 if b.d.has("larva") else maxi(desks, int(b.d.get("slots", 1)))
+	var most := at_once(b)
 	var i := 0
 	var studies := 0
-	while i < mini(slots, b.queue.size()):
+	while i < mini(most, b.queue.size()):
 		var q: Dictionary = b.queue[i]
 		if q.has("up"):
 			if studies >= desks:
@@ -331,6 +371,23 @@ func _work(b: Unit, dt := DT) -> void:
 			_done(b, q)
 		else:
 			i += 1
+
+
+## Brings its oil in the loads a worker carries.
+func _pump(b: Unit, dt: float) -> void:
+	if b.left <= 0:
+		return
+	b.pump_t += dt
+	var wait := float(Defs.RULES.oil_trip) / float(players[b.owner].kit.auto_pumps.oil)
+	if b.pump_t < wait:
+		return
+	b.pump_t -= wait
+	var n := mini(b.left, int(Defs.RULES.oil_trip))
+	b.left -= n
+	players[b.owner].gas += n
+	players[b.owner].mined += n
+	if b.left <= 0:
+		_dry(b, b.owner)
 
 
 func _done(b: Unit, q: Dictionary) -> void:
@@ -352,12 +409,12 @@ func _done(b: Unit, q: Dictionary) -> void:
 	recount()
 
 
-## A new unit leaves its house, or drops in where the Marshal wants it.
+## A new unit leaves its house, or drops in, with a kit that has pods.
 func deliver(b: Unit, kind: String) -> Unit:
 	var post := _post(b, kind)
 	var to := b.rally if post == Vector2.INF else post
 	var air: bool = Defs.UNITS[kind].air
-	var pod: bool = players[b.owner].commander == "marshal" and to != Vector2.INF and not Defs.UNITS[kind].has("worker")
+	var pod: bool = players[b.owner].kit.has("drop_pods") and to != Vector2.INF and not Defs.UNITS[kind].has("worker")
 	var dir := (to - b.pos).normalized() if to != Vector2.INF else Vector2.DOWN
 	var at := to if pod else b.pos + dir * (b.r + 0.8)
 	at += Vector2.from_angle(rng.randf() * TAU) * 0.4
@@ -595,7 +652,7 @@ func man(h: Unit, n: int) -> void:
 
 ## Whose workers and pumps belong to a hall.
 func _folk(h: Unit) -> Dictionary:
-	for c: Dictionary in Defs.COMMANDERS.values():
+	for c: Dictionary in Defs.FACTIONS.values():
 		if c.hall == h.kind:
 			return c
 	return players[h.owner].c
@@ -627,7 +684,7 @@ func hands(b: Unit) -> Array:
 		return []
 	var who := sent()
 	if b.d.has("gas"):
-		return [who.get(b.id, 0), 3 if b.left > 0 else 0] if b.tag != "node" else []
+		return [who.get(b.id, 0), 3 if b.left > 0 else 0] if b.tag != "node" and not runs(b) else []
 	if not b.d.get("hall", false):
 		return []
 	var n := 0
@@ -673,7 +730,7 @@ func _tell_gather(them: Array[Unit], o: Dictionary, add: bool) -> String:
 	if goal != null and goal.d.has("gas"):
 		if goal.owner != men[0].owner or goal.built < 1.0:
 			return "Not a pump of yours"
-		if goal.tag == "node":
+		if goal.tag == "node" or runs(goal):
 			return "It runs by itself"
 		if goal.left <= 0:
 			return "No oil left"

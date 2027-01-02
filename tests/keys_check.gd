@@ -29,7 +29,7 @@ func _init() -> void:
 	_classic("without a settings file")
 	_binding()
 	_keeping()
-	for me: String in ["marshal", "shepherd", "gardener"]:
+	for me: String in ["marshal", "shepherd", "gardener", "humans", "beasts", "plants"]:
 		_cards(me)
 	await _wasd()
 	await _page()

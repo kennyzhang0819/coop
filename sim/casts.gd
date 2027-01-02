@@ -84,7 +84,7 @@ func good_target(u: Unit, a: String, t: Unit) -> bool:
 		"unit":
 			if t == u or house or t.d.has("rail") or not can_see(u.team, t) or (t.team == u.team and t.owner != u.owner): return false
 		"hall":
-			return t.team == u.team and t.d.has("larva") and t.built >= 1.0
+			return t.team == u.team and hatches(t) and t.built >= 1.0
 		"own_building":
 			return t.owner == u.owner and t.structure and t.built >= 1.0
 	match ab.get("only", ""):
@@ -791,3 +791,8 @@ func _heal(u: Unit) -> void:
 
 func _mine_to_heal(u: Unit, t: Unit) -> bool:
 	return t.healer == u.id or tick - t.healed > 2
+
+
+## Whether a house makes its units out of larvae: economy.gd.
+func hatches(_b: Unit) -> bool:
+	return false

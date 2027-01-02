@@ -270,7 +270,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 
 ## Where new units go: a place, ore, a pump or a house, or one of ours, whom they join wherever he is by then.
 func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
-	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not u.d.has("warps"))
+	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not play.world.grows(u))
 	if them.is_empty():
 		return
 	var mate: bool = t != null and (t.team == 0 or t.d.has("resource")) and not t.ghost

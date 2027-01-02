@@ -1,6 +1,6 @@
 # Playing it
 
-`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
+`godot --path .` opens the sandbox with everything below. For trying things out: `godot --path . -- ore=5000 oil=5000 me=shepherd map=nights` (`me`: `marshal`, `shepherd`, `gardener`, or `none` with `race=humans`, `beasts` or `plants`: the base kit alone; `kit=larvae,drop_pods` adds pieces of data/kits.json; `ally=`, one of the same, puts up the base of a second commander, whom nobody plays yet; without it one is alone; `map`: `moor`, `foundry`, `mesa`, `trains`, `nights`, `bell`).
 
 ![An army](images/hud/stroke-army-1600x900.jpg)
 
@@ -82,7 +82,7 @@ In the sim for this: `ore` and `oil` of `World.begin`, and the command `{"c": "l
 
 ## Different from StarCraft II
 
-- A den's units are on its own page Larvae; larvae and eggs are no units, what grows is the den's queue.
+- A den's units are on a page of their own, Larvae or, without them, Beasts; larvae and eggs are no units, what grows is the den's queue.
 - The squad begins as group 1, the houses that make units as group 2.
 - One key turns a mode on and off (E for Siege Mode and back).
 - A sieged and an unsieged Howitzer are two kinds for Tab.

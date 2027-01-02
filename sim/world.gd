@@ -29,7 +29,7 @@ func begin(o: Dictionary) -> void:
 		p.id = i
 		p.team = 0 if i < 2 else 1
 		p.commander = o.commanders[i] if i < mini(2, o.commanders.size()) else ""
-		p.c = Defs.COMMANDERS.get(p.commander, {"powers": [], "race": "blight"})
+		p.c = Defs.who(p.commander)
 		p.name = p.c.get("name", "The Blight")
 		if i == 1 and p.commander == "": # nobody plays him: his base is free land, and nothing is paid to him
 			p.c = {"powers": [], "race": ""}
@@ -39,6 +39,11 @@ func begin(o: Dictionary) -> void:
 			continue
 		p.ore = float(o.get("ore", first[0])) if i == 0 else float(first[0])
 		p.gas = float(o.get("oil", first[1])) if i == 0 else float(first[1])
+		for k: String in p.c.get("kit", {}):
+			p.takes(k, p.c.kit[k])
+		if i == 0:
+			for k: String in o.get("kit", []):
+				p.takes(k)
 		_learn(p, o.get("nodes", []))
 		for k: String in p.c.powers:
 			var d: Dictionary = p.powers[k]
@@ -69,7 +74,7 @@ func begin(o: Dictionary) -> void:
 ## A hall and its first workers, as in StarCraft II. `ready`, for checks and tools: also pumps, the first houses and a squad.
 func _settle(p: RefCounted, at: Vector2, ready: bool) -> void:
 	var hall := spawn(p.c.hall, p.id, at)
-	hall.larvae = 3
+	hall.larvae = 3 if hatches(hall) else 0
 	hall.born = -30 * TICK
 	man(hall, int(Defs.RULES.start.workers) if not ready else 22)
 	if not ready:

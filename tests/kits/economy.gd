@@ -74,7 +74,7 @@ func t_larvae() -> void:
 	w.recount()
 	eq(w.command(0, {"c": "train", "b": [d.id], "k": "wolf"}), "No larvae", "each needs a larva")
 	run(7.1)
-	eq(d.larvae, 1, "one in 7 s")
+	eq(d.larvae, 1, "one in 5 s")
 	run(50)
 	eq(d.larvae, 6, "six at most")
 	var had: float = w.players[0].supply
@@ -268,6 +268,7 @@ func build(k: String, p: Vector2, more := {}) -> String:
 
 
 func t_workers() -> void:
+	field("humans") # the Marshal's pumps want nobody
 	var us := mines(4, 4)
 	eq(at_each(), [1, 1, 1, 1], "they spread, one a patch")
 	run(30)
@@ -369,6 +370,7 @@ func t_workers_are_sent() -> void:
 
 
 func t_mined_out() -> void:
+	field("humans")
 	var us := mines(2, 4)
 	var patch := all("ore")
 	patch[0].left = 10

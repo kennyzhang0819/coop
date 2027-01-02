@@ -2,10 +2,10 @@
 import json
 import os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-c=json.load(open('data/commanders.json')); n=json.load(open('data/nodes.json')); p=json.load(open('data/powers.json')); u=json.load(open('data/units.json')); l=json.load(open('data/levels.json'))
+c=json.load(open('data/commanders.json')); n=json.load(open('data/nodes.json')); p=json.load(open('data/powers.json')); u=json.load(open('data/units.json')); l=json.load(open('data/levels.json')); kits=json.load(open('data/kits.json'))
 o=["""# The commanders
 
-Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
+Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. Under all of them lies one base kit, the same for the three factions; what alters it is a piece of a commander's kit, and any piece can be given to any commander (`data/kits.json`, docs/sim.md, Kits). What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
 
 | | In the first two minutes | What the hand does | What to avoid |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ Each is a character with a way to play of its own, as in StarCraft II's co-op: s
 | Gardener | the first field after 15 s, where one likes | seed ahead, grow units into the fight, step back into the field for shields | leave a dear unit in the open |
 """]
 for k,d in c.items():
-    o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
+    o.append(f"## {d['name']}, {d['title']}\n\n{' '.join(d['who'])}\n\n**{d['signature']['name']}**: {d['signature']['text']}\n\n"+"\n".join('- '+r for r in d['rules'])+"\n\n**What changes the base kit**: "+"; ".join(f"{kits[x]['name']} `{x}`"+(f" ({', '.join(f'{a} {b}' for a,b in m.items())})" if m else '') for x,m in d['kit'].items())+f"\n\n**Strong**: {d['strong']} **Weak**: {d['weak']} **Units that shine**: {', '.join(u[x]['name'] for x in d['shine'])}.\n")
     o.append("| Power | First after | Again after | |\n| --- | --- | --- | --- |\n"+"\n".join(f"| {p[x]['name']} | {p[x]['first']} s | {p[x]['cd']} s | {p[x]['text']} |" for x in d['powers'])+"\n")
     for b in d['branches']:
         o.append(f"**{b[1]}.** {b[2]}\n\n| Node | Points | |\n| --- | --- | --- |\n"+"\n".join(f"| {q['name']} `{i}` | {q['cost']} | {q['text']} |" for i,q in n.items() if q['of']==k and q['branch']==b[0])+"\n")
@@ -71,6 +71,8 @@ The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 | as it is now: 3%, 20%, stripes sooner | 9 | 187 | 431 |
 
 That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
+
+Workers who build, and the base kit with its pieces (2 January 2027): each commander once in each mission on Normal, seed 2, all nine won before and after. The Shepherd's and the Gardener's games are the same to the last unit with their pieces as with the old rules. The Marshal, whose pumps run by themselves now, before and after: units lost 116 and 166 on Night Freight, 170 and 156 in The Long Night, 73 and 102 at The Old Bell; his smallest army after five minutes 59 to 63 before, 78 to 80 after. So he is earlier, not safer. The factions alone, with no commander, each won Night Freight on Normal too, letting none to two trains through: **on Normal a commander is not needed to win it**.
 
 ## Decided on the way
 

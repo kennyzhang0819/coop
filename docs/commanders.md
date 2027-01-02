@@ -1,6 +1,6 @@
 # The commanders
 
-Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
+Each is a character with a way to play of its own, as in StarCraft II's co-op: something only that one can do, a hero or a calldown that matters, and rules that change how the army is built. Under all of them lies one base kit, the same for the three factions; what alters it is a piece of a commander's kit, and any piece can be given to any commander (`data/kits.json`, docs/sim.md, Kits). What is written here stands in `data/commanders.json`, `data/powers.json`, `data/nodes.json` and `data/levels.json`; the tables below are written by `tools/commanders.py` from it. Code: `sim/leaders.gd`, `sim/powers.gd`; tests: `tests/kits/leaders.gd`, `tests/kits/powers.gd`, `tests/profile_check.gd`.
 
 | | In the first two minutes | What the hand does | What to avoid |
 | --- | --- | --- | --- |
@@ -16,7 +16,9 @@ Forty years on the border, and he still walks every post himself before he sleep
 
 - New troops drop in at the Standard or the rally point
 - Up to 3 stripes by kills: each +10% damage and health
-- Archery Halls train two at a time
+- Archery Halls train two at a time, and Oil Pumps need no workers
+
+**What changes the base kit**: Drop Pods `drop_pods`; Pumps That Run `auto_pumps`; Two at a Time `double_shift`
 
 **Strong**: Holds any ground he chooses; the best guns at range. **Weak**: Slow on the move, and weak where the Standard is not. **Units that shine**: Archer, Howitzer, Ambulance, Thunderer.
 
@@ -62,7 +64,9 @@ Nobody tamed the beasts; the Shepherd only asked, and went hungry with them one 
 
 - Beasts near Pack Alpha move and attack 15% faster
 - Pack Alpha comes back 45 s after he falls
-- Dens keep six larvae instead of three
+- Dens hatch from larvae: up to six at once
+
+**What changes the base kit**: Larvae `larvae` (most 6)
 
 **Strong**: Fast, cheap, and never out of bodies. Strongest while the Alpha lives. **Weak**: Thin skins. Without the Alpha the pack is only many. **Units that shine**: Dire Wolf, Snapper, Quillback, Rhino.
 
@@ -109,6 +113,8 @@ The last of the sun's gardeners planted a forest to hide a village in, and then 
 - Units grow beside any hall or Bower, and in any field
 - Shields come back in your fields, even in a fight
 - Who would die gets a 100 shield, once a minute
+
+**What changes the base kit**: Growing Anywhere `warp_in`
 
 **Strong**: Few, strong units that appear anywhere and rarely fall. **Weak**: Each one is dear, and far from a field they wear down. **Units that shine**: Thornblade, Bramble Strider, Ironbark, Sporecaller.
 
@@ -206,6 +212,8 @@ The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 | as it is now: 3%, 20%, stripes sooner | 9 | 187 | 431 |
 
 That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
+
+Workers who build, and the base kit with its pieces (2 January 2027): each commander once in each mission on Normal, seed 2, all nine won before and after. The Shepherd's and the Gardener's games are the same to the last unit with their pieces as with the old rules. The Marshal, whose pumps run by themselves now, before and after: units lost 116 and 166 on Night Freight, 170 and 156 in The Long Night, 73 and 102 at The Old Bell; his smallest army after five minutes 59 to 63 before, 78 to 80 after. So he is earlier, not safer. The factions alone, with no commander, each won Night Freight on Normal too, letting none to two trains through: **on Normal a commander is not needed to win it**.
 
 ## Decided on the way
 

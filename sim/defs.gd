@@ -22,6 +22,8 @@ static var UNITS := {}
 static var ABILITIES := {}
 static var UPGRADES := {}
 static var COMMANDERS := {}
+static var FACTIONS := {} # race -> one who commands it with the base kit alone: no powers, no rule of his own
+static var KITS := {} # the pieces that change the base kit: data/kits.json
 static var POWERS := {}
 static var CAMPS := {}
 static var NODES := {} # what a commander learns from one mission to the next: data/nodes.json
@@ -35,6 +37,10 @@ static func load_all() -> void:
 	ABILITIES = read("res://data/abilities.json")
 	UPGRADES = read("res://data/upgrades.json")
 	COMMANDERS = read("res://data/commanders.json")
+	for c: Dictionary in COMMANDERS.values():
+		FACTIONS[c.race] = c.duplicate(true)
+		FACTIONS[c.race].merge({"name": String(c.race).capitalize(), "powers": [], "kit": {}, "rules": [], "branches": []}, true)
+	KITS = read("res://data/kits.json")
 	POWERS = read("res://data/powers.json")
 	RULES = read("res://data/rules.json")
 	CAMPS = read("res://data/camps.json")
@@ -65,6 +71,11 @@ static func load_all() -> void:
 			w.merge({"b": {}, "n": 1, "t": "g", "fx": "", "min": 0.0})
 		full["armed"] = not full.w.is_empty()
 		UNITS[k] = full
+
+
+## A commander, or a faction nobody in particular commands.
+static func who(id: String) -> Dictionary:
+	return COMMANDERS.get(id, FACTIONS.get(id, {"powers": [], "race": "blight"}))
 
 
 static func read(path: String) -> Dictionary:
