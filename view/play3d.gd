@@ -2,6 +2,7 @@ extends Node
 ## One person plays on the 3D board: what is selected, what is ordered, the marks on the ground and the HUD.
 ## board3d.gd calls begin() on a new map and heard() after each tick. See docs/controls.md.
 
+const It := preload("res://view/hunt/it.gd")
 const Brush := preload("res://view/hud/brush.gd")
 const Select := preload("res://view/select3d.gd")
 const Orders := preload("res://view/orders3d.gd")
@@ -184,6 +185,7 @@ func fullscreen() -> void:
 func heard() -> void:
 	sound.heard()
 	mission.ended()
+	It.heard(board.fx, world)
 	if hunt != null:
 		hunt.heard()
 	for e: Dictionary in world.events:

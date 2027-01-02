@@ -30,6 +30,9 @@ func _init() -> void:
 	w.command(0, {"c": "order", "units": [h.id], "o": {"t": "move", "p": h.pos + Vector2(9, 0)}})
 	_step(12)
 	_want(o.play.current_animation == "run", "it runs, and does not " + o.play.current_animation)
+	h.fire_tick = w.tick
+	_step(1)
+	_want(o.play.current_animation == "run" and o.layer.clip == o.play.get_animation("attack"), "it bites and runs on")
 	_step(60)
 	w.mission.was_at = Vector2(60, 60)
 	w.command(0, {"c": "home"})

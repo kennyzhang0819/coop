@@ -85,6 +85,7 @@ def hunger_it(textures=True):
     b("neck", (0.22, 0, 0.86), "body")
     b("lip", tuple(C), "neck")
     b("gorge", tuple(C - A * 0.45), "neck")
+    b("glow", tuple(C - A * 0.45), "neck")
     b("tip", tuple(C + A * 0.25), "neck")
     b("tail", (-0.55, 0, 0.75), "body")
     b("tail2", (-1.00, 0, 0.69), "tail")
