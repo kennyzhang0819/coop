@@ -1,7 +1,7 @@
 {
 "name": "The Long Night",
 "order": 2,
-"map": "moor_wide",
+"map": "moor",
 "minutes": "15 to 20",
 "text": "By day the Blight sleeps in its houses. Burn them all before the nights grow too long.",
 "aims": ["Burn every house of the Blight", "Keep a hall standing through the nights", "Bonus: slay the night's monsters in their lairs"],

@@ -23,7 +23,7 @@ const Looks := preload("res://view/looks3d.gd")
 const Clock := preload("res://view/clock.gd")
 const Play := preload("res://view/play3d.gd")
 const Dresser := preload("res://view/hd/dresser.gd")
-const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "moor_wide", "foundry_wide", "mesa_wide"]
+const MAPS: Array[String] = ["moor", "foundry", "mesa", "trains", "nights", "bell", "moor", "foundry", "mesa"]
 const LAYERS: Array[String] = ["low", "high", "patch", "pad", "rock"]
 const LOOK := 6.0 * World.DT # seconds between two looks of the sim
 

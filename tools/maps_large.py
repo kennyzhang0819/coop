@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The three large maps anew, 240x240: writes data/maps/<name>_wide.json and its plan, docs/images/maps/<name>_wide-plan.jpg, with
-the frame of a 1600x900 screen in it, and measures ways, lanes and empty screens: python3 tools/maps_wide.py [moor|foundry|mesa]
+the frame of a 1600x900 screen in it, and measures ways, lanes and empty screens: python3 tools/maps_large.py [moor|foundry|mesa]
 `compare` beside a name: docs/images/maps/<name>_wide-beside.jpg, the old and the new map at one scale."""
 import heapq, json, math, os, sys
 import numpy as np
@@ -414,7 +414,7 @@ def moor():
     s, heart = m.starts[0], [212, 206]
     m.roads = [["first camp", s, [46, 56], 3, 12], ["to the first expansion", s, [92, 24], 15, 28], ["to the second expansion", s, [73, 136], 30, 50], ["to the north bridge", s, [119, 38], 25, 35], ["to the isle", s, [122, 110], 25, 45], ["to the barrow", s, [194, 46], 40, 65],
                ["to the ford", s, [134, 169], 50, 75], ["to the eastern hall", s, [210, 120], 60, 85], ["to the Blight's heart", s, heart, 70, 100]]
-    m.save_wide("moor_wide")
+    m.save_wide("moor")
 
 
 def foundry():
@@ -505,7 +505,7 @@ def foundry():
     s = m.starts[0]
     m.roads = [["first camp", s, [50, 48], 3, 12], ["to the first expansion", s, [22, 82], 15, 28], ["to the second expansion", s, [146, 26], 30, 50], ["to the upper track", s, [56, 96], 20, 35], ["to the middle bridge", s, [114, 140], 35, 60], ["to the casting floor", s, [200, 60], 50, 75],
                ["to the lower track", s, [114, 176], 50, 70], ["to the western hall", s, [58, 200], 50, 75], ["to the Blight's heart", s, [212, 214], 70, 105]]
-    m.save_wide("foundry_wide")
+    m.save_wide("foundry")
 
 
 def mesa():
@@ -584,7 +584,7 @@ def mesa():
     s = m.starts[0]
     m.roads = [["first camp", s, [54, 50], 3, 12], ["to the first expansion", s, [28, 108], 15, 30], ["to the second expansion", s, [162, 30], 30, 50], ["to the western shelf", s, [62, 104], 25, 40], ["to the temple", s, [104, 124], 40, 60], ["to the eastern shelf", s, [180, 92], 55, 75],
                ["to the dry river", s, [96, 200], 55, 80], ["to the river's hall", s, [146, 208], 65, 90], ["to the Blight's heart", s, [212, 202], 75, 105]]
-    m.save_wide("mesa_wide")
+    m.save_wide("mesa")
 
 
 if __name__ == "__main__":

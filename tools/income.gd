@@ -1,5 +1,5 @@
 extends SceneTree
-## What a base brings in a minute, by workers: godot --headless --path . -s tools/income.gd [-- map=moor_wide]
+## What a base brings in a minute, by workers: godot --headless --path . -s tools/income.gd [-- map=moor]
 ## Beside Liquipedia's figures for eight patches and for one geyser: docs/values.md.
 
 const World := preload("res://sim/world.gd")

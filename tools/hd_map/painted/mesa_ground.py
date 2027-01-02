@@ -7,7 +7,7 @@ import os
 import numpy as np
 from scipy import ndimage as nd
 
-os.environ.setdefault("LAND", "mesa_wide")
+os.environ.setdefault("LAND", "mesa")
 import ground as G
 from ground import col, mix, step
 import drawn as D

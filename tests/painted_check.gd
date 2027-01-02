@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s tests/painted_check.gd [-- map=moor_wide]
+## godot --headless --path . -s tests/painted_check.gd [-- map=moor]
 ## The painted maps: same cells as the sim's, nothing in the way of who walks.
 
 const World := preload("res://sim/world.gd")
@@ -9,7 +9,7 @@ const Ground := preload("res://view/ground.gd")
 const HIDES := 0.5 # cells
 const Land := preload("res://view/hd_painted/land.gd")
 const Kit := preload("res://view/hd/kit.gd")
-const LOOK_AT := {"mesa_wide": [Vector2(123.5, 176.5), Vector2(52.5, 92.5), 0], "moor_wide": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry_wide": [Vector2(217.5, 33.5), Vector2(92.5, 82.5), 0]} # a place in shade, one in the sun, crowns at least
+const LOOK_AT := {"mesa": [Vector2(123.5, 176.5), Vector2(52.5, 92.5), 0], "moor": [Vector2(64.5, 66.5), Vector2(122.5, 104.0), 300], "foundry": [Vector2(217.5, 33.5), Vector2(92.5, 82.5), 0]} # a place in shade, one in the sun, crowns at least
 var bad := 0
 
 
@@ -36,7 +36,7 @@ func _init() -> void:
 			for i in 130:
 				m.show_dens([], 0.1)
 			ok(not m.dens[0].node.visible, "and it withers when he has fallen")
-		if name == "foundry_wide":
+		if name == "foundry":
 			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
 			m.signal_on("north_in", true)
 			ok(m.signals.north_in.pool.visible and not m.signals.north_out.pool.visible, "and one is lit by itself")

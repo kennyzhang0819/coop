@@ -1,6 +1,6 @@
 {
 "name": "Night Freight",
-"map": "foundry_wide",
+"map": "foundry",
 "text": "The Blight moves its stock by night, over our own rails. Stop the trains.",
 "aims": ["Stop eight trains before they cross", "Let too many through, and it is lost", "Bonus: catch the two night mails"],
 "minutes": 19,

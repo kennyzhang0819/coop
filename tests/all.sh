@@ -20,7 +20,7 @@ list() {
 			long_night|old_bell) for p in rules idle won; do echo "$n part=$p"; done ;;
 			paths) for p in open narrow fight maps view; do echo "$n part=$p"; done ;;
 			view3d) for m in trains nights bell; do echo "$n map=$m"; done ;;
-			painted) for m in moor_wide foundry_wide mesa_wide; do echo "$n map=$m"; done ;;
+			painted) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
 			targeting) for m in moor foundry mesa; do echo "$n map=$m"; done ;;
 			*) echo "$n" ;;
 		esac

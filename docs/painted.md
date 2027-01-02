@@ -173,9 +173,9 @@ The moor of 240x240 at [15](images/painted/wide-moor-15.jpg), [24](images/painte
 
 | Map | Plan | Ground | Stones and tufts |
 | --- | --- | --- | --- |
-| moor | `moor_wide_plan.py` | `LAND=moor_wide ground.py` | `LAND=moor_wide bodies.py moor_wide` |
-| foundry | `foundry_wide_plan.py` | `LAND=foundry_wide foundry_ground.py` | `LAND=foundry_wide bodies.py foundry_wide` |
-| mesa | `mesa_wide_plan.py` | `LAND=mesa_wide mesa_ground.py` | `LAND=mesa_wide bodies.py mesa_wide` |
+| moor | `moor_plan.py` | `LAND=moor ground.py` | `LAND=moor bodies.py moor` |
+| foundry | `foundry_plan.py` | `LAND=foundry foundry_ground.py` | `LAND=foundry bodies.py foundry` |
+| mesa | `mesa_plan.py` | `LAND=mesa mesa_ground.py` | `LAND=mesa bodies.py mesa` |
 
 A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. The middles of floors (`MIDDLES`, `middle` in `drawn.py`) are the land's own sign (`EMBLEM`: leaves, gear, sun), a star, a spiral, worn blank or broken; some floors are square. `trails` are footpaths with stepping stones, `swards` meadows of other grass, and `strew.spread` and `Places.low` keep the same small group far from itself. Iron plates and boards have no cell in `near/stones.webp`: `painted_stone.gdshader` draws their rivets, tread and grain. By night all of it follows `paint_night` in `painted_mist.gdshaderinc`. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`).
 

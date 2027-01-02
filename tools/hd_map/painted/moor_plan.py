@@ -1,4 +1,4 @@
-"""Writes data/land/painted/moor_wide.json: python3.13 tools/hd_map/painted/moor_wide_plan.py, then LAND=moor_wide ground.py and bodies.py.
+"""Writes data/land/painted/moor.json: python3.13 tools/hd_map/painted/moor_plan.py, then LAND=moor ground.py and bodies.py.
 Roads, floors, light and most scenes come by rule (rules.py, scenes.py). What is by hand hangs on the named places of the map's own
 `scenery`, so that it moves with them."""
 import json
@@ -15,7 +15,7 @@ import scenes
 import strew
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "")
-NAME = "moor_wide"
+NAME = "moor"
 m = json.load(open(R + "data/maps/%s.json" % NAME))
 camps = json.load(open(R + "data/camps.json"))["maps"][NAME]
 land = rules.Land(m)
