@@ -1,0 +1,64 @@
+{
+ "faction": "plants",
+ "height": 3.94,
+ "wide": 3.72,
+ "tris": 7364,
+ "parts": 29,
+ "bones": 61,
+ "stride": 3.4,
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true
+  },
+  "attack": {
+   "seconds": 0.8,
+   "loop": false,
+   "hit": 0.24
+  },
+  "cast_cap": {
+   "seconds": 0.9,
+   "loop": false,
+   "hit": 0.32
+  },
+  "take_root": {
+   "seconds": 1.0,
+   "loop": false,
+   "hit": 0.3
+  },
+  "rooted": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "cap_ring": {
+   "seconds": 0.933,
+   "loop": false,
+   "hit": 0.22
+  },
+  "fruiting": {
+   "seconds": 3.0,
+   "loop": false,
+   "hit": 0.85
+  },
+  "hit": {
+   "seconds": 0.333,
+   "loop": false
+  },
+  "rise": {
+   "seconds": 1.9,
+   "loop": false
+  },
+  "death": {
+   "seconds": 2.6,
+   "loop": false,
+   "fades": [
+    1.9,
+    2.6
+   ]
+  }
+ }
+}
