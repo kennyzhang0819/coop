@@ -181,7 +181,7 @@ Pushes are spread over the next ticks, or bodies would shake. Who is shut in by 
 - Within twelve cells of the first one on its way (`u.bar`) an enemy turns on it (`u.sap`, `_break`). As many as have room hit it; the others stand behind, sleep, and try again after one to four seconds, later each time it was in vain. Two leaves of a kind side by side are one gate, and each takes the nearer.
 - When it falls, all look for their way anew and pour through.
 - Nobody picks an unarmed gate or wall as a target by himself. Behind one, who is out of reach is no target either, or claws would strain at those on the other side (`_land`).
-- A gate that our side walks through: see docs/fortress.md.
+- Gates our side walks through, and the yards behind them: docs/fortress.md.
 
 **A hero** (`"hero"` in the data, `_stride`) passes through friends, and those who stand idle where he stops make room. Small foes (`r` under 0.8, not heavy) are pushed out of his way; large ones and bosses stop him, and he goes round them. His way is found in the tick he is told, whoever else waits for theirs.
 

@@ -20,6 +20,7 @@ const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the cl
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
 const MOODS := {"aligned": "a_", "locking": "l_", "bond": "b_"} # clips of their own while a buff lasts: a_idle, a_walk, a_attack; the one called like the ability leads in
 const CROWDS: Array[String] = ["basic", "runner", "bog_imp"]
+const CROWD := 120 # with more bodies than this in the picture, small ones move their limbs in every second frame, with twice as many in every third
 const FEW := 4 # bodies put up in one frame; each costs up to half a millisecond
 const HEADS := {"guard_tower": 0.0, "blight_spine": -PI / 2.0, "blight_spore": -PI / 2.0, "tooth_row": -PI / 2.0, "grave_mortar": -PI / 2.0, "fort_tower": -PI / 2.0} # buildings whose bone `head` looks at whom they shoot, and where to before the first shot
 const TURNS: Array[String] = ["whip_worm", "drill_nest", "pitcher_pit"] # buildings that look at whom they shoot
@@ -39,6 +40,8 @@ var risen: Array = [] # [id, seconds of its clip] who begins to climb out of the
 var by_id := {} # unit -> {n: node, ...}
 var materials: Array[ShaderMaterial] = []
 var _dt := 1.0 # seconds since the last picture
+var _many := 0 # bodies in the last picture
+var _frame := 0
 var _begun := false # the first time everybody is put up at once
 
 static var thrifty := true # only who is in the picture moves his limbs
@@ -63,6 +66,9 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	aims = world
 	part_of = part - 1.0
 	_dt = delta
+	_frame += 1
+	var every := 1 if _many <= CROWD else 2 if _many <= CROWD * 2 else 3
+	_many = 0
 	var here := {}
 	var seen_part := Lod.seen(get_viewport().get_camera_3d()) if thrifty and is_inside_tree() else Lod.seen(null)
 	var more := FEW if thrifty and _begun else 1 << 30
@@ -89,9 +95,11 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		if u.d.has("resource"):
 			continue
 		var p: Vector2 = u.was.lerp(u.pos, part) if not (u.champion and u.owner == 0) else _led(o, u, part, delta, world.tick)
-		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
+		var y: float = o.soil if o.get("sparse", false) and (_frame + int(u.id)) % every != 0 else ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
+		if u.r < 0.8:
+			o["soil"] = y
 		y += u.up
 		o.y = y if o.fresh or not u.air else lerpf(o.y, y, 1.0 - exp(-5.0 * delta))
 		if u.d.has("cliff") or u.up > 0.0 or o.get("stood", false) or o.has("leap"): # onto a wall and down again in one bound
@@ -112,7 +120,11 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				node.visible = true
 			if not near:
 				continue
-		_pose(o, u, world.tick)
+		_many += 1
+		if u.structure or o.play == null:
+			_pose(o, u, world.tick)
+		else:
+			_limbs(o, u, every if u.r < 0.8 and not u.champion else 1, delta)
 		if o.has("fills"):
 			o.fills.watch(u, world.tick, delta)
 		if o.has("ripe"):
@@ -156,6 +168,29 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 				_sink(o)
 			else:
 				_drop(id)
+
+
+## Turns a body and moves its limbs: a small one in a crowd only in some frames, each in another one, by the time that went by.
+func _limbs(o: Dictionary, u: RefCounted, every: int, delta: float) -> void:
+	var p: AnimationPlayer = o.play
+	if every > 1:
+		if not o.get("sparse", false):
+			o["sparse"] = true
+			o["late"] = 0.0
+			p.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		o.late += delta
+		if (_frame + int(u.id)) % every == 0:
+			_dt = o.late
+			_pose(o, u, aims.tick)
+			_dt = delta
+			p.advance(o.late)
+			o.late = 0.0
+		return
+	if o.get("sparse", false):
+		o["sparse"] = false
+		p.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+		p.advance(o.late)
+	_pose(o, u, aims.tick)
 
 
 ## Who walks over cliffs does it in one bound: as the ground steps up or down under him he flies from one height to the other, in his
@@ -452,6 +487,9 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
+	if _as_before(o, u, tick, clip):
+		return
+	o.erase("calm")
 	if _building(o, u) or _ruined(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if o.has("it") and aims != null and not Habits.newborn(o, u, tick) and o.it.play(o, u, tick, clip == "walk", aims, _dt):
@@ -508,8 +546,26 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			elif clip in ["charge", "close"]:
 				pace = o.speed / float(facts.clips[clip].stride) * o.play.get_animation(name).length
 			o.play.speed_scale = clampf(pace, 0.2, 4.0)
+			if clip in ["walk", "idle"] and mood == "":
+				o["calm"] = clip
+				o["calm_kind"] = u.kind
+				o["calm_clip"] = name
+				o["calm_step"] = o.play.get_animation(name).length / float(facts[step]) if clip == "walk" and facts.has(step) else 0.0
 			break
 	o["fired"] = u.fire_tick
+
+
+## Who neither fights nor casts, and walks or stands as in the last picture, needs no more than the pace of his feet: most of a crowd.
+func _as_before(o: Dictionary, u: RefCounted, tick: int, clip: String) -> bool:
+	if o.get("calm", "") != clip or o.calm_kind != u.kind or u.structure or not u.buffs.is_empty() or not u.channel.is_empty() or acts.now.has(u.id):
+		return false
+	if u.tgt != 0 and (o.get("heavy", true) or o.play.has_animation("close")) or tick - u.fire_tick < 60 and u.fire_tick > 0 or tick - u.cast_tick < 60 and u.cast_tick > 0 or tick - u.born < 60 or casts.has(u.id):
+		return false
+	if o.has("leap") or o.has("rises") or o.has("ringing") or u.lively or u.d.has("drill") or o.play.current_animation != o.calm_clip:
+		return false
+	if o.calm_step > 0.0:
+		o.play.speed_scale = clampf(o.speed * o.calm_step, 0.2, 4.0)
+	return true
 
 
 ## Which clip its last blow or shot is: who strikes on the ground and spits at flyers has an `attack_air` beside its `attack`.
