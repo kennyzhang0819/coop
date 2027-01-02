@@ -30,7 +30,8 @@ func _mission(me: String) -> void:
 	w = World.new()
 	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
 	_reset()
-	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
+	var hall := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	w.players[0].set_meta("home", w.near_free(hall + (Vector2(w.size) / 2.0 - hall).limit_length(17.0) + Vector2(0.1, 0.1)))
 	var most := 0
 	var quiet := PackedStringArray()
 	var hit := 0 # the last second in which somebody was
