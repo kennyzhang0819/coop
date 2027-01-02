@@ -11,6 +11,9 @@ var m: RefCounted
 var still := false # does nothing at all
 var bought := PackedStringArray()
 var casts := 0
+var low := {} # minute -> the least part of its health it had
+var backs := 0 # how often it fled to the keep
+var careful := 0.3 # below this part of its health it goes back; 0: never
 var _goal := Vector2.INF
 
 
@@ -23,6 +26,8 @@ func think(world: RefCounted) -> void:
 	var h: RefCounted = m.it(w)
 	if h == null:
 		return
+	var min_: int = w.tick / 1200
+	low[min_] = minf(low.get(min_, 1.0), h.hp / h.hp_max)
 	_cast(h)
 	if w.tick % 10 == 0:
 		_walk(h)
@@ -106,7 +111,8 @@ func _worst(h: RefCounted) -> Vector2:
 
 
 func _walk(h: RefCounted) -> void:
-	if h.hp < h.hp_max * 0.3 and _crowd(h.pos, 5.0) > 2: # back to the keep for a breath
+	if h.hp < h.hp_max * careful and _crowd(h.pos, 5.0) > 2: # back to the keep for a breath
+		backs += 1
 		_go(m.rise_at(w))
 		return
 	if h.hp < h.hp_max * 0.6 and h.pos.distance_to(m.rise_at(w)) < 6.0 and _crowd(h.pos, 9.0) == 0:

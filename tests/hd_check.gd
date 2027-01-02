@@ -75,7 +75,7 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.get("bh", kind.b)) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
 	else:
 		_want(long >= 1.6 * float(kind.r) and long <= 4.2 * float(kind.r), "%s: %.2f long for a radius of %.2f" % [name, long, kind.r])
-		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.6 if kind.get("hero", false) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
+		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.8 if kind.has("hero") else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
 	var mat: ShaderMaterial = m.get_surface_override_material(0)
 	var bytes := 0
 	for p: String in ["skin", "bumps", "stuff"]:

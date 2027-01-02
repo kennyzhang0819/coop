@@ -113,6 +113,8 @@ func _rise(w: RefCounted, at_: Vector2) -> void:
 	u.hp_max = w.hero_hp(p, u)
 	u.hp = u.hp_max
 	u.face = -PI / 2.0
+	u.gazed = float(h.unit.get("risk", 1.0)) - 1.0 # a crowd is a danger to one alone: what strikes him strikes so much harder
+	u.gazed_t = 1 << 40
 	w.emit("pod", u.pos, {"u": u.id})
 
 
@@ -455,6 +457,8 @@ func _step(w: RefCounted) -> void:
 	var u := it(w)
 	if w.tick % 2 == 0:
 		_areas(w, u)
+	if u != null and w.tick % 20 == 5:
+		_hunt(w, u)
 	if u != null and w.tick % 5 == 0:
 		if h.has("gaze"):
 			_gaze(w, u)
@@ -471,6 +475,14 @@ func _step(w: RefCounted) -> void:
 		for q: Array in _purse:
 			w.emit("paid", q[0], {"ore": q[1]})
 		_purse.clear()
+
+
+## Elites come for him, not for the walls.
+func _hunt(w: RefCounted, u: RefCounted) -> void:
+	for o: RefCounted in w.near(u.pos, 26.0, 1):
+		if o.tag == "elite" and not o.stunned and w.weapon_for(o, u) >= 0 and (o.orders.is_empty() or o.orders[0].get("u", 0) != u.id):
+			o.orders = [{"t": "attack", "u": u.id}]
+			o.wake = 0
 
 
 func _areas(w: RefCounted, u: RefCounted) -> void:

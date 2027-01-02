@@ -61,7 +61,7 @@ static func missions() -> Array:
 		if not f.ends_with(".json"):
 			continue
 		var d: Dictionary = Defs.read("res://data/missions/" + f)
-		if d.has("name") and d.has("map") and not d.has("hidden"):
+		if d.has("name") and d.has("map") and not d.has("hidden") and d.get("mode", "") != "stand": # that one has a page of its own, view/stand/page.gd
 			out.append({"id": f.get_basename(), "name": d.name, "text": d.get("text", ""), "goals": d.get("goals_text", d.get("aims", [])), "open": d.get("open", true), "who": d.get("who", ""), "order": d.get("order", 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
 	return out
@@ -235,7 +235,7 @@ func gone() -> void:
 
 func _back() -> void:
 	var r := R(16, 14, 40, 36)
-	var st := spot(r, "back", menu.turn.bind(""))
+	var st := spot(r, "back", menu.back)
 	var m := r.get_center()
 	menu.draw_polyline(PackedVector2Array([m + Vector2(5, -9) * k, m + Vector2(-5, 0) * k, m + Vector2(5, 9) * k]), Brush.GOLD if st > 0 else Brush.DIM, 3.0 * k, true)
 

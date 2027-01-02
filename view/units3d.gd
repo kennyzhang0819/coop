@@ -14,6 +14,7 @@ const Habits := preload("res://view/habits3d.gd")
 const Acts := preload("res://view/acts3d.gd")
 const Ahead := preload("res://view/ahead3d.gd")
 const It := preload("res://view/hunt/it.gd")
+const Skills := preload("res://view/stand/skills.gd")
 const FLY := 3.0
 const CLOSE := 3.5 # cells: from here on who will burst swells, if he has the clip `close`
 const RAILS := 0.24 # how high their flanges hang, the heads being 0.29 up
@@ -87,7 +88,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 		var o: Dictionary = by_id[u.id]
 		if u.d.has("resource"):
 			continue
-		var p: Vector2 = u.was.lerp(u.pos, part)
+		var p: Vector2 = u.was.lerp(u.pos, part) if not (u.champion and u.owner == 0) else _led(o, u, part, delta, world.tick)
 		var y := ground.height_at(p) if ground.cell(floori(p.x), floori(p.y)) != 0 or not u.air else float(o.y)
 		if u.d.has("rail") and ground.cell(floori(p.x), floori(p.y)) == 0: # in its tunnel, past the edge of the map
 			y = 0.0
@@ -252,6 +253,22 @@ func _walks(o: Dictionary, u: RefCounted) -> bool:
 
 ## Units turn instead of jumping round. What has a turret in the sim looks with that; whose model has none turns to its target whole
 ## while it stands.
+## Where the player's own hero is drawn: not between the last two ticks but ahead of the last, on the way he goes, so that an order is seen
+## to be obeyed in the very tick. What a tick then says otherwise is made good within a tenth of a second. docs/heroes.md, How it feels
+func _led(o: Dictionary, u: RefCounted, part: float, delta: float, tick: int) -> Vector2:
+	var step: Vector2 = u.pos - u.was
+	if step.length() > 1.5: # a blink
+		step = Vector2.ZERO
+		o.erase("led")
+	var to: Vector2 = u.pos + step * part
+	if o.get("led_tick", -1) != tick:
+		o["led_tick"] = tick
+		o["slip"] = (o.led - to).limit_length(0.8) if o.has("led") else Vector2.ZERO
+	o.slip *= exp(-18.0 * delta)
+	o["led"] = to + o.slip
+	return o.led
+
+
 func _steer(o: Dictionary, u: RefCounted) -> void:
 	var dt := _dt
 	var aim: float = -aims.aim_of(u, part_of) if aims != null else -u.face
@@ -260,7 +277,7 @@ func _steer(o: Dictionary, u: RefCounted) -> void:
 		o["steered"] = true
 		o.n.rotation.y = hull
 	if o.turret == null:
-		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -16.0) * dt))
+		o.n.rotation.y = lerp_angle(o.n.rotation.y, hull, 1.0 - exp((-9.0 if o.has("habit") else -30.0 if u.champion and u.owner == 0 else -16.0) * dt))
 		if o.has("habit"):
 			Habits.watch(o, u, _foe(u), dt)
 		return
@@ -419,6 +436,7 @@ func _stand(u: RefCounted) -> Dictionary:
 	add_child(o.n)
 	if o.fine:
 		It.on(o)
+		Skills.on(o)
 		Habits.on(o, facts_of(u.d.art))
 		Ripe.on(o, facts_of(u.d.art))
 		Fills.on(o, facts_of(u.d.art))

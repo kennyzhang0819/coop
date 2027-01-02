@@ -4,7 +4,7 @@ extends SceneTree
 ## try=<file.json>: with those fields of the mission instead. When what falls, how many enemies there are, and what a tick costs.
 
 const World := preload("res://sim/world.gd")
-var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0"}
+var o := {"difficulty": "normal", "seed": "1", "most": "22", "say": "0", "waves": "1", "each": "60", "hero": "", "try": "", "still": "0", "careful": "0.3"}
 
 
 func _init() -> void:
@@ -36,4 +36,6 @@ func _init() -> void:
 		", ".join(m.told.map(func(q: Array) -> String: return "%s %d:%02d" % [q[1].trim_prefix("the ").trim_suffix(" gate"), q[0] / 60, q[0] % 60])), spent / w.tick, worst])
 	if m.who != "":
 		print("   %s: killed %d, died %d times, earned %d, cast %d, size %d, bought %s" % [m.who, w.players[0].kills, m.deaths, m.earned, bot.casts, w.players[0].hero_level, ", ".join(bot.bought)])
+	if m.who != "":
+		print("   least health by the minute: %s" % " ".join(bot.low.keys().map(func(k: int) -> String: return "%d:%d%%" % [k, roundi(bot.low[k] * 100)])))
 	quit()

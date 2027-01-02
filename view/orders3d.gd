@@ -39,6 +39,7 @@ func _init(p: Node) -> void:
 # --- aiming ---
 
 func take_aim(a: Dictionary) -> void:
+	play.Sound.page("ui_take")
 	aim = a
 	_stuck = false
 
@@ -356,7 +357,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e is InputEventKey and e.pressed and not e.echo:
 			if play.hud.menu.waits != "":
 				play.hud.menu.caught(e)
-			elif play.hud.menu.page == "start" and play.hud.menu.start.key(e):
+			elif play.hud.menu.page == "start" and play.hud.menu.start.key(e) or play.hud.menu.page == "stand" and play.hud.menu.stand.key(e):
 				pass
 			elif e.keycode == KEY_ESCAPE or Keys.who(Keys.combo(e)) == "menu":
 				play.hud.menu.back()

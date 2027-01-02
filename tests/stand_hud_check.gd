@@ -1,8 +1,7 @@
 extends SceneTree
-## Last Stand's screen: hero, four skills, the tree at the lower right, clock, gates; keys and clicks. The mission is tools/hud/some_stand.gd.
+## Last Stand's screen: hero, four skills, the tree at the lower right, clock, gates; keys and clicks.
 ## godot --headless --path . -s tests/stand_hud_check.gd
 
-const Some := preload("res://tools/hud/some_stand.gd")
 const Brush := preload("res://view/hud/brush.gd")
 const Keys := preload("res://view/keys.gd")
 var bad := 0
@@ -17,14 +16,12 @@ func ok(yes: bool, what: String) -> void:
 
 func _init() -> void:
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()
-	board.setup.mode = "hunt"
+	board.setup.mode = "stand"
 	root.add_child(board)
 	await process_frame
 	board.set_process(false)
 	play = board.play
 	var w: RefCounted = board.world
-	Some.over(w)
-	play.begin()
 	stand = play.hunt
 	w.players[0].ore = 150.0
 	for i in 10:
@@ -41,6 +38,8 @@ func _init() -> void:
 			if not Rect2(Vector2.ZERO, Vector2(size)).grow(1.0).encloses(all[i].r) or all[i].r.intersects(hud.map_box):
 				wrong.append("%s %s" % [size, all[i].id])
 			for j in i:
+				if "nature" in [all[i].id, all[j].id]: # it lies on his picture
+					continue
 				if all[i].r.grow(-2.0).intersects(all[j].r) and not (all[i].id.begins_with("node_") and all[j].id.begins_with("node_") and all[i].r.grow(-3.0).intersects(all[j].r) == false):
 					wrong.append("%s %s on %s" % [size, all[i].id, all[j].id])
 	ok(wrong.is_empty(), "everything on the screen, and nothing on anything else %s" % ", ".join(wrong.slice(0, 5)))
@@ -55,29 +54,30 @@ func _init() -> void:
 	# buying
 	var ore: float = w.players[0].ore
 	_press(stand.tree, "node_e1")
-	ok(m.had.has("e1") and w.players[0].ore < ore, "one click buys what is lit")
+	ok(m.taken.has("e1") and w.players[0].ore < ore, "one click buys what is lit")
 	_press(stand.tree, "node_r3a")
-	ok(not m.had.has("r3a") and hud.over.said != "", "and says why it cannot the rest: " + hud.over.said)
+	ok(not m.taken.has("r3a") and hud.over.said != "", "and says why it cannot the rest: " + hud.over.said)
 	w.players[0].ore = 900.0
 	_key(KEY_W, true)
-	ok(m.had.has("w2"), "Ctrl+W buys the next step of W")
+	_key(KEY_W, true)
+	ok(m.taken.has("w2"), "Ctrl+W buys the next step of W")
 	_key(KEY_W, true, true)
-	ok(m.had.has("w3b") and not m.had.has("w3a"), "at the fork Ctrl+Shift takes the right one")
+	ok(m.taken.has("w3b") and not m.taken.has("w3a"), "at the fork Ctrl+Shift takes the right one")
 	ok(m.tree(w).filter(func(n: Dictionary) -> bool: return n.id == "w3a")[0].state == "shut", "and the other is shut")
 	_key(KEY_F, true)
-	ok(m.had.has("h2"), "Ctrl+F the next of his own")
+	ok(m.taken.has("h1"), "Ctrl+F the next of his own")
 	# casting
 	play.orders.mouse = Vector2(700, 300)
 	_key(KEY_Q)
-	ok(stand.arm.get("skill", "") == "q" and m.inner.ready_at.q <= w.tick, "Q takes it in hand, and no more")
+	ok(stand.arm.get("skill", "") == "q" and m.next.q <= w.tick, "Q takes it in hand, and no more")
 	_key(KEY_Q)
 	ok(stand.arm.is_empty(), "Q again puts it away")
 	_key(KEY_Q)
 	_click(MOUSE_BUTTON_RIGHT, Vector2(700, 300))
-	ok(stand.arm.is_empty() and m.inner.ready_at.q <= w.tick, "so does the right button")
+	ok(stand.arm.is_empty() and m.next.q <= w.tick, "so does the right button")
 	_key(KEY_Q)
 	_click(MOUSE_BUTTON_LEFT, Vector2(700, 300))
-	ok(stand.arm.is_empty() and m.inner.ready_at.q > w.tick, "a left click casts it")
+	ok(stand.arm.is_empty() and m.next.q > w.tick, "a left click casts it")
 	# the view
 	stand._process(0.05)
 	ok(stand.follows and Keys.fixed, "the view goes with him, and the edge of the screen leaves it alone")

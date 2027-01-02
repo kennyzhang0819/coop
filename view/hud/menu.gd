@@ -6,11 +6,14 @@ const Settings := preload("res://view/settings.gd")
 const Keys := preload("res://view/keys.gd")
 const Quality := preload("res://view/quality3d.gd")
 const Start := preload("res://view/hud/prepare.gd")
-const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
+const Stand := preload("res://view/stand/page.gd")
+const TABS := [["display", "Display"], ["sound", "Sound"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["colour", "Unit colour"], ["ground", "HUD ground"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
+	"sound": [["master", "Everything"], ["effects", "Effects"], ["music", "Music"]],
 	"controls": [["wasd", "Move the view with"], ["camera", "Speed of the view"], ["edges", "Screen edge moves the view"], ["follow", "View follows the hero"], ["by_place", "Keys of units and abilities"], ["quick", "Quick cast: on letting go of the key"], ["all_nodes", "Commanders have all their nodes"]],
 }
+const Sound := preload("res://view/sound/sound.gd")
 const WORDS := {"wasd": ["Arrow keys", "WASD and arrows"], "by_place": ["By letter", "Grid"]}
 const MOUSE := [["Click, box", "select; Shift adds"], ["Double click", "all of a kind on the screen"], ["Right click", "move, attack, rally"], ["Shift", "one order after another; five units at once"],
 	["Ctrl + digit", "make a group; Shift adds to it, Alt takes them from others"], ["Digit", "select it; twice: go there"], ["Alt + click", "ping; hold for more words"], ["Wheel, two fingers, pinch", "zoom; the middle button drags the view"],
@@ -23,6 +26,7 @@ var page := "" # one of TABS, or the first page
 var waits := "" # the action that is to get the next key pressed
 var said := "" # what came of the last one
 var start := Start.new(self)
+var stand := Stand.new(self) # the heroes of Last Stand, and how it went
 var greeting := false # the title, before the first game
 
 
@@ -38,6 +42,7 @@ func lay_out() -> void:
 func open(on: bool) -> void:
 	visible = on
 	start.gone()
+	stand.gone()
 	_forget()
 	if greeting and not on:
 		greeting = false
@@ -52,13 +57,14 @@ func open(on: bool) -> void:
 ## Escape: from a page back to the menu, from there back to the game.
 func back() -> void:
 	if page != "":
-		turn("")
+		turn("stand" if page == "start" else "")
 	elif not greeting:
 		open(false)
 
 
 func turn(to: String) -> void:
 	start.gone()
+	stand.gone()
 	page = "display" if to == "settings" else to
 	_forget()
 	spots.clear()
@@ -114,15 +120,16 @@ func end(how: String) -> void:
 
 func _draw() -> void:
 	spots.clear()
-	if page != "start":
+	if not page in ["start", "stand"]:
 		if not greeting or not start.backdrop(Color(0.78, 0.75, 0.74) if page == "" else Color(0.5, 0.48, 0.48)):
 			draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.05, 0.045, 0.04, 0.55))
 	match page:
-		"display", "controls": _settings()
+		"display", "sound", "controls": _settings()
 		"keys": _keys()
 		"mouse": _mouse()
 		"start": start.draw()
-		_: _title() if greeting else (_main() if over == "" else _end())
+		"stand": stand.draw()
+		_: _title() if greeting else (_main() if over == "" else (stand.draw_end() if hud.stands() else _end()))
 
 
 ## The sheet with its title; gives back [where the rows begin, the colours].
@@ -161,7 +168,7 @@ func _title() -> void:
 	Brush.long(self, "a_stroke", Rect2(mid - Vector2(wide / 2.0 + hud.px(150), hud.px(72)), Vector2(wide + hud.px(300), hud.px(144))), 150, 330)
 	Brush.text(self, mid, name_, big, Brush.GOLD, 0, true)
 	var y: float = mid.y + hud.px(104)
-	for q: Array in [["play", "Play", turn.bind("start")], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
+	for q: Array in [["play", "Play", turn.bind("stand")], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
 		var r := Rect2(mid.x - hud.px(105), y, hud.px(210), hud.px(44))
 		Brush.long(self, "a_slip", r, 60, 60)
 		_button(r, q[0], q[1], q[2], Brush.CREAM, 24 if q[0] == "play" else 20)
@@ -169,14 +176,18 @@ func _title() -> void:
 
 
 func again() -> void:
+	if hud.stands() and over != "" and Settings.start.hero == "random": # another one
+		stand.go()
+		return
 	hud.play.board.open(hud.play.board.name_of)
 
 
 ## Out of the game, to the page where one chooses the next.
 func leave() -> void:
 	over = ""
+	var heroes: bool = hud.stands()
 	greet()
-	turn("start")
+	turn("stand" if heroes else "start")
 
 
 ## To the page before a game, where the new point can be laid.
@@ -214,7 +225,7 @@ func _end() -> void:
 ## The sheet of a page of the settings with its tabs; gives back [sheet, colours, where the rows begin].
 func _tabbed(wide: float, tall: float) -> Array:
 	var s := _sheet("Settings", wide, tall + 166)
-	var each: float = hud.px(112)
+	var each: float = hud.px(100)
 	var x: float = s[0].get_center().x - each * TABS.size() / 2.0
 	var y: float = s[0].position.y + hud.px(62)
 	for t: Array in TABS:
@@ -241,6 +252,8 @@ func _settings() -> void:
 		var wide: float = hud.px(164)
 		if k == "colour":
 			_swatches(Vector2(right, y), v)
+		elif page == "sound":
+			_slider(Vector2(right, y), k, v)
 		elif v is bool:
 			var words: Array = WORDS.get(k, ["Off", "On"])
 			var act: Callable = hud.play.fullscreen if k == "full" else _change.bind(k, not v)
@@ -258,6 +271,28 @@ func _settings() -> void:
 		if Settings.wasd:
 			Brush.text(self, Vector2(x, foot), "W A S D only move the view. Attack is %s" % Keys.says(Keys.of_command("amove")), hud.font_px(16), s[1][1])
 		_button(Rect2(s[0].end.x - hud.px(164), foot - hud.px(17), hud.px(130), hud.px(34)), "usual_controls", "All defaults", _usual_controls, s[1][2], 17)
+
+
+## Ten steps to press; the last before the first is silence.
+func _slider(at: Vector2, k: String, now: float) -> void:
+	var all: Array = Settings.CHOICES[k]
+	var each: float = hud.px(20)
+	for i in all.size():
+		var r := Rect2(at.x - hud.px(48) - (all.size() - i) * each, at.y - hud.px(17), each, hud.px(34))
+		var high: float = hud.px(5) + hud.px(1.7) * i
+		var on: bool = now > 0.0 and i > 0 and all[i] <= now + 0.01
+		var lit: int = hud.state(k + str(i), r)
+		draw_rect(Rect2(r.position.x + hud.px(3), at.y + hud.px(10) - high, each - hud.px(6), high), Brush.GOLD if on else Color(Brush.CREAM, 0.6 if lit > 0 else 0.25))
+		spots.append({"r": r, "id": k + str(i), "act": _set_loud.bind(k, all[i])})
+	Brush.text(self, Vector2(at.x, at.y), "Off" if now <= 0.0 else "%d%%" % roundi(now * 100), hud.font_px(18), Brush.GOLD, 1, true)
+
+
+func _set_loud(k: String, v: float) -> void:
+	Settings.set_to(k, v)
+	Sound.loud()
+	queue_redraw()
+	if k != "music":
+		Sound.page("gun") # to hear how loud that is
 
 
 ## The colours one's units can have, the chosen one in a ring.
