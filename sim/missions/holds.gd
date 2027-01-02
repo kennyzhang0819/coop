@@ -21,7 +21,7 @@ func add(w: RefCounted, name: String, size: String, tier: int, at: Vector2, face
 	var s: Dictionary = d.sizes[size]
 	if face == INF:
 		face = _front(w, at)
-	var h := {"id": 0, "name": name, "size": size, "tier": tier, "at": at, "r": float(s.r), "face": face, "guns": [], "houses": [], "hedge": [], "squads": [], "boss": 0, "most": 0, "again": 0, "seen": false, "taken": false, "hot": -999}
+	var h := {"id": 0, "name": name, "size": size, "tier": tier, "at": at, "r": float(s.r), "face": face, "guns": [], "houses": [], "hedge": [], "squads": [], "road": "", "boss": 0, "most": 0, "again": 0, "seen": false, "taken": false, "hot": -999}
 	_clear_camps(w, at, h.r + 5.0)
 	for q: Array in s.houses:
 		_put(w, h.houses, q, h)
@@ -44,7 +44,7 @@ func add(w: RefCounted, name: String, size: String, tier: int, at: Vector2, face
 	var i := 0
 	for q: Array in s.squads:
 		var n: int = mini(kinds.size() - i, ceili(h.most * float(q[2])))
-		var g: Dictionary = w.mission.foe.muster(w, Foe.GUARD, kinds.slice(i, i + n), w.near_free(place(h, q[0], q[1])))
+		var g: Dictionary = w.mission.foe.muster(w, Foe.GUARD, kinds.slice(i, i + n), w.near_free(place(h, q[0], q[1])), 1.25)
 		g["leash"] = float(d.leash)
 		g["sleeps"] = true
 		i += n
@@ -241,6 +241,14 @@ func _take(w: RefCounted, h: Dictionary) -> void:
 
 static func _titled(h: Dictionary) -> String:
 	return h.name.left(1).to_upper() + h.name.substr(1)
+
+
+## How much of a wave still comes by a road: each stronghold taken on it makes it weaker, at most by half.
+func road_left(road: String) -> float:
+	var on: Array = all.filter(func(h: Dictionary) -> bool: return h.road == road and road != "")
+	if on.is_empty():
+		return 1.0
+	return 1.0 - 0.5 * on.filter(func(h: Dictionary) -> bool: return h.taken).size() / float(on.size())
 
 
 func taken() -> int:

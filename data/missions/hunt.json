@@ -6,7 +6,7 @@
 "minutes": "12 to 15",
 "text": "The Blight has dug in across the works. Break its strongholds one after the other, and the heart at the end.",
 "aims": ["Take the heart on the casting floor", "Keep your hall standing", "Bonus: take every stronghold"],
-"hold_bodies": 0.85,
+"hold_bodies": 0.6,
 "holds": [
 {"name": "the yard below the hill", "at": ["foot of ramp 2", 8, 9], "size": "small", "tier": 1},
 {"name": "the coke dock", "at": ["the coke dock", 0, -4], "size": "small", "tier": 2, "boss": "howler"},

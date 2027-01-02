@@ -30,8 +30,10 @@ static func make(what: String) -> RefCounted:
 func begin(w: RefCounted) -> void:
 	foe = Foe.new(w)
 	_begin(w)
-	for q: Dictionary in d.get("holds", []):
-		var h: Dictionary = holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]), deg_to_rad(float(q.face)) if q.has("face") else INF)
+	var fixed: Array = d.holds if d.get("holds", []) is Array else []
+	for q: Dictionary in _of_map(w) if d.get("holds") is String else fixed: # "map": those the map has places for
+		var h: Dictionary = holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]) if q.at[0] is String else Vector2(q.at[0], q.at[1]), deg_to_rad(float(q.face)) if q.has("face") else INF)
+		h.road = q.get("road", "")
 		if q.has("boss"):
 			holds.give_boss(w, h, q.boss, float(q.get("boss_hp", {}).get(w.difficulty, 1.0)))
 	_fortified(w)
@@ -91,6 +93,11 @@ func strongholds(w: RefCounted) -> Array:
 ## A stronghold was taken.
 func held(_w: RefCounted, _h: Dictionary) -> void:
 	pass
+
+
+## The strongholds of the map, each with what the mission's `hold_more` {name: {...}} says of it.
+func _of_map(w: RefCounted) -> Array:
+	return w.map.get("strongholds", []).map(func(q: Dictionary) -> Dictionary: return q.merged(d.get("hold_more", {}).get(q.name, {}), true))
 
 
 ## All strongholds of the JSON (`holds`) stand now.
