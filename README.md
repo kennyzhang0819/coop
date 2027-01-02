@@ -10,6 +10,7 @@ With [Godot 4.8](https://github.com/godotengine/godot/releases/tag/4.8-stable) (
 
     godot --path .                                  # the game's sandbox: build, train, fight. -- map=mesa me=shepherd ore=5000 oil=5000
     godot --path . res://scenes/demo.tscn           # the showcase: battles, parades and bases at the press of a button
+    godot --path . res://scenes/sounds.tscn         # every sound by its name, one after the other; B marks a bad one
     sh tests/all.sh                                 # every check, about a minute (three the first time)
 
 Nothing has to be imported or built. The first time a map opens it is built and its pictures are packed and kept, which takes up to two minutes; later it takes some seconds, and after an update a little more for what has changed.

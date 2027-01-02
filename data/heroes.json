@@ -12,9 +12,9 @@
  "play":"Fights in the middle of the swarm",
  "text":"A great maw that grows with every kill and heals from enemies that die near it.",
  "nature":{"name":"Devour","icon":"h_maw","text":"Every kill makes it larger and stronger. Enemies that die within range 8 heal it."},
- "unit":{"hp":1400,"speed":4.9,"regen":8,"armor":3,"w":{"d":55,"cd":0.55,"r":1.5,"cleave":[2.0,0.6]}},
+ "unit":{"hp":1400,"speed":4.9,"regen":4,"armor":1,"risk":8.0,"w":{"d":55,"cd":0.55,"r":1.5,"cleave":[2.0,0.6]}},
  "grow":{"step":40,"more":22,"most":20,"hp":0.07,"dmg":0.06,"size":[0.95,0.035]},
- "eats":{"r":8,"heal":0.006},
+ "eats":{"r":8,"heal":0.003},
  "skills":{
   "q":{"name":"Pounce","icon":"h_pounce","cd":5,"shape":"leap","text":"Leap to a point, dealing 120 damage and stunning enemies for 0.8 s.","range":11,"r":3.2,"wait":0.0,"flight":0.38,"dmg":120,"stun":0.8},
   "w":{"name":"Spew","icon":"h_spew","cd":8,"shape":"cone","text":"Deal 90 damage to enemies in a cone and slow them by 50% for 3 s.","range":9,"arc":85,"wait":0.15,"dmg":90,"slow":3.0},
@@ -51,7 +51,7 @@
  "play":"Aims from far behind the wall",
  "text":"A great floating eye. Everything it looks at takes more damage.",
  "nature":{"name":"Gaze","icon":"h_gaze","text":"Enemies in front of you within range 12 take 25% more damage from you and all allies. Two small eyes shoot beside you."},
- "unit":{"hp":750,"speed":4.6,"regen":6,"armor":1,"w":{"d":48,"cd":0.6,"r":9}},
+ "unit":{"hp":750,"speed":4.6,"regen":4,"armor":0,"risk":2.0,"w":{"d":48,"cd":0.6,"r":9}},
  "gaze":{"r":12,"arc":70,"more":0.25},
  "eyes":2,
  "skills":{
@@ -90,7 +90,7 @@
  "play":"Drowns the swarm in Puffs",
  "text":"A walking mushroom that is never alone. Puffs grow where enemies die.",
  "nature":{"name":"Spores","icon":"h_puff","text":"Every third enemy that dies within range 14 grows a Puff. Puffs follow you, fight, and explode when they die. Up to 12."},
- "unit":{"hp":1000,"speed":4.5,"regen":8,"armor":2,"w":{"d":42,"cd":0.65,"r":3,"cleave":[1.6,0.5]}},
+ "unit":{"hp":1000,"speed":4.5,"regen":4,"armor":1,"risk":2.5,"w":{"d":42,"cd":0.65,"r":3,"cleave":[1.6,0.5]}},
  "puffs":{"kind":"puff","each":3,"r":14,"most":12,"time":40,"hp":110,"dmg":14,"burst":45,"burst_r":1.9},
  "skills":{
   "q":{"name":"Cap","icon":"h_cap","cd":4.5,"shape":"point","text":"Throw a cap that deals 110 damage where it lands and grows a Puff there.","range":11,"r":2.8,"wait":0.1,"flight":0.4,"dmg":110,"puffs":1},
