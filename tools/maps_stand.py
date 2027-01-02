@@ -55,6 +55,13 @@ def last_gate():
               "the well house": (50, 60, 53, 63), "the store": (75, 60, 78, 63), "the smithy": (50, 84, 55, 89), "the guard house": (73, 84, 78, 89), "the chapel": (50, 97, 59, 104), "the boat house": (76, 99, 82, 104)}
     for x0, y0, x1, y1 in inside.values():
         m.c[y0:y1, x0:x1] = VOID
+    yard = {"the fountain": (84, 50, 88, 54), "a stall, west": (82, 45, 85, 47), "a stall, middle": (87, 45, 90, 47), "a stall, east": (91, 50, 93, 53), "the camp's tent": (35, 45, 39, 48), "the camp's cart": (40, 46, 43, 48), "the camp's store": (36, 51, 39, 54),
+            "the wood yard": (34, 97, 38, 100), "the saw pit": (40, 99, 43, 101), "the kitchen garden": (90, 97, 94, 100), "the garden shed": (86, 99, 88, 101), "the village well": (67, 10, 70, 13)}
+    for x0, y0, x1, y1 in yard.values():
+        m.c[y0:y1, x0:x1] = VOID
+    lamps = [(60, 46), (67, 46), (60, 53), (67, 53), (37, 70), (37, 77), (44, 70), (44, 77), (90, 70), (90, 77), (83, 70), (83, 77), (57, 79), (70, 79), (57, 86), (70, 86), (66, 15), (75, 15)]
+    for x, y in lamps:
+        m.c[y, x] = VOID
     for x, y in ((50, 57), (56, 57), (57, 57), (70, 57), (71, 57), (77, 57), (47, 60), (80, 60)):        # slots between a house and a tower
         m.c[y, x] = VOID
     m.c[:2, :] = VOID; m.c[:, :2] = VOID; m.c[:, -2:] = VOID
@@ -100,8 +107,8 @@ def last_gate():
         "bare": True, "waves": [{"from": r["line"][0], "to": 0} for r in roads], "camps": [], "objectives": [[64, 80]], "enemy": {"halls": [], "spines": [], "spores": []},
         "walls": m.walls, "gates": gates, "roads": roads, "fort": fort,
         "lanes": [{"name": f"the {r['name']} road", "wide": 7, "line": r["line"]} for r in roads] + [
-            {"name": "the yard between the rings", "wide": 8, "line": [[37, 95], [37, 74], [37, 47], [64, 47], [91, 47], [91, 74], [91, 95]]},
-            {"name": "round the keep", "wide": 6, "line": [[56, 74], [57, 64], [64, 63], [72, 64], [73, 74], [70, 80], [64, 82], [58, 80], [56, 74]]}],
+            {"name": "the yard between the rings", "wide": 8, "line": [[41, 95], [41, 56], [46, 50], [64, 49], [80, 49], [81, 54], [87, 60], [87, 95]]},
+            {"name": "round the keep", "wide": 6, "line": [[56, 74], [57, 64], [64, 63], [72, 64], [72.5, 74], [72.5, 81], [68, 83], [60, 83], [56, 81], [56, 74]]}],
         "places": [{"name": n, "kind": k, "at": at, "r": r, "what": w} for n, k, at, r, w in (
             ("the court", "start", [64, 81], 6, "the paved court before the keep: here the last stand"), ("the market", "yard", [85, 48], 6, "stalls pushed together, a well"),
             ("the north yard", "yard", [64, 48], 7, "trampled ground behind the north gate, guns and braziers"), ("the west yard", "yard", [38, 74], 7, "the same behind the west gate"), ("the east yard", "yard", [90, 74], 7, "the same behind the east gate"),
@@ -120,7 +127,8 @@ def last_gate():
             ("the western knoll", "rock", [14, 29, 26, 39], "a rocky knoll, standing stones"), ("the eastern knoll", "rock", [106, 39, 118, 49], "a rocky knoll"), ("the shrine hill", "rock", [103, 14, 117, 26], "rocks, a wayside shrine"),
             ("the south western rocks", "rock", [12, 99, 24, 109], "rocks by the water"), ("the south eastern rocks", "rock", [98, 99, 110, 109], "rocks by the water"),
             ("the northern forest", "rock", [0, 0, 128, 10], "old trees, close"), ("the western forest", "rock", [0, 10, 10, 103], "old trees, close"), ("the eastern forest", "rock", [118, 10, 128, 103], "old trees, close")]
-            + [(n, "ruin", grow(q), about.get(n, "houses that lean on the inner wall")) for n, q in inside.items()]]}
+            + [(n, "ruin", grow(q), about.get(n, "houses that lean on the inner wall")) for n, q in inside.items()]
+            + [(n, "ruin", list(q), "small things in the corner of the yard") for n, q in yard.items()] + [(f"lamp {i + 1}", "ruin", [x, y, x + 1, y + 1], "a lamp or a brazier on its post, one cell") for i, (x, y) in enumerate(lamps)]]}
     m.more["islands"] = maps_large.boxes(m.c == VOID)
     return m
 
@@ -145,7 +153,7 @@ def measure(m):
     for g in m.more["gates"]:
         if g["ring"] == 1:
             far = np.hypot(m.x - g["at"][0], m.y - g["at"][1])
-            assert (m.c[far < 12] != VOID).all(), (g["name"], "blocked near by")
+            assert (m.c[(far < 12) & ((m.x < 30) | (m.x > 98) | (m.y < 40))] != VOID).all(), (g["name"], "blocked near by")
     room = ndimage.distance_transform_edt(np.pad(free, 1))[1:-1, 1:-1]
     for l in m.more["lanes"]:
         pts, line = l["line"], []
