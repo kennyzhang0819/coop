@@ -33,7 +33,7 @@ def auger():
         a = mix(tile(c, "#a08d72"), tile(c, "#d3c19c"), step(-0.1, 0.25, c.N[:, 2]))
         a = a * (1 + 0.16 * hand(c.P, 0.16, 8))[:, None]
         return plain(c, a, 0.8, edge="#eadfc2", edgy=0.45)
-    out.append(limb(path, rad, (5, 40), (16, 260), thread).on("auger").set(name="thread", dens=0.9))
+    out.append(limb(path, rad, (8, 52), (16, 260), thread).on("auger").set(name="thread", dens=0.9))
     return out
 
 
@@ -60,11 +60,11 @@ def key():
         return plain(c, a, 0.7, edge=NUT_PALE, edgy=0.35)
     out = []
     for q, s in ((1, "L"), (-1, "R")):
-        out.append(ball(1.0, 10, 40, nut).scale(0.200, 0.185, 0.175).move(*(NUT + (q * 0.145, 0, 0.02))).on("spin").set(name="nut", dens=1.0))
+        out.append(ball(1.0, 14, 40, nut).scale(0.200, 0.185, 0.175).move(*(NUT + (q * 0.145, 0, 0.02))).on("spin").set(name="nut", dens=1.0))
         o = NUT + V(q * 0.20, 0, 0.09)
         p = [o, o + (q * 0.16, -q * 0.03, 0.18), o + (q * 0.38, -q * 0.07, 0.34), o + (q * 0.60, -q * 0.15, 0.42)]
         n = norm(V(-q * 0.42, -q * 0.50, 0.80))       # pitched as a propeller is
-        out.append(leaf(p, 0.33, [n, n, n, n], cup=0.22, keel=0.06, profile=[0.24, 0.42, 0.72, 0.96, 1.0, 0.82, 0.22], thick=0.034, lo=(6, 7), puff=0, veins=6, skin=wing(q)).on(f"wing.{s}").set(name="wing", dens=1.3))
+        out.append(leaf(p, 0.33, [n, n, n, n], cup=0.22, keel=0.06, profile=[0.24, 0.42, 0.72, 0.96, 1.0, 0.82, 0.22], thick=0.034, lo=(7, 9), puff=0, veins=6, skin=wing(q)).on(f"wing.{s}").set(name="wing", dens=1.3))
         # its thick edge, as a real one has
         rib = [o + (-q * 0.03, 0, -0.04)] + [x + np.cross(n, norm(p[-1] - p[0])) * y for x, y in zip(p[1:], (-0.13 * q, -0.27 * q, -0.10 * q))]
         out.append(limb(rib, [0.060, 0.046, 0.034, 0.012], (5, 6), (16, 60), spike("#a89a68", NUT_COL, 0.25), up=(0.1, 1, 0)).on(f"wing.{s}").set(name="rib", dens=0.9))
