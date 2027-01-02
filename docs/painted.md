@@ -10,7 +10,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak, [drop pod](images/units/pod.jpg).
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Ore Drill, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Ore Drill, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault, and [the fortress of the last stand](images/units/fortress.jpg): its walls, gates, towers and keep. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
@@ -22,7 +22,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg). Foes with a name: [Bellbreaker](images/units/bellbreaker.jpg), [Tall One](images/units/tall_one.jpg), [Gravekite](images/units/gravekite.jpg), [Swollen One](images/units/swollen_one.jpg), [Howler](images/units/howler.jpg).
 
-**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
+**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)), and what stands in its [strongholds](images/units/stronghold.jpg): Bone Hedge, Tooth Row, Moth Lamp, Grave Mortar.
 
 **Guards of the camps, units.** Painted: Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg).
 
@@ -370,6 +370,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
 | Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
 | Ore Drill | an iron woodpecker on a post behind the crystals, its beak is the drill | the gold key in its back that winds it; the post, splinted with rope | `work`: three quick knocks, it leans in and drills while blue chips fly, draws back and looks. `idle`: it sits up, the key still, for when the patch is empty or the hall is gone. `death`: the post breaks, its beak sticks in the ground, the key flies off. All of it stands at the back of its 2 by 1 cells, or the crystals would be hidden |
+| The fortress (`fort_kit.py`; `fort_wall`, `fort_gate`, `fort_tower`, `old_wall`, `old_gate`, `old_tower`, `fort_keep`) | a wall of loose stones from the start, that only look like one | the beacon on the keep: as long as it burns somebody holds | `crack`, `breach`, `death`, one after the other as health falls under two thirds, one third, nothing (`view/breaks3d.gd`); its rubble stays. `open`, `open1`, `open2` of a gate and `attack`, `attack_1`, `attack_2` of a tower are the same clips in each stage. The outer ring is pale squared stone, the inner one older, rounder, with moss. Made once, front to the camera, and turned to `u.face` |
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. Who shoots from inside shoots out of the gun nearest to his foe, or over the wall on that side (`_slit` in `view/units3d.gd`). `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf: two sheets back to back (`leaf`, `over`), which lie like the pages on either side and go back unseen inside the book. `death`: the hall sinks under the book, the quill falls like a mast |
@@ -406,6 +407,12 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | Blight Den | a giant who was mourned | charcoal shroud, candle wax, moss | the tongue and two pennants |
 | Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
 | Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
+| Bone Hedge | box hedge round a churchyard, clipped by somebody who has left his shears in it | thigh bones for stakes, ribs woven through, skulls for leaves | the band of a hat, in one of three looks |
+| Tooth Row | the false teeth a giant took out for the night | old pink gums, yellowed enamel, one of gold, brass springs | the doily on his night table |
+| Moth Lamp | the lamplighter's arm, which still holds the lantern up | slate coat, old iron, pale moths | the cuff |
+| Grave Mortar | somebody buried with his feet to the enemy | a coffin of brown wood between two headstones, a pit, skulls | the pall over the lid |
+
+The last four are built for many on a screen: 2000 to 3300 triangles and half a megabyte of pictures each. One knows them by their outlines: a pale block, a wide mouth, a light on a tall arm, a box that looks up. The hedge is alike on all four sides, so rows join either way.
 | Grub Hole | a well | wet stone and pale grub | the rag on the well rope |
 | Tower against who walks | a fisherman | sea green oilskin, grey planks, pond water | the sou'wester |
 | Tower against who flies | a scarecrow | brown checks, straw, a gourd, old felt | the scarf |
