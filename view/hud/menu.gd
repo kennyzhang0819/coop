@@ -6,6 +6,7 @@ const Settings := preload("res://view/settings.gd")
 const Keys := preload("res://view/keys.gd")
 const Quality := preload("res://view/quality3d.gd")
 const Start := preload("res://view/hud/prepare.gd")
+const Stand := preload("res://view/stand/page.gd")
 const TABS := [["display", "Display"], ["controls", "Controls"], ["keys", "Keys"], ["mouse", "Mouse"]]
 const ROWS := {
 	"display": [["full", "Full screen"], ["quality", "Quality"], ["scale", "Render scale"], ["hud", "HUD size"], ["colour", "Unit colour"], ["ground", "HUD ground"], ["motion", "Motion of the HUD"], ["letters", "Key letters under commands"]],
@@ -23,6 +24,7 @@ var page := "" # one of TABS, or the first page
 var waits := "" # the action that is to get the next key pressed
 var said := "" # what came of the last one
 var start := Start.new(self)
+var stand := Stand.new(self) # the heroes of Last Stand, and how it went
 var greeting := false # the title, before the first game
 
 
@@ -38,6 +40,7 @@ func lay_out() -> void:
 func open(on: bool) -> void:
 	visible = on
 	start.gone()
+	stand.gone()
 	_forget()
 	if greeting and not on:
 		greeting = false
@@ -52,13 +55,14 @@ func open(on: bool) -> void:
 ## Escape: from a page back to the menu, from there back to the game.
 func back() -> void:
 	if page != "":
-		turn("")
+		turn("stand" if page == "start" else "")
 	elif not greeting:
 		open(false)
 
 
 func turn(to: String) -> void:
 	start.gone()
+	stand.gone()
 	page = "display" if to == "settings" else to
 	_forget()
 	spots.clear()
@@ -114,7 +118,7 @@ func end(how: String) -> void:
 
 func _draw() -> void:
 	spots.clear()
-	if page != "start":
+	if not page in ["start", "stand"]:
 		if not greeting or not start.backdrop(Color(0.78, 0.75, 0.74) if page == "" else Color(0.5, 0.48, 0.48)):
 			draw_rect(Rect2(Vector2.ZERO, hud.view), Color(0.05, 0.045, 0.04, 0.55))
 	match page:
@@ -122,7 +126,8 @@ func _draw() -> void:
 		"keys": _keys()
 		"mouse": _mouse()
 		"start": start.draw()
-		_: _title() if greeting else (_main() if over == "" else _end())
+		"stand": stand.draw()
+		_: _title() if greeting else (_main() if over == "" else (stand.draw_end() if hud.stands() else _end()))
 
 
 ## The sheet with its title; gives back [where the rows begin, the colours].
@@ -161,7 +166,7 @@ func _title() -> void:
 	Brush.long(self, "a_stroke", Rect2(mid - Vector2(wide / 2.0 + hud.px(150), hud.px(72)), Vector2(wide + hud.px(300), hud.px(144))), 150, 330)
 	Brush.text(self, mid, name_, big, Brush.GOLD, 0, true)
 	var y: float = mid.y + hud.px(104)
-	for q: Array in [["play", "Play", turn.bind("start")], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
+	for q: Array in [["play", "Play", turn.bind("stand")], ["settings", "Settings", turn.bind("settings")], ["quit", "Quit", func() -> void: get_tree().quit()]]:
 		var r := Rect2(mid.x - hud.px(105), y, hud.px(210), hud.px(44))
 		Brush.long(self, "a_slip", r, 60, 60)
 		_button(r, q[0], q[1], q[2], Brush.CREAM, 24 if q[0] == "play" else 20)
@@ -169,14 +174,18 @@ func _title() -> void:
 
 
 func again() -> void:
+	if hud.stands() and over != "" and Settings.start.hero == "random": # another one
+		stand.go()
+		return
 	hud.play.board.open(hud.play.board.name_of)
 
 
 ## Out of the game, to the page where one chooses the next.
 func leave() -> void:
 	over = ""
+	var heroes: bool = hud.stands()
 	greet()
-	turn("start")
+	turn("stand" if heroes else "start")
 
 
 ## To the page before a game, where the new point can be laid.

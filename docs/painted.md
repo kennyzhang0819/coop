@@ -22,7 +22,7 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg). Foes with a name: [Bellbreaker](images/units/bellbreaker.jpg), [Tall One](images/units/tall_one.jpg), [Gravekite](images/units/gravekite.jpg), [Swollen One](images/units/swollen_one.jpg), [Howler](images/units/howler.jpg).
 
-**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)).
+**Blight and the missions', buildings.** Painted: Wound, Blight Den, Blighted Tavern, Blighted Shop, Grub Hole, Old Bell, its two towers ([the angler](images/units/blight_spine.jpg), [the scarecrow](images/units/blight_spore.jpg)), and what stands in its [strongholds](images/units/stronghold.jpg): Bone Hedge, Tooth Row, Moth Lamp, Grave Mortar.
 
 **Guards of the camps, units.** Painted: Moor Bull (from the Rhino), Moor Wolf (from the Dire Wolf); no owner's colour, moss instead: [a camp](images/units/camp_bull.jpg). [Bog Hexer](images/units/bog_hexer.jpg), [Bog Imp](images/units/bog_imp.jpg), [Stone Brothers](images/units/stone_brother.jpg).
 
@@ -408,6 +408,12 @@ The badge is small, 5 to 10 percent: they are the foe wherever one meets them, k
 | Blight Den | a giant who was mourned | charcoal shroud, candle wax, moss | the tongue and two pennants |
 | Blighted Tavern | a house with a guest still in it | limewash, black timber, mossy thatch | the inn sign |
 | Blighted Shop | a grocer's | peeled bottle green boards | the awning's edge |
+| Bone Hedge | box hedge round a churchyard, clipped by somebody who has left his shears in it | thigh bones for stakes, ribs woven through, skulls for leaves | the band of a hat, in one of three looks |
+| Tooth Row | the false teeth a giant took out for the night | old pink gums, yellowed enamel, one of gold, brass springs | the doily on his night table |
+| Moth Lamp | the lamplighter's arm, which still holds the lantern up | slate coat, old iron, pale moths | the cuff |
+| Grave Mortar | somebody buried with his feet to the enemy | a coffin of brown wood between two headstones, a pit, skulls | the pall over the lid |
+
+The last four are built for many on a screen: 2000 to 3300 triangles and half a megabyte of pictures each. One knows them by their outlines: a pale block, a wide mouth, a light on a tall arm, a box that looks up. The hedge is alike on all four sides, so rows join either way.
 | Grub Hole | a well | wet stone and pale grub | the rag on the well rope |
 | Tower against who walks | a fisherman | sea green oilskin, grey planks, pond water | the sou'wester |
 | Tower against who flies | a scarecrow | brown checks, straw, a gourd, old felt | the scarf |

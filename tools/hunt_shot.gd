@@ -1,8 +1,7 @@
 extends SceneTree
-## Pictures of the hunt as the script plays it: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20 --resolution 1600x900 --path . -s tools/hunt_shot.gd --
-## pack=0 mode=hunt out=<dir> [seed=1] at=20,45:q,90:3,130:cards  each: a second of the game, and what is in hand (q w e r, 1 to 5), or `cards`, or the `sign` that they wait.
+## Pictures of the hunt, or of the stand, as the script plays it: xvfb-run -a -s "-screen 0 1600x900x24" godot --fixed-fps 20 --resolution 1600x900 --path . -s tools/hunt_shot.gd --
+## pack=0 mode=hunt|stand [me=hunger] out=<dir> [seed=1] at=20,45:q,90:3,130:cards  each: a second of the game, and what is in hand (q w e r, 1 to 5), or `cards`, or the `sign` that they wait.
 
-const Bot := preload("res://tools/hunt_bot.gd")
 var said := {"out": "/tmp/hunt", "at": "20"}
 var board: Node
 
@@ -17,7 +16,8 @@ func _init() -> void:
 	board.set_process(false)
 	board.cam.set_process(false)
 	DirAccess.make_dir_recursive_absolute(said.out)
-	var bot := Bot.new()
+	var stand: bool = board.setup.mode == "stand"
+	var bot: RefCounted = load("res://tools/hero_bot.gd" if stand else "res://tools/hunt_bot.gd").new()
 	var w: RefCounted = board.world
 	var play: Node = board.play
 	for q: String in said.at.split(","):
@@ -43,7 +43,7 @@ func _init() -> void:
 				w.mission.offer(w)
 			play.hunt.open = hand == "cards"
 		elif hand != "" and h != null:
-			play.hunt.arm = {"skill": hand} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind}
+			play.hunt.arm = {"skill": hand} if stand or hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind}
 			play.orders.mouse = board.cam.unproject_position(Vector3(h.pos.x + 5.0, board.cam.height, h.pos.y - 2.0))
 		play.marks.draw(0.05)
 		play.hunt.bar.queue_redraw()
@@ -55,7 +55,8 @@ func _init() -> void:
 		root.get_texture().get_image().save_png("%s/%s.png" % [said.out, q.replace(":", "_")])
 		print(q, " ", w.state, " ", h.pos if h != null else Vector2.ZERO)
 		play.hunt.arm = {}
-		play.hunt.open = false
-		w.mission.offers.clear()
+		if not stand:
+			play.hunt.open = false
+			w.mission.offers.clear()
 	RenderingServer.render_loop_enabled = true
 	quit()

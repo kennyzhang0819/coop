@@ -1,121 +1,106 @@
 extends SceneTree
-## Last Stand's screen: hero, four skills, the tree at the lower right, clock, gates; keys and clicks. The mission is tools/hud/some_stand.gd.
-## godot --headless --path . -s tests/stand_check.gd
+## godot --headless --path . -s tests/stand_check.gd -- part=rules | part=idle
+## Last Stand (docs/stand.md): a fortress that stands, enemies who come by the roads, elites and their traits, what is told when a gate
+## breaks; with nobody who plays it falls in the time it should.
 
-const Some := preload("res://tools/hud/some_stand.gd")
-const Brush := preload("res://view/hud/brush.gd")
-const Keys := preload("res://view/keys.gd")
+const World := preload("res://sim/world.gd")
 var bad := 0
-var play: Node
-var stand: Control
 
 
 func ok(yes: bool, what: String) -> void:
 	print("ok    " if yes else "FAIL  ", what)
-	bad += int(not yes)
+	bad += 0 if yes else 1
+
+
+func game(more := {}) -> World:
+	var w := World.new()
+	w.begin({"game": "stand", "land": "stand", "commanders": [], "seed": 1, "difficulty": "normal"}.merged(more))
+	return w
+
+
+func run(w: World, seconds: float) -> Array:
+	var heard: Array = []
+	for i in int(seconds * 20):
+		w.step()
+		heard.append_array(w.events)
+	return heard
+
+
+func of(heard: Array, e: String) -> Array:
+	return heard.filter(func(q: Dictionary) -> bool: return q.e == e)
 
 
 func _init() -> void:
-	var board: Node = load("res://scenes/main3d.tscn").instantiate()
-	board.setup.mode = "hunt"
-	root.add_child(board)
 	await process_frame
-	board.set_process(false)
-	play = board.play
-	var w: RefCounted = board.world
-	Some.over(w)
-	play.begin()
-	stand = play.hunt
-	w.players[0].ore = 150.0
-	for i in 10:
-		w.step()
-	var hud: CanvasLayer = play.hud
-	var wrong: Array = []
-	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1728, 1117), Vector2i(2560, 1080), Vector2i(1024, 768)]:
-		root.size = size
-		await _frames()
-		var all: Array = [] # what can be pressed
-		for part: Control in stand.parts:
-			all.append_array(part.spots)
-		for i in all.size():
-			if not Rect2(Vector2.ZERO, Vector2(size)).grow(1.0).encloses(all[i].r) or all[i].r.intersects(hud.map_box):
-				wrong.append("%s %s" % [size, all[i].id])
-			for j in i:
-				if all[i].r.grow(-2.0).intersects(all[j].r) and not (all[i].id.begins_with("node_") and all[j].id.begins_with("node_") and all[i].r.grow(-3.0).intersects(all[j].r) == false):
-					wrong.append("%s %s on %s" % [size, all[i].id, all[j].id])
-	ok(wrong.is_empty(), "everything on the screen, and nothing on anything else %s" % ", ".join(wrong.slice(0, 5)))
-	root.size = Vector2i(1280, 720)
-	await _frames()
-	var m: RefCounted = w.mission
-	ok(["q", "w", "e", "r", "hero"].all(func(k: String) -> bool: return stand.bar.spots.any(func(s: Dictionary) -> bool: return s.id == k)), "the hero and his four skills")
-	ok(stand.tree.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("node_")).size() == m.tree(w).size(), "every node of his tree")
-	ok(m.tree(w).all(func(n: Dictionary) -> bool: return Brush.tex("icons/" + n.icon) != null and stand.tree.tip(n).name != ""), "each has its picture and says what it is")
-	ok(stand.top.spots.filter(func(s: Dictionary) -> bool: return s.id.begins_with("defence_")).size() == 4, "three gates and the keep")
-	ok(not hud.goals.visible and not hud.card.visible and hud.powers().is_empty() and hud.stock().is_empty(), "and nothing of the other screen")
-	# buying
-	var ore: float = w.players[0].ore
-	_press(stand.tree, "node_e1")
-	ok(m.had.has("e1") and w.players[0].ore < ore, "one click buys what is lit")
-	_press(stand.tree, "node_r3a")
-	ok(not m.had.has("r3a") and hud.over.said != "", "and says why it cannot the rest: " + hud.over.said)
-	w.players[0].ore = 900.0
-	_key(KEY_W, true)
-	ok(m.had.has("w2"), "Ctrl+W buys the next step of W")
-	_key(KEY_W, true, true)
-	ok(m.had.has("w3b") and not m.had.has("w3a"), "at the fork Ctrl+Shift takes the right one")
-	ok(m.tree(w).filter(func(n: Dictionary) -> bool: return n.id == "w3a")[0].state == "shut", "and the other is shut")
-	_key(KEY_F, true)
-	ok(m.had.has("h2"), "Ctrl+F the next of his own")
-	# casting
-	play.orders.mouse = Vector2(700, 300)
-	_key(KEY_Q)
-	ok(stand.arm.get("skill", "") == "q" and m.inner.ready_at.q <= w.tick, "Q takes it in hand, and no more")
-	_key(KEY_Q)
-	ok(stand.arm.is_empty(), "Q again puts it away")
-	_key(KEY_Q)
-	_click(MOUSE_BUTTON_RIGHT, Vector2(700, 300))
-	ok(stand.arm.is_empty() and m.inner.ready_at.q <= w.tick, "so does the right button")
-	_key(KEY_Q)
-	_click(MOUSE_BUTTON_LEFT, Vector2(700, 300))
-	ok(stand.arm.is_empty() and m.inner.ready_at.q > w.tick, "a left click casts it")
-	# the view
-	stand._process(0.05)
-	ok(stand.follows and Keys.fixed, "the view goes with him, and the edge of the screen leaves it alone")
-	_key(KEY_F)
-	ok(not stand.follows, "F lets it go")
-	stand.top.struck(1, true, Vector2(w.size) * Vector2(0.95, 0.5))
-	await _frames()
-	ok(stand.top.spots.any(func(s: Dictionary) -> bool: return s.id.begins_with("arrow_")), "an arrow to what breaks off the screen")
+	if "part=idle" in OS.get_cmdline_user_args():
+		idle()
+	else:
+		rules()
 	print("all good" if bad == 0 else "%d failed" % bad)
 	quit(1 if bad > 0 else 0)
 
 
-func _press(part: Control, id: String) -> void:
-	for s: Dictionary in part.spots.duplicate():
-		if s.id == id:
-			s.act.call()
+func rules() -> void:
+	var w := game({"with": {"elites": {"first": 9999, "every": [40, 16], "packs": 9999}}})
+	var m: RefCounted = w.mission
+	var allies := w.units.filter(func(u: RefCounted) -> bool: return u.owner == 1 and not u.structure)
+	ok(allies.size() >= 60, "%d allied units in the fortress" % allies.size())
+	ok(m.defences(w).map(func(q: Dictionary) -> String: return q.id) == ["north", "west", "east", "keep"] and m.defences(w).all(func(q: Dictionary) -> bool: return q.life == 1.0 and q.state == "whole"), "three gates and the keep, whole")
+	ok(m.clock(w).marks.filter(func(q: Dictionary) -> bool: return q.kind == "boss").size() == 5 and m.clock(w).end == 1200.0, "five bosses on the line")
+	run(w, 12)
+	var them := w.units.filter(func(u: RefCounted) -> bool: return u.owner == 2)
+	ok(them.size() >= 10 and them.all(func(u: RefCounted) -> bool: return not u.orders.is_empty() or u.tgt != 0), "%d enemies after twelve seconds, all on their way" % them.size())
+	# traits
+	var p: Vector2 = m._gate_in(w, "north")
+	var made := {}
+	for t: String in ["armored", "swift", "exploding", "healer", "shielded", "caller"]:
+		var u: RefCounted = w.spawn("shambler", 2, w.near_free(p))
+		m.elites.add(w, u, t)
+		made[t] = u
+	var plain: RefCounted = w.spawn("shambler", 2, w.near_free(p))
+	run(w, 0.3)
+	ok(made.swift.m_speed > 1.5 and made.armored.m_armor >= 5.0 and made.shielded.shield > 100.0 and made.healer.hp_max > plain.hp_max * 3.0, "swift, armored, shielded, and larger than the others")
+	plain.hp = 10.0
+	plain.pos = made.healer.pos + Vector2(1, 0)
+	run(w, 2)
+	ok(plain.hp > 20.0, "a healer heals who is beside it")
+	w.kill(made.exploding, null)
+	ok(w.zones.any(func(z: Dictionary) -> bool: return z.k == "doom"), "an exploding one marks its circle first")
+	# a gate
+	for q: Dictionary in m.walls:
+		if q.gate and q.ring == 1 and q.side == "west":
+			w.unit(q.id).hp *= 0.4
+	var heard := run(w, 1.1)
+	ok(of(heard, "cracks").size() == 1 and m.defences(w)[1].state == "cracked", "a gate cracks")
+	for q: Dictionary in m.walls:
+		if q.gate and q.ring == 1 and q.side == "west" and m.alive(w, q.id):
+			w.kill(w.unit(q.id), null)
+			break
+	heard = run(w, 1.1)
+	ok(of(heard, "breaks").size() == 1 and m.defences(w)[1].ring == 2 and m.defences(w)[1].life == 1.0, "a gate breaks, and its bar is the inner one's")
+	# relief
+	for q: Dictionary in m.posts.filter(func(q: Dictionary) -> bool: return q.side == "north" and q.kind == "archer").slice(0, 8):
+		w.kill(w.unit(q.id), null)
+	run(w, 0.1)
+	var before: int = m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size()
+	m._relief(w, 6)
+	ok(m.posts.filter(func(q: Dictionary) -> bool: return m.alive(w, q.id)).size() == before + 6, "six come and take the places of the dead")
+	w.kill(w.unit(m.keep), null)
+	ok(w.state == "lost" and m.score.has("stood"), "without the keep it is lost")
 
 
-func _key(code: Key, ctrl := false, shift := false) -> void:
-	var e := InputEventKey.new()
-	e.keycode = code
-	e.physical_keycode = code
-	e.pressed = true
-	e.ctrl_pressed = ctrl
-	e.shift_pressed = shift
-	stand.takes(e)
-
-
-func _click(which: MouseButton, at: Vector2) -> void:
-	var e := InputEventMouseButton.new()
-	e.button_index = which
-	e.pressed = true
-	e.position = at
-	stand.takes(e)
-
-
-func _frames() -> void:
-	for i in 3:
-		stand._process(0.05)
-		play._process(0.05)
-		await process_frame
+func idle() -> void:
+	var w := game()
+	while w.state == "playing" and w.tick < 1260 * 20:
+		w.step()
+	var m: RefCounted = w.mission
+	var when := {}
+	for q: Array in m.told:
+		when[q[1]] = q[0]
+	print("      ", when)
+	ok(w.state == "lost", "with nobody who plays the keep falls")
+	var first: int = m.told[0][0]
+	ok(first >= 285 and first <= 480, "the first gate breaks at %d:%02d" % [first / 60, first % 60])
+	ok(when.get("the outer ring", 0) >= 570 and when.get("the outer ring", 0) <= 780, "the outer ring is lost at minute 10 to 13")
+	ok(when.get("the keep", 0) >= 900 and when.get("the keep", 0) <= 1200, "the keep at 15 to 20")
+	ok(m.stats.most >= 200, "%d enemies at the height" % m.stats.most)

@@ -27,7 +27,7 @@ var signs: Signs
 var words: Pings
 var mission: Mission
 var pointer: Pointer
-var hunt: Control # hunt.gd or stand.gd, only in such a mode: docs/hunt.md, docs/stand.md
+var hunt: Control # hunt.gd or stand.gd, only in modes with one hero: docs/hunt.md, docs/heroes.md
 var paused := false
 var news: Array[Vector2] = [] # where something happened, the newest last
 var pings: Array = [] # {p, t, col, k: what a player says with it, "" for an alarm}
@@ -84,13 +84,14 @@ func begin() -> void:
 		hunt.away()
 		hunt = null
 	if world.mission != null and world.mission.d.has("mode"):
-		hunt = Stand.new(self) if world.mission.d.mode == "stand" else Hunt.new(self)
+		hunt = Hunt.new(self) if world.mission.d.mode == "hunt" else Stand.new(self)
 		hud.add_child(hunt)
 		hud.move_child(hunt, hud.over.get_index()) # under the tooltips and the menu
 	# one begins with the hall in hand, ready to train workers; the groups are the player's own
-	var hall: RefCounted = select.halls()[0]
-	select.put([hall.id])
-	look(hall.pos)
+	var first: RefCounted = select.halls()[0] if not select.halls().is_empty() else world.unit(me().hero)
+	if first != null:
+		select.put([first.id])
+		look(first.pos)
 
 
 func show_all(on: bool) -> void:

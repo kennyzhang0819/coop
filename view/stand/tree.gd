@@ -7,8 +7,8 @@ const Brush := preload("res://view/hud/brush.gd")
 const Settings := preload("res://view/settings.gd")
 const COLS: Array[String] = ["q", "w", "e", "r", "hero"]
 const LETTERS := {"q": "Q", "w": "W", "e": "E", "r": "R", "hero": "F"}
-const WIDE := 50.0
-const HIGH := 39.0
+const WIDE := 56.0
+const HIGH := 40.0
 const LANE := 3 # steps of his own column that stand one over the other; the rest stands beside them
 const FRESH := 0.6 # seconds of light when something is bought or becomes affordable
 
@@ -53,8 +53,8 @@ func places(all: Array) -> Dictionary:
 		var fork: bool = n.side > 0
 		var at := Vector2(box.position.x + px(4 + WIDE * (c + 0.5)), box.end.y - px(24 + HIGH * (step + 0.5)))
 		if fork:
-			at.x += px(12.0 if n.side == 2 else -12.0)
-		out[n.id] = [at, px(11.0 if fork else 15.0)]
+			at.x += px(13.5 if n.side == 2 else -13.5)
+		out[n.id] = [at, px(12.5 if fork else 16.0)]
 	out[""] = box
 	return out
 
@@ -69,6 +69,7 @@ func _draw() -> void:
 	var box: Rect2 = at[""]
 	hud.walls[self] = [box]
 	hud.draw_box(self, box)
+	draw_rect(box.grow(-px(2)), Color(0.04, 0.035, 0.035, 0.55)) # it is read while bright things pass below it
 	_purse(box)
 	var held := Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META)
 	for i in COLS.size():
@@ -90,8 +91,8 @@ func _draw() -> void:
 
 ## What one has to spend, over the tree.
 func _purse(box: Rect2) -> void:
-	var what: Dictionary = stand.m.d.get("resource", {"name": "Essence", "icon": "blood"})
-	var n := str(int(stand.w.players[0].ore))
+	var what: Dictionary = stand.m.resource(stand.w)
+	var n := str(what.n)
 	var f: int = hud.font_px(23)
 	var y := box.position.y + px(17)
 	var x := box.end.x - px(12)
@@ -137,9 +138,9 @@ func tip(n: Dictionary) -> Dictionary:
 			out.bad = "Needs the step before"
 		_:
 			out.key = "Ctrl%s+%s" % ["+Shift" if n.side == 2 else "", LETTERS[n.col]]
-			out.costs = [["ore", str(int(n.cost))]] if not stand.m.d.has("resource") else [[stand.m.d.resource.icon, str(int(n.cost))]]
+			out.costs = [[stand.m.resource(stand.w).icon, str(int(n.cost))]]
 			if n.state == "poor":
-				out.bad = "Not enough %s" % stand.m.d.get("resource", {"name": "Essence"}).name
+				out.bad = "Not enough %s" % stand.m.resource(stand.w).name
 	return out
 
 

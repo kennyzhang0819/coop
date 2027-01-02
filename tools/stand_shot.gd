@@ -1,9 +1,8 @@
 extends SceneTree
-## Last Stand's screen over the hunt, with tools/hud/some_stand.gd in place of its mission: taskset -c 0 xvfb-run -a -s "-screen 0 1280x720x24" godot
-## --fixed-fps 20 --resolution 1280x720 --path . -s tools/stand_shot.gd -- pack=0 mode=hunt some=1 out=<dir> at=20,30:q,40:low,45:tip,50:arrow
+## Last Stand's screen, as tools/hero_bot.gd plays it: taskset -c 0 xvfb-run -a -s "-screen 0 1280x720x24" godot
+## --fixed-fps 20 --resolution 1280x720 --path . -s tools/stand_shot.gd -- pack=0 mode=stand me=hunger out=<dir> at=20,30:q,40:low,45:tip,50:arrow
 
-const Bot := preload("res://tools/hunt_bot.gd")
-const Some := preload("res://tools/hud/some_stand.gd")
+const Bot := preload("res://tools/hero_bot.gd")
 var said := {"out": "/tmp/stand", "at": "20"}
 
 
@@ -20,24 +19,18 @@ func _init() -> void:
 	var w: RefCounted = board.world
 	var play: Node = board.play
 	var bot := Bot.new()
-	var hunt: RefCounted = w.mission
-	if said.has("some"):
-		Some.over(w)
-		play.begin()
-		w.players[0].ore = 150.0
 	for q: String in said.at.split(","):
 		var till := int(float(q.get_slice(":", 0)) * 20.0)
 		while w.tick < till and w.state == "playing":
-			if w.tick % 10 == 0 and said.has("some"):
-				var ore: float = w.players[0].ore
-				w.mission = hunt
+			if w.tick % 10 == 0:
 				bot.think(w)
-				w.mission = play.hunt.m
-				w.players[0].ore = ore
 			w.step()
-			if till - w.tick < 24:
+			if till - w.tick < 100: # the rest is quicker without anything to see
 				board.fx.take(w)
-				play.heard()
+			play.heard()
+			if w.tick % 40 == 0:
+				board.units.show_all(w, 1.0, true, 2.0)
+			if till - w.tick < 24:
 				board.look_now()
 				board.show_all(1.0, 0.05)
 				play.hunt._process(0.05)
