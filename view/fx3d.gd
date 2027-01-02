@@ -2,6 +2,7 @@ extends Node3D
 ## Everything a fight shows. `take` reads the sim's events after each tick, `show_all` draws once a frame. See docs/effects.md.
 ## Small things are written once into pools and moved by their shader, so a frame costs the same however much goes on.
 
+const FALL := 12 # bodies that fall in one picture at most, but all within a few
 const Skills := preload("res://view/stand/skills.gd")
 const Pool := preload("res://view/fx_pool.gd")
 const Looks := preload("res://view/fx_looks.gd")
@@ -22,6 +23,8 @@ const BIG := 1.3 # shots are bigger than life, or they are lost at the game's di
 const RACES := {"humans": "fire", "beasts": "bile", "plants": "pink", "blight": "rot", "neutral": "steel", "stone": "steel"}
 
 static var shake := "shake=1" in OS.get_cmdline_user_args() ## whether hits move the camera; nothing else does
+var _dying: Array = [] # deaths still to be shown
+var _dying_since := -1
 var now := 0.0
 var world: RefCounted
 var ground: Ground
@@ -308,13 +311,35 @@ func take(w: RefCounted) -> void:
 	Skills.heard(units, w)
 	world = w
 	var many := 0
+	var die := _dying.size()
 	for e: Dictionary in w.events:
 		many += int(e.e == "fire")
 	rich = clampf(float(BUSY) / maxf(many * 4.0, 1.0), 0.35, 1.0) * float(THICK[Quality.level])
 	for e: Dictionary in w.events:
+		if e.e == "die" and not e.structure and not units.held.has(e.id):
+			die += 1
+			if die > FALL: # when a blow kills by the dozen they fall over the next pictures
+				_cause_of(e)
+				_dying.append(e)
+				units.held[e.id] = true
+				continue
 		if e.e in Looks.EVENTS:
 			call("_on_" + e.e, e)
+	if _dying.size() > 200: # nobody has looked for long
+		_fall(_dying.size())
 	_follow_shots()
+
+
+func _fall(many: int) -> void:
+	for e: Dictionary in _dying.slice(0, many):
+		units.held.erase(e.id)
+		_on_die(e)
+	_dying = _dying.slice(many)
+
+
+## What killed him is to be read from the events of this tick.
+func _cause_of(_e: Dictionary) -> void:
+	pass
 
 
 func _on_fire(e: Dictionary) -> void:
@@ -1064,6 +1089,10 @@ func show_all(w: RefCounted, part: float, all: bool, delta: float) -> void:
 	world = w
 	reveal = all
 	now += delta
+	if _dying_since < w.tick:
+		_dying_since = w.tick # those of this picture have fallen in take()
+	elif not _dying.is_empty():
+		_fall(maxi(FALL, _dying.size() / 3))
 	if _every.is_empty():
 		_every.assign(_pools())
 	for p in _every:
