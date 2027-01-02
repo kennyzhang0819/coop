@@ -37,6 +37,10 @@ paint_night={
 "type": "float",
 "value": 0.0
 }
+paint_tone={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
 paint_unit={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 0)
