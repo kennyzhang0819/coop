@@ -1,7 +1,7 @@
 extends "res://tools/play_mission.gd"
 ## A mission played by the script of play_mission.gd, seen under the HUD: xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720
 ## -s tools/hud_mission.gd -- pack=0 mission=freight me=marshal seed=1 [difficulty=normal] 136:a.png 3m:b.png 8m,train:c.png 13m,army:d.png end:e.png
-## Seconds, minutes, or `end`: until it is won or lost (`won`, `lost`: made so at once). What the camera looks at: train, army, boss, base.
+## Seconds, minutes, or `end`: until it is won or lost (`won`, `lost`: made so at once). dots=1: the attack waves every ten seconds. What the camera looks at: train, army, boss, base.
 
 var board: Node
 var play: Node
@@ -43,6 +43,11 @@ func _init() -> void:
 			play.heard()
 			play.hud.over.age(0.05)
 			play.hud.bosses.age(0.05)
+			var dots: Array = play.mission.waves()
+			if w.tick % 60 == 0: # they live by the clock on the wall, which hardly runs here
+				play.pings.clear()
+			if "dots=1" in OS.get_cmdline_user_args() and w.tick % 200 == 0:
+				print("dots %d:%02d handfuls %d dots %d %s" % [w.tick / 1200, w.tick / 20 % 60, w.mission.foe.groups.filter(func(g: Dictionary) -> bool: return g.k == 0 and not g.ids.is_empty()).size(), dots.size(), dots.map(func(d: Dictionary) -> int: return d.n)])
 			if till - w.tick < 40: # what flies and burns then
 				board.units.show_all(w, 1.0, board.reveal, 0.05)
 				board.fx.take(w)
