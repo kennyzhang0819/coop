@@ -213,6 +213,8 @@ The Marshal on Hard on the mission's older, smaller map, seeds 1 to 10:
 
 That is within chance: **the script does not show that he is better off**. It does not choose ground or save veterans, which is what his rules are for, so a hand has to judge.
 
+Workers who build, and the base kit with its pieces (2 January 2027): each commander once in each mission on Normal, seed 2, all nine won before and after. The Shepherd's and the Gardener's games are the same to the last unit with their pieces as with the old rules. The Marshal, whose pumps run by themselves now, before and after: units lost 116 and 166 on Night Freight, 170 and 156 in The Long Night, 73 and 102 at The Old Bell; his smallest army after five minutes 59 to 63 before, 78 to 80 after. So he is earlier, not safer. The factions alone, with no commander, each won Night Freight on Normal too, letting none to two trains through: **on Normal a commander is not needed to win it**.
+
 ## Decided on the way
 
 - The Marshal lost most on Hard, so what he has of his own is for who is wounded: the Standard mends machines too, a stripe heals 30% at once.
