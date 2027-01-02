@@ -106,7 +106,7 @@ func marching(w: RefCounted) -> Array:
 ## The fighter with most others round him; of many only some are asked.
 func _find_army(w: RefCounted) -> void:
 	army = Vector2.INF
-	var us: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner < 2 and not u.structure and not u.worker and u.armed and not u.ghost and u.hp > 0.0)
+	var us: Array = w.units.filter(func(u: RefCounted) -> bool: return u.owner < 2 and not u.structure and u.armed and not u.ghost and u.hp > 0.0)
 	var most := 0
 	for i in range(0, us.size(), maxi(1, us.size() / 12)):
 		var n := 0

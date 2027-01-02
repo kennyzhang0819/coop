@@ -292,15 +292,17 @@ func _beam(p: Vector2, t: float, col: Color) -> void:
 
 # --- where they are going ---
 
+## Where a house is to stand.
+func _plot(kind: String, p: Vector2) -> void:
+	var r := Rect2(play.world.plot(kind, p))
+	_quad(r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), Color(GO, 0.2))
+	_edge(r, Color(GO, 0.75))
+
+
 func _paths() -> void:
 	var sel: RefCounted = play.select
-	for u: RefCounted in play.world._doers: # where houses are to stand, whoever is selected
-		if u.owner == 0 and u.worker:
-			for o: Dictionary in u.orders:
-				if o.t == "build":
-					var r := Rect2(play.world.plot(o.k, o.p))
-					_quad(r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), Color(GO, 0.12))
-					_edge(r, Color(GO, 0.6))
+	for q: Dictionary in play.world.players[0].plans: # drills that wait for ore
+		_plot(q.k, q.p)
 	var n := 0
 	var ends := {}
 	for u: RefCounted in sel.mine():
@@ -340,7 +342,7 @@ func _paths() -> void:
 
 
 func _goal(o: Dictionary) -> Vector2:
-	if o.has("u") and o.t != "mine":
+	if o.has("u"):
 		var t: RefCounted = play.world.unit(o.u)
 		if t != null and play.select.shown(t):
 			return t.pos
@@ -376,6 +378,8 @@ func _aim() -> void:
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)
 	match a.t:
 		"build":
+			for q: Vector2 in play.orders.lane:
+				_plot(a.k, q)
 			place.draw(a.k, play.orders.snap(a.k, p))
 		"warp":
 			_fields()
@@ -501,6 +505,7 @@ func _ghost(kind: String, mid: Vector2, ok: int) -> void:
 		_ghost_of = kind
 		_ghost_ok = -1
 		ghost = Units.body(play.world.Defs.UNITS[kind].art)
+		ghost.scale = Vector3.ONE * float(play.world.Defs.UNITS[kind].get("fit", 1.0))
 		add_child(ghost)
 	ghost.position = _at(mid)
 	if _ghost_ok != ok:

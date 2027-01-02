@@ -64,7 +64,7 @@ func power(owner: int, k: String, at: Vector2) -> String:
 		"p_stampede":
 			_call(owner, "rhino", 4, at, d.time, false)
 			for u in units:
-				if u.owner == owner and not u.structure and not u.d.has("worker") and not u.d.has("resource"):
+				if u.owner == owner and not u.structure and not u.d.has("resource"):
 					add_buff(u, "rush", d.time)
 		"p_standard":
 			var old := _running(owner, k)

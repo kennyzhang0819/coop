@@ -175,14 +175,15 @@ static func _arrays(v: PackedVector3Array, nn: PackedVector3Array, col: PackedCo
 	return a
 
 
-func stand(made: Array) -> void:
+func stand(made: Array, land: RefCounted) -> void:
 	if made.is_empty():
 		return
 	for n in 2:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://view/shaders3d/" + ("painted_stone.gdshader" if n == 0 else "painted_blade.gdshader"))
 		m.set_shader_parameter("sheet", Kit.texture("near/stones" if n == 0 else "near/blades"))
-		m.set_shader_parameter("lights", Kit.texture(_art + "light"))
+		m.set_shader_parameter("shades", Kit.texture(_art + "shade"))
+		land.lit(m)
 		materials.append(m)
 		for key: Vector2i in made[n]:
 			var mesh := ArrayMesh.new()

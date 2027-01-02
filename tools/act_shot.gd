@@ -94,8 +94,6 @@ func _order(board: Node, w: RefCounted, ids: Array, n: int, q: PackedStringArray
 		o["u"] = ids[int(rest[0].substr(1))]
 	elif rest.size() == 2:
 		o["p"] = at + Vector2(float(rest[0]), float(rest[1]))
-	if q[0] == "gather":
-		o["u"] = w.nearest_ore(u.pos, u.owner).id
 	var why: String = w.command(u.owner, {"c": "order", "units": [u.id], "o": o})
 	if why != "":
 		print("no: ", q, " ", why)

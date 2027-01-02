@@ -166,6 +166,12 @@ An old tree whose two boughs have grown into a heart, and between them hangs its
 
 A cask that grew: nine staves of bark round a well of sap, held by hoops of vine and a ribbon of the owner's; through a spout it drips into a cup of leaves. Who taps it is a woodpecker on the last dead bough, with a crest of the owner's: a burst of blows, a look round, another burst, a shake of its wings. Death: the sap swells, the bird flies off, and the staves fall open like a flower. Weak: its feet are plain pegs.
 
+### Ore Root
+
+![Eight on the ore beside the Bloomwood](images/units/ore_root.jpg)
+
+The drill that stands on an ore patch: a maple key, the seed that spins as it falls, has come down on the ore and never stopped. Its two wings, whose outer half is the owner's, turn a root twisted like an auger down between the crystals. Nothing else moves, and nothing else is there: three stilt roots under it were tried and went, since patches stand 1.4 cells apart, often one behind the other, and the stilts made a thicket that hid the ore. Clips: `work` (one turn in 4 s, two bites; each starts elsewhere in it, by the house's number), `idle` (stands and waits for the wind), `still` (no Bloomwood near: the wings hang), `rise` (played as far as it is built: it comes down spinning and bites its way in), `death` (it whirls up once more and falls flat). Weak: where a wing points at us one sees only its edge.
+
 ### Bower
 
 ![Near by, in the game, and while it rocks a pod](images/units/bower.jpg)

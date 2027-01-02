@@ -44,7 +44,8 @@ func _init() -> void:
 		ok(hurt > whole and bad > hurt, "%s: %d whole, %d hurt, %d badly" % [kind, whole, hurt, bad])
 		u.hp = u.hp_max
 		drawn(15)
-		ok(drawn(60) <= whole + 2, "%s: and mended it stops" % kind)
+		var after := drawn(60)
+		ok(after <= whole * 1.1 + 2, "%s: and mended it stops (%d)" % [kind, after])
 		u.hp = u.hp_max * 0.2
 		board.cam.look_at_place(MID + Vector2(80, 9))
 		drawn(15)

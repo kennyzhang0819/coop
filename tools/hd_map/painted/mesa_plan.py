@@ -1,5 +1,5 @@
 """Writes data/land/painted/mesa.json: python3.13 tools/hd_map/painted/mesa_plan.py, then LAND=mesa mesa_ground.py and
-bodies.py mesa. Roads, floors and light by rule (rules.py); what is by hand hangs on the named places of the map's own `scenery`.
+bodies.py mesa. Roads and floors by rule (rules.py); what is by hand hangs on the named places of the map's own `scenery`.
 What people left standing: mesa_groups.py."""
 import json
 import math
@@ -124,7 +124,6 @@ for s in (-1, 1):
 casts += [[TX + x, TY + 0.2, 0.35, 3.6, 2.5] for x in (-4.4, -2.2, 0.0, 2.2, 4.4)]
 BELL = (123.0, 156.0)
 k["floors"] = [f for f in k["floors"] if math.hypot(f[0] - BELL[0], f[1] - BELL[1]) > f[2] + 9.5] + [[BELL[0], BELL[1], 8.8, 0.18]]
-k["lights"] += [[BELL[0], BELL[1] + 0.5, 14, 1.0], [124, 143, 8, 0.9]]
 k["paving"] += [[BELL[0], BELL[1], 24, 0.95], [124, 143, 11, 0.95]]
 stairs = [[[124.0, 141.6], [0, -1], 4.2, 11.0, 0.84, 0.6]]
 k["roads"].append({"wide": 2.3, "line": [[124, 142], [123.6, 147], [123, 150]]})
@@ -304,7 +303,6 @@ for n_, (kind, x, y) in enumerate(camps):
         if C[int(b), int(a)] in (1, 2) and not (kind == "brothers" and math.hypot(a - x, b - y + 4.5) < 2.6):
             q = p.split("/")[-1]
             put(p, a, b, up - {"ribs": 0.16, "skull": 0.08}.get(q, 0.04), {"ribs": 0.85, "skull": 0.8, "bones": 0.95, "cattail_a": 0.64, "cattail_b": 0.66}.get(q, 0.42), w.randrange(360))
-    k["lights"].append([x, y + 0.5, 5.5, 0.6])
 blight, roots = [], []
 for n_, (x, y) in enumerate(m["enemy"]["halls"]):
     blight.append([x + 0.5, y + 0.5])
@@ -328,11 +326,10 @@ for _ in range(6000):  # sand that the wind takes off the rims
     x, y = r.uniform(8, W - 8), r.uniform(10, 216)
     if C[int(y), int(x)] == 0 and C[int(y), int(x) + 2] != 0 and not any(math.hypot(x - a[0], y - a[1]) < 20 for a in smokes):
         smokes.append([round(x, 1), round(y, 1), None, 5, round(r.uniform(6, 8), 1), 1.5, 1.9, "d8b98c", 0.40])
-k["lights"] += [[round((a + c) / 2, 1), round((b + d) / 2 + 1.0, 1), 5.0, 0.7] for a, b, c, d, _ in nooks]
 abyss = BOX["the abyss"]
 print("over ways:", scenes.settle(props, [fires, glow, casts], [(x, y, 6) for _, x, y in camps]))
 plan = {"theme": "painted_mesa", "ground": "painted_mesa_ground/", "seed": 15, "shade": [0.667, -0.48], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": [], "trails": land.trails(props.taken, k["floors"]), "boards": [], "stairs": stairs + [[q["foot"], q["up"], q["long"], q["wide"], 0.92, 0.0] for q in land.ramps],
-        "paving": k["paving"], "lights": k["lights"], "river": [{"wide": 6.3, "line": next(l["line"] for l in m["lanes"] if l["name"] == "the dry river")}], "sunk": [[-20, abyss[1], W + 20, H + 20]], "abyss": [-20, abyss[1], W + 20, H + 20], "pools": [], "fires": fires, "smokes": smokes,
+        "paving": k["paving"], "river": [{"wide": 6.3, "line": next(l["line"] for l in m["lanes"] if l["name"] == "the dry river")}], "sunk": [[-20, abyss[1], W + 20, H + 20]], "abyss": [-20, abyss[1], W + 20, H + 20], "pools": [], "fires": fires, "smokes": smokes,
         "gates": gates + [[round(x, 2), round(y, 2), round(min(q + 0.4, 6.0), 2)] for x, y, q in props.rooms], "built_on": [], "nooks": nooks, "flats": nooks + flats, "rugged": [s["name"] for s in m["scenery"] if s["kind"] == "ruin"], "steps": [], "courts": [], "casts": casts, "glow": glow, "blight": blight, "roots": roots,
         "trees": trees, "forest": [], "listed": props.listed, "slabs": [], "camps": camps, "crowns": {a: v for a, v in json.load(open(R + "art3d/hd/painted/crowns.json")).items() if a.startswith("palm")},
         "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": []}

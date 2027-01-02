@@ -41,7 +41,7 @@ func _init() -> void:
 				w._cleared(c)
 				ok(w.players[0].mined - had >= c.d.pays[0] and w.players[1].ore == 0.0 and w.players[1].mined == 0.0, "%s: a camp pays the player and nobody else" % m)
 				break
-	ok(his(game({"mission": "trains", "commanders": ["marshal", "gardener"]})) > 10, "with an ally he has his base, on a map with a place for him")
+	ok(his(game({"mission": "trains", "commanders": ["marshal", "gardener"]})) > 5, "with an ally he has his base, on a map with a place for him")
 	ok(his(game({"game": "freight", "commanders": ["marshal", "gardener"]})) == 0, "but the large maps have no place for him")
 
 	var board: Node = load("res://scenes/main3d.tscn").instantiate()

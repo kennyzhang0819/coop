@@ -1,5 +1,5 @@
 """Writes data/land/painted/foundry.json: python3.13 tools/hd_map/painted/foundry_plan.py, then LAND=foundry
-foundry_ground.py and bodies.py foundry. Roads, floors and light by rule (rules.py); what is by hand hangs on the named places of the
+foundry_ground.py and bodies.py foundry. Roads and floors by rule (rules.py); what is by hand hangs on the named places of the
 map's own `scenery`. What people left standing: foundry_groups.py."""
 import json
 import math
@@ -275,7 +275,6 @@ for n, (kind, x, y) in enumerate(camps):
         q = p.split("/")[-1]
         if C[int(b)][int(a)] in (1, 2) and not (kind == "brothers" and math.hypot(a - x, b - y + 4.5) < 2.6):
             props.listed.append({"piece": p, "at": [a, b, round(up - (0.14 if q in ("ribs", "skull") else 0.03), 2)], "size": size.get(q, 1.0), "turn": w.randrange(360), "tip": 0})
-    k["lights"].append([x, y + 0.5, 5.5, 0.6])
 blight, roots = [], []
 for n, (x, y) in enumerate(m["enemy"]["halls"]):
     blight.append([x + 0.5, y + 0.5])
@@ -319,14 +318,9 @@ for q in land.ramps:
             rows.append([y, min(xs), max(xs) + 1])
     ramps.append({"box": q["box"], "rows": rows, "foot": q["foot"], "up": q["up"], "long": q["long"], "wide": q["wide"]})
 boards = [b for b in k["boards"]] + [[[(x0 + x1) / 2, y0 - 0.5], [0, 1], y1 - y0 + 1, x1 - x0 + 0.6, 1.3] for x0, y0, x1, y1 in decks]
-for a, b, c, d, *_ in flats:
-    if b > 8:
-        k["lights"].append([(a + c) / 2, (b + d) / 2 + 0.8, 5.0, 0.75])
-for name, y in TRACKS.items():
-    k["lights"] += [[x, y, 7.0, 0.6] for x in range(24, W - 10, 38)] + [[6, y, 6, 0.85], [W - 7, y, 6, 0.85]]
 print("over ways:", scenes.settle(props, [smokes, sparks, glows, props.lamps], [(x, y, 6) for _, x, y in camps]))
 plan = {"theme": "painted_foundry", "ground": "painted_foundry_ground/", "seed": 13, "shade": [0.80, -0.42], "roads": k["roads"], "floors": k["floors"], "squares": k["squares"], "plates": plates, "iron": [[0, 0, W, H, 0.84, 2], [0, 0, W, H, 0.60, 1]], "boards": boards, "setts": True,
-        "paving": k["paving"], "lights": k["lights"], "ramps": ramps, "decks": decks, "camps": camps, "blight": blight, "roots": roots, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": [[int(y - 1.5), int(y + 1.5)] for y in TRACKS.values()],
+        "paving": k["paving"], "ramps": ramps, "decks": decks, "camps": camps, "blight": blight, "roots": roots, "signals": signals, "grates": grates, "smokes": smokes, "sparks": sparks, "rails": [[int(y - 1.5), int(y + 1.5)] for y in TRACKS.values()],
         "sunk": [[-20, CHASM[1], W + 20, CHASM[3]], [-20, PIT[1], W + 20, H + 20]], "abyss": [-20, CHASM[1] - 2, W + 20, H + 20], "course": [[mid, 3.4, 13], [PIT[1] + 8, 2.6, 8]], "mouths": mouths, "nooks": [f for f in flats if f[1] > 8], "built_on": [],
         "rings": rings, "drags": drags, "flats": flats, "gates": gates, "molten": molten, "casts": [], "glow": glows, "lamps": props.lamps, "listed": props.listed, "blocks": blocks,
         "trees": [], "forest": [], "crowns": {}, "stones": [], "spots": [], "built": [], "held": [], "decals": [], "forms": []}

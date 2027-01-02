@@ -66,7 +66,10 @@ func _one(name: String, model: Node3D, facts: Dictionary, kind: Dictionary) -> v
 	var long := maxf(box.size.x, box.size.z)
 	var slim := minf(box.size.x, box.size.z)
 	if house:
-		_want(long <= float(kind.b) + 0.05 and slim >= float(kind.b) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
+		if kind.has("drill"): # it may lean a little over its flat plot
+			_want(long <= float(kind.b) + 0.1 and slim <= 1.6, "%s: %.2f by %.2f on an ore patch" % [name, long, slim])
+		else:
+			_want(long <= float(kind.b) + 0.05 and slim >= float(kind.b) * 0.8, "%s: %.2f by %.2f on a plot of %d" % [name, long, slim, int(kind.b)])
 	else:
 		_want(long >= 1.6 * float(kind.r) and long <= 4.2 * float(kind.r), "%s: %.2f long for a radius of %.2f" % [name, long, kind.r])
 		_want(slim >= 1.2 * float(kind.r) and slim <= (4.2 if kind.get("air", false) and BIG.has(name) else 3.0) * float(kind.r), "%s: %.2f across for a radius of %.2f" % [name, slim, kind.r])
