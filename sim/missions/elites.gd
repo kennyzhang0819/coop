@@ -12,6 +12,10 @@ func add(w: RefCounted, u: RefCounted, what: String) -> void:
 	var t: Dictionary = d[what]
 	u.trait_ = what
 	u.tag = "elite"
+	if not u.d.w.is_empty(): # numbers of its own
+		u.d = u.d.duplicate(true)
+		u.d.w[0].d = float(u.d.w[0].d) * float(d.hits)
+		w._facts(u)
 	u.hp_max = u.hp_max * float(d.life) + float(d.more)
 	u.hp = u.hp_max
 	if t.has("buff"):
@@ -42,10 +46,13 @@ func step(w: RefCounted) -> Array:
 			"shielded":
 				if w.tick - u.hit_tick > Defs.ticks(t.rest):
 					u.shield = minf(u.shield_max, u.shield + u.shield_max * 0.1)
-			"caller":
-				if w.tick >= e.next and not u.stunned and not w.near(u.pos, float(t.r), 0).is_empty():
+			"caller": # the bell first, and half a second later they stand there
+				if not e.get("rung", false) and w.tick >= e.next and not u.stunned and not w.near(u.pos, float(t.r), 0).is_empty():
+					e["rung"] = true
+					w.emit("ring", u.pos, {"r": 3.0, "color": "b46bff", "u": u.id})
+				elif e.get("rung", false):
+					e["rung"] = false
 					e.next = w.tick + Defs.ticks(t.every)
-					w.emit("ring", u.pos, {"r": 3.0, "color": "b46bff"})
 					for i in int(t.n):
 						var o: RefCounted = w.spawn(t.kind, u.owner, w.near_free(u.pos + Vector2.from_angle(i * TAU / float(t.n)) * 1.6))
 						called.append([u, o])

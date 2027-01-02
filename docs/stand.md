@@ -93,4 +93,7 @@ Everybody merges main often, pushes small steps, and keeps the suite green. Unti
 - `elites`: from 3:00 one every 40 s, at last every 16, from 15:00 in threes. `traits`: Armored takes 5 less from each hit, Swift, Exploding marks a circle and goes off 1.4 s later, Healer, Shielded (comes back after 6 s without a hit), Caller (four more every 8 s).
 - `bosses`: the Swollen One walks to a gate and bursts there, which breaks it (`ram`); killed before, it brings relief instead. The Howler stays behind the others. The Gravekite goes for the howitzers, the Tall One for a gate, the Bellbreaker for the keep; when he is dead and the keep stands, it is won.
 
-Measure it: `tools/stand_run.gd` (nobody plays, or `hero=` with the script of `tools/hero_bot.gd`). Check: `tests/stand_check.gd`.
+- **For the hero**, all in `sim/missions/danger.gd` and `danger`: elites come for him within `scent`; throwers mark a small red circle under him; every boss has one blow at him (`blows`: 1.5 to 1.8 s to walk out, 30 to 45% of his health). `bite`: a hit takes at least that share of his health for each point of its damage, so that armor alone does not save him.
+- **Never alone**: `least` is how many there are within `around` cells of him; who are missing come on his road. Where no one is near for 2 s, some come out of the ground (`dig`). Neither happens without a hero, so the doomed run stays what it is.
+
+Measure it: `tools/stand_run.gd` (nobody plays, or `hero=` with the script of `tools/hero_bot.gd`, `bad=1` for a clumsy first run). Check: `tests/stand_check.gd`.

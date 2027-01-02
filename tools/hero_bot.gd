@@ -21,11 +21,21 @@ func think(world: RefCounted) -> void:
 		return
 	_buy()
 	var h: RefCounted = m.it(w)
-	if h == null:
+	if h == null or _dodge(h):
 		return
 	_cast(h)
 	if w.tick % 10 == 0:
 		_walk(h)
+
+
+## Out of a red circle, half a second after it is there.
+func _dodge(h: RefCounted) -> bool:
+	for z: Dictionary in w.zones:
+		if z.k == "doom" and w.tick - z.from >= 10 and z.pos.distance_to(h.pos) < z.r + 0.4:
+			var out: Vector2 = h.pos - z.pos if h.pos != z.pos else Vector2.DOWN
+			_go(z.pos + out.normalized() * (z.r + 1.2))
+			return true
+	return false
 
 
 func _buy() -> void:

@@ -90,6 +90,32 @@ func rules() -> void:
 	ok(w.state == "lost" and m.score.has("stood"), "without the keep it is lost")
 	w = game({"commanders": ["regard"]})
 	ok(w.units.filter(func(u: RefCounted) -> bool: return u.id == w.players[0].hero).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.kind == "regard").size() == 1, "one hero")
+	# what is meant for the hero
+	m = w.mission
+	var me: RefCounted = m.it(w)
+	var most := 0
+	for i in 24:
+		run(w, 1)
+		most = maxi(most, w.near(me.pos, 20.0, 1).size())
+	ok(most >= 5, "he is never alone for long: they come out of the ground")
+	for u: RefCounted in w.near(me.pos, 60.0, 1):
+		w.kill(u, null)
+	run(w, 0.1)
+	var big: RefCounted = w.spawn("bellbreaker", 2, w.near_free(me.pos + Vector2(9, 3)))
+	big.tag = "boss"
+	m.bosses.add(w, big)["goal"] = "keep"
+	m._way[big.id] = "north"
+	run(w, 0.5)
+	var red: Array = w.zones.filter(func(z: Dictionary) -> bool: return z.k == "doom" and z.pos.distance_to(me.pos) < 1.0)
+	ok(red.size() == 1 and red[0].until - w.tick > 20, "a boss marks where he stands, and there is time to walk out")
+	var elite: RefCounted = w.spawn("runner", 2, w.near_free(me.pos + Vector2(-12, 4)))
+	m.elites.add(w, elite, "swift")
+	run(w, 1.1)
+	ok(not elite.orders.is_empty() and elite.orders[0].get("u", 0) == me.id, "a swift elite comes for him")
+	var shambler: RefCounted = w.spawn("shambler", 2, w.near_free(me.pos + Vector2(20, 0)))
+	var had: float = me.hp
+	w.strike(shambler, shambler.d.w[0], me)
+	ok(had - me.hp >= me.hp_max * m.bite * float(shambler.d.w[0].d) * 0.8, "each bite takes its share: %.1f of %d" % [had - me.hp, me.hp_max])
 
 
 func idle() -> void:
@@ -104,6 +130,6 @@ func idle() -> void:
 	ok(w.state == "lost", "with nobody who plays the keep falls")
 	var first: int = m.told[0][0]
 	ok(first >= 285 and first <= 480, "the first gate breaks at %d:%02d" % [first / 60, first % 60])
-	ok(when.get("the outer ring", 0) >= 570 and when.get("the outer ring", 0) <= 780, "the outer ring is lost at minute 10 to 13")
+	ok(when.get("the outer ring", 0) >= 570 and when.get("the outer ring", 0) <= 840, "the outer ring is lost at minute 10 to 14, by the seed")
 	ok(when.get("the keep", 0) >= 900 and when.get("the keep", 0) <= 1200, "the keep at 15 to 20")
 	ok(m.stats.most >= 200, "%d enemies at the height" % m.stats.most)

@@ -91,6 +91,7 @@ The sim gives `flee` itself. An `amove` may have `u`: to join somebody who walks
 | `elite` | `u`, `trait` | Last Stand: an elite has come |
 | `wave` | `n`, `roads` | the next half minute of the swarm, and on which roads |
 | `boss` | `u`, `name` | a boss has come |
+| `burns` | `name`, `box` | houses outside the walls are overrun: their `box` of the map's `scenery` |
 | `cracks`, `breaks` | `id`: north, west, east, keep; `ring` | a gate is at half its health; is broken |
 | `ring_lost` | `ring`: 1 outer, 2 inner | all three gates of a ring are broken |
 | `over` | | the game is lost or won: `world.state`; in a mission `world.mission.score` tells the rest |

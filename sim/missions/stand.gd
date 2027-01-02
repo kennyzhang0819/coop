@@ -4,6 +4,7 @@ extends "res://sim/missions/heroes.gd"
 
 const Fort := preload("res://sim/fort.gd")
 const Elites := preload("res://sim/missions/elites.gd")
+const Danger := preload("res://sim/missions/danger.gd")
 const RINGS: Array[String] = ["", "outer", "inner", "keep"]
 const ROADS: Array[String] = ["north", "west", "east"]
 
@@ -13,6 +14,7 @@ var sides := {} # name -> {ring: whose gate one meets on that road, 1, 2, or 3: 
 var guns: Array = [] # ids of what stands fixed: {id, side, kind}
 var allies: Array = [] # ids of all who ever came
 var elites := Elites.new()
+var danger := Danger.new()
 var stats := {"elites": 0, "bosses": 0, "most": 0}
 var told: Array = [] # [second, what fell], for tools and the last page
 var _order: Array = [] # of the roads, drawn by the seed
@@ -23,11 +25,19 @@ var _turn := 0
 var _elite := 0
 var _boss := 0
 var _wave := 0
+var _alone := 0 # seconds the hero has had no one near
+var _burnt := {} # the houses outside the walls the enemy has come by
 var _ring := 1 # the last one that was told to hold
 
 
 func _begin(w: RefCounted) -> void:
 	elites.d = d.traits
+	danger.d = d.danger
+	bite = float(d.danger.bite) / slack(w)
+	for kind: String in d.thin: # the many are weaker than their kind is elsewhere
+		var n: Dictionary = w._own(w.players[2], kind)
+		n.hp = float(n.hp) * float(d.thin[kind][0])
+		n.w[0].d = float(n.w[0].d) * float(d.thin[kind][1])
 	_order = ROADS.duplicate()
 	for i in 2:
 		var j: int = i + w.rng.randi() % (3 - i)
@@ -94,6 +104,7 @@ func _step(w: RefCounted) -> void:
 	super(w)
 	for q: Array in elites.step(w):
 		_send(w, q[1], _way.get(q[0].id, _order[0]))
+	danger.step(w, it(w), self)
 	if w.tick % 10 == 4:
 		_lead(w)
 
@@ -123,7 +134,53 @@ func rate(w: RefCounted) -> float:
 	for q: Array in d.quiet:
 		if s >= float(q[0]) and s < float(q[1]):
 			n *= float(q[2])
-	return n * float(d.rate[w.difficulty]) * w.waves * (1.35 if fmod(s, d.beat) < float(d.beat) * 0.5 else 0.65)
+	return n * float(d.rate[w.difficulty]) * w.waves * (1.2 if fmod(s, d.beat) < float(d.beat) * 0.5 else 0.8)
+
+
+## How much longer between two dangers, on easier games.
+func slack(w: RefCounted) -> float:
+	return float(d.danger.slack[w.difficulty])
+
+
+## So many there are around him at the least: who mows fast has the next ones in sight. Without a hero there are always more than that.
+func least(w: RefCounted) -> float:
+	var s: float = w.tick / float(TICK)
+	var a: Array = d.least[0]
+	for b: Array in d.least:
+		if float(b[0]) > s:
+			return lerpf(a[1], b[1], (s - a[0]) / float(b[0] - a[0])) * (0.4 if _still_quiet(int(s)) else 1.0) * float(d.rate[w.difficulty])
+		a = b
+	return float(a[1]) * float(d.rate[w.difficulty])
+
+
+## Counted are those around him and on the road he is at; most who are missing come there, fast ones among them, the others where he is not.
+func _refill(w: RefCounted, them: int) -> void:
+	var me := it(w)
+	if me == null or them >= int(d.most):
+		return
+	var here := _nearest_side(w, me.pos)
+	for i in mini(int(least(w)) - w.near(me.pos, float(d.around), 1).size(), int(d.refill)):
+		var side := _open(w, here if i % 4 < 3 else _order[w.rng.randi() % 3])
+		_send(w, _come(w, _pick(w, d.more), side), side)
+
+
+## Where he finds no one for a while, the dead come out of the ground near him: in the yards too, on his way from gate to gate.
+func _dig_up(w: RefCounted, s: int) -> void:
+	var me := it(w)
+	if me == null or s < int(d.dig.first) or _still_quiet(s) or not w.near(me.pos, float(d.dig.r), 1).is_empty():
+		_alone = 0
+		return
+	_alone += 1
+	if _alone < int(d.dig.after):
+		return
+	_alone = 0
+	var way: float = me.face + (w.rng.randf() - 0.5)
+	var p: Vector2 = w.near_free(me.pos + Vector2.from_angle(way) * float(d.dig.far))
+	for i in int(lerpf(d.dig.n[0], d.dig.n[1], clampf(s / 1140.0, 0.0, 1.0))):
+		var u: RefCounted = w.spawn(_pick(w, d.more), 2, w.near_free(p + Vector2.from_angle(i * 2.4) * 1.1 * sqrt(i)))
+		w.add_buff(u, "stun", float(d.dig.wait))
+		u.face = (me.pos - u.pos).angle()
+		_send(w, u, _nearest_side(w, u.pos))
 
 
 func _second(w: RefCounted) -> void:
@@ -145,6 +202,8 @@ func _second(w: RefCounted) -> void:
 			if them < int(d.most):
 				_send(w, _come(w, _pick(w, now[3]), side), side)
 				them += 1
+	_refill(w, them)
+	_dig_up(w, s)
 	if s >= int(d.elites.first) and s >= _elite and not _still_quiet(s):
 		_elite = s + int(lerpf(d.elites.every[0], d.elites.every[1], clampf(s / 1140.0, 0.0, 1.0)))
 		var side := _open(w, _order[w.rng.randi() % int(now[2])])
@@ -170,7 +229,30 @@ func _second(w: RefCounted) -> void:
 			w.emit("boss", u.pos, {"u": u.id, "name": u.d.name})
 			w.emit("goals", Vector2.ZERO)
 	_drive(w)
+	_overrun(w)
 	_hold(w, s)
+
+
+## The houses outside have no one to hold them: they burn as soon as a few of the enemy are there. For the eye only.
+func _overrun(w: RefCounted) -> void:
+	for q: Dictionary in w.map.scenery:
+		if q.kind != "ruin" or _burnt.has(q.name):
+			continue
+		var box := Rect2(q.box[0], q.box[1], q.box[2] - q.box[0], q.box[3] - q.box[1])
+		if within_walls(w, box.get_center()):
+			continue
+		if w.near(box.get_center(), box.size.length() / 2.0 + 2.0, 1).size() >= 3:
+			_burnt[q.name] = true
+			w.emit("burns", box.get_center(), {"name": q.name, "box": q.box})
+			say(w, "%s burns" % _first(q.name) if not q.name.ends_with("s") else "%s burn" % _first(q.name), "gate", box.get_center(), true)
+
+
+static func _first(s: String) -> String:
+	return s[0].to_upper() + s.substr(1)
+
+
+func within_walls(w: RefCounted, p: Vector2) -> bool:
+	return p.x > gate_at(w, "west", 1).x and p.x < gate_at(w, "east", 1).x and p.y > gate_at(w, "north", 1).y
 
 
 func _road(b: Dictionary) -> String:

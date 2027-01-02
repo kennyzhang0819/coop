@@ -452,6 +452,8 @@ func strike(u: Unit, w: Dictionary, t: Unit, share := 1.0) -> void:
 	if t.buff("ward") and w.r > 2.0:
 		d -= 2.0
 	var took := _through(t, d, int(w.n))
+	if u.team == 1 and mission != null and mission.bite > 0.0 and t.d.has("hero"):
+		took = maxf(took, t.hp_max * mission.bite * float(w.d) * share)
 	hurt(t, took, u)
 	if (u.kind == "rhino" or u.d.has("hero")) and players[u.owner].up("s_blood") or (u.kind == "hunger_horn" or u.d.has("hero")) and players[u.owner].up("e_blood"):
 		u.hp = minf(u.hp_max, u.hp + took * 0.5)

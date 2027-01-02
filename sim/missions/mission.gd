@@ -14,6 +14,7 @@ var d := {}
 var foe: Foe
 var bosses := Bosses.new()
 var holds := Holds.new()
+var bite := 0.0 # of a hero's health, for each point of an enemy's damage: the least a hit takes from him
 var score := {} # from the end on: see finish()
 var bonus := 0
 var bonus_of := 0

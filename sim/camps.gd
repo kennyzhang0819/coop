@@ -354,6 +354,7 @@ func _zone_more(z: Dictionary, over: bool) -> void:
 			emit("boom", z.pos, {"r": z.r, "tone": z.ab.get("tone", "fire")})
 			for o in near(z.pos, z.r, 1 - z.team):
 				if not (o.air and z.ab.get("ground", false)) and (o.structure or o.pos.distance_to(z.pos) <= z.r): # his middle counts, so that who looks to be out is out
-					hurt(o, float(z.ab.dmg) * (float(z.ab.get("house", 1.0)) if o.structure else 1.0), unit(z.src))
+					var much: float = float(z.ab.dmg) * (float(z.ab.get("house", 1.0)) if o.structure else 1.0)
+					hurt(o, maxf(much, o.hp_max * float(z.ab.get("share", 0.0))) if o.d.has("hero") else much, unit(z.src))
 	else:
 		super(z, over)
