@@ -25,7 +25,7 @@ Rules: `sim/missions/hunt.gd`, every number: `data/missions/hunt.json`, boons: `
 
 | Key | |
 | --- | --- |
-| Q W E R, 1 to 5 | held: shows where; let go: does it; right button or Escape: not |
+| Q W E R, 1 to 5 | takes it in hand and shows where; a left click casts it at the pointer. Right click, Escape or the same key puts it away. No quick cast: the owner wants the click |
 | A, S, H | attack walk, stop, hold |
 | D or F2 | all in hand |
 | G | all come to it |

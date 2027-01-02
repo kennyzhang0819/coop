@@ -31,5 +31,5 @@
 "heart":{"name":"The Heart","at":[208,212],"core":["blight_hall",20000],"pay":0,"houses":[["blight_spine",-14,-2],["blight_spine",-12,-8],["blight_spine",-8,-12],["blight_spine",0,-14],["blight_spore",-8,-4],["blight_hut",-5,8],["blight_hut",6,-8]],"guard":[["shambler",44],["slinger",28],["brute",12],["ghoul",12],["bloater",6],["hulk",3],["warlord",1]],"brood":["ghoul",4],"wild":22},
 "waves":{"first":150,"every":120,"from":[[37,140],[150,84]],"grow":[350,150,7],"warn":30},
 "levels":[3,5,8,11,14,17],
-"notes":[{"at":2,"text":"Steer the Hunger with the right button. Q, W, E and R are its skills, at the pointer"},{"at":12,"text":"1 to 5 call the army out of the ground, near it. What it kills pays for them"},{"at":24,"text":"B brings it home to the Maw, when a wave comes, and back again"}]
+"notes":[{"at":2,"text":"Right-click to move the Hunger. Press Q, W, E or R, then left-click to cast"},{"at":12,"text":"Press 1 to 5, then left-click to summon units near the Hunger. Kills give ore"},{"at":24,"text":"Press B to return to the Maw when a wave comes, and B again to go back"}]
 }

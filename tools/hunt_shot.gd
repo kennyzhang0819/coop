@@ -43,7 +43,7 @@ func _init() -> void:
 				w.mission.offer(w)
 			play.hunt.open = true
 		elif hand != "" and h != null:
-			play.hunt.arm = {"skill": hand, "key": 1} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind, "key": 1}
+			play.hunt.arm = {"skill": hand} if hand in "qwer" else {"call": w.mission.d.troops[int(hand) - 1].kind}
 			play.orders.mouse = board.cam.unproject_position(Vector3(h.pos.x + 5.0, board.cam.height, h.pos.y - 2.0))
 		play.marks.draw(0.05)
 		play.hunt.queue_redraw()

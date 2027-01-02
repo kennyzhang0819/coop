@@ -16,7 +16,7 @@ var play: Node
 var w: RefCounted
 var m: RefCounted
 var hud: CanvasLayer
-var arm := {} # {skill or call, key: what is held, or 0 if a click is waited for}
+var arm := {} # {skill or call}: in hand, until a left click casts it. Never by letting go of a key: the owner wants the click
 var follows := true # the camera goes with the monster
 var open := false # the cards lie there
 var spots: Array = [] # {r, act, name, text}
@@ -64,9 +64,6 @@ func takes(e: InputEvent) -> bool:
 	var code: int = e.keycode
 	var digit: int = e.physical_keycode if e.physical_keycode >= KEY_1 and e.physical_keycode <= KEY_5 else code
 	if not e.pressed:
-		if not arm.is_empty() and arm.key != 0 and arm.key in [code, digit]:
-			_go()
-			return true
 		return false
 	if code == KEY_ESCAPE and (not arm.is_empty() or open):
 		arm = {}
@@ -81,7 +78,7 @@ func takes(e: InputEvent) -> bool:
 		if open:
 			choose(i)
 		else:
-			_arm({"call": m.d.troops[i].kind, "key": digit})
+			_arm({"call": m.d.troops[i].kind})
 		return true
 	if code >= KEY_F1 and code <= KEY_F4:
 		if not e.echo:
@@ -96,7 +93,7 @@ func takes(e: InputEvent) -> bool:
 		return true
 	match code:
 		KEY_Q, KEY_W, KEY_E, KEY_R:
-			_arm({"skill": SKILLS[code], "key": code})
+			_arm({"skill": SKILLS[code]})
 		KEY_A:
 			play.orders.take_aim({"t": "amove"})
 		KEY_S:
@@ -137,22 +134,23 @@ func hero() -> void:
 
 func _arm(a: Dictionary) -> void:
 	play.orders.quit_aim()
+	if arm == a: # the same key again puts it away
+		arm = {}
+		return
 	var err: String = m.skill_error(w, a.skill) if a.has("skill") else m.summon_error(w, m.troop(a.call))
 	if err != "":
 		hud.error(err)
 		arm = {}
 		return
 	arm = a
-	if a.get("skill", "") == "r": # nothing to aim
-		_go()
 
 
 func _go() -> void:
 	var p: Vector2 = play.board.cam.pick(play.orders.mouse)
 	var c := {"c": "skill", "k": arm.skill, "p": p} if arm.has("skill") else {"c": "summon", "k": arm.call, "p": p}
-	_flash[c.k] = Time.get_ticks_msec()
-	arm = {}
-	play.tell(c)
+	if play.tell(c) == "": # or it stays in hand
+		_flash[c.k] = Time.get_ticks_msec()
+		arm = {}
 
 
 func _button(e: InputEventMouseButton) -> bool:
@@ -169,7 +167,7 @@ func _button(e: InputEventMouseButton) -> bool:
 	if e.button_index == MOUSE_BUTTON_RIGHT:
 		arm = {}
 		return true
-	if arm.key == 0 and not hud.solid(at):
+	if not hud.solid(at):
 		_go()
 		return true
 	return false
@@ -265,6 +263,8 @@ func mark(on: Node) -> void:
 				on._area(h.pos, s.range + h.r, EMBER, 0.8)
 			else:
 				_fan(on, h.pos, (p - h.pos).angle(), deg_to_rad(s.arc / 2.0), s.range + h.r)
+		"r":
+			on._area(h.pos, s.r + h.r, RED, 0.8)
 		"e":
 			on._reach(h.pos, s.range + h.r)
 			var prey: RefCounted = m._prey(w, h, p, s.range)
@@ -323,7 +323,7 @@ func _draw() -> void:
 		_square(q, Brush.icon(s.icon), LETTERS[s.k], s.left / s.cd if s.err != "" else 0.0, s.left if s.err != "" else 0.0, s.err == "", s.k)
 		if s.n >= 0:
 			Brush.text(self, q.end - Vector2(px(4), px(9)), str(s.n), hud.font_px(17), EMBER, 1, true, true)
-		_spot(q, func() -> void: _arm({"skill": s.k, "key": 0}), s.name + ", every %d s" % int(s.cd), s.text)
+		_spot(q, func() -> void: _arm({"skill": s.k}), s.name + ", every %d s" % int(s.cd), s.text)
 		x += big + gap
 	# calls
 	x += gap
@@ -339,7 +339,7 @@ func _draw() -> void:
 				draw_circle(Vector2(q.end.x - px(6) - i * px(9), q.position.y + px(6)), px(3.4), BLACK)
 				draw_circle(Vector2(q.end.x - px(6) - i * px(9), q.position.y + px(6)), px(2.5), EMBER if i < t.charges else Color(0.35, 0.3, 0.32))
 		Brush.text(self, Vector2(q.get_center().x, q.position.y - px(10)), str(t.cost), hud.font_px(15), Brush.BAD if me.ore < t.cost else Brush.GOLD, 0, true, true)
-		_spot(q, func() -> void: _arm({"call": t.kind, "key": 0}), "%d %s, %d ore" % [t.n, t.name, t.cost], t.text + ("" if not locked else " " + t.err + "."))
+		_spot(q, func() -> void: _arm({"call": t.kind}), "%d %s, %d ore" % [t.n, t.name, t.cost], t.text + ("" if not locked else " " + t.err + "."))
 		x += small + gap
 		n += 1
 	# the way home

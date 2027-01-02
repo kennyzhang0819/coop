@@ -324,7 +324,7 @@ func _alpha(w: RefCounted, h: Unit, delta: float) -> void:
 	_sizes[h.id] = move_toward(was, big, delta * 0.12) # he grows while one looks
 	if absf(o.n.scale.x - _sizes[h.id]) > 0.001:
 		o.n.scale = Vector3.ONE * _sizes[h.id]
-	if fx.sees(h.pos) and not p.c.hero.has("eats"):
+	if fx.sees(h.pos) and not p.c.get("hero", {}).has("eats"):
 		var at: Vector3 = o.n.position
 		fx.zones.put(Looks.PAWS, fx.land_at(Vector2(at.x, at.z)), float(w.Defs.RULES.pack.r), 0.0, 9.0, (w.tick - h.born) / 20.0, Color.WHITE, 1.0, int(h.id == p.mate), S.BONE)
 
