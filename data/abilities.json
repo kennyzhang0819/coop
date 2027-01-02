@@ -79,5 +79,9 @@
 "call_pack":{"name":"Call","icon":"breeds","cd":15,"channel":4,"breaks":120,"kind":"runner","n":3,"text":"Three Runners come after 4 s, unless 120 damage in that time breaks it off."},
 "toll_stone":{"name":"Toll of Stone","icon":"stasis","k":"Q","hp":480,"cd":20,"r":16,"time":5,"stagger":2,"text":"Every foe within 16 stands still for 5 s, great ones for 2 s. Cracks the bell: 480 health."},
 "toll_mend":{"name":"Toll of Mending","icon":"mend","k":"W","hp":320,"cd":20,"r":16,"time":8,"part":0.4,"text":"All your units within 16 get back 40% of their health in 8 s. Cracks the bell: 320 health."},
-"toll_call":{"name":"Toll of Calling","icon":"recall","k":"E","hp":200,"cd":20,"wait":3,"text":"After 3 s your whole army stands by the bell, wherever it was. Cracks the bell: 200 health."}
+"toll_call":{"name":"Toll of Calling","icon":"recall","k":"E","hp":200,"cd":20,"wait":3,"text":"After 3 s your whole army stands by the bell, wherever it was. Cracks the bell: 200 health."},
+"burrow_lurk":{"name":"Burrow","icon":"burrow","k":"D","to":"hunger_lurk_set","time":2.0,"text":"Hides and attacks in a line."},
+"unburrow_lurk":{"name":"Unburrow","icon":"rise","k":"D","to":"hunger_lurk","time":0.8},
+"hunt_pounce":{"name":"Pounce","icon":"leap","k":"Q","aim":"point","range":11,"cd":6,"dmg":60,"r":3,"flight":0.45,"text":"Leaps and lands hard.","jumps":true},
+"pack_leap":{"name":"Pack Leap","icon":"hop","k":"Q","aim":"point","range":7,"cd":7,"dmg":15,"r":1,"flight":0.35,"text":"Jumps at its prey.","jumps":true}
 }

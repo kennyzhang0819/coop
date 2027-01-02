@@ -88,6 +88,20 @@ func power(owner: int, k: String, at: Vector2) -> String:
 						u.energy = minf(u.energy_max, u.energy + 50.0)
 		"p_honey":
 			zones.append(from.merged({"k": "honey", "heal": d.heal, "slow": p.up("s_sticky") > 0, "until": tick + Defs.ticks(d.time), "sight": 7.0}))
+		"p_call":
+			_call(owner, "hunger_pack", int(d.n) if d.time > 0 else mini(int(d.n), floori((p.supply_max - p.supply) * 2.0)), at, d.time, false)
+		"p_drool":
+			zones.append(from.merged({"k": "drool", "dps": float(d.get("dps", 0.0)), "until": tick + Defs.ticks(d.time), "sight": 7.0}))
+		"p_gorge":
+			p.hero_back = tick
+			var h := unit(p.hero)
+			if h != null:
+				h.hp = h.hp_max
+			p.gorged = p.up("e_wild") > 0
+		"p_famine":
+			for u in units:
+				if u.owner == owner and not u.structure and u.hp > 0.0 and not u.d.has("resource"):
+					add_buff(u, "famine", d.time, d.heal)
 		"p_barrage":
 			zones.append(from.merged({"k": "rain", "every": 5, "dmg": 50.0, "each": 1.6, "tone": "fire", "slow": p.up("m_tar") > 0, "until": tick + Defs.ticks(d.time), "sight": 6.0}))
 		"p_sunstrike":
@@ -126,6 +140,15 @@ func _zone_more(z: Dictionary, _over: bool) -> void:
 						add_buff(o, "slow", 3.0, 0.5)
 					if z.get("stun", false) and not firm(o):
 						add_buff(o, "stun", 1.5)
+		"drool":
+			if (tick - z.from) % 10 == 1:
+				for o in near(z.pos, z.r, 1):
+					if not o.structure:
+						add_buff(o, "soft", 1.0)
+						if not o.air and not o.d.has("rail"):
+							add_buff(o, "slow", 0.6, 0.5)
+					if z.dps > 0.0:
+						hurt(o, z.dps * 10 * DT, unit(players[z.owner].hero))
 		"honey":
 			if (tick - z.from) % 10 == 1:
 				for o in near(z.pos, z.r, 0):

@@ -4,6 +4,7 @@ extends RefCounted
 
 const S := preload("res://view/fx_spells.gd")
 const Show := preload("res://view/spells/leaders.gd")
+const Hunger := preload("res://view/spells/hunger.gd")
 const Looks := preload("res://view/fx_looks.gd")
 const Unit := preload("res://sim/unit.gd")
 const GOLD := Color(1.0, 0.80, 0.34)
@@ -13,7 +14,6 @@ const LOOK := 5 # ticks between two looks at everybody
 const WON := 0.50 # seconds until a stripe is where it belongs
 const TALL := 4.7
 const BIG := 0.82 # of the banner
-const GROWS := 0.03 # a level, of his size
 
 var fx: Node3D
 var _tick := -1
@@ -60,6 +60,11 @@ func hear(w: RefCounted) -> void:
 	_mine.clear()
 	for e: Dictionary in w.events:
 		match e.e:
+			"boom":
+				if w.mission != null and w.mission.d.get("mode", "") == "hunt" and _from_the_hunger(w, e):
+					_mine.append(e.pos)
+					if fx.sees(e.pos):
+						Hunger.bursts(fx.spells, e.pos, e.r)
 			"pod":
 				var u: RefCounted = w.unit(e.u)
 				if u != null and u.owner < w.players.size() and w.players[u.owner].up("m_hot") and w.events.any(func(o: Dictionary) -> bool: return o.e == "boom" and o.pos == e.pos):
@@ -89,6 +94,11 @@ func hear(w: RefCounted) -> void:
 						Show.tide(fx.spells, den)
 					break
 		_fallen[p.id] = p.fallen
+
+
+## What bursts for it: who came up, who was swallowed, a Shellback that fell. A Bloater of the Blight tells the same and is none of these.
+func _from_the_hunger(w: RefCounted, boom: Dictionary) -> bool:
+	return w.events.any(func(e: Dictionary) -> bool: return e.pos == boom.pos and (e.e == "risen" or e.e == "skill" or e.e == "die" and e.kind == "hunger_shell"))
 
 
 ## Whether a boom belongs to what is drawn here.
@@ -181,6 +191,9 @@ func grew(u: RefCounted) -> void:
 		return
 	var g: Vector3 = fx.body_of(u, 0.0)
 	var s: S = fx.spells
+	if u.d.has("hero") and u.d.scheme == "hunger":
+		Hunger.grows(s, u)
+		return
 	if u.d.has("hero"):
 		s.lay(S.LIGHT, S.BONE, g, u.r + 2.0, u.r + 3.0, 0.7)
 		s.lay(S.CLAWS, S.BONE, g, u.r + 1.5, u.r + 1.8, 0.8, 3.0)
@@ -320,12 +333,12 @@ func _warmth(u: Unit, behind: float) -> void:
 func _alpha(w: RefCounted, h: Unit, delta: float) -> void:
 	var p: RefCounted = w.players[h.owner]
 	var o: Dictionary = fx.units.by_id[h.id]
-	var big: float = 1.0 + GROWS * (p.hero_level - 1)
+	var big: float = p.hero_size()
 	var was: float = _sizes.get(h.id, big)
 	_sizes[h.id] = move_toward(was, big, delta * 0.12) # he grows while one looks
-	if h.buffs.is_empty() and not fx.pressed.has(h.id) and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
+	if not fx.pressed.has(h.id) and absf(o.n.scale.x - _sizes[h.id]) > 0.001:
 		o.n.scale = Vector3.ONE * _sizes[h.id]
-	if fx.sees(h.pos):
+	if fx.sees(h.pos) and not p.c.hero.has("eats"):
 		var at: Vector3 = o.n.position
 		fx.zones.put(Looks.PAWS, fx.land_at(Vector2(at.x, at.z)), float(w.Defs.RULES.pack.r), 0.0, 9.0, (w.tick - h.born) / 20.0, Color.WHITE, 1.0, int(h.id == p.mate), S.BONE)
 

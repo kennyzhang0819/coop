@@ -27,7 +27,7 @@ func _init(f: Node3D) -> void:
 
 # the paint of an area, by what it is; `PAINT_BY` says it for what several factions do, or for the tone of a power
 const PAINT := {"storm": Spells.NIGHT, "ward": Spells.SUN, "warp": Spells.NIGHT, "murk": Spells.MIRE, "wall": Spells.LEAF, "trap": Spells.ICE, "charge": Spells.FIRE, "slam": Spells.FIRE, "doom": Spells.FIRE, "bile": Spells.BILE,
-	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "standard": Spells.SUN}
+	"nuke": Spells.BLOOD, "reveal": Spells.DEW, "rain": Spells.FIRE, "burn": Spells.BILE, "canopy": Spells.LEAF, "nova": Spells.DEW, "haze": Spells.BILE, "honey": Spells.SUN, "drool": Spells.BLOOD, "standard": Spells.SUN}
 
 
 func paint_of(z: Dictionary) -> int:

@@ -1228,6 +1228,9 @@ func _blow(u: RefCounted, t: RefCounted, b: Vector3) -> void:
 					if t != null:
 						_slash(b, turn + (0.45 if i == 0 else -0.5), 1.0, (P_GREEN if u.kind == "thornblade" else P_CYAN) if u.team == 0 else P_RED)
 						hurt(t, b, way, 1.4))
+		"hunger_it":
+			spells.say("bites", [spells, u, b, way, h])
+			later(h, func() -> void: hurt(t, b, way, 3.0))
 		"rhino", "pack_alpha":
 			_swing(u, 0.35, Color(0.85, 0.74, 0.56, 0.6), 0.22)
 			var g2 := land_at(Vector2(b.x, b.z) - Vector2(way.x, way.z) * 0.25)
