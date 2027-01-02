@@ -71,6 +71,7 @@
  "shine":["thornblade","bramble","ironbark","sporecaller"]},
 "hunger":{
  "name":"The Long Hunger",
+ "hidden":true,
  "race":"hunger",
  "face":"face_hunger",
  "src":"none: after the eaters of Dehaka",
