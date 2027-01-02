@@ -575,6 +575,7 @@ func spot(ci: Control, r: Rect2, q: Dictionary) -> void:
 	var s := {"r": r, "id": q.id, "tip": q.get("tip")}
 	if q.has("act"):
 		s.act = q.act
+		s.wants = q.get("wants", false)
 	ci.spots.append(s)
 
 
