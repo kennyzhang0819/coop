@@ -49,8 +49,6 @@ func show_all(part: float, delta: float) -> void:
 			fx.skin_now(1, at + Vector3(0, tall * 0.45, 0), Vector3(u.r * 1.25 + 0.15, tall * 0.62, u.r * 1.25 + 0.15), Looks.tone("cyan"), (tick - u.hit_tick) / 6.0)
 		if not calm:
 			_buffs(u, at, tick, delta)
-		if u.carry > 0:
-			_load(u, at)
 		if not u.channel.is_empty():
 			_casting(u, at, tick, delta)
 		if u.team == 0 and u.cloaked and u.seen and u.inside == 0: # the enemy has an eye on him
@@ -74,7 +72,7 @@ func _sort_out(w: RefCounted) -> void:
 			continue
 		if u.larvae > 0 and w.hatches(u) and u.pos.distance_squared_to(middle) < far:
 			dens.append(u)
-		if u.buffs.is_empty() and u.carry == 0 and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
+		if u.buffs.is_empty() and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue
 		if by_id[u.id].changed or u.pos.distance_squared_to(middle) < far:
 			_busy.append(u)
@@ -137,14 +135,6 @@ func _drift(shape: int, tint: Color, at: Vector3, u: RefCounted, tall: float) ->
 			fx.puff(shape, at + Vector3(-cos(u.face) * u.r, tall * 0.4, -sin(u.face) * u.r), Vector3(-cos(u.face), 0, -sin(u.face)) * 2.0, 0.22, 0.4, 0.35, tint, 0, 2, 1)
 		_:
 			fx.puff(shape, p, fx.spread(0.8, 1.2), 0.16, 0.1, 0.7, tint, 1.0, 1.0, 4)
-
-
-func _load(u: RefCounted, at: Vector3) -> void:
-	var p := at + Vector3(cos(u.face) * u.r * 1.05, fx.units.tall(u) * 0.5, sin(u.face) * u.r * 1.05)
-	if u.carry_gas:
-		fx.solids.put(Transform3D(Basis(Vector3.UP, -u.face).scaled(Vector3(0.36, 0.34, 0.36)), p), Color(0, 1, 0.3, 0), Color(0.3, 0.95, 0.5))
-	else:
-		fx.crystals.put(Transform3D(Basis(Vector3.UP, -u.face) * Basis(Vector3.RIGHT, 0.5).scaled(Vector3.ONE * 0.42), p), Color(0, 2, 0, 0), Color(0.3, 0.75, 1.0))
 
 
 ## What a long cast looks like while it goes on.
@@ -248,6 +238,8 @@ func _rising(u: RefCounted, node: Node3D, delta: float) -> Vector3:
 	var k: float = clampf(u.built, 0.0, 1.0)
 	var y: float = fx.ground.height_at(u.pos)
 	var at := Vector3(u.pos.x, y, u.pos.y)
+	if fx.units.facts_of(u.d.art).get("clips", {}).has("rise"): # its own clip shows it
+		return Vector3.ONE
 	match fx.race_of(u):
 		"beasts", "blight": # swells out of the ground
 			var beat: float = 1.0 + 0.03 * sin(fx.now * 6.0)

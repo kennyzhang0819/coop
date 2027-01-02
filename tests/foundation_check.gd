@@ -54,12 +54,11 @@ func _init() -> void:
 	for who: String in Defs.COMMANDERS.keys() + Defs.FACTIONS.keys():
 		var w := game("trains", [who, "gardener"])
 		run(w, 60)
-		ok(w.players[0].mined > 600 and w.players[0].mined < 900, "%s earns with twelve workers: %d ore in a minute" % [who, w.players[0].mined])
+		ok(w.players[0].mined > 600 and w.players[0].mined < 900, "%s earns with six drills: %d ore in a minute" % [who, w.players[0].mined])
 
 	var w := game("trains", ["marshal", "gardener"])
 	var hall: RefCounted = w.nearest_hall(Vector2.ZERO, 0)
-	ok(w._houses.filter(func(u: RefCounted) -> bool: return u.owner == 0).size() == 1 and w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.worker).size() == 12 and w.players[0].ore == 50.0 and w.players[0].gas == 0.0, "one begins with a hall, twelve workers and 50 ore")
-	ok(w.command(0, {"c": "train", "b": [hall.id], "k": "mechanic"}) == "", "which buy the next worker")
+	ok(w._houses.filter(func(u: RefCounted) -> bool: return u.owner == 0 and w.digs(u) and u.built >= 1.0).size() == 6 and w.units.all(func(u: RefCounted) -> bool: return u.owner != 0 or u.structure) and w.players[0].ore == 50.0 and w.players[0].gas == 0.0, "one begins with a hall, six drills and 50 ore, and nobody")
 	w.players[0].ore = 1000.0
 	var at := Vector2.INF
 	for i in 400:
@@ -67,8 +66,8 @@ func _init() -> void:
 		if w.build_error(0, "counting_house", p) == "":
 			at = p
 			break
-	ok(w.command(0, {"c": "build", "k": "counting_house", "p": at, "units": w.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0).map(func(u: RefCounted) -> int: return u.id)}) == "", "a worker is told to build")
-	run(w, 42)
+	ok(w.command(0, {"c": "build", "k": "counting_house", "p": at}) == "", "a building is ordered")
+	run(w, 35)
 	ok(w.has_built(0, "counting_house"), "and stands")
 
 	w = game("trains", ["marshal", "gardener"])

@@ -82,7 +82,7 @@ func _hint(m: Dictionary) -> String:
 ## What a whole night is worth, in ore.
 func worth(w: RefCounted, n: int) -> float:
 	var i := mini(n, d.swarm.size()) - 1
-	return float(d.swarm[i]) * pow(float(d.grows), n - 1 - i) * float(d.by[w.difficulty]) * (1.0 - float(d.spared) * burned / maxf(1.0, houses)) * (1.0 if not roads().is_empty() else 0.5)
+	return float(d.swarm[i]) * pow(float(d.grows), n - 1 - i) * float(d.by[w.difficulty]) * w.waves * (1.0 - float(d.spared) * burned / maxf(1.0, houses)) * (1.0 if not roads().is_empty() else 0.5)
 
 
 ## A handful more, up one of the roads that are still fed.

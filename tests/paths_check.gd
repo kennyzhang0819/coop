@@ -87,8 +87,6 @@ func fight() -> void:
 	ok(r.bites >= 8, "chase: %d bites at one who runs" % r.bites)
 	r = Scenes.new("follow").play()
 	ok(r.behind < 4.0 and r.jumps < 0.6, "follow: %.1f cells behind, %.2f jumps" % [r.behind, r.jumps])
-	r = Scenes.new("workers").play()
-	ok(r.ore >= 320, "workers: %d ore in half a minute" % r.ore)
 
 
 func friends() -> void:

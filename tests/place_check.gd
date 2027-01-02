@@ -43,7 +43,6 @@ func _all(me: String) -> void:
 	var kind: String = {"marshal": "archer_range", "shepherd": "bone_altar", "gardener": "bower"}[me]
 	var d: Dictionary = world.Defs.UNITS[kind]
 	var seen := {}
-	var him: int = world.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0)[0].id
 	var wrong := 0
 	for rich: bool in [false, true]:
 		for y in range(-24, 25, 3):
@@ -53,13 +52,17 @@ func _all(me: String) -> void:
 				world.players[0].gas = 1000.0
 				var q: Dictionary = play.marks.place.look(kind, p)
 				seen[q.state] = true
-				var says: String = world.command(0, {"c": "build", "k": kind, "p": p, "units": [him]})
+				var n: int = world.units.size()
+				var says: String = world.command(0, {"c": "build", "k": kind, "p": p})
 				var right: bool = says == q.err and (q.state == "ok") == (says == "") and (q.state == "ground") == not q.bad.is_empty()
 				if q.state == "poor":
 					right = right and q.ore == int(d.cost[0]) - 40
 				wrong += 0 if right else 1
+				if world.units.size() > n: # so that the next place is as before
+					world.command(0, {"c": "cancel", "b": world.units[-1].id, "i": -1})
+					world.step()
 	ok(wrong == 0, "%s: it says what the command says" % me)
-	ok(["ok", "poor", "ground"].all(func(s: String) -> bool: return seen.has(s)), "%s: %s" % [me, ", ".join(seen.keys())])
+	ok(["ok", "poor", "ground", "far"].all(func(s: String) -> bool: return seen.has(s)), "%s: %s" % [me, ", ".join(seen.keys())])
 
 
 func _looks() -> void:

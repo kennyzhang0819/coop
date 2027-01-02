@@ -73,7 +73,7 @@ func firm(t: Unit) -> bool:
 
 func good_target(u: Unit, a: String, t: Unit) -> bool:
 	var ab := spot(a)
-	if t == null or t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.d.has("ghost") or t.inside != 0 or t.hidden > 0.0 or t.buff("stasis") or t.buff("leap"):
+	if t == null or t.hp <= 0.0 or t.team > 1 or t.d.has("resource") or t.d.has("ghost") or t.inside != 0 or t.buff("stasis") or t.buff("leap"):
 		return false
 	var house := t.attr("structure")
 	match ab.aim:
@@ -147,7 +147,7 @@ func cargo_size(t: Unit) -> int:
 
 
 func may_board(t: Unit, u: Unit) -> bool:
-	return u.hp > 0.0 and u.built >= 1.0 and u != t and t.owner == u.owner and not t.air and not t.attr("structure") and not t.lifted and not t.d.has("rooted") and not t.d.has("rail") and not t.d.has("ghost") and not t.buff("egg") and not t.buff("stasis") and t.hidden <= 0.0 and room_for(u, t)
+	return u.hp > 0.0 and u.built >= 1.0 and u != t and t.owner == u.owner and not t.air and not t.attr("structure") and not t.lifted and not t.d.has("rooted") and not t.d.has("rail") and not t.d.has("ghost") and not t.buff("egg") and not t.buff("stasis") and room_for(u, t)
 
 
 func room_for(u: Unit, t: Unit) -> bool:
@@ -158,7 +158,7 @@ func room_for(u: Unit, t: Unit) -> bool:
 		var c := unit(id)
 		if c != null:
 			used += cargo_size(c)
-	if u.d.has("bunker") and not (t.attr("bio") and t.attr("light") or t.kind in ["sapper", "marksman", "mechanic"]):
+	if u.d.has("bunker") and not (t.attr("bio") and t.attr("light") or t.kind in ["sapper", "marksman"]):
 		return false
 	return used + cargo_size(t) <= int(u.d.hold)
 
@@ -566,7 +566,7 @@ func _effect(u: Unit, a: String, at: Vector2, t: Unit) -> void:
 			emit("ring", at, {"r": ab.r, "color": "9ad8ff"})
 			var i := 0
 			for o in near(at, ab.r, u.team):
-				if o.owner == u.owner and not o.structure and o != u and not o.d.has("rail") and not _soft(o):
+				if o.owner == u.owner and not o.structure and o != u and not o.d.has("rail"):
 					var q := u.pos + Vector2.from_angle(i * 2.4) * 0.7 * sqrt(i + 1.0)
 					put_at(o, q if o.air else near_free(q))
 					i += 1
@@ -776,8 +776,8 @@ func _heal(u: Unit) -> void:
 			return
 		var low := 3.0
 		for o in near(u.pos, h.r + u.r, u.team):
-			if o != u and heals(u, o) and o.hp < o.hp_max and o.hp / o.hp_max + (1.0 if o.d.has("worker") else 0.0) < low and _mine_to_heal(u, o):
-				low = o.hp / o.hp_max + (1.0 if o.d.has("worker") else 0.0)
+			if o != u and heals(u, o) and o.hp < o.hp_max and o.hp / o.hp_max < low and _mine_to_heal(u, o):
+				low = o.hp / o.hp_max
 				u.tgt = o.id
 		return
 	t.healer = u.id

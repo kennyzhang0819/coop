@@ -66,7 +66,7 @@ func show_all(world: RefCounted, part: float, reveal: bool, delta: float) -> voi
 	_begun = true
 	for u: RefCounted in world.units:
 		var still: bool = u.d.has("resource") or u.structure
-		var seen: bool = u.inside == 0 and u.hidden <= 0.0 and (reveal or u.team == 0 or (world.known_at(u.pos) if still else world.can_see(0, u)))
+		var seen: bool = u.inside == 0 and (reveal or u.team == 0 or (world.known_at(u.pos) if still else world.can_see(0, u)))
 		if not seen:
 			continue
 		here[u.id] = true
@@ -412,7 +412,7 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 		_steer(o, u)
 	if o.play == null:
 		return
-	if _growing(o, u, tick) or _turning(o, u):
+	if _building(o, u) or _growing(o, u, tick) or _turning(o, u):
 		return
 	if acts.play(o, u, tick) or _special(o, u, tick) or Habits.newborn(o, u, tick):
 		return
@@ -434,14 +434,14 @@ func _pose(o: Dictionary, u: RefCounted, tick: int) -> void:
 			_layer(o).start(o.play.get_animation(blow), over)
 	elif tick - u.fire_tick < shown:
 		clip = blow.trim_prefix(mood).trim_prefix(u.d.pre)
-	elif u.structure and not u.queue.is_empty() and o.play.has_animation("work"):
+	elif u.structure and (not u.queue.is_empty() or u.digging) and o.play.has_animation("work"):
 		clip = "work"
+	elif u.d.has("drill") and not u.digging and o.play.has_animation("still"): # no hall near
+		clip = "still"
 	elif clip == "walk" and u.buff("charging") and o.play.has_animation("charge"):
 		clip = "charge"
 	elif clip == "walk" and o.play.has_animation("close") and _foe(u).distance_to(u.pos) < CLOSE: # about to burst
 		clip = "close"
-	elif clip == "walk" and u.carry > 0 and o.play.has_animation("carry"):
-		clip = "carry"
 	var facts: Dictionary = facts_of(u.d.art)
 	var step := "%sstride" % u.d.pre if facts.has("%sstride" % u.d.pre) else "stride"
 	var slow := 0.12 if mood == o.get("mood", "") else 0.45
@@ -483,6 +483,18 @@ func _lasts(u: RefCounted, clip: String) -> int:
 	return 12 if f.is_empty() or f.loop else maxi(12, int(float(f.seconds) * 20.0) - 2)
 
 
+## A house with a `rise` is built in it: as far as it is, so far is the clip. True as long as it lasts.
+func _building(o: Dictionary, u: RefCounted) -> bool:
+	if not u.structure or u.built >= 1.0 or not o.play.has_animation("rise"):
+		return false
+	o.erase("rises")
+	if o.play.current_animation != "rise":
+		o.play.play("rise")
+	o.play.speed_scale = 0.0
+	o.play.seek(clampf(u.built, 0.0, 0.999) * o.play.get_animation("rise").length, true)
+	return true
+
+
 ## Lets the Old Bell ring once; for a mission, as the sim has no word for it yet.
 func ring(id: int) -> void:
 	if by_id.has(id):
@@ -521,8 +533,6 @@ func _special(o: Dictionary, u: RefCounted, tick: int) -> bool:
 				return false
 		o["ringing"] = false
 		return true
-	if u.d.has("worker") and tick - u.fire_tick < 14 and not u.orders.is_empty() and u.orders[0].t in ["mine"] and not u.moving:
-		return _loop(p, "work")
 	if p.has_animation("align") and tick - u.cast_tick < float(facts_of(u.d.art).clips.align.seconds) * 20.0:
 		if p.current_animation != "align":
 			p.speed_scale = 1.0

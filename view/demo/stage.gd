@@ -77,12 +77,11 @@ func _base(f: String, owner: int, at: Vector2) -> void:
 	hall.larvae = 3
 	hall.born = -30 * World.TICK
 	_homes.append({"p": at, "f": f, "owner": owner, "id": hall.id})
-	world.man(hall, 16)
+	var his: Dictionary = World.Defs.FACTIONS[f]
+	for t: RefCounted in world._ore_near(at):
+		world._finish(world.raise(owner, his.drill, t.pos))
 	for v: RefCounted in world.units.filter(func(u: RefCounted) -> bool: return u.d.get("resource", "") == "gas" and u.pos.distance_to(at) < world.MINES):
-		var b: RefCounted = world.raise(owner, world._folk(hall).gas, v.pos)
-		b.built = 1.0
-		b.hp = b.hp_max
-		b.shield = b.shield_max
+		world._finish(world.raise(owner, his.gas, v.pos))
 
 
 ## The place with most room round it, the middle of the map preferred.
@@ -325,7 +324,10 @@ func _march() -> void:
 	_way = [mid]
 	for q: Array in (world.map.starts + world.map.get("expands", [])):
 		var at := Vector2(q[0], q[1])
-		var ore := world.nearest_ore(at)
+		var ore: RefCounted = null
+		for t: RefCounted in world._ore_near(at):
+			if ore == null or t.pos.distance_to(at) < ore.pos.distance_to(at):
+				ore = t
 		_way.append(_clear("hulk", at + ((at - ore.pos).normalized() * 9.0 if ore != null and ore.pos.distance_to(at) < 16.0 else Vector2(0, 7)))) # not through its ore
 	if _way.size() < 3:
 		_way.append(world.near_free(_homes[0].p + Vector2(10, 9)))

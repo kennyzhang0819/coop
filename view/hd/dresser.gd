@@ -58,8 +58,8 @@ func _init(m: Dictionary, name: String, old: Dictionary, say := Callable()) -> v
 	_say = say
 	var plan := read(DIR + name + ".json")
 	theme = read(DIR + "themes/%s.json" % plan.theme)
-	if plan.has("ground"): # its own pictures of the ground, the light on it among them
-		theme["day"] = plan.ground + "day"
+	if plan.has("ground"): # its own pictures of the ground, and the light on it beside them
+		theme["day"] = plan.ground + "light"
 	for k: String in plan.get("edges", {}): # a map may bend the rules of its theme
 		theme.edges[k].merge(plan.edges[k], true)
 	look = old.duplicate()

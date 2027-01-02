@@ -44,8 +44,8 @@ func _draw() -> void:
 		_asked = w.tick
 		_hands.clear()
 		for u: RefCounted in w.units:
-			if u.owner == 0 and u.structure and (u.d.get("hall", false) or u.d.has("gas")):
-				var h: Array = w.hands(u)
+			if u.owner == 0 and u.structure and u.d.get("hall", false):
+				var h: Dictionary = w.stock_of(u)
 				if not h.is_empty():
 					_hands[u.id] = h
 	for id: int in _hands:
@@ -122,19 +122,23 @@ func _house(u: RefCounted) -> void:
 
 
 ## Who works at a hall or a pump, and for how many it has work: quiet, red when there are too many.
-func _crew(u: RefCounted, h: Array) -> void:
-	if h[0] == 0 and h[1] == 0:
-		return
+func _crew(u: RefCounted, h: Dictionary) -> void:
 	var at := _on(u.pos - Vector2(0, u.r * 0.9), u.r * 1.5)
 	if at == Vector2.INF:
 		return
 	at.y -= play.hud.px(26) if not u.queue.is_empty() else play.hud.px(4)
-	var s := "%d/%d" % h
 	var f: int = play.hud.font_px(16)
 	var b: float = play.hud.px(17)
-	var wide: float = b + play.hud.px(3) + Brush.wide(s, f, true)
-	Brush.picture(_face, Brush.icon("dig"), Rect2(at - Vector2(wide / 2.0, b / 2.0), Vector2(b, b)), Color(1, 1, 1, 0.9))
-	_loud(at - Vector2(wide / 2.0 - b - play.hud.px(3), 0), s, f, Brush.BAD if h[0] > h[1] else Color(Brush.CREAM, 0.9), -1)
+	var gap: float = play.hud.px(10)
+	var list: Array = [["bore", h.drills], ["oil", h.pumps]].filter(func(q: Array) -> bool: return q[1][1] > 0).map(func(q: Array) -> Array: return [q[0], "%d/%d" % q[1], q[1][0] < q[1][1]])
+	var wide: float = -gap
+	for q: Array in list:
+		wide += b + play.hud.px(3) + Brush.wide(q[1], f, true) + gap
+	var x: float = at.x - wide / 2.0
+	for q: Array in list:
+		Brush.picture(_face, Brush.icon(q[0]), Rect2(x, at.y - b / 2.0, b, b), Color(1, 1, 1, 0.9))
+		_loud(Vector2(x + b + play.hud.px(3), at.y), q[1], f, Brush.GOLD if q[2] else Color(Brush.CREAM, 0.9), -1)
+		x += b + play.hud.px(3) + Brush.wide(q[1], f, true) + gap
 
 
 func _calling(u: RefCounted) -> void:

@@ -6,6 +6,7 @@ extends "res://tools/opening.gd"
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
 ## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
+## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
 ## nodes=all or nodes=m_kit,...: with those of the commander. powers=0: he calls nothing down from the top bar.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
 
@@ -14,7 +15,7 @@ var spent := 0.0
 
 
 func _defaults() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1"})
 
 
 func _run() -> void:
@@ -26,7 +27,7 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
+	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
 	_reset()
 	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0
@@ -68,7 +69,7 @@ func _mission(me: String) -> void:
 				if o.say == "1":
 					print("  %2d:%02d lost %s at %s%s" % [w.tick / 1200, w.tick / 20 % 60, e.kind, e.pos, ", to the Brothers" if wild else ""])
 			if e.e == "say" and o.say == "1":
-				print("  %2d:%02d %s   army %d, %d workers, %d halls, %d ore, %d oil" % [w.tick / 1200, w.tick / 20 % 60, e.text, _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0), _workers().size(), _halls().size(), w.players[0].ore, w.players[0].gas])
+				print("  %2d:%02d %s   army %d, %d drills, %d halls, %d ore, %d oil" % [w.tick / 1200, w.tick / 20 % 60, e.text, _army().reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0), _drills().size(), _halls().size(), w.players[0].ore, w.players[0].gas])
 	var m: RefCounted = w.mission
 	var escorts: String = ", ".join(guards.values().map(func(q: Array) -> String: return "%d>%s>%s" % [q[1], q[2] if q[2] >= 0 else "-", q[3] if q[3] >= 0 else "-"]))
 	if o.brief == "1" and o.game != "freight":
@@ -155,7 +156,7 @@ func _march(us: Array, mid: Vector2) -> void:
 	w.command(0, {"c": "order", "units": us.map(func(u: RefCounted) -> int: return u.id), "o": {"t": "amove", "p": w.reachable(mid, goal)}})
 
 
-## A part of the army stays between the bases and goes wherever a house or a worker is hit. How many it is.
+## A part of the army stays between the bases and goes wherever a house is hit. How many it is.
 func _keep_home(us: Array) -> int:
 	var all: float = us.reduce(func(n: float, u: RefCounted) -> float: return n + u.d.supply, 0.0)
 	if all < 12.0:
@@ -172,7 +173,7 @@ func _keep_home(us: Array) -> int:
 	var mid: Vector2 = us[0].pos
 	var best := INF
 	for h: RefCounted in w.units:
-		if h.owner == 0 and (h.structure or h.worker) and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and h.pos.distance_to(mid) < best:
+		if h.owner == 0 and h.structure and h.hit_tick > w.tick - 100 and h.hit_tick > 0 and h.pos.distance_to(mid) < best:
 			best = h.pos.distance_to(mid)
 			goal = h.pos
 	var who := us.slice(0, n).filter(func(u: RefCounted) -> bool: return u.pos.distance_to(goal) > 8.0 and u.tgt == 0)

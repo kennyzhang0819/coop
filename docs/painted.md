@@ -10,15 +10,15 @@ One body a kind; the view takes the best there is. How many: `ls art3d/units_pai
 
 **Humans, units.** Painted: Archer, Howitzer, Sapper, Skyhawk, Mechanic, Marksman, Raider, Buggy, Flamer, Ambulance, Rover, Gunship, Thunderer, Snap Mine, Bomber, Hacker, Auto-gun, Cruiser, Daybreak, [drop pod](images/units/pod.jpg).
 
-**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
+**Humans, buildings.** Painted: Archery Hall, Motor Pool, Guard Tower, Gun Locker, Oil Pump, Ore Drill, Citadel, Safehouse, War College, Sky Yard, Smelter, Vault. Simple, to be made: Cellar.
 
 **Beasts, units.** Painted: Dire Wolf, Quillback, Rhino, Brood Moth, Ore Beetle, Snapper, Puffer, Bile Toad, Gazer, Nurse Bee, Burrower, Bloodsucker, Glaive Bat, Blightwing, Impostor, Locust, Brood Nest, Mothling, Sporecap, Sporeling, Pack Alpha. Simple, to be made: Blowfly.
 
-**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg), [larva](images/units/maggot.jpg).
+**Beasts, buildings.** Painted: [Great Den](images/units/great_den.jpg), [Brood Pit](images/units/brood_pit.jpg), [Bile Pump](images/units/bile_pump.jpg), [Bone Altar](images/units/bone_altar.jpg), [Kennel](images/units/kennel.jpg), [Milk Den](images/units/milk_den.jpg), [Puffer Pit](images/units/puffer_pit.jpg), [Flue](images/units/flue.jpg), [Rhino Cavern](images/units/tunnel_worm.jpg), [Whip Worm](images/units/whip_worm.jpg), [Dart Nest](images/units/drill_nest.jpg), [Warren](images/units/warren.jpg), [Moss Bulb and the egg of a change](images/units/hive_egg.jpg), [larva](images/units/maggot.jpg), [Gnawer](images/units/gnawer.jpg), which stands on ore.
 
 **Plants, units.** Painted: Thornblade, Ironbark, Dew Lens, Sun Reed, Root Mole, Glaive Fern, Nightthorn, Sporecaller, Storm Lotus, Burstpod, Elder Bloom, Kite Bloom, Bramble Strider, Snapvine, Pollen Mother, Bulb Ward, Seed Gate, Watchpod, Canopy Ark.
 
-**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg), [Glass Bud](images/units/glass_bud.jpg), [Lattice](images/units/lattice.jpg).
+**Plants, buildings.** Painted: [Bloomwood](images/units/bloomwood.jpg), [Sap Tap](images/units/sap_tap.jpg), [Ore Root](images/units/ore_root.jpg), [Sundial](images/units/sundial.jpg), [First Light](images/units/first_light.jpg), [Bower](images/units/bower.jpg), [Spore House](images/units/spore_house.jpg), [Recall Lotus](images/units/recall_lotus.jpg), [Halo Shrine](images/units/halo_shrine.jpg), [Loom](images/units/loom.jpg), [Dew Still](images/units/dew_still.jpg), [Pitcher](images/units/pitcher_pit.jpg), [Mirror Court](images/units/mirror_court.jpg), [Ring Dock](images/units/ring_dock.jpg), [Glass Bud](images/units/glass_bud.jpg), [Lattice](images/units/lattice.jpg).
 
 **Blight and the missions', units.** Painted: Shambler, Brute, Dread Hulk, Runner, Ghoul, Bloater, Slinger, Hex Warlord, Freight Car, Night Freight, [Night Mail](images/units/night_mail.jpg). Foes with a name: [Bellbreaker](images/units/bellbreaker.jpg), [Tall One](images/units/tall_one.jpg), [Gravekite](images/units/gravekite.jpg), [Swollen One](images/units/swollen_one.jpg), [Howler](images/units/howler.jpg).
 
@@ -140,7 +140,7 @@ Order: `mesa_props.py`, `mesa_built.py`, `mesa_cliffs.py`, `mesa_stones.py`, `le
 - **Stones** have a dark gap with moss, a light rim to the sun, a tone of their own; some have a crack, a lost corner, moss, or a carving of the old road's builders: our own, a wheel of eight leaves and a leaf.
 - **Floors** by the plan (`moor_plan.py`): `floors` are rings round a wheel with a border, `squares` have a border of long stones and a band in two colours, `steps` go down a ramp, `plates` lie apart, `paving` says where roads are still whole. Great slabs lie beside small ones, gaps differ. Stones are missing in places, never evenly.
 - **Grass** is a mass, darker where it meets stone; single blades, six forms in four sizes, only at edges and thick in corners. No patches with a hard border: they look like camouflage.
-- **Light** is laid on last: cool everywhere, warm at the places in `lights`. `tools/land_read.py` measures it. Away from roads and floors it is darker, never where one fights. `day.webp` holds it for cliffs, trees and small things (`painted_day.gdshaderinc`), so that none is brighter than its floor.
+- **Light** is no part of the ground's pictures: they hold only shade. `light.py` writes the light of the day as one picture of 256 x 256 a map, a dot a cell, in a second; `painted_day.gdshaderinc` lays it on ground, stones, tufts, cliffs, trees and small things alike. So strength and shape change without a bake. The owner wants no patches (2 January 2027: "they are too focused") and chose `c2`: light gathers at bases, expansions and goals, wide and weak, without a rim. Beside it lie `c1`, narrower and stronger, and `a`, wide drifts that know no places: start with `-- light=c1` or `-- light=a`. Water has a light of its own (`WATER`). The melt of the foundry takes none: it lies in the picture with red and blue changed, by which the shader knows it. `tools/land_read.py` measures how a picture reads, `tests/light_check.gd` that no light has a rim.
 - **The rim** tells something: the last of the old road's builders sleeps against the cliff, his lamp lit (`giant` in `moor_large.py`, its flame `flames.py`).
 
 ### From near
@@ -150,8 +150,8 @@ The picture of the ground has 31 dots a metre, a screen shows up to 300. So what
 - **Stones**: `bodies.py` writes every outline of `drawn.py` to `stones.bin`, `view/hd_painted/stones.gd` makes regions of 16 m of them, 3 cm high. Their rim is worked out in `painted_stone.gdshader` from how far a dot is from the edge. Cracks, carvings, moss and the brush come from `near/stones.webp`.
 - **Tufts and flowers** are written by `ground.py` (`tufts_*.bin`), drawn in `near/blades.webp`, and sway.
 - **Meadow and earth** get blades and strokes from `near/soil.webp` as one comes near.
-- `light.webp` is the light painted on the ground; all of these take it from there. Marks lie at 0.07, nothing here is higher than 0.06.
-- A large map is laid out by `rules.py` from its JSON (`lanes`, `places`, ramps, blocked islands): roads, floors, steps, where paving is whole, pools of light. The plan script of a map takes that and mends the finest places by hand.
+- `shade.webp` is the shade painted on the ground; all of these take it from there, and the light from `light/`. Marks lie at 0.07, nothing here is higher than 0.06.
+- A large map is laid out by `rules.py` from its JSON (`lanes`, `places`, ramps, blocked islands): roads, floors, steps, where paving is whole. The plan script of a map takes that and mends the finest places by hand.
 - After a change: `near.py` (the three pictures, for all maps), `ground.py`, `bodies.py <map>`.
 
 ### Props
@@ -165,7 +165,7 @@ The picture of the ground has 31 dots a metre, a screen shows up to 300. So what
 
 ### How a map is laid out
 
-All three are 240x240. The moor at [15](images/painted/moor_15.jpg), [24](images/painted/moor_24.jpg) and [34 m](images/painted/moor_34.jpg), the foundry at [15](images/painted/foundry_15.jpg), [24](images/painted/foundry_24.jpg) and [34 m](images/painted/foundry_34.jpg), the mesa at [15](images/painted/mesa_15.jpg), [24](images/painted/mesa_24.jpg) and [34 m](images/painted/mesa_34.jpg). Cells and named places are the gameplay's (`data/maps/`); `rules.py` lays roads, floors and light on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
+All three are 240x240. The moor at [15](images/painted/moor_15.jpg), [24](images/painted/moor_24.jpg) and [34 m](images/painted/moor_34.jpg), the foundry at [15](images/painted/foundry_15.jpg), [24](images/painted/foundry_24.jpg) and [34 m](images/painted/foundry_34.jpg), the mesa at [15](images/painted/mesa_15.jpg), [24](images/painted/mesa_24.jpg) and [34 m](images/painted/mesa_34.jpg). Cells and named places are the gameplay's (`data/maps/`); `rules.py` lays roads and floors on them, and a land's own plan script puts by hand what stands at each name of its `scenery`:
 
 | Map | Plan | Ground | Stones and tufts |
 | --- | --- | --- | --- |
@@ -266,6 +266,7 @@ The older Beasts wear their owner's colour on mane, quills, shell or wings, as t
 | Whip Worm | brick brown, a pale belly | the checked napkin and its bow |
 | Dart Nest | snail's sand, a chestnut shell | saddle-cloth, scarf, rags on the pipes |
 | Warren | old tortoise shells, olive to chestnut | six painted plates, the washing |
+| Gnawer | dark horn, a banded nose | the blaze down its back |
 | Larva | cream rings, a brown head | its bib, on back to front |
 | Moss Bulb, egg | amber in moss leaves | the ribbon and its bow |
 
@@ -332,6 +333,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 ![Guard Tower](images/units/guard_tower.jpg)
 ![Gun Locker](images/units/gun_locker.jpg)
 ![Oil Pump](images/units/oil_pump.jpg)
+![Ore Drills](images/units/ore_drill.jpg)
 ![Citadel](images/units/citadel.jpg)
 ![Safehouse](images/units/safehouse.jpg)
 ![War College](images/units/counting_house.jpg)
@@ -346,6 +348,7 @@ A house with a `work` clip plays it while something is in its queue (`tests/hous
 | Guard Tower | a telescope as long as its tower is high, for it sees who hides, with a rack of parade rockets on either side | the lens; the tube, with a splint of oak and rope | `idle`: it stops at three places in the sky and focuses. `attack`: both racks, and the alarm bell swings. All above the gallery is the bone `head` (`HEADS` in `view/units3d.gd`). `death`: the telescope topples over the railing |
 | Gun Locker | a gun case for giants whose lid is the roof and whose padlock is the gate; the musket behind it is the chimney | the lock, a light in its keyhole; a hoop of the lid, lashed with rope | `idle`: somebody looks out under the lid. `work`: the lid stands open over the racks. `death`: the powder goes off |
 | Oil Pump | an iron horse on a beam that nods and drinks from the well | the horse; one leg of the trestle, splinted with rope | `idle`: wheel, rod, beam and horse hang together in every picture; each gulp runs through the glass pipe into the barrel. `death`: the horse throws up its head and falls with its nose in the well |
+| Ore Drill | an iron woodpecker on a post behind the crystals, its beak is the drill | the gold key in its back that winds it; the post, splinted with rope | `work`: three quick knocks, it leans in and drills while blue chips fly, draws back and looks. `idle`: it sits up, the key still, for when the patch is empty or the hall is gone. `death`: the post breaks, its beak sticks in the ground, the key flies off. All of it stands at the back of its 2 by 1 cells, or the crystals would be hidden |
 | Citadel | a castle that wears a knight's helm, its plume the owner's | the helm; a tower still in its scaffold | `idle`: the helm looks about. `work`: the visor goes up, the fire shines out, the gate opens. `scan`: it looks up with the visor open. `death`: the helm tips forward over the gate |
 | Safehouse | the army's soup kettle, upside down, feet in the air; four sit under it | that nothing has ever gone through it; a dent, with a boiler plate | `idle`: four guns go to and fro in the slits, and with the ladle for a lever they lift the rim and look out. Who shoots from inside shoots out of the gun nearest to his foe, or over the wall on that side (`_slit` in `view/units3d.gd`). `death`: it jumps like a struck gong and comes down askew |
 | War College (`counting_house`) | a hall with an open book for a roof, and a quill as high as a tower | the book; a corner of its cover, with oak | `work`: the quill dips, writes three lines and the winch turns the leaf: two sheets back to back (`leaf`, `over`), which lie like the pages on either side and go back unseen inside the book. `death`: the hall sinks under the book, the quill falls like a mast |

@@ -9,8 +9,11 @@ var aim := {} # {t: move amove patrol cast build warp power ping, a: ability, k:
 var mouse := Vector2.ZERO
 var shift := false
 var alt := false
+var laying := false # the left button is down with a drill in hand
+var _over := Vector2.ZERO
 var boxing := false # the left button went down on the land
 var from := Vector2.ZERO
+var lane: Array = [] # patches a drill is being laid on, while the left button is down
 var places := [] # what F5 to F8 go back to
 
 var _held := 0 # with quick cast: the key whose ability is in hand until it is let go
@@ -22,8 +25,6 @@ var _click_owner := 0
 var _click_spot := Vector2.ZERO
 var _key_at := -9999
 var _key := 0
-var _back_to: Array = [] # who was selected when B was pressed
-var _lent := 0 # the worker B has taken
 var _last_hall := 0
 var _last_idle := 0
 var _ping_key := 0 # held down, and the wheel of pings with it
@@ -42,51 +43,23 @@ func take_aim(a: Dictionary) -> void:
 	_stuck = false
 
 
-func quit_aim(back := true) -> void:
-	var was: bool = aim.get("t", "") == "build"
+func quit_aim() -> void:
 	aim = {}
 	_stuck = false
-	if was or not back:
-		_end_building(back)
+	lane.clear()
 
 
-## B from anywhere: the worker who can be spared nearest to the view, with his page of houses; afterwards he goes back to his work, and
-## who was selected is selected again.
+## B, whoever is selected: the menu of houses, and away with it again.
 func build_page() -> void:
-	var men: Array = play.world.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and u.worker and u.hp > 0.0 and u.inside == 0)
-	if men.is_empty():
-		return
-	var near: Vector2 = play.board.cam.target
-	var far := func(u: RefCounted) -> float: # one with nothing to do comes first, then one who carries nothing; who is on his way to build last
-		return u.pos.distance_to(near) + (-30.0 if u.orders.is_empty() else 0.0) + (12.0 if u.carry > 0 or u.hidden > 0.0 else 0.0) + (99.0 if _builds(u) else 0.0)
-	men.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return far.call(a) < far.call(b))
-	var was: Array = play.select.ids.duplicate()
-	play.select.put([men[0].id])
-	_back_to = was
-	_lent = men[0].id
-	play.card.page = "build"
-
-
-static func _builds(u: RefCounted) -> bool:
-	return u.orders.any(func(o: Dictionary) -> bool: return o.t == "build")
-
-
-func _end_building(back := true) -> void:
-	var him: RefCounted = play.world.unit(_lent)
-	if him != null and _builds(him) and him.orders[-1].t == "build":
-		play.world.command(0, {"c": "order", "units": [_lent], "o": {"t": "gather"}, "q": true})
-	var who := _back_to.filter(func(id: int) -> bool: return play.world.unit(id) != null)
-	var lent := _lent != 0
-	_back_to = []
-	_lent = 0
-	play.card.page = ""
-	if lent and back:
-		play.select.put(who)
+	var open: bool = play.card.page == "build"
+	quit()
+	if not open:
+		play.card.page = "build"
 
 
 ## Everything open is closed: the aim and the page of the card.
 func quit() -> void:
-	quit_aim(false)
+	quit_aim()
 	if play.card != null:
 		play.card.page = ""
 
@@ -214,8 +187,42 @@ func snap(kind: String, p: Vector2) -> Vector2:
 		for u: RefCounted in play.world.units:
 			if u.d.get("resource", "") == "gas" and u.pos.distance_to(p) < 3.0:
 				return u.pos
+	if d.has("drill"): # the nearest patch that has none, or the one under the pointer
+		var best := Vector2.INF
+		for u: RefCounted in play.world._nodes:
+			if u.d.get("resource", "") == "ore" and u.pos.distance_to(p) < 8.0 and u.pos.distance_to(p) < best.distance_to(p) and play.world.build_error(0, kind, u.pos) == "" and not u.pos in lane:
+				best = u.pos
+		if best == Vector2.INF and play.world.ore_at(p) != null:
+			best = play.world.ore_at(p).pos
+		if best != Vector2.INF:
+			return best
 	var n := Vector2(d.b, d.get("bh", d.b))
 	return Vector2(floorf(p.x) + 0.5 if int(n.x) % 2 == 1 else roundf(p.x), floorf(p.y) + 0.5 if int(n.y) % 2 == 1 else roundf(p.y))
+
+
+func drill_in_hand() -> bool:
+	return aim.get("t", "") == "build" and play.world.Defs.UNITS[aim.k].has("drill")
+
+
+## The pointer goes over ore with the button down: each patch it touches gets a drill.
+func _lay(from_: Vector2, to: Vector2) -> void:
+	for i in ceili(from_.distance_to(to) / 0.7) + 1:
+		var p := from_.move_toward(to, i * 0.7)
+		var q := snap(aim.k, p)
+		if q.distance_to(p) < 1.5 and not q in lane and play.world.build_error(0, aim.k, q) == "":
+			lane.append(q)
+
+
+## The button goes up: one drill as any house; of several those that can be paid, and the others as ore comes in.
+func _laid(p: Vector2) -> void:
+	var all := lane.duplicate()
+	lane.clear()
+	if all.size() < 2:
+		fire(null, all[0] if not all.is_empty() else p)
+		return
+	for q: Vector2 in all:
+		play.tell({"c": "build", "k": aim.k, "p": q, "q": true})
+	_used()
 
 
 ## The left button with something aimed: at a unit, or a place on the land.
@@ -255,7 +262,7 @@ func fire(t: RefCounted, p: Vector2) -> void:
 				if err == "":
 					play.marks.flash(t, t.team == 0 and ab.aim != "enemy")
 		"build":
-			err = play.tell({"c": "build", "k": aim.k, "p": snap(aim.k, p), "units": play.select.ids_of(play.select.mine().filter(func(u: RefCounted) -> bool: return u.worker)), "q": shift})
+			err = play.tell({"c": "build", "k": aim.k, "p": snap(aim.k, p)})
 		"warp":
 			err = play.tell({"c": "warp", "k": aim.k, "p": p})
 		"power":
@@ -268,12 +275,12 @@ func fire(t: RefCounted, p: Vector2) -> void:
 		_used()
 
 
-## Where new units go: a place, ore, a pump or a house, or one of ours, whom they join wherever he is by then.
+## Where new units go: a place, a house, or one of ours, whom they join wherever he is by then.
 func _rally(t: RefCounted, p: Vector2, houses: Array) -> void:
 	var them := houses.filter(func(u: RefCounted) -> bool: return u.structure and not u.d.makes.is_empty() and not play.world.grows(u))
 	if them.is_empty():
 		return
-	var mate: bool = t != null and (t.team == 0 or t.d.has("resource")) and not t.ghost
+	var mate: bool = t != null and t.team == 0 and not t.ghost
 	play.tell({"c": "rally", "b": play.select.ids_of(them), "p": t.pos if mate else p, "u": t.id if mate else 0})
 	if mate:
 		play.marks.flash(t, true)
@@ -299,13 +306,6 @@ func smart(t: RefCounted, p: Vector2) -> void:
 		play.marks.order(p, true)
 		return
 	play.marks.flash(t, t.team == 0 or t.d.has("resource"))
-	if t.d.get("resource", "") == "ore" or t.owner == 0 and (t.d.has("gas") or t.d.get("hall", false)):
-		var men := them.filter(func(u: RefCounted) -> bool: return u.worker)
-		if not men.is_empty():
-			give({"t": "gather"} if t.d.get("hall", false) else {"t": "gather", "u": t.id}, men)
-			them = them.filter(func(u: RefCounted) -> bool: return not u.worker)
-			if them.is_empty():
-				return
 	if t.d.has("resource"):
 		give({"t": "move", "p": p}, them)
 	elif play.select.foe(t):
@@ -365,6 +365,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		_button(e)
 	elif e is InputEventMouseMotion:
+		if laying and drill_in_hand():
+			var to: Vector2 = play.board.cam.pick(mouse)
+			_lay(_over, to)
+			_over = to
 		if _on_map:
 			var p: Vector2 = play.hud.minimap.place(mouse, true)
 			if e.button_mask & MOUSE_BUTTON_MASK_LEFT and p != Vector2.INF:
@@ -421,6 +425,10 @@ func _button(e: InputEventMouseButton) -> void:
 			_on_map = false
 			if play.words.held():
 				play.words.let_go(e.position)
+			elif laying:
+				laying = false
+				if drill_in_hand():
+					_laid(play.board.cam.pick(e.position))
 			elif boxing:
 				boxing = false
 				_let_go(e)
@@ -462,6 +470,11 @@ func _button(e: InputEventMouseButton) -> void:
 			quit_aim()
 	elif e.alt_pressed and aim.is_empty():
 		play.words.press(e.position, play.board.cam.pick(e.position))
+	elif drill_in_hand():
+		laying = true
+		lane.clear()
+		_over = play.board.cam.pick(e.position)
+		lane.append(snap(aim.k, _over))
 	elif not aim.is_empty():
 		fire(target(e.position), play.board.cam.pick(e.position))
 	else:
@@ -601,8 +614,6 @@ func _act(what: String, back: bool) -> void:
 			makers()
 		"idle":
 			next_idle()
-		"idlers":
-			idlers()
 		"army":
 			army()
 		"kind":
@@ -660,8 +671,8 @@ func _escape() -> void:
 	var s: Dictionary = play.card.by_key("Escape")
 	if not aim.is_empty():
 		quit_aim()
-	elif _lent != 0 and play.select.ids == [_lent]:
-		_end_building()
+	elif play.card.page == "build":
+		quit()
 	elif not s.is_empty():
 		do(s)
 	else:
@@ -705,14 +716,6 @@ func makers() -> void:
 	play.select.put(who)
 	if _twice(-1):
 		play.look(play.select.middle(who))
-
-
-func idlers() -> void:
-	var who: Array = play.select.idlers()
-	if who.is_empty():
-		return
-	play.select.put(who)
-	play.look(play.select.middle(who))
 
 
 func army() -> void:
