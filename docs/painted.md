@@ -173,7 +173,18 @@ All three are 240x240. The moor at [15](images/painted/moor_15.jpg), [24](images
 | foundry | `foundry_plan.py` | `LAND=foundry foundry_ground.py` | `LAND=foundry bodies.py foundry` |
 | mesa | `mesa_plan.py` | `LAND=mesa mesa_ground.py` | `LAND=mesa bodies.py mesa` |
 
-A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. The middles of floors (`MIDDLES`, `middle` in `drawn.py`) are the land's own sign (`EMBLEM`: leaves, gear, sun), a star, a spiral, worn blank or broken; some floors are square. `trails` are footpaths with stepping stones, `swards` meadows of other grass, and `strew.spread` and `Places.low` keep the same small group far from itself. Iron plates and boards have no cell in `near/stones.webp`: `painted_stone.gdshader` draws their rivets, tread and grain. By night all of it follows `paint_night` in `painted_mist.gdshaderinc`. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`).
+A whole ground takes half an hour, three pictures at a time. Changed cells want the plan again, then the ground; changed props only the plan. The plan's `ground` names the folder of its pictures. The middles of floors (`MIDDLES`, `middle` in `drawn.py`) are the land's own sign (`EMBLEM`: leaves, gear, sun), a star, a spiral, worn blank or broken; some floors are square. `trails` are footpaths with stepping stones, `swards` meadows of other grass, and `strew.spread` and `Places.low` keep the same small group far from itself. Iron plates and boards have no cell in `near/stones.webp`: `painted_stone.gdshader` draws their rivets, tread and grain. By night all of it follows `paint_night` in `painted_mist.gdshaderinc`. Where the Blight has a hall its ground lies over ours and withers when the hall falls (`show_dens`), below).
+
+### The ground of the Blight
+
+[All sizes, skins and how it withers](images/painted/blight_ground.jpg). A layer over the finished land, so a stronghold moves without a bake: `view/hd_painted/blight.gd`, `painted_patch.gdshader`, pictures by `blight_patch.py` (16 seconds).
+
+- **Where**: `blight` in a land's plan, `[x, y, size, skin]` each. Size 0, 1, 2 is 12, 18, 24 m across (24 if none is said); a hall five cells wide wants 1 or 2, since 0 leaves no room for pools. Skin 0 blisters, 1 crust, 2 folds; if none is said they take turns. Each is turned another way.
+- **What**: rot at the rim, then flesh with roots, pools round the hall. Pools are only a picture, one walks through them. Nothing here is a rule of the sim.
+- **When the hall falls**, in 12 seconds: the pools dry, the flesh turns to ash and draws back to where the hall stood, the rot goes last.
+- **The ground need not be level**: the sheet follows ramps and thins out where nobody walks (on a ramp it has six times the triangles). Raised roots stand only where it is level. Small things and tufts of the land stand through it.
+- **Cost**: 18 on a map are made in half a second in a cloud session; one in view is 6 to 12 draws and 5,000 to 12,000 triangles, and at the game's distance one or two are in view. On a real card it is not measured.
+- To see it anywhere: `tools/blight_shot.gd`.
 
 ## The foundry
 

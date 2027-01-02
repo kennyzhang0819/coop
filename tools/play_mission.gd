@@ -6,6 +6,7 @@ extends "res://tools/opening.gd"
 ## dens=1: with an army of 60 and no train for 70 s it goes for the nearer den of the Blight.
 ## The Old Bell: ring=0: it never rings; feeders=0: it stays at the bell. most=26: minutes after which it stops.
 ## guard=0.3: that share of the army stays at home and meets what comes there (in the other missions 0).
+## push=1: on the layout of tools/maps_push.py.
 ## cap=150: an army of 150 at most; waves=1.33: a third more foes, in points.
 ## nodes=all or nodes=m_kit,m_y_dig:12: with those of the commander; without it as at level 1, with the first power only. nodes=powers: all four, and the late units. powers=0: he calls nothing down from the top bar.
 ## camps=0: it waits before its base instead of going for the wild camps. idle=1: it does nothing at all. Prints what happened and the worst tick.
@@ -16,7 +17,7 @@ var spent := 0.0
 
 
 func _defaults() -> void:
-	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1"})
+	o.merge({"game": "freight", "difficulty": "normal", "idle": "0", "say": "0", "brief": "0", "camps": "1", "dens": "0", "guard": "0.3" if o.get("game", "freight") == "freight" else "0", "nodes": "", "powers": "1", "ring": "1", "feeders": "1", "most": "40", "cap": "200", "waves": "1", "push": "0"})
 
 
 func _run() -> void:
@@ -28,9 +29,11 @@ func _run() -> void:
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
+	var land: String = World.Defs.read("res://data/missions/%s.json" % o.game).map
+	w.begin({"game": o.game, "land": land + ("_push" if o.push == "1" else ""), "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "cap": int(o.cap), "waves": float(o.waves), "nodes": o.nodes if o.nodes == "all" else [] if o.nodes == "powers" else Profile.read(o.nodes)})
 	_reset()
-	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
+	var hall := Vector2(w.map.starts[0][0], w.map.starts[0][1])
+	w.players[0].set_meta("home", w.near_free(hall + (Vector2(w.size) / 2.0 - hall).limit_length(17.0) + Vector2(0.1, 0.1)))
 	var most := 0
 	var quiet := PackedStringArray()
 	var hit := 0 # the last second in which somebody was

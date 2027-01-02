@@ -18,6 +18,31 @@ func ok(yes: bool, what: String) -> void:
 	bad += 0 if yes else 1
 
 
+func _ramp(m: RefCounted) -> Vector2:
+	for y in m.ground.size.y:
+		for x in m.ground.size.x:
+			if m.ground.cell(x, y) == 3:
+				return Vector2(x, y) + Vector2(0.5, 0.5)
+	return m.dens[0].at
+
+
+## Strongholds of all sizes and skins can be laid, and their ground lies on the land: never under it, never over where it breaks off.
+func _blight(m: RefCounted) -> void:
+	var b: RefCounted = m._blight
+	var at: Vector2 = m.dens[0].at
+	for i in 4:
+		if i == 3: # on a ramp
+			at = _ramp(m)
+		m.node.add_child(b.add([at.x, at.y, i, i], null))
+		var mesh: ArrayMesh = b.all[-1].node.get_child(0).mesh
+		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var off := 0
+		for p in v:
+			if m.ground.cell(floori(p.x), floori(p.z)) != 0 and absf(m.ground.height_at(Vector2(p.x, p.z)) + 0.058 - p.y) > 0.15:
+				off += 1
+		ok(v.size() > 300 and off == 0 and v.size() < 20000, "ground of the Blight, %s, %d corners, %d off the ground" % [["small", "middle", "large", "on a ramp"][i], v.size(), off])
+
+
 func _init() -> void:
 	ok(Land.box_of(Vector2i(176, 160)) == Vector4(-8, -16, 192, 2016.0 / 2048.0) and Land.box_of(Vector2i(240, 240)) == Vector4(-8, -8, 256, 1984.0 / 2048.0), "the pictures of a land follow its size")
 	for name: String in LOOK_AT:
@@ -35,6 +60,7 @@ func _init() -> void:
 		for i in 130:
 			m.show_dens([], 0.1)
 		ok(not m.dens[0].node.visible, "and it withers when he has fallen")
+		_blight(m)
 		if name == "foundry":
 			ok(m.signals.keys() == ["north_in", "north_out", "south_in", "south_out"], "a signal at each end of its tracks")
 			m.signal_on("north_in", true)

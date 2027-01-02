@@ -40,6 +40,11 @@ func _one(name: String) -> void:
 			var x: Variant = idle.track_get_key_value(t, 0)
 			var y: Variant = idle.track_get_key_value(t, n - 1)
 			_want(x.distance_to(y) < 0.02 if x is Vector3 else x.angle_to(y) < 0.05, "%s: idle jumps at %s" % [name, idle.track_get_path(t)])
+	for s: Shader in [p._paint.shader, p._paint.next_pass.shader]: # the checks compile no shader, so this is how they see one that cannot be
+		for l: String in s.code.split("\n"):
+			if l.begins_with("#include"):
+				var path := l.get_slice("\"", 1)
+				_want(path.begins_with("res://") and FileAccess.file_exists(path), "%s: a shader asks for %s, and he would stand there grey" % [name, path])
 	p.chosen()
 	_want(p.play.current_animation == "chosen", name + " answers when he is chosen")
 	p.play.advance(3.0)
