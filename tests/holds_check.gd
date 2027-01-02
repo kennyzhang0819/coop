@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s tests/holds_check.gd
 ## Strongholds (sim/missions/holds.gd): on firm ground, the way to each open for large bodies, more bodies on harder games, a mortar that
-## marks where it falls, new bodies only while the grub hole stands, taken for good, a boss in one; and the run of data/missions/hunt.json.
+## marks where it falls, new bodies only while the grub hole stands, taken for good, a boss in one; and the run of data/missions/two_ways.json.
 
 const World := preload("res://sim/world.gd")
 const Defs := preload("res://sim/defs.gd")
@@ -34,7 +34,7 @@ func bodies(h: Dictionary) -> int:
 
 func _init() -> void:
 	await process_frame
-	for of: String in ["freight", "hunt"]:
+	for of: String in ["freight", "two_ways"]:
 		var w := game(of)
 		var home := Vector2(w.map.starts[0][0], w.map.starts[0][1])
 		var lost: Array = []
@@ -46,7 +46,7 @@ func _init() -> void:
 	for difficulty: String in Defs.DIFF:
 		n[difficulty] = game("freight", difficulty).mission.holds.all.reduce(func(a: int, h: Dictionary) -> int: return a + bodies(h), 0)
 	ok(n.casual < n.normal and n.normal < n.hard and n.hard < n.brutal, "more bodies the harder it is: %s" % [n])
-	var w := game("hunt")
+	var w := game("two_ways")
 	var hs: RefCounted = w.mission.holds
 	var h: Dictionary = hs.all.filter(func(x: Dictionary) -> bool: return x.name == "the long siding")[0]
 	run(w, 3)

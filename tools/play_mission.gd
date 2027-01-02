@@ -114,7 +114,7 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 				least = far
 				best = q.p if v.is_empty() else w.unit(v[0].ids[0]).pos
 		return best
-	if o.game == "hunt":
+	if o.game == "two_ways":
 		return _next_hold(army, mid, home)
 	var b: RefCounted = w.unit(m.bell)
 	if b == null:

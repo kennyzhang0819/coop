@@ -2,7 +2,7 @@
 
 The owner, 2 January 2027: "too little enemies on the screen, enemies should have static defenses too, and they should have strong fortified areas just like sc2 coop missions. missions need to feel like you are trying to push into things while defending waves"; "maps always spawn player on top left, if you look at the coop maps they are creative - push in maps spawn in a corner and you have to push out, defense maps put you in the center ish with some choke points to defend, etc."
 
-**The plans of the land**: the owner's "maps look ok", 2 January 2027. They are not cells yet; coordinates: `PLANS` in `tools/plans.py`, which draws the pictures. **Strongholds are built** (`sim/missions/holds.gd`, `data/missions/holds.json`, `tests/holds_check.gd`) and stand on today's foundry, in Night Freight and in the run `mission=hunt`.
+**The plans of the land**: the owner's "maps look ok", 2 January 2027. They are not cells yet; coordinates: `PLANS` in `tools/plans.py`, which draws the pictures. **Strongholds are built** (`sim/missions/holds.gd`, `data/missions/holds.json`, `tests/holds_check.gd`) and stand on today's foundry, in Night Freight and in the run `mission=two_ways`.
 
 ![A strong one on the foundry, with stand-ins for the new guns](images/gameplay/stronghold.jpg)
 

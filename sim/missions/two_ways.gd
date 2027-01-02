@@ -1,5 +1,5 @@
 extends "res://sim/missions/mission.gd"
-## The Long Hunt: a run of a quarter of an hour, stronghold by stronghold to a heart, while waves go for the hall. docs/missions.md
+## Two Ways: a run of a quarter of an hour, stronghold by stronghold to a heart, while waves go for the hall. docs/missions.md
 
 var next := 0
 var _warned := -1
