@@ -138,7 +138,11 @@ func _goal_of(us: Array, mid: Vector2) -> Vector2:
 	var left: float = m.d.assaults[m.next].at - w.tick / 20.0 if m.next < m.d.assaults.size() else 0.0
 	if left < mid.distance_to(b.pos) / 2.8 - 20.0:
 		return b.pos
-	if o.feeders == "1":
+	if not m.holds.all.is_empty():
+		var hold := _next_hold(army, mid, home) if left > 45.0 and o.feeders == "1" else Vector2.INF
+		if hold != Vector2.INF and (hold.distance_to(mid) < 30.0 or left > hold.distance_to(b.pos) / 2.2):
+			return hold
+	elif o.feeders == "1":
 		for i in [0, 2, 1]:
 			if m._standing(w, i):
 				var f: Dictionary = m.feeders[i]

@@ -10,6 +10,8 @@ var stopped := 0
 var escaped := 0
 var _warned_of := -1
 var _gathered := 0
+var _spoke := -99 # the second in which a train, a wave or a stronghold was last told of
+var _weaker := {} # roads that lost a stronghold, until it is said: road -> where
 
 
 func lives(w: RefCounted) -> int:
@@ -48,6 +50,19 @@ func _due(w: RefCounted) -> bool:
 	return w.tick / TICK >= int(q[0]) - march(w, _from(w, int(q[1])))
 
 
+func _train_soon(s: int) -> bool:
+	if next >= d.trains.size():
+		return false
+	var at := int(d.trains[next].at)
+	return at - s in range(0, 7) or _warned_of < next and at - int(d.warn) - s in range(0, 7)
+
+
+func held(w: RefCounted, h: Dictionary) -> void:
+	_spoke = w.tick / TICK
+	if h.road != "":
+		_weaker[h.road] = h.at
+
+
 func _from(w: RefCounted, road: int) -> Vector2:
 	var at: Array = w.map.roads[road].line[0] if _by_road(w) else w.map.waves[road].from
 	return w.near_free(Vector2(at[0], at[1]))
@@ -59,21 +74,31 @@ func _by_road(w: RefCounted) -> bool:
 
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
-	if next_wave < d.waves.size() and _due(w):
+	var quiet := s >= _spoke + 7 and not _train_soon(s) # not all at once
+	if quiet and not _weaker.is_empty():
+		var road: String = _weaker.keys()[0]
+		say(w, "Fewer come %s from now on: %d%% of what came" % [road, roundi(holds.road_left(road) * 100.0)], "nest", _weaker[road])
+		_weaker.erase(road)
+		_spoke = s
+	elif quiet and next_wave < d.waves.size() and _due(w):
+		_spoke = s
 		var q: Array = d.waves[next_wave]
 		_send(w, int(q[1]), int(q[0]) / 60.0, q[2] if q.size() > 2 else 1.0)
 		next_wave += 1
 	if next < d.trains.size():
 		var t: Dictionary = d.trains[next]
-		if _warned_of < next and s >= int(t.at) - int(d.warn):
+		if _warned_of < next and s >= int(t.at) - int(d.warn) and s >= _spoke + 5:
 			_warned_of = next
+			_spoke = s
 			say(w, "A train in %d seconds, on the %s" % [int(t.at) - s, _side(t.track)], "train", _gate(w, t.track), true)
 			w.emit("goals", Vector2.ZERO)
-		if s >= int(t.at):
+		if s >= int(t.at) and s >= _spoke + 5:
 			_start(w, t, next, false)
+			_spoke = s
 			next += 1
-	if next_mail < d.mails.size() and s >= int(d.mails[next_mail].at):
+	if next_mail < d.mails.size() and s >= int(d.mails[next_mail].at) and s >= _spoke + 5:
 		_start(w, d.mails[next_mail], next_mail, true)
+		_spoke = s
 		next_mail += 1
 	for t: Dictionary in rolling.duplicate():
 		_watch(w, t)
