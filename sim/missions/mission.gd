@@ -30,7 +30,7 @@ static func make(what: String) -> RefCounted:
 func begin(w: RefCounted) -> void:
 	foe = Foe.new(w)
 	_begin(w)
-	var fixed: Array = d.holds if d.get("holds", []) is Array else []
+	var fixed: Array = d.get("holds", []) if d.get("holds", []) is Array else []
 	for q: Dictionary in _of_map(w) if d.get("holds") is String else fixed: # "map": those the map has places for
 		var h: Dictionary = holds.add(w, q.name, q.size, int(q.tier), at(w, q.at[0], q.at[1], q.at[2]) if q.at[0] is String else Vector2(q.at[0], q.at[1]), deg_to_rad(float(q.face)) if q.has("face") else INF)
 		h.road = q.get("road", "")
