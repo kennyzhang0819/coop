@@ -105,6 +105,7 @@ func _push(w: World, m: Dictionary, start: Vector2) -> void:
 			wrong.append([h.name, levels])
 	ok(wrong.is_empty() and m.strongholds.size() >= 12 and m.strongholds.size() <= 18, "%d strongholds, each on one level of open ground %s" % [m.strongholds.size(), wrong])
 	var gates: Array = m.gates.map(func(g: Dictionary) -> Vector2: return at(g.at))
+	ok(m.roads.all(func(r: Dictionary) -> bool: return m.strongholds.any(func(h: Dictionary) -> bool: return h.road == r.name)), "every road has a stronghold on it")
 	ok(gates.size() >= 2 and m.gates.all(func(g: Dictionary) -> bool: return g.wide >= 10 and g.wide <= 18), "%d gates, 10 to 18 wide" % gates.size())
 	var odd: Array = m.roads.filter(func(r: Dictionary) -> bool: return not gates.any(func(g: Vector2) -> bool: return range(1, r.line.size()).any(func(i: int) -> bool: return Geometry2D.get_closest_point_to_segment(g, at(r.line[i - 1]), at(r.line[i])).distance_to(g) < 8.0)) or at(r.line[-1]).distance_to(start) > 45.0)
 	ok(m.roads.size() >= 3 and odd.is_empty(), "%d roads, each to the base through a gate %s" % [m.roads.size(), odd.map(func(r: Dictionary) -> String: return r.name)])
