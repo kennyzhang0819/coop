@@ -83,3 +83,14 @@ Top: the time and what comes next; the boss's bar; the three gates and the keep 
 | Targeting | SOUND: there is none in a fight yet |
 
 Everybody merges main often, pushes small steps, and keeps the suite green. Until 21:00 UTC: playable, rough, all three heroes, plain art where it must be. Then the good art and the feel. From 02:00 UTC nothing new, only what makes it better and safe.
+
+## The run as it is built
+
+`sim/missions/stand.gd`, every number in `data/missions/stand.json`, elites in `sim/missions/elites.gd`; the fortress and its garrison: [fortress.md](fortress.md), the heroes: [heroes.md](heroes.md).
+
+- `garrison`, `court`, `guns`: who stands where, by gate and ring. `health`: of each kind of piece. `relief`: who comes after a boss that was killed.
+- `swarm`: lines of [second, enemies a minute, open roads, kinds with their weight], from one line to the next without a jump; in the first half of each `beat` of 30 s more come than in the second. Which road is first is drawn by the seed. While the hero is within `shy` cells of a road's mouth they come by another: the fight is at the walls.
+- `elites`: from 3:00 one every 40 s, at last every 16, from 15:00 in threes. `traits`: Armored takes 5 less from each hit, Swift, Exploding marks a circle and goes off 1.4 s later, Healer, Shielded (comes back after 6 s without a hit), Caller (four more every 8 s).
+- `bosses`: the Swollen One walks to a gate and bursts there, which breaks it (`ram`); killed before, it brings relief instead. The Howler stays behind the others. The Gravekite goes for the howitzers, the Tall One for a gate, the Bellbreaker for the keep; when he is dead and the keep stands, it is won.
+
+Measure it: `tools/stand_run.gd` (nobody plays, or `hero=` with the script of `tools/hero_bot.gd`). Check: `tests/stand_check.gd`.

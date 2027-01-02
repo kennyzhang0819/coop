@@ -281,6 +281,7 @@ func _drive(w: RefCounted) -> void:
 func _burst(w: RefCounted, u: RefCounted, gate: RefCounted) -> void:
 	w.emit("boom", u.pos, {"r": 4.5, "tone": "leaf"})
 	w.hurt(gate, float(d.ram), u)
+	u.tag = "burst_boss"
 	w.kill(u, null)
 
 
@@ -365,6 +366,10 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 		"elite":
 			stats.elites += 1
 			elites.fell(w, u)
+		"burst_boss": # no boss killed, nobody comes for it
+			bosses.fell(w, u)
+			say(w, "%s has burst at the gate" % u.d.name, "gate", u.pos, true)
+			w.emit("goals", Vector2.ZERO)
 		"boss":
 			bosses.fell(w, u)
 			stats.bosses += 1
