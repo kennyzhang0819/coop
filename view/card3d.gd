@@ -228,7 +228,7 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 	if done.is_empty():
 		out[BACK] = _plain("scrap", "cancel", "Escape", "Cancel", "Stops building it. 75% of the cost comes back.", play.orders.cancel_last)
 		return
-	if d.has("larva") and page == "larvae":
+	if d.has("troops") and page == "larvae":
 		var i := 0
 		for k: String in d.makes:
 			if k != "nurse":
@@ -249,13 +249,14 @@ func _house(out: Array, us: Array, d: Dictionary) -> void:
 ## A hall trains workers, and has a few things of its own.
 func _hall(out: Array, done: Array, d: Dictionary) -> void:
 	var w: RefCounted = play.world
-	if d.has("larva"):
+	if d.has("troops"): # a den makes everything, which is a page of its own
 		_put(out, 0, _to_train("nurse", done))
 		var n := 0
 		for u: RefCounted in done:
 			n += u.larvae
-		var s := _plain("larvae", "lays", "S", "Larvae", "Each grows into a unit.", func() -> void: page = "larvae")
-		s.badge = str(n)
+		var s := _plain("larvae", "lays", "S", "Larvae" if w.hatches(done[0]) else "Beasts", "Each grows into a unit." if w.hatches(done[0]) else "All that hatches here.", func() -> void: page = "larvae")
+		if w.hatches(done[0]):
+			s.badge = str(n)
 		_put(out, 0, s)
 		if "hive1" in d.ups:
 			_put(out, 4, _to_learn("hive2" if w.players[0].up("hive1") > 0 else "hive1", done))
@@ -303,7 +304,7 @@ func _to_train(k: String, us: Array) -> Dictionary:
 	var s := {"id": k, "pic": Brush.kind(d.art), "k": d.k, "name": d.name + (" x2" if n == 2 else ""), "text": d.text, "cost": cost, "supply": d.supply * n, "time": d.time,
 		"err": "Needs " + w.name_of(miss) if miss != "" else "", "poor": w.can_pay(0, cost) != "", "on": play.orders.aim.get("k", "") == k,
 		"act": func() -> void: play.orders.train(k), "more": "Shift: five at once"}
-	if us[0].d.has("warps"):
+	if w.grows(us[0]) and not d.has("worker"):
 		s.act = func() -> void: play.orders.take_aim({"t": "warp", "k": k})
 		s.more = "Grows where you point. Shift: several"
 		var ready: int = w.warps_ready(0)
@@ -315,7 +316,7 @@ func _to_train(k: String, us: Array) -> Dictionary:
 				if u.warp_t < low:
 					low = u.warp_t
 					top = maxf(1.0, _warp_top[u.id])
-			s.err = "No Bower is ready"
+			s.err = "No %s is ready" % us[0].d.name
 			s.secs = low
 			s.cd = low / top
 	return s

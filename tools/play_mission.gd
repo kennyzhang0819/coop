@@ -19,14 +19,14 @@ func _defaults() -> void:
 
 func _run() -> void:
 	_defaults()
-	for me: String in ORDER:
-		if o.me in ["", me]:
+	for me: String in ORDER.keys() + LIKE.keys():
+		if o.me == me or o.me == "" and ORDER.has(me):
 			_mission(me)
 
 
 func _mission(me: String) -> void:
 	w = World.new()
-	w.begin({"game": o.game, "commanders": [me], "seed": int(o.seed), "difficulty": o.difficulty, "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
+	w.begin({"game": o.game, "commanders": [me], "kit": Array(o.kit.split(",", false)), "seed": int(o.seed), "difficulty": o.difficulty, "nodes": o.nodes if o.nodes == "all" else Array(o.nodes.split(","))})
 	_reset()
 	w.players[0].set_meta("home", Vector2(w.map.starts[0][0], w.map.starts[0][1]) + Vector2(12, 12))
 	var most := 0

@@ -32,7 +32,7 @@ static func load_all() -> void:
 static func _of(me: String) -> Dictionary:
 	if _all.is_empty():
 		load_all()
-	return _all[me]
+	return _all.get(me, {"xp": 0, "nodes": []}) # a faction without a commander learns nothing
 
 
 static func _keep(me: String) -> void:

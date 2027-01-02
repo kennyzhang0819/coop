@@ -72,7 +72,7 @@ func _sort_out(w: RefCounted) -> void:
 			mirages[u.id] = true
 		if not by_id.has(u.id) or u.d.has("resource"):
 			continue
-		if u.larvae > 0 and u.d.has("larva") and u.pos.distance_squared_to(middle) < far:
+		if u.larvae > 0 and w.hatches(u) and u.pos.distance_squared_to(middle) < far:
 			dens.append(u)
 		if u.buffs.is_empty() and u.carry == 0 and not u.cloaked and not u.mirage and u.built >= 1.0 and u.channel.is_empty() and (u.shield <= 0.0 or u.hit_tick < lately) and not by_id[u.id].changed and not by_id[u.id].gone:
 			continue

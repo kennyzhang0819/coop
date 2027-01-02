@@ -44,7 +44,7 @@ var look := {}
 var cost := Label.new()
 var stress: Stress
 var play: Play
-var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": ""} # ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
+var setup := {"me": "marshal", "ally": "", "ore": "", "oil": "", "mission": "", "difficulty": "normal", "seed": "", "ready": "", "nodes": "", "race": "humans", "kit": ""} # me=none: nobody in particular, with the base kit alone, of this `race`; kit: pieces of data/kits.json on top; ally: a commander, or nobody; mission: one of data/missions/, without it the sandbox; ore and oil: what data/rules.json says # from the command line
 
 var _of_land: Array[ShaderMaterial] = []
 var _fog: Array[ImageTexture] = []
@@ -112,8 +112,11 @@ func open(name: String) -> void:
 	name_of = name if name in MAPS else MAPS[0]
 	cam.target = Vector2.ZERO
 	world = World.new()
+	if setup.me == "none":
+		setup.me = setup.race
 	var o := {"mission": name_of, "commanders": [setup.me, setup.ally], "seed": int(setup.seed) if setup.seed != "" else 1}
 	o["nodes"] = Array(setup.nodes.split(",")) if setup.nodes != "" else Profile.nodes(setup.me) # nodes=m_kit,m_stripe for one start
+	o["kit"] = Array(setup.kit.split(",", false))
 	o["ready"] = setup.ready != "" # for checks and tools: houses and a squad from the start
 	if setup.mission != "":
 		o["game"] = setup.mission

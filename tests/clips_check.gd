@@ -200,6 +200,7 @@ func others() -> void:
 
 	for n in [3, 19]:
 		var den: RefCounted = w.spawn("great_den", 0, MID)
+		w.players[0].takes("larvae")
 		den.larvae = n
 		board.cam.look_at_place(MID)
 		show()
