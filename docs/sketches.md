@@ -10,3 +10,11 @@ There is only one of it. Every cap is the same being, and all of them have turne
 
 ![Underneath](images/sketches/underneath.jpg)
 ![Underneath, opening](images/sketches/underneath-open.jpg)
+
+## Vesper
+
+A hood with nobody in it, and candlelight where the face would be. What hangs from it is moths holding on to each other, and a cape of two great
+wings; the hem goes on as a flight. Opened, the lining of the wings is the evening: the sun at its heart, hills, a river, the first stars.
+
+![Vesper](images/sketches/vesper.jpg)
+![Vesper, open](images/sketches/vesper-open.jpg)
