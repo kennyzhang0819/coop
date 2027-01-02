@@ -1,241 +1,188 @@
 # The roster: who could lead
 
-A paper for the owner to decide on; nothing of it is built. His words (2 January 2027): the commanders now "look too human like", "having abstract beings is ok", people enjoy "playing as alien factions / things they dont understand"; each commander plays his own troops, fewer of them, "more focused on its niche"; "think league - how many heroes there are and how each one is different design".
+A paper for the owner to decide on, second version (2 January 2027); nothing of it is built. The first one leaned on tricks with time, weather and day and night. He said: "i dont like the gimmicks. especially the going back in time." So now, as StarCraft II's commanders have it:
 
-So there are no peoples any more. There are beings, each with an army nobody else has. The Blight stays the foe: violet lamps, rot, wood and bone that was once something else. **Nobody here glows violet or wears crystals.**
+- **One simple rule, always on**, that anybody gets at once. It changes **what one builds**, and never asks for a trick at the right second. What flashes lies in the four powers of the top bar.
+- **One material and one verb**, seen in every unit.
+- **Two colours and one light**, nine tenths of everything that is his: units, houses, portrait, effects. No browns between them.
+- Beings, no people: no human face, no body with a hat. Each has an army nobody else has, five to seven units.
 
-| | What it is | How one plays | Light and material | Cost |
-| --- | --- | --- | --- | --- |
-| 1. **The Regard** | attention, with nobody behind it | look at one thing until it breaks | ivory lids, brass; one teal light | **cheap** |
-| 2. **The Lost Hour** | an hour that fell out of a day | do it again, better: time goes back | oiled steel, white enamel; amber | **cheap** |
-| 3. **Underneath** | one body, under everything | be everywhere: in at one ring, out at another | pale flesh, wet earth; milk green | **middling** |
-| 4. **Vesper** | a song that lost its singer | fly, and never leave the choir | dusk fur, powder; candle gold | **cheap** |
-| 5. **The Long Hunger** | appetite, and what it has eaten so far | one monster that grows by what it swallows | wet hide, horn; ember red from within | **cheap** |
-| 6. **Noonday Night** | two beings in one place, never at the same time | turn the whole army inside out | gold leaf and blued silver; sun or moon | **middling** |
-| 7. **Overmorrow** | the weather of the day after tomorrow | arrange the weather, then fight in it | wet slate, cloud, petals; lightning white | **middling** |
-| 8. **Nobody** | what is left in armour | few spirits, many suits | black iron, wax; a candle behind the visor | **middling** |
-| 9. **The Keel** | a ship that has not noticed there is no sea | the base itself sails and fights | tarred wood, rope, salt; lantern green | **dear** |
-| 10. **Cairn** | a mountain's patience | two become one, and again | split rock; a red line inside | **dear** |
+![Eight schemes, on units we have](images/roster.jpg)
 
-Beasts are one of ten (the Hunger); Vesper's moths are the nearest to a second.
+*Our painted units, coloured by a script, on the three grounds. A sketch of colours only: shapes, cloth and faces are still those of today.*
 
-**Cheap**: bodies we have, told apart by a new paint of material and light. **Middling**: one or two new bodies, or three to repaint in shape. **Dear**: three or more new ones. Each also needs the being itself, large, for the prepare screen: one new body, not counted below. New names are working names.
+| | What it is | Its rule, always on | So one builds | Material, verb | Cost |
+| --- | --- | --- | --- | --- | --- |
+| 1. **The Regard** | attention, with nobody behind it | Its units shoot half again as far, and cost twice as much | few, dear, far apart | ivory, *watch* | **cheap** |
+| 2. **Underneath** | one body, under everything | Every house sends out small troops by itself, for nothing | houses, and then more houses | fungus, *spread* | **middling** |
+| 3. **The Standing Order** | an order to hold, still obeyed | Builds guns anywhere, and they are its army | a line of guns, moved forward | enamel, *hold* | **cheap** |
+| 4. **The Long Hunger** | appetite, and what it has eaten | One monster that grows with every kill | whatever feeds the monster | horn, *eat* | **cheap** |
+| 5. **Vesper** | a song that lost its singer | Everything it has flies | an army that ignores the ground | wings, *swarm* | **cheap** |
+| 6. **Nobody** | what is left in armour | Five suits, each a hero, and no army | gear for five | armour, *endure* | **middling** |
+| 7. **Evermay** | a spring that did not end | Every unit has a spell, and spells come back three times as fast | casters, nothing but casters | petals, *bloom* | **middling** |
+| 8. **The Tithe** | a tax nobody remembers agreeing to | Every kill pays ore, and its units are quick and cheap | raiders, early and always | glass, *collect* | **dear** |
+
+Beasts are one of eight. **Cheap**: bodies we have, to be repainted. **Middling**: one or two new bodies, or faces and limbs to take away. **Dear**: three or more. The being itself, large, for the prepare screen, comes on top for each. Names are working names, from memory; nobody has searched them against other games yet.
 
 ## The three to build first
 
-![Their armies, out of bodies we have](images/roster.jpg)
+**The Regard, Underneath, the Standing Order.** Few and far; many and everywhere; guns that stay where one puts them: three ways to play that share nothing, and white, acid green and yellow cannot be taken for one another. Two have all their bodies, the second needs one new walker. None is a beast.
 
-**The Regard, the Lost Hour, Underneath.** One is precise and watches from above, one sets machines in the right place and takes back its mistakes, one is a crowd that is never where one thought. They share no unit, no light and no way to move: eyes float, clocks stamp, caps rise out of the ground. Two are cheap, the third needs one new body. None is a beast and none has a face.
+If the owner wants something nearly finished to start with: **the Long Hunger** is today's Shepherd and Pack Alpha in other colours, with the least new rule of all.
 
-If beasts should be in from the start, the Long Hunger takes Underneath's place and the first three are all cheap.
+## The colours
+
+| | Most of it | The second | The light | Where it is |
+| --- | --- | --- | --- | --- |
+| The Regard | ivory white `#F4F6F2` | teal `#0FA89A` | `#7FFFF0` | lids and plates white, hide and frames teal, pupils the light |
+| Underneath | black green `#1B2B22` | acid green `#A8E815` | `#E6FF9A` | earth and stems dark, caps acid, gills the light |
+| The Standing Order | signal yellow `#FFD21A` | graphite `#2E3138` | white `#FFFFFF` | plates yellow, barrels and joints graphite, lamps white |
+| The Long Hunger | black `#17131A` | red `#E01B24` | `#FF8A5C` | hide black, horn, spines and throat red, embers the light |
+| Vesper | midnight `#1F2F86` | gold `#F7B92E` | `#FFF0B0` | fur and wings midnight, edges and dust gold |
+| Nobody | bone `#F2E6CC` | fire orange `#FF6A13` | `#FFC46B` | plates bone, straps, seams and the flame orange |
+| Evermay | pink `#FF4F9A` | deep leaf `#0B5C46` | `#FFD9EC` | petals pink, stems and wood leaf |
+| The Tithe | ice `#8FDCFF` | wine `#7A1230` | white `#FFFFFF` | glass ice, cloth and hide wine |
+
+Measured by the same script, as distances between colours: the two that are nearest one another are the Regard and Nobody, and the Regard and the Tithe; the first three we propose lie half again as far apart. Hardest to see on its ground: the Regard on the foundry. Nearest to the Blight's violet: Vesper's midnight, which therefore must stay blue and keep its gold. The owner once wanted no blue on units; Vesper and the Tithe would be the exceptions, or get other colours.
+
+### The player's gold
+
+Today every unit wears the player's colour on its cloth, gold for all three commanders, and that is what makes them look alike. In the new order:
+
+- **The commander's two colours and his light are the unit.** They stand in `data/commanders.json`: `"scheme": {"first": "#...", "second": "#...", "light": "#..."}`. The HUD, the minimap, effects and the prepare screen read them from there.
+- **The player's colour is an accent**: a ribbon, a mark, the ring under who is selected, the bar; no more than a twentieth. The setting stays and changes only that; its usual value is the commander's own light. It matters once two play together.
+- **The pictures of a unit**: today one colour picture, whose alpha says where the cloth is. It would become light and shade without colour, and a second small picture that says where first, second, light and accent lie. Then the shader colours it, and **the same body can serve any commander without being painted again**. The picture above is made that way, roughly. This is an idea to be tried on one unit first, by who paints: fine brushwork in many hues would be lost, which is the point, but perhaps too much of it.
+- The Blight and the camps keep their painted colours.
 
 ---
+
+Units are told by what they do; the body they come from stands beside it. Numbers begin at the original's.
 
 ## 1. The Regard
 
 *Something is paying attention, and there is nobody there doing it.*
 
-- **Silhouette**: a great lid of ivory plates, half closed, hanging upright in the air; round it, like a slow collar, a dozen smaller eyes that never look at the same thing, until they do. **Material**: worn ivory, a little brass at the hinges. **Light**: teal, only from the pupils; it gets dark when it blinks. **Moves**: not at all, then it is turned towards you.
-- **Only it**: **the Gaze**. One foe at a time is looked at. Every eye of yours in range turns to it, and for each of them everybody hits it 6% harder, up to 60%. With ten eyes on it, it cannot move. Turning the Gaze to another takes a second, so choosing wrong costs.
-- **Kit**: `warp_in`, as Opening: units open in the air wherever a Lookout sees.
+- **Silhouette**: a great lid of ivory plates, half closed, hanging upright in the air, a slow collar of smaller eyes round it. **Moves**: not at all; then it is turned towards you.
+- **Its rule**: every unit's range is half as much again, and it costs twice as much and counts twice. Thirty bodies are a great army. One loses few, and each loss hurts.
 
-| Unit | Body now | What for |
+| Unit | Body | Job |
 | --- | --- | --- |
-| Blinks | Mothling | early: small, one eye each, cheap way to ten eyes |
-| Pupil | Rover | holds: keeps looking while it rolls back |
-| Lookout | Watchpod | unseen; the Gaze reaches as far as it sees |
-| Stare | Gazer | slows whom it looks at by 40% |
-| Orrery | Hacker | helps: turns a foe's weapon away, shows who hides |
-| Lens | Dew Lens | breaks: a beam that grows the longer it rests on one |
-| Noon | Sun Reed | great: a walking eye whose look sweeps a row |
+| Blink | Mothling | early, quick, shoots from where others only look |
+| Pupil | Rover | holds: fires while it rolls back |
+| Stare | Gazer | slows whom it looks at |
+| Lens | Dew Lens | breaks armor with a beam |
+| Orrery | Hacker | helps: sees who hides, puts shields on others |
+| Noon | Sun Reed | great: sweeps a whole row from very far |
 
-- **Powers**: *The Gaze* (always there); *Blink* (all lids shut for 1.5 s, nothing can hurt them; foes near are dazzled when they open); *Look Away* (a group is not noticed for 8 s); *Seen From Above* (a great eye opens over a place, and what it looks at burns; it can be led).
-- **For** who likes to pick the one right target. **Weak** against many small ones.
-- **Cheap.** All seven bodies are there. Repaint: teal for every other light, ivory and brass over green and hide. The Rover loses its flag and its two small drivers, the Sun Reed its petals' yellow.
+- **Kit**: none. **Powers**: *Open* (an eye over any place, to see and to shoot by, 20 s), *Stare Down* (one foe cannot move or fight for 6 s), *White* (all foes in an area are blind), *The Whole Attention* (a beam from above, led by hand).
+- **Suits** who likes to keep every unit alive. **Weak** when something gets close.
+- **To paint**: all white and teal; the Rover loses its flag and its two small drivers, the Sun Reed its yellow.
 
-## 2. The Lost Hour
-
-*One autumn night the clocks were set back, and the hour that had been there twice did not go home.*
-
-- **Silhouette**: a tall case with no clock in it; where the face should be a ring of hands, all of other lengths, all right; a pendulum swings through it that is now and then on the wrong side. **Material**: oiled steel, white enamel, screws. **Light**: amber, behind the numbers. **Moves**: in ticks; between two of them it has already been there.
-- **Only it**: **Turn Back**. Whoever of yours stands in the circle goes back to where he stood 6 s ago, with the health he had then. Who fell in it in that time stands up again. So one walks in, learns what is there, and has not been there yet.
-- **Kit**: `double_shift`: whatever makes clocks makes two at once.
-
-| Unit | Body now | What for |
-| --- | --- | --- |
-| Ticks | Snap Mine | early: run, bite, and can dig in and wait |
-| Minute Hand | Auto-gun | holds: unfolds where it is set, packs up again |
-| Pendulum | Howitzer | breaks: far and slow, each third shot is the heavy one |
-| Second Wind | Ambulance | helps: gives back what was lost in the last seconds |
-| Alarm | Bomber | set on a circle, goes off when somebody comes in |
-| Grandfather | Thunderer | great: strikes the hour, all foes near it stand still |
-
-- **Powers**: *Turn Back* (every 45 s); *Stopped Clock* (foes in an area stand still for 3 s); *Borrowed Minute* (a house finishes what it makes now, and is idle for that long after); *Twelve* (twelve blows on a place, each harder than the last).
-- **For** who likes to set things up, and who tries out. **Weak** when it must run.
-- **Cheap.** All six bodies are there. Repaint: clock faces and hands on all of them, amber for the blue light. The Snap Mine gets a run and a bite (new clips); the Ambulance loses its cross and its basket.
-
-## 3. Underneath
+## 2. Underneath
 
 *There is only one of it, and you have been walking on it all day.*
 
-- **Silhouette**: never seen whole: a low hill that opens in gills, a crown of pale caps, threads that go off the picture on all sides. **Material**: pale wet flesh, earth, a bloom like breath on glass. **Light**: milk green, from under the caps, never from the top. **Moves**: it does not go anywhere, it has come up somewhere else.
-- **Only it**: **the Web**. Put a Ring anywhere one sees. Who steps into one comes out of any other, two seconds later, as many as like. The whole army is at home wherever a Ring stands, and foes who find one tread it down.
-- **Kit**: `larvae`, as Caps: everything that has grown can come up at once.
+- **Silhouette**: never seen whole: a low hill that opens in gills, pale threads that go off the picture on all sides. **Moves**: it does not go anywhere, it has come up somewhere else.
+- **Its rule**: every one of its houses sends out a Puff every few seconds, which goes to the rally point by itself and costs nothing. One pays for houses and for the few great ones that walk among the many.
 
-| Unit | Body now | What for |
+| Unit | Body | Job |
 | --- | --- | --- |
-| Puffs | Sporeling | early: small shooters; where one dies a cap grows, and three caps are another |
+| Puff | Sporeling | free, endless, soon dead |
 | Creeper | Sporecap | holds: roots a crowd to the spot |
-| Clove | Bulb Ward | helps: shelters those near it, walls off a way |
+| Clove | Bulb Ward | helps: shelters those near it |
 | Elder | Sporecaller | breaks crowds: a storm of spores |
-| Toadstool | Bile Toad | breaks lines and houses from afar |
-| The Inn | **new**, from the Spore House | great: a mushroom one could live in that gets up and walks; it is a Ring itself |
+| Spitter | Bile Toad | breaks lines and houses from afar |
+| The Inn | **new**, after the Spore House | great: gets up and walks, and sends out Puffs as it goes |
 
-- **Powers**: *Ring* (two can be kept); *Go Under* (a group sinks for 6 s, walks unseen, cannot fight); *Soft Ground* (foes sink in to the knees: half as fast, and caps grow where they die); *The Great Fruiting* (a wood of caps shoots up, heals yours, throws foes out).
-- **For** who likes to be in three places. **Weak** in one long open fight.
-- **Middling.** Five bodies are there; the Inn is new, though its shapes exist. Repaint: the green hats to bone and grey, the Toad gets a cap, one light.
+- **Kit**: `larvae` for what one pays for. **Powers**: *Sprout* (a house anywhere one sees, for a minute), *Rot* (foes in an area waste away), *Soft Ground* (foes sink in and are slow), *The Great Fruiting* (thirty Puffs at once).
+- **Suits** who likes to drown somebody. **Weak** to what hurts many at once.
+- **To paint**: dark stems, acid caps, **no faces and no little men under the hats**: blind caps on threads. So it keeps well away from the mushroom folk of other games.
 
-## 4. Vesper
+## 3. The Standing Order
 
-*A song was sung for so long that it went on when the singer stopped. Moths carry it.*
+*Somebody said: hold. Everybody who could have taken it back is long gone.*
 
-- **Silhouette**: a hanging mantle of thousands of wings in the shape of somebody who is not there; it opens, and there is the evening. **Material**: dusk fur, powder that stays in the air. **Light**: candle gold, from behind the wings. **Moves**: it settles and lifts, like one breath.
-- **Only it**: **the Chord**. Every unit is a voice, and nothing of hers walks. Each different kind within earshot of the others gives all of them something: two are faster, three heal, four strike twice, five cannot be hit for a second in ten. Ten of one kind are only loud.
-- **Kit**: `drop_pods`, as Roosts: new ones come out of the dark wherever the choir is.
+- **Silhouette**: a tall enamelled plate, bolted upright into the ground, with slits; behind the slits lamps go on, one after the other. **Moves**: it does not. Another one stands nearer.
+- **Its rule**: its guns are built like houses, in a few seconds, wherever its people stand, and can be taken down again for the full price. They are most of its army; the units are there to go ahead and to keep them whole.
 
-| Unit | Body now | What for |
+| Unit | Body | Job |
 | --- | --- | --- |
-| Hum | Locust, in the air | early: a cheap low voice |
-| Descant | Glaive Bat | quick, its blade bounces |
-| Alto | Blightwing | holds: armored, clears the sky |
-| Nectary | Nurse Bee | helps: feeds the others |
-| Needle | Bloodsucker | pulls one out of their row |
-| Vespertine | Brood Moth | great: far reach, its young go on |
+| Post | Auto-gun | the gun one builds: against all |
+| Tower | Guard Tower | the second one: far, against flyers and who hides |
+| Peg | Snap Mine | early: runs ahead, bites, digs in |
+| Carrier | Ambulance | helps: builds guns, mends them |
+| Long Gun | Howitzer | breaks: sets itself up and shoots farthest |
+| Alarm | Bomber | watches a circle from the air |
+| The Gatehouse | Thunderer | great: a wall that walks |
 
-- **Powers**: *Rest* (silence in an area: no foe casts or shoots for 2.5 s); *Refrain* (what the choir did in the last 4 s is done once more); *Lullaby* (foes sleep until they are hit); *Evensong* (the chord of five for everybody, 15 s).
-- **For** who likes to keep a flock whole. **Weak** to everything that shoots at flyers.
-- **Cheap.** All six bodies are there. Repaint: one dusk fur, grey rose to gold; no yellow belly, no red one.
+- **Kit**: `double_shift`. **Powers**: *Drop a Post* (three guns fall on any place one sees), *Shelling*, *Make Safe* (guns in an area cannot be hurt for 8 s), *At All Costs* (for 20 s every gun fires twice as fast).
+- **Suits** who likes to choose the ground. **Weak** when it has to hurry.
+- **To paint**: yellow plates, graphite joints; no cross, no basket, no flag.
 
-## 5. The Long Hunger
+## 4. The Long Hunger
 
 *It ate its name first.*
 
-- **Silhouette**: a mouth that has grown legs to get on; horn and hide of a dozen others on its back, each from something it swallowed. **Material**: wet hide, horn, old bone. **Light**: ember red, deep in the throat, seen only when it opens. **Moves**: low and heavy, then far too fast.
-- **Only it**: **Swallow**. It is on the field itself, from the first minute. What it eats it becomes: a shooter gives it spit, an armored one a shell, a flyer a leap. It keeps three at a time. It may eat its own pack too.
-- **Kit**: `larvae`, six at once.
+- **Silhouette**: a mouth that has grown legs to get on. **Moves**: low and heavy, then far too fast.
+- **Its rule**: the monster is on the field from the first minute, and every kill of the whole army makes it larger and stronger. If it dies it comes back.
+- **Units**: Pack (Dire Wolf), Shellback (Snapper), Quill (Quillback), Lurk (Burrower), Old Horn (Rhino), itself (Pack Alpha). **Kit**: `larvae`, six at once.
+- **Powers**: *Call the Pack*, *Drool* (slows and softens), *Gorge* (it is whole again), *Famine* (every bite of all of them heals, 20 s).
+- **Suits** who likes one strong body to steer. **Weak** while it is dead. **To paint**: black hide, red horn; no saddle cloth and no flag.
 
-| Unit | Body now | What for |
-| --- | --- | --- |
-| Pack | Dire Wolf | early: many teeth |
-| Shellback | Snapper | holds: digs in and heals |
-| Quill | Quillback | breaks: much damage, thin skin |
-| Bloat | Puffer | bursts; eaten, it makes the Hunger burst too |
-| Lurk | Burrower | waits under the ground |
-| Old Horn | Rhino | great: cleaves, heals by it |
-| (itself) | Pack Alpha | the hero |
+## 5. Vesper
 
-- **Powers**: *Call the Pack*; *Drool* (slows and softens whoever stands in it); *Gorge* (one foe less, and the Hunger is whole); *Famine* (for 20 s every bite of all of them feeds it).
-- **For** who likes one strong body to steer. **Weak** while it is dead.
-- **Cheap.** All seven bodies are there, and most of today's Shepherd. Repaint: no saddle cloths, no flags: nobody owns them.
+*A song was sung for so long that it went on when the singer stopped. Moths carry it.*
 
-## 6. Noonday Night
+- **Silhouette**: a hanging mantle of thousands of wings in the shape of somebody who is not there. **Moves**: it settles and lifts, like one breath.
+- **Its rule**: everything flies, the first cheap one too. Walls, cliffs and rails mean nothing. What shoots at flyers means everything.
+- **Units**: Hum (Locust, in the air), Descant (Glaive Bat), Alto (Blightwing), Nectary (Nurse Bee, heals), Needle (Bloodsucker), Vespertine (Brood Moth). **Kit**: `drop_pods`, as Roosts.
+- **Powers**: *Flock* (twelve Hums), *Hush* (foes in an area cannot shoot up for 6 s), *Lullaby* (foes sleep until they are hit), *Evensong* (all fly and strike twice as fast, 15 s).
+- **Suits** who likes speed and the long way round. **To paint**: midnight fur, gold edges; no yellow belly, no red one.
 
-*At the same place, at the same hour, it is noon and it is midnight, and they have never met.*
-
-- **Silhouette**: a disc that is an edge when it turns; on one side a sun with too many rays, on the other the same rays as a hollow. **Material**: gold leaf; blued silver. **Light**: one of two, never both. **Moves**: it turns over.
-- **Only it**: **Turnover**. Every unit is two. One key turns the whole army: by day heavy, slow, shielded and seen, by night light, quick and unseen, with the share of health it had. Every ten seconds at most.
-- **Kit**: `warp_in`, in its own light.
-
-| By day | By night | What for |
-| --- | --- | --- |
-| Thornblade | Nightthorn | early: holds, or cuts out of the dark |
-| Glaive Fern | its Shade | throws, or slips past |
-| Ironbark | Bramble Strider | breaks armor, or jumps behind it |
-| Elder Bloom, open | **new**: the same, shut | great: burns all near it, or swallows their light |
-
-- **Powers**: *Turnover*; *Long Shadow* (a path of night one may walk by day); *Zenith* (foes in the open burn, those in shade do not); *Eclipse* (12 s in which everybody is both).
-- **For** who likes one decision at the right second. **Weak** just after it turned.
-- **Middling.** Six bodies of eight are there, the Shade needs more body, the closed Bloom is new. Repaint: all leaves to gold, or to silver.
-
-## 7. Overmorrow
-
-*It will be like this. It has only come too early.*
-
-- **Silhouette**: an anvil of cloud, tied together at the foot; under it hangs what it will let fall. **Material**: wet slate, wool, petals. **Light**: lightning white, for an instant, and the dark after it. **Moves**: with the wind, also where there is none.
-- **Only it**: **the Forecast**. At the top stand the next four weathers, and one may put them in another order. Each lasts 30 s, over the whole map, for everybody: *wind* (shots carry farther with it, walkers are slower against it), *rain* (yours heal, fire goes out), *fog* (nobody sees far), *thunder* (strikes whoever is largest).
-- **Kit**: `drop_pods`, as Falling.
-
-| Unit | Body now | What for |
-| --- | --- | --- |
-| Drizzle | **new** | early: many small ones that run together into one |
-| Windfall | Seed Gate | helps: carries, drops |
-| Squall | Kite Bloom | quick, lifts one off the ground |
-| Thunderhead | Burstpod | holds the charge, lets it go |
-| Front | Storm Lotus | breaks: the longest reach |
-| Cloudback | Canopy Ark | great: a whale with its own rain |
-
-- **Powers**: *Forecast*; *Gust* (pushes everybody one way); *Hail*; *The Eye of It* (a circle where there is no weather, and nobody is hurt, 6 s).
-- **For** who likes to plan a minute ahead. **Weak** in the wrong weather.
-- **Middling.** Five bodies are there, one is new. Repaint: petals to cloud and slate.
-
-## 8. Nobody
+## 6. Nobody
 
 *The war was over, everybody had gone home, and the armour stood up.*
 
-- **Silhouette**: a coat of plates that holds the shape of a wearer; one sees through the neck to the other side. **Material**: black iron, candle wax run over it. **Light**: a small flame where a face would be. **Moves**: a step late, as if it had to remember how.
-- **Only it**: **Step In**. It has twelve flames and as many suits as one can pay. A flame whose suit falls goes into the nearest empty one. One may leave a suit at will and take a better. Kill the flames' suits and there is still a fight; leave no empty suit and there is none.
-- **Kit**: `double_shift`: suits need no larva, no sleep, only a smith.
+- **Silhouette**: a coat of plates that holds the shape of a wearer; one sees through the neck to the other side. **Moves**: a step late, as if it had to remember how.
+- **Its rule**: five suits, each a hero with two abilities; a fallen one stands up again at the hall. Ore and oil buy no troops, they buy plates and blades for the five.
+- **The five**: Hauberk (Archer: shoots), Bulwark (Sapper: stands in front), Furnace (Flamer: crowds), Long Look (Marksman: one shot, one foe), Siege Plate (Thunderer: late, and worth two).
+- **Kit**: none. **Powers**: *Fall In* (all five to one place), *Wax* (they cannot die for 5 s), *Empty Regiment* (twenty suits without abilities for 30 s), *Kindle* (abilities ready at once).
+- **Suits** who likes few things and many keys. **Weak** in two places at once. **To paint and carve**: all faces, beards and hoods out, a flame instead: work on five bodies.
 
-| Unit | Body now | What for |
-| --- | --- | --- |
-| Hauberk | Archer | early: shoots |
-| Bulwark | Sapper | holds |
-| Furnace | Flamer | breaks crowds: it has let the flame out |
-| Lantern | **new** | helps: carries two flames more |
-| Siege Plate | Thunderer's legs, new top | great: needs three flames |
+## 7. Evermay
 
-- **Powers**: *Step In*; *Parade Rest* (empty suits hold the line by themselves for 10 s); *Wax* (a wall of it, which burns); *Everybody* (every empty suit on the map stands up, 20 s).
-- **For** who never gives up a fight. **Weak** far from its armoury.
-- **Middling.** Three bodies need their faces, beards and hoods taken out, one and a half are new.
+*It began one morning in April, and has not been told to stop.*
 
-## 9. The Keel
+- **Silhouette**: a wreath as high as a house that goes on opening from within. **Moves**: it unfolds.
+- **Its rule**: every unit of it has a spell, and energy comes back three times as fast. Their plain blows are weak. An army that is all casters, and never out of breath.
+- **Units**: Thorn (Glaive Fern: throws its shade ahead), Mayfly (Kite Bloom: lifts one), Snare (Snapvine: traps), Fume (Sporecaller's storm in a flower, **new** body), Corolla (Elder Bloom: shields all), Lotus (Storm Lotus: great, calls thunder). **Kit**: `warp_in`.
+- **Powers**: *First Warm Day* (energy for all), *Thicket* (a wall of thorns), *Pollen* (foes in it hit one another), *Everything at Once* (spells cost nothing, 10 s).
+- **Suits** who likes to cast. **Weak** when caught without energy. **To paint**: pink and deep leaf; faces out of the blossoms.
 
-*The sea went away one night. The ship was told and did not believe it.*
+## 8. The Tithe
 
-- **Silhouette**: a hull as long as a street, upright on its keel where nothing holds it; weed still moves on it in a current. **Material**: tarred wood, rope, salt. **Light**: lantern green, in rows. **Moves**: it sails, and the ground is wet behind it.
-- **Only it**: **No Harbour**. There is no base. The hall is the ship: it builds, mends, shoots and goes where one wants; drills are buoys it drops. Where it has passed there is tide for a while, in which its boats are quick.
-- **Kit**: new, `sailing_hall`.
-- **Units**: Skiffs (Gunship without its rider), Tender (Ambulance), Broadside (Cruiser without its head), Diver (**new**), Anchor (**new**: holds a place), the Keel itself (Daybreak, **new** prow).
-- **Powers**: *Spring Tide*, *Broadside*, *Lower the Anchor* (foes near cannot leave), *Ghost Watch* (boats lost on this voyage sail once more).
-- **For** who never liked building a base. **Weak** because it has only one.
-- **Dear**: three new bodies, two with the king's head cut off, and missions that begin with a hall would have to learn that it sails.
+*It comes round every year. Nobody has ever seen it arrive, only what is missing.*
 
-## 10. Cairn
-
-*A mountain has time. This one has decided.*
-
-- **Silhouette**: stones on stones, no joints; each could be taken off and put back. **Material**: split rock, lichen, frost. **Light**: a red line far inside, seen only when two stones part. **Moves**: rarely, and then the ground does.
-- **Only it**: **One and One**. It makes one unit: a Pebble. Two Pebbles set side by side become a Stone, two Stones a Boulder, and so on to the Mountain, which is thirty-two. It can fall apart again at any time. Everything is a question of when to add.
-- **Kit**: new, `adding`.
-- **Units**: Pebble, Stone, Boulder (Stone Brother), Tor, Mountain: one stone in five sizes, four of them **new**.
-- **Powers**: *Landslide*, *Bedrock* (a group cannot be moved or hurt, nor move, 5 s), *Frost* (splits houses), *Patience* (the longer nobody is ordered, the harder the next blow).
-- **For** who wants few things to press, each with weight. **Weak** because it is slow.
-- **Dear**, though all five are one material. The Stone Brothers would have to leave the camps, or look otherwise there.
+- **Silhouette**: a cabinet of glass drawers on thin legs, each drawer with something in it that belonged to somebody. **Moves**: in quick small steps, and is behind you.
+- **Its rule**: every kill pays, more for greater foes, and its own drills bring only half. Its units are quick and cheap. It is rich while it fights and poor while it waits.
+- **Units**: Runner (Buggy without driver), Magpie (Gunship without rider, **new** cabin), Mask (Impostor), Toll (Burstpod), Skimmer (Skyhawk), Collector (**new**, great). **Kit**: `double_shift`.
+- **Powers**: *Payday* (kills pay double, 20 s), *Distraint* (takes one foe over), *Bailiffs*, *Paid in Full* (the more one has, the harder it strikes).
+- **Suits** who attacks early. **Weak** when nobody comes. **To paint and carve**: two drivers out, two bodies new.
 
 ---
 
 ## What happens to the three we have
 
-On the shelf: their data and portraits stay, nobody can pick them, and the saves of who played them are kept. They stay playable until three new ones are. Most of what was built for them goes on: the Standard's rule becomes Nobody's or the Keel's, Pack Alpha is the Long Hunger, fields are Rings, the First Beam is *Seen From Above*.
+On the shelf: their data and portraits stay, nobody can pick them, the saves of who played them are kept. They stay playable until three new ones are. Most of their rules go on: Pack Alpha is the Long Hunger, the Standard's healing is the Standing Order's Carrier, the First Beam is *The Whole Attention*.
 
-Units that fit nowhere go on the shelf too: Raider, Marksman, Mechanic, Buggy, Skyhawk, Cruiser's crew, Impostor, Brood Nest, Snapvine, Pollen Mother (she has a face).
+The trees ([commanders.md](commanders.md)) are built so that only their content changes.
 
 ## What it means for the game
 
 - **No races.** A commander has `units`, `houses` and `upgrades` of his own, by name.
-- **Fewer houses, six or seven**: hall, drill, pump, two or three that make units, one that teaches. We have painted enough: the Lost Hour can take the Vault, the Sundial and the Smelter, the Regard the Mirror Court, the First Light and the Lattice, Underneath the Spore House, the Dew Still and the Warren. Each needs the commander's material too.
+- **Fewer houses, six or seven**: hall, drill, pump, two or three that make units, one that teaches. We have painted enough of them.
 - **Fewer upgrades**: weapons, armor, and one or two a unit: some eight instead of fifteen.
-- **Names and numbers**: a unit keeps its kind in the data where its rule stays; where the rule is new it becomes a kind of its own with `like`.
+- A unit keeps its kind in the data where its rule stays; where the rule is new it becomes a kind of its own with `like`.
 
 ### What leans on `race` today
 
@@ -257,6 +204,6 @@ The sim asks for a race in about ten places, the view in some thirty, nearly all
 
 ## Open, for the owner
 
-1. Which three first? We say the Regard, the Lost Hour, Underneath.
-2. Are beings without any face right, or should each have at least one eye to look at?
-3. May a commander have no base (the Keel), or only one unit (Cairn)? They are the strangest and the dearest.
+1. Which three first? We say the Regard, Underneath, the Standing Order.
+2. Are the colours right, blue for Vesper and the Tithe too?
+3. May Nobody have no army at all, only five heroes?
