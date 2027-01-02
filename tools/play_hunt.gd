@@ -41,7 +41,7 @@ func _init() -> void:
 			line = "  %2d min: size %d, %d health, army %d (%d bodies), %d ore, earned %d, hall %d%%, foes %d" % [w.tick / 1200, w.players[0].hero_level, m.it(w).hp if m.it(w) != null else 0.0, m.counted(w), m.army(w).size(), w.players[0].ore, m.earned, 100.0 * m.hall_of(w).hp / m.hall_of(w).hp_max if m.hall_of(w) != null else 0.0, w._doers.filter(func(u: RefCounted) -> bool: return u.team == 1 and not u.structure).size()]
 			if o.say == "1":
 				print(line)
-	print("%s %s seed %s: %s at %d:%02d, size %d, taken %d of 5, called %d, cast %d, it fell %d times, lost %d, killed %d, spent %d, %d s without ore, boons: %s" % [o.how, o.difficulty, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60, w.players[0].hero_level,
+	print("%s %s seed %s: %s at %d:%02d, size %d, taken %d of 7, called %d, cast %d, it fell %d times, lost %d, killed %d, spent %d, %d s without ore, boons: %s" % [o.how, o.difficulty, o.seed, w.state, w.tick / 1200, w.tick / 20 % 60, w.players[0].hero_level,
 		m.holds.filter(func(q: Dictionary) -> bool: return q.state == "taken").size(), bot.calls, bot.casts, falls, w.players[0].lost, w.players[0].kills, bot.spent, dry, ", ".join(m.taken)])
 	quit()
 
