@@ -165,7 +165,7 @@ func prune() -> void:
 # --- where they are on the screen ---
 
 func shown(u: RefCounted) -> bool:
-	if u.inside != 0 or u.hidden > 0.0:
+	if u.inside != 0:
 		return false
 	var w: RefCounted = play.world
 	return u.team == 0 and not u.d.has("resource") or play.board.reveal or (w.known_at(u.pos) if u.structure or u.d.has("resource") else w.can_see(0, u))
@@ -210,10 +210,9 @@ func in_sight(u: RefCounted) -> bool:
 	return Rect2(Vector2.ZERO, play.hud.view).has_point(Vector2(b.x, b.y)) and not play.hud.solid(Vector2(b.x, b.y))
 
 
-## Troops, or else workers, or else houses.
+## Troops, or else houses.
 func box(r: Rect2) -> Array:
 	var men: Array = []
-	var workers: Array = []
 	var houses: Array = []
 	for u: RefCounted in play.world.units:
 		if u.owner != 0 or u.hp <= 0.0 or u.d.has("ghost") or not shown(u) or play.board.cam.is_position_behind(foot(u)):
@@ -229,8 +228,8 @@ func box(r: Rect2) -> Array:
 			var b := body(u)
 			var near := Vector2(b.x, b.y).clamp(r.position, r.end)
 			if near.distance_to(Vector2(b.x, b.y)) <= b.z * 0.8:
-				(workers if u.worker else men).append(u.id)
-	return men if not men.is_empty() else workers if not workers.is_empty() else houses
+				men.append(u.id)
+	return men if not men.is_empty() else houses
 
 
 ## Everybody of a kind on the screen.
@@ -242,12 +241,7 @@ func alike(u: RefCounted) -> Array:
 
 func army() -> Array:
 	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool:
-		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.worker and not u.kind in ["autogun", "nurse"]))
-
-
-## Workers who stand about.
-func idlers() -> Array:
-	return ids_of(play.world.units.filter(func(u: RefCounted) -> bool: return u.worker and u.owner == 0 and u.hp > 0.0 and u.inside == 0 and u.orders.is_empty()))
+		return u.owner == 0 and not u.structure and u.inside == 0 and u.hp > 0.0 and not u.d.has("ghost") and not u.kind in ["autogun", "nurse"]))
 
 
 ## The houses that make units, the hall last.

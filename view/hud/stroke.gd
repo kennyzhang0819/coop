@@ -111,7 +111,7 @@ func draw_under_map(ci: Control) -> void:
 ## Helpers over the map and the groups over the stroke: small dabs, each there only while there is something in it.
 func draw_row(ci: Control) -> void:
 	var b := px(34)
-	var at := Vector2(build.box().end.x + px(10), build.button().get_center().y - b / 2.0)
+	var at := Vector2(build.wide(build.part).end.x + px(10), build.button().get_center().y - b / 2.0)
 	for h: Dictionary in helpers():
 		var r := Rect2(at, Vector2(b, b))
 		var st := state(h.id, r)

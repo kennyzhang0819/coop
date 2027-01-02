@@ -13,7 +13,7 @@ Three places along the lower edge, as the owner wants it ("the sc2 way ... laid 
 | always | map, clock, ore, oil, the army and its cap, the powers, the menu (upper right, outermost) |
 | in a mission | its goals and clocks at the upper left: floating letters with a dark rim, nothing behind them. The main ones first, the bonus smaller below, each with its progress or its time; done ones ticked and dim. `view/hud/goals.gd` |
 | over the land | over a house what it makes; over a camp its name, what it pays or when it is back (`view/signs.gd`) |
-| over the map, only while there are any | the army, idle workers, ready bowers, the hero; news above them |
+| over the map, only while there are any | the army, ready bowers, the hero; news above them |
 | over the stroke, in the middle | the control groups: number, picture, how many |
 | one unit or house | portrait, life, kills, weapon, armour, speed; the queue, passengers |
 | several | [no portrait and no name, only everybody](images/hud/stroke-several.jpg): his picture and his life, units and houses alike, by kinds, all of one size. Two rows are a page; for more there are numbered tabs at the side, a red bar under one on whose page somebody has less than half his life. Tab, to the next kind, turns to its page. No numbers of how many |
@@ -24,7 +24,7 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 
 - **What only one kind learns is on that kind's own card**, in the bottom row (`for` in data/upgrades.json); the house of research does the work wherever it stands, and teaches itself only what all have. Texts speak of the kind in the plural, so that nobody takes it for this one alone.
 - **A command has one cell.** Units: Attack, Stop, Hold in the first row, abilities from the second on. Houses: units from the upper left, then what they teach; levels of one upgrade share a cell, what is known leaves its cell empty, and a twelfth stands in the last cell until Cancel needs it, then where something is known or on its way. Nothing is ever left out ([halls and research buildings](images/hud/cards.jpg)). Last cell: back, cancel, the last one out of the queue.
-- **Workers build**: Build and Build Advanced in the third row of a worker's card open a page of houses each, what cannot be had yet dim with its reason, Back in the last cell. A hall's card has only what it trains and can do (worker, scan; the nurse, larvae and the next hive; the Canopy Ark).
+- **The build menu** is one page for all houses, opened with B whoever is selected (`houses()` and `page == "build"` in `view/card3d.gd`), what cannot be had yet dim with its reason. A hall's card has only what it makes and can do (scan; the nurse, larvae and the next hive; the Canopy Ark). Over a hall: its drills of its patches, its pumps of its vents.
 - **Without a cell**: Move and Patrol (right click; keys M and P), Load (right click), the Ambulance's healing (it always heals), Hold where nobody selected has a weapon (Attack is there then too, but only a walk, and green), Stop for houses that shoot.
 - In a cell: picture, key, price (ore pale blue, oil green), what is left of a wait, a golden ring for what is done by itself (right click). What cannot be had is dull, what cannot be paid dim with a red letter.
 - The tooltip stands over the grid, never on it.
@@ -32,6 +32,10 @@ Four by three, `draw_card` in `stroke.gd`; what lies in it is `squares()` of `vi
 ## The stroke tells
 
 Only the tabs of its pages can be pressed, and a press anywhere on it does not reach the land. A gold line lies over the kind the grid speaks for: Tab goes to the next. To pick one kind: double or Ctrl click on the land. Single passengers cannot be let out any more, only all of them.
+
+## The build menu
+
+Workers are gone; what one builds is a round button just over the minimap, key B, always there ([open](images/hud/stroke-build-1280x720.jpg)). Out of it comes one row with all houses of the faction, the drill and the pump first (`houses()` in `view/card3d.gd`, drawn by `view/hud/build.gd`). The selection and its grid stay as they are; while the row is open its letters go before those of the grid. It stays open with a house in hand, after placing it and while one presses the minimap; B, the button, Escape (first what is in hand) and a press elsewhere close it. What is in it can be pressed at once, where it will lie. Army, heroes and, while there are any, the drills that wait for ore (a press calls them off) stand to its right; news begin above it. `tests/controls_check.gd`.
 
 ## The screen before a game
 
@@ -120,10 +124,9 @@ Once cast, what takes time to land lies on the ground as its zone does, in the c
 
 ## A building in hand
 
-`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, one more with Shift, not enough ore, and where it fits](images/hud/placing.jpg).
+`view/place3d.gd` says while one points what the command would say after the click (`World.build_error`, then the price), and each case looks its own way: [bad ground, too far, one more with Shift, not enough ore](images/hud/placing.jpg).
 
-- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Not enough**: amber on good ground, with what is missing.
-- Where a worker is still to begin one, its plot lies on the ground in green.
+- **Fits**: green. **Bad ground**: only the cells that are bad are red. **Too far**: a red ghost on pale cells, the allowed land round halls and held pumps brighter, a thread to its nearest edge; fields for Plants. **Not enough**: amber on good ground, with what is missing.
 - What was just placed keeps a pale plot until it stands, so that the next with Shift fits beside it.
 - The reason is written under it by `view/signs.gd`. `tests/place_check.gd` holds all of it against the command, for all three commanders.
 

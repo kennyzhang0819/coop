@@ -199,7 +199,7 @@ func _step(w: RefCounted) -> void:
 		return
 	var i := 0
 	for u: RefCounted in w.units.duplicate():
-		if u.owner != 0 or u.structure or u.worker or u.ghost or u.odd or u.inside != 0 or u.buff("egg") or u.d.speed <= 0.0 or u.pos.distance_to(b.pos) < 14.0:
+		if u.owner != 0 or u.structure or u.ghost or u.odd or u.inside != 0 or u.buff("egg") or u.d.speed <= 0.0 or u.pos.distance_to(b.pos) < 14.0:
 			continue
 		w.emit("blink", u.pos, {"to": b.pos})
 		var p: Vector2 = b.pos + Vector2.from_angle(i * 2.39996) * (4.5 + 0.8 * sqrt(i))

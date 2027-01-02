@@ -8,12 +8,13 @@
 
 | | |
 | --- | --- |
-| Click, box | selects; a box takes troops, or else workers, or else buildings |
+| Click, box | selects; a box takes troops, or else buildings |
+| Dragging with a drill in hand | lays one on each patch it goes over |
 | Shift+click, Shift+box | adds, a click on one selected takes it out |
 | Double click, Ctrl+click | all of that kind on the screen (with Shift: added) |
 | A, then click on somebody | attacks him, also one's own, the ally's or a neutral building: the target in the pointer fills, and is dim if nobody selected can hit him; the click then says why. A foe under the pointer goes before a friend; a friend must be hit squarely, beside him it is an attack walk |
 | Click on empty ground, or a box round nobody | lets go of whoever is selected; with Shift or Ctrl it keeps them |
-| Right click | what makes sense: move, attack, board, load; workers on ore or a pump: work there; with houses selected the rally point: a place, ore, a pump, a house, or a unit that new ones join |
+| Right click | what makes sense: move, attack, board, load; with houses selected the rally point: a place, a house, or a unit that new ones join |
 | Alt+click | a ping: look here. Held, a wheel opens: pulled left danger, right on my way; the right button puts it away. On the minimap too |
 | The ally in his colour, top right, if there is one | his ore, oil and army; a click goes to his army |
 | A camp on the minimap | rest on it: what it pays, and when it is back |
@@ -36,12 +37,10 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | --- | --- | --- |
 | A S H P M | F X Z P M | attack, stop, hold, patrol, move |
 | Letters on the card | the same, but W A S D | whatever stands there; `k` in the data. S is a den's larvae |
-| G | the same | workers: back to work. So does a right click on ore, a pump or the hall |
-| B, V | the same | with a worker selected: his page of houses, and the advanced ones. B with anybody else selected takes a worker near by; afterwards he goes back to work and who was selected is selected again |
+| B | B | the menu of houses, whoever is selected; B or Escape closes it. While it is open its letters go before those of the grid |
 | W | Y | all Bowers, unless the card has that key |
 | Alt+Q W E R | Alt+Q F E R | the commander's powers |
-| G | G | workers: back to work. So does a right click on ore, a pump or the hall |
-| F1, F2, F3, F4 | the same | the houses that make units, the army (twice goes there), the next idle house, the workers who stand about |
+| F1, F2, F3 | the same | the houses that make units, the army (twice goes there), the next idle house |
 | Tab, Shift+Tab | | next kind in the selection |
 | Space, Backspace | | last event and the ones before, next hall |
 | Alt+G | | a ping at the pointer; held, the wheel |
@@ -67,7 +66,7 @@ All of them can be changed: Settings, Keys. Press a line, then the new key; whoe
 | `pick3d.gd` | who is under a point of the screen: whose model is hit first, else whose middle is nearest, a little beside it at most; a building also by its footprint |
 | `select3d.gd` | who is selected, groups. `play.select.has`, `.hover` for whoever wants to draw something by it |
 | `orders3d.gd` | mouse and keys to commands; `aim` is what is being aimed |
-| `card3d.gd` | what the fifteen squares hold. A new building is on a worker's first page, with `late` in its data on the second |
+| `card3d.gd` | what the fifteen squares hold. A new building goes on the second page unless it is in `BASIC` |
 | `marks3d.gd` | rings, markers, waypoints, rally lines, ranges, the ghost of a building |
 | `hud/` | the HUD, docs/hud.md. A part draws itself and lists what can be pressed in `spots` |
 | `hud/brush.gd` | colours, fonts, pictures |

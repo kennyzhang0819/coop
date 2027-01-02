@@ -11,7 +11,7 @@ const GROWS := 0.16 # seconds
 
 var hud: CanvasLayer
 var spots: Array = []
-var _part := 0.0 # how far it has come out
+var part := 0.0 # how far it has come out
 
 
 func _init(h: CanvasLayer) -> void:
@@ -27,13 +27,13 @@ func is_open() -> bool:
 
 
 func clear() -> void:
-	_part = 0.0
+	part = 0.0
 
 
 func age(delta: float) -> void:
 	var to := 1.0 if is_open() else 0.0
-	if _part != to:
-		_part = move_toward(_part, to, delta / GROWS) if Settings.motion else to
+	if part != to:
+		part = move_toward(part, to, delta / GROWS) if Settings.motion else to
 		queue_redraw()
 		hud.minimap.queue_redraw()
 
@@ -44,11 +44,15 @@ func button() -> Rect2:
 	return Rect2(hud.map_box.position.x, hud.map_box.position.y - b - hud.px(12), b, b)
 
 
-## All of it: the button, and the row as far as it is out.
+## All of it: the button, and the row, which counts as open at once, however far it is out.
 func box() -> Rect2:
+	return wide(1.0 if is_open() else 0.0)
+
+
+func wide(how: float) -> Rect2:
 	var r := button()
-	if _part > 0.0:
-		r.size.x += hud.px(10) + hud.px(STEP) * hud.play.card.houses().size() * _part
+	if how > 0.0:
+		r.size.x += hud.px(10) + hud.px(STEP) * hud.play.card.houses().size() * how
 	return r
 
 
@@ -57,17 +61,18 @@ func _draw() -> void:
 	hud.walls[self] = []
 	var r := button()
 	var st: int = hud.state("build", r)
-	var rest := box()
-	if _part > 0.0:
-		var all: Array = hud.play.card.houses()
-		hud.walls[self] = [rest]
-		hud.draw_box(self, rest.grow(hud.px(3)))
-		var step: float = hud.px(STEP)
+	var all: Array = hud.play.card.houses() if part > 0.0 or is_open() else []
+	var step: float = hud.px(STEP)
+	if part > 0.0:
+		hud.draw_box(self, wide(part).grow(hud.px(3)))
 		for i in all.size():
-			var x: float = r.end.x + hud.px(8) + i * step * _part
-			hud.cell(self, Rect2(x, r.position.y - hud.px(1), step, step).grow(-hud.px(3)), 100 + i, all[i])
-			if _part < 0.5: # the later ones are still under the first
-				break
+			if i == 0 or part > 0.5: # the later ones are still under the first
+				hud.cell(self, Rect2(r.end.x + hud.px(8) + i * step * part, r.position.y - hud.px(1), step, step).grow(-hud.px(3)), 100 + i, all[i])
+	spots.clear()
+	if is_open(): # pressed where they will be: nothing waits for the motion
+		hud.walls[self] = [box()]
+		for i in all.size():
+			hud.command_spot(self, Rect2(r.end.x + hud.px(8) + i * step, r.position.y - hud.px(1), step, step), 100 + i, all[i])
 	Brush.frame(self, "a_dab", r.grow(hud.px(2)), Color(1.5, 1.4, 1.6) if st > 0 else Color.WHITE)
 	Brush.picture(self, Brush.icon("building"), r.grow(-hud.px(6 if st < 2 else 8)))
 	Brush.frame(self, "a_ring", r.grow(hud.px(2)), Brush.GOLD if is_open() else Color(Brush.CREAM, 0.85 if st > 0 else 0.55))

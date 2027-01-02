@@ -22,34 +22,33 @@ The owner's word (1 January 2027): StarCraft II's values, economy and prices to 
 
 | A minute, one base | StarCraft II | Ours, measured |
 |---|---|---|
-| Ore, 8 patches, 16 workers | 925 | 920 |
-| Ore, 8 patches, 24 workers | 1140 | 1140 |
-| Ore, more than that | no more | 1170 with 30 |
-| Oil, one pump, 3 workers | 163 | 158 |
-| Oil, a camp's vent | 163 for one geyser | 162, without workers |
+| Ore, 8 patches | 925 with 16 workers, 1140 with 24 | 920 with 8 drills |
+| Oil, one pump | 163 with 3 workers | 158 |
+| Oil, a camp's vent | 163 for one geyser | 162 |
 | A patch, a vent | 1800 and 900, 2250 | the same |
-| A start | 12 workers, 50 ore | the same |
+| A start | 12 workers, 50 ore | 6 drills, 50 ore |
 
 StarCraft II's income is Liquipedia's (Resources), as a search quotes it; that the patches hold 1800 and 900 and the vents 2250 stands in the notes of patch 5.0.17. What its co-op maps hold was not to be found. Ours: `tools/income.gd`, on the moor, and within 2% on the others.
 
-To get there workers mine at 0.35 of their speed on the short way (`mine_pace`): in StarCraft II they never get up to full speed on it, ours have no such start and stop.
+A drill stands for two workers and costs as much, 100; a pump costs what it did with its three, 225.
 
-**Not StarCraft II's, by the owner's decision**: no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
+**Not StarCraft II's, by the owner's decision**: no workers, no supply houses, an army of 200 from the start, houses without a builder, what camps pay. One research house a faction, which learns three things side by side, and no houses for defence.
 
 ## Twelve minutes, by a script
 
-`tools/opening.gd` on the moor, seed 1: workers without a pause, a second base after the first house, a third at 40 workers, camps from 8 army on. Nobody attacks it.
+`tools/opening.gd` on the moor, seed 1: a drill on every patch first, a second base after the first house, a third when two are nearly full, camps from 8 army on. Nobody attacks it.
 
 | A minute, ore and oil | 2:00 | 4:00 | 6:00 | 8:00 |
 |---|---|---|---|---|
-| Marshal | 830 with 20 workers | 1330 with 35 | 2360 with 50 | 3090 with 66 |
-| Shepherd | 1040 with 27 | 1920 with 42 | 2990 with 60 | 4340 with 70 |
-| Gardener | 840 with 20 | 1320 with 35 | 2440 with 52 | 3220 with 66 |
+| Marshal | 955 (830) | 1320 (1330) | 2370 (2360) | 3710 (3090) |
+| Shepherd | 980 (1040) | 2070 (1920) | 3480 (2990) | 4350 (4340) |
+| Gardener | 930 (840) | 1430 (1320) | 2490 (2440) | 4080 (3220) |
 
-Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
+In brackets what it was with workers. Means over the two minutes before, so each stands a minute back; camps are in it. Reckoned for StarCraft II, three full bases of 16 and two pumps with three each bring 925 x 3 + 163 x 6 = 3750 a minute without camps.
 
-- **The army is full after 7 to 9 minutes**, and then ore piles up: 200, with 66 workers among them, is soon reached by who forgets nothing.
-- First great unit: Cruiser 6:58, Brood Moth 6:49, Pollen Mother 7:43.
+- **The army is full after 8:30 to 11 minutes**, and then ore piles up. That is later than with workers (7 to 9), because workers were among the 200; the army that fights is larger by those 66.
+- A third base is whole in a minute, if one has the 1250 ore, where workers had to be trained one by one: so the eighth minute brings more than it did.
+- First great unit: Cruiser 6:43, Brood Moth 6:29, Pollen Mother 6:13.
 """
 
 # what a search gave back from Liquipedia or Blizzard's notes; all else is from memory

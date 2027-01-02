@@ -172,11 +172,6 @@ func heard() -> void:
 			"error":
 				if e.owner == 0:
 					hud.error(e.text)
-			"refused":
-				if e.owner == 0:
-					hud.error(e.why)
-					hud.short_of(e.why, world.Defs.UNITS[e.k].cost)
-					note(e.pos)
 			"trained":
 				if e.owner == 0:
 					note(e.pos)

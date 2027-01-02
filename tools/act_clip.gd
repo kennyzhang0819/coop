@@ -3,7 +3,6 @@ extends SceneTree
 ## --path . -s tools/act_clip.gd -- map=moor pack=0 out=<folder> at=<x>,<y> who=ironbark,ironbark vs=brute,shambler [frames=80] [from=0] [every=1] [dist=14]
 ## [apart=7: cells between the sides] [do=<second>:<ability>[:<dx>,<dy>] ...: who casts it, on the first enemy, or dx, dy from himself] [move=<dx>,<dy>]
 ## [born=1: who unfolds as plants do] [kill=<second>:<blast|burn|plain>] [hp=<share of who>] [have=<upgrade>,...] [energy=200] [hold=1: vs does nothing]
-## [gather=1: who digs at the ore nearest to `at`, and the camera looks there]
 ## [fog=1: only what the first player may see] [state=<mirage|stasis>: in which `who` and `vs` are]
 ## `do` may come several times. Frames before `from` are played, not drawn.
 
@@ -11,7 +10,7 @@ const Defs := preload("res://sim/defs.gd")
 
 
 func _init() -> void:
-	var a := {"at": "62,55", "who": "", "vs": "", "frames": "80", "from": "0", "every": "1", "dist": "14", "apart": "7", "move": "", "born": "", "kill": "", "hp": "1", "have": "", "out": "", "energy": "200", "hold": "", "gather": "", "fog": "", "state": ""}
+	var a := {"at": "62,55", "who": "", "vs": "", "frames": "80", "from": "0", "every": "1", "dist": "14", "apart": "7", "move": "", "born": "", "kill": "", "hp": "1", "have": "", "out": "", "energy": "200", "hold": "", "fog": "", "state": ""}
 	var does: Array[PackedStringArray] = []
 	for s in OS.get_cmdline_user_args():
 		var k := s.get_slice("=", 0)
@@ -37,12 +36,6 @@ func _init() -> void:
 			u.pos = Vector2(4, 4)
 	for up in a.have.split(",", false):
 		w.players[0].ups[up] = 3
-	var ore: RefCounted = null
-	if a.gather != "":
-		for u: RefCounted in w.units:
-			if u.d.get("resource", "") == "ore" and (ore == null or u.pos.distance_to(at) < ore.pos.distance_to(at)):
-				ore = u
-		at = ore.pos + Vector2(0, 2.5)
 	var first: String = a.who.get_slice(",", 0)
 	board.cam.look_at_place(at - Vector2(0, 3.6 if Defs.UNITS[first].get("air", false) else 0.0)) # flyers are drawn that much higher up the screen
 	var mine: Array = []
@@ -69,8 +62,6 @@ func _init() -> void:
 		w.command(0, {"c": "order", "units": ids.call(mine), "o": {"t": "amove", "p": at + Vector2(float(a.apart), 0)}})
 	if a.vs != "" and a.hold == "":
 		w.command(2, {"c": "order", "units": ids.call(foes), "o": {"t": "amove", "p": at - Vector2(float(a.apart), 0)}})
-	if ore != null:
-		w.command(0, {"c": "order", "units": ids.call(mine), "o": {"t": "gather", "u": ore.id}})
 	if a.move != "":
 		w.command(0, {"c": "order", "units": ids.call(mine), "o": {"t": "move", "p": at + Vector2(float(a.move.get_slice(",", 0)), float(a.move.get_slice(",", 1)))}})
 	DirAccess.make_dir_recursive_absolute(a.out)

@@ -73,7 +73,7 @@ func _fight(me: String, name: String, nodes: Variant) -> int:
 				if b.owner == 0 and not b.d.makes.is_empty():
 					w.command(0, {"c": "train", "b": [b.id], "k": "wolf" if me == "shepherd" else b.d.makes[0]})
 					w.command(0, {"c": "warp", "k": "thornblade", "p": w.near_free(MID + Vector2(i / 20 % 5, 3))})
-			var ours := w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure and not u.worker)
+			var ours := w.units.filter(func(u: RefCounted) -> bool: return u.owner == 0 and not u.structure)
 			most = maxi(most, ours.size())
 			if i < SECONDS * 10:
 				half = most
