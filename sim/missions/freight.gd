@@ -1,5 +1,6 @@
 extends "res://sim/missions/mission.gd"
-## Night Freight: trains of the Blight cross the map on two tracks. Stop them; who lets too many through has lost. docs/missions.md
+## Night Freight: trains of the Blight cross the map on its tracks. Stop them; who lets too many through has lost, and each that gets
+## through makes the waves stronger (`loot`). Waves come by the map's `roads`, weaker by each stronghold taken on one. docs/missions.md
 
 var rolling: Array = [] # {id, n, cars: [ids], left: how many are still to come in, dir, mail}
 var next := 0 # the next train, in the order of the data
@@ -7,9 +8,10 @@ var next_mail := 0
 var next_wave := 0
 var stopped := 0
 var escaped := 0
-var dens: Array = [] # [id, where] of the Blight's halls at the start
 var _warned_of := -1
 var _gathered := 0
+var _spoke := -99 # the second in which a train, a wave or a stronghold was last told of
+var _weaker := {} # roads that lost a stronghold, until it is said: road -> where
 
 
 func lives(w: RefCounted) -> int:
@@ -21,13 +23,12 @@ func _begin(w: RefCounted) -> void:
 	if not d.has("houses"):
 		d["houses"] = _bases(w)
 	for q: Array in d.houses:
-		var h: RefCounted = w.spawn(q[0], 2, Vector2(q[1], q[2]))
-		if q[0] == "blight_hall":
-			dens.append([h.id, h.pos])
-	foe.halls = foe.standing(w)
-	for q: Array in d.posts:
-		foe.guard(w, q[2] * float(w.diff.camp), q[3], Vector2(q[0], q[1]))
+		w.spawn(q[0], 2, Vector2(q[1], q[2]))
 	say(w, "Night Freight: stop the trains", "start", Vector2.ZERO)
+
+
+func _fortified(w: RefCounted) -> void:
+	foe.halls = foe.standing(w)
 
 
 ## What the Blight owns: round each hall the map gives it a hut and a shop, and the spines and spores of the map.
@@ -46,27 +47,58 @@ func _bases(w: RefCounted) -> Array:
 ## When a wave has to set off to be there at its time: [second, which, share]. Asked every second, as new halls change the way.
 func _due(w: RefCounted) -> bool:
 	var q: Array = d.waves[next_wave]
-	var at: Array = w.map.waves[int(q[1])].from
-	return w.tick / TICK >= int(q[0]) - march(w, Vector2(at[0], at[1]))
+	return w.tick / TICK >= int(q[0]) - march(w, _from(w, int(q[1])))
+
+
+func _train_soon(s: int) -> bool:
+	if next >= d.trains.size():
+		return false
+	var at := int(d.trains[next].at)
+	return at - s in range(0, 7) or _warned_of < next and at - int(d.warn) - s in range(0, 7)
+
+
+func held(w: RefCounted, h: Dictionary) -> void:
+	_spoke = w.tick / TICK
+	if h.road != "":
+		_weaker[h.road] = h.at
+
+
+func _from(w: RefCounted, road: int) -> Vector2:
+	var at: Array = w.map.roads[road].line[0] if _by_road(w) else w.map.waves[road].from
+	return w.near_free(Vector2(at[0], at[1]))
+
+
+func _by_road(w: RefCounted) -> bool:
+	return d.get("by_road", false) and not w.map.get("roads", []).is_empty() and w.map.roads[0] is Dictionary
 
 
 func _second(w: RefCounted) -> void:
 	var s: int = w.tick / TICK
-	if next_wave < d.waves.size() and _due(w):
+	var quiet := s >= _spoke + 7 and not _train_soon(s) # not all at once
+	if quiet and not _weaker.is_empty():
+		var road: String = _weaker.keys()[0]
+		say(w, "Fewer enemies come %s from now on: %d%%" % [road, roundi(holds.road_left(road) * 100.0)], "nest", _weaker[road])
+		_weaker.erase(road)
+		_spoke = s
+	elif quiet and next_wave < d.waves.size() and _due(w):
+		_spoke = s
 		var q: Array = d.waves[next_wave]
 		_send(w, int(q[1]), int(q[0]) / 60.0, q[2] if q.size() > 2 else 1.0)
 		next_wave += 1
 	if next < d.trains.size():
 		var t: Dictionary = d.trains[next]
-		if _warned_of < next and s >= int(t.at) - int(d.warn):
+		if _warned_of < next and s >= int(t.at) - int(d.warn) and s >= _spoke + 5:
 			_warned_of = next
-			say(w, "A train in %d seconds, on the %s track" % [int(t.at) - s, _side(t.track)], "train", _gate(w, t.track), true)
+			_spoke = s
+			say(w, "A train in %d seconds, on the %s" % [int(t.at) - s, _side(t.track)], "train", _gate(w, t.track), true)
 			w.emit("goals", Vector2.ZERO)
-		if s >= int(t.at):
+		if s >= int(t.at) and s >= _spoke + 5:
 			_start(w, t, next, false)
+			_spoke = s
 			next += 1
-	if next_mail < d.mails.size() and s >= int(d.mails[next_mail].at):
+	if next_mail < d.mails.size() and s >= int(d.mails[next_mail].at) and s >= _spoke + 5:
 		_start(w, d.mails[next_mail], next_mail, true)
+		_spoke = s
 		next_mail += 1
 	for t: Dictionary in rolling.duplicate():
 		_watch(w, t)
@@ -77,9 +109,14 @@ func _second(w: RefCounted) -> void:
 
 ## A raid is a share of a wave, for the quiet between two others.
 func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
-	var q: Array = w.map.waves[from].from
-	var at := Vector2(q[0], q[1])
-	var points: float = foe.budget(w, minute) * share
+	var at := _from(w, from)
+	var points: float = foe.budget(w, minute) * share * (1.0 + float(d.get("loot", 0.0)) * escaped)
+	if _by_road(w):
+		var road: String = w.map.roads[from].name
+		var g: Dictionary = foe.wave(w, points * holds.road_left(road), minute, at)
+		g["road"] = road
+		say(w, "%s comes %s, at your gate in about %d seconds" % ["An attack" if share >= 1.0 else "A raid", road, roundi(march(w, at) / 10.0) * 10], "assault" if share >= 1.0 else "wave", at, true)
+		return
 	# easier games: most of it goes where the army fights, not to the houses; small raids all of it, and only the first comes whole
 	var home: float = float(d.home[w.difficulty]) if next_wave > 0 else 1.0
 	if home < 1.0:
@@ -91,14 +128,14 @@ func _send(w: RefCounted, from: int, minute: float, share: float) -> void:
 		g.at = Vector2(spot[0], spot[1])
 		g["waits"] = true
 		if home == 0.0:
-			say(w, "The Blight gathers at the %s track" % ("upper" if absf(spot[1] - w.map.tracks[0][0][1]) < absf(spot[1] - w.map.tracks[1][0][1]) else "lower"), "wave", g.at, true)
+			say(w, "The Blight gathers at the %s" % ("upper track" if absf(spot[1] - w.map.tracks[0][0][1]) < absf(spot[1] - w.map.tracks[1][0][1]) else "lower track"), "wave", g.at, true)
 	if home > 0.0:
 		foe.wave(w, points * home, minute, at)
 		say(w, "%s on your base in about %d seconds" % ["An attack" if share == 1.0 else "A small raid", roundi(march(w, at) / 10.0) * 10], "wave", at, true)
 
 
-static func _side(track: int) -> String:
-	return "upper" if track == 0 else "lower"
+func _side(track: int) -> String:
+	return d.get("lines", ["upper track", "lower track"])[track]
 
 
 ## Where a track comes in, just inside the map.
@@ -114,9 +151,9 @@ func _start(w: RefCounted, t: Dictionary, n: int, mail: bool) -> void:
 	u.tag = "mail" if mail else "train"
 	rolling.append({"id": u.id, "n": n, "cars": [], "left": int(t.get("cars", 0)), "at": at, "end": end, "mail": mail})
 	if mail:
-		say(w, "Bonus: the night mail is on the %s track, and it is fast" % _side(t.track), "mail", at)
+		say(w, "Bonus: the night mail is on the %s, and it is fast" % _side(t.track), "mail", at)
 	else:
-		say(w, "Train %d of %d is rolling on the %s track" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
+		say(w, "Train %d of %d is rolling on the %s" % [n + 1, d.trains.size(), _side(t.track)], "rolling", at, true)
 		var minute: float = w.tick / float(TICK) / 60.0
 		if t.guard > 0:
 			foe.escort(w, t.guard * float(w.diff.budget) * more, minute, u, at + Vector2(-11.5, 3))
@@ -163,7 +200,7 @@ func _watch(w: RefCounted, t: Dictionary) -> void:
 	else:
 		escaped += 1
 		var left := lives(w) - escaped
-		say(w, "A train got through. " + ("%d more and it is over" % left if left > 0 else "That was one too many"), "escaped", u.pos, true)
+		say(w, ("A train got through, and the waves grow. " if d.has("loot") else "A train got through. ") + ("%d more and it is over" % left if left > 0 else "That was one too many"), "escaped", u.pos, true)
 		if left <= 0:
 			finish(w, "lost")
 	w.emit("goals", Vector2.ZERO)
@@ -187,7 +224,7 @@ func fell(w: RefCounted, u: RefCounted, tag: String) -> void:
 	if tag == "mail":
 		bonus += 1
 		pay(w, d.pays.mail)
-		say(w, "Bonus: the night mail is ours, +%d ore, +%d oil" % d.pays.mail, "mail", u.pos)
+		say(w, "Bonus: night mail stopped, +%d ore, +%d oil" % d.pays.mail, "mail", u.pos)
 	else:
 		stopped += 1
 		pay(w, d.pays.train)
@@ -203,7 +240,7 @@ func goals(w: RefCounted) -> Array:
 		{"text": "Catch the night mail", "progress": "%d/%d" % [bonus, bonus_of], "bonus": true, "state": "done" if bonus == bonus_of else "open"}]
 	var clocks: Array = []
 	if next < d.trains.size():
-		clocks.append({"text": "Next train, %s track" % _side(d.trains[next].track), "seconds": d.trains[next].at - s, "bad": true})
+		clocks.append({"text": "Next train, %s" % _side(d.trains[next].track), "seconds": d.trains[next].at - s, "bad": true})
 	return [list, clocks]
 
 
@@ -216,14 +253,6 @@ func marks(w: RefCounted) -> Array:
 	if next < d.trains.size() and _warned_of == next:
 		out.append({"what": "gate", "p": _gate(w, d.trains[next].track), "life": 1.0})
 	return out
-
-
-## The two dens, for the minimap: {id, name, p, kind, alive, active: being fought for, life}.
-func strongholds(w: RefCounted) -> Array:
-	return dens.map(func(q: Array) -> Dictionary:
-		var h: RefCounted = w.unit(q[0])
-		var up: bool = h != null and h.hp > 0.0
-		return {"id": q[0], "name": "Blight Den", "p": q[1], "kind": "place", "alive": up, "active": up and h.hit_tick > 0 and w.tick - h.hit_tick < 10 * TICK, "life": h.hp / h.hp_max if up else 0.0})
 
 
 func print_of() -> Array:

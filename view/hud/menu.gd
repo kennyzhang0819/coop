@@ -195,7 +195,7 @@ func _end() -> void:
 		var camps := 0
 		for c: Dictionary in w.camps:
 			camps += c.times
-		score = [["Foes slain", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
+		score = [["Enemies killed", str(hud.play.slain)], ["Camps cleared", str(camps)], ["Ore and oil won", str(int(hud.play.me().mined))]]
 	facts.append_array(score)
 	var rows := [["restart", "Again", again], ["leave", "Back", leave], ["resume", "Look Around", open.bind(false)]]
 	var more: Dictionary = hud.play.mission.gained

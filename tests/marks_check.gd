@@ -65,7 +65,7 @@ func _init() -> void:
 		play._process(0.05)
 		await process_frame
 	ok(play.words._boxes.size() - play.words._taken().size() == 2, "and the bell once it is struck")
-	for m: Dictionary in w.mission.holds + w.mission.more:
+	for m: Dictionary in w.mission.nests + w.mission.more:
 		m.p = Vector2(-5, 9999)
 	for i in 3:
 		play._process(0.05)
@@ -73,15 +73,15 @@ func _init() -> void:
 	ok(true, "marks beyond the map harm nothing")
 	# a bar for each boss that fights
 	var bar: Control = play.hud.bosses
-	var one: Dictionary = w.mission.holds[0]
+	var one: Dictionary = w.mission.nests[0]
 	ok(bar.shown.size() == 1 and bar.shown[0].name == one.name and bar.shown[0].a == 1.0, "a bar for the boss that fights, none for the one that waits")
 	one.life = 0.3
 	bar.age(0.05)
 	ok(bar.shown[0].life == 0.3 and bar.shown[0].was > 0.5, "what was struck off stays a moment")
-	w.mission.holds[1].fights = true
+	w.mission.nests[1].fights = true
 	bar.age(0.05)
 	ok(bar.shown.size() == 2 and bar.place(0).end.y < bar.place(1).position.y, "two under one another")
-	w.mission.holds[1].fights = false
+	w.mission.nests[1].fights = false
 	bar.age(2.0)
 	ok(bar.shown[1].on, "who is out of sight keeps his bar for a while")
 	one.alive = false

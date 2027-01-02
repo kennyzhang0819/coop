@@ -7,10 +7,10 @@
 "aims": ["Burn every house of the Blight", "Keep a hall standing through the nights", "Bonus: slay the night's monsters in their lairs"],
 "picture": "A lone lantern on a ridge at dusk, the moor below full of red eyes, one farmhouse burning.",
 "notes": [
-{"at": 9, "text": "Drills first, then soldiers. Night falls at 4:20"},
+{"at": 9, "text": "Drills first, then units. Night falls at 4:20"},
 {"at": 95, "text": "The mill is hardly guarded. Two houses to burn before dusk", "place": ["the mill cross", 2, 6], "hamlet": "the mill"},
 {"at": 268, "text": "The swarm goes where your army is. Keep it near your hall tonight"},
-{"at": 345, "text": "When the last house beside a road burns, nobody comes that way any more"}
+{"at": 345, "text": "When the last house beside a road burns, no enemies come that way any more"}
 ],
 "first_day": 260,
 "day": 150,
@@ -48,5 +48,199 @@
 ],
 "monsters": ["swollen_one", "howler", "gravekite", "tall_one"],
 "lairs": [["the isle", 4, -6], ["the ford", 14, 0], ["gallows hill", -34, 3], ["the drowned wood", 0, 0], ["the cairn's bluff", -2, 2], ["the heath's bluff", -2, 2], ["the lower bridge", -18, 2]],
-"lair_guard": 200
+"lair_guard": 200,
+"on": {
+"moor_push": {
+"minutes": "18 to 25",
+"aims": [
+"Burn the Blight's houses in every stronghold",
+"Keep a hall standing through the nights",
+"Bonus: slay the night's monsters in their lairs"
+],
+"notes": [
+{
+"at": 9,
+"text": "Drills first, then units. Night falls at 4:20"
+},
+{
+"at": 95,
+"text": "The mill is a small stronghold, the nearest. Burn its houses before dusk",
+"place": [
+"the mill",
+0,
+0
+],
+"hamlet": "the mill"
+},
+{
+"at": 205,
+"text": "Hold the bridges by night: the map shows which ones"
+},
+{
+"at": 345,
+"text": "When the last stronghold beside a road burns, no enemies come that way any more"
+}
+],
+"open": [
+1,
+2
+],
+"hamlets": [],
+"holds": "map",
+"hold_bodies": 0.8,
+"hold_houses": {
+"small": [
+[
+"blight_hut",
+-5,
+5
+]
+],
+"strong": [
+[
+"blight_shop",
+-9,
+7
+]
+],
+"heart": [
+[
+"wound",
+4,
+13
+]
+]
+},
+"hold_more": {
+"the mill": {
+"road": "west"
+},
+"the standing stones": {
+"road": "west"
+},
+"the orchard": {
+"road": "west"
+},
+"the ferry": {
+"road": "west"
+},
+"the abbey": {
+"road": "north east"
+},
+"the chapel": {
+"road": "north east"
+},
+"the barrow": {
+"road": "north east"
+},
+"the heath": {
+"road": "east"
+},
+"the black pool": {
+"road": "east"
+},
+"the gate of the ring": {
+"road": "east"
+},
+"the cairn": {
+"road": "south west"
+},
+"the bog": {
+"road": "south west"
+},
+"gallows hill": {
+"road": "south west"
+},
+"the lower bridge": {
+"road": "south west"
+}
+},
+"roads": [
+{
+"name": "west",
+"foot": [
+[
+"the west bridge",
+-30,
+2
+]
+]
+},
+{
+"name": "north east",
+"foot": [
+[
+"the north east bridge",
+20,
+-8
+]
+]
+},
+{
+"name": "east",
+"foot": [
+[
+"the east bridge",
+20,
+-5
+]
+]
+},
+{
+"name": "south west",
+"foot": [
+[
+"the south west ford",
+-14,
+9
+]
+]
+}
+],
+"heart": [
+[
+"the east bridge",
+18,
+10
+]
+],
+"lairs": [
+[
+"the standing stones",
+2,
+-34
+],
+[
+"the chapel",
+24,
+24
+],
+[
+"the black pool",
+2,
+-52
+],
+[
+"the bog",
+4,
+24
+],
+[
+"the lower bridge",
+0,
+-26
+],
+[
+"the gate of the ring",
+-34,
+26
+],
+[
+"the ferry",
+-24,
+26
+]
+]
+}
+}
 }
