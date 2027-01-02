@@ -35,6 +35,7 @@ func _begin(w: RefCounted) -> void:
 		_order[i] = _order[j]
 		_order[j] = q
 	fort = Fort.lay(w, 1, d.health)
+	fort.garrison.flooded = d.flooded
 	keep = fort.keep.id
 	fort.keep.tag = "keep"
 	for s: String in ROADS:
